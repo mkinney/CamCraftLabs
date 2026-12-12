@@ -1,0 +1,12 @@
+{
+  "entry": "rate",
+  "description": "CamCraftLabs#398: the slot plate's 72 sharp corners cannot be made and cap its score: Failed, naming both terms.",
+  "design": "slot_plate.sc",
+  "params": {"directions": "6", "tool_min_radius": 1,
+             "requirement": "score>=70 setups<=2 no \"cannot be made\""},
+  "expect": {
+    "reply": {"result": {"rules": {"MACH-SHARP-CORNER": 72},
+      "requirement": {"verdict": "failed", "label": "Failed",
+                      "summary": "Failed: score>=70 (score 39), no \"cannot be made\" (72 findings cannot be made as designed)."}}}
+  }
+}

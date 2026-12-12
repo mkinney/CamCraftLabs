@@ -149,8 +149,11 @@ pub(super) fn fix_more(params: &Value, from: Option<Action>) -> Result<Value, Fi
         .iter()
         .map(|b| run("model.faces", &json!({ "body": b })).unwrap_or(Value::Null))
         .collect();
-    let rated = crate::rate_within(&after, &s, &bodies, &model_faces, Some(memory()))
+    let mut rated = crate::rate_within(&after, &s, &bodies, &model_faces, Some(memory()))
         .map_err(PluginError::Unsupported)?;
+    // As the corner fix (apply.rs): the requirement's verdict, best effort.
+    let requirement = super::requirement::current().unwrap_or_default();
+    crate::requirement::add(&mut rated, requirement.as_deref());
     let status = fixmore::status(&edit, &outcome);
     let now = token()?;
     let saved = crate::list::Saved {

@@ -25,6 +25,7 @@ pub mod options;
 pub mod panel;
 pub mod rated;
 pub mod report;
+pub mod requirement;
 pub mod runlog;
 pub mod saved;
 
@@ -129,6 +130,9 @@ pub fn rate_within(
             }
         }
     }
+    // The verdict against the design's pass/fail requirement (CamCraftLabs#398): none until
+    // `requirement::add` gives the design's line.
+    reply[requirement::KEY] = Value::Null;
     reply["faces_named"] = matched.iter().filter(|m| m.is_some()).count().into();
     reply["faces"] = brep.faces.len().into();
     // The hole and radius fixes of each finding (CamCraftLabs#312), so a caller sees what

@@ -11,13 +11,14 @@ You need SolidCraft 0.60.2 or newer (desktop).
 3. The confirmation screen shows the summary ("Rates how easy the open design is to mill on a 3-axis mill: … Runs on your computer; no network access.") and lists what the plugin asks for:
    - **Files: the `file` command group** ("Read or write files within the approved folders"). The plugin uses it for one command: it exports the open design to STEP.
    - **A folder `work-folder-for-step-export`, read and write.** This is the plugin's work folder: it exports the open design to a STEP file here and rates it. Use **Browse…** to pick any empty folder of your own, for example `Documents/SolidCraft/machinability-work` in your home folder (SolidCraft cannot suggest one: **Install** stays off until a folder is chosen). Each rating writes `machinability-plugin.step` there, replacing the last one; a fix also writes `machinability-fixed.step` (the design after the fix, for the check). Each rated design also keeps its panel there, in `machinability-panel-<hash>.json`, where `<hash>` is 16 hex digits made from SolidCraft's id of the design (the list and what is open in it, so a click draws the panel again without rating again). The plugin keeps the ratings of the last 8 designs; when it drops an older one, it empties that design's panel file (a plugin cannot delete a file in SolidCraft 0.60.2), so you may see empty panel files there, and **Save the log to a file** writes `machinability-log.txt`. The plugin writes and reads no other file. Builds made before CamCraftLabs#307 called the folder `work`. SolidCraft keeps an approved folder only under the same name, so installing a newer build over one of those asks for the folder again.
-   - **Use of 11 SolidCraft commands** (the list is below).
+   - **Use of 13 SolidCraft commands** (the list is below).
+   - **Data in the design** (`storage@0.1`). The plugin keeps one small document of its own in each design you give a pass/fail requirement: the requirement line (see **Pass/fail requirement**). SolidCraft saves it inside the `.sc` file and keeps it byte for byte when the plugin is not installed.
    - **Clock.** The plugin reads the time for its run log (the panel's **Log** tab).
    - **Entries and placement:** the entries by their ids. `rate` and `fix` read **Ribbon: Inspect**; the others read **Available by command**. The words "(unrecognized tabs appear under Plugins)" after the ribbon line are SolidCraft's, shown for every ribbon line: Inspect is a tab SolidCraft knows.
    - **Memory 512 MiB.** This is more than SolidCraft's default of 128 MiB, so the screen says how much the plugin asks for and what the default is. A rating needs more memory as the part gets more faces; CI measures the largest test parts at under half of this (see **Limits**). **Install** approves it for this exact package; an update asks again. Fuel stays at SolidCraft's default ceiling, 100,000,000,000.
 4. Choose **Install**.
 
-The plugin calls only these eleven SolidCraft commands. Only the Apply fix entries change the design, each with one of the four commands marked "Fix", as one undo step. None of the eleven is in a command group except `file.export_step`, so `file` stays the only group the plugin asks for:
+The plugin calls only these thirteen SolidCraft commands. Only the Apply fix entries change the design's shape, each with one of the four commands marked "Fix", as one undo step; `storage.set` changes only the plugin's own data in the design, when you give a new pass/fail requirement. None of the thirteen is in a command group except `file.export_step`, so `file` stays the only group the plugin asks for:
 
 | Command | Why |
 |---|---|
@@ -32,6 +33,8 @@ The plugin calls only these eleven SolidCraft commands. Only the Apply fix entri
 | `inspect.face_kernel_info` | Reads which feature made a small radius, to grow it there |
 | `timeline.inspect` | Reads that feature's type and fields: only a Fillet feature is changed |
 | `timeline.edit` | Fix: sets the Fillet feature's radius to the tool radius |
+| `storage.get` | Reads the pass/fail requirement kept in the design (CamCraftLabs#398) |
+| `storage.set` | Keeps a new pass/fail requirement in the design, only when you give one that differs (one undo step) |
 
 The entries, by id, with the name SolidCraft shows on their menu rows and dialogs (the ribbon buttons have the short labels **Rate**, **Fix corners** and **Fix finding**):
 
@@ -60,7 +63,7 @@ SolidCraft keeps the panel-only entries out of the Plugins menu; they stay comma
 
 - **Rate** in the **Machinability** group of the ribbon's **Inspect** tab (**Rate this design** in the Plugins menu) opens the settings dialog, then rates the open design. The **Machinability** panel docks on the right, tall enough for the list (CamCraftLabs#309), and shows, from the top:
   - **Rate again**, **Fix all sharp corners** and **Settings**, for the whole design.
-  - **The score** out of 100 and the verdict, in the first row, so it shows without scrolling: SolidCraft shows only about three rows of this table (CamCraftLabs#384).
+  - **The score** out of 100 and the verdict, in the first row, so it shows without scrolling: SolidCraft shows only about three rows of this table (CamCraftLabs#384). When the design has a pass/fail requirement, the row starts with **Passed**, **Failed** or **Needs review** (see **Pass/fail requirement**).
   - **The status:** what the last action did or why it did nothing, in up to three short rows (for example "Rounded 72 corners with R4. Score 39 → 91. Undo to go back.", the issue's example). Errors are shown here too, not only in SolidCraft's message box.
   - **The rest of the rating:** setups and material, and the part (bodies, size, face count); scroll the table to see them.
   - **The Findings tab:** **Fix chosen**, **Fix all like chosen** and **Show all**, the hole and radius buttons (see **Apply fix: holes and small radii**), then the fix area for the chosen row, then the list. The list has one row per rule with its title, places and the points it takes off ("Sharp inside corner: 72 places, -<points> points"), most points first; under it one row per group of like findings with the page's severity words ("Cannot be made as designed: 72 places (…)"); under a group one row per place ("12. faces 10 and 13 at (18, 26, 2)"). A group of one place shows the place at once. A part with no finding shows "No problems found: this part is easy to make on a 3-axis mill."
@@ -116,8 +119,38 @@ These are the same settings, lists and defaults as the CLI and the web page (the
 | stock | No limit | Stock size: **No limit**, or **Enter the stock size** for the X, Y and Z fields |
 | travel (Machine) | No limit | Machine travel: **No limit**, a machine from the shared list (its travel and coolant), or **Enter the travel** for the X, Y and Z fields |
 | verbose (Debug) | off | Writes each run's memory use to SolidCraft's plugin log (the Log tab has it always) |
+| requirement (Pass/fail requirement) | empty (keep the design's) | The design's pass/fail requirement; see below. Kept in the design, not with these settings |
 
 The plugin keeps the settings for the next rating.
+
+### Pass/fail requirement
+
+A design can carry what it must meet to be made, for example `score>=70 setups<=2 no "cannot be made"` (CamCraftLabs#398; the idea is from qsmits/go-no-go, Apache-2.0, no code taken). Each rating then says at a glance whether the part still meets it: the panel's first row starts with the verdict, above the score ("Passed. Score 100 of 100: easy."), the rows under the status give the terms that decided it (on the slot plate test part: "Failed. Score 39 of 100: impossible on 3-axis as designed.", then "Requirement failed: score>=70 (score 39), no "cannot be made" (72 findings cannot be made as designed)."), and the reply of `rate` (and of each fix, under `rating`) has it in `requirement`.
+
+**Give it** in the **Pass/fail requirement** field of the rating dialog (**Rate**, or **Settings** in the panel, which shows the design's line), or as `requirement` in a call of `rate` (`machinability.rate` for an agent). An empty field keeps the design's requirement; `none` removes it. A line that does not read is refused before anything is rated, with what is wrong ("`faces` is not a term; write score>=70 setups<=2 no "cannot be made""). **Rate again** in the panel uses the design's line.
+
+**Where it is kept.** In the design itself, as the plugin's own data (SolidCraft's design storage, `storage@0.1`): it is saved in the `.sc` file, goes with the design to another computer, and each open design has its own. Storing a new line is one undo step; a rating that keeps the line changes nothing in the design. Agents and scripts read it with SolidCraft's `storage.get {"plugin": "machinability"}` (`document.requirement`). The settings above stay yours, for every design.
+
+**The syntax.** Terms separated by spaces (a comma or the word `and` may separate them too); every term must hold. Words are not case-sensitive. At most 200 characters.
+
+| Term | Holds when |
+|---|---|
+| `score>=N` (also `>`, `<=`, `<`, `=`) | The score, as the panel shows it (a whole number), compares so with N |
+| `setups<=N` (also `>=`, `>`, `<`, `=`) | The number of setups compares so with N |
+| `no "cannot be made"` (or `no will_fail`) | No finding is "Cannot be made as designed" |
+| `no costly`, `no note`, `no unsafe` | No finding has that severity |
+| `no MACH-…` (a rule id, for example `no MACH-THIN-WALL`) | No finding of that rule |
+| `no findings` | No finding at all |
+
+**The verdict.**
+
+- **Failed** when any term does not hold. The terms that failed are named, with the value ("score 39", "3 setups", "2 findings of MACH-THIN-WALL").
+- **Needs review** when no term failed but one cannot be decided from this rating: `no MACH-STOCK` with no stock size given, `no MACH-TRAVEL` or `no MACH-NEAR-TRAVEL` with no machine travel, `no MACH-THREAD` with no thread, `no MACH-FINISH` with no finish finer than the standard one. Those rules did not run, so their findings are not rated; give the setting and rate again. A line in the design that no longer reads (written by something other than the plugin) is also **Needs review**, with the reason.
+- **Passed** when every term holds.
+
+`rate`'s reply: `"requirement": null` when the design has none, else `{"text", "verdict": "passed" | "failed" | "needs_review", "label": "Passed" | "Failed" | "Needs review", "summary", "checks": [{"clause", "verdict", "why"}]}`.
+
+After an edit the panel says the rating is out of date ("The design has changed since this rating: press Rate again."), and its verdict is the old design's until you rate again: the listener that marks the change cannot rate (see **Limits**).
 
 ### Log
 

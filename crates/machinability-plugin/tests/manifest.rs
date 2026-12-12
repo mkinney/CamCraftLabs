@@ -88,6 +88,7 @@ fn the_plugin_asks_for_little() {
         "user-storage@0.1",
         "design@0.1",
         "forms@0.1",
+        "storage@0.1",
     ] {
         assert!(caps.contains(&c), "{c}");
     }
@@ -398,7 +399,10 @@ fn the_dialog_offers_every_material_and_the_page_settings() {
         .keys()
         .map(String::as_str)
         .collect();
-    assert_eq!(keys, options::FIELDS.into_iter().collect());
+    // The settings and the design's requirement (CamCraftLabs#398, tests/requirement.rs).
+    let mut fields: BTreeSet<&str> = options::FIELDS.into_iter().collect();
+    fields.insert("requirement");
+    assert_eq!(keys, fields);
     // The headings follow the order the dialog draws the fields in: the order of the keys.
     let order: Vec<&str> = keys.into_iter().collect();
     let at = |k: &str| order.iter().position(|x| *x == k).expect("field");
