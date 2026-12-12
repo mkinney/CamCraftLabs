@@ -38,23 +38,39 @@ fn settings() -> Settings {
     }
 }
 
-/// What must be the same: each rule with its severity and count, the setups, the score, the
-/// verdict and the faces each finding marks.
-fn summary(a: &Analysis) -> String {
+/// The STEP reader's mesh of loft_overhang lets the top cut all of face 7, so the page's plan has
+/// no left setup; the CLI's coarse stored mesh adds one (CamCraftLabs#336, the same exemption as
+/// PLAN_BY_MESH in crates/machinability-plugin/tests/parts.rs and
+/// loft_overhang_six_sides_plans_differ_only_by_the_left_setup_of_face_7 in
+/// crates/machinability-web/tests/parts.rs). Its findings, score and marks are the same.
+const PLAN_BY_MESH: &str = "loft_overhang";
+
+/// The page path's plan of PLAN_BY_MESH: expected.json's 5 setups less the left one.
+const PLAN_BY_MESH_PAGE: [&str; 4] = ["top", "right", "back", "front"];
+
+/// What must be the same: each rule with its severity and count, the setups (not for
+/// PLAN_BY_MESH), the score, the verdict and the faces each finding marks.
+fn summary(name: &str, a: &Analysis) -> String {
     let mut by: BTreeMap<String, usize> = BTreeMap::new();
     for f in &a.report.findings {
         *by.entry(format!("{} {:?}", f.rule_id, f.severity))
             .or_default() += 1;
     }
     let marks: Vec<_> = a.marks.iter().map(|m| (&m.rule_id, &m.faces)).collect();
+    let setups = if name == PLAN_BY_MESH {
+        String::new()
+    } else {
+        format!(" setups {} {:?}", a.setups, a.setup_directions)
+    };
     format!(
-        "{by:?} setups {} {:?} score {:.1} {} marks {marks:?}",
-        a.setups, a.setup_directions, a.score, a.verdict
+        "{by:?}{setups} score {:.1} {} marks {marks:?}",
+        a.score, a.verdict
     )
 }
 
-/// The findings of `a` against the part's entry in expected.json: each rule's exact count, no
-/// other rule, the score range and the setups.
+/// The findings of `a` (the page path) against the part's entry in expected.json: each rule's
+/// exact count, no other rule, the score range and the setups (for PLAN_BY_MESH, the page's own
+/// plan).
 fn check_expected(name: &str, a: &Analysis, want: &serde_json::Value) -> Vec<String> {
     let mut fails = Vec::new();
     let mut got: BTreeMap<&str, u64> = BTreeMap::new();
@@ -78,12 +94,36 @@ fn check_expected(name: &str, a: &Analysis, want: &serde_json::Value) -> Vec<Str
     {
         fails.push(format!("{name}: score {} not in [{lo}, {hi}]", a.score));
     }
-    if let Some(s) = want["setups"].as_u64()
+    if name == PLAN_BY_MESH {
+        if a.setup_directions != PLAN_BY_MESH_PAGE {
+            fails.push(format!(
+                "{name}: setups {:?}, expected {PLAN_BY_MESH_PAGE:?} on the page path",
+                a.setup_directions
+            ));
+        }
+    } else if let Some(s) = want["setups"].as_u64()
         && a.setups as u64 != s
     {
         fails.push(format!("{name}: {} setups, expected {s}", a.setups));
     }
     fails
+}
+
+/// The page path and the CLI analysis of one design.
+fn both(name: &str) -> Result<(Analysis, Analysis), String> {
+    let design = std::fs::read(root(&format!("tools/solidcraft-parts/designs/{name}.sc")))
+        .map_err(|e| format!("{name}: {e}"))?;
+    let step = machinability_sc::design_to_step(&design).map_err(|e| format!("{name}: {e}"))?;
+    let text = String::from_utf8(step).map_err(|e| format!("{name}: {e}"))?;
+    let page = machinability_web::step::read(&text).map_err(|e| format!("{name}: {e}"))?;
+    let page = analyze(name, &page, &settings()).map_err(|e| format!("{name}: {e}"))?;
+    let stored = std::fs::read_to_string(root(&format!(
+        "data/machinability/solidcraft/{name}.brep.json"
+    )))
+    .map_err(|e| format!("{name}: {e}"))?;
+    let cli = Brep::from_json(&stored).map_err(|e| format!("{name}: {e}"))?;
+    let cli = analyze(name, &cli, &settings()).map_err(|e| format!("{name}: {e}"))?;
+    Ok((cli, page))
 }
 
 #[test]
@@ -94,31 +134,36 @@ fn every_test_design_gives_the_cli_findings_on_the_page_path() {
     let exp = expected();
     let mut fails = Vec::new();
     for name in &names {
-        let design = std::fs::read(root(&format!("tools/solidcraft-parts/designs/{name}.sc")))
-            .expect("design");
-        let step = match machinability_sc::design_to_step(&design) {
-            Ok(s) => s,
+        let (cli, page) = match both(name) {
+            Ok(a) => a,
             Err(e) => {
-                fails.push(format!("{name}: {e}"));
+                fails.push(e);
                 continue;
             }
         };
-        let text = String::from_utf8(step).expect("STEP is text");
-        let page = machinability_web::step::read(&text).unwrap_or_else(|e| panic!("{name}: {e}"));
-        let page = analyze(name, &page, &settings()).expect("page analysis");
-        let stored = std::fs::read_to_string(root(&format!(
-            "data/machinability/solidcraft/{name}.brep.json"
-        )))
-        .expect("stored CLI output");
-        let cli = Brep::from_json(&stored).expect("brep json");
-        let cli = analyze(name, &cli, &settings()).expect("cli analysis");
-        let (c, p) = (summary(&cli), summary(&page));
+        let (c, p) = (summary(name, &cli), summary(name, &page));
         if c != p {
             fails.push(format!("{name}:\n  cli  {c}\n  page {p}"));
         }
         fails.extend(check_expected(name, &page, &exp["parts"][name]));
     }
     assert!(fails.is_empty(), "{}", fails.join("\n"));
+}
+
+/// PLAN_BY_MESH is exempt from the setups only: on the design path the CLI plans expected.json's
+/// 5 setups and the page 4 (no left), and all else is the same. When the stored mesh is made
+/// again finer, this fails and the exemption goes.
+#[test]
+fn loft_overhang_design_differs_only_by_the_left_setup() {
+    let (cli, page) = both(PLAN_BY_MESH).unwrap_or_else(|e| panic!("{e}"));
+    let want = expected()["parts"][PLAN_BY_MESH]["setups"].as_u64();
+    assert_eq!(Some(cli.setups as u64), want);
+    assert_eq!(
+        cli.setup_directions,
+        ["top", "right", "left", "back", "front"]
+    );
+    assert_eq!(page.setup_directions, PLAN_BY_MESH_PAGE);
+    assert_eq!(summary(PLAN_BY_MESH, &cli), summary(PLAN_BY_MESH, &page));
 }
 
 #[test]

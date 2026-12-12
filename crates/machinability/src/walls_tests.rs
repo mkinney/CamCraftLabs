@@ -49,6 +49,7 @@ fn one_face_brep(face: Face) -> (Brep, Access) {
     let acc = Access {
         samples,
         mask: vec![u32::MAX; 3],
+        touch: vec![u32::MAX; 3],
     };
     (brep, acc)
 }
