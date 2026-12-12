@@ -1,0 +1,127 @@
+# Spec for the generated rule file rules/generated/sinumerik-802d-turn.toml (CamCraftLabs#450).
+# Native Siemens language. Every rule cites verified ncfacts claims of
+# data/ncfacts/sinumerik-802d-turn.jsonl (the 802D Operation and Programming manual,
+# Turning). The faulty program is the negative test of the claim: the rule must fire on it.
+
+control = "sinumerik-802d-turn"
+title = "Siemens Sinumerik 802D (lathe, generated from ncfacts)"
+
+[docs]
+"SINUMERIK 802D / 802D base line Operation and Programming, Turning 6FC5698-2AA00-0RP3" = "6FC5698-2AA00-0RP3"
+
+# Page 121 also has the claim G/note "one G code per block per group". Group 2 is left
+# out: its two codes have two different group texts (dwell G4, reference point G74), so
+# no group of two verified codes. Group 3 holds keywords (TRANS, ROT), not G codes.
+[[rule]]
+id = "SINUMERIK-802D-TURN-01"
+predicate = "in_modal_group"
+groups = [
+  "1 (motion command)",
+  "6 (plane selection)",
+  "7 (tool nose radius compensation)",
+  "8 (settable zero offset)",
+  "9 (non-modal suppression of settable zero offset)",
+  "10 (positioning behavior)",
+  "13 (inch/metric input)",
+  "14 (absolute/incremental)",
+  "15 (feed rate/spindle)",
+]
+page = 121
+why = "A block may hold at most one G code of each group; two of one group contradict each other (for example G0 and G1, or G94 and G95)."
+clean = "N10 G18 G90 G95 G54 G40\nN20 G0 X30 Z2\n"
+fault = "N10 G94 G95 F0.2\n"
+
+[[rule]]
+id = "SINUMERIK-802D-TURN-02"
+predicate = "claims"
+page = 176
+claims = [
+  { subject = "M", predicate = "limit", object = "max 5 M functions per block", page = 176 },
+]
+check = { kind = "max_per_block", letter = "M", max = 5 }
+why = "A block may hold at most five M functions."
+clean = "N10 M4 M8\n"
+fault = "N10 M3 M7 M8 M41 M10 M11\n"
+
+[[rule]]
+id = "SINUMERIK-802D-TURN-03"
+predicate = "claims"
+page = 177
+claims = [
+  { subject = "H", predicate = "limit", object = "max 3 H functions per block", page = 177 },
+]
+check = { kind = "max_per_block", letter = "H", max = 3 }
+why = "A block may hold at most three H functions."
+clean = "N10 H1 H2 H3\n"
+fault = "N10 H1 H2 H3 H4\n"
+
+# The claims start at T1; T0 is let through, because no claim says that it is an error.
+[[rule]]
+id = "SINUMERIK-802D-TURN-04"
+predicate = "claims"
+page = 125
+claims = [
+  { subject = "T", predicate = "limit", object = "1 to 32000", page = 125 },
+  { subject = "T", predicate = "limit", object = "tool number 1 to 32000", page = 164 },
+]
+check = { kind = "word_range", word = "T", min = 0, max = 32000, integer = true }
+why = "A tool number T is a whole number of at most 32000. T0 is not flagged."
+clean = "N20 T4 D1\n"
+fault = "N20 T32001 D1\n"
+
+[[rule]]
+id = "SINUMERIK-802D-TURN-05"
+predicate = "claims"
+page = 121
+claims = [
+  { subject = "D", predicate = "limit", object = "0 to 9", page = 121 },
+  { subject = "D", predicate = "limit", object = "1 to 9", page = 165 },
+]
+check = { kind = "word_range", word = "D", min = 0, max = 9, integer = true }
+why = "A tool has at most nine cutting edges, D1 to D9; D0 turns the offset off."
+clean = "N20 T4 D1\n"
+fault = "N20 T4 D10\n"
+
+[[rule]]
+id = "SINUMERIK-802D-TURN-06"
+predicate = "claims"
+page = 125
+claims = [
+  { subject = "P", predicate = "limit", object = "1 to 9999", page = 125 },
+  { subject = "P", predicate = "limit", object = "1 to 9999", page = 187 },
+]
+check = { kind = "word_range", word = "P", min = 1, max = 9999, integer = true }
+why = "The repeat count P of a subprogram call is a whole number from 1 to 9999."
+clean = "N30 L10 P3\n"
+fault = "N30 L10 P10000\n"
+
+# The claim gives the size of a value, 0.001 to 99999.999 with a sign; the check takes
+# the whole span, so X0 stays clean.
+[[rule]]
+id = "SINUMERIK-802D-TURN-07"
+predicate = "claims"
+page = 126
+claims = [
+  { subject = "X", predicate = "limit", object = "±0.001 to 99999.999", page = 126 },
+]
+check = { kind = "word_range", word = "X", min = -99999.999, max = 99999.999 }
+why = "An X position is at most 99999.999 in size."
+clean = "N40 G0 X0 Z2\n"
+fault = "N40 G0 X100000 Z2\n"
+
+# A warning: the claims put "separate block" and "requires independent block" in their
+# notes, which the drift test does not watch; the objects only say non-modal or one-shot.
+[[rule]]
+id = "SINUMERIK-802D-TURN-08"
+predicate = "claims"
+page = 146
+severity = "warning"
+claims = [
+  { subject = "G74", predicate = "modal", object = "no (one-shot)", page = 146 },
+  { subject = "G75", predicate = "modal", object = "no (one-shot)", page = 146 },
+  { subject = "G4", predicate = "in_modal_group", object = "2 (special action, dwell)", page = 122 },
+]
+check = { kind = "only_g_code", codes = ["G4", "G74", "G75"] }
+why = "A dwell G4, the reference point approach G74 and the fixed point approach G75 must have their own block: no other G code may share it."
+clean = "N50 G4 F1\nN60 G74 X0 Z0\n"
+fault = "N60 G90 G74 X0 Z0\n"
