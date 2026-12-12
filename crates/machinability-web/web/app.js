@@ -132,6 +132,7 @@ function showResult(r, opts) {
   $("verdict").textContent = `(${a.verdict})`;
   $("setups").textContent =
     `${a.setups_text}. ` +
+    (a.setup_plan_text ? `Plan: ${a.setup_plan_text}. ` : "") +
     `Part size ${a.bbox_size.map((x) => x.toFixed(1)).join(" x ")} mm. ` +
     `Read ${r.reader.faces} faces (${Object.entries(r.reader.kinds).map(([k, n]) => `${n} ${k}`).join(", ")}).` +
     (r.reader.mm_per_unit !== 1 ? ` The file is in ${r.reader.mm_per_unit === 25.4 ? "inches" : "metres"}; shown in mm.` : "");
