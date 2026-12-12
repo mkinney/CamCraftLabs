@@ -64,6 +64,10 @@ IMAGE_MAX_BYTES = 300 * 1024
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 # The seven passes of an interlaced PNG: first column, first row, column step, row step.
 ADAM7 = ((0, 0, 8, 8), (4, 0, 8, 8), (0, 4, 4, 8), (2, 0, 4, 4), (0, 2, 2, 4), (1, 0, 2, 2), (0, 1, 1, 2))
+# PNG colour type: samples in a pixel and the bit depths it may have (libpng manual, png_get_IHDR):
+# grey, RGB, palette, grey + alpha, RGB + alpha.
+COLOUR_TYPES = {0: (1, (1, 2, 4, 8, 16)), 2: (3, (8, 16)), 3: (1, (1, 2, 4, 8)), 4: (2, (8, 16)), 6: (4, (8, 16))}
+LAST_FILTER = 4  # a row's filter type: none, sub, up, average or Paeth (libpng png.h, PNG_FILTER_VALUE_*)
 # A compressed text chunk (zTXt, iTXt) is inflated before the secrets check; past this it is refused.
 IMAGE_TEXT_MAX_BYTES = 1024 * 1024
 README_IMAGE = re.compile(r"!\[[^\]]*\]\(([^)\s]+)")
@@ -179,8 +183,9 @@ def check_image(repo, rel):
 def check_chunks(rel, data):
     """The PNG is whole: IHDR first, then chunks with a right CRC, image data, and IEND as the last
     bytes of the file (PNG specification, "Chunk layout" and "Chunk ordering"). The signature alone,
-    or a file cut off in a copy, is refused. So is a header that is not 13 bytes, or image data that
-    is not one whole zlib stream of the size the header gives; the pixels themselves are not decoded."""
+    or a file cut off in a copy, is refused. So is a header that is not 13 bytes or has a value PNG
+    does not allow, or image data that is not one whole zlib stream of the size the header gives with
+    a real filter type on each row; the pixels themselves are not decoded."""
     kinds, at, header, pixels = [], len(PNG_SIGNATURE), b"", b""
     while at < len(data) and kinds[-1:] != [b"IEND"]:
         length, kind = int.from_bytes(data[at:at + 4], "big"), data[at + 4:at + 8]
@@ -195,41 +200,51 @@ def check_chunks(rel, data):
         at = end
     if kinds[:1] != [b"IHDR"] or b"IDAT" not in kinds or kinds[-1] != b"IEND" or at != len(data):
         raise SystemExit(f"{rel} is not a whole PNG (IHDR, IDAT, then IEND at the end); save the screenshot again")
-    if len(header) != 13 or not holds_picture(header, inflated_size(pixels)):
+    if len(header) != 13 or not holds_picture(picture_passes(header), pixels):
         raise SystemExit(f"{rel} has no readable picture (its header or image data is broken); save the "
                          "screenshot again")
 
 
-def holds_picture(header, size):
-    """The inflated image data has the size the IHDR header gives: each row is a filter byte and its
-    pixels, filled up to a whole byte. An interlaced picture is the rows of its ADAM7 passes, one
-    pass after the other; a pass that gets no pixel of a small picture has no rows."""
+def picture_passes(header):
+    """Where the rows of the picture are in its inflated image data: (start, end, bytes in a row) for
+    each pass, or nothing when the IHDR header has a value PNG does not allow. A row is a filter byte
+    and its pixels, filled up to a whole byte. An interlaced picture is the rows of its ADAM7 passes,
+    one pass after the other; a pass that gets no pixel of a small picture has no rows."""
     width, height = int.from_bytes(header[:4], "big"), int.from_bytes(header[4:8], "big")
-    depth, colour, interlace = header[8], header[9], header[12]
-    samples = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}.get(colour)  # grey, RGB, palette, grey + alpha, RGB + alpha
-    if not (width and height and depth and samples and size) or interlace > 1:
-        return False
-    wanted = 0
+    depth, colour, compression, filtering, interlace = header[8:]
+    samples, depths = COLOUR_TYPES.get(colour, (0, ()))
+    if not (width and height) or depth not in depths or compression or filtering or interlace > 1:
+        return []
+    passes, at = [], 0
     for left, top, across, down in ADAM7 if interlace else ((0, 0, 1, 1),):
         columns, rows = -((left - width) // across), -((top - height) // down)  # rounded up
         if columns > 0 and rows > 0:
-            wanted += rows * (1 + (columns * depth * samples + 7) // 8)
-    return size == wanted
+            row = 1 + (columns * depth * samples + 7) // 8
+            passes.append((at, at + rows * row, row))
+            at += rows * row
+    return passes
 
 
-def inflated_size(packed):
-    """The size of what the bytes inflate to, or 0 when they are not one whole zlib stream. It is
-    read in parts that are thrown away, so a small file that inflates to a huge one does not fill
-    the memory."""
+def holds_picture(passes, packed):
+    """The image data is one whole zlib stream of the size of the passes, and each row starts with a
+    filter type that PNG has. It is read in parts that are thrown away, so a small file that inflates
+    to a huge one does not fill the memory."""
+    if not passes:
+        return False
     inflate, size = zlib.decompressobj(), 0
     try:
         part = inflate.decompress(packed, IMAGE_TEXT_MAX_BYTES)
         while part:
+            for start, end, row in passes:
+                if end > size:
+                    first = start - size if start >= size else (start - size) % row
+                    if max(part[first:end - size:row], default=0) > LAST_FILTER:
+                        return False
             size += len(part)
             part = inflate.decompress(inflate.unconsumed_tail, IMAGE_TEXT_MAX_BYTES)
     except zlib.error:
-        return 0
-    return size if inflate.eof and not inflate.unused_data else 0
+        return False
+    return size == passes[-1][1] and inflate.eof and not inflate.unused_data
 
 
 def compressed_texts(rel, data):

@@ -263,6 +263,23 @@ class Screenshots(unittest.TestCase):
                 with self.assertRaisesRegex(SystemExit, "no readable picture"):
                     repo_files.only_allowed(self.repo)
 
+    def test_a_header_value_or_row_filter_png_does_not_have_is_refused(self):
+        # The image data has the right size each time. 3071 x 1024: row 700 is in the second read.
+        one, wide = IHDR[8:16], (3071).to_bytes(4, "big") + (1024).to_bytes(4, "big")
+        for name, header, raw in (("compression method 1", one + b"\x08\0\x01\0\0", bytes(2)),
+                                  ("filter method 1", one + b"\x08\0\0\x01\0", bytes(2)),
+                                  ("7-bit grey", one + b"\x07\0\0\0\0", bytes(2)),
+                                  ("4-bit RGB", one + b"\x04\x02\0\0\0", bytes(3)),
+                                  ("16-bit palette", one + b"\x10\x03\0\0\0", bytes(3)),
+                                  ("row filter 5", IHDR[8:21], b"\x05\0"),
+                                  ("in the second read", wide + IHDR[16:21],
+                                   bytes(700 * 3072) + b"\x05" + bytes(324 * 3072 - 1)),
+                                  ("in the second pass", FIVE_INTERLACED, bytes(2) + b"\x05" + bytes(33))):
+            with self.subTest(case=name), self.assertRaisesRegex(SystemExit, "no readable picture"):
+                self.add("docs/install/01-home.png", repo_files.PNG_SIGNATURE + chunk(b"IHDR", header)
+                         + chunk(b"IDAT", zlib.compress(raw)) + IEND)
+                repo_files.only_allowed(self.repo)
+
     def test_image_data_in_two_chunks_or_over_one_read_goes_public(self):
         # 3071 x 1024 pixels, 8-bit grey: each row is a filter byte and 3071 pixels, 3 MiB in all.
         header = chunk(b"IHDR", (3071).to_bytes(4, "big") + (1024).to_bytes(4, "big") + IHDR[16:21])
