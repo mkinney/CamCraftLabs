@@ -32,10 +32,17 @@ sets!(
     "heidenhain-tnc640",
     "linuxcnc",
     "mach4",
+    "sinumerik-808d-mill",
+    "sinumerik-808d-turn",
     "sinumerik-810m",
+    "sinumerik-828d-mill",
     "sinumerik-840d",
+    "sinumerik-one",
+    "sodick-edm",
     "tinyg",
     "tormach-pathpilot",
+    "uccnc",
+    "winpcnc",
 );
 
 #[cfg(test)]
