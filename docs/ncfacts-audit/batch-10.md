@@ -49,6 +49,20 @@ Same method as the pilot: `note` and `object` lower-cased, punctuation removed, 
 
 Re-check of the final export: **0** fields with an 8-word run left.
 
+Second pass (after the review of PR 453): the alarm-number rule of the export found only a 3 or 4 digit number directly after "alarm". A wider rule (section e) found 244 more facts. The number was removed and the behaviour kept ("causes a program error"): 240 notes and 67 objects. No fact was dropped or held, so the export counts do not change. The two tables above count the export script's own rewordings only and do not include this pass.
+
+| control | facts | note | object |
+|---|---|---|---|
+| knd-k100ti | 5 | 4 | 1 |
+| lnc-mill | 2 | 2 | 0 |
+| mazak-smoothg-lathe | 2 | 0 | 2 |
+| mazak-smoothx | 2 | 1 | 1 |
+| milltronics-centurion7 | 5 | 5 | 0 |
+| mitsubishi-m700v-mc | 207 | 207 | 58 |
+| num-1060m | 21 | 21 | 5 |
+
+The 8-word re-check was not run again after this pass, because it needs the private page texts. The pass puts short phrases of our own in the place of numbers.
+
 ## b. Clean room
 
 Rule (AGENTS.md): nothing from Autodesk/HSMWorks/Fusion sources or CAM post processors of other vendors, no probing-macro code (Renishaw, FANUC or other), and no measuring-cycle/probing-macro sources. A probing or measuring cycle is dropped by subject with all its predicates. The controls' own probe/skip G-codes are control behaviour and stay.
@@ -278,7 +292,7 @@ Source ids: the extraction's internal document ids are replaced by the public ti
 
 ## e. Bulk alarm/message lists
 
-Rule: predicates `alarm_if`, `has_alarm`, `message`, or a subject that is itself an alarm/error number. They go into `data/` only for open-doc controls (LinuxCNC, the Grbl family, Tormach PathPilot); for the others they are held out and listed by key and page for the owner to decide. Batch 6 rule, for every control here: a subject that starts with a 3 or 4 digit alarm number, or is a bare 3-6 digit number or a coded error number (`NCnnn`, `COR-nnn`, `OP-nn`, `MOT-nn`, `MAR-nnn`, and Mitsubishi program errors `Pnn`/`Pnnn`), or names an alarm number (`P/S alarm 074`), is held as a bulk-list fact, and a note or object that names an alarm number was reworded to keep the behaviour without the number (counted in a).
+Rule: predicates `alarm_if`, `has_alarm`, `message`, or a subject that is itself an alarm/error number. They go into `data/` only for open-doc controls (LinuxCNC, the Grbl family, Tormach PathPilot); for the others they are held out and listed by key and page for the owner to decide. Batch 6 rule, for every control here: a subject that starts with a 3 or 4 digit alarm number, or is a bare 3-6 digit number or a coded error number (`NCnnn`, `COR-nnn`, `OP-nn`, `MOT-nn`, `MAR-nnn`, and Mitsubishi program errors `Pnn`/`Pnnn`), or names an alarm number (`P/S alarm 074`), is held as a bulk-list fact, and a note or object that names an alarm number was reworded to keep the behaviour without the number (counted in a). An alarm number in a text is 1 to 6 digits or a letter code after "alarm" or "error" (`alarm 08`, `error 539`, `alarm INT 3111`), a letter code before the word (`E98 error`), `P/S` with a number, and on the Mitsubishi controls each `P` with 2 or 3 digits, except where `P` is a word of the block (`G54.1 P48`, `G10 L20 P300`, `M98 P100`). `crates/ncfacts/tests/data_batch_10.rs` checks this for the subject, qualifier, object and note of each fact. The number range that a program can give to `#3000` (and the KND `H99`) is behaviour, not an entry of the alarm list, and stays.
 
 | control | bulk-list facts | in data/ | held out |
 |---|---|---|---|
