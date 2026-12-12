@@ -1,5 +1,6 @@
 //! Light and dark theme of the static page and the picture (CamCraftLabs#270): the page follows
-//! `prefers-color-scheme` only (no script, no toggle), every colour of its style is a variable or a
+//! `prefers-color-scheme` and the `data-theme` attribute the site's top bar sets
+//! (CamCraftLabs#427), it has no script and no toggle of its own, every colour of its style is a variable or a
 //! severity colour, its text pairs keep 4.5:1 in both sets, the picture background and dot rings
 //! carry the theme classes, and each dot number keeps 4.5:1 against its dot. The browser half (the
 //! page drawn light and dark in headless Chrome) is crates/machinability-web/web/theme-test.mjs.
@@ -59,7 +60,10 @@ fn the_page_text_keeps_4_5_to_1_in_the_light_and_the_dark_set() {
     let css = page::css();
     for (set, from) in [
         ("light", ":root{"),
-        ("dark", "(prefers-color-scheme:dark){:root{"),
+        (
+            "dark",
+            "(prefers-color-scheme:dark){:root:not([data-theme=\"light\"]){",
+        ),
     ] {
         let bg = rgb(&var(&css, from, "bg"));
         for name in ["text", "muted", "link"] {
@@ -85,7 +89,10 @@ fn the_finding_cards_follow_the_theme() {
     let css = page::css();
     for (set, from) in [
         ("light", ":root{"),
-        ("dark", "(prefers-color-scheme:dark){:root{"),
+        (
+            "dark",
+            "(prefers-color-scheme:dark){:root:not([data-theme=\"light\"]){",
+        ),
     ] {
         let panel = rgb(&var(&css, from, "panel"));
         for name in ["muted", "link"] {
@@ -95,7 +102,11 @@ fn the_finding_cards_follow_the_theme() {
     }
     let end = css.find("li.f.s-").expect("severity rules");
     let mut rest = css[..end].to_string();
-    for from in [":root{", "@media (prefers-color-scheme:dark){:root{"] {
+    for from in [
+        ":root{",
+        "@media (prefers-color-scheme:dark){:root:not([data-theme=\"light\"]){",
+        ":root[data-theme=\"dark\"]{",
+    ] {
         let at = rest.find(from).expect(from);
         let close = at + rest[at..].find('}').expect("set end") + 1;
         let close = if from.starts_with("@media") {
@@ -115,13 +126,20 @@ fn the_finding_cards_follow_the_theme() {
 }
 
 #[test]
-fn the_page_follows_the_system_setting_only() {
+fn the_page_follows_the_system_setting_and_the_theme_choice() {
     let (b, a) = analyze_with_brep(&data("parts/undercut.brep.json"), &Settings::default())
         .expect("analysis");
     let p = page::html(&b, &a);
     assert!(p.contains("@media (prefers-color-scheme:dark)"));
+    // The shared top bar of the Labs site (CamCraftLabs#427) sets data-theme on <html> from the
+    // visitor's saved choice; the page follows it, and the system setting shows through when the
+    // visitor has not chosen (the media query excludes an explicit Light).
+    assert!(p.contains(":root:not([data-theme=\"light\"])"));
+    assert!(p.contains(":root[data-theme=\"dark\"]"));
+    assert!(p.contains(":root[data-theme=\"light\"]{color-scheme:light}"));
     assert!(p.contains(r#"<meta name="color-scheme" content="light dark">"#));
-    assert!(!p.contains("<script") && !p.contains("data-theme") && !p.contains("localStorage"));
+    // The page itself adds no script and keeps no choice.
+    assert!(!p.contains("<script") && !p.contains("localStorage"));
     // No colour in a style attribute: every colour comes from the style sheet.
     assert!(!p.contains("style=\""), "a style attribute is left");
     // Body, text, borders and the picture background are variables.
@@ -223,11 +241,16 @@ fn the_static_page_themes_the_close_up_and_the_sketch() {
         }
         let light = format!("--{}:{};", c.var, c.light);
         let dark = format!(
-            "@media (prefers-color-scheme:dark){{:root{{{}",
+            "@media (prefers-color-scheme:dark){{:root:not([data-theme=\"light\"]){{{}}}",
             pictures::picture_vars(true)
         );
         assert!(css.contains(&light), "{light}");
         assert!(css.contains(&dark) && dark.contains(&format!("--{}:{};", c.var, c.dark)));
+        // The theme choice of the site's top bar (CamCraftLabs#427) carries the same dark set.
+        assert!(css.contains(&format!(
+            ":root[data-theme=\"dark\"]{{{}}}",
+            pictures::picture_vars(true)
+        )));
     }
     let (b, a) = analyze_with_brep(&data("parts/undercut.brep.json"), &Settings::default())
         .expect("analysis");
@@ -249,4 +272,37 @@ fn the_picture_carries_the_theme_classes() {
     assert_eq!(s.matches(r#"<text class="mv-num""#).count(), n);
     // Alone (no page style), the picture is still on white.
     assert!(s.contains(r##"class="mv-bg" width="640" height="440" fill="#ffffff""##));
+}
+
+/// The `data-theme` attribute the site's top bar sets (CamCraftLabs#427) gives the page the same
+/// colours as the system setting: the dark sets of the media query and of the attribute carry the
+/// same variables and values, for the page and for the pictures, so the colours inside the report
+/// pictures follow the bar's button in both themes.
+#[test]
+fn the_theme_choice_gives_the_same_colours_as_the_system_setting() {
+    let css = page::css();
+    let media = "(prefers-color-scheme:dark){:root:not([data-theme=\"light\"]){";
+    for name in ["bg", "text", "muted", "link", "border", "pic-bg", "panel"] {
+        assert_eq!(
+            var(&css, media, name),
+            var(&css, ":root[data-theme=\"dark\"]{", name),
+            "--{name}: the dark set of the media query and of the attribute differ"
+        );
+    }
+    let light = pictures::picture_vars(false);
+    let dark = pictures::picture_vars(true);
+    assert!(
+        css.contains(&format!(":root{{{light}}}")),
+        "the light picture set"
+    );
+    assert!(
+        css.contains(&format!(
+            "@media (prefers-color-scheme:dark){{:root:not([data-theme=\"light\"]){{{dark}}}"
+        )),
+        "the dark picture set under the media query"
+    );
+    assert!(
+        css.contains(&format!(":root[data-theme=\"dark\"]{{{dark}}}")),
+        "the dark picture set under the attribute"
+    );
 }
