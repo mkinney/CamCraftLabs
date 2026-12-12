@@ -102,6 +102,12 @@ fn only_a_blind_straight_plunge_into_solid_stock_is_reported() {
     blind["tool"]["center_cutting"] = json!(false);
     let p = |moves| doc(vec![pocket("P", 0, moves), blind.clone()]);
     assert_eq!(rules(&p(cut())), ["PRJ-OPS-06"]);
+    // To the bottom of the stock and through it, in the stock and beside it.
+    let down = |x: f64, z: f64| p(vec![mv("plunge", [x, 0.0, 12.0], [x, 0.0, z])]);
+    for z in [0.0, -1.0] {
+        assert_eq!(rules(&down(0.0, z)), ["PRJ-OPS-06"], "to Z{z}");
+        assert_eq!(rules(&down(30.0, z)), none(), "to Z{z}");
+    }
     // A ramp down, and a plunge beside the stock, need no centre edge.
     assert_eq!(
         rules(&p(vec![mv("plunge", [0.0, 0.0, 12.0], [9.0, 0.0, 5.0])])),
@@ -122,6 +128,8 @@ fn only_a_blind_straight_plunge_into_solid_stock_is_reported() {
     d["entities"][1]["operation"]["tool"] = json!("B");
     d["entities"].as_array_mut().unwrap().push(blind);
     assert_eq!(rules(&d), none());
+    d["entities"][1]["operation"]["cache"]["moves"][0]["to"][2] = json!(-1.0);
+    assert_eq!(rules(&d), none(), "through the drilled hole");
     // The same drill, not generated: what it opened is not known.
     d["entities"][0]["operation"]["cache"] = Value::Null;
     assert_eq!(rules(&d), none());
