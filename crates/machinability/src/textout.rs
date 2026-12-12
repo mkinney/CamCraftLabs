@@ -190,6 +190,8 @@ pub fn text(a: &Analysis, o: Options) -> String {
     for line in plan_lines(a) {
         let _ = writeln!(s, "{line}");
     }
+    let tools = a.tools.iter().map(|t| t.line());
+    tools.for_each(|l| labelled(&mut s, "Tool:", &l));
     let _ = writeln!(s);
     let t = table::text(&a.deductions, p);
     if !t.is_empty() {
@@ -303,7 +305,8 @@ pub fn markdown(a: &Analysis, o: Options) -> String {
     for line in plan_lines(a) {
         let _ = writeln!(s, "- {}", md(line.trim_start()));
     }
-    if !a.setup_plan.is_empty() {
+    s += &crate::chamfers::tool_lines(&a.tools, "- Tool: ", &md);
+    if !a.setup_plan.is_empty() || !a.tools.is_empty() {
         let _ = writeln!(s);
     }
     let t = table::markdown(&a.deductions);

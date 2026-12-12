@@ -1,15 +1,14 @@
-//! MACH-EDGE-ROUND (CamCraftLabs#291): outside edge rounds and chamfers. A round of a stock
-//! corner-rounding radius, or a chamfer of a stock chamfer-tool angle, is one pass per edge (a
-//! note); any other radius or angle is 3D finishing in many ball-end passes, or a tilted setup
-//! (costly). Provenance: our own rule; the stock radii and angles are those of Machinery's
-//! Handbook 29th ed. p. 812 (ANSI corner rounding cutters), the Shars 2022 Tool Catalog pp. 44,
-//! 100 and Little Machine Shop catalog 33 pp. 18, 20, named in data/machinability/rules.json;
-//! the geometry is in edgegeo.rs.
+//! MACH-EDGE-ROUND (CamCraftLabs#291): outside edge rounds. A round of a stock corner-rounding
+//! radius is one pass per edge (a note); any other radius is 3D finishing in many ball-end passes
+//! (costly). Chamfers are MACH-EDGE-CHAMFER's (chamfers.rs, CamCraftLabs#425). Provenance: our
+//! own rule; the stock radii are those of Machinery's Handbook 29th ed. p. 812 (ANSI corner
+//! rounding cutters), the Shars 2022 Tool Catalog p. 44 and Little Machine Shop catalog 33 p. 20,
+//! named in data/machinability/rules.json; the geometry is in edgegeo.rs.
 
 use crate::access::Access;
 use crate::brep::Brep;
-use crate::edgegeo::{self, Chamfer, Round};
-use crate::geom::{V, cross, dot, len, sub};
+use crate::edgegeo::{self, Round};
+use crate::geom::{V, dot};
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::{Settings, label};
 use findings::Severity;
@@ -37,16 +36,8 @@ pub const STOCK_RADII_IN: [(u32, u32); 15] = [
     (5, 8),
     (3, 4),
 ];
-/// Included angles of stock chamfer tools for a vertical spindle, in degrees: carbide chamfer
-/// mills of 60, 82, 90, 100 and 120 (Shars 2022 Tool Catalog p. 100); also 60 degree centre
-/// drills and 90 degree drill-mills (Little Machine Shop catalog 33 p. 20) and 82 degree
-/// countersinks (p. 18). The 45 degree double-angle cutters of Machinery's Handbook p. 814 are
-/// arbor cutters for a horizontal mill, not shank tools, so 45 is not here.
-pub const STOCK_ANGLES: [f64; 5] = [60.0, 82.0, 90.0, 100.0, 120.0];
 /// Scallop (cusp) height for the pass estimate of 3D finishing, mm (the issue's example).
 pub const SCALLOP: f64 = 0.01;
-/// A tilt closer than this to a stock angle counts as that angle, degrees.
-const ANGLE_TOL: f64 = 0.5;
 
 fn radius_mm((n, d): (u32, u32)) -> f64 {
     25.4 * f64::from(n) / f64::from(d)
@@ -71,42 +62,17 @@ fn stock_words() -> String {
     format!("a stock corner-rounding radius: {} in", list.join(", "))
 }
 
-/// The stock chamfer-tool angle (included, degrees) of a face tilted `tilt` degrees from the tool
-/// axis: the tool's half angle is 90 - tilt.
-pub fn stock_angle(tilt: f64) -> Option<f64> {
-    let included = 2.0 * (90.0 - tilt);
-    STOCK_ANGLES
-        .iter()
-        .copied()
-        .find(|a| (a - included).abs() <= ANGLE_TOL)
-}
-
 /// The directions that reach a face over at least half its area: those of the setups first.
-fn reaching(acc: &Access, face: usize, set: &[usize], s: &Settings) -> Vec<usize> {
+pub(crate) fn reaching(acc: &Access, face: usize, set: &[usize], s: &Settings) -> Vec<usize> {
     let mut ks: Vec<usize> = set.to_vec();
     ks.extend((0..s.directions.len()).filter(|k| !set.contains(k)));
     ks.retain(|&k| acc.face_reach(face, k) >= 0.5);
     ks
 }
 
-/// The rounds and chamfers of a part as findings, and the chamfer faces (so that MACH-ODD-ANGLE
-/// does not report a chamfer again).
-pub fn check(
-    rules: &Rules,
-    brep: &Brep,
-    acc: &Access,
-    set: &[usize],
-    s: &Settings,
-) -> (Vec<Hit>, Vec<usize>) {
-    let mut out = round_hits(rules, brep, acc, set, s, edgegeo::rounds(brep));
-    let mut faces = Vec::new();
-    for c in edgegeo::chamfers(brep, &s.directions) {
-        if let Some(h) = chamfer_hit(rules, brep, acc, set, s, &c) {
-            faces.push(c.face);
-            out.push(h);
-        }
-    }
-    (out, faces)
+/// The rounds of a part as findings.
+pub fn check(rules: &Rules, brep: &Brep, acc: &Access, set: &[usize], s: &Settings) -> Vec<Hit> {
+    round_hits(rules, brep, acc, set, s, edgegeo::rounds(brep))
 }
 
 /// The findings of the rounds. A round along a setup direction is a plain profile (the side of
@@ -131,12 +97,6 @@ fn round_hits(
 fn profile(r: &Round, set: &[usize], s: &Settings) -> bool {
     r.axis
         .is_some_and(|a| set.iter().any(|&k| dot(a, s.directions[k]).abs() > 0.9999))
-}
-
-/// A MACH-ODD-ANGLE hit on `faces` is left out when all of them are chamfers reported here; a
-/// hit with no faces is kept.
-pub fn only_chamfers(faces: &[usize], chamfers: &[usize]) -> bool {
-    !faces.is_empty() && faces.iter().all(|f| chamfers.contains(f))
 }
 
 /// Two rounds have the same radius: within 0.01 mm when both radii are exact, else within 2 %
@@ -187,7 +147,7 @@ fn chains(brep: &Brep, rounds: Vec<Round>) -> Vec<Vec<Round>> {
 /// The side a direction faces, and the note for a side other than the top: the part is turned
 /// for it, and that side is one of the setups (MACH-SETUPS), or, when the setups chosen for the
 /// rest of the part do not include it, one setup more.
-fn side(s: &Settings, set: &[usize], k: usize) -> (String, &'static str) {
+pub(crate) fn side(s: &Settings, set: &[usize], k: usize) -> (String, &'static str) {
     let d: V = s.directions[k];
     let name = label(d);
     let flipped = if dot(d, [0.0, 0.0, 1.0]) > 0.9999 {
@@ -282,103 +242,6 @@ fn round_hit(
         }
     };
     Some(hit(rules, spec))
-}
-
-fn chamfer_hit(
-    rules: &Rules,
-    brep: &Brep,
-    acc: &Access,
-    set: &[usize],
-    s: &Settings,
-    c: &Chamfer,
-) -> Option<Hit> {
-    let face = brep.faces.get(c.face)?;
-    let ks = reaching(acc, c.face, set, s);
-    // The tilt of the face from a direction; a cone only round its own axis. A floor (tilt 0) or
-    // a wall (90) of that direction is cut flat or by the side of an end mill: not a chamfer.
-    let tilt = |k: usize| -> Option<f64> {
-        let d = s.directions[k];
-        if let Some(a) = c.axis
-            && dot(a, d).abs() < 0.9999
-        {
-            return None;
-        }
-        let normal = match c.axis {
-            Some(_) => face_tilt_cos(brep, c.face, d)?,
-            None => dot(face.normal, d),
-        };
-        let deg = normal.clamp(-1.0, 1.0).acos().to_degrees();
-        (deg > 5.0 && deg < 85.0).then_some(deg)
-    };
-    let tilts: Vec<(usize, f64)> = ks.iter().filter_map(|&k| tilt(k).map(|t| (k, t))).collect();
-    // A direction where a stock tool fits, else the first one that reaches the face.
-    let (k, deg) = tilts
-        .iter()
-        .copied()
-        .find(|(_, t)| stock_angle(*t).is_some())
-        .or_else(|| tilts.first().copied())?;
-    let (from, flipped) = side(s, set, k);
-    let included = 2.0 * (90.0 - deg);
-    let at = brep.centre(face);
-    let detail = format!("face {} near {}", c.face, p3(at));
-    let angles: Vec<String> = STOCK_ANGLES.iter().map(|a| format!("{a:.0}")).collect();
-    let limit = format!(
-        "a stock chamfer-tool angle: {} deg included",
-        angles.join(", ")
-    );
-    let measured =
-        format!("chamfer face {deg:.1} deg from the tool axis: a {included:.0} deg included tool");
-    let what_base = format!(
-        "chamfer on an edge at {deg:.1} deg to the tool axis, {:.1} mm wide, {:.1} mm long, from the {from}",
-        c.width, c.length
-    );
-    let spec = match stock_angle(deg) {
-        Some(a) => HitSpec {
-            rule: RULE,
-            severity: Some(Severity::Note),
-            what: format!("{what_base}: a {a:.0} deg chamfer tool"),
-            detail,
-            measure: Some((measured, limit)),
-            extra: format!(
-                "Use a {a:.0} deg chamfer mill (or a countersink or spot drill of that angle) from the {from}, one pass per edge.{flipped}"
-            ),
-            faces: vec![c.face],
-            at,
-        },
-        None => HitSpec {
-            rule: RULE,
-            severity: Some(Severity::Costly),
-            what: format!("{what_base}: no stock chamfer tool"),
-            detail,
-            measure: Some((measured, limit)),
-            extra: format!(
-                "No stock chamfer tool has a {included:.0} deg included angle, so the chamfer is cut in 3D passes with a ball end mill, or flat with the part tilted to its angle (a sine vise or a tilting table: one more setup).{flipped}"
-            ),
-            faces: vec![c.face],
-            at,
-        },
-    };
-    Some(hit(rules, spec))
-}
-
-/// The mean cosine between a face's facet normals and `d`.
-fn face_tilt_cos(brep: &Brep, face: usize, d: V) -> Option<f64> {
-    let f = brep.faces.get(face)?;
-    let (mut sum, mut w) = (0.0, 0.0);
-    for t in &f.triangles {
-        let (Some(a), Some(b), Some(c)) = (
-            f.vertices.get(t[0]),
-            f.vertices.get(t[1]),
-            f.vertices.get(t[2]),
-        ) else {
-            continue;
-        };
-        // twice the area times the unit normal
-        let n = cross(sub(*b, *a), sub(*c, *a));
-        sum += dot(n, d);
-        w += len(n);
-    }
-    (w > 0.0).then(|| sum / w)
 }
 
 #[cfg(test)]

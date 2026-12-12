@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" width="240" height="150" role="img" aria-label="Sketch: a chamfer at a stock angle is cut by a chamfer mill of that angle in one pass; a chamfer at any other angle needs the part tilted or many 3D passes">
+<title>A chamfer at a stock angle is cut by a chamfer mill of that angle in one pass; a chamfer at any other angle needs the part tilted or many 3D passes</title>
+<rect width="240" height="150" fill="#ffffff"/>
+<path d="M10 140 V70 H50 L75 95 V140 Z" fill="#c8ccd2" stroke="#555555"/>
+<rect x="72" y="44" width="26" height="31" fill="#9cb8de" stroke="#2f4f7f"/>
+<path d="M55 75 L85 105 L115 75 Z" fill="#9cb8de" stroke="#2f4f7f"/>
+<text x="10" y="22" font-family="sans-serif" font-size="11" fill="#2f4f7f">stock angle:</text>
+<text x="10" y="35" font-family="sans-serif" font-size="11" fill="#2f4f7f">one pass</text>
+<path d="M140 140 V80 H190 L220 95 V140 Z" fill="#c8ccd2" stroke="#555555"/>
+<circle cx="192.2" cy="75.5" r="5" fill="none" stroke="#2f4f7f"/>
+<circle cx="199.7" cy="79.3" r="5" fill="none" stroke="#2f4f7f"/>
+<circle cx="207.2" cy="83" r="5" fill="none" stroke="#2f4f7f"/>
+<circle cx="214.7" cy="86.8" r="5" fill="none" stroke="#2f4f7f"/>
+<circle cx="222.2" cy="90.5" r="5" fill="none" stroke="#2f4f7f"/>
+<path d="M190 80 L220 95" fill="none" stroke="#d55e00" stroke-width="2"/>
+<text x="128" y="22" font-family="sans-serif" font-size="11" fill="#d55e00">odd angle: tilt</text>
+<text x="128" y="35" font-family="sans-serif" font-size="11" fill="#d55e00">the part, or many</text>
+<text x="128" y="48" font-family="sans-serif" font-size="11" fill="#d55e00">3D passes</text>
+</svg>

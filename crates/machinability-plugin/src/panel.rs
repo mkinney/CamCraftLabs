@@ -153,8 +153,14 @@ pub fn rating_lines(a: &Analysis, bodies: &[String], faces: usize) -> Vec<String
         ),
     ];
     let [score, rest @ ..] = sentences;
+    // The tools that are no finding (CamCraftLabs#425): a stock chamfer tool for each chamfer,
+    // the tool and its passes only ("90 deg chamfer mill from the top, 1 pass per edge").
+    let tools = a.tools.iter().map(|t| {
+        let short = t.text.split(": ").next().unwrap_or(&t.text);
+        format!("{}: {short}.", t.rule_id)
+    });
     std::iter::once(score)
-        .chain(rest.iter().flat_map(|t| rows_of(t, 2)))
+        .chain(rest.into_iter().chain(tools).flat_map(|t| rows_of(&t, 2)))
         .collect()
 }
 
