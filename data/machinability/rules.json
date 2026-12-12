@@ -217,6 +217,20 @@
         { "fix": "Accept 3D finishing with a ball or bull-nose end mill, with the passes the finding names.", "trade_off": "A longer cycle and a scalloped surface; a finer scallop needs more passes." }
       ]
     },
+    "MACH-FREEFORM-FINISH": {
+      "severity": "costly",
+      "title": "Freeform or sloped faces finished in 3D",
+      "why": "A freeform (B-spline) face, or a curved face that no stock tool cuts in one pass (a cone or cylinder at an angle to every tool direction, a dome, a large blend), is finished on a 3-axis mill with a ball or bull-nose end mill in many small passes: raster passes across a shallow slope, waterline step-downs on a steep wall. The step between passes is set by the scallop (cusp) height left between them, so a finer finish or a smaller ball means more passes and a longer cycle. Every face is reachable, so the part can be made; it is only slow. The points grow with the finishing time against one facing pass over the whole part: a small blend is a note, a large freeform area is costly.",
+      "source": "Qu and Stucker, STL-based Finish Machining of Rapid Manufactured Parts and Tools (The University of Texas at Austin, 2001): the stepover from the cusp height, the ball radius and the slope of the face, equation (6), and smaller stepovers give longer machining times; Smith, CNC Machining Technology, Vol. III: Part Programming (Springer-Verlag, 1993), ch. 5: sculptured surfaces line-milled with ball-ended or barrel-shaped cutters and judged by scallop width and height, and five-axis milling that overlaps the paths more at the same scallop height, so fewer paths and less time; Sandvik Coromant, Modern Metal Cutting: A Practical Handbook (1994): Rz about four times Ra above Ra 0.8 um, and ball nose and round-insert end mills for contours; Lakeshore Carbide, List Price Catalog (2013): ball nose end mills 1/8 to 1 in, and starting speeds and feeds for aluminium, brass, plastics and steel",
+      "source_checked": true,
+      "pages": ["307", "313, 315", "X-29, X-108", "20, 21, 24, 25"],
+      "suggestions": [
+        { "fix": "Allow a larger scallop (a rougher required finish) on faces that are not cosmetic and touch nothing.", "trade_off": "Visible tool marks; hand finishing if the look matters." },
+        { "fix": "Replace the loft or freeform face with ruled or drafted flat faces where the shape allows (a chamfer, a draft at a stock angle-tool angle, flat facets).", "trade_off": "A different shape and look; check the function and the mating parts." },
+        { "fix": "Use a larger ball, a bull-nose (corner radius) or a barrel cutter where the curvature allows: the step between passes grows with the tool radius.", "trade_off": "A larger tool does not reach small concave radii; barrel cutters need CAM support." },
+        { "fix": "Flank-mill steep walls on a 3+2 or 5-axis machine: the side of the tool cuts the wall in few passes.", "trade_off": "A 5-axis machine and its programming; more cost per hour." }
+      ]
+    },
     "MACH-ODD-ANGLE": {
       "severity": "costly",
       "title": "Face or hole at an odd angle",

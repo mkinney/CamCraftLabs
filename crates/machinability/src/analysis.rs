@@ -8,8 +8,8 @@ use crate::near::{self, Envelope};
 use crate::rules::{Hit, Rules, rules};
 use crate::settings::{Settings, label, setups_text};
 use crate::{
-    angles, coolant, corners, edges, finish, holes, material, sheet, small, stock, summary,
-    threads, tubes, walls, waste, workhold,
+    angles, coolant, corners, edges, finish, freeform, holes, material, sheet, small, stock,
+    summary, threads, tubes, walls, waste, workhold,
 };
 use findings::{Report, Severity};
 use serde::Serialize;
@@ -132,11 +132,24 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     hits.extend(edge_hits);
     // A chamfer at an odd angle is MACH-EDGE-ROUND's (a chamfer tool or 3D passes), not also
     // MACH-ODD-ANGLE's (a tilted face).
-    hits.extend(
-        angles::check(&rules, brep)
-            .into_iter()
-            .filter(|h| !edges::only_chamfers(&h.faces, &chamfer_faces)),
-    );
+    // A sloped flat face stays MACH-ODD-ANGLE's (tilt it, or finish it in 3D); its finding gets
+    // the 3D estimate of MACH-FREEFORM-FINISH, which does not report it again (CamCraftLabs#335).
+    for mut h in angles::check(&rules, brep)
+        .into_iter()
+        .filter(|h| !edges::only_chamfers(&h.faces, &chamfer_faces))
+    {
+        let note = freeform::odd_angle_note(brep, &acc, &set, s, &h.faces);
+        h.finding.why.text.push_str(&note);
+        hits.push(h);
+    }
+    hits.extend(freeform::check(
+        &rules,
+        brep,
+        &acc,
+        &set,
+        s,
+        (&mat_id, &mat),
+    )?);
     hits.extend(workhold::thin(&rules, brep, s));
     hits.extend(workhold::clamp(&rules, brep, s));
     for t in &s.threads {
