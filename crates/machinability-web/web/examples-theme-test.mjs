@@ -85,9 +85,16 @@ async function main() {
       return r.result?.value ?? null;
     };
     const system = (scheme) => api.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: scheme }] });
+    // Page.navigate can return before the new document is in place, and the old about:blank is
+    // already "complete": wait for the new document itself (location.href), as theme-test.mjs does.
     const navigate = async (url) => {
       await api.send("Page.navigate", { url });
-      for (let i = 0; i < 100 && (await evaluate("document.readyState")) !== "complete"; i += 1) await sleep(100);
+      for (let i = 0; i < 100; i += 1) {
+        const settled = await evaluate(`document.readyState === "complete" && location.href`).catch(() => false);
+        if (settled === url) return;
+        await sleep(100);
+      }
+      throw new Error(`the page did not settle: ${url}`);
     };
     const state = () => evaluate(STATE);
     const press = () => evaluate(`document.getElementById("labs-theme").click()`);
