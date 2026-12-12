@@ -135,6 +135,17 @@ def evidence(e: dict, repo: str) -> str:
     )
 
 
+def remains_html(e: dict, repo: str) -> str:
+    """The "Work remains" phrase of one tool; empty when nothing remains. It links the search for open
+    issues only when a tracked issue is open: one closed as not planned is not in that search."""
+    if not e["remaining"]:
+        return ""
+    what = "see Evidence"
+    if any(i["state"] == "open" for i in e["issues"]):
+        what = f'<a href="{open_issues_url(repo, e.get("search") or e["name"])}">open issues</a>'
+    return f'<p class="remains">Work remains: {what}</p>'
+
+
 def index_html(entries: list[dict], repo: str, commit: str) -> str:
     """The index: the web tools only, in the three groups of the live hand-made index."""
     head = "<p>The CamCraft Labs tools that run in the browser.</p>"
@@ -143,11 +154,9 @@ def index_html(entries: list[dict], repo: str, commit: str) -> str:
         rows = []
         for e in (e for e in entries if e["group"] == key):
             label = LABELS.get(e["status"], e["status"])
-            url = open_issues_url(repo, e.get("search") or e["name"])
-            remains = f'<p class="remains">Work remains: <a href="{url}">open issues</a></p>' if e["remaining"] else ""
             rows.append(
                 f'<tr><td><a href="{escape(e["id"])}/">{escape(e["name"])}</a></td><td>{escape(e["desc"])}</td>'
-                f'<td><span class="st st-{escape(label)}">{escape(label)}</span>{remains}{evidence(e, repo)}</td></tr>'
+                f'<td><span class="st st-{escape(label)}">{escape(label)}</span>{remains_html(e, repo)}{evidence(e, repo)}</td></tr>'
             )
         if rows:
             sections.append(

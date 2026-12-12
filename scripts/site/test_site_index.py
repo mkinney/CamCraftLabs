@@ -80,6 +80,21 @@ class IndexTests(unittest.TestCase):
         self.assertNotIn("remains", b)  # tool-b: every tracked issue done
         self.assertNotIn("nothing open", self.html)
 
+    def test_no_open_issues_link_when_no_tracked_issue_is_open(self):
+        # An issue closed as not planned remains, but a search for open issues would not show it.
+        dropped, still_open = issue(7, "CLOSED", "", "NOT_PLANNED"), issue(8)
+        for issues, link in (([dropped], False), ([dropped, still_open], True)):
+            e = st.tool_status([i["number"] for i in issues], data(issues, [pr(5, "Refs #7")]))
+            html = bs.index_html([{"id": "a", "group": "check", "name": "tool-a", "desc": "Does A", **e}], "owner/labs", "c")
+            outside = re.sub(r"<details.*?</details>", "", rows_of(html)[0])
+            self.assertEqual("Work remains: see Evidence" in outside, not link, outside)
+            self.assertEqual("/issues?q=" in outside, link, outside)
+
+    def test_the_evidence_label_follows_the_dark_palette_of_the_top_bar(self):
+        # topbar.css (CamCraftLabs#427) sets --labs-muted for each theme; a fixed #555 is unreadable on dark.
+        self.assertIn("details.ev summary{cursor:pointer;color:var(--labs-muted,#555)}", sl.SITE_CSS)
+        self.assertIn("--labs-muted:", (HERE / "topbar.css").read_text(encoding="utf-8"))
+
     def test_search_defaults_to_the_row_name(self):
         readme = "## Utilities\n\n| Tool | What | Status |\n|---|---|---|\n| a | Does A | x |\n| b | Does B | x |\n"
         registry = {

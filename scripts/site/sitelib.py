@@ -1,7 +1,8 @@
 """Page shell and helpers of the evaluation site (CamCraftLabs#88).
 
-Provenance: our own design. Static HTML only: no script, no external request, no font,
-no cookie. Every page carries the evaluation banner and the build commit.
+Provenance: our own design. Static HTML: no external request, no font, no cookie; the one script
+is the shared top bar's (topbar.py adds it, and 'self' to the CSP, at the end of the build;
+CamCraftLabs#427). Every page carries the evaluation banner and the build commit.
 """
 
 from html import escape
@@ -24,7 +25,7 @@ code{font-family:ui-monospace,monospace}.muted{color:#555}
 .st{font-weight:700;padding:0 .4rem;border-radius:.2rem;border:1px solid #666}
 .st-works{background:#d4f0d4}.st-pilot{background:#fff0b3}.st-planned{background:#e6e6e6}.st-unknown{background:#f6c8c8}
 ul.rem{margin:.2rem 0;padding-left:1.1rem}h2{margin-top:1.6rem}
-p.remains{margin:.3rem 0 0}details.ev{margin-top:.3rem;font-size:13px}details.ev summary{cursor:pointer;color:#555}
+p.remains{margin:.3rem 0 0}details.ev{margin-top:.3rem;font-size:13px}details.ev summary{cursor:pointer;color:var(--labs-muted,#555)}
 details.ev p{margin:.3rem 0}footer{margin-top:2rem;border-top:1px solid #ccc;padding-top:.6rem;font-size:13px}
 """
     + BANNER_CSS
