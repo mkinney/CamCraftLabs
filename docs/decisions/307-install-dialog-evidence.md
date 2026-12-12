@@ -7,7 +7,7 @@
    `release/solidcraft-machinability/build-package.sh` and `plugin-release package`. They are under
    `docs/install/`: the top of the confirmation screen (the summary), and the same screen scrolled
    to what it asks for and the first entries. They show an update from 0.1.0, not a first install,
-   and the 11 commands of 0.2.0, not today's 13.
+   and the 11 commands of 0.2.0; today's list, which is longer, is `manifest::COMMANDS`.
 2. **Entry names.** The entries have the names of the issue's list: "Rate this design", "Show a
    finding", "Settings", "Fix the chosen row" (`fix-row`), "Fix all like this" (`fix-like`) and
    "Fix all sharp corners". One differs: `fix` is "Fix sharp corners", where the issue's list read
