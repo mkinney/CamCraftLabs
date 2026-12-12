@@ -26,9 +26,11 @@ pub mod listen;
 pub mod manifest;
 pub mod options;
 pub mod panel;
+pub mod partial;
 pub mod rated;
 pub mod report;
 pub mod requirement;
+pub mod room;
 pub mod runlog;
 pub mod saved;
 

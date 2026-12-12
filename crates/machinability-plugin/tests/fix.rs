@@ -6,7 +6,7 @@
 
 use machinability::Settings;
 use machinability::fix::Pick;
-use machinability_plugin::fix;
+use machinability_plugin::{fix, partial};
 use serde_json::{Value, json};
 
 fn read(rel: &str) -> String {
@@ -77,8 +77,9 @@ fn the_plan_is_one_solid_fillet_on_the_flagged_edges() {
     let s = made_with();
     let p = fix::plan(&read("solidcraft/sharp_corner.step"), &s, &Pick::All, r()).unwrap();
     assert_eq!(p.targets.len(), 4);
-    assert_eq!(p.fillet["radius"], json!(r()));
-    assert_eq!(p.fillet["edges"].as_array().map(Vec::len), Some(4));
+    let fillet = fix::fillet(&p.targets, p.radius);
+    assert_eq!(fillet["radius"], json!(r()));
+    assert_eq!(fillet["edges"].as_array().map(Vec::len), Some(4));
     let one = fix::plan(
         &read("solidcraft/slot_plate.step"),
         &s,
@@ -188,9 +189,9 @@ fn a_change_that_leaves_the_corners_is_refused_so_solidcraft_rolls_it_back() {
 
 /// CamCraftLabs#310: the slot plate's slots are 4 mm wide. R1.3 fits every corner; R2.5 fits
 /// one corner alone, but not the two corners at the ends of a slot's 4 mm end wall, so a
-/// group fix with R2.5 names each corner and applies none.
+/// group fix with R2.5, where no corner fits, names each corner and applies none.
 #[test]
-fn a_fillet_wider_than_its_wall_stops_the_whole_fix() {
+fn a_fix_where_no_corner_fits_names_each_corner_and_changes_nothing() {
     let s = made_with();
     let step = read("solidcraft/slot_plate.step");
     let all = fix::plan(&step, &s, &Pick::Like(1), r()).unwrap();
@@ -206,7 +207,7 @@ fn a_fillet_wider_than_its_wall_stops_the_whole_fix() {
         "{:?}",
         blocked[0]
     );
-    let (reply, status) = fix::refusal(&wide, &blocked, None);
+    let (reply, status) = fix::refusal(wide.radius, &blocked);
     assert_eq!(reply["applied"], false);
     assert_eq!(reply["corners"], 0);
     assert_eq!(reply["chosen"], 72);
@@ -235,8 +236,8 @@ fn a_fillet_wider_than_its_wall_stops_the_whole_fix() {
     assert!(b[0].why.contains("a fillet of R4.5 needs 4.50 mm"), "{b:?}");
 }
 
-/// CamCraftLabs#310: when SolidCraft's fillet refuses the corners together, nothing changed;
-/// the panel names the corner SolidCraft named by its point, or says it named none.
+/// CamCraftLabs#310, CamCraftLabs#461: when SolidCraft's fillet refuses every corner, the panel
+/// names the corners and SolidCraft's reason; a corner its message names by a point is found.
 #[test]
 fn a_solidcraft_refusal_names_the_corner_and_its_reason() {
     let s = made_with();
@@ -247,32 +248,34 @@ fn a_solidcraft_refusal_names_the_corner_and_its_reason() {
         t.at[0], t.at[1], t.at[2]
     );
     assert_eq!(fix::named(&said, &p.targets), vec![t.number]);
-    let (reply, status) = fix::refusal(&p, &[], Some(&said));
+    let refused = |why: &str| {
+        let (none, left) = partial::most(&p.targets, partial::TRIES, |_| {
+            Ok::<_, ()>(Some(why.to_string()))
+        })
+        .unwrap();
+        assert!(none.is_empty());
+        fix::refusal(p.radius, &left)
+    };
+    let (reply, status) = refused("kernel error 7");
     assert_eq!(reply["applied"], false);
-    assert_eq!(reply["refused"][0]["finding"], t.number);
-    assert_eq!(reply["solidcraft"], json!(said));
+    assert_eq!(reply["refused"].as_array().map(Vec::len), Some(4));
+    assert_eq!(reply["refused"][2]["finding"], t.number);
     assert!(
-        status.contains(&format!(
-            "finding(s) {}: SolidCraft's fillet said: ",
-            t.number
-        )),
-        "{status}"
-    );
-    let (reply, status) = fix::refusal(&p, &[], Some("kernel error 7"));
-    assert_eq!(reply["refused"], json!([]));
-    assert!(
-        status.contains("SolidCraft did not name the corner"),
+        status.starts_with("Rounded none of the 4 corner(s) with R1.3: finding 1 at ("),
         "{status}"
     );
     assert!(
-        status.contains("refused finding(s) 1, 2, 3, 4 together"),
+        status.contains("SolidCraft's fillet said: kernel error 7"),
         "{status}"
     );
-    assert!(status.contains("kernel error 7"), "{status}");
     // A long SolidCraft message is quoted in part in the status line, in full in the reply.
     let long = "é".repeat(1000);
-    let (reply, status) = fix::refusal(&p, &[], Some(&long));
-    assert_eq!(reply["solidcraft"], json!(long));
+    let (reply, status) = refused(&long);
+    assert!(
+        reply["refused"][0]["why"]
+            .as_str()
+            .is_some_and(|w| w.ends_with(&long))
+    );
     assert!(status.len() < fix::LOG_BYTES, "{} bytes", status.len());
     assert!(status.contains("é..."), "{status}");
 }

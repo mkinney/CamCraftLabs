@@ -1,0 +1,13 @@
+{
+  "description": "CamCraftLabs#461: what the plugin relies on when SolidCraft cannot build a fillet. The three T-slot corners of the demo part with R3.9: the command does not fail, its reply has the feature and an error, and timeline.delete takes the feature back. Then the plugin's fix of one T-slot corner with R6, as wide as its wall.",
+  "design": "machinability_demo.sc",
+  "steps": [
+    {"command": "solid.fillet", "params": {"edges": [[30, -17, 25], [30, -23, 25], [0, -23, 25]], "radius": 3.9, "name": "Too large"},
+     "expect": {"error": "probe"}},
+    {"command": "timeline.delete", "params": {"features": ["Too large"]}, "expect": {"deleted": "probe"}},
+    {"command": "document.inspect", "fillets": 1},
+    {"entry": "rate", "params": {}, "expect": {"rules": {"MACH-SHARP-CORNER": 11}}},
+    {"entry": "fix", "params": {"finding": 5, "radius": 6}, "expect": {"status": "probe", "refused": "probe"}},
+    {"command": "document.inspect", "fillets": 1}
+  ]
+}

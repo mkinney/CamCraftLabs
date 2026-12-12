@@ -1,0 +1,19 @@
+{
+  "description": "CamCraftLabs#461: the issue's steps on the demo part. Rate, click the whole sharp-corner row, Fix chosen: the T-slot is 6 mm wide and two R3.9 fillets need 7.8 mm, so its 3 corners are left and named in the panel's status, and the 8 others are rounded in one fillet. The rating stays current. Fix all then finds only corners that do not fit: nothing is changed and the panel says why. One Undo takes the one fillet back.",
+  "design": "machinability_demo.sc",
+  "steps": [
+    {"entry": "rate", "params": {}, "expect": {"rules": {"MACH-SHARP-CORNER": 11}}},
+    {"command": "document.inspect", "fillets": 1},
+    {"entry": "show", "params": {"panel": "machinability", "event": "select", "row": {"$row": {"step": 1, "rule": "MACH-SHARP-CORNER", "kind": "rule"}}},
+     "expect": {"fix_area": ["Fix chosen rounds all 11 sharp inside corners with R3.9. Undo goes back."]}},
+    {"entry": "fix-row", "params": {"panel": "machinability", "event": "press"},
+     "expect": {"applied": true, "corners": 8, "chosen": 11, "sharp_corners_left": 3, "status": "probe"}},
+    {"command": "document.inspect", "fillets": 2},
+    {"entry": "changed", "params": {"design": null}, "expect": {"rated": true, "stale": false}},
+    {"entry": "fix-all", "params": {"panel": "machinability", "event": "press"},
+     "expect": {"applied": false, "corners": 0, "chosen": 3, "status": "probe"}},
+    {"command": "document.inspect", "fillets": 2},
+    {"command": "edit.undo"},
+    {"command": "document.inspect", "fillets": 1}
+  ]
+}

@@ -22,7 +22,9 @@ pub const MIN_HOST_VERSION: &str = "0.60.2";
 /// and write the plugin's own data in the open design, the pass/fail requirement
 /// (CamCraftLabs#398, `storage@0.1`) and the machining intent (CamCraftLabs#396); they are in no
 /// command group either, and reach no other plugin's data.
-pub const COMMANDS: [&str; 13] = [
+/// `timeline.delete` only takes back the fillet the same run made, when SolidCraft cannot build it
+/// or the check after it fails (CamCraftLabs#461).
+pub const COMMANDS: [&str; 14] = [
     "inspect.measure",
     "file.export_step",
     "model.faces",
@@ -34,6 +36,7 @@ pub const COMMANDS: [&str; 13] = [
     "inspect.face_kernel_info",
     "timeline.inspect",
     "timeline.edit",
+    "timeline.delete",
     "storage.get",
     "storage.set",
 ];
