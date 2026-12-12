@@ -1,0 +1,239 @@
+# Spec for the generated rule file rules/generated/fagor-8055m.toml (CamCraftLabs#437).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+
+control = "fagor-8055m"
+title = "Fagor CNC 8055 M (generated from ncfacts)"
+
+[docs]
+"Fagor CNC 8055 M and EN models Programming Manual" = "Fagor-8055M-Ref1310"
+
+[[rule]]
+id = "FAGOR-8055M-01"
+predicate = "claims"
+page = 81
+claims = [
+  { subject = "G00", predicate = "conflicts_with", object = "G01, G02, G03, G33, G34, G75", page = 81 },
+  { subject = "G01", predicate = "conflicts_with", object = "G00, G02, G03, G33, G34", page = 82 },
+  { subject = "G02", predicate = "conflicts_with", object = "G00, G01, G03, G33, G34", page = 85 },
+  { subject = "G03", predicate = "conflicts_with", object = "G00, G01, G02, G33, G34", page = 85 },
+  { subject = "G33", predicate = "conflicts_with", object = "G00, G01, G02, G03, G34, G75", page = 96 },
+  { subject = "G34", predicate = "conflicts_with", object = "G00, G01, G02, G03, G33, G75", page = 98 },
+]
+check = { kind = "same_group", groups = [["G00", "G01", "G02", "G03", "G33", "G34"]] }
+impact = "will_fail"
+why = "The motion codes G00, G01, G02, G03, G33 and G34 exclude each other; one block can hold only one. With two the move type is not defined."
+suggest = [
+  { fix = "Keep only the motion code you mean in this block.", trade_off = "A second move in the other mode needs its own block." },
+]
+clean = "G00 X0 Y0\nG01 X10 F100\n"
+fault = "G00 G01 X10 F100\n"
+
+[[rule]]
+id = "FAGOR-8055M-02"
+predicate = "in_modal_group"
+groups = ["plane-selection", "units", "positioning-mode"]
+page = 40
+impact = "will_fail"
+why = "Two codes of one modal group in a block contradict each other (two planes, inch and mm, absolute and incremental). The control alarms or keeps only one, so the program may run in a mode you did not mean."
+suggest = [
+  { fix = "Keep only the code you mean in this block.", trade_off = "The other mode must be set in another block if you need it." },
+]
+clean = "G17\nG90 G71\n"
+fault = "G90 G91 X10\n"
+
+[[rule]]
+id = "FAGOR-8055M-03"
+predicate = "claims"
+page = 128
+claims = [
+  { subject = "G41", predicate = "conflicts_with", object = "G42", page = 128 },
+]
+check = { kind = "same_group", groups = [["G41", "G42"]] }
+impact = "will_fail"
+why = "G41 (compensation left) and G42 (compensation right) exclude each other. With both in one block the side of the compensation is not defined."
+suggest = [
+  { fix = "Keep only the side you mean: G41 for climb milling, G42 for conventional milling.", trade_off = "The other side cuts the wall on the other side of the path." },
+]
+clean = "G41 G01 X10 F100\n"
+fault = "G41 G42 G01 X10 F100\n"
+
+[[rule]]
+id = "FAGOR-8055M-04"
+predicate = "claims"
+page = 110
+claims = [
+  { subject = "G05", predicate = "conflicts_with", object = "G07, G50, G51", page = 110 },
+  { subject = "G07", predicate = "conflicts_with", object = "G05, G50, G51", page = 109 },
+  { subject = "G50", predicate = "conflicts_with", object = "G05, G07, G51", page = 111 },
+  { subject = "G51", predicate = "conflicts_with", object = "G05, G07, G50", page = 113 },
+]
+check = { kind = "same_group", groups = [["G05", "G07", "G50", "G51"]] }
+impact = "will_fail"
+why = "The corner modes G05 (round corner), G07 (square corner), G50 (controlled corner) and G51 (look-ahead) exclude each other; one block can select only one."
+suggest = [
+  { fix = "Keep only the corner mode you mean in this block.", trade_off = "Round corners are faster; square corners are more exact." },
+]
+clean = "G05\nG01 X10 F100\n"
+fault = "G05 G07 G01 X10 F100\n"
+
+[[rule]]
+id = "FAGOR-8055M-05"
+predicate = "claims"
+page = 282
+claims = [
+  { subject = "G75", predicate = "conflicts_with", object = "G00", page = 282 },
+  { subject = "G75", predicate = "conflicts_with", object = "G02", page = 282 },
+  { subject = "G75", predicate = "conflicts_with", object = "G03", page = 282 },
+  { subject = "G75", predicate = "conflicts_with", object = "G33", page = 282 },
+  { subject = "G75", predicate = "conflicts_with", object = "G34", page = 282 },
+  { subject = "G75", predicate = "conflicts_with", object = "G41", page = 282 },
+  { subject = "G75", predicate = "conflicts_with", object = "G42", page = 282 },
+  { subject = "G75", predicate = "conflicts_with", object = "G76", page = 282 },
+  { subject = "G76", predicate = "conflicts_with", object = "G00", page = 282 },
+  { subject = "G76", predicate = "conflicts_with", object = "G02", page = 282 },
+  { subject = "G76", predicate = "conflicts_with", object = "G03", page = 282 },
+  { subject = "G76", predicate = "conflicts_with", object = "G33", page = 282 },
+  { subject = "G76", predicate = "conflicts_with", object = "G34", page = 282 },
+  { subject = "G76", predicate = "conflicts_with", object = "G41", page = 282 },
+  { subject = "G76", predicate = "conflicts_with", object = "G42", page = 282 },
+]
+check = { kind = "same_group", groups = [["G75", "G00"], ["G75", "G02"], ["G75", "G03"], ["G75", "G33"], ["G75", "G34"], ["G75", "G41"], ["G75", "G42"], ["G75", "G76"], ["G76", "G00"], ["G76", "G02"], ["G76", "G03"], ["G76", "G33"], ["G76", "G34"], ["G76", "G41"], ["G76", "G42"]] }
+impact = "will_fail"
+why = "A probing move (G75 moves until the probe touches, G76 until it clears) cannot share its block with a rapid, an arc, a thread, a radius compensation code or the other probing code."
+suggest = [
+  { fix = "Give the probing move a block of its own, with only its axis words and feed.", trade_off = "One more block." },
+]
+clean = "G75 Z-10 F100\n"
+fault = "G75 G00 Z-10\n"
+
+# The claims ask for a block of its own; the check covers the G-code part of
+# that (no other G code in the block).
+[[rule]]
+id = "FAGOR-8055M-06"
+predicate = "claims"
+page = 58
+claims = [
+  { subject = "G14", predicate = "same_block", object = "must be alone in block", page = 116 },
+  { subject = "G16", predicate = "same_block", object = "must be programmed alone in block", page = 40 },
+  { subject = "G48", predicate = "same_block", object = "must be programmed alone in block", page = 425 },
+  { subject = "G51", predicate = "same_block", object = "must be alone in block", page = 113 },
+  { subject = "G54", predicate = "same_block", object = "must be programmed alone in block", page = 58 },
+  { subject = "G55", predicate = "same_block", object = "must be programmed alone in block", page = 58 },
+  { subject = "G56", predicate = "same_block", object = "must be programmed alone in block", page = 58 },
+  { subject = "G57", predicate = "same_block", object = "must be programmed alone in block", page = 58 },
+  { subject = "G58", predicate = "same_block", object = "must be programmed alone in block", page = 58 },
+  { subject = "G59", predicate = "same_block", object = "must be programmed alone in block", page = 58 },
+  { subject = "G72", predicate = "same_block", object = "must be alone in block", page = 117 },
+  { subject = "G73", predicate = "same_block", object = "must be alone in block", page = 121 },
+  { subject = "G74", predicate = "same_block", object = "no other preparatory G-code allowed in block", page = 54 },
+  { subject = "G93", predicate = "same_block", object = "must be programmed alone in block", page = 60 },
+  { subject = "G159", predicate = "same_block", object = "must be programmed alone in block", page = 59 },
+]
+check = { kind = "only_g_code", codes = ["G14", "G16", "G48", "G51", "G54", "G55", "G56", "G57", "G58", "G59", "G72", "G73", "G74", "G93", "G159"] }
+impact = "will_fail"
+why = "On this control these codes (zero offsets G54 to G59 and G159, home search G74, scaling G72, pattern rotation G73, polar origin G93, mirror image G14, main plane G16, look-ahead G51, TCP transformation G48) are programmed without any other G code in the block. A typical post that writes G90 G54 on one line is refused."
+suggest = [
+  { fix = "Move the other G codes to a block of their own, before or after this one.", trade_off = "One more block." },
+]
+clean = "G54\nG90 G00 X0 Y0\n"
+fault = "G90 G54 G00 X0 Y0\n"
+
+[[rule]]
+id = "FAGOR-8055M-07"
+predicate = "requires_word"
+subjects = ["G36", "G37", "G38", "G39"]
+page = 94
+impact = "will_fail"
+why = "Corner rounding G36, tangential entry G37, tangential exit G38 and chamfer G39 need R, the radius or the size of the chamfer. Without R the control has no size to make."
+no_safe_suggestion = "Only the programmer knows the radius or chamfer size the part needs, so no fix can be suggested safely; add the R word."
+clean = "G01 G36 R5 X10 F100\n"
+fault = "G01 G36 X10 F100\n"
+
+[[rule]]
+id = "FAGOR-8055M-08"
+predicate = "claims"
+page = 96
+claims = [
+  { subject = "G33", predicate = "requires_word", object = "L and axis endpoint X..C", page = 96 },
+  { subject = "G34", predicate = "requires_word", object = "L, K, and axis endpoint X..C", page = 98 },
+]
+check = { kind = "requires_word", triggers = ["G33", "G34"], any_of = ["L"] }
+impact = "will_fail"
+why = "A threading move G33 or G34 needs its pitch in L. Without L the control cannot couple the feed to the spindle."
+no_safe_suggestion = "Only the programmer knows the thread pitch, so no fix can be suggested safely; add the L word."
+clean = "G33 Z-20 L1.5\n"
+fault = "G33 Z-20\n"
+
+[[rule]]
+id = "FAGOR-8055M-09"
+predicate = "claims"
+page = 51
+claims = [
+  { subject = "G20", predicate = "requires_word", object = "K (1, 2, 3, or 4)", page = 51 },
+  { subject = "G21", predicate = "requires_word", object = "K (1, 2, 3, or 4)", page = 51 },
+  { subject = "G22", predicate = "requires_word", object = "K (1 to 4) and S (0, 1, or 2)", page = 52 },
+]
+check = { kind = "requires_word", triggers = ["G20", "G21", "G22"], any_of = ["K"] }
+impact = "will_fail"
+why = "The work zone codes G20 (lower limits), G21 (upper limits) and G22 (enable or disable) need K, the number of the work zone. Without K the control does not know which zone is meant."
+no_safe_suggestion = "Only the programmer knows which work zone is meant, so no fix can be suggested safely; add the K word."
+clean = "G20 K1 X-100 Y-100\n"
+fault = "G20 X-100 Y-100\n"
+
+# N is also the block number letter; a block that has a block number and a
+# G159 without its own N is not found (the check reads the first N word).
+[[rule]]
+id = "FAGOR-8055M-10"
+predicate = "claims"
+page = 59
+claims = [
+  { subject = "G159", predicate = "requires_word", object = "N (1 to 20)", page = 59 },
+]
+check = { kind = "requires_word", triggers = ["G159"], any_of = ["N"] }
+impact = "will_fail"
+why = "G159 selects one of the extra zero offsets, and N says which. Without N the control does not know which offset to use."
+no_safe_suggestion = "Only the programmer knows which zero offset the part uses, so no fix can be suggested safely; add the N word."
+clean = "G159 N2\n"
+fault = "G159\n"
+
+[[rule]]
+id = "FAGOR-8055M-11"
+predicate = "claims"
+page = 74
+claims = [
+  { subject = "M", predicate = "same_block", object = "Up to 7 M functions allowed per block", page = 74 },
+]
+check = { kind = "max_per_block", letter = "M", max = 7 }
+impact = "will_fail"
+why = "A block can hold at most seven M functions. More are not accepted."
+suggest = [
+  { fix = "Move the extra M functions to another block.", trade_off = "One more block." },
+]
+clean = "M03 M08\n"
+fault = "M01 M03 M08 M10 M11 M12 M13 M14\n"
+
+[[rule]]
+id = "FAGOR-8055M-12"
+predicate = "claims"
+page = 74
+claims = [
+  { subject = "M", predicate = "limit", object = "Format M4 (numbers 0 to 9999)", page = 74 },
+]
+check = { kind = "word_range", word = "M", min = 0, max = 9999, integer = true }
+impact = "will_fail"
+why = "M functions on this control are whole numbers from 0 to 9999. Another number is not an M function."
+no_safe_suggestion = "The tool cannot tell which M function was meant, so it offers no fix; look at the machine's M function list."
+clean = "M03\n"
+fault = "M10000\n"
+
+[[rule]]
+id = "FAGOR-8055M-13"
+predicate = "requires_word"
+subjects = ["G30"]
+page = 72
+impact = "will_fail"
+why = "G30 (spindle synchronization with an offset) needs D, the angle between the two spindles. Without D the offset is not defined."
+no_safe_suggestion = "Only the programmer knows the angle between the spindles, so no fix can be suggested safely; add the D word."
+clean = "G30 D90\n"
+fault = "G30\n"

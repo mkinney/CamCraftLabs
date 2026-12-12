@@ -264,7 +264,35 @@ pub enum Check {
 }
 
 /// The rule files that ship with the crate: `(control id, JSON text)`.
-const BUILTIN: [(&str, &str); 11] = [
+const BUILTIN: &[(&str, &str)] = &[
+    (
+        "cincinnati-hawk-fanuc",
+        include_str!("../rules/cincinnati-hawk-fanuc.json"),
+    ),
+    (
+        "cnc46208-lathe",
+        include_str!("../rules/cnc46208-lathe.json"),
+    ),
+    (
+        "emco-winnc-fanuc0-mc",
+        include_str!("../rules/emco-winnc-fanuc0-mc.json"),
+    ),
+    (
+        "emco-winnc-fanuc0-tc",
+        include_str!("../rules/emco-winnc-fanuc0-tc.json"),
+    ),
+    (
+        "emco-winnc-fanuc21-mb",
+        include_str!("../rules/emco-winnc-fanuc21-mb.json"),
+    ),
+    (
+        "emco-winnc-fanuc21-tb",
+        include_str!("../rules/emco-winnc-fanuc21-tb.json"),
+    ),
+    ("fagor-8035t", include_str!("../rules/fagor-8035t.json")),
+    ("fagor-8037m", include_str!("../rules/fagor-8037m.json")),
+    ("fagor-8037t", include_str!("../rules/fagor-8037t.json")),
+    ("fagor-8055m", include_str!("../rules/fagor-8055m.json")),
     ("fanuc-0if-mc", include_str!("../rules/fanuc-0if-mc.json")),
     ("grbl", include_str!("../rules/grbl.json")),
     ("grblhal", include_str!("../rules/grblhal.json")),

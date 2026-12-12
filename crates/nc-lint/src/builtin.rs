@@ -17,6 +17,16 @@ macro_rules! sets {
 }
 
 sets!(
+    "cincinnati-hawk-fanuc",
+    "cnc46208-lathe",
+    "emco-winnc-fanuc0-mc",
+    "emco-winnc-fanuc0-tc",
+    "emco-winnc-fanuc21-mb",
+    "emco-winnc-fanuc21-tb",
+    "fagor-8035t",
+    "fagor-8037m",
+    "fagor-8037t",
+    "fagor-8055m",
     "fanuc-0if-mc",
     "grbl",
     "grblhal",
