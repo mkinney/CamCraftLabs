@@ -9,12 +9,10 @@ use machinability::{Settings, analyze_upload};
 
 use crate::attach::{Fetch, Located, download};
 use crate::part_check::{PartCheck, Stopped};
-use crate::reply::{ADVICE, Reply};
+use crate::reply::{Reply, file_answer};
 
 /// Largest part accepted, in bytes (Discord's own upload limit for most servers).
 pub const MAX_BYTES: usize = 10_000_000;
-/// Findings shown in one answer; the rest are counted.
-const MAX_SHOWN: usize = 5;
 
 /// The checks that need no download: the file kind. A design gets its own words, as before.
 pub fn check(at: &Located) -> Result<(), Reply> {
@@ -70,19 +68,15 @@ pub fn answer(name: &str, bytes: &[u8]) -> String {
     };
     let mut found = a.report.findings.clone();
     found.sort_by_key(|f| f.severity);
-    let total = found.len();
-    let mut out = format!(
-        "`{name}`: score {:.0} ({}), {}. {total} finding(s), most serious first.\n",
+    let count = match found.len() {
+        0 => "No findings.".to_string(),
+        n => format!("{n} finding(s), most serious first."),
+    };
+    let head = format!(
+        "`{name}`: score {:.0} ({}), {}. {count}\n",
         a.score, a.verdict, a.setups_text
     );
-    found.truncate(MAX_SHOWN);
-    out.push_str(&findings::render_markdown(&found));
-    if total > MAX_SHOWN {
-        out.push_str(&format!("... and {} more.\n", total - MAX_SHOWN));
-    }
-    out.push_str("The file was checked in memory and was not kept.\n");
-    out.push_str(ADVICE);
-    out
+    file_answer(&head, &found)
 }
 
 /// The first line of an error, so that a long reader message does not fill the answer.

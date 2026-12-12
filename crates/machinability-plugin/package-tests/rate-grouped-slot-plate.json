@@ -1,12 +1,12 @@
 {
   "entry": "rate",
-  "description": "The slot plate's panel list (CamCraftLabs#309): two rule rows, sharp corners first (most points), five rows until a group is opened: the 72 corners are one group, not 72 rows.",
+  "description": "The slot plate's panel list (CamCraftLabs#309): two rule rows, sharp corners first (most points), five texts in eight rows (a long text takes two) until a group is opened: the 72 corners are one group, not 72 rows.",
   "design": "slot_plate.sc",
   "params": {"directions": "6", "tool_min_radius": 1},
   "expect": {
     "reply": {"result": {
       "rules": {"MACH-SHARP-CORNER": 72, "MACH-THIN-WALL": 1},
-      "list": {"rule_rows": 2, "first_rule": "MACH-SHARP-CORNER", "rows": 5}
+      "list": {"rule_rows": 2, "first_rule": "MACH-SHARP-CORNER", "rows": 8}
     }}
   }
 }

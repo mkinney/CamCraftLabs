@@ -107,6 +107,7 @@ class HeadersFileTests(unittest.TestCase):
         # the no-cache of /* before it sets its own (Cloudflare Pages documentation, headers).
         kinds = {pattern[2:]: lines for pattern, lines in self.rules[1:]}
         self.assertEqual(set(kinds), versions.ASSETS, "every suffix that versions.py versions")
+        self.assertEqual(pages_check.ASSETS, versions.ASSETS, "and pages_check.py asks for each")
         for suffix, lines in kinds.items():
             with self.subTest(suffix=suffix):
                 self.assertEqual(lines[0], "! Cache-Control")
@@ -211,6 +212,7 @@ class PagesCheckTests(unittest.TestCase):
         (tmp / "site").mkdir()
         write_site(tmp / "site")
         (tmp / "site" / "r1" / "app.wasm").write_bytes(b"\0asm")
+        (tmp / "site" / "r1" / "engine.0.bin").write_bytes(b"\x1f\x8b")
         self.stage = tmp / "pages"
         pages.stage(tmp / "site", self.stage)
         _Pages.stage = self.stage
