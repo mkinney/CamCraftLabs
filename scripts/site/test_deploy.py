@@ -165,6 +165,15 @@ class DeployTests(unittest.TestCase):
         r = deploy(str(labs / "redirect"), "redirect", str(self.site))
         self.assertEqual(r.returncode, 2, r.stderr)
         self.assertIn("refused", r.stderr)
+        # The way back: "cache-rules" puts the cache rules (the .htaccess that build.sh writes) back.
+        r = deploy(str(labs), "cache-rules", str(self.tmp / "no-site"))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual((labs / ".htaccess").read_text(), (HERE / "htaccess").read_text())
+        self.assertEqual((labs / "nclint-web" / "index.html").read_text(), "old")
+        self.assertEqual(sorted(p.name for p in labs.iterdir()), [".htaccess", "nclint-web"])
+        r = deploy(str(labs / "cache-rules"), "cache-rules", str(self.site))
+        self.assertEqual(r.returncode, 2, r.stderr)
+        self.assertIn("refused", r.stderr)
 
     @unittest.skipUnless(shutil.which("rsync"), "rsync not installed")
     def test_dry_run_writes_nothing(self):
@@ -320,6 +329,21 @@ class RrsyncModeTests(unittest.TestCase):
         self.assertNotEqual(only[-2], str(self.site / ".htaccess"), "not the cache rules of the site")
         self.assertEqual(only[:2], ["-t", "--"], only)
         self.assertEqual(len(only), 4, only)
+
+    def test_the_cache_rules_item_sends_only_the_cache_rules(self):
+        # CamCraftLabs#338, the way back from "redirect": scripts/site/htaccess as the labs folder's
+        # .htaccess, one file, no built site needed.
+        self.stage_copy = self.tmp / "sent"
+        stub = self.bin / "rsync"
+        stub.write_text(stub.read_text().replace('echo --END--', f'cp "$3" "{self.stage_copy}"; echo --END--'))
+        r = self.run_deploy("deploy@host:", "cache-rules", str(self.tmp / "no-site"))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        (only,) = self.calls_of_rsync()
+        self.assertEqual(only[:2], ["-t", "--"], only)
+        self.assertEqual(len(only), 4, only)
+        self.assertEqual(Path(only[2]).name, ".htaccess")
+        self.assertEqual(only[-1], "deploy@host:./")
+        self.assertEqual(self.stage_copy.read_text(), (HERE / "htaccess").read_text())
 
     def test_alias_and_environment_target(self):
         r = self.run_deploy("-", "r1", str(self.site), env={"SITE_DEPLOY_TARGET": "labs-alias:"})

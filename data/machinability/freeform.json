@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "note": "MACH-FREEFORM-FINISH (CamCraftLabs#335): the numbers of the pass and time estimate of 3D finishing, each with its source and printed page. The step between passes is the scallop formula of Qu and Stucker (2001) p. 307, equation (6), also data/formulas/formulas.jsonl scallop-ball-flat. The scallop height comes from the required finish setting (finish_ra): Rz, the peak-to-valley height, is about four times Ra. The feeds are the catalogue's starting values for a ball end mill of the tool size, at the low end of its surface-speed range; they give an estimate of the time, never machine output.",
+  "rz_per_ra": 4.0,
+  "rz_source": "Sandvik Coromant, Modern Metal Cutting: A Practical Handbook (1994), p. X-29: for Ra above 0.8 um, Rz is about four times Ra",
+  "largest_ball_in": 1.0,
+  "ball_source": "Lakeshore Carbide, List Price Catalog (2013), pp. 20, 24: ball nose end mills 1/8 to 1 in, 2 flutes for aluminium and 4 flutes for steel",
+  "feeds": [
+    {
+      "groups": ["aluminum-6061", "aluminum-7075", "N"],
+      "material": "aluminium",
+      "sfm": 1600,
+      "flutes": 2,
+      "ipt": [[0.25, 0.003], [0.3125, 0.004], [0.375, 0.005], [0.5, 0.006], [0.625, 0.007], [0.75, 0.008], [1.0, 0.010]],
+      "source": "Lakeshore Carbide, List Price Catalog (2013), p. 21: aluminium 1600-2000 SFM, inches per tooth by diameter; p. 20: 2-flute ball nose"
+    },
+    {
+      "groups": ["brass-c360"],
+      "material": "brass",
+      "sfm": 800,
+      "flutes": 2,
+      "ipt": [[0.25, 0.003], [0.3125, 0.004], [0.375, 0.005], [0.5, 0.006], [0.625, 0.007], [0.75, 0.008], [1.0, 0.010]],
+      "source": "Lakeshore Carbide, List Price Catalog (2013), p. 21: brass and bronze 800-1500 SFM, inches per tooth by diameter; p. 20: 2-flute ball nose"
+    },
+    {
+      "groups": ["plastic"],
+      "material": "plastics",
+      "sfm": 1200,
+      "flutes": 2,
+      "ipt": [[0.25, 0.006], [0.3125, 0.008], [0.375, 0.010], [0.5, 0.012], [0.625, 0.014], [0.75, 0.016], [1.0, 0.020]],
+      "source": "Lakeshore Carbide, List Price Catalog (2013), p. 21: plastics 1200-1600 SFM, inches per tooth by diameter; p. 20: 2-flute ball nose"
+    },
+    {
+      "groups": ["P"],
+      "material": "steel",
+      "sfm": 600,
+      "flutes": 4,
+      "ipt": [[0.25, 0.0014], [0.3125, 0.0017], [0.375, 0.002], [0.5, 0.0026], [0.625, 0.0028], [0.75, 0.0032], [1.0, 0.0038]],
+      "source": "Lakeshore Carbide, List Price Catalog (2013), p. 25: steel, profile, 600-750 SFM, inches per tooth by diameter; p. 24: 4-flute ball nose"
+    }
+  ]
+}

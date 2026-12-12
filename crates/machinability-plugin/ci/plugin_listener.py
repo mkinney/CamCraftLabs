@@ -14,22 +14,113 @@ part (the largest test parts, CamCraftLabs#315) this
      path that measures the design (src/listen.rs).
 A run out of fuel or memory fails the call. The reply must say the rating is current, so a run
 that took a shorter path (no rating found, another design) fails too.
+
+Besides the memory parts, the same runs on a design of eight separate bodies (listener-parts/,
+made here with `solidcraft-cli run`), with the listener's record holding the most rated designs
+the plugin keeps (rated.rs KEEP_DESIGNS): the listener's largest record and the most bodies it
+fingerprints (review of CamCraftLabs#389: a mock reply of 8 bodies measured over half). The
+rating's fingerprint must name each body the part's script makes, so a SolidCraft that joined
+them into one body fails the step rather than check a smaller design (review of #404).
+
+Each listener run prints the fuel it used beside its budget, from the `usage` that a finished
+`plugin.run` reports (SolidCraft docs/plugin-runtime.md, since 0.55.0), so the log shows the
+headroom under half the limit. A reply without it, or with another fuel limit than the capped
+copy's, fails the step.
 """
 import json
 import os
+import re
 import subprocess
 import sys
 import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from plugin_ci import (DIRECTIONS, FIXED_DATE, MEMORY_PARTS, approve_folders,  # noqa: E402
-                       contains, first_json, install_zip)
+                       contains, first_json, install_zip, run)
 
 LISTENER_FUEL = 1_000_000
 LISTENER_MEMORY_MIB = 16
 # A revision the rating was not made at, so the listener measures the design.
 REVISION = "listener-test:1"
 EXPECT = {"rated": True, "stale": False}
+# The parts made from listener-parts/<name>.json, and the most designs the plugin keeps a rating
+# of (src/rated.rs KEEP_DESIGNS): their record lists that many.
+LISTENER_PARTS = ["eight_bodies"]
+PARTS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "listener-parts")
+KEEP_DESIGNS = 8
+
+
+def plugin_id(zip_path):
+    """The plugin id the zip's manifest names: Install puts the plugin in a folder of that name,
+    and SolidCraft keeps its user settings in `<id>.json`."""
+    with zipfile.ZipFile(zip_path) as z:
+        return json.loads(z.read("plugin.json"))["id"]
+
+
+def most_designs(data):
+    """`data` with the listener's record listing [`KEEP_DESIGNS`] rated designs: the shown one
+    and made-up others, as after rating that many open designs."""
+    record = data["listener"]
+    others = [f"listener-test-design-{i}" for i in range(KEEP_DESIGNS - 1)]
+    record["rated"] = others + [record["shown"]]
+    return data
+
+
+# One body in a fingerprint (src/rated.rs `fingerprint`): its name as JSON (or null), a colon,
+# whole numbers or `-` each followed by a comma, and a semicolon.
+FINGERPRINT_BODY = re.compile(r'(null|"(?:[^"\\]|\\.)*"):(?:(?:-?\d+|-),)*;')
+
+
+def fingerprint_bodies(fingerprint):
+    """The body names a rating's fingerprint lists, in order (None for a body with no name), or
+    None when the text is not a list of bodies."""
+    bodies, at = [], 0
+    for m in FINGERPRINT_BODY.finditer(fingerprint):
+        if m.start() != at:
+            return None
+        bodies.append(json.loads(m.group(1)))
+        at = m.end()
+    return bodies if at == len(fingerprint) else None
+
+
+def script_bodies(name):
+    """The names of the bodies the script of listener part `name` makes."""
+    with open(os.path.join(PARTS_DIR, f"{name}.json"), encoding="utf-8") as f:
+        script = json.load(f)
+    return [c["params"]["body_name"] for c in script["commands"]
+            if c["params"].get("operation") == "new_body"]
+
+
+def body_problem(name, data):
+    """Why the rating of listener part `name` is not of every body its script makes, or None."""
+    fingerprint = ((data.get("listener") or {}).get("current") or {}).get("fingerprint") or ""
+    got, want = fingerprint_bodies(fingerprint), script_bodies(name)
+    if got is None or sorted(got, key=str) != sorted(want):
+        return f"the rating is of bodies {got}, the script makes {want}: {fingerprint[:300]}"
+    return None
+
+
+def usage_problem(reply, fuel):
+    """The listener run's fuel as a line for the log, and why its `usage` is missing or not of a
+    `fuel` budget (None when it is)."""
+    usage = reply.get("usage") if isinstance(reply, dict) else None
+    if not isinstance(usage, dict) or not isinstance(usage.get("fuel_consumed"), int):
+        return None, f"the reply has no fuel usage: {json.dumps(reply)[:300]}"
+    used, limit = usage["fuel_consumed"], usage.get("fuel_limit")
+    line = f"used {used:,} of {limit:,} fuel" if isinstance(limit, int) else f"used {used:,} fuel"
+    if limit != fuel:
+        return line, f"the run's fuel limit is {limit}, not the capped copy's {fuel}"
+    if used > fuel:
+        return line, f"the run used {used} fuel, over {fuel}"
+    return line, None
+
+
+def make_parts(solidcraft, out_dir):
+    """Saves each listener part as `part-<name>.sc` in `out_dir`."""
+    os.makedirs(out_dir, exist_ok=True)
+    for name in LISTENER_PARTS:
+        run([solidcraft, "run", os.path.join(PARTS_DIR, f"{name}.json"),
+             "--save", os.path.join(out_dir, f"part-{name}.sc")])
 
 
 def capped_zip(zip_path, out_dir, fuel, memory_mib):
@@ -51,9 +142,14 @@ def capped_zip(zip_path, out_dir, fuel, memory_mib):
     return path
 
 
-def user_data(settings):
-    """The plugin's user settings that SolidCraft keeps under `settings`, as {key: value}."""
-    path = os.path.join(settings, "plugin-user-data", "machinability.json")
+def user_data_path(settings, pid):
+    return os.path.join(settings, "plugin-user-data", f"{pid}.json")
+
+
+def user_data(settings, pid):
+    """The user settings that SolidCraft keeps under `settings` for plugin `pid`, as
+    {key: value}."""
+    path = user_data_path(settings, pid)
     if not os.path.isfile(path):
         return None
     with open(path, encoding="utf-8") as f:
@@ -103,7 +199,7 @@ def install_capped(zip_path, solidcraft, scratch):
         {"path": zip_path, "approval": review["approval"], "archive": review["archive"], "approve": approve})], scratch)
     if err or done.get("installed") is not True:
         return None, None, None, [f"listener install: {err or done}"]
-    return sc, os.path.join(plugins, "machinability"), review["approval"], []
+    return sc, os.path.join(plugins, plugin_id(zip_path)), review["approval"], []
 
 
 def listener(zip_path, designs, solidcraft, scratch):
@@ -114,8 +210,12 @@ def listener(zip_path, designs, solidcraft, scratch):
     fails += more
     if fails:
         return fails
-    for name in MEMORY_PARTS:
-        design = os.path.abspath(os.path.join(designs, f"part-{name}.sc"))
+    pid = plugin_id(zip_path)
+    own = os.path.join(scratch, "parts")
+    make_parts(solidcraft, own)
+    parts = [(n, designs) for n in MEMORY_PARTS] + [(n, own) for n in LISTENER_PARTS]
+    for name, folder in parts:
+        design = os.path.abspath(os.path.join(folder, f"part-{name}.sc"))
         settings = os.path.join(scratch, f"settings-{name}")
         os.makedirs(settings, exist_ok=True)
         _, err = sc_run(sc + ["exec", "--in", design, "plugin.run", json.dumps(
@@ -123,16 +223,28 @@ def listener(zip_path, designs, solidcraft, scratch):
         if err:
             fails.append(f"{name}: rate: {err}")
             continue
-        params, why = event(user_data(settings))
+        data = user_data(settings, pid)
+        params, why = event(data)
         if why:
             fails.append(f"{name}: {why}")
             continue
+        if name in LISTENER_PARTS:
+            why = body_problem(name, data)
+            if why:
+                fails.append(f"{name}: {why}")
+                continue
+            with open(user_data_path(settings, pid), "w", encoding="utf-8") as f:
+                json.dump(most_designs(data), f)
         reply, err = sc_run(sc2 + ["exec", "--in", design, "plugin.run", json.dumps(
             {"path": installed2, "approval": approval2, "entry": "changed", "params": params})], settings)
         if err:
             fails.append(f"{name}: the listener with {half} fuel and {LISTENER_MEMORY_MIB} MiB: {err}")
             continue
         result = reply.get("result", reply) if isinstance(reply, dict) else reply
-        print(f"{name}: listener with {half} fuel and {LISTENER_MEMORY_MIB} MiB: {json.dumps(result)}")
+        used, why = usage_problem(reply, half)
+        print(f"{name}: listener with {half} fuel and {LISTENER_MEMORY_MIB} MiB: {json.dumps(result)}"
+              + (f", {used}" if used else ""))
         fails += [f"{name}: listener: {e}" for e in contains(result, EXPECT)]
+        if why:
+            fails.append(f"{name}: listener: {why}")
     return fails

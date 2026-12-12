@@ -227,7 +227,11 @@ canvas#view { width: 100%; height: 26rem; display: block; background: var(--view
    left and the list scrolls on its own on the right, so a chosen finding always shows its faces. */
 main { max-width: 84rem; }
 main > :not(.workspace), footer { max-width: 56rem; }
-.workspace[hidden], canvas#view[hidden], .stage[hidden], .hint[hidden] { display: none; }
+.workspace[hidden], canvas#view[hidden], .stage[hidden], .hint[hidden], .legend[hidden], .view-key li[hidden] { display: none; }
+/* A part with no findings (CamCraftLabs#337): the headline, then the checks that ran, closed. */
+#findings li.none .clean { margin: 0.3rem 0; }
+#findings li.none details.checks summary { cursor: pointer; }
+#findings li.none details.checks ul { margin: 0.3rem 0; padding-left: 1.4rem; }
 /* The view buttons over the 3D view (CamCraftLabs#272). The bar lets a drag through between its
    buttons. The part's edges are --view-edge on the dark view, and --view-edge-solid on Solid grey
    faces and on coloured faces (view.js). */
@@ -300,6 +304,13 @@ main > :not(.workspace), footer { max-width: 56rem; }
 .finding .pics svg [stroke="#d55e00"] { stroke: var(--pic-mark); }
 #fix label { display: block; margin-top: 0.5rem; }
 #fix-lines .gone { color: var(--gone); }
+/* The outcome of Apply fix beside its button (CamCraftLabs#334): running, refused, or done. */
+.fix-outcome { margin: 0.5rem 0; padding: 0.4rem 0.6rem; border-left: 4px solid var(--border); background: var(--panel); font-size: 0.92rem; }
+.fix-outcome.refused { border-left-color: var(--sev-will-fail); }
+.fix-outcome.done { border-left-color: var(--gone); }
+.fix-outcome .gone { color: var(--gone); }
+.fix-outcome ul { margin: 0.2rem 0; padding-left: 1.3rem; }
+.finding.fixed { border-left-color: var(--gone); cursor: default; }
 .finding .title { font-size: 1rem; }
 .finding .pics { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0; }
 .finding .pics svg { width: 240px; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 3px; }

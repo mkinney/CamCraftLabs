@@ -299,7 +299,8 @@ fn a_fix_button_picks_by_the_kind_of_row() {
     assert_eq!(fix::no_fix_status("the walls are too narrow"), None);
 }
 
-/// A part with no findings: one sentence in place of an empty list.
+/// A part with no findings (CamCraftLabs#337): the one-line headline, the checks in a closed row
+/// that a click opens to one row per check (and a second click closes), and "Not checked".
 #[test]
 fn a_clean_part_says_so() {
     let r = rate(
@@ -310,16 +311,75 @@ fn a_clean_part_says_so() {
     )
     .expect("rate");
     assert!(r.model.rules.is_empty());
-    let shown = rows(&list::rows(&r.model, &View::default()));
+    let n = r.analysis.checks.len();
+    assert!(n > 10, "{n}");
+    assert_eq!(r.model.checks, r.analysis.checks);
+    let closed = list::rows(&r.model, &View::default());
+    all_fit(&closed);
+    let shown = rows(&closed);
+    let label = format!("What was checked ({n} checks)");
     assert_eq!(
-        shown
-            .iter()
-            .map(|(_, t, _)| t.as_str())
-            .collect::<Vec<_>>()
-            .join(" "),
-        NONE_FOUND
+        shown[..2],
+        [
+            ("none0".to_string(), NONE_FOUND.to_string(), 0),
+            (list::CHECKS_ROW.to_string(), label.clone(), 0),
+        ]
     );
+    // "Not checked" last, in as many rows as the panel's width needs.
+    let tail = &shown[2..];
+    assert!(
+        tail.iter()
+            .all(|(id, _, i)| list::is_info_row(id) && *i == 0)
+    );
+    let text: Vec<&str> = tail.iter().map(|(_, t, _)| t.as_str()).collect();
+    assert_eq!(text.join(" "), list::NOT_CHECKED);
+    assert_eq!(NONE_FOUND, "No problems found.");
+    assert_eq!(r.reply["list"]["rows"], shown.len());
     assert_eq!(list::chosen(&r.model, None), ["Nothing to fix."]);
+
+    // A click on the checks row opens it: one row per check, indented, each a sentence.
+    let open = list::clicked(&r.model, &View::default(), list::CHECKS_ROW);
+    assert_eq!(open.open.as_deref(), Some(list::CHECKS_ROW));
+    let cells = list::rows(&r.model, &open);
+    all_fit(&cells);
+    let opened = rows(&cells);
+    assert_eq!(opened[1].1, label);
+    let checks: Vec<_> = opened.iter().filter(|(_, _, i)| *i == 1).collect();
+    assert!(checks.len() >= n, "{opened:?}");
+    assert!(checks.iter().all(|(id, _, _)| list::is_info_row(id)));
+    assert!(
+        checks.iter().any(|(_, t, _)| t == "Sharp inside corner"),
+        "{opened:?}"
+    );
+    let last: Vec<&str> = opened[opened.len() - tail.len()..]
+        .iter()
+        .map(|(_, t, _)| t.as_str())
+        .collect();
+    assert_eq!(last, text, "{opened:?}");
+    // A second click closes it again; a list saved before the checks were kept has no checks row.
+    let closed_again = list::clicked(&r.model, &open, list::CHECKS_ROW);
+    assert_eq!(rows(&list::rows(&r.model, &closed_again)), shown);
+    let old = list::Model {
+        checks: Vec::new(),
+        ..r.model.clone()
+    };
+    assert_eq!(
+        rows(&list::rows(&old, &View::default())).len(),
+        shown.len() - 1
+    );
+}
+
+/// A rating with findings keeps its rule rows: no clean headline and no checks row.
+#[test]
+fn a_rating_with_findings_has_no_clean_rows() {
+    let m = slot_plate();
+    let shown = rows(&list::rows(&m, &View::default()));
+    assert!(!shown.is_empty());
+    assert!(
+        shown.iter().all(|(id, t, _)| {
+            id != list::CHECKS_ROW && !list::is_info_row(id) && t != NONE_FOUND
+        })
+    );
 }
 
 /// A click draws the whole panel again from what the work folder keeps.

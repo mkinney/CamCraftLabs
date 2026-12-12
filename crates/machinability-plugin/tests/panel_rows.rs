@@ -48,6 +48,7 @@ fn two_groups() -> list::Model {
         radius: 3.9,
         rating: Vec::new(),
         fixes: Vec::new(),
+        checks: Vec::new(),
     }
 }
 
@@ -104,10 +105,13 @@ fn a_click_on_the_clean_sentence_is_not_an_error() {
         })
         .collect();
     assert!(!ids.is_empty());
+    // Every row is a sentence but the checks row of CamCraftLabs#337, which opens the checks.
+    assert_eq!(ids.iter().filter(|id| **id == list::CHECKS_ROW).count(), 1);
     for id in ids {
-        assert!(list::is_info_row(id), "{id}");
+        assert!(list::is_info_row(id) || id == list::CHECKS_ROW, "{id}");
         assert_eq!(list::kind(id), None);
     }
+    assert!(!list::is_info_row(list::CHECKS_ROW));
     for id in ["x", "none", "none1x", "1|F1", "g1|F1", "r1|F1"] {
         assert!(!list::is_info_row(id), "{id}");
     }
@@ -181,16 +185,34 @@ fn a_saved_panel_read_error_is_not_no_panel() {
     assert!(e.ends_with("press Rate again."), "{e}");
 }
 
+/// Only the one closing full stop of a read error is dropped; an ellipsis that `fix::clip` put
+/// on a long reason stays whole (review of PR #357: `trim_end_matches` took every dot).
+#[test]
+fn a_read_error_keeps_its_ellipsis() {
+    let e = saved::panel(Read::Failed("the file is too big...".into())).expect_err("read error");
+    assert_eq!(
+        e,
+        "The panel's saved list cannot be read (the file is too big...): press Rate again."
+    );
+    let e = saved::panel(Read::Failed("no access..".into())).expect_err("read error");
+    assert_eq!(
+        e,
+        "The panel's saved list cannot be read (no access.): press Rate again."
+    );
+}
+
 /// A fix button on a saved panel that does not read changes nothing and says to rate again; it
 /// never falls back to `Pick::Like`, which can take a sibling group's places (review of PR #354).
+/// **Fix chosen** on one place needs no list, so it still takes that one finding (review of
+/// PR #357).
 #[test]
 fn a_fix_on_an_unreadable_panel_refuses() {
     let m = two_groups();
     let text = list::parse_saved(b"{not json").expect_err("corrupt");
     for (row, like) in [
         ("g2|F2", false),
+        ("g2|F2", true),
         ("3|F3", true),
-        ("3|F3", false),
         ("r1|F1", false),
     ] {
         assert_eq!(
@@ -199,6 +221,10 @@ fn a_fix_on_an_unreadable_panel_refuses() {
             "{row}"
         );
     }
+    assert_eq!(
+        saved::button("3|F3", false, Err(&text)),
+        Ok(Button::Take(Pick::Numbers(vec![3])))
+    );
     assert_eq!(
         saved::button("g2|F2", false, Ok(Some(&m))),
         Ok(Button::Take(Pick::Numbers(vec![2, 4, 5])))
@@ -310,4 +336,28 @@ fn the_score_is_the_first_row_of_the_summary() {
     let mut under = panel::status("Checked.");
     under.extend(panel::rating_rows(&long));
     assert_eq!(summary(&under)[0], "Checked.");
+}
+
+/// A panel kept by 0.2.0 has the score sentence already broken into two lines; after the upgrade
+/// a click draws it whole in the score rows, not its second half under the status (review of
+/// CamCraftLabs#389).
+#[test]
+fn a_score_kept_in_two_lines_by_0_2_0_is_drawn_whole() {
+    let score = "Score 12 of 100: impossible on 3-axis as designed.";
+    let old: Vec<String> = panel::rows_of(score, 2)
+        .into_iter()
+        .chain(["3 setups.".to_string()])
+        .collect();
+    assert_eq!(old.len(), 3, "the 0.2.0 lines: {old:?}");
+    let mut cells = panel::summary_rows(&old);
+    cells.extend(panel::status("Rated the design as it is now."));
+    let rows = summary(&cells);
+    assert_eq!(rows[..2].join(" "), score);
+    assert_eq!(rows[2], "Rated the design as it is now.");
+    assert_eq!(rows.last().map(String::as_str), Some("3 setups."));
+    assert_eq!(rows.iter().filter(|r| !r.is_empty()).count(), 4, "{rows:?}");
+    // A score that fits one line, and a first line that is not a score, are left as they are.
+    let new = vec!["Score 90 of 100: easy.".to_string(), "1 setup".to_string()];
+    let rows = summary(&panel::summary_rows(&new));
+    assert_eq!(rows, ["Score 90 of 100: easy.", "1 setup"]);
 }

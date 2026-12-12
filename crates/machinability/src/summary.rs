@@ -8,6 +8,20 @@ use crate::settings::Settings;
 /// The end of the summary. The page links "the notes below" to its notes on what is not checked.
 pub const NOT_CHECKED: &str = "Not checked: see the notes below.";
 
+/// The one-line headline of a report with no findings (CamCraftLabs#337) on the page, the live
+/// page and the plugin panel: the score and the setups already show above it, and the checks
+/// that ran are a closed list under it ([`checks_label`]).
+pub const NO_PROBLEMS: &str = "No problems found.";
+
+/// The label of the closed list of the checks that ran (CamCraftLabs#337):
+/// `What was checked (17 checks)`.
+pub fn checks_label(n: usize) -> String {
+    format!(
+        "What was checked ({n} check{})",
+        if n == 1 { "" } else { "s" }
+    )
+}
+
 /// The titles of the rules that ran, in rule-id order (the rules are a `BTreeMap`), in lower case. The stock,
 /// travel (and near-travel), thread and finish rules run only when the stock, the travel, a thread
 /// or a finish finer than the standard one is given.
@@ -91,6 +105,13 @@ mod tests {
             summary(3, "1 problem in 3 places", &["top".into()], &["a".into()])
                 .starts_with("1 problem in 3 places. Checked: a.")
         );
+    }
+
+    #[test]
+    fn the_clean_headline_is_one_line_and_the_label_counts_the_checks() {
+        assert_eq!(NO_PROBLEMS, "No problems found.");
+        assert_eq!(checks_label(17), "What was checked (17 checks)");
+        assert_eq!(checks_label(1), "What was checked (1 check)");
     }
 
     #[test]

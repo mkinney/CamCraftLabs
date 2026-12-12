@@ -21,13 +21,13 @@ The `site` job builds the site with the runner's paths remapped away and searche
 
 Caching on Pages: `_headers` sends `Cache-Control: no-cache` for every answer, then removes it again (`! Cache-Control`) for `.css`, `.js`, `.mjs` and `.wasm`, which get a year with `immutable`. Every link to them carries the file's content hash (`versions.py`, CamCraftLabs#329), so a changed file has a new address. Rules apply in file order, and a header set twice would be joined with a comma (Cloudflare Pages documentation, "Headers"), so the broad rule comes first.
 
-Secrets: `CLOUDFLARE_API_TOKEN` (an account API token, Pages: Edit only; renewal in CamCraftLabs#339) and `CLOUDFLARE_ACCOUNT_ID` are repository secrets (owner's comment on CamCraftLabs#338). Only the two wrangler steps get them, through `env`. No step prints them, and the run steps never write `${{ }}` (a test checks this). The job has `contents: read` only, and every action in it is pinned by commit SHA.
+Secrets: `CLOUDFLARE_API_TOKEN` (an account API token, Pages: Edit only; renewal in CamCraftLabs#339) and `CLOUDFLARE_ACCOUNT_ID` are repository secrets (owner's comment on CamCraftLabs#338). Only the two wrangler steps get them, through `env`, and those steps run Wrangler and no script of the checkout: `scripts/site/pages.py` reads Wrangler's project list and output file in the steps after them, which have no token (a test checks this). The two steps run in the runner's temp folder, not in the checkout, so npm and Wrangler read no `.npmrc`, `node_modules` or `wrangler.toml` of the branch (`test_pages_token.py`). If Wrangler's project list is not a JSON list, or an entry has no `"Project Name"`, the first step stops with that message and the start of Wrangler's output, instead of trying `project create`. No step prints them, and the run steps never write `${{ }}` (a test checks this). The job has `contents: read` only, and every action in it is pinned by commit SHA.
 
 ### Setup by the repository owner
 
 The project is not made by hand: the first run of the `pages` job makes it, and the run of the pull request that added the job was that first run. Then:
 
-1. **Read the project domain** in the log of a `pages` run, step "The Pages project ...": `project camcraftlabs: <project domain>; ...`. It is `camcraftlabs.pages.dev` unless that name was taken, in which case Cloudflare adds a suffix.
+1. **Read the project domain** in the log of a `pages` run, step "The address of this deploy": `project camcraftlabs: <project domain>; ...`. The production runs on `main` report `project camcraftlabs: camcraftlabs.pages.dev` (for example the run of `dbe0649f`, 2026-12-11), so the project domain is **`camcraftlabs.pages.dev`**.
 2. **Add the custom domain in Cloudflare first** (Cloudflare Pages documentation, "Custom domains"): Cloudflare dashboard, **Workers & Pages**, the project **camcraftlabs**, **Custom domains**, **Set up a custom domain**, enter `labs.craftydevs.org`, **Continue**. Do this before the DNS record: a CNAME to Pages without the domain added in the dashboard gives error 522.
 3. **Add the CNAME record at DreamHost** (the DNS of `craftydevs.org`): type `CNAME`, name `labs` (the host `labs.craftydevs.org`), value `<project domain>` from step 1 (for example `camcraftlabs.pages.dev`). Keep any CAA record of `craftydevs.org` such that it lets Cloudflare's certificate authorities issue a certificate (the same page, "CAA records").
 4. **Wait until the dashboard shows the domain as active**, then re-run the CI workflow of the latest `main` commit. Its step "The custom domain labs.craftydevs.org" must run the smoke test, the header check and the live page check on the new name and pass.
@@ -41,9 +41,12 @@ To turn it on, the owner sets the repository variable **`LABS_PAGES_REDIRECT`** 
 
 1. `redirect_check.py live`: the new name answers 200 for the index, every web tool and the machinability examples. If not, the job stops and nothing is uploaded, so no old address ever points to a name that does not answer.
 2. `deploy.sh --rrsync <host>: redirect`: only the labs folder's `.htaccess`, replaced by the redirect (the same key and environment `labs-site` as before; nothing is deleted on the server).
-3. `redirect_check.py moved`: each old address answers 301 to its new one.
+3. `redirect_check.py moved --retry 30`: each old address answers 301 to its new one. A failed pass is checked once more after 30 seconds, and only that second pass counts, so a brief 5xx or network error does not start step 4.
+4. Only when step 3 fails after step 2 went up (for example, the host refuses the rule and answers 500): `deploy.sh --rrsync <host>: cache-rules` puts the cache rules (`scripts/site/htaccess`) back as the labs folder's `.htaccess`, and `redirect_check.py restored` checks that each old address answers 200 itself again. The old site's files are still there (nothing is deleted), so the old addresses work as before. The job stays red so the owner sees it; the variable is still `on`, so the next run tries the redirect again.
 
-To go back, delete the variable (or set it to anything but `on`) and run `labs-site` again. The `deploy` job then uploads the site and the cache rules again, and `.htaccess` stops redirecting. Browsers may keep a 301 they have already seen.
+#### Undo the redirect
+
+To go back for good, delete the variable (or set it to anything but `on`) and run `labs-site` again. The `deploy` job then uploads the site and the cache rules again, and `.htaccess` stops redirecting. Browsers may keep a 301 they have already seen. To put only the cache rules back by hand: `sh scripts/site/deploy.sh <target> cache-rules`, where `<target>` is the labs folder itself: `<alias>:<path>/camcraft/labs` (hand deploy) or `--rrsync <user>@<host>:` (restricted key). As for `redirect`, a tool folder target (`.../camcraft/labs/<tool>`) is refused.
 
 ## DreamHost (CamCraftLabs#89; until the redirect is on)
 
@@ -132,6 +135,7 @@ A `DEPLOY_PATH` variable is not needed in `--rrsync` mode, and the workflow does
 python3 -I -m unittest discover -s scripts/site -p 'test_deploy.py'        # both deploy.sh modes, a stub rsync
 python3 -I -m unittest discover -s scripts/site -p 'test_labs_deploy.py'   # workflow rules, items, smoke test
 python3 -I -m unittest discover -s scripts/site -p 'test_pages.py'         # Pages: stage, _headers, wrangler output, header check, the pages job
+python3 -I -m unittest discover -s scripts/site -p 'test_pages_token.py'   # the two token steps: outside the checkout, a bad project list (needs jq)
 python3 -I -m unittest discover -s scripts/site -p 'test_redirect.py'      # the redirect rule, its check, the LABS_PAGES_REDIRECT switch
 python3 -I scripts/site/redirect_apache.py                                 # the redirect in a real Apache (needs docker)
 node scripts/site/cache-test.mjs                                           # cache rules in headless Chrome

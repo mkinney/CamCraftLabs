@@ -16,6 +16,8 @@ import { startServer } from "../../nclint-web/web/smoke-server.mjs";
 import { close, connect, findChrome, launch, sleep } from "./chrome.mjs";
 import { checkBoxes } from "./smoke-boxes.mjs";
 import { checkCard } from "./smoke-card.mjs";
+import { checkClean } from "./smoke-clean.mjs";
+import { checkCardFix, checkNoFixOffered } from "./smoke-fix.mjs";
 import { checkDemo, checkIntro } from "./smoke-intro.mjs";
 import { checkKey, expectFileName } from "./smoke-key.mjs";
 import { checkLayout, checkList, checkScoreTable } from "./smoke-list.mjs";
@@ -161,6 +163,7 @@ async function main() {
 
     // The finding card (CamCraftLabs#269) and its close-up (smoke-card.mjs).
     await checkCard(evaluate);
+    await checkNoFixOffered(evaluate); // only undercuts: no Apply fix offered (CamCraftLabs#334)
 
     // Choosing the finding marks its faces in the view.
     const selected = await evaluate(`(() => { document.querySelector("#findings > li").click(); return Number(document.getElementById("view").dataset.selected); })()`);
@@ -203,6 +206,8 @@ async function main() {
       await expectFileName(evaluate, name, where);
       drops.push(`${selector} ${part}: ${want.length}`);
     }
+
+    await checkClean({ evaluate, until, dropInPage: DROP_IN_PAGE, partB64 }); // CamCraftLabs#337, prints its line
 
     // The highlight stays on over a child of the drop box and goes off when the drag leaves.
     const leave = await evaluate(LEAVE_IN_PAGE);
@@ -329,6 +334,9 @@ async function main() {
     // The 4 equal corners are one card (CamCraftLabs#263) whose button fixes all of them.
     assert.ok(offered.fixShown && offered.buttons >= 1, `Apply fix is offered: ${JSON.stringify(offered)}`);
     assert.deepEqual(offered.cards, [4], `the 4 corners are one card: ${JSON.stringify(offered)}`);
+    const inCard = await checkCardFix(evaluate, until); // the card's own button, refused, then retried (#334)
+    await api.send("DOM.setFileInputFiles", { nodeId, files: [join(DATA, "parts", "sharp_corner.step")] });
+    await until((s) => /^sharp_corner\.step: /.test(s) || s.startsWith("Cannot check"), "the sharp-corner part again");
     await evaluate(`document.getElementById("fix-all").click()`);
     const fixed = await until((s) => /^sharp_corner-fixed\.step: /.test(s) || s.startsWith("Cannot apply"), "Apply fix");
     // The default radius is 1.3 x the 3 mm default tool radius (CamCraftLabs#261), shown as R3.9
@@ -374,7 +382,7 @@ async function main() {
     console.log(intro);
     console.log(`browser: headless; ${bsDone}; ${bs.score}; view: ${bs.triangles} triangles; ${demo}`);
     console.log(`browser: headless; ${plate}; the corner card marks ${groupFaces} faces, one place ${placeFaces}`);
-    console.log(`Apply fix: ${fixed} ${after.score}; download ${after.download}`);
+    console.log(`Apply fix: ${fixed} ${after.score}; download ${after.download}\n${inCard}`);
     console.log(`envelope: 3 bars, tight axis ${env.tight.join(", ")} in the costly colour, MACH-NEAR-TRAVEL card shown; 3D Envelope box: ${env.tightLabel[0]}`);
     console.log(boxes);
     console.log(`hole fixes as text: ${holes.cards} cards, ${holes.texts.length} fix lines`);
