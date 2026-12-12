@@ -11,7 +11,7 @@ This program answers Discord slash commands for the merged Labs tools, in two mo
 | `/formula <name> ...` | Scallop height and stepover, chip thinning, rpm, feed, with the source | CamCraftLabs#20 (formulas crate merged, closed) | Ready |
 | `/nclint <file> <control>` | Lints an attached program; findings in the CamCraftLabs#34 form; the file is not kept | nc-lint, CamCraftLabs#34 (form merged, closed) | Ready |
 | `/helpwanted [type] [capability] [control]` | Open help asks that match, with the time each takes | CamCraftLabs#40 (closed) | Ready |
-| `/report <post> <machine> <x> <y> <bore> <depth> [notes] [units]` | The four-number support test report: the tier the bands give, the four numbers, and the pre-filled report link | CamCraftLabs#105 (built; the owner's real 770MX report waits for the owner) | Ready |
+| `/report <post> <machine> <x> <y> <bore> <depth> [notes] [units]` | The four-number support test report: the tier the bands give, the four numbers, and the pre-filled report link | CamCraftLabs#105 (closed; the owner's real 770MX report went through this path, CamCraftLabs#170) | Ready |
 | `/ican-help [control]` | A link to the "I can help" form, with the pick lists filled in | CamCraftLabs#40 (closed) | Ready |
 | `/machinability <file>` | Score and findings for an attached STEP part (`.solidcraft` is not read yet); answers "working", then the result | CamCraftLabs#33 (closed) | Ready; needs the STEP reader container on the host |
 | `/audit <file>` | Project review of an attached `.camproj`; answers "working", then the result | CamCraftLabs#19 (project checks merged, issue open) | Ready |

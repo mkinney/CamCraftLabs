@@ -1,0 +1,82 @@
+# Spec for the generated rule file rules/generated/emco-winnc-sinumerik-operate-mc.toml (CamCraftLabs#446).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+#
+# The claims of this control are mostly cycle parameter lists (the CYCLE and
+# conversational events take R parameters an earlier block may set); the G-code
+# layer holds the four rules below.
+
+control = "emco-winnc-sinumerik-operate-mc"
+title = "EMCO WinNC for SINUMERIK Operate Mill (generated from ncfacts)"
+
+[docs]
+"EMCO WinNC for Sinumerik Operate Mill Software description, Ref.-No. EN 1848" = "EMCO-EN-1848"
+
+# The claim says the dwell needs F or S. The check asks for one of the two words in
+# the block; it does not ask for both, because the claim gives them as an either.
+[[rule]]
+id = "EMCO-WINNC-SINUMERIK-OPERATE-MC-01"
+predicate = "claims"
+page = 235
+claims = [
+  { subject = "G4", predicate = "requires_word", object = "F or S", page = 235 },
+]
+check = { kind = "requires_word", triggers = ["G4"], any_of = ["F", "S"] }
+impact = "will_fail"
+why = "The dwell G4 needs its duration: F in seconds or S in main spindle revolutions. Without one of the two there is no dwell time programmed."
+no_safe_suggestion = "Only the programmer knows the dwell the operation needs, so no fix can be suggested safely; add the F or S word."
+clean = "G4 F1\n"
+fault = "G4\n"
+
+# The claim says thread cutting needs Z and K, the depth and the pitch. `any_of` is
+# met by one word of its list, so each word has its own rule: this one asks for Z,
+# rule 04 asks for K. A G33 with only one of them is refused.
+[[rule]]
+id = "EMCO-WINNC-SINUMERIK-OPERATE-MC-02"
+predicate = "claims"
+page = 239
+claims = [
+  { subject = "G33", predicate = "requires_word", object = "Z, K", page = 239 },
+]
+check = { kind = "requires_word", triggers = ["G33"], any_of = ["Z"] }
+impact = "will_fail"
+why = "Thread cutting G33 needs Z, the thread depth, and K, the thread pitch in the Z direction. Without Z the block has no thread depth."
+no_safe_suggestion = "Only the programmer knows the depth of the thread, so no fix can be suggested safely; add the Z word."
+clean = "G33 Z-24. K2.\n"
+fault = "G33 K2.\n"
+
+# The claim says G25 and G26 must be programmed in a separate block. The check
+# refuses the two codes in one block. No claim says what the control does with them
+# together, so the rule is a warning.
+[[rule]]
+id = "EMCO-WINNC-SINUMERIK-OPERATE-MC-03"
+predicate = "claims"
+page = 238
+claims = [
+  { subject = "G25/G26", predicate = "same_block", object = "must be programmed in a separate block", page = 238 },
+  { subject = "G25", predicate = "is_a", object = "lower spindle speed limitation", page = 238 },
+  { subject = "G26", predicate = "is_a", object = "upper spindle speed limitation", page = 238 },
+]
+check = { kind = "same_group", groups = [["G25", "G26"]] }
+severity = "warning"
+why = "The lower speed limitation G25 and the upper speed limitation G26 must be programmed in a separate block, each with its S word."
+suggest = [
+  { fix = "Give G25 and G26 blocks of their own.", trade_off = "One more block." },
+]
+clean = "G25 S500\nG26 S2000\n"
+fault = "G25 S500 G26 S2000\n"
+
+# The second word of the G33 claim of rule 02: the pitch K.
+[[rule]]
+id = "EMCO-WINNC-SINUMERIK-OPERATE-MC-04"
+predicate = "claims"
+page = 239
+claims = [
+  { subject = "G33", predicate = "requires_word", object = "Z, K", page = 239 },
+]
+check = { kind = "requires_word", triggers = ["G33"], any_of = ["K"] }
+impact = "will_fail"
+why = "Thread cutting G33 needs Z, the thread depth, and K, the thread pitch in the Z direction. Without K the block has no pitch."
+no_safe_suggestion = "Only the programmer knows the pitch of the thread, so no fix can be suggested safely; add the K word."
+clean = "G33 Z-24. K2.\n"
+fault = "G33 Z-24.\n"
