@@ -2,7 +2,7 @@
 
 Provenance: our own script over the public curl tool.
 
-    python3 -I scripts/site/smoke.py [--follow] BASE_URL SITE_DIR ITEM...
+    python3 -I scripts/site/smoke.py [--follow] [--settle SECONDS] BASE_URL SITE_DIR ITEM...
 
 BASE_URL is the public address of the labs folder. --follow (Cloudflare Pages, CamCraftLabs#338):
 follow redirects and judge the last answer, as Pages sends `x.html` on to `x` and `x/index.html` to
@@ -15,12 +15,19 @@ the CSS, JS and WebAssembly of this build by their content hash, and its `Cache-
 browser ask again soon: `no-cache`, `no-store` or `max-age` of at most MAX_PAGE_AGE seconds
 (CamCraftLabs#329: then the next visit after a deploy gets the new page without a hard reload). One
 bad answer fails the run (exit 1), and every bad answer is listed. Exit 2: bad arguments.
+
+--settle SECONDS (Cloudflare Pages, CamCraftLabs#338): just after a deploy, Pages can serve this
+build's index while another path still comes from the build before it (seen on three deploys of
+`main`). So a pass with a bad answer is run again, every file of it, until one whole pass is clean or
+SECONDS are over; then the last pass counts. In this mode each CSS and JS file must be the built file
+too, so the checks after this one see one build, not a mix.
 """
 
 import hashlib
 import re
 import subprocess
 import tempfile
+import time
 import sys
 from pathlib import Path
 from urllib.parse import quote
@@ -39,7 +46,9 @@ TYPES = {
 def files_of(site: Path, item: str) -> list[str]:
     """The paths (relative to the labs folder) that deploying ITEM writes, plus the folder page."""
     if item == "index":
-        return ["", "index.html", "site.css"]
+        # The shared top bar's files (CamCraftLabs#427) go with the index when the build made them.
+        bar = [n for n in ("labs-bar.css", "labs-bar.js") if (site / n).is_file()]
+        return ["", "index.html", *bar, "site.css"]
     root = site / item
     paths = sorted(p.relative_to(site).as_posix() for p in root.rglob("*") if p.is_file())
     return [f"{item}/", *paths]
@@ -114,7 +123,12 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def check(base: str, site: Path, items: list[str], follow: bool = False) -> list[str]:
+COMPARED = {".wasm"}  # files that must be the built bytes, besides the pages
+COMPARED_WHOLE = {".wasm", ".css", ".js", ".mjs"}  # with --settle
+
+
+def check(base: str, site: Path, items: list[str], follow: bool = False, compared: set[str] = COMPARED) -> list[str]:
+    """One pass over every file of ITEMS; the bad answers. COMPARED: the suffixes compared by content."""
     bad = []
     base = base.rstrip("/") + "/"
     with tempfile.TemporaryDirectory() as tmp:
@@ -124,7 +138,7 @@ def check(base: str, site: Path, items: list[str], follow: bool = False) -> list
             for path in files_of(site, item):
                 url = base + quote(path)
                 page = is_page(path)
-                compare = page or path.endswith(".wasm")
+                compare = page or Path(path).suffix in compared
                 body.unlink(missing_ok=True)
                 head.unlink(missing_ok=True)
                 local = built_file(site, path)
@@ -151,11 +165,35 @@ def check(base: str, site: Path, items: list[str], follow: bool = False) -> list
     return bad
 
 
+PAUSE = 5  # seconds between two passes of --settle
+
+
+def settled(base: str, site: Path, items: list[str], follow: bool, seconds: float, clock=time.monotonic, sleep=time.sleep) -> list[str]:
+    """The bad answers of the last pass: passes run until one is clean or SECONDS are over. A whole
+    pass each time, because a path that was good may come from the older build on the next request."""
+    end = clock() + seconds
+    while True:
+        bad = check(base, site, items, follow, COMPARED_WHOLE)
+        if not bad or clock() + PAUSE > end:
+            return bad
+        print(f"smoke: {len(bad)} bad answer(s), the deploy may still be spreading; a new pass in {PAUSE} s:")
+        for b in bad:
+            print(f"smoke:   {b}")
+        sleep(PAUSE)
+
+
 def main() -> int:
     args = sys.argv[1:]
     follow = args[:1] == ["--follow"]
     if follow:
         args = args[1:]
+    settle = 0
+    if args[:1] == ["--settle"]:
+        if len(args) < 2 or not re.fullmatch(r"[1-9][0-9]{0,3}", args[1]):
+            print("smoke: --settle needs whole seconds, 1 to 9999", file=sys.stderr)
+            return 2
+        settle = int(args[1])
+        args = args[2:]
     if len(args) < 3:
         print(__doc__, file=sys.stderr)
         return 2
@@ -165,7 +203,7 @@ def main() -> int:
         if item != "index" and not (site / item).is_dir():
             print(f"smoke: {site} has no folder '{item}'", file=sys.stderr)
             return 2
-    bad = check(args[0], site, items, follow)
+    bad = settled(args[0], site, items, follow, settle) if settle else check(args[0], site, items, follow)
     for b in bad:
         print(f"smoke: {b}", file=sys.stderr)
     return 1 if bad else 0
