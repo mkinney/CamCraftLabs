@@ -1,0 +1,132 @@
+# Spec for the generated rule file rules/generated/osai-10.toml (CamCraftLabs#449).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+#
+# One manual (the OSAI 10 Series programming manual). The rules are its modal group
+# table, the codes that cannot be programmed while cutter diameter compensation or a
+# canned cycle is active, the F word that every G93 block needs and the sequence
+# number range. The three-letter commands (SSL, IPB, DPA, UAO and others), the
+# lower-case addresses (h, u, v, w) and the variables are not read by these checks.
+
+control = "osai-10"
+title = "OSAI 10 Series (generated from ncfacts)"
+
+[docs]
+"OSAI 10 Series CNC Programming Manual, Code 45004457K" = "OSAI-45004457K"
+
+# The group table of pp. 29 and 30 gives each G code a group letter. Only the
+# modal groups are bundled; the non-modal groups d, i, j and k are left out.
+[[rule]]
+id = "OSAI-10-01"
+predicate = "in_modal_group"
+groups = ["a", "b", "c", "e", "f", "g", "h", "l", "m"]
+page = 29
+severity = "warning"
+why = "Two G codes of one modal group contradict each other: only one of them can act in a block. Only a warning: no claim says that the control raises an alarm."
+suggest = [
+  { fix = "Keep only the G code you mean in this block.", trade_off = "The other mode must be set in another block if you need it." },
+]
+clean = "G00 G17 G40 G71 G90 X0 Y0\nG01 G94 X10 F500\n"
+fault = "G00 G01 X10 F500\n"
+
+# p. 182 lists what cannot be programmed while G41 or G42 is active, and p. 69 says
+# the plane codes cannot be used then. plane_change = true: the plane that is already
+# active, stated again, is no change. G16 (a plane by its axes) is always a change.
+[[rule]]
+id = "OSAI-10-02"
+predicate = "claims"
+page = 182
+claims = [
+  { subject = "G41", predicate = "conflicts_with", object = "G16-G17-G18-G19 (plane change)", page = 182 },
+  { subject = "G42", predicate = "conflicts_with", object = "G16-G17-G18-G19 (plane change)", page = 182 },
+  { subject = "G16", predicate = "conflicts_with", object = "G41-G42 (cutter diameter compensation)", page = 69 },
+  { subject = "G17", predicate = "conflicts_with", object = "G41-G42 (cutter diameter compensation)", page = 69 },
+  { subject = "G18", predicate = "conflicts_with", object = "G41-G42 (cutter diameter compensation)", page = 69 },
+  { subject = "G19", predicate = "conflicts_with", object = "G41-G42 (cutter diameter compensation)", page = 69 },
+]
+check = { kind = "forbidden_while", codes = ["G16", "G17", "G18", "G19"], state = "cutter_comp", plane_change = true }
+why = "The interpolation plane cannot be changed while cutter diameter compensation (G41 or G42) is active. Cancel it with G40 first."
+suggest = [
+  { fix = "Program G40 to cancel the compensation before the plane change, and start it again after it.", trade_off = "The tool leaves the compensated path for the cancel and the new start move." },
+]
+clean = "G01 G41 X10 Y0 F500\nG40 X20\nG18\n"
+fault = "G01 G41 X10 Y0 F500\nG18\n"
+
+# p. 182: threading, the unit change, machine-zero programming and the canned cycles
+# cannot be programmed while compensation is active; p. 236 says the same for the
+# G81-G89 cycles. The group claims of p. 30 name each cycle code of the range.
+[[rule]]
+id = "OSAI-10-03"
+predicate = "claims"
+page = 182
+claims = [
+  { subject = "G41", predicate = "conflicts_with", object = "G33 (threading)", page = 182 },
+  { subject = "G42", predicate = "conflicts_with", object = "G33 (threading)", page = 182 },
+  { subject = "G41", predicate = "conflicts_with", object = "G70-G71 (mm/inch programming)", page = 182 },
+  { subject = "G42", predicate = "conflicts_with", object = "G70-G71 (mm/inch programming)", page = 182 },
+  { subject = "G41", predicate = "conflicts_with", object = "G79 (machine zero programming)", page = 182 },
+  { subject = "G42", predicate = "conflicts_with", object = "G79 (machine zero programming)", page = 182 },
+  { subject = "G41", predicate = "conflicts_with", object = "G81-G89 (canned cycles)", page = 182 },
+  { subject = "G42", predicate = "conflicts_with", object = "G81-G89 (canned cycles)", page = 182 },
+  { subject = "G81-G89", predicate = "conflicts_with", object = "G41/G42 cutter diameter compensation", page = 236 },
+  { subject = "G82", predicate = "in_modal_group", object = "g", page = 30 },
+  { subject = "G83", predicate = "in_modal_group", object = "g", page = 30 },
+  { subject = "G84", predicate = "in_modal_group", object = "g", page = 30 },
+  { subject = "G85", predicate = "in_modal_group", object = "g", page = 30 },
+  { subject = "G86", predicate = "in_modal_group", object = "g", page = 30 },
+]
+check = { kind = "forbidden_while", codes = ["G33", "G70", "G71", "G79", "G81", "G82", "G83", "G84", "G85", "G86", "G89"], state = "cutter_comp" }
+why = "Threading (G33), the unit change (G70, G71), machine-zero programming (G79) and the canned cycles (G81 to G89) cannot be programmed while cutter diameter compensation (G41 or G42) is active. Cancel it with G40 first."
+suggest = [
+  { fix = "Program G40 to cancel the compensation in a block before this one.", trade_off = "The tool leaves the compensated path for the cancel move." },
+]
+clean = "G01 G41 X10 Y0 F500\nG40 X20\nG81 R2 Z-10\n"
+fault = "G01 G41 X10 Y0 F500\nG81 R2 Z-10\n"
+
+[[rule]]
+id = "OSAI-10-04"
+predicate = "claims"
+page = 69
+claims = [
+  { subject = "G16", predicate = "conflicts_with", object = "G81-G89 (standard canned cycles)", page = 69 },
+  { subject = "G17", predicate = "conflicts_with", object = "G81-G89 (standard canned cycles)", page = 69 },
+  { subject = "G18", predicate = "conflicts_with", object = "G81-G89 (standard canned cycles)", page = 69 },
+  { subject = "G19", predicate = "conflicts_with", object = "G81-G89 (standard canned cycles)", page = 69 },
+]
+check = { kind = "forbidden_while", codes = ["G16", "G17", "G18", "G19"], state = "canned_cycle", plane_change = true }
+why = "The plane cannot be changed while a canned cycle (G81 to G89) is active. Cancel it with G80 first."
+suggest = [
+  { fix = "Program G80 to cancel the canned cycle before the plane change.", trade_off = "The cycle must be programmed again after the change." },
+]
+clean = "G81 R2 Z-10\nX10 Y10\nG80\nG18\n"
+fault = "G81 R2 Z-10\nX10 Y10\nG18\n"
+
+[[rule]]
+id = "OSAI-10-05"
+predicate = "claims"
+page = 95
+claims = [
+  { subject = "G93", predicate = "requires_word", object = "F", page = 95 },
+  { subject = "G01", predicate = "in_modal_group", object = "a", page = 29 },
+  { subject = "G02", predicate = "in_modal_group", object = "a", page = 29 },
+  { subject = "G03", predicate = "in_modal_group", object = "a", page = 29 },
+]
+check = { kind = "requires_word", triggers = ["G01", "G02", "G03"], when = "motion", any_of = ["F"], state = "inverse_time" }
+why = "In inverse time feed (G93) every block that runs must have its own F word: F is the inverse of the move time and is not kept from the block before."
+no_safe_suggestion = "Only the programmer knows the move time each block should take, so no fix can be suggested safely; add the F word."
+clean = "G93\nG01 X10 F20\nG01 Y10 F30\n"
+fault = "G93\nG01 X10 F20\nG01 Y10\n"
+
+[[rule]]
+id = "OSAI-10-06"
+predicate = "claims"
+page = 21
+claims = [
+  { subject = "sequence-number", predicate = "limit", object = "N0 to N999999", page = 21 },
+]
+check = { kind = "word_range", word = "N", min = 0, max = 999999, integer = true }
+severity = "warning"
+why = "The sequence number is N followed by up to six digits: N0 through N999999. Only a warning: the claim names no control reaction."
+no_safe_suggestion = "Only the programmer knows which sequence number was meant, so no fix can be suggested safely."
+clean = "N999999 G00 X0\n"
+fault = "N1000000 G00 X0\n"
