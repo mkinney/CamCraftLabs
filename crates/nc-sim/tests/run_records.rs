@@ -272,16 +272,21 @@ fn the_machine_file_follows_the_serial_prefix_that_the_runs_name() {
         common::file_column(&machine),
         common::prefix_column(prefix.as_deref()),
         "machines/tormach-770mx.toml [spindle] min_rpm, [feed] max_per_min, x, y, z must be \
-         the {} column of docs/nc-sim-770mx-manual-values.md, with their [sources]",
-        prefix.as_deref().unwrap_or("stricter-of-two")
+         the column of docs/nc-sim-770mx-manual-values.md that {} names, with their [sources]",
+        prefix
+            .as_deref()
+            .map_or("the owner's serial answer (MF, CamCraftLabs#173)", |p| p)
     );
-    // A named prefix moves at least one value, so records that name it cannot pass while
-    // the file stays at the stricter column.
-    for p in ["MF", "ML"] {
-        assert_ne!(
-            common::prefix_column(Some(p)),
-            common::prefix_column(None),
-            "{p}"
-        );
-    }
+    // The owner says the shop's machine is MF (CamCraftLabs#173, 2026-12-11), so the
+    // column with no prefix named is the MF one; a record that names ML moves a value
+    // and cannot pass while the file stays at the MF column.
+    assert_eq!(
+        common::prefix_column(None),
+        common::prefix_column(Some("MF"))
+    );
+    assert_ne!(
+        common::prefix_column(Some("ML")),
+        common::prefix_column(None),
+        "ML"
+    );
 }

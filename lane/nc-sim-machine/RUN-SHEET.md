@@ -40,11 +40,12 @@ the 10 pockets of the changer, so you load it by hand. That is expected.
 2. **Cycle time.** Read it from the control if it shows one (`control`), else use a
    stopwatch from cycle start to the end (`stopwatch`). Say which.
 3. PathPilot version and the date.
-4. The first letters of the machine's serial number, `MF` or `ML`, in `serial_prefix`. They
-   say which operator manual applies. Once a record names it, the test requires the
-   spindle minimum and feed limits of `machines/tormach-770mx.toml` to be that manual's
-   column (`docs/nc-sim-770mx-manual-values.md`), so commit the records and that file edit
-   together.
+4. The first letters of the machine's serial number, `MF` or `ML`, in `serial_prefix`. The
+   owner read the plate and the serial starts with **MF** (CamCraftLabs#173, 2026-12-11),
+   and the spindle minimum and feed limits of `machines/tormach-770mx.toml` are the MF
+   column (`docs/nc-sim-770mx-manual-values.md`). Write `MF`; if the plate says otherwise,
+   stop and tell us before committing the records: the test requires the records and the
+   machine file to name the same manual.
 5. What the program headers name. Programs 02 to 04: the DRO reading at the far end (02,
    03) or at the top (04). Parts 10 and 11, with calipers and a depth gauge: pocket X and
    Y, the wall from the stock edge to the pocket wall (10), diameter and centre X and Y

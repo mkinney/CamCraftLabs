@@ -5,8 +5,10 @@ Each value is written in our own words with the document, its version and the pr
 "Not in manual" means that the pages named below do not give a number; the owner's runs or
 another source must give it. "Not checked" means that nobody has looked for the value in that
 manual yet: it is open, not absent. The machine file takes these values (CamCraftLabs#99,
-[decisions/99-770mx-machine-values.md](decisions/99-770mx-machine-values.md)); where the
-two manuals differ it has the stricter value.
+[decisions/99-770mx-machine-values.md](decisions/99-770mx-machine-values.md)). The owner says
+the shop's machine serial starts with MF (CamCraftLabs#173, 2026-12-11), so where the two
+manuals differ the file now has the MF column; before that answer it had the stricter of the
+two ([decisions/173-mf-column-and-owner-answers.md](decisions/173-mf-column-and-owner-answers.md)).
 
 ## Which manual
 
@@ -17,8 +19,9 @@ Tormach has two operator manuals for the 770MX. The serial number plate says whi
 - **ML manual:** *UM10864: 770MX Operator's Manual*, Version 1225B (Tormach, 2025). For
   machines whose serial number starts with **ML**.
 
-The two manuals give different feed limits, spindle minimum and spindle power. **The owner
-must say which serial prefix the shop's 770MX has** before CamCraftLabs#174 picks a column.
+The two manuals give different feed limits, spindle minimum and spindle power. The owner
+said the shop's 770MX serial starts with **MF** (CamCraftLabs#173, 2026-12-11), so the MF
+manual applies and CamCraftLabs#174 settles against the MF column.
 
 Page numbers are the printed page numbers in the page footer.
 
@@ -29,9 +32,9 @@ Page numbers are the printed page numbers in the page footer.
 | `travel.x` (length of travel) | 14 in, p. 33 (also p. 106) | 14 in, p. 30 (also p. 98) | 14.0 (was 28.0, twice the travel) |
 | `travel.y` | 7.5 in, p. 33 (also p. 106) | 7.5 in, p. 30 (also p. 98) | 7.5 (was 15.0) |
 | `travel.z` | 13.25 in, p. 33 (also p. 106) | 13.25 in, p. 30 (also p. 98) | 13.25 (was 26.5) |
-| `spindle.min_rpm` | 175 rpm (lowest speed of the low belt range), p. 32 and p. 106 | 250 rpm, p. 98 | 250.0 (stricter of two; was 175.0) |
+| `spindle.min_rpm` | 175 rpm (lowest speed of the low belt range), p. 32 and p. 106 | 250 rpm, p. 98 | 175.0 (MF column, the owner's serial answer; was 250.0, stricter of two) |
 | `spindle.max_rpm` | 10,000 rpm, p. 33 (high belt range up to 10,000, p. 32) | 10,000 rpm, p. 30 and p. 98 | 10000.0 |
-| `feed.max_per_min`, `feed.x`, `feed.y`, `feed.z` | X and Y 300 in/min, Z 250 in/min, p. 32 and p. 33 | X and Y 450 in/min, Z 420 in/min, p. 30 | path 300.0; X 300.0, Y 300.0, Z 250.0 (stricter of two; was one number, 300.0) |
+| `feed.max_per_min`, `feed.x`, `feed.y`, `feed.z` | X and Y 300 in/min, Z 250 in/min, p. 32 and p. 33 | X and Y 450 in/min, Z 420 in/min, p. 30 | path 300.0; X 300.0, Y 300.0, Z 250.0 (MF column; the same numbers the stricter-of-two rule gave) |
 | `changer.pockets` | not in manual (the ATC section, pp. 60 to 67, gives no count) | not checked | 10 |
 | `cycles.peck_clearance`, G73 | rise of 0.010 in after each peck, p. 223 | not checked | 0.01 |
 | `cycles.peck_clearance`, G83 | not in manual (p. 225 says only that the rapid down stops a little above the last depth) | not checked | 0.01 |
@@ -55,7 +58,8 @@ The MF operator manual gives no pocket count. Tormach's ATC owner's guide does:
 *TD10627: Owner's Guide: 770MX Automatic Tool Changer (ATC)*, Version 1220A (Tormach, 2020),
 page 2: the ATC tray holds up to 10 tools; a tool that is not in the tray gets a manual
 tool change. This agrees with the machine file (10). It is not the operator manual, so the
-owner decides whether it counts as the source.
+owner accepts it as the source (CamCraftLabs#173, 2026-12-11): the machine was ordered with
+a 10-pocket ATC for the 770MX (BT30), which agrees.
 
 ## Geometry for the collision check (CamCraftLabs#121)
 
@@ -101,17 +105,21 @@ What the owner must measure or decide before `machines/tormach-770mx.toml` gets 
    read for this.
 5. **Tool envelope** (`[collision]`): the tool and holder of the job. Count the 2 mm gap
    between the flange and the nose (p. 106) in `holder_length`.
-6. **Which manual**: the serial prefix (MF or ML), as asked on CamCraftLabs#173. The ML
-   minimum clearance (0.5 in) is a check on the table Z.
+6. **Which manual**: answered — the owner says the serial starts with MF
+   (CamCraftLabs#173, 2026-12-11), so the MF manual (UM10587) applies. The ML minimum
+   clearance (0.5 in, p. 30) is not a check on this machine.
 
 ## What this meant for the machine file (done in CamCraftLabs#99)
 
 - The old travel values were twice the manual travel in both manuals, as the file's
   WARNING note suspected. The file now has 14 x 7.5 x 13.25 in.
 - Both manuals give a lower Z feed limit than X and Y. The machine file format now takes a
-  limit per axis (`[feed] x`, `y`, `z`), and the file has the stricter column (MF).
-- The spindle minimum in the file is the stricter column (ML, 250 rpm). When the owner
-  names the serial prefix, the file can relax to that manual's column.
+  limit per axis (`[feed] x`, `y`, `z`), and the file has the stricter column, which for
+  the feeds is the MF one (X/Y 300, Z 250 in/min).
+- The spindle minimum in the file was the stricter column (ML, 250 rpm) until the owner
+  named the serial prefix MF (CamCraftLabs#173, 2026-12-11); the file now has the MF column
+  (175 rpm, the low belt range, UM10587 p. 32), per
+  [decisions/173-mf-column-and-owner-answers.md](decisions/173-mf-column-and-owner-answers.md).
 - The G83 gap, a rapid rate and an acceleration were not found on the pages read (the ML
   manual's rapid rate and G83 gap are not checked yet). These stay for the owner's runs (run
   sheet programs 08 and 09 measure the peck gaps).

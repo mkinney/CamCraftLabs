@@ -26,7 +26,7 @@ fn the_770mx_file_has_the_manual_travel_and_spindle_maximum() {
     assert_eq!([m.travel.x, m.travel.y, m.travel.z], [14.0, 7.5, 13.25]);
     assert_eq!(m.spindle.max_rpm, 10000.0);
     // Where the MF and ML manuals differ: the column of the serial prefix that the real
-    // runs name, else the stricter value of the two (run_records.rs checks the prefix).
+    // runs name, else the MF column, the owner's serial answer (CamCraftLabs#173).
     let prefix = nc_sim::run_record::serial_prefix_of(&common::real_records()).expect("prefix");
     assert_eq!(
         common::file_column(&m),
@@ -73,9 +73,10 @@ fn a_program_wider_than_the_real_y_travel_is_now_caught() {
 }
 
 #[test]
-fn a_spindle_speed_below_the_stricter_minimum_is_a_finding() {
-    assert!(ids("S200 M3\nG0 X0 Y0 Z1").contains(&"NS-RPM-MIN".to_string()));
-    assert!(!ids("S250 M3\nG0 X0 Y0 Z1").contains(&"NS-RPM-MIN".to_string()));
+fn a_spindle_speed_below_the_minimum_is_a_finding() {
+    // The MF column minimum is 175 rpm (UM10587 0626A p. 32, the low belt range).
+    assert!(ids("S150 M3\nG0 X0 Y0 Z1").contains(&"NS-RPM-MIN".to_string()));
+    assert!(!ids("S175 M3\nG0 X0 Y0 Z1").contains(&"NS-RPM-MIN".to_string()));
 }
 
 #[test]
