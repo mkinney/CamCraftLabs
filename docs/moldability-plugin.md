@@ -95,7 +95,7 @@ A run that stops halfway is started again with the same command; the cases are i
 halfway"). When the script refuses with "check the release by hand", it points here.
 
 After `v0.1.0` is out, check it the way a user gets it: **Preferences > Plugins > Install from
-GitHub**, `mkinney/solidcraft-moldability`, then **Moldability** on the Inspect tab on a part. The
+URL…**, `mkinney/solidcraft-moldability`, then **Moldability** on the Inspect tab on a part. The
 update path (one release to the next) runs with the second release: `publish.py --plugin
 moldability` runs it itself, and on its own it is
 `python3 -I release/solidcraft-machinability/dry_run.py mkinney/solidcraft-moldability v0.1.0 <new tag> --plugin moldability`
@@ -106,8 +106,7 @@ moldability` runs it itself, and on its own it is
 Seven pictures of the plugin in SolidCraft, the set of the machinability README (CamCraftLabs#431).
 They are **not taken yet**. Open the SolidCraft window only from a desk session with a screen, never
 from a background job (it crashed SolidCraft there). Install the plugin from its release
-(`mkinney/solidcraft-moldability`, **Install from GitHub**; SolidCraft 0.61.0 names the button
-**Install from URL…**), give it an empty work folder with a neutral name, and open the parts of
+(`mkinney/solidcraft-moldability@v0.1.0`, **Install from URL…**), give it an empty work folder with a neutral name, and open the parts of
 `data/mold/solidcraft/`. Check each with the dialog's defaults: injection, PP, pull +Z.
 
 | File in `release/solidcraft-moldability/repo/docs/images/` | What to do | What it must show |
@@ -116,7 +115,7 @@ from a background job (it crashed SolidCraft there). Install the plugin from its
 | `03-permission-screen.png` | **Review package** | The version, the `file` command group and the folder request; not the chosen folder's path |
 | `05-checked-count-and-findings.png` | `undercut.step`, **Moldability** on the Inspect tab | The panel with the count (5 findings) and the first rows |
 | `06-draft-marked-on-model.png` | `draft.step`, click the first draft finding | Its faces selected |
-| `07-undercut-marked-on-model.png` | `undercut.step`, click the undercut finding | Its face selected |
+| `07-undercut-marked-on-model.png` | `undercut.step`, click the undercut finding | Its faces selected (the sides of the window in the wall) |
 | `08-thin-wall-marked-on-model.png` | `wall.step`, click the wall finding | The finding's faces selected |
 | `09-clean-part-no-problems.png` | `clean.step` | "No problems found for this process, material and pull." |
 
@@ -136,8 +135,8 @@ Before `## Install`:
 
 | | |
 |---|---|
-| ![Draft finding: the faces without enough draft marked on the model](docs/images/06-draft-marked-on-model.png) | ![Undercut finding: the face the pull cannot release marked on the model](docs/images/07-undercut-marked-on-model.png) |
-| Faces without enough draft. | A face that the pull cannot release. |
+| ![Draft finding: the faces without enough draft marked on the model](docs/images/06-draft-marked-on-model.png) | ![Undercut finding: the faces the pull cannot release marked on the model](docs/images/07-undercut-marked-on-model.png) |
+| Faces without enough draft. | Faces that the pull cannot release. |
 | ![Wall finding: the thin wall marked on the model](docs/images/08-thin-wall-marked-on-model.png) | ![A clean part: no problems found](docs/images/09-clean-part-no-problems.png) |
 | A wall thinner than the material's range. | A part with nothing to fix. |
 ```

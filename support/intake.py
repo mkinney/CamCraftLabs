@@ -14,6 +14,8 @@ No e-mail address is stored: the tester and the notes are checked for one.
 A machine, control or material typed by hand does not fail the report. The script prints the nearest
 known names (a spelling variant), and with --write also records the machine as a candidate in
 data/support/candidates.toml (vendor, model, control, the issue number; no name of a person).
+
+With --write the post's row in data/support/status.toml follows the report (support/status_row.py).
 """
 
 import argparse
@@ -25,6 +27,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import formlib as fl
+import status_row
 import statuslib as st
 import supportlib as sl
 from formlib import IntakeError  # noqa: F401  (re-exported: tests and callers use intake.IntakeError)
@@ -139,6 +142,17 @@ def accept(body, issue, older_post, support_path, d=DATA):
     return new, cands, row, notes
 
 
+def status_text(support_text, post, d=DATA, today=None):
+    """The new status.toml text that goes with a new support.toml text, or None when nothing moves.
+
+    The first report of a post moves its stage: the two files change in one pull request
+    (CamCraftLabs#98), because the status rules refuse one without the other.
+    """
+    d = Path(d)
+    return status_row.refresh(sl.read_text(d / "status.toml"), post, tomllib.loads(support_text).get("report", []),
+                              sl.load_checks(d / "software-checks.toml"), today)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--issue", type=int, help="the issue number, kept in the notes")
@@ -151,6 +165,7 @@ def main():
     d = Path(args.data)
     try:
         new, cands, row, notes = accept(body, args.issue, args.older_post, d / "support.toml", d)
+        status = status_text(new, row["post"], d)
     except IntakeError as e:
         print(f"not accepted:\n{e}", file=sys.stderr)
         raise SystemExit(1)
@@ -160,6 +175,9 @@ def main():
         (d / "support.toml").write_text(new, encoding="utf-8")
         if cands is not None:
             (d / "candidates.toml").write_text(cands, encoding="utf-8")
+        if status is not None:
+            (d / "status.toml").write_text(status, encoding="utf-8")
+            print(f"updated the status row of {row['post']} in {d / 'status.toml'}", file=sys.stderr)
         print(f"added a row for {row['post']} / {row['feature']} to {d / 'support.toml'}", file=sys.stderr)
     else:
         print(toml_block(row))

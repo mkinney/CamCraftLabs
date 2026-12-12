@@ -6,4 +6,4 @@
 
 **Dropped.** Allowing any `docs/images/*.png` (a stray picture could go public). Choosing the allowed set by plugin inside `only_allowed` (it needs the plugin id from `publish.py`, which is at its 400-line limit; `refresh` already leaves only the template's own files in an existing repository). Pictures drawn by a script (the issue asks for SolidCraft itself). Picture links in the README before the files exist (broken images in public).
 
-**Cost to change.** Another picture: its name in `EXTRAS`, in the list of `crates/plugin-release/tests/template.rs` and in the guide, with the file and the README text.
+**Cost to change.** Another picture: its name in `EXTRAS`, in the list of `crates/plugin-release/tests/template.rs` and in the guide, with the file and the README text. Where [222-plugin-repo-sync.md](222-plugin-repo-sync.md) says `EXTRA`, read the plugin's own entry of `EXTRAS`.
