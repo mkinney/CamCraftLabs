@@ -254,7 +254,7 @@ class PublishTest(Base):
         # A renamed or dropped template file does not stay behind in the repository.
         sh = self.later(clone_extra="ci/install-solidcraft-cli.sh")
         self.go(sh, tag="v1.0.1")
-        self.assertEqual(self.repo_files, publish.ALLOWED)
+        self.assertEqual(self.repo_files, publish.CORE | publish.EXTRAS["machinability"])
         self.assertIn("not allowed there: ci/install-solidcraft-cli.sh", "\n".join(self.report))
         self.assertTrue(sh.has("git", "commit"))
 
@@ -384,7 +384,7 @@ class PublishTest(Base):
             self.assertIn(picture, read, f"the template ships {picture}, the README does not show it")
         for name in pictures + forms:
             self.assertIn(name, publish.ALLOWED, name)
-        for name in sorted(n for n in publish.ALLOWED if n.startswith(("docs/images/", ".github/ISSUE_TEMPLATE/"))):
+        for name in sorted(publish.EXTRAS["machinability"]):
             self.assertIn(name, shipped, f"{name} is allowed but the template does not ship it")
 
     def test_the_allowed_files_are_the_template_and_license(self):
@@ -392,7 +392,7 @@ class PublishTest(Base):
         for top, _, files in os.walk(os.path.join(publish.HERE, "repo")):
             for n in files:
                 template.add(os.path.relpath(os.path.join(top, n), os.path.join(publish.HERE, "repo")))
-        self.assertEqual(template | {"LICENSE"}, publish.ALLOWED)
+        self.assertEqual(template | {"LICENSE"}, publish.CORE | publish.EXTRAS["machinability"])
 
 
 if __name__ == "__main__":
