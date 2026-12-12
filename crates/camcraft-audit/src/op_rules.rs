@@ -268,12 +268,15 @@ fn hole_order(label: &str, ops: &[Op], several: bool) -> Vec<Finding> {
                         && ((tap && DRILLS.contains(&d.kind)) || (drill && d.kind == "spot"))
                 });
                 // The right order may have run already: a drill before the
-                // tap, or a spot before the drill.
-                let before = all[..j].iter().any(|(_, c)| {
-                    c.iter().any(|c| {
-                        at(c, f.xy)
-                            && ((tap && DRILLS.contains(&c.kind)) || (drill && c.kind == "spot"))
-                    })
+                // tap, or a spot before the drill. Another setup has its own
+                // holes; an operation that names no setup may be in this one.
+                let before = all[..j].iter().any(|(o, c)| {
+                    (o.setup.is_none() || same_setup(o.setup, early.setup, several))
+                        && c.iter().any(|c| {
+                            at(c, f.xy)
+                                && ((tap && DRILLS.contains(&c.kind))
+                                    || (drill && c.kind == "spot"))
+                        })
                 });
                 (clash && !before).then_some((tap, f.xy))
             });

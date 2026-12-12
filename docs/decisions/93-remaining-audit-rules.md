@@ -14,6 +14,7 @@ Every limit is the project's own data, or the sheet's own published rule for its
 - `PRJ-NC-04` counts a place as opened when a tool passed within its radius (and 0.05 mm) at that height or lower. A ball or a tapered tool removes less than that. It looks at the tip and not at the holder. It is off for a machine with an inverted axis: CamCraft posts that program mirrored, and the check does not mirror it back.
 - `PRJ-SET-07` tests points 1 mm apart, on the tool's axis and, for a flat end mill, on 16 points of its rim over the flutes. A thin clamp beside a ball nose, or in the way of the holder, can be missed.
 - `PRJ-SET-08` does not know where the part sits on the table. A part placed too near the end of an axis is not found.
+- `PRJ-OPS-08` compares the holes of one setup only: the same X and Y in another setup is another hole, and an earlier drill there does not excuse a tap here. An earlier operation that names no setup, in a project with several, may be in this one, so it does excuse it.
 - A path that is not cached, or cached packed, is not judged.
 
 Two older rules change. A suppressed operation is no longer reported as missing from the program (`PRJ-NC-01`): CamCraft leaves it out on purpose. `PRJ-NC-03` is off for a 3D finish: its links now stop just above the stock that CamCraft has certified under them (CamCraft #5837), and the rule reported 37 of them on the catalog project `3d/rough-finish`. `PRJ-NC-04` still judges those rapids.
