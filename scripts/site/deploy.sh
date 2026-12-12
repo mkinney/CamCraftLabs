@@ -10,7 +10,8 @@
 #               rrsync, so the remote side sees the labs folder as its root. The target is then only
 #               "[user@]host:" with no path, and the script writes "./" (index) or "<tool>/" (a tool).
 #               It refuses a path, "..", an absolute path and a name that is not a tool folder name.
-#   <item>      "index" (index.html, site.css and the cache rules .htaccess) or one tool folder of the
+#   <item>      "index" (index.html, site.css, the top bar's labs-bar.css and labs-bar.js when the
+#               build made them, and the cache rules .htaccess) or one tool folder of the
 #               site, for example nclint-web. "redirect" (CamCraftLabs#338): only the labs folder's
 #               .htaccess, as scripts/site/htaccess-redirect (301 to labs.craftydevs.org).
 #               "cache-rules" (CamCraftLabs#338): only the labs folder's .htaccess, as the cache rules
@@ -133,6 +134,13 @@ if [ "$item" = index ]; then
   dest=$labs/
   [ "$mode" != rrsync ] || dest=$labs./
   if [ "$part" != pages ]; then
+    # The shared top bar (CamCraftLabs#427): its style and script, named by every page, go first.
+    for bar in labs-bar.css labs-bar.js; do
+      if [ -f "$site/$bar" ]; then
+        # shellcheck disable=SC2086
+        rsync -t $dry -- "$site/$bar" "$dest"
+      fi
+    done
     # shellcheck disable=SC2086
     rsync -t $dry -- "$site/site.css" "$site/.htaccess" "$dest"
   fi
