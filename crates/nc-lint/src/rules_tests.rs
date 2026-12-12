@@ -1,4 +1,4 @@
-//! Tests of the rule file reader. Our own tests.
+//! Tests of the rule file format. Our own tests.
 
 use super::*;
 

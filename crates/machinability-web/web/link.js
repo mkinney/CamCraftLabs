@@ -153,7 +153,7 @@ export async function fetchPart(text, check, { get = web, workshop = WORKSHOP_AG
     }
     const part = model ? await workshopFile(model, get) : { name: linkName(url), url, size: 0 };
     const refused = check(part.name ? part : null, HOW);
-    if (refused && !refused.design) return { error: refused.text };
+    if (refused) return { error: refused.text };
     const blob = await download(part.url, get);
     if (!blob) return { error: check({ name: part.name, size: MAX_BYTES + 1 }, HOW).text };
     if (part.sha256 && (await sha256(blob)) !== part.sha256) {

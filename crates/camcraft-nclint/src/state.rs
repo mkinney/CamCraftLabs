@@ -185,6 +185,16 @@ impl Modal {
         block_motion(block).unwrap_or(self.motion)
     }
 
+    /// False for a G41 or G42 while compensation is on already (a change of side, or a
+    /// repeat) and for a G40 while it is off; true for every other code.
+    pub fn changes_comp(&self, code: Code) -> bool {
+        match code {
+            (G, 410 | 420) => !self.comp,
+            (G, 400) => self.comp,
+            _ => true,
+        }
+    }
+
     /// The block has a code that stops it from being a normal move.
     fn special(block: &Block) -> Option<i64> {
         block
