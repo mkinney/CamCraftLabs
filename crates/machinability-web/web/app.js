@@ -15,7 +15,8 @@ import { createFindings } from "./findings.js";
 import { doneCard, outcomeBox, reveal, showBusy, showRefusal } from "./fixcard.js";
 import { FIX_RULE, doneText, hasFixFinding, refusal } from "./fixtext.js";
 import { cardWhat, fixPicks, fixTexts } from "./list.js";
-import { createPicker } from "./machines.js";
+import { createFullScreen } from "./fullscreen.js";
+import { createPicker }from "./machines.js";
 import { createMaterialFind } from "./materials.js";
 import { showTable } from "./scoretable.js";
 import { createView } from "./view.js";
@@ -25,6 +26,7 @@ const $ = (id) => document.getElementById(id);
 
 let reader = null;
 let view = null;
+let full = null; // the full screen of the 3D view (fullscreen.js), null without WebGL
 let list = null; // the findings list and its legend (findings.js)
 let current = null; // {name, bytes} of the last file
 let download = null; // the object URL of the last changed STEP
@@ -153,6 +155,7 @@ let runs = 0;
 function clearResult() {
   fixes = [];
   shown = null;
+  full?.leave(); // the view goes away, and the message is on the page
   $("score").hidden = true;
   drawEnvelope($("envelope"), null);
   $("workspace").hidden = true;
@@ -340,8 +343,10 @@ async function start() {
   }
   // Without WebGL the list and its filters still work; only the view, its buttons and the key
   // that tells how to use them are gone.
-  if (view) createViewBar($("viewbar"), view);
-  else {
+  if (view) {
+    createViewBar($("viewbar"), view);
+    full = createFullScreen($("pane"), $("full-screen"), () => view.draw());
+  } else {
     $("stage").hidden = true;
     $("view-key").hidden = true;
   }
