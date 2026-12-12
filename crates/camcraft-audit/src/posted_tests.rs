@@ -12,6 +12,7 @@ fn op(name: &str, kind: &str) -> OpHeights {
         kind: kind.into(),
         clearance: Some(25.0),
         has_retract: false,
+        radius: None,
     }
 }
 

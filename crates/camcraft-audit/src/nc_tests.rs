@@ -83,6 +83,34 @@ fn an_r_arc_gets_its_centre_from_r() {
 }
 
 #[test]
+fn an_arc_block_with_only_its_centre_is_a_full_circle() {
+    // RS-274 G2/G3: without an end point the arc ends where it starts. The
+    // motion word is modal, and either offset may stand alone.
+    for (block, centre, ccw) in [
+        ("G03 I-10. J0.", [0.0, 0.0], true),
+        ("G02 I-10.", [0.0, 0.0], false),
+        ("G03 J4.", [10.0, 4.0], true),
+        ("G03 X10. Y0. I-10.\nI-10.", [0.0, 0.0], true),
+        ("G91 G03 I-10.", [0.0, 0.0], true),
+    ] {
+        let p = read(&format!("G90\nG00 X10. Y0. Z5.\n{block} F600.\n"));
+        assert!(p.exact, "{block}");
+        assert_eq!(p.moves.len(), block.lines().count(), "{block}");
+        let m = p.moves.last().unwrap();
+        assert_eq!((m.from, m.to), ([10.0, 0.0, 5.0], [10.0, 0.0, 5.0]));
+        assert_eq!(m.arc, Some((centre, ccw)), "{block}");
+        assert!(m.known && !m.rapid, "{block}");
+    }
+    // The offsets alone do nothing in a straight motion.
+    let p = read("G90\nG00 X10. Y0. Z5.\nG01 I-10. F600.\n");
+    assert!(p.exact && p.moves.is_empty());
+    // An R alone fits no circle, and before the first position (or after a
+    // home move) the circle has no place.
+    assert!(!read("G90\nG00 X10. Y0. Z5.\nG03 R10. F600.\n").exact);
+    assert!(!read("G90\nG03 I-10. F600.\n").exact);
+}
+
+#[test]
 fn canned_cycles_and_other_planes_are_not_exact() {
     assert!(!read("G98 G81 X0. Y0. Z-5. R2. F100.\nX10.\n").exact);
     assert!(!read("G73 X0. Y0. Z-5. R2. Q1. F100.\n").exact);

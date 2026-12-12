@@ -2,6 +2,8 @@
 //! each block commands. Follows the modal groups of RS-274 / ISO 6983 (motion,
 //! plane, distance mode, cutter compensation, canned cycles).
 
+use serde::Deserialize;
+
 use crate::token::{Block, Code};
 
 /// Axis letters, in the order of [`Pos`].
@@ -12,7 +14,11 @@ pub type Pos = [Option<f64>; 6];
 
 const G: char = 'G';
 const MOTION: [i64; 4] = [0, 10, 20, 30];
-const CYCLES: [i64; 12] = [730, 740, 760, 770, 810, 820, 830, 840, 850, 860, 870, 890];
+/// The usual canned cycles, read as such for every control; a rule set names the others
+/// of its control (`cycles`).
+const CYCLES: [i64; 15] = [
+    730, 740, 760, 770, 810, 820, 830, 840, 842, 843, 850, 860, 870, 880, 890,
+];
 /// Codes after which the position of the named axes is not known to us
 /// (reference return, machine coordinates, probing skip).
 const LOSE_NAMED: [i64; 5] = [270, 280, 290, 300, 530];
@@ -66,11 +72,24 @@ impl Step {
     }
 }
 
+/// The plane that a control has active when a program starts.
+#[derive(Debug, Clone, Copy, Default, Deserialize, PartialEq, Eq)]
+pub enum Plane {
+    #[default]
+    G17,
+    G18,
+    G19,
+}
+
 /// The modal state.
 #[derive(Debug, Clone)]
 pub struct Modal {
     pub motion: Option<Code>,
     pub plane: i64,
+    /// A block has selected the plane (until then, `plane` is the G17 of a mill).
+    pub plane_set: bool,
+    /// G99 is active: a canned cycle returns to the R point (until G98).
+    pub r_return: bool,
     pub absolute: bool,
     pub comp: bool,
     pub inverse_time: bool,
@@ -82,6 +101,11 @@ pub struct Modal {
     pub seen: [Option<f64>; 26],
     /// G80 cancelled the motion mode and no motion code has been given since.
     pub cancelled: bool,
+    /// The control's own canned cycles, besides the usual ones.
+    pub cycles: Vec<Code>,
+    /// The control's own motion codes, besides G00 to G03. Their path is not followed: a block
+    /// in such a mode gives no [`Step`].
+    pub motions: Vec<Code>,
     cycle_z: Option<f64>,
 }
 
@@ -90,6 +114,8 @@ impl Default for Modal {
         Modal {
             motion: None,
             plane: 170,
+            plane_set: false,
+            r_return: false,
             absolute: true,
             comp: false,
             inverse_time: false,
@@ -98,6 +124,8 @@ impl Default for Modal {
             feed: None,
             seen: [None; 26],
             cancelled: false,
+            cycles: Vec::new(),
+            motions: Vec::new(),
             cycle_z: None,
         }
     }
@@ -113,42 +141,80 @@ pub fn moves_axis(block: &Block) -> bool {
     AXES.iter().any(|&a| block.has(a))
 }
 
-/// The axis words belong to a code of the block that is not the modal motion: a
-/// dwell, an offset, a scale, a macro call, a reference return or a probing move.
-/// G53 is not one of them: `G53 X1` is a move of the active motion mode.
-pub fn own_axis_words(block: &Block) -> bool {
-    const SCALE: i64 = 510;
-    block_motion(block).is_none()
-        && block.codes(G).any(|(_, n)| {
-            n == SCALE
-                || NO_MOVE.contains(&n)
-                || PROBE.contains(&n)
-                || (LOSE_NAMED.contains(&n) && n != 530)
-        })
-}
-
-/// The motion or cycle code written in the block, if any (`G80` gives `Some(None)`).
-pub fn block_motion(block: &Block) -> Option<Option<Code>> {
-    let mut out = None;
-    for (l, n) in block.codes(G) {
-        if l == G && (MOTION.contains(&n) || CYCLES.contains(&n)) {
-            out = Some(Some((G, n)));
-        } else if l == G && n == 800 {
-            out = Some(None);
+impl Modal {
+    /// The state at program start of a control with its own cycles and motion codes.
+    pub fn for_control(cycles: Vec<Code>, motions: Vec<Code>) -> Self {
+        Modal {
+            cycles,
+            motions,
+            ..Modal::default()
         }
     }
-    out
-}
 
-/// A drilling canned-cycle code.
-pub fn is_cycle(code: Code) -> bool {
-    code.0 == G && CYCLES.contains(&code.1)
-}
+    /// The code can be the active motion mode: a move or a canned cycle of the control.
+    pub fn follows(&self, code: Code) -> bool {
+        (code.0 == G && MOTION.contains(&code.1))
+            || self.motions.contains(&code)
+            || self.is_cycle(code)
+    }
 
-impl Modal {
+    /// The axis words belong to a code of the block that is not the modal motion: a
+    /// dwell, an offset, a scale, a macro call, a reference return or a probing move.
+    /// G53 is not one of them: `G53 X1` is a move of the active motion mode.
+    pub fn own_axis_words(&self, block: &Block) -> bool {
+        const SCALE: i64 = 510;
+        self.block_motion(block).is_none()
+            && block.codes(G).any(|(_, n)| {
+                n == SCALE
+                    || NO_MOVE.contains(&n)
+                    || PROBE.contains(&n)
+                    || (LOSE_NAMED.contains(&n) && n != 530)
+            })
+    }
+
+    /// The motion or cycle code written in the block, if any (`G80` gives `Some(None)`).
+    pub fn block_motion(&self, block: &Block) -> Option<Option<Code>> {
+        let mut out = None;
+        for c in block.codes(G) {
+            if self.follows(c) {
+                out = Some(Some(c));
+            } else if c.1 == 800 {
+                out = Some(None);
+            }
+        }
+        out
+    }
+
+    /// A canned-cycle code of the control.
+    fn is_cycle(&self, code: Code) -> bool {
+        (code.0 == G && CYCLES.contains(&code.1)) || self.cycles.contains(&code)
+    }
+
+    /// A canned cycle is active.
+    pub fn in_cycle(&self) -> bool {
+        self.motion.is_some_and(|c| self.is_cycle(c))
+    }
+
     /// The motion mode that applies to this block (written in it, or modal).
     pub fn effective_motion(&self, block: &Block) -> Option<Code> {
-        block_motion(block).unwrap_or(self.motion)
+        self.block_motion(block).unwrap_or(self.motion)
+    }
+
+    /// The code of the active plane; `start` is the control's plane until a block selects one.
+    pub fn active_plane(&self, start: Plane) -> Code {
+        match (self.plane_set, start) {
+            (true, _) => (G, self.plane),
+            (false, Plane::G17) => (G, 170),
+            (false, Plane::G18) => (G, 180),
+            (false, Plane::G19) => (G, 190),
+        }
+    }
+
+    /// The cycle of `cycles` that is active with G99 after this block, when the block writes
+    /// the cycle or G99 (a later hole of the same cycle is not a new finding).
+    pub fn cycle_with_r_return(&self, block: &Block, cycles: &[Code]) -> Option<Code> {
+        let cycle = self.motion.filter(|m| cycles.contains(m))?;
+        (self.r_return && (block.has_code(cycle) || block.has_code((G, 990)))).then_some(cycle)
     }
 
     /// False for a G41 or G42 while compensation is on already (a change of side, or a
@@ -177,7 +243,8 @@ impl Modal {
         let motion = self.effective_motion(block);
         for (_, n) in block.codes(G) {
             match n {
-                170 | 180 | 190 => self.plane = n,
+                170 | 180 | 190 => (self.plane, self.plane_set) = (n, true),
+                980 | 990 => self.r_return = n == 990,
                 900 => self.absolute = true,
                 910 => self.absolute = false,
                 400 => self.comp = false,
@@ -191,8 +258,8 @@ impl Modal {
                 _ => {}
             }
         }
-        if let Some(m) = block_motion(block) {
-            if m.is_none_or(|c| !is_cycle(c)) {
+        if let Some(m) = self.block_motion(block) {
+            if m.is_none_or(|c| !self.is_cycle(c)) {
                 self.cycle_z = None;
             }
             self.motion = m;
@@ -231,7 +298,7 @@ impl Modal {
             Some((_, 0)) => MoveKind::Rapid,
             Some((_, 10)) => MoveKind::Feed,
             Some((_, n)) if n == 20 || n == 30 => MoveKind::Arc { cw: n == 20 },
-            Some(c) if is_cycle(c) => MoveKind::Cycle,
+            Some(c) if self.is_cycle(c) => MoveKind::Cycle,
             _ => {
                 self.pos = end;
                 return None;
@@ -306,56 +373,5 @@ impl Modal {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::token::tokenize;
-
-    fn steps(text: &str) -> Vec<Step> {
-        let mut m = Modal::default();
-        tokenize(text).iter().filter_map(|b| m.apply(b)).collect()
-    }
-
-    #[test]
-    fn modal_motion_and_feed() {
-        let s = steps("G90 G00 X0 Y0 Z5.\nG01 Z-1. F100.\nX10.\nG02 X20. I5. J0\n");
-        assert_eq!(s.len(), 4);
-        assert_eq!(s[0].kind, MoveKind::Rapid);
-        assert_eq!(s[2].kind, MoveKind::Feed);
-        assert_eq!(s[2].end[0], Some(10.0));
-        assert_eq!(s[2].end[2], Some(-1.0));
-        assert_eq!(s[3].kind, MoveKind::Arc { cw: true });
-        assert_eq!(s[3].center, Some([Some(15.0), Some(0.0), Some(-1.0)]));
-        assert_eq!(s[3].feed, Some(100.0));
-    }
-
-    #[test]
-    fn incremental_and_reference_return() {
-        let s = steps("G00 X1. Y1. Z1.\nG91 X1.\nG28 Z0\nG90 X5.\n");
-        assert_eq!(s[1].end[0], Some(2.0));
-        assert_eq!(s[2].end[2], None);
-    }
-
-    #[test]
-    fn cycles_end_at_hole_bottom() {
-        let s = steps("G00 X0 Y0 Z5.\nG81 X1. Y2. Z-3. R1. F50.\nX4.\nG80\n");
-        assert_eq!(s[1].kind, MoveKind::Cycle);
-        assert_eq!(s[1].end[..3], [Some(1.0), Some(2.0), Some(-3.0)]);
-        assert_eq!(s[2].end[..3], [Some(4.0), Some(2.0), Some(-3.0)]);
-    }
-
-    #[test]
-    fn work_offset_change_forgets_the_position() {
-        for wcs in ["G55", "G54.1 P2", "G59.1", "G59.3"] {
-            let s = steps(&format!("G00 X1. Y1. Z1.\n{wcs}\nG91 X1.\n"));
-            assert_eq!(s[1].end[0], None, "{wcs}");
-        }
-        let s = steps("G00 X1. Y1. Z1.\nG91 X1.\n");
-        assert_eq!(s[1].end[0], Some(2.0));
-    }
-
-    #[test]
-    fn dwell_is_not_a_move() {
-        let s = steps("G00 X0 Y0\nG04 X1.5\n");
-        assert_eq!(s.len(), 1);
-    }
-}
+#[path = "state_tests.rs"]
+mod tests;

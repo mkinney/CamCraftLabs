@@ -2,7 +2,7 @@
 
 [All tools](../../README.md#utilities)
 
-An MCP server (stdio) that audits a posted program (`audit_nc`), a saved `.camproj` with its posted program (`audit_project`, 28 rules: tools, operations, setup, feeds and speeds, documentation, posted output) or a toolpath (`audit_toolpath`, over cl-check), and answers in the shared findings form (rule list in the guide). Setup in CamCraft, the headless run and the recorded toolpath run: [docs/camcraft-audit.md](../camcraft-audit.md).
+An MCP server (stdio) that audits a posted program (`audit_nc`), a saved `.camproj` with its posted program and setup sheet (`audit_project`, 38 rules: tools, operations, setup, feeds and speeds, documentation, posted output) or a toolpath (`audit_toolpath`, over cl-check), and answers in the shared findings form (rule list in the guide). Setup in CamCraft, the headless run and the recorded toolpath run: [docs/camcraft-audit.md](../camcraft-audit.md).
 
 ```sh
 cargo build --release -p camcraft-audit

@@ -160,6 +160,33 @@ test("the page reads STEP and STL, and points a design to the plugin", () => {
   assert.match(html, /<input id="file" type="file" accept="\.step,\.stp,\.stl">/);
 });
 
+test("a link gets a STEP or STL part, and is refused before any request like a dropped file (CamCraftLabs#429)", async () => {
+  const { fetchPart } = await built("link.js");
+  const asked = [];
+  const pages = { "https://files.example/rib.step": await step("rib"), "https://files.example/box.STL": "solid box\nendsolid box\n" };
+  const get = async (url) => {
+    asked.push(url);
+    if (!(url in pages)) throw new TypeError("Failed to fetch"); // what a browser gives for CORS and for no answer
+    return new Response(pages[url]);
+  };
+  const open = (link) => fetchPart(link, files.linkRule, { get });
+  const rib = await open("https://files.example/rib.step");
+  assert.equal(rib.file.name, "rib.step");
+  const r = await check(rib.file.name, new Uint8Array(await rib.file.arrayBuffer()));
+  assert.deepEqual(ruleCounts(r.check.report.findings), Object.fromEntries(CASES).rib.rules, "the linked part is checked as the dropped one");
+  assert.equal((await open("https://files.example/box.STL")).file.name, "box.STL");
+  asked.length = 0;
+  assert.match((await open("https://files.example/a.sc")).error, /Moldability plugin for SolidCraft/);
+  assert.equal((await open("https://files.example/a.txt")).error, "a.txt is not a STEP or STL file. Link to a file that ends in .step, .stp or .stl.");
+  assert.deepEqual(asked, [], "a design and another file are refused before any request");
+  assert.equal((await open("https://closed.example/a.stl")).error, "closed.example does not let this page read the file, or it did not answer. Download it, then drop it here.");
+  const big = new Response(new Uint8Array(8), { headers: { "content-length": String(65 * 1024 * 1024) } });
+  assert.match((await fetchPart("https://files.example/big.step", files.linkRule, { get: async () => big })).error, /^big\.step is larger than 64 MB/);
+  // The link box is on the page, and the policy lets the browser ask another https site for the link only.
+  assert.match(html, /<input id="link" type="url"[^>]*>\s*<button id="link-open" type="button" disabled>/);
+  assert.match(html, /connect-src 'self' https:;/);
+});
+
 test("the page has each id once, and every id that its scripts name", async () => {
   const text = html.replace(/<!--[\s\S]*?-->/g, "");
   const ids = [...text.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
@@ -181,5 +208,5 @@ test("the build has every file that the page and its scripts ask for", async () 
   }
 });
 
-test("the page makes no request except to its own files", () => checkNoRequests(dir, { links: false }));
+test("the page makes no request except to its own files and the link that the person gives", () => checkNoRequests(dir, { designs: false }));
 test("the page text has the clean-room, no-affiliation, advice and privacy notices", () => checkNotices(dir));
