@@ -1,9 +1,10 @@
-"""Writes the machinability test part of CamCraftLabs#291 (edge_round) as STEP and as reader
-JSON, with the Python standard library only (no CAD kernel, no network).
+"""Writes the machinability test parts of CamCraftLabs#291 (edge_round) and CamCraftLabs#425
+(edge_chamfer) as STEP and as reader JSON, with the Python standard library only (no CAD kernel,
+no network).
 
 Our own script, built on make_parts_plain.py (the same helpers). It stands in for SolidCraft
-headless, which this job could not run: tools/solidcraft-parts/edge_round.json is the same part
-as a SolidCraft command script. The part is a profile in X and Z extruded along Y, so its round
+headless, which this job could not run: tools/solidcraft-parts/<name>.json is the same part as
+a SolidCraft command script. The part is a profile in X and Z extruded along Y, so its round
 edges are quarter cylinders along Y and its end faces have arcs in their outline. The STEP file
 and the reader JSON come from one face list, so they agree.
 Usage: make_parts_plain3.py <out_dir>
@@ -287,10 +288,40 @@ def edge_round():
     return s, area * (Y1 - Y0)
 
 
+def edge_chamfer():
+    """Block 60 x 40 x 20 mm with its two top edges along Y chamfered: the -X edge at 45 degrees,
+    3 mm each way (a 90 degree chamfer mill from the top: no finding), and the +X edge at 20
+    degrees to the top face, 8 mm across and 2.91 mm down (a 140 degree tool from the top, a 40
+    degree tool from the side: no stock chamfer tool). The profile in X and Z, extruded along Y."""
+    s = Part()
+    ch, run = 3.0, 8.0
+    drop = run * math.tan(math.radians(20.0))
+
+    def corners(y):
+        return [[-30.0, y, 0.0], [30.0, y, 0.0], [30.0, y, 20.0 - drop], [30.0 - run, y, 20.0],
+                [-30.0 + ch, y, 20.0], [-30.0, y, 20.0 - ch]]
+
+    s.plane([0.0, -1.0, 0.0], corners(Y0))
+    s.plane([0.0, 1.0, 0.0], list(reversed(corners(Y1))))
+    s.plane([0.0, 0.0, -1.0], [[-30.0, Y0, 0.0], [-30.0, Y1, 0.0], [30.0, Y1, 0.0], [30.0, Y0, 0.0]])
+    s.plane([1.0, 0.0, 0.0], [[30.0, Y0, 0.0], [30.0, Y1, 0.0], [30.0, Y1, 20.0 - drop], [30.0, Y0, 20.0 - drop]])
+    t = math.radians(20.0)
+    s.plane([math.sin(t), 0.0, math.cos(t)],
+            [[30.0, Y0, 20.0 - drop], [30.0, Y1, 20.0 - drop], [30.0 - run, Y1, 20.0], [30.0 - run, Y0, 20.0]])
+    s.plane([0.0, 0.0, 1.0], [[30.0 - run, Y0, 20.0], [30.0 - run, Y1, 20.0], [-30.0 + ch, Y1, 20.0],
+                              [-30.0 + ch, Y0, 20.0]])
+    h = math.sqrt(0.5)
+    s.plane([-h, 0.0, h], [[-30.0 + ch, Y0, 20.0], [-30.0 + ch, Y1, 20.0], [-30.0, Y1, 20.0 - ch],
+                           [-30.0, Y0, 20.0 - ch]])
+    s.plane([-1.0, 0.0, 0.0], [[-30.0, Y0, 20.0 - ch], [-30.0, Y1, 20.0 - ch], [-30.0, Y1, 0.0], [-30.0, Y0, 0.0]])
+    area = 60 * 20 - ch * ch / 2 - run * drop / 2
+    return s, area * (Y1 - Y0)
+
+
 def main():
     out = sys.argv[1]
     os.makedirs(out, exist_ok=True)
-    for name, build in (("edge_round", edge_round),):
+    for name, build in (("edge_round", edge_round), ("edge_chamfer", edge_chamfer)):
         solid, volume = build()
         solid.check()
         got = solid.mesh_volume()
