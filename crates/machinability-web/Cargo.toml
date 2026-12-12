@@ -11,6 +11,12 @@ repository.workspace = true
 [lib]
 crate-type = ["cdylib", "rlib"]
 
+# `page`: the exported functions of the machinability page itself (analyze, fix, machines). The
+# moldability page (CamCraftLabs#428) uses this crate's STEP reader and buffers without them.
+[features]
+default = ["page"]
+page = []
+
 # Two new dependencies, decided in docs/decisions/97-step-reader.md:
 # - monstertruck-io (Apache-2.0): reads the STEP file into B-rep topology and exact geometry.
 # - spade (MIT OR Apache-2.0): constrained Delaunay triangulation, for our own face mesher.
