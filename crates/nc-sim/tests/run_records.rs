@@ -267,26 +267,33 @@ fn the_serial_prefix_is_mf_or_ml_and_the_records_agree_on_it() {
 #[test]
 fn the_machine_file_follows_the_serial_prefix_that_the_runs_name() {
     let (_, machine) = common::rules_and_machine();
-    let prefix = serial_prefix_of(&common::real_records()).expect("one prefix");
+    let prefix = common::file_prefix(&common::real_records(), &machine).expect("one prefix");
     assert_eq!(
         common::file_column(&machine),
         common::prefix_column(prefix.as_deref()),
         "machines/tormach-770mx.toml [spindle] min_rpm, [feed] max_per_min, x, y, z must be \
-         the column of docs/nc-sim-770mx-manual-values.md that {} names, with their [sources]",
-        prefix
-            .as_deref()
-            .map_or("the owner's serial answer (MF, CamCraftLabs#173)", |p| p)
+         the {} column of docs/nc-sim-770mx-manual-values.md, with their [sources]",
+        prefix.as_deref().unwrap_or("stricter-of-two")
     );
-    // The owner says the shop's machine is MF (CamCraftLabs#173, 2026-12-11), so the
-    // column with no prefix named is the MF one; a record that names ML moves a value
-    // and cannot pass while the file stays at the MF column.
-    assert_eq!(
-        common::prefix_column(None),
-        common::prefix_column(Some("MF"))
-    );
-    assert_ne!(
-        common::prefix_column(Some("ML")),
-        common::prefix_column(None),
-        "ML"
-    );
+    // A named prefix moves at least one value, so records that name it cannot pass while
+    // the file stays at another column.
+    for p in ["MF", "ML"] {
+        assert_ne!(
+            common::prefix_column(Some(p)),
+            common::prefix_column(None),
+            "{p}"
+        );
+    }
+}
+
+#[test]
+fn a_run_that_names_another_prefix_than_the_machine_file_fails() {
+    let (_, machine) = common::rules_and_machine();
+    // The owner's answer is in the file (CamCraftLabs#173, 2026-12-11); a record that
+    // names the other manual contradicts it and must fail.
+    assert_eq!(machine.serial_prefix.as_deref(), Some("MF"));
+    let ml = RunRecord::from_toml(&format!("{GOOD}serial_prefix = \"ML\"\n")).expect("ok");
+    let err = common::file_prefix(std::slice::from_ref(&ml), &machine)
+        .expect_err("an ML record against an MF file");
+    assert!(err.contains("MF") && err.contains("ML"), "{err}");
 }

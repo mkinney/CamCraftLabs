@@ -4,7 +4,7 @@
 
 use std::path::PathBuf;
 
-use nc_sim::run_record::RunRecord;
+use nc_sim::run_record::{RunRecord, serial_prefix_of};
 use nc_sim::{Machine, Rules, Run, load, simulate};
 
 fn root() -> PathBuf {
@@ -48,14 +48,27 @@ pub fn real_records() -> Vec<RunRecord> {
 /// The 770MX values that depend on the serial prefix, as
 /// `[spindle.min_rpm, feed.max_per_min, feed.x, feed.y, feed.z]`, from
 /// docs/nc-sim-770mx-manual-values.md: MF UM10587 0626A p. 32 and p. 33; ML UM10864 1225B
-/// p. 30 and p. 98. The owner says the shop's machine serial starts with MF
-/// (CamCraftLabs#173, 2026-12-11), so the column with no prefix named is the MF one;
-/// before that answer it was the stricter of the two
+/// p. 30 and p. 98. With no prefix named, the stricter of the two
 /// (docs/decisions/99-770mx-machine-values.md).
 pub fn prefix_column(prefix: Option<&str>) -> [f64; 5] {
     match prefix {
+        Some("MF") => [175.0, 300.0, 300.0, 300.0, 250.0],
         Some("ML") => [250.0, 450.0, 450.0, 450.0, 420.0],
-        _ => [175.0, 300.0, 300.0, 300.0, 250.0],
+        _ => [250.0, 300.0, 300.0, 300.0, 250.0],
+    }
+}
+
+/// The serial prefix the machine file's column must follow: the one the real records
+/// name, which the file must declare the same; with no record naming one, the one the
+/// file itself declares (the owner's answer on CamCraftLabs#173, 2026-12-11, in
+/// docs/decisions/174-mf-serial-prefix.md). With neither, the stricter-of-two column.
+pub fn file_prefix(records: &[RunRecord], m: &Machine) -> Result<Option<String>, String> {
+    let named = serial_prefix_of(records)?;
+    match (named.as_deref(), m.serial_prefix.as_deref()) {
+        (Some(r), Some(d)) if r != d => Err(format!(
+            "the real runs name serial prefix {r}, but the machine file declares {d}"
+        )),
+        _ => Ok(named.or_else(|| m.serial_prefix.clone())),
     }
 }
 
