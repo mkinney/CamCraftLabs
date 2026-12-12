@@ -55,7 +55,7 @@ import zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import dry_run  # noqa: E402
-from repo_files import ALLOWED, CORE, EXTRA, add_notes, has_section, only_allowed, refresh, set_source  # noqa: E402,F401
+from repo_files import ALLOWED, CORE, EXTRAS, add_notes, has_section, only_allowed, refresh, set_source  # noqa: E402,F401
 from repo_files import files_of as repo_files_of  # noqa: E402,F401
 import plugins  # noqa: E402  (--plugin: machinability by default, or moldability, CamCraftLabs#371)
 
