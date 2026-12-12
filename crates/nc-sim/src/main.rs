@@ -15,7 +15,7 @@ use nc_sim::{Outcome, Setup, cycle_runs, lane_report, load, report, settle, simu
 
 const USAGE: &str = "usage:
   nc-sim <program.nc> --machine <name|file.toml> [--facts <dir>] [--canon <file.canon>]
-         [--format brief|json] [--work-offset X,Y,Z]
+         [--format brief|json] [--work-offset X,Y,Z] [--start-position X,Y,Z]
          [--tool-envelope DIAMETER,LENGTH[,HOLDER_DIAMETER,HOLDER_LENGTH]]
   nc-sim lane <camcraft-checkout> --machine <name|file.toml> [--facts <dir>]
          [--lane <lane.toml>] [--canon <dir>] [--faults <faults.toml>]
@@ -31,8 +31,9 @@ const USAGE: &str = "usage:
 A machine name is looked up as machines/<name>.toml; facts default to data/ncfacts.
 A single program exits 1 when the control would refuse it. For its
 collision check, --work-offset is the machine position of the program's zero (the work
-offset that the control shows, tool lengths measured from the spindle nose) and
---tool-envelope the tool and holder of the job, both in the machine file's units. lane exits 1 when a
+offset that the control shows, tool lengths measured from the spindle nose),
+--start-position the machine position of the spindle when the program starts, and
+--tool-envelope the tool and holder of the job, all in the machine file's units. lane exits 1 when a
 program is refused, a program has a collision finding, a difference with rs274 is not
 explained, or a seeded fault is missed. runs compares each real timed air cut in
 --records (default data/machine-runs/<name>) with the cycle time in the band of
@@ -60,6 +61,7 @@ struct Opts {
     expected: Option<String>,
     set: Option<String>,
     work_offset: Option<String>,
+    start_position: Option<String>,
     tool_envelope: Option<String>,
 }
 
@@ -81,6 +83,7 @@ fn parse(args: &[String]) -> Result<Opts, String> {
         expected: None,
         set: None,
         work_offset: None,
+        start_position: None,
         tool_envelope: None,
     };
     let mut it = args.iter();
@@ -102,6 +105,7 @@ fn parse(args: &[String]) -> Result<Opts, String> {
             "--expected" => o.expected = Some(val("--expected")?),
             "--set" => o.set = Some(val("--set")?),
             "--work-offset" => o.work_offset = Some(val("--work-offset")?),
+            "--start-position" => o.start_position = Some(val("--start-position")?),
             "--tool-envelope" => o.tool_envelope = Some(val("--tool-envelope")?),
             s if s.starts_with("--") => return Err(format!("unknown option {s}")),
             _ => o.positional.push(a.clone()),
@@ -138,7 +142,8 @@ fn single(o: &Opts) -> Result<bool, String> {
     if !matches!(o.format.as_str(), "brief" | "json") {
         return Err(format!("unknown --format {} (brief or json)", o.format));
     }
-    let setup = Setup::from_args(o.work_offset.as_deref(), o.tool_envelope.as_deref())?;
+    let setup = Setup::from_args(o.work_offset.as_deref(), o.tool_envelope.as_deref())?
+        .with_start(o.start_position.as_deref())?;
     let (rules, machine) = load(&machine_path(o)?, &o.facts)?;
     setup.check(&machine)?;
     let run = simulate(&read(file)?, &rules, &machine);

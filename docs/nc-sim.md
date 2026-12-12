@@ -25,7 +25,8 @@ target/release/nc-sim program.nc --machine tormach-770mx          # one program
 target/release/nc-sim program.nc --machine tormach-770mx --format json   # shared findings (CamCraftLabs#34)
 target/release/nc-sim program.nc --machine tormach-770mx --canon program.nc.canon   # compare with rs274
 target/release/nc-sim program.nc --machine tormach-770mx \
-    --work-offset 7,-3.75,-8 --tool-envelope 0.25,1.5,1.8,2       # collision check for one job
+    --work-offset 7,-3.75,-8 --tool-envelope 0.25,1.5,1.8,2 \
+    --start-position 7,-3.75,0                                    # collision check for one job
 target/release/nc-sim rules --machine tormach-770mx               # codes the facts refuse or disagree on
 target/release/nc-sim program.nc --machine linuxcnc-3axis         # the second control (LinuxCNC)
 lane/nc-sim.sh <camcraft-checkout> out/                           # the whole lane (needs Docker)
@@ -161,10 +162,21 @@ values of the job:
   are in the machine file's units, also for a metric program.
 - `--tool-envelope DIAMETER,LENGTH[,HOLDER_DIAMETER,HOLDER_LENGTH]`: the tool and holder, also
   in the machine file's units. It is used in place of the file's `[collision]`, if any.
+- `--start-position X,Y,Z`: the machine position of the spindle when the program starts, also
+  in the machine file's units. Without it the first move is not placed.
 
 G53 moves and moves without G43 are placed by the nose. These are not placed, and are named as
-"not simulated": the way from the program start, G28/G30, a tool change or a probing move to
-the next point, a second work offset, and a second tool when there is one `--tool-envelope`.
+"not simulated": the way from the program start without `--start-position`, the way from
+G28/G30, a tool change or a probing move to the next point, the motion of M6 itself, a second
+work offset, and a second tool (also one that is used before the only tool change) when there
+is one `--tool-envelope`.
+
+**When the result can be "checked: no collision".** On a `"machine"` file all of these are
+necessary: the four solids, the three values above, and a program with none of the items in the
+list. So a program with an M6 never gets this result, also on a fully measured machine; it can
+only report hits, or "no hit found" for the part that was checked. The tests are in
+`crates/nc-sim/tests/collision_clear.rs`.
+
 The check trusts the values that it gets: a wrong work offset gives a wrong answer. The tests
 are in `crates/nc-sim/tests/collision_setup.rs`; the decision is
 [decisions/121-nc-sim-machine-frame.md](decisions/121-nc-sim-machine-frame.md).

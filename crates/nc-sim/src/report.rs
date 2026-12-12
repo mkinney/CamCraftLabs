@@ -145,7 +145,8 @@ pub fn json(run: &Run, file: &str, machine: &Machine) -> Result<Value, String> {
     json_setup(run, file, machine, &Setup::default())
 }
 
-/// The same report with the values of the job (`--work-offset`, `--tool-envelope`).
+/// The same report with the values of the job (`--work-offset`, `--start-position`,
+/// `--tool-envelope`).
 pub fn json_setup(
     run: &Run,
     file: &str,
@@ -215,6 +216,7 @@ pub fn json_setup(
             "not_simulated": col.not_simulated,
             "frame": col.frame,
             "work_offset": col.work_offset,
+            "start_position": col.start_position,
             "checked_against": col.checked_against,
             "solids": col
                 .solids

@@ -122,9 +122,13 @@ pub struct Move {
 /// every offset zero; the collision check in machine coordinates needs the difference.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum Frame {
-    /// The program has not set it: the program start, or a stored G28/G30 position.
+    /// No fact gives it: a stored G28/G30 position, or the place where a tool change or a
+    /// probing move ends.
     #[default]
     Unknown,
+    /// The place of the axis when the program starts. The coordinate is the distance from
+    /// there (zero until an incremental word moves it).
+    Start,
     /// Work coordinates: the work offset in force (code and the P of G54.1), and whether
     /// tool length compensation was on (Z is then the tool tip, else the spindle nose).
     Work { wcs: (i64, i64), tlo: bool },

@@ -191,6 +191,11 @@ fn the_run_set_programs_stay_clear_of_the_table() {
             continue;
         }
         let col = check_setup(&run, &machine, &setup());
+        // Program 01 moves only Z, so X and Y are never known and no point can be checked.
+        if path.ends_with("01-retract-spindle.nc") {
+            assert!(col.checked_against.is_empty(), "{col:?}");
+            continue;
+        }
         assert_eq!(col.checked_against, ["table"], "{}", path.display());
         assert!(
             col.issues.is_empty(),
@@ -224,7 +229,14 @@ const REAL: &str = "../../machines/tormach-770mx.toml";
 
 #[test]
 fn the_cli_takes_the_job_values() {
-    let job = ["--work-offset", OVER_TABLE, "--tool-envelope", TOOL];
+    let job = [
+        "--work-offset",
+        OVER_TABLE,
+        "--tool-envelope",
+        TOOL,
+        "--start-position",
+        "7,-3.75,0",
+    ];
     let out = cli("brief", REAL, &job);
     let text = String::from_utf8_lossy(&out.stdout).to_string();
     assert!(text.contains("the tool meets the table"), "{text}");
@@ -235,6 +247,7 @@ fn the_cli_takes_the_job_values() {
     assert_eq!(c["status"], "not_simulated");
     assert_eq!(c["frame"], "machine");
     assert_eq!(c["work_offset"], serde_json::json!([7.0, -3.75, -8.0]));
+    assert_eq!(c["start_position"], serde_json::json!([7.0, -3.75, 0.0]));
     assert_eq!(c["checked_against"], serde_json::json!(["table"]));
     assert_eq!(c["tool"]["length"], 1.5);
     let findings = v["findings"]["findings"].as_array().expect("findings");
@@ -252,6 +265,12 @@ fn the_cli_refuses_job_values_that_it_cannot_use() {
             program_frame,
             ["--work-offset", OVER_TABLE],
             "geometry.frame",
+        ),
+        (
+            "start",
+            program_frame,
+            ["--start-position", "7,-3.75,0"],
+            "--start-position: the geometry",
         ),
     ] {
         let out = cli(name, machine, &extra);

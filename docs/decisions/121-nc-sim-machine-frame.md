@@ -5,23 +5,29 @@
 1. **A frame for the solids.** `[geometry] frame` in a machine file is `"program"` (the
    default, as before: every work offset is zero) or `"machine"`: the X, Y and Z of G53, with
    Z at the spindle nose.
-2. **Two values of the job.** `nc-sim <program>` takes `--work-offset X,Y,Z` (the machine
-   position of the program's zero, with tool lengths measured from the spindle nose) and
-   `--tool-envelope DIAMETER,LENGTH[,HOLDER_DIAMETER,HOLDER_LENGTH]`, both in the machine
-   file's units. The envelope goes before the machine file's `[collision]`.
+2. **Three values of the job.** `nc-sim <program>` takes `--work-offset X,Y,Z` (the machine
+   position of the program's zero, with tool lengths measured from the spindle nose),
+   `--tool-envelope DIAMETER,LENGTH[,HOLDER_DIAMETER,HOLDER_LENGTH]` and
+   `--start-position X,Y,Z` (the machine position of the spindle when the program starts),
+   all in the machine file's units. The envelope goes before the machine file's
+   `[collision]`.
 3. **Each axis of each end point knows what it is measured from.** Work coordinates get the
    offset. G53 gets none, and its Z is the nose, so the tip is one tool length lower. The
    same holds for Z in work coordinates without G43. G43 is taken to hold the envelope's
    length.
-4. **What is not known is not placed.** The program start, the stored G28/G30 positions,
-   the place where a tool change or a probing move ends, a second work offset, and a canned
+4. **What is not known is not placed.** The program start without `--start-position`, the
+   stored G28/G30 positions, the place where a tool change or a probing move ends, a second work offset, and a canned
    cycle that starts in other coordinates are "not simulated", each reason once with its
    first line. When the end point of such a move is known, that point is still checked. When
    the whole move is known to stay above every solid, it needs no reason.
 5. **A missing solid no longer stops the check.** The solids that the file has are checked
    and hits are reported. The status stays `not_simulated`, with what is missing, until all
-   four solids are there and the whole path was placed. The JSON `collision` object gains
-   `frame`, `work_offset` and `checked_against`.
+   four solids are there and the whole path was placed. In machine coordinates that needs
+   `--start-position` and a program with no tool change, G28/G30, probing move, second work
+   offset or other item of point 4. **A program with an M6 never gets "checked: no
+   collision"**, also on a fully measured machine: no fact gives the motion of the change or
+   where it ends. Its hits are still reported. The JSON `collision` object gains `frame`,
+   `work_offset`, `start_position` and `checked_against` (empty when no point was checked).
 6. **The 770MX gets its table**, `basis = "calibration"`: derived from documents, not
    measured. Table 26 x 8 in and spindle to table at most 13.75 in: UM10587 0626A p. 33. The
    axes, and the machine origin at the ends of travel: the same manual pp. 106 and 156. Table
@@ -59,10 +65,13 @@ on an axis that feeds at most 250.
   other one and the owner measures it. Until then a path within 1 in above the table may be
   closer than the check says.
 - Work offsets and tools of a lane run: the programs of the lane have no setup on file.
-- The motion of M6 itself: no fact gives it.
+- The motion of M6 itself: no fact gives it. A machine-file value for the change position
+  could place the move after it, but not the way there, so it would not make a clear result.
+- Taking the program start as machine zero or as the first point: where the operator left the
+  spindle is a fact of the job, and the first move can hit the table.
 
 **Cost to change.** Machine files without `frame` and callers of `collision::check` and
 `report::json` work as before. A measured value replaces a derived one in the machine file
 with no code change; `tests/collision_setup.rs` pins the present box to its source. Renaming
-`frame`, the two options or the JSON fields breaks their callers. A setup with several work
+`frame`, the three options or the JSON fields breaks their callers. A setup with several work
 offsets or a tool table needs a job file, which is a new format.

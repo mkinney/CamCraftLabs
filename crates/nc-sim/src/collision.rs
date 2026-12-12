@@ -6,10 +6,10 @@ use findings::Severity;
 
 use crate::collision_sample::{sample_step, samples};
 use crate::geometry::{Carrier, EPSILON, Geometry};
-use crate::issue::{EventKind, Issue, Outcome, Run};
+use crate::issue::{Issue, Outcome, Run};
 use crate::machine::{CollisionTool, GeometryFrame, Machine, Solid};
 use crate::rules::Cite;
-use crate::setup::{Place, Placer, Setup};
+use crate::setup::{Place, Placer, Setup, tool_change_gaps};
 
 /// Whether the collision check ran over the whole accepted path.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -56,7 +56,9 @@ pub struct Collision {
     pub frame: &'static str,
     /// The work offset that the caller gave, in the machine file's units.
     pub work_offset: Option<[f64; 3]>,
-    /// The solids that the path was run against; empty when the check did not run.
+    /// The machine position at the program start that the caller gave, in the same units.
+    pub start_position: Option<[f64; 3]>,
+    /// The solids that the path was run against; empty when no part of it was checked.
     pub checked_against: Vec<&'static str>,
 }
 
@@ -138,23 +140,17 @@ pub fn check_setup(run: &Run, machine: &Machine, setup: &Setup) -> Collision {
         );
     }
     let fits = setup.check(machine);
-    let changes = run
-        .events
-        .iter()
-        .filter(|e| e.kind == EventKind::ToolChange)
-        .count();
-    if setup.tool.is_some() && changes > 1 {
-        not_simulated.push(format!(
-            "{changes} tool changes and one --tool-envelope: the other tools are not known"
-        ));
-    }
+    not_simulated.extend(tool_change_gaps(run, machine, setup));
     match (fits, spec, offset) {
         (Err(e), _, _) => not_simulated.push(e),
         (Ok(()), Some(spec), Some(offset))
             if run.outcome == Outcome::Accepted && !solids.is_empty() =>
         {
-            checked_against = solids.iter().map(|s| s.name).collect();
-            let (hits, left) = walk(run, machine, spec, offset);
+            let placer = Placer::new(machine, offset, setup.start, spec);
+            let (hits, left, tested) = walk(run, machine, spec, placer);
+            if tested {
+                checked_against = solids.iter().map(|s| s.name).collect();
+            }
             issues = hits;
             not_simulated.extend(left);
         }
@@ -172,19 +168,22 @@ pub fn check_setup(run: &Run, machine: &Machine, setup: &Setup) -> Collision {
         tool,
         frame: geometry.frame.word(),
         work_offset: setup.work_offset,
+        start_position: setup.start,
         checked_against,
     }
 }
 
 /// Runs the path against the solids: the hits, and what could not be checked (each
-/// reason once, with its first line and how many moves have it).
+/// reason once, with its first line and how many moves have it), and whether any part of
+/// the path was checked.
 fn walk(
     run: &Run,
     machine: &Machine,
     tool: &CollisionTool,
-    offset: [f64; 3],
-) -> (Vec<Issue>, Vec<String>) {
+    mut placer: Placer,
+) -> (Vec<Issue>, Vec<String>, bool) {
     let mut issues = Vec::new();
+    let mut tested = false;
     let mut left: Vec<(&'static str, usize, usize)> = Vec::new();
     let mut leave = |why: &'static str, line: usize| match left.iter_mut().find(|l| l.0 == why) {
         Some(l) => l.2 += 1,
@@ -198,7 +197,6 @@ fn walk(
         f64::INFINITY
     };
     let step = sample_step(tool, &machine.geometry);
-    let mut placer = Placer::new(machine, offset, tool);
     for m in &run.moves {
         if (3..6).any(|i| (m.end[i] - m.start[i]).abs() > EPSILON) {
             leave(
@@ -212,12 +210,16 @@ fn walk(
                 leave(why, m.line);
                 vec![p.end]
             }),
-            Place::Part { lowest, .. } if lowest.is_some_and(|z| z >= top) => Vec::new(),
+            Place::Part { lowest, .. } if lowest.is_some_and(|z| z >= top) => {
+                tested = true;
+                Vec::new()
+            }
             Place::Part { why, end, .. } => {
                 leave(why, m.line);
                 end.into_iter().collect()
             }
         };
+        tested |= !points.is_empty();
         issues.extend(
             points
                 .into_iter()
@@ -231,7 +233,7 @@ fn walk(
             n => format!("line {line} and {} more: {why}", n - 1),
         })
         .collect();
-    (issues, left)
+    (issues, left, tested)
 }
 
 /// The first hit at one sample point: the tool or holder against a solid fixed in the
