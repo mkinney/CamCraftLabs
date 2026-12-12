@@ -1,0 +1,117 @@
+# Spec for the generated rule file rules/generated/beckhoff-twincat-cnc.toml (CamCraftLabs#445).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+
+control = "beckhoff-twincat-cnc"
+title = "Beckhoff TwinCAT 3 CNC TF5200 (generated from ncfacts)"
+
+[docs]
+"Beckhoff TwinCAT 3 CNC TF5200 Programming manual" = "TwinCAT 3 CNC TF5200 manual"
+
+# The modal groups of the manual (p.114 to p.624 and the TRC table p.484). The
+# "path interpolation" group is left out: its claims say G331 and G332 are
+# deselected by modal motion blocks such as G01, so their coexistence is not a
+# contradiction. The M-code groups (spindle operation mode) have no G-code
+# claims; the M03/M04/M05 rule below rests on the same-block claims instead.
+# The G90/G91 claim (p.124) says the combined block causes an error in the
+# default exclusive mode, so the rule is an error.
+[[rule]]
+id = "BECKHOFF-TWINCAT-CNC-01"
+predicate = "in_modal_group"
+groups = [
+  "plane selection", "dimension system", "feedrate mode", "spindle speed mode",
+  "units", "zero offsets", "diameter programming", "TRC selection",
+  "TRC feed adaptation", "TRC contour masking", "TRC selection mode",
+  "TRC external transition", "circle center mode",
+]
+page = 484
+why = "Two G codes of one modal group in a block contradict each other (for example G90 and G91, or G41 and G42)."
+clean = "G17 G90 G71 G54\nG00 X100. Y50.\nG01 Z-5. F200.\n"
+fault = "G17 G18\nG00 X100.\n"
+
+[[rule]]
+id = "BECKHOFF-TWINCAT-CNC-02"
+predicate = "requires_word"
+subjects = ["G96"]
+page = 624
+scope = "modal"
+severity = "warning"
+why = "Inferred: the claim says constant cutting speed G96 activates only once an S cutting speed is programmed; without one the mode stays off."
+clean = "G96 S200.\n"
+fault = "G96 G97\n"
+
+# A space arc G303 needs G40, and the measuring cycle G310 cannot run while
+# tool radius compensation is active.
+[[rule]]
+id = "BECKHOFF-TWINCAT-CNC-03"
+predicate = "claims"
+page = 71
+claims = [
+  { subject = "G303", predicate = "conflicts_with", object = "tool radius compensation (G41/G42)", page = 71 },
+]
+check = { kind = "forbidden_while", codes = ["G303"], state = "cutter_comp" }
+why = "The arc in space G303 is only permitted while G40 is active; the control raises an error while G41 or G42 is on."
+clean = "G40\nG303 X1. Y1. Z1.\n"
+fault = "G41 D1\nG1 X1.\nG303 X1. Y1. Z1.\n"
+
+[[rule]]
+id = "BECKHOFF-TWINCAT-CNC-04"
+predicate = "claims"
+page = 101
+claims = [
+  { subject = "G310", predicate = "conflicts_with", object = "tool radius compensation (G41/G42)", page = 101 },
+]
+check = { kind = "forbidden_while", codes = ["G310"], state = "cutter_comp" }
+why = "The measuring cycle G310 cannot be programmed while tool radius compensation G41 or G42 is active."
+clean = "G40\nG310 X1. Y1.\n"
+fault = "G41 D1\nG1 X1.\nG310 X1. Y1.\n"
+
+[[rule]]
+id = "BECKHOFF-TWINCAT-CNC-05"
+predicate = "claims"
+page = 84
+claims = [
+  { subject = "G04", predicate = "same_block", object = "must appear alone in NC block", page = 84 },
+]
+check = { kind = "only_g_code", codes = ["G04"] }
+why = "Only a block number may share the dwell block G04; any other G code in it is not allowed."
+clean = "G04 P2.5\n"
+fault = "G04 G90\n"
+
+[[rule]]
+id = "BECKHOFF-TWINCAT-CNC-06"
+predicate = "claims"
+page = 128
+claims = [
+  { subject = "G12/G13", predicate = "same_block", object = "cannot program G12 and G13 in the same block", page = 128 },
+]
+check = { kind = "same_group", groups = [["G12", "G13"]] }
+why = "Programming G12 and G13 in one NC block outputs an error message."
+clean = "G12\nG13\n"
+fault = "G12 G13\n"
+
+[[rule]]
+id = "BECKHOFF-TWINCAT-CNC-07"
+predicate = "claims"
+page = 112
+claims = [
+  { subject = "G193", predicate = "same_block", object = "cannot combine with G293, G08, or G09", page = 112 },
+  { subject = "G293", predicate = "same_block", object = "cannot combine with G193", page = 112 },
+]
+check = { kind = "same_group", groups = [["G193", "G08"], ["G193", "G09"], ["G193", "G293"]] }
+why = "G193 must not share an NC block with G08, G09 or G293."
+clean = "G193\nG08\n"
+fault = "G193 G08\n"
+
+[[rule]]
+id = "BECKHOFF-TWINCAT-CNC-08"
+predicate = "claims"
+page = 609
+claims = [
+  { subject = "M03", predicate = "same_block", object = "must not combine with M04 or M05", page = 609 },
+  { subject = "M04", predicate = "same_block", object = "must not combine with M03 or M05", page = 609 },
+]
+check = { kind = "same_group", groups = [["M03", "M04"], ["M03", "M05"], ["M04", "M05"]] }
+why = "Each spindle mode M03, M04 and M05 must appear alone among the three; two directions in one block contradict."
+clean = "M03\nM05\n"
+fault = "M03 M04\n"

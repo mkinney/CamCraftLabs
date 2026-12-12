@@ -49,26 +49,41 @@ test("the scripts of the design reader are scanned too (CamCraftLabs#430)", asyn
 });
 
 // The moldability page (CamCraftLabs#428) ships this page's shared scripts, link.js among them
-// (CamCraftLabs#429), and the same policy; it reads no designs yet (CamCraftLabs#430).
-test("the moldability page passes with link.js and the link policy, not without them, and not with design-file.js", async () => {
+// (CamCraftLabs#429), and the same policy. Its design reader is this page's folder on the site
+// (CamCraftLabs#430), and no other import passes.
+test("the moldability page passes with link.js, design-file.js and the link policy, and not without them", async () => {
   const mold = join(web, "../../moldability-web");
   const sh = await readFile(join(mold, "build.sh"), "utf8");
   const own = [...sh.matchAll(/"\$here"\/web\/(\S+)/g)].map((m) => m[1]);
   const shared = sh.match(/^for f in ([a-z -]+); do$/m)[1].split(" ").map((f) => `${f}.js`);
-  assert.ok(shared.includes("link.js"), "build.sh copies link.js");
-  const dir = await mkdtemp(join(tmpdir(), "page-scan-"));
+  const site = await mkdtemp(join(tmpdir(), "page-scan-"));
+  const dir = join(site, "moldability");
+  const reader = "../machinability/design-reader/";
   try {
+    await mkdir(dir);
     for (const f of own) await cp(join(mold, "web", f), join(dir, f));
     for (const f of shared) await cp(join(web, f), join(dir, f));
-    await checkNoRequests(dir, { designs: false });
-    await cp(join(web, "design-file.js"), join(dir, "design-file.js"));
-    await assert.rejects(checkNoRequests(dir, { designs: false }), /design-file\.js is not in the build/);
-    await rm(join(dir, "design-file.js"));
-    await assert.rejects(checkNoRequests(dir, { links: false, designs: false }), { name: "AssertionError" });
-    await rm(join(dir, "link.js"));
-    await assert.rejects(checkNoRequests(dir, { designs: false }), /link\.js is in the build/);
+    await checkNoRequests(dir, { reader });
+    await assert.rejects(checkNoRequests(dir), /design-file\.js/, "the import of another folder fails");
+    for (const f of ["link.js", "design-file.js"]) {
+      const js = await readFile(join(dir, f));
+      await rm(join(dir, f));
+      await assert.rejects(checkNoRequests(dir, { reader }), { message: new RegExp(`${f} is in the build`) });
+      await writeFile(join(dir, f), js);
+    }
+    // The scripts of the reader beside the page are scanned too.
+    await mkdir(join(dir, reader), { recursive: true });
+    await writeFile(join(dir, reader, "engine.js"), 'fetch("https://example.com/");\n');
+    await assert.rejects(checkNoRequests(dir, { reader }), /design-reader\/engine\.js/);
+    await writeFile(join(dir, reader, "engine.js"), "");
+    const page = join(dir, "index.html");
+    const html = await readFile(page, "utf8");
+    const loose = html.replace("script-src 'self'", "script-src 'self' https:");
+    assert.notEqual(loose, html);
+    await writeFile(page, loose);
+    await assert.rejects(checkNoRequests(dir, { reader }), { name: "AssertionError" });
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await rm(site, { recursive: true, force: true });
   }
 });
 
