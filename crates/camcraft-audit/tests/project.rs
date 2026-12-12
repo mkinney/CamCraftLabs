@@ -235,7 +235,7 @@ fn catalog_projects_are_clean_when_a_checkout_is_given() {
         return;
     };
     let mut stack = vec![std::path::PathBuf::from(dir)];
-    let (mut seen, mut bad) = (0, Vec::new());
+    let (mut seen, mut sheets, mut bad) = (0, 0, Vec::new());
     while let Some(d) = stack.pop() {
         for e in std::fs::read_dir(&d).unwrap().flatten() {
             let p = e.path();
@@ -253,13 +253,24 @@ fn catalog_projects_are_clean_when_a_checkout_is_given() {
                 let nc = std::fs::read_to_string(&nc_path).ok();
                 let nc_label = nc_path.display().to_string();
                 let posted = nc.as_ref().map(|t| (t.as_str(), nc_label.as_str()));
-                for f in audit(&text, &p.display().to_string(), posted).unwrap() {
+                // The setup sheet CamCraft exported from the project, when the
+                // directory has one (`<name>.sheet.txt`).
+                let sheet_path = p.with_extension("sheet.txt");
+                let sheet = std::fs::read_to_string(&sheet_path).ok();
+                sheets += usize::from(sheet.is_some());
+                let sheet_label = sheet_path.display().to_string();
+                let sheet = sheet.as_ref().map(|t| (t.as_str(), sheet_label.as_str()));
+                for f in
+                    camcraft_audit::sheet::audit(&text, &p.display().to_string(), posted, sheet)
+                        .unwrap()
+                {
                     bad.push(format!("{}: {} {}", p.display(), f.rule_id, f.what));
                 }
             }
         }
     }
     assert!(seen > 0, "no .camproj under the catalog directory");
+    eprintln!("{seen} projects, {sheets} with a setup sheet");
     assert!(
         bad.is_empty(),
         "{} projects, findings:\n{}",

@@ -53,7 +53,9 @@ jobs:
         run: node crates/moldability-web/web/test.mjs target/moldability-web target/release/mold
       - name: Every sketch label inside its picture, none overlapping
         run: node crates/machinability-web/web/svg-labels.mjs data/mold/pictures
-      - name: Smoke test the page in headless Chrome
+      - name: The part that the smoke test links is still the repository's (CamCraftLabs#429)
+        run: node --test crates/machinability-web/web/smoke-link.test.mjs
+      - name: Smoke test the page in headless Chrome (a part from a link needs the network)
         run: node crates/moldability-web/web/smoke.mjs target/moldability-web
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

@@ -2,7 +2,8 @@
 // Google Chrome or Chromium (headless, WebGL in software), runs the example parts and checks: the
 // findings of data/mold/expected.json, the 3D view drew the part without a WebGL error, each card
 // has its pictures, choosing a finding marks its faces, a dropped STEP, STL and design, the casting
-// process, and a clean console (no errors, no CSP violations). Also run on the site's deployed form,
+// process, a part from a link (CamCraftLabs#429, needs the network), and a clean console (no errors,
+// no CSP violations). Also run on the site's deployed form,
 // with versioned links. The browser part and the drop are the machinability page's test files.
 // With --path <folder/> the build folder is the whole Labs site and the page is in that folder of it:
 // the shared top bar (CamCraftLabs#427) must load from the site root and its button switch the theme.
@@ -15,6 +16,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { close, connect, findChrome, launch, sleep } from "../../machinability-web/web/chrome.mjs";
 import { DROP_IN_PAGE, LEAVE_IN_PAGE } from "../../machinability-web/web/smoke-drop.mjs";
+import { MOLD_PART, checkLink } from "../../machinability-web/web/smoke-link.mjs";
 import { startServer } from "../../nclint-web/web/smoke-server.mjs";
 
 const DATA = resolve(dirname(fileURLToPath(import.meta.url)), "../../../data/mold");
@@ -184,8 +186,24 @@ async function main() {
     }
     assert.deepEqual(await evaluate(LEAVE_IN_PAGE), { overChild: true, afterLeave: false }, "the page highlight while a file is dragged");
 
+    // A part from a link (CamCraftLabs#429): rib.step of this repository from raw GitHub, by ?url= and
+    // by the box, and a site that refuses. Last but one, as it loads the page anew.
+    const entries = (rules) => Object.entries(rules).sort(([a], [b]) => a.localeCompare(b));
+    const linkShown = async () => {
+      const r = await evaluate(`(() => {
+        const s = ${SHOWN};
+        return { rules: s.rules, scoreShown: !document.getElementById("summary").hidden, again: !document.getElementById("again").disabled };
+      })()`);
+      return { ...r, rules: entries(r.rules) };
+    };
+    const linked = await checkLink({
+      api, evaluate, until, shown: linkShown, errors, url, want: entries(expected.rib.rules), part: MOLD_PART,
+      done: (s) => s.startsWith("rib.step: ") && s.includes("(checked in"),
+    });
+
     assert.equal(errors.length, 0, `the console must stay clean:\n  ${errors.join("\n  ")}`);
     console.log(`browser: headless; ${first.status} view: ${first.triangles} triangles, ${marked} face(s) marked by the first finding`);
+    console.log(linked);
     console.log("smoke test passed");
   } finally {
     clearTimeout(watchdog);

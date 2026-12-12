@@ -1,7 +1,8 @@
 // The page of moldability web (CamCraftLabs#428). Everything runs here: the STEP or STL file is read
-// in the browser and given to the WebAssembly module; nothing is sent anywhere. The 3D view, the
-// finding cards, the theme and the drop code are the machinability page's own files, put beside
-// this one by build.sh. Text from the file and the rules is put in the page with textContent only.
+// in the browser and given to the WebAssembly module; nothing is sent anywhere. A part can also come
+// from a link (CamCraftLabs#429, link.js), which the browser asks for as a public file. The 3D view, the
+// finding cards, the theme, the drop and the link code are the machinability page's own files, put
+// beside this one by build.sh. Text from the file and the rules is put in the page with textContent only.
 
 import { cleanItem } from "./clean.js";
 import { createDropzone } from "./dropzone.js";
@@ -9,7 +10,8 @@ import { showFileName } from "./file-name.js";
 import { createFindings } from "./findings.js";
 import { createFullScreen } from "./fullscreen.js";
 import { open } from "./glue.js";
-import { isStl, notChecked } from "./mold-files.js";
+import { createLinkBox, fetchPart, pageAddress, sharedLink } from "./link.js";
+import { isStl, linkRule, notChecked } from "./mold-files.js";
 import { materialsOf, options, summaryText } from "./mold-settings.js";
 import { createView } from "./view.js";
 import { createViewBar } from "./viewbar.js";
@@ -120,20 +122,45 @@ async function useBytes(name, read) {
   await run();
 }
 
-// A new file replaces the last one and is checked at once. A file the page does not read clears the
-// last result and gets a message (mold-files.js); "not a file" leaves the result.
-async function useFile(file, how) {
-  const message = notChecked(file, how);
-  if (!message) return useBytes(file.name, () => file.arrayBuffer());
-  if (file) {
-    picks += 1;
-    runs += 1; // a run still going for an earlier file must not cover this message
-    setFile(null);
-    $("again").disabled = true;
-    clearResult();
-  }
+// Stops showing the last result, with a message: a file that cannot be checked must not leave it.
+function drop(message) {
+  picks += 1;
+  runs += 1; // a run still going for an earlier file must not cover this message
+  setFile(null);
+  $("again").disabled = true;
+  clearResult();
   $("status").textContent = message;
 }
+
+// The page's address names the linked part being checked (?url=<link>), so that it can be shared; any
+// other file takes the link out of it again.
+const showAddress = (link) => history.replaceState(null, "", pageAddress(location.pathname, link));
+
+// A new file replaces the last one and is checked at once. A file the page does not read clears the
+// last result and gets a message (mold-files.js); "not a file" leaves the result. `link`: the link
+// the file came from, for the page's address.
+async function useFile(file, how, link = null) {
+  showAddress(link);
+  const message = notChecked(file, how);
+  if (!message) return useBytes(file.name, () => file.arrayBuffer());
+  if (file) drop(message);
+  else $("status").textContent = message;
+}
+
+// A part from a link (CamCraftLabs#429), then the same as a dropped file. A newer file or link wins.
+async function useLink(link) {
+  drop(`Getting the file from ${link}...`);
+  const mine = picks;
+  const r = await fetchPart(link, linkRule).catch((e) => ({ error: `Cannot get the file: ${e.message}` }));
+  if (mine !== picks) return;
+  if (r.error) {
+    showAddress(null); // the address must not still open an earlier link
+    $("status").textContent = r.error;
+  } else {
+    await useFile(r.file, "Link to", link);
+  }
+}
+const linkBox = createLinkBox({ input: $("link"), button: $("link-open") }, useLink);
 
 async function start() {
   try {
@@ -162,6 +189,13 @@ async function start() {
     if (current) await run(); // a file chosen while the module was loading
   } catch (e) {
     $("status").textContent = `The checker did not load: ${e.message}`;
+    return;
+  }
+  linkBox.ready();
+  const link = sharedLink(location.search);
+  if (link) {
+    $("link").value = link;
+    await useLink(link);
   }
 }
 
@@ -181,7 +215,11 @@ const body = async (response) => {
   if (!response.ok) throw new Error(`the server answered ${response.status}`);
   return response.arrayBuffer();
 };
-$("example").addEventListener("click", () => useBytes("undercut.step", async () => body(await fetch("undercut.step", { cache: "no-cache" }))));
-$("example-boss").addEventListener("click", () => useBytes("boss.step", async () => body(await fetch("boss.step", { cache: "no-cache" }))));
+const example = (name, read) => {
+  showAddress(null);
+  useBytes(name, read);
+};
+$("example").addEventListener("click", () => example("undercut.step", async () => body(await fetch("undercut.step", { cache: "no-cache" }))));
+$("example-boss").addEventListener("click", () => example("boss.step", async () => body(await fetch("boss.step", { cache: "no-cache" }))));
 
 start();
