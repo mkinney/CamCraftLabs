@@ -327,7 +327,8 @@ class PublishTest(Base):
 
     def test_a_secret_or_local_path_in_the_files_stops_it(self):
         bad = ["token: ghp_" + "a1" * 18, "-----BEGIN OPENSSH PRIVATE KEY-----", "see /Users/example/x",
-               "key AKIA" + "A" * 16, "cd /home/example"]
+               "key AKIA" + "A" * 16, "cd /home/example", r"see C:\Users\Example\x", r"see c:\\users\\example\\x",
+               "see d:/users/example/x", r"see \\server\Users\example"]
         for line in bad:
             with tempfile.TemporaryDirectory() as repo:
                 publish.Shell().run(["sh", os.path.join(publish.HERE, "make-repo.sh"), repo])

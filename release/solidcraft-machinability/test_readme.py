@@ -305,19 +305,14 @@ class Screenshots(unittest.TestCase):
                 repo_files.only_allowed(self.repo)
 
     def test_a_local_path_in_a_png_text_chunk_is_refused(self):
-        self.add("docs/install/01-home.png", png(extra=chunk(b"tEXt", b"Source\0/Users/example/Desktop/shot.png")))
-        with self.assertRaisesRegex(SystemExit, "a local path"):
-            repo_files.only_allowed(self.repo)
-
-    def test_a_local_path_in_a_compressed_png_text_chunk_is_refused(self):
         # zlib hides the path from a look at the raw bytes: the check inflates zTXt and compressed iTXt.
-        path = b"/Users/example/Desktop/shot.png"
-        for name, body in (("zTXt", b"Source\0\0" + zlib.compress(path)),
-                           ("iTXt", b"Source\0\x01\0en\0\0" + zlib.compress(path))):
-            with self.subTest(chunk=name):
-                self.add("docs/install/01-home.png", png(extra=chunk(name.encode(), body)))
-                with self.assertRaisesRegex(SystemExit, "a local path"):
-                    repo_files.only_allowed(self.repo)
+        for path in (b"/Users/example/Desktop/shot.png", b"C:\\Users\\Example\\Documents\\project\\shot.png"):
+            for name, body in (("tEXt", b"Source\0" + path), ("zTXt", b"Source\0\0" + zlib.compress(path)),
+                               ("iTXt", b"Source\0\x01\0en\0\0" + zlib.compress(path))):
+                with self.subTest(chunk=name, path=path):
+                    self.add("docs/install/01-home.png", png(extra=chunk(name.encode(), body)))
+                    with self.assertRaisesRegex(SystemExit, "a local path"):
+                        repo_files.only_allowed(self.repo)
 
     def test_clean_compressed_text_goes_public_and_a_broken_one_is_refused(self):
         self.add("docs/install/01-home.png", png(extra=chunk(b"zTXt", b"Software\0\0" + zlib.compress(b"SolidCraft"))))

@@ -81,6 +81,9 @@ SECRETS = [
     (re.compile(r"\bAKIA[0-9A-Z]{16}\b"), "an AWS key"),
     (re.compile(r"\bxox[abprs]-[A-Za-z0-9-]{10,}"), "a Slack token"),
     (re.compile(r"(?<![\w$])(/Users/|/home/)[A-Za-z0-9._-]+"), "a local path"),
+    # A Windows user folder, in any case (Windows ignores it) and with `\`, `/` or an escaped `\\`.
+    # A lower-case /users/ with no drive letter is left alone: web addresses have it.
+    (re.compile(r"(?i)(\\|\b[a-z]:/+)users[\\/]+[\w.-]"), "a local path"),
 ]
 
 

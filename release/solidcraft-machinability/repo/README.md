@@ -52,7 +52,7 @@ were walked through on SolidCraft 0.60.2 on macOS.
      empty folder of step 2 (**Install** stays off until a folder is chosen);
    - data in the design: one small document of its own, the pass/fail requirement and the
      machining intent, saved in the `.sc` file;
-   - thirteen SolidCraft commands, the clock (for its run log) and 512 MiB of memory. That is more
+   - fifteen SolidCraft commands, the clock (for its run log) and 512 MiB of memory. That is more
      than SolidCraft's default ceiling, so the screen names both numbers; **Install** allows it for
      this package only.
 
