@@ -34,7 +34,7 @@ One target is a function `fn(&[u8]) -> Result<(), String>`. The same function ru
 | `post_stream` | `post(fanuc.cps, 3axis-vmc.mch, stream)` on any text | an error has text; a posted program parses back with `camcraft-gcode` and stays inside its numeric range |
 | `pocket_to_nc` | region, then pocket, then CL text, then post, then G-code parse | the whole chain, with the stock-limit property on the path |
 
-Jobs that are legitimately huge (a region more than 500 tool widths across, or more than 500 levels) are skipped by the generator targets: a long job is not a hang. The time limit is 10 s in the short lane (`NEVER_CRASH_LIMIT_MS`).
+Jobs that are legitimately huge (a region more than 500 tool widths or pass steps across, or more than 500 levels) are skipped by the generator targets: a long job is not a hang. The pass step is the stepover, or for Adaptive and Offset rings the optimal load times the tool diameter. A step below CamCraft's 1 µm posting lattice is not skipped, because CamCraft has to refuse it. The time limit is 10 s in the short lane (`NEVER_CRASH_LIMIT_MS`).
 
 Not covered yet: a STEP file that is a valid solid (the seeds are headers and fragments, so the kernel's deep paths need a real seed in `corpus/step_read/`), 3D generators, the MCP server (its crate needs the ECS), and the stock simulation.
 
@@ -55,3 +55,14 @@ About 20 000 cases for each property in a release build (50 000 for `kernel_regi
 | `contour_gen` | **Out of memory (found by the fuzz run in CI, reproduced as a time-out)**: `stock_to_leave` = 1 000 000 000 mm on a 0.25 mm square region (tool 0.1, tolerance 0.001, side auto) is accepted; the run uses more than 2 GB (libFuzzer limit) and does not return in 2 s. Parameter validation has no bound on the stock to leave. The input (44 bytes, hex `ff040e00040167000000282e000000010100010c2c0003000000000000dd5d5d5d23804f282e00002801`) is in `findings/contour_gen/oom-stock-to-leave-1e9`; it is **not** run by the tests, because it allocates until it is killed. The targets skip a stock to leave of more than 100 m | `findings/contour_gen/oom-stock-to-leave-1e9` |
 
 No panic was found in this run. Two failures of the first runs were mistakes in the harness, not in CamCraft, and are fixed in it: the read-back parse needs the reference positions for `G28` (CamCraft's parser refuses `G28` without them, by design), and the first move of a path starts at the machine origin, not in the region.
+
+### Triage (against CamCraft main `0be15383`, 2026-12-13)
+
+The nightly run of 2026-12-13 failed twice (CamCraftLabs#536). Both were mistakes in the harness, not in CamCraft, and are fixed in it.
+
+| Target | Result | Input |
+|---|---|---|
+| `region_ops` | A union was 45 mm² smaller than one of its parts. That part is a triangle 1 000 000 000 mm long and 15.75 mm high. CamCraft snaps a boolean to a 1 µm lattice, so the area can move by about 1 µm times the boundary length. The area checks now allow that much more | `corpus/region_ops/needle-1000km` |
+| `pocket_gen` | No result after 30 s. The job was Adaptive with a 0.04 mm step over 28 mm (about 700 passes; 12 s on a desktop machine), and the too-big filter read the stepover, which Adaptive ignores | `corpus/pocket_gen/load-step-700-passes` |
+
+The same cause, a small optimal load, can explain the slow `pocket_gen` inputs that the fuzz step of that run saved. They were not replayed.

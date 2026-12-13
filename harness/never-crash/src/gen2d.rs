@@ -170,9 +170,19 @@ pub fn pocket_gen(data: &[u8]) -> Result<(), String> {
         return Ok(());
     };
     let p = pocket_params(&mut b);
+    // What spaces the passes: Adaptive and Offset rings read the optimal
+    // load (a share of the tool diameter) and never the stepover. A step below
+    // CamCraft's 1 um posting lattice makes no long job: CamCraft has to
+    // refuse it, so it is timed.
+    let step = if p.strategy.steps_by_load() {
+        p.optimal_load * p.tool_diameter
+    } else {
+        p.stepover
+    };
+    let step = if step < 1e-3 { f64::INFINITY } else { step };
     if too_big(
         &region,
-        &[p.tool_diameter, p.stepover],
+        &[p.tool_diameter, step],
         p.stepdown,
         (p.top_z - p.bottom_z).abs(),
     ) || absurd_leave(p.stock_to_leave)
