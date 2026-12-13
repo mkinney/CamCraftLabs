@@ -3,13 +3,13 @@
 //! those of CamCraft's own project format: entities with `kind`
 //! "operation", `operation.order`, and `operation.cache.moves` entries with
 //! `kind`, `from`, `to` and an optional `arc` (`center`, `ccw`). A large
-//! cache is packed in `operation.cache_gz` ([`crate::cl_cache`]).
+//! cache is packed in `operation.cache_gz` (the `camproj-cache` crate).
 
 use std::borrow::Cow;
 
 use serde_json::Value;
 
-use crate::{Arc, Move, MoveKind, cl_cache};
+use crate::{Arc, Move, MoveKind};
 
 /// Reads the CL moves of the operations named in `ops`, in operation order.
 /// `Move::line` is the index of the move inside its operation's cache.
@@ -32,7 +32,7 @@ pub fn read(json: &str, ops: &[String]) -> Result<Vec<Move>, String> {
         let order = e["operation"]["order"]
             .as_i64()
             .ok_or("camproj: operation without order")?;
-        found.push((order, idx, cl_cache::cache(&e["operation"])?));
+        found.push((order, idx, camproj_cache::cache(&e["operation"])?));
     }
     if found.len() != ops.len() {
         return Err(format!(
@@ -147,8 +147,9 @@ mod tests {
     fn reads_a_packed_cache() {
         let cache = serde_json::json!({ "moves": [
             { "kind": "feed", "from": [0, 0, 1], "to": [2, 0, 1] }] });
+        let gz = camproj_cache::pack(&cache).expect("packs");
         let j = serde_json::json!({ "entities": [{ "name": "A", "kind": "operation",
-            "operation": { "order": 0, "cache_gz": cl_cache::tests::pack(&cache) } }] });
+            "operation": { "order": 0, "cache_gz": gz } }] });
         let m = read(&j.to_string(), &["A".to_string()]).expect("reads");
         assert_eq!((m.len(), m[0].to), (1, [2.0, 0.0, 1.0]));
     }

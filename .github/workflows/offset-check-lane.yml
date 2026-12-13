@@ -17,6 +17,7 @@ on:
       - ".github/workflows/offset-check-lane.yml"
       - "Cargo.*"
       - "crates/offset-check/**"
+      - "crates/camproj-cache/**"
       - "lane/offset-check.toml"
 permissions:
   contents: read

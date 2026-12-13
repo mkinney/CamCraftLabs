@@ -6,9 +6,9 @@
 //! A cache that cannot be read whole is an error, never an empty one.
 
 use std::borrow::Cow;
-use std::io::Read;
+use std::io::{Read, Write};
 
-use flate2::read::GzDecoder;
+use flate2::{Compression, read::GzDecoder, write::GzEncoder};
 use serde_json::Value;
 
 /// The largest unpacked cache that is read (CamCraft refuses above the same
@@ -16,7 +16,7 @@ use serde_json::Value;
 const MAX_UNPACKED: usize = 64 * 1024 * 1024;
 
 /// The cache object of an `operation` value; `Null` when it has none.
-pub(crate) fn cache(operation: &Value) -> Result<Cow<'_, Value>, String> {
+pub fn cache(operation: &Value) -> Result<Cow<'_, Value>, String> {
     let plain = &operation["cache"];
     let packed = match &operation["cache_gz"] {
         Value::Null => return Ok(Cow::Borrowed(plain)),
@@ -42,6 +42,33 @@ fn unpack(text: &str, limit: usize) -> Result<Value, String> {
         ));
     }
     serde_json::from_slice(&raw).map_err(|e| format!("camproj: cache_gz: {e}"))
+}
+
+/// The `cache_gz` text of a cache object, written as CamCraft writes it: for
+/// the tests of the readers.
+pub fn pack(cache: &Value) -> Result<String, String> {
+    let mut gz = GzEncoder::new(Vec::new(), Compression::default());
+    gz.write_all(cache.to_string().as_bytes())
+        .and_then(|()| gz.finish())
+        .map(|bytes| encode(&bytes))
+        .map_err(|e| format!("camproj: cache_gz: {e}"))
+}
+
+fn encode(bytes: &[u8]) -> String {
+    const ABC: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::new();
+    for c in bytes.chunks(3) {
+        let at = |i: usize| u32::from(c.get(i).copied().unwrap_or(0));
+        let n = (at(0) << 16) | (at(1) << 8) | at(2);
+        for i in 0..4 {
+            if i <= c.len() {
+                out.push(ABC[((n >> (18 - 6 * i)) & 63) as usize] as char);
+            } else {
+                out.push('=');
+            }
+        }
+    }
+    out
 }
 
 /// Decodes padded base64 of the standard alphabet (RFC 4648, section 4).
@@ -79,35 +106,9 @@ fn base64(text: &str) -> Option<Vec<u8>> {
 }
 
 #[cfg(test)]
-pub(crate) mod tests {
+mod tests {
     use super::*;
-    use flate2::{Compression, write::GzEncoder};
     use serde_json::json;
-    use std::io::Write;
-
-    fn encode(bytes: &[u8]) -> String {
-        const ABC: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-        let mut out = String::new();
-        for c in bytes.chunks(3) {
-            let at = |i: usize| u32::from(c.get(i).copied().unwrap_or(0));
-            let n = (at(0) << 16) | (at(1) << 8) | at(2);
-            for i in 0..4 {
-                if i <= c.len() {
-                    out.push(ABC[((n >> (18 - 6 * i)) & 63) as usize] as char);
-                } else {
-                    out.push('=');
-                }
-            }
-        }
-        out
-    }
-
-    /// The `cache_gz` text of a cache object.
-    pub(crate) fn pack(cache: &Value) -> String {
-        let mut gz = GzEncoder::new(Vec::new(), Compression::default());
-        gz.write_all(cache.to_string().as_bytes()).expect("gzip");
-        encode(&gz.finish().expect("gzip"))
-    }
 
     #[test]
     fn base64_reads_the_rfc_4648_test_vectors() {
@@ -130,7 +131,7 @@ pub(crate) mod tests {
     #[test]
     fn a_packed_cache_reads_as_the_plain_one() {
         let c = json!({ "moves": [{ "kind": "rapid" }], "warnings": [] });
-        let op = json!({ "cache_gz": pack(&c) });
+        let op = json!({ "cache_gz": pack(&c).expect("packs") });
         assert_eq!(cache(&op).expect("unpacks").as_ref(), &c);
         let op = json!({ "cache": c.clone() });
         assert_eq!(cache(&op).expect("plain").as_ref(), &c);
@@ -140,7 +141,7 @@ pub(crate) mod tests {
     #[test]
     fn a_packed_cache_that_cannot_be_read_whole_is_an_error() {
         let c = json!({ "moves": [] });
-        let good = pack(&c);
+        let good = pack(&c).expect("packs");
         for bad in [
             json!({ "cache_gz": 7 }),
             json!({ "cache_gz": "not base64!" }),

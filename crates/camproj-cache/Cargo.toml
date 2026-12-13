@@ -1,0 +1,13 @@
+[package]
+name = "camproj-cache"
+version = "0.1.0"
+description = "Reads the move cache of a CamCraft project operation, plain or packed"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+serde_json = "1"
+# The gzip form of a large move cache (`cache_gz`).
+flate2 = "1"

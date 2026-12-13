@@ -266,6 +266,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "camproj-cache"
+version = "0.1.0"
+dependencies = [
+ "flate2",
+ "serde_json",
+]
+
+[[package]]
 name = "castaway"
 version = "0.2.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -344,8 +352,8 @@ name = "cl-check"
 version = "0.1.0"
 dependencies = [
  "camcraft-clcheck",
+ "camproj-cache",
  "findings",
- "flate2",
  "serde",
  "serde_json",
  "toml",
@@ -1881,6 +1889,7 @@ dependencies = [
 name = "offset-check"
 version = "0.1.0"
 dependencies = [
+ "camproj-cache",
  "clipper2-rust",
  "findings",
  "i_overlay",
