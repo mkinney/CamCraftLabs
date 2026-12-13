@@ -62,7 +62,7 @@ The nightly run of 2026-12-13 failed twice (CamCraftLabs#536). Both were mistake
 
 | Target | Result | Input |
 |---|---|---|
-| `region_ops` | A union was 45 mm² smaller than one of its parts. That part is a triangle 1 000 000 000 mm long and 15.75 mm high. CamCraft snaps a boolean to a 1 µm lattice, so the area can move by about 1 µm times the boundary length. The area checks now allow that much more | `corpus/region_ops/needle-1000km` |
+| `region_ops` | A union was 45 mm² smaller than one of its parts. That part is a triangle 1 000 000 000 mm long and 15.75 mm high. CamCraft snaps a boolean to a lattice of 1e-6 mm (`geo2d::SCALE`), so the area can move by about that step times the boundary length. The area checks now allow that much more | `corpus/region_ops/needle-1000km` |
 | `pocket_gen` | No result after 30 s. The job was Adaptive with a 0.04 mm step over 28 mm (about 700 passes; 12 s on a desktop machine), and the too-big filter read the stepover, which Adaptive ignores | `corpus/pocket_gen/load-step-700-passes` |
 
 The same cause, a small optimal load, can explain the slow `pocket_gen` inputs that the fuzz step of that run saved. They were not replayed.

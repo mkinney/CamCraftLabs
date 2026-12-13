@@ -2,11 +2,12 @@
 //! booleans, offsets, triangulation) and the path kernel's region stage.
 //! Provenance: our own harness. The area oracles are the textbook set laws
 //! (union is not smaller than either part, intersection not larger), with a
-//! tolerance for CamCraft's micron lattice: a share of the area, plus 1 um
-//! times the boundary length, because each snapped point moves the boundary.
+//! tolerance for CamCraft's integer lattice: a share of the area, plus one
+//! lattice unit (`1 / geo2d::SCALE` mm) times the boundary length, because
+//! each snapped point moves the boundary.
 
 use crate::bytes::Bytes;
-use camcraft_geometry::geo2d::{Loop, Point2, Region};
+use camcraft_geometry::geo2d::{Loop, Point2, Region, SCALE};
 use camcraft_pathkernel::{Bounds, MaterialSide, Selection, ToolShape, WorkPlane, region};
 
 /// Up to `n` loops of up to 12 points each; points that the loop law refuses
@@ -47,7 +48,7 @@ fn tol(a: f64, b: f64) -> f64 {
     1e-3 * (1.0 + a.abs() + b.abs())
 }
 
-/// The area (mm^2) that the lattice can move: 1 um (1e-3 mm) along the whole
+/// The area (mm^2) that the lattice can move: one unit along the whole
 /// boundary. It matters only for long thin shapes.
 fn lattice_slack(r: &Region) -> f64 {
     let length: f64 = r
@@ -59,7 +60,7 @@ fn lattice_slack(r: &Region) -> f64 {
         })
         .map(|(a, b)| (b.x - a.x).hypot(b.y - a.y))
         .sum();
-    1e-3 * length
+    length / SCALE
 }
 
 /// Region construction, booleans, offsets, triangulation and point tests.
