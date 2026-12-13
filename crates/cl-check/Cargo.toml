@@ -18,6 +18,13 @@ toml = "0.8"
 # Reads CamCraft's CL moves from a .camproj (JSON) and writes the findings
 # report and the CAMotics project file as JSON.
 serde_json = "1"
+# CamCraft packs a cache above 5000 moves into `operation.cache_gz` (the
+# cache JSON, gzip, base64; CamCraft #5574) and cl-check unpacks it the same
+# way: gzip per RFC 1952 with flate2 (its default miniz_oxide backend is pure
+# Rust, and flate2 is the crate CamCraft's own cache_codec.rs uses), base64
+# per RFC 4648 with the base64 crate (already in this workspace's lock).
+flate2 = "1"
+base64 = "0.23"
 
 [[bin]]
 name = "cl-check"
