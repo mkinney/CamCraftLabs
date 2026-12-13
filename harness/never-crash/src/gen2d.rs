@@ -131,7 +131,8 @@ pub fn check_path(
 
 /// True when the job is legitimately huge (a part metres wide cut with a tool
 /// a tenth of a millimetre wide takes minutes, not a hang). The time-limit
-/// property is for jobs of at most about 500 passes across and 500 levels.
+/// property is for jobs of at most about 500 passes across, 500 levels, and
+/// 20 000 passes in all (the passes across, one time for each level).
 pub fn too_big(region: &Region, widths: &[f64], stepdown: f64, depth: f64) -> bool {
     let Some((lo, hi)) = region.bounds() else {
         return false;
@@ -147,7 +148,8 @@ pub fn too_big(region: &Region, widths: &[f64], stepdown: f64, depth: f64) -> bo
     } else {
         0.0
     };
-    span / width > 500.0 || levels > 500.0
+    let across = span / width;
+    across > 500.0 || levels > 500.0 || across * levels.max(1.0) > 20_000.0
 }
 
 /// A stock to leave of more than 100 m is a finding class (see
