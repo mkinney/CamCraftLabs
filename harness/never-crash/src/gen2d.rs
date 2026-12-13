@@ -10,6 +10,7 @@ use camcraft_cl::cl::Toolpath;
 use camcraft_geometry::geo2d::{Loop, Point2, Region};
 use camcraft_motion::entry::Entry3D;
 use camcraft_motion::links::Links;
+use camcraft_motion::load;
 use camcraft_motion::machining2d::{
     ContourParams, Lead, PocketParams, PocketStrategy, Side, contour, pocket,
 };
@@ -132,6 +133,8 @@ pub fn check_path(
 /// True when the job is legitimately huge (a part metres wide cut with a tool
 /// a tenth of a millimetre wide takes minutes, not a hang). The time-limit
 /// property is for jobs of at most about 500 passes across and 500 levels.
+/// The width across is the step that spaces the passes ([`tiling_step`]), the
+/// step CamCraft tiles with (CamCraftLabs#536).
 pub fn too_big(region: &Region, widths: &[f64], stepdown: f64, depth: f64) -> bool {
     let Some((lo, hi)) = region.bounds() else {
         return false;
@@ -148,6 +151,19 @@ pub fn too_big(region: &Region, widths: &[f64], stepdown: f64, depth: f64) -> bo
         0.0
     };
     span / width > 500.0 || levels > 500.0
+}
+
+/// The step that spaces the passes at a level, the way CamCraft spaces them
+/// (`PocketParams::tiling_step` in `machining2d/pocket.rs`): the optimal-load
+/// step under `Adaptive` and `OffsetRings`, the stated stepover otherwise.
+/// `steps_by_load` and `load_step` are CamCraft's own public functions, so
+/// this follows CamCraft instead of copying its law (CamCraftLabs#536).
+fn tiling_step(p: &PocketParams) -> f64 {
+    if p.strategy.steps_by_load() {
+        load::load_step(p.tool_diameter, p.optimal_load)
+    } else {
+        p.stepover
+    }
 }
 
 /// A stock to leave of more than 100 m is a finding class (see
@@ -172,7 +188,7 @@ pub fn pocket_gen(data: &[u8]) -> Result<(), String> {
     let p = pocket_params(&mut b);
     if too_big(
         &region,
-        &[p.tool_diameter, p.stepover],
+        &[p.tool_diameter, tiling_step(&p)],
         p.stepdown,
         (p.top_z - p.bottom_z).abs(),
     ) || absurd_leave(p.stock_to_leave)
