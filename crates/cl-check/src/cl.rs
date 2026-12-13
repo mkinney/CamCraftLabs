@@ -2,11 +2,14 @@
 //! operation caches of a `.camproj` project file (JSON). The field names are
 //! those of CamCraft's own project format: entities with `kind`
 //! "operation", `operation.order`, and `operation.cache.moves` entries with
-//! `kind`, `from`, `to` and an optional `arc` (`center`, `ccw`).
+//! `kind`, `from`, `to` and an optional `arc` (`center`, `ccw`). A large
+//! cache is packed in `operation.cache_gz` ([`crate::cl_cache`]).
+
+use std::borrow::Cow;
 
 use serde_json::Value;
 
-use crate::{Arc, Move, MoveKind};
+use crate::{Arc, Move, MoveKind, cl_cache};
 
 /// Reads the CL moves of the operations named in `ops`, in operation order.
 /// `Move::line` is the index of the move inside its operation's cache.
@@ -15,7 +18,7 @@ pub fn read(json: &str, ops: &[String]) -> Result<Vec<Move>, String> {
     let ents = doc["entities"]
         .as_array()
         .ok_or("camproj: no entities array")?;
-    let mut found: Vec<(i64, usize, &Value)> = Vec::new();
+    let mut found: Vec<(i64, usize, Cow<Value>)> = Vec::new();
     for e in ents {
         if e["kind"] != "operation" {
             continue;
@@ -29,7 +32,7 @@ pub fn read(json: &str, ops: &[String]) -> Result<Vec<Move>, String> {
         let order = e["operation"]["order"]
             .as_i64()
             .ok_or("camproj: operation without order")?;
-        found.push((order, idx, &e["operation"]["cache"]["moves"]));
+        found.push((order, idx, cl_cache::cache(&e["operation"])?));
     }
     if found.len() != ops.len() {
         return Err(format!(
@@ -40,8 +43,8 @@ pub fn read(json: &str, ops: &[String]) -> Result<Vec<Move>, String> {
     }
     found.sort_by_key(|f| f.0);
     let mut out = Vec::new();
-    for (_, op, moves) in found {
-        let moves = moves
+    for (_, op, cache) in found {
+        let moves = cache["moves"]
             .as_array()
             .ok_or("camproj: operation without cached moves")?;
         let mut last_axis: Option<[f64; 3]> = None;
@@ -138,6 +141,16 @@ mod tests {
         );
         assert_eq!((m[2].op, m[2].kind, m[2].line), (1, MoveKind::Feed, 0));
         assert!(read(j, &ops[..1]).is_err());
+    }
+
+    #[test]
+    fn reads_a_packed_cache() {
+        let cache = serde_json::json!({ "moves": [
+            { "kind": "feed", "from": [0, 0, 1], "to": [2, 0, 1] }] });
+        let j = serde_json::json!({ "entities": [{ "name": "A", "kind": "operation",
+            "operation": { "order": 0, "cache_gz": cl_cache::tests::pack(&cache) } }] });
+        let m = read(&j.to_string(), &["A".to_string()]).expect("reads");
+        assert_eq!((m.len(), m[0].to), (1, [2.0, 0.0, 1.0]));
     }
 
     #[test]

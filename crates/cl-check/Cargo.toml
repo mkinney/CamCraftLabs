@@ -18,6 +18,8 @@ toml = "0.8"
 # Reads CamCraft's CL moves from a .camproj (JSON) and writes the findings
 # report and the CAMotics project file as JSON.
 serde_json = "1"
+# Unpacks the gzip form of a large move cache in a .camproj (`cache_gz`).
+flate2 = "1"
 
 [[bin]]
 name = "cl-check"
