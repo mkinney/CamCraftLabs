@@ -18,6 +18,7 @@ on:
       - ".github/workflows/clcheck-multiaxis-lane.yml"
       - "Cargo.*"
       - "crates/cl-check/**"
+      - "crates/camproj-cache/**"
       - "crates/camcraft-clcheck/**"
       - "pilot/clcheck/multiaxis/**"
 permissions:

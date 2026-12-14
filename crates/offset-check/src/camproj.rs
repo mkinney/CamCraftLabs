@@ -1,7 +1,8 @@
 //! Reads one operation of a CamCraft `.camproj` (JSON): its tool, its stock to
 //! leave, its parameters, and the outermost closed loop of its feed moves at
 //! each Z level, arcs sampled on the true arc. The field names are those of
-//! CamCraft's own project format (read-only, from its example catalog).
+//! CamCraft's own project format (read-only, from its example catalog). The
+//! move cache is read plain or packed (the `camproj-cache` crate).
 
 use serde_json::Value;
 
@@ -66,7 +67,8 @@ pub fn read(json: &str, op_name: &str, sag: f64) -> Result<Op, String> {
         .ok_or("camproj: operation without params")?;
     let stock_to_leave = params["stock_to_leave"].as_f64().unwrap_or(0.0);
     let mut moves = Vec::new();
-    for (i, m) in o["cache"]["moves"]
+    let cache = camproj_cache::cache(o)?;
+    for (i, m) in cache["moves"]
         .as_array()
         .ok_or("camproj: operation without cached moves")?
         .iter()

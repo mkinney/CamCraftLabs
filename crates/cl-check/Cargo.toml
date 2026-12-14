@@ -18,6 +18,8 @@ toml = "0.8"
 # Reads CamCraft's CL moves from a .camproj (JSON) and writes the findings
 # report and the CAMotics project file as JSON.
 serde_json = "1"
+# Reads a .camproj move cache, plain or packed (CamCraftLabs#533).
+camproj-cache = { path = "../camproj-cache" }
 
 [[bin]]
 name = "cl-check"
