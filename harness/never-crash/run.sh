@@ -44,7 +44,13 @@ fuzz)
   # regression test); review them with git status, or run in a scratch copy.
   for t in $(sed -n 's/^name = "\(.*\)"$/\1/p' Cargo.toml | grep -v '^never-crash-fuzz$'); do
     mkdir -p "../corpus/$t"
-    cargo +nightly fuzz run --sanitizer none "$t" "../corpus/$t" -- -max_total_time="$secs" -timeout=30 || bad=1
+    # The fuzz build is several times slower than a release build: an Adaptive
+    # pocket of 6 s passed 30 s here (docs/never-crash.md, triage).
+    case "$t" in
+    pocket_gen) limit=120 ;;
+    *) limit=30 ;;
+    esac
+    cargo +nightly fuzz run --sanitizer none "$t" "../corpus/$t" -- -max_total_time="$secs" -timeout="$limit" || bad=1
   done
   # every target is fuzzed even when one has a finding; fail at the end
   [ "$bad" = 0 ]

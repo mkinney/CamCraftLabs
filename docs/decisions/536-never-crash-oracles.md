@@ -6,6 +6,8 @@
 
 **What gets weaker.** For shapes near the normal grid (coordinates within ±32 mm) the extra allowance is far below 0.01 mm². For very long or very large shapes the area check can no longer see an error smaller than the lattice allowance, which can be large. Adaptive and Offset rings jobs of more than 500 passes are no longer run, and no job of more than 20 000 passes in all: a hang that needs both many rows and many levels is no longer seen.
 
-**Dropped.** A limit on the coordinates of the generated loops: it would take the huge numbers away from the no-panic check. A longer time limit: a smaller load would pass it again. Recording the sliver as a CamCraft finding in `known/`: the drift follows from the lattice and is far outside any machine.
+**The fuzz time limit.** The `pocket_gen` fuzz target allows 120 s for one input, not 30 s. The fuzz build is several times slower than a release build, and an Adaptive job that takes 6.3 s in release passed 30 s there. The time of such a job levels off as the load shrinks (about 3.5 s at 100 passes, 4.1 s at 700, on the same square), so a lower pass bound would not remove it. A job that takes 30 to 120 s in the fuzz build is no longer a finding there; the long lane still has 30 s for `pocket_gen` in a release build.
+
+**Dropped.** A limit on the coordinates of the generated loops: it would take the huge numbers away from the no-panic check. A lower pass bound for Adaptive: the time does not follow the passes. Recording the sliver as a CamCraft finding in `known/`: the drift follows from the lattice and is far outside any machine.
 
 **Cost to change.** Low. A few lines in `plane.rs` and `gen2d.rs`.
