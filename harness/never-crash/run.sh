@@ -25,7 +25,7 @@ clone)
   ;;
 short)
   cd "$here"
-  cargo test --test corpus --test props
+  cargo test --test corpus --test props --test oracle
   ;;
 long)
   cd "$here"

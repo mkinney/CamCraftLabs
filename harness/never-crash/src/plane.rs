@@ -63,6 +63,18 @@ fn lattice_slack(r: &Region) -> f64 {
     length / SCALE
 }
 
+/// Growing a region never shrinks it; shrinking never grows it. `a1` is the
+/// area of `input` offset by `d`. Only `input` was offset, so only its
+/// boundary adds to the tolerance.
+pub fn offset_law(what: &str, input: &Region, d: f64, a1: f64) -> Result<(), String> {
+    let a0 = input.area();
+    let allowed = tol(a0, a1) + lattice_slack(input);
+    if (d > 0.0 && a1 + allowed < a0) || (d < 0.0 && a1 > a0 + allowed) {
+        return Err(format!("{what} by {d}: area {a0} became {a1}"));
+    }
+    Ok(())
+}
+
 /// Region construction, booleans, offsets, triangulation and point tests.
 pub fn region_ops(data: &[u8]) -> Result<(), String> {
     let mut b = Bytes::new(data);
@@ -126,13 +138,7 @@ pub fn region_ops(data: &[u8]) -> Result<(), String> {
         match r {
             Ok(o) => {
                 finite_region(what, &o)?;
-                // Growing a region never shrinks it; shrinking never grows it.
-                let (a0, a1) = (ra.area(), o.area());
-                if (d > 0.0 && a1 + tol(a0, a1) + slack < a0)
-                    || (d < 0.0 && a1 > a0 + tol(a0, a1) + slack)
-                {
-                    return Err(format!("{what} by {d}: area {a0} became {a1}"));
-                }
+                offset_law(what, &ra, d, o.area())?;
             }
             Err(e) => named(&e.to_string(), what)?,
         }
