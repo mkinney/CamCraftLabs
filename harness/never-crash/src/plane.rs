@@ -2,10 +2,12 @@
 //! booleans, offsets, triangulation) and the path kernel's region stage.
 //! Provenance: our own harness. The area oracles are the textbook set laws
 //! (union is not smaller than either part, intersection not larger), with a
-//! tolerance for CamCraft's micron lattice.
+//! tolerance for CamCraft's integer lattice: a share of the area, plus one
+//! lattice unit (`1 / geo2d::SCALE` mm) times the boundary length, because
+//! each snapped point moves the boundary.
 
 use crate::bytes::Bytes;
-use camcraft_geometry::geo2d::{Loop, Point2, Region};
+use camcraft_geometry::geo2d::{Loop, Point2, Region, SCALE};
 use camcraft_pathkernel::{Bounds, MaterialSide, Selection, ToolShape, WorkPlane, region};
 
 /// Up to `n` loops of up to 12 points each; points that the loop law refuses
@@ -46,6 +48,33 @@ fn tol(a: f64, b: f64) -> f64 {
     1e-3 * (1.0 + a.abs() + b.abs())
 }
 
+/// The area (mm^2) that the lattice can move: one unit along the whole
+/// boundary. It matters only for long thin shapes.
+fn lattice_slack(r: &Region) -> f64 {
+    let length: f64 = r
+        .loops()
+        .iter()
+        .flat_map(|l| {
+            let p = l.points();
+            p.iter().zip(p.iter().cycle().skip(1))
+        })
+        .map(|(a, b)| (b.x - a.x).hypot(b.y - a.y))
+        .sum();
+    length / SCALE
+}
+
+/// Growing a region never shrinks it; shrinking never grows it. `a1` is the
+/// area of `input` offset by `d`. Only `input` was offset, so only its
+/// boundary adds to the tolerance.
+pub fn offset_law(what: &str, input: &Region, d: f64, a1: f64) -> Result<(), String> {
+    let a0 = input.area();
+    let allowed = tol(a0, a1) + lattice_slack(input);
+    if (d > 0.0 && a1 + allowed < a0) || (d < 0.0 && a1 > a0 + allowed) {
+        return Err(format!("{what} by {d}: area {a0} became {a1}"));
+    }
+    Ok(())
+}
+
 /// Region construction, booleans, offsets, triangulation and point tests.
 pub fn region_ops(data: &[u8]) -> Result<(), String> {
     let mut b = Bytes::new(data);
@@ -73,11 +102,12 @@ pub fn region_ops(data: &[u8]) -> Result<(), String> {
     {
         return Err("triangles: a non-finite vertex".into());
     }
+    let slack = lattice_slack(&ra) + lattice_slack(&rb);
     match ra.union(&rb) {
         Ok(u) => {
             finite_region("union", &u)?;
             let m = ra.area().max(rb.area());
-            if u.area() + tol(u.area(), m) < m {
+            if u.area() + tol(u.area(), m) + slack < m {
                 return Err(format!("union area {} is below a part {}", u.area(), m));
             }
         }
@@ -87,7 +117,7 @@ pub fn region_ops(data: &[u8]) -> Result<(), String> {
         Ok(i) => {
             finite_region("intersect", &i)?;
             let m = ra.area().min(rb.area());
-            if i.area() > m + tol(i.area(), m) {
+            if i.area() > m + tol(i.area(), m) + slack {
                 return Err(format!(
                     "intersection area {} is above a part {}",
                     i.area(),
@@ -108,11 +138,7 @@ pub fn region_ops(data: &[u8]) -> Result<(), String> {
         match r {
             Ok(o) => {
                 finite_region(what, &o)?;
-                // Growing a region never shrinks it; shrinking never grows it.
-                let (a0, a1) = (ra.area(), o.area());
-                if (d > 0.0 && a1 + tol(a0, a1) < a0) || (d < 0.0 && a1 > a0 + tol(a0, a1)) {
-                    return Err(format!("{what} by {d}: area {a0} became {a1}"));
-                }
+                offset_law(what, &ra, d, o.area())?;
             }
             Err(e) => named(&e.to_string(), what)?,
         }
