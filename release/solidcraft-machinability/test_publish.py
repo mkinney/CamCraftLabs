@@ -20,6 +20,7 @@ import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import publish  # noqa: E402
+import test_workshop  # noqa: E402
 
 COMMIT = "1234567890abcdef1234567890abcdef12345678"
 OTHER = "abcdefabcdefabcdefabcdefabcdefabcdefabcd"
@@ -54,6 +55,7 @@ class FakeShell:
     def make_remote(self, extra, tagged, tagged_commit):
         publish.Shell().run(["sh", os.path.join(publish.HERE, "make-repo.sh"), self.remote])
         git(self.remote, "init", "--quiet", "-b", "main")
+        test_workshop.add_to(self.remote)  # the file the release before this one wrote (CamCraftLabs#558)
         with open(os.path.join(self.remote, "CHANGELOG.md"), "a") as f:
             f.write("\n## [1.0.0] - 2026-12-10\n\nFirst release.\n")
         if not tagged:
@@ -66,6 +68,7 @@ class FakeShell:
         if tagged:
             publish.set_source(self.remote, tagged_commit)
             publish.add_notes(self.remote, tagged, NOTES, TODAY)
+            test_workshop.add_to(self.remote, self.package_id, "v" + tagged)
             git(self.remote, "add", "-A")
             git(self.remote, "commit", "--quiet", "-m", tagged)
             self.tag_sha["v" + tagged] = git(self.remote, "rev-parse", "HEAD").strip()
@@ -123,10 +126,10 @@ class FakeShell:
             sub = a[a.index("--") + 1]
             if sub == "package":
                 v, out = self.version, a[a.index("--out") + 1]
-                asset = f"machinability-{v}.zip"  # a real zip, without tests/ and hidden files
+                asset = f"{self.package_id}-{v}.zip"  # a real zip, without tests/ and hidden files
                 os.makedirs(out, exist_ok=True)
                 with zipfile.ZipFile(os.path.join(out, asset), "w") as z:
-                    z.writestr("plugin.json", "{}")
+                    z.writestr("plugin.json", json.dumps(dict(test_workshop.PLUGIN_JSON.get(self.package_id, test_workshop.PLUGIN_JSON['machinability']), version=v)))
                     z.writestr("machinability.wasm", "wasm")
                 return self.done(f"id={self.package_id}\nversion={v}\nasset={asset}\nsha256={'ab' * 32}\n")
             if sub == "notes":
@@ -189,7 +192,7 @@ class Base(unittest.TestCase):
                 repo = os.path.join(work, "repo")
                 if os.path.isdir(repo):
                     self.repo_files = publish.repo_files_of(repo)
-                for name in ("source.toml", "CHANGELOG.md", "README.md"):
+                for name in ("source.toml", "CHANGELOG.md", "README.md", "solidcraft-workshop.json"):
                     path = os.path.join(repo, name)
                     if os.path.exists(path):
                         with open(path) as f:
@@ -320,6 +323,9 @@ class PublishTest(Base):
         self.assertIn("not allowed there: token.txt", "\n".join(self.report))
         with tempfile.TemporaryDirectory() as repo:
             publish.Shell().run(["sh", os.path.join(publish.HERE, "make-repo.sh"), repo])
+            with self.assertRaisesRegex(SystemExit, "missing \\['solidcraft-workshop.json'\\]"):
+                publish.only_allowed(repo)  # the release writes it (CamCraftLabs#558)
+            test_workshop.add_to(repo)
             publish.only_allowed(repo)
             open(os.path.join(repo, "token.txt"), "w").close()
             with self.assertRaisesRegex(SystemExit, "extra \\['token.txt'\\]"):
@@ -332,6 +338,7 @@ class PublishTest(Base):
         for line in bad:
             with tempfile.TemporaryDirectory() as repo:
                 publish.Shell().run(["sh", os.path.join(publish.HERE, "make-repo.sh"), repo])
+                test_workshop.add_to(repo)
                 with open(os.path.join(repo, "README.md"), "a") as f:
                     f.write(line + "\n")
                 with self.assertRaisesRegex(SystemExit, "README.md:\\d+ looks like", msg=line):
@@ -380,7 +387,7 @@ class PublishTest(Base):
         import repo_files  # the install screenshots (CamCraftLabs#319) go public too
 
         images = repo_files.images_of(os.path.join(publish.HERE, "repo"))
-        self.assertEqual(template | {"LICENSE"}, publish.CORE | publish.EXTRAS["machinability"] | images)
+        self.assertEqual(template | {"LICENSE", test_workshop.workshop.FILE}, publish.CORE | publish.EXTRAS["machinability"] | images)
 
 
 if __name__ == "__main__":

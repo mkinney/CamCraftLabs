@@ -41,6 +41,8 @@ jobs:
           targets: wasm32-unknown-unknown
       - name: The README's install steps and its screenshots (CamCraftLabs#319)
         run: python3 -I release/solidcraft-machinability/test_readme.py -v
+      - name: The Workshop listing file each release writes (CamCraftLabs#558)
+        run: python3 -I -W error::ResourceWarning release/solidcraft-machinability/test_workshop.py -v
       - name: Dry-run script tests (stub solidcraft-cli)
         run: python3 -I release/solidcraft-machinability/test_dry_run.py -v
       - name: Release script tests (fake shell; nothing is pushed)

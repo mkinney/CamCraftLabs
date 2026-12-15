@@ -16,8 +16,9 @@ From the CamCraftLabs main commit that has the plugin at the new version:
 3. fill the plugin repository (repo_files.py): on the first release write it
    with make-repo.sh, on a later one clone it and replace its files with the
    reviewed ones; set `commit` in source.toml, add the CHANGELOG.md section
-   (`--notes`), and check that it holds only the files the owner allowed, with
-   no secret or local path in them;
+   (`--notes`), write solidcraft-workshop.json from the package (workshop.py,
+   CamCraftLabs#558), and check that it holds only the files the owner allowed,
+   with no secret or local path in them and a Workshop file within its rules;
 4. with `--go` only: create the public repository on the first release
    (pre-approved by the owner on CamCraftLabs#222), push, push the tag, wait for
    the release workflow, check the published release as SolidCraft reads it
@@ -58,6 +59,7 @@ import dry_run  # noqa: E402
 from repo_files import ALLOWED, CORE, EXTRAS, add_notes, has_section, only_allowed, refresh, set_source  # noqa: E402,F401
 from repo_files import files_of as repo_files_of  # noqa: E402,F401
 import plugins  # noqa: E402  (--plugin: machinability by default, or moldability, CamCraftLabs#371)
+import workshop  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
 REL, PLUGIN_REPO, PLUGIN_ID, DESCRIPTION = plugins.PLUGINS[dry_run.PLUGIN_ID]
@@ -359,7 +361,8 @@ def release(sh, a, work, today):
     set_source(repo, a.commit)
     add_notes(repo, bare(a.tag), notes, today)
     plugin_release(sh, src, "notes", "--changelog", os.path.join(repo, "CHANGELOG.md"), "--tag", a.tag)
-    only_allowed(repo)
+    workshop.write_for(repo, PLUGIN_ID, info["zip"], info["asset"], a.tag)
+    only_allowed(repo, a.tag)
     committed = commit_repo(sh, repo, a.tag, a.commit)
     if tagged:
         head = sh.run(["git", "rev-parse", "HEAD"], cwd=repo).stdout.strip()

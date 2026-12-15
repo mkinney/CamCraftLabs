@@ -14,6 +14,8 @@ import re
 import shutil
 import zlib
 
+import workshop
+
 # The owner's first condition: every plugin repository holds these files.
 CORE = {
     ".github/workflows/release.yml",
@@ -22,14 +24,18 @@ CORE = {
     "README.md",
     "ci/install-tools.sh",
     "source.toml",
+    # CamCraftLabs#558: made for each release from the package (publish.py), never kept by hand.
+    workshop.FILE,
 }
 # What each plugin's own template ships besides the core, by plugin id; no
 # repository is asked for them. CamCraftLabs#222: the machinability README's
 # screenshots and the issue forms. CamCraftLabs#431: the moldability README's
 # screenshots, all or none (the template tests), taken as
-# docs/moldability-plugin.md says.
+# docs/moldability-plugin.md says. CamCraftLabs#558: the Workshop cover of a plugin that has one
+# (workshop.COVER; moldability's is not taken yet).
 EXTRAS = {
     "machinability": {
+        workshop.COVER,
         ".github/ISSUE_TEMPLATE/bug.yml",
         ".github/ISSUE_TEMPLATE/config.yml",
         ".github/ISSUE_TEMPLATE/idea.yml",
@@ -289,20 +295,21 @@ def compressed_texts(rel, data):
     return out
 
 
-def check_readme_images(repo, images):
-    """Each picture the README shows is a screenshot of the repository, and each screenshot is shown."""
+def check_readme_images(repo, images, listed=()):
+    """Each picture the README shows is a screenshot of the repository, and each screenshot is shown.
+    A picture that solidcraft-workshop.json lists (the cover) may be left out of the README."""
     with open(os.path.join(repo, "README.md"), encoding="utf-8") as f:
         linked = set(README_IMAGE.findall(f.read()))
     broken = sorted(link for link in linked if link not in images)
     if broken:
         raise SystemExit("README.md shows pictures that are not docs/install/ screenshots or docs/images/ "
                          f"pictures of the repository: {broken}")
-    unused = sorted(images - linked)
+    unused = sorted(images - linked - set(listed))
     if unused:
         raise SystemExit(f"screenshots that README.md does not show: {unused}")
 
 
-def only_allowed(repo):
+def only_allowed(repo, tag=None):
     found = files_of(repo)
     images = {rel for rel in found if IMAGE.fullmatch(rel)}
     extra, missing = sorted(found - ALLOWED - images), sorted(CORE - found)
@@ -312,10 +319,11 @@ def only_allowed(repo):
     images |= {rel for rel in found & ALLOWED if rel.endswith(".png")}
     for rel in sorted(images):
         check_image(repo, rel)
+    manifest = workshop.check_repo(repo, tag)
     for rel in sorted(found - images):
         with open(os.path.join(repo, rel), encoding="utf-8", errors="replace") as f:
             for n, line in enumerate(f, 1):
                 for pattern, what in SECRETS:
                     if pattern.search(line):
                         raise SystemExit(f"{rel}:{n} looks like {what}; nothing goes public until it is removed")
-    check_readme_images(repo, images)
+    check_readme_images(repo, images, {e["path"] for e in manifest["files"] if "path" in e})
