@@ -11,10 +11,10 @@ fn data_dir() -> PathBuf {
 const WANT: [(&str, usize); 13] = [
     ("ruida-rdc644xg", 112),
     ("sinumerik-801t", 450),
-    ("sinumerik-808d-mill", 1486),
-    ("sinumerik-808d-turn", 1409),
+    ("sinumerik-808d-mill", 1954),
+    ("sinumerik-808d-turn", 1804),
     ("sinumerik-810m", 451),
-    ("sinumerik-828d-mill", 351),
+    ("sinumerik-828d-mill", 6399),
     ("sinumerik-840c", 349),
     ("sinumerik-one", 4335),
     ("sodick-edm", 386),
@@ -31,7 +31,7 @@ fn batch_7_counts_match_the_audit() {
         assert_eq!(set.by_control(c).count(), n, "{c}: fact count");
     }
     let total: usize = WANT.iter().map(|(_, n)| n).sum();
-    assert_eq!(total, 10230);
+    assert_eq!(total, 17141);
 }
 
 #[test]

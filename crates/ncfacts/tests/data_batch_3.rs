@@ -15,7 +15,7 @@ const WANT: [(&str, usize); 13] = [
     ("fanuc-15b-cutting", 178),
     ("fanuc-15b-mc", 1050),
     ("fanuc-30i-lathe", 1927),
-    ("fanuc-30i-mc", 2124),
+    ("fanuc-30i-mc", 2595),
     ("fanuc-macro-b", 268),
     ("g2core", 196),
     ("grblhal", 524),
@@ -31,7 +31,7 @@ fn batch_3_counts_match_the_audit() {
         assert_eq!(set.by_control(c).count(), n, "{c}: fact count");
     }
     let total: usize = WANT.iter().map(|(_, n)| n).sum();
-    assert_eq!(total, 12285);
+    assert_eq!(total, 12756);
 }
 
 #[test]

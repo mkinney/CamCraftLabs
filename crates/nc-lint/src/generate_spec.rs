@@ -31,6 +31,12 @@ pub struct Spec {
     /// The modal motion codes of this control besides G00 to G03 (`motions` of a rule file).
     #[serde(default)]
     pub motions: Vec<String>,
+    /// Facts whose qualifier starts with one of these are not selected by
+    /// `requires_word`, `needs_decimal_point` or `in_modal_group`: a set of the
+    /// native language leaves out the facts of another mode (for example the
+    /// Sinumerik `ISO dialect`, which has its own modal group numbers).
+    #[serde(default)]
+    pub skip_qualifiers: Vec<String>,
     #[serde(rename = "rule")]
     pub rules: Vec<SpecRule>,
 }
