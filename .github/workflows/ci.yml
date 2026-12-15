@@ -239,9 +239,13 @@ jobs:
     permissions:
       contents: read
     # One deploy at a time for each branch address; a running deploy is never cancelled.
+    # CamCraftLabs#540: `queue: max` keeps every waiting run. Without it a group holds one waiting
+    # run and a later arrival replaces it, so an older commit whose `site` job ended last could
+    # replace a newer one. The step "Only the newest commit is deployed" then skips the older.
     concurrency:
       group: labs-pages-${{ github.event.pull_request.number || 'main' }}
       cancel-in-progress: false
+      queue: max
     environment:
       name: ${{ github.event_name == 'push' && 'labs-pages' || 'labs-pages-preview' }}
       url: ${{ steps.deploy.outputs.page }}
@@ -256,13 +260,46 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # CamCraftLabs#540: the runs of this group arrive in the order in which their `site` jobs end,
+      # not in commit order. Only the commit that main (or the pull request) still has at its head is
+      # deployed; an older one is skipped, so it never goes over a newer one. A failed lookup stops
+      # the job: nothing is deployed on a guess. The check stays in this job, inside the concurrency
+      # group, so it reads the head when the run holds the group (a job before this one would check
+      # before the wait). A skipped run still records a deployment of the environment, with no URL
+      # (review of PR #541), so its job summary says that it deployed nothing.
+      - name: Only the newest commit is deployed
+        id: newest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF: ${{ github.event_name == 'push' && 'heads/main' || format('pull/{0}/head', github.event.pull_request.number) }}
+          COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/$REF" --jq .object.sha)
+          if ! printf '%s\n' "$head" | grep -Eqx '[0-9a-f]{40}'; then
+            echo "no commit for $REF: $head" >&2
+            exit 1
+          fi
+          if [ "$head" = "$COMMIT" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::not deployed: $REF is at $head, this run is for $COMMIT (the run of the newer commit deploys)"
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "### Not deployed"
+              echo "This run is for \`$COMMIT\`, but \`$REF\` is at \`$head\`: the run of that commit deploys."
+              echo "This job still shows as a deployment of its environment, with no URL. It deployed nothing."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.newest.outputs.deploy == 'true'
         with:
           node-version: "22"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: steps.newest.outputs.deploy == 'true'
         with:
           python-version: "3.12"
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.newest.outputs.deploy == 'true'
         with:
           name: labs-pages
           path: target/pages
@@ -272,6 +309,7 @@ jobs:
       # npm and wrangler read no .npmrc, node_modules or wrangler.toml of the branch (review of
       # PR #406).
       - name: The Pages project (made on the first run; wrangler only)
+        if: steps.newest.outputs.deploy == 'true'
         working-directory: ${{ runner.temp }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -299,6 +337,7 @@ jobs:
             npx --yes "$WRANGLER" pages project list --json > "$list"
           fi
       - name: The address of this deploy
+        if: steps.newest.outputs.deploy == 'true'
         id: project
         run: |
           list="$RUNNER_TEMP/projects.json"
@@ -322,10 +361,12 @@ jobs:
       # A browser opens the address before the deploy and keeps its cache, like a visitor (the
       # check of CamCraftLabs#329). Never fails: the first deploy of a branch has no old page.
       - name: Live page before the deploy (headless Chrome, a snapshot of the old build)
+        if: steps.newest.outputs.deploy == 'true'
         env:
           BASE: ${{ steps.project.outputs.base }}
         run: node crates/machinability-web/web/live-test.mjs before "${BASE}machinability/" --profile "$RUNNER_TEMP/live-profile" || true
       - name: Deploy (wrangler pages deploy; wrangler only)
+        if: steps.newest.outputs.deploy == 'true'
         working-directory: ${{ runner.temp }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -334,6 +375,7 @@ jobs:
           WRANGLER_OUTPUT_FILE_PATH="$RUNNER_TEMP/wrangler-output.jsonl" npx --yes "$WRANGLER" pages deploy "$GITHUB_WORKSPACE/target/pages" --project-name "$PROJECT" \
             --branch "$BRANCH" --commit-hash "$GITHUB_SHA" --commit-message "CamCraftLabs CI $GITHUB_SHA"
       - name: The address that the deploy updated (wrangler's output file)
+        if: steps.newest.outputs.deploy == 'true'
         id: deploy
         env:
           BASE: ${{ steps.project.outputs.base }}
@@ -348,6 +390,7 @@ jobs:
           cat "$RUNNER_TEMP/deployed" >> "$GITHUB_OUTPUT"
           echo "page=${BASE}machinability/" >> "$GITHUB_OUTPUT"
       - name: Wait until the address serves this build (at most 5 minutes)
+        if: steps.newest.outputs.deploy == 'true'
         env:
           BASE: ${{ steps.project.outputs.base }}
         run: |
@@ -363,21 +406,24 @@ jobs:
       # The index can be new while another path still comes from the build before it, for some seconds
       # after a deploy. --settle asks again, at most 5 minutes, until one whole pass is this build.
       - name: Smoke test (HTTP 200, content type, the built pages and modules, cache headers)
+        if: steps.newest.outputs.deploy == 'true'
         env:
           BASE: ${{ steps.project.outputs.base }}
         run: python3 -I scripts/site/smoke.py --follow --settle 300 "$BASE" target/pages $(python3 -I scripts/site/items.py target/pages)
       - name: Cache headers of Pages (_headers; pages no-cache, versioned files a year, wasm type)
+        if: steps.newest.outputs.deploy == 'true'
         env:
           BASE: ${{ steps.project.outputs.base }}
         run: python3 -I scripts/site/pages_check.py "$BASE" target/pages
       # CamCraftLabs#338 item 6: the page loads its WebAssembly, checks a part, applies a fix and
       # switches theme; a normal load in the browser that held the old build shows this build.
       - name: Live page after the deploy (same browser profile, a normal load, check, fix, theme)
+        if: steps.newest.outputs.deploy == 'true'
         env:
           BASE: ${{ steps.project.outputs.base }}
         run: node crates/machinability-web/web/live-test.mjs after "${BASE}machinability/" --profile "$RUNNER_TEMP/live-profile" --commit "$GITHUB_SHA"
       - name: The custom domain labs.craftydevs.org (production; once the owner has added it)
-        if: github.event_name == 'push'
+        if: steps.newest.outputs.deploy == 'true' && github.event_name == 'push'
         env:
           CUSTOM: ${{ steps.project.outputs.custom }}
         run: |
@@ -391,6 +437,7 @@ jobs:
             node crates/machinability-web/web/live-test.mjs after "${LABS_URL}machinability/" --profile "$RUNNER_TEMP/live-profile" --commit "$GITHUB_SHA"
           fi
       - name: Summary
+        if: steps.newest.outputs.deploy == 'true'
         env:
           PAGE: ${{ steps.deploy.outputs.page }}
           URL: ${{ steps.deploy.outputs.url }}
