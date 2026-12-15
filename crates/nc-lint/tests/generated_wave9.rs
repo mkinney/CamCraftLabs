@@ -179,7 +179,8 @@ fn the_shared_programs_stay_clean() {
 }
 
 /// The ten controls of the issue: eight have a built-in set, two are skipped with a reason
-/// in the decision file. The reason for `agie-agievision` is that it exports no facts.
+/// in a decision file. `agie-agievision` exported no facts then; it has facts since
+/// CamCraftLabs#539, whose rule sets are separate issues.
 #[test]
 fn every_control_of_the_issue_has_a_set_or_a_reason() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
@@ -188,20 +189,13 @@ fn every_control_of_the_issue_has_a_set_or_a_reason() {
         assert!(nc_lint::builtin::CONTROLS.contains(&control), "{control}");
     }
     let decision = read("docs/decisions/445-nclint-wave9.md");
-    for (control, reason) in [
-        ("agie-agievision", "0 exported facts"),
-        ("anilam-3000m", "conversational cycle blocks"),
-    ] {
-        assert!(!nc_lint::builtin::CONTROLS.contains(&control), "{control}");
-        let skip = format!("- `{control}`: ");
-        let line = decision.lines().find(|l| l.starts_with(&skip)).unwrap();
-        assert!(line.contains(reason), "{control}: {line}");
-    }
-    assert!(
-        !root.join("data/ncfacts/agie-agievision.jsonl").exists(),
-        "agie-agievision has facts now: it needs a set or a new reason"
-    );
-    // The audit row starts: control, extracted, verified, exported.
-    let audit = read("docs/ncfacts-audit/batch-1.md");
-    assert!(audit.contains("\n| agie-agievision | 249 | 201 | 0 |"));
+    assert!(!nc_lint::builtin::CONTROLS.contains(&"anilam-3000m"));
+    let line = decision
+        .lines()
+        .find(|l| l.starts_with("- `anilam-3000m`: "))
+        .unwrap();
+    assert!(line.contains("conversational cycle blocks"), "{line}");
+    assert!(!nc_lint::builtin::CONTROLS.contains(&"agie-agievision"));
+    let later = read("docs/decisions/539-ncfacts-batch-12.md");
+    assert!(later.contains("`agie-agievision` has no rule set yet"));
 }

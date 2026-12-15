@@ -73,7 +73,7 @@ The merged set holds every claim of both sets, and `--out DIR` writes it as `<co
 
 ## Keeping up with the knowledge graph
 
-The facts come from a private control knowledge graph (kg) on one machine. CamCraftLabs#435 brought `data/ncfacts` up to the kg (batches 8-11). Three kg controls export nothing on purpose: `agie-agievision` (message manual only, batch 1), `renishaw-okuma` (probe-vendor software manual only, batch 6) and `num-760t` (probing-cycle manual only, batch 11). `crates/ncfacts/tests/data_issue_435.rs` checks this list.
+The facts come from a private control knowledge graph (kg) on one machine. CamCraftLabs#435 brought `data/ncfacts` up to the kg (batches 8-11). Two kg controls export nothing on purpose: `renishaw-okuma` (probe-vendor software manual only, batch 6) and `num-760t` (probing-cycle manual only, batch 11). `crates/ncfacts/tests/data_issue_435.rs` checks this list. `agie-agievision` was the third until CamCraftLabs#539: it now exports facts of its input-format manual.
 
 Standing rule (CamCraftLabs#435): when the kg finishes a batch of controls, the kg chain on that machine exports it within a day in the same way:
 

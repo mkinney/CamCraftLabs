@@ -18,8 +18,8 @@ const WANT: [(&str, usize); 13] = [
     ("fagor-8035t", 1337),
     ("fagor-8037m", 1249),
     ("fagor-8037t", 1170),
-    ("fagor-8055m", 1702),
-    ("fagor-8055t", 1793),
+    ("fagor-8055m", 1741),
+    ("fagor-8055t", 1816),
     ("fagor-8065", 2453),
     ("fagor-8070", 2106),
 ];
@@ -31,7 +31,7 @@ fn batch_2_counts_match_the_audit() {
         assert_eq!(set.by_control(c).count(), n, "{c}: fact count");
     }
     let total: usize = WANT.iter().map(|(_, n)| n).sum();
-    assert_eq!(total, 13876);
+    assert_eq!(total, 13938);
 }
 
 #[test]
