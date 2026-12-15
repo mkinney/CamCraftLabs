@@ -1,0 +1,39 @@
+# Spec for the generated rule file rules/generated/flow-flowcut.toml (CamCraftLabs#546).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+#
+# FlowCUT reads the geometry of an NC file. The facts give the groups of its G codes and
+# no reaction, so the one rule is a warning. The ESSI codes 77 and 78 are not G codes.
+
+control = "flow-flowcut"
+title = "Flow FlowCUT NC import (generated from ncfacts)"
+
+[docs]
+"Flow FlowCUT Online Help and Support" = "Flow FlowCUT Online Help"
+
+[[rule]]
+id = "FLOW-FLOWCUT-01"
+predicate = "claims"
+page = 56
+claims = [
+  { subject = "G00", predicate = "in_modal_group", object = "1", page = 56 },
+  { subject = "G01", predicate = "in_modal_group", object = "1", page = 56 },
+  { subject = "G02", predicate = "in_modal_group", object = "1", page = 56 },
+  { subject = "G03", predicate = "in_modal_group", object = "1", page = 56 },
+  { subject = "G90", predicate = "in_modal_group", object = "2", page = 57 },
+  { subject = "G91", predicate = "in_modal_group", object = "2", page = 57 },
+  { subject = "G40", predicate = "in_modal_group", object = "3", page = 57 },
+  { subject = "G41", predicate = "in_modal_group", object = "3", page = 57 },
+  { subject = "G42", predicate = "in_modal_group", object = "3", page = 57 },
+  { subject = "G20", predicate = "in_modal_group", object = "4", page = 58 },
+  { subject = "G21", predicate = "in_modal_group", object = "4", page = 58 },
+]
+check = { kind = "same_group", groups = [["G00", "G01", "G02", "G03"], ["G90", "G91"], ["G40", "G41", "G42"], ["G20", "G21"]] }
+severity = "warning"
+impact = "will_fail"
+why = "Two G codes of one group in a block contradict each other (for example G90 and G91), so only one of them can hold."
+suggest = [
+  { fix = "Keep only the code you mean in this block.", trade_off = "The other code must stand in another block if you need it." },
+]
+clean = "G90\nG91\n"
+fault = "G90 G91\n"

@@ -1,0 +1,313 @@
+# Spec for the generated rule file rules/generated/heidenhain-tnc320.toml (CamCraftLabs#546).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+#
+# The program is read with the Heidenhain TNC ISO tokenizer; conversational (Klartext)
+# programs are not read. There is no rule that asks for M2 or M30: a called program must
+# not have them (p. 261).
+
+control = "heidenhain-tnc320"
+title = "Heidenhain TNC 320 (ISO programming, mill, generated from ncfacts)"
+dialect = "heidenhain_iso"
+
+[docs]
+"HEIDENHAIN TNC 320 User's Manual, ISO Programming, NC Software 77185x-18, ID 1096983-25" = "HEIDENHAIN TNC 320 User's Manual, ISO Programming (ID 1096983-25)"
+"HEIDENHAIN TNC 320 User's Manual, Klartext Programming, NC Software 77185x-18, ID 1096950-25" = "HEIDENHAIN TNC 320 User's Manual, Klartext Programming (ID 1096950-25)"
+"HEIDENHAIN TNC 320 User's Manual, Programming of Machining Cycles, NC Software 77185x-18, ID 1303429-20" = "HEIDENHAIN TNC 320 User's Manual, Programming of Machining Cycles (ID 1303429-20)"
+
+# A warning: only the end block of a called program is stated as required.
+[[rule]]
+id = "HEIDENHAIN-TNC320-01"
+predicate = "claims"
+page = 525
+claims = [
+  { subject = "%", qualifier = "DIN/ISO", predicate = "note", object = "program start", page = 525 },
+  { subject = "N99999999", qualifier = "DIN/ISO", predicate = "note", object = "required end block in called program", page = 262 },
+]
+check = { kind = "program_frame" }
+severity = "warning"
+impact = "will_fail"
+why = "An ISO program opens with a % line and closes with the N99999999 block."
+suggest = [
+  { fix = "Add the % line and the N99999999 % block with the program name and the unit.", trade_off = "None." },
+]
+clean = "%P1 G71 *\nN10 G00 Z+5*\nN99999999 %P1 G71 *\n"
+fault = "N10 G00 Z+5*\nN99999999 %P1 G71 *\n"
+
+[[rule]]
+id = "HEIDENHAIN-TNC320-02"
+predicate = "claims"
+page = 244
+claims = [
+  { subject = "M130", predicate = "conflicts_with", object = "cycle call", page = 244 },
+  { subject = "M99", qualifier = "DIN/ISO", predicate = "note", object = "blockwise cycle call", page = 513 },
+  { subject = "M89", qualifier = "DIN/ISO", predicate = "note", object = "cycle call, modally effective", page = 513 },
+  { subject = "G79", qualifier = "DIN/ISO", predicate = "is_a", object = "cycle call", page = 524 },
+]
+check = { kind = "same_group", groups = [["M130", "M99"], ["M130", "M89"], ["M130", "G79"]] }
+impact = "will_fail"
+why = "M130 with a cycle call stops the machining with an error."
+suggest = [
+  { fix = "Call the cycle in another block.", trade_off = "One more block." },
+]
+clean = "%P1 G71 *\nN10 G00 X+10 Y+10 M99*\nN99999999 %P1 G71 *\n"
+fault = "%P1 G71 *\nN10 G00 X+10 Y+10 M130 M99*\nN99999999 %P1 G71 *\n"
+
+[[rule]]
+id = "HEIDENHAIN-TNC320-03"
+predicate = "claims"
+page = 240
+claims = [
+  { subject = "M", predicate = "note", object = "up to four M functions per block", page = 240 },
+]
+check = { kind = "max_per_block", letter = "M", max = 4 }
+severity = "warning"
+impact = "will_fail"
+why = "A block holds up to four M functions."
+suggest = [
+  { fix = "Move an M function to another block.", trade_off = "One more block." },
+]
+clean = "%P1 G71 *\nN10 M3 M8 M10 M11*\nN99999999 %P1 G71 *\n"
+fault = "%P1 G71 *\nN10 M3 M8 M10 M11 M12*\nN99999999 %P1 G71 *\n"
+
+# A warning: the claims say that R gives the size and not that it is required (inferred).
+[[rule]]
+id = "HEIDENHAIN-TNC320-04"
+predicate = "claims"
+page = 168
+claims = [
+  { subject = "G24", qualifier = "DIN/ISO", predicate = "takes_word", object = "R", page = 168 },
+  { subject = "G25", qualifier = "DIN/ISO", predicate = "takes_word", object = "R", page = 169 },
+  { subject = "G26", qualifier = "DIN/ISO", predicate = "takes_word", object = "R", page = 158 },
+  { subject = "G27", qualifier = "DIN/ISO", predicate = "takes_word", object = "R", page = 158 },
+]
+check = { kind = "requires_word", triggers = ["G24", "G25", "G26", "G27"], any_of = ["R"] }
+severity = "warning"
+impact = "will_fail"
+why = "The chamfer G24, the rounding G25 and the tangential moves G26 and G27 take their size from the R word."
+no_safe_suggestion = "Only the programmer knows the value, so no fix can be suggested safely; add the R word."
+clean = "%P1 G71 *\nN10 G25 R5*\nN99999999 %P1 G71 *\n"
+fault = "%P1 G71 *\nN10 G25*\nN99999999 %P1 G71 *\n"
+
+# A warning: only the note of the claim says that R is required.
+[[rule]]
+id = "HEIDENHAIN-TNC320-05"
+predicate = "claims"
+page = 182
+claims = [
+  { subject = "G16", qualifier = "DIN/ISO", predicate = "takes_word", object = "R", page = 182 },
+]
+check = { kind = "requires_word", triggers = ["G16"], any_of = ["R"] }
+severity = "warning"
+impact = "will_fail"
+why = "The tangential polar arc G16 needs R, the polar radius."
+no_safe_suggestion = "Only the programmer knows the value, so no fix can be suggested safely; add the R word."
+clean = "%P1 G71 *\nN10 G16 R+20 H+30*\nN99999999 %P1 G71 *\n"
+fault = "%P1 G71 *\nN10 G16 H+30*\nN99999999 %P1 G71 *\n"
+
+[[rule]]
+id = "HEIDENHAIN-TNC320-06"
+predicate = "claims"
+page = 147
+claims = [
+  { subject = "G41", qualifier = "DIN/ISO", predicate = "same_block", object = "entered in a G01 block with target coordinates", page = 147 },
+  { subject = "G42", qualifier = "DIN/ISO", predicate = "same_block", object = "entered in a G01 block with target coordinates", page = 147 },
+]
+check = { kind = "forbidden_while", codes = ["G41", "G42"], state = "arc_motion" }
+severity = "warning"
+impact = "will_fail"
+why = "Radius compensation G41 or G42 is turned on in a straight G01 block, not in an arc."
+suggest = [
+  { fix = "Switch compensation in a G00 or G01 block.", trade_off = "The path needs a straight lead-in or lead-out move." },
+]
+clean = "%P1 G71 *\nN10 G01 G41 X+10 F200*\nN99999999 %P1 G71 *\n"
+fault = "%P1 G71 *\nN10 G02 G41 X+10 Y+10 R+5 F200*\nN99999999 %P1 G71 *\n"
+
+# The cycle parameter ranges. The widest range of the cycles is checked, and a word such as FAUTO or
+# PREDEF is not a number, so it passes.
+[[rule]]
+id = "HEIDENHAIN-TNC320-07"
+predicate = "claims"
+page = 80
+claims = [
+  { subject = "Q200", predicate = "limit", object = "0 to 99999.9999 or PREDEF", page = 80 },
+]
+check = { kind = "param_range", letter = "Q", param = 200, min = 0, max = 99999.9999 }
+severity = "warning"
+impact = "will_fail"
+why = "The set-up clearance Q200 lies in 0 to 99999.9999."
+suggest = [
+  { fix = "Use a value in the range.", trade_off = "The program text that refers to it must change too." },
+]
+clean = "%P1 G71 *\nN10 G200 Q200=+2*\nN99999999 %P1 G71 *\n"
+fault = "%P1 G71 *\nN10 G200 Q200=-1*\nN99999999 %P1 G71 *\n"
+
+[[rule]]
+id = "HEIDENHAIN-TNC320-08"
+predicate = "claims"
+page = 80
+claims = [
+  { subject = "Q201", predicate = "limit", object = "-99999.9999 to +99999.9999", page = 80 },
+]
+check = { kind = "param_range", letter = "Q", param = 201, min = -99999.9999, max = 99999.9999 }
+severity = "warning"
+impact = "will_fail"
+why = "The depth Q201 lies in -99999.9999 to 99999.9999."
+suggest = [
+  { fix = "Use a value in the range.", trade_off = "The program text that refers to it must change too." },
+]
+clean = "%P1 G71 *\nN10 G200 Q201=-8*\nN99999999 %P1 G71 *\n"
+fault = "%P1 G71 *\nN10 G200 Q201=-999999*\nN99999999 %P1 G71 *\n"
+
+[[rule]]
+id = "HEIDENHAIN-TNC320-09"
+predicate = "claims"
+page = 80
+claims = [
+  { subject = "Q202", predicate = "limit", object = "0 to 99999.9999", page = 80 },
+]
+check = { kind = "param_range", letter = "Q", param = 202, min = 0, max = 99999.9999 }
+severity = "warning"
+impact = "will_fail"
+why = "The plunging depth Q202 lies in 0 to 99999.9999."
+suggest = [
+  { fix = "Use a value in the range.", trade_off = "The program text that refers to it must change too." },
+]
+clean = "%P1 G71 *\nN10 G200 Q202=+5*\nN99999999 %P1 G71 *\n"
+fault = "%P1 G71 *\nN10 G200 Q202=-5*\nN99999999 %P1 G71 *\n"
+
+[[rule]]
+id = "HEIDENHAIN-TNC320-10"
+predicate = "claims"
+page = 80
+claims = [
+  { subject = "Q203", predicate = "limit", object = "-99999.9999 to +99999.9999", page = 80 },
+]
+check = { kind = "param_range", letter = "Q", param = 203, min = -99999.9999, max = 99999.9999 }
+severity = "warning"
+impact = "will_fail"
+why = "The workpiece surface coordinate Q203 lies in -99999.9999 to 99999.9999."
+suggest = [
+  { fix = "Use a value in the range.", trade_off = "The program text that refers to it must change too." },
+]
+clean = "%P1 G71 *\nN10 G200 Q203=+0*\nN99999999 %P1 G71 *\n"
+fault = "%P1 G71 *\nN10 G200 Q203=+999999*\nN99999999 %P1 G71 *\n"
+
+[[rule]]
+id = "HEIDENHAIN-TNC320-11"
+predicate = "claims"
+page = 80
+claims = [
+  { subject = "Q204", predicate = "limit", object = "0 to 99999.9999 or PREDEF", page = 80 },
+]
+check = { kind = "param_range", letter = "Q", param = 204, min = 0, max = 99999.9999 }
+severity = "warning"
+impact = "will_fail"
+why = "The second set-up clearance Q204 lies in 0 to 99999.9999."
+suggest = [
+  { fix = "Use a value in the range.", trade_off = "The program text that refers to it must change too." },
+]
+clean = "%P1 G71 *\nN10 G200 Q204=+50*\nN99999999 %P1 G71 *\n"
+fault = "%P1 G71 *\nN10 G200 Q204=-50*\nN99999999 %P1 G71 *\n"
+
+[[rule]]
+id = "HEIDENHAIN-TNC320-12"
+predicate = "claims"
+page = 80
+claims = [
+  { subject = "Q206", predicate = "limit", object = "0 to 99999.999 or FAUTO, FU", page = 80 },
+]
+check = { kind = "param_range", letter = "Q", param = 206, min = 0, max = 99999.999 }
+severity = "warning"
+impact = "will_fail"
+why = "The plunging feed rate Q206 lies in 0 to 99999.999."
+suggest = [
+  { fix = "Use a value in the range.", trade_off = "The program text that refers to it must change too." },
+]
+clean = "%P1 G71 *\nN10 G200 Q206=+60*\nN99999999 %P1 G71 *\n"
+fault = "%P1 G71 *\nN10 G200 Q206=+100000*\nN99999999 %P1 G71 *\n"
+
+[[rule]]
+id = "HEIDENHAIN-TNC320-13"
+predicate = "claims"
+page = 181
+claims = [
+  { subject = "Q207", predicate = "limit", object = "0 to 99999.999 or FAUTO, FU, FZ", page = 181 },
+]
+check = { kind = "param_range", letter = "Q", param = 207, min = 0, max = 99999.999 }
+severity = "warning"
+impact = "will_fail"
+why = "The milling feed rate Q207 lies in 0 to 99999.999."
+suggest = [
+  { fix = "Use a value in the range.", trade_off = "The program text that refers to it must change too." },
+]
+clean = "%P1 G71 *\nN10 G200 Q207=+500*\nN99999999 %P1 G71 *\n"
+fault = "%P1 G71 *\nN10 G200 Q207=+100000*\nN99999999 %P1 G71 *\n"
+
+[[rule]]
+id = "HEIDENHAIN-TNC320-14"
+predicate = "claims"
+page = 83
+claims = [
+  { subject = "Q208", predicate = "limit", object = "0 to 99999.9999 or FMAX, FAUTO, PREDEF", page = 83 },
+]
+check = { kind = "param_range", letter = "Q", param = 208, min = 0, max = 99999.9999 }
+severity = "warning"
+impact = "will_fail"
+why = "The retraction feed rate Q208 lies in 0 to 99999.9999."
+suggest = [
+  { fix = "Use a value in the range.", trade_off = "The program text that refers to it must change too." },
+]
+clean = "%P1 G71 *\nN10 G200 Q208=+500*\nN99999999 %P1 G71 *\n"
+fault = "%P1 G71 *\nN10 G200 Q208=+100000*\nN99999999 %P1 G71 *\n"
+
+[[rule]]
+id = "HEIDENHAIN-TNC320-15"
+predicate = "claims"
+page = 80
+claims = [
+  { subject = "Q210", predicate = "limit", object = "0 to 3600.0000 or PREDEF", page = 80 },
+]
+check = { kind = "param_range", letter = "Q", param = 210, min = 0, max = 3600 }
+severity = "warning"
+impact = "will_fail"
+why = "The dwell time at the top Q210 lies in 0 to 3600."
+suggest = [
+  { fix = "Use a value in the range.", trade_off = "The program text that refers to it must change too." },
+]
+clean = "%P1 G71 *\nN10 G200 Q210=+0*\nN99999999 %P1 G71 *\n"
+fault = "%P1 G71 *\nN10 G200 Q210=+3601*\nN99999999 %P1 G71 *\n"
+
+[[rule]]
+id = "HEIDENHAIN-TNC320-16"
+predicate = "claims"
+page = 80
+claims = [
+  { subject = "Q211", predicate = "limit", object = "0 to 3600.0000 or PREDEF", page = 80 },
+]
+check = { kind = "param_range", letter = "Q", param = 211, min = 0, max = 3600 }
+severity = "warning"
+impact = "will_fail"
+why = "The dwell time at depth Q211 lies in 0 to 3600."
+suggest = [
+  { fix = "Use a value in the range.", trade_off = "The program text that refers to it must change too." },
+]
+clean = "%P1 G71 *\nN10 G200 Q211=+0*\nN99999999 %P1 G71 *\n"
+fault = "%P1 G71 *\nN10 G200 Q211=+3601*\nN99999999 %P1 G71 *\n"
+
+[[rule]]
+id = "HEIDENHAIN-TNC320-17"
+predicate = "claims"
+page = 137
+claims = [
+  { subject = "Q239 (Cycle 207)", predicate = "limit", object = "-99.9999 to +99.9999", page = 137 },
+]
+check = { kind = "param_range", letter = "Q", param = 239, min = -99.9999, max = 99.9999 }
+severity = "warning"
+impact = "will_fail"
+why = "The thread pitch Q239 lies in -99.9999 to 99.9999."
+suggest = [
+  { fix = "Use a value in the range.", trade_off = "The program text that refers to it must change too." },
+]
+clean = "%P1 G71 *\nN10 G200 Q239=+1*\nN99999999 %P1 G71 *\n"
+fault = "%P1 G71 *\nN10 G200 Q239=+100*\nN99999999 %P1 G71 *\n"

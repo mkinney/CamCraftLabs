@@ -1,0 +1,341 @@
+# Spec for the generated rule file rules/generated/fanuc-21i-ma.toml (CamCraftLabs#546).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+#
+# A rule is an error when its claim says that the codes must not meet or that the
+# code stands alone in its block. It is a warning when the last code of a group wins
+# (p. 42), when the control only cancels a cycle, when claims leave room for a legal
+# use, or when a range has no named reaction.
+
+control = "fanuc-21i-ma"
+title = "GE Fanuc Series 21i/210i-MA (machining centre) (generated from ncfacts)"
+
+[docs]
+"GE Fanuc Series 21i/210i - MA Manuel de l'Operateur, B-63094FR/01" = "B-63094FR/01"
+
+# The claims refuse every other M code; the check names the usual ones.
+[[rule]]
+id = "FANUC-21I-MA-01"
+predicate = "claims"
+page = 124
+claims = [
+  { subject = "M00", predicate = "conflicts_with", object = "other M-codes in same block", page = 124 },
+  { subject = "M01", predicate = "conflicts_with", object = "other M-codes in same block", page = 124 },
+  { subject = "M02", predicate = "conflicts_with", object = "other M-codes in same block", page = 124 },
+  { subject = "M30", predicate = "conflicts_with", object = "other M-codes in same block", page = 124 },
+  { subject = "M98", predicate = "conflicts_with", object = "other M-codes in same block", page = 124 },
+  { subject = "M99", predicate = "conflicts_with", object = "other M-codes in same block", page = 124 },
+  { subject = "M198", predicate = "conflicts_with", object = "other M-codes in same block", page = 124 },
+]
+check = { kind = "same_group", groups = [["M00", "M01", "M02", "M30", "M98", "M99", "M198"], ["M00", "M03"], ["M00", "M04"], ["M00", "M05"], ["M00", "M06"], ["M00", "M08"], ["M00", "M09"], ["M01", "M03"], ["M01", "M04"], ["M01", "M05"], ["M01", "M06"], ["M01", "M08"], ["M01", "M09"], ["M02", "M03"], ["M02", "M04"], ["M02", "M05"], ["M02", "M06"], ["M02", "M08"], ["M02", "M09"], ["M30", "M03"], ["M30", "M04"], ["M30", "M05"], ["M30", "M06"], ["M30", "M08"], ["M30", "M09"], ["M98", "M03"], ["M98", "M04"], ["M98", "M05"], ["M98", "M06"], ["M98", "M08"], ["M98", "M09"], ["M99", "M03"], ["M99", "M04"], ["M99", "M05"], ["M99", "M06"], ["M99", "M08"], ["M99", "M09"], ["M198", "M03"], ["M198", "M04"], ["M198", "M05"], ["M198", "M06"], ["M198", "M08"], ["M198", "M09"]] }
+impact = "will_fail"
+why = "M00, M01, M02, M30, M98, M99 and M198 must be the only M code of their block."
+suggest = [
+  { fix = "Put the other M code in the block before.", trade_off = "One more block." },
+]
+clean = "M05\nM30\n"
+fault = "M05 M30\n"
+
+[[rule]]
+id = "FANUC-21I-MA-02"
+predicate = "claims"
+page = 209
+claims = [
+  { subject = "G45", predicate = "conflicts_with", object = "G41 or G42 (cutter radius compensation)", page = 209 },
+  { subject = "G46", predicate = "conflicts_with", object = "G41 or G42 (cutter radius compensation)", page = 209 },
+  { subject = "G47", predicate = "conflicts_with", object = "G41 or G42 (cutter radius compensation)", page = 209 },
+  { subject = "G48", predicate = "conflicts_with", object = "G41 or G42 (cutter radius compensation)", page = 209 },
+]
+check = { kind = "forbidden_while", codes = ["G45", "G46", "G47", "G48"], state = "cutter_comp", same_block = true }
+impact = "will_fail"
+why = "The tool offset codes G45 to G48 must not be used while radius compensation G41/G42 is on."
+suggest = [
+  { fix = "Program G40 in an earlier block.", trade_off = "The tool leaves the compensated path before this block." },
+]
+clean = "G41 D1 G01 X1. F100.\nG40 X2.\nG45 G00 X5. D2\n"
+fault = "G41 D1 G01 X1. F100.\nG45 X5. D2\n"
+
+# Only one block is read: G40 may stand in a block with no move (p. 240), also after an arc.
+[[rule]]
+id = "FANUC-21I-MA-03"
+predicate = "claims"
+page = 214
+claims = [
+  { subject = "G02", predicate = "conflicts_with", object = "cutter radius compensation cancel", page = 214 },
+  { subject = "G03", predicate = "conflicts_with", object = "cutter radius compensation cancel", page = 214 },
+  { subject = "G40", predicate = "cancels", object = "cutter radius compensation", page = 214 },
+  { subject = "G41", predicate = "note", object = "requires G00 or G01 for startup", page = 213 },
+  { subject = "G42", predicate = "in_modal_group", object = "07", page = 213 },
+]
+check = { kind = "same_group", groups = [["G40", "G02"], ["G40", "G03"], ["G41", "G02"], ["G41", "G03"], ["G42", "G02"], ["G42", "G03"]] }
+impact = "will_fail"
+why = "Radius compensation starts and ends in a straight move. G40, G41 or G42 with G02 or G03 is refused."
+suggest = [
+  { fix = "Switch compensation in a G00 or G01 block.", trade_off = "The path needs a straight lead-in or lead-out move." },
+]
+clean = "G41 D1 G01 X1. F100.\nG02 X3. Y2. R2.\nG40 G01 X5.\n"
+fault = "G41 D1 G02 X3. Y2. R2. F100.\n"
+
+# This check and the next two read the other G codes of the block; other words are not flagged.
+[[rule]]
+id = "FANUC-21I-MA-04"
+predicate = "claims"
+page = 364
+claims = [
+  { subject = "G08", predicate = "same_block", object = "must be programmed alone in a block", page = 364 },
+]
+check = { kind = "only_g_code", codes = ["G08"] }
+impact = "will_fail"
+why = "G08, the look-ahead control, must stand alone in its block."
+suggest = [
+  { fix = "Give the code a block of its own.", trade_off = "One more block." },
+]
+clean = "G08 P1\nG01 X1. F100.\n"
+fault = "G08 P1 G01 X1. F100.\n"
+
+[[rule]]
+id = "FANUC-21I-MA-05"
+predicate = "claims"
+page = 104
+claims = [
+  { subject = "G20", predicate = "same_block", object = "must be programmed alone in a block", page = 104 },
+  { subject = "G21", predicate = "same_block", object = "must be programmed alone in a block", page = 104 },
+]
+check = { kind = "only_g_code", codes = ["G20", "G21"] }
+impact = "will_fail"
+why = "G20 and G21 must stand alone in their block at the program start, before the coordinate system is set."
+suggest = [
+  { fix = "Give the code a block of its own.", trade_off = "One more block." },
+]
+clean = "G21\nG90 G54\n"
+fault = "G21 G90 G54\n"
+
+[[rule]]
+id = "FANUC-21I-MA-06"
+predicate = "claims"
+page = 275
+claims = [
+  { subject = "G51", qualifier = "scaling-uniform", predicate = "same_block", object = "must be in a separate block", page = 275 },
+]
+check = { kind = "only_g_code", codes = ["G51"] }
+impact = "will_fail"
+why = "Scaling G51 must be specified in a block of its own."
+suggest = [
+  { fix = "Give the code a block of its own.", trade_off = "One more block." },
+]
+clean = "G51 X0 Y0 Z0 P2000\nG01 X1. F100.\nG50\n"
+fault = "G90 G51 X0 Y0 Z0 P2000\nG50\n"
+
+# A warning: the control accepts the block and drops the cycle. Cycles without such a claim are not listed.
+[[rule]]
+id = "FANUC-21I-MA-07"
+predicate = "claims"
+page = 147
+claims = [
+  { subject = "G73", predicate = "conflicts_with", object = "group 01 G codes in same block", page = 147 },
+  { subject = "G81", predicate = "conflicts_with", object = "group 01 G-codes in same block", page = 153 },
+  { subject = "G82", predicate = "conflicts_with", object = "group 01 G-codes in same block", page = 155 },
+  { subject = "G84", predicate = "conflicts_with", object = "G00 to G03 or G60 in same block", page = 163 },
+  { subject = "G85", predicate = "conflicts_with", object = "group 01 G codes in same block", page = 165 },
+  { subject = "G86", predicate = "conflicts_with", object = "group 01 G codes in same block", page = 167 },
+  { subject = "G00", predicate = "cancels", object = "canned cycle", page = 145 },
+  { subject = "G01", predicate = "cancels", object = "canned cycle", page = 145 },
+  { subject = "G02", predicate = "cancels", object = "canned cycle", page = 145 },
+  { subject = "G03", predicate = "cancels", object = "canned cycle", page = 145 },
+]
+check = { kind = "same_group", groups = [["G73", "G00"], ["G73", "G01"], ["G73", "G02"], ["G73", "G03"], ["G81", "G00"], ["G81", "G01"], ["G81", "G02"], ["G81", "G03"], ["G82", "G00"], ["G82", "G01"], ["G82", "G02"], ["G82", "G03"], ["G84", "G00"], ["G84", "G01"], ["G84", "G02"], ["G84", "G03"], ["G85", "G00"], ["G85", "G01"], ["G85", "G02"], ["G85", "G03"], ["G86", "G00"], ["G86", "G01"], ["G86", "G02"], ["G86", "G03"]] }
+severity = "warning"
+impact = "will_fail"
+why = "A G00, G01, G02 or G03 in the block of a canned cycle cancels the cycle, so the hole is not made."
+suggest = [
+  { fix = "Program the move in the block before the cycle.", trade_off = "One more block." },
+]
+clean = "G00 X1. Y1.\nG81 Z-5. R1. F100.\nG80\n"
+fault = "G00 G81 X1. Y1. Z-5. R1. F100.\nG80\n"
+
+# A warning: page 86 refuses it, but pages 252 to 256 say how the control suspends compensation for the move.
+[[rule]]
+id = "FANUC-21I-MA-08"
+predicate = "claims"
+page = 86
+claims = [
+  { subject = "G53", predicate = "conflicts_with", object = "radius compensation, length correction, tool correction", page = 86 },
+]
+check = { kind = "forbidden_while", codes = ["G53"], state = "cutter_comp" }
+severity = "warning"
+impact = "will_fail"
+why = "Tool compensation must be cancelled when G53 is specified."
+suggest = [
+  { fix = "Program G40 in an earlier block.", trade_off = "The tool leaves the compensated path before this block." },
+]
+clean = "G41 D1 G01 X1. F100.\nG40 X2.\nG90 G53 X0 Y0\n"
+fault = "G41 D1 G01 X1. F100.\nG90 G53 X0 Y0\n"
+
+# The other form G107 (p. 58) has no conflict claim of its own, so it is not in the check.
+[[rule]]
+id = "FANUC-21I-MA-09"
+predicate = "claims"
+page = 59
+claims = [
+  { subject = "G07.1", predicate = "conflicts_with", object = "active radius compensation", page = 59 },
+]
+check = { kind = "forbidden_while", codes = ["G07.1"], state = "cutter_comp" }
+severity = "warning"
+impact = "will_fail"
+why = "Cylindrical interpolation G07.1 does not work correctly when it is turned on with radius compensation active."
+suggest = [
+  { fix = "Program G40 in an earlier block.", trade_off = "The tool leaves the compensated path before this block." },
+]
+clean = "G40\nG07.1 C50.\nG07.1 C0\n"
+fault = "G41 D1 G01 X1. F100.\nG07.1 C50.\n"
+
+# A warning: P0 takes the axis of a parameter (p. 108), and no claim says what a missing P does.
+[[rule]]
+id = "FANUC-21I-MA-10"
+predicate = "claims"
+page = 109
+claims = [
+  { subject = "G96", predicate = "requires_word", object = "P", page = 109 },
+]
+check = { kind = "requires_word", triggers = ["G96"], any_of = ["P"] }
+severity = "warning"
+impact = "will_fail"
+why = "Constant surface speed G96 needs P, the axis that it applies to."
+no_safe_suggestion = "Only the programmer knows the value, so no fix can be suggested safely; add the P word."
+clean = "G96 P1 S100\n"
+fault = "G96 S100\n"
+
+# A warning: page 42 says that the last one wins. Group 00 (one-shot codes) is left out.
+[[rule]]
+id = "FANUC-21I-MA-11"
+predicate = "in_modal_group"
+page = 44
+groups = ["01", "02", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "19", "22", "24"]
+severity = "warning"
+impact = "will_fail"
+why = "Two G codes of one group in a block contradict each other (for example G54 and G55). The last one of the group is active, so the block may not do what you meant."
+suggest = [
+  { fix = "Keep only the code you mean in this block.", trade_off = "The other code must stand in another block if you need it." },
+]
+clean = "G54\nG55\n"
+fault = "G54 G55\n"
+
+[[rule]]
+id = "FANUC-21I-MA-12"
+predicate = "claims"
+page = 134
+claims = [
+  { subject = "O", predicate = "limit", object = "1 to 9999", page = 134 },
+]
+check = { kind = "word_range", word = "O", min = 1, max = 9999, integer = true }
+severity = "warning"
+impact = "will_fail"
+why = "Program numbers run from 1 to 9999."
+suggest = [
+  { fix = "Use a value in the range.", trade_off = "The program text that refers to it must change too." },
+]
+clean = "O9999\n"
+fault = "O10000\n"
+
+# The text of page 132 says 9999; the wider table value of page 134 is checked.
+[[rule]]
+id = "FANUC-21I-MA-13"
+predicate = "claims"
+page = 134
+claims = [
+  { subject = "N", predicate = "limit", object = "1 to 99999", page = 134 },
+]
+check = { kind = "word_range", word = "N", min = 1, max = 99999, integer = true }
+severity = "warning"
+impact = "will_fail"
+why = "Sequence numbers run from 1 to 99999."
+suggest = [
+  { fix = "Use a value in the range.", trade_off = "The program text that refers to it must change too." },
+]
+clean = "N99999\n"
+fault = "N100000\n"
+
+[[rule]]
+id = "FANUC-21I-MA-14"
+predicate = "claims"
+page = 134
+claims = [
+  { subject = "S", predicate = "limit", object = "0 to 20000", page = 134 },
+]
+check = { kind = "word_range", word = "S", min = 0, max = 20000, integer = true }
+severity = "warning"
+impact = "will_fail"
+why = "Spindle speeds run from 0 to 20000."
+suggest = [
+  { fix = "Use a value in the range.", trade_off = "The program text that refers to it must change too." },
+]
+clean = "S20000\n"
+fault = "S20001\n"
+
+[[rule]]
+id = "FANUC-21I-MA-15"
+predicate = "claims"
+page = 134
+claims = [
+  { subject = "D", predicate = "limit", object = "0 to 400", page = 134 },
+]
+check = { kind = "word_range", word = "D", min = 0, max = 400, integer = true }
+severity = "warning"
+impact = "will_fail"
+why = "Offset numbers D run from 0 to 400."
+suggest = [
+  { fix = "Use a value in the range.", trade_off = "The program text that refers to it must change too." },
+]
+clean = "D400\n"
+fault = "D401\n"
+
+[[rule]]
+id = "FANUC-21I-MA-16"
+predicate = "claims"
+page = 134
+claims = [
+  { subject = "H", predicate = "limit", object = "0 to 400", page = 134 },
+]
+check = { kind = "word_range", word = "H", min = 0, max = 400, integer = true }
+severity = "warning"
+impact = "will_fail"
+why = "Offset numbers H run from 0 to 400."
+suggest = [
+  { fix = "Use a value in the range.", trade_off = "The program text that refers to it must change too." },
+]
+clean = "H400\n"
+fault = "H401\n"
+
+[[rule]]
+id = "FANUC-21I-MA-17"
+predicate = "claims"
+page = 134
+claims = [
+  { subject = "T", predicate = "limit", object = "0 to 99999999", page = 134 },
+]
+check = { kind = "word_range", word = "T", min = 0, max = 99999999, integer = true }
+severity = "warning"
+impact = "will_fail"
+why = "Tool codes run from 0 to 99999999."
+suggest = [
+  { fix = "Use a value in the range.", trade_off = "The program text that refers to it must change too." },
+]
+clean = "T99999999\n"
+fault = "T100000000\n"
+
+[[rule]]
+id = "FANUC-21I-MA-18"
+predicate = "claims"
+page = 134
+claims = [
+  { subject = "M", predicate = "limit", object = "0 to 99999999", page = 134 },
+]
+check = { kind = "word_range", word = "M", min = 0, max = 99999999, integer = true }
+severity = "warning"
+impact = "will_fail"
+why = "M codes run from 0 to 99999999."
+suggest = [
+  { fix = "Use a value in the range.", trade_off = "The program text that refers to it must change too." },
+]
+clean = "M99999999\n"
+fault = "M100000000\n"
