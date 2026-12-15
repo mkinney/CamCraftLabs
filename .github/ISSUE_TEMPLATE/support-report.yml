@@ -228,6 +228,7 @@ body:
       options:
         - "adtech-hc"
         - "Agie Wire EDM (AgieVision)"
+        - "agie-agievision"
         - "allen-bradley-9series"
         - "anilam-3000m"
         - "anilam-3300m"
@@ -302,6 +303,7 @@ body:
         - "fanuc-30i-lathe"
         - "fanuc-30i-mc"
         - "fanuc-macro-b"
+        - "flow-flowcut"
         - "FluidNC"
         - "G-EDM Wire EDM"
         - "g2core"

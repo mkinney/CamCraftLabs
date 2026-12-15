@@ -16,9 +16,9 @@ const WANT: [(&str, usize); 12] = [
     ("romi-fanuc-0itd-lathe", 494),
     ("sinumerik-801", 33),
     ("sinumerik-802d-mill", 2068),
-    ("sinumerik-802d-turn", 754),
+    ("sinumerik-802d-turn", 986),
     ("syntec-lathe", 915),
-    ("syntec-mill", 1413),
+    ("syntec-mill", 1805),
     ("traub-tx8f", 346),
     ("yasnac-lx3", 1350),
 ];
@@ -30,7 +30,7 @@ fn batch_11_counts_match_the_audit() {
         assert_eq!(set.by_control(c).count(), n, "{c}: fact count");
     }
     let total: usize = WANT.iter().map(|(_, n)| n).sum();
-    assert_eq!(total, 11156);
+    assert_eq!(total, 11780);
 }
 
 #[test]
