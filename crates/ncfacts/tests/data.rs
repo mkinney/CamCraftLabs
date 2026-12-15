@@ -19,7 +19,7 @@ fn committed_data_loads_and_validates() {
     let want = [
         ("fanuc-0if-mc", 1482),
         ("grbl", 240),
-        ("haas-ngc-mill", 2602),
+        ("haas-ngc-mill", 2603),
         ("linuxcnc", 1356),
         ("sinumerik-840d", 12574),
         ("tormach-pathpilot", 1679),
@@ -55,9 +55,11 @@ fn every_control_file_has_a_pinned_count() {
 
 #[test]
 fn message_manual_with_no_open_license_exports_nothing() {
-    // docs/ncfacts-audit/batch-1.md e: every fact of this control is a message-list entry.
+    // docs/ncfacts-audit/batch-1.md e: every fact of the AGIE message manual is a message-list
+    // entry. The AGIE facts in data/ come from the input-format manual (CamCraftLabs#539).
     let set = FactSet::load_dir(&data_dir()).unwrap_or_else(|e| panic!("{e}"));
-    assert_eq!(set.by_control("agie-agievision").count(), 0);
+    let mut facts = set.by_control("agie-agievision");
+    assert!(facts.all(|f| f.source.contains("Description of input formats")));
 }
 
 #[test]

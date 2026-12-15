@@ -1,7 +1,7 @@
 //! Coverage of the 57 kg controls of CamCraftLabs#435 (batches 8-11 of the ncfacts export).
 //!
 //! The counts are pinned in data_batch_<n>.rs. This file checks that every control of the
-//! issue list is either in data/ncfacts or is one of the three that export nothing on purpose.
+//! issue list is either in data/ncfacts or is one of the two that export nothing on purpose.
 
 use std::path::PathBuf;
 
@@ -73,9 +73,7 @@ const ISSUE_LIST: [&str; 57] = [
 ];
 
 /// Controls whose every fact was dropped or held, with the audit that records why.
-const EXPORTS_NOTHING: [(&str, &str); 3] = [
-    // Message manual only; held as a bulk list.
-    ("agie-agievision", "docs/ncfacts-audit/batch-1.md"),
+const EXPORTS_NOTHING: [(&str, &str); 2] = [
     // Probe-vendor software manual only; dropped whole (clean room).
     ("renishaw-okuma", "docs/ncfacts-audit/batch-6.md"),
     // Probing-cycle manual only; dropped whole (clean room).
