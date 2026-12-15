@@ -2,7 +2,9 @@
 # the fold-in crates themselves. Measured against CamCraft main c5aa918 on
 # 2026-12-08 with `cargo tree` after copying the crate and adding it to the
 # workspace members. A new name here is a dependency question for the
-# maintainer (docs/fold-in.md); remove a name when CamCraft gains it anyway.
+# maintainer (docs/fold-in.md); remove a name when CamCraft gains it anyway,
+# or when the crates' dependencies stop pulling it in (`safe_arch`, which
+# `wide` 1.8.0 no longer depends on).
 approx
 downcast-rs
 ena
@@ -13,7 +15,6 @@ heapless
 num-derive
 parry3d
 rstar
-safe_arch
 serde_spanned
 simba
 toml
