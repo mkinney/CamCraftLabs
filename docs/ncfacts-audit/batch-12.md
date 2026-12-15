@@ -17,11 +17,11 @@ Audit of batch 12 (CamCraftLabs#539), 15 controls: `agie-agievision`, `flow-flow
 | heidenhain-tnc640 | 8046 | 7664 | 5234 | 5230 | 0 | 4 | 382 | 2331 | 103 | 0 | 0 | 0 | 0 |
 | linuxcnc | 1430 | 1326 | 1356 | 1326 | 0 | 30 | 104 | 0 | 0 | 0 | 0 | 0 | 0 |
 | mach4 | 707 | 631 | 632 | 627 | 0 | 5 | 76 | 0 | 4 | 0 | 0 | 0 | 0 |
-| mitsubishi-m800 | 3954 | 3179 | 2516 | 2258 | 258 | 0 | 775 | 17 | 646 | 0 | 0 | 0 | 0 |
+| mitsubishi-m800 | 3954 | 3179 | 2514 | 2258 | 256 | 0 | 775 | 19 | 646 | 0 | 0 | 0 | 0 |
 | sinumerik-802d-turn | 1252 | 1012 | 986 | 754 | 232 | 0 | 240 | 0 | 26 | 0 | 0 | 0 | 0 |
 | syntec-mill | 2321 | 1863 | 1805 | 1413 | 392 | 0 | 458 | 0 | 58 | 0 | 0 | 0 | 0 |
 | tinyg | 302 | 271 | 224 | 221 | 0 | 3 | 31 | 0 | 50 | 0 | 0 | 0 | 0 |
-| **total** | **28493** | **25360** | **21185** | **18950** | **2186** | **49** | **3133** | **2916** | **1301** | **0** | **0** | **0** | **7** |
+| **total** | **28493** | **25360** | **21183** | **18950** | **2184** | **49** | **3133** | **2918** | **1301** | **0** | **0** | **0** | **7** |
 
 Each control was exported again in full. A fact that the knowledge graph holds unchanged since its last export keeps its committed line (*unchanged*), so the rewordings and drops of the earlier reviews stay. All other facts went through sections a to g as *new*. *Restated rule claims* are lines that were written from the hand-written nc-lint rules (CamCraftLabs#8 and #125), not from the graph; they stay.
 
@@ -51,7 +51,7 @@ Most flagged fields were ordered lists (cycle words, event names, firmware versi
 
 A reworded count can be higher than a flagged count: a field can also be reworded by hand when no filter flagged it. In `haas-ngc-mill` this is the one new `M109` `conflicts_with` line, whose extracted text used the probing option's product name.
 
-Re-check of the 2186 new lines: **0** fields with an 8-word run left.
+Re-check of the 2184 new lines: **0** fields with an 8-word run left.
 
 ## b. Clean room
 
@@ -83,6 +83,8 @@ New drops of this export:
 | mitsubishi-m800 | Mitsubishi Electric M800V/M80V Series Alarm/Parameter Manual IB-1501623(ENG) | `#8704 OFFSET Y` | 1 | parameter_controls | touch-probe setting of the built-in workpiece installation / tool measuring cycle, dropped as a cycle |
 | mitsubishi-m800 | Mitsubishi Electric M800V/M80V Series Alarm/Parameter Manual IB-1501623(ENG) | `#8705 RETURN` | 1 | parameter_controls | touch-probe setting of the built-in workpiece installation / tool measuring cycle, dropped as a cycle |
 | mitsubishi-m800 | Mitsubishi Electric M800V/M80V Series Alarm/Parameter Manual IB-1501623(ENG) | `#8706 FEED` | 1 | parameter_controls | touch-probe setting of the built-in workpiece installation / tool measuring cycle, dropped as a cycle |
+| mitsubishi-m800 | Mitsubishi Electric M800V/M80V Series Alarm/Parameter Manual IB-1501623(ENG) | `#8711 TLM L meas axis` | 1 | parameter_controls | axis name of the built-in tool measuring cycle, same parameter block as the dropped `#8701`-`#8706`; dropped as a cycle (review of PR 542). Way back: restore the line from the batch 12 commit before this review |
+| mitsubishi-m800 | Mitsubishi Electric M800V/M80V Series Alarm/Parameter Manual IB-1501623(ENG) | `#8712 TLM D meas axis` | 1 | parameter_controls | axis name of the tool diameter measurement, which G37 does not do; same block as the dropped `#8701`-`#8706`; dropped as a cycle (review of PR 542) |
 | mitsubishi-m800 | Mitsubishi Electric M800V/M80V Series Alarm/Parameter Manual IB-1501623(ENG) | `#8717 WE measure wk zero` | 1 | parameter_controls | touch-probe setting of the built-in workpiece installation / tool measuring cycle, dropped as a cycle |
 | mitsubishi-m800 | Mitsubishi Electric M800V/M80V Series Alarm/Parameter Manual IB-1501623(ENG) | `#8718 WE meas. wk coord` | 1 | parameter_controls | touch-probe setting of the built-in workpiece installation / tool measuring cycle, dropped as a cycle |
 | mitsubishi-m800 | Mitsubishi Electric M800V/M80V Series Alarm/Parameter Manual IB-1501623(ENG) | `#8719 WE meas. ext wk No` | 1 | parameter_controls | touch-probe setting of the built-in workpiece installation / tool measuring cycle, dropped as a cycle |

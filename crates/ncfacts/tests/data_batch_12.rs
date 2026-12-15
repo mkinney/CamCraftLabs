@@ -105,6 +105,25 @@ fn batch_12_drops_the_agie_measuring_actions() {
     }
 }
 
+/// Mitsubishi tool measuring cycle parameters: dropped as a cycle, with `#8701` to `#8706`.
+const MITSUBISHI_MEASURING: [&str; 8] = [
+    "#8701", "#8702", "#8703", "#8704", "#8705", "#8706", "#8711", "#8712",
+];
+
+#[test]
+fn batch_12_drops_the_mitsubishi_tool_measuring_cycle_parameters() {
+    let set = load();
+    for f in set.by_control("mitsubishi-m800") {
+        let first = f.subject.split_whitespace().next().unwrap_or("");
+        assert!(
+            !MITSUBISHI_MEASURING.contains(&first),
+            "{} p{}: tool measuring cycle parameter",
+            f.subject,
+            f.pdf_page
+        );
+    }
+}
+
 #[test]
 fn batch_12_adds_no_alarm_numbers_to_changed_controls() {
     let set = load();
