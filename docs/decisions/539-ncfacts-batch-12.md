@@ -1,6 +1,6 @@
 ## CamCraftLabs#539 - ncfacts export of the later knowledge-graph batches, batch 12
 
-**Decided.** Export 15 controls again in full from the current graph: two new ones (`agie-agievision`, `flow-flowcut`) and 13 whose facts changed or grew. The rules are the ones of batches 1-11. Counts per control and per reason are in [`docs/ncfacts-audit/batch-12.md`](../ncfacts-audit/batch-12.md).
+**Decided.** Export 15 controls again in full from the current graph: two new ones (`agie-agievision`, `flow-flowcut`) and 13 others. Seven of the others get new lines (`fagor-8055m`, `fagor-8055t`, `fanuc-macro-b`, `haas-ngc-mill`, `mitsubishi-m800`, `sinumerik-802d-turn`, `syntec-mill`); `grbl`, `grblhal`, `heidenhain-tnc640`, `linuxcnc`, `mach4` and `tinyg` export the same lines as before. The rules are the ones of batches 1-11. Counts per control and per reason are in [`docs/ncfacts-audit/batch-12.md`](../ncfacts-audit/batch-12.md).
 
 **Carried lines.** A fact that the graph holds unchanged keeps its committed line. This keeps the rewordings and the drops of every earlier review without a second decision. Exporting every fact again from the raw text was considered and not chosen: it would undo hand fixes.
 
@@ -8,7 +8,11 @@
 
 **Unverified.** As before, only `verified` = `yes` is exported. Facts that the checker corrected (`fixed`) stay out. Changing this is an owner decision, because batches 1-11 dropped them too.
 
-**Clean room.** Dropped by subject: the Mitsubishi M800 touch-probe and workpiece installation-error settings, and the Haas probe variables of the pilot rule. Dropped: one AGIE fact about post-processor output. Kept as control behaviour: Mitsubishi automatic tool length measurement and skip settings, SINUMERIK 802D drilling and boring cycles, FANUC macro executor call rules.
+**Clean room.** Dropped by subject: the Mitsubishi M800 touch-probe and workpiece installation-error settings, and the Haas probe variables of the pilot rule. Dropped: one AGIE fact about post-processor output, and the AGIE centring and alignment actions (below). Kept as control behaviour: Mitsubishi automatic tool length measurement and skip settings, SINUMERIK 802D drilling and boring cycles, FANUC macro executor call rules.
+
+**A bare number is not always an alarm number.** The bulk-list hold covers alarm and message lists. The AGIE input-format guide numbers its actions (`8031`), and the FANUC Macro Executor manual numbers its parameters (`9010`). The first run of this batch held both as alarm numbers because the subject is a bare number. They are exported now: 55 AGIE action facts and 28 FANUC parameter facts. Holding them until the owner decides the database-right question was considered and not chosen: they are neither alarms nor messages.
+
+**AGIE centring and alignment actions.** Dropped by the clean room, as for the Charmilles cycles of batch 1 ([`2-ncfacts-batch-1.md`](2-ncfacts-batch-1.md)): the multi-touch actions 8040, 8045, 8046, 8048, 8051 and 8083, and 8052 (offset of the two AGIEPILOT guides), 28 facts. Treating 8052 as a plain action was considered and not chosen: it is taken as a guide measurement, which is a judgement call. The single-contact touch and edge actions 8042, 8044 and 8047 stay, as single-contact edge finding did in batches 1 and 7.
 
 **Sources.** The two Fagor 8040/55 cycle summaries print no publisher, edition or part number. They are cited by their printed title and carry a note.
 

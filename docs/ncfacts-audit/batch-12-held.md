@@ -4,93 +4,10 @@ Listed by key and citation only. Rules: [`batch-12.md`](batch-12.md).
 
 ## e. Bulk alarm/message lists
 
-<details><summary>agie-agievision: 277 facts</summary>
+<details><summary>agie-agievision: 194 facts</summary>
 
 | subject | qualifier | predicate | source | page |
 |---|---|---|---|---|
-| `8002` |  | is_a | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 136 |
-| `8002` |  | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 136 |
-| `8003` |  | is_a | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 127 |
-| `8003` |  | is_a | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 136 |
-| `8004` |  | is_a | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 136 |
-| `8004` |  | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 136 |
-| `8005` |  | is_a | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 136 |
-| `8005` |  | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 136 |
-| `8006` |  | is_a | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 126 |
-| `8006` |  | is_a | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 136 |
-| `8006` |  | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 136 |
-| `8007` |  | is_a | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 136 |
-| `8007` |  | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 136 |
-| `8010` |  | is_a | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 126 |
-| `8012` |  | is_a | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 126 |
-| `8013` |  | is_a | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 126 |
-| `8014` |  | is_a | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 136 |
-| `8031` |  | is_a | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 146 |
-| `8031` | param-1 | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 146 |
-| `8031` | param-10 | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 146 |
-| `8031` | param-2 | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 146 |
-| `8031` | param-3 | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 146 |
-| `8031` | param-4 | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 146 |
-| `8031` | param-5 | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 146 |
-| `8031` | param-6 | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 146 |
-| `8031` | param-7 | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 146 |
-| `8031` | param-8 | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 146 |
-| `8031` | param-9 | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 146 |
-| `8032` |  | is_a | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 147 |
-| `8032` | param-1 | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 147 |
-| `8032` | param-10 | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 147 |
-| `8032` | param-2 | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 147 |
-| `8032` | param-3 | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 147 |
-| `8032` | param-4 | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 147 |
-| `8032` | param-5 | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 147 |
-| `8032` | param-6 | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 147 |
-| `8032` | param-7 | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 147 |
-| `8032` | param-8 | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 147 |
-| `8032` | param-9 | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 147 |
-| `8033` |  | is_a | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 147 |
-| `8033` | param-1 | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 147 |
-| `8033` | param-2 | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 147 |
-| `8033` | param-3 | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 147 |
-| `8033` | param-4 | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 147 |
-| `8033` | param-5 | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 147 |
-| `8033` | param-6 | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 147 |
-| `8033` | param-7 | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 147 |
-| `8040` |  | is_a | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 124 |
-| `8045` |  | is_a | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 124 |
-| `8046` |  | is_a | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 125 |
-| `8048` |  | is_a | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 125 |
-| `8051` |  | is_a | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 127 |
-| `8051` | param-1 | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 145 |
-| `8051` | param-10 | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 145 |
-| `8051` | param-11 | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 145 |
-| `8051` | param-12 | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 145 |
-| `8051` | param-13 | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 145 |
-| `8051` | param-2 | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 145 |
-| `8051` | param-3 | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 145 |
-| `8051` | param-4 | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 145 |
-| `8051` | param-5 | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 145 |
-| `8051` | param-6 | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 145 |
-| `8051` | param-7 | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 145 |
-| `8051` | param-8 | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 145 |
-| `8051` | param-9 | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 145 |
-| `8052` |  | is_a | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 127 |
-| `8083` |  | is_a | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 149 |
-| `8083` |  | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 149 |
-| `8083` |  | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 149 |
-| `8083` |  | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 149 |
-| `8083` |  | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 149 |
-| `8083` |  | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 149 |
-| `8083` |  | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 149 |
-| `8083` |  | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 149 |
-| `8083` |  | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 149 |
-| `8087` |  | is_a | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 148 |
-| `8088` |  | is_a | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 148 |
-| `8088` | param-1 | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 148 |
-| `8088` | param-2 | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 148 |
-| `8088` | param-3 | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 148 |
-| `8088` | param-4 | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 148 |
-| `8088` | param-5 | takes_word | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 148 |
-| `8090` |  | is_a | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | 148 |
 | `CNC-1150` |  | alarm_if | AGIE Agiecut/Agietron AGIEVISION C4.13 Messages | 28 |
 | `CNC-1151` |  | alarm_if | AGIE Agiecut/Agietron AGIEVISION C4.13 Messages | 28 |
 | `CNC-1152` |  | alarm_if | AGIE Agiecut/Agietron AGIEVISION C4.13 Messages | 28 |
@@ -424,7 +341,7 @@ Listed by key and citation only. Rules: [`batch-12.md`](batch-12.md).
 
 </details>
 
-<details><summary>fanuc-macro-b: 84 facts</summary>
+<details><summary>fanuc-macro-b: 56 facts</summary>
 
 | subject | qualifier | predicate | source | page |
 |---|---|---|---|---|
@@ -432,34 +349,6 @@ Listed by key and citation only. Rules: [`batch-12.md`](batch-12.md).
 | `#500-#999` |  | alarm_if | FANUC Series 30i/31i/32i-MODEL A Common to Lathe System/Machining Center System User's Manual B-63944EN/02 | 384 |
 | `#5001-#5080` |  | alarm_if | FANUC Series 30i/31i/32i-MODEL A Common to Lathe System/Machining Center System User's Manual B-63944EN/02 | 430 |
 | `300 workpiece coordinate systems` | macro-executor | note | FANUC Macro Compiler/Macro Executor Programming Manual B-61803E-1/10 | 259 |
-| `9000` | macro-executor | note | FANUC Macro Compiler/Macro Executor Programming Manual B-61803E-1/10 | 482 |
-| `9010` | macro-executor | note | FANUC Macro Compiler/Macro Executor Programming Manual B-61803E-1/10 | 486 |
-| `9011` | macro-executor | note | FANUC Macro Compiler/Macro Executor Programming Manual B-61803E-1/10 | 486 |
-| `9012` | macro-executor | note | FANUC Macro Compiler/Macro Executor Programming Manual B-61803E-1/10 | 486 |
-| `9013` | macro-executor | note | FANUC Macro Compiler/Macro Executor Programming Manual B-61803E-1/10 | 486 |
-| `9022` | macro-executor | note | FANUC Macro Compiler/Macro Executor Programming Manual B-61803E-1/10 | 486 |
-| `9023` | macro-executor | note | FANUC Macro Compiler/Macro Executor Programming Manual B-61803E-1/10 | 486 |
-| `9032` | macro-executor | note | FANUC Macro Compiler/Macro Executor Programming Manual B-61803E-1/10 | 486 |
-| `9033` | macro-executor | note | FANUC Macro Compiler/Macro Executor Programming Manual B-61803E-1/10 | 486 |
-| `9034` | macro-executor | note | FANUC Macro Compiler/Macro Executor Programming Manual B-61803E-1/10 | 486 |
-| `9035` | macro-executor | limit | FANUC Macro Compiler/Macro Executor Programming Manual B-61803E-1/10 | 486 |
-| `9035` | macro-executor | note | FANUC Macro Compiler/Macro Executor Programming Manual B-61803E-1/10 | 486 |
-| `9035` | macro-executor | note | FANUC Macro Compiler/Macro Executor Programming Manual B-61803E-1/10 | 486 |
-| `9036` | macro-executor | limit | FANUC Macro Compiler/Macro Executor Programming Manual B-61803E-1/10 | 486 |
-| `9036` | macro-executor | note | FANUC Macro Compiler/Macro Executor Programming Manual B-61803E-1/10 | 486 |
-| `9039` | macro-executor | note | FANUC Macro Compiler/Macro Executor Programming Manual B-61803E-1/10 | 487 |
-| `9040` | macro-executor | note | FANUC Macro Compiler/Macro Executor Programming Manual B-61803E-1/10 | 487 |
-| `9041` | macro-executor | note | FANUC Macro Compiler/Macro Executor Programming Manual B-61803E-1/10 | 487 |
-| `9042` | macro-executor | note | FANUC Macro Compiler/Macro Executor Programming Manual B-61803E-1/10 | 487 |
-| `9043` | macro-executor | note | FANUC Macro Compiler/Macro Executor Programming Manual B-61803E-1/10 | 487 |
-| `9044` | macro-executor | note | FANUC Macro Compiler/Macro Executor Programming Manual B-61803E-1/10 | 487 |
-| `9045` | macro-executor | note | FANUC Macro Compiler/Macro Executor Programming Manual B-61803E-1/10 | 487 |
-| `9046` | macro-executor | note | FANUC Macro Compiler/Macro Executor Programming Manual B-61803E-1/10 | 487 |
-| `9047` | macro-executor | note | FANUC Macro Compiler/Macro Executor Programming Manual B-61803E-1/10 | 487 |
-| `9048` | macro-executor | note | FANUC Macro Compiler/Macro Executor Programming Manual B-61803E-1/10 | 487 |
-| `9048` | macro-executor | unit_of | FANUC Macro Compiler/Macro Executor Programming Manual B-61803E-1/10 | 487 |
-| `9049` | macro-executor | note | FANUC Macro Compiler/Macro Executor Programming Manual B-61803E-1/10 | 487 |
-| `9049` | macro-executor | unit_of | FANUC Macro Compiler/Macro Executor Programming Manual B-61803E-1/10 | 487 |
 | `ACOS` |  | alarm_if | FANUC Series 30i/31i/32i-MODEL A Common to Lathe System/Machining Center System User's Manual B-63944EN/02 | 446 |
 | `ASIN` |  | alarm_if | FANUC Series 30i/31i/32i-MODEL A Common to Lathe System/Machining Center System User's Manual B-63944EN/02 | 446 |
 | `ATAN` |  | alarm_if | FANUC Series 30i/31i/32i-MODEL A Common to Lathe System/Machining Center System User's Manual B-63944EN/02 | 447 |
