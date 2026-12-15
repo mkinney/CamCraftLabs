@@ -263,7 +263,10 @@ jobs:
       # CamCraftLabs#540: the runs of this group arrive in the order in which their `site` jobs end,
       # not in commit order. Only the commit that main (or the pull request) still has at its head is
       # deployed; an older one is skipped, so it never goes over a newer one. A failed lookup stops
-      # the job: nothing is deployed on a guess.
+      # the job: nothing is deployed on a guess. The check stays in this job, inside the concurrency
+      # group, so it reads the head when the run holds the group (a job before this one would check
+      # before the wait). A skipped run still records a deployment of the environment, with no URL
+      # (review of PR #541), so its job summary says that it deployed nothing.
       - name: Only the newest commit is deployed
         id: newest
         env:
@@ -281,6 +284,11 @@ jobs:
           else
             echo "::notice::not deployed: $REF is at $head, this run is for $COMMIT (the run of the newer commit deploys)"
             echo "deploy=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "### Not deployed"
+              echo "This run is for \`$COMMIT\`, but \`$REF\` is at \`$head\`: the run of that commit deploys."
+              echo "This job still shows as a deployment of its environment, with no URL. It deployed nothing."
+            } >> "$GITHUB_STEP_SUMMARY"
           fi
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: steps.newest.outputs.deploy == 'true'

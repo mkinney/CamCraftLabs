@@ -57,6 +57,12 @@ class OrderRuleTests(unittest.TestCase):
         for step in steps[at + 1 :]:
             self.assertRegex(step, rf"(?m)^        if: {re.escape(ONLY_NEWEST)}( && .*)?$", step.split("\n")[0])
 
+    def test_the_check_runs_while_the_run_holds_the_group(self):
+        # Review of PR #541: a check in an earlier job, outside the group, would read the head
+        # before the wait, and an older run could then deploy after a newer one.
+        self.assertIn("id: newest", self.job)
+        self.assertEqual(CI.read_text(encoding="utf-8").count("git/ref/$REF"), 1, "only the pages job reads the head")
+
     def test_the_check_asks_for_main_or_the_pull_request_head(self):
         step = order_step()
         self.assertIn("github.event_name == 'push' && 'heads/main' || format('pull/{0}/head'", step)
@@ -80,6 +86,7 @@ class OrderRunTests(unittest.TestCase):
                 "PATH": f"{tmp / 'bin'}{os.pathsep}{os.environ.get('PATH', '')}",
                 "GITHUB_REPOSITORY": "owner/repo",
                 "GITHUB_OUTPUT": str(tmp / "output"),
+                "GITHUB_STEP_SUMMARY": str(tmp / "summary"),
                 "REF": ref,
                 "COMMIT": commit,
                 "STUB_HEAD": head,
@@ -89,6 +96,7 @@ class OrderRunTests(unittest.TestCase):
             r = subprocess.run(["bash", "--noprofile", "--norc", "-e", str(tmp / "script.sh")],
                                cwd=tmp, env=env, capture_output=True, text=True, timeout=60)
             output = (tmp / "output").read_text(encoding="utf-8") if (tmp / "output").exists() else ""
+            self.summary = (tmp / "summary").read_text(encoding="utf-8") if (tmp / "summary").exists() else ""
             self.assertEqual((tmp / "asked").read_text(encoding="utf-8"), f"repos/owner/repo/git/ref/{ref}\n")
             return r.returncode, output, r.stdout + r.stderr
 
@@ -97,11 +105,17 @@ class OrderRunTests(unittest.TestCase):
             with self.subTest(ref):
                 code, output, log = self.run_step(NEWER, NEWER, ref)
                 self.assertEqual((code, output), (0, "deploy=true\n"), log)
+                self.assertEqual(self.summary, "")
 
     def test_an_older_commit_is_skipped_and_the_job_stays_green(self):
         code, output, log = self.run_step(OLDER, NEWER)
         self.assertEqual((code, output), (0, "deploy=false\n"), log)
         self.assertIn("not deployed", log)
+        # Review of PR #541: the job still records a deployment of its environment, so its summary
+        # says that this run deployed nothing, and which commit's run deploys.
+        self.assertIn("### Not deployed", self.summary)
+        self.assertIn(f"`heads/main` is at `{NEWER}`", self.summary)
+        self.assertIn("deployed nothing", self.summary)
 
     def test_a_failed_lookup_deploys_nothing(self):
         for name, head, fail in (("error", NEWER, "yes"), ("empty", "", "no"), ("not a commit", "null", "no")):
