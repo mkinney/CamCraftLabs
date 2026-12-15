@@ -6,6 +6,8 @@
 control = "sinumerik-808d-turn"
 title = "Siemens Sinumerik 808D ADVANCED (lathe, generated from ncfacts)"
 keywords = ["NORM", "KONT", "KONTC", "KONTT"]
+# The ISO dialect numbers its modal groups differently.
+skip_qualifiers = ["ISO dialect"]
 
 [docs]
 "SINUMERIK 808D ADVANCED Programming and Operating Manual (Turning) 6FC5398-5DP10-0BA7" = "6FC5398-5DP10-0BA7"

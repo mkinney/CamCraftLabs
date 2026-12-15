@@ -31,6 +31,12 @@ pub struct Spec {
     /// The modal motion codes of this control besides G00 to G03 (`motions` of a rule file).
     #[serde(default)]
     pub motions: Vec<String>,
+    /// Facts whose qualifier starts with one of these are not selected by
+    /// `requires_word`, `needs_decimal_point` or `in_modal_group`: a set of the
+    /// native language leaves out the facts of another mode (for example the
+    /// Sinumerik `ISO dialect`, which has its own modal group numbers).
+    #[serde(default)]
+    pub skip_qualifiers: Vec<String>,
     #[serde(rename = "rule")]
     pub rules: Vec<SpecRule>,
 }
@@ -68,6 +74,10 @@ pub struct SpecRule {
     /// Subjects left out of the groups, for a claim that the data contradicts elsewhere.
     #[serde(default)]
     pub exclude: Vec<String>,
+    /// Count only the claims whose source is the one of the claim on `page`, so the
+    /// manual that the rule cites is the manual of every member (`in_modal_group`).
+    #[serde(default)]
+    pub same_source: bool,
     /// The page that the rule cites; facts of other pages are kept as extra references.
     pub page: u32,
     /// Manual id to cite when it is not the one of the fact's source title.

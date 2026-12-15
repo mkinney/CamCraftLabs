@@ -1,14 +1,17 @@
 # Spec for the generated rule file rules/generated/sinumerik-828d-mill.toml (CamCraftLabs#443).
-# The claims of data/ncfacts/sinumerik-828d-mill.jsonl come from a machine builder's manual
-# (ROMI D line with a Siemens 828D). Limits that belong to that machine (tool count, feed
+# The claims of data/ncfacts/sinumerik-828d-mill.jsonl come from two manuals: a machine
+# builder's manual (ROMI D line with a Siemens 828D) and the Siemens 828D NC programming
+# manual. Each rule cites one of them, and a modal-group rule counts only the claims of the
+# manual that it cites. Limits that belong to that machine (tool count, feed
 # rate, rapid) are not rules. The faulty program is the negative test of the claim.
 
 control = "sinumerik-828d-mill"
-title = "Siemens Sinumerik 828D (mill, ROMI D line manual, generated from ncfacts)"
+title = "Siemens Sinumerik 828D (mill, generated from ncfacts)"
 keywords = ["NORM", "KONT", "KONTC", "KONTT"]
 
 [docs]
 "ROMI Programming and Operation Manual, ROMI D Line, CNC Siemens 828D T45698A" = "ROMI T45698A"
+"SINUMERIK 828D NC programming, Programming Manual, A5E48764001B AH" = "Siemens A5E48764001B"
 
 [[rule]]
 id = "SINUMERIK-828D-MILL-01"
@@ -72,11 +75,25 @@ id = "SINUMERIK-828D-MILL-05"
 predicate = "in_modal_group"
 groups = ["01", "06", "07", "08", "10", "13", "14", "15"]
 exclude = ["G09", "G53"]
+same_source = true
 page = 19
 severity = "warning"
 why = "Two G codes of one group in a block contradict each other (for example G0 and G1): only one of them can act."
 clean = "N10 G17 G90 G94 G54 G40\nN20 G0 X0 Y0\n"
 fault = "N20 G0 G1 X0 Y0\n"
+
+# A warning: the programming manual's group table (p.1194 to 1196) lists codes that the
+# builder's manual leaves out (G643 to G646, G700, G710, G93 to G97 and the G9nn feed forms).
+[[rule]]
+id = "SINUMERIK-828D-MILL-07"
+predicate = "in_modal_group"
+groups = ["10", "13", "15"]
+same_source = true
+page = 1194
+severity = "warning"
+why = "Two G codes of one group in a block contradict each other (for example G641 and G642, or G94 and G95): only one of them can act."
+clean = "N10 G641 G94\nN20 G0 X0 Y0\n"
+fault = "N20 G641 G642 X0 Y0\n"
 
 # A warning: the manual's M code table has M30 and M17; no claim covers M2 or RET.
 [[rule]]

@@ -52,9 +52,15 @@ fn is_word(s: &str) -> bool {
 fn shape(
     r: &SpecRule,
     control: &str,
+    skip_qualifiers: &[String],
     facts: &[Fact],
 ) -> Result<(Vec<String>, String, Vec<FactRef>), String> {
-    let all = verified(facts, control, &r.predicate);
+    let mut all = verified(facts, control, &r.predicate);
+    all.retain(|f| {
+        !skip_qualifiers
+            .iter()
+            .any(|p| f.qualifier.starts_with(p.as_str()))
+    });
     let mut refs = Vec::new();
     let mut lines = Vec::new();
     let sentence = match r.predicate.as_str() {
@@ -127,12 +133,18 @@ fn shape(
         }
         "in_modal_group" => {
             let mut groups = Vec::new();
+            // With `same_source`, only the claims of the manual of the cited page count.
+            let src = all
+                .iter()
+                .find(|f| f.pdf_page == r.page && r.groups.contains(&f.object))
+                .map(|f| f.source.clone());
             for g in &r.groups {
                 let mut codes: Vec<&Fact> = all
                     .iter()
                     .copied()
                     .filter(|f| {
-                        &f.object == g
+                        (!r.same_source || Some(&f.source) == src.as_ref())
+                            && &f.object == g
                             && !r.exclude.contains(&f.subject)
                             && f.subject.starts_with('G')
                             && parse_code(&f.subject).is_ok()
@@ -207,7 +219,7 @@ pub fn generate(spec: &Spec, facts: &[Fact]) -> Result<String, String> {
         out.push_str(&format!("motions = {}\n", list(&spec.motions)));
     }
     for r in &spec.rules {
-        let (lines, sentence, refs) = shape(r, &spec.control, facts)?;
+        let (lines, sentence, refs) = shape(r, &spec.control, &spec.skip_qualifiers, facts)?;
         let page_fact = refs
             .iter()
             .find(|x| x.page == r.page)

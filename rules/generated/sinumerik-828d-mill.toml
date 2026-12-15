@@ -3,7 +3,7 @@
 # The drift test fails when a claim named in `from_facts` is gone or changed.
 
 control = "sinumerik-828d-mill"
-title = "Siemens Sinumerik 828D (mill, ROMI D line manual, generated from ncfacts)"
+title = "Siemens Sinumerik 828D (mill, generated from ncfacts)"
 keywords = ["NORM", "KONT", "KONTC", "KONTT"]
 
 [[rule]]
@@ -104,6 +104,51 @@ from_facts = [
   { subject = "G95", predicate = "in_modal_group", object = "15", page = 20 },
 ]
 why = "Two G codes of one group in a block contradict each other (for example G0 and G1): only one of them can act."
+
+[[rule]]
+id = "SINUMERIK-828D-MILL-07"
+kind = "same_group"
+groups = [
+  ["G60", "G64", "G641", "G642", "G643", "G644", "G645", "G646"],
+  ["G70", "G71", "G700", "G710"],
+  ["G93", "G94", "G95", "G96", "G97", "G931", "G942", "G952", "G961", "G962", "G971", "G972", "G973"],
+]
+severity = "warning"
+fact = "G codes of one modal group (groups 10, 13, 15) must not share a block (verified ncfacts claims, sinumerik-828d-mill p.1194)."
+source = { doc = "Siemens A5E48764001B", page = 1194 }
+from_facts = [
+  { subject = "G60", predicate = "in_modal_group", object = "10", page = 1194 },
+  { subject = "G64", predicate = "in_modal_group", object = "10", page = 300 },
+  { subject = "G64", predicate = "in_modal_group", object = "10", page = 1194 },
+  { subject = "G641", predicate = "in_modal_group", object = "10", page = 1194 },
+  { subject = "G642", predicate = "in_modal_group", object = "10", page = 1194 },
+  { subject = "G643", predicate = "in_modal_group", object = "10", page = 1194 },
+  { subject = "G644", predicate = "in_modal_group", object = "10", page = 1194 },
+  { subject = "G645", predicate = "in_modal_group", object = "10", page = 1195 },
+  { subject = "G646", predicate = "in_modal_group", object = "10", page = 1195 },
+  { subject = "G70", predicate = "in_modal_group", object = "13", page = 172 },
+  { subject = "G70", predicate = "in_modal_group", object = "13", page = 1195 },
+  { subject = "G71", predicate = "in_modal_group", object = "13", page = 172 },
+  { subject = "G71", predicate = "in_modal_group", object = "13", page = 1195 },
+  { subject = "G700", predicate = "in_modal_group", object = "13", page = 173 },
+  { subject = "G700", predicate = "in_modal_group", object = "13", page = 1195 },
+  { subject = "G710", predicate = "in_modal_group", object = "13", page = 173 },
+  { subject = "G710", predicate = "in_modal_group", object = "13", page = 1195 },
+  { subject = "G93", predicate = "in_modal_group", object = "15", page = 1196 },
+  { subject = "G94", predicate = "in_modal_group", object = "15", page = 1196 },
+  { subject = "G95", predicate = "in_modal_group", object = "15", page = 1196 },
+  { subject = "G96", predicate = "in_modal_group", object = "15", page = 1196 },
+  { subject = "G97", predicate = "in_modal_group", object = "15", page = 1196 },
+  { subject = "G931", predicate = "in_modal_group", object = "15", page = 1196 },
+  { subject = "G942", predicate = "in_modal_group", object = "15", page = 1196 },
+  { subject = "G952", predicate = "in_modal_group", object = "15", page = 1196 },
+  { subject = "G961", predicate = "in_modal_group", object = "15", page = 1196 },
+  { subject = "G962", predicate = "in_modal_group", object = "15", page = 1196 },
+  { subject = "G971", predicate = "in_modal_group", object = "15", page = 1196 },
+  { subject = "G972", predicate = "in_modal_group", object = "15", page = 1196 },
+  { subject = "G973", predicate = "in_modal_group", object = "15", page = 1196 },
+]
+why = "Two G codes of one group in a block contradict each other (for example G641 and G642, or G94 and G95): only one of them can act."
 
 [[rule]]
 id = "SINUMERIK-828D-MILL-06"

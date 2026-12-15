@@ -6,6 +6,8 @@
 control = "sinumerik-808d-mill"
 title = "Siemens Sinumerik 808D ADVANCED (mill, generated from ncfacts)"
 keywords = ["NORM", "KONT", "KONTC", "KONTT"]
+# The ISO dialect numbers its modal groups differently.
+skip_qualifiers = ["ISO dialect"]
 
 [docs]
 "SINUMERIK 808D ADVANCED Programming and Operating Manual (Milling) 6FC5398-4DP10-0BA7" = "6FC5398-4DP10-0BA7"
