@@ -105,13 +105,12 @@ fn batch_12_drops_the_agie_measuring_actions() {
     }
 }
 
-/// Mitsubishi tool measuring cycle parameters: dropped as a cycle, with `#8701` to `#8706`.
-const MITSUBISHI_MEASURING: [&str; 8] = [
-    "#8701", "#8702", "#8703", "#8704", "#8705", "#8706", "#8711", "#8712",
-];
+/// Mitsubishi touch-probe parameters of the built-in measuring cycle: dropped as a cycle.
+/// `#8711` and `#8712` (TLM measuring axis) are not here: they belong to automatic TLM and stay.
+const MITSUBISHI_MEASURING: [&str; 6] = ["#8701", "#8702", "#8703", "#8704", "#8705", "#8706"];
 
 #[test]
-fn batch_12_drops_the_mitsubishi_tool_measuring_cycle_parameters() {
+fn batch_12_drops_the_mitsubishi_touch_probe_parameters_and_keeps_tlm_axes() {
     let set = load();
     for f in set.by_control("mitsubishi-m800") {
         let first = f.subject.split_whitespace().next().unwrap_or("");
@@ -120,6 +119,13 @@ fn batch_12_drops_the_mitsubishi_tool_measuring_cycle_parameters() {
             "{} p{}: tool measuring cycle parameter",
             f.subject,
             f.pdf_page
+        );
+    }
+    for want in ["#8711", "#8712"] {
+        assert!(
+            set.by_control("mitsubishi-m800")
+                .any(|f| f.subject.split_whitespace().next() == Some(want)),
+            "{want}: TLM axis line must stay"
         );
     }
 }
