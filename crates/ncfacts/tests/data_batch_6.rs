@@ -19,7 +19,7 @@ const WANT: [(&str, usize); 12] = [
     ("okuma-osp5020m", 2427),
     ("planetcnc", 235),
     ("prototrak", 1085),
-    ("richauto", 161),
+    ("richauto", 260),
     ("ruida-rdc6445g", 120),
 ];
 
@@ -30,7 +30,7 @@ fn batch_6_counts_match_the_audit() {
         assert_eq!(set.by_control(c).count(), n, "{c}: fact count");
     }
     let total: usize = WANT.iter().map(|(_, n)| n).sum();
-    assert_eq!(total, 17310);
+    assert_eq!(total, 17409);
 }
 
 #[test]

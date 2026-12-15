@@ -16,8 +16,8 @@ const WANT: [(&str, usize); 13] = [
     ("heidenhain-tnc426", 497),
     ("heidenhain-tnc620", 1210),
     ("heidenhain-tnc640", 5234),
-    ("heidenhain-tnc7", 2073),
-    ("hurco-winmax", 1295),
+    ("heidenhain-tnc7", 8155),
+    ("hurco-winmax", 3373),
     ("hypertherm-edge-connect", 531),
     ("hypertherm-phoenix", 542),
     ("knd-10m", 346),
@@ -31,7 +31,7 @@ fn batch_4_counts_match_the_audit() {
         assert_eq!(set.by_control(c).count(), n, "{c}: fact count");
     }
     let total: usize = WANT.iter().map(|(_, n)| n).sum();
-    assert_eq!(total, 20095);
+    assert_eq!(total, 28255);
 }
 
 #[test]
