@@ -11,11 +11,13 @@ on:
   workflow_dispatch:
   pull_request:
     # The same build and smoke test on a PR that changes the command or this file; no release.
+    # Not crates/ncfacts/tests/**: tests are not in the binary (CamCraftLabs#549). rules/generated/*.toml stays,
+    # because crates/nc-lint/src/builtin.rs:12 embeds each file with include_str!.
     paths:
       - ".github/workflows/nclint-release.yml"
       - "Cargo.*"
       - "crates/nc-lint/**"
-      - "crates/ncfacts/**"
+      - "crates/ncfacts/src/**"
       - "crates/findings/**"
       - "rules/generated/*.toml"
 permissions:
