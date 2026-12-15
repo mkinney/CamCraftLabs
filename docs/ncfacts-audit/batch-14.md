@@ -6,14 +6,14 @@ Audit of batch 14 (CamCraftLabs#539), 7 controls: `brother-speedio`, `heidenhain
 
 | control | extracted | verified=yes | exported | of which unchanged | of which new | of which restated rule claims | dropped: unverified | dropped: clean room | held: bulk list | held: no public source | held: no page text | dropped: duplicate | dropped at an earlier review |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| brother-speedio | 9289 | 8371 | 6956 | 2201 | 4755 | 0 | 918 | 493 | 921 | 0 | 0 | 0 | 1 |
+| brother-speedio | 9289 | 8371 | 6952 | 2201 | 4751 | 0 | 918 | 497 | 921 | 0 | 0 | 0 | 1 |
 | heidenhain-tnc310 | 1067 | 919 | 867 | 0 | 867 | 0 | 148 | 15 | 37 | 0 | 0 | 0 | 0 |
 | heidenhain-tnc320 | 8159 | 6990 | 4476 | 0 | 4476 | 0 | 1169 | 2367 | 145 | 0 | 0 | 2 | 0 |
 | heidenhain-tnc406 | 865 | 673 | 630 | 0 | 630 | 0 | 192 | 41 | 2 | 0 | 0 | 0 | 0 |
 | heidenhain-tnc7-basic | 10017 | 7910 | 5234 | 0 | 5234 | 0 | 2107 | 2603 | 69 | 0 | 0 | 4 | 0 |
-| mazak-mazatrol-t | 2437 | 1879 | 1504 | 212 | 1292 | 0 | 558 | 84 | 283 | 0 | 0 | 8 | 0 |
+| mazak-mazatrol-t | 2437 | 1879 | 1482 | 212 | 1270 | 0 | 558 | 106 | 283 | 0 | 0 | 8 | 0 |
 | okuma-osp-p300 | 1717 | 1635 | 1445 | 156 | 1289 | 0 | 82 | 6 | 184 | 0 | 0 | 0 | 0 |
-| **total** | **33551** | **28377** | **21112** | **2569** | **18543** | **0** | **5174** | **5609** | **1641** | **0** | **0** | **14** | **1** |
+| **total** | **33551** | **28377** | **21086** | **2569** | **18517** | **0** | **5174** | **5635** | **1641** | **0** | **0** | **14** | **1** |
 
 Each control was exported again in full. A fact that the knowledge graph holds unchanged since its last export keeps its committed line (*unchanged*), so the rewordings and drops of the earlier reviews stay. All other facts went through sections a to g as *new*. *Restated rule claims* are lines that were written from the hand-written nc-lint rules (CamCraftLabs#8 and #125), not from the graph; they stay.
 
@@ -33,7 +33,7 @@ A run of **8 or more consecutive words** of `note` or `object` that also occurs 
 
 Most flagged fields were word lists, table rows and sentences close to the manual, or named an alarm number. Lists were written as a count with the first and last word; alarm numbers were removed and the behaviour kept.
 
-Re-check of the 18543 new lines: **0** fields with an 8-word run left.
+Re-check of the 18517 new lines: **0** fields with an 8-word run left.
 
 ## b. Clean room
 
@@ -1509,6 +1509,20 @@ New drops of this export:
 | mazak-mazatrol-t | Mazak Mazatrol T32B Programming for QT-15N and QT-18N | `U59` | 1 | parameter_controls | built-in measuring unit, dropped as a whole subject |
 | okuma-osp-p300 | Okuma OSP-P300M/P300S (MP) Operator's Pocketbook, ME30-004-R1 | `CALL OO10` | 2 | takes_word | built-in probing subprogram, dropped as a whole subject |
 | okuma-osp-p300 | Okuma OSP-P300M/P300S (MP) Operator's Pocketbook, ME30-004-R1 | `CALL OO30` | 2 | note, takes_word | built-in probing subprogram, dropped as a whole subject |
+
+Dropped by hand after the review of PR #544 (they are in the counts above):
+
+| control | source | subject | facts | predicates | reason |
+|---|---|---|---|---|---|
+| brother-speedio | Brother SPEEDIO CNC-C00 Programming Manual (NC) | `#3601-#3608` | 1 | is_a | result variables of the built-in workpiece measuring cycle |
+| brother-speedio | Brother SPEEDIO CNC-C00 Programming Manual (NC) | `#3607` | 1 | note | result variables of the built-in workpiece measuring cycle |
+| brother-speedio | Brother SPEEDIO CNC-C00 Programming Manual (NC) | `#3608` | 1 | note | result variables of the built-in workpiece measuring cycle |
+| brother-speedio | Brother SPEEDIO CNC-D00 Programming Manual (NC) 69A799001(8) | `#3601~#3608` | 1 | note | result variables of the built-in workpiece measuring cycle |
+| mazak-mazatrol-t | Mazak Programming Classbook for Mazatrol T-32 (2 & 3 Axis Specification), C712PT0010E | `M-code 100` to `M-code 117` | 18 | note | start and end codes of the built-in measuring units |
+| mazak-mazatrol-t | Mazak Mazatrol T32B Programming for QT-15N and QT-18N | `A6` | 1 | parameter_controls | parameter of a built-in measuring unit |
+| mazak-mazatrol-t | Mazak Mazatrol T32B Programming for QT-15N and QT-18N | `U3` | 1 | parameter_controls | parameter of the built-in measuring units |
+| mazak-mazatrol-t | Mazak Mazatrol T32B Programming for QT-15N and QT-18N | `U21` | 1 | parameter_controls | parameter of the built-in measuring units |
+| mazak-mazatrol-t | Mazak Mazatrol T32B Programming for QT-15N and QT-18N | `U22` | 1 | parameter_controls | parameter of the built-in measuring units |
 
 ## c. Unverified
 
