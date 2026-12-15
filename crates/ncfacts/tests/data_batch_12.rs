@@ -23,7 +23,7 @@ const CARRIED_ALARM_LINES: [(&str, usize); 7] = [
     ("fanuc-macro-b", 1),
     ("haas-ngc-mill", 4),
     ("mitsubishi-m800", 217),
-    ("sinumerik-802d-turn", 10),
+    ("sinumerik-802d-turn", 0),
     ("syntec-mill", 1),
 ];
 
