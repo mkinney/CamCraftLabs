@@ -6,7 +6,7 @@ Audit of batch 12 (CamCraftLabs#539), 15 controls: `agie-agievision`, `flow-flow
 
 | control | extracted | verified=yes | exported | of which unchanged | of which new | of which restated rule claims | dropped: unverified | dropped: clean room | held: bulk list | held: no public source | held: no page text | dropped: duplicate | dropped at an earlier review |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| agie-agievision | 1362 | 1089 | 859 | 0 | 859 | 0 | 273 | 29 | 194 | 0 | 0 | 0 | 7 |
+| agie-agievision | 1362 | 1089 | 857 | 0 | 857 | 0 | 273 | 31 | 194 | 0 | 0 | 0 | 7 |
 | flow-flowcut | 95 | 86 | 86 | 0 | 86 | 0 | 9 | 0 | 0 | 0 | 0 | 0 | 0 |
 | fagor-8055m | 2375 | 2180 | 1741 | 1702 | 39 | 0 | 195 | 385 | 54 | 0 | 0 | 0 | 0 |
 | fagor-8055t | 2259 | 2028 | 1816 | 1793 | 23 | 0 | 231 | 144 | 68 | 0 | 0 | 0 | 0 |
@@ -21,7 +21,7 @@ Audit of batch 12 (CamCraftLabs#539), 15 controls: `agie-agievision`, `flow-flow
 | sinumerik-802d-turn | 1252 | 1012 | 986 | 754 | 232 | 0 | 240 | 0 | 26 | 0 | 0 | 0 | 0 |
 | syntec-mill | 2321 | 1863 | 1805 | 1413 | 392 | 0 | 458 | 0 | 58 | 0 | 0 | 0 | 0 |
 | tinyg | 302 | 271 | 224 | 221 | 0 | 3 | 31 | 0 | 50 | 0 | 0 | 0 | 0 |
-| **total** | **28493** | **25360** | **21187** | **18950** | **2188** | **49** | **3133** | **2914** | **1301** | **0** | **0** | **0** | **7** |
+| **total** | **28493** | **25360** | **21185** | **18950** | **2186** | **49** | **3133** | **2916** | **1301** | **0** | **0** | **0** | **7** |
 
 Each control was exported again in full. A fact that the knowledge graph holds unchanged since its last export keeps its committed line (*unchanged*), so the rewordings and drops of the earlier reviews stay. All other facts went through sections a to g as *new*. *Restated rule claims* are lines that were written from the hand-written nc-lint rules (CamCraftLabs#8 and #125), not from the graph; they stay.
 
@@ -51,13 +51,13 @@ Most flagged fields were ordered lists (cycle words, event names, firmware versi
 
 A reworded count can be higher than a flagged count: a field can also be reworded by hand when no filter flagged it. In `haas-ngc-mill` this is the one new `M109` `conflicts_with` line, whose extracted text used the probing option's product name.
 
-Re-check of the 2188 new lines: **0** fields with an 8-word run left.
+Re-check of the 2186 new lines: **0** fields with an 8-word run left.
 
 ## b. Clean room
 
 Rule (AGENTS.md): nothing from Autodesk/HSMWorks/Fusion sources or other CAM post processors, no probing-macro code and no measuring-cycle sources. A probing or measuring cycle is dropped by subject. The controls' own probe and skip G-codes are control behaviour and stay.
 
-Built-in probing was dropped by subject: the Mitsubishi M800 touch-probe and workpiece installation-error settings, and the Haas probe-populated and probe-calibration variables of the pilot rule. One AGIE fact about post-processor output was dropped. The AGIE multi-touch centring and alignment actions (8040, 8045, 8046, 8048, 8051, 8083) and the guide offset action 8052 were dropped as measuring cycles; the single-contact touch and edge actions 8042, 8044 and 8047 stay. Kept as control behaviour: Mitsubishi automatic tool length measurement and skip settings, the SINUMERIK 802D drilling and boring cycles, and the FANUC macro executor call rules (no macro code).
+Built-in probing was dropped by subject: the Mitsubishi M800 touch-probe and workpiece installation-error settings, and the Haas probe-populated and probe-calibration variables of the pilot rule. One AGIE fact about post-processor output was dropped. The AGIE multi-touch centring and alignment actions (8040, 8043, 8045, 8046, 8048, 8051, 8083) and the guide offset action 8052 were dropped as measuring cycles; the single-contact touch and edge actions 8042, 8044 and 8047 stay. Kept as control behaviour: Mitsubishi automatic tool length measurement and skip settings, the SINUMERIK 802D drilling and boring cycles, and the FANUC macro executor call rules (no macro code).
 
 Dropped as decided by an earlier export (listed in the audit of that batch): `fagor-8055m` 385, `fagor-8055t` 144, `haas-ngc-mill` 8, `heidenhain-tnc640` 2331.
 
@@ -66,6 +66,7 @@ New drops of this export:
 | control | source | subject | facts | predicates | reason |
 |---|---|---|---|---|---|
 | agie-agievision | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | `8040` | 1 | is_a | built-in multi-touch centring or alignment action, dropped as a measuring cycle |
+| agie-agievision | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | `8043` | 2 | word_meaning | built-in centring action of a nose (a corner of two faces), same family and parameter block as the dropped `8040` and `8045`, dropped as a measuring cycle |
 | agie-agievision | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | `8045` | 1 | is_a | built-in multi-touch centring or alignment action, dropped as a measuring cycle |
 | agie-agievision | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | `8046` | 1 | is_a | built-in multi-touch centring or alignment action, dropped as a measuring cycle |
 | agie-agievision | AGIEVISION 2 CUT C12.4 Reference Guide: Description of input formats and functions | `8048` | 1 | is_a | built-in multi-touch centring or alignment action, dropped as a measuring cycle |

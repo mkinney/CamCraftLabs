@@ -12,7 +12,7 @@ fn data_dir() -> PathBuf {
 }
 
 /// Controls that this batch adds. A control that it only changes keeps its pin in its earlier test.
-const WANT: [(&str, usize); 2] = [("agie-agievision", 859), ("flow-flowcut", 86)];
+const WANT: [(&str, usize); 2] = [("agie-agievision", 857), ("flow-flowcut", 86)];
 
 /// The changed controls that are not open-doc and got new lines, with the number of their lines that
 /// the shared alarm-number rule hits. All of those lines are carried from earlier batches, so a new
@@ -28,7 +28,9 @@ const CARRIED_ALARM_LINES: [(&str, usize); 7] = [
 ];
 
 /// AGIE multi-touch centring and alignment actions: measuring cycles, dropped by the clean room.
-const AGIE_MEASURING: [&str; 7] = ["8040", "8045", "8046", "8048", "8051", "8052", "8083"];
+const AGIE_MEASURING: [&str; 8] = [
+    "8040", "8043", "8045", "8046", "8048", "8051", "8052", "8083",
+];
 
 /// Every control of the batch: the guards below run on all of them.
 const CONTROLS: [&str; 15] = [
@@ -65,21 +67,41 @@ fn batch_12_counts_match_the_audit() {
         assert_eq!(set.by_control(c).count(), n, "{c}: fact count");
     }
     let total: usize = WANT.iter().map(|(_, n)| n).sum();
-    assert_eq!(total, 945);
+    assert_eq!(total, 943);
+}
+
+/// The dropped action code that a subject or qualifier names, if any. The code is a whole token:
+/// `8051`, an event form such as `AEIA+8051`, or the first word of a qualifier such as `8043 bath`.
+fn measuring_code<'a>(subject: &'a str, qualifier: &'a str) -> Option<&'a str> {
+    subject
+        .split(|c: char| !c.is_ascii_alphanumeric())
+        .chain(qualifier.split(|c: char| !c.is_ascii_alphanumeric()))
+        .find(|t| AGIE_MEASURING.contains(t))
+}
+
+#[test]
+fn measuring_code_reads_the_subject_and_the_qualifier() {
+    assert_eq!(measuring_code("8051", ""), Some("8051"));
+    assert_eq!(measuring_code("AEIA+8051", ""), Some("8051"));
+    // The form of the batch 12 review: the code is in the qualifier, not in the subject.
+    assert_eq!(measuring_code("AEFA", "8043 bath"), Some("8043"));
+    assert_eq!(measuring_code("AEFA", "8043 precision"), Some("8043"));
+    // Kept actions, and a code that is only part of a longer number, are not hits.
+    assert_eq!(measuring_code("AEFA+8042", ""), None);
+    assert_eq!(measuring_code("AEFA", "8000 type"), None);
+    assert_eq!(measuring_code("AEFA", "80430 bath"), None);
 }
 
 #[test]
 fn batch_12_drops_the_agie_measuring_actions() {
     let set = load();
     for f in set.by_control("agie-agievision") {
-        // `8051` or an event form such as `AEIA+8051`.
-        let code = f.subject.rsplit('+').next().unwrap_or("");
-        assert!(
-            !AGIE_MEASURING.contains(&code),
-            "{} p{}: measuring action",
-            f.subject,
-            f.pdf_page
-        );
+        if let Some(code) = measuring_code(&f.subject, &f.qualifier) {
+            panic!(
+                "{} / {} p{}: measuring action {code}",
+                f.subject, f.qualifier, f.pdf_page
+            );
+        }
     }
 }
 
