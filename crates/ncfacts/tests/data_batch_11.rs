@@ -48,7 +48,7 @@ fn batch_11_names_no_cam_or_probing_vendor() {
     }
 }
 
-/// An alarm number: a 3 or 4 digit word right after the word "alarm", with an optional
+/// An alarm number: a 3 to 5 digit word right after the word "alarm", with an optional
 /// level letter between them (`Alarm B 2242`, `alarm 2258`).
 fn names_alarm_number(text: &str) -> bool {
     let words: Vec<String> = text
@@ -59,7 +59,7 @@ fn names_alarm_number(text: &str) -> bool {
         .collect();
     let digits = |w: &String| {
         let first = w.split('-').next().unwrap_or("");
-        (3..=4).contains(&first.len()) && first.bytes().all(|b| b.is_ascii_digit())
+        (3..=5).contains(&first.len()) && first.bytes().all(|b| b.is_ascii_digit())
     };
     let level = |w: &String| matches!(w.as_str(), "a" | "b" | "c" | "d");
     words.iter().enumerate().any(|(i, w)| {
