@@ -74,6 +74,10 @@ pub struct SpecRule {
     /// Subjects left out of the groups, for a claim that the data contradicts elsewhere.
     #[serde(default)]
     pub exclude: Vec<String>,
+    /// Count only the claims whose source is the one of the claim on `page`, so the
+    /// manual that the rule cites is the manual of every member (`in_modal_group`).
+    #[serde(default)]
+    pub same_source: bool,
     /// The page that the rule cites; facts of other pages are kept as extra references.
     pub page: u32,
     /// Manual id to cite when it is not the one of the fact's source title.
