@@ -101,6 +101,29 @@ moldability` runs it itself, and on its own it is
 `python3 -I release/solidcraft-machinability/dry_run.py mkinney/solidcraft-moldability v0.1.0 <new tag> --plugin moldability`
 (without `--plugin moldability` it looks for the machinability plugin and fails).
 
+## Workshop listing
+
+The SolidCraft Workshop lists Moldability from `solidcraft-workshop.json` at the root of
+`mkinney/solidcraft-moldability`'s default branch. `publish.py --plugin moldability` writes that file
+for each release from the package's `plugin.json` and checks it against the Workshop's rules, so
+the release no longer deletes it (CamCraftLabs#558; fields, sources and checks:
+[machinability-plugin-release.md](machinability-plugin-release.md), "Workshop listing"). Moldability's
+text for the Workshop (`summary`, `category`, `tags`) is `META["moldability"]` in
+`release/solidcraft-machinability/workshop.py`, and its permissions come from `plugin.json`
+(`commands:file`, `files:read`, `files:write`; no clock).
+
+**Cover: not taken yet.** The Workshop shows a plugin with no picture as a card without a cover, which
+is how the hand-made listing is now. When the screenshots below are taken, also save the panel on a
+sample part (`data/mold/solidcraft/undercut.step`, the count and the first rows in view) as
+`release/solidcraft-moldability/repo/docs/cover.png`: 1200 x 900 PNG, cropped to the window below
+SolidCraft's top bar (no logo, no account name, no path), and, in the same pull request, add
+`workshop.COVER` to `EXTRAS["moldability"]` in `repo_files.py`. Those two changes are all: the tests
+follow the template, with a cover or without one. They refuse one change without the other
+(`test_workshop.py`), and a cover of another size or a damaged PNG (`test_publish_plugins.py`, which
+runs the release's own check on the template). Run the two test commands of the check list below.
+The release then lists the cover as the first `image`; the README need not show it.
+SolidCraft is opened only from a desk session (see below).
+
 ## README screenshots
 
 Seven pictures of the plugin in SolidCraft, the set of the machinability README (CamCraftLabs#431).

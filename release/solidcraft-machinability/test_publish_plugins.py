@@ -3,18 +3,22 @@ test_publish.py: the Moldability plugin is released from release/solidcraft-mold
 mkinney/solidcraft-moldability, whose repository the owner created empty. Original tests.
 """
 
+import json
 import os
 import re
 import shutil
 import sys
 import tempfile
 import unittest
+import zlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import plugins  # noqa: E402
 import publish  # noqa: E402
 from test_publish import COMMIT, Base, FakeShell, git  # noqa: E402
-from test_readme import png  # noqa: E402
+from test_readme import IEND, chunk, png  # noqa: E402
+from test_workshop import HAND, PLUGIN_JSON, add_to, sample  # noqa: E402
+import workshop  # noqa: E402
 
 MOLD_REPO = "mkinney/solidcraft-moldability"
 
@@ -30,6 +34,14 @@ def shipped(name):
 
 def pictures(files):
     return {n for n in files if n.startswith("docs/images/")}
+
+
+def cover_png():
+    """A whole PNG of the Workshop cover's size, 8-bit grey."""
+    width, height = workshop.COVER_SIZE
+    header = width.to_bytes(4, "big") + height.to_bytes(4, "big") + b"\x08\0\0\0\0"
+    rows = zlib.compress(bytes((width + 1) * height))
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", rows) + IEND
 
 
 def picture_problems(text, have):
@@ -83,7 +95,7 @@ class PluginChoiceTest(Base):
         # Built from the moldability release folder, packaged for its repository.
         self.assertTrue(sh.has("sh", "release/solidcraft-moldability/build-package.sh"))
         self.assertTrue(sh.has("package", "--repo", MOLD_REPO))
-        self.assertEqual(self.repo_files, shipped("moldability") | {"LICENSE"})
+        self.assertEqual(self.repo_files, shipped("moldability") | {"LICENSE", workshop.FILE})
         self.assertIn(f'commit = "{COMMIT}"', self.repo_seen["source.toml"])
         self.assertIn("## [0.1.0] - 2026-12-11", self.repo_seen["CHANGELOG.md"])
         self.assertIn("# Moldability for SolidCraft", self.repo_seen["README.md"])
@@ -114,6 +126,81 @@ class PluginChoiceTest(Base):
         self.assertEqual(set(plugins.GUIDES), set(plugins.PLUGINS))
 
 
+class WorkshopFileTest(Base):
+    """Each release writes solidcraft-workshop.json, so the replaced files do not drop it (CamCraftLabs#558)."""
+
+    def tearDown(self):
+        plugins.use(publish, "machinability")
+        super().tearDown()
+
+    def test_a_later_release_rewrites_the_file_the_owner_added_by_hand(self):
+        sh = FakeShell(self.tmp.name, exists=True, released=["v1.0.0"], version="1.0.1")
+        with open(os.path.join(sh.remote, workshop.FILE), "w") as f:  # hand-made: older version, no cover
+            f.write(HAND_OLD)
+        git(sh.remote, "add", "-A")
+        git(sh.remote, "commit", "--quiet", "-m", "by hand")
+        sh.main_sha = git(sh.remote, "rev-parse", "HEAD").strip()
+        self.go(sh, "--go", tag="v1.0.1")
+        manifest = json.loads(self.repo_seen[workshop.FILE])
+        self.assertEqual((manifest["version"], manifest["id"]), ("1.0.1", "machinability"))
+        self.assertEqual(manifest["files"], [{"asset": "machinability-1.0.1.zip", "role": "package"},
+                                             {"path": "docs/cover.png", "role": "image"}])
+        self.assertIn(workshop.FILE, self.repo_files)
+        self.assertIn(workshop.COVER, self.repo_files)
+        self.assertTrue(sh.has("git", "push", "HEAD:main"))
+
+    def test_moldability_lists_a_cover_only_when_its_template_has_one(self):
+        cover = workshop.COVER in shipped("moldability")
+        sh = EmptyRemoteShell(self.tmp.name, exists=True, version="0.1.0", package_id="moldability")
+        self.go(sh, "--plugin", "moldability", tag="v0.1.0")
+        manifest = json.loads(self.repo_seen[workshop.FILE])
+        self.assertEqual(manifest["files"], [{"asset": "moldability-0.1.0.zip", "role": "package"}]
+                         + [{"path": workshop.COVER, "role": "image"}] * cover)
+        self.assertEqual(manifest["permissions"], ["commands:file", "files:read", "files:write"])
+        self.assertEqual(self.repo_seen[workshop.FILE], render_of("moldability", "v0.1.0", cover))
+        self.assertEqual(workshop.COVER in self.repo_files, cover)
+
+    def test_the_manifest_is_the_zips_plugin_json_at_the_tag(self):
+        sh = self.shell()
+        self.go(sh, tag="v1.0.0")
+        manifest = json.loads(self.repo_seen[workshop.FILE])
+        self.assertEqual((manifest["version"], manifest["min_app_version"], manifest["licence"]),
+                         ("1.0.0", "0.60.2", "Apache-2.0"))
+        self.assertEqual(manifest["permissions"], ["commands:file", "files:read", "files:write", "clock"])
+
+    def test_a_network_permission_in_the_package_stops_before_any_push(self):
+        sh = self.shell()
+        bad = dict(PLUGIN_JSON["machinability"], runtime={"permissions": {"command_groups": ["file"],
+                                                                         "network": ["example.com"]}})
+        original = dict(PLUGIN_JSON["machinability"])
+        PLUGIN_JSON["machinability"].update(bad)
+        try:
+            with self.assertRaisesRegex(SystemExit, "asks for the network"):
+                self.go(sh, "--go")
+        finally:
+            PLUGIN_JSON["machinability"].update(original)
+        self.assertFalse(sh.has("git", "push"))
+        self.assertFalse(sh.has("gh", "repo", "create"))
+
+    def test_a_manifest_that_breaks_the_rules_stops_before_any_push(self):
+        sh = self.shell()
+        real = workshop.META["machinability"]["summary"]
+        workshop.META["machinability"]["summary"] = "x" * 161
+        try:
+            with self.assertRaisesRegex(SystemExit, "summary must be 4 to 160"):
+                self.go(sh, "--go")
+        finally:
+            workshop.META["machinability"]["summary"] = real
+        self.assertFalse(sh.has("git", "push"))
+
+
+HAND_OLD = HAND["machinability"].replace("0.2.2", "0.9.0")
+
+
+def render_of(plugin_id, tag, cover=False):
+    return workshop.render(sample(plugin_id, tag, cover))
+
+
 class RefreshEmptyTest(unittest.TestCase):
     def test_an_empty_clone_gets_the_kept_files_from_the_reviewed_copy(self):
         with tempfile.TemporaryDirectory() as t:
@@ -124,6 +211,7 @@ class RefreshEmptyTest(unittest.TestCase):
             dropped = publish.refresh(repo, template, os.path.join(publish.ROOT, "LICENSE"))
             self.assertEqual(dropped, [])
             self.assertEqual(publish.repo_files_of(repo), shipped("moldability") | {"LICENSE"})
+            add_to(repo, "moldability")
             publish.only_allowed(repo)
 
 
@@ -166,13 +254,22 @@ class PicturesTest(unittest.TestCase):
         self.assertEqual(picture_problems(f"![ ]({a})", {a}), [f"no alt text: {a}"])
 
     def test_a_publish_carries_the_moldability_pictures(self):
+        # With the Workshop cover and without it, whether or not the template has one yet.
+        for cover in (False, True):
+            with self.subTest(cover=cover):
+                self.publish_moldability_pictures(cover)
+
+    def publish_moldability_pictures(self, cover):
+        extras = publish.EXTRAS["moldability"] - {workshop.COVER} | ({workshop.COVER} if cover else set())
         with tempfile.TemporaryDirectory() as t:
             template, repo = os.path.join(t, "template"), os.path.join(t, "repo")
             shutil.copytree(template_of("moldability"), template)
+            if os.path.isfile(os.path.join(template, workshop.COVER)):
+                os.remove(os.path.join(template, workshop.COVER))
             os.makedirs(os.path.join(template, "docs/images"), exist_ok=True)
-            for rel in publish.EXTRAS["moldability"]:
+            for rel in extras:
                 with open(os.path.join(template, rel), "wb") as f:
-                    f.write(png())
+                    f.write(cover_png() if rel == workshop.COVER else png())
             # The README text that the guide gives for the pictures: each shipped one is shown.
             with open(os.path.join(publish.ROOT, plugins.GUIDES["moldability"]), encoding="utf-8") as f:
                 blocks = re.findall(r"(?ms)^```markdown\n(.*?)^```$", f.read())
@@ -181,8 +278,11 @@ class PicturesTest(unittest.TestCase):
             os.makedirs(repo)
             git(repo, "init", "--quiet", "-b", "main")
             publish.refresh(repo, template, os.path.join(publish.ROOT, "LICENSE"))
-            self.assertEqual(publish.repo_files_of(repo), publish.CORE | publish.EXTRAS["moldability"])
+            self.assertEqual(publish.repo_files_of(repo), publish.CORE - {workshop.FILE} | extras)
+            add_to(repo, "moldability")
             publish.only_allowed(repo)
+            listed = [e["path"] for e in workshop.check_repo(repo)["files"] if "path" in e]
+            self.assertEqual(listed, [workshop.COVER] if cover else [])
             # The picture checks of CamCraftLabs#319 hold for this plugin's pictures too.
             with open(os.path.join(repo, "docs/images/06-draft-marked-on-model.png"), "wb") as f:
                 f.write(b"\x89PNG\r\n\x1a\n")

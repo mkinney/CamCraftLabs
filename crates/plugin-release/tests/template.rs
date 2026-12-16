@@ -78,7 +78,9 @@ fn the_repository_holds_only_the_release_files() {
         // repo_files.py checks each one (test_readme.py).
         list.retain(|f| !(f.starts_with("docs/install/") && f.ends_with(".png")));
         list.sort();
-        // LICENSE is added from this repository's own by make-repo.sh.
+        // LICENSE is added from this repository's own by make-repo.sh, and
+        // solidcraft-workshop.json by publish.py from the package (CamCraftLabs#558):
+        // the template holds neither.
         let mut expected: Vec<&str> = vec![
             ".github/workflows/release.yml",
             "CHANGELOG.md",
@@ -88,12 +90,14 @@ fn the_repository_holds_only_the_release_files() {
         ];
         // CamCraftLabs#222: the machinability template also ships the README's
         // screenshots and the issue forms; repo_files.py allows the same set
-        // and asks every plugin repository only for the five above.
+        // and asks every plugin repository only for the core files.
+        // CamCraftLabs#558: docs/cover.png is its Workshop cover.
         if id == "machinability" {
             expected.extend_from_slice(&[
                 ".github/ISSUE_TEMPLATE/bug.yml",
                 ".github/ISSUE_TEMPLATE/config.yml",
                 ".github/ISSUE_TEMPLATE/idea.yml",
+                "docs/cover.png",
                 "docs/images/02-install-from-github.png",
                 "docs/images/03-permission-screen.png",
                 "docs/images/05-rated-score-and-findings.png",
@@ -114,6 +118,10 @@ fn the_repository_holds_only_the_release_files() {
                 "docs/images/08-thin-wall-marked-on-model.png",
                 "docs/images/09-clean-part-no-problems.png",
             ]);
+        }
+        // Its Workshop cover, when taken (test_workshop.py: in EXTRAS only if it ships).
+        if id == "moldability" && list.iter().any(|f| f == "docs/cover.png") {
+            expected.push("docs/cover.png");
         }
         expected.sort();
         assert_eq!(list, expected, "{repo}");

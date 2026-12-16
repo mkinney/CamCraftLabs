@@ -16,8 +16,9 @@ From the CamCraftLabs main commit that has the plugin at the new version:
 3. fill the plugin repository (repo_files.py): on the first release write it
    with make-repo.sh, on a later one clone it and replace its files with the
    reviewed ones; set `commit` in source.toml, add the CHANGELOG.md section
-   (`--notes`), and check that it holds only the files the owner allowed, with
-   no secret or local path in them;
+   (`--notes`), write solidcraft-workshop.json from the package (workshop.py,
+   CamCraftLabs#558), and check that it holds only the files the owner allowed,
+   with no secret or local path in them and a Workshop file within its rules;
 4. with `--go` only: create the public repository on the first release
    (pre-approved by the owner on CamCraftLabs#222), push, push the tag, wait for
    the release workflow, check the published release as SolidCraft reads it
@@ -55,9 +56,11 @@ import zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import dry_run  # noqa: E402
+from release_args import bare, check_args, must_be_newer, need_tar_filters, newest  # noqa: E402
 from repo_files import ALLOWED, CORE, EXTRAS, add_notes, has_section, only_allowed, refresh, set_source  # noqa: E402,F401
 from repo_files import files_of as repo_files_of  # noqa: E402,F401
 import plugins  # noqa: E402  (--plugin: machinability by default, or moldability, CamCraftLabs#371)
+import workshop  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
 REL, PLUGIN_REPO, PLUGIN_ID, DESCRIPTION = plugins.PLUGINS[dry_run.PLUGIN_ID]
@@ -76,42 +79,6 @@ class Shell:
 
     def sleep(self, seconds):
         time.sleep(seconds)
-
-
-def bare(tag):
-    return tag[1:] if tag.startswith("v") else tag
-
-
-def need_tar_filters(module=tarfile):
-    # snapshot() extracts with filter="data", which older Pythons do not have.
-    if not hasattr(module, "data_filter"):
-        raise SystemExit("publish.py needs a Python whose tarfile has extraction filters: "
-                         "3.12 or later (or 3.8.17, 3.9.17, 3.10.12, 3.11.4 and later)")
-
-
-def check_args(commit, tag):
-    if not re.fullmatch(r"[0-9a-f]{40}", commit):
-        raise SystemExit(f"--commit must be a full 40-character commit, not {commit!r}")
-    if not re.fullmatch(r"v\d+\.\d+\.\d+", tag):
-        raise SystemExit(f"--tag must be a stable version tag like v1.2.3, not {tag!r}")
-
-
-def version_of(tag):
-    m = re.fullmatch(r"v?(\d+)\.(\d+)\.(\d+)", tag.strip())
-    return tuple(int(x) for x in m.groups()) if m else None
-
-
-def newest(tags):
-    known = [t for t in tags if version_of(t)]
-    return max(known, key=version_of) if known else None
-
-
-def must_be_newer(tag, released):
-    # The same rule as `plugin-release newer` in the release workflow, here so
-    # that a wrong tag is refused before the build.
-    top = newest(released)
-    if top and version_of(top) >= version_of(tag):
-        raise SystemExit(f"{tag} is not newer than the published release {top}: raise the version")
 
 
 def on_main(sh, commit):
@@ -359,7 +326,8 @@ def release(sh, a, work, today):
     set_source(repo, a.commit)
     add_notes(repo, bare(a.tag), notes, today)
     plugin_release(sh, src, "notes", "--changelog", os.path.join(repo, "CHANGELOG.md"), "--tag", a.tag)
-    only_allowed(repo)
+    workshop.write_for(repo, PLUGIN_ID, info["zip"], info["asset"], a.tag)
+    only_allowed(repo, a.tag)
     committed = commit_repo(sh, repo, a.tag, a.commit)
     if tagged:
         head = sh.run(["git", "rev-parse", "HEAD"], cwd=repo).stdout.strip()

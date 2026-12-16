@@ -17,6 +17,7 @@ import zlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import repo_files  # noqa: E402
+import test_workshop  # noqa: E402
 
 README = os.path.join(HERE, "repo", "README.md")
 MANIFEST = os.path.join(HERE, "..", "..", "crates", "machinability-plugin", "src", "manifest.rs")
@@ -186,6 +187,7 @@ class ReadmeText(unittest.TestCase):
     def test_the_readme_passes_the_public_files_check(self):
         with tempfile.TemporaryDirectory() as repo:
             subprocess.run(["sh", os.path.join(HERE, "make-repo.sh"), repo], check=True, capture_output=True)
+            test_workshop.add_to(repo)
             repo_files.only_allowed(repo)
 
 
@@ -194,6 +196,7 @@ class Screenshots(unittest.TestCase):
         self.tmp = tempfile.mkdtemp()
         self.repo = os.path.join(self.tmp, "repo")
         subprocess.run(["sh", os.path.join(HERE, "make-repo.sh"), self.repo], check=True, capture_output=True)
+        test_workshop.add_to(self.repo)
         os.makedirs(os.path.join(self.repo, "docs", "install"))
 
     def tearDown(self):
@@ -385,6 +388,9 @@ class Screenshots(unittest.TestCase):
         dropped = repo_files.refresh(self.repo, template, os.path.join(HERE, "..", "..", "LICENSE"))
         self.assertEqual(dropped, [])
         self.assertEqual(repo_files.images_of(self.repo), {"docs/install/01-home.png"})
+        with self.assertRaisesRegex(SystemExit, "missing .*solidcraft-workshop.json"):  # refresh drops it (#558)
+            repo_files.only_allowed(self.repo)
+        test_workshop.add_to(self.repo)
         repo_files.only_allowed(self.repo)
 
 
