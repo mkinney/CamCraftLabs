@@ -1,7 +1,7 @@
 //! The panel: summary and finding rows within its width, every row of a finding selects that
 //! finding's faces, the "no problems" row and a failed check, and the declarations.
 
-use machinability_plugin::panel::{STATUS_ROW, STATUS_ROWS, WIDTH};
+use machinability_plugin::panel::{RATING_ROW, STATUS_ROW, WIDTH};
 use machinability_plugin::report::Cell;
 use moldability_plugin::report::{
     self, CHECKED, NONE_ROW, failed_cells, is_info_row, panel_declarations, parse_row,
@@ -42,7 +42,11 @@ fn the_panel_shows_each_finding_in_rows_that_fit_and_select_its_faces() {
     let c = check(&part("undercut"), &mold::Settings::default(), &bodies, &[]).expect("check");
     let summary = table(&c.cells, "summary");
     assert_eq!(summary[&STATUS_ROW].1, CHECKED);
-    assert!(summary.values().any(|(_, t)| t.contains("injection, pp")));
+    assert!(
+        summary
+            .values()
+            .any(|(_, t)| t.contains("Process injection, material pp."))
+    );
     assert!(summary.values().any(|(_, t)| t.contains("Pull +Z")));
     let rows = table(&c.cells, "findings");
     assert!(
@@ -108,6 +112,41 @@ fn a_part_with_no_problem_says_so_and_its_row_selects_nothing() {
 }
 
 #[test]
+fn the_summary_and_findings_are_whole_sentences_with_no_empty_row() {
+    for name in ["undercut", "draft", "boss", "clean"] {
+        let bodies = ["Box".to_string()];
+        let c = check(&part(name), &mold::Settings::default(), &bodies, &[]).expect("check");
+        for bind in ["summary", "findings"] {
+            for (_, t) in table(&c.cells, bind).values() {
+                assert!(!t.trim().is_empty(), "{name} {bind}: empty row");
+                assert!(!t.ends_with("..."), "{name} {bind}: {t}");
+            }
+        }
+        // The draft step's JSON is for the reply, not the panel.
+        let findings = table(&c.cells, "findings");
+        assert!(
+            findings.values().all(|(_, t)| !t.contains("\"params\"")),
+            "{name}"
+        );
+        // A count and its severity are never split over two rows.
+        for (_, t) in table(&c.cells, "summary").values() {
+            assert!(t.ends_with(['.', ':']), "{name}: {t}");
+        }
+    }
+}
+
+#[test]
+fn the_status_after_a_click_fits_above_the_summary() {
+    let cells = report::status(&[
+        "Selected the faces of the finding.",
+        "Click another one, or press Check again.",
+    ]);
+    let rows = table(&cells, "summary");
+    assert_eq!(rows.len(), 2);
+    assert!(rows.keys().all(|k| (STATUS_ROW..RATING_ROW).contains(k)));
+}
+
+#[test]
 fn a_row_id_names_its_finding_and_faces() {
     assert_eq!(parse_row("3|0.4,1.7").unwrap(), vec![(0, 4), (1, 7)]);
     assert_eq!(parse_row("3|0.4|2").unwrap(), vec![(0, 4)]);
@@ -134,7 +173,7 @@ fn a_failed_check_leaves_no_old_rows_and_says_what_to_do() {
         "Open a design with a solid body.",
     );
     let status = table(&cells, "summary");
-    assert_eq!(status.len(), STATUS_ROWS);
+    assert_eq!(status.len(), 1);
     assert!(status[&STATUS_ROW].1.starts_with("Not checked"));
     let rows = table(&cells, "findings");
     let text: Vec<&str> = rows.values().map(|(_, t)| t.as_str()).collect();
@@ -150,7 +189,9 @@ fn the_declarations_bind_the_tables_the_cells_fill() {
     let d = panel_declarations();
     let p = &d["panels"][0];
     assert_eq!(p["id"], moldability_plugin::options::PANEL);
-    assert_eq!(p["title"], "Moldability");
+    // SolidCraft's header already names the plugin.
+    assert_eq!(p["title"], report::PANEL_TITLE);
+    assert_ne!(p["title"], moldability_plugin::manifest::NAME);
     let nodes = p["layout"]["nodes"].as_array().expect("nodes");
     let binds: Vec<&str> = nodes
         .iter()
