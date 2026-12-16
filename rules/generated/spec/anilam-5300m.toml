@@ -1,0 +1,531 @@
+# Spec for the generated rule file rules/generated/anilam-5300m.toml (CamCraftLabs#545).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+#
+# A rule is an error when its claim says that the control refuses the code, that the
+# word is required, or that the code stands alone in its block. It is a warning when
+# only the note of the claim says so, or when the check reads less than the claim.
+
+control = "anilam-5300m"
+title = "ANILAM 5300M CNC control (generated from ncfacts)"
+
+[docs]
+"Anilam CNC 5300, Notice de programation et d'utilisation, P/N 70000409A" = "ANILAM 5300M manual 70000409A"
+
+[[rule]]
+id = "ANILAM-5300M-01"
+predicate = "claims"
+page = 57
+claims = [
+  { subject = "G28", predicate = "conflicts_with", object = "G41 G42", page = 57 },
+]
+check = { kind = "forbidden_while", codes = ["G28"], state = "cutter_comp" }
+impact = "will_fail"
+why = "Tool diameter compensation G41 or G42 must be cancelled before the reference return G28."
+suggest = [
+  { fix = "Program G40 in an earlier block.", trade_off = "The tool leaves the compensated path before this block." },
+]
+clean = "G41 X1.\nG40 X0.\nG28 Z0.\n"
+fault = "G41 X1.\nG28 Z0.\n"
+
+# The claim refuses a plane change, so the plane that is already active is not flagged.
+[[rule]]
+id = "ANILAM-5300M-02"
+predicate = "claims"
+page = 256
+claims = [
+  { subject = "G41", predicate = "conflicts_with", object = "G17, G18, G19 plane change", page = 256 },
+  { subject = "G17", predicate = "is_a", object = "plane selection", page = 53 },
+  { subject = "G18", predicate = "is_a", object = "plane selection", page = 53 },
+  { subject = "G19", predicate = "is_a", object = "plane selection", page = 53 },
+]
+check = { kind = "forbidden_while", codes = ["G17", "G18", "G19"], state = "cutter_comp", plane_change = true }
+impact = "will_fail"
+why = "A plane change G17, G18 or G19 is not allowed while cutter compensation is active."
+suggest = [
+  { fix = "Program G40 in an earlier block.", trade_off = "The tool leaves the compensated path before this block." },
+]
+clean = "G41 X1.\nG40 X0.\nG18\n"
+fault = "G41 X1.\nG18\n"
+
+# The G6 claim names G40 too; a block with G40 and G6 is not read by this check.
+[[rule]]
+id = "ANILAM-5300M-03"
+predicate = "claims"
+page = 74
+claims = [
+  { subject = "G5", predicate = "conflicts_with", object = "G41 and G42", page = 74 },
+  { subject = "G6", predicate = "conflicts_with", object = "G40, G41, G42", page = 74 },
+]
+check = { kind = "forbidden_while", codes = ["G5", "G6"], state = "cutter_comp" }
+impact = "will_fail"
+why = "The ellipse G5 and the spiral G6 are not allowed with cutter compensation G41 or G42."
+suggest = [
+  { fix = "Program G40 in an earlier block.", trade_off = "The tool leaves the compensated path before this block." },
+]
+clean = "G41 X1.\nG40 X0.\nG5 X0. Y0.\n"
+fault = "G41 X1.\nG5 X0. Y0.\n"
+
+[[rule]]
+id = "ANILAM-5300M-04"
+predicate = "claims"
+page = 125
+claims = [
+  { subject = "G49", predicate = "conflicts_with", object = "tool compensation", page = 125 },
+  { subject = "G73", predicate = "conflicts_with", object = "G41 and G42", page = 87 },
+]
+check = { kind = "forbidden_while", codes = ["G49", "G73"], state = "cutter_comp" }
+impact = "will_fail"
+why = "Elbow milling G49 and the conical pocket G73 compensate the tool themselves; G41 or G42 may not be active."
+suggest = [
+  { fix = "Program G40 in an earlier block.", trade_off = "The tool leaves the compensated path before this block." },
+]
+clean = "G41 X1.\nG40 X0.\nG73 X1. Y1. Z-1. H0.1 I0.1 A0.5 E1.\n"
+fault = "G41 X1.\nG73 X1. Y1. Z-1. H0.1 I0.1 A0.5 E1.\n"
+
+[[rule]]
+id = "ANILAM-5300M-05"
+predicate = "claims"
+page = 296
+claims = [
+  { subject = "M700", predicate = "conflicts_with", object = "tool diameter compensation", page = 296 },
+  { subject = "M701", predicate = "conflicts_with", object = "tool diameter compensation", page = 296 },
+]
+check = { kind = "forbidden_while", codes = ["M700", "M701"], state = "cutter_comp" }
+impact = "will_fail"
+why = "M700 and M701 (advanced scaling) are not allowed while tool diameter compensation is active."
+suggest = [
+  { fix = "Program G40 in an earlier block.", trade_off = "The tool leaves the compensated path before this block." },
+]
+clean = "G41 X1.\nG40 X0.\nM700\n"
+fault = "G41 X1.\nM700\n"
+
+# G40 alone in a block is allowed after an arc (p. 256), so only the same block is checked.
+[[rule]]
+id = "ANILAM-5300M-06"
+predicate = "claims"
+page = 252
+claims = [
+  { subject = "G40", predicate = "same_block", object = "G0 or G1", page = 252 },
+  { subject = "G40", predicate = "note", object = "cancel alone or with in-plane move at G0 or G1", page = 256 },
+  { subject = "G2", predicate = "is_a", object = "clockwise circular interpolation", page = 47 },
+  { subject = "G3", predicate = "is_a", object = "counterclockwise circular interpolation", page = 47 },
+]
+check = { kind = "same_group", groups = [["G40", "G2"], ["G40", "G3"]] }
+impact = "will_fail"
+why = "Compensation cannot be cancelled in an arc block: G40 stands alone or with a G0 or G1 move in the active plane."
+suggest = [
+  { fix = "Cancel with G40 in a G0 or G1 block after the arc.", trade_off = "The path needs a straight lead-out move." },
+]
+clean = "G41 X1.\nG2 X2. Y1. R1.\nG1 G40 X3.\n"
+fault = "G40 G2 X2. Y1. R1.\n"
+
+# The check reads the other G codes of the block; other words are not flagged.
+[[rule]]
+id = "ANILAM-5300M-07"
+predicate = "claims"
+page = 52
+claims = [
+  { subject = "G4", predicate = "same_block", object = "no other commands", page = 52 },
+]
+check = { kind = "only_g_code", codes = ["G4"] }
+impact = "will_fail"
+why = "No other command may stand in a dwell block G4."
+suggest = [
+  { fix = "Move the other words to a block of their own.", trade_off = "One more block." },
+]
+clean = "G4 T1.5\nG1 X1. F10.\n"
+fault = "G4 G1 X1. F10.\n"
+
+[[rule]]
+id = "ANILAM-5300M-08"
+predicate = "claims"
+page = 56
+claims = [
+  { subject = "G28", predicate = "requires_word", object = "at least one axis", page = 56 },
+]
+check = { kind = "requires_word", triggers = ["G28"], any_of = ["X", "Y", "Z", "U", "V", "W", "A", "B", "C"] }
+severity = "warning"
+impact = "will_fail"
+why = "G28 moves only the axes that its block names. Without an axis word nothing moves."
+no_safe_suggestion = "Only the programmer knows which axes must go to the reference point; name them in the block."
+clean = "G28 Z0.\n"
+fault = "G28\n"
+
+[[rule]]
+id = "ANILAM-5300M-09"
+predicate = "claims"
+page = 45
+claims = [
+  { subject = "G1", predicate = "note", object = "feed rate required at or before block", page = 45 },
+]
+check = { kind = "requires_word", triggers = ["G1"], when = "motion", any_of = ["F"], scope = "modal" }
+severity = "warning"
+impact = "will_fail"
+why = "A feed move G1 needs a feed rate in its block or in an earlier one."
+no_safe_suggestion = "Only the programmer knows the feed rate, so no fix can be suggested safely; add the F word."
+clean = "G1 X1. F10.\nX2.\n"
+fault = "G1 X1.\n"
+
+[[rule]]
+id = "ANILAM-5300M-10"
+predicate = "claims"
+page = 86
+claims = [
+  { subject = "G179", predicate = "note", object = "A+D or U+V allowed but not both combinations", page = 86 },
+]
+check = { kind = "words_together", triggers = ["G179"], first = ["A", "D"], second = ["U", "V"] }
+severity = "warning"
+impact = "will_fail"
+why = "The hole grid G179 takes the pattern size (A and D) or the hole spacing (U and V), not both."
+suggest = [
+  { fix = "Keep A and D, or U and V.", trade_off = "The other pair must agree with the part drawing." },
+]
+clean = "G179 B3 E2 A3. D1.\n"
+fault = "G179 B3 E2 A3. D1. U1. V1.\n"
+
+[[rule]]
+id = "ANILAM-5300M-11"
+predicate = "claims"
+page = 129
+claims = [
+  { subject = "Oxxxx", predicate = "limit", object = "up to 4 digits", page = 129 },
+]
+check = { kind = "word_range", word = "O", min = 0, max = 9999, integer = true }
+severity = "warning"
+impact = "will_fail"
+why = "A subprogram number has at most four digits."
+suggest = [
+  { fix = "Give the subprogram a number of four digits or less.", trade_off = "Each call of it must change too." },
+]
+clean = "O1000\n"
+fault = "O12345\n"
+
+# The words that the manual's word lists mark as required. One rule for each word,
+# because `any_of` is met by one word of its list. G49 takes D and F only as a pair, so they have no rule.
+[[rule]]
+id = "ANILAM-5300M-12"
+predicate = "claims"
+page = 88
+claims = [
+  { subject = "G73", predicate = "takes_word", object = "Z", page = 88 },
+  { subject = "G75", predicate = "takes_word", object = "Z", page = 90 },
+  { subject = "G77", predicate = "takes_word", object = "Z", page = 94 },
+  { subject = "G78", predicate = "takes_word", object = "Z", page = 96 },
+  { subject = "G81", predicate = "takes_word", object = "Z", page = 78 },
+  { subject = "G82", predicate = "takes_word", object = "Z", page = 79 },
+  { subject = "G83", predicate = "takes_word", object = "Z", page = 79 },
+  { subject = "G84", predicate = "takes_word", object = "Z", page = 80 },
+  { subject = "G85", predicate = "takes_word", object = "Z", page = 81 },
+  { subject = "G86", predicate = "takes_word", object = "Z", page = 81 },
+  { subject = "G87", predicate = "takes_word", object = "Z", page = 82 },
+  { subject = "G89", predicate = "takes_word", object = "Z", page = 83 },
+  { subject = "G170", predicate = "takes_word", object = "Z", page = 104 },
+  { subject = "G171", qualifier = "circular", predicate = "takes_word", object = "Z", page = 106 },
+  { subject = "G172", predicate = "takes_word", object = "Z", page = 108 },
+  { subject = "G178", predicate = "takes_word", object = "Z", page = 111 },
+]
+check = { kind = "requires_word", triggers = ["G73", "G75", "G77", "G78", "G81", "G82", "G83", "G84", "G85", "G86", "G87", "G89", "G170", "G171", "G172", "G178"], any_of = ["Z"] }
+severity = "warning"
+impact = "will_fail"
+why = "These cycles need the word Z: the absolute depth. The manual's word list marks it as required."
+no_safe_suggestion = "Only the programmer knows the value, so no fix can be suggested safely; add the Z word."
+clean = "G73 Z1.\n"
+fault = "G73 A1.\n"
+
+[[rule]]
+id = "ANILAM-5300M-13"
+predicate = "claims"
+page = 112
+claims = [
+  { subject = "G45", predicate = "takes_word", object = "R", page = 112 },
+  { subject = "G81", predicate = "takes_word", object = "R", page = 78 },
+  { subject = "G82", predicate = "takes_word", object = "R", page = 79 },
+  { subject = "G83", predicate = "takes_word", object = "R", page = 79 },
+  { subject = "G84", predicate = "takes_word", object = "R", page = 80 },
+  { subject = "G85", predicate = "takes_word", object = "R", page = 81 },
+  { subject = "G86", predicate = "takes_word", object = "R", page = 81 },
+  { subject = "G87", predicate = "takes_word", object = "R", page = 82 },
+  { subject = "G89", predicate = "takes_word", object = "R", page = 83 },
+  { subject = "G172", predicate = "takes_word", object = "R", page = 108 },
+]
+check = { kind = "requires_word", triggers = ["G45", "G81", "G82", "G83", "G84", "G85", "G86", "G87", "G89", "G172"], any_of = ["R"] }
+severity = "warning"
+impact = "will_fail"
+why = "These cycles need the word R: the Z start point of the drilling cycles, or the ramp radius or length of the profile cycles, or the return subprogram of G45. The manual's word list marks it as required."
+no_safe_suggestion = "Only the programmer knows the value, so no fix can be suggested safely; add the R word."
+clean = "G45 R1.\n"
+fault = "G45 A1.\n"
+
+[[rule]]
+id = "ANILAM-5300M-14"
+predicate = "claims"
+page = 88
+claims = [
+  { subject = "G73", predicate = "takes_word", object = "I", page = 88 },
+  { subject = "G83", predicate = "takes_word", object = "I", page = 79 },
+  { subject = "G87", predicate = "takes_word", object = "I", page = 82 },
+]
+check = { kind = "requires_word", triggers = ["G73", "G83", "G87"], any_of = ["I"] }
+severity = "warning"
+impact = "will_fail"
+why = "These cycles need the word I: the first or largest step-down. The manual's word list marks it as required."
+no_safe_suggestion = "Only the programmer knows the value, so no fix can be suggested safely; add the I word."
+clean = "G73 I1.\n"
+fault = "G73 A1.\n"
+
+[[rule]]
+id = "ANILAM-5300M-15"
+predicate = "claims"
+page = 82
+claims = [
+  { subject = "G87", predicate = "takes_word", object = "J", page = 82 },
+]
+check = { kind = "requires_word", triggers = ["G87"], any_of = ["J"] }
+severity = "warning"
+impact = "will_fail"
+why = "G87 needs the word J: the amount that each peck is smaller than the one before. The manual's word list marks it as required."
+no_safe_suggestion = "Only the programmer knows the value, so no fix can be suggested safely; add the J word."
+clean = "G87 J1.\n"
+fault = "G87 A1.\n"
+
+[[rule]]
+id = "ANILAM-5300M-16"
+predicate = "claims"
+page = 124
+claims = [
+  { subject = "G49", predicate = "takes_word", object = "K", page = 124 },
+  { subject = "G87", predicate = "takes_word", object = "K", page = 82 },
+]
+check = { kind = "requires_word", triggers = ["G49", "G87"], any_of = ["K"] }
+severity = "warning"
+impact = "will_fail"
+why = "These cycles need the word K: the smallest peck, or the arrival radius of G49. The manual's word list marks it as required."
+no_safe_suggestion = "Only the programmer knows the value, so no fix can be suggested safely; add the K word."
+clean = "G49 K1.\n"
+fault = "G49 A1.\n"
+
+[[rule]]
+id = "ANILAM-5300M-17"
+predicate = "claims"
+page = 112
+claims = [
+  { subject = "G45", predicate = "takes_word", object = "A", page = 112 },
+  { subject = "G49", predicate = "takes_word", object = "A", page = 124 },
+  { subject = "G73", predicate = "takes_word", object = "A", page = 88 },
+  { subject = "G79", predicate = "takes_word", object = "A", page = 85 },
+  { subject = "G171", qualifier = "circular", predicate = "takes_word", object = "A", page = 106 },
+]
+check = { kind = "requires_word", triggers = ["G45", "G49", "G73", "G79", "G171"], any_of = ["A"] }
+severity = "warning"
+impact = "will_fail"
+why = "These cycles need the word A: the first angle of G45 and G79, the included angle of G49, the corner radius of G73, the inside or outside choice of G171. The manual's word list marks it as required."
+no_safe_suggestion = "Only the programmer knows the value, so no fix can be suggested safely; add the A word."
+clean = "G45 A1.\n"
+fault = "G45 B1.\n"
+
+[[rule]]
+id = "ANILAM-5300M-18"
+predicate = "claims"
+page = 112
+claims = [
+  { subject = "G45", predicate = "takes_word", object = "B", page = 112 },
+  { subject = "G49", predicate = "takes_word", object = "B", page = 124 },
+  { subject = "G179", predicate = "takes_word", object = "B", page = 86 },
+]
+check = { kind = "requires_word", triggers = ["G45", "G49", "G179"], any_of = ["B"] }
+severity = "warning"
+impact = "will_fail"
+why = "These cycles need the word B: the end angle of G45, the start radius of G49, the number of holes in X of G179. The manual's word list marks it as required."
+no_safe_suggestion = "Only the programmer knows the value, so no fix can be suggested safely; add the B word."
+clean = "G45 B90.\n"
+fault = "G45 A1.\n"
+
+[[rule]]
+id = "ANILAM-5300M-19"
+predicate = "claims"
+page = 112
+claims = [
+  { subject = "G45", predicate = "takes_word", object = "C", page = 112 },
+  { subject = "G49", predicate = "takes_word", object = "C", page = 124 },
+]
+check = { kind = "requires_word", triggers = ["G45", "G49"], any_of = ["C"] }
+severity = "warning"
+impact = "will_fail"
+why = "These cycles need the word C: the number of repeats of G45, the number of passes of G49. The manual's word list marks it as required."
+no_safe_suggestion = "Only the programmer knows the value, so no fix can be suggested safely; add the C word."
+clean = "G45 C1.\n"
+fault = "G45 A1.\n"
+
+[[rule]]
+id = "ANILAM-5300M-20"
+predicate = "claims"
+page = 92
+claims = [
+  { subject = "G76", predicate = "takes_word", object = "D", page = 92 },
+  { subject = "G77", predicate = "takes_word", object = "D", page = 94 },
+  { subject = "G79", predicate = "takes_word", object = "D", page = 85 },
+  { subject = "G82", predicate = "takes_word", object = "D", page = 79 },
+  { subject = "G89", predicate = "takes_word", object = "D", page = 83 },
+  { subject = "G171", qualifier = "circular", predicate = "takes_word", object = "D", page = 106 },
+]
+check = { kind = "requires_word", triggers = ["G76", "G77", "G79", "G82", "G89", "G171"], any_of = ["D"] }
+severity = "warning"
+impact = "will_fail"
+why = "These cycles need the word D: the diameter of the circle or hole, or the dwell of G82 and G89. The manual's word list marks it as required."
+no_safe_suggestion = "Only the programmer knows the value, so no fix can be suggested safely; add the D word."
+clean = "G76 D1.\n"
+fault = "G76 A1.\n"
+
+[[rule]]
+id = "ANILAM-5300M-21"
+predicate = "claims"
+page = 88
+claims = [
+  { subject = "G73", predicate = "takes_word", object = "E", page = 88 },
+  { subject = "G179", predicate = "takes_word", object = "E", page = 86 },
+]
+check = { kind = "requires_word", triggers = ["G73", "G179"], any_of = ["E"] }
+severity = "warning"
+impact = "will_fail"
+why = "These cycles need the word E: the draft angle of G73, the number of holes in Y of G179. The manual's word list marks it as required."
+no_safe_suggestion = "Only the programmer knows the value, so no fix can be suggested safely; add the E word."
+clean = "G73 E1.\n"
+fault = "G73 A1.\n"
+
+[[rule]]
+id = "ANILAM-5300M-22"
+predicate = "claims"
+page = 112
+claims = [
+  { subject = "G45", predicate = "takes_word", object = "F", page = 112 },
+]
+check = { kind = "requires_word", triggers = ["G45"], any_of = ["F"] }
+severity = "warning"
+impact = "will_fail"
+why = "G45 needs the word F: the subprogram that G45 calls on the way forward. The manual's word list marks it as required."
+no_safe_suggestion = "Only the programmer knows the value, so no fix can be suggested safely; add the F word."
+clean = "G45 F1.\n"
+fault = "G45 A1.\n"
+
+[[rule]]
+id = "ANILAM-5300M-23"
+predicate = "claims"
+page = 88
+claims = [
+  { subject = "G73", predicate = "takes_word", object = "H", page = 88 },
+  { subject = "G75", predicate = "takes_word", object = "H", page = 90 },
+  { subject = "G77", predicate = "takes_word", object = "H", page = 94 },
+  { subject = "G79", predicate = "takes_word", object = "H", page = 85 },
+  { subject = "G170", predicate = "takes_word", object = "H", page = 103 },
+  { subject = "G171", qualifier = "circular", predicate = "takes_word", object = "H", page = 106 },
+  { subject = "G178", predicate = "takes_word", object = "H", page = 111 },
+]
+check = { kind = "requires_word", triggers = ["G73", "G75", "G77", "G79", "G170", "G171", "G178"], any_of = ["H"] }
+severity = "warning"
+impact = "will_fail"
+why = "These cycles need the word H: the Z height where the cycle starts, or the number of holes of G79. The manual's word list marks it as required."
+no_safe_suggestion = "Only the programmer knows the value, so no fix can be suggested safely; add the H word."
+clean = "G73 H1.\n"
+fault = "G73 A1.\n"
+
+[[rule]]
+id = "ANILAM-5300M-24"
+predicate = "claims"
+page = 108
+claims = [
+  { subject = "G172", predicate = "takes_word", object = "M", page = 108 },
+]
+check = { kind = "requires_word", triggers = ["G172"], any_of = ["M"] }
+severity = "warning"
+impact = "will_fail"
+why = "G172 needs the word M: the length of the finished rectangle. The manual's word list marks it as required."
+no_safe_suggestion = "Only the programmer knows the value, so no fix can be suggested safely; add the M word."
+clean = "G172 M1.\n"
+fault = "G172 A1.\n"
+
+[[rule]]
+id = "ANILAM-5300M-25"
+predicate = "claims"
+page = 64
+claims = [
+  { subject = "G65", predicate = "takes_word", object = "P", page = 64 },
+  { subject = "G66", predicate = "takes_word", object = "P", page = 64 },
+]
+check = { kind = "requires_word", triggers = ["G65", "G66"], any_of = ["P"] }
+severity = "warning"
+impact = "will_fail"
+why = "These cycles need the word P: the number of the macro to call. The manual's word list marks it as required."
+no_safe_suggestion = "Only the programmer knows the value, so no fix can be suggested safely; add the P word."
+clean = "G65 P1.\n"
+fault = "G65 A1.\n"
+
+[[rule]]
+id = "ANILAM-5300M-26"
+predicate = "claims"
+page = 90
+claims = [
+  { subject = "G75", predicate = "takes_word", object = "U", page = 90 },
+]
+check = { kind = "requires_word", triggers = ["G75"], any_of = ["U"] }
+severity = "warning"
+impact = "will_fail"
+why = "G75 needs the word U: the inner corner radius of the frame. The manual's word list marks it as required."
+no_safe_suggestion = "Only the programmer knows the value, so no fix can be suggested safely; add the U word."
+clean = "G75 U1.\n"
+fault = "G75 A1.\n"
+
+[[rule]]
+id = "ANILAM-5300M-27"
+predicate = "claims"
+page = 90
+claims = [
+  { subject = "G75", predicate = "takes_word", object = "W", page = 90 },
+  { subject = "G169", predicate = "takes_word", object = "W", page = 99 },
+  { subject = "G172", predicate = "takes_word", object = "W", page = 108 },
+]
+check = { kind = "requires_word", triggers = ["G75", "G169", "G172"], any_of = ["W"] }
+severity = "warning"
+impact = "will_fail"
+why = "These cycles need the word W: the frame or rectangle width, or the subprogram with the pocket shape (G169). The manual's word list marks it as required."
+no_safe_suggestion = "Only the programmer knows the value, so no fix can be suggested safely; add the W word."
+clean = "G75 W1.\n"
+fault = "G75 A1.\n"
+
+[[rule]]
+id = "ANILAM-5300M-28"
+predicate = "claims"
+page = 88
+claims = [
+  { subject = "G73", predicate = "takes_word", object = "X", page = 88 },
+  { subject = "G75", predicate = "takes_word", object = "X", page = 90 },
+  { subject = "G78", predicate = "takes_word", object = "X", page = 96 },
+  { subject = "G170", predicate = "takes_word", object = "X", page = 103 },
+  { subject = "G178", predicate = "takes_word", object = "X", page = 110 },
+]
+check = { kind = "requires_word", triggers = ["G73", "G75", "G78", "G170", "G178"], any_of = ["X"] }
+severity = "warning"
+impact = "will_fail"
+why = "These cycles need the word X: the length along X. The manual's word list marks it as required."
+no_safe_suggestion = "Only the programmer knows the value, so no fix can be suggested safely; add the X word."
+clean = "G73 X1.\n"
+fault = "G73 A1.\n"
+
+[[rule]]
+id = "ANILAM-5300M-29"
+predicate = "claims"
+page = 88
+claims = [
+  { subject = "G73", predicate = "takes_word", object = "Y", page = 88 },
+  { subject = "G75", predicate = "takes_word", object = "Y", page = 90 },
+  { subject = "G78", predicate = "takes_word", object = "Y", page = 96 },
+  { subject = "G170", predicate = "takes_word", object = "Y", page = 103 },
+  { subject = "G178", predicate = "takes_word", object = "Y", page = 110 },
+]
+check = { kind = "requires_word", triggers = ["G73", "G75", "G78", "G170", "G178"], any_of = ["Y"] }
+severity = "warning"
+impact = "will_fail"
+why = "These cycles need the word Y: the width along Y. The manual's word list marks it as required."
+no_safe_suggestion = "Only the programmer knows the value, so no fix can be suggested safely; add the Y word."
+clean = "G73 Y1.\n"
+fault = "G73 A1.\n"

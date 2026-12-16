@@ -1,0 +1,202 @@
+# Spec for the generated rule file rules/generated/emco-winnc-emcotronic-mc.toml (CamCraftLabs#545).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+#
+# A rule is an error when its claim says that the word is required, that the codes
+# cannot share a block, or that an alarm follows. The group rules are warnings: the
+# last function of a group takes effect (p. 35). The address ranges are warnings:
+# no claim names the reaction.
+
+control = "emco-winnc-emcotronic-mc"
+title = "EMCO WinNC EMCOTRONIC M2 milling (generated from ncfacts)"
+
+[docs]
+"EMCO WinNC EMCOTRONIC M2 Software description, Ref.No. EN 1800" = "EMCO WinNC EMCOTRONIC M2 manual EN1800"
+
+# Groups 2 and 15 are left out: the data has one code of each (G94 and G50).
+[[rule]]
+id = "EMCO-WINNC-EMCOTRONIC-MC-01"
+predicate = "in_modal_group"
+page = 51
+groups = ["3", "5", "6", "7", "8", "9", "12"]
+severity = "warning"
+impact = "will_fail"
+why = "Two G codes of one group in a block contradict each other (for example G54 and G55). The manual says the last one of the group takes effect (p. 35), so the block may not do what you meant."
+suggest = [
+  { fix = "Keep only the code you mean in this block.", trade_off = "The other code must stand in another block if you need it." },
+]
+clean = "G54\nG55\n"
+fault = "G54 G55\n"
+
+[[rule]]
+id = "EMCO-WINNC-EMCOTRONIC-MC-02"
+predicate = "claims"
+page = 52
+claims = [
+  { subject = "M3", predicate = "in_modal_group", object = "0", page = 52 },
+  { subject = "M4", predicate = "in_modal_group", object = "0", page = 52 },
+  { subject = "M5", predicate = "in_modal_group", object = "0", page = 52 },
+  { subject = "M0", predicate = "in_modal_group", object = "2", page = 52 },
+  { subject = "M1", predicate = "in_modal_group", object = "2", page = 52 },
+  { subject = "M17", predicate = "in_modal_group", object = "2", page = 52 },
+  { subject = "M30", predicate = "in_modal_group", object = "2", page = 52 },
+  { subject = "M8", predicate = "in_modal_group", object = "3", page = 52 },
+  { subject = "M9", predicate = "in_modal_group", object = "3", page = 52 },
+  { subject = "M71", predicate = "in_modal_group", object = "7", page = 52 },
+  { subject = "M72", predicate = "in_modal_group", object = "7", page = 52 },
+  { subject = "M90", predicate = "in_modal_group", object = "10", page = 52 },
+  { subject = "M91", predicate = "in_modal_group", object = "10", page = 52 },
+  { subject = "M92", predicate = "in_modal_group", object = "10", page = 52 },
+  { subject = "M93", predicate = "in_modal_group", object = "10", page = 52 },
+]
+check = { kind = "same_group", groups = [["M3", "M4", "M5"], ["M0", "M1", "M17", "M30"], ["M8", "M9"], ["M71", "M72"], ["M90", "M91", "M92", "M93"]] }
+severity = "warning"
+impact = "will_fail"
+why = "Two M codes of one group in a block contradict each other (for example M3 and M4). The manual says the last one of the group takes effect (p. 35), so the block may not do what you meant."
+suggest = [
+  { fix = "Keep only the code you mean in this block.", trade_off = "The other code must stand in another block if you need it." },
+]
+clean = "M3 S1000\nM5\n"
+fault = "M3 M5\n"
+
+# The data has no such claim for G03, so G03 is not in the rule.
+[[rule]]
+id = "EMCO-WINNC-EMCOTRONIC-MC-03"
+predicate = "claims"
+page = 56
+claims = [
+  { subject = "G01", predicate = "requires_word", object = "F", page = 56 },
+  { subject = "G02", predicate = "requires_word", object = "F", page = 58 },
+]
+check = { kind = "requires_word", triggers = ["G01", "G02"], when = "motion", any_of = ["F"], scope = "modal" }
+impact = "will_fail"
+why = "G01 and G02 need a feed rate in their block or in an earlier one."
+no_safe_suggestion = "Only the programmer knows the feed rate, so no fix can be suggested safely; add the F word."
+clean = "G01 X10. F100\nX20.\n"
+fault = "G01 X10.\n"
+
+[[rule]]
+id = "EMCO-WINNC-EMCOTRONIC-MC-04"
+predicate = "claims"
+page = 81
+claims = [
+  { subject = "G92", predicate = "conflicts_with", object = "G59 in same block", page = 81 },
+  { subject = "G59", predicate = "same_block", object = "cannot share block with G92", page = 47 },
+]
+check = { kind = "same_group", groups = [["G59", "G92"]] }
+impact = "will_fail"
+why = "G59 may not stand in the block of G92: G92 writes zero offset 5, and G59 in a later block turns it on."
+suggest = [
+  { fix = "Program G59 in the block after G92.", trade_off = "One more block." },
+]
+clean = "G92 X10. Y10.\nG59\n"
+fault = "G92 G59 X10. Y10.\n"
+
+# The claim names M90 and its note says M90 to M93; M91 to M93 are named by their group claims.
+[[rule]]
+id = "EMCO-WINNC-EMCOTRONIC-MC-05"
+predicate = "claims"
+page = 88
+claims = [
+  { subject = "M90", predicate = "conflicts_with", object = "G02, G03, G41, G42", page = 88 },
+  { subject = "M91", predicate = "in_modal_group", object = "10", page = 52 },
+  { subject = "M92", predicate = "in_modal_group", object = "10", page = 52 },
+  { subject = "M93", predicate = "in_modal_group", object = "10", page = 52 },
+]
+check = { kind = "same_group", groups = [["M90", "G02"], ["M90", "G03"], ["M91", "G02"], ["M91", "G03"], ["M92", "G02"], ["M92", "G03"], ["M93", "G02"], ["M93", "G03"]] }
+impact = "will_fail"
+why = "The mirror codes M90 to M93 cannot stand in the block of an arc G02 or G03."
+suggest = [
+  { fix = "Move the mirror code to a block before the arc.", trade_off = "One more block." },
+]
+clean = "M91\nG02 X20. Y10. I0. J10. F100\n"
+fault = "M91 G02 X20. Y10. I0. J10. F100\n"
+
+[[rule]]
+id = "EMCO-WINNC-EMCOTRONIC-MC-06"
+predicate = "claims"
+page = 88
+claims = [
+  { subject = "M90", predicate = "same_block", object = "G40 must be active", page = 88 },
+  { subject = "M90", predicate = "conflicts_with", object = "G02, G03, G41, G42", page = 88 },
+  { subject = "M91", predicate = "in_modal_group", object = "10", page = 52 },
+  { subject = "M92", predicate = "in_modal_group", object = "10", page = 52 },
+  { subject = "M93", predicate = "in_modal_group", object = "10", page = 52 },
+]
+check = { kind = "forbidden_while", codes = ["M90", "M91", "M92", "M93"], state = "cutter_comp", same_block = true }
+impact = "will_fail"
+why = "The mirror function may be called or cancelled only while G40 is active."
+suggest = [
+  { fix = "Program G40 in an earlier block.", trade_off = "The tool leaves the compensated path before this block." },
+]
+clean = "G41 X10.\nG40 X0.\nM91\n"
+fault = "G41 X10.\nM91\n"
+
+# W is the incremental Z (p. 56), so it counts as a Z target. A target in X or Y is not flagged.
+[[rule]]
+id = "EMCO-WINNC-EMCOTRONIC-MC-07"
+predicate = "claims"
+page = 101
+claims = [
+  { subject = "G87", predicate = "requires_word", object = "target point in Z only", page = 101 },
+  { subject = "G88", predicate = "requires_word", object = "target point in Z only", page = 101 },
+  { subject = "G01", predicate = "takes_word", object = "U, V, W", page = 56 },
+]
+check = { kind = "requires_word", triggers = ["G87", "G88"], any_of = ["Z", "W"] }
+impact = "will_fail"
+why = "The cycles G87 and G88 need their target in Z. Without it, or with a target in another axis, an alarm follows."
+no_safe_suggestion = "Only the programmer knows the depth, so no fix can be suggested safely; add the Z or W word."
+clean = "G87 Z-10. F100\n"
+fault = "G87 F100\n"
+
+[[rule]]
+id = "EMCO-WINNC-EMCOTRONIC-MC-08"
+predicate = "claims"
+page = 37
+claims = [
+  { subject = "F", predicate = "limit", object = "4 digits, no decimal point, no sign", page = 37 },
+]
+check = { kind = "word_range", word = "F", min = 0, max = 9999, integer = true }
+severity = "warning"
+impact = "will_fail"
+why = "The feed has at most four digits, without a decimal point or a sign."
+suggest = [
+  { fix = "Use a value in the range.", trade_off = "The program text that refers to it must change too." },
+]
+clean = "G01 X10. F9999\n"
+fault = "G01 X10. F100.5\n"
+
+[[rule]]
+id = "EMCO-WINNC-EMCOTRONIC-MC-09"
+predicate = "claims"
+page = 37
+claims = [
+  { subject = "N", predicate = "limit", object = "4 digits, no decimal point, no sign", page = 37 },
+  { subject = "N", predicate = "limit", object = "N0000 to N9999", page = 33 },
+]
+check = { kind = "word_range", word = "N", min = 0, max = 9999, integer = true }
+severity = "warning"
+impact = "will_fail"
+why = "Block numbers run from N0000 to N9999."
+suggest = [
+  { fix = "Use a value in the range.", trade_off = "The program text that refers to it must change too." },
+]
+clean = "N9999 G00 X1.\n"
+fault = "N10000 G00 X1.\n"
+
+[[rule]]
+id = "EMCO-WINNC-EMCOTRONIC-MC-10"
+predicate = "claims"
+page = 40
+claims = [
+  { subject = "T", predicate = "limit", object = "4-digit number", page = 40 },
+]
+check = { kind = "word_range", word = "T", min = 0, max = 9999, integer = true }
+severity = "warning"
+impact = "will_fail"
+why = "T has four digits: two for the tool station and two for the correction number."
+suggest = [
+  { fix = "Use a value in the range.", trade_off = "The program text that refers to it must change too." },
+]
+clean = "T0101\n"
+fault = "T10101\n"

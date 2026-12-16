@@ -1,0 +1,300 @@
+# Spec for the generated rule file rules/generated/emco-winnc-fanuc31i-tb.toml (CamCraftLabs#545).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+#
+# A rule is an error when its claim says that the codes cannot meet. It is a warning
+# when only the note of the claim says that a word is required or that a code stands
+# in its own block. The cycle rules read the ManualGuide i cycle blocks (G1020 to G1673).
+
+control = "emco-winnc-fanuc31i-tb"
+title = "EMCO WinNC for FANUC 31i turning (generated from ncfacts)"
+
+[docs]
+"EMCO WinNC for Fanuc 31i Turn Software description, Ref.No. EN 1847" = "EMCO WinNC FANUC 31i turn manual EN1847"
+
+[[rule]]
+id = "EMCO-WINNC-FANUC31I-TB-01"
+predicate = "claims"
+page = 334
+claims = [
+  { subject = "G12.1", predicate = "conflicts_with", object = "G41 or G42 active", page = 334 },
+  { subject = "G13.1", predicate = "conflicts_with", object = "G41 or G42 active", page = 334 },
+]
+check = { kind = "forbidden_while", codes = ["G12.1", "G13.1"], state = "cutter_comp" }
+impact = "will_fail"
+why = "Polar interpolation G12.1 cannot be started or ended (G13.1) while cutter radius compensation is active."
+suggest = [
+  { fix = "Program G40 in an earlier block.", trade_off = "The tool leaves the compensated path before this block." },
+]
+clean = "G42 X20.\nG40 X30.\nG12.1\n"
+fault = "G42 X20.\nG12.1\n"
+
+# G40 may stand alone one block ahead of the G00 or G01 (p. 342), so only the same block is checked.
+[[rule]]
+id = "EMCO-WINNC-FANUC31I-TB-02"
+predicate = "claims"
+page = 342
+claims = [
+  { subject = "G40", predicate = "same_block", object = "G00 or G01", page = 342 },
+  { subject = "G40", predicate = "note", object = "Requires linear movement", page = 342 },
+  { subject = "G02", predicate = "is_a", object = "circular interpolation clockwise", page = 329 },
+  { subject = "G03", predicate = "is_a", object = "circular interpolation counterclockwise", page = 329 },
+]
+check = { kind = "same_group", groups = [["G40", "G02"], ["G40", "G03"]] }
+impact = "will_fail"
+why = "Compensation is cancelled in a straight move: G40 does not go with G02 or G03."
+suggest = [
+  { fix = "Switch compensation in a G00 or G01 block.", trade_off = "The path needs a straight lead-in or lead-out move." },
+]
+clean = "G42 G01 X20. F0.2\nG02 X30. Z-5. R5.\nG40 G01 X40.\n"
+fault = "G40 G02 X30. Z-5. R5.\n"
+
+# Only the same block is checked: the check state does not know which side is active.
+[[rule]]
+id = "EMCO-WINNC-FANUC31I-TB-03"
+predicate = "claims"
+page = 342
+claims = [
+  { subject = "G41", predicate = "conflicts_with", object = "G42", page = 342 },
+]
+check = { kind = "same_group", groups = [["G41", "G42"]] }
+impact = "will_fail"
+why = "G41 and G42 cannot follow each other directly; G40 must stand between them."
+suggest = [
+  { fix = "Keep only the code you mean in this block.", trade_off = "The other code must stand in another block if you need it." },
+]
+clean = "G41 G01 X20. F0.2\nG40 G00 X30.\nG42\n"
+fault = "G41 G42 G01 X20. F0.2\n"
+
+[[rule]]
+id = "EMCO-WINNC-FANUC31I-TB-04"
+predicate = "claims"
+page = 344
+claims = [
+  { subject = "G53", predicate = "conflicts_with", object = "T0", page = 344 },
+]
+check = { kind = "same_group", groups = [["G53", "T0"]] }
+impact = "will_fail"
+why = "The tool offset cancel T0 may not stand in the block of G53."
+suggest = [
+  { fix = "Program T0 in the block before G53.", trade_off = "One more block." },
+]
+clean = "T0\nG53 X0. Z0.\n"
+fault = "G53 X0. Z0. T0\n"
+
+# The check reads the other G codes of the block; other words are not flagged.
+[[rule]]
+id = "EMCO-WINNC-FANUC31I-TB-05"
+predicate = "claims"
+page = 330
+claims = [
+  { subject = "G7.1", predicate = "note", object = "separate blocks required", page = 330 },
+]
+check = { kind = "only_g_code", codes = ["G7.1"] }
+severity = "warning"
+impact = "will_fail"
+why = "Cylindrical interpolation G7.1 is turned on and off in a block of its own."
+suggest = [
+  { fix = "Move the other G codes to a block of their own.", trade_off = "One more block." },
+]
+clean = "G7.1 C20.\nG01 C30. F100.\n"
+fault = "G7.1 C20. G01 F100.\n"
+
+# The words that the cycle pages mark as required. One rule for each word, because `any_of` is met by
+# one word of its list. Only the words that set a feed, a depth or a distance have a rule.
+[[rule]]
+id = "EMCO-WINNC-FANUC31I-TB-06"
+predicate = "claims"
+page = 222
+claims = [
+  { subject = "G1020", predicate = "takes_word", object = "F", page = 222 },
+  { subject = "G1021", predicate = "takes_word", object = "F", page = 224 },
+  { subject = "G1025", qualifier = "engraving", predicate = "takes_word", object = "F", page = 274 },
+  { subject = "G1040", predicate = "takes_word", object = "F", page = 262 },
+  { subject = "G1041", predicate = "takes_word", object = "F", page = 266 },
+  { subject = "G1042", predicate = "takes_word", object = "F", page = 268 },
+  { subject = "G1043", qualifier = "chamfer", predicate = "takes_word", object = "F", page = 270 },
+  { subject = "G1060", predicate = "takes_word", object = "F", page = 228 },
+  { subject = "G1061", predicate = "takes_word", object = "F", page = 234 },
+  { subject = "G1065", predicate = "takes_word", object = "F", page = 246 },
+  { subject = "G1066", predicate = "takes_word", object = "F", page = 248 },
+  { subject = "G1067", predicate = "takes_word", object = "F", page = 250 },
+  { subject = "G1069", predicate = "takes_word", object = "F", page = 254 },
+  { subject = "G1070", predicate = "takes_word", object = "F", page = 256 },
+  { subject = "G1100", qualifier = "lathe", predicate = "takes_word", object = "F", page = 166 },
+  { subject = "G1120", predicate = "takes_word", object = "F", page = 98 },
+  { subject = "G1122", qualifier = "face-rough", predicate = "takes_word", object = "F", page = 106 },
+  { subject = "G1123", predicate = "takes_word", object = "F", page = 110 },
+  { subject = "G1124", predicate = "takes_word", object = "F", page = 112 },
+  { subject = "G1132", predicate = "takes_word", object = "F", page = 140 },
+  { subject = "G1133", predicate = "takes_word", object = "F", page = 142 },
+  { subject = "G1134", predicate = "takes_word", object = "F", page = 144 },
+  { subject = "G1151", predicate = "takes_word", object = "F", page = 126 },
+]
+check = { kind = "requires_word", triggers = ["G1020", "G1021", "G1025", "G1040", "G1041", "G1042", "G1043", "G1060", "G1061", "G1065", "G1066", "G1067", "G1069", "G1070", "G1100", "G1120", "G1122", "G1123", "G1124", "G1132", "G1133", "G1134", "G1151"], any_of = ["F"] }
+severity = "warning"
+impact = "will_fail"
+why = "These cycles need the word F: the cutting feed rate. The manual's word list marks it as required."
+no_safe_suggestion = "Only the programmer knows the value, so no fix can be suggested safely; add the F word."
+clean = "G1020 F1.\n"
+fault = "G1020 A1.\n"
+
+[[rule]]
+id = "EMCO-WINNC-FANUC31I-TB-07"
+predicate = "claims"
+page = 222
+claims = [
+  { subject = "G1020", predicate = "takes_word", object = "E", page = 222 },
+  { subject = "G1021", predicate = "takes_word", object = "E", page = 224 },
+  { subject = "G1025", qualifier = "engraving", predicate = "takes_word", object = "E", page = 274 },
+  { subject = "G1040", predicate = "takes_word", object = "E", page = 262 },
+  { subject = "G1041", predicate = "takes_word", object = "E", page = 266 },
+  { subject = "G1042", predicate = "takes_word", object = "E", page = 268 },
+  { subject = "G1043", qualifier = "chamfer", predicate = "takes_word", object = "E", page = 270 },
+  { subject = "G1060", predicate = "takes_word", object = "E", page = 228 },
+  { subject = "G1061", predicate = "takes_word", object = "E", page = 234 },
+  { subject = "G1065", predicate = "takes_word", object = "E", page = 246 },
+  { subject = "G1066", predicate = "takes_word", object = "E", page = 248 },
+  { subject = "G1067", predicate = "takes_word", object = "E", page = 250 },
+  { subject = "G1069", predicate = "takes_word", object = "E", page = 254 },
+  { subject = "G1070", predicate = "takes_word", object = "E", page = 256 },
+  { subject = "G1120", predicate = "takes_word", object = "E", page = 98 },
+  { subject = "G1122", qualifier = "face-rough", predicate = "takes_word", object = "E", page = 106 },
+  { subject = "G1151", predicate = "takes_word", object = "E", page = 126 },
+]
+check = { kind = "requires_word", triggers = ["G1020", "G1021", "G1025", "G1040", "G1041", "G1042", "G1043", "G1060", "G1061", "G1065", "G1066", "G1067", "G1069", "G1070", "G1120", "G1122", "G1151"], any_of = ["E"] }
+severity = "warning"
+impact = "will_fail"
+why = "These cycles need the word E: the feed rate for the depth. The manual's word list marks it as required."
+no_safe_suggestion = "Only the programmer knows the value, so no fix can be suggested safely; add the E word."
+clean = "G1020 E1.\n"
+fault = "G1020 A1.\n"
+
+# V is a C position in the contour blocks G1520 to G1522 and the hole blocks; those are in the rule below.
+[[rule]]
+id = "EMCO-WINNC-FANUC31I-TB-08"
+predicate = "claims"
+page = 262
+claims = [
+  { subject = "G1040", predicate = "takes_word", object = "V", page = 262 },
+  { subject = "G1041", predicate = "takes_word", object = "V", page = 266 },
+  { subject = "G1042", predicate = "takes_word", object = "V", page = 268 },
+  { subject = "G1060", predicate = "takes_word", object = "V", page = 228 },
+  { subject = "G1061", predicate = "takes_word", object = "V", page = 234 },
+  { subject = "G1065", predicate = "takes_word", object = "V", page = 246 },
+  { subject = "G1066", predicate = "takes_word", object = "V", page = 248 },
+  { subject = "G1069", predicate = "takes_word", object = "V", page = 254 },
+  { subject = "G1070", predicate = "takes_word", object = "V", page = 256 },
+]
+check = { kind = "requires_word", triggers = ["G1040", "G1041", "G1042", "G1060", "G1061", "G1065", "G1066", "G1069", "G1070"], any_of = ["V"] }
+severity = "warning"
+impact = "will_fail"
+why = "These cycles need the word V: the full-cut feed rate of the milling cycles. The manual's word list marks it as required."
+no_safe_suggestion = "Only the programmer knows the value, so no fix can be suggested safely; add the V word."
+clean = "G1040 V1.\n"
+fault = "G1040 A1.\n"
+
+[[rule]]
+id = "EMCO-WINNC-FANUC31I-TB-09"
+predicate = "claims"
+page = 284
+claims = [
+  { subject = "G1520", predicate = "takes_word", object = "V", page = 284 },
+  { subject = "G1521", predicate = "takes_word", object = "V", page = 287 },
+  { subject = "G1522", predicate = "takes_word", object = "V", page = 288 },
+  { subject = "G1573", predicate = "takes_word", object = "V", page = 279 },
+  { subject = "G1574", predicate = "takes_word", object = "V", page = 280 },
+  { subject = "G1673", predicate = "takes_word", object = "V", page = 282 },
+]
+check = { kind = "requires_word", triggers = ["G1520", "G1521", "G1522", "G1573", "G1574", "G1673"], any_of = ["V"] }
+severity = "warning"
+impact = "will_fail"
+why = "These cycles need the word V: the C position of the contour centre or of the first hole. The manual's word list marks it as required."
+no_safe_suggestion = "Only the programmer knows the value, so no fix can be suggested safely; add the V word."
+clean = "G1520 V1.\n"
+fault = "G1520 A1.\n"
+
+[[rule]]
+id = "EMCO-WINNC-FANUC31I-TB-10"
+predicate = "claims"
+page = 222
+claims = [
+  { subject = "G1020", predicate = "takes_word", object = "L", page = 222 },
+  { subject = "G1021", predicate = "takes_word", object = "L", page = 224 },
+  { subject = "G1040", predicate = "takes_word", object = "L", page = 262 },
+  { subject = "G1041", predicate = "takes_word", object = "L", page = 266 },
+  { subject = "G1060", predicate = "takes_word", object = "L", page = 228 },
+  { subject = "G1061", predicate = "takes_word", object = "L", page = 234 },
+  { subject = "G1065", predicate = "takes_word", object = "L", page = 246 },
+  { subject = "G1069", predicate = "takes_word", object = "L", page = 254 },
+  { subject = "G1100", qualifier = "lathe", predicate = "takes_word", object = "L", page = 166 },
+  { subject = "G1120", predicate = "takes_word", object = "L", page = 99 },
+  { subject = "G1122", qualifier = "face-rough", predicate = "takes_word", object = "L", page = 107 },
+  { subject = "G1123", predicate = "takes_word", object = "L", page = 111 },
+  { subject = "G1124", predicate = "takes_word", object = "L", page = 112 },
+  { subject = "G1140", qualifier = "threading", predicate = "takes_word", object = "L", page = 157 },
+  { subject = "G1151", predicate = "takes_word", object = "L", page = 127 },
+  { subject = "G1470", predicate = "takes_word", object = "L", page = 186 },
+  { subject = "G1520", predicate = "takes_word", object = "L", page = 286 },
+  { subject = "G1521", predicate = "takes_word", object = "L", page = 287 },
+  { subject = "G1522", predicate = "takes_word", object = "L", page = 288 },
+]
+check = { kind = "requires_word", triggers = ["G1020", "G1021", "G1040", "G1041", "G1060", "G1061", "G1065", "G1069", "G1100", "G1120", "G1122", "G1123", "G1124", "G1140", "G1151", "G1470", "G1520", "G1521", "G1522"], any_of = ["L"] }
+severity = "warning"
+impact = "will_fail"
+why = "These cycles need the word L: the step-over of the milling cycles, the depth of the bore or the contour, or the clearance of the turning cycles. The manual's word list marks it as required."
+no_safe_suggestion = "Only the programmer knows the value, so no fix can be suggested safely; add the L word."
+clean = "G1020 L1.\n"
+fault = "G1020 A1.\n"
+
+# B of the threading cycle G1140 chooses a direction, so it is left out.
+[[rule]]
+id = "EMCO-WINNC-FANUC31I-TB-11"
+predicate = "claims"
+page = 275
+claims = [
+  { subject = "G1025", qualifier = "engraving", predicate = "takes_word", object = "B", page = 275 },
+  { subject = "G1040", predicate = "takes_word", object = "B", page = 263 },
+  { subject = "G1041", predicate = "takes_word", object = "B", page = 267 },
+  { subject = "G1100", qualifier = "lathe", predicate = "takes_word", object = "B", page = 166 },
+  { subject = "G1520", predicate = "takes_word", object = "B", page = 284 },
+  { subject = "G1521", predicate = "takes_word", object = "B", page = 287 },
+  { subject = "G1522", predicate = "takes_word", object = "B", page = 288 },
+  { subject = "G1572", predicate = "takes_word", object = "B", page = 278 },
+  { subject = "G1573", predicate = "takes_word", object = "B", page = 279 },
+  { subject = "G1574", predicate = "takes_word", object = "B", page = 280 },
+  { subject = "G1672", predicate = "takes_word", object = "B", page = 281 },
+  { subject = "G1673", predicate = "takes_word", object = "B", page = 282 },
+]
+check = { kind = "requires_word", triggers = ["G1025", "G1040", "G1041", "G1100", "G1520", "G1521", "G1522", "G1572", "G1573", "G1574", "G1672", "G1673"], any_of = ["B"] }
+severity = "warning"
+impact = "will_fail"
+why = "These cycles need the word B: the position of the part surface, or the safety distance to the pocket wall. The manual's word list marks it as required."
+no_safe_suggestion = "Only the programmer knows the value, so no fix can be suggested safely; add the B word."
+clean = "G1025 B1.\n"
+fault = "G1025 A1.\n"
+
+[[rule]]
+id = "EMCO-WINNC-FANUC31I-TB-12"
+predicate = "claims"
+page = 263
+claims = [
+  { subject = "G1040", predicate = "takes_word", object = "C", page = 263 },
+  { subject = "G1041", predicate = "takes_word", object = "C", page = 267 },
+  { subject = "G1042", predicate = "takes_word", object = "C", page = 269 },
+  { subject = "G1060", predicate = "takes_word", object = "C", page = 229 },
+  { subject = "G1061", predicate = "takes_word", object = "C", page = 235 },
+  { subject = "G1065", predicate = "takes_word", object = "C", page = 247 },
+  { subject = "G1066", predicate = "takes_word", object = "C", page = 249 },
+  { subject = "G1069", predicate = "takes_word", object = "C", page = 255 },
+  { subject = "G1070", predicate = "takes_word", object = "C", page = 257 },
+  { subject = "G1100", qualifier = "lathe", predicate = "takes_word", object = "C", page = 166 },
+  { subject = "G1101", predicate = "takes_word", object = "C", page = 168 },
+]
+check = { kind = "requires_word", triggers = ["G1040", "G1041", "G1042", "G1060", "G1061", "G1065", "G1066", "G1069", "G1070", "G1100", "G1101"], any_of = ["C"] }
+severity = "warning"
+impact = "will_fail"
+why = "These cycles need the word C: the clearance between the part surface and the start point. The manual's word list marks it as required."
+no_safe_suggestion = "Only the programmer knows the value, so no fix can be suggested safely; add the C word."
+clean = "G1040 C1.\n"
+fault = "G1040 A1.\n"
