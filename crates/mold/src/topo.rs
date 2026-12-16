@@ -75,10 +75,65 @@ pub fn is_concave(a: &Face, b: &Face, mid: V) -> bool {
     }
 }
 
+/// The centre of the sphere that every mesh point of `f` lies on (within 1e-3 mm), by least
+/// squares on `2 c.p + k = p.p`; None when the face is not a piece of a sphere.
+fn sphere_centre(f: &Face) -> Option<V> {
+    let first = *f.vertices.first()?;
+    // Rows of the normal equations, with points taken from the first one (better conditioned).
+    let mut m = [[0.0f64; 5]; 4];
+    for v in &f.vertices {
+        let q = sub(*v, first);
+        let row = [2.0 * q[0], 2.0 * q[1], 2.0 * q[2], 1.0, dot(q, q)];
+        for i in 0..4 {
+            for j in 0..5 {
+                m[i][j] += row[i] * row[j];
+            }
+        }
+    }
+    for c in 0..4 {
+        let best = (c..4).max_by(|a, b| m[*a][c].abs().total_cmp(&m[*b][c].abs()))?;
+        m.swap(c, best);
+        // Points in one plane (or too few) name no sphere.
+        if m[c][c].abs() < 1e-9 {
+            return None;
+        }
+        let pivot = m[c];
+        for (r, row) in m.iter_mut().enumerate() {
+            if r != c {
+                let k = row[c] / pivot[c];
+                for (x, p) in row.iter_mut().zip(pivot) {
+                    *x -= k * p;
+                }
+            }
+        }
+    }
+    let q = [m[0][4] / m[0][0], m[1][4] / m[1][1], m[2][4] / m[2][2]];
+    let centre = add(first, q);
+    let radius = len(sub(first, centre));
+    f.vertices
+        .iter()
+        .all(|v| (len(sub(*v, centre)) - radius).abs() < 1e-3)
+        .then_some(centre)
+}
+
 /// The outward normal of `f` at its point `p`. A cylinder's own normal, along the radius: its
 /// nearest triangle leans by up to half a mesh step, which made the tangent rounding of an inside
-/// corner look sharp (CamCraftLabs#428). Any other face: the normal of the nearest triangle.
+/// corner look sharp (CamCraftLabs#428). The same for a sphere, the patch where three roundings
+/// meet (CamCraftLabs#565), with its centre from the mesh points. Any other face: the normal of
+/// the nearest triangle.
 fn normal_at(f: &Face, p: V) -> Option<V> {
+    if !matches!(f.kind.as_str(), "plane" | "cylinder" | "cone" | "torus")
+        && let Some(c) = sphere_centre(f)
+        && let Some((_, mesh)) = near(f, p)
+    {
+        let out = unit(sub(p, c));
+        // The mesh says which side is outward.
+        return Some(if dot(out, mesh) < 0.0 {
+            scale(out, -1.0)
+        } else {
+            out
+        });
+    }
     if let ("cylinder", Some(a), Some(o), Some(concave)) =
         (f.kind.as_str(), f.axis, f.origin, f.concave)
     {
