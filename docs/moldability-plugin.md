@@ -155,12 +155,12 @@ no score and no "fix applied" picture to take. Save PNGs at most 1600 pixels wid
 set is 1400 wide), with no account name, private file or path in view; crop the install pictures to
 their dialog.
 
-Then, in one pull request, add the seven files and this text to
-`release/solidcraft-moldability/repo/README.md`. The tests
+The seven files and this text are in `release/solidcraft-moldability/repo/`. For a retake, replace
+them in one pull request. The tests
 (`release/solidcraft-machinability/test_publish_plugins.py`) refuse a part of the set, a picture
 that the README does not show, and one without alt text.
 
-Before `## Install`:
+In the README, before `## Install`:
 
 ```markdown
 ![A part checked in SolidCraft: the count and the findings, most serious first](docs/images/05-checked-count-and-findings.png)
@@ -184,7 +184,7 @@ Under steps 2 and 3 of `## Install`:
 The pictures reach the plugin's repository with the next `publish.py --plugin moldability` run. That
 run needs a version newer than the published one.
 
-Check list for the desk session (tick each in the pull request that adds the pictures):
+Check list for a retake (tick each in the pull request that replaces the pictures):
 
 - [ ] Plugin installed from the `v0.1.0` release, not from a local build.
 - [ ] Seven PNGs, the names of the table, each at most 1600 pixels wide.

@@ -78,9 +78,8 @@ fn the_repository_holds_only_the_release_files() {
         // repo_files.py checks each one (test_readme.py).
         list.retain(|f| !(f.starts_with("docs/install/") && f.ends_with(".png")));
         list.sort();
-        // LICENSE is added from this repository's own by make-repo.sh, and
-        // solidcraft-workshop.json by publish.py from the package (CamCraftLabs#558):
-        // the template holds neither.
+        // The template holds no LICENSE (make-repo.sh copies ours) and no
+        // solidcraft-workshop.json (publish.py makes it, CamCraftLabs#558).
         let mut expected: Vec<&str> = vec![
             ".github/workflows/release.yml",
             "CHANGELOG.md",
@@ -88,11 +87,8 @@ fn the_repository_holds_only_the_release_files() {
             "ci/install-tools.sh",
             "source.toml",
         ];
-        // CamCraftLabs#222: the machinability template also ships the README's
-        // screenshots and the issue forms; repo_files.py allows the same set
-        // and asks every plugin repository only for the core files.
-        // CamCraftLabs#558: docs/cover.png is its Workshop cover, and the workshop-*
-        // pictures its Workshop gallery (workshop.py GALLERY).
+        // Machinability also ships README screenshots and issue forms (#222), and
+        // its Workshop cover and gallery (#558); repo_files.py allows the same set.
         if id == "machinability" {
             expected.extend_from_slice(&[
                 ".github/ISSUE_TEMPLATE/bug.yml",
