@@ -70,16 +70,15 @@ HAND = {
 }
 
 
-def sample(plugin_id, tag, cover=False):
+def sample(plugin_id, tag, pictures=()):
     """The manifest of a release of `plugin_id` at `tag`, from a plugin.json of that version."""
     plugin_json = dict(PLUGIN_JSON[plugin_id], version=tag.lstrip("v"))
-    return workshop.build(plugin_id, plugin_json, tag, f"{plugin_id}-{tag.lstrip('v')}.zip", cover)
+    return workshop.build(plugin_id, plugin_json, tag, f"{plugin_id}-{tag.lstrip('v')}.zip", pictures)
 
 
 def add_to(repo, plugin_id="machinability", tag="v1.0.0"):
-    """The Workshop file that a release writes into `repo`, with the cover when the repo has it."""
-    cover = os.path.isfile(os.path.join(repo, workshop.COVER))
-    workshop.write(repo, sample(plugin_id, tag, cover))
+    """The Workshop file that a release writes into `repo`, with the pictures the repo has."""
+    workshop.write(repo, sample(plugin_id, tag, workshop.pictures_in(repo, plugin_id)))
 
 
 class Generated(unittest.TestCase):
@@ -88,10 +87,17 @@ class Generated(unittest.TestCase):
             self.assertEqual(workshop.render(sample(plugin_id, tag)), HAND[plugin_id], plugin_id)
 
     def test_the_cover_is_a_second_file_entry_after_the_package(self):
-        manifest = sample("machinability", "v0.2.2", cover=True)
+        manifest = sample("machinability", "v0.2.2", [workshop.COVER])
         self.assertEqual(manifest["files"], [{"asset": "machinability-0.2.2.zip", "role": "package"},
                                              {"path": "docs/cover.png", "role": "image"}])
         self.assertIn('    { "path": "docs/cover.png", "role": "image" }\n  ]', workshop.render(manifest))
+
+    def test_the_gallery_follows_the_cover_in_its_order(self):
+        manifest = sample("moldability", "v0.1.1", [workshop.COVER, *workshop.GALLERY["moldability"]])
+        self.assertEqual([e.get("path") for e in manifest["files"]],
+                         [None, workshop.COVER, *workshop.GALLERY["moldability"]])
+        self.assertEqual({e["role"] for e in manifest["files"][1:]}, {"image"})
+        self.assertEqual(workshop.check(manifest, "v0.1.1"), [])
 
     def test_the_version_is_the_tag_and_the_minimum_is_the_hosts(self):
         plugin_json = dict(PLUGIN_JSON["moldability"], min_host_version="0.70.1")
@@ -221,7 +227,7 @@ class InARepository(unittest.TestCase):
             workshop.check_repo(self.repo)
 
     def test_a_listed_picture_must_be_in_the_repository_and_the_right_size(self):
-        workshop.write(self.repo, sample("machinability", "v1.0.0", cover=True))
+        workshop.write(self.repo, sample("machinability", "v1.0.0", [workshop.COVER]))
         with self.assertRaisesRegex(SystemExit, "docs/cover.png is listed .* not in the repository"):
             workshop.check_repo(self.repo, "v1.0.0")
         os.makedirs(os.path.join(self.repo, "docs"))
@@ -236,6 +242,21 @@ class InARepository(unittest.TestCase):
         with open(path, "wb") as f:
             f.write(png_header(1200, 901))
         with self.assertRaisesRegex(SystemExit, "1200 x 900 PNG"):
+            workshop.check_repo(self.repo, "v1.0.0")
+
+    def test_only_the_pictures_the_repository_has_are_listed_each_1200_by_900(self):
+        gallery = workshop.GALLERY["machinability"]
+        os.makedirs(os.path.join(self.repo, "docs/images"))
+        for rel in (workshop.COVER, gallery[1]):
+            with open(os.path.join(self.repo, rel), "wb") as f:
+                f.write(png_header(1200, 900))
+        self.assertEqual(workshop.pictures_in(self.repo, "machinability"), [workshop.COVER, gallery[1]])
+        add_to(self.repo)
+        self.assertEqual(workshop.check_repo(self.repo, "v1.0.0")["files"][1:],
+                         [{"path": workshop.COVER, "role": "image"}, {"path": gallery[1], "role": "image"}])
+        with open(os.path.join(self.repo, gallery[1]), "wb") as f:
+            f.write(png_header(1600, 1312))
+        with self.assertRaisesRegex(SystemExit, f"{gallery[1]} must be a 1200 x 900 PNG"):
             workshop.check_repo(self.repo, "v1.0.0")
 
     def test_the_version_must_be_the_tag(self):
@@ -280,6 +301,16 @@ class Template(unittest.TestCase):
     def test_the_machinability_cover_is_a_1200_by_900_png(self):
         path = os.path.join(HERE, "repo", workshop.COVER)
         self.assertEqual(workshop.png_size(path), workshop.COVER_SIZE)
+
+    def test_each_template_ships_its_cover_and_whole_gallery_at_1200_by_900(self):
+        import repo_files
+
+        for plugin_id, folder in (("machinability", "solidcraft-machinability"), ("moldability", "solidcraft-moldability")):
+            repo = os.path.join(HERE, "..", folder, "repo")
+            self.assertEqual(workshop.pictures_in(repo, plugin_id), [workshop.COVER, *workshop.GALLERY[plugin_id]])
+            for rel in workshop.pictures_in(repo, plugin_id):
+                self.assertIn(rel, repo_files.EXTRAS[plugin_id], rel)
+                self.assertEqual(workshop.png_size(os.path.join(repo, rel)), workshop.COVER_SIZE, rel)
 
     def test_the_cover_ships_only_where_the_template_has_it(self):
         import repo_files

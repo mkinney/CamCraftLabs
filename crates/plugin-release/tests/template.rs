@@ -91,7 +91,8 @@ fn the_repository_holds_only_the_release_files() {
         // CamCraftLabs#222: the machinability template also ships the README's
         // screenshots and the issue forms; repo_files.py allows the same set
         // and asks every plugin repository only for the core files.
-        // CamCraftLabs#558: docs/cover.png is its Workshop cover.
+        // CamCraftLabs#558: docs/cover.png is its Workshop cover, and the workshop-*
+        // pictures its Workshop gallery (workshop.py GALLERY).
         if id == "machinability" {
             expected.extend_from_slice(&[
                 ".github/ISSUE_TEMPLATE/bug.yml",
@@ -104,6 +105,9 @@ fn the_repository_holds_only_the_release_files() {
                 "docs/images/06-findings-marked-on-model.png",
                 "docs/images/07-apply-fix-result.png",
                 "docs/images/08-clean-part-no-problems.png",
+                "docs/images/workshop-05-rated-score-and-findings.png",
+                "docs/images/workshop-07-apply-fix-result.png",
+                "docs/images/workshop-08-clean-part-no-problems.png",
             ]);
         }
         // CamCraftLabs#431: the moldability README's screenshots, all or none

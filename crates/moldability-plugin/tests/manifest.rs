@@ -28,8 +28,9 @@ fn the_plugin_is_moldability_released_from_its_own_repository() {
     assert_eq!(UPDATES_REPO, "mkinney/solidcraft-moldability");
     assert_eq!(m["version"], env!("CARGO_PKG_VERSION"));
     assert_eq!(m["runtime"]["module"], "moldability.wasm");
-    // The first release is v0.1.0 (CamCraftLabs#371): the tag must be the manifest's version.
-    assert_eq!(env!("CARGO_PKG_VERSION"), "0.1.0");
+    // The first release was v0.1.0 (CamCraftLabs#371); the next is v0.1.1, with the README's
+    // pictures and the Workshop cover. The tag must be the manifest's version.
+    assert_eq!(env!("CARGO_PKG_VERSION"), "0.1.1");
     // plugin-release refuses a min_host_version below 0.49.0.
     let v: Vec<u32> = MIN_HOST_VERSION
         .split('.')

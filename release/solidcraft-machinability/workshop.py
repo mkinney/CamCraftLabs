@@ -40,6 +40,18 @@ GROUP = re.compile(r"commands:[A-Za-z0-9_.-]+")
 # The cover of a card is the first picture; the file is the template's docs/cover.png, 1200 x 900.
 COVER = "docs/cover.png"
 COVER_SIZE = (1200, 900)
+# The gallery after the cover, in the order the Workshop shows it: 1200 x 900 PNGs of the reviewed
+# template, each listed when the template ships it. Machinability's are crops of its README pictures
+# below SolidCraft's top bar (no logo); moldability's are its README pictures of the panel.
+GALLERY = {
+    "machinability": ("docs/images/workshop-05-rated-score-and-findings.png",
+                      "docs/images/workshop-07-apply-fix-result.png",
+                      "docs/images/workshop-08-clean-part-no-problems.png"),
+    "moldability": ("docs/images/07-undercut-marked-on-model.png",
+                    "docs/images/06-draft-marked-on-model.png",
+                    "docs/images/08-thin-wall-marked-on-model.png",
+                    "docs/images/09-clean-part-no-problems.png"),
+}
 
 # What the Workshop shows for each plugin: the values of the first listings (owner commits 4a66fe4 and
 # 3ea625e in the plugin repositories), which are what a release keeps.
@@ -80,15 +92,20 @@ def permissions_of(plugin_json):
     return list(dict.fromkeys(out))
 
 
-def build(plugin_id, plugin_json, tag, asset, cover=False):
+def pictures_in(repo, plugin_id):
+    """The Workshop pictures a repository holds, in their order: the cover, then the gallery."""
+    return [rel for rel in (COVER, *GALLERY.get(plugin_id, ())) if os.path.isfile(os.path.join(repo, rel))]
+
+
+def build(plugin_id, plugin_json, tag, asset, pictures=()):
     """The manifest dictionary of one release. `plugin_json` is the package's manifest (from the
-    release zip), `asset` the zip's name on the release, `cover` whether COVER ships in the repository."""
+    release zip), `asset` the zip's name on the release, `pictures` the repository's Workshop
+    pictures (pictures_in), listed after the package: the first is the cover."""
     meta = META.get(plugin_id)
     if meta is None:
         raise SystemExit(f"no Workshop listing text for plugin {plugin_id!r}: add it to META in workshop.py")
     files = [{"asset": asset, "role": "package"}]
-    if cover:
-        files.append({"path": COVER, "role": "image"})
+    files += [{"path": rel, "role": "image"} for rel in pictures]
     return {
         "schema": 1,
         "id": plugin_id,
@@ -208,8 +225,8 @@ def check_files(files, present):
 
 def check_repo(repo, tag=None):
     """The file in a repository folder: it parses, follows the rules, and every `path` it lists is
-    there (the Workshop reads it at the tag, so a missing picture would refuse the version); the
-    cover is a 1200 x 900 PNG."""
+    there (the Workshop reads it at the tag, so a missing picture would refuse the version); each
+    listed picture is a 1200 x 900 PNG."""
     path = os.path.join(repo, FILE)
     try:
         with open(path, encoding="utf-8") as f:
@@ -221,8 +238,9 @@ def check_repo(repo, tag=None):
         rel = entry.get("path") if isinstance(entry, dict) else None
         if isinstance(rel, str) and not os.path.isfile(os.path.join(repo, rel)):
             bad.append(f"{rel} is listed in {FILE} but is not in the repository")
-        if rel == COVER and os.path.isfile(os.path.join(repo, rel)) and png_size(os.path.join(repo, rel)) != COVER_SIZE:
-            bad.append(f"{COVER} must be a {COVER_SIZE[0]} x {COVER_SIZE[1]} PNG")
+        if (isinstance(rel, str) and entry.get("role") == "image" and os.path.isfile(os.path.join(repo, rel))
+                and png_size(os.path.join(repo, rel)) != COVER_SIZE):
+            bad.append(f"{rel} must be a {COVER_SIZE[0]} x {COVER_SIZE[1]} PNG")
     if bad:
         raise SystemExit(f"{FILE} breaks the Workshop's rules: " + "; ".join(bad))
     return manifest
@@ -270,10 +288,10 @@ def plugin_json_of(zip_path):
 
 def write_for(repo, plugin_id, zip_path, asset, tag):
     """Writes the file for one release from the plugin.json inside the release zip: the files of the
-    repository are replaced by the reviewed ones, so it is made again for each release. The cover is
-    listed when the reviewed template ships it."""
+    repository are replaced by the reviewed ones, so it is made again for each release. The cover and
+    the gallery are listed when the reviewed template ships them."""
     plugin_json = plugin_json_of(zip_path)
-    write(repo, build(plugin_id, plugin_json, tag, asset, os.path.isfile(os.path.join(repo, COVER))))
+    write(repo, build(plugin_id, plugin_json, tag, asset, pictures_in(repo, plugin_id)))
 
 
 def main(argv):

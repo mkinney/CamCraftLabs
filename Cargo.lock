@@ -1463,7 +1463,7 @@ dependencies = [
 
 [[package]]
 name = "machinability-plugin"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "machinability",
  "machinability-web",
@@ -1567,7 +1567,7 @@ dependencies = [
 
 [[package]]
 name = "moldability-plugin"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "findings",
  "machinability",
