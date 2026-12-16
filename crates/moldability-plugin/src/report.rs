@@ -13,12 +13,19 @@ use std::collections::BTreeMap;
 
 /// The most faces one finding's row selects (and names in its id).
 pub const MAX_ROW_FACES: usize = 32;
-/// The most panel rows of a finding's "what" sentence; the reply has the whole text.
-pub const WHAT_ROWS: usize = 3;
-/// The most panel rows of a finding's first fix.
-pub const FIX_ROWS: usize = 2;
-/// The panel's title.
-pub const PANEL_TITLE: &str = "Moldability";
+/// The most panel rows of a finding's "what", "where" and first fix sentences. A sentence of
+/// usual length is shown whole (CamCraftLabs#564); the limit only stops a list of hundreds of
+/// faces from filling the panel. The reply has the whole text.
+pub const SENTENCE_ROWS: usize = 8;
+/// The panel's title. SolidCraft's header puts the plugin's name before it, so it is not the
+/// name again (CamCraftLabs#564).
+pub const PANEL_TITLE: &str = "Check results";
+/// The rows of a status drawn over the panel without clearing it (a click, the listener): each
+/// such status fills them all, so none leaves a row of a longer one before it.
+pub const LATER_STATUS_ROWS: usize = 2;
+/// The status after a click on a finding.
+pub const CLICKED: &str =
+    "Selected the faces of the finding. Click another one, or press Check again.";
 /// The row id of the "no problems" sentence, which names no faces.
 pub const NONE_ROW: &str = "none|";
 /// The panel's height when SolidCraft first docks it, in points (the machinability panel's
@@ -160,44 +167,85 @@ fn process_of(c: &mold::Check) -> String {
 }
 
 /// The summary lines under the status: the process and material, the pull and parting plane,
-/// the part, and the count of problems by severity.
+/// the part, and the count of problems, one severity to a row.
 pub fn summary_lines(c: &mold::Check, bodies: &[String], faces: usize) -> Vec<String> {
     let wall = c.nominal_wall.map_or("no wall measured".to_string(), |t| {
         format!("nominal wall {} mm", panel::mm(t))
     });
-    let mut by: BTreeMap<String, usize> = BTreeMap::new();
-    for f in &c.report.findings {
-        *by.entry(severity(f)).or_insert(0) += 1;
-    }
-    let count = if c.report.findings.is_empty() {
-        "No problems found.".to_string()
-    } else {
-        let parts: Vec<String> = ["unsafe", "will_fail", "costly", "note"]
-            .iter()
-            .filter_map(|s| {
-                by.get(*s)
-                    .map(|n| format!("{n} {}", panel::severity_word(s)))
-            })
-            .collect();
-        format!(
-            "{} findings: {}.",
-            c.report.findings.len(),
-            parts.join(", ")
-        )
+    let part = match bodies {
+        [one] => one.clone(),
+        many => format!("{} bodies", many.len()),
     };
-    let sentences = [
-        format!("{}, {}.", process_of(c), c.material),
+    let mut sentences = vec![
+        format!("Process {}, material {}.", process_of(c), c.material),
         format!(
             "Pull {}, parting plane at {} mm.",
             c.pull_label,
             panel::mm(c.parting)
         ),
-        format!("{}: {faces} faces, {wall}.", bodies.join(", ")),
-        count,
+        format!("{part}: {faces} faces, {wall}."),
     ];
+    let mut by: BTreeMap<String, usize> = BTreeMap::new();
+    for f in &c.report.findings {
+        *by.entry(severity(f)).or_insert(0) += 1;
+    }
+    match c.report.findings.len() {
+        0 => sentences.push("No problems found.".to_string()),
+        n => {
+            let noun = if n == 1 { "finding" } else { "findings" };
+            sentences.push(format!("{n} {noun}:"));
+            sentences.extend(
+                ["unsafe", "will_fail", "costly", "note"]
+                    .iter()
+                    .filter_map(|s| {
+                        by.get(*s)
+                            .map(|n| format!("{n} {}.", panel::severity_word(s)))
+                    }),
+            );
+        }
+    }
     sentences
         .iter()
-        .flat_map(|t| panel::rows_of(t, 2))
+        .flat_map(|t| panel::wrap(t, WIDTH))
+        .collect()
+}
+
+/// The status rows of the summary table: `sentences`, each from the start of a row, and no
+/// empty row (CamCraftLabs#564). A check clears the panel first, so its status takes only the
+/// rows it needs; a status drawn later is [`later_status`].
+pub fn status(sentences: &[&str]) -> Vec<(String, Cell)> {
+    status_rows(
+        sentences
+            .iter()
+            .flat_map(|t| panel::wrap(t, WIDTH))
+            .collect(),
+    )
+}
+
+/// A status drawn over the panel without clearing it (`show`, the `design.changed` listener):
+/// `text` on one row when it fits, else each sentence from the start of a row, then empty rows
+/// up to [`LATER_STATUS_ROWS`], so it replaces every row of the status before it.
+pub fn later_status(text: &str) -> Vec<(String, Cell)> {
+    let mut lines = panel::wrap(text, WIDTH);
+    if lines.len() > 1 {
+        lines = text
+            .split_inclusive(". ")
+            .flat_map(|s| panel::wrap(s.trim(), WIDTH))
+            .collect();
+    }
+    lines.truncate(LATER_STATUS_ROWS);
+    lines.resize(LATER_STATUS_ROWS, String::new());
+    status_rows(lines)
+}
+
+fn status_rows(lines: Vec<String>) -> Vec<(String, Cell)> {
+    lines
+        .iter()
+        .enumerate()
+        .flat_map(|(i, t)| {
+            let k = panel::STATUS_ROW + i;
+            cell_row("summary", k, &format!("summary{k}"), t)
+        })
         .collect()
 }
 
@@ -208,8 +256,18 @@ fn cell_row(bind: &str, k: usize, id: &str, text: &str) -> [(String, Cell); 2] {
     ]
 }
 
-/// The text rows of each finding with their row ids: the severity and what (at most
-/// [`WHAT_ROWS`]), where, and the first fix (at most [`FIX_ROWS`]).
+/// `text` as a sentence, in the rows it needs (at most [`SENTENCE_ROWS`]).
+fn sentence(text: &str) -> Vec<String> {
+    let end = if text.ends_with(['.', '!', '?']) {
+        ""
+    } else {
+        "."
+    };
+    panel::rows_of(&format!("{text}{end}"), SENTENCE_ROWS)
+}
+
+/// The text rows of each finding with their row ids: the severity and what, where, and the
+/// first fix, each a sentence that starts its own row.
 pub fn finding_rows(c: &mold::Check, rows: &[Row]) -> Vec<(String, String)> {
     if c.report.findings.is_empty() {
         let text = "No problems found for this process, material and pull.";
@@ -229,17 +287,20 @@ pub fn finding_rows(c: &mold::Check, rows: &[Row]) -> Vec<(String, String)> {
             panel::severity_word(&severity(f)),
             f.what
         );
-        let mut lines = panel::rows_of(&head, WHAT_ROWS);
+        let mut lines = sentence(&head);
         let place = rows
             .get(n)
             .filter(|r| !r.faces.is_empty())
             .map(|r| r.faces.join(", "))
             .or_else(|| f.location.detail.clone());
         if let Some(p) = place {
-            lines.extend(panel::rows_of(&format!("Where: {p}"), 1));
+            lines.extend(sentence(&format!("Where: {p}")));
         }
         if let Some(s) = f.suggestions.first() {
-            lines.extend(panel::rows_of(&format!("Fix: {}", s.fix), FIX_ROWS));
+            // A draft fix ends with the step's JSON, which is for a script or an agent: the
+            // reply has it.
+            let fix = s.fix.split("; SolidCraft step:").next().unwrap_or(&s.fix);
+            lines.extend(sentence(&format!("Fix: {fix}")));
         }
         for (k, t) in lines.into_iter().enumerate() {
             let row = if k == 0 {
@@ -260,7 +321,7 @@ pub fn cells(
     bodies: &[String],
     faces: usize,
 ) -> Vec<(String, Cell)> {
-    let mut out = panel::status(CHECKED);
+    let mut out = status(&[CHECKED]);
     out.extend(panel::rating_rows(&summary_lines(c, bodies, faces)));
     for (k, (id, text)) in finding_rows(c, rows).iter().enumerate() {
         out.extend(cell_row("findings", k, id, text));
@@ -271,7 +332,7 @@ pub fn cells(
 /// The panel after a check that did not finish: no rows of an old check; the status says so,
 /// and the list says what went wrong and what to do.
 pub fn failed_cells(problem: &str, todo: &str) -> Vec<(String, Cell)> {
-    let mut out = panel::status("Not checked: the check did not finish.");
+    let mut out = status(&["Not checked: the check did not finish."]);
     let lines: Vec<String> = [problem, todo]
         .iter()
         .flat_map(|t| panel::wrap(t, WIDTH))
@@ -293,7 +354,7 @@ pub const LAYOUT: [Widget; 4] = [
     Widget::Toolbar(&TOP_BUTTONS),
     Widget::Table {
         bind: "/summary",
-        label: "Moldability",
+        label: "Summary",
         on_select: None,
     },
     Widget::Table {

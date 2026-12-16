@@ -59,8 +59,9 @@ fn draw(cells: Vec<(String, Cell)>) -> Result<(), PluginError> {
     ui::show_panel(PANEL, true)
 }
 
+/// A status over the check's rows (a click, the listener): it fills every status row.
 fn status(text: &str) -> Result<(), PluginError> {
-    ui::set_data(PANEL, &to_wit(machinability_plugin::panel::status(text)))
+    ui::set_data(PANEL, &to_wit(crate::report::later_status(text)))
 }
 
 /// A line in SolidCraft's plugin log, cut to the length SolidCraft takes.
@@ -207,12 +208,11 @@ fn show(params: &Value) -> Result<Value, PluginError> {
     let args = crate::select_params(row, &bodies()?).map_err(|e| invalid("row", e))?;
     let reply = run("select.set", &args)?;
     run("view.fit", &json!({}))?;
-    let text = "Selected the faces of the finding. Click another one, or press Check again.";
-    status(text)?;
+    status(crate::report::CLICKED)?;
     // The record follows the design the click was on (the same shape, perhaps reopened), so
     // that the listener keeps this status.
     if last.is_some() {
-        keep(Last::new(&now, shape, text))?;
+        keep(Last::new(&now, shape, crate::report::CLICKED))?;
     }
     Ok(json!({ "selected": reply.get("selected").cloned().unwrap_or(Value::Null) }))
 }
