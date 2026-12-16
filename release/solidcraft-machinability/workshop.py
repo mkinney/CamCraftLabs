@@ -5,12 +5,19 @@ branch. publish.py replaces the repository's files with the reviewed ones, so th
 for each release, from the package's own plugin.json, and not kept by hand: a release that dropped it
 would stop the Workshop's updates. `build` makes it, `check` holds it to the rules of the Workshop's
 manifest guide (tangency-labs/workshop-docs, docs/manifest.md: fields, limits, "Unrecognized key"),
-`render` writes it in the layout of that guide's example. Original code.
+`render` writes it in the layout of that guide's example. For a release by hand, from the zip that
+`plugin-release package` made (docs/machinability-plugin-release.md):
+
+    python3 -I workshop.py --repo <plugin repository folder> --zip <release zip> --tag v1.2.3
+
+Original code.
 """
 
+import argparse
 import json
 import os
 import re
+import sys
 import zipfile
 
 FILE = "solidcraft-workshop.json"
@@ -253,13 +260,36 @@ def write(repo, manifest):
         f.write(render(manifest))
 
 
+def plugin_json_of(zip_path):
+    with zipfile.ZipFile(zip_path) as z:
+        try:
+            return json.loads(z.read("plugin.json"))
+        except (KeyError, ValueError) as err:
+            raise SystemExit(f"the zip has no readable plugin.json: {err}") from None
+
+
 def write_for(repo, plugin_id, zip_path, asset, tag):
     """Writes the file for one release from the plugin.json inside the release zip: the files of the
     repository are replaced by the reviewed ones, so it is made again for each release. The cover is
     listed when the reviewed template ships it."""
-    with zipfile.ZipFile(zip_path) as z:
-        try:
-            plugin_json = json.loads(z.read("plugin.json"))
-        except (KeyError, ValueError) as err:
-            raise SystemExit(f"the zip has no readable plugin.json: {err}") from None
+    plugin_json = plugin_json_of(zip_path)
     write(repo, build(plugin_id, plugin_json, tag, asset, os.path.isfile(os.path.join(repo, COVER))))
+
+
+def main(argv):
+    """The file for a release by hand: written into the repository folder, then checked there."""
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("--repo", required=True, help="the plugin repository's folder")
+    p.add_argument("--zip", required=True, help="the release zip that `plugin-release package` made for the tag")
+    p.add_argument("--tag", required=True, help="the release tag, v1.2.3")
+    a = p.parse_args(argv)
+    plugin_json = plugin_json_of(a.zip)
+    if f"v{plugin_json.get('version')}" != a.tag:
+        raise SystemExit(f"the zip is version {plugin_json.get('version')}, not the tag {a.tag}: package it again")
+    write_for(a.repo, plugin_json.get("id"), a.zip, os.path.basename(a.zip), a.tag)
+    check_repo(a.repo, a.tag)
+    print(f"{FILE} written and checked for {a.tag}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

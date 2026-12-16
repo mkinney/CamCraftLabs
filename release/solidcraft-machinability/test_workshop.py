@@ -3,11 +3,14 @@ The expected texts are the files the owner added by hand to the two plugin repos
 4a66fe4 and 3ea625e), so a release keeps them as they are. Original tests.
 """
 
+import contextlib
+import io
 import json
 import os
 import sys
 import tempfile
 import unittest
+import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -241,8 +244,6 @@ class InARepository(unittest.TestCase):
             workshop.check_repo(self.repo, "v1.0.1")
 
     def test_the_file_is_written_from_the_zips_plugin_json(self):
-        import zipfile
-
         zip_path = os.path.join(self.repo, "moldability-0.1.0.zip")
         with zipfile.ZipFile(zip_path, "w") as z:
             z.writestr("plugin.json", json.dumps(PLUGIN_JSON["moldability"]))
@@ -253,6 +254,20 @@ class InARepository(unittest.TestCase):
             z.writestr("other.json", "{}")
         with self.assertRaisesRegex(SystemExit, "no readable plugin.json"):
             workshop.write_for(self.repo, "moldability", zip_path, "moldability-0.1.0.zip", "v0.1.0")
+
+    def test_a_release_by_hand_writes_and_checks_the_file(self):
+        zip_path = os.path.join(self.repo, "moldability-0.1.0.zip")
+        with zipfile.ZipFile(zip_path, "w") as z:
+            z.writestr("plugin.json", json.dumps(PLUGIN_JSON["moldability"]))
+        args = ["--repo", self.repo, "--zip", zip_path, "--tag"]
+        with self.assertRaisesRegex(SystemExit, "version 0.1.0, not the tag v0.1.1"):
+            workshop.main([*args, "v0.1.1"])
+        self.assertFalse(os.path.exists(os.path.join(self.repo, workshop.FILE)))
+        with contextlib.redirect_stdout(io.StringIO()) as said:
+            workshop.main([*args, "v0.1.0"])
+        self.assertIn("written and checked for v0.1.0", said.getvalue())
+        with open(os.path.join(self.repo, workshop.FILE)) as f:
+            self.assertEqual(f.read(), HAND["moldability"])
 
 
 def png_header(width, height):

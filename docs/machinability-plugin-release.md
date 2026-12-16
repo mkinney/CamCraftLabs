@@ -12,7 +12,7 @@ The decision and its reasons: [decisions/222-plugin-release.md](decisions/222-pl
 | `build-package.sh` | `release/solidcraft-machinability/` here | Runs at the released CamCraftLabs commit and calls the plugin crate's `package.sh` to write the package folder |
 | `plugin-release` | `crates/plugin-release` here | `newer`: refuses a tag that is not newer than every published release. `package`: the release zip `machinability-X.Y.Z.zip` from the package folder, refused when the tag is not the manifest's version, `updates.github` is not the release repository, `min_host_version` is below 0.49.0 or the installer's limits are exceeded. `notes`: the changelog section. `check-release --stage draft\|published`: the release read as SolidCraft reads it, before and after it is published |
 | `dry_run.py` | `release/solidcraft-machinability/` here | Install from URL and update from one release to the next, headless, in scratch folders |
-| `publish.py`, `repo_files.py` | `release/solidcraft-machinability/` here | One release end to end: the checks below, then (with `--go`) create or update the repository, push the tag, wait for the workflow, check the release, and run the dry run from the previous release. It can be run again after a stop |
+| `publish.py`, `release_args.py`, `repo_files.py` | `release/solidcraft-machinability/` here | One release end to end: the checks below, then (with `--go`) create or update the repository, push the tag, wait for the workflow, check the release, and run the dry run from the previous release. It can be run again after a stop |
 | `workshop.py` | `release/solidcraft-machinability/` here | Writes `solidcraft-workshop.json` for each release and checks it against the Workshop's rules (CamCraftLabs#558): see "Workshop listing" |
 
 The release workflow, in order: the tagged commit is on the plugin repository's own `main` (first
@@ -105,12 +105,35 @@ section is already there).
 
 The steps by hand, if the script cannot be used:
 
+### The Workshop file by hand
+
+Both lists below need `solidcraft-workshop.json` in the release commit, before the tag: the Workshop
+takes a release only when the file's `version` on the default branch is the new one ("Workshop
+listing"). In a clean CamCraftLabs checkout at the commit that `source.toml` names, with the plugin
+repository beside it, SolidCraft's command line and `wasm-tools` on `PATH`, and the release's tag:
+
+```sh
+tag=v1.0.0
+work=$(mktemp -d)
+sh release/solidcraft-machinability/build-package.sh "$work/package"
+cargo run --locked -p plugin-release -- package --dir "$work/package" --tag "$tag" \
+  --repo mkinney/solidcraft-machinability --out "$work/dist"
+python3 -I release/solidcraft-machinability/workshop.py --repo ../solidcraft-machinability \
+  --zip "$work/dist/machinability-${tag#v}.zip" --tag "$tag"
+```
+
+The last command writes the file from the zip's `plugin.json` and checks it against the Workshop's
+rules; it stops when the zip is not the tag's version. It lists the cover when the repository has
+`docs/cover.png`, so copy that file from `release/solidcraft-machinability/repo/` first if it is
+missing or has changed. The zip is only read: the release workflow builds and publishes its own.
+
 ### First release by hand
 
 1. Create the repository and fill it:
 
    ```sh
    sh release/solidcraft-machinability/make-repo.sh ../solidcraft-machinability
+   # solidcraft-workshop.json: run the commands of "The Workshop file by hand" here, with tag=v1.0.0
    cd ../solidcraft-machinability
    # source.toml: commit = the CamCraftLabs main commit that has the plugin at 1.0.0
    # CHANGELOG.md: add "## [1.0.0]" with the first release's notes
@@ -132,8 +155,11 @@ The steps by hand, if the script cannot be used:
 
 1. In CamCraftLabs, merge the change that raises `version` in the plugin's `plugin.json`.
 2. In the plugin repository, set `commit` in `source.toml` to that merge commit and add the
-   `## [x.y.z]` section to `CHANGELOG.md`; commit.
-3. Push the tag `vx.y.z`.
+   `## [x.y.z]` section to `CHANGELOG.md`.
+3. Write `solidcraft-workshop.json` again with the commands of "The Workshop file by hand", with
+   `tag=vx.y.z`: the old file still has the old `version`, and the Workshop would not list the release.
+4. Commit the changed files and push `main`.
+5. Push the tag `vx.y.z`.
 
 ## Workshop listing
 
@@ -143,7 +169,8 @@ tangency-labs/workshop-docs, and [workshop.solidcraft.io/docs/publishing](https:
 `publish.py` replaces every file of the release repository with the reviewed ones, so a file added
 there by hand would be deleted by the next release and the Workshop would stop updating
 (CamCraftLabs#558). The release therefore **writes the file itself** (`workshop.py`), for both plugins
-(`--plugin moldability` too), and the repository's file is never edited by hand:
+(`--plugin moldability` too), and the repository's file is never edited by hand (a release without
+`publish.py` runs `workshop.py` itself: "The Workshop file by hand"):
 
 | Field | Where it comes from |
 |---|---|

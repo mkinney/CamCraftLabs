@@ -56,6 +56,7 @@ import zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import dry_run  # noqa: E402
+from release_args import bare, check_args, must_be_newer, need_tar_filters, newest  # noqa: E402
 from repo_files import ALLOWED, CORE, EXTRAS, add_notes, has_section, only_allowed, refresh, set_source  # noqa: E402,F401
 from repo_files import files_of as repo_files_of  # noqa: E402,F401
 import plugins  # noqa: E402  (--plugin: machinability by default, or moldability, CamCraftLabs#371)
@@ -78,42 +79,6 @@ class Shell:
 
     def sleep(self, seconds):
         time.sleep(seconds)
-
-
-def bare(tag):
-    return tag[1:] if tag.startswith("v") else tag
-
-
-def need_tar_filters(module=tarfile):
-    # snapshot() extracts with filter="data", which older Pythons do not have.
-    if not hasattr(module, "data_filter"):
-        raise SystemExit("publish.py needs a Python whose tarfile has extraction filters: "
-                         "3.12 or later (or 3.8.17, 3.9.17, 3.10.12, 3.11.4 and later)")
-
-
-def check_args(commit, tag):
-    if not re.fullmatch(r"[0-9a-f]{40}", commit):
-        raise SystemExit(f"--commit must be a full 40-character commit, not {commit!r}")
-    if not re.fullmatch(r"v\d+\.\d+\.\d+", tag):
-        raise SystemExit(f"--tag must be a stable version tag like v1.2.3, not {tag!r}")
-
-
-def version_of(tag):
-    m = re.fullmatch(r"v?(\d+)\.(\d+)\.(\d+)", tag.strip())
-    return tuple(int(x) for x in m.groups()) if m else None
-
-
-def newest(tags):
-    known = [t for t in tags if version_of(t)]
-    return max(known, key=version_of) if known else None
-
-
-def must_be_newer(tag, released):
-    # The same rule as `plugin-release newer` in the release workflow, here so
-    # that a wrong tag is refused before the build.
-    top = newest(released)
-    if top and version_of(top) >= version_of(tag):
-        raise SystemExit(f"{tag} is not newer than the published release {top}: raise the version")
 
 
 def on_main(sh, commit):

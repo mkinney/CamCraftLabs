@@ -116,8 +116,12 @@ text for the Workshop (`summary`, `category`, `tags`) is `META["moldability"]` i
 is how the hand-made listing is now. When the screenshots below are taken, also save the panel on a
 sample part (`data/mold/solidcraft/undercut.step`, the count and the first rows in view) as
 `release/solidcraft-moldability/repo/docs/cover.png`: 1200 x 900 PNG, cropped to the window below
-SolidCraft's top bar (no logo, no account name, no path), and add `workshop.COVER` to
-`EXTRAS["moldability"]` in `repo_files.py`. The release then lists it as the first `image`.
+SolidCraft's top bar (no logo, no account name, no path), and, in the same pull request, add
+`workshop.COVER` to `EXTRAS["moldability"]` in `repo_files.py`. Those two changes are all: the tests
+follow the template, with a cover or without one. They refuse one change without the other
+(`test_workshop.py`), and a cover of another size or a damaged PNG (`test_publish_plugins.py`, which
+runs the release's own check on the template). Run the two test commands of the check list below.
+The release then lists the cover as the first `image`; the README need not show it.
 SolidCraft is opened only from a desk session (see below).
 
 ## README screenshots

@@ -119,6 +119,10 @@ fn the_repository_holds_only_the_release_files() {
                 "docs/images/09-clean-part-no-problems.png",
             ]);
         }
+        // Its Workshop cover, when taken (test_workshop.py: in EXTRAS only if it ships).
+        if id == "moldability" && list.iter().any(|f| f == "docs/cover.png") {
+            expected.push("docs/cover.png");
+        }
         expected.sort();
         assert_eq!(list, expected, "{repo}");
         let make = read("make-repo.sh");
