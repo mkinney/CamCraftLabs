@@ -194,11 +194,14 @@ fn show(params: &Value) -> Result<Value, PluginError> {
     if crate::report::is_info_row(row) {
         return Ok(json!({ "selected": null, "info_row": row }));
     }
-    // Rows of an old shape or of another design may name other faces: nothing is selected.
+    // Rows of another shape may name other faces: nothing is selected.
     let last = last_check()?;
-    let now = token()?;
-    if let Some(why) = last.as_ref().and_then(|l| l.outdated(&now, fingerprint)) {
-        status(why)?;
+    let (now, shape) = (token()?, fingerprint());
+    if last
+        .as_ref()
+        .is_some_and(|l| !l.is_of_shape(shape.as_deref()))
+    {
+        status(stale::STALE)?;
         return Ok(json!({ "selected": null, "stale": true }));
     }
     let args = crate::select_params(row, &bodies()?).map_err(|e| invalid("row", e))?;
@@ -206,10 +209,11 @@ fn show(params: &Value) -> Result<Value, PluginError> {
     run("view.fit", &json!({}))?;
     let text = "Selected the faces of the finding. Click another one, or press Check again.";
     status(text)?;
-    keep(last.map(|l| Last {
-        status: text.into(),
-        ..l
-    }))?;
+    // The record follows the design the click was on (the same shape, perhaps reopened), so
+    // that the listener keeps this status.
+    if last.is_some() {
+        keep(Last::new(&now, shape, text))?;
+    }
     Ok(json!({ "selected": reply.get("selected").cloned().unwrap_or(Value::Null) }))
 }
 

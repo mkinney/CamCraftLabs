@@ -52,7 +52,16 @@ fn another_design_and_a_shape_that_cannot_be_read_are_not_current() {
     let last = Last::new(&token("a", 1), shape(100.0), DONE).unwrap();
     let (_, status) = changed(Some(&last), &token("b", 1), || panic!("not measured"));
     assert_eq!(status.as_deref(), Some(OTHER_DESIGN));
-    assert_eq!(last.outdated(&token("a", 2), || None), Some(STALE));
+    let (_, status) = changed(Some(&last), &token("a", 2), || None);
+    assert_eq!(status.as_deref(), Some(STALE));
+}
+
+#[test]
+fn a_click_needs_the_checked_shape_not_the_same_design_id() {
+    let last = Last::new(&token("a", 1), shape(100.0), DONE).unwrap();
+    assert!(last.is_of_shape(shape(100.0).as_deref()));
+    assert!(!last.is_of_shape(shape(90.0).as_deref()));
+    assert!(!last.is_of_shape(None));
 }
 
 #[test]

@@ -51,10 +51,17 @@ impl Last {
         })
     }
 
+    /// Whether the panel's rows name the faces of a design with the shape `now`: what a click
+    /// on a finding needs. The design's id does not say it: SolidCraft gives a design a new one
+    /// each time it opens it.
+    pub fn is_of_shape(&self, now: Option<&str>) -> bool {
+        matches!((self.fingerprint.as_deref(), now), (Some(a), Some(b)) if a == b)
+    }
+
     /// Why the panel's rows are not of the design `token` names as it is now: the status line
     /// to show, or `None` when they are (or `token` names no design). `fingerprint` is called
     /// only when the token is not the checked one.
-    pub fn outdated(
+    fn outdated(
         &self,
         token: &Value,
         fingerprint: impl FnOnce() -> Option<String>,
