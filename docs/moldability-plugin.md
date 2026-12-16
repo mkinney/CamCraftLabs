@@ -15,6 +15,9 @@ The decisions: [decisions/371-moldability-plugin.md](decisions/371-moldability-p
   the **Moldability** panel: status, settings and nominal wall, then each finding in short rows.
 - A click on any row of a finding (entry `show`) selects and frames its faces. **Check again** checks
   with the saved settings; **Settings** (entry `settings`) opens the dialog again.
+- After each design change the listener (entry `changed`) compares the design's shape with the
+  checked one and the panel says when the check is out of date (`src/stale.rs`,
+  CamCraftLabs#566). A click on a finding then selects nothing.
 - A check from the panel that fails puts the reason and what to do in the panel and ends without
   error (SolidCraft drops the panel updates of a call that fails). A call from a script gets the
   error.
@@ -31,6 +34,7 @@ The decisions: [decisions/371-moldability-plugin.md](decisions/371-moldability-p
 | WIT glue (wasm32 only) | `src/component.rs`, `src/component/panel.rs`; the WIT file is the machinability plugin's |
 | Package folder | `crates/moldability-plugin/package.sh <out>`: the component, `plugin.json`, `tests/` with the cases of `package-tests/` and the designs made from `tools/mold-parts/{clean,draft,undercut,boss}.json` by SolidCraft headless |
 | Install check | `crates/moldability-plugin/ci/install_check.py` |
+| Listener check: fuel, current and out of date | `crates/moldability-plugin/ci/listener_check.py` |
 
 ## Tests
 
