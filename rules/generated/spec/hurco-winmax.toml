@@ -19,6 +19,8 @@ id = "HURCO-WINMAX-01"
 predicate = "in_modal_group"
 groups = ["01", "02", "03", "05", "07", "08", "09", "10", "11", "14", "15", "16", "17", "18", "19"]
 exclude = ["G74", "G75"]
+# A second manual of this control has the same kind of table: only the members of the cited one count.
+same_source = true
 page = 364
 severity = "warning"
 impact = "will_fail"
