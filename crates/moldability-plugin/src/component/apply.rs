@@ -6,7 +6,10 @@
 
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{control, log, ui};
-use super::{bodies, checked, draw, export, invalid, run, say, settings_for, status};
+use super::{
+    Last, bodies, checked, draw, export, fingerprint, invalid, keep, run, say, settings_for,
+    status, token,
+};
 use crate::fix::{self, Kind};
 use crate::options::PANEL;
 use serde_json::{Value, json};
@@ -81,6 +84,8 @@ pub(super) fn fix(params: &Value, kind: Kind) -> Result<Value, PluginError> {
     let text = fix::status(&plan);
     draw(after.cells)?;
     status(&text)?;
+    // The panel now shows the check of the changed design: the listener must not call it stale.
+    keep(Last::new(&token()?, fingerprint(), &text))?;
     say(log::Level::Info, &format!("moldability: {text}"));
     Ok(json!({
         "applied": true,

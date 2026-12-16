@@ -22,6 +22,7 @@ pub mod fix;
 pub mod manifest;
 pub mod options;
 pub mod report;
+pub mod stale;
 
 #[cfg(target_arch = "wasm32")]
 mod component;

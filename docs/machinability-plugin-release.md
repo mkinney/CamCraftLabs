@@ -123,9 +123,9 @@ python3 -I release/solidcraft-machinability/workshop.py --repo ../solidcraft-mac
 ```
 
 The last command writes the file from the zip's `plugin.json` and checks it against the Workshop's
-rules; it stops when the zip is not the tag's version. It lists the cover when the repository has
-`docs/cover.png`, so copy that file from `release/solidcraft-machinability/repo/` first if it is
-missing or has changed. The zip is only read: the release workflow builds and publishes its own.
+rules; it stops when the zip is not the tag's version. It lists the cover and the gallery pictures
+(`docs/cover.png`, `GALLERY` in `workshop.py`) that the repository has, so copy them from
+`release/solidcraft-machinability/repo/` first if they are missing or have changed. The zip is only read: the release workflow builds and publishes its own.
 
 ### First release by hand
 
@@ -180,13 +180,13 @@ there by hand would be deleted by the next release and the Workshop would stop u
 | `licence` | `Apache-2.0` (this repository's LICENSE) |
 | `permissions` | `runtime.permissions`: each `command_groups` entry as `commands:<group>`, a file grant that reads as `files:read` and one that writes as `files:write`, then `clock`, `settings`, `input_folder` when set. A network permission is refused, and so is one with no Workshop name (add its mapping to `workshop.py` first) |
 | `summary`, `category`, `tags` | `META` in `workshop.py`, per plugin: the values of the first listings (commits 4a66fe4 and 3ea625e in the plugin repositories). A change of text is a change of that file here |
-| `files` | the release zip as `package` (`"asset"`: the file the release has, so no path), then the cover as `image` when the template ships `docs/cover.png` |
+| `files` | the release zip as `package` (`"asset"`: the file the release has, so no path), then the cover as `image` when the template ships `docs/cover.png`, then each gallery picture of `GALLERY` in `workshop.py` that the template ships, as `image`, in that order |
 
 The file is in the allowed-file set (`CORE`) and `only_allowed` checks it before anything is
 committed: no key the Workshop does not know (it answers `Unrecognized key`), `tags` up to 10 of
 lowercase letters, digits and dashes (30 characters at most), `summary` one line of 4 to 160
 characters, the version equal to the tag, known permissions and no network, one `package`, every
-listed `path` in the repository, and the cover a 1200 x 900 PNG. It is written in the layout of the
+listed `path` in the repository, and each listed picture a 1200 x 900 PNG. It is written in the layout of the
 guide's example, so the text of the first two hand-made files comes out byte for byte (test:
 `test_workshop.py`).
 
@@ -197,6 +197,17 @@ SolidCraft logo (the top bar is cropped away). Machinability's is made from
 `docs/images/06-findings-marked-on-model.png`: the picture below the ribbon, scaled to 1200 wide,
 on the window's own dark background. The README need not show it. Replace it with a new screenshot
 of the same size when the panel changes.
+
+**Gallery.** The Workshop shows the other `image` entries, in the order listed, as the plugin page's
+gallery. Each is a 1200 x 900 PNG of the template (the Workshop takes 1200 x 900 or larger and crops
+cards to 4:3), with no SolidCraft logo, private part, path or name in view. Machinability's are
+`docs/images/workshop-05-rated-score-and-findings.png`, `workshop-07-apply-fix-result.png` and
+`workshop-08-clean-part-no-problems.png`: the README pictures 05, 07 and 08 from below the top bar
+and ribbon (the 1549 x 1162 pixels from (41, 150)), scaled to 1200 x 900; the README keeps its own
+pictures and need not show these. Moldability's gallery is four of its README pictures, which are
+1200 x 900 already ([moldability-plugin.md](moldability-plugin.md)). A new picture is a file in the
+template, its name in `GALLERY` and in `EXTRAS` (`repo_files.py`), and in the list of
+`crates/plugin-release/tests/template.rs`.
 
 The file is read at the tag, so it ships in the release commit. The Workshop then lists the new
 version by itself (about every 30 minutes, from the latest release); `version` in the file on `main`

@@ -42,7 +42,7 @@ pub const RIBBON_LABEL: &str = "Moldability";
 /// Each entry's human name and what it does, in manifest order. The name is the schema `title`
 /// (the Plugins-menu row and the dialog title); the text is the schema `description`, which
 /// agents read in `plugin.tools`. "Panel only" entries are the ones only the panel calls.
-pub const ENTRIES: [(&str, &str, &str); 5] = [
+pub const ENTRIES: [(&str, &str, &str); 6] = [
     (
         "check",
         "Check moldability",
@@ -67,6 +67,11 @@ pub const ENTRIES: [(&str, &str, &str); 5] = [
         "fix-corners",
         "Round corners",
         "Rounds the sharp inside corners of the corner findings (or of finding `finding`) with the rule's radius. One undo step.",
+    ),
+    (
+        "changed",
+        "Mark the check out of date",
+        "Runs by itself after each design change and marks the panel's check as out of date; it changes nothing.",
     ),
 ];
 /// Budgets of one run, the machinability plugin's: fuel at SolidCraft's default ceiling, and
@@ -117,6 +122,8 @@ pub fn manifest(version: &str) -> Result<Value, String> {
          "input_schema": named("fix-draft", fix_schema())?}),
         json!({"name": "fix-corners", "effect": "edit", "job": true,
          "input_schema": named("fix-corners", fix_schema())?}),
+        json!({"name": "changed", "effect": "read", "model_group": false,
+         "input_schema": named("changed", event_schema())?}),
     ];
     Ok(json!({
         "id": ID,
@@ -130,6 +137,7 @@ pub fn manifest(version: &str) -> Result<Value, String> {
             "module": format!("{ID}.wasm"),
             "commands": COMMANDS,
             "entries": entries,
+            "listeners": [{"entry": "changed", "on": ["design.changed"]}],
             "permissions": {
                 "command_groups": ["file"],
                 "files": [{"name": WORK_GRANT, "read": true, "write": true}]

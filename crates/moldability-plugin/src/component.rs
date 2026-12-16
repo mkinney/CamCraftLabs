@@ -8,8 +8,10 @@ wit_bindgen::generate!({ path: "../machinability-plugin/wit", world: "panel-plug
 
 use crate::failure::{self, Failure};
 use crate::options::{self, PANEL};
+use crate::stale::{self, Last};
 use craft::plugin::types::{Datum, FieldFailure, PluginError, Value as WitValue};
-use craft::plugin::{commands, control, files, forms, log, ui, user_storage};
+use craft::plugin::{commands, control, design_state, files, forms, log, ui, user_storage};
+use machinability_plugin::rated;
 use machinability_plugin::report::Cell;
 use serde_json::{Value, json};
 
@@ -69,6 +71,30 @@ fn say(level: log::Level, text: &str) {
     );
 }
 
+fn token() -> Result<Value, PluginError> {
+    Ok(serde_json::from_str(&design_state::get_token()?).unwrap_or(Value::Null))
+}
+
+/// The design's shape now (the machinability plugin's `rated::fingerprint`).
+fn fingerprint() -> Option<String> {
+    rated::fingerprint(&commands::run("inspect.measure", "{}").ok()?)
+}
+
+fn last_check() -> Result<Option<Last>, PluginError> {
+    Ok(stored(stale::KEY)?.and_then(|v| Last::from_json(&v)))
+}
+
+/// Keeps `last` as the check the panel shows; none forgets the one before.
+fn keep(last: Option<Last>) -> Result<(), PluginError> {
+    match last {
+        Some(l) => user_storage::set(stale::KEY, &l.to_json().to_string())?,
+        None => {
+            user_storage::remove(stale::KEY)?;
+        }
+    }
+    Ok(())
+}
+
 /// STEP text is ASCII by the standard; a file that is not UTF-8 is read as ISO-8859-1.
 fn step_text(bytes: Vec<u8>) -> String {
     match String::from_utf8(bytes) {
@@ -108,6 +134,7 @@ fn tell_panel(e: &PluginError) -> Result<Value, PluginError> {
         ),
     );
     draw(crate::report::failed_cells(&plain.problem, &plain.todo))?;
+    keep(None)?;
     Ok(json!({"checked": false, "error": plain.problem, "what_to_do": plain.todo}))
 }
 
@@ -167,12 +194,14 @@ fn check(params: &Value) -> Result<Value, PluginError> {
             "the design has no body to check".into(),
         ));
     }
+    let (token, shape) = (token()?, fingerprint());
     control::progress(0.1, "exporting the design to STEP");
     let text = export()?;
     control::progress(0.3, "checking the part");
     let checked = checked(&text, &s, &bodies)?;
     drop(text);
     draw(checked.cells)?;
+    keep(Last::new(&token, shape, crate::report::CHECKED))?;
     Ok(checked.reply)
 }
 
@@ -185,11 +214,41 @@ fn show(params: &Value) -> Result<Value, PluginError> {
     if crate::report::is_info_row(row) {
         return Ok(json!({ "selected": null, "info_row": row }));
     }
+    // Rows of another shape may name other faces: nothing is selected.
+    let last = last_check()?;
+    let (now, shape) = (token()?, fingerprint());
+    if last
+        .as_ref()
+        .is_some_and(|l| !l.is_of_shape(shape.as_deref()))
+    {
+        status(stale::STALE)?;
+        return Ok(json!({ "selected": null, "stale": true }));
+    }
     let args = crate::select_params(row, &bodies()?).map_err(|e| invalid("row", e))?;
     let reply = run("select.set", &args)?;
     run("view.fit", &json!({}))?;
-    status("Selected the faces of the finding. Click another one, or press Check again.")?;
+    let text = "Selected the faces of the finding. Click another one, or press Check again.";
+    status(text)?;
+    // The record follows the design the click was on (the same shape, perhaps reopened), so
+    // that the listener keeps this status.
+    if last.is_some() {
+        keep(Last::new(&now, shape, text))?;
+    }
     Ok(json!({ "selected": reply.get("selected").cloned().unwrap_or(Value::Null) }))
+}
+
+/// The `design.changed` listener: the panel says when its check is out of date (stale.rs). It
+/// is read-only with a small budget, so it does not check again by itself.
+fn changed(params: &Value) -> Result<Value, PluginError> {
+    let now = match machinability_plugin::options::event_design(params) {
+        Some(d) => d,
+        None => token()?,
+    };
+    let (reply, text) = stale::changed(last_check()?.as_ref(), &now, fingerprint);
+    if let Some(text) = text {
+        status(&text)?;
+    }
+    Ok(reply)
 }
 
 fn settings() -> Result<Value, PluginError> {
@@ -207,6 +266,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             "settings" => settings(),
             "fix-draft" => apply::fix(&p, crate::fix::Kind::Draft),
             "fix-corners" => apply::fix(&p, crate::fix::Kind::Corners),
+            "changed" => changed(&p),
             _ => return Err(invalid("entry", format!("no entry `{entry}`"))),
         };
         let reply = match result {

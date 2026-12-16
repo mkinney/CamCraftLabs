@@ -44,11 +44,12 @@ def cover_png():
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", rows) + IEND
 
 
-def picture_problems(text, have):
-    """What is wrong between the pictures `text` shows and the shipped ones."""
+def picture_problems(text, have, optional=frozenset()):
+    """What is wrong between the pictures `text` shows and the shipped ones; the `optional` ones
+    (Workshop gallery pictures, which solidcraft-workshop.json lists) need not be shown."""
     shown = re.findall(r"!\[([^\]]*)\]\((docs/images/[^)\s]+)\)", text)
     names = {rel for _, rel in shown}
-    return ([f"not shown: {rel}" for rel in sorted(have - names)]
+    return ([f"not shown: {rel}" for rel in sorted(have - names - optional)]
             + [f"not shipped: {rel}" for rel in sorted(names - have)]
             + [f"no alt text: {rel}" for alt, rel in shown if not alt.strip()])
 
@@ -143,22 +144,23 @@ class WorkshopFileTest(Base):
         self.go(sh, "--go", tag="v1.0.1")
         manifest = json.loads(self.repo_seen[workshop.FILE])
         self.assertEqual((manifest["version"], manifest["id"]), ("1.0.1", "machinability"))
-        self.assertEqual(manifest["files"], [{"asset": "machinability-1.0.1.zip", "role": "package"},
-                                             {"path": "docs/cover.png", "role": "image"}])
+        self.assertEqual(manifest["files"], [{"asset": "machinability-1.0.1.zip", "role": "package"}]
+                         + [{"path": rel, "role": "image"} for rel in pictures_of("machinability")])
+        self.assertEqual(manifest["files"][1], {"path": "docs/cover.png", "role": "image"})
         self.assertIn(workshop.FILE, self.repo_files)
         self.assertIn(workshop.COVER, self.repo_files)
         self.assertTrue(sh.has("git", "push", "HEAD:main"))
 
-    def test_moldability_lists_a_cover_only_when_its_template_has_one(self):
-        cover = workshop.COVER in shipped("moldability")
+    def test_moldability_lists_the_pictures_its_template_has(self):
+        listed = pictures_of("moldability")
         sh = EmptyRemoteShell(self.tmp.name, exists=True, version="0.1.0", package_id="moldability")
         self.go(sh, "--plugin", "moldability", tag="v0.1.0")
         manifest = json.loads(self.repo_seen[workshop.FILE])
         self.assertEqual(manifest["files"], [{"asset": "moldability-0.1.0.zip", "role": "package"}]
-                         + [{"path": workshop.COVER, "role": "image"}] * cover)
+                         + [{"path": rel, "role": "image"} for rel in listed])
         self.assertEqual(manifest["permissions"], ["commands:file", "files:read", "files:write"])
-        self.assertEqual(self.repo_seen[workshop.FILE], render_of("moldability", "v0.1.0", cover))
-        self.assertEqual(workshop.COVER in self.repo_files, cover)
+        self.assertEqual(self.repo_seen[workshop.FILE], render_of("moldability", "v0.1.0", listed))
+        self.assertLessEqual(set(listed), self.repo_files)
 
     def test_the_manifest_is_the_zips_plugin_json_at_the_tag(self):
         sh = self.shell()
@@ -197,8 +199,13 @@ class WorkshopFileTest(Base):
 HAND_OLD = HAND["machinability"].replace("0.2.2", "0.9.0")
 
 
-def render_of(plugin_id, tag, cover=False):
-    return workshop.render(sample(plugin_id, tag, cover))
+def render_of(plugin_id, tag, pictures=()):
+    return workshop.render(sample(plugin_id, tag, pictures))
+
+
+def pictures_of(name):
+    """The Workshop pictures of the plugin's reviewed template: the cover, then the gallery."""
+    return workshop.pictures_in(template_of(name), name)
 
 
 class RefreshEmptyTest(unittest.TestCase):
@@ -226,7 +233,8 @@ class PicturesTest(unittest.TestCase):
     def test_the_readme_shows_every_shipped_picture_with_alt_text_and_no_other(self):
         for name in plugins.PLUGINS:
             with open(os.path.join(template_of(name), "README.md"), encoding="utf-8") as f:
-                self.assertEqual(picture_problems(f.read(), pictures(shipped(name))), [], name)
+                gallery = set(workshop.GALLERY[name])
+                self.assertEqual(picture_problems(f.read(), pictures(shipped(name)), gallery), [], name)
 
     def test_the_moldability_pictures_ship_all_or_none(self):
         have = pictures(shipped("moldability"))
@@ -269,7 +277,7 @@ class PicturesTest(unittest.TestCase):
             os.makedirs(os.path.join(template, "docs/images"), exist_ok=True)
             for rel in extras:
                 with open(os.path.join(template, rel), "wb") as f:
-                    f.write(cover_png() if rel == workshop.COVER else png())
+                    f.write(cover_png() if rel in (workshop.COVER, *workshop.GALLERY["moldability"]) else png())
             # The README text that the guide gives for the pictures: each shipped one is shown.
             with open(os.path.join(publish.ROOT, plugins.GUIDES["moldability"]), encoding="utf-8") as f:
                 blocks = re.findall(r"(?ms)^```markdown\n(.*?)^```$", f.read())
@@ -282,7 +290,7 @@ class PicturesTest(unittest.TestCase):
             add_to(repo, "moldability")
             publish.only_allowed(repo)
             listed = [e["path"] for e in workshop.check_repo(repo)["files"] if "path" in e]
-            self.assertEqual(listed, [workshop.COVER] if cover else [])
+            self.assertEqual(listed, [workshop.COVER] * cover + list(workshop.GALLERY["moldability"]))
             # The picture checks of CamCraftLabs#319 hold for this plugin's pictures too.
             with open(os.path.join(repo, "docs/images/06-draft-marked-on-model.png"), "wb") as f:
                 f.write(b"\x89PNG\r\n\x1a\n")

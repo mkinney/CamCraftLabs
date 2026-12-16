@@ -17,6 +17,7 @@ import zlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import repo_files  # noqa: E402
+import workshop  # noqa: E402
 import test_workshop  # noqa: E402
 
 README = os.path.join(HERE, "repo", "README.md")
@@ -168,7 +169,7 @@ class ReadmeText(unittest.TestCase):
         pictures = sorted(n for n in shipped if n.startswith("docs/images/"))
         forms = sorted(n for n in shipped if n.startswith(".github/ISSUE_TEMPLATE/"))
         self.assertTrue(pictures and forms)
-        for picture in pictures:
+        for picture in sorted(set(pictures) - set(workshop.GALLERY["machinability"])):  # gallery: the Workshop's
             self.assertIn(picture, read, f"the template ships {picture}, the README does not show it")
         for name in pictures + forms:
             self.assertIn(name, repo_files.ALLOWED, name)
