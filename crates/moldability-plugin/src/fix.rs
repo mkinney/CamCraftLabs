@@ -219,7 +219,9 @@ pub fn judge(before: &Check, after: &Check, plan: &Plan) -> Result<(), String> {
             .filter(|n| before.report.findings[**n - 1].rule_id == *rule)
             .count();
         if count(after, rule) > count(before, rule) - targeted {
-            return Err(format!("the {rule} finding would still be there"));
+            let what = after.report.findings.iter().find(|f| f.rule_id == *rule);
+            let what = what.map_or("", |f| f.what.as_str());
+            return Err(format!("the {rule} finding would still be there ({what})"));
         }
     }
     Ok(())
