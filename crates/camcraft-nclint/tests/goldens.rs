@@ -68,14 +68,14 @@ fn a_seeded_fault_in_a_golden_is_found_with_its_cited_fact() {
     let rules = RuleSet::builtin("fanuc-0if-mc").unwrap_or_else(|e| panic!("{e}"));
     let text = std::fs::read_to_string(dir.join("contour_disc_hole.nc"))
         .unwrap_or_else(|e| panic!("contour_disc_hole.nc: {e}"));
-    let find = "\nG01 X40. Y-3. Z-2. F500.\n";
+    let find = "\nG01 X40. Y23. Z-2. F500.\n";
     assert!(text.contains(find), "the golden changed: update the anchor");
-    let broken = text.replacen(find, "\nG01 X40 Y-3. Z-2. F500.\n", 1);
+    let broken = text.replacen(find, "\nG01 X40 Y23. Z-2. F500.\n", 1);
     let hit = lint(&broken, &rules)
         .into_iter()
         .find(|f| f.rule == "FANUC-0IF-MC-01")
         .unwrap_or_else(|| panic!("FANUC-0IF-MC-01 did not fire"));
     assert_eq!(hit.severity, Severity::Error);
-    assert!(hit.line > 1 && broken.lines().nth(hit.line - 1) == Some("G01 X40 Y-3. Z-2. F500."));
+    assert!(hit.line > 1 && broken.lines().nth(hit.line - 1) == Some("G01 X40 Y23. Z-2. F500."));
     assert!(!hit.doc.is_empty() && hit.page > 0 && !hit.fact.is_empty());
 }
