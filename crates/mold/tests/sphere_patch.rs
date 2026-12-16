@@ -69,3 +69,38 @@ fn a_sphere_patch_is_tangent_to_the_cylinder_it_runs_into() {
     let wall = face("plane", |u, v| [c[0] + 2.0 * u, c[1], c[2] + 2.0 * v], 1);
     assert!(is_sharp(&sphere, &wall, mid));
 }
+
+/// A freeform wall at x = 0 with one corner pushed out by `push`, meshed from its boundary only
+/// (4 points, as the reader meshes a face that bends less than the deflection), plus `extra`.
+fn warped_wall(corner: usize, push: f64, extra: &[[f64; 3]]) -> Face {
+    let mut wall = face("bspline", |u, v| [0.0, 2.0 * u, 2.0 * v], 1);
+    wall.vertices[corner][0] += push;
+    for p in extra {
+        let k = wall.vertices.len();
+        wall.vertices.push(*p);
+        wall.triangles.push([0, 1, k]);
+    }
+    wall
+}
+
+#[test]
+fn a_slightly_warped_four_point_wall_still_meets_the_floor_sharply() {
+    // Any 4 points not in one plane lie on some sphere; that sphere must not give the normal.
+    let floor = face("plane", |u, v| [2.0 * u, 2.0 * v, 0.0], 1);
+    let mid = [0.0, 1.0, 0.0];
+    for corner in 0..4 {
+        for push in [0.0005, 0.001, 0.003, 0.01, 0.03, 0.1, -0.01, -0.1] {
+            let wall = warped_wall(corner, push, &[]);
+            assert!(
+                is_sharp(&wall, &floor, mid),
+                "corner {corner}, push {push}: 4 points"
+            );
+            // A fifth point that is left out of the fit leaves 4 again.
+            let wall = warped_wall(corner, push, &[[0.0, 1.0, 1.0]]);
+            assert!(
+                is_sharp(&wall, &floor, mid),
+                "corner {corner}, push {push}: 5 points"
+            );
+        }
+    }
+}

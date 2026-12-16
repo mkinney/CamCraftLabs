@@ -75,14 +75,29 @@ pub fn is_concave(a: &Face, b: &Face, mid: V) -> bool {
     }
 }
 
+/// The fewest distinct mesh points a sphere is fitted to: 4 fit any sphere through them, 5 leave
+/// one check; 6 leave two (the coarsest sphere octant, a 2 by 2 grid, has 7 distinct points).
+const SPHERE_MIN_POINTS: usize = 6;
+
 /// The centre of the sphere that the mesh points of `f` lie on (within 1e-3 mm), or None when the
 /// face is not a piece of a sphere. The reader's mesh has some points in the middle of a chord,
 /// inside the surface, so up to a quarter of the points may be left out, the innermost first.
+/// Any 4 points that are not in one plane lie on some sphere, so the fit must keep at least
+/// `SPHERE_MIN_POINTS` distinct points: a slightly warped 4-point face is no sphere.
 fn sphere_centre(f: &Face) -> Option<V> {
     let mut points = f.vertices.clone();
+    points.sort_by(|a, b| {
+        (a[0].total_cmp(&b[0]))
+            .then(a[1].total_cmp(&b[1]))
+            .then(a[2].total_cmp(&b[2]))
+    });
+    points.dedup();
+    if points.len() < SPHERE_MIN_POINTS {
+        return None;
+    }
     // Left out in batches, so a large face that is no sphere costs a few fits, not one per point.
     let batch = (points.len() / 32).max(1);
-    let fewest = points.len() - points.len() / 4;
+    let fewest = (points.len() - points.len() / 4).max(SPHERE_MIN_POINTS);
     loop {
         let centre = fit_sphere(&points)?;
         let off = |p: &V| len(sub(*p, centre));
