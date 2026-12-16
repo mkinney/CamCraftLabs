@@ -75,13 +75,40 @@ pub fn is_concave(a: &Face, b: &Face, mid: V) -> bool {
     }
 }
 
-/// The centre of the sphere that every mesh point of `f` lies on (within 1e-3 mm), by least
-/// squares on `2 c.p + k = p.p`; None when the face is not a piece of a sphere.
+/// The centre of the sphere that the mesh points of `f` lie on (within 1e-3 mm), or None when the
+/// face is not a piece of a sphere. The reader's mesh has some points in the middle of a chord,
+/// inside the surface, so up to a quarter of the points may be left out, the innermost first.
 fn sphere_centre(f: &Face) -> Option<V> {
-    let first = *f.vertices.first()?;
+    let mut points = f.vertices.clone();
+    // Left out in batches, so a large face that is no sphere costs a few fits, not one per point.
+    let batch = (points.len() / 32).max(1);
+    let fewest = points.len() - points.len() / 4;
+    loop {
+        let centre = fit_sphere(&points)?;
+        let off = |p: &V| len(sub(*p, centre));
+        points.sort_by(|a, b| off(a).total_cmp(&off(b)));
+        let (lo, middle, hi) = (
+            off(points.first()?),
+            off(points.get(points.len() / 2)?),
+            off(points.last()?),
+        );
+        if (middle - lo).max(hi - middle) < 1e-3 {
+            return Some(centre);
+        }
+        if points.len() <= fewest {
+            return None;
+        }
+        points.drain(..batch.min(points.len() - fewest));
+    }
+}
+
+/// The least-squares sphere centre of `points`, from `2 c.p + k = p.p`; None when they name no
+/// sphere (in one plane, or too few).
+fn fit_sphere(points: &[V]) -> Option<V> {
+    let first = *points.first()?;
     // Rows of the normal equations, with points taken from the first one (better conditioned).
     let mut m = [[0.0f64; 5]; 4];
-    for v in &f.vertices {
+    for v in points {
         let q = sub(*v, first);
         let row = [2.0 * q[0], 2.0 * q[1], 2.0 * q[2], 1.0, dot(q, q)];
         for i in 0..4 {
@@ -93,7 +120,6 @@ fn sphere_centre(f: &Face) -> Option<V> {
     for c in 0..4 {
         let best = (c..4).max_by(|a, b| m[*a][c].abs().total_cmp(&m[*b][c].abs()))?;
         m.swap(c, best);
-        // Points in one plane (or too few) name no sphere.
         if m[c][c].abs() < 1e-9 {
             return None;
         }
@@ -108,12 +134,7 @@ fn sphere_centre(f: &Face) -> Option<V> {
         }
     }
     let q = [m[0][4] / m[0][0], m[1][4] / m[1][1], m[2][4] / m[2][2]];
-    let centre = add(first, q);
-    let radius = len(sub(first, centre));
-    f.vertices
-        .iter()
-        .all(|v| (len(sub(*v, centre)) - radius).abs() < 1e-3)
-        .then_some(centre)
+    Some(add(first, q))
 }
 
 /// The outward normal of `f` at its point `p`. A cylinder's own normal, along the radius: its

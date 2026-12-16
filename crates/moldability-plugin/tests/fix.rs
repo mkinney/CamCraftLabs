@@ -61,6 +61,16 @@ fn the_corner_fix_is_one_fillet_of_the_sharp_inside_edges() {
     );
 }
 
+/// `filleted` is the `draft` box as Round corners leaves it (tools/mold-parts/filleted.json, as
+/// SolidCraft exported it): the corner patches are tangent to the roundings.
+#[test]
+fn the_rounded_part_has_no_corner_finding_left() {
+    let (check, _) = part("filleted");
+    assert_eq!(fix::left(&check, Kind::Corners), 0, "{:#?}", check.report);
+    assert_eq!(fix::left(&check, Kind::Draft), 2);
+    assert_eq!(check.report.findings.len(), 2);
+}
+
 #[test]
 fn a_fix_that_cannot_be_done_says_why() {
     let (c, b) = part("clean");
