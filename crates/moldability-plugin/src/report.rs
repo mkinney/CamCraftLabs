@@ -7,19 +7,25 @@
 
 use machinability_plugin::faces::{self, ScFace};
 use machinability_plugin::panel::{self, WIDTH};
-use machinability_plugin::report::Cell;
+use machinability_plugin::report::{Cell, Widget};
 use serde_json::{Map, Value, json};
 use std::collections::BTreeMap;
 
 /// The most faces one finding's row selects (and names in its id).
 pub const MAX_ROW_FACES: usize = 32;
 /// The most panel rows of a finding's "what", "where" and first fix sentences. A sentence of
-/// usual length is shown whole (CamCraftLabs#563); the limit only stops a list of hundreds of
+/// usual length is shown whole (CamCraftLabs#564); the limit only stops a list of hundreds of
 /// faces from filling the panel. The reply has the whole text.
 pub const SENTENCE_ROWS: usize = 8;
 /// The panel's title. SolidCraft's header puts the plugin's name before it, so it is not the
-/// name again (CamCraftLabs#563).
+/// name again (CamCraftLabs#564).
 pub const PANEL_TITLE: &str = "Check results";
+/// The rows of a status drawn over the panel without clearing it (a click, the listener): each
+/// such status fills them all, so none leaves a row of a longer one before it.
+pub const LATER_STATUS_ROWS: usize = 2;
+/// The status after a click on a finding.
+pub const CLICKED: &str =
+    "Selected the faces of the finding. Click another one, or press Check again.";
 /// The row id of the "no problems" sentence, which names no faces.
 pub const NONE_ROW: &str = "none|";
 /// The panel's height when SolidCraft first docks it, in points (the machinability panel's
@@ -205,17 +211,40 @@ pub fn summary_lines(c: &mold::Check, bodies: &[String], faces: usize) -> Vec<St
 }
 
 /// The status rows of the summary table: `sentences`, each from the start of a row, and no
-/// empty row (CamCraftLabs#563). The machinability plugin pads its status to a fixed height
-/// because it keeps the rating when the status changes; here a check clears the panel first,
-/// and the only later status (`show`) is longer than the one it replaces.
+/// empty row (CamCraftLabs#564). A check clears the panel first, so its status takes only the
+/// rows it needs; a status drawn later is [`later_status`].
 pub fn status(sentences: &[&str]) -> Vec<(String, Cell)> {
-    sentences
+    status_rows(
+        sentences
+            .iter()
+            .flat_map(|t| panel::wrap(t, WIDTH))
+            .collect(),
+    )
+}
+
+/// A status drawn over the panel without clearing it (`show`, the `design.changed` listener):
+/// `text` on one row when it fits, else each sentence from the start of a row, then empty rows
+/// up to [`LATER_STATUS_ROWS`], so it replaces every row of the status before it.
+pub fn later_status(text: &str) -> Vec<(String, Cell)> {
+    let mut lines = panel::wrap(text, WIDTH);
+    if lines.len() > 1 {
+        lines = text
+            .split_inclusive(". ")
+            .flat_map(|s| panel::wrap(s.trim(), WIDTH))
+            .collect();
+    }
+    lines.truncate(LATER_STATUS_ROWS);
+    lines.resize(LATER_STATUS_ROWS, String::new());
+    status_rows(lines)
+}
+
+fn status_rows(lines: Vec<String>) -> Vec<(String, Cell)> {
+    lines
         .iter()
-        .flat_map(|t| panel::wrap(t, WIDTH))
         .enumerate()
         .flat_map(|(i, t)| {
             let k = panel::STATUS_ROW + i;
-            cell_row("summary", k, &format!("summary{k}"), &t)
+            cell_row("summary", k, &format!("summary{k}"), t)
         })
         .collect()
 }
@@ -317,28 +346,48 @@ pub fn failed_cells(problem: &str, todo: &str) -> Vec<(String, Cell)> {
 /// The buttons at the top of the panel.
 pub const TOP_BUTTONS: [(&str, &str); 2] = [("check", "Check again"), ("settings", "Settings")];
 
+/// The panel's widgets, the root first. Plain constants, as the machinability panel's:
+/// SolidCraft calls `describe` before the `design.changed` listener too, and building it
+/// through JSON costs too much of the listener's fixed fuel (CamCraftLabs#384).
+pub const LAYOUT: [Widget; 4] = [
+    Widget::Group(&[1, 2, 3]),
+    Widget::Toolbar(&TOP_BUTTONS),
+    Widget::Table {
+        bind: "/summary",
+        label: "Summary",
+        on_select: None,
+    },
+    Widget::Table {
+        bind: "/findings",
+        label: "Findings, most serious first: click one",
+        on_select: Some("show"),
+    },
+];
+
 /// The panel, as `runtime.ui` in plugin.json and `ui-provider.describe` give it.
 pub fn panel_declarations() -> Value {
-    let table = |bind: &str, label: &str, on_select: Value| {
-        json!({"widget": {"table": {"bind": bind, "row_id": "id",
-            "columns": [{"key": "text", "label": label, "unit": null}],
-            "select": if on_select.is_null() { "none" } else { "single" },
-            "on_select": on_select, "on_edit": null}}})
-    };
-    let toolbar = json!({"widget": {"toolbar": TOP_BUTTONS
+    let nodes: Vec<Value> = LAYOUT
         .iter()
-        .map(|(entry, label)| json!({"label": label, "icon": null, "entry": entry}))
-        .collect::<Vec<_>>()}});
-    let nodes = vec![
-        json!({"widget": {"group": [1, 2, 3]}}),
-        toolbar,
-        table("/summary", "Summary", Value::Null),
-        table(
-            "/findings",
-            "Findings, most serious first: click one",
-            json!("show"),
-        ),
-    ];
+        .map(|w| match w {
+            Widget::Group(children) => json!({"widget": {"group": children}}),
+            Widget::Tabs(tabs) => json!({"widget": {"tabs": tabs
+                .iter()
+                .map(|(label, child)| json!({"label": label, "child": child}))
+                .collect::<Vec<_>>()}}),
+            Widget::Toolbar(buttons) => json!({"widget": {"toolbar": buttons
+                .iter()
+                .map(|(entry, label)| json!({"label": label, "icon": null, "entry": entry}))
+                .collect::<Vec<_>>()}}),
+            Widget::Table {
+                bind,
+                label,
+                on_select,
+            } => json!({"widget": {"table": {"bind": bind, "row_id": "id",
+                "columns": [{"key": "text", "label": label, "unit": null}],
+                "select": if on_select.is_none() { "none" } else { "single" },
+                "on_select": on_select, "on_edit": null}}}),
+        })
+        .collect();
     let mut p = Map::new();
     p.insert("id".into(), json!(crate::options::PANEL));
     p.insert("title".into(), json!(PANEL_TITLE));

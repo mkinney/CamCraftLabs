@@ -37,7 +37,7 @@ pub const RIBBON_LABEL: &str = "Moldability";
 /// Each entry's human name and what it does, in manifest order. The name is the schema `title`
 /// (the Plugins-menu row and the dialog title); the text is the schema `description`, which
 /// agents read in `plugin.tools`. "Panel only" entries are the ones only the panel calls.
-pub const ENTRIES: [(&str, &str, &str); 3] = [
+pub const ENTRIES: [(&str, &str, &str); 4] = [
     (
         "check",
         "Check moldability",
@@ -52,6 +52,11 @@ pub const ENTRIES: [(&str, &str, &str); 3] = [
         "settings",
         "Settings",
         "Panel only: opens the check settings (process, material, pull, parting plane, texture).",
+    ),
+    (
+        "changed",
+        "Mark the check out of date",
+        "Runs by itself after each design change and marks the panel's check as out of date; it changes nothing.",
     ),
 ];
 /// Budgets of one run, the machinability plugin's: fuel at SolidCraft's default ceiling, and
@@ -91,6 +96,8 @@ pub fn manifest(version: &str) -> Result<Value, String> {
         json!({"name": "show", "effect": "edit", "input_schema": named("show", event_schema())?}),
         json!({"name": "settings", "effect": "read",
          "input_schema": named("settings", event_schema())?}),
+        json!({"name": "changed", "effect": "read", "model_group": false,
+         "input_schema": named("changed", event_schema())?}),
     ];
     Ok(json!({
         "id": ID,
@@ -104,6 +111,7 @@ pub fn manifest(version: &str) -> Result<Value, String> {
             "module": format!("{ID}.wasm"),
             "commands": COMMANDS,
             "entries": entries,
+            "listeners": [{"entry": "changed", "on": ["design.changed"]}],
             "permissions": {
                 "command_groups": ["file"],
                 "files": [{"name": WORK_GRANT, "read": true, "write": true}]

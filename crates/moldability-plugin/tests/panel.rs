@@ -6,6 +6,7 @@ use machinability_plugin::report::Cell;
 use moldability_plugin::report::{
     self, CHECKED, NONE_ROW, failed_cells, is_info_row, panel_declarations, parse_row,
 };
+use moldability_plugin::stale::{OTHER_DESIGN, STALE};
 use moldability_plugin::{check, select_params};
 use std::collections::BTreeMap;
 
@@ -137,13 +138,36 @@ fn the_summary_and_findings_are_whole_sentences_with_no_empty_row() {
 
 #[test]
 fn the_status_after_a_click_fits_above_the_summary() {
-    let cells = report::status(&[
-        "Selected the faces of the finding.",
-        "Click another one, or press Check again.",
-    ]);
-    let rows = table(&cells, "summary");
-    assert_eq!(rows.len(), 2);
+    let rows = table(&report::later_status(report::CLICKED), "summary");
+    assert_eq!(rows.len(), report::LATER_STATUS_ROWS);
     assert!(rows.keys().all(|k| (STATUS_ROW..RATING_ROW).contains(k)));
+    // Each sentence starts its own row.
+    assert_eq!(rows[&STATUS_ROW].1, "Selected the faces of the finding.");
+    assert_eq!(
+        rows[&(STATUS_ROW + 1)].1,
+        "Click another one, or press Check again."
+    );
+}
+
+/// A status drawn later goes over the panel without clearing it (SolidCraft's `set-data`
+/// cannot take a row away), so a shorter one must leave no row of the one before it.
+#[test]
+fn a_later_status_replaces_every_row_of_the_one_before() {
+    let later = [CHECKED, report::CLICKED, STALE, OTHER_DESIGN];
+    for before in later {
+        for after in later {
+            let mut panel = table(&report::later_status(before), "summary");
+            panel.extend(table(&report::later_status(after), "summary"));
+            let text: Vec<&str> = panel
+                .values()
+                .map(|(_, t)| t.as_str())
+                .filter(|t| !t.is_empty())
+                .collect();
+            assert_eq!(text.join(" "), after, "{before} then {after}");
+        }
+    }
+    // A check's own status, drawn after a clear, has no empty row.
+    assert_eq!(table(&report::status(&[CHECKED]), "summary").len(), 1);
 }
 
 #[test]
