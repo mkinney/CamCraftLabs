@@ -1,5 +1,5 @@
-//! The glue to SolidCraft's plugin contract: the entries `check`, `show` and `settings`, and
-//! the panel's declarations. Only the WebAssembly build has it; everything it calls is tested
+//! The glue to SolidCraft's plugin contract: the entries `check`, `show`, `settings` and the two
+//! fixes (component/apply.rs), and the panel's declarations. Only the WebAssembly build has it; everything it calls is tested
 //! natively in the other modules. The WIT file is the machinability plugin's copy of
 //! SolidCraft's (crates/machinability-plugin/wit), world `panel-plugin`.
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
@@ -111,28 +111,32 @@ fn tell_panel(e: &PluginError) -> Result<Value, PluginError> {
     Ok(json!({"checked": false, "error": plain.problem, "what_to_do": plain.todo}))
 }
 
-fn check(params: &Value) -> Result<Value, PluginError> {
+/// The settings of a run: the saved ones for a click in the panel, else the call's own.
+fn settings_for(params: &Value) -> Result<mold::Settings, PluginError> {
     let values = if options::is_panel_event(params) {
         stored("settings")?.unwrap_or_else(|| json!({}))
     } else {
         options::dialog_values(params)
     };
-    let s = options::settings(&values).map_err(|e| invalid("params", e))?;
-    if let Some(save) = options::settings_to_save(params) {
-        user_storage::set("settings", &save.to_string())?;
-    }
-    control::progress(0.05, "reading the bodies");
-    let bodies = bodies()?;
-    if bodies.is_empty() {
-        return Err(PluginError::Unsupported(
-            "the design has no body to check".into(),
-        ));
-    }
-    control::progress(0.1, "exporting the design to STEP");
+    options::settings(&values).map_err(|e| invalid("params", e))
+}
+
+/// The design as STEP text, by way of the approved folder.
+fn export() -> Result<String, PluginError> {
     let path = format!("grant:{}", crate::manifest::step_file());
     run("file.export_step", &json!({ "path": path }))?;
-    let text = step_text(files::read_file(crate::WORK_GRANT, crate::STEP_FILE)?);
-    control::progress(0.2, "naming the faces");
+    Ok(step_text(files::read_file(
+        crate::WORK_GRANT,
+        crate::STEP_FILE,
+    )?))
+}
+
+/// Names the faces of `bodies` and checks the exported design.
+fn checked(
+    text: &str,
+    s: &mold::Settings,
+    bodies: &[String],
+) -> Result<crate::Checked, PluginError> {
     // Naming is best effort: a body SolidCraft cannot list leaves its faces as `face <n>` and
     // the check stands; the log says why.
     let model_faces: Vec<Value> = bodies
@@ -148,9 +152,25 @@ fn check(params: &Value) -> Result<Value, PluginError> {
             })
         })
         .collect();
+    crate::check(text, s, bodies, &model_faces).map_err(PluginError::Unsupported)
+}
+
+fn check(params: &Value) -> Result<Value, PluginError> {
+    let s = settings_for(params)?;
+    if let Some(save) = options::settings_to_save(params) {
+        user_storage::set("settings", &save.to_string())?;
+    }
+    control::progress(0.05, "reading the bodies");
+    let bodies = bodies()?;
+    if bodies.is_empty() {
+        return Err(PluginError::Unsupported(
+            "the design has no body to check".into(),
+        ));
+    }
+    control::progress(0.1, "exporting the design to STEP");
+    let text = export()?;
     control::progress(0.3, "checking the part");
-    let checked =
-        crate::check(&text, &s, &bodies, &model_faces).map_err(PluginError::Unsupported)?;
+    let checked = checked(&text, &s, &bodies)?;
     drop(text);
     draw(checked.cells)?;
     Ok(checked.reply)
@@ -185,6 +205,8 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             "check" => check(&p),
             "show" => show(&p),
             "settings" => settings(),
+            "fix-draft" => apply::fix(&p, crate::fix::Kind::Draft),
+            "fix-corners" => apply::fix(&p, crate::fix::Kind::Corners),
             _ => return Err(invalid("entry", format!("no entry `{entry}`"))),
         };
         let reply = match result {
@@ -203,6 +225,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
     }
 }
 
+mod apply;
 mod panel;
 
 export!(Plugin);

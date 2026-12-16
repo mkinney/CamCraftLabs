@@ -281,7 +281,12 @@ pub fn failed_cells(problem: &str, todo: &str) -> Vec<(String, Cell)> {
 }
 
 /// The buttons at the top of the panel.
-pub const TOP_BUTTONS: [(&str, &str); 2] = [("check", "Check again"), ("settings", "Settings")];
+pub const TOP_BUTTONS: [(&str, &str); 4] = [
+    ("check", "Check again"),
+    ("fix-draft", "Fix draft"),
+    ("fix-corners", "Round corners"),
+    ("settings", "Settings"),
+];
 
 /// The panel, as `runtime.ui` in plugin.json and `ui-provider.describe` give it.
 pub fn panel_declarations() -> Value {

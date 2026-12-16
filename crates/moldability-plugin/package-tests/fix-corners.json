@@ -1,0 +1,9 @@
+{
+  "entry": "fix-corners",
+  "description": "The open box (`draft`): its sharp inside corners are rounded and no MOLD-CORNER finding is left.",
+  "design": "draft.sc",
+  "params": {},
+  "expect": {
+    "reply": {"result": {"applied": true, "left_of_this_kind": 0}}
+  }
+}
