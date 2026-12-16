@@ -1,0 +1,337 @@
+# Spec for the generated rule file rules/generated/fanuc-16i-18i-ta.toml (CamCraftLabs#546).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+#
+# A rule is an error when its claim says that a word is required, that two things
+# cannot meet, or that the code stands alone in its block. It is a warning when only
+# the note of a claim says that a word is required, or when a range has no named
+# reaction. G107, G174, G176 and rigid G84 are functions of the machine builder (the facts say so).
+
+control = "fanuc-16i-18i-ta"
+title = "FANUC Series 21i/18i/16i-TA lathe (generated from ncfacts)"
+
+[docs]
+"FANUC Series 21i/18i/16i - TA Concise guide" = "FANUC 21i/18i/16i-TA Concise guide"
+
+[[rule]]
+id = "FANUC-16I-18I-TA-01"
+predicate = "claims"
+page = 21
+claims = [
+  { subject = "G1", predicate = "requires_word", object = "F", page = 21 },
+]
+check = { kind = "requires_word", triggers = ["G1"], when = "motion", any_of = ["F"], scope = "modal" }
+impact = "will_fail"
+why = "A cutting move G1 needs a feed rate in its block or in an earlier one."
+no_safe_suggestion = "Only the programmer knows the feed rate, so no fix can be suggested safely; add the F word."
+clean = "G1 X20. F0.2\nZ-10.\n"
+fault = "G1 X20.\n"
+
+# Only G0 and G1 moves are read: in the cycles G71 to G76, U and W have another meaning.
+[[rule]]
+id = "FANUC-16I-18I-TA-02"
+predicate = "claims"
+page = 11
+claims = [
+  { subject = "X and U", predicate = "conflicts_with", object = "same axis in one block", page = 11 },
+  { subject = "G0", predicate = "requires_word", object = "X or Z", page = 20 },
+  { subject = "G1", predicate = "requires_word", object = "X or Z", page = 21 },
+]
+check = { kind = "words_together", triggers = ["G0", "G1"], when = "motion", first = ["X"], second = ["U"] }
+impact = "will_fail"
+why = "X and U are the absolute and the incremental word of the same axis, so they cannot be in one block."
+suggest = [
+  { fix = "Keep one of the two words.", trade_off = "Check which target was meant." },
+]
+clean = "G0 X20.\nU-1.\n"
+fault = "G0 X20. U-1.\n"
+
+[[rule]]
+id = "FANUC-16I-18I-TA-03"
+predicate = "claims"
+page = 11
+claims = [
+  { subject = "Z and W", predicate = "conflicts_with", object = "same axis in one block", page = 11 },
+  { subject = "G0", predicate = "requires_word", object = "X or Z", page = 20 },
+  { subject = "G1", predicate = "requires_word", object = "X or Z", page = 21 },
+]
+check = { kind = "words_together", triggers = ["G0", "G1"], when = "motion", first = ["Z"], second = ["W"] }
+impact = "will_fail"
+why = "Z and W are the absolute and the incremental word of the same axis, so they cannot be in one block."
+suggest = [
+  { fix = "Keep one of the two words.", trade_off = "Check which target was meant." },
+]
+clean = "G0 Z20.\nW-1.\n"
+fault = "G0 Z20. W-1.\n"
+
+[[rule]]
+id = "FANUC-16I-18I-TA-04"
+predicate = "claims"
+page = 39
+claims = [
+  { subject = "G41", predicate = "conflicts_with", object = "circular interpolation movement", page = 39 },
+  { subject = "G42", predicate = "conflicts_with", object = "circular interpolation movement", page = 39 },
+]
+check = { kind = "forbidden_while", codes = ["G41", "G42"], state = "arc_motion" }
+impact = "will_fail"
+why = "Tool nose radius compensation cannot be started in a block with a circular move."
+suggest = [
+  { fix = "Switch compensation in a G00 or G01 block.", trade_off = "The path needs a straight lead-in or lead-out move." },
+]
+clean = "G42 G1 X20. F0.2\nG2 X30. Z-5. R5.\n"
+fault = "G42 G2 X30. Z-5. R5. F0.2\n"
+
+[[rule]]
+id = "FANUC-16I-18I-TA-05"
+predicate = "claims"
+page = 42
+claims = [
+  { subject = "G53", predicate = "same_block", object = "must be with X or Z axis coordinate", page = 42 },
+]
+check = { kind = "requires_word", triggers = ["G53"], any_of = ["X", "Z"] }
+impact = "will_fail"
+why = "G53 must have an X or Z coordinate in its block."
+no_safe_suggestion = "Only the programmer knows the value, so no fix can be suggested safely; add the X or Z word."
+clean = "G53 X0.\n"
+fault = "G53\n"
+
+# The check reads the other G codes of the block; other words are not flagged.
+[[rule]]
+id = "FANUC-16I-18I-TA-06"
+predicate = "claims"
+page = 124
+claims = [
+  { subject = "G112", predicate = "same_block", object = "must be programmed alone in a block", page = 124 },
+  { subject = "G107", qualifier = "builder", predicate = "same_block", object = "must be in a block on its own", page = 132 },
+  { subject = "G52", predicate = "same_block", object = "no other functions allowed in same block", page = 43 },
+]
+check = { kind = "only_g_code", codes = ["G52", "G107", "G112"] }
+impact = "will_fail"
+why = "G52, G107 and G112 stand alone in their block."
+suggest = [
+  { fix = "Give the code a block of its own.", trade_off = "One more block." },
+]
+clean = "G112\nG1 X20. F100\n"
+fault = "G112 G1 X20. F100\n"
+
+[[rule]]
+id = "FANUC-16I-18I-TA-07"
+predicate = "claims"
+page = 106
+claims = [
+  { subject = "M303", predicate = "same_block", object = "S word required in same block", page = 106 },
+  { subject = "M304", predicate = "same_block", object = "S word required in same block", page = 106 },
+]
+check = { kind = "requires_word", triggers = ["M303", "M304"], any_of = ["S"] }
+impact = "will_fail"
+why = "M303 and M304 need the spindle speed S in the same block."
+no_safe_suggestion = "Only the programmer knows the value, so no fix can be suggested safely; add the S word."
+clean = "M303 S1000\n"
+fault = "M303\n"
+
+# W is the incremental word of the Z axis (p. 11), so it counts too.
+[[rule]]
+id = "FANUC-16I-18I-TA-08"
+predicate = "claims"
+page = 112
+claims = [
+  { subject = "G83", qualifier = "front-drilling", predicate = "requires_word", object = "Z and F", page = 112 },
+  { subject = "Z and W", predicate = "conflicts_with", object = "same axis in one block", page = 11 },
+]
+check = { kind = "requires_word", triggers = ["G83"], any_of = ["Z", "W"] }
+impact = "will_fail"
+why = "The drilling cycle G83 needs Z, the bottom of the hole."
+no_safe_suggestion = "Only the programmer knows the value, so no fix can be suggested safely; add the Z word."
+clean = "G83 Z-20. F100\n"
+fault = "G83 Q2000 F100\n"
+
+[[rule]]
+id = "FANUC-16I-18I-TA-09"
+predicate = "claims"
+page = 115
+claims = [
+  { subject = "G87", predicate = "requires_word", object = "X and F", page = 115 },
+  { subject = "X and U", predicate = "conflicts_with", object = "same axis in one block", page = 11 },
+]
+check = { kind = "requires_word", triggers = ["G87"], any_of = ["X", "U"] }
+impact = "will_fail"
+why = "The drilling cycle G87 needs X, the bottom of the hole."
+no_safe_suggestion = "Only the programmer knows the value, so no fix can be suggested safely; add the X word."
+clean = "G87 X-20. F100\n"
+fault = "G87 Q2000 F100\n"
+
+# A feed of an earlier block is accepted, because F stays active (p. 21).
+[[rule]]
+id = "FANUC-16I-18I-TA-10"
+predicate = "claims"
+page = 112
+claims = [
+  { subject = "G83", qualifier = "front-drilling", predicate = "requires_word", object = "Z and F", page = 112 },
+  { subject = "G87", predicate = "requires_word", object = "X and F", page = 115 },
+]
+check = { kind = "requires_word", triggers = ["G83", "G87"], any_of = ["F"], scope = "modal" }
+impact = "will_fail"
+why = "The drilling cycles G83 and G87 need a feed rate."
+no_safe_suggestion = "Only the programmer knows the feed rate, so no fix can be suggested safely; add the F word."
+clean = "G83 Z-20. F100\n"
+fault = "G83 Z-20.\n"
+
+# The words that only the note of a claim marks as required. One rule for each word, because
+# `any_of` is met by one word of its list.
+[[rule]]
+id = "FANUC-16I-18I-TA-11"
+predicate = "claims"
+page = 83
+claims = [
+  { subject = "G84", qualifier = "builder", predicate = "takes_word", object = "F", page = 83 },
+]
+check = { kind = "requires_word", triggers = ["G84"], any_of = ["F"] }
+severity = "warning"
+impact = "will_fail"
+why = "G84 needs the word F: the pitch of the tap. The manual's word list marks it as required."
+no_safe_suggestion = "Only the programmer knows the value, so no fix can be suggested safely; add the F word."
+clean = "G84 F1.\n"
+fault = "G84 A1.\n"
+
+[[rule]]
+id = "FANUC-16I-18I-TA-12"
+predicate = "claims"
+page = 83
+claims = [
+  { subject = "G84", qualifier = "builder", predicate = "takes_word", object = "Z", page = 83 },
+]
+check = { kind = "requires_word", triggers = ["G84"], any_of = ["Z"] }
+severity = "warning"
+impact = "will_fail"
+why = "G84 needs the word Z: the end point of the tapping. The manual's word list marks it as required."
+no_safe_suggestion = "Only the programmer knows the value, so no fix can be suggested safely; add the Z word."
+clean = "G84 Z1.\n"
+fault = "G84 A1.\n"
+
+[[rule]]
+id = "FANUC-16I-18I-TA-13"
+predicate = "claims"
+page = 60
+claims = [
+  { subject = "G70", predicate = "takes_word", object = "P", page = 60 },
+]
+check = { kind = "requires_word", triggers = ["G70"], any_of = ["P"] }
+severity = "warning"
+impact = "will_fail"
+why = "G70 needs the word P: the first block number of the profile. The manual's word list marks it as required."
+no_safe_suggestion = "Only the programmer knows the value, so no fix can be suggested safely; add the P word."
+clean = "G70 P1.\n"
+fault = "G70 A1.\n"
+
+[[rule]]
+id = "FANUC-16I-18I-TA-14"
+predicate = "claims"
+page = 60
+claims = [
+  { subject = "G70", predicate = "takes_word", object = "Q", page = 60 },
+]
+check = { kind = "requires_word", triggers = ["G70"], any_of = ["Q"] }
+severity = "warning"
+impact = "will_fail"
+why = "G70 needs the word Q: the last block number of the profile. The manual's word list marks it as required."
+no_safe_suggestion = "Only the programmer knows the value, so no fix can be suggested safely; add the Q word."
+clean = "G70 Q1.\n"
+fault = "G70 A1.\n"
+
+[[rule]]
+id = "FANUC-16I-18I-TA-15"
+predicate = "claims"
+page = 64
+claims = [
+  { subject = "G174", qualifier = "builder", predicate = "takes_word", object = "A", page = 64 },
+  { subject = "G176", qualifier = "builder", predicate = "takes_word", object = "A", page = 68 },
+]
+check = { kind = "requires_word", triggers = ["G174", "G176"], any_of = ["A"] }
+severity = "warning"
+impact = "will_fail"
+why = "These codes need the word A: the angle of the first groove wall. The manual's word list marks it as required."
+no_safe_suggestion = "Only the programmer knows the value, so no fix can be suggested safely; add the A word."
+clean = "G174 A1.\n"
+fault = "G174 B1.\n"
+
+[[rule]]
+id = "FANUC-16I-18I-TA-16"
+predicate = "claims"
+page = 64
+claims = [
+  { subject = "G174", qualifier = "builder", predicate = "takes_word", object = "B", page = 64 },
+  { subject = "G176", qualifier = "builder", predicate = "takes_word", object = "B", page = 68 },
+]
+check = { kind = "requires_word", triggers = ["G174", "G176"], any_of = ["B"] }
+severity = "warning"
+impact = "will_fail"
+why = "These codes need the word B: the angle of the second groove wall. The manual's word list marks it as required."
+no_safe_suggestion = "Only the programmer knows the value, so no fix can be suggested safely; add the B word."
+clean = "G174 B1.\n"
+fault = "G174 A1.\n"
+
+[[rule]]
+id = "FANUC-16I-18I-TA-17"
+predicate = "claims"
+page = 64
+claims = [
+  { subject = "G174", qualifier = "builder", predicate = "takes_word", object = "C", page = 64 },
+  { subject = "G176", qualifier = "builder", predicate = "takes_word", object = "C", page = 68 },
+]
+check = { kind = "requires_word", triggers = ["G174", "G176"], any_of = ["C"] }
+severity = "warning"
+impact = "will_fail"
+why = "These codes need the word C: the tool width. The manual's word list marks it as required."
+no_safe_suggestion = "Only the programmer knows the value, so no fix can be suggested safely; add the C word."
+clean = "G174 C1.\n"
+fault = "G174 A1.\n"
+
+[[rule]]
+id = "FANUC-16I-18I-TA-18"
+predicate = "claims"
+page = 65
+claims = [
+  { subject = "G174", qualifier = "builder", predicate = "takes_word", object = "D", page = 65 },
+  { subject = "G176", qualifier = "builder", predicate = "takes_word", object = "D", page = 68 },
+]
+check = { kind = "requires_word", triggers = ["G174", "G176"], any_of = ["D"] }
+severity = "warning"
+impact = "will_fail"
+why = "These codes need the word D: the choice of chamfer or radius at the corners. The manual's word list marks it as required."
+no_safe_suggestion = "Only the programmer knows the value, so no fix can be suggested safely; add the D word."
+clean = "G174 D1.\n"
+fault = "G174 A1.\n"
+
+[[rule]]
+id = "FANUC-16I-18I-TA-19"
+predicate = "claims"
+page = 8
+claims = [
+  { subject = "N", predicate = "limit", object = "0 to 9999", page = 8 },
+]
+check = { kind = "word_range", word = "N", min = 0, max = 9999, integer = true }
+severity = "warning"
+impact = "will_fail"
+why = "Block numbers run from 0 to 9999."
+suggest = [
+  { fix = "Use a value in the range.", trade_off = "The program text that refers to it must change too." },
+]
+clean = "N9999 G0 X1.\n"
+fault = "N10000 G0 X1.\n"
+
+[[rule]]
+id = "FANUC-16I-18I-TA-20"
+predicate = "claims"
+page = 8
+claims = [
+  { subject = "O", predicate = "limit", object = "1 to 9999", page = 8 },
+]
+check = { kind = "word_range", word = "O", min = 1, max = 9999, integer = true }
+severity = "warning"
+impact = "will_fail"
+why = "Program numbers run from 1 to 9999."
+suggest = [
+  { fix = "Use a value in the range.", trade_off = "The program text that refers to it must change too." },
+]
+clean = "O9999\n"
+fault = "O10000\n"

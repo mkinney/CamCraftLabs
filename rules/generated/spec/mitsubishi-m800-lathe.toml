@@ -18,6 +18,8 @@ title = "Mitsubishi M800/M80 lathe control (generated from ncfacts)"
 id = "MITSUBISHI-M800-LATHE-01"
 predicate = "in_modal_group"
 groups = ["01", "02", "06", "07", "12", "13", "17", "20"]
+# A second manual of this control has the same kind of table: only the members of the cited one count.
+same_source = true
 page = 43
 severity = "warning"
 impact = "will_fail"

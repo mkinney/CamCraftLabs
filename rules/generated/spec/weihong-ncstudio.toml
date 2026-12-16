@@ -1,0 +1,209 @@
+# Spec for the generated rule file rules/generated/weihong-ncstudio.toml (CamCraftLabs#546).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+#
+# A rule is an error when its claim says that the code must not be used that way. It
+# is a warning when only the note of a claim says so, or when a range has no named
+# reaction.
+
+control = "weihong-ncstudio"
+title = "Weihong NcStudio (generated from ncfacts)"
+
+[docs]
+"Weihong NcStudio Programming Manual" = "Weihong NcStudio Programming Manual"
+
+# The notes of the claims of G40 and G41 name G02 and G03. Only one block is read.
+[[rule]]
+id = "WEIHONG-NCSTUDIO-01"
+predicate = "claims"
+page = 32
+claims = [
+  { subject = "G40", predicate = "same_block", object = "must use G00 or G01 to cancel compensation", page = 32 },
+  { subject = "G41", predicate = "same_block", object = "must use G00 or G01 to establish compensation", page = 32 },
+  { subject = "G42", predicate = "is_a", object = "right tool radius compensation", page = 32 },
+  { subject = "G02", predicate = "is_a", object = "circular interpolation clockwise", page = 73 },
+  { subject = "G03", predicate = "is_a", object = "circular interpolation counterclockwise", page = 73 },
+]
+check = { kind = "same_group", groups = [["G40", "G02"], ["G40", "G03"], ["G41", "G02"], ["G41", "G03"], ["G42", "G02"], ["G42", "G03"]] }
+impact = "will_fail"
+why = "Radius compensation is turned on and off in a G00 or G01 move, not in an arc."
+suggest = [
+  { fix = "Switch compensation in a G00 or G01 block.", trade_off = "The path needs a straight lead-in or lead-out move." },
+]
+clean = "G41 D1 G01 X1. F100\nG02 X3. Y2. R2.\nG40 G01 X5.\n"
+fault = "G41 D1 G02 X3. Y2. R2. F100\n"
+
+# plane_change = true: to repeat the plane that is already active is no change.
+[[rule]]
+id = "WEIHONG-NCSTUDIO-02"
+predicate = "claims"
+page = 32
+claims = [
+  { subject = "G41", predicate = "conflicts_with", object = "plane change while compensation active", page = 32 },
+  { subject = "G42", predicate = "conflicts_with", object = "plane change while compensation active", page = 32 },
+  { subject = "G17", predicate = "is_a", object = "XY plane selection", page = 22 },
+  { subject = "G18", predicate = "is_a", object = "ZX plane selection", page = 22 },
+  { subject = "G19", predicate = "is_a", object = "YZ plane selection", page = 22 },
+]
+check = { kind = "forbidden_while", codes = ["G17", "G18", "G19"], state = "cutter_comp", plane_change = true }
+impact = "will_fail"
+why = "The compensation plane cannot be changed while radius compensation is active."
+suggest = [
+  { fix = "Program G40 in an earlier block.", trade_off = "The tool leaves the compensated path before this block." },
+]
+clean = "G41 D1 G01 X1. F100\nG40 X0\nG18\n"
+fault = "G41 D1 G01 X1. F100\nG18\n"
+
+[[rule]]
+id = "WEIHONG-NCSTUDIO-03"
+predicate = "claims"
+page = 23
+claims = [
+  { subject = "G51", predicate = "conflicts_with", object = "tool radius compensation C", page = 23 },
+]
+check = { kind = "forbidden_while", codes = ["G51"], state = "cutter_comp" }
+impact = "will_fail"
+why = "Scaling G51 must not be commanded while tool radius compensation is active."
+suggest = [
+  { fix = "Program G40 in an earlier block.", trade_off = "The tool leaves the compensated path before this block." },
+]
+clean = "G51 X0 Y0 P2\nG41 D1 G01 X1. F100\n"
+fault = "G41 D1 G01 X1. F100\nG51 X0 Y0 P2\n"
+
+[[rule]]
+id = "WEIHONG-NCSTUDIO-04"
+predicate = "claims"
+page = 29
+claims = [
+  { subject = "G02", predicate = "note", object = "Radius programming cannot be used for a full circle", page = 29 },
+  { subject = "G03", predicate = "note", object = "Radius programming cannot be used for a full circle", page = 29 },
+]
+check = { kind = "full_circle_r" }
+impact = "will_fail"
+why = "An arc with R cannot be a full circle; split it into two arcs."
+suggest = [
+  { fix = "Write two arcs, or give the centre with I, J and K.", trade_off = "One more block." },
+]
+clean = "G00 X0 Y0\nG02 X2. Y0 R1. F100\n"
+fault = "G00 X0 Y0\nG02 X0 Y0 R1. F100\n"
+
+# A warning: only the note of the claim refuses it.
+[[rule]]
+id = "WEIHONG-NCSTUDIO-05"
+predicate = "claims"
+page = 23
+claims = [
+  { subject = "G51", predicate = "takes_word", object = "P", page = 23 },
+]
+check = { kind = "words_together", triggers = ["G51"], first = ["P"], second = ["I", "J", "K"] }
+severity = "warning"
+impact = "will_fail"
+why = "G51 takes one scale factor P or the axis factors I, J and K, not both in one block."
+suggest = [
+  { fix = "Keep P or keep I, J and K.", trade_off = "Check which scale was meant." },
+]
+clean = "G51 X0 Y0 P2\n"
+fault = "G51 X0 Y0 P2 I2\n"
+
+# A warning: only the note of the claim names the error.
+[[rule]]
+id = "WEIHONG-NCSTUDIO-06"
+predicate = "claims"
+page = 55
+claims = [
+  { subject = "G34", predicate = "takes_word", object = "K", page = 55 },
+  { subject = "G35", predicate = "takes_word", object = "K", page = 56 },
+  { subject = "G36", predicate = "takes_word", object = "K", page = 57 },
+]
+check = { kind = "requires_word", triggers = ["G34", "G35", "G36"], any_of = ["K"], nonzero = true }
+severity = "warning"
+impact = "will_fail"
+why = "The hole pattern cycles G34, G35 and G36 need K, the number of holes. K0 gives an error."
+no_safe_suggestion = "Only the programmer knows the value, so no fix can be suggested safely; add the K word."
+clean = "G34 X0 Y0 I10. J0 K6\n"
+fault = "G34 X0 Y0 I10. J0 K0\n"
+
+[[rule]]
+id = "WEIHONG-NCSTUDIO-07"
+predicate = "claims"
+page = 32
+claims = [
+  { subject = "G41", predicate = "takes_word", object = "D", page = 32 },
+  { subject = "G42", predicate = "takes_word", object = "D", page = 32 },
+]
+check = { kind = "requires_word", triggers = ["G41", "G42"], any_of = ["D"] }
+severity = "warning"
+impact = "will_fail"
+why = "These codes need the word D: the number of the radius offset. The manual's word list marks it as required."
+no_safe_suggestion = "Only the programmer knows the value, so no fix can be suggested safely; add the D word."
+clean = "G41 D1.\n"
+fault = "G41 A1.\n"
+
+[[rule]]
+id = "WEIHONG-NCSTUDIO-08"
+predicate = "claims"
+page = 32
+claims = [
+  { subject = "D", qualifier = "tool-radius-comp", predicate = "limit", object = "D00 to D07", page = 32 },
+]
+check = { kind = "word_range", word = "D", min = 0, max = 7, integer = true }
+severity = "warning"
+impact = "will_fail"
+why = "The compensation number D runs from 0 to 7."
+suggest = [
+  { fix = "Use a value in the range.", trade_off = "The program text that refers to it must change too." },
+]
+clean = "D7\n"
+fault = "D8\n"
+
+[[rule]]
+id = "WEIHONG-NCSTUDIO-09"
+predicate = "claims"
+page = 34
+claims = [
+  { subject = "H", qualifier = "tool-length-comp", predicate = "limit", object = "H00 to H07", page = 34 },
+]
+check = { kind = "word_range", word = "H", min = 0, max = 7, integer = true }
+severity = "warning"
+impact = "will_fail"
+why = "The compensation number H runs from 0 to 7."
+suggest = [
+  { fix = "Use a value in the range.", trade_off = "The program text that refers to it must change too." },
+]
+clean = "H7\n"
+fault = "H8\n"
+
+# The check reads the first G word of the block only.
+[[rule]]
+id = "WEIHONG-NCSTUDIO-10"
+predicate = "claims"
+page = 15
+claims = [
+  { subject = "G", predicate = "note", object = "one to three digits", page = 15 },
+]
+check = { kind = "word_range", word = "G", min = 0, max = 999, integer = false }
+severity = "warning"
+impact = "will_fail"
+why = "G codes have one to three digits."
+suggest = [
+  { fix = "Use a value in the range.", trade_off = "The program text that refers to it must change too." },
+]
+clean = "G992 X0\n"
+fault = "G1000\n"
+
+[[rule]]
+id = "WEIHONG-NCSTUDIO-11"
+predicate = "claims"
+page = 15
+claims = [
+  { subject = "M", predicate = "note", object = "one to three digits", page = 15 },
+]
+check = { kind = "word_range", word = "M", min = 0, max = 999, integer = false }
+severity = "warning"
+impact = "will_fail"
+why = "M codes have one to three digits."
+suggest = [
+  { fix = "Use a value in the range.", trade_off = "The program text that refers to it must change too." },
+]
+clean = "M903\n"
+fault = "M1000\n"
