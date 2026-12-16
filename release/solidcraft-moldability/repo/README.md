@@ -6,8 +6,8 @@ gravity casting. Each finding is a row in the docked **Moldability** panel; clic
 selects its faces. It runs inside SolidCraft's plugin sandbox, needs no account and sends nothing
 over the network.
 
-It only checks the part. It does not make a mold (parting surface, core and cavity, sprue, runners):
-that is for a mold-maker plugin.
+It checks the part, and two buttons add missing draft and round sharp inside corners. It does not
+make a mold (parting surface, core and cavity, sprue, runners): that is for a mold-maker plugin.
 
 This repository holds only the release: the workflow that builds the plugin from
 [CamCraftLabs](https://github.com/mkinney/CamCraftLabs) at the commit named in `source.toml`, tests
@@ -68,6 +68,11 @@ downloading code that adds features (SolidCraft `crates/ui-egui/src/plugin_insta
    and the first fix.
 4. Click a finding: SolidCraft selects and frames its faces.
 5. **Check again** checks with the same settings; **Settings** opens the dialog again.
+6. **Fix draft** adds the missing draft about the parting plane to the faces of the draft findings.
+   **Round corners** rounds the sharp inside corners with the smallest radius the rule accepts. Each
+   press is one step: **Undo** takes it back. The part is checked again after it; when a finding
+   would still be there, or a new one would appear, the change is deleted and the panel says why.
+   A design with more than one body is not changed.
 
 When a check cannot run (an empty design, a refused folder, a design too large), the panel says
 what went wrong and what to do.
@@ -112,7 +117,8 @@ mold or tool), plus `MOLD-UNDERCUT`.
   leaves every body's volume, area and bounding box as they were is not noticed.
 - The design is read through a STEP export to the approved folder (`moldability-plugin.step`); a
   very large design is refused with a message and can be checked with the command-line tool.
-- The fix of each finding is advice. The plugin changes nothing in the design.
+- Only draft and sharp inside corners have a fix button; the other fixes are advice. A radius that
+  is too small is changed in its own feature.
 
 ## Updates
 

@@ -1,0 +1,8 @@
+{
+  "note": "CamCraftLabs#565 mold test part 'filleted': the part 'draft' with the eight sharp inside edges of its pocket rounded R1, as Round corners does it. No MOLD-CORNER finding: the rounded corner patches are tangent to the roundings.",
+  "commands": [
+    { "command": "solid.box", "params": { "length": 60, "width": 40, "height": 20, "corner": [-30, -20, 0], "name": "Box" } },
+    { "command": "solid.box", "params": { "length": 56, "width": 36, "height": 19, "corner": [-28, -18, 2], "operation": "cut", "name": "Pocket" } },
+    { "command": "solid.fillet", "params": { "edges": [[-28, -18, 11], [28, -18, 11], [28, 18, 11], [-28, 18, 11], [0, -18, 2], [28, 0, 2], [0, 18, 2], [-28, 0, 2]], "radius": 1 } }
+  ]
+}

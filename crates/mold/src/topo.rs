@@ -75,10 +75,101 @@ pub fn is_concave(a: &Face, b: &Face, mid: V) -> bool {
     }
 }
 
+/// The fewest distinct mesh points a sphere is fitted to: 4 fit any sphere through them, 5 leave
+/// one check; 6 leave two (the coarsest sphere octant, a 2 by 2 grid, has 7 distinct points).
+const SPHERE_MIN_POINTS: usize = 6;
+
+/// The centre of the sphere that the mesh points of `f` lie on (within 1e-3 mm), or None when the
+/// face is not a piece of a sphere. The reader's mesh has some points in the middle of a chord,
+/// inside the surface, so up to a quarter of the points may be left out, the innermost first.
+/// Any 4 points that are not in one plane lie on some sphere, so the fit must keep at least
+/// `SPHERE_MIN_POINTS` distinct points: a slightly warped 4-point face is no sphere.
+fn sphere_centre(f: &Face) -> Option<V> {
+    let mut points = f.vertices.clone();
+    points.sort_by(|a, b| {
+        (a[0].total_cmp(&b[0]))
+            .then(a[1].total_cmp(&b[1]))
+            .then(a[2].total_cmp(&b[2]))
+    });
+    points.dedup();
+    if points.len() < SPHERE_MIN_POINTS {
+        return None;
+    }
+    // Left out in batches, so a large face that is no sphere costs a few fits, not one per point.
+    let batch = (points.len() / 32).max(1);
+    let fewest = (points.len() - points.len() / 4).max(SPHERE_MIN_POINTS);
+    loop {
+        let centre = fit_sphere(&points)?;
+        let off = |p: &V| len(sub(*p, centre));
+        points.sort_by(|a, b| off(a).total_cmp(&off(b)));
+        let (lo, middle, hi) = (
+            off(points.first()?),
+            off(points.get(points.len() / 2)?),
+            off(points.last()?),
+        );
+        if (middle - lo).max(hi - middle) < 1e-3 {
+            return Some(centre);
+        }
+        if points.len() <= fewest {
+            return None;
+        }
+        points.drain(..batch.min(points.len() - fewest));
+    }
+}
+
+/// The least-squares sphere centre of `points`, from `2 c.p + k = p.p`; None when they name no
+/// sphere (in one plane, or too few).
+fn fit_sphere(points: &[V]) -> Option<V> {
+    let first = *points.first()?;
+    // Rows of the normal equations, with points taken from the first one (better conditioned).
+    let mut m = [[0.0f64; 5]; 4];
+    for v in points {
+        let q = sub(*v, first);
+        let row = [2.0 * q[0], 2.0 * q[1], 2.0 * q[2], 1.0, dot(q, q)];
+        for i in 0..4 {
+            for j in 0..5 {
+                m[i][j] += row[i] * row[j];
+            }
+        }
+    }
+    for c in 0..4 {
+        let best = (c..4).max_by(|a, b| m[*a][c].abs().total_cmp(&m[*b][c].abs()))?;
+        m.swap(c, best);
+        if m[c][c].abs() < 1e-9 {
+            return None;
+        }
+        let pivot = m[c];
+        for (r, row) in m.iter_mut().enumerate() {
+            if r != c {
+                let k = row[c] / pivot[c];
+                for (x, p) in row.iter_mut().zip(pivot) {
+                    *x -= k * p;
+                }
+            }
+        }
+    }
+    let q = [m[0][4] / m[0][0], m[1][4] / m[1][1], m[2][4] / m[2][2]];
+    Some(add(first, q))
+}
+
 /// The outward normal of `f` at its point `p`. A cylinder's own normal, along the radius: its
 /// nearest triangle leans by up to half a mesh step, which made the tangent rounding of an inside
-/// corner look sharp (CamCraftLabs#428). Any other face: the normal of the nearest triangle.
+/// corner look sharp (CamCraftLabs#428). The same for a sphere, the patch where three roundings
+/// meet (CamCraftLabs#565), with its centre from the mesh points. Any other face: the normal of
+/// the nearest triangle.
 fn normal_at(f: &Face, p: V) -> Option<V> {
+    if !matches!(f.kind.as_str(), "plane" | "cylinder" | "cone" | "torus")
+        && let Some(c) = sphere_centre(f)
+        && let Some((_, mesh)) = near(f, p)
+    {
+        let out = unit(sub(p, c));
+        // The mesh says which side is outward.
+        return Some(if dot(out, mesh) < 0.0 {
+            scale(out, -1.0)
+        } else {
+            out
+        });
+    }
     if let ("cylinder", Some(a), Some(o), Some(concave)) =
         (f.kind.as_str(), f.axis, f.origin, f.concave)
     {

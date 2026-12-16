@@ -1,0 +1,9 @@
+{
+  "entry": "fix-draft",
+  "description": "The tapered plate (`clean`) has no draft finding: the fix says so and changes nothing.",
+  "design": "clean.sc",
+  "params": {},
+  "expect": {
+    "reply": {"result": {"applied": false, "status": "Nothing was changed. The part has no draft finding."}}
+  }
+}

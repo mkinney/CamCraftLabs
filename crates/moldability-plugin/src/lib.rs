@@ -1,8 +1,9 @@
 //! Moldability as a SolidCraft plugin (CamCraftLabs#371): runs the mold part checks of the
 //! `mold` crate (draft, undercuts, wall thickness, corners, ribs and bosses for injection
 //! molding; the CAST-* checks for gravity casting) on the design that is open in SolidCraft and
-//! shows the findings in a docked panel. Checks only: it does not make a mold (parting, core and
-//! cavity, sprue). No AI, no network.
+//! shows the findings in a docked panel. Two buttons add missing draft and round sharp inside
+//! corners (CamCraftLabs#565); it does not make a mold (parting, core and cavity, sprue). No AI,
+//! no network.
 //!
 //! How it reads the design: as the machinability plugin does (docs/decisions/220-machinability-plugin.md),
 //! the `check` entry has SolidCraft export the open design to STEP in the folder the user
@@ -17,6 +18,7 @@
 //! `crates/craft-plugin/wit/plugin.wit` (Apache-2.0), v0.60.2.
 
 pub mod failure;
+pub mod fix;
 pub mod manifest;
 pub mod options;
 pub mod report;

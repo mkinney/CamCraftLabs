@@ -15,6 +15,12 @@ The decisions: [decisions/371-moldability-plugin.md](decisions/371-moldability-p
   the **Moldability** panel: status, settings and nominal wall, then each finding in short rows.
 - A click on any row of a finding (entry `show`) selects and frames its faces. **Check again** checks
   with the saved settings; **Settings** (entry `settings`) opens the dialog again.
+- **Fix draft** and **Round corners** (entries `fix-draft` and `fix-corners`, jobs; a tool call may
+  give `finding`) change a design of one body, each in one undo step: `solid.draft` as the check
+  offers it, or one `solid.fillet` of the sharp inside edges. The part is checked again; the change
+  is deleted when a targeted finding is still there or a new one appears
+  ([decisions/565-moldability-fix.md](decisions/565-moldability-fix.md)). A fix that is kept
+  records the changed design as the checked one, so the panel is not out of date after it.
 - After each design change the listener (entry `changed`) compares the design's shape with the
   checked one and the panel says when the check is out of date (`src/stale.rs`,
   CamCraftLabs#566). A click on a finding then selects nothing.
@@ -30,6 +36,7 @@ The decisions: [decisions/371-moldability-plugin.md](decisions/371-moldability-p
 | Piece | Where |
 |---|---|
 | Check, rows, reply, panel | `crates/moldability-plugin/src/{lib,report,options,failure}.rs` |
+| Fixes: plan and acceptance; host calls | `src/fix.rs`; `src/component/apply.rs` |
 | Manifest (`plugin.json`) | `src/manifest.rs`, printed by `cargo run -p moldability-plugin --bin moldability-plugin-manifest` |
 | WIT glue (wasm32 only) | `src/component.rs`, `src/component/panel.rs`; the WIT file is the machinability plugin's |
 | Package folder | `crates/moldability-plugin/package.sh <out>`: the component, `plugin.json`, `tests/` with the cases of `package-tests/` and the designs made from `tools/mold-parts/{clean,draft,undercut,boss}.json` by SolidCraft headless |
@@ -154,8 +161,8 @@ findings. 08 and 09 are `tools/mold-parts/wall.json` and `clean.json`.
 | `08-thin-wall-marked-on-model.png` | `wall.json`, click the wall finding | The finding's faces selected |
 | `09-clean-part-no-problems.png` | `clean.json` | "No problems found for this process, material and pull." |
 
-The panel gives a count of findings and no score, and it changes nothing in the design, so there is
-no score and no "fix applied" picture to take. Save PNGs at most 1600 pixels wide (the machinability
+The panel gives a count of findings and no score, so there is no score picture to take; the list
+has no "fix applied" picture yet. Save PNGs at most 1600 pixels wide (the machinability
 set is 1400 wide), with no account name, private file or path in view; crop the install pictures to
 their dialog.
 

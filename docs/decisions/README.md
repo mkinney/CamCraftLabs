@@ -26,6 +26,7 @@ Only for critical decisions: the list is in [AGENTS.md](../../AGENTS.md) ("Decis
 
 | Issue | Decision | File |
 |---|---|---|
+| CamCraftLabs#565 | the Moldability plugin changes the open design: `solid.draft` to the rule's limit and one `solid.fillet` of sharp inside edges, each one undo step, deleted again when a targeted finding stays or a new one appears | [565-moldability-fix.md](565-moldability-fix.md) |
 | CamCraftLabs#558 | the release writes `solidcraft-workshop.json` for each plugin from the package's `plugin.json` and checks it against the Workshop's rules (in the allowed files, so a release no longer deletes it); machinability ships a 1200 x 900 cover cropped from its panel screenshot, moldability none until it has a screenshot | [558-workshop-json.md](558-workshop-json.md) |
 | CamCraftLabs#558 | each plugin's Workshop file lists the cover, then a fixed gallery (`GALLERY` in `workshop.py`) of the template's 1200 x 900 PNGs; machinability's are logo-free crops beside its unchanged README pictures; moldability gets its cover and all seven README pictures (#431); machinability 0.2.3, moldability 0.1.1 | [558-workshop-gallery.md](558-workshop-gallery.md) |
 | CamCraftLabs#552 | ncfacts export of knowledge-graph batches 27-35 in batches 16-18 under the rules of batches 1-15: 23 new controls (one of them has no verified fact and exports nothing), then the changed ones; bare-number subjects that are parameters are exported, alarm lists stay held | [552-ncfacts-batch-16.md](552-ncfacts-batch-16.md) |

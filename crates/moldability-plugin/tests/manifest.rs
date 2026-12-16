@@ -92,19 +92,23 @@ fn only_the_commands_the_code_calls_are_asked_for() {
         .map(|c| c.as_str().unwrap())
         .collect();
     assert_eq!(asked, COMMANDS);
-    let code = crate_file("src/component.rs");
+    // The fixes' solid commands are named by the plan (src/fix.rs, the mold crate's draft step).
+    let code = crate_file("src/component.rs")
+        + &crate_file("src/component/apply.rs")
+        + &crate_file("src/fix.rs")
+        + &crate_file("../mold/src/draft.rs");
     for c in COMMANDS {
         assert!(
             code.contains(&format!("\"{c}\"")),
             "{c} is asked for but not called"
         );
     }
-    // None of them changes the design: the plugin only checks.
-    assert!(
-        COMMANDS
-            .iter()
-            .all(|c| !c.starts_with("solid.") && !c.starts_with("timeline."))
-    );
+    // Only the two fixes change the design (CamCraftLabs#565), and the delete that takes one back.
+    let changing: Vec<&str> = COMMANDS
+        .into_iter()
+        .filter(|c| c.starts_with("solid.") || c.starts_with("timeline."))
+        .collect();
+    assert_eq!(changing, ["solid.draft", "solid.fillet", "timeline.delete"]);
     assert_eq!(
         m["runtime"]["permissions"]["command_groups"],
         serde_json::json!(["file"])

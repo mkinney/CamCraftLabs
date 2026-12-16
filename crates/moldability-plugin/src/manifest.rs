@@ -15,20 +15,25 @@ pub const NAME: &str = "Moldability";
 pub const UPDATES_REPO: &str = "mkinney/solidcraft-moldability";
 /// The SolidCraft release the plugin is built and tested against (wit/plugin.wit, CI).
 pub const MIN_HOST_VERSION: &str = "0.60.2";
-/// The SolidCraft commands the plugin calls; nothing else is allowed to it. None changes the
-/// design: `select.set` and `view.fit` only select and frame the faces of a clicked finding
-/// (SolidCraft applies a run's last `view.fit` after the run, its `docs/plugins.md`, "View
-/// commands"). `file.export_step` is in the `file` command group, the only group asked for.
-pub const COMMANDS: [&str; 5] = [
+/// The SolidCraft commands the plugin calls; nothing else is allowed to it. `solid.draft` and
+/// `solid.fillet` are the two fixes (CamCraftLabs#565), and `timeline.delete` takes back one that
+/// the check after does not accept. `select.set` and `view.fit` only select and frame the faces
+/// of a clicked finding (SolidCraft applies a run's last `view.fit` after the run, its
+/// `docs/plugins.md`, "View commands"). `file.export_step` is in the `file` command group, the
+/// only group asked for.
+pub const COMMANDS: [&str; 8] = [
     "inspect.measure",
     "file.export_step",
     "model.faces",
     "select.set",
     "view.fit",
+    "solid.draft",
+    "solid.fillet",
+    "timeline.delete",
 ];
 /// The summary of the install dialog and the plugin's card. SolidCraft 0.60.2 takes at most 240
 /// printable characters on one line (`craft-plugin` `validate`).
-pub const DESCRIPTION: &str = "Checks whether the open design can be molded: draft, undercuts, wall thickness, corners, ribs and bosses, each finding on its faces. Checks only; it makes no mold. Runs on your computer; no network access.";
+pub const DESCRIPTION: &str = "Checks whether the open design can be molded: draft, undercuts, walls, corners, ribs and bosses, each finding on its faces. Buttons add draft or round corners; it makes no mold. Runs on your computer; no network access.";
 /// The ribbon tab of the Check button: a Design tab that SolidCraft 0.60.2's `docs/plugins.md`
 /// lists ("Menu and ribbon entries"), the machinability plugin's.
 pub const RIBBON_TAB: &str = "Inspect";
@@ -37,7 +42,7 @@ pub const RIBBON_LABEL: &str = "Moldability";
 /// Each entry's human name and what it does, in manifest order. The name is the schema `title`
 /// (the Plugins-menu row and the dialog title); the text is the schema `description`, which
 /// agents read in `plugin.tools`. "Panel only" entries are the ones only the panel calls.
-pub const ENTRIES: [(&str, &str, &str); 4] = [
+pub const ENTRIES: [(&str, &str, &str); 6] = [
     (
         "check",
         "Check moldability",
@@ -52,6 +57,16 @@ pub const ENTRIES: [(&str, &str, &str); 4] = [
         "settings",
         "Settings",
         "Panel only: opens the check settings (process, material, pull, parting plane, texture).",
+    ),
+    (
+        "fix-draft",
+        "Fix draft",
+        "Adds the missing draft about the parting plane to the faces of the draft findings (or of finding `finding`). One undo step.",
+    ),
+    (
+        "fix-corners",
+        "Round corners",
+        "Rounds the sharp inside corners of the corner findings (or of finding `finding`) with the rule's radius. One undo step.",
     ),
     (
         "changed",
@@ -81,6 +96,13 @@ fn named(name: &str, mut schema: Value) -> Result<Value, String> {
     Ok(schema)
 }
 
+fn fix_schema() -> Value {
+    json!({"type": "object", "additionalProperties": true, "properties": {
+        "finding": {"type": "integer", "title": "Finding number (0 = every finding of this kind)",
+                    "minimum": 0, "default": 0}
+    }})
+}
+
 fn event_schema() -> Value {
     json!({"type": "object", "additionalProperties": true, "properties": {}})
 }
@@ -96,6 +118,10 @@ pub fn manifest(version: &str) -> Result<Value, String> {
         json!({"name": "show", "effect": "edit", "input_schema": named("show", event_schema())?}),
         json!({"name": "settings", "effect": "read",
          "input_schema": named("settings", event_schema())?}),
+        json!({"name": "fix-draft", "effect": "edit", "job": true,
+         "input_schema": named("fix-draft", fix_schema())?}),
+        json!({"name": "fix-corners", "effect": "edit", "job": true,
+         "input_schema": named("fix-corners", fix_schema())?}),
         json!({"name": "changed", "effect": "read", "model_group": false,
          "input_schema": named("changed", event_schema())?}),
     ];
