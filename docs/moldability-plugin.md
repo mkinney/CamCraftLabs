@@ -116,50 +116,55 @@ text for the Workshop (`summary`, `category`, `tags`) is `META["moldability"]` i
 `release/solidcraft-machinability/workshop.py`, and its permissions come from `plugin.json`
 (`commands:file`, `files:read`, `files:write`; no clock).
 
-**Cover: not taken yet.** The Workshop shows a plugin with no picture as a card without a cover, which
-is how the hand-made listing is now. When the screenshots below are taken, also save the panel on a
-sample part (`data/mold/solidcraft/undercut.step`, the count and the first rows in view) as
-`release/solidcraft-moldability/repo/docs/cover.png`: 1200 x 900 PNG, cropped to the window below
-SolidCraft's top bar (no logo, no account name, no path), and, in the same pull request, add
-`workshop.COVER` to `EXTRAS["moldability"]` in `repo_files.py`. Those two changes are all: the tests
-follow the template, with a cover or without one. They refuse one change without the other
-(`test_workshop.py`), and a cover of another size or a damaged PNG (`test_publish_plugins.py`, which
-runs the release's own check on the template). Run the two test commands of the check list below.
-The release then lists the cover as the first `image`; the README need not show it.
-SolidCraft is opened only from a desk session (see below).
+**Cover and gallery.** `release/solidcraft-moldability/repo/docs/cover.png` is the panel on the
+sample part below (the count and the first rows in view), 1200 x 900, cropped to the window below
+SolidCraft's top bar (no logo, no account name, no path); `workshop.COVER` is in
+`EXTRAS["moldability"]`. The gallery after it is `workshop.GALLERY["moldability"]`: the README's
+pictures 07, 06, 08 and 09, which are 1200 x 900 too. The release lists the cover first, then the
+gallery, each as an `image`; the tests refuse a listed picture of another size, a cover without its
+`EXTRAS` entry and a damaged PNG (`test_workshop.py`, `test_publish_plugins.py`).
+SolidCraft is opened only from a desk session or with the owner's leave for the job (see below).
 
 ## README screenshots
 
 Seven pictures of the plugin in SolidCraft, the set of the machinability README (CamCraftLabs#431).
-They are **not taken yet**. Open the SolidCraft window only from a desk session with a screen, never
-from a background job (it crashed SolidCraft there). Take them in a build that offers **Install from
-URL…**: every build this plugin supports does, except the Mac App Store build (CamCraftLabs#307),
-and the picture `02` is that dialog. Install the plugin from its release
-(`mkinney/solidcraft-moldability@v0.1.0`), give it an empty work folder with a neutral name, and
-open the parts of `data/mold/solidcraft/`. Check each with the dialog's defaults: injection, PP,
-pull +Z.
+They were taken on 2026-12-16 in SolidCraft 0.65.0 (macOS) with the plugin installed from its
+`v0.1.0` release through **Install from URL…**, a work folder with a neutral name, and the dialog's
+defaults (injection, PP, pull +Z). The window was 1392 x 1200 points with the Browser folded and
+the machinability panel off, so the panel header names Moldability; the five model pictures are the
+window below the top bar and ribbon, scaled to 1200 x 900, and the two install pictures are cropped
+to their dialog. Open the SolidCraft window only from a desk session with a screen, or from a job
+the owner allowed to, never from another background job (it crashed SolidCraft there). Retake
+them in a build that offers **Install from URL…**: every build this plugin supports does, except the
+Mac App Store build (CamCraftLabs#307), and the picture `02` is that dialog.
+
+The sample part of 05, 06 and 07 is made in SolidCraft (mm) from `solid.box` 80 x 50 x 22 at
+(-40, -25, 0), a `cut` box 76 x 46 x 21 at (-38, -23, 2) (2 mm walls, open top), a `join` cylinder
+D12 x 15 at (22, 0, 1) with a `cut` D3 x 20 at (22, 0, -1) (a boss), a `join` box 36 x 2 x 15 at
+(-34, -1, 1) (a rib) and a `cut` box 12 x 4 x 6 at (-6, 22, 9) (a window in the +Y wall): 8
+findings. 08 and 09 are `tools/mold-parts/wall.json` and `clean.json`.
 
 | File in `release/solidcraft-moldability/repo/docs/images/` | What to do | What it must show |
 |---|---|---|
 | `02-install-from-github.png` | Type the repository in the install dialog | The dialog with `mkinney/solidcraft-moldability` |
 | `03-permission-screen.png` | **Review package** | The version, the `file` command group and the folder request; not the chosen folder's path |
-| `05-checked-count-and-findings.png` | `undercut.step`, **Moldability** on the Inspect tab | The panel with the count (5 findings) and the first rows |
-| `06-draft-marked-on-model.png` | `draft.step`, click the first draft finding | Its faces selected |
-| `07-undercut-marked-on-model.png` | `undercut.step`, click the undercut finding | Its faces selected (the sides of the window in the wall) |
-| `08-thin-wall-marked-on-model.png` | `wall.step`, click the wall finding | The finding's faces selected |
-| `09-clean-part-no-problems.png` | `clean.step` | "No problems found for this process, material and pull." |
+| `05-checked-count-and-findings.png` | The sample part, **Moldability** | The panel with the count (8 findings) and the first rows |
+| `06-draft-marked-on-model.png` | The sample part, click the inside draft finding | Its faces selected |
+| `07-undercut-marked-on-model.png` | The sample part, click the undercut finding | Its faces selected (the sides of the window in the wall) |
+| `08-thin-wall-marked-on-model.png` | `wall.json`, click the wall finding | The finding's faces selected |
+| `09-clean-part-no-problems.png` | `clean.json` | "No problems found for this process, material and pull." |
 
 The panel gives a count of findings and no score, and it changes nothing in the design, so there is
 no score and no "fix applied" picture to take. Save PNGs at most 1600 pixels wide (the machinability
 set is 1400 wide), with no account name, private file or path in view; crop the install pictures to
 their dialog.
 
-Then, in one pull request, add the seven files and this text to
-`release/solidcraft-moldability/repo/README.md`. The tests
+The seven files and this text are in `release/solidcraft-moldability/repo/`. For a retake, replace
+them in one pull request. The tests
 (`release/solidcraft-machinability/test_publish_plugins.py`) refuse a part of the set, a picture
 that the README does not show, and one without alt text.
 
-Before `## Install`:
+In the README, before `## Install`:
 
 ```markdown
 ![A part checked in SolidCraft: the count and the findings, most serious first](docs/images/05-checked-count-and-findings.png)
@@ -183,7 +188,7 @@ Under steps 2 and 3 of `## Install`:
 The pictures reach the plugin's repository with the next `publish.py --plugin moldability` run. That
 run needs a version newer than the published one.
 
-Check list for the desk session (tick each in the pull request that adds the pictures):
+Check list for a retake (tick each in the pull request that replaces the pictures):
 
 - [ ] Plugin installed from the `v0.1.0` release, not from a local build.
 - [ ] Seven PNGs, the names of the table, each at most 1600 pixels wide.

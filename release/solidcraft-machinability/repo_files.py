@@ -32,10 +32,11 @@ CORE = {
 # screenshots and the issue forms. CamCraftLabs#431: the moldability README's
 # screenshots, all or none (the template tests), taken as
 # docs/moldability-plugin.md says. CamCraftLabs#558: the Workshop cover of a plugin that has one
-# (workshop.COVER; moldability's is not taken yet).
+# (workshop.COVER), then its Workshop gallery (workshop.GALLERY).
 EXTRAS = {
     "machinability": {
         workshop.COVER,
+        *workshop.GALLERY["machinability"],
         ".github/ISSUE_TEMPLATE/bug.yml",
         ".github/ISSUE_TEMPLATE/config.yml",
         ".github/ISSUE_TEMPLATE/idea.yml",
@@ -47,6 +48,7 @@ EXTRAS = {
         "docs/images/08-clean-part-no-problems.png",
     },
     "moldability": {
+        workshop.COVER,
         "docs/images/02-install-from-github.png",
         "docs/images/03-permission-screen.png",
         "docs/images/05-checked-count-and-findings.png",

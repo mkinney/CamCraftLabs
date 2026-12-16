@@ -15,6 +15,18 @@ it with SolidCraft headless and publishes it, plus this README, the changelog an
 code (`crates/moldability-plugin`, with the checks in `crates/mold`), its issues and its guide are in
 CamCraftLabs.
 
+![A part checked in SolidCraft: the count and the findings, most serious first](docs/images/05-checked-count-and-findings.png)
+
+| | |
+|---|---|
+| ![Draft finding: the faces without enough draft marked on the model](docs/images/06-draft-marked-on-model.png) | ![Undercut finding: the faces the pull cannot release marked on the model](docs/images/07-undercut-marked-on-model.png) |
+| Faces without enough draft. | Faces that the pull cannot release. |
+| ![Wall finding: the thin wall marked on the model](docs/images/08-thin-wall-marked-on-model.png) | ![A clean part: no problems found](docs/images/09-clean-part-no-problems.png) |
+| A wall thinner than the material's range. | A part with nothing to fix. |
+
+The pictures are from SolidCraft 0.65.0 (macOS) with the plugin at v0.1.0, on sample parts checked
+with the dialog's defaults (injection, PP, pull +Z).
+
 ## Install
 
 You need SolidCraft 0.60.2 or later (the release names its own minimum in `plugin.json`).
@@ -22,11 +34,17 @@ You need SolidCraft 0.60.2 or later (the release names its own minimum in `plugi
 1. In SolidCraft open **Preferences > Plugins**.
 2. Choose **Install from URL…** and paste `mkinney/solidcraft-moldability`.
    To pin a version, paste `mkinney/solidcraft-moldability@v0.1.0`.
+
+   ![The install dialog with mkinney/solidcraft-moldability](docs/images/02-install-from-github.png)
+
 3. Choose **Review package**. SolidCraft downloads the release's one `.zip`, checks it against the
    SHA-256 that GitHub lists for it, and shows what the plugin asks for: the `file` command group
    (to export the design to STEP), one folder, `work-folder-for-step-export`, with read and write
    access, and its fuel and memory. For the folder, choose an empty folder of your own, for example
    `Documents/SolidCraft/moldability-work`.
+
+   ![The review screen: what the plugin asks for](docs/images/03-permission-screen.png)
+
 4. Choose **Install**. The **Moldability** button appears on the **Inspect** tab of the ribbon; no
    restart.
 
