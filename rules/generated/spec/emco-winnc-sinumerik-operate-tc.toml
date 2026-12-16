@@ -1,0 +1,86 @@
+# Spec for the generated rule file rules/generated/emco-winnc-sinumerik-operate-tc.toml (CamCraftLabs#546).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+#
+# The claims of this control are mostly cycle parameter lists, as on the mill version.
+# The G-code layer holds the four rules below.
+
+control = "emco-winnc-sinumerik-operate-tc"
+title = "EMCO WinNC for SINUMERIK Operate Turn (generated from ncfacts)"
+
+[docs]
+"EMCO WinNC for Sinumerik Operate Turn Software description, Ref.No. EN 1849" = "EMCO-EN-1849"
+
+# Only the same block is checked: the check state does not know which side is active.
+[[rule]]
+id = "EMCO-WINNC-SINUMERIK-OPERATE-TC-01"
+predicate = "claims"
+page = 301
+claims = [
+  { subject = "G41", predicate = "conflicts_with", object = "direct switch to G42", page = 301 },
+  { subject = "G42", predicate = "conflicts_with", object = "direct switch to G41", page = 301 },
+]
+check = { kind = "same_group", groups = [["G41", "G42"]] }
+impact = "will_fail"
+why = "The control cannot switch directly between G41 and G42; G40 must stand between them."
+suggest = [
+  { fix = "Keep only the code you mean in this block.", trade_off = "The other code must stand in another block if you need it." },
+]
+clean = "G41 G1 X20 F0.2\nG40 G0 X30\nG42\n"
+fault = "G41 G42 G1 X20 F0.2\n"
+
+# A warning: the claim names G41 only; it is read for G42 too, the same function on the other side.
+[[rule]]
+id = "EMCO-WINNC-SINUMERIK-OPERATE-TC-02"
+predicate = "claims"
+page = 301
+claims = [
+  { subject = "G41", predicate = "same_block", object = "G00 or G01 approach movement", page = 301 },
+  { subject = "G42", predicate = "is_a", object = "tool radius correction RIGHT", page = 300 },
+  { subject = "G2", predicate = "is_a", object = "clockwise circular interpolation", page = 290 },
+  { subject = "G3", predicate = "is_a", object = "counterclockwise circular interpolation", page = 290 },
+]
+check = { kind = "same_group", groups = [["G41", "G2"], ["G41", "G3"], ["G42", "G2"], ["G42", "G3"]] }
+severity = "warning"
+impact = "will_fail"
+why = "Tool radius compensation is turned on in a G0 or G1 approach move, not in an arc."
+suggest = [
+  { fix = "Switch compensation in a G00 or G01 block.", trade_off = "The path needs a straight lead-in or lead-out move." },
+]
+clean = "G42 G1 X20 F0.2\nG2 X30 Z-5 CR=5\n"
+fault = "G42 G2 X30 Z-5 I5 K0 F0.2\n"
+
+# A warning: only the notes of the claims say so. The check reads the other G codes of the block.
+[[rule]]
+id = "EMCO-WINNC-SINUMERIK-OPERATE-TC-03"
+predicate = "claims"
+page = 297
+claims = [
+  { subject = "G25", predicate = "is_a", object = "lower spindle speed limitation", page = 297 },
+  { subject = "G26", predicate = "is_a", object = "upper spindle speed limitation", page = 297 },
+]
+check = { kind = "only_g_code", codes = ["G25", "G26"] }
+severity = "warning"
+impact = "will_fail"
+why = "The spindle speed limits G25 and G26 stand in a separate block."
+suggest = [
+  { fix = "Give the code a block of its own.", trade_off = "One more block." },
+]
+clean = "G25 S500\nG26 S2000\n"
+fault = "G25 S500 G96 S200\n"
+
+[[rule]]
+id = "EMCO-WINNC-SINUMERIK-OPERATE-TC-04"
+predicate = "claims"
+page = 297
+claims = [
+  { subject = "G25", predicate = "takes_word", object = "S", page = 297 },
+  { subject = "G26", predicate = "takes_word", object = "S", page = 297 },
+]
+check = { kind = "requires_word", triggers = ["G25", "G26"], any_of = ["S"] }
+severity = "warning"
+impact = "will_fail"
+why = "These codes need the word S: the speed limit. The manual's word list marks it as required."
+no_safe_suggestion = "Only the programmer knows the value, so no fix can be suggested safely; add the S word."
+clean = "G25 S1.\n"
+fault = "G25 A1.\n"

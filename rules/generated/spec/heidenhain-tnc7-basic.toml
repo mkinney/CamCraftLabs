@@ -1,0 +1,273 @@
+# Spec for the generated rule file rules/generated/heidenhain-tnc7-basic.toml (CamCraftLabs#546).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+#
+# The program is read with the Heidenhain TNC ISO tokenizer; conversational (Klartext)
+# programs are not read. There is no program frame rule as on the TNC7: the facts of this
+# control require the end block N99999999 (p. 622) but do not name the % header line.
+
+control = "heidenhain-tnc7-basic"
+title = "Heidenhain TNC7 basic (ISO programming, mill, generated from ncfacts)"
+dialect = "heidenhain_iso"
+
+[docs]
+"HEIDENHAIN TNC7 basic User's Manual, Programming and Testing, NC Software 81762x-20, ID 1409856-22" = "HEIDENHAIN TNC7 basic User's Manual, Programming and Testing (ID 1409856-22)"
+"HEIDENHAIN TNC7 basic User's Manual, Machining Cycles, NC Software 81762x-20, ID 1410289-22" = "HEIDENHAIN TNC7 basic User's Manual, Machining Cycles (ID 1410289-22)"
+
+# A warning: only the note of the claim says that L is required.
+[[rule]]
+id = "HEIDENHAIN-TNC7-BASIC-01"
+predicate = "claims"
+page = 631
+claims = [
+  { subject = "G98", predicate = "takes_word", object = "L", page = 631 },
+]
+check = { kind = "requires_word", triggers = ["G98"], any_of = ["L"] }
+severity = "warning"
+impact = "will_fail"
+why = "G98 sets a label and needs L, its number or name."
+no_safe_suggestion = "Only the programmer knows the value, so no fix can be suggested safely; add the L word."
+clean = "%P1 G71 *\nN10 G98 L1*\nN99999999 %P1 G71 *\n"
+fault = "%P1 G71 *\nN10 G98*\nN99999999 %P1 G71 *\n"
+
+[[rule]]
+id = "HEIDENHAIN-TNC7-BASIC-02"
+predicate = "claims"
+page = 493
+claims = [
+  { subject = "M130", predicate = "conflicts_with", object = "cycle call", page = 493 },
+  { subject = "M99", predicate = "is_a", object = "cycle call and end of M89 repetition", page = 634 },
+  { subject = "M89", predicate = "is_a", object = "repeated cycle call", page = 634 },
+  { subject = "G79", predicate = "is_a", object = "cycle call at last programmed position", page = 634 },
+]
+check = { kind = "same_group", groups = [["M130", "M99"], ["M130", "M89"], ["M130", "G79"]] }
+impact = "will_fail"
+why = "M130 with a cycle call stops the machining with an error."
+suggest = [
+  { fix = "Call the cycle in another block.", trade_off = "One more block." },
+]
+clean = "%P1 G71 *\nN10 G00 X+10 Y+10 M99*\nN99999999 %P1 G71 *\n"
+fault = "%P1 G71 *\nN10 G00 X+10 Y+10 M130 M99*\nN99999999 %P1 G71 *\n"
+
+[[rule]]
+id = "HEIDENHAIN-TNC7-BASIC-03"
+predicate = "claims"
+page = 486
+claims = [
+  { subject = "M", predicate = "note", object = "up to four M functions per NC block", page = 486 },
+]
+check = { kind = "max_per_block", letter = "M", max = 4 }
+severity = "warning"
+impact = "will_fail"
+why = "A block holds up to four M functions."
+suggest = [
+  { fix = "Move an M function to another block.", trade_off = "One more block." },
+]
+clean = "%P1 G71 *\nN10 M3 M8 M10 M11*\nN99999999 %P1 G71 *\n"
+fault = "%P1 G71 *\nN10 M3 M8 M10 M11 M12*\nN99999999 %P1 G71 *\n"
+
+# A warning: the claims say that R gives the size and not that it is required (inferred).
+[[rule]]
+id = "HEIDENHAIN-TNC7-BASIC-04"
+predicate = "claims"
+page = 627
+claims = [
+  { subject = "G24", predicate = "takes_word", object = "R", page = 627 },
+  { subject = "G25", predicate = "takes_word", object = "R", page = 627 },
+]
+check = { kind = "requires_word", triggers = ["G24", "G25"], any_of = ["R"] }
+severity = "warning"
+impact = "will_fail"
+why = "The chamfer G24 and the rounding G25 take their size from the R word."
+no_safe_suggestion = "Only the programmer knows the value, so no fix can be suggested safely; add the R word."
+clean = "%P1 G71 *\nN10 G25 R5*\nN99999999 %P1 G71 *\n"
+fault = "%P1 G71 *\nN10 G25*\nN99999999 %P1 G71 *\n"
+
+# The cycle parameter ranges. The widest range of the cycles is checked, and a word such as FAUTO or
+# PREDEF is not a number, so it passes.
+[[rule]]
+id = "HEIDENHAIN-TNC7-BASIC-05"
+predicate = "claims"
+page = 468
+claims = [
+  { subject = "Q200", predicate = "limit", object = "0 to 99999.9999", page = 468 },
+]
+check = { kind = "param_range", letter = "Q", param = 200, min = 0, max = 99999.9999 }
+severity = "warning"
+impact = "will_fail"
+why = "The set-up clearance Q200 lies in 0 to 99999.9999."
+suggest = [
+  { fix = "Use a value in the range.", trade_off = "The program text that refers to it must change too." },
+]
+clean = "%P1 G71 *\nN10 G200 Q200=+2*\nN99999999 %P1 G71 *\n"
+fault = "%P1 G71 *\nN10 G200 Q200=-1*\nN99999999 %P1 G71 *\n"
+
+[[rule]]
+id = "HEIDENHAIN-TNC7-BASIC-06"
+predicate = "claims"
+page = 181
+claims = [
+  { subject = "Cycle 200 Q201", qualifier = "drilling", predicate = "limit", object = "-99999.9999 to +99999.9999", page = 181 },
+]
+check = { kind = "param_range", letter = "Q", param = 201, min = -99999.9999, max = 99999.9999 }
+severity = "warning"
+impact = "will_fail"
+why = "The depth Q201 lies in -99999.9999 to 99999.9999."
+suggest = [
+  { fix = "Use a value in the range.", trade_off = "The program text that refers to it must change too." },
+]
+clean = "%P1 G71 *\nN10 G200 Q201=-8*\nN99999999 %P1 G71 *\n"
+fault = "%P1 G71 *\nN10 G200 Q201=-999999*\nN99999999 %P1 G71 *\n"
+
+[[rule]]
+id = "HEIDENHAIN-TNC7-BASIC-07"
+predicate = "claims"
+page = 181
+claims = [
+  { subject = "Cycle 200 Q202", qualifier = "drilling", predicate = "limit", object = "0 to 99999.9999", page = 181 },
+]
+check = { kind = "param_range", letter = "Q", param = 202, min = 0, max = 99999.9999 }
+severity = "warning"
+impact = "will_fail"
+why = "The plunging depth Q202 lies in 0 to 99999.9999."
+suggest = [
+  { fix = "Use a value in the range.", trade_off = "The program text that refers to it must change too." },
+]
+clean = "%P1 G71 *\nN10 G200 Q202=+5*\nN99999999 %P1 G71 *\n"
+fault = "%P1 G71 *\nN10 G200 Q202=-5*\nN99999999 %P1 G71 *\n"
+
+[[rule]]
+id = "HEIDENHAIN-TNC7-BASIC-08"
+predicate = "claims"
+page = 181
+claims = [
+  { subject = "Cycle 200 Q203", qualifier = "drilling", predicate = "limit", object = "-99999.9999 to +99999.9999", page = 181 },
+]
+check = { kind = "param_range", letter = "Q", param = 203, min = -99999.9999, max = 99999.9999 }
+severity = "warning"
+impact = "will_fail"
+why = "The workpiece surface coordinate Q203 lies in -99999.9999 to 99999.9999."
+suggest = [
+  { fix = "Use a value in the range.", trade_off = "The program text that refers to it must change too." },
+]
+clean = "%P1 G71 *\nN10 G200 Q203=+0*\nN99999999 %P1 G71 *\n"
+fault = "%P1 G71 *\nN10 G200 Q203=+999999*\nN99999999 %P1 G71 *\n"
+
+[[rule]]
+id = "HEIDENHAIN-TNC7-BASIC-09"
+predicate = "claims"
+page = 468
+claims = [
+  { subject = "Q204", predicate = "limit", object = "0 to 99999.9999", page = 468 },
+]
+check = { kind = "param_range", letter = "Q", param = 204, min = 0, max = 99999.9999 }
+severity = "warning"
+impact = "will_fail"
+why = "The second set-up clearance Q204 lies in 0 to 99999.9999."
+suggest = [
+  { fix = "Use a value in the range.", trade_off = "The program text that refers to it must change too." },
+]
+clean = "%P1 G71 *\nN10 G200 Q204=+50*\nN99999999 %P1 G71 *\n"
+fault = "%P1 G71 *\nN10 G200 Q204=-50*\nN99999999 %P1 G71 *\n"
+
+[[rule]]
+id = "HEIDENHAIN-TNC7-BASIC-10"
+predicate = "claims"
+page = 191
+claims = [
+  { subject = "Cycle 203 Q206", predicate = "limit", object = "0 to 99999.999 or FAUTO or FU", page = 191 },
+]
+check = { kind = "param_range", letter = "Q", param = 206, min = 0, max = 99999.999 }
+severity = "warning"
+impact = "will_fail"
+why = "The plunging feed rate Q206 lies in 0 to 99999.999."
+suggest = [
+  { fix = "Use a value in the range.", trade_off = "The program text that refers to it must change too." },
+]
+clean = "%P1 G71 *\nN10 G200 Q206=+60*\nN99999999 %P1 G71 *\n"
+fault = "%P1 G71 *\nN10 G200 Q206=+100000*\nN99999999 %P1 G71 *\n"
+
+[[rule]]
+id = "HEIDENHAIN-TNC7-BASIC-11"
+predicate = "claims"
+page = 266
+claims = [
+  { subject = "Cycle 251 Q207", predicate = "limit", object = "0 to 99999.999 or FAUTO, FU, FZ", page = 266 },
+]
+check = { kind = "param_range", letter = "Q", param = 207, min = 0, max = 99999.999 }
+severity = "warning"
+impact = "will_fail"
+why = "The milling feed rate Q207 lies in 0 to 99999.999."
+suggest = [
+  { fix = "Use a value in the range.", trade_off = "The program text that refers to it must change too." },
+]
+clean = "%P1 G71 *\nN10 G200 Q207=+500*\nN99999999 %P1 G71 *\n"
+fault = "%P1 G71 *\nN10 G200 Q207=+100000*\nN99999999 %P1 G71 *\n"
+
+[[rule]]
+id = "HEIDENHAIN-TNC7-BASIC-12"
+predicate = "claims"
+page = 192
+claims = [
+  { subject = "Cycle 203 Q208", predicate = "limit", object = "0 to 99999.9999 or FMAX, FAUTO, PREDEF", page = 192 },
+]
+check = { kind = "param_range", letter = "Q", param = 208, min = 0, max = 99999.9999 }
+severity = "warning"
+impact = "will_fail"
+why = "The retraction feed rate Q208 lies in 0 to 99999.9999."
+suggest = [
+  { fix = "Use a value in the range.", trade_off = "The program text that refers to it must change too." },
+]
+clean = "%P1 G71 *\nN10 G200 Q208=+500*\nN99999999 %P1 G71 *\n"
+fault = "%P1 G71 *\nN10 G200 Q208=+100000*\nN99999999 %P1 G71 *\n"
+
+[[rule]]
+id = "HEIDENHAIN-TNC7-BASIC-13"
+predicate = "claims"
+page = 469
+claims = [
+  { subject = "Q210", predicate = "limit", object = "0 to 3600.0000", page = 469 },
+]
+check = { kind = "param_range", letter = "Q", param = 210, min = 0, max = 3600 }
+severity = "warning"
+impact = "will_fail"
+why = "The dwell time at the top Q210 lies in 0 to 3600."
+suggest = [
+  { fix = "Use a value in the range.", trade_off = "The program text that refers to it must change too." },
+]
+clean = "%P1 G71 *\nN10 G200 Q210=+0*\nN99999999 %P1 G71 *\n"
+fault = "%P1 G71 *\nN10 G200 Q210=+3601*\nN99999999 %P1 G71 *\n"
+
+[[rule]]
+id = "HEIDENHAIN-TNC7-BASIC-14"
+predicate = "claims"
+page = 469
+claims = [
+  { subject = "Q211", predicate = "limit", object = "0 to 3600.0000", page = 469 },
+]
+check = { kind = "param_range", letter = "Q", param = 211, min = 0, max = 3600 }
+severity = "warning"
+impact = "will_fail"
+why = "The dwell time at depth Q211 lies in 0 to 3600."
+suggest = [
+  { fix = "Use a value in the range.", trade_off = "The program text that refers to it must change too." },
+]
+clean = "%P1 G71 *\nN10 G200 Q211=+0*\nN99999999 %P1 G71 *\n"
+fault = "%P1 G71 *\nN10 G200 Q211=+3601*\nN99999999 %P1 G71 *\n"
+
+[[rule]]
+id = "HEIDENHAIN-TNC7-BASIC-15"
+predicate = "claims"
+page = 239
+claims = [
+  { subject = "Cycle 262 Q239", predicate = "limit", object = "-99.9999 to +99.9999", page = 239 },
+]
+check = { kind = "param_range", letter = "Q", param = 239, min = -99.9999, max = 99.9999 }
+severity = "warning"
+impact = "will_fail"
+why = "The thread pitch Q239 lies in -99.9999 to 99.9999."
+suggest = [
+  { fix = "Use a value in the range.", trade_off = "The program text that refers to it must change too." },
+]
+clean = "%P1 G71 *\nN10 G200 Q239=+1*\nN99999999 %P1 G71 *\n"
+fault = "%P1 G71 *\nN10 G200 Q239=+100*\nN99999999 %P1 G71 *\n"
