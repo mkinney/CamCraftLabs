@@ -7,7 +7,7 @@
 
 use machinability_plugin::faces::{self, ScFace};
 use machinability_plugin::panel::{self, WIDTH};
-use machinability_plugin::report::Cell;
+use machinability_plugin::report::{Cell, Widget};
 use serde_json::{Map, Value, json};
 use std::collections::BTreeMap;
 
@@ -17,6 +17,8 @@ pub const MAX_ROW_FACES: usize = 32;
 pub const WHAT_ROWS: usize = 3;
 /// The most panel rows of a finding's first fix.
 pub const FIX_ROWS: usize = 2;
+/// The panel's title.
+pub const PANEL_TITLE: &str = "Moldability";
 /// The row id of the "no problems" sentence, which names no faces.
 pub const NONE_ROW: &str = "none|";
 /// The panel's height when SolidCraft first docks it, in points (the machinability panel's
@@ -283,31 +285,51 @@ pub fn failed_cells(problem: &str, todo: &str) -> Vec<(String, Cell)> {
 /// The buttons at the top of the panel.
 pub const TOP_BUTTONS: [(&str, &str); 2] = [("check", "Check again"), ("settings", "Settings")];
 
+/// The panel's widgets, the root first. Plain constants, as the machinability panel's:
+/// SolidCraft calls `describe` before the `design.changed` listener too, and building it
+/// through JSON costs too much of the listener's fixed fuel (CamCraftLabs#384).
+pub const LAYOUT: [Widget; 4] = [
+    Widget::Group(&[1, 2, 3]),
+    Widget::Toolbar(&TOP_BUTTONS),
+    Widget::Table {
+        bind: "/summary",
+        label: "Moldability",
+        on_select: None,
+    },
+    Widget::Table {
+        bind: "/findings",
+        label: "Findings, most serious first: click one",
+        on_select: Some("show"),
+    },
+];
+
 /// The panel, as `runtime.ui` in plugin.json and `ui-provider.describe` give it.
 pub fn panel_declarations() -> Value {
-    let table = |bind: &str, label: &str, on_select: Value| {
-        json!({"widget": {"table": {"bind": bind, "row_id": "id",
-            "columns": [{"key": "text", "label": label, "unit": null}],
-            "select": if on_select.is_null() { "none" } else { "single" },
-            "on_select": on_select, "on_edit": null}}})
-    };
-    let toolbar = json!({"widget": {"toolbar": TOP_BUTTONS
+    let nodes: Vec<Value> = LAYOUT
         .iter()
-        .map(|(entry, label)| json!({"label": label, "icon": null, "entry": entry}))
-        .collect::<Vec<_>>()}});
-    let nodes = vec![
-        json!({"widget": {"group": [1, 2, 3]}}),
-        toolbar,
-        table("/summary", "Moldability", Value::Null),
-        table(
-            "/findings",
-            "Findings, most serious first: click one",
-            json!("show"),
-        ),
-    ];
+        .map(|w| match w {
+            Widget::Group(children) => json!({"widget": {"group": children}}),
+            Widget::Tabs(tabs) => json!({"widget": {"tabs": tabs
+                .iter()
+                .map(|(label, child)| json!({"label": label, "child": child}))
+                .collect::<Vec<_>>()}}),
+            Widget::Toolbar(buttons) => json!({"widget": {"toolbar": buttons
+                .iter()
+                .map(|(entry, label)| json!({"label": label, "icon": null, "entry": entry}))
+                .collect::<Vec<_>>()}}),
+            Widget::Table {
+                bind,
+                label,
+                on_select,
+            } => json!({"widget": {"table": {"bind": bind, "row_id": "id",
+                "columns": [{"key": "text", "label": label, "unit": null}],
+                "select": if on_select.is_none() { "none" } else { "single" },
+                "on_select": on_select, "on_edit": null}}}),
+        })
+        .collect();
     let mut p = Map::new();
     p.insert("id".into(), json!(crate::options::PANEL));
-    p.insert("title".into(), json!("Moldability"));
+    p.insert("title".into(), json!(PANEL_TITLE));
     p.insert("zones".into(), json!(["right", "bottom"]));
     p.insert("default_height".into(), json!(PANEL_HEIGHT));
     p.insert("layout".into(), json!({"root": 0, "nodes": nodes}));

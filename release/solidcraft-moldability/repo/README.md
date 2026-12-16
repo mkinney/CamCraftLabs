@@ -90,7 +90,8 @@ mold or tool), plus `MOLD-UNDERCUT`.
   be missed.
 - Rib spacing is not checked. A boss merged with a wall or rib is not found as a boss; it can show
   as `MOLD-THICK`.
-- The panel does not notice a change to the design: press **Check again** after an edit.
+- After an edit the panel says the check is out of date; press **Check again**. A change that
+  leaves every body's volume, area and bounding box as they were is not noticed.
 - The design is read through a STEP export to the approved folder (`moldability-plugin.step`); a
   very large design is refused with a message and can be checked with the command-line tool.
 - The fix of each finding is advice. The plugin changes nothing in the design.
