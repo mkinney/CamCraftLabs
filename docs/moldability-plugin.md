@@ -51,6 +51,7 @@ The decisions: [decisions/371-moldability-plugin.md](decisions/371-moldability-p
 | Piece | Where |
 |---|---|
 | Check, rows, reply, panel | `crates/moldability-plugin/src/{lib,report,options,failure}.rs` |
+| Panel layout shared with the machinability plugin: rows, status, findings list, buttons, declarations, WIT glue macros | `crates/plugin-panel` (CamCraftLabs#575) |
 | Fixes: plan and acceptance; host calls | `src/fix.rs`; `src/component/apply.rs` |
 | Make mold: plan, refusal, commands; host calls | `src/make_mold.rs`; `src/component/make.rs` |
 | Manifest (`plugin.json`) | `src/manifest.rs`, printed by `cargo run -p moldability-plugin --bin moldability-plugin-manifest` |

@@ -13,7 +13,7 @@ use crate::stale::{self, Last};
 use craft::plugin::types::{Datum, FieldFailure, PluginError, Value as WitValue};
 use craft::plugin::{commands, control, design_state, files, forms, log, ui, user_storage};
 use machinability_plugin::rated;
-use machinability_plugin::report::Cell;
+use plugin_panel::Cell;
 use serde_json::{Value, json};
 
 struct Plugin;
@@ -39,19 +39,8 @@ fn bodies() -> Result<Vec<String>, PluginError> {
     Ok(machinability_plugin::body_names(&reply))
 }
 
-fn to_wit(cells: Vec<(String, Cell)>) -> Vec<Datum> {
-    cells
-        .into_iter()
-        .map(|(path, c)| Datum {
-            path,
-            value: match c {
-                Cell::Text(t) => WitValue::Text(t),
-                Cell::Number(x) => WitValue::Number(x),
-                Cell::Integer(n) => WitValue::Integer(n),
-            },
-        })
-        .collect()
-}
+// `fn to_wit`: the panel's cells as `ui.set-data` takes them (shared, CamCraftLabs#575).
+plugin_panel::wit_data!();
 
 /// Clears the panel and draws `cells` (`set-data` cannot take a row away).
 fn draw(cells: Vec<(String, Cell)>) -> Result<(), PluginError> {

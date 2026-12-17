@@ -212,8 +212,7 @@ pub fn rows(m: &Model, view: &View) -> Vec<(String, Cell)> {
     let mut add = |id: &str, text: &str, indent: i64| {
         for line in wrap(text, WIDTH) {
             let k = out.len() / 3;
-            out.push((format!("/findings/{k}/id"), Cell::Text(id.into())));
-            out.push((format!("/findings/{k}/text"), Cell::Text(line)));
+            out.extend(plugin_panel::cell_row("findings", k, id, &line));
             out.push((format!("/findings/{k}/indent"), Cell::Integer(indent)));
         }
     };

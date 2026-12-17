@@ -1,0 +1,25 @@
+//! The docked panel layout that both SolidCraft plugins share (CamCraftLabs#575): the rows that
+//! fit the panel's width, the summary table's score, status and rating rows, the findings list's
+//! rows, the buttons and tables of the layout, and the panel's declarations as plugin.json and the
+//! component's `ui-provider.describe` give them. A layout fix made here is made for the
+//! machinability and the moldability panel at once.
+//! Provenance: our own layout against SolidCraft's panel widgets (Apache-2.0), v0.60.2.
+
+pub mod layout;
+pub mod rows;
+mod wit;
+
+pub use layout::{Widget, declarations, table};
+pub use rows::{
+    RATING_ROW, SCORE_ROWS, STATUS_ROW, STATUS_ROWS, WIDTH, cell_row, later_status, list_rows, mm,
+    rating_rows, row, rows_of, score_rows, sentence, severity_id, severity_word, status_fixed,
+    status_rows, status_sentences, text_rows, wrap,
+};
+
+/// A panel cell, as the host's `value` type holds it.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Cell {
+    Text(String),
+    Number(f64),
+    Integer(i64),
+}
