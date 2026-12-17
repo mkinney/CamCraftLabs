@@ -1,4 +1,4 @@
-# provenance: shop-term glossary (CamCraftLabs#593), terms counted in the English UI strings of CamCraft upstream/main 080669c391 and SolidCraft upstream/main 92b56d80b8; meanings are our own words.
+# provenance: shop-term glossary (CamCraftLabs#593), terms counted in the English UI strings of CamCraft upstream/main 92b56d80b8 and SolidCraft upstream/main 080669c391; meanings are our own words.
 rank	term	risk	domain	meaning	projects	camcraft_strings	solidcraft_strings	total_strings	score	example
 1	tool	high	tooling	cutting tool held in the spindle or turret (also: a software command or tool)	camcraft+solidcraft	576	114	690	58.86	The source tool is no longer in the document.
 2	face	high	cad	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	camcraft+solidcraft	236	357	593	57.5	Click: one face · Double-click: tangent faces

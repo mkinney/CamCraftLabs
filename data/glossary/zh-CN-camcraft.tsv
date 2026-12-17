@@ -1,0 +1,223 @@
+# provenance: shop-term glossary (CamCraftLabs#593), zh-CN terms as used in the CamCraft catalog assets/i18n/zh-CN.toml at upstream/main c57bc6746, read for the shop sense; native term and message id only, no message text copied.
+rank	term	meaning	language	native_term	source	confidence	note
+1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	zh-CN	刀具	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 236	high	
+2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	zh-CN	面	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 674	high	
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	zh-CN	装夹	CamCraft assets/i18n/zh-CN.toml@c57bc6746 term list (lines 8-9)	medium	catalog varies; also: 设置 (1); differs from SolidCraft: 设置
+4	stock	the raw block, bar or plate that the part is cut from	zh-CN	毛坯	CamCraft assets/i18n/zh-CN.toml@c57bc6746 term list (lines 8-9)	high	
+5	body	one solid or surface object in a design (also the body of a tool holder)	zh-CN	刀体	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 956	medium	catalog varies; also: 本体 (20) / 主体 (4) / 实体 (1); differs from SolidCraft: 实体
+6	post	the post-processor: turns toolpaths into G-code for one machine and control	zh-CN	后处理	CamCraft assets/i18n/zh-CN.toml@c57bc6746 term list (lines 8-9)	medium	catalog varies; also: 输出 (5)
+7	sheet	one page of an engineering drawing, or sheet metal stock	zh-CN	板材	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 1040	high	differs from SolidCraft: 图纸
+8	pass	one trip of the tool over the area at one depth or offset (also: to pass through)	zh-CN	走刀	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 474	medium	catalog varies; also: 刀路 (6) / 次数 (4) / 道 (3) / 行程 (2)
+9	fixture	custom device that locates and clamps the work	zh-CN	夹具	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 113	medium	catalog varies; also: 装夹 (2)
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	zh-CN	偏置	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 59	medium	catalog varies; also: 偏移 (14); differs from SolidCraft: 偏移
+11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	zh-CN	精加工	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 66	high	
+12	link	CAM: non-cutting connection move between passes (also UI: hyperlink, file link)	zh-CN	连接	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 240	medium	catalog varies; also: 连线 (3)
+14	tab	CAM: small bridge of material left so a cut part stays attached (also UI: a page tab)	zh-CN	连接筋	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 377	medium	catalog varies; also: 连接片 (4) / 连接桥 (1)
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	zh-CN	图纸	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 2013	medium	catalog varies; also: 图形 (1); differs from SolidCraft: 绘图
+16	feed	the speed at which the tool moves through the material while cutting	zh-CN	进给	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 447	high	
+17	chain	connected sequence of edges or curves picked as one path	zh-CN	链	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 3604	medium	catalog varies; also: 串接 (1)
+18	insert	tooling: replaceable carbide cutting tip; also insert a component or point	zh-CN	刀片	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 3595	high	
+21	control	the CNC control unit of the machine (also UI: a control widget)	zh-CN	控制器	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 3537	medium	catalog varies; also: 机床 (4) / 控制系统 (2)
+22	orbit	view: turn the camera around the model; EDM: sideways orbiting of the electrode	zh-CN	摇动	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 2446	medium	catalog varies; also: 环绕 (3) / 平动 (2) / 轨道 (2) / 摆动 (1); differs from SolidCraft: 环绕
+23	reach	usable length of a necked tool; also how far a tool or axis can get	zh-CN	可达范围	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 2632	medium	catalog varies; also: 行程范围 (2)
+24	floor	flat bottom of a pocket or step	zh-CN	底面	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 652	medium	catalog varies; also: 孔底 (1)
+25	jaw	gripping part of a vise or chuck	zh-CN	钳口	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 674	medium	catalog varies; also: 夹爪 (15) / 卡爪 (3) / 软爪 (2)
+26	clearance	safe height or gap for rapid moves above the work and clamps	zh-CN	安全距离	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 388	medium	catalog varies; also: 安全高度 (5) / 安全平面 (2) / 间隙 (1)
+27	bar	turning: long round or hex stock fed through a lathe (also UI: toolbar)	zh-CN	棒料	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 568	high	differs from SolidCraft: 圆钢
+28	wire	the thin electrode wire of a wire EDM machine	zh-CN	电极丝	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 140	medium	catalog varies; also: 线 (8)
+29	block	one line of an NC program; also a jaw block, title block or solid block	zh-CN	程序段	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 2634	medium	one message
+31	pitch	distance between neighbouring thread crests or teeth	zh-CN	螺距	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 427	high	
+32	table	machine table the work is mounted on (also a data table or plasma table)	zh-CN	工作台	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 194	medium	catalog varies; also: 切割机 (5) / 切割台 (1)
+33	nose	tip of a turning insert or of a ball/bull cutter	zh-CN	刀尖	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 671	high	
+34	condition	EDM: stored set of generator settings for a cut (also: a rule condition)	zh-CN	条件	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 548	high	
+36	lead	lead-in or lead-out move; in threading, axial advance per revolution	zh-CN	引导	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 296	medium	catalog varies; also: 导入 (4) / 导出 (2) / 退刀 (3) / 进刀 (2) / 引出 (1)
+37	work offset	stored zero point of the work on the machine (G54 and others)	zh-CN	工件坐标系	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 263	medium	catalog varies; also: 工件偏置 (6)
+38	turning	lathe work, where the part spins and a fixed tool cuts it	zh-CN	车削	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 47	high	
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	zh-CN	镗孔	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 64	medium	catalog varies; also: 孔 (20); differs from SolidCraft: 内孔
+40	tabs	CAM: small bridges left to hold cut-out parts in place (also UI: page tabs)	zh-CN	连接筋	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 376	medium	one message; catalog varies; also: 连接片 (4) / 连接桥 (1)
+41	index	to rotate the work to a fixed angle	zh-CN	分度	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 1631	high	
+42	rest	material left by an earlier tool (as in rest machining)	zh-CN	残料	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 225	medium	catalog varies; also: 余量 (2) / 余料 (1) / 剩余 (1)
+43	travel	how far an axis can move	zh-CN	行程	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 1716	high	
+44	pocket	closed recess cut down into a face; also the operation that clears it	zh-CN	型腔	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 55	high	differs from SolidCraft: 凹槽
+45	roll	rolling the tool around a corner; also roll rotation of the view or a ball	zh-CN	滚转	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 323	medium	one message
+47	taper	conical shape or spindle/holder cone; in wire EDM, the tilt of the wire	zh-CN	锥度	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 2178	medium	catalog varies; also: 锥形 (2) / 锥面 (1) / 锥角 (1)
+48	rapid	fastest non-cutting move (G0)	zh-CN	快移	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 670	medium	catalog varies; also: 快进 (4) / 快速移动 (3) / 快速下刀 (2)
+49	flute	helical groove on a cutter that forms a cutting edge and carries chips out	zh-CN	刃	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 653	high	
+50	square	at 90 degrees; to make square	zh-CN	方正	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 994	medium	catalog varies; also: 正交 (1) / 垂直 (1); differs from SolidCraft: 垂直
+51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	zh-CN	凸台	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 3508	medium	catalog varies; also: 轴类 (1)
+52	home	machine reference position	zh-CN	回零	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 213	medium	catalog varies; also: 回原点 (1)
+53	mate	constraint between two parts in an assembly	zh-CN	配合	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 2463	high	
+54	burn	in EDM, one spark erosion operation; in plasma, the cutting arc	zh-CN	放电	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 2467	medium	catalog varies; also: 电火花 (3) / 加工 (3) / 烧穿 (1)
+55	flank	side surface of a cutting edge or tooth	zh-CN	侧面	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 3502	medium	catalog varies; also: 侧刃 (1) / 齿侧 (1); differs from SolidCraft: 齿侧面
+56	rough	the roughing (bulk removal) stage or operation	zh-CN	粗加工	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 83	high	
+59	jaws	the gripping parts of a vise or chuck	zh-CN	钳口	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 1533	medium	catalog varies; also: 夹爪 (8) / 卡爪 (1) / 软爪 (1)
+60	chip	piece of material removed by the cutting edge	zh-CN	切屑	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 1180	medium	one message; catalog varies; also: 断屑 (1)
+61	blank	pre-cut piece of stock ready for machining	zh-CN	毛坯	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 842	medium	catalog varies; also: 坯料 (1); differs from SolidCraft: 坯料
+62	air	tool moving at feed in empty space	zh-CN	空程	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 3454	medium	one message; catalog varies; also: 空气 (2) / 空走 (1) / 空中 (1) / 空隙 (1)
+65	facing	cutting a flat surface across the end or top of the work	zh-CN	端面	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 78	medium	catalog varies; also: 面加工 (2)
+67	ramp	sloped entry move that lets the tool reach depth gradually	zh-CN	斜坡	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 283	medium	catalog varies; also: 斜下 (1)
+68	datum	reference feature or point that dimensions are measured from	zh-CN	基准	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 1169	high	
+71	lead-in	approach move that brings the tool onto the cut smoothly	zh-CN	导入	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 421	medium	catalog varies; also: 进刀 (2)
+72	tap	tool that cuts an internal thread in a drilled hole	zh-CN	丝锥	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 127	high	
+73	allowance	material left on a surface for a later operation	zh-CN	余量	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 302	high	
+74	finishing	final cutting to size with a light cut	zh-CN	精加工	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 432	high	
+76	chuck	rotating jawed clamp on a lathe spindle (or drill) that grips the work or tool	zh-CN	卡盘	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 2538	medium	catalog varies; also: 夹头 (1)
+78	pierce	burning the first hole through sheet before a plasma/laser cut starts	zh-CN	穿孔	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 747	medium	catalog varies; also: 穿透 (1)
+79	relief	clearance behind a cutting edge; also a recess	zh-CN	避让	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 2297	medium	catalog varies; also: 退刀 (1); differs from SolidCraft: 止裂槽
+80	stepover	sideways distance between neighbouring passes	zh-CN	步距	CamCraft assets/i18n/zh-CN.toml@c57bc6746 term list (lines 8-9)	medium	catalog varies; also: 行距 (5)
+82	wear	small correction entered on the control for tool wear	zh-CN	磨损	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 3597	high	
+83	part	one finished piece, modelled or machined	zh-CN	零件	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 736	high	
+85	infeed	how the tool steps into a thread or groove pass by pass	zh-CN	进刀	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 264	medium	catalog varies; also: 进给 (2)
+87	envelope	working volume of the machine	zh-CN	工作范围	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 1041	high	
+88	sketch	2D drawing on a plane that features are built from	zh-CN	草图	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 3604	high	
+89	axis	straight reference line, or a machine axis	zh-CN	轴	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 868	high	
+90	operation	one machining step with one tool and one strategy	zh-CN	工序	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 466	medium	catalog varies; also: 操作 (26)
+91	cavity	mould half or recess that forms the part shape	zh-CN	型腔	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 330	high	
+92	skim	light finishing pass in wire EDM	zh-CN	修刀	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 2723	medium	catalog varies; also: 光刀 (2)
+93	profile	outline of a part or the operation that cuts along that outline	zh-CN	轮廓	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 767	medium	catalog varies; also: 仿形 (2)
+94	cut	one cutting action or the material removed by it	zh-CN	切削	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 3429	medium	catalog varies; also: 切割 (19); differs from SolidCraft: 切除
+95	gouge	the tool cutting into the part where it should not	zh-CN	过切	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 656	high	
+96	lead-out	exit move that takes the tool off the cut smoothly	zh-CN	导出	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 422	medium	catalog varies; also: 退刀 (2) / 引出 (1)
+97	neck	reduced diameter behind the cutting part of a tool	zh-CN	颈部	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 216	high	
+98	plane	flat infinite reference surface	zh-CN	平面	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 3568	high	
+99	surface	zero-thickness face geometry	zh-CN	曲面	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 3550	medium	catalog varies; also: 表面 (8)
+100	dwell	pause of the tool at a position (G4)	zh-CN	暂停	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 398	high	
+101	rapids	rapid (G0) positioning moves	zh-CN	快移	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 3044	medium	catalog varies; also: 快进 (1) / 快速移动 (1)
+103	stepdown	depth cut in one pass (axial depth per layer)	zh-CN	每层切深	CamCraft assets/i18n/zh-CN.toml@c57bc6746 term list (lines 8-9)	medium	one message; catalog varies; also: 切深 (2)
+105	path	the toolpath of an operation	zh-CN	刀路	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 28	medium	catalog varies; also: 路径 (8)
+106	origin	zero point of a coordinate system	zh-CN	原点	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 20	high	
+108	flush	flow of dielectric fluid through the cut	zh-CN	冲洗	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 934	medium	one message
+109	flutes	number of cutting edges (helical grooves) of a cutter	zh-CN	刃数	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 444	medium	catalog varies; also: 刃部 (2) / 刃槽 (1)
+110	rib	thin wall added to stiffen a part	zh-CN	筋	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 2331	medium	one message; differs from SolidCraft: 筋板
+111	spring pass	repeat finishing pass at the same depth to remove deflection	zh-CN	光刀	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 269	medium	one message
+112	start hole	pre-drilled hole the wire is threaded through	zh-CN	预钻孔	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 390	medium	catalog varies; also: 起始孔 (2)
+113	undercut	region a tool cannot reach from straight above; also a relief groove	zh-CN	底切	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 2124	medium	catalog varies; also: 倒扣 (2)
+114	material	workpiece material (steel, aluminium)	zh-CN	材料	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 232	high	
+115	feature	one modelling step (extrude, hole, fillet)	zh-CN	特征	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 2510	high	
+117	through	going all the way through the part	zh-CN	切穿	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 3455	medium	catalog varies; also: 穿透 (2) / 切透 (1); differs from SolidCraft: 贯穿
+118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	zh-CN	刀柄	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 620	high	
+119	program	the NC program the machine runs	zh-CN	程序	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 242	high	
+122	island	raised area inside a pocket that must not be cut	zh-CN	岛	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 3454	medium	one message
+124	parting	cutting off the part from the bar on a lathe	zh-CN	切断	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 3433	high	
+125	roughing	fast bulk removal of material, leaving some for finishing	zh-CN	粗加工	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 279	high	
+129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	zh-CN	主轴	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 454	high	
+130	wall	side surface of a part, pocket or boss	zh-CN	壁	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 3490	high	
+131	plate	flat stock or a flat part	zh-CN	底板	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 3440	medium	catalog varies; also: 夹具板 (7) / 板料 (2); differs from SolidCraft: 板
+132	slot	narrow straight or curved groove as wide as (or a little wider than) the tool	zh-CN	槽	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 56	high	
+133	boundary	limit curve that restricts where a toolpath cuts	zh-CN	边界	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 784	high	
+134	bull nose	end mill with flat bottom and radiused corners	zh-CN	牛鼻刀	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 3509	medium	catalog varies; also: 圆鼻铣刀 (1)
+135	climb	climb (down) milling direction	zh-CN	顺铣	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 449	medium	one message
+136	gauge length	tool length measured from the spindle gauge line	zh-CN	量规长度	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 658	medium	one message
+138	dimension	measured size shown on a drawing	zh-CN	尺寸	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 2728	high	
+139	section	cut through a part shown on a drawing	zh-CN	截面	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 2894	medium	one message; differs from SolidCraft: 剖面
+140	thread	helical ridge of a screw or the cut that makes it	zh-CN	螺纹	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 63	high	
+141	outline	outer boundary curve of a shape	zh-CN	轮廓	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 536	high	
+142	boring	enlarging a hole with a single-point tool	zh-CN	镗孔	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 2057	medium	one message
+143	containment	boundary that keeps the toolpath inside a region	zh-CN	范围限制	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 343	medium	one message; catalog varies; also: 避让 (1) / 包容 (1)
+146	optional stop	program stop active only when switched on (M1)	zh-CN	选择性停止	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 3523	medium	catalog varies; also: 可选停止 (2)
+147	parallels	precision ground bars that raise the work in a vise	zh-CN	垫铁	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 2562	medium	catalog varies; also: 垫块 (1)
+148	rest machining	cutting only the material that the previous larger tool could not reach	zh-CN	残料加工	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 225	medium	one message
+149	setup sheet	printed sheet telling the operator how to set the job	zh-CN	工艺卡	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 3461	medium	catalog varies; also: 装夹单 (1)
+150	spark gap	gap between electrode and work during EDM	zh-CN	火花间隙	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 2450	medium	catalog varies; also: 放电间隙 (1)
+151	solid	closed volume body	zh-CN	实体	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 2432	high	
+152	contour	operation that follows a profile wall with the tool side	zh-CN	轮廓	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 54	high	
+153	mesh	surface made of triangles (STL)	zh-CN	网格	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 697	high	
+154	entry	how the tool enters the material	zh-CN	进刀	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 239	medium	catalog varies; also: 进入 (2) / 入刀 (1)
+155	mill	milling machine, or to cut with a rotating cutter	zh-CN	铣削	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 98	high	
+156	pattern	copies of a feature placed in a row or circle	zh-CN	阵列	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 2595	high	
+157	vise	machine vise: two jaws that clamp the work on the table	zh-CN	虎钳	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 1532	medium	catalog varies; also: 台钳 (2)
+158	chamfer	small angled cut that replaces a sharp edge	zh-CN	倒角	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 61	high	
+160	drill	tool, or operation, that makes a round hole by plunging along its axis	zh-CN	钻孔	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 33	medium	catalog varies; also: 钻头 (6); differs from SolidCraft: 钻头
+162	spoilboard	sacrificial board on a router table that the tool may cut into	zh-CN	垫板	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 961	high	
+163	WCS	work coordinate system: the part zero used by the program	zh-CN	工件坐标系	CamCraft assets/i18n/zh-CN.toml@c57bc6746 term list (lines 8-9)	high	
+164	zero	reference point the program measures from	zh-CN	零点	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 524	high	
+165	tilt	tilting a rotary axis or the tool	zh-CN	倾斜	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 248	medium	catalog varies; also: 倾角 (1)
+166	radial	across the cutter axis (radial depth, stepover)	zh-CN	径向	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 287	high	
+167	limits	maximum travel of the machine axes	zh-CN	限制	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 1397	high	
+169	toolpath	the computed path the tool centre or tip follows	zh-CN	刀路	CamCraft assets/i18n/zh-CN.toml@c57bc6746 term list (lines 8-9)	high	differs from SolidCraft: 刀具路径
+170	job	a set of setups and operations for one part	zh-CN	任务	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 1040	medium	catalog varies; also: 作业 (1)
+171	rotary	rotary axis or table that turns the work	zh-CN	回转	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 1038	medium	catalog varies; also: 旋转 (15)
+172	assembly	design made of several placed parts	zh-CN	装配体	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 894	medium	catalog varies; also: 组件 (1); differs from SolidCraft: 装配
+173	op	short for operation	zh-CN	工序	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 2497	high	
+174	exit	how the tool leaves the material	zh-CN	退出	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 986	high	
+176	machine file	file describing the machine kinematics and limits	zh-CN	机床文件	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 3544	high	
+177	plunge	straight axial move of the tool into the material	zh-CN	下刀	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 250	medium	catalog varies; also: 进刀 (3) / 下切 (1)
+179	order	sequence in which cuts are made	zh-CN	顺序	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 670	high	
+180	parallel	toolpath of straight parallel passes (raster)	zh-CN	平行	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 69	high	
+182	trace	operation that follows a curve with the tool tip	zh-CN	沿线	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 57	medium	one message
+183	climb milling	milling where the cutter rotation and the feed go the same way (down milling)	zh-CN	顺铣	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 449	medium	one message
+184	engagement	how much of the cutter is in contact with the material	zh-CN	啮合	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 252	high	
+185	lead angle	forward tilt of the tool in multi-axis cutting	zh-CN	前倾角	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 459	medium	one message
+188	turret	indexing tool carrier on a lathe	zh-CN	刀塔	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 3104	high	
+189	electrode	the tool that sparks the shape in EDM	zh-CN	电极	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 329	high	
+190	clamp	device that presses the work down or together	zh-CN	夹具	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 2756	medium	catalog varies; also: 压紧 (1)
+191	shank	cylindrical part of a cutter that is clamped in the holder	zh-CN	刀柄	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 931	medium	catalog varies; also: 柄部 (3) / 刀杆 (1)
+192	tolerance	allowed deviation of the computed path or of a dimension	zh-CN	公差	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 448	high	
+194	extrude	sweep a sketch profile straight to make a solid	zh-CN	拉伸	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 638	medium	one message
+195	probe	touch sensor that measures the work or tool	zh-CN	测头	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 90	high	
+196	teeth	cutting edges of a tool, or the teeth of a gear	zh-CN	刀齿	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 2212	medium	one message; differs from SolidCraft: 齿
+199	tool library	stored list of available tools with their data	zh-CN	刀具库	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 146	high	
+201	chord	straight segment approximating an arc	zh-CN	弦	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 2736	high	differs from SolidCraft: 弦长
+203	retract	moving the tool away (usually up) after a cut	zh-CN	退刀	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 3435	high	
+205	groove	narrow recess cut around or into a part	zh-CN	切槽	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 83	medium	catalog varies; also: 槽 (2); differs from SolidCraft: 凹槽
+207	collision	the tool, holder or machine hitting the part, clamps or itself	zh-CN	碰撞	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 3629	high	
+208	tooth	cutting edge of a multi-edge tool; also gear tooth	zh-CN	齿	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 2418	medium	one message
+209	helix	spiral entry path that ramps the tool down into the material	zh-CN	螺旋	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 663	high	
+210	workholding	everything that holds the work on the machine	zh-CN	装夹	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 230	medium	catalog varies; also: 工件夹持 (7) / 工装 (3)
+215	linking	connecting moves between cutting passes	zh-CN	连接	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 240	medium	one message
+217	peck	drilling in steps, backing out to clear chips	zh-CN	啄钻	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 738	medium	one message
+220	soft jaws	machinable jaws cut to fit the part	zh-CN	软爪	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 195	medium	one message
+223	stock to leave	material deliberately left on for a later finishing pass	zh-CN	留量	CamCraft assets/i18n/zh-CN.toml@c57bc6746 term list (lines 8-9)	high	
+224	swarf	multi-axis cut with the side of the tool along a ruled wall	zh-CN	侧刃铣	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 70	medium	one message; catalog varies; also: 侧刃 (1)
+226	kerf	width of material removed by a saw, laser, plasma or wire	zh-CN	切缝	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 676	medium	catalog varies; also: 割缝 (4)
+228	dowel	precision pin for locating parts	zh-CN	定位销	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 617	high	differs from SolidCraft: 圆柱销
+229	tool number	pocket/station number of a tool in the changer or turret	zh-CN	刀号	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 2958	medium	catalog varies; also: 刀具号 (5)
+230	centerline	chain line marking an axis of symmetry	zh-CN	中心线	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 1038	high	
+231	coolant	cutting fluid or air that cools and clears chips	zh-CN	冷却液	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 549	medium	catalog varies; also: 冷却 (2)
+232	overlap	how far a closed cut continues past its start	zh-CN	重叠	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 424	high	
+233	adaptive	roughing strategy that keeps the tool engagement constant	zh-CN	自适应	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 58	high	
+234	cycle	a built-in control routine such as a drilling cycle	zh-CN	循环	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 397	high	
+235	milling	cutting with a rotating multi-tooth cutter	zh-CN	铣削	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 98	high	
+236	threading	cutting a screw thread	zh-CN	螺纹	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 86	high	
+237	tool axis	direction of the cutter centreline	zh-CN	刀轴	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 406	medium	catalog varies; also: 刀具轴 (4)
+238	workpiece	the part being machined	zh-CN	工件	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 3441	high	
+240	thread mill	cutter that makes a thread by helical interpolation	zh-CN	螺纹铣刀	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 3590	high	
+241	ID	inside diameter	zh-CN	内径	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 2224	medium	one message
+243	cutting data	recommended speeds and feeds for a tool and material	zh-CN	切削数据	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 258	high	
+244	start point	where a toolpath begins	zh-CN	起点	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 1043	high	
+246	ball-nose	end mill with a hemispherical tip, for 3D surfaces	zh-CN	球头	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 3388	high	
+247	compensation	control-side adjustment for tool radius or length	zh-CN	补偿	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 457	high	
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	zh-CN	沉孔	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 2304	high	
+249	fixed jaw	the jaw of a vise that does not move	zh-CN	固定钳口	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 648	medium	catalog varies; also: 固定夹爪 (2)
+250	spindle speed	rotation speed of the spindle, in revolutions per minute	zh-CN	主轴转速	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 286	high	
+251	torch	the plasma or flame cutting head	zh-CN	割炬	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 3562	high	
+252	dovetail	angled locating form used to grip the work	zh-CN	燕尾	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 3005	high	
+253	silhouette	outline of the part seen from the tool axis	zh-CN	轮廓	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 534	high	
+254	spindle axis	axis about which the spindle turns	zh-CN	主轴轴线	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 3611	high	
+256	corner relief	extra material removed at inside corners for clearance	zh-CN	角部避让	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 2297	medium	catalog varies; also: 角部退刀 (1); differs from SolidCraft: 拐角释放
+257	cross-drill	drilling across a part's axis	zh-CN	交叉钻孔	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 2760	medium	catalog varies; also: 横向钻削 (1)
+259	spiral	path winding out from or into a centre	zh-CN	螺旋	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 3546	high	differs from SolidCraft: 螺旋线
+260	surface speed	cutting speed at the tool edge, metres or feet per minute	zh-CN	线速度	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 818	high	
+261	wire EDM	electrical discharge machining with a moving wire electrode	zh-CN	线切割	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 49	high	
+267	lag angle	backward tilt of the tool in multi-axis cutting	zh-CN	后倾角	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 460	medium	one message
+268	live tooling	powered rotating tools on a lathe turret	zh-CN	动力刀具	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 2198	medium	one message
+269	stay down	linking that keeps the tool at depth between passes	zh-CN	下潜	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 694	medium	one message
+271	chamfer mill	cutter with angled edges for edge breaks and chamfers	zh-CN	倒角铣刀	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 3513	high	
+272	multi-axis	machining with more than three axes moving or indexed	zh-CN	多轴	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 46	high	
+274	fixture plate	plate with a grid of holes for mounting clamps and fixtures	zh-CN	夹具底板	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 143	medium	catalog varies; also: 夹具板 (4)
+275	flute length	length of the cutting part of a tool	zh-CN	刃长	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 653	medium	one message
+278	subplate	plate mounted on the table to carry fixtures	zh-CN	副板	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 2658	high	
+279	verify	check the cut result against the model	zh-CN	校验	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 386	medium	one message; catalog varies; also: 验证 (1)
+280	cut-off	parting the part from the bar	zh-CN	切断	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 3078	high	
+281	engrave	cutting shallow text or lines with a pointed tool	zh-CN	雕刻	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 60	medium	one message
+282	mill-turn	machine that both mills and turns	zh-CN	车铣	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 99	high	
+283	minor diameter	smallest diameter of a thread	zh-CN	小径	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 2211	high	
+284	nose radius	corner radius at the tip of a turning insert	zh-CN	刀尖圆弧半径	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 569	medium	catalog varies; also: 刀尖半径 (1)
+286	trochoidal	looping toolpath that keeps engagement low in slots	zh-CN	摆线	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 1064	high	
+287	uncut stock	material still left after the planned cuts	zh-CN	未切削	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 1395	high	
+289	cross hole	hole drilled across a cylindrical part	zh-CN	交叉孔	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 2310	high	
+290	end mill	rotating cutter that cuts with its side and end	zh-CN	立铣刀	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 123	medium	one message
+291	grooving	cutting narrow recesses on a lathe	zh-CN	切槽	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 3535	high	
+297	boring bar	single-point tool for enlarging and truing a hole	zh-CN	镗刀	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 128	medium	catalog varies; also: 镗杆 (1)
+298	corner radius	small radius ground on the corner of an end mill or insert	zh-CN	圆角半径	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 600	medium	one message; catalog varies; also: 角半径 (1)
+300	deburr	removing burrs and sharp edges	zh-CN	去毛刺	CamCraft assets/i18n/zh-CN.toml@c57bc6746 line 67	high	

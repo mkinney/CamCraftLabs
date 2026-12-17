@@ -3,7 +3,8 @@
 
 A list of the shop and CAD trade words in CamCraft and SolidCraft, ranked by how often the UI uses
 them and how easily a literal translation goes wrong, with native terms from public termbases where
-an entry matches the shop meaning.
+an entry matches the shop meaning, and the native terms that the two projects' own reviewed catalogs
+already use.
 
 The words most often translated wrongly are the ones with an everyday meaning: *stock* is not a
 warehouse, a *setup* is not a software installation, a *pass* is not a mountain pass, a *chuck*, a
@@ -21,6 +22,8 @@ decide; this list is a reference for them.
 | `terms-more.tsv` | ranks 301 and below (no termbase pass yet) |
 | `<lang>.tsv` | one file per target language (23 files): term, meaning, language, native term, source, confidence, note |
 | `reviewed-entries.tsv` | the IATE and TERMIUM entries we read and accepted as the shop sense of a term (ids only) |
+| `<lang>-solidcraft.tsv` | the native term the SolidCraft catalog uses for a term, one row per term found (ja, zh-CN, ar, de, ko); same columns as `<lang>.tsv` |
+| `zh-CN-camcraft.tsv` | the same for CamCraft's `assets/i18n/zh-CN.toml` |
 
 Target languages: de fr es ro sv da no nl hi ja zh-CN tr ar it pt pl cs ru uk ko fi hu bg.
 
@@ -32,7 +35,9 @@ file says where it comes from).
 1. Before you translate a string, look for its shop words in `terms.tsv` (search the term or its
    plural). The `meaning` column says which sense the projects mean; the `example` column shows a
    real string.
-2. Open your language file and find the same rank. Use the `native_term` when its confidence is
+2. Open your language file and find the same rank. For ja, zh-CN, ar, de and ko also open the
+   catalog files (`<lang>-solidcraft.tsv`, and `zh-CN-camcraft.tsv`): they list only the terms the
+   catalog uses in the shop sense, so a missing rank there means no catalog row. Use the `native_term` when its confidence is
    `high` or `medium` **and** it fits the string. The `note` column may give a second term
    (`also: ...`) from another entry; pick the one your shop uses and tell us.
 3. `needs book source` means no public termbase entry matched the shop sense. Do not fall back to
@@ -42,6 +47,11 @@ file says where it comes from).
      ar, ru, uk, ko);
    - `no termbase entry in the shop sense`: entries exist, but only for another meaning;
    - `accepted entry has no term in this language`.
+
+   A catalog row may fill a term that the language file leaves empty. Where two sources give
+   different words, both rows stay, each with its source, and the catalog row's note says
+   `differs from termbase: ...` or `differs from CamCraft: ...` / `differs from SolidCraft: ...`.
+   We do not choose between them; the native speaker does.
 4. Several words have a UI sense as well as a shop sense (`tab`, `link`, `control`, `bar`, `table`,
    `insert`, `orbit`, `round`, `block`). The meaning column names both; the native term is for the
    shop sense only.
@@ -57,6 +67,17 @@ file says where it comes from).
 | `medium` | as above, but the entry is filed under another technical subject (for example Computer Graphics, Industrial Design, information technology, transport, energy) or IATE marks the term with reliability 2 |
 | `low` | the termbase does not mark the term reliable, or we judged the match uncertain (for example `stock`: the entry means work material, not the raw block) |
 | `needs book source` | no termbase entry matches the shop sense; the cell is empty |
+
+For the catalog files (`<lang>-solidcraft.tsv`, `zh-CN-camcraft.tsv`):
+
+| Value | Meaning |
+|---|---|
+| `high` | the catalog uses one word for the term, in the shop sense, in at least two messages |
+| `medium` | the catalog uses several words for the same sense (the most common one is given, the others in the note: `catalog varies; also: ...`), or only one message shows the term (`one message`), or the catalog is partial (`partial catalog`: SolidCraft's de and ko) |
+
+A catalog row says what the project's translators already use, not that it is the best shop term:
+a catalog can carry a literal word that this glossary exists to catch (`setup` as a general
+"settings" word, for example). Read it with the meaning column.
 
 Confidence is about the source, not about a native check. A `high` cell still needs a native
 speaker's look: a termbase entry can carry an older or a regional term. Where we saw a clearly
@@ -79,7 +100,16 @@ language was left out of the entry (`-xx` in `reviewed-entries.tsv`).
   information licensed under the Open Government Licence – Canada* (see the decision file about
   checking this wording).
 
-From both, only the native term is recorded. No definition, context, observation or note was
+- **SolidCraft's catalogs** `assets/locales/{ja,zh,ar,de,ko}.json` (`zh` is filed here as zh-CN),
+  read at `upstream/main`. SolidCraft's i18n check calls ja, zh and ar complete and de and ko
+  partial. Source column: `SolidCraft <catalog file>@<short sha> <message id>`, the id being the
+  JSON key of one message whose English source (`en.json`) uses the term and whose translation
+  contains the native term.
+- **CamCraft's catalog** `assets/i18n/zh-CN.toml` at `upstream/main`, its entries and the
+  translator's term list in the header. Source column: `CamCraft assets/i18n/zh-CN.toml@<short sha>
+  line <n>` or `term list (lines 8-9)`.
+
+From all of them, only the native term is recorded. No definition, context, observation or note was
 copied.
 
 Wikidata labels were planned as a low-confidence fallback; the download was not complete during
@@ -102,6 +132,12 @@ The scripts are in `scripts/glossary/` (Python 3, standard library only, run wit
 4. `candidates.py`: prints the candidates per term for the manual review; accepted entries go
    into `reviewed-entries.tsv`.
 5. `fill.py` and `write_tsv.py`: pick the best accepted entry per language and write the files.
+6. `catalog_scan.py`: lists, per term and catalog, the messages whose English uses the term, with
+   candidate native words, for a manual sense review (the review output, one native term and one
+   message id per term, is not committed: the catalog files are its result).
+7. `catalog_fill.py`: checks each reviewed pick against the catalog (the message exists, its
+   English uses the term, its translation contains the native term), drops the picks in another
+   sense (listed in the script), sets the confidence and writes the catalog files.
 
 The counts are a guide, not an exact measure: a term is counted in every string that contains the
 word, in any sense.
@@ -112,3 +148,5 @@ word, in any sense.
   from the technical dictionaries and native shop books in the M5 library, with book, edition and
   page. That pass also covers the languages that no public termbase here has.
 - Terms ranked 301 and below.
+- The other SolidCraft catalogs (he and vi are complete, many more are partial) are not read yet;
+  this pass took only the target languages ja, zh-CN, ar, de and ko.

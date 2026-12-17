@@ -7,6 +7,14 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'dat
 LANGS = 'de fr es ro sv da no nl hi ja zh-CN tr ar it pt pl cs ru uk ko fi hu bg'.split()
 CONF = {'high', 'medium', 'low', 'needs book source'}
 SOURCE = re.compile(r'^(IATE \d+|TERMIUM [A-Z]{1,2}-\d+)$')
+# catalog files: <lang>-<project>.tsv, one row per term the catalog uses in the shop sense
+CATALOG_FILE = re.compile(r'^([a-zA-Z-]+)-(solidcraft|camcraft)\.tsv$')
+CATALOG_FILES = ['ja-solidcraft.tsv', 'zh-CN-solidcraft.tsv', 'ar-solidcraft.tsv', 'de-solidcraft.tsv',
+                 'ko-solidcraft.tsv', 'zh-CN-camcraft.tsv']
+CATALOG_SOURCE = {'solidcraft': re.compile(r'^SolidCraft assets/locales/[a-z]+\.json@[0-9a-f]{7,12} \S.*$'),
+                  'camcraft': re.compile(r'^CamCraft assets/i18n/zh-CN\.toml@[0-9a-f]{7,12} '
+                                         r'(line \d+|term list \(lines \d+-\d+\))$')}
+PARTIAL = {'solidcraft': {'de', 'ko'}, 'camcraft': set()}  # partial catalogs: at most medium
 
 
 def rows(name):
@@ -49,6 +57,24 @@ class GlossaryFiles(unittest.TestCase):
                 else:
                     self.assertEqual((c['source'], c['confidence']), ('', 'needs book source'), lg)
                     self.assertTrue(c['note'], lg + ': an empty cell says why')
+
+    def test_catalog_files_cite_one_message_per_native_term(self):
+        _, terms = rows('terms.tsv')
+        rank = {t['term']: t['rank'] for t in terms}
+        names = [n for n in os.listdir(ROOT) if CATALOG_FILE.match(n)]
+        self.assertEqual(sorted(names), sorted(CATALOG_FILES))
+        for name in names:
+            lg, proj = CATALOG_FILE.match(name).groups()
+            _, cells = rows(name)
+            self.assertTrue(cells, name)
+            self.assertEqual([c['term'] for c in cells], [t['term'] for t in terms if t['term'] in
+                                                          {c['term'] for c in cells}], name + ': rank order')
+            for c in cells:
+                self.assertEqual((c['language'], c['rank']), (lg, rank[c['term']]), name)
+                self.assertTrue(c['native_term'] and len(c['native_term']) <= 40, name + ': a term, not a message')
+                self.assertRegex(c['source'], CATALOG_SOURCE[proj], name)
+                allowed = {'medium'} if lg in PARTIAL[proj] else {'high', 'medium'}
+                self.assertIn(c['confidence'], allowed, name + ' ' + c['term'])
 
     def test_reviewed_entries_name_a_term_of_the_list(self):
         terms = set()

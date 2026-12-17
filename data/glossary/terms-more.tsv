@@ -1,4 +1,4 @@
-# provenance: shop-term glossary (CamCraftLabs#593), terms counted in the English UI strings of CamCraft upstream/main 080669c391 and SolidCraft upstream/main 92b56d80b8; meanings are our own words. Ranks 301 and below (no termbase pass yet).
+# provenance: shop-term glossary (CamCraftLabs#593), terms counted in the English UI strings of CamCraft upstream/main 92b56d80b8 and SolidCraft upstream/main 080669c391; meanings are our own words. Ranks 301 and below (no termbase pass yet).
 rank	term	risk	domain	meaning	projects	camcraft_strings	solidcraft_strings	total_strings	score	example
 301	interference	medium	cad	two parts occupying the same space	solidcraft	0	5	5	7.78	Thin-film interference
 302	major diameter	medium	machining	largest diameter of a thread	camcraft+solidcraft	1	4	5	7.78	Major diameter

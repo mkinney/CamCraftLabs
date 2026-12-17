@@ -39,8 +39,6 @@ note. No book or dictionary text is in the repository.
 - *Wikidata labels* as a low-confidence fallback: the download was still incomplete during this
   run; no label is used.
 - *Subject-code-only matching*: wrong senses, see Why.
-- *The CamCraft zh-CN catalog's term list* as a zh-CN source: the brief limited this pass to
-  public termbases; it is a natural source for the next pass.
 - *64 candidate terms with no hit* in the UI strings, kept out of the files (a later extraction can
   add them to `terms-more.tsv` by hand): feed rate, ball end mill, engraving, semi-finish,
   conventional milling, safe height, onion skin, part-off, spot face, tool length offset,
@@ -58,9 +56,48 @@ note. No book or dictionary text is in the repository.
   `assets/i18n/zh-CN.toml` (NeoTech/Camcraft#853), MCP names and logs never go through the catalog.
 - *Terms ranked below 300*: counted and listed, not filled.
 - Languages with no public termbase here (no, hi, ja, zh-CN, tr, ar, ru, uk, ko) stay empty and
-  wait for the book pass. IATE covers the EU languages only; TERMIUM covers fr, es and pt.
+  wait for the book pass in their language files (ja, zh-CN, ar and ko have catalog rows, see
+  below). IATE covers the EU languages only; TERMIUM covers fr, es and pt.
 
-**Cost to change.** Data only. A new source adds rows or replaces cells in the language files and
+**Decided (second source: the projects' own catalogs).** The issue allows "an existing reviewed
+catalog entry" as a source. SolidCraft's catalogs for our target languages (`assets/locales/ja.json`,
+`zh.json` filed as zh-CN, `ar.json`; `de.json` and `ko.json`, which SolidCraft's i18n check calls
+partial) at `upstream/main` 080669c391, and CamCraft's `assets/i18n/zh-CN.toml` with its header
+term list at `upstream/main` 92b56d80b8, are read for each of the top 300 terms. For each term the
+review records the one native word the catalog uses in the glossary's sense, with one message id
+that shows it; nothing else from the catalog. The rows go into separate files per catalog
+(`<lang>-solidcraft.tsv`, `zh-CN-camcraft.tsv`), same columns as the language files, one row per
+term found, so the termbase files keep one row per term and no file passes 400 lines. Confidence:
+`high` when the catalog uses one word in at least two messages, `medium` when it varies (the others
+go in the note), when only one message shows the term, or when the catalog is partial. Where a
+catalog row disagrees with the other project's catalog or with a termbase cell, both rows stay with
+their sources and the note says so; we do not choose. Result: ja 116 terms, zh-CN 270 (SolidCraft
+118, CamCraft 221, 69 in both), ar 122, de 113 (67 where the termbase cell is empty), ko 118; 45
+disagreements (27 SolidCraft vs CamCraft in zh-CN, 18 SolidCraft de vs IATE/TERMIUM).
+
+**Why.** Both catalogs were written and reviewed for these UIs, so they show the word the projects'
+translators already settled on, in context, for the five languages with no public termbase here
+(and for de beside the termbase). Keeping disagreeing rows apart is the point: a catalog can carry
+the literal word that this glossary exists to catch (SolidCraft's zh and ko use the general
+"settings" word for *setup*, where CamCraft's term list has 装夹), and the native speaker decides.
+A script checks every cited message (it exists, its English uses the term, its translation contains
+the native term), so a reader can verify each row in one lookup.
+
+**Dropped (catalogs).**
+- *Picks in another sense*, listed with the reason in `catalog_fill.py`: UI *insert* (ja, zh, ar),
+  sheet-metal *tab(s)* (ja), a 3D-mouse stroke for *travel* (ja), the verb *reach* (zh, de), a
+  solid *block* instead of an NC block (zh, ar, de, ko), a weld *pass* (ar), a data *table* (ar),
+  curve *fit* (CamCraft). Two picks failed the citation check and are left out (ar *path*, de
+  *constrain*). The review skipped terms that a catalog only uses in a UI or software sense (most
+  CAM terms in SolidCraft, which has little CAM text).
+- *A majority vote between sources*: it would hide the disagreements a translator needs to see.
+- *Rows in the language files*: two sources per term would break one row per term and push zh-CN
+  past 400 lines.
+- *The other SolidCraft catalogs* (he, vi and the partial ones): not target languages of the issue.
+- *Copying messages*: only the native term and the message id are recorded.
+
+**Cost to change.** Data only. A newer catalog is a rerun of `catalog_scan.py`, the review and
+`catalog_fill.py`. A new source adds rows or replaces cells in the language files and
 entries in `reviewed-entries.tsv`; the scripts in `scripts/glossary/` rebuild everything from the
 two public repositories and the two termbase downloads. Changing the column set touches
 `write_tsv.py` and every language file, so it is cheap now and gets dearer once translators link

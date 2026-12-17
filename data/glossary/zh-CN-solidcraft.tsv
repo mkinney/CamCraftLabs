@@ -1,0 +1,120 @@
+# provenance: shop-term glossary (CamCraftLabs#593), zh-CN terms as used in the SolidCraft catalog assets/locales/zh.json at upstream/main 080669c39, read for the shop sense; native term and message id only, no message text copied.
+rank	term	meaning	language	native_term	source	confidence	note
+1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	zh-CN	刀具	SolidCraft assets/locales/zh.json@080669c39 ui.tool_direction	high	
+2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	zh-CN	面	SolidCraft assets/locales/zh.json@080669c39 Face	high	
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	zh-CN	设置	SolidCraft assets/locales/zh.json@080669c39 ui.workspace_manufacture_description	high	differs from CamCraft: 装夹
+4	stock	the raw block, bar or plate that the part is cut from	zh-CN	毛坯	SolidCraft assets/locales/zh.json@080669c39 STOCK	medium	catalog varies; also: 板材 (1)
+5	body	one solid or surface object in a design (also the body of a tool holder)	zh-CN	实体	SolidCraft assets/locales/zh.json@080669c39 Body	high	differs from CamCraft: 刀体
+7	sheet	one page of an engineering drawing, or sheet metal stock	zh-CN	图纸	SolidCraft assets/locales/zh.json@080669c39 Sheet	high	differs from CamCraft: 板材
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	zh-CN	偏移	SolidCraft assets/locales/zh.json@080669c39 ui.offset	high	differs from CamCraft: 偏置
+13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	zh-CN	配合	SolidCraft assets/locales/zh.json@080669c39 ui.clearance_fit	medium	catalog varies; also: 装配 (1) / 可装 (1)
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	zh-CN	绘图	SolidCraft assets/locales/zh.json@080669c39 ui.drawing	medium	catalog varies; also: 图纸 (25) / 工程图 (16); differs from CamCraft: 图纸
+17	chain	connected sequence of edges or curves picked as one path	zh-CN	链	SolidCraft assets/locales/zh.json@080669c39 ui.chain	high	
+19	joint	relation that places components and allows motion between them; also a weld joint	zh-CN	接头	SolidCraft assets/locales/zh.json@080669c39 cmd.joint_create	medium	catalog varies; also: 关节 (24)
+20	round	convex fillet on an outside edge; also round (circular) as an adjective	zh-CN	圆角	SolidCraft assets/locales/zh.json@080669c39 Round	medium	catalog varies; also: 倒圆 (10) / 圆化 (1)
+22	orbit	view: turn the camera around the model; EDM: sideways orbiting of the electrode	zh-CN	环绕	SolidCraft assets/locales/zh.json@080669c39 navbar.orbit	medium	catalog varies; also: 旋转 (33); differs from CamCraft: 摇动
+27	bar	turning: long round or hex stock fed through a lathe (also UI: toolbar)	zh-CN	圆钢	SolidCraft assets/locales/zh.json@080669c39 Round Bar	medium	one message; catalog varies; also: 扁钢 (1); differs from CamCraft: 棒料
+30	construction	helper geometry not used to build the part (construction line, plane, axis)	zh-CN	构造	SolidCraft assets/locales/zh.json@080669c39 ui.construction	high	
+31	pitch	distance between neighbouring thread crests or teeth	zh-CN	螺距	SolidCraft assets/locales/zh.json@080669c39 ui.pitch	medium	catalog varies; also: 节距 (5) / 孔距 (3)
+35	draft	small taper given to walls so a moulded or cast part releases from the mould	zh-CN	拔模	SolidCraft assets/locales/zh.json@080669c39 ui.heading_draft	high	
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	zh-CN	内孔	SolidCraft assets/locales/zh.json@080669c39 shaft_spline.pick_bore	medium	catalog varies; also: 镗孔 (1) / 内径 (1); differs from CamCraft: 镗孔
+43	travel	how far an axis can move	zh-CN	行程	SolidCraft assets/locales/zh.json@080669c39 help.joint.limits	high	
+44	pocket	closed recess cut down into a face; also the operation that clears it	zh-CN	凹槽	SolidCraft assets/locales/zh.json@080669c39 sheet.dxf_profile.role.pockets	medium	catalog varies; also: 型腔 (1); differs from CamCraft: 型腔
+46	spline	smooth curve through control points; also a toothed shaft	zh-CN	样条	SolidCraft assets/locales/zh.json@080669c39 ui.spline	high	
+47	taper	conical shape or spindle/holder cone; in wire EDM, the tilt of the wire	zh-CN	锥度	SolidCraft assets/locales/zh.json@080669c39 help.solid.cone	medium	one message; catalog varies; also: 锥角 (2) / 圆锥 (2) / 渐缩 (1) / 锥化 (1)
+50	square	at 90 degrees; to make square	zh-CN	垂直	SolidCraft assets/locales/zh.json@080669c39 cmd.construct.plane.square_to_line	medium	catalog varies; also: 直角 (1); differs from CamCraft: 方正
+51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	zh-CN	凸台	SolidCraft assets/locales/zh.json@080669c39 cmd.plastic_boss	high	
+53	mate	constraint between two parts in an assembly	zh-CN	配合	SolidCraft assets/locales/zh.json@080669c39 constrain.rule_mate	high	
+55	flank	side surface of a cutting edge or tooth	zh-CN	齿侧面	SolidCraft assets/locales/zh.json@080669c39 shaft_spline.corner_size_help	medium	catalog varies; also: 侧面 (2) / 齿侧 (1); differs from CamCraft: 侧面
+57	shell	feature that hollows a solid, leaving walls of a set thickness	zh-CN	抽壳	SolidCraft assets/locales/zh.json@080669c39 ui.shell	high	
+58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	zh-CN	法兰	SolidCraft assets/locales/zh.json@080669c39 cmd.sheet_flange	medium	catalog varies; also: 翼缘 (2) / 挡边 (1)
+61	blank	pre-cut piece of stock ready for machining	zh-CN	坯料	SolidCraft assets/locales/zh.json@080669c39 help.sheet.flat_pattern	medium	one message; catalog varies; also: 毛坯 (1); differs from CamCraft: 毛坯
+66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	zh-CN	圆角	SolidCraft assets/locales/zh.json@080669c39 ui.fillet	high	
+68	datum	reference feature or point that dimensions are measured from	zh-CN	基准	SolidCraft assets/locales/zh.json@080669c39 Datum	high	
+72	tap	tool that cuts an internal thread in a drilled hole	zh-CN	丝锥	SolidCraft assets/locales/zh.json@080669c39 thread.drill_range	medium	catalog varies; also: 攻丝 (2)
+79	relief	clearance behind a cutting edge; also a recess	zh-CN	止裂槽	SolidCraft assets/locales/zh.json@080669c39 Relief Depth	medium	catalog varies; also: 释放 (3) / 避空 (1) / 清角 (1); differs from CamCraft: 避让
+83	part	one finished piece, modelled or machined	zh-CN	零件	SolidCraft assets/locales/zh.json@080669c39 Parts	high	
+84	frame member	one structural profile in a weldment frame	zh-CN	框架构件	SolidCraft assets/locales/zh.json@080669c39 cmd.frame_member	high	
+86	view	one projection of the part on a drawing	zh-CN	视图	SolidCraft assets/locales/zh.json@080669c39 View	high	
+88	sketch	2D drawing on a plane that features are built from	zh-CN	草图	SolidCraft assets/locales/zh.json@080669c39 Sketch	high	
+89	axis	straight reference line, or a machine axis	zh-CN	轴	SolidCraft assets/locales/zh.json@080669c39 ui.axis	high	
+93	profile	outline of a part or the operation that cuts along that outline	zh-CN	轮廓	SolidCraft assets/locales/zh.json@080669c39 ui.profile	high	
+94	cut	one cutting action or the material removed by it	zh-CN	切除	SolidCraft assets/locales/zh.json@080669c39 ui.cell_grid.cut	medium	catalog varies; also: 切出 (13) / 切割 (12) / 剪切 (2); differs from CamCraft: 切削
+98	plane	flat infinite reference surface	zh-CN	平面	SolidCraft assets/locales/zh.json@080669c39 ui.plane	high	
+99	surface	zero-thickness face geometry	zh-CN	曲面	SolidCraft assets/locales/zh.json@080669c39 Surface	medium	catalog varies; also: 表面 (56)
+106	origin	zero point of a coordinate system	zh-CN	原点	SolidCraft assets/locales/zh.json@080669c39 ui.origin	high	
+107	balloon	circled item number pointing to a part	zh-CN	零件序号	SolidCraft assets/locales/zh.json@080669c39 Balloon	medium	catalog varies; also: 气泡 (2)
+110	rib	thin wall added to stiffen a part	zh-CN	筋板	SolidCraft assets/locales/zh.json@080669c39 cmd.solid_rib	medium	catalog varies; also: 加强筋 (2); differs from CamCraft: 筋
+114	material	workpiece material (steel, aluminium)	zh-CN	材料	SolidCraft assets/locales/zh.json@080669c39 sheet.library.material	medium	catalog varies; also: 材质 (36)
+115	feature	one modelling step (extrude, hole, fillet)	zh-CN	特征	SolidCraft assets/locales/zh.json@080669c39 Feature	high	
+116	component	one part or subassembly placed in an assembly	zh-CN	组件	SolidCraft assets/locales/zh.json@080669c39 render.pick_component	high	
+117	through	going all the way through the part	zh-CN	贯穿	SolidCraft assets/locales/zh.json@080669c39 ui.cell_grid.through_all	high	differs from CamCraft: 切穿
+121	flat pattern	unfolded flat shape of a sheet metal part	zh-CN	展开图	SolidCraft assets/locales/zh.json@080669c39 Flat Pattern	high	
+123	loft	solid blending through several profiles	zh-CN	放样	SolidCraft assets/locales/zh.json@080669c39 ui.loft	high	
+126	title block	box on a drawing with part name, scale, author	zh-CN	标题栏	SolidCraft assets/locales/zh.json@080669c39 Title block	high	
+130	wall	side surface of a part, pocket or boss	zh-CN	壁	SolidCraft assets/locales/zh.json@080669c39 constrain.center_wall_1	high	
+131	plate	flat stock or a flat part	zh-CN	板	SolidCraft assets/locales/zh.json@080669c39 ui.plate.ribbon_label	high	differs from CamCraft: 底板
+132	slot	narrow straight or curved groove as wide as (or a little wider than) the tool	zh-CN	槽	SolidCraft assets/locales/zh.json@080669c39 ui.slot	high	
+133	boundary	limit curve that restricts where a toolpath cuts	zh-CN	边界	SolidCraft assets/locales/zh.json@080669c39 Boundary	high	
+137	rack	straight toothed bar meshing with a pinion	zh-CN	齿条	SolidCraft assets/locales/zh.json@080669c39 coupling.rack	high	
+138	dimension	measured size shown on a drawing	zh-CN	尺寸	SolidCraft assets/locales/zh.json@080669c39 ui.dimension	medium	catalog varies; also: 标注 (12)
+139	section	cut through a part shown on a drawing	zh-CN	剖面	SolidCraft assets/locales/zh.json@080669c39 Section	medium	catalog varies; also: 截面 (32); differs from CamCraft: 截面
+140	thread	helical ridge of a screw or the cut that makes it	zh-CN	螺纹	SolidCraft assets/locales/zh.json@080669c39 ui.thread	high	
+141	outline	outer boundary curve of a shape	zh-CN	轮廓	SolidCraft assets/locales/zh.json@080669c39 sheet.dxf_profile.role.outline	high	
+145	hatch	pattern of lines filling a cut area	zh-CN	剖面线	SolidCraft assets/locales/zh.json@080669c39 cmd.drawing.hatch	medium	catalog varies; also: 填充线 (1)
+151	solid	closed volume body	zh-CN	实体	SolidCraft assets/locales/zh.json@080669c39 navbar.filters_solid	medium	catalog varies; also: 实心 (7)
+153	mesh	surface made of triangles (STL)	zh-CN	网格	SolidCraft assets/locales/zh.json@080669c39 Mesh	high	
+156	pattern	copies of a feature placed in a row or circle	zh-CN	阵列	SolidCraft assets/locales/zh.json@080669c39 Pattern	medium	catalog varies; also: 排列 (2)
+158	chamfer	small angled cut that replaces a sharp edge	zh-CN	倒角	SolidCraft assets/locales/zh.json@080669c39 ui.chamfer	high	
+159	weld	joint made by fusing metal, or weldment features	zh-CN	焊接	SolidCraft assets/locales/zh.json@080669c39 cmd.weld.create	medium	catalog varies; also: 焊缝 (16)
+160	drill	tool, or operation, that makes a round hole by plunging along its axis	zh-CN	钻头	SolidCraft assets/locales/zh.json@080669c39 thread.drill_range_custom	medium	catalog varies; also: 钻孔 (1) / 钻尖 (1) / 底孔 (1); differs from CamCraft: 钻孔
+161	tangent	touching smoothly without a corner	zh-CN	相切	SolidCraft assets/locales/zh.json@080669c39 ui.tangent	high	
+164	zero	reference point the program measures from	zh-CN	零点	SolidCraft assets/locales/zh.json@080669c39 dxf.zero	medium	one message
+167	limits	maximum travel of the machine axes	zh-CN	限制	SolidCraft assets/locales/zh.json@080669c39 Limits	medium	catalog varies; also: 限位 (1)
+168	bend	curved fold in sheet metal	zh-CN	折弯	SolidCraft assets/locales/zh.json@080669c39 Bends	high	
+169	toolpath	the computed path the tool centre or tip follows	zh-CN	刀具路径	SolidCraft assets/locales/zh.json@080669c39 ui.workspace_manufacture_description	medium	one message; differs from CamCraft: 刀路
+172	assembly	design made of several placed parts	zh-CN	装配	SolidCraft assets/locales/zh.json@080669c39 Assembly	high	differs from CamCraft: 装配体
+175	scale	ratio of drawing size to real size	zh-CN	比例	SolidCraft assets/locales/zh.json@080669c39 view.scale_bar	high	
+178	constraint	rule that fixes a sketch relation (parallel, tangent, equal)	zh-CN	约束	SolidCraft assets/locales/zh.json@080669c39 navbar.filter.constraints	high	
+181	projection	method of placing views (first or third angle)	zh-CN	投影	SolidCraft assets/locales/zh.json@080669c39 ui.projection_of_new_drawings	high	
+192	tolerance	allowed deviation of the computed path or of a dimension	zh-CN	公差	SolidCraft assets/locales/zh.json@080669c39 Tolerance	medium	catalog varies; also: 容差 (4)
+193	sweep	move a profile along a path to make a solid	zh-CN	扫掠	SolidCraft assets/locales/zh.json@080669c39 ui.sweep	high	
+194	extrude	sweep a sketch profile straight to make a solid	zh-CN	拉伸	SolidCraft assets/locales/zh.json@080669c39 ui.extrude	high	
+196	teeth	cutting edges of a tool, or the teeth of a gear	zh-CN	齿	SolidCraft assets/locales/zh.json@080669c39 shaft_spline.show_teeth	high	differs from CamCraft: 刀齿
+197	hub	central boss of a wheel or gear mounted on a shaft	zh-CN	轮毂	SolidCraft assets/locales/zh.json@080669c39 shaft_spline.hub	high	
+198	shaft	rotating cylindrical machine element	zh-CN	轴	SolidCraft assets/locales/zh.json@080669c39 shaft_spline.make_shaft	high	
+200	trim	cut curves or surfaces back to an intersection	zh-CN	修剪	SolidCraft assets/locales/zh.json@080669c39 ui.trim	high	
+201	chord	straight segment approximating an arc	zh-CN	弦长	SolidCraft assets/locales/zh.json@080669c39 Chord length	high	differs from CamCraft: 弦
+202	construction line	helper line not used to build geometry	zh-CN	构造直线	SolidCraft assets/locales/zh.json@080669c39 cmd.sketch.construction_line	medium	catalog varies; also: 构造线 (4)
+204	sheet metal	parts made by bending flat sheet	zh-CN	钣金	SolidCraft assets/locales/zh.json@080669c39 Sheet Metal	high	
+205	groove	narrow recess cut around or into a part	zh-CN	凹槽	SolidCraft assets/locales/zh.json@080669c39 Groove	medium	catalog varies; also: 齿槽 (2) / 槽 (1); differs from CamCraft: 切槽
+206	split	cut one body or face into two	zh-CN	分割	SolidCraft assets/locales/zh.json@080669c39 ui.split_body	medium	catalog varies; also: 拆分 (8)
+207	collision	the tool, holder or machine hitting the part, clamps or itself	zh-CN	碰撞	SolidCraft assets/locales/zh.json@080669c39 Collisions	high	
+208	tooth	cutting edge of a multi-edge tool; also gear tooth	zh-CN	齿	SolidCraft assets/locales/zh.json@080669c39 shaft_spline.tooth_width	high	
+212	dogbone	small round relief cut into inside corners so square parts fit	zh-CN	狗骨清角	SolidCraft assets/locales/zh.json@080669c39 cmd.solid_dogbone	high	
+213	gusset	triangular stiffening plate in a corner	zh-CN	加强板	SolidCraft assets/locales/zh.json@080669c39 cmd.frame.gusset	high	
+214	leader	line from a note to the feature it describes	zh-CN	引线	SolidCraft assets/locales/zh.json@080669c39 Leader	high	
+219	shop	machine shop	zh-CN	车间	SolidCraft assets/locales/zh.json@080669c39 sheet.dxf_profile.hint	medium	one message; catalog varies; also: 加工厂 (1)
+225	weldment	frame or structure made of welded members	zh-CN	焊件	SolidCraft assets/locales/zh.json@080669c39 ui.tab_weldments	high	
+228	dowel	precision pin for locating parts	zh-CN	圆柱销	SolidCraft assets/locales/zh.json@080669c39 parts.family.dowel_pin	medium	one message; catalog varies; also: 定位销 (1); differs from CamCraft: 定位销
+230	centerline	chain line marking an axis of symmetry	zh-CN	中心线	SolidCraft assets/locales/zh.json@080669c39 ui.centerline	high	
+239	constrain	add a fixed relation to sketch geometry	zh-CN	约束	SolidCraft assets/locales/zh.json@080669c39 cmd.assembly_constraint_create	high	
+242	pipe	tubular routed body	zh-CN	管道	SolidCraft assets/locales/zh.json@080669c39 ui.pipe	high	
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	zh-CN	沉孔	SolidCraft assets/locales/zh.json@080669c39 Counterbore depth	medium	catalog varies; also: 沉头孔 (1)
+253	silhouette	outline of the part seen from the tool axis	zh-CN	轮廓	SolidCraft assets/locales/zh.json@080669c39 cmd.inspect_silhouette	medium	catalog varies; also: 剪影 (1)
+255	center mark	cross marking the centre of a circle on a drawing	zh-CN	中心标记	SolidCraft assets/locales/zh.json@080669c39 Center Mark	high	
+256	corner relief	extra material removed at inside corners for clearance	zh-CN	拐角释放	SolidCraft assets/locales/zh.json@080669c39 Corner Relief	medium	catalog varies; also: 角部避空 (1); differs from CamCraft: 角部避让
+258	revolve	turn a sketch profile around an axis to make a solid	zh-CN	旋转	SolidCraft assets/locales/zh.json@080669c39 ui.revolve	high	
+259	spiral	path winding out from or into a centre	zh-CN	螺旋线	SolidCraft assets/locales/zh.json@080669c39 help.sketch.equation_curve	medium	one message; differs from CamCraft: 螺旋
+262	callout	note with a symbol or value pointing to a feature	zh-CN	标注	SolidCraft assets/locales/zh.json@080669c39 Hole Callout	high	
+264	cosmetic thread	thread shown only in drawings, not modelled	zh-CN	装饰螺纹	SolidCraft assets/locales/zh.json@080669c39 help.solid.thread	medium	one message
+273	pitch circle	reference circle of a gear where teeth mesh	zh-CN	分度圆	SolidCraft assets/locales/zh.json@080669c39 shaft_spline.thinning_help	medium	catalog varies; also: 节圆 (2)
+276	fully constrained	sketch whose geometry has no freedom left	zh-CN	完全约束	SolidCraft assets/locales/zh.json@080669c39 ui.fully_constrained	high	
+281	engrave	cutting shallow text or lines with a pointed tool	zh-CN	雕刻	SolidCraft assets/locales/zh.json@080669c39 Engrave Faces	medium	one message
+283	minor diameter	smallest diameter of a thread	zh-CN	小径	SolidCraft assets/locales/zh.json@080669c39 shaft_spline.minor_diameter	high	
+292	pinion	the smaller gear of a pair	zh-CN	小齿轮	SolidCraft assets/locales/zh.json@080669c39 coupling.pinion	high	
+293	section view	view of the part cut by a plane	zh-CN	剖视图	SolidCraft assets/locales/zh.json@080669c39 Section View	medium	catalog varies; also: 剖面视图 (3) / 剖切视图 (1)
+294	unfold	lay a bent sheet metal part flat	zh-CN	展开	SolidCraft assets/locales/zh.json@080669c39 cmd.sheet_unfold	high	
+296	bend radius	inside radius of a sheet metal bend	zh-CN	折弯半径	SolidCraft assets/locales/zh.json@080669c39 Bend Radius	high	
+298	corner radius	small radius ground on the corner of an end mill or insert	zh-CN	圆角半径	SolidCraft assets/locales/zh.json@080669c39 Corner radius	high	
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	zh-CN	锥形沉孔	SolidCraft assets/locales/zh.json@080669c39 ui.countersink	medium	catalog varies; also: 沉头 (2)
