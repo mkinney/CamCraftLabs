@@ -82,7 +82,11 @@ fn run(args: &[String]) -> Result<(), String> {
                     "{}",
                     serde_json::to_string_pretty(&c).map_err(|e| e.to_string())?
                 ),
-                "markdown" => print!("{}", findings::render_markdown(&c.report.findings)),
+                "markdown" => print!(
+                    "{}\n\n{}",
+                    c.rating.text,
+                    findings::render_markdown(&c.report.findings)
+                ),
                 "text" => {
                     let wall = c
                         .nominal_wall
@@ -95,6 +99,7 @@ fn run(args: &[String]) -> Result<(), String> {
                         c.material,
                         c.report.findings.len()
                     );
+                    println!("{}", c.rating.text);
                     for f in &c.report.findings {
                         println!("{}", findings::render_text(f));
                     }

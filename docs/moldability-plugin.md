@@ -11,7 +11,9 @@ The decisions: [decisions/371-moldability-plugin.md](decisions/371-moldability-p
   material, pull direction, parting plane height, side actions (`side_actions`, as `mold check
   --side-action` takes them: `+y` or `+y;-x`; CamCraftLabs#569), texture depth and faces. The
   defaults are the CLI's (injection, PP, +Z, the lowest point of the part, no side action, no
-  texture).
+  texture). The pull may also be typed x,y,z (`pull_xyz`) or taken from a picked flat face or
+  straight edge (`pull_pick`, `src/pick.rs`;
+  [decisions/570-pull-direction.md](decisions/570-pull-direction.md)).
 - The plugin exports the design to STEP in the approved folder, reads it with the web page's STEP
   reader, runs `mold::check`, names each finding's faces from SolidCraft's `model.faces` and draws
   the **Moldability** panel: status, settings and nominal wall, then each finding in short rows.

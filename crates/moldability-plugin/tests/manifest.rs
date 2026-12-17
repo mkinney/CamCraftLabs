@@ -96,6 +96,7 @@ fn only_the_commands_the_code_calls_are_asked_for() {
     let code = crate_file("src/component.rs")
         + &crate_file("src/component/apply.rs")
         + &crate_file("src/fix.rs")
+        + &crate_file("src/pick.rs")
         + &crate_file("../mold/src/draft.rs");
     for c in COMMANDS {
         assert!(

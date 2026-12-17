@@ -6,6 +6,8 @@
 //! the CLI does.
 //! Provenance: our own form; the defaults and checks are the CLI's (mold::settings).
 
+use crate::pick;
+use machinability::geom::V;
 use mold::Settings;
 use serde_json::{Map, Value, json};
 
@@ -14,11 +16,13 @@ pub const PANEL: &str = "moldability";
 
 /// The dialog fields, in the order SolidCraft draws them (it draws optional fields in the order
 /// of their keys, and this crate's JSON keeps keys sorted): material, parting, process, pull,
-/// side_actions, texture_depth, texture_faces.
-pub const FIELDS: [&str; 7] = [
+/// pull_pick, pull_xyz, side_actions, texture_depth, texture_faces.
+pub const FIELDS: [&str; 9] = [
     "process",
     "material",
     "pull",
+    "pull_pick",
+    "pull_xyz",
     "parting",
     "side_actions",
     "texture_depth",
@@ -28,7 +32,8 @@ pub const FIELDS: [&str; 7] = [
 /// default). SolidCraft 0.60.2 dialogs have no empty number field, so a negative height is
 /// taken as "not given"; a real plane below zero is given with the CLI.
 pub const PARTING_LOWEST: f64 = -1.0;
-/// The pull directions of the dialog: the six axes, as `mold check --pull` takes them.
+/// The pull directions of the dialog's list that are axes, as `mold check --pull` takes them;
+/// the list also offers a picked face or edge and typed x,y,z (CamCraftLabs#570).
 pub const PULLS: [(&str, &str); 6] = [
     ("+z", "+Z (up)"),
     ("-z", "-Z (down)"),
@@ -89,6 +94,22 @@ fn text<'a>(params: &'a Value, key: &str) -> Option<&'a str> {
         .filter(|t| !t.is_empty())
 }
 
+/// The pull of `params`: an axis of `pull`, or `pull_xyz` when `pull` is `xyz` or left out. A
+/// pick is resolved before this (pick.rs).
+fn pull(params: &Value) -> Result<Option<V>, String> {
+    let (chosen, typed) = (text(params, "pull"), text(params, "pull_xyz"));
+    match (chosen, typed) {
+        (Some(pick::PICK), _) => Err("pull_pick: pick one flat face or straight edge".into()),
+        (Some(pick::XYZ) | None, Some(t)) => mold::settings::parse_pull(t)
+            .map(Some)
+            .map_err(|e| format!("pull_xyz: {e}")),
+        (Some(pick::XYZ), None) => Err("pull_xyz: type the pull direction as x,y,z".into()),
+        (Some(_), Some(_)) => Err("pull_xyz: set pull to `xyz` (or leave pull out)".into()),
+        (Some(p), None) => mold::settings::parse_pull(p).map(Some),
+        (None, None) => Ok(None),
+    }
+}
+
 /// Reads the dialog values into the check settings. Every field is optional: the CLI's default
 /// applies. Errors name the field.
 pub fn settings(params: &Value) -> Result<Settings, String> {
@@ -98,9 +119,7 @@ pub fn settings(params: &Value) -> Result<Settings, String> {
             .map_err(|e| format!("material: {e}"))?;
     s.process = process;
     s.material = material;
-    if let Some(p) = text(params, "pull") {
-        s.pull = mold::settings::parse_pull(p)?;
-    }
+    s.pull = pull(params)?.unwrap_or(s.pull);
     if let Some(h) = number(params, "parting")? {
         // Below zero: the lowest point of the part (see PARTING_LOWEST).
         s.parting = (h >= 0.0).then_some(h);
@@ -167,6 +186,10 @@ pub fn check_schema() -> Result<Value, String> {
     let pulls: Vec<Value> = PULLS
         .iter()
         .map(|(id, title)| json!({"const": id, "title": title}))
+        .chain([
+            json!({"const": pick::PICK, "title": "From a picked face or edge"}),
+            json!({"const": pick::XYZ, "title": "Typed x,y,z"}),
+        ])
         .collect();
     let mut props = Map::new();
     props.insert(
@@ -182,6 +205,17 @@ pub fn check_schema() -> Result<Value, String> {
         "pull".into(),
         json!({"type": "string", "title": "Pull direction (the way the moving half leaves the part)",
                "default": "+z", "oneOf": pulls}),
+    );
+    props.insert(
+        "pull_pick".into(),
+        json!({"type": "array", "title": "Flat face (its normal) or straight edge", "maxItems": 1,
+               "x-solidcraft-selection": {"version": 1, "accept": ["face", "edge"]},
+               "x-solidcraft-visible-when": {"field": "pull", "eq": pick::PICK}}),
+    );
+    props.insert(
+        "pull_xyz".into(),
+        json!({"type": "string", "title": "Pull direction as x,y,z", "default": "",
+               "x-solidcraft-visible-when": {"field": "pull", "eq": pick::XYZ}}),
     );
     props.insert(
         "parting".into(),

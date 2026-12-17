@@ -65,9 +65,15 @@ downloading code that adds features (SolidCraft `crates/ui-egui/src/plugin_insta
    an optional texture depth, and the side actions: the ways slides leave the part, across the
    pull (`+y`, or `+y;-x`; empty for none). The defaults are the command-line tool's: injection,
    PP, pull +Z, no side action.
+   For another direction, set the pull to **From a picked face or edge** and click one flat face
+   (the pull is the way it faces) or one straight edge (the pull runs along it, towards +Z, else
+   +Y, else +X), or to **Typed x,y,z** and type it. A pick is saved as its numbers, which
+   **Settings** shows; to turn a pull the other way, change their signs there.
 3. The **Moldability** panel opens: the process, material, pull and parting plane, the nominal wall,
    the count of findings, then each finding, most serious first: what is wrong, where (the faces),
-   and the first fix.
+   and the first fix. The summary starts with the verdict: a score of 100 (`ready`), a lower score
+   (`costly`: each kind of costly finding takes points), or no score when the part cannot be made
+   as designed. The score is this plugin's own scale, not an industry standard or a price.
 4. Click a finding: SolidCraft selects and frames its faces.
 5. **Check again** checks with the same settings; **Settings** opens the dialog again.
 6. **Fix draft** adds the missing draft about the parting plane to the faces of the draft findings.
@@ -110,8 +116,8 @@ mold or tool), plus `MOLD-UNDERCUT`.
 
 - One flat parting plane, square to the pull. Stepped parting lines are not modelled. A side
   action counts only where the dialog names it; the plugin does not choose one.
-- The pull is one of the six axes in the dialog; another direction is a `mold check --pull x,y,z`
-  with the command-line tool.
+- The pull is one of the six axes, typed x,y,z numbers, or the direction of one picked flat face
+  or straight edge. The check does not look for a better direction by itself.
 - Thickness and draft come from points sampled on the surface: a face smaller than the spacing can
   be missed.
 - Rib spacing is not checked. A boss merged with a wall or rib is not found as a boss; it can show

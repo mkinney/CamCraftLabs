@@ -166,7 +166,7 @@ async function main() {
     await expectPart("rib.step", expected.rib.rules);
     await drop("clean.step", await readFile(join(DATA, "parts/clean.step")));
     await expectPart("clean.step", {});
-    assert.equal(await evaluate(`document.getElementById("problems").textContent`), "No findings");
+    assert.equal(await evaluate(`document.getElementById("problems").textContent`), "Score 100 of 100: ready. No findings");
     await drop("box.stl", boxStl());
     await done("box.stl");
     const stl = await evaluate(SHOWN);

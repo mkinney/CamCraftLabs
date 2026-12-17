@@ -72,6 +72,27 @@ fn each_field_is_read() {
 }
 
 #[test]
+fn a_typed_tilted_pull_is_read_as_a_unit_vector() {
+    let half = std::f64::consts::FRAC_1_SQRT_2;
+    for values in [
+        json!({"pull": "xyz", "pull_xyz": "1, 0, 1"}),
+        json!({"pull_xyz": "2,0,2"}),
+    ] {
+        let p = settings(&values).expect("settings").pull;
+        assert!((p[0] - half).abs() < 1e-9 && p[1] == 0.0 && (p[2] - half).abs() < 1e-9);
+    }
+    for values in [
+        json!({"pull": "xyz"}),
+        json!({"pull": "xyz", "pull_xyz": "0,0,0"}),
+        json!({"pull": "xyz", "pull_xyz": "up"}),
+        json!({"pull": "+x", "pull_xyz": "1,0,1"}),
+    ] {
+        let e = settings(&values).expect_err("refused");
+        assert!(e.starts_with("pull_xyz"), "{values}: {e}");
+    }
+}
+
+#[test]
 fn a_negative_parting_height_is_the_lowest_point() {
     assert_eq!(settings(&json!({"parting": -1})).expect("s").parting, None);
     assert_eq!(
@@ -149,7 +170,15 @@ fn every_choice_of_the_dialog_is_taken() {
         settings(&json!({"process": process, "material": id})).expect(id);
     }
     for pull in p["pull"]["oneOf"].as_array().expect("pulls") {
-        settings(&json!({"pull": pull["const"]})).expect("pull");
+        match pull["const"].as_str().expect("id") {
+            "pick" => assert!(settings(&json!({"pull": "pick"})).is_err()),
+            "xyz" => {
+                settings(&json!({"pull": "xyz", "pull_xyz": "1,0,1"})).expect("typed");
+            }
+            axis => {
+                settings(&json!({"pull": axis})).expect("pull");
+            }
+        }
     }
 }
 
@@ -170,4 +199,18 @@ fn a_panel_click_saves_no_settings_and_a_call_with_none_keeps_them() {
             .unwrap()
             .len()
     );
+}
+
+#[test]
+fn the_dialog_keeps_side_actions_beside_a_typed_or_picked_pull() {
+    // Merge of #569 (side actions) with #570 (pull from a pick or typed x,y,z): both fields
+    // are saved and drawn, and one check takes both.
+    let given = json!({"pull": "xyz", "pull_xyz": "0,0,1", "side_actions": "+y"});
+    assert_eq!(settings_to_save(&given), Some(given.clone()));
+    let schema = check_schema().unwrap();
+    for field in ["pull_pick", "pull_xyz", "side_actions"] {
+        assert!(schema["properties"].get(field).is_some(), "{field}");
+    }
+    let s = settings(&given).expect("settings");
+    assert_eq!(s.side_actions, vec![[0.0, 1.0, 0.0]]);
 }

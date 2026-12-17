@@ -47,6 +47,7 @@ pub mod render_cli;
 pub mod ribs;
 pub mod rules;
 pub mod sample;
+pub mod score;
 pub mod settings;
 pub mod shape;
 pub mod side_action;
@@ -71,6 +72,9 @@ pub const MATERIALS_JSON: &str = include_str!("../../../data/mold/materials.json
 pub const MACHINES_JSON: &str = include_str!("../../../data/mold/machines.json");
 /// The shipped crucible table, `data/mold/crucibles.json` (CAST-MELT).
 pub const CRUCIBLES_JSON: &str = include_str!("../../../data/mold/crucibles.json");
+
+/// The shipped score weights, `data/mold/score.json`.
+pub const SCORE_JSON: &str = include_str!("../../../data/mold/score.json");
 
 /// Reads a part (STEP, SolidCraft design or reader JSON) and checks it.
 pub fn check_file(path: &str, s: &Settings) -> Result<Check, String> {
