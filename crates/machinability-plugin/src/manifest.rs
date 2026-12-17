@@ -24,8 +24,10 @@ pub const MIN_HOST_VERSION: &str = "0.60.2";
 /// command group either, and reach no other plugin's data.
 /// `timeline.add` only tests a corner fix's fillet, and `timeline.delete` only takes back a
 /// fillet the same run made: each test, and the fix when the check after it fails
-/// (CamCraftLabs#461, partial.rs).
-pub const COMMANDS: [&str; 15] = [
+/// (CamCraftLabs#461, partial.rs). `timeline.redefine` turns the Fillet feature of a round outside
+/// edge into a Chamfer feature of the same edges (CamCraftLabs#573); it is in no command group
+/// either, and the slot fix of CamCraftLabs#573 is a `solid.offset_face`.
+pub const COMMANDS: [&str; 16] = [
     "inspect.measure",
     "file.export_step",
     "model.faces",
@@ -39,6 +41,7 @@ pub const COMMANDS: [&str; 15] = [
     "timeline.edit",
     "timeline.add",
     "timeline.delete",
+    "timeline.redefine",
     "storage.get",
     "storage.set",
 ];
@@ -63,7 +66,7 @@ pub const RIBBON_TAB: &str = "Inspect";
 /// the Plugins menu and the Model tab's Plugins group. The entries that CamCraftLabs#307 lists have
 /// its names, except `fix`: it rounds every sharp corner unless its dialog says otherwise
 /// (CamCraftLabs#309), so "Fix this corner" would be wrong for it.
-pub const ENTRIES: [(&str, &str, &str); 20] = [
+pub const ENTRIES: [(&str, &str, &str); 22] = [
     (
         "rate",
         "Rate this design",
@@ -123,7 +126,7 @@ pub const ENTRIES: [(&str, &str, &str); 20] = [
     (
         "fix-finding",
         "Fix a hole or a small radius",
-        "Fixes one hole or small-radius finding as one undoable edit: give the action and the finding's number or a point near it.",
+        "Fixes one hole, small-radius, round-edge or deep-slot finding as one undoable edit: give the action and the finding's number or a point near it.",
     ),
     (
         "fix-through",
@@ -149,6 +152,16 @@ pub const ENTRIES: [(&str, &str, &str); 20] = [
         "fix-grow-radius",
         "Grow the radius to the tool",
         "Panel only: grows the small inside radius of the chosen row to the tool radius in its Fillet feature.",
+    ),
+    (
+        "fix-chamfer-edge",
+        "Chamfer instead of the round",
+        "Panel only: makes the round outside edge of the chosen row a 45 degree chamfer of the same width, in its Fillet feature.",
+    ),
+    (
+        "fix-widen-slot",
+        "Widen to a common cutter",
+        "Panel only: moves the walls of the chosen deep narrow slot back until it is as wide as the smallest common end mill that reaches its depth.",
     ),
     (
         "set-intent",
@@ -180,12 +193,14 @@ pub const TOP_BUTTONS: [(&str, &str); 5] = [
 /// The panel's buttons of the hole and radius fixes (CamCraftLabs#312), one per
 /// `machinability::holefix::Action`, each acting on the row clicked last and only on rows of
 /// its own rule: `fix-<action id>`, named as the action's title.
-pub const HOLE_BUTTONS: [(&str, &str); 5] = [
+pub const HOLE_BUTTONS: [(&str, &str); 7] = [
     ("fix-through", "Make it a through hole"),
     ("fix-shorten", "Shorten the hole"),
     ("fix-smaller-drill", "Smaller common drill"),
     ("fix-larger-drill", "Larger common drill"),
     ("fix-grow-radius", "Grow the radius to the tool"),
+    ("fix-chamfer-edge", "Chamfer instead of the round"),
+    ("fix-widen-slot", "Widen to a common cutter"),
 ];
 /// The buttons above the findings: they act on the row clicked last, its group, or show every
 /// rule again. `fix-row` and `fix-like` have their own words here, not their names in [`ENTRIES`]:

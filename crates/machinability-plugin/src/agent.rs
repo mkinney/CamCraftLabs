@@ -16,7 +16,7 @@ pub const REPLY_FORMAT: u32 = 1;
 pub const SHARP_CORNER: &str = "MACH-SHARP-CORNER";
 
 /// The calls that fix finding `n` (from 1) of rule `rule`: `fix` for a sharp inside corner, and
-/// `fix-finding` with each hole or radius action that `offers` says can be done on it.
+/// `fix-finding` with each hole, radius, edge or slot action that `offers` says can be done on it.
 pub fn fix_calls(rule: &str, n: usize, offers: &[Offer]) -> Vec<Value> {
     let mut out = Vec::new();
     if rule == SHARP_CORNER {
