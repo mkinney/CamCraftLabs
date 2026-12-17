@@ -206,6 +206,69 @@ fn check_and_make_take_a_gravity_casting_process() {
     assert_eq!((code, err.contains("a number")), (2, true), "{err}");
 }
 
+/// The rule ids of `mold check <undercut part> <more> --format json`.
+fn undercut_rules(more: &[&str]) -> Vec<String> {
+    let p = part("undercut");
+    let mut args = vec!["check", p.as_str(), "--format", "json"];
+    args.extend_from_slice(more);
+    let (code, out, err) = mold(&args);
+    assert_eq!(code, 0, "{more:?}: {err}");
+    let v: Value = serde_json::from_str(&out).expect("json");
+    v["report"]["findings"]
+        .as_array()
+        .expect("findings")
+        .iter()
+        .map(|f| f["rule_id"].as_str().expect("rule").to_string())
+        .collect()
+}
+
+#[test]
+fn a_side_action_across_the_window_makes_the_undercut_a_costed_finding() {
+    // CamCraftLabs#569: the window through the +Y wall of the `undercut` box.
+    let has = |rules: &[String], id: &str| rules.iter().any(|r| r == id);
+    let plain = undercut_rules(&[]);
+    assert!(has(&plain, "MOLD-UNDERCUT") && !has(&plain, "MOLD-SIDE-ACTION"));
+    let slide = undercut_rules(&["--side-action", "+y"]);
+    assert!(
+        has(&slide, "MOLD-SIDE-ACTION") && !has(&slide, "MOLD-UNDERCUT"),
+        "{slide:?}"
+    );
+    // Repeated, or as one list: the one that frees the window counts.
+    for more in [
+        &["--side-action", "+x", "--side-action", "+y"][..],
+        &["--side-action", "+x;0,1,0"][..],
+    ] {
+        assert!(has(&undercut_rules(more), "MOLD-SIDE-ACTION"), "{more:?}");
+    }
+    let wrong = undercut_rules(&["--side-action", "-y"]);
+    assert!(has(&wrong, "MOLD-UNDERCUT") && !has(&wrong, "MOLD-SIDE-ACTION"));
+    let (code, out, _) = mold(&["check", &part("undercut"), "--side-action", "+y"]);
+    assert_eq!(code, 0);
+    assert!(
+        out.contains("costly [MOLD-SIDE-ACTION]") && out.contains("leaves along +Y"),
+        "{out}"
+    );
+    // Along the pull it is no side action; a slide is not drawn by mold make.
+    let (code, _, err) = mold(&["check", &part("undercut"), "--side-action", "-z"]);
+    assert_eq!(
+        (code, err.contains("runs along the pull")),
+        (2, true),
+        "{err}"
+    );
+    let (code, _, err) = mold(&["check", &part("undercut"), "--side-action", ";"]);
+    assert_eq!((code, err.contains("give a direction")), (2, true), "{err}");
+    let (code, _, err) = mold(&[
+        "render",
+        &part("undercut"),
+        "--page",
+        "--machine",
+        "tormach",
+        "--side-action",
+        "+y",
+    ]);
+    assert_eq!((code, err.contains("draws no slide")), (2, true), "{err}");
+}
+
 #[test]
 fn bad_arguments_exit_2() {
     for args in [
@@ -214,6 +277,8 @@ fn bad_arguments_exit_2() {
         vec!["check", "x.step", "--parting", "low"],
         vec!["check", "x.step", "--material", "wood"],
         vec!["check", "x.step", "--texture", "0"],
+        vec!["check", "x.step", "--side-action", "sideways"],
+        vec!["check", "x.step", "--side-action"],
         vec!["check", "x.step", "--nope"],
         vec!["check", "/no/such/part.step"],
         vec!["frobnicate"],

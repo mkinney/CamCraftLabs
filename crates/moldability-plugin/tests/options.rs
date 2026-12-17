@@ -61,6 +61,14 @@ fn each_field_is_read() {
     assert!(every.texture_faces.is_empty() && every.texture_depth == Some(0.1));
     let none = settings(&json!({"texture_depth": 0, "texture_faces": "F3"})).expect("settings");
     assert_eq!(none.texture_depth, None);
+    let sides = settings(&json!({"side_actions": "+y; -x"})).expect("settings");
+    assert_eq!(sides.side_actions, vec![[0.0, 1.0, 0.0], [-1.0, 0.0, 0.0]]);
+    assert!(
+        settings(&json!({"side_actions": ""}))
+            .expect("settings")
+            .side_actions
+            .is_empty()
+    );
 }
 
 #[test]
@@ -119,6 +127,7 @@ fn wrong_values_are_refused_with_their_field() {
             json!({"texture_depth": 0.05, "texture_faces": "top"}),
             "texture",
         ),
+        (json!({"side_actions": "sideways"}), "side action"),
     ];
     for (values, word) in cases {
         let e = settings(&values)
@@ -190,4 +199,18 @@ fn a_panel_click_saves_no_settings_and_a_call_with_none_keeps_them() {
             .unwrap()
             .len()
     );
+}
+
+#[test]
+fn the_dialog_keeps_side_actions_beside_a_typed_or_picked_pull() {
+    // Merge of #569 (side actions) with #570 (pull from a pick or typed x,y,z): both fields
+    // are saved and drawn, and one check takes both.
+    let given = json!({"pull": "xyz", "pull_xyz": "0,0,1", "side_actions": "+y"});
+    assert_eq!(settings_to_save(&given), Some(given.clone()));
+    let schema = check_schema().unwrap();
+    for field in ["pull_pick", "pull_xyz", "side_actions"] {
+        assert!(schema["properties"].get(field).is_some(), "{field}");
+    }
+    let s = settings(&given).expect("settings");
+    assert_eq!(s.side_actions, vec![[0.0, 1.0, 0.0]]);
 }

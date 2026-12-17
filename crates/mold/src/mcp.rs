@@ -2,7 +2,7 @@
 //! Provenance: Model Context Protocol, public specification (initialize, tools/list, tools/call);
 //! the same shape as machinability's server.
 
-use crate::settings::{Settings, parse_pull, parse_texture};
+use crate::settings::{Settings, parse_pull, parse_side_actions, parse_texture};
 use serde_json::{Value, json};
 use std::io::{BufRead, Write};
 
@@ -73,7 +73,7 @@ fn error(id: Value, code: i64, message: &str) -> String {
 fn tool_def() -> Value {
     json!({
         "name": "check_part",
-        "description": "Check a part for injection molding along a pull direction with a flat parting plane. Reads a STEP file, a SolidCraft design (.solidcraft, .sc, through SolidCraft headless) or a reader .json, and returns findings in the shared form (rules MOLD-DRAFT, MOLD-DRAFT-TEXTURE, MOLD-UNDERCUT, MOLD-STRIP, MOLD-WALL, MOLD-WALL-UNIFORM, MOLD-THICK, MOLD-CORNER, MOLD-RIB, MOLD-BOSS), or for gravity casting with a process and a metal (the CAST-* part rules), the nominal wall, the marked faces, and the offered draft as a SolidCraft solid.draft script.",
+        "description": "Check a part for injection molding along a pull direction with a flat parting plane. Reads a STEP file, a SolidCraft design (.solidcraft, .sc, through SolidCraft headless) or a reader .json, and returns findings in the shared form (rules MOLD-DRAFT, MOLD-DRAFT-TEXTURE, MOLD-UNDERCUT, MOLD-STRIP, MOLD-SIDE-ACTION, MOLD-WALL, MOLD-WALL-UNIFORM, MOLD-THICK, MOLD-CORNER, MOLD-RIB, MOLD-BOSS), or for gravity casting with a process and a metal (the CAST-* part rules), the nominal wall, the marked faces, and the offered draft as a SolidCraft solid.draft script.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -83,7 +83,8 @@ fn tool_def() -> Value {
                 "process": { "type": "string", "description": "injection (default), or a gravity casting process: gravity-permanent, zamak-gravity, gravity-sand or gravity-plaster (rules CAST-*)" },
                 "material": { "type": "string", "description": "Plastic for injection: pp (default), hdpe, ldpe, ps or abs; the metal for a casting process (e.g. aluminium-a356, zamak-3)" },
                 "texture_depth": { "type": "number", "description": "Texture depth in mm on the textured faces (default: no texture)" },
-                "texture_faces": { "type": "array", "items": { "type": "integer" }, "description": "The textured faces by id (default: every face)" }
+                "texture_faces": { "type": "array", "items": { "type": "integer" }, "description": "The textured faces by id (default: every face)" },
+                "side_actions": { "description": "Directions in which side actions (slides) leave the part, across the pull: \"+y\", \"+y;-x\" or a list such as [\"+y\", \"0,1,1\"]. An undercut that one frees is the costed MOLD-SIDE-ACTION instead of MOLD-UNDERCUT (default: none)", "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }] }
             },
             "required": ["path"]
         }
@@ -136,6 +137,19 @@ pub fn settings_from(args: &Value) -> Result<Settings, String> {
                     .ok_or("texture_faces: face ids are whole numbers")
             })
             .collect::<Result<_, _>>()?;
+    }
+    match args.get("side_actions") {
+        Some(Value::String(t)) => s.side_actions = parse_side_actions(t)?,
+        Some(Value::Array(a)) => {
+            for x in a {
+                let t = x
+                    .as_str()
+                    .ok_or("side_actions: directions as text, such as \"+y\"")?;
+                s.side_actions.extend(parse_side_actions(t)?);
+            }
+        }
+        Some(Value::Null) | None => {}
+        Some(_) => return Err("side_actions: a text such as \"+y;-x\" or a list of them".into()),
     }
     Ok(s)
 }

@@ -18,7 +18,7 @@ fn cases() -> Vec<(String, String, Value, Value)> {
     let text = std::fs::read_to_string(data("expected.json")).expect("expected.json");
     let all: Value = serde_json::from_str(&text).expect("json");
     let parts = all["parts"].as_object().expect("parts");
-    assert_eq!(parts.len(), 16);
+    assert_eq!(parts.len(), 17);
     parts
         .iter()
         .map(|(name, want)| {
