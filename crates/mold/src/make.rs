@@ -3,7 +3,8 @@
 //! first (the part check of CamCraftLabs#232; its offered draft can go into the script), scaled
 //! by the material's shrinkage about the middle of its footprint on the parting plane, and cut
 //! from a block sized by MOLD-BLOCK and the machine; the block gets the sprue and nozzle seat for
-//! the machine, a full-round runner on the parting plane with a cold-slug well at its end, an
+//! the machine, a full-round runner on the parting plane (or a trapezoid or half-round one in one
+//! half, CamCraftLabs#580, `make_runner`) with a cold-slug well at its end, an
 //! edge gate, vents at the far side of the cavity and at the runner end, ejector pin holes
 //! through the moving half and two dowel holes, and is split at the parting plane into the two
 //! halves. Shot, clamp, flow and size of the result are checked by `fit` (CamCraftLabs#233).
@@ -15,6 +16,7 @@
 use crate::data::{machines, materials, processes};
 use crate::fit::{self, Feed, Flow, Job, Tables, known};
 use crate::make_feed::{self, Seat, Sprue};
+use crate::make_runner::{self, Runner};
 use crate::rules::rules;
 use crate::shape::Shape;
 use findings::Report;
@@ -23,8 +25,13 @@ use machinability::geom::{V, add, len, scale, sub};
 
 pub use crate::make_plan::{Cut, Made, MakeSettings, Plan, r4, r4v};
 
-/// The mold for the part.
+/// The mold for the part, with the full-round runner.
 pub fn make(file: &str, brep: &Brep, s: &MakeSettings) -> Result<Made, String> {
+    make_with(file, brep, s, &Runner::default())
+}
+
+/// The mold for the part with the given runner section (CamCraftLabs#580, `make_runner`).
+pub fn make_with(file: &str, brep: &Brep, s: &MakeSettings, run: &Runner) -> Result<Made, String> {
     let pull = s.check.pull;
     if !s.check.side_actions.is_empty() {
         return Err("mold make draws no slide: a mold for a part with a side action (MOLD-SIDE-ACTION) is not planned".into());
@@ -36,6 +43,9 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings) -> Result<Made, String> {
     }
     let check = crate::check(file, brep, &s.check)?;
     if check.cast.is_some() {
+        if *run != Runner::default() {
+            return Err("mold make: --runner is for an injection mold".into());
+        }
         return crate::cast_make::make(file, brep, s, check);
     }
     if s.crucible.is_some() || s.crucible_cm3.is_some() {
@@ -200,18 +210,11 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings) -> Result<Made, String> {
         ),
         Seat::None => {}
     }
-    let x_axis = [1.0, 0.0, 0.0];
-    cut(
-        "Runner and cold-slug well",
-        "MOLD-RUNNER",
-        Shape::Cylinder {
-            base: r4v([x_we, g[1], p]),
-            axis: x_axis,
-            radius: r4(d_r / 2.0),
-            height: r4(x_re - x_we),
-        },
-        None,
-    );
+    // Full round in both halves, or a one-half section of the same flow (CamCraftLabs#580).
+    let section = make_runner::section(run, d_r)?;
+    let runner = make_runner::cut(section.as_ref(), d_r, x_we, x_re, g[1], p)?;
+    cut("Runner and cold-slug well", "MOLD-RUNNER", runner, None);
+    notes.extend(section.iter().flat_map(make_runner::notes));
     let [gd, gw, _] = gate;
     // The gate reaches 0.5 mm into the cavity so that it meets it (our own choice).
     cut(
@@ -334,6 +337,7 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings) -> Result<Made, String> {
         block_max: bmax,
         sprue,
         runner_mm: d_r,
+        runner: section,
         gate,
         pins,
         dowel_mm,

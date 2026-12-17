@@ -37,6 +37,7 @@ pub mod make_checks;
 pub mod make_cli;
 pub mod make_feed;
 pub mod make_plan;
+pub mod make_runner;
 pub mod make_script;
 pub mod material;
 pub mod mcp;
@@ -88,6 +89,16 @@ pub fn check_file(path: &str, s: &Settings) -> Result<Check, String> {
 pub fn make_file(path: &str, s: &make::MakeSettings) -> Result<make::Made, String> {
     let b = machinability::reader::load(path)?;
     make::make(path, &b, s)
+}
+
+/// Reads a part and makes its mold with the given runner section (CamCraftLabs#580).
+pub fn make_file_with(
+    path: &str,
+    s: &make::MakeSettings,
+    runner: &make_runner::Runner,
+) -> Result<make::Made, String> {
+    let b = machinability::reader::load(path)?;
+    make::make_with(path, &b, s, runner)
 }
 
 /// Reads a part and makes its silicone mold (CamCraftLabs#236).

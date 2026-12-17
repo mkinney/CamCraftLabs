@@ -278,6 +278,9 @@ pub fn solid(shape: &Shape) -> Vec<(Vec<V>, V)> {
             length,
         ),
         Shape::Sphere { center, radius } => sphere(center, radius),
+        Shape::HalfCylinder { .. } | Shape::TaperedBox { .. } => {
+            crate::make_runner::triangles(shape).unwrap_or_default()
+        }
     };
     let (lo, hi) = shape.bounds();
     let mid = scale(add(lo, hi), 0.5);
@@ -383,5 +386,8 @@ pub fn size(shape: &Shape) -> String {
             length
         ),
         Shape::Sphere { radius, .. } => format!("ball dia. {:.2}", 2.0 * radius),
+        Shape::HalfCylinder { .. } | Shape::TaperedBox { .. } => {
+            crate::make_runner::size(shape).unwrap_or_default()
+        }
     }
 }
