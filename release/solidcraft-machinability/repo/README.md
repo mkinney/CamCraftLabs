@@ -87,7 +87,10 @@ plugins from a file only.)
    rounds it with SolidCraft's own fillet, as one step that **Undo** takes back. For a hole or a
    small inside radius, the panel's buttons **Make it a through hole**, **Shorten the hole**,
    **Smaller common drill**, **Larger common drill** and **Grow the radius to the tool** fix the
-   chosen row, each also as one step that **Undo** takes back.
+   chosen row, each also as one step that **Undo** takes back. For a round on an outside edge,
+   **Chamfer instead of the round** makes it a 45° chamfer of the same width; for a deep narrow
+   slot, **Widen to a common cutter** moves its walls back to the next common end mill size. Each
+   refuses with the reason when it cannot be done, and **Undo** takes either one back.
 
 After you change the design, the panel says the rating is out of date: click **Rate again**. The
 full guide, with every button and setting, is
