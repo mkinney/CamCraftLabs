@@ -21,6 +21,7 @@ pub mod failure;
 pub mod fix;
 pub mod manifest;
 pub mod options;
+pub mod pick;
 pub mod report;
 pub mod stale;
 

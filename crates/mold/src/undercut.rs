@@ -3,7 +3,8 @@
 //! against the pull; a sample that a ray from it meets the part again is held. Connected faces
 //! that are held form one undercut. Its per cent undercut, (A - B) / B x 100, is measured as
 //! the smallest sideways move (out from the part's axis, or in towards it) that frees each held
-//! sample, over the sample's distance from the axis.
+//! sample, over the sample's distance from the axis. An undercut that a side action frees is
+//! MOLD-SIDE-ACTION (`side_action`, CamCraftLabs#569).
 //! Provenance: our own ray casting (as MACH-UNDERCUT); the per cent formula and the limits per
 //! material are named in data/mold/rules.json and materials.json.
 
@@ -11,6 +12,7 @@ use crate::hit::{Hit, HitSpec, face_list, hit, p3};
 use crate::material::Material;
 use crate::rules::Rules;
 use crate::sample::Field;
+use crate::side_action;
 use crate::topo::{adjacency, connected, middle};
 use findings::Severity;
 use machinability::brep::Brep;
@@ -46,7 +48,7 @@ const OWN_HITS: usize = 16;
 /// is the mesh, not the part. A triangle of such a face can also lie flat across its rim (three
 /// points of the same boundary circle), so its normal faces against the way out; that too is
 /// the mesh, not the part.
-fn runs_along(f: &machinability::brep::Face, out: V) -> bool {
+pub(crate) fn runs_along(f: &machinability::brep::Face, out: V) -> bool {
     match f.kind.as_str() {
         "plane" => dot(f.normal, out).abs() < ALONG,
         "cylinder" => f
@@ -79,7 +81,7 @@ fn blocked_by_other(mesh: &Mesh, o: V, out: V, own: Option<usize>) -> bool {
 /// True when the mold cannot leave the sample at `p` (mesh normal `n`) along `out`. `own` is the
 /// sample's face when that face runs along `out` ([`runs_along`]): then only other faces hold
 /// it, and its mesh normal does not (the true normal is square to `out`).
-fn held_at(mesh: &Mesh, p: V, n: V, out: V, own: Option<usize>) -> bool {
+pub(crate) fn held_at(mesh: &Mesh, p: V, n: V, out: V, own: Option<usize>) -> bool {
     (own.is_none() && dot(n, out) < -FACING)
         || blocked_by_other(mesh, add(p, scale(n, 1e-3)), out, own)
 }
@@ -161,6 +163,9 @@ fn strip_pct(mesh: &Mesh, p: V, n: V, out: V, pull: V, c: V, reach: f64) -> Opti
     }
 }
 
+/// The undercut findings: MOLD-STRIP for an undercut the material strips off, MOLD-SIDE-ACTION
+/// for one that a side action of `sides` (unit vectors across the pull) frees, else
+/// MOLD-UNDERCUT.
 #[allow(clippy::too_many_arguments)]
 pub fn check(
     rules: &Rules,
@@ -171,7 +176,8 @@ pub fn check(
     pull: V,
     parting: f64,
     mat: (&str, &Material),
-) -> Vec<Hit> {
+    sides: &[V],
+) -> Result<Vec<Hit>, String> {
     let adj = adjacency(brep);
     let faces = held_faces(brep, field, held);
     let c = axis_point(brep);
@@ -202,7 +208,14 @@ pub fn check(
             None => "no sideways move frees it".to_string(),
         };
         let place = format!("faces {} near {}", face_list(&group), p3(at));
-        let spec = if strippable {
+        let slide = if strippable {
+            None
+        } else {
+            side_action::spec(rules, brep, mesh, field, held, &group, sides, at, &measured)?
+        };
+        let spec = if let Some(slide) = slide {
+            slide
+        } else if strippable {
             HitSpec {
                 rule: "MOLD-STRIP",
                 severity: None,
@@ -235,7 +248,7 @@ pub fn check(
         };
         out.push(hit(rules, spec));
     }
-    out
+    Ok(out)
 }
 
 #[cfg(test)]

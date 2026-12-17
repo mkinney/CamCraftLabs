@@ -8,10 +8,12 @@ use std::process::ExitCode;
 const USAGE: &str = "usage:
   mold check <part.step|part.solidcraft|part.sc|part.json> [--pull +z|-x|..|X,Y,Z] [--parting MM]
              [--material pp|hdpe|ldpe|ps|abs] [--texture DEPTH_MM[:F1,F2,..]]
-             [--format text|json|markdown] [--draft-script FILE]
+             [--side-action +y|-x|..|X,Y,Z ..] [--format text|json|markdown] [--draft-script FILE]
       Checks the part for injection molding along the pull (default +z) with a flat parting
       plane (default: at the lowest point of the part). --draft-script writes the offered draft
-      as a SolidCraft command script of solid.draft steps.
+      as a SolidCraft command script of solid.draft steps. --side-action (repeatable, or
+      +y;-x) names the way a slide leaves the part, across the pull: an undercut that it frees
+      is the costed MOLD-SIDE-ACTION, sized as an angle-pin slide, not MOLD-UNDERCUT.
              [--process gravity-permanent|zamak-gravity|gravity-sand|gravity-plaster --material METAL]
       With --process the part is checked for gravity casting in that metal (the CAST-* rules).
   mold mcp     MCP server on stdin and stdout (tool check_part)
@@ -80,7 +82,11 @@ fn run(args: &[String]) -> Result<(), String> {
                     "{}",
                     serde_json::to_string_pretty(&c).map_err(|e| e.to_string())?
                 ),
-                "markdown" => print!("{}", findings::render_markdown(&c.report.findings)),
+                "markdown" => print!(
+                    "{}\n\n{}",
+                    c.rating.text,
+                    findings::render_markdown(&c.report.findings)
+                ),
                 "text" => {
                     let wall = c
                         .nominal_wall
@@ -93,6 +99,7 @@ fn run(args: &[String]) -> Result<(), String> {
                         c.material,
                         c.report.findings.len()
                     );
+                    println!("{}", c.rating.text);
                     for f in &c.report.findings {
                         println!("{}", findings::render_text(f));
                     }

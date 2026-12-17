@@ -12,7 +12,8 @@
 //! mold) and `cast_findings` (the feed and melt checks of the mold); the same mold cast in
 //! epoxy (`epoxy`) and the silicone molds of resin and pewter casting (`silicone`,
 //! `silicone_findings`, `silicone_script`, `silicone_vents`) are CamCraftLabs#236; the page and
-//! its pictures (CamCraftLabs#237) in `page`, `picture` and `render_cli`.
+//! its pictures (CamCraftLabs#237) in `page`, `picture` and `render_cli`; an undercut that a
+//! side action frees (CamCraftLabs#569) in `side_action`.
 
 pub mod bosses;
 pub mod cards;
@@ -43,11 +44,14 @@ pub mod mesh;
 pub mod page;
 pub mod picture;
 pub mod render_cli;
+pub mod rib_spacing;
 pub mod ribs;
 pub mod rules;
 pub mod sample;
+pub mod score;
 pub mod settings;
 pub mod shape;
+pub mod side_action;
 pub mod silicone;
 mod silicone_findings;
 pub mod silicone_script;
@@ -69,6 +73,9 @@ pub const MATERIALS_JSON: &str = include_str!("../../../data/mold/materials.json
 pub const MACHINES_JSON: &str = include_str!("../../../data/mold/machines.json");
 /// The shipped crucible table, `data/mold/crucibles.json` (CAST-MELT).
 pub const CRUCIBLES_JSON: &str = include_str!("../../../data/mold/crucibles.json");
+
+/// The shipped score weights, `data/mold/score.json`.
+pub const SCORE_JSON: &str = include_str!("../../../data/mold/score.json");
 
 /// Reads a part (STEP, SolidCraft design or reader JSON) and checks it.
 pub fn check_file(path: &str, s: &Settings) -> Result<Check, String> {
