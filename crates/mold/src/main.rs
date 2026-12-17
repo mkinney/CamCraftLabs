@@ -9,9 +9,14 @@ const USAGE: &str = "usage:
   mold check <part.step|part.solidcraft|part.sc|part.json> [--pull +z|-x|..|X,Y,Z] [--parting MM]
              [--material pp|hdpe|ldpe|ps|abs] [--texture DEPTH_MM[:F1,F2,..]]
              [--format text|json|markdown] [--draft-script FILE]
+             [--gate X,Y,Z ...] [--cosmetic F1,F2,..] [--load F1,F2,..]
       Checks the part for injection molding along the pull (default +z) with a flat parting
       plane (default: at the lowest point of the part). --draft-script writes the offered draft
       as a SolidCraft command script of solid.draft steps.
+      After the findings come the hints, advice only: a suggested gate (thickest section, off
+      the show faces), the weld lines where the fronts of a fill estimate meet (round holes,
+      boss cores, between gates) and the last place to fill. --gate (once per gate) fills from
+      your gates instead; --cosmetic names show faces, --load hinge, snap or loaded faces.
              [--process gravity-permanent|zamak-gravity|gravity-sand|gravity-plaster --material METAL]
       With --process the part is checked for gravity casting in that metal (the CAST-* rules).
   mold mcp     MCP server on stdin and stdout (tool check_part)
@@ -80,7 +85,13 @@ fn run(args: &[String]) -> Result<(), String> {
                     "{}",
                     serde_json::to_string_pretty(&c).map_err(|e| e.to_string())?
                 ),
-                "markdown" => print!("{}", findings::render_markdown(&c.report.findings)),
+                "markdown" => {
+                    print!("{}", findings::render_markdown(&c.report.findings));
+                    if !c.hints.is_empty() {
+                        println!("\n## Hints (advice only, from a fill estimate)\n");
+                        print!("{}", findings::render_markdown(&c.hints));
+                    }
+                }
                 "text" => {
                     let wall = c
                         .nominal_wall
@@ -95,6 +106,15 @@ fn run(args: &[String]) -> Result<(), String> {
                     );
                     for f in &c.report.findings {
                         println!("{}", findings::render_text(f));
+                    }
+                    if !c.hints.is_empty() {
+                        println!(
+                            "{} hint(s), advice only, from a fill estimate (not a flow simulation):",
+                            c.hints.len()
+                        );
+                        for f in &c.hints {
+                            println!("{}", findings::render_text(f));
+                        }
                     }
                 }
                 other => return Err(format!("unknown format {other}")),

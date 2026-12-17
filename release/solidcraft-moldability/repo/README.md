@@ -95,6 +95,16 @@ Injection molding (the limits and their sources are in CamCraftLabs' `data/mold/
 | `MOLD-RIB` | Rib out of proportion | A rib thicker than 0.6 x the wall, or taller than 5 x the wall |
 | `MOLD-BOSS` | Boss that will sink or crack | A boss whose wall, from its outside to its core hole, is thicker than 0.6 x the wall |
 
+Below the findings, the **Hints** table gives advice for injection molding, each hint with its
+rule and the book it comes from. They come from an estimate of how the plastic fills the part
+from the gate, not from a flow simulation. A click on a hint selects its faces.
+
+| Rule | Hint |
+|---|---|
+| `MOLD-GATE` | Where to gate: the thickest section, near the middle of the part, off textured faces |
+| `MOLD-WELD` | A weld line, where two flow fronts meet: behind a hole, round a boss's core hole, or between two gates, with its distance from the gate. Vent there, or move the gate so the line lands in a low-stress, hidden place |
+| `MOLD-VENT` | The last place to fill, where the air is trapped: put a vent there |
+
 Gravity casting (process `gravity-permanent`, `zamak-gravity`, `gravity-sand` or `gravity-plaster`,
 with a metal the process takes): `CAST-DRAFT` (permanent-mold face without enough draft),
 `CAST-DRAFT-SAND` (sand pattern without draft), `CAST-CORED-HOLE` (cored hole too small or without

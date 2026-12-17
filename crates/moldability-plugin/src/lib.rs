@@ -19,6 +19,8 @@
 
 pub mod failure;
 pub mod fix;
+pub mod hints;
+pub mod layout;
 pub mod manifest;
 pub mod options;
 pub mod report;
@@ -77,8 +79,11 @@ pub fn check(
     let matched = faces::match_faces(&brep, &sc);
     let rows = report::rows(&check, &sc, &matched, bodies);
     let named = matched.iter().filter(|m| m.is_some()).count();
-    let reply = report::reply(&check, &rows, brep.faces.len(), named);
-    let cells = report::cells(&check, &rows, bodies, brep.faces.len());
+    let hint_rows = hints::rows(&check, &sc, &matched, bodies);
+    let mut reply = report::reply(&check, &rows, brep.faces.len(), named);
+    reply["hints"] = hints::reply(&check, &hint_rows);
+    let mut cells = report::cells(&check, &rows, bodies, brep.faces.len());
+    cells.extend(hints::cells(&check, &hint_rows));
     Ok(Checked {
         check,
         reply,

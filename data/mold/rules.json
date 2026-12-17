@@ -392,6 +392,21 @@
         { "fix": "Cut vents at the last place to fill and at the runner ends, with a relief behind the land.", "trade_off": "Too deep a vent flashes." }
       ]
     },
+    "MOLD-WELD": {
+      "severity": "costly",
+      "title": "Weld line",
+      "limits": { "meld_angle_deg": 135.0, "pp_strength_share": 0.86 },
+      "why": "Where a flow front splits round a hole or core pin, or where the fronts of two gates meet, the melt joins again as a weld line: weaker and often visible, and the weaker the farther it is from the gate, because the melt is colder there. Fronts that join at a wide angle (past about 120-150 deg, Malloy) knit better and leave a meld line. The 135 deg that the hints use is our own pick inside Malloy's range. The hints draw the fronts from the gate as an estimate (the flow-pattern method of Menges), not as a flow simulation.",
+      "numbers": "Weld lines form behind each hole, pin or boss core in the flow, and where fronts of two gates meet; two gates 180 deg apart on a ring give weld lines 90 deg from them (Campo). Strength kept at the weld, typical and per material (one table, Malloy): unfilled PP 86 %, PC 99 %, SAN 80 %, PA66 83-100 %, PP with 30 % glass 34 %. Move the gate or add a flow leader so the line lands in a low-stress, hidden area; never on a hinge or a snap; vent at the weld line (Rees and Catoen).",
+      "processes": ["injection"],
+      "source": "Menges, Michaeli and Mohren, How to Make Injection Molds (3rd ed., Hanser, 2001), weld lines behind a core and the flow-pattern method; Malloy, Plastic Part Design for Injection Molding: An Introduction (2nd ed., Hanser, 2010), weld and meld lines; Rees and Catoen, Selecting Injection Molds: Weighing Cost versus Productivity (Hanser, 2006), weld line placement and venting; Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006), weld lines of a two-gated ring",
+      "source_checked": true,
+      "pages": ["160, 164-167", "48-59", "43, 47", "664"],
+      "suggestions": [
+        { "fix": "Move the gate, or add a flow leader (a slight local thickening), so the weld line lands in a low-stress area away from show faces, hinges and snaps.", "trade_off": "The gate mark or the wall changes; check the other weld lines again." },
+        { "fix": "Vent at the weld line: a vent pin, or a shallow vent across the parting face where the line meets it.", "trade_off": "A vent that is too deep flashes." }
+      ]
+    },
     "MOLD-EJECT": {
       "severity": "costly",
       "title": "Ejection that marks or sticks",

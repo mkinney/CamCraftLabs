@@ -4,7 +4,9 @@
 
 use crate::make::{MakeSettings, make};
 use crate::picture::part_svg;
-use crate::settings::{Settings, parse_pull, parse_texture, process_and_material};
+use crate::settings::{
+    Settings, parse_faces, parse_point, parse_pull, parse_texture, process_and_material,
+};
 use crate::{check, page};
 use machinability::render::View;
 
@@ -17,8 +19,8 @@ pub const USAGE: &str =
       outside request. Check options: --pull, --parting, --material, --texture;
       --process with a gravity casting process and its metal as --material (no --machine).";
 
-/// Reads one option of the part check (`--pull`, `--parting`, `--material`, `--texture`) into
-/// `s`, its value from `it`. False when `a` is not such an option.
+/// Reads one option of the part check (`--pull`, `--parting`, `--material`, `--texture`, and
+/// the hint options `--gate`, `--cosmetic`, `--load`) into `s`, its value from `it`. False when `a` is not such an option.
 pub fn check_option(
     a: &str,
     it: &mut std::slice::Iter<String>,
@@ -46,6 +48,9 @@ pub fn check_option(
             s.texture_depth = Some(d);
             s.texture_faces = faces;
         }
+        "--gate" => s.gates.push(parse_point(&val("--gate")?)?),
+        "--cosmetic" => s.cosmetic_faces = parse_faces(&val("--cosmetic")?)?,
+        "--load" => s.load_faces = parse_faces(&val("--load")?)?,
         _ => return Ok(false),
     }
     Ok(true)

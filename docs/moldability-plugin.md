@@ -21,6 +21,12 @@ The decisions: [decisions/371-moldability-plugin.md](decisions/371-moldability-p
   is deleted when a targeted finding is still there or a new one appears
   ([decisions/565-moldability-fix.md](decisions/565-moldability-fix.md)). A fix that is kept
   records the changed design as the checked one, so the panel is not out of date after it.
+- Below the findings, the **Hints** table (bind `/hints`, CamCraftLabs#571) lists the gate,
+  weld-line and vent hints of the check (`mold check`'s hints, see [mold.md](mold.md)): each with
+  its severity, what, where, the advice, and its rule and source. Its rows are numbered on from the
+  findings, so a click on a hint selects its faces through the same `show` entry. The summary
+  counts the hints, and the `check` reply has them under `hints` (with `source`). The panel takes
+  the suggested gate; gates, show and load faces are options of the command-line tool and MCP.
 - After each design change the listener (entry `changed`) compares the design's shape with the
   checked one and the panel says when the check is out of date (`src/stale.rs`,
   CamCraftLabs#566). A click on a finding then selects nothing.

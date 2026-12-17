@@ -276,6 +276,8 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         report: Report::new(hits.into_iter().map(|h| h.finding).collect()),
         marks,
         draft_script,
+        hints: Vec::new(),
+        hint_marks: Vec::new(),
         cast: Some(CastFacts {
             process: s.process.clone(),
             thinnest_wall: thinnest,

@@ -7,9 +7,11 @@
 
 use machinability_plugin::faces::{self, ScFace};
 use machinability_plugin::panel::{self, WIDTH};
-use machinability_plugin::report::{Cell, Widget};
+use machinability_plugin::report::Cell;
 use serde_json::{Map, Value, json};
 use std::collections::BTreeMap;
+
+pub use crate::layout::{LAYOUT, TOP_BUTTONS, panel_declarations};
 
 /// The most faces one finding's row selects (and names in its id).
 pub const MAX_ROW_FACES: usize = 32;
@@ -50,13 +52,20 @@ pub fn rows(
     matched: &[Option<usize>],
     bodies: &[String],
 ) -> Vec<Row> {
-    c.report
-        .findings
-        .iter()
+    rows_of(&c.report.findings, &c.marks, 0, (sc, matched, bodies))
+}
+
+/// The rows of `list` (findings or hints) with their `marks`, numbered from `first + 1`.
+pub fn rows_of(
+    list: &[findings::Finding],
+    marks: &[mold::check::Mark],
+    first: usize,
+    (sc, matched, bodies): (&[ScFace], &[Option<usize>], &[String]),
+) -> Vec<Row> {
+    list.iter()
         .enumerate()
         .map(|(n, f)| {
-            let marked: Vec<usize> = c
-                .marks
+            let marked: Vec<usize> = marks
                 .get(n)
                 .filter(|m| m.rule_id == f.rule_id)
                 .map(|m| m.faces.clone())
@@ -73,7 +82,7 @@ pub fn rows(
                 .map(|s| format!("{}.{}", s.body, s.index))
                 .collect();
             Row {
-                id: format!("{}|{}", n + 1, picks.join(",")),
+                id: format!("{}|{}", first + n + 1, picks.join(",")),
                 faces: names,
             }
         })
@@ -204,6 +213,11 @@ pub fn summary_lines(c: &mold::Check, bodies: &[String], faces: usize) -> Vec<St
             );
         }
     }
+    match c.hints.len() {
+        0 => {}
+        1 => sentences.push("1 hint, advice only: see Hints.".into()),
+        n => sentences.push(format!("{n} hints, advice only: see Hints.")),
+    }
     sentences
         .iter()
         .flat_map(|t| panel::wrap(t, WIDTH))
@@ -249,7 +263,7 @@ fn status_rows(lines: Vec<String>) -> Vec<(String, Cell)> {
         .collect()
 }
 
-fn cell_row(bind: &str, k: usize, id: &str, text: &str) -> [(String, Cell); 2] {
+pub fn cell_row(bind: &str, k: usize, id: &str, text: &str) -> [(String, Cell); 2] {
     [
         (format!("/{bind}/{k}/id"), Cell::Text(id.into())),
         (format!("/{bind}/{k}/text"), Cell::Text(text.into())),
@@ -257,7 +271,7 @@ fn cell_row(bind: &str, k: usize, id: &str, text: &str) -> [(String, Cell); 2] {
 }
 
 /// `text` as a sentence, in the rows it needs (at most [`SENTENCE_ROWS`]).
-fn sentence(text: &str) -> Vec<String> {
+pub fn sentence(text: &str) -> Vec<String> {
     let end = if text.ends_with(['.', '!', '?']) {
         ""
     } else {
@@ -341,63 +355,4 @@ pub fn failed_cells(problem: &str, todo: &str) -> Vec<(String, Cell)> {
         out.extend(cell_row("findings", k, NONE_ROW, t));
     }
     out
-}
-
-/// The buttons at the top of the panel.
-pub const TOP_BUTTONS: [(&str, &str); 4] = [
-    ("check", "Check again"),
-    ("fix-draft", "Fix draft"),
-    ("fix-corners", "Round corners"),
-    ("settings", "Settings"),
-];
-
-/// The panel's widgets, the root first. Plain constants, as the machinability panel's:
-/// SolidCraft calls `describe` before the `design.changed` listener too, and building it
-/// through JSON costs too much of the listener's fixed fuel (CamCraftLabs#384).
-pub const LAYOUT: [Widget; 4] = [
-    Widget::Group(&[1, 2, 3]),
-    Widget::Toolbar(&TOP_BUTTONS),
-    Widget::Table {
-        bind: "/summary",
-        label: "Summary",
-        on_select: None,
-    },
-    Widget::Table {
-        bind: "/findings",
-        label: "Findings, most serious first: click one",
-        on_select: Some("show"),
-    },
-];
-
-/// The panel, as `runtime.ui` in plugin.json and `ui-provider.describe` give it.
-pub fn panel_declarations() -> Value {
-    let nodes: Vec<Value> = LAYOUT
-        .iter()
-        .map(|w| match w {
-            Widget::Group(children) => json!({"widget": {"group": children}}),
-            Widget::Tabs(tabs) => json!({"widget": {"tabs": tabs
-                .iter()
-                .map(|(label, child)| json!({"label": label, "child": child}))
-                .collect::<Vec<_>>()}}),
-            Widget::Toolbar(buttons) => json!({"widget": {"toolbar": buttons
-                .iter()
-                .map(|(entry, label)| json!({"label": label, "icon": null, "entry": entry}))
-                .collect::<Vec<_>>()}}),
-            Widget::Table {
-                bind,
-                label,
-                on_select,
-            } => json!({"widget": {"table": {"bind": bind, "row_id": "id",
-                "columns": [{"key": "text", "label": label, "unit": null}],
-                "select": if on_select.is_none() { "none" } else { "single" },
-                "on_select": on_select, "on_edit": null}}}),
-        })
-        .collect();
-    let mut p = Map::new();
-    p.insert("id".into(), json!(crate::options::PANEL));
-    p.insert("title".into(), json!(PANEL_TITLE));
-    p.insert("zones".into(), json!(["right", "bottom"]));
-    p.insert("default_height".into(), json!(PANEL_HEIGHT));
-    p.insert("layout".into(), json!({"root": 0, "nodes": nodes}));
-    json!({"ui_version": 1, "panels": [Value::Object(p)], "workspaces": []})
 }
