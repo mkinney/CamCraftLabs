@@ -148,7 +148,7 @@ Two lanes are opt-in:
 `mold make` writes a SolidCraft command script that `solidcraft-cli run` builds into the two halves of an injection mold for one part and one machine (CamCraftLabs#234; the decision is in [decisions/234-mold-make.md](decisions/234-mold-make.md)).
 
     mold make part.brep.json --machine morgan-g100t --out part.mold.json [--part-out part.part.json]
-              [--part-body NAME] [--material pp] [--pull +z] [--parting Z] [--shrink PCT] [--add-draft] [--format text|json]
+              [--part-body NAME] [--material pp] [--pull +z] [--parting Z] [--shrink PCT] [--add-draft] [--format text|json] [--cavities 1|2|4]
     solidcraft-cli run part.mold.json --in part.step --out part.halves.step
 
 `--machine` is required: there is no default machine until the owner chooses one. The part body name is read from the STEP file next to the `.brep.json` (`MANIFOLD_SOLID_BREP`), or given with `--part-body`. `--part-out` writes a second script that only scales the part, so the scaled part can be compared with the void of the halves. The command first runs `mold check` and prints its findings plus the `MOLD-SHOT`, `MOLD-CLAMP`, `MOLD-FLOW` and `MOLD-SIZE` findings of the feed and block it made.
@@ -168,6 +168,23 @@ The script uses only the commands of section 6.1 of [decisions/226-mold-research
 | Block | 1.5 x the part depth (at least the machine's own figure) round the cavity, 10 mm of steel round the sprue | MOLD-BLOCK |
 
 The last command splits the block at the parting plane into the two halves.
+
+## Several cavities
+
+CamCraftLabs#579; the decision is in [decisions/579-multi-cavity.md](decisions/579-multi-cavity.md).
+
+    mold make part.brep.json --machine tormach --cavities 4 --out part.mold.json
+
+`--cavities 2` lays two cavities in line, `--cavities 4` four as an H; the default is one. Each cavity is the part moved, gated on its side that faces the sprue in the middle, so the runner has the same length from the sprue to every gate (natural balance). The script places the part at each cavity with `solid.move` before it cuts it.
+
+| Piece | How it is sized | Rule |
+|---|---|---|
+| Last runner (to one gate) | wall + 1.0 mm, at least 2.0 mm, rounded up to a ball end mill (1/32 to 3/4 in) | MOLD-RUNNER (Campo) |
+| Runner before a split | d x 2^(1/3) of its branches, rounded up the same way | MOLD-RUNNER (Jones) |
+| Cold-slug wells | over the sprue, and at each column junction of the H, one runner diameter long, an ejector under each | MOLD-COLD-SLUG |
+| Steel between cavities | at least the block's side wall (1 in on the Morgan press) | MOLD-BLOCK |
+
+Shot and clamp count every cavity and the whole runner. A layout whose shot is above the barrel's share, or whose clamp or block the machine cannot take, is refused with the reason. A naturally balanced runner can still fill unevenly: check with short shots.
 
 ## Epoxy tooling and silicone molds
 

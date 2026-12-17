@@ -122,6 +122,7 @@ pub fn run(args: &[String]) -> Result<String, String> {
     match machine {
         Some(m) => {
             let ms = MakeSettings {
+                cavities: 1,
                 check: s,
                 machine: m,
                 add_draft: false,

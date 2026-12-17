@@ -54,6 +54,8 @@ pub struct Fit {
     pub projected_mm2: f64,
     pub shot_capacity_mm3: Option<f64>,
     pub shot_fraction: Option<f64>,
+    /// True when the shot is above the process's share of the barrel (MOLD-SHOT).
+    pub shot_over: bool,
     /// The clamp force the material needs on this area, low and high end of its range, in t.
     pub clamp_needed_t: Option<(f64, f64)>,
     pub flow_ratio: Option<f64>,
@@ -299,4 +301,22 @@ pub fn check(tris: &[Tri], job: &Job, t: &Tables) -> Result<Fit, String> {
     };
     crate::fit_checks::size(&c, block, &mut fit);
     Ok(fit)
+}
+
+/// Why the layout does not fit: a shot above the barrel's share, a clamp or a block that the
+/// machine cannot take (a finding of MOLD-SHOT, MOLD-CLAMP or MOLD-SIZE that will fail).
+pub fn refusal(f: &Fit) -> Option<String> {
+    f.findings
+        .iter()
+        .filter(|x| {
+            matches!(
+                x.severity,
+                findings::Severity::WillFail | findings::Severity::Unsafe
+            )
+        })
+        .find(|x| match x.rule_id.as_str() {
+            "MOLD-SHOT" => f.shot_over,
+            id => id == "MOLD-CLAMP" || id == "MOLD-SIZE",
+        })
+        .map(|x| format!("{} ({})", x.what, x.rule_id))
 }
