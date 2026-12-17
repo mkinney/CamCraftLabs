@@ -4,6 +4,7 @@
 //! gravity-permanent|zamak-gravity --material METAL ...` (CamCraftLabs#235).
 //! Provenance: our own CLI.
 
+use crate::gate_place::GateChoice;
 use crate::make::MakeSettings;
 use crate::make_script::{part_script, script};
 use crate::settings::{Settings, parse_pull, process_and_material};
@@ -12,8 +13,12 @@ pub const USAGE: &str = "  mold make <part.step|part.solidcraft|part.sc|part.jso
              --out MOLD.json [--part-out PART.json] [--material pp|hdpe|ldpe|ps|abs]
              [--parting MM] [--pull +z] [--shrink PCT] [--add-draft] [--part-body NAME]
              [--process injection|epoxy-tooling] [--mold-material EPOXY] [--format text|json]
+             [--gate -x|+x|-y|+y|X,Y] [--cosmetic F1,F2]
       Writes a two-plate injection mold with a flat parting plane as a SolidCraft command
       script: run it with solidcraft-cli run MOLD.json --in <part.step> --out halves.step.
+      The edge gate goes where the part says: into the thickest wall at the parting line, at an
+      end of the long axis, with the shortest flow path, never on a face named by --cosmetic;
+      --gate puts it on a side or at a point of the outline. The plan says where and why.
       --part-out writes the part as the cavity takes it (draft and shrinkage only).
       --part-body is the part's body name in SolidCraft (default: the solid's name in a STEP).
       --process epoxy-tooling casts the mold in an epoxy (sika-ec415 by default, or
@@ -36,6 +41,14 @@ fn write_json(path: &str, v: &serde_json::Value) -> Result<(), String> {
     std::fs::write(path, body + "\n").map_err(|e| format!("{path}: {e}"))
 }
 
+/// Reads face ids as `F1,F3` or `1,3`.
+fn faces(text: &str) -> Result<Vec<usize>, String> {
+    text.split(',')
+        .map(|x| x.trim().trim_start_matches(['F', 'f']).parse::<usize>())
+        .collect::<Result<_, _>>()
+        .map_err(|_| format!("--cosmetic '{text}': faces are numbers, as F3,F7 or 3,7"))
+}
+
 fn number(a: &str, v: &str) -> Result<f64, String> {
     v.parse()
         .ok()
@@ -50,6 +63,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
     let (mut shrink, mut add_draft) = (None, false);
     let (mut process, mut material, mut mold_material) = (None, None, None);
     let (mut crucible, mut crucible_cm3) = (None, None);
+    let (mut gate, mut cosmetic_faces) = (None, Vec::new());
     let mut it = args.iter();
     while let Some(a) = it.next() {
         let mut val = |name: &str| it.next().cloned().ok_or(format!("{name} needs a value"));
@@ -68,6 +82,8 @@ pub fn run(args: &[String]) -> Result<(), String> {
             "--parting" => s.parting = Some(number(a, &val(a)?)?),
             "--shrink" => shrink = Some(number(a, &val(a)?)?),
             "--add-draft" => add_draft = true,
+            "--gate" => gate = Some(GateChoice::parse(&val(a)?)?),
+            "--cosmetic" => cosmetic_faces = faces(&val(a)?)?,
             f if !f.starts_with("--") && file.is_none() => file = Some(f.to_string()),
             other => return Err(format!("unknown argument {other}\n{USAGE}")),
         }
@@ -146,7 +162,12 @@ pub fn run(args: &[String]) -> Result<(), String> {
         add_draft,
         shrink_pct: shrink,
         part_body,
+        gate,
+        cosmetic_faces,
     };
+    if (silicone || gravity) && (ms.gate.is_some() || !ms.cosmetic_faces.is_empty()) {
+        return Err("--gate and --cosmetic are for an injection or epoxy mold".into());
+    }
     if silicone {
         return run_silicone(&file, &ms, &out, part_out.as_deref(), &format);
     }

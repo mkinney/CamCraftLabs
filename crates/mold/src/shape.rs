@@ -110,6 +110,48 @@ impl Shape {
         }
     }
 
+    /// The solid moved by `f`, a turn about Z by a multiple of 90 degrees (CamCraftLabs#578): the
+    /// points and axes are mapped and a box's corners sorted again.
+    pub fn mapped(&self, f: impl Fn(V) -> V) -> Shape {
+        match *self {
+            Shape::Box { min, max } => {
+                let (a, b) = (f(min), f(max));
+                Shape::Box {
+                    min: [0, 1, 2].map(|k| a[k].min(b[k])),
+                    max: [0, 1, 2].map(|k| a[k].max(b[k])),
+                }
+            }
+            Shape::Cylinder {
+                base,
+                axis,
+                radius,
+                height,
+            } => Shape::Cylinder {
+                base: f(base),
+                axis: f(axis),
+                radius,
+                height,
+            },
+            Shape::Frustum {
+                base,
+                axis,
+                radius,
+                taper_deg,
+                length,
+            } => Shape::Frustum {
+                base: f(base),
+                axis: f(axis),
+                radius,
+                taper_deg,
+                length,
+            },
+            Shape::Sphere { center, radius } => Shape::Sphere {
+                center: f(center),
+                radius,
+            },
+        }
+    }
+
     /// The smallest axis-aligned box that holds the solid: (min, max).
     pub fn bounds(&self) -> (V, V) {
         match *self {

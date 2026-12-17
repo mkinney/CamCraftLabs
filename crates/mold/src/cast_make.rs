@@ -371,6 +371,7 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings, check: Check) -> Result<M
         },
         runner_mm: h,
         gate: [gt, gw, h],
+        gate_place: None,
         pins: Vec::new(),
         dowel_mm,
         cuts,

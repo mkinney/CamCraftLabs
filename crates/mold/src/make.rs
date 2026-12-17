@@ -4,7 +4,7 @@
 //! by the material's shrinkage about the middle of its footprint on the parting plane, and cut
 //! from a block sized by MOLD-BLOCK and the machine; the block gets the sprue and nozzle seat for
 //! the machine, a full-round runner on the parting plane with a cold-slug well at its end, an
-//! edge gate, vents at the far side of the cavity and at the runner end, ejector pin holes
+//! edge gate placed from the part (`gate_place`, CamCraftLabs#578), vents at the far side of the cavity and at the runner end, ejector pin holes
 //! through the moving half and two dowel holes, and is split at the parting plane into the two
 //! halves. Shot, clamp, flow and size of the result are checked by `fit` (CamCraftLabs#233).
 //! With the process `epoxy-tooling` (CamCraftLabs#236) the same mold is cast in an epoxy: the
@@ -112,15 +112,26 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings) -> Result<Made, String> {
     let r_foot = r_e + (p - z_start) * tan;
     let r_max = r_foot.max(sprue.seat.face_radius(r_e));
 
-    // Gate at the part's -X extreme near the parting plane; vents at its +X extreme.
+    // The gate where the part says (CamCraftLabs#578), the cavity vent across from it. The layout
+    // is drawn in the frame turned so that the gate's side is -X (`fr.local`), then turned back.
     let [gd, _, land] = make_feed::gate(&rules, mat, wall, 1.0)?;
     let part_tris = crate::make_checks::tris(brep);
-    let none = || "mold make: the part has no surface at the parting plane".to_string();
-    let at_gate =
-        crate::make_checks::edge_point(brep, &part_tris, p, p + gd, -1.0).ok_or_else(none)?;
-    let at_vent =
-        crate::make_checks::edge_point(brep, &part_tris, p, p + gd, 1.0).ok_or_else(none)?;
-    let (g, v) = (sc(at_gate), sc(at_vent));
+    let gp = crate::gate_place::choose(&crate::gate_place::Input {
+        brep,
+        tris: &part_tris,
+        parting: p,
+        depth: gd,
+        wall,
+        flow_limit: known(mat, "flow_ratio").and_then(|v| v.max.or(v.min)),
+        cosmetic: &s.cosmetic_faces,
+        choice: s.gate.as_ref(),
+    })?;
+    let (fr, at_gate) = (gp.chosen.side, gp.chosen.at);
+    let at_vent = crate::gate_place::vent(brep, &part_tris, p, p + gd, fr.opposite())
+        .ok_or("mold make: the part has no surface at the parting plane")?;
+    let (g, v) = (fr.local(sc(at_gate)), fr.local(sc(at_vent)));
+    let (wlo, whi) = (clo, chi);
+    let (clo, chi) = fr.local_box(wlo, whi);
     let x_re = g[0] - land;
     let x_s = g[0] - steel - r_max;
     let d_r = make_feed::runner_diameter(&rules, &check.material, x_re - x_s)?;
@@ -146,8 +157,8 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings) -> Result<Made, String> {
         cuts.push(Cut {
             piece: piece.into(),
             rule: rule.into(),
-            shape,
-            start,
+            shape: shape.mapped(|q| fr.world(q)),
+            start: start.map(|s| s.mapped(|q| fr.world(q))),
         })
     };
     let sp = [x_s, g[1]];
@@ -250,7 +261,7 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings) -> Result<Made, String> {
         notes.push("MOLD-EJECT: no flat face of the part that faces the moving half has room for a pin of the smallest size; the part is taken out by hand".into());
     }
     for pin in &pins {
-        let at = sc(pin.at);
+        let at = fr.local(sc(pin.at));
         cut(
             &format!("Ejector pin on F{}", pin.face),
             "MOLD-EJECT",
@@ -296,7 +307,7 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings) -> Result<Made, String> {
             None,
         );
     }
-    crate::make_checks::dowels_clear(&cuts, (clo, chi))?;
+    crate::make_checks::dowels_clear(&cuts, (wlo, whi))?;
     if 2.0 * r_foot < wall + rules.limit("MOLD-SPRUE", "foot_over_wall_mm")? {
         notes.push(format!(
             "MOLD-SPRUE: the sprue foot ({:.2} mm) is less than the wall + 1 mm ({:.2} mm); a longer fixed half or a larger taper opens it",
@@ -304,7 +315,7 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings) -> Result<Made, String> {
             wall + 1.0
         ));
     }
-    notes.push("MOLD-GATE: one edge gate at the part's -X side at the parting plane; MOLD-VENT: one cavity vent at the +X side and one at the runner end. Move them if the last place to fill is elsewhere.".into());
+    notes.push(format!("MOLD-VENT: one cavity vent at the {} side, across from the gate (its place and why are in gate_place and the MOLD-GATE note), and one at the runner end; move them if the last place to fill is elsewhere.", fr.opposite().label()));
     let feed: Vec<&Cut> = cuts
         .iter()
         .filter(|c| ["MOLD-SPRUE", "MOLD-RUNNER", "MOLD-GATE"].contains(&c.rule.as_str()))
@@ -319,6 +330,8 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings) -> Result<Made, String> {
     let part = std::path::Path::new(file)
         .file_name()
         .map_or_else(|| file.to_string(), |n| n.to_string_lossy().into_owned());
+    let gate_found = crate::gate_weld::findings(&rules, &gp)?;
+    let (bmin, bmax) = fr.world_box(bmin, bmax);
     let plan = Plan {
         part,
         part_body: s.part_body.clone(),
@@ -335,6 +348,7 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings) -> Result<Made, String> {
         sprue,
         runner_mm: d_r,
         gate,
+        gate_place: Some(gp),
         pins,
         dowel_mm,
         cuts,
@@ -366,6 +380,7 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings) -> Result<Made, String> {
     };
     let fitted = fit::check(&part_tris, &job, &tables)?;
     let mut all = check.report.findings.clone();
+    all.extend(gate_found);
     all.extend(fitted.findings);
     let mut plan = plan;
     plan.notes.extend(fitted.notes);

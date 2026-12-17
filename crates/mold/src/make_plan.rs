@@ -34,6 +34,10 @@ pub struct MakeSettings {
     pub shrink_pct: Option<f64>,
     /// The name SolidCraft gives the part's body when the part is opened with `--in`.
     pub part_body: String,
+    /// The user's gate (CamCraftLabs#578); None: chosen from the part.
+    pub gate: Option<crate::gate_place::GateChoice>,
+    /// Faces marked cosmetic, by id: no gate goes on them (CamCraftLabs#578).
+    pub cosmetic_faces: Vec<usize>,
 }
 
 /// One solid cut from the block: what it is, the rule that sizes it, and the solid. `start` is
@@ -74,6 +78,9 @@ pub struct Plan {
     pub runner_mm: f64,
     /// Gate depth, width and land, mm.
     pub gate: [f64; 3],
+    /// Where the gate is and why (CamCraftLabs#578); None for a gravity mold.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub gate_place: Option<crate::gate_place::GatePlace>,
     pub pins: Vec<Pin>,
     pub dowel_mm: f64,
     pub cuts: Vec<Cut>,

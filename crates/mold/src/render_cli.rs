@@ -132,6 +132,8 @@ pub fn run(args: &[String]) -> Result<String, String> {
                 // The page draws the injection mold of CamCraftLabs#234.
                 process: "injection".into(),
                 mold_material: None,
+                gate: None,
+                cosmetic_faces: Vec::new(),
             };
             let made = make(&file, &brep, &ms)?;
             Ok(page::html(&brep, &made.check, Some(&made)))

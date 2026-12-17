@@ -169,6 +169,20 @@ The script uses only the commands of section 6.1 of [decisions/226-mold-research
 
 The last command splits the block at the parting plane into the two halves.
 
+### Where the gate goes (CamCraftLabs#578)
+
+    mold make ... [--gate -x|+x|-y|+y|X,Y] [--cosmetic F1,F2]
+
+The edge gate sits on the parting line, at one of the four sides of the part. The candidates are the middle of each side's outermost edge and points a sixth of that edge apart. Each is measured: the wall the melt enters there (the thinner of the part's height and depth just inside the gate), the straight flow path to the farthest point of the part over the nominal wall, and the face it opens into. The choice, in this order:
+
+1. No gate on a face named by `--cosmetic` (faces as `mold check` numbers them).
+2. A candidate within the material's flow ratio (`materials.json`, as MOLD-FLOW) before one above it.
+3. The thickest wall, within 5 % of the thickest candidate: gate into the thick section and fill thick to thin (Menges 5.7.1; Jones pp. 355-364).
+4. An end of the part's long axis, when one side is more than 5 % longer: the melt fills one way along the length (Rees and Catoen pp. 46-47; Jones).
+5. The shortest longest flow path (Dangel pp. 92-100), then -X, +X, -Y, +Y.
+
+`--gate` names a side (its best candidate) or a point of the outline at the parting plane (within 1 mm). The mold layout (sprue, runner, well, vents, dowels) is drawn the same way for each side, turned by 90 degree steps; the cavity vent goes on the side across from the gate. The plan's `gate_place` holds the chosen place, the reason, the next two candidates with their numbers, and the weld-line risks: a hole in the part's section at mid-wall splits the melt, and the fronts meet behind it, on the far side from the gate, out to the part's edge. Both the choice and each weld-line risk are MOLD-GATE notes among the findings, so the panel and the page list them. The weld line is an estimate from straight flow paths, not a fill simulation; a hole smaller than the section grid (a fortieth of the part's smaller size, 0.25-2 mm) is not seen. Only the four outermost sides are candidates: a thick section set back from the outline gets the nearest side. Silicone and gravity molds keep their own gates.
+
 ## Epoxy tooling and silicone molds
 
 CamCraftLabs#236; the decision is in [decisions/236-mold-silicone-epoxy.md](decisions/236-mold-silicone-epoxy.md).

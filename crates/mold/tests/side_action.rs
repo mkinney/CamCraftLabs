@@ -188,5 +188,7 @@ fn common_make() -> mold::make::MakeSettings {
         crucible_cm3: None,
         process: "injection".into(),
         mold_material: None,
+        gate: None,
+        cosmetic_faces: Vec::new(),
     }
 }
