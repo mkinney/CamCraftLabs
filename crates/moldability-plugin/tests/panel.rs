@@ -229,6 +229,38 @@ fn the_status_after_a_fix_is_whole_and_has_no_empty_row() {
     }
 }
 
+/// CamCraftLabs#564: a click or a listener message over a check's status (one row) adds no empty
+/// row, and still replaces every row of the status before it.
+#[test]
+fn a_status_after_a_check_adds_no_empty_row() {
+    let shown = [CHECKED, STALE, OTHER_DESIGN];
+    for text in [report::CLICKED, STALE, OTHER_DESIGN] {
+        let mut panel = table(&report::status(&[CHECKED]), "summary");
+        panel.extend(table(&report::later_status_over(text, &shown), "summary"));
+        let rows: Vec<&str> = panel.values().map(|(_, t)| t.as_str()).collect();
+        assert!(rows.iter().all(|t| !t.is_empty()), "{text}: {rows:?}");
+        assert_eq!(rows.join(" "), text);
+    }
+    // A fix's longer status is replaced whole, with no row left of it.
+    let fixed = "Added draft for 3 findings. 1 left: no automatic fix. Undo to go back.";
+    let mut panel = table(&report::status_after_fix(fixed), "summary");
+    panel.extend(table(
+        &report::later_status_over(report::CLICKED, &[fixed, STALE, OTHER_DESIGN]),
+        "summary",
+    ));
+    let rows: Vec<&str> = panel
+        .values()
+        .map(|(_, t)| t.as_str())
+        .filter(|t| !t.is_empty())
+        .collect();
+    assert_eq!(rows.join(" "), report::CLICKED);
+    // With no check on record the panel's status is not known: every status row is filled.
+    assert_eq!(
+        table(&report::later_status_over(report::CLICKED, &[]), "summary").len(),
+        report::LATER_STATUS_ROWS
+    );
+}
+
 #[test]
 fn a_row_id_names_its_finding_and_faces() {
     assert_eq!(parse_row("3|0.4,1.7").unwrap(), vec![(0, 4), (1, 7)]);

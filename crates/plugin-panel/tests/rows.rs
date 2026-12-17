@@ -4,8 +4,8 @@
 
 use plugin_panel::{
     Cell, RATING_ROW, SCORE_ROWS, STATUS_ROW, STATUS_ROWS, WIDTH, cell_row, later_status,
-    list_rows, mm, rating_rows, row, rows_of, score_rows, sentence, severity_id, severity_word,
-    status_after_draw, status_fixed, status_rows, status_sentences, text_rows, wrap,
+    later_status_over, list_rows, mm, rating_rows, row, rows_of, score_rows, sentence, severity_id,
+    severity_word, status_after_draw, status_fixed, status_rows, status_sentences, text_rows, wrap,
 };
 
 /// (path, text) of each text cell.
@@ -173,6 +173,38 @@ fn a_status_after_a_draw_has_no_empty_row() {
             .iter()
             .all(|r| !r.is_empty())
     );
+}
+
+/// A status that needs more than `rows` rows even when broken at spaces ends its last row with
+/// "..." and keeps every row within the panel's width.
+#[test]
+fn a_status_too_long_for_its_rows_ends_with_dots() {
+    let long = "Rounded the inside corners of the part. ".repeat(12);
+    for l in [
+        lines(&later_status(&long, 3)),
+        lines(&status_after_draw(&long, 3)),
+    ] {
+        assert_eq!(l.len(), 3);
+        assert!(l.last().is_some_and(|r| r.ends_with("...")), "{l:?}");
+        assert!(l.iter().all(|r| r.chars().count() <= WIDTH), "{l:?}");
+    }
+}
+
+#[test]
+fn a_status_over_another_adds_only_the_rows_the_other_needs() {
+    let one = "Checked.";
+    let three = "Added draft for 3 findings. 1 left: no automatic fix. Undo to go back.";
+    assert_eq!(
+        lines(&later_status_over("Short.", &[one], 3)),
+        vec!["Short."]
+    );
+    assert_eq!(
+        lines(&later_status_over("Short.", &[one, three], 3)),
+        vec!["Short.", "", ""]
+    );
+    assert_eq!(lines(&later_status_over("Short.", &[], 3)).len(), 3);
+    // A text longer than the one before it still shows whole.
+    assert_eq!(lines(&later_status_over(three, &[one], 3)).len(), 3);
 }
 
 #[test]

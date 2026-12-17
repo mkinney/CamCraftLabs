@@ -49,9 +49,19 @@ fn draw(cells: Vec<(String, Cell)>) -> Result<(), PluginError> {
     ui::show_panel(PANEL, true)
 }
 
-/// A status over the check's rows (a click, the listener): it fills every status row.
+/// A status over the check's rows (a click, the listener, a refusal): it replaces every row of
+/// the status that the panel shows (the check's own or a listener message), and adds no empty
+/// row. With no check on record it fills every status row.
 fn status(text: &str) -> Result<(), PluginError> {
-    ui::set_data(PANEL, &to_wit(crate::report::later_status(text)))
+    let last = last_check()?;
+    let mut shown = Vec::new();
+    if let Some(l) = &last {
+        shown.extend([l.status.as_str(), stale::STALE, stale::OTHER_DESIGN]);
+    }
+    ui::set_data(
+        PANEL,
+        &to_wit(crate::report::later_status_over(text, &shown)),
+    )
 }
 
 /// The status after a fix, over the check just drawn on a cleared panel: no empty row.

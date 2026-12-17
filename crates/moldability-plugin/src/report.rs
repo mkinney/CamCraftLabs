@@ -240,6 +240,14 @@ pub fn later_status(text: &str) -> Vec<(String, Cell)> {
     panel::later_status(text, LATER_STATUS_ROWS)
 }
 
+/// A status drawn over the panel without clearing it, when the panel shows the status of one of
+/// `shown` (the check's own, or a listener message): it is padded to the rows they need, not to
+/// [`LATER_STATUS_ROWS`], so a click after a check adds no empty row (CamCraftLabs#564). With
+/// `shown` empty it is [`later_status`].
+pub fn later_status_over(text: &str, shown: &[&str]) -> Vec<(String, Cell)> {
+    panel::later_status_over(text, shown, LATER_STATUS_ROWS)
+}
+
 /// The status after a fix, drawn over the check just drawn on a cleared panel: the rows it
 /// needs, no empty row, and the whole text up to [`LATER_STATUS_ROWS`] rows (CamCraftLabs#564).
 pub fn status_after_fix(text: &str) -> Vec<(String, Cell)> {

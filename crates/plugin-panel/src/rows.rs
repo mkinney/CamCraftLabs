@@ -162,6 +162,26 @@ pub fn later_status(text: &str, rows: usize) -> Vec<(String, Cell)> {
     status_rows(&lines)
 }
 
+/// A status drawn over the status rows that show one of `shown` (the texts the panel can show
+/// now): [`status_lines`], then empty rows up to the most rows any of `shown` needs, at most
+/// `rows`. It replaces every row of the status before it and adds no row that was empty before
+/// (CamCraftLabs#564). With `shown` empty (the panel's status is not known) it fills `rows`.
+pub fn later_status_over(text: &str, shown: &[&str], rows: usize) -> Vec<(String, Cell)> {
+    let mut lines = status_lines(text, rows);
+    let before = match shown {
+        [] => rows,
+        _ => shown
+            .iter()
+            .map(|t| status_lines(t, rows).len())
+            .max()
+            .unwrap_or(rows),
+    };
+    if lines.len() < before {
+        lines.resize(before, String::new());
+    }
+    status_rows(&lines)
+}
+
 /// A status drawn over a panel that was cleared and drawn just before (after a fix): the rows of
 /// [`status_lines`] and no empty row. It replaces the check's one status row.
 pub fn status_after_draw(text: &str, rows: usize) -> Vec<(String, Cell)> {
