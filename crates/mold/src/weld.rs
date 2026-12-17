@@ -41,10 +41,16 @@ pub(crate) fn weld(
     }
     faces.sort_unstable();
     let point = nearest_sample(p.field, at).map_or(at, |(i, _)| p.field.samples[i].p);
-    let near_hole = holes.iter().find(|c| {
-        line.iter()
-            .any(|m| axis_gap(c, f.grid.centre(m.a)) <= c.radius + 2.0 * f.grid.h)
-    });
+    let by_hole =
+        |c: &CylGroup, m: &Meet| axis_gap(c, f.grid.centre(m.a)) <= c.radius + 2.0 * f.grid.h;
+    // Where two gates' fronts meet, the line is named after the hole only when its worst
+    // meeting is itself by the hole: a group of meetings can run from the gates' meeting up
+    // to a hole far from it (CamCraftLabs#592 review).
+    let near_hole = if worst.gates {
+        holes.iter().find(|c| by_hole(c, &worst))
+    } else {
+        holes.iter().find(|c| line.iter().any(|m| by_hole(c, m)))
+    };
     let cause = match near_hole {
         Some(c) => {
             let in_boss = p

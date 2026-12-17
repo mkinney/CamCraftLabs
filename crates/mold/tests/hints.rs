@@ -133,11 +133,17 @@ fn two_gates_meet_between_them() {
     let all = show(&c);
     // Each gate as set is reported, in a section as thick as the thickest.
     assert_eq!(of(&c, "MOLD-GATE").len(), 3, "{all}");
+    // The fronts meet head on at x = 0, 15 mm in front of the hole: that line is named for the
+    // two gates, not "behind the hole" (CamCraftLabs#592 review).
+    let w = of(&c, "MOLD-WELD");
     assert!(
-        of(&c, "MOLD-WELD").iter().any(|(f, _)| f
-            .what
-            .contains("where the fronts of two gates meet")
-            || f.what.contains("hole")),
+        w.iter()
+            .any(|(f, _)| f.what.contains("where the fronts of two gates meet")),
+        "{all}"
+    );
+    assert!(
+        !w.iter()
+            .any(|(f, _)| f.what.contains("behind the") && f.what.contains("meet at 0 deg")),
         "{all}"
     );
 }
