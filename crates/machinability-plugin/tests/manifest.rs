@@ -291,6 +291,8 @@ fn the_panel_and_listener_name_real_entries() {
             "fix-smaller-drill",
             "fix-larger-drill",
             "fix-grow-radius",
+            "fix-chamfer-edge",
+            "fix-widen-slot",
             "show",
             "log-save"
         ]
@@ -324,6 +326,8 @@ fn the_panel_and_listener_name_real_entries() {
         "fix-smaller-drill",
         "fix-larger-drill",
         "fix-grow-radius",
+        "fix-chamfer-edge",
+        "fix-widen-slot",
     ] {
         assert_eq!(effect(e), Some(json!("edit")), "{e}");
     }

@@ -43,8 +43,13 @@ pub fn accept(
             e.gone_rule, e.number
         ));
     }
+    // A radius may grow, or a chamfer take away, more than the finding's own edges: the other
+    // edges of the same feature. The change is then between the two.
     let ok = match e.volume_most {
-        Some(most) => grown >= e.volume_change - slack && grown <= most + slack,
+        Some(most) => {
+            let (lo, hi) = (e.volume_change.min(most), e.volume_change.max(most));
+            grown >= lo - slack && grown <= hi + slack
+        }
         None => (grown - e.volume_change).abs() <= slack,
     };
     if !ok {
@@ -93,6 +98,12 @@ pub fn offers(brep: &Brep, a: &Analysis, s: &Settings) -> Vec<Offer> {
                     format!(
                         "inside radius R{:.2} grown to R{} by the Fillet feature that made it",
                         r.radius, r.new_radius
+                    )
+                }),
+                Action::Chamfer => crate::chamferfix::bevel(brep, a, n, s).map(|b| {
+                    format!(
+                        "{}, in the Fillet feature that made it",
+                        crate::chamferfix::words(&b)
                     )
                 }),
                 _ => plan(brep, a, &mesh, n, action, s).map(|e| e.text),

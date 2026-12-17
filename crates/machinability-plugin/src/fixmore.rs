@@ -1,4 +1,4 @@
-//! The hole and radius fixes in the plugin (CamCraftLabs#312): through hole, shorter hole, nearest common drill and a small radius grown to the tool. Each is one ordinary
+//! The hole and radius fixes in the plugin (CamCraftLabs#312): through hole, shorter hole, nearest common drill and a small radius grown to the tool; and (CamCraftLabs#573) a round outside edge made a chamfer and a deep narrow slot widened to a common cutter. Each is one ordinary
 //! SolidCraft command in one plugin call, so one Undo takes it back (SolidCraft 0.60.2
 //! `docs/plugins.md`, first section: one successful plugin call is one undo step, a failed one
 //! is rolled back). The design is checked again after the command, and the call fails (and so
@@ -8,6 +8,7 @@
 use machinability::Analysis;
 use machinability::Settings;
 use machinability::brep::Brep;
+use machinability::chamferfix::{self, Bevel};
 use machinability::fix::Outcome;
 use machinability::geom::{Mesh, V, cross, len, sub};
 use machinability::holefix::{self, Action, Edit, Round};
@@ -123,12 +124,13 @@ pub fn number(a: &Analysis, brep: &Brep, which: &Which, rules: &[&str]) -> Resul
     })
 }
 
-/// What a fix will do: an edit ready to run, or a radius whose Fillet feature the plugin must
-/// find first.
+/// What a fix will do: an edit ready to run, or a radius or a round edge whose Fillet feature
+/// the plugin must find first.
 #[derive(Debug, Clone)]
 pub enum Planned {
     Edit(Box<Edit>),
     Round(Box<Round>),
+    Bevel(Box<Bevel>),
 }
 
 pub fn plan(
@@ -140,6 +142,9 @@ pub fn plan(
 ) -> Result<Planned, String> {
     if act == Action::GrowRadius {
         return holefix::round(brep, a, n, s).map(|r| Planned::Round(Box::new(r)));
+    }
+    if act == Action::Chamfer {
+        return chamferfix::bevel(brep, a, n, s).map(|b| Planned::Bevel(Box::new(b)));
     }
     holefix::plan(brep, a, &Mesh::from_brep(brep), n, act, s).map(|e| Planned::Edit(Box::new(e)))
 }
@@ -194,8 +199,47 @@ pub fn fillet_feature(made_by: &Value, inspected: &Value) -> Result<(Value, Stri
     Ok((id.clone(), name))
 }
 
-/// A `timeline.edit` reply that lists features which now fail: the edit must be taken back.
+/// The parameters of a Chamfer feature on the edges of the Fillet feature `name` (its
+/// `timeline.inspect` reply): its `edges`, and its `body` and `tangent_chain` when it has them.
+/// The chamfer's distance is set by the fix (chamferfix::bevel_edit).
+pub fn chamfer_params(inspected: &Value, name: &str) -> Result<Value, String> {
+    let def = inspected.get("definition").unwrap_or(&Value::Null);
+    if def
+        .get("type")
+        .and_then(Value::as_str)
+        .is_some_and(|t| t != "constant")
+    {
+        return Err(format!(
+            "the Fillet feature \"{name}\" is not a constant-radius fillet; make the chamfer there by hand"
+        ));
+    }
+    let edges = def
+        .get("edges")
+        .filter(|e| e.as_array().is_some_and(|a| !a.is_empty()))
+        .ok_or_else(|| {
+            format!(
+                "the Fillet feature \"{name}\" picks faces, not edges, so a Chamfer cannot take them; make the chamfer by hand"
+            )
+        })?;
+    let mut out = json!({ "edges": edges });
+    for k in ["body", "tangent_chain"] {
+        if let Some(v) = def.get(k).filter(|v| !v.is_null()) {
+            out[k] = v.clone();
+        }
+    }
+    Ok(out)
+}
+
+/// A `timeline.edit` or `timeline.redefine` reply that lists features which now fail, or says
+/// that the feature is after the timeline marker (so the change is not built): the edit must be
+/// taken back.
 pub fn failing(reply: &Value) -> Option<String> {
+    if reply.get("rolled_back") == Some(&Value::Bool(true)) {
+        return Some(
+            "the feature is after the timeline marker, so the change is not built; move the marker to the end and try again"
+                .into(),
+        );
+    }
     let list = reply.get("failing").and_then(Value::as_array)?;
     (!list.is_empty()).then(|| {
         format!(

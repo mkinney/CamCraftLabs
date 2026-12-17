@@ -68,8 +68,20 @@ pub fn plan(
     s: &Settings,
 ) -> Result<Edit, String> {
     let rule = finding(a, number, action.rules())?.to_string();
-    if action == Action::GrowRadius {
-        return Err("a radius is grown by editing its Fillet feature; see holefix::round".into());
+    match action {
+        Action::GrowRadius => {
+            return Err(
+                "a radius is grown by editing its Fillet feature; see holefix::round".into(),
+            );
+        }
+        Action::Chamfer => {
+            return Err(
+                "a round is made a chamfer by redefining its Fillet feature; see chamferfix::bevel"
+                    .into(),
+            );
+        }
+        Action::Widen => return crate::slotfix::widen(brep, a, mesh, number, s),
+        _ => {}
     }
     let h = hole(brep, a, mesh, number)?;
     let r = h.d / 2.0;
@@ -160,7 +172,7 @@ pub fn plan(
                 f2(new_d)
             );
         }
-        Action::GrowRadius => {}
+        Action::GrowRadius | Action::Chamfer | Action::Widen => {}
     }
     Ok(e)
 }
