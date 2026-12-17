@@ -38,6 +38,7 @@ SHOWS = (
     ("textured", "The clean plate with a 0.05 mm deep texture: a texture needs more draft than a smooth face."),
     ("draft", "An open box with straight walls: no draft, so it drags and sticks when the mold opens."),
     ("undercut", "The open box with a window in one side: the mold cannot pull out of the window."),
+    ("slide", "The same box with a slide that leaves the window sideways: the part can be made, at the cost of a slide."),
     ("strip", "A square tube with a low bead round it: an undercut small enough to push off in polypropylene."),
     ("wall", "An open box with walls of 0.5 mm: too thin for the plastic to fill."),
     ("wall_uniform", "A plate that steps from 3 mm to 2 mm: the wall changes too fast."),
@@ -52,7 +53,12 @@ SHOWS = (
     ("cast-wall-plaster", "The box with 0.5 mm walls in a plaster mold: the metal freezes before it fills the wall."),
 )
 
-FLAGS = {"process": "--process", "material": "--material", "texture_depth": "--texture"}
+FLAGS = {
+    "process": "--process",
+    "material": "--material",
+    "texture_depth": "--texture",
+    "side_actions": "--side-action",
+}
 
 
 def cases() -> dict[str, dict]:
