@@ -98,8 +98,8 @@ Injection molding (the limits and their sources are in CamCraftLabs' `data/mold/
 | `MOLD-WALL-UNIFORM` | Abrupt change of wall thickness | The wall steps from one thickness to another faster than 3 : 1 |
 | `MOLD-THICK` | Thick section | A section much thicker than the nominal wall: a sink and void risk |
 | `MOLD-CORNER` | Sharp inside corner | A sharp inside corner, or an inside radius below 0.5 x the nominal wall (at least 0.8 mm) |
-| `MOLD-RIB` | Rib out of proportion | A rib thicker than 0.6 x the wall, or taller than 5 x the wall |
-| `MOLD-BOSS` | Boss that will sink or crack | A boss whose wall, from its outside to its core hole, is thicker than 0.6 x the wall |
+| `MOLD-RIB` | Rib out of proportion | A rib thicker than 0.6 x the wall, or taller than 5 x the wall; parallel ribs less than 3 x the wall apart, centre to centre (under 2 x costly, 2 to 3 x a note) |
+| `MOLD-BOSS` | Boss that will sink or crack | A boss whose wall, from its outside to its core hole, is thicker than 0.6 x the wall; a boss joined to a wall or rib as a thick section |
 
 Below the findings, the **Hints** table gives advice for injection molding, each hint with its
 rule and the book it comes from. They come from an estimate of how the plastic fills the part
@@ -127,8 +127,8 @@ mold or tool), plus `MOLD-UNDERCUT`.
   or straight edge. The check does not look for a better direction by itself.
 - Thickness and draft come from points sampled on the surface: a face smaller than the spacing can
   be missed.
-- Rib spacing is not checked. A boss merged with a wall or rib is not found as a boss; it can show
-  as `MOLD-THICK`.
+- Rib spacing is checked between parallel ribs only; the space between a rib and a wall is not
+  checked. A boss joined to a wall or rib is found when it goes at least half round.
 - After an edit the panel says the check is out of date; press **Check again**. A change that
   leaves every body's volume, area and bounding box as they were is not noticed.
 - The design is read through a STEP export to the approved folder (`moldability-plugin.step`); a

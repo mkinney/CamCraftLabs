@@ -1,7 +1,8 @@
 //! Ribs (MOLD-RIB): two opposite plane faces that stand on the same wall (each meets it at an
 //! inside edge, or through an inside fillet), at least three times as long as the gap between
 //! them and at least as high, are a rib. Its thickness and height are compared with the
-//! nominal wall. Provenance: our own geometry; the limits are in data/mold/rules.json.
+//! nominal wall; the spacing of neighbouring ribs is checked in `rib_spacing`.
+//! Provenance: our own geometry; the limits are in data/mold/rules.json.
 
 use crate::hit::{Hit, HitSpec, face_list, hit, p3};
 use crate::rules::Rules;
@@ -22,6 +23,9 @@ pub struct Rib {
     pub height: f64,
     pub length: f64,
     pub at: V,
+    /// The normal of the first side, and the direction along the rib.
+    pub normal: V,
+    pub along: V,
 }
 
 /// For each face, the faces it meets at an inside corner, directly or through an inside fillet.
@@ -106,6 +110,8 @@ pub fn find(brep: &Brep, field: &Field) -> Vec<Rib> {
             height,
             length,
             at: middle(&[brep.centre(a), brep.centre(b)]),
+            normal: a.normal,
+            along,
         });
     }
     out
@@ -114,8 +120,9 @@ pub fn find(brep: &Brep, field: &Field) -> Vec<Rib> {
 pub fn check(rules: &Rules, brep: &Brep, field: &Field, nominal: f64) -> Result<Vec<Hit>, String> {
     let tr = rules.limit("MOLD-RIB", "thickness_ratio")?;
     let hr = rules.limit("MOLD-RIB", "height_ratio")?;
+    let ribs = find(brep, field);
     let mut out = Vec::new();
-    for r in find(brep, field) {
+    for r in &ribs {
         let faces = vec![r.sides[0], r.sides[1]];
         let place = format!(
             "rib faces {} on face F{} near {}",
@@ -157,5 +164,6 @@ pub fn check(rules: &Rules, brep: &Brep, field: &Field, nominal: f64) -> Result<
             );
         }
     }
+    out.extend(crate::rib_spacing::check(rules, brep, &ribs, nominal)?);
     Ok(out)
 }
