@@ -1,0 +1,9 @@
+{
+  "entry": "make-mold",
+  "description": "The clean part on the Morgan-Press G-100T in PP (CamCraftLabs#576): the shot is below the press's range (MOLD-SHOT), so the mold is refused with the reason and nothing is changed.",
+  "design": "clean.sc",
+  "params": {"machine": "morgan-g100t", "material": "pp"},
+  "expect": {
+    "reply": {"result": {"applied": false, "check": {"made": false}}}
+  }
+}

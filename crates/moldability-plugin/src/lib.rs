@@ -2,8 +2,8 @@
 //! `mold` crate (draft, undercuts, wall thickness, corners, ribs and bosses for injection
 //! molding; the CAST-* checks for gravity casting) on the design that is open in SolidCraft and
 //! shows the findings in a docked panel. Two buttons add missing draft and round sharp inside
-//! corners (CamCraftLabs#565); it does not make a mold (parting, core and cavity, sprue). No AI,
-//! no network.
+//! corners (CamCraftLabs#565), and **Make mold** writes the mold of `mold make` into the design
+//! (CamCraftLabs#576, `make_mold`). No AI, no network.
 //!
 //! How it reads the design: as the machinability plugin does (docs/decisions/220-machinability-plugin.md),
 //! the `check` entry has SolidCraft export the open design to STEP in the folder the user
@@ -19,6 +19,7 @@
 
 pub mod failure;
 pub mod fix;
+pub mod make_mold;
 pub mod manifest;
 pub mod options;
 pub mod pick;
@@ -28,6 +29,7 @@ pub mod stale;
 #[cfg(target_arch = "wasm32")]
 mod component;
 
+use machinability::brep::Brep;
 use machinability_plugin::faces;
 use plugin_panel::Cell;
 use serde_json::Value;
@@ -40,6 +42,30 @@ pub const STEP_FILE: &str = "moldability-plugin.step";
 pub const WORK_GRANT: &str = "work-folder-for-step-export";
 /// The most bodies whose faces are named (one `model.faces` call each).
 pub const MAX_NAMED_BODIES: usize = 64;
+
+/// Reads the STEP text SolidCraft exported, up to the size the plugin takes.
+pub fn read_step(step_text: &str) -> Result<Brep, String> {
+    let brep = machinability_web::step::read(step_text)?;
+    let tris = machinability_web::step::triangle_count(&brep);
+    if tris > machinability_web::step::MAX_TRIANGLES {
+        return Err(format!(
+            "the design has {tris} mesh triangles; the plugin takes at most {}. Export it to STEP and use the mold command-line tool",
+            machinability_web::step::MAX_TRIANGLES
+        ));
+    }
+    Ok(brep)
+}
+
+/// The SolidCraft faces of the `model.faces` replies, and the one each face of `brep` matches.
+pub fn named_faces(brep: &Brep, model_faces: &[Value]) -> (Vec<faces::ScFace>, Vec<Option<usize>>) {
+    let sc: Vec<faces::ScFace> = model_faces
+        .iter()
+        .enumerate()
+        .flat_map(|(b, reply)| faces::parse_model_faces(b, reply))
+        .collect();
+    let matched = faces::match_faces(brep, &sc);
+    (sc, matched)
+}
 
 /// One check: the mold check, the reply of `check` and the panel's cells.
 pub struct Checked {
@@ -57,25 +83,13 @@ pub fn check(
     bodies: &[String],
     model_faces: &[Value],
 ) -> Result<Checked, String> {
-    let brep = machinability_web::step::read(step_text)?;
-    let tris = machinability_web::step::triangle_count(&brep);
-    if tris > machinability_web::step::MAX_TRIANGLES {
-        return Err(format!(
-            "the design has {tris} mesh triangles; the plugin takes at most {}. Export it to STEP and use the mold command-line tool",
-            machinability_web::step::MAX_TRIANGLES
-        ));
-    }
+    let brep = read_step(step_text)?;
     let name = match bodies {
         [one] => one.clone(),
         _ => "design".to_string(),
     };
     let check = mold::check(&name, &brep, s)?;
-    let sc: Vec<faces::ScFace> = model_faces
-        .iter()
-        .enumerate()
-        .flat_map(|(b, reply)| faces::parse_model_faces(b, reply))
-        .collect();
-    let matched = faces::match_faces(&brep, &sc);
+    let (sc, matched) = named_faces(&brep, model_faces);
     let rows = report::rows(&check, &sc, &matched, bodies);
     let named = matched.iter().filter(|m| m.is_some()).count();
     let reply = report::reply(&check, &rows, brep.faces.len(), named);

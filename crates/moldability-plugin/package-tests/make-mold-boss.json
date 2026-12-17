@@ -1,0 +1,9 @@
+{
+  "entry": "make-mold",
+  "description": "The boss part on the PIM-Shooter 150A in PS (the make tests' `boss-pim`, CamCraftLabs#576): the mold of `mold make` fits and is made in one undo step.",
+  "design": "boss.sc",
+  "params": {"machine": "pim-150a", "material": "ps"},
+  "expect": {
+    "reply": {"result": {"made": true, "applied": true,"mold": {"machine": "pim-150a"}}}
+  }
+}

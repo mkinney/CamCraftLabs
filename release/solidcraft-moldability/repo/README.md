@@ -6,8 +6,10 @@ gravity casting. Each finding is a row in the docked **Moldability** panel; clic
 selects its faces. It runs inside SolidCraft's plugin sandbox, needs no account and sends nothing
 over the network.
 
-It checks the part, and two buttons add missing draft and round sharp inside corners. It does not
-make a mold (parting surface, core and cavity, sprue, runners): that is for a mold-maker plugin.
+It checks the part, and two buttons add missing draft and round sharp inside corners. **Make
+mold** cuts a simple two-plate mold (flat parting plane, sprue, runner, gate, vents, ejector and
+dowel holes) for the injection machine chosen in Settings, or a gravity mold, and refuses one that
+does not fit the machine. It does not make a mold with slides or a shaped parting surface.
 
 This repository holds only the release: the workflow that builds the plugin from
 [CamCraftLabs](https://github.com/mkinney/CamCraftLabs) at the commit named in `source.toml`, tests
