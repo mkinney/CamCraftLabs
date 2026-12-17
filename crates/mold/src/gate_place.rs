@@ -159,7 +159,7 @@ pub fn vent(brep: &Brep, tris: &[Tri], p: f64, top: f64, side: Side) -> Option<V
     line(brep, p, top, side).map(|l| mid(&l, tris))
 }
 
-/// The user's point: on the side line nearest to it, within 1 mm of the part's outline.
+/// The user's point: on the side line nearest to it, within 1 mm of that side's outermost edge.
 fn near(i: &Input, ls: &[Line], xy: [f64; 2]) -> Result<Candidate, String> {
     let mut best: Option<(f64, &Line, f64)> = None;
     for l in ls {
@@ -173,7 +173,7 @@ fn near(i: &Input, ls: &[Line], xy: [f64; 2]) -> Result<Candidate, String> {
     let (d, l, y) = best.ok_or("mold make: the part has no side at the parting plane")?;
     if d > 1.0 {
         return Err(format!(
-            "--gate {:.3},{:.3}: the point is {d:.2} mm off the part's outline at the parting plane; give a point on it, or a side (-x, +x, -y, +y)",
+            "--gate {:.3},{:.3}: the point is {d:.2} mm off the outermost edge of a side at the parting plane; give a point on that edge, or a side (-x, +x, -y, +y)",
             xy[0], xy[1]
         ));
     }

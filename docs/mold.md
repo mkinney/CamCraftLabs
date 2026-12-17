@@ -148,7 +148,7 @@ Two lanes are opt-in:
 `mold make` writes a SolidCraft command script that `solidcraft-cli run` builds into the two halves of an injection mold for one part and one machine (CamCraftLabs#234; the decision is in [decisions/234-mold-make.md](decisions/234-mold-make.md)).
 
     mold make part.brep.json --machine morgan-g100t --out part.mold.json [--part-out part.part.json]
-              [--part-body NAME] [--material pp] [--pull +z] [--parting Z] [--shrink PCT] [--add-draft] [--format text|json]
+              [--part-body NAME] [--material pp] [--pull +z] [--parting Z] [--shrink PCT] [--add-draft] [--format text|json] [--cavities 1|2|4]
     solidcraft-cli run part.mold.json --in part.step --out part.halves.step
 
 `--machine` is required: there is no default machine until the owner chooses one. The part body name is read from the STEP file next to the `.brep.json` (`MANIFOLD_SOLID_BREP`), or given with `--part-body`. `--part-out` writes a second script that only scales the part, so the scaled part can be compared with the void of the halves. The command first runs `mold check` and prints its findings plus the `MOLD-SHOT`, `MOLD-CLAMP`, `MOLD-FLOW` and `MOLD-SIZE` findings of the feed and block it made.
@@ -181,7 +181,23 @@ The edge gate sits on the parting line, at one of the four sides of the part. Th
 4. An end of the part's long axis, when one side is more than 5 % longer: the melt fills one way along the length (Rees and Catoen pp. 46-47; Jones).
 5. The shortest longest flow path (Dangel pp. 92-100), then -X, +X, -Y, +Y.
 
-`--gate` names a side (its best candidate) or a point of the outline at the parting plane (within 1 mm). The mold layout (sprue, runner, well, vents, dowels) is drawn the same way for each side, turned by 90 degree steps; the cavity vent goes on the side across from the gate. The plan's `gate_place` holds the chosen place, the reason, the next two candidates with their numbers, and the weld-line risks: a hole in the part's section at mid-wall splits the melt, and the fronts meet behind it, on the far side from the gate, out to the part's edge. Both the choice and each weld-line risk are MOLD-GATE notes among the findings, so the panel and the page list them. The weld line is an estimate from straight flow paths, not a fill simulation; a hole smaller than the section grid (a fortieth of the part's smaller size, 0.25-2 mm) is not seen. Only the four outermost sides are candidates: a thick section set back from the outline gets the nearest side. Silicone and gravity molds keep their own gates.
+`--gate` names a side (its best candidate) or a point on the outermost edge of a side at the parting plane (within 1 mm of that edge; a point on a curved or set-back part of the outline is refused). The mold layout (sprue, runner, well, vents, dowels) is drawn the same way for each side, turned by 90 degree steps; the cavity vent goes on the side across from the gate. The plan's `gate_place` holds the chosen place, the reason, the next two candidates with their numbers, and the weld-line risks: a hole in the part's section at mid-wall splits the melt, and the fronts meet behind it, on the far side from the gate, out to the part's edge. Both the choice and each weld-line risk are MOLD-GATE notes among the findings, so the panel and the page list them. The weld line is an estimate from straight flow paths, not a fill simulation; a hole smaller than the section grid (a fortieth of the part's smaller size, 0.25-2 mm) is not seen. The hole test marks a grid point off the part that has part material on all four axis rays, so a notch closed on all four rays (the inner corner of an S- or spiral-shaped outline) can be marked as a hole. Only the four outermost sides are candidates: a thick section set back from the outline gets the nearest side. Silicone and gravity molds keep their own gates.
+## Several cavities
+
+CamCraftLabs#579; the decision is in [decisions/579-multi-cavity.md](decisions/579-multi-cavity.md).
+
+    mold make part.brep.json --machine tormach --cavities 4 --out part.mold.json
+
+`--cavities 2` lays two cavities in line, `--cavities 4` four as an H; the default is one. Each cavity is the part moved, gated on its side that faces the sprue in the middle, so the runner has the same length from the sprue to every gate (natural balance). The script places the part at each cavity with `solid.move` before it cuts it.
+
+| Piece | How it is sized | Rule |
+|---|---|---|
+| Last runner (to one gate) | wall + 1.0 mm, at least 2.0 mm, rounded up to a ball end mill (1/32 to 3/4 in) | MOLD-RUNNER (Campo) |
+| Runner before a split | d x 2^(1/3) of its branches, rounded up the same way | MOLD-RUNNER (Jones) |
+| Cold-slug wells | over the sprue, and at each column junction of the H, one runner diameter long, an ejector under each | MOLD-COLD-SLUG |
+| Steel between cavities | at least the block's side wall (1 in on the Morgan press) | MOLD-BLOCK |
+
+Shot and clamp count every cavity and the whole runner. A layout whose shot is above the barrel's share, or whose clamp or block the machine cannot take, is refused with the reason. A naturally balanced runner can still fill unevenly: check with short shots.
 
 ## Epoxy tooling and silicone molds
 

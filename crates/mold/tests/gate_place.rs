@@ -183,6 +183,86 @@ fn a_thick_section_takes_the_gate() {
     assert!(m.plan.block_max[0] > hi[0] && m.plan.block_min[0] < -edge);
 }
 
+/// The 60 x 40 mm plate, 2 mm thick on its -X half, with a 6 mm thick block on its +X half that
+/// is only 20 mm wide: the flow path from -X is the shorter one, the wall at +X is the thicker.
+fn narrow_block() -> Brep {
+    let mut faces = box_faces([-30.0, -20.0, 0.0], [0.0, 20.0, 2.0], 0);
+    faces.extend(box_faces([0.0, -10.0, 0.0], [30.0, 10.0, 6.0], 6));
+    Brep {
+        volume: 30.0 * 40.0 * 2.0 + 30.0 * 20.0 * 6.0,
+        faces,
+        edges: Vec::new(),
+    }
+}
+
+#[test]
+fn the_thickness_rule_beats_a_shorter_flow_path() {
+    let b = narrow_block();
+    let tris = mold::make_checks::tris(&b);
+    let mut i = input(&b, &tris, None, &[]);
+    i.depth = 2.0;
+    let g = choose(&i).expect("gate");
+    // -X has the shorter longest flow path, but +X is the 6 mm wall: the gate goes to +X.
+    let mut j = input(&b, &tris, None, &[]);
+    j.depth = 2.0;
+    let want = GateChoice::Side(Side::MinusX);
+    j.choice = Some(&want);
+    let minus = choose(&j).expect("gate -x").chosen;
+    assert!(
+        minus.flow_mm < g.chosen.flow_mm && minus.thickness_mm < 3.0,
+        "{minus:?} {:?}",
+        g.chosen
+    );
+    assert_eq!(g.chosen.side, Side::PlusX, "{}", g.reason);
+    assert!((g.chosen.thickness_mm - 6.0).abs() < 1e-3);
+}
+
+/// Every sprue, runner, well and gate cut of `m` stands inside its block (x and y).
+fn block_holds_the_feed(m: &Made) {
+    let (lo, hi) = (m.plan.block_min, m.plan.block_max);
+    let mut seen = 0;
+    for c in m.plan.cuts.iter().filter(|c| {
+        ["MOLD-SPRUE", "MOLD-RUNNER", "MOLD-COLD-SLUG", "MOLD-GATE"].contains(&c.rule.as_str())
+    }) {
+        let (a, b) = c.shape.bounds();
+        for k in 0..2 {
+            assert!(
+                a[k] >= lo[k] - 1e-6 && b[k] <= hi[k] + 1e-6,
+                "{} {k}: {a:?} {b:?} outside {lo:?} {hi:?}",
+                c.rule
+            );
+        }
+        seen += 1;
+    }
+    assert!(seen >= 3, "only {seen} feed cuts");
+}
+
+#[test]
+fn a_turned_layout_has_a_block_that_holds_every_feed_cut() {
+    let stepped = make(
+        "stepped.brep.json",
+        &stepped(),
+        &settings("stepped", "morgan-g100t", "pp", false),
+    )
+    .expect("make");
+    assert_eq!(
+        stepped.plan.gate_place.as_ref().map(|g| g.chosen.side),
+        Some(Side::PlusX)
+    );
+    block_holds_the_feed(&stepped);
+    let b = part("clean");
+    for side in [Side::MinusX, Side::PlusX, Side::MinusY, Side::PlusY] {
+        let mut s = settings("clean", "morgan-g100t", "pp", false);
+        s.gate = Some(GateChoice::Side(side));
+        let m = make("clean.brep.json", &b, &s).expect("make");
+        assert_eq!(
+            m.plan.gate_place.as_ref().map(|g| g.chosen.side),
+            Some(side)
+        );
+        block_holds_the_feed(&m);
+    }
+}
+
 #[test]
 fn a_hole_gives_a_weld_line_risk_behind_it() {
     // The boss part: a plate with a 3 mm hole through its middle.
@@ -238,7 +318,21 @@ fn the_users_gate_is_honoured() {
 
     s.gate = Some(GateChoice::Near([10.0, 5.0]));
     let e = make("clean.brep.json", &b, &s).expect_err("off the outline");
-    assert!(e.contains("off the part's outline"), "{e}");
+    assert!(e.contains("off the outermost edge of a side"), "{e}");
+}
+
+#[test]
+fn several_cavities_keep_their_own_gates_and_refuse_a_chosen_one() {
+    let b = part("clean");
+    let mut s = settings("clean", "morgan-g100t", "pp", false);
+    s.cavities = 2;
+    s.gate = Some(GateChoice::Side(Side::PlusY));
+    let e = make("clean.brep.json", &b, &s).expect_err("--gate with 2 cavities");
+    assert!(e.contains("one cavity"), "{e}");
+    s.gate = None;
+    s.cosmetic_faces = vec![face_at(&b, 0, -30.0)];
+    let e = make("clean.brep.json", &b, &s).expect_err("--cosmetic with 2 cavities");
+    assert!(e.contains("one cavity"), "{e}");
 }
 
 #[test]

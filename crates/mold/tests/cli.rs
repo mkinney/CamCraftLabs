@@ -132,6 +132,52 @@ fn make_refuses_missing_or_unknown_settings() {
 }
 
 #[test]
+fn make_takes_two_or_four_cavities() {
+    let dir = std::env::temp_dir().join(format!("mold-make-cav-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).expect("dir");
+    let m = dir.join("m.json");
+    let clean = part("clean");
+    let args = |n: &'static str, machine: &'static str| {
+        let ms = m.to_str().expect("path").to_string();
+        let a = ["make", &clean, "--part-body", "clean", "--machine", machine];
+        let mut v: Vec<String> = a.iter().map(|s| s.to_string()).collect();
+        v.extend(["--out".into(), ms, "--cavities".into(), n.into()]);
+        v
+    };
+    let run = |v: Vec<String>| mold(&v.iter().map(String::as_str).collect::<Vec<_>>());
+    let (code, out, err) = run(args("4", "tormach"));
+    assert_eq!(code, 0, "{err}");
+    assert!(out.contains("cavities: 4 (H)"), "{out}");
+    let s: Value =
+        serde_json::from_str(&std::fs::read_to_string(&m).expect("script")).expect("json");
+    let moves = s["commands"].as_array().map_or(0, |c| {
+        c.iter().filter(|x| x["command"] == "solid.move").count()
+    });
+    assert_eq!(moves, 4);
+    // Two clean parts in PP need more clamp than the Morgan press gives: refused, no script.
+    let _ = std::fs::remove_file(&m);
+    let (code, _, err) = run(args("2", "morgan-g100t"));
+    assert_eq!((code, err.contains("MOLD-CLAMP")), (2, true), "{err}");
+    assert!(!m.exists());
+    let (code, _, err) = run(args("3", "tormach"));
+    assert_eq!((code, err.contains("1, 2 or 4")), (2, true), "{err}");
+    let (code, _, err) = mold(&[
+        "make",
+        &clean,
+        "--part-body",
+        "clean",
+        "--process",
+        "resin-silicone",
+        "--out",
+        "x.json",
+        "--cavities",
+        "2",
+    ]);
+    let _ = std::fs::remove_dir_all(&dir);
+    assert_eq!((code, err.contains("injection mold")), (2, true), "{err}");
+}
+
+#[test]
 fn check_and_make_take_a_gravity_casting_process() {
     let thick = part("thick");
     let (code, out, err) = mold(&[
