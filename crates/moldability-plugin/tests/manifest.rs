@@ -152,6 +152,22 @@ fn the_check_is_a_ribbon_button_and_the_panel_is_declared() {
     for (e, _) in moldability_plugin::report::TOP_BUTTONS {
         assert!(entries.contains(&e), "{e}");
     }
+    // Make mold (#576) and Export report (#574) both stay on the toolbar, and every manifest
+    // entry has a name and text in ENTRIES.
+    let top: Vec<&str> = moldability_plugin::report::TOP_BUTTONS
+        .iter()
+        .map(|(e, _)| *e)
+        .collect();
+    for e in ["make-mold", "export-report"] {
+        assert!(top.contains(&e), "{e} is not on the toolbar");
+    }
+    let names: Vec<&str> = m["runtime"]["entries"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|e| e["name"].as_str())
+        .collect();
+    assert_eq!(names, entries);
 }
 
 #[test]

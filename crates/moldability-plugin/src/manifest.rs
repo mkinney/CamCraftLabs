@@ -52,11 +52,17 @@ pub const RIBBON_LABEL: &str = "Moldability";
 /// Each entry's human name and what it does, in manifest order. The name is the schema `title`
 /// (the Plugins-menu row and the dialog title); the text is the schema `description`, which
 /// agents read in `plugin.tools`. "Panel only" entries are the ones only the panel calls.
-pub const ENTRIES: [(&str, &str, &str); 7] = [
+pub const ENTRIES: [(&str, &str, &str); 8] = [
     (
         "check",
         "Check moldability",
         "Checks whether the open design can be molded (draft, undercuts, walls, corners, ribs, bosses) and shows the findings in the Moldability panel.",
+    ),
+    // The panel's Export report button (CamCraftLabs#574).
+    (
+        "export-report",
+        "Export a shop report",
+        "Panel only: checks the design again and writes a shop report to moldability-report.md in the approved folder.",
     ),
     (
         "show",
@@ -130,6 +136,9 @@ pub fn manifest(version: &str) -> Result<Value, String> {
         json!({"name": "check", "effect": "edit", "job": true,
          "input_schema": named("check", options::check_schema()?)?,
          "slots": [{"kind": "ribbon", "name": RIBBON_TAB, "label": RIBBON_LABEL}]}),
+        // Checks again and writes the shop report to the approved folder (CamCraftLabs#574).
+        json!({"name": "export-report", "effect": "edit", "job": true,
+         "input_schema": named("export-report", event_schema())?}),
         json!({"name": "show", "effect": "edit", "input_schema": named("show", event_schema())?}),
         json!({"name": "settings", "effect": "read",
          "input_schema": named("settings", event_schema())?}),

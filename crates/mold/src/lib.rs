@@ -51,6 +51,7 @@ pub mod sample;
 pub mod score;
 pub mod settings;
 pub mod shape;
+pub mod shop;
 pub mod side_action;
 pub mod silicone;
 mod silicone_findings;
