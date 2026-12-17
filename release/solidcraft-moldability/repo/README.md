@@ -65,7 +65,9 @@ downloading code that adds features (SolidCraft `crates/ui-egui/src/plugin_insta
    an optional texture depth. The defaults are the command-line tool's: injection, PP, pull +Z.
 3. The **Moldability** panel opens: the process, material, pull and parting plane, the nominal wall,
    the count of findings, then each finding, most serious first: what is wrong, where (the faces),
-   and the first fix.
+   and the first fix. The summary starts with the verdict: a score of 100 (`ready`), a lower score
+   (`costly`: each kind of costly finding takes points), or no score when the part cannot be made
+   as designed. The score is this plugin's own scale, not an industry standard or a price.
 4. Click a finding: SolidCraft selects and frames its faces.
 5. **Check again** checks with the same settings; **Settings** opens the dialog again.
 6. **Fix draft** adds the missing draft about the parting plane to the faces of the draft findings.

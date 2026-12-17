@@ -4,6 +4,7 @@
 use crate::hit::Hit;
 use crate::rules::rules;
 use crate::sample::Field;
+use crate::score::{Rating, rate, weights};
 use crate::settings::{Settings, label};
 use crate::{bosses, corners, draft, material, ribs, undercut, walls};
 use findings::Report;
@@ -33,6 +34,8 @@ pub struct Check {
     /// Spacing of the sample points, in mm.
     pub spacing: f64,
     pub report: Report,
+    /// The score and verdict of the report (CamCraftLabs#567).
+    pub rating: Rating,
     pub marks: Vec<Mark>,
     /// The offered draft as a SolidCraft command script (`solid.draft` steps), when a draft
     /// finding offers one. Run it on the part's design, or add its steps to the part's script.
@@ -123,6 +126,8 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
             at: h.at,
         })
         .collect();
+    let report = Report::new(hits.into_iter().map(|h| h.finding).collect());
+    let rating = rate(&report.findings, &weights()?);
     let draft_script = (!steps.is_empty()).then(|| {
         json!({
             "note": format!("Draft offered by mold check for {file} (pull {}, parting plane at {parting:.3} mm). Run these steps on the part's design, or add them to the part's command script.", label(s.pull)),
@@ -137,7 +142,8 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         material: mat_id,
         nominal_wall: nominal,
         spacing: field.spacing,
-        report: Report::new(hits.into_iter().map(|h| h.finding).collect()),
+        report,
+        rating,
         marks,
         draft_script,
         cast: None,
