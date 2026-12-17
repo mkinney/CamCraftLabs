@@ -110,8 +110,17 @@ pub fn part_svg(brep: &Brep, c: &Check, numbers: &[usize], view: View, name: &st
 pub fn pieces(brep: &Brep, plan: &Plan, lift: f64) -> (Mesh, Vec<(V, V)>) {
     let mut polys: Vec<(Vec<V>, V, usize)> = Vec::new();
     let sc = |q: V| add(plan.origin, scale(sub(q, plan.origin), plan.factor));
-    for t in &Mesh::from_brep(brep).tris {
-        polys.push((vec![sc(t.a), sc(t.b), sc(t.c)], t.n, 0));
+    // Each cavity of a mold with several (CamCraftLabs#579) is the part moved by its offset.
+    let offsets = plan
+        .layout
+        .as_ref()
+        .map_or_else(|| vec![[0.0; 3]], |l| l.offsets.clone());
+    let mesh = Mesh::from_brep(brep);
+    for o in &offsets {
+        for t in &mesh.tris {
+            let at = |q: V| add(sc(q), *o);
+            polys.push((vec![at(t.a), at(t.b), at(t.c)], t.n, 0));
+        }
     }
     for c in &plan.cuts {
         for shape in std::iter::once(&c.shape).chain(c.start.as_ref()) {
@@ -279,7 +288,7 @@ pub fn solid(shape: &Shape) -> Vec<(Vec<V>, V)> {
         ),
         Shape::Sphere { center, radius } => sphere(center, radius),
         Shape::HalfCylinder { .. } | Shape::TaperedBox { .. } => {
-            crate::make_runner::triangles(shape).unwrap_or_default()
+            crate::make_runner_shape::triangles(shape).unwrap_or_default()
         }
     };
     let (lo, hi) = shape.bounds();
@@ -387,7 +396,7 @@ pub fn size(shape: &Shape) -> String {
         ),
         Shape::Sphere { radius, .. } => format!("ball dia. {:.2}", 2.0 * radius),
         Shape::HalfCylinder { .. } | Shape::TaperedBox { .. } => {
-            crate::make_runner::size(shape).unwrap_or_default()
+            crate::make_runner_shape::size(shape).unwrap_or_default()
         }
     }
 }

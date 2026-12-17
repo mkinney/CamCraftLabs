@@ -386,6 +386,7 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings, check: Check) -> Result<M
             gate_mm: [gt, gw],
             feed,
         }),
+        layout: None,
     };
     Ok(Made {
         plan,

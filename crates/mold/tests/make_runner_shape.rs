@@ -6,7 +6,7 @@ mod make_common;
 
 use make_common::{made, part, scripts, settings};
 use mold::make::{Made, make, make_with};
-use mold::make_runner::{Half, Runner, RunnerShape, TRAPEZOID_SIDE_DEG, section};
+use mold::make_runner_shape::{Half, Runner, RunnerShape, TRAPEZOID_SIDE_DEG, section};
 use mold::make_script::{COMMANDS, MOLD_BODY};
 use mold::shape::Shape;
 use serde_json::Value;

@@ -8,7 +8,9 @@
 
 use crate::data::Row;
 use crate::fit::{MM_PER_IN, known, mm};
+use crate::make_plan::{Cut, r4, r4v};
 use crate::rules::Rules;
+use crate::shape::Shape;
 use machinability::brep::Brep;
 use machinability::geom::{Mesh, V};
 use serde::Serialize;
@@ -102,6 +104,67 @@ pub fn sprue(rules: &Rules, id: &str, machine: &Row) -> Result<Sprue, String> {
         taper_per_side_deg,
         seat,
     })
+}
+
+/// The sprue (a tapered hole from the seat up to the parting plane `p`) and the nozzle seat in
+/// the fixed half's outer face at `z_b`, on the vertical through `at`.
+pub fn sprue_cuts(sprue: &Sprue, at: [f64; 2], z_b: f64, p: f64) -> Vec<Cut> {
+    let zc = [0.0, 0.0, 1.0];
+    let r_e = sprue.entry_mm / 2.0;
+    let z_start = z_b + sprue.seat.depth();
+    let cut = |piece: &str, shape: Shape, start: Option<Shape>| Cut {
+        piece: piece.into(),
+        rule: "MOLD-SPRUE".into(),
+        shape,
+        start,
+    };
+    let mut out = vec![cut(
+        "Sprue",
+        Shape::Frustum {
+            base: r4v([at[0], at[1], z_start]),
+            axis: zc,
+            radius: r4(r_e),
+            taper_deg: sprue.taper_per_side_deg,
+            length: r4(p - z_start),
+        },
+        Some(Shape::Cylinder {
+            base: r4v([at[0], at[1], z_start - 1.0]),
+            axis: zc,
+            radius: r4(r_e),
+            height: 1.0,
+        }),
+    )];
+    match sprue.seat {
+        Seat::Ball { radius, depth } => out.push(cut(
+            "Nozzle seat",
+            Shape::Sphere {
+                center: r4v([at[0], at[1], z_b - radius + depth]),
+                radius: r4(radius),
+            },
+            None,
+        )),
+        Seat::Countersink {
+            half_angle_deg,
+            depth,
+        } => out.push(cut(
+            "Nozzle seat",
+            Shape::Frustum {
+                base: r4v([at[0], at[1], z_b + depth]),
+                axis: [0.0, 0.0, -1.0],
+                radius: r4(r_e),
+                taper_deg: half_angle_deg,
+                length: r4(depth + 1.0),
+            },
+            Some(Shape::Cylinder {
+                base: r4v([at[0], at[1], z_b + depth]),
+                axis: zc,
+                radius: r4(r_e),
+                height: 1.0,
+            }),
+        )),
+        Seat::None => {}
+    }
+    out
 }
 
 /// The runner diameter in mm for a straight runner of `length_mm` (MOLD-RUNNER, Bryce vol. III
