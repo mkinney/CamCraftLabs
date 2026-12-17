@@ -21,8 +21,9 @@ MOLD-UNDERCUT. The check JSON has no new output field: the finding is in the sha
 rule id, the depth along the slide and the slide travel as its measure.
 
 **Limits.** The finding sizes an angle-pin slide only: depth along the slide (the spread of the
-faces' corners along it), travel = depth + 2 mm clearance, working pin length = travel / tan 20
-degrees, heel block 2 degrees steeper than the pin. The numbers are in `data/mold/rules.json`
+faces' corners along it), travel = depth + 2 mm clearance, working pin length along the pin =
+travel / sin 20 degrees (a pin at angle a from the opening direction moves the slide by L sin a
+over an engaged length L; travel / tan a would be the mold opening stroke), heel block 2 degrees steeper than the pin. The numbers are in `data/mold/rules.json`
 (`MOLD-SIDE-ACTION.limits`). A slide that must move along a curve, a lifter, a collapsible core or
 an unscrewing core is not modelled. `mold make` refuses a check with a side action, because it
 draws no slide.

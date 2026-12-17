@@ -67,11 +67,11 @@ fn a_slide_along_the_window_axis_turns_the_undercut_into_a_costed_finding() {
         f.why.limit.as_deref(),
         Some("slide travel at least 4.00 mm (depth + 2 mm clearance)")
     );
-    let pin = 4.0 / 20f64.to_radians().tan();
+    // Working length along a pin at 20 deg: 4 / sin 20 deg = 11.7 mm (slide travel = L sin a).
     assert!(
         f.why
             .text
-            .contains(&format!("{pin:.1} mm of working length"))
+            .contains("11.7 mm of working length along the pin")
             && f.why.text.contains("heel block at 22 deg"),
         "{}",
         f.why.text

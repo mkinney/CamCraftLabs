@@ -64,7 +64,7 @@ The rules, their texts, sources and limits are in `data/mold/rules.json`, the ru
 | `MOLD-DRAFT-TEXTURE` | As MOLD-DRAFT, on textured faces, with the texture's extra draft added | 1.5 deg more per 0.025 mm of texture depth |
 | `MOLD-UNDERCUT` | Part of the part is held: a ray from a sample along its way out (+pull above the parting plane, -pull below) meets the part again. Held faces are grouped by connectivity. Per cent undercut is above the material's strip limit | will fail |
 | `MOLD-STRIP` | As MOLD-UNDERCUT, with a per cent undercut under the material's strip limit, so the part can be pushed off | `strip_undercut` of the material |
-| `MOLD-SIDE-ACTION` | As MOLD-UNDERCUT, too deep to strip, and a side action of `--side-action` frees it: a ray from every held sample along the side action's direction leaves the part. Costed, not "cannot be made". The finding sizes an angle-pin slide: depth along the side action (the spread of the faces' corners), travel = depth + clearance, working pin length = travel / tan(pin angle), heel block 2 deg steeper | pin 20 deg (books: 15-25 deg), heel +2 deg, clearance 2 mm (our own choice) |
+| `MOLD-SIDE-ACTION` | As MOLD-UNDERCUT, too deep to strip, and a side action of `--side-action` frees it: a ray from every held sample along the side action's direction leaves the part. Costed, not "cannot be made". The finding sizes an angle-pin slide: depth along the side action (the spread of the faces' corners), travel = depth + clearance, working pin length along the pin = travel / sin(pin angle), heel block 2 deg steeper | pin 20 deg (books: 15-25 deg), heel +2 deg, clearance 2 mm (our own choice) |
 | `MOLD-WALL` | The nominal wall is outside the material's wall range, or faces are thinner than its minimum | `wall` of the material |
 | `MOLD-WALL-UNIFORM` | The wall steps from one thickness to another faster than the taper limit: the change happens within less than 3 x the change | taper 3 : 1 |
 | `MOLD-THICK` | A section is much thicker than the nominal wall (a sink and void risk) | wall above nominal / 0.6 (our own choice: the upper end of the Protolabs guide's neighbouring walls 40-60 %, research file section 2.1; not from the cited books) |
@@ -116,7 +116,7 @@ Each part is made by a SolidCraft command script in `tools/mold-parts/<name>.jso
 - `behaviour`: what the pull, the parting plane, the material and the texture change, the `solid.draft` step (its points lie on the finding's faces, its angle, neutral plane and pull), an inside fillet below the limit, the parsing of the options;
 - `side_action`: a side action along the window of `undercut` makes it MOLD-SIDE-ACTION with its slide sizes, one along a wrong axis leaves MOLD-UNDERCUT, a strippable undercut stays MOLD-STRIP, a side action along the pull is refused, and `mold make` refuses a side action;
 - `cli`, `mcp`: the command, its formats and errors, and the MCP server;
-- `sources`: the rule table holds the ten rules with sources, the material table is whole, every limit is used;
+- `sources`: the rule table holds the eleven rules with sources, the material table is whole, every limit is used;
 - `solidcraft`: every part has a script and a SolidCraft output or is listed as awaiting it; the scripts use only known SolidCraft commands; the stored output gives the expected findings; the offered `solid.draft` steps, run through SolidCraft on the `draft` part, leave no MOLD-DRAFT finding.
 
 Two lanes are opt-in:

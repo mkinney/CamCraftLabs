@@ -97,7 +97,9 @@ pub fn spec(
     let clearance = rules.limit(rule, "clearance_mm")?;
     let deep = depth(brep, group, d);
     let travel = deep + clearance;
-    let pin = travel / angle.to_radians().tan();
+    // Length along the inclined pin: a pin at `angle` from the opening direction moves the
+    // slide by L sin(angle) over an engaged length L.
+    let pin = travel / angle.to_radians().sin();
     let way = label(d);
     Ok(Some(HitSpec {
         rule,
@@ -112,7 +114,7 @@ pub fn spec(
             format!("slide travel at least {travel:.2} mm (depth + {clearance} mm clearance)"),
         )),
         extra: format!(
-            "An angle pin at {angle} deg needs {pin:.1} mm of working length (travel / tan {angle} deg); the heel block at {heel} deg locks the slide. Along the pull alone: {pull_hold}."
+            "An angle pin at {angle} deg needs {pin:.1} mm of working length along the pin (travel / sin {angle} deg); the heel block at {heel} deg locks the slide. Along the pull alone: {pull_hold}."
         ),
         first_fix: None,
         faces: group.to_vec(),
