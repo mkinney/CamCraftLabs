@@ -66,7 +66,7 @@ pub const RIBBON_TAB: &str = "Inspect";
 /// the Plugins menu and the Model tab's Plugins group. The entries that CamCraftLabs#307 lists have
 /// its names, except `fix`: it rounds every sharp corner unless its dialog says otherwise
 /// (CamCraftLabs#309), so "Fix this corner" would be wrong for it.
-pub const ENTRIES: [(&str, &str, &str); 21] = [
+pub const ENTRIES: [(&str, &str, &str); 22] = [
     (
         "rate",
         "Rate this design",
@@ -116,6 +116,12 @@ pub const ENTRIES: [(&str, &str, &str); 21] = [
         "log-save",
         "Save the log to a file",
         "Panel only: writes the panel's last runs to machinability-log.txt in the work folder.",
+    ),
+    // The panel's Export report button (CamCraftLabs#574).
+    (
+        "report-save",
+        "Export a shop report",
+        "Panel only: rates the design again and writes a shop report to machinability-report.md in the work folder.",
     ),
     (
         "fix-finding",
@@ -175,10 +181,12 @@ pub const ENTRIES: [(&str, &str, &str); 21] = [
     ),
 ];
 /// The buttons at the top of the panel: always there, above the rating (CamCraftLabs#309), with
-/// **Edit intent** for the design's machining intent (CamCraftLabs#396).
-pub const TOP_BUTTONS: [(&str, &str); 4] = [
+/// **Edit intent** for the design's machining intent (CamCraftLabs#396), and **Export report**
+/// for a shop report (CamCraftLabs#574).
+pub const TOP_BUTTONS: [(&str, &str); 5] = [
     ("rate", "Rate again"),
     ("fix-all", "Fix all sharp corners"),
+    ("report-save", "Export report"),
     ("settings", "Settings"),
     (crate::intent::EDIT_ENTRY, "Edit intent"),
 ];
@@ -216,7 +224,14 @@ pub const RIBBON_LABELS: [(&str, &str); 4] = [
     (crate::intent::EDIT_ENTRY, "Intent"),
 ];
 /// The entries only the panel's buttons call, besides `show` (the click on a row).
-pub const PANEL_ENTRIES: [&str; 5] = ["fix-row", "fix-like", "fix-all", "show-all", "log-save"];
+pub const PANEL_ENTRIES: [&str; 6] = [
+    "fix-row",
+    "fix-like",
+    "fix-all",
+    "show-all",
+    "log-save",
+    "report-save",
+];
 
 /// The name and text of entry `name` in [`ENTRIES`].
 pub fn entry_text(name: &str) -> Option<(&'static str, &'static str)> {
@@ -279,9 +294,9 @@ pub fn manifest(version: &str) -> Result<Value, String> {
          "slots": ribbon("fix")?}),
     ];
     for name in PANEL_ENTRIES {
-        // The fixes are jobs (a fillet and a new rating may take long); the list and the log
-        // are quick.
-        let job = name.starts_with("fix-");
+        // The fixes and the report are jobs (a fillet and a new rating may take long); the list
+        // and the log are quick.
+        let job = name.starts_with("fix-") || name == "report-save";
         entries.push(json!({"name": name, "effect": "edit", "job": job,
          "input_schema": named(name, event_schema())?}));
     }

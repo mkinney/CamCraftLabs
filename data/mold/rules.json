@@ -355,12 +355,12 @@
       "severity": "costly",
       "title": "Runner too small",
       "why": "A small runner loses pressure and freezes before the cavity fills.",
-      "numbers": "Diameter for runs of 3 / 6 / 10 in: PE and PP .062 / .093 / .125 in (1.6 / 2.4 / 3.1 mm), PS .093 / .109 / .125 in (2.4 / 2.8 / 3.1 mm), ABS .093 / .109 / .156 in (2.4 / 2.8 / 3.9 mm); 20 % larger for each right-angle turn.",
+      "numbers": "Diameter for runs of 3 / 6 / 10 in: PE and PP .062 / .093 / .125 in (1.6 / 2.4 / 3.1 mm), PS .093 / .109 / .125 in (2.4 / 2.8 / 3.1 mm), ABS .093 / .109 / .156 in (2.4 / 2.8 / 3.9 mm); 20 % larger for each right-angle turn (Bryce). Several cavities: equal flow length from the sprue to each gate in an H or tree layout (Campo); the last runner the wall + 1.0 mm (0.040 in), at least 2.0 mm (0.078 in) (Campo; Jones gives 1.5 mm); before a split into N branches D = d x N^(1/3), sized to standard cutters (Jones); the sprue at the centre of the cavity forces (Menges).",
       "processes": ["injection", "epoxy-tooling"],
-      "source": "Bryce, Plastic Injection Molding, vol. III Mold Design and Construction Fundamentals (SME, 1998), Table V-1 runner diameters",
+      "source": "Bryce, Plastic Injection Molding, vol. III Mold Design and Construction Fundamentals (SME, 1998), Table V-1 runner diameters; Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006), Tables 10-7 and 10-8 runner layout and sizes; Jones, The Mould Design Guide (Smithers Rapra, 2008), runner sizes at a split; Menges, Michaeli and Mohren, How to Make Injection Molds (3rd ed., Hanser, 2001), 4.5 layout of the cavities",
       "source_checked": true,
-      "pages": ["97"],
-      "limits": { "pp_pe_3in": 0.062, "pp_pe_6in": 0.093, "pp_pe_10in": 0.125, "ps_3in": 0.093, "ps_6in": 0.109, "ps_10in": 0.125, "abs_3in": 0.093, "abs_6in": 0.109, "abs_10in": 0.156, "turn_growth": 0.2 },
+      "pages": ["97", "648-649", "349-352", "138-140"],
+      "limits": { "pp_pe_3in": 0.062, "pp_pe_6in": 0.093, "pp_pe_10in": 0.125, "ps_3in": 0.093, "ps_6in": 0.109, "ps_10in": 0.125, "abs_3in": 0.093, "abs_6in": 0.109, "abs_10in": 0.156, "turn_growth": 0.2, "last_over_wall_mm": 1.0, "last_min_mm": 2.0 },
       "suggestions": [
         { "fix": "Size the runner from the table for its length and material.", "trade_off": "A larger runner adds cooling time and scrap." }
       ]

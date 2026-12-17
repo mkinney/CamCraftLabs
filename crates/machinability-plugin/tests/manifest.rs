@@ -280,6 +280,7 @@ fn the_panel_and_listener_name_real_entries() {
         [
             "rate",
             "fix-all",
+            "report-save",
             "settings",
             "intent-edit",
             "fix-row",

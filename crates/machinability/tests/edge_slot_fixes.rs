@@ -12,7 +12,7 @@ use machinability::geom::Mesh;
 use machinability::holefix::{self, Action, DEEP_NARROW, EDGE_ROUND, SMALL_RADIUS};
 use machinability::{Settings, analyze, chamferfix, reader, slotfix};
 use serde_json::json;
-use std::f64::consts::PI;
+use std::f64::consts::{FRAC_PI_2, PI};
 
 fn rated(path: &str, s: &Settings) -> (Brep, Analysis) {
     let b = reader::load(&data(path)).unwrap_or_else(|e| panic!("{path}: {e}"));
@@ -256,4 +256,86 @@ fn a_groove_near_the_side_has_no_room_and_says_why() {
             "{why}"
         );
     }
+}
+
+/// The face ids of the part's convex rounds, for a test that bends them.
+fn round_faces(b: &Brep) -> Vec<usize> {
+    machinability::edgegeo::rounds(b)
+        .iter()
+        .map(|r| r.face)
+        .collect()
+}
+
+#[test]
+fn a_chamfer_is_refused_on_a_round_whose_faces_are_not_square_and_says_the_angle() {
+    let s = Settings::default();
+    let (mut b, a) = rated("parts/edge_round.brep.json", &s);
+    let n = number(&a, EDGE_ROUND, "R7.00 mm round");
+    // Squash the round to 0.8 of its arc: its faces now meet at 108 degrees, not 90.
+    let ids = round_faces(&b);
+    for f in b.faces.iter_mut().filter(|f| ids.contains(&f.id)) {
+        f.area *= 0.8;
+    }
+    let why = chamferfix::bevel(&b, &a, n, &s).err().unwrap_or_default();
+    assert!(why.contains("its faces meet at 108"), "{why}");
+    assert!(why.contains("not 90"), "{why}");
+    assert!(why.contains("fits a square edge only"), "{why}");
+}
+
+#[test]
+fn a_chamfer_is_refused_on_a_round_that_turns_a_corner_and_says_why() {
+    let s = Settings::default();
+    let (mut b, a) = rated("parts/edge_round.brep.json", &s);
+    let n = number(&a, EDGE_ROUND, "R7.00 mm round");
+    // The same face as a torus: its radius is only estimated from the mesh, it has no axis. The
+    // test part's own mesh is too coarse to estimate from, so give the face a fine mesh of the
+    // same R7 quarter round (6 steps across, 4 along 40 mm, outward normals).
+    let (r, nu, nv) = (7.0_f64, 6_usize, 4_usize);
+    let mut vertices = Vec::new();
+    for j in 0..=nv {
+        for i in 0..=nu {
+            let t = FRAC_PI_2 * i as f64 / nu as f64;
+            vertices.push([40.0 * j as f64 / nv as f64, r * t.cos(), r * t.sin()]);
+        }
+    }
+    let at = |i: usize, j: usize| j * (nu + 1) + i;
+    let mut triangles = Vec::new();
+    for j in 0..nv {
+        for i in 0..nu {
+            triangles.push([at(i, j), at(i + 1, j), at(i, j + 1)]);
+            triangles.push([at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)]);
+        }
+    }
+    let ids = round_faces(&b);
+    for f in b.faces.iter_mut().filter(|f| ids.contains(&f.id)) {
+        f.kind = "torus".into();
+        f.axis = None;
+        f.radius = None;
+        f.vertices = vertices.clone();
+        f.triangles = triangles.clone();
+    }
+    let why = chamferfix::bevel(&b, &a, n, &s).err().unwrap_or_default();
+    assert!(why.contains("a torus or sphere face"), "{why}");
+    assert!(
+        why.contains("only a straight round edge is made a chamfer here"),
+        "{why}"
+    );
+}
+
+#[test]
+fn a_chamfer_is_refused_when_no_tool_direction_meets_it_and_says_why() {
+    let s = Settings::default();
+    let (b, a) = rated("parts/edge_round.brep.json", &s);
+    let n = number(&a, EDGE_ROUND, "R7.00 mm round");
+    let none = Settings {
+        directions: Vec::new(),
+        ..Settings::default()
+    };
+    let why = chamferfix::bevel(&b, &a, n, &none)
+        .err()
+        .unwrap_or_default();
+    assert!(
+        why.contains("no tool direction meets the chamfer at a stock chamfer-tool angle"),
+        "{why}"
+    );
 }

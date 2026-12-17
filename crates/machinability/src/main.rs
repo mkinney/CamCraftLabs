@@ -7,13 +7,13 @@ use machinability::settings::{length, parse_directions, parse_thread, size};
 use machinability::table::Paint;
 use machinability::{
     Settings, analyze_file, analyze_with_brep, apply, finish, fix, machines, material_list, mcp,
-    page, render, textout,
+    page, render, shop, textout,
 };
 use std::io::IsTerminal;
 use std::process::ExitCode;
 
 const USAGE: &str = "usage:
-  machinability analyze <part.step|part.solidcraft|part.json> [--format text|json|markdown]
+  machinability analyze <part.step|part.solidcraft|part.json> [--format text|json|markdown|report]
                         [--directions top|6|4axis|4axis-b|4axis-reclamp|3+2|+z,-x,..]
                         [--tool-min-radius MM] [--stock X,Y,Z] [--travel X,Y,Z | --machine ID]
                         [--workholding-height MM] [--tool-length MM] (Z room; default each 100 or a quarter of Z travel, the less)
@@ -24,7 +24,9 @@ const USAGE: &str = "usage:
                         [--all] [--sources]
                         text and markdown: the score table, then one card per problem; --all lists
                         every place of a problem, --sources prints the sources [n] in full; colour
-                        on a terminal only (not when piped or with NO_COLOR); json: everything
+                        on a terminal only (not when piped or with NO_COLOR); json: everything;
+                        report: a short Markdown report to send to a shop (part, settings, score,
+                        each finding's faces and fix)
   machinability finishes [--format text|json]
                         the Ra choices of --finish in plain words, with their uin values and sources
   machinability render <part> [--view iso|iso-back|top|bottom|front|back|left|right] [--page] [analyze options]
@@ -342,6 +344,10 @@ fn run(args: &[String]) -> Result<(), String> {
                     serde_json::to_string_pretty(&a).map_err(|e| e.to_string())?
                 ),
                 "markdown" => print!("{}", textout::markdown(&a, out)),
+                "report" => print!(
+                    "{}",
+                    shop::report(&a, &shop::face_numbers(&a)).to_markdown()
+                ),
                 "text" => {
                     // Colour on a terminal only: never when piped or with NO_COLOR (CamCraftLabs#282).
                     out.paint = Paint(Paint::wanted(

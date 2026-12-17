@@ -34,6 +34,8 @@ pub struct MakeSettings {
     pub shrink_pct: Option<f64>,
     /// The name SolidCraft gives the part's body when the part is opened with `--in`.
     pub part_body: String,
+    /// The number of cavities of an injection mold: 1, 2 or 4 (CamCraftLabs#579).
+    pub cavities: u32,
 }
 
 /// One solid cut from the block: what it is, the rule that sizes it, and the solid. `start` is
@@ -83,6 +85,10 @@ pub struct Plan {
     /// The gravity feed system (CamCraftLabs#235); None for an injection mold.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub cast: Option<crate::cast_layout::CastPlan>,
+    /// The cavities and the balanced runner of a mold with two or four cavities
+    /// (CamCraftLabs#579); None for one cavity.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub layout: Option<crate::make_runner::Layout>,
 }
 
 /// The plan, its findings (the part check, then shot, clamp, flow and size) and the part check.

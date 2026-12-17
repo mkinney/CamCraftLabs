@@ -6,7 +6,8 @@
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{clock, files, ui, user_storage};
 use super::{
-    bodies, draw, invalid, keep, load, log_lines, run, shown, status, to_wit, token, usage,
+    bodies, draw, invalid, keep, load, log_lines, rate_run, run, shown, status, to_wit, token,
+    usage,
 };
 use crate::list::{self, Kind};
 use crate::options::PANEL;
@@ -135,6 +136,28 @@ pub(super) fn log_save() -> Result<Value, PluginError> {
     ))?;
     ui::show_panel(PANEL, true)?;
     Ok(json!({"saved": runlog::LOG_FILE, "lines": lines.len()}))
+}
+
+/// **Export report** (CamCraftLabs#574): rates the design again, so the report is of the shape
+/// that is open, and writes the shop report to the work folder.
+pub(super) fn report_save(params: &Value) -> Result<Value, PluginError> {
+    let (mut reply, report) = rate_run(params, false)?;
+    files::write_file(crate::WORK_GRANT, crate::REPORT_FILE, report.as_bytes())?;
+    status(&format!(
+        "Rated, and saved the shop report to {} in the plugin's work folder.",
+        crate::REPORT_FILE
+    ))?;
+    reply["saved"] = json!(crate::REPORT_FILE);
+    Ok(reply)
+}
+
+/// The entry whose failure rules a run's failure: Export report fails as the rating it runs.
+pub(super) fn rating_of(entry: &str) -> &str {
+    if entry == "report-save" {
+        "rate"
+    } else {
+        entry
+    }
 }
 
 /// What a run's reply says, for its log line: the error, the fix's status or the score.
