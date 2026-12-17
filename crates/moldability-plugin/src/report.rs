@@ -346,10 +346,11 @@ pub fn failed_cells(problem: &str, todo: &str) -> Vec<(String, Cell)> {
 }
 
 /// The buttons at the top of the panel.
-pub const TOP_BUTTONS: [(&str, &str); 4] = [
+pub const TOP_BUTTONS: [(&str, &str); 5] = [
     ("check", "Check again"),
     ("fix-draft", "Fix draft"),
     ("fix-corners", "Round corners"),
+    ("export-report", "Export report"),
     ("settings", "Settings"),
 ];
 

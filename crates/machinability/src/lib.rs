@@ -42,6 +42,7 @@ pub mod render;
 pub mod rules;
 pub mod settings;
 pub mod sheet;
+pub mod shop;
 pub mod small;
 pub mod stock;
 pub mod summary;

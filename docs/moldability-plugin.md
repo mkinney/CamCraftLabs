@@ -17,6 +17,11 @@ The decisions: [decisions/371-moldability-plugin.md](decisions/371-moldability-p
   the **Moldability** panel: status, settings and nominal wall, then each finding in short rows.
 - A click on any row of a finding (entry `show`) selects and frames its faces. **Check again** checks
   with the saved settings; **Settings** (entry `settings`) opens the dialog again.
+- **Export report** (entry `export-report`, a job; CamCraftLabs#574) checks again with the saved
+  settings and writes a short Markdown report to send to a shop, `moldability-report.md`, in the
+  approved folder: the part, the settings, the rating, and each finding with its faces and fix.
+  SolidCraft 0.60.2 gives a plugin no save dialog, no clipboard and no PDF writer, so the report
+  is Markdown in that folder. `mold check --format report` prints the same report.
 - **Fix draft** and **Round corners** (entries `fix-draft` and `fix-corners`, jobs; a tool call may
   give `finding`) change a design of one body, each in one undo step: `solid.draft` as the check
   offers it, or one `solid.fillet` of the sharp inside edges. The part is checked again; the change

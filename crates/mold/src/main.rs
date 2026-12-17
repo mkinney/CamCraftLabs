@@ -8,10 +8,11 @@ use std::process::ExitCode;
 const USAGE: &str = "usage:
   mold check <part.step|part.solidcraft|part.sc|part.json> [--pull +z|-x|..|X,Y,Z] [--parting MM]
              [--material pp|hdpe|ldpe|ps|abs] [--texture DEPTH_MM[:F1,F2,..]]
-             [--format text|json|markdown] [--draft-script FILE]
+             [--format text|json|markdown|report] [--draft-script FILE]
       Checks the part for injection molding along the pull (default +z) with a flat parting
       plane (default: at the lowest point of the part). --draft-script writes the offered draft
-      as a SolidCraft command script of solid.draft steps.
+      as a SolidCraft command script of solid.draft steps. --format report prints a short
+      Markdown report to send to a shop (part, settings, rating, each finding's faces and fix).
              [--process gravity-permanent|zamak-gravity|gravity-sand|gravity-plaster --material METAL]
       With --process the part is checked for gravity casting in that metal (the CAST-* rules).
   mold mcp     MCP server on stdin and stdout (tool check_part)
@@ -84,6 +85,10 @@ fn run(args: &[String]) -> Result<(), String> {
                     "{}\n\n{}",
                     c.rating.text,
                     findings::render_markdown(&c.report.findings)
+                ),
+                "report" => print!(
+                    "{}",
+                    mold::shop::report(&c, &mold::shop::face_numbers(&c)).to_markdown()
                 ),
                 "text" => {
                     let wall = c

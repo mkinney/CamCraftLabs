@@ -114,6 +114,20 @@ fn a_finding_row_selects_its_faces() {
     )
     .expect("rate");
     assert_eq!(r.reply["faces_named"], r.reply["faces"]);
+    // The shop report of Export report names the faces as the reply does (CamCraftLabs#574).
+    assert!(
+        r.report.starts_with("# Machinability report: Part\n"),
+        "{}",
+        r.report
+    );
+    let first = r.reply["findings"][0]["faces"][0]
+        .as_str()
+        .expect("face name");
+    assert!(
+        r.report.contains(&format!("   - Faces: {first}")),
+        "{}",
+        r.report
+    );
     let ids: Vec<String> = r.reply["findings"]
         .as_array()
         .expect("findings")
