@@ -38,6 +38,8 @@ const USAGE: &str = "usage:
   machinability machines [WORDS..] [--format text|json]
                         the machines that --machine takes, with their X, Y, Z travel; WORDS filter them
                         (\"770\" lists the Tormach 770s); --machine takes an id or words that match one machine
+                        a machine marked [specs] has its limits from its operator manual: the travel and
+                        spindle speed findings cite the manual page
   machinability materials [WORDS..] [--format text|json]
                         the materials that --material takes, by group, each group from the easiest to
                         the hardest to cut; WORDS filter them (\"crs\" finds cold-rolled 1018, \"delrin\" acetal);
@@ -86,14 +88,21 @@ fn run_machines(args: &[String]) -> Result<(), String> {
     match format.as_str() {
         "json" => println!(
             "{}",
-            serde_json::to_string_pretty(&list).map_err(|e| e.to_string())?
+            serde_json::to_string_pretty(&machinability::specs::listed(&list)?)
+                .map_err(|e| e.to_string())?
         ),
         "text" => {
             if list.is_empty() {
                 return Err(format!("no machine matches '{}'", query.join(" ")));
             }
+            let specs = machinability::specs::all()?;
             for m in &list {
-                println!("{}", machines::line(m));
+                let mark = if specs.iter().any(|s| s.id == m.id) {
+                    " [specs]"
+                } else {
+                    ""
+                };
+                println!("{}{mark}", machines::line(m));
             }
         }
         other => return Err(format!("unknown format {other}")),
@@ -176,6 +185,8 @@ fn setting(
             let m = machines::lookup(&value(a)?)?;
             s.travel = Some(m.travel_mm);
             c.machine = m.coolant;
+            // A machine with specs: its manual facts, cited in the findings (CamCraftLabs#572).
+            machinability::specs::pick(s, &m.id)?;
         }
         "--material" => {
             let m = value(a)?;

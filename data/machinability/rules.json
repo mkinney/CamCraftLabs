@@ -189,6 +189,18 @@
         { "fix": "Split the part, or cut it in two clampings.", "trade_off": "More setups and a position error between them." }
       ]
     },
+    "MACH-SPINDLE-SPEED": {
+      "severity": "note",
+      "title": "Smallest tool needs more spindle speed than the machine has",
+      "why": "A small end mill reaches its surface speed only at a high spindle speed: rpm = surface speed in feet per minute x 12 / (pi x the diameter in inches). When the spindle tops out below that, the tool cuts at a lower surface speed, and with the chip load kept the feed drops in the same proportion, so the cut takes longer. The finding takes the catalogue's starting surface speed of the material (data/machinability/freeform.json) and the top spindle speed of the picked machine from its machine facts, with the manual page.",
+      "source": "Own rule: the spindle speed that the smallest tool needs, against the picked machine's top speed (CamCraftLabs#572)",
+      "source_checked": true,
+      "suggestions": [
+        { "fix": "Allow a larger smallest tool where the part permits it: a larger tool needs fewer rpm for the same surface speed.", "trade_off": "Larger inside radii and wider narrow features." },
+        { "fix": "Cut at the machine's top speed and lower the feed in the same proportion, so the chip load stays the catalogue's.", "trade_off": "A longer cycle." },
+        { "fix": "Use a machine with a faster spindle, or a high-speed spindle attachment.", "trade_off": "A different machine, or the cost of the attachment." }
+      ]
+    },
     "MACH-NEAR-TRAVEL": {
       "severity": "costly",
       "title": "Part nears the machine travel",

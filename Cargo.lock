@@ -1459,6 +1459,7 @@ dependencies = [
  "formulas",
  "serde",
  "serde_json",
+ "toml",
 ]
 
 [[package]]

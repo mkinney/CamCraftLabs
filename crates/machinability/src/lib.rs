@@ -43,6 +43,7 @@ pub mod rules;
 pub mod settings;
 pub mod sheet;
 pub mod small;
+pub mod specs;
 pub mod stock;
 pub mod summary;
 pub mod table;
