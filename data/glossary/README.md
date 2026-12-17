@@ -39,7 +39,10 @@ file says where it comes from).
    real string.
 2. Open your language file and find the same rank. For ja, zh-CN, ar, de and ko also open the
    catalog files (`<lang>-solidcraft.tsv`, and `zh-CN-camcraft.tsv`): they list only the terms the
-   catalog uses in the shop sense, so a missing rank there means no catalog row. Use the `native_term` when its confidence is
+   catalog uses in the shop sense, so a missing rank there means no catalog row. For de, fr, es,
+   ro, sv, nl, ja and zh-CN also open `<lang>-books.tsv` (and `<lang>-books-2.tsv` for ranks
+   151-300 where it exists): the words that books, dictionaries and manuals use, with the page.
+   Use the `native_term` when its confidence is
    `high` or `medium` **and** it fits the string. The `note` column may give a second term
    (`also: ...`) from another entry; pick the one your shop uses and tell us.
 3. `needs book source` means no public termbase entry matched the shop sense. Do not fall back to
@@ -50,7 +53,7 @@ file says where it comes from).
    - `no termbase entry in the shop sense`: entries exist, but only for another meaning;
    - `accepted entry has no term in this language`.
 
-   A catalog row may fill a term that the language file leaves empty. Where two sources give
+   A catalog or book row may fill a term that the language file leaves empty. Where two sources give
    different words, both rows stay, each with its source, and the catalog row's note says
    `differs from termbase: ...` or `differs from CamCraft: ...` / `differs from SolidCraft: ...`.
    We do not choose between them; the native speaker does.
@@ -176,9 +179,15 @@ word, in any sense.
 
 ## What waits
 
-- **Book pass** (step 3 of CamCraftLabs#593): fill the empty cells, and check the termbase cells,
-  from the technical dictionaries and native shop books in the M5 library, with book, edition and
-  page. That pass also covers the languages that no public termbase here has.
+- **Book pass, other languages**: da, no, hi, tr, ar, it, pt, pl, cs, ru, uk, ko, fi, hu and bg
+  have no book rows yet (the pass so far: de fr es ro sv nl ja zh-CN). The library holds books for
+  some of them (no, ru, hu, pt, it, uk) and Haas manuals for it, pt, pl and cs.
+- **Thin sources**: sv and nl have no native shop book in the library (a Swedish Haas manual,
+  multilingual dictionaries and the Machinery Regulation only), ja has dictionaries and control
+  manuals only, ro has seven school and university books. Their `no source found` cells need a
+  native book or a native reviewer.
+- **CAM and CAD software words** (tab, link, stepover, rest machining, waterline, loft, dogbone,
+  ...) are rare in books in any language; most of the `no source found` cells are these.
 - Terms ranked 301 and below.
 - The other SolidCraft catalogs (he and vi are complete, many more are partial) are not read yet;
   this pass took only the target languages ja, zh-CN, ar, de and ko.

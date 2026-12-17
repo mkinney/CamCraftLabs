@@ -134,3 +134,25 @@ Romanian label for *milling* is the grain-milling word).
 
 **Dropped (book pass).** *PDF page numbers* where the scan shows the printed number. *Terms ranked
 below 300.* *A word from memory*: a cell without a page stays `no source found`.
+
+**Result (book pass, top 300).** Book rows: de 409 (262 terms), fr 366 (238), es 327 (228),
+zh-CN 479 (235), ja 283 (214), sv 170 (151), ro 149 (142), nl 113 (105). Top 150 with any source
+(termbase, catalog or book) after the pass: de 141, fr 126, es 118, sv 88, nl 69, ja 119, zh-CN
+143, ro 89; every other top-150 cell of these languages reads `no source found`, which is what the
+issue's "done when" asks. Sources per language, in short: de and fr the CIRP Dictionary of
+Production Engineering / Wörterbuch der Fertigungstechnik volumes, German CNC and machining books,
+the Routledge French Technical Dictionary and the Haas manuals; es twenty Spanish shop, drawing
+and design books (Spain and Latin-American editions kept apart); zh-CN Chinese CAD, mould and
+design books and Chinese CNC control manuals; ja a German-English-Japanese dictionary and Japanese
+FANUC and Siemens manuals; sv the Swedish Haas manual and an English-Russian-Swedish glossary;
+nl Markov's multilingual dictionary; ro Romanian school and university books.
+
+**Clean room, manuals.** Control and machine manuals (Haas, FANUC, Siemens, GSK, ADT) are used only
+as evidence of the word a native control or maker uses, one term and a page per row; nothing about
+control behaviour, no code, no macro and no text is taken from them. If the owner wants manual-only
+rows kept out of a published glossary, they are easy to drop by source id.
+
+**Quality notes.** Rows from the Library of Congress Chinese-English dictionary are `low`: it prints
+pinyin only, so the characters are ours. Older dictionaries (Schlomann 1908-1922) are `low` alone.
+Climb and conventional milling: the EUROTRANS gear dictionary and Krar's Mexican edition use
+*ascendente*/*descendente* the opposite way round; both rows stay, with a warning note.

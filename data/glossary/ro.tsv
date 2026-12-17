@@ -39,7 +39,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 37	work offset	stored zero point of the work on the machine (G54 and others)	ro			no source found	book pass: no source found (no Romanian book covers stored work zero points)
 38	turning	lathe work, where the part spins and a fixed tool cuts it	ro			needs book source	accepted entry has no term in this language
 39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	ro			needs book source	accepted entry has no term in this language
-40	tabs	CAM: small bridges left to hold cut-out parts in place (also UI: page tabs)	ro			needs book source	no termbase entry in the shop sense
+40	tabs	CAM: small bridges left to hold cut-out parts in place (also UI: page tabs)	ro			no source found	book pass: no source found (no Romanian book covers holding tabs)
 41	index	to rotate the work to a fixed angle	ro			needs book source	no termbase entry in the shop sense
 42	rest	material left by an earlier tool (as in rest machining)	ro			needs book source	no termbase entry in the shop sense
 43	travel	how far an axis can move	ro			needs book source	no termbase entry in the shop sense
@@ -49,7 +49,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 47	taper	conical shape or spindle/holder cone; in wire EDM, the tilt of the wire	ro			needs book source	accepted entry has no term in this language
 48	rapid	fastest non-cutting move (G0)	ro			needs book source	no termbase entry in the shop sense
 49	flute	helical groove on a cutter that forms a cutting edge and carries chips out	ro			needs book source	accepted entry has no term in this language
-50	square	at 90 degrees; to make square	ro			needs book source	no termbase entry in the shop sense
+50	square	at 90 degrees; to make square	ro			needs book source	no termbase entry; see ro-books.tsv
 51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	ro			needs book source	accepted entry has no term in this language
 52	home	machine reference position	ro			needs book source	accepted entry has no term in this language
 53	mate	constraint between two parts in an assembly	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)

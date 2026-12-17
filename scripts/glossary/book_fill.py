@@ -114,6 +114,8 @@ def mark_no_source(review, out, lg, book_terms):
             catalog |= {c['term'] for c in glossary(os.path.join(out, name))[2]}
     prov, head, cells = glossary(os.path.join(out, lg + '.tsv'))
     for c in cells:
+        if c['confidence'] == 'no source found' and (c['term'] in book_terms or c['term'] in catalog):
+            c['confidence'], c['note'] = 'needs book source', f'no termbase entry; see {lg}-books.tsv'
         if c['native_term'] or c['term'] in book_terms or c['term'] in catalog or c['term'] not in searched:
             continue
         c['confidence'] = 'no source found'
