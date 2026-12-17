@@ -95,3 +95,56 @@ rank	term	meaning	language	native_term	source	confidence	note
 141	outline	outer boundary curve of a shape	ro	contur	RO-NEGOMIREANU-1984 pp. 12-13	medium	also RO-DROBOTA-1989 pp. 72-73
 142	boring	enlarging a hole with a single-point tool	ro	alezare	RO-BELCIN-2011 p. 27	high	also RO-VOICU-1989 pp. 44-45
 145	hatch	pattern of lines filling a cut area	ro	hașură	RO-NEGOMIREANU-1984 pp. 12-13	high	also RO-DROBOTA-1989 pp. 34-35 (suprafață hașurată)
+155	mill	milling machine, or to cut with a rotating cutter	ro	mașină de frezat	RO-VOICU-1989 pp. 34-35	medium	sense: milling machine
+157	vise	machine vise: two jaws that clamp the work on the table	ro	menghină	RO-BELCIN-2011 p. 283	medium	
+158	chamfer	small angled cut that replaces a sharp edge	ro	teșitură	RO-BELCIN-2011 p. 25	high	also RO-VOICU-1989 pp. 44-45
+159	weld	joint made by fusing metal, or weldment features	ro	sudură	RO-BELCIN-2011 p. 133	high	also: sudare (p. 307); îmbinare sudată, RO-DROBOTA-1989 pp. 32-33
+160	drill	tool, or operation, that makes a round hole by plunging along its axis	ro	burghiu	RO-BELCIN-2011 p. 126	high	also RO-DROBOTA-1989 pp. 68-69
+168	bend	curved fold in sheet metal	ro	îndoire	RO-BELCIN-2011 p. 318	medium	îndoire la rece
+171	rotary	rotary axis or table that turns the work	ro	masă rotativă	RO-VOICU-1989 pp. 6-7	medium	also pp. 24-25
+172	assembly	design made of several placed parts	ro	ansamblu	RO-BELCIN-2011 p. 35	medium	also p. 4
+175	scale	ratio of drawing size to real size	ro	scară	RO-BELCIN-2011 p. 18	medium	SR EN ISO 5455
+181	projection	method of placing views (first or third angle)	ro	proiecție	RO-BELCIN-2011 p. 26	medium	plan de proiecție
+188	turret	indexing tool carrier on a lathe	ro	revolver	RO-VOICU-1989 pp. 132-133	medium	strung revolver (turret lathe)
+189	electrode	the tool that sparks the shape in EDM	ro	electrod	RO-BELCIN-2011 p. 319	low	sense: welding electrode; the EDM electrode is not named
+190	clamp	device that presses the work down or together	ro	bridă	RO-BELCIN-2011 p. 287	medium	in a clamping fixture
+191	shank	cylindrical part of a cutter that is clamped in the holder	ro	coadă	RO-VOICU-1989 pp. 6-7	medium	freză cu coadă conică
+192	tolerance	allowed deviation of the computed path or of a dimension	ro	toleranță	RO-BELCIN-2011 p. 5	high	also RO-HUSEIN-1989 pp. 4-5
+195	probe	touch sensor that measures the work or tool	ro	palpator	RO-VOICU-1989 pp. 22-23	low	sense: stylus of a copying machine
+196	teeth	cutting edges of a tool, or the teeth of a gear	ro	dinți	RO-BELCIN-2011 p. 10	medium	sense: gear teeth
+197	hub	central boss of a wheel or gear mounted on a shaft	ro	butuc	RO-BELCIN-2011 p. 8	medium	also p. 29
+198	shaft	rotating cylindrical machine element	ro	arbore	RO-BELCIN-2011 p. 5	high	also RO-DROBOTA-1989 pp. 68-69
+204	sheet metal	parts made by bending flat sheet	ro	tablă	RO-DROBOTA-1989 pp. 32-33	medium	
+205	groove	narrow recess cut around or into a part	ro	canal	RO-BELCIN-2011 p. 14	high	also RO-VOICU-1989 pp. 2-4
+208	tooth	cutting edge of a multi-edge tool; also gear tooth	ro	dinte	RO-DROBOTA-1989 pp. 90-91	medium	
+211	blind	hole or pocket that does not go through	ro	gaură înfundată	RO-BELCIN-2011 p. 133	high	also RO-VOICU-1989 pp. 44-45
+219	shop	machine shop	ro	atelier	RO-DROBOTA-1989 pp. 98-99	medium	
+226	kerf	width of material removed by a saw, laser, plasma or wire	ro	tăietură	RO-VOICU-1989 pp. 200-201	low	sense: the cut made by a jet; the kerf width is not named
+227	workshop	the machine shop	ro	atelier	RO-DROBOTA-1989 pp. 98-99	medium	
+228	dowel	precision pin for locating parts	ro	știft	RO-BELCIN-2011 p. 8	medium	
+230	centerline	chain line marking an axis of symmetry	ro	linie-punct	RO-BELCIN-2011 p. 42	medium	the line type; also: axă de simetrie (RO-DROBOTA-1989 pp. 34-35)
+231	coolant	cutting fluid or air that cools and clears chips	ro	lichid de răcire	RO-VOICU-1989 pp. 152-153	medium	
+234	cycle	a built-in control routine such as a drilling cycle	ro	ciclu	RO-VOICU-1989 pp. 152-153	medium	sense: NC fixed cycle (G81)
+235	milling	cutting with a rotating multi-tooth cutter	ro	frezare	RO-BELCIN-2011 p. 27	high	also RO-VOICU-1989 pp. 10-11
+236	threading	cutting a screw thread	ro	filetare	RO-BELCIN-2011 p. 62	high	also RO-VOICU-1989 pp. 42-43
+238	workpiece	the part being machined	ro	piesă de prelucrat	EURLEX-2023-1230-RO p. L 165/64	high	also: piesa prelucrată, RO-VOICU-1989 pp. 14-15
+241	ID	inside diameter	ro	diametru interior	RO-BELCIN-2011 p. 43	medium	
+243	cutting data	recommended speeds and feeds for a tool and material	ro	regim de așchiere	RO-VOICU-1989 pp. 8-9	medium	
+245	axial	along the cutter axis (axial depth, stepdown)	ro	axial	RO-BELCIN-2011 p. 10	medium	
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	ro	lamaj	RO-BELCIN-2011 p. 95	medium	
+250	spindle speed	rotation speed of the spindle, in revolutions per minute	ro	turație	RO-VOICU-1989 pp. 152-153	high	also RO-BELCIN-2011 p. 156
+252	dovetail	angled locating form used to grip the work	ro	coadă de rândunică	RO-BELCIN-2011 p. 29	high	also RO-ORGANE-1973 pp. 126-127
+254	spindle axis	axis about which the spindle turns	ro	axa arborelui principal	RO-VOICU-1989 pp. 90-91	medium	
+260	surface speed	cutting speed at the tool edge, metres or feet per minute	ro	viteză de așchiere	RO-VOICU-1989 pp. 44-45	high	also RO-HUSEIN-1989 pp. 92-93
+261	wire EDM	electrical discharge machining with a moving wire electrode	ro	electroeroziune	RO-VOICU-1989 pp. 194-195	low	sense: EDM in general; wire EDM is not named
+265	indicator	dial test indicator for aligning the work	ro	ceas comparator	RO-VOICU-1989 pp. 10-11	medium	also: comparator (pp. 6-7)
+273	pitch circle	reference circle of a gear where teeth mesh	ro	cerc de divizare	RO-BELCIN-2011 p. 194	high	also RO-DROBOTA-1989 pp. 144-145
+283	minor diameter	smallest diameter of a thread	ro	diametru interior	RO-BELCIN-2011 p. 43	medium	of a screw thread
+284	nose radius	corner radius at the tip of a turning insert	ro	rază la vârf	RO-VOICU-1989 pp. 34-35	low	sense: tip radius of a stylus, not of an insert
+285	roughness	measure of fine surface texture (Ra)	ro	rugozitate	RO-BELCIN-2011 p. 5	medium	also p. 14
+290	end mill	rotating cutter that cuts with its side and end	ro	freză-deget	RO-VOICU-1989 pp. 2-4	medium	also: freză cu coadă (pp. 6-7)
+291	grooving	cutting narrow recesses on a lathe	ro	canelare	RO-VOICU-1989 pp. 86-87	medium	also: cuțit de canelare (pp. 122-123)
+292	pinion	the smaller gear of a pair	ro	pinion	RO-BELCIN-2011 p. 9	medium	
+293	section view	view of the part cut by a plane	ro	secțiune	RO-NEGOMIREANU-1984 pp. 10-11	medium	
+295	absolute	positions measured from the zero (G90)	ro	coordonate absolute	RO-VOICU-1989 pp. 152-153	medium	G90
+297	boring bar	single-point tool for enlarging and truing a hole	ro	bară de alezat	RO-VOICU-1989 pp. 126-127	medium	

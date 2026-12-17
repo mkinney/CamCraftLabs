@@ -150,153 +150,153 @@ rank	term	meaning	language	native_term	source	confidence	note
 148	rest machining	cutting only the material that the previous larger tool could not reach	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
 149	setup sheet	printed sheet telling the operator how to set the job	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
 150	spark gap	gap between electrode and work during EDM	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
-151	solid	closed volume body	ro			needs book source	no termbase entry in the shop sense
-152	contour	operation that follows a profile wall with the tool side	ro			needs book source	accepted entry has no term in this language
-153	mesh	surface made of triangles (STL)	ro			needs book source	no termbase entry in the shop sense
-154	entry	how the tool enters the material	ro			needs book source	no termbase entry in the shop sense
+151	solid	closed volume body	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+152	contour	operation that follows a profile wall with the tool side	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+153	mesh	surface made of triangles (STL)	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+154	entry	how the tool enters the material	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
 155	mill	milling machine, or to cut with a rotating cutter	ro			needs book source	no termbase entry in the shop sense
-156	pattern	copies of a feature placed in a row or circle	ro			needs book source	no termbase entry in the shop sense
+156	pattern	copies of a feature placed in a row or circle	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
 157	vise	machine vise: two jaws that clamp the work on the table	ro			needs book source	accepted entry has no term in this language
 158	chamfer	small angled cut that replaces a sharp edge	ro			needs book source	accepted entry has no term in this language
 159	weld	joint made by fusing metal, or weldment features	ro			needs book source	accepted entry has no term in this language
 160	drill	tool, or operation, that makes a round hole by plunging along its axis	ro			needs book source	accepted entry has no term in this language
-161	tangent	touching smoothly without a corner	ro			needs book source	no termbase entry in the shop sense
-162	spoilboard	sacrificial board on a router table that the tool may cut into	ro			needs book source	no termbase entry in the shop sense
-163	WCS	work coordinate system: the part zero used by the program	ro			needs book source	no termbase entry in the shop sense
-164	zero	reference point the program measures from	ro			needs book source	no termbase entry in the shop sense
-165	tilt	tilting a rotary axis or the tool	ro			needs book source	no termbase entry in the shop sense
-166	radial	across the cutter axis (radial depth, stepover)	ro			needs book source	no termbase entry in the shop sense
-167	limits	maximum travel of the machine axes	ro			needs book source	no termbase entry in the shop sense
+161	tangent	touching smoothly without a corner	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+162	spoilboard	sacrificial board on a router table that the tool may cut into	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+163	WCS	work coordinate system: the part zero used by the program	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+164	zero	reference point the program measures from	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+165	tilt	tilting a rotary axis or the tool	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+166	radial	across the cutter axis (radial depth, stepover)	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+167	limits	maximum travel of the machine axes	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
 168	bend	curved fold in sheet metal	ro			needs book source	no termbase entry in the shop sense
-169	toolpath	the computed path the tool centre or tip follows	ro			needs book source	accepted entry has no term in this language
-170	job	a set of setups and operations for one part	ro			needs book source	no termbase entry in the shop sense
+169	toolpath	the computed path the tool centre or tip follows	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+170	job	a set of setups and operations for one part	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
 171	rotary	rotary axis or table that turns the work	ro			needs book source	no termbase entry in the shop sense
 172	assembly	design made of several placed parts	ro			needs book source	no termbase entry in the shop sense
-173	op	short for operation	ro			needs book source	no termbase entry in the shop sense
-174	exit	how the tool leaves the material	ro			needs book source	no termbase entry in the shop sense
+173	op	short for operation	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+174	exit	how the tool leaves the material	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
 175	scale	ratio of drawing size to real size	ro			needs book source	accepted entry has no term in this language
-176	machine file	file describing the machine kinematics and limits	ro			needs book source	no termbase entry in the shop sense
-177	plunge	straight axial move of the tool into the material	ro			needs book source	no termbase entry in the shop sense
-178	constraint	rule that fixes a sketch relation (parallel, tangent, equal)	ro			needs book source	no termbase entry in the shop sense
-179	order	sequence in which cuts are made	ro			needs book source	no termbase entry in the shop sense
-180	parallel	toolpath of straight parallel passes (raster)	ro			needs book source	no termbase entry in the shop sense
+176	machine file	file describing the machine kinematics and limits	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+177	plunge	straight axial move of the tool into the material	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+178	constraint	rule that fixes a sketch relation (parallel, tangent, equal)	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+179	order	sequence in which cuts are made	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+180	parallel	toolpath of straight parallel passes (raster)	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
 181	projection	method of placing views (first or third angle)	ro			needs book source	accepted entry has no term in this language
-182	trace	operation that follows a curve with the tool tip	ro			needs book source	no termbase entry in the shop sense
-183	climb milling	milling where the cutter rotation and the feed go the same way (down milling)	ro			needs book source	accepted entry has no term in this language
-184	engagement	how much of the cutter is in contact with the material	ro			needs book source	no termbase entry in the shop sense
-185	lead angle	forward tilt of the tool in multi-axis cutting	ro			needs book source	no termbase entry in the shop sense
-186	nesting	arranging parts on a sheet to save material	ro			needs book source	no termbase entry in the shop sense
-187	overhang	length a tool sticks out of the holder	ro			needs book source	no termbase entry in the shop sense
+182	trace	operation that follows a curve with the tool tip	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+183	climb milling	milling where the cutter rotation and the feed go the same way (down milling)	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+184	engagement	how much of the cutter is in contact with the material	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+185	lead angle	forward tilt of the tool in multi-axis cutting	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+186	nesting	arranging parts on a sheet to save material	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+187	overhang	length a tool sticks out of the holder	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
 188	turret	indexing tool carrier on a lathe	ro			needs book source	accepted entry has no term in this language
 189	electrode	the tool that sparks the shape in EDM	ro			needs book source	accepted entry has no term in this language
 190	clamp	device that presses the work down or together	ro			needs book source	accepted entry has no term in this language
 191	shank	cylindrical part of a cutter that is clamped in the holder	ro			needs book source	accepted entry has no term in this language
 192	tolerance	allowed deviation of the computed path or of a dimension	ro			needs book source	accepted entry has no term in this language
-193	sweep	move a profile along a path to make a solid	ro			needs book source	no termbase entry in the shop sense
-194	extrude	sweep a sketch profile straight to make a solid	ro			needs book source	no termbase entry in the shop sense
+193	sweep	move a profile along a path to make a solid	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+194	extrude	sweep a sketch profile straight to make a solid	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
 195	probe	touch sensor that measures the work or tool	ro	sondă	IATE 1085395	medium	
 196	teeth	cutting edges of a tool, or the teeth of a gear	ro			needs book source	accepted entry has no term in this language
 197	hub	central boss of a wheel or gear mounted on a shaft	ro	butuc	IATE 1154379	high	
 198	shaft	rotating cylindrical machine element	ro			needs book source	accepted entry has no term in this language
-199	tool library	stored list of available tools with their data	ro			needs book source	no termbase entry in the shop sense
-200	trim	cut curves or surfaces back to an intersection	ro			needs book source	no termbase entry in the shop sense
-201	chord	straight segment approximating an arc	ro			needs book source	accepted entry has no term in this language
-202	construction line	helper line not used to build geometry	ro			needs book source	accepted entry has no term in this language
-203	retract	moving the tool away (usually up) after a cut	ro			needs book source	no termbase entry in the shop sense
+199	tool library	stored list of available tools with their data	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+200	trim	cut curves or surfaces back to an intersection	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+201	chord	straight segment approximating an arc	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+202	construction line	helper line not used to build geometry	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+203	retract	moving the tool away (usually up) after a cut	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
 204	sheet metal	parts made by bending flat sheet	ro			needs book source	accepted entry has no term in this language
 205	groove	narrow recess cut around or into a part	ro			needs book source	accepted entry has no term in this language
-206	split	cut one body or face into two	ro			needs book source	no termbase entry in the shop sense
-207	collision	the tool, holder or machine hitting the part, clamps or itself	ro			needs book source	no termbase entry in the shop sense
+206	split	cut one body or face into two	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+207	collision	the tool, holder or machine hitting the part, clamps or itself	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
 208	tooth	cutting edge of a multi-edge tool; also gear tooth	ro			needs book source	accepted entry has no term in this language
-209	helix	spiral entry path that ramps the tool down into the material	ro			needs book source	accepted entry has no term in this language
-210	workholding	everything that holds the work on the machine	ro			needs book source	no termbase entry in the shop sense
+209	helix	spiral entry path that ramps the tool down into the material	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+210	workholding	everything that holds the work on the machine	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
 211	blind	hole or pocket that does not go through	ro			needs book source	no termbase entry in the shop sense
-212	dogbone	small round relief cut into inside corners so square parts fit	ro			needs book source	no termbase entry in the shop sense
-213	gusset	triangular stiffening plate in a corner	ro			needs book source	accepted entry has no term in this language
-214	leader	line from a note to the feature it describes	ro			needs book source	accepted entry has no term in this language
-215	linking	connecting moves between cutting passes	ro			needs book source	no termbase entry in the shop sense
-216	modal	a code that stays active until changed	ro			needs book source	no termbase entry in the shop sense
-217	peck	drilling in steps, backing out to clear chips	ro			needs book source	no termbase entry in the shop sense
-218	pencil	finishing pass that follows inside corners	ro			needs book source	no termbase entry in the shop sense
+212	dogbone	small round relief cut into inside corners so square parts fit	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+213	gusset	triangular stiffening plate in a corner	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+214	leader	line from a note to the feature it describes	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+215	linking	connecting moves between cutting passes	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+216	modal	a code that stays active until changed	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+217	peck	drilling in steps, backing out to clear chips	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+218	pencil	finishing pass that follows inside corners	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
 219	shop	machine shop	ro			needs book source	accepted entry has no term in this language
-220	soft jaws	machinable jaws cut to fit the part	ro			needs book source	no termbase entry in the shop sense
-221	speeds and feeds	the spindle speed and feed rate chosen for a cut	ro			needs book source	no termbase entry in the shop sense
-222	spot drill	short stiff drill used to start a hole at an exact location before drilling	ro			needs book source	no termbase entry in the shop sense
-223	stock to leave	material deliberately left on for a later finishing pass	ro			needs book source	no termbase entry in the shop sense
-224	swarf	multi-axis cut with the side of the tool along a ruled wall	ro			needs book source	no termbase entry in the shop sense
-225	weldment	frame or structure made of welded members	ro			needs book source	accepted entry has no term in this language
+220	soft jaws	machinable jaws cut to fit the part	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+221	speeds and feeds	the spindle speed and feed rate chosen for a cut	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+222	spot drill	short stiff drill used to start a hole at an exact location before drilling	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+223	stock to leave	material deliberately left on for a later finishing pass	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+224	swarf	multi-axis cut with the side of the tool along a ruled wall	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+225	weldment	frame or structure made of welded members	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
 226	kerf	width of material removed by a saw, laser, plasma or wire	ro			needs book source	accepted entry has no term in this language
 227	workshop	the machine shop	ro			needs book source	accepted entry has no term in this language
 228	dowel	precision pin for locating parts	ro			needs book source	accepted entry has no term in this language
-229	tool number	pocket/station number of a tool in the changer or turret	ro			needs book source	no termbase entry in the shop sense
+229	tool number	pocket/station number of a tool in the changer or turret	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
 230	centerline	chain line marking an axis of symmetry	ro			needs book source	accepted entry has no term in this language
 231	coolant	cutting fluid or air that cools and clears chips	ro			needs book source	no termbase entry in the shop sense
-232	overlap	how far a closed cut continues past its start	ro			needs book source	accepted entry has no term in this language
-233	adaptive	roughing strategy that keeps the tool engagement constant	ro			needs book source	no termbase entry in the shop sense
+232	overlap	how far a closed cut continues past its start	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+233	adaptive	roughing strategy that keeps the tool engagement constant	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
 234	cycle	a built-in control routine such as a drilling cycle	ro			needs book source	no termbase entry in the shop sense
 235	milling	cutting with a rotating multi-tooth cutter	ro			needs book source	accepted entry has no term in this language
 236	threading	cutting a screw thread	ro			needs book source	accepted entry has no term in this language
-237	tool axis	direction of the cutter centreline	ro			needs book source	accepted entry has no term in this language
+237	tool axis	direction of the cutter centreline	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
 238	workpiece	the part being machined	ro			needs book source	accepted entry has no term in this language
-239	constrain	add a fixed relation to sketch geometry	ro			needs book source	no termbase entry in the shop sense
-240	thread mill	cutter that makes a thread by helical interpolation	ro			needs book source	no termbase entry in the shop sense
+239	constrain	add a fixed relation to sketch geometry	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+240	thread mill	cutter that makes a thread by helical interpolation	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
 241	ID	inside diameter	ro			needs book source	no termbase entry in the shop sense
-242	pipe	tubular routed body	ro			needs book source	accepted entry has no term in this language
+242	pipe	tubular routed body	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
 243	cutting data	recommended speeds and feeds for a tool and material	ro			needs book source	no termbase entry in the shop sense
-244	start point	where a toolpath begins	ro			needs book source	no termbase entry in the shop sense
+244	start point	where a toolpath begins	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
 245	axial	along the cutter axis (axial depth, stepdown)	ro			needs book source	no termbase entry in the shop sense
-246	ball-nose	end mill with a hemispherical tip, for 3D surfaces	ro			needs book source	no termbase entry in the shop sense
-247	compensation	control-side adjustment for tool radius or length	ro			needs book source	no termbase entry in the shop sense
+246	ball-nose	end mill with a hemispherical tip, for 3D surfaces	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+247	compensation	control-side adjustment for tool radius or length	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
 248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	ro			needs book source	accepted entry has no term in this language
-249	fixed jaw	the jaw of a vise that does not move	ro			needs book source	accepted entry has no term in this language
+249	fixed jaw	the jaw of a vise that does not move	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
 250	spindle speed	rotation speed of the spindle, in revolutions per minute	ro			needs book source	accepted entry has no term in this language
-251	torch	the plasma or flame cutting head	ro			needs book source	no termbase entry in the shop sense
+251	torch	the plasma or flame cutting head	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
 252	dovetail	angled locating form used to grip the work	ro			needs book source	accepted entry has no term in this language
-253	silhouette	outline of the part seen from the tool axis	ro			needs book source	no termbase entry in the shop sense
+253	silhouette	outline of the part seen from the tool axis	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
 254	spindle axis	axis about which the spindle turns	ro			needs book source	no termbase entry in the shop sense
-255	center mark	cross marking the centre of a circle on a drawing	ro			needs book source	no termbase entry in the shop sense
-256	corner relief	extra material removed at inside corners for clearance	ro			needs book source	no termbase entry in the shop sense
-257	cross-drill	drilling across a part's axis	ro			needs book source	no termbase entry in the shop sense
-258	revolve	turn a sketch profile around an axis to make a solid	ro			needs book source	no termbase entry in the shop sense
-259	spiral	path winding out from or into a centre	ro			needs book source	accepted entry has no term in this language
+255	center mark	cross marking the centre of a circle on a drawing	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+256	corner relief	extra material removed at inside corners for clearance	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+257	cross-drill	drilling across a part's axis	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+258	revolve	turn a sketch profile around an axis to make a solid	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+259	spiral	path winding out from or into a centre	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
 260	surface speed	cutting speed at the tool edge, metres or feet per minute	ro			needs book source	no termbase entry in the shop sense
 261	wire EDM	electrical discharge machining with a moving wire electrode	ro			needs book source	accepted entry has no term in this language
-262	callout	note with a symbol or value pointing to a feature	ro			needs book source	no termbase entry in the shop sense
-263	conventional	conventional (up) milling direction	ro			needs book source	no termbase entry in the shop sense
-264	cosmetic thread	thread shown only in drawings, not modelled	ro			needs book source	no termbase entry in the shop sense
+262	callout	note with a symbol or value pointing to a feature	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+263	conventional	conventional (up) milling direction	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+264	cosmetic thread	thread shown only in drawings, not modelled	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
 265	indicator	dial test indicator for aligning the work	ro			needs book source	no termbase entry in the shop sense
-266	insert grade	carbide grade of an insert	ro			needs book source	no termbase entry in the shop sense
-267	lag angle	backward tilt of the tool in multi-axis cutting	ro			needs book source	no termbase entry in the shop sense
-268	live tooling	powered rotating tools on a lathe turret	ro			needs book source	no termbase entry in the shop sense
-269	stay down	linking that keeps the tool at depth between passes	ro			needs book source	no termbase entry in the shop sense
-270	3+2	positional five-axis: tilt, lock, then three-axis cut	ro			needs book source	no termbase entry in the shop sense
-271	chamfer mill	cutter with angled edges for edge breaks and chamfers	ro			needs book source	no termbase entry in the shop sense
-272	multi-axis	machining with more than three axes moving or indexed	ro			needs book source	no termbase entry in the shop sense
+266	insert grade	carbide grade of an insert	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+267	lag angle	backward tilt of the tool in multi-axis cutting	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+268	live tooling	powered rotating tools on a lathe turret	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+269	stay down	linking that keeps the tool at depth between passes	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+270	3+2	positional five-axis: tilt, lock, then three-axis cut	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+271	chamfer mill	cutter with angled edges for edge breaks and chamfers	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+272	multi-axis	machining with more than three axes moving or indexed	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
 273	pitch circle	reference circle of a gear where teeth mesh	ro			needs book source	accepted entry has no term in this language
-274	fixture plate	plate with a grid of holes for mounting clamps and fixtures	ro			needs book source	no termbase entry in the shop sense
-275	flute length	length of the cutting part of a tool	ro			needs book source	accepted entry has no term in this language
-276	fully constrained	sketch whose geometry has no freedom left	ro			needs book source	no termbase entry in the shop sense
-277	raster	parallel back-and-forth toolpath	ro			needs book source	no termbase entry in the shop sense
-278	subplate	plate mounted on the table to carry fixtures	ro			needs book source	no termbase entry in the shop sense
-279	verify	check the cut result against the model	ro			needs book source	no termbase entry in the shop sense
-280	cut-off	parting the part from the bar	ro			needs book source	accepted entry has no term in this language
-281	engrave	cutting shallow text or lines with a pointed tool	ro			needs book source	no termbase entry in the shop sense
-282	mill-turn	machine that both mills and turns	ro			needs book source	no termbase entry in the shop sense
+274	fixture plate	plate with a grid of holes for mounting clamps and fixtures	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+275	flute length	length of the cutting part of a tool	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+276	fully constrained	sketch whose geometry has no freedom left	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+277	raster	parallel back-and-forth toolpath	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+278	subplate	plate mounted on the table to carry fixtures	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+279	verify	check the cut result against the model	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+280	cut-off	parting the part from the bar	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+281	engrave	cutting shallow text or lines with a pointed tool	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+282	mill-turn	machine that both mills and turns	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
 283	minor diameter	smallest diameter of a thread	ro			needs book source	accepted entry has no term in this language
 284	nose radius	corner radius at the tip of a turning insert	ro			needs book source	accepted entry has no term in this language
 285	roughness	measure of fine surface texture (Ra)	ro			needs book source	accepted entry has no term in this language
-286	trochoidal	looping toolpath that keeps engagement low in slots	ro			needs book source	no termbase entry in the shop sense
-287	uncut stock	material still left after the planned cuts	ro			needs book source	no termbase entry in the shop sense
-288	controller	the CNC control unit	ro			needs book source	no termbase entry in the shop sense
-289	cross hole	hole drilled across a cylindrical part	ro			needs book source	accepted entry has no term in this language
+286	trochoidal	looping toolpath that keeps engagement low in slots	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+287	uncut stock	material still left after the planned cuts	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+288	controller	the CNC control unit	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+289	cross hole	hole drilled across a cylindrical part	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
 290	end mill	rotating cutter that cuts with its side and end	ro			needs book source	accepted entry has no term in this language
 291	grooving	cutting narrow recesses on a lathe	ro			needs book source	accepted entry has no term in this language
 292	pinion	the smaller gear of a pair	ro	pinion	IATE 1136309	high	
 293	section view	view of the part cut by a plane	ro			needs book source	accepted entry has no term in this language
-294	unfold	lay a bent sheet metal part flat	ro			needs book source	accepted entry has no term in this language
+294	unfold	lay a bent sheet metal part flat	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
 295	absolute	positions measured from the zero (G90)	ro			needs book source	no termbase entry in the shop sense
-296	bend radius	inside radius of a sheet metal bend	ro			needs book source	accepted entry has no term in this language
+296	bend radius	inside radius of a sheet metal bend	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
 297	boring bar	single-point tool for enlarging and truing a hole	ro			needs book source	accepted entry has no term in this language
-298	corner radius	small radius ground on the corner of an end mill or insert	ro			needs book source	accepted entry has no term in this language
-299	countersink	conical enlargement at a hole mouth for a flat-head screw	ro			needs book source	accepted entry has no term in this language
-300	deburr	removing burrs and sharp edges	ro			needs book source	accepted entry has no term in this language
+298	corner radius	small radius ground on the corner of an end mill or insert	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+300	deburr	removing burrs and sharp edges	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
