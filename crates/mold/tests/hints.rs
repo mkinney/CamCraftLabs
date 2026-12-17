@@ -146,6 +146,41 @@ fn two_gates_meet_between_them() {
             .any(|(f, _)| f.what.contains("behind the") && f.what.contains("meet at 0 deg")),
         "{all}"
     );
+    // Its faces leave out the hole wall, 15 mm away: a click on it does not select the hole.
+    let hole = hole_faces(&part("hole"));
+    for (f, m) in w
+        .iter()
+        .filter(|(f, _)| f.what.contains("where the fronts of two gates meet"))
+    {
+        assert!(!m.faces.is_empty(), "{}", f.what);
+        assert!(
+            !m.faces.iter().any(|x| hole.contains(x)),
+            "{:?} {}",
+            m.faces,
+            f.what
+        );
+    }
+}
+
+#[test]
+fn a_load_face_on_the_hole_does_not_grade_the_two_gate_line() {
+    let s = Settings {
+        gates: vec![[-25.0, 0.0, 2.0], [25.0, 0.0, 2.0]],
+        load_faces: hole_faces(&part("hole")),
+        ..Settings::default()
+    };
+    let c = run("hole", &s);
+    let all = show(&c);
+    let w = of(&c, "MOLD-WELD");
+    let two: Vec<_> = w
+        .iter()
+        .filter(|(f, _)| f.what.contains("where the fronts of two gates meet"))
+        .collect();
+    assert!(!two.is_empty(), "{all}");
+    for (f, _) in two {
+        assert_ne!(f.severity, Severity::WillFail, "{all}");
+        assert!(!f.what.contains("load face"), "{all}");
+    }
 }
 
 #[test]

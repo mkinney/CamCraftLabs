@@ -71,7 +71,13 @@ pub(crate) fn weld(
                 )
             }
         }
-        None if line.iter().any(|m| m.gates) => "where the fronts of two gates meet".into(),
+        None if line.iter().any(|m| m.gates) => {
+            // The line is not by a hole, so a hole's wall reached by the group's far meetings
+            // is not one of its faces: a click must not select it, and a load or show face
+            // on it must not grade this line (CamCraftLabs#592 review).
+            faces.retain(|x| !holes.iter().any(|c| c.faces.contains(x)));
+            "where the fronts of two gates meet".into()
+        }
         // A meeting with no hole and no second gate is left out: on the test parts such
         // meetings came from the steps of the voxel grid at the corners of a box, not from the
         // part (docs/decisions/571-mold-gate-weld-hints.md).
