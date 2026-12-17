@@ -66,8 +66,8 @@ The rules, their texts, sources and limits are in `data/mold/rules.json`, the ru
 | `MOLD-WALL-UNIFORM` | The wall steps from one thickness to another faster than the taper limit: the change happens within less than 3 x the change | taper 3 : 1 |
 | `MOLD-THICK` | A section is much thicker than the nominal wall (a sink and void risk) | wall above nominal / 0.6 (our own choice: the upper end of the Protolabs guide's neighbouring walls 40-60 %, research file section 2.1; not from the cited books) |
 | `MOLD-CORNER` | A sharp inside corner, or an inside radius below the limit | 0.5 x nominal wall, at least 0.8 mm |
-| `MOLD-RIB` | A rib (two opposite flat faces on a common face) is too thick or too tall for the nominal wall | thickness 0.6 x T, height 5 x T |
-| `MOLD-BOSS` | A boss (a round convex cylinder standing on a face) has a wall, from its outside to its core hole, thicker than the limit | 0.6 x T |
+| `MOLD-RIB` | A rib (two opposite flat faces on a common face) is too thick or too tall for the nominal wall; or two neighbouring parallel ribs on one level, whose lengths overlap, stand too close centre to centre (CamCraftLabs#568) | thickness 0.6 x T, height 5 x T; spacing under 2 x T costly, 2 to 3 x T a note (Malloy Fig. 4.33 gives 2-3 x T; which end is costly is our own choice) |
+| `MOLD-BOSS` | A boss (a round convex cylinder standing on a face) has a wall, from its outside to its core hole, thicker than the limit; or a boss joined to a wall or rib (a cylinder at least half round that meets a face along its axis at a sharp inside edge) makes a thick section there: the thickest section of the boss, its hole and the joined faces within its radius plus T of its axis is above the MOLD-THICK limit. The fix offered is a connecting rib of 0.6 x T (the MOLD-RIB thickness); no boss-to-wall distance is given, as the cited books give none (CamCraftLabs#568) | wall 0.6 x T; joint as MOLD-THICK |
 
 ### How the thickness is measured
 
@@ -81,8 +81,8 @@ A wall measure counts where the hit face faces back (the two normals oppose by 0
 ### Limits of the geometry
 
 - One flat parting plane, square to the pull. Side actions and stepped parting lines are not modelled.
-- Rib spacing (ribs too close together) is not checked.
-- A boss merged with a wall or rib is not found as a boss; it can show as MOLD-THICK.
+- Rib spacing is checked between parallel ribs on one level only; the space between a rib and a wall, and the height of the steel between ribs, are not checked.
+- A boss joined to a wall or rib is found when it goes at least half round (our own choice); a less-than-half cylinder on a wall is not a boss, and a thick section there can show as MOLD-THICK.
 - Thickness and draft come from samples: a face smaller than the spacing can be missed.
 
 The SolidCraft features that would lift some of these limits (a stepped or curved parting surface, parting-line and split draft, draft and projected area as numbers, shrinkage as a parameter) and where each is filed: [mold-solidcraft-features.md](mold-solidcraft-features.md) (CamCraftLabs#238).
@@ -105,12 +105,15 @@ The SolidCraft features that would lift some of these limits (a stepped or curve
 
 Each part is made by a SolidCraft command script in `tools/mold-parts/<name>.json`. `tools/mold-parts/make.sh` runs SolidCraft headless (`solidcraft-cli`) on each script and stores the STEP, the reader output and the design under `data/mold/solidcraft/`, as `tools/machinability-parts/make.sh` does for machinability. The nine parts' output is stored, made under SolidCraft 0.58.0 (the version of the mold make lane and of the stored machinability parts), and `AWAITING_OUTPUT` in `crates/mold/tests/solidcraft.rs` is empty, so every CI checks the stored parts against `expected.json`. The STEP files in `data/mold/parts/` stay as the stand-in `tools/mold-parts/make_parts_plain.py` made them (Python standard library, the same shapes); the `parts` and `behaviour` tests read them.
 
+`data/mold/test-parts/` holds five more parts (STEP and reader output) from `tools/mold-parts/make_parts_ribs_bosses.py` (CamCraftLabs#568), test input of `crates/mold/tests/ribs_bosses.rs` and not cases of `expected.json`: the 2 mm plate with two ribs 1 mm thick, 6 high, whose centres are 3 (`ribs_close`), 5 (`ribs_medium`) and 10 mm (`ribs_wide`) apart; and the plate with a wall 2 mm thick along one edge and a boss 10 high that runs into it, solid D8 (`boss_wall_solid`) or D6.4 with a D4 core hole (`boss_wall_cored`).
+
 ## Tests
 
 `cargo test -p mold` runs:
 
 - `parts`: each part gives its expected findings; the parts make every rule fire;
 - `behaviour`: what the pull, the parting plane, the material and the texture change, the `solid.draft` step (its points lie on the finding's faces, its angle, neutral plane and pull), an inside fillet below the limit, the parsing of the options;
+- `ribs_bosses`: rib spacing (costly, note, none) and bosses joined to a wall (found as bosses, no MOLD-THICK; a joint finding only for the thick joint);
 - `cli`, `mcp`: the command, its formats and errors, and the MCP server;
 - `sources`: the rule table holds the ten rules with sources, the material table is whole, every limit is used;
 - `solidcraft`: every part has a script and a SolidCraft output or is listed as awaiting it; the scripts use only known SolidCraft commands; the stored output gives the expected findings; the offered `solid.draft` steps, run through SolidCraft on the `draft` part, leave no MOLD-DRAFT finding.
