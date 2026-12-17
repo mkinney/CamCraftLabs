@@ -62,25 +62,25 @@ rank	term	meaning	language	native_term	source	confidence	note
 60	chip	piece of material removed by the cutting edge	zh-CN			needs book source	not covered by IATE or TERMIUM
 61	blank	pre-cut piece of stock ready for machining	zh-CN			needs book source	not covered by IATE or TERMIUM
 62	air	tool moving at feed in empty space	zh-CN			needs book source	not covered by IATE or TERMIUM
-63	cusp	ridge height left between passes	zh-CN			needs book source	not covered by IATE or TERMIUM
+63	cusp	ridge height left between passes	zh-CN			no source found	book pass: no source found (books for 残留高度, 残余高度; not found)
 64	true	running without wobble; to make concentric	zh-CN			needs book source	not covered by IATE or TERMIUM
 65	facing	cutting a flat surface across the end or top of the work	zh-CN			needs book source	not covered by IATE or TERMIUM
 66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	zh-CN			needs book source	not covered by IATE or TERMIUM
 67	ramp	sloped entry move that lets the tool reach depth gradually	zh-CN			needs book source	not covered by IATE or TERMIUM
 68	datum	reference feature or point that dimensions are measured from	zh-CN			needs book source	not covered by IATE or TERMIUM
 69	gauge	measuring tool or fixed size check	zh-CN			needs book source	not covered by IATE or TERMIUM
-70	land	narrow flat behind a cutting edge	zh-CN			needs book source	not covered by IATE or TERMIUM
+70	land	narrow flat behind a cutting edge	zh-CN			no source found	book pass: no source found (books for 刃带, 棱带; not found; LoC dictionary "land" only in the aviation sense)
 71	lead-in	approach move that brings the tool onto the cut smoothly	zh-CN			needs book source	not covered by IATE or TERMIUM
 72	tap	tool that cuts an internal thread in a drilled hole	zh-CN			needs book source	not covered by IATE or TERMIUM
 73	allowance	material left on a surface for a later operation	zh-CN			needs book source	not covered by IATE or TERMIUM
 74	finishing	final cutting to size with a light cut	zh-CN			needs book source	not covered by IATE or TERMIUM
-75	scallop	ridge left between neighbouring ball-end passes	zh-CN			needs book source	not covered by IATE or TERMIUM
+75	scallop	ridge left between neighbouring ball-end passes	zh-CN			no source found	book pass: no source found (books for 残留高度; not found)
 76	chuck	rotating jawed clamp on a lathe spindle (or drill) that grips the work or tool	zh-CN			needs book source	not covered by IATE or TERMIUM
 77	nest	arrange parts on a sheet to save material	zh-CN			needs book source	not covered by IATE or TERMIUM
 78	pierce	burning the first hole through sheet before a plasma/laser cut starts	zh-CN			needs book source	not covered by IATE or TERMIUM
 79	relief	clearance behind a cutting edge; also a recess	zh-CN			needs book source	not covered by IATE or TERMIUM
 80	stepover	sideways distance between neighbouring passes	zh-CN			needs book source	not covered by IATE or TERMIUM
-81	chip load	material thickness removed by each tooth per revolution	zh-CN			needs book source	not covered by IATE or TERMIUM
+81	chip load	material thickness removed by each tooth per revolution	zh-CN			no source found	book pass: no source found (books and manuals for 每齿进给量, 每齿进给; not found)
 82	wear	small correction entered on the control for tool wear	zh-CN			needs book source	not covered by IATE or TERMIUM
 83	part	one finished piece, modelled or machined	zh-CN			needs book source	not covered by IATE or TERMIUM
 84	frame member	one structural profile in a weldment frame	zh-CN			needs book source	not covered by IATE or TERMIUM
@@ -101,7 +101,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 99	surface	zero-thickness face geometry	zh-CN			needs book source	not covered by IATE or TERMIUM
 100	dwell	pause of the tool at a position (G4)	zh-CN			needs book source	not covered by IATE or TERMIUM
 101	rapids	rapid (G0) positioning moves	zh-CN			needs book source	not covered by IATE or TERMIUM
-102	skin	thin layer left on a floor or wall	zh-CN			needs book source	not covered by IATE or TERMIUM
+102	skin	thin layer left on a floor or wall	zh-CN			no source found	book pass: no source found (books for 表层; only metallurgical surface layer, not a CAM skin)
 103	stepdown	depth cut in one pass (axial depth per layer)	zh-CN			needs book source	not covered by IATE or TERMIUM
 104	stick-out	length the tool projects from the holder	zh-CN			needs book source	not covered by IATE or TERMIUM
 105	path	the toolpath of an operation	zh-CN			needs book source	not covered by IATE or TERMIUM
@@ -126,8 +126,8 @@ rank	term	meaning	language	native_term	source	confidence	note
 124	parting	cutting off the part from the bar on a lathe	zh-CN			needs book source	not covered by IATE or TERMIUM
 125	roughing	fast bulk removal of material, leaving some for finishing	zh-CN			needs book source	not covered by IATE or TERMIUM
 126	title block	box on a drawing with part name, scale, author	zh-CN			needs book source	not covered by IATE or TERMIUM
-127	trunnion	tilting rotary table supported on both sides	zh-CN			needs book source	not covered by IATE or TERMIUM
-128	waterline	toolpath of constant-Z contours around a 3D shape	zh-CN			needs book source	not covered by IATE or TERMIUM
+127	trunnion	tilting rotary table supported on both sides	zh-CN			no source found	book pass: no source found (books for 摇篮, 耳轴; not found in the machine-tool sense)
+128	waterline	toolpath of constant-Z contours around a 3D shape	zh-CN			no source found	book pass: no source found (books for 等高; only the word 等 + 高 in other phrases)
 129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	zh-CN			needs book source	not covered by IATE or TERMIUM
 130	wall	side surface of a part, pocket or boss	zh-CN			needs book source	not covered by IATE or TERMIUM
 131	plate	flat stock or a flat part	zh-CN			needs book source	not covered by IATE or TERMIUM
@@ -186,7 +186,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 184	engagement	how much of the cutter is in contact with the material	zh-CN			needs book source	not covered by IATE or TERMIUM
 185	lead angle	forward tilt of the tool in multi-axis cutting	zh-CN			needs book source	not covered by IATE or TERMIUM
 186	nesting	arranging parts on a sheet to save material	zh-CN			needs book source	not covered by IATE or TERMIUM
-187	overhang	length a tool sticks out of the holder	zh-CN			needs book source	not covered by IATE or TERMIUM
+187	overhang	length a tool sticks out of the holder	zh-CN			no source found	book pass: no source found (books for 悬伸, 伸出长度; only welding wire stick-out)
 188	turret	indexing tool carrier on a lathe	zh-CN			needs book source	not covered by IATE or TERMIUM
 189	electrode	the tool that sparks the shape in EDM	zh-CN			needs book source	not covered by IATE or TERMIUM
 190	clamp	device that presses the work down or together	zh-CN			needs book source	not covered by IATE or TERMIUM
@@ -217,7 +217,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 215	linking	connecting moves between cutting passes	zh-CN			needs book source	not covered by IATE or TERMIUM
 216	modal	a code that stays active until changed	zh-CN			needs book source	not covered by IATE or TERMIUM
 217	peck	drilling in steps, backing out to clear chips	zh-CN			needs book source	not covered by IATE or TERMIUM
-218	pencil	finishing pass that follows inside corners	zh-CN			needs book source	not covered by IATE or TERMIUM
+218	pencil	finishing pass that follows inside corners	zh-CN			no source found	book pass: no source found (books for 清根; only weld back-gouging)
 219	shop	machine shop	zh-CN			needs book source	not covered by IATE or TERMIUM
 220	soft jaws	machinable jaws cut to fit the part	zh-CN			needs book source	not covered by IATE or TERMIUM
 221	speeds and feeds	the spindle speed and feed rate chosen for a cut	zh-CN			needs book source	not covered by IATE or TERMIUM
@@ -265,18 +265,18 @@ rank	term	meaning	language	native_term	source	confidence	note
 263	conventional	conventional (up) milling direction	zh-CN			needs book source	not covered by IATE or TERMIUM
 264	cosmetic thread	thread shown only in drawings, not modelled	zh-CN			needs book source	not covered by IATE or TERMIUM
 265	indicator	dial test indicator for aligning the work	zh-CN			needs book source	not covered by IATE or TERMIUM
-266	insert grade	carbide grade of an insert	zh-CN			needs book source	not covered by IATE or TERMIUM
+266	insert grade	carbide grade of an insert	zh-CN			no source found	book pass: no source found (books for 牌号, 硬质合金; only steel grades)
 267	lag angle	backward tilt of the tool in multi-axis cutting	zh-CN			needs book source	not covered by IATE or TERMIUM
 268	live tooling	powered rotating tools on a lathe turret	zh-CN			needs book source	not covered by IATE or TERMIUM
 269	stay down	linking that keeps the tool at depth between passes	zh-CN			needs book source	not covered by IATE or TERMIUM
-270	3+2	positional five-axis: tilt, lock, then three-axis cut	zh-CN			needs book source	not covered by IATE or TERMIUM
+270	3+2	positional five-axis: tilt, lock, then three-axis cut	zh-CN			no source found	book pass: no source found (books for 五轴, 3+2; not found in the sense)
 271	chamfer mill	cutter with angled edges for edge breaks and chamfers	zh-CN			needs book source	not covered by IATE or TERMIUM
 272	multi-axis	machining with more than three axes moving or indexed	zh-CN			needs book source	not covered by IATE or TERMIUM
 273	pitch circle	reference circle of a gear where teeth mesh	zh-CN			needs book source	not covered by IATE or TERMIUM
 274	fixture plate	plate with a grid of holes for mounting clamps and fixtures	zh-CN			needs book source	not covered by IATE or TERMIUM
 275	flute length	length of the cutting part of a tool	zh-CN			needs book source	not covered by IATE or TERMIUM
 276	fully constrained	sketch whose geometry has no freedom left	zh-CN			needs book source	not covered by IATE or TERMIUM
-277	raster	parallel back-and-forth toolpath	zh-CN			needs book source	not covered by IATE or TERMIUM
+277	raster	parallel back-and-forth toolpath	zh-CN			no source found	book pass: no source found (books for 平行切削, 往复; not found)
 278	subplate	plate mounted on the table to carry fixtures	zh-CN			needs book source	not covered by IATE or TERMIUM
 279	verify	check the cut result against the model	zh-CN			needs book source	not covered by IATE or TERMIUM
 280	cut-off	parting the part from the bar	zh-CN			needs book source	not covered by IATE or TERMIUM
