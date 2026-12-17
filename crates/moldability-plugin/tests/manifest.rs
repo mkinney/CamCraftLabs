@@ -45,7 +45,7 @@ fn the_summary_fits_the_install_dialog() {
     assert!(DESCRIPTION.chars().count() <= 240, "{}", DESCRIPTION.len());
     assert!(!DESCRIPTION.contains('\n'));
     assert!(DESCRIPTION.contains("no network"));
-    assert!(DESCRIPTION.contains("makes no mold"));
+    assert!(DESCRIPTION.contains("make the mold"));
 }
 
 #[test]
@@ -92,24 +92,32 @@ fn only_the_commands_the_code_calls_are_asked_for() {
         .map(|c| c.as_str().unwrap())
         .collect();
     assert_eq!(asked, COMMANDS);
-    // The fixes' solid commands are named by the plan (src/fix.rs, the mold crate's draft step).
+    // The fixes' solid commands are named by the plan (src/fix.rs, the mold crate's draft step);
+    // Make mold's by the script of `mold make` (CamCraftLabs#576).
     let code = crate_file("src/component.rs")
         + &crate_file("src/component/apply.rs")
         + &crate_file("src/fix.rs")
         + &crate_file("src/pick.rs")
-        + &crate_file("../mold/src/draft.rs");
+        + &crate_file("../mold/src/draft.rs")
+        + &crate_file("../mold/src/make_script.rs");
     for c in COMMANDS {
         assert!(
             code.contains(&format!("\"{c}\"")),
             "{c} is asked for but not called"
         );
     }
-    // Only the two fixes change the design (CamCraftLabs#565), and the delete that takes one back.
+    // Only the two fixes (CamCraftLabs#565) and Make mold (the commands of `mold make`'s script,
+    // CamCraftLabs#576) change the design, and the delete that takes one back.
     let changing: Vec<&str> = COMMANDS
         .into_iter()
         .filter(|c| c.starts_with("solid.") || c.starts_with("timeline."))
         .collect();
-    assert_eq!(changing, ["solid.draft", "solid.fillet", "timeline.delete"]);
+    let mut allowed = vec!["solid.fillet", "timeline.delete"];
+    allowed.extend(mold::make_script::COMMANDS);
+    for c in &changing {
+        assert!(allowed.contains(c), "{c} changes the design");
+    }
+    assert_eq!(changing.len(), allowed.len());
     assert_eq!(
         m["runtime"]["permissions"]["command_groups"],
         serde_json::json!(["file"])

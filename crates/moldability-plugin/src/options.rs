@@ -1,6 +1,7 @@
 //! The settings of a check: the fields of the `check` dialog, the same as the options of
 //! `mold check` (docs/mold.md): process, material, pull direction, parting plane, texture and
-//! side actions.
+//! side actions; and the machine that **Make mold** sizes an injection mold for (`mold make
+//! --machine`, CamCraftLabs#576).
 //! The defaults are the CLI's (`mold::Settings::default()`: injection, PP, pull +Z, the parting
 //! plane at the lowest point of the part, no texture, no side action), so the plugin checks as
 //! the CLI does.
@@ -15,11 +16,12 @@ use serde_json::{Map, Value, json};
 pub const PANEL: &str = "moldability";
 
 /// The dialog fields, in the order SolidCraft draws them (it draws optional fields in the order
-/// of their keys, and this crate's JSON keeps keys sorted): material, parting, process, pull,
-/// pull_pick, pull_xyz, side_actions, texture_depth, texture_faces.
-pub const FIELDS: [&str; 9] = [
+/// of their keys, and this crate's JSON keeps keys sorted): machine, material, parting, process,
+/// pull, pull_pick, pull_xyz, side_actions, texture_depth, texture_faces.
+pub const FIELDS: [&str; 10] = [
     "process",
     "material",
+    "machine",
     "pull",
     "pull_pick",
     "pull_xyz",
@@ -143,6 +145,22 @@ pub fn settings(params: &Value) -> Result<Settings, String> {
     Ok(s)
 }
 
+/// The injection machine of the values, for **Make mold**; none when it is not chosen.
+pub fn machine(params: &Value) -> Option<&str> {
+    text(params, "machine")
+}
+
+/// The injection machines of data/mold/machines.json, as `(id, title)`.
+pub fn machines() -> Result<Vec<(String, String)>, String> {
+    let table = mold::data::machines()?;
+    Ok(table
+        .rows
+        .iter()
+        .filter(|(_, r)| r.kind == "machine")
+        .map(|(id, _)| (id.clone(), name_of(&table, id)))
+        .collect())
+}
+
 /// The materials of the dialog: the plastics of injection, then the metals of each casting
 /// process, each once, as `(id, title)`.
 pub fn materials() -> Result<Vec<(String, String)>, String> {
@@ -191,6 +209,14 @@ pub fn check_schema() -> Result<Value, String> {
             json!({"const": pick::XYZ, "title": "Typed x,y,z"}),
         ])
         .collect();
+    let machines: Vec<Value> = [json!({"const": "", "title": "None chosen"})]
+        .into_iter()
+        .chain(
+            machines()?
+                .into_iter()
+                .map(|(id, title)| json!({"const": id, "title": title})),
+        )
+        .collect();
     let mut props = Map::new();
     props.insert(
         "process".into(),
@@ -221,6 +247,11 @@ pub fn check_schema() -> Result<Value, String> {
         "parting".into(),
         json!({"type": "number", "title": "Parting plane height along the pull (-1 = lowest point of the part)",
                "default": PARTING_LOWEST, "unit": "mm", "x-solidcraft-section": "Parting plane"}),
+    );
+    props.insert(
+        "machine".into(),
+        json!({"type": "string", "title": "Injection machine (Make mold sizes the mold for it)",
+               "default": "", "oneOf": machines, "x-solidcraft-section": "Mold"}),
     );
     props.insert(
         "side_actions".into(),
