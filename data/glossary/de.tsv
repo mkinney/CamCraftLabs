@@ -33,7 +33,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 31	pitch	distance between neighbouring thread crests or teeth	de	Teilung	IATE 1136355	high	
 32	table	machine table the work is mounted on (also a data table or plasma table)	de	Maschinentisch	IATE 1627345	high	
 33	nose	tip of a turning insert or of a ball/bull cutter	de			needs book source	no termbase entry in the shop sense
-34	condition	EDM: stored set of generator settings for a cut (also: a rule condition)	de			needs book source	no termbase entry in the shop sense
+34	condition	EDM: stored set of generator settings for a cut (also: a rule condition)	de			no source found	book pass: no source found (CIRP EDM sections and lang-de for Erodierparameter, Generatorparameter; nothing)
 35	draft	small taper given to walls so a moulded or cast part releases from the mould	de	Formschraege	IATE 1426819	high	also: Aushebeschraege (IATE 1397709, high)
 36	lead	lead-in or lead-out move; in threading, axial advance per revolution	de			needs book source	no termbase entry in the shop sense
 37	work offset	stored zero point of the work on the machine (G54 and others)	de			needs book source	no termbase entry in the shop sense
@@ -44,7 +44,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 42	rest	material left by an earlier tool (as in rest machining)	de			needs book source	no termbase entry in the shop sense
 43	travel	how far an axis can move	de			needs book source	no termbase entry in the shop sense
 44	pocket	closed recess cut down into a face; also the operation that clears it	de			needs book source	no termbase entry in the shop sense
-45	roll	rolling the tool around a corner; also roll rotation of the view or a ball	de			needs book source	no termbase entry in the shop sense
+45	roll	rolling the tool around a corner; also roll rotation of the view or a ball	de			no source found	book pass: no source found (lang-de for Abrollen; only bearing/lapping sense, no tool-roll or view-roll sense)
 46	spline	smooth curve through control points; also a toothed shaft	de			needs book source	accepted entry has no term in this language
 47	taper	conical shape or spindle/holder cone; in wire EDM, the tilt of the wire	de	Kegel	IATE 1629251	medium	also: Aufnahmekegel (IATE 1629257, medium)
 48	rapid	fastest non-cutting move (G0)	de			needs book source	no termbase entry in the shop sense
@@ -77,7 +77,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 75	scallop	ridge left between neighbouring ball-end passes	de			needs book source	no termbase entry in the shop sense
 76	chuck	rotating jawed clamp on a lathe spindle (or drill) that grips the work or tool	de	Futter	IATE 1629196	medium	
 77	nest	arrange parts on a sheet to save material	de			needs book source	no termbase entry in the shop sense
-78	pierce	burning the first hole through sheet before a plasma/laser cut starts	de			needs book source	no termbase entry in the shop sense
+78	pierce	burning the first hole through sheet before a plasma/laser cut starts	de			no source found	book pass: no source found (core books for Anstechen, Einstechloch; only Einstechtiefe (milling plunge depth))
 79	relief	clearance behind a cutting edge; also a recess	de	Hinterschliff	IATE 1627433	high	
 80	stepover	sideways distance between neighbouring passes	de			needs book source	no termbase entry in the shop sense
 81	chip load	material thickness removed by each tooth per revolution	de			needs book source	no termbase entry in the shop sense
@@ -94,14 +94,14 @@ rank	term	meaning	language	native_term	source	confidence	note
 92	skim	light finishing pass in wire EDM	de			needs book source	no termbase entry in the shop sense
 93	profile	outline of a part or the operation that cuts along that outline	de			needs book source	no termbase entry in the shop sense
 94	cut	one cutting action or the material removed by it	de	Schnitt	IATE 1629481	medium	
-95	gouge	the tool cutting into the part where it should not	de			needs book source	no termbase entry in the shop sense
+95	gouge	the tool cutting into the part where it should not	de			no source found	book pass: no source found (CIRP dicts and lang-de for Konturverletzung, Überschneidung; nothing in tool-gouge sense)
 96	lead-out	exit move that takes the tool off the cut smoothly	de			needs book source	no termbase entry in the shop sense
-97	neck	reduced diameter behind the cutting part of a tool	de			needs book source	no termbase entry in the shop sense
+97	neck	reduced diameter behind the cutting part of a tool	de			no source found	book pass: no source found (CIRP dicts, lang-de for Hals, Freischliff, verjüngter Schaft; no cutter-neck sense)
 98	plane	flat infinite reference surface	de	Ebene	IATE 1406027	medium	
 99	surface	zero-thickness face geometry	de			needs book source	accepted entry has no term in this language
 100	dwell	pause of the tool at a position (G4)	de	Verweilzeit	IATE 1756191	high	
 101	rapids	rapid (G0) positioning moves	de			needs book source	no termbase entry in the shop sense
-102	skin	thin layer left on a floor or wall	de			needs book source	no termbase entry in the shop sense
+102	skin	thin layer left on a floor or wall	de			no source found	book pass: no source found (lang-de for Gusshaut, Restwand; only casting skin, not a thin CAM layer)
 103	stepdown	depth cut in one pass (axial depth per layer)	de			needs book source	no termbase entry in the shop sense
 104	stick-out	length the tool projects from the holder	de			needs book source	no termbase entry in the shop sense
 105	path	the toolpath of an operation	de			needs book source	no termbase entry in the shop sense
@@ -127,12 +127,12 @@ rank	term	meaning	language	native_term	source	confidence	note
 125	roughing	fast bulk removal of material, leaving some for finishing	de	schruppen	IATE 1558432	high	
 126	title block	box on a drawing with part name, scale, author	de			needs book source	accepted entry has no term in this language
 127	trunnion	tilting rotary table supported on both sides	de			needs book source	no termbase entry in the shop sense
-128	waterline	toolpath of constant-Z contours around a 3D shape	de			needs book source	no termbase entry in the shop sense
+128	waterline	toolpath of constant-Z contours around a 3D shape	de			no source found	book pass: no source found (lang-de for Z-konstant, Höhenschicht, Wasserlinie; only drawing contour lines (Höhenlinie))
 129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	de	Arbeitsspindel	IATE 1628672	medium	
 130	wall	side surface of a part, pocket or boss	de	Wand	IATE 1629086	medium	
 131	plate	flat stock or a flat part	de			needs book source	no termbase entry in the shop sense
 132	slot	narrow straight or curved groove as wide as (or a little wider than) the tool	de	Schlitz	IATE 950729	high	
-133	boundary	limit curve that restricts where a toolpath cuts	de			needs book source	no termbase entry in the shop sense
+133	boundary	limit curve that restricts where a toolpath cuts	de			no source found	book pass: no source found (core books for Begrenzung; no toolpath boundary sense)
 134	bull nose	end mill with flat bottom and radiused corners	de			needs book source	no termbase entry in the shop sense
 135	climb	climb (down) milling direction	de			needs book source	no termbase entry in the shop sense
 136	gauge length	tool length measured from the spindle gauge line	de			needs book source	no termbase entry in the shop sense
@@ -142,7 +142,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 140	thread	helical ridge of a screw or the cut that makes it	de	Gewinde	IATE 1628893	medium	
 141	outline	outer boundary curve of a shape	de			needs book source	no termbase entry in the shop sense
 142	boring	enlarging a hole with a single-point tool	de	Ausbohren	IATE 1627085	high	
-143	containment	boundary that keeps the toolpath inside a region	de			needs book source	no termbase entry in the shop sense
+143	containment	boundary that keeps the toolpath inside a region	de			no source found	book pass: no source found (lang-de for Begrenzungskontur, Bearbeitungsbereich; nothing in toolpath sense)
 144	core	mould half forming the inside shape	de			needs book source	no termbase entry in the shop sense
 145	hatch	pattern of lines filling a cut area	de			needs book source	accepted entry has no term in this language
 146	optional stop	program stop active only when switched on (M1)	de	wahlweiser Halt	IATE 1756200	high	
@@ -169,7 +169,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 167	limits	maximum travel of the machine axes	de			needs book source	no termbase entry in the shop sense
 168	bend	curved fold in sheet metal	de			needs book source	no termbase entry in the shop sense
 169	toolpath	the computed path the tool centre or tip follows	de			needs book source	accepted entry has no term in this language
-170	job	a set of setups and operations for one part	de			needs book source	no termbase entry in the shop sense
+170	job	a set of setups and operations for one part	de			no source found	book pass: no source found (core books for Auftrag, Fertigungsauftrag; only coating/order sense found)
 171	rotary	rotary axis or table that turns the work	de			needs book source	no termbase entry in the shop sense
 172	assembly	design made of several placed parts	de			needs book source	no termbase entry in the shop sense
 173	op	short for operation	de			needs book source	no termbase entry in the shop sense
@@ -179,9 +179,9 @@ rank	term	meaning	language	native_term	source	confidence	note
 177	plunge	straight axial move of the tool into the material	de			needs book source	no termbase entry in the shop sense
 178	constraint	rule that fixes a sketch relation (parallel, tangent, equal)	de			needs book source	no termbase entry in the shop sense
 179	order	sequence in which cuts are made	de			needs book source	no termbase entry in the shop sense
-180	parallel	toolpath of straight parallel passes (raster)	de			needs book source	no termbase entry in the shop sense
+180	parallel	toolpath of straight parallel passes (raster)	de			no source found	book pass: no source found (core books for Zeilenfräsen, parallele Bahnen; nothing)
 181	projection	method of placing views (first or third angle)	de	Projektion	IATE 1356071	medium	
-182	trace	operation that follows a curve with the tool tip	de			needs book source	no termbase entry in the shop sense
+182	trace	operation that follows a curve with the tool tip	de			no source found	book pass: no source found (core books for Nachfahren; only Gravieren (different op))
 183	climb milling	milling where the cutter rotation and the feed go the same way (down milling)	de	Gleichlauffräsen	IATE 1627541	high	
 184	engagement	how much of the cutter is in contact with the material	de			needs book source	no termbase entry in the shop sense
 185	lead angle	forward tilt of the tool in multi-axis cutting	de			needs book source	no termbase entry in the shop sense
@@ -198,7 +198,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 196	teeth	cutting edges of a tool, or the teeth of a gear	de	Verzahnung	IATE 1136375	high	
 197	hub	central boss of a wheel or gear mounted on a shaft	de	Nabe	IATE 1154379	high	
 198	shaft	rotating cylindrical machine element	de	Welle	IATE 1356348	medium	
-199	tool library	stored list of available tools with their data	de			needs book source	no termbase entry in the shop sense
+199	tool library	stored list of available tools with their data	de			no source found	book pass: no source found (core books and CIRP dicts for Werkzeugbibliothek, Werkzeugdatenbank, Werkzeugdatei; nothing)
 200	trim	cut curves or surfaces back to an intersection	de			needs book source	no termbase entry in the shop sense
 201	chord	straight segment approximating an arc	de	Sehne	IATE 1346497	low	
 202	construction line	helper line not used to build geometry	de			needs book source	accepted entry has no term in this language
@@ -211,19 +211,19 @@ rank	term	meaning	language	native_term	source	confidence	note
 209	helix	spiral entry path that ramps the tool down into the material	de	Schraubenlinie	IATE 1136323	high	
 210	workholding	everything that holds the work on the machine	de			needs book source	no termbase entry in the shop sense
 211	blind	hole or pocket that does not go through	de			needs book source	no termbase entry in the shop sense
-212	dogbone	small round relief cut into inside corners so square parts fit	de			needs book source	no termbase entry in the shop sense
+212	dogbone	small round relief cut into inside corners so square parts fit	de			no source found	book pass: no source found (core books for Dogbone, Eckenfreistich; only Freistich (turning relief groove, different))
 213	gusset	triangular stiffening plate in a corner	de			needs book source	accepted entry has no term in this language
 214	leader	line from a note to the feature it describes	de			needs book source	accepted entry has no term in this language
-215	linking	connecting moves between cutting passes	de			needs book source	no termbase entry in the shop sense
+215	linking	connecting moves between cutting passes	de			no source found	book pass: no source found (core books for Verbindungsweg, Leerweg; only generic Leerweg (see rank 12, low))
 216	modal	a code that stays active until changed	de			needs book source	no termbase entry in the shop sense
 217	peck	drilling in steps, backing out to clear chips	de			needs book source	no termbase entry in the shop sense
-218	pencil	finishing pass that follows inside corners	de			needs book source	no termbase entry in the shop sense
+218	pencil	finishing pass that follows inside corners	de			no source found	book pass: no source found (core books for Bleistiftfräsen, Eckenrestbearbeitung; nothing)
 219	shop	machine shop	de	Werkstatt	IATE 1421849	medium	
 220	soft jaws	machinable jaws cut to fit the part	de			needs book source	no termbase entry in the shop sense
 221	speeds and feeds	the spindle speed and feed rate chosen for a cut	de			needs book source	no termbase entry in the shop sense
 222	spot drill	short stiff drill used to start a hole at an exact location before drilling	de			needs book source	no termbase entry in the shop sense
 223	stock to leave	material deliberately left on for a later finishing pass	de			needs book source	no termbase entry in the shop sense
-224	swarf	multi-axis cut with the side of the tool along a ruled wall	de			needs book source	no termbase entry in the shop sense
+224	swarf	multi-axis cut with the side of the tool along a ruled wall	de			no source found	book pass: no source found (core books for Flankenfräsen, Mantelfräsen; only Wälzfräsen (gear hobbing, different))
 225	weldment	frame or structure made of welded members	de	geschweisstes werkstueck	IATE 1432418	high	
 226	kerf	width of material removed by a saw, laser, plasma or wire	de	Schneidfuge	IATE 1433339	high	
 227	workshop	the machine shop	de	Werkstatt	IATE 56338	medium	
@@ -232,13 +232,13 @@ rank	term	meaning	language	native_term	source	confidence	note
 230	centerline	chain line marking an axis of symmetry	de	Mittellinie	IATE 776070	low	
 231	coolant	cutting fluid or air that cools and clears chips	de			needs book source	no termbase entry in the shop sense
 232	overlap	how far a closed cut continues past its start	de	Ueberlappung	IATE 1405353	high	
-233	adaptive	roughing strategy that keeps the tool engagement constant	de			needs book source	no termbase entry in the shop sense
+233	adaptive	roughing strategy that keeps the tool engagement constant	de			no source found	book pass: no source found (Kief only for Adaptive Control (machine control), not the roughing strategy)
 234	cycle	a built-in control routine such as a drilling cycle	de			needs book source	no termbase entry in the shop sense
 235	milling	cutting with a rotating multi-tooth cutter	de	Fraesen	IATE 1212008	high	
 236	threading	cutting a screw thread	de			needs book source	accepted entry has no term in this language
 237	tool axis	direction of the cutter centreline	de			needs book source	accepted entry has no term in this language
 238	workpiece	the part being machined	de	Werkstück	IATE 1618187	high	
-239	constrain	add a fixed relation to sketch geometry	de			needs book source	no termbase entry in the shop sense
+239	constrain	add a fixed relation to sketch geometry	de			no source found	book pass: no source found (core books for bestimmen, bemaßen; only generic verbs)
 240	thread mill	cutter that makes a thread by helical interpolation	de			needs book source	no termbase entry in the shop sense
 241	ID	inside diameter	de			needs book source	no termbase entry in the shop sense
 242	pipe	tubular routed body	de	Rohr	IATE 1209964	high	
@@ -248,11 +248,11 @@ rank	term	meaning	language	native_term	source	confidence	note
 246	ball-nose	end mill with a hemispherical tip, for 3D surfaces	de			needs book source	no termbase entry in the shop sense
 247	compensation	control-side adjustment for tool radius or length	de			needs book source	no termbase entry in the shop sense
 248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	de			needs book source	accepted entry has no term in this language
-249	fixed jaw	the jaw of a vise that does not move	de			needs book source	accepted entry has no term in this language
+249	fixed jaw	the jaw of a vise that does not move	de			no source found	book pass: no source found (core books for feste Backe, Festbacke; nothing)
 250	spindle speed	rotation speed of the spindle, in revolutions per minute	de	Spindeldrehzahl	IATE 1629073	medium	
 251	torch	the plasma or flame cutting head	de			needs book source	no termbase entry in the shop sense
 252	dovetail	angled locating form used to grip the work	de	Schwalbenschwanz	IATE 1626269	high	
-253	silhouette	outline of the part seen from the tool axis	de			needs book source	no termbase entry in the shop sense
+253	silhouette	outline of the part seen from the tool axis	de			no source found	book pass: no source found (core books for Silhouette, Umriss; only generic outline)
 254	spindle axis	axis about which the spindle turns	de			needs book source	no termbase entry in the shop sense
 255	center mark	cross marking the centre of a circle on a drawing	de			needs book source	no termbase entry in the shop sense
 256	corner relief	extra material removed at inside corners for clearance	de			needs book source	no termbase entry in the shop sense
@@ -266,10 +266,10 @@ rank	term	meaning	language	native_term	source	confidence	note
 264	cosmetic thread	thread shown only in drawings, not modelled	de			needs book source	no termbase entry in the shop sense
 265	indicator	dial test indicator for aligning the work	de			needs book source	no termbase entry in the shop sense
 266	insert grade	carbide grade of an insert	de			needs book source	no termbase entry in the shop sense
-267	lag angle	backward tilt of the tool in multi-axis cutting	de			needs book source	no termbase entry in the shop sense
+267	lag angle	backward tilt of the tool in multi-axis cutting	de			no source found	book pass: no source found (core books for Nachlaufwinkel, Stechwinkel; nothing)
 268	live tooling	powered rotating tools on a lathe turret	de			needs book source	no termbase entry in the shop sense
-269	stay down	linking that keeps the tool at depth between passes	de			needs book source	no termbase entry in the shop sense
-270	3+2	positional five-axis: tilt, lock, then three-axis cut	de			needs book source	no termbase entry in the shop sense
+269	stay down	linking that keeps the tool at depth between passes	de			no source found	book pass: no source found (core books for ohne Abheben, auf Tiefe; only drilling cycle wording)
+270	3+2	positional five-axis: tilt, lock, then three-axis cut	de			no source found	book pass: no source found (core books for 3+2, Anstellbearbeitung; nothing)
 271	chamfer mill	cutter with angled edges for edge breaks and chamfers	de			needs book source	no termbase entry in the shop sense
 272	multi-axis	machining with more than three axes moving or indexed	de			needs book source	no termbase entry in the shop sense
 273	pitch circle	reference circle of a gear where teeth mesh	de	Teilkreis	IATE 951646	high	
@@ -277,7 +277,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 275	flute length	length of the cutting part of a tool	de	Span-Nutlänge	IATE 1627239	high	
 276	fully constrained	sketch whose geometry has no freedom left	de			needs book source	no termbase entry in the shop sense
 277	raster	parallel back-and-forth toolpath	de			needs book source	no termbase entry in the shop sense
-278	subplate	plate mounted on the table to carry fixtures	de			needs book source	no termbase entry in the shop sense
+278	subplate	plate mounted on the table to carry fixtures	de			no source found	book pass: no source found (core books for Grundplatte, Zwischenplatte; only a workpiece named Grundplatte)
 279	verify	check the cut result against the model	de			needs book source	no termbase entry in the shop sense
 280	cut-off	parting the part from the bar	de	trennen	IATE 1421694	medium	
 281	engrave	cutting shallow text or lines with a pointed tool	de			needs book source	no termbase entry in the shop sense

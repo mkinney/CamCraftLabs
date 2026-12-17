@@ -13,6 +13,7 @@ SOURCE = re.compile(r'^([A-Z0-9][A-Z0-9-]*) (p\. \d+|pp\. \d+-\d+|PDF p\. \d+|p\
 CONF = {'high', 'medium', 'low'}
 KINDS = {'dictionary', 'book', 'manual', 'regulation'}
 CATALOGS = ('-solidcraft.tsv', '-camcraft.tsv')
+SPLIT_AT = 390
 BAD = re.compile(r'/Users/|/home/|~/|@|https?://')
 
 
@@ -78,8 +79,15 @@ def main(review, out, langs):
                 'technical dictionaries, native shop books, machine manuals and the EU Machinery Regulation '
                 '(ids in book-sources.tsv) for the shop sense; one native term and a page per row, no book text copied.')
         head = 'rank\tterm\tmeaning\tlanguage\tnative_term\tsource\tconfidence\tnote'
-        with open(os.path.join(out, lg + '-books.tsv'), 'w', encoding='utf-8') as fh:
-            fh.write('\n'.join([prov, head] + ['\t'.join(map(str, r)) for r in rows]) + '\n')
+        # files stay under 400 lines: a long language is split at rank 150 into -books and -books-2
+        parts = [rows] if len(rows) <= SPLIT_AT else [[r for r in rows if r[0] <= 150], [r for r in rows if r[0] > 150]]
+        second = os.path.join(out, lg + '-books-2.tsv')
+        if len(parts) == 1 and os.path.exists(second):
+            os.remove(second)
+        for name, part in zip((lg + '-books.tsv', lg + '-books-2.tsv'), parts):
+            assert len(part) <= SPLIT_AT, (name, len(part))
+            with open(os.path.join(out, name), 'w', encoding='utf-8') as fh:
+                fh.write('\n'.join([prov, head] + ['\t'.join(map(str, r)) for r in part]) + '\n')
         mark_no_source(review, out, lg, {r[1] for r in rows})
         print(f'{lg}: {len(rows)} rows, {len({r[1] for r in rows})} terms')
     prov = ('# provenance: shop-term glossary (CamCraftLabs#593), the books, dictionaries, manuals and regulation '

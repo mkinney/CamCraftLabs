@@ -1,5 +1,20 @@
 # provenance: shop-term glossary (CamCraftLabs#593), the books, dictionaries, manuals and regulation cited by the book pass (<lang>-books.tsv); citations only.
 id	sha8	kind	language	citation
+DE-BRECHER-2017	90e89fe0	book	de	Christian Brecher, Manfred Weck, Werkzeugmaschinen Fertigungssysteme: Konstruktion, Berechnung und messtechnische Beurteilung, Band 2, 2017
+DE-DIETRICH-2020	eda4b94e	book	de	Jochen Dietrich, Arndt Richter, Praxis der Zerspantechnik: Verfahren, Prozesse, Werkzeuge, 13. überarbeitete und ergänzte Auflage, Springer Vieweg, 2020
+DE-FACHKUNDE-2014	4c0ef4ab	book	de	Fachkunde Metall (Autorenkollektiv), Verlag Europa-Lehrmittel, Nourney, Vollmer GmbH & Co. KG, 2014
+DE-FOERSTER-2018	1638f158	book	de	Ralf Förster, Anna Förster, Einführung in die Fertigungstechnik: Lehrbuch für Studenten ohne Vorpraktikum, Springer Vieweg, 2018
+DE-FRITZ-2018	8b648c5e	book	de	Alfred Herbert Fritz (Hrsg.), Fertigungstechnik, 12., neu bearbeitete und ergänzte Auflage, Springer Vieweg, 2018
+DE-HOISCHEN-2014	a55d2c3b	book	de	Hans Hoischen (begr.), Andreas Fritz (Hrsg.), Technisches Zeichnen: Grundlagen, Normen, Beispiele, Darstellende Geometrie, 34., überarbeitete und erweiterte Auflage, 2014
+DE-JUNK-2022	27e458b0	book	de	Stefan Junk, Onshape – kurz und bündig: Einstieg in 3D-Druck und CNC-Biegen, 4., aktualisierte und erweiterte Auflage, Springer Vieweg, 2022
+DE-KIEF-2013	9a62dc99	book	de	Hans B. Kief, Helmut A. Roschiwal (Hrsg.), CNC-Handbuch 2013/2014, Carl Hanser Verlag München, 2013
+DE-KURZ-2017	06240e8e	book	de	Ulrich Kurz, Herbert Wittel, Konstruktives Zeichnen Maschinenbau: Technisches Zeichnen, Normung, CAD-Projektaufgaben, 2017
+DE-LABISCH-2014	24246238	book	de	Susanna Labisch, Christian Weber, Technisches Zeichnen: Selbstständig lernen und effektiv üben, 4., überarbeitete und erweiterte Auflage, 2014
+DE-RATTAT-2020	6c1a5d68	book	de	Christian Rattat, CNC-Fräsen für Maker und Modellbauer: Grundlagen – Technik – Praxis, 2., aktualisierte Auflage, dpunkt.verlag, 2020
+DE-SCHOENHERR-2002	09099f10	book	de	Herbert Schönherr, Spanende Fertigung, Oldenbourg Wissenschaftsverlag, 2002
+DPE-I-2019	9bff5779	dictionary	en-de-it	CIRP (Ed.), Dictionary of Production Engineering I – Metal Forming / Wörterbuch der Fertigungstechnik I – Umformtechnik / Dizionario di Ingegneria della Produzione I – Formatura dei Metalli, Trilingual Edition, Springer, 2019
+DPE-II-2020	67ba2e98	dictionary	en-de-it	CIRP (Ed.), Dictionary of Production Engineering II – Material Removal Processes / Wörterbuch der Fertigungstechnik II – Trennende Verfahren / Dizionario di Ingegneria della Produzione II, Trilingual Edition, Springer-Verlag GmbH Deutschland (Springer Vieweg), 2020
+DPE-IV-2020	e2ae4eb6	dictionary	en-de-it	CIRP (Ed.), Dictionary of Production Engineering IV – Assembly / Wörterbuch der Fertigungstechnik IV – Montage / Dizionario di Ingegneria della Produzione IV – Assemblaggio, Trilingual Edition, Springer, 2020
 ES-ALONSO-ND	e7c1df12	book	es	José Manuel Alonso (name as printed on the cover page), Técnicas de Mecanizado, no publisher or year visible in the scan
 ES-APUNTES-1998	15e11f54	book	es	Academia de Dibujo Técnico, Apuntes de dibujo técnico I, Instituto Politécnico Nacional, México, 1998 (14th reprint 2007)
 ES-BESA-2016	8ec38126	book	es	Antonio J. Besa Gonzálvez, Francisco J. Valero Chuliá, Diseño de máquinas, primera edición, Editorial Universitat Politècnica de València, 2016
@@ -21,6 +36,7 @@ ES-SALUENA-2000	cf9e6a38	book	es	Xavier Salueña Berna, Amelia Nápoles Alberro,
 ES-TOVAR-2009	1139503b	book	es	Alejandro Plaza Tovar, Apuntes de desarrollo de productos mecánicos: mecánica, elementos de máquinas, lulu.com, 2009
 EURLEX-2023-1230-RO	-	regulation	ro	Regulation (EU) 2023/1230 of the European Parliament and of the Council on machinery, OJ L 165, 29.6.2023, RO version
 EUROTRANS-WKE4-1987	6589e46b	dictionary	de,es,fr,en,it,nl,sv,fi	EUROTRANS (Europäisches Komitee der Fachverbände der Hersteller von Getrieben und Antriebselementen), Wörterbuch der Kraftübertragungselemente, Band 4: Zahnradfertigung und -kontrolle / Diccionario de elementos de transmisión, Tomo 4: Fabricación de engranajes y verificación, Springer, Berlin Heidelberg New York, 1987
+HAAS-DE-MILL-2023	-	manual	de	Haas Automation, Bedienerhandbuch Fräse, 2023
 HAAS-ES-LATHE-2023	-	manual	es	Haas Automation, Manual del operador del torno, 2023
 HAAS-ES-MILL-2023	-	manual	es	Haas Automation, Manual del operador de la fresadora, 2023
 RO-BELCIN-2011	4c3eb174	book	ro	Ovidiu Belcin, Corina Bîrleanu, Marius Pustan, Organe de mașini. Elemente constructive în proiectare, Risoprint, Cluj-Napoca, 2011
@@ -30,3 +46,6 @@ RO-NEGOMIREANU-1984	8cb0a3db	book	ro	Ilie Negomireanu, Noțiuni introductive de 
 RO-NEGOMIREANU-1990	d42a9860	book	ro	Ilie Negomireanu, Noțiuni introductive de desen tehnic, manual experimental pentru clasele a VI-a, a VII-a și a VIII-a, Editura Didactică și Pedagogică, București (year 1990 from the library record)
 RO-ORGANE-1973	9968d21c	book	ro	Organe de mașini, manual pentru licee de specialitate anul III și școli de maiștri, Editura Didactică și Pedagogică, București (year 1973 from the library record; authors not legible in the scan)
 RO-VOICU-1989	d4be7308	book	ro	M. Voicu, P. Szel, R. Ghilezan, Utilajul și tehnologia prelucrărilor prin așchiere, manual pentru clasa a XII-a, licee industriale, Editura Didactică și Pedagogică, București, 1989 (reprint of the 1980 edition)
+ROUTLEDGE-EN-DE-2004	8299f7b2	dictionary	en-de	Langenscheidt Routledge German Technical Dictionary / Wörterbuch für Technik Englisch, 2nd Edition, Volume Two English-German, Routledge, 2004
+WFT-2-2004	64feaf08	dictionary	de-en-fr	CIRP (Hrsg.), Wörterbuch der Fertigungstechnik Bd. 2 Trennende Verfahren / Dictionary of Production Engineering Vol. 2 Material Removal Processes / Dictionnaire des Techniques de Production Mécanique Vol. 2, 1. Auflage, Springer-Verlag Berlin Heidelberg, 2004
+WFT-3-2004	3e1e12ea	dictionary	de-en-fr	CIRP (Hrsg.), Wörterbuch der Fertigungstechnik Bd. 3 Produktionssysteme / Dictionary of Production Engineering Vol. 3 Manufacturing Systems / Dictionnaire des Techniques de Production Mécanique Vol. 3 Systèmes de Production, 1. Auflage, Springer-Verlag Berlin Heidelberg, 2004

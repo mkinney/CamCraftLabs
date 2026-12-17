@@ -14,7 +14,7 @@ CATALOG_FILES = ['ja-solidcraft.tsv', 'zh-CN-solidcraft.tsv', 'ar-solidcraft.tsv
 CATALOG_SOURCE = {'solidcraft': re.compile(r'^SolidCraft assets/locales/[a-z]+\.json@[0-9a-f]{7,12} \S.*$'),
                   'camcraft': re.compile(r'^CamCraft assets/i18n/zh-CN\.toml@[0-9a-f]{7,12} '
                                          r'(line \d+|term list \(lines \d+-\d+\))$')}
-BOOK_FILE = re.compile(r'^([a-zA-Z-]+)-books\.tsv$')
+BOOK_FILE = re.compile(r'^([a-zA-Z]+(?:-CN)?)-books(?:-2)?\.tsv$')
 BOOK_SOURCE = re.compile(r'^([A-Z0-9][A-Z0-9-]*) (p\. \d+|pp\. \d+-\d+|PDF p\. \d+|p\. L 165/\d+)$')
 PARTIAL = {'solidcraft': {'de', 'ko'}, 'camcraft': set()}  # partial catalogs: at most medium
 
