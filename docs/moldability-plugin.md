@@ -30,6 +30,17 @@ The decisions: [decisions/371-moldability-plugin.md](decisions/371-moldability-p
   is deleted when a targeted finding is still there or a new one appears
   ([decisions/565-moldability-fix.md](decisions/565-moldability-fix.md)). A fix that is kept
   records the changed design as the checked one, so the panel is not out of date after it.
+- **Make mold** (entry `make-mold`, a job; CamCraftLabs#576) runs the plan of
+  [`mold make`](mold.md) (`mold::make::make`, the same function the CLI calls) on a design of one
+  body with the saved settings and the injection machine chosen in the dialog (`machine`, section
+  Mold; there is no default machine, as in the CLI; a gravity process takes none). The panel shows
+  the part check with the mold's findings after it (MOLD-SHOT, MOLD-CLAMP, MOLD-FLOW, MOLD-SIZE, or
+  the casting feed checks). A fit finding that will fail refuses the mold with its text and
+  nothing is changed; otherwise the commands of the CLI's script (without the offered draft) run
+  in one undo step: the part scaled by its shrinkage, the block, the cuts, and the split at the
+  parting plane. A command that fails takes back what the call made. After the mold is made the
+  listener marks the check out of date; an undo gives it back
+  ([decisions/576-make-mold-action.md](decisions/576-make-mold-action.md)).
 - After each design change the listener (entry `changed`) compares the design's shape with the
   checked one and the panel says when the check is out of date (`src/stale.rs`,
   CamCraftLabs#566). A click on a finding then selects nothing.
@@ -46,6 +57,7 @@ The decisions: [decisions/371-moldability-plugin.md](decisions/371-moldability-p
 |---|---|
 | Check, rows, reply, panel | `crates/moldability-plugin/src/{lib,report,options,failure}.rs` |
 | Fixes: plan and acceptance; host calls | `src/fix.rs`; `src/component/apply.rs` |
+| Make mold: plan, refusal, commands; host calls | `src/make_mold.rs`; `src/component/make.rs` |
 | Manifest (`plugin.json`) | `src/manifest.rs`, printed by `cargo run -p moldability-plugin --bin moldability-plugin-manifest` |
 | WIT glue (wasm32 only) | `src/component.rs`, `src/component/panel.rs`; the WIT file is the machinability plugin's |
 | Package folder | `crates/moldability-plugin/package.sh <out>`: the component, `plugin.json`, `tests/` with the cases of `package-tests/` and the designs made from `tools/mold-parts/{clean,draft,undercut,boss}.json` by SolidCraft headless |
@@ -57,7 +69,8 @@ The decisions: [decisions/371-moldability-plugin.md](decisions/371-moldability-p
 - `cargo test -p moldability-plugin`: every case of `data/mold/expected.json` on the part as SolidCraft
   exported it when `tools/mold-parts/make.sh` last ran (`data/mold/solidcraft/*.step`), through the
   plugin's reader, gives the expected findings and the same as the CLI's reader; face naming and
-  selection; the dialog; the panel rows and the failed check; the manifest (id, repository, entries,
+  selection; the dialog; the panel rows and the failed check; Make mold plans the same mold as
+  `mold make` on the make tests' sample parts and refuses one that does not fit; the manifest (id, repository, entries,
   commands, a package case per entry).
 - `.github/workflows/moldability-plugin.yml`: the above; the same parts test again on fresh exports
   of every `tools/mold-parts/*.json` from the pinned SolidCraft (`MOLD_PARTS_STEP_DIR`, kept in the

@@ -1,5 +1,5 @@
-//! The glue to SolidCraft's plugin contract: the entries `check`, `show`, `settings` and the two
-//! fixes (component/apply.rs), and the panel's declarations. Only the WebAssembly build has it; everything it calls is tested
+//! The glue to SolidCraft's plugin contract: the entries `check`, `show`, `settings`, the two
+//! fixes (component/apply.rs) and **Make mold** (component/make.rs), and the panel's declarations. Only the WebAssembly build has it; everything it calls is tested
 //! natively in the other modules. The WIT file is the machinability plugin's copy of
 //! SolidCraft's (crates/machinability-plugin/wit), world `panel-plugin`.
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
@@ -140,14 +140,18 @@ fn tell_panel(e: &PluginError) -> Result<Value, PluginError> {
     Ok(json!({"checked": false, "error": plain.problem, "what_to_do": plain.todo}))
 }
 
-/// The settings of a run: the saved ones for a click in the panel, else the call's own.
-fn settings_for(params: &Value) -> Result<mold::Settings, PluginError> {
-    let values = if options::is_panel_event(params) {
+/// The dialog values of a run: the saved ones for a click in the panel, else the call's own.
+fn values_for(params: &Value) -> Result<Value, PluginError> {
+    Ok(if options::is_panel_event(params) {
         stored("settings")?.unwrap_or_else(|| json!({}))
     } else {
         options::dialog_values(params)
-    };
-    options::settings(&values).map_err(|e| invalid("params", e))
+    })
+}
+
+/// The settings of a run (`values_for`).
+fn settings_for(params: &Value) -> Result<mold::Settings, PluginError> {
+    options::settings(&values_for(params)?).map_err(|e| invalid("params", e))
 }
 
 /// A call's parameters with a picked face or edge turned into its direction (pick.rs).
@@ -171,15 +175,10 @@ fn export() -> Result<String, PluginError> {
     )?))
 }
 
-/// Names the faces of `bodies` and checks the exported design.
-fn checked(
-    text: &str,
-    s: &mold::Settings,
-    bodies: &[String],
-) -> Result<crate::Checked, PluginError> {
-    // Naming is best effort: a body SolidCraft cannot list leaves its faces as `face <n>` and
-    // the check stands; the log says why.
-    let model_faces: Vec<Value> = bodies
+/// The `model.faces` replies of `bodies`. Naming is best effort: a body SolidCraft cannot list
+/// leaves its faces as `face <n>` and the check stands; the log says why.
+fn model_faces(bodies: &[String]) -> Vec<Value> {
+    bodies
         .iter()
         .take(crate::MAX_NAMED_BODIES)
         .map(|b| {
@@ -191,8 +190,16 @@ fn checked(
                 Value::Null
             })
         })
-        .collect();
-    crate::check(text, s, bodies, &model_faces).map_err(PluginError::Unsupported)
+        .collect()
+}
+
+/// Names the faces of `bodies` and checks the exported design.
+fn checked(
+    text: &str,
+    s: &mold::Settings,
+    bodies: &[String],
+) -> Result<crate::Checked, PluginError> {
+    crate::check(text, s, bodies, &model_faces(bodies)).map_err(PluginError::Unsupported)
 }
 
 fn check(params: &Value) -> Result<Value, PluginError> {
@@ -300,6 +307,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             "settings" => settings(),
             "fix-draft" => apply::fix(&p, crate::fix::Kind::Draft),
             "fix-corners" => apply::fix(&p, crate::fix::Kind::Corners),
+            "make-mold" => make::entry(&p),
             "changed" => changed(&p),
             _ => return Err(invalid("entry", format!("no entry `{entry}`"))),
         };
@@ -321,6 +329,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
 }
 
 mod apply;
+mod make;
 mod panel;
 
 export!(Plugin);
