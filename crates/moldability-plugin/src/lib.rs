@@ -23,6 +23,7 @@ pub mod hints;
 pub mod layout;
 pub mod manifest;
 pub mod options;
+pub mod pick;
 pub mod report;
 pub mod stale;
 

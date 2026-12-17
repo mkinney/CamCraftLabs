@@ -7,6 +7,7 @@ publishes as the release notes.
 ## [Unreleased]
 
 - A **Hints** table below the findings: where to gate, where weld lines are likely (behind holes, round boss cores, between gates) and the last place to fill, as advice with the rule and the book each comes from. Click a hint to select its faces (CamCraftLabs#571).
+- The pull can be any direction: pick a flat face (the pull is the way it faces) or a straight edge, or type x,y,z. Before, the panel offered only the six axes.
 
 ## [0.1.1] - 2026-12-16
 

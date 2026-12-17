@@ -64,6 +64,27 @@ fn each_field_is_read() {
 }
 
 #[test]
+fn a_typed_tilted_pull_is_read_as_a_unit_vector() {
+    let half = std::f64::consts::FRAC_1_SQRT_2;
+    for values in [
+        json!({"pull": "xyz", "pull_xyz": "1, 0, 1"}),
+        json!({"pull_xyz": "2,0,2"}),
+    ] {
+        let p = settings(&values).expect("settings").pull;
+        assert!((p[0] - half).abs() < 1e-9 && p[1] == 0.0 && (p[2] - half).abs() < 1e-9);
+    }
+    for values in [
+        json!({"pull": "xyz"}),
+        json!({"pull": "xyz", "pull_xyz": "0,0,0"}),
+        json!({"pull": "xyz", "pull_xyz": "up"}),
+        json!({"pull": "+x", "pull_xyz": "1,0,1"}),
+    ] {
+        let e = settings(&values).expect_err("refused");
+        assert!(e.starts_with("pull_xyz"), "{values}: {e}");
+    }
+}
+
+#[test]
 fn a_negative_parting_height_is_the_lowest_point() {
     assert_eq!(settings(&json!({"parting": -1})).expect("s").parting, None);
     assert_eq!(
@@ -140,7 +161,15 @@ fn every_choice_of_the_dialog_is_taken() {
         settings(&json!({"process": process, "material": id})).expect(id);
     }
     for pull in p["pull"]["oneOf"].as_array().expect("pulls") {
-        settings(&json!({"pull": pull["const"]})).expect("pull");
+        match pull["const"].as_str().expect("id") {
+            "pick" => assert!(settings(&json!({"pull": "pick"})).is_err()),
+            "xyz" => {
+                settings(&json!({"pull": "xyz", "pull_xyz": "1,0,1"})).expect("typed");
+            }
+            axis => {
+                settings(&json!({"pull": axis})).expect("pull");
+            }
+        }
     }
 }
 

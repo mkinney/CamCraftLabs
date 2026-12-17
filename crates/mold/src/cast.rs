@@ -265,6 +265,8 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
             "commands": steps
         })
     });
+    let report = Report::new(hits.into_iter().map(|h| h.finding).collect());
+    let rating = crate::score::rate(&report.findings, &crate::score::weights()?);
     Ok(Check {
         file: file.into(),
         pull: s.pull,
@@ -273,7 +275,8 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         material: mat_id,
         nominal_wall: nominal,
         spacing: field.spacing,
-        report: Report::new(hits.into_iter().map(|h| h.finding).collect()),
+        report,
+        rating,
         marks,
         draft_script,
         hints: Vec::new(),

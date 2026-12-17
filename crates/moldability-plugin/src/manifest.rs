@@ -20,11 +20,12 @@ pub const MIN_HOST_VERSION: &str = "0.60.2";
 /// the check after does not accept. `select.set` and `view.fit` only select and frame the faces
 /// of a clicked finding (SolidCraft applies a run's last `view.fit` after the run, its
 /// `docs/plugins.md`, "View commands"). `file.export_step` is in the `file` command group, the
-/// only group asked for.
-pub const COMMANDS: [&str; 8] = [
+/// only group asked for. `model.edges` reads the direction of a picked edge (CamCraftLabs#570).
+pub const COMMANDS: [&str; 9] = [
     "inspect.measure",
     "file.export_step",
     "model.faces",
+    "model.edges",
     "select.set",
     "view.fit",
     "solid.draft",

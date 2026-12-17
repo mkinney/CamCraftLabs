@@ -9,7 +9,9 @@ The decisions: [decisions/371-moldability-plugin.md](decisions/371-moldability-p
 
 - **Moldability** on the **Inspect** tab of the ribbon (entry `check`, a job) opens a dialog: process,
   material, pull direction, parting plane height, texture depth and faces. The defaults are the
-  CLI's (injection, PP, +Z, the lowest point of the part, no texture).
+  CLI's (injection, PP, +Z, the lowest point of the part, no texture). The pull may also be typed
+  x,y,z (`pull_xyz`) or taken from a picked flat face or straight edge (`pull_pick`,
+  `src/pick.rs`; [decisions/570-pull-direction.md](decisions/570-pull-direction.md)).
 - The plugin exports the design to STEP in the approved folder, reads it with the web page's STEP
   reader, runs `mold::check`, names each finding's faces from SolidCraft's `model.faces` and draws
   the **Moldability** panel: status, settings and nominal wall, then each finding in short rows.
