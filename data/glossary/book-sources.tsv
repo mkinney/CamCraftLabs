@@ -1,5 +1,6 @@
 # provenance: shop-term glossary (CamCraftLabs#593), the books, dictionaries, manuals and regulation cited by the book pass (<lang>-books.tsv); citations only.
 id	sha8	kind	language	citation
+ALFALAVAL-TG-EN-RU-SV	434cd537	dictionary	en-ru-sv	Alfa-Laval AB, Technical Glossary English — Russian — Swedish, First Edition, Tumba (no year printed)
 DE-BRECHER-2017	90e89fe0	book	de	Christian Brecher, Manfred Weck, Werkzeugmaschinen Fertigungssysteme: Konstruktion, Berechnung und messtechnische Beurteilung, Band 2, 2017
 DE-DIETRICH-2020	eda4b94e	book	de	Jochen Dietrich, Arndt Richter, Praxis der Zerspantechnik: Verfahren, Prozesse, Werkzeuge, 13. überarbeitete und ergänzte Auflage, Springer Vieweg, 2020
 DE-FACHKUNDE-2014	4c0ef4ab	book	de	Fachkunde Metall (Autorenkollektiv), Verlag Europa-Lehrmittel, Nourney, Vollmer GmbH & Co. KG, 2014
@@ -34,11 +35,15 @@ ES-RAMIREZ-1998	8f476928	book	es	Dibujo técnico y geométrico, McGraw-Hill Inte
 ES-RUBIO-2011	28c56736	book	es	Eva María Rubio Alvir, Miguel Ángel Sebastián Pérez, Ejercicios y problemas de mecanizado, Pearson Educación / UNED, Madrid, 2011
 ES-SALUENA-2000	cf9e6a38	book	es	Xavier Salueña Berna, Amelia Nápoles Alberro, Tecnología mecánica, primera edición, Edicions UPC, Barcelona, 2000
 ES-TOVAR-2009	1139503b	book	es	Alejandro Plaza Tovar, Apuntes de desarrollo de productos mecánicos: mecánica, elementos de máquinas, lulu.com, 2009
+EURLEX-2023-1230-NL	-	regulation	nl	Regulation (EU) 2023/1230 of the European Parliament and of the Council on machinery, OJ L 165, 29.6.2023, NL version
 EURLEX-2023-1230-RO	-	regulation	ro	Regulation (EU) 2023/1230 of the European Parliament and of the Council on machinery, OJ L 165, 29.6.2023, RO version
+EURLEX-2023-1230-SV	-	regulation	sv	Regulation (EU) 2023/1230 of the European Parliament and of the Council on machinery, OJ L 165, 29.6.2023, SV version
 EUROTRANS-WKE4-1987	6589e46b	dictionary	de,es,fr,en,it,nl,sv,fi	EUROTRANS (Europäisches Komitee der Fachverbände der Hersteller von Getrieben und Antriebselementen), Wörterbuch der Kraftübertragungselemente, Band 4: Zahnradfertigung und -kontrolle / Diccionario de elementos de transmisión, Tomo 4: Fabricación de engranajes y verificación, Springer, Berlin Heidelberg New York, 1987
 HAAS-DE-MILL-2023	-	manual	de	Haas Automation, Bedienerhandbuch Fräse, 2023
 HAAS-ES-LATHE-2023	-	manual	es	Haas Automation, Manual del operador del torno, 2023
 HAAS-ES-MILL-2023	-	manual	es	Haas Automation, Manual del operador de la fresadora, 2023
+HAAS-SV-MILL-2011	-	manual	sv	Haas Automation, Fräsoperatörshandbok 96-0127 rev AH, Mars 2011
+MARKOV-1984	d7d3dd38	dictionary	en-de-fr-nl-ru	A. S. Markov, V. A. Romanov, V. I. Rydnik, E. G. Rys, V. M. Borsch, S. N. Korchemkin, N. S. Skorokhod, Yu. V. Fedirko, N. B. Shaykhon, Dictionary of Scientific and Technical Terminology: English, German, French, Dutch, Russian, Dordrecht: Springer Science+Business Media B.V., 1984
 RO-BELCIN-2011	4c3eb174	book	ro	Ovidiu Belcin, Corina Bîrleanu, Marius Pustan, Organe de mașini. Elemente constructive în proiectare, Risoprint, Cluj-Napoca, 2011
 RO-DROBOTA-1989	637c95e8	book	ro	Victor Drobotă, Mihail Atanasiu, Niculae Stere, Rezistența materialelor și organe de mașini, manual pentru clasele a X-a și a XI-a, Editura Didactică și Pedagogică, București (year 1989 from the library record)
 RO-HUSEIN-1989	8ea00571	book	ro	Gheorghe Husein, Mihail Tudose, Desen tehnic, manual pentru clasa a X-a, Editura Didactică și Pedagogică, București (reprint of the 1980 revised edition; year 1989 from the library record)
@@ -47,5 +52,8 @@ RO-NEGOMIREANU-1990	d42a9860	book	ro	Ilie Negomireanu, Noțiuni introductive de 
 RO-ORGANE-1973	9968d21c	book	ro	Organe de mașini, manual pentru licee de specialitate anul III și școli de maiștri, Editura Didactică și Pedagogică, București (year 1973 from the library record; authors not legible in the scan)
 RO-VOICU-1989	d4be7308	book	ro	M. Voicu, P. Szel, R. Ghilezan, Utilajul și tehnologia prelucrărilor prin așchiere, manual pentru clasa a XII-a, licee industriale, Editura Didactică și Pedagogică, București, 1989 (reprint of the 1980 edition)
 ROUTLEDGE-EN-DE-2004	8299f7b2	dictionary	en-de	Langenscheidt Routledge German Technical Dictionary / Wörterbuch für Technik Englisch, 2nd Edition, Volume Two English-German, Routledge, 2004
+SCHLOMANN-I-1922	4efa52c4	dictionary	de-en-ru-fr-it-es	A. Schlomann (ed.), Illustrierte Technische Wörterbücher in sechs Sprachen, Band 1: Die Maschinenelemente und die gebräuchlichsten Werkzeuge, München und Berlin: R. Oldenbourg, 1922 (used only to read the English sense for the page.item keys of the Swedish volume)
+SCHLOMANN-I-NL-1921	b4614c46	dictionary	de-en-fr-ru-it-es+nl	A. Schlomann (series), P. Stülpnagel (ed.), Geïllustreerde technische woordenboeken: Machineonderdeelen en de gebruikelijkste gereedschappen, Duitsch/Engelsch/Fransch/Russisch/Italiaansch/Spaansch met Hollandsch supplement, voor Holland bewerkt door H. E. K. Ezerman, München en Berlijn: R. Oldenbourg; Deventer: Æ. E. Kluwer, 1921
+SCHLOMANN-I-SV-1916	cbcb1eb9	dictionary	sv	A. Schlomann (series), P. Stülpnagel (ed.), Illustrerade tekniska ordböcker, band I: Maskinelement och de vanligaste verktygen, svensk bearbetning av Torsten Jung, Stockholm: P. A. Norstedt & Söner, 1916
 WFT-2-2004	64feaf08	dictionary	de-en-fr	CIRP (Hrsg.), Wörterbuch der Fertigungstechnik Bd. 2 Trennende Verfahren / Dictionary of Production Engineering Vol. 2 Material Removal Processes / Dictionnaire des Techniques de Production Mécanique Vol. 2, 1. Auflage, Springer-Verlag Berlin Heidelberg, 2004
 WFT-3-2004	3e1e12ea	dictionary	de-en-fr	CIRP (Hrsg.), Wörterbuch der Fertigungstechnik Bd. 3 Produktionssysteme / Dictionary of Production Engineering Vol. 3 Manufacturing Systems / Dictionnaire des Techniques de Production Mécanique Vol. 3 Systèmes de Production, 1. Auflage, Springer-Verlag Berlin Heidelberg, 2004
