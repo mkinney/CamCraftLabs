@@ -26,6 +26,7 @@ Only for critical decisions: the list is in [AGENTS.md](../../AGENTS.md) ("Decis
 
 | Issue | Decision | File |
 |---|---|---|
+| CamCraftLabs#568 | rib spacing is a third measure of MOLD-RIB (under 2 x the wall centre to centre costly, 2 to 3 x a note; the split our own); a boss joined to a wall or rib (at least half round, a sharp inside edge along its axis) is a boss, not MOLD-THICK, and a thick joint gets a MOLD-BOSS finding offering a 0.6 x wall connecting rib, with no boss-to-wall distance | [568-rib-spacing-bosses.md](568-rib-spacing-bosses.md) |
 | CamCraftLabs#567 | a mold check gives a verdict (`ready`, `costly`, `cannot_be_made`) and a score; a refused part gets no score | [567-mold-score.md](567-mold-score.md) |
 | CamCraftLabs#565 | the Moldability plugin changes the open design: `solid.draft` to the rule's limit and one `solid.fillet` of sharp inside edges, each one undo step, deleted again when a targeted finding stays or a new one appears | [565-moldability-fix.md](565-moldability-fix.md) |
 | CamCraftLabs#558 | the release writes `solidcraft-workshop.json` for each plugin from the package's `plugin.json` and checks it against the Workshop's rules (in the allowed files, so a release no longer deletes it); machinability ships a 1200 x 900 cover cropped from its panel screenshot, moldability none until it has a screenshot | [558-workshop-json.md](558-workshop-json.md) |

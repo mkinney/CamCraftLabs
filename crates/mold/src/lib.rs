@@ -43,6 +43,7 @@ pub mod mesh;
 pub mod page;
 pub mod picture;
 pub mod render_cli;
+pub mod rib_spacing;
 pub mod ribs;
 pub mod rules;
 pub mod sample;

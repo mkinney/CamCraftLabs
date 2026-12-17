@@ -189,9 +189,9 @@
     },
     "MOLD-RIB": {
       "severity": "costly",
-      "limits": { "thickness_ratio": 0.6, "height_ratio": 5.0 },
+      "limits": { "thickness_ratio": 0.6, "height_ratio": 5.0, "spacing_ratio": 2.0, "spacing_note_ratio": 3.0 },
       "title": "Rib out of proportion",
-      "why": "A thick rib sinks the face behind it; a tall thin rib does not fill or eject.",
+      "why": "A thick rib sinks the face behind it; a tall thin rib does not fill or eject; ribs set close together leave a thin, tall blade of mold steel between them that is hard to cut and to cool.",
       "numbers": "Thickness 0.4-0.8 x wall (Malloy), at most 0.6 x wall (Bryce), 0.4-0.5 on show faces with 0.75 deg draft (Campo), 0.5-0.6 (Fictiv); height at most 5 x wall, typically 2.5-3 (Malloy; Fictiv at most 2.5 x wall); spacing 2-3 x wall; root radius 0.25-0.4 x wall; draft 0.5-1.5 deg.",
       "processes": ["injection"],
       "source": "Malloy, Plastic Part Design for Injection Molding: An Introduction (2nd ed., Hanser, 2010), Figure 4.33 rib guidelines; Bryce, Plastic Injection Molding, vol. I Manufacturing Process Fundamentals (SME, 1996), excessive rib thickness; Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006), structural rib design; Fictiv, Injection Molding Design Guide (2021), rib design guidelines",
