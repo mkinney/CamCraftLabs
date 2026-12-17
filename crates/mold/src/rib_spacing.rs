@@ -81,8 +81,9 @@ pub fn check(rules: &Rules, brep: &Brep, ribs: &[Rib], nominal: f64) -> Result<V
                     .filter_map(|k| {
                         let e = offset(r, k);
                         let (a, b) = shared(brep, r, k)?;
-                        (e * d > 0.0 && e.abs() < d.abs() - 1e-6)
-                            .then_some((a.max(run.0), b.min(run.1)))
+                        let (a, b) = (a.max(run.0), b.min(run.1));
+                        // a rib outside the shared stretch clips to nothing: leave it out
+                        (e * d > 0.0 && e.abs() < d.abs() - 1e-6 && b - a > 1e-6).then_some((a, b))
                     })
                     .collect(),
                 run,
@@ -205,6 +206,19 @@ mod tests {
             (3.0, (-15.0, 15.0)),
             (1.5, (-15.0, 0.0)),
         ]);
+        assert_eq!(n, 3);
+    }
+
+    #[test]
+    fn a_rib_outside_the_stretch_does_not_undo_a_full_cover() {
+        // k covers r/o's shared stretch x -15..-5; q (x 5..15) is outside it
+        let n = count(&[
+            (0.0, (-15.0, 15.0)),
+            (3.0, (-15.0, -5.0)),
+            (1.0, (-15.0, -5.0)),
+            (2.0, (5.0, 15.0)),
+        ]);
+        // r/k, k/o and r/q; never r/o
         assert_eq!(n, 3);
     }
 }
