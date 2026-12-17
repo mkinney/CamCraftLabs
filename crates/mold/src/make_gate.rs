@@ -82,7 +82,7 @@ pub fn refuse(kind: GateKind, gravity: bool) -> Result<(), String> {
         GateKind::Pin => Err(PIN_REFUSED.into()),
         GateKind::Edge => Ok(()),
         _ if gravity => Err(format!(
-            "mold make: --gate {} is for an injection mold; a gravity mold has its own ingates (CAST-*)",
+            "mold make: the {} gate is for an injection mold; a gravity mold has its own ingates (CAST-*)",
             kind.name()
         )),
         _ => Ok(()),

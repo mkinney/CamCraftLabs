@@ -39,7 +39,13 @@ but the edge gate):
 
 For every type the runner keeps the edge gate's length; a gate that reaches farther from the part
 (fan, tab, tunnel) moves the sprue back with it. A fan, tab or tunnel cut that would reach into the
-part away from the gate (sampled on a grid) is refused. A gravity or silicone mold takes no
+part away from the gate is refused. The check samples each cut on a 7 x 7 x 7 grid of its bounding
+box, so its step is the cut's size divided by 6: on a wide fan (the land is the part's full chord)
+the step can be several mm, and a rib thinner than the step can fall between two samples. This is a
+known limit; a finer or exact check is a follow-up. `--cavities 2|4` takes the edge gate only: a
+fan, tab or tunnel gate with several cavities is refused (the balanced layout of
+CamCraftLabs#579 lays out the edge gate), so no gate is replaced by an edge gate with no message.
+The panel's gate field takes the same types. A gravity or silicone mold takes no
 `--gate` (refused); an unknown name is refused with the list of types. Gastrow and ERIC ED422492
 join the source registry of rules.json.
 
