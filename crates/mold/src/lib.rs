@@ -13,7 +13,8 @@
 //! epoxy (`epoxy`) and the silicone molds of resin and pewter casting (`silicone`,
 //! `silicone_findings`, `silicone_script`, `silicone_vents`) are CamCraftLabs#236; the page and
 //! its pictures (CamCraftLabs#237) in `page`, `picture` and `render_cli`; the gate, weld-line
-//! and vent hints (CamCraftLabs#571) in `hints`, from the fill estimate of `flow`.
+//! and vent hints (CamCraftLabs#571) in `hints`, from the fill estimate of `flow`; an undercut
+//! that a side action frees (CamCraftLabs#569) in `side_action`.
 
 pub mod bosses;
 pub mod cards;
@@ -53,6 +54,8 @@ pub mod sample;
 pub mod score;
 pub mod settings;
 pub mod shape;
+pub mod shop;
+pub mod side_action;
 pub mod silicone;
 mod silicone_findings;
 pub mod silicone_script;

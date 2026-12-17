@@ -1,6 +1,6 @@
 //! Settings of a mold check: the pull direction, the flat parting plane, the material, the
-//! texture, and the gates, show faces and load faces of the gate and weld-line hints.
-//! Provenance: our own choices; the limits are in data/mold/rules.json and materials.json.
+//! texture, the side actions, and the gates, show faces and load faces of the gate and weld-line
+//! hints. Provenance: our own choices; the limits are in data/mold/rules.json and materials.json.
 
 use machinability::geom::{V, dot, len, scale, unit};
 use serde::{Deserialize, Serialize};
@@ -34,6 +34,11 @@ pub struct Settings {
     /// Load-bearing faces by id (a hinge, a snap, a loaded wall): a weld line on one will fail.
     #[serde(default)]
     pub load_faces: Vec<usize>,
+    /// The directions in which side actions (slides) leave the part (CamCraftLabs#569): an
+    /// undercut that one of them frees is a costed MOLD-SIDE-ACTION, not MOLD-UNDERCUT. Empty:
+    /// no side action.
+    #[serde(default)]
+    pub side_actions: Vec<V>,
 }
 
 fn injection() -> String {
@@ -53,6 +58,7 @@ impl Default for Settings {
             gates: Vec::new(),
             cosmetic_faces: Vec::new(),
             load_faces: Vec::new(),
+            side_actions: Vec::new(),
         }
     }
 }
@@ -142,6 +148,16 @@ pub fn parse_faces(text: &str) -> Result<Vec<usize>, String> {
         .map(|x| x.trim().trim_start_matches(['F', 'f']).parse::<usize>())
         .collect::<Result<_, _>>()
         .map_err(|_| format!("faces '{text}': face ids are numbers, as F3,F7 or 3,7"))
+}
+
+/// Reads side-action directions, each as `--pull` takes it, separated by `;`: `+y`, `+y;-x` or
+/// `0,1,0;-x`. An empty text is no side action.
+pub fn parse_side_actions(text: &str) -> Result<Vec<V>, String> {
+    text.split(';')
+        .map(str::trim)
+        .filter(|t| !t.is_empty())
+        .map(|t| parse_pull(t).map_err(|e| format!("side action: {e}")))
+        .collect()
 }
 
 /// Reads `DEPTH` (every face) or `DEPTH:F1,F2` (those faces), depth in mm.

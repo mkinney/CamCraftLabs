@@ -1,0 +1,7 @@
+{
+  "entry": "report-save",
+  "description": "Export report (CamCraftLabs#574): rates the clean block again and writes the shop report machinability-report.md to the work folder.",
+  "design": "clean.sc",
+  "params": {"panel": "machinability", "event": "press", "path": "report-save", "row": null, "value": null},
+  "expect": {"reply": {"result": {"saved": "machinability-report.md", "finding_count": 0}}}
+}

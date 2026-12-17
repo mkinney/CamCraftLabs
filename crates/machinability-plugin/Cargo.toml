@@ -24,6 +24,8 @@ machinability = { path = "../machinability" }
 # The STEP reader and face mesher of the web page (monstertruck-io and spade, decided in
 # docs/decisions/97-step-reader.md): the plugin reads the STEP text SolidCraft exports.
 machinability-web = { path = "../machinability-web" }
+# The panel layout shared with the Moldability plugin (CamCraftLabs#575); no outside dependency.
+plugin-panel = { path = "../plugin-panel" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 

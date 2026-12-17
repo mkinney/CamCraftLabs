@@ -370,8 +370,9 @@ fn the_moldability_readme_has_what_the_issue_asks() {
     ] {
         assert!(readme.contains(name), "{name}");
     }
-    // No mold: the mold maker is another author's plugin.
-    assert!(readme.contains("It does not\nmake a mold"));
+    // Make mold (CamCraftLabs#576) makes the simple mold of `mold make` only.
+    assert!(readme.contains("**Make\nmold**"));
+    assert!(readme.contains("It does not make a mold with slides"));
 }
 
 /// The rules the part checks can fire, from the mold crate's sources: the ten MOLD-* rules of

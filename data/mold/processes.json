@@ -5,7 +5,7 @@
     "injection": {
       "name": "Injection on a small upright machine (PP, PE, PS, ABS)",
       "kind": "process",
-      "rules": ["MOLD-DRAFT", "MOLD-DRAFT-TEXTURE", "MOLD-DRAFT-SHUTOFF", "MOLD-UNDERCUT", "MOLD-STRIP", "MOLD-WALL", "MOLD-WALL-UNIFORM", "MOLD-THICK", "MOLD-CORNER", "MOLD-RIB", "MOLD-BOSS", "MOLD-CORE-PIN", "MOLD-TEXT", "MOLD-SHOT", "MOLD-CLAMP", "MOLD-FLOW", "MOLD-SIZE", "MOLD-SHRINK", "MOLD-PARTING", "MOLD-SPRUE", "MOLD-RUNNER", "MOLD-COLD-SLUG", "MOLD-GATE", "MOLD-VENT", "MOLD-EJECT", "MOLD-ALIGN", "MOLD-BLOCK", "MOLD-WELD"],
+      "rules": ["MOLD-DRAFT", "MOLD-DRAFT-TEXTURE", "MOLD-DRAFT-SHUTOFF", "MOLD-UNDERCUT", "MOLD-SIDE-ACTION","MOLD-STRIP", "MOLD-WALL", "MOLD-WALL-UNIFORM", "MOLD-THICK", "MOLD-CORNER", "MOLD-RIB", "MOLD-BOSS", "MOLD-CORE-PIN", "MOLD-TEXT", "MOLD-SHOT", "MOLD-CLAMP", "MOLD-FLOW", "MOLD-SIZE", "MOLD-SHRINK", "MOLD-PARTING", "MOLD-SPRUE", "MOLD-RUNNER", "MOLD-COLD-SLUG", "MOLD-GATE", "MOLD-VENT", "MOLD-EJECT", "MOLD-ALIGN", "MOLD-BLOCK", "MOLD-WELD"],
       "materials": ["pp", "hdpe", "ldpe", "ps", "abs"],
       "values": {
         "mold": { "text": "aluminium or steel halves, separated by hand; the lower half on the table stud or bolted to the platen, the upper half on shoulder bolts", "src": "morgan-g", "page": "27-31", "checked": true },
@@ -16,7 +16,7 @@
     "epoxy-tooling": {
       "name": "Epoxy tooling for injection",
       "kind": "process",
-      "rules": ["MOLD-DRAFT", "MOLD-DRAFT-SHUTOFF", "MOLD-UNDERCUT", "MOLD-SHOT", "MOLD-CLAMP", "MOLD-SIZE", "MOLD-SHRINK", "MOLD-PARTING", "MOLD-SPRUE", "MOLD-RUNNER", "MOLD-COLD-SLUG", "MOLD-GATE", "MOLD-VENT", "MOLD-ALIGN", "MOLD-BLOCK", "EPOXY-LIMITS"],
+      "rules": ["MOLD-DRAFT", "MOLD-DRAFT-SHUTOFF", "MOLD-UNDERCUT", "MOLD-SIDE-ACTION","MOLD-SHOT", "MOLD-CLAMP", "MOLD-SIZE", "MOLD-SHRINK", "MOLD-PARTING", "MOLD-SPRUE", "MOLD-RUNNER", "MOLD-COLD-SLUG", "MOLD-GATE", "MOLD-VENT", "MOLD-ALIGN", "MOLD-BLOCK", "EPOXY-LIMITS"],
       "materials": ["pp", "hdpe", "ldpe", "ps", "abs"],
       "mold_materials": ["sika-ec415", "sika-ec433", "sika-ec439", "epoxacast655"],
       "values": {
@@ -32,7 +32,7 @@
     "gravity-permanent": {
       "name": "Gravity, permanent metal mold (aluminium, copper alloys)",
       "kind": "process",
-      "rules": ["MOLD-UNDERCUT", "MOLD-WALL", "MOLD-WALL-UNIFORM", "MOLD-THICK", "MOLD-CORNER", "MOLD-CORE-PIN", "MOLD-SHOT", "MOLD-SIZE", "MOLD-SHRINK", "MOLD-EJECT", "MOLD-ALIGN", "CAST-DRAFT", "CAST-CORED-HOLE", "CAST-SHRINK", "CAST-WALL", "CAST-FILLET", "CAST-SPRUE", "CAST-WELL", "CAST-BASIN", "CAST-GATING", "CAST-RUNNER-END", "CAST-RISER", "CAST-VENT", "CAST-COAT", "CAST-MACHINING", "CAST-MELT", "CAST-DRY"],
+      "rules": ["MOLD-UNDERCUT", "MOLD-SIDE-ACTION","MOLD-WALL", "MOLD-WALL-UNIFORM", "MOLD-THICK", "MOLD-CORNER", "MOLD-CORE-PIN", "MOLD-SHOT", "MOLD-SIZE", "MOLD-SHRINK", "MOLD-EJECT", "MOLD-ALIGN", "CAST-DRAFT", "CAST-CORED-HOLE", "CAST-SHRINK", "CAST-WALL", "CAST-FILLET", "CAST-SPRUE", "CAST-WELL", "CAST-BASIN", "CAST-GATING", "CAST-RUNNER-END", "CAST-RISER", "CAST-VENT", "CAST-COAT", "CAST-MACHINING", "CAST-MELT", "CAST-DRY"],
       "materials": ["aluminium-a356", "bronze"],
       "values": {
         "mold": { "text": "gray iron or steel, coated", "src": "asm15", "page": "PDF pp. 596-597", "checked": true },
@@ -46,7 +46,7 @@
     "gravity-sand": {
       "name": "Gravity, sand (reference)",
       "kind": "process",
-      "rules": ["MOLD-UNDERCUT", "MOLD-WALL", "MOLD-WALL-UNIFORM", "MOLD-THICK", "MOLD-CORNER", "MOLD-SHRINK", "CAST-DRAFT-SAND", "CAST-SHRINK", "CAST-WALL", "CAST-SPRUE", "CAST-WELL", "CAST-BASIN", "CAST-GATING", "CAST-RUNNER-END", "CAST-RISER", "CAST-MACHINING", "CAST-MELT", "CAST-DRY"],
+      "rules": ["MOLD-UNDERCUT", "MOLD-SIDE-ACTION","MOLD-WALL", "MOLD-WALL-UNIFORM", "MOLD-THICK", "MOLD-CORNER", "MOLD-SHRINK", "CAST-DRAFT-SAND", "CAST-SHRINK", "CAST-WALL", "CAST-SPRUE", "CAST-WELL", "CAST-BASIN", "CAST-GATING", "CAST-RUNNER-END", "CAST-RISER", "CAST-MACHINING", "CAST-MELT", "CAST-DRY"],
       "materials": ["aluminium-a356", "bronze"],
       "values": {
         "wall": { "min": 0.125, "unit": "in", "text": "aluminium", "src": "asmcdp", "page": "121", "checked": true },
@@ -58,7 +58,7 @@
     "gravity-plaster": {
       "name": "Gravity, plaster (reference)",
       "kind": "process",
-      "rules": ["MOLD-UNDERCUT", "MOLD-WALL", "MOLD-WALL-UNIFORM", "MOLD-THICK", "MOLD-CORNER", "MOLD-SHRINK", "CAST-SHRINK", "CAST-WALL", "CAST-SPRUE", "CAST-VENT", "CAST-MACHINING", "CAST-MELT", "CAST-DRY"],
+      "rules": ["MOLD-UNDERCUT", "MOLD-SIDE-ACTION","MOLD-WALL", "MOLD-WALL-UNIFORM", "MOLD-THICK", "MOLD-CORNER", "MOLD-SHRINK", "CAST-SHRINK", "CAST-WALL", "CAST-SPRUE", "CAST-VENT", "CAST-MACHINING", "CAST-MELT", "CAST-DRY"],
       "materials": ["aluminium-a356"],
       "values": {
         "breakdown": { "max": 1195, "unit": "C", "text": "the plaster breaks down, so non-ferrous metals only", "src": "asm15", "page": "PDF p. 525", "checked": true },
@@ -72,7 +72,7 @@
     "zamak-gravity": {
       "name": "Zamak and ZA by gravity from a kiln or small furnace, into a steel or iron mold",
       "kind": "process",
-      "rules": ["MOLD-UNDERCUT", "MOLD-WALL", "MOLD-WALL-UNIFORM", "MOLD-THICK", "MOLD-CORNER", "MOLD-CORE-PIN", "MOLD-SHOT", "MOLD-SIZE", "MOLD-SHRINK", "MOLD-ALIGN", "CAST-DRAFT", "CAST-CORED-HOLE", "CAST-SHRINK", "CAST-WALL", "CAST-FILLET", "CAST-SPRUE", "CAST-WELL", "CAST-BASIN", "CAST-GATING", "CAST-RUNNER-END", "CAST-RISER", "CAST-VENT", "CAST-COAT", "CAST-MACHINING", "CAST-MELT", "CAST-DRY"],
+      "rules": ["MOLD-UNDERCUT", "MOLD-SIDE-ACTION","MOLD-WALL", "MOLD-WALL-UNIFORM", "MOLD-THICK", "MOLD-CORNER", "MOLD-CORE-PIN", "MOLD-SHOT", "MOLD-SIZE", "MOLD-SHRINK", "MOLD-ALIGN", "CAST-DRAFT", "CAST-CORED-HOLE", "CAST-SHRINK", "CAST-WALL", "CAST-FILLET", "CAST-SPRUE", "CAST-WELL", "CAST-BASIN", "CAST-GATING", "CAST-RUNNER-END", "CAST-RISER", "CAST-VENT", "CAST-COAT", "CAST-MACHINING", "CAST-MELT", "CAST-DRY"],
       "materials": ["zamak-2", "zamak-3", "zamak-5", "za-8", "za-12"],
       "values": {
         "mold": { "text": "gray iron or 1020 steel; H11 for a polished face", "src": "asm15", "page": "PDF pp. 596-597", "checked": true },
@@ -110,7 +110,7 @@
     "resin-epoxy": {
       "name": "Resin casting into an epoxy mold",
       "kind": "process",
-      "rules": ["MOLD-DRAFT", "MOLD-UNDERCUT", "MOLD-WALL", "MOLD-CORNER", "MOLD-TEXT", "MOLD-SHRINK", "MOLD-PARTING", "MOLD-ALIGN", "RESIN-DEGAS"],
+      "rules": ["MOLD-DRAFT", "MOLD-UNDERCUT", "MOLD-SIDE-ACTION","MOLD-WALL", "MOLD-CORNER", "MOLD-TEXT", "MOLD-SHRINK", "MOLD-PARTING", "MOLD-ALIGN", "RESIN-DEGAS"],
       "materials": ["smooth-cast-300"],
       "mold_materials": ["epoxacast655"],
       "values": {

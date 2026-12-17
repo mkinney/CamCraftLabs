@@ -1,13 +1,13 @@
 //! The reply of `check` and the docked panel: the check's settings and nominal wall, then each
 //! finding in short rows (severity and what, where, the first fix), most serious first as the
-//! check sorts them. A click on any row of a finding selects its faces. The panel's text helpers
-//! (rows that fit the panel's width, the status rows, the severity words) are the machinability
-//! plugin's, so the two panels read alike.
+//! check sorts them. A click on any row of a finding selects its faces. The panel's layout (rows
+//! that fit the panel's width, the summary, status and findings rows, the buttons and tables, the
+//! declarations) is the `plugin-panel` crate's, shared with the machinability plugin
+//! (CamCraftLabs#575), so a layout fix is made once for both panels.
 //! Provenance: our own layout against SolidCraft's panel widgets (Apache-2.0), v0.60.2.
 
 use machinability_plugin::faces::{self, ScFace};
-use machinability_plugin::panel::{self, WIDTH};
-use machinability_plugin::report::Cell;
+use plugin_panel::{self as panel, Cell, WIDTH};
 use serde_json::{Map, Value, json};
 use std::collections::BTreeMap;
 
@@ -230,56 +230,19 @@ pub fn summary_lines(c: &mold::Check, bodies: &[String], faces: usize) -> Vec<St
 /// empty row (CamCraftLabs#564). A check clears the panel first, so its status takes only the
 /// rows it needs; a status drawn later is [`later_status`].
 pub fn status(sentences: &[&str]) -> Vec<(String, Cell)> {
-    status_rows(
-        sentences
-            .iter()
-            .flat_map(|t| panel::wrap(t, WIDTH))
-            .collect(),
-    )
+    panel::status_sentences(sentences)
 }
 
 /// A status drawn over the panel without clearing it (`show`, the `design.changed` listener):
 /// `text` on one row when it fits, else each sentence from the start of a row, then empty rows
 /// up to [`LATER_STATUS_ROWS`], so it replaces every row of the status before it.
 pub fn later_status(text: &str) -> Vec<(String, Cell)> {
-    let mut lines = panel::wrap(text, WIDTH);
-    if lines.len() > 1 {
-        lines = text
-            .split_inclusive(". ")
-            .flat_map(|s| panel::wrap(s.trim(), WIDTH))
-            .collect();
-    }
-    lines.truncate(LATER_STATUS_ROWS);
-    lines.resize(LATER_STATUS_ROWS, String::new());
-    status_rows(lines)
-}
-
-fn status_rows(lines: Vec<String>) -> Vec<(String, Cell)> {
-    lines
-        .iter()
-        .enumerate()
-        .flat_map(|(i, t)| {
-            let k = panel::STATUS_ROW + i;
-            cell_row("summary", k, &format!("summary{k}"), t)
-        })
-        .collect()
-}
-
-pub fn cell_row(bind: &str, k: usize, id: &str, text: &str) -> [(String, Cell); 2] {
-    [
-        (format!("/{bind}/{k}/id"), Cell::Text(id.into())),
-        (format!("/{bind}/{k}/text"), Cell::Text(text.into())),
-    ]
+    panel::later_status(text, LATER_STATUS_ROWS)
 }
 
 /// `text` as a sentence, in the rows it needs (at most [`SENTENCE_ROWS`]).
 pub fn sentence(text: &str) -> Vec<String> {
-    let end = if text.ends_with(['.', '!', '?']) {
-        ""
-    } else {
-        "."
-    };
-    panel::rows_of(&format!("{text}{end}"), SENTENCE_ROWS)
+    panel::sentence(text, SENTENCE_ROWS)
 }
 
 /// The text rows of each finding with their row ids: the severity and what, where, and the
@@ -339,9 +302,7 @@ pub fn cells(
 ) -> Vec<(String, Cell)> {
     let mut out = status(&[CHECKED]);
     out.extend(panel::rating_rows(&summary_lines(c, bodies, faces)));
-    for (k, (id, text)) in finding_rows(c, rows).iter().enumerate() {
-        out.extend(cell_row("findings", k, id, text));
-    }
+    out.extend(panel::list_rows("findings", &finding_rows(c, rows)));
     out
 }
 
@@ -349,12 +310,11 @@ pub fn cells(
 /// and the list says what went wrong and what to do.
 pub fn failed_cells(problem: &str, todo: &str) -> Vec<(String, Cell)> {
     let mut out = status(&["Not checked: the check did not finish."]);
-    let lines: Vec<String> = [problem, todo]
+    let lines: Vec<(String, String)> = [problem, todo]
         .iter()
         .flat_map(|t| panel::wrap(t, WIDTH))
+        .map(|t| (NONE_ROW.to_string(), t))
         .collect();
-    for (k, t) in lines.iter().enumerate() {
-        out.extend(cell_row("findings", k, NONE_ROW, t));
-    }
+    out.extend(panel::list_rows("findings", &lines));
     out
 }

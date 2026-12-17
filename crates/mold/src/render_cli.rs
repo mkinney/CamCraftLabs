@@ -5,7 +5,8 @@
 use crate::make::{MakeSettings, make};
 use crate::picture::part_svg;
 use crate::settings::{
-    Settings, parse_faces, parse_point, parse_pull, parse_texture, process_and_material,
+    Settings, parse_faces, parse_point, parse_pull, parse_side_actions, parse_texture,
+    process_and_material,
 };
 use crate::{check, page};
 use machinability::render::View;
@@ -16,11 +17,12 @@ pub const USAGE: &str =
       SVG picture of the part with the findings marked. --page writes one HTML page instead:
       the findings marked on the part, the pieces of the mold that mold make plans for the
       machine (with --machine), and the findings. The page has no script and makes no
-      outside request. Check options: --pull, --parting, --material, --texture;
+      outside request. Check options: --pull, --parting, --material, --texture, --side-action;
       --process with a gravity casting process and its metal as --material (no --machine).";
 
-/// Reads one option of the part check (`--pull`, `--parting`, `--material`, `--texture`, and
-/// the hint options `--gate`, `--cosmetic`, `--load`) into `s`, its value from `it`. False when `a` is not such an option.
+/// Reads one option of the part check (`--pull`, `--parting`, `--material`, `--texture`,
+/// `--side-action`, and the hint options `--gate`, `--cosmetic`, `--load`) into `s`, its value
+/// from `it`. False when `a` is not such an option.
 pub fn check_option(
     a: &str,
     it: &mut std::slice::Iter<String>,
@@ -51,6 +53,13 @@ pub fn check_option(
         "--gate" => s.gates.push(parse_point(&val("--gate")?)?),
         "--cosmetic" => s.cosmetic_faces = parse_faces(&val("--cosmetic")?)?,
         "--load" => s.load_faces = parse_faces(&val("--load")?)?,
+        "--side-action" => {
+            let sides = parse_side_actions(&val("--side-action")?)?;
+            if sides.is_empty() {
+                return Err("--side-action: give a direction, such as +y".into());
+            }
+            s.side_actions.extend(sides);
+        }
         _ => return Ok(false),
     }
     Ok(true)

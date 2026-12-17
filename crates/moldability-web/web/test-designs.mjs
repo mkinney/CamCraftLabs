@@ -51,7 +51,7 @@ for (const [name, want] of CASES) {
     assert.equal(step.ok, true, step.error);
     assert.deepEqual(summary(r.check), summary(step.check), "the design and its STEP export");
     assert.deepEqual(r.check.marks.map((m) => m.faces), step.check.marks.map((m) => m.faces), "the marked faces");
-    const flags = Object.entries({ process: "--process", material: "--material", texture_depth: "--texture" }).flatMap(([k, flag]) => (s[k] === undefined ? [] : [flag, String(s[k])]));
+    const flags = Object.entries({ process: "--process", material: "--material", texture_depth: "--texture", side_actions: "--side-action" }).flatMap(([k, flag]) => (s[k] === undefined ? [] : [flag, String(s[k])]));
     const line = JSON.parse(execFileSync(cli, ["check", join(STORED, `${part}.brep.json`), "--format", "json", ...flags], { encoding: "utf8" }));
     assert.deepEqual(summary(r.check), summary(line), "the page and the command-line tool");
     const got = {};

@@ -92,6 +92,46 @@ fn the_panel_shows_each_finding_in_rows_that_fit_and_select_its_faces() {
 }
 
 #[test]
+fn a_side_action_set_in_the_dialog_shows_the_window_as_a_costed_finding() {
+    // CamCraftLabs#569: the window through the +Y wall of the `undercut` box, with a slide
+    // that leaves along +Y, set as the dialog sets it.
+    let s = moldability_plugin::options::settings(&serde_json::json!({"side_actions": "+y"}))
+        .expect("settings");
+    let bodies = ["Box".to_string()];
+    let c = check(&part("undercut"), &s, &bodies, &[]).expect("check");
+    assert_eq!(c.reply["rules"]["MOLD-SIDE-ACTION"], 1);
+    assert!(
+        c.reply["rules"].get("MOLD-UNDERCUT").is_none(),
+        "{}",
+        c.reply["rules"]
+    );
+    let rows = table(&c.cells, "findings");
+    let text: Vec<&str> = rows.values().map(|(_, t)| t.as_str()).collect();
+    assert!(
+        text.iter()
+            .all(|t| !t.contains("Cannot be made as designed")),
+        "{text:?}"
+    );
+    assert!(
+        text.iter()
+            .any(|t| t.contains("Costly") && t.contains("side action")),
+        "{text:?}"
+    );
+    let side = c.reply["findings"]
+        .as_array()
+        .expect("findings")
+        .iter()
+        .find(|f| f["rule_id"] == "MOLD-SIDE-ACTION")
+        .expect("side action");
+    assert_eq!(side["severity"], "costly");
+    // A side action that does not free the window leaves it an undercut.
+    let wrong = moldability_plugin::options::settings(&serde_json::json!({"side_actions": "+x"}))
+        .expect("settings");
+    let c = check(&part("undercut"), &wrong, &bodies, &[]).expect("check");
+    assert_eq!(c.reply["rules"]["MOLD-UNDERCUT"], 1);
+}
+
+#[test]
 fn a_part_with_no_problem_says_so_and_its_row_selects_nothing() {
     let c = check(
         &part("clean"),

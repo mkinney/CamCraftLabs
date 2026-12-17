@@ -239,7 +239,7 @@ pub fn status(plan: &Plan) -> String {
     let what = match plan.radius {
         Some(r) => format!(
             "Rounded the inside corners of {n} {findings} with R{}.",
-            machinability_plugin::panel::mm(r)
+            plugin_panel::mm(r)
         ),
         None => format!("Added draft for {n} {findings}."),
     };

@@ -21,7 +21,9 @@ pub const MIN_HOST_VERSION: &str = "0.60.2";
 /// of a clicked finding (SolidCraft applies a run's last `view.fit` after the run, its
 /// `docs/plugins.md`, "View commands"). `file.export_step` is in the `file` command group, the
 /// only group asked for. `model.edges` reads the direction of a picked edge (CamCraftLabs#570).
-pub const COMMANDS: [&str; 9] = [
+/// **Make mold** (CamCraftLabs#576) runs the commands of `mold make`'s script
+/// (`mold::make_script::COMMANDS` but `solid.draft`, which is above).
+pub const COMMANDS: [&str; 16] = [
     "inspect.measure",
     "file.export_step",
     "model.faces",
@@ -31,10 +33,17 @@ pub const COMMANDS: [&str; 9] = [
     "solid.draft",
     "solid.fillet",
     "timeline.delete",
+    "solid.scale",
+    "solid.box",
+    "solid.combine",
+    "solid.cylinder",
+    "solid.sphere",
+    "solid.extrude",
+    "solid.split_body",
 ];
 /// The summary of the install dialog and the plugin's card. SolidCraft 0.60.2 takes at most 240
 /// printable characters on one line (`craft-plugin` `validate`).
-pub const DESCRIPTION: &str = "Checks whether the open design can be molded: draft, undercuts, walls, corners, ribs and bosses, each finding on its faces. Buttons add draft or round corners; it makes no mold. Runs on your computer; no network access.";
+pub const DESCRIPTION: &str = "Checks whether the open design can be molded: draft, undercuts, walls, corners, ribs and bosses, each finding on its faces. Buttons add draft, round corners or make the mold. Runs on your computer; no network access.";
 /// The ribbon tab of the Check button: a Design tab that SolidCraft 0.60.2's `docs/plugins.md`
 /// lists ("Menu and ribbon entries"), the machinability plugin's.
 pub const RIBBON_TAB: &str = "Inspect";
@@ -43,11 +52,17 @@ pub const RIBBON_LABEL: &str = "Moldability";
 /// Each entry's human name and what it does, in manifest order. The name is the schema `title`
 /// (the Plugins-menu row and the dialog title); the text is the schema `description`, which
 /// agents read in `plugin.tools`. "Panel only" entries are the ones only the panel calls.
-pub const ENTRIES: [(&str, &str, &str); 6] = [
+pub const ENTRIES: [(&str, &str, &str); 8] = [
     (
         "check",
         "Check moldability",
         "Checks whether the open design can be molded (draft, undercuts, walls, corners, ribs, bosses) and shows the findings in the Moldability panel.",
+    ),
+    // The panel's Export report button (CamCraftLabs#574).
+    (
+        "export-report",
+        "Export a shop report",
+        "Panel only: checks the design again and writes a shop report to moldability-report.md in the approved folder.",
     ),
     (
         "show",
@@ -68,6 +83,11 @@ pub const ENTRIES: [(&str, &str, &str); 6] = [
         "fix-corners",
         "Round corners",
         "Rounds the sharp inside corners of the corner findings (or of finding `finding`) with the rule's radius. One undo step.",
+    ),
+    (
+        "make-mold",
+        "Make mold",
+        "Makes the two-plate mold of `mold make` (sprue, runner, gate, vents, ejector and dowel holes) for a design of one body, with the check settings and `machine`, and splits it at the parting plane. A mold that does not fit the machine is refused with the reason. One undo step.",
     ),
     (
         "changed",
@@ -116,6 +136,9 @@ pub fn manifest(version: &str) -> Result<Value, String> {
         json!({"name": "check", "effect": "edit", "job": true,
          "input_schema": named("check", options::check_schema()?)?,
          "slots": [{"kind": "ribbon", "name": RIBBON_TAB, "label": RIBBON_LABEL}]}),
+        // Checks again and writes the shop report to the approved folder (CamCraftLabs#574).
+        json!({"name": "export-report", "effect": "edit", "job": true,
+         "input_schema": named("export-report", event_schema())?}),
         json!({"name": "show", "effect": "edit", "input_schema": named("show", event_schema())?}),
         json!({"name": "settings", "effect": "read",
          "input_schema": named("settings", event_schema())?}),
@@ -123,6 +146,8 @@ pub fn manifest(version: &str) -> Result<Value, String> {
          "input_schema": named("fix-draft", fix_schema())?}),
         json!({"name": "fix-corners", "effect": "edit", "job": true,
          "input_schema": named("fix-corners", fix_schema())?}),
+        json!({"name": "make-mold", "effect": "edit", "job": true,
+         "input_schema": named("make-mold", options::check_schema()?)?}),
         json!({"name": "changed", "effect": "read", "model_group": false,
          "input_schema": named("changed", event_schema())?}),
     ];

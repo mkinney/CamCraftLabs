@@ -4,10 +4,9 @@
 //! from the findings, so one row id names one finding or one hint.
 //! Provenance: our own layout against SolidCraft's panel widgets (Apache-2.0), v0.60.2.
 
-use crate::report::{Row, cell_row, rows_of, sentence};
+use crate::report::{Row, rows_of, sentence};
 use machinability_plugin::faces::ScFace;
-use machinability_plugin::panel::{self, WIDTH};
-use machinability_plugin::report::Cell;
+use plugin_panel::{self as panel, Cell, WIDTH, cell_row};
 use serde_json::{Value, json};
 
 /// The table the hints fill.

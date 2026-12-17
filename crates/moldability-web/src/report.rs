@@ -9,7 +9,7 @@ use machinability::groups;
 use machinability_web::abi::step_text;
 use machinability_web::report::{check_size, error, faces, reader};
 use machinability_web::step;
-use mold::settings::{parse_pull, process_and_material};
+use mold::settings::{parse_pull, parse_side_actions, process_and_material};
 use mold::{Settings, cards, cast, data, material};
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -28,6 +28,9 @@ pub struct Options {
     pub parting: Option<f64>,
     /// Depth of a texture on every face, in mm.
     pub texture_depth: Option<f64>,
+    /// The ways side actions leave the part, as `mold check --side-action` takes them: `+y`,
+    /// `+y;-x` (CamCraftLabs#569).
+    pub side_actions: Option<String>,
     /// The unit of an STL file, which names none: `mm` (default) or `inch`.
     pub stl_unit: Option<String>,
 }
@@ -56,6 +59,9 @@ pub fn settings(options: &str) -> Result<(Settings, f64), String> {
         }
         s.texture_depth = Some(d);
     }
+    if let Some(t) = o.side_actions {
+        s.side_actions = parse_side_actions(&t)?;
+    }
     let unit = match o.stl_unit.as_deref().unwrap_or("mm") {
         "mm" => 1.0,
         "inch" => 25.4,
@@ -82,7 +88,7 @@ fn is_stl(name: &str) -> bool {
 /// What a check looks for, as the titles of its rules (the list of a part with no findings).
 fn checks(process: &str) -> Result<Vec<String>, String> {
     let table = mold::rules::rules()?;
-    let ids = if cast::is_casting(process) {
+    let ids: &[&str] = if cast::is_casting(process) {
         &cast::PART_RULES
     } else {
         &mold::hit::PART_RULES
