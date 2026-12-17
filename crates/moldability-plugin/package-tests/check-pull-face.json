@@ -1,6 +1,6 @@
 {
   "entry": "check",
-  "description": "A picked flat face gives the pull: face 0 of the clean plate.",
+  "description": "A picked flat face gives the pull: face 0 of the clean plate (its top).",
   "design": "clean.sc",
   "params": {
     "pull": "pick",
@@ -15,7 +15,7 @@
   "expect": {
     "reply": {
       "result": {
-        "pull": "-Z"
+        "pull": "+Z"
       }
     }
   }
