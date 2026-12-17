@@ -212,8 +212,7 @@ pub fn rows(m: &Model, view: &View) -> Vec<(String, Cell)> {
     let mut add = |id: &str, text: &str, indent: i64| {
         for line in wrap(text, WIDTH) {
             let k = out.len() / 3;
-            out.push((format!("/findings/{k}/id"), Cell::Text(id.into())));
-            out.push((format!("/findings/{k}/text"), Cell::Text(line)));
+            out.extend(plugin_panel::cell_row("findings", k, id, &line));
             out.push((format!("/findings/{k}/indent"), Cell::Integer(indent)));
         }
     };
@@ -371,12 +370,13 @@ pub fn chosen(m: &Model, row: Option<&str>) -> Vec<String> {
             "Fix chosen rounds {what} with R{r}. Undo goes back."
         )];
     }
-    // A hole or small radius: the hole and radius buttons act on the row's first finding.
+    // A hole, a small radius, a round edge or a deep slot (CamCraftLabs#312, #573): the fix
+    // buttons act on the row's first finding.
     if let Some((_, n)) = kind(row)
         && let Some(f) = m.fixes.iter().find(|f| f.finding == n)
     {
         let mut out = vec![format!(
-            "Finding {n}: press a hole or radius button. Undo goes back."
+            "Finding {n}: press one of its fix buttons. Undo goes back."
         )];
         out.extend(f.lines.iter().map(|l| format!("- {l}")));
         return out;

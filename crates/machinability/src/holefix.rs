@@ -2,7 +2,9 @@
 //! of one ordinary SolidCraft command: a through hole (a cut through the floor), a shorter hole
 //! (a join that fills its bottom), the nearest common drill size (the hole's wall offset) and a
 //! small inside radius grown to the tool radius (the Fillet feature's radius; the plugin finds
-//! the feature, see `Round`). The check after a fix is in `holefix_check.rs`.
+//! the feature, see `Round`). The check after a fix is in `holefix_check.rs`. CamCraftLabs#573
+//! adds a chamfer for a round outside edge (chamferfix.rs) and a wider deep narrow slot
+//! (slotfix.rs), offered and checked the same way.
 //! The issue's drill-point bottom is not offered: a `solid.cone` cut at the floor gives a cone
 //! face with no seam edge, which the plugin's STEP reader cannot read back, so the fix could
 //! not be checked (CamCraftLabs#355 review).
@@ -21,6 +23,10 @@ pub const FLAT_BOTTOM: &str = "MACH-HOLE-FLAT-BOTTOM";
 pub const DEEP: &str = "MACH-HOLE-DEEP";
 pub const SIZE: &str = "MACH-HOLE-SIZE";
 pub const SMALL_RADIUS: &str = "MACH-SMALL-RADIUS";
+/// An outside edge round (CamCraftLabs#573: an edge break that a chamfer can take).
+pub const EDGE_ROUND: &str = crate::edges::RULE;
+/// A deep and narrow pocket or slot (CamCraftLabs#573: widened to a common cutter).
+pub const DEEP_NARROW: &str = "MACH-DEEP-NARROW";
 /// "Make it a through hole" is offered when the floor is at most this far from the other side
 /// (CamCraftLabs#312: "when the floor is within a few mm of the other side"), mm.
 pub const THROUGH_NEAR: f64 = 3.0;
@@ -39,15 +45,21 @@ pub enum Action {
     Smaller,
     Larger,
     GrowRadius,
+    /// A round outside edge made a 45 degree chamfer (CamCraftLabs#573, chamferfix.rs).
+    Chamfer,
+    /// A deep narrow slot widened to a common cutter size (CamCraftLabs#573, slotfix.rs).
+    Widen,
 }
 
 impl Action {
-    pub const ALL: [Action; 5] = [
+    pub const ALL: [Action; 7] = [
         Action::Through,
         Action::Shorten,
         Action::Smaller,
         Action::Larger,
         Action::GrowRadius,
+        Action::Chamfer,
+        Action::Widen,
     ];
 
     /// The name of the action in requests (`action`) and the plugin's entries (`fix-<id>`).
@@ -58,6 +70,8 @@ impl Action {
             Action::Smaller => "smaller-drill",
             Action::Larger => "larger-drill",
             Action::GrowRadius => "grow-radius",
+            Action::Chamfer => "chamfer-edge",
+            Action::Widen => "widen-slot",
         }
     }
 
@@ -73,6 +87,8 @@ impl Action {
             Action::Smaller => "Smaller common drill",
             Action::Larger => "Larger common drill",
             Action::GrowRadius => "Grow the radius to the tool",
+            Action::Chamfer => "Chamfer instead of the round",
+            Action::Widen => "Widen to a common cutter",
         }
     }
 
@@ -83,6 +99,8 @@ impl Action {
             Action::Shorten => &[DEEP],
             Action::Smaller | Action::Larger => &[SIZE],
             Action::GrowRadius => &[SMALL_RADIUS],
+            Action::Chamfer => &[EDGE_ROUND],
+            Action::Widen => &[DEEP_NARROW],
         }
     }
 }

@@ -145,6 +145,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     let on = |r: &str| prow.rules.iter().any(|x| x == r);
     let mut s = s.clone();
     s.pull = unit(s.pull);
+    s.side_actions = crate::side_action::checked(&s.side_actions, s.pull)?;
     let mesh = Mesh::from_brep(brep);
     if mesh.tris.is_empty() {
         return Err(format!("{file}: the part has no surface mesh"));
@@ -165,8 +166,16 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     if on("MOLD-UNDERCUT") {
         let m = (mat_id.as_str(), &mat);
         hits.extend(undercut::check(
-            &rules, brep, &mesh, &field, &held, s.pull, parting, m,
-        ));
+            &rules,
+            brep,
+            &mesh,
+            &field,
+            &held,
+            s.pull,
+            parting,
+            m,
+            &s.side_actions,
+        )?);
     }
     let holes: Vec<_> = machinability::cyl::groups(brep)
         .into_iter()
@@ -265,6 +274,8 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
             "commands": steps
         })
     });
+    let report = Report::new(hits.into_iter().map(|h| h.finding).collect());
+    let rating = crate::score::rate(&report.findings, &crate::score::weights()?);
     Ok(Check {
         file: file.into(),
         pull: s.pull,
@@ -273,9 +284,12 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         material: mat_id,
         nominal_wall: nominal,
         spacing: field.spacing,
-        report: Report::new(hits.into_iter().map(|h| h.finding).collect()),
+        report,
+        rating,
         marks,
         draft_script,
+        hints: Vec::new(),
+        hint_marks: Vec::new(),
         cast: Some(CastFacts {
             process: s.process.clone(),
             thinnest_wall: thinnest,

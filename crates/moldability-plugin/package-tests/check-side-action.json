@@ -1,0 +1,9 @@
+{
+  "entry": "check",
+  "description": "The open box with a window in one side, with a side action that leaves the window along +Y (data/mold/expected.json `slide`, CamCraftLabs#569): the window is the costed side-action finding, not an undercut.",
+  "design": "undercut.sc",
+  "params": {"side_actions": "+y"},
+  "expect": {
+    "reply": {"result": {"finding_count": 5, "rules": {"MOLD-SIDE-ACTION": 1, "MOLD-DRAFT": 2, "MOLD-CORNER": 2}}}
+  }
+}

@@ -1,15 +1,17 @@
 //! The reply of `check` and the docked panel: the check's settings and nominal wall, then each
 //! finding in short rows (severity and what, where, the first fix), most serious first as the
-//! check sorts them. A click on any row of a finding selects its faces. The panel's text helpers
-//! (rows that fit the panel's width, the status rows, the severity words) are the machinability
-//! plugin's, so the two panels read alike.
+//! check sorts them. A click on any row of a finding selects its faces. The panel's layout (rows
+//! that fit the panel's width, the summary, status and findings rows, the buttons and tables, the
+//! declarations) is the `plugin-panel` crate's, shared with the machinability plugin
+//! (CamCraftLabs#575), so a layout fix is made once for both panels.
 //! Provenance: our own layout against SolidCraft's panel widgets (Apache-2.0), v0.60.2.
 
 use machinability_plugin::faces::{self, ScFace};
-use machinability_plugin::panel::{self, WIDTH};
-use machinability_plugin::report::{Cell, Widget};
+use plugin_panel::{self as panel, Cell, WIDTH};
 use serde_json::{Map, Value, json};
 use std::collections::BTreeMap;
+
+pub use crate::layout::{LAYOUT, TOP_BUTTONS, panel_declarations};
 
 /// The most faces one finding's row selects (and names in its id).
 pub const MAX_ROW_FACES: usize = 32;
@@ -50,13 +52,20 @@ pub fn rows(
     matched: &[Option<usize>],
     bodies: &[String],
 ) -> Vec<Row> {
-    c.report
-        .findings
-        .iter()
+    rows_of(&c.report.findings, &c.marks, 0, (sc, matched, bodies))
+}
+
+/// The rows of `list` (findings or hints) with their `marks`, numbered from `first + 1`.
+pub fn rows_of(
+    list: &[findings::Finding],
+    marks: &[mold::check::Mark],
+    first: usize,
+    (sc, matched, bodies): (&[ScFace], &[Option<usize>], &[String]),
+) -> Vec<Row> {
+    list.iter()
         .enumerate()
         .map(|(n, f)| {
-            let marked: Vec<usize> = c
-                .marks
+            let marked: Vec<usize> = marks
                 .get(n)
                 .filter(|m| m.rule_id == f.rule_id)
                 .map(|m| m.faces.clone())
@@ -73,7 +82,7 @@ pub fn rows(
                 .map(|s| format!("{}.{}", s.body, s.index))
                 .collect();
             Row {
-                id: format!("{}|{}", n + 1, picks.join(",")),
+                id: format!("{}|{}", first + n + 1, picks.join(",")),
                 faces: names,
             }
         })
@@ -151,6 +160,7 @@ pub fn reply(c: &mold::Check, rows: &[Row], faces: usize, named: usize) -> Value
     out.insert("pull".into(), json!(c.pull_label));
     out.insert("parting".into(), json!(c.parting));
     out.insert("nominal_wall".into(), json!(c.nominal_wall));
+    out.insert("rating".into(), json!(c.rating));
     out.insert("finding_count".into(), json!(c.report.findings.len()));
     out.insert("rules".into(), json!(rule_counts(c)));
     out.insert("findings".into(), Value::Array(list));
@@ -177,6 +187,7 @@ pub fn summary_lines(c: &mold::Check, bodies: &[String], faces: usize) -> Vec<St
         many => format!("{} bodies", many.len()),
     };
     let mut sentences = vec![
+        c.rating.text.clone(),
         format!("Process {}, material {}.", process_of(c), c.material),
         format!(
             "Pull {}, parting plane at {} mm.",
@@ -204,6 +215,11 @@ pub fn summary_lines(c: &mold::Check, bodies: &[String], faces: usize) -> Vec<St
             );
         }
     }
+    match c.hints.len() {
+        0 => {}
+        1 => sentences.push("1 hint, advice only: see Hints.".into()),
+        n => sentences.push(format!("{n} hints, advice only: see Hints.")),
+    }
     sentences
         .iter()
         .flat_map(|t| panel::wrap(t, WIDTH))
@@ -214,56 +230,19 @@ pub fn summary_lines(c: &mold::Check, bodies: &[String], faces: usize) -> Vec<St
 /// empty row (CamCraftLabs#564). A check clears the panel first, so its status takes only the
 /// rows it needs; a status drawn later is [`later_status`].
 pub fn status(sentences: &[&str]) -> Vec<(String, Cell)> {
-    status_rows(
-        sentences
-            .iter()
-            .flat_map(|t| panel::wrap(t, WIDTH))
-            .collect(),
-    )
+    panel::status_sentences(sentences)
 }
 
 /// A status drawn over the panel without clearing it (`show`, the `design.changed` listener):
 /// `text` on one row when it fits, else each sentence from the start of a row, then empty rows
 /// up to [`LATER_STATUS_ROWS`], so it replaces every row of the status before it.
 pub fn later_status(text: &str) -> Vec<(String, Cell)> {
-    let mut lines = panel::wrap(text, WIDTH);
-    if lines.len() > 1 {
-        lines = text
-            .split_inclusive(". ")
-            .flat_map(|s| panel::wrap(s.trim(), WIDTH))
-            .collect();
-    }
-    lines.truncate(LATER_STATUS_ROWS);
-    lines.resize(LATER_STATUS_ROWS, String::new());
-    status_rows(lines)
-}
-
-fn status_rows(lines: Vec<String>) -> Vec<(String, Cell)> {
-    lines
-        .iter()
-        .enumerate()
-        .flat_map(|(i, t)| {
-            let k = panel::STATUS_ROW + i;
-            cell_row("summary", k, &format!("summary{k}"), t)
-        })
-        .collect()
-}
-
-fn cell_row(bind: &str, k: usize, id: &str, text: &str) -> [(String, Cell); 2] {
-    [
-        (format!("/{bind}/{k}/id"), Cell::Text(id.into())),
-        (format!("/{bind}/{k}/text"), Cell::Text(text.into())),
-    ]
+    panel::later_status(text, LATER_STATUS_ROWS)
 }
 
 /// `text` as a sentence, in the rows it needs (at most [`SENTENCE_ROWS`]).
-fn sentence(text: &str) -> Vec<String> {
-    let end = if text.ends_with(['.', '!', '?']) {
-        ""
-    } else {
-        "."
-    };
-    panel::rows_of(&format!("{text}{end}"), SENTENCE_ROWS)
+pub fn sentence(text: &str) -> Vec<String> {
+    panel::sentence(text, SENTENCE_ROWS)
 }
 
 /// The text rows of each finding with their row ids: the severity and what, where, and the
@@ -323,9 +302,7 @@ pub fn cells(
 ) -> Vec<(String, Cell)> {
     let mut out = status(&[CHECKED]);
     out.extend(panel::rating_rows(&summary_lines(c, bodies, faces)));
-    for (k, (id, text)) in finding_rows(c, rows).iter().enumerate() {
-        out.extend(cell_row("findings", k, id, text));
-    }
+    out.extend(panel::list_rows("findings", &finding_rows(c, rows)));
     out
 }
 
@@ -333,71 +310,11 @@ pub fn cells(
 /// and the list says what went wrong and what to do.
 pub fn failed_cells(problem: &str, todo: &str) -> Vec<(String, Cell)> {
     let mut out = status(&["Not checked: the check did not finish."]);
-    let lines: Vec<String> = [problem, todo]
+    let lines: Vec<(String, String)> = [problem, todo]
         .iter()
         .flat_map(|t| panel::wrap(t, WIDTH))
+        .map(|t| (NONE_ROW.to_string(), t))
         .collect();
-    for (k, t) in lines.iter().enumerate() {
-        out.extend(cell_row("findings", k, NONE_ROW, t));
-    }
+    out.extend(panel::list_rows("findings", &lines));
     out
-}
-
-/// The buttons at the top of the panel.
-pub const TOP_BUTTONS: [(&str, &str); 4] = [
-    ("check", "Check again"),
-    ("fix-draft", "Fix draft"),
-    ("fix-corners", "Round corners"),
-    ("settings", "Settings"),
-];
-
-/// The panel's widgets, the root first. Plain constants, as the machinability panel's:
-/// SolidCraft calls `describe` before the `design.changed` listener too, and building it
-/// through JSON costs too much of the listener's fixed fuel (CamCraftLabs#384).
-pub const LAYOUT: [Widget; 4] = [
-    Widget::Group(&[1, 2, 3]),
-    Widget::Toolbar(&TOP_BUTTONS),
-    Widget::Table {
-        bind: "/summary",
-        label: "Summary",
-        on_select: None,
-    },
-    Widget::Table {
-        bind: "/findings",
-        label: "Findings, most serious first: click one",
-        on_select: Some("show"),
-    },
-];
-
-/// The panel, as `runtime.ui` in plugin.json and `ui-provider.describe` give it.
-pub fn panel_declarations() -> Value {
-    let nodes: Vec<Value> = LAYOUT
-        .iter()
-        .map(|w| match w {
-            Widget::Group(children) => json!({"widget": {"group": children}}),
-            Widget::Tabs(tabs) => json!({"widget": {"tabs": tabs
-                .iter()
-                .map(|(label, child)| json!({"label": label, "child": child}))
-                .collect::<Vec<_>>()}}),
-            Widget::Toolbar(buttons) => json!({"widget": {"toolbar": buttons
-                .iter()
-                .map(|(entry, label)| json!({"label": label, "icon": null, "entry": entry}))
-                .collect::<Vec<_>>()}}),
-            Widget::Table {
-                bind,
-                label,
-                on_select,
-            } => json!({"widget": {"table": {"bind": bind, "row_id": "id",
-                "columns": [{"key": "text", "label": label, "unit": null}],
-                "select": if on_select.is_none() { "none" } else { "single" },
-                "on_select": on_select, "on_edit": null}}}),
-        })
-        .collect();
-    let mut p = Map::new();
-    p.insert("id".into(), json!(crate::options::PANEL));
-    p.insert("title".into(), json!(PANEL_TITLE));
-    p.insert("zones".into(), json!(["right", "bottom"]));
-    p.insert("default_height".into(), json!(PANEL_HEIGHT));
-    p.insert("layout".into(), json!({"root": 0, "nodes": nodes}));
-    json!({"ui_version": 1, "panels": [Value::Object(p)], "workspaces": []})
 }

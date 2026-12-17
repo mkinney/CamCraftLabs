@@ -132,6 +132,21 @@
         { "fix": "Use a collapsible core or a side action instead of stripping.", "trade_off": "A more costly mold." }
       ]
     },
+    "MOLD-SIDE-ACTION": {
+      "severity": "costly",
+      "limits": { "pin_deg": 20.0, "heel_over_pin_deg": 2.0, "clearance_mm": 2.0 },
+      "title": "Undercut formed by a side action",
+      "why": "A slide that moves across the pull frees the undercut before the part is ejected, so the part can be made as designed; the mold is larger, costs more and cycles slower than one with a flat parting plane, and the slide's parting lines show on the part. The 2 mm clearance on the slide travel is our own choice: the books ask for a clearance and give no number.",
+      "numbers": "Angle pin 15-25 deg, at most 25 deg (Menges), 26 deg (Jones), 30 deg (Dangel); the check sizes with 20 deg. Heel block (locking wedge) 2-3 deg steeper than the pin (Menges, Dangel), 2-5 deg (Jones); the check takes 2 deg more. Slide travel = working pin length along the pin x sin(angle) (= mold opening stroke x tan(angle)); it must clear the deepest undercut (Jones), plus a clearance. Try to avoid the slide first: a shut-off through core and cavity, a tilted parting line, a strippable undercut, or a hole drilled after molding for a short run (Rees and Catoen).",
+      "processes": ["injection", "epoxy-tooling", "gravity-permanent", "gravity-sand", "gravity-plaster", "zamak-gravity", "resin-epoxy"],
+      "source": "Menges, Michaeli and Mohren, How to Make Injection Molds (3rd ed., Hanser, 2001), slides and angle pins; Jones, The Mould Design Guide (Smithers Rapra, 2008), angle dowels and heel blocks; Dangel, Injection Molds for Beginners (2nd ed., Hanser, 2020), slides; Rees and Catoen, Selecting Injection Molds: Weighing Cost versus Productivity (Hanser, 2006), avoiding side actions",
+      "source_checked": true,
+      "pages": ["461-467", "172-174", "144-170", "14-17"],
+      "suggestions": [
+        { "fix": "Build the slide from the finding's numbers: travel at least the undercut depth plus the clearance, an angle pin of 15-25 deg and a heel block 2 deg steeper than the pin.", "trade_off": "A larger and more costly mold with a slower cycle; the slide's parting lines show on the part." },
+        { "fix": "Avoid the slide: make the feature a shut-off through core and cavity, tilt the parting line, or drill the hole after molding for a short run.", "trade_off": "The part shape changes, or a second operation is added." }
+      ]
+    },
     "MOLD-WALL": {
       "severity": "costly",
       "title": "Wall outside the material's range",
@@ -189,9 +204,9 @@
     },
     "MOLD-RIB": {
       "severity": "costly",
-      "limits": { "thickness_ratio": 0.6, "height_ratio": 5.0 },
+      "limits": { "thickness_ratio": 0.6, "height_ratio": 5.0, "spacing_ratio": 2.0, "spacing_note_ratio": 3.0 },
       "title": "Rib out of proportion",
-      "why": "A thick rib sinks the face behind it; a tall thin rib does not fill or eject.",
+      "why": "A thick rib sinks the face behind it; a tall thin rib does not fill or eject; ribs set close together leave a thin, tall blade of mold steel between them that is hard to cut and to cool.",
       "numbers": "Thickness 0.4-0.8 x wall (Malloy), at most 0.6 x wall (Bryce), 0.4-0.5 on show faces with 0.75 deg draft (Campo), 0.5-0.6 (Fictiv); height at most 5 x wall, typically 2.5-3 (Malloy; Fictiv at most 2.5 x wall); spacing 2-3 x wall; root radius 0.25-0.4 x wall; draft 0.5-1.5 deg.",
       "processes": ["injection"],
       "source": "Malloy, Plastic Part Design for Injection Molding: An Introduction (2nd ed., Hanser, 2010), Figure 4.33 rib guidelines; Bryce, Plastic Injection Molding, vol. I Manufacturing Process Fundamentals (SME, 1996), excessive rib thickness; Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006), structural rib design; Fictiv, Injection Molding Design Guide (2021), rib design guidelines",
@@ -340,12 +355,12 @@
       "severity": "costly",
       "title": "Runner too small",
       "why": "A small runner loses pressure and freezes before the cavity fills.",
-      "numbers": "Diameter for runs of 3 / 6 / 10 in: PE and PP .062 / .093 / .125 in (1.6 / 2.4 / 3.1 mm), PS .093 / .109 / .125 in (2.4 / 2.8 / 3.1 mm), ABS .093 / .109 / .156 in (2.4 / 2.8 / 3.9 mm); 20 % larger for each right-angle turn.",
+      "numbers": "Diameter for runs of 3 / 6 / 10 in: PE and PP .062 / .093 / .125 in (1.6 / 2.4 / 3.1 mm), PS .093 / .109 / .125 in (2.4 / 2.8 / 3.1 mm), ABS .093 / .109 / .156 in (2.4 / 2.8 / 3.9 mm); 20 % larger for each right-angle turn (Bryce). Several cavities: equal flow length from the sprue to each gate in an H or tree layout (Campo); the last runner the wall + 1.0 mm (0.040 in), at least 2.0 mm (0.078 in) (Campo; Jones gives 1.5 mm); before a split into N branches D = d x N^(1/3), sized to standard cutters (Jones); the sprue at the centre of the cavity forces (Menges).",
       "processes": ["injection", "epoxy-tooling"],
-      "source": "Bryce, Plastic Injection Molding, vol. III Mold Design and Construction Fundamentals (SME, 1998), Table V-1 runner diameters",
+      "source": "Bryce, Plastic Injection Molding, vol. III Mold Design and Construction Fundamentals (SME, 1998), Table V-1 runner diameters; Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006), Tables 10-7 and 10-8 runner layout and sizes; Jones, The Mould Design Guide (Smithers Rapra, 2008), runner sizes at a split; Menges, Michaeli and Mohren, How to Make Injection Molds (3rd ed., Hanser, 2001), 4.5 layout of the cavities",
       "source_checked": true,
-      "pages": ["97"],
-      "limits": { "pp_pe_3in": 0.062, "pp_pe_6in": 0.093, "pp_pe_10in": 0.125, "ps_3in": 0.093, "ps_6in": 0.109, "ps_10in": 0.125, "abs_3in": 0.093, "abs_6in": 0.109, "abs_10in": 0.156, "turn_growth": 0.2 },
+      "pages": ["97", "648-649", "349-352", "138-140"],
+      "limits": { "pp_pe_3in": 0.062, "pp_pe_6in": 0.093, "pp_pe_10in": 0.125, "ps_3in": 0.093, "ps_6in": 0.109, "ps_10in": 0.125, "abs_3in": 0.093, "abs_6in": 0.109, "abs_10in": 0.156, "turn_growth": 0.2, "last_over_wall_mm": 1.0, "last_min_mm": 2.0 },
       "suggestions": [
         { "fix": "Size the runner from the table for its length and material.", "trade_off": "A larger runner adds cooling time and scrap." }
       ]
@@ -390,6 +405,21 @@
       "limits": { "land_mm": 1.016, "width_mm": 3.175, "relief_mm": 0.5588 },
       "suggestions": [
         { "fix": "Cut vents at the last place to fill and at the runner ends, with a relief behind the land.", "trade_off": "Too deep a vent flashes." }
+      ]
+    },
+    "MOLD-WELD": {
+      "severity": "costly",
+      "title": "Weld line",
+      "limits": { "meld_angle_deg": 135.0, "pp_strength_share": 0.86 },
+      "why": "Where a flow front splits round a hole or core pin, or where the fronts of two gates meet, the melt joins again as a weld line: weaker and often visible, and the weaker the farther it is from the gate, because the melt is colder there. Fronts that join at a wide angle (past about 120-150 deg, Malloy) knit better and leave a meld line. The 135 deg that the hints use is our own pick inside Malloy's range. The hints draw the fronts from the gate as an estimate (the flow-pattern method of Menges), not as a flow simulation.",
+      "numbers": "Weld lines form behind each hole, pin or boss core in the flow, and where fronts of two gates meet; two gates 180 deg apart on a ring give weld lines 90 deg from them (Campo). Strength kept at the weld, typical and per material (one table, Malloy): unfilled PP 86 %, PC 99 %, SAN 80 %, PA66 83-100 %, PP with 30 % glass 34 %. Move the gate or add a flow leader so the line lands in a low-stress, hidden area; never on a hinge or a snap; vent at the weld line (Rees and Catoen).",
+      "processes": ["injection"],
+      "source": "Menges, Michaeli and Mohren, How to Make Injection Molds (3rd ed., Hanser, 2001), weld lines behind a core and the flow-pattern method; Malloy, Plastic Part Design for Injection Molding: An Introduction (2nd ed., Hanser, 2010), weld and meld lines; Rees and Catoen, Selecting Injection Molds: Weighing Cost versus Productivity (Hanser, 2006), weld line placement and venting; Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006), weld lines of a two-gated ring",
+      "source_checked": true,
+      "pages": ["160, 164-167", "48-59", "43, 47", "664"],
+      "suggestions": [
+        { "fix": "Move the gate, or add a flow leader (a slight local thickening), so the weld line lands in a low-stress area away from show faces, hinges and snaps.", "trade_off": "The gate mark or the wall changes; check the other weld lines again." },
+        { "fix": "Vent at the weld line: a vent pin, or a shallow vent across the parting face where the line meets it.", "trade_off": "A vent that is too deep flashes." }
       ]
     },
     "MOLD-EJECT": {

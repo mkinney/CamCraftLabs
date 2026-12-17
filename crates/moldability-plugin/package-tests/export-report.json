@@ -1,0 +1,9 @@
+{
+  "entry": "export-report",
+  "description": "Export report (CamCraftLabs#574): checks the open box with a window again and writes the shop report moldability-report.md to the work folder.",
+  "design": "undercut.sc",
+  "params": {"panel": "moldability", "event": "press", "path": "export-report", "row": null, "value": null},
+  "expect": {
+    "reply": {"result": {"saved": "moldability-report.md", "finding_count": 5}}
+  }
+}

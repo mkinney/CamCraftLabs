@@ -8,19 +8,45 @@ The decisions: [decisions/371-moldability-plugin.md](decisions/371-moldability-p
 ## What it does
 
 - **Moldability** on the **Inspect** tab of the ribbon (entry `check`, a job) opens a dialog: process,
-  material, pull direction, parting plane height, texture depth and faces. The defaults are the
-  CLI's (injection, PP, +Z, the lowest point of the part, no texture).
+  material, pull direction, parting plane height, side actions (`side_actions`, as `mold check
+  --side-action` takes them: `+y` or `+y;-x`; CamCraftLabs#569), texture depth and faces. The
+  defaults are the CLI's (injection, PP, +Z, the lowest point of the part, no side action, no
+  texture). The pull may also be typed x,y,z (`pull_xyz`) or taken from a picked flat face or
+  straight edge (`pull_pick`, `src/pick.rs`;
+  [decisions/570-pull-direction.md](decisions/570-pull-direction.md)).
 - The plugin exports the design to STEP in the approved folder, reads it with the web page's STEP
   reader, runs `mold::check`, names each finding's faces from SolidCraft's `model.faces` and draws
   the **Moldability** panel: status, settings and nominal wall, then each finding in short rows.
 - A click on any row of a finding (entry `show`) selects and frames its faces. **Check again** checks
   with the saved settings; **Settings** (entry `settings`) opens the dialog again.
+- **Export report** (entry `export-report`, a job; CamCraftLabs#574) checks again with the saved
+  settings and writes a short Markdown report to send to a shop, `moldability-report.md`, in the
+  approved folder: the part, the settings, the rating, and each finding with its faces and fix.
+  SolidCraft 0.60.2 gives a plugin no save dialog, no clipboard and no PDF writer, so the report
+  is Markdown in that folder. `mold check --format report` prints the same report.
 - **Fix draft** and **Round corners** (entries `fix-draft` and `fix-corners`, jobs; a tool call may
   give `finding`) change a design of one body, each in one undo step: `solid.draft` as the check
   offers it, or one `solid.fillet` of the sharp inside edges. The part is checked again; the change
   is deleted when a targeted finding is still there or a new one appears
   ([decisions/565-moldability-fix.md](decisions/565-moldability-fix.md)). A fix that is kept
   records the changed design as the checked one, so the panel is not out of date after it.
+- Below the findings, the **Hints** table (bind `/hints`, CamCraftLabs#571) lists the gate,
+  weld-line and vent hints of the check (`mold check`'s hints, see [mold.md](mold.md)): each with
+  its severity, what, where, the advice, and its rule and source. Its rows are numbered on from the
+  findings, so a click on a hint selects its faces through the same `show` entry. The summary
+  counts the hints, and the `check` reply has them under `hints` (with `source`). The panel takes
+  the suggested gate; gates, show and load faces are options of the command-line tool and MCP.
+- **Make mold** (entry `make-mold`, a job; CamCraftLabs#576) runs the plan of
+  [`mold make`](mold.md) (`mold::make::make`, the same function the CLI calls) on a design of one
+  body with the saved settings and the injection machine chosen in the dialog (`machine`, section
+  Mold; there is no default machine, as in the CLI; a gravity process takes none). The panel shows
+  the part check with the mold's findings after it (MOLD-SHOT, MOLD-CLAMP, MOLD-FLOW, MOLD-SIZE, or
+  the casting feed checks). A fit finding that will fail refuses the mold with its text and
+  nothing is changed; otherwise the commands of the CLI's script (without the offered draft) run
+  in one undo step: the part scaled by its shrinkage, the block, the cuts, and the split at the
+  parting plane. A command that fails takes back what the call made. After the mold is made the
+  listener marks the check out of date; an undo gives it back
+  ([decisions/576-make-mold-action.md](decisions/576-make-mold-action.md)).
 - After each design change the listener (entry `changed`) compares the design's shape with the
   checked one and the panel says when the check is out of date (`src/stale.rs`,
   CamCraftLabs#566). A click on a finding then selects nothing.
@@ -36,7 +62,9 @@ The decisions: [decisions/371-moldability-plugin.md](decisions/371-moldability-p
 | Piece | Where |
 |---|---|
 | Check, rows, reply, panel | `crates/moldability-plugin/src/{lib,report,options,failure}.rs` |
+| Panel layout shared with the machinability plugin: rows, status, findings list, buttons, declarations, WIT glue macros | `crates/plugin-panel` (CamCraftLabs#575) |
 | Fixes: plan and acceptance; host calls | `src/fix.rs`; `src/component/apply.rs` |
+| Make mold: plan, refusal, commands; host calls | `src/make_mold.rs`; `src/component/make.rs` |
 | Manifest (`plugin.json`) | `src/manifest.rs`, printed by `cargo run -p moldability-plugin --bin moldability-plugin-manifest` |
 | WIT glue (wasm32 only) | `src/component.rs`, `src/component/panel.rs`; the WIT file is the machinability plugin's |
 | Package folder | `crates/moldability-plugin/package.sh <out>`: the component, `plugin.json`, `tests/` with the cases of `package-tests/` and the designs made from `tools/mold-parts/{clean,draft,undercut,boss}.json` by SolidCraft headless |
@@ -48,7 +76,8 @@ The decisions: [decisions/371-moldability-plugin.md](decisions/371-moldability-p
 - `cargo test -p moldability-plugin`: every case of `data/mold/expected.json` on the part as SolidCraft
   exported it when `tools/mold-parts/make.sh` last ran (`data/mold/solidcraft/*.step`), through the
   plugin's reader, gives the expected findings and the same as the CLI's reader; face naming and
-  selection; the dialog; the panel rows and the failed check; the manifest (id, repository, entries,
+  selection; the dialog; the panel rows and the failed check; Make mold plans the same mold as
+  `mold make` on the make tests' sample parts and refuses one that does not fit; the manifest (id, repository, entries,
   commands, a package case per entry).
 - `.github/workflows/moldability-plugin.yml`: the above; the same parts test again on fresh exports
   of every `tools/mold-parts/*.json` from the pinned SolidCraft (`MOLD_PARTS_STEP_DIR`, kept in the
