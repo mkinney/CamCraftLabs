@@ -6,6 +6,8 @@ publishes as the release notes.
 
 ## [Unreleased]
 
+- The pull can be any direction: pick a flat face (the pull is the way it faces) or a straight edge, or type x,y,z. Before, the panel offered only the six axes.
+
 ## [0.1.1] - 2026-12-16
 
 - The README shows the plugin in SolidCraft: the install dialog, the review screen, the panel with its findings, draft, undercut and thin-wall findings marked on the model, and a clean part. The plugin's page in the SolidCraft Workshop shows a cover and four of these pictures.

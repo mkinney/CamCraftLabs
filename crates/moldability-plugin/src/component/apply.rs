@@ -8,7 +8,7 @@ use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{control, log, ui};
 use super::{
     Last, bodies, checked, draw, export, fingerprint, invalid, keep, run, say, settings_for,
-    status, token,
+    status, token, with_pick,
 };
 use crate::fix::{self, Kind};
 use crate::options::PANEL;
@@ -37,7 +37,7 @@ fn take_back(made: &[Value]) -> Result<(), PluginError> {
 }
 
 pub(super) fn fix(params: &Value, kind: Kind) -> Result<Value, PluginError> {
-    let s = settings_for(params)?;
+    let s = settings_for(&with_pick(params)?)?;
     let finding = fix::finding_param(params).map_err(|e| invalid("finding", e))?;
     let bodies = bodies()?;
     if bodies.len() != 1 {
