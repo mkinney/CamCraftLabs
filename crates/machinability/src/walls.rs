@@ -193,13 +193,6 @@ pub fn pocket_floors(brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Ve
         else {
             continue;
         };
-        let reference = if d[2].abs() < 0.9 {
-            [0.0, 0.0, 1.0]
-        } else {
-            [1.0, 0.0, 0.0]
-        };
-        let u = unit(cross(*d, reference));
-        let v = cross(*d, u);
         // the bottom of a hole is judged by the hole rules
         let hole_bottom = brep
             .edges
@@ -215,21 +208,8 @@ pub fn pocket_floors(brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Ve
             .into_iter()
             .filter(|&i| acc.mask[i] >> k & 1 == 1)
         {
-            let o = add(acc.samples[i].p, scale(*d, 0.05));
-            let mut best: Option<(f64, f64, f64, V, [usize; 2])> = None;
-            for axis in [u, v] {
-                let (Some(a), Some(b)) = (
-                    wall(mesh, o, axis, *d),
-                    wall(mesh, o, scale(axis, -1.0), *d),
-                ) else {
-                    continue;
-                };
-                let (width, depth) = (a.0 + b.0, a.1.min(b.1));
-                if width > 1e-6 && best.is_none_or(|w| width < w.1) {
-                    best = Some((depth / width, width, depth, acc.samples[i].p, [a.2, b.2]));
-                }
-            }
-            probes.extend(best);
+            let p = acc.samples[i].p;
+            probes.extend(across(mesh, p, *d).map(|(r, w, h, walls)| (r, w, h, p, walls)));
         }
         probes.sort_by(|a, b| a.0.total_cmp(&b.0));
         if let Some(&(ratio, width, depth, at, walls)) = probes.get(probes.len() / 2) {
@@ -244,6 +224,32 @@ pub fn pocket_floors(brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Ve
         }
     }
     out
+}
+
+/// The probe at floor point `p` of a floor reached along `d`: of the two directions across the
+/// floor (square to `d`) that have a wall on both sides, the narrower one: depth over width, the
+/// width, the depth (the lower wall) and the two wall faces.
+pub fn across(mesh: &Mesh, p: V, d: V) -> Option<(f64, f64, f64, [usize; 2])> {
+    let reference = if d[2].abs() < 0.9 {
+        [0.0, 0.0, 1.0]
+    } else {
+        [1.0, 0.0, 0.0]
+    };
+    let u = unit(cross(d, reference));
+    let v = cross(d, u);
+    let o = add(p, scale(d, 0.05));
+    let mut best: Option<(f64, f64, f64, [usize; 2])> = None;
+    for axis in [u, v] {
+        let (Some(a), Some(b)) = (wall(mesh, o, axis, d), wall(mesh, o, scale(axis, -1.0), d))
+        else {
+            continue;
+        };
+        let (width, depth) = (a.0 + b.0, a.1.min(b.1));
+        if width > 1e-6 && best.is_none_or(|w| width < w.1) {
+            best = Some((depth / width, width, depth, [a.2, b.2]));
+        }
+    }
+    best
 }
 
 /// Distance from `o` to the wall along `dir`, the height of that wall along `up`, and the wall face.
