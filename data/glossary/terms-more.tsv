@@ -1,0 +1,100 @@
+# provenance: shop-term glossary (CamCraftLabs#593), terms counted in the English UI strings of CamCraft upstream/main 080669c391 and SolidCraft upstream/main 92b56d80b8; meanings are our own words. Ranks 301 and below (no termbase pass yet).
+rank	term	risk	domain	meaning	projects	camcraft_strings	solidcraft_strings	total_strings	score	example
+301	interference	medium	cad	two parts occupying the same space	solidcraft	0	5	5	7.78	Thin-film interference
+302	major diameter	medium	machining	largest diameter of a thread	camcraft+solidcraft	1	4	5	7.78	Major diameter
+303	operator	medium	machining	the person running the machine	camcraft+solidcraft	4	1	5	7.78	Show the work envelope to show the operator side.
+304	overall length	medium	tooling	total length of a tool	camcraft+solidcraft	3	2	5	7.78	Overall length
+305	retract plane	medium	cam	height the tool returns to between moves	camcraft	5	0	5	7.78	rapid up to the retract plane between loops
+306	sinker EDM	medium	edm	EDM that sinks a shaped electrode into the work	camcraft	5	0	5	7.78	Sinker EDM 3-axis (template)
+307	surface finish	medium	drawing	roughness requirement of a surface	camcraft	5	0	5	7.78	surface finish: the highest ridge left between adjacent passes, by the scallop law
+308	zigzag	medium	cam	back-and-forth path that cuts both ways	camcraft+solidcraft	4	1	5	7.78	Auto -> Zigzag: rings would not suit this outline.
+309	dielectric	medium	edm	insulating fluid in which EDM sparks	solidcraft	0	4	4	7.17	Certified nested dielectrics
+310	flat end mill	medium	tooling	end mill with a square, flat tip	camcraft	4	0	4	7.17	corner (bull-nose) radius of that previous tool (0 for a flat end mill)
+311	helical	medium	cam	following a helix (spiral) path	camcraft+solidcraft	3	1	4	7.17	Inside and Outside are not available with the Helical strategy (one helix per hole has no ring order): the operation is
+312	midsurface	medium	cad	surface halfway through a thin part	solidcraft	0	4	4	7.17	Midsurface Analysis
+313	morph	medium	cam	toolpath blended between two boundaries	camcraft+solidcraft	2	2	4	7.17	Morphed spiral
+314	sharp corner	medium	cam	corner without a radius	camcraft+solidcraft	2	2	4	7.17	, sharp corners
+315	smoothing	medium	cam	rounding a toolpath to reduce sharp direction changes	camcraft+solidcraft	3	1	4	7.17	Smoothing per operation
+316	thicken	medium	cad	give a surface a thickness to make a solid	solidcraft	0	4	4	7.17	Select an open Form surface to thicken.
+317	tool change	medium	gcode	swapping the tool in the spindle (M6)	camcraft	4	0	4	7.17	tool change(s)
+318	annotation	medium	drawing	notes and symbols placed on a drawing	solidcraft	0	3	3	6.44	Delete this view and its dependent views and annotations?
+319	bounding box	medium	cad	smallest box around the part	camcraft+solidcraft	2	1	3	6.44	The models' bounding box - what Fit to Models wraps, plus the fit margin
+320	casting	medium	machining	part made by pouring metal into a mould	camcraft+solidcraft	2	1	3	6.44	Colors faces by their draft angle to a pull direction, marking those with too little. Use it to check a part before mold
+321	sort	medium	cam	order in which features are cut	solidcraft	0	3	3	6.44	Transparency: sorted alpha approximation.
+322	tip angle	medium	tooling	angle of a drill or engraving point	camcraft+solidcraft	2	1	3	6.44	{name}: drill {} carries no sane point cone (tip angle {})
+323	edge	low	cad	curve where two faces meet	camcraft+solidcraft	207	269	476	6.17	A pinned panel must remain first on its edge.
+324	machine	low	machining	the machine tool	camcraft+solidcraft	321	1	322	5.78	No machine: the travel limits are not known.
+325	hole	low	cad	round hole feature, plain or threaded	camcraft+solidcraft	185	80	265	5.59	Hole count must be a whole number from 2 to 128.
+326	bill of materials	medium	drawing	parts list of an assembly	solidcraft	0	2	2	5.55	Bill of Materials Type
+327	BOM	medium	drawing	bill of materials	solidcraft	0	2	2	5.55	Empty: no mass; the BOM shows “not set”.
+328	center drill	medium	tooling	combined short drill and countersink for starting holes or lathe centres	camcraft	2	0	2	5.55	Center drill
+329	counterbored	medium	cad	having a counterbore	camcraft	2	0	2	5.55	Counterbored holes
+330	helix angle	medium	tooling	angle of the cutter flutes to its axis	camcraft	2	0	2	5.55	Helix angle (deg)
+331	keyway	medium	cad	slot for a key on a shaft or hub	camcraft	2	0	2	5.55	(read on the revolved surface; {pct:.1}% of the part's turned (non-end-face) surface - keyways, flats, holes - set asid
+332	kinematics	medium	machining	how the machine axes are arranged and move	camcraft	2	0	2	5.55	{} states no part tree (kinematics.default.parts): no model is generated
+333	offset plane	medium	cad	plane parallel to another at a distance	solidcraft	0	2	2	5.55	OFFSET PLANE
+334	point angle	medium	tooling	included angle of a drill point	camcraft	2	0	2	5.55	Point angle (deg)
+335	program stop	medium	gcode	stop in the program (M0)	camcraft	2	0	2	5.55	After: program stop (M0)
+336	reamer	medium	tooling	tool that finishes a drilled hole to an exact size and finish	camcraft	2	0	2	5.55	Reamers, counterbores
+337	shrink fit	medium	tooling	holder that grips by thermal shrinking	camcraft	2	0	2	5.55	shrink-fit bore Ø{}, nose Ø{}, body Ø{}
+338	third angle	medium	drawing	projection method used mainly in North America	solidcraft	0	2	2	5.55	{paper} · third angle · follows the model’s units
+339	angle	low	cad	angle between lines or faces	camcraft+solidcraft	75	101	176	5.18	Enter an angle; arrows and rings stay visible
+340	radius	low	cad	half the diameter	camcraft+solidcraft	73	90	163	5.11	Snap tangent and center, type radius and sweep
+341	length	low	cad	longest size	camcraft+solidcraft	93	57	150	5.02	the clearance must be a length of 0 or more
+342	height	low	cad	vertical size	camcraft+solidcraft	90	44	134	4.91	Under the stock in a vise (height set to fit)
+343	depth	low	cad	how deep a cut or feature goes	camcraft+solidcraft	85	46	131	4.89	Depth of field requires a perspective camera.
+344	diameter	low	cad	width of a circle through its centre	camcraft+solidcraft	87	43	130	4.88	not stated (needs tool diameter and spindle rpm)
+345	width	low	cad	horizontal size across	camcraft+solidcraft	70	50	120	4.8	the cut's width; confirm it with a test cut
+346	direction	low	cam	cutting direction or move direction	camcraft+solidcraft	43	60	103	4.65	Drag to point the catch in another direction.
+347	arc	low	cad	part of a circle	camcraft+solidcraft	38	56	94	4.56	Arc: click start, end, then a point on the arc
+348	burr	medium	machining	sharp ridge of material left at an edge after cutting	solidcraft	0	1	1	4.39	Folds a sheet edge back on itself. Use it for safe, stiff edges without sharp burrs.
+349	clearance height	medium	cam	height at which the tool moves fast between areas	camcraft	1	0	1	4.39	{kind}: the first rapid comes from the turret's index position (the top of the X and Z travel) to radius {r:.3} at Z{:.3
+350	cutter compensation	medium	gcode	control offsetting the path by the tool radius (G41/G42)	camcraft	1	0	1	4.39	Cutter compensation
+351	cycle time	medium	machining	time to run one part	camcraft	1	0	1	4.39	(pierces, lengths and cycle time: CSV, HTML or JSON)
+352	depth of cut	medium	machining	how deep the tool goes into the material in one pass	camcraft	1	0	1	4.39	how far the insert lifts, radially - at most the shallowest roughing pass's depth of cut
+353	detail view	medium	drawing	enlarged view of a small area	solidcraft	0	1	1	4.39	Detail View
+354	draft angle	medium	cad	angle of taper given to walls for mould release	solidcraft	0	1	1	4.39	Colors faces by their draft angle to a pull direction, marking those with too little. Use it to check a part before mold
+355	extents	medium	cad	the outer limits of the part	solidcraft	0	1	1	4.39	Extents
+356	feature control frame	medium	drawing	box holding a geometric tolerance	solidcraft	0	1	1	4.39	Feature Control Frame
+357	feed per tooth	medium	machining	how far the cutter advances per cutting edge per turn	camcraft	1	0	1	4.39	Feed per tooth (fz)
+358	finish pass	medium	cam	last light pass to size	camcraft	1	0	1	4.39	the wall the last rung stands off the skin - the finish pass takes it off
+359	first angle	medium	drawing	projection method used mainly in Europe	solidcraft	0	1	1	4.39	First angle
+360	hidden lines	medium	drawing	dashed lines showing edges not visible	solidcraft	0	1	1	4.39	Resolving hidden lines (4/5)
+361	lead-in arc	medium	cam	arc approach onto the cut	camcraft	1	0	1	4.39	the lead-in arc swings into the first turn at this feed; every pass after the first rides the ladder in rapids
+362	locating pin	medium	workholding	pin that positions the work in a fixture	camcraft	1	0	1	4.39	the {} has locating pins, but the plate has no dowel bores
+363	material removal	medium	cam	the volume of stock cut away	camcraft	1	0	1	4.39	The stock is hidden, so the material removal is not shown. Show the Stock row in the Browser to see it.
+364	OD	medium	turning	outside diameter	camcraft	1	0	1	4.39	a {} plunges an OD blade toward the axis, touched off on a corner or the centre of its tip edge, which call for orientat
+365	outside diameter	medium	turning	outer diameter of a turned part	solidcraft	0	1	1	4.39	Outside diameter
+366	pitch diameter	medium	machining	thread diameter where groove and ridge are equal width	solidcraft	0	1	1	4.39	Tooth size: the pitch diameter divided by the count of teeth.
+367	post-processor	medium	cam	program that converts neutral toolpaths into control-specific G-code	camcraft	1	0	1	4.39	Post processor
+368	probing	medium	machining	measuring the work or tool with a touch probe	camcraft	1	0	1	4.39	a Probe operation cannot be posted through a lathe post - it would open the section on the work spindle and writes no pr
+369	reference point	medium	machining	fixed machine position used to set up axes	solidcraft	0	1	1	4.39	Works like AutoConstrain, but measures the positions from a datum point you pick instead of the origin. Use it when the
+370	stainless	medium	machining	corrosion-resistant steel	solidcraft	0	1	1	4.39	Stainless Steel
+371	sub-spindle	medium	turning	second spindle on a lathe that takes the part over	camcraft	1	0	1	4.39	Transfer to sub-spindle
+372	tangent edge	medium	cad	edge between smoothly joined faces	solidcraft	0	1	1	4.39	Tangent edges
+373	tapped hole	medium	cad	hole with an internal thread	camcraft	1	0	1	4.39	plate dowel hole {name} runs into tapped hole {} - move the dowel pattern
+374	work coordinate system	medium	cam	the coordinate frame placed at the part zero	camcraft	1	0	1	4.39	WCS: numbers in the active setup's work coordinate system - the frame the program is written in. World: numbers in the f
+375	thickness	low	cad	wall or sheet thickness	camcraft+solidcraft	17	41	58	4.09	the wall must be a thickness, such as 2 mm
+376	vertex	low	cad	corner point where edges meet	camcraft+solidcraft	39	17	56	4.06	wire sync: that vertex has no finite position
+377	rpm	low	machining	revolutions per minute	camcraft+solidcraft	54	1	55	4.04	not stated (needs tool diameter and spindle rpm)
+378	cutting	low	machining	removing material with a tool edge	camcraft+solidcraft	38	6	44	3.83	show the speed as rpm or as surface (cutting) speed
+379	lathe	low	turning	machine that spins the work against a fixed cutting tool	camcraft	42	0	42	3.78	click a face looking along the lathe's +Z
+380	linear	low	gcode	straight-line move (G1)	camcraft+solidcraft	3	34	37	3.66	Interpret unspecified primaries as linear sRGB
+381	mirror	low	cad	copy reflected about a plane	camcraft+solidcraft	5	23	28	3.4	(posted mirrored: Fanuc / Haas posts only)
+382	ISO	low	drawing	International Organization for Standardization	camcraft+solidcraft	10	15	25	3.3	the ISO 1832 designation, for example CCMT09T304
+383	plasma	low	cam	plasma arc cutting of sheet metal	camcraft+solidcraft	20	2	22	3.18	Plasma Profile
+384	steel	low	machining	iron-carbon alloy	camcraft+solidcraft	17	4	21	3.14	Stainless Steel
+385	inch	low	gcode	inch units (G20)	camcraft+solidcraft	11	7	18	3.0	Grid step in inches while holding Shift
+386	clockwise	low	gcode	rotation direction CW (G2, M3)	camcraft+solidcraft	6	8	14	2.77	Turn the scroll ring clockwise a few clicks.
+387	machining	low	machining	shaping by removing material with cutting tools	camcraft+solidcraft	11	3	14	2.77	Nominal inspection only. No machining condition is assigned.
+388	simulation	low	cam	replay of the machining to check for errors	camcraft+solidcraft	8	3	11	2.56	Open the Checks tab, where the stock simulation's verdict is
+389	5-axis	low	machining	machining with five simultaneous axes	camcraft	10	0	10	2.48	5-axis self-centering
+390	gear	low	cad	toothed wheel	solidcraft	0	10	10	2.48	Gear 1 (optional)
+391	G-code	low	gcode	the numeric control program language (ISO 6983 / RS-274)	camcraft	8	0	8	2.3	Explain G-code (add a comment to each block)
+392	waterjet	low	cam	cutting with high-pressure water and abrasive	camcraft+solidcraft	7	1	8	2.3	Waterjet nozzle
+393	metric	low	gcode	millimetre units (G21)	camcraft+solidcraft	2	4	6	2.08	the included angle of the teeth - 60 for metric and unified threads
+394	NC	low	gcode	numerical control	camcraft	6	0	6	2.08	Post Post the NC program (same as the ribbon).
+395	CNC	low	gcode	computer numerical control	camcraft+solidcraft	1	2	3	1.61	CamCraft turns 3D models and 2D sketches into G-code for CNC mills.
+396	BT40	low	tooling	common spindle taper standard	camcraft	1	0	1	1.1	each word must match: the taper, the clamp, a bore or collet size, the name ("BT40 ER32", "shrink 12"); Esc clears
+397	counterclockwise	low	gcode	rotation direction CCW (G3, M4)	camcraft	1	0	1	1.1	Counterclockwise from work coordinate +X. Enter 0 or more and less than 360 degrees.
+398	GOST	low	drawing	Russian/CIS standards	solidcraft	0	1	1	1.1	GOST — not yet available
