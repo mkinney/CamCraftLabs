@@ -1,0 +1,7 @@
+{
+  "note": "CamCraftLabs#571 mold test part 'hole': a plate 60 x 40 x 2 with a D8 hole through it, 15 mm off its centre: the flow splits round the hole and meets again behind it (weld-line hint). The same part as make_parts_plain.py.",
+  "commands": [
+    { "command": "solid.box", "params": { "length": 60, "width": 40, "height": 2, "corner": [-30, -20, 0], "name": "Plate" } },
+    { "command": "solid.cylinder", "params": { "diameter": 8, "height": 4, "base": [15, 0, -1], "operation": "cut", "name": "Hole" } }
+  ]
+}

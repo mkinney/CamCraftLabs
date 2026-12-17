@@ -7,9 +7,11 @@
 //! Provenance: our own layout against SolidCraft's panel widgets (Apache-2.0), v0.60.2.
 
 use machinability_plugin::faces::{self, ScFace};
-use plugin_panel::{self as panel, Cell, WIDTH, Widget};
+use plugin_panel::{self as panel, Cell, WIDTH};
 use serde_json::{Map, Value, json};
 use std::collections::BTreeMap;
+
+pub use crate::layout::{LAYOUT, TOP_BUTTONS, panel_declarations};
 
 /// The most faces one finding's row selects (and names in its id).
 pub const MAX_ROW_FACES: usize = 32;
@@ -50,13 +52,20 @@ pub fn rows(
     matched: &[Option<usize>],
     bodies: &[String],
 ) -> Vec<Row> {
-    c.report
-        .findings
-        .iter()
+    rows_of(&c.report.findings, &c.marks, 0, (sc, matched, bodies))
+}
+
+/// The rows of `list` (findings or hints) with their `marks`, numbered from `first + 1`.
+pub fn rows_of(
+    list: &[findings::Finding],
+    marks: &[mold::check::Mark],
+    first: usize,
+    (sc, matched, bodies): (&[ScFace], &[Option<usize>], &[String]),
+) -> Vec<Row> {
+    list.iter()
         .enumerate()
         .map(|(n, f)| {
-            let marked: Vec<usize> = c
-                .marks
+            let marked: Vec<usize> = marks
                 .get(n)
                 .filter(|m| m.rule_id == f.rule_id)
                 .map(|m| m.faces.clone())
@@ -73,7 +82,7 @@ pub fn rows(
                 .map(|s| format!("{}.{}", s.body, s.index))
                 .collect();
             Row {
-                id: format!("{}|{}", n + 1, picks.join(",")),
+                id: format!("{}|{}", first + n + 1, picks.join(",")),
                 faces: names,
             }
         })
@@ -206,6 +215,11 @@ pub fn summary_lines(c: &mold::Check, bodies: &[String], faces: usize) -> Vec<St
             );
         }
     }
+    match c.hints.len() {
+        0 => {}
+        1 => sentences.push("1 hint, advice only: see Hints.".into()),
+        n => sentences.push(format!("{n} hints, advice only: see Hints.")),
+    }
     sentences
         .iter()
         .flat_map(|t| panel::wrap(t, WIDTH))
@@ -227,7 +241,7 @@ pub fn later_status(text: &str) -> Vec<(String, Cell)> {
 }
 
 /// `text` as a sentence, in the rows it needs (at most [`SENTENCE_ROWS`]).
-fn sentence(text: &str) -> Vec<String> {
+pub fn sentence(text: &str) -> Vec<String> {
     panel::sentence(text, SENTENCE_ROWS)
 }
 
@@ -303,33 +317,4 @@ pub fn failed_cells(problem: &str, todo: &str) -> Vec<(String, Cell)> {
         .collect();
     out.extend(panel::list_rows("findings", &lines));
     out
-}
-
-/// The buttons at the top of the panel.
-pub const TOP_BUTTONS: [(&str, &str); 6] = [
-    ("check", "Check again"),
-    ("fix-draft", "Fix draft"),
-    ("fix-corners", "Round corners"),
-    ("make-mold", "Make mold"),
-    ("export-report", "Export report"),
-    ("settings", "Settings"),
-];
-
-/// The panel's widgets, the root first. Plain constants, as the machinability panel's:
-/// SolidCraft calls `describe` before the `design.changed` listener too, and building it
-/// through JSON costs too much of the listener's fixed fuel (CamCraftLabs#384).
-pub const LAYOUT: [Widget; 4] = [
-    Widget::Group(&[1, 2, 3]),
-    Widget::Toolbar(&TOP_BUTTONS),
-    panel::table("/summary", "Summary"),
-    Widget::Table {
-        bind: "/findings",
-        label: "Findings, most serious first: click one",
-        on_select: Some("show"),
-    },
-];
-
-/// The panel, as `runtime.ui` in plugin.json and `ui-provider.describe` give it.
-pub fn panel_declarations() -> Value {
-    panel::declarations(crate::options::PANEL, PANEL_TITLE, PANEL_HEIGHT, &LAYOUT)
 }

@@ -2,7 +2,7 @@
 //! Provenance: Model Context Protocol, public specification (initialize, tools/list, tools/call);
 //! the same shape as machinability's server.
 
-use crate::settings::{Settings, parse_pull, parse_side_actions, parse_texture};
+use crate::settings::{Settings, parse_point, parse_pull, parse_side_actions, parse_texture};
 use serde_json::{Value, json};
 use std::io::{BufRead, Write};
 
@@ -73,7 +73,7 @@ fn error(id: Value, code: i64, message: &str) -> String {
 fn tool_def() -> Value {
     json!({
         "name": "check_part",
-        "description": "Check a part for injection molding along a pull direction with a flat parting plane. Reads a STEP file, a SolidCraft design (.solidcraft, .sc, through SolidCraft headless) or a reader .json, and returns findings in the shared form (rules MOLD-DRAFT, MOLD-DRAFT-TEXTURE, MOLD-UNDERCUT, MOLD-STRIP, MOLD-SIDE-ACTION, MOLD-WALL, MOLD-WALL-UNIFORM, MOLD-THICK, MOLD-CORNER, MOLD-RIB, MOLD-BOSS), or for gravity casting with a process and a metal (the CAST-* part rules), the nominal wall, the marked faces, and the offered draft as a SolidCraft solid.draft script.",
+        "description": "Check a part for injection molding along a pull direction with a flat parting plane. Reads a STEP file, a SolidCraft design (.solidcraft, .sc, through SolidCraft headless) or a reader .json, and returns findings in the shared form (rules MOLD-DRAFT, MOLD-DRAFT-TEXTURE, MOLD-UNDERCUT, MOLD-STRIP, MOLD-SIDE-ACTION, MOLD-WALL, MOLD-WALL-UNIFORM, MOLD-THICK, MOLD-CORNER, MOLD-RIB, MOLD-BOSS), or for gravity casting with a process and a metal (the CAST-* part rules), the nominal wall, the marked faces, and the offered draft as a SolidCraft solid.draft script. For injection it adds hints, advice only, apart from the findings: a suggested gate (MOLD-GATE), weld lines from a fill estimate round holes, boss cores and between gates (MOLD-WELD), and the last place to fill (MOLD-VENT).",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -84,6 +84,9 @@ fn tool_def() -> Value {
                 "material": { "type": "string", "description": "Plastic for injection: pp (default), hdpe, ldpe, ps or abs; the metal for a casting process (e.g. aluminium-a356, zamak-3)" },
                 "texture_depth": { "type": "number", "description": "Texture depth in mm on the textured faces (default: no texture)" },
                 "texture_faces": { "type": "array", "items": { "type": "integer" }, "description": "The textured faces by id (default: every face)" },
+                "gates": { "type": "array", "items": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 }, "description": "Gate points [x, y, z] in mm on the part for the weld-line hints (default: the suggested gate)" },
+                "cosmetic_faces": { "type": "array", "items": { "type": "integer" }, "description": "Show faces by id: no gate is suggested there, and a weld line on one is costly" },
+                "load_faces": { "type": "array", "items": { "type": "integer" }, "description": "Hinge, snap or loaded faces by id: a weld line on one will fail" },
                 "side_actions": { "description": "Directions in which side actions (slides) leave the part, across the pull: \"+y\", \"+y;-x\" or a list such as [\"+y\", \"0,1,1\"]. An undercut that one frees is the costed MOLD-SIDE-ACTION instead of MOLD-UNDERCUT (default: none)", "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }] }
             },
             "required": ["path"]
@@ -126,17 +129,20 @@ pub fn settings_from(args: &Value) -> Result<Settings, String> {
         let (d, _) = parse_texture(&d.to_string())?;
         s.texture_depth = Some(d);
     }
-    if let Some(v) = args.get("texture_faces").filter(|v| !v.is_null()) {
-        s.texture_faces = v
-            .as_array()
-            .ok_or("texture_faces: a list of face ids")?
-            .iter()
-            .map(|x| {
-                x.as_u64()
-                    .map(|n| n as usize)
-                    .ok_or("texture_faces: face ids are whole numbers")
-            })
-            .collect::<Result<_, _>>()?;
+    s.texture_faces = face_ids(args, "texture_faces")?;
+    s.cosmetic_faces = face_ids(args, "cosmetic_faces")?;
+    s.load_faces = face_ids(args, "load_faces")?;
+    if let Some(v) = args.get("gates").filter(|v| !v.is_null()) {
+        let bad = || "gates: a list of [x, y, z] points in mm".to_string();
+        for g in v.as_array().ok_or_else(bad)? {
+            let n: Vec<String> = g
+                .as_array()
+                .ok_or_else(bad)?
+                .iter()
+                .map(|x| x.as_f64().map(|v| v.to_string()).ok_or_else(bad))
+                .collect::<Result<_, _>>()?;
+            s.gates.push(parse_point(&n.join(","))?);
+        }
     }
     match args.get("side_actions") {
         Some(Value::String(t)) => s.side_actions = parse_side_actions(t)?,
@@ -152,6 +158,22 @@ pub fn settings_from(args: &Value) -> Result<Settings, String> {
         Some(_) => return Err("side_actions: a text such as \"+y;-x\" or a list of them".into()),
     }
     Ok(s)
+}
+
+/// A list of face ids under `key`; empty when it is missing.
+fn face_ids(args: &Value, key: &str) -> Result<Vec<usize>, String> {
+    let Some(v) = args.get(key).filter(|v| !v.is_null()) else {
+        return Ok(Vec::new());
+    };
+    v.as_array()
+        .ok_or(format!("{key}: a list of face ids"))?
+        .iter()
+        .map(|x| {
+            x.as_u64()
+                .map(|n| n as usize)
+                .ok_or(format!("{key}: face ids are whole numbers"))
+        })
+        .collect()
 }
 
 fn check_part(args: &Value) -> Result<String, String> {
