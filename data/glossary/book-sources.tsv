@@ -1,6 +1,28 @@
 # provenance: shop-term glossary (CamCraftLabs#593), the books, dictionaries, manuals and regulation cited by the book pass (<lang>-books.tsv); citations only.
 id	sha8	kind	language	citation
+ES-ALONSO-ND	e7c1df12	book	es	José Manuel Alonso (name as printed on the cover page), Técnicas de Mecanizado, no publisher or year visible in the scan
+ES-APUNTES-1998	15e11f54	book	es	Academia de Dibujo Técnico, Apuntes de dibujo técnico I, Instituto Politécnico Nacional, México, 1998 (14th reprint 2007)
+ES-BESA-2016	8ec38126	book	es	Antonio J. Besa Gonzálvez, Francisco J. Valero Chuliá, Diseño de máquinas, primera edición, Editorial Universitat Politècnica de València, 2016
+ES-GERLING-1984	774622d9	book	es	Heinrich Gerling, Alrededor de las máquinas-herramienta, tercera edición, versión española de Carlos Sáenz de Magarola, Editorial Reverté, Barcelona (catalog year 1984)
+ES-GIESECKE-2012	35f28ad7	book	es	Frederick E. Giesecke, Alva Mitchell, Henry Cecil Spencer, Ivan Leroy Hill et al., Dibujo técnico con gráficas de ingeniería, decimocuarta edición, Pearson Educación, México, 2012
+ES-GONZALEZ-2015	977d5b41	book	es	Francisco González Contreras, María Desamparados Meseguer Calas, Planificación de procesos de mecanizado, primera edición, Editorial Universitat Politècnica de València, 2015
+ES-HALL-1971	4a41bb20	book	es	Allen S. Hall, Alfred R. Holowenko et al., Teoría y problemas de diseño de máquinas (Serie Schaum), McGraw-Hill de México, 1971
+ES-ICONTEC-2012	484b3a35	book	es	ICONTEC, Compendio de dibujo técnico (Normas Técnicas Colombianas NTC), Bogotá, 2012
+ES-JEFFUS-2009	c973c30c	book	es	Jeffus (author per catalog), Soldadura: principios y aplicaciones, 5a edición, Ediciones Paraninfo, Madrid, 2009 (translation by Traducciones Vox Populi)
+ES-KRAR-2002	3bc902e5	book	es	Steve F. Krar, Albert F. Check, Tecnología de las Máquinas Herramienta, 5a edición, Alfaomega Grupo Editor, México, 2002 (Spanish translation of Technology of Machine Tools)
+ES-LENINA-2003	07db8e6f	book	es	Manual de Soldadura (no author on the first pages; catalog year 2003)
+ES-MARTEL-2009	ad97bd08	book	es	Colectivo de autores, Dibujo técnico para carreras de ingeniería, Editorial Félix Varela, La Habana, 2009
+ES-MOLERA-2014	73faa847	book	es	Pere Molerá Sola, Soldadura industrial: clases y aplicaciones (catalog year 2014)
+ES-MOTT-2006	d4231f65	book	es	Robert L. Mott, Diseño de elementos de máquinas, cuarta edición, Pearson Educación, México, 2006
+ES-NORTON-2011	c21589f5	book	es	Robert L. Norton, Diseño de máquinas: un enfoque integrado, cuarta edición, Pearson Educación, México, 2011
+ES-RAMIREZ-1998	8f476928	book	es	Dibujo técnico y geométrico, McGraw-Hill Interamericana, México, 1998 (author per catalog: Ramírez)
+ES-RUBIO-2011	28c56736	book	es	Eva María Rubio Alvir, Miguel Ángel Sebastián Pérez, Ejercicios y problemas de mecanizado, Pearson Educación / UNED, Madrid, 2011
+ES-SALUENA-2000	cf9e6a38	book	es	Xavier Salueña Berna, Amelia Nápoles Alberro, Tecnología mecánica, primera edición, Edicions UPC, Barcelona, 2000
+ES-TOVAR-2009	1139503b	book	es	Alejandro Plaza Tovar, Apuntes de desarrollo de productos mecánicos: mecánica, elementos de máquinas, lulu.com, 2009
 EURLEX-2023-1230-RO	-	regulation	ro	Regulation (EU) 2023/1230 of the European Parliament and of the Council on machinery, OJ L 165, 29.6.2023, RO version
+EUROTRANS-WKE4-1987	6589e46b	dictionary	de,es,fr,en,it,nl,sv,fi	EUROTRANS (Europäisches Komitee der Fachverbände der Hersteller von Getrieben und Antriebselementen), Wörterbuch der Kraftübertragungselemente, Band 4: Zahnradfertigung und -kontrolle / Diccionario de elementos de transmisión, Tomo 4: Fabricación de engranajes y verificación, Springer, Berlin Heidelberg New York, 1987
+HAAS-ES-LATHE-2023	-	manual	es	Haas Automation, Manual del operador del torno, 2023
+HAAS-ES-MILL-2023	-	manual	es	Haas Automation, Manual del operador de la fresadora, 2023
 RO-BELCIN-2011	4c3eb174	book	ro	Ovidiu Belcin, Corina Bîrleanu, Marius Pustan, Organe de mașini. Elemente constructive în proiectare, Risoprint, Cluj-Napoca, 2011
 RO-DROBOTA-1989	637c95e8	book	ro	Victor Drobotă, Mihail Atanasiu, Niculae Stere, Rezistența materialelor și organe de mașini, manual pentru clasele a X-a și a XI-a, Editura Didactică și Pedagogică, București (year 1989 from the library record)
 RO-HUSEIN-1989	8ea00571	book	ro	Gheorghe Husein, Mihail Tudose, Desen tehnic, manual pentru clasa a X-a, Editura Didactică și Pedagogică, București (reprint of the 1980 revised edition; year 1989 from the library record)
