@@ -1,7 +1,7 @@
 //! The settings of a check: the fields of the `check` dialog, the same as the options of
 //! `mold check` (docs/mold.md): process, material, pull direction, parting plane, texture and
 //! side actions; and the machine that **Make mold** sizes an injection mold for (`mold make
-//! --machine`, CamCraftLabs#576).
+//! --machine`, CamCraftLabs#576) and its gate type (`mold make --gate`, CamCraftLabs#577).
 //! The defaults are the CLI's (`mold::Settings::default()`: injection, PP, pull +Z, the parting
 //! plane at the lowest point of the part, no texture, no side action), so the plugin checks as
 //! the CLI does.
@@ -16,12 +16,13 @@ use serde_json::{Map, Value, json};
 pub const PANEL: &str = "moldability";
 
 /// The dialog fields, in the order SolidCraft draws them (it draws optional fields in the order
-/// of their keys, and this crate's JSON keeps keys sorted): machine, material, parting, process,
-/// pull, pull_pick, pull_xyz, side_actions, texture_depth, texture_faces.
-pub const FIELDS: [&str; 10] = [
+/// of their keys, and this crate's JSON keeps keys sorted): gate, machine, material, parting,
+/// process, pull, pull_pick, pull_xyz, side_actions, texture_depth, texture_faces.
+pub const FIELDS: [&str; 11] = [
     "process",
     "material",
     "machine",
+    "gate",
     "pull",
     "pull_pick",
     "pull_xyz",
@@ -150,6 +151,21 @@ pub fn machine(params: &Value) -> Option<&str> {
     text(params, "machine")
 }
 
+/// The gate type of the values, for **Make mold** (`mold make --gate`, CamCraftLabs#577); none:
+/// the edge gate.
+pub fn gate(params: &Value) -> Option<&str> {
+    text(params, "gate")
+}
+
+/// The gate types of the dialog, as `(id, title)`: the names `mold make --gate` takes.
+pub const GATES: [(&str, &str); 5] = [
+    ("edge", "Edge gate (default)"),
+    ("fan", "Fan gate"),
+    ("tab", "Tab gate"),
+    ("tunnel", "Tunnel (submarine) gate"),
+    ("pin", "Pin gate (needs a three-plate mold: refused)"),
+];
+
 /// The injection machines of data/mold/machines.json, as `(id, title)`.
 pub fn machines() -> Result<Vec<(String, String)>, String> {
     let table = mold::data::machines()?;
@@ -252,6 +268,15 @@ pub fn check_schema() -> Result<Value, String> {
         "machine".into(),
         json!({"type": "string", "title": "Injection machine (Make mold sizes the mold for it)",
                "default": "", "oneOf": machines, "x-solidcraft-section": "Mold"}),
+    );
+    let gates: Vec<Value> = GATES
+        .iter()
+        .map(|(id, title)| json!({"const": id, "title": title}))
+        .collect();
+    props.insert(
+        "gate".into(),
+        json!({"type": "string", "title": "Gate type of an injection mold (Make mold)",
+               "default": "edge", "oneOf": gates, "x-solidcraft-section": "Mold"}),
     );
     props.insert(
         "side_actions".into(),

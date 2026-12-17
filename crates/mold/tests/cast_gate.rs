@@ -30,6 +30,7 @@ fn made(process: &str, metal: &str, crucible_cm3: Option<f64>) -> Made {
         add_draft: false,
         shrink_pct: None,
         part_body: "thick".into(),
+        gate: Default::default(),
     };
     make("thick.brep.json", &make_common::part("thick"), &s)
         .unwrap_or_else(|e| panic!("thick by {process}: {e}"))

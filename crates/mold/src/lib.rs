@@ -7,7 +7,8 @@
 //! Provenance: our own code and rule texts; the numbers and their sources are named in
 //! data/mold/, from docs/decisions/226-mold-research.md. The shot, clamp and machine fit
 //! (CamCraftLabs#233) is in `fit`; the two-plate mold as a SolidCraft command script
-//! (CamCraftLabs#234) in `make` and `make_script`; gravity casting (CamCraftLabs#235) in
+//! (CamCraftLabs#234) in `make` and `make_script`, its gate types (CamCraftLabs#577) in
+//! `make_gate`; gravity casting (CamCraftLabs#235) in
 //! `cast` (the CAST-* part checks), `cast_feed` (the feed system's sizes), `cast_make` (the
 //! mold) and `cast_findings` (the feed and melt checks of the mold); the same mold cast in
 //! epoxy (`epoxy`) and the silicone molds of resin and pewter casting (`silicone`,
@@ -36,6 +37,8 @@ pub mod make;
 pub mod make_checks;
 pub mod make_cli;
 pub mod make_feed;
+pub mod make_gate;
+mod make_gate_tunnel;
 pub mod make_plan;
 pub mod make_script;
 pub mod material;

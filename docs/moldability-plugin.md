@@ -28,7 +28,9 @@ The decisions: [decisions/371-moldability-plugin.md](decisions/371-moldability-p
 - **Make mold** (entry `make-mold`, a job; CamCraftLabs#576) runs the plan of
   [`mold make`](mold.md) (`mold::make::make`, the same function the CLI calls) on a design of one
   body with the saved settings and the injection machine chosen in the dialog (`machine`, section
-  Mold; there is no default machine, as in the CLI; a gravity process takes none). The panel shows
+  Mold; there is no default machine, as in the CLI; a gravity process takes none) and the gate
+  type (`gate`, section Mold: edge by default, fan, tab or tunnel; pin is refused because it needs
+  a three-plate mold; `mold make --gate`, CamCraftLabs#577). The panel shows
   the part check with the mold's findings after it (MOLD-SHOT, MOLD-CLAMP, MOLD-FLOW, MOLD-SIZE, or
   the casting feed checks). A fit finding that will fail refuses the mold with its text and
   nothing is changed; otherwise the commands of the CLI's script (without the offered draft) run

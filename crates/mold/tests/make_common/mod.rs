@@ -60,6 +60,7 @@ pub fn settings(part: &str, machine: &str, material: &str, add_draft: bool) -> M
         add_draft,
         shrink_pct: None,
         part_body: part.into(),
+        gate: Default::default(),
     }
 }
 

@@ -81,7 +81,7 @@ pub const ENTRIES: [(&str, &str, &str); 7] = [
     (
         "make-mold",
         "Make mold",
-        "Makes the two-plate mold of `mold make` (sprue, runner, gate, vents, ejector and dowel holes) for a design of one body, with the check settings and `machine`, and splits it at the parting plane. A mold that does not fit the machine is refused with the reason. One undo step.",
+        "Makes the two-plate mold of `mold make` (sprue, runner, gate, vents, ejector and dowel holes) for a design of one body, with the check settings, `machine` and `gate` (edge by default; fan, tab or tunnel; a pin gate needs a three-plate mold and is refused), and splits it at the parting plane. A mold that does not fit the machine is refused with the reason. One undo step.",
     ),
     (
         "changed",

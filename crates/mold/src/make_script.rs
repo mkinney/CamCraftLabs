@@ -152,6 +152,11 @@ pub fn script(plan: &Plan, draft: Option<&Value>) -> Value {
             plan.machine
         ),
     };
+    // A gate other than the edge gate is named (CamCraftLabs#577); the edge gate's note is as before.
+    let what = match plan.gate_type {
+        Some(g) if g != crate::make_gate::GateKind::Edge => format!("{what}, {} gate", g.name()),
+        _ => what,
+    };
     json!({
         "note": format!(
             "{what}, shrinkage {} %, parting plane at Z {}). Written by mold make; run it on the part: solidcraft-cli run <this file> --in <part.step> --out <halves.step>. The part's body must be named '{}' in SolidCraft.",

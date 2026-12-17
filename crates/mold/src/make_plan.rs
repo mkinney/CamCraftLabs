@@ -3,6 +3,7 @@
 
 use crate::check::Check;
 use crate::make_feed::{Pin, Sprue};
+use crate::make_gate::{GateKind, GateSizes};
 use crate::settings::Settings;
 use crate::shape::Shape;
 use findings::Report;
@@ -34,6 +35,9 @@ pub struct MakeSettings {
     pub shrink_pct: Option<f64>,
     /// The name SolidCraft gives the part's body when the part is opened with `--in`.
     pub part_body: String,
+    /// The gate type of an injection mold (CamCraftLabs#577); the edge gate by default. A
+    /// gravity or silicone mold takes only the default.
+    pub gate: GateKind,
 }
 
 /// One solid cut from the block: what it is, the rule that sizes it, and the solid. `start` is
@@ -72,8 +76,15 @@ pub struct Plan {
     pub block_max: V,
     pub sprue: Sprue,
     pub runner_mm: f64,
-    /// Gate depth, width and land, mm.
+    /// Gate depth, width and land, mm: of the edge gate, the fan's land, or the gate into the
+    /// tab; for a tunnel gate the orifice diameter twice and no land.
     pub gate: [f64; 3],
+    /// The gate type of an injection mold and its sizes (CamCraftLabs#577); None for a gravity
+    /// mold, whose ingates are in `cast`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub gate_type: Option<GateKind>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub gate_sizes: Option<GateSizes>,
     pub pins: Vec<Pin>,
     pub dowel_mm: f64,
     pub cuts: Vec<Cut>,
