@@ -1,0 +1,10 @@
+{
+  "entry": "fix-finding",
+  "description": "CamCraftLabs#573: the 24 x 3 slot, 20 mm deep with R1.45 ends, is widened to 6 mm (a D6 end mill reaches 20 mm within 4 x its diameter) by one solid.offset_face of its walls and ends, 1.5 mm back; its MACH-DEEP-NARROW finding is gone after the check rates it again.",
+  "design": "deep_slot.sc",
+  "params": {"action": "widen-slot", "near": [0, 0, 20], "directions": "6", "tool_min_radius": 1},
+  "expect": {
+    "reply": {"result": {"applied": true, "action": "widen-slot", "rule": "MACH-DEEP-NARROW"}},
+    "model": {"body_count": 1}
+  }
+}

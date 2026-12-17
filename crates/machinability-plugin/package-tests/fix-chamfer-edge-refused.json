@@ -1,0 +1,10 @@
+{
+  "entry": "fix-finding",
+  "description": "CamCraftLabs#573: Chamfer instead of the round near the R1.45 end of the deep slot, an inside radius and no outside edge round, applies nothing and says why (no MACH-EDGE-ROUND finding there).",
+  "design": "deep_slot.sc",
+  "params": {"action": "chamfer-edge", "near": [10.55, 0, 30], "directions": "6", "tool_min_radius": 1},
+  "expect": {
+    "reply": {"result": {"applied": false, "action": "chamfer-edge"}},
+    "model": {"body_count": 1}
+  }
+}

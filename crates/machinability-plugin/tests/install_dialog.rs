@@ -142,7 +142,9 @@ fn the_panel_only_entries_say_so() {
             "fix-shorten",
             "fix-smaller-drill",
             "fix-larger-drill",
-            "fix-grow-radius"
+            "fix-grow-radius",
+            "fix-chamfer-edge",
+            "fix-widen-slot"
         ]
     );
 }
