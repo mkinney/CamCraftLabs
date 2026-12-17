@@ -4,7 +4,7 @@
 //! fix-*-demo.json, fix-*-without-click.json, sequence-tests/hole-*.json).
 
 use machinability::Settings;
-use machinability::holefix::{Action, DEEP, FLAT_BOTTOM, SIZE};
+use machinability::holefix::{Action, DEEP, DEEP_NARROW, EDGE_ROUND, FLAT_BOTTOM, SIZE};
 use machinability_plugin::fixmore::{self, Planned, Which};
 use machinability_plugin::list;
 use serde_json::{Value, json};
@@ -161,7 +161,7 @@ fn the_rating_lists_the_fixes_and_a_hint_for_each_row() {
         match f.rule_id.as_str() {
             FLAT_BOTTOM => {
                 assert!(
-                    area.starts_with(&format!("Finding {}: press a hole", i + 1)),
+                    area.starts_with(&format!("Finding {}: press one of its fix", i + 1)),
                     "{area}"
                 );
                 assert!(area.contains("Make it a through hole: not here"), "{area}");
@@ -202,4 +202,87 @@ fn a_rule_without_a_fix_shows_its_suggestions_in_the_fix_area() {
         "{area:?}"
     );
     assert!(area.len() > 1, "{area:?}");
+}
+
+/// CamCraftLabs#573: the deep narrow slot of the design SolidCraft exports is widened by one
+/// `solid.offset_face` of all its walls; SolidCraft doing nothing fails the check after it.
+#[test]
+fn a_slot_is_widened_on_the_design_solidcraft_exports() {
+    let (b, a) = before("deep_slot");
+    let n = fixmore::number(&a, &b, &Which::Near([0.0, 0.0, 20.0]), &[DEEP_NARROW]).expect("n");
+    let Ok(Planned::Edit(e)) = fixmore::plan(&b, &a, n, Action::Widen, &six()) else {
+        panic!("no edit");
+    };
+    assert_eq!(e.commands.len(), 1);
+    assert_eq!(e.commands[0]["command"], "solid.offset_face");
+    assert_eq!(e.commands[0]["params"]["distance"], -1.5);
+    assert!(e.volume_change < 0.0, "{}", e.volume_change);
+    let why = fixmore::check(&e, &b, &a, &step("deep_slot"), &six())
+        .err()
+        .unwrap_or_default();
+    assert!(why.contains("still finds MACH-DEEP-NARROW"), "{why}");
+    // Another rule's fix is refused on this row.
+    let why = fixmore::plan(&b, &a, n, Action::Chamfer, &six())
+        .err()
+        .unwrap_or_default();
+    assert!(
+        why.contains("this fix is for MACH-EDGE-ROUND only"),
+        "{why}"
+    );
+}
+
+/// CamCraftLabs#573: a round outside edge is made a chamfer by its Fillet feature only, with that
+/// feature's own edges; the plan says what it does, and the rating's fix area offers it.
+#[test]
+fn a_round_edge_becomes_a_chamfer_in_its_fillet_feature() {
+    let (b, a) = before("edge_round");
+    let n = fixmore::number(&a, &b, &Which::Near([27.0, 0.0, 9.0]), &[EDGE_ROUND]).expect("n");
+    let Ok(Planned::Bevel(bevel)) = fixmore::plan(&b, &a, n, Action::Chamfer, &six()) else {
+        panic!("no bevel");
+    };
+    assert!((bevel.radius - 7.0).abs() < 1e-6, "{bevel:?}");
+    let made = json!({"id": 9, "name": "Fillet2"});
+    let fillet = json!({"id": 9, "name": "Fillet2", "type": "fillet", "type_name": "Fillet",
+        "definition": {"edges": [[30, 0, 12]], "radius": "7", "tangent_chain": true}});
+    let (id, name) = fixmore::fillet_feature(&made, &fillet).expect("fillet");
+    let params = fixmore::chamfer_params(&fillet, &name).expect("params");
+    assert_eq!(
+        params,
+        json!({"edges": [[30, 0, 12]], "tangent_chain": true})
+    );
+    let e = machinability::chamferfix::bevel_edit(&bevel, &id, &name, &params);
+    let c = &e.commands[0];
+    assert_eq!(c["command"], "timeline.redefine");
+    assert_eq!(c["params"]["command"], "solid.chamfer");
+    assert_eq!(c["params"]["params"]["edges"], json!([[30, 0, 12]]));
+    // SolidCraft doing nothing fails the check: the round is still there.
+    let why = fixmore::check(&e, &b, &a, &step("edge_round"), &six())
+        .err()
+        .unwrap_or_default();
+    assert!(why.contains("still finds MACH-EDGE-ROUND"), "{why}");
+    // A fillet that picks faces, or is not of constant radius, is refused with its name.
+    let mut faces = fillet.clone();
+    faces["definition"] = json!({"faces": [[0, 0, 20]], "radius": "7"});
+    let why = fixmore::chamfer_params(&faces, "Fillet2")
+        .err()
+        .unwrap_or_default();
+    assert!(why.contains("\"Fillet2\" picks faces, not edges"), "{why}");
+    let mut chord = fillet.clone();
+    chord["definition"]["type"] = json!("chord");
+    assert!(fixmore::chamfer_params(&chord, "Fillet2").is_err());
+    // The redefined feature after the timeline marker is not built: the call must fail.
+    assert!(fixmore::failing(&json!({"feature": 9, "rolled_back": true})).is_some());
+    assert_eq!(
+        fixmore::failing(&json!({"feature": 9, "rolled_back": false})),
+        None
+    );
+    // The rating offers the chamfer on the row.
+    let rated = machinability_plugin::rate(&step("edge_round"), &six(), &["Block".into()], &[])
+        .expect("rate");
+    let row = rated.reply["findings"][n - 1]["row"].as_str().expect("row");
+    let area = list::chosen(&rated.model, Some(row)).join("\n");
+    assert!(
+        area.contains("Chamfer instead of the round: R7.00 round made"),
+        "{area}"
+    );
 }

@@ -6,6 +6,9 @@ publishes as the release notes.
 
 ## [Unreleased]
 
+- Two more fixes, each one undoable edit. **Chamfer instead of the round** makes a round outside edge (an edge break) a 45 degree chamfer of the same width, so a 90 degree chamfer mill cuts it in one pass: the plugin turns the Fillet feature that made the round into a Chamfer feature. **Widen to a common cutter** moves the walls of a deep narrow slot back until it is as wide as the smallest common end mill that reaches its depth within 4 times its diameter. Each is checked by rating the design again: the finding must be gone, or nothing changes. A fix that cannot be done says why, for example "no room to widen: the wall behind face 9 is 1.50 mm thick".
+- The update asks for your approval again: the chamfer fix uses one more SolidCraft command, `timeline.redefine`.
+
 ## [0.2.3] - 2026-12-16
 
 - The plugin's page in the SolidCraft Workshop shows a cover and three more pictures of the plugin at work: the score and the findings, a fix applied, and a clean part.
