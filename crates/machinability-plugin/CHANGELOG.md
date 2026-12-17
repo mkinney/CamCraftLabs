@@ -6,7 +6,7 @@ publishes as the release notes.
 
 ## [Unreleased]
 
-- The panel's title is "Rating results", not "Machinability" again. SolidCraft's header already shows the plugin's name before the title, and with the Moldability plugin in the same dock each header now names its own plugin once.
+- The panel's title is "Rating results", not "Machinability" again. SolidCraft's header already shows the plugin's name before the title, and the title no longer repeats the plugin name. Whether the desktop app now shows each header once is not yet checked.
 - Two more fixes, each one undoable edit. **Chamfer instead of the round** makes a round outside edge (an edge break) a 45 degree chamfer of the same width, so a 90 degree chamfer mill cuts it in one pass: the plugin turns the Fillet feature that made the round into a Chamfer feature. **Widen to a common cutter** moves the walls of a deep narrow slot back until it is as wide as the smallest common end mill that reaches its depth within 4 times its diameter. Each is checked by rating the design again: the finding must be gone, or nothing changes. A fix that cannot be done says why, for example "no room to widen: the wall behind face 9 is 1.50 mm thick".
 - The update asks for your approval again: the chamfer fix uses one more SolidCraft command, `timeline.redefine`.
 
