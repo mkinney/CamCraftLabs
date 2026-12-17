@@ -5,7 +5,7 @@
 use plugin_panel::{
     Cell, RATING_ROW, SCORE_ROWS, STATUS_ROW, STATUS_ROWS, WIDTH, cell_row, later_status,
     list_rows, mm, rating_rows, row, rows_of, score_rows, sentence, severity_id, severity_word,
-    status_fixed, status_rows, status_sentences, text_rows, wrap,
+    status_after_draw, status_fixed, status_rows, status_sentences, text_rows, wrap,
 };
 
 /// (path, text) of each text cell.
@@ -137,6 +137,42 @@ fn a_later_status_fills_its_rows() {
         ]
     );
     assert_eq!(lines(&later_status(LONG, 2)).len(), 2);
+}
+
+/// CamCraftLabs#564: a status of three sentences, a rounding message of two long rows included,
+/// keeps every word in the three status rows.
+#[test]
+fn a_later_status_keeps_the_whole_text_in_its_rows() {
+    let three = "Added draft for 3 findings. 1 left: no automatic fix. Undo to go back.";
+    assert_eq!(
+        lines(&later_status(three, 3)),
+        vec![
+            "Added draft for 3 findings.",
+            "1 left: no automatic fix.",
+            "Undo to go back."
+        ]
+    );
+    // Four rows by sentence, three rows when broken at spaces: nothing is left out.
+    let long = "Rounded the inside corners of 12 findings with R2.5. 1 left: no automatic fix. \
+                Undo to go back.";
+    let l = lines(&later_status(long, 3));
+    assert_eq!(l.len(), 3);
+    assert_eq!(l.join(" "), long);
+    assert!(l.iter().all(|r| r.chars().count() <= WIDTH));
+}
+
+#[test]
+fn a_status_after_a_draw_has_no_empty_row() {
+    let l = lines(&status_after_draw(
+        "Added draft for 1 finding. Undo to go back.",
+        3,
+    ));
+    assert_eq!(l, vec!["Added draft for 1 finding. Undo to go back."]);
+    assert!(
+        lines(&status_after_draw("Short.", 3))
+            .iter()
+            .all(|r| !r.is_empty())
+    );
 }
 
 #[test]

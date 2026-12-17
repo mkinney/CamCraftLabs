@@ -54,6 +54,11 @@ fn status(text: &str) -> Result<(), PluginError> {
     ui::set_data(PANEL, &to_wit(crate::report::later_status(text)))
 }
 
+/// The status after a fix, over the check just drawn on a cleared panel: no empty row.
+fn status_after_fix(text: &str) -> Result<(), PluginError> {
+    ui::set_data(PANEL, &to_wit(crate::report::status_after_fix(text)))
+}
+
 /// A line in SolidCraft's plugin log, cut to the length SolidCraft takes.
 fn say(level: log::Level, text: &str) {
     log::log(

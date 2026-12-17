@@ -210,6 +210,25 @@ fn a_later_status_replaces_every_row_of_the_one_before() {
     assert_eq!(table(&report::status(&[CHECKED]), "summary").len(), 1);
 }
 
+/// CamCraftLabs#564: the status after a fix keeps "Undo to go back." and, drawn over a cleared
+/// panel, leaves no empty row.
+#[test]
+fn the_status_after_a_fix_is_whole_and_has_no_empty_row() {
+    let texts = [
+        "Added draft for 3 findings. 1 left: no automatic fix. Undo to go back.",
+        "Added draft for 1 finding. Undo to go back.",
+        "Rounded the inside corners of 12 findings with R2.5. 1 left: no automatic fix. Undo to go back.",
+    ];
+    for text in texts {
+        let rows = table(&report::status_after_fix(text), "summary");
+        assert!(rows.len() <= report::LATER_STATUS_ROWS, "{text}");
+        assert!(rows.keys().all(|k| (STATUS_ROW..RATING_ROW).contains(k)));
+        let shown: Vec<&str> = rows.values().map(|(_, t)| t.as_str()).collect();
+        assert!(shown.iter().all(|t| !t.is_empty()), "{text}");
+        assert_eq!(shown.join(" "), text);
+    }
+}
+
 #[test]
 fn a_row_id_names_its_finding_and_faces() {
     assert_eq!(parse_row("3|0.4,1.7").unwrap(), vec![(0, 4), (1, 7)]);

@@ -134,20 +134,38 @@ pub fn status_sentences(sentences: &[&str]) -> Vec<(String, Cell)> {
     status_rows(&lines)
 }
 
-/// A status drawn over the panel without clearing it: `text` on one row when it fits, else each
-/// sentence from the start of a row, then empty rows up to `rows`, so it replaces every row of
-/// the status before it.
-pub fn later_status(text: &str, rows: usize) -> Vec<(String, Cell)> {
+/// The rows of a status `text` that is drawn later, at most `rows`: `text` on one row when it
+/// fits, else each sentence from the start of a row; when that needs more than `rows`, the text
+/// broken at spaces only; when that is still too long, it ends with "..." (CamCraftLabs#564).
+pub fn status_lines(text: &str, rows: usize) -> Vec<String> {
     let mut lines = wrap(text, WIDTH);
     if lines.len() > 1 {
-        lines = text
+        let by_sentence: Vec<String> = text
             .split_inclusive(". ")
             .flat_map(|s| wrap(s.trim(), WIDTH))
             .collect();
+        if by_sentence.len() <= rows {
+            lines = by_sentence;
+        }
     }
-    lines.truncate(rows);
+    if lines.len() > rows {
+        lines = rows_of(text, rows);
+    }
+    lines
+}
+
+/// A status drawn over the panel without clearing it: [`status_lines`], then empty rows up to
+/// `rows`, so it replaces every row of the status before it.
+pub fn later_status(text: &str, rows: usize) -> Vec<(String, Cell)> {
+    let mut lines = status_lines(text, rows);
     lines.resize(rows, String::new());
     status_rows(&lines)
+}
+
+/// A status drawn over a panel that was cleared and drawn just before (after a fix): the rows of
+/// [`status_lines`] and no empty row. It replaces the check's one status row.
+pub fn status_after_draw(text: &str, rows: usize) -> Vec<(String, Cell)> {
+    status_rows(&status_lines(text, rows))
 }
 
 /// The cells of the summary rows `lines`, one each, under the status rows ([`RATING_ROW`] on).

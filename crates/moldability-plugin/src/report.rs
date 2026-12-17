@@ -24,7 +24,7 @@ pub const SENTENCE_ROWS: usize = 8;
 pub const PANEL_TITLE: &str = "Check results";
 /// The rows of a status drawn over the panel without clearing it (a click, the listener): each
 /// such status fills them all, so none leaves a row of a longer one before it.
-pub const LATER_STATUS_ROWS: usize = 2;
+pub const LATER_STATUS_ROWS: usize = panel::STATUS_ROWS;
 /// The status after a click on a finding.
 pub const CLICKED: &str =
     "Selected the faces of the finding. Click another one, or press Check again.";
@@ -238,6 +238,12 @@ pub fn status(sentences: &[&str]) -> Vec<(String, Cell)> {
 /// up to [`LATER_STATUS_ROWS`], so it replaces every row of the status before it.
 pub fn later_status(text: &str) -> Vec<(String, Cell)> {
     panel::later_status(text, LATER_STATUS_ROWS)
+}
+
+/// The status after a fix, drawn over the check just drawn on a cleared panel: the rows it
+/// needs, no empty row, and the whole text up to [`LATER_STATUS_ROWS`] rows (CamCraftLabs#564).
+pub fn status_after_fix(text: &str) -> Vec<(String, Cell)> {
+    panel::status_after_draw(text, LATER_STATUS_ROWS)
 }
 
 /// `text` as a sentence, in the rows it needs (at most [`SENTENCE_ROWS`]).

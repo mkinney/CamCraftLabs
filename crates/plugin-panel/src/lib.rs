@@ -12,8 +12,8 @@ mod wit;
 pub use layout::{Widget, declarations, table};
 pub use rows::{
     RATING_ROW, SCORE_ROWS, STATUS_ROW, STATUS_ROWS, WIDTH, cell_row, later_status, list_rows, mm,
-    rating_rows, row, rows_of, score_rows, sentence, severity_id, severity_word, status_fixed,
-    status_rows, status_sentences, text_rows, wrap,
+    rating_rows, row, rows_of, score_rows, sentence, severity_id, severity_word, status_after_draw,
+    status_fixed, status_lines, status_rows, status_sentences, text_rows, wrap,
 };
 
 /// A panel cell, as the host's `value` type holds it.
