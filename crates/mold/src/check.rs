@@ -102,8 +102,8 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         hits.extend(walls::wall(&rules, brep, &field, t, (&mat_id, &mat)));
         hits.extend(walls::uniform(&rules, &field, t)?);
         let found = bosses::find(brep);
-        // A boss's wall is its own finding: a thick section that takes in a boss is not
-        // reported again as MOLD-THICK.
+        // A boss's wall, and its joint with a wall or rib (CamCraftLabs#568), are its own
+        // findings: a thick section that takes in a boss is not reported again as MOLD-THICK.
         let boss_faces: Vec<usize> = found
             .iter()
             .flat_map(|b| b.faces.iter().chain(&b.hole_faces).copied())
@@ -114,6 +114,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
                 .filter(|h| !h.faces.iter().any(|f| boss_faces.contains(f))),
         );
         hits.extend(bosses::check(&rules, &found, t)?);
+        hits.extend(bosses::joints(&rules, &field, &found, t)?);
         hits.extend(ribs::check(&rules, brep, &field, t)?);
     }
     for h in &mut hits {
