@@ -31,7 +31,7 @@ mod component;
 
 use machinability::brep::Brep;
 use machinability_plugin::faces;
-use machinability_plugin::report::Cell;
+use plugin_panel::Cell;
 use serde_json::Value;
 
 /// The file the design is exported to, in the approved folder ([`WORK_GRANT`]).

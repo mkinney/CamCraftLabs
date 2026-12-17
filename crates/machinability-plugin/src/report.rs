@@ -5,19 +5,16 @@
 use crate::faces::{ScFace, label};
 use machinability::Analysis;
 use machinability::brep::Brep;
-use serde_json::{Map, Value, json};
+use plugin_panel::table;
+use serde_json::{Value, json};
 use std::collections::BTreeMap;
 
 /// The most faces one finding's row selects (and names in its id).
 pub const MAX_ROW_FACES: usize = 32;
 
-/// A panel cell, as the host's `value` type holds it.
-#[derive(Debug, Clone, PartialEq)]
-pub enum Cell {
-    Text(String),
-    Number(f64),
-    Integer(i64),
-}
+/// A panel cell and a layout node, from the layout shared with the moldability panel
+/// (CamCraftLabs#575).
+pub use plugin_panel::{Cell, Widget};
 
 /// Rule id to count, as `expected.json` and the CLI tests count them.
 pub fn rule_counts(a: &Analysis) -> BTreeMap<String, u64> {
@@ -169,36 +166,9 @@ pub const PANEL_HEIGHT: f64 = 720.0;
 /// The panel's title.
 pub const PANEL_TITLE: &str = "Machinability";
 
-/// One node of the panel's layout, as plain constants: `panel_declarations` writes them as
-/// JSON for plugin.json, and the component's `describe` copies them into the WIT records
-/// without any JSON. SolidCraft calls `describe` before every entry of a panel plugin, the
-/// `design.changed` listener's too, and the JSON way cost about 700,000 of the listener's fixed
-/// 1,000,000 fuel in #389's mock harness (CamCraftLabs#384).
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub enum Widget {
-    /// The children's node numbers.
-    Group(&'static [u32]),
-    /// (label, child node) per tab.
-    Tabs(&'static [(&'static str, u32)]),
-    /// (entry, label) per button.
-    Toolbar(&'static [(&'static str, &'static str)]),
-    /// A one-column table of text rows with the id `id`; a click calls `on_select`.
-    Table {
-        bind: &'static str,
-        label: &'static str,
-        on_select: Option<&'static str>,
-    },
-}
-
-const fn table(bind: &'static str, label: &'static str) -> Widget {
-    Widget::Table {
-        bind,
-        label,
-        on_select: None,
-    }
-}
-
-/// The panel's layout; node 0 is the root.
+/// The panel's layout as plain constants ([`Widget`], shared with the moldability panel):
+/// `panel_declarations` writes them as JSON for plugin.json, and the component's `describe`
+/// copies them into the WIT records without any JSON (CamCraftLabs#384). Node 0 is the root.
 pub const LAYOUT: [Widget; 12] = [
     Widget::Group(&[1, 2, 3]),
     Widget::Toolbar(&crate::manifest::TOP_BUTTONS),
@@ -230,33 +200,5 @@ pub const LAYOUT: [Widget; 12] = [
 /// the chosen row above them, and the run log. A table SolidCraft draws above another one scrolls
 /// in what the later one leaves, so each tab holds one long table, last.
 pub fn panel_declarations() -> Value {
-    let nodes: Vec<Value> = LAYOUT
-        .iter()
-        .map(|w| match w {
-            Widget::Group(children) => json!({"widget": {"group": children}}),
-            Widget::Tabs(tabs) => json!({"widget": {"tabs": tabs
-                .iter()
-                .map(|(label, child)| json!({"label": label, "child": child}))
-                .collect::<Vec<_>>()}}),
-            Widget::Toolbar(buttons) => json!({"widget": {"toolbar": buttons
-                .iter()
-                .map(|(entry, label)| json!({"label": label, "icon": null, "entry": entry}))
-                .collect::<Vec<_>>()}}),
-            Widget::Table {
-                bind,
-                label,
-                on_select,
-            } => json!({"widget": {"table": {"bind": bind, "row_id": "id",
-                "columns": [{"key": "text", "label": label, "unit": null}],
-                "select": if on_select.is_none() { "none" } else { "single" },
-                "on_select": on_select, "on_edit": null}}}),
-        })
-        .collect();
-    let mut panel = Map::new();
-    panel.insert("id".into(), json!(crate::options::PANEL));
-    panel.insert("title".into(), json!(PANEL_TITLE));
-    panel.insert("zones".into(), json!(["right", "bottom"]));
-    panel.insert("default_height".into(), json!(PANEL_HEIGHT));
-    panel.insert("layout".into(), json!({"root": 0, "nodes": nodes}));
-    json!({"ui_version": 1, "panels": [Value::Object(panel)], "workspaces": []})
+    plugin_panel::declarations(crate::options::PANEL, PANEL_TITLE, PANEL_HEIGHT, &LAYOUT)
 }

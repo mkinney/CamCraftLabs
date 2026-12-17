@@ -22,6 +22,8 @@ machinability = { path = "../machinability" }
 machinability-plugin = { path = "../machinability-plugin", default-features = false }
 machinability-web = { path = "../machinability-web" }
 mold = { path = "../mold" }
+# The panel layout shared with the machinability plugin (CamCraftLabs#575).
+plugin-panel = { path = "../plugin-panel" }
 serde_json = { workspace = true }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]

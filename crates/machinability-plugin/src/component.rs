@@ -13,7 +13,6 @@ wit_bindgen::generate!({ path: "wit", world: "machinability", generate_all });
 use crate::failure::{self, Failure};
 use crate::list::Saved;
 use crate::options::{self, PANEL};
-use crate::report::Cell;
 use crate::runlog::logged;
 use craft::plugin::types::{Datum, FieldFailure, PluginError, Value as WitValue};
 use craft::plugin::{clock, commands, control, design_state, files, forms, log, ui, user_storage};
@@ -141,19 +140,8 @@ fn log_lines() -> Result<Vec<String>, PluginError> {
     Ok(crate::runlog::lines(stored("log")?.as_ref()))
 }
 
-fn to_wit(cells: Vec<(String, Cell)>) -> Vec<Datum> {
-    cells
-        .into_iter()
-        .map(|(path, c)| Datum {
-            path,
-            value: match c {
-                Cell::Text(t) => WitValue::Text(t),
-                Cell::Number(x) => WitValue::Number(x),
-                Cell::Integer(n) => WitValue::Integer(n),
-            },
-        })
-        .collect()
-}
+// `fn to_wit`: the panel's cells as `ui.set-data` takes them (shared, CamCraftLabs#575).
+plugin_panel::wit_data!();
 
 fn to_failure(e: &PluginError) -> Failure {
     match e {
