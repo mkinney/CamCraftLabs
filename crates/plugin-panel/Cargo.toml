@@ -1,0 +1,15 @@
+[package]
+name = "plugin-panel"
+description = "The docked panel layout that the machinability and moldability SolidCraft plugins share: summary rows, findings list, buttons and the panel's declarations (CamCraftLabs#575)"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+# No new dependency: serde and serde_json are the workspace's, which both plugins already use.
+# Plain Rust only, so it builds for the plugins' wasm32 component target as it does natively.
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
