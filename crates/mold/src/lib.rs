@@ -49,6 +49,7 @@ pub mod mcp;
 pub mod mesh;
 pub mod page;
 pub mod picture;
+mod picture_size;
 pub mod render_cli;
 pub mod rib_spacing;
 pub mod ribs;

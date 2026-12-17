@@ -4,9 +4,9 @@
 //! Provenance: our own code. Ranking and shapes: Menges, How to Make Injection Molds, 3rd ed.
 //! (Hanser 2001) pp. 151-153, Fig. 5.14; Campo, The Complete Part Design Handbook (Hanser 2006)
 //! pp. 646-649, Fig. 10-77; Jones, The Mould Design Guide (Smithers Rapra 2008) pp. 347-352.
-//! The hydraulic diameter of a non-round duct is general fluid mechanics (F. M. White, Fluid
-//! Mechanics, McGraw-Hill, the chapter on flow in non-circular ducts); using it to match a
-//! one-half runner to the round one is our own method, not a rule of the mold books.
+//! The hydraulic diameter of a non-round duct is general fluid mechanics (no book of the library
+//! is cited for it); using it to match a one-half runner to the round one is our own method, not
+//! a rule of the mold books.
 
 use crate::make_plan::{r4, r4v};
 use crate::shape::Shape;

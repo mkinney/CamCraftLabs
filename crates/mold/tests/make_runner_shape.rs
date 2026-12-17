@@ -162,6 +162,52 @@ fn each_one_half_runner_is_in_the_plan_and_lies_in_its_half_only() {
 }
 
 #[test]
+fn the_gate_is_in_the_half_of_the_runner() {
+    // The gate meets the runner: its box overlaps the runner's in Z, not only touches it.
+    let z = |m: &Made, piece: &str| {
+        let c = m.plan.cuts.iter().find(|c| c.piece == piece);
+        let (lo, hi) = c.expect("cut").shape.bounds();
+        (lo[2], hi[2])
+    };
+    for shape in [RunnerShape::Trapezoid, RunnerShape::HalfRound] {
+        for half in [Half::Fixed, Half::Moving] {
+            let m = made_with(&runner(shape, half));
+            let p = m.plan.parting;
+            let (g0, g1) = z(&m, "Gate");
+            let (r0, r1) = z(&m, PIECE);
+            assert!(g1 - g0 > 0.1);
+            assert!(
+                g1.min(r1) - g0.max(r0) > 0.1,
+                "{half:?}: gate {g0}..{g1} runner {r0}..{r1}"
+            );
+            if half == Half::Fixed {
+                assert!(close(g1, p, 1e-6) && g0 < p, "gate {g0}..{g1}");
+            } else {
+                assert!(close(g0, p, 1e-6) && g1 > p, "gate {g0}..{g1}");
+            }
+        }
+    }
+    // Full round: the gate stays on the moving side, as before.
+    let m = made_with(&Runner::default());
+    let (g0, g1) = z(&m, "Gate");
+    assert!(close(g0, m.plan.parting, 1e-6) && g1 > g0);
+}
+
+#[test]
+fn a_one_half_runner_with_several_cavities_is_refused() {
+    for n in [2, 4] {
+        let mut s = settings("clean", "morgan-g100t", "pp", false);
+        s.cavities = n;
+        let r = runner(RunnerShape::Trapezoid, Half::Fixed);
+        let e = make_with("clean.brep.json", &part("clean"), &s, &r).expect_err("refused");
+        assert!(e.contains("one cavity (--cavities 1)"), "{e}");
+        // The full-round runner is not refused by this rule (the layout may refuse for its own).
+        let full = make_with("clean.brep.json", &part("clean"), &s, &Runner::default());
+        assert!(!full.is_err_and(|e| e.contains("one cavity (--cavities 1)")));
+    }
+}
+
+#[test]
 fn the_script_cuts_a_one_half_runner_only_in_the_chosen_half() {
     for half in [Half::Fixed, Half::Moving] {
         let s = half.sign();
@@ -210,6 +256,9 @@ fn the_script_cuts_a_one_half_runner_only_in_the_chosen_half() {
         assert!(if s > 0.0 { z0 > p } else { z1 < p }, "{foot}");
         let ex = &steps[1]["params"];
         assert_eq!(ex["taper"], format!("{TRAPEZOID_SIDE_DEG} deg"));
+        // "positive" is along the face's outward normal: the face is the foot box's end face on
+        // the far side of the parting plane, and the extrude goes back to it (end == p below).
+        assert_eq!(ex["direction"], "positive", "{ex}");
         let face_z = num(&ex["face"][2]);
         let end = face_z - s * num(&ex["distance"]);
         assert!(

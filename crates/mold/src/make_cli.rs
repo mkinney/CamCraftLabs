@@ -109,10 +109,10 @@ pub fn run(args: &[String]) -> Result<(), String> {
     if !gravity && (crucible.is_some() || crucible_cm3.is_some()) {
         return Err("--crucible and --crucible-cm3 are for a gravity mold (--process)".into());
     }
-    let run = crate::make_runner_shape::Runner::parse(runner.as_deref(), runner_half.as_deref())?;
     if (silicone || gravity) && (runner.is_some() || runner_half.is_some()) {
         return Err("--runner and --runner-half are for an injection mold".into());
     }
+    let run = crate::make_runner_shape::Runner::parse(runner.as_deref(), runner_half.as_deref())?;
     if gravity && mold_material.is_some() {
         return Err("--mold-material is for an epoxy or silicone mold, not a gravity mold".into());
     }

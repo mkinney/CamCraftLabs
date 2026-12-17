@@ -42,6 +42,13 @@ pub fn make_with(file: &str, brep: &Brep, s: &MakeSettings, run: &Runner) -> Res
         );
     }
     crate::make_cavities::valid(s.cavities, &s.process)?;
+    // The multi-cavity layout (CamCraftLabs#579) cuts a full-round runner in both halves only.
+    if s.cavities != 1 && *run != Runner::default() {
+        return Err(format!(
+            "mold make: --runner trapezoid|half-round is for one cavity (--cavities 1); --cavities {} has a full-round runner",
+            s.cavities
+        ));
+    }
     let check = crate::check(file, brep, &s.check)?;
     if check.cast.is_some() {
         if *run != Runner::default() {
@@ -199,12 +206,19 @@ pub fn make_with(file: &str, brep: &Brep, s: &MakeSettings, run: &Runner) -> Res
     notes.extend(section.iter().flat_map(make_runner_shape::notes));
     let [gd, gw, _] = gate;
     // The gate reaches 0.5 mm into the cavity so that it meets it (our own choice).
+    // The gate is in the half of the runner, so that the two meet (CamCraftLabs#580): a runner in
+    // the fixed half has its gate below the parting plane. A full-round runner uses both halves;
+    // its gate stays on the moving side.
+    let (gz0, gz1) = match section.as_ref().map(|s| s.half) {
+        Some(make_runner_shape::Half::Fixed) => (p - gd, p),
+        _ => (p, p + gd),
+    };
     cut(
         "Gate",
         "MOLD-GATE",
         Shape::Box {
-            min: r4v([x_re - d_r / 2.0, g[1] - gw / 2.0, p]),
-            max: r4v([g[0] + 0.5, g[1] + gw / 2.0, p + gd]),
+            min: r4v([x_re - d_r / 2.0, g[1] - gw / 2.0, gz0]),
+            max: r4v([g[0] + 0.5, g[1] + gw / 2.0, gz1]),
         },
         None,
     );
