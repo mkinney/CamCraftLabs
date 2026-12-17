@@ -5,7 +5,7 @@ import unittest
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'data', 'glossary')
 LANGS = 'de fr es ro sv da no nl hi ja zh-CN tr ar it pt pl cs ru uk ko fi hu bg'.split()
-CONF = {'high', 'medium', 'low', 'needs book source'}
+CONF = {'high', 'medium', 'low', 'needs book source', 'no source found'}
 SOURCE = re.compile(r'^(IATE \d+|TERMIUM [A-Z]{1,2}-\d+)$')
 # catalog files: <lang>-<project>.tsv, one row per term the catalog uses in the shop sense
 CATALOG_FILE = re.compile(r'^([a-zA-Z-]+)-(solidcraft|camcraft)\.tsv$')
@@ -14,6 +14,8 @@ CATALOG_FILES = ['ja-solidcraft.tsv', 'zh-CN-solidcraft.tsv', 'ar-solidcraft.tsv
 CATALOG_SOURCE = {'solidcraft': re.compile(r'^SolidCraft assets/locales/[a-z]+\.json@[0-9a-f]{7,12} \S.*$'),
                   'camcraft': re.compile(r'^CamCraft assets/i18n/zh-CN\.toml@[0-9a-f]{7,12} '
                                          r'(line \d+|term list \(lines \d+-\d+\))$')}
+BOOK_FILE = re.compile(r'^([a-zA-Z-]+)-books\.tsv$')
+BOOK_SOURCE = re.compile(r'^([A-Z0-9][A-Z0-9-]*) (p\. \d+|pp\. \d+-\d+|PDF p\. \d+|p\. L 165/\d+)$')
 PARTIAL = {'solidcraft': {'de', 'ko'}, 'camcraft': set()}  # partial catalogs: at most medium
 
 
@@ -53,9 +55,10 @@ class GlossaryFiles(unittest.TestCase):
                 self.assertIn(c['confidence'], CONF, lg)
                 if c['native_term']:
                     self.assertRegex(c['source'], SOURCE, lg)
-                    self.assertNotEqual(c['confidence'], 'needs book source', lg)
+                    self.assertIn(c['confidence'], {'high', 'medium', 'low'}, lg)
                 else:
-                    self.assertEqual((c['source'], c['confidence']), ('', 'needs book source'), lg)
+                    self.assertEqual(c['source'], '', lg)
+                    self.assertIn(c['confidence'], {'needs book source', 'no source found'}, lg)
                     self.assertTrue(c['note'], lg + ': an empty cell says why')
 
     def test_catalog_files_cite_one_message_per_native_term(self):
@@ -75,6 +78,29 @@ class GlossaryFiles(unittest.TestCase):
                 self.assertRegex(c['source'], CATALOG_SOURCE[proj], name)
                 allowed = {'medium'} if lg in PARTIAL[proj] else {'high', 'medium'}
                 self.assertIn(c['confidence'], allowed, name + ' ' + c['term'])
+
+    def test_book_files_cite_a_listed_source_and_page(self):
+        _, terms = rows('terms.tsv')
+        rank = {t['term']: t['rank'] for t in terms}
+        _, sources = rows('book-sources.tsv')
+        ids = {s['id'] for s in sources}
+        for s in sources:
+            self.assertIn(s['kind'], {'dictionary', 'book', 'manual', 'regulation'}, s['id'])
+            self.assertTrue(s['citation'] and '/Users/' not in s['citation'], s['id'])
+        names = [n for n in os.listdir(ROOT) if BOOK_FILE.match(n)]
+        self.assertTrue(names)
+        for name in names:
+            lg = BOOK_FILE.match(name).group(1)
+            self.assertIn(lg, LANGS, name)
+            _, cells = rows(name)
+            self.assertEqual([int(c['rank']) for c in cells], sorted(int(c['rank']) for c in cells), name)
+            for c in cells:
+                self.assertEqual((c['language'], c['rank']), (lg, rank[c['term']]), name)
+                self.assertTrue(c['native_term'] and len(c['native_term']) <= 60, name + ': a term, not a text')
+                m = BOOK_SOURCE.match(c['source'])
+                self.assertTrue(m, name + ' ' + c['source'])
+                self.assertIn(m.group(1), ids, name)
+                self.assertIn(c['confidence'], {'high', 'medium', 'low'}, name + ' ' + c['term'])
 
     def test_reviewed_entries_name_a_term_of_the_list(self):
         terms = set()

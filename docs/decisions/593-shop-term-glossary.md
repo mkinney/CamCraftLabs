@@ -102,3 +102,35 @@ entries in `reviewed-entries.tsv`; the scripts in `scripts/glossary/` rebuild ev
 two public repositories and the two termbase downloads. Changing the column set touches
 `write_tsv.py` and every language file, so it is cheap now and gets dearer once translators link
 to cells.
+
+**Decided (third source: the book pass, step 3).** Native terms read in the private M5 library
+(technical dictionaries, native shop and drawing books, the Haas operator manuals, and Regulation
+(EU) 2023/1230 on machinery in its official languages) go into one file per language,
+`<lang>-books.tsv`, same columns as the language files, one row per native term and source, with the
+printed page. Source ids are listed once in `book-sources.tsv` (id, kind, language, citation), so a
+row reads `RO-VOICU-1989 pp. 78-79`. Confidence: `high` = a technical dictionary entry for the shop
+sense, or two independent native books (or a book and a manual) agree; `medium` = one book or one
+manual; `low` = an old dictionary alone, a nearby sense only, or a doubtful scan. Rows that confirm
+or contradict a termbase cell or a catalog row say so in the note; both stay. After the pass, a
+language-file cell that no source fills reads `no source found`, with what was searched, so the
+issue's "a source or marked no source found" can be checked per cell. `book_fill.py` checks the
+reviewed rows (known term, known source id, page format, no paths) and writes the files.
+Romanian came first (a Romanian reviewer is waiting): the 50 highest-ranked terms.
+
+**Why.** Separate book files keep the termbase files one row per term and leave the disagreements
+visible. Printed pages, not PDF pages, are what a reader with a paper copy can check; older Romanian
+school books were scanned two pages to a sheet, so their rows cite the pair.
+
+**Licences and clean room (book pass).** From books, dictionaries and manuals only the native term
+and its page are recorded, never a definition, an example or a sentence; the example sentences that
+the Romanian reviewer gets are our own and are not committed. The Haas manuals are free public
+downloads with no reuse licence found, so they are cited like a book (term and page only). EU legal
+acts on EUR-Lex may be reused with acknowledgement of the source; the EUR-Lex legal notice itself
+was not read in this pass, so its attribution wording needs a check before the glossary is
+published outside this repository, as for TERMIUM. WIPO Pearl, IEC Electropedia and the JIS/GB
+vocabularies were not used (no bulk reuse, or view-only). Wikidata labels (CC0) were checked for the
+top 300 and left out: only ten terms match an item, and some labels carry another sense (the
+Romanian label for *milling* is the grain-milling word).
+
+**Dropped (book pass).** *PDF page numbers* where the scan shows the printed number. *Terms ranked
+below 300.* *A word from memory*: a cell without a page stays `no source found`.

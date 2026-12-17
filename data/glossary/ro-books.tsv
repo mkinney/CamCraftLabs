@@ -1,0 +1,48 @@
+# provenance: shop-term glossary (CamCraftLabs#593), book pass for ro: native terms read in technical dictionaries, native shop books, machine manuals and the EU Machinery Regulation (ids in book-sources.tsv) for the shop sense; one native term and a page per row, no book text copied.
+rank	term	meaning	language	native_term	source	confidence	note
+1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	ro	sculă	RO-VOICU-1989 pp. 14-15	high	also: sculă așchietoare; same word in RO-HUSEIN-1989 pp. 22-23
+2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	ro	suprafață frontală	RO-BELCIN-2011 p. 29	high	sense: an end face of a part; also: fața frontală (RO-VOICU-1989 pp. 44-45)
+2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	ro	strunjire frontală	RO-VOICU-1989 pp. 78-79	medium	sense: the facing operation on a lathe; also: strunjire plană (pp. 84-85); no source for face milling
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	ro	așezare	RO-HUSEIN-1989 pp. 100-101	high	sense: how the part is seated and located for machining; also in RO-VOICU-1989 pp. 6-7
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	ro	prindere	RO-VOICU-1989 pp. 78-79	medium	sense: the clamping of the part (prinderea piesei)
+4	stock	the raw block, bar or plate that the part is cut from	ro	semifabricat	RO-BELCIN-2011 p. 36	high	also in RO-HUSEIN-1989 pp. 100-101 and RO-VOICU-1989 pp. 16-17
+5	body	one solid or surface object in a design (also the body of a tool holder)	ro	corp	RO-BELCIN-2011 p. 277	medium	sense: the body of a physical part (corp turnat); a CAD solid body is not in the books
+7	sheet	one page of an engineering drawing, or sheet metal stock	ro	coală de desen	RO-HUSEIN-1989 pp. 84-85	medium	sense: drawing sheet
+7	sheet	one page of an engineering drawing, or sheet metal stock	ro	format	RO-BELCIN-2011 p. 17	medium	sense: drawing sheet size (A4, A3)
+7	sheet	one page of an engineering drawing, or sheet metal stock	ro	tablă	RO-DROBOTA-1989 pp. 32-33	medium	sense: sheet metal
+8	pass	one trip of the tool over the area at one depth or offset (also: to pass through)	ro	trecere	RO-VOICU-1989 pp. 6-7	medium	also: pp. 52-53
+9	fixture	custom device that locates and clamps the work	ro	dispozitiv de prindere	RO-VOICU-1989 pp. 74-75	high	also: dispozitiv de fixare (RO-BELCIN-2011 p. 286)
+11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	ro	finisare	RO-VOICU-1989 pp. 28-29	medium	sense: the finishing pass, opposite of degroșare
+13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	ro	ajustaj	RO-BELCIN-2011 p. 39	high	also in RO-HUSEIN-1989 pp. 4-5
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	ro	desen de execuție	RO-BELCIN-2011 p. 303	high	also: desen tehnic; RO-NEGOMIREANU-1984 pp. 4-5
+16	feed	the speed at which the tool moves through the material while cutting	ro	avans	RO-VOICU-1989 pp. 6-7	high	also in RO-BELCIN-2011 p. 141 and EURLEX-2023-1230-RO p. L 165/40
+18	insert	tooling: replaceable carbide cutting tip; also insert a component or point	ro	plăcuță din carburi metalice	RO-VOICU-1989 pp. 68-69	medium	sense: carbide tip on a turning tool; short form plăcuță
+19	joint	relation that places components and allows motion between them; also a weld joint	ro	îmbinare	RO-BELCIN-2011 p. 319	high	sense: weld or fixed joint (îmbinare sudată); also RO-DROBOTA-1989 pp. 32-33
+19	joint	relation that places components and allows motion between them; also a weld joint	ro	articulație	RO-BELCIN-2011 p. 40	medium	sense: a joint that allows motion
+20	round	convex fillet on an outside edge; also round (circular) as an adjective	ro	racordare	RO-BELCIN-2011 p. 24	high	also: rază de racordare; RO-NEGOMIREANU-1984 pp. 32-33; covers concave and convex
+21	control	the CNC control unit of the machine (also UI: a control widget)	ro	comandă numerică	RO-VOICU-1989 pp. 22-23	medium	sense: numerical control as a method; the control unit itself is not named
+24	floor	flat bottom of a pocket or step	ro	fund	RO-VOICU-1989 pp. 8-9	medium	sense: fundul canalului (bottom of a slot); also pp. 54-55
+25	jaw	gripping part of a vise or chuck	ro	bac	RO-VOICU-1989 pp. 78-79	medium	sense: chuck jaw (platou cu bacuri)
+25	jaw	gripping part of a vise or chuck	ro	falcă	RO-BELCIN-2011 p. 283	medium	sense: vise jaw (menghină cu falcă fixă)
+26	clearance	safe height or gap for rapid moves above the work and clamps	ro	joc	RO-BELCIN-2011 p. 39	low	sense: gap between mating parts only; the CAM safe height is not in the books
+27	bar	turning: long round or hex stock fed through a lathe (also UI: toolbar)	ro	bară	RO-VOICU-1989 pp. 28-29	medium	sense: bar stock on a lathe; also pp. 78-79
+29	block	one line of an NC program; also a jaw block, title block or solid block	ro	frază	RO-VOICU-1989 pp. 152-153	medium	sense: one NC program line; also: bloc (same page)
+30	construction	helper geometry not used to build the part (construction line, plane, axis)	ro	linie ajutătoare	RO-NEGOMIREANU-1990 pp. 90-91	medium	sense: construction line on a drawing
+31	pitch	distance between neighbouring thread crests or teeth	ro	pas	RO-BELCIN-2011 p. 43	high	sense: pasul filetului (thread pitch); also RO-VOICU-1989 pp. 44-45
+32	table	machine table the work is mounted on (also a data table or plasma table)	ro	masa mașinii	RO-VOICU-1989 pp. 88-89	medium	also: pp. 62-63; EURLEX-2023-1230-RO p. L 165/40 uses masă for a machine bed
+33	nose	tip of a turning insert or of a ball/bull cutter	ro	vârful cuțitului	RO-VOICU-1989 pp. 48-49	medium	old spelling vîrful; sense: tip of a turning tool
+34	condition	EDM: stored set of generator settings for a cut (also: a rule condition)	ro	regim de așchiere	RO-VOICU-1989 pp. 8-9	low	sense: cutting conditions; the EDM generator setting is not in the books
+36	lead	lead-in or lead-out move; in threading, axial advance per revolution	ro	pasul elicei	RO-BELCIN-2011 p. 69	high	sense: thread lead; also RO-VOICU-1989 pp. 42-43; lead-in move: no source
+38	turning	lathe work, where the part spins and a fixed tool cuts it	ro	strunjire	RO-BELCIN-2011 p. 27	high	also in RO-VOICU-1989 pp. 44-45
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	ro	alezare	RO-BELCIN-2011 p. 27	high	sense: the boring operation; also RO-VOICU-1989 pp. 126-127
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	ro	alezaj	RO-BELCIN-2011 p. 5	high	sense: the bored hole
+41	index	to rotate the work to a fixed angle	ro	divizare	RO-VOICU-1989 pp. 60-61	high	also: cap divizor; RO-ORGANE-1973 pp. 58-59
+42	rest	material left by an earlier tool (as in rest machining)	ro	adaos de prelucrare	RO-VOICU-1989 pp. 8-9	low	sense: machining allowance; rest material is not named in the books
+43	travel	how far an axis can move	ro	cursă	RO-VOICU-1989 pp. 52-53	high	also: limitare cursă, RO-BELCIN-2011 p. 274
+44	pocket	closed recess cut down into a face; also the operation that clears it	ro	locaș	RO-BELCIN-2011 p. 7	low	sense: a recess for a screw head, not a milled pocket
+46	spline	smooth curve through control points; also a toothed shaft	ro	arbore canelat	RO-BELCIN-2011 p. 9	high	sense: toothed shaft only (also: caneluri, RO-HUSEIN-1989 pp. 22-23); spline curve: no source
+47	taper	conical shape or spindle/holder cone; in wire EDM, the tilt of the wire	ro	conicitate	RO-BELCIN-2011 p. 24	medium	also: con (conuri de fixare la scule, p. 28)
+48	rapid	fastest non-cutting move (G0)	ro	deplasare rapidă	RO-VOICU-1989 pp. 150-151	medium	also: mișcare rapidă (pp. 178-179)
+49	flute	helical groove on a cutter that forms a cutting edge and carries chips out	ro	canal elicoidal	RO-VOICU-1989 pp. 32-33	medium	sense: helical groove of a tap
+51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	ro	bosaj	RO-BELCIN-2011 p. 97	medium	also p. 227
+52	home	machine reference position	ro	punct de referință	RO-VOICU-1989 pp. 156-157	low	sense: reference point of a position measuring system

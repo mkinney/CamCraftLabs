@@ -5,38 +5,38 @@ rank	term	meaning	language	native_term	source	confidence	note
 3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	ro			needs book source	no termbase entry in the shop sense
 4	stock	the raw block, bar or plate that the part is cut from	ro			needs book source	accepted entry has no term in this language
 5	body	one solid or surface object in a design (also the body of a tool holder)	ro			needs book source	no termbase entry in the shop sense
-6	post	the post-processor: turns toolpaths into G-code for one machine and control	ro			needs book source	no termbase entry in the shop sense
+6	post	the post-processor: turns toolpaths into G-code for one machine and control	ro			no source found	book pass: no source found (searched postprocesor in the Romanian books and the RO Machinery Regulation)
 7	sheet	one page of an engineering drawing, or sheet metal stock	ro			needs book source	no termbase entry in the shop sense
 8	pass	one trip of the tool over the area at one depth or offset (also: to pass through)	ro			needs book source	no termbase entry in the shop sense
 9	fixture	custom device that locates and clamps the work	ro			needs book source	accepted entry has no term in this language
-10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	ro			needs book source	no termbase entry in the shop sense
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	ro			no source found	book pass: no source found (corecție, compensare, echidistantă found only in other senses)
 11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	ro			needs book source	accepted entry has no term in this language
-12	link	CAM: non-cutting connection move between passes (also UI: hyperlink, file link)	ro			needs book source	no termbase entry in the shop sense
+12	link	CAM: non-cutting connection move between passes (also UI: hyperlink, file link)	ro			no source found	book pass: no source found (no Romanian book covers CAM linking moves)
 13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	ro			needs book source	accepted entry has no term in this language
-14	tab	CAM: small bridge of material left so a cut part stays attached (also UI: a page tab)	ro			needs book source	no termbase entry in the shop sense
+14	tab	CAM: small bridge of material left so a cut part stays attached (also UI: a page tab)	ro			no source found	book pass: no source found (no Romanian book covers holding tabs)
 15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	ro			needs book source	accepted entry has no term in this language
 16	feed	the speed at which the tool moves through the material while cutting	ro			needs book source	accepted entry has no term in this language
-17	chain	connected sequence of edges or curves picked as one path	ro			needs book source	no termbase entry in the shop sense
+17	chain	connected sequence of edges or curves picked as one path	ro			no source found	book pass: no source found (only lanț de dimensiuni (dimension chain), a different sense)
 18	insert	tooling: replaceable carbide cutting tip; also insert a component or point	ro			needs book source	accepted entry has no term in this language
 19	joint	relation that places components and allows motion between them; also a weld joint	ro			needs book source	accepted entry has no term in this language
 20	round	convex fillet on an outside edge; also round (circular) as an adjective	ro			needs book source	no termbase entry in the shop sense
 21	control	the CNC control unit of the machine (also UI: a control widget)	ro			needs book source	no termbase entry in the shop sense
-22	orbit	view: turn the camera around the model; EDM: sideways orbiting of the electrode	ro			needs book source	accepted entry has no term in this language
-23	reach	usable length of a necked tool; also how far a tool or axis can get	ro			needs book source	no termbase entry in the shop sense
+22	orbit	view: turn the camera around the model; EDM: sideways orbiting of the electrode	ro			no source found	book pass: no source found (no Romanian book covers view orbit or EDM orbiting)
+23	reach	usable length of a necked tool; also how far a tool or axis can get	ro			no source found	book pass: no source found (lungime utilă, consolă: not in the tool sense)
 24	floor	flat bottom of a pocket or step	ro			needs book source	no termbase entry in the shop sense
 25	jaw	gripping part of a vise or chuck	ro			needs book source	accepted entry has no term in this language
 26	clearance	safe height or gap for rapid moves above the work and clamps	ro			needs book source	no termbase entry in the shop sense
 27	bar	turning: long round or hex stock fed through a lathe (also UI: toolbar)	ro			needs book source	accepted entry has no term in this language
-28	wire	the thin electrode wire of a wire EDM machine	ro			needs book source	accepted entry has no term in this language
+28	wire	the thin electrode wire of a wire EDM machine	ro			no source found	book pass: no source found (electroeroziune is covered, wire EDM is not)
 29	block	one line of an NC program; also a jaw block, title block or solid block	ro			needs book source	no termbase entry in the shop sense
 30	construction	helper geometry not used to build the part (construction line, plane, axis)	ro			needs book source	no termbase entry in the shop sense
 31	pitch	distance between neighbouring thread crests or teeth	ro			needs book source	accepted entry has no term in this language
 32	table	machine table the work is mounted on (also a data table or plasma table)	ro			needs book source	accepted entry has no term in this language
 33	nose	tip of a turning insert or of a ball/bull cutter	ro			needs book source	no termbase entry in the shop sense
 34	condition	EDM: stored set of generator settings for a cut (also: a rule condition)	ro			needs book source	no termbase entry in the shop sense
-35	draft	small taper given to walls so a moulded or cast part releases from the mould	ro			needs book source	accepted entry has no term in this language
+35	draft	small taper given to walls so a moulded or cast part releases from the mould	ro			no source found	book pass: no source found (înclinare / pantă de turnare not found)
 36	lead	lead-in or lead-out move; in threading, axial advance per revolution	ro			needs book source	no termbase entry in the shop sense
-37	work offset	stored zero point of the work on the machine (G54 and others)	ro			needs book source	no termbase entry in the shop sense
+37	work offset	stored zero point of the work on the machine (G54 and others)	ro			no source found	book pass: no source found (no Romanian book covers stored work zero points)
 38	turning	lathe work, where the part spins and a fixed tool cuts it	ro			needs book source	accepted entry has no term in this language
 39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	ro			needs book source	accepted entry has no term in this language
 40	tabs	CAM: small bridges left to hold cut-out parts in place (also UI: page tabs)	ro			needs book source	no termbase entry in the shop sense
@@ -44,7 +44,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 42	rest	material left by an earlier tool (as in rest machining)	ro			needs book source	no termbase entry in the shop sense
 43	travel	how far an axis can move	ro			needs book source	no termbase entry in the shop sense
 44	pocket	closed recess cut down into a face; also the operation that clears it	ro			needs book source	no termbase entry in the shop sense
-45	roll	rolling the tool around a corner; also roll rotation of the view or a ball	ro			needs book source	no termbase entry in the shop sense
+45	roll	rolling the tool around a corner; also roll rotation of the view or a ball	ro			no source found	book pass: no source found (rulare found only for bearing rolling and thread rolling, not rolling the tool around a corner)
 46	spline	smooth curve through control points; also a toothed shaft	ro			needs book source	accepted entry has no term in this language
 47	taper	conical shape or spindle/holder cone; in wire EDM, the tilt of the wire	ro			needs book source	accepted entry has no term in this language
 48	rapid	fastest non-cutting move (G0)	ro			needs book source	no termbase entry in the shop sense

@@ -24,6 +24,8 @@ decide; this list is a reference for them.
 | `reviewed-entries.tsv` | the IATE and TERMIUM entries we read and accepted as the shop sense of a term (ids only) |
 | `<lang>-solidcraft.tsv` | the native term the SolidCraft catalog uses for a term, one row per term found (ja, zh-CN, ar, de, ko); same columns as `<lang>.tsv` |
 | `zh-CN-camcraft.tsv` | the same for CamCraft's `assets/i18n/zh-CN.toml` |
+| `<lang>-books.tsv` | the book pass: native terms read in technical dictionaries, native shop books, machine manuals and the EU Machinery Regulation, one row per native term and source, with the page; same columns as `<lang>.tsv` |
+| `book-sources.tsv` | the books, dictionaries, manuals and regulation that the book files cite: id, kind, language, citation |
 
 Target languages: de fr es ro sv da no nl hi ja zh-CN tr ar it pt pl cs ru uk ko fi hu bg.
 
@@ -58,6 +60,27 @@ file says where it comes from).
 5. Found a wrong term or a better one? Open an issue in CamCraftLabs with the term, the language,
    your term and your source (a book with its page, or a reviewed catalog entry). Do not paste text
    from a book or a dictionary; one term and a citation are enough.
+
+## The book pass
+
+`<lang>-books.tsv` gives, per term, the word that native shop books and technical dictionaries use
+for the shop sense, with the source id and the printed page: `RO-VOICU-1989 pp. 78-79` means the
+book `RO-VOICU-1989` in `book-sources.tsv`, pages 78-79 (older school books were scanned two pages to
+a sheet, so a row can name the pair). `PDF p. N` is used when the scan shows no page number;
+`p. L 165/40` is the Official Journal page of the Machinery Regulation. A term can have several rows:
+two senses (`sense: ...` in the note), regional use, or sources that disagree. The note also says
+whether a row confirms or contradicts the termbase cell or a catalog row (`confirms termbase`,
+`differs from termbase: ...`, `differs from catalog: ...`).
+
+| Value | Meaning (book files) |
+|---|---|
+| `high` | a technical dictionary entry for the shop sense, or two independent native books (or a book and a machine manual) agree |
+| `medium` | one native book or one manual uses the word in the shop sense |
+| `low` | uncertain: an old dictionary only (1908-1921), a nearby sense only (named in the note), or a doubtful scan |
+
+In `<lang>.tsv`, a cell that no termbase, catalog or book fills after the book pass reads
+`no source found`, and its note says what was searched. Do not read it as "no word exists": the
+library has few books in some languages. Ask a native machinist.
 
 ## What the confidence values mean
 
@@ -108,6 +131,15 @@ language was left out of the entry (`-xx` in `reviewed-entries.tsv`).
 - **CamCraft's catalog** `assets/i18n/zh-CN.toml` at `upstream/main`, its entries and the
   translator's term list in the header. Source column: `CamCraft assets/i18n/zh-CN.toml@<short sha>
   line <n>` or `term list (lines 8-9)`.
+
+- **Books, dictionaries and manuals** (book pass): listed with their citations in
+  `book-sources.tsv`, read in a private library. Only the native term and the page are recorded,
+  never a definition, an example or a sentence. Haas operator manuals are cited the same way (term
+  and page only).
+- **Regulation (EU) 2023/1230 on machinery**, the official language versions on EUR-Lex. EU legal
+  acts may be reused with acknowledgement of the source; the EUR-Lex legal notice was not read in
+  this pass, so its exact attribution wording needs a check before the glossary is published outside
+  this repository (see the decision file). Only single terms are taken from it.
 
 From all of them, only the native term is recorded. No definition, context, observation or note was
 copied.

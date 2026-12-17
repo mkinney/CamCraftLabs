@@ -1,0 +1,10 @@
+# provenance: shop-term glossary (CamCraftLabs#593), the books, dictionaries, manuals and regulation cited by the book pass (<lang>-books.tsv); citations only.
+id	sha8	kind	language	citation
+EURLEX-2023-1230-RO	-	regulation	ro	Regulation (EU) 2023/1230 of the European Parliament and of the Council on machinery, OJ L 165, 29.6.2023, RO version
+RO-BELCIN-2011	4c3eb174	book	ro	Ovidiu Belcin, Corina Bîrleanu, Marius Pustan, Organe de mașini. Elemente constructive în proiectare, Risoprint, Cluj-Napoca, 2011
+RO-DROBOTA-1989	637c95e8	book	ro	Victor Drobotă, Mihail Atanasiu, Niculae Stere, Rezistența materialelor și organe de mașini, manual pentru clasele a X-a și a XI-a, Editura Didactică și Pedagogică, București (year 1989 from the library record)
+RO-HUSEIN-1989	8ea00571	book	ro	Gheorghe Husein, Mihail Tudose, Desen tehnic, manual pentru clasa a X-a, Editura Didactică și Pedagogică, București (reprint of the 1980 revised edition; year 1989 from the library record)
+RO-NEGOMIREANU-1984	8cb0a3db	book	ro	Ilie Negomireanu, Noțiuni introductive de desen tehnic, manual experimental pentru clasele a VI-a, a VII-a și a VIII-a, Editura Didactică și Pedagogică, București, 1984
+RO-NEGOMIREANU-1990	d42a9860	book	ro	Ilie Negomireanu, Noțiuni introductive de desen tehnic, manual experimental pentru clasele a VI-a, a VII-a și a VIII-a, Editura Didactică și Pedagogică, București (year 1990 from the library record)
+RO-ORGANE-1973	9968d21c	book	ro	Organe de mașini, manual pentru licee de specialitate anul III și școli de maiștri, Editura Didactică și Pedagogică, București (year 1973 from the library record; authors not legible in the scan)
+RO-VOICU-1989	d4be7308	book	ro	M. Voicu, P. Szel, R. Ghilezan, Utilajul și tehnologia prelucrărilor prin așchiere, manual pentru clasa a XII-a, licee industriale, Editura Didactică și Pedagogică, București, 1989 (reprint of the 1980 edition)
