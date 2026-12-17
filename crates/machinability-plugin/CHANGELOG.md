@@ -6,6 +6,8 @@ publishes as the release notes.
 
 ## [Unreleased]
 
+- The panel's title is "Rating results", not "Machinability" again. SolidCraft's header already shows the plugin's name before the title, and with the Moldability plugin in the same dock each header now names its own plugin once.
+
 ## [0.2.3] - 2026-12-16
 
 - The plugin's page in the SolidCraft Workshop shows a cover and three more pictures of the plugin at work: the score and the findings, a fix applied, and a clean part.

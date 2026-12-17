@@ -163,8 +163,10 @@ pub fn screen(saved: &crate::list::Saved) -> Vec<(String, Cell)> {
 /// at most 1200). The user's own resizing wins afterwards.
 pub const PANEL_HEIGHT: f64 = 720.0;
 
-/// The panel's title.
-pub const PANEL_TITLE: &str = "Machinability";
+/// The panel's title. SolidCraft's header puts the plugin's name before it
+/// (`Plugin · Machinability · <title>`), so it is not the name again, and it differs from the
+/// Moldability panel's title when both plugins share one dock (CamCraftLabs#563).
+pub const PANEL_TITLE: &str = "Rating results";
 
 /// The panel's layout as plain constants ([`Widget`], shared with the moldability panel):
 /// `panel_declarations` writes them as JSON for plugin.json, and the component's `describe`
