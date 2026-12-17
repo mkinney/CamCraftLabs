@@ -261,7 +261,7 @@ fn the_declarations_bind_the_tables_the_cells_fill() {
         .iter()
         .filter_map(|n| n["widget"]["table"]["bind"].as_str())
         .collect();
-    assert_eq!(binds, ["/summary", "/findings"]);
+    assert_eq!(binds, ["/summary", "/findings", "/hints"]);
     let findings = nodes
         .iter()
         .find(|n| n["widget"]["table"]["bind"] == "/findings")

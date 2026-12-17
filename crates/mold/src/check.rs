@@ -1,12 +1,13 @@
 //! Runs every part check along the pull and gathers the findings, the marked faces and the
-//! offered draft steps. Provenance: our own code.
+//! offered draft steps, and the gate and weld-line hints (CamCraftLabs#571) apart from them.
+//! Provenance: our own code.
 
 use crate::hit::Hit;
 use crate::rules::rules;
 use crate::sample::Field;
 use crate::score::{Rating, rate, weights};
 use crate::settings::{Settings, label};
-use crate::{bosses, corners, draft, material, ribs, undercut, walls};
+use crate::{bosses, corners, draft, hints, material, ribs, undercut, walls};
 use findings::Report;
 use machinability::brep::Brep;
 use machinability::geom::{Mesh, V, dot, len, unit};
@@ -43,6 +44,11 @@ pub struct Check {
     /// What the casting check measured (CamCraftLabs#235); None for injection.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub cast: Option<crate::cast::CastFacts>,
+    /// Gate, weld-line and vent hints (CamCraftLabs#571): advice from a fill estimate, in the
+    /// shared finding form, kept apart from the findings; empty for casting.
+    pub hints: Vec<findings::Finding>,
+    /// What a picture marks for each hint (same order as the hints).
+    pub hint_marks: Vec<Mark>,
 }
 
 pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
@@ -83,6 +89,17 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     let held = undercut::held(brep, &mesh, &field, s.pull, parting);
     let held_faces = undercut::held_faces(brep, &field, &held);
 
+    let found = bosses::find(brep);
+    let part = hints::Part {
+        brep,
+        mesh: &mesh,
+        field: &field,
+        nominal,
+        bosses: &found,
+        material: &mat_id,
+    };
+    hints::validate(&part, &s)?;
+    let mut hints = hints::hints(&rules, &part, &s)?;
     let mut hits: Vec<Hit> = Vec::new();
     hits.extend(undercut::check(
         &rules,
@@ -101,7 +118,6 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     if let Some(t) = nominal {
         hits.extend(walls::wall(&rules, brep, &field, t, (&mat_id, &mat)));
         hits.extend(walls::uniform(&rules, &field, t)?);
-        let found = bosses::find(brep);
         // A boss's wall, and its joint with a wall or rib (CamCraftLabs#568), are its own
         // findings: a thick section that takes in a boss is not reported again as MOLD-THICK.
         let boss_faces: Vec<usize> = found
@@ -117,18 +133,12 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         hits.extend(bosses::joints(&rules, &field, &found, t)?);
         hits.extend(ribs::check(&rules, brep, &field, t)?);
     }
-    for h in &mut hits {
+    for h in hits.iter_mut().chain(hints.iter_mut()) {
         h.finding.location.file = Some(file.to_string());
     }
     hits.sort_by_key(|h| h.finding.severity);
-    let marks = hits
-        .iter()
-        .map(|h| Mark {
-            rule_id: h.finding.rule_id.clone(),
-            faces: h.faces.clone(),
-            at: h.at,
-        })
-        .collect();
+    let marks = marks_of(&hits);
+    let hint_marks = marks_of(&hints);
     let report = Report::new(hits.into_iter().map(|h| h.finding).collect());
     let rating = rate(&report.findings, &weights()?);
     let draft_script = (!steps.is_empty()).then(|| {
@@ -150,5 +160,17 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         marks,
         draft_script,
         cast: None,
+        hints: hints.into_iter().map(|h| h.finding).collect(),
+        hint_marks,
     })
+}
+
+fn marks_of(hits: &[Hit]) -> Vec<Mark> {
+    hits.iter()
+        .map(|h| Mark {
+            rule_id: h.finding.rule_id.clone(),
+            faces: h.faces.clone(),
+            at: h.at,
+        })
+        .collect()
 }

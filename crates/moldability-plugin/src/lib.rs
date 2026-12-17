@@ -19,6 +19,8 @@
 
 pub mod failure;
 pub mod fix;
+pub mod hints;
+pub mod layout;
 pub mod make_mold;
 pub mod manifest;
 pub mod options;
@@ -100,8 +102,11 @@ pub fn check(
     let (sc, matched) = named_faces(&brep, model_faces);
     let rows = report::rows(&check, &sc, &matched, bodies);
     let named = matched.iter().filter(|m| m.is_some()).count();
-    let reply = report::reply(&check, &rows, brep.faces.len(), named);
-    let cells = report::cells(&check, &rows, bodies, brep.faces.len());
+    let hint_rows = hints::rows(&check, &sc, &matched, bodies);
+    let mut reply = report::reply(&check, &rows, brep.faces.len(), named);
+    reply["hints"] = hints::reply(&check, &hint_rows);
+    let mut cells = report::cells(&check, &rows, bodies, brep.faces.len());
+    cells.extend(hints::cells(&check, &hint_rows));
     let names: Vec<Vec<String>> = rows.iter().map(|r| r.faces.clone()).collect();
     let report = mold::shop::report(&check, &names).to_markdown();
     Ok(Checked {
