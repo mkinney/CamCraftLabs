@@ -6,6 +6,8 @@ publishes as the release notes.
 
 ## [Unreleased]
 
+- The dialog takes side actions: the ways slides leave the part, across the pull (`+y`, or `+y;-x`). An undercut that a side action frees is now a costed finding (MOLD-SIDE-ACTION) with the slide's travel, angle pin and heel block, not "Cannot be made as designed" (CamCraftLabs#569).
+
 ## [0.1.1] - 2026-12-16
 
 - The README shows the plugin in SolidCraft: the install dialog, the review screen, the panel with its findings, draft, undercut and thin-wall findings marked on the model, and a clean part. The plugin's page in the SolidCraft Workshop shows a cover and four of these pictures.

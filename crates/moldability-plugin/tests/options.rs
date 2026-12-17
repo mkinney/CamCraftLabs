@@ -61,6 +61,14 @@ fn each_field_is_read() {
     assert!(every.texture_faces.is_empty() && every.texture_depth == Some(0.1));
     let none = settings(&json!({"texture_depth": 0, "texture_faces": "F3"})).expect("settings");
     assert_eq!(none.texture_depth, None);
+    let sides = settings(&json!({"side_actions": "+y; -x"})).expect("settings");
+    assert_eq!(sides.side_actions, vec![[0.0, 1.0, 0.0], [-1.0, 0.0, 0.0]]);
+    assert!(
+        settings(&json!({"side_actions": ""}))
+            .expect("settings")
+            .side_actions
+            .is_empty()
+    );
 }
 
 #[test]
@@ -98,6 +106,7 @@ fn wrong_values_are_refused_with_their_field() {
             json!({"texture_depth": 0.05, "texture_faces": "top"}),
             "texture",
         ),
+        (json!({"side_actions": "sideways"}), "side action"),
     ];
     for (values, word) in cases {
         let e = settings(&values)

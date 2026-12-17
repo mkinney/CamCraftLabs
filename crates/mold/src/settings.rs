@@ -1,5 +1,5 @@
-//! Settings of a mold check: the pull direction, the flat parting plane, the material and the
-//! texture. Provenance: our own choices; the limits are in data/mold/rules.json and materials.json.
+//! Settings of a mold check: the pull direction, the flat parting plane, the material, the
+//! texture and the side actions. Provenance: our own choices; the limits are in data/mold/rules.json and materials.json.
 
 use machinability::geom::{V, dot, len, scale, unit};
 use serde::{Deserialize, Serialize};
@@ -23,6 +23,11 @@ pub struct Settings {
     /// process (CamCraftLabs#235), whose material is a metal.
     #[serde(default = "injection")]
     pub process: String,
+    /// The directions in which side actions (slides) leave the part (CamCraftLabs#569): an
+    /// undercut that one of them frees is a costed MOLD-SIDE-ACTION, not MOLD-UNDERCUT. Empty:
+    /// no side action.
+    #[serde(default)]
+    pub side_actions: Vec<V>,
 }
 
 fn injection() -> String {
@@ -39,6 +44,7 @@ impl Default for Settings {
             texture_faces: Vec::new(),
             spacing: 1.0,
             process: injection(),
+            side_actions: Vec::new(),
         }
     }
 }
@@ -107,6 +113,16 @@ pub fn parse_pull(text: &str) -> Result<V, String> {
             "pull '{text}': give three numbers that are not all zero"
         )),
     }
+}
+
+/// Reads side-action directions, each as `--pull` takes it, separated by `;`: `+y`, `+y;-x` or
+/// `0,1,0;-x`. An empty text is no side action.
+pub fn parse_side_actions(text: &str) -> Result<Vec<V>, String> {
+    text.split(';')
+        .map(str::trim)
+        .filter(|t| !t.is_empty())
+        .map(|t| parse_pull(t).map_err(|e| format!("side action: {e}")))
+        .collect()
 }
 
 /// Reads `DEPTH` (every face) or `DEPTH:F1,F2` (those faces), depth in mm.

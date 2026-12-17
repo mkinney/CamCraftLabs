@@ -1,7 +1,9 @@
 //! The settings of a check: the fields of the `check` dialog, the same as the options of
-//! `mold check` (docs/mold.md): process, material, pull direction, parting plane and texture.
+//! `mold check` (docs/mold.md): process, material, pull direction, parting plane, texture and
+//! side actions.
 //! The defaults are the CLI's (`mold::Settings::default()`: injection, PP, pull +Z, the parting
-//! plane at the lowest point of the part, no texture), so the plugin checks as the CLI does.
+//! plane at the lowest point of the part, no texture, no side action), so the plugin checks as
+//! the CLI does.
 //! Provenance: our own form; the defaults and checks are the CLI's (mold::settings).
 
 use mold::Settings;
@@ -12,12 +14,13 @@ pub const PANEL: &str = "moldability";
 
 /// The dialog fields, in the order SolidCraft draws them (it draws optional fields in the order
 /// of their keys, and this crate's JSON keeps keys sorted): material, parting, process, pull,
-/// texture_depth, texture_faces.
-pub const FIELDS: [&str; 6] = [
+/// side_actions, texture_depth, texture_faces.
+pub const FIELDS: [&str; 7] = [
     "process",
     "material",
     "pull",
     "parting",
+    "side_actions",
     "texture_depth",
     "texture_faces",
 ];
@@ -115,6 +118,9 @@ pub fn settings(params: &Value) -> Result<Settings, String> {
         s.texture_depth = Some(depth);
         s.texture_faces = ids;
     }
+    if let Some(t) = text(params, "side_actions") {
+        s.side_actions = mold::settings::parse_side_actions(t)?;
+    }
     Ok(s)
 }
 
@@ -181,6 +187,11 @@ pub fn check_schema() -> Result<Value, String> {
         "parting".into(),
         json!({"type": "number", "title": "Parting plane height along the pull (-1 = lowest point of the part)",
                "default": PARTING_LOWEST, "unit": "mm", "x-solidcraft-section": "Parting plane"}),
+    );
+    props.insert(
+        "side_actions".into(),
+        json!({"type": "string", "title": "Side actions: the ways slides leave the part, across the pull, as +y or +y;-x (empty = none)",
+               "default": "", "x-solidcraft-section": "Side actions"}),
     );
     props.insert(
         "texture_depth".into(),

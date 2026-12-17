@@ -62,7 +62,9 @@ downloading code that adds features (SolidCraft `crates/ui-egui/src/plugin_insta
 2. Click **Moldability** on the **Inspect** tab. The dialog asks for the process (injection molding,
    or a gravity casting process), the material, the pull direction (the way the moving half leaves
    the part), the height of the parting plane (-1: the lowest point of the part along the pull) and
-   an optional texture depth. The defaults are the command-line tool's: injection, PP, pull +Z.
+   an optional texture depth, and the side actions: the ways slides leave the part, across the
+   pull (`+y`, or `+y;-x`; empty for none). The defaults are the command-line tool's: injection,
+   PP, pull +Z, no side action.
 3. The **Moldability** panel opens: the process, material, pull and parting plane, the nominal wall,
    the count of findings, then each finding, most serious first: what is wrong, where (the faces),
    and the first fix.
@@ -88,6 +90,7 @@ Injection molding (the limits and their sources are in CamCraftLabs' `data/mold/
 | `MOLD-DRAFT-TEXTURE` | Textured face without extra draft | As MOLD-DRAFT, on textured faces, with 1.5 degree more per 0.025 mm of texture depth |
 | `MOLD-UNDERCUT` | Face that the pull cannot release | Part of the part is held: the mold would have to pass through it on the way out. It needs a side action, or a change to the part |
 | `MOLD-STRIP` | Undercut that must be stripped off | A small undercut, below the material's strip limit, that can be pushed off the core |
+| `MOLD-SIDE-ACTION` | Undercut formed by a side action | An undercut that a side action named in the dialog frees: the part can be made, with a slide. The finding gives the slide's travel and its angle pin (20 degrees) and heel block (22 degrees) |
 | `MOLD-WALL` | Wall outside the material's range | The nominal wall is outside the material's wall range, or faces are thinner than its minimum |
 | `MOLD-WALL-UNIFORM` | Abrupt change of wall thickness | The wall steps from one thickness to another faster than 3 : 1 |
 | `MOLD-THICK` | Thick section | A section much thicker than the nominal wall: a sink and void risk |
@@ -105,8 +108,8 @@ mold or tool), plus `MOLD-UNDERCUT`.
 
 ## Limits
 
-- One flat parting plane, square to the pull. Side actions and stepped parting lines are not
-  modelled.
+- One flat parting plane, square to the pull. Stepped parting lines are not modelled. A side
+  action counts only where the dialog names it; the plugin does not choose one.
 - The pull is one of the six axes in the dialog; another direction is a `mold check --pull x,y,z`
   with the command-line tool.
 - Thickness and draft come from points sampled on the surface: a face smaller than the spacing can

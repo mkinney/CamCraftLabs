@@ -63,6 +63,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     }
     let mut s = s.clone();
     s.pull = unit(s.pull);
+    s.side_actions = crate::side_action::checked(&s.side_actions, s.pull)?;
     let mesh = Mesh::from_brep(brep);
     if mesh.tris.is_empty() {
         return Err(format!("{file}: the part has no surface mesh"));
@@ -89,7 +90,8 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         s.pull,
         parting,
         (&mat_id, &mat),
-    ));
+        &s.side_actions,
+    )?);
     let (draft_hits, steps) = draft::check(&rules, brep, &mesh, &field, &held_faces, &s, parting)?;
     hits.extend(draft_hits);
     hits.extend(corners::check(&rules, brep, nominal)?);
