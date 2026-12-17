@@ -65,7 +65,8 @@ function showResult(r, name) {
   const c = r.check;
   const findings = c.report.findings;
   $("summary").hidden = false;
-  $("problems").textContent = findings.length ? c.problems.charAt(0).toUpperCase() + c.problems.slice(1) : "No findings";
+  const problems = findings.length ? c.problems.charAt(0).toUpperCase() + c.problems.slice(1) : "No findings";
+  $("problems").textContent = `${c.rating.text} ${problems}`;
   $("facts").textContent = summaryText(c, r.reader, isStl(name));
   $("workspace").hidden = false;
   view?.setPart(r.faces);

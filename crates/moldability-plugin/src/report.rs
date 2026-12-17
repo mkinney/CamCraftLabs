@@ -151,6 +151,7 @@ pub fn reply(c: &mold::Check, rows: &[Row], faces: usize, named: usize) -> Value
     out.insert("pull".into(), json!(c.pull_label));
     out.insert("parting".into(), json!(c.parting));
     out.insert("nominal_wall".into(), json!(c.nominal_wall));
+    out.insert("rating".into(), json!(c.rating));
     out.insert("finding_count".into(), json!(c.report.findings.len()));
     out.insert("rules".into(), json!(rule_counts(c)));
     out.insert("findings".into(), Value::Array(list));
@@ -177,6 +178,7 @@ pub fn summary_lines(c: &mold::Check, bodies: &[String], faces: usize) -> Vec<St
         many => format!("{} bodies", many.len()),
     };
     let mut sentences = vec![
+        c.rating.text.clone(),
         format!("Process {}, material {}.", process_of(c), c.material),
         format!(
             "Pull {}, parting plane at {} mm.",

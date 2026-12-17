@@ -1,0 +1,7 @@
+{
+  "note": "The score and verdict of a mold check (CamCraftLabs#567). Own rule: our own choice of weights, in the form of the machinability weights; no book gives a numeric moldability score. A finding that says the part cannot be made as designed gives a refusal with no score, not a low score. Otherwise the score is 100 less the points of each rule: its first finding costs the costly weight, each further finding of the rule repeat_factor of it, and one rule costs at most repeat_cap times the weight. Notes cost nothing.",
+  "source": "Own rule",
+  "costly": 8,
+  "repeat_factor": 0.25,
+  "repeat_cap": 2.0
+}

@@ -52,6 +52,22 @@ node crates/moldability-web/web/smoke.mjs target/labs --no-bar                  
 
 `examples/` has a report for each case of `data/mold/expected.json`, made by `mold render --page` on every site build (`scripts/site/moldability_examples.py`).
 
+## Score and verdict
+
+Each check gives one of three verdicts, in the CLI (text, markdown and the `rating` field of the
+JSON), the MCP reply, the plugin panel and the web page:
+
+| Verdict | When | Score |
+|---|---|---|
+| `ready` | only notes, or no findings | 100 |
+| `costly` | at least one costly finding, none that stops the part | 100 less the points of each rule |
+| `cannot_be_made` | at least one finding that says the part cannot be made as designed | none |
+
+The first costly finding of a rule takes 8 points, each further one of that rule 2, and one rule
+takes at most 16. Notes take none. The weights are in `data/mold/score.json`. They are our own
+choice, not an industry standard: the books give cost factors, not one score. The score ranks
+the findings of this check only; it does not estimate the price of a mold.
+
 ## Rules
 
 The rules, their texts, sources and limits are in `data/mold/rules.json`, the rule table of CamCraftLabs#231 (its pages re-checked from the books there). The ten rules below carry a `limits` map that the part check reads by name; the other rules of the table are not checked on a part yet. A test reads every limit key from the code, so no limit in the table is unused. The plastics' wall range and strip limit are the `wall` and `strip_undercut` values of the plastic rows of `data/mold/materials.json`.
