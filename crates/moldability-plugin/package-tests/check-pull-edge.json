@@ -1,0 +1,22 @@
+{
+  "entry": "check",
+  "description": "A picked straight edge gives the pull: edge 0 of the clean plate.",
+  "design": "clean.sc",
+  "params": {
+    "pull": "pick",
+    "pull_pick": [
+      {
+        "type": "edge",
+        "body": "Body1",
+        "index": 0
+      }
+    ]
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "pull": "+X"
+      }
+    }
+  }
+}

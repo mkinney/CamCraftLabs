@@ -8,6 +8,7 @@ wit_bindgen::generate!({ path: "../machinability-plugin/wit", world: "panel-plug
 
 use crate::failure::{self, Failure};
 use crate::options::{self, PANEL};
+use crate::pick;
 use crate::stale::{self, Last};
 use craft::plugin::types::{Datum, FieldFailure, PluginError, Value as WitValue};
 use craft::plugin::{commands, control, design_state, files, forms, log, ui, user_storage};
@@ -149,6 +150,17 @@ fn settings_for(params: &Value) -> Result<mold::Settings, PluginError> {
     options::settings(&values).map_err(|e| invalid("params", e))
 }
 
+/// A call's parameters with a picked face or edge turned into its direction (pick.rs).
+fn with_pick(params: &Value) -> Result<Value, PluginError> {
+    let bad = |e| invalid("pull_pick", e);
+    let Some(pick) = pick::wanted(params).map_err(bad)? else {
+        return Ok(params.clone());
+    };
+    let (command, args) = pick.command();
+    let direction = pick.direction(&run(command, &args)?).map_err(bad)?;
+    Ok(pick::resolved(params, direction))
+}
+
 /// The design as STEP text, by way of the approved folder.
 fn export() -> Result<String, PluginError> {
     let path = format!("grant:{}", crate::manifest::step_file());
@@ -184,6 +196,7 @@ fn checked(
 }
 
 fn check(params: &Value) -> Result<Value, PluginError> {
+    let params = &with_pick(params)?;
     let s = settings_for(params)?;
     if let Some(save) = options::settings_to_save(params) {
         user_storage::set("settings", &save.to_string())?;
