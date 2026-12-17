@@ -13,7 +13,7 @@ use crate::stale::{self, Last};
 use craft::plugin::types::{Datum, FieldFailure, PluginError, Value as WitValue};
 use craft::plugin::{commands, control, design_state, files, forms, log, ui, user_storage};
 use machinability_plugin::rated;
-use machinability_plugin::report::Cell;
+use plugin_panel::Cell;
 use serde_json::{Value, json};
 
 struct Plugin;
@@ -39,19 +39,8 @@ fn bodies() -> Result<Vec<String>, PluginError> {
     Ok(machinability_plugin::body_names(&reply))
 }
 
-fn to_wit(cells: Vec<(String, Cell)>) -> Vec<Datum> {
-    cells
-        .into_iter()
-        .map(|(path, c)| Datum {
-            path,
-            value: match c {
-                Cell::Text(t) => WitValue::Text(t),
-                Cell::Number(x) => WitValue::Number(x),
-                Cell::Integer(n) => WitValue::Integer(n),
-            },
-        })
-        .collect()
-}
+// `fn to_wit`: the panel's cells as `ui.set-data` takes them (shared, CamCraftLabs#575).
+plugin_panel::wit_data!();
 
 /// Clears the panel and draws `cells` (`set-data` cannot take a row away).
 fn draw(cells: Vec<(String, Cell)>) -> Result<(), PluginError> {
@@ -203,6 +192,26 @@ fn checked(
 }
 
 fn check(params: &Value) -> Result<Value, PluginError> {
+    Ok(run_check(params)?.reply)
+}
+
+/// **Export report** (CamCraftLabs#574): checks the design again, so the report is of the shape
+/// that is open, and writes the shop report to the approved folder.
+fn export_report(params: &Value) -> Result<Value, PluginError> {
+    let checked = run_check(params)?;
+    files::write_file(
+        crate::WORK_GRANT,
+        crate::REPORT_FILE,
+        checked.report.as_bytes(),
+    )?;
+    status(crate::EXPORTED)?;
+    let mut reply = checked.reply;
+    reply["saved"] = json!(crate::REPORT_FILE);
+    Ok(reply)
+}
+
+/// Checks the design with the settings of the call, draws the panel and keeps the check.
+fn run_check(params: &Value) -> Result<crate::Checked, PluginError> {
     let params = &with_pick(params)?;
     let s = settings_for(params)?;
     if let Some(save) = options::settings_to_save(params) {
@@ -219,11 +228,11 @@ fn check(params: &Value) -> Result<Value, PluginError> {
     control::progress(0.1, "exporting the design to STEP");
     let text = export()?;
     control::progress(0.3, "checking the part");
-    let checked = checked(&text, &s, &bodies)?;
+    let mut checked = checked(&text, &s, &bodies)?;
     drop(text);
-    draw(checked.cells)?;
+    draw(std::mem::take(&mut checked.cells))?;
     keep(Last::new(&token, shape, crate::report::CHECKED))?;
-    Ok(checked.reply)
+    Ok(checked)
 }
 
 fn show(params: &Value) -> Result<Value, PluginError> {
@@ -282,6 +291,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         let p: Value = serde_json::from_str(&params).map_err(|e| invalid("params", e))?;
         let result = match entry.as_str() {
             "check" => check(&p),
+            "export-report" => export_report(&p),
             "show" => show(&p),
             "settings" => settings(),
             "fix-draft" => apply::fix(&p, crate::fix::Kind::Draft),
@@ -292,9 +302,10 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         };
         let reply = match result {
             Ok(reply) => reply,
-            // A check from the panel ends with its reason in the panel; a cancel stays a cancel.
+            // A check from the panel (also the one of Export report) ends with its reason in the
+            // panel; a cancel stays a cancel.
             Err(e)
-                if entry == "check"
+                if (entry == "check" || entry == "export-report")
                     && options::is_panel_event(&p)
                     && !matches!(e, PluginError::Cancelled) =>
             {

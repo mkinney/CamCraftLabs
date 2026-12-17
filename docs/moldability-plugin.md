@@ -19,12 +19,23 @@ The decisions: [decisions/371-moldability-plugin.md](decisions/371-moldability-p
   the **Moldability** panel: status, settings and nominal wall, then each finding in short rows.
 - A click on any row of a finding (entry `show`) selects and frames its faces. **Check again** checks
   with the saved settings; **Settings** (entry `settings`) opens the dialog again.
+- **Export report** (entry `export-report`, a job; CamCraftLabs#574) checks again with the saved
+  settings and writes a short Markdown report to send to a shop, `moldability-report.md`, in the
+  approved folder: the part, the settings, the rating, and each finding with its faces and fix.
+  SolidCraft 0.60.2 gives a plugin no save dialog, no clipboard and no PDF writer, so the report
+  is Markdown in that folder. `mold check --format report` prints the same report.
 - **Fix draft** and **Round corners** (entries `fix-draft` and `fix-corners`, jobs; a tool call may
   give `finding`) change a design of one body, each in one undo step: `solid.draft` as the check
   offers it, or one `solid.fillet` of the sharp inside edges. The part is checked again; the change
   is deleted when a targeted finding is still there or a new one appears
   ([decisions/565-moldability-fix.md](decisions/565-moldability-fix.md)). A fix that is kept
   records the changed design as the checked one, so the panel is not out of date after it.
+- Below the findings, the **Hints** table (bind `/hints`, CamCraftLabs#571) lists the gate,
+  weld-line and vent hints of the check (`mold check`'s hints, see [mold.md](mold.md)): each with
+  its severity, what, where, the advice, and its rule and source. Its rows are numbered on from the
+  findings, so a click on a hint selects its faces through the same `show` entry. The summary
+  counts the hints, and the `check` reply has them under `hints` (with `source`). The panel takes
+  the suggested gate; gates, show and load faces are options of the command-line tool and MCP.
 - **Make mold** (entry `make-mold`, a job; CamCraftLabs#576) runs the plan of
   [`mold make`](mold.md) (`mold::make::make`, the same function the CLI calls) on a design of one
   body with the saved settings and the injection machine chosen in the dialog (`machine`, section
@@ -53,6 +64,7 @@ The decisions: [decisions/371-moldability-plugin.md](decisions/371-moldability-p
 | Piece | Where |
 |---|---|
 | Check, rows, reply, panel | `crates/moldability-plugin/src/{lib,report,options,failure}.rs` |
+| Panel layout shared with the machinability plugin: rows, status, findings list, buttons, declarations, WIT glue macros | `crates/plugin-panel` (CamCraftLabs#575) |
 | Fixes: plan and acceptance; host calls | `src/fix.rs`; `src/component/apply.rs` |
 | Make mold: plan, refusal, commands; host calls | `src/make_mold.rs`; `src/component/make.rs` |
 | Manifest (`plugin.json`) | `src/manifest.rs`, printed by `cargo run -p moldability-plugin --bin moldability-plugin-manifest` |

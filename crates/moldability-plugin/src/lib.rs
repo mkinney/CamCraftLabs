@@ -19,6 +19,8 @@
 
 pub mod failure;
 pub mod fix;
+pub mod hints;
+pub mod layout;
 pub mod make_mold;
 pub mod manifest;
 pub mod options;
@@ -31,7 +33,7 @@ mod component;
 
 use machinability::brep::Brep;
 use machinability_plugin::faces;
-use machinability_plugin::report::Cell;
+use plugin_panel::Cell;
 use serde_json::Value;
 
 /// The file the design is exported to, in the approved folder ([`WORK_GRANT`]).
@@ -42,6 +44,12 @@ pub const STEP_FILE: &str = "moldability-plugin.step";
 pub const WORK_GRANT: &str = "work-folder-for-step-export";
 /// The most bodies whose faces are named (one `model.faces` call each).
 pub const MAX_NAMED_BODIES: usize = 64;
+/// The shop report the panel's Export report button writes, in the approved folder
+/// (CamCraftLabs#574; SolidCraft 0.60.2 gives a plugin no save dialog and no clipboard).
+pub const REPORT_FILE: &str = "moldability-report.md";
+/// The status after Export report.
+pub const EXPORTED: &str =
+    "Checked, and saved the shop report to moldability-report.md in the plugin's work folder.";
 
 /// Reads the STEP text SolidCraft exported, up to the size the plugin takes.
 pub fn read_step(step_text: &str) -> Result<Brep, String> {
@@ -67,11 +75,13 @@ pub fn named_faces(brep: &Brep, model_faces: &[Value]) -> (Vec<faces::ScFace>, V
     (sc, matched)
 }
 
-/// One check: the mold check, the reply of `check` and the panel's cells.
+/// One check: the mold check, the reply of `check`, the panel's cells and the shop report.
 pub struct Checked {
     pub check: mold::Check,
     pub reply: Value,
     pub cells: Vec<(String, Cell)>,
+    /// The shop report in Markdown, with the faces named as the panel names them.
+    pub report: String,
 }
 
 /// Reads the STEP text SolidCraft exported, checks it with `s`, and names the faces from the
@@ -92,12 +102,18 @@ pub fn check(
     let (sc, matched) = named_faces(&brep, model_faces);
     let rows = report::rows(&check, &sc, &matched, bodies);
     let named = matched.iter().filter(|m| m.is_some()).count();
-    let reply = report::reply(&check, &rows, brep.faces.len(), named);
-    let cells = report::cells(&check, &rows, bodies, brep.faces.len());
+    let hint_rows = hints::rows(&check, &sc, &matched, bodies);
+    let mut reply = report::reply(&check, &rows, brep.faces.len(), named);
+    reply["hints"] = hints::reply(&check, &hint_rows);
+    let mut cells = report::cells(&check, &rows, bodies, brep.faces.len());
+    cells.extend(hints::cells(&check, &hint_rows));
+    let names: Vec<Vec<String>> = rows.iter().map(|r| r.faces.clone()).collect();
+    let report = mold::shop::report(&check, &names).to_markdown();
     Ok(Checked {
         check,
         reply,
         cells,
+        report,
     })
 }
 

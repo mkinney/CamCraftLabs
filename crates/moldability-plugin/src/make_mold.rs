@@ -40,6 +40,7 @@ pub fn settings(
         }
     };
     Ok(MakeSettings {
+        cavities: 1,
         check: check.clone(),
         process: check.process.clone(),
         mold_material: None,

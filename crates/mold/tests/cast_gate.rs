@@ -17,6 +17,7 @@ const GRAVITY: [(&str, &str); 2] = [
 
 fn made(process: &str, metal: &str, crucible_cm3: Option<f64>) -> Made {
     let s = MakeSettings {
+        cavities: 1,
         check: Settings {
             process: process.into(),
             material: metal.into(),

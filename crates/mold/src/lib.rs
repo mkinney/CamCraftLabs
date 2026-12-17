@@ -13,8 +13,9 @@
 //! mold) and `cast_findings` (the feed and melt checks of the mold); the same mold cast in
 //! epoxy (`epoxy`) and the silicone molds of resin and pewter casting (`silicone`,
 //! `silicone_findings`, `silicone_script`, `silicone_vents`) are CamCraftLabs#236; the page and
-//! its pictures (CamCraftLabs#237) in `page`, `picture` and `render_cli`; an undercut that a
-//! side action frees (CamCraftLabs#569) in `side_action`.
+//! its pictures (CamCraftLabs#237) in `page`, `picture` and `render_cli`; the gate, weld-line
+//! and vent hints (CamCraftLabs#571) in `hints`, from the fill estimate of `flow`; an undercut
+//! that a side action frees (CamCraftLabs#569) in `side_action`.
 
 pub mod bosses;
 pub mod cards;
@@ -32,14 +33,18 @@ pub mod draft;
 pub mod epoxy;
 pub mod fit;
 mod fit_checks;
+pub mod flow;
+pub mod hints;
 pub mod hit;
 pub mod make;
+pub mod make_cavities;
 pub mod make_checks;
 pub mod make_cli;
 pub mod make_feed;
 pub mod make_gate;
 mod make_gate_tunnel;
 pub mod make_plan;
+pub mod make_runner;
 pub mod make_script;
 pub mod material;
 pub mod mcp;
@@ -54,6 +59,7 @@ pub mod sample;
 pub mod score;
 pub mod settings;
 pub mod shape;
+pub mod shop;
 pub mod side_action;
 pub mod silicone;
 mod silicone_findings;
@@ -61,7 +67,9 @@ pub mod silicone_script;
 pub mod silicone_vents;
 pub mod topo;
 pub mod undercut;
+pub mod voxels;
 pub mod walls;
+mod weld;
 
 pub use check::{Check, check};
 pub use settings::Settings;

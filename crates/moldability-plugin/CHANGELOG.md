@@ -7,6 +7,7 @@ publishes as the release notes.
 ## [Unreleased]
 
 - **Make mold** and `mold make --gate` take the gate type: edge (the default, as before), fan, tab or tunnel (submarine), each sized by its rule with its book and page (MOLD-GATE-FAN, MOLD-GATE-TAB, MOLD-GATE-TUNNEL). A pin gate needs a three-plate mold, which is not built, so it is refused with that reason; an unknown type is refused (CamCraftLabs#577).
+- A **Hints** table below the findings: where to gate, where weld lines are likely (behind holes, round boss cores, between gates) and the last place to fill, as advice with the rule and the book each comes from. Click a hint to select its faces (CamCraftLabs#571).
 - **Make mold** in the panel cuts the mold of `mold make` into the design in one undo step: a two-plate injection mold with sprue, runner, gate, vents, ejector and dowel holes for the machine chosen in Settings (new field), or a gravity mold. The shot, clamp, flow and size findings show in the panel, and a mold that does not fit the machine is refused with the reason (CamCraftLabs#576).
 - The dialog takes side actions: the ways slides leave the part, across the pull (`+y`, or `+y;-x`). An undercut that a side action frees is now a costed finding (MOLD-SIDE-ACTION) with the slide's travel, angle pin and heel block, not "Cannot be made as designed" (CamCraftLabs#569).
 - Ribs set too close together are reported (MOLD-RIB): parallel ribs less than 2 x the wall apart, centre to centre, as costly, and from 2 to 3 x as a note (CamCraftLabs#568).

@@ -1,5 +1,6 @@
 //! Settings of a mold check: the pull direction, the flat parting plane, the material, the
-//! texture and the side actions. Provenance: our own choices; the limits are in data/mold/rules.json and materials.json.
+//! texture, the side actions, and the gates, show faces and load faces of the gate and weld-line
+//! hints. Provenance: our own choices; the limits are in data/mold/rules.json and materials.json.
 
 use machinability::geom::{V, dot, len, scale, unit};
 use serde::{Deserialize, Serialize};
@@ -23,6 +24,16 @@ pub struct Settings {
     /// process (CamCraftLabs#235), whose material is a metal.
     #[serde(default = "injection")]
     pub process: String,
+    /// Gate points in mm for the weld-line hints (CamCraftLabs#571); empty: the suggested gate.
+    #[serde(default)]
+    pub gates: Vec<V>,
+    /// Show (cosmetic) faces by id: no gate is suggested on them, and a weld line on one is
+    /// costly.
+    #[serde(default)]
+    pub cosmetic_faces: Vec<usize>,
+    /// Load-bearing faces by id (a hinge, a snap, a loaded wall): a weld line on one will fail.
+    #[serde(default)]
+    pub load_faces: Vec<usize>,
     /// The directions in which side actions (slides) leave the part (CamCraftLabs#569): an
     /// undercut that one of them frees is a costed MOLD-SIDE-ACTION, not MOLD-UNDERCUT. Empty:
     /// no side action.
@@ -44,6 +55,9 @@ impl Default for Settings {
             texture_faces: Vec::new(),
             spacing: 1.0,
             process: injection(),
+            gates: Vec::new(),
+            cosmetic_faces: Vec::new(),
+            load_faces: Vec::new(),
             side_actions: Vec::new(),
         }
     }
@@ -113,6 +127,27 @@ pub fn parse_pull(text: &str) -> Result<V, String> {
             "pull '{text}': give three numbers that are not all zero"
         )),
     }
+}
+
+/// Reads a point `X,Y,Z` in mm (a gate).
+pub fn parse_point(text: &str) -> Result<V, String> {
+    let n: Vec<f64> = text
+        .split(',')
+        .map(|x| x.trim().parse::<f64>())
+        .collect::<Result<_, _>>()
+        .map_err(|_| format!("point '{text}': give X,Y,Z in mm"))?;
+    match n.as_slice() {
+        [x, y, z] if [x, y, z].iter().all(|v| v.is_finite()) => Ok([*x, *y, *z]),
+        _ => Err(format!("point '{text}': give three numbers X,Y,Z in mm")),
+    }
+}
+
+/// Reads a face list `F3,F7` or `3,7`.
+pub fn parse_faces(text: &str) -> Result<Vec<usize>, String> {
+    text.split(',')
+        .map(|x| x.trim().trim_start_matches(['F', 'f']).parse::<usize>())
+        .collect::<Result<_, _>>()
+        .map_err(|_| format!("faces '{text}': face ids are numbers, as F3,F7 or 3,7"))
 }
 
 /// Reads side-action directions, each as `--pull` takes it, separated by `;`: `+y`, `+y;-x` or

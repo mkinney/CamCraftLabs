@@ -14,7 +14,7 @@
 
 use crate::data::{machines, materials, processes};
 use crate::fit::{self, Feed, Flow, Job, Tables, known};
-use crate::make_feed::{self, Seat, Sprue};
+use crate::make_feed::{self, Sprue};
 use crate::rules::rules;
 use crate::shape::Shape;
 use findings::Report;
@@ -34,6 +34,15 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings) -> Result<Made, String> {
         return Err(
             "mold make: the mold opens along +Z only; turn the part so that it does".into(),
         );
+    }
+    crate::make_cavities::valid(s.cavities, &s.process)?;
+    // The balanced layout of CamCraftLabs#579 is built for the edge gate only (merge of #577 and #579).
+    if s.cavities != 1 && s.gate != crate::make_gate::GateKind::Edge {
+        return Err(format!(
+            "mold make: --cavities {} takes the edge gate only; --gate {} is for one cavity",
+            s.cavities,
+            s.gate.name()
+        ));
     }
     let check = crate::check(file, brep, &s.check)?;
     if check.cast.is_some() {
@@ -114,6 +123,34 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings) -> Result<Made, String> {
     let tan = sprue.taper_per_side_deg.to_radians().tan();
     let r_foot = r_e + (p - z_start) * tan;
     let r_max = r_foot.max(sprue.seat.face_radius(r_e));
+    // Two or four cavities with a balanced runner (CamCraftLabs#579) have their own layout.
+    if s.cavities != 1 {
+        let t = Tables {
+            rules,
+            processes: procs,
+            materials: mats,
+            machines: machs,
+        };
+        let (shrink, z) = ((plastic_pct, shrink_pct), (z_b, z_t, r_foot, r_max));
+        let base = crate::make_cavities::Base {
+            file,
+            brep,
+            s,
+            check,
+            t,
+            epoxy,
+            shrink,
+            wall,
+            k,
+            origin,
+            bbox: (clo, chi),
+            walls: (w0, w),
+            dowel_mm,
+            sprue,
+            z,
+        };
+        return crate::make_cavities::make(base);
+    }
 
     // Gate at the part's -X extreme near the parting plane; vents at its +X extreme.
     let [gd, _, land] = make_feed::gate(&rules, mat, wall, 1.0)?;
@@ -167,55 +204,8 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings) -> Result<Made, String> {
             start,
         })
     };
-    let sp = [x_s, g[1]];
-    cut(
-        "Sprue",
-        "MOLD-SPRUE",
-        Shape::Frustum {
-            base: r4v([sp[0], sp[1], z_start]),
-            axis: zc,
-            radius: r4(r_e),
-            taper_deg: sprue.taper_per_side_deg,
-            length: r4(p - z_start),
-        },
-        Some(Shape::Cylinder {
-            base: r4v([sp[0], sp[1], z_start - 1.0]),
-            axis: zc,
-            radius: r4(r_e),
-            height: 1.0,
-        }),
-    );
-    match sprue.seat {
-        Seat::Ball { radius, depth } => cut(
-            "Nozzle seat",
-            "MOLD-SPRUE",
-            Shape::Sphere {
-                center: r4v([sp[0], sp[1], z_b - radius + depth]),
-                radius: r4(radius),
-            },
-            None,
-        ),
-        Seat::Countersink {
-            half_angle_deg,
-            depth,
-        } => cut(
-            "Nozzle seat",
-            "MOLD-SPRUE",
-            Shape::Frustum {
-                base: r4v([sp[0], sp[1], z_b + depth]),
-                axis: [0.0, 0.0, -1.0],
-                radius: r4(r_e),
-                taper_deg: half_angle_deg,
-                length: r4(depth + 1.0),
-            },
-            Some(Shape::Cylinder {
-                base: r4v([sp[0], sp[1], z_b + depth]),
-                axis: zc,
-                radius: r4(r_e),
-                height: 1.0,
-            }),
-        ),
-        Seat::None => {}
+    for c in make_feed::sprue_cuts(&sprue, [x_s, g[1]], z_b, p) {
+        cut(&c.piece, &c.rule, c.shape, c.start);
     }
     let x_axis = [1.0, 0.0, 0.0];
     cut(
@@ -356,6 +346,7 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings) -> Result<Made, String> {
         feed_volume_mm3,
         notes,
         cast: None,
+        layout: None,
     };
     let job = Job {
         process: s.process.clone(),

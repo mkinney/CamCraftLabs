@@ -179,6 +179,7 @@ fn mold_make_draws_no_slide_and_says_so() {
 
 fn common_make() -> mold::make::MakeSettings {
     mold::make::MakeSettings {
+        cavities: 1,
         check: Settings::default(),
         machine: "tormach".into(),
         add_draft: false,

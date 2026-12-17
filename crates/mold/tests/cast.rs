@@ -175,6 +175,7 @@ fn the_melt_is_checked_against_the_crucible_and_the_lift() {
 
 fn cast_made(part: &str, process: &str, metal: &str, crucible: Option<&str>) -> Made {
     let s = MakeSettings {
+        cavities: 1,
         check: Settings {
             process: process.into(),
             material: metal.into(),
@@ -307,6 +308,7 @@ fn the_aluminium_choke_is_chastains_and_zinc_is_reported_not_known() {
 #[test]
 fn reference_processes_and_crossed_settings_are_refused() {
     let s = |process: &str, crucible: Option<&str>, machine: &str| MakeSettings {
+        cavities: 1,
         check: Settings {
             process: process.into(),
             material: if process == "injection" {

@@ -2,9 +2,11 @@
 //! suggestions and a stable rule id. Original design; no outside source.
 
 mod markdown;
+mod shop;
 mod text;
 
 pub use markdown::render_markdown;
+pub use shop::{MAX_FACES, ShopItem, ShopReport, part_name};
 pub use text::render_text;
 
 use serde::{Deserialize, Serialize};

@@ -1,112 +1,23 @@
-//! The text of the docked panel (CamCraftLabs#309): short rows that fit the panel's width. A
-//! SolidCraft 0.60.2 panel table draws each cell on one line and cuts what does not fit, with
-//! every column the same width (`ui-egui` `panel_runtime/plugin.rs`), so the panel uses tables of
-//! one column and breaks long sentences into rows here. The severity words are the web page's
-//! (machinability-web `findings.js`).
+//! The text of the docked panel (CamCraftLabs#309): the score, status and rating rows of a
+//! rating. The rows that fit the panel's width, the summary table's row layout and the severity
+//! words are the `plugin-panel` crate's, which the moldability panel shares (CamCraftLabs#575).
 //! Provenance: our own wording and layout against SolidCraft's panel widgets (Apache-2.0), v0.60.2.
 
 use crate::report::Cell;
 use machinability::Analysis;
-
-/// The most characters of one panel row: about what the side panel shows at its opening width.
-pub const WIDTH: usize = 44;
-/// The rows of the score sentence, the first rows of the summary table (CamCraftLabs#384):
-/// SolidCraft 0.60.2 gives a table with more widgets under it only what they leave, about three
-/// rows, and scrolls the rest (`ui-egui` `panel_runtime/plugin.rs` `above`), so the score that
-/// came after the three status rows was hidden.
-pub const SCORE_ROWS: usize = 2;
-/// The first status row, under the score.
-pub const STATUS_ROW: usize = SCORE_ROWS;
-/// The status rows under the score; a longer status ends with "..." and its whole text is in
-/// the run log.
-pub const STATUS_ROWS: usize = 3;
-/// The first row of the rest of the rating, under the status rows.
-pub const RATING_ROW: usize = STATUS_ROW + STATUS_ROWS;
-
-/// `text` broken into rows of at most `width` characters, at spaces where it can; a word longer
-/// than a row is cut.
-pub fn wrap(text: &str, width: usize) -> Vec<String> {
-    let width = width.max(1);
-    let mut rows = Vec::new();
-    let mut row = String::new();
-    for word in text.split_whitespace() {
-        let mut word = word.to_string();
-        while word.chars().count() > width {
-            if !row.is_empty() {
-                rows.push(std::mem::take(&mut row));
-            }
-            let head: String = word.chars().take(width).collect();
-            word = word.chars().skip(width).collect();
-            rows.push(head);
-        }
-        let need = row.chars().count() + usize::from(!row.is_empty()) + word.chars().count();
-        if !row.is_empty() && need > width {
-            rows.push(std::mem::take(&mut row));
-        }
-        if !row.is_empty() {
-            row.push(' ');
-        }
-        row.push_str(&word);
-    }
-    if !row.is_empty() {
-        rows.push(row);
-    }
-    rows
-}
-
-/// `text` in at most `max` rows; the last row ends with "..." when text was left out.
-pub fn rows_of(text: &str, max: usize) -> Vec<String> {
-    let mut rows = wrap(text, WIDTH);
-    if rows.len() > max {
-        rows.truncate(max);
-        if let Some(last) = rows.last_mut() {
-            let keep: String = last.chars().take(WIDTH.saturating_sub(3)).collect();
-            *last = format!("{}...", keep.trim_end());
-        }
-    }
-    rows
-}
-
-fn row(bind: &str, id: &str, text: &str) -> Vec<(String, Cell)> {
-    vec![
-        (
-            format!("/{bind}/{id}/id"),
-            Cell::Text(format!("{bind}{id}")),
-        ),
-        (format!("/{bind}/{id}/text"), Cell::Text(text.into())),
-    ]
-}
+// The layout shared with the moldability panel (CamCraftLabs#575), under the names this module
+// always had.
+pub use plugin_panel::{
+    RATING_ROW, SCORE_ROWS, STATUS_ROW, STATUS_ROWS, WIDTH, mm, rating_rows, rows_of, severity_id,
+    severity_word, text_rows, wrap,
+};
 
 /// The status rows under the score: what the last action did, or why it did nothing
 /// (CamCraftLabs#309: SolidCraft's message box closes too fast). Always [`STATUS_ROWS`] rows, so
 /// a short status replaces every row of a longer one before it. With no rating drawn they are
 /// the first rows of the table.
 pub fn status(text: &str) -> Vec<(String, Cell)> {
-    let mut lines = rows_of(text, STATUS_ROWS);
-    lines.resize(STATUS_ROWS, String::new());
-    lines
-        .iter()
-        .enumerate()
-        .flat_map(|(i, t)| row("summary", &(STATUS_ROW + i).to_string(), t))
-        .collect()
-}
-
-/// The page's words for a severity (`will_fail` is "Cannot be made as designed").
-pub fn severity_word(id: &str) -> &'static str {
-    match id {
-        "unsafe" => "Unsafe",
-        "will_fail" => "Cannot be made as designed",
-        "costly" => "Costly",
-        _ => "Note",
-    }
-}
-
-/// The severity id of the shared findings form (`will_fail`, `costly` ...), from its JSON form.
-pub fn severity_id(s: &impl serde::Serialize) -> String {
-    serde_json::to_value(s)
-        .ok()
-        .and_then(|v| v.as_str().map(String::from))
-        .unwrap_or_default()
+    plugin_panel::status_fixed(text, STATUS_ROWS)
 }
 
 /// A finding's place, short (CamCraftLabs#309: "faces 10 and 13 at (18, 26, 2)" rather than the
@@ -120,12 +31,6 @@ pub fn short_place(detail: &str) -> String {
         t = t.replace(long, short);
     }
     t
-}
-
-/// A length for a panel row: at most one decimal, no trailing zero (3.9, 4, 25.5).
-pub fn mm(x: f64) -> String {
-    let t = format!("{x:.1}");
-    t.strip_suffix(".0").map(String::from).unwrap_or(t)
 }
 
 /// The rating rows (CamCraftLabs#309: the score summary in a few short rows above the
@@ -180,30 +85,7 @@ pub fn summary_rows(lines: &[String]) -> Vec<(String, Cell)> {
         }
         _ => (score.clone(), rest),
     };
-    let mut out: Vec<(String, Cell)> = rows_of(&score, SCORE_ROWS)
-        .into_iter()
-        .enumerate()
-        .flat_map(|(i, t)| row("summary", &i.to_string(), &t))
-        .collect();
+    let mut out = plugin_panel::score_rows(&score);
     out.extend(rating_rows(rest));
     out
-}
-
-/// The cells of the summary rows `lines`, one each, under the status rows.
-pub fn rating_rows(lines: &[String]) -> Vec<(String, Cell)> {
-    lines
-        .iter()
-        .enumerate()
-        .flat_map(|(i, t)| row("summary", &(RATING_ROW + i).to_string(), t))
-        .collect()
-}
-
-/// The rows of a table of one text column, each sentence of `texts` broken into rows.
-pub fn text_rows(bind: &str, texts: &[String]) -> Vec<(String, Cell)> {
-    texts
-        .iter()
-        .flat_map(|t| wrap(t, WIDTH))
-        .enumerate()
-        .flat_map(|(i, t)| row(bind, &i.to_string(), &t))
-        .collect()
 }
