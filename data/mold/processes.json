@@ -116,6 +116,19 @@
       "values": {
         "mold": { "text": "rigid epoxy, released; it does not flex, so the undercut and draft rules of injection apply", "src": "epoxacast655", "page": "PDF p. 1", "checked": true }
       }
+    },
+    "rotational": {
+      "name": "Rotational molding of plastic powder (hollow parts: tanks, bins, floats, cases)",
+      "kind": "process",
+      "rules": ["MOLD-DRAFT", "MOLD-DRAFT-TEXTURE", "MOLD-UNDERCUT", "MOLD-STRIP", "MOLD-SIDE-ACTION", "ROTO-CORNER", "ROTO-ANGLE", "ROTO-WALL", "ROTO-PASSAGE", "ROTO-BOSS", "ROTO-PANEL", "ROTO-TAPER", "ROTO-THREAD", "ROTO-SHRINK"],
+      "materials": ["hdpe", "ldpe"],
+      "values": {
+        "corner_radius": { "min": 0.1875, "unit": "in", "text": "1/4 in is better; smaller corners leave voids", "src": "amcp706-312", "page": "2-7, 6-3", "checked": true },
+        "wall": { "min": 0.05, "max": 0.06, "unit": "in", "text": "the least wall; the process makes the wall nearly even", "src": "amcp706-312", "page": "6-4", "checked": true },
+        "passage_ratio": { "min": 4, "unit": "x wall", "text": "width of a rib or narrow passage, or the powder bridges it", "src": "amcp706-312", "page": "5-7", "checked": true },
+        "taper": { "min": 6, "max": 8, "unit": "deg", "text": "deep ribs, joined double walls and handles; given for crosslinked PE", "src": "amcp706-312", "page": "2-7", "checked": true },
+        "shrink": { "min": 1.25, "max": 2.5, "unit": "%", "text": "measured on crosslinked PE", "src": "amcp706-312", "page": "6-4", "checked": true }
+      }
     }
   }
 }

@@ -15,7 +15,8 @@
 //! `silicone_findings`, `silicone_script`, `silicone_vents`) are CamCraftLabs#236; the page and
 //! its pictures (CamCraftLabs#237) in `page`, `picture` and `render_cli`; the gate, weld-line
 //! and vent hints (CamCraftLabs#571) in `hints`, from the fill estimate of `flow`; an undercut
-//! that a side action frees (CamCraftLabs#569) in `side_action`.
+//! that a side action frees (CamCraftLabs#569) in `side_action`; rotational molding of hollow
+//! parts (CamCraftLabs#618) in `rotational`, `rotational_part` and `rotational_size`.
 
 pub mod bosses;
 pub mod cards;
@@ -60,6 +61,9 @@ mod picture_size;
 pub mod render_cli;
 pub mod rib_spacing;
 pub mod ribs;
+pub mod rotational;
+pub mod rotational_part;
+pub mod rotational_size;
 pub mod rules;
 pub mod sample;
 pub mod score;

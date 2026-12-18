@@ -177,13 +177,22 @@ pub fn machines() -> Result<Vec<(String, String)>, String> {
         .collect())
 }
 
-/// The materials of the dialog: the plastics of injection, then the metals of each casting
-/// process, each once, as `(id, title)`.
+/// The materials of the dialog: the plastics of injection (those of rotational molding marked),
+/// then the metals of each casting process, each once, as `(id, title)`.
 pub fn materials() -> Result<Vec<(String, String)>, String> {
     let table = mold::data::materials()?;
     let mut out: Vec<(String, String)> = Vec::new();
+    let roto = mold::rotational::materials()?;
     for id in mold::material::ids(&table) {
-        out.push((id.clone(), format!("{} (injection)", name_of(&table, &id))));
+        let also = if roto.contains(&id) {
+            ", rotational"
+        } else {
+            ""
+        };
+        out.push((
+            id.clone(),
+            format!("{} (injection{also})", name_of(&table, &id)),
+        ));
     }
     for p in mold::cast::CASTING {
         for id in mold::cast::metals(p)? {
@@ -213,6 +222,8 @@ pub fn check_schema() -> Result<Value, String> {
             .iter()
             .map(|p| json!({"const": p, "title": format!("Gravity casting: {p}")})),
     );
+    processes.push(json!({"const": mold::rotational::PROCESS,
+                          "title": "Rotational molding (hollow parts, HDPE or LDPE)"}));
     let materials: Vec<Value> = materials()?
         .into_iter()
         .map(|(id, title)| json!({"const": id, "title": title}))
@@ -240,7 +251,7 @@ pub fn check_schema() -> Result<Value, String> {
     );
     props.insert(
         "material".into(),
-        json!({"type": "string", "title": "Material (a plastic for injection, a metal the casting process takes)",
+        json!({"type": "string", "title": "Material (a plastic for injection, HDPE or LDPE for rotational molding, a metal the casting process takes)",
                "default": mold::material::DEFAULT, "oneOf": materials}),
     );
     props.insert(

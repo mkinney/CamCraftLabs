@@ -25,6 +25,9 @@ const USAGE: &str = "usage:
       your gates instead; --cosmetic names show faces, --load hinge, snap or loaded faces.
              [--process gravity-permanent|zamak-gravity|gravity-sand|gravity-plaster --material METAL]
       With --process the part is checked for gravity casting in that metal (the CAST-* rules).
+             [--process rotational [--material hdpe|ldpe]]
+      Rotational molding of a hollow part (the ROTO-* rules, on the outside skin); mold make
+      refuses it.
   mold mcp     MCP server on stdin and stdout (tool check_part)
   mold make     see below
   mold render   see below

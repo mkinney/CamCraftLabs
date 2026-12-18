@@ -20,8 +20,9 @@ pub struct Settings {
     pub texture_faces: Vec<usize>,
     /// Spacing of the surface sample points in mm; the check widens it on large parts.
     pub spacing: f64,
-    /// A process id of data/mold/processes.json: `injection` (default) or a gravity casting
-    /// process (CamCraftLabs#235), whose material is a metal.
+    /// A process id of data/mold/processes.json: `injection` (default), a gravity casting
+    /// process (CamCraftLabs#235), whose material is a metal, or `rotational`
+    /// (CamCraftLabs#618).
     #[serde(default = "injection")]
     pub process: String,
     /// Gate points in mm for the weld-line hints (CamCraftLabs#571); empty: the suggested gate.
@@ -73,6 +74,12 @@ pub fn process_and_material(
     if p == "injection" {
         let m = material.unwrap_or(crate::material::DEFAULT);
         let (id, _) = crate::material::lookup(m)?;
+        return Ok((p, id));
+    }
+    // Rotational molding (CamCraftLabs#618) takes a plastic of its own row.
+    if crate::rotational::is_rotational(&p) {
+        let m = material.unwrap_or(crate::rotational::DEFAULT_MATERIAL);
+        let (id, _) = crate::rotational::material(m)?;
         return Ok((p, id));
     }
     let m = material.ok_or(format!(

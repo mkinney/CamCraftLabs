@@ -143,9 +143,12 @@ fn every_choice_of_the_dialog_is_taken() {
     let p = &schema["properties"];
     for process in p["process"]["oneOf"].as_array().expect("processes") {
         let id = process["const"].as_str().expect("id");
-        // Each process with a material it takes: PP for injection, the process's first metal.
+        // Each process with a material it takes: PP for injection, the first plastic of
+        // rotational molding, the process's first metal.
         let material = if id == "injection" {
             "pp".to_string()
+        } else if mold::rotational::is_rotational(id) {
+            mold::rotational::materials().expect("plastics")[0].clone()
         } else {
             mold::cast::metals(id).expect("metals")[0].clone()
         };
@@ -169,6 +172,20 @@ fn every_choice_of_the_dialog_is_taken() {
         };
         settings(&json!({"process": process, "material": id})).expect(id);
     }
+    // Rotational molding (CamCraftLabs#618) is a choice, takes HDPE and LDPE, and refuses PP.
+    assert!(
+        p["process"]["oneOf"]
+            .as_array()
+            .expect("processes")
+            .iter()
+            .any(|x| x["const"] == "rotational")
+    );
+    for m in ["hdpe", "ldpe"] {
+        let s = settings(&json!({"process": "rotational", "material": m})).expect(m);
+        assert_eq!((s.process.as_str(), s.material.as_str()), ("rotational", m));
+    }
+    let e = settings(&json!({"process": "rotational", "material": "pp"})).expect_err("pp");
+    assert!(e.contains("takes hdpe, ldpe"), "{e}");
     for pull in p["pull"]["oneOf"].as_array().expect("pulls") {
         match pull["const"].as_str().expect("id") {
             "pick" => assert!(settings(&json!({"pull": "pick"})).is_err()),
