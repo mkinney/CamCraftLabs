@@ -158,9 +158,14 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
             parting,
         };
         hits.extend(corner_out::check(&rules, brep, &mesh, &frame, &joints)?);
-        hits.extend(bosses::check(&rules, &found, t)?);
-        hits.extend(bosses::joints(&rules, &field, &found, t)?);
-        hits.extend(ribs::check(&rules, brep, &field, t)?);
+        let limits = crate::rib_limits::Limits {
+            material: &mat,
+            settings: &s,
+            field: &field,
+        };
+        hits.extend(bosses::check(&rules, &found, t, brep, &limits)?);
+        hits.extend(bosses::joints(&rules, &field, &found, t, &limits, brep)?);
+        hits.extend(ribs::check(&rules, brep, &field, t, &limits)?);
     }
     for h in hits.iter_mut().chain(hints.iter_mut()) {
         h.finding.location.file = Some(file.to_string());

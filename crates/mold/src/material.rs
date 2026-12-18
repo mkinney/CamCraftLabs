@@ -67,6 +67,9 @@ pub struct Material {
     pub draft_min: Option<Cited>,
     /// A note for an L or U section with a tight inside bend (glass-filled grades).
     pub bend: Option<Cited>,
+    /// Rib/boss wall ratios for cosmetic and hidden faces, Bayer Table 2-1.
+    pub rib_minimal: Option<Cited>,
+    pub rib_slight: Option<Cited>,
 }
 
 /// A value the part check needs: known, or held by an open question of the row.
@@ -144,6 +147,18 @@ pub fn from_row(id: &str, row: &Row) -> Result<Material, String> {
     if bend.as_ref().is_some_and(|b| b.text.is_none()) {
         return Err(format!("material '{id}': bend needs a text"));
     }
+    let rib_minimal = optional(id, row, "rib_minimal", Some("ratio"))?;
+    let rib_slight = optional(id, row, "rib_slight", Some("ratio"))?;
+    if rib_minimal.is_some() != rib_slight.is_some() {
+        return Err(format!("material '{id}': both rib ratios are required"));
+    }
+    if let (Some(lo), Some(hi)) = (&rib_minimal, &rib_slight)
+        && !matches!((lo.value, hi.value), (Some(a), Some(b)) if a > 0.0 && a <= b && b <= 1.0)
+    {
+        return Err(format!(
+            "material '{id}': rib ratios need 0 < minimal <= slight <= 1"
+        ));
+    }
     Ok(Material {
         name: row.name.clone(),
         wall_mm,
@@ -152,6 +167,8 @@ pub fn from_row(id: &str, row: &Row) -> Result<Material, String> {
         strip_open,
         draft_min,
         bend,
+        rib_minimal,
+        rib_slight,
     })
 }
 

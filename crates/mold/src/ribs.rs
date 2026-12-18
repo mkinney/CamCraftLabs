@@ -117,12 +117,19 @@ pub fn find(brep: &Brep, field: &Field) -> Vec<Rib> {
     out
 }
 
-pub fn check(rules: &Rules, brep: &Brep, field: &Field, nominal: f64) -> Result<Vec<Hit>, String> {
+pub fn check(
+    rules: &Rules,
+    brep: &Brep,
+    field: &Field,
+    nominal: f64,
+    limits: &crate::rib_limits::Limits,
+) -> Result<Vec<Hit>, String> {
     let tr = rules.limit("MOLD-RIB", "thickness_ratio")?;
     let hr = rules.limit("MOLD-RIB", "height_ratio")?;
     let ribs = find(brep, field);
     let mut out = Vec::new();
     for r in &ribs {
+        let (tr, source) = limits.ratio(&[r.base], tr, rules);
         let faces = vec![r.sides[0], r.sides[1]];
         let place = format!(
             "rib faces {} on face F{} near {}",
@@ -140,7 +147,7 @@ pub fn check(rules: &Rules, brep: &Brep, field: &Field, nominal: f64) -> Result<
                     detail: place.clone(),
                     measure: Some((measured, limit)),
                     extra: format!(
-                        "The rib is {:.2} mm thick, {:.1} mm high and {:.1} mm long; the nominal wall is {nominal:.2} mm.",
+                        "The rib is {:.2} mm thick, {:.1} mm high and {:.1} mm long; the nominal wall is {nominal:.2} mm. {source}",
                         r.thickness, r.height, r.length
                     ),
                     first_fix: None,
@@ -149,7 +156,7 @@ pub fn check(rules: &Rules, brep: &Brep, field: &Field, nominal: f64) -> Result<
                 },
             ));
         };
-        if r.thickness > tr * nominal + 1e-6 {
+        if nominal > 1.0 + 1e-6 && r.thickness > tr * nominal + 1e-6 {
             add(
                 format!("rib {} is {:.2} mm thick", face_list(&faces), r.thickness),
                 format!("thickness {:.2} mm", r.thickness),

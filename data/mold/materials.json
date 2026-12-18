@@ -5,8 +5,7 @@
     "pp": {
       "name": "Polypropylene (PP)",
       "kind": "plastic",
-      "values": {
-        "melt": { "min": 230, "max": 275, "unit": "C", "src": "rees", "page": "217, 219", "checked": true },
+      "values": { "melt": { "min": 230, "max": 275, "unit": "C", "src": "rees", "page": "217, 219", "checked": true },
         "melt_jones": { "min": 200, "max": 280, "unit": "C", "src": "jones", "page": "43", "checked": true },
         "mold_temp": { "min": 15, "max": 65, "unit": "C", "src": "rees", "page": "217, 219", "checked": true },
         "mold_temp_jones": { "min": 50, "max": 80, "unit": "C", "src": "jones", "page": "53", "checked": true },
@@ -26,8 +25,7 @@
     "hdpe": {
       "name": "High-density polyethylene (HDPE)",
       "kind": "plastic",
-      "values": {
-        "melt": { "min": 200, "max": 280, "unit": "C", "src": "rees", "page": "217, 219", "checked": true },
+      "values": { "melt": { "min": 200, "max": 280, "unit": "C", "src": "rees", "page": "217, 219", "checked": true },
         "melt_jones": { "min": 210, "max": 270, "unit": "C", "src": "jones", "page": "43", "checked": true },
         "mold_temp": { "min": 10, "max": 70, "unit": "C", "src": "rees", "page": "217, 219", "checked": true },
         "mold_temp_jones": { "min": 20, "max": 60, "unit": "C", "src": "jones", "page": "53", "checked": true },
@@ -48,8 +46,7 @@
     "ldpe": {
       "name": "Low-density polyethylene (LDPE)",
       "kind": "plastic",
-      "values": {
-        "melt": { "min": 170, "max": 240, "unit": "C", "src": "rees", "page": "217, 219", "checked": true },
+      "values": { "melt": { "min": 170, "max": 240, "unit": "C", "src": "rees", "page": "217, 219", "checked": true },
         "melt_jones": { "min": 180, "max": 240, "unit": "C", "src": "jones", "page": "43", "checked": true },
         "mold_temp": { "min": 10, "max": 50, "unit": "C", "src": "rees", "page": "217, 219", "checked": true },
         "mold_temp_jones": { "min": 20, "max": 60, "unit": "C", "src": "jones", "page": "53", "checked": true },
@@ -89,7 +86,7 @@
     "abs": {
       "name": "Acrylonitrile butadiene styrene (ABS)",
       "kind": "plastic",
-      "values": {
+      "values": { "rib_minimal": {"min": 0.4, "unit": "ratio", "src": "bayer-pmd", "page": "25, Table 2-1; 28 (boss walls)", "checked": true, "text": "Engineering-resin guideline; cosmetic PC uses the high-gloss limit."}, "rib_slight": {"min": 0.6, "unit": "ratio", "src": "bayer-pmd", "page": "25, Table 2-1; 28 (boss walls)", "checked": true, "text": "Engineering-resin guideline; cosmetic PC uses the high-gloss limit."},
         "melt": { "min": 195, "max": 240, "unit": "C", "src": "rees", "page": "217, 219", "checked": true },
         "melt_jones": { "min": 190, "max": 290, "unit": "C", "src": "jones", "page": "43", "checked": true },
         "mold_temp": { "min": 38, "max": 93, "unit": "C", "src": "rees", "page": "217, 219", "checked": true },
@@ -120,7 +117,7 @@
     "pa66": {
       "name": "Nylon 66 (PA66), unfilled",
       "kind": "plastic",
-      "values": {
+      "values": { "rib_minimal": {"min": 0.3, "unit": "ratio", "src": "bayer-pmd", "page": "25, Table 2-1; 28 (boss walls)", "checked": true, "text": "Engineering-resin guideline; cosmetic PC uses the high-gloss limit."}, "rib_slight": {"min": 0.4, "unit": "ratio", "src": "bayer-pmd", "page": "25, Table 2-1; 28 (boss walls)", "checked": true, "text": "Engineering-resin guideline; cosmetic PC uses the high-gloss limit."},
         "vent_cavity": { "min": 0.012, "max": 0.020, "unit": "mm", "text": "nylon; one maker's grades (Zytel)", "src": "dupont-zytel", "page": "12", "checked": true },
         "shrink": { "open": "OPEN-RESIN-SHRINK", "checked": false },
         "strip_undercut": { "open": "OPEN-PA66-STRIP", "checked": false },
@@ -130,7 +127,7 @@
     "pa66-gf": {
       "name": "Nylon 66, glass-filled (PA66 GF)",
       "kind": "plastic",
-      "values": {
+      "values": { "rib_minimal": {"min": 0.33, "unit": "ratio", "src": "bayer-pmd", "page": "25, Table 2-1; 28 (boss walls)", "checked": true, "text": "Engineering-resin guideline; cosmetic PC uses the high-gloss limit."}, "rib_slight": {"min": 0.5, "unit": "ratio", "src": "bayer-pmd", "page": "25, Table 2-1; 28 (boss walls)", "checked": true, "text": "Engineering-resin guideline; cosmetic PC uses the high-gloss limit."},
         "melt": { "min": 285, "max": 305, "unit": "C", "text": "reinforced PA66; one maker's grades (Zytel and Minlon)", "src": "dupont-zytel", "page": "1 (Table 1.1)", "checked": true },
         "mold_temp": { "min": 70, "max": 120, "unit": "C", "text": "reinforced PA66; one maker's grades (Zytel and Minlon)", "src": "dupont-zytel", "page": "1 (Table 1.1)", "checked": true },
         "vent_cavity": { "min": 0.012, "max": 0.020, "unit": "mm", "text": "nylon; one maker's grades (Zytel and Minlon)", "src": "dupont-zytel", "page": "12", "checked": true },
@@ -146,7 +143,7 @@
     "pa6": {
       "name": "Nylon 6 (PA6), unfilled",
       "kind": "plastic",
-      "values": {
+      "values": { "rib_minimal": {"min": 0.3, "unit": "ratio", "src": "bayer-pmd", "page": "25, Table 2-1; 28 (boss walls)", "checked": true, "text": "Engineering-resin guideline; cosmetic PC uses the high-gloss limit."}, "rib_slight": {"min": 0.4, "unit": "ratio", "src": "bayer-pmd", "page": "25, Table 2-1; 28 (boss walls)", "checked": true, "text": "Engineering-resin guideline; cosmetic PC uses the high-gloss limit."},
         "vent_cavity": { "min": 0.012, "max": 0.020, "unit": "mm", "text": "nylon; one maker's grades (Zytel)", "src": "dupont-zytel", "page": "12", "checked": true },
         "strip_undercut": { "max": 5, "unit": "%", "text": "unfilled PA6", "src": "bayer-pmd", "page": "34", "checked": true },
         "shrink": { "open": "OPEN-RESIN-SHRINK", "checked": false },
@@ -156,7 +153,7 @@
     "pa6-gf": {
       "name": "Nylon 6, glass-filled (PA6 GF)",
       "kind": "plastic",
-      "values": {
+      "values": { "rib_minimal": {"min": 0.33, "unit": "ratio", "src": "bayer-pmd", "page": "25, Table 2-1; 28 (boss walls)", "checked": true, "text": "Engineering-resin guideline; cosmetic PC uses the high-gloss limit."}, "rib_slight": {"min": 0.5, "unit": "ratio", "src": "bayer-pmd", "page": "25, Table 2-1; 28 (boss walls)", "checked": true, "text": "Engineering-resin guideline; cosmetic PC uses the high-gloss limit."},
         "vent_cavity": { "min": 0.012, "max": 0.020, "unit": "mm", "text": "nylon; one maker's grades (Zytel and Minlon)", "src": "dupont-zytel", "page": "12", "checked": true },
         "strip_undercut": { "max": 2, "unit": "%", "text": "best avoided; at most this where the wall can flex", "src": "bayer-pmd", "page": "34", "checked": true },
         "draft_min": { "min": 1, "unit": "deg", "text": "at least, on faces along the pull; glass-filled grades", "src": "darcom", "page": "6-2", "checked": true },
@@ -170,7 +167,7 @@
     "pc": {
       "name": "Polycarbonate (PC)",
       "kind": "plastic",
-      "values": {
+      "values": { "rib_minimal": {"min": 0.4, "unit": "ratio", "src": "bayer-pmd", "page": "25, Table 2-1; 28 (boss walls)", "checked": true, "text": "Engineering-resin guideline; cosmetic PC uses the high-gloss limit."}, "rib_slight": {"min": 0.66, "unit": "ratio", "src": "bayer-pmd", "page": "25, Table 2-1; 28 (boss walls)", "checked": true, "text": "Engineering-resin guideline; cosmetic PC uses the high-gloss limit."},
         "strip_undercut": { "max": 2, "unit": "%", "text": "PC and PC blends: best avoided; at most this where the wall can flex", "src": "bayer-pmd", "page": "34", "checked": true },
         "shrink": { "open": "OPEN-RESIN-SHRINK", "checked": false },
         "wall": { "open": "OPEN-RESIN-WALL", "checked": false }
