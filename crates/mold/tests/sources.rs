@@ -145,7 +145,15 @@ fn the_open_questions_of_section_10_are_in_the_data_as_not_checked() {
     let r = rules().expect("rules.json parses");
     let items: BTreeSet<u32> = r.open_questions.values().map(|q| q.section10).collect();
     // Section 10 of the research file has items 1 to 8; 0 marks the ones the text check found.
+    // An item that a later source answered is closed, and its rule cites that page: item 1, the
+    // small-hole size of Rosato p. 750, by Ticona TDM-1 p. 62 (CamCraftLabs#610).
+    let closed: [(u32, &str, &str); 1] = [(1, "MOLD-CORE-PIN", "Ticona")];
     for n in 1..=8 {
+        if let Some((_, rule, by)) = closed.iter().find(|c| c.0 == n) {
+            assert!(!items.contains(&n), "section 10 item {n} is closed");
+            assert!(r.rules[*rule].source.contains(by), "{rule} cites {by}");
+            continue;
+        }
         assert!(
             items.contains(&n),
             "section 10 item {n} has no open question"
