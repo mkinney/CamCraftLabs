@@ -3,14 +3,6 @@
 # Only strings that hold a glossary term (data/glossary); every other key falls back to English.
 # Sections are by confidence. Lines under "needs a native check" are proposals for the review sheet.
 
-# ---- ready: one glossary term, settled by books (high: a dictionary or two sources agree) (6) ----
-"Milling" = "Frezen"
-"end mill" = "vingerfrees"
-"drill" = "boor"
-"boring bar" = "boorstang"
-"Tolerance" = "Tolerantie"
-"Surface speed" = "Snijsnelheid"
-
 # ---- needs a native check: one glossary term from a candidate source (book medium, termbase, catalogue) (26) ----
 "Origin" = "Oorsprong"
 "Drill" = "Boor"
@@ -38,7 +30,6 @@
 "Spindle" = "Spil"
 "Corner radius" = "Afrondingsstraal"
 "Flute length" = "Spaangroeflengte"
-
 # ---- needs a native check: our own wording around settled glossary terms (298) ----
 "Tools" = "Snijgereedschappen"
 "Milling 2D" = "Frezen 2D"

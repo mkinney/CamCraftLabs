@@ -3,13 +3,6 @@
 # Only strings that hold a glossary term (data/glossary); every other key falls back to English.
 # Sections are by confidence. Lines under "needs a native check" are proposals for the review sheet.
 
-# ---- ready: one glossary term, settled by books (high: a dictionary or two sources agree) (5) ----
-"Milling" = "Fräsning"
-"tool" = "verktyg"
-"tap" = "gängtapp"
-"Tool" = "Verktyg"
-"Spindle" = "Spindel"
-
 # ---- needs a native check: one glossary term from a candidate source (book medium, termbase, catalogue) (42) ----
 "Stock" = "Detaljämne"
 "Origin" = "Origo"
@@ -53,7 +46,6 @@
 "Start point" = "Startpunkt"
 "Thread mill" = "Gängfräsning"
 "start point" = "startpunkt"
-
 # ---- needs a native check: our own wording around settled glossary terms (140) ----
 "Setups" = "Uppställningar"
 "Tools" = "Verktyg"

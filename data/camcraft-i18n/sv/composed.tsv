@@ -43,7 +43,7 @@ an identical tool is skipped, a different tool of a taken name comes in as \"Nam
 drop this material's row	ta bort detta materials rad
 max tool length	max verktygslängd
 no tools in the document - the Tools page has a catalog	inga verktyg i dokumentet - sidan Verktyg har en katalog
-tool not updated: 	verktyg inte uppdaterat: 
+tool not updated: 	verktyg inte uppdaterat:
 one tool radius, {}	en verktygsradie, {}
 {}: the drawing states no units - choose Millimeters or Inches	{}: ritningen anger inga enheter - välj millimeter eller tum
 workpiece material: {}	arbetsstyckets material: {}

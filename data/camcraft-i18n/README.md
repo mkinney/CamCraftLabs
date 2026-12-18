@@ -14,7 +14,8 @@ The counts per language are in [`counts.tsv`](counts.tsv).
 
 | File | What it holds |
 |---|---|
-| `<tag>.toml` | the patch, in CamCraft's catalogue format (`assets/i18n/README.md` in CamCraft): `"English source" = "translation"`, one pair a line, in sections by confidence |
+| `<tag>-ready.toml` | the `ready` lines of the patch, in CamCraft's catalogue format (`assets/i18n/README.md` in CamCraft): `"English source" = "translation"`, one pair a line |
+| `<tag>-needs-check*.toml` | the lines that need a native check, in the same format |
 | `native-check*.tsv` | the strings that need a native check, for the review sheets: key, proposed translation, the glossary terms in it (word, tier, source) and why it needs the check |
 | `left*.tsv` | the strings with a glossary term that stay in English, with the reason |
 | `keep-english.tsv` | (ro) strings that the native review keeps in English: `ready`, with no catalogue line |
@@ -25,15 +26,17 @@ zh-CN has `native-check*.tsv` (strings whose Chinese uses none of the glossary's
 sense, or a different word), `left.tsv` (no zh-CN word in the glossary) and `term-differs.tsv` (terms where
 the catalogue's word differs from the books' `high` word, with the number of strings that use it).
 
-The TSV lists are split into parts of 350 rows (`left-1.tsv`, `left-2.tsv`, ...). Keys and translations
+Long files are split into parts of 350 rows (`left-1.tsv`, `left-2.tsv`, ...), because files in this
+repository stay under 400 lines. `camcraft_catalog.py` joins the `.toml` parts into the one file that
+CamCraft reads. Keys and translations
 in the TSV files are escaped as in the catalogue (`\n`, `\"`, `\\`).
 
 ## The three statuses
 
 - **ready**: the whole string is one glossary term (`Tool`, `Spindle`, `Tolerance`), the term is settled
   by a native review or by books at `high`, CamCraft uses the key in that sense, and the word fits a
-  label. Section `ready` in the `.toml`.
-- **needs-check**: in the `.toml` under "needs a native check". A single term from a lower source, a key
+  label. In `<tag>-ready.toml`.
+- **needs-check**: in `<tag>-needs-check*.toml`. A single term from a lower source, a key
   that CamCraft uses in several senses or as an operation name (`Drill` is the drilling operation, the
   glossary word is the drill bit), or a longer string that we wrote around settled terms.
 - **left**: no line; CamCraft shows English. The reason is in `left*.tsv`.
@@ -52,11 +55,20 @@ native review stays English inside a translated sentence too.
 
    New strings that need composing are written to `<scratch dir>/<tag>-todo.tsv`; translate them into
    `composed.tsv` (same columns) and run again.
-2. Send `native-check*.tsv` to the language's native reviewer. Accepted lines move to the `ready`
-   section (or the term goes into the glossary review file and the next build moves them).
-3. In a CamCraft branch (a normal CamCraft PR, under CamCraft's AGENTS.md): copy `<tag>.toml` to
-   `assets/i18n/<tag>.toml` with **only** the `ready` section and the lines a native has checked; delete
-   the unchecked section. Add a `REGISTRY` row in `crates/i18n/src/lib.rs` (tag and native name).
+2. Send `native-check*.tsv` to the language's native reviewer. An accepted term goes into the glossary
+   review file, and the next build moves the strings that are that one term to `ready` (not the keys held
+   back by `KEY_CHECK` in `camcraft_i18n.py`, and not the longer strings: see step 3). A build writes the `.toml` files again,
+   so do not edit them by hand.
+3. In a CamCraft branch (a normal CamCraft PR, under CamCraft's AGENTS.md), join the parts into
+   `assets/i18n/<tag>.toml`:
+
+   ```sh
+   python3 -I scripts/glossary/camcraft_catalog.py data/camcraft-i18n <tag> <CamCraft checkout>/assets/i18n/<tag>.toml
+   ```
+
+   This writes the `ready` lines only. When a native has checked other lines too, add
+   `--with-unchecked` and delete every line that the native has **not** checked. Add a `REGISTRY` row in
+   `crates/i18n/src/lib.rs` (tag and native name).
 4. Run `python3 scripts/i18n/check.py assets/i18n/<tag>.toml` and `cargo test -p camcraft-i18n` there.
    Check the glyphs: CamCraft bundles a Chinese font only; Latin accents (Romanian ș ț) need a look with
    egui's default font, and Japanese needs a font of its own.

@@ -2,7 +2,7 @@
 ## CamCraftLabs#664 - CamCraft catalogue patches from the glossary
 
 **Decided.** `data/camcraft-i18n/<tag>/` holds, per language, a catalogue patch in CamCraft's own format
-(`assets/i18n/<tag>.toml`: `"English source" = "translation"`, one pair a line, `#` comments) for the
+(that of `assets/i18n/<tag>.toml`: `"English source" = "translation"`, one pair a line, `#` comments) for the
 CamCraft UI strings whose English is, or contains, a term of the Labs glossary (`data/glossary/terms.tsv`,
 top 300). The English keys are the keys of CamCraft's `assets/i18n/zh-CN.toml` at upstream `743f1c3ed3`:
 the strings CamCraft already routes through `tr()`. Languages: ro, sv, nl, ja (the languages with a
@@ -41,7 +41,7 @@ where a glossary word did not fit. These lines are drafts for the native check, 
 **Why.** CamCraft's i18n is "English is the key" (CamCraft `docs/I18N.md`): one key is one translation
 for every place that shows it, so a term is only safe as a whole label when the key has one sense.
 The README of `data/glossary` already ranks the sources (a native review first, books before catalogue
-rows); this keeps that order. A file in CamCraft's own format drops in without a converter.
+rows); this keeps that order. Files in CamCraft's own format need no converter, only a join.
 
 **Dropped.**
 - Translating every string with a term: about 2,500 strings per language, most with a term that no
@@ -59,8 +59,11 @@ checkout> <ref> data/glossary data/camcraft-i18n` rebuilds them from the glossar
 `composed*.tsv`. A new native review or book row changes the statuses on the next run. A new CamCraft
 ref changes the key set: rerun, and compose the strings it lists with `--todo`.
 
-**Data files.** The `.toml` patch stays one file per language, as CamCraft keeps its catalogue
-(`zh-CN.toml` is over 3,600 lines); the TSV lists are split into parts under 400 lines.
+**Data files.** CamCraft keeps one catalogue file per language (`zh-CN.toml` is over 3,600 lines), but
+files here stay under 400 lines (AGENTS.md). So the patch is stored as `<tag>-ready.toml` and
+`<tag>-needs-check*.toml`, in parts of 350 rows like the TSV lists, and `camcraft_catalog.py` joins them
+at fold-in. It writes the `ready` lines only, unless `--with-unchecked` is given, so an unchecked line
+does not reach CamCraft by default.
 
 **Hold.** The CamCraft i18n hold is the one named in CamCraftLabs#662 (CamCraft is bugs-only while the
 SolidCraft kit migration runs, merges slowed until after New Year). No comment on CamCraft#681 that

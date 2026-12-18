@@ -8,6 +8,7 @@ import sys
 import unicodedata
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python3 -I leaves the script's folder off the path
+import camcraft_catalog as cc  # noqa: E402
 import camcraft_terms as ct  # noqa: E402
 
 LANGS = ['ro', 'sv', 'nl', 'ja', 'de', 'fr', 'es']  # new catalogues; zh-CN is checked against CamCraft's own
@@ -138,59 +139,17 @@ def check_composed(key, text, row, lang):
 def load_composed(ldir):
     """composed.tsv, or its parts composed-1.tsv ...: key -> our translation (or `SKIP: reason`)."""
     out = {}
-    for name in sorted(f for f in os.listdir(ldir) if re.fullmatch(r'composed(-\d+)?\.tsv', f)):
+    for name in cc.part_names(ldir, 'composed', '.tsv'):
         for r in ct.tsv(os.path.join(ldir, name)):
             out[ct.unescape(r['key'])] = ct.unescape(r.get('translation', ''))
     return out
 
 
-SECTIONS = [
-    ('ready', ct.A, 'ready: one glossary term, settled by a native review'),
-    ('ready', ct.B, 'ready: one glossary term, settled by books (high: a dictionary or two sources agree)'),
-    ('needs-check', 'term', 'needs a native check: one glossary term from a candidate source (book medium, termbase, catalogue)'),
-    ('needs-check', 'composed', 'needs a native check: our own wording around settled glossary terms'),
-]
-
-
-def section_of(row):
-    if row['status'] == 'ready':
-        return row['note']
-    return 'composed' if row['kind'] == 'phrase' or row['note'].startswith(('composed', 'plural')) else 'term'
-
-
-def write_toml(path, lang, rows, ref):
-    head = ['# CamCraft interface: %s (%s). Patch prepared in CamCraftLabs (#662 piece 5), not yet a CamCraft file.' % (
-        lang, 'draft' if lang not in REVIEWED else 'for native review'),
-        '# Format: assets/i18n/README.md of CamCraft. Keys: the English keys of assets/i18n/zh-CN.toml at %s.' % ref,
-        '# Only strings that hold a glossary term (data/glossary); every other key falls back to English.',
-        '# Sections are by confidence. Lines under "needs a native check" are proposals for the review sheet.', '']
-    body = []
-    for status, sect, title in SECTIONS:
-        sel = [(k, r) for k, r in rows.items() if r['status'] == status and r['translation'] and section_of(r) == sect]
-        if sel:
-            body += ['# ---- %s (%d) ----' % (title, len(sel))]
-            body += ['"%s" = "%s"' % (ct.escape(k), ct.escape(r['translation'])) for k, r in sel] + ['']
-    with open(path, 'w', encoding='utf-8') as fh:
-        fh.write('\n'.join(head + body).rstrip('\n') + '\n')
-
-
-PART = 350  # rows per TSV part: data files stay under 400 lines (the .toml catalogue is one file, as in CamCraft)
-
-
 def write_tsv(path, provenance, cols, rows):
     """Write `path`, or `name-1.tsv`, `name-2.tsv` ... when the rows do not fit in one part."""
-    base = path[:-4]
-    for old in [f for f in os.listdir(os.path.dirname(path)) if re.fullmatch(
-            re.escape(os.path.basename(base)) + r'(-\d+)?\.tsv', f)]:
-        os.remove(os.path.join(os.path.dirname(path), old))
-    rows = list(rows)
-    parts = [rows[i:i + PART] for i in range(0, len(rows), PART)] or [[]]
-    for n, part in enumerate(parts, 1):
-        name = path if len(parts) == 1 else '%s-%d.tsv' % (base, n)
-        with open(name, 'w', encoding='utf-8') as fh:
-            fh.write('# provenance: ' + provenance + '\n' + '\t'.join(cols) + '\n')
-            for r in part:
-                fh.write('\t'.join(ct.escape(str(x)).replace('\t', ' ') for x in r) + '\n')
+    lines = ['\t'.join(ct.escape(str(x)).replace('\t', ' ') for x in r) for r in rows]
+    cc.write_parts(os.path.dirname(path), os.path.basename(path)[:-4], '.tsv',
+                   ['# provenance: ' + provenance, '\t'.join(cols)], lines)
 
 
 def run_lang(lang, pairs, terms, meta, words, gdir, odir, ref, todo):
@@ -199,10 +158,11 @@ def run_lang(lang, pairs, terms, meta, words, gdir, odir, ref, todo):
     os.makedirs(ldir, exist_ok=True)
     composed = load_composed(ldir)
     if composed:  # keep the hand-made file in parts under 400 lines, with its own provenance line
-        first = sorted(f for f in os.listdir(ldir) if re.fullmatch(r'composed(-\d+)?\.tsv', f))[0]
+        first = cc.part_names(ldir, 'composed', '.tsv')[0]
         with open(os.path.join(ldir, first), encoding='utf-8') as fh:
             prov = fh.readline()[len('# provenance: '):].strip()
-        write_tsv(os.path.join(ldir, 'composed.tsv'), prov, ['key', 'translation'], composed.items())
+        write_tsv(os.path.join(ldir, 'composed.tsv'), prov, ['key', 'translation'],
+                  [(k, t.rstrip(' ')) for k, t in composed.items()])  # the key's own end spaces are put back below
     pending = []
     for key, row in rows.items():
         if row['status'] != 'compose':
@@ -211,7 +171,7 @@ def run_lang(lang, pairs, terms, meta, words, gdir, odir, ref, todo):
         if text is not None and not text.startswith('SKIP:') and text.strip():
             # the UI joins a key to its neighbours: keep the key's own leading and trailing spaces and breaks
             text = key[:len(key) - len(key.lstrip())] + text.strip() + key[len(key.rstrip()):]
-        why =check_composed(key, text, row, lang) if text is not None else 'not composed yet'
+        why = check_composed(key, text, row, lang) if text is not None else 'not composed yet'
         if why:
             row.update(status='left', note='%s (%s)' % (row['note'], why))
             pending.append(key)
@@ -222,7 +182,7 @@ def run_lang(lang, pairs, terms, meta, words, gdir, odir, ref, todo):
     if todo:
         write_tsv(os.path.join(todo, lang + '-todo.tsv'), 'strings to compose for %s' % lang, ['key', 'terms'],
                   [(k, rows[k]['terms']) for k in pending if 'not composed yet' in rows[k]['note']])
-    write_toml(os.path.join(ldir, lang + '.toml'), lang, rows, ref)
+    cc.write_catalogue(ldir, lang, rows, ref, 'for native review' if lang in REVIEWED else 'draft')
     prov = 'CamCraftLabs#662 piece 5, %s; CamCraft keys at %s; terms from data/glossary' % (lang, ref)
     cols = ['key', 'proposed', 'terms', 'why']
     write_tsv(os.path.join(ldir, 'native-check.tsv'), prov + ': strings that need a native check', cols,
@@ -237,9 +197,9 @@ def run_lang(lang, pairs, terms, meta, words, gdir, odir, ref, todo):
 
 
 def main(argv):
-    cc, ref, gdir, odir = argv[1:5]
+    camcraft, ref, gdir, odir = argv[1:5]
     todo = argv[argv.index('--todo') + 1] if '--todo' in argv else None
-    pairs = ct.catalog_keys(ct.git_show(cc, ref, 'assets/i18n/zh-CN.toml'))
+    pairs = ct.catalog_keys(ct.git_show(camcraft, ref, 'assets/i18n/zh-CN.toml'))
     terms, meta = ct.compile_terms(gdir)
     words = ct.zh_words(gdir)
     counts = []

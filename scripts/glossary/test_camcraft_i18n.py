@@ -3,10 +3,12 @@
 import os
 import re
 import sys
+import tempfile
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import camcraft_catalog as cc  # noqa: E402
 import camcraft_i18n as ci  # noqa: E402
 import camcraft_terms as ct  # noqa: E402
 
@@ -66,21 +68,72 @@ class TermLogic(unittest.TestCase):
         self.assertIn('does not use', ci.check_composed('Post {x}', 'Procesor final {x}', row, 'ro'))
 
 
+class Build(unittest.TestCase):
+    ROW = {'kind': 'term', 'terms': 'tool'}
+
+    def catalogue(self, ldir, ready, unchecked):
+        rows = {'Ready %d' % n: dict(self.ROW, status='ready', note=ct.B, translation='Klar %d' % n)
+                for n in range(ready)}
+        rows.update({'Check %d' % n: dict(self.ROW, status='needs-check', note='book medium', translation='Prov %d' % n)
+                     for n in range(unchecked)})
+        cc.write_catalogue(ldir, 'sv', rows, 'ref', 'draft')
+
+    def test_todo_goes_to_a_folder_that_does_not_exist_yet(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            todo = os.path.join(tmp, 'new', 'scratch')
+            gdir = os.path.join(HERE, '..', '..', 'data', 'glossary')
+            terms, meta = ct.compile_terms(gdir)
+            ci.run_lang('sv', [], terms, meta, {}, gdir, os.path.join(tmp, 'out'), 'ref', todo)
+            self.assertEqual(os.listdir(todo), ['sv-todo.tsv'])
+
+    def test_a_long_catalogue_is_stored_in_parts_and_joins_whole_and_in_order(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.catalogue(tmp, 2, 11 * cc.PART)  # parts 10 and 11 must follow part 9
+            for name in os.listdir(tmp):
+                with open(os.path.join(tmp, name), encoding='utf-8') as fh:
+                    self.assertLess(len(fh.readlines()), 400, name)
+            keys = [k for k, _ in ct.catalog_keys(cc.join(tmp, 'sv', with_unchecked=True))]
+            self.assertEqual(keys, ['Ready 0', 'Ready 1'] + ['Check %d' % n for n in range(11 * cc.PART)])
+
+    def test_a_smaller_build_leaves_no_old_part(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.catalogue(tmp, 1, 2 * cc.PART)
+            self.catalogue(tmp, 1, 1)
+            self.assertEqual(sorted(os.listdir(tmp)), ['sv-needs-check.toml', 'sv-ready.toml'])
+
+    def test_join_gives_only_ready_lines_unless_asked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.catalogue(tmp, 1, 3)
+            self.assertEqual(ct.catalog_keys(cc.join(tmp, 'sv')), [('Ready 0', 'Klar 0')])
+
+    def test_join_refuses_a_missing_part_an_empty_result_and_a_key_in_two_places(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaisesRegex(ValueError, 'no sv-ready.toml'):
+                cc.join(tmp, 'sv')
+            self.catalogue(tmp, 0, 1)
+            with self.assertRaisesRegex(ValueError, 'no lines'):
+                cc.join(tmp, 'sv')
+            self.catalogue(tmp, 1, 1)
+            with open(os.path.join(tmp, 'sv-needs-check.toml'), 'a', encoding='utf-8') as fh:
+                fh.write('"Ready 0" = "Annat"\n')
+            with self.assertRaisesRegex(ValueError, 'two places'):
+                cc.join(tmp, 'sv', with_unchecked=True)
+
+
 class PatchFiles(unittest.TestCase):
     def test_every_language_has_its_files(self):
         for lang in ci.LANGS:
             names = os.listdir(os.path.join(OUT, lang))
-            self.assertIn(lang + '.toml', names, lang)
+            self.assertIn(lang + '-ready.toml', names, lang)
+            self.assertTrue(any(n.startswith(lang + '-needs-check') for n in names), lang)
             self.assertTrue(any(n.startswith('native-check') for n in names), lang)
             self.assertTrue(any(n.startswith('left') for n in names), lang)
 
     def test_catalogues_read_as_camcraft_catalogues(self):
         """The rules of CamCraft's reader (crates/i18n/src/parse.rs) and checker (scripts/i18n/check.py)."""
         for lang in ci.LANGS:
-            path = os.path.join(OUT, lang, lang + '.toml')
+            text = cc.join(os.path.join(OUT, lang), lang, with_unchecked=True)
             seen = set()
-            with open(path, encoding='utf-8') as fh:
-                text = fh.read()
             for number, line in enumerate(text.splitlines(), 1):
                 t = line.strip()
                 if not t or t.startswith('#'):
@@ -102,9 +155,9 @@ class PatchFiles(unittest.TestCase):
             for name in os.listdir(os.path.join(OUT, lang)):
                 with open(os.path.join(OUT, lang, name), encoding='utf-8') as fh:
                     lines = fh.read().splitlines()
+                self.assertLess(len(lines), 400, '%s/%s' % (lang, name))
                 if name.endswith('.tsv'):
                     self.assertTrue(lines[0].startswith('# provenance:'), name)
-                    self.assertLess(len(lines), 400, '%s/%s' % (lang, name))
 
     def test_no_translation_names_a_private_path_or_mail(self):
         bad = re.compile(r'/Users/|/home/|@[a-z0-9-]+\.[a-z]{2,}')
