@@ -296,14 +296,15 @@
     "MACH-HARDEN": {
       "severity": "costly",
       "title": "Shape that can crack or warp when hardened",
-      "why": "A steel part that is quenched after machining cools from the outside in. A sharp inside edge, a floor edge included, gathers the stress where a crack starts; a blind hole traps the quenchant and cools unevenly; a thin section beside a thick one cools first and is cracked or bent by the stress against it. The part is lost after all the machining is paid. The check runs only with the setting hardened, for a steel; a section ratio over 4 is our own limit, the sources give no number.",
-      "source": "Own rule: after the two books that CamCraftLabs#617 names, MIL-HDBK-727, Design Guidance for Producibility (5 April 1984), p. 4-37 (corners, blind holes, even sections), and Leed, Tool and Die Making Troubleshooter (SME), pp. 92-93 (corners, light sections beside heavy ones, hole placement, air-hardening steel); those pages are not yet read here (docs/decisions/617-hardened.md), and the 4 x section ratio is our own",
+      "why": "A steel part that is quenched after machining cools from the outside in. A sharp inside edge, a floor edge included, gathers the stress where a crack starts; a blind hole traps the quenchant and cools unevenly; a thin section beside a thick one cools first and is cracked or bent by the stress against it. The part is lost after all the machining is paid. The check runs only with the setting hardened, for a steel. Limit: the sharp edge count covers the straight edges between two planes only; an edge with a curved face (the arc where a floor meets a rounded pocket corner, the root of a round boss) is not counted, so a clean result does not mean that curved edges were checked. A section ratio over 4 is our own limit, the sources give no number.",
+      "source": "MIL-HDBK-727, Design Guidance for Producibility (5 April 1984), design for heat treatment: radii at all re-entrant angles, through holes instead of blind holes, sections with about the same amount of metal; Leed, Tool and Die Making Troubleshooter (SME), sharp corners, light sections beside heavy ones, problem holes, air-hardening steel",
       "source_checked": true,
+      "pages": ["4-37", "92-93"],
       "suggestions": [
         { "fix": "Round every inside edge; cut the floor edges with a bull-nose end mill (a corner radius on the tool).", "trade_off": "A bull-nose tool and a radius on each mating part.", "when": "hard_edge" },
         { "fix": "Make a blind hole a through hole where the design allows it.", "trade_off": "The hole shows on the other face; a seal or a cosmetic face may not allow it.", "when": "hard_blind" },
         { "fix": "Make the thin section thicker, or taper it into the thick one, so that the sections cool more evenly.", "trade_off": "More material and weight.", "when": "hard_section" },
-        { "fix": "Use an air-hardening steel such as A2, which hardens with less distortion than an oil or water quench.", "trade_off": "A different material and its price." }
+        { "fix": "Use an air-hardening steel such as A2, which hardens with less distortion than an oil or water quench (Leed, Table 5-5, p. 82, lists A2 with an air quench).", "trade_off": "A different material and its price." }
       ]
     },
     "MACH-HOLD": {

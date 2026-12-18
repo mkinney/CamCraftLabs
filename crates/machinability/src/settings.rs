@@ -49,6 +49,15 @@ pub struct Settings {
     /// Threads of the part. A STEP file has no thread data, so the user names them.
     #[serde(default)]
     pub threads: Vec<ThreadSpec>,
+    /// The tap drill matches the user confirmed (CamCraftLabs#616), named as
+    /// `tapdrills::thread_for` names them (`M5 x 0.8`, `1/4-20`): every hole of that tap drill is
+    /// then checked as a thread. A match that is not here is only a proposal and costs nothing.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tapped: Vec<String>,
+    /// Threads that the design's hole features name (CamCraftLabs#616): a face of the hole and
+    /// the designation. Such a hole is checked as that thread, with no proposal.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub hole_threads: Vec<crate::tapped::NamedThread>,
     /// Height of the vise or fixture under the part, in mm (MACH-NEAR-TRAVEL, Z room). None:
     /// the default for the machine's Z travel (`z_default`).
     #[serde(default)]
@@ -201,6 +210,8 @@ impl Default for Settings {
             coolant: crate::coolant::Coolant::default(),
             min_grip: default_grip(),
             threads: Vec::new(),
+            tapped: Vec::new(),
+            hole_threads: Vec::new(),
             workholding_height: None,
             tool_length: None,
             finish_ra: default_finish(),

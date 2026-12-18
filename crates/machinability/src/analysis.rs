@@ -9,7 +9,7 @@ use crate::rules::{Hit, Rules, rules};
 use crate::settings::{Settings, label, setups_text};
 use crate::{
     angles, chamfers, coolant, corners, edges, finish, freeform, harden, hold, holes, material,
-    plan, sheet, small, specs, stock, summary, threads, tubes, walls, waste, workhold,
+    plan, sheet, small, specs, stock, summary, tapped, threads, tubes, walls, waste, workhold,
 };
 use findings::{Report, Severity};
 use serde::Serialize;
@@ -88,6 +88,10 @@ pub struct Analysis {
     /// with specs is picked.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub machine: Option<specs::Spec>,
+    /// The tap drill holes by thread (CamCraftLabs#616): proposals to confirm, and the confirmed
+    /// or feature-named threads that were checked.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub tapped: Vec<tapped::Tapped>,
 }
 
 pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String> {
@@ -175,6 +179,9 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     for t in &s.threads {
         hits.extend(threads::check(&rules, t, &mat, middle)?);
     }
+    // Tap drill holes (CamCraftLabs#616): a proposal costs nothing until it is confirmed.
+    let tapped = tapped::find(brep, s)?;
+    hits.extend(tapped::check(&rules, &tapped, &mat)?);
     hits.extend(finish::check(
         &rules,
         brep,
@@ -286,6 +293,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         groups,
         envelope: near::drawn(size, s, travel_failed),
         machine: spec,
+        tapped,
     })
 }
 

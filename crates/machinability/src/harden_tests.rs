@@ -341,6 +341,23 @@ fn the_failing_example_has_a_sharp_floor_edge_and_a_thin_wall() {
     );
 }
 
+/// The limit that the rule names (its `why` and docs/machinability.md): an edge with a curved
+/// face is not counted. The floor meets the four R4 corner faces in four arcs; the finding
+/// counts the four straight edges and marks the floor and the four walls, not the corner faces.
+#[test]
+fn the_curved_floor_edges_are_not_counted_and_the_rule_says_so() {
+    let brep = part(3.0, 0.0);
+    let hits = harden_hits(&brep, &steel(true));
+    let edge_hit = &hits[0];
+    assert!(edge_hit.finding.what.contains("4 sharp inside edges"));
+    for &f in &edge_hit.faces {
+        assert_eq!(brep.faces[f].kind, "plane", "face {f} is not a plane");
+    }
+    let r = rules().unwrap_or_else(|e| panic!("{e}"));
+    let why = &r.rules[RULE].why;
+    assert!(why.contains("a clean result does not mean that curved edges were checked"));
+}
+
 #[test]
 fn the_passing_example_with_a_floor_fillet_and_ten_mm_walls_has_none() {
     let hits = harden_hits(&part(10.0, 1.0), &steel(true));

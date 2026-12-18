@@ -35,8 +35,11 @@ pub fn checks(rules: &Rules, s: &Settings) -> Vec<String> {
             "MACH-TRAVEL" | "MACH-NEAR-TRAVEL" => s.travel.is_some(),
             // only with a picked machine that has specs (CamCraftLabs#572)
             "MACH-SPINDLE-SPEED" => s.machine.is_some(),
-            "MACH-THREAD" => !s.threads.is_empty(),
             "MACH-HARDEN" => s.hardened,
+            // a typed thread, a confirmed tap drill match or a feature's thread (CamCraftLabs#616)
+            "MACH-THREAD" => {
+                !(s.threads.is_empty() && s.tapped.is_empty() && s.hole_threads.is_empty())
+            }
             // the standard finish (and a rougher one) needs no extra work, so nothing to check
             // (the same bands as the rule, so the list cannot drift from it)
             "MACH-FINISH" => {
