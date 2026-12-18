@@ -1,4 +1,5 @@
 # provenance: shop-term glossary (CamCraftLabs#593), zh-CN terms as used in the SolidCraft catalog assets/locales/zh.json at upstream/main 080669c39, read for the shop sense; native term and message id only, no message text copied.
+# added: shop-term glossary (CamCraftLabs#593), zh-CN terms from the SolidCraft UI catalog assets/locales/zh.json at SolidCraft commit cd69142937 (SolidCraft, MIT OR Apache-2.0, https://github.com/bherbruck/solidcraft): messages whose English string is exactly the term, read for the sense; native term and message id only; app UI strings in the CAD sense, not shop-reviewed.
 rank	term	meaning	language	native_term	source	confidence	note
 1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	zh-CN	刀具	SolidCraft assets/locales/zh.json@080669c39 ui.tool_direction	high	
 2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	zh-CN	面	SolidCraft assets/locales/zh.json@080669c39 Face	high	
@@ -112,9 +113,43 @@ rank	term	meaning	language	native_term	source	confidence	note
 276	fully constrained	sketch whose geometry has no freedom left	zh-CN	完全约束	SolidCraft assets/locales/zh.json@080669c39 ui.fully_constrained	high	
 281	engrave	cutting shallow text or lines with a pointed tool	zh-CN	雕刻	SolidCraft assets/locales/zh.json@080669c39 Engrave Faces	medium	one message
 283	minor diameter	smallest diameter of a thread	zh-CN	小径	SolidCraft assets/locales/zh.json@080669c39 shaft_spline.minor_diameter	high	
+285	roughness	measure of fine surface texture (Ra)	zh-CN	粗糙度	SolidCraft assets/locales/zh.json@cd69142937 appearance.roughness	app UI string	CAD sense; not shop-reviewed; same as book
 292	pinion	the smaller gear of a pair	zh-CN	小齿轮	SolidCraft assets/locales/zh.json@080669c39 coupling.pinion	high	
 293	section view	view of the part cut by a plane	zh-CN	剖视图	SolidCraft assets/locales/zh.json@080669c39 Section View	medium	catalog varies; also: 剖面视图 (3) / 剖切视图 (1)
 294	unfold	lay a bent sheet metal part flat	zh-CN	展开	SolidCraft assets/locales/zh.json@080669c39 cmd.sheet_unfold	high	
 296	bend radius	inside radius of a sheet metal bend	zh-CN	折弯半径	SolidCraft assets/locales/zh.json@080669c39 Bend Radius	high	
 298	corner radius	small radius ground on the corner of an end mill or insert	zh-CN	圆角半径	SolidCraft assets/locales/zh.json@080669c39 Corner radius	high	
 299	countersink	conical enlargement at a hole mouth for a flat-head screw	zh-CN	锥形沉孔	SolidCraft assets/locales/zh.json@080669c39 ui.countersink	medium	catalog varies; also: 沉头 (2)
+301	interference	two parts occupying the same space	zh-CN	干涉	SolidCraft assets/locales/zh.json@cd69142937 cmd.inspect_interference	app UI string	CAD sense; not shop-reviewed
+302	major diameter	largest diameter of a thread	zh-CN	大径	SolidCraft assets/locales/zh.json@cd69142937 shaft_spline.major_diameter	app UI string	CAD sense; not shop-reviewed
+304	overall length	total length of a tool	zh-CN	总长	SolidCraft assets/locales/zh.json@cd69142937 Overall length	app UI string	CAD sense; not shop-reviewed
+312	midsurface	surface halfway through a thin part	zh-CN	中面	SolidCraft assets/locales/zh.json@cd69142937 MIDSURFACE	app UI string	CAD sense; not shop-reviewed
+316	thicken	give a surface a thickness to make a solid	zh-CN	加厚	SolidCraft assets/locales/zh.json@cd69142937 THICKEN	app UI string	CAD sense; not shop-reviewed
+319	bounding box	smallest box around the part	zh-CN	边界框	SolidCraft assets/locales/zh.json@cd69142937 Bounding box	app UI string	CAD sense; not shop-reviewed
+322	tip angle	angle of a drill or engraving point	zh-CN	尖端角度	SolidCraft assets/locales/zh.json@cd69142937 ui.tip_angle	app UI string	CAD sense; not shop-reviewed
+323	edge	curve where two faces meet	zh-CN	边	SolidCraft assets/locales/zh.json@cd69142937 Edge	app UI string	CAD sense; not shop-reviewed; catalog varies; also: 边缘; 边线
+325	hole	round hole feature, plain or threaded	zh-CN	孔	SolidCraft assets/locales/zh.json@cd69142937 ui.heading_hole	app UI string	CAD sense; not shop-reviewed
+326	bill of materials	parts list of an assembly	zh-CN	物料清单	SolidCraft assets/locales/zh.json@cd69142937 cmd.assembly_bom	app UI string	CAD sense; not shop-reviewed
+333	offset plane	plane parallel to another at a distance	zh-CN	偏移平面	SolidCraft assets/locales/zh.json@cd69142937 ui.heading_offset_plane	app UI string	CAD sense; not shop-reviewed
+338	third angle	projection method used mainly in North America	zh-CN	第三角投影	SolidCraft assets/locales/zh.json@cd69142937 ui.third_angle	app UI string	CAD sense; not shop-reviewed
+339	angle	angle between lines or faces	zh-CN	角度	SolidCraft assets/locales/zh.json@cd69142937 constrain.angle	app UI string	CAD sense; not shop-reviewed
+340	radius	half the diameter	zh-CN	半径	SolidCraft assets/locales/zh.json@cd69142937 Radius	app UI string	CAD sense; not shop-reviewed
+341	length	longest size	zh-CN	长度	SolidCraft assets/locales/zh.json@cd69142937 Length	app UI string	CAD sense; not shop-reviewed
+342	height	vertical size	zh-CN	高度	SolidCraft assets/locales/zh.json@cd69142937 Height	app UI string	CAD sense; not shop-reviewed
+343	depth	how deep a cut or feature goes	zh-CN	深度	SolidCraft assets/locales/zh.json@cd69142937 ui.depth	app UI string	CAD sense; not shop-reviewed
+344	diameter	width of a circle through its centre	zh-CN	直径	SolidCraft assets/locales/zh.json@cd69142937 Diameter	app UI string	CAD sense; not shop-reviewed
+345	width	horizontal size across	zh-CN	宽度	SolidCraft assets/locales/zh.json@cd69142937 Width	app UI string	CAD sense; not shop-reviewed
+346	direction	cutting direction or move direction	zh-CN	方向	SolidCraft assets/locales/zh.json@cd69142937 Direction	app UI string	CAD sense; not shop-reviewed
+347	arc	part of a circle	zh-CN	圆弧	SolidCraft assets/locales/zh.json@cd69142937 ui.arc	app UI string	CAD sense; not shop-reviewed
+353	detail view	enlarged view of a small area	zh-CN	局部放大视图	SolidCraft assets/locales/zh.json@cd69142937 Detail View	app UI string	CAD sense; not shop-reviewed; catalog varies; also: 局部视图
+356	feature control frame	box holding a geometric tolerance	zh-CN	几何尺寸与公差	SolidCraft assets/locales/zh.json@cd69142937 cmd.drawing.gdt	app UI string	CAD sense; not shop-reviewed
+359	first angle	projection method used mainly in Europe	zh-CN	第一角投影	SolidCraft assets/locales/zh.json@cd69142937 ui.first_angle	app UI string	CAD sense; not shop-reviewed
+365	outside diameter	outer diameter of a turned part	zh-CN	外径	SolidCraft assets/locales/zh.json@cd69142937 shaft_spline.hub_diameter	app UI string	CAD sense; not shop-reviewed
+375	thickness	wall or sheet thickness	zh-CN	厚度	SolidCraft assets/locales/zh.json@cd69142937 forms.prototype.thickness	app UI string	CAD sense; not shop-reviewed
+381	mirror	copy reflected about a plane	zh-CN	镜像	SolidCraft assets/locales/zh.json@cd69142937 ui.heading_mirror	app UI string	CAD sense; not shop-reviewed
+384	steel	iron-carbon alloy	zh-CN	钢	SolidCraft assets/locales/zh.json@cd69142937 Steel	app UI string	CAD sense; not shop-reviewed
+385	inch	inch units (G20)	zh-CN	英制	SolidCraft assets/locales/zh.json@cd69142937 parts.system.inch	app UI string	CAD sense; not shop-reviewed
+386	clockwise	rotation direction CW (G2, M3)	zh-CN	顺时针	SolidCraft assets/locales/zh.json@cd69142937 Clockwise	app UI string	CAD sense; not shop-reviewed
+388	simulation	replay of the machining to check for errors	zh-CN	仿真	SolidCraft assets/locales/zh.json@cd69142937 ui.simulation	app UI string	CAD sense; not shop-reviewed
+390	gear	toothed wheel	zh-CN	齿轮	SolidCraft assets/locales/zh.json@cd69142937 GEAR	app UI string	CAD sense; not shop-reviewed
+393	metric	millimetre units (G21)	zh-CN	公制	SolidCraft assets/locales/zh.json@cd69142937 parts.system.metric	app UI string	CAD sense; not shop-reviewed

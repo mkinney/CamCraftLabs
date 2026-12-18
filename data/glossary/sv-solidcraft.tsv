@@ -1,0 +1,87 @@
+# provenance: shop-term glossary (CamCraftLabs#593), sv terms from the SolidCraft UI catalog assets/locales/sv.json at SolidCraft commit cd69142937 (SolidCraft, MIT OR Apache-2.0, https://github.com/bherbruck/solidcraft): messages whose English string is exactly the term, read for the sense; native term and message id only; app UI strings in the CAD sense, not shop-reviewed.
+rank	term	meaning	language	native_term	source	confidence	note
+2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	sv	Yta	SolidCraft assets/locales/sv.json@cd69142937 Face	app UI string	CAD sense; not shop-reviewed; same as book
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	sv	INSTÄLLNING	SolidCraft assets/locales/sv.json@cd69142937 ui.heading_setup	app UI string	CAD sense; not shop-reviewed; differs from book: uppställning
+5	body	one solid or surface object in a design (also the body of a tool holder)	sv	Kropp	SolidCraft assets/locales/sv.json@cd69142937 Body	app UI string	CAD sense; not shop-reviewed
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	sv	Förskjutning	SolidCraft assets/locales/sv.json@cd69142937 ui.details_offset	app UI string	CAD sense; not shop-reviewed; catalog varies; also: FÖRSKJUT; differs from book: offset
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	sv	Ritning	SolidCraft assets/locales/sv.json@cd69142937 ui.drawing	app UI string	CAD sense; not shop-reviewed; same as book
+17	chain	connected sequence of edges or curves picked as one path	sv	Kedja	SolidCraft assets/locales/sv.json@cd69142937 cmd.sketch_chain	app UI string	CAD sense; not shop-reviewed
+19	joint	relation that places components and allows motion between them; also a weld joint	sv	Led	SolidCraft assets/locales/sv.json@cd69142937 cmd.joint_create	app UI string	CAD sense; not shop-reviewed
+20	round	convex fillet on an outside edge; also round (circular) as an adjective	sv	Rund	SolidCraft assets/locales/sv.json@cd69142937 Round	app UI string	CAD sense; not shop-reviewed
+22	orbit	view: turn the camera around the model; EDM: sideways orbiting of the electrode	sv	Orbitera	SolidCraft assets/locales/sv.json@cd69142937 navbar.orbit	app UI string	CAD sense; not shop-reviewed
+27	bar	turning: long round or hex stock fed through a lathe (also UI: toolbar)	sv	Stång	SolidCraft assets/locales/sv.json@cd69142937 Bar	app UI string	CAD sense; not shop-reviewed; same as book
+30	construction	helper geometry not used to build the part (construction line, plane, axis)	sv	Konstruktion	SolidCraft assets/locales/sv.json@cd69142937 ui.construction	app UI string	CAD sense; not shop-reviewed
+31	pitch	distance between neighbouring thread crests or teeth	sv	Stigning	SolidCraft assets/locales/sv.json@cd69142937 Pitch	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Delning; differs from book: gängstigning; delning
+35	draft	small taper given to walls so a moulded or cast part releases from the mould	sv	SLÄPPVINKEL	SolidCraft assets/locales/sv.json@cd69142937 ui.heading_draft	app UI string	CAD sense; not shop-reviewed
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	sv	Håldiameter	SolidCraft assets/locales/sv.json@cd69142937 parts.dimension.bore	app UI string	CAD sense; not shop-reviewed; differs from book: urborrning; borra ur
+51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	sv	Nav	SolidCraft assets/locales/sv.json@cd69142937 cmd.plastic_boss	app UI string	CAD sense; not shop-reviewed; differs from book: knast
+57	shell	feature that hollows a solid, leaving walls of a set thickness	sv	Urholka	SolidCraft assets/locales/sv.json@cd69142937 ui.shell	app UI string	CAD sense; not shop-reviewed
+58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	sv	Fläns	SolidCraft assets/locales/sv.json@cd69142937 cmd.sheet_flange	app UI string	CAD sense; not shop-reviewed; same as book
+66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	sv	Avrundning	SolidCraft assets/locales/sv.json@cd69142937 ui.fillet	app UI string	CAD sense; not shop-reviewed
+84	frame member	one structural profile in a weldment frame	sv	Ramdel	SolidCraft assets/locales/sv.json@cd69142937 cmd.frame_member	app UI string	CAD sense; not shop-reviewed
+86	view	one projection of the part on a drawing	sv	VY	SolidCraft assets/locales/sv.json@cd69142937 VIEW	app UI string	CAD sense; not shop-reviewed; same as book
+88	sketch	2D drawing on a plane that features are built from	sv	Skiss	SolidCraft assets/locales/sv.json@cd69142937 prefs.structure.sketch	app UI string	CAD sense; not shop-reviewed
+89	axis	straight reference line, or a machine axis	sv	Axel	SolidCraft assets/locales/sv.json@cd69142937 ui.axis	app UI string	CAD sense; not shop-reviewed; same as book
+93	profile	outline of a part or the operation that cuts along that outline	sv	Profil	SolidCraft assets/locales/sv.json@cd69142937 ui.profile	app UI string	CAD sense; not shop-reviewed; same as book
+98	plane	flat infinite reference surface	sv	Plan	SolidCraft assets/locales/sv.json@cd69142937 ui.details_plane	app UI string	CAD sense; not shop-reviewed; same as book
+99	surface	zero-thickness face geometry	sv	Yta	SolidCraft assets/locales/sv.json@cd69142937 Surface	app UI string	CAD sense; not shop-reviewed; same as book
+106	origin	zero point of a coordinate system	sv	Origo	SolidCraft assets/locales/sv.json@cd69142937 ui.origin	app UI string	CAD sense; not shop-reviewed; same as book
+110	rib	thin wall added to stiffen a part	sv	Revben	SolidCraft assets/locales/sv.json@cd69142937 cmd.solid_rib	app UI string	CAD sense; not shop-reviewed
+115	feature	one modelling step (extrude, hole, fillet)	sv	Funktion	SolidCraft assets/locales/sv.json@cd69142937 Feature	app UI string	CAD sense; not shop-reviewed
+116	component	one part or subassembly placed in an assembly	sv	Komponent	SolidCraft assets/locales/sv.json@cd69142937 render.pick_component	app UI string	CAD sense; not shop-reviewed; same as book
+121	flat pattern	unfolded flat shape of a sheet metal part	sv	Plant mönster	SolidCraft assets/locales/sv.json@cd69142937 Flat Pattern	app UI string	CAD sense; not shop-reviewed
+123	loft	solid blending through several profiles	sv	Loftning	SolidCraft assets/locales/sv.json@cd69142937 ui.loft	app UI string	CAD sense; not shop-reviewed
+130	wall	side surface of a part, pocket or boss	sv	Vägg	SolidCraft assets/locales/sv.json@cd69142937 Wall	app UI string	CAD sense; not shop-reviewed; same as book
+132	slot	narrow straight or curved groove as wide as (or a little wider than) the tool	sv	Spår	SolidCraft assets/locales/sv.json@cd69142937 ui.slot	app UI string	CAD sense; not shop-reviewed; same as book
+137	rack	straight toothed bar meshing with a pinion	sv	Kuggstång	SolidCraft assets/locales/sv.json@cd69142937 coupling.rack	app UI string	CAD sense; not shop-reviewed; same as book
+138	dimension	measured size shown on a drawing	sv	Mått	SolidCraft assets/locales/sv.json@cd69142937 ui.dimension	app UI string	CAD sense; not shop-reviewed; same as book
+139	section	cut through a part shown on a drawing	sv	Sektion	SolidCraft assets/locales/sv.json@cd69142937 Section	app UI string	CAD sense; not shop-reviewed
+140	thread	helical ridge of a screw or the cut that makes it	sv	Gänga	SolidCraft assets/locales/sv.json@cd69142937 ui.thread	app UI string	CAD sense; not shop-reviewed; same as book
+145	hatch	pattern of lines filling a cut area	sv	Skraffering	SolidCraft assets/locales/sv.json@cd69142937 ui.hatch	app UI string	CAD sense; not shop-reviewed
+156	pattern	copies of a feature placed in a row or circle	sv	Mönster	SolidCraft assets/locales/sv.json@cd69142937 Pattern	app UI string	CAD sense; not shop-reviewed; same as book
+158	chamfer	small angled cut that replaces a sharp edge	sv	Fasning	SolidCraft assets/locales/sv.json@cd69142937 ui.chamfer	app UI string	CAD sense; not shop-reviewed; differs from book: fas
+167	limits	maximum travel of the machine axes	sv	Gränser	SolidCraft assets/locales/sv.json@cd69142937 Limits	app UI string	CAD sense; not shop-reviewed
+168	bend	curved fold in sheet metal	sv	Böj	SolidCraft assets/locales/sv.json@cd69142937 Bend	app UI string	CAD sense; not shop-reviewed
+192	tolerance	allowed deviation of the computed path or of a dimension	sv	Tolerans	SolidCraft assets/locales/sv.json@cd69142937 Tolerance	app UI string	CAD sense; not shop-reviewed; same as book
+193	sweep	move a profile along a path to make a solid	sv	Svepning	SolidCraft assets/locales/sv.json@cd69142937 ui.sweep	app UI string	CAD sense; not shop-reviewed
+194	extrude	sweep a sketch profile straight to make a solid	sv	Extrudera	SolidCraft assets/locales/sv.json@cd69142937 ui.extrude	app UI string	CAD sense; not shop-reviewed
+200	trim	cut curves or surfaces back to an intersection	sv	Trimma	SolidCraft assets/locales/sv.json@cd69142937 ui.trim	app UI string	CAD sense; not shop-reviewed
+202	construction line	helper line not used to build geometry	sv	Konstruktionslinje	SolidCraft assets/locales/sv.json@cd69142937 cmd.sketch.construction_line	app UI string	CAD sense; not shop-reviewed
+204	sheet metal	parts made by bending flat sheet	sv	Plåt	SolidCraft assets/locales/sv.json@cd69142937 ui.tab_sheet_metal	app UI string	CAD sense; not shop-reviewed; same as book
+230	centerline	chain line marking an axis of symmetry	sv	Centrumlinje	SolidCraft assets/locales/sv.json@cd69142937 ui.centerline	app UI string	CAD sense; not shop-reviewed; same as book
+239	constrain	add a fixed relation to sketch geometry	sv	VILLKOR	SolidCraft assets/locales/sv.json@cd69142937 CONSTRAIN	app UI string	CAD sense; not shop-reviewed
+242	pipe	tubular routed body	sv	Rör	SolidCraft assets/locales/sv.json@cd69142937 ui.pipe	app UI string	CAD sense; not shop-reviewed; same as book
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	sv	Försänkning	SolidCraft assets/locales/sv.json@cd69142937 ui.counterbore	app UI string	CAD sense; not shop-reviewed
+253	silhouette	outline of the part seen from the tool axis	sv	Silhuett	SolidCraft assets/locales/sv.json@cd69142937 cmd.inspect_silhouette	app UI string	CAD sense; not shop-reviewed
+256	corner relief	extra material removed at inside corners for clearance	sv	Hörnavlastning	SolidCraft assets/locales/sv.json@cd69142937 Corner Relief	app UI string	CAD sense; not shop-reviewed
+258	revolve	turn a sketch profile around an axis to make a solid	sv	ROTERA	SolidCraft assets/locales/sv.json@cd69142937 ui.heading_revolve	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Rotation
+276	fully constrained	sketch whose geometry has no freedom left	sv	fullt definierad	SolidCraft assets/locales/sv.json@cd69142937 sketch.status_fully_constrained	app UI string	CAD sense; not shop-reviewed
+285	roughness	measure of fine surface texture (Ra)	sv	Skrovlighet	SolidCraft assets/locales/sv.json@cd69142937 appearance.roughness	app UI string	CAD sense; not shop-reviewed; differs from book: ytjämnhet
+292	pinion	the smaller gear of a pair	sv	Drev	SolidCraft assets/locales/sv.json@cd69142937 coupling.pinion	app UI string	CAD sense; not shop-reviewed; same as book
+294	unfold	lay a bent sheet metal part flat	sv	Vik ut	SolidCraft assets/locales/sv.json@cd69142937 cmd.sheet_unfold	app UI string	CAD sense; not shop-reviewed
+296	bend radius	inside radius of a sheet metal bend	sv	Böjradie	SolidCraft assets/locales/sv.json@cd69142937 Bend Radius	app UI string	CAD sense; not shop-reviewed
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	sv	Kägelsänkning	SolidCraft assets/locales/sv.json@cd69142937 ui.countersink	app UI string	CAD sense; not shop-reviewed; differs from book: försänkare
+301	interference	two parts occupying the same space	sv	Interferens	SolidCraft assets/locales/sv.json@cd69142937 cmd.inspect_interference	app UI string	CAD sense; not shop-reviewed
+304	overall length	total length of a tool	sv	Total längd	SolidCraft assets/locales/sv.json@cd69142937 Overall length	app UI string	CAD sense; not shop-reviewed
+316	thicken	give a surface a thickness to make a solid	sv	Förtjocka	SolidCraft assets/locales/sv.json@cd69142937 cmd.surface_thicken	app UI string	CAD sense; not shop-reviewed
+319	bounding box	smallest box around the part	sv	Begränsningsbox	SolidCraft assets/locales/sv.json@cd69142937 Bounding box	app UI string	CAD sense; not shop-reviewed
+322	tip angle	angle of a drill or engraving point	sv	Spetsvinkel	SolidCraft assets/locales/sv.json@cd69142937 ui.tip_angle	app UI string	CAD sense; not shop-reviewed
+323	edge	curve where two faces meet	sv	Kant	SolidCraft assets/locales/sv.json@cd69142937 Edge	app UI string	CAD sense; not shop-reviewed
+325	hole	round hole feature, plain or threaded	sv	Hål	SolidCraft assets/locales/sv.json@cd69142937 ui.hole	app UI string	CAD sense; not shop-reviewed
+326	bill of materials	parts list of an assembly	sv	Stycklista	SolidCraft assets/locales/sv.json@cd69142937 cmd.assembly_bom	app UI string	CAD sense; not shop-reviewed
+333	offset plane	plane parallel to another at a distance	sv	Förskjutet plan	SolidCraft assets/locales/sv.json@cd69142937 ui.offset_plane	app UI string	CAD sense; not shop-reviewed
+339	angle	angle between lines or faces	sv	Vinkel	SolidCraft assets/locales/sv.json@cd69142937 ui.angle	app UI string	CAD sense; not shop-reviewed
+340	radius	half the diameter	sv	Radie	SolidCraft assets/locales/sv.json@cd69142937 Radius	app UI string	CAD sense; not shop-reviewed
+341	length	longest size	sv	Längd	SolidCraft assets/locales/sv.json@cd69142937 Length	app UI string	CAD sense; not shop-reviewed
+342	height	vertical size	sv	Höjd	SolidCraft assets/locales/sv.json@cd69142937 Height	app UI string	CAD sense; not shop-reviewed
+343	depth	how deep a cut or feature goes	sv	Djup	SolidCraft assets/locales/sv.json@cd69142937 ui.depth	app UI string	CAD sense; not shop-reviewed
+345	width	horizontal size across	sv	Bredd	SolidCraft assets/locales/sv.json@cd69142937 Width	app UI string	CAD sense; not shop-reviewed
+346	direction	cutting direction or move direction	sv	Riktning	SolidCraft assets/locales/sv.json@cd69142937 Direction	app UI string	CAD sense; not shop-reviewed
+347	arc	part of a circle	sv	Båge	SolidCraft assets/locales/sv.json@cd69142937 ui.arc	app UI string	CAD sense; not shop-reviewed
+375	thickness	wall or sheet thickness	sv	Tjocklek	SolidCraft assets/locales/sv.json@cd69142937 parts.dimension.thickness	app UI string	CAD sense; not shop-reviewed
+381	mirror	copy reflected about a plane	sv	Spegla	SolidCraft assets/locales/sv.json@cd69142937 ui.mirror	app UI string	CAD sense; not shop-reviewed
+385	inch	inch units (G20)	sv	Tum	SolidCraft assets/locales/sv.json@cd69142937 parts.system.inch	app UI string	CAD sense; not shop-reviewed
+386	clockwise	rotation direction CW (G2, M3)	sv	Medurs	SolidCraft assets/locales/sv.json@cd69142937 Clockwise	app UI string	CAD sense; not shop-reviewed
+388	simulation	replay of the machining to check for errors	sv	Simulering	SolidCraft assets/locales/sv.json@cd69142937 ui.simulation	app UI string	CAD sense; not shop-reviewed
+390	gear	toothed wheel	sv	Kugghjul	SolidCraft assets/locales/sv.json@cd69142937 cmd.joint_gear	app UI string	CAD sense; not shop-reviewed
+393	metric	millimetre units (G21)	sv	Metriskt	SolidCraft assets/locales/sv.json@cd69142937 parts.system.metric	app UI string	CAD sense; not shop-reviewed

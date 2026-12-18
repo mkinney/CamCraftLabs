@@ -1,0 +1,91 @@
+# provenance: shop-term glossary (CamCraftLabs#593), lo terms from the SolidCraft UI catalog assets/locales/lo.json at SolidCraft commit cd69142937 (SolidCraft, MIT OR Apache-2.0, https://github.com/bherbruck/solidcraft): messages whose English string is exactly the term, read for the sense; native term and message id only; app UI strings in the CAD sense, not shop-reviewed.
+rank	term	meaning	language	native_term	source	confidence	note
+2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	lo	ໜ້າພຽງ	SolidCraft assets/locales/lo.json@cd69142937 Face	app UI string	CAD sense; not shop-reviewed; catalog varies; also: ໜ້າຜິວ
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	lo	ຕັ້ງຄ່າ	SolidCraft assets/locales/lo.json@cd69142937 ui.heading_setup	app UI string	CAD sense; not shop-reviewed
+5	body	one solid or surface object in a design (also the body of a tool holder)	lo	ຮູບຊົງ	SolidCraft assets/locales/lo.json@cd69142937 Body	app UI string	CAD sense; not shop-reviewed; catalog varies; also: ກ້ອນວັດຖຸ
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	lo	ໄລຍະຫຍັບຂະໜານ	SolidCraft assets/locales/lo.json@cd69142937 ui.heading_offset	app UI string	CAD sense; not shop-reviewed
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	lo	ແຜນແຕ້ມ	SolidCraft assets/locales/lo.json@cd69142937 ui.drawing	app UI string	CAD sense; not shop-reviewed
+17	chain	connected sequence of edges or curves picked as one path	lo	ຕ່ອງໂສ້ຕໍ່ເນື່ອງ	SolidCraft assets/locales/lo.json@cd69142937 cmd.sketch_chain	app UI string	CAD sense; not shop-reviewed
+19	joint	relation that places components and allows motion between them; also a weld joint	lo	ຂໍ້ຕໍ່	SolidCraft assets/locales/lo.json@cd69142937 cmd.joint_create	app UI string	CAD sense; not shop-reviewed
+20	round	convex fillet on an outside edge; also round (circular) as an adjective	lo	ມົນ	SolidCraft assets/locales/lo.json@cd69142937 Round	app UI string	CAD sense; not shop-reviewed
+22	orbit	view: turn the camera around the model; EDM: sideways orbiting of the electrode	lo	ໝຸນມຸມມອງ	SolidCraft assets/locales/lo.json@cd69142937 navbar.orbit	app UI string	CAD sense; not shop-reviewed; catalog varies; also: ໝຸນມຸມມອງຮອບຕົວ
+27	bar	turning: long round or hex stock fed through a lathe (also UI: toolbar)	lo	ແທ່ງ	SolidCraft assets/locales/lo.json@cd69142937 Bar	app UI string	CAD sense; not shop-reviewed
+30	construction	helper geometry not used to build the part (construction line, plane, axis)	lo	ເສັ້ນຊ່ວຍສ້າງ	SolidCraft assets/locales/lo.json@cd69142937 ui.construction	app UI string	CAD sense; not shop-reviewed
+31	pitch	distance between neighbouring thread crests or teeth	lo	ໄລຍະກ້າວເກຼຍວ	SolidCraft assets/locales/lo.json@cd69142937 coupling.pitch	app UI string	CAD sense; not shop-reviewed; catalog varies; also: ໄລຍະກຽວ; ໄລຍະຫ່າງຮູ; ໄລຍະກ້ຽວ
+35	draft	small taper given to walls so a moulded or cast part releases from the mould	lo	ມຸມອຽງລອກແບບ	SolidCraft assets/locales/lo.json@cd69142937 ui.heading_draft	app UI string	CAD sense; not shop-reviewed
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	lo	ຂະໜາດຮູໃນ	SolidCraft assets/locales/lo.json@cd69142937 parts.dimension.bore	app UI string	CAD sense; not shop-reviewed
+46	spline	smooth curve through control points; also a toothed shaft	lo	ເສັ້ນໂຄ້ງສະປລາຍ (Spline)	SolidCraft assets/locales/lo.json@cd69142937 ui.spline	app UI string	CAD sense; not shop-reviewed
+51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	lo	ເດືອຍຍຶດ	SolidCraft assets/locales/lo.json@cd69142937 cmd.plastic_boss	app UI string	CAD sense; not shop-reviewed
+57	shell	feature that hollows a solid, leaving walls of a set thickness	lo	ຄວ້ານກວາງ	SolidCraft assets/locales/lo.json@cd69142937 ui.heading_shell	app UI string	CAD sense; not shop-reviewed
+58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	lo	ປີກແຜ່ນພັບ	SolidCraft assets/locales/lo.json@cd69142937 cmd.sheet_flange	app UI string	CAD sense; not shop-reviewed
+66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	lo	ລົບລ່ຽມມົນ	SolidCraft assets/locales/lo.json@cd69142937 ui.fillet	app UI string	CAD sense; not shop-reviewed
+84	frame member	one structural profile in a weldment frame	lo	ໂຄງສ້າງເຫຼັກ	SolidCraft assets/locales/lo.json@cd69142937 cmd.frame_member	app UI string	CAD sense; not shop-reviewed
+86	view	one projection of the part on a drawing	lo	ມຸມມອງ	SolidCraft assets/locales/lo.json@cd69142937 VIEW	app UI string	CAD sense; not shop-reviewed
+88	sketch	2D drawing on a plane that features are built from	lo	ພາບຮ່າງ	SolidCraft assets/locales/lo.json@cd69142937 ui.heading_sketch	app UI string	CAD sense; not shop-reviewed
+89	axis	straight reference line, or a machine axis	lo	ແກນ	SolidCraft assets/locales/lo.json@cd69142937 ui.axis	app UI string	CAD sense; not shop-reviewed
+93	profile	outline of a part or the operation that cuts along that outline	lo	ຮູບຮ່າງໜ້າຕັດ	SolidCraft assets/locales/lo.json@cd69142937 ui.profile	app UI string	CAD sense; not shop-reviewed
+98	plane	flat infinite reference surface	lo	ລະນາບ	SolidCraft assets/locales/lo.json@cd69142937 ui.plane	app UI string	CAD sense; not shop-reviewed
+99	surface	zero-thickness face geometry	lo	ພື້ນຜິວ	SolidCraft assets/locales/lo.json@cd69142937 Surface	app UI string	CAD sense; not shop-reviewed; catalog varies; also: ໜ້າຜິວ
+106	origin	zero point of a coordinate system	lo	ຈຸດກຳເນີດ	SolidCraft assets/locales/lo.json@cd69142937 ui.origin	app UI string	CAD sense; not shop-reviewed
+110	rib	thin wall added to stiffen a part	lo	ຄີເສີມຄວາມແຂງແຮງ	SolidCraft assets/locales/lo.json@cd69142937 cmd.solid_rib	app UI string	CAD sense; not shop-reviewed
+114	material	workpiece material (steel, aluminium)	lo	ວັດສະດຸ	SolidCraft assets/locales/lo.json@cd69142937 Material	app UI string	CAD sense; not shop-reviewed
+115	feature	one modelling step (extrude, hole, fillet)	lo	ຄຸນລັກສະນະ	SolidCraft assets/locales/lo.json@cd69142937 Feature	app UI string	CAD sense; not shop-reviewed; catalog varies; also: ຟີເຈີຣ໌
+116	component	one part or subassembly placed in an assembly	lo	ສ່ວນປະກອບ	SolidCraft assets/locales/lo.json@cd69142937 render.pick_component	app UI string	CAD sense; not shop-reviewed
+121	flat pattern	unfolded flat shape of a sheet metal part	lo	ຮູບແບບແຜ່ແບນ	SolidCraft assets/locales/lo.json@cd69142937 Flat Pattern	app UI string	CAD sense; not shop-reviewed
+123	loft	solid blending through several profiles	lo	ຂຶ້ນຮູບເຊື່ອມໜ້າຕັດ	SolidCraft assets/locales/lo.json@cd69142937 ui.heading_loft	app UI string	CAD sense; not shop-reviewed
+130	wall	side surface of a part, pocket or boss	lo	ຝາ	SolidCraft assets/locales/lo.json@cd69142937 Wall	app UI string	CAD sense; not shop-reviewed
+132	slot	narrow straight or curved groove as wide as (or a little wider than) the tool	lo	ຮ່ອງຍາວປາຍມົນ	SolidCraft assets/locales/lo.json@cd69142937 ui.slot	app UI string	CAD sense; not shop-reviewed
+137	rack	straight toothed bar meshing with a pinion	lo	ສະພານເຟືອງ	SolidCraft assets/locales/lo.json@cd69142937 coupling.rack	app UI string	CAD sense; not shop-reviewed
+138	dimension	measured size shown on a drawing	lo	ຂະໜາດວັດແທກ	SolidCraft assets/locales/lo.json@cd69142937 ui.dimension	app UI string	CAD sense; not shop-reviewed
+139	section	cut through a part shown on a drawing	lo	ໜ້າຕັດ	SolidCraft assets/locales/lo.json@cd69142937 SECTION	app UI string	CAD sense; not shop-reviewed
+140	thread	helical ridge of a screw or the cut that makes it	lo	ກ້ຽວ	SolidCraft assets/locales/lo.json@cd69142937 ui.heading_thread	app UI string	CAD sense; not shop-reviewed
+145	hatch	pattern of lines filling a cut area	lo	ເສັ້ນລາຍຕັດ	SolidCraft assets/locales/lo.json@cd69142937 ui.hatch	app UI string	CAD sense; not shop-reviewed
+151	solid	closed volume body	lo	ເນື້ອຕັນ (Solid)	SolidCraft assets/locales/lo.json@cd69142937 solid	app UI string	CAD sense; not shop-reviewed; catalog varies; also: ວັດຖຸຕັນ
+153	mesh	surface made of triangles (STL)	lo	ຕາໜ່າງສາມຫຼ່ຽມ	SolidCraft assets/locales/lo.json@cd69142937 ui.heading_mesh	app UI string	CAD sense; not shop-reviewed
+156	pattern	copies of a feature placed in a row or circle	lo	ຮູບແບບຊ້ຳ	SolidCraft assets/locales/lo.json@cd69142937 Pattern	app UI string	CAD sense; not shop-reviewed; catalog varies; also: ລວດລາຍຊ້ຳ
+158	chamfer	small angled cut that replaces a sharp edge	lo	ຕັດລ່ຽມມຸມ	SolidCraft assets/locales/lo.json@cd69142937 ui.chamfer	app UI string	CAD sense; not shop-reviewed
+161	tangent	touching smoothly without a corner	lo	ເສັ້ນສຳຜັດ	SolidCraft assets/locales/lo.json@cd69142937 Tangent	app UI string	CAD sense; not shop-reviewed; catalog varies; also: ສຳຜັດກັນ
+167	limits	maximum travel of the machine axes	lo	ຂີດຈຳກັດ	SolidCraft assets/locales/lo.json@cd69142937 Limits	app UI string	CAD sense; not shop-reviewed
+168	bend	curved fold in sheet metal	lo	ຮອຍພັບ	SolidCraft assets/locales/lo.json@cd69142937 Bend	app UI string	CAD sense; not shop-reviewed
+192	tolerance	allowed deviation of the computed path or of a dimension	lo	ຄ່າຜິດດ່ຽງທີ່ຍອມຮັບໄດ້	SolidCraft assets/locales/lo.json@cd69142937 Tolerance	app UI string	CAD sense; not shop-reviewed
+193	sweep	move a profile along a path to make a solid	lo	ກວາດຂຶ້ນຮູບຕາມເສັ້ນ	SolidCraft assets/locales/lo.json@cd69142937 ui.heading_sweep	app UI string	CAD sense; not shop-reviewed
+194	extrude	sweep a sketch profile straight to make a solid	lo	ດຶງຢືດຂຶ້ນຮູບ	SolidCraft assets/locales/lo.json@cd69142937 ui.extrude	app UI string	CAD sense; not shop-reviewed
+200	trim	cut curves or surfaces back to an intersection	lo	ຕັດແຕ່ງ	SolidCraft assets/locales/lo.json@cd69142937 TRIM	app UI string	CAD sense; not shop-reviewed; catalog varies; also: ຕັດເສັ້ນສ່ວນເກີນ
+202	construction line	helper line not used to build geometry	lo	ເສັ້ນສ້າງເສີມ	SolidCraft assets/locales/lo.json@cd69142937 cmd.sketch.construction_line	app UI string	CAD sense; not shop-reviewed
+204	sheet metal	parts made by bending flat sheet	lo	ແຜ່ນໂລຫະບາງ	SolidCraft assets/locales/lo.json@cd69142937 ui.heading_sheet_metal	app UI string	CAD sense; not shop-reviewed
+230	centerline	chain line marking an axis of symmetry	lo	ເສັ້ນໃຈກາງ	SolidCraft assets/locales/lo.json@cd69142937 ui.centerline	app UI string	CAD sense; not shop-reviewed
+239	constrain	add a fixed relation to sketch geometry	lo	ກຳນົດຂອບເຂດ	SolidCraft assets/locales/lo.json@cd69142937 CONSTRAIN	app UI string	CAD sense; not shop-reviewed
+242	pipe	tubular routed body	lo	ທໍ່ກົມກວາງ	SolidCraft assets/locales/lo.json@cd69142937 ui.heading_pipe	app UI string	CAD sense; not shop-reviewed
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	lo	ຮູເຈາະຜາຍບ່າສາກ	SolidCraft assets/locales/lo.json@cd69142937 ui.counterbore	app UI string	CAD sense; not shop-reviewed
+253	silhouette	outline of the part seen from the tool axis	lo	ເສັ້ນໂຄງຮູບ	SolidCraft assets/locales/lo.json@cd69142937 cmd.inspect_silhouette	app UI string	CAD sense; not shop-reviewed
+256	corner relief	extra material removed at inside corners for clearance	lo	ຊ່ອງຜ່ອນແຮງມຸມ	SolidCraft assets/locales/lo.json@cd69142937 Corner Relief	app UI string	CAD sense; not shop-reviewed
+258	revolve	turn a sketch profile around an axis to make a solid	lo	ໝຸນຮອບແກນ	SolidCraft assets/locales/lo.json@cd69142937 ui.heading_revolve	app UI string	CAD sense; not shop-reviewed
+276	fully constrained	sketch whose geometry has no freedom left	lo	ກຳນົດຂໍ້ຈຳກັດຄົບຖ້ວນແລ້ວ	SolidCraft assets/locales/lo.json@cd69142937 sketch.status_fully_constrained	app UI string	CAD sense; not shop-reviewed; catalog varies; also: ກຳນົດຂະໜາດຄົບຖ້ວນແລ້ວ
+285	roughness	measure of fine surface texture (Ra)	lo	ຄວາມຫຍາບ	SolidCraft assets/locales/lo.json@cd69142937 appearance.roughness	app UI string	CAD sense; not shop-reviewed
+292	pinion	the smaller gear of a pair	lo	ເຟືອງຂັບຕົວນ້ອຍ	SolidCraft assets/locales/lo.json@cd69142937 coupling.pinion	app UI string	CAD sense; not shop-reviewed
+294	unfold	lay a bent sheet metal part flat	lo	ຄີ່ອອກ	SolidCraft assets/locales/lo.json@cd69142937 cmd.sheet_unfold	app UI string	CAD sense; not shop-reviewed
+296	bend radius	inside radius of a sheet metal bend	lo	ລັດສະໝີຮອຍພັບ	SolidCraft assets/locales/lo.json@cd69142937 Bend Radius	app UI string	CAD sense; not shop-reviewed
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	lo	ຮູເຈາະຜາຍບ່າຈວຍ	SolidCraft assets/locales/lo.json@cd69142937 ui.countersink	app UI string	CAD sense; not shop-reviewed
+301	interference	two parts occupying the same space	lo	ການຊ້ອນທັບ	SolidCraft assets/locales/lo.json@cd69142937 cmd.inspect_interference	app UI string	CAD sense; not shop-reviewed; catalog varies; also: ການເກີຍກັນ
+304	overall length	total length of a tool	lo	ຄວາມຍາວລວມທັງໝົດ	SolidCraft assets/locales/lo.json@cd69142937 Overall length	app UI string	CAD sense; not shop-reviewed
+316	thicken	give a surface a thickness to make a solid	lo	ເພີ່ມຄວາມໜາໃຫ້ພື້ນຜິວ	SolidCraft assets/locales/lo.json@cd69142937 cmd.surface_thicken	app UI string	CAD sense; not shop-reviewed
+319	bounding box	smallest box around the part	lo	ກ່ອງກວມຮວມ	SolidCraft assets/locales/lo.json@cd69142937 Bounding box	app UI string	CAD sense; not shop-reviewed
+322	tip angle	angle of a drill or engraving point	lo	ມຸມປາຍແຫຼມ	SolidCraft assets/locales/lo.json@cd69142937 ui.tip_angle	app UI string	CAD sense; not shop-reviewed
+323	edge	curve where two faces meet	lo	ຂອບ	SolidCraft assets/locales/lo.json@cd69142937 Edge	app UI string	CAD sense; not shop-reviewed
+325	hole	round hole feature, plain or threaded	lo	ຮູເຈາະ	SolidCraft assets/locales/lo.json@cd69142937 ui.heading_hole	app UI string	CAD sense; not shop-reviewed
+326	bill of materials	parts list of an assembly	lo	ລາຍການວັດສະດຸປະກອບ	SolidCraft assets/locales/lo.json@cd69142937 cmd.assembly_bom	app UI string	CAD sense; not shop-reviewed
+333	offset plane	plane parallel to another at a distance	lo	ລະນາບຫຍັບຂະໜານ	SolidCraft assets/locales/lo.json@cd69142937 ui.heading_offset_plane	app UI string	CAD sense; not shop-reviewed
+339	angle	angle between lines or faces	lo	ມຸມ	SolidCraft assets/locales/lo.json@cd69142937 ui.angle	app UI string	CAD sense; not shop-reviewed
+340	radius	half the diameter	lo	ລັດສະໝີ	SolidCraft assets/locales/lo.json@cd69142937 Radius	app UI string	CAD sense; not shop-reviewed
+341	length	longest size	lo	ຄວາມຍາວ	SolidCraft assets/locales/lo.json@cd69142937 Length	app UI string	CAD sense; not shop-reviewed
+342	height	vertical size	lo	ຄວາມສູງ	SolidCraft assets/locales/lo.json@cd69142937 Height	app UI string	CAD sense; not shop-reviewed
+343	depth	how deep a cut or feature goes	lo	ຄວາມເລິກ	SolidCraft assets/locales/lo.json@cd69142937 ui.depth	app UI string	CAD sense; not shop-reviewed
+344	diameter	width of a circle through its centre	lo	ເສັ້ນຜ່າໃຈກາງ	SolidCraft assets/locales/lo.json@cd69142937 Diameter	app UI string	CAD sense; not shop-reviewed
+345	width	horizontal size across	lo	ຄວາມກວ້າງ	SolidCraft assets/locales/lo.json@cd69142937 Width	app UI string	CAD sense; not shop-reviewed
+346	direction	cutting direction or move direction	lo	ທິດທາງ	SolidCraft assets/locales/lo.json@cd69142937 Direction	app UI string	CAD sense; not shop-reviewed
+347	arc	part of a circle	lo	ເສັ້ນໂຄ້ງວົງມົນ (Arc)	SolidCraft assets/locales/lo.json@cd69142937 ui.arc	app UI string	CAD sense; not shop-reviewed
+375	thickness	wall or sheet thickness	lo	ຄວາມໜາ	SolidCraft assets/locales/lo.json@cd69142937 parts.dimension.thickness	app UI string	CAD sense; not shop-reviewed
+381	mirror	copy reflected about a plane	lo	ສະທ້ອນເງົາ	SolidCraft assets/locales/lo.json@cd69142937 ui.heading_mirror	app UI string	CAD sense; not shop-reviewed
+386	clockwise	rotation direction CW (G2, M3)	lo	ຕາມເຂັມໂມງ	SolidCraft assets/locales/lo.json@cd69142937 Clockwise	app UI string	CAD sense; not shop-reviewed
+388	simulation	replay of the machining to check for errors	lo	ການຈຳລອງສະຖານະການ	SolidCraft assets/locales/lo.json@cd69142937 ui.simulation	app UI string	CAD sense; not shop-reviewed
+390	gear	toothed wheel	lo	ເຟືອງ	SolidCraft assets/locales/lo.json@cd69142937 cmd.joint_gear	app UI string	CAD sense; not shop-reviewed

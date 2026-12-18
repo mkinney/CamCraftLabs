@@ -1,0 +1,119 @@
+# provenance: shop-term glossary (CamCraftLabs#593), cs terms from the SolidCraft UI catalog assets/locales/cs.json at SolidCraft commit cd69142937 (SolidCraft, MIT OR Apache-2.0, https://github.com/bherbruck/solidcraft): messages whose English string is exactly the term, read for the sense; native term and message id only; app UI strings in the CAD sense, not shop-reviewed.
+rank	term	meaning	language	native_term	source	confidence	note
+2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	cs	Plocha	SolidCraft assets/locales/cs.json@cd69142937 Face	app UI string	CAD sense; not shop-reviewed
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	cs	NASTAVENÍ	SolidCraft assets/locales/cs.json@cd69142937 ui.heading_setup	app UI string	CAD sense; not shop-reviewed
+4	stock	the raw block, bar or plate that the part is cut from	cs	POLOTOVAR	SolidCraft assets/locales/cs.json@cd69142937 STOCK	app UI string	CAD sense; not shop-reviewed
+5	body	one solid or surface object in a design (also the body of a tool holder)	cs	Těleso	SolidCraft assets/locales/cs.json@cd69142937 Body	app UI string	CAD sense; not shop-reviewed
+7	sheet	one page of an engineering drawing, or sheet metal stock	cs	List	SolidCraft assets/locales/cs.json@cd69142937 Sheet	app UI string	CAD sense; not shop-reviewed
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	cs	Odsazení	SolidCraft assets/locales/cs.json@cd69142937 constrain.offset	app UI string	CAD sense; not shop-reviewed
+13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	cs	Uložení	SolidCraft assets/locales/cs.json@cd69142937 shaft_spline.fit	app UI string	CAD sense; not shop-reviewed
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	cs	Výkres	SolidCraft assets/locales/cs.json@cd69142937 ui.drawing	app UI string	CAD sense; not shop-reviewed
+17	chain	connected sequence of edges or curves picked as one path	cs	Řetězec	SolidCraft assets/locales/cs.json@cd69142937 cmd.sketch_chain	app UI string	CAD sense; not shop-reviewed
+19	joint	relation that places components and allows motion between them; also a weld joint	cs	Spoj	SolidCraft assets/locales/cs.json@cd69142937 cmd.joint_create	app UI string	CAD sense; not shop-reviewed
+20	round	convex fillet on an outside edge; also round (circular) as an adjective	cs	Zaoblený	SolidCraft assets/locales/cs.json@cd69142937 Round	app UI string	CAD sense; not shop-reviewed
+22	orbit	view: turn the camera around the model; EDM: sideways orbiting of the electrode	cs	Otáčení	SolidCraft assets/locales/cs.json@cd69142937 navbar.orbit	app UI string	CAD sense; not shop-reviewed
+27	bar	turning: long round or hex stock fed through a lathe (also UI: toolbar)	cs	Tyč	SolidCraft assets/locales/cs.json@cd69142937 Bar	app UI string	CAD sense; not shop-reviewed
+30	construction	helper geometry not used to build the part (construction line, plane, axis)	cs	Konstrukční	SolidCraft assets/locales/cs.json@cd69142937 ui.browser_search_construction	app UI string	CAD sense; not shop-reviewed
+31	pitch	distance between neighbouring thread crests or teeth	cs	Stoupání	SolidCraft assets/locales/cs.json@cd69142937 Pitch	app UI string	CAD sense; not shop-reviewed; catalog varies; also: roztečná; Rozteč
+35	draft	small taper given to walls so a moulded or cast part releases from the mould	cs	ÚKOS	SolidCraft assets/locales/cs.json@cd69142937 ui.heading_draft	app UI string	CAD sense; not shop-reviewed
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	cs	Vrtání	SolidCraft assets/locales/cs.json@cd69142937 parts.dimension.bore	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Otvor
+51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	cs	Nálitek	SolidCraft assets/locales/cs.json@cd69142937 cmd.plastic_boss	app UI string	CAD sense; not shop-reviewed
+53	mate	constraint between two parts in an assembly	cs	Dosednutí	SolidCraft assets/locales/cs.json@cd69142937 constrain.rule_mate	app UI string	CAD sense; not shop-reviewed
+57	shell	feature that hollows a solid, leaving walls of a set thickness	cs	Skořepina	SolidCraft assets/locales/cs.json@cd69142937 ui.shell	app UI string	CAD sense; not shop-reviewed
+58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	cs	Obruba	SolidCraft assets/locales/cs.json@cd69142937 cmd.sheet_flange	app UI string	CAD sense; not shop-reviewed
+66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	cs	Zaoblení	SolidCraft assets/locales/cs.json@cd69142937 ui.fillet	app UI string	CAD sense; not shop-reviewed
+68	datum	reference feature or point that dimensions are measured from	cs	Základna	SolidCraft assets/locales/cs.json@cd69142937 Datum	app UI string	CAD sense; not shop-reviewed
+84	frame member	one structural profile in a weldment frame	cs	Prvek rámu	SolidCraft assets/locales/cs.json@cd69142937 cmd.frame_member	app UI string	CAD sense; not shop-reviewed
+86	view	one projection of the part on a drawing	cs	Pohled	SolidCraft assets/locales/cs.json@cd69142937 ui.drawing_panel.view	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Zobrazit
+88	sketch	2D drawing on a plane that features are built from	cs	Náčrt	SolidCraft assets/locales/cs.json@cd69142937 Sketch	app UI string	CAD sense; not shop-reviewed
+89	axis	straight reference line, or a machine axis	cs	Osa	SolidCraft assets/locales/cs.json@cd69142937 cmd.construct.axis	app UI string	CAD sense; not shop-reviewed
+93	profile	outline of a part or the operation that cuts along that outline	cs	Profil	SolidCraft assets/locales/cs.json@cd69142937 ui.profile	app UI string	CAD sense; not shop-reviewed
+98	plane	flat infinite reference surface	cs	Rovina	SolidCraft assets/locales/cs.json@cd69142937 cmd.construct.plane	app UI string	CAD sense; not shop-reviewed
+99	surface	zero-thickness face geometry	cs	Povrch	SolidCraft assets/locales/cs.json@cd69142937 Surface	app UI string	CAD sense; not shop-reviewed; catalog varies; also: PLOCHY
+106	origin	zero point of a coordinate system	cs	Počátek	SolidCraft assets/locales/cs.json@cd69142937 ui.origin	app UI string	CAD sense; not shop-reviewed
+107	balloon	circled item number pointing to a part	cs	Bublina	SolidCraft assets/locales/cs.json@cd69142937 Balloon	app UI string	CAD sense; not shop-reviewed
+110	rib	thin wall added to stiffen a part	cs	Žebro	SolidCraft assets/locales/cs.json@cd69142937 cmd.solid_rib	app UI string	CAD sense; not shop-reviewed
+114	material	workpiece material (steel, aluminium)	cs	Materiál	SolidCraft assets/locales/cs.json@cd69142937 Material	app UI string	CAD sense; not shop-reviewed
+115	feature	one modelling step (extrude, hole, fillet)	cs	Prvek	SolidCraft assets/locales/cs.json@cd69142937 Feature	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Nová funkce
+116	component	one part or subassembly placed in an assembly	cs	Komponenta	SolidCraft assets/locales/cs.json@cd69142937 render.pick_component	app UI string	CAD sense; not shop-reviewed
+121	flat pattern	unfolded flat shape of a sheet metal part	cs	Rozvinutý tvar	SolidCraft assets/locales/cs.json@cd69142937 Flat Pattern	app UI string	CAD sense; not shop-reviewed
+123	loft	solid blending through several profiles	cs	Šablonování	SolidCraft assets/locales/cs.json@cd69142937 ui.loft	app UI string	CAD sense; not shop-reviewed
+126	title block	box on a drawing with part name, scale, author	cs	Popisové pole	SolidCraft assets/locales/cs.json@cd69142937 Title block	app UI string	CAD sense; not shop-reviewed
+130	wall	side surface of a part, pocket or boss	cs	Stěna	SolidCraft assets/locales/cs.json@cd69142937 Wall	app UI string	CAD sense; not shop-reviewed
+131	plate	flat stock or a flat part	cs	Deska	SolidCraft assets/locales/cs.json@cd69142937 ui.plate.ribbon_label	app UI string	CAD sense; not shop-reviewed
+132	slot	narrow straight or curved groove as wide as (or a little wider than) the tool	cs	Drážka	SolidCraft assets/locales/cs.json@cd69142937 ui.slot	app UI string	CAD sense; not shop-reviewed
+137	rack	straight toothed bar meshing with a pinion	cs	Hřeben	SolidCraft assets/locales/cs.json@cd69142937 coupling.rack	app UI string	CAD sense; not shop-reviewed
+138	dimension	measured size shown on a drawing	cs	Kóta	SolidCraft assets/locales/cs.json@cd69142937 parameters.redesign.dimension	app UI string	CAD sense; not shop-reviewed
+139	section	cut through a part shown on a drawing	cs	Řez	SolidCraft assets/locales/cs.json@cd69142937 Section	app UI string	CAD sense; not shop-reviewed
+140	thread	helical ridge of a screw or the cut that makes it	cs	Závit	SolidCraft assets/locales/cs.json@cd69142937 ui.hardware_thread	app UI string	CAD sense; not shop-reviewed
+141	outline	outer boundary curve of a shape	cs	Obrys	SolidCraft assets/locales/cs.json@cd69142937 Outline	app UI string	CAD sense; not shop-reviewed
+145	hatch	pattern of lines filling a cut area	cs	Šrafování	SolidCraft assets/locales/cs.json@cd69142937 cmd.drawing.hatch	app UI string	CAD sense; not shop-reviewed
+151	solid	closed volume body	cs	Těleso	SolidCraft assets/locales/cs.json@cd69142937 navbar.filters_solid	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Plná
+153	mesh	surface made of triangles (STL)	cs	Síť	SolidCraft assets/locales/cs.json@cd69142937 Mesh	app UI string	CAD sense; not shop-reviewed
+156	pattern	copies of a feature placed in a row or circle	cs	Pole	SolidCraft assets/locales/cs.json@cd69142937 Pattern	app UI string	CAD sense; not shop-reviewed
+158	chamfer	small angled cut that replaces a sharp edge	cs	Zkosení	SolidCraft assets/locales/cs.json@cd69142937 ui.chamfer	app UI string	CAD sense; not shop-reviewed
+159	weld	joint made by fusing metal, or weldment features	cs	Svar	SolidCraft assets/locales/cs.json@cd69142937 cmd.drawing.weld	app UI string	CAD sense; not shop-reviewed
+161	tangent	touching smoothly without a corner	cs	Tečnost	SolidCraft assets/locales/cs.json@cd69142937 Tangent	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Tečné; Tečna
+167	limits	maximum travel of the machine axes	cs	Meze	SolidCraft assets/locales/cs.json@cd69142937 Limits	app UI string	CAD sense; not shop-reviewed
+168	bend	curved fold in sheet metal	cs	Ohyb	SolidCraft assets/locales/cs.json@cd69142937 Bend	app UI string	CAD sense; not shop-reviewed
+172	assembly	design made of several placed parts	cs	Sestava	SolidCraft assets/locales/cs.json@cd69142937 Assembly	app UI string	CAD sense; not shop-reviewed
+193	sweep	move a profile along a path to make a solid	cs	Tažení	SolidCraft assets/locales/cs.json@cd69142937 ui.sweep	app UI string	CAD sense; not shop-reviewed
+194	extrude	sweep a sketch profile straight to make a solid	cs	Vysunutí	SolidCraft assets/locales/cs.json@cd69142937 ui.extrude	app UI string	CAD sense; not shop-reviewed
+196	teeth	cutting edges of a tool, or the teeth of a gear	cs	Zuby	SolidCraft assets/locales/cs.json@cd69142937 shaft_spline.show_teeth	app UI string	CAD sense; not shop-reviewed
+197	hub	central boss of a wheel or gear mounted on a shaft	cs	Náboj	SolidCraft assets/locales/cs.json@cd69142937 shaft_spline.hub	app UI string	CAD sense; not shop-reviewed
+198	shaft	rotating cylindrical machine element	cs	Hřídel	SolidCraft assets/locales/cs.json@cd69142937 shaft_spline.make_shaft	app UI string	CAD sense; not shop-reviewed
+200	trim	cut curves or surfaces back to an intersection	cs	Oříznout	SolidCraft assets/locales/cs.json@cd69142937 ui.trim	app UI string	CAD sense; not shop-reviewed
+202	construction line	helper line not used to build geometry	cs	Konstrukční přímka	SolidCraft assets/locales/cs.json@cd69142937 cmd.sketch.construction_line	app UI string	CAD sense; not shop-reviewed
+204	sheet metal	parts made by bending flat sheet	cs	Plech	SolidCraft assets/locales/cs.json@cd69142937 Sheet Metal	app UI string	CAD sense; not shop-reviewed
+205	groove	narrow recess cut around or into a part	cs	Drážka	SolidCraft assets/locales/cs.json@cd69142937 Groove	app UI string	CAD sense; not shop-reviewed
+213	gusset	triangular stiffening plate in a corner	cs	Výztuha	SolidCraft assets/locales/cs.json@cd69142937 cmd.frame.gusset	app UI string	CAD sense; not shop-reviewed
+214	leader	line from a note to the feature it describes	cs	Odkazová čára	SolidCraft assets/locales/cs.json@cd69142937 Leader	app UI string	CAD sense; not shop-reviewed
+230	centerline	chain line marking an axis of symmetry	cs	Osa	SolidCraft assets/locales/cs.json@cd69142937 ui.centerline	app UI string	CAD sense; not shop-reviewed
+239	constrain	add a fixed relation to sketch geometry	cs	VAZBY	SolidCraft assets/locales/cs.json@cd69142937 CONSTRAIN	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Zavazbit
+242	pipe	tubular routed body	cs	Roura	SolidCraft assets/locales/cs.json@cd69142937 ui.pipe	app UI string	CAD sense; not shop-reviewed
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	cs	Válcové zahloubení	SolidCraft assets/locales/cs.json@cd69142937 ui.counterbore	app UI string	CAD sense; not shop-reviewed
+253	silhouette	outline of the part seen from the tool axis	cs	Silueta	SolidCraft assets/locales/cs.json@cd69142937 cmd.inspect_silhouette	app UI string	CAD sense; not shop-reviewed
+255	center mark	cross marking the centre of a circle on a drawing	cs	Středová značka	SolidCraft assets/locales/cs.json@cd69142937 Center Mark	app UI string	CAD sense; not shop-reviewed
+256	corner relief	extra material removed at inside corners for clearance	cs	Rohový výštip	SolidCraft assets/locales/cs.json@cd69142937 Corner Relief	app UI string	CAD sense; not shop-reviewed
+258	revolve	turn a sketch profile around an axis to make a solid	cs	Rotace	SolidCraft assets/locales/cs.json@cd69142937 ui.revolve	app UI string	CAD sense; not shop-reviewed
+276	fully constrained	sketch whose geometry has no freedom left	cs	plně určený	SolidCraft assets/locales/cs.json@cd69142937 sketch.status_fully_constrained	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Plně zavazbeno
+283	minor diameter	smallest diameter of a thread	cs	Vnitřní průměr	SolidCraft assets/locales/cs.json@cd69142937 shaft_spline.minor_diameter	app UI string	CAD sense; not shop-reviewed
+285	roughness	measure of fine surface texture (Ra)	cs	Drsnost	SolidCraft assets/locales/cs.json@cd69142937 appearance.roughness	app UI string	CAD sense; not shop-reviewed
+292	pinion	the smaller gear of a pair	cs	Pastorek	SolidCraft assets/locales/cs.json@cd69142937 coupling.pinion	app UI string	CAD sense; not shop-reviewed
+293	section view	view of the part cut by a plane	cs	Pohled v řezu	SolidCraft assets/locales/cs.json@cd69142937 Section View	app UI string	CAD sense; not shop-reviewed
+294	unfold	lay a bent sheet metal part flat	cs	Rozvinout	SolidCraft assets/locales/cs.json@cd69142937 Unfold	app UI string	CAD sense; not shop-reviewed
+296	bend radius	inside radius of a sheet metal bend	cs	Poloměr ohybu	SolidCraft assets/locales/cs.json@cd69142937 Bend Radius	app UI string	CAD sense; not shop-reviewed
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	cs	Kuželové zahloubení	SolidCraft assets/locales/cs.json@cd69142937 ui.countersink	app UI string	CAD sense; not shop-reviewed
+301	interference	two parts occupying the same space	cs	Kontrola kolizí	SolidCraft assets/locales/cs.json@cd69142937 cmd.inspect_interference	app UI string	CAD sense; not shop-reviewed; catalog varies; also: KOLIZE
+302	major diameter	largest diameter of a thread	cs	Vnější průměr	SolidCraft assets/locales/cs.json@cd69142937 shaft_spline.major_diameter	app UI string	CAD sense; not shop-reviewed
+304	overall length	total length of a tool	cs	Celková délka	SolidCraft assets/locales/cs.json@cd69142937 Overall length	app UI string	CAD sense; not shop-reviewed
+312	midsurface	surface halfway through a thin part	cs	Střednicová plocha	SolidCraft assets/locales/cs.json@cd69142937 cmd.surface_midsurface	app UI string	CAD sense; not shop-reviewed
+316	thicken	give a surface a thickness to make a solid	cs	Zesílení	SolidCraft assets/locales/cs.json@cd69142937 cmd.surface_thicken	app UI string	CAD sense; not shop-reviewed
+319	bounding box	smallest box around the part	cs	Ohraničující kvádr	SolidCraft assets/locales/cs.json@cd69142937 Bounding box	app UI string	CAD sense; not shop-reviewed
+322	tip angle	angle of a drill or engraving point	cs	Úhel špičky	SolidCraft assets/locales/cs.json@cd69142937 ui.tip_angle	app UI string	CAD sense; not shop-reviewed
+323	edge	curve where two faces meet	cs	Hrana	SolidCraft assets/locales/cs.json@cd69142937 Edge	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Okraj
+325	hole	round hole feature, plain or threaded	cs	Díra	SolidCraft assets/locales/cs.json@cd69142937 ui.hole	app UI string	CAD sense; not shop-reviewed
+326	bill of materials	parts list of an assembly	cs	Kusovník	SolidCraft assets/locales/cs.json@cd69142937 cmd.assembly_bom	app UI string	CAD sense; not shop-reviewed
+333	offset plane	plane parallel to another at a distance	cs	Odsazená rovina	SolidCraft assets/locales/cs.json@cd69142937 ui.offset_plane	app UI string	CAD sense; not shop-reviewed
+338	third angle	projection method used mainly in North America	cs	Americké	SolidCraft assets/locales/cs.json@cd69142937 ui.third_angle	app UI string	CAD sense; not shop-reviewed
+339	angle	angle between lines or faces	cs	Úhel	SolidCraft assets/locales/cs.json@cd69142937 constrain.angle	app UI string	CAD sense; not shop-reviewed
+340	radius	half the diameter	cs	Poloměr	SolidCraft assets/locales/cs.json@cd69142937 Radius	app UI string	CAD sense; not shop-reviewed
+341	length	longest size	cs	Délka	SolidCraft assets/locales/cs.json@cd69142937 Length	app UI string	CAD sense; not shop-reviewed
+342	height	vertical size	cs	Výška	SolidCraft assets/locales/cs.json@cd69142937 Height	app UI string	CAD sense; not shop-reviewed
+343	depth	how deep a cut or feature goes	cs	Hloubka	SolidCraft assets/locales/cs.json@cd69142937 ui.depth	app UI string	CAD sense; not shop-reviewed
+344	diameter	width of a circle through its centre	cs	Průměr	SolidCraft assets/locales/cs.json@cd69142937 Diameter	app UI string	CAD sense; not shop-reviewed
+345	width	horizontal size across	cs	Šířka	SolidCraft assets/locales/cs.json@cd69142937 Width	app UI string	CAD sense; not shop-reviewed
+346	direction	cutting direction or move direction	cs	Směr	SolidCraft assets/locales/cs.json@cd69142937 Direction	app UI string	CAD sense; not shop-reviewed
+347	arc	part of a circle	cs	Oblouk	SolidCraft assets/locales/cs.json@cd69142937 ui.arc	app UI string	CAD sense; not shop-reviewed
+353	detail view	enlarged view of a small area	cs	Detailní pohled	SolidCraft assets/locales/cs.json@cd69142937 Detail View	app UI string	CAD sense; not shop-reviewed
+356	feature control frame	box holding a geometric tolerance	cs	GD&T	SolidCraft assets/locales/cs.json@cd69142937 cmd.drawing.gdt	app UI string	CAD sense; not shop-reviewed
+359	first angle	projection method used mainly in Europe	cs	Evropské	SolidCraft assets/locales/cs.json@cd69142937 ui.first_angle	app UI string	CAD sense; not shop-reviewed
+365	outside diameter	outer diameter of a turned part	cs	Vnější průměr	SolidCraft assets/locales/cs.json@cd69142937 shaft_spline.hub_diameter	app UI string	CAD sense; not shop-reviewed
+375	thickness	wall or sheet thickness	cs	Tloušťka	SolidCraft assets/locales/cs.json@cd69142937 parts.dimension.thickness	app UI string	CAD sense; not shop-reviewed
+381	mirror	copy reflected about a plane	cs	Zrcadlit	SolidCraft assets/locales/cs.json@cd69142937 ui.mirror	app UI string	CAD sense; not shop-reviewed
+384	steel	iron-carbon alloy	cs	Ocel	SolidCraft assets/locales/cs.json@cd69142937 Steel	app UI string	CAD sense; not shop-reviewed
+385	inch	inch units (G20)	cs	Palcová	SolidCraft assets/locales/cs.json@cd69142937 parts.system.inch	app UI string	CAD sense; not shop-reviewed
+386	clockwise	rotation direction CW (G2, M3)	cs	Ve směru hodinových ručiček	SolidCraft assets/locales/cs.json@cd69142937 Clockwise	app UI string	CAD sense; not shop-reviewed
+388	simulation	replay of the machining to check for errors	cs	Simulace	SolidCraft assets/locales/cs.json@cd69142937 ui.simulation	app UI string	CAD sense; not shop-reviewed
+390	gear	toothed wheel	cs	Ozubený převod	SolidCraft assets/locales/cs.json@cd69142937 cmd.joint_gear	app UI string	CAD sense; not shop-reviewed
+393	metric	millimetre units (G21)	cs	Metrická	SolidCraft assets/locales/cs.json@cd69142937 parts.system.metric	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Metrické

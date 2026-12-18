@@ -1,0 +1,92 @@
+# provenance: shop-term glossary (CamCraftLabs#593), hr terms from the SolidCraft UI catalog assets/locales/hr.json at SolidCraft commit cd69142937 (SolidCraft, MIT OR Apache-2.0, https://github.com/bherbruck/solidcraft): messages whose English string is exactly the term, read for the sense; native term and message id only; app UI strings in the CAD sense, not shop-reviewed.
+rank	term	meaning	language	native_term	source	confidence	note
+2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	hr	Lice	SolidCraft assets/locales/hr.json@cd69142937 Face	app UI string	CAD sense; not shop-reviewed
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	hr	POSTAVKA	SolidCraft assets/locales/hr.json@cd69142937 ui.heading_setup	app UI string	CAD sense; not shop-reviewed
+5	body	one solid or surface object in a design (also the body of a tool holder)	hr	Tijelo	SolidCraft assets/locales/hr.json@cd69142937 Body	app UI string	CAD sense; not shop-reviewed
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	hr	Odmak	SolidCraft assets/locales/hr.json@cd69142937 ui.details_offset	app UI string	CAD sense; not shop-reviewed
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	hr	Crtež	SolidCraft assets/locales/hr.json@cd69142937 ui.drawing	app UI string	CAD sense; not shop-reviewed
+17	chain	connected sequence of edges or curves picked as one path	hr	Lanac	SolidCraft assets/locales/hr.json@cd69142937 cmd.sketch_chain	app UI string	CAD sense; not shop-reviewed
+19	joint	relation that places components and allows motion between them; also a weld joint	hr	Spoj	SolidCraft assets/locales/hr.json@cd69142937 cmd.joint_create	app UI string	CAD sense; not shop-reviewed
+20	round	convex fillet on an outside edge; also round (circular) as an adjective	hr	Okruglo	SolidCraft assets/locales/hr.json@cd69142937 Round	app UI string	CAD sense; not shop-reviewed
+22	orbit	view: turn the camera around the model; EDM: sideways orbiting of the electrode	hr	Orbitiranje	SolidCraft assets/locales/hr.json@cd69142937 navbar.orbit	app UI string	CAD sense; not shop-reviewed
+27	bar	turning: long round or hex stock fed through a lathe (also UI: toolbar)	hr	Šipka	SolidCraft assets/locales/hr.json@cd69142937 Bar	app UI string	CAD sense; not shop-reviewed
+30	construction	helper geometry not used to build the part (construction line, plane, axis)	hr	Pomoćna	SolidCraft assets/locales/hr.json@cd69142937 ui.construction	app UI string	CAD sense; not shop-reviewed
+31	pitch	distance between neighbouring thread crests or teeth	hr	Korak	SolidCraft assets/locales/hr.json@cd69142937 Pitch	app UI string	CAD sense; not shop-reviewed
+35	draft	small taper given to walls so a moulded or cast part releases from the mould	hr	NAGIB	SolidCraft assets/locales/hr.json@cd69142937 ui.heading_draft	app UI string	CAD sense; not shop-reviewed
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	hr	Provrt	SolidCraft assets/locales/hr.json@cd69142937 parts.dimension.bore	app UI string	CAD sense; not shop-reviewed
+51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	hr	Ispust	SolidCraft assets/locales/hr.json@cd69142937 cmd.plastic_boss	app UI string	CAD sense; not shop-reviewed
+57	shell	feature that hollows a solid, leaving walls of a set thickness	hr	Ljuska	SolidCraft assets/locales/hr.json@cd69142937 ui.shell	app UI string	CAD sense; not shop-reviewed
+58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	hr	Prirubnica	SolidCraft assets/locales/hr.json@cd69142937 cmd.sheet_flange	app UI string	CAD sense; not shop-reviewed
+66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	hr	Zaobljenje	SolidCraft assets/locales/hr.json@cd69142937 ui.fillet	app UI string	CAD sense; not shop-reviewed
+84	frame member	one structural profile in a weldment frame	hr	Konstrukcijski profil	SolidCraft assets/locales/hr.json@cd69142937 cmd.frame_member	app UI string	CAD sense; not shop-reviewed
+86	view	one projection of the part on a drawing	hr	PRIKAZ	SolidCraft assets/locales/hr.json@cd69142937 VIEW	app UI string	CAD sense; not shop-reviewed
+88	sketch	2D drawing on a plane that features are built from	hr	Skica	SolidCraft assets/locales/hr.json@cd69142937 prefs.structure.sketch	app UI string	CAD sense; not shop-reviewed
+89	axis	straight reference line, or a machine axis	hr	Os	SolidCraft assets/locales/hr.json@cd69142937 ui.axis	app UI string	CAD sense; not shop-reviewed
+93	profile	outline of a part or the operation that cuts along that outline	hr	Profil	SolidCraft assets/locales/hr.json@cd69142937 ui.profile	app UI string	CAD sense; not shop-reviewed
+98	plane	flat infinite reference surface	hr	Ravnina	SolidCraft assets/locales/hr.json@cd69142937 ui.details_plane	app UI string	CAD sense; not shop-reviewed
+99	surface	zero-thickness face geometry	hr	Ploha	SolidCraft assets/locales/hr.json@cd69142937 Surface	app UI string	CAD sense; not shop-reviewed
+106	origin	zero point of a coordinate system	hr	Ishodište	SolidCraft assets/locales/hr.json@cd69142937 ui.origin	app UI string	CAD sense; not shop-reviewed
+110	rib	thin wall added to stiffen a part	hr	Rebro	SolidCraft assets/locales/hr.json@cd69142937 cmd.solid_rib	app UI string	CAD sense; not shop-reviewed
+114	material	workpiece material (steel, aluminium)	hr	Materijal	SolidCraft assets/locales/hr.json@cd69142937 Material	app UI string	CAD sense; not shop-reviewed
+115	feature	one modelling step (extrude, hole, fillet)	hr	Značajka	SolidCraft assets/locales/hr.json@cd69142937 Feature	app UI string	CAD sense; not shop-reviewed
+116	component	one part or subassembly placed in an assembly	hr	Komponenta	SolidCraft assets/locales/hr.json@cd69142937 render.pick_component	app UI string	CAD sense; not shop-reviewed
+121	flat pattern	unfolded flat shape of a sheet metal part	hr	Razvijeni oblik	SolidCraft assets/locales/hr.json@cd69142937 Flat Pattern	app UI string	CAD sense; not shop-reviewed
+123	loft	solid blending through several profiles	hr	Prijelaz	SolidCraft assets/locales/hr.json@cd69142937 ui.loft	app UI string	CAD sense; not shop-reviewed
+130	wall	side surface of a part, pocket or boss	hr	Stijenka	SolidCraft assets/locales/hr.json@cd69142937 Wall	app UI string	CAD sense; not shop-reviewed
+132	slot	narrow straight or curved groove as wide as (or a little wider than) the tool	hr	Utor	SolidCraft assets/locales/hr.json@cd69142937 ui.slot	app UI string	CAD sense; not shop-reviewed
+137	rack	straight toothed bar meshing with a pinion	hr	Zupčasta letva	SolidCraft assets/locales/hr.json@cd69142937 coupling.rack	app UI string	CAD sense; not shop-reviewed
+138	dimension	measured size shown on a drawing	hr	Kota	SolidCraft assets/locales/hr.json@cd69142937 ui.dimension	app UI string	CAD sense; not shop-reviewed
+139	section	cut through a part shown on a drawing	hr	Presjek	SolidCraft assets/locales/hr.json@cd69142937 Section	app UI string	CAD sense; not shop-reviewed
+140	thread	helical ridge of a screw or the cut that makes it	hr	Navoj	SolidCraft assets/locales/hr.json@cd69142937 ui.thread	app UI string	CAD sense; not shop-reviewed
+145	hatch	pattern of lines filling a cut area	hr	Šrafura	SolidCraft assets/locales/hr.json@cd69142937 ui.hatch	app UI string	CAD sense; not shop-reviewed
+151	solid	closed volume body	hr	puno	SolidCraft assets/locales/hr.json@cd69142937 solid	app UI string	CAD sense; not shop-reviewed; catalog varies; also: TIJELO
+153	mesh	surface made of triangles (STL)	hr	MREŽA	SolidCraft assets/locales/hr.json@cd69142937 ui.heading_mesh	app UI string	CAD sense; not shop-reviewed
+156	pattern	copies of a feature placed in a row or circle	hr	Niz	SolidCraft assets/locales/hr.json@cd69142937 Pattern	app UI string	CAD sense; not shop-reviewed
+158	chamfer	small angled cut that replaces a sharp edge	hr	Skošenje	SolidCraft assets/locales/hr.json@cd69142937 ui.chamfer	app UI string	CAD sense; not shop-reviewed
+161	tangent	touching smoothly without a corner	hr	Tangentno	SolidCraft assets/locales/hr.json@cd69142937 Tangent	app UI string	CAD sense; not shop-reviewed
+167	limits	maximum travel of the machine axes	hr	Granice	SolidCraft assets/locales/hr.json@cd69142937 Limits	app UI string	CAD sense; not shop-reviewed
+168	bend	curved fold in sheet metal	hr	Savijanje	SolidCraft assets/locales/hr.json@cd69142937 Bend	app UI string	CAD sense; not shop-reviewed
+192	tolerance	allowed deviation of the computed path or of a dimension	hr	Tolerancija	SolidCraft assets/locales/hr.json@cd69142937 Tolerance	app UI string	CAD sense; not shop-reviewed
+193	sweep	move a profile along a path to make a solid	hr	Povlačenje	SolidCraft assets/locales/hr.json@cd69142937 ui.sweep	app UI string	CAD sense; not shop-reviewed
+194	extrude	sweep a sketch profile straight to make a solid	hr	Ekstrudiraj	SolidCraft assets/locales/hr.json@cd69142937 ui.extrude	app UI string	CAD sense; not shop-reviewed
+200	trim	cut curves or surfaces back to an intersection	hr	ODSIJECANJE	SolidCraft assets/locales/hr.json@cd69142937 TRIM	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Odsijeci
+202	construction line	helper line not used to build geometry	hr	Pomoćni pravac	SolidCraft assets/locales/hr.json@cd69142937 cmd.sketch.construction_line	app UI string	CAD sense; not shop-reviewed
+204	sheet metal	parts made by bending flat sheet	hr	Lim	SolidCraft assets/locales/hr.json@cd69142937 ui.tab_sheet_metal	app UI string	CAD sense; not shop-reviewed
+230	centerline	chain line marking an axis of symmetry	hr	Središnja linija	SolidCraft assets/locales/hr.json@cd69142937 ui.centerline	app UI string	CAD sense; not shop-reviewed
+239	constrain	add a fixed relation to sketch geometry	hr	OGRANIČI	SolidCraft assets/locales/hr.json@cd69142937 CONSTRAIN	app UI string	CAD sense; not shop-reviewed
+242	pipe	tubular routed body	hr	Cijev	SolidCraft assets/locales/hr.json@cd69142937 ui.pipe	app UI string	CAD sense; not shop-reviewed
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	hr	Cilindrično upuštenje	SolidCraft assets/locales/hr.json@cd69142937 ui.counterbore	app UI string	CAD sense; not shop-reviewed
+253	silhouette	outline of the part seen from the tool axis	hr	Silueta	SolidCraft assets/locales/hr.json@cd69142937 cmd.inspect_silhouette	app UI string	CAD sense; not shop-reviewed
+256	corner relief	extra material removed at inside corners for clearance	hr	Rasterećenje kuta	SolidCraft assets/locales/hr.json@cd69142937 Corner Relief	app UI string	CAD sense; not shop-reviewed
+258	revolve	turn a sketch profile around an axis to make a solid	hr	Rotiraj	SolidCraft assets/locales/hr.json@cd69142937 ui.revolve	app UI string	CAD sense; not shop-reviewed
+276	fully constrained	sketch whose geometry has no freedom left	hr	potpuno ograničeno	SolidCraft assets/locales/hr.json@cd69142937 sketch.status_fully_constrained	app UI string	CAD sense; not shop-reviewed
+285	roughness	measure of fine surface texture (Ra)	hr	Hrapavost	SolidCraft assets/locales/hr.json@cd69142937 appearance.roughness	app UI string	CAD sense; not shop-reviewed
+292	pinion	the smaller gear of a pair	hr	Mali zupčanik	SolidCraft assets/locales/hr.json@cd69142937 coupling.pinion	app UI string	CAD sense; not shop-reviewed
+294	unfold	lay a bent sheet metal part flat	hr	Razvij	SolidCraft assets/locales/hr.json@cd69142937 cmd.sheet_unfold	app UI string	CAD sense; not shop-reviewed
+296	bend radius	inside radius of a sheet metal bend	hr	Polumjer savijanja	SolidCraft assets/locales/hr.json@cd69142937 Bend Radius	app UI string	CAD sense; not shop-reviewed
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	hr	Konusno upuštenje	SolidCraft assets/locales/hr.json@cd69142937 ui.countersink	app UI string	CAD sense; not shop-reviewed
+301	interference	two parts occupying the same space	hr	Preklapanje	SolidCraft assets/locales/hr.json@cd69142937 cmd.inspect_interference	app UI string	CAD sense; not shop-reviewed
+304	overall length	total length of a tool	hr	Ukupna duljina	SolidCraft assets/locales/hr.json@cd69142937 Overall length	app UI string	CAD sense; not shop-reviewed
+316	thicken	give a surface a thickness to make a solid	hr	Podebljaj	SolidCraft assets/locales/hr.json@cd69142937 cmd.surface_thicken	app UI string	CAD sense; not shop-reviewed
+319	bounding box	smallest box around the part	hr	Granični okvir	SolidCraft assets/locales/hr.json@cd69142937 Bounding box	app UI string	CAD sense; not shop-reviewed
+322	tip angle	angle of a drill or engraving point	hr	Kut vrha	SolidCraft assets/locales/hr.json@cd69142937 ui.tip_angle	app UI string	CAD sense; not shop-reviewed
+323	edge	curve where two faces meet	hr	Brid	SolidCraft assets/locales/hr.json@cd69142937 Edge	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Rub
+325	hole	round hole feature, plain or threaded	hr	Provrt	SolidCraft assets/locales/hr.json@cd69142937 ui.hole	app UI string	CAD sense; not shop-reviewed
+326	bill of materials	parts list of an assembly	hr	Sastavnica	SolidCraft assets/locales/hr.json@cd69142937 cmd.assembly_bom	app UI string	CAD sense; not shop-reviewed
+333	offset plane	plane parallel to another at a distance	hr	Odmaknuta ravnina	SolidCraft assets/locales/hr.json@cd69142937 ui.offset_plane	app UI string	CAD sense; not shop-reviewed
+339	angle	angle between lines or faces	hr	Kut	SolidCraft assets/locales/hr.json@cd69142937 ui.angle	app UI string	CAD sense; not shop-reviewed
+340	radius	half the diameter	hr	Polumjer	SolidCraft assets/locales/hr.json@cd69142937 Radius	app UI string	CAD sense; not shop-reviewed
+341	length	longest size	hr	Duljina	SolidCraft assets/locales/hr.json@cd69142937 Length	app UI string	CAD sense; not shop-reviewed
+342	height	vertical size	hr	Visina	SolidCraft assets/locales/hr.json@cd69142937 Height	app UI string	CAD sense; not shop-reviewed
+343	depth	how deep a cut or feature goes	hr	Dubina	SolidCraft assets/locales/hr.json@cd69142937 ui.depth	app UI string	CAD sense; not shop-reviewed
+344	diameter	width of a circle through its centre	hr	Promjer	SolidCraft assets/locales/hr.json@cd69142937 Diameter	app UI string	CAD sense; not shop-reviewed
+345	width	horizontal size across	hr	Širina	SolidCraft assets/locales/hr.json@cd69142937 Width	app UI string	CAD sense; not shop-reviewed
+346	direction	cutting direction or move direction	hr	Smjer	SolidCraft assets/locales/hr.json@cd69142937 Direction	app UI string	CAD sense; not shop-reviewed
+347	arc	part of a circle	hr	Luk	SolidCraft assets/locales/hr.json@cd69142937 ui.arc	app UI string	CAD sense; not shop-reviewed
+375	thickness	wall or sheet thickness	hr	Debljina	SolidCraft assets/locales/hr.json@cd69142937 parts.dimension.thickness	app UI string	CAD sense; not shop-reviewed
+381	mirror	copy reflected about a plane	hr	Zrcali	SolidCraft assets/locales/hr.json@cd69142937 ui.mirror	app UI string	CAD sense; not shop-reviewed
+385	inch	inch units (G20)	hr	Inčni	SolidCraft assets/locales/hr.json@cd69142937 parts.system.inch	app UI string	CAD sense; not shop-reviewed
+386	clockwise	rotation direction CW (G2, M3)	hr	U smjeru kazaljke na satu	SolidCraft assets/locales/hr.json@cd69142937 Clockwise	app UI string	CAD sense; not shop-reviewed
+388	simulation	replay of the machining to check for errors	hr	Simulacija	SolidCraft assets/locales/hr.json@cd69142937 ui.simulation	app UI string	CAD sense; not shop-reviewed
+390	gear	toothed wheel	hr	Zupčanik	SolidCraft assets/locales/hr.json@cd69142937 cmd.joint_gear	app UI string	CAD sense; not shop-reviewed
+393	metric	millimetre units (G21)	hr	Metrički	SolidCraft assets/locales/hr.json@cd69142937 parts.system.metric	app UI string	CAD sense; not shop-reviewed

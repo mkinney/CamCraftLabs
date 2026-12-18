@@ -22,7 +22,8 @@ decide; this list is a reference for them.
 | `terms-more.tsv` | ranks 301 and below (no termbase pass yet) |
 | `<lang>.tsv` | one file per target language (23 files): term, meaning, language, native term, source, confidence, note |
 | `reviewed-entries.tsv` | the IATE and TERMIUM entries we read and accepted as the shop sense of a term (ids only) |
-| `<lang>-solidcraft.tsv` | the native term the SolidCraft catalog uses for a term, one row per term found (ja, zh-CN, ar, de, ko); same columns as `<lang>.tsv` |
+| `<lang>-solidcraft.tsv` | the native term the SolidCraft catalog uses for a term, one row per term found; same columns as `<lang>.tsv`. ja, zh-CN, ar, de, ko: reviewed picks (`high`/`medium`). 31 catalogs (bg bs ca cs da es eu fi fr gl he hr hu id it ka lo lv ms nl no pl pt ro ru sr sv tr uk vi zh-CN): exact UI strings (`app UI string`, see below) |
+| `<lang>-review.tsv` | a native speaker's review of the terms (ro): the term shown, the verdict, the reviewer's term, a status and the reviewer's full note |
 | `zh-CN-camcraft.tsv` | the same for CamCraft's `assets/i18n/zh-CN.toml` |
 | `<lang>-books.tsv` | the book pass: native terms read in technical dictionaries, native shop books, machine manuals and the EU Machinery Regulation, one row per native term and source, with the page; same columns as `<lang>.tsv` |
 | `book-sources.tsv` | the books, dictionaries, manuals and regulation that the book files cite: id, kind, language, citation |
@@ -32,14 +33,21 @@ Target languages: de fr es ro sv da no nl hi ja zh-CN tr ar it pt pl cs ru uk ko
 All files are tab-separated, UTF-8. Lines that start with `#` are comments (the first line of each
 file says where it comes from).
 
+## Which source comes first
+
+Book rows (`<lang>-books.tsv`) come before the app strings of a catalog. An `app UI string` row says
+only that SolidCraft's UI shows this word for this exact English label; its note says
+`same as book` or `differs from book: ...` where the language has book rows. Where a native review
+exists (`<lang>-review.tsv`), read it before all of them.
+
 ## How a translator uses it
 
 1. Before you translate a string, look for its shop words in `terms.tsv` (search the term or its
    plural). The `meaning` column says which sense the projects mean; the `example` column shows a
    real string.
-2. Open your language file and find the same rank. For ja, zh-CN, ar, de and ko also open the
-   catalog files (`<lang>-solidcraft.tsv`, and `zh-CN-camcraft.tsv`): they list only the terms the
-   catalog uses in the shop sense, so a missing rank there means no catalog row. For de, fr, es,
+2. Open your language file and find the same rank. Also open the catalog files
+   (`<lang>-solidcraft.tsv`, and `zh-CN-camcraft.tsv`) where your language has one: they list only
+   the terms the catalog uses in the glossary sense, so a missing rank there means no catalog row. For de, fr, es,
    ro, sv, nl, ja and zh-CN also open `<lang>-books.tsv` (and `<lang>-books-2.tsv` for ranks
    151-300 where it exists): the words that books, dictionaries and manuals use, with the page.
    Use the `native_term` when its confidence is
@@ -98,6 +106,7 @@ For the catalog files (`<lang>-solidcraft.tsv`, `zh-CN-camcraft.tsv`):
 
 | Value | Meaning |
 |---|---|
+| `app UI string` | a SolidCraft message whose English string is exactly the term (a label such as `Chamfer` or `Bend Radius`), read for the sense: messages in another sense are left out (render settings, camera moves, clipboard *cut*, view *fit*, assembly *insert*, ...; listed in `solidcraft_ui_fill.py`). The note says `CAD sense; not shop-reviewed`: it is the word the app shows, in the CAD sense, not a word a shop has checked |
 | `high` | the catalog uses one word for the term, in the shop sense, in at least two messages |
 | `medium` | the catalog uses several words for the same sense (the most common one is given, the others in the note: `catalog varies; also: ...`), or only one message shows the term (`one message`), or the catalog is partial (`partial catalog`: SolidCraft's de and ko) |
 
@@ -109,6 +118,25 @@ Confidence is about the source, not about a native check. A `high` cell still ne
 speaker's look: a termbase entry can carry an older or a regional term. Where we saw a clearly
 wrong term for one language in an accepted entry (for example a body-part word for a vise jaw), that
 language was left out of the entry (`-xx` in `reviewed-entries.tsv`).
+
+## Native review and `keep-english`
+
+`<lang>-review.tsv` records a native speaker's verdict on each term shown to them. Romanian: 50 terms,
+reviewed by a native Romanian machinist reviewer (returned 2026-12-17). Columns: the term shown (from
+the book pass; empty where no book had one), the reviewer's verdict as given, the reviewer's own term,
+a status and the reviewer's note in full.
+
+| Status | Meaning |
+|---|---|
+| `confirmed` | the reviewer marked the term shown as correct |
+| `reviewer-term` | the reviewer gave their own term (verdict "OK - but I'd say it differently" or "Wrong - see my term") |
+| `see-note` | the reviewer disagreed and explained in the note instead of giving one term |
+| `unsure` | the reviewer was not sure; their term, if any, is in `reviewer_term` |
+| `keep-english` | the shops keep the English term; the reviewer's own term, if any, stays in `reviewer_term` |
+
+`keep-english` is also a confidence value in `<lang>.tsv`: the native term is the English term itself,
+and the source reads `native review <date>`. Romanian shops usually adopt the English technical term
+for these: setup, post, offset, chain, block, lead, work offset, pocket, boss.
 
 ## Sources and attribution
 
@@ -131,6 +159,10 @@ language was left out of the entry (`-xx` in `reviewed-entries.tsv`).
   partial. Source column: `SolidCraft <catalog file>@<short sha> <message id>`, the id being the
   JSON key of one message whose English source (`en.json`) uses the term and whose translation
   contains the native term.
+- **SolidCraft's other catalogs** (`assets/locales/*.json` at SolidCraft commit cd69142937; `nb` is filed
+  as `no`, `pt-BR` as `pt`). SolidCraft is licensed MIT OR Apache-2.0
+  (https://github.com/bherbruck/solidcraft). Attribution: *UI terms from SolidCraft, © SolidCraft
+  contributors, MIT OR Apache-2.0*. Only the native word and the message id are recorded.
 - **CamCraft's catalog** `assets/i18n/zh-CN.toml` at `upstream/main`, its entries and the
   translator's term list in the header. Source column: `CamCraft assets/i18n/zh-CN.toml@<short sha>
   line <n>` or `term list (lines 8-9)`.
@@ -173,6 +205,12 @@ The scripts are in `scripts/glossary/` (Python 3, standard library only, run wit
 7. `catalog_fill.py`: checks each reviewed pick against the catalog (the message exists, its
    English uses the term, its translation contains the native term), drops the picks in another
    sense (listed in the script), sets the confidence and writes the catalog files.
+8. `solidcraft_ui_fill.py`: for 31 SolidCraft catalogs, takes the messages whose English string is
+   exactly a term, leaves out the messages in another sense (listed in the script), keeps the most
+   common translation (the others go in the note), compares it with the book rows and writes
+   `<lang>-solidcraft.tsv` (for zh-CN it adds only the terms the reviewed file lacks).
+9. `native_review_fill.py`: writes `<lang>-review.tsv` from a returned review sheet and marks the
+   `keep-english` terms in `<lang>.tsv`.
 
 The counts are a guide, not an exact measure: a term is counted in every string that contains the
 word, in any sense.
@@ -189,5 +227,5 @@ word, in any sense.
 - **CAM and CAD software words** (tab, link, stepover, rest machining, waterline, loft, dogbone,
   ...) are rare in books in any language; most of the `no source found` cells are these.
 - Terms ranked 301 and below.
-- The other SolidCraft catalogs (he and vi are complete, many more are partial) are not read yet;
-  this pass took only the target languages ja, zh-CN, ar, de and ko.
+- The `app UI string` rows have had no sense review by a native speaker; only the Romanian terms
+  have a native review so far.

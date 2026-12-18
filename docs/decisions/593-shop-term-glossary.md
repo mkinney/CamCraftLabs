@@ -156,3 +156,60 @@ rows kept out of a published glossary, they are easy to drop by source id.
 pinyin only, so the characters are ours. Older dictionaries (Schlomann 1908-1922) are `low` alone.
 Climb and conventional milling: the EUROTRANS gear dictionary and Krar's Mexican edition use
 *ascendente*/*descendente* the opposite way round; both rows stay, with a warning note.
+
+**Decided (fourth source: SolidCraft UI strings, 31 catalogs).** For every SolidCraft catalog in
+`assets/locales/` at SolidCraft commit cd69142937 (bg bs ca cs da es eu fi fr gl he hr hu id it ka
+lo lv ms nb nl pl pt-BR ro ru sr sv tr uk vi zh; `nb` filed as `no`, `pt-BR` as `pt`, `zh` as zh-CN),
+`solidcraft_ui_fill.py` takes the messages whose English string is exactly a glossary term (a label
+such as `Chamfer`, `Bend Radius`), keeps the most common translation of those messages and cites one
+message id that shows it; other translations go in the note (`catalog varies; also: ...`). These
+rows go into `<lang>-solidcraft.tsv` with confidence `app UI string` and the note `CAD sense; not
+shop-reviewed`: the word the app shows, in the CAD sense, which no shop has checked. For zh-CN the
+reviewed file stays as it was and only the 35 terms it lacks are added. Book rows come first: where
+the language has book rows, the note says `same as book` or `differs from book: ...` (es 37 / 32,
+fr 47 / 18, ro 27 / 8, sv 22 / 8, nl 14 / 9). Result: 2,922 rows, 6 (eu) to 120 per language.
+SolidCraft is MIT OR Apache-2.0; the provenance line of each file names the commit and the licence,
+and the README carries the attribution line. Only the native word and the message id are recorded.
+
+**Why.** Exact-match labels are cheap to check (one key, one value) and cover 30 languages that had
+no catalog source; they are the words SolidCraft's users already see. They are not shop words, so
+they get their own confidence value below every book or termbase row rather than `medium`.
+
+**Dropped (UI strings).**
+- *The prepared working copy as it was*: it cited, for nearly a fifth of its rows, a message whose
+  translation is not the native word given (SolidCraft has no `BOSS` key in ro.json, for example; the
+  word came from `cmd.plastic_boss`), and it kept rows in another sense. The files are rebuilt from
+  the catalogs by the script instead, so each row can be checked in one lookup.
+- *Messages in another sense*, read where SolidCraft uses the key (listed in the script): all
+  `render.*`, camera and 3D-mouse messages (render *draft*, *rough*, *mirror*, *job*, ...), weld
+  types (*fillet* weld, *edge* weld), clipboard *cut*, view *fit*, *home* and *projection*, assembly
+  *insert*, *flush* and *parallel* constraints, sheet-metal *tab*, plastic *rest*, title-block and
+  render *finish*, sweep *path*, and others. Terms with no message in the glossary sense get no row.
+- *Messages still in English* in a catalog (for example fr 24, id 44): no row; the private review
+  pack for SolidCraft lists the ones a book term could fill.
+- *ar, de, ja, ko*: they keep their reviewed catalog files only.
+
+**Decided (native review, Romanian).** A native Romanian machinist reviewer returned verdicts for
+the 50 Romanian terms on 2026-12-17. `native_review_fill.py` records them in `ro-review.tsv`: the
+term shown (from the book pass), the verdict as given, the reviewer's own term, a status
+(`confirmed`, `reviewer-term`, `see-note`, `unsure`, `keep-english`) and the reviewer's note in full.
+The reviewer is not named. Result: 11 confirmed, 22 reviewer-term, 3 see-note, 5 unsure, 9
+keep-english.
+
+A new status and confidence value, `keep-english`: the shops keep the English term. It is applied to
+setup, post, offset, chain, block, lead, work offset, pocket and boss, whose `ro.tsv` cells now hold
+the English term with the source `native review 2026-12-17`. The list and the statement that
+Romanian shops usually adopt the English technical term come from the owner's brief for this PR; no
+GitHub comment records them yet. The review supports most of them in its notes (post: no single
+word; chain: the word only means a metal chain; block, boss, pocket: the Romanian word has an
+everyday meaning; work offset: G54 and the others keep their CNC name; lead: not sure). For setup
+and offset the reviewer gave a native word instead (amplasare, compensa); it is kept in
+`reviewer_term`, and the owner should confirm `keep-english` for these two on the PR.
+
+**Why.** A verdict file beside the book rows keeps the evidence apart from the sources it judges;
+`keep-english` makes "use the English word" an answer a translator can find, rather than an empty
+cell. The book rows are not changed: a reviewer's term without a page is not a book row.
+
+**Dropped (review).** *Recording it in `reviewed-entries.tsv`*: that file lists termbase entry ids
+only. *Replacing book rows with the reviewer's terms*: both stay; the translator reads the review
+first.

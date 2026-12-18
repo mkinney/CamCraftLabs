@@ -5,13 +5,17 @@ import unittest
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'data', 'glossary')
 LANGS = 'de fr es ro sv da no nl hi ja zh-CN tr ar it pt pl cs ru uk ko fi hu bg'.split()
-CONF = {'high', 'medium', 'low', 'needs book source', 'no source found'}
+CONF = {'high', 'medium', 'low', 'needs book source', 'no source found', 'keep-english'}
+REVIEW_SOURCE = re.compile(r'^native review \d{4}-\d{2}-\d{2}$')
 SOURCE = re.compile(r'^(IATE \d+|TERMIUM [A-Z]{1,2}-\d+)$')
 # catalog files: <lang>-<project>.tsv, one row per term the catalog uses in the shop sense
 CATALOG_FILE = re.compile(r'^([a-zA-Z-]+)-(solidcraft|camcraft)\.tsv$')
-CATALOG_FILES = ['ja-solidcraft.tsv', 'zh-CN-solidcraft.tsv', 'ar-solidcraft.tsv', 'de-solidcraft.tsv',
-                 'ko-solidcraft.tsv', 'zh-CN-camcraft.tsv']
-CATALOG_SOURCE = {'solidcraft': re.compile(r'^SolidCraft assets/locales/[a-z]+\.json@[0-9a-f]{7,12} \S.*$'),
+REVIEWED_CATALOGS = ['ja-solidcraft.tsv', 'zh-CN-solidcraft.tsv', 'ar-solidcraft.tsv', 'de-solidcraft.tsv',
+                     'ko-solidcraft.tsv', 'zh-CN-camcraft.tsv']
+APP_UI = 'app UI string'  # exact-match SolidCraft UI strings (solidcraft_ui_fill.py): CAD sense, not shop-reviewed
+REVIEW_FILE = re.compile(r'^([a-zA-Z]+(?:-CN)?)-review\.tsv$')
+REVIEW_STATUS = {'confirmed', 'reviewer-term', 'see-note', 'unsure', 'keep-english'}
+CATALOG_SOURCE = {'solidcraft': re.compile(r'^SolidCraft assets/locales/[a-zA-Z-]+\.json@[0-9a-f]{7,12} \S.*$'),
                   'camcraft': re.compile(r'^CamCraft assets/i18n/zh-CN\.toml@[0-9a-f]{7,12} '
                                          r'(line \d+|term list \(lines \d+-\d+\))$')}
 BOOK_FILE = re.compile(r'^([a-zA-Z]+(?:-CN)?)-books(?:-2)?\.tsv$')
@@ -53,7 +57,10 @@ class GlossaryFiles(unittest.TestCase):
             for c in cells:
                 self.assertEqual(c['language'], lg)
                 self.assertIn(c['confidence'], CONF, lg)
-                if c['native_term']:
+                if c['confidence'] == 'keep-english':
+                    self.assertEqual(c['native_term'], c['term'], lg)
+                    self.assertRegex(c['source'], REVIEW_SOURCE, lg)
+                elif c['native_term']:
                     self.assertRegex(c['source'], SOURCE, lg)
                     self.assertIn(c['confidence'], {'high', 'medium', 'low'}, lg)
                 else:
@@ -62,22 +69,50 @@ class GlossaryFiles(unittest.TestCase):
                     self.assertTrue(c['note'], lg + ': an empty cell says why')
 
     def test_catalog_files_cite_one_message_per_native_term(self):
-        _, terms = rows('terms.tsv')
+        terms = rows('terms.tsv')[1] + rows('terms-more.tsv')[1]
         rank = {t['term']: t['rank'] for t in terms}
         names = [n for n in os.listdir(ROOT) if CATALOG_FILE.match(n)]
-        self.assertEqual(sorted(names), sorted(CATALOG_FILES))
+        self.assertTrue(set(REVIEWED_CATALOGS) <= set(names))
         for name in names:
             lg, proj = CATALOG_FILE.match(name).groups()
             _, cells = rows(name)
             self.assertTrue(cells, name)
+            self.assertEqual(len({c['term'] for c in cells}), len(cells), name + ': one row per term')
             self.assertEqual([c['term'] for c in cells], [t['term'] for t in terms if t['term'] in
                                                           {c['term'] for c in cells}], name + ': rank order')
             for c in cells:
                 self.assertEqual((c['language'], c['rank']), (lg, rank[c['term']]), name)
                 self.assertTrue(c['native_term'] and len(c['native_term']) <= 40, name + ': a term, not a message')
                 self.assertRegex(c['source'], CATALOG_SOURCE[proj], name)
+                if c['confidence'] == APP_UI:  # an exact-match UI string, never a reviewed pick
+                    self.assertEqual(proj, 'solidcraft', name)
+                    self.assertTrue(c['note'].startswith('CAD sense; not shop-reviewed'), name + ' ' + c['term'])
+                    continue
+                self.assertIn(name, REVIEWED_CATALOGS, name + ' ' + c['term'])
                 allowed = {'medium'} if lg in PARTIAL[proj] else {'high', 'medium'}
                 self.assertIn(c['confidence'], allowed, name + ' ' + c['term'])
+
+    def test_native_reviews_record_a_verdict_per_term(self):
+        _, terms = rows('terms.tsv')
+        rank = {t['term']: t['rank'] for t in terms}
+        names = [n for n in os.listdir(ROOT) if REVIEW_FILE.match(n)]
+        self.assertTrue(names)
+        for name in names:
+            lg = REVIEW_FILE.match(name).group(1)
+            self.assertIn(lg, LANGS, name)
+            _, cells = rows(name)
+            _, lang = rows(lg + '.tsv')
+            kept = {c['term'] for c in lang if c['confidence'] == 'keep-english'}
+            self.assertEqual([int(c['rank']) for c in cells], sorted(int(c['rank']) for c in cells), name)
+            for c in cells:
+                self.assertEqual((c['language'], c['rank']), (lg, rank[c['term']]), name)
+                self.assertIn(c['status'], REVIEW_STATUS, name + ' ' + c['term'])
+                self.assertTrue(c['verdict'], name + ' ' + c['term'])
+                if c['status'] == 'reviewer-term':
+                    self.assertTrue(c['reviewer_term'], name + ' ' + c['term'])
+                if c['status'] == 'see-note':
+                    self.assertTrue(c['note'], name + ' ' + c['term'])
+            self.assertEqual({c['term'] for c in cells if c['status'] == 'keep-english'}, kept, name)
 
     def test_book_files_cite_a_listed_source_and_page(self):
         _, terms = rows('terms.tsv')
