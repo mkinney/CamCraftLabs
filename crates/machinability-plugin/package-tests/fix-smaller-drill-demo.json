@@ -1,10 +1,10 @@
 {
   "entry": "fix-finding",
-  "description": "CamCraftLabs#312 on the demo part of #267: the D5.13 x 5 hole is made D5.00, the nearest common drill below (solid.offset_face of its wall by 0.065 mm: 5.171 mm^3 added); its MACH-HOLE-SIZE finding is gone.",
+  "description": "CamCraftLabs#312 on the demo part of #267: the D5.13 x 5 hole is made D5.105 (No. 7 drill, CamCraftLabs#611), the nearest common drill below (solid.offset_face of its wall by 0.0123 mm: 0.989 mm^3 added); its MACH-HOLE-SIZE finding is gone.",
   "design": "part-machinability_demo.sc",
   "params": {"action": "smaller-drill", "near": [-50, 0, 27], "directions": "6", "tool_min_radius": 1},
   "expect": {
-    "reply": {"result": {"applied": true, "action": "smaller-drill", "rule": "MACH-HOLE-SIZE", "volume_expected": 5.1714542068905}},
+    "reply": {"result": {"applied": true, "action": "smaller-drill", "rule": "MACH-HOLE-SIZE", "volume_expected": 0.9887803164815944}},
     "model": {"body_count": 1},
     "tolerance": 0.0001
   }
