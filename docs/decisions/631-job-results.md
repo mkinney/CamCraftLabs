@@ -3,15 +3,19 @@
 **Decided.** Publish one structured comment per job to pinned issue 686. Fields
 are a fixed job category, result, public Labs output links and optional fixed
 `needs-owner` category. A non-private run key supports retries. No free text,
-local logs, event names, paths or diagnostics are published. Loop and one-off
-jobs call the command; a completion workflow reports Actions runs after merge.
+local logs, arbitrary event names, paths or diagnostics are published. Loop and one-off
+jobs call the command; a completion workflow reports scheduled/release runs and main failures after
+merge. PR checks and routine successful pushes stay on their existing pages.
+Local jobs identify their work with a required PR/issue link; workflow names
+come from a fixed allowlist. Refuse new comments at 2,000, leaving headroom
+for a maintainer-pinned successor feed before GitHub's comment limit.
 
 **Why.** The owner asks for one place to see what finished and what needs a
 person. An issue is readable without another service. Restricting the fields
 makes accidental log and path publication less likely. This implements our own
 report format from the issue, using Python's standard library and the existing
 gh CLI; no dependency is added. The Actions completion event can carry untrusted
-PR data, so only its numeric run identity and conclusion are used and only
+PR data, so only its numeric run identity, conclusion and allowlisted name are published; only
 main's reporter code executes with write permission.
 
 **Dropped.** Copying job stdout risks private data. Free-form summaries have the

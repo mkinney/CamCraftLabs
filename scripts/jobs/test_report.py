@@ -42,6 +42,17 @@ class Reports(unittest.TestCase):
             with self.assertRaises(ValueError):
                 report.publish(text.replace("Result: done", "Result: failed"))
 
+    def test_job_identity_and_feed_limit(self):
+        self.assertIn("Job: loop (pull/123)", self.sample())
+        with self.assertRaises(ValueError):
+            self.sample(outputs=[report.BASE + "/actions/runs/123"])
+        with patch.object(report, "FEED_LIMIT", 1), patch.object(
+            report, "gh", return_value=[[dict(body="unrelated")]]
+        ) as gh:
+            with self.assertRaises(ValueError):
+                report.publish(self.sample())
+            self.assertEqual(gh.call_count, 1)
+
     def test_paginated_publication(self):
         with patch.object(report, "gh", side_effect=[[[], []], {"html_url": "new-url"}]) as gh:
             self.assertEqual(report.publish(self.sample()), "new-url")
@@ -56,6 +67,7 @@ class Reports(unittest.TestCase):
                     if path.name != "job-results.yml"
                     for line in path.read_text().splitlines() if line.startswith("name: ")}
         self.assertEqual(subscribed, expected)
+        self.assertEqual(subscribed, set(report.WORKFLOWS))
         self.assertNotIn("Job results", subscribed)
         self.assertIn("queue: max", workflow)
 
@@ -73,7 +85,7 @@ class Reports(unittest.TestCase):
 
     def test_workflow_never_copies_names_or_logs(self):
         event = dict(repository=dict(full_name=report.REPO), workflow_run=dict(
-            path=".github/workflows/ci.yml", name="private name", id=123,
+            path=".github/workflows/ci.yml", name="CI", event="push", head_branch="main", id=123,
             run_attempt=2, conclusion="failure"))
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "event.json"
@@ -81,7 +93,21 @@ class Reports(unittest.TestCase):
             result = report.workflow(path)
             self.assertIn("Result: failed", result)
             self.assertIn("run-123-2", result)
-            self.assertNotIn("private", result)
+            self.assertIn("workflow (CI)", result)
+            event["workflow_run"]["event"] = "pull_request"
+            event["workflow_run"]["conclusion"] = "success"
+            path.write_text(json.dumps(event))
+            self.assertIsNone(report.workflow(path))
+            event["workflow_run"]["event"] = "push"
+            path.write_text(json.dumps(event))
+            self.assertIsNone(report.workflow(path))
+            event["workflow_run"]["event"] = "schedule"
+            path.write_text(json.dumps(event))
+            self.assertIn("Result: done", report.workflow(path))
+            event["workflow_run"]["name"] = "private-name"
+            path.write_text(json.dumps(event))
+            with self.assertRaises(ValueError):
+                report.workflow(path)
             event["workflow_run"]["path"] = ".github/workflows/job-results.yml"
             path.write_text(json.dumps(event))
             self.assertIsNone(report.workflow(path))
