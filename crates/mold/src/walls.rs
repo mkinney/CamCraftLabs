@@ -42,7 +42,9 @@ pub fn wall(
     mat: (&str, &Material),
 ) -> Vec<Hit> {
     let (id, m) = mat;
-    let [lo, hi] = m.wall_mm;
+    let Some([lo, hi]) = m.wall_mm else {
+        return vec![not_checked(rules, brep, nominal, mat)];
+    };
     let thin: Vec<usize> = brep
         .faces
         .iter()
@@ -116,6 +118,35 @@ pub fn wall(
             at,
         },
     )]
+}
+
+/// The note that the wall is not checked, when no checked source gives the material's wall
+/// range (CamCraftLabs#609): said, never left out in silence.
+fn not_checked(rules: &Rules, brep: &Brep, nominal: f64, mat: (&str, &Material)) -> Hit {
+    let (id, m) = mat;
+    let open = m.wall_open.as_deref().unwrap_or("no source");
+    let (a, b) = brep.bbox();
+    let at = scale(machinability::geom::add(a, b), 0.5);
+    hit(
+        rules,
+        HitSpec {
+            rule: "MOLD-WALL",
+            severity: Some(Severity::Note),
+            what: format!("the wall is not checked: no wall range is known for {id}"),
+            detail: format!("whole part, centre {}", p3(at)),
+            measure: Some((
+                format!("nominal wall {nominal:.2} mm"),
+                format!("not known for {id} ({open})"),
+            )),
+            extra: format!(
+                "No checked source gives a wall range for {} ({open}); check the wall with the resin maker's data.",
+                m.name
+            ),
+            first_fix: None,
+            faces: Vec::new(),
+            at,
+        },
+    )
 }
 
 /// The section above which a sample is thick: the nominal wall over the ratio, plus half the
