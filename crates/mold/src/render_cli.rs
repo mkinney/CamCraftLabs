@@ -53,6 +53,8 @@ pub fn check_option(
         "--gate" => s.gates.push(parse_point(&val("--gate")?)?),
         "--cosmetic" => s.cosmetic_faces = parse_faces(&val("--cosmetic")?)?,
         "--load" => s.load_faces = parse_faces(&val("--load")?)?,
+        // One hinge for each option: the faces of its web, walls and rounds.
+        "--hinge" => s.hinges.push(parse_faces(&val("--hinge")?)?),
         "--side-action" => {
             let sides = parse_side_actions(&val("--side-action")?)?;
             if sides.is_empty() {

@@ -39,6 +39,11 @@ pub struct Settings {
     /// no side action.
     #[serde(default)]
     pub side_actions: Vec<V>,
+    /// Living hinges the user marks (CamCraftLabs#626), each a list of face ids: the flat face of
+    /// the thin web and, best, the groove's walls and rounds. A marked hinge is exempt from
+    /// MOLD-WALL and MOLD-THICK and is checked by MOLD-HINGE instead.
+    #[serde(default)]
+    pub hinges: Vec<Vec<usize>>,
 }
 
 fn injection() -> String {
@@ -59,6 +64,7 @@ impl Default for Settings {
             cosmetic_faces: Vec::new(),
             load_faces: Vec::new(),
             side_actions: Vec::new(),
+            hinges: Vec::new(),
         }
     }
 }
