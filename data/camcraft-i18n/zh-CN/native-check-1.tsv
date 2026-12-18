@@ -1,0 +1,352 @@
+# provenance: CamCraftLabs#662 piece 5, zh-CN; CamCraft assets/i18n/zh-CN.toml at 743f1c3ed3 against data/glossary: strings whose translation uses no glossary word
+key	catalogue	glossary words	why
+Adv. Swarf	高级侧刃	swarf=侧刃铣	uses no glossary word for swarf: another sense, or a different word
+Rotary Contour	旋转轮廓	rotary=回转/回转工作台/回转轴/转台; contour=轮廓/轮廓铣削	uses no glossary word for rotary: another sense, or a different word
+Rotary Parallel	旋转平行	rotary=回转/回转工作台/回转轴/转台; parallel=平行	uses no glossary word for rotary: another sense, or a different word
+Rotary Offset	旋转偏置	rotary=回转/回转工作台/回转轴/转台; offset=偏移/偏置	uses no glossary word for rotary: another sense, or a different word
+Profile Rough	仿形粗加工	profile=轮廓; rough=粗加工	uses no glossary word for profile: another sense, or a different word
+Profile Finish	仿形精加工	profile=轮廓; finish=精加工	uses no glossary word for profile: another sense, or a different word
+Part	切断	part=零件	uses no glossary word for part: another sense, or a different word
+Taper	锥面	taper=锥度	uses no glossary word for taper: another sense, or a different word
+Plasma Profile	等离子仿形	profile=轮廓	uses no glossary word for profile: another sense, or a different word
+Wire Contour	线切割轮廓	wire=电极丝; contour=轮廓/轮廓铣削	uses no glossary word for wire: another sense, or a different word
+Side Burn	侧面电火花	burn=放电	uses no glossary word for burn: another sense, or a different word
+Sinker Burn	电火花成形	burn=放电	uses no glossary word for burn: another sense, or a different word
+Mill-turning	车铣	mill=铣削/铣床	uses no glossary word for mill: another sense, or a different word
+bull nose	圆鼻铣刀	bull nose=牛鼻刀	uses no glossary word for bull nose: another sense, or a different word
+turning insert	车刀片	turning=车削; insert=刀片	uses no glossary word for turning: another sense, or a different word
+form gauge	成形刀具	gauge=量规	uses no glossary word for gauge: another sense, or a different word
+Insert from library	从库插入	insert=刀片	uses no glossary word for insert: another sense, or a different word
+New blank	新建空白	blank=坯料/毛坯	uses no glossary word for blank: another sense, or a different word
+Add skim	添加光刀	skim=修刀	uses no glossary word for skim: another sense, or a different word
+Insert	插入	insert=刀片	uses no glossary word for insert: another sense, or a different word
+Soft jaw	软爪	jaw=卡爪/钳口	uses no glossary word for jaw: another sense, or a different word
+Fixed (does not turn with the part)	固定（不随工件转动）	part=零件	uses no glossary word for part: another sense, or a different word
+Under the stock in a vise (height set to fit)	在台钳中置于毛坯下方（高度自动适配）	stock=毛坯; vise=台钳/虎钳; fit=配合	uses no glossary word for fit: another sense, or a different word
+Import tool holders	导入刀柄	tool=刀具; holder=刀柄	uses no glossary word for tool: another sense, or a different word
+Insert zone	插入区域	insert=刀片	uses no glossary word for insert: another sense, or a different word
+Fit to models	适配模型	fit=配合	uses no glossary word for fit: another sense, or a different word
+Hop below clearance	低于安全高度时提刀	clearance=安全距离/安全间隙	uses no glossary word for clearance: another sense, or a different word
+Flank angle	侧刃角	flank=侧面/齿侧面/齿面	uses no glossary word for flank: another sense, or a different word
+Chip-break every	断屑间隔	chip=切屑	uses no glossary word for chip: another sense, or a different word
+Offset shells	偏置层数	offset=偏移/偏置; shell=抽壳	uses no glossary word for shell: another sense, or a different word
+Pattern	模式	pattern=阵列	uses no glossary word for pattern: another sense, or a different word
+Ramp ring entries	环切斜坡入口	ramp=斜坡; entry=进刀	uses no glossary word for entry: another sense, or a different word
+Stepdown (radial)	径向切深	stepdown=每层切深/进给深度; radial=径向	uses no glossary word for stepdown: another sense, or a different word
+Load bar before the cut	切削前加载	bar=圆钢/棒料; cut=切削/切除	uses no glossary word for bar: another sense, or a different word
+Unload part after the cut	切削后卸料	part=零件; cut=切削/切除	uses no glossary word for part: another sense, or a different word
+Lead in/out	进/退刀	lead-in=导入	uses no glossary word for lead-in: another sense, or a different word
+Prev. tool Ø	前把刀直径	tool=刀具	uses no glossary word for tool: another sense, or a different word
+Prev. stock left	前道留量	stock=毛坯	uses no glossary word for stock: another sense, or a different word
+External thread (on a boss)	外螺纹（轴类）	thread=螺纹; boss=凸台	uses no glossary word for boss: another sense, or a different word
+Thread pitch	螺距	thread=螺纹; pitch=螺距/齿距	uses no glossary word for thread: another sense, or a different word
+Finishing pass depth	精加工深度	finishing=精加工; pass=走刀	uses no glossary word for pass: another sense, or a different word
+Tilt about Y (pitch)	绕 Y 倾斜（俯仰）	tilt=倾斜; pitch=螺距/齿距	uses no glossary word for pitch: another sense, or a different word
+Burn wall	加工壁面	burn=放电; wall=侧壁/壁	uses no glossary word for burn: another sense, or a different word
+Orbit	平动	orbit=摇动/旋转视图/环绕	uses no glossary word for orbit: another sense, or a different word
+Orbit radius	平动半径	orbit=摇动/旋转视图/环绕	uses no glossary word for orbit: another sense, or a different word
+Burn at X	加工位置 X	burn=放电	uses no glossary word for burn: another sense, or a different word
+Burn at Y	加工位置 Y	burn=放电	uses no glossary word for burn: another sense, or a different word
+Probe distance	探测距离	probe=探头/测头	uses no glossary word for probe: another sense, or a different word
+Between passes	道间	pass=走刀	uses no glossary word for pass: another sense, or a different word
+Avoid shank collisions	避免刀杆碰撞	shank=刀柄/柄部; collision=干涉/碰撞	uses no glossary word for shank: another sense, or a different word
+Skim passes	光刀次数	skim=修刀; pass=走刀	uses no glossary word for skim, pass: another sense, or a different word
+Taper angle	锥角	taper=锥度	uses no glossary word for taper: another sense, or a different word
+Burn out the pocket (no core)	清空型腔（不留芯）	burn=放电; pocket=凹槽/型腔/挖槽; core=型芯	uses no glossary word for burn, core: another sense, or a different word
+Wall clearance	壁面间隙	wall=侧壁/壁; clearance=安全距离/安全间隙	uses no glossary word for clearance: another sense, or a different word
+Radial infeed per pass	每道径向进给	radial=径向; infeed=径向进给/进刀; pass=走刀	uses no glossary word for pass: another sense, or a different word
+Override the hole floors	覆盖孔底	floor=底面	uses no glossary word for floor: another sense, or a different word
+Skip round holes	跳过圆孔	round=圆角	uses no glossary word for round: another sense, or a different word
+Ramp from the top every level	每层从顶部斜下	ramp=斜坡	uses no glossary word for ramp: another sense, or a different word
+Infeed	进给	infeed=径向进给/进刀	uses no glossary word for infeed: another sense, or a different word
+Finishing passes	精加工次数	finishing=精加工; pass=走刀	uses no glossary word for pass: another sense, or a different word
+Max tilt	最大倾角	tilt=倾斜	uses no glossary word for tilt: another sense, or a different word
+Coolant	冷却	coolant=冷却液/切削液	uses no glossary word for coolant: another sense, or a different word
+Lead in / Lead out	进/退刀	lead-in=导入; lead-out=导出/退刀	uses no glossary word for lead-in: another sense, or a different word
+Panel setups...	面板方案…	setup=装夹/设置	uses no glossary word for setup: another sense, or a different word
+    Pick a vertex in the viewport for the WCS origin	    在视口中拾取一个顶点作为 WCS 原点	WCS=工件坐标系; origin=原点	uses no glossary word for WCS: another sense, or a different word
+    Pick the bore's or cylinder's curved wall - its facet normals name the axis	    拾取孔或圆柱的曲面壁 - 其面法线即为轴向	bore=内孔/镗孔; wall=侧壁/壁; axis=坐标轴/轴/轴线	uses no glossary word for bore: another sense, or a different word
+(named only - posts nothing)	（仅命名 - 不输出）	post=后处理/后置处理	uses no glossary word for post: another sense, or a different word
+1. Set up stock, WCS, and tools in the Setup section.	1. 在装夹部分设置毛坯、WCS 和刀具。	stock=毛坯; WCS=工件坐标系; tool=刀具; setup=装夹/设置; section=剖面/截面	uses no glossary word for WCS, section: another sense, or a different word
+2. Create an operation from the ribbon (2D, 3D, Drill, or Multi-axis).	2. 从功能区创建操作（2D、3D、钻孔或多轴）。	operation=工序; drill=钻头/钻孔; multi-axis=多轴	uses no glossary word for operation: another sense, or a different word
+Add a coolant and its M code to the tool station	向刀位添加冷却液及其 M 代码	coolant=冷却液/切削液; tool=刀具	uses no glossary word for tool: another sense, or a different word
+Bake posts table XY coordinates relative to the work offset origin. Do not enter a rotation on the control. Control posts rotated WCS coordinates with G68/G69 or ROT RPL=/ROT; do not enter an additional rotation on the control.	将后处理表的 XY 坐标按工件偏置原点输出。不要在机床上输入旋转。机床通过 G68/G69 或 ROT RPL=/ROT 输出旋转后的 WCS 坐标；不要在机床上再次输入旋转。	post=后处理/后置处理; table=工作台; work offset=工件坐标系/零点偏移; origin=原点; control=控制器/数控系统; control=控制器/数控系统; post=后处理/后置处理; WCS=工件坐标系; control=控制器/数控系统	uses no glossary word for table, work offset, control, control, WCS, control: another sense, or a different word
+Bar nose radius	刀尖圆弧半径	bar=圆钢/棒料; nose radius=刀尖半径/刀尖圆弧半径	uses no glossary word for bar: another sense, or a different word
+Clear the migration review warning so this operation can post	清除迁移审查警告，以便此操作可以输出	operation=工序; post=后处理/后置处理	uses no glossary word for operation, post: another sense, or a different word
+Clear to Leave modal	清除后离开对话框	modal=模态	uses no glossary word for modal: another sense, or a different word
+Click three corners of the model in the viewport; the plane through them is laid on the plane.	在视口中点击模型的三个角点；通过它们的平面将被放置到该平面上。	plane=平面; through=切穿/贯穿/通孔; plane=平面	uses no glossary word for through: another sense, or a different word
+Close the Setup, Models and Tools sections	关闭装夹、模型和刀具部分	setup=装夹/设置; tool=刀具; section=剖面/截面	uses no glossary word for section: another sense, or a different word
+Corner relief	角部退刀	corner relief=拐角释放/角部避让	uses no glossary word for corner relief: another sense, or a different word
+Cut height	切割高度	cut=切削/切除	uses no glossary word for cut: another sense, or a different word
+Draw a soft shadow of the model on the floor.	在地面上绘制模型的柔和阴影。	floor=底面	uses no glossary word for floor: another sense, or a different word
+Each setup's alignment, work offset, fixtures and tool list are on its own          Setup page in the browser (Open page).	每个装夹的对齐、工件偏置、夹具和刀具列表都在浏览器中各自的装夹页面上（打开页面）。	setup=装夹/设置; work offset=工件坐标系/零点偏移; fixture=夹具; tool=刀具; setup=装夹/设置	uses no glossary word for work offset: another sense, or a different word
+Diameter, flute length and shank are edited on the tool library's Tool tab.	直径、刃长和刀杆在刀具库的“刀具”选项卡中编辑。	flute length=刃长; shank=刀柄/柄部; tool library=刀具库; tool=刀具; tab=连接筋	uses no glossary word for shank, tab: another sense, or a different word
+Open Tool tab	打开“刀具”选项卡	tool=刀具; tab=连接筋	uses no glossary word for tab: another sense, or a different word
+a ball nose's corner radius is half its diameter: opens Diameter on the tool library's Tool tab	球头刀的圆角半径是直径的一半：在刀具库的“刀具”选项卡中打开直径	ball-nose=球头; corner radius=圆角半径; tool library=刀具库; tool=刀具; tab=连接筋	uses no glossary word for tab: another sense, or a different word
+open this field on the tool library's Tool tab	在刀具库的“刀具”选项卡中打开此字段	tool library=刀具库; tool=刀具; tab=连接筋	uses no glossary word for tab: another sense, or a different word
+open this tool in the tool library window on its Tool tab	在刀具库窗口的“刀具”选项卡中打开此刀具	tool=刀具; tool library=刀具库; tool=刀具; tab=连接筋	uses no glossary word for tab: another sense, or a different word
+Entry plunge feed	进入下切进给	entry=进刀; plunge=下刀/插入; feed=进给	uses no glossary word for entry, plunge: another sense, or a different word
+Entry run-in	进入引入	entry=进刀	uses no glossary word for entry: another sense, or a different word
+Fit margin	拟合余量	fit=配合	uses no glossary word for fit: another sense, or a different word
+Fit to Models pads each face of the box by its own allowance	拟合模型会按各自的余量填充包围盒的每个面	fit=配合; face=面; allowance=余量/加工余量/精加工余量	uses no glossary word for fit: another sense, or a different word
+Fit to the stock needs a stock: this setup has none yet.	拟合毛坯需要先有毛坯：此装夹尚未设置。	fit=配合; stock=毛坯; stock=毛坯; setup=装夹/设置	uses no glossary word for fit: another sense, or a different word
+Flank angle (deg)	齿侧角（度）	flank=侧面/齿侧面/齿面	uses no glossary word for flank: another sense, or a different word
+Floor stepover	底面行距	floor=底面; stepover=步距	uses no glossary word for stepover: another sense, or a different word
+Frame rest	边框余料	rest=残料	uses no glossary word for rest: another sense, or a different word
+Generic workholding built from these figures; edit them to match yours.	根据这些尺寸构建的通用工装；可编辑以匹配您的实际工装。	workholding=装夹	uses no glossary word for workholding: another sense, or a different word
+In change order. Cut and rapid are path lengths.	按变更顺序。切削和快移为路径长度。	order=顺序; cut=切削/切除; rapid=快移/快速定位/快速移动; path=刀具路径/刀路	uses no glossary word for path: another sense, or a different word
+Insert nose radius	刀尖半径	insert=刀片; nose radius=刀尖半径/刀尖圆弧半径	uses no glossary word for insert: another sense, or a different word
+Lead-out length	引出长度	lead-out=导出/退刀	uses no glossary word for lead-out: another sense, or a different word
+No operation in this setup uses a tool yet.	此装夹中尚无操作使用刀具。	operation=工序; setup=装夹/设置; tool=刀具	uses no glossary word for operation: another sense, or a different word
+No operation uses it as a source.	没有操作将其用作来源。	operation=工序	uses no glossary word for operation: another sense, or a different word
+No rotary subplate in this setup: judged on the machine's figure.	此装夹中没有旋转副板：按机床数据判定。	rotary=回转/回转工作台/回转轴/转台; subplate=副板; setup=装夹/设置	uses no glossary word for rotary: another sense, or a different word
+None - pick faces or edges the tool assembly must never touch.	无 - 拾取刀具组件绝不能触碰的面或边。	face=面; tool=刀具; assembly=装配/装配体/装配图	uses no glossary word for assembly: another sense, or a different word
+Open the Setup, Models and Tools sections	打开装夹、模型和刀具部分	setup=装夹/设置; tool=刀具; section=剖面/截面	uses no glossary word for section: another sense, or a different word
+Picks each tool's cutting-data row for this setup's operations: the stock's material, else the document's, else the tool's Unknown row	为本装夹的操作选取每把刀具的切削数据行：依次为毛坯材料、文档材料，否则为刀具的未知行	tool=刀具; cutting data=切削数据/切削用量; setup=装夹/设置; operation=工序; stock=毛坯; material=工件材料/材料/零件材料; tool=刀具	uses no glossary word for operation: another sense, or a different word
+Place a DXF drawing on the top of this stock, as a profile for 2D, plasma and wire EDM operations	在此毛坯顶面放置 DXF 图形，作为 2D、等离子和线切割操作的轮廓	drawing=图纸/工程图/绘图; stock=毛坯; profile=轮廓; wire EDM=线切割; operation=工序	uses no glossary word for drawing, operation: another sense, or a different word
+Place this setup WCS on the picked frame.	将此装夹的 WCS 放置到所选坐标系上。	setup=装夹/设置; WCS=工件坐标系	uses no glossary word for WCS: another sense, or a different word
+Probe budget	探测预算	probe=探头/测头	uses no glossary word for probe: another sense, or a different word
+Read-only Q&A mode: tool execution is disabled.	只读问答模式：工具执行已禁用。	tool=刀具	uses no glossary word for tool: another sense, or a different word
+Regenerate the block where it stands	在原位重新生成该块	block=程序段	uses no glossary word for block: another sense, or a different word
+Rest stock from	剩余毛坯来源	rest=残料; stock=毛坯	uses no glossary word for rest: another sense, or a different word
+Select an operation in the browser to edit its parameters, or create a new one.	在浏览器中选择操作以编辑其参数，或创建一个新操作。	operation=工序	uses no glossary word for operation: another sense, or a different word
+Steep stepover	陡峭行距	stepover=步距	uses no glossary word for stepover: another sense, or a different word
+The collision check sees the plate as a solid slab (holes drawn solid).	碰撞检查将板料视为实心板（孔按实心绘制）。	collision=干涉/碰撞; plate=底板/板/钢板; solid=实体; solid=实体	uses no glossary word for solid, solid: another sense, or a different word
+The models' bounding box - what Fit to Models wraps, plus the fit margin	模型的包围盒 - 拟合模型所包裹的范围，加上拟合余量	fit=配合; fit=配合	uses no glossary word for fit, fit: another sense, or a different word
+This milling WCS is tilted off machine Z and generation will refuse it. Click Level, then turn the part with Part alignment on the Setup page.	此铣削 WCS 相对机床 Z 轴倾斜，生成将被拒绝。请点击“调平”，然后在装夹页面用“零件对齐”旋转零件。	milling=铣削; WCS=工件坐标系; part=零件; part=零件; setup=装夹/设置	uses no glossary word for WCS: another sense, or a different word
+This setup has no stock yet. A vise grips the stock - the block the part is cut from -                  not the imported model. Set the stock on the Stock page to fit the vise to it,                  or place the vise by position below.	此装夹尚无毛坯。虎钳夹持的是毛坯 - 即零件被切削的块体 - 而非导入的模型。请在毛坯页面设置毛坯以使虎钳适配，或在下方按位置放置虎钳。	setup=装夹/设置; stock=毛坯; vise=台钳/虎钳; stock=毛坯; block=程序段; part=零件; cut=切削/切除; stock=毛坯; stock=毛坯; fit=配合; vise=台钳/虎钳; vise=台钳/虎钳	uses no glossary word for block, fit: another sense, or a different word
+Tick when the source model is a casting or blank you cut into and the finished part is its own model: the post's gouge check then does not judge the source. An operation that machines the source judges it again.	当源模型是您要切削的铸件或毛坯、而成品零件是另一个模型时勾选：此时后处理的过切检查不评判源模型。加工源模型的操作会再次评判它。	blank=坯料/毛坯; cut=切削/切除; part=零件; post=后处理/后置处理; gouge=过切; operation=工序	uses no glossary word for operation: another sense, or a different word
+Tool list: no generated operation in this setup yet.	刀具列表：此装夹中尚无已生成的操作。	tool=刀具; operation=工序; setup=装夹/设置	uses no glossary word for operation: another sense, or a different word
+Tool number	刀具号	tool number=刀号	uses no glossary word for tool number: another sense, or a different word
+WCS rotation	WCS 旋转	WCS=工件坐标系	uses no glossary word for WCS: another sense, or a different word
+Whole stock contour (default) - picks bound the operation.	整个毛坯轮廓（默认）- 拾取限定操作范围。	stock=毛坯; contour=轮廓/轮廓铣削; operation=工序	uses no glossary word for operation: another sense, or a different word
+Wire diameter	线径	wire=电极丝	uses no glossary word for wire: another sense, or a different word
+Work offset: the offset this setup posts, as its post names it. It does not move the origin.	工件偏置：此装夹输出的偏置，按后处理中的命名。它不会移动原点。	work offset=工件坐标系/零点偏移; offset=偏移/偏置; setup=装夹/设置; post=后处理/后置处理; post=后处理/后置处理; origin=原点	uses no glossary word for work offset: another sense, or a different word
+a relieved neck between the flutes and the shank; drawing it replaces a hand-drawn outline	刃部与刀柄之间退空的颈部；绘制它将取代手绘轮廓	neck=颈部; flutes=刃数; shank=刀柄/柄部; drawing=图纸/工程图/绘图; outline=外形/轮廓	uses no glossary word for flutes, drawing: another sense, or a different word
+a same-named tool takes the file's definition in place (number kept; operations using it go Stale); new names are added	同名刀具就地采用文件中的定义（保留刀号；使用它的操作变为过期）；新名称则被添加	tool=刀具; operation=工序	uses no glossary word for operation: another sense, or a different word
+add wire diameter	添加线径	wire=电极丝	uses no glossary word for wire: another sense, or a different word
+an operation has one open boundary - use its Pick button to re-pick it	某操作有一个开放边界 - 使用其“拾取”按钮重新拾取	operation=工序; boundary=边界	uses no glossary word for operation: another sense, or a different word
+auto follows the axes below: X/Y/Z is a mill, X/Z is a lathe, Y plus a rotary is a mill-turn; a plasma table must say plasma	自动根据下方轴判断：X/Y/Z 为铣床，X/Z 为车床，Y 加回转轴为车铣复合；等离子切割台必须指定为等离子	mill=铣削/铣床; rotary=回转/回转工作台/回转轴/转台; mill-turn=车铣; table=工作台	uses no glossary word for table: another sense, or a different word
+automatic threading	自动穿丝	threading=螺纹/螺纹切削	uses no glossary word for threading: another sense, or a different word
+blank = auto-mate MCS <-> CSW	空白 = 自动配合 MCS <-> CSW	blank=坯料/毛坯	uses no glossary word for blank: another sense, or a different word
+click faces or edges in the viewport to keep the full tool (flutes, shank, holder) clear	在视口中点击面或边，以保持整个刀具（刃部、刀柄、夹持部）无干涉	face=面; tool=刀具; flutes=刃数; shank=刀柄/柄部; holder=刀柄	uses no glossary word for flutes: another sense, or a different word
+click the body in the preview: the nearest corner becomes the tool tip	在预览中点击刀体：最近的角点成为刀尖	body=刀体/实体; tool=刀具	uses no glossary word for tool: another sense, or a different word
+drop every pick - the stock bounds the operation again	放弃所有拾取 - 操作范围重新由毛坯限定	stock=毛坯; operation=工序	uses no glossary word for operation: another sense, or a different word
+insert a point after this one	在此点之后插入一点	insert=刀片	uses no glossary word for insert: another sense, or a different word
+no conditions stated - a sinker op refuses by name until one is	未指定条件 - 沉孔操作将按名称拒绝，直到指定为止	condition=条件; op=工序	uses no glossary word for op: another sense, or a different word
+none stated - every wire operation refuses until one is	未指定 - 所有线切割操作都将被拒绝，直到指定为止	wire=电极丝; operation=工序	uses no glossary word for wire, operation: another sense, or a different word
+one file per operation writes each operation as its own standalone program into a folder, so it can be rerun on its own	每个操作一个文件：将每个操作作为独立程序写入文件夹，以便单独重跑	operation=工序; operation=工序; program=程序/零件程序	uses no glossary word for operation, operation: another sense, or a different word
+pick the edge chain the operation machines up to	拾取操作加工到的边链	chain=链; operation=工序	uses no glossary word for operation: another sense, or a different word
+post without any operation's optional stop, program stop or trip home - the operations keep their choices	输出时忽略所有操作的可选停止、程序停止和回零 - 操作保留各自的选择	post=后处理/后置处理; operation=工序; optional stop=选择性停止; program=程序/零件程序; home=参考点/回零; operation=工序	uses no glossary word for post, operation, optional stop, operation: another sense, or a different word
+reset the preview's orbit and zoom (or double-click it)	重置预览的旋转和缩放（或双击）	orbit=摇动/旋转视图/环绕	uses no glossary word for orbit: another sense, or a different word
+show the speed as rpm or as surface (cutting) speed	以转速或线速度（切削速度）显示速度	surface=曲面	uses no glossary word for surface: another sense, or a different word
+skim flushing	撇渣冲洗	skim=修刀	uses no glossary word for skim: another sense, or a different word
+starts an Include entry - change its role after picking	创建包含条目 - 拾取后更改其角色	entry=进刀	uses no glossary word for entry: another sense, or a different word
+the cutting fluid the post switches on for this operation - the machine's own code for it; a choice the machine states no code for blocks the post by name	后处理为此操作开启的切削液 - 使用机床自身的代码；机床未声明代码的选项将按名称阻止输出	post=后处理/后置处理; operation=工序; block=程序段; post=后处理/后置处理	uses no glossary word for operation, block: another sense, or a different word
+the document's unit: every number shown, and the unit every post writes the program in (G21 mm / G20 inch, or the control's own word) - the machine file does not choose it	文档单位：所有显示的数字以及后处理写入程序所用的单位（G21 毫米 / G20 英寸，或机床系统自身的指令）- 机床文件不决定它	post=后处理/后置处理; program=程序/零件程序; control=控制器/数控系统; machine file=机床文件	uses no glossary word for control: another sense, or a different word
+the file models the insert plate with its holder: a box about the tip the holder check leaves out, no larger than one insert	文件将刀片及其刀柄建模为：围绕刀尖的一个盒体，刀柄检查将其排除，且不大于一个刀片	insert=刀片; plate=底板/板/钢板; holder=刀柄; holder=刀柄; insert=刀片	uses no glossary word for plate: another sense, or a different word
+the tool's default row: what it runs when no row names the material, and the stepdown / stepover a row leaves blank	刀具的默认行：当没有行匹配材料时所用数据，以及某行留空的切深/行距	tool=刀具; material=工件材料/材料/零件材料; stepdown=每层切深/进给深度; stepover=步距; blank=坯料/毛坯	uses no glossary word for stepdown, stepover, blank: another sense, or a different word
+the unit the control is left in after the program: M30 does not reset the unit word on these controls, so a mm program on an inch-run control leaves the DRO and MDI in mm unless the unit word is written before program end	程序结束后机床所处的单位：这些系统的 M30 不会重置单位指令，因此在英制运行的机床上执行毫米程序时，除非在程序结束前写入单位指令，否则 DRO 和 MDI 仍为毫米	control=控制器/数控系统; program=程序/零件程序; control=控制器/数控系统; program=程序/零件程序; control=控制器/数控系统; program=程序/零件程序	uses no glossary word for control, control, control: another sense, or a different word
+update, and tools the file lacks are removed - refused if an operation uses one	执行更新，文件中缺少的刀具将被移除 - 若有操作正在使用则拒绝	tool=刀具; operation=工序	uses no glossary word for operation: another sense, or a different word
+where the program moves on to the next setup the part has to be re-clamped: pause there with a comment naming the next setup, stop only with the optional-stop switch on, run straight on (several vises on one table), or write each setup as its own program	当程序进入需要重新装夹的下一装夹时：在此暂停并添加注释命名下一装夹、仅在可选停止开关打开时停止、直接继续（同一工作台上有多个虎钳），或将每个装夹写为独立程序	program=程序/零件程序; setup=装夹/设置; part=零件; setup=装夹/设置; optional stop=选择性停止; vise=台钳/虎钳; table=工作台; setup=装夹/设置; program=程序/零件程序	uses no glossary word for part, optional stop: another sense, or a different word
+wire diameters the machine takes	机床支持的线径	wire=电极丝	uses no glossary word for wire: another sense, or a different word
+write the control's smoothing mode per operation: finishing ops ask their tolerance, roughing ops a looser one from the stock they leave (G64 P, G5.1, G187, CYCLE832, G62) - needs the control's smoothing option on some machines	按操作写入机床的平滑模式：精加工操作指定其公差，粗加工操作根据留下的毛坯指定较宽松值（G64 P、G5.1、G187、CYCLE832、G62）- 某些机床需要开启平滑选项	control=控制器/数控系统; operation=工序; finishing=精加工; op=工序; tolerance=公差; roughing=粗加工; op=工序; stock=毛坯; control=控制器/数控系统	uses no glossary word for control, operation, op, op, control: another sense, or a different word
+    Set WCS from features - each pick sets a role	    从特征设置 WCS - 每次拾取设定一个角色	WCS=工件坐标系; feature=特征	uses no glossary word for WCS: another sense, or a different word
+    Workholding max rpm	    工装最高转速	workholding=装夹	uses no glossary word for workholding: another sense, or a different word
++ grows the area outward, - shrinks it inward, before the tool containment applies.	+ 向外扩大区域，- 向内缩小，均在刀具避让生效之前。	tool=刀具; containment=范围限制	uses no glossary word for containment: another sense, or a different word
+A grip jaw: how far below the jaw top the step's ledge sits - the stock rests on the ledge and is gripped over this depth only (typically 3 mm). 0 for no step; set the dovetail lip to 0 to use it.	夹持钳口：台阶台面低于钳口顶部的距离 - 毛坯搁在台面上，仅在此深度内被夹持（通常 3 毫米）。0 表示无台阶；使用时须将燕尾凸唇设为 0。	jaw=卡爪/钳口; jaw=卡爪/钳口; stock=毛坯; rest=残料; dovetail=燕尾	uses no glossary word for rest: another sense, or a different word
+A grip jaw: how far the ledge reaches in from each clamping face, under the stock's edge (typically 1.5 mm). Less than the jaw thickness; 0 for no step.	夹持钳口：台面从每个夹持面向内延伸、位于毛坯边缘下方的距离（通常 1.5 毫米）。须小于钳口厚度；0 表示无台阶。	jaw=卡爪/钳口; reach=可达范围; face=面; stock=毛坯; jaw=卡爪/钳口	uses no glossary word for reach: another sense, or a different word
+Active setup - new operations go into it, and the Stock and Work offset pages edit it	当前装夹 - 新操作将加入其中，毛坯和工件偏置页面编辑的就是它	setup=装夹/设置; operation=工序; stock=毛坯; work offset=工件坐标系/零点偏移	uses no glossary word for operation, work offset: another sense, or a different word
+Fit to the stock	拟合毛坯	fit=配合; stock=毛坯	uses no glossary word for fit: another sense, or a different word
+Home	主页	home=参考点/回零	uses no glossary word for home: another sense, or a different word
+Incomplete: closed shell of solid #16 (6 faces) meshes open	不完整：实体 #16 的封闭壳（6 个面）网格未闭合	shell=抽壳; solid=实体; face=面; mesh=网格	uses no glossary word for shell: another sense, or a different word
+LMB pick / drag-orbit · MMB orbit · RMB pan · wheel · F frame	左键拾取/拖动旋转 · 中键旋转 · 右键平移 · 滚轮缩放 · F 框选	orbit=摇动/旋转视图/环绕	uses no glossary word for orbit: another sense, or a different word
+No setups in this document: the one stock and the one WCS act as the first setup.	此文档中没有装夹：唯一的毛坯和唯一的 WCS 充当首个装夹。	setup=装夹/设置; stock=毛坯; WCS=工件坐标系; setup=装夹/设置	uses no glossary word for WCS: another sense, or a different word
+No workholding modeled: the collision checks see stock and part only.	未建模工装：碰撞检查仅考虑毛坯和零件。	workholding=装夹; collision=干涉/碰撞; stock=毛坯; part=零件	uses no glossary word for workholding: another sense, or a different word
+Not available in the browser: one file per operation writes into a folder; switch Output to one combined program	浏览器中不可用：每个操作一个文件会写入文件夹；请将输出切换为单一合并程序	operation=工序; program=程序/零件程序	uses no glossary word for operation: another sense, or a different word
+Probe adaptive	探测自适应	probe=探头/测头; adaptive=自适应	uses no glossary word for probe: another sense, or a different word
+Probe contour	探测轮廓	probe=探头/测头; contour=轮廓/轮廓铣削	uses no glossary word for probe: another sense, or a different word
+Probe face	探测面	probe=探头/测头; face=面	uses no glossary word for probe: another sense, or a different word
+Set WCS from features	从特征设置 WCS	WCS=工件坐标系; feature=特征	uses no glossary word for WCS: another sense, or a different word
+Spiral: a spiral out of the entry bore, then passes that hold the optimal load. Trochoidal: loops along the region's medial line, kept inside the region; the optimal load is the most the loops advance a turn	螺旋：从进入孔向外螺旋，随后以保持最佳负载的走刀进行。摆线：沿区域中线环绕，保持在区域内；最佳负载即每圈前进的最大量	spiral=螺旋/螺旋线/阿基米德螺旋线; spiral=螺旋/螺旋线/阿基米德螺旋线; entry=进刀; bore=内孔/镗孔; pass=走刀; trochoidal=摆线	uses no glossary word for entry, bore: another sense, or a different word
+This setup states its own spindle nose to rotary centerline (measured on its stack)	此装夹单独声明了主轴端面到回转轴中心线的距离（在其叠层上测量）	setup=装夹/设置; spindle=主轴; nose=刀尖; rotary=回转/回转工作台/回转轴/转台; centerline=中心线	uses no glossary word for nose: another sense, or a different word
+Work offset (G54-G59)	工件偏置（G54-G59）	work offset=工件坐标系/零点偏移	uses no glossary word for work offset: another sense, or a different word
+entry feeds only: the path keeps its shape - the side load of the passes is Stepover or Optimal load on Passes	仅进给参数：路径形状不变 - 走刀的侧向负载由“行距”或“最佳负载”页面决定	entry=进刀; feed=进给; path=刀具路径/刀路; pass=走刀; stepover=步距; pass=走刀	uses no glossary word for entry, path, stepover: another sense, or a different word
+program zero is the setup's WCS: its work offset (named by the setup's post) is set on the WCS page or the Setups page	程序零点是装夹的 WCS：其工件偏置（由装夹的后处理命名）在 WCS 页面或装夹页面设置	program=程序/零件程序; zero=工件零点/零点; setup=装夹/设置; WCS=工件坐标系; work offset=工件坐标系/零点偏移; setup=装夹/设置; post=后处理/后置处理; WCS=工件坐标系; setup=装夹/设置	uses no glossary word for WCS, work offset, WCS: another sense, or a different word
+show where the operation was refused in the viewport	在视口中显示操作被拒绝的位置	operation=工序	uses no glossary word for operation: another sense, or a different word
+spindle nose to rotary centerline	主轴端面到回转轴中心线	spindle=主轴; nose=刀尖; rotary=回转/回转工作台/回转轴/转台; centerline=中心线	uses no glossary word for nose: another sense, or a different word
+this load sets the step between passes - Stepover is not used here (it spaces Zigzag, Waterline and Auto)	此负载设定走刀之间的步进 - 此处不使用行距（行距用于 Zigzag、Waterline 和 Auto）	pass=走刀; stepover=步距; waterline=	uses no glossary word for stepover: another sense, or a different word
+trochoidal loops on every level, kept inside the level's own area; the optimal load is the most the loops advance a turn. A level the loops cannot cut is cut by the Spiral plan and says so; the offset shells and the rest pass keep Offset rings	每层都进行摆线环绕，保持在该层自身区域内；最佳负载即每圈前进的最大量。环绕无法切削的层会改用螺旋方案并予以说明；偏移壳和余量走刀保留偏移环	trochoidal=摆线; cut=切削/切除; cut=切削/切除; spiral=螺旋/螺旋线/阿基米德螺旋线; offset=偏移/偏置; shell=抽壳; rest=残料; pass=走刀; offset=偏移/偏置	uses no glossary word for shell, rest: another sense, or a different word
+part laid on {} through three points	零件已通过三点放置于 {}	part=零件; through=切穿/贯穿/通孔	uses no glossary word for through: another sense, or a different word
+no user fixtures folder (set {} or a home folder)	没有用户夹具文件夹（请设置 {} 或使用主文件夹）	fixture=夹具; home=参考点/回零	uses no glossary word for home: another sense, or a different word
+the mates so far are on '{}' - finish or clear them before picking '{}'	目前的配合位于 '{}' 上 - 请先完成或清除它们，再拾取 '{}'	mate=装配约束/配合; finish=精加工	uses no glossary word for finish: another sense, or a different word
+wire sync: the vertex of '{}' is no longer in the model	线同步：'{}' 的顶点已不在模型中	wire=电极丝	uses no glossary word for wire: another sense, or a different word
+wire sync: the lower point (Z{:.3}) must lie below the upper point (Z{:.3}) - click a vertex of the lower profile	线同步：下点（Z{:.3}）必须低于上点（Z{:.3}）- 请点击下方轮廓的顶点	wire=电极丝; profile=轮廓	uses no glossary word for wire: another sense, or a different word
+above clearance - the hop travels at {} (min of the two)	高于安全高度 - 抬刀以 {} 移动（取两者较小值）	clearance=安全距离/安全间隙; travel=行程	uses no glossary word for clearance, travel: another sense, or a different word
+the corner stands at {} - derived: width x tan(angle) below the top plane	该角位于 {} - 推导值：顶面下方 宽度 × tan(角度)	plane=平面	uses no glossary word for plane: another sense, or a different word
+{} of 'block' is degenerate - pick another face	'块' 的 {} 已退化 - 请拾取另一个面	block=程序段; face=面	uses no glossary word for block: another sense, or a different word
+Post NC program (validation gate), then review it\t{}	输出 NC 程序（验证关卡），然后审查\t{}	post=后处理/后置处理; program=程序/零件程序	uses no glossary word for post: another sense, or a different word
+The rest of the {} kinds	其余 {} 种类型	rest=残料	uses no glossary word for rest: another sense, or a different word
+Fixture plate: {}, pitch {} x {}	夹具板：{}，间距 {} × {}	fixture plate=夹具底板; pitch=螺距/齿距	uses no glossary word for fixture plate, pitch: another sense, or a different word
+{} {} Ø{} × {} {}; Weldon, bore for the tool's shank: {}	{} {} Ø{} × {} {}；Weldon，刀具柄部孔：{}	bore=内孔/镗孔; tool=刀具; shank=刀柄/柄部	uses no glossary word for bore: another sense, or a different word
+Weldon bore Ø{}, body Ø{}	Weldon 孔 Ø{}，刀体 Ø{}	bore=内孔/镗孔; body=刀体/实体	uses no glossary word for bore: another sense, or a different word
+Wire diameter {}	线径 {}	wire=电极丝	uses no glossary word for wire: another sense, or a different word
+Remove orbit {}	移除轨道 {}	orbit=摇动/旋转视图/环绕	uses no glossary word for orbit: another sense, or a different word
+orbit {} states no control word	轨道 {} 未声明控制字	orbit=摇动/旋转视图/环绕; control=控制器/数控系统	uses no glossary word for orbit, control: another sense, or a different word
+condition ids {:?} and {:?} are one selector (case and leading zeros are ignored)	条件 id {:?} 和 {:?} 是同一个选择器（忽略大小写和前导零）	condition=条件; zero=工件零点/零点	uses no glossary word for zero: another sense, or a different word
+Remove tab position {}	移除标签位置 {}	tab=连接筋	uses no glossary word for tab: another sense, or a different word
+User denied tool '{}'.	用户拒绝了工具 '{}'。	tool=刀具	uses no glossary word for tool: another sense, or a different word
+model '{}' cannot call tools (Ollama lists no 'tools' capability) - \\\n                     choose 'Local Prompt-JSON' or 'Local Q&A (Read-Only)' for it	模型 '{}' 无法调用工具（Ollama 未列出 'tools' 能力）- 请为它选择 \"本地 Prompt-JSON\" 或 \"本地问答（只读）\"	tool=刀具; tool=刀具	uses no glossary word for tool, tool: another sense, or a different word
+tool '{}' returned no JSON-RPC reply	工具 '{}' 未返回 JSON-RPC 回复	tool=刀具	uses no glossary word for tool: another sense, or a different word
+model '{}' cannot call tools (Ollama lists no 'tools' capability) - choose 'Local Prompt-JSON' or 'Local Q&A (Read-Only)' for it	模型 '{}' 无法调用工具（Ollama 未列出 'tools' 能力）- 请为它选择 \"本地 Prompt-JSON\" 或 \"本地问答（只读）\"	tool=刀具; tool=刀具	uses no glossary word for tool, tool: another sense, or a different word
+no fixture '{entry}' in the library	库中没有夹具 '{entry}'	fixture=夹具; entry=进刀	uses no glossary word for entry: another sense, or a different word
+fixture '{entry}' not inserted: {err}	夹具 '{entry}' 未插入：{err}	fixture=夹具; entry=进刀	uses no glossary word for entry: another sense, or a different word
+WCS not set: {err}	WCS 未设置：{err}	WCS=工件坐标系	uses no glossary word for WCS: another sense, or a different word
+WCS not set: {why}	WCS 未设置：{why}	WCS=工件坐标系	uses no glossary word for WCS: another sense, or a different word
+WCS flip not set: {err}	WCS 翻转未设置：{err}	WCS=工件坐标系	uses no glossary word for WCS: another sense, or a different word
+{words} - now pick the {fixture} face or point it sits on	{words} - 现在拾取其所处的 {fixture} 面或点	fixture=夹具; face=面	uses no glossary word for fixture: another sense, or a different word
+wire sync: {what} is not a vertex - click a corner of a profile	线同步：{what} 不是顶点 - 请点击轮廓的角点	wire=电极丝; profile=轮廓	uses no glossary word for wire: another sense, or a different word
+wire sync: pair {n} stated - click the upper point of pair {}, or Apply	线同步：已声明第 {n} 对 - 请点击第 {} 对的上点，或应用	wire=电极丝	uses no glossary word for wire: another sense, or a different word
+wire sync: {SYNC_PAIRS_MAX} pairs are the most an operation stores	线同步：一个操作最多存储 {SYNC_PAIRS_MAX} 对	wire=电极丝; operation=工序	uses no glossary word for wire, operation: another sense, or a different word
+wire sync: upper point of pair {n} picked - click a vertex of the lower profile	线同步：已拾取第 {n} 对的上点 - 请点击下方轮廓的顶点	wire=电极丝; profile=轮廓	uses no glossary word for wire: another sense, or a different word
+{} {what} on {side} of {edge}, up to that edge; the outer passes start in the air past the stock.	{} {what} 位于 {side} 侧的 {edge}，直至该边；外侧走刀从毛坯外的空中开始。	pass=走刀; air=空程; stock=毛坯	uses no glossary word for air: another sense, or a different word
+{kind} already keeps the whole tool inside its area, so Inside changes nothing here - pick On or Outside to reach further.	{kind} 已使整把刀具保持在其区域内，因此“内部”此处无变化 - 请选择“线上”或“外部”以延伸更远。	tool=刀具; reach=可达范围	uses no glossary word for reach: another sense, or a different word
+Tool centre rides on {noun}{off}: half the tool passes over it.	刀心沿 {noun}{off} 行进：刀具一半越过该处。	tool=刀具; tool=刀具; pass=走刀	uses no glossary word for pass: another sense, or a different word
+Tool passes {noun}{off} until its edge touches it from outside: its centre runs {r} out, so the edge itself is cut clean.	刀具从外侧经过 {noun}{off} 直到刀刃与其相切：刀心向外 {r}，刀刃本身切削干净。	tool=刀具; pass=走刀; cut=切削/切除	uses no glossary word for pass: another sense, or a different word
+The area {how} by {}, all round.	该区域四周均 {how} {}。	round=圆角	uses no glossary word for round: another sense, or a different word
+Tool edge on the picked edge: its centre runs {r} off it, plus the stock to leave.	刀刃沿所选边：刀心偏离 {r}，另加留量。	tool=刀具; stock to leave=加工余量/留量/精加工余量	uses no glossary word for tool: another sense, or a different word
+Tool as {kind} cuts: the whole-model path is clipped to the area, the centre reaching {r} past its edge; it leaves and re-enters through the clearance plane.	刀具以 {kind} 方式切削：整模型刀路被裁剪至区域内，刀心越过其边 {r}；刀具通过安全平面离开并重新进入。	tool=刀具; cut=切削/切除; path=刀具路径/刀路; through=切穿/贯穿/通孔; clearance=安全距离/安全间隙; plane=平面	uses no glossary word for through, clearance: another sense, or a different word
+Look at: the view faces the {plane} plane of {origin}	视角：视图正对 {plane} 平面，来自 {origin}	view=视图; face=面; plane=平面; plane=平面; origin=原点	uses no glossary word for origin: another sense, or a different word
+{setup} has its own post options	{setup} 有自己的后处理选项	setup=装夹/设置; post=后处理/后置处理	uses no glossary word for setup: another sense, or a different word
+{setup} follows the document's post options	{setup} 跟随文档的后处理选项	setup=装夹/设置; post=后处理/后置处理	uses no glossary word for setup: another sense, or a different word
+{setup} states nose_to_axis {v:.3} mm	{setup} 声明 nose_to_axis 为 {v:.3} mm	setup=装夹/设置	uses no glossary word for setup: another sense, or a different word
+{setup} judges its rotary from the machine's nose_to_axis less its stack	{setup} 根据机床的 nose_to_axis 减去其堆叠来判断回转轴	setup=装夹/设置; rotary=回转/回转工作台/回转轴/转台	uses no glossary word for setup: another sense, or a different word
+{setup}: pick point 1 of the plane	{setup}：拾取平面的第 1 个点	setup=装夹/设置; plane=平面	uses no glossary word for setup: another sense, or a different word
+{setup}: {words}: {} - this row takes three points	{setup}：{words}：{} - 此行需要三个点	setup=装夹/设置	uses no glossary word for setup: another sense, or a different word
+{setup}: three points are picked - Remove last or Clear to re-pick	{setup}：已拾取三个点 - 移除最后一个或清除后重新拾取	setup=装夹/设置	uses no glossary word for setup: another sense, or a different word
+{setup}: {words} — three points picked for the plane	{setup}：{words} — 已为平面拾取三个点	setup=装夹/设置; plane=平面	uses no glossary word for setup: another sense, or a different word
+{setup}: {words} — point {n} picked - pick point {}	{setup}：{words} — 已拾取第 {n} 个点 - 请拾取第 {} 个点	setup=装夹/设置	uses no glossary word for setup: another sense, or a different word
+{setup}: {words} is a face - this row takes three points (the face row lays a face)	{setup}：{words} 是面 - 此行需要三个点（面行用于放置面）	setup=装夹/设置; face=面; face=面; face=面	uses no glossary word for setup: another sense, or a different word
+Apply will be refused: a value is not usable for a {kind} operation (non-finite, or a feed/step that must be positive).	应用将被拒绝：某个值不可用于 {kind} 操作（非有限值，或进给/步距必须为正）。	operation=工序; feed=进给	uses no glossary word for operation: another sense, or a different word
+Apply will be refused: check {} - the value is not usable for a {kind} operation.	应用将被拒绝：请检查 {} - 该值不可用于 {kind} 操作。	operation=工序	uses no glossary word for operation: another sense, or a different word
+retract vs clearance unresolved: {why}	退刀与安全高度未解析：{why}	retract=退刀; clearance=安全距离/安全间隙	uses no glossary word for clearance: another sense, or a different word
+{setup}: pick faces, edges, corners or walls for the WCS - each fills the selected WCS row	{setup}：为 WCS 拾取面、边、角点或壁 - 每次填充所选的 WCS 行	setup=装夹/设置; face=面; wall=侧壁/壁; WCS=工件坐标系; WCS=工件坐标系	uses no glossary word for setup, WCS, WCS: another sense, or a different word
+{setup}: {what} picked as {}	{setup}：{what} 已拾取为 {}	setup=装夹/设置	uses no glossary word for setup: another sense, or a different word
+entry not added: {err}	条目未添加：{err}	entry=进刀	uses no glossary word for entry: another sense, or a different word
+entry not changed: {err}	条目未更改：{err}	entry=进刀	uses no glossary word for entry: another sense, or a different word
+panel setup choice not written: {why}	面板布局选择未写入：{why}	setup=装夹/设置	uses no glossary word for setup: another sense, or a different word
+panel setup not written: {why}	面板布局未写入：{why}	setup=装夹/设置	uses no glossary word for setup: another sense, or a different word
+{name}: sheet job set, through-cut allowance {:.2} mm	{name}：板材任务已设置，切透余量 {:.2} mm	sheet=图纸/板材; job=任务; through=切穿/贯穿/通孔; allowance=余量/加工余量/精加工余量	uses no glossary word for through: another sense, or a different word
+tool {name}: removed piece {index}	刀具 {name}：已移除刀块 {index}	tool=刀具; index=分度	uses no glossary word for index: another sense, or a different word
+tool body not imported: {err}	刀体未导入：{err}	tool=刀具; body=刀体/实体	uses no glossary word for tool: another sense, or a different word
+tool body not set: {err}	刀体未设置：{err}	tool=刀具; body=刀体/实体	uses no glossary word for tool: another sense, or a different word
+mod vise on {plate}: fixed at {}, adjustable at {} slid {} {} to the stock	模块化虎钳位于 {plate}：固定侧 {}，活动侧 {} 向毛坯滑动 {} {}	vise=台钳/虎钳; plate=底板/板/钢板; stock=毛坯	uses no glossary word for plate: another sense, or a different word
+{name}: jaw block figures set	{name}：钳口块参数已设置	jaw=卡爪/钳口; block=程序段	uses no glossary word for block: another sense, or a different word
+jaw block not changed: {err}	钳口块未更改：{err}	jaw=卡爪/钳口; block=程序段	uses no glossary word for block: another sense, or a different word
+{setup}: pick a vertex for the WCS origin	{setup}：为 WCS 原点拾取一个顶点	setup=装夹/设置; WCS=工件坐标系; origin=原点	uses no glossary word for setup, WCS: another sense, or a different word
+{setup}: {what} picked for the origin - Apply places the WCS	{setup}：{what} 已拾取为原点 - 应用即设置 WCS	setup=装夹/设置; origin=原点; WCS=工件坐标系	uses no glossary word for WCS: another sense, or a different word
+{setup}: {what} is a face - an origin point takes a vertex (or use a box reading)	{setup}：{what} 是面 - 原点需拾取顶点（或使用包围盒读数）	setup=装夹/设置; face=面; origin=原点	uses no glossary word for setup: another sense, or a different word
+{setup}: {what} is an edge - an origin point takes a vertex (or use a box reading)	{setup}：{what} 是边 - 原点需拾取顶点（或使用包围盒读数）	setup=装夹/设置; origin=原点	uses no glossary word for setup: another sense, or a different word
+{setup}: {what} is not a vertex - an origin point takes a vertex	{setup}：{what} 不是顶点 - 原点需拾取顶点	setup=装夹/设置; origin=原点	uses no glossary word for setup: another sense, or a different word
+{setup}: pick a flat face to lay on the plane	{setup}：拾取一个平面以放置在该平面上	setup=装夹/设置; face=面; plane=平面	uses no glossary word for setup: another sense, or a different word
+{setup}: {what} picked for the plane	{setup}：{what} 已拾取为平面	setup=装夹/设置; plane=平面	uses no glossary word for setup: another sense, or a different word
+{setup}: {what} is an edge - an edge cannot set a plane; pick a flat face (edges set an axis: Part axes)	{setup}：{what} 是边 - 边不能设定平面；请拾取平面（边用于设定轴：零件轴）	setup=装夹/设置; plane=平面; face=面; axis=坐标轴/轴/轴线; part=零件	uses no glossary word for setup: another sense, or a different word
+{setup}: pick the bore's or cylinder's curved wall to name its axis	{setup}：拾取孔或圆柱的曲面壁以指定其轴	setup=装夹/设置; bore=内孔/镗孔; wall=侧壁/壁; axis=坐标轴/轴/轴线	uses no glossary word for setup, bore: another sense, or a different word
+{setup}: {what} picked as wall - choose the target axis and Apply	{setup}：{what} 已拾取为壁 - 请选择目标轴并应用	setup=装夹/设置; wall=侧壁/壁; axis=坐标轴/轴/轴线	uses no glossary word for setup: another sense, or a different word
+{setup}: {what} is an edge - an edge cannot name a cylinder's axis; pick its curved wall (edges set an axis: Axes)	{setup}：{what} 是边 - 边不能指定圆柱轴；请拾取其曲面壁（边用于设定轴：坐标轴）	setup=装夹/设置; axis=坐标轴/轴/轴线; wall=侧壁/壁; axis=坐标轴/轴/轴线	uses no glossary word for setup: another sense, or a different word
+{setup}: {what} is a point - pick the bore's or cylinder's curved wall	{setup}：{what} 是点 - 请拾取孔或圆柱的曲面壁	setup=装夹/设置; bore=内孔/镗孔; wall=侧壁/壁	uses no glossary word for setup, bore: another sense, or a different word
+{setup}: {what} is a DXF sketch pick - pick a curved wall	{setup}：{what} 是 DXF 草图拾取 - 请拾取曲面壁	setup=装夹/设置; sketch=草图; wall=侧壁/壁	uses no glossary word for setup: another sense, or a different word
+placed fixture plate {name}	已放置夹具板 {name}	fixture plate=夹具底板	uses no glossary word for fixture plate: another sense, or a different word
+{fixture} placed at {label} on {plate}	{fixture} 已放置于 {label}，位于 {plate}	fixture=夹具; plate=底板/板/钢板	uses no glossary word for fixture, plate: another sense, or a different word
+{name}: a fixture plate, {e}	{name}：夹具板，{e}	fixture plate=夹具底板	uses no glossary word for fixture plate: another sense, or a different word
+{name}: no longer a fixture plate	{name}：不再是夹具板	fixture plate=夹具底板	uses no glossary word for fixture plate: another sense, or a different word
+tool number not set: {err}	刀具号未设置：{err}	tool number=刀号	uses no glossary word for tool number: another sense, or a different word
+coolant set to {} for {name}	冷却设置为 {}，适用于 {name}	coolant=冷却液/切削液	uses no glossary word for coolant: another sense, or a different word
+coolant not changed: {err}	冷却未更改：{err}	coolant=冷却液/切削液	uses no glossary word for coolant: another sense, or a different word
+links updated for {name}	已更新 {name} 的链接	link=连接	uses no glossary word for link: another sense, or a different word
+links not updated: {err}	链接未更新：{err}	link=连接	uses no glossary word for link: another sense, or a different word
+{setup} WCS posts as {word}	{setup} 的 WCS 输出为 {word}	setup=装夹/设置; WCS=工件坐标系; post=后处理/后置处理	uses no glossary word for setup, WCS, post: another sense, or a different word
+work offset not changed: {err}	工件偏置未更改：{err}	work offset=工件坐标系/零点偏移	uses no glossary word for work offset: another sense, or a different word
+{setup} {label} origin placed: {:.3} {:.3} {:.3} (rotation kept)	{setup} 的 {label} 原点已放置：{:.3} {:.3} {:.3}（保留旋转）	setup=装夹/设置; origin=原点	uses no glossary word for setup: another sense, or a different word
+sheet write failed: {err}	工艺卡写入失败：{err}	sheet=图纸/板材	uses no glossary word for sheet: another sense, or a different word
+trace pass: the device refused the compute kernel ({err})	追踪通道：设备拒绝计算内核（{err}）	trace=沿线; pass=走刀	uses no glossary word for trace, pass: another sense, or a different word
+trace pass: the stock lattice needs {} bytes, the device binds at most {limit}	追踪通道：毛坯点阵需要 {} 字节，设备最多绑定 {limit}	trace=沿线; pass=走刀; stock=毛坯	uses no glossary word for trace, pass: another sense, or a different word
+WCS origin set at {what}	WCS 原点已设置到 {what}	WCS=工件坐标系; origin=原点	uses no glossary word for WCS: another sense, or a different word
+WCS origin set on {what}	WCS 原点已设置到 {what}	WCS=工件坐标系; origin=原点	uses no glossary word for WCS: another sense, or a different word
+WCS not aligned: {why}	WCS 未对齐：{why}	WCS=工件坐标系	uses no glossary word for WCS: another sense, or a different word
+Stock simulation stops before {op}: it has no toolpath. Generate it to see the rest.	毛坯仿真在 {op} 之前停止：它没有刀路。请生成刀路以查看后续。	stock=毛坯; op=工序; toolpath=刀具路径/刀具轨迹/刀路; rest=残料	uses no glossary word for op, rest: another sense, or a different word
+{setup}: {words} picked for {}	{setup}：{words} 已拾取为 {}	setup=装夹/设置	uses no glossary word for setup: another sense, or a different word
+{setup} has its own machine	{setup} 有自己的机床	setup=装夹/设置	uses no glossary word for setup: another sense, or a different word
+{setup} follows the document's machine	{setup} 跟随文档的机床	setup=装夹/设置	uses no glossary word for setup: another sense, or a different word
+{setup} has its own post	{setup} 有自己的后处理	setup=装夹/设置; post=后处理/后置处理	uses no glossary word for setup: another sense, or a different word
+{setup} follows the document's post	{setup} 跟随文档的后处理	setup=装夹/设置; post=后处理/后置处理	uses no glossary word for setup: another sense, or a different word
+from the library holder {entry} (tool shape editor)	来自库刀柄 {entry}（刀具形状编辑器）	holder=刀柄; entry=进刀; tool=刀具	uses no glossary word for entry: another sense, or a different word
+the browser gave no usable graphics adapter or surface ({said})	浏览器未提供可用的图形适配器或表面（{said}）	surface=曲面	uses no glossary word for surface: another sense, or a different word
+straight-shank chuck {}; {nose}	直柄夹头 {}；{nose}	chuck=卡盘; nose=刀尖	uses no glossary word for chuck, nose: another sense, or a different word
+Make {setup} the active setup to set its WCS from features	请将 {setup} 设为当前装夹，以便从特征设置其 WCS	setup=装夹/设置; setup=装夹/设置; WCS=工件坐标系; feature=特征	uses no glossary word for WCS: another sense, or a different word
+This setup is {prev} re-clamped: the part is turned from how {prev} holds it, about the centre of its bounds. While linked, changing how {prev} holds the part moves this setup's part (and its stock) with it. The work offset is not changed.	此装夹是 {prev} 的重新夹持：零件从 {prev} 的夹持状态绕其包围盒中心转动。链接期间，更改 {prev} 的夹持方式会带动此装夹的零件（及其毛坯）。工件偏置不变。	setup=装夹/设置; part=零件; part=零件; setup=装夹/设置; part=零件; stock=毛坯; work offset=工件坐标系/零点偏移	uses no glossary word for work offset: another sense, or a different word
+Locate the stock of {part} in {}	将 {part} 的毛坯定位到 {} 中	stock=毛坯; part=零件	uses no glossary word for part: another sense, or a different word
+egui shell: {what}: {err}	egui 外壳：{what}：{err}	shell=抽壳	uses no glossary word for shell: another sense, or a different word
+Machine file: {r} {NOSE} {}	机床文件：{r} {NOSE} {}	machine file=机床文件; nose=刀尖	uses no glossary word for nose: another sense, or a different word
+Machine file: {r} states no {NOSE}	机床文件：{r} 未声明 {NOSE}	machine file=机床文件; nose=刀尖	uses no glossary word for nose: another sense, or a different word
+Add a setup to state its measured {NOSE}.	添加一个装夹以声明其测得的 {NOSE}。	setup=装夹/设置; nose=刀尖	uses no glossary word for nose: another sense, or a different word
+The index swing is judged with {NOSE} {}.	分度摆动按 {NOSE} {} 判断。	index=分度; nose=刀尖	uses no glossary word for nose: another sense, or a different word
+text on {ground} reads {r:.1}:1, under the {BODY}:1 floor - an unreadable theme is refused, not rendered	{ground} 上的文字对比度为 {r:.1}:1，低于 {BODY}:1 下限 - 不可读主题将被拒绝而非渲染	body=刀体/实体; floor=底面	uses no glossary word for body, floor: another sense, or a different word
+text_dim on {ground} reads {r:.1}:1, under the {BODY}:1 floor	{ground} 上的 text_dim 对比度为 {r:.1}:1，低于 {BODY}:1 下限	body=刀体/实体; floor=底面	uses no glossary word for body, floor: another sense, or a different word
+ribbon_ink on the ribbon ground reads {r:.1}:1, under the {BODY}:1 floor - the ribbon glyphs would vanish	功能区底色上的 ribbon_ink 对比度为 {r:.1}:1，低于 {BODY}:1 下限 - 功能区字形将不可见	body=刀体/实体; floor=底面	uses no glossary word for body, floor: another sense, or a different word
+selection_stroke on ink_alt reads {r:.1}:1, under the {UI}:1 floor for meaningful lines	ink_alt 上的 selection_stroke 对比度为 {r:.1}:1，低于 {UI}:1 下限，无法形成清晰线条	floor=底面	uses no glossary word for floor: another sense, or a different word
+{path} exists. Replace it?	{path} 已存在。是否替换？	path=刀具路径/刀路	uses no glossary word for path: another sense, or a different word
+{label} (set by the fit)	{label}（由适配设置）	fit=配合	uses no glossary word for fit: another sense, or a different word
+window surface handle unavailable ({e})	窗口表面句柄不可用（{e}）	surface=曲面	uses no glossary word for surface: another sense, or a different word
+{label}: surface creation failed ({err})	{label}：表面创建失败（{err}）	surface=曲面	uses no glossary word for surface: another sense, or a different word
+{origin}: read failed: {e}	{origin}：读取失败：{e}	origin=原点	uses no glossary word for origin: another sense, or a different word
+{origin}: over the {MAX_BYTES}-byte theme budget - refused whole	{origin}：超过 {MAX_BYTES} 字节主题预算 - 整体拒绝	origin=原点	uses no glossary word for origin: another sense, or a different word
+{origin}: not UTF-8 text	{origin}：不是 UTF-8 文本	origin=原点	uses no glossary word for origin: another sense, or a different word
+{dir:?}: directory entry unreadable: {err}	{dir:?}：目录项不可读：{err}	entry=进刀	uses no glossary word for entry: another sense, or a different word
+{dir:?}: {} theme files, more than the {MAX_LIST} this build lists - the rest are not shown	{dir:?}：{} 个主题文件，超过本版本列出的 {MAX_LIST} 个 - 其余不显示	rest=残料	uses no glossary word for rest: another sense, or a different word
+{origin}: not valid JSON: {e}	{origin}：不是有效 JSON：{e}	origin=原点	uses no glossary word for origin: another sense, or a different word
+{origin}: a theme file is one JSON object at the top level	{origin}：主题文件顶层应为单个 JSON 对象	origin=原点	uses no glossary word for origin: another sense, or a different word
+{origin}: format \"{f}\" is not \"{FORMAT}\" - this build cannot read it, refused whole	{origin}：格式 \"{f}\" 不是 \"{FORMAT}\" - 本版本无法读取，整体拒绝	origin=原点	uses no glossary word for origin: another sense, or a different word
+{origin}: unknown top-level key \"{key}\" ignored (reported, not silently dropped)	{origin}：忽略未知顶层键 \"{key}\"（会报告，不会静默丢弃）	origin=原点	uses no glossary word for origin: another sense, or a different word
+{origin}: missing \"descriptor\" - a theme that cannot name itself is not listed	{origin}：缺少 \"descriptor\" - 无法命名的主题不会被列出	origin=原点	uses no glossary word for origin: another sense, or a different word
+{origin}: unknown descriptor key \"{key}\" ignored	{origin}：忽略未知 descriptor 键 \"{key}\"	origin=原点	uses no glossary word for origin: another sense, or a different word
+{origin}: unknown theme base \"{b}\"	{origin}：未知主题基础 \"{b}\"	origin=原点	uses no glossary word for origin: another sense, or a different word
+{origin}: colors.{k} carries a ramp array - not implemented in {FORMAT}	{origin}：colors.{k} 包含渐变数组 - {FORMAT} 未实现	origin=原点; ramp=斜坡	uses no glossary word for origin, ramp: another sense, or a different word
+{origin}: colors.{k} must be a colour string	{origin}：colors.{k} 必须是颜色字符串	origin=原点	uses no glossary word for origin: another sense, or a different word
+{origin}: geometry.{k} is not a finite number	{origin}：geometry.{k} 不是有限数值	origin=原点	uses no glossary word for origin: another sense, or a different word
+{origin}: geometry.{k} must be a number	{origin}：geometry.{k} 必须是数值	origin=原点	uses no glossary word for origin: another sense, or a different word
+{origin}: \"{field}\" must be an object of name -> value	{origin}：\"{field}\" 必须是 名称 -> 值 的对象	origin=原点	uses no glossary word for origin: another sense, or a different word
+{origin}: {field} carries {} entries, past the {MAX_MAP_ENTRIES} cap	{origin}：{field} 包含 {} 个条目，超过 {MAX_MAP_ENTRIES} 上限	origin=原点; entry=进刀	uses no glossary word for origin, entry: another sense, or a different word
+{origin}: {field} key of {} bytes, past the {MAX_KEY_LEN} cap	{origin}：{field} 的键长 {} 字节，超过 {MAX_KEY_LEN} 上限	origin=原点	uses no glossary word for origin: another sense, or a different word
+{origin}: unknown token \"{k}\" under \"{field}\" - this format's {field} names are: {}	{origin}：未知标记 \"{k}\" 位于 \"{field}\" 下 - 此格式的 {field} 名称有：{}	origin=原点	uses no glossary word for origin: another sense, or a different word
+{origin}: descriptor.{key} is {} bytes, past the {max}-byte cap	{origin}：descriptor.{key} 为 {} 字节，超过 {max} 字节上限	origin=原点	uses no glossary word for origin: another sense, or a different word
+{origin}: descriptor.{key} must be a string	{origin}：descriptor.{key} 必须是字符串	origin=原点	uses no glossary word for origin: another sense, or a different word
+part not {verb}: {noun} is zero	零件未{verb}：{noun} 为零	part=零件; zero=工件零点/零点	uses no glossary word for zero: another sense, or a different word
+{name} sits {d:.1} apart (CIEDE2000) for {} - under the {MIN_DE00} floor	{name} 的色差为 {d:.1}（CIEDE2000，针对 {}）- 低于 {MIN_DE00} 下限	floor=底面	uses no glossary word for floor: another sense, or a different word
+{role} text on {ground} reads {r:.1}:1 for {}, under the {}:1 floor	{role} 文字在 {ground} 上对比度为 {r:.1}:1（{}），低于 {}:1 下限	floor=底面	uses no glossary word for floor: another sense, or a different word
+Click in the viewport - {key} adds; in Edge mode Shift takes the whole loop and Alt one edge. {key}+drag adds every visible edge (Edge) or face (Face) in a box - hidden ones too with Pick through on: drag right for what lies inside it, left for what it touches.	在视口中点击 - {key} 添加；在边模式下 Shift 选取整个环，Alt 选取单条边。{key}+拖动可框选框内所有可见边（边模式）或面（面模式）- 开启“穿透拾取”时也包括隐藏对象：向右拖动选取框内对象，向左拖动选取与之相交的对象。	face=面; face=面; through=切穿/贯穿/通孔	uses no glossary word for through: another sense, or a different word
+Fit margin {name}	适配余量 {name}	fit=配合	uses no glossary word for fit: another sense, or a different word
+Z0 on the {}; cuts may go {:.2} mm into the spoilboard (deepest Z{floor:.2}); rapids stay {:.2} mm over the sheet	Z0 位于 {}；切削可能进入垫板 {:.2} mm（最深 Z{floor:.2}）；快进保持在板材上方 {:.2} mm	cut=切削/切除; spoilboard=垫板; floor=底面; rapids=快移/快速移动; sheet=图纸/板材	uses no glossary word for floor, rapids: another sense, or a different word
+WCS ({word})  (from setup {s})	WCS（{word}）（来自装夹 {s}）	WCS=工件坐标系; setup=装夹/设置	uses no glossary word for WCS: another sense, or a different word
+Mod vise {} jaw block ({}), {jaws}	模块化虎钳 {} 钳口块（{}），{jaws}	vise=台钳/虎钳; jaw=卡爪/钳口; block=程序段; jaws=钳口	uses no glossary word for block: another sense, or a different word
+condition {n} states a wire diameter - a wire field; this is a sinker machine	条件 {n} 声明了线径 - 这是线切割字段；本机为沉孔机	condition=条件; wire=电极丝; wire=电极丝	uses no glossary word for wire, wire: another sense, or a different word
+code {role:?} is blank - type the control's word or untick it	代码 {role:?} 为空 - 请输入控制器的字或取消勾选	blank=坯料/毛坯; control=控制器/数控系统	uses no glossary word for blank: another sense, or a different word
+{condition} (not stated by the machine)	{condition}（机床未声明）	condition=条件	uses no glossary word for condition: another sense, or a different word
+Move skim {n} up	向上移动 skim {n}	skim=修刀	uses no glossary word for skim: another sense, or a different word
+Move skim {n} down	向下移动 skim {n}	skim=修刀	uses no glossary word for skim: another sense, or a different word
+Remove skim {n}	移除 skim {n}	skim=修刀	uses no glossary word for skim: another sense, or a different word
+How a thread posts: one G76 multi-pass cycle the control runs, or every pass as {pass} moves	螺纹输出方式：由控制器执行一个 G76 多行程循环，或每一刀作为 {pass} 个走刀	thread=螺纹; post=后处理/后置处理; cycle=固定循环/循环; control=控制器/数控系统; pass=走刀; pass=走刀	uses no glossary word for post: another sense, or a different word
+panel setup '{name}' not restored: {why} - the default layout is in use	面板布局 '{name}' 未恢复：{why} - 当前使用默认布局	setup=装夹/设置	uses no glossary word for setup: another sense, or a different word
+panel setup not saved: {why}	面板布局未保存：{why}	setup=装夹/设置	uses no glossary word for setup: another sense, or a different word
+panel setup '{name}' saved	面板布局 '{name}' 已保存	setup=装夹/设置	uses no glossary word for setup: another sense, or a different word
+panel setup '{name}' loaded	面板布局 '{name}' 已加载	setup=装夹/设置	uses no glossary word for setup: another sense, or a different word
+panel setup '{name}' not loaded: {why} - the default layout is in use	面板布局 '{name}' 未加载：{why} - 当前使用默认布局	setup=装夹/设置	uses no glossary word for setup: another sense, or a different word
+panel setup '{name}' is not saved - the default layout is in use	面板布局 '{name}' 未保存 - 当前使用默认布局	setup=装夹/设置	uses no glossary word for setup: another sense, or a different word
+panel setup '{name}' deleted	面板布局 '{name}' 已删除	setup=装夹/设置	uses no glossary word for setup: another sense, or a different word
+panel setup '{name}' is not saved	面板布局 '{name}' 未保存	setup=装夹/设置	uses no glossary word for setup: another sense, or a different word
+stopped after {MAX_TOOL_ROUNDS} tool steps without a final answer	在 {MAX_TOOL_ROUNDS} 步工具调用后停止，未得到最终答案	tool=刀具	uses no glossary word for tool: another sense, or a different word
+offline-only mode blocks cloud provider '{preset_label}'	仅离线模式阻止云服务商 '{preset_label}'	block=程序段	uses no glossary word for block: another sense, or a different word
+trace pass: the frame failed validation ({err})	追踪通道：帧验证失败（{err}）	trace=沿线; pass=走刀	uses no glossary word for trace, pass: another sense, or a different word
+trace pass: readback map failed ({e})	追踪通道：回读映射失败（{e}）	trace=沿线; pass=走刀	uses no glossary word for trace, pass: another sense, or a different word
+{fixture}: pick a {} face or point, then the {fixture} face or point it sits on	{fixture}：先拾取一个 {} 面或点，再拾取其所处的 {fixture} 面或点	fixture=夹具; face=面; fixture=夹具; face=面	uses no glossary word for fixture, fixture: another sense, or a different word
+{setup}: {what} is {} - pick a flat face	{setup}：{what} 是 {} - 请拾取一个平面	setup=装夹/设置; face=面	uses no glossary word for setup: another sense, or a different word

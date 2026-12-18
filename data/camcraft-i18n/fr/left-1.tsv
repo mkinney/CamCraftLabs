@@ -1,0 +1,352 @@
+# provenance: CamCraftLabs#662 piece 5, fr; CamCraft keys at 743f1c3ed3; terms from data/glossary: strings left in English, with the reason
+key	terms	why
+Post	post=- [none ]	term post: no source in the glossary
+View	view=vue [book-high FR-BARBEY-1979 p. 6]	menu and view mode (UI sense); the glossary term is a drawing view
+Trace	trace=- [none ]	term trace: no source in the glossary
+3D Pocket	pocket=poche [candidate HAAS-FR-MILL-2023 p. 165]	term not settled: pocket
+5-Axis Contour	contour=contour [candidate HAAS-FR-MILL-2023 p. 167]	term not settled: contour
+5-Axis Parallel	parallel=passes parallèles [candidate HAAS-FR-LATHE-2023 p. 132]	term not settled: parallel
+Swarf	swarf=- [none ]	term swarf: no source in the glossary
+Adv. Swarf	swarf=- [none ]	another sense: the zh-CN catalogue uses no glossary word for swarf
+Rotary Contour	rotary=table rotative [book-high ROUTLEDGE-FTD-1994 p. 4546]; contour=contour [candidate HAAS-FR-MILL-2023 p. 167]	another sense: the zh-CN catalogue uses no glossary word for rotary
+Rotary Parallel	rotary=table rotative [book-high ROUTLEDGE-FTD-1994 p. 4546]; parallel=passes parallèles [candidate HAAS-FR-LATHE-2023 p. 132]	another sense: the zh-CN catalogue uses no glossary word for rotary
+Rotary Offset	rotary=table rotative [book-high ROUTLEDGE-FTD-1994 p. 4546]; offset=décalage [candidate ROUTLEDGE-FTD-1994 p. 3682]	another sense: the zh-CN catalogue uses no glossary word for rotary
+Multi-Axis Contour	multi-axis=multiaxe [book-high WFT-2-2004 p. 69]; contour=contour [candidate HAAS-FR-MILL-2023 p. 167]	term not settled: contour
+Profile Rough	profile=profil [candidate FR-COL-2010 p. 89]; rough=ébauche [book-high WFT-2-2004 p. 323]	another sense: the zh-CN catalogue uses no glossary word for profile
+Profile Finish	profile=profil [candidate FR-COL-2010 p. 89]; finish=finition [book-high ROUTLEDGE-FTD-1994 p. 2017]	another sense: the zh-CN catalogue uses no glossary word for profile
+Part	part=pièce [candidate HAAS-FR-LATHE-2023 p. 79]	another sense: the zh-CN catalogue uses no glossary word for part
+Taper	taper=conicité [candidate ROUTLEDGE-FTD-1994 p. 5321]	another sense: the zh-CN catalogue uses no glossary word for taper
+Plasma Profile	profile=profil [candidate FR-COL-2010 p. 89]	another sense: the zh-CN catalogue uses no glossary word for profile
+Wire Contour	wire=fil [book-high DPE-I1-2015 p. 31]; contour=contour [candidate HAAS-FR-MILL-2023 p. 167]	another sense: the zh-CN catalogue uses no glossary word for wire
+Side Burn	burn=- [none ]	another sense: the zh-CN catalogue uses no glossary word for burn
+Sinker Burn	burn=- [none ]	another sense: the zh-CN catalogue uses no glossary word for burn
+Mill-turning	mill=fraiser [book-high ROUTLEDGE-FTD-1994 p. 3363]	another sense: the zh-CN catalogue uses no glossary word for mill
+(no tools yet)	tool=outil [candidate ROUTLEDGE-FTD-1994 p. 5497]	term not settled: tool
+Tool list	tool=outil [candidate ROUTLEDGE-FTD-1994 p. 5497]	term not settled: tool
+bull nose	bull nose=fraise torique [book-high WFT-2-2004 p. 189]	another sense: the zh-CN catalogue uses no glossary word for bull nose
+turning insert	turning=tournage [book-high ROUTLEDGE-FTD-1994 p. 5631]; insert=plaquette de coupe [book-high WFT-2-2004 p. 101]	another sense: the zh-CN catalogue uses no glossary word for turning
+threading insert	threading=filetage [book-high ROUTLEDGE-FTD-1994 p. 5430]; insert=plaquette de coupe [book-high WFT-2-2004 p. 101]	composed; terms settled (does not use the term insert=plaquette de coupe)
+form gauge	gauge=calibre [book-high ROUTLEDGE-FTD-1994 p. 2257]	another sense: the zh-CN catalogue uses no glossary word for gauge
+thread mill	thread mill=- [none ]	term thread mill: no source in the glossary
+single-form thread mill	thread mill=- [none ]	term not settled: thread mill
+Add fixture plate	fixture plate=- [none ]	term not settled: fixture plate
+Add built-in vise	vise=étau [candidate HAAS-FR-MILL-2023 p. 3]	term not settled: vise
+Insert from library	insert=plaquette de coupe [book-high WFT-2-2004 p. 101]	another sense: the zh-CN catalogue uses no glossary word for insert
+New blank	blank=flan [candidate DPE-I2-2015 p. 201]	another sense: the zh-CN catalogue uses no glossary word for blank
+Apply profile	profile=profil [candidate FR-COL-2010 p. 89]	term not settled: profile
+Clear body	body=- [none ]	term not settled: body
+Save current setup	setup=réglage [candidate ROUTLEDGE-FTD-1994 p. 4807]	term not settled: setup
+Apply face	face=face [candidate ROUTLEDGE-FTD-1994 p. 1930]	term not settled: face
+Use as open boundary	boundary=- [none ]	term not settled: boundary
++ Pick an open boundary	boundary=- [none ]	term not settled: boundary
+Align WCS (3-2-1)	WCS=système de coordonnées de travail [candidate HAAS-FR-MILL-2023 p. 81]	term not settled: WCS
+Add skim	skim=- [none ]	another sense: the zh-CN catalogue uses no glossary word for skim
+Add tab position	tab=onglet [candidate ROUTLEDGE-FTD-1994 p. 5293]	term not settled: tab
+Add tool	tool=outil [candidate ROUTLEDGE-FTD-1994 p. 5497]	term not settled: tool
+Insert	insert=plaquette de coupe [book-high WFT-2-2004 p. 101]	another sense: the zh-CN catalogue uses no glossary word for insert
+Soft jaws	soft jaws=- [none ]	term soft jaws: no source in the glossary
+Soft jaw	jaw=mors [candidate ROUTLEDGE-FTD-1994 p. 2861]	another sense: the zh-CN catalogue uses no glossary word for jaw
+Load the last setup when CamCraft starts	setup=réglage [candidate ROUTLEDGE-FTD-1994 p. 4807]	term not settled: setup
+Flip axis	axis=axe [candidate HAAS-FR-MILL-2023 p. 18]	term not settled: axis
+Fixed (does not turn with the part)	part=pièce [candidate HAAS-FR-LATHE-2023 p. 79]	another sense: the zh-CN catalogue uses no glossary word for part
+Face down	face=face [candidate ROUTLEDGE-FTD-1994 p. 1930]	term not settled: face
+Face to plane level	face=face [candidate ROUTLEDGE-FTD-1994 p. 1930]; plane=plan [book-high ROUTLEDGE-FTD-1994 p. 4064]	term not settled: face
+Under the stock in a vise (height set to fit)	stock=brut [candidate WFT-3-2004 p. 27]; vise=étau [candidate HAAS-FR-MILL-2023 p. 3]; fit=ajuster [book-high ROUTLEDGE-FTD-1994 p. 2036]	another sense: the zh-CN catalogue uses no glossary word for fit
+Carry stock and WCS over	stock=brut [candidate WFT-3-2004 p. 27]; WCS=système de coordonnées de travail [candidate HAAS-FR-MILL-2023 p. 81]	term not settled: stock, WCS
+Import tool holders	tool=outil [candidate ROUTLEDGE-FTD-1994 p. 5497]; holder=porte-outil [book-high ROUTLEDGE-FTD-1994 p. 5497]	another sense: the zh-CN catalogue uses no glossary word for tool
+Centre cutting (may plunge into solid)	plunge=plongée [candidate WFT-2-2004 p. 231]; solid=solide [book-high ROUTLEDGE-FTD-1994 p. 4985]	term not settled: plunge
+Insert zone	insert=plaquette de coupe [book-high WFT-2-2004 p. 101]	another sense: the zh-CN catalogue uses no glossary word for insert
+Rest machining	rest machining=- [none ]	term rest machining: no source in the glossary
+Fit to models	fit=ajuster [book-high ROUTLEDGE-FTD-1994 p. 2036]	another sense: the zh-CN catalogue uses no glossary word for fit
+Boundaries	boundary=- [none ]	term boundary: no source in the glossary
+Entry	entry=- [none ]	term entry: no source in the glossary
+Linking	linking=- [none ]	term linking: no source in the glossary
+Tools in this setup	tool=outil [candidate ROUTLEDGE-FTD-1994 p. 5497]; setup=réglage [candidate ROUTLEDGE-FTD-1994 p. 4807]	term not settled: tool, setup
+Time and travel	travel=course [book-high ROUTLEDGE-FTD-1994 p. 5553]	composed; terms settled (translator: travel here means distance moved, not the machine stroke given as \"course\")
+Tilted plane (3+2)	plane=plan [book-high ROUTLEDGE-FTD-1994 p. 4064]; 3+2=- [none ]	term not settled: 3+2
+Horizontal arc entry	entry=- [none ]	term not settled: entry
+Entry feeds	entry=- [none ]; feed=avance [book-high ROUTLEDGE-FTD-1994 p. 1970]	term not settled: entry
+Lead out	lead-out=- [none ]	term lead-out: no source in the glossary
+Axis-aligned start	axis=axe [candidate HAAS-FR-MILL-2023 p. 18]	term not settled: axis
+Cutting data	cutting data=- [none ]	term cutting data: no source in the glossary
+Hop below clearance	clearance=dégagement [candidate HAAS-FR-MILL-2023 p. 84]	another sense: the zh-CN catalogue uses no glossary word for clearance
+Flank angle	flank=face de dépouille [candidate WFT-2-2004 p. 5]	another sense: the zh-CN catalogue uses no glossary word for flank
+Finish allowance	finish=finition [book-high ROUTLEDGE-FTD-1994 p. 2017]; allowance=surépaisseur [candidate ROUTLEDGE-FTD-1994 p. 169]	term not settled: allowance
+Spring passes	spring pass=- [none ]	term spring pass: no source in the glossary
+Chip-break every	chip=copeau [candidate ROUTLEDGE-FTD-1994 p. 910]	another sense: the zh-CN catalogue uses no glossary word for chip
+Offset shells	offset=décalage [candidate ROUTLEDGE-FTD-1994 p. 3682]; shell=- [none ]	another sense: the zh-CN catalogue uses no glossary word for shell
+Rest roughing	rest=- [none ]; roughing=dégrossissage [book-high ROUTLEDGE-FTD-1994 p. 4602]	term not settled: rest
+Pattern	pattern=- [none ]	another sense: the zh-CN catalogue uses no glossary word for pattern
+Ramp between lines	ramp=- [none ]	term not settled: ramp
+Ramp angle	ramp=- [none ]	term not settled: ramp
+Ramp ring entries	ramp=- [none ]; entry=- [none ]	another sense: the zh-CN catalogue uses no glossary word for entry
+Gap link	link=lien [candidate ROUTLEDGE-FTD-1994 p. 3069]	term not settled: link
+Stepdown (radial)	stepdown=profondeur de passe [book-high WFT-2-2004 p. 19]; radial=radial [book-high ROUTLEDGE-FTD-1994 p. 4359]	another sense: the zh-CN catalogue uses no glossary word for stepdown
+Load bar before the cut	bar=barre [candidate HAAS-FR-LATHE-2023 p. 21]; cut=couper [book-high ROUTLEDGE-FTD-1994 p. 1296]	another sense: the zh-CN catalogue uses no glossary word for bar
+Unload part after the cut	part=pièce [candidate HAAS-FR-LATHE-2023 p. 79]; cut=couper [book-high ROUTLEDGE-FTD-1994 p. 1296]	another sense: the zh-CN catalogue uses no glossary word for part
+Stepover (Y spacing)	stepover=prise de passe latérale [candidate WFT-2-2004 p. 327]	term not settled: stepover
+Lead in/out	lead-in=- [none ]	another sense: the zh-CN catalogue uses no glossary word for lead-in
+Lead length	lead=hauteur du pas [candidate ROUTLEDGE-FTD-1994 p. 2997]	term not settled: lead
+Lead arc radius	lead=hauteur du pas [candidate ROUTLEDGE-FTD-1994 p. 2997]	term not settled: lead
+Tab height	tab=onglet [candidate ROUTLEDGE-FTD-1994 p. 5293]	term not settled: tab
+Prev. tool Ø	tool=outil [candidate ROUTLEDGE-FTD-1994 p. 5497]	another sense: the zh-CN catalogue uses no glossary word for tool
+Prev. stock left	stock=brut [candidate WFT-3-2004 p. 27]	another sense: the zh-CN catalogue uses no glossary word for stock
+Rest allowance	rest=- [none ]; allowance=surépaisseur [candidate ROUTLEDGE-FTD-1994 p. 169]	term not settled: rest, allowance
+Lead-in length	lead-in=- [none ]	term not settled: lead-in
+Offset X	offset=décalage [candidate ROUTLEDGE-FTD-1994 p. 3682]	term not settled: offset
+Offset Y	offset=décalage [candidate ROUTLEDGE-FTD-1994 p. 3682]	term not settled: offset
+Offset Z	offset=décalage [candidate ROUTLEDGE-FTD-1994 p. 3682]	term not settled: offset
+External thread (on a boss)	thread=filetage [book-high ROUTLEDGE-FTD-1994 p. 5428]; boss=bossage [book-high ROUTLEDGE-FTD-1994 p. 618]	another sense: the zh-CN catalogue uses no glossary word for boss
+State the pitch	pitch=pas de la denture [book-high WFT-2-2004 p. 199]	composed; terms settled (translator: thread pitch is meant, but the given word is gear-tooth pitch)
+Thread pitch	thread=filetage [book-high ROUTLEDGE-FTD-1994 p. 5428]; pitch=pas de la denture [book-high WFT-2-2004 p. 199]	another sense: the zh-CN catalogue uses no glossary word for thread
+Finishing pass depth	finishing=passe de finition [candidate HAAS-FR-MILL-2023 p. 170]; pass=passe [book-high ROUTLEDGE-FTD-1994 p. 3889]	another sense: the zh-CN catalogue uses no glossary word for pass
+Depth allowance	allowance=surépaisseur [candidate ROUTLEDGE-FTD-1994 p. 169]	term not settled: allowance
+Left-hand-cut thread mill	thread mill=- [none ]	term not settled: thread mill
+Jaw opening	jaw=mors [candidate ROUTLEDGE-FTD-1994 p. 2861]	term not settled: jaw
+Tilt about X (roll)	tilt=- [none ]; roll=roulis [candidate ROUTLEDGE-FTD-1994 p. 4585]	term not settled: tilt, roll
+Tilt about Y (pitch)	tilt=- [none ]; pitch=pas de la denture [book-high WFT-2-2004 p. 199]	another sense: the zh-CN catalogue uses no glossary word for pitch
+Burn wall	burn=- [none ]; wall=paroi [book-high ROUTLEDGE-FTD-1994 p. 5852]	another sense: the zh-CN catalogue uses no glossary word for burn
+Finished cavity X	cavity=empreinte [candidate ROUTLEDGE-FTD-1994 p. 833]	term not settled: cavity
+Finished cavity Y	cavity=empreinte [candidate ROUTLEDGE-FTD-1994 p. 833]	term not settled: cavity
+Orbit	orbit=orbite [candidate TERMIUM KB-33596]	another sense: the zh-CN catalogue uses no glossary word for orbit
+Orbit radius	orbit=orbite [candidate TERMIUM KB-33596]	another sense: the zh-CN catalogue uses no glossary word for orbit
+Burn at X	burn=- [none ]	another sense: the zh-CN catalogue uses no glossary word for burn
+Burn at Y	burn=- [none ]	another sense: the zh-CN catalogue uses no glossary word for burn
+EDM condition	condition=- [none ]	term not settled: condition
+Condition gap	condition=- [none ]	term not settled: condition
+Condition undersize	condition=- [none ]	term not settled: condition
+Containment	containment=- [none ]	term containment: no source in the glossary
+Boundary offset	boundary=- [none ]; offset=décalage [candidate ROUTLEDGE-FTD-1994 p. 3682]	term not settled: boundary, offset
+Offset corners	offset=décalage [candidate ROUTLEDGE-FTD-1994 p. 3682]	term not settled: offset
+Approach clearance	clearance=dégagement [candidate HAAS-FR-MILL-2023 p. 84]	term not settled: clearance
+Probe distance	probe=palpeur [book-high WFT-3-2004 p. 109]	another sense: the zh-CN catalogue uses no glossary word for probe
+Helix radius	helix=hélice [candidate DPE-I2-2015 p. 267]	term not settled: helix
+Max ramp angle	ramp=- [none ]	term not settled: ramp
+Between passes	pass=passe [book-high ROUTLEDGE-FTD-1994 p. 3889]	another sense: the zh-CN catalogue uses no glossary word for pass
+Arc radius = tool radius	tool=outil [candidate ROUTLEDGE-FTD-1994 p. 5497]	term not settled: tool
+Avoid shank collisions	shank=queue [book-high WFT-2-2004 p. 135]; collision=collision [book-high WFT-3-2004 p. 109]	another sense: the zh-CN catalogue uses no glossary word for shank
+Between setups	setup=réglage [candidate ROUTLEDGE-FTD-1994 p. 4807]	term not settled: setup
+Skim passes	skim=- [none ]; pass=passe [book-high ROUTLEDGE-FTD-1994 p. 3889]	another sense: the zh-CN catalogue uses no glossary word for skim, pass
+Hold with tabs	tabs=pattes [candidate ROUTLEDGE-FTD-1994 p. 5293]	term not settled: tabs
+Tab count	tab=onglet [candidate ROUTLEDGE-FTD-1994 p. 5293]	term not settled: tab
+Tab count stated	tab=onglet [candidate ROUTLEDGE-FTD-1994 p. 5293]	term not settled: tab
+Tab width	tab=onglet [candidate ROUTLEDGE-FTD-1994 p. 5293]	term not settled: tab
+Tab width stated	tab=onglet [candidate ROUTLEDGE-FTD-1994 p. 5293]	term not settled: tab
+Tab position	tab=onglet [candidate ROUTLEDGE-FTD-1994 p. 5293]	term not settled: tab
+Tab positions	tab=onglet [candidate ROUTLEDGE-FTD-1994 p. 5293]	term not settled: tab
+Verify tolerance	verify=- [none ]; tolerance=tolérance [book-high ROUTLEDGE-FTD-1994 p. 5490]	term not settled: verify
+Run-out clearance	clearance=dégagement [candidate HAAS-FR-MILL-2023 p. 84]	term not settled: clearance
+Start hole stated	start hole=avant-trou [candidate WFT-2-2004 p. 113]	term not settled: start hole
+Start hole X	start hole=avant-trou [candidate WFT-2-2004 p. 113]	term not settled: start hole
+Start hole Y	start hole=avant-trou [candidate WFT-2-2004 p. 113]	term not settled: start hole
+Taper angle	taper=conicité [candidate ROUTLEDGE-FTD-1994 p. 5321]	another sense: the zh-CN catalogue uses no glossary word for taper
+4-axis (upper and lower profiles)	profile=profil [candidate FR-COL-2010 p. 89]	term not settled: profile
+Burn out the pocket (no core)	burn=- [none ]; pocket=poche [candidate HAAS-FR-MILL-2023 p. 165]; core=noyau [candidate ROUTLEDGE-FTD-1994 p. 1169]	another sense: the zh-CN catalogue uses no glossary word for burn, core
+Wall clearance	wall=paroi [book-high ROUTLEDGE-FTD-1994 p. 5852]; clearance=dégagement [candidate HAAS-FR-MILL-2023 p. 84]	another sense: the zh-CN catalogue uses no glossary word for clearance
+Radial infeed per pass	radial=radial [book-high ROUTLEDGE-FTD-1994 p. 4359]; infeed=avance en plongée [book-high ROUTLEDGE-FTD-1994 p. 2710]; pass=passe [book-high ROUTLEDGE-FTD-1994 p. 3889]	another sense: the zh-CN catalogue uses no glossary word for pass
+Override the hole floors	floor=fond [candidate FR-BARBEY-1979 p. 73]	another sense: the zh-CN catalogue uses no glossary word for floor
+Skip round holes	round=arrondir [book-high ROUTLEDGE-FTD-1994 p. 4604]	another sense: the zh-CN catalogue uses no glossary word for round
+Tool axis A	tool axis=axe d'outil [candidate HAAS-FR-MILL-2023 p. 167]	term not settled: tool axis
+Tool axis B	tool axis=axe d'outil [candidate HAAS-FR-MILL-2023 p. 167]	term not settled: tool axis
+Ramp from the top every level	ramp=- [none ]	another sense: the zh-CN catalogue uses no glossary word for ramp
+Lead-in feed	lead-in=- [none ]; feed=avance [book-high ROUTLEDGE-FTD-1994 p. 1970]	term not settled: lead-in
+Limit (of tool Ø)	tool=outil [candidate ROUTLEDGE-FTD-1994 p. 5497]	term not settled: tool
+Lead-out arc radius	lead-out=- [none ]	term not settled: lead-out
+Before lead-in	lead-in=- [none ]	term not settled: lead-in
+After lead-out	lead-out=- [none ]	term not settled: lead-out
+Vertical lead-in height	lead-in=- [none ]	term not settled: lead-in
+Axis tolerance	axis=axe [candidate HAAS-FR-MILL-2023 p. 18]; tolerance=tolérance [book-high ROUTLEDGE-FTD-1994 p. 5490]	term not settled: axis
+Infeed	infeed=avance en plongée [book-high ROUTLEDGE-FTD-1994 p. 2710]	another sense: the zh-CN catalogue uses no glossary word for infeed
+Finishing passes	finishing=passe de finition [candidate HAAS-FR-MILL-2023 p. 170]; pass=passe [book-high ROUTLEDGE-FTD-1994 p. 3889]	another sense: the zh-CN catalogue uses no glossary word for pass
+Vault - dome floor	floor=fond [candidate FR-BARBEY-1979 p. 73]	term not settled: floor
+Tool material	tool=outil [candidate ROUTLEDGE-FTD-1994 p. 5497]; material=matière [book-high ROUTLEDGE-FTD-1994 p. 3251]	term not settled: tool
+Plunge feed	plunge=plongée [candidate WFT-2-2004 p. 231]; feed=avance [book-high ROUTLEDGE-FTD-1994 p. 1970]	term not settled: plunge
+Max tilt	tilt=- [none ]	another sense: the zh-CN catalogue uses no glossary word for tilt
+Tool lead angle	tool=outil [candidate ROUTLEDGE-FTD-1994 p. 5497]; lead angle=- [none ]	term not settled: tool, lead angle
+Tool lag angle	tool=outil [candidate ROUTLEDGE-FTD-1994 p. 5497]; lag angle=- [none ]	term not settled: tool, lag angle
+Max engagement	engagement=engagement [candidate WFT-2-2004 p. 19]	term not settled: engagement
+Coolant	coolant=huile de coupe [book-high ROUTLEDGE-FTD-1994 p. 1156]	another sense: the zh-CN catalogue uses no glossary word for coolant
+global (no setups)	setup=réglage [candidate ROUTLEDGE-FTD-1994 p. 4807]	term not settled: setup
+Lead in / Lead out	lead-in=- [none ]; lead-out=- [none ]	another sense: the zh-CN catalogue uses no glossary word for lead-in
+Panel setups...	setup=réglage [candidate ROUTLEDGE-FTD-1994 p. 4807]	another sense: the zh-CN catalogue uses no glossary word for setup
+      Lands on	land=listel [candidate WFT-2-2004 p. 131]	term not settled: land
+    Lay on a plane - pick a face	plane=plan [book-high ROUTLEDGE-FTD-1994 p. 4064]; face=face [candidate ROUTLEDGE-FTD-1994 p. 1930]	term not settled: face
+    Part alignment	part=pièce [candidate HAAS-FR-LATHE-2023 p. 79]	term not settled: part
+    Part axes - pick an edge or two points for +Y and +X; +Z follows by the right-hand rule	part=pièce [candidate HAAS-FR-LATHE-2023 p. 79]	term not settled: part
+    Pick a vertex in the viewport for the WCS origin	WCS=système de coordonnées de travail [candidate HAAS-FR-MILL-2023 p. 81]; origin=point origine [book-high WFT-2-2004 p. 69]	another sense: the zh-CN catalogue uses no glossary word for WCS
+    Pick the bore's or cylinder's curved wall - its facet normals name the axis	bore=alésage [book-high ROUTLEDGE-FTD-1994 p. 613]; wall=paroi [book-high ROUTLEDGE-FTD-1994 p. 5852]; axis=axe [candidate HAAS-FR-MILL-2023 p. 18]	another sense: the zh-CN catalogue uses no glossary word for bore
+    Relative to previous setup	setup=réglage [candidate ROUTLEDGE-FTD-1994 p. 4807]	term not settled: setup
+    XY zero	zero=point zéro [candidate HAAS-FR-LATHE-2023 p. 47]	term not settled: zero
+    Z zero	zero=point zéro [candidate HAAS-FR-LATHE-2023 p. 47]	term not settled: zero
+  Located. Edit Offset or Turn to adjust, then Apply locate again.	offset=décalage [candidate ROUTLEDGE-FTD-1994 p. 3682]	term not settled: offset
+  No fixture yet - import one on a setup's Fixtures page.	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]; setup=réglage [candidate ROUTLEDGE-FTD-1994 p. 4807]; fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	term not settled: setup
+(named only - posts nothing)	post=- [none ]	another sense: the zh-CN catalogue uses no glossary word for post
+(one page per setup, text)	setup=réglage [candidate ROUTLEDGE-FTD-1994 p. 4807]	term not settled: setup
+(this setup's tools: CSV or text)	setup=réglage [candidate ROUTLEDGE-FTD-1994 p. 4807]; tool=outil [candidate ROUTLEDGE-FTD-1994 p. 5497]	term not settled: setup, tool
++ Part silhouette	part=pièce [candidate HAAS-FR-LATHE-2023 p. 79]; silhouette=- [none ]	term not settled: part, silhouette
++ Pick a boundary	boundary=- [none ]	term not settled: boundary
++ Stock outline	stock=brut [candidate WFT-3-2004 p. 27]; outline=contour [book-high ROUTLEDGE-FTD-1994 p. 3778]	term not settled: stock
+1. Set up stock, WCS, and tools in the Setup section.	stock=brut [candidate WFT-3-2004 p. 27]; WCS=système de coordonnées de travail [candidate HAAS-FR-MILL-2023 p. 81]; tool=outil [candidate ROUTLEDGE-FTD-1994 p. 5497]; setup=réglage [candidate ROUTLEDGE-FTD-1994 p. 4807]; section=coupe [candidate FR-BARBEY-1979 p. 6]	another sense: the zh-CN catalogue uses no glossary word for WCS, section
+2. Create an operation from the ribbon (2D, 3D, Drill, or Multi-axis).	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]; drill=foret [book-high ROUTLEDGE-FTD-1994 p. 1641]; multi-axis=multiaxe [book-high WFT-2-2004 p. 69]	another sense: the zh-CN catalogue uses no glossary word for operation
+A document without setups posts with the document's post options.	setup=réglage [candidate ROUTLEDGE-FTD-1994 p. 4807]; post=- [none ]; post=- [none ]	term not settled: setup, post, post
+A generic vise built from these figures; edit them to match yours.	vise=étau [candidate HAAS-FR-MILL-2023 p. 3]	term not settled: vise
+A new machine file copied from the selected machine	machine file=- [none ]	term not settled: machine file
+A new machine file with the keys its kind requires	machine file=- [none ]	term not settled: machine file
+About the setup axes; applied at once.	setup=réglage [candidate ROUTLEDGE-FTD-1994 p. 4807]	term not settled: setup
+Add a coolant and its M code to the tool station	coolant=huile de coupe [book-high ROUTLEDGE-FTD-1994 p. 1156]; tool=outil [candidate ROUTLEDGE-FTD-1994 p. 5497]	another sense: the zh-CN catalogue uses no glossary word for tool
+Add condition	condition=- [none ]	term not settled: condition
+Add orbit	orbit=orbite [candidate TERMIUM KB-33596]	term not settled: orbit
+Add the tool first, then draw its cutter.	tool=outil [candidate ROUTLEDGE-FTD-1994 p. 5497]	term not settled: tool
+Add the tool first, then draw its holder.	tool=outil [candidate ROUTLEDGE-FTD-1994 p. 5497]; holder=porte-outil [book-high ROUTLEDGE-FTD-1994 p. 5497]	term not settled: tool
+Add the tool first, then import its holder or assembly.	tool=outil [candidate ROUTLEDGE-FTD-1994 p. 5497]; holder=porte-outil [book-high ROUTLEDGE-FTD-1994 p. 5497]; assembly=assemblage [book-high ROUTLEDGE-FTD-1994 p. 326]	term not settled: tool
+Also turn the part so point 1 -> 2 runs along +X (+Y for G19) and move point 1 to the origin.	part=pièce [candidate HAAS-FR-LATHE-2023 p. 79]; origin=point origine [book-high WFT-2-2004 p. 69]	term not settled: part
+Apply a stock from a model to say whether its source is raw stock only.	stock=brut [candidate WFT-3-2004 p. 27]; stock=brut [candidate WFT-3-2004 p. 27]	term not settled: stock, stock
+Apply a stock to state its workpiece material.	stock=brut [candidate WFT-3-2004 p. 27]; workpiece=pièce à usiner [book-high ROUTLEDGE-FTD-1994 p. 5957]; material=matière [book-high ROUTLEDGE-FTD-1994 p. 3251]	term not settled: stock
+Apply body	body=- [none ]	term not settled: body
+Arc sweep	sweep=- [none ]	term not settled: sweep
+Bake posts table XY coordinates relative to the work offset origin. Do not enter a rotation on the control. Control posts rotated WCS coordinates with G68/G69 or ROT RPL=/ROT; do not enter an additional rotation on the control.	post=- [none ]; table=table [book-high ROUTLEDGE-FTD-1994 p. 5294]; work offset=décalage d'origine [candidate HAAS-FR-MILL-2023 p. 47]; origin=point origine [book-high WFT-2-2004 p. 69]; control=commande [book-high ROUTLEDGE-FTD-1994 p. 1144]; control=commande [book-high ROUTLEDGE-FTD-1994 p. 1144]; post=- [none ]; WCS=système de coordonnées de travail [candidate HAAS-FR-MILL-2023 p. 81]; control=commande [book-high ROUTLEDGE-FTD-1994 p. 1144]	another sense: the zh-CN catalogue uses no glossary word for table, work offset, control, control, WCS, control
+Bar advance	bar=barre [candidate HAAS-FR-LATHE-2023 p. 21]	term not settled: bar
+Bar nose radius	bar=barre [candidate HAAS-FR-LATHE-2023 p. 21]; nose radius=rayon de bec [book-high WFT-2-2004 p. 9]	another sense: the zh-CN catalogue uses no glossary word for bar
+Body frame	body=- [none ]	term not settled: body
+Break profile	profile=profil [candidate FR-COL-2010 p. 89]	term not settled: profile
+Clear the migration review warning so this operation can post	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]; post=- [none ]	another sense: the zh-CN catalogue uses no glossary word for operation, post
+Clear to Leave modal	modal=modal [candidate HAAS-FR-MILL-2023 p. 164]	another sense: the zh-CN catalogue uses no glossary word for modal
+Click a face in the view. The view turns to face it.	face=face [candidate ROUTLEDGE-FTD-1994 p. 1930]; view=vue [book-high FR-BARBEY-1979 p. 6]; view=vue [book-high FR-BARBEY-1979 p. 6]; face=face [candidate ROUTLEDGE-FTD-1994 p. 1930]	a camera or screen view in CamCraft; the glossary term is a drawing view
+Click a yellow marker, a corner or a circle centre of the part in the viewport to set the origin.	part=pièce [candidate HAAS-FR-LATHE-2023 p. 79]; origin=point origine [book-high WFT-2-2004 p. 69]	term not settled: part
+Click an axis of an origin in the view. The view turns to face the plane of that axis. A click on Z gives the XY work plane.	axis=axe [candidate HAAS-FR-MILL-2023 p. 18]; origin=point origine [book-high WFT-2-2004 p. 69]; view=vue [book-high FR-BARBEY-1979 p. 6]; view=vue [book-high FR-BARBEY-1979 p. 6]; face=face [candidate ROUTLEDGE-FTD-1994 p. 1930]; plane=plan [book-high ROUTLEDGE-FTD-1994 p. 4064]; axis=axe [candidate HAAS-FR-MILL-2023 p. 18]; plane=plan [book-high ROUTLEDGE-FTD-1994 p. 4064]	a camera or screen view in CamCraft; the glossary term is a drawing view
+Click one flat face in the viewport; it is laid on the plane.	face=face [candidate ROUTLEDGE-FTD-1994 p. 1930]; plane=plan [book-high ROUTLEDGE-FTD-1994 p. 4064]	term not settled: face
+Click three corners of the model in the viewport; the plane through them is laid on the plane.	plane=plan [book-high ROUTLEDGE-FTD-1994 p. 4064]; through=- [none ]; plane=plan [book-high ROUTLEDGE-FTD-1994 p. 4064]	another sense: the zh-CN catalogue uses no glossary word for through
+Close the Setup, Models and Tools sections	setup=réglage [candidate ROUTLEDGE-FTD-1994 p. 4807]; tool=outil [candidate ROUTLEDGE-FTD-1994 p. 5497]; section=coupe [candidate FR-BARBEY-1979 p. 6]	another sense: the zh-CN catalogue uses no glossary word for section
+Coarsest pitch	pitch=pas de la denture [book-high WFT-2-2004 p. 199]	composed; terms settled (translator: thread pitch is meant, but the given word is gear-tooth pitch)
+Convert to profile	profile=profil [candidate FR-COL-2010 p. 89]	term not settled: profile
+Corner relief	corner relief=- [none ]	another sense: the zh-CN catalogue uses no glossary word for corner relief
+Create first setup	setup=réglage [candidate ROUTLEDGE-FTD-1994 p. 4807]	term not settled: setup
+Cut height	cut=couper [book-high ROUTLEDGE-FTD-1994 p. 1296]	another sense: the zh-CN catalogue uses no glossary word for cut
+Delete profile	profile=profil [candidate FR-COL-2010 p. 89]	term not settled: profile
+Derive extruded profile	profile=profil [candidate FR-COL-2010 p. 89]	term not settled: profile
+Derive spun profile	profile=profil [candidate FR-COL-2010 p. 89]	term not settled: profile
+Descent helix pitch	helix=hélice [candidate DPE-I2-2015 p. 267]; pitch=pas de la denture [book-high WFT-2-2004 p. 199]	term not settled: helix
+Detect pockets / slots	pocket=poche [candidate HAAS-FR-MILL-2023 p. 165]; slot=rainure [book-high ROUTLEDGE-FTD-1994 p. 4943]	term not settled: pocket
+Draw a soft shadow of the model on the floor.	floor=fond [candidate FR-BARBEY-1979 p. 73]	another sense: the zh-CN catalogue uses no glossary word for floor
+Drop the axis picks.	axis=axe [candidate HAAS-FR-MILL-2023 p. 18]	term not settled: axis
+Each setup's alignment, work offset, fixtures and tool list are on its own          Setup page in the browser (Open page).	setup=réglage [candidate ROUTLEDGE-FTD-1994 p. 4807]; work offset=décalage d'origine [candidate HAAS-FR-MILL-2023 p. 47]; fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]; tool=outil [candidate ROUTLEDGE-FTD-1994 p. 5497]; setup=réglage [candidate ROUTLEDGE-FTD-1994 p. 4807]	another sense: the zh-CN catalogue uses no glossary word for work offset
+Edit the selected machine file (a shipped one saves as a copy)	machine file=- [none ]	term not settled: machine file
+Edit tool shape	tool=outil [candidate ROUTLEDGE-FTD-1994 p. 5497]	term not settled: tool
+Diameter, flute length and shank are edited on the tool library's Tool tab.	flute length=longueur taillée [candidate WFT-2-2004 p. 131]; shank=queue [book-high WFT-2-2004 p. 135]; tool library=tableau d'outils [candidate HAAS-FR-MILL-2023 p. 52]; tool=outil [candidate ROUTLEDGE-FTD-1994 p. 5497]; tab=onglet [candidate ROUTLEDGE-FTD-1994 p. 5293]	another sense: the zh-CN catalogue uses no glossary word for shank, tab
+Open Tool tab	tool=outil [candidate ROUTLEDGE-FTD-1994 p. 5497]; tab=onglet [candidate ROUTLEDGE-FTD-1994 p. 5293]	another sense: the zh-CN catalogue uses no glossary word for tab
+a ball nose's corner radius is half its diameter: opens Diameter on the tool library's Tool tab	ball-nose=fraise à bout hémisphérique [book-high WFT-2-2004 p. 189]; corner radius=rayon d'angle [candidate FR-COL-2010 p. 493]; tool library=tableau d'outils [candidate HAAS-FR-MILL-2023 p. 52]; tool=outil [candidate ROUTLEDGE-FTD-1994 p. 5497]; tab=onglet [candidate ROUTLEDGE-FTD-1994 p. 5293]	another sense: the zh-CN catalogue uses no glossary word for tab
+open this field on the tool library's Tool tab	tool library=tableau d'outils [candidate HAAS-FR-MILL-2023 p. 52]; tool=outil [candidate ROUTLEDGE-FTD-1994 p. 5497]; tab=onglet [candidate ROUTLEDGE-FTD-1994 p. 5293]	another sense: the zh-CN catalogue uses no glossary word for tab
+open this tool in the tool library window on its Tool tab	tool=outil [candidate ROUTLEDGE-FTD-1994 p. 5497]; tool library=tableau d'outils [candidate HAAS-FR-MILL-2023 p. 52]; tool=outil [candidate ROUTLEDGE-FTD-1994 p. 5497]; tab=onglet [candidate ROUTLEDGE-FTD-1994 p. 5293]	another sense: the zh-CN catalogue uses no glossary word for tab
+Empty all four feature rows.	feature=- [none ]	term not settled: feature
+Entry plunge feed	entry=- [none ]; plunge=plongée [candidate WFT-2-2004 p. 231]; feed=avance [book-high ROUTLEDGE-FTD-1994 p. 1970]	another sense: the zh-CN catalogue uses no glossary word for entry, plunge
+Entry run-in	entry=- [none ]	another sense: the zh-CN catalogue uses no glossary word for entry
+Extrude axis	extrude=- [none ]; axis=axe [candidate HAAS-FR-MILL-2023 p. 18]	term not settled: extrude, axis
+Finest pitch	pitch=pas de la denture [book-high WFT-2-2004 p. 199]	composed; terms settled (translator: thread pitch is meant, but the given word is gear-tooth pitch)
+Fit margin	fit=ajuster [book-high ROUTLEDGE-FTD-1994 p. 2036]	another sense: the zh-CN catalogue uses no glossary word for fit
+Fit to Models pads each face of the box by its own allowance	fit=ajuster [book-high ROUTLEDGE-FTD-1994 p. 2036]; face=face [candidate ROUTLEDGE-FTD-1994 p. 1930]; allowance=surépaisseur [candidate ROUTLEDGE-FTD-1994 p. 169]	another sense: the zh-CN catalogue uses no glossary word for fit
+Fit to the stock needs a stock: this setup has none yet.	fit=ajuster [book-high ROUTLEDGE-FTD-1994 p. 2036]; stock=brut [candidate WFT-3-2004 p. 27]; stock=brut [candidate WFT-3-2004 p. 27]; setup=réglage [candidate ROUTLEDGE-FTD-1994 p. 4807]	another sense: the zh-CN catalogue uses no glossary word for fit
+Fixed jaw at row	fixed jaw=- [none ]	term not settled: fixed jaw
+Flank angle (deg)	flank=face de dépouille [candidate WFT-2-2004 p. 5]	another sense: the zh-CN catalogue uses no glossary word for flank
+Floor stepover	floor=fond [candidate FR-BARBEY-1979 p. 73]; stepover=prise de passe latérale [candidate WFT-2-2004 p. 327]	another sense: the zh-CN catalogue uses no glossary word for stepover
+Frame gouge	gouge=- [none ]	term not settled: gouge
+Frame rest	rest=- [none ]	another sense: the zh-CN catalogue uses no glossary word for rest
+Generic workholding built from these figures; edit them to match yours.	workholding=porte-pièce [book-high WFT-3-2004 p. 117]	another sense: the zh-CN catalogue uses no glossary word for workholding
+Helix angle	helix=hélice [candidate DPE-I2-2015 p. 267]	term not settled: helix
+Helix angle (deg)	helix=hélice [candidate DPE-I2-2015 p. 267]	term not settled: helix
+Helix pitch	helix=hélice [candidate DPE-I2-2015 p. 267]; pitch=pas de la denture [book-high WFT-2-2004 p. 199]	term not settled: helix
+Import a model or set stock to anchor the origin on a point.	stock=brut [candidate WFT-3-2004 p. 27]; origin=point origine [book-high WFT-2-2004 p. 69]	term not settled: stock
+In change order. Cut and rapid are path lengths.	order=ordre [candidate HAAS-FR-MILL-2023 p. 54]; cut=couper [book-high ROUTLEDGE-FTD-1994 p. 1296]; rapid=avance rapide [book-high WFT-2-2004 p. 11]; path=trajectoire [book-high WFT-3-2004 p. 85]	another sense: the zh-CN catalogue uses no glossary word for path
+Insert nose radius	insert=plaquette de coupe [book-high WFT-2-2004 p. 101]; nose radius=rayon de bec [book-high WFT-2-2004 p. 9]	another sense: the zh-CN catalogue uses no glossary word for insert
+It is also the stock solid (Setup > Stock).	stock=brut [candidate WFT-3-2004 p. 27]; solid=solide [book-high ROUTLEDGE-FTD-1994 p. 4985]; setup=réglage [candidate ROUTLEDGE-FTD-1994 p. 4807]; stock=brut [candidate WFT-3-2004 p. 27]	term not settled: stock, setup, stock
+Jaw faces	jaw=mors [candidate ROUTLEDGE-FTD-1994 p. 2861]; face=face [candidate ROUTLEDGE-FTD-1994 p. 1930]	term not settled: jaw, face
+Lead-out length	lead-out=- [none ]	another sense: the zh-CN catalogue uses no glossary word for lead-out
+Make the faces of the model darker in their corners.	face=face [candidate ROUTLEDGE-FTD-1994 p. 1930]	term not settled: face
+Max ramp leg	ramp=- [none ]	term not settled: ramp
+Max stay-down distance	stay down=- [none ]	term not settled: stay down
+Mesh repair	mesh=- [none ]	term not settled: mesh
+Mount a machine on the active setup to show its work envelope.	setup=réglage [candidate ROUTLEDGE-FTD-1994 p. 4807]; envelope=zone de travail [candidate HAAS-FR-MILL-2023 p. 17]	term not settled: setup, envelope
+Move the moving jaw against the setup's stock, as the vise stands	jaw=mors [candidate ROUTLEDGE-FTD-1994 p. 2861]; setup=réglage [candidate ROUTLEDGE-FTD-1994 p. 4807]; stock=brut [candidate WFT-3-2004 p. 27]; vise=étau [candidate HAAS-FR-MILL-2023 p. 3]	term not settled: jaw, setup, stock, vise
+Move the part	part=pièce [candidate HAAS-FR-LATHE-2023 p. 79]	term not settled: part
+Move this jaw to the hole nearest the stock that clears it and slide it to touch, as the stock stands now	jaw=mors [candidate ROUTLEDGE-FTD-1994 p. 2861]; stock=brut [candidate WFT-3-2004 p. 27]; stock=brut [candidate WFT-3-2004 p. 27]	term not settled: jaw, stock, stock
+New setup	setup=réglage [candidate ROUTLEDGE-FTD-1994 p. 4807]	term not settled: setup
+New tool	tool=outil [candidate ROUTLEDGE-FTD-1994 p. 5497]	term not settled: tool
+New tool…	tool=outil [candidate ROUTLEDGE-FTD-1994 p. 5497]	term not settled: tool
+No DXF profiles on this stock.	profile=profil [candidate FR-COL-2010 p. 89]; stock=brut [candidate WFT-3-2004 p. 27]	term not settled: profile, stock
+No models to take stock from.	stock=brut [candidate WFT-3-2004 p. 27]	term not settled: stock
+No operation in this setup uses a tool yet.	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]; setup=réglage [candidate ROUTLEDGE-FTD-1994 p. 4807]; tool=outil [candidate ROUTLEDGE-FTD-1994 p. 5497]	another sense: the zh-CN catalogue uses no glossary word for operation
+No operation uses it as a source.	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]	another sense: the zh-CN catalogue uses no glossary word for operation
+No rotary subplate in this setup: judged on the machine's figure.	rotary=table rotative [book-high ROUTLEDGE-FTD-1994 p. 4546]; subplate=plaque de base [candidate ROUTLEDGE-FTD-1994 p. 462]; setup=réglage [candidate ROUTLEDGE-FTD-1994 p. 4807]	another sense: the zh-CN catalogue uses no glossary word for rotary
+No saved setups yet.	setup=réglage [candidate ROUTLEDGE-FTD-1994 p. 4807]	term not settled: setup
+No tools match the filters.	tool=outil [candidate ROUTLEDGE-FTD-1994 p. 5497]	term not settled: tool
+None - pick faces or edges the tool assembly must never touch.	face=face [candidate ROUTLEDGE-FTD-1994 p. 1930]; tool=outil [candidate ROUTLEDGE-FTD-1994 p. 5497]; assembly=assemblage [book-high ROUTLEDGE-FTD-1994 p. 326]	another sense: the zh-CN catalogue uses no glossary word for assembly
+Offset (setup X / Y / Z), part relative to the fixture:	offset=décalage [candidate ROUTLEDGE-FTD-1994 p. 3682]; setup=réglage [candidate ROUTLEDGE-FTD-1994 p. 4807]; part=pièce [candidate HAAS-FR-LATHE-2023 p. 79]; fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	term not settled: offset, setup, part
+Open the Setup, Models and Tools sections	setup=réglage [candidate ROUTLEDGE-FTD-1994 p. 4807]; tool=outil [candidate ROUTLEDGE-FTD-1994 p. 5497]; section=coupe [candidate FR-BARBEY-1979 p. 6]	another sense: the zh-CN catalogue uses no glossary word for section
+Open the Stock page	stock=brut [candidate WFT-3-2004 p. 27]	term not settled: stock
+Open the Tool library from Tools to browse or create tools.	tool library=tableau d'outils [candidate HAAS-FR-MILL-2023 p. 52]; tool=outil [candidate ROUTLEDGE-FTD-1994 p. 5497]; tool=outil [candidate ROUTLEDGE-FTD-1994 p. 5497]	term not settled: tool library, tool, tool
+Open to stock	stock=brut [candidate WFT-3-2004 p. 27]	term not settled: stock
+Parallel edges stay parallel. Sizes do not change with distance.	parallel=passes parallèles [candidate HAAS-FR-LATHE-2023 p. 132]; parallel=passes parallèles [candidate HAAS-FR-LATHE-2023 p. 132]	term not settled: parallel, parallel
+Part faces	part=pièce [candidate HAAS-FR-LATHE-2023 p. 79]; face=face [candidate ROUTLEDGE-FTD-1994 p. 1930]	term not settled: part, face
+Part number	part=pièce [candidate HAAS-FR-LATHE-2023 p. 79]	term not settled: part
+Peck depth	peck=débourrage [candidate HAAS-FR-MILL-2023 p. 164]	term not settled: peck
+Pick a face, edge, corner or wall in the viewport for this row.	face=face [candidate ROUTLEDGE-FTD-1994 p. 1930]; wall=paroi [book-high ROUTLEDGE-FTD-1994 p. 5852]	term not settled: face
+Pick a part face or point, then the fixture face or point it sits on - up to three mates.	part=pièce [candidate HAAS-FR-LATHE-2023 p. 79]; face=face [candidate ROUTLEDGE-FTD-1994 p. 1930]; fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]; face=face [candidate ROUTLEDGE-FTD-1994 p. 1930]; mate=- [none ]	term not settled: part, face, face, mate
+Pick faces of the part itself.	face=face [candidate ROUTLEDGE-FTD-1994 p. 1930]; part=pièce [candidate HAAS-FR-LATHE-2023 p. 79]	term not settled: face, part
+Pick faces of the stock. The part moves and the stock follows it, so the part keeps its place in the stock.	face=face [candidate ROUTLEDGE-FTD-1994 p. 1930]; stock=brut [candidate WFT-3-2004 p. 27]; part=pièce [candidate HAAS-FR-LATHE-2023 p. 79]; stock=brut [candidate WFT-3-2004 p. 27]; part=pièce [candidate HAAS-FR-LATHE-2023 p. 79]; stock=brut [candidate WFT-3-2004 p. 27]	term not settled: face, stock, part, stock, part, stock
+Picks each tool's cutting-data row for this setup's operations: the stock's material, else the document's, else the tool's Unknown row	tool=outil [candidate ROUTLEDGE-FTD-1994 p. 5497]; cutting data=- [none ]; setup=réglage [candidate ROUTLEDGE-FTD-1994 p. 4807]; operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]; stock=brut [candidate WFT-3-2004 p. 27]; material=matière [book-high ROUTLEDGE-FTD-1994 p. 3251]; tool=outil [candidate ROUTLEDGE-FTD-1994 p. 5497]	another sense: the zh-CN catalogue uses no glossary word for operation
+Pierce delay	pierce=- [none ]	term not settled: pierce
+Pierce height	pierce=- [none ]	term not settled: pierce
+Pierce method	pierce=- [none ]	term not settled: pierce
+Pierce time (s)	pierce=- [none ]	term not settled: pierce
+Place a DXF drawing on the top of this stock, as a profile for 2D, plasma and wire EDM operations	drawing=dessin [book-high ROUTLEDGE-FTD-1994 p. 1634]; stock=brut [candidate WFT-3-2004 p. 27]; profile=profil [candidate FR-COL-2010 p. 89]; wire EDM=électro-érosion à fil [book-high DPE-I1-2015 p. 31]; operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]	another sense: the zh-CN catalogue uses no glossary word for drawing, operation
+Place profile	profile=profil [candidate FR-COL-2010 p. 89]	term not settled: profile
+Place this setup WCS on the picked frame.	setup=réglage [candidate ROUTLEDGE-FTD-1994 p. 4807]; WCS=système de coordonnées de travail [candidate HAAS-FR-MILL-2023 p. 81]	another sense: the zh-CN catalogue uses no glossary word for WCS
+Pockets and slots	pocket=poche [candidate HAAS-FR-MILL-2023 p. 165]; slot=rainure [book-high ROUTLEDGE-FTD-1994 p. 4943]	term not settled: pocket
+Post options	post=- [none ]	term not settled: post
+Post script options	post=- [none ]	term not settled: post
+Probe budget	probe=palpeur [book-high WFT-3-2004 p. 109]	another sense: the zh-CN catalogue uses no glossary word for probe
+Profile X	profile=profil [candidate FR-COL-2010 p. 89]	term not settled: profile
+Profile Y	profile=profil [candidate FR-COL-2010 p. 89]	term not settled: profile
+Profile angle (deg)	profile=profil [candidate FR-COL-2010 p. 89]	term not settled: profile
+Ramp / helix / arc feed	ramp=- [none ]; helix=hélice [candidate DPE-I2-2015 p. 267]; feed=avance [book-high ROUTLEDGE-FTD-1994 p. 1970]	term not settled: ramp, helix
+Re-fit to stock	stock=brut [candidate WFT-3-2004 p. 27]	term not settled: stock
+Read the machine files again	machine file=- [none ]	term not settled: machine file
+Read the post folder again	post=- [none ]	term not settled: post
+Read-only Q&A mode: tool execution is disabled.	tool=outil [candidate ROUTLEDGE-FTD-1994 p. 5497]	another sense: the zh-CN catalogue uses no glossary word for tool
+Regenerate the block where it stands	block=bloc [candidate HAAS-FR-MILL-2023 p. 34]	another sense: the zh-CN catalogue uses no glossary word for block
+Repair mesh	mesh=- [none ]	term not settled: mesh
+Reset boundary	boundary=- [none ]	term not settled: boundary
+Rest stock from	rest=- [none ]; stock=brut [candidate WFT-3-2004 p. 27]	another sense: the zh-CN catalogue uses no glossary word for rest
+Run the wall's axis the other way.	wall=paroi [book-high ROUTLEDGE-FTD-1994 p. 5852]; axis=axe [candidate HAAS-FR-MILL-2023 p. 18]	term not settled: axis
+Save the open panels as they stand, or put a saved setup back.	setup=réglage [candidate ROUTLEDGE-FTD-1994 p. 4807]	term not settled: setup
+Saved setups	setup=réglage [candidate ROUTLEDGE-FTD-1994 p. 4807]	term not settled: setup
+Select an operation in the browser to edit its parameters, or create a new one.	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]	another sense: the zh-CN catalogue uses no glossary word for operation
+Set the picked face onto the plane (e.g. Z 0 for G17); off keeps the part where it is.	face=face [candidate ROUTLEDGE-FTD-1994 p. 1930]; plane=plan [book-high ROUTLEDGE-FTD-1994 p. 4064]; part=pièce [candidate HAAS-FR-LATHE-2023 p. 79]	term not settled: face, part
+Set the points onto the plane (e.g. Z 0 for G17); off keeps the part where it is.	plane=plan [book-high ROUTLEDGE-FTD-1994 p. 4064]; part=pièce [candidate HAAS-FR-LATHE-2023 p. 79]	term not settled: part
+Smooths the edges of models and stock. 4x uses the most graphics memory.	stock=brut [candidate WFT-3-2004 p. 27]	term not settled: stock
+Start or stop the tool at the playhead	tool=outil [candidate ROUTLEDGE-FTD-1994 p. 5497]	term not settled: tool
+Steep stepover	stepover=prise de passe latérale [candidate WFT-2-2004 p. 327]	another sense: the zh-CN catalogue uses no glossary word for stepover
+Stock axis	stock=brut [candidate WFT-3-2004 p. 27]; axis=axe [candidate HAAS-FR-MILL-2023 p. 18]	term not settled: stock, axis
+Stock faces	stock=brut [candidate WFT-3-2004 p. 27]; face=face [candidate ROUTLEDGE-FTD-1994 p. 1930]	term not settled: stock, face
+Stock top over the jaws	stock=brut [candidate WFT-3-2004 p. 27]; jaws=mâchoires [book-high ROUTLEDGE-FTD-1994 p. 2861]	term not settled: stock
+Stop the calculation and calculate the stock during playback	stock=brut [candidate WFT-3-2004 p. 27]	term not settled: stock
+Switch post	post=- [none ]	term not settled: post
+The adjustable jaw goes on the nearest hole clear of the stock and slides to touch it.	jaw=mors [candidate ROUTLEDGE-FTD-1994 p. 2861]; stock=brut [candidate WFT-3-2004 p. 27]	term not settled: jaw, stock
+The angle about the axis it landed on, applied after the landing.	axis=axe [candidate HAAS-FR-MILL-2023 p. 18]	term not settled: axis
+The collision check sees the plate as a solid slab (holes drawn solid).	collision=collision [book-high WFT-3-2004 p. 109]; plate=plaque [book-high ROUTLEDGE-FTD-1994 p. 4076]; solid=solide [book-high ROUTLEDGE-FTD-1994 p. 4985]; solid=solide [book-high ROUTLEDGE-FTD-1994 p. 4985]	another sense: the zh-CN catalogue uses no glossary word for solid, solid
+The document has changed since this post was refused - post again to check it.	post=- [none ]; post=- [none ]	term not settled: post, post
+The first setup has no setup before it to take stock from.	setup=réglage [candidate ROUTLEDGE-FTD-1994 p. 4807]; setup=réglage [candidate ROUTLEDGE-FTD-1994 p. 4807]; stock=brut [candidate WFT-3-2004 p. 27]	term not settled: setup, setup, stock
+The fixture comes to the part; the part keeps its place.	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]; part=pièce [candidate HAAS-FR-LATHE-2023 p. 79]; part=pièce [candidate HAAS-FR-LATHE-2023 p. 79]	term not settled: part, part
+The models' bounding box - what Fit to Models wraps, plus the fit margin	fit=ajuster [book-high ROUTLEDGE-FTD-1994 p. 2036]; fit=ajuster [book-high ROUTLEDGE-FTD-1994 p. 2036]	another sense: the zh-CN catalogue uses no glossary word for fit, fit
+The part (and the stock that follows it) goes into the fixture.	part=pièce [candidate HAAS-FR-LATHE-2023 p. 79]; stock=brut [candidate WFT-3-2004 p. 27]; fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	term not settled: part, stock
+The plane the picked face is laid on.	plane=plan [book-high ROUTLEDGE-FTD-1994 p. 4064]; face=face [candidate ROUTLEDGE-FTD-1994 p. 1930]	term not settled: face
+The side away from the part's material is the points' outside: it faces down onto the plane (or up, with Points down off).	part=pièce [candidate HAAS-FR-LATHE-2023 p. 79]; material=matière [book-high ROUTLEDGE-FTD-1994 p. 3251]; face=face [candidate ROUTLEDGE-FTD-1994 p. 1930]; plane=plan [book-high ROUTLEDGE-FTD-1994 p. 4064]	term not settled: part, face
+The side of the pick taken as its outside: it faces down onto the plane (or up, with Face down off).	face=face [candidate ROUTLEDGE-FTD-1994 p. 1930]; plane=plan [book-high ROUTLEDGE-FTD-1994 p. 4064]; face=face [candidate ROUTLEDGE-FTD-1994 p. 1930]	term not settled: face, face
+The vise grips the stock (set on the Stock page), not the imported model.	vise=étau [candidate HAAS-FR-MILL-2023 p. 3]; stock=brut [candidate WFT-3-2004 p. 27]; stock=brut [candidate WFT-3-2004 p. 27]	term not settled: vise, stock, stock
+This milling WCS is tilted off machine Z and generation will refuse it. Click Level, then turn the part with Part alignment on the Setup page.	milling=fraisage [book-high ROUTLEDGE-FTD-1994 p. 3367]; WCS=système de coordonnées de travail [candidate HAAS-FR-MILL-2023 p. 81]; part=pièce [candidate HAAS-FR-LATHE-2023 p. 79]; part=pièce [candidate HAAS-FR-LATHE-2023 p. 79]; setup=réglage [candidate ROUTLEDGE-FTD-1994 p. 4807]	another sense: the zh-CN catalogue uses no glossary word for WCS
+This setup has its own post options	setup=réglage [candidate ROUTLEDGE-FTD-1994 p. 4807]; post=- [none ]	term not settled: setup, post
+This setup has no stock yet. A vise grips the stock - the block the part is cut from -                  not the imported model. Set the stock on the Stock page to fit the vise to it,                  or place the vise by position below.	setup=réglage [candidate ROUTLEDGE-FTD-1994 p. 4807]; stock=brut [candidate WFT-3-2004 p. 27]; vise=étau [candidate HAAS-FR-MILL-2023 p. 3]; stock=brut [candidate WFT-3-2004 p. 27]; block=bloc [candidate HAAS-FR-MILL-2023 p. 34]; part=pièce [candidate HAAS-FR-LATHE-2023 p. 79]; cut=couper [book-high ROUTLEDGE-FTD-1994 p. 1296]; stock=brut [candidate WFT-3-2004 p. 27]; stock=brut [candidate WFT-3-2004 p. 27]; fit=ajuster [book-high ROUTLEDGE-FTD-1994 p. 2036]; vise=étau [candidate HAAS-FR-MILL-2023 p. 3]; vise=étau [candidate HAAS-FR-MILL-2023 p. 3]	another sense: the zh-CN catalogue uses no glossary word for block, fit
+Tick when the source model is a casting or blank you cut into and the finished part is its own model: the post's gouge check then does not judge the source. An operation that machines the source judges it again.	blank=flan [candidate DPE-I2-2015 p. 201]; cut=couper [book-high ROUTLEDGE-FTD-1994 p. 1296]; part=pièce [candidate HAAS-FR-LATHE-2023 p. 79]; post=- [none ]; gouge=- [none ]; operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]	another sense: the zh-CN catalogue uses no glossary word for operation
+Tip offset	offset=décalage [candidate ROUTLEDGE-FTD-1994 p. 3682]	term not settled: offset
+Toggle all cuttable chains on this DXF sketch layer	chain=- [none ]; sketch=croquis [book-high ROUTLEDGE-FTD-1994 p. 4917]	term not settled: chain
+Tool list: no generated operation in this setup yet.	tool=outil [candidate ROUTLEDGE-FTD-1994 p. 5497]; operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]; setup=réglage [candidate ROUTLEDGE-FTD-1994 p. 4807]	another sense: the zh-CN catalogue uses no glossary word for operation
+Tool number	tool number=numéro d'outil [candidate HAAS-FR-MILL-2023 p. 52]	another sense: the zh-CN catalogue uses no glossary word for tool number

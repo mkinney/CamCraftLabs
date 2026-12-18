@@ -1,0 +1,304 @@
+# provenance: CamCraftLabs#662 piece 5, nl: our own translations of CamCraft UI strings around the glossary terms (data/glossary); draft, needs a native check.
+key	translation
+Tools	Snijgereedschappen
+Milling 2D	Frezen 2D
+Milling 3D	Frezen 3D
+3D Finish	3D-eindbewerking
+5-Axis Contour	5-assige contour
+Groove Rough	Groef grove verwerking
+Groove Finish	Groef eindbewerking
+TOOLS	SNIJGEREEDSCHAPPEN
+(no tools yet)	(nog geen snijgereedschappen)
+Tool list	Snijgereedschapslijst
+Fixtures	Werkstukhouders
+touch probe	tastsonde
+Add built-in vise	Ingebouwde bankschroef toevoegen
+Apply profile	Profiel toepassen
+Apply holder	Beitelhouder toepassen
+Add tool	Snijgereedschap toevoegen
+Dowel holes	Paspengaten
+Flip axis	As omkeren
+Axis-aligned start	As-uitgelijnde start
+Finish allowance	Toegave eindbewerking
+Stage down to Cut Z	Stapsgewijs omlaag tot snede-Z
+State the pitch	Geef de spoed op
+Depth allowance	Toegave diepte
+Wall moves by	Wand verschuift met
+Arc radius = tool radius	Boogstraal = snijgereedschapsstraal
+Program number	Programmanummer
+Program comment	Programmacommentaar
+Twist tolerance	Verdraaiingstolerantie
+4-axis (upper and lower profiles)	4-assig (bovenste en onderste profielen)
+Limit (of tool Ø)	Limiet (van snijgereedschap-Ø)
+Axis tolerance	Astolerantie
+Left-hand tap (posting unavailable)	Linkse tap (posten niet beschikbaar)
+Slot width	Gleufbreedte
+Feeds	Voedingen
+    XY zero	    XY-nulpunt
+    Z zero	    Z-nulpunt
+A generic vise built from these figures; edit them to match yours.	Een generieke bankschroef uit deze maten; pas ze aan zodat ze bij de jouwe passen.
+Add coolant	Koelvloeistof toevoegen
+Add the tool first, then draw its cutter.	Voeg eerst het snijgereedschap toe en teken dan de frees.
+Add the tool first, then draw its holder.	Voeg eerst het snijgereedschap toe en teken dan de beitelhouder.
+Bar advance	Staafaanvoer
+Break profile	Profiel opbreken
+Clear wall	Wand wissen
+Coarsest pitch	Grofste spoed
+Convert to profile	Naar profiel omzetten
+Delete profile	Profiel verwijderen
+Derive extruded profile	Geëxtrudeerd profiel afleiden
+Derive spun profile	Gedraaid profiel afleiden
+Dowel pair	Paspenpaar
+Draw holder	Beitelhouder tekenen
+Drop the axis picks.	Laat de askeuzes vallen.
+Edit tool shape	Snijgereedschapsvorm bewerken
+Finest pitch	Fijnste spoed
+Holder diameter	Beitelhouderdiameter
+Holder length	Beitelhouderlengte
+Library holder	Bibliotheekbeitelhouder
+Measured wear	Gemeten slijtage
+New coolant	Nieuwe koelvloeistof
+New coolant code	Nieuwe koelvloeistofcode
+New tool	Nieuw snijgereedschap
+New tool…	Nieuw snijgereedschap…
+No tools match the filters.	Geen snijgereedschappen voldoen aan de filters.
+Place profile	Profiel plaatsen
+Profile X	Profiel X
+Profile Y	Profiel Y
+Profile angle (deg)	Profielhoek (gr.)
+Remove this coolant from the machine	Verwijder deze koelvloeistof van de machine
+Reset to Program's unit	Terugzetten naar de eenheid van het programma
+Run the wall's axis the other way.	Laat de as van de wand de andere kant op lopen.
+Start or stop the tool at the playhead	Start of stop het snijgereedschap bij de afspeelkop
+The angle about the axis it landed on, applied after the landing.	De hoek om de as waarop het landde, toegepast na het landen.
+Tool type	Snijgereedschapstype
+add axis	as toevoegen
+add coolant	koelvloeistof toevoegen
+an identical tool is skipped, a different tool of a taken name comes in as \"Name (2)\"	een identiek snijgereedschap wordt overgeslagen, een ander snijgereedschap met een bestaande naam komt binnen als \"Name (2)\"
+attach the holder with this placement (one undo step)	bevestig de beitelhouder met deze plaatsing (één ongedaan-maakstap)
+max tool length	max. lengte snijgereedschap
+mm above holder	mm boven beitelhouder
+no tools in the document - the Tools page has a catalog	geen snijgereedschappen in het document - de pagina Snijgereedschappen heeft een catalogus
+set the library holder as the tool's holder (one undo step); the tool keeps the holder by name until its profile is edited	stel de bibliotheekbeitelhouder in als beitelhouder van het snijgereedschap (één ongedaan-maakstap); het snijgereedschap houdt de beitelhouder op naam tot zijn profiel wordt bewerkt
+the holder is a cylinder with the holder diameter and length, redrawn as they change	de beitelhouder is een cilinder met de diameter en lengte van de beitelhouder, opnieuw getekend zodra ze wijzigen
+the model direction of the lathe's +Z: from the chuck toward the free end	de modelrichting van de +Z van de draaibank: van de klauwplaat naar het vrije uiteinde
+Add DXF profile…	DXF-profiel toevoegen…
+cutter profile not set: 	profiel van de frees niet ingesteld:
+from the library holder BT30 ER20	van de bibliotheekbeitelhouder BT30 ER20
+holder profile not set: 	profiel van de beitelhouder niet ingesteld:
+tool not updated: 	snijgereedschap niet bijgewerkt:
+click the lower point of pair {} (a vertex of the lower profile)	klik op het onderste punt van paar {} (een hoekpunt van het onderste profiel)
+click the upper point of pair {} (a vertex of the upper profile)	klik op het bovenste punt van paar {} (een hoekpunt van het bovenste profiel)
+one tool radius, {}	één snijgereedschapsstraal, {}
+{}: the drawing states no units - choose Millimeters or Inches	{}: de tekening geeft geen eenheden op - kies Millimeter of Inch
+axis picked: {}	gekozen as: {}
+no axis is being picked - click Pick +Y {} or Pick +X {} first	er wordt geen as gekozen - klik eerst op +Y kiezen {} of +X kiezen {}
+Reference spun profile: {} pts	Referentieprofiel gedraaid: {} pnt.
+Reference extruded profile ({}): {} pts, depth {}	Referentieprofiel geëxtrudeerd ({}): {} pnt., diepte {}
+In use: the imported holder {}. Apply profile replaces it.	In gebruik: de geïmporteerde beitelhouder {}. Profiel toepassen vervangt die.
+Datum at (into {})	SKIP: datum=referentie-oppervlakte is a description of a surface, not the reference (datum) meant here
+, datum from {}	SKIP: datum=referentie-oppervlakte is a description of a surface, not the reference (datum) meant here
+Tool shape: {}	Snijgereedschapsvorm: {}
+applies the wall's axis onto {}	past de as van de wand toe op {}
+Coolant {} custom name	Koelvloeistof {} eigen naam
+{label}: no axis flipped	{label}: geen as omgekeerd
+{label}: {axes} flipped - the posted program is mirrored	{label}: {axes} omgekeerd - het geposte programma is gespiegeld
+Tool stays inside {noun}{off}: its edge touches it, its centre runs {r} in.	Snijgereedschap blijft binnen {noun}{off}: de rand raakt het, het midden loopt {r} naar binnen.
+Tool as {kind} cuts: the whole tool stays inside the area.	Snijgereedschap zoals de snede van {kind}: het hele snijgereedschap blijft binnen het gebied.
+DXF profile not placed: {err}	DXF-profiel niet geplaatst: {err}
+DXF profile not moved: {err}	DXF-profiel niet verplaatst: {err}
+tool list ({count} tool(s)) written to {}	snijgereedschapslijst ({count} snijgereedschap/-pen) geschreven naar {}
+tool list write failed: {err}	schrijven van snijgereedschapslijst mislukt: {err}
+program number not set: {err}	programmanummer niet ingesteld: {err}
+{name} suppressed: left out of the posted program	{name} onderdrukt: weggelaten uit het geposte programma
+{name} back in the posted program	{name} weer terug in het geposte programma
+tool {name}: attached piece	snijgereedschap {name}: bijgevoegd stuk
+mod vise not placed: {err}	mod-bankschroef niet geplaatst: {err}
+mod vise not re-fitted: {err}	mod-bankschroef niet opnieuw gepast: {err}
+tool {name}: holder back to its parametric cylinder	snijgereedschap {name}: beitelhouder terug naar zijn parametrische cilinder
+tool {name}: holder profile set	snijgereedschap {name}: beitelhouderprofiel ingesteld
+holder not set: {err}	beitelhouder niet ingesteld: {err}
+holder profile invalid: {e}	beitelhouderprofiel ongeldig: {e}
+tool {}: loaded half-profile from {label}; edit or Apply profile	snijgereedschap {}: half-profiel geladen uit {label}; bewerk of pas Profiel toepassen toe
+STEP profile not imported: {err}	STEP-profiel niet geïmporteerd: {err}
+holder profile not converted: {err}	beitelhouderprofiel niet omgezet: {err}
+tool not added: {err}	snijgereedschap niet toegevoegd: {err}
+tool not updated: {err}	snijgereedschap niet bijgewerkt: {err}
+deleted tool {name}	snijgereedschap {name} verwijderd
+tool not deleted: {err}	snijgereedschap niet verwijderd: {err}
+2D Contour {}: ({} {}, {} {}) on '{}' - Apply or Generate to commit	2D-contour {}: ({} {}, {} {}) op '{}' - Toepassen of Genereren om vast te leggen
+loaded {kind} DXF profile from {file_label}	{kind} DXF-profiel geladen uit {file_label}
+DXF profile not loaded: {err}	DXF-profiel niet geladen: {err}
+{name}: derived {kind} reference profile	{name}: afgeleid {kind} referentieprofiel
+'{name}' has no profile to export as DXF	'{name}' heeft geen profiel om als DXF te exporteren
+exported {name} profile DXF to {}	profiel van {name} als DXF geëxporteerd naar {}
+placed built-in vise {name}	ingebouwde bankschroef {name} geplaatst
+vise not placed: {err}	bankschroef niet geplaatst: {err}
+vise not changed: {err}	bankschroef niet gewijzigd: {err}
+tool {name}: cutter drawn from its numbers	snijgereedschap {name}: frees getekend uit zijn getallen
+tool {name}: cutter profile set	snijgereedschap {name}: profiel van de frees ingesteld
+tool {name} updated with its cutter profile	snijgereedschap {name} bijgewerkt met het profiel van zijn frees
+holder Ø {} × {} {mm}, from {} to {} {mm} above the tip	beitelhouder Ø {} × {} {mm}, van {} tot {} {mm} boven de punt
+Tool list - {title}	Snijgereedschapslijst - {title}
+Nothing was written to {file}; a program already there is unchanged.	Er is niets naar {file} geschreven; een programma dat er al staat blijft ongewijzigd.
+Move along {letter} axis	Beweeg langs {letter}-as
+Turn about {letter} axis	Draai om {letter}-as
+, keeping the whole tool out of {excludes} excluded boundar{}	SKIP: plural suffix placeholder boundar{} (y/ies) cannot be inflected in Dutch
+Auto -> {name} for this tool and a depth of {}	Auto -> {name} voor dit snijgereedschap en een diepte van {}
+       {axes} {} flipped - the program is mirrored on {}\n	       {axes} {} omgekeerd - het programma is gespiegeld op {}\n
+      (tool '{}' is no longer in the document)\n	      (snijgereedschap '{}' staat niet meer in het document)\n
+  {} - the program is mirrored in {l} for this machine\n	  {} - het programma is gespiegeld in {l} voor deze machine\n
+ (nose_to_axis less the {:.3} mm stack under the rotary: {})	 (nose_to_axis min de stapel van {:.3} mm onder de draaitafel: {})
+\"library\" must be a holder library name (see list_holder_library), got {v}	\"library\" moet een naam van een beitelhouderbibliotheek zijn (zie list_holder_library), kreeg {v}
+\"stock_point\" has no axis \"{k}\" - give x, y and z	\"stock_point\" heeft geen as \"{k}\" - geef x, y en z op
+'{entity}' carries no geometry to probe	'{entity}' draagt geen geometrie om te sonderen
+'{name}' in the library names something in the document that is not a tool; nothing imported	'{name}' in de bibliotheek noemt iets in het document dat geen snijgereedschap is; niets geïmporteerd
+'{name}' is generated from its own profile; edit that profile instead of deriving a reference profile	'{name}' wordt gegenereerd uit zijn eigen profiel; bewerk dat profiel in plaats van een referentieprofiel af te leiden
+'{name}' is not a DXF profile	'{name}' is geen DXF-profiel
+'{name}' is not a usable name for a DXF profile	'{name}' is geen bruikbare naam voor een DXF-profiel
+'{name}' is not a usable name for a text profile	'{name}' is geen bruikbare naam voor een tekstprofiel
+'{}' is a DXF profile without its drawing	'{}' is een DXF-profiel zonder zijn tekening
+'{}' is a model, not a DXF profile	'{}' is een model, geen DXF-profiel
+'{}' is not a usable name for a DXF profile	'{}' is geen bruikbare naam voor een DXF-profiel
+'{}' names no tool	'{}' benoemt geen snijgereedschap
+'{}' records a chord error and an unknown fidelity at once	'{}' legt tegelijk een koordefout en een onbekende nauwkeurigheid vast
+'{}' records a file tolerance without a known model chord	'{}' legt een bestandstolerantie vast zonder bekende modelkoorde
+Boring needs a boring bar, '{}' is a {}	Uitboring vereist een boorstang, '{}' is een {}
+DXF profile '{name}': {why}	DXF-profiel '{name}': {why}
+DXF profile '{}' is missing	DXF-profiel '{}' ontbreekt
+From selection: room {l:.3} x {w:.3} mm - the slot stays inside it	Uit selectie: ruimte {l:.3} x {w:.3} mm - de gleuf blijft erbinnen
+Mod vise {}	Mod-bankschroef {}
+Mod vise {} {s}	Mod-bankschroef {} {s}
+Reduced fidelity: surfaces are approximated to within {}	Verminderde nauwkeurigheid: oppervlakken zijn benaderd tot binnen {}
+TOOL LIST - {title}\n	SNIJGEREEDSCHAPSLIJST - {title}\n
+a dowel pair needs two different holes (got {} twice)	een paspenpaar heeft twee verschillende gaten nodig (kreeg {} tweemaal)
+a mod vise pair runs along a grid row or column: turn it 0, 90, 180 or 270 degrees (got {yaw_deg})	een mod-bankschroefpaar loopt langs een rasterrij of -kolom: draai het 0, 90, 180 of 270 graden (kreeg {yaw_deg})
+a primitive names layer {layer}, which the profile does not list	een primitief noemt laag {layer}, die het profiel niet vermeldt
+a self-centering vise has no screw housing: housing length and height must be 0 (got {} and {} mm)	een zelfcentrerende bankschroef heeft geen spindelhuis: huislengte en -hoogte moeten 0 zijn (kreeg {} en {} mm)
+a {kind} cuts its authored slot at depth - there is no area to bound	een {kind} maakt zijn getekende gleuf in een snede op diepte - er is geen gebied om te begrenzen
+ambiguous target coordinate system '{wanted}' on tool '{tool_name}' ({}); specify target_piece	dubbelzinnig doelcoördinatensysteem '{wanted}' op snijgereedschap '{tool_name}' ({}); geef target_piece op
+bad axis \"{other}\": give \"z\", \"x\" or \"y\"	ongeldige as \"{other}\": geef \"z\", \"x\" of \"y\"
+bad tool definition: {e}	ongeldige snijgereedschapsdefinitie: {e}
+bad tool patch: \"{k}\" is not edited by edit_tool - tool {name} keeps its {k}	ongeldige snijgereedschapspatch: \"{k}\" wordt niet bewerkt door edit_tool - snijgereedschap {name} behoudt zijn {k}
+bad tool patch: {e}	ongeldige snijgereedschapspatch: {e}
+because the program posted with {chosen_label}	omdat het programma met {chosen_label} is gepost
+blade '{tool_name}' states no touched-off corner - set its lathe orientation in the tool editor	mes '{tool_name}' geeft geen aangeraakte hoek op - stel de draaibankoriëntatie in de snijgereedschapseditor in
+both picked profiles lie at Z{:.3} - a 4-axis cut pairs an upper profile with a lower one at another height	beide gekozen profielen liggen op Z{:.3} - een 4-assige snede koppelt een bovenste profiel aan een onderste op een andere hoogte
+counterbore needs \"{k}\"	verzinkboor heeft \"{k}\" nodig
+dowels needs \"{k}\"	paspennen hebben \"{k}\" nodig
+holder profile conversion failed: {e}	omzetting van beitelhouderprofiel mislukt: {e}
+holder profile: {e}	beitelhouderprofiel: {e}
+holder {n} (machine default - judged no smaller than the tool's holder cylinder)	beitelhouder {n} (machinestandaard - beoordeeld als niet kleiner dan de beitelhouder-cilinder van het snijgereedschap)
+invalid profile: {e}	ongeldig profiel: {e}
+its tool '{}' no longer exists	zijn snijgereedschap '{}' bestaat niet meer
+layer '{layer}' is no longer in DXF profile '{}' - re-pick it	laag '{layer}' staat niet meer in DXF-profiel '{}' - kies opnieuw
+layer '{layer}' is not in DXF profile '{}'	laag '{layer}' staat niet in DXF-profiel '{}'
+mod vise '{adjustable}' not re-fitted: {e}	mod-bankschroef '{adjustable}' niet opnieuw gepast: {e}
+model '{name}' was {TOO_COARSE} (surfaces are approximated to within {})	model '{name}' was {TOO_COARSE} (oppervlakken zijn benaderd tot binnen {})
+needs the upper guide {w:.3} mm off in {letter}, and machine {} states no {letter} axis	vereist de bovenste geleider {w:.3} mm verschoven in {letter}, en machine {} geeft geen {letter}-as op
+no DXF profile named '{name}'	geen DXF-profiel met de naam '{name}'
+no built-in vise '{label}' (one of {})	geen ingebouwde bankschroef '{label}' (een van {})
+no catalog tool named '{c}' - see list_tool_catalog	geen catalogus-snijgereedschap met de naam '{c}' - zie list_tool_catalog
+no complementary coordinate system on tool '{tool_name}' for '{}' ({}) (available: [{}])	geen complementair coördinatensysteem op snijgereedschap '{tool_name}' voor '{}' ({}) (beschikbaar: [{}])
+no mod vise preset '{label}' (one of {})	geen mod-bankschroefvoorinstelling '{label}' (een van {})
+no model named '{name}' - import a model or DXF profile first	geen model met de naam '{name}' - importeer eerst een model of DXF-profiel
+no tool named '{name}'	geen snijgereedschap met de naam '{name}'
+no tool named '{}'	geen snijgereedschap met de naam '{}'
+playback could not cut {}: {e}	afspelen kon de snede {} niet uitvoeren: {e}
+program comment is {len} characters - at most {PROGRAM_COMMENT_MAX}	programmacommentaar is {len} tekens - maximaal {PROGRAM_COMMENT_MAX}
+program number \"{t}\" is not a whole number	programmanummer \"{t}\" is geen geheel getal
+program number \"{t}\" is outside 1 to {PROGRAM_NUMBER_MAX} (O0001-O9999)	programmanummer \"{t}\" ligt buiten 1 tot {PROGRAM_NUMBER_MAX} (O0001-O9999)
+program number {n} is outside 1 to 9999	programmanummer {n} ligt buiten 1 tot 9999
+program number {n} is outside 1 to {PROGRAM_NUMBER_MAX} (O0001-O9999)	programmanummer {n} ligt buiten 1 tot {PROGRAM_NUMBER_MAX} (O0001-O9999)
+surfaces are approximated to within {}	oppervlakken zijn benaderd tot binnen {}
+target coordinate system '{wanted}' not found on tool '{tool_name}' (available: [{}])	doelcoördinatensysteem '{wanted}' niet gevonden op snijgereedschap '{tool_name}' (beschikbaar: [{}])
+tessellation reported a chord error of {chord} mm	tessellatie meldde een koordefout van {chord} mm
+the DXF profile '{profile}' is placed in '{name}' - delete it first	het DXF-profiel '{profile}' is geplaatst in '{name}' - verwijder het eerst
+the extracted surface has {open} open edges - refused, not written	het uitgelezen oppervlak heeft {open} open randen - geweigerd, niet geschreven
+the largest straight slot inside it, {:.3} mm long and {:.3} mm wide, covers only {:.1}% of it	de langste rechte gleuf erin, {:.3} mm lang en {:.3} mm breed, bedekt slechts {:.1}% ervan
+the picked open edges are at different heights (Z {} and Z {}) - an open-edge band needs both walls at one height; pick the two top edges of the slot	de gekozen open randen liggen op verschillende hoogten (Z {} en Z {}) - een open-randband heeft beide wanden op één hoogte nodig; kies de twee bovenranden van de gleuf
+the selection names '{}', which is not a DXF profile	de selectie noemt '{}', dat geen DXF-profiel is
+the slot on '{}' has no usable width	de gleuf op '{}' heeft geen bruikbare breedte
+the {:.3} mm hole at ({:.3}, {:.3}) is wider than the {:.3} mm drill: it is drilled {:.3} mm (a pilot) - use a {:.3} mm drill, or follow with a Bore or a reamer	het gat van {:.3} mm op ({:.3}, {:.3}) is breder dan de boor van {:.3} mm: het wordt {:.3} mm geboord (voorboring) - gebruik een boor van {:.3} mm, of volg met een boring of een ruimer
+thread depth {depth} is not a length	schroefdraaddiepte {depth} is geen lengte
+tool \"{tool}\" not found	snijgereedschap \"{tool}\" niet gevonden
+tool #{n} has no name	snijgereedschap #{n} heeft geen naam
+tool '{name}' appears twice in the library	snijgereedschap '{name}' staat twee keer in de bibliotheek
+tool '{name}' has no definition	snijgereedschap '{name}' heeft geen definitie
+tool '{name}': DXF unreadable: {e}	snijgereedschap '{name}': DXF onleesbaar: {e}
+tool '{name}': cutter profile: {e}	snijgereedschap '{name}': profiel van de frees: {e}
+tool '{name}': holder is malformed: {e}	snijgereedschap '{name}': beitelhouder is misvormd: {e}
+tool '{name}': holder profile: {e}	snijgereedschap '{name}': beitelhouderprofiel: {e}
+tool '{n}': {key} not written: {err}	snijgereedschap '{n}': {key} niet geschreven: {err}
+tool '{tool_name}' carries a drawn holder profile - place a modelled piece first before attaching modular pieces	snijgereedschap '{tool_name}' draagt een getekend beitelhouderprofiel - plaats eerst een gemodelleerd stuk voordat je modulaire stukken bevestigt
+tool '{tool_name}' states no lathe orientation (1-9) - set it in the tool editor	snijgereedschap '{tool_name}' geeft geen draaibankoriëntatie (1-9) op - stel die in de snijgereedschapseditor in
+tool '{tool}': holder profile: {e}	snijgereedschap '{tool}': beitelhouderprofiel: {e}
+tool {} is not in the library	snijgereedschap {} staat niet in de bibliotheek
+tools '{other}' and '{}' both claim T{n}	snijgereedschappen '{other}' en '{}' claimen allebei T{n}
+two DXF profiles are named '{}'	twee DXF-profielen heten '{}'
+unknown coolant '{s}' - one of {}	onbekende koelvloeistof '{s}' - een van {}
+unknown profile kind '{other}' (expected \"spun\" or \"extruded\")	onbekend profieltype '{other}' (verwacht \"spun\" of \"extruded\")
+vise dovetail lip needs both a height and a depth, or neither (got lip height {} and lip depth {} mm)	de zwaluwstaartlip van de bankschroef heeft zowel een hoogte als een diepte nodig, of geen van beide (kreeg liphoogte {} en lipdiepte {} mm)
+vise grip step needs both a depth and a width, or neither (got grip step depth {} and grip step width {} mm)	de gripstap van de bankschroef heeft zowel een diepte als een breedte nodig, of geen van beide (kreeg gripstapdiepte {} en gripstapbreedte {} mm)
+vise min opening {:.3} mm must be less than its max opening {:.3} mm	min. opening van de bankschroef {:.3} mm moet kleiner zijn dan zijn max. opening {:.3} mm
+vise {what} must be a finite length (got {v})	bankschroef {what} moet een eindige lengte zijn (kreeg {v})
+vise {what} must not be negative (got {v} mm)	bankschroef {what} mag niet negatief zijn (kreeg {v} mm)
+weld tolerance must be a finite, non-negative length (got {weld_tol})	SKIP: weld=lasnaad is a welding seam; here it means merging mesh vertices within a tolerance
+{hole} - the model would import with walls missing; re-export the model, or import an STL	{hole} - het model zou met ontbrekende wanden worden geïmporteerd; exporteer het model opnieuw, of importeer een STL
+{kind}: a slot width of {width} mm cannot be fitted to its selection	{kind}: een gleufbreedte van {width} mm past niet bij zijn selectie
+{kind}: endpoint {name} ({:.3}, {:.3}) lies outside the selected region - the slot would cut past the selection into the model; move the endpoints inside the selection or change the selection	{kind}: eindpunt {name} ({:.3}, {:.3}) ligt buiten het gekozen gebied - de gleuf zou met een snede voorbij de selectie in het model gaan; verplaats de eindpunten binnen de selectie of wijzig de selectie
+{kind}: the bar the centre-cutting audit reads cannot be built: {e}	{kind}: de staaf die de audit van middensnijden leest kan niet worden opgebouwd: {e}
+{kind}: the selection resolves to no region, so nothing confines the slot	{kind}: de selectie levert geen gebied op, dus niets begrenst de gleuf
+{label} has no points to read a profile from	{label} heeft geen punten om een profiel uit te lezen
+{label} is no longer in DXF profile '{}' - re-pick it	{label} staat niet meer in DXF-profiel '{}' - kies opnieuw
+{list}: not a coolant list	{list}: geen koelvloeistoflijst
+{name}: drill {} carries no sane point cone (tip angle {})	{name}: boor {} heeft geen redelijke puntkegel (tophoek {})
+{name}: left-hand tap {} is not supported by posting	{name}: linkse tap {} wordt niet ondersteund bij het posten
+{name}: the workpiece's top does not resolve	{name}: de bovenkant van het werkstuk is niet te bepalen
+{name}: tool {} is not in the library	{name}: snijgereedschap {} staat niet in de bibliotheek
+{name}: tool {} runs {rpm:.0} rpm, above the machine's {hi:.0}	{name}: snijgereedschap {} draait {rpm:.0} rpm, boven de {hi:.0} van de machine
+{name}: tool {} runs {rpm:.0} rpm, below the machine's {lo:.0}	{name}: snijgereedschap {} draait {rpm:.0} rpm, onder de {lo:.0} van de machine
+{rpm:.0} rpm held to the tool's maximum {hi:.0}	{rpm:.0} rpm beperkt tot het maximum van het snijgereedschap, {hi:.0}
+{why} - fix the tool before posting	{why} - herstel het snijgereedschap voor het posten
+{} - or place the vise by position instead	{} - of plaats de bankschroef op positie
+{} holder{s} in the file not imported	{} beitelhouder{s} in het bestand niet geïmporteerd
+{} is no longer in DXF profile '{}'	{} staat niet meer in DXF-profiel '{}'
+{} is not in DXF profile '{}'	{} staat niet in DXF-profiel '{}'
+{} sets no axis - re-pick it	{} stelt geen as in - kies opnieuw
+{}. {checks}. Re-import with a larger STEP facet budget, or export the file again with a tighter tolerance, to clear this.	{}. {checks}. Importeer opnieuw met een groter STEP-facetbudget, of exporteer het bestand opnieuw met een strakkere tolerantie, om dit op te heffen.
+{}: its tool or geometry source vanished mid-generation	{}: zijn snijgereedschap of geometriebron verdween tijdens het genereren
+{}: the work-turning rotary {} states no usable axis line, so the first traverse over the work it turns cannot be judged	{}: de werkdraaiende draaitafel {} geeft geen bruikbare aslijn op, dus de eerste verplaatsing over het werk dat hij draait kan niet worden beoordeeld
+Bottom of workpiece	Onderkant van werkstuk
+Cut Z	Snede Z
+Top Z (first cut level)	Boven-Z (eerste sneedniveau)
+Top of workpiece	Bovenkant van werkstuk
+As the kind cuts	Zoals de snede van het type
+Entered tool	Ingevoerd snijgereedschap
+Export tool list…	Snijgereedschapslijst exporteren…
+Hide profile	Profiel verbergen
+Pick axis	As kiezen
+Save derived profile as ASCII DXF	Afgeleid profiel opslaan als ASCII-DXF
+Show profile	Profiel tonen
+convert an ISO 13399 aligned STEP holder into a conservative editable half-profile	zet een ISO 13399-uitgelijnde STEP-beitelhouder om in een voorzichtig bewerkbaar half-profiel
++X wall	+X-wand
++Y wall	+Y-wand
+After: program stop (M0)	Na: programmastop (M0)
+Alternating flank	Wisselende tandflank
+Dovetail cutter	Zwaluwstaartfrees
+Finish (to size)	Eindbewerking (op maat)
+Native tools	Eigen snijgereedschappen
+Only where the surface twists	Alleen waar het oppervlak verdraait
+Rough (undersized)	Grove verwerking (ondermaats)
+Touch probe	Tastsonde
+Wear (G41/G42)	Slijtage (G41/G42)
+auto (axis inventory)	auto (asinventaris)
+dovetail cutter	zwaluwstaartfrees
+Tool: {}	Snijgereedschap: {}
+Collision: {}	Botsing: {}
+Built-in vise {} - opens {} at most	Ingebouwde bankschroef {} - opent maximaal {}
+      wall: {}	      wand: {}
+Tool: {name}	Snijgereedschap: {name}
+tool {name} is now T{n}	snijgereedschap {name} is nu T{n}
+tool {name} updated	snijgereedschap {name} bijgewerkt
+cutter profile not set: {err}	profiel van de frees niet ingesteld: {err}
+holder profile not set: {err}	profiel van de beitelhouder niet ingesteld: {err}
