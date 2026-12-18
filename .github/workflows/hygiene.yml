@@ -24,3 +24,5 @@ jobs:
         env:
           HY_E2E: "1"
         run: python3 -I -m unittest discover -s hygiene/tests -v
+      - name: Tests of the stale pull request flags (CamCraftLabs#630)
+        run: python3 -I -m unittest discover -s scripts/prs -p 'test_*.py' -v
