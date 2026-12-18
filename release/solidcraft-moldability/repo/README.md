@@ -79,7 +79,8 @@ downloading code that adds features (SolidCraft `crates/ui-egui/src/plugin_insta
 4. Click a finding: SolidCraft selects and frames its faces.
 5. **Check again** checks with the same settings; **Settings** opens the dialog again.
 6. **Fix draft** adds the missing draft about the parting plane to the faces of the draft findings.
-   **Round corners** rounds the sharp inside corners with the smallest radius the rule accepts. Each
+   **Round corners** rounds the sharp inside corners with the smallest radius the rule accepts, and
+   the outside corners behind them with that radius plus the wall. Each
    press is one step: **Undo** takes it back. The part is checked again after it; when a finding
    would still be there, or a new one would appear, the change is deleted and the panel says why.
    A design with more than one body is not changed.
@@ -102,7 +103,7 @@ Injection molding (the limits and their sources are in CamCraftLabs' `data/mold/
 | `MOLD-WALL` | Wall outside the material's range | The nominal wall is outside the material's wall range, or faces are thinner than its minimum |
 | `MOLD-WALL-UNIFORM` | Abrupt change of wall thickness | The wall steps from one thickness to another faster than 3 : 1 |
 | `MOLD-THICK` | Thick section | A section much thicker than the nominal wall: a sink and void risk |
-| `MOLD-CORNER` | Sharp inside corner | A sharp inside corner, or an inside radius below 0.5 x the nominal wall (at least 0.8 mm) |
+| `MOLD-CORNER` | Corner radius | A sharp inside corner, or an inside radius below 0.5 x the nominal wall (at least 0.8 mm); or a square or small outside corner behind a rounded inside corner, thicker across the corner than 1.25 x the wall: the outside radius should be the inside radius plus the wall. **Round corners** rounds both |
 | `MOLD-RIB` | Rib out of proportion | A rib thicker than 0.6 x the wall, or taller than 5 x the wall; parallel ribs less than 3 x the wall apart, centre to centre (under 2 x costly, 2 to 3 x a note) |
 | `MOLD-BOSS` | Boss that will sink or crack | A boss whose wall, from its outside to its core hole, is thicker than 0.6 x the wall; a boss joined to a wall or rib as a thick section |
 
