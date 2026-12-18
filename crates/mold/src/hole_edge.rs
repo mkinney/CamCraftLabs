@@ -1,6 +1,7 @@
 //! Webs beside holes in a molded part (MOLD-HOLE-EDGE, CamCraftLabs#613): the material from the
-//! side of a hole to a flat side face of the part, and from the side of one hole to the side of
-//! the next, against a number of hole diameters (more for a threaded hole).
+//! side of a hole to a flat side face of the part (with or without draft), and from the side of
+//! one hole to the side of the next, against a number of hole diameters (more for a threaded
+//! hole).
 //! Provenance: our own geometry (axis-to-plane and axis-to-axis distances, rays to confirm the
 //! side face, as machinability's MACH-HOLE-EDGE of CamCraftLabs#612 measures them); the ratios
 //! and their source are in data/mold/rules.json.
@@ -11,13 +12,16 @@ use crate::settings::Settings;
 use findings::Severity;
 use machinability::brep::Brep;
 use machinability::cyl::{self, CylGroup};
-use machinability::geom::{Mesh, V, add, dot, len, scale, sub};
+use machinability::geom::{Mesh, V, add, dot, len, scale, sub, unit};
 
 const RULE: &str = "MOLD-HOLE-EDGE";
-/// A side face is parallel to the hole axis within this (sine of the angle).
-const PARALLEL: f64 = 0.02;
+/// A side face leans at most this much from the hole axis (sine of the angle, about 10 degrees:
+/// our own choice), so a side face with draft counts and a 45 degree chamfer does not.
+const LEAN: f64 = 0.174;
 /// Depth levels at which a ray confirms that the side face is the first one beside the hole.
 const LEVELS: [f64; 5] = [0.1, 0.3, 0.5, 0.7, 0.9];
+/// Levels near the two ends of the hole, where the web to a leaning side face is thinnest.
+const ENDS: [f64; 2] = [0.01, 0.99];
 /// The ray starts this far into the material from the hole wall.
 const START: f64 = 1e-3;
 const EPS: f64 = 1e-6;
@@ -118,37 +122,47 @@ fn nearest_side(brep: &Brep, mesh: &Mesh, g: &CylGroup, need: f64) -> Option<Sid
     let mut best: Option<Side> = None;
     for f in brep.faces.iter().filter(|f| f.kind == "plane") {
         let n = f.normal;
-        if (len(n) - 1.0).abs() > 1e-3 || dot(n, g.axis).abs() > PARALLEL {
+        let lean = dot(n, g.axis);
+        if (len(n) - 1.0).abs() > 1e-3 || lean.abs() > LEAN {
             continue;
         }
         let Some(p) = f.vertices.first().copied().or(f.origin) else {
             continue;
         };
-        let web = dot(sub(p, g.centre), n) - g.radius;
-        // A face behind the axis, one that the hole breaks through, or one far enough away.
-        if !web.is_finite() || web <= EPS || web >= need - EPS {
+        // Square to the hole axis, towards the face.
+        let out = unit(sub(n, scale(g.axis, lean)));
+        // The point on the axis at depth level `k`, and the web from the hole wall there.
+        let level = |k: f64| {
+            let c = add(g.centre, scale(g.axis, (k - 0.5) * g.depth));
+            (c, dot(sub(p, c), n) / dot(out, n) - g.radius)
+        };
+        // The web is linear in the depth: thinnest at an end. Far enough away: no ray needed.
+        if level(0.0).1.min(level(1.0).1) >= need - EPS {
             continue;
         }
-        if best.is_some_and(|b| b.web <= web) || !first_beside(mesh, g, n, web, f.id) {
+        let seen = |k: &f64| {
+            let (c, web) = level(*k);
+            // Not a face behind the axis, or one that the hole breaks through.
+            (web.is_finite() && web > EPS && first_beside(mesh, c, g.radius, out, web, f.id))
+                .then_some(web)
+        };
+        let Some(mid) = LEVELS.iter().filter_map(seen).reduce(f64::min) else {
             continue;
+        };
+        let web = ENDS.iter().filter_map(seen).fold(mid, f64::min);
+        if web < need - EPS && best.is_none_or(|b| web < b.web) {
+            best = Some(Side { web, face: f.id });
         }
-        best = Some(Side { web, face: f.id });
     }
     best
 }
 
-/// True when a ray from the hole wall along `n` meets face `face` first, at the web distance,
-/// at one depth level at least: the face is beside the hole and no other face is between.
-fn first_beside(mesh: &Mesh, g: &CylGroup, n: V, web: f64, face: usize) -> bool {
-    LEVELS.iter().any(|k| {
-        let along = (k - 0.5) * g.depth;
-        let o = add(
-            add(g.centre, scale(g.axis, along)),
-            scale(n, g.radius + START),
-        );
-        mesh.hit(o, n).is_some_and(|(t, tri)| {
-            mesh.tris.get(tri).is_some_and(|x| x.face == face) && (t + START - web).abs() < 1e-3
-        })
+/// True when a ray from the hole wall along `out`, at the point `c` of the axis, meets face
+/// `face` first, at the web distance: the face is beside the hole and no other face is between.
+fn first_beside(mesh: &Mesh, c: V, radius: f64, out: V, web: f64, face: usize) -> bool {
+    let o = add(c, scale(out, radius + START));
+    mesh.hit(o, out).is_some_and(|(t, tri)| {
+        mesh.tris.get(tri).is_some_and(|x| x.face == face) && (t + START - web).abs() < 1e-3
     })
 }
 

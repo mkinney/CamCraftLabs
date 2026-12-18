@@ -1,7 +1,8 @@
 //! The web beside a hole (MOLD-HOLE-EDGE, CamCraftLabs#613) on the plate 60 x 40 x 2 mm with D8
 //! holes: `hole_edge` (data/mold/parts, web 4 mm to the -X edge) and the parts of
-//! data/mold/test-parts from tools/mold-parts/make_parts_hole_edge.py (web 8 mm to the edge, two
-//! holes 12 and 16 mm apart, a D8 and a D4 12 mm apart); `hole` has its web of 11 mm.
+//! data/mold/test-parts from tools/mold-parts/make_parts_hole_edge.py (web 8 mm to the edge, an
+//! edge with draft, two holes 12 and 16 mm apart, a D8 and a D4 12 mm apart); `hole` has its web
+//! of 11 mm.
 
 mod common;
 
@@ -144,6 +145,20 @@ fn the_same_web_is_a_note_in_an_unfilled_plastic() {
         "{}",
         e[0].0.why.text
     );
+}
+
+#[test]
+fn an_edge_with_draft_is_judged_by_its_thinnest_web() {
+    // The sides lean in 2 degrees: the web is 4 mm at the bottom and 3.93 mm at the top.
+    let c = run("hole_edge_draft", &glass());
+    let e = edge(&c);
+    assert_eq!(e.len(), 1, "{}", listing(&c));
+    let (f, m) = e[0];
+    assert!(f.what.contains("web of 3.93 mm to the edge"), "{}", f.what);
+    let b = load("hole_edge_draft");
+    let mut want = hole_faces(&b);
+    want.push(minus_x(&b));
+    assert_eq!(m.faces, want);
 }
 
 #[test]

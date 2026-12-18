@@ -80,9 +80,30 @@ def holes_notched():
     return s, (60 * 40 - 2 * 30) * ZP - sum(math.pi * r * r * ZP for _, r in holes)
 
 
-PARTS = (("hole_edge_far", hole_edge_far), ("holes_close", holes_close),
-         ("holes_apart", holes_apart), ("holes_mixed", holes_mixed),
-         ("holes_notched", holes_notched))
+def hole_edge_draft():
+    """The plate with 2 degrees of draft on its four sides (they lean in towards the top) and one
+    D8 hole whose side is 4 mm from the -X edge at the bottom and 3.93 mm at the top."""
+    lean = math.radians(2.0)
+    c, n, d = math.cos(lean), math.sin(lean), ZP * math.tan(lean)
+    cx, r = -22.0, 4.0
+    low = rect(-30.0, 30.0, -20.0, 20.0, 0.0)
+    top = rect(-30.0 + d, 30.0 - d, -20.0 + d, 20.0 - d, ZP)
+    s = Solid()
+    s.plane(DOWN, low, [("circle", cx, 0.0, 0.0, r)])
+    # The sides in the order of rect's corners: -Y, +X, +Y, -X.
+    for i, out in enumerate((NY, PX, PY, NX)):
+        j = (i + 1) % 4
+        s.plane([c * out[0], c * out[1], n], [low[i], low[j], top[j], top[i]])
+    s.plane(UP, top, [("circle", cx, 0.0, ZP, r)])
+    s.cylinder(cx, 0.0, 0.0, ZP, r, concave=True)
+    # A frustum: the integral of (60 - 2 z tan) (40 - 2 z tan) over the height.
+    volume = 60 * 40 * ZP - (60 + 40) * d * ZP + 4 * d * d * ZP / 3
+    return s, volume - math.pi * r * r * ZP
+
+
+PARTS = (("hole_edge_far", hole_edge_far), ("hole_edge_draft", hole_edge_draft),
+         ("holes_close", holes_close), ("holes_apart", holes_apart),
+         ("holes_mixed", holes_mixed), ("holes_notched", holes_notched))
 
 
 def main():
