@@ -189,6 +189,8 @@ fn cast_made(part: &str, process: &str, metal: &str, crucible: Option<&str>) -> 
         add_draft: false,
         shrink_pct: None,
         part_body: part.into(),
+        gate_at: None,
+        cosmetic_faces: Vec::new(),
         gate: Default::default(),
     };
     make(&format!("{part}.brep.json"), &make_common::part(part), &s)
@@ -326,6 +328,8 @@ fn reference_processes_and_crossed_settings_are_refused() {
         add_draft: false,
         shrink_pct: None,
         part_body: "thick".into(),
+        gate_at: None,
+        cosmetic_faces: Vec::new(),
         gate: Default::default(),
     };
     let p = make_common::part("thick");

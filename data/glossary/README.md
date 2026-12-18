@@ -1,0 +1,231 @@
+<!-- provenance: shop-term glossary for the CamCraft and SolidCraft translations (CamCraftLabs#593); our own text. -->
+# Shop-term glossary
+
+A list of the shop and CAD trade words in CamCraft and SolidCraft, ranked by how often the UI uses
+them and how easily a literal translation goes wrong, with native terms from public termbases where
+an entry matches the shop meaning, and the native terms that the two projects' own reviewed catalogs
+already use.
+
+The words most often translated wrongly are the ones with an everyday meaning: *stock* is not a
+warehouse, a *setup* is not a software installation, a *pass* is not a mountain pass, a *chuck*, a
+*boss*, a *draft* and a *fillet* are not what a general dictionary says. This glossary marks those
+words and gives the term a machinist or designer uses, with its source.
+
+It does not change any CamCraft or SolidCraft catalog. Native speakers who translate the catalogs
+decide; this list is a reference for them.
+
+## Files
+
+| File | What it holds |
+|---|---|
+| `terms.tsv` | the top 300 terms, ranked: term, risk, domain, meaning (our words), projects, string counts per project, an example UI string |
+| `terms-more.tsv` | ranks 301 and below (no termbase pass yet) |
+| `<lang>.tsv` | one file per target language (23 files): term, meaning, language, native term, source, confidence, note |
+| `reviewed-entries.tsv` | the IATE and TERMIUM entries we read and accepted as the shop sense of a term (ids only) |
+| `<lang>-solidcraft.tsv` | the native term the SolidCraft catalog uses for a term, one row per term found; same columns as `<lang>.tsv`. ja, zh-CN, ar, de, ko: reviewed picks (`high`/`medium`). 31 catalogs (bg bs ca cs da es eu fi fr gl he hr hu id it ka lo lv ms nl no pl pt ro ru sr sv tr uk vi zh-CN): exact UI strings (`app UI string`, see below) |
+| `<lang>-review.tsv` | a native speaker's review of the terms (ro): the term shown, the verdict, the reviewer's term, a status and the reviewer's full note |
+| `zh-CN-camcraft.tsv` | the same for CamCraft's `assets/i18n/zh-CN.toml` |
+| `<lang>-books.tsv` | the book pass: native terms read in technical dictionaries, native shop books, machine manuals and the EU Machinery Regulation, one row per native term and source, with the page; same columns as `<lang>.tsv` |
+| `book-sources.tsv` | the books, dictionaries, manuals and regulation that the book files cite: id, kind, language, citation |
+
+Target languages: de fr es ro sv da no nl hi ja zh-CN tr ar it pt pl cs ru uk ko fi hu bg.
+
+All files are tab-separated, UTF-8. Lines that start with `#` are comments (the first line of each
+file says where it comes from).
+
+## Which source comes first
+
+Book rows (`<lang>-books.tsv`) come before the app strings of a catalog. An `app UI string` row says
+only that SolidCraft's UI shows this word for this exact English label; its note says
+`same as book` or `differs from book: ...` where the language has book rows. Where a native review
+exists (`<lang>-review.tsv`), read it before all of them.
+
+## How a translator uses it
+
+1. Before you translate a string, look for its shop words in `terms.tsv` (search the term or its
+   plural). The `meaning` column says which sense the projects mean; the `example` column shows a
+   real string.
+2. Open your language file and find the same rank. Also open the catalog files
+   (`<lang>-solidcraft.tsv`, and `zh-CN-camcraft.tsv`) where your language has one: they list only
+   the terms the catalog uses in the glossary sense, so a missing rank there means no catalog row. For de, fr, es,
+   ro, sv, nl, ja and zh-CN also open `<lang>-books.tsv` (and `<lang>-books-2.tsv` for ranks
+   151-300 where it exists): the words that books, dictionaries and manuals use, with the page.
+   Use the `native_term` when its confidence is
+   `high` or `medium` **and** it fits the string. The `note` column may give a second term
+   (`also: ...`) from another entry; pick the one your shop uses and tell us.
+3. `needs book source` means no public termbase entry matched the shop sense. Do not fall back to
+   a general dictionary or a literal word: ask a native machinist or designer, or wait for the book
+   pass (below). The note says why the cell is empty:
+   - `not covered by IATE or TERMIUM`: the language is in neither termbase (no, hi, ja, zh-CN, tr,
+     ar, ru, uk, ko);
+   - `no termbase entry in the shop sense`: entries exist, but only for another meaning;
+   - `accepted entry has no term in this language`.
+
+   A catalog or book row may fill a term that the language file leaves empty. Where two sources give
+   different words, both rows stay, each with its source, and the catalog row's note says
+   `differs from termbase: ...` or `differs from CamCraft: ...` / `differs from SolidCraft: ...`.
+   We do not choose between them; the native speaker does.
+4. Several words have a UI sense as well as a shop sense (`tab`, `link`, `control`, `bar`, `table`,
+   `insert`, `orbit`, `round`, `block`). The meaning column names both; the native term is for the
+   shop sense only.
+5. Found a wrong term or a better one? Open an issue in CamCraftLabs with the term, the language,
+   your term and your source (a book with its page, or a reviewed catalog entry). Do not paste text
+   from a book or a dictionary; one term and a citation are enough.
+
+## The book pass
+
+`<lang>-books.tsv` gives, per term, the word that native shop books and technical dictionaries use
+for the shop sense, with the source id and the printed page: `RO-VOICU-1989 pp. 78-79` means the
+book `RO-VOICU-1989` in `book-sources.tsv`, pages 78-79 (older school books were scanned two pages to
+a sheet, so a row can name the pair). `PDF p. N` is used when the scan shows no page number;
+`p. L 165/40` is the Official Journal page of the Machinery Regulation. A term can have several rows:
+two senses (`sense: ...` in the note), regional use, or sources that disagree. The note also says
+whether a row confirms or contradicts the termbase cell or a catalog row (`confirms termbase`,
+`differs from termbase: ...`, `differs from catalog: ...`).
+
+| Value | Meaning (book files) |
+|---|---|
+| `high` | a technical dictionary entry for the shop sense, or two independent native books (or a book and a machine manual) agree |
+| `medium` | one native book or one manual uses the word in the shop sense |
+| `low` | uncertain: an old dictionary only (1908-1921), a nearby sense only (named in the note), or a doubtful scan |
+
+In `<lang>.tsv`, a cell that no termbase, catalog or book fills after the book pass reads
+`no source found`, and its note says what was searched. Do not read it as "no word exists": the
+library has few books in some languages. Ask a native machinist.
+
+## What the confidence values mean
+
+| Value | Meaning |
+|---|---|
+| `high` | the termbase entry is filed under a machining or mechanical subject (IATE subject codes 6821 or 6816; TERMIUM subjects such as Machine-Tooling, Lathe Work, Milling, Mechanical Components, Gears, Welding, Plastics Manufacturing), the term is marked reliable (IATE reliability 3 or 4; TERMIUM "correct", "standardized" or "officially approved"), and we read the entry and found it to be the shop sense |
+| `medium` | as above, but the entry is filed under another technical subject (for example Computer Graphics, Industrial Design, information technology, transport, energy) or IATE marks the term with reliability 2 |
+| `low` | the termbase does not mark the term reliable, or we judged the match uncertain (for example `stock`: the entry means work material, not the raw block) |
+| `needs book source` | no termbase entry matches the shop sense; the cell is empty |
+
+For the catalog files (`<lang>-solidcraft.tsv`, `zh-CN-camcraft.tsv`):
+
+| Value | Meaning |
+|---|---|
+| `app UI string` | a SolidCraft message whose English string is exactly the term (a label such as `Chamfer` or `Bend Radius`), read for the sense: messages in another sense are left out (render settings, camera moves, clipboard *cut*, view *fit*, assembly *insert*, ...; listed in `solidcraft_ui_fill.py`). The note says `CAD sense; not shop-reviewed`: it is the word the app shows, in the CAD sense, not a word a shop has checked |
+| `high` | the catalog uses one word for the term, in the shop sense, in at least two messages |
+| `medium` | the catalog uses several words for the same sense (the most common one is given, the others in the note: `catalog varies; also: ...`), or only one message shows the term (`one message`), or the catalog is partial (`partial catalog`: SolidCraft's de and ko) |
+
+A catalog row says what the project's translators already use, not that it is the best shop term:
+a catalog can carry a literal word that this glossary exists to catch (`setup` as a general
+"settings" word, for example). Read it with the meaning column.
+
+Confidence is about the source, not about a native check. A `high` cell still needs a native
+speaker's look: a termbase entry can carry an older or a regional term. Where we saw a clearly
+wrong term for one language in an accepted entry (for example a body-part word for a vise jaw), that
+language was left out of the entry (`-xx` in `reviewed-entries.tsv`).
+
+## Native review and `keep-english`
+
+`<lang>-review.tsv` records a native speaker's verdict on each term shown to them. Romanian: 50 terms,
+reviewed by a native Romanian machinist reviewer (returned 2026-12-17). Columns: the term shown (from
+the book pass; empty where no book had one), the reviewer's verdict as given, the reviewer's own term,
+a status and the reviewer's note in full.
+
+| Status | Meaning |
+|---|---|
+| `confirmed` | the reviewer marked the term shown as correct |
+| `reviewer-term` | the reviewer gave their own term (verdict "OK - but I'd say it differently" or "Wrong - see my term") |
+| `see-note` | the reviewer disagreed and explained in the note instead of giving one term |
+| `unsure` | the reviewer was not sure; their term, if any, is in `reviewer_term` |
+| `keep-english` | the shops keep the English term; the reviewer's own term, if any, stays in `reviewer_term` |
+
+`keep-english` is also a confidence value in `<lang>.tsv`: the native term is the English term itself,
+and the source reads `native review <date>`. Romanian shops usually adopt the English technical term
+for these: setup, post, offset, chain, block, lead, work offset, pocket, boss.
+
+## Sources and attribution
+
+- **IATE** (Interactive Terminology for Europe), the public download `IATE_export_26022019.tbx`.
+  Source column: `IATE <entry id>`; look the entry up at iate.europa.eu by its id. The IATE legal
+  notice says the downloadable file is not copyright protected and may be reproduced for
+  non-commercial or commercial use; the European Union keeps the copyright of the database
+  structure and authorises its reproduction as well. Attribution: *Terminology from IATE,
+  © European Union, https://iate.europa.eu*.
+- **TERMIUM Plus®**, the Government of Canada's terminology and linguistic data bank, open data
+  CSV files by subject (Public Services and Procurement Canada). The open data has no public record
+  number, so the source column reads `TERMIUM <file code>-<record>`: the letter code at the end of
+  the CSV file name and the record's position in that file, the header counted as 1 (for example
+  `TERMIUM OH-94` is record 94 of `Métallurgie_Metallurgy_OH.csv`). Attribution: *Contains
+  information licensed under the Open Government Licence – Canada* (see the decision file about
+  checking this wording).
+
+- **SolidCraft's catalogs** `assets/locales/{ja,zh,ar,de,ko}.json` (`zh` is filed here as zh-CN),
+  read at `upstream/main`. SolidCraft's i18n check calls ja, zh and ar complete and de and ko
+  partial. Source column: `SolidCraft <catalog file>@<short sha> <message id>`, the id being the
+  JSON key of one message whose English source (`en.json`) uses the term and whose translation
+  contains the native term.
+- **SolidCraft's other catalogs** (`assets/locales/*.json` at SolidCraft commit cd69142937; `nb` is filed
+  as `no`, `pt-BR` as `pt`). SolidCraft is licensed MIT OR Apache-2.0
+  (https://github.com/bherbruck/solidcraft). Attribution: *UI terms from SolidCraft, © SolidCraft
+  contributors, MIT OR Apache-2.0*. Only the native word and the message id are recorded.
+- **CamCraft's catalog** `assets/i18n/zh-CN.toml` at `upstream/main`, its entries and the
+  translator's term list in the header. Source column: `CamCraft assets/i18n/zh-CN.toml@<short sha>
+  line <n>` or `term list (lines 8-9)`.
+
+- **Books, dictionaries and manuals** (book pass): listed with their citations in
+  `book-sources.tsv`, read in a private library. Only the native term and the page are recorded,
+  never a definition, an example or a sentence. Haas operator manuals are cited the same way (term
+  and page only).
+- **Regulation (EU) 2023/1230 on machinery**, the official language versions on EUR-Lex. EU legal
+  acts may be reused with acknowledgement of the source; the EUR-Lex legal notice was not read in
+  this pass, so its exact attribution wording needs a check before the glossary is published outside
+  this repository (see the decision file). Only single terms are taken from it.
+
+From all of them, only the native term is recorded. No definition, context, observation or note was
+copied.
+
+Wikidata labels were planned as a low-confidence fallback; the download was not complete during
+this pass, so none are used.
+
+## How it was built
+
+The scripts are in `scripts/glossary/` (Python 3, standard library only, run with `python3 -I`):
+
+1. `extract_strings.py`: the English UI strings of CamCraft (keys of `assets/i18n/*.toml`,
+   literals passed to `tr()`/`tf()` and UI label calls, and UI-text literals in the `ui`, `ui-kit`
+   and `simview` crates) and of SolidCraft (`assets/locales/en.json`), read from `upstream/main`
+   with git only.
+2. `count_terms.py`: counts the strings that contain each term (whole word, plurals, space or
+   hyphen variants) and ranks by `risk² × ln(2 + count)`. Risk is our judgement: high where the
+   everyday meaning differs from the shop meaning, medium for technical words a literal translation
+   can still miss, low for international words.
+3. `iate_scan.py` and `termium_scan.py`: keep the termbase entries whose English term equals a
+   term (ids, subjects, terms and reliability only).
+4. `candidates.py`: prints the candidates per term for the manual review; accepted entries go
+   into `reviewed-entries.tsv`.
+5. `fill.py` and `write_tsv.py`: pick the best accepted entry per language and write the files.
+6. `catalog_scan.py`: lists, per term and catalog, the messages whose English uses the term, with
+   candidate native words, for a manual sense review (the review output, one native term and one
+   message id per term, is not committed: the catalog files are its result).
+7. `catalog_fill.py`: checks each reviewed pick against the catalog (the message exists, its
+   English uses the term, its translation contains the native term), drops the picks in another
+   sense (listed in the script), sets the confidence and writes the catalog files.
+8. `solidcraft_ui_fill.py`: for 31 SolidCraft catalogs, takes the messages whose English string is
+   exactly a term, leaves out the messages in another sense (listed in the script), keeps the most
+   common translation (the others go in the note), compares it with the book rows and writes
+   `<lang>-solidcraft.tsv` (for zh-CN it adds only the terms the reviewed file lacks).
+9. `native_review_fill.py`: writes `<lang>-review.tsv` from a returned review sheet and marks the
+   `keep-english` terms in `<lang>.tsv`.
+
+The counts are a guide, not an exact measure: a term is counted in every string that contains the
+word, in any sense.
+
+## What waits
+
+- **Book pass, other languages**: da, no, hi, tr, ar, it, pt, pl, cs, ru, uk, ko, fi, hu and bg
+  have no book rows yet (the pass so far: de fr es ro sv nl ja zh-CN). The library holds books for
+  some of them (no, ru, hu, pt, it, uk) and Haas manuals for it, pt, pl and cs.
+- **Thin sources**: sv and nl have no native shop book in the library (a Swedish Haas manual,
+  multilingual dictionaries and the Machinery Regulation only), ja has dictionaries and control
+  manuals only, ro has seven school and university books. Their `no source found` cells need a
+  native book or a native reviewer.
+- **CAM and CAD software words** (tab, link, stepover, rest machining, waterline, loft, dogbone,
+  ...) are rare in books in any language; most of the `no source found` cells are these.
+- Terms ranked 301 and below.
+- The `app UI string` rows have had no sense review by a native speaker; only the Romanian terms
+  have a native review so far.

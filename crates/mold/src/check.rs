@@ -120,6 +120,11 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     let boss_holes: Vec<usize> = found.iter().flat_map(|b| b.hole_faces.clone()).collect();
     let lim = hole_edge::limits(&rules, nominal)?;
     hits.extend(hole_edge::check(&rules, brep, &mesh, &s, &lim, &boss_holes));
+    let holes: Vec<_> = machinability::cyl::groups(brep)
+        .into_iter()
+        .filter(|g| g.is_hole())
+        .collect();
+    hits.extend(crate::core_pins::check(&rules, brep, &holes, s.pull)?);
     if let Some(t) = nominal {
         hits.extend(walls::wall(&rules, brep, &field, t, (&mat_id, &mat)));
         hits.extend(walls::uniform(&rules, &field, t)?);

@@ -1,0 +1,302 @@
+# provenance: shop-term glossary (CamCraftLabs#593), terms counted in the English UI strings of CamCraft upstream/main 92b56d80b8 and SolidCraft upstream/main 080669c391; meanings are our own words.
+rank	term	risk	domain	meaning	projects	camcraft_strings	solidcraft_strings	total_strings	score	example
+1	tool	high	tooling	cutting tool held in the spindle or turret (also: a software command or tool)	camcraft+solidcraft	576	114	690	58.86	The source tool is no longer in the document.
+2	face	high	cad	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	camcraft+solidcraft	236	357	593	57.5	Click: one face · Double-click: tangent faces
+3	setup	high	cam	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	camcraft+solidcraft	383	33	416	54.32	Workholding in this setup's collision checks:
+4	stock	high	cam	the raw block, bar or plate that the part is cut from	camcraft+solidcraft	370	3	373	53.34	Fit to the stock (centred, jaws closed on it)
+5	body	high	cad	one solid or surface object in a design (also the body of a tool holder)	camcraft+solidcraft	110	186	296	51.27	the reference face must be on the edges' body
+6	post	high	cam	the post-processor: turns toolpaths into G-code for one machine and control	camcraft+solidcraft	248	1	249	49.73	Post Post the NC program (same as the ribbon).
+7	sheet	high	drawing	one page of an engineering drawing, or sheet metal stock	camcraft+solidcraft	37	138	175	46.59	Select two flange faces of the same sheet body
+8	pass	high	machining	one trip of the tool over the area at one depth or offset (also: to pass through)	camcraft+solidcraft	138	34	172	46.43	no constant-area pass cuts shallower than this
+9	fixture	high	workholding	custom device that locates and clamps the work	camcraft+solidcraft	167	1	168	46.22	No machine: no fixture to check against.
+10	offset	high	cam	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	camcraft+solidcraft	115	46	161	45.84	rung and ride both track the offset at this feed
+11	finish	high	cam	CAM: the final pass that cuts to size and surface quality; also to complete	camcraft+solidcraft	52	83	135	44.28	Waiting for the previous selection to finish…
+12	link	high	cam	CAM: non-cutting connection move between passes (also UI: hyperlink, file link)	camcraft+solidcraft	61	74	135	44.28	Donate: Opened the donation link in the browser
+13	fit	high	cad	mechanical: how tight mating parts go together; also fit a curve or fit to view	camcraft+solidcraft	70	63	133	44.15	Fit to the stock (centred, jaws closed on it)
+14	tab	high	cam	CAM: small bridge of material left so a cut part stays attached (also UI: a page tab)	camcraft+solidcraft	48	83	131	44.01	Offer recovery after leaving this browser tab
+15	drawing	high	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	camcraft+solidcraft	14	114	128	43.81	Line up with other sketch points while drawing
+16	feed	high	machining	the speed at which the tool moves through the material while cutting	camcraft	112	0	112	42.63	the nose tracks the modeled cone at this feed
+17	chain	high	cam	connected sequence of edges or curves picked as one path	camcraft+solidcraft	89	20	109	42.39	An Insert Point chain accepts at most 32 points.
+18	insert	high	tooling	tooling: replaceable carbide cutting tip; also insert a component or point	camcraft+solidcraft	57	52	109	42.39	An Insert Point chain accepts at most 32 points.
+19	joint	high	cad	relation that places components and allows motion between them; also a weld joint	camcraft+solidcraft	1	107	108	42.3	needs a joint that turns and one that slides
+20	round	high	cad	convex fillet on an outside edge; also round (circular) as an adjective	camcraft+solidcraft	34	72	106	42.14	Pick a face, a round edge or a point on each part
+21	control	high	gcode	the CNC control unit of the machine (also UI: a control widget)	camcraft+solidcraft	40	47	87	40.4	Play History button in the History controls
+22	orbit	high	edm	view: turn the camera around the model; EDM: sideways orbiting of the electrode	camcraft+solidcraft	34	49	83	39.98	Orbit Drag to turn the camera around the model.
+23	reach	high	tooling	usable length of a necked tool; also how far a tool or axis can get	camcraft+solidcraft	54	29	83	39.98	how the tool first reaches the cut depth
+24	floor	high	cad	flat bottom of a pocket or step	camcraft+solidcraft	71	7	78	39.44	Draw a soft shadow of the model on the floor.
+25	jaw	high	workholding	gripping part of a vise or chuck	camcraft	78	0	78	39.44	Fit to the stock (centred, jaws closed on it)
+26	clearance	high	cam	safe height or gap for rapid moves above the work and clamps	camcraft+solidcraft	54	23	77	39.33	the clearance must be a length of 0 or more
+27	bar	high	turning	turning: long round or hex stock fed through a lathe (also UI: toolbar)	camcraft+solidcraft	35	41	76	39.21	Assistant button in the application bar
+28	wire	high	edm	the thin electrode wire of a wire EDM machine	camcraft+solidcraft	73	3	76	39.21	wire sync: that vertex has no finite position
+29	block	high	gcode	one line of an NC program; also a jaw block, title block or solid block	camcraft+solidcraft	57	16	73	38.86	Explain G-code (add a comment to each block)
+30	construction	high	cad	helper geometry not used to build the part (construction line, plane, axis)	solidcraft	0	70	70	38.49	Project references as construction geometry
+31	pitch	high	machining	distance between neighbouring thread crests or teeth	camcraft+solidcraft	37	32	69	38.36	the operation states the pitch between these two
+32	table	high	machining	machine table the work is mounted on (also a data table or plasma table)	camcraft+solidcraft	41	27	68	38.24	Layout · Annotate · Parts & Tables · Review
+33	nose	high	tooling	tip of a turning insert or of a ball/bull cutter	camcraft	64	0	64	37.71	the nose tracks the modeled cone at this feed
+34	condition	high	edm	EDM: stored set of generator settings for a cut (also: a rule condition)	camcraft+solidcraft	56	7	63	37.57	Conditions (from the machine's manual)
+35	draft	high	cad	small taper given to walls so a moulded or cast part releases from the mould	camcraft+solidcraft	16	43	59	37.0	write this draft to the tool (one undo step)
+36	lead	high	cam	lead-in or lead-out move; in threading, axial advance per revolution	camcraft+solidcraft	53	2	55	36.39	the diameter the lead chamfer starts at; 0 is a square front
+37	work offset	high	gcode	stored zero point of the work on the machine (G54 and others)	camcraft	53	0	53	36.07	Open the setup's WCS page, where its work offset is picked
+38	turning	high	turning	lathe work, where the part spins and a fixed tool cuts it	camcraft+solidcraft	39	11	50	35.56	· POSE NOT REACHABLE by turning the work
+39	bore	high	machining	to enlarge a hole precisely with a single-point tool, or such a hole	camcraft+solidcraft	42	6	48	35.21	How far the teeth run along the shaft or the bore.
+40	tabs	high	cam	CAM: small bridges left to hold cut-out parts in place (also UI: page tabs)	camcraft+solidcraft	16	30	46	34.84	More tabs: the tabs that do not fit this window
+41	index	high	machining	to rotate the work to a fixed angle	camcraft+solidcraft	36	8	44	34.46	(state an indexed A axis with --indexed-a +X or -X)
+42	rest	high	cam	material left by an earlier tool (as in rest machining)	camcraft+solidcraft	27	15	42	34.06	Rest your hand on the cap without pushing it.
+43	travel	high	machining	how far an axis can move	camcraft+solidcraft	40	2	42	34.06	No machine: the travel limits are not known.
+44	pocket	high	cam	closed recess cut down into a face; also the operation that clears it	camcraft+solidcraft	36	5	41	33.85	No pockets or slots on this model.
+45	roll	high	cam	rolling the tool around a corner; also roll rotation of the view or a ball	camcraft+solidcraft	4	36	40	33.64	Roll the ball left a few times, then let it stop.
+46	spline	high	cad	smooth curve through control points; also a toothed shaft	solidcraft	0	39	39	33.42	Choose Variable radius or Spline in Type.
+47	taper	high	machining	conical shape or spindle/holder cone; in wire EDM, the tilt of the wire	camcraft+solidcraft	28	7	35	32.5	The mounted machine states no spindle taper.
+48	rapid	high	gcode	fastest non-cutting move (G0)	camcraft	34	0	34	32.25	rapid up to the retract plane between loops
+49	flute	high	tooling	helical groove on a cutter that forms a cutting edge and carries chips out	camcraft	33	0	33	32.0	state the tool material and the flute count first
+50	square	high	machining	at 90 degrees; to make square	camcraft+solidcraft	10	23	33	32.0	Shift makes a rectangle a square while drawing it
+51	boss	high	cad	raised cylindrical or block feature standing off a face, often for a screw or pin	camcraft+solidcraft	20	12	32	31.74	none yet - Detect bosses reads them from the model
+52	home	high	machining	machine reference position	camcraft+solidcraft	11	19	30	31.19	Axis view, Look At, Home and Fit
+53	mate	high	cad	constraint between two parts in an assembly	camcraft+solidcraft	28	2	30	31.19	Apply, or pick the last mate (the stop)
+54	burn	high	cam	in EDM, one spark erosion operation; in plasma, the cutting arc	camcraft	28	0	28	30.61	the burning face's height across Y
+55	flank	high	tooling	side surface of a cutting edge or tooth	camcraft+solidcraft	20	8	28	30.61	Width of a tooth between its two parallel flanks.
+56	rough	high	cam	the roughing (bulk removal) stage or operation	camcraft+solidcraft	21	7	28	30.61	Recover rough metal reflectance
+57	shell	high	cad	feature that hollows a solid, leaving walls of a set thickness	camcraft+solidcraft	12	12	24	29.32	Incomplete: closed shell of solid #16 (6 faces) meshes open
+58	flange	high	cad	bent edge of a sheet metal part, or a rim on a shaft or pipe	camcraft+solidcraft	1	22	23	28.97	Select two flange faces of the same sheet body
+59	jaws	high	workholding	the gripping parts of a vise or chuck	camcraft	23	0	23	28.97	Fit to the stock (centred, jaws closed on it)
+60	chip	high	machining	piece of material removed by the cutting edge	camcraft+solidcraft	20	1	21	28.22	Chip load is held but the flute count is not stated
+61	blank	high	machining	pre-cut piece of stock ready for machining	camcraft+solidcraft	15	5	20	27.82	electrode pickup is blank - name it or untick it
+62	air	high	cam	tool moving at feed in empty space	camcraft+solidcraft	18	1	19	27.4	Cut across air, lift over islands
+63	cusp	high	cam	ridge height left between passes	camcraft	19	0	19	27.4	a quarter of cusp height
+64	true	high	machining	running without wobble; to make concentric	camcraft+solidcraft	13	6	19	27.4	True model length: 240 mm
+65	facing	high	machining	cutting a flat surface across the end or top of the work	camcraft+solidcraft	15	3	18	26.96	Add a facing tool on the Tools page first.
+66	fillet	high	cad	rounded concave or convex blend that replaces a sharp edge with a radius	camcraft+solidcraft	1	17	18	26.96	Use the previous Solid Fillet radius default
+67	ramp	high	cam	sloped entry move that lets the tool reach depth gradually	camcraft	18	0	18	26.96	Ramp from the top every level
+68	datum	high	drawing	reference feature or point that dimensions are measured from	camcraft+solidcraft	11	6	17	26.5	Draw inactive sketch contours and datum planes over shaded bodies
+69	gauge	high	tooling	measuring tool or fixed size check	camcraft+solidcraft	15	2	17	26.5	Holder gauge length
+70	land	high	tooling	narrow flat behind a cutting edge	camcraft+solidcraft	16	1	17	26.5	The angle about the axis it landed on, applied after the landing.
+71	lead-in	high	cam	approach move that brings the tool onto the cut smoothly	camcraft	17	0	17	26.5	zero lead-in can place a pierce at the part edge on the kerf ring
+72	tap	high	tooling	tool that cuts an internal thread in a drilled hole	camcraft+solidcraft	10	7	17	26.5	Tap Share (in the … menu if it isn't on the toolbar).
+73	allowance	high	cam	material left on a surface for a later operation	camcraft+solidcraft	12	4	16	26.01	Through-cut allowance into spoilboard
+74	finishing	high	cam	final cutting to size with a light cut	camcraft+solidcraft	9	7	16	26.01	The agent stopped before finishing the task.
+75	scallop	high	cam	ridge left between neighbouring ball-end passes	camcraft	16	0	16	26.01	scallop law (ball-nose)
+76	chuck	high	workholding	rotating jawed clamp on a lathe spindle (or drill) that grips the work or tool	camcraft	15	0	15	25.5	Insert toward chuck
+77	nest	high	cam	arrange parts on a sheet to save material	camcraft+solidcraft	2	13	15	25.5	Keep their features and nested folders in the history
+78	pierce	high	cam	burning the first hole through sheet before a plasma/laser cut starts	camcraft	15	0	15	25.5	(pierces, lengths and cycle time: CSV, HTML or JSON)
+79	relief	high	tooling	clearance behind a cutting edge; also a recess	camcraft+solidcraft	8	7	15	25.5	Corner Relief Shape
+80	stepover	high	cam	sideways distance between neighbouring passes	camcraft	15	0	15	25.5	fix: a smaller arc radius or sweep, or a smaller stepover
+81	chip load	high	machining	material thickness removed by each tooth per revolution	camcraft	14	0	14	24.95	Chip load is held but the flute count is not stated
+82	wear	high	gcode	small correction entered on the control for tool wear	camcraft+solidcraft	12	2	14	24.95	the measured wear is refused - see Issues
+83	part	medium	cad	one finished piece, modelled or machined	camcraft+solidcraft	251	227	478	24.7	Holds the two parts still against each other.
+84	frame member	high	cad	one structural profile in a weldment frame	solidcraft	0	13	13	24.37	Pick at least one open end face of a frame member
+85	infeed	high	turning	how the tool steps into a thread or groove pass by pass	camcraft	13	0	13	24.37	the radial infeed: what one wrap level peels off the skin
+86	view	medium	drawing	one projection of the part on a drawing	camcraft+solidcraft	62	343	405	24.04	Frame all Fit the whole document in the view.
+87	envelope	high	machining	working volume of the machine	camcraft+solidcraft	8	4	12	23.75	Show the work envelope to show the operator side.
+88	sketch	medium	cad	2D drawing on a plane that features are built from	camcraft+solidcraft	28	346	374	23.72	Fix: pick the sketch entities to fix in place
+89	axis	medium	cad	straight reference line, or a machine axis	camcraft+solidcraft	246	110	356	23.52	Signed distance to move along the chosen axis
+90	operation	medium	cam	one machining step with one tool and one strategy	camcraft+solidcraft	305	20	325	23.16	Waiting for the previous operation to stop...
+91	cavity	high	cad	mould half or recess that forms the part shape	camcraft+solidcraft	10	1	11	23.08	Cavity floor (stand-off up)
+92	skim	high	edm	light finishing pass in wire EDM	camcraft	11	0	11	23.08	Skim flushing
+93	profile	medium	cam	outline of a part or the operation that cuts along that outline	camcraft+solidcraft	194	117	311	22.98	select a profile, edges or sketch lines first
+94	cut	medium	machining	one cutting action or the material removed by it	camcraft+solidcraft	224	47	271	22.44	a mark stands on the plate top; nothing is cut
+95	gouge	high	cam	the tool cutting into the part where it should not	camcraft	10	0	10	22.36	GOUGE {} cells ({} {}, worst {} {}{})
+96	lead-out	high	cam	exit move that takes the tool off the cut smoothly	camcraft	10	0	10	22.36	Lead-out arc radius
+97	neck	high	tooling	reduced diameter behind the cutting part of a tool	camcraft	10	0	10	22.36	the tool's own cutter, neck and shank as a revolved outline
+98	plane	medium	cad	flat infinite reference surface	camcraft+solidcraft	103	146	249	22.1	trim by sketch curves, or by one plane or face
+99	surface	medium	cad	zero-thickness face geometry	camcraft+solidcraft	59	174	233	21.84	Welds a stud or pin by its end onto a surface.
+100	dwell	high	gcode	pause of the tool at a position (G4)	camcraft	9	0	9	21.58	seconds held at the bottom; honored on the cycles that dwell
+101	rapids	high	gcode	rapid (G0) positioning moves	camcraft	9	0	9	21.58	vertical lift feeds to the level's switch height, then rapids
+102	skin	high	cam	thin layer left on a floor or wall	camcraft+solidcraft	8	1	9	21.58	the radial infeed: what one wrap level peels off the skin
+103	stepdown	high	cam	depth cut in one pass (axial depth per layer)	camcraft	9	0	9	21.58	a dive at the centre, then rings out to the wall at each stepdown
+104	stick-out	high	tooling	length the tool projects from the holder	camcraft	9	0	9	21.58	Holder and stick-out
+105	path	medium	cam	the toolpath of an operation	camcraft+solidcraft	77	130	207	21.37	GPU path tracing is not ready on this device.
+106	origin	medium	cam	zero point of a coordinate system	camcraft+solidcraft	128	62	190	21.03	height of the model origin above the tool tip
+107	balloon	high	drawing	circled item number pointing to a part	solidcraft	0	8	8	20.72	Inspect Balloon
+108	flush	high	edm	flow of dielectric fluid through the cut	camcraft+solidcraft	2	6	8	20.72	Skim flushing
+109	flutes	high	tooling	number of cutting edges (helical grooves) of a cutter	camcraft	8	0	8	20.72	A chip load needs a stated flute count (the Flutes row below the table).
+110	rib	high	cad	thin wall added to stiffen a part	camcraft+solidcraft	1	7	8	20.72	Rib Thickness
+111	spring pass	high	cam	repeat finishing pass at the same depth to remove deflection	camcraft	8	0	8	20.72	Spring passes
+112	start hole	high	edm	pre-drilled hole the wire is threaded through	camcraft	8	0	8	20.72	By arc length from the start hole
+113	undercut	high	cam	region a tool cannot reach from straight above; also a relief groove	camcraft	8	0	8	20.72	Thread, T-slot, undercut
+114	material	medium	machining	workpiece material (steel, aluminium)	camcraft+solidcraft	87	85	172	20.64	Apply a stock to state its workpiece material.
+115	feature	medium	cad	one modelling step (extrude, hole, fillet)	camcraft+solidcraft	31	131	162	20.4	Some features are limited on native Wayland.
+116	component	medium	cad	one part or subassembly placed in an assembly	camcraft+solidcraft	40	121	161	20.38	1 part of this component couldn't be imported.
+117	through	medium	cad	going all the way through the part	camcraft+solidcraft	57	98	155	20.22	Pick through Allow selection through the part.
+118	holder	medium	tooling	tool holder: the body that clamps a cutter and fits the spindle taper	camcraft	152	0	152	20.15	the shank is the part that the holder clamps
+119	program	medium	gcode	the NC program the machine runs	camcraft+solidcraft	117	22	139	19.8	Post Post the NC program (same as the ribbon).
+120	collet	high	workholding	slotted sleeve that grips a tool or bar when tightened	camcraft	7	0	7	19.78	Collet outer diameter
+121	flat pattern	high	cad	unfolded flat shape of a sheet metal part	solidcraft	0	7	7	19.78	Export Flat Pattern as DXF
+122	island	high	cam	raised area inside a pocket that must not be cut	camcraft+solidcraft	6	1	7	19.78	Cut across air, lift over islands
+123	loft	high	cad	solid blending through several profiles	solidcraft	0	7	7	19.78	SURFACE LOFT
+124	parting	high	turning	cutting off the part from the bar on a lathe	camcraft+solidcraft	6	1	7	19.78	Parting Plane Z
+125	roughing	high	cam	fast bulk removal of material, leaving some for finishing	camcraft	7	0	7	19.78	Rest roughing
+126	title block	high	drawing	box on a drawing with part name, scale, author	solidcraft	0	7	7	19.78	2D drawings with views, dimensions and title blocks
+127	trunnion	high	machining	tilting rotary table supported on both sides	camcraft	7	0	7	19.78	Add a setup to state its trunnion mount.
+128	waterline	high	cam	toolpath of constant-Z contours around a 3D shape	camcraft	7	0	7	19.78	Auto -> Waterline: the outline is round and the rings reach every band.
+129	spindle	medium	machining	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	camcraft+solidcraft	118	1	119	19.18	The mounted machine states no spindle taper.
+130	wall	medium	cad	side surface of a part, pocket or boss	camcraft+solidcraft	84	33	117	19.12	the wall must be a thickness, such as 2 mm
+131	plate	medium	machining	flat stock or a flat part	camcraft+solidcraft	75	40	115	19.05	a mark stands on the plate top; nothing is cut
+132	slot	medium	cam	narrow straight or curved groove as wide as (or a little wider than) the tool	camcraft+solidcraft	66	46	112	18.94	A thin line that groups neighboring slots.
+133	boundary	medium	cam	limit curve that restricts where a toolpath cuts	camcraft+solidcraft	83	24	107	18.77	Boundary Fill did not produce a closed solid cell
+134	bull nose	high	tooling	end mill with flat bottom and radiused corners	camcraft	6	0	6	18.71	corner (bull-nose) radius of that previous tool (0 for a flat end mill)
+135	climb	high	machining	climb (down) milling direction	camcraft	6	0	6	18.71	Climb milling
+136	gauge length	high	tooling	tool length measured from the spindle gauge line	camcraft	6	0	6	18.71	Holder gauge length
+137	rack	high	cad	straight toothed bar meshing with a pinion	solidcraft	0	6	6	18.71	RACK AND PINION
+138	dimension	medium	drawing	measured size shown on a drawing	camcraft+solidcraft	16	82	98	18.42	render image dimensions do not match its job
+139	section	medium	drawing	cut through a part shown on a drawing	camcraft+solidcraft	20	70	90	18.09	the section's profiles must be in one sketch
+140	thread	medium	machining	helical ridge of a screw or the cut that makes it	camcraft+solidcraft	67	15	82	17.72	import: worker thread exited without a result
+141	outline	medium	cad	outer boundary curve of a shape	camcraft+solidcraft	55	23	78	17.53	the router bit form the outline is written from
+142	boring	high	machining	enlarging a hole with a single-point tool	camcraft	5	0	5	17.51	Boring needs a boring bar, '{}' is a {}
+143	containment	high	cam	boundary that keeps the toolpath inside a region	camcraft	5	0	5	17.51	+ grows the area outward, - shrinks it inward, before the tool containment applies.
+144	core	high	cad	mould half forming the inside shape	camcraft	5	0	5	17.51	Burn out the pocket (no core)
+145	hatch	high	drawing	pattern of lines filling a cut area	solidcraft	0	5	5	17.51	The hatched band is the dead zone: motion inside it is ignored.
+146	optional stop	high	gcode	program stop active only when switched on (M1)	camcraft	5	0	5	17.51	Add optional stop (M1) after
+147	parallels	high	workholding	precision ground bars that raise the work in a vise	camcraft	5	0	5	17.51	only parallels fit under the stock in a vise, not a {}
+148	rest machining	high	cam	cutting only the material that the previous larger tool could not reach	camcraft	5	0	5	17.51	Auto -> Adaptive: rest machining clears each rest area with adaptive passes.
+149	setup sheet	high	cam	printed sheet telling the operator how to set the job	camcraft	5	0	5	17.51	Export setup sheets…
+150	spark gap	high	edm	gap between electrode and work during EDM	camcraft	5	0	5	17.51	the machine's own condition id - its spark gap places the electrode tip above the floor
+151	solid	medium	cad	closed volume body	camcraft+solidcraft	29	47	76	17.43	Use the previous Solid Fillet radius default
+152	contour	medium	cam	operation that follows a profile wall with the tool side	camcraft+solidcraft	71	4	75	17.38	e.g. Contour leaves a witness line
+153	mesh	medium	cad	surface made of triangles (STL)	camcraft+solidcraft	24	50	74	17.32	Not available: a body's mesh does not close.
+154	entry	medium	cam	how the tool enters the material	camcraft+solidcraft	53	20	73	17.27	This entry needs to be run from the agent or CLI.
+155	mill	medium	machining	milling machine, or to cut with a rotating cutter	camcraft+solidcraft	67	1	68	16.99	Make a new indexable mill from a cutter body and an insert
+156	pattern	medium	cad	copies of a feature placed in a row or circle	camcraft+solidcraft	20	46	66	16.88	To repeat spot welds, use the Pattern tool.
+157	vise	medium	workholding	machine vise: two jaws that clamp the work on the table	camcraft	64	0	64	16.76	Under the stock in a vise (height set to fit)
+158	chamfer	medium	cad	small angled cut that replaces a sharp edge	camcraft+solidcraft	23	34	57	16.31	a chamfer needs a corner of exactly two lines
+159	weld	medium	cad	joint made by fusing metal, or weldment features	camcraft+solidcraft	3	54	57	16.31	Extent and sides: not used for friction welds
+160	drill	medium	tooling	tool, or operation, that makes a round hole by plunging along its axis	camcraft+solidcraft	49	7	56	16.24	cone tip, 60 to 180; standard twist drill is 118
+161	tangent	medium	cad	touching smoothly without a corner	camcraft+solidcraft	5	51	56	16.24	Click: one face · Double-click: tangent faces
+162	spoilboard	high	workholding	sacrificial board on a router table that the tool may cut into	camcraft	4	0	4	16.13	Through-cut allowance into spoilboard
+163	WCS	medium	cam	work coordinate system: the part zero used by the program	camcraft	53	0	53	16.03	Set WCS from features - each pick sets a role
+164	zero	medium	cam	reference point the program measures from	camcraft+solidcraft	42	11	53	16.03	spindle speed not changed: it must be above zero
+165	tilt	medium	machining	tilting a rotary axis or the tool	camcraft+solidcraft	37	14	51	15.88	the Tilted plane (3+2) is off - turn it on first
+166	radial	medium	machining	across the cutter axis (radial depth, stepover)	camcraft+solidcraft	43	7	50	15.8	Center and radius apply to Radial mode.
+167	limits	medium	machining	maximum travel of the machine axes	camcraft+solidcraft	9	40	49	15.73	No machine: the travel limits are not known.
+168	bend	medium	cad	curved fold in sheet metal	camcraft+solidcraft	3	44	47	15.57	Another bend on the far edge of the last flange
+169	toolpath	medium	cam	the computed path the tool centre or tip follows	camcraft+solidcraft	46	1	47	15.57	Toolpaths Show or hide all cached toolpaths.
+170	job	medium	cam	a set of setups and operations for one part	camcraft+solidcraft	28	18	46	15.48	render image dimensions do not match its job
+171	rotary	medium	machining	rotary axis or table that turns the work	camcraft	46	0	46	15.48	X, Y, Z, U, V or W for a linear; A, B or C for a rotary
+172	assembly	medium	cad	design made of several placed parts	camcraft+solidcraft	7	37	44	15.31	remove this piece from the assembly (undoable)
+173	op	medium	cam	short for operation	camcraft	41	0	41	15.04	no conditions stated - a sinker op refuses by name until one is
+174	exit	medium	cam	how the tool leaves the material	camcraft+solidcraft	34	6	40	14.95	import: worker thread exited without a result
+175	scale	medium	drawing	ratio of drawing size to real size	camcraft+solidcraft	4	35	39	14.85	Select the sketch curves or points to scale first
+176	machine file	medium	cam	file describing the machine kinematics and limits	camcraft	38	0	38	14.76	Load a machine file (.mch) for the active setup
+177	plunge	medium	cam	straight axial move of the tool into the material	camcraft	38	0	38	14.76	where the arc cannot fit, a plunge stands in
+178	constraint	medium	cad	rule that fixes a sketch relation (parallel, tangent, equal)	solidcraft	0	37	37	14.65	Show constraint glyphs only for selected geometry
+179	order	medium	cam	sequence in which cuts are made	camcraft+solidcraft	22	15	37	14.65	In change order. Cut and rapid are path lengths.
+180	parallel	medium	cam	toolpath of straight parallel passes (raster)	camcraft+solidcraft	16	21	37	14.65	Width of a tooth between its two parallel flanks.
+181	projection	medium	drawing	method of placing views (first or third angle)	camcraft+solidcraft	8	29	37	14.65	Supported projection; see scope and omissions
+182	trace	medium	cam	operation that follows a curve with the tool tip	camcraft+solidcraft	22	15	37	14.65	trace pass: the device was lost while marching
+183	climb milling	high	machining	milling where the cutter rotation and the feed go the same way (down milling)	camcraft	3	0	3	14.48	Climb milling
+184	engagement	high	machining	how much of the cutter is in contact with the material	camcraft	3	0	3	14.48	Max engagement
+185	lead angle	high	cam	forward tilt of the tool in multi-axis cutting	camcraft	3	0	3	14.48	Lead angle (deg)
+186	nesting	high	cam	arranging parts on a sheet to save material	solidcraft	0	3	3	14.48	GPU supports certified disjoint Glass or explicit certified nesting. Nesting requires convex parents, strictly contained
+187	overhang	high	tooling	length a tool sticks out of the holder	camcraft	3	0	3	14.48	{CARRIED_OUTSIDE_NOTED} ({overhang}) - rapids, entries and links were judged against both
+188	turret	high	turning	indexing tool carrier on a lathe	camcraft	3	0	3	14.48	{kind}: the first rapid from the turret's index position cannot be judged ({why}) - refused, never posted unjudged
+189	electrode	medium	edm	the tool that sparks the shape in EDM	camcraft	33	0	33	14.22	electrode pickup is blank - name it or untick it
+190	clamp	medium	workholding	device that presses the work down or together	camcraft	31	0	31	13.99	the shank is the part that the holder clamps
+191	shank	medium	tooling	cylindrical part of a cutter that is clamped in the holder	camcraft	31	0	31	13.99	the shank is the part that the holder clamps
+192	tolerance	medium	cam	allowed deviation of the computed path or of a dimension	camcraft+solidcraft	14	17	31	13.99	CAD tolerance must be between 0.000001 and 1 mm.
+193	sweep	medium	cad	move a profile along a path to make a solid	camcraft+solidcraft	13	17	30	13.86	Snap tangent and center, type radius and sweep
+194	extrude	medium	cad	sweep a sketch profile straight to make a solid	camcraft+solidcraft	1	28	29	13.74	Turn the view to isometric when Extrude opens
+195	probe	medium	machining	touch sensor that measures the work or tool	camcraft	28	0	28	13.6	the stock thickness is too small for the disc probe resolution (--cell)
+196	teeth	medium	tooling	cutting edges of a tool, or the teeth of a gear	camcraft+solidcraft	6	22	28	13.6	Pick the face the shaft's teeth start from.
+197	hub	medium	cad	central boss of a wheel or gear mounted on a shaft	solidcraft	0	27	27	13.47	Pick the face the hub's teeth start from.
+198	shaft	medium	cad	rotating cylindrical machine element	solidcraft	0	27	27	13.47	Pick the face the shaft's teeth start from.
+199	tool library	medium	tooling	stored list of available tools with their data	camcraft	27	0	27	13.47	Open the Tool library from Tools to browse or create tools.
+200	trim	medium	cad	cut curves or surfaces back to an intersection	camcraft+solidcraft	2	25	27	13.47	trim by sketch curves, or by one plane or face
+201	chord	medium	cad	straight segment approximating an arc	camcraft+solidcraft	21	5	26	13.33	one straight chord
+202	construction line	medium	cad	helper line not used to build geometry	solidcraft	0	26	26	13.33	Use the preselected construction line for Mirror
+203	retract	medium	cam	moving the tool away (usually up) after a cut	camcraft	26	0	26	13.33	rapid up to the retract plane between loops
+204	sheet metal	medium	cad	parts made by bending flat sheet	solidcraft	0	25	25	13.18	Sheet Metal Standard Library
+205	groove	medium	turning	narrow recess cut around or into a part	camcraft+solidcraft	8	16	24	13.03	The groove is only 6 mm deep, so s = 8 is not shown.
+206	split	medium	cad	cut one body or face into two	camcraft+solidcraft	6	18	24	13.03	Break: click the piece of a curve to split off
+207	collision	medium	cam	the tool, holder or machine hitting the part, clamps or itself	camcraft+solidcraft	15	8	23	12.88	Workholding in this setup's collision checks:
+208	tooth	medium	tooling	cutting edge of a multi-edge tool; also gear tooth	camcraft+solidcraft	7	16	23	12.88	Width of a tooth between its two parallel flanks.
+209	helix	medium	cam	spiral entry path that ramps the tool down into the material	camcraft	22	0	22	12.71	the helix descends on a 1 mm radius
+210	workholding	medium	workholding	everything that holds the work on the machine	camcraft	22	0	22	12.71	Workholding in this setup's collision checks:
+211	blind	high	cad	hole or pocket that does not go through	camcraft	2	0	2	12.48	Groups axial holes by diameter and type (through, blind, counterbored, tapped).
+212	dogbone	high	cam	small round relief cut into inside corners so square parts fit	solidcraft	0	2	2	12.48	DOGBONE
+213	gusset	high	cad	triangular stiffening plate in a corner	solidcraft	0	2	2	12.48	GUSSET
+214	leader	high	drawing	line from a note to the feature it describes	solidcraft	0	2	2	12.48	Leader Note
+215	linking	high	cam	connecting moves between cutting passes	camcraft	2	0	2	12.48	'{parent}' is already placed relative to '{name}' - linking back would make a loop
+216	modal	high	gcode	a code that stays active until changed	camcraft	2	0	2	12.48	Clear to Leave modal
+217	peck	high	gcode	drilling in steps, backing out to clear chips	camcraft	2	0	2	12.48	Deep peck (full retract)
+218	pencil	high	cam	finishing pass that follows inside corners	camcraft+solidcraft	1	1	2	12.48	Pencil mode
+219	shop	high	machining	machine shop	solidcraft	0	2	2	12.48	K-factor {k} is an estimate from the generic chart for {method} at R/T {ratio}. Your shop's measured value is better.
+220	soft jaws	high	workholding	machinable jaws cut to fit the part	camcraft	2	0	2	12.48	Soft jaws
+221	speeds and feeds	high	machining	the spindle speed and feed rate chosen for a cut	camcraft	2	0	2	12.48	speeds and feeds for each workpiece material
+222	spot drill	high	tooling	short stiff drill used to start a hole at an exact location before drilling	camcraft	2	0	2	12.48	Spot drill first
+223	stock to leave	high	cam	material deliberately left on for a later finishing pass	camcraft	2	0	2	12.48	Stock to leave
+224	swarf	high	cam	multi-axis cut with the side of the tool along a ruled wall	camcraft	2	0	2	12.48	Adv. Swarf
+225	weldment	high	cad	frame or structure made of welded members	solidcraft	0	2	2	12.48	WELDMENTS
+226	kerf	medium	cam	width of material removed by a saw, laser, plasma or wire	camcraft	20	0	20	12.36	Right - an open run's kerf right of travel
+227	workshop	medium	machining	the machine shop	solidcraft	0	20	20	12.36	That isn't a Workshop link SolidCraft can open.
+228	dowel	medium	workholding	precision pin for locating parts	camcraft+solidcraft	17	2	19	12.18	Parallel pin (dowel)
+229	tool number	medium	gcode	pocket/station number of a tool in the changer or turret	camcraft	19	0	19	12.18	material group, catalog facts and the tool number
+230	centerline	medium	drawing	chain line marking an axis of symmetry	camcraft+solidcraft	16	2	18	11.98	spindle nose to rotary centerline
+231	coolant	medium	machining	cutting fluid or air that cools and clears chips	camcraft	18	0	18	11.98	Add a coolant and its M code to the tool station
+232	overlap	medium	cam	how far a closed cut continues past its start	camcraft+solidcraft	4	14	18	11.98	Prefer movable sketch points when points overlap
+233	adaptive	medium	cam	roughing strategy that keeps the tool engagement constant	camcraft+solidcraft	8	9	17	11.78	Enable independent pilots to edit the adaptive limits.
+234	cycle	medium	gcode	a built-in control routine such as a drilling cycle	camcraft+solidcraft	16	1	17	11.78	(pierces, lengths and cycle time: CSV, HTML or JSON)
+235	milling	medium	machining	cutting with a rotating multi-tooth cutter	camcraft	17	0	17	11.78	Climb milling
+236	threading	medium	machining	cutting a screw thread	camcraft	17	0	17	11.78	auto wire threading (AWT)
+237	tool axis	medium	cam	direction of the cutter centreline	camcraft	17	0	17	11.78	which side of the edge the tool axis stands on
+238	workpiece	medium	machining	the part being machined	camcraft	17	0	17	11.78	Apply a stock to state its workpiece material.
+239	constrain	medium	cad	add a fixed relation to sketch geometry	solidcraft	0	16	16	11.56	Also place them from the origin (fully constrained)
+240	thread mill	medium	tooling	cutter that makes a thread by helical interpolation	camcraft	15	0	15	11.33	Left-hand-cut thread mill
+241	ID	medium	turning	inside diameter	camcraft+solidcraft	1	13	14	11.09	Bridge would replace the saved face IDs of removed caps.
+242	pipe	medium	cad	tubular routed body	solidcraft	0	14	14	11.09	type a wall thickness for a hollow pipe
+243	cutting data	medium	machining	recommended speeds and feeds for a tool and material	camcraft	13	0	13	10.83	the cutting data rows: one for each workpiece material
+244	start point	medium	cam	where a toolpath begins	camcraft+solidcraft	9	4	13	10.83	reset the start point to automatic
+245	axial	medium	machining	along the cutter axis (axial depth, stepdown)	camcraft+solidcraft	11	1	12	10.56	an axial dive where the floor has room
+246	ball-nose	medium	tooling	end mill with a hemispherical tip, for 3D surfaces	camcraft	12	0	12	10.56	half the diameter - a ball nose's whole tip is its ball
+247	compensation	medium	gcode	control-side adjustment for tool radius or length	camcraft	12	0	12	10.56	cancels the control's wire compensation
+248	counterbore	medium	machining	stepped flat-bottomed enlargement of a hole for a screw head	camcraft+solidcraft	8	4	12	10.56	0 is no pilot; no operation cuts with a piloted counterbore yet
+249	fixed jaw	medium	workholding	the jaw of a vise that does not move	camcraft	12	0	12	10.56	Fixed jaw at row
+250	spindle speed	medium	machining	rotation speed of the spindle, in revolutions per minute	camcraft	12	0	12	10.56	spindle speed not changed: it must be above zero
+251	torch	medium	cam	the plasma or flame cutting head	camcraft	12	0	12	10.56	Wire, electrode, torch, jet
+252	dovetail	medium	workholding	angled locating form used to grip the work	camcraft	11	0	11	10.26	angle between the dovetail flank and its bottom face (0 to 90 degrees)
+253	silhouette	medium	cam	outline of the part seen from the tool axis	camcraft+solidcraft	9	2	11	10.26	keep the tool out of the part's silhouette
+254	spindle axis	medium	machining	axis about which the spindle turns	camcraft	11	0	11	10.26	click a face looking away from the spindle axis
+255	center mark	medium	drawing	cross marking the centre of a circle on a drawing	solidcraft	0	10	10	9.94	Inspect Automatic Center Marks
+256	corner relief	medium	cam	extra material removed at inside corners for clearance	camcraft+solidcraft	8	2	10	9.94	Corner Relief Shape
+257	cross-drill	medium	machining	drilling across a part's axis	camcraft	10	0	10	9.94	the cross drill {what} a neighbouring part at move {at}: {why}
+258	revolve	medium	cad	turn a sketch profile around an axis to make a solid	solidcraft	0	10	10	9.94	SURFACE REVOLVE
+259	spiral	medium	cam	path winding out from or into a centre	camcraft+solidcraft	9	1	10	9.94	Morphed spiral
+260	surface speed	medium	machining	cutting speed at the tool edge, metres or feet per minute	camcraft	10	0	10	9.94	Constant surface speed (G96 + feed per rev)
+261	wire EDM	medium	edm	electrical discharge machining with a moving wire electrode	camcraft	10	0	10	9.94	Choose a parent folder for the Agie Wire EDM job
+262	callout	high	drawing	note with a symbol or value pointing to a feature	solidcraft	0	1	1	9.89	Hole Callout
+263	conventional	high	machining	conventional (up) milling direction	camcraft	1	0	1	9.89	every pass cuts the same way along the axis and returns on a link, so climb or conventional holds pass after pass
+264	cosmetic thread	high	cad	thread shown only in drawings, not modelled	solidcraft	0	1	1	9.89	Adds an ISO metric thread to a cylindrical face, either as a cosmetic thread or cut into the body. Use it for bolts, thr
+265	indicator	high	machining	dial test indicator for aligning the work	solidcraft	0	1	1	9.89	Encrypting design files with GnuPG is the next part of this work: encrypted designs and an encrypted indicator arrive to
+266	insert grade	high	tooling	carbide grade of an insert	camcraft	1	0	1	9.89	Body material: {} · Insert grade: {}
+267	lag angle	high	cam	backward tilt of the tool in multi-axis cutting	camcraft	1	0	1	9.89	Tool lag angle
+268	live tooling	high	turning	powered rotating tools on a lathe turret	camcraft	1	0	1	9.89	a {kind} operation would be posted on the work spindle - a lathe post turns the work at the tool's speed while the cutte
+269	stay down	high	cam	linking that keeps the tool at depth between passes	camcraft	1	0	1	9.89	Max stay-down distance
+270	3+2	medium	machining	positional five-axis: tilt, lock, then three-axis cut	camcraft	9	0	9	9.59	the Tilted plane (3+2) is off - turn it on first
+271	chamfer mill	medium	tooling	cutter with angled edges for edge breaks and chamfers	camcraft	9	0	9	9.59	a round break needs a ball-tipped cutter; a chamfer mill refuses it
+272	multi-axis	medium	machining	machining with more than three axes moving or indexed	camcraft	9	0	9	9.59	2. Create an operation from the ribbon (2D, 3D, Drill, or Multi-axis).
+273	pitch circle	medium	cad	reference circle of a gear where teeth mesh	solidcraft	0	9	9	9.59	Taken off each tooth's thickness on the pitch circle.
+274	fixture plate	medium	workholding	plate with a grid of holes for mounting clamps and fixtures	camcraft	8	0	8	9.21	Add fixture plate…
+275	flute length	medium	tooling	length of the cutting part of a tool	camcraft	8	0	8	9.21	the pilot below the cone; the flute length includes it
+276	fully constrained	medium	cad	sketch whose geometry has no freedom left	solidcraft	0	8	8	9.21	Also place them from the origin (fully constrained)
+277	raster	medium	cam	parallel back-and-forth toolpath	camcraft+solidcraft	4	4	8	9.21	CPU raster (schematic)
+278	subplate	medium	workholding	plate mounted on the table to carry fixtures	camcraft	8	0	8	9.21	No rotary subplate in this setup: judged on the machine's figure.
+279	verify	medium	cam	check the cut result against the model	camcraft+solidcraft	4	4	8	9.21	Verify Signature
+280	cut-off	medium	turning	parting the part from the bar	camcraft	7	0	7	8.79	Cut-off piece
+281	engrave	medium	cam	cutting shallow text or lines with a pointed tool	camcraft+solidcraft	6	1	7	8.79	Make a single-line profile for Engrave
+282	mill-turn	medium	machining	machine that both mills and turns	camcraft	7	0	7	8.79	or a mill-turn
+283	minor diameter	medium	machining	smallest diameter of a thread	camcraft+solidcraft	3	4	7	8.79	Minor diameter
+284	nose radius	medium	tooling	corner radius at the tip of a turning insert	camcraft	7	0	7	8.79	Insert nose radius
+285	roughness	medium	drawing	measure of fine surface texture (Ra)	solidcraft	0	7	7	8.79	Coat roughness (0.045–1)
+286	trochoidal	medium	cam	looping toolpath that keeps engagement low in slots	camcraft	7	0	7	8.79	arc turns are not available with the Trochoidal method: the operation is refused
+287	uncut stock	medium	cam	material still left after the planned cuts	camcraft	7	0	7	8.79	simulation shows the uncut stock: {err}
+288	controller	medium	gcode	the CNC control unit	camcraft	6	0	6	8.32	controller tool number (T and H words)
+289	cross hole	medium	machining	hole drilled across a cylindrical part	camcraft	6	0	6	8.32	cross hole {i} at ({}, {}, {})
+290	end mill	medium	tooling	rotating cutter that cuts with its side and end	camcraft	6	0	6	8.32	corner (bull-nose) radius of that previous tool (0 for a flat end mill)
+291	grooving	medium	turning	cutting narrow recesses on a lathe	camcraft	6	0	6	8.32	Grooving blade
+292	pinion	medium	cad	the smaller gear of a pair	solidcraft	0	6	6	8.32	Pinion (optional)
+293	section view	medium	drawing	view of the part cut by a plane	solidcraft	0	6	6	8.32	Esc closes analyses and the section view
+294	unfold	medium	cad	lay a bent sheet metal part flat	camcraft+solidcraft	1	5	6	8.32	Unfold {title}
+295	absolute	medium	gcode	positions measured from the zero (G90)	camcraft+solidcraft	1	4	5	7.78	Absolute RGB error floor
+296	bend radius	medium	cad	inside radius of a sheet metal bend	solidcraft	0	5	5	7.78	Thickness, bend radius and K factor come from the rule: change them in Sheet Metal Rules
+297	boring bar	medium	tooling	single-point tool for enlarging and truing a hole	camcraft	5	0	5	7.78	Boring needs a boring bar, '{}' is a {}
+298	corner radius	medium	tooling	small radius ground on the corner of an end mill or insert	camcraft+solidcraft	3	2	5	7.78	Corner radius
+299	countersink	medium	machining	conical enlargement at a hole mouth for a flat-head screw	camcraft+solidcraft	1	4	5	7.78	Countersink angle
+300	deburr	medium	machining	removing burrs and sharp edges	camcraft	5	0	5	7.78	the Deburr edges {role} name '{}', which is gone

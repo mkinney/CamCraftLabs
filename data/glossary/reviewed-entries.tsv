@@ -1,0 +1,195 @@
+# provenance: shop-term glossary (CamCraftLabs#593), IATE/TERMIUM entries we reviewed and accepted as the shop or CAD sense of a term; ids only. I = IATE entry id, T = TERMIUM open-data file code and record position (header = 1).
+# columns: term, entry, options (-xx drops language xx from that entry; low forces low confidence)
+stock	I1629528	low
+fixture	I1629148
+drawing	I1406148
+finish	I1343179
+joint	I1628710
+fit	I951388
+fit	I1618129
+fit	TML-761
+insert	I1627586
+insert	I1627587
+orbit	TKB-33596
+jaw	I1432872	-es,-pt
+jaw	I1217234	-es,-pt,-da
+jaws	I1217234	-es,-pt,-da
+wire	I1211429	-es
+bar	I1626172
+pitch	I1136355
+draft	I1426819
+draft	I1397709
+draft	TOG-71
+draft	TJU-2125
+table	I1627345	-da
+feed	I1623514	-nl
+feed	I1629322	-nl
+turning	I1212011
+spline	I1911592
+bore	I807047
+boss	TJU-1866
+boss	TJP-4692
+home	I1613978	-es,low
+taper	I1629251
+taper	I1629257
+flange	I1697055
+flange	I1377816
+fillet	TOH-2255
+fillet	TJU-3460
+fillet	TJF-217	low
+flute	I1627235
+flute	I1627910
+datum	I1416590
+allowance	I1558414
+relief	I1627433
+component	I1628630
+flank	I1626702
+flank	TOH-230
+flank	TJP-1762
+view	TJS-379
+view	TKB-31135
+sketch	TKB-35806
+sketch	I1406164
+sketch	TJS-338
+cavity	I1490349	-pt
+finishing	I1598113
+axis	I1756206
+axis	TKF-2478
+axis	I1401245
+gauge	I1215539
+plane	I1406027
+plane	TKB-30968
+surface	TKB-35209
+balloon	TKB-34851
+rib	I1629088
+cut	I1629481
+origin	I1425865
+origin	TKB-36150
+chuck	I1629196
+chuck	TOH-94
+infeed	I1627485
+title block	TJS-365
+title block	I56612
+wear	I1558450
+wear	I1420781
+material	I1629528
+material	I127610
+rack	I1136406
+rack	I1697052
+undercut	I1397836
+dimension	TOH-2424
+dimension	TJS-689
+program	I1757054
+slot	I950729
+wall	I1629086	-es,-it
+chip	I1629490
+hatch	TKB-33421
+parallels	TOH-1987
+vise	TJR-2165	-es
+spindle	I1628672	-it
+thread	I1628893
+weld	I1432413
+weld	TOS-141
+optional stop	I1756200
+parting	TOH-233
+contour	TKB-31329
+chamfer	TOH-2222
+chamfer	TOS-275
+drill	I1211975
+scale	I1341391
+boring	I1627085	-fi
+turret	I1627194
+turret	TOH-235
+projection	TKB-37150
+projection	I1356071
+hub	I1154379
+shaft	I1356348
+tolerance	I1628602
+construction line	TJS-400
+electrode	I1369743
+sheet metal	TOK-76
+teeth	I1136375
+teeth	TJP-1220
+toolpath	TOH-1801
+toolpath	TOH-1022
+toolpath	I1879263
+groove	I950752
+probe	I1085395
+dwell	I1756191
+dwell	TOH-1071
+dwell	TOH-2162
+gusset	I1344004
+island	TKB-34225
+leader	TJS-184
+roughing	I1558432	-nl
+roughing	TOH-1506
+shop	I1421849
+workshop	I56338
+weldment	I1432418
+weldment	TOS-478
+clamp	I1629174
+tooth	I1374182
+overlap	I1405353
+shank	I1627268	-nl
+workpiece	I1618187	-nl
+workpiece	TOH-1903
+centerline	TJS-114
+centerline	I776070
+milling	I1212008
+pipe	I1209964
+dowel	I1629021	-es
+dowel	I1594128	-es
+threading	TOH-1651
+chord	I1346497
+climb milling	I1627541
+climb milling	TOH-482
+collet	I1618157
+collet	I1629200
+pitch circle	I951646
+pitch circle	TMJ-4073
+tool axis	I1335101
+tool axis	TJP-2086
+counterbore	TOH-2103
+counterbore	I1333545
+fixed jaw	I1332010
+kerf	I1433339	-es,-pt
+kerf	TOS-788
+wire EDM	I1618082
+dovetail	TOH-433
+dovetail	I1626269
+roughness	I1145970
+roughness	TOH-2056
+cross hole	I1344278
+grooving	I1627088	-pt
+grooving	TOH-215
+helix	I1136323
+minor diameter	TOH-88
+minor diameter	I1564567
+pinion	I1136309
+pinion	TMJ-4038
+section view	TJS-319
+spiral	TKB-36913
+bend radius	I1567180
+deburr	TJN-7190
+unfold	I56895
+corner radius	I1628322
+nose radius	I1626706
+countersink	TOH-270
+cut-off	I1421694
+dielectric	I1628230
+major diameter	I1627501
+major diameter	TOH-1293
+overall length	TOH-370
+overall length	I1627240
+smoothing	TKB-31378
+spindle speed	I1629073	-pt
+annotation	TKB-33113
+annotation	I1442192
+boring bar	I1218069
+boring bar	TOH-647
+bounding box	TKB-37083
+casting	I1423127
+flute length	I1627239
+flute length	TOH-331
+end mill	I1627576
+end mill	TOH-499
