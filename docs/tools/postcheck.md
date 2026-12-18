@@ -56,7 +56,10 @@ the spindle stopped, once per tool, not for a tool that has probed (G38, G31).
 What it does not follow: macro statements, O-word branches and loops, and subprogram calls
 (reported as "not checked"; what they can change is unknown after them, and no finding rests on
 it), the position after a tool change, a change of work offset, G28, G30, G53 or a probe move
-(unknown until the next absolute move), and canned cycles in incremental mode. With `--limits`, a
+(unknown until the next absolute move), and canned cycles in incremental mode. In G18 and G19 the
+depth and R of a canned cycle are checked on the drilling axis of the plane (Y, X) for PathPilot and
+LinuxCNC. For Haas (no fact) and FANUC (parameter 5101#0 picks the axis) they are listed as not
+checked; the travel of the axis words still is. With `--limits`, a
 program that sets no G20 or G21 is listed as not checked against the travel.
 
 Each report also says what it checked (feed moves, arcs, radius pairs compared, cycle blocks,
@@ -69,7 +72,8 @@ object, document and page it cites, and the numbers it uses (the arc tolerance).
 `every_cited_fact_is_in_the_data` checks every citation against `data/ncfacts`, and every
 modal-group code against an `in_modal_group` fact of that group. A wrong page fails the test.
 A binding also cites what the control does between the rules: whether M6 stops the spindle, which
-cycle words stay when the cycle code changes, and whether the X of a G4 block is a time.
+cycle words stay when the cycle code changes, whether a cycle drills along the axis perpendicular
+to the active plane, and whether the X of a G4 block is a time.
 
 ## rs274 cross-check
 

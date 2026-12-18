@@ -20,7 +20,7 @@ pub(crate) fn check(cx: &mut Ctx<'_>, b: &Block, cw: bool, target: [Option<f64>;
     }
     let plane = cx.state.plane.get().unwrap_or(Plane::Xy);
     let (a0, a1) = plane.axes();
-    let normal = 3 - a0 - a1;
+    let normal = plane.normal();
     let has_r = b.has('R');
     let in_plane = b.has(CENTRE[a0]) || b.has(CENTRE[a1]);
     let off_plane = b.has(CENTRE[normal]);

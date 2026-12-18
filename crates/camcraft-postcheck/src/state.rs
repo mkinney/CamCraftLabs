@@ -31,6 +31,12 @@ impl Plane {
             Plane::Yz => (1, 2),
         }
     }
+
+    /// The axis perpendicular to the plane.
+    pub fn normal(self) -> usize {
+        let (a, b) = self.axes();
+        3 - a - b
+    }
 }
 
 /// Centre-offset letters by axis index.
@@ -63,18 +69,19 @@ fn uses_axis_words(c: Code) -> bool {
     c.0 == 'G' && matches!(c.1, 100 | 280 | 300 | 520 | 920)
 }
 
-/// The letters of [`CycleWords`], in the order of its fields.
+/// The letters of [`CycleWords`], in the order of its fields; Z stands for the depth word.
 const CYCLE_WORDS: [char; 4] = ['Z', 'R', 'Q', 'P'];
 
 /// The words kept through a run of one canned cycle.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct CycleWords {
-    pub z: Option<f64>,
-    pub r: Option<f64>,
-    pub q: Option<f64>,
-    pub p: Option<f64>,
-    /// A line that is not evaluated may have given more words.
-    pub unknown: bool,
+    /// The word of the drilling axis: Z in G17.
+    pub depth: Mode<f64>,
+    pub r: Mode<f64>,
+    pub q: Mode<f64>,
+    pub p: Mode<f64>,
+    /// The drilling axis that `depth` and `r` belong to, when it is known.
+    pub axis: Option<usize>,
 }
 
 /// The modal state.
@@ -107,6 +114,8 @@ pub struct State {
     pub(crate) change_stops_spindle: bool,
     /// Which of `CYCLE_WORDS` a change to a different cycle keeps.
     pub(crate) cycle_keeps: [bool; 4],
+    /// The control has a fact that the drilling axis is perpendicular to the active plane.
+    pub(crate) cycle_follows_plane: bool,
 }
 
 /// What a block does besides the motion of the active mode.
@@ -147,6 +156,7 @@ impl State {
         Self {
             arc_absolute: Mode::Set(binding.arc_centre_absolute_at_start),
             change_stops_spindle: binding.tool_change_stops_spindle.is_some(),
+            cycle_follows_plane: binding.cycle_follows_plane.is_some(),
             cycle_keeps: CYCLE_WORDS.map(|l| kept.iter().any(|k| k.words.contains(l))),
             ..Self::default()
         }
@@ -162,13 +172,14 @@ impl State {
         } else if was.get().is_some_and(|c| c != code) {
             // A different cycle: only the words that the control keeps stay.
             let c = self.cycle;
-            let [z, r, q, p] = self.cycle_keeps;
+            let [depth, r, q, p] = self.cycle_keeps;
+            let keep = |on: bool, w: Mode<f64>| if on { w } else { Mode::Unset };
             self.cycle = CycleWords {
-                z: c.z.filter(|_| z),
-                r: c.r.filter(|_| r),
-                q: c.q.filter(|_| q),
-                p: c.p.filter(|_| p),
-                unknown: c.unknown && (z || r || q || p),
+                depth: keep(depth, c.depth),
+                r: keep(r, c.r),
+                q: keep(q, c.q),
+                p: keep(p, c.p),
+                axis: c.axis,
             };
         }
     }

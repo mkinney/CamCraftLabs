@@ -54,15 +54,16 @@ Piece 2 of CamCraftLabs#662. Use and coverage: [docs/tools/postcheck.md](../tool
 
 ### What a control does between the rules is cited too, or is not known
 
-**Decided.** Three behaviours change what later checks see, so the binding cites a fact for each, and `verify` checks those citations like the others.
+**Decided.** Four behaviours change what later checks see, so the binding cites a fact for each, and `verify` checks those citations like the others.
 
 - `tool_change_stops_spindle`: LinuxCNC (p. 606; an INI option can turn it off, so the program depends on a setting) and Haas (96-8210, p. 471). After M6 the spindle counts as stopped. PathPilot and FANUC have no such fact for every tool change. There the state is "not started since the change": the own warning reports it, and G86 or G96, whose error cites a fact, is listed as not checked.
 - `cycle_words_kept`: the words that stay when a different cycle code follows. PathPilot keeps R (p. 15), Haas keeps P (p. 463), FANUC keeps all cycle data until it is changed or cancelled (B-64694EN-2, p. 39). Every other word belongs to its own cycle, so G81 and then G83 with no Z is an error where the control needs Z on a new cycle.
+- `cycle_follows_plane`: LinuxCNC (p. 962) and PathPilot (p. 16) drill along the axis perpendicular to the active plane, so the depth word is Z in G17, Y in G18 and X in G19. R, the travel points and the position after the cycle use the same axis. Haas has no such fact, and on FANUC parameter 5101#0 picks between Z and the axis of the plane (B-64697EN, p. 292). On those two the depth and R of a cycle in G18 or G19 are listed as not checked, and the position after it is unknown. The same holds on every control for a cycle in a plane that is not known. A depth or R kept from before a change of drilling axis in one cycle run is not used, and is listed.
 - `dwell_takes_x`: FANUC G04 takes its time in P or X (D74F-0210, p. 139), so that X is not a move. On the other controls an axis word beside G4 stays a move, as RS-274/NGC reads it.
 
 **Why.** Each of these passed a bad program, or failed a good one, when the walk assumed one answer for all controls.
 
-**Dropped.** Treating M6 as a spindle stop everywhere (an error on PathPilot would then rest on a guess).
+**Dropped.** Treating M6 as a spindle stop everywhere (an error on PathPilot would then rest on a guess). Reading every cycle as a Z cycle (it passed a G18 cycle with no depth and refused a correct one).
 
 **Cost to change.** One field in the binding.
 

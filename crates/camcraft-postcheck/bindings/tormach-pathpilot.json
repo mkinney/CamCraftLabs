@@ -1,5 +1,7 @@
 {
   "control": "tormach-pathpilot",
+  "cycle_follows_plane":
+    {"subject": "canned-cycle", "qualifier": "", "predicate": "alarm_if", "object": "drilling-axis depth missing on new cycle or R < depth", "source": "Tormach Knowledge Base: Programming - 1100MX", "page": 16},
   "cycle_words_kept": [
     {"words": "R",
      "fact": {"subject": "canned-cycle", "qualifier": "", "predicate": "note", "object": "R word is always sticky across subsequent blocks", "source": "Tormach Knowledge Base: Programming - 1100MX", "page": 15}}

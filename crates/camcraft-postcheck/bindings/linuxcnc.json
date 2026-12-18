@@ -3,6 +3,8 @@
   "arc_centre_absolute_at_start": false,
   "tool_change_stops_spindle":
     {"subject": "M6", "qualifier": "", "predicate": "note", "object": "stops spindle unless TOOL_CHANGE_WITH_SPINDLE_ON is set", "source": "LinuxCNC Documentation (PDF)", "page": 606},
+  "cycle_follows_plane":
+    {"subject": "canned-cycle R", "qualifier": "", "predicate": "word_meaning", "object": "retract position along axis perpendicular to active plane", "source": "LinuxCNC Documentation (PDF)", "page": 962},
   "rules": [
     {"check": "modal-group", "group": "G3 (distance mode)", "codes": ["G90", "G91"], "severity": "error",
      "fact": {"subject": "G", "qualifier": "", "predicate": "same_block", "object": "unlimited count, maximum one per modal group", "source": "LinuxCNC Documentation (PDF)", "page": 920}},

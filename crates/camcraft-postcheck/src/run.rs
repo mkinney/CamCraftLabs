@@ -237,8 +237,8 @@ impl<'a> Ctx<'a> {
             if moves {
                 self.report
                     .skip(b.line, "axis words with no known motion mode");
-                // It may be a cycle, which also moves Z.
-                self.state.pos[2] = None;
+                // It may be a cycle, which also moves its drilling axis.
+                self.state.forget_drill_axis();
                 self.forget_axes(b);
             }
             return;

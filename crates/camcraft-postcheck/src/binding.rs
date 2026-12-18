@@ -85,7 +85,8 @@ pub enum Rule {
         severity: Severity,
         fact: FactRef,
     },
-    /// A canned cycle needs these words, given in its block or kept from the same cycle run.
+    /// A canned cycle needs these words, given in its block or kept from the same cycle run. Z
+    /// stands for the depth word: that of the drilling axis.
     CycleWords {
         codes: Vec<String>,
         words: String,
@@ -101,7 +102,7 @@ pub enum Rule {
         severity: Severity,
         fact: FactRef,
     },
-    /// In absolute mode the R plane must not be below the cycle depth Z.
+    /// In absolute mode the R plane must not be below the cycle depth.
     CycleRBelowZ { severity: Severity, fact: FactRef },
     /// A cycle block needs at least one axis word.
     CycleAxisWord { severity: Severity, fact: FactRef },
@@ -246,6 +247,10 @@ pub struct Binding {
     /// The fact that the X of a dwell block (G4) is a time, not a move.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dwell_takes_x: Option<FactRef>,
+    /// The fact that a canned cycle drills along the axis perpendicular to the active plane.
+    /// Without one, the depth and R of a cycle in G18 or G19 are not checked.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cycle_follows_plane: Option<FactRef>,
     /// Cycle words kept when the cycle code changes. Every other word belongs to its own cycle.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub cycle_words_kept: Vec<KeptWords>,
@@ -266,6 +271,7 @@ impl Binding {
         self.tool_change_stops_spindle
             .iter()
             .chain(&self.dwell_takes_x)
+            .chain(&self.cycle_follows_plane)
             .chain(self.cycle_words_kept.iter().map(|k| &k.fact))
     }
 

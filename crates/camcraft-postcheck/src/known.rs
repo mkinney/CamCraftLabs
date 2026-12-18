@@ -4,7 +4,7 @@
 
 use camcraft_nclint::token::Block;
 
-use crate::state::{AXES, CycleWords, State, g, has_axis, is_cycle};
+use crate::state::{AXES, CycleWords, Plane, State, g, has_axis, is_cycle, value};
 
 /// One modal value.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
@@ -71,9 +71,59 @@ impl State {
         self.length_pending = false;
         self.pos = [None; 3];
         self.cycle = CycleWords {
-            unknown: true,
-            ..CycleWords::default()
+            depth: Mode::Unknown,
+            r: Mode::Unknown,
+            q: Mode::Unknown,
+            p: Mode::Unknown,
+            axis: None,
         };
+    }
+
+    /// The axis that a canned cycle drills along. In G17 (or with no plane set) it is Z. In G18
+    /// and G19 it is known only where a fact says that it follows the plane.
+    pub fn drill_axis(&self) -> Option<usize> {
+        match self.plane {
+            Mode::Unset | Mode::Set(Plane::Xy) => Some(2),
+            Mode::Set(p) if self.cycle_follows_plane => Some(p.normal()),
+            _ => None,
+        }
+    }
+
+    /// The position on the drilling axis is unknown; with no known axis, on every axis.
+    pub fn forget_drill_axis(&mut self) {
+        match self.drill_axis() {
+            Some(i) => self.pos[i] = None,
+            None => self.pos = [None; 3],
+        }
+    }
+
+    /// Takes the cycle words of a block. A depth or R kept from another drilling axis is unknown
+    /// on this one; returns whether the block leaves such a word in use.
+    pub fn take_cycle_words(&mut self, b: &Block) -> bool {
+        let axis = self.drill_axis();
+        let c = &mut self.cycle;
+        let mut stale = [false; 2];
+        if c.axis != axis {
+            for (w, s) in [&mut c.depth, &mut c.r].into_iter().zip(&mut stale) {
+                *s = !w.is_unset();
+                if *s {
+                    *w = Mode::Unknown;
+                }
+            }
+            c.axis = axis;
+        }
+        let depth = axis.map(|i| AXES[i]);
+        for (slot, letter) in [
+            (&mut c.depth, depth),
+            (&mut c.r, Some('R')),
+            (&mut c.q, Some('Q')),
+            (&mut c.p, Some('P')),
+        ] {
+            if let Some(l) = letter.filter(|l| b.has(*l)) {
+                *slot = value(b, l).map_or(Mode::Unknown, Mode::Set);
+            }
+        }
+        (stale[0] && c.depth.is_unknown()) || (stale[1] && c.r.is_unknown())
     }
 
     /// Applies a line whose values this checker does not evaluate (`G1 X#1 F100`): its codes
@@ -98,8 +148,8 @@ impl State {
             }
         }
         if has_axis(b) && self.motion.get().is_none_or(is_cycle) {
-            self.pos[2] = None;
-            self.cycle.unknown = true;
+            self.take_cycle_words(b);
+            self.forget_drill_axis();
         }
     }
 
@@ -111,13 +161,13 @@ impl State {
                 *p = None;
             }
         }
-        let cycle = if self.cycle == ran.cycle {
-            self.cycle
-        } else {
-            CycleWords {
-                unknown: true,
-                ..CycleWords::default()
-            }
+        let (c, d) = (self.cycle, ran.cycle);
+        let cycle = CycleWords {
+            depth: c.depth.merge(d.depth),
+            r: c.r.merge(d.r),
+            q: c.q.merge(d.q),
+            p: c.p.merge(d.p),
+            axis: c.axis.filter(|_| c.axis == d.axis),
         };
         State {
             units: self.units.merge(ran.units),
