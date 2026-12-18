@@ -43,8 +43,9 @@ fn a_rib_10_high_at_1_degree_fills_but_is_tall_for_its_base() {
     assert!(why.contains("1.0 deg of draft"), "{why}");
     assert!(why.contains("consider two shorter ribs"), "{why}");
     let doc = t[0].why.source.document.clone().unwrap_or_default();
-    assert!(doc.contains("LANXESS") && doc.contains("p. 23"), "{doc}");
-    assert!(doc.contains("Malloy") && doc.contains("p. 226"), "{doc}");
+    assert!(doc.contains("LANXESS") && doc.contains("Malloy"), "{doc}");
+    // nobody has opened the two pages yet, and the finding says so
+    assert!(doc.contains("page not yet checked"), "{doc}");
 }
 
 #[test]
