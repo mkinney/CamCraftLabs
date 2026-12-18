@@ -71,13 +71,14 @@ fn ball(n: usize) -> Vec<[f64; 2]> {
     p
 }
 
-/// What the MOLD-CORNER findings say.
+/// What the inside-corner findings of MOLD-CORNER say. The outside corner behind a rounding
+/// (CamCraftLabs#614) is a different measure and is left out here.
 fn corners(b: &Brep) -> Vec<String> {
     let c = mold::check("revolved", b, &Settings::default()).expect("check");
     c.report
         .findings
         .iter()
-        .filter(|f| f.rule_id == "MOLD-CORNER")
+        .filter(|f| f.rule_id == "MOLD-CORNER" && !f.what.contains("thick outside corner"))
         .map(|f| f.what.clone())
         .collect()
 }

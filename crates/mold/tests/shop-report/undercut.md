@@ -25,9 +25,9 @@ No score: cannot be made as designed.
 3. **costly** `MOLD-DRAFT`: Face without enough draft: inside (core) faces F6, F7, F8, F10 have 0.00 deg of draft along +Z
    - Faces: face 6, face 7, face 8, face 10
    - Fix: Add draft to 1 deg about the parting plane.
-4. **costly** `MOLD-CORNER`: Sharp inside corner: 8 sharp inside edge(s) between faces F5, F6, F7, F8, F10
+4. **costly** `MOLD-CORNER`: Corner radius: 8 sharp inside edge(s) between faces F5, F6, F7, F8, F10
    - Faces: face 5, face 6, face 7, face 8, face 10
    - Fix: Round the inside corner to about half the wall and the outside corner to that plus the wall.
-5. **costly** `MOLD-CORNER`: Sharp inside corner: 4 sharp inside edge(s) between faces F11, F12, F13, F14
+5. **costly** `MOLD-CORNER`: Corner radius: 4 sharp inside edge(s) between faces F11, F12, F13, F14
    - Faces: face 11, face 12, face 13, face 14
    - Fix: Round the inside corner to about half the wall and the outside corner to that plus the wall.

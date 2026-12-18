@@ -29,7 +29,9 @@ The decisions: [decisions/371-moldability-plugin.md](decisions/371-moldability-p
   is Markdown in that folder. `mold check --format report` prints the same report.
 - **Fix draft** and **Round corners** (entries `fix-draft` and `fix-corners`, jobs; a tool call may
   give `finding`) change a design of one body, each in one undo step: `solid.draft` as the check
-  offers it, or one `solid.fillet` of the sharp inside edges. The part is checked again; the change
+  offers it, or one `solid.fillet` of the sharp inside edges and one more of the sharp outside
+  edges behind them or behind a rounded inside corner, with the inside radius plus the wall
+  (CamCraftLabs#614; outside edges in the parting plane stay sharp). The part is checked again; the change
   is deleted when a targeted finding is still there or a new one appears
   ([decisions/565-moldability-fix.md](decisions/565-moldability-fix.md)). A fix that is kept
   records the changed design as the checked one, so the panel is not out of date after it.

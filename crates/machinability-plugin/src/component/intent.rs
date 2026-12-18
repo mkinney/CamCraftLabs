@@ -14,13 +14,18 @@ use super::{invalid, run};
 use crate::intent::{self, Intent};
 use serde_json::{Value, json};
 
-/// The settings of a rating: the plugin's settings `values` with the design's intent on top, the
-/// reply's `intent`, and the design's intent itself (for the panel's row).
+/// The settings of a rating: the plugin's settings `values` with the design's intent on top and
+/// its confirmed threads, the reply's `intent`, and the design's intent itself (for the panel's
+/// row).
 pub(super) fn settings(
     values: &Value,
 ) -> Result<(machinability::Settings, Value, Option<Intent>), PluginError> {
-    let design = intent::stored(&document()?).map_err(|e| invalid(intent::KEY, e))?;
-    let (s, used) = intent::settings(values, design.as_ref()).map_err(|e| invalid("params", e))?;
+    let doc = document()?;
+    let design = intent::stored(&doc).map_err(|e| invalid(intent::KEY, e))?;
+    let (mut s, used) =
+        intent::settings(values, design.as_ref()).map_err(|e| invalid("params", e))?;
+    // The tap drill matches the design keeps as confirmed (CamCraftLabs#616).
+    s.tapped = crate::tapped::stored(&doc).map_err(|e| invalid(crate::tapped::KEY, e))?;
     Ok((s, used, design))
 }
 

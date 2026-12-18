@@ -1,0 +1,7 @@
+{
+  "entry": "tap-confirm",
+  "description": "CamCraftLabs#616: Confirm threads on a design whose rating proposes no thread: nothing is stored, and the panel says so.",
+  "design": "clean.sc",
+  "params": {"panel": "machinability", "event": "press", "path": "tap-confirm", "row": null, "value": null},
+  "expect": {"reply": {"result": {"changed": false, "confirmed": []}}}
+}
