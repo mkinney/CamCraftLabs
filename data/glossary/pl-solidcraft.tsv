@@ -1,0 +1,85 @@
+# provenance: shop-term glossary (CamCraftLabs#593), pl terms from the SolidCraft UI catalog assets/locales/pl.json at SolidCraft commit cd69142937 (SolidCraft, MIT OR Apache-2.0, https://github.com/bherbruck/solidcraft): messages whose English string is exactly the term; native term and message id only; app UI strings in the CAD sense, not shop-reviewed.
+rank	term	meaning	language	native_term	source	confidence	note
+2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	pl	Ściana	SolidCraft assets/locales/pl.json@cd69142937 Face	app UI string	CAD sense; not shop-reviewed
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	pl	USTAWIENIA	SolidCraft assets/locales/pl.json@cd69142937 ui.heading_setup	app UI string	CAD sense; not shop-reviewed
+4	stock	the raw block, bar or plate that the part is cut from	pl	PÓŁFABRYKAT	SolidCraft assets/locales/pl.json@cd69142937 STOCK	app UI string	CAD sense; not shop-reviewed
+5	body	one solid or surface object in a design (also the body of a tool holder)	pl	Bryła	SolidCraft assets/locales/pl.json@cd69142937 Body	app UI string	CAD sense; not shop-reviewed
+7	sheet	one page of an engineering drawing, or sheet metal stock	pl	Arkusz	SolidCraft assets/locales/pl.json@cd69142937 Sheet	app UI string	CAD sense; not shop-reviewed
+19	joint	relation that places components and allows motion between them; also a weld joint	pl	ZŁĄCZE	SolidCraft assets/locales/pl.json@cd69142937 JOINT	app UI string	CAD sense; not shop-reviewed; also: Złącze
+20	round	convex fillet on an outside edge; also round (circular) as an adjective	pl	Okrągłe	SolidCraft assets/locales/pl.json@cd69142937 Round	app UI string	CAD sense; not shop-reviewed
+22	orbit	view: turn the camera around the model; EDM: sideways orbiting of the electrode	pl	Obracanie widoku	SolidCraft assets/locales/pl.json@cd69142937 navbar.orbit	app UI string	CAD sense; not shop-reviewed
+27	bar	turning: long round or hex stock fed through a lathe (also UI: toolbar)	pl	Pręt	SolidCraft assets/locales/pl.json@cd69142937 Bar	app UI string	CAD sense; not shop-reviewed
+30	construction	helper geometry not used to build the part (construction line, plane, axis)	pl	Konstrukcyjne	SolidCraft assets/locales/pl.json@cd69142937 ui.browser_search_construction	app UI string	CAD sense; not shop-reviewed
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	pl	Otwór	SolidCraft assets/locales/pl.json@cd69142937 parts.dimension.bore	app UI string	CAD sense; not shop-reviewed
+46	spline	smooth curve through control points; also a toothed shaft	pl	Splajn	SolidCraft assets/locales/pl.json@cd69142937 ui.spline	app UI string	CAD sense; not shop-reviewed
+50	square	at 90 degrees; to make square	pl	Kwadrat	SolidCraft assets/locales/pl.json@cd69142937 Square	app UI string	CAD sense; not shop-reviewed; also: Kwadratowy; Prosty
+51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	pl	WYSTĘP	SolidCraft assets/locales/pl.json@cd69142937 BOSS	app UI string	CAD sense; not shop-reviewed; also: Występ
+53	mate	constraint between two parts in an assembly	pl	Przyleganie	SolidCraft assets/locales/pl.json@cd69142937 constrain.rule_mate	app UI string	CAD sense; not shop-reviewed
+57	shell	feature that hollows a solid, leaving walls of a set thickness	pl	SKORUPA	SolidCraft assets/locales/pl.json@cd69142937 ui.heading_shell	app UI string	CAD sense; not shop-reviewed; also: Skorupa
+58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	pl	KOŁNIERZ	SolidCraft assets/locales/pl.json@cd69142937 FLANGE	app UI string	CAD sense; not shop-reviewed; also: Kołnierz
+68	datum	reference feature or point that dimensions are measured from	pl	Baza	SolidCraft assets/locales/pl.json@cd69142937 Datum	app UI string	CAD sense; not shop-reviewed
+84	frame member	one structural profile in a weldment frame	pl	ELEMENT RAMY	SolidCraft assets/locales/pl.json@cd69142937 FRAME MEMBER	app UI string	CAD sense; not shop-reviewed; also: Element ramy
+86	view	one projection of the part on a drawing	pl	WIDOK	SolidCraft assets/locales/pl.json@cd69142937 VIEW	app UI string	CAD sense; not shop-reviewed; also: Widok
+89	axis	straight reference line, or a machine axis	pl	Oś	SolidCraft assets/locales/pl.json@cd69142937 cmd.construct.axis	app UI string	CAD sense; not shop-reviewed
+98	plane	flat infinite reference surface	pl	Płaszczyzna	SolidCraft assets/locales/pl.json@cd69142937 cmd.construct.plane	app UI string	CAD sense; not shop-reviewed
+106	origin	zero point of a coordinate system	pl	Początek	SolidCraft assets/locales/pl.json@cd69142937 render.appearance_editor.origin	app UI string	CAD sense; not shop-reviewed; also: Początek układu
+107	balloon	circled item number pointing to a part	pl	Odnośnik pozycji	SolidCraft assets/locales/pl.json@cd69142937 Balloon	app UI string	CAD sense; not shop-reviewed
+110	rib	thin wall added to stiffen a part	pl	Żebro	SolidCraft assets/locales/pl.json@cd69142937 cmd.solid_rib	app UI string	CAD sense; not shop-reviewed
+114	material	workpiece material (steel, aluminium)	pl	Materiał	SolidCraft assets/locales/pl.json@cd69142937 Material	app UI string	CAD sense; not shop-reviewed
+116	component	one part or subassembly placed in an assembly	pl	Komponent	SolidCraft assets/locales/pl.json@cd69142937 render.pick_component	app UI string	CAD sense; not shop-reviewed
+121	flat pattern	unfolded flat shape of a sheet metal part	pl	ROZWINIĘCIE	SolidCraft assets/locales/pl.json@cd69142937 FLAT PATTERN	app UI string	CAD sense; not shop-reviewed; also: Rozwinięcie
+123	loft	solid blending through several profiles	pl	WYCIĄGNIĘCIE ZŁOŻONE	SolidCraft assets/locales/pl.json@cd69142937 ui.heading_loft	app UI string	CAD sense; not shop-reviewed; also: Wyciągnięcie złożone
+126	title block	box on a drawing with part name, scale, author	pl	Tabliczka rysunkowa	SolidCraft assets/locales/pl.json@cd69142937 Title block	app UI string	CAD sense; not shop-reviewed
+130	wall	side surface of a part, pocket or boss	pl	Ścianka	SolidCraft assets/locales/pl.json@cd69142937 Wall	app UI string	CAD sense; not shop-reviewed
+132	slot	narrow straight or curved groove as wide as (or a little wider than) the tool	pl	Rowek	SolidCraft assets/locales/pl.json@cd69142937 ui.slot	app UI string	CAD sense; not shop-reviewed
+137	rack	straight toothed bar meshing with a pinion	pl	Zębatka	SolidCraft assets/locales/pl.json@cd69142937 coupling.rack	app UI string	CAD sense; not shop-reviewed
+139	section	cut through a part shown on a drawing	pl	PRZEKRÓJ	SolidCraft assets/locales/pl.json@cd69142937 SECTION	app UI string	CAD sense; not shop-reviewed; also: Przekrój
+141	outline	outer boundary curve of a shape	pl	Kontur	SolidCraft assets/locales/pl.json@cd69142937 Outline	app UI string	CAD sense; not shop-reviewed
+145	hatch	pattern of lines filling a cut area	pl	Kreskowanie	SolidCraft assets/locales/pl.json@cd69142937 cmd.drawing.hatch	app UI string	CAD sense; not shop-reviewed
+159	weld	joint made by fusing metal, or weldment features	pl	Spoina	SolidCraft assets/locales/pl.json@cd69142937 cmd.drawing.weld	app UI string	CAD sense; not shop-reviewed
+161	tangent	touching smoothly without a corner	pl	Styczność	SolidCraft assets/locales/pl.json@cd69142937 Tangent	app UI string	CAD sense; not shop-reviewed
+167	limits	maximum travel of the machine axes	pl	Limity	SolidCraft assets/locales/pl.json@cd69142937 Limits	app UI string	CAD sense; not shop-reviewed
+168	bend	curved fold in sheet metal	pl	Gięcie	SolidCraft assets/locales/pl.json@cd69142937 Bend	app UI string	CAD sense; not shop-reviewed
+172	assembly	design made of several placed parts	pl	ZŁOŻENIE	SolidCraft assets/locales/pl.json@cd69142937 ASSEMBLY	app UI string	CAD sense; not shop-reviewed
+192	tolerance	allowed deviation of the computed path or of a dimension	pl	Tolerancja	SolidCraft assets/locales/pl.json@cd69142937 Tolerance	app UI string	CAD sense; not shop-reviewed
+193	sweep	move a profile along a path to make a solid	pl	PRZECIĄGNIĘCIE	SolidCraft assets/locales/pl.json@cd69142937 ui.heading_sweep	app UI string	CAD sense; not shop-reviewed; also: Przeciągnięcie
+200	trim	cut curves or surfaces back to an intersection	pl	PRZYCINANIE	SolidCraft assets/locales/pl.json@cd69142937 TRIM	app UI string	CAD sense; not shop-reviewed; also: Przytnij
+202	construction line	helper line not used to build geometry	pl	Linia konstrukcyjna	SolidCraft assets/locales/pl.json@cd69142937 cmd.sketch.construction_line	app UI string	CAD sense; not shop-reviewed
+205	groove	narrow recess cut around or into a part	pl	ROWEK	SolidCraft assets/locales/pl.json@cd69142937 GROOVE	app UI string	CAD sense; not shop-reviewed; also: Rowek
+214	leader	line from a note to the feature it describes	pl	Linia odniesienia	SolidCraft assets/locales/pl.json@cd69142937 Leader	app UI string	CAD sense; not shop-reviewed
+230	centerline	chain line marking an axis of symmetry	pl	Linia osiowa	SolidCraft assets/locales/pl.json@cd69142937 ui.centerline	app UI string	CAD sense; not shop-reviewed
+239	constrain	add a fixed relation to sketch geometry	pl	WIĄZANIA	SolidCraft assets/locales/pl.json@cd69142937 CONSTRAIN	app UI string	CAD sense; not shop-reviewed; also: Wiązanie
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	pl	Pogłębienie walcowe	SolidCraft assets/locales/pl.json@cd69142937 ui.counterbore	app UI string	CAD sense; not shop-reviewed
+253	silhouette	outline of the part seen from the tool axis	pl	Sylwetka	SolidCraft assets/locales/pl.json@cd69142937 cmd.inspect_silhouette	app UI string	CAD sense; not shop-reviewed
+255	center mark	cross marking the centre of a circle on a drawing	pl	Znacznik środka	SolidCraft assets/locales/pl.json@cd69142937 Center Mark	app UI string	CAD sense; not shop-reviewed
+256	corner relief	extra material removed at inside corners for clearance	pl	Odciążenie naroża	SolidCraft assets/locales/pl.json@cd69142937 Corner Relief	app UI string	CAD sense; not shop-reviewed
+258	revolve	turn a sketch profile around an axis to make a solid	pl	OBRÓT	SolidCraft assets/locales/pl.json@cd69142937 ui.heading_revolve	app UI string	CAD sense; not shop-reviewed; also: Obrót
+292	pinion	the smaller gear of a pair	pl	Zębnik	SolidCraft assets/locales/pl.json@cd69142937 coupling.pinion	app UI string	CAD sense; not shop-reviewed
+293	section view	view of the part cut by a plane	pl	Przekrój	SolidCraft assets/locales/pl.json@cd69142937 Section View	app UI string	CAD sense; not shop-reviewed
+294	unfold	lay a bent sheet metal part flat	pl	ROZEGNIJ	SolidCraft assets/locales/pl.json@cd69142937 UNFOLD	app UI string	CAD sense; not shop-reviewed; also: Rozegnij
+296	bend radius	inside radius of a sheet metal bend	pl	Promień gięcia	SolidCraft assets/locales/pl.json@cd69142937 Bend Radius	app UI string	CAD sense; not shop-reviewed
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	pl	Pogłębienie stożkowe	SolidCraft assets/locales/pl.json@cd69142937 ui.countersink	app UI string	CAD sense; not shop-reviewed
+304	overall length	total length of a tool	pl	Długość całkowita	SolidCraft assets/locales/pl.json@cd69142937 Overall length	app UI string	CAD sense; not shop-reviewed
+316	thicken	give a surface a thickness to make a solid	pl	POGRUB	SolidCraft assets/locales/pl.json@cd69142937 THICKEN	app UI string	CAD sense; not shop-reviewed; also: Pogrub
+319	bounding box	smallest box around the part	pl	Prostopadłościan otaczający	SolidCraft assets/locales/pl.json@cd69142937 Bounding box	app UI string	CAD sense; not shop-reviewed
+322	tip angle	angle of a drill or engraving point	pl	Kąt wierzchołkowy	SolidCraft assets/locales/pl.json@cd69142937 ui.tip_angle	app UI string	CAD sense; not shop-reviewed
+325	hole	round hole feature, plain or threaded	pl	OTWÓR	SolidCraft assets/locales/pl.json@cd69142937 ui.heading_hole	app UI string	CAD sense; not shop-reviewed; also: Otwór
+326	bill of materials	parts list of an assembly	pl	Zestawienie materiałowe	SolidCraft assets/locales/pl.json@cd69142937 cmd.assembly_bom	app UI string	CAD sense; not shop-reviewed
+333	offset plane	plane parallel to another at a distance	pl	PŁASZCZYZNA ODSUNIĘTA	SolidCraft assets/locales/pl.json@cd69142937 ui.heading_offset_plane	app UI string	CAD sense; not shop-reviewed; also: Płaszczyzna odsunięta
+338	third angle	projection method used mainly in North America	pl	Rzutowanie amerykańskie	SolidCraft assets/locales/pl.json@cd69142937 ui.third_angle	app UI string	CAD sense; not shop-reviewed
+339	angle	angle between lines or faces	pl	Kąt	SolidCraft assets/locales/pl.json@cd69142937 constrain.angle	app UI string	CAD sense; not shop-reviewed
+340	radius	half the diameter	pl	Promień	SolidCraft assets/locales/pl.json@cd69142937 Radius	app UI string	CAD sense; not shop-reviewed
+341	length	longest size	pl	Długość	SolidCraft assets/locales/pl.json@cd69142937 Length	app UI string	CAD sense; not shop-reviewed
+342	height	vertical size	pl	Wysokość	SolidCraft assets/locales/pl.json@cd69142937 Height	app UI string	CAD sense; not shop-reviewed
+344	diameter	width of a circle through its centre	pl	Średnica	SolidCraft assets/locales/pl.json@cd69142937 Diameter	app UI string	CAD sense; not shop-reviewed
+345	width	horizontal size across	pl	Szerokość	SolidCraft assets/locales/pl.json@cd69142937 Width	app UI string	CAD sense; not shop-reviewed
+346	direction	cutting direction or move direction	pl	Kierunek	SolidCraft assets/locales/pl.json@cd69142937 Direction	app UI string	CAD sense; not shop-reviewed
+347	arc	part of a circle	pl	Łuk	SolidCraft assets/locales/pl.json@cd69142937 ui.arc	app UI string	CAD sense; not shop-reviewed
+353	detail view	enlarged view of a small area	pl	Widok szczegółu	SolidCraft assets/locales/pl.json@cd69142937 Detail View	app UI string	CAD sense; not shop-reviewed
+356	feature control frame	box holding a geometric tolerance	pl	GD&T	SolidCraft assets/locales/pl.json@cd69142937 cmd.drawing.gdt	app UI string	CAD sense; not shop-reviewed
+359	first angle	projection method used mainly in Europe	pl	Rzutowanie europejskie	SolidCraft assets/locales/pl.json@cd69142937 ui.first_angle	app UI string	CAD sense; not shop-reviewed
+384	steel	iron-carbon alloy	pl	Stal	SolidCraft assets/locales/pl.json@cd69142937 Steel	app UI string	CAD sense; not shop-reviewed
+385	inch	inch units (G20)	pl	Calowy	SolidCraft assets/locales/pl.json@cd69142937 parts.system.inch	app UI string	CAD sense; not shop-reviewed
+386	clockwise	rotation direction CW (G2, M3)	pl	Zgodnie z ruchem wskazówek zegara	SolidCraft assets/locales/pl.json@cd69142937 Clockwise	app UI string	CAD sense; not shop-reviewed
+388	simulation	replay of the machining to check for errors	pl	Symulacja	SolidCraft assets/locales/pl.json@cd69142937 ui.simulation	app UI string	CAD sense; not shop-reviewed
+390	gear	toothed wheel	pl	PRZEKŁADNIA ZĘBATA	SolidCraft assets/locales/pl.json@cd69142937 GEAR	app UI string	CAD sense; not shop-reviewed; also: Przekładnia zębata

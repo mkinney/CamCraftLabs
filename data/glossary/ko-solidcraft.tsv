@@ -1,0 +1,120 @@
+# provenance: shop-term glossary (CamCraftLabs#593), ko terms as used in the SolidCraft catalog assets/locales/ko.json at upstream/main 080669c39, read for the shop sense; native term and message id only, no message text copied.
+rank	term	meaning	language	native_term	source	confidence	note
+1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	ko	공구	SolidCraft assets/locales/ko.json@080669c39 ui.details_access_caption	medium	partial catalog
+2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	ko	면	SolidCraft assets/locales/ko.json@080669c39 render.pick_face	medium	partial catalog
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	ko	설정	SolidCraft assets/locales/ko.json@080669c39 ui.workspace_manufacture_description	medium	partial catalog
+4	stock	the raw block, bar or plate that the part is cut from	ko	소재	SolidCraft assets/locales/ko.json@080669c39 STOCK	medium	partial catalog
+5	body	one solid or surface object in a design (also the body of a tool holder)	ko	바디	SolidCraft assets/locales/ko.json@080669c39 render.pick_body	medium	partial catalog
+7	sheet	one page of an engineering drawing, or sheet metal stock	ko	시트	SolidCraft assets/locales/ko.json@080669c39 ui.drawing_panel.sheet	medium	partial catalog; catalog varies; also: 판 (15) / 판재 (7)
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	ko	오프셋	SolidCraft assets/locales/ko.json@080669c39 ui.offset	medium	partial catalog; catalog varies; also: 간격 (2) / 간격띄우기 (1)
+13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	ko	끼워맞춤	SolidCraft assets/locales/ko.json@080669c39 ui.clearance_fit	medium	partial catalog; catalog varies; also: 스냅핏 (5)
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	ko	도면	SolidCraft assets/locales/ko.json@080669c39 ui.drawing	medium	partial catalog
+17	chain	connected sequence of edges or curves picked as one path	ko	체인	SolidCraft assets/locales/ko.json@080669c39 ui.chain	medium	partial catalog; catalog varies; also: 연쇄 (4) / 이어진 (3) / 연속 (2)
+19	joint	relation that places components and allows motion between them; also a weld joint	ko	관절	SolidCraft assets/locales/ko.json@080669c39 cmd.joint_create	medium	partial catalog; catalog varies; also: 조인트 (3) / 이음 (4)
+20	round	convex fillet on an outside edge; also round (circular) as an adjective	ko	둥글기	SolidCraft assets/locales/ko.json@080669c39 shaft_spline.root_round	medium	partial catalog; catalog varies; also: 라운드 (6) / 둥글리기 (2)
+22	orbit	view: turn the camera around the model; EDM: sideways orbiting of the electrode	ko	회전	SolidCraft assets/locales/ko.json@080669c39 navbar.orbit	medium	partial catalog; catalog varies; also: 궤도 (14)
+27	bar	turning: long round or hex stock fed through a lathe (also UI: toolbar)	ko	환봉	SolidCraft assets/locales/ko.json@080669c39 Round Bar	medium	partial catalog; one message; catalog varies; also: 평강 (1)
+30	construction	helper geometry not used to build the part (construction line, plane, axis)	ko	구성	SolidCraft assets/locales/ko.json@080669c39 ui.browser_search_construction	medium	partial catalog; catalog varies; also: 보조 (26) / 생성 (2)
+31	pitch	distance between neighbouring thread crests or teeth	ko	피치	SolidCraft assets/locales/ko.json@080669c39 parts.dimension.pitch	medium	partial catalog
+35	draft	small taper given to walls so a moulded or cast part releases from the mould	ko	구배	SolidCraft assets/locales/ko.json@080669c39 ui.heading_draft	medium	partial catalog; catalog varies; also: 블록각 (1)
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	ko	구멍	SolidCraft assets/locales/ko.json@080669c39 shaft_spline.pick_bore	medium	partial catalog; catalog varies; also: 내경 (1) / 보어 (1)
+44	pocket	closed recess cut down into a face; also the operation that clears it	ko	포켓	SolidCraft assets/locales/ko.json@080669c39 sheet.dxf_profile.role.pockets	medium	partial catalog
+45	roll	rolling the tool around a corner; also roll rotation of the view or a ball	ko	롤	SolidCraft assets/locales/ko.json@080669c39 ui.view_angles_roll	medium	partial catalog
+46	spline	smooth curve through control points; also a toothed shaft	ko	스플라인	SolidCraft assets/locales/ko.json@080669c39 ui.spline	medium	partial catalog
+47	taper	conical shape or spindle/holder cone; in wire EDM, the tilt of the wire	ko	테이퍼	SolidCraft assets/locales/ko.json@080669c39 ui.taper_angle	medium	partial catalog
+50	square	at 90 degrees; to make square	ko	직각	SolidCraft assets/locales/ko.json@080669c39 thread.end_square	medium	partial catalog; catalog varies; also: 수직 (8)
+51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	ko	보스	SolidCraft assets/locales/ko.json@080669c39 cmd.plastic_boss	medium	partial catalog
+53	mate	constraint between two parts in an assembly	ko	메이트	SolidCraft assets/locales/ko.json@080669c39 constrain.rule_mate	medium	partial catalog
+55	flank	side surface of a cutting edge or tooth	ko	이면	SolidCraft assets/locales/ko.json@080669c39 shaft_spline.flank_angle	medium	partial catalog
+57	shell	feature that hollows a solid, leaving walls of a set thickness	ko	쉘	SolidCraft assets/locales/ko.json@080669c39 ui.shell	medium	partial catalog
+58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	ko	플랜지	SolidCraft assets/locales/ko.json@080669c39 cmd.sheet_flange	medium	partial catalog
+66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	ko	필렛	SolidCraft assets/locales/ko.json@080669c39 ui.fillet	medium	partial catalog
+68	datum	reference feature or point that dimensions are measured from	ko	기준	SolidCraft assets/locales/ko.json@080669c39 Datum	medium	partial catalog; catalog varies; also: 데이텀 (1)
+69	gauge	measuring tool or fixed size check	ko	게이지	SolidCraft assets/locales/ko.json@080669c39 sheet.library.series_gauge	medium	partial catalog
+72	tap	tool that cuts an internal thread in a drilled hole	ko	탭	SolidCraft assets/locales/ko.json@080669c39 ui.hole_tap_type	medium	partial catalog
+79	relief	clearance behind a cutting edge; also a recess	ko	릴리프	SolidCraft assets/locales/ko.json@080669c39 Relief Depth	medium	partial catalog; catalog varies; also: 여유 (1) / 도피 홈 (1)
+83	part	one finished piece, modelled or machined	ko	부품	SolidCraft assets/locales/ko.json@080669c39 navbar.selection.parts	medium	partial catalog; catalog varies; also: 파트 (1)
+84	frame member	one structural profile in a weldment frame	ko	프레임 부재	SolidCraft assets/locales/ko.json@080669c39 cmd.frame_member	medium	partial catalog
+86	view	one projection of the part on a drawing	ko	뷰	SolidCraft assets/locales/ko.json@080669c39 ui.drawing_panel.view	medium	partial catalog; catalog varies; also: 보기 (5)
+88	sketch	2D drawing on a plane that features are built from	ko	스케치	SolidCraft assets/locales/ko.json@080669c39 ui.sketch	medium	partial catalog
+89	axis	straight reference line, or a machine axis	ko	축	SolidCraft assets/locales/ko.json@080669c39 ui.axis	medium	partial catalog
+93	profile	outline of a part or the operation that cuts along that outline	ko	프로파일	SolidCraft assets/locales/ko.json@080669c39 ui.profile	medium	partial catalog; catalog varies; also: 윤곽 (8)
+94	cut	one cutting action or the material removed by it	ko	절단	SolidCraft assets/locales/ko.json@080669c39 sheet.dxf_profile.role.cut_text	medium	partial catalog; catalog varies; also: 잘라내기 (13) / 깎기 (9) / 자르기 (6)
+98	plane	flat infinite reference surface	ko	평면	SolidCraft assets/locales/ko.json@080669c39 ui.plane	medium	partial catalog
+99	surface	zero-thickness face geometry	ko	서피스	SolidCraft assets/locales/ko.json@080669c39 ui.heading_surface	medium	partial catalog; catalog varies; also: 곡면 (38) / 표면 (10)
+106	origin	zero point of a coordinate system	ko	원점	SolidCraft assets/locales/ko.json@080669c39 ui.origin	medium	partial catalog
+107	balloon	circled item number pointing to a part	ko	항목 번호 기호	SolidCraft assets/locales/ko.json@080669c39 Balloon	medium	partial catalog; catalog varies; also: 풍선 (2) / 벌룬 (1)
+110	rib	thin wall added to stiffen a part	ko	리브	SolidCraft assets/locales/ko.json@080669c39 cmd.solid_rib	medium	partial catalog
+114	material	workpiece material (steel, aluminium)	ko	재질	SolidCraft assets/locales/ko.json@080669c39 ui.design_properties.material	medium	partial catalog; catalog varies; also: 재료 (16)
+115	feature	one modelling step (extrude, hole, fillet)	ko	피처	SolidCraft assets/locales/ko.json@080669c39 search.feature	medium	partial catalog; catalog varies; also: 특성 (1)
+116	component	one part or subassembly placed in an assembly	ko	구성 요소	SolidCraft assets/locales/ko.json@080669c39 render.pick_component	medium	partial catalog; catalog varies; also: 컴포넌트 (3)
+117	through	going all the way through the part	ko	관통	SolidCraft assets/locales/ko.json@080669c39 ui.cell_grid.through_all	medium	partial catalog
+121	flat pattern	unfolded flat shape of a sheet metal part	ko	전개도	SolidCraft assets/locales/ko.json@080669c39 cmd.drawing.view.flat_pattern	medium	partial catalog; catalog varies; also: 플랫 패턴 (4)
+123	loft	solid blending through several profiles	ko	로프트	SolidCraft assets/locales/ko.json@080669c39 ui.loft	medium	partial catalog
+126	title block	box on a drawing with part name, scale, author	ko	표제란	SolidCraft assets/locales/ko.json@080669c39 ui.drawing_panel.title_block	medium	partial catalog
+130	wall	side surface of a part, pocket or boss	ko	벽	SolidCraft assets/locales/ko.json@080669c39 Wall	medium	partial catalog
+131	plate	flat stock or a flat part	ko	판	SolidCraft assets/locales/ko.json@080669c39 ui.tab_slot.tab_plates	medium	partial catalog; catalog varies; also: 플레이트 (11) / 평판 (2)
+132	slot	narrow straight or curved groove as wide as (or a little wider than) the tool	ko	슬롯	SolidCraft assets/locales/ko.json@080669c39 ui.slot	medium	partial catalog
+133	boundary	limit curve that restricts where a toolpath cuts	ko	경계	SolidCraft assets/locales/ko.json@080669c39 Boundary	medium	partial catalog; catalog varies; also: 바운더리 (1)
+137	rack	straight toothed bar meshing with a pinion	ko	랙	SolidCraft assets/locales/ko.json@080669c39 coupling.rack	medium	partial catalog
+138	dimension	measured size shown on a drawing	ko	치수	SolidCraft assets/locales/ko.json@080669c39 ui.dimension	medium	partial catalog
+139	section	cut through a part shown on a drawing	ko	단면	SolidCraft assets/locales/ko.json@080669c39 Section	medium	partial catalog
+140	thread	helical ridge of a screw or the cut that makes it	ko	나사산	SolidCraft assets/locales/ko.json@080669c39 ui.thread	medium	partial catalog; catalog varies; also: 나사 (5)
+141	outline	outer boundary curve of a shape	ko	윤곽	SolidCraft assets/locales/ko.json@080669c39 ui.gusset.profile	medium	partial catalog; catalog varies; also: 외곽선 (1)
+145	hatch	pattern of lines filling a cut area	ko	해칭	SolidCraft assets/locales/ko.json@080669c39 ui.hatch	medium	partial catalog
+151	solid	closed volume body	ko	솔리드	SolidCraft assets/locales/ko.json@080669c39 forms.diagnostics.solid	medium	partial catalog
+153	mesh	surface made of triangles (STL)	ko	메시	SolidCraft assets/locales/ko.json@080669c39 Mesh	medium	partial catalog; catalog varies; also: 메쉬 (7)
+156	pattern	copies of a feature placed in a row or circle	ko	패턴	SolidCraft assets/locales/ko.json@080669c39 Pattern	medium	partial catalog
+158	chamfer	small angled cut that replaces a sharp edge	ko	모따기	SolidCraft assets/locales/ko.json@080669c39 ui.chamfer	medium	partial catalog
+159	weld	joint made by fusing metal, or weldment features	ko	용접	SolidCraft assets/locales/ko.json@080669c39 ui.weld.title	medium	partial catalog
+160	drill	tool, or operation, that makes a round hole by plunging along its axis	ko	드릴	SolidCraft assets/locales/ko.json@080669c39 ui.drill_point	medium	partial catalog
+161	tangent	touching smoothly without a corner	ko	접선	SolidCraft assets/locales/ko.json@080669c39 ui.tangent	medium	partial catalog
+164	zero	reference point the program measures from	ko	원점	SolidCraft assets/locales/ko.json@080669c39 dxf.zero	medium	partial catalog; one message
+168	bend	curved fold in sheet metal	ko	벤딩	SolidCraft assets/locales/ko.json@080669c39 Bends	medium	partial catalog; catalog varies; also: 굽힘 (12)
+169	toolpath	the computed path the tool centre or tip follows	ko	툴패스	SolidCraft assets/locales/ko.json@080669c39 ui.workspace_manufacture_description	medium	partial catalog; one message
+172	assembly	design made of several placed parts	ko	어셈블리	SolidCraft assets/locales/ko.json@080669c39 prefs.assemblies	medium	partial catalog; catalog varies; also: 조립품 (1)
+175	scale	ratio of drawing size to real size	ko	축척	SolidCraft assets/locales/ko.json@080669c39 help.drawing.print	medium	partial catalog
+178	constraint	rule that fixes a sketch relation (parallel, tangent, equal)	ko	구속	SolidCraft assets/locales/ko.json@080669c39 cmd.assembly_constraint_edit	medium	partial catalog
+181	projection	method of placing views (first or third angle)	ko	투상법	SolidCraft assets/locales/ko.json@080669c39 ui.projection_of_new_drawings	medium	partial catalog; one message
+192	tolerance	allowed deviation of the computed path or of a dimension	ko	공차	SolidCraft assets/locales/ko.json@080669c39 Tolerance	medium	partial catalog; catalog varies; also: 허용 오차 (9)
+193	sweep	move a profile along a path to make a solid	ko	스윕	SolidCraft assets/locales/ko.json@080669c39 ui.sweep	medium	partial catalog
+194	extrude	sweep a sketch profile straight to make a solid	ko	돌출	SolidCraft assets/locales/ko.json@080669c39 ui.extrude	medium	partial catalog
+196	teeth	cutting edges of a tool, or the teeth of a gear	ko	이	SolidCraft assets/locales/ko.json@080669c39 shaft_spline.show_teeth	medium	partial catalog; catalog varies; also: 톱니 (2)
+197	hub	central boss of a wheel or gear mounted on a shaft	ko	허브	SolidCraft assets/locales/ko.json@080669c39 shaft_spline.hub	medium	partial catalog
+198	shaft	rotating cylindrical machine element	ko	축	SolidCraft assets/locales/ko.json@080669c39 shaft_spline.make_shaft	medium	partial catalog; catalog varies; also: 샤프트 (1)
+200	trim	cut curves or surfaces back to an intersection	ko	트림	SolidCraft assets/locales/ko.json@080669c39 ui.trim	medium	partial catalog; catalog varies; also: 자르기 (13)
+201	chord	straight segment approximating an arc	ko	현	SolidCraft assets/locales/ko.json@080669c39 Chord length	medium	partial catalog
+202	construction line	helper line not used to build geometry	ko	보조 직선	SolidCraft assets/locales/ko.json@080669c39 cmd.sketch.construction_line	medium	partial catalog; catalog varies; also: 구성선 (3) / 보조선 (1)
+204	sheet metal	parts made by bending flat sheet	ko	판금	SolidCraft assets/locales/ko.json@080669c39 ui.tab_sheet_metal	medium	partial catalog
+205	groove	narrow recess cut around or into a part	ko	홈	SolidCraft assets/locales/ko.json@080669c39 Groove	medium	partial catalog
+206	split	cut one body or face into two	ko	분할	SolidCraft assets/locales/ko.json@080669c39 ui.split_body	medium	partial catalog
+207	collision	the tool, holder or machine hitting the part, clamps or itself	ko	충돌	SolidCraft assets/locales/ko.json@080669c39 Collisions	medium	partial catalog
+208	tooth	cutting edge of a multi-edge tool; also gear tooth	ko	이	SolidCraft assets/locales/ko.json@080669c39 shaft_spline.tooth_width	medium	partial catalog; catalog varies; also: 치형 (1)
+212	dogbone	small round relief cut into inside corners so square parts fit	ko	도그본	SolidCraft assets/locales/ko.json@080669c39 cmd.solid_dogbone	medium	partial catalog
+213	gusset	triangular stiffening plate in a corner	ko	보강판	SolidCraft assets/locales/ko.json@080669c39 cmd.frame.gusset	medium	partial catalog
+214	leader	line from a note to the feature it describes	ko	지시선	SolidCraft assets/locales/ko.json@080669c39 Leader	medium	partial catalog
+219	shop	machine shop	ko	작업장	SolidCraft assets/locales/ko.json@080669c39 sheet.dxf_profile.hint	medium	partial catalog; one message; catalog varies; also: 가공업체 (1)
+225	weldment	frame or structure made of welded members	ko	용접 구조물	SolidCraft assets/locales/ko.json@080669c39 ui.tab_weldments	medium	partial catalog
+227	workshop	the machine shop	ko	작업장	SolidCraft assets/locales/ko.json@080669c39 help.sheet.manage_rules	medium	partial catalog
+228	dowel	precision pin for locating parts	ko	맞춤핀	SolidCraft assets/locales/ko.json@080669c39 help.parts.library	medium	partial catalog; one message; catalog varies; also: 평행 핀 (1)
+230	centerline	chain line marking an axis of symmetry	ko	중심선	SolidCraft assets/locales/ko.json@080669c39 ui.centerline	medium	partial catalog
+239	constrain	add a fixed relation to sketch geometry	ko	구속	SolidCraft assets/locales/ko.json@080669c39 cmd.assembly_constraint_create	medium	partial catalog
+242	pipe	tubular routed body	ko	파이프	SolidCraft assets/locales/ko.json@080669c39 ui.pipe	medium	partial catalog
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	ko	카운터보어	SolidCraft assets/locales/ko.json@080669c39 ui.counterbore	medium	partial catalog
+253	silhouette	outline of the part seen from the tool axis	ko	실루엣	SolidCraft assets/locales/ko.json@080669c39 cmd.inspect_silhouette	medium	partial catalog
+255	center mark	cross marking the centre of a circle on a drawing	ko	중심 마크	SolidCraft assets/locales/ko.json@080669c39 cmd.drawing.center_mark.add	medium	partial catalog; catalog varies; also: 중심 표시 (2)
+256	corner relief	extra material removed at inside corners for clearance	ko	모서리 릴리프	SolidCraft assets/locales/ko.json@080669c39 Corner Relief	medium	partial catalog; catalog varies; also: 모서리 여유 (1)
+258	revolve	turn a sketch profile around an axis to make a solid	ko	회전	SolidCraft assets/locales/ko.json@080669c39 ui.revolve	medium	partial catalog
+259	spiral	path winding out from or into a centre	ko	나선	SolidCraft assets/locales/ko.json@080669c39 help.sketch.equation_curve	medium	partial catalog; one message
+262	callout	note with a symbol or value pointing to a feature	ko	주석	SolidCraft assets/locales/ko.json@080669c39 cmd.drawing_hole_callout	medium	partial catalog
+264	cosmetic thread	thread shown only in drawings, not modelled	ko	표시용 나사산	SolidCraft assets/locales/ko.json@080669c39 help.solid.thread	medium	partial catalog; one message
+273	pitch circle	reference circle of a gear where teeth mesh	ko	피치원	SolidCraft assets/locales/ko.json@080669c39 measure.spacing_pcd	medium	partial catalog
+276	fully constrained	sketch whose geometry has no freedom left	ko	완전 구속	SolidCraft assets/locales/ko.json@080669c39 ui.fully_constrained	medium	partial catalog
+281	engrave	cutting shallow text or lines with a pointed tool	ko	각인	SolidCraft assets/locales/ko.json@080669c39 Engrave Faces	medium	partial catalog; one message
+283	minor diameter	smallest diameter of a thread	ko	골지름	SolidCraft assets/locales/ko.json@080669c39 thread.drill_range	medium	partial catalog; catalog varies; also: 작은지름 (1)
+285	roughness	measure of fine surface texture (Ra)	ko	거칠기	SolidCraft assets/locales/ko.json@080669c39 appearance.roughness	medium	partial catalog
+292	pinion	the smaller gear of a pair	ko	피니언	SolidCraft assets/locales/ko.json@080669c39 coupling.pinion	medium	partial catalog
+293	section view	view of the part cut by a plane	ko	단면 보기	SolidCraft assets/locales/ko.json@080669c39 ui.section_view	medium	partial catalog; catalog varies; also: 단면 뷰 (2)
+294	unfold	lay a bent sheet metal part flat	ko	펼치기	SolidCraft assets/locales/ko.json@080669c39 cmd.sheet_unfold	medium	partial catalog; catalog varies; also: 전개 (1)
+296	bend radius	inside radius of a sheet metal bend	ko	벤딩 반지름	SolidCraft assets/locales/ko.json@080669c39 Bend Radius	medium	partial catalog; catalog varies; also: 굽힘 반경 (2)
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	ko	카운터싱크	SolidCraft assets/locales/ko.json@080669c39 ui.countersink	medium	partial catalog

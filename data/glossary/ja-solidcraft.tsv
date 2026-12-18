@@ -1,0 +1,118 @@
+# provenance: shop-term glossary (CamCraftLabs#593), ja terms as used in the SolidCraft catalog assets/locales/ja.json at upstream/main 080669c39, read for the shop sense; native term and message id only, no message text copied.
+rank	term	meaning	language	native_term	source	confidence	note
+1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	ja	工具	SolidCraft assets/locales/ja.json@080669c39 ui.details_direction	medium	catalog varies; also: ツール (1)
+2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	ja	面	SolidCraft assets/locales/ja.json@080669c39 Face	high	
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	ja	セットアップ	SolidCraft assets/locales/ja.json@080669c39 ui.workspace_manufacture_description	high	
+4	stock	the raw block, bar or plate that the part is cut from	ja	ストック	SolidCraft assets/locales/ja.json@080669c39 STOCK	medium	one message; catalog varies; also: 素材 (1)
+5	body	one solid or surface object in a design (also the body of a tool holder)	ja	ボディ	SolidCraft assets/locales/ja.json@080669c39 Body	medium	catalog varies; also: 立体 (12)
+7	sheet	one page of an engineering drawing, or sheet metal stock	ja	シート	SolidCraft assets/locales/ja.json@080669c39 Sheet	medium	catalog varies; also: 板 (30) / 板金 (8) / 用紙 (6)
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	ja	オフセット	SolidCraft assets/locales/ja.json@080669c39 constrain.offset	high	
+13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	ja	はめあい	SolidCraft assets/locales/ja.json@080669c39 shaft_spline.fit	high	
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	ja	図面	SolidCraft assets/locales/ja.json@080669c39 ui.drawing	high	
+17	chain	connected sequence of edges or curves picked as one path	ja	チェーン	SolidCraft assets/locales/ja.json@080669c39 cmd.sketch_chain	medium	catalog varies; also: 連なり (5) / 連続 (4) / 点列 (2)
+19	joint	relation that places components and allows motion between them; also a weld joint	ja	ジョイント	SolidCraft assets/locales/ja.json@080669c39 JOINT	medium	catalog varies; also: 継手 (4) / 接合 (3)
+20	round	convex fillet on an outside edge; also round (circular) as an adjective	ja	丸め	SolidCraft assets/locales/ja.json@080669c39 Round	medium	catalog varies; also: 丸み (10)
+22	orbit	view: turn the camera around the model; EDM: sideways orbiting of the electrode	ja	回転	SolidCraft assets/locales/ja.json@080669c39 ui.orbit	medium	catalog varies; also: オービット (14)
+30	construction	helper geometry not used to build the part (construction line, plane, axis)	ja	構築	SolidCraft assets/locales/ja.json@080669c39 ui.show_construction_geometries	medium	catalog varies; also: 補助 (28) / コンストラクション (8) / 作業 (3)
+31	pitch	distance between neighbouring thread crests or teeth	ja	ピッチ	SolidCraft assets/locales/ja.json@080669c39 use a positive nominal diameter and a pitch smaller than it	high	
+35	draft	small taper given to walls so a moulded or cast part releases from the mould	ja	勾配	SolidCraft assets/locales/ja.json@080669c39 ui.heading_draft	high	
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	ja	穴	SolidCraft assets/locales/ja.json@080669c39 shaft_spline.pick_bore	medium	catalog varies; also: 内径 (1)
+44	pocket	closed recess cut down into a face; also the operation that clears it	ja	ポケット	SolidCraft assets/locales/ja.json@080669c39 sheet.dxf_profile.role.pockets	high	
+45	roll	rolling the tool around a corner; also roll rotation of the view or a ball	ja	ロール	SolidCraft assets/locales/ja.json@080669c39 camera.shot_roll	medium	catalog varies; also: 転がり (3)
+46	spline	smooth curve through control points; also a toothed shaft	ja	スプライン	SolidCraft assets/locales/ja.json@080669c39 ui.spline	high	
+47	taper	conical shape or spindle/holder cone; in wire EDM, the tilt of the wire	ja	テーパ	SolidCraft assets/locales/ja.json@080669c39 ui.taper_angle	medium	catalog varies; also: テーパー (3)
+50	square	at 90 degrees; to make square	ja	直角	SolidCraft assets/locales/ja.json@080669c39 thread.end_square	medium	catalog varies; also: 垂直 (7)
+51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	ja	ボス	SolidCraft assets/locales/ja.json@080669c39 cmd.plastic_boss	medium	catalog varies; also: 突起 (3)
+53	mate	constraint between two parts in an assembly	ja	合致	SolidCraft assets/locales/ja.json@080669c39 constrain.rule_mate	high	
+55	flank	side surface of a cutting edge or tooth	ja	歯面	SolidCraft assets/locales/ja.json@080669c39 shaft_spline.flank_angle	high	
+57	shell	feature that hollows a solid, leaving walls of a set thickness	ja	シェル	SolidCraft assets/locales/ja.json@080669c39 ui.heading_shell	high	
+58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	ja	フランジ	SolidCraft assets/locales/ja.json@080669c39 FLANGE	high	
+61	blank	pre-cut piece of stock ready for machining	ja	ブランク	SolidCraft assets/locales/ja.json@080669c39 help.sheet.flat_pattern	medium	one message
+66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	ja	フィレット	SolidCraft assets/locales/ja.json@080669c39 ui.fillet	high	
+68	datum	reference feature or point that dimensions are measured from	ja	基準	SolidCraft assets/locales/ja.json@080669c39 cmd.sketch_auto_constrain_from_datum	medium	catalog varies; also: データム (2)
+72	tap	tool that cuts an internal thread in a drilled hole	ja	タップ	SolidCraft assets/locales/ja.json@080669c39 Tap drill diameter	high	
+79	relief	clearance behind a cutting edge; also a recess	ja	リリーフ	SolidCraft assets/locales/ja.json@080669c39 Relief Depth	medium	catalog varies; also: 逃げ (3)
+83	part	one finished piece, modelled or machined	ja	部品	SolidCraft assets/locales/ja.json@080669c39 Parts	medium	catalog varies; also: パーツ (47)
+84	frame member	one structural profile in a weldment frame	ja	フレーム部材	SolidCraft assets/locales/ja.json@080669c39 FRAME MEMBER	medium	catalog varies; also: フレームメンバー (4)
+86	view	one projection of the part on a drawing	ja	ビュー	SolidCraft assets/locales/ja.json@080669c39 ui.drawing_panel.view	medium	catalog varies; also: 図 (6)
+88	sketch	2D drawing on a plane that features are built from	ja	スケッチ	SolidCraft assets/locales/ja.json@080669c39 Sketch	high	
+89	axis	straight reference line, or a machine axis	ja	軸	SolidCraft assets/locales/ja.json@080669c39 cmd.construct.axis	high	
+93	profile	outline of a part or the operation that cuts along that outline	ja	プロファイル	SolidCraft assets/locales/ja.json@080669c39 Profile / Edges	medium	catalog varies; also: 輪郭 (16) / 形材 (4)
+94	cut	one cutting action or the material removed by it	ja	切り取り	SolidCraft assets/locales/ja.json@080669c39 ui.cut	medium	catalog varies; also: 切断 (8) / 切り込み (8) / 切り抜き (5) / カット (4)
+98	plane	flat infinite reference surface	ja	平面	SolidCraft assets/locales/ja.json@080669c39 cmd.construct.plane	high	
+99	surface	zero-thickness face geometry	ja	サーフェス	SolidCraft assets/locales/ja.json@080669c39 Surface	high	
+106	origin	zero point of a coordinate system	ja	原点	SolidCraft assets/locales/ja.json@080669c39 render.appearance_editor.origin	high	
+107	balloon	circled item number pointing to a part	ja	バルーン	SolidCraft assets/locales/ja.json@080669c39 Balloon	high	
+110	rib	thin wall added to stiffen a part	ja	リブ	SolidCraft assets/locales/ja.json@080669c39 cmd.solid_rib	high	
+114	material	workpiece material (steel, aluminium)	ja	材料	SolidCraft assets/locales/ja.json@080669c39 Material	medium	catalog varies; also: マテリアル (28) / 材質 (4)
+115	feature	one modelling step (extrude, hole, fillet)	ja	フィーチャー	SolidCraft assets/locales/ja.json@080669c39 Feature	medium	catalog varies; also: フィーチャ (16)
+116	component	one part or subassembly placed in an assembly	ja	コンポーネント	SolidCraft assets/locales/ja.json@080669c39 render.pick_component	high	
+117	through	going all the way through the part	ja	貫通	SolidCraft assets/locales/ja.json@080669c39 ui.cell_grid.through_all	high	
+121	flat pattern	unfolded flat shape of a sheet metal part	ja	展開図	SolidCraft assets/locales/ja.json@080669c39 FLAT PATTERN	medium	catalog varies; also: フラットパターン (1)
+123	loft	solid blending through several profiles	ja	ロフト	SolidCraft assets/locales/ja.json@080669c39 ui.heading_loft	high	
+126	title block	box on a drawing with part name, scale, author	ja	表題欄	SolidCraft assets/locales/ja.json@080669c39 Title block	high	
+130	wall	side surface of a part, pocket or boss	ja	壁	SolidCraft assets/locales/ja.json@080669c39 constrain.center_wall_1	medium	catalog varies; also: 肉厚 (5)
+131	plate	flat stock or a flat part	ja	プレート	SolidCraft assets/locales/ja.json@080669c39 ui.plate.ribbon_label	medium	catalog varies; also: 板 (18)
+132	slot	narrow straight or curved groove as wide as (or a little wider than) the tool	ja	スロット	SolidCraft assets/locales/ja.json@080669c39 ui.slot	medium	catalog varies; also: 長穴 (1)
+137	rack	straight toothed bar meshing with a pinion	ja	ラック	SolidCraft assets/locales/ja.json@080669c39 coupling.rack	high	
+138	dimension	measured size shown on a drawing	ja	寸法	SolidCraft assets/locales/ja.json@080669c39 parameters.redesign.dimension	high	
+139	section	cut through a part shown on a drawing	ja	断面	SolidCraft assets/locales/ja.json@080669c39 SECTION	medium	catalog varies; also: セクション (8)
+140	thread	helical ridge of a screw or the cut that makes it	ja	ねじ	SolidCraft assets/locales/ja.json@080669c39 ui.hardware_thread	high	
+141	outline	outer boundary curve of a shape	ja	輪郭	SolidCraft assets/locales/ja.json@080669c39 Outline	medium	catalog varies; also: 外形 (12) / アウトライン (1)
+145	hatch	pattern of lines filling a cut area	ja	ハッチング	SolidCraft assets/locales/ja.json@080669c39 cmd.drawing.hatch	high	
+151	solid	closed volume body	ja	ソリッド	SolidCraft assets/locales/ja.json@080669c39 forms.diagnostics.solid	medium	catalog varies; also: 立体 (5)
+153	mesh	surface made of triangles (STL)	ja	メッシュ	SolidCraft assets/locales/ja.json@080669c39 Mesh	high	
+156	pattern	copies of a feature placed in a row or circle	ja	パターン	SolidCraft assets/locales/ja.json@080669c39 Pattern	medium	catalog varies; also: 配置 (3)
+158	chamfer	small angled cut that replaces a sharp edge	ja	面取り	SolidCraft assets/locales/ja.json@080669c39 ui.chamfer	high	
+159	weld	joint made by fusing metal, or weldment features	ja	溶接	SolidCraft assets/locales/ja.json@080669c39 cmd.drawing.weld	high	
+160	drill	tool, or operation, that makes a round hole by plunging along its axis	ja	ドリル	SolidCraft assets/locales/ja.json@080669c39 ui.drill_point	medium	catalog varies; also: 下穴 (1)
+161	tangent	touching smoothly without a corner	ja	接線	SolidCraft assets/locales/ja.json@080669c39 constrain.rule_tangent	medium	catalog varies; also: 正接 (13) / 接する (7)
+164	zero	reference point the program measures from	ja	ゼロ点	SolidCraft assets/locales/ja.json@080669c39 dxf.zero	medium	one message
+167	limits	maximum travel of the machine axes	ja	制限	SolidCraft assets/locales/ja.json@080669c39 cmd.joint_limits	high	
+168	bend	curved fold in sheet metal	ja	曲げ	SolidCraft assets/locales/ja.json@080669c39 Bend	high	
+169	toolpath	the computed path the tool centre or tip follows	ja	ツールパス	SolidCraft assets/locales/ja.json@080669c39 ui.workspace_manufacture_description	medium	one message
+172	assembly	design made of several placed parts	ja	アセンブリ	SolidCraft assets/locales/ja.json@080669c39 ASSEMBLY	high	
+175	scale	ratio of drawing size to real size	ja	尺度	SolidCraft assets/locales/ja.json@080669c39 help.drawing.view.detail	medium	catalog varies; also: 縮尺 (1)
+178	constraint	rule that fixes a sketch relation (parallel, tangent, equal)	ja	拘束	SolidCraft assets/locales/ja.json@080669c39 ui.combine_placement_add	high	
+181	projection	method of placing views (first or third angle)	ja	投影法	SolidCraft assets/locales/ja.json@080669c39 ui.projection_of_new_drawings	high	
+192	tolerance	allowed deviation of the computed path or of a dimension	ja	許容差	SolidCraft assets/locales/ja.json@080669c39 browser.trace_tolerance	medium	catalog varies; also: 公差 (4) / 許容誤差 (3)
+193	sweep	move a profile along a path to make a solid	ja	スイープ	SolidCraft assets/locales/ja.json@080669c39 ui.heading_sweep	high	
+194	extrude	sweep a sketch profile straight to make a solid	ja	押し出し	SolidCraft assets/locales/ja.json@080669c39 ui.extrude	high	
+196	teeth	cutting edges of a tool, or the teeth of a gear	ja	歯	SolidCraft assets/locales/ja.json@080669c39 shaft_spline.show_teeth	high	
+197	hub	central boss of a wheel or gear mounted on a shaft	ja	ハブ	SolidCraft assets/locales/ja.json@080669c39 shaft_spline.hub	high	
+198	shaft	rotating cylindrical machine element	ja	軸	SolidCraft assets/locales/ja.json@080669c39 shaft_spline.make_shaft	medium	catalog varies; also: シャフト (1)
+200	trim	cut curves or surfaces back to an intersection	ja	トリム	SolidCraft assets/locales/ja.json@080669c39 TRIM	high	
+201	chord	straight segment approximating an arc	ja	弦長	SolidCraft assets/locales/ja.json@080669c39 Chord length	high	
+202	construction line	helper line not used to build geometry	ja	補助直線	SolidCraft assets/locales/ja.json@080669c39 cmd.sketch.construction_line	medium	catalog varies; also: 補助線 (3)
+204	sheet metal	parts made by bending flat sheet	ja	板金	SolidCraft assets/locales/ja.json@080669c39 Sheet Metal	high	
+205	groove	narrow recess cut around or into a part	ja	溝	SolidCraft assets/locales/ja.json@080669c39 GROOVE	high	
+206	split	cut one body or face into two	ja	分割	SolidCraft assets/locales/ja.json@080669c39 SPLIT FACE	high	
+207	collision	the tool, holder or machine hitting the part, clamps or itself	ja	衝突	SolidCraft assets/locales/ja.json@080669c39 Collisions	medium	catalog varies; also: 干渉 (1)
+208	tooth	cutting edge of a multi-edge tool; also gear tooth	ja	歯	SolidCraft assets/locales/ja.json@080669c39 shaft_spline.form_wide_tooth	high	
+212	dogbone	small round relief cut into inside corners so square parts fit	ja	ドッグボーン	SolidCraft assets/locales/ja.json@080669c39 cmd.solid_dogbone	high	
+213	gusset	triangular stiffening plate in a corner	ja	ガセット	SolidCraft assets/locales/ja.json@080669c39 cmd.frame.gusset	high	
+214	leader	line from a note to the feature it describes	ja	引出線	SolidCraft assets/locales/ja.json@080669c39 Leader	high	
+219	shop	machine shop	ja	工場	SolidCraft assets/locales/ja.json@080669c39 sheet.dxf_profile.hint	medium	one message; catalog varies; also: 加工先 (1)
+225	weldment	frame or structure made of welded members	ja	溶接構造	SolidCraft assets/locales/ja.json@080669c39 ui.heading_weldments	high	
+228	dowel	precision pin for locating parts	ja	ダウエル	SolidCraft assets/locales/ja.json@080669c39 help.parts.library	medium	one message; catalog varies; also: 平行ピン (1)
+230	centerline	chain line marking an axis of symmetry	ja	中心線	SolidCraft assets/locales/ja.json@080669c39 ui.centerline	high	
+242	pipe	tubular routed body	ja	パイプ	SolidCraft assets/locales/ja.json@080669c39 forms.prototype.pipe	high	
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	ja	座ぐり	SolidCraft assets/locales/ja.json@080669c39 ui.counterbore	high	
+253	silhouette	outline of the part seen from the tool axis	ja	シルエット	SolidCraft assets/locales/ja.json@080669c39 cmd.inspect_silhouette	high	
+255	center mark	cross marking the centre of a circle on a drawing	ja	中心マーク	SolidCraft assets/locales/ja.json@080669c39 Center Mark	high	
+256	corner relief	extra material removed at inside corners for clearance	ja	コーナーリリーフ	SolidCraft assets/locales/ja.json@080669c39 Corner Relief	medium	catalog varies; also: 隅の逃げ (1)
+258	revolve	turn a sketch profile around an axis to make a solid	ja	回転	SolidCraft assets/locales/ja.json@080669c39 ui.heading_revolve	high	
+259	spiral	path winding out from or into a centre	ja	らせん	SolidCraft assets/locales/ja.json@080669c39 help.sketch.equation_curve	medium	one message
+262	callout	note with a symbol or value pointing to a feature	ja	注記	SolidCraft assets/locales/ja.json@080669c39 Hole Callout	high	
+264	cosmetic thread	thread shown only in drawings, not modelled	ja	表示上のねじ	SolidCraft assets/locales/ja.json@080669c39 help.solid.thread	medium	one message
+273	pitch circle	reference circle of a gear where teeth mesh	ja	ピッチ円	SolidCraft assets/locales/ja.json@080669c39 measure.spacing_pcd	high	
+276	fully constrained	sketch whose geometry has no freedom left	ja	完全拘束	SolidCraft assets/locales/ja.json@080669c39 sketch.status_fully_constrained	high	
+281	engrave	cutting shallow text or lines with a pointed tool	ja	彫刻	SolidCraft assets/locales/ja.json@080669c39 Engrave Faces	medium	one message
+283	minor diameter	smallest diameter of a thread	ja	内径	SolidCraft assets/locales/ja.json@080669c39 thread.drill_range	medium	catalog varies; also: 小径 (1)
+285	roughness	measure of fine surface texture (Ra)	ja	粗さ	SolidCraft assets/locales/ja.json@080669c39 appearance.roughness	high	
+292	pinion	the smaller gear of a pair	ja	ピニオン	SolidCraft assets/locales/ja.json@080669c39 coupling.pinion	high	
+293	section view	view of the part cut by a plane	ja	断面表示	SolidCraft assets/locales/ja.json@080669c39 ui.section_view	medium	catalog varies; also: 断面ビュー (2)
+294	unfold	lay a bent sheet metal part flat	ja	展開	SolidCraft assets/locales/ja.json@080669c39 UNFOLD	high	
+296	bend radius	inside radius of a sheet metal bend	ja	曲げ半径	SolidCraft assets/locales/ja.json@080669c39 Bend Radius	high	
+298	corner radius	small radius ground on the corner of an end mill or insert	ja	コーナー半径	SolidCraft assets/locales/ja.json@080669c39 Corner radius	high	
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	ja	皿穴	SolidCraft assets/locales/ja.json@080669c39 ui.countersink	high	

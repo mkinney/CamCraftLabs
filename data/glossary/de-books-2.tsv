@@ -1,0 +1,180 @@
+# provenance: shop-term glossary (CamCraftLabs#593), book pass for de: native terms read in technical dictionaries, native shop books, machine manuals and the EU Machinery Regulation (ids in book-sources.tsv) for the shop sense; one native term and a page per row, no book text copied.
+rank	term	meaning	language	native_term	source	confidence	note
+151	solid	closed volume body	de	Volumenkörper	DE-JUNK-2022 p. 13	medium	confirms catalog
+152	contour	operation that follows a profile wall with the tool side	de	Kontur	DE-SCHOENHERR-2002 p. 83	medium	
+154	entry	how the tool enters the material	de	Eintauchen	DE-SCHOENHERR-2002 p. 263	medium	
+155	mill	milling machine, or to cut with a rotating cutter	de	Fräsmaschine	WFT-3-2004 p. 66	high	sense: milling machine
+155	mill	milling machine, or to cut with a rotating cutter	de	Fräsen	WFT-2-2004 p. 168	high	sense: to mill
+156	pattern	copies of a feature placed in a row or circle	de	Muster	DE-JUNK-2022 p. 106	medium	confirms catalog
+157	vise	machine vise: two jaws that clamp the work on the table	de	Maschinenschraubstock	DE-SCHOENHERR-2002 p. 185	medium	
+157	vise	machine vise: two jaws that clamp the work on the table	de	Maschinenschraubstock	DE-RATTAT-2020 PDF p. 29	medium	second book agrees
+158	chamfer	small angled cut that replaces a sharp edge	de	Anfasen	WFT-2-2004 p. 98	high	operation; catalog Fase
+158	chamfer	small angled cut that replaces a sharp edge	de	Fase	DE-SCHOENHERR-2002 p. 4	medium	confirms catalog
+159	weld	joint made by fusing metal, or weldment features	de	Schweißnaht	DE-FACHKUNDE-2014 p. 236	medium	confirms catalog; near termbase: Schweisse
+160	drill	tool, or operation, that makes a round hole by plunging along its axis	de	Bohrer	WFT-2-2004 p. 116	high	confirms termbase; confirms catalog
+160	drill	tool, or operation, that makes a round hole by plunging along its axis	de	Spiralbohrer	DE-SCHOENHERR-2002 p. 152	medium	
+161	tangent	touching smoothly without a corner	de	tangential	DE-SCHOENHERR-2002 p. 268	medium	confirms catalog
+162	spoilboard	sacrificial board on a router table that the tool may cut into	de	Opferplatte	DE-RATTAT-2020 PDF p. 30	medium	
+163	WCS	work coordinate system: the part zero used by the program	de	Werkstückkoordinatensystem	DE-KIEF-2013 p. 227	medium	
+163	WCS	work coordinate system: the part zero used by the program	de	Werkstückkoordinatensystem	DE-DIETRICH-2020 p. 438	medium	second book agrees
+164	zero	reference point the program measures from	de	Nullpunkt	DE-SCHOENHERR-2002 p. 81	medium	confirms catalog
+164	zero	reference point the program measures from	de	Nullpunkt	DE-RATTAT-2020 PDF p. 205	medium	
+165	tilt	tilting a rotary axis or the tool	de	Schwenken	DPE-IV-2020 p. 166	medium	rotation about a fixed axis (assembly sense)
+166	radial	across the cutter axis (radial depth, stepover)	de	radial	DE-SCHOENHERR-2002 p. 71	medium	radial infeed
+167	limits	maximum travel of the machine axes	de	Endschalter	DPE-I-2019 p. 44	high	limit switch; differs from catalog: Grenze
+167	limits	maximum travel of the machine axes	de	Endschalter	DE-FACHKUNDE-2014 p. 457	medium	
+168	bend	curved fold in sheet metal	de	Biegen	DPE-I-2019 p. 446	high	near catalog: Biegung
+168	bend	curved fold in sheet metal	de	Biegekante	DE-JUNK-2022 p. 160	medium	sheet metal bend line
+169	toolpath	the computed path the tool centre or tip follows	de	Werkzeugbahn	DE-FACHKUNDE-2014 p. 567	medium	confirms catalog
+169	toolpath	the computed path the tool centre or tip follows	de	Werkzeugbahn	DE-KIEF-2013 p. 279	medium	
+171	rotary	rotary axis or table that turns the work	de	Rundtisch	WFT-2-2004 p. 140	high	rotary table
+171	rotary	rotary axis or table that turns the work	de	Drehtisch	WFT-2-2004 p. 48	high	rotating table
+172	assembly	design made of several placed parts	de	Baugruppe	WFT-3-2004 p. 4	high	confirms catalog
+172	assembly	design made of several placed parts	de	Baugruppe	DE-JUNK-2022 p. 24	medium	confirms catalog
+173	op	short for operation	de	Arbeitsgang	DE-SCHOENHERR-2002 p. 305	medium	
+174	exit	how the tool leaves the material	de	Werkzeugaustritt	DE-SCHOENHERR-2002 p. 5	medium	
+175	scale	ratio of drawing size to real size	de	Maßstab	DE-JUNK-2022 p. 138	medium	drawing scale in title block; confirms catalog
+176	machine file	file describing the machine kinematics and limits	de	Maschinenmodell	DE-KIEF-2013 p. 502	low	machine model before running the program; sense not certain
+177	plunge	straight axial move of the tool into the material	de	Eintauchen	DE-SCHOENHERR-2002 p. 263	medium	axial plunge
+177	plunge	straight axial move of the tool into the material	de	Eintauchen	DE-RATTAT-2020 PDF p. 278	medium	
+179	order	sequence in which cuts are made	de	Reihenfolge	DE-SCHOENHERR-2002 p. 203	medium	
+181	projection	method of placing views (first or third angle)	de	Projektion	DE-HOISCHEN-2014 p. 6	medium	contents entry; confirms termbase; confirms catalog
+183	climb milling	milling where the cutter rotation and the feed go the same way (down milling)	de	Gleichlauffräsen	WFT-2-2004 p. 168	high	confirms termbase
+183	climb milling	milling where the cutter rotation and the feed go the same way (down milling)	de	Gleichlauffräsen	DE-RATTAT-2020 PDF p. 43	medium	confirms termbase
+184	engagement	how much of the cutter is in contact with the material	de	Eingriff	DE-SCHOENHERR-2002 p. 133	medium	
+184	engagement	how much of the cutter is in contact with the material	de	Arbeitseingriff	WFT-2-2004 p. 18	high	width of cut ae
+185	lead angle	forward tilt of the tool in multi-axis cutting	de	Anstellwinkel	DE-SCHOENHERR-2002 p. 265	low	tool tilt angle in milling; multi-axis sense not certain
+186	nesting	arranging parts on a sheet to save material	de	Verschachteln	DE-KIEF-2013 p. 252	medium	also: Nesting (DE-FACHKUNDE-2014 p. 682, index)
+187	overhang	length a tool sticks out of the holder	de	Auskraglänge	WFT-2-2004 p. 128	high	
+188	turret	indexing tool carrier on a lathe	de	Revolverkopf	WFT-2-2004 p. 108	high	confirms termbase
+188	turret	indexing tool carrier on a lathe	de	Werkzeugrevolver	DE-FACHKUNDE-2014 p. 170	medium	
+189	electrode	the tool that sparks the shape in EDM	de	Elektrode	DE-FACHKUNDE-2014 p. 208	medium	confirms termbase
+190	clamp	device that presses the work down or together	de	Spannpratze	WFT-2-2004 p. 60	high	near termbase: Spanneisen
+190	clamp	device that presses the work down or together	de	Spanneisen	DE-SCHOENHERR-2002 p. 184	medium	confirms termbase
+191	shank	cylindrical part of a cutter that is clamped in the holder	de	Schaft	WFT-2-2004 p. 134	high	confirms termbase
+192	tolerance	allowed deviation of the computed path or of a dimension	de	Toleranz	WFT-3-2004 p. 106	high	confirms catalog; near termbase: Maßtoleranz
+193	sweep	move a profile along a path to make a solid	de	Austragung	DE-JUNK-2022 p. 59	medium	near catalog: Pfadaustragung
+194	extrude	sweep a sketch profile straight to make a solid	de	Extrusion	DE-JUNK-2022 p. 35	medium	near catalog: Extrudieren
+195	probe	touch sensor that measures the work or tool	de	Messtaster	WFT-3-2004 p. 108	high	differs from termbase: Meßkopf
+195	probe	touch sensor that measures the work or tool	de	Messtaster	HAAS-DE-MILL-2023 p. 49	medium	
+196	teeth	cutting edges of a tool, or the teeth of a gear	de	Zähne	DE-SCHOENHERR-2002 p. 237	medium	cutter teeth; termbase Verzahnung is gear sense
+197	hub	central boss of a wheel or gear mounted on a shaft	de	Nabe	DE-SCHOENHERR-2002 p. 333	medium	confirms termbase; confirms catalog
+197	hub	central boss of a wheel or gear mounted on a shaft	de	Nabe	DE-FACHKUNDE-2014 p. 9	medium	
+198	shaft	rotating cylindrical machine element	de	Welle	DE-SCHOENHERR-2002 p. 109	medium	confirms termbase; confirms catalog
+200	trim	cut curves or surfaces back to an intersection	de	Trimmen	DE-JUNK-2022 p. 77	medium	confirms catalog
+202	construction line	helper line not used to build geometry	de	Konstruktionslinie	DE-JUNK-2022 p. 36	medium	confirms catalog
+202	construction line	helper line not used to build geometry	de	Hilfslinie	DE-HOISCHEN-2014 p. 65	medium	
+203	retract	moving the tool away (usually up) after a cut	de	Rückzug	DE-FACHKUNDE-2014 p. 199	medium	
+204	sheet metal	parts made by bending flat sheet	de	Blech	DPE-I-2019 p. 105	high	confirms catalog
+204	sheet metal	parts made by bending flat sheet	de	Blech	DE-JUNK-2022 p. 160	medium	
+205	groove	narrow recess cut around or into a part	de	Nut	DE-SCHOENHERR-2002 p. 85	medium	confirms catalog; differs from termbase: Rille
+205	groove	narrow recess cut around or into a part	de	Einstich	WFT-2-2004 p. 505	high	index entry 1.2.72
+207	collision	the tool, holder or machine hitting the part, clamps or itself	de	Kollision	WFT-2-2004 p. 84	high	confirms catalog
+208	tooth	cutting edge of a multi-edge tool; also gear tooth	de	Zahn	DE-SCHOENHERR-2002 p. 155	medium	confirms termbase; confirms catalog
+209	helix	spiral entry path that ramps the tool down into the material	de	Helix	DPE-I-2019 p. 544	high	spiral tool path; differs from termbase: Schraubenlinie
+210	workholding	everything that holds the work on the machine	de	Spannmittel für Werkstücke	WFT-3-2004 p. 227	high	index entry 3.0.7
+210	workholding	everything that holds the work on the machine	de	Spannmittel	DE-SCHOENHERR-2002 PDF p. 12	medium	contents
+211	blind	hole or pocket that does not go through	de	Sacklochbohrung	DE-SCHOENHERR-2002 p. 146	medium	also: Sackloch
+214	leader	line from a note to the feature it describes	de	Bezugslinie	DE-HOISCHEN-2014 p. 39	medium	confirms catalog; also: Hinweislinie (p. 74)
+216	modal	a code that stays active until changed	de	modal	DE-FACHKUNDE-2014 p. 592	medium	
+216	modal	a code that stays active until changed	de	modal	DE-KIEF-2013 p. 118	medium	second book agrees
+217	peck	drilling in steps, backing out to clear chips	de	Tieflochbohren	DE-SCHOENHERR-2002 p. 166	low	deep-hole drilling; peck cycle sense not exact
+219	shop	machine shop	de	Werkstatt	DE-SCHOENHERR-2002 p. 39	medium	confirms termbase; differs from catalog: Betrieb
+220	soft jaws	machinable jaws cut to fit the part	de	weiche Backen	DE-SCHOENHERR-2002 p. 138	medium	
+221	speeds and feeds	the spindle speed and feed rate chosen for a cut	de	Schnittwerte	DE-FACHKUNDE-2014 p. 143	medium	
+222	spot drill	short stiff drill used to start a hole at an exact location before drilling	de	NC-Anbohrer	DE-SCHOENHERR-2002 p. 150	medium	
+222	spot drill	short stiff drill used to start a hole at an exact location before drilling	de	Zentrierbohrer	WFT-2-2004 p. 120	high	sense: centre drill (close)
+223	stock to leave	material deliberately left on for a later finishing pass	de	Aufmaß	WFT-2-2004 p. 18	high	
+223	stock to leave	material deliberately left on for a later finishing pass	de	Aufmaß	DE-SCHOENHERR-2002 p. 295	medium	
+225	weldment	frame or structure made of welded members	de	Schweißkonstruktion	DE-FACHKUNDE-2014 p. 237	medium	differs from termbase: geschweisstes Werkstück; near catalog: Schweißteil
+226	kerf	width of material removed by a saw, laser, plasma or wire	de	Schnittfuge	DE-FACHKUNDE-2014 p. 123	medium	plasma/flame cutting; near termbase: Schneidfuge
+226	kerf	width of material removed by a saw, laser, plasma or wire	de	Schnittfugenbreite	WFT-2-2004 p. 516	high	index entry 2.8.19
+227	workshop	the machine shop	de	Werkstatt	DE-SCHOENHERR-2002 p. 39	medium	confirms termbase; confirms catalog
+228	dowel	precision pin for locating parts	de	Passstift	DE-SCHOENHERR-2002 p. 179	medium	confirms termbase; confirms catalog
+228	dowel	precision pin for locating parts	de	Passstift	DE-FACHKUNDE-2014 p. 217	medium	
+229	tool number	pocket/station number of a tool in the changer or turret	de	Werkzeugnummer	DE-KIEF-2013 p. 91	medium	
+230	centerline	chain line marking an axis of symmetry	de	Mittellinie	DE-JUNK-2022 p. 48	medium	confirms termbase; confirms catalog
+231	coolant	cutting fluid or air that cools and clears chips	de	Kühlschmierstoff	WFT-2-2004 p. 54	high	
+231	coolant	cutting fluid or air that cools and clears chips	de	Kühlschmierstoff	DE-SCHOENHERR-2002 p. 20	medium	
+231	coolant	cutting fluid or air that cools and clears chips	de	Kühlmittel	HAAS-DE-MILL-2023 p. 3	medium	machine manual wording
+234	cycle	a built-in control routine such as a drilling cycle	de	Bearbeitungszyklus	WFT-3-2004 p. 84	high	
+235	milling	cutting with a rotating multi-tooth cutter	de	Fräsen	WFT-2-2004 p. 168	high	confirms termbase
+236	threading	cutting a screw thread	de	Gewindedrehen	WFT-2-2004 p. 100	high	also: Gewindeschneiden (p. 116)
+236	threading	cutting a screw thread	de	Gewindedrehen	DE-SCHOENHERR-2002 PDF p. 11	medium	contents
+237	tool axis	direction of the cutter centreline	de	Werkzeugachse	DE-SCHOENHERR-2002 p. 226	medium	
+238	workpiece	the part being machined	de	Werkstück	WFT-3-2004 p. 26	high	confirms termbase
+240	thread mill	cutter that makes a thread by helical interpolation	de	Gewindefräser	DE-SCHOENHERR-2002 p. 267	medium	
+240	thread mill	cutter that makes a thread by helical interpolation	de	Gewindefräser	DE-KIEF-2013 p. 391	medium	second book agrees
+241	ID	inside diameter	de	Innendurchmesser	DE-SCHOENHERR-2002 p. 91	medium	
+242	pipe	tubular routed body	de	Rohr	DE-SCHOENHERR-2002 p. 110	medium	confirms termbase; confirms catalog
+243	cutting data	recommended speeds and feeds for a tool and material	de	Schnittdaten	DE-FACHKUNDE-2014 p. 160	medium	also: Schnittwerte
+244	start point	where a toolpath begins	de	Startpunkt	DE-SCHOENHERR-2002 p. 135	medium	
+245	axial	along the cutter axis (axial depth, stepdown)	de	axial	DE-SCHOENHERR-2002 p. 70	medium	
+246	ball-nose	end mill with a hemispherical tip, for 3D surfaces	de	Kugelkopffräser	WFT-2-2004 p. 188	high	
+246	ball-nose	end mill with a hemispherical tip, for 3D surfaces	de	Kugelkopffräser	DE-SCHOENHERR-2002 p. 299	medium	
+247	compensation	control-side adjustment for tool radius or length	de	Fräserradiuskorrektur	DE-FACHKUNDE-2014 p. 590	medium	also: Radiuskorrektur (p. 587), Schneidenradiuskompensation (p. 580)
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	de	Flachsenker	DE-SCHOENHERR-2002 p. 176	medium	tool; differs from catalog: Zylindersenkung
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	de	Flachsenker	DE-FACHKUNDE-2014 p. 672	medium	index with English piloted countersink
+250	spindle speed	rotation speed of the spindle, in revolutions per minute	de	Drehzahl	DE-SCHOENHERR-2002 p. 105	medium	
+250	spindle speed	rotation speed of the spindle, in revolutions per minute	de	Spindeldrehzahl	HAAS-DE-MILL-2023 p. 21	medium	confirms termbase
+251	torch	the plasma or flame cutting head	de	Brenner	DE-FACHKUNDE-2014 p. 122	medium	flame cutting torch
+252	dovetail	angled locating form used to grip the work	de	Schwalbenschwanz	DPE-I-2019 p. 362	high	confirms termbase
+252	dovetail	angled locating form used to grip the work	de	Schwalbenschwanzführung	DE-SCHOENHERR-2002 p. 256	medium	
+254	spindle axis	axis about which the spindle turns	de	Spindelachse	DE-SCHOENHERR-2002 p. 253	medium	
+254	spindle axis	axis about which the spindle turns	de	Spindelachse	DE-FACHKUNDE-2014 p. 450	medium	second book agrees
+255	center mark	cross marking the centre of a circle on a drawing	de	Mittelkreuz	DE-JUNK-2022 p. 0	medium	contents: Mittellinien und -kreuze; differs from catalog: Mittelpunktmarkierung
+257	cross-drill	drilling across a part's axis	de	Querbohrung	DE-SCHOENHERR-2002 p. 193	medium	
+258	revolve	turn a sketch profile around an axis to make a solid	de	Rotieren	DE-JUNK-2022 p. 36	medium	CAD revolve; differs from catalog: Drehen
+259	spiral	path winding out from or into a centre	de	Spirale	DE-SCHOENHERR-2002 p. 152	medium	
+260	surface speed	cutting speed at the tool edge, metres or feet per minute	de	Schnittgeschwindigkeit	WFT-2-2004 p. 12	high	cutting speed vc
+261	wire EDM	electrical discharge machining with a moving wire electrode	de	Drahterosion	DPE-II-2020 p. 332	high	confirms termbase
+261	wire EDM	electrical discharge machining with a moving wire electrode	de	Drahterodieren	DE-FACHKUNDE-2014 p. 211	medium	
+261	wire EDM	electrical discharge machining with a moving wire electrode	de	Drahterodieren	DE-KIEF-2013 p. 478	medium	
+263	conventional	conventional (up) milling direction	de	Gegenlauffräsen	WFT-2-2004 p. 168	high	up milling
+263	conventional	conventional (up) milling direction	de	Gegenlauffräsen	DE-SCHOENHERR-2002 p. 228	medium	
+264	cosmetic thread	thread shown only in drawings, not modelled	de	vereinfachte Darstellung	DE-HOISCHEN-2014 p. 12	low	only general simplified representation; differs from catalog: kosmetisches Gewinde
+265	indicator	dial test indicator for aligning the work	de	Messuhr	DE-FACHKUNDE-2014 p. 15	medium	
+266	insert grade	carbide grade of an insert	de	Hartmetallsorte	DE-SCHOENHERR-2002 p. 33	medium	
+268	live tooling	powered rotating tools on a lathe turret	de	angetriebene Werkzeuge	DE-SCHOENHERR-2002 p. 101	medium	
+268	live tooling	powered rotating tools on a lathe turret	de	angetriebene Werkzeuge	DE-FACHKUNDE-2014 p. 3	medium	second book agrees
+271	chamfer mill	cutter with angled edges for edge breaks and chamfers	de	Winkelfräser	WFT-2-2004 p. 186	high	angle milling cutter; sense close
+272	multi-axis	machining with more than three axes moving or indexed	de	mehrachsig	DE-SCHOENHERR-2002 p. 298	medium	also: 5-achsig (p. 300)
+273	pitch circle	reference circle of a gear where teeth mesh	de	Teilkreis	DE-FACHKUNDE-2014 p. 405	medium	confirms termbase; confirms catalog
+274	fixture plate	plate with a grid of holes for mounting clamps and fixtures	de	Aufspannplatte	WFT-2-2004 p. 138	high	clamping plate
+274	fixture plate	plate with a grid of holes for mounting clamps and fixtures	de	Aufspannplatte	DE-SCHOENHERR-2002 p. 279	medium	
+275	flute length	length of the cutting part of a tool	de	Span-Nutlänge	WFT-2-2004 p. 130	high	confirms termbase
+276	fully constrained	sketch whose geometry has no freedom left	de	vollständig definiert	DE-JUNK-2022 p. 40	medium	differs from catalog: vollständig bestimmt
+277	raster	parallel back-and-forth toolpath	de	zeilenweise	DE-KIEF-2013 p. 112	low	line-by-line scanning; toolpath sense not certain
+279	verify	check the cut result against the model	de	Simulation	DE-FACHKUNDE-2014 p. 185	low	graphic real-time simulation of the cut
+280	cut-off	parting the part from the bar	de	Abstechen	DE-SCHOENHERR-2002 p. 69	medium	differs from termbase: trennen
+280	cut-off	parting the part from the bar	de	Abstechdrehen	WFT-2-2004 p. 96	high	
+281	engrave	cutting shallow text or lines with a pointed tool	de	Gravieren	DE-RATTAT-2020 PDF p. 242	medium	near catalog: Gravur
+281	engrave	cutting shallow text or lines with a pointed tool	de	Gravieren	DE-FACHKUNDE-2014 p. 124	medium	
+282	mill-turn	machine that both mills and turns	de	Komplettbearbeitung	DE-SCHOENHERR-2002 p. 101	low	complete machining on lathes with milling; machine-type sense not exact
+283	minor diameter	smallest diameter of a thread	de	Kerndurchmesser	DE-SCHOENHERR-2002 p. 477	medium	confirms catalog; near termbase: Gewindekerndurchmesser
+284	nose radius	corner radius at the tip of a turning insert	de	Eckenradius	WFT-2-2004 p. 8	high	differs from termbase: Eckenrundung
+284	nose radius	corner radius at the tip of a turning insert	de	Eckenradius	DE-SCHOENHERR-2002 p. 2	medium	
+285	roughness	measure of fine surface texture (Ra)	de	Rauheit	DPE-I-2019 p. 60	high	confirms termbase; confirms catalog
+285	roughness	measure of fine surface texture (Ra)	de	Rauheit	DE-SCHOENHERR-2002 p. 47	medium	
+286	trochoidal	looping toolpath that keeps engagement low in slots	de	trochoidal	DE-KIEF-2013 p. 118	medium	
+287	uncut stock	material still left after the planned cuts	de	Restmaterial	DE-SCHOENHERR-2002 p. 299	medium	
+288	controller	the CNC control unit	de	Steuerung	WFT-3-2004 p. 94	high	
+289	cross hole	hole drilled across a cylindrical part	de	Querbohrung	DE-SCHOENHERR-2002 p. 172	medium	
+290	end mill	rotating cutter that cuts with its side and end	de	Schaftfräser	WFT-2-2004 p. 188	high	confirms termbase
+290	end mill	rotating cutter that cuts with its side and end	de	Schaftfräser	DE-SCHOENHERR-2002 p. 31	medium	confirms termbase
+291	grooving	cutting narrow recesses on a lathe	de	Einstechdrehen	WFT-2-2004 p. 96	high	confirms termbase
+291	grooving	cutting narrow recesses on a lathe	de	Einstechen	DE-SCHOENHERR-2002 p. 73	medium	
+292	pinion	the smaller gear of a pair	de	Ritzel	DE-SCHOENHERR-2002 p. 166	medium	confirms termbase; confirms catalog
+292	pinion	the smaller gear of a pair	de	Ritzel	DE-JUNK-2022 p. 106	medium	
+293	section view	view of the part cut by a plane	de	Schnittansicht	DE-JUNK-2022 p. 32	medium	confirms catalog; also: Schnittdarstellung (p. 137)
+294	unfold	lay a bent sheet metal part flat	de	abwickeln	DE-HOISCHEN-2014 p. 215	medium	differs from catalog: Entfalten
+295	absolute	positions measured from the zero (G90)	de	Absolutmaß	DE-FACHKUNDE-2014 p. 575	medium	G90
+296	bend radius	inside radius of a sheet metal bend	de	Biegeradius	DE-JUNK-2022 p. 160	medium	confirms termbase; confirms catalog
+297	boring bar	single-point tool for enlarging and truing a hole	de	Bohrstange	WFT-2-2004 p. 116	high	confirms termbase
+297	boring bar	single-point tool for enlarging and truing a hole	de	Bohrstange	DE-SCHOENHERR-2002 p. 89	medium	
+298	corner radius	small radius ground on the corner of an end mill or insert	de	Eckenradius	WFT-2-2004 p. 8	high	confirms termbase
+298	corner radius	small radius ground on the corner of an end mill or insert	de	Eckenradius	DE-SCHOENHERR-2002 p. 70	medium	
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	de	Kegelsenker	DE-SCHOENHERR-2002 p. 31	medium	tool; near catalog: Senkung
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	de	Kegelsenker	DE-FACHKUNDE-2014 p. 676	medium	index with English conic countersink
+300	deburr	removing burrs and sharp edges	de	Entgraten	DPE-I-2019 p. 18	high	
+300	deburr	removing burrs and sharp edges	de	Entgraten	DE-SCHOENHERR-2002 p. 268	medium	

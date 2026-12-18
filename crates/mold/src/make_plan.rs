@@ -35,6 +35,10 @@ pub struct MakeSettings {
     pub shrink_pct: Option<f64>,
     /// The name SolidCraft gives the part's body when the part is opened with `--in`.
     pub part_body: String,
+    /// The user's gate place (CamCraftLabs#578); None: chosen from the part.
+    pub gate_at: Option<crate::gate_place::GateChoice>,
+    /// Faces marked cosmetic, by id: no gate goes on them (CamCraftLabs#578).
+    pub cosmetic_faces: Vec<usize>,
     /// The gate type of an injection mold (CamCraftLabs#577); the edge gate by default. A
     /// gravity or silicone mold takes only the default.
     pub gate: GateKind,
@@ -85,6 +89,9 @@ pub struct Plan {
     /// Gate depth, width and land, mm: of the edge gate, the fan's land, or the gate into the
     /// tab; for a tunnel gate the orifice diameter twice and no land.
     pub gate: [f64; 3],
+    /// Where the gate is and why (CamCraftLabs#578); None for a gravity mold.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub gate_place: Option<crate::gate_place::GatePlace>,
     /// The gate type of an injection mold and its sizes (CamCraftLabs#577); None for a gravity
     /// mold, whose ingates are in `cast`.
     #[serde(skip_serializing_if = "Option::is_none")]

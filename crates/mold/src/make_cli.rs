@@ -5,6 +5,7 @@
 //! (CamCraftLabs#579).
 //! Provenance: our own CLI.
 
+use crate::gate_place::GateChoice;
 use crate::make::MakeSettings;
 use crate::make_gate::GateKind;
 use crate::make_script::{part_script, script};
@@ -14,10 +15,14 @@ pub const USAGE: &str = "  mold make <part.step|part.solidcraft|part.sc|part.jso
              --out MOLD.json [--part-out PART.json] [--material pp|hdpe|ldpe|ps|abs]
              [--parting MM] [--pull +z] [--shrink PCT] [--add-draft] [--part-body NAME]
              [--process injection|epoxy-tooling] [--mold-material EPOXY] [--format text|json]
-             [--gate edge|fan|tab|tunnel|pin] [--cavities 1|2|4]
-             [--runner full-round|trapezoid|half-round] [--runner-half fixed|moving]
+             [--gate edge|fan|tab|tunnel|pin] [--gate-at -x|+x|-y|+y|X,Y] [--cosmetic F1,F2]
+             [--cavities 1|2|4] [--runner full-round|trapezoid|half-round]
+             [--runner-half fixed|moving]
       Writes a two-plate injection mold with a flat parting plane as a SolidCraft command
       script: run it with solidcraft-cli run MOLD.json --in <part.step> --out halves.step.
+      The gate goes where the part says: into the thickest wall at the parting line, at an
+      end of the long axis, with the shortest flow path, never on a face named by --cosmetic;
+      --gate-at puts it on a side or at a point of the outline. The plan says where and why.
       --runner trapezoid|half-round cuts the runner in one half only (--runner-half: fixed is
       the sprue side, moving the ejector side), sized for the flow of the full-round runner.
       --cavities 2 lays two cavities in line, 4 as an H, on a runner with the same length to
@@ -48,6 +53,14 @@ fn write_json(path: &str, v: &serde_json::Value) -> Result<(), String> {
     std::fs::write(path, body + "\n").map_err(|e| format!("{path}: {e}"))
 }
 
+/// Reads face ids as `F1,F3` or `1,3`.
+fn faces(text: &str) -> Result<Vec<usize>, String> {
+    text.split(',')
+        .map(|x| x.trim().trim_start_matches(['F', 'f']).parse::<usize>())
+        .collect::<Result<_, _>>()
+        .map_err(|_| format!("--cosmetic '{text}': faces are numbers, as F3,F7 or 3,7"))
+}
+
 fn number(a: &str, v: &str) -> Result<f64, String> {
     v.parse()
         .ok()
@@ -62,6 +75,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
     let (mut shrink, mut add_draft) = (None, false);
     let (mut process, mut material, mut mold_material) = (None, None, None);
     let (mut crucible, mut crucible_cm3, mut gate) = (None, None, None);
+    let (mut gate_at, mut cosmetic_faces) = (None, Vec::new());
     let (mut runner, mut runner_half) = (None, None);
     let mut cavities = 1;
     let mut it = args.iter();
@@ -83,6 +97,8 @@ pub fn run(args: &[String]) -> Result<(), String> {
             "--shrink" => shrink = Some(number(a, &val(a)?)?),
             "--add-draft" => add_draft = true,
             "--gate" => gate = Some(GateKind::parse(&val(a)?).map_err(|e| format!("--{e}"))?),
+            "--gate-at" => gate_at = Some(GateChoice::parse(&val(a)?)?),
+            "--cosmetic" => cosmetic_faces = faces(&val(a)?)?,
             "--runner" => runner = Some(val("--runner")?),
             "--runner-half" => runner_half = Some(val("--runner-half")?),
             "--cavities" => {
@@ -177,9 +193,14 @@ pub fn run(args: &[String]) -> Result<(), String> {
         add_draft,
         shrink_pct: shrink,
         part_body,
+        gate_at,
+        cosmetic_faces,
         gate: gate.unwrap_or_default(),
         cavities,
     };
+    if (silicone || gravity) && (ms.gate_at.is_some() || !ms.cosmetic_faces.is_empty()) {
+        return Err("--gate-at and --cosmetic are for an injection or epoxy mold".into());
+    }
     if silicone {
         return run_silicone(&file, &ms, &out, part_out.as_deref(), &format);
     }

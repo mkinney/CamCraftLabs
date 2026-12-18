@@ -1,0 +1,221 @@
+# provenance: shop-term glossary (CamCraftLabs#593), book pass for zh-CN: native terms read in technical dictionaries, native shop books, machine manuals and the EU Machinery Regulation (ids in book-sources.tsv) for the shop sense; one native term and a page per row, no book text copied.
+rank	term	meaning	language	native_term	source	confidence	note
+151	solid	closed volume body	zh-CN	实体	ZH-HOU-2014 PDF p. 10	high	confirms catalog
+151	solid	closed volume body	zh-CN	实体	ZH-ZHAN-2017 p. 26	high	confirms catalog
+152	contour	operation that follows a profile wall with the tool side	zh-CN	轮廓铣削	SIEMENS-802D-MILL-ZH-2003 PDF p. 64	medium	sense: contour milling; catalog: 轮廓
+152	contour	operation that follows a profile wall with the tool side	zh-CN	轮廓铣削	SIEMENS-802DSL-MILL-ZH-2006 PDF p. 263	medium	CYCLE72; same vendor
+153	mesh	surface made of triangles (STL)	zh-CN	网格	ZH-CHEN-2018 p. 110	high	confirms catalog
+153	mesh	surface made of triangles (STL)	zh-CN	网格	ZH-WANGSX-2012 p. 6	high	confirms catalog
+154	entry	how the tool enters the material	zh-CN	进刀	ZH-WANG-2015 p. 139	medium	confirms catalog
+155	mill	milling machine, or to cut with a rotating cutter	zh-CN	铣床	ZH-CMES-2013-V2 p. 486	high	sense: milling machine (数控铣床)
+155	mill	milling machine, or to cut with a rotating cutter	zh-CN	铣床	ZH-HUO-2018 p. 50	high	sense: milling machine
+155	mill	milling machine, or to cut with a rotating cutter	zh-CN	铣削	ZH-HUO-2018 p. 86	high	sense: to mill; confirms catalog
+155	mill	milling machine, or to cut with a rotating cutter	zh-CN	铣削	ZH-ZHAN-2019 p. 206	high	sense: to mill; confirms catalog
+156	pattern	copies of a feature placed in a row or circle	zh-CN	阵列	ZH-ZHAN-2019 p. 21	high	confirms catalog
+156	pattern	copies of a feature placed in a row or circle	zh-CN	阵列	ZH-WANGSX-2012 p. 114	high	confirms catalog
+157	vise	machine vise: two jaws that clamp the work on the table	zh-CN	虎钳	ZH-CHEN-2018 p. 484	medium	confirms catalog
+157	vise	machine vise: two jaws that clamp the work on the table	zh-CN	台钳	ZH-CMES-2013-V2 p. 688	medium	also: 台钳
+158	chamfer	small angled cut that replaces a sharp edge	zh-CN	倒角	ZH-WANGSX-2012 p. 60	high	confirms catalog
+158	chamfer	small angled cut that replaces a sharp edge	zh-CN	倒角	LOC-ATD-1969 p. 89	low	pinyin daojiao (chamfer); source prints pinyin only, characters are ours
+159	weld	joint made by fusing metal, or weldment features	zh-CN	焊接	ZH-CUI-2019 PDF p. 7	high	confirms catalog
+159	weld	joint made by fusing metal, or weldment features	zh-CN	焊接	ZH-CHEN-2018 p. 155	high	confirms catalog
+160	drill	tool, or operation, that makes a round hole by plunging along its axis	zh-CN	钻头	ZH-CUI-2019 PDF p. 24	high	sense: drill tool; confirms catalog (SolidCraft)
+160	drill	tool, or operation, that makes a round hole by plunging along its axis	zh-CN	钻头	LOC-ATD-1969 p. 666	low	pinyin zuantou (drill; drill bit); source prints pinyin only, characters are ours
+160	drill	tool, or operation, that makes a round hole by plunging along its axis	zh-CN	钻孔	ZH-HUO-2018 p. 86	high	sense: drilling; confirms catalog (CamCraft)
+160	drill	tool, or operation, that makes a round hole by plunging along its axis	zh-CN	钻孔	ZH-HOU-2014 PDF p. 98	high	sense: drilling
+161	tangent	touching smoothly without a corner	zh-CN	相切	ZH-HOU-2014 PDF p. 29	high	confirms catalog
+161	tangent	touching smoothly without a corner	zh-CN	相切	ZH-WANGSX-2012 p. 82	high	confirms catalog
+163	WCS	work coordinate system: the part zero used by the program	zh-CN	工件坐标系	ZH-ZHAN-2019 p. 18	high	confirms catalog
+163	WCS	work coordinate system: the part zero used by the program	zh-CN	工件坐标系	GSK-218M-ZH PDF p. 251	high	confirms catalog
+164	zero	reference point the program measures from	zh-CN	工件零点	SIEMENS-802D-MILL-ZH-2003 PDF p. 23	medium	catalog: 零点
+164	zero	reference point the program measures from	zh-CN	工件零点	SIEMENS-802D-TURN-ZH-2003 PDF p. 29	medium	same vendor
+165	tilt	tilting a rotary axis or the tool	zh-CN	倾斜	ZH-WANGSX-2012 p. 182	low	general tilt angle only
+166	radial	across the cutter axis (radial depth, stepover)	zh-CN	径向	ZH-HUO-2018 p. 87	high	径向进给; confirms catalog
+166	radial	across the cutter axis (radial depth, stepover)	zh-CN	径向	ZH-WANG-2015 p. 123	high	confirms catalog
+167	limits	maximum travel of the machine axes	zh-CN	工作区域限制	SIEMENS-802DSL-MILL-ZH-2006 PDF p. 178	medium	catalog: 限制
+168	bend	curved fold in sheet metal	zh-CN	折弯	ZH-ZHAN-2019 p. 26	medium	confirms catalog
+168	bend	curved fold in sheet metal	zh-CN	弯曲	ZH-HOU-2014 PDF p. 169	medium	also: 弯曲
+169	toolpath	the computed path the tool centre or tip follows	zh-CN	刀具轨迹	ZH-WANGYL-2011 p. 15	high	differs from catalog: 刀路 (CamCraft), 刀具路径 (SolidCraft)
+169	toolpath	the computed path the tool centre or tip follows	zh-CN	刀具轨迹	GSK-218M-ZH PDF p. 38	high	also: 刀具路径 (rank 105)
+171	rotary	rotary axis or table that turns the work	zh-CN	回转工作台	SIEMENS-802D-MILL-ZH-2003 PDF p. 158	medium	catalog: 回转
+171	rotary	rotary axis or table that turns the work	zh-CN	回转轴	SIEMENS-802DSL-MILL-ZH-2006 PDF p. 163	medium	sense: rotary axis
+171	rotary	rotary axis or table that turns the work	zh-CN	转台	ZH-CMES-2013-V2 p. 508	medium	also: 转台
+172	assembly	design made of several placed parts	zh-CN	装配	ZH-HOU-2014 PDF p. 4	high	confirms catalog (SolidCraft)
+172	assembly	design made of several placed parts	zh-CN	装配体	ZH-WANGYL-2011 p. 11	medium	confirms catalog (CamCraft)
+172	assembly	design made of several placed parts	zh-CN	装配图	ZH-WANGB-2012 p. 217	medium	sense: assembly drawing
+173	op	short for operation	zh-CN	工序	ZH-HOU-2014 PDF p. 154	high	confirms catalog
+173	op	short for operation	zh-CN	工序	ZH-WANG-2015 p. 12	high	confirms catalog
+174	exit	how the tool leaves the material	zh-CN	退刀	ZH-HUO-2018 p. 36	medium	differs from catalog: 退出
+175	scale	ratio of drawing size to real size	zh-CN	比例	ZH-WANGYL-2011 p. 73	medium	sense: drawing scale; confirms catalog
+177	plunge	straight axial move of the tool into the material	zh-CN	插入	SIEMENS-802DSL-MILL-ZH-2006 PDF p. 358	medium	vertical or helical plunge into a slot; differs from catalog: 下刀
+178	constraint	rule that fixes a sketch relation (parallel, tangent, equal)	zh-CN	约束	ZH-HOU-2014 PDF p. 11	high	尺寸约束和几何约束; confirms catalog
+178	constraint	rule that fixes a sketch relation (parallel, tangent, equal)	zh-CN	约束	ZH-WANGYL-2011 p. 65	high	confirms catalog
+181	projection	method of placing views (first or third angle)	zh-CN	投影	ZH-HOU-2014 PDF p. 10	high	confirms catalog
+181	projection	method of placing views (first or third angle)	zh-CN	投影	ZH-WANG-2015 p. 44	high	confirms catalog
+183	climb milling	milling where the cutter rotation and the feed go the same way (down milling)	zh-CN	顺铣	SIEMENS-802D-MILL-ZH-2003 PDF p. 291	medium	confirms catalog
+184	engagement	how much of the cutter is in contact with the material	zh-CN	啮合	ZH-WANGB-2012 p. 157	low	sense: gear mesh only; tool-engagement sense not found; catalog: 啮合
+186	nesting	arranging parts on a sheet to save material	zh-CN	排样	ZH-WANGYL-2011 p. 4	high	sense: layout of parts on strip or sheet
+186	nesting	arranging parts on a sheet to save material	zh-CN	排样	ZH-LIN-2009 p. 20	high	sense: layout of parts on strip or sheet
+188	turret	indexing tool carrier on a lathe	zh-CN	转塔	LOC-ATD-1969 p. 4	low	pinyin zhuanta (turret lathe); differs from catalog: 刀塔; source prints pinyin only, characters are ours
+188	turret	indexing tool carrier on a lathe	zh-CN	刀架	ZH-HOU-2014 PDF p. 309	medium	sense: lathe tool post
+188	turret	indexing tool carrier on a lathe	zh-CN	刀架	ZH-CMES-2013-V1 p. 177	medium	sense: tool post
+189	electrode	the tool that sparks the shape in EDM	zh-CN	电极	ZH-WANGSX-2012 p. 2	high	EDM electrode in mould design; confirms catalog
+189	electrode	the tool that sparks the shape in EDM	zh-CN	电极	LOC-ATD-1969 p. 36	low	pinyin cankao dianji (reference electrode); confirms catalog; source prints pinyin only, characters are ours
+190	clamp	device that presses the work down or together	zh-CN	夹紧	ZH-LEI-2003 p. 64	high	differs from catalog: 夹具
+190	clamp	device that presses the work down or together	zh-CN	夹紧	LOC-ATD-1969 p. 285	low	pinyin jiajin (to clamp); source prints pinyin only, characters are ours
+191	shank	cylindrical part of a cutter that is clamped in the holder	zh-CN	柄部	ZH-CMES-2013-V2 p. 359	medium	shank of a tap; differs from catalog: 刀柄
+192	tolerance	allowed deviation of the computed path or of a dimension	zh-CN	公差	ZH-HOU-2014 PDF p. 13	high	confirms catalog
+192	tolerance	allowed deviation of the computed path or of a dimension	zh-CN	公差	ZH-WANGSX-2012 p. 6	high	sense: computational tolerance; confirms catalog
+193	sweep	move a profile along a path to make a solid	zh-CN	扫掠	ZH-HOU-2014 PDF p. 78	high	confirms catalog
+193	sweep	move a profile along a path to make a solid	zh-CN	扫掠	ZH-WANGSX-2012 p. 77	high	confirms catalog
+194	extrude	sweep a sketch profile straight to make a solid	zh-CN	拉伸	ZH-HOU-2014 PDF p. 23	high	confirms catalog
+194	extrude	sweep a sketch profile straight to make a solid	zh-CN	拉伸	ZH-LI-2011 p. 57	high	confirms catalog
+195	probe	touch sensor that measures the work or tool	zh-CN	测头	ZH-CUI-2019 PDF p. 279	medium	sense: gauge probe tip; confirms catalog
+195	probe	touch sensor that measures the work or tool	zh-CN	探头	SIEMENS-802DSL-FUNC-ZH-2005 PDF p. 304	medium	sense: touch probe (校准探头)
+196	teeth	cutting edges of a tool, or the teeth of a gear	zh-CN	轮齿	ZH-CMES-2013-V2 p. 40	medium	sense: gear teeth; catalog: 刀齿 (CamCraft), 齿 (SolidCraft)
+197	hub	central boss of a wheel or gear mounted on a shaft	zh-CN	轮毂	ZH-WANGB-2012 p. 155	high	confirms catalog
+197	hub	central boss of a wheel or gear mounted on a shaft	zh-CN	轮毂	LOC-ATD-1969 p. 369	low	pinyin lungu (wheel boss; wheel hub); source prints pinyin only, characters are ours
+198	shaft	rotating cylindrical machine element	zh-CN	轴	ZH-WANG-2015 p. 163	medium	confirms catalog
+200	trim	cut curves or surfaces back to an intersection	zh-CN	修剪	ZH-HOU-2014 PDF p. 35	high	confirms catalog
+200	trim	cut curves or surfaces back to an intersection	zh-CN	修剪	ZH-ZHAN-2017 p. 39	high	confirms catalog
+201	chord	straight segment approximating an arc	zh-CN	弦长	ZH-CMES-2013-V2 p. 191	low	sense: chord length of a spring arc; confirms catalog (SolidCraft)
+202	construction line	helper line not used to build geometry	zh-CN	构造线	ZH-HOU-2014 PDF p. 31	medium	differs from catalog: 构造直线
+203	retract	moving the tool away (usually up) after a cut	zh-CN	退刀	ZH-HUO-2018 p. 36	high	confirms catalog
+203	retract	moving the tool away (usually up) after a cut	zh-CN	退刀	SIEMENS-802DSL-MILL-ZH-2006 PDF p. 151	high	confirms catalog
+204	sheet metal	parts made by bending flat sheet	zh-CN	钣金	ZH-WANGYL-2011 p. 277	high	confirms catalog
+204	sheet metal	parts made by bending flat sheet	zh-CN	钣金	ZH-LIN-2009 p. 174	high	confirms catalog
+205	groove	narrow recess cut around or into a part	zh-CN	沟槽	ZH-HUO-2018 p. 26	high	differs from catalog: 切槽 (CamCraft), 凹槽 (SolidCraft)
+205	groove	narrow recess cut around or into a part	zh-CN	沟槽	ZH-CHEN-2018 p. 229	high	also: 沟槽
+205	groove	narrow recess cut around or into a part	zh-CN	切槽	SIEMENS-802D-TURN-ZH-2003 PDF p. 239	medium	sense: grooving cycle; confirms catalog (CamCraft)
+206	split	cut one body or face into two	zh-CN	分割	ZH-HOU-2014 PDF p. 134	high	confirms catalog
+206	split	cut one body or face into two	zh-CN	分割	ZH-LI-2011 p. 98	high	Split Solid; also: 拆分
+207	collision	the tool, holder or machine hitting the part, clamps or itself	zh-CN	干涉	ZH-HOU-2014 PDF p. 15	high	sense: interference; differs from catalog: 碰撞
+207	collision	the tool, holder or machine hitting the part, clamps or itself	zh-CN	干涉	ZH-WANGSX-2012 p. 14	high	sense: interference
+207	collision	the tool, holder or machine hitting the part, clamps or itself	zh-CN	碰撞	ZH-CMES-2013-V2 p. 132	medium	mechanical collision; confirms catalog
+208	tooth	cutting edge of a multi-edge tool; also gear tooth	zh-CN	齿	LOC-ATD-1969 p. 54	low	pinyin chigao (depth of tooth); confirms catalog; source prints pinyin only, characters are ours
+208	tooth	cutting edge of a multi-edge tool; also gear tooth	zh-CN	齿顶	ZH-HOU-2014 PDF p. 178	medium	齿顶圆 (gear)
+209	helix	spiral entry path that ramps the tool down into the material	zh-CN	螺旋线	ZH-HOU-2014 PDF p. 90	high	confirms catalog 螺旋
+209	helix	spiral entry path that ramps the tool down into the material	zh-CN	螺旋线	ZH-ZHAN-2019 p. 192	high	confirms catalog 螺旋
+209	helix	spiral entry path that ramps the tool down into the material	zh-CN	螺旋插补	SIEMENS-802DSL-MILL-ZH-2006 PDF p. 188	high	sense: helical interpolation
+209	helix	spiral entry path that ramps the tool down into the material	zh-CN	螺旋插补	FANUC-B-64304CM-2-ZH PDF p. 319	high	sense: helical interpolation
+210	workholding	everything that holds the work on the machine	zh-CN	装夹	ZH-WANG-2015 p. 218	high	confirms catalog
+210	workholding	everything that holds the work on the machine	zh-CN	装夹	ZH-WANGB-2012 p. 181	high	confirms catalog
+211	blind	hole or pocket that does not go through	zh-CN	盲孔	ZH-HOU-2014 PDF p. 97	high	sense: blind hole
+211	blind	hole or pocket that does not go through	zh-CN	盲孔	ZH-WANGSX-2012 p. 173	high	sense: blind hole
+211	blind	hole or pocket that does not go through	zh-CN	不通孔	ZH-CMES-2013-V2 p. 23	medium	also: 不通孔
+213	gusset	triangular stiffening plate in a corner	zh-CN	肋板	ZH-CHEN-2018 p. 1022	high	differs from catalog: 加强板
+213	gusset	triangular stiffening plate in a corner	zh-CN	肋板	ZH-HOU-2014 PDF p. 103	high	triangular stiffening plate
+214	leader	line from a note to the feature it describes	zh-CN	指引线	ZH-CHEN-2018 p. 18	high	differs from catalog: 引线 (short form)
+214	leader	line from a note to the feature it describes	zh-CN	指引线	ZH-WANG-2015 p. 34	high	differs from catalog: 引线
+216	modal	a code that stays active until changed	zh-CN	模态	ADT-CNC4340-ZH PDF p. 13	medium	G90 modal
+217	peck	drilling in steps, backing out to clear chips	zh-CN	深孔钻削	SIEMENS-802D-MILL-ZH-2003 PDF p. 64	medium	peck drilling cycle; differs from catalog: 啄钻
+217	peck	drilling in steps, backing out to clear chips	zh-CN	深孔钻削	SIEMENS-802D-TURN-ZH-2003 PDF p. 64	medium	same vendor
+217	peck	drilling in steps, backing out to clear chips	zh-CN	排屑	SIEMENS-802DSL-MILL-ZH-2006 PDF p. 279	medium	sense: chip-clearing retract in the cycle
+219	shop	machine shop	zh-CN	车间	ZH-HUO-2018 p. 26	high	confirms catalog
+219	shop	machine shop	zh-CN	车间	ZH-CMES-2013-V2 p. 6	high	confirms catalog
+221	speeds and feeds	the spindle speed and feed rate chosen for a cut	zh-CN	切削用量	ZH-CMES-2013-V2 p. 328	medium	sense: cutting conditions
+222	spot drill	short stiff drill used to start a hole at an exact location before drilling	zh-CN	中心钻	ZH-CMES-2013-V2 p. 352	medium	sense: centre drill (close to spot drill)
+223	stock to leave	material deliberately left on for a later finishing pass	zh-CN	加工余量	ZH-CHEN-2018 p. 14	high	differs from catalog: 留量
+223	stock to leave	material deliberately left on for a later finishing pass	zh-CN	精加工余量	SIEMENS-802D-TURN-ZH-2003 PDF p. 256	high	differs from catalog: 留量
+225	weldment	frame or structure made of welded members	zh-CN	焊接结构	ZH-CHEN-2018 p. 95	high	differs from catalog: 焊件
+225	weldment	frame or structure made of welded members	zh-CN	焊件	ZH-CHEN-2018 p. 490	medium	confirms catalog
+226	kerf	width of material removed by a saw, laser, plasma or wire	zh-CN	割缝	ZH-CHEN-2018 p. 585	medium	differs from catalog: 切缝
+227	workshop	the machine shop	zh-CN	车间	ZH-HUO-2018 p. 26	high	confirms catalog of rank 219
+227	workshop	the machine shop	zh-CN	车间	ZH-CMES-2013-V2 p. 6	high	
+228	dowel	precision pin for locating parts	zh-CN	定位销	ZH-ZHAN-2019 p. 92	high	confirms catalog (CamCraft)
+228	dowel	precision pin for locating parts	zh-CN	定位销	ZH-WANG-2015 p. 9	high	confirms catalog (CamCraft); differs from catalog: 圆柱销 (SolidCraft)
+229	tool number	pocket/station number of a tool in the changer or turret	zh-CN	刀号	ADT-CNC4220-ZH PDF p. 59	medium	confirms catalog
+230	centerline	chain line marking an axis of symmetry	zh-CN	中心线	ZH-WANGSX-2012 p. 160	high	confirms catalog
+230	centerline	chain line marking an axis of symmetry	zh-CN	中心线	ZH-WANGYL-2011 p. 73	high	confirms catalog
+231	coolant	cutting fluid or air that cools and clears chips	zh-CN	冷却液	ZH-CUI-2019 PDF p. 22	high	confirms catalog
+231	coolant	cutting fluid or air that cools and clears chips	zh-CN	冷却液	ZH-CMES-2013-V2 p. 70	high	confirms catalog
+231	coolant	cutting fluid or air that cools and clears chips	zh-CN	切削液	ZH-CMES-2013-V1 p. 95	high	sense: cutting fluid
+231	coolant	cutting fluid or air that cools and clears chips	zh-CN	切削液	ZH-CMES-2013-V3 p. 558	high	sense: cutting fluid
+232	overlap	how far a closed cut continues past its start	zh-CN	重叠	ZH-ZHAN-2019 p. 46	medium	geometric overlap only; confirms catalog word
+234	cycle	a built-in control routine such as a drilling cycle	zh-CN	循环	SIEMENS-802DSL-MILL-ZH-2006 PDF p. 263	high	钻孔循环; confirms catalog
+234	cycle	a built-in control routine such as a drilling cycle	zh-CN	固定循环	FANUC-B-64304CM-2-ZH PDF p. 63	high	canned cycle; confirms catalog
+235	milling	cutting with a rotating multi-tooth cutter	zh-CN	铣削	ZH-HUO-2018 p. 86	high	confirms catalog
+235	milling	cutting with a rotating multi-tooth cutter	zh-CN	铣削	ZH-ZHAN-2019 p. 206	high	confirms catalog
+236	threading	cutting a screw thread	zh-CN	螺纹切削	SIEMENS-802D-TURN-ZH-2003 PDF p. 266	high	differs from catalog: 螺纹 (short)
+236	threading	cutting a screw thread	zh-CN	螺纹切削	FANUC-B-64304CM-2-ZH PDF p. 36	high	differs from catalog: 螺纹
+237	tool axis	direction of the cutter centreline	zh-CN	刀具轴	SIEMENS-802DSL-MILL-ZH-2006 PDF p. 288	medium	drilling-axis parameter AXN; differs from catalog: 刀轴
+238	workpiece	the part being machined	zh-CN	工件	ZH-WANGSX-2012 p. 21	high	confirms catalog
+238	workpiece	the part being machined	zh-CN	工件	FANUC-B-64304CM-2-ZH PDF p. 180	high	confirms catalog
+239	constrain	add a fixed relation to sketch geometry	zh-CN	约束	ZH-HOU-2014 PDF p. 11	high	confirms catalog
+239	constrain	add a fixed relation to sketch geometry	zh-CN	约束	ZH-WANGYL-2011 p. 65	high	confirms catalog
+241	ID	inside diameter	zh-CN	内径	ZH-ZHAN-2019 p. 163	high	confirms catalog
+241	ID	inside diameter	zh-CN	内径	ZH-HOU-2014 PDF p. 187	high	confirms catalog
+242	pipe	tubular routed body	zh-CN	管道	ZH-WANGSX-2012 p. 122	medium	confirms catalog
+242	pipe	tubular routed body	zh-CN	管子	ZH-CHEN-2018 p. 34	medium	also: 管子
+243	cutting data	recommended speeds and feeds for a tool and material	zh-CN	切削数据	ZH-CMES-2013-V1 p. 333	medium	confirms catalog
+243	cutting data	recommended speeds and feeds for a tool and material	zh-CN	切削用量	ZH-CMES-2013-V2 p. 328	medium	also: 切削用量
+244	start point	where a toolpath begins	zh-CN	起点	ZH-HOU-2014 PDF p. 33	medium	confirms catalog
+244	start point	where a toolpath begins	zh-CN	起始点	SIEMENS-802DSL-MILL-ZH-2006 PDF p. 225	medium	also: 起始点
+245	axial	along the cutter axis (axial depth, stepdown)	zh-CN	轴向	ZH-WANGSX-2012 p. 26	high	
+245	axial	along the cutter axis (axial depth, stepdown)	zh-CN	轴向	ZH-HOU-2014 PDF p. 28	high	
+247	compensation	control-side adjustment for tool radius or length	zh-CN	补偿	FANUC-B-64304CM-2-ZH PDF p. 154	high	刀具半径补偿; confirms catalog
+247	compensation	control-side adjustment for tool radius or length	zh-CN	补偿	SIEMENS-802D-TURN-ZH-2003 PDF p. 168	high	刀尖半径补偿; confirms catalog
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	zh-CN	沉孔	ZH-HOU-2014 PDF p. 96	high	confirms catalog
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	zh-CN	沉孔	ZH-WANGB-2012 p. 9	high	confirms catalog
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	zh-CN	沉头孔	ZH-ZHAN-2019 p. 74	high	also: 沉头孔
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	zh-CN	沉头孔	ZH-WANGYL-2011 p. 142	high	also: 沉头孔
+249	fixed jaw	the jaw of a vise that does not move	zh-CN	固定钳口	ZH-CHEN-2018 p. 502	medium	confirms catalog
+250	spindle speed	rotation speed of the spindle, in revolutions per minute	zh-CN	主轴转速	SIEMENS-802DSL-FUNC-ZH-2005 PDF p. 140	medium	confirms catalog
+251	torch	the plasma or flame cutting head	zh-CN	焊炬	ZH-CHEN-2018 p. 104	high	sense: gas welding torch
+251	torch	the plasma or flame cutting head	zh-CN	焊炬	ZH-CMES-2013-V2 p. 451	high	sense: torch
+251	torch	the plasma or flame cutting head	zh-CN	焊割炬	ZH-CHEN-2018 p. 1345	medium	sense: welding/cutting torch; catalog: 割炬
+252	dovetail	angled locating form used to grip the work	zh-CN	燕尾	ZH-WANG-2015 p. 33	high	燕尾槽; confirms catalog
+252	dovetail	angled locating form used to grip the work	zh-CN	燕尾	ZH-CHEN-2018 p. 1236	high	燕尾导轨; confirms catalog
+258	revolve	turn a sketch profile around an axis to make a solid	zh-CN	旋转	ZH-HOU-2014 PDF p. 31	medium	旋转 command makes a 回转体; confirms catalog
+259	spiral	path winding out from or into a centre	zh-CN	螺旋线	ZH-HOU-2014 PDF p. 90	high	catalog: 螺旋 (CamCraft); confirms 螺旋线 (SolidCraft)
+259	spiral	path winding out from or into a centre	zh-CN	阿基米德螺旋线	ZH-CMES-2013-V2 p. 228	medium	sense: flat spiral
+260	surface speed	cutting speed at the tool edge, metres or feet per minute	zh-CN	切削速度	ZH-CMES-2013-V1 p. 387	medium	differs from catalog: 线速度
+260	surface speed	cutting speed at the tool edge, metres or feet per minute	zh-CN	线速度	ZH-WANG-2015 p. 94	medium	generic peripheral speed; confirms catalog
+261	wire EDM	electrical discharge machining with a moving wire electrode	zh-CN	线切割	ZH-CMES-2013-V2 p. 235	high	confirms catalog
+261	wire EDM	electrical discharge machining with a moving wire electrode	zh-CN	线切割	ZH-WANGYL-2011 p. 4	high	confirms catalog
+262	callout	note with a symbol or value pointing to a feature	zh-CN	标注	ZH-HOU-2014 PDF p. 10	high	confirms catalog
+262	callout	note with a symbol or value pointing to a feature	zh-CN	标注	ZH-WANGSX-2012 p. 182	high	confirms catalog
+263	conventional	conventional (up) milling direction	zh-CN	逆铣	SIEMENS-802D-MILL-ZH-2003 PDF p. 291	medium	
+263	conventional	conventional (up) milling direction	zh-CN	逆铣	SIEMENS-802DSL-MILL-ZH-2006 PDF p. 366	medium	same vendor
+265	indicator	dial test indicator for aligning the work	zh-CN	千分表	ZH-CHEN-2018 p. 719	high	dial indicator
+265	indicator	dial test indicator for aligning the work	zh-CN	千分表	ZH-CMES-2013-V1 p. 432	high	dial indicator
+267	lag angle	backward tilt of the tool in multi-axis cutting	zh-CN	后倾角	ZH-CHEN-2018 p. 571	low	sense: backward tilt of a gas-cutting nozzle; confirms catalog word
+272	multi-axis	machining with more than three axes moving or indexed	zh-CN	多轴	ZH-CMES-2013-V3 p. 459	medium	multi-axis worktable; confirms catalog
+273	pitch circle	reference circle of a gear where teeth mesh	zh-CN	分度圆	ZH-WANGB-2012 p. 156	high	confirms catalog
+273	pitch circle	reference circle of a gear where teeth mesh	zh-CN	分度圆	ZH-WANG-2015 p. 106	high	confirms catalog
+273	pitch circle	reference circle of a gear where teeth mesh	zh-CN	节圆	ZH-CMES-2013-V2 p. 646	medium	also: 节圆
+276	fully constrained	sketch whose geometry has no freedom left	zh-CN	完全约束	ZH-WANGYL-2011 p. 65	medium	confirms catalog
+280	cut-off	parting the part from the bar	zh-CN	切断	ZH-ZHAN-2019 p. 61	medium	confirms catalog
+281	engrave	cutting shallow text or lines with a pointed tool	zh-CN	雕刻	ZH-WANGYL-2011 p. 96	medium	confirms catalog
+283	minor diameter	smallest diameter of a thread	zh-CN	小径	ZH-WANG-2015 p. 189	high	confirms catalog
+283	minor diameter	smallest diameter of a thread	zh-CN	小径	ZH-WANGB-2012 p. 148	high	confirms catalog
+284	nose radius	corner radius at the tip of a turning insert	zh-CN	刀尖半径	SIEMENS-802D-TURN-ZH-2003 PDF p. 168	medium	刀尖半径补偿; differs from catalog: 刀尖圆弧半径
+285	roughness	measure of fine surface texture (Ra)	zh-CN	粗糙度	ZH-CHEN-2018 p. 14	high	表面粗糙度
+285	roughness	measure of fine surface texture (Ra)	zh-CN	粗糙度	ZH-WANG-2015 p. 31	high	表面粗糙度
+286	trochoidal	looping toolpath that keeps engagement low in slots	zh-CN	摆线	ZH-WANG-2015 p. 79	low	sense: cycloidal cam motion only; catalog: 摆线
+288	controller	the CNC control unit	zh-CN	数控系统	GSK-218M-ZH PDF p. 12	high	differs from catalog (empty)
+288	controller	the CNC control unit	zh-CN	数控系统	ZH-CHEN-2018 p. 592	high	
+288	controller	the CNC control unit	zh-CN	控制器	SIEMENS-802D-TURN-ZH-2003 PDF p. 168	medium	also: 控制器
+290	end mill	rotating cutter that cuts with its side and end	zh-CN	立铣刀	ZH-CUI-2019 PDF p. 92	high	confirms catalog
+290	end mill	rotating cutter that cuts with its side and end	zh-CN	立铣刀	ZH-CMES-2013-V3 p. 707	high	confirms catalog
+290	end mill	rotating cutter that cuts with its side and end	zh-CN	端铣刀	LOC-ATD-1969 p. 125	low	pinyin duanxiandao (end milling cutter; end mill); source prints pinyin only, characters are ours
+291	grooving	cutting narrow recesses on a lathe	zh-CN	切槽	SIEMENS-802D-TURN-ZH-2003 PDF p. 239	high	confirms catalog
+291	grooving	cutting narrow recesses on a lathe	zh-CN	切槽	ZH-WANGB-2012 p. 53	high	confirms catalog
+292	pinion	the smaller gear of a pair	zh-CN	小齿轮	ZH-WANG-2015 p. 33	high	confirms catalog
+292	pinion	the smaller gear of a pair	zh-CN	小齿轮	LOC-ATD-1969 p. 571	low	pinyin xiaochilun (pinion gear); source prints pinyin only, characters are ours
+293	section view	view of the part cut by a plane	zh-CN	剖视图	ZH-ZHAN-2019 p. 131	high	confirms catalog
+293	section view	view of the part cut by a plane	zh-CN	剖视图	ZH-WANGSX-2012 p. 181	high	confirms catalog
+294	unfold	lay a bent sheet metal part flat	zh-CN	展开	ZH-LIN-2009 p. 59	high	sheet-metal unfolding; confirms catalog
+294	unfold	lay a bent sheet metal part flat	zh-CN	展开	ZH-WANGYL-2011 p. 90	high	confirms catalog
+295	absolute	positions measured from the zero (G90)	zh-CN	绝对坐标	ZH-HOU-2014 PDF p. 68	high	
+295	absolute	positions measured from the zero (G90)	zh-CN	绝对值	SIEMENS-802D-MILL-ZH-2003 PDF p. 245	medium	cycle parameters given as absolute values
+296	bend radius	inside radius of a sheet metal bend	zh-CN	弯曲半径	ZH-LEI-2003 p. 57	high	also: 折弯半径
+296	bend radius	inside radius of a sheet metal bend	zh-CN	弯曲半径	ZH-LIN-2009 p. 14	high	
+296	bend radius	inside radius of a sheet metal bend	zh-CN	折弯半径	ZH-ZHAN-2019 p. 2	medium	confirms catalog
+297	boring bar	single-point tool for enlarging and truing a hole	zh-CN	镗刀	ZH-HUO-2018 p. 87	medium	sense: boring tool; confirms catalog
+298	corner radius	small radius ground on the corner of an end mill or insert	zh-CN	圆角半径	ZH-HOU-2014 PDF p. 35	high	confirms catalog
+298	corner radius	small radius ground on the corner of an end mill or insert	zh-CN	圆角半径	ZH-LEI-2003 p. 43	high	confirms catalog
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	zh-CN	埋头孔	ZH-HOU-2014 PDF p. 98	high	differs from catalog: 锥形沉孔
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	zh-CN	埋头孔	ZH-WANGYL-2011 p. 142	high	differs from catalog: 锥形沉孔
+300	deburr	removing burrs and sharp edges	zh-CN	去毛刺	ZH-CMES-2013-V2 p. 231	high	confirms catalog
+300	deburr	removing burrs and sharp edges	zh-CN	去毛刺	ZH-WANG-2015 p. 218	high	去掉毛刺; confirms catalog

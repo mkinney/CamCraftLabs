@@ -49,16 +49,20 @@ fn actions_have_ids_titles_and_rules() {
 
 #[test]
 fn common_sizes_are_the_nearest_of_the_rule_series() {
+    // The series include the number and letter drills (CamCraftLabs#611).
+    let inch = |x: f64| Some(x * 25.4);
+    let close = |a: Option<f64>, b: Option<f64>| (a.unwrap_or(0.0) - b.unwrap_or(9.0)).abs() < 1e-9;
     let (lo, hi) = crate::holes::common_sizes(5.13);
-    assert_eq!(lo, Some(5.0));
-    assert!(
-        (hi.unwrap_or(0.0) - 13.0 * 25.4 / 64.0).abs() < 1e-9,
-        "{hi:?}"
-    );
+    assert!(close(lo, inch(0.2010)), "No. 7: {lo:?}");
+    assert!(close(hi, inch(13.0 / 64.0)), "{hi:?}");
     let (lo, hi) = crate::holes::common_sizes(6.3);
-    assert_eq!(lo, Some(6.0));
-    assert!((hi.unwrap_or(0.0) - 6.35).abs() < 1e-9, "{hi:?}");
-    assert_eq!(crate::holes::common_sizes(2.55), (Some(2.5), Some(2.6)));
+    assert!(close(lo, inch(0.246)), "letter D: {lo:?}");
+    assert!(close(hi, Some(6.35)), "{hi:?}");
+    let (lo2, hi2) = crate::holes::common_sizes(2.55);
+    assert!(
+        close(lo2, inch(0.0995)) && close(hi2, inch(0.1015)),
+        "No. 39, No. 38"
+    );
     for d in [lo.unwrap_or(0.0), hi.unwrap_or(0.0)] {
         assert!(crate::holes::is_common_size(d), "{d}");
     }
@@ -135,12 +139,13 @@ fn a_through_hole_of_an_odd_size_gets_the_nearest_common_drills() {
         (small.commands[0]["params"]["distance"]
             .as_f64()
             .unwrap_or(0.0)
-            - 0.15)
+            - (6.3 - 0.246 * 25.4) / 2.0)
             .abs()
             < 1e-6
     );
     assert!(small.volume_change > 0.0, "a smaller hole adds material");
-    assert!(small.text.contains("made D6.00"), "{}", small.text);
+    // The nearest smaller drill is letter D, 0.246 in (CamCraftLabs#611).
+    assert!(small.text.contains("made D6.25"), "{}", small.text);
     let big = plan(&b, &a, &mesh, n, Action::Larger, &s).unwrap_or_else(|e| panic!("{e}"));
     assert!(
         (big.commands[0]["params"]["distance"]

@@ -1,0 +1,102 @@
+# provenance: shop-term glossary (CamCraftLabs#593), the books, dictionaries, manuals and regulation cited by the book pass (<lang>-books.tsv); citations only.
+id	sha8	kind	language	citation
+ADT-CNC4220-ZH	-	manual	zh-CN	ADT-CNC4220 操作说明书 (maker as printed: ADT)
+ADT-CNC4340-ZH	-	manual	zh-CN	ADT-CNC4340 铣床数控系统操作说明书 (maker as printed: ADT)
+ALFALAVAL-TG-EN-RU-SV	434cd537	dictionary	en-ru-sv	Alfa-Laval AB, Technical Glossary English — Russian — Swedish, First Edition, Tumba (no year printed)
+DE-BRECHER-2017	90e89fe0	book	de	Christian Brecher, Manfred Weck, Werkzeugmaschinen Fertigungssysteme: Konstruktion, Berechnung und messtechnische Beurteilung, Band 2, 2017
+DE-DIETRICH-2020	eda4b94e	book	de	Jochen Dietrich, Arndt Richter, Praxis der Zerspantechnik: Verfahren, Prozesse, Werkzeuge, 13. überarbeitete und ergänzte Auflage, Springer Vieweg, 2020
+DE-FACHKUNDE-2014	4c0ef4ab	book	de	Fachkunde Metall (Autorenkollektiv), Verlag Europa-Lehrmittel, Nourney, Vollmer GmbH & Co. KG, 2014
+DE-FOERSTER-2018	1638f158	book	de	Ralf Förster, Anna Förster, Einführung in die Fertigungstechnik: Lehrbuch für Studenten ohne Vorpraktikum, Springer Vieweg, 2018
+DE-FRITZ-2018	8b648c5e	book	de	Alfred Herbert Fritz (Hrsg.), Fertigungstechnik, 12., neu bearbeitete und ergänzte Auflage, Springer Vieweg, 2018
+DE-HOISCHEN-2014	a55d2c3b	book	de	Hans Hoischen (begr.), Andreas Fritz (Hrsg.), Technisches Zeichnen: Grundlagen, Normen, Beispiele, Darstellende Geometrie, 34., überarbeitete und erweiterte Auflage, 2014
+DE-JUNK-2022	27e458b0	book	de	Stefan Junk, Onshape – kurz und bündig: Einstieg in 3D-Druck und CNC-Biegen, 4., aktualisierte und erweiterte Auflage, Springer Vieweg, 2022
+DE-KIEF-2013	9a62dc99	book	de	Hans B. Kief, Helmut A. Roschiwal (Hrsg.), CNC-Handbuch 2013/2014, Carl Hanser Verlag München, 2013
+DE-KURZ-2017	06240e8e	book	de	Ulrich Kurz, Herbert Wittel, Konstruktives Zeichnen Maschinenbau: Technisches Zeichnen, Normung, CAD-Projektaufgaben, 2017
+DE-LABISCH-2014	24246238	book	de	Susanna Labisch, Christian Weber, Technisches Zeichnen: Selbstständig lernen und effektiv üben, 4., überarbeitete und erweiterte Auflage, 2014
+DE-RATTAT-2020	6c1a5d68	book	de	Christian Rattat, CNC-Fräsen für Maker und Modellbauer: Grundlagen – Technik – Praxis, 2., aktualisierte Auflage, dpunkt.verlag, 2020
+DE-SCHOENHERR-2002	09099f10	book	de	Herbert Schönherr, Spanende Fertigung, Oldenbourg Wissenschaftsverlag, 2002
+DPE-I-2019	9bff5779	dictionary	en-de-it	CIRP (Ed.), Dictionary of Production Engineering I – Metal Forming / Wörterbuch der Fertigungstechnik I – Umformtechnik / Dizionario di Ingegneria della Produzione I – Formatura dei Metalli, Trilingual Edition, Springer, 2019
+DPE-I1-2015	501f05e7	dictionary	de-en-fr	C.I.R.P. Office (Hrsg.), Wörterbuch der Fertigungstechnik / Dictionary of Production Engineering / Dictionnaire des Techniques de Production Mécanique Vol. I/1, Umformen 1 / Metal Forming 1 / Formage 1, 3rd edition, Springer Vieweg, Springer-Verlag Berlin Heidelberg, 2015
+DPE-I2-2015	b8d73018	dictionary	de-en-fr	C.I.R.P. Office (Hrsg.), Wörterbuch der Fertigungstechnik / Dictionary of Production Engineering / Dictionnaire des Techniques de Production Mécanique Vol. I/2, Umformen 2 / Metal Forming 2 / Formage 2, 3rd edition, Springer Vieweg, Springer-Verlag Berlin Heidelberg, 2015
+DPE-II-2020	67ba2e98	dictionary	en-de-it	CIRP (Ed.), Dictionary of Production Engineering II – Material Removal Processes / Wörterbuch der Fertigungstechnik II – Trennende Verfahren / Dizionario di Ingegneria della Produzione II, Trilingual Edition, Springer-Verlag GmbH Deutschland (Springer Vieweg), 2020
+DPE-IV-2020	e2ae4eb6	dictionary	en-de-it	CIRP (Ed.), Dictionary of Production Engineering IV – Assembly / Wörterbuch der Fertigungstechnik IV – Montage / Dizionario di Ingegneria della Produzione IV – Assemblaggio, Trilingual Edition, Springer, 2020
+ES-ALONSO-ND	e7c1df12	book	es	José Manuel Alonso (name as printed on the cover page), Técnicas de Mecanizado, no publisher or year visible in the scan
+ES-APUNTES-1998	15e11f54	book	es	Academia de Dibujo Técnico, Apuntes de dibujo técnico I, Instituto Politécnico Nacional, México, 1998 (14th reprint 2007)
+ES-BESA-2016	8ec38126	book	es	Antonio J. Besa Gonzálvez, Francisco J. Valero Chuliá, Diseño de máquinas, primera edición, Editorial Universitat Politècnica de València, 2016
+ES-GERLING-1984	774622d9	book	es	Heinrich Gerling, Alrededor de las máquinas-herramienta, tercera edición, versión española de Carlos Sáenz de Magarola, Editorial Reverté, Barcelona (catalog year 1984)
+ES-GIESECKE-2012	35f28ad7	book	es	Frederick E. Giesecke, Alva Mitchell, Henry Cecil Spencer, Ivan Leroy Hill et al., Dibujo técnico con gráficas de ingeniería, decimocuarta edición, Pearson Educación, México, 2012
+ES-GONZALEZ-2015	977d5b41	book	es	Francisco González Contreras, María Desamparados Meseguer Calas, Planificación de procesos de mecanizado, primera edición, Editorial Universitat Politècnica de València, 2015
+ES-HALL-1971	4a41bb20	book	es	Allen S. Hall, Alfred R. Holowenko et al., Teoría y problemas de diseño de máquinas (Serie Schaum), McGraw-Hill de México, 1971
+ES-ICONTEC-2012	484b3a35	book	es	ICONTEC, Compendio de dibujo técnico (Normas Técnicas Colombianas NTC), Bogotá, 2012
+ES-JEFFUS-2009	c973c30c	book	es	Jeffus (author per catalog), Soldadura: principios y aplicaciones, 5a edición, Ediciones Paraninfo, Madrid, 2009 (translation by Traducciones Vox Populi)
+ES-KRAR-2002	3bc902e5	book	es	Steve F. Krar, Albert F. Check, Tecnología de las Máquinas Herramienta, 5a edición, Alfaomega Grupo Editor, México, 2002 (Spanish translation of Technology of Machine Tools)
+ES-LENINA-2003	07db8e6f	book	es	Manual de Soldadura (no author on the first pages; catalog year 2003)
+ES-MARTEL-2009	ad97bd08	book	es	Colectivo de autores, Dibujo técnico para carreras de ingeniería, Editorial Félix Varela, La Habana, 2009
+ES-MOLERA-2014	73faa847	book	es	Pere Molerá Sola, Soldadura industrial: clases y aplicaciones (catalog year 2014)
+ES-MOTT-2006	d4231f65	book	es	Robert L. Mott, Diseño de elementos de máquinas, cuarta edición, Pearson Educación, México, 2006
+ES-NORTON-2011	c21589f5	book	es	Robert L. Norton, Diseño de máquinas: un enfoque integrado, cuarta edición, Pearson Educación, México, 2011
+ES-RAMIREZ-1998	8f476928	book	es	Dibujo técnico y geométrico, McGraw-Hill Interamericana, México, 1998 (author per catalog: Ramírez)
+ES-RUBIO-2011	28c56736	book	es	Eva María Rubio Alvir, Miguel Ángel Sebastián Pérez, Ejercicios y problemas de mecanizado, Pearson Educación / UNED, Madrid, 2011
+ES-SALUENA-2000	cf9e6a38	book	es	Xavier Salueña Berna, Amelia Nápoles Alberro, Tecnología mecánica, primera edición, Edicions UPC, Barcelona, 2000
+ES-TOVAR-2009	1139503b	book	es	Alejandro Plaza Tovar, Apuntes de desarrollo de productos mecánicos: mecánica, elementos de máquinas, lulu.com, 2009
+EURLEX-2023-1230-NL	-	regulation	nl	Regulation (EU) 2023/1230 of the European Parliament and of the Council on machinery, OJ L 165, 29.6.2023, NL version
+EURLEX-2023-1230-RO	-	regulation	ro	Regulation (EU) 2023/1230 of the European Parliament and of the Council on machinery, OJ L 165, 29.6.2023, RO version
+EURLEX-2023-1230-SV	-	regulation	sv	Regulation (EU) 2023/1230 of the European Parliament and of the Council on machinery, OJ L 165, 29.6.2023, SV version
+EUROTRANS-WKE4-1987	6589e46b	dictionary	de,es,fr,en,it,nl,sv,fi	EUROTRANS (Europäisches Komitee der Fachverbände der Hersteller von Getrieben und Antriebselementen), Wörterbuch der Kraftübertragungselemente, Band 4: Zahnradfertigung und -kontrolle / Diccionario de elementos de transmisión, Tomo 4: Fabricación de engranajes y verificación, Springer, Berlin Heidelberg New York, 1987
+FANUC-B-63944JA	-	manual	ja	FANUC, FANUC Series 30i/300i/300is-MODEL A, 31i/310i/310is-MODEL A ユーザズマニュアル（旋盤系／マシニングセンタ系共通）, B-63944JA/02
+FANUC-B-63944JA-1	-	manual	ja	FANUC, FANUC Series 30i/300i/300is-MODEL A, 31i/310i/310is-MODEL A ユーザズマニュアル（旋盤系）, B-63944JA-1/02
+FANUC-B-63944JA-2	-	manual	ja	FANUC, FANUC Series 30i/300i/300is-MODEL A, 31i/310i/310is-MODEL A ユーザズマニュアル（マシニングセンタ系）, B-63944JA-2/02
+FANUC-B-64304CM-2-ZH	-	manual	zh-CN	FANUC, FANUC Series 0i-D / 0i Mate-D 用户手册 (加工中心系统), B-64304CM-2/01
+FR-BAHR-1991	03b7226f	book	fr	Edouard Bahr, Le dessin technique de la tuyauterie industrielle, 3e édition, Éditions Technip, 1991
+FR-BARBEY-1979	d06db064	book	fr	Y. Barbey, Dessin technique, B.E.P. industriels, C.A.P. dessinateur, sujets corrigés et commentés (Feu vert), 1979
+FR-COL-2010	efba6cf3	book	fr	Alain Col, L'emboutissage des aciers, Dunod / L'Usine Nouvelle, 2010
+FR-DELPECH-2010	041f03c8	book	fr	Marc-André Figueres, Jean-Pierre Delpech, Le guide du moulage, 2e édition (2007), deuxième tirage, Eyrolles, 2010
+FR-GOUSSET-2012	ff289a35	book	fr	Jean-Pierre Gousset, Dessin technique et lecture de plan, Principes, Exercices, 2e édition enrichie, Eyrolles, 2012
+FR-GUICHARD-2013	c1f6edd2	book	fr	Jean-Claude Guichard, La soudure à l'arc électrique, des principes aux applications, 4e édition, Eyrolles, 2013
+GSK-218M-ZH	-	manual	zh-CN	广州数控设备有限公司, GSK218M 数控系统 编程及操作手册
+GSK-980TB-ZH	-	manual	zh-CN	广州数控设备有限公司, GSK980TB车床数控系统 使用手册
+HAAS-DE-MILL-2023	-	manual	de	Haas Automation, Bedienerhandbuch Fräse, 2023
+HAAS-ES-LATHE-2023	-	manual	es	Haas Automation, Manual del operador del torno, 2023
+HAAS-ES-MILL-2023	-	manual	es	Haas Automation, Manual del operador de la fresadora, 2023
+HAAS-FR-LATHE-2023	-	manual	fr	Haas Automation, Manuel de l'utilisateur de tour, 2023
+HAAS-FR-MILL-2023	-	manual	fr	Haas Automation, Manuel de l'opérateur de fraiseuse, 2023
+HAAS-SV-MILL-2011	-	manual	sv	Haas Automation, Fräsoperatörshandbok 96-0127 rev AH, Mars 2011
+LOC-ATD-1969	18eb7aa8	dictionary	zh-CN	Aerospace Technology Division, Library of Congress, Chinese-English Technical Dictionaries, Volume One: Aviation and Space, January 1969 (entries in pinyin; characters lost in the scan)
+MARKOV-1984	d7d3dd38	dictionary	en-de-fr-nl-ru	A. S. Markov, V. A. Romanov, V. I. Rydnik, E. G. Rys, V. M. Borsch, S. N. Korchemkin, N. S. Skorokhod, Yu. V. Fedirko, N. B. Shaykhon, Dictionary of Scientific and Technical Terminology: English, German, French, Dutch, Russian, Dordrecht: Springer Science+Business Media B.V., 1984
+RO-BELCIN-2011	4c3eb174	book	ro	Ovidiu Belcin, Corina Bîrleanu, Marius Pustan, Organe de mașini. Elemente constructive în proiectare, Risoprint, Cluj-Napoca, 2011
+RO-DROBOTA-1989	637c95e8	book	ro	Victor Drobotă, Mihail Atanasiu, Niculae Stere, Rezistența materialelor și organe de mașini, manual pentru clasele a X-a și a XI-a, Editura Didactică și Pedagogică, București (year 1989 from the library record)
+RO-HUSEIN-1989	8ea00571	book	ro	Gheorghe Husein, Mihail Tudose, Desen tehnic, manual pentru clasa a X-a, Editura Didactică și Pedagogică, București (reprint of the 1980 revised edition; year 1989 from the library record)
+RO-NEGOMIREANU-1984	8cb0a3db	book	ro	Ilie Negomireanu, Noțiuni introductive de desen tehnic, manual experimental pentru clasele a VI-a, a VII-a și a VIII-a, Editura Didactică și Pedagogică, București, 1984
+RO-NEGOMIREANU-1990	d42a9860	book	ro	Ilie Negomireanu, Noțiuni introductive de desen tehnic, manual experimental pentru clasele a VI-a, a VII-a și a VIII-a, Editura Didactică și Pedagogică, București (year 1990 from the library record)
+RO-ORGANE-1973	9968d21c	book	ro	Organe de mașini, manual pentru licee de specialitate anul III și școli de maiștri, Editura Didactică și Pedagogică, București (year 1973 from the library record; authors not legible in the scan)
+RO-VOICU-1989	d4be7308	book	ro	M. Voicu, P. Szel, R. Ghilezan, Utilajul și tehnologia prelucrărilor prin așchiere, manual pentru clasa a XII-a, licee industriale, Editura Didactică și Pedagogică, București, 1989 (reprint of the 1980 edition)
+ROUTLEDGE-EN-DE-2004	8299f7b2	dictionary	en-de	Langenscheidt Routledge German Technical Dictionary / Wörterbuch für Technik Englisch, 2nd Edition, Volume Two English-German, Routledge, 2004
+ROUTLEDGE-FTD-1994	20b9a8eb	dictionary	en-fr	Y. Arden (General Editor), Dictionnaire technique anglais / French Technical Dictionary, Vol. 2 Anglais-Français / English-French, Routledge, London and New York, 1994
+SCHLOMANN-I-1922	4efa52c4	dictionary	de-en-ru-fr-it-es	A. Schlomann (ed.), Illustrierte Technische Wörterbücher in sechs Sprachen, Band 1: Die Maschinenelemente und die gebräuchlichsten Werkzeuge, München und Berlin: R. Oldenbourg, 1922 (used only to read the English sense for the page.item keys of the Swedish volume)
+SCHLOMANN-I-NL-1921	b4614c46	dictionary	de-en-fr-ru-it-es+nl	A. Schlomann (series), P. Stülpnagel (ed.), Geïllustreerde technische woordenboeken: Machineonderdeelen en de gebruikelijkste gereedschappen, Duitsch/Engelsch/Fransch/Russisch/Italiaansch/Spaansch met Hollandsch supplement, voor Holland bewerkt door H. E. K. Ezerman, München en Berlijn: R. Oldenbourg; Deventer: Æ. E. Kluwer, 1921
+SCHLOMANN-I-SV-1916	cbcb1eb9	dictionary	sv	A. Schlomann (series), P. Stülpnagel (ed.), Illustrerade tekniska ordböcker, band I: Maskinelement och de vanligaste verktygen, svensk bearbetning av Torsten Jung, Stockholm: P. A. Norstedt & Söner, 1916
+SIEMENS-802D-MILL-ZH-2003	-	manual	zh-CN	Siemens, SINUMERIK 802D/802D base line 操作编程－铣床, 6FC5698-2AA10-0RP3, 2003.11
+SIEMENS-802D-TURN-ZH-2003	-	manual	zh-CN	Siemens, SINUMERIK 802D/802D base line 操作编程－车床, 6FC5698-2AA00-0RP3, 2003.11
+SIEMENS-802DSL-FUNC-ZH-2005	-	manual	zh-CN	Siemens, SINUMERIK 802D sl 功能说明, 版本 2005年05月
+SIEMENS-802DSL-MILL-ZH-2006	-	manual	zh-CN	Siemens, SINUMERIK 802D sl 操作编程 铣削 (BP--F), 版本 10/2006
+SIEMENS-SHOPMILL-TM-JA	-	manual	ja	Siemens, ShopMill トレーニングマニュアル (Japanese training manual)
+SIEMENS-SHOPTURN-JA	-	manual	ja	Siemens, SINUMERIK ShopTurn operating and programming manual, Japanese edition (title page not read; identified by its page headers)
+TW-DEJ-2002	69847cb1	dictionary	ja	Technisches Wörterbuch Deutsch-Englisch-Japanisch (trilingual smithery, tsgej5k ver. 1.0), CLCKIS-Tongermark, April 2002
+WFT-2-2004	64feaf08	dictionary	de-en-fr	CIRP (Hrsg.), Wörterbuch der Fertigungstechnik Bd. 2 Trennende Verfahren / Dictionary of Production Engineering Vol. 2 Material Removal Processes / Dictionnaire des Techniques de Production Mécanique Vol. 2, 1. Auflage, Springer-Verlag Berlin Heidelberg, 2004
+WFT-3-2004	3e1e12ea	dictionary	de-en-fr	CIRP (Hrsg.), Wörterbuch der Fertigungstechnik Bd. 3 Produktionssysteme / Dictionary of Production Engineering Vol. 3 Manufacturing Systems / Dictionnaire des Techniques de Production Mécanique Vol. 3 Systèmes de Production, 1. Auflage, Springer-Verlag Berlin Heidelberg, 2004
+ZH-CHEN-2018	1c92e2d6	book	zh-CN	陈祝年, 陈茂爱 编著, 焊接工程师手册, 第3版, 机械工业出版社, 2018
+ZH-CMES-2013-V1	afd61aa7	book	zh-CN	中国机械工程学会热处理学会 编, 热处理手册 第1卷 工艺基础, 第4版(修订本), 机械工业出版社, 2013
+ZH-CMES-2013-V2	7f952c49	book	zh-CN	中国机械工程学会热处理学会 编, 热处理手册 第2卷 典型零件热处理, 第4版(修订本), 机械工业出版社, 2013
+ZH-CMES-2013-V3	e0a63aef	book	zh-CN	中国机械工程学会热处理学会 编, 热处理手册 第3卷 热处理设备和工辅材料, 第4版, 机械工业出版社, 2013
+ZH-CUI-2019	061b2e6a	book	zh-CN	崔岩 编著, 钢的成分、组织与性能 第四分册 工模具钢, 第2版, 科学出版社, 2019
+ZH-HOU-2014	5f4f82be	book	zh-CN	侯洪生, 刘广武 主编, CATIA V5 机械设计案例教程, 人民邮电出版社, 2014
+ZH-HUO-2018	94b9e8be	book	zh-CN	霍览宇, 满莎 主编, 机床电气控制与 PLC, 电子工业出版社, 2018
+ZH-LEI-2003	28a36190	book	zh-CN	雷正保 编著, 汽车覆盖件冲压成形 CAE 技术, 国防科技大学出版社, 2003
+ZH-LI-2011	b67bc9e4	book	zh-CN	李颖晴 主编, UG NX 7.5 注塑模设计师基础与范例标准教程, 电子工业出版社, 2011
+ZH-LIN-2009	ce5533c0	book	zh-CN	林通 等编著, AutoForm 4.0 钣金冲压成形分析从入门到精通, 机械工业出版社, 2009 (printed 2010)
+ZH-WANG-2015	b94dd23c	book	zh-CN	王瑜 等主编, 机械设计基础, 第5版, 哈尔滨工业大学出版社, 2015
+ZH-WANGB-2012	f6ae28c0	book	zh-CN	王冰, 邢伟 主编, 机械制图与 AutoCAD, 航空工业出版社, 2012
+ZH-WANGSX-2012	68793d9c	book	zh-CN	王树勋 主编, UG NX 7.5 注塑模具设计, 电子工业出版社, 2012
+ZH-WANGYL-2011	e2257fa5	book	zh-CN	王义林 主编, 模具 CAD 基础, 机械工业出版社, 2011
+ZH-ZHAN-2017	c051f7d1	book	zh-CN	詹建新 主编, UG 10.0 塑料模具设计实例教程, 电子工业出版社, 2017
+ZH-ZHAN-2019	ac470e04	book	zh-CN	詹建新 主编, UG 12.0 冲压模具设计实例教程, 电子工业出版社, 2019
