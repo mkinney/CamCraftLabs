@@ -161,6 +161,8 @@ fn every_rule_of_the_table_is_seeded_by_a_part_or_a_setting() {
         "MACH-COOLANT",
         // a picked machine with specs, tests/machine_specs.rs (CamCraftLabs#572)
         "MACH-SPINDLE-SPEED",
+        // a sheet material on a bent angle, tests/sheet_bend.rs (CamCraftLabs#642)
+        "MACH-SHEET-BEND",
     ];
     let exp = expected();
     let used: Vec<&str> = exp["parts"]

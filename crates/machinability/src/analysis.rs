@@ -9,7 +9,8 @@ use crate::rules::{Hit, Rules, rules};
 use crate::settings::{Settings, label, setups_text};
 use crate::{
     angles, chamfers, coolant, corners, edges, finish, freeform, hold, holes, material, plan,
-    sheet, small, specs, stock, summary, tapped, threads, tubes, walls, waste, workhold,
+    sheet, sheet_bend, small, specs, stock, summary, tapped, threads, tubes, walls, waste,
+    workhold,
 };
 use findings::{Report, Severity};
 use serde::Serialize;
@@ -141,7 +142,15 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     });
     hits.extend(sheet::fold_hits(&rules, brep, &folds, s));
     let sheet = sheet::detect(brep, &mesh, &acc);
-    hits.extend(sheet.as_ref().map(|sh| sheet::sheet_hit(&rules, brep, sh)));
+    if let Some(sh) = &sheet {
+        let mut h = sheet::sheet_hit(&rules, brep, sh);
+        // No limit for this material: the sheet finding says so (CamCraftLabs#642).
+        if let Some(note) = sheet_bend::not_checked(&mat, sh.thickness) {
+            h.finding.why.text.push_str(&note);
+        }
+        hits.push(h);
+        hits.extend(sheet_bend::check(&rules, brep, sh, &mat));
+    }
     hits.extend(waste::check(&rules, brep));
     hits.extend(holes::check(&rules, brep, &mesh, s));
     let size_hits = stock::check(&rules, brep, s);

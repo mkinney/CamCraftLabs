@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" width="240" height="150" role="img" aria-label="Sketch: a sheet bent too tight cracks on the outside, a larger inside radius does not">
+<title>A sheet bent too tight cracks on the outside; a larger inside radius does not</title>
+<rect width="240" height="150" fill="#ffffff"/>
+<path d="M24 40 V98 Q24 110 36 110 H100 V98 H36 V40 Z" fill="#c8ccd2" stroke="#555555"/>
+<path d="M23 103 l7 -3 M27 108 l5 -6 M33 111 l2 -8" stroke="#d55e00" stroke-width="2" fill="none"/>
+<path d="M144 40 V82 Q144 110 172 110 H220 V98 H172 Q156 98 156 82 V40 Z" fill="#c8ccd2" stroke="#555555"/>
+<path d="M172 82 L161 93" stroke="#2f4f7f" fill="none"/>
+<text x="174" y="80" font-family="sans-serif" font-size="11" fill="#2f4f7f">R = k x t</text>
+<text x="44" y="80" font-family="sans-serif" font-size="11" fill="#d55e00">R too small</text>
+<text x="24" y="130" font-family="sans-serif" font-size="11" fill="#d55e00">outside cracks</text>
+<text x="144" y="130" font-family="sans-serif" font-size="11" fill="#222222">bends clean</text>
+<text x="24" y="30" font-family="sans-serif" font-size="11" fill="#222222">sheet, thickness t</text>
+</svg>

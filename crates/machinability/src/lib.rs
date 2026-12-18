@@ -43,6 +43,7 @@ pub mod render;
 pub mod rules;
 pub mod settings;
 pub mod sheet;
+pub mod sheet_bend;
 pub mod shop;
 pub mod slotfix;
 pub mod small;
