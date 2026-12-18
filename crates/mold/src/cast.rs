@@ -118,6 +118,7 @@ pub fn metal(process: &str, id: &str) -> Result<(String, Material), String> {
             strip_open: None,
             draft_min: None,
             bend: None,
+            glass_filled: false,
         },
     ))
 }

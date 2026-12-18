@@ -67,6 +67,8 @@ pub struct Material {
     pub draft_min: Option<Cited>,
     /// A note for an L or U section with a tight inside bend (glass-filled grades).
     pub bend: Option<Cited>,
+    /// The grade carries glass fibre (the `glass_filled` flag of its row).
+    pub glass_filled: bool,
 }
 
 /// A value the part check needs: known, or held by an open question of the row.
@@ -152,6 +154,7 @@ pub fn from_row(id: &str, row: &Row) -> Result<Material, String> {
         strip_open,
         draft_min,
         bend,
+        glass_filled: row.glass_filled,
     })
 }
 

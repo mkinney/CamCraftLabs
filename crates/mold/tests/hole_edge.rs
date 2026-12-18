@@ -102,6 +102,38 @@ fn a_web_of_half_a_diameter_to_the_edge_is_costly_in_a_glass_filled_plastic() {
 }
 
 #[test]
+fn a_glass_filled_grade_of_the_material_table_is_costly_without_the_flag() {
+    for material in ["pa66-gf", "pa6-gf"] {
+        let s = Settings {
+            material: material.into(),
+            ..Settings::default()
+        };
+        let c = run("hole_edge", &s);
+        let e = edge(&c);
+        assert_eq!(e.len(), 1, "{material}: {}", listing(&c));
+        assert_eq!(e[0].0.severity, Severity::Costly, "{material}");
+        assert!(
+            !e[0].0.why.text.contains("unfilled"),
+            "{material}: {}",
+            e[0].0.why.text
+        );
+    }
+}
+
+#[test]
+fn an_unfilled_grade_of_the_material_table_stays_a_note() {
+    let s = Settings {
+        material: "pa66".into(),
+        ..Settings::default()
+    };
+    let c = run("hole_edge", &s);
+    let e = edge(&c);
+    assert_eq!(e.len(), 1, "{}", listing(&c));
+    assert_eq!(e[0].0.severity, Severity::Note);
+    assert!(e[0].0.why.text.contains("unfilled plastic"));
+}
+
+#[test]
 fn the_same_web_is_a_note_in_an_unfilled_plastic() {
     let c = run("hole_edge", &Settings::default());
     let e = edge(&c);

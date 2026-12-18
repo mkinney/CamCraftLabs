@@ -41,7 +41,8 @@ pub struct Settings {
     #[serde(default)]
     pub side_actions: Vec<V>,
     /// The plastic carries glass fibre (MOLD-HOLE-EDGE, CamCraftLabs#613): a thin web beside a
-    /// hole is costly, not a note. The material table has no filled plastic, so the user says it.
+    /// hole is costly, not a note. The glass-filled grades of the material table (`glass_filled`
+    /// in their row) count as filled already; this flag is for a filled grade that is not there.
     #[serde(default)]
     pub glass_filled: bool,
     /// The wall faces of threaded holes by id (MOLD-HOLE-EDGE): such a hole needs a wider web.

@@ -13,7 +13,6 @@
     "pruner": { "kind": "book", "cite": "Pruner and Nesch, Understanding Injection Molds (Hanser, 2013)" },
     "rees": { "kind": "book", "cite": "Rees and Catoen, Selecting Injection Molds: Weighing Cost versus Productivity (Hanser, 2006)" },
     "rosato": { "kind": "book", "cite": "Rosato and Rosato, Injection Molding Handbook (3rd ed., 2000)" },
-    "darcom-706-314": { "kind": "book", "cite": "DARCOM-P 706-314, Engineering Design Handbook: Discontinuous Fiberglass Reinforced Thermoplastics (April 1981)" },
     "ticona": { "kind": "datasheet", "cite": "Ticona, Designing With Plastic: The Fundamentals (TDM-1)" },
     "bayer": { "kind": "datasheet", "cite": "Bayer, Part and Mold Design: Thermoplastics" },
     "gastrow": { "kind": "book", "cite": "Gastrow, Injection Molds (4th ed., Hanser, 2006)" },
@@ -248,7 +247,7 @@
       "why": "The melt parts round the core pin of a hole and joins again behind it, so the web between the hole and the edge of the part, or the next hole, holds a weld line; a narrow web there is where the part cracks first. The web is measured from the side of the hole, not from its centre (our own reading: the source does not say, and this is the stricter one); for two holes of different size the larger diameter counts (our own choice).",
       "numbers": "Web from a hole to the edge of the part, and between two holes, at least 1 x the hole diameter; at least 3 x for a threaded hole, where the thread raises the stress. The source covers glass-filled thermoplastics.",
       "processes": ["injection"],
-      "source": "DARCOM-P 706-314, Engineering Design Handbook: Discontinuous Fiberglass Reinforced Thermoplastics (April 1981), holes: spacing and distance from an edge",
+      "source": "US Army Materiel Development and Readiness Command, DARCOM-P 706-314 (April 1981), holes: spacing and distance from an edge",
       "source_checked": false,
       "pages": ["6-5"],
       "open": ["OPEN-HOLE-EDGE-PAGE"],
@@ -880,5 +879,6 @@
     "OPEN-TAB-GATE-SIZE": { "section10": 0, "needs": "source", "source_checked": false, "question": "No book of the research gives a tab gate's size (CamCraftLabs#577): ERIC MLD-J4 and Campo say what a tab gate is and when to use it, the sizes (tab at least 75 % of the wall, at least 5-6 mm wide) come from web overviews that the research did not confirm. MOLD-GATE-TAB uses our own picks within them until a book page is found." },
     "OPEN-RESIN-WALL": { "section10": 0, "needs": "source", "source_checked": false, "question": "The pages cited for the engineering resins of CamCraftLabs#609 (DuPont Delrin and Zytel/Minlon molding guides, Bayer Part and Mold Design, DARCOM-P 706-314) give no wall range for acetal, nylon 66, nylon 6 (unfilled or glass-filled), polycarbonate or TPU. Their rows name this question instead of a range, and the part check says that the wall is not checked, until a page with a range is found." },
     "OPEN-RESIN-SHRINK": { "section10": 0, "needs": "source", "source_checked": false, "question": "Of the engineering resins of CamCraftLabs#609, only acetal has a shrinkage from a cited page (Delrin guide p. 31). No cited page gives one for nylon 66, nylon 6, polycarbonate or TPU. For the glass-filled grades DARCOM-P 706-314 p. 6-1 gives only a share of the unfilled resin's shrinkage (about a third to a half) and that it is less along the flow than across it, so the two values along and across the flow wait for a page with numbers. mold make refuses these resins until then." },
-    "OPEN-PA66-STRIP": { "section10": 0, "needs": "source", "source_checked": false, "question": "No page cited in CamCraftLabs#609 gives a strippable undercut for unfilled nylon 66: the Zytel/Minlon guide p. 12 gives 3 % for glass-filled nylon, and Bayer p. 34 gives 5 % for unfilled nylon 6. Until a page is found, the part check strips nothing in unfilled PA66 (every held undercut is MOLD-UNDERCUT)." }  }
+    "OPEN-PA66-STRIP": { "section10": 0, "needs": "source", "source_checked": false, "question": "No page cited in CamCraftLabs#609 gives a strippable undercut for unfilled nylon 66: the Zytel/Minlon guide p. 12 gives 3 % for glass-filled nylon, and Bayer p. 34 gives 5 % for unfilled nylon 6. Until a page is found, the part check strips nothing in unfilled PA66 (every held undercut is MOLD-UNDERCUT)." }
+  }
 }

@@ -136,7 +136,17 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     // A boss's core hole is MOLD-BOSS's: its web to the boss's outside is not judged here.
     let boss_holes: Vec<usize> = found.iter().flat_map(|b| b.hole_faces.clone()).collect();
     let lim = hole_edge::limits(&rules, nominal)?;
-    hits.extend(hole_edge::check(&rules, brep, &mesh, &s, &lim, &boss_holes));
+    // The plastic is filled when the user says so or when its row is a glass-filled grade.
+    let mut edge_settings = s.clone();
+    edge_settings.glass_filled |= mat.glass_filled;
+    hits.extend(hole_edge::check(
+        &rules,
+        brep,
+        &mesh,
+        &edge_settings,
+        &lim,
+        &boss_holes,
+    ));
     let holes: Vec<_> = machinability::cyl::groups(brep)
         .into_iter()
         .filter(|g| g.is_hole())
