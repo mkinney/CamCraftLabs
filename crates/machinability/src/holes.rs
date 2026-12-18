@@ -6,14 +6,17 @@ use crate::cyl::{self, CylGroup};
 use crate::geom::{Mesh, dot, len, scale, sub};
 use crate::rules::{Hit, HitSpec, Rules, THROUGH_HOLE, hit, hit_with, p3};
 use crate::settings::Settings;
+use crate::tapdrills;
 use crate::through;
 
-/// Common metric drill sizes (mm): 0.1 steps to 3 mm, 0.5 steps to 32 mm, 1/64 inch steps to 1 1/4 inch.
+/// Common drill sizes (mm): 0.1 steps to 3 mm, 0.5 steps to 32 mm, 1/64 inch steps to 1 1/4
+/// inch, and the metric tap drills, number drills and letter drills of [`tapdrills`]
+/// (CamCraftLabs#611).
 pub fn is_common_size(d: f64) -> bool {
-    let near = |x: f64| (d - x).abs() < 0.02;
+    let near = |x: f64| (d - x).abs() < tapdrills::SAME;
     let metric = (d <= 3.0 && near((d * 10.0).round() / 10.0)) || near((d * 2.0).round() / 2.0);
     let inch = near((d / 25.4 * 64.0).round() / 64.0 * 25.4);
-    metric || inch
+    metric || inch || tapdrills::is_standard(d)
 }
 
 /// The nearest common drill sizes below and above `d` (mm), of the same series as
@@ -22,7 +25,11 @@ pub fn common_sizes(d: f64) -> (Option<f64>, Option<f64>) {
     let tenths = (1..=30).map(|i| f64::from(i) / 10.0);
     let halves = (1..=64).map(|i| f64::from(i) * 0.5);
     let inch = (1..=80).map(|i| f64::from(i) * 25.4 / 64.0);
-    let all: Vec<f64> = tenths.chain(halves).chain(inch).collect();
+    let all: Vec<f64> = tenths
+        .chain(halves)
+        .chain(inch)
+        .chain(tapdrills::sizes())
+        .collect();
     let below = all
         .iter()
         .copied()
@@ -148,7 +155,10 @@ pub fn check(rules: &Rules, brep: &Brep, mesh: &Mesh, s: &Settings) -> Vec<Hit> 
         let d = 2.0 * g.radius;
         let at = g.centre;
         let ids = g.faces.clone();
-        let place = format!("hole D{d:.2} at {}", p3(at));
+        let tap = tapdrills::thread_for(d)
+            .map(|t| format!(" (tap drill for {t})"))
+            .unwrap_or_default();
+        let place = format!("hole D{d:.2}{tap} at {}", p3(at));
         let e = ends(brep, g);
         let ratio = g.depth / d;
         if ratio > s.max_hole_ratio {
