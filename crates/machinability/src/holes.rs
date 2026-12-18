@@ -3,17 +3,20 @@
 
 use crate::brep::Brep;
 use crate::cyl::{self, CylGroup};
-use crate::geom::{Mesh, dot};
+use crate::geom::{Mesh, dot, len, scale, sub};
 use crate::rules::{Hit, HitSpec, Rules, THROUGH_HOLE, hit, hit_with, p3};
 use crate::settings::Settings;
+use crate::tapdrills;
 use crate::through;
 
-/// Common metric drill sizes (mm): 0.1 steps to 3 mm, 0.5 steps to 32 mm, 1/64 inch steps to 1 1/4 inch.
+/// Common drill sizes (mm): 0.1 steps to 3 mm, 0.5 steps to 32 mm, 1/64 inch steps to 1 1/4
+/// inch, and the metric tap drills, number drills and letter drills of [`tapdrills`]
+/// (CamCraftLabs#611).
 pub fn is_common_size(d: f64) -> bool {
-    let near = |x: f64| (d - x).abs() < 0.02;
+    let near = |x: f64| (d - x).abs() < tapdrills::SAME;
     let metric = (d <= 3.0 && near((d * 10.0).round() / 10.0)) || near((d * 2.0).round() / 2.0);
     let inch = near((d / 25.4 * 64.0).round() / 64.0 * 25.4);
-    metric || inch
+    metric || inch || tapdrills::is_standard(d)
 }
 
 /// The nearest common drill sizes below and above `d` (mm), of the same series as
@@ -22,7 +25,11 @@ pub fn common_sizes(d: f64) -> (Option<f64>, Option<f64>) {
     let tenths = (1..=30).map(|i| f64::from(i) / 10.0);
     let halves = (1..=64).map(|i| f64::from(i) * 0.5);
     let inch = (1..=80).map(|i| f64::from(i) * 25.4 / 64.0);
-    let all: Vec<f64> = tenths.chain(halves).chain(inch).collect();
+    let all: Vec<f64> = tenths
+        .chain(halves)
+        .chain(inch)
+        .chain(tapdrills::sizes())
+        .collect();
     let below = all
         .iter()
         .copied()
@@ -43,6 +50,61 @@ struct Ends {
     bottom: Option<usize>,
     cone_bottom: bool,
     slanted: Option<(usize, f64)>,
+}
+
+/// True when the hole is blind: it is not through (CamCraftLabs#610: the mold core-pin check
+/// tells a blind core from one held at both ends). Every hole that is not proved through is
+/// read as blind, the stricter reading.
+pub fn is_blind(brep: &Brep, g: &CylGroup) -> bool {
+    !is_through(brep, g)
+}
+
+/// True only when both ends of the hole open onto the outside: at each end, every face that
+/// meets the hole wall faces away from the hole (a plane whose normal points out of the hole,
+/// or a face that reaches past the wall radius, such as a countersink). A flat or drill-point
+/// floor, a filleted or ball floor, or the step of a counterbore closes an end.
+pub fn is_through(brep: &Brep, g: &CylGroup) -> bool {
+    // [low end, high end]: (a face opens it, a face closes it)
+    let mut end = [(false, false); 2];
+    let slack = 1e-3 * (1.0 + g.depth);
+    for e in &brep.edges {
+        let [a, b] = match e.faces.as_slice() {
+            [a, b] => [*a, *b],
+            _ => continue,
+        };
+        let other = match (g.faces.contains(&a), g.faces.contains(&b)) {
+            (true, false) => b,
+            (false, true) => a,
+            _ => continue,
+        };
+        let Some(f) = brep.faces.get(other) else {
+            continue;
+        };
+        let s = dot(sub(e.mid, g.centre), g.axis);
+        if (g.depth / 2.0 - s.abs()).abs() > slack {
+            continue; // not at an end of the hole (a cross hole, a seam)
+        }
+        let out = if s > 0.0 { g.axis } else { scale(g.axis, -1.0) };
+        let opens = match f.kind.as_str() {
+            "plane" => {
+                if dot(f.normal, g.axis).abs() < 0.05 {
+                    continue;
+                }
+                dot(f.normal, out) > 0.0
+            }
+            _ => f.vertices.iter().any(|v| {
+                let d = sub(*v, g.centre);
+                len(sub(d, scale(g.axis, dot(d, g.axis)))) > g.radius + slack
+            }),
+        };
+        let i = usize::from(s > 0.0);
+        if opens {
+            end[i].0 = true;
+        } else {
+            end[i].1 = true;
+        }
+    }
+    end.iter().all(|&(opens, closes)| opens && !closes)
 }
 
 fn ends(brep: &Brep, g: &CylGroup) -> Ends {
@@ -93,7 +155,10 @@ pub fn check(rules: &Rules, brep: &Brep, mesh: &Mesh, s: &Settings) -> Vec<Hit> 
         let d = 2.0 * g.radius;
         let at = g.centre;
         let ids = g.faces.clone();
-        let place = format!("hole D{d:.2} at {}", p3(at));
+        let tap = tapdrills::thread_for(d)
+            .map(|t| format!(" (tap drill for {t})"))
+            .unwrap_or_default();
+        let place = format!("hole D{d:.2}{tap} at {}", p3(at));
         let e = ends(brep, g);
         let ratio = g.depth / d;
         if ratio > s.max_hole_ratio {
