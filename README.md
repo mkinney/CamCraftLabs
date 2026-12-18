@@ -44,6 +44,8 @@ Open limits: the Discord bot waits for its test-server run through the CamCraft 
 
 **Other folders.** Data (facts, formulas, references, support, test parts, the schema) and the council reports: [docs/tools/data.md](docs/tools/data.md).
 
+**Job results.** The pinned [results feed](https://github.com/mkinney/CamCraftLabs/issues/686) collects finished, failed and blocked jobs. [Report a job](docs/job-results.md).
+
 ## Words and acronyms
 
 | Term | Meaning |

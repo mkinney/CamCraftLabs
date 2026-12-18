@@ -1,0 +1,79 @@
+"""Job publication/privacy regressions; our own cases for CamCraftLabs#631."""
+
+import importlib.util
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+spec = importlib.util.spec_from_file_location("report", Path(__file__).with_name("report.py"))
+report = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(report)
+
+
+class Reports(unittest.TestCase):
+    def sample(self, **kwargs):
+        args = dict(job="loop", result="done", outputs=[report.BASE + "/pull/123"],
+                    needs="none", key="0123456789abcdef")
+        args.update(kwargs)
+        return report.body(**args)
+
+    def test_blocked(self):
+        self.assertIn("needs-owner: desktop", self.sample(result="blocked", needs="desktop"))
+        with self.assertRaises(ValueError):
+            self.sample(result="blocked")
+
+    def test_private_or_foreign_data_rejected(self):
+        for url in ["/tmp/private", "https://example.org/a", report.BASE + "/pull/1?token=x",
+                    report.BASE + "/issues/1\nprivate", report.BASE + "/issues/1#private"]:
+            with self.subTest(url=url), self.assertRaises(ValueError):
+                self.sample(outputs=[url])
+        for field in [dict(key="private-host"), dict(job="private-host"), dict(needs="private-path")]:
+            with self.assertRaises(ValueError):
+                self.sample(**field)
+
+    def test_retry_and_conflict(self):
+        text = self.sample()
+        comment = dict(body=text, html_url="comment-url")
+        with patch.object(report, "gh", return_value=[[comment]]) as gh:
+            self.assertEqual(report.publish(text), "comment-url")
+            self.assertEqual(gh.call_count, 1)
+            with self.assertRaises(ValueError):
+                report.publish(text.replace("Result: done", "Result: failed"))
+
+    def test_paginated_publication(self):
+        with patch.object(report, "gh", side_effect=[[[], []], {"html_url": "new-url"}]) as gh:
+            self.assertEqual(report.publish(self.sample()), "new-url")
+            self.assertEqual(gh.call_args.kwargs["data"]["body"], self.sample())
+
+    def test_cli_invalid_input_has_no_traceback(self):
+        import subprocess
+        result = subprocess.run(
+            ["python3", "-I", str(Path(__file__).with_name("report.py")),
+             "--job", "loop", "--result", "done", "--key", "private-path"],
+            capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stdout, "")
+        self.assertNotIn("private-path", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
+    def test_workflow_never_copies_names_or_logs(self):
+        event = dict(repository=dict(full_name=report.REPO), workflow_run=dict(
+            path=".github/workflows/ci.yml", name="private name", id=123,
+            run_attempt=2, conclusion="failure"))
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "event.json"
+            path.write_text(json.dumps(event))
+            result = report.workflow(path)
+            self.assertIn("Result: failed", result)
+            self.assertIn("run-123-2", result)
+            self.assertNotIn("private", result)
+            event["workflow_run"]["path"] = ".github/workflows/job-results.yml"
+            path.write_text(json.dumps(event))
+            self.assertIsNone(report.workflow(path))
+
+
+if __name__ == "__main__":
+    unittest.main()
