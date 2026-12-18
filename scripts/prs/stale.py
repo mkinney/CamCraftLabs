@@ -16,6 +16,8 @@ MAX_AGE = timedelta(days=3)
 MAX_QUIET = timedelta(days=2)
 RED = {"FAILURE", "ERROR", "TIMED_OUT", "STARTUP_FAILURE", "ACTION_REQUIRED"}
 MAX_FILES = 20
+# Attributes are read from this tree: GitHub's merge ignores the merge=union of our .gitattributes.
+EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 
 
 def run(*args, ok=(0,)):
@@ -31,7 +33,7 @@ def when(text):
 
 def conflicts(base, head):
     """Files that do not merge. Reads git objects only: no code of the PR runs."""
-    done = run("git", "merge-tree", "--write-tree", "--name-only", "--no-messages", "-z",
+    done = run("git", f"--attr-source={EMPTY_TREE}", "merge-tree", "--write-tree", "--name-only", "--no-messages", "-z",
                base, head, ok=(0, 1))
     if done.returncode == 0:
         return []

@@ -75,18 +75,18 @@ class Conflicts(unittest.TestCase):
                 git("commit", "-m", "c")
 
             git("init", "-b", "main")
-            commit(both="1\n", other="1\n")
+            commit(**{".gitattributes": "joined merge=union\n"}, joined="1\n", both="1\n", other="1\n")
             git("branch", "clean")
             git("switch", "-c", "clash")
-            commit(both="2\n")
+            commit(both="2\n", joined="2\n")
             git("switch", "clean")
             commit(other="2\n")
             git("switch", "main")
-            commit(both="3\n")
+            commit(both="3\n", joined="3\n")
             here = os.getcwd()
             os.chdir(folder)
             try:
-                self.assertEqual(stale.conflicts("main", "clash"), ["both"])
+                self.assertEqual(stale.conflicts("main", "clash"), ["both", "joined"])
                 self.assertEqual(stale.conflicts("main", "clean"), [])
                 with self.assertRaises(RuntimeError):
                     stale.conflicts("main", "no-such-ref")
