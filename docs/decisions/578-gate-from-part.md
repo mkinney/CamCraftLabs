@@ -14,9 +14,9 @@ extreme") for a mold of one cavity. File 234 stays as it is.
   4. an end of the long axis, when one side is more than 5 % longer (Rees and Catoen pp. 46-47;
      Jones);
   5. the shortest longest flow path, in 0.1 mm steps (Dangel pp. 92-100); then -X, +X, -Y, +Y.
-- **Inputs.** `--gate-at -x|+x|-y|+y|X,Y` (`--gate` is the gate type of
-  CamCraftLabs#577; the place has its own flag, so that the two compose) (a side, or a point within 1 mm of a side's outermost edge)
-  and `--cosmetic F1,F2` (face ids as `mold check` numbers them). Both are CLI inputs. The panel's
+- **Inputs.** `--gate-at -x|+x|-y|+y|X,Y` (a side, or a point within 1 mm of a side's outermost
+  edge) and `--cosmetic F1,F2` (face ids as `mold check` numbers them). `--gate` stays the gate
+  type of CamCraftLabs#577, so that the two compose. Both are CLI inputs. The panel's
   **Make mold** keeps the automatic choice and has no field for them. Both are refused for a mold
   of more than one cavity, which keeps the gates of CamCraftLabs#579 (each on its side that faces
   the sprue), and for a silicone or gravity mold.

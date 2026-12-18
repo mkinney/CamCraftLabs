@@ -123,7 +123,8 @@ pub fn block_holds_the_feed(m: &Made) {
     let (lo, hi) = (m.plan.block_min, m.plan.block_max);
     let mut seen = 0;
     for c in m.plan.cuts.iter().filter(|c| {
-        ["MOLD-SPRUE", "MOLD-RUNNER", "MOLD-COLD-SLUG", "MOLD-GATE"].contains(&c.rule.as_str())
+        ["MOLD-SPRUE", "MOLD-RUNNER", "MOLD-COLD-SLUG"].contains(&c.rule.as_str())
+            || c.rule.starts_with("MOLD-GATE")
     }) {
         let (a, b) = c.shape.bounds();
         for k in 0..2 {

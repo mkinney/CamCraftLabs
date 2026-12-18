@@ -335,6 +335,44 @@ fn a_gate_type_and_a_runner_section_follow_the_chosen_side() {
         assert!(hi > edge * m.plan.factor, "{kind:?}: {hi}");
         block_holds_the_feed(&m);
     }
+    // A tunnel gate: its cone points away from the part along +Y and its end disc is on the
+    // parting plane.
+    let d = part("draft");
+    let mut s = settings("draft", "tormach", "abs", false);
+    s.gate = GateKind::Tunnel;
+    s.gate_at = Some(GateChoice::Side(Side::PlusY));
+    let m = make("draft.brep.json", &d, &s).expect("make");
+    let cone = m
+        .plan
+        .cuts
+        .iter()
+        .find_map(|c| match c.shape {
+            Shape::Frustum { axis, .. } if c.rule.starts_with("MOLD-GATE") => Some((axis, c)),
+            _ => None,
+        })
+        .expect("tunnel cone");
+    assert!(cone.0[1] > 0.5 && cone.0[0].abs() < 1e-6, "{:?}", cone.0);
+    assert!((cone.1.shape.bounds().0[2] - m.plan.parting).abs() < 1e-3);
+    block_holds_the_feed(&m);
+    // A half-round runner: it runs along Y and keeps its half on the moving side.
+    let mut s = settings("clean", "morgan-g100t", "pp", false);
+    s.gate_at = Some(GateChoice::Side(Side::PlusY));
+    let run = Runner::new(RunnerShape::HalfRound, Some(Half::Moving)).expect("runner");
+    let m = make_with("clean.brep.json", &b, &s, &run).expect("make");
+    block_holds_the_feed(&m);
+    let Some(Shape::HalfCylinder { axis, side, .. }) = m
+        .plan
+        .cuts
+        .iter()
+        .find(|c| c.rule == "MOLD-RUNNER")
+        .map(|c| c.shape.clone())
+    else {
+        panic!("half-round runner")
+    };
+    assert!(
+        axis[1].abs() > 0.5 && side == [0.0, 0.0, 1.0],
+        "{axis:?} {side:?}"
+    );
     let mut s = settings("clean", "morgan-g100t", "pp", false);
     s.gate_at = Some(GateChoice::Side(Side::PlusY));
     let run = Runner::new(RunnerShape::Trapezoid, Some(Half::Moving)).expect("runner");
