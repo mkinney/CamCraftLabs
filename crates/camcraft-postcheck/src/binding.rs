@@ -220,6 +220,15 @@ impl Rule {
     }
 }
 
+/// Words of a canned cycle that the control keeps when a different cycle code follows.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct KeptWords {
+    /// Letters out of Z, R, Q and P.
+    pub words: String,
+    pub fact: FactRef,
+}
+
 /// The rules of one control.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -230,6 +239,16 @@ pub struct Binding {
     /// start incremental (G91.1); the cited fact of an `arc-radius` rule says which.
     #[serde(default)]
     pub arc_centre_absolute_at_start: bool,
+    /// The fact that M6 stops the spindle. Without one, a tool change leaves it not known whether
+    /// the spindle turns, and no rule that cites a fact rests on it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tool_change_stops_spindle: Option<FactRef>,
+    /// The fact that the X of a dwell block (G4) is a time, not a move.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dwell_takes_x: Option<FactRef>,
+    /// Cycle words kept when the cycle code changes. Every other word belongs to its own cycle.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub cycle_words_kept: Vec<KeptWords>,
     pub rules: Vec<Rule>,
 }
 
@@ -242,6 +261,14 @@ pub const BUILTIN: [&str; 4] = [
 ];
 
 impl Binding {
+    /// Every fact that the binding cites outside its rules.
+    pub fn behaviour_facts(&self) -> impl Iterator<Item = &FactRef> {
+        self.tool_change_stops_spindle
+            .iter()
+            .chain(&self.dwell_takes_x)
+            .chain(self.cycle_words_kept.iter().map(|k| &k.fact))
+    }
+
     /// Reads a binding from JSON text.
     pub fn from_json(text: &str) -> Result<Self, Error> {
         serde_json::from_str(text).map_err(|e| Error::Binding(e.to_string()))

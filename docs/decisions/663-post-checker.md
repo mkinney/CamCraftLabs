@@ -10,7 +10,7 @@ Piece 2 of CamCraftLabs#662. Use and coverage: [docs/tools/postcheck.md](../tool
 
 **Dropped.** Adding the checks to `camcraft-nclint` (its rule model is one block at a time; stateful checks would change its engine and its seven rule sets). Extending `nc-sim` (it would have to drop three dependencies first, and it is a simulator with a machine model, not a post check). Loading `data/ncfacts` at run time (where CamCraft keeps the data is still an open question of [fold-in.md](../fold-in.md), question 2).
 
-**Cost to change.** Low. 1,900 lines in 11 modules, the largest 359 lines; the public API is `Binding`, `Limits`, `check`, `verify` and the report types.
+**Cost to change.** Low. 13 modules, each under 400 lines; the public API is `Binding`, `Limits`, `check`, `verify` and the report types.
 
 ### Checks are code, citations are data, and a test ties each citation to the data
 
@@ -24,7 +24,7 @@ Piece 2 of CamCraftLabs#662. Use and coverage: [docs/tools/postcheck.md](../tool
 
 ### A missing fact means "not covered", never a guess
 
-**Decided.** A category with no rule for the control appears as "not covered" in every report. Facts are used for the control they belong to only: a LinuxCNC alarm is not cited for PathPilot, even though PathPilot is built on LinuxCNC. Where the data lacks a fact, the check does not run for that control. Gaps found while binding, for a later ncfacts change: PathPilot's group-1 facts do not list G73 and G83, and its coolant group would wrongly make M7 with M8 a conflict, so neither is bound; LinuxCNC has no group facts for motion and plane, and no fact that a new cycle needs Z or that R must not be below Z; FANUC has no block rule for modal groups (and keeps the last code of a group), no tool-change and no spindle facts; Haas has no tool-change or spindle facts.
+**Decided.** A category with no rule for the control appears as "not covered" in every report. Facts are used for the control they belong to only: a LinuxCNC alarm is not cited for PathPilot, even though PathPilot is built on LinuxCNC. Where the data lacks a fact, the check does not run for that control. Gaps found while binding, for a later ncfacts change: PathPilot's group-1 facts do not list G73 and G83, and its coolant group would wrongly make M7 with M8 a conflict, so neither is bound; LinuxCNC has no group facts for motion and plane; FANUC has no block rule for modal groups (and keeps the last code of a group), no fact for the tool-change order and none for the spindle; Haas has no rule facts for the tool-change order or for the spindle at a cycle.
 
 **Why.** CamCraft's Prime Directive: a check that guesses can pass a bad program or block a good one, and neither is visible. "Not covered" is visible.
 
@@ -52,17 +52,47 @@ Piece 2 of CamCraftLabs#662. Use and coverage: [docs/tools/postcheck.md](../tool
 
 **Cost to change.** Remove the call in `steps.rs`.
 
+### What a control does between the rules is cited too, or is not known
+
+**Decided.** Three behaviours change what later checks see, so the binding cites a fact for each, and `verify` checks those citations like the others.
+
+- `tool_change_stops_spindle`: LinuxCNC (p. 606; an INI option can turn it off, so the program depends on a setting) and Haas (96-8210, p. 471). After M6 the spindle counts as stopped. PathPilot and FANUC have no such fact for every tool change. There the state is "not started since the change": the own warning reports it, and G86 or G96, whose error cites a fact, is listed as not checked.
+- `cycle_words_kept`: the words that stay when a different cycle code follows. PathPilot keeps R (p. 15), Haas keeps P (p. 463), FANUC keeps all cycle data until it is changed or cancelled (B-64694EN-2, p. 39). Every other word belongs to its own cycle, so G81 and then G83 with no Z is an error where the control needs Z on a new cycle.
+- `dwell_takes_x`: FANUC G04 takes its time in P or X (D74F-0210, p. 139), so that X is not a move. On the other controls an axis word beside G4 stays a move, as RS-274/NGC reads it.
+
+**Why.** Each of these passed a bad program, or failed a good one, when the walk assumed one answer for all controls.
+
+**Dropped.** Treating M6 as a spindle stop everywhere (an error on PathPilot would then rest on a guess).
+
+**Cost to change.** One field in the binding.
+
+### State before motion: a machine move defers the check
+
+**Decided.** A move in machine coordinates (G53, G28, G30) needs the units only. Plane, distance mode and work offset stay due until the first move in work coordinates. A safe retract at the start of a program must not hide a missing G54.
+
 ### What the walk does not follow
 
-**Decided.** Macro statements and the blocks inside O-word `if`, `while`, `do` and `repeat` are skipped and listed as "not checked" (a conditional `M2` inside a probing branch must not end the program for the rest of the walk). After G28, G30, G53, G92, G10 and a probe move the position of the axes concerned is unknown until an absolute move sets it; an arc from an unknown position is not checked and is listed. Canned cycles in incremental mode are checked for their words but not followed. An unset plane is read as XY for arcs (the facts give G17 as the power-on default for LinuxCNC and Haas), and the plane item of "state before motion" reports it where a fact makes it a setting.
+**Decided.** Macro statements and the blocks inside O-word `if`, `while`, `do` and `repeat` are skipped and listed as "not checked" (a conditional `M2` inside a probing branch must not end the program for the rest of the walk). What such a line can change is *unknown* after it, which is not the same as *not set*. No finding rests on an unknown value.
+
+- Words with an expression (`G1 X#1 F100`): the codes count, the axes are unknown.
+- A line in a branch or loop: each value that it would change is unknown.
+- A call (`o<x> call`, M97, M98, G65, G66), a block that a GOTO can reach, and a statement that the checker does not know: everything is unknown. If the first move comes after one of these, the report says that its state is not known.
+- An O-word subroutine definition does not run where it stands: its body is checked from an unknown state, and the program goes on with the state from before it.
+- An assignment to a parameter of 1000 or more, or to an indirect one, can move a work offset: the position is unknown.
+
+The position is also unknown after a change of work offset (G54 to G59.3), a tool change, G92.1 to G92.3 and, for Z, G43 and G49. After G28, G30, G53, G92, G10 and a probe move the position of the axes concerned is unknown until an absolute move sets it; an arc from an unknown position is not checked and is listed. Canned cycles in incremental mode are checked for their words but not followed. An unset plane is read as XY for arcs (the facts give G17 as the power-on default for LinuxCNC and Haas), and the plane item of "state before motion" reports it where a fact makes it a setting.
 
 **Why.** A check on a position the checker does not know is a guess.
 
-**Cost to change.** Each item is local to one function of `run.rs` or `cycle.rs`.
+**Dropped.** Evaluating expressions and calls (that is an interpreter, and the parameters are on the machine).
+
+**Cost to change.** `known.rs` holds what is forgotten, `flow.rs` how a line is read.
 
 ### Soft limits come from the user, in work coordinates
 
 **Decided.** `Limits` (JSON) gives the travel of X, Y and Z in the work coordinates of one job, the spindle maximum and the feed maximum, with a `source` that every finding repeats. The checker has no machine numbers of its own. The test-part run did not use limits: no sourced travel in work coordinates exists for those jobs.
+
+A program that sets no units, or whose units are not known, has no travel or feed check; the report lists that as not checked.
 
 **Why.** Machine travel is in machine coordinates, a program is in work coordinates, and the work offset is not in the program. Only the user knows both.
 

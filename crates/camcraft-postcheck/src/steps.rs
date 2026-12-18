@@ -5,31 +5,50 @@
 use camcraft_nclint::token::{Block, Code};
 
 use crate::binding::{Item, Rule};
+use crate::known::{Mode, Spindle};
 use crate::report::{Category, Cite};
 use crate::run::{Ctx, fmt_num};
 use crate::state::{Effects, g};
 
 impl Ctx<'_> {
-    /// The first motion of the program: the states the program must have set by now.
+    /// The first motion of the program: the states the program must have set by now. A move in
+    /// machine coordinates needs the units only; the first move in work coordinates the rest too.
     pub(crate) fn first_motion(&mut self, line: usize, machine: bool) {
-        if self.state.motion_seen {
+        let units_seen = self.state.machine_seen;
+        if self.state.motion_seen || (machine && units_seen) {
             return;
         }
-        self.state.motion_seen = true;
+        if machine {
+            self.state.machine_seen = true;
+        } else {
+            self.state.motion_seen = true;
+        }
         let s = self.state.clone();
+        let unknown = s.units.is_unknown()
+            || s.plane.is_unknown()
+            || s.absolute.is_unknown()
+            || s.offset.is_unknown();
+        if unknown && !machine {
+            self.report.skip(
+                line,
+                "first motion after a line that is not evaluated: the state it needs is not known",
+            );
+        }
         self.with_rules(
             |r| matches!(r, Rule::SetBeforeMotion { .. }),
             |cx, r| {
                 let Rule::SetBeforeMotion { item, .. } = r else {
                     return;
                 };
-                let (set, what) = match item {
-                    Item::Units => (s.units.is_some(), "units (G20/G21)"),
-                    Item::Plane => (s.plane.is_some() || machine, "plane (G17/G18/G19)"),
-                    Item::Distance => (s.absolute.is_some() || machine, "distance mode (G90/G91)"),
-                    Item::WorkOffset => (s.offset_set || machine, "work offset (G54 to G59.3)"),
+                let (unset, due, what) = match item {
+                    Item::Units => (s.units.is_unset(), !units_seen, "units (G20/G21)"),
+                    Item::Plane => (s.plane.is_unset(), !machine, "plane (G17/G18/G19)"),
+                    Item::Distance => (s.absolute.is_unset(), !machine, "distance mode (G90/G91)"),
+                    Item::WorkOffset => {
+                        (s.offset.is_unset(), !machine, "work offset (G54 to G59.3)")
+                    }
                 };
-                if !set {
+                if unset && due {
                     cx.emit(
                         r,
                         "set-before-motion",
@@ -43,7 +62,7 @@ impl Ctx<'_> {
 
     pub(crate) fn tool_change(&mut self, b: &Block, comp_before: bool) {
         self.report.checked.tool_changes += 1;
-        let no_tool = self.state.tool_selected.is_none();
+        let no_tool = self.state.tool_selected.is_unset();
         self.spindle_reported = false;
         self.tool_probed = false;
         self.with_rules(
@@ -76,10 +95,7 @@ impl Ctx<'_> {
             return;
         }
         self.state.length_pending = false;
-        let t = self
-            .state
-            .tool_selected
-            .map_or("?".into(), |t| t.to_string());
+        let t = self.tool();
         self.with_rules(
             |r| matches!(r, Rule::LengthAfterChange { .. }),
             |cx, r| {
@@ -93,10 +109,16 @@ impl Ctx<'_> {
         );
     }
 
+    /// The selected tool number, for a message.
+    fn tool(&self) -> String {
+        let t = self.state.tool_selected.get();
+        t.map_or("?".into(), |t| t.to_string())
+    }
+
     pub(crate) fn feed(&mut self, b: &Block, mode: Code, fx: &Effects) {
         let line = b.line;
         let arc_or_line = mode == g(10) || mode == g(20) || mode == g(30);
-        if self.state.inverse_time && arc_or_line && !fx.has_f {
+        if self.state.inverse_time == Mode::Set(true) && arc_or_line && !fx.has_f {
             self.with_rules(
                 |r| matches!(r, Rule::InverseTimeEveryBlock { .. }),
                 |cx, r| {
@@ -123,10 +145,11 @@ impl Ctx<'_> {
                 },
             );
         }
-        let missing = self.state.feed.is_none_or(|f| f == 0.0);
+        let zero = self.state.feed == Mode::Set(0.0);
+        let missing = zero || self.state.feed.is_unset();
         if missing && !self.feed_reported {
             self.feed_reported = true;
-            let what = if self.state.feed.is_some() {
+            let what = if zero {
                 "F is zero"
             } else {
                 "no F has been set"
@@ -139,10 +162,12 @@ impl Ctx<'_> {
     }
 
     pub(crate) fn spindle(&mut self, b: &Block, mode: Code) {
-        if self.state.spindle_on {
-            return;
-        }
         let line = b.line;
+        match self.state.spindle {
+            Spindle::On | Spindle::Unknown => return,
+            Spindle::NotSinceChange => return self.spindle_since_change(line, mode),
+            Spindle::Off => {}
+        }
         let mut cited = false;
         self.rules()
             .filter(|(r, codes)| matches!(r, Rule::SpindleForCycle { .. }) && codes.contains(&mode))
@@ -158,7 +183,7 @@ impl Ctx<'_> {
                     format!("G{} with the spindle stopped", fmt_num(mode.1)),
                 );
             });
-        if self.state.css {
+        if self.state.css == Mode::Set(true) {
             cited = true;
             self.with_rules(
                 |r| matches!(r, Rule::SpindleInCss { .. }),
@@ -172,18 +197,40 @@ impl Ctx<'_> {
                 },
             );
         }
-        // A tool that has probed (G38) since its change is a probe: its feed moves are not cuts.
-        if !cited && !self.spindle_reported && !self.tool_probed {
+        if !cited {
+            self.own_spindle_rule(line, "with the spindle stopped");
+        }
+    }
+
+    /// After an M6 that no fact says stops the spindle: the own rule, and the cited checks that
+    /// need to know whether it turns are listed as not made.
+    fn spindle_since_change(&mut self, line: usize, mode: Code) {
+        let css = self.state.css == Mode::Set(true);
+        let needs = self.rules().any(|(r, codes)| match r {
+            Rule::SpindleForCycle { .. } => codes.contains(&mode),
+            Rule::SpindleInCss { .. } => css,
+            _ => false,
+        });
+        if needs {
+            self.report.skip(
+                line,
+                "spindle not started since the tool change, and no fact that M6 stops it",
+            );
+        }
+        self.own_spindle_rule(line, "with no spindle start since the tool change");
+    }
+
+    /// The own rule, once per tool. A tool that has probed (G38) since its change is a probe: its
+    /// feed moves are not cuts.
+    fn own_spindle_rule(&mut self, line: usize, how: &str) {
+        if !self.spindle_reported && !self.tool_probed {
             self.spindle_reported = true;
-            let t = self
-                .state
-                .tool_selected
-                .map_or("?".into(), |t| t.to_string());
+            let t = self.tool();
             self.emit_other(
                 line,
                 Category::Spindle,
                 "spindle-at-feed",
-                format!("feed move with the spindle stopped (T{t}; first of this tool)"),
+                format!("feed move {how} (T{t}; first of this tool)"),
                 Cite::Own {
                     reason: "the control accepts it; a cutting tool fed into stock with the spindle stopped breaks. \
                              Expected for a probe or a drag tool."

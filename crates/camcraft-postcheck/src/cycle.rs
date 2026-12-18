@@ -20,15 +20,16 @@ pub(crate) fn check(cx: &mut Ctx<'_>, b: &Block, mode: Code, fx: &Effects) {
         (&mut words.q, 'Q'),
         (&mut words.p, 'P'),
     ] {
-        if let Some(v) = value(b, letter) {
-            *slot = Some(v);
+        if b.has(letter) {
+            *slot = value(b, letter);
         }
     }
     let kept = cx.state.cycle;
     let starts = fx.motion_code.is_some();
     let comp = cx.state.comp;
-    let inverse = cx.state.inverse_time;
-    let absolute = cx.state.absolute != Some(false);
+    let inverse = cx.state.inverse_time.get() == Some(true);
+    // With no G90 or G91 in the program, the words are read as absolute.
+    let absolute = cx.state.absolute.is_unset() || cx.state.absolute.get() == Some(true);
     let has = |l: char| match l {
         'Z' => kept.z.is_some(),
         'R' => kept.r.is_some(),
@@ -49,7 +50,7 @@ pub(crate) fn check(cx: &mut Ctx<'_>, b: &Block, mode: Code, fx: &Effects) {
                 format!("{name} in inverse-time feed mode (G93)"),
                 "cycle-inverse-time",
             )),
-            Rule::CycleWords { words, .. } if starts && codes.contains(&mode) => {
+            Rule::CycleWords { words, .. } if starts && !kept.unknown && codes.contains(&mode) => {
                 let missing: String = words.chars().filter(|l| !has(*l)).collect();
                 (!missing.is_empty()).then(|| {
                     let list: Vec<String> = missing.chars().map(String::from).collect();
@@ -88,7 +89,7 @@ pub(crate) fn check(cx: &mut Ctx<'_>, b: &Block, mode: Code, fx: &Effects) {
     if !absolute {
         cx.report.skip(
             line,
-            "canned cycle in incremental mode: positions not followed",
+            "canned cycle in incremental or unknown distance mode: positions not followed",
         );
         cx.state.pos = [None; 3];
         return;

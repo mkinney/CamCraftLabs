@@ -41,7 +41,7 @@ for f in &report.findings { println!("{}: {} ({})", f.line, f.message, f.cite); 
 | Category | Checks | PathPilot | LinuxCNC | Haas NGC | FANUC 0i-F |
 |---|---|---|---|---|---|
 | modal groups | two codes of one group in a block | yes | yes (groups with facts) | yes | not covered: no fact (FANUC keeps the last code) |
-| canned cycles | required Z/R/Q kept through a cycle run, Q > 0, R not below Z, an axis word, no cycle under cutter comp or in G93, axis words after G80 | yes | yes, except Z required and R below Z (no fact) | Z required | Q present and not zero |
+| canned cycles | required Z/R/Q kept through a cycle run, Q > 0, R not below Z, an axis word, no cycle under cutter comp or in G93, axis words after G80 | yes | yes | Z required | Q present and not zero |
 | state before motion | units, plane, distance mode, work offset set before the first move | warning, all four | work offset (#5220 picks it) | units (Setting 9 picks it) | plane, distance mode (P3402 picks them) |
 | tool change | M6 with no T, M6 under comp, G43 after M6 before the first cut | G43 after M6 (warning) | T before M6, no comp | not covered | not covered |
 | spindle at cuts | G86 needs the spindle; feed move in G96 with the spindle stopped | yes | yes | not covered | not covered |
@@ -53,9 +53,11 @@ A category with no fact for the control is reported as "not covered" in every re
 checked by a guess. One own rule has no control fact and is only ever a warning: a feed move with
 the spindle stopped, once per tool, not for a tool that has probed (G38, G31).
 
-What it does not follow: macro statements and O-word branches and loops (reported as "not
-checked"), the position after G28, G30, G53 or a probe move (unknown until the next absolute
-move), and canned cycles in incremental mode.
+What it does not follow: macro statements, O-word branches and loops, and subprogram calls
+(reported as "not checked"; what they can change is unknown after them, and no finding rests on
+it), the position after a tool change, a change of work offset, G28, G30, G53 or a probe move
+(unknown until the next absolute move), and canned cycles in incremental mode. With `--limits`, a
+program that sets no G20 or G21 is listed as not checked against the travel.
 
 Each report also says what it checked (feed moves, arcs, radius pairs compared, cycle blocks,
 tool changes), so that a clean report shows its coverage.
@@ -66,6 +68,8 @@ tool changes), so that a clean report shows its coverage.
 object, document and page it cites, and the numbers it uses (the arc tolerance). The test
 `every_cited_fact_is_in_the_data` checks every citation against `data/ncfacts`, and every
 modal-group code against an `in_modal_group` fact of that group. A wrong page fails the test.
+A binding also cites what the control does between the rules: whether M6 stops the spindle, which
+cycle words stay when the cycle code changes, and whether the X of a G4 block is a time.
 
 ## rs274 cross-check
 

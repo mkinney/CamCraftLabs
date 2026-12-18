@@ -13,7 +13,12 @@ use crate::state::{AXES, CENTRE, Plane, Units, value};
 pub(crate) fn check(cx: &mut Ctx<'_>, b: &Block, cw: bool, target: [Option<f64>; 3]) {
     let line = b.line;
     cx.report.checked.arcs += 1;
-    let plane = cx.state.plane.unwrap_or(Plane::Xy);
+    if cx.state.plane.is_unknown() {
+        cx.report.skip(line, "arc in an unknown plane");
+        crate::travel::point(cx, line, target);
+        return;
+    }
+    let plane = cx.state.plane.get().unwrap_or(Plane::Xy);
     let (a0, a1) = plane.axes();
     let normal = 3 - a0 - a1;
     let has_r = b.has('R');
@@ -21,8 +26,8 @@ pub(crate) fn check(cx: &mut Ctx<'_>, b: &Block, cw: bool, target: [Option<f64>;
     let off_plane = b.has(CENTRE[normal]);
     let start = cx.state.pos[a0].zip(cx.state.pos[a1]);
     let end = target[a0].zip(target[a1]);
-    let units = cx.state.units;
-    let arc_absolute = cx.state.arc_absolute;
+    let units = cx.state.units.get();
+    let arc_absolute = cx.state.arc_absolute.get();
     let name = if cw { "G2" } else { "G3" };
 
     // Centre and its radii, when the geometry is known.
@@ -31,10 +36,10 @@ pub(crate) fn check(cx: &mut Ctx<'_>, b: &Block, cw: bool, target: [Option<f64>;
         (Some(s), Some(_)) if in_plane => {
             let i = value(b, CENTRE[a0]);
             let j = value(b, CENTRE[a1]);
-            if arc_absolute {
-                i.zip(j)
-            } else {
-                Some((s.0 + i.unwrap_or(0.0), s.1 + j.unwrap_or(0.0)))
+            match arc_absolute {
+                Some(true) => i.zip(j),
+                Some(false) => Some((s.0 + i.unwrap_or(0.0), s.1 + j.unwrap_or(0.0))),
+                None => None,
             }
         }
         _ => None,
@@ -112,6 +117,10 @@ pub(crate) fn check(cx: &mut Ctx<'_>, b: &Block, cw: bool, target: [Option<f64>;
         _ => {
             let why = if start.is_none() {
                 format!("arc from an unknown {}{} position", AXES[a0], AXES[a1])
+            } else if let (Some(s), Some(e), Some(r)) = (start, end, value(b, 'R'))
+                && !same_point(s, e)
+            {
+                format!("no arc of R{r} reaches its end point: the chord is longer than 2R")
             } else {
                 "arc centre not known".to_string()
             };

@@ -1,6 +1,8 @@
 {
   "control": "linuxcnc",
   "arc_centre_absolute_at_start": false,
+  "tool_change_stops_spindle":
+    {"subject": "M6", "qualifier": "", "predicate": "note", "object": "stops spindle unless TOOL_CHANGE_WITH_SPINDLE_ON is set", "source": "LinuxCNC Documentation (PDF)", "page": 606},
   "rules": [
     {"check": "modal-group", "group": "G3 (distance mode)", "codes": ["G90", "G91"], "severity": "error",
      "fact": {"subject": "G", "qualifier": "", "predicate": "same_block", "object": "unlimited count, maximum one per modal group", "source": "LinuxCNC Documentation (PDF)", "page": 920}},
@@ -19,6 +21,10 @@
     {"check": "modal-group", "group": "G13 (control mode)", "codes": ["G61", "G61.1", "G64"], "severity": "error",
      "fact": {"subject": "G", "qualifier": "", "predicate": "same_block", "object": "unlimited count, maximum one per modal group", "source": "LinuxCNC Documentation (PDF)", "page": 920}},
 
+    {"check": "cycle-words", "codes": ["G73", "G81", "G82", "G83", "G84", "G85", "G86", "G87", "G88", "G89"], "words": "Z", "severity": "error",
+     "fact": {"subject": "canned-cycle", "qualifier": "", "predicate": "alarm_if", "object": "depth axis (e.g. Z in G17) missing on first line", "source": "LinuxCNC Documentation (PDF)", "page": 963}},
+    {"check": "cycle-r-below-z", "severity": "error",
+     "fact": {"subject": "canned-cycle", "qualifier": "", "predicate": "alarm_if", "object": "R is less than Z (or active depth axis)", "source": "LinuxCNC Documentation (PDF)", "page": 963}},
     {"check": "cycle-words", "codes": ["G73"], "words": "R", "severity": "error",
      "fact": {"subject": "G73", "qualifier": "", "predicate": "alarm_if", "object": "R is omitted", "source": "LinuxCNC Documentation (PDF)", "page": 958}},
     {"check": "cycle-words", "codes": ["G83"], "words": "Q", "severity": "error",

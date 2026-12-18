@@ -18,10 +18,14 @@ fn cite(cx: &Ctx<'_>) -> Cite {
 /// axis is a finding; [`finish`] adds the count of all of them.
 pub(crate) fn point(cx: &mut Ctx<'_>, line: usize, p: [Option<f64>; 3]) {
     let Some(limits) = cx.limits else { return };
-    let Some(k) = limits.factor(cx.state.units) else {
+    let travel = limits.travel();
+    if travel.iter().all(Option::is_none) {
+        return;
+    }
+    let Some(k) = limits.factor(cx.state.units.get()) else {
+        no_units(cx, line);
         return;
     };
-    let travel = limits.travel();
     for i in 0..3 {
         let (Some(v), Some([lo, hi])) = (p[i], travel[i]) else {
             continue;
@@ -51,12 +55,23 @@ pub(crate) fn point(cx: &mut Ctx<'_>, line: usize, p: [Option<f64>; 3]) {
     }
 }
 
+/// Lists, once, that the travel and feed limits were not applied.
+fn no_units(cx: &mut Ctx<'_>, line: usize) {
+    if !cx.no_units_reported {
+        cx.no_units_reported = true;
+        cx.report.skip(
+            line,
+            "travel and feed limits not applied: the program units (G20/G21) are not known here",
+        );
+    }
+}
+
 /// Checks the spindle speed of a block with an S word.
 pub(crate) fn speed(cx: &mut Ctx<'_>, line: usize, block: &camcraft_nclint::token::Block) {
     let (Some(max), Some(s)) = (cx.limits.and_then(|l| l.spindle_max), value(block, 'S')) else {
         return;
     };
-    if s > max && !cx.state.css && !cx.speed_reported {
+    if s > max && cx.state.css.get() != Some(true) && !cx.speed_reported {
         cx.speed_reported = true;
         let c = cite(cx);
         cx.emit_other(
@@ -72,14 +87,18 @@ pub(crate) fn speed(cx: &mut Ctx<'_>, line: usize, block: &camcraft_nclint::toke
 /// Checks the feed of a feed move in units per minute.
 pub(crate) fn feed_max(cx: &mut Ctx<'_>, line: usize, mode: Code) {
     let Some(limits) = cx.limits else { return };
-    let (Some(max), Some(f), Some(k)) = (
-        limits.feed_max,
-        cx.state.feed,
-        limits.factor(cx.state.units),
-    ) else {
+    let (Some(max), Some(f)) = (limits.feed_max, cx.state.feed.get()) else {
         return;
     };
-    if mode == g(0) || cx.state.inverse_time || cx.feed_max_reported || f * k <= max + 1e-9 {
+    let inverse = cx.state.inverse_time;
+    if mode == g(0) || inverse.is_unknown() || inverse.get() == Some(true) {
+        return;
+    }
+    let Some(k) = limits.factor(cx.state.units.get()) else {
+        no_units(cx, line);
+        return;
+    };
+    if cx.feed_max_reported || f * k <= max + 1e-9 {
         return;
     }
     cx.feed_max_reported = true;

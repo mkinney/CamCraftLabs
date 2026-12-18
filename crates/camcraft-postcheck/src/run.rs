@@ -6,9 +6,11 @@ use camcraft_nclint::token::{Block, Code, parse_code};
 
 use crate::Error;
 use crate::binding::{Binding, Rule, Severity};
+use crate::flow::Jumps;
+use crate::known::{Mode, is_call};
 use crate::limits::Limits;
 use crate::report::{Category, Cite, Coverage, Finding, Report};
-use crate::state::{Effects, State, g, has_axis, is_cycle};
+use crate::state::{AXES, Effects, State, g, has_axis, is_cycle};
 
 /// The running check of one program.
 pub(crate) struct Ctx<'a> {
@@ -23,11 +25,16 @@ pub(crate) struct Ctx<'a> {
     pub(crate) spindle_reported: bool,
     /// The tool in the spindle has made a probe move (G38) since its change.
     pub(crate) tool_probed: bool,
-    /// Nesting depth of O-word conditions and loops.
-    flow: Vec<(String, bool)>,
+    /// Open O-word conditions and loops: the label, and whether it is a `do`.
+    pub(crate) flow: Vec<(String, bool)>,
+    /// The state before the subroutine definition that is being read.
+    pub(crate) before_sub: Option<State>,
+    jumps: Jumps,
     pub(crate) limit_hits: [[usize; 2]; 3],
     pub(crate) speed_reported: bool,
     pub(crate) feed_max_reported: bool,
+    /// The limits were not applied for want of units; listed once.
+    pub(crate) no_units_reported: bool,
 }
 
 fn rule_codes(r: &Rule) -> &[String] {
@@ -41,7 +48,11 @@ fn rule_codes(r: &Rule) -> &[String] {
 }
 
 impl<'a> Ctx<'a> {
-    pub fn new(binding: &'a Binding, limits: Option<&'a Limits>) -> Result<Self, Error> {
+    pub fn new(
+        binding: &'a Binding,
+        limits: Option<&'a Limits>,
+        jumps: Jumps,
+    ) -> Result<Self, Error> {
         let mut codes = Vec::with_capacity(binding.rules.len());
         for r in &binding.rules {
             let parsed: Result<Vec<Code>, String> =
@@ -66,7 +77,7 @@ impl<'a> Ctx<'a> {
         Ok(Self {
             binding,
             limits,
-            state: State::new(binding.arc_centre_absolute_at_start),
+            state: State::new(binding),
             report: Report {
                 control: binding.control.clone(),
                 findings: Vec::new(),
@@ -81,9 +92,12 @@ impl<'a> Ctx<'a> {
             spindle_reported: false,
             tool_probed: false,
             flow: Vec::new(),
+            before_sub: None,
+            jumps,
             limit_hits: [[0; 2]; 3],
             speed_reported: false,
             feed_max_reported: false,
+            no_units_reported: false,
         })
     }
 
@@ -138,19 +152,30 @@ impl<'a> Ctx<'a> {
             return;
         }
         self.report.blocks += 1;
+        if self.jumps.reach(b) {
+            self.state.forget_all();
+        }
         if b.is_macro {
-            self.flow(b);
+            self.unevaluated(b);
             self.report.skip(b.line, "macro statement, not evaluated");
             return;
         }
         if !self.flow.is_empty() {
             // Inside an O-word branch or loop: whether it runs depends on values that this
-            // checker does not evaluate, so its blocks (a conditional M2, a message) are skipped.
+            // checker does not evaluate, so its blocks (a conditional M2, a message) are skipped,
+            // and what they can change is unknown after them.
+            self.follow(b);
             self.report
                 .skip(b.line, "inside an O-word condition or loop, not evaluated");
             return;
         }
         self.modal_groups(b);
+        if is_call(b) {
+            self.report
+                .skip(b.line, "subprogram or macro call, not followed");
+            self.state.forget_all();
+            return;
+        }
         let comp_before = self.state.comp;
         let fx = self.state.apply_modes(b);
         if fx.tool_change {
@@ -163,11 +188,7 @@ impl<'a> Ctx<'a> {
             crate::travel::speed(self, b.line, b);
         }
         if let Some(mc) = fx.motion_code {
-            let was_cycle = self.state.motion.is_some_and(is_cycle);
-            self.state.motion = Some(mc);
-            if !is_cycle(mc) || !was_cycle {
-                self.state.cycle = Default::default();
-            }
+            self.state.start_motion(mc);
         }
         self.motion(b, &fx);
         if fx.end {
@@ -175,40 +196,19 @@ impl<'a> Ctx<'a> {
         }
     }
 
-    /// Follows the nesting of O-word `if`, `while`, `do` and `repeat` (LinuxCNC O-codes).
-    fn flow(&mut self, b: &Block) {
-        let t = b.text.to_ascii_uppercase();
-        if !t.starts_with('O') {
+    fn motion(&mut self, b: &Block, fx: &Effects) {
+        if fx.dwell && self.binding.dwell_takes_x.is_some() {
             return;
         }
-        let mut parts = t.split_whitespace();
-        let label = parts.next().unwrap_or("").to_string();
-        let open_do = self
-            .flow
-            .last()
-            .is_some_and(|(l, is_do)| *is_do && *l == label);
-        match parts.next().unwrap_or("") {
-            // `oN while` closes the `oN do` above it; otherwise it opens a loop.
-            "WHILE" if open_do => {
-                self.flow.pop();
-            }
-            "IF" | "WHILE" | "REPEAT" => self.flow.push((label, false)),
-            "DO" => self.flow.push((label, true)),
-            "ENDIF" | "ENDWHILE" | "ENDREPEAT" => {
-                self.flow.pop();
-            }
-            _ => {}
-        }
-    }
-
-    fn motion(&mut self, b: &Block, fx: &Effects) {
         if fx.machine {
             self.first_motion(b.line, true);
-            for (i, a) in crate::state::AXES.iter().enumerate() {
-                if b.has(*a) {
-                    self.state.pos[i] = None;
-                }
+            if self.state.motion == Mode::Set(g(10)) && has_axis(b) {
+                self.report.checked.feed_moves += 1;
+                self.feed(b, g(10), fx);
+                self.spindle(b, g(10));
+                crate::travel::feed_max(self, b.line, g(10));
             }
+            self.forget_axes(b);
             return;
         }
         if let Some(user) = fx.axis_user {
@@ -216,11 +216,7 @@ impl<'a> Ctx<'a> {
                 self.first_motion(b.line, true);
                 self.state.pos = [None; 3];
             } else {
-                for (i, a) in crate::state::AXES.iter().enumerate() {
-                    if b.has(*a) {
-                        self.state.pos[i] = None;
-                    }
-                }
+                self.forget_axes(b);
             }
             return;
         }
@@ -234,13 +230,16 @@ impl<'a> Ctx<'a> {
             self.state.pos = [None; 3];
             return;
         }
-        let arc_mode = matches!(self.state.motion, Some(c) if c == g(20) || c == g(30));
+        let arc_mode = matches!(self.state.motion, Mode::Set(c) if c == g(20) || c == g(30));
         let arc_words = ['I', 'J', 'K', 'R'].iter().any(|l| b.has(*l));
         let moves = has_axis(b) || (arc_mode && (arc_words || fx.motion_code.is_some()));
-        let Some(mode) = self.state.motion else {
+        let Mode::Set(mode) = self.state.motion else {
             if moves {
                 self.report
-                    .skip(b.line, "axis words with no motion mode set");
+                    .skip(b.line, "axis words with no known motion mode");
+                // It may be a cycle, which also moves Z.
+                self.state.pos[2] = None;
+                self.forget_axes(b);
             }
             return;
         };
@@ -309,6 +308,15 @@ impl<'a> Ctx<'a> {
             crate::travel::feed_max(self, b.line, mode);
         }
         self.state.pos = target;
+    }
+
+    /// The position of each axis named in the block is unknown after it.
+    fn forget_axes(&mut self, b: &Block) {
+        for (p, a) in self.state.pos.iter_mut().zip(AXES) {
+            if b.has(a) {
+                *p = None;
+            }
+        }
     }
 
     /// Calls `f` for each rule that `pick` selects.

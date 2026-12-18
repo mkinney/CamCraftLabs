@@ -4,6 +4,9 @@
 
 use camcraft_nclint::token::{Block, Code};
 
+use crate::binding::Binding;
+use crate::known::{Mode, Spindle};
+
 /// Program units.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Units {
@@ -60,6 +63,9 @@ fn uses_axis_words(c: Code) -> bool {
     c.0 == 'G' && matches!(c.1, 100 | 280 | 300 | 520 | 920)
 }
 
+/// The letters of [`CycleWords`], in the order of its fields.
+const CYCLE_WORDS: [char; 4] = ['Z', 'R', 'Q', 'P'];
+
 /// The words kept through a run of one canned cycle.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct CycleWords {
@@ -67,32 +73,40 @@ pub struct CycleWords {
     pub r: Option<f64>,
     pub q: Option<f64>,
     pub p: Option<f64>,
+    /// A line that is not evaluated may have given more words.
+    pub unknown: bool,
 }
 
 /// The modal state.
 #[derive(Debug, Clone, Default)]
 pub struct State {
-    pub units: Option<Units>,
-    pub plane: Option<Plane>,
-    pub absolute: Option<bool>,
-    pub offset_set: bool,
-    pub arc_absolute: bool,
-    pub motion: Option<Code>,
+    pub units: Mode<Units>,
+    pub plane: Mode<Plane>,
+    pub absolute: Mode<bool>,
+    /// The work offset code, e.g. 540 for G54.
+    pub offset: Mode<i64>,
+    pub arc_absolute: Mode<bool>,
+    pub motion: Mode<Code>,
     pub comp: bool,
-    pub length_comp: bool,
-    pub inverse_time: bool,
-    pub css: bool,
+    pub inverse_time: Mode<bool>,
+    pub css: Mode<bool>,
     /// A G93/G94 switch happened and no F has followed it.
     pub feed_switched: bool,
-    pub feed: Option<f64>,
-    pub tool_selected: Option<i64>,
+    pub feed: Mode<f64>,
+    pub tool_selected: Mode<i64>,
     /// The tool changed (M6) and no G43 has followed.
     pub length_pending: bool,
-    pub spindle_on: bool,
-    pub coolant_on: bool,
+    pub spindle: Spindle,
     pub pos: [Option<f64>; 3],
     pub cycle: CycleWords,
+    /// The program has made a move in machine coordinates (G53, G28, G30).
+    pub machine_seen: bool,
+    /// The program has made a move in work coordinates.
     pub motion_seen: bool,
+    /// The control has a fact that M6 stops the spindle.
+    pub(crate) change_stops_spindle: bool,
+    /// Which of `CYCLE_WORDS` a change to a different cycle keeps.
+    pub(crate) cycle_keeps: [bool; 4],
 }
 
 /// What a block does besides the motion of the active mode.
@@ -110,6 +124,8 @@ pub struct Effects {
     pub has_f: bool,
     /// The block ends the program (M2, M30).
     pub end: bool,
+    /// The block is a dwell (G4).
+    pub dwell: bool,
     /// The block is a one-shot skip (probe) move, G31 (ISO 6983 skip function).
     pub skip: bool,
 }
@@ -125,11 +141,35 @@ pub fn has_axis(block: &Block) -> bool {
 }
 
 impl State {
-    /// A state that starts in the arc-centre mode of the control.
-    pub fn new(arc_absolute: bool) -> Self {
+    /// The state of the control of `binding` before the first block.
+    pub fn new(binding: &Binding) -> Self {
+        let kept = &binding.cycle_words_kept;
         Self {
-            arc_absolute,
+            arc_absolute: Mode::Set(binding.arc_centre_absolute_at_start),
+            change_stops_spindle: binding.tool_change_stops_spindle.is_some(),
+            cycle_keeps: CYCLE_WORDS.map(|l| kept.iter().any(|k| k.words.contains(l))),
             ..Self::default()
+        }
+    }
+
+    /// Sets the motion mode, and starts a new cycle run when the mode begins or changes one.
+    pub fn start_motion(&mut self, code: Code) {
+        let was = self.motion;
+        self.motion = Mode::Set(code);
+        let in_cycle = was.is_unknown() || was.get().is_some_and(is_cycle);
+        if !is_cycle(code) || !in_cycle {
+            self.cycle = CycleWords::default();
+        } else if was.get().is_some_and(|c| c != code) {
+            // A different cycle: only the words that the control keeps stay.
+            let c = self.cycle;
+            let [z, r, q, p] = self.cycle_keeps;
+            self.cycle = CycleWords {
+                z: c.z.filter(|_| z),
+                r: c.r.filter(|_| r),
+                q: c.q.filter(|_| q),
+                p: c.p.filter(|_| p),
+                unknown: c.unknown && (z || r || q || p),
+            };
         }
     }
 
@@ -143,60 +183,80 @@ impl State {
         let ms = codes.iter().filter(|c| c.0 == 'M');
         for &c in gs.clone() {
             match c.1 {
-                930 if !self.inverse_time => {
-                    self.inverse_time = true;
-                    self.feed_switched = true;
+                930 | 940 => {
+                    // Before any G93 the mode is G94. After a line that is not evaluated, it is
+                    // not known whether this code is a switch.
+                    let on = Mode::Set(c.1 == 930);
+                    let switch = match self.inverse_time {
+                        Mode::Unset => on == Mode::Set(true),
+                        Mode::Unknown => false,
+                        was => was != on,
+                    };
+                    self.feed_switched |= switch;
+                    self.inverse_time = on;
                 }
-                940 if self.inverse_time => {
-                    self.inverse_time = false;
-                    self.feed_switched = true;
-                }
-                960 => self.css = true,
-                970 => self.css = false,
+                960 => self.css = Mode::Set(true),
+                970 => self.css = Mode::Set(false),
                 _ => {}
             }
         }
-        if let Some(f) = value(block, 'F') {
-            self.feed = Some(f);
+        if block.has('F') {
+            self.feed = value(block, 'F').map_or(Mode::Unknown, Mode::Set);
             self.feed_switched = false;
             fx.has_f = true;
         }
-        if let Some(t) = value(block, 'T') {
-            self.tool_selected = Some(t.round() as i64);
+        if block.has('T') {
+            let t = value(block, 'T').map(|t| t.round() as i64);
+            self.tool_selected = t.map_or(Mode::Unknown, Mode::Set);
         }
-        for &c in ms.clone() {
+        // The change comes before the spindle codes of its block.
+        if block.has_code(m(60)) {
+            fx.tool_change = true;
+            self.length_pending = true;
+            self.spindle = if self.spindle == Spindle::Off || self.change_stops_spindle {
+                Spindle::Off
+            } else {
+                Spindle::NotSinceChange
+            };
+            // The change can move the axes to its own position.
+            self.pos = [None; 3];
+        }
+        for &c in ms {
             match c.1 {
-                60 => fx.tool_change = true,
-                30 | 40 => self.spindle_on = true,
-                50 => self.spindle_on = false,
-                70 | 80 => self.coolant_on = true,
-                90 => self.coolant_on = false,
+                30 | 40 => self.spindle = Spindle::On,
+                50 => self.spindle = Spindle::Off,
                 20 | 300 => fx.end = true,
                 _ => {}
             }
         }
-        if fx.tool_change {
-            self.length_pending = true;
-        }
         for &c in gs {
             match c.1 {
-                170 => self.plane = Some(Plane::Xy),
-                180 => self.plane = Some(Plane::Zx),
-                190 => self.plane = Some(Plane::Yz),
+                40 => fx.dwell = true,
+                170 => self.plane = Mode::Set(Plane::Xy),
+                180 => self.plane = Mode::Set(Plane::Zx),
+                190 => self.plane = Mode::Set(Plane::Yz),
                 200 => self.set_units(Units::Inch),
                 210 => self.set_units(Units::Mm),
                 400 => self.comp = false,
                 410 | 411 | 420 | 421 => self.comp = true,
                 430 | 431 | 434 => {
-                    self.length_comp = true;
                     self.length_pending = false;
+                    self.pos[2] = None;
                 }
-                490 => self.length_comp = false,
-                540..=593 => self.offset_set = true,
-                900 => self.absolute = Some(true),
-                910 => self.absolute = Some(false),
-                901 => self.arc_absolute = true,
-                911 => self.arc_absolute = false,
+                490 => self.pos[2] = None,
+                540..=593 => {
+                    // The same point has other coordinates in another offset. G54.1 picks its
+                    // offset with P, so it always counts as a change.
+                    if self.offset != Mode::Set(c.1) || c.1 == 541 {
+                        self.pos = [None; 3];
+                    }
+                    self.offset = Mode::Set(c.1);
+                }
+                921..=923 => self.pos = [None; 3],
+                900 => self.absolute = Mode::Set(true),
+                910 => self.absolute = Mode::Set(false),
+                901 => self.arc_absolute = Mode::Set(true),
+                911 => self.arc_absolute = Mode::Set(false),
                 530 => fx.machine = true,
                 310 => fx.skip = true,
                 _ if uses_axis_words(c) => fx.axis_user = Some(c),
@@ -207,37 +267,38 @@ impl State {
         fx
     }
 
-    /// Resets at program end (M2/M30): comp off, spindle and coolant off (RS-274/NGC 3.6.1).
+    /// Resets at program end (M2/M30): comp off, spindle off (RS-274/NGC 3.6.1).
     pub fn end_program(&mut self) {
         self.comp = false;
-        self.spindle_on = false;
-        self.coolant_on = false;
-        self.motion = None;
+        self.spindle = Spindle::Off;
+        self.motion = Mode::Unset;
     }
 
     fn set_units(&mut self, u: Units) {
         let factor = match (self.units, u) {
-            (Some(Units::Inch), Units::Mm) => 25.4,
-            (Some(Units::Mm), Units::Inch) => 1.0 / 25.4,
-            _ => 1.0,
+            (Mode::Set(Units::Inch), Units::Mm) => Some(25.4),
+            (Mode::Set(Units::Mm), Units::Inch) => Some(1.0 / 25.4),
+            (Mode::Set(_), _) => Some(1.0),
+            // The position so far is in a unit that is not known.
+            _ => None,
         };
-        for p in self.pos.iter_mut().flatten() {
-            *p *= factor;
+        for p in &mut self.pos {
+            *p = p.zip(factor).map(|(p, f)| p * f);
         }
-        self.units = Some(u);
+        self.units = Mode::Set(u);
     }
 
-    /// The end point of a move with the block's axis words; `None` for an axis whose start is
-    /// unknown and that the block does not give in absolute mode.
+    /// The end point of a move with the block's axis words; `None` for an axis that is not known:
+    /// its start or the distance mode is unknown, or its word has no number.
     pub fn target(&self, block: &Block) -> [Option<f64>; 3] {
         let mut out = self.pos;
-        let incremental = self.absolute == Some(false);
         for (i, a) in AXES.iter().enumerate() {
-            if let Some(v) = value(block, *a) {
-                out[i] = if incremental {
-                    self.pos[i].map(|p| p + v)
-                } else {
-                    Some(v)
+            if block.has(*a) {
+                let v = value(block, *a);
+                out[i] = match self.absolute {
+                    Mode::Set(false) => self.pos[i].zip(v).map(|(p, v)| p + v),
+                    Mode::Unknown => None,
+                    _ => v,
                 };
             }
         }
@@ -264,26 +325,30 @@ mod tests {
 
     #[test]
     fn modes_tool_and_units() {
-        let mut s = State::new(false);
-        s.pos = [Some(1.0), None, Some(2.0)];
+        let mut s = State::default();
         let fx = s.apply_modes(&block("G20 G17 G90 G54 T5 M6 S1000 M3 M8 F10"));
-        assert!(fx.tool_change && fx.has_f);
-        assert_eq!(s.tool_selected, Some(5));
-        assert!(s.spindle_on && s.coolant_on && s.offset_set && s.length_pending);
+        assert!(fx.tool_change && fx.has_f && s.length_pending);
+        assert_eq!(s.tool_selected, Mode::Set(5));
+        assert_eq!((s.spindle, s.offset), (Spindle::On, Mode::Set(540)));
+        s.pos = [Some(1.0), None, Some(2.0)];
         s.apply_modes(&block("G21"));
         assert_eq!(s.pos[0], Some(25.4));
         s.apply_modes(&block("G43 H5"));
         assert!(!s.length_pending);
         s.apply_modes(&block("G93"));
-        assert!(s.inverse_time && s.feed_switched);
+        assert!(s.inverse_time == Mode::Set(true) && s.feed_switched);
     }
 
     #[test]
     fn incremental_target() {
-        let mut s = State::new(false);
-        s.absolute = Some(false);
-        s.pos = [Some(1.0), None, Some(0.0)];
+        let mut s = State {
+            absolute: Mode::Set(false),
+            pos: [Some(1.0), None, Some(0.0)],
+            ..State::default()
+        };
         let t = s.target(&block("G1 X1 Y2 Z-1"));
         assert_eq!(t, [Some(2.0), None, Some(-1.0)]);
+        s.absolute = Mode::Unknown;
+        assert_eq!(s.target(&block("G1 X1")), [None, None, Some(0.0)]);
     }
 }

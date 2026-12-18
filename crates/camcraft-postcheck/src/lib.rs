@@ -11,6 +11,8 @@ mod arc;
 mod arc_checks;
 pub mod binding;
 mod cycle;
+mod flow;
+pub mod known;
 pub mod limits;
 pub mod report;
 mod run;
@@ -38,9 +40,10 @@ pub enum Error {
 /// Checks `program` (the text of a posted program) with the rules of `binding` and, when given,
 /// the machine `limits`.
 pub fn check(program: &str, binding: &Binding, limits: Option<&Limits>) -> Result<Report, Error> {
-    let mut cx = run::Ctx::new(binding, limits)?;
-    for b in camcraft_nclint::token::tokenize(program) {
-        cx.block(&b);
+    let blocks = camcraft_nclint::token::tokenize(program);
+    let mut cx = run::Ctx::new(binding, limits, flow::Jumps::of(&blocks))?;
+    for b in &blocks {
+        cx.block(b);
     }
     travel::finish(&mut cx);
     let mut report = cx.report;
@@ -52,19 +55,25 @@ pub fn check(program: &str, binding: &Binding, limits: Option<&Limits>) -> Resul
 /// object, source and page must all match one fact of the control), and a modal-group code
 /// with no `in_modal_group` fact naming that group. Empty when the binding is sound.
 pub fn verify(binding: &Binding, facts: &FactSet) -> Vec<String> {
-    let mut problems = Vec::new();
-    for (n, rule) in binding.rules.iter().enumerate() {
-        let f = rule.fact();
+    let in_data = |f: &FactRef| {
         let q = Query::new()
             .control(&binding.control)
             .subject(&f.subject)
             .qualifier(&f.qualifier)
             .predicate(&f.predicate)
             .object(&f.object);
-        let found = facts
+        facts
             .query(&q)
-            .any(|x| x.subject == f.subject && x.source == f.source && x.pdf_page == f.page);
-        if !found {
+            .any(|x| x.subject == f.subject && x.source == f.source && x.pdf_page == f.page)
+    };
+    let mut problems: Vec<String> = binding
+        .behaviour_facts()
+        .filter(|f| !in_data(f))
+        .map(|f| format!("control behaviour: fact not in the data: {f}"))
+        .collect();
+    for (n, rule) in binding.rules.iter().enumerate() {
+        let f = rule.fact();
+        if !in_data(f) {
             problems.push(format!(
                 "rule {} ({:?}): fact not in the data: {f}",
                 n + 1,
