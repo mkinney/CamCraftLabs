@@ -3,8 +3,9 @@
 //! (`section`), and the largest circle that fits in the junction is compared with the walls that
 //! leave it. Two walls at an angle are an L, three a T, four or more an X. The same comparison is
 //! made where a riser or an ingate of `mold make` stands on a wall.
-//! Provenance: our own geometry; the method is in the US Navy Foundry Manual and Campbell's
-//! Castings Practice (CAST-JUNCTION in data/mold/rules.json), the limit is our own choice.
+//! Provenance: our own geometry; the method is the one CamCraftLabs#646 gives from the US Navy
+//! Foundry Manual and Campbell's Castings Practice (pages not yet read: CAST-JUNCTION in
+//! data/mold/rules.json), the limit is our own choice.
 
 use crate::cast::Feeder;
 use crate::corner_out::bisector;
@@ -26,12 +27,16 @@ const REACH: f64 = 12.0;
 /// Two walls closer to a straight line than this (the cosine of the angle between them) are one
 /// wall with a step in it, not a corner.
 const STRAIGHT: f64 = -0.87;
+/// Cuts in the gap between two inside corners on one line, to see if the junction runs on there.
+const GAP_CUTS: usize = 7;
 
-/// A place on a straight inside corner: a point of it, the way into the material, its direction.
+/// A place on a straight inside corner: a point of it, the way into the material, its direction
+/// and the two ends of the corner.
 struct Corner {
     at: V,
     into: V,
     axis: V,
+    ends: [V; 2],
     faces: Vec<usize>,
 }
 
@@ -39,6 +44,7 @@ struct Corner {
 struct Spot {
     at: V,
     axis: V,
+    ends: [V; 2],
     circle: f64,
     walls: Vec<f64>,
     faces: Vec<usize>,
@@ -51,6 +57,12 @@ impl Spot {
 
     fn ratio(&self) -> f64 {
         self.circle / self.widest()
+    }
+
+    /// Where the corner of this cut starts and ends along `axis`, measured from `from`.
+    fn span(&self, from: V, axis: V) -> (f64, f64) {
+        let [a, b] = self.ends.map(|p| dot(sub(p, from), axis));
+        (a.min(b), a.max(b))
     }
 
     fn kind(&self) -> &'static str {
@@ -76,6 +88,7 @@ fn corners(brep: &Brep) -> Vec<Corner> {
             at: add(a, scale(sub(b, a), *k)),
             into,
             axis,
+            ends: [a, b],
             faces: faces.clone(),
         }));
     };
@@ -134,10 +147,38 @@ fn spot(mesh: &Mesh, c: Corner, nominal: f64) -> Option<Spot> {
     Some(Spot {
         at: s.space(p),
         axis: c.axis,
+        ends: c.ends,
         circle: 2.0 * r,
         walls: arms.iter().map(|a| a.wall).collect(),
         faces: c.faces,
     })
+}
+
+/// True when two cuts are of one junction: their centres stand on one line along it, and their
+/// corners run side by side, or the junction runs on through the gap between them, as it does
+/// where another wall crosses. In a notch, or between two separate parts of the casting, the
+/// circle does not fit and they are two junctions.
+fn same(mesh: &Mesh, a: &Spot, b: &Spot) -> bool {
+    if dot(a.axis, b.axis).abs() <= 0.99
+        || square_to(sub(a.at, b.at), a.axis) >= a.circle.max(b.circle) / 2.0
+    {
+        return false;
+    }
+    // `to` is the far side of the gap, along `axis` from a's centre towards b.
+    let ahead = dot(sub(b.at, a.at), a.axis) >= 0.0;
+    let axis = if ahead { a.axis } else { scale(a.axis, -1.0) };
+    let (from, to) = (a.span(a.at, axis).1, b.span(a.at, axis).0);
+    if to - from < 1e-3 {
+        return true;
+    }
+    // The line of centres stays in the metal up to there, and the circle fits all the way.
+    let r = 0.98 * a.circle.min(b.circle) / 2.0;
+    mesh.hit(a.at, axis).is_some_and(|(s, _)| s >= to)
+        && (1..=GAP_CUTS).all(|k| {
+            let t = from + (to - from) * k as f64 / (GAP_CUTS + 1) as f64;
+            let cut = Section::cut(mesh, add(a.at, scale(axis, t)), axis, 2.0 * a.circle);
+            cut.dist([0.0; 2]) >= r
+        })
 }
 
 /// The hot spots at the wall junctions of a part. A junction within the feeding distance of a
@@ -163,14 +204,8 @@ pub fn check(
         .filter_map(|c| spot(mesh, c, nominal))
         .filter(|s| s.ratio() > ratio + 1e-6 && !fed(s.at))
         .collect();
-    // The cuts of one junction: their centres stand on one line along it.
-    let one = |i: usize, j: usize| {
-        let (a, b) = (&over[i], &over[j]);
-        dot(a.axis, b.axis).abs() > 0.99
-            && square_to(sub(a.at, b.at), a.axis) < a.circle.max(b.circle) / 2.0
-    };
     let mut out = Vec::new();
-    for group in cluster(over.len(), one) {
+    for group in cluster(over.len(), |i, j| same(mesh, &over[i], &over[j])) {
         let Some(worst) = group
             .iter()
             .map(|&k| &over[k])

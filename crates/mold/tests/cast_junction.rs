@@ -13,7 +13,7 @@ use mold::cast::Feeder;
 use mold::cast_junction::{Contact, check, contacts};
 use mold::rules::rules;
 use mold::settings::Settings;
-use ribbed_plate::{prism, ribs};
+use ribbed_plate::{add_moved, notched_rib, prism, ribs};
 
 fn near(a: f64, b: f64) -> bool {
     (a - b).abs() < 0.02
@@ -178,6 +178,42 @@ fn a_junction_near_a_feeder_of_a_thick_section_is_fed() {
     assert_eq!(run(feeder(0.0, 12.0, vec![0])), 1, "the far end is not fed");
     // The heaviest place of a part with no thick section is no feeder that CAST-RISER asks for.
     assert_eq!(run(feeder(-30.0, 12.0, vec![])), 1);
+}
+
+/// The junctions of a part with walls of 4 mm and no feeder.
+fn junctions(part: &Brep) -> Vec<mold::hit::Hit> {
+    let (r, mesh) = (rules().expect("rules"), Mesh::from_brep(part));
+    check(&r, part, &mesh, 4.0, &[], [0.0, 0.0, 1.0]).expect("check")
+}
+
+#[test]
+fn separate_junctions_on_one_line_are_separate_findings() {
+    // The T runs from Y 0 to Y -60; a second one stands `gap` past its end, on the same line.
+    for gap in [1.0, 940.0] {
+        for r in [0.0, 0.5] {
+            let one = tee(4.0, 4.0, r);
+            let mut two = tee(4.0, 4.0, r);
+            add_moved(&mut two, &one, [0.0, 60.0 + gap, 0.0]);
+            let mut y: Vec<f64> = junctions(&two).iter().map(|h| h.at[1]).collect();
+            y.sort_by(f64::total_cmp);
+            assert_eq!(y.len(), 2, "gap {gap}, R{r}: {y:?}");
+            assert!(y[0] < 0.0 && y[1] > gap, "one in each T: {y:?}");
+        }
+    }
+}
+
+#[test]
+fn a_notched_rib_is_two_junctions_and_a_crossed_rib_is_one() {
+    // The plate runs on under the notch, but the circle of the T does not fit there.
+    let hits = junctions(&notched_rib(4.0, 4.0, 3.0));
+    assert_eq!(hits.len(), 2, "one on each side of the notch");
+    // Crossing ribs on a plate: each rib is one T over its whole length, and the crossing an X.
+    let hits = junctions(&ribs(4.0, 4.0, 0.5, 0.0));
+    let of = |kind: &str| {
+        let all = hits.iter().map(|h| &h.finding.what);
+        all.filter(|w| w.contains(kind)).count()
+    };
+    assert_eq!((of("a T junction"), of("an X junction")), (2, 1));
 }
 
 #[test]

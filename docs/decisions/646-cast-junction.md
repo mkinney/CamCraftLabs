@@ -12,9 +12,16 @@ makes the same comparison where a riser or an ingate is planted on a wall.
 1.2 follows the modulus ratio of `CAST-RISER`, as the issue proposes, and is our own choice; the
 finding says so. The feeding distance is the one in the `CAST-RISER` row (Chastain p. 105).
 
-**The sources were not opened for this change.** The numbers and pages are the issue's.
-`source_checked` is true on the strength of the issue, because the table check refuses a book rule
-without it.
+**The sources were not opened for this change.** The method and the pages are the issue's, so
+`source_checked` is false and the findings of the rule say "page not yet checked". The table check
+refused every book rule without the flag. It now accepts one that names an open question which
+needs a source, here `OPEN-JUNCTION-PAGES`, and a test lists the rules in that state
+(`CAST-JUNCTION` only). To close it, read the two pages against the rule text, set the flag, and
+remove the question and the entry in `crates/mold/tests/sources.rs`.
+
+**One finding for each junction.** Cuts on one line are one junction when their corners run side by
+side, or when the circle fits all the way through the gap between them, as it does where another
+wall crosses. A rib with a notch, and separate junctions in line, are separate findings.
 
 **One example of the issue does not hold.** The issue asks for no finding on staggered ribs with
 R2 on a 4 mm wall. A larger fillet leaves room for a larger circle, so with ribs as thick as the

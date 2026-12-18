@@ -216,6 +216,67 @@ pub fn prism(corners: &[(P, f64)], length: f64) -> Brep {
     b.done()
 }
 
+/// Adds a copy of `other`, moved by `by`, to `part` as a separate body.
+pub fn add_moved(part: &mut Brep, other: &Brep, by: V) {
+    let n = part.faces.len();
+    part.volume += other.volume;
+    for f in &other.faces {
+        let mut f = f.clone();
+        f.id += n;
+        f.origin = f.origin.map(|o| add(o, by));
+        for v in &mut f.vertices {
+            *v = add(*v, by);
+        }
+        part.faces.push(f);
+    }
+    for e in &other.edges {
+        part.edges.push(Edge {
+            faces: e.faces.iter().map(|f| f + n).collect(),
+            line: e.line,
+            a: add(e.a, by),
+            b: add(e.b, by),
+            mid: add(e.mid, by),
+        });
+    }
+}
+
+/// A plate 60 x 60 x `wall` with a rib `rib` thick and 12 high along Y in its middle, cut down to
+/// the plate by a notch `gap` wide at half its length. All inside corners are sharp.
+pub fn notched_rib(wall: f64, rib: f64, gap: f64) -> Brep {
+    let (h, t, g) = (30.0, rib / 2.0, gap / 2.0);
+    let at = |p: P, z: f64| [p[0], p[1], z];
+    let rect = |x: (f64, f64), y: (f64, f64)| [[x.0, y.0], [x.1, y.0], [x.1, y.1], [x.0, y.1]];
+    let flat = |q: &[P], z: f64| -> Vec<[V; 3]> {
+        triangles(q).iter().map(|c| c.map(|p| at(p, z))).collect()
+    };
+    let sides = |q: &[P]| outline(&q.iter().map(|p| (*p, 0.0)).collect::<Vec<_>>());
+    let mut m = Builder::default();
+    let plate = rect((-h, h), (-h, h));
+    m.walls(&sides(&plate), &at, (0.0, wall));
+    let down = flat(&plate, 0.0);
+    m.face("plane", down.iter().map(|c| [c[0], c[2], c[1]]).collect());
+    // The plate's top: beside the rib on both sides, and the floor of the notch.
+    let top = [
+        rect((-h, -t), (-h, h)),
+        rect((t, h), (-h, h)),
+        rect((-t, t), (-g, g)),
+    ];
+    let top = m.face("plane", top.iter().flat_map(|q| flat(q, wall)).collect());
+    for y in [(-h, -g), (g, h)] {
+        let q = rect((-t, t), y);
+        let ids = m.walls(&sides(&q), &at, (wall, wall + 12.0));
+        m.face("plane", flat(&q, wall + 12.0));
+        for (i, id) in ids.into_iter().enumerate() {
+            let (a, b) = (q[i], q[(i + 1) % 4]);
+            // The outer end of the rib is flush with the plate's edge: no inside corner.
+            if a[1].abs() < h || b[1].abs() < h {
+                m.edge([id, top], at(a, wall), at(b, wall));
+            }
+        }
+    }
+    m.done()
+}
+
 /// A plate 60 x 60 x `wall` with ribs of thickness `rib`, 12 high, on it: one along X, and one
 /// along Y on each side of it, `shift` before and behind the middle (0: they cross). The upright
 /// inside corners have radius `r`; the ribs meet the plate at a sharp corner.
