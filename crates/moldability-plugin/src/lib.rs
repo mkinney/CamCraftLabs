@@ -19,6 +19,7 @@
 
 pub mod failure;
 pub mod fix;
+mod fix_out;
 pub mod hints;
 pub mod layout;
 pub mod make_mold;
