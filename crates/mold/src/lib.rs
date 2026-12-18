@@ -77,6 +77,7 @@ pub mod topo;
 pub mod undercut;
 pub mod voxels;
 pub mod walls;
+mod warp;
 mod weld;
 
 pub use check::{Check, check};

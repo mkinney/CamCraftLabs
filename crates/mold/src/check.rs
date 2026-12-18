@@ -135,6 +135,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         .filter(|g| g.is_hole())
         .collect();
     hits.extend(crate::core_pins::check(&rules, brep, &holes, s.pull)?);
+    hits.extend(crate::warp::check(&rules, brep, &mat, &s.gates, s.pull)?);
     if let Some(t) = nominal {
         hits.extend(walls::wall(&rules, brep, &field, t, (&mat_id, &mat)));
         hits.extend(walls::uniform(&rules, &field, t)?);

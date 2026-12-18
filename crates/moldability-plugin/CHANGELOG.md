@@ -6,6 +6,7 @@ publishes as the release notes.
 
 ## [Unreleased]
 
+- A glass-filled resin on a long part is checked for warp (MOLD-SHRINK-ANISO): it shrinks less along the flow than across it, so a one-way flow over 50 mm is costly, and a middle gate or several gates give a note (CamCraftLabs#645).
 - Outside corners are checked (MOLD-CORNER, now titled "Corner radius"): a square or small outside corner behind a rounded inside corner leaves a thick lump that sinks. It is reported when the section across the corner is over 1.25 x the wall; the outside radius should be the inside radius plus the wall. **Round corners** rounds such an outside corner with that radius, and when it rounds a sharp inside corner it now rounds the outside corner behind it in the same undo step. An outside edge on the parting plane stays sharp (CamCraftLabs#614).
 - **Make mold** now chooses the gate from the part: into the thickest wall at the parting line, at an end of the long axis, with the shortest flow path, and never on a cosmetic face. The panel shows a `Gate: ...` note with the place and the reason, and a `Weld-line risk` note behind each hole in the part. A flow path above the material's ratio is reported (CamCraftLabs#578).
 - **Make mold** and `mold make --gate` take the gate type: edge (the default, as before), fan, tab or tunnel (submarine), each sized by its rule with its book and page (MOLD-GATE-FAN, MOLD-GATE-TAB, MOLD-GATE-TUNNEL). A pin gate needs a three-plate mold, which is not built, so it is refused with that reason; an unknown type is refused (CamCraftLabs#577).

@@ -375,7 +375,7 @@ fn the_moldability_readme_has_what_the_issue_asks() {
     assert!(readme.contains("It does not make a mold with slides"));
 }
 
-/// The rules the part checks can fire, from the mold crate's sources: the ten MOLD-* rules of
+/// The rules the part checks can fire, from the mold crate's sources: the MOLD-* rules of
 /// docs/mold.md's table and the CAST-* part rules of `cast::PART_RULES`.
 fn mold_part_rules() -> Vec<String> {
     let guide = read_root("docs/mold.md");

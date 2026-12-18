@@ -1,0 +1,143 @@
+//! MOLD-SHRINK-ANISO (CamCraftLabs#645): a fibre-filled resin shrinks less along the flow than
+//! across it, but the cavity takes one scale factor, so a long part with a one-way flow warps.
+//! The flow direction is an estimate from the part's long axis and the gates, not a fill study.
+//! Provenance: our own code; the rule and its sources (Beaumont, Malloy) are in
+//! data/mold/rules.json, the resin's shrinkage note (DARCOM-P 706-314) in materials.json.
+
+use crate::hit::{Hit, HitSpec, face_list, hit};
+use crate::material::Material;
+use crate::rules::Rules;
+use findings::Severity;
+use machinability::brep::Brep;
+use machinability::geom::{V, add, cross, dot, scale, unit};
+
+const RULE: &str = "MOLD-SHRINK-ANISO";
+
+/// The lowest and highest projection of the part's points on `d`.
+fn span(brep: &Brep, d: V) -> (f64, f64) {
+    brep.faces
+        .iter()
+        .flat_map(|f| f.vertices.iter())
+        .fold((f64::MAX, f64::MIN), |(lo, hi), v| {
+            (lo.min(dot(*v, d)), hi.max(dot(*v, d)))
+        })
+}
+
+/// The long axis of the part seen along the pull: at right angles to its narrowest width, so
+/// that a turned part gives the same answer. Steps of 1 degree.
+fn long_axis(brep: &Brep, pull: V) -> V {
+    let helper = if pull[0].abs() < 0.9 {
+        [1.0, 0.0, 0.0]
+    } else {
+        [0.0, 1.0, 0.0]
+    };
+    let u = unit(cross(pull, helper));
+    let w = cross(pull, u);
+    let dir = |deg: u32| {
+        let a = f64::from(deg).to_radians();
+        add(scale(u, a.cos()), scale(w, a.sin()))
+    };
+    let width = |d: V| {
+        let (lo, hi) = span(brep, d);
+        hi - lo
+    };
+    let narrow = (0..180)
+        .map(dir)
+        .min_by(|a, b| width(*a).total_cmp(&width(*b)))
+        .unwrap_or(u);
+    unit(cross(pull, narrow))
+}
+
+/// The finding for a fibre-filled resin, if the part is long enough for it. No gate set: the
+/// part is taken as gated at one end of its long axis.
+pub fn check(
+    rules: &Rules,
+    brep: &Brep,
+    mat: &Material,
+    gates: &[V],
+    pull: V,
+) -> Result<Option<Hit>, String> {
+    let Some(glass) = &mat.glass else {
+        return Ok(None);
+    };
+    let min_mm = rules.limit(RULE, "flow_mm")?;
+    let end_share = rules.limit(RULE, "end_share")?;
+    let axis = long_axis(brep, pull);
+    let (lo, hi) = span(brep, axis);
+    let long = hi - lo;
+    // The flow length along the long axis, and the end it runs to, when it runs one way.
+    let one_way = match gates {
+        [] => Some((long, hi)),
+        [g] => {
+            let at = dot(*g, axis);
+            if at - lo <= end_share * long {
+                Some((hi - at, hi))
+            } else if hi - at <= end_share * long {
+                Some((at - lo, lo))
+            } else {
+                None
+            }
+        }
+        _ => None,
+    };
+    let flow = one_way.map_or(long, |(mm, _)| mm);
+    if flow <= min_mm {
+        return Ok(None);
+    }
+    let end = one_way.map_or(hi, |(_, end)| end);
+    let far = brep
+        .faces
+        .iter()
+        .flat_map(|f| f.vertices.iter().map(move |v| (f.id, *v)))
+        .min_by(|a, b| {
+            (dot(a.1, axis) - end)
+                .abs()
+                .total_cmp(&(dot(b.1, axis) - end).abs())
+        });
+    let Some((face, at)) = far else {
+        return Ok(None);
+    };
+    let (severity, what) = match one_way {
+        Some(_) => (
+            None,
+            format!(
+                "one scale factor cannot fit {}: it shrinks less along the flow than across it, and the flow runs about {flow:.0} mm one way, so expect warp",
+                mat.name
+            ),
+        ),
+        None => (
+            Some(Severity::Note),
+            format!(
+                "{} shrinks less along the flow than across it, and with these gates the flow is not one direction: check the warp with a fill study",
+                mat.name
+            ),
+        ),
+    };
+    let gate = if gates.is_empty() {
+        "No gate is set: taken as gated at one end of the long side. "
+    } else {
+        ""
+    };
+    Ok(Some(hit(
+        rules,
+        HitSpec {
+            rule: RULE,
+            severity,
+            what,
+            detail: format!("far end of the flow, {}", face_list(&[face])),
+            measure: Some((
+                format!("flow {flow:.1} mm"),
+                format!("warp risk above {min_mm:.0} mm"),
+            )),
+            extra: format!(
+                "{gate}{}: {} ({}). No cited number for each direction is in the data yet (OPEN-RESIN-SHRINK).",
+                mat.name,
+                glass.text.as_deref().unwrap_or_default(),
+                glass.cite(rules)
+            ),
+            first_fix: None,
+            faces: vec![face],
+            at,
+        },
+    )))
+}
