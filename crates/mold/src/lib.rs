@@ -38,6 +38,7 @@ pub mod flow;
 pub mod gate_place;
 pub mod gate_side;
 pub mod gate_weld;
+pub mod gussets;
 pub mod hints;
 pub mod hit;
 pub mod make;

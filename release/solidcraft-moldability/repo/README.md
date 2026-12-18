@@ -104,6 +104,7 @@ Injection molding (the limits and their sources are in CamCraftLabs' `data/mold/
 | `MOLD-THICK` | Thick section | A section much thicker than the nominal wall: a sink and void risk |
 | `MOLD-CORNER` | Sharp inside corner | A sharp inside corner, or an inside radius below 0.5 x the nominal wall (at least 0.8 mm) |
 | `MOLD-RIB` | Rib out of proportion | A rib thicker than 0.6 x the wall, or taller than 5 x the wall; parallel ribs less than 3 x the wall apart, centre to centre (under 2 x costly, 2 to 3 x a note) |
+| `MOLD-GUSSET` | Gusset out of proportion | A gusset (a thin, sloped plate that braces a boss, rib or wall) higher than 95 % of what it braces, or thicker than 2/3 of the wall (costly); 1/2 to 2/3 of the wall, or a sharp inside corner at the boss (notes). Each finding gives the height ratio and the thickness ratio |
 | `MOLD-BOSS` | Boss that will sink or crack | A boss whose wall, from its outside to its core hole, is thicker than 0.6 x the wall; a boss joined to a wall or rib as a thick section |
 
 Below the findings, the **Hints** table gives advice for injection molding, each hint with its

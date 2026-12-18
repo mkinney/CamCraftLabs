@@ -23,9 +23,12 @@ fn the_parts_fire_every_rule_of_the_table() {
         .flat_map(|p| p["rules"].as_object().expect("rules").keys().cloned())
         .collect();
     // The plastic part check (CamCraftLabs#232) and the casting part check (CamCraftLabs#235).
+    // MOLD-GUSSET is fired by data/mold/test-parts/gusset_* (tests/gussets.rs), whose
+    // SolidCraft script is not made yet (CamCraftLabs#624), so it has no entry here.
     let table: BTreeSet<String> = mold::hit::PART_RULES
         .iter()
         .chain(mold::cast::PART_RULES.iter())
+        .filter(|r| **r != "MOLD-GUSSET")
         .map(|s| s.to_string())
         .collect();
     assert_eq!(

@@ -5,7 +5,7 @@
     "injection": {
       "name": "Injection on a small upright machine (PP, PE, PS, ABS)",
       "kind": "process",
-      "rules": ["MOLD-DRAFT", "MOLD-DRAFT-TEXTURE", "MOLD-DRAFT-SHUTOFF", "MOLD-UNDERCUT", "MOLD-SIDE-ACTION","MOLD-STRIP", "MOLD-WALL", "MOLD-WALL-UNIFORM", "MOLD-THICK", "MOLD-CORNER", "MOLD-RIB", "MOLD-BOSS", "MOLD-CORE-PIN", "MOLD-TEXT", "MOLD-SHOT", "MOLD-CLAMP", "MOLD-FLOW", "MOLD-SIZE", "MOLD-SHRINK", "MOLD-PARTING", "MOLD-SPRUE", "MOLD-RUNNER", "MOLD-COLD-SLUG", "MOLD-GATE", "MOLD-GATE-FAN", "MOLD-GATE-TAB", "MOLD-GATE-TUNNEL", "MOLD-GATE-PIN", "MOLD-VENT", "MOLD-EJECT", "MOLD-ALIGN", "MOLD-BLOCK", "MOLD-WELD"],
+      "rules": ["MOLD-DRAFT", "MOLD-DRAFT-TEXTURE", "MOLD-DRAFT-SHUTOFF", "MOLD-UNDERCUT", "MOLD-SIDE-ACTION","MOLD-STRIP", "MOLD-WALL", "MOLD-WALL-UNIFORM", "MOLD-THICK", "MOLD-CORNER", "MOLD-RIB", "MOLD-GUSSET", "MOLD-BOSS", "MOLD-CORE-PIN", "MOLD-TEXT", "MOLD-SHOT", "MOLD-CLAMP", "MOLD-FLOW", "MOLD-SIZE", "MOLD-SHRINK", "MOLD-PARTING", "MOLD-SPRUE", "MOLD-RUNNER", "MOLD-COLD-SLUG", "MOLD-GATE", "MOLD-GATE-FAN", "MOLD-GATE-TAB", "MOLD-GATE-TUNNEL", "MOLD-GATE-PIN", "MOLD-VENT", "MOLD-EJECT", "MOLD-ALIGN", "MOLD-BLOCK", "MOLD-WELD"],
       "materials": ["pp", "hdpe", "ldpe", "ps", "abs"],
       "values": {
         "mold": { "text": "aluminium or steel halves, separated by hand; the lower half on the table stud or bolted to the platen, the upper half on shoulder bolts", "src": "morgan-g", "page": "27-31", "checked": true },

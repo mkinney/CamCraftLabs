@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" width="240" height="150" role="img" aria-label="Sketch: a gusset that runs to the top of its boss leaves a sharp tip, a lower one does not">
+<title>A gusset that runs to the top of its boss leaves a sharp tip, a lower one does not</title>
+<rect width="240" height="150" fill="#ffffff"/>
+<path d="M15 110 H110 V118 H15 Z" fill="#c8ccd2" stroke="#555555"/>
+<path d="M15 110 V45 H35 V110 Z" fill="#c8ccd2" stroke="#555555"/>
+<path d="M35 110 H80 L35 45 Z" fill="#c8ccd2" stroke="#d55e00" stroke-width="2"/>
+<path d="M130 110 H225 V118 H130 Z" fill="#c8ccd2" stroke="#555555"/>
+<path d="M130 110 V45 H150 V110 Z" fill="#c8ccd2" stroke="#555555"/>
+<path d="M150 110 H195 L150 52 Z" fill="#c8ccd2" stroke="#555555"/>
+<text x="15" y="30" font-family="sans-serif" font-size="11" fill="#d55e00">flush with the boss</text>
+<text x="130" y="30" font-family="sans-serif" font-size="11" fill="#2f4f7f">under 95 % of the boss</text>
+<text x="130" y="140" font-family="sans-serif" font-size="11" fill="#2f4f7f">1/2 to 2/3 of the wall</text>
+</svg>

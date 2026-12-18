@@ -72,7 +72,7 @@ the findings of this check only; it does not estimate the price of a mold.
 
 ## Rules
 
-The rules, their texts, sources and limits are in `data/mold/rules.json`, the rule table of CamCraftLabs#231 (its pages re-checked from the books there). The eleven rules below carry a `limits` map that the part check reads by name; the other rules of the table are not checked on a part yet. A test reads every limit key from the code, so no limit in the table is unused. The plastics' wall range and strip limit are the `wall` and `strip_undercut` values of the plastic rows of `data/mold/materials.json`.
+The rules, their texts, sources and limits are in `data/mold/rules.json`, the rule table of CamCraftLabs#231 (its pages re-checked from the books there). The twelve rules below carry a `limits` map that the part check reads by name; the other rules of the table are not checked on a part yet. A test reads every limit key from the code, so no limit in the table is unused. The plastics' wall range and strip limit are the `wall` and `strip_undercut` values of the plastic rows of `data/mold/materials.json`.
 
 | Rule | Fires when | Limit (rules.json) |
 |---|---|---|
@@ -86,6 +86,7 @@ The rules, their texts, sources and limits are in `data/mold/rules.json`, the ru
 | `MOLD-THICK` | A section is much thicker than the nominal wall (a sink and void risk) | wall above nominal / 0.6 (our own choice: the upper end of the Protolabs guide's neighbouring walls 40-60 %, research file section 2.1; not from the cited books) |
 | `MOLD-CORNER` | A sharp inside corner, or an inside radius below the limit | 0.5 x nominal wall, at least 0.8 mm |
 | `MOLD-RIB` | A rib (two opposite flat faces on a common face) is too thick or too tall for the nominal wall; or two neighbouring parallel ribs on one level, whose lengths overlap, stand too close centre to centre (CamCraftLabs#568) | thickness 0.6 x T, height 5 x T; spacing under 2 x T costly, 2 to 3 x T a note (Malloy Fig. 4.33 gives 2-3 x T; which end is costly is our own choice) |
+| `MOLD-GUSSET` | A gusset (two opposite flat faces on a common base, a leaning face along its free edge, and a side face that fills under 90 % of its bounding box, running into a boss, wall or rib; a gusset is not also taken for a rib) is higher than 95 % of the boss, wall or rib it braces (costly), thicker than 2/3 of the nominal wall (costly), from 1/2 to 2/3 of the wall (note: a sink may show where it matters), or meets the boss at a sharp inside corner (note: air is trapped; the radius is the MOLD-CORNER limit). Each finding carries the height ratio and the thickness ratio; a base along the wall of about 2 x T is a tip in the text, not a finding (CamCraftLabs#624) | height 0.95 x the braced feature, thickness 0.667 x T, thickness note from 0.5 x T (sources as named in the table; the books and slides were not re-read for this rule) |
 | `MOLD-BOSS` | A boss (a round convex cylinder standing on a face) has a wall, from its outside to its core hole, thicker than the limit; or a boss joined to a wall or rib (a cylinder at least half round that meets a face along its axis at a sharp inside edge) makes a thick section there: the thickest section of the boss, its hole and the joined faces within its radius plus T of its axis is above the MOLD-THICK limit. The fix offered is a connecting rib of 0.6 x T (the MOLD-RIB thickness); no boss-to-wall distance is given, as the cited books give none (CamCraftLabs#568) | wall 0.6 x T; joint as MOLD-THICK |
 
 ### Hints: gate, weld lines, vent
@@ -133,6 +134,8 @@ The SolidCraft features that would lift some of these limits (a stepped or curve
 | `thick` | Plate 2 mm thick with a solid block 10 x 10 x 8 | MOLD-THICK |
 | `rib` | Plate with a rib 2 thick and 12 high | MOLD-RIB (thickness and height) |
 | `boss` | Plate with a boss R6 and a hole R1.5 | MOLD-BOSS |
+
+Four more parts, `gusset_ok`, `gusset_tall`, `gusset_thick` and `gusset_sharp` (an ABS plate 60 x 40 x 2 with a boss D10, 15 high, and four gussets; CamCraftLabs#624), are in `data/mold/test-parts/` from `tools/mold-parts/make_parts_gussets.py` (Python standard library; the plate top is split at y = 0 because the stand-in cannot write a face with a hole, and the gusset-to-boss round is a vertical R1 cylinder). They are for `tests/gussets.rs` only and are not in `expected.json`, so `the_parts_fire_every_rule_of_the_table` leaves MOLD-GUSSET out.
 
 `hole` (a plate 60 x 40 x 2 with a D8 hole 15 mm off its centre, CamCraftLabs#571) is a tenth part in `data/mold/parts/`, for the hint tests only (`tests/hints.rs`: the weld line behind the hole and round the boss core, gates, load and show faces); it is not in `expected.json`, and its SolidCraft script `tools/mold-parts/hole.json` has no stored SolidCraft output.
 
