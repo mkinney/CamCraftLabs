@@ -31,6 +31,11 @@ pub struct Settings {
     pub stock: Option<V>,
     /// Machine travel X, Y, Z in mm; the part must fit in some orientation.
     pub travel: Option<V>,
+    /// The picked machine whose spec facts the rating uses (CamCraftLabs#572): an id that
+    /// `specs::all` lists. Its travel is the travel, and the travel and spindle speed findings cite
+    /// the manual page of each fact. None: the settings above alone.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub machine: Option<String>,
     /// Work material, an id of data/machinability/materials.json (default aluminum-6061).
     #[serde(default = "default_material")]
     pub material: String,
@@ -188,6 +193,7 @@ impl Default for Settings {
             machine_stock_faces: false,
             stock: None,
             travel: None,
+            machine: None,
             material: default_material(),
             coolant: crate::coolant::Coolant::default(),
             min_grip: default_grip(),

@@ -112,7 +112,7 @@ fn tool_def() -> Value {
                 "travel": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3, "description": "Machine travel X, Y, Z in mm" },
                 "workholding_height": { "type": "number", "description": "Height of the vise or fixture under the part in mm, for the Z room of MACH-NEAR-TRAVEL (default 100, at most a quarter of the Z travel)" },
                 "tool_length": { "type": "number", "description": "Longest tool with its holder below the spindle in mm, for the Z room of MACH-NEAR-TRAVEL (default 100, at most a quarter of the Z travel)" },
-                "machine": { "type": "string", "description": "The machine instead of travel: an id of list_machines (for example tormach-770mx), or words that match one machine; its X, Y, Z travel is used" },
+                "machine": { "type": "string", "description": "The machine instead of travel: an id of list_machines (for example tormach-770mx), or words that match one machine; its X, Y, Z travel is used. A machine with specs from its operator manual (list_machines: has_specs) also gives its top spindle speed, and the travel and spindle speed findings cite the manual page" },
                 "material": { "type": "string", "description": "Work material, an id of list_materials (default aluminum-6061); for example steel-1018 (cold-rolled), steel-a36 (hot-rolled), stainless-304, titanium-6al4v, acetal (Delrin), hardwood" },
                 "coolant": { "type": "string", "enum": ["flood", "mist", "air", "none"], "description": "The machine's coolant (default flood; a machine whose data names its coolant fills it): flood, mist, air (air blast only) or none (dry). MACH-COOLANT is raised when the material wants more." },
                 "threads": { "type": "array", "items": { "type": "string" }, "description": "Threads of the part (a STEP file has none), each SPEC:DEPTH or SPEC:DEPTH:HOLE_DEPTH in mm, for example M6x1:12:16 or 1/4-20 UNC:10" },
@@ -137,7 +137,7 @@ fn render_def() -> Value {
 fn machines_def() -> Value {
     json!({
         "name": "list_machines",
-        "description": "The mills and routers that the machine input of analyze_part takes: id, maker, model, kind, X/Y/Z travel in mm, the units and figures the maker publishes, and the source with the date it was read.",
+        "description": "The mills and routers that the machine input of analyze_part takes: id, maker, model, kind, X/Y/Z travel in mm, the units and figures the maker publishes, and the source with the date it was read. A machine with specs from its operator manual also has has_specs: true and specs: its travel and spindle speed limits, each with the manual page (CamCraftLabs#572).",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -149,7 +149,7 @@ fn machines_def() -> Value {
 
 fn list_machines(args: &Value) -> Result<String, String> {
     let q = args.get("query").and_then(Value::as_str).unwrap_or("");
-    let list = crate::machines::search(q)?;
+    let list = crate::specs::listed(&crate::machines::search(q)?)?;
     serde_json::to_string_pretty(&list).map_err(|e| format!("machines json: {e}"))
 }
 
@@ -247,6 +247,8 @@ pub fn settings_from(args: &Value) -> Result<Settings, String> {
         let m = crate::machines::lookup(m)?;
         s.travel = Some(m.travel_mm);
         machine_coolant = m.coolant;
+        // A machine with specs: its manual facts, cited in the findings (CamCraftLabs#572).
+        crate::specs::pick(&mut s, &m.id)?;
     }
     let given = match args.get("coolant").filter(|x| !x.is_null()) {
         Some(c) => Some(crate::coolant::parse(

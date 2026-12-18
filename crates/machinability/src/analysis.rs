@@ -9,7 +9,7 @@ use crate::rules::{Hit, Rules, rules};
 use crate::settings::{Settings, label, setups_text};
 use crate::{
     angles, chamfers, coolant, corners, edges, finish, freeform, hold, holes, material, plan,
-    sheet, small, stock, summary, threads, tubes, walls, waste, workhold,
+    sheet, small, specs, stock, summary, threads, tubes, walls, waste, workhold,
 };
 use findings::{Report, Severity};
 use serde::Serialize;
@@ -84,6 +84,10 @@ pub struct Analysis {
     /// The part in the machine travel, when a travel is given (MACH-NEAR-TRAVEL, the envelope
     /// drawing of the page).
     pub envelope: Option<Envelope>,
+    /// The picked machine's limits with the manual page of each (CamCraftLabs#572), when a machine
+    /// with specs is picked.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub machine: Option<specs::Spec>,
 }
 
 pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String> {
@@ -93,7 +97,8 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         return Err(format!("{file}: the part has no surface mesh"));
     }
     let (mat_id, mat) = material::lookup(&s.material)?;
-    let s = &material::apply(s, &mat);
+    let (s, spec) = specs::settle(s)?;
+    let s = &material::apply(&s, &mat);
     let (lo, hi) = brep.bbox();
     let size = [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]];
     let middle = [
@@ -185,6 +190,10 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
             &rules, &mat_id, &mat, s.coolant, &deep, middle,
         ));
     }
+    if let Some(m) = &spec {
+        specs::cite(&mut hits, m);
+        hits.extend(specs::spindle(&rules, m, s, (&mat_id, &mat), middle)?);
+    }
     for h in &mut hits {
         h.finding.location.file = Some(file.to_string());
     }
@@ -275,6 +284,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         marks,
         groups,
         envelope: near::drawn(size, s, travel_failed),
+        machine: spec,
     })
 }
 

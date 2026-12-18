@@ -46,6 +46,7 @@ pub mod sheet;
 pub mod shop;
 pub mod slotfix;
 pub mod small;
+pub mod specs;
 pub mod stock;
 pub mod summary;
 pub mod table;
