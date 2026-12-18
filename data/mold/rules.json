@@ -699,6 +699,22 @@
         { "fix": "Add a feeder of 1.2 x the modulus to each thick section the gate does not feed.", "trade_off": "Lower yield and a feeder to cut off." }
       ]
     },
+    "CAST-JUNCTION": {
+      "severity": "costly",
+      "title": "Hot spot where walls meet",
+      "why": "Where walls meet there is more metal than in the walls themselves. It freezes last, cut off from fresh metal, and can shrink inside.",
+      "numbers": "The method of inscribed circles: a junction whose largest circle is larger than the one in the walls it joins freezes last; a T is worse than an L, and an X worse than a T (US Navy). A feeder or a gate planted on a wall makes such a junction too, so add it as an extension of a section (Campbell). The sources give no limit: 1.2 x the thickest wall follows the modulus ratio of CAST-RISER, our own choice. Our own geometry: equal walls that meet in a T give 1.25 x with sharp corners and 1.5 x with fillets of half a wall, so a larger fillet makes the hot spot larger; a wall of about 0.6 x the other one with a fillet of 0.2 x stays under the limit. A junction within about 2 x the section of a feeder (the feeding distance in aluminium of CAST-RISER, Chastain p. 105) counts as fed.",
+      "processes": ["gravity-permanent", "gravity-sand", "gravity-plaster", "zamak-gravity"],
+      "source": "US Navy, Foundry Manual (1958), copy without printed page numbers, wall junctions; Campbell, Castings Practice: The 10 Rules of Castings (Elsevier Butterworth-Heinemann, 2004), Rule 6, junctions",
+      "source_checked": true,
+      "pages": ["PDF p. 19", "132-133"],
+      "limits": { "wall_ratio": 1.2, "feed_distance_ratio": 2.0 },
+      "suggestions": [
+        { "fix": "Make the wall that joins there thinner, about 0.6 x the wall it meets, with a small fillet.", "trade_off": "A thinner wall is less stiff and must still fill (CAST-WALL)." },
+        { "fix": "Round the outside of an L junction with the inside radius plus the wall, so the wall stays even through the corner.", "trade_off": "The outside corner is no longer square." },
+        { "fix": "Core the junction out, or stand a feeder on it.", "trade_off": "A core to make, or a feeder to cut off." }
+      ]
+    },
     "CAST-VENT": {
       "severity": "costly",
       "title": "No vent for the air",
