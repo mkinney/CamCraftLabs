@@ -121,6 +121,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     let extra = hold::setups_extra(&setup_plan, &hold::overhangs(&acc, &setup_plan));
     hits.extend(access::setups_hit(&rules, brep, &set, s, extra));
     hits.extend(hold::check(&rules, brep, &setup_plan, s));
+    hits.extend(crate::slot_depth::check(&rules, brep, &mesh, &acc, s, &mat));
     hits.extend(walls::deep(&rules, brep, &mesh, &acc, s));
     hits.extend(walls::thin(&rules, brep, &mesh, &acc, s));
     hits.extend(tubes::thin(&rules, brep, &mesh, &acc, s));
