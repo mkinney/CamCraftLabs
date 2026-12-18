@@ -55,11 +55,15 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     if crate::cast::is_casting(&s.process) {
         return crate::cast::check(file, brep, s);
     }
+    if crate::rubber::is_rubber(&s.process) {
+        return crate::rubber::check(file, brep, s);
+    }
     if s.process != "injection" {
         return Err(format!(
-            "process '{}': mold check runs injection and {}",
+            "process '{}': mold check runs injection, {} and {}",
             s.process,
-            crate::cast::CASTING.join(", ")
+            crate::cast::CASTING.join(", "),
+            crate::rubber::PROCESS
         ));
     }
     let rules = rules()?;

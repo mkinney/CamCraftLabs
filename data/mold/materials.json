@@ -396,6 +396,14 @@
         "humidity": { "max": 50, "unit": "% RH", "text": "below", "src": "smoothcast300", "page": "PDF p. 1", "checked": true },
         "pressure_cure": { "max": 60, "unit": "psi", "src": "smoothcast300", "page": "PDF p. 2", "checked": true }
       }
+    },
+    "rubber": {
+      "name": "Rubber (one generic elastomer; give its hardness in Shore A)",
+      "kind": "elastomer",
+      "values": {
+        "hardness_easy": { "min": 30, "max": 80, "unit": "Shore A", "text": "outside this range is hard to make with complex shapes or deep undercuts", "src": "mnrubber", "page": "2-4", "checked": true },
+        "strip_undercut": { "open": "OPEN-RUBBER-UNDERCUT", "checked": false }
+      }
     }
   }
 }

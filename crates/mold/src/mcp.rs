@@ -80,8 +80,9 @@ fn tool_def() -> Value {
                 "path": { "type": "string", "description": "Path of a .step, .stp, .solidcraft or .sc file (or a reader .json)" },
                 "pull": { "description": "The direction the moving half leaves the part: \"+z\" (default), \"-x\" ..., or [x, y, z]", "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 }] },
                 "parting": { "type": "number", "description": "Height of the flat parting plane along the pull, in mm (default: the lowest point of the part)" },
-                "process": { "type": "string", "description": "injection (default), or a gravity casting process: gravity-permanent, zamak-gravity, gravity-sand or gravity-plaster (rules CAST-*)" },
+                "process": { "type": "string", "description": "injection (default), or a gravity casting process: gravity-permanent, zamak-gravity, gravity-sand or gravity-plaster (rules CAST-*), or rubber for a molded rubber part (rules RUBBER-*; material rubber)" },
                 "material": { "type": "string", "description": "Plastic for injection: pp (default), hdpe, ldpe, ps, abs, or the engineering resins pom (acetal), pa66, pa66-gf, pa6, pa6-gf (nylon, glass-filled), pc or tpu; the metal for a casting process (e.g. aluminium-a356, zamak-3)" },
+                "hardness": { "type": "number", "description": "Hardness in Shore A, for process rubber only: outside 30-80 with an undercut gives a note (default: not given)" },
                 "texture_depth": { "type": "number", "description": "Texture depth in mm on the textured faces (default: no texture)" },
                 "texture_faces": { "type": "array", "items": { "type": "integer" }, "description": "The textured faces by id (default: every face)" },
                 "gates": { "type": "array", "items": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 }, "description": "Gate points [x, y, z] in mm on the part for the weld-line hints (default: the suggested gate)" },
@@ -128,6 +129,10 @@ pub fn settings_from(args: &Value) -> Result<Settings, String> {
         let d = v.as_f64().ok_or("texture_depth: a number of mm")?;
         let (d, _) = parse_texture(&d.to_string())?;
         s.texture_depth = Some(d);
+    }
+    if let Some(v) = args.get("hardness").filter(|v| !v.is_null()) {
+        let h = v.as_f64().ok_or("hardness: a number of Shore A")?;
+        s.hardness = Some(crate::rubber::valid_hardness(h)?);
     }
     s.texture_faces = face_ids(args, "texture_faces")?;
     s.cosmetic_faces = face_ids(args, "cosmetic_faces")?;

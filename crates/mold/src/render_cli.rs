@@ -50,6 +50,12 @@ pub fn check_option(
             s.texture_depth = Some(d);
             s.texture_faces = faces;
         }
+        "--hardness" => {
+            let h: f64 = val("--hardness")?
+                .parse()
+                .map_err(|_| "--hardness: Shore A as a number")?;
+            s.hardness = Some(crate::rubber::valid_hardness(h)?);
+        }
         "--gate" => s.gates.push(parse_point(&val("--gate")?)?),
         "--cosmetic" => s.cosmetic_faces = parse_faces(&val("--cosmetic")?)?,
         "--load" => s.load_faces = parse_faces(&val("--load")?)?,

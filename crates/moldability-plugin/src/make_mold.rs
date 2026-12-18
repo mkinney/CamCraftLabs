@@ -26,6 +26,8 @@ pub fn settings(
     gate: Option<&str>,
     part_body: &str,
 ) -> Result<MakeSettings, String> {
+    // Molded rubber has no mold of `mold make` (CamCraftLabs#619).
+    mold::rubber::refuse_make(&check.process)?;
     let gate = match gate {
         Some(g) => GateKind::parse(g).map_err(|e| format!("Gate type: {e}"))?,
         None => GateKind::default(),

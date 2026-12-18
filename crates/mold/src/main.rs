@@ -25,6 +25,9 @@ const USAGE: &str = "usage:
       your gates instead; --cosmetic names show faces, --load hinge, snap or loaded faces.
              [--process gravity-permanent|zamak-gravity|gravity-sand|gravity-plaster --material METAL]
       With --process the part is checked for gravity casting in that metal (the CAST-* rules).
+             [--process rubber [--hardness SHORE_A]]
+      Molded rubber (the RUBBER-* rules: knife edge, hole, corner, parting-line edge, undercut
+      as a cost with no limit, hardness note); mold make refuses it.
   mold mcp     MCP server on stdin and stdout (tool check_part)
   mold make     see below
   mold render   see below

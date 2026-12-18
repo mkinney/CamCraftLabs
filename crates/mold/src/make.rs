@@ -35,6 +35,8 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings) -> Result<Made, String> {
 /// The mold for the part with the given runner section (CamCraftLabs#580, `make_runner_shape`).
 pub fn make_with(file: &str, brep: &Brep, s: &MakeSettings, run: &Runner) -> Result<Made, String> {
     let pull = s.check.pull;
+    crate::rubber::refuse_make(&s.process)?;
+    crate::rubber::refuse_make(&s.check.process)?;
     crate::make_gate::refuse(s.gate, false)?;
     if !s.check.side_actions.is_empty() {
         return Err("mold make draws no slide: a mold for a part with a side action (MOLD-SIDE-ACTION) is not planned".into());
