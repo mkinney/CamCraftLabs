@@ -2,9 +2,9 @@
 //! close to another boss, leaves a thin blade of mold steel that is hard to cool and a mass of
 //! plastic that sinks (CamCraftLabs#625). The gap is measured clear, from the outside of the boss
 //! to the inside face of the wall, or to the outside of the other boss (our own reading: the
-//! sources do not say whether the distance runs to the boss side or to its centre). A boss that
-//! meets a wall or a rib (`Boss::joined`, the MOLD-BOSS joint check) is not measured: a gap of 0
-//! is reported by MOLD-BOSS already, and a boss tied by a rib passes.
+//! sources do not say whether the distance runs to the boss side or to its centre). A wall that
+//! the boss runs into (a gap of 0) is reported by MOLD-BOSS already, and a wall that a rib ties
+//! to the boss passes; every other wall near the same boss is still measured.
 //! Provenance: our own geometry; the limits and the sources are in data/mold/rules.json.
 
 use crate::bosses::Boss;
@@ -21,6 +21,11 @@ const TOUCH: f64 = 1e-3;
 /// A wall counts only when it rises over at least this share of the boss height (our own
 /// definition: a low lip is not a side wall).
 const OVERLAP: f64 = 0.5;
+/// A rib side that comes this close to the wall, as a share of the gap, has reached it.
+const REACH: f64 = 0.5;
+/// The two sides of a rib turn away from each other: the dot of their normals is below this
+/// (room for draft on both sides).
+const OPPOSITE: f64 = -0.95;
 
 /// The extent of vertices along a direction.
 fn extent<'a>(vs: impl Iterator<Item = &'a V>, d: V) -> (f64, f64) {
@@ -66,6 +71,29 @@ fn wall_gap(b: &Boss, f: &Face) -> Option<f64> {
     Some(dist - b.radius)
 }
 
+/// True when a rib ties the boss to the wall `f`, `gap` mm away. A rib is two faces that the boss
+/// meets (`Boss::joined`) that turn away from each other with the metal between them; it ties the
+/// boss to the wall when one of them runs over at least half of the gap (our own measure: a fillet
+/// where the rib meets the wall ends the flat side early). One joined face alone is a wall that
+/// the boss runs into, which ties it to no other wall.
+fn tied(brep: &Brep, b: &Boss, f: &Face, gap: f64) -> bool {
+    let Some(o) = f.origin else { return false };
+    let n = unit(f.normal);
+    let joined = || brep.faces.iter().filter(|s| b.joined.contains(&s.id));
+    let reaches = |s: &Face| {
+        let near = |v: &V| dot(sub(*v, o), n) <= REACH * gap;
+        s.vertices.iter().any(near)
+    };
+    let rib = |s: &Face, t: &Face| {
+        let (Some(p), Some(q)) = (s.origin, t.origin) else {
+            return false;
+        };
+        let m = unit(s.normal);
+        dot(m, unit(t.normal)) < OPPOSITE && dot(sub(q, p), m) < 0.0
+    };
+    joined().any(|s| reaches(s) && joined().any(|t| rib(s, t)))
+}
+
 fn kind(b: &Boss) -> String {
     format!("D{:.2} boss", 2.0 * b.radius)
 }
@@ -92,16 +120,16 @@ pub fn check(
     let rib = rules.limit("MOLD-RIB", "thickness_ratio")?;
     let boss_limit = ratio * nominal;
     let mut out = Vec::new();
-    for b in bosses.iter().filter(|b| b.joined.is_empty()) {
+    for b in bosses {
+        // Each wall is judged before the nearest is taken, so that a wall that a rib ties to the
+        // boss, or a pocket face inside the boss (a gap below 0), hides no other wall.
         let nearest = brep
             .faces
             .iter()
             .filter_map(|f| wall_gap(b, f).map(|g| (g, f)))
+            .filter(|(g, f)| *g > TOUCH && *g < wall_limit - 1e-6 && !tied(brep, b, f, *g))
             .min_by(|x, y| x.0.total_cmp(&y.0));
         let Some((gap, f)) = nearest else { continue };
-        if gap <= TOUCH || gap >= wall_limit - 1e-6 {
-            continue;
-        }
         let mut faces = b.faces.clone();
         faces.push(f.id);
         out.push(hit(

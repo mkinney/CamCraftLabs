@@ -1,7 +1,9 @@
 //! Boss gaps (MOLD-BOSS-GAP, CamCraftLabs#625), on the test parts of data/mold/test-parts
 //! (tools/mold-parts/make_parts_boss_gaps.py): an ABS plate 60 x 40 x 2 with solid bosses D8,
 //! 10 mm high. One boss next to a wall 1.5 mm and 4 mm away (limit 3 mm), and 1.5 mm away
-//! with a rib that joins it to the wall; two bosses 3 mm and 5 mm apart (limit 4 mm).
+//! with a rib that joins it to the wall; two bosses 3 mm and 5 mm apart (limit 4 mm). From
+//! make_parts_boss_walls.py: a rib lower than the wall, a second wall with no rib, and a pocket
+//! in the boss.
 
 mod common;
 
@@ -103,4 +105,39 @@ fn a_boss_merged_into_the_wall_is_not_reported_twice() {
     let c = check("boss_wall_solid");
     assert!(gaps(&c).is_empty(), "{}", listing(&c));
     assert!(!of(&c, "MOLD-BOSS").is_empty(), "{}", listing(&c));
+}
+
+#[test]
+fn a_rib_lower_than_the_wall_ties_the_boss_to_it() {
+    // the wall is one face and the boss stands in front of it, so only the rib excuses the gap
+    let c = check("boss_wall_rib_low");
+    assert!(gaps(&c).is_empty(), "{}", listing(&c));
+}
+
+#[test]
+fn a_rib_to_one_wall_does_not_hide_the_gap_to_another() {
+    let name = "boss_two_walls_rib";
+    let text = std::fs::read_to_string(data(&format!("test-parts/{name}.brep.json")));
+    let brep: serde_json::Value = serde_json::from_str(&text.expect("read")).expect("json");
+    // the second wall's inside face: at y = 7, turned to +Y
+    let wall = brep["faces"]
+        .as_array()
+        .expect("faces")
+        .iter()
+        .find(|f| f["normal"][1] == 1.0 && f["origin"][1] == 7.0)
+        .expect("the second wall")["id"]
+        .clone();
+    let c = check(name);
+    let g = gaps(&c);
+    assert_eq!(g.len(), 1, "{}", listing(&c));
+    let want = format!("1.50 mm from the wall F{wall},");
+    assert!(g[0].what.contains(&want), "{}", g[0].what);
+}
+
+#[test]
+fn a_pocket_in_the_boss_does_not_hide_the_wall() {
+    let c = check("boss_wall_pocket");
+    let g = gaps(&c);
+    assert_eq!(g.len(), 1, "{}", listing(&c));
+    assert!(g[0].what.contains("1.50 mm from the wall"), "{}", g[0].what);
 }
