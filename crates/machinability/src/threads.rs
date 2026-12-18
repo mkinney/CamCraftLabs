@@ -366,7 +366,7 @@ pub fn check_at(
         );
     }
     let ratio = spec.depth / t.dia_mm;
-    let hard = matches!(m.group.as_str(), "M" | "S");
+    let hard = m.is_tough();
     if !t.pipe && ratio > 2.0 {
         let blind_hard = hard && spec.hole_depth.is_some();
         let severity = if ratio > 3.0 || blind_hard {

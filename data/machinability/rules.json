@@ -167,6 +167,19 @@
         { "fix": "Mill a flat spot first and then drill.", "trade_off": "An extra operation." }
       ]
     },
+    "MACH-HOLE-SMALL": {
+      "severity": "note",
+      "title": "Hole smaller than a practical drill",
+      "why": "A small drill breaks easily, so a hole under about 3 mm is drilled slowly, with many short pecks. If the hole is only for a pin or a vent, it can often be larger.",
+      "source": "Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.5 machined round holes: very small drilled holes avoided, about 3 mm (1/8 in) a convenient lower limit for production",
+      "source_checked": false,
+      "pages": [],
+      "suggestions": [
+        { "fix": "Make the hole 3 mm (1/8 in) or larger.", "trade_off": "A larger pin or screw, and more room needed round the hole; check the mating part." },
+        { "fix": "Keep the diameter and make the hole shallower, or counterbore it from one side so that the small drill cuts only a short length.", "trade_off": "Less length to hold a pin; a counterbore is an extra tool and shows on the part." },
+        { "fix": "Keep the hole and plan for it: a spot drill first, a short carbide drill, a high spindle speed and pecks that clear the chips.", "trade_off": "Extra tools and a longer cycle, and a broken drill in the hole can scrap the part." }
+      ]
+    },
     "MACH-STOCK": {
       "severity": "will_fail",
       "title": "Part is larger than the stock",

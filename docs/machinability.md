@@ -203,6 +203,7 @@ A SolidCraft plugin rates the open design with the same reader and settings and 
 | min_wall | 1.0 mm | thinner walls and floors are flagged |
 | max_wall_ratio | 12 | wall height to thickness |
 | max_hole_ratio | 3 | hole depth to diameter (Bralla 2nd ed. pp. 4.47, 4.50; Machinery's Handbook 29th ed. p. 1064; CamCraftLabs#190) |
+| min_drill | 3.0 mm | smallest practical drill (`--min-drill`, MCP `min_drill`): a smaller hole is MACH-HOLE-SMALL. The limit is the diameter of the smallest tool (`2 x tool_min_radius`) when that is smaller, so a mold shop that sets a 1 mm end mill gets no note on a 1 mm hole; 0 turns the rule off (CamCraftLabs#637) |
 | max_through_floor_ratio | 3 | MACH-HOLE-FLAT-BOTTOM offers "make it a through hole" only when the material under the floor is thinner than this many diameters (the example limit of CamCraftLabs#274); a `Settings` field with no flag, like `max_hole_ratio`, and the material does not change it |
 | spacing | 1.0 mm | sample grid on the surface |
 | machine_stock_faces | false | the faces of the stock block (planar, on the bounding box) need no tool |
@@ -287,6 +288,7 @@ The fixes: a larger scallop (a rougher finish) where the face is not cosmetic; r
 | MACH-HOLE-SIZE | diameter is not a common drill size | note |
 | MACH-HOLE-FLAT-BOTTOM | blind hole with a flat bottom; fixes: a cone bottom, an end-mill pass, a flat-bottom drill, and a through hole when it fits (below) | note |
 | MACH-HOLE-SLANTED | hole starts on a face that is not square to its axis | costly |
+| MACH-HOLE-SMALL | hole diameter under `min_drill`, or under the smallest tool's diameter when that is smaller (CamCraftLabs#637). Tap drill holes count too, with the thread named | note; costly when the hole is also deeper than `max_hole_ratio` x its diameter, or the material is stainless steel, titanium or a nickel alloy (ISO M or S; our own choice) |
 | MACH-STOCK, MACH-TRAVEL | part larger than stock or machine travel | will fail |
 | MACH-SPINDLE-SPEED | a picked machine with specs: the smallest tool needs more rpm for the material's catalogue surface speed than the machine's top speed (cites the manual page; CamCraftLabs#572) | note |
 | MACH-NEAR-TRAVEL | part fits the travel but uses more than 70 % of X or Y, or Z with the workholding and the tool and holder (`share = (part height + workholding_height + tool_length) / Z travel`); the finding names the axis and the share, and on Z the room left above the part for the tool | costly, graded: points grow from 0 at 70 % to 8 at 100 % per axis, at most 16 |
@@ -314,7 +316,7 @@ A fix may name the sources that support it (`cites`: the start of one entry of t
 
 ### Checking the sources (CamCraftLabs#97 item 5, CamCraftLabs#164, CamCraftLabs#190)
 
-Twenty-four rules cite a book, and all twenty-four are checked (the table below; the web pages next to the books came with the web research pass of CamCraftLabs#33, and their Pages entry is the section heading and the date read, since a web page has no printed page); MACH-STOCK and MACH-TRAVEL are our own rules and cite none, and so is MACH-DRAFT (CamCraftLabs#426): its stock taper angles are a setting whose default is our own list until a tapered end mill catalogue page is read and cited here with its page (the job that wrote the rule had no catalogue to read; see [decisions/426-drafted-walls.md](decisions/426-drafted-walls.md)). A new rule, or a new book on a rule, is checked the same way. The pages must be read from the book itself, not from memory or a search:
+Twenty-six rules cite a book, and twenty-five of them are checked; MACH-HOLE-SMALL (CamCraftLabs#637) is not checked yet, and its row below says so (the table below; the web pages next to the books came with the web research pass of CamCraftLabs#33, and their Pages entry is the section heading and the date read, since a web page has no printed page); MACH-STOCK and MACH-TRAVEL are our own rules and cite none, and so is MACH-DRAFT (CamCraftLabs#426): its stock taper angles are a setting whose default is our own list until a tapered end mill catalogue page is read and cited here with its page (the job that wrote the rule had no catalogue to read; see [decisions/426-drafted-walls.md](decisions/426-drafted-walls.md)). A new rule, or a new book on a rule, is checked the same way. The pages must be read from the book itself, not from memory or a search:
 
 1. Name the book with its edition, publisher and year in `source`, and the topic. Books are separated by `; `.
 2. Find the topic in that book and write its page in `pages`, in the order of the books in `source`. Write the page as the book prints it, for example `"312"` or `"5.47"`.
@@ -338,6 +340,7 @@ A finding shows the book with its page (`Book, ..., p. 312`, or `pp. 868-875` fo
 | MACH-HOLE-SIZE | Machinery's Handbook 29th ed.; Bralla 2nd ed.; AmesWeb (web) | 868-875; 4.49, 4.53; size series of ANSI B94.11M, read 2026-12-10 | yes |
 | MACH-HOLE-FLAT-BOTTOM | Machinery's Handbook 29th ed.; Machinery's Handbook 31st ed. online (web); Harvey Performance (web); Bralla 2nd ed.; Fitzpatrick 3rd ed. | 867; point angles (printed p. 1063), read 2026-12-10; article 10 Reasons to Use Flat Bottom Tools, read 2026-12-10; 4.49-4.50; 279 | yes |
 | MACH-HOLE-SLANTED | Machinery's Handbook 29th ed.; Bralla 2nd ed.; Sandvik Coromant (web) | 1125; 4.49; entry angles for solid carbide, exchangeable-tip and indexable drills, read 2026-12-10 | yes |
+| MACH-HOLE-SMALL | Bralla 2nd ed. |  | no |
 | MACH-ODD-ANGLE | Boothroyd and Knight 2nd ed.; Machinery's Handbook 29th ed.; Modus Advanced (web); CNCCookbook (web) | 426; 679, 814; section How Feature Alignment Determines CNC Manufacturing Approach, read 2026-12-10; sine bar, sine plate and sine vise, read 2026-12-10 | yes |
 | MACH-CLAMP | Boothroyd and Knight 2nd ed.; Fitzpatrick 3rd ed.; Purdue University Bechtel Innovation Design Center (web); Haas Tooling (web) | 426; 659-661; sections Surface Types for Clamping and Soft Jaws, read 2026-12-10; items 3 and 5, read 2026-12-10 | yes |
 | MACH-HOLD | Fitzpatrick 3rd ed. | 659-662 | yes |

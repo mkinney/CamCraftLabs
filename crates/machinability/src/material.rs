@@ -41,6 +41,14 @@ pub struct Material {
     pub note_source: Option<String>,
 }
 
+impl Material {
+    /// Stainless steel (ISO M), titanium and nickel alloys (ISO S): they work-harden or are
+    /// tough, so small drills and taps break more easily in them.
+    pub fn is_tough(&self) -> bool {
+        matches!(self.group.as_str(), "M" | "S")
+    }
+}
+
 /// A group of the list and its materials, from the easiest to the hardest to cut.
 #[derive(Debug, Clone, Deserialize)]
 pub struct ListGroup {
