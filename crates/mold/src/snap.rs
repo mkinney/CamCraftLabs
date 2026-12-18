@@ -62,20 +62,42 @@ fn finite_vertices(f: &Face) -> Vec<V> {
         .collect()
 }
 
-/// The size of a (low, high) range, 0 when it is empty.
-fn size((a, b): (f64, f64)) -> f64 {
-    if a <= b { b - a } else { 0.0 }
+/// The plane faces of the pick that lie across one direction (their normal is along it).
+fn faces_across<'a>(faces: &[&'a Face], d: V) -> Vec<&'a Face> {
+    faces
+        .iter()
+        .copied()
+        .filter(|f| {
+            f.kind == "plane" && len(f.normal) > 1e-9 && dot(unit(f.normal), d).abs() > SAME
+        })
+        .collect()
+}
+
+/// Which way the outward normal of a plane face points along a direction: +1 or -1.
+fn face_way(f: &Face, d: V) -> f64 {
+    if dot(f.normal, d) < 0.0 { -1.0 } else { 1.0 }
+}
+
+/// The position of a plane face along a direction (the mean of its vertices).
+fn offset(f: &Face, d: V) -> f64 {
+    let v = finite_vertices(f);
+    v.iter().map(|p| dot(*p, d)).sum::<f64>() / v.len().max(1) as f64
 }
 
 /// Measures a straight arm from its picked faces. The arm bends across its broadest flat
 /// sides: the direction of the plane faces with the most area (its two broad faces). Its length
-/// runs along the other plane direction in which the faces reach furthest. L, h and Y are taken
-/// from the side faces only (the plane faces across both of those directions), so that a broad
-/// face that goes on into the wall does not make the arm longer. On the side outline: the root is
-/// the end of the arm where it is thinner and h is its thickness there; the hook is where the
-/// outline stands out past that thickness. L runs from the root to the first point of the hook
-/// (the root edge of its contact face), not to the free tip (Ticona Fig. 9.01 ends L at the
-/// hook); Y is how far the hook stands out.
+/// runs along the other plane direction in which the faces reach furthest. The outline is the
+/// plane faces across both of those directions (the side faces), so that a broad face that goes
+/// on into the wall does not make the arm longer.
+///
+/// h is the gap between a pair of broad faces that face away from each other (the thinnest
+/// pair: the arm, not the hook's top). The hook is a picked face across the length whose range
+/// across the arm lies fully outside the arm (the contact face, a step): its height is Y. The
+/// root is the end of the outline that is further from the hook; L runs from there to the nearest
+/// of those faces (Ticona Fig. 9.01 ends L at the hook, not at the free tip). A root fillet, a
+/// ramp on the hook or a thicker root do not change h, L or Y. An outline that cannot be read
+/// this way (no pair, no hook, hooks on both sides, a hook in the middle of the outline) is
+/// refused with its reason.
 pub fn measure(brep: &Brep, ids: &[usize]) -> Result<Arm, String> {
     let picked = format!("snap arm {}", face_list(ids));
     if ids.is_empty() {
@@ -132,49 +154,81 @@ pub fn measure(brep: &Brep, ids: &[usize]) -> Result<Arm, String> {
     }
     let (lo, hi) = extent(&side, along);
     let tol = 1e-6 + 1e-4 * (hi - lo);
-    // The range across the arm at one end of its length.
-    let at_end = |end: f64| -> (f64, f64) {
-        let pts: Vec<V> = side
-            .iter()
-            .copied()
-            .filter(|p| (dot(*p, along) - end).abs() <= tol)
-            .collect();
-        extent(&pts, across)
+    // h: the thinnest gap between a broad face that faces down and one that faces up.
+    let broad = faces_across(&faces, across);
+    let (down, up): (Vec<&Face>, Vec<&Face>) = broad
+        .iter()
+        .partition(|f| dot(unit(f.normal), across) < 0.0);
+    let body = down
+        .iter()
+        .flat_map(|d| {
+            up.iter()
+                .map(move |u| (offset(d, across), offset(u, across)))
+        })
+        .filter(|(a, b)| b - a > 1e-6)
+        .min_by(|x, y| (x.1 - x.0).total_cmp(&(y.1 - y.0)));
+    let Some((below, above)) = body else {
+        return Err(format!(
+            "{picked}: no pair of broad faces that face away from each other, so no arm thickness; pick the arm's two broad faces (with outward normals)"
+        ));
     };
-    let (low_end, high_end) = (at_end(lo), at_end(hi));
-    // The root is the end where the arm is thinner; the other end carries the hook.
-    let (root, root_at, sign) = if size(low_end) <= size(high_end) {
-        (low_end, lo, 1.0)
-    } else {
-        (high_end, hi, -1.0)
-    };
-    let thickness = size(root);
-    let overlap = size(extent(&side, across)) - thickness;
-    if !(hi - lo > 1e-6 && thickness > 1e-6) {
+    let thickness = above - below;
+    if hi - lo <= 1e-6 {
         return Err(format!(
             "{picked}: the faces do not span an arm (length {:.3} mm, thickness {thickness:.3} mm)",
             hi - lo
         ));
     }
-    if overlap <= 1e-6 {
+    // The hook: picked faces across the length that stand fully outside the arm's thickness.
+    // Each is (position along the length, how far it stands out, side: +1 up, -1 down, which
+    // way its outward normal points along the length: +1 or -1).
+    let mut hooks: Vec<(f64, f64, f64, f64)> = Vec::new();
+    for f in faces_across(&faces, along) {
+        let (c0, c1) = extent(&finite_vertices(f), across);
+        if c0 >= above - tol && c1 - above > tol {
+            hooks.push((offset(f, along), c1 - above, 1.0, face_way(f, along)));
+        } else if c1 <= below + tol && below - c0 > tol {
+            hooks.push((offset(f, along), below - c0, -1.0, face_way(f, along)));
+        }
+    }
+    if hooks.is_empty() {
         return Err(format!(
-            "{picked}: no hook found; the side faces are as thick at one end as at the other. The check takes the broadest picked flat faces as the faces the arm bends across, so the arm must be wider than it is thick, and its hook must be in the pick"
+            "{picked}: no hook found; no picked face across the arm's length stands out past its thickness. The check takes the broadest picked flat faces as the faces the arm bends across, so the arm must be wider than it is thick, and its hook must be in the pick"
         ));
     }
-    // L: from the root to the first point of the side outline that stands out past the root.
-    let length = side
+    if hooks.iter().any(|h| h.2 != hooks[0].2) {
+        return Err(format!(
+            "{picked}: hooks stand out on both sides of the arm; pick one arm with one hook"
+        ));
+    }
+    // The contact face looks toward the root (the catch faces the wall), so the root is the end
+    // of the outline that the hook faces. If its faces look both ways (a bump), the root is the
+    // end that is further from them.
+    let root = if hooks.iter().all(|h| h.3 == hooks[0].3) {
+        if hooks[0].3 < 0.0 { lo } else { hi }
+    } else {
+        let mean = hooks.iter().map(|h| h.0).sum::<f64>() / hooks.len() as f64;
+        let gap = (mean - lo) - (hi - mean);
+        if gap > tol {
+            lo
+        } else if gap < -tol {
+            hi
+        } else {
+            return Err(format!(
+                "{picked}: the hook is in the middle of the outline, so the root end is not clear"
+            ));
+        }
+    };
+    let length = hooks
         .iter()
-        .filter(|p| {
-            let c = dot(**p, across);
-            c > root.1 + tol || c < root.0 - tol
-        })
-        .map(|p| sign * (dot(*p, along) - root_at))
+        .map(|h| (h.0 - root).abs())
         .fold(f64::INFINITY, f64::min);
     if !(length.is_finite() && length > 1e-6) {
         return Err(format!(
             "{picked}: the hook starts at the root, so there is no arm length (L {length:.3} mm)"
         ));
     }
+    let overlap = hooks.iter().map(|h| h.1).fold(0.0, f64::max);
     let sum = side
         .iter()
         .fold([0.0; 3], |s, p| [s[0] + p[0], s[1] + p[1], s[2] + p[2]]);

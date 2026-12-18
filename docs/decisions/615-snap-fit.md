@@ -18,12 +18,19 @@
   Its length runs along the other plane direction in which the picked faces reach furthest.
 - L, h and Y come from the **side faces** only: the plane faces across both of those directions.
   A broad face that goes on into the wall does not change L (review of #652, B4).
-- The root is the end of the side outline where the arm is thinner; h is the thickness there.
-- **Where L ends.** L runs from the root to the first point of the side outline that stands out
-  past the root thickness, that is the root edge of the hook's contact face. It does not run to
-  the free tip: Fig. 9.01 of Ticona ends L at the hook, and a longer L gives a lower strain, so
-  measuring to the tip is on the unsafe side (review of #652, B3). Y is how far the hook stands
-  out past the root thickness.
+- **h** is the gap between the thinnest pair of picked broad faces that face away from each
+  other (the arm, not the hook's top). The thickness of the end of the outline is not used: a
+  root fillet or a ramp hook changes it (review of #652, BLOCKER).
+- **The hook** is a picked face across the length that stands fully outside the arm's
+  thickness (the contact face). **Y** is how far it stands out. A catch faces the wall, so the
+  **root** is the end of the outline that the contact face looks toward; for a bump (faces that
+  look both ways) it is the end further from them.
+- **Where L ends.** L runs from the root end of the side outline to the contact face of the
+  hook. It does not run to the free tip: Fig. 9.01 of Ticona ends L at the hook, and a longer L
+  gives a lower strain, so measuring to the tip is on the unsafe side (review of #652, B3).
+- **Refused, with the reason:** no pair of broad faces, no hook face, hooks on both sides, a
+  bump in the middle of the outline (root end not clear). A fillet or a thick root does not
+  change h, L or Y. The method trusts the outward normals of the faces.
 - A pick with no broad faces, no side faces or no hook is refused, and the message names what
   the check assumed: the broadest picked faces are the faces the arm bends across, so the arm is
   wider than it is thick; the hook is in the pick.
