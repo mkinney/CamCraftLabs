@@ -42,31 +42,45 @@ fn bodies() -> Result<Vec<String>, PluginError> {
 // `fn to_wit`: the panel's cells as `ui.set-data` takes them (shared, CamCraftLabs#575).
 plugin_panel::wit_data!();
 
-/// Clears the panel and draws `cells` (`set-data` cannot take a row away).
+/// The user-storage key of the status text that the panel shows now (written by every draw of a
+/// status, so it is the panel's own status, not the check record's, which Make mold, Export
+/// report and a refusal do not change).
+const SHOWN_KEY: &str = "status_shown";
+
+/// Notes `text` as the status that the panel shows now.
+fn note_shown(text: &str) -> Result<(), PluginError> {
+    user_storage::set(SHOWN_KEY, &json!(text).to_string())
+}
+
+/// Clears the panel and draws `cells`, a check's, with its status `CHECKED` (`set-data` cannot
+/// take a row away).
 fn draw(cells: Vec<(String, Cell)>) -> Result<(), PluginError> {
     ui::clear_data(PANEL)?;
     ui::set_data(PANEL, &to_wit(cells))?;
+    note_shown(crate::report::CHECKED)?;
     ui::show_panel(PANEL, true)
 }
 
-/// A status over the check's rows (a click, the listener, a refusal): it replaces every row of
-/// the status that the panel shows (the check's own or a listener message), and adds no empty
-/// row. With no check on record it fills every status row.
+/// A status over the panel's rows (a click, the listener, a refusal, Make mold, Export report):
+/// it replaces every row of the status that the panel shows now (the one noted by the last draw
+/// of a status) and adds no empty row. With no status on record it fills every status row.
 fn status(text: &str) -> Result<(), PluginError> {
-    let last = last_check()?;
-    let mut shown = Vec::new();
-    if let Some(l) = &last {
-        shown.extend([l.status.as_str(), stale::STALE, stale::OTHER_DESIGN]);
-    }
+    let shown = stored(SHOWN_KEY)?
+        .and_then(|v| v.as_str().map(String::from))
+        .into_iter()
+        .collect::<Vec<_>>();
+    let shown: Vec<&str> = shown.iter().map(String::as_str).collect();
     ui::set_data(
         PANEL,
         &to_wit(crate::report::later_status_over(text, &shown)),
-    )
+    )?;
+    note_shown(text)
 }
 
 /// The status after a fix, over the check just drawn on a cleared panel: no empty row.
 fn status_after_fix(text: &str) -> Result<(), PluginError> {
-    ui::set_data(PANEL, &to_wit(crate::report::status_after_fix(text)))
+    ui::set_data(PANEL, &to_wit(crate::report::status_after_fix(text)))?;
+    note_shown(text)
 }
 
 /// A line in SolidCraft's plugin log, cut to the length SolidCraft takes.
@@ -140,6 +154,7 @@ fn tell_panel(e: &PluginError) -> Result<Value, PluginError> {
         ),
     );
     draw(crate::report::failed_cells(&plain.problem, &plain.todo))?;
+    note_shown(crate::report::NOT_CHECKED)?;
     keep(None)?;
     Ok(json!({"checked": false, "error": plain.problem, "what_to_do": plain.todo}))
 }

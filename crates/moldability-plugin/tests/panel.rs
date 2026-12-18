@@ -261,6 +261,30 @@ fn a_status_after_a_check_adds_no_empty_row() {
     );
 }
 
+/// CamCraftLabs#564 (review of #607): the panel's status is the last one drawn, not the check
+/// record's. A status of 3 rows (Make mold), then one of 2 rows (the listener), then one of 1 row
+/// (a click) over it: each leaves no row of the status before it, and none of them adds an
+/// empty row beyond the longest status still on the panel.
+#[test]
+fn a_sequence_of_three_statuses_leaves_no_row_of_an_earlier_one() {
+    let three = "Made the mold: 2 halves, 1 core. Check the faces of the cut. Undo to go back.";
+    let two = STALE;
+    let one = report::CLICKED;
+    let mut panel = table(&report::status_after_fix(three), "summary");
+    assert_eq!(panel.len(), 3, "the first status needs 3 rows");
+    let mut shown = three;
+    for next in [two, one, three, one] {
+        panel.extend(table(&report::later_status_over(next, &[shown]), "summary"));
+        let text: Vec<&str> = panel
+            .values()
+            .map(|(_, t)| t.as_str())
+            .filter(|t| !t.is_empty())
+            .collect();
+        assert_eq!(text.join(" "), next, "{shown} then {next}: {text:?}");
+        shown = next;
+    }
+}
+
 #[test]
 fn a_row_id_names_its_finding_and_faces() {
     assert_eq!(parse_row("3|0.4,1.7").unwrap(), vec![(0, 4), (1, 7)]);

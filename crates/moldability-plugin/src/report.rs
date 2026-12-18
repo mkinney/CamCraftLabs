@@ -35,6 +35,8 @@ pub const NONE_ROW: &str = "none|";
 pub const PANEL_HEIGHT: f64 = 720.0;
 /// The status after a check (one panel row).
 pub const CHECKED: &str = "Checked. Click a finding to see its faces.";
+/// The status after a check that did not finish.
+pub const NOT_CHECKED: &str = "Not checked: the check did not finish.";
 
 /// One finding's row id and the names of its faces.
 #[derive(Debug, Clone, PartialEq)]
@@ -240,8 +242,8 @@ pub fn later_status(text: &str) -> Vec<(String, Cell)> {
     panel::later_status(text, LATER_STATUS_ROWS)
 }
 
-/// A status drawn over the panel without clearing it, when the panel shows the status of one of
-/// `shown` (the check's own, or a listener message): it is padded to the rows they need, not to
+/// A status drawn over the panel without clearing it, when `shown` has the status texts that the
+/// panel shows now (the one drawn last): it is padded to the rows they need, not to
 /// [`LATER_STATUS_ROWS`], so a click after a check adds no empty row (CamCraftLabs#564). With
 /// `shown` empty it is [`later_status`].
 pub fn later_status_over(text: &str, shown: &[&str]) -> Vec<(String, Cell)> {
@@ -323,7 +325,7 @@ pub fn cells(
 /// The panel after a check that did not finish: no rows of an old check; the status says so,
 /// and the list says what went wrong and what to do.
 pub fn failed_cells(problem: &str, todo: &str) -> Vec<(String, Cell)> {
-    let mut out = status(&["Not checked: the check did not finish."]);
+    let mut out = status(&[NOT_CHECKED]);
     let lines: Vec<(String, String)> = [problem, todo]
         .iter()
         .flat_map(|t| panel::wrap(t, WIDTH))
