@@ -5,7 +5,7 @@
 
 use crate::brep::Brep;
 use crate::cyl::{self, CylGroup};
-use crate::geom::{Mesh, V, add, dot, len, scale, sub};
+use crate::geom::{Mesh, V, add, cross, dot, len, scale, sub};
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::Settings;
 use findings::Severity;
@@ -35,6 +35,7 @@ pub fn check(rules: &Rules, brep: &Brep, mesh: &Mesh, s: &Settings, skip: &[usiz
         .into_iter()
         .filter(|g| g.is_hole() && g.radius > 0.0 && g.depth > 0.0)
         .filter(|g| !g.faces.iter().any(|f| skip.contains(f)))
+        .filter(|g| !breaks_out(brep, g))
         .collect();
     let mut out = Vec::new();
     for g in &holes {
@@ -52,6 +53,45 @@ pub fn check(rules: &Rules, brep: &Brep, mesh: &Mesh, s: &Settings, skip: &[usiz
         }
     }
     out
+}
+
+/// True when the hole is open at a side: a side face parallel to the axis, along the depth of the
+/// hole, has its plane through the cylinder (the axis is less than one radius from it). Such a
+/// group is a notch, not a hole: it has no web to measure, to a face or to a neighbour.
+fn breaks_out(brep: &Brep, g: &CylGroup) -> bool {
+    let ta = dot(g.centre, g.axis);
+    let (lo, hi) = (ta - g.depth / 2.0, ta + g.depth / 2.0);
+    brep.faces.iter().filter(|f| f.kind == "plane").any(|f| {
+        let n = f.normal;
+        if (len(n) - 1.0).abs() > 1e-3 || dot(n, g.axis).abs() > PARALLEL {
+            return false;
+        }
+        let Some(p) = f.vertices.first().copied().or(f.origin) else {
+            return false;
+        };
+        let centre = dot(sub(p, g.centre), n);
+        if centre > g.radius + 1e-6 || centre <= -g.radius {
+            return false;
+        }
+        // The face must lie along the hole, not elsewhere on the part in the same plane.
+        let (f0, f1) = f
+            .vertices
+            .iter()
+            .map(|v| dot(*v, g.axis))
+            .fold((f64::MAX, f64::MIN), |(a, b), t| (a.min(t), b.max(t)));
+        if f0 >= hi - 1e-6 || f1 <= lo + 1e-6 {
+            return false;
+        }
+        // ... and the hole must lie across the face sideways (along n x axis).
+        let tangent = cross(n, g.axis);
+        let tc = dot(g.centre, tangent);
+        let (s0, s1) = f
+            .vertices
+            .iter()
+            .map(|v| dot(*v, tangent))
+            .fold((f64::MAX, f64::MIN), |(a, b), t| (a.min(t), b.max(t)));
+        s0 < tc + 1e-6 && s1 > tc - 1e-6
+    })
 }
 
 /// The side face with the thinnest web that is worth a finding (web under `min_wall`, or the

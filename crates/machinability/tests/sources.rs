@@ -236,6 +236,11 @@ fn a_finding_carries_the_checked_page() {
 
 /// CamCraftLabs#97 item 5 is done: every rule of the shipped table that cites a book has its
 /// pages and `source_checked: true`. A new rule that cites a book needs its pages too.
+/// The one exception is listed here: nobody has read the pages of MACH-HOLE-EDGE yet
+/// (CamCraftLabs#612, review of CamCraftLabs#629). It shows "(page not yet checked)" until
+/// someone reads them; then remove it from this list.
+const PAGES_NOT_YET_READ: [&str; 1] = ["MACH-HOLE-EDGE"];
+
 #[test]
 fn every_rule_that_cites_a_book_is_checked() {
     let r = rules().unwrap_or_else(|e| panic!("{e}"));
@@ -246,10 +251,20 @@ fn every_rule_that_cites_a_book_is_checked() {
             !rule.source_checked || rule.pages.is_empty()
         })
         .collect();
-    assert!(
-        unchecked.is_empty(),
-        "rules without a checked page (see \"Checking the sources\" in docs/machinability.md): {unchecked:?}"
+    assert_eq!(
+        unchecked, PAGES_NOT_YET_READ,
+        "rules without a checked page (see \"Checking the sources\" in docs/machinability.md)"
     );
+}
+
+#[test]
+fn an_unchecked_source_is_shown_as_not_yet_checked() {
+    let r = rules().unwrap_or_else(|e| panic!("{e}"));
+    for id in PAGES_NOT_YET_READ {
+        let rule = &r.rules[id];
+        assert!(!rule.source_checked && rule.pages.is_empty(), "{id}");
+        assert!(rule.document().ends_with("(page not yet checked)"), "{id}");
+    }
 }
 
 /// The rows of the checklist table in docs/machinability.md: id, books, pages, checked.
