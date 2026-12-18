@@ -181,13 +181,13 @@ The script uses only the commands of section 6.1 of [decisions/226-mold-research
 | Gate (`--gate fan`) | the edge gate's depth, at most 0.050 in at the land (Campo), widening from the edge gate's width to the part's width at the gate at 30 deg per side, cut in four steps inside that outline, then the 1 mm land | MOLD-GATE-FAN |
 | Gate (`--gate tab`) | the edge gate into a tab beside the part: the tab as deep as the wall, at least 6 mm and 2 gate widths wide, square (our own picks until a book gives them) | MOLD-GATE-TAB |
 | Gate (`--gate tunnel`, `submarine`) | a cone in the moving half, 45 deg from the parting plane (30 for PS), 20 deg included, orifice 0.5 x the wall within 0.8-2.0 mm, at least 2 mm of steel to the parting plane, ending in a vertical well with 2 mm of steel to the cavity, where the runner ends; refused when the part's -X wall is too low or too thin. On a 3-axis mill it needs a tilted plate or a tapered cutter | MOLD-GATE-TUNNEL |
-| Gate (`--gate pin`) | refused: a pin gate needs a three-plate mold, which `mold make` does not build | MOLD-GATE-PIN |
+| Gate (`--gate pin`, `pinpoint`) | a three-plate mold with a pin gate under each cavity: see [Pin gate and three-plate mold](#pin-gate-and-three-plate-mold) | MOLD-GATE-PIN |
 | Vents | at the far end of the cavity and of the runner, the material's vent depth, 1/8 in wide, land 0.040 in, then a deeper relief to the outside | MOLD-VENT |
 | Ejector pins | one under each flat face of the part, as large as the face allows (1.5-25 mm), plus one under the cold-slug well | MOLD-EJECT |
 | Dowels | two 1/4 in pins near the block corners, offset so the halves go together one way | MOLD-ALIGN |
 | Block | 1.5 x the part depth (at least the machine's own figure) round the cavity, 10 mm of steel round the sprue | MOLD-BLOCK |
 
-The last command splits the block at the parting plane into the two halves.
+The last command splits the block at the parting plane into the two halves. A three-plate mold is first split at its runner plane.
 
 The gate types are CamCraftLabs#577 ([decisions/577-gate-types.md](decisions/577-gate-types.md)). The runner keeps the edge gate's length; a gate that reaches farther from the part moves the sprue with it. The plan names the type (`gate_type`) and its sizes (`gate_sizes`), the script's note names any type but the edge gate, and the edge gate's script is unchanged. A fan, tab or tunnel gate whose cuts would reach into the part away from the gate is refused. A gravity or silicone mold takes no `--gate`.
 
@@ -205,6 +205,31 @@ The edge gate sits on the parting line, at one of the four sides of the part. Th
 
 `--gate` is the gate type of CamCraftLabs#577; `--gate-at` is the place. `--gate-at` names a side (its best candidate) or a point on the outermost edge of a side at the parting plane (within 1 mm of that edge; a point on a curved or set-back part of the outline is refused). The mold layout (sprue, runner, well, vents, dowels) is drawn the same way for each side, turned by 90 degree steps; the cavity vent goes on the side across from the gate. The plan's `gate_place` holds the chosen place, the reason, the next two candidates with their numbers, and the weld-line risks: a hole in the part's section at mid-wall splits the melt, and the fronts meet behind it, on the far side from the gate, out to the part's edge. Both the choice and each weld-line risk are MOLD-GATE notes among the findings, so the panel and the page list them. The weld line is an estimate from straight flow paths, not a fill simulation; a hole smaller than the section grid (a fortieth of the part's smaller size, 0.25-2 mm) is not seen. The hole test marks a grid point off the part that has part material on all four axis rays, so a notch closed on all four rays (the inner corner of an S- or spiral-shaped outline) can be marked as a hole. Only the four outermost sides are candidates: a thick section set back from the outline gets the nearest side. Silicone and gravity molds keep their own gates.
 
+## Pin gate and three-plate mold
+
+CamCraftLabs#608; the decision is in [decisions/608-three-plate.md](decisions/608-three-plate.md).
+
+    mold make part.brep.json --machine tormach --gate pin [--cavities 1|2|4] [--gate-at X,Y] [--cosmetic F1,F2] --out part.mold.json
+
+From the nozzle up, the mold is a sprue plate (seat and sprue), a floating plate (the fixed side of the cavity) and the moving half. The runner lies on the runner plane, between the sprue plate and the floating plate, and a drop leads from it up through the floating plate to a pin gate under each cavity.
+
+| Piece | How it is sized | Rule |
+|---|---|---|
+| Pin gate | orifice 0.5 x the wall within 0.8-2.0 mm, land 0.5 mm | MOLD-GATE-PIN (Gastrow) |
+| Drop | widens away from the part with the sprue's taper (our own pick), 2 mm of steel to the cavity beside it | MOLD-GATE-PIN (OPEN-PIN-DROP) |
+| Runner | one straight full-round runner from the sprue to each drop, all of one length: wall + 1.0 mm, at least 2.0 mm and at least the drop's foot, rounded up to a ball end mill | MOLD-RUNNER (Campo) |
+| Cold-slug wells | over the sprue, and each runner one diameter past its drop | MOLD-COLD-SLUG |
+| Vents | on each side of a cavity that has no other cavity behind it, and at each runner's end | MOLD-VENT |
+| Floating plate | under the cavity 1.5 x the part depth, and 10 mm of steel over the sprue's well | MOLD-BLOCK |
+
+**Where the gate goes.** On a flat face of the part that faces the floating plate (-Z, at or below the parting plane), where the longest flow path is shortest, not on a `--cosmetic` face and not into a section thinner than the wall when another place is free. `--gate-at X,Y` names the point (a side is refused). The part must be at least 0.55 mm thick there. With several cavities the gate is at the same place under each. The plan's `three_plate.gate_place` says where and why; the notes name the weld-line risks behind holes.
+
+**Cavities.** Two lie side by side along the part's shorter size, four in two rows, with the sprue in the middle of the gates.
+
+**Opening.** The plan's `three_plate` gives both strokes. Open the parting plane first, with the sprue plate and the floating plate held together: the part leaves with the moving half and the gate breaks off. Then open the runner plane and take the runner out by hand. Each stroke is the height of what must come out plus 10 mm (our own pick). Check the sum against your press: `machines.json` gives no opening stroke. The plan draws no latch, stop bolts or puller pins.
+
+The clamp is checked against the larger of the cavities' area and the runner's area, because the two push on different planes of one stack.
+
 ## Several cavities
 
 CamCraftLabs#579; the decision is in [decisions/579-multi-cavity.md](decisions/579-multi-cavity.md).
@@ -213,7 +238,7 @@ CamCraftLabs#579; the decision is in [decisions/579-multi-cavity.md](decisions/5
 
 `--cavities 2` lays two cavities in line, `--cavities 4` four as an H; the default is one. Each cavity is the part moved, gated on its side that faces the sprue in the middle, so the runner has the same length from the sprue to every gate (natural balance). The script places the part at each cavity with `solid.move` before it cuts it.
 
-`--cavities 2|4` takes the edge gate only: a fan, tab or tunnel gate with several cavities is refused (CamCraftLabs#577). A pin gate is refused first, with the three-plate message (CamCraftLabs#608). A runner in one half (`--runner trapezoid|half-round`, CamCraftLabs#580) also takes the edge gate only.
+`--cavities 2|4` takes the edge gate, laid out as below, or the pin gate, with its own layout (CamCraftLabs#608, above): a fan, tab or tunnel gate with several cavities is refused (CamCraftLabs#577). A runner in one half (`--runner trapezoid|half-round`, CamCraftLabs#580) also takes the edge gate only.
 
 | Piece | How it is sized | Rule |
 |---|---|---|

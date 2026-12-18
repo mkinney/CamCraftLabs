@@ -452,14 +452,16 @@
     "MOLD-GATE-PIN": {
       "severity": "will_fail",
       "title": "Pin gate on a two-plate mold",
-      "why": "A pin (pinpoint) gate is fed from a runner in a floating plate, so it needs a three-plate mold; a two-plate mold has nowhere to put that runner.",
-      "numbers": "Orifice 0.5-0.8 x the wall, usually 0.8-2.0 mm, land 0.2-0.5 mm (Gastrow); 0.5-2.5 mm (Jones). It needs a three-plate mold, which mold make does not build, so mold make refuses it.",
+      "why": "A pin (pinpoint) gate is fed from a runner on its own plane, between the sprue plate and a floating plate, so it needs a three-plate mold; a two-plate mold has nowhere to put that runner.",
+      "numbers": "Orifice 0.5-0.8 x the wall, usually 0.8-2.0 mm, land 0.2-0.5 mm (Gastrow); 0.5-2.5 mm (Jones). Used here by mold make --gate pin, which builds the three-plate mold: the orifice 0.5 x the wall within 0.8-2.0 mm and a 0.5 mm land. No page read here gives the taper of the drop, the steel beside it or the opening strokes: the sprue's taper, 2 mm of steel and 10 mm of clearance over what must come out are our own picks (OPEN-PIN-DROP).",
       "processes": ["injection", "epoxy-tooling"],
       "source": "Gastrow, Injection Molds (4th ed., Hanser, 2006), the pinpoint gate in a three-plate mold; Jones, The Mould Design Guide (Smithers Rapra, 2008), pin gates",
       "source_checked": true,
       "pages": ["2-6", "355-371"],
+      "open": ["OPEN-PIN-DROP"],
+      "limits": { "orifice_wall_ratio": 0.5, "orifice_min_mm": 0.8, "orifice_max_mm": 2.0, "land_mm": 0.5, "margin_mm": 2.0, "stroke_clear_mm": 10.0 },
       "suggestions": [
-        { "fix": "Use an edge, fan, tab or tunnel gate on the two-plate mold, or build a three-plate mold.", "trade_off": "A gate mark on the part's side, or a costlier mold." }
+        { "fix": "Build the three-plate mold (mold make --gate pin), or use an edge, fan, tab or tunnel gate on the two-plate mold.", "trade_off": "A third plate and a second opening, or a gate mark on the part's side." }
       ]
     },
     "MOLD-VENT": {
@@ -860,6 +862,7 @@
     "OPEN-SOURCES-NOT-USED": { "section10": 8, "needs": "source", "source_checked": false, "question": "Olmsted and Davis, Dubois and Pribble, and Beaumont's Runner and Gating Design Handbook (found in the library during the text check, although the research file says it is not there) were not read. They can add pages to the same rules." },
     "OPEN-ZA12-RISERS": { "section10": 0, "needs": "source", "source_checked": false, "question": "The research says ZA-12 needs gates and risers like aluminium. The Nathan Trotter sheet and ASM Handbook vol. 15 do not say so; it rests on a web page (RotoMetals) until a book page is found." },
     "OPEN-TAB-GATE-SIZE": { "section10": 0, "needs": "source", "source_checked": false, "question": "No book of the research gives a tab gate's size (CamCraftLabs#577): ERIC MLD-J4 and Campo say what a tab gate is and when to use it, the sizes (tab at least 75 % of the wall, at least 5-6 mm wide) come from web overviews that the research did not confirm. MOLD-GATE-TAB uses our own picks within them until a book page is found." },
+    "OPEN-PIN-DROP": { "section10": 0, "needs": "source", "source_checked": false, "question": "No page read for CamCraftLabs#608 gives the taper of a pin gate's drop, the steel between the drop and the cavity, the opening strokes of a three-plate mold, or the sizes of its latch, stop bolts and puller pins. MOLD-GATE-PIN uses the sprue's taper, 2 mm of steel and 10 mm of clearance over the height of what comes out (our own picks), and mold make draws no latch, stop bolts or puller pins, until a book page is found." },
     "OPEN-RESIN-WALL": { "section10": 0, "needs": "source", "source_checked": false, "question": "The pages cited for the engineering resins of CamCraftLabs#609 (DuPont Delrin and Zytel/Minlon molding guides, Bayer Part and Mold Design, DARCOM-P 706-314) give no wall range for acetal, nylon 66, nylon 6 (unfilled or glass-filled), polycarbonate or TPU. Their rows name this question instead of a range, and the part check says that the wall is not checked, until a page with a range is found." },
     "OPEN-RESIN-SHRINK": { "section10": 0, "needs": "source", "source_checked": false, "question": "Of the engineering resins of CamCraftLabs#609, only acetal has a shrinkage from a cited page (Delrin guide p. 31). No cited page gives one for nylon 66, nylon 6, polycarbonate or TPU. For the glass-filled grades DARCOM-P 706-314 p. 6-1 gives only a share of the unfilled resin's shrinkage (about a third to a half) and that it is less along the flow than across it, so the two values along and across the flow wait for a page with numbers. mold make refuses these resins until then." },
     "OPEN-PA66-STRIP": { "section10": 0, "needs": "source", "source_checked": false, "question": "No page cited in CamCraftLabs#609 gives a strippable undercut for unfilled nylon 66: the Zytel/Minlon guide p. 12 gives 3 % for glass-filled nylon, and Bayer p. 34 gives 5 % for unfilled nylon 6. Until a page is found, the part check strips nothing in unfilled PA66 (every held undercut is MOLD-UNDERCUT)." }
