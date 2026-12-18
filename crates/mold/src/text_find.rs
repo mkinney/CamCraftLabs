@@ -13,6 +13,9 @@ pub const FIND_HEIGHT_MM: f64 = 1.5;
 pub const FIND_STROKE_MM: f64 = 2.5;
 /// Lettering is at least this many islands of one height on one face; a single pad is not.
 pub const MIN_ISLANDS: usize = 2;
+/// A cap of more triangles than this is not measured as a stroke (our own level, far above
+/// the mesh of a letter's flat top).
+pub const MAX_CAP_TRIANGLES: usize = 2000;
 /// Two faces are parallel within this cosine.
 const PARALLEL: f64 = 0.999;
 /// Two planes or heights are the same within this distance, in mm.
@@ -102,6 +105,11 @@ fn outline(f: &Face) -> Vec<(V, V)> {
 /// The narrowest width of a flat face: the least gap between two parallel sides of its outline
 /// that face each other; with no such pair, twice its area over its outline (exact for a ring).
 pub fn stroke_width(f: &Face) -> Option<f64> {
+    // The outline and the side pairs take time in the square of the sides: a face meshed
+    // finer than a letter's cap is not lettering.
+    if f.triangles.len() > MAX_CAP_TRIANGLES {
+        return None;
+    }
     let sides = outline(f);
     let mut best: Option<f64> = None;
     for (i, (a, b)) in sides.iter().enumerate() {

@@ -3,6 +3,7 @@
 //! note for the whole group and no draft or corner finding on its faces; 0.25 mm high with
 //! sides sloped 30 deg gives no MOLD-TEXT note.
 
+use findings::Severity;
 use machinability::brep::{Brep, Edge, Face};
 use machinability::geom::{V, cross, len, scale, sub};
 
@@ -39,12 +40,48 @@ fn edge(a: usize, b: usize, p: V, q: V) -> Edge {
     }
 }
 
-/// The rectangles of the strokes' footprints on the top: (x0, y0, x1, y1).
-fn footprints(slope_deg: f64, height: f64) -> Vec<[f64; 4]> {
-    let d = height * slope_deg.to_radians().tan();
-    XS.iter()
-        .map(|&x| [x, YS[0], x + STROKE + 2.0 * d, YS[1] + 2.0 * d])
-        .collect()
+/// Strokes on the plate's top: the x of each one's left side, the width and length of its cap
+/// (raised) or floor (sunk), its height (below 0: sunk) and its side walls' slope from the pull.
+struct Strokes<'a> {
+    xs: &'a [f64],
+    width: f64,
+    length: f64,
+    height: f64,
+    slope_deg: f64,
+}
+
+impl Strokes<'_> {
+    /// How far a wall leans out over its height.
+    fn lean(&self) -> f64 {
+        self.height.abs() * self.slope_deg.to_radians().tan()
+    }
+
+    /// The rectangles of the footprints on the top: (x0, y0, x1, y1).
+    fn footprints(&self) -> Vec<[f64; 4]> {
+        let d = self.lean();
+        self.xs
+            .iter()
+            .map(|&x| {
+                [
+                    x,
+                    YS[0],
+                    x + self.width + 2.0 * d,
+                    YS[0] + self.length + 2.0 * d,
+                ]
+            })
+            .collect()
+    }
+}
+
+/// The lettering of the issue: four strokes 0.6 mm wide and 6 mm long.
+fn letters(height: f64, slope_deg: f64) -> Strokes<'static> {
+    Strokes {
+        xs: &XS,
+        width: STROKE,
+        length: YS[1] - YS[0],
+        height,
+        slope_deg,
+    }
 }
 
 /// The top face of the plate, around the footprints: a grid of the footprints' sides, with the
@@ -99,9 +136,15 @@ fn top(id: usize, feet: &[[f64; 4]]) -> Face {
     }
 }
 
-/// The plate with its raised strokes `height` mm high, side walls sloped `slope_deg` from the
-/// pull. Faces: 0 bottom, 1 top, 2-5 sides, then each stroke's cap and its four walls.
+/// The plate with the lettering of the issue, `height` mm high (below 0: sunk), side walls
+/// sloped `slope_deg` from the pull.
 fn plate(height: f64, slope_deg: f64) -> Brep {
+    plate_with(&letters(height, slope_deg))
+}
+
+/// The plate with strokes. Faces: 0 bottom, 1 top, 2-5 sides, then each stroke's cap (or
+/// floor) and its four walls.
+fn plate_with(s: &Strokes) -> Brep {
     let [w, l, t] = PLATE;
     let p = |x: f64, y: f64, z: f64| [x, y, z];
     let low = [
@@ -111,7 +154,7 @@ fn plate(height: f64, slope_deg: f64) -> Brep {
         p(0.0, l, 0.0),
     ];
     let high = low.map(|v| [v[0], v[1], t]);
-    let feet = footprints(slope_deg, height);
+    let feet = s.footprints();
     let mut faces = vec![quad(0, [low[0], low[3], low[2], low[1]]), top(1, &feet)];
     let mut edges = Vec::new();
     for k in 0..4 {
@@ -122,7 +165,7 @@ fn plate(height: f64, slope_deg: f64) -> Brep {
         edges.push(edge(1, id, high[k], high[k1]));
         edges.push(edge(id, 2 + k1, low[k1], high[k1]));
     }
-    let d = height * slope_deg.to_radians().tan();
+    let d = s.lean();
     for f in &feet {
         let base = [
             p(f[0], f[1], t),
@@ -130,7 +173,7 @@ fn plate(height: f64, slope_deg: f64) -> Brep {
             p(f[2], f[3], t),
             p(f[0], f[3], t),
         ];
-        let (zc, (x0, y0, x1, y1)) = (t + height, (f[0] + d, f[1] + d, f[2] - d, f[3] - d));
+        let (zc, (x0, y0, x1, y1)) = (t + s.height, (f[0] + d, f[1] + d, f[2] - d, f[3] - d));
         let cap = [p(x0, y0, zc), p(x1, y0, zc), p(x1, y1, zc), p(x0, y1, zc)];
         let c = faces.len();
         faces.push(quad(c, cap));
@@ -200,6 +243,18 @@ fn tall_lettering_with_straight_sides_is_one_note_that_stands_for_draft_and_corn
     assert!(what.contains("under 2 x the height"), "{what}");
     assert!(what.contains("side walls 0.0 deg"), "{what}");
     assert!(text[0].why.text.contains("MOLD-DRAFT and MOLD-CORNER"));
+    // The straight walls have no draft and the strokes' feet are sharp inside corners: the note
+    // stands for both and keeps their severity.
+    let why = &text[0].why.text;
+    // Two MOLD-DRAFT: the walls that face out (cavity) and in (core) are judged apart.
+    assert!(
+        why.contains("2 MOLD-DRAFT and 1 MOLD-CORNER finding(s)"),
+        "{why}"
+    );
+    assert!(why.contains("worst costly"), "{why}");
+    // The score is the one without MOLD-TEXT.
+    assert_eq!(c.rating.text, check(&without_text(&b)).rating.text);
+    assert_eq!(text[0].severity, Severity::Costly);
     let letters = letter_faces(&b);
     for m in &c.marks {
         if m.rule_id == "MOLD-DRAFT" || m.rule_id == "MOLD-CORNER" {
@@ -220,6 +275,95 @@ fn shallow_lettering_with_sloped_sides_gives_no_note() {
     let found = mold::text_find::find(&b);
     assert_eq!(found.len(), 1, "{found:?}");
     assert!((found[0].wall_deg - 30.0).abs() < 1e-6);
+    let c = check(&b);
+    assert!(
+        c.report.findings.iter().all(|f| f.rule_id != "MOLD-TEXT"),
+        "{}",
+        listing(&c)
+    );
+}
+
+/// The same part with the lettering hidden from the finder (its caps not flat faces), as the
+/// check would see it without MOLD-TEXT.
+fn without_text(b: &Brep) -> Brep {
+    let mut b = b.clone();
+    let caps: Vec<usize> = (6..b.faces.len()).step_by(5).collect();
+    for c in caps {
+        b.faces[c].kind = "other".into();
+    }
+    assert!(mold::text_find::find(&b).is_empty());
+    b
+}
+
+fn worst(c: &mold::Check) -> Option<Severity> {
+    c.report.findings.iter().map(|f| f.severity).min()
+}
+
+#[test]
+fn small_pads_without_draft_keep_their_severity_and_score() {
+    // Four pads 2.4 x 6 mm, 1.5 mm high, straight sides: within the finder's levels, so they
+    // are one group, but their draft and corner findings must not get milder for it.
+    let pads = Strokes {
+        xs: &[10.0, 16.0, 22.0, 28.0],
+        width: 2.4,
+        length: 6.0,
+        height: 1.5,
+        slope_deg: 0.0,
+    };
+    let b = plate_with(&pads);
+    assert_eq!(mold::text_find::find(&b).len(), 1);
+    let with = check(&b);
+    let off = check(&without_text(&b));
+    assert!(
+        off.report
+            .findings
+            .iter()
+            .any(|f| f.rule_id == "MOLD-DRAFT"),
+        "{}",
+        listing(&off)
+    );
+    assert_eq!(worst(&with), worst(&off), "{}", listing(&with));
+    assert_eq!(with.rating.text, off.rating.text, "{}", listing(&with));
+    let text: Vec<_> = with
+        .report
+        .findings
+        .iter()
+        .filter(|f| f.rule_id == "MOLD-TEXT")
+        .collect();
+    assert_eq!(text.len(), 1, "{}", listing(&with));
+    assert_eq!(text[0].severity, Severity::Costly);
+}
+
+#[test]
+fn sunk_lettering_with_straight_sides_is_one_note() {
+    let b = plate(-0.8, 0.0);
+    let found = mold::text_find::find(&b);
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(!found[0].raised);
+    let c = check(&b);
+    let text: Vec<_> = c
+        .report
+        .findings
+        .iter()
+        .filter(|f| f.rule_id == "MOLD-TEXT")
+        .collect();
+    assert_eq!(text.len(), 1, "{}", listing(&c));
+    assert!(
+        text[0].what.contains("sunk lettering of 4 strokes"),
+        "{}",
+        text[0].what
+    );
+    assert_eq!(worst(&c), worst(&check(&without_text(&b))));
+}
+
+#[test]
+fn a_single_stroke_is_not_lettering() {
+    let one = Strokes {
+        xs: &[10.0],
+        ..letters(0.8, 0.0)
+    };
+    let b = plate_with(&one);
+    assert!(mold::text_find::find(&b).is_empty());
     let c = check(&b);
     assert!(
         c.report.findings.iter().all(|f| f.rule_id != "MOLD-TEXT"),

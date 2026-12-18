@@ -47,11 +47,36 @@ pub fn check_limit(
     limit: f64,
     skip: &[usize],
 ) -> Vec<Hit> {
+    let keep = |faces: &[usize]| !faces.iter().any(|f| skip.contains(f));
+    limit_where(rules, brep, rule, limit, &keep)
+}
+
+/// MOLD-CORNER on the faces `on` only: the edges and radii that touch one of them (the
+/// findings that a MOLD-TEXT note stands for, CamCraftLabs#620).
+pub fn on_faces(
+    rules: &Rules,
+    brep: &Brep,
+    nominal: Option<f64>,
+    on: &[usize],
+) -> Result<Vec<Hit>, String> {
+    let limit = radius_limit(rules, nominal)?;
+    let keep = |faces: &[usize]| faces.iter().any(|f| on.contains(f));
+    Ok(limit_where(rules, brep, "MOLD-CORNER", limit, &keep))
+}
+
+/// Sharp inside edges and inside radii under `limit` mm whose faces `keep` takes.
+fn limit_where(
+    rules: &Rules,
+    brep: &Brep,
+    rule: &'static str,
+    limit: f64,
+    keep: &dyn Fn(&[usize]) -> bool,
+) -> Vec<Hit> {
     let need = format!("inside radius at least {limit:.2} mm");
     let sharp: Vec<&Edge> = brep
         .edges
         .iter()
-        .filter(|e| !e.faces.iter().any(|f| skip.contains(f)))
+        .filter(|e| keep(&e.faces))
         .filter(|e| {
             pair(brep, e).is_some_and(|(a, b)| is_sharp(a, b, e.mid) && is_concave(a, b, e.mid))
         })
@@ -81,7 +106,7 @@ pub fn check_limit(
         ));
     }
     for g in cyl::groups(brep).into_iter().filter(|g| !g.is_hole()) {
-        if g.radius >= limit - 1e-6 || g.faces.iter().any(|f| skip.contains(f)) {
+        if g.radius >= limit - 1e-6 || !keep(&g.faces) {
             continue;
         }
         out.push(hit(

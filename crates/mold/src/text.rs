@@ -57,11 +57,47 @@ pub fn judge(lim: &Limits, height: f64, stroke: f64, wall_deg: f64) -> Vec<Strin
     out
 }
 
-/// One MOLD-TEXT note for each piece of lettering that breaks a limit, and the faces that the
-/// notes cover (the strokes' caps and walls), which MOLD-DRAFT and MOLD-CORNER leave out.
-pub fn check(rules: &Rules, found: &[Lettering]) -> Result<(Vec<Hit>, Vec<usize>), String> {
+/// Folds the findings `hidden` (MOLD-DRAFT and MOLD-CORNER on the lettering's faces) into its
+/// MOLD-TEXT note: the note takes the most serious severity of them, never a lower one than it
+/// had, and says how many of each it stands for and what they measured.
+pub fn fold(note: &mut Hit, hidden: &[Hit]) {
+    if hidden.is_empty() {
+        return;
+    }
+    let worst = hidden
+        .iter()
+        .map(|h| h.finding.severity)
+        .fold(note.finding.severity, Ord::min);
+    note.finding.severity = worst;
+    let mut counts: Vec<(&str, usize)> = Vec::new();
+    for h in hidden {
+        let rule = h.finding.rule_id.as_str();
+        match counts.iter_mut().find(|(r, _)| *r == rule) {
+            Some((_, n)) => *n += 1,
+            None => counts.push((rule, 1)),
+        }
+    }
+    let counted: Vec<String> = counts.iter().map(|(r, n)| format!("{n} {r}")).collect();
+    let each: Vec<String> = hidden
+        .iter()
+        .map(|h| match &h.finding.why.measured {
+            Some(m) => format!("{} ({m})", h.finding.what),
+            None => h.finding.what.clone(),
+        })
+        .collect();
+    note.finding.why.text.push_str(&format!(
+        " It stands for {} finding(s) on these faces, worst {}: {}.",
+        counted.join(" and "),
+        worst.label(),
+        each.join("; ")
+    ));
+}
+
+/// One MOLD-TEXT note for each piece of lettering that breaks a limit, with the faces that it
+/// covers (the strokes' caps and walls).
+pub fn check(rules: &Rules, found: &[Lettering]) -> Result<Vec<(Hit, Vec<usize>)>, String> {
     let lim = limits(rules)?;
-    let (mut out, mut covered) = (Vec::new(), Vec::new());
+    let mut out = Vec::new();
     for g in found {
         let broken = judge(&lim, g.height, g.stroke, g.wall_deg);
         if broken.is_empty() {
@@ -70,10 +106,10 @@ pub fn check(rules: &Rules, found: &[Lettering]) -> Result<(Vec<Hit>, Vec<usize>
         let faces = g.faces();
         let kind = if g.raised { "raised" } else { "sunk" };
         let extra = format!(
-            "This note stands for the lettering's side walls and inside corners: {} do not list its faces again.",
+            "This note stands for the lettering's side walls and inside corners: {} do not list its faces again, and the score still counts them.",
             COVERS.join(" and ")
         );
-        out.push(hit(
+        let note = hit(
             rules,
             HitSpec {
                 rule: "MOLD-TEXT",
@@ -103,12 +139,10 @@ pub fn check(rules: &Rules, found: &[Lettering]) -> Result<(Vec<Hit>, Vec<usize>
                 faces: faces.clone(),
                 at: g.at,
             },
-        ));
-        covered.extend(faces);
+        );
+        out.push((note, faces));
     }
-    covered.sort_unstable();
-    covered.dedup();
-    Ok((out, covered))
+    Ok(out)
 }
 
 #[cfg(test)]
