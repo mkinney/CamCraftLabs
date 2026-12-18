@@ -234,3 +234,34 @@ fn the_dialog_takes_picked_snap_fit_arms() {
     let e = settings(&json!({"snap_arms": "arm"})).expect_err("not faces");
     assert!(e.contains("snap arm"), "{e}");
 }
+
+/// CamCraftLabs#609: the engineering resins are in the dialog as injection plastics, and the CI
+/// case check-bad-material expects SolidCraft's refusal with the plastics in the dialog's order
+/// (`mold::material::ids`), or `plugin test` goes red.
+#[test]
+fn the_dialog_offers_the_engineering_resins_and_the_bad_material_case_follows_it() {
+    let schema = check_schema().expect("schema");
+    let dialog: Vec<&str> = schema["properties"]["material"]["oneOf"]
+        .as_array()
+        .expect("materials")
+        .iter()
+        .map(|m| m["const"].as_str().expect("const"))
+        .collect();
+    for id in ["pom", "pa66", "pa66-gf", "pa6", "pa6-gf", "pc", "tpu"] {
+        assert!(dialog.contains(&id), "{id} is not in the dialog");
+        settings(&json!({"process": "injection", "material": id})).expect(id);
+    }
+    let plastics = mold::material::ids(&mold::data::materials().expect("materials"));
+    assert_eq!(&dialog[..plastics.len()], plastics.as_slice());
+    let path = format!(
+        "{}/package-tests/check-bad-material.json",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    let case: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(&path).expect("read")).expect("json");
+    let quoted: Vec<String> = plastics.iter().map(|id| format!("\"{id}\"")).collect();
+    assert_eq!(
+        case["expect"]["message"],
+        format!("must be one of {}", quoted.join(", ")).as_str()
+    );
+}

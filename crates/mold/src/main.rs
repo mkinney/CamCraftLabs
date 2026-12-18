@@ -7,7 +7,8 @@ use std::process::ExitCode;
 
 const USAGE: &str = "usage:
   mold check <part.step|part.solidcraft|part.sc|part.json> [--pull +z|-x|..|X,Y,Z] [--parting MM]
-             [--material pp|hdpe|ldpe|ps|abs] [--texture DEPTH_MM[:F1,F2,..]]
+             [--material pp|hdpe|ldpe|ps|abs|pom|pa66|pa66-gf|pa6|pa6-gf|pc|tpu]
+             [--texture DEPTH_MM[:F1,F2,..]]
              [--side-action +y|-x|..|X,Y,Z ..] [--format text|json|markdown|report]
              [--draft-script FILE]
              [--gate X,Y,Z ...] [--cosmetic F1,F2,..] [--load F1,F2,..] [--snap F1,F2,.. ..]

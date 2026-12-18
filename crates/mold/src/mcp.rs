@@ -83,7 +83,7 @@ fn tool_def() -> Value {
                 "pull": { "description": "The direction the moving half leaves the part: \"+z\" (default), \"-x\" ..., or [x, y, z]", "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 }] },
                 "parting": { "type": "number", "description": "Height of the flat parting plane along the pull, in mm (default: the lowest point of the part)" },
                 "process": { "type": "string", "description": "injection (default), or a gravity casting process: gravity-permanent, zamak-gravity, gravity-sand or gravity-plaster (rules CAST-*)" },
-                "material": { "type": "string", "description": "Plastic for injection: pp (default), hdpe, ldpe, ps or abs; the metal for a casting process (e.g. aluminium-a356, zamak-3)" },
+                "material": { "type": "string", "description": "Plastic for injection: pp (default), hdpe, ldpe, ps, abs, or the engineering resins pom (acetal), pa66, pa66-gf, pa6, pa6-gf (nylon, glass-filled), pc or tpu; the metal for a casting process (e.g. aluminium-a356, zamak-3)" },
                 "texture_depth": { "type": "number", "description": "Texture depth in mm on the textured faces (default: no texture)" },
                 "texture_faces": { "type": "array", "items": { "type": "integer" }, "description": "The textured faces by id (default: every face)" },
                 "gates": { "type": "array", "items": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 }, "description": "Gate points [x, y, z] in mm on the part for the weld-line hints (default: the suggested gate)" },

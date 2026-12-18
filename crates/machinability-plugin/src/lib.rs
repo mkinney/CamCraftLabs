@@ -33,6 +33,7 @@ pub mod requirement;
 pub mod room;
 pub mod runlog;
 pub mod saved;
+pub mod tapped;
 pub mod update;
 
 #[cfg(all(target_arch = "wasm32", feature = "component"))]
@@ -131,13 +132,17 @@ pub fn rate_within(
         [one] => one.clone(),
         _ => "design".to_string(),
     };
-    let analysis = machinability::analyze(&name, &brep, s)?;
     let sc: Vec<faces::ScFace> = model_faces
         .iter()
         .enumerate()
         .flat_map(|(b, reply)| faces::parse_model_faces(b, reply))
         .collect();
     let matched = faces::match_faces(&brep, &sc);
+    // A hole whose face names a thread is checked as that thread (CamCraftLabs#616).
+    let mut s = s.clone();
+    s.hole_threads.extend(tapped::named(&brep, &sc, &matched));
+    let s = &s;
+    let analysis = machinability::analyze(&name, &brep, s)?;
     let (names, ids) = report::rows(&analysis, &sc, &matched, bodies);
     let mut reply = report::reply(&analysis, &names, bodies);
     // Each finding's panel row id, so a caller can click it (`show`, the fix buttons) as the
@@ -174,13 +179,16 @@ pub fn rate_within(
         "rows": list::rows(&model, &list::View::default()).len() / 3,
     });
     let report = machinability::shop::report(&analysis, &names).to_markdown();
-    Ok(Rated {
+    let mut rated = Rated {
         analysis,
         reply,
         cells,
         model,
         report,
-    })
+    };
+    // The tap drill proposals and the checked threads (CamCraftLabs#616).
+    tapped::add(&mut rated);
+    Ok(rated)
 }
 
 /// The `select.set` parameters for a finding's row, with the body names of the design.
