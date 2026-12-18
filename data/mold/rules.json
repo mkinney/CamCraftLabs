@@ -259,15 +259,16 @@
     "MOLD-TEXT": {
       "severity": "note",
       "title": "Text or detail too fine",
-      "why": "A narrow groove in the steel is hard to cut and to fill.",
-      "numbers": "Stroke at least 0.5 mm (Protolabs 0.020 in; Hubs raised 0.5 mm, 20 pt). No book number was found (OPEN-TEXT-SIZE).",
+      "why": "A narrow groove in the steel is hard to cut and to fill; tall lettering with straight sides drags or tears when the part is ejected.",
+      "numbers": "Lettering raised or sunk at most 0.25 mm, side walls sloped at least 30 deg, stroke at least 2 x the height (Bayer). Stroke at least 0.5 mm (Protolabs 0.020 in; Hubs raised 0.5 mm, 20 pt); no book gives this minimum (OPEN-TEXT-SIZE).",
       "processes": ["injection", "resin-silicone", "resin-epoxy"],
-      "source": "Protolabs, Plastic Injection Molding Design Guidelines, https://www.protolabs.com/services/injection-molding/plastic-injection-molding/design-guidelines/; Hubs (Protolabs Network), Injection molding design guide, https://www.hubs.com/guides/injection-molding/",
+      "limits": { "max_height_mm": 0.25, "min_wall_deg": 30.0, "stroke_per_height": 2.0, "min_stroke_mm": 0.5 },
+      "source": "Bayer, Part and Mold Design: Thermoplastics, a design guide, lettering; Protolabs, Plastic Injection Molding Design Guidelines, https://www.protolabs.com/services/injection-molding/plastic-injection-molding/design-guidelines/; Hubs (Protolabs Network), Injection molding design guide, https://www.hubs.com/guides/injection-molding/",
       "source_checked": true,
-      "pages": ["section Text, read 2026-12-10", "section Text and symbols, read 2026-12-10"],
+      "pages": ["40", "section Text, read 2026-12-10", "section Text and symbols, read 2026-12-10"],
       "open": ["OPEN-TEXT-SIZE"],
       "suggestions": [
-        { "fix": "Make the strokes at least 0.5 mm wide, raised on the part where possible.", "trade_off": "Larger lettering." }
+        { "fix": "Keep the lettering at most 0.25 mm high or deep, slope its sides at least 30 deg, and make each stroke at least twice its height and at least 0.5 mm wide.", "trade_off": "Shallower lettering is harder to read; wider strokes need larger lettering." }
       ]
     },
     "MOLD-SHOT": {
@@ -850,7 +851,7 @@
     "DIFF-GATES": { "tip": "Every service lists gate types; none gives a gate size. The sizes come from the books.", "numbers": "None.", "source": "Hubs (Protolabs Network), Injection molding design guide, https://www.hubs.com/guides/injection-molding/", "page": "gates, read 2026-12-10", "rules": ["MOLD-GATE"] }
   },
   "open_questions": {
-    "OPEN-TEXT-SIZE": { "section10": 2, "needs": "source", "source_checked": false, "question": "No book gives a minimum text stroke or feature size; MOLD-TEXT rests on the service guides only." },
+    "OPEN-TEXT-SIZE": { "section10": 2, "needs": "source", "source_checked": false, "question": "Answered in part (CamCraftLabs#620): Bayer p. 40 gives the height, the side-wall slope and the stroke as a share of the height. No book gives an absolute minimum stroke or feature size; the 0.5 mm minimum of MOLD-TEXT still rests on the service guides only." },
     "OPEN-FLOW-HAND": { "section10": 3, "needs": "test", "source_checked": false, "question": "The flow ratios are for production pressures. No source gives a flow ratio for hand or air machines (Morgan 12,000 psi, PIM-Shooter about 1,000 psi); the tool warns and does not compute until a fill test on the owner's machine or a source gives one." },
     "OPEN-EPOXY-LIFE": { "section10": 4, "needs": "owner", "source_checked": false, "question": "No data sheet gives an injection pressure limit or a life in shots for cast epoxy. The owner chooses: a test on a real machine, or the makers' figures (Mini-Jector epoxy cavities one thousand parts or less; HoliPress printed molds about 100)." },
     "OPEN-DEFAULT-MACHINE": { "section10": 5, "needs": "owner", "source_checked": false, "question": "Which machine of machines.json is the default. The issue names the Morgan G-100T first; machines.json leaves the default empty until the owner decides." },

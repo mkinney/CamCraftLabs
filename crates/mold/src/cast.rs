@@ -202,9 +202,9 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     hits.extend(draft_hits);
     if on("CAST-FILLET") {
         let r = rules.limit("CAST-FILLET", "radius_min_in")? * crate::fit::MM_PER_IN;
-        hits.extend(corners::check_limit(&rules, brep, "CAST-FILLET", r));
+        hits.extend(corners::check_limit(&rules, brep, "CAST-FILLET", r, &[]));
     } else if on("MOLD-CORNER") {
-        hits.extend(corners::check(&rules, brep, nominal)?);
+        hits.extend(corners::check(&rules, brep, nominal, &[])?);
     }
     let thinnest = brep
         .faces

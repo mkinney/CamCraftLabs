@@ -7,7 +7,7 @@ use crate::rules::rules;
 use crate::sample::Field;
 use crate::score::{Rating, rate, weights};
 use crate::settings::{Settings, label};
-use crate::{bosses, corners, draft, hints, material, ribs, undercut, walls};
+use crate::{bosses, corners, draft, hints, material, ribs, text, text_find, undercut, walls};
 use findings::Report;
 use machinability::brep::Brep;
 use machinability::geom::{Mesh, V, dot, len, unit};
@@ -112,10 +112,15 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         (&mat_id, &mat),
         &s.side_actions,
     )?);
+    // Molded lettering (CamCraftLabs#620): one MOLD-TEXT note for each logo or label, which
+    // stands for the draft and corner findings on its faces.
+    let (text_hits, text_faces) = text::check(&rules, &text_find::find(brep))?;
+    hits.extend(text_hits);
+    let no_draft: Vec<usize> = held_faces.iter().chain(&text_faces).copied().collect();
     let (draft_hits, steps) =
-        draft::check(&rules, brep, &mesh, &field, &held_faces, &s, parting, &mat)?;
+        draft::check(&rules, brep, &mesh, &field, &no_draft, &s, parting, &mat)?;
     hits.extend(draft_hits);
-    let mut corner_hits = corners::check(&rules, brep, nominal)?;
+    let mut corner_hits = corners::check(&rules, brep, nominal, &text_faces)?;
     // A glass-filled grade closes an L or U section inward at a tight inside bend
     // (CamCraftLabs#609): its note goes with each sharp inside corner.
     if let Some(b) = &mat.bend {
