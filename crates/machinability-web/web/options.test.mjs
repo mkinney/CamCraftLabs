@@ -25,6 +25,7 @@ const page = {
   travel: "",
   workholding: "",
   "tool-length": "",
+  hardened: false,
 };
 
 test("the controls as they stand give the default settings", () => {
@@ -42,6 +43,11 @@ test("the 4-axis choice sends the rotary axis and its re-clamp", () => {
   assert.equal(readOptions(form(four)).directions, "4axis-b-reclamp");
   assert.equal(readOptions(form({ ...four, reclamp: false })).directions, "4axis-b");
   assert.equal(readOptions(form({ ...page, directions: "4axis", rotary: "a" })).directions, "4axis-a");
+});
+
+test("the hardened box sends hardened only when it is ticked (CamCraftLabs#617)", () => {
+  assert.equal(readOptions(form(page)).hardened, undefined);
+  assert.equal(readOptions(form({ ...page, hardened: true })).hardened, true);
 });
 
 test("threads are one per line, trimmed and without empty lines", () => {

@@ -18,6 +18,7 @@ const directions = (get) => directionsValue(get("directions").value, get("rotary
 
 export function readOptions(get) {
   const o = { directions: directions(get), tool_min_radius: Number(get("radius").value), material: get("material").value, coolant: get("coolant").value, finish: get("finish").value };
+  if (get("hardened").checked) o.hardened = true;
   const threads = get("threads").value.split("\n").map((x) => x.trim()).filter(Boolean);
   if (threads.length) o.threads = threads;
   const stock = triple(get, "stock", "Stock size");

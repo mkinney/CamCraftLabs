@@ -166,12 +166,12 @@ pub const ENTRIES: [(&str, &str, &str); 22] = [
     (
         "set-intent",
         "Set the machining intent",
-        "Keeps the material, machine, finish, smallest tool and stock in the design; every rating of it then uses them. One undo step.",
+        "Keeps the material, machine, finish, smallest tool, stock and whether the part is hardened in the design; every rating of it then uses them. One undo step.",
     ),
     (
         "intent",
         "Show the machining intent",
-        "Reads the machining intent kept in the design: material, machine, finish, smallest tool and stock. It changes nothing.",
+        "Reads the machining intent kept in the design: material, machine, finish, smallest tool, stock and hardened. It changes nothing.",
     ),
     // The panel's Edit intent button (CamCraftLabs#396).
     (

@@ -62,7 +62,7 @@ The entries, by id, with the name SolidCraft shows on their menu rows and dialog
 | `fix-chamfer-edge` | Chamfer instead of the round | Panel only: makes the chosen round outside edge a 45 degree chamfer of the same width, in its Fillet feature |
 | `fix-widen-slot` | Widen to a common cutter | Panel only: widens the chosen deep narrow slot to the smallest common end mill that reaches its depth |
 | `changed` | Is the machinability rating current? | Runs by itself after a design change and marks the rating out of date (a listener: no ribbon button; its Plugins menu row runs the same check) |
-| `set-intent` | Set the machining intent | Keeps the material, machine, finish, smallest tool and stock in the design, for every rating of it (Plugins menu, a tool for agents; see **Agents and scripts**) |
+| `set-intent` | Set the machining intent | Keeps the material, machine, finish, smallest tool, stock and hardened in the design, for every rating of it (Plugins menu, a tool for agents; see **Agents and scripts**) |
 | `intent` | Show the machining intent | Reads the machining intent kept in the design; changes nothing (Plugins menu, a tool for agents) |
 | `intent-edit` | Edit the machining intent | Opens **Set the machining intent** filled with the design's intent (Inspect tab as **Intent**, Plugins menu, **Edit intent** in the panel; see **Edit intent**) |
 
@@ -130,13 +130,14 @@ These are the same settings, lists and defaults as the CLI and the web page (the
 | material | aluminum-6061 | Material of the part, by name from the shared list; it sets the material factor of the score |
 | coolant | As the machine | Coolant: as the picked machine says (flood when it does not), or flood, mist, air or dry |
 | directions | Top only (+Z) | Directions a setup may face: top only, six sides (±X, ±Y, ±Z), or six sides and the 45 degree directions (3+2) |
+| hardened | off | The part is hardened after machining (steels only): turns on MACH-HARDEN (sharp inside edges with floor edges, blind holes, a thin section beside a thick one) |
 | tool_min_radius | 3 mm | Smallest end mill radius you have (0 < r ≤ 100 mm) |
 | stock | No limit | Stock size: **No limit**, or **Enter the stock size** for the X, Y and Z fields |
 | travel (Machine) | No limit | Machine travel: **No limit**, a machine from the shared list (its travel and coolant), or **Enter the travel** for the X, Y and Z fields |
 | verbose (Debug) | off | Writes each run's memory use to SolidCraft's plugin log (the Log tab has it always) |
 | requirement (Pass/fail requirement) | empty (keep the design's) | The design's pass/fail requirement; see below. Kept in the design, not with these settings |
 
-The plugin keeps the settings for the next rating. A design that keeps a machining intent (material, machine, finish, smallest tool, stock; see **Machining intent**) is rated with the intent's values for the fields it sets, in place of these; coolant, machine travel and the log stay these settings.
+The plugin keeps the settings for the next rating. A design that keeps a machining intent (material, machine, finish, smallest tool, stock, hardened; see **Machining intent**) is rated with the intent's values for the fields it sets, in place of these; coolant, machine travel and the log stay these settings.
 
 ### Edit intent
 
@@ -186,7 +187,7 @@ SolidCraft lists every entry of an installed plugin as a tool for agents and MCP
 | Tool | Arguments | Reply |
 |---|---|---|
 | `machinability.rate` | Optional: the rating settings (see **Settings**) and `requirement` | The rating: [rate.schema.json](schemas/machinability-plugin/rate.schema.json) |
-| `machinability.set-intent` | Optional: `material`, `machine`, `finish_ra`, `tool_min_diameter`, `stock_x`, `stock_y`, `stock_z`, `remove` | `{"intent": {...} or null, "changed": true or false}`: [intent.schema.json](schemas/machinability-plugin/intent.schema.json) |
+| `machinability.set-intent` | Optional: `material`, `machine`, `finish_ra`, `tool_min_diameter`, `stock_x`, `stock_y`, `stock_z`, `hardened`, `remove` | `{"intent": {...} or null, "changed": true or false}`: [intent.schema.json](schemas/machinability-plugin/intent.schema.json) |
 | `machinability.intent` | None | `{"intent": {...} or null}`, and `error` when the stored intent does not read: [intent.schema.json](schemas/machinability-plugin/intent.schema.json) |
 | `machinability.fix` | `finding` (its number), `like`, `radius` | What changed, and the new rating under `rating` (see **Apply fix: round sharp inside corners**) |
 | `machinability.fix-finding` | `action` and `finding` or `near` | What changed, and the new rating under `rating` (see **Apply fix: holes and small radii**) |
@@ -204,6 +205,7 @@ The intent is what the part is to be made with, kept in the design itself beside
 | `finish_ra` | The required surface finish, Ra in micrometres (0.01 to 50), as the CLI's `--finish`: finer than 3.2 runs MACH-FINISH |
 | `tool_min_diameter` | The diameter of the smallest end mill, mm (above 0, at most 200): the rating's smallest tool radius is half of it |
 | `stock` | The stock block, X, Y and Z in mm (`stock_x`, `stock_y`, `stock_z` together in `set-intent`) |
+| `hardened` | `true`: the part is hardened after machining, so a steel gets MACH-HARDEN; `false`: it is not (`yes` or `no` in `set-intent`, empty keeps it) |
 
 - **`set-intent`** sets the fields it is given and keeps the others; an empty text or a 0 keeps a field too, so its dialog (Plugins menu) changes only what you fill in. `remove` takes fields out: `"finish_ra stock"`, or `all`. Every value is checked before anything is stored, and a bad one is refused with the field named ("machine: `5axis` is not one of 3axis, 6, 3+2, 4axis, 4axis-b"). Storing a new intent is one undo step; a call that changes nothing (`changed: false`) adds none.
 - **`intent`** reads it, and changes nothing. Scripts can also read it with SolidCraft's `storage.get {"plugin": "machinability"}` (`document.intent`).

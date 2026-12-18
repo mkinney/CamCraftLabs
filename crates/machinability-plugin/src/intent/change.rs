@@ -3,7 +3,7 @@
 //! Provenance: our own code.
 
 use super::{
-    FIELDS, Intent, KEY, REMOVE_ALL, finish, machine, material, number, stock, stored, tool,
+    FIELDS, Intent, KEY, REMOVE_ALL, finish, machine, material, number, stock, stored, tool, yes_no,
 };
 use serde_json::{Map, Value};
 
@@ -76,6 +76,9 @@ pub fn change(params: &Value) -> Result<Change, String> {
             .map(tool)
             .transpose()?,
         stock: None,
+        hardened: given_text(params, "hardened")?
+            .map(|t| yes_no(&t))
+            .transpose()?,
     };
     let xyz = [
         given_number(params, "stock_x")?,

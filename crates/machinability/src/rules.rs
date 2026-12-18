@@ -60,8 +60,13 @@ pub struct RuleSuggestion {
 /// The conditions a fix may wait for, and the check that sets each.
 /// `through_hole`: holes.rs, a flat-bottomed blind hole whose floor is thin and comes out
 /// square on an outside face (CamCraftLabs#274).
-pub const CONDITIONS: &[&str] = &[THROUGH_HOLE];
+/// `hard_edge`, `hard_blind`, `hard_section`: harden.rs, the cause of a MACH-HARDEN finding
+/// (CamCraftLabs#617).
+pub const CONDITIONS: &[&str] = &[THROUGH_HOLE, HARD_EDGE, HARD_BLIND, HARD_SECTION];
 pub const THROUGH_HOLE: &str = "through_hole";
+pub const HARD_EDGE: &str = "hard_edge";
+pub const HARD_BLIND: &str = "hard_blind";
+pub const HARD_SECTION: &str = "hard_section";
 
 #[derive(Debug, Deserialize)]
 pub struct Rule {

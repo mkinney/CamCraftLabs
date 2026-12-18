@@ -36,6 +36,7 @@ pub fn checks(rules: &Rules, s: &Settings) -> Vec<String> {
             // only with a picked machine that has specs (CamCraftLabs#572)
             "MACH-SPINDLE-SPEED" => s.machine.is_some(),
             "MACH-THREAD" => !s.threads.is_empty(),
+            "MACH-HARDEN" => s.hardened,
             // the standard finish (and a rougher one) needs no extra work, so nothing to check
             // (the same bands as the rule, so the list cannot drift from it)
             "MACH-FINISH" => {
@@ -122,14 +123,14 @@ mod tests {
         let r = rules().expect("rules");
         let s = Settings::default();
         let c = checks(&r, &s);
-        // every rule but stock, travel, near travel, thread, finish and spindle speed, which
+        // every rule but stock, travel, near travel, thread, finish, spindle speed and harden, which
         // need a setting
-        assert_eq!(c.len(), r.rules.len() - 6);
+        assert_eq!(c.len(), r.rules.len() - 7);
         let fine = Settings {
             finish_ra: 0.8,
             ..Settings::default()
         };
-        assert_eq!(checks(&r, &fine).len(), r.rules.len() - 5);
+        assert_eq!(checks(&r, &fine).len(), r.rules.len() - 6);
         assert!(c.contains(&"sharp inside corner".to_string()));
         assert!(!c.contains(&"part is larger than the stock".to_string()));
         let with_stock = Settings {

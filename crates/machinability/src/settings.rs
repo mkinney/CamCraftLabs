@@ -69,6 +69,9 @@ pub struct Settings {
     /// How far, in degrees, a draft may be from a stock angle and still be cut by that tool.
     #[serde(default = "default_draft_tolerance")]
     pub draft_tolerance: f64,
+    /// The part is hardened after machining (MACH-HARDEN, CamCraftLabs#617); steels only.
+    #[serde(default)]
+    pub hardened: bool,
 }
 
 fn default_draft_angles() -> Vec<f64> {
@@ -203,6 +206,7 @@ impl Default for Settings {
             finish_ra: default_finish(),
             draft_angles: default_draft_angles(),
             draft_tolerance: default_draft_tolerance(),
+            hardened: false,
         }
     }
 }
