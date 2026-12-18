@@ -11,7 +11,8 @@
 //! `make_gate`, the three-plate mold of a pin gate (CamCraftLabs#608) in `make_three_plate`;
 //! gravity casting (CamCraftLabs#235) in
 //! `cast` (the CAST-* part checks), `cast_feed` (the feed system's sizes), `cast_make` (the
-//! mold) and `cast_findings` (the feed and melt checks of the mold); the same mold cast in
+//! mold), `cast_junction` (hot spots where walls meet, CamCraftLabs#646, on the cuts of
+//! `section`) and `cast_findings` (the feed and melt checks of the mold); the same mold cast in
 //! epoxy (`epoxy`) and the silicone molds of resin and pewter casting (`silicone`,
 //! `silicone_findings`, `silicone_script`, `silicone_vents`) are CamCraftLabs#236; the page and
 //! its pictures (CamCraftLabs#237) in `page`, `picture` and `render_cli`; the gate, weld-line
@@ -23,6 +24,7 @@ pub mod cards;
 pub mod cast;
 pub mod cast_feed;
 pub mod cast_findings;
+pub mod cast_junction;
 pub mod cast_layout;
 pub mod cast_make;
 pub mod cast_notes;
@@ -68,6 +70,7 @@ pub mod ribs;
 pub mod rules;
 pub mod sample;
 pub mod score;
+pub mod section;
 pub mod settings;
 pub mod shape;
 mod shape_turn;

@@ -89,6 +89,16 @@ The rules, their texts, sources and limits are in `data/mold/rules.json`, the ru
 | `MOLD-SHRINK-ANISO` | A fibre-filled resin (a `shrink_glass` value in its row) and a flow that runs one way for more than the limit along the part's long side: one gate within a quarter of that side from an end (the suggested gate when none is set). A note instead: another gate place, several gates, a nominal wall over a tenth of the long side, or an outline along the pull that covers less than three quarters of its convex hull. No shrinkage number for each direction is given yet (CamCraftLabs#645) | flow 50 mm (our own) |
 | `MOLD-BOSS` | A boss (a round convex cylinder standing on a face) has a wall, from its outside to its core hole, thicker than the limit; or a boss joined to a wall or rib (a cylinder at least half round that meets a face along its axis at a sharp inside edge) makes a thick section there: the thickest section of the boss, its hole and the joined faces within its radius plus T of its axis is above the MOLD-THICK limit. The fix offered is a connecting rib of 0.6 x T (the MOLD-RIB thickness); no boss-to-wall distance is given, as the cited books give none (CamCraftLabs#568) | wall 0.6 x T; joint as MOLD-THICK |
 
+### Casting: hot spots where walls meet
+
+With a gravity casting process, `CAST-JUNCTION` (CamCraftLabs#646, [decisions/646-cast-junction.md](decisions/646-cast-junction.md)) compares the largest circle that fits where walls meet with the thickest of those walls (the inscribed-circle method of the US Navy Foundry Manual and Campbell). Above 1.2 x it is costly: the junction freezes last and can shrink inside. Two walls at an angle are an L, three a T, four or more an X; for an X the first fix is to stagger the walls into two T junctions or to core the crossing.
+
+- The part is cut square to each straight inside corner (a sharp edge or a rounding) at three places along it, and the circle is found on the outline of the cut, not on samples. The cuts of one junction are one finding.
+- Equal walls in a T give 1.25 x with sharp corners, 1.31 x with R0.5 and 1.5 x with R2 on a 4 mm wall: a larger fillet makes the hot spot larger. A joining wall of about 0.6 x the other with an R0.8 fillet gives 1.18 x, which is no finding.
+- A junction within 2 x the section of a feeder that `CAST-RISER` asks for, measured across the pull, counts as fed.
+- `mold make` makes the same comparison where its risers and ingates stand on the part. One planted on a wall that runs past it on both sides is a T; one on the end of a section is not.
+- Not seen: a junction along a curve (a round boss on a plate), which is `CAST-RISER`'s when it is thick, and one whose walls are shorter than 2.5 circle radii.
+
 ### Hints: gate, weld lines, vent
 
 After the findings, an injection check gives hints (CamCraftLabs#571): advice only, in the shared finding form with the rule's source, kept apart from the findings (`hints` and `hint_marks` in the JSON; the finding counts and `expected.json` do not include them). The text format prints them after the findings, the Markdown format under `## Hints`.
@@ -149,6 +159,7 @@ Each part is made by a SolidCraft command script in `tools/mold-parts/<name>.jso
 - `behaviour`: what the pull, the parting plane, the material and the texture change, the `solid.draft` step (its points lie on the finding's faces, its angle, neutral plane and pull), an inside fillet below the limit, the parsing of the options;
 - `side_action`: a side action along the window of `undercut` makes it MOLD-SIDE-ACTION with its slide sizes, one along a wrong axis leaves MOLD-UNDERCUT, a strippable undercut stays MOLD-STRIP, a side action along the pull is refused, and `mold make` refuses a side action;
 - `ribs_bosses`: rib spacing (costly, note, none) and bosses joined to a wall (found as bosses, no MOLD-THICK; a joint finding only for the thick joint);
+- `cast_junction`: the circle of L, T and X junctions against the one worked out by hand, the junctions under the limit, the fed ones, and the risers and ingates of the gravity mold;
 - `cli`, `mcp`: the command, its formats and errors, and the MCP server;
 - `hints`: the gate, weld-line and vent hints on the `hole`, `boss` and `clean` parts, two gates, load and show faces, refused gates and faces, and the command line's hint output;
 - `sources`: the rule table holds the twelve rules with sources, the material table is whole, every limit is used;

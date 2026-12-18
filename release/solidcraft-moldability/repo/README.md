@@ -122,7 +122,8 @@ Gravity casting (process `gravity-permanent`, `zamak-gravity`, `gravity-sand` or
 with a metal the process takes): `CAST-DRAFT` (permanent-mold face without enough draft),
 `CAST-DRAFT-SAND` (sand pattern without draft), `CAST-CORED-HOLE` (cored hole too small or without
 draft), `CAST-WALL` (cast wall too thin), `CAST-FILLET` (sharp corner in a casting mold),
-`CAST-RISER` (thick section without a feeder), `CAST-SHRINK` (pattern and mold scaled by the metal's
+`CAST-RISER` (thick section without a feeder), `CAST-JUNCTION` (hot spot where walls meet in an L, T
+or X: more than 1.2 x the wall fits there), `CAST-SHRINK` (pattern and mold scaled by the metal's
 shrinkage), `CAST-MACHINING` (no machining stock), `CAST-COAT` (mold coating) and `CAST-DRY` (wet
 mold or tool), plus `MOLD-UNDERCUT`.
 
