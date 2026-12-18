@@ -160,6 +160,70 @@ fn a_hole_that_breaks_out_of_the_side_is_left_out() {
     assert!(run(&[(2.0, 20.0)], &[]).is_empty());
 }
 
+fn run_with(extra: Vec<Face>, holes: &[(f64, f64)]) -> Vec<Hit> {
+    let mut faces = block();
+    faces.extend(extra);
+    let first = faces.len();
+    for (i, &(x, y)) in holes.iter().enumerate() {
+        faces.push(hole(first + i, x, y));
+    }
+    let brep = Brep {
+        volume: 1.0,
+        faces,
+        edges: Vec::<Edge>::new(),
+    };
+    let mesh = Mesh::from_brep(&brep);
+    let r = rules().unwrap_or_else(|e| panic!("{e}"));
+    check(&r, &brep, &mesh, &Settings::default(), &[])
+}
+
+/// A triangular face in the plane x = 18 (normal -x) with the given (y, z) corners.
+fn tri_x18(id: usize, p: [(f64, f64); 3]) -> Face {
+    Face {
+        id,
+        kind: "plane".to_string(),
+        area: 1.0,
+        normal: [-1.0, 0.0, 0.0],
+        origin: Some([18.0, p[0].0, p[0].1]),
+        axis: None,
+        radius: None,
+        concave: None,
+        vertices: p.iter().map(|&(y, z)| [18.0, y, z]).collect(),
+        triangles: vec![[0, 1, 2]],
+    }
+}
+
+#[test]
+fn a_far_slanted_face_in_the_plane_does_not_hide_a_closed_hole_pair() {
+    // Plane x = 18 passes through the cylinder at (20, 20), but this triangle lies at z >= y:
+    // it cannot touch the hole (y 17 to 23, z 0 to 15). Its bounding intervals do overlap.
+    let far = tri_x18(6, [(0.0, 0.0), (40.0, 40.0), (40.0, 60.0)]);
+    let h = run_with(vec![far], &[(20.0, 20.0), (26.6, 20.0)]);
+    assert_eq!(h.len(), 1, "{h:?}");
+    assert!(h[0].finding.what.contains("web of 0.60 mm between them"));
+}
+
+#[test]
+fn a_face_that_touches_the_hole_makes_it_a_notch() {
+    // The same plane, a triangle that covers the hole's strip (y 17 to 23, z 0 to 15).
+    let near = tri_x18(6, [(10.0, 0.0), (30.0, 0.0), (20.0, 15.0)]);
+    let h = run_with(vec![near], &[(20.0, 20.0), (26.6, 20.0)]);
+    assert!(
+        h.iter().all(|x| !x.finding.what.contains("between them")),
+        "{h:?}"
+    );
+}
+
+#[test]
+fn a_notch_makes_no_pair_with_its_neighbour() {
+    // The notch at x = 2 is left out, so the hole at x = 8.5 has no pair finding with it.
+    let h = run(&[(2.0, 20.0), (8.5, 20.0)], &[]);
+    assert!(
+        h.iter().all(|x| !x.finding.what.contains("between them")),
+        "{h:?}"
+    );
+}
+
 #[test]
 fn a_tube_of_mach_thin_cyl_wall_is_left_out() {
     assert!(run(&[(3.5, 20.0)], &[6]).is_empty());

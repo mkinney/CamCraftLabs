@@ -73,25 +73,69 @@ fn breaks_out(brep: &Brep, g: &CylGroup) -> bool {
         if centre > g.radius + 1e-6 || centre <= -g.radius {
             return false;
         }
-        // The face must lie along the hole, not elsewhere on the part in the same plane.
-        let (f0, f1) = f
-            .vertices
-            .iter()
-            .map(|v| dot(*v, g.axis))
-            .fold((f64::MAX, f64::MIN), |(a, b), t| (a.min(t), b.max(t)));
-        if f0 >= hi - 1e-6 || f1 <= lo + 1e-6 {
-            return false;
-        }
-        // ... and the hole must lie across the face sideways (along n x axis).
+        // The cylinder cuts the face plane in a rectangle (sideways along n x axis, and along
+        // the depth). The bounded face must touch that rectangle: separate bounding intervals
+        // are not enough, a slanted face can lie in the plane and still miss it.
         let tangent = cross(n, g.axis);
         let tc = dot(g.centre, tangent);
-        let (s0, s1) = f
+        let half = (g.radius * g.radius - centre * centre).max(0.0).sqrt();
+        let rect = [tc - half - 1e-6, tc + half + 1e-6, lo + 1e-6, hi - 1e-6];
+        let pts: Vec<[f64; 2]> = f
             .vertices
             .iter()
-            .map(|v| dot(*v, tangent))
-            .fold((f64::MAX, f64::MIN), |(a, b), t| (a.min(t), b.max(t)));
-        s0 < tc + 1e-6 && s1 > tc - 1e-6
+            .map(|v| [dot(*v, tangent), dot(*v, g.axis)])
+            .collect();
+        if f.triangles.is_empty() {
+            return rect_overlaps_box(&pts, rect);
+        }
+        f.triangles
+            .iter()
+            .any(|t| match (pts.get(t[0]), pts.get(t[1]), pts.get(t[2])) {
+                (Some(a), Some(b), Some(c)) => triangle_hits_rect([*a, *b, *c], rect),
+                _ => false,
+            })
     })
+}
+
+/// No triangles known: the bounding box of the points against the rectangle.
+fn rect_overlaps_box(pts: &[[f64; 2]], r: [f64; 4]) -> bool {
+    let (mut x0, mut x1, mut y0, mut y1) = (f64::MAX, f64::MIN, f64::MAX, f64::MIN);
+    for p in pts {
+        x0 = x0.min(p[0]);
+        x1 = x1.max(p[0]);
+        y0 = y0.min(p[1]);
+        y1 = y1.max(p[1]);
+    }
+    x0 < r[1] && x1 > r[0] && y0 < r[3] && y1 > r[2]
+}
+
+/// Separating-axis test of a triangle against the rectangle `[x0, x1, y0, y1]` (2D).
+fn triangle_hits_rect(t: [[f64; 2]; 3], r: [f64; 4]) -> bool {
+    let range = |f: &dyn Fn(&[f64; 2]) -> f64| {
+        t.iter()
+            .map(f)
+            .fold((f64::MAX, f64::MIN), |(a, b), v| (a.min(v), b.max(v)))
+    };
+    let (tx0, tx1) = range(&|p| p[0]);
+    let (ty0, ty1) = range(&|p| p[1]);
+    if tx1 <= r[0] || tx0 >= r[1] || ty1 <= r[2] || ty0 >= r[3] {
+        return false;
+    }
+    let corners = [[r[0], r[2]], [r[1], r[2]], [r[1], r[3]], [r[0], r[3]]];
+    for i in 0..3 {
+        let (a, b) = (t[i], t[(i + 1) % 3]);
+        let axis = [-(b[1] - a[1]), b[0] - a[0]];
+        let proj = |p: &[f64; 2]| p[0] * axis[0] + p[1] * axis[1];
+        let (t0, t1) = range(&proj);
+        let (c0, c1) = corners
+            .iter()
+            .map(proj)
+            .fold((f64::MAX, f64::MIN), |(a, b), v| (a.min(v), b.max(v)));
+        if t1 <= c0 || t0 >= c1 {
+            return false;
+        }
+    }
+    true
 }
 
 /// The side face with the thinnest web that is worth a finding (web under `min_wall`, or the
