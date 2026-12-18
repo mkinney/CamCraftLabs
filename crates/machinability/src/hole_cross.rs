@@ -22,8 +22,10 @@ const FIRST: f64 = 0.0123;
 /// The wall is gone on one side when one opening takes this many of the rays (170 degrees: the
 /// axis is in the open, or on the wall).
 const ONE_SIDE: usize = 34;
-/// Depth levels over an opening, and over a hole when a full ring is looked for.
+/// Depth levels over an opening.
 const LEVELS: usize = 24;
+/// Two points of a wall closer in depth than this are at one depth, mm.
+const SAME_DEPTH: f64 = 1e-3;
 /// The wall must be gone on one side over this many diameters of depth.
 const ONE_SIDE_DEPTH: f64 = 0.1;
 
@@ -31,7 +33,7 @@ pub fn check(rules: &Rules, brep: &Brep, mesh: &Mesh) -> Vec<Hit> {
     let groups = cyl::groups(brep);
     let holes: Vec<&CylGroup> = groups
         .iter()
-        .filter(|g| g.is_hole() || has_full_ring(mesh, g))
+        .filter(|g| g.is_hole() || has_full_ring(brep, mesh, g))
         .collect();
     let mut out = Vec::new();
     for (i, g) in holes.iter().enumerate() {
@@ -121,10 +123,11 @@ fn depths(g: &CylGroup, rim: &[V]) -> (f64, f64) {
         .fold((f64::MAX, f64::MIN), |(lo, hi), t| (lo.min(t), hi.max(t)))
 }
 
-/// The faces that open the side of the hole, and their edges with it: a pocket wall, the round corner or the round side
-/// beside it. A flat inside a D-shaped bore does not reach past the bore and opens nothing. A
-/// slot that the hole is wider than (two walls that face each other) is a keyway or a slit: it
-/// is cut after the hole, so the drill never meets it.
+/// The faces that open the side of the hole, and their edges with it: a pocket wall, the round
+/// corner or the round side beside it. A flat inside a D-shaped bore does not reach past the bore
+/// and opens nothing. A slot that the hole is wider than (two walls that face each other) is a
+/// keyway or a slit: it is cut after the hole, so the drill never meets it. Two pockets with the
+/// hole in the web between them have walls that face away from each other, and do open it.
 fn side(brep: &Brep, g: &CylGroup, next: &[&Face]) -> Option<(Vec<usize>, Vec<V>)> {
     let along: Vec<&Face> = next
         .iter()
@@ -141,13 +144,21 @@ fn side(brep: &Brep, g: &CylGroup, next: &[&Face]) -> Option<(Vec<usize>, Vec<V>
         })
         .collect();
     let walls = || along.iter().filter(|f| f.kind == "plane");
-    if walls().any(|a| walls().any(|b| dot(a.normal, b.normal) < -0.99)) {
+    if walls().any(|a| walls().any(|b| face_each_other(a, b))) {
         return None;
     }
     let faces: Vec<usize> = along.iter().map(|f| f.id).collect();
     let edge = rim(brep, &g.faces, &faces);
     let (lo, hi) = depths(g, &edge);
     (lo < hi).then_some((faces, edge))
+}
+
+/// True for two parallel flat walls with the open space between them.
+fn face_each_other(a: &Face, b: &Face) -> bool {
+    let (Some(p), Some(q)) = (a.vertices.first(), b.vertices.first()) else {
+        return false;
+    };
+    dot(a.normal, b.normal) < -0.99 && dot(a.normal, sub(*q, *p)) > 0.0
 }
 
 /// The curved faces that the hole starts or ends on, also behind a countersink.
@@ -244,10 +255,21 @@ fn levels(lo: f64, hi: f64) -> impl Iterator<Item = f64> {
 
 /// True when the wall goes all the way round at some depth. A hole that a pocket opens over most
 /// of its depth covers too small an angle for [`CylGroup::is_hole`], but below the pocket it is a
-/// whole ring; a round pocket corner, a slot end and a corner relief never are.
-fn has_full_ring(mesh: &Mesh, g: &CylGroup) -> bool {
-    let h = g.depth / 2.0;
-    levels(-h, h).any(|t| (0..RAYS).all(|k| finds_wall(mesh, g, t, k, false)))
+/// whole ring; a round pocket corner, a slot end and a corner relief never are. The wall changes
+/// only at the depth of one of its points, so one look between each two depths misses no ring,
+/// however short.
+fn has_full_ring(brep: &Brep, mesh: &Mesh, g: &CylGroup) -> bool {
+    let mut at: Vec<f64> = g
+        .faces
+        .iter()
+        .filter_map(|f| brep.faces.get(*f))
+        .flat_map(|f| &f.vertices)
+        .map(|p| dot(sub(*p, g.centre), g.axis))
+        .collect();
+    at.sort_by(f64::total_cmp);
+    at.windows(2)
+        .filter(|w| w[1] - w[0] > SAME_DEPTH)
+        .any(|w| (0..RAYS).all(|k| finds_wall(mesh, g, (w[0] + w[1]) / 2.0, k, false)))
 }
 
 /// True when the drill has metal on one side only over a real part of the opening: one
