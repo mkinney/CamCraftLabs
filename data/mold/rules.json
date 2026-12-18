@@ -64,7 +64,11 @@
     "w-formlabs": { "kind": "web", "cite": "Formlabs, Low Volume Rapid Injection Molding with 3D Printed Molds, https://formlabs.com/white-papers/low-volume-rapid-injection-molding-with-3d-printed-molds/" },
     "w-xometry-hdpe": { "kind": "web", "cite": "Xometry, HDPE Injection Molding Services, https://www.xometry.com/capabilities/injection-molding-service/hdpe-injection-molding/" },
     "w-protolabs-guide": { "kind": "web", "cite": "Protolabs, Plastic Injection Molding Design Guidelines, https://www.protolabs.com/services/injection-molding/plastic-injection-molding/design-guidelines/" },
-    "w-hubs-guide": { "kind": "web", "cite": "Hubs (Protolabs Network), Injection molding design guide, https://www.hubs.com/guides/injection-molding/" }
+    "w-hubs-guide": { "kind": "web", "cite": "Hubs (Protolabs Network), Injection molding design guide, https://www.hubs.com/guides/injection-molding/" },
+    "dupont-delrin": { "kind": "manual", "cite": "DuPont, Delrin Molding Guide (acetal resin)" },
+    "dupont-zytel": { "kind": "manual", "cite": "DuPont, Zytel and Minlon Molding Guide (nylon resins)" },
+    "bayer-pmd": { "kind": "manual", "cite": "Bayer, Part and Mold Design: Thermoplastics, a design guide" },
+    "darcom": { "kind": "book", "cite": "US Army Materiel Development and Readiness Command, DARCOM-P 706-314 (April 1981)" }
   },
   "rules": {
     "MOLD-DRAFT": {
@@ -72,11 +76,11 @@
       "limits": { "outside_deg": 0.5, "inside_deg": 1.0 },
       "title": "Face without enough draft",
       "why": "The part shrinks onto the core and away from the cavity wall. A face along the pull with no draft scrapes or sticks as the mold opens.",
-      "numbers": "Outside (cavity) faces at least 0.25-0.5 deg, inside (core) faces 0.5-1 deg; reinforced resins 1-1.5 deg under 1 in deep, 1.5-3 deg deeper (Campo). Services: Xometry 0.5 deg minimum and by depth 0.25-0.5 deg to 25 mm, 1-2 deg to 75 mm, 2-3 deg to 150 mm, 3-5 deg deeper; Protolabs 0.5 deg minimum, 2 deg for most; Hubs 2 deg plus 1 deg per 25 mm (the highest).",
+      "numbers": "Outside (cavity) faces at least 0.25-0.5 deg, inside (core) faces 0.5-1 deg; reinforced resins 1-1.5 deg under 1 in deep, 1.5-3 deg deeper (Campo). Services: Xometry 0.5 deg minimum and by depth 0.25-0.5 deg to 25 mm, 1-2 deg to 75 mm, 2-3 deg to 150 mm, 3-5 deg deeper; Protolabs 0.5 deg minimum, 2 deg for most; Hubs 2 deg plus 1 deg per 25 mm (the highest). Glass-filled grades at least 1 deg on every face along the pull (DARCOM-P 706-314); a material row of materials.json raises the check's limits to its draft_min (CamCraftLabs#609).",
       "processes": ["injection", "epoxy-tooling", "resin-epoxy"],
-      "source": "Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006), wall draft angle per side; Xometry, Draft Angle: Calculations and Best Practices, https://www.xometry.com/resources/injection-molding/draft-angle/; Protolabs, Plastic Injection Molding Design Guidelines, https://www.protolabs.com/services/injection-molding/plastic-injection-molding/design-guidelines/; Hubs (Protolabs Network), Why is draft angle design essential for injection molding?, https://www.hubs.com/knowledge-base/draft-angle/",
+      "source": "Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006), wall draft angle per side; Xometry, Draft Angle: Calculations and Best Practices, https://www.xometry.com/resources/injection-molding/draft-angle/; Protolabs, Plastic Injection Molding Design Guidelines, https://www.protolabs.com/services/injection-molding/plastic-injection-molding/design-guidelines/; Hubs (Protolabs Network), Why is draft angle design essential for injection molding?, https://www.hubs.com/knowledge-base/draft-angle/; US Army Materiel Development and Readiness Command, DARCOM-P 706-314 (April 1981), draft of glass-filled thermoplastics",
       "source_checked": true,
-      "pages": ["213", "draft by wall depth, read 2026-12-10", "section Draft, read 2026-12-10", "draft by height, read 2026-12-10"],
+      "pages": ["213", "draft by wall depth, read 2026-12-10", "section Draft, read 2026-12-10", "draft by height, read 2026-12-10", "6-2"],
       "suggestions": [
         { "fix": "Add draft to the faces along the pull: at least 0.5 deg outside and 1 deg inside, more for deep walls.", "trade_off": "The walls taper, so a mating part or a constant wall thickness may need a change." },
         { "fix": "Move the parting line to the middle of a deep wall so that each half drafts a shorter wall.", "trade_off": "A parting line mark around the middle of the part." }
@@ -127,11 +131,12 @@
       "severity": "costly",
       "title": "Undercut that must be stripped off",
       "why": "A small undercut can be pushed off if the part stretches only within its elastic strain; past that it stays deformed.",
-      "numbers": "Per cent undercut = (A - B) / B x 100 (Rosato). Allowed (Menges Table 12.2): PS under 0.5 %, ABS under 1.5 %, PP under 2 %, HDPE under 3 %, LDPE under 5 %; rounded lead-in; the wall opposite must be free to move. Hubs allows 5 % for PP, HDPE, PA: the tool takes the book.",
+      "numbers": "Per cent undercut = (A - B) / B x 100 (Rosato). Allowed (Menges Table 12.2): PS under 0.5 %, ABS under 1.5 %, PP under 2 %, HDPE under 3 %, LDPE under 5 %; rounded lead-in; the wall opposite must be free to move. Hubs allows 5 % for PP, HDPE, PA: the tool takes the book. Engineering resins (CamCraftLabs#609, makers' guides): acetal at most 5 % on a rounded undercut free to flex (DuPont, for Delrin grades); glass-filled nylon not over 3 % (DuPont, for Zytel and Minlon grades); PC, PC blends and glass-filled PA6 best avoided, at most 2 % where the wall can flex, unfilled PA6 and TPU 5 % (Bayer). No page gives unfilled PA66 a limit, so it strips nothing (OPEN-PA66-STRIP).",
       "processes": ["injection"],
-      "source": "Menges, Michaeli and Mohren, How to Make Injection Molds (3rd ed., Hanser, 2001), permissible depth of undercuts, Table 12.2; Rosato and Rosato, Injection Molding Handbook (3rd ed., 2000), stripped undercuts and the per cent formula",
+      "source": "Menges, Michaeli and Mohren, How to Make Injection Molds (3rd ed., Hanser, 2001), permissible depth of undercuts, Table 12.2; Rosato and Rosato, Injection Molding Handbook (3rd ed., 2000), stripped undercuts and the per cent formula; DuPont, Delrin Molding Guide (acetal resin), stripping undercuts; DuPont, Zytel and Minlon Molding Guide (nylon resins), stripping undercuts; Bayer, Part and Mold Design: Thermoplastics, a design guide, undercuts",
       "source_checked": true,
-      "pages": ["447", "594"],
+      "pages": ["447", "594", "20", "12", "34"],
+      "open": ["OPEN-PA66-STRIP"],
       "suggestions": [
         { "fix": "Keep the undercut below the material's limit and round its lead-in.", "trade_off": "Less retention force." },
         { "fix": "Use a collapsible core or a side action instead of stripping.", "trade_off": "A more costly mold." }
@@ -156,7 +161,8 @@
       "severity": "costly",
       "title": "Wall outside the material's range",
       "why": "A wall too thin does not fill; too thick sinks, voids and cools slowly.",
-      "numbers": "Per material in data/mold/materials.json (Bryce Table XII-1; Fictiv table); typical 1-3 mm (Xometry).",
+      "numbers": "Per material in data/mold/materials.json (Bryce Table XII-1; Fictiv table); typical 1-3 mm (Xometry). A material with no wall range from a page (the engineering resins of CamCraftLabs#609) gets a note that the wall is not checked.",
+      "open": ["OPEN-RESIN-WALL"],
       "processes": ["injection", "gravity-permanent", "gravity-sand", "gravity-plaster", "zamak-gravity", "resin-silicone", "resin-epoxy"],
       "source": "Bryce, Plastic Injection Molding, vol. II Material Selection and Product Design Fundamentals (SME, 1997), Table XII-1 wall thickness ranges; Fictiv, Injection Molding Design Guide (2021), recommended wall thickness",
       "source_checked": true,
@@ -195,14 +201,14 @@
     },
     "MOLD-CORNER": {
       "severity": "costly",
-      "limits": { "inside_ratio": 0.5, "inside_min_mm": 0.8 },
-      "title": "Sharp inside corner",
-      "why": "A sharp inside corner starts cracks and blocks the flow.",
-      "numbers": "Inside radius about half the wall (stress factor about 1.5 at R/T 0.5), at least 0.031 in (0.8 mm, Campo); outside radius = inside radius + wall (Rosato, Fictiv).",
+      "limits": { "inside_ratio": 0.5, "inside_min_mm": 0.8, "outside_section_ratio": 1.25 },
+      "title": "Corner radius",
+      "why": "A sharp inside corner starts cracks and blocks the flow. An outside corner that is square, or rounded less than the inside radius plus the wall, leaves a thick lump at the corner that cools last, sinks and pulls the walls in.",
+      "numbers": "Inside radius about half the wall (stress factor about 1.5 at R/T 0.5), at least 0.031 in (0.8 mm, Campo); outside radius = inside radius + wall, so the wall keeps its thickness round the corner (Rosato, Fictiv, Bayer, Ticona). The part check reports an outside corner whose section across the corner is over 1.25 x the wall: the 1.25 is our own choice, the cited pages give no limit.",
       "processes": ["injection", "gravity-permanent", "gravity-sand", "gravity-plaster", "zamak-gravity", "resin-silicone", "resin-epoxy"],
-      "source": "Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006), internal radius and stress concentration; Rosato and Rosato, Injection Molding Handbook (3rd ed., 2000), inside and outside corner radii; Fictiv, Injection Molding Design Guide (2021), corners",
+      "source": "Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006), internal radius and stress concentration; Rosato and Rosato, Injection Molding Handbook (3rd ed., 2000), inside and outside corner radii; Fictiv, Injection Molding Design Guide (2021), corners; Bayer, Part and Mold Design: Thermoplastics, outside radius from inside radius and wall; Ticona, Designing With Plastic: The Fundamentals (TDM-1), uniform wall at corners",
       "source_checked": true,
-      "pages": ["222", "727", "12"],
+      "pages": ["222", "727", "12", "21", "64"],
       "suggestions": [
         { "fix": "Round the inside corner to about half the wall and the outside corner to that plus the wall.", "trade_off": "A mating part may need a matching chamfer." }
       ]
@@ -338,7 +344,8 @@
       "severity": "note",
       "title": "Cavity scaled by the shrinkage",
       "why": "The plastic shrinks as it cools, so the cavity is made larger by the material's shrinkage.",
-      "numbers": "Cavity = part x (1 + s); example a 6 in part at 0.010 in/in makes a 6.060 in cavity. s per material in materials.json; an epoxy tool adds its own cure shrink.",
+      "numbers": "Cavity = part x (1 + s); example a 6 in part at 0.010 in/in makes a 6.060 in cavity. s per material in materials.json; an epoxy tool adds its own cure shrink. Glass-filled grades shrink about a third to a half of the unfilled resin, less along the flow than across it (DARCOM-P 706-314; numbers along and across the flow: OPEN-RESIN-SHRINK).",
+      "open": ["OPEN-RESIN-SHRINK"],
       "processes": ["injection", "epoxy-tooling", "gravity-permanent", "gravity-sand", "gravity-plaster", "zamak-gravity", "resin-silicone", "resin-epoxy"],
       "source": "Bryce, Plastic Injection Molding, vol. II Material Selection and Product Design Fundamentals (SME, 1997), shrinkage rate",
       "source_checked": true,
@@ -476,7 +483,7 @@
       "severity": "costly",
       "title": "No vent where the air is trapped",
       "why": "Trapped air burns the plastic and stops the fill.",
-      "numbers": "Depth at the cavity / runner: PP, PE, PS .001 / .002 in (0.025 / 0.05 mm), ABS .002 / .004 in (0.05 / 0.1 mm) (Bryce); land 0.031-0.125 in (0.79-3.2 mm, Bryce) or 0.040 in (Campo); width 0.093-0.187 in (Campo), at least .125 in (Bryce); relief channel 0.022 in deep behind the land (Campo).",
+      "numbers": "Depth at the cavity / runner: PP, PE, PS .001 / .002 in (0.025 / 0.05 mm), ABS .002 / .004 in (0.05 / 0.1 mm) (Bryce); land 0.031-0.125 in (0.79-3.2 mm, Bryce) or 0.040 in (Campo); width 0.093-0.187 in (Campo), at least .125 in (Bryce); relief channel 0.022 in deep behind the land (Campo). Makers' guides (CamCraftLabs#609, in materials.json): acetal under 0.03 mm in the cavity (DuPont, Delrin), nylon 0.012-0.020 mm (DuPont, Zytel and Minlon).",
       "processes": ["injection", "epoxy-tooling"],
       "source": "Bryce, Plastic Injection Molding, vol. III Mold Design and Construction Fundamentals (SME, 1998), Table V-2 vent depths and the vent land; Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006), cavity venting, Table 10-10",
       "source_checked": true,
@@ -870,6 +877,8 @@
     "OPEN-SOURCES-NOT-USED": { "section10": 8, "needs": "source", "source_checked": false, "question": "Olmsted and Davis, Dubois and Pribble, and Beaumont's Runner and Gating Design Handbook (found in the library during the text check, although the research file says it is not there) were not read. They can add pages to the same rules." },
     "OPEN-ZA12-RISERS": { "section10": 0, "needs": "source", "source_checked": false, "question": "The research says ZA-12 needs gates and risers like aluminium. The Nathan Trotter sheet and ASM Handbook vol. 15 do not say so; it rests on a web page (RotoMetals) until a book page is found." },
     "OPEN-HOLE-EDGE-PAGE": { "section10": 0, "needs": "source", "source_checked": false, "question": "The page of MOLD-HOLE-EDGE (DARCOM-P 706-314, p. 6-5) and its two ratios were taken from CamCraftLabs#613 and not re-read from a copy of the handbook when the rule was written. Confirm the page and the numbers from the handbook itself." },
-    "OPEN-TAB-GATE-SIZE": { "section10": 0, "needs": "source", "source_checked": false, "question": "No book of the research gives a tab gate's size (CamCraftLabs#577): ERIC MLD-J4 and Campo say what a tab gate is and when to use it, the sizes (tab at least 75 % of the wall, at least 5-6 mm wide) come from web overviews that the research did not confirm. MOLD-GATE-TAB uses our own picks within them until a book page is found." }
-  }
+    "OPEN-TAB-GATE-SIZE": { "section10": 0, "needs": "source", "source_checked": false, "question": "No book of the research gives a tab gate's size (CamCraftLabs#577): ERIC MLD-J4 and Campo say what a tab gate is and when to use it, the sizes (tab at least 75 % of the wall, at least 5-6 mm wide) come from web overviews that the research did not confirm. MOLD-GATE-TAB uses our own picks within them until a book page is found." },
+    "OPEN-RESIN-WALL": { "section10": 0, "needs": "source", "source_checked": false, "question": "The pages cited for the engineering resins of CamCraftLabs#609 (DuPont Delrin and Zytel/Minlon molding guides, Bayer Part and Mold Design, DARCOM-P 706-314) give no wall range for acetal, nylon 66, nylon 6 (unfilled or glass-filled), polycarbonate or TPU. Their rows name this question instead of a range, and the part check says that the wall is not checked, until a page with a range is found." },
+    "OPEN-RESIN-SHRINK": { "section10": 0, "needs": "source", "source_checked": false, "question": "Of the engineering resins of CamCraftLabs#609, only acetal has a shrinkage from a cited page (Delrin guide p. 31). No cited page gives one for nylon 66, nylon 6, polycarbonate or TPU. For the glass-filled grades DARCOM-P 706-314 p. 6-1 gives only a share of the unfilled resin's shrinkage (about a third to a half) and that it is less along the flow than across it, so the two values along and across the flow wait for a page with numbers. mold make refuses these resins until then." },
+    "OPEN-PA66-STRIP": { "section10": 0, "needs": "source", "source_checked": false, "question": "No page cited in CamCraftLabs#609 gives a strippable undercut for unfilled nylon 66: the Zytel/Minlon guide p. 12 gives 3 % for glass-filled nylon, and Bayer p. 34 gives 5 % for unfilled nylon 6. Until a page is found, the part check strips nothing in unfilled PA66 (every held undercut is MOLD-UNDERCUT)." }  }
 }

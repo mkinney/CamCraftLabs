@@ -91,12 +91,57 @@ fn the_part_check_reads_the_checked_values_of_the_material_table() {
     let row = &t.rows["pp"];
     assert_eq!(
         pp.wall_mm,
-        [
+        Some([
             row.values["wall"].min.unwrap_or(0.0),
             row.values["wall"].max.unwrap_or(0.0)
+        ])
+    );
+    assert_eq!(pp.strip_pct, row.values["strip_undercut"].max);
+    assert!(pp.draft_min.is_none() && pp.bend.is_none());
+}
+
+#[test]
+fn an_open_wall_or_strip_limit_is_held_by_its_question_and_never_guessed() {
+    // CamCraftLabs#609: no cited page gives the engineering resins a wall range, nor unfilled
+    // PA66 a strip limit; their rows name the open question and the check takes them.
+    for id in ["pom", "pa66", "pa66-gf", "pa6", "pa6-gf", "pc", "tpu"] {
+        let (_, m) = material::lookup(id).expect(id);
+        assert_eq!(m.wall_mm, None, "{id}");
+        assert_eq!(m.wall_open.as_deref(), Some("OPEN-RESIN-WALL"), "{id}");
+    }
+    let (_, pa66) = material::lookup("pa66").expect("pa66");
+    assert_eq!(
+        (pa66.strip_pct, pa66.strip_open.as_deref()),
+        (None, Some("OPEN-PA66-STRIP"))
+    );
+    let limits: Vec<(&str, f64)> = ["pom", "pa66-gf", "pa6", "pa6-gf", "pc", "tpu"]
+        .iter()
+        .map(|id| (*id, material::lookup(id).expect(id).1.strip_pct.expect(id)))
+        .collect();
+    assert_eq!(
+        limits,
+        [
+            ("pom", 5.0),
+            ("pa66-gf", 3.0),
+            ("pa6", 5.0),
+            ("pa6-gf", 2.0),
+            ("pc", 2.0),
+            ("tpu", 5.0)
         ]
     );
-    assert_eq!(Some(pp.strip_pct), row.values["strip_undercut"].max);
+    // Glass-filled grades raise the draft limit to 1 deg and carry the bend note.
+    for id in ["pa66-gf", "pa6-gf"] {
+        let (_, m) = material::lookup(id).expect(id);
+        assert_eq!(m.draft_min.and_then(|d| d.value), Some(1.0), "{id}");
+        assert!(m.bend.is_some(), "{id}");
+    }
+    // A wall that is neither a range nor an open question is still refused.
+    let row: mold::data::Row = serde_json::from_str(
+        r#"{"name": "X", "kind": "plastic", "values": {
+            "strip_undercut": {"max": 2, "unit": "%", "src": "menges", "page": "447", "checked": true}}}"#,
+    )
+    .expect("row");
+    assert!(material::from_row("x", &row).is_err_and(|e| e.contains("no wall")));
 }
 
 #[test]

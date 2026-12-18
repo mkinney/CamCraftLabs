@@ -112,8 +112,12 @@ pub fn metal(process: &str, id: &str) -> Result<(String, Material), String> {
         key,
         Material {
             name: row.name.clone(),
-            wall_mm: [0.0, 0.0],
-            strip_pct: 0.0,
+            wall_mm: Some([0.0, 0.0]),
+            wall_open: None,
+            strip_pct: Some(0.0),
+            strip_open: None,
+            draft_min: None,
+            bend: None,
         },
     ))
 }
