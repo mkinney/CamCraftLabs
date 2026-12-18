@@ -95,6 +95,7 @@ pub struct Analysis {
 }
 
 pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String> {
+    crate::bore::validate(brep, s)?;
     let rules = rules()?;
     let mesh = Mesh::from_brep(brep);
     if mesh.tris.is_empty() {

@@ -116,6 +116,20 @@
         { "fix": "Make the tube from drawn tube stock and cut it to length.", "trade_off": "A different material form; the tube must be joined to the part." }
       ]
     },
+    "MACH-HOLE-BORE": {
+      "severity": "costly",
+      "title": "Bored hole reach and chip room",
+      "why": "A long boring bar deflects. A blind bored hole also needs room below the finished wall for chips and tool clearance. Geometry alone does not say whether a hole is bored or circular-milled.",
+      "source": "Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), boring guidelines as given in CamCraftLabs#638",
+      "source_checked": false,
+      "pages": ["4.47, 4.52-4.53"],
+      "suggestions": [
+        { "fix": "Shorten the bored length, or use stepped diameters to shorten each reach.", "trade_off": "The shape changes; check the mating part." },
+        { "fix": "Use a solid carbide boring bar for reach up to about 8 x D, or circular-mill with an end mill that reaches.", "trade_off": "Special tooling and a suitable machining strategy; this check does not verify the chosen tool." },
+        { "fix": "If bored, drill or rough at least D / 4 deeper than the full-diameter wall.", "trade_off": "More depth and less material below; circular milling does not need this allowance." },
+        { "fix": "Make it a through hole, if nothing below needs the material.", "trade_off": "The part no longer seals; allow clearance under the part for the tool to break through.", "when": "through_hole" }
+      ]
+    },
     "MACH-HOLE-DEEP": {
       "severity": "costly",
       "title": "Deep hole",

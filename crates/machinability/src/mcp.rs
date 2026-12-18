@@ -116,6 +116,7 @@ fn tool_def() -> Value {
                 "material": { "type": "string", "description": "Work material, an id of list_materials (default aluminum-6061); for example steel-1018 (cold-rolled), steel-a36 (hot-rolled), stainless-304, titanium-6al4v, acetal (Delrin), hardwood" },
                 "coolant": { "type": "string", "enum": ["flood", "mist", "air", "none"], "description": "The machine's coolant (default flood; a machine whose data names its coolant fills it): flood, mist, air (air blast only) or none (dry). MACH-COOLANT is raised when the material wants more." },
                 "threads": { "type": "array", "items": { "type": "string" }, "description": "Threads of the part (a STEP file has none), each SPEC:DEPTH or SPEC:DEPTH:HOLE_DEPTH in mm, for example M6x1:12:16 or 1/4-20 UNC:10" },
+                "bored_holes": { "type": "array", "items": { "type": "integer", "minimum": 0 }, "description": "Wall face ids explicitly machined by boring, including standard drill diameters. Other nonstandard diameters and diameters over 32 mm are checked automatically." },
                 "finish": { "description": crate::finish::mcp_description(), "oneOf": [{ "type": "string" }, { "type": "number" }] }
             },
             "required": ["path"]
@@ -267,6 +268,20 @@ pub fn settings_from(args: &Value) -> Result<Settings, String> {
             let t = t.as_str().ok_or("threads: each thread is a string")?;
             s.threads.push(crate::settings::parse_thread(t)?);
         }
+    }
+    if let Some(list) = args.get("bored_holes").filter(|v| !v.is_null()) {
+        s.bored_holes = list
+            .as_array()
+            .ok_or("bored_holes: give a list of wall face ids")?
+            .iter()
+            .map(|v| {
+                v.as_u64()
+                    .and_then(|id| usize::try_from(id).ok())
+                    .ok_or_else(|| {
+                        "bored_holes: each face id must be a nonnegative integer".to_string()
+                    })
+            })
+            .collect::<Result<_, _>>()?;
     }
     match args.get("finish") {
         None | Some(Value::Null) => {}
