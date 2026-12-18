@@ -1,7 +1,8 @@
 //! Rotational molding (CamCraftLabs#618) of a part whose two skins are joined: a closed box with
 //! an edge from its outside skin to its inside skin, and a bin open at the top, joined at its
 //! rim. The inside skin is still the powder side: it gets no corner, undercut or draft finding,
-//! and the outside skin is checked as on the closed box.
+//! and the outside skin is checked as on the closed box, also when the bin is shallow (a tray)
+//! or has a closed void in its floor.
 
 mod roto_shapes;
 
@@ -13,7 +14,7 @@ use mold::rotational_skin::outside_faces;
 use mold::sample::Field;
 use mold::settings::Settings;
 use roto_shapes::hollow_box;
-use roto_shapes::open::{joined_box, open_bin, outer_count};
+use roto_shapes::open::{joined_box, open_bin, outer_count, shallow, with_void};
 use std::collections::BTreeSet;
 
 fn settings() -> Settings {
@@ -81,6 +82,30 @@ fn a_bin_open_at_the_top_is_checked_on_its_outside_skin() {
         assert!(got.contains(want), "{want} missing: {:?}", found(&c));
     }
     assert!(!got.contains("MOLD-UNDERCUT"), "{:?}", found(&c));
+}
+
+#[test]
+fn a_shallow_bin_or_tray_is_checked_on_its_outside_skin() {
+    // A tray's inside floor is about as open as its outside bottom, but it is not on the hull.
+    let (bin, outer) = open_bin(8.0, 20.0, 0.0);
+    let want: BTreeSet<usize> = outer.into_iter().collect();
+    for h in [122.0, 80.0, 54.0, 37.0] {
+        let tray = shallow(&bin, h);
+        assert_eq!(outside(&tray), want, "{h} mm deep");
+        let c = mold::check("tray", &tray, &settings()).expect("check");
+        let got = rules(&c);
+        for not in ["MOLD-UNDERCUT", "ROTO-CORNER"] {
+            assert!(!got.contains(not), "{h} mm, {not}: {:?}", found(&c));
+        }
+    }
+}
+
+#[test]
+fn a_closed_void_in_an_open_part_leaves_the_open_test_as_it_was() {
+    let (bin, outer) = open_bin(8.0, 20.0, 10.0);
+    let want: BTreeSet<usize> = outer.into_iter().collect();
+    assert_eq!(outside(&with_void(&bin)), want);
+    assert_eq!(outside(&with_void(&shallow(&bin, 54.0))), want);
 }
 
 #[test]

@@ -34,14 +34,24 @@ with the part's highest point along X (`mold::rotational_skin`). That is exact f
 part, whose two skins do not touch. An open part (a bin, an open case, a tank with a filler
 opening, a part cut open after molding) has one skin, joined at its rim. For such a part, each
 wall measure (a sample ray that meets a face looking back, as for the wall rules) pairs a face
-with the face across its wall, and nine rays from up to three points of each face (the normal and
-eight at 60 degrees around it) give the share of each face that is open to the surroundings. A
-face whose share is at least 0.3 below the share of the face across its wall is on the powder
-side, when those faces are at least a quarter of the part's area. The mold surrounds the part,
-so its side of each wall is the open one; the inside of a bin or of a hollow rib sees mostly
-wall. The two faces of a solid fin or web are about equally open, and a bore or pocket of a solid
-part is far under a quarter of the area: such a part stays all outside skin. Rays, 60 degrees,
-0.3 and a quarter are our own choices. The passage is
+with the face across its wall. Each face gets a score from 0 to 2 from up to three of its points:
+the share of nine rays (the normal and eight at 60 degrees around it) that leave the part, plus
+the share of points that are not in a hollow. A point is in a hollow when, in each of eight
+directions along its plane, some surface point of the part rises more than 0.5 mm above that
+plane. A face whose score is at least 0.5 below the score of the face across its wall, both in
+the joined skin, is on the powder side, when those faces are at least a quarter of the joined
+skin's area. The mold surrounds the part, so its side of each wall is the open one and is not in
+a hollow. The inside walls of a deep bin see mostly wall. The floor of a shallow bin or tray is
+about as open as the outside bottom, but its rim rises above it all around, so it is in a
+hollow; without that test the review of `ec384c24` found a 400 x 300 bin up to 80 mm deep
+checked with both skins outside. The two faces of a solid fin or web score about the same; a
+plate with a boss on one side has a boss beside it, not all around it; and a bore or pocket of a
+solid part is far under a quarter of the area: such a part stays all outside skin. A closed void
+of an open part (a hollow boss or handle) is not joined to its skin and is left out, as the inside
+skin of a closed part. Rays, 60 degrees, 0.5 mm, eight directions, 0.5 and a quarter are our own
+choices. Limit: a tray so shallow and wide that its floor is no more than 0.5 mm below its rim,
+or a bin whose outside skin is itself in a hollow (an open part with a deep recess outside) can
+still be read with the wrong side; the tests pin the bin from 37 to 190 mm deep. The passage is
 measured from skin to skin because the powder bridges the mold, not the wall; a span with no
 hollow behind the wall (a solid web, a kiss-off, a part of one skin) is left out, so a plain wall
 is never reported as a passage.
@@ -68,7 +78,9 @@ ROTO-BOSS; `mold make` is refused in the library, the CLI and the plugin.
 `crates/mold/tests/rotational_open.rs` joins the box's two skins by one edge (the same findings
 as the closed box), cuts the box open at the top as a bin joined at its rim (its outside skin is
 exactly the faces checked; R2 corners and a 10 mm rib still fail, nothing inside is an undercut),
-and keeps the solid boss part all outside skin. The plugin's panel and reply name the process
+makes that bin shallow (122, 80, 54 and 37 mm deep: the same outside skin, no undercut or corner
+finding), puts a closed void in its floor (the outside skin is unchanged), and keeps the solid
+boss part (a plate with a boss) all outside skin. The plugin's panel and reply name the process
 that was checked (`process` of `mold::Check`).
 
 **Dropped.** A check of the whole part (inside skin included): every inside face would be an

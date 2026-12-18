@@ -3,7 +3,7 @@
 //! joined at the rim. Our own code.
 #![allow(dead_code)]
 
-use super::hollow_box;
+use super::{Builder, Skin, cross, hollow_box, len, sub};
 use machinability::brep::{Brep, Edge};
 
 /// The height (mm) above which `open_bin` cuts the box: the top rounds and caps of both skins
@@ -100,4 +100,81 @@ pub fn open_bin(r: f64, rib: f64, dome: f64) -> (Brep, Vec<usize>) {
     }
     let outside = (0..k).filter(|&i| keep[i]).map(|i| new_id[i]).collect();
     (bin, outside)
+}
+
+/// `bin` (from `open_bin`) made shallower: points above `KEEP` mm moved down so that its rim is
+/// at `height`; the bottom rounds stay as they were. Face areas follow.
+pub fn shallow(bin: &Brep, height: f64) -> Brep {
+    const KEEP: f64 = 20.0;
+    let top = bin
+        .faces
+        .iter()
+        .flat_map(|f| f.vertices.iter().map(|v| v[2]))
+        .fold(f64::MIN, f64::max);
+    let k = (height - KEEP) / (top - KEEP);
+    let z = |v: [f64; 3]| {
+        if v[2] > KEEP {
+            [v[0], v[1], KEEP + (v[2] - KEEP) * k]
+        } else {
+            v
+        }
+    };
+    let mut b = bin.clone();
+    for f in &mut b.faces {
+        for v in &mut f.vertices {
+            *v = z(*v);
+        }
+        f.area = f
+            .triangles
+            .iter()
+            .map(|t| {
+                let (a, b, c) = (f.vertices[t[0]], f.vertices[t[1]], f.vertices[t[2]]);
+                let (u, w) = (sub(b, a), sub(c, a));
+                len(cross(u, w)) / 2.0
+            })
+            .sum();
+    }
+    for e in &mut b.edges {
+        (e.a, e.b, e.mid) = (z(e.a), z(e.b), z(e.mid));
+    }
+    b
+}
+
+/// `bin` with a closed void in its 4 mm floor (a hollow boss or a foam pocket): a 40 x 40 x 2 mm
+/// skin looking into it, joined to nothing else.
+pub fn with_void(bin: &Brep) -> Brep {
+    let (mut lo, mut hi) = ([f64::MAX; 2], [f64::MIN; 2]);
+    for v in bin.faces.iter().flat_map(|f| f.vertices.iter()) {
+        for i in 0..2 {
+            lo[i] = lo[i].min(v[i]);
+            hi[i] = hi[i].max(v[i]);
+        }
+    }
+    let c = [(lo[0] + hi[0]) / 2.0, (lo[1] + hi[1]) / 2.0];
+    let pts: Vec<[f64; 2]> = [[-20.0, -20.0], [20.0, -20.0], [20.0, 20.0], [-20.0, 20.0]]
+        .iter()
+        .map(|p| [c[0] + p[0], c[1] + p[1]])
+        .collect();
+    let mut v = Builder::default();
+    v.skin(&Skin {
+        pts: &pts,
+        radius: &[2.0; 4],
+        z: (1.0, 3.0),
+        round: 0.5,
+        dome: 0.0,
+        split: f64::MAX,
+        inside: true,
+    });
+    let void = v.brep();
+    let mut b = bin.clone();
+    let n = b.faces.len();
+    for mut f in void.faces {
+        f.id += n;
+        b.faces.push(f);
+    }
+    for mut e in void.edges {
+        e.faces = e.faces.iter().map(|f| f + n).collect();
+        b.edges.push(e);
+    }
+    b
 }
