@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Materials of the mold tool (CamCraftLabs#226 section 5, data of CamCraftLabs#231): plastics for injection, metals for gravity casting, mold materials (epoxy and silicone) and casting resins. Each value gives its source id (data/mold/rules.json sources) and page; book and data-sheet pages were re-checked from the text before checked was set. A value that no source gives names its open question and is not checked. Values are in the unit the source uses. A cell that the research found nowhere and that no check needs is left out.",
+  "note": "Materials of the mold tool (CamCraftLabs#226 section 5, data of CamCraftLabs#231): plastics for injection, metals for gravity casting, mold materials (epoxy and silicone) and casting resins. Each value gives its source id (data/mold/rules.json sources) and page; book and data-sheet pages were re-checked from the text before checked was set. A value that no source gives names its open question and is not checked. Values are in the unit the source uses. A cell that the research found nowhere and that no check needs is left out. The engineering resins (pom, pa66, pa66-gf, pa6, pa6-gf, pc, tpu; CamCraftLabs#609) take each number as that issue gives it, with the makers' molding guides and DARCOM-P 706-314 and their pages; a number from one maker's grades says so in its text; draft_min raises the draft limit of the part check, bend is a note at tight inside bends, and a wall range or strip limit that no cited page gives names its open question.",
   "rows": {
     "pp": {
       "name": "Polypropylene (PP)",
@@ -104,6 +104,85 @@
         "clamp": { "min": 4, "max": 6, "unit": "t/in2", "src": "rees", "page": "217, 219", "checked": true },
         "injection_pressure": { "min": 120, "max": 140, "unit": "MPa", "src": "rees", "page": "217, 219", "checked": true },
         "strip_undercut": { "max": 1.5, "unit": "%", "text": "under", "src": "menges", "page": "447", "checked": true }
+      }
+    },
+    "pom": {
+      "name": "Acetal (POM), Delrin grades",
+      "kind": "plastic",
+      "values": {
+        "melt": { "min": 210, "max": 220, "unit": "C", "text": "215 C plus or minus 5; one maker's grades (Delrin)", "src": "dupont-delrin", "page": "24", "checked": true },
+        "shrink": { "min": 1.7, "max": 2.2, "unit": "%", "text": "typical, standard grades; one maker's grades (Delrin)", "src": "dupont-delrin", "page": "31", "checked": true },
+        "vent_cavity": { "max": 0.03, "unit": "mm", "text": "under, in the cavity; one maker's grades (Delrin)", "src": "dupont-delrin", "page": "19 (Fig. 30)", "checked": true },
+        "strip_undercut": { "max": 5, "unit": "%", "text": "at most, on a rounded undercut that is free to flex; one maker's grades (Delrin)", "src": "dupont-delrin", "page": "20", "checked": true },
+        "wall": { "open": "OPEN-RESIN-WALL", "checked": false }
+      }
+    },
+    "pa66": {
+      "name": "Nylon 66 (PA66), unfilled",
+      "kind": "plastic",
+      "values": {
+        "vent_cavity": { "min": 0.012, "max": 0.020, "unit": "mm", "text": "nylon; one maker's grades (Zytel)", "src": "dupont-zytel", "page": "12", "checked": true },
+        "shrink": { "open": "OPEN-RESIN-SHRINK", "checked": false },
+        "strip_undercut": { "open": "OPEN-PA66-STRIP", "checked": false },
+        "wall": { "open": "OPEN-RESIN-WALL", "checked": false }
+      }
+    },
+    "pa66-gf": {
+      "name": "Nylon 66, glass-filled (PA66 GF)",
+      "kind": "plastic",
+      "values": {
+        "melt": { "min": 285, "max": 305, "unit": "C", "text": "reinforced PA66; one maker's grades (Zytel and Minlon)", "src": "dupont-zytel", "page": "1 (Table 1.1)", "checked": true },
+        "mold_temp": { "min": 70, "max": 120, "unit": "C", "text": "reinforced PA66; one maker's grades (Zytel and Minlon)", "src": "dupont-zytel", "page": "1 (Table 1.1)", "checked": true },
+        "vent_cavity": { "min": 0.012, "max": 0.020, "unit": "mm", "text": "nylon; one maker's grades (Zytel and Minlon)", "src": "dupont-zytel", "page": "12", "checked": true },
+        "strip_undercut": { "max": 3, "unit": "%", "text": "not over, glass-filled nylon; one maker's grades (Zytel and Minlon)", "src": "dupont-zytel", "page": "12", "checked": true },
+        "draft_min": { "min": 1, "unit": "deg", "text": "at least, on faces along the pull; glass-filled grades", "src": "darcom", "page": "6-2", "checked": true },
+        "shrink_glass": { "text": "about a third to a half of the unfilled resin's shrinkage, less along the flow than across it", "src": "darcom", "page": "6-1", "checked": true },
+        "shrink_flow": { "open": "OPEN-RESIN-SHRINK", "checked": false },
+        "shrink_cross": { "open": "OPEN-RESIN-SHRINK", "checked": false },
+        "bend": { "text": "an L or U section closes inward at the bend, because the fibres turn at the inside corner; a generous inside radius or a brace reduces it", "src": "darcom", "page": "6-2", "checked": true },
+        "wall": { "open": "OPEN-RESIN-WALL", "checked": false }
+      }
+    },
+    "pa6": {
+      "name": "Nylon 6 (PA6), unfilled",
+      "kind": "plastic",
+      "values": {
+        "vent_cavity": { "min": 0.012, "max": 0.020, "unit": "mm", "text": "nylon; one maker's grades (Zytel)", "src": "dupont-zytel", "page": "12", "checked": true },
+        "strip_undercut": { "max": 5, "unit": "%", "text": "unfilled PA6", "src": "bayer-pmd", "page": "34", "checked": true },
+        "shrink": { "open": "OPEN-RESIN-SHRINK", "checked": false },
+        "wall": { "open": "OPEN-RESIN-WALL", "checked": false }
+      }
+    },
+    "pa6-gf": {
+      "name": "Nylon 6, glass-filled (PA6 GF)",
+      "kind": "plastic",
+      "values": {
+        "vent_cavity": { "min": 0.012, "max": 0.020, "unit": "mm", "text": "nylon; one maker's grades (Zytel and Minlon)", "src": "dupont-zytel", "page": "12", "checked": true },
+        "strip_undercut": { "max": 2, "unit": "%", "text": "best avoided; at most this where the wall can flex", "src": "bayer-pmd", "page": "34", "checked": true },
+        "draft_min": { "min": 1, "unit": "deg", "text": "at least, on faces along the pull; glass-filled grades", "src": "darcom", "page": "6-2", "checked": true },
+        "shrink_glass": { "text": "about a third to a half of the unfilled resin's shrinkage, less along the flow than across it", "src": "darcom", "page": "6-1", "checked": true },
+        "shrink_flow": { "open": "OPEN-RESIN-SHRINK", "checked": false },
+        "shrink_cross": { "open": "OPEN-RESIN-SHRINK", "checked": false },
+        "bend": { "text": "an L or U section closes inward at the bend, because the fibres turn at the inside corner; a generous inside radius or a brace reduces it", "src": "darcom", "page": "6-2", "checked": true },
+        "wall": { "open": "OPEN-RESIN-WALL", "checked": false }
+      }
+    },
+    "pc": {
+      "name": "Polycarbonate (PC)",
+      "kind": "plastic",
+      "values": {
+        "strip_undercut": { "max": 2, "unit": "%", "text": "PC and PC blends: best avoided; at most this where the wall can flex", "src": "bayer-pmd", "page": "34", "checked": true },
+        "shrink": { "open": "OPEN-RESIN-SHRINK", "checked": false },
+        "wall": { "open": "OPEN-RESIN-WALL", "checked": false }
+      }
+    },
+    "tpu": {
+      "name": "Thermoplastic polyurethane (TPU)",
+      "kind": "plastic",
+      "values": {
+        "strip_undercut": { "max": 5, "unit": "%", "src": "bayer-pmd", "page": "34", "checked": true },
+        "shrink": { "open": "OPEN-RESIN-SHRINK", "checked": false },
+        "wall": { "open": "OPEN-RESIN-WALL", "checked": false }
       }
     },
     "aluminium-a356": {
