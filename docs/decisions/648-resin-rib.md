@@ -6,8 +6,13 @@ Add optional paired `rib_minimal` and `rib_slight` values to each plastic's
 existing values map, in unit `ratio`, with the existing checked source/page
 metadata. Old tables omit both and keep the rule's fallback. Reject missing
 partners, nonnumeric values and ratios outside 0 < minimal <= slight <= 1.
-No new dependency or settings schema. The shared injection check supplies
-these limits to CLI, MCP, browser and plugin findings.
+No new dependency. The shared injection check supplies these limits to CLI,
+MCP, browser and plugin findings. The plugin now adds a persisted optional
+`cosmetic_faces` string field (F0,F7, empty = none) to its check dialog; the
+browser adds the same optional JSON field and a form input. Older settings
+omit it and retain hidden-face limits. Invalid face-list syntax is refused.
+The CLI and MCP already accept cosmetic face ids. The browser texture input
+applies to every face; the plugin also supports a local texture face list.
 
 Use the supporting wall and the faces reached by its inward sample rays to
 associate a rib with a show face. For a boss use its perpendicular, concave
@@ -49,3 +54,6 @@ them restores the previous fallback without migrating saved settings.
 
 Regression tests exercise opposite show faces, local texture, nylon, fallback,
 thin walls with retained height checks, boss wall limits and malformed tables.
+
+User-settings regressions cover the ABS fixture through plugin and browser
+parsers, plus plugin persistence, schema visibility and invalid face lists.

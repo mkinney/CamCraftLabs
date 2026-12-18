@@ -17,8 +17,8 @@ pub const PANEL: &str = "moldability";
 
 /// The dialog fields, in the order SolidCraft draws them (it draws optional fields in the order
 /// of their keys, and this crate's JSON keeps keys sorted): gate, machine, material, parting,
-/// process, pull, pull_pick, pull_xyz, side_actions, texture_depth, texture_faces.
-pub const FIELDS: [&str; 11] = [
+/// process, pull, pull_pick, pull_xyz, side_actions, texture_depth, texture_faces, cosmetic_faces.
+pub const FIELDS: [&str; 12] = [
     "process",
     "material",
     "machine",
@@ -30,6 +30,7 @@ pub const FIELDS: [&str; 11] = [
     "side_actions",
     "texture_depth",
     "texture_faces",
+    "cosmetic_faces",
 ];
 /// The `parting` value that means "the lowest point of the part along the pull" (the CLI's
 /// default). SolidCraft 0.60.2 dialogs have no empty number field, so a negative height is
@@ -139,6 +140,13 @@ pub fn settings(params: &Value) -> Result<Settings, String> {
         let (depth, ids) = mold::settings::parse_texture(&given)?;
         s.texture_depth = Some(depth);
         s.texture_faces = ids;
+    }
+    if let Some(v) = params.get("cosmetic_faces").filter(|v| !v.is_null()) {
+        let faces = v.as_str().ok_or("cosmetic_faces: give face ids as F3,F7")?;
+        if !faces.trim().is_empty() {
+            s.cosmetic_faces =
+                mold::settings::parse_faces(faces).map_err(|e| format!("cosmetic_faces: {e}"))?;
+        }
     }
     if let Some(t) = text(params, "side_actions") {
         s.side_actions = mold::settings::parse_side_actions(t)?;
@@ -292,6 +300,11 @@ pub fn check_schema() -> Result<Value, String> {
         "texture_faces".into(),
         json!({"type": "string", "title": "Textured faces, as F3,F7 (empty = every face)",
                "default": "", "x-solidcraft-section": "Texture"}),
+    );
+    props.insert(
+        "cosmetic_faces".into(),
+        json!({"type": "string", "title": "Cosmetic (show) faces, as F0,F7 (empty = none)",
+               "default": "", "x-solidcraft-section": "Surface finish"}),
     );
     Ok(json!({"type": "object", "additionalProperties": true, "properties": props}))
 }
