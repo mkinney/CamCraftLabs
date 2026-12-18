@@ -143,7 +143,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     let sheet = sheet::detect(brep, &mesh, &acc);
     hits.extend(sheet.as_ref().map(|sh| sheet::sheet_hit(&rules, brep, sh)));
     hits.extend(waste::check(&rules, brep));
-    hits.extend(holes::check(&rules, brep, &mesh, s));
+    hits.extend(holes::check(&rules, brep, &mesh, s)?);
     let size_hits = stock::check(&rules, brep, s);
     let travel_failed = size_hits.iter().any(|h| h.finding.rule_id == "MACH-TRAVEL");
     hits.extend(size_hits);

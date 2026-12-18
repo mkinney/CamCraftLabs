@@ -2,6 +2,7 @@
 //! Provenance: twist drill practice (Machinery's Handbook, named in rules.json); the hole finder is our own.
 
 use crate::brep::Brep;
+use crate::cbore;
 use crate::cyl::{self, CylGroup};
 use crate::geom::{Mesh, dot, len, scale, sub};
 use crate::rules::{Hit, HitSpec, Rules, THROUGH_HOLE, hit, hit_with, p3};
@@ -149,7 +150,10 @@ fn ends(brep: &Brep, g: &CylGroup) -> Ends {
     out
 }
 
-pub fn check(rules: &Rules, brep: &Brep, mesh: &Mesh, s: &Settings) -> Vec<Hit> {
+/// The hole notes. The bores of a counterbore sized for a cap screw ([`cbore::screw_bores`]) get
+/// no MACH-HOLE-SIZE: a counterbore tool cuts them (CamCraftLabs#640).
+pub fn check(rules: &Rules, brep: &Brep, mesh: &Mesh, s: &Settings) -> Result<Vec<Hit>, String> {
+    let screw_bores = cbore::screw_bores(brep)?;
     let mut out = Vec::new();
     for g in cyl::groups(brep).iter().filter(|g| g.is_hole()) {
         let d = 2.0 * g.radius;
@@ -179,7 +183,8 @@ pub fn check(rules: &Rules, brep: &Brep, mesh: &Mesh, s: &Settings) -> Vec<Hit> 
                 },
             ));
         }
-        if d <= 32.0 && !is_common_size(d) {
+        let for_screw = g.faces.iter().any(|f| screw_bores.contains(f));
+        if d <= 32.0 && !is_common_size(d) && !for_screw {
             out.push(hit(
                 rules,
                 HitSpec {
@@ -245,5 +250,5 @@ pub fn check(rules: &Rules, brep: &Brep, mesh: &Mesh, s: &Settings) -> Vec<Hit> 
             ));
         }
     }
-    out
+    Ok(out)
 }

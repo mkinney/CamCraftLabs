@@ -6,106 +6,11 @@
 //! tolerances are our own.
 
 use crate::brep::{Brep, Face};
+pub use crate::cbore_table::{Screw, Screws, screws};
 use crate::cyl::{self, CylGroup};
 use crate::geom::{V, add, dot, len, scale, sub};
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::tapped::Tapped;
-use serde::Deserialize;
-
-const COUNTERBORES_JSON: &str = include_str!("../../../data/machinability/counterbores.json");
-const MM_PER_INCH: f64 = 25.4;
-
-#[derive(Debug, Deserialize)]
-struct Data {
-    tolerance_mm: f64,
-    clearance_slack_mm: f64,
-    tables: Vec<Table>,
-}
-
-#[derive(Debug, Deserialize)]
-struct Table {
-    series: String,
-    unit: String,
-    page: String,
-    /// True when every row was compared with the page; a row may say so on its own.
-    checked: bool,
-    screws: Vec<Row>,
-}
-
-#[derive(Debug, Deserialize)]
-struct Row {
-    screw: String,
-    close: f64,
-    normal: f64,
-    cbore: f64,
-    head: f64,
-    #[serde(default)]
-    checked: Option<bool>,
-}
-
-/// One cap screw of the table, its sizes in mm.
-#[derive(Debug, Clone, PartialEq)]
-pub struct Screw {
-    /// As a finding names it: `M6`, `#10` or `1/4-inch`.
-    pub name: String,
-    pub close: f64,
-    pub normal: f64,
-    pub cbore: f64,
-    pub head: f64,
-    /// The handbook page of the row.
-    pub page: String,
-    /// False while the row is not yet compared with the page.
-    pub checked: bool,
-}
-
-/// The screw table and its tolerances.
-#[derive(Debug, Clone)]
-pub struct Screws {
-    /// How far the counterbore may be from the table size, mm (our own tolerance).
-    pub tolerance: f64,
-    /// How far the clearance hole may be outside the close-fit to normal-fit range, mm.
-    pub slack: f64,
-    pub screws: Vec<Screw>,
-}
-
-/// The screws of counterbores.json, both tables, in mm.
-pub fn screws() -> Result<Screws, String> {
-    let d: Data = serde_json::from_str(COUNTERBORES_JSON)
-        .map_err(|e| format!("machinability counterbores.json: {e}"))?;
-    let mut screws = Vec::new();
-    for t in &d.tables {
-        let k = match t.unit.as_str() {
-            "mm" => 1.0,
-            "in" => MM_PER_INCH,
-            u => {
-                return Err(format!(
-                    "machinability counterbores.json: {}: unknown unit {u}",
-                    t.series
-                ));
-            }
-        };
-        for r in &t.screws {
-            let name = match (k == 1.0, r.screw.starts_with('#')) {
-                (true, _) | (false, true) => r.screw.clone(),
-                (false, false) => format!("{}-inch", r.screw),
-            };
-            screws.push(Screw {
-                name,
-                close: r.close * k,
-                normal: r.normal * k,
-                cbore: r.cbore * k,
-                head: r.head * k,
-                page: t.page.clone(),
-                checked: r.checked.unwrap_or(t.checked),
-            });
-        }
-    }
-    Ok(Screws {
-        tolerance: d.tolerance_mm,
-        slack: d.clearance_slack_mm,
-        screws,
-    })
-}
 
 /// A counterbore: a larger bore over a smaller coaxial one, the two meeting at a flat annular
 /// step that faces the open end of the larger bore. A countersink or a round may stand between
@@ -176,7 +81,8 @@ impl Frame {
 /// The counterbore whose step is plane face `p`, with the clearance hole `s` behind the step and
 /// the bore `l` in front of it. Only the faces of `l` that meet the step count: the same
 /// counterbore at both ends of a hole is one group `l`, and each end is found from its own step.
-fn at_step(brep: &Brep, p: &Face, s: &CylGroup, l: &CylGroup) -> Option<Counterbore> {
+/// With the counterbore, its wall faces, sorted.
+fn at_step(brep: &Brep, p: &Face, s: &CylGroup, l: &CylGroup) -> Option<(Vec<usize>, Counterbore)> {
     let e = brep
         .edges
         .iter()
@@ -224,18 +130,64 @@ fn at_step(brep: &Brep, p: &Face, s: &CylGroup, l: &CylGroup) -> Option<Counterb
         .filter_map(|f| face(brep, *f))
         .flat_map(|x| x.vertices.iter().map(|v| fr.h(*v)))
         .fold(0.0, f64::max);
-    (depth > TOL).then(|| Counterbore {
-        hole: 2.0 * s.radius,
-        dia: 2.0 * l.radius,
-        depth,
-        faces: walls.iter().chain(&mouth).copied().chain([p.id]).collect(),
-        hole_faces: s.faces.clone(),
-        at: e.mid,
+    let faces = walls.iter().chain(&mouth).copied().chain([p.id]).collect();
+    walls.sort_unstable();
+    (depth > TOL).then(|| {
+        let c = Counterbore {
+            hole: 2.0 * s.radius,
+            dia: 2.0 * l.radius,
+            depth,
+            faces,
+            hole_faces: s.faces.clone(),
+            at: e.mid,
+        };
+        (walls, c)
     })
 }
 
-/// Every counterbore of the part, one for each step.
+/// Every counterbore of the part, one for each wall: a step split into several faces is one
+/// counterbore with all its step faces (review of e10235d1).
 pub fn find(brep: &Brep) -> Vec<Counterbore> {
+    let mut found: Vec<(Vec<usize>, Counterbore)> = Vec::new();
+    for (walls, c) in steps(brep) {
+        match found.iter_mut().find(|(w, _)| *w == walls) {
+            Some((_, old)) => {
+                let new: Vec<usize> = c
+                    .faces
+                    .into_iter()
+                    .filter(|f| !old.faces.contains(f))
+                    .collect();
+                old.faces.extend(new);
+                old.depth = old.depth.max(c.depth);
+            }
+            None => found.push((walls, c)),
+        }
+    }
+    found.into_iter().map(|(_, c)| c).collect()
+}
+
+/// The faces of the bores that are sized for a cap screw of the table (CamCraftLabs#640, review
+/// of e10235d1): the clearance hole of each counterbore whose hole fits a screw, and the
+/// counterbore itself when its diameter is that screw's. MACH-HOLE-SIZE leaves them alone, since
+/// a counterbore tool cuts them, not a drill of the common series.
+pub fn screw_bores(brep: &Brep) -> Result<Vec<usize>, String> {
+    let t = screws()?;
+    let mut out = Vec::new();
+    for c in find(brep) {
+        let cands = t.for_hole(c.hole);
+        if cands.is_empty() {
+            continue;
+        }
+        out.extend(c.hole_faces.iter().copied());
+        if cands.iter().any(|w| t.fits(w, c.dia)) {
+            out.extend(c.faces.iter().copied());
+        }
+    }
+    Ok(out)
+}
+
+/// Each step of the part with its counterbore.
+fn steps(brep: &Brep) -> Vec<(Vec<usize>, Counterbore)> {
     let holes: Vec<CylGroup> = cyl::groups(brep)
         .into_iter()
         .filter(|g| g.is_hole())
@@ -270,14 +222,9 @@ pub enum Verdict<'a> {
 }
 
 pub fn judge<'a>(t: &'a Screws, c: &Counterbore) -> Verdict<'a> {
-    let eps = 1e-6;
-    let cands: Vec<&Screw> = t
-        .screws
-        .iter()
-        .filter(|w| c.hole >= w.close - t.slack - eps && c.hole <= w.normal + t.slack + eps)
-        .collect();
-    let fits = |w: &Screw| (c.dia - w.cbore).abs() <= t.tolerance + eps;
-    let deep = |w: &Screw| c.depth >= w.head - eps;
+    let cands = t.for_hole(c.hole);
+    let fits = |w: &Screw| t.fits(w, c.dia);
+    let deep = |w: &Screw| c.depth >= w.head - 1e-6;
     if cands.is_empty() || cands.iter().any(|w| fits(w) && deep(w)) {
         return Verdict::Fits;
     }
