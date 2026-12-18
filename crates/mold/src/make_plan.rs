@@ -78,6 +78,10 @@ pub struct Plan {
     pub block_max: V,
     pub sprue: Sprue,
     pub runner_mm: f64,
+    /// A trapezoid or half-round runner in one half (CamCraftLabs#580), sized for the flow of
+    /// the full-round `runner_mm`; None: the full-round runner in both halves.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub runner: Option<crate::make_runner_shape::RunnerSection>,
     /// Gate depth, width and land, mm: of the edge gate, the fan's land, or the gate into the
     /// tab; for a tunnel gate the orifice diameter twice and no land.
     pub gate: [f64; 3],

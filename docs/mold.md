@@ -197,9 +197,9 @@ CamCraftLabs#579; the decision is in [decisions/579-multi-cavity.md](decisions/5
 
     mold make part.brep.json --machine tormach --cavities 4 --out part.mold.json
 
-`--cavities 2|4` takes the edge gate only: a fan, tab, tunnel or pin gate with several cavities is refused (CamCraftLabs#577).
-
 `--cavities 2` lays two cavities in line, `--cavities 4` four as an H; the default is one. Each cavity is the part moved, gated on its side that faces the sprue in the middle, so the runner has the same length from the sprue to every gate (natural balance). The script places the part at each cavity with `solid.move` before it cuts it.
+
+`--cavities 2|4` takes the edge gate only: a fan, tab or tunnel gate with several cavities is refused (CamCraftLabs#577). A pin gate is refused first, with the three-plate message (CamCraftLabs#608). A runner in one half (`--runner trapezoid|half-round`, CamCraftLabs#580) also takes the edge gate only.
 
 | Piece | How it is sized | Rule |
 |---|---|---|

@@ -354,6 +354,7 @@ pub fn make(b: Base) -> Result<Made, String> {
         block_max: bmax,
         sprue: b.sprue.clone(),
         runner_mm: d1,
+        runner: None,
         gate,
         gate_type: None,
         gate_sizes: None,

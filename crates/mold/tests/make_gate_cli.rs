@@ -104,6 +104,39 @@ fn a_pin_gate_is_refused_because_it_needs_a_three_plate_mold() {
 }
 
 #[test]
+fn several_cavities_or_a_one_half_runner_take_the_edge_gate_only_through_the_cli() {
+    let file = data("parts/clean.brep.json");
+    let out = std::env::temp_dir().join(format!("camcraft-577-cav-{}.json", std::process::id()));
+    let out_s = out.to_string_lossy().to_string();
+    for extra in [
+        vec!["--cavities", "2", "--gate", "fan"],
+        vec!["--cavities", "4", "--gate", "tab"],
+        vec![
+            "--runner",
+            "trapezoid",
+            "--runner-half",
+            "fixed",
+            "--gate",
+            "fan",
+        ],
+    ] {
+        let mut args = vec![
+            file.as_str(),
+            "--machine",
+            "morgan-g100t",
+            "--part-body",
+            "clean",
+            "--out",
+            &out_s,
+        ];
+        args.extend(extra.iter().copied());
+        let e = cli(&args).expect_err("refused");
+        assert!(e.contains("takes the edge gate only"), "{extra:?}: {e}");
+        assert!(!out.exists(), "{extra:?}: no script is written");
+    }
+}
+
+#[test]
 fn an_unknown_gate_type_or_a_gate_on_a_gravity_mold_is_refused() {
     assert_eq!(GateKind::parse("submarine"), Ok(GateKind::Tunnel));
     let e = GateKind::parse("banana").expect_err("unknown");

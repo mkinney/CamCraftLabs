@@ -15,8 +15,11 @@ pub const USAGE: &str = "  mold make <part.step|part.solidcraft|part.sc|part.jso
              [--parting MM] [--pull +z] [--shrink PCT] [--add-draft] [--part-body NAME]
              [--process injection|epoxy-tooling] [--mold-material EPOXY] [--format text|json]
              [--gate edge|fan|tab|tunnel|pin] [--cavities 1|2|4]
+             [--runner full-round|trapezoid|half-round] [--runner-half fixed|moving]
       Writes a two-plate injection mold with a flat parting plane as a SolidCraft command
       script: run it with solidcraft-cli run MOLD.json --in <part.step> --out halves.step.
+      --runner trapezoid|half-round cuts the runner in one half only (--runner-half: fixed is
+      the sprue side, moving the ejector side), sized for the flow of the full-round runner.
       --cavities 2 lays two cavities in line, 4 as an H, on a runner with the same length to
       each gate and the sprue in the middle (default 1); a layout whose shot, clamp or block
       does not fit the machine is refused.
@@ -59,6 +62,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
     let (mut shrink, mut add_draft) = (None, false);
     let (mut process, mut material, mut mold_material) = (None, None, None);
     let (mut crucible, mut crucible_cm3, mut gate) = (None, None, None);
+    let (mut runner, mut runner_half) = (None, None);
     let mut cavities = 1;
     let mut it = args.iter();
     while let Some(a) = it.next() {
@@ -79,6 +83,8 @@ pub fn run(args: &[String]) -> Result<(), String> {
             "--shrink" => shrink = Some(number(a, &val(a)?)?),
             "--add-draft" => add_draft = true,
             "--gate" => gate = Some(GateKind::parse(&val(a)?).map_err(|e| format!("--{e}"))?),
+            "--runner" => runner = Some(val("--runner")?),
+            "--runner-half" => runner_half = Some(val("--runner-half")?),
             "--cavities" => {
                 cavities = val(a)?
                     .trim()
@@ -111,6 +117,10 @@ pub fn run(args: &[String]) -> Result<(), String> {
     if (silicone || gravity) && gate.is_some() {
         return Err("--gate is for an injection mold (injection or epoxy-tooling)".into());
     }
+    if (silicone || gravity) && (runner.is_some() || runner_half.is_some()) {
+        return Err("--runner and --runner-half are for an injection mold".into());
+    }
+    let run = crate::make_runner_shape::Runner::parse(runner.as_deref(), runner_half.as_deref())?;
     if gravity && mold_material.is_some() {
         return Err("--mold-material is for an epoxy or silicone mold, not a gravity mold".into());
     }
@@ -173,7 +183,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
     if silicone {
         return run_silicone(&file, &ms, &out, part_out.as_deref(), &format);
     }
-    let made = crate::make_file(&file, &ms)?;
+    let made = crate::make_file_with(&file, &ms, &run)?;
     let draft = match (add_draft, &made.check.draft_script) {
         (true, Some(d)) => Some(d),
         (true, None) => return Err("--add-draft: the part check offers no draft".into()),
