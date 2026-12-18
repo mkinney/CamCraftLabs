@@ -33,7 +33,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 106	origin	zero point of a coordinate system	ca	Origen	SolidCraft assets/locales/ca.json@cd69142937 ui.origin	app UI string	CAD sense; not shop-reviewed
 107	balloon	circled item number pointing to a part	ca	Globus	SolidCraft assets/locales/ca.json@cd69142937 Balloon	app UI string	CAD sense; not shop-reviewed
 110	rib	thin wall added to stiffen a part	ca	Nervi	SolidCraft assets/locales/ca.json@cd69142937 cmd.solid_rib	app UI string	CAD sense; not shop-reviewed
-115	feature	one modelling step (extrude, hole, fillet)	ca	Operació	SolidCraft assets/locales/ca.json@cd69142937 Feature	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Suggeriment
+115	feature	one modelling step (extrude, hole, fillet)	ca	Operació	SolidCraft assets/locales/ca.json@cd69142937 Feature	app UI string	CAD sense; not shop-reviewed
 121	flat pattern	unfolded flat shape of a sheet metal part	ca	Desenvolupament pla	SolidCraft assets/locales/ca.json@cd69142937 Flat Pattern	app UI string	CAD sense; not shop-reviewed
 123	loft	solid blending through several profiles	ca	Solevació	SolidCraft assets/locales/ca.json@cd69142937 ui.loft	app UI string	CAD sense; not shop-reviewed
 126	title block	box on a drawing with part name, scale, author	ca	Cartutx	SolidCraft assets/locales/ca.json@cd69142937 Title block	app UI string	CAD sense; not shop-reviewed
@@ -77,7 +77,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 258	revolve	turn a sketch profile around an axis to make a solid	ca	Revolució	SolidCraft assets/locales/ca.json@cd69142937 ui.revolve	app UI string	CAD sense; not shop-reviewed
 276	fully constrained	sketch whose geometry has no freedom left	ca	totalment restringit	SolidCraft assets/locales/ca.json@cd69142937 sketch.status_fully_constrained	app UI string	CAD sense; not shop-reviewed
 283	minor diameter	smallest diameter of a thread	ca	Diàmetre menor	SolidCraft assets/locales/ca.json@cd69142937 shaft_spline.minor_diameter	app UI string	CAD sense; not shop-reviewed
-285	roughness	measure of fine surface texture (Ra)	ca	Rugositat	SolidCraft assets/locales/ca.json@cd69142937 appearance.roughness	app UI string	CAD sense; not shop-reviewed
 292	pinion	the smaller gear of a pair	ca	Pinyó	SolidCraft assets/locales/ca.json@cd69142937 coupling.pinion	app UI string	CAD sense; not shop-reviewed
 293	section view	view of the part cut by a plane	ca	Vista de secció	SolidCraft assets/locales/ca.json@cd69142937 Section View	app UI string	CAD sense; not shop-reviewed
 294	unfold	lay a bent sheet metal part flat	ca	Desplegar	SolidCraft assets/locales/ca.json@cd69142937 cmd.sheet_unfold	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Desplega

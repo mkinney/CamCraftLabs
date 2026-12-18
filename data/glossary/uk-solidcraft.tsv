@@ -35,7 +35,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 107	balloon	circled item number pointing to a part	uk	Позиція	SolidCraft assets/locales/uk.json@cd69142937 Balloon	app UI string	CAD sense; not shop-reviewed
 110	rib	thin wall added to stiffen a part	uk	Ребро	SolidCraft assets/locales/uk.json@cd69142937 cmd.solid_rib	app UI string	CAD sense; not shop-reviewed
 114	material	workpiece material (steel, aluminium)	uk	Матеріал	SolidCraft assets/locales/uk.json@cd69142937 Material	app UI string	CAD sense; not shop-reviewed
-115	feature	one modelling step (extrude, hole, fillet)	uk	Операція	SolidCraft assets/locales/uk.json@cd69142937 Feature	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Покращення; Елемент
+115	feature	one modelling step (extrude, hole, fillet)	uk	Операція	SolidCraft assets/locales/uk.json@cd69142937 Feature	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Елемент
 116	component	one part or subassembly placed in an assembly	uk	Компонент	SolidCraft assets/locales/uk.json@cd69142937 render.pick_component	app UI string	CAD sense; not shop-reviewed
 121	flat pattern	unfolded flat shape of a sheet metal part	uk	Розгортка	SolidCraft assets/locales/uk.json@cd69142937 Flat Pattern	app UI string	CAD sense; not shop-reviewed
 123	loft	solid blending through several profiles	uk	Лофт	SolidCraft assets/locales/uk.json@cd69142937 ui.loft	app UI string	CAD sense; not shop-reviewed
@@ -48,7 +48,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 140	thread	helical ridge of a screw or the cut that makes it	uk	Різьба	SolidCraft assets/locales/uk.json@cd69142937 ui.thread	app UI string	CAD sense; not shop-reviewed
 141	outline	outer boundary curve of a shape	uk	Контур	SolidCraft assets/locales/uk.json@cd69142937 Outline	app UI string	CAD sense; not shop-reviewed
 145	hatch	pattern of lines filling a cut area	uk	Штрихування	SolidCraft assets/locales/uk.json@cd69142937 cmd.drawing.hatch	app UI string	CAD sense; not shop-reviewed
-151	solid	closed volume body	uk	Тіло	SolidCraft assets/locales/uk.json@cd69142937 navbar.filters_solid	app UI string	CAD sense; not shop-reviewed; catalog varies; also: суцільне
+151	solid	closed volume body	uk	Тіло	SolidCraft assets/locales/uk.json@cd69142937 navbar.filters_solid	app UI string	CAD sense; not shop-reviewed
 153	mesh	surface made of triangles (STL)	uk	Сітка	SolidCraft assets/locales/uk.json@cd69142937 Mesh	app UI string	CAD sense; not shop-reviewed
 156	pattern	copies of a feature placed in a row or circle	uk	Масив	SolidCraft assets/locales/uk.json@cd69142937 Pattern	app UI string	CAD sense; not shop-reviewed
 158	chamfer	small angled cut that replaces a sharp edge	uk	Фаска	SolidCraft assets/locales/uk.json@cd69142937 ui.chamfer	app UI string	CAD sense; not shop-reviewed
@@ -74,7 +74,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 256	corner relief	extra material removed at inside corners for clearance	uk	Полегшення кута	SolidCraft assets/locales/uk.json@cd69142937 Corner Relief	app UI string	CAD sense; not shop-reviewed
 258	revolve	turn a sketch profile around an axis to make a solid	uk	Обертання	SolidCraft assets/locales/uk.json@cd69142937 ui.revolve	app UI string	CAD sense; not shop-reviewed
 276	fully constrained	sketch whose geometry has no freedom left	uk	повністю обмежений	SolidCraft assets/locales/uk.json@cd69142937 sketch.status_fully_constrained	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Повністю визначений
-285	roughness	measure of fine surface texture (Ra)	uk	Шорсткість	SolidCraft assets/locales/uk.json@cd69142937 appearance.roughness	app UI string	CAD sense; not shop-reviewed
 292	pinion	the smaller gear of a pair	uk	Шестерня	SolidCraft assets/locales/uk.json@cd69142937 coupling.pinion	app UI string	CAD sense; not shop-reviewed
 293	section view	view of the part cut by a plane	uk	Вид у розрізі	SolidCraft assets/locales/uk.json@cd69142937 Section View	app UI string	CAD sense; not shop-reviewed
 294	unfold	lay a bent sheet metal part flat	uk	Розгорнути	SolidCraft assets/locales/uk.json@cd69142937 cmd.sheet_unfold	app UI string	CAD sense; not shop-reviewed

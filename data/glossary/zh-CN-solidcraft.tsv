@@ -113,7 +113,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 276	fully constrained	sketch whose geometry has no freedom left	zh-CN	完全约束	SolidCraft assets/locales/zh.json@080669c39 ui.fully_constrained	high	
 281	engrave	cutting shallow text or lines with a pointed tool	zh-CN	雕刻	SolidCraft assets/locales/zh.json@080669c39 Engrave Faces	medium	one message
 283	minor diameter	smallest diameter of a thread	zh-CN	小径	SolidCraft assets/locales/zh.json@080669c39 shaft_spline.minor_diameter	high	
-285	roughness	measure of fine surface texture (Ra)	zh-CN	粗糙度	SolidCraft assets/locales/zh.json@cd69142937 appearance.roughness	app UI string	CAD sense; not shop-reviewed; same as book
 292	pinion	the smaller gear of a pair	zh-CN	小齿轮	SolidCraft assets/locales/zh.json@080669c39 coupling.pinion	high	
 293	section view	view of the part cut by a plane	zh-CN	剖视图	SolidCraft assets/locales/zh.json@080669c39 Section View	medium	catalog varies; also: 剖面视图 (3) / 剖切视图 (1)
 294	unfold	lay a bent sheet metal part flat	zh-CN	展开	SolidCraft assets/locales/zh.json@080669c39 cmd.sheet_unfold	high	

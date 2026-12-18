@@ -35,7 +35,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 107	balloon	circled item number pointing to a part	he	בלון	SolidCraft assets/locales/he.json@cd69142937 Balloon	app UI string	CAD sense; not shop-reviewed
 110	rib	thin wall added to stiffen a part	he	צלע	SolidCraft assets/locales/he.json@cd69142937 cmd.solid_rib	app UI string	CAD sense; not shop-reviewed
 114	material	workpiece material (steel, aluminium)	he	חומר	SolidCraft assets/locales/he.json@cd69142937 Material	app UI string	CAD sense; not shop-reviewed
-115	feature	one modelling step (extrude, hole, fillet)	he	פיצ'ר	SolidCraft assets/locales/he.json@cd69142937 Feature	app UI string	CAD sense; not shop-reviewed; catalog varies; also: תכונה
+115	feature	one modelling step (extrude, hole, fillet)	he	פיצ'ר	SolidCraft assets/locales/he.json@cd69142937 Feature	app UI string	CAD sense; not shop-reviewed
 116	component	one part or subassembly placed in an assembly	he	רכיב	SolidCraft assets/locales/he.json@cd69142937 render.pick_component	app UI string	CAD sense; not shop-reviewed
 121	flat pattern	unfolded flat shape of a sheet metal part	he	פריסה	SolidCraft assets/locales/he.json@cd69142937 FLAT PATTERN	app UI string	CAD sense; not shop-reviewed
 123	loft	solid blending through several profiles	he	לופט	SolidCraft assets/locales/he.json@cd69142937 ui.heading_loft	app UI string	CAD sense; not shop-reviewed
@@ -81,7 +81,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 258	revolve	turn a sketch profile around an axis to make a solid	he	סיבוב	SolidCraft assets/locales/he.json@cd69142937 ui.heading_revolve	app UI string	CAD sense; not shop-reviewed
 276	fully constrained	sketch whose geometry has no freedom left	he	מאולץ במלואו	SolidCraft assets/locales/he.json@cd69142937 sketch.status_fully_constrained	app UI string	CAD sense; not shop-reviewed; catalog varies; also: מאולצת במלואה
 283	minor diameter	smallest diameter of a thread	he	קוטר קטן	SolidCraft assets/locales/he.json@cd69142937 shaft_spline.minor_diameter	app UI string	CAD sense; not shop-reviewed
-285	roughness	measure of fine surface texture (Ra)	he	חספוס	SolidCraft assets/locales/he.json@cd69142937 appearance.roughness	app UI string	CAD sense; not shop-reviewed
 292	pinion	the smaller gear of a pair	he	גלגל מניע	SolidCraft assets/locales/he.json@cd69142937 coupling.pinion	app UI string	CAD sense; not shop-reviewed
 293	section view	view of the part cut by a plane	he	מבט חתך	SolidCraft assets/locales/he.json@cd69142937 Section View	app UI string	CAD sense; not shop-reviewed; catalog varies; also: תצוגת חתך
 294	unfold	lay a bent sheet metal part flat	he	פתיחת קיפול	SolidCraft assets/locales/he.json@cd69142937 UNFOLD	app UI string	CAD sense; not shop-reviewed; catalog varies; also: פריסה

@@ -38,7 +38,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 139	section	cut through a part shown on a drawing	it	Sezione	SolidCraft assets/locales/it.json@cd69142937 Section	app UI string	CAD sense; not shop-reviewed
 140	thread	helical ridge of a screw or the cut that makes it	it	Filettatura	SolidCraft assets/locales/it.json@cd69142937 ui.thread	app UI string	CAD sense; not shop-reviewed
 145	hatch	pattern of lines filling a cut area	it	Tratteggio	SolidCraft assets/locales/it.json@cd69142937 ui.hatch	app UI string	CAD sense; not shop-reviewed
-151	solid	closed volume body	it	solido	SolidCraft assets/locales/it.json@cd69142937 solid	app UI string	CAD sense; not shop-reviewed
+151	solid	closed volume body	it	SOLIDO	SolidCraft assets/locales/it.json@cd69142937 ui.heading_solid	app UI string	CAD sense; not shop-reviewed
 156	pattern	copies of a feature placed in a row or circle	it	Serie	SolidCraft assets/locales/it.json@cd69142937 Pattern	app UI string	CAD sense; not shop-reviewed; catalog varies; also: RIPETIZIONE
 158	chamfer	small angled cut that replaces a sharp edge	it	Smusso	SolidCraft assets/locales/it.json@cd69142937 ui.chamfer	app UI string	CAD sense; not shop-reviewed
 161	tangent	touching smoothly without a corner	it	Tangente	SolidCraft assets/locales/it.json@cd69142937 Tangent	app UI string	CAD sense; not shop-reviewed
@@ -57,7 +57,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 256	corner relief	extra material removed at inside corners for clearance	it	Scarico d'angolo	SolidCraft assets/locales/it.json@cd69142937 Corner Relief	app UI string	CAD sense; not shop-reviewed
 258	revolve	turn a sketch profile around an axis to make a solid	it	Rivoluzione	SolidCraft assets/locales/it.json@cd69142937 ui.revolve	app UI string	CAD sense; not shop-reviewed
 276	fully constrained	sketch whose geometry has no freedom left	it	completamente vincolato	SolidCraft assets/locales/it.json@cd69142937 sketch.status_fully_constrained	app UI string	CAD sense; not shop-reviewed
-285	roughness	measure of fine surface texture (Ra)	it	Rugosità	SolidCraft assets/locales/it.json@cd69142937 appearance.roughness	app UI string	CAD sense; not shop-reviewed
 292	pinion	the smaller gear of a pair	it	Pignone	SolidCraft assets/locales/it.json@cd69142937 coupling.pinion	app UI string	CAD sense; not shop-reviewed
 294	unfold	lay a bent sheet metal part flat	it	Spiega	SolidCraft assets/locales/it.json@cd69142937 cmd.sheet_unfold	app UI string	CAD sense; not shop-reviewed
 296	bend radius	inside radius of a sheet metal bend	it	Raggio di piega	SolidCraft assets/locales/it.json@cd69142937 Bend Radius	app UI string	CAD sense; not shop-reviewed

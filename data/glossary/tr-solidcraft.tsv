@@ -78,7 +78,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 258	revolve	turn a sketch profile around an axis to make a solid	tr	Döndür	SolidCraft assets/locales/tr.json@cd69142937 ui.revolve	app UI string	CAD sense; not shop-reviewed
 276	fully constrained	sketch whose geometry has no freedom left	tr	tam kısıtlı	SolidCraft assets/locales/tr.json@cd69142937 sketch.status_fully_constrained	app UI string	CAD sense; not shop-reviewed
 283	minor diameter	smallest diameter of a thread	tr	Küçük çap	SolidCraft assets/locales/tr.json@cd69142937 shaft_spline.minor_diameter	app UI string	CAD sense; not shop-reviewed
-285	roughness	measure of fine surface texture (Ra)	tr	Pürüzlülük	SolidCraft assets/locales/tr.json@cd69142937 appearance.roughness	app UI string	CAD sense; not shop-reviewed
 292	pinion	the smaller gear of a pair	tr	Pinyon	SolidCraft assets/locales/tr.json@cd69142937 coupling.pinion	app UI string	CAD sense; not shop-reviewed
 293	section view	view of the part cut by a plane	tr	Kesit Görünümü	SolidCraft assets/locales/tr.json@cd69142937 Section View	app UI string	CAD sense; not shop-reviewed
 294	unfold	lay a bent sheet metal part flat	tr	AÇINIM	SolidCraft assets/locales/tr.json@cd69142937 UNFOLD	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Aç; Katlamayı aç

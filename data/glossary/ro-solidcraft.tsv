@@ -56,7 +56,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 256	corner relief	extra material removed at inside corners for clearance	ro	Degajare de colț	SolidCraft assets/locales/ro.json@cd69142937 Corner Relief	app UI string	CAD sense; not shop-reviewed
 258	revolve	turn a sketch profile around an axis to make a solid	ro	Revoluție	SolidCraft assets/locales/ro.json@cd69142937 ui.revolve	app UI string	CAD sense; not shop-reviewed
 276	fully constrained	sketch whose geometry has no freedom left	ro	complet constrânsă	SolidCraft assets/locales/ro.json@cd69142937 sketch.status_fully_constrained	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Complet constrâns
-285	roughness	measure of fine surface texture (Ra)	ro	Rugozitate	SolidCraft assets/locales/ro.json@cd69142937 appearance.roughness	app UI string	CAD sense; not shop-reviewed; same as book
 294	unfold	lay a bent sheet metal part flat	ro	Desfășurare	SolidCraft assets/locales/ro.json@cd69142937 cmd.sheet_unfold	app UI string	CAD sense; not shop-reviewed
 296	bend radius	inside radius of a sheet metal bend	ro	Raza de îndoire	SolidCraft assets/locales/ro.json@cd69142937 Bend Radius	app UI string	CAD sense; not shop-reviewed
 299	countersink	conical enlargement at a hole mouth for a flat-head screw	ro	Frezare conică	SolidCraft assets/locales/ro.json@cd69142937 ui.countersink	app UI string	CAD sense; not shop-reviewed

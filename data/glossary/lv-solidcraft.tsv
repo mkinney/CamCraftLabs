@@ -35,7 +35,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 107	balloon	circled item number pointing to a part	lv	Pozīcijas numurs	SolidCraft assets/locales/lv.json@cd69142937 Balloon	app UI string	CAD sense; not shop-reviewed
 110	rib	thin wall added to stiffen a part	lv	Riba	SolidCraft assets/locales/lv.json@cd69142937 cmd.solid_rib	app UI string	CAD sense; not shop-reviewed
 114	material	workpiece material (steel, aluminium)	lv	Materiāls	SolidCraft assets/locales/lv.json@cd69142937 Material	app UI string	CAD sense; not shop-reviewed
-115	feature	one modelling step (extrude, hole, fillet)	lv	Operācija	SolidCraft assets/locales/lv.json@cd69142937 Feature	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Jauna funkcija
+115	feature	one modelling step (extrude, hole, fillet)	lv	Operācija	SolidCraft assets/locales/lv.json@cd69142937 Feature	app UI string	CAD sense; not shop-reviewed
 116	component	one part or subassembly placed in an assembly	lv	Komponente	SolidCraft assets/locales/lv.json@cd69142937 render.pick_component	app UI string	CAD sense; not shop-reviewed
 121	flat pattern	unfolded flat shape of a sheet metal part	lv	Izklājums	SolidCraft assets/locales/lv.json@cd69142937 Flat Pattern	app UI string	CAD sense; not shop-reviewed
 123	loft	solid blending through several profiles	lv	Pāreja	SolidCraft assets/locales/lv.json@cd69142937 ui.loft	app UI string	CAD sense; not shop-reviewed
@@ -81,7 +81,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 258	revolve	turn a sketch profile around an axis to make a solid	lv	Rotācija	SolidCraft assets/locales/lv.json@cd69142937 ui.revolve	app UI string	CAD sense; not shop-reviewed
 276	fully constrained	sketch whose geometry has no freedom left	lv	pilnībā definēta	SolidCraft assets/locales/lv.json@cd69142937 sketch.status_fully_constrained	app UI string	CAD sense; not shop-reviewed
 283	minor diameter	smallest diameter of a thread	lv	Iekšējais diametrs	SolidCraft assets/locales/lv.json@cd69142937 shaft_spline.minor_diameter	app UI string	CAD sense; not shop-reviewed
-285	roughness	measure of fine surface texture (Ra)	lv	Raupjums	SolidCraft assets/locales/lv.json@cd69142937 appearance.roughness	app UI string	CAD sense; not shop-reviewed
 292	pinion	the smaller gear of a pair	lv	Zobrats	SolidCraft assets/locales/lv.json@cd69142937 coupling.pinion	app UI string	CAD sense; not shop-reviewed
 293	section view	view of the part cut by a plane	lv	Šķērsgriezuma skats	SolidCraft assets/locales/lv.json@cd69142937 Section View	app UI string	CAD sense; not shop-reviewed
 294	unfold	lay a bent sheet metal part flat	lv	Atlocīt	SolidCraft assets/locales/lv.json@cd69142937 Unfold	app UI string	CAD sense; not shop-reviewed

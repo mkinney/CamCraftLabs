@@ -40,7 +40,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 139	section	cut through a part shown on a drawing	lo	ໜ້າຕັດ	SolidCraft assets/locales/lo.json@cd69142937 SECTION	app UI string	CAD sense; not shop-reviewed
 140	thread	helical ridge of a screw or the cut that makes it	lo	ກ້ຽວ	SolidCraft assets/locales/lo.json@cd69142937 ui.heading_thread	app UI string	CAD sense; not shop-reviewed
 145	hatch	pattern of lines filling a cut area	lo	ເສັ້ນລາຍຕັດ	SolidCraft assets/locales/lo.json@cd69142937 ui.hatch	app UI string	CAD sense; not shop-reviewed
-151	solid	closed volume body	lo	ເນື້ອຕັນ (Solid)	SolidCraft assets/locales/lo.json@cd69142937 solid	app UI string	CAD sense; not shop-reviewed; catalog varies; also: ວັດຖຸຕັນ
+151	solid	closed volume body	lo	ວັດຖຸຕັນ	SolidCraft assets/locales/lo.json@cd69142937 ui.heading_solid	app UI string	CAD sense; not shop-reviewed
 153	mesh	surface made of triangles (STL)	lo	ຕາໜ່າງສາມຫຼ່ຽມ	SolidCraft assets/locales/lo.json@cd69142937 ui.heading_mesh	app UI string	CAD sense; not shop-reviewed
 156	pattern	copies of a feature placed in a row or circle	lo	ຮູບແບບຊ້ຳ	SolidCraft assets/locales/lo.json@cd69142937 Pattern	app UI string	CAD sense; not shop-reviewed; catalog varies; also: ລວດລາຍຊ້ຳ
 158	chamfer	small angled cut that replaces a sharp edge	lo	ຕັດລ່ຽມມຸມ	SolidCraft assets/locales/lo.json@cd69142937 ui.chamfer	app UI string	CAD sense; not shop-reviewed
@@ -61,7 +61,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 256	corner relief	extra material removed at inside corners for clearance	lo	ຊ່ອງຜ່ອນແຮງມຸມ	SolidCraft assets/locales/lo.json@cd69142937 Corner Relief	app UI string	CAD sense; not shop-reviewed
 258	revolve	turn a sketch profile around an axis to make a solid	lo	ໝຸນຮອບແກນ	SolidCraft assets/locales/lo.json@cd69142937 ui.heading_revolve	app UI string	CAD sense; not shop-reviewed
 276	fully constrained	sketch whose geometry has no freedom left	lo	ກຳນົດຂໍ້ຈຳກັດຄົບຖ້ວນແລ້ວ	SolidCraft assets/locales/lo.json@cd69142937 sketch.status_fully_constrained	app UI string	CAD sense; not shop-reviewed; catalog varies; also: ກຳນົດຂະໜາດຄົບຖ້ວນແລ້ວ
-285	roughness	measure of fine surface texture (Ra)	lo	ຄວາມຫຍາບ	SolidCraft assets/locales/lo.json@cd69142937 appearance.roughness	app UI string	CAD sense; not shop-reviewed
 292	pinion	the smaller gear of a pair	lo	ເຟືອງຂັບຕົວນ້ອຍ	SolidCraft assets/locales/lo.json@cd69142937 coupling.pinion	app UI string	CAD sense; not shop-reviewed
 294	unfold	lay a bent sheet metal part flat	lo	ຄີ່ອອກ	SolidCraft assets/locales/lo.json@cd69142937 cmd.sheet_unfold	app UI string	CAD sense; not shop-reviewed
 296	bend radius	inside radius of a sheet metal bend	lo	ລັດສະໝີຮອຍພັບ	SolidCraft assets/locales/lo.json@cd69142937 Bend Radius	app UI string	CAD sense; not shop-reviewed

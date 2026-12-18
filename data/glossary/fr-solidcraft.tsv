@@ -31,7 +31,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 107	balloon	circled item number pointing to a part	fr	Repère de nomenclature	SolidCraft assets/locales/fr.json@cd69142937 Balloon	app UI string	CAD sense; not shop-reviewed; differs from book: repère
 110	rib	thin wall added to stiffen a part	fr	Nervure	SolidCraft assets/locales/fr.json@cd69142937 cmd.solid_rib	app UI string	CAD sense; not shop-reviewed; same as book
 114	material	workpiece material (steel, aluminium)	fr	Matériau	SolidCraft assets/locales/fr.json@cd69142937 Material	app UI string	CAD sense; not shop-reviewed; same as book
-115	feature	one modelling step (extrude, hole, fillet)	fr	Fonction	SolidCraft assets/locales/fr.json@cd69142937 Feature	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Fonctionnalité; Entité
+115	feature	one modelling step (extrude, hole, fillet)	fr	Fonction	SolidCraft assets/locales/fr.json@cd69142937 Feature	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Entité
 116	component	one part or subassembly placed in an assembly	fr	Composant	SolidCraft assets/locales/fr.json@cd69142937 render.pick_component	app UI string	CAD sense; not shop-reviewed; same as book
 121	flat pattern	unfolded flat shape of a sheet metal part	fr	MISE À PLAT	SolidCraft assets/locales/fr.json@cd69142937 FLAT PATTERN	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Dépliage
 123	loft	solid blending through several profiles	fr	Lissage	SolidCraft assets/locales/fr.json@cd69142937 ui.loft	app UI string	CAD sense; not shop-reviewed
@@ -45,7 +45,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 140	thread	helical ridge of a screw or the cut that makes it	fr	Filetage	SolidCraft assets/locales/fr.json@cd69142937 ui.hardware_thread	app UI string	CAD sense; not shop-reviewed; same as book
 141	outline	outer boundary curve of a shape	fr	Contour	SolidCraft assets/locales/fr.json@cd69142937 Outline	app UI string	CAD sense; not shop-reviewed; same as book
 145	hatch	pattern of lines filling a cut area	fr	Hachures	SolidCraft assets/locales/fr.json@cd69142937 cmd.drawing.hatch	app UI string	CAD sense; not shop-reviewed; same as book
-151	solid	closed volume body	fr	Solide	SolidCraft assets/locales/fr.json@cd69142937 forms.diagnostics.solid	app UI string	CAD sense; not shop-reviewed; catalog varies; also: plein (sans paroi); same as book
+151	solid	closed volume body	fr	Solide	SolidCraft assets/locales/fr.json@cd69142937 forms.diagnostics.solid	app UI string	CAD sense; not shop-reviewed; same as book
 153	mesh	surface made of triangles (STL)	fr	Maillage	SolidCraft assets/locales/fr.json@cd69142937 Mesh	app UI string	CAD sense; not shop-reviewed; differs from book: maille
 156	pattern	copies of a feature placed in a row or circle	fr	Répétition	SolidCraft assets/locales/fr.json@cd69142937 Pattern	app UI string	CAD sense; not shop-reviewed
 158	chamfer	small angled cut that replaces a sharp edge	fr	Chanfrein	SolidCraft assets/locales/fr.json@cd69142937 ui.chamfer	app UI string	CAD sense; not shop-reviewed; same as book
@@ -76,7 +76,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 258	revolve	turn a sketch profile around an axis to make a solid	fr	Révolution	SolidCraft assets/locales/fr.json@cd69142937 ui.revolve	app UI string	CAD sense; not shop-reviewed; same as book
 276	fully constrained	sketch whose geometry has no freedom left	fr	entièrement contrainte	SolidCraft assets/locales/fr.json@cd69142937 sketch.status_fully_constrained	app UI string	CAD sense; not shop-reviewed
 283	minor diameter	smallest diameter of a thread	fr	Petit diamètre	SolidCraft assets/locales/fr.json@cd69142937 shaft_spline.minor_diameter	app UI string	CAD sense; not shop-reviewed; differs from book: diamètre de fond de filet
-285	roughness	measure of fine surface texture (Ra)	fr	Rugosité	SolidCraft assets/locales/fr.json@cd69142937 appearance.roughness	app UI string	CAD sense; not shop-reviewed; same as book
 292	pinion	the smaller gear of a pair	fr	Pignon	SolidCraft assets/locales/fr.json@cd69142937 coupling.pinion	app UI string	CAD sense; not shop-reviewed; same as book
 293	section view	view of the part cut by a plane	fr	Vue en coupe	SolidCraft assets/locales/fr.json@cd69142937 Section View	app UI string	CAD sense; not shop-reviewed; same as book
 294	unfold	lay a bent sheet metal part flat	fr	Déplier	SolidCraft assets/locales/fr.json@cd69142937 Unfold	app UI string	CAD sense; not shop-reviewed

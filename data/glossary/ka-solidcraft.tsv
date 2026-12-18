@@ -35,7 +35,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 107	balloon	circled item number pointing to a part	ka	ბუშტი	SolidCraft assets/locales/ka.json@cd69142937 Balloon	app UI string	CAD sense; not shop-reviewed
 110	rib	thin wall added to stiffen a part	ka	სიხისტის წიბო	SolidCraft assets/locales/ka.json@cd69142937 cmd.solid_rib	app UI string	CAD sense; not shop-reviewed
 114	material	workpiece material (steel, aluminium)	ka	მასალა	SolidCraft assets/locales/ka.json@cd69142937 Material	app UI string	CAD sense; not shop-reviewed
-115	feature	one modelling step (extrude, hole, fillet)	ka	ოპერაცია	SolidCraft assets/locales/ka.json@cd69142937 Feature	app UI string	CAD sense; not shop-reviewed; catalog varies; also: ახალი შესაძლებლობა
+115	feature	one modelling step (extrude, hole, fillet)	ka	ოპერაცია	SolidCraft assets/locales/ka.json@cd69142937 Feature	app UI string	CAD sense; not shop-reviewed
 116	component	one part or subassembly placed in an assembly	ka	კომპონენტი	SolidCraft assets/locales/ka.json@cd69142937 render.pick_component	app UI string	CAD sense; not shop-reviewed
 121	flat pattern	unfolded flat shape of a sheet metal part	ka	გაშლილი ფორმა	SolidCraft assets/locales/ka.json@cd69142937 FLAT PATTERN	app UI string	CAD sense; not shop-reviewed
 123	loft	solid blending through several profiles	ka	კვეთებით აგება	SolidCraft assets/locales/ka.json@cd69142937 ui.heading_loft	app UI string	CAD sense; not shop-reviewed
@@ -49,7 +49,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 140	thread	helical ridge of a screw or the cut that makes it	ka	კუთხვილი	SolidCraft assets/locales/ka.json@cd69142937 ui.heading_thread	app UI string	CAD sense; not shop-reviewed
 141	outline	outer boundary curve of a shape	ka	კონტური	SolidCraft assets/locales/ka.json@cd69142937 Outline	app UI string	CAD sense; not shop-reviewed; catalog varies; also: მოხაზულობა
 145	hatch	pattern of lines filling a cut area	ka	დაშტრიხვა	SolidCraft assets/locales/ka.json@cd69142937 cmd.drawing.hatch	app UI string	CAD sense; not shop-reviewed
-151	solid	closed volume body	ka	სხეული	SolidCraft assets/locales/ka.json@cd69142937 navbar.filters_solid	app UI string	CAD sense; not shop-reviewed; catalog varies; also: მასიური
+151	solid	closed volume body	ka	სხეული	SolidCraft assets/locales/ka.json@cd69142937 navbar.filters_solid	app UI string	CAD sense; not shop-reviewed
 153	mesh	surface made of triangles (STL)	ka	პოლიგონური ბადე	SolidCraft assets/locales/ka.json@cd69142937 Mesh	app UI string	CAD sense; not shop-reviewed
 156	pattern	copies of a feature placed in a row or circle	ka	მასივი	SolidCraft assets/locales/ka.json@cd69142937 Pattern	app UI string	CAD sense; not shop-reviewed
 158	chamfer	small angled cut that replaces a sharp edge	ka	ფასკა	SolidCraft assets/locales/ka.json@cd69142937 ui.chamfer	app UI string	CAD sense; not shop-reviewed
@@ -80,7 +80,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 258	revolve	turn a sketch profile around an axis to make a solid	ka	ბრუნვით აგება	SolidCraft assets/locales/ka.json@cd69142937 ui.heading_revolve	app UI string	CAD sense; not shop-reviewed
 276	fully constrained	sketch whose geometry has no freedom left	ka	სრულად შეზღუდული	SolidCraft assets/locales/ka.json@cd69142937 sketch.status_fully_constrained	app UI string	CAD sense; not shop-reviewed
 283	minor diameter	smallest diameter of a thread	ka	შიდა დიამეტრი	SolidCraft assets/locales/ka.json@cd69142937 shaft_spline.minor_diameter	app UI string	CAD sense; not shop-reviewed
-285	roughness	measure of fine surface texture (Ra)	ka	უხეშობა	SolidCraft assets/locales/ka.json@cd69142937 appearance.roughness	app UI string	CAD sense; not shop-reviewed
 292	pinion	the smaller gear of a pair	ka	კბილანა	SolidCraft assets/locales/ka.json@cd69142937 coupling.pinion	app UI string	CAD sense; not shop-reviewed
 293	section view	view of the part cut by a plane	ka	კვეთის ხედი	SolidCraft assets/locales/ka.json@cd69142937 Section View	app UI string	CAD sense; not shop-reviewed
 294	unfold	lay a bent sheet metal part flat	ka	გაშლა	SolidCraft assets/locales/ka.json@cd69142937 UNFOLD	app UI string	CAD sense; not shop-reviewed

@@ -36,7 +36,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 139	section	cut through a part shown on a drawing	ms	Keratan	SolidCraft assets/locales/ms.json@cd69142937 Section	app UI string	CAD sense; not shop-reviewed
 140	thread	helical ridge of a screw or the cut that makes it	ms	Bebenang	SolidCraft assets/locales/ms.json@cd69142937 ui.thread	app UI string	CAD sense; not shop-reviewed
 145	hatch	pattern of lines filling a cut area	ms	Lorek	SolidCraft assets/locales/ms.json@cd69142937 ui.hatch	app UI string	CAD sense; not shop-reviewed
-151	solid	closed volume body	ms	pepejal	SolidCraft assets/locales/ms.json@cd69142937 solid	app UI string	CAD sense; not shop-reviewed
+151	solid	closed volume body	ms	PEPEJAL	SolidCraft assets/locales/ms.json@cd69142937 ui.heading_solid	app UI string	CAD sense; not shop-reviewed
 156	pattern	copies of a feature placed in a row or circle	ms	Corak	SolidCraft assets/locales/ms.json@cd69142937 Pattern	app UI string	CAD sense; not shop-reviewed
 158	chamfer	small angled cut that replaces a sharp edge	ms	Serong	SolidCraft assets/locales/ms.json@cd69142937 ui.chamfer	app UI string	CAD sense; not shop-reviewed
 161	tangent	touching smoothly without a corner	ms	Tangen	SolidCraft assets/locales/ms.json@cd69142937 Tangent	app UI string	CAD sense; not shop-reviewed
@@ -56,7 +56,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 256	corner relief	extra material removed at inside corners for clearance	ms	Pelega Sudut	SolidCraft assets/locales/ms.json@cd69142937 Corner Relief	app UI string	CAD sense; not shop-reviewed
 258	revolve	turn a sketch profile around an axis to make a solid	ms	Putar	SolidCraft assets/locales/ms.json@cd69142937 ui.revolve	app UI string	CAD sense; not shop-reviewed
 276	fully constrained	sketch whose geometry has no freedom left	ms	terkekang sepenuhnya	SolidCraft assets/locales/ms.json@cd69142937 sketch.status_fully_constrained	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Dikekang sepenuhnya
-285	roughness	measure of fine surface texture (Ra)	ms	Kekasaran	SolidCraft assets/locales/ms.json@cd69142937 appearance.roughness	app UI string	CAD sense; not shop-reviewed
 292	pinion	the smaller gear of a pair	ms	Pinan	SolidCraft assets/locales/ms.json@cd69142937 coupling.pinion	app UI string	CAD sense; not shop-reviewed
 294	unfold	lay a bent sheet metal part flat	ms	Buka Lipatan	SolidCraft assets/locales/ms.json@cd69142937 cmd.sheet_unfold	app UI string	CAD sense; not shop-reviewed
 296	bend radius	inside radius of a sheet metal bend	ms	Jejari Lenturan	SolidCraft assets/locales/ms.json@cd69142937 Bend Radius	app UI string	CAD sense; not shop-reviewed

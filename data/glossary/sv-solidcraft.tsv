@@ -56,7 +56,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 256	corner relief	extra material removed at inside corners for clearance	sv	Hörnavlastning	SolidCraft assets/locales/sv.json@cd69142937 Corner Relief	app UI string	CAD sense; not shop-reviewed
 258	revolve	turn a sketch profile around an axis to make a solid	sv	ROTERA	SolidCraft assets/locales/sv.json@cd69142937 ui.heading_revolve	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Rotation
 276	fully constrained	sketch whose geometry has no freedom left	sv	fullt definierad	SolidCraft assets/locales/sv.json@cd69142937 sketch.status_fully_constrained	app UI string	CAD sense; not shop-reviewed
-285	roughness	measure of fine surface texture (Ra)	sv	Skrovlighet	SolidCraft assets/locales/sv.json@cd69142937 appearance.roughness	app UI string	CAD sense; not shop-reviewed; differs from book: ytjämnhet
 292	pinion	the smaller gear of a pair	sv	Drev	SolidCraft assets/locales/sv.json@cd69142937 coupling.pinion	app UI string	CAD sense; not shop-reviewed; same as book
 294	unfold	lay a bent sheet metal part flat	sv	Vik ut	SolidCraft assets/locales/sv.json@cd69142937 cmd.sheet_unfold	app UI string	CAD sense; not shop-reviewed
 296	bend radius	inside radius of a sheet metal bend	sv	Böjradie	SolidCraft assets/locales/sv.json@cd69142937 Bend Radius	app UI string	CAD sense; not shop-reviewed

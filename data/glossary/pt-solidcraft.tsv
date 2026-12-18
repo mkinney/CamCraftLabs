@@ -68,7 +68,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 256	corner relief	extra material removed at inside corners for clearance	pt	Alívio de canto	SolidCraft assets/locales/pt-BR.json@cd69142937 Corner Relief	app UI string	CAD sense; not shop-reviewed
 258	revolve	turn a sketch profile around an axis to make a solid	pt	Revolução	SolidCraft assets/locales/pt-BR.json@cd69142937 ui.revolve	app UI string	CAD sense; not shop-reviewed
 276	fully constrained	sketch whose geometry has no freedom left	pt	totalmente restrito	SolidCraft assets/locales/pt-BR.json@cd69142937 sketch.status_fully_constrained	app UI string	CAD sense; not shop-reviewed
-285	roughness	measure of fine surface texture (Ra)	pt	Rugosidade	SolidCraft assets/locales/pt-BR.json@cd69142937 appearance.roughness	app UI string	CAD sense; not shop-reviewed
 292	pinion	the smaller gear of a pair	pt	Pinhão	SolidCraft assets/locales/pt-BR.json@cd69142937 coupling.pinion	app UI string	CAD sense; not shop-reviewed
 293	section view	view of the part cut by a plane	pt	Vista de seção	SolidCraft assets/locales/pt-BR.json@cd69142937 Section View	app UI string	CAD sense; not shop-reviewed
 294	unfold	lay a bent sheet metal part flat	pt	Desdobrar	SolidCraft assets/locales/pt-BR.json@cd69142937 Unfold	app UI string	CAD sense; not shop-reviewed

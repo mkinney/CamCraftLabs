@@ -33,7 +33,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 106	origin	zero point of a coordinate system	es	Origen	SolidCraft assets/locales/es.json@cd69142937 ui.origin	app UI string	CAD sense; not shop-reviewed; same as book
 107	balloon	circled item number pointing to a part	es	Globo	SolidCraft assets/locales/es.json@cd69142937 Balloon	app UI string	CAD sense; not shop-reviewed; differs from book: número de referencia
 110	rib	thin wall added to stiffen a part	es	Nervio	SolidCraft assets/locales/es.json@cd69142937 cmd.solid_rib	app UI string	CAD sense; not shop-reviewed; differs from book: nervadura; costilla
-115	feature	one modelling step (extrude, hole, fillet)	es	Operación	SolidCraft assets/locales/es.json@cd69142937 Feature	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Sugerencia
+115	feature	one modelling step (extrude, hole, fillet)	es	Operación	SolidCraft assets/locales/es.json@cd69142937 Feature	app UI string	CAD sense; not shop-reviewed
 116	component	one part or subassembly placed in an assembly	es	Componente	SolidCraft assets/locales/es.json@cd69142937 render.pick_component	app UI string	CAD sense; not shop-reviewed
 121	flat pattern	unfolded flat shape of a sheet metal part	es	DESARROLLO	SolidCraft assets/locales/es.json@cd69142937 FLAT PATTERN	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Desarrollo plano; same as book
 123	loft	solid blending through several profiles	es	Solevación	SolidCraft assets/locales/es.json@cd69142937 ui.loft	app UI string	CAD sense; not shop-reviewed
@@ -79,7 +79,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 258	revolve	turn a sketch profile around an axis to make a solid	es	Revolución	SolidCraft assets/locales/es.json@cd69142937 ui.revolve	app UI string	CAD sense; not shop-reviewed; same as book
 276	fully constrained	sketch whose geometry has no freedom left	es	totalmente restringido	SolidCraft assets/locales/es.json@cd69142937 sketch.status_fully_constrained	app UI string	CAD sense; not shop-reviewed
 283	minor diameter	smallest diameter of a thread	es	Diámetro menor	SolidCraft assets/locales/es.json@cd69142937 shaft_spline.minor_diameter	app UI string	CAD sense; not shop-reviewed; same as book
-285	roughness	measure of fine surface texture (Ra)	es	Rugosidad	SolidCraft assets/locales/es.json@cd69142937 appearance.roughness	app UI string	CAD sense; not shop-reviewed; same as book
 292	pinion	the smaller gear of a pair	es	Piñón	SolidCraft assets/locales/es.json@cd69142937 coupling.pinion	app UI string	CAD sense; not shop-reviewed; same as book
 293	section view	view of the part cut by a plane	es	Vista de sección	SolidCraft assets/locales/es.json@cd69142937 Section View	app UI string	CAD sense; not shop-reviewed; differs from book: vista en corte; vista seccionada
 294	unfold	lay a bent sheet metal part flat	es	Desplegar	SolidCraft assets/locales/es.json@cd69142937 Unfold	app UI string	CAD sense; not shop-reviewed
