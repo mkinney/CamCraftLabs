@@ -8,8 +8,8 @@
 use crate::brep::{Brep, Face};
 use crate::cyl::{self, CylGroup};
 use crate::geom::{V, add, dot, len, scale, sub};
-use crate::tapped::Tapped;
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
+use crate::tapped::Tapped;
 use serde::Deserialize;
 
 const COUNTERBORES_JSON: &str = include_str!("../../../data/machinability/counterbores.json");
@@ -234,7 +234,10 @@ pub fn find(brep: &Brep) -> Vec<Counterbore> {
         .collect();
     let mut out = Vec::new();
     for p in brep.faces.iter().filter(|f| f.kind == "plane") {
-        for s in holes.iter().filter(|s| dot(p.normal, s.axis).abs() > 0.9999) {
+        for s in holes
+            .iter()
+            .filter(|s| dot(p.normal, s.axis).abs() > 0.9999)
+        {
             for l in holes.iter().filter(|l| l.radius > s.radius + 1e-6) {
                 let d = sub(l.centre, s.centre);
                 let off = len(sub(d, scale(s.axis, dot(d, s.axis))));

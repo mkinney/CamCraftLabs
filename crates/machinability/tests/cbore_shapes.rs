@@ -115,7 +115,14 @@ fn one_counterbore_is_a_note_as_before() {
 
 #[test]
 fn the_same_counterbore_at_both_ends_gives_a_note_for_each() {
-    let p = [(5.0, 0.0), (5.0, 5.0), (3.3, 5.0), (3.3, 15.0), (5.0, 15.0), (5.0, 20.0)];
+    let p = [
+        (5.0, 0.0),
+        (5.0, 5.0),
+        (3.3, 5.0),
+        (3.3, 15.0),
+        (5.0, 15.0),
+        (5.0, 20.0),
+    ];
     let c = cbore::find(&bore(&p));
     assert_eq!(c.len(), 2, "{c:?}");
     assert!(c.iter().all(|c| (c.depth - 5.0).abs() < 1e-9), "{c:?}");
@@ -129,7 +136,14 @@ fn the_same_counterbore_at_both_ends_gives_a_note_for_each() {
 #[test]
 fn a_shallow_pair_at_both_ends_is_too_shallow_at_each() {
     let r = 14.25 / 2.0;
-    let p = [(r, 0.0), (r, 3.0), (4.2, 3.0), (4.2, 17.0), (r, 17.0), (r, 20.0)];
+    let p = [
+        (r, 0.0),
+        (r, 3.0),
+        (4.2, 3.0),
+        (4.2, 17.0),
+        (r, 17.0),
+        (r, 20.0),
+    ];
     let f = findings(&bore(&p));
     assert_eq!(f.len(), 2, "{f:?}");
     for x in &f {
@@ -140,7 +154,13 @@ fn a_shallow_pair_at_both_ends_is_too_shallow_at_each() {
 
 #[test]
 fn a_countersink_under_the_step_still_finds_the_counterbore() {
-    let p = [(3.3, 0.0), (3.3, 16.6), (3.7, 17.0), (5.0, 17.0), (5.0, 20.0)];
+    let p = [
+        (3.3, 0.0),
+        (3.3, 16.6),
+        (3.7, 17.0),
+        (5.0, 17.0),
+        (5.0, 20.0),
+    ];
     let c = cbore::find(&bore(&p));
     assert_eq!(c.len(), 1, "{c:?}");
     assert!((c[0].hole - 6.6).abs() < 1e-9 && (c[0].depth - 3.0).abs() < 1e-9);
@@ -150,7 +170,13 @@ fn a_countersink_under_the_step_still_finds_the_counterbore() {
 #[test]
 fn a_chamfer_at_the_mouth_counts_in_the_depth() {
     let r = 11.25 / 2.0;
-    let p = [(3.2, 0.0), (3.2, 14.0), (r, 14.0), (r, 19.5), (r + 0.5, 20.0)];
+    let p = [
+        (3.2, 0.0),
+        (3.2, 14.0),
+        (r, 14.0),
+        (r, 19.5),
+        (r + 0.5, 20.0),
+    ];
     let c = cbore::find(&bore(&p));
     assert_eq!(c.len(), 1, "{c:?}");
     assert!((c[0].depth - 6.0).abs() < 1e-9, "{c:?}");
@@ -186,7 +212,12 @@ fn a_spotface_over_a_tapped_hole_is_no_screw_counterbore() {
 #[test]
 fn a_row_not_yet_read_from_the_page_says_so() {
     // M10: close fit D10.5, counterbore D17.25; a D15 counterbore is a note
-    let f = findings(&bore(&[(5.25, 0.0), (5.25, 10.0), (7.5, 10.0), (7.5, 20.0)]));
+    let f = findings(&bore(&[
+        (5.25, 0.0),
+        (5.25, 10.0),
+        (7.5, 10.0),
+        (7.5, 20.0),
+    ]));
     assert_eq!(f.len(), 1, "{f:?}");
     let text = &f[0].why.text;
     assert!(
@@ -195,7 +226,11 @@ fn a_row_not_yet_read_from_the_page_says_so() {
     );
     // M6 was read from the page
     let f = findings(&bore(&[(3.3, 0.0), (3.3, 15.0), (5.0, 15.0), (5.0, 20.0)]));
-    assert!(!f[0].why.text.contains("not yet compared"), "{}", f[0].why.text);
+    assert!(
+        !f[0].why.text.contains("not yet compared"),
+        "{}",
+        f[0].why.text
+    );
     let t = cbore::screws().unwrap_or_else(|e| panic!("{e}"));
     let read: Vec<&str> = t
         .screws
