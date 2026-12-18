@@ -9,6 +9,8 @@
 
 use crate::check::Check;
 use crate::make::Plan;
+use crate::make_runner_shape as one_half;
+pub use crate::picture_size::size;
 use crate::shape::Shape;
 use machinability::brep::Brep;
 use machinability::geom::{Mesh, Tri, V, add, cross, dot, len, scale, sub, unit};
@@ -287,6 +289,9 @@ pub fn solid(shape: &Shape) -> Vec<(Vec<V>, V)> {
             length,
         ),
         Shape::Sphere { center, radius } => sphere(center, radius),
+        Shape::HalfCylinder { .. } | Shape::TaperedBox { .. } => {
+            one_half::triangles(shape).unwrap_or_default()
+        }
     };
     let (lo, hi) = shape.bounds();
     let mid = scale(add(lo, hi), 0.5);
@@ -366,31 +371,4 @@ fn sphere(c: V, r: f64) -> Vec<[V; 3]> {
         }
     }
     out
-}
-
-/// The size of a solid in words, mm.
-pub fn size(shape: &Shape) -> String {
-    match *shape {
-        Shape::Box { min, max } => format!(
-            "{:.2} x {:.2} x {:.2}",
-            max[0] - min[0],
-            max[1] - min[1],
-            max[2] - min[2]
-        ),
-        Shape::Cylinder { radius, height, .. } => {
-            format!("dia. {:.2}, length {:.2}", 2.0 * radius, height)
-        }
-        Shape::Frustum {
-            radius,
-            taper_deg,
-            length,
-            ..
-        } => format!(
-            "dia. {:.2} to {:.2}, length {:.2}",
-            2.0 * radius,
-            2.0 * (radius + length * taper_deg.to_radians().tan()),
-            length
-        ),
-        Shape::Sphere { radius, .. } => format!("ball dia. {:.2}", 2.0 * radius),
-    }
 }

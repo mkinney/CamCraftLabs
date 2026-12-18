@@ -35,6 +35,26 @@ pub enum Shape {
         center: V,
         radius: f64,
     },
+    /// The half of a round cylinder on the `side` of the plane through its axis (CamCraftLabs#580,
+    /// a half-round runner): `side` is a unit world axis square to `axis`.
+    HalfCylinder {
+        base: V,
+        axis: V,
+        radius: f64,
+        height: f64,
+        side: V,
+    },
+    /// A box of `size` (along X, along Y) centred on `base`, square to `axis` (+Z or -Z): straight
+    /// for the first `flat` mm along the axis, then each side grows by tan(`taper_deg`) per mm up
+    /// to `length` (CamCraftLabs#580, a trapezoid runner whose wide side lies on the parting plane).
+    TaperedBox {
+        base: V,
+        axis: V,
+        size: [f64; 2],
+        flat: f64,
+        taper_deg: f64,
+        length: f64,
+    },
 }
 
 impl Shape {
@@ -62,7 +82,37 @@ impl Shape {
                 (0.0..=length).contains(&t) && r <= radius + t * taper_deg.to_radians().tan()
             }
             Shape::Sphere { center, radius } => len(sub(p, center)) <= radius,
+            Shape::HalfCylinder {
+                base,
+                axis,
+                radius,
+                height,
+                side,
+            } => {
+                let (t, r) = along(base, axis, p);
+                (0.0..=height).contains(&t) && r <= radius && dot(sub(p, base), side) >= 0.0
+            }
+            Shape::TaperedBox {
+                base,
+                axis,
+                size,
+                flat,
+                taper_deg,
+                length,
+            } => {
+                let t = dot(sub(p, base), axis);
+                let grow = (t - flat).max(0.0) * taper_deg.to_radians().tan();
+                (0.0..=length).contains(&t)
+                    && (p[0] - base[0]).abs() <= size[0] / 2.0 + grow
+                    && (p[1] - base[1]).abs() <= size[1] / 2.0 + grow
+            }
         }
+    }
+
+    /// A tapered box's size at its far end (along X, along Y).
+    fn far_size(size: [f64; 2], flat: f64, taper_deg: f64, length: f64) -> [f64; 2] {
+        let g = 2.0 * (length - flat).max(0.0) * taper_deg.to_radians().tan();
+        [size[0] + g, size[1] + g]
     }
 
     /// The volume of the solid, in mm3.
@@ -81,6 +131,22 @@ impl Shape {
                 PI * length * (radius * radius + radius * r1 + r1 * r1) / 3.0
             }
             Shape::Sphere { radius, .. } => 4.0 / 3.0 * PI * radius.powi(3),
+            Shape::HalfCylinder { radius, height, .. } => PI * radius * radius * height / 2.0,
+            Shape::TaperedBox {
+                size,
+                flat,
+                taper_deg,
+                length,
+                ..
+            } => {
+                // The straight part, then the integral of (a + 2kt)(b + 2kt) over the tapered part.
+                let (k, l) = (taper_deg.to_radians().tan(), (length - flat).max(0.0));
+                let [a, b] = size;
+                a * b * length.min(flat)
+                    + a * b * l
+                    + (a + b) * k * l * l
+                    + 4.0 / 3.0 * k * k * l.powi(3)
+            }
         }
     }
 
@@ -107,6 +173,30 @@ impl Shape {
                 PI * r1.max(radius).powi(2)
             }
             Shape::Sphere { radius, .. } => PI * radius * radius,
+            Shape::HalfCylinder {
+                axis,
+                radius,
+                height,
+                side,
+                ..
+            } if axis[2].abs() < 0.5 && side[2].abs() < 0.5 => radius * height,
+            Shape::HalfCylinder {
+                axis,
+                radius,
+                height,
+                ..
+            } if axis[2].abs() < 0.5 => 2.0 * radius * height,
+            Shape::HalfCylinder { radius, .. } => PI * radius * radius / 2.0,
+            Shape::TaperedBox {
+                size,
+                flat,
+                taper_deg,
+                length,
+                ..
+            } => {
+                let [a, b] = Shape::far_size(size, flat, taper_deg, length);
+                a.max(size[0]) * b.max(size[1])
+            }
         }
     }
 
@@ -132,6 +222,39 @@ impl Shape {
             } => {
                 let r1 = radius + length * taper_deg.to_radians().tan();
                 round_bounds(base, axis, radius, r1, length)
+            }
+            Shape::HalfCylinder {
+                base,
+                axis,
+                radius,
+                height,
+                side,
+            } => {
+                let (mut lo, mut hi) = round_bounds(base, axis, radius, radius, height);
+                for k in 0..3 {
+                    if side[k] > 0.5 {
+                        lo[k] = lo[k].max(base[k]);
+                    } else if side[k] < -0.5 {
+                        hi[k] = hi[k].min(base[k]);
+                    }
+                }
+                (lo, hi)
+            }
+            Shape::TaperedBox {
+                base,
+                axis,
+                size,
+                flat,
+                taper_deg,
+                length,
+            } => {
+                let [a, b] = Shape::far_size(size, flat, taper_deg, length);
+                let (a, b) = (a.max(size[0]) / 2.0, b.max(size[1]) / 2.0);
+                let z1 = base[2] + axis[2] * length;
+                (
+                    [base[0] - a, base[1] - b, base[2].min(z1)],
+                    [base[0] + a, base[1] + b, base[2].max(z1)],
+                )
             }
         }
     }
@@ -196,5 +319,41 @@ mod tests {
             radius: 2.0,
         };
         assert!(s.contains([0.0, 1.9, 0.0]) && !s.contains([1.5, 1.5, 0.0]));
+    }
+
+    #[test]
+    fn half_cylinder_and_tapered_box() {
+        let h = Shape::HalfCylinder {
+            base: [0.0; 3],
+            axis: [1.0, 0.0, 0.0],
+            radius: 1.0,
+            height: 4.0,
+            side: [0.0, 0.0, -1.0],
+        };
+        assert!(h.contains([2.0, 0.0, -0.9]) && !h.contains([2.0, 0.0, 0.1]));
+        assert!((h.volume() - std::f64::consts::PI * 2.0).abs() < 1e-12);
+        let (lo, hi) = h.bounds();
+        assert!((lo[2] + 1.0).abs() < 1e-12 && hi[2].abs() < 1e-12 && (hi[1] - 1.0).abs() < 1e-12);
+        assert!((h.shadow_z() - 8.0).abs() < 1e-12);
+        // 45 deg: 2 x 2 at the base, straight for 1, then 2 more along -Z to 6 x 6.
+        let t = Shape::TaperedBox {
+            base: [0.0; 3],
+            axis: [0.0, 0.0, -1.0],
+            size: [2.0, 2.0],
+            flat: 1.0,
+            taper_deg: 45.0,
+            length: 3.0,
+        };
+        assert!(t.contains([0.9, 0.9, -1.0]) && !t.contains([1.1, 0.0, -0.5]));
+        assert!(t.contains([2.9, 0.0, -3.0]) && !t.contains([0.0, 0.0, 0.1]));
+        let frustum = 2.0 * (4.0 + 36.0 + 12.0) / 3.0;
+        assert!(
+            (t.volume() - (4.0 + frustum)).abs() < 1e-9,
+            "{}",
+            t.volume()
+        );
+        assert!((t.shadow_z() - 36.0).abs() < 1e-9);
+        let (lo, hi) = t.bounds();
+        assert!((lo[0] + 3.0).abs() < 1e-9 && (lo[2] + 3.0).abs() < 1e-9 && hi[2].abs() < 1e-9);
     }
 }
