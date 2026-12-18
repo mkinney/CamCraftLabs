@@ -1,7 +1,8 @@
 //! The test parts (data/mold/parts, from tools/mold-parts/make_parts_plain.py) give the expected
 //! findings of data/mold/expected.json: each of the ten rules fires on its part, and the clean
 //! part gives none; checked for gravity casting (the cast-* entries, CamCraftLabs#235), the
-//! parts fire each of the ten CAST-* part rules.
+//! parts fire each of the ten CAST-* part rules. The dedicated CamCraftLabs#627 plate extends
+//! the coverage corpus with the blind-hole floor rule (provenance: our own fixture).
 
 mod common;
 
@@ -16,12 +17,25 @@ fn every_part_gives_its_expected_findings() {
 #[test]
 fn the_parts_fire_every_rule_of_the_table() {
     let exp = common::expected();
-    let fired: BTreeSet<String> = exp["parts"]
+    let mut fired: BTreeSet<String> = exp["parts"]
         .as_object()
         .expect("parts")
         .values()
         .flat_map(|p| p["rules"].as_object().expect("rules").keys().cloned())
         .collect();
+    let floor = mold::check_file(
+        &common::data("test-parts/floor_note.brep.json"),
+        &mold::Settings::default(),
+    )
+    .expect("dedicated floor fixture");
+    assert!(
+        floor
+            .report
+            .findings
+            .iter()
+            .any(|f| f.rule_id == "MOLD-HOLE-FLOOR")
+    );
+    fired.extend(floor.report.findings.iter().map(|f| f.rule_id.clone()));
     // The plastic part check (CamCraftLabs#232) and the casting part check (CamCraftLabs#235).
     let table: BTreeSet<String> = mold::hit::PART_RULES
         .iter()

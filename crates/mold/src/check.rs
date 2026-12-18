@@ -162,6 +162,19 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         hits.extend(bosses::joints(&rules, &field, &found, t)?);
         hits.extend(ribs::check(&rules, brep, &field, t)?);
     }
+    crate::hole_floors::check(
+        &rules,
+        brep,
+        &mesh,
+        &holes,
+        &crate::hole_floors::Context {
+            pull: s.pull,
+            nominal,
+            spacing: s.spacing,
+            material: &mat,
+        },
+        &mut hits,
+    )?;
     for h in hits.iter_mut().chain(hints.iter_mut()) {
         h.finding.location.file = Some(file.to_string());
     }

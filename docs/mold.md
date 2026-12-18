@@ -82,6 +82,7 @@ The rules, their texts, sources and limits are in `data/mold/rules.json`, the ru
 | `MOLD-STRIP` | As MOLD-UNDERCUT, with a per cent undercut under the material's strip limit, so the part can be pushed off | `strip_undercut` of the material |
 | `MOLD-SIDE-ACTION` | As MOLD-UNDERCUT, too deep to strip, and a side action of `--side-action` frees it: a ray from every held sample along the side action's direction leaves the part. Costed, not "cannot be made". The finding sizes an angle-pin slide: depth along the side action (the spread of the faces' corners), travel = depth + clearance, working pin length along the pin = travel / sin(pin angle), heel block 2 deg steeper | pin 20 deg (books: 15-25 deg), heel +2 deg, clearance 2 mm (our own choice) |
 | `MOLD-WALL` | The nominal wall is outside the material's wall range, or faces are thinner than its minimum | `wall` of the material |
+| `MOLD-HOLE-FLOOR` | Blind-hole floor along the pull, measured to the first material exit; marks the hole, floor and opposite faces | costly below 0.2 x diameter; note below nominal wall; below resin minimum is MOLD-WALL |
 | `MOLD-WALL-UNIFORM` | The wall steps from one thickness to another faster than the taper limit: the change happens within less than 3 x the change | taper 3 : 1 |
 | `MOLD-THICK` | A section is much thicker than the nominal wall (a sink and void risk) | wall above nominal / 0.6 (our own choice: the upper end of the Protolabs guide's neighbouring walls 40-60 %, research file section 2.1; not from the cited books) |
 | `MOLD-CORNER` | A sharp inside corner, or an inside radius below the limit; or the outside corner behind a rounded inside corner is too thick (CamCraftLabs#614): a ray from the middle of the inside rounding along the corner's bisector measures the section across the corner to the outside, which should be the inside radius plus the wall (Rosato p. 727, Fictiv p. 12, Bayer p. 21, Ticona TDM-1 p. 64). For a right corner of wall T, inside radius ri and outside radius ro the section is sqrt(2) (T + ri) - ri - (sqrt(2) - 1) ro, which is T when ro = ri + T; the issue's box (T 2, ri 1, square outside) measures 3.24 mm, 1.62 x T. Corners that share a wall are one finding. Left out: an outside edge that lies in the parting plane (it stays sharp for the shut-off), a rounding next to a rib side or a boss (a joint, not a corner between two walls), and a ray that leaves through no outside corner. A sharp inside corner is reported as before; Round corners rounds it and the outside corner behind it together | inside 0.5 x nominal wall, at least 0.8 mm; outside section at most 1.25 x T (our own choice: the cited pages give the radius, not a limit) |
@@ -99,6 +100,20 @@ After the findings, an injection check gives hints (CamCraftLabs#571): advice on
 | `MOLD-VENT` | The last place to fill | The place the fronts reach last, where the air is trapped |
 
 The fill estimate (`src/flow.rs`) is our approximation of Menges' flow-pattern method, not a flow simulation: the inside of the part as voxels (half the nominal wall, at most half the smallest hole radius, coarser so that there are at most about 80,000), filled from the gate along shortest paths with the speed scaled by the local thickness (twice the chamfer distance to the outside over the 26 neighbours; 0.25 to 4 times the speed in the nominal wall). A sharp inside corner reads as the thickest section, so on an open box the suggested gate is in a floor corner. Two neighbouring voxels are a meeting of fronts when they were filled from different gates, or when their flow directions (measured over 8 voxels of path) differ by more than 40 deg. Touching meetings are one weld line. When the fronts reach less than 90 % of the voxels (a wall thinner than the voxels, more than one body), a note says so and no weld line is given. The options `--gate X,Y,Z` (once per gate), `--cosmetic F1,F2` and `--load F1,F2` (MCP: `gates`, `cosmetic_faces`, `load_faces`) are checked when the command starts: a gate must lie on the part, a face must be one of the part's.
+
+The blind-hole floor check follows closing faces (including floor fillets) at either end of
+round holes along the pull. A counterbore shoulder is left to the smaller bore's floor.
+It samples the floor along the pull, reports the least measured thickness, and marks the
+opposite faces it meets. Side-action holes are outside this check. Curved floors and opposite
+surfaces use their triangle mesh; very small local features can fall between samples.
+The nominal-wall note is our choice, not a severity given by the guide. The original
+source lead in CamCraftLabs#627 was not read; the equivalent recommendation was checked in
+DSM's *Design Guide: Performance and Value with Engineering Plastics*, printed p. 18,
+figure 38. Try the generated PP example:
+
+```sh
+cargo run -p mold -- check data/mold/test-parts/floor_note.brep.json --material pp --format json
+```
 
 ### How the thickness is measured
 

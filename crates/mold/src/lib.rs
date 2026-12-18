@@ -41,6 +41,7 @@ pub mod gate_side;
 pub mod gate_weld;
 pub mod hints;
 pub mod hit;
+pub mod hole_floors;
 pub mod make;
 pub mod make_cavities;
 pub mod make_checks;
