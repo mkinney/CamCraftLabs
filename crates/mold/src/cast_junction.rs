@@ -11,12 +11,12 @@ use crate::cast::Feeder;
 use crate::corner_out::bisector;
 use crate::hit::{Hit, HitSpec, face_list, hit, p3};
 use crate::rules::Rules;
-use crate::section::{Arm, Section, square_to};
+use crate::section::{Arm, P, Section, square_to};
 use crate::topo::{cluster, is_concave, is_sharp, near, pair};
 use findings::{Confidence, Suggestion};
 use machinability::brep::Brep;
 use machinability::cyl::{self, CylGroup};
-use machinability::geom::{Mesh, V, add, dot, len, scale, sub, unit};
+use machinability::geom::{Mesh, V, add, cross, dot, len, scale, sub, unit};
 use std::collections::BTreeSet;
 
 const RULE: &str = "CAST-JUNCTION";
@@ -29,6 +29,8 @@ const REACH: f64 = 12.0;
 const STRAIGHT: f64 = -0.87;
 /// Cuts in the gap between two inside corners on one line, to see if the junction runs on there.
 const GAP_CUTS: usize = 7;
+/// Directions of a half turn in which a wall is looked for under a round riser (15 degrees apart).
+const TURNS: usize = 12;
 
 /// A place on a straight inside corner: a point of it, the way into the material, its direction
 /// and the two ends of the corner.
@@ -131,6 +133,22 @@ fn corners(brep: &Brep) -> Vec<Corner> {
     out
 }
 
+/// True when the metal runs on along the corner, through the whole circle, for at least the
+/// circle's diameter. At the short end of a rib it does not: the cut there runs along the rib, and
+/// the circle measures the rib's length and height, not its thickness.
+fn runs_on(mesh: &Mesh, s: &Section, (p, r): (P, f64), axis: V) -> bool {
+    let long = |q: P| {
+        let o = s.space(q);
+        let to = |d: V| mesh.hit(o, d).map_or(f64::INFINITY, |(t, _)| t);
+        to(axis) + to(scale(axis, -1.0)) >= 2.0 * r
+    };
+    long(p)
+        && (0..8).all(|k| {
+            let t = f64::from(k) * std::f64::consts::FRAC_PI_4;
+            long([p[0] + 0.7 * r * t.cos(), p[1] + 0.7 * r * t.sin()])
+        })
+}
+
 /// The junction behind an inside corner, if two or more walls meet there at an angle.
 fn spot(mesh: &Mesh, c: Corner, nominal: f64) -> Option<Spot> {
     let s = Section::cut(mesh, c.at, c.axis, REACH * nominal);
@@ -141,7 +159,7 @@ fn spot(mesh: &Mesh, c: Corner, nominal: f64) -> Option<Spot> {
         [a, b] => a.dir[0] * b.dir[0] + a.dir[1] * b.dir[1] < STRAIGHT,
         _ => false,
     };
-    if straight || arms.iter().any(|a| !a.wall.is_finite()) {
+    if straight || arms.iter().any(|a| !a.wall.is_finite()) || !runs_on(mesh, &s, (p, r), c.axis) {
         return None;
     }
     Some(Spot {
@@ -265,9 +283,32 @@ pub struct Contact {
     pub at: V,
     /// The unit direction from it into the part.
     pub into: V,
-    /// The unit direction across its smaller width, and that width in mm.
-    pub across: V,
+    /// The unit direction across its smaller width; None for a round one.
+    pub across: Option<V>,
+    /// The smaller width, or the diameter, in mm.
     pub width: f64,
+}
+
+/// True when the wall under a contact runs past it on both sides: across the smaller width, or for
+/// a round one in some direction square to `into` and in the two next to it. A wall is open that
+/// wide however it lies; the corners of a small pad are not.
+fn runs_past(c: &Contact, past: impl Fn(V) -> bool) -> bool {
+    let both = |d: V| past(d) && past(scale(d, -1.0));
+    if let Some(across) = c.across {
+        return both(across);
+    }
+    let k = (0..3)
+        .min_by(|i, j| c.into[*i].abs().total_cmp(&c.into[*j].abs()))
+        .unwrap_or(0);
+    let mut e = [0.0; 3];
+    e[k] = 1.0;
+    let u = unit(cross(c.into, e));
+    let v = cross(c.into, u);
+    let open: Vec<bool> = (0..TURNS)
+        .map(|i| std::f64::consts::PI * i as f64 / TURNS as f64)
+        .map(|t| both(add(scale(u, t.cos()), scale(v, t.sin()))))
+        .collect();
+    (0..TURNS).any(|i| (0..3).all(|j| open[(i + j) % TURNS]))
 }
 
 /// The junctions that the feed system makes: a riser or an ingate planted on a wall that runs
@@ -292,7 +333,7 @@ pub fn contacts(rules: &Rules, mesh: &Mesh, all: &[Contact]) -> Result<Vec<Hit>,
         } else {
             wall + c.width * c.width / (4.0 * wall)
         };
-        if circle <= ratio * wall + 1e-6 || !past(c.across) || !past(scale(c.across, -1.0)) {
+        if circle <= ratio * wall + 1e-6 || !runs_past(c, past) {
             continue;
         }
         out.push(hit(

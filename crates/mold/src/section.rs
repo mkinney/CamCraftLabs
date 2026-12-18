@@ -12,6 +12,9 @@ pub type P = [f64; 2];
 /// A wall reaches at least this many circle radii from the circle's centre (our own choice: past
 /// the fillets of the junction; a shorter stub is not a wall of it).
 const ARM_REACH: f64 = 2.5;
+/// A run of open directions whose width falls below this share of itself on the way out ends in an
+/// outside corner of the outline and is no wall (our own choice: a drafted wall keeps far more).
+const NARROWS: f64 = 0.5;
 /// Rays round the circle that look for the walls.
 const RAYS: usize = 120;
 /// Points a side of the search grid, and how often it closes in.
@@ -168,7 +171,9 @@ impl Section {
 
     /// The walls that leave the circle at `c` of radius `r`: the directions in which the inside
     /// is open for `ARM_REACH` radii, one wall for each run of them, with the wall's least
-    /// thickness past the circle. Empty when every direction is open (no wall, a block).
+    /// thickness past the circle. A run that narrows to an outside corner is left out: a block a
+    /// little shorter than the reach is open towards its corners only. Empty when every direction
+    /// is open (no wall, a block).
     pub fn arms(&self, c: P, r: f64) -> Vec<Arm> {
         let dir = |k: f64| {
             let t = (k + 0.37) * std::f64::consts::TAU / RAYS as f64;
@@ -189,11 +194,12 @@ impl Section {
             }
             if run > 0 {
                 let d = dir(k as f64 - (run as f64 + 1.0) / 2.0);
-                let wall = [0.6, 0.8, 0.98]
-                    .iter()
-                    .map(|f| self.across(along(c, d, f * ARM_REACH * r), d))
-                    .fold(f64::INFINITY, f64::min);
-                out.push(Arm { dir: d, wall });
+                let [near, mid, far] =
+                    [0.6, 0.8, 0.98].map(|f| self.across(along(c, d, f * ARM_REACH * r), d));
+                if far >= NARROWS * near {
+                    let wall = near.min(mid).min(far);
+                    out.push(Arm { dir: d, wall });
+                }
             }
             run = 0;
         }

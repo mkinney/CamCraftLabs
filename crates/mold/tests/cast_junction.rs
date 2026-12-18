@@ -13,7 +13,7 @@ use mold::cast::Feeder;
 use mold::cast_junction::{Contact, check, contacts};
 use mold::rules::rules;
 use mold::settings::Settings;
-use ribbed_plate::{add_moved, notched_rib, prism, ribs};
+use ribbed_plate::{add_moved, notched_rib, prism, ribs, turned};
 
 fn near(a: f64, b: f64) -> bool {
     (a - b).abs() < 0.02
@@ -217,6 +217,79 @@ fn a_notched_rib_is_two_junctions_and_a_crossed_rib_is_one() {
 }
 
 #[test]
+fn the_short_end_of_a_rib_is_no_junction_however_the_part_lies() {
+    // The inside edge at the rib's end is as long as the rib is thick. A cut square to it runs
+    // along the rib and shows a block as long as what is left of the rib, 16 high.
+    let lies = [(0.0, 0.0), (30.0, 0.0), (90.0, 0.0), (30.0, 40.0)];
+    for rib in [2.4, 4.0] {
+        for gap in [4.0, 10.0, 20.0, 30.0, 40.0, 44.0, 50.0] {
+            for (deg, tip) in lies {
+                let hits = junctions(&turned(&notched_rib(4.0, rib, gap), deg, tip));
+                for h in &hits {
+                    let what = &h.finding.what;
+                    let at = format!("rib {rib}, gap {gap}, turned {deg}/{tip}: {what}");
+                    assert!(what.contains("a T junction"), "{at}");
+                    assert!(near(circle(&h.finding), tee_circle(4.0, rib, 0.0)), "{at}");
+                }
+                // The two real ones of the thick rib stay.
+                if rib == 4.0 && (gap == 10.0 || gap == 44.0) {
+                    assert_eq!(hits.len(), 2, "gap {gap}, turned {deg}/{tip}");
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn a_block_at_the_end_of_a_plate_is_no_junction() {
+    // Long along the corner, so only the outline tells: some of these blocks are a little shorter
+    // than a wall has to be, and open towards their far corners only.
+    for long in [14.0, 18.0, 20.0, 22.0, 24.0, 25.0, 26.0] {
+        let block = [
+            ([-60.0, 0.0], 0.0),
+            ([long, 0.0], 0.0),
+            ([long, 16.0], 0.0),
+            ([0.0, 16.0], 0.0),
+            ([0.0, 4.0], 0.0),
+            ([-60.0, 4.0], 0.0),
+        ];
+        let hits = junctions(&prism(&block, 60.0));
+        let what: Vec<&String> = hits.iter().map(|h| &h.finding.what).collect();
+        assert!(what.is_empty(), "block {long}: {what:?}");
+    }
+}
+
+#[test]
+fn a_round_riser_on_a_strip_is_a_t_however_the_strip_lies() {
+    let r = rules().expect("rules");
+    // An 8 mm riser in the middle of a plate 4 thick, `wide` in X and `long` in Y.
+    let on = |wide: f64, long: f64, deg: f64| {
+        let w = wide / 2.0;
+        let q = [[-w, 0.0], [w, 0.0], [w, 4.0], [-w, 4.0]];
+        let mut part = prism(&q.map(|p| (p, 0.0)), long);
+        for v in part.faces.iter_mut().flat_map(|f| &mut f.vertices) {
+            v[1] += long / 2.0;
+        }
+        let c = Contact {
+            name: "riser",
+            at: [0.0, 0.0, 4.0],
+            into: [0.0, 0.0, -1.0],
+            across: None,
+            width: 8.0,
+        };
+        let mesh = Mesh::from_brep(&turned(&part, deg, 0.0));
+        contacts(&r, &mesh, &[c]).expect("contacts").len()
+    };
+    for deg in [0.0, 7.0, 30.0, 45.0, 90.0, 133.0] {
+        for wide in [8.0, 10.0, 12.0, 20.0, 60.0] {
+            assert_eq!(on(wide, 80.0, deg), 1, "strip {wide} wide at {deg}");
+        }
+        // It covers the pad: an extension of it, though the pad's corners stand out.
+        assert_eq!(on(9.0, 9.0, deg), 0, "pad at {deg}");
+    }
+}
+
+#[test]
 fn a_feed_piece_planted_on_a_wall_is_a_t_and_one_on_the_end_of_a_section_is_not() {
     let r = rules().expect("rules");
     let mesh = Mesh::from_brep(&tee(4.0, 4.0, 0.0));
@@ -225,7 +298,7 @@ fn a_feed_piece_planted_on_a_wall_is_a_t_and_one_on_the_end_of_a_section_is_not(
             name: "riser",
             at,
             into,
-            across,
+            across: Some(across),
             width,
         };
         contacts(&r, &mesh, &[c]).expect("contacts")

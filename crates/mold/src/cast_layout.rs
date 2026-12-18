@@ -234,18 +234,18 @@ pub fn contacts(risers: &[Riser], g: &Gates, (origin, k): (V, f64)) -> Vec<Conta
         name: "riser",
         at: back(*at),
         into: [0.0, 0.0, -1.0],
-        across: [1.0, 0.0, 0.0],
+        across: None,
         width: d / k,
     });
     let gates = g.ys.iter().zip(&g.ends).map(|(y, end)| Contact {
         name: "ingate",
         at: back([end - 0.5, *y, origin[2] + g.thick / 2.0]),
         into: [1.0, 0.0, 0.0],
-        across: if g.thick <= g.width {
+        across: Some(if g.thick <= g.width {
             [0.0, 0.0, 1.0]
         } else {
             [0.0, 1.0, 0.0]
-        },
+        }),
         width: g.thick.min(g.width) / k,
     });
     risers.chain(gates).collect()

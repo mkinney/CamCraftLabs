@@ -216,6 +216,28 @@ pub fn prism(corners: &[(P, f64)], length: f64) -> Brep {
     b.done()
 }
 
+/// The part turned by `deg` degrees about Z, and then by `tip` degrees about X.
+pub fn turned(part: &Brep, deg: f64, tip: f64) -> Brep {
+    let ((s, c), (st, ct)) = (deg.to_radians().sin_cos(), tip.to_radians().sin_cos());
+    let turn = |p: V| {
+        let q = [c * p[0] - s * p[1], s * p[0] + c * p[1], p[2]];
+        [q[0], ct * q[1] - st * q[2], st * q[1] + ct * q[2]]
+    };
+    let mut out = part.clone();
+    for f in &mut out.faces {
+        f.normal = turn(f.normal);
+        f.origin = f.origin.map(turn);
+        f.axis = f.axis.map(turn);
+        for v in &mut f.vertices {
+            *v = turn(*v);
+        }
+    }
+    for e in &mut out.edges {
+        (e.a, e.b, e.mid) = (turn(e.a), turn(e.b), turn(e.mid));
+    }
+    out
+}
+
 /// Adds a copy of `other`, moved by `by`, to `part` as a separate body.
 pub fn add_moved(part: &mut Brep, other: &Brep, by: V) {
     let n = part.faces.len();

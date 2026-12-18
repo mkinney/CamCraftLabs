@@ -23,6 +23,16 @@ remove the question and the entry in `crates/mold/tests/sources.rs`.
 side, or when the circle fits all the way through the gap between them, as it does where another
 wall crosses. A rib with a notch, and separate junctions in line, are separate findings.
 
+**What does not count as a junction.** The metal has to run on along the corner, through the whole
+circle, for at least the circle's diameter. At the short end of a rib it does not: the cut there
+runs along the rib and would measure its length. A direction that is open only towards an outside
+corner of the outline, so that its width halves on the way out, is no wall. Both limits are our own
+choice and can hide a junction whose corner is shorter than its circle.
+
+**Risers.** A riser is round, so the wall may run past it in any direction, not along X only. It has
+to be open on both sides in three directions next to each other, 15 degrees apart, so the corners of
+a small pad under the riser do not count.
+
 **One example of the issue does not hold.** The issue asks for no finding on staggered ribs with
 R2 on a 4 mm wall. A larger fillet leaves room for a larger circle, so with ribs as thick as the
 wall that T gives 1.5 x, more than the 1.31 x of the R0.5 T that the issue wants reported. No limit
