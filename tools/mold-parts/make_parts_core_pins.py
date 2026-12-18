@@ -93,7 +93,48 @@ def pin_through_ok():
     return block_hole(10.0, 24.0, 8.0, 24.0)
 
 
+def block_counterbore(a, h, big, small, zc, zb):
+    """A block 2a x 2a x h with a blind hole from the top: a counterbore of diameter `big` down
+    to z = zc, then a bore of diameter `small` down to a flat floor at z = zb. The step at zc is
+    an annulus, not a disc, so no face of it is a hole's floor of the hole's own size."""
+    s = p4.Part()
+    r_big, r_small, c = big / 2.0, small / 2.0, (0.0, 0.0)
+
+    def arc(r, t0, t1, z, fw):
+        return ("arc", (c, r, t0, t1, z), fw)
+
+    s.plane(UP, [[0.0, -a, h], [0.0, -r_big, h], arc(r_big, 90.0, 270.0, h, False),
+                 [0.0, r_big, h], [0.0, a, h], [-a, a, h], [-a, -a, h]])
+    s.plane(UP, [[0.0, a, h], [0.0, r_big, h], arc(r_big, -90.0, 90.0, h, False),
+                 [0.0, -r_big, h], [0.0, -a, h], [a, -a, h], [a, a, h]])
+    # the step: two half annuli, facing up
+    s.plane(UP, [arc(r_big, 90.0, 270.0, zc, True), arc(r_small, 90.0, 270.0, zc, False)])
+    s.plane(UP, [arc(r_big, -90.0, 90.0, zc, True), arc(r_small, -90.0, 90.0, zc, False)])
+    flat(s, DOWN, [[-a, -a, 0.0], [a, -a, 0.0], [a, a, 0.0], [-a, a, 0.0]])
+    s.plane(UP, [arc(r_small, -90.0, 90.0, zb, True), arc(r_small, 90.0, 270.0, zb, True)])
+    for y, n in ((a, PY), (-a, NY)):
+        flat(s, n, [[-a, y, 0.0], [a, y, 0.0], [a, y, h], [0.0, y, h], [-a, y, h]])
+    for x, n in ((a, PX), (-a, NX)):
+        flat(s, n, [[x, -a, 0.0], [x, a, 0.0], [x, a, h], [x, -a, h]])
+    p4.Z0, p4.Z1 = zc, h
+    s.cylinder(c, r_big, 90.0, 270.0, True)
+    s.cylinder(c, r_big, -90.0, 90.0, True)
+    p4.Z0, p4.Z1 = zb, zc
+    s.cylinder(c, r_small, 90.0, 270.0, True)
+    s.cylinder(c, r_small, -90.0, 90.0, True)
+    volume = (4 * a * a * h - math.pi * r_big ** 2 * (h - zc)
+              - math.pi * r_small ** 2 * (zc - zb))
+    return s, volume
+
+
+def pin_blind_counterbore():
+    """A blind counterbored hole: D14 x 50 down to a step, then D6 x 10 to the floor. The step
+    is an annulus: the D14 bore (3.6 x) is blind and over 3 x; the D6 bore (1.7 x) passes."""
+    return block_counterbore(12.0, 62.0, 14.0, 6.0, 12.0, 2.0)
+
+
 PARTS = (("pin_blind_deep", pin_blind_deep), ("pin_blind_short", pin_blind_short),
+         ("pin_blind_counterbore", pin_blind_counterbore),
          ("pin_blind_large", pin_blind_large), ("pin_through_thin", pin_through_thin),
          ("pin_through_ok", pin_through_ok))
 

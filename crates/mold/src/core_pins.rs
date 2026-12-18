@@ -134,6 +134,106 @@ mod tests {
     }
 
     #[test]
+    fn the_diameter_of_12_7_mm_takes_the_large_limits() {
+        // "12.7 mm or more" (d == small_dia) is large; just under it is small.
+        assert_eq!(judge(&LIM, 12.7, 3.5, true), Some((Severity::Costly, 3.0)));
+        assert_eq!(judge(&LIM, 12.7, 2.5, true), None);
+        assert_eq!(judge(&LIM, 12.69, 2.5, true), Some((Severity::Costly, 2.0)));
+        assert_eq!(judge(&LIM, 12.7, 5.0, false), None);
+        assert_eq!(judge(&LIM, 12.69, 5.0, false), Some((Severity::Note, 4.0)));
+    }
+
+    fn face(id: usize, kind: &str, normal: V, vertices: Vec<V>) -> machinability::brep::Face {
+        machinability::brep::Face {
+            id,
+            kind: kind.into(),
+            area: 1.0,
+            normal,
+            origin: None,
+            axis: None,
+            radius: None,
+            concave: None,
+            vertices,
+            triangles: Vec::new(),
+        }
+    }
+
+    fn edge(faces: Vec<usize>, mid: V) -> machinability::brep::Edge {
+        machinability::brep::Edge {
+            faces,
+            line: false,
+            a: mid,
+            b: mid,
+            mid,
+        }
+    }
+
+    /// A D4 hole along +Z from z = 0 (the floor) to z = 12 (the mouth), as one wall face (id 0).
+    /// The floor is a torus fillet of 0.5 mm (id 2) and a flat disc of D3 (id 3); the mouth is
+    /// the top (id 1). `through` replaces the floor with a bottom face that opens outward.
+    fn filleted_hole(through: bool) -> (Brep, CylGroup) {
+        let mut wall = face(
+            0,
+            "cylinder",
+            [-1.0, 0.0, 0.0],
+            vec![[2.0, 0.0, 0.0], [2.0, 0.0, 12.0]],
+        );
+        wall.axis = Some([0.0, 0.0, 1.0]);
+        wall.origin = Some([0.0, 0.0, 0.0]);
+        wall.radius = Some(2.0);
+        wall.concave = Some(true);
+        wall.area = 2.0 * std::f64::consts::PI * 12.0;
+        let top = face(
+            1,
+            "plane",
+            [0.0, 0.0, 1.0],
+            vec![[2.0, 0.0, 12.0], [9.0, 0.0, 12.0]],
+        );
+        let mut faces = vec![wall, top];
+        let mut edges = vec![edge(vec![0, 1], [-2.0, 0.0, 12.0])];
+        if through {
+            faces.push(face(
+                2,
+                "plane",
+                [0.0, 0.0, -1.0],
+                vec![[2.0, 0.0, 0.0], [9.0, 0.0, 0.0]],
+            ));
+        } else {
+            faces.push(face(
+                2,
+                "torus",
+                [0.0, 0.0, 1.0],
+                vec![[2.0, 0.0, 0.5], [1.5, 0.0, 0.0]],
+            ));
+            faces.push(face(
+                3,
+                "plane",
+                [0.0, 0.0, 1.0],
+                vec![[1.5, 0.0, 0.0], [0.0, 0.0, 0.0]],
+            ));
+        }
+        edges.push(edge(vec![0, 2], [-2.0, 0.0, 0.0]));
+        let brep = Brep {
+            volume: 1.0,
+            faces,
+            edges,
+        };
+        let g = machinability::cyl::groups(&brep).remove(0);
+        (brep, g)
+    }
+
+    #[test]
+    fn a_hole_with_a_filleted_floor_is_blind_and_a_through_hole_is_not() {
+        // The issue's D4 x 12 with a 0.5 mm fillet: the flat part is 44 % short of the disc and
+        // the fillet is not a plane or a cone. It must still read as blind (limit 2 x, 3 x deep).
+        let (brep, g) = filleted_hole(false);
+        assert!((g.depth - 12.0).abs() < 1e-9, "{}", g.depth);
+        assert!(machinability::holes::is_blind(&brep, &g));
+        let (brep, g) = filleted_hole(true);
+        assert!(!machinability::holes::is_blind(&brep, &g));
+    }
+
+    #[test]
     fn a_small_through_hole_between_four_and_six_is_a_note_and_a_large_one_passes() {
         assert_eq!(judge(&LIM, 5.0, 5.0, false), Some((Severity::Note, 4.0)));
         assert_eq!(judge(&LIM, 13.0, 5.0, false), None);

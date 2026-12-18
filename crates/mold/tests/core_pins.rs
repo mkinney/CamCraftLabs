@@ -80,6 +80,21 @@ fn a_through_hole_d3_x_24_is_over_six_times_its_diameter() {
 }
 
 #[test]
+fn a_counterbored_blind_hole_is_blind_for_its_deep_bore() {
+    // D14 x 50 above a step, D6 x 10 below it. The step is an annulus, not a floor of the
+    // D14 disc; the hole is still closed at the bottom, so the D14 bore is blind (3 x limit).
+    let c = check("pin_blind_counterbore");
+    let p = pins(&c);
+    assert_eq!(p.len(), 1, "{}", listing(&c));
+    assert_eq!(p[0].severity, Severity::Costly);
+    assert!(
+        p[0].what.contains("blind hole D14.00 x 50.0"),
+        "{}",
+        p[0].what
+    );
+}
+
+#[test]
 fn a_through_hole_d8_x_24_passes() {
     let c = check("pin_through_ok");
     assert!(pins(&c).is_empty(), "{}", listing(&c));

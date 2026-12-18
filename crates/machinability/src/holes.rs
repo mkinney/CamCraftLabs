@@ -3,7 +3,7 @@
 
 use crate::brep::Brep;
 use crate::cyl::{self, CylGroup};
-use crate::geom::{Mesh, dot};
+use crate::geom::{Mesh, dot, len, scale, sub};
 use crate::rules::{Hit, HitSpec, Rules, THROUGH_HOLE, hit, hit_with, p3};
 use crate::settings::Settings;
 use crate::through;
@@ -45,12 +45,59 @@ struct Ends {
     slanted: Option<(usize, f64)>,
 }
 
-/// True when the hole has a floor: a flat bottom the size of its disc, or a drill-point cone
-/// that meets only the hole (CamCraftLabs#610: the mold core-pin check tells a blind core from
-/// one held at both ends). A hole whose floor is part of a larger face reads as not blind.
+/// True when the hole is blind: it is not through (CamCraftLabs#610: the mold core-pin check
+/// tells a blind core from one held at both ends). Every hole that is not proved through is
+/// read as blind, the stricter reading.
 pub fn is_blind(brep: &Brep, g: &CylGroup) -> bool {
-    let e = ends(brep, g);
-    e.flat_bottom || e.cone_bottom
+    !is_through(brep, g)
+}
+
+/// True only when both ends of the hole open onto the outside: at each end, every face that
+/// meets the hole wall faces away from the hole (a plane whose normal points out of the hole,
+/// or a face that reaches past the wall radius, such as a countersink). A flat or drill-point
+/// floor, a filleted or ball floor, or the step of a counterbore closes an end.
+pub fn is_through(brep: &Brep, g: &CylGroup) -> bool {
+    // [low end, high end]: (a face opens it, a face closes it)
+    let mut end = [(false, false); 2];
+    let slack = 1e-3 * (1.0 + g.depth);
+    for e in &brep.edges {
+        let [a, b] = match e.faces.as_slice() {
+            [a, b] => [*a, *b],
+            _ => continue,
+        };
+        let other = match (g.faces.contains(&a), g.faces.contains(&b)) {
+            (true, false) => b,
+            (false, true) => a,
+            _ => continue,
+        };
+        let Some(f) = brep.faces.get(other) else {
+            continue;
+        };
+        let s = dot(sub(e.mid, g.centre), g.axis);
+        if (g.depth / 2.0 - s.abs()).abs() > slack {
+            continue; // not at an end of the hole (a cross hole, a seam)
+        }
+        let out = if s > 0.0 { g.axis } else { scale(g.axis, -1.0) };
+        let opens = match f.kind.as_str() {
+            "plane" => {
+                if dot(f.normal, g.axis).abs() < 0.05 {
+                    continue;
+                }
+                dot(f.normal, out) > 0.0
+            }
+            _ => f.vertices.iter().any(|v| {
+                let d = sub(*v, g.centre);
+                len(sub(d, scale(g.axis, dot(d, g.axis)))) > g.radius + slack
+            }),
+        };
+        let i = usize::from(s > 0.0);
+        if opens {
+            end[i].0 = true;
+        } else {
+            end[i].1 = true;
+        }
+    }
+    end.iter().all(|&(opens, closes)| opens && !closes)
 }
 
 fn ends(brep: &Brep, g: &CylGroup) -> Ends {
