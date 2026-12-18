@@ -1,0 +1,233 @@
+# provenance: shop-term glossary (CamCraftLabs#593), book pass for de: native terms read in technical dictionaries, native shop books, machine manuals and the EU Machinery Regulation (ids in book-sources.tsv) for the shop sense; one native term and a page per row, no book text copied.
+rank	term	meaning	language	native_term	source	confidence	note
+1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	de	Werkzeug	WFT-3-2004 p. 26	high	confirms catalog; dictionary entry 1.0.81
+1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	de	Werkzeug	DE-RATTAT-2020 PDF p. 26	medium	confirms catalog
+2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	de	Planfräsen	WFT-2-2004 p. 170	medium	sense: CAM facing; dictionary pairs it with slab milling
+2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	de	Planfräsen	DE-RATTAT-2020 PDF p. 31	medium	sense: CAM operation
+2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	de	Fläche	DE-JUNK-2022 p. 100	medium	sense: CAD face; confirms catalog
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	de	Aufspannung	DE-RATTAT-2020 PDF p. 253	medium	differs from catalog: Einrichtung
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	de	Aufspannung	DE-FRITZ-2018 p. 260	medium	second book agrees
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	de	Rüsten	WFT-3-2004 p. 116	high	also: Einrichten (syn. in same entry); sense: preparing the machine, not the clamping itself
+4	stock	the raw block, bar or plate that the part is cut from	de	Rohteil	DPE-I-2019 p. 392	high	confirms catalog; differs from termbase: Material; listed as syn. of Ausgangsform
+4	stock	the raw block, bar or plate that the part is cut from	de	Rohteil	DE-FRITZ-2018 p. 2	medium	confirms catalog
+5	body	one solid or surface object in a design (also the body of a tool holder)	de	Volumenkörper	DE-JUNK-2022 p. 35	medium	CAD solid body; differs from catalog: Körper
+6	post	the post-processor: turns toolpaths into G-code for one machine and control	de	Postprozessor	DE-KIEF-2013 p. 187	medium	machine-specific post-processor
+8	pass	one trip of the tool over the area at one depth or offset (also: to pass through)	de	Durchgang	DE-RATTAT-2020 PDF p. 42	medium	material removed in one pass
+9	fixture	custom device that locates and clamps the work	de	Spannvorrichtung	DPE-I-2019 p. 11	high	near termbase: Vorrichtung
+9	fixture	custom device that locates and clamps the work	de	Spannvorrichtung	DE-RATTAT-2020 PDF p. 29	medium	
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	de	Werkzeugkorrektur	WFT-3-2004 p. 112	high	sense: tool offset; differs from catalog: Versatz
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	de	Nullpunktverschiebung	DE-KIEF-2013 p. 66	medium	sense: work offset
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	de	Nullpunktverschiebung	HAAS-DE-MILL-2023 p. 35	medium	sense: work offset; Werkzeugkorrektur on same page
+11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	de	Schlichten	DE-RATTAT-2020 PDF p. 44	medium	also: Schlichtfräser for finishing cutter (DPE-II-2020 p. 187)
+11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	de	Schlichten	DE-RATTAT-2020 PDF p. 395	medium	
+12	link	CAM: non-cutting connection move between passes (also UI: hyperlink, file link)	de	Leerweg	DE-SCHOENHERR-2002 p. 422	low	non-cutting travel; CAM link-move sense not certain
+13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	de	Passung	DE-JUNK-2022 p. 146	medium	confirms termbase; confirms catalog
+13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	de	Passung	DE-FRITZ-2018 p. 196	medium	confirms termbase
+14	tab	CAM: small bridge of material left so a cut part stays attached (also UI: a page tab)	de	Steg	DE-RATTAT-2020 PDF p. 415	medium	small bridges holding the part; sense: CAM tab
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	de	technische Zeichnung	DE-JUNK-2022 p. 132	medium	confirms termbase; confirms catalog
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	de	Zeichnung, technische	WFT-3-2004 p. 228	high	index entry; confirms termbase
+16	feed	the speed at which the tool moves through the material while cutting	de	Vorschub	DPE-II-2020 p. 35	high	confirms termbase
+16	feed	the speed at which the tool moves through the material while cutting	de	Vorschub	DE-RATTAT-2020 PDF p. 33	medium	confirms termbase
+18	insert	tooling: replaceable carbide cutting tip; also insert a component or point	de	Wendeschneidplatte	DPE-II-2020 p. 106	high	indexable insert; differs from termbase: Schneidplatte (broader)
+18	insert	tooling: replaceable carbide cutting tip; also insert a component or point	de	Wendeschneidplatte	DE-RATTAT-2020 PDF p. 229	medium	
+19	joint	relation that places components and allows motion between them; also a weld joint	de	Gelenk	DE-KIEF-2013 p. 352	medium	sense: robot/mechanism joint; confirms termbase; confirms catalog
+20	round	convex fillet on an outside edge; also round (circular) as an adjective	de	Rundung	DE-RATTAT-2020 PDF p. 389	medium	CAD rounding of edges; confirms catalog
+21	control	the CNC control unit of the machine (also UI: a control widget)	de	CNC-Steuerung	WFT-2-2004 p. 64	high	
+21	control	the CNC control unit of the machine (also UI: a control widget)	de	CNC-Steuerung	DE-RATTAT-2020 PDF p. 63	medium	
+22	orbit	view: turn the camera around the model; EDM: sideways orbiting of the electrode	de	orbital	DE-FOERSTER-2018 p. 89	low	sense: EDM orbiting motion; also: planetär
+23	reach	usable length of a necked tool; also how far a tool or axis can get	de	Auskraglänge	DE-KIEF-2013 p. 410	low	overhang length; usable-length sense not certain
+24	floor	flat bottom of a pocket or step	de	Bodenfläche	DE-JUNK-2022 p. 100	medium	CAD floor face
+25	jaw	gripping part of a vise or chuck	de	Spannbacke	DE-DIETRICH-2020 p. 84	medium	near termbase: Backe
+25	jaw	gripping part of a vise or chuck	de	Spannbacke	DE-FRITZ-2018 p. 188	medium	near termbase: Backe
+26	clearance	safe height or gap for rapid moves above the work and clamps	de	Sicherheitsabstand	DE-RATTAT-2020 PDF p. 216	medium	
+26	clearance	safe height or gap for rapid moves above the work and clamps	de	Sicherheitsabstand	DE-SCHOENHERR-2002 p. 211	medium	second book agrees
+27	bar	turning: long round or hex stock fed through a lathe (also UI: toolbar)	de	Stange	WFT-2-2004 p. 100	high	entry Drehen von der Stange; confirms termbase; differs from catalog: Rundstab
+27	bar	turning: long round or hex stock fed through a lathe (also UI: toolbar)	de	Stangenmaterial	DE-KIEF-2013 p. 190	medium	
+28	wire	the thin electrode wire of a wire EDM machine	de	Drahtelektrode	WFT-2-2004 p. 338	high	near termbase: Draht
+29	block	one line of an NC program; also a jaw block, title block or solid block	de	NC-Satz	DE-KIEF-2013 p. 114	medium	also: Satznummer (DE-KIEF-2013 p. 445)
+30	construction	helper geometry not used to build the part (construction line, plane, axis)	de	Hilfslinie	DE-LABISCH-2014 p. 16	medium	sense: construction (helper) geometry; differs from catalog: Konstruktion
+30	construction	helper geometry not used to build the part (construction line, plane, axis)	de	Hilfslinie	DE-KURZ-2017 p. 103	medium	
+31	pitch	distance between neighbouring thread crests or teeth	de	Gewindesteigung	DE-RATTAT-2020 PDF p. 35	medium	sense: thread pitch; differs from termbase: Teilung; confirms catalog: Steigung
+31	pitch	distance between neighbouring thread crests or teeth	de	Gewindesteigung	DE-FRITZ-2018 p. 146	medium	
+31	pitch	distance between neighbouring thread crests or teeth	de	Gewindesteigung	DE-KIEF-2013 p. 445	medium	
+32	table	machine table the work is mounted on (also a data table or plasma table)	de	Maschinentisch	DE-RATTAT-2020 PDF p. 22	medium	confirms termbase
+33	nose	tip of a turning insert or of a ball/bull cutter	de	Schneidenecke	WFT-2-2004 p. 8	high	tool corner/nose
+33	nose	tip of a turning insert or of a ball/bull cutter	de	Schneidenecke	DE-FRITZ-2018 p. 241	medium	
+35	draft	small taper given to walls so a moulded or cast part releases from the mould	de	Formschräge	DE-HOISCHEN-2014 p. 354	medium	confirms termbase; confirms catalog
+35	draft	small taper given to walls so a moulded or cast part releases from the mould	de	Formschräge	DE-FRITZ-2018 p. 534	medium	confirms termbase
+36	lead	lead-in or lead-out move; in threading, axial advance per revolution	de	Anfahrweg	DE-SCHOENHERR-2002 p. 133	medium	sense: lead-in move
+37	work offset	stored zero point of the work on the machine (G54 and others)	de	Werkstücknullpunkt	DE-RATTAT-2020 PDF p. 202	medium	
+37	work offset	stored zero point of the work on the machine (G54 and others)	de	Werkstücknullpunkt	HAAS-DE-MILL-2023 p. 47	high	with G54; agrees with Rattat
+37	work offset	stored zero point of the work on the machine (G54 and others)	de	Werkstückversatz	HAAS-DE-MILL-2023 p. 81	medium	also: Werkstückversätze (stored values)
+38	turning	lathe work, where the part spins and a fixed tool cuts it	de	Drehen	WFT-2-2004 p. 94	high	confirms termbase
+38	turning	lathe work, where the part spins and a fixed tool cuts it	de	Drehbearbeitung	DE-KIEF-2013 p. 98	medium	
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	de	Aufbohren	WFT-2-2004 p. 112	high	sense: enlarging a hole; differs from termbase: Bohrung (the hole)
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	de	Bohrung	DE-FRITZ-2018 p. 272	medium	sense: the hole; confirms termbase; confirms catalog
+40	tabs	CAM: small bridges left to hold cut-out parts in place (also UI: page tabs)	de	Stege	DE-RATTAT-2020 PDF p. 415	medium	sense: CAM tabs
+41	index	to rotate the work to a fixed angle	de	Teilen	DPE-II-2020 p. 195	medium	entry indexing method = Teilverfahren; also: Teilkopf (WFT-2-2004 p. 206)
+42	rest	material left by an earlier tool (as in rest machining)	de	Restmaterial	DE-SCHOENHERR-2002 p. 299	medium	
+43	travel	how far an axis can move	de	Verfahrweg	DE-KIEF-2013 p. 58	medium	
+43	travel	how far an axis can move	de	Verfahrweg	HAAS-DE-MILL-2023 p. 95	high	agrees with Kief
+44	pocket	closed recess cut down into a face; also the operation that clears it	de	Tasche	DE-RATTAT-2020 PDF p. 204	medium	confirms catalog
+44	pocket	closed recess cut down into a face; also the operation that clears it	de	Tasche	DE-KIEF-2013 p. 494	high	with Inseln; agrees with Rattat; confirms catalog
+46	spline	smooth curve through control points; also a toothed shaft	de	Spline	DE-JUNK-2022 p. 136	medium	confirms catalog
+46	spline	smooth curve through control points; also a toothed shaft	de	Spline	DE-KIEF-2013 p. 26	high	agrees with Junk
+47	taper	conical shape or spindle/holder cone; in wire EDM, the tilt of the wire	de	Kegel	WFT-2-2004 p. 208	high	entry Steilkegel (steep-angle taper); confirms termbase; differs from catalog: Verjüngung
+47	taper	conical shape or spindle/holder cone; in wire EDM, the tilt of the wire	de	Steilkegel	DE-KIEF-2013 p. 382	medium	
+47	taper	conical shape or spindle/holder cone; in wire EDM, the tilt of the wire	de	Konischschneiden	WFT-2-2004 p. 322	high	sense: wire EDM taper cutting
+48	rapid	fastest non-cutting move (G0)	de	Eilgang	WFT-2-2004 p. 66	high	
+48	rapid	fastest non-cutting move (G0)	de	Eilgang	DE-KIEF-2013 p. 57	medium	
+49	flute	helical groove on a cutter that forms a cutting edge and carries chips out	de	Spannut	DE-RATTAT-2020 PDF p. 241	medium	differs from termbase: Bohrernut (drill only)
+49	flute	helical groove on a cutter that forms a cutting edge and carries chips out	de	Nut	WFT-2-2004 p. 128	high	drill flute entry
+51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	de	Zapfen	DE-JUNK-2022 p. 71	medium	differs from catalog: Ansatz
+52	home	machine reference position	de	Referenzpunkt	WFT-3-2004 p. 92	high	differs from termbase: Ausgangsposition
+52	home	machine reference position	de	Referenzpunkt	DE-KIEF-2013 p. 453	medium	
+52	home	machine reference position	de	Maschinennullpunkt	HAAS-DE-MILL-2023 p. 37	medium	return all axes home
+53	mate	constraint between two parts in an assembly	de	Verknüpfung	DE-JUNK-2022 p. 104	medium	assembly mate in Onshape; differs from catalog: Passend
+54	burn	in EDM, one spark erosion operation; in plasma, the cutting arc	de	Funkenerosion	WFT-2-2004 p. 318	low	process name; one burn = one erosion operation, sense not exact
+55	flank	side surface of a cutting edge or tooth	de	Freifläche	DPE-II-2020 p. 37	high	confirms termbase; differs from catalog: Flanke
+55	flank	side surface of a cutting edge or tooth	de	Freifläche	DE-FRITZ-2018 p. 243	medium	confirms termbase
+56	rough	the roughing (bulk removal) stage or operation	de	Schruppen	DE-RATTAT-2020 PDF p. 44	medium	also: Schruppzahn (DPE-II-2020 p. 168)
+56	rough	the roughing (bulk removal) stage or operation	de	Schruppen	DE-RATTAT-2020 PDF p. 420	medium	
+57	shell	feature that hollows a solid, leaving walls of a set thickness	de	Aushöhlen	DE-JUNK-2022 p. 46	medium	CAD shell feature; differs from catalog: Wandung
+58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	de	Flansch	DE-JUNK-2022 p. 161	medium	sheet metal flange; confirms termbase; confirms catalog
+58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	de	Flansch	DE-FRITZ-2018 p. 9	medium	confirms termbase
+59	jaws	the gripping parts of a vise or chuck	de	Spannbacken	DE-FRITZ-2018 p. 188	medium	near termbase: Klemmbacke
+59	jaws	the gripping parts of a vise or chuck	de	Spannbacke	DE-DIETRICH-2020 p. 84	medium	
+60	chip	piece of material removed by the cutting edge	de	Span	DPE-II-2020 p. 12	high	entry chip breaker = Spanleitstufe; confirms termbase
+60	chip	piece of material removed by the cutting edge	de	Späne	DE-RATTAT-2020 PDF p. 34	medium	confirms termbase
+61	blank	pre-cut piece of stock ready for machining	de	Rohling	DPE-I-2019 p. 392	high	differs from catalog: Zuschnitt
+61	blank	pre-cut piece of stock ready for machining	de	Rohling	DE-RATTAT-2020 PDF p. 316	medium	
+62	air	tool moving at feed in empty space	de	Luftschnitt	DE-DIETRICH-2020 p. 446	medium	
+62	air	tool moving at feed in empty space	de	Luftschnitt	DE-BRECHER-2017 p. 587	medium	second book agrees
+63	cusp	ridge height left between passes	de	Rautiefe	DE-SCHOENHERR-2002 p. 299	low	ridge depth set by line spacing in ball milling; also: theoretische Rautiefe (DE-FRITZ-2018 p. 268)
+64	true	running without wobble; to make concentric	de	Rundlauf	ROUTLEDGE-EN-DE-2004 PDF p. 3687	high	entry true running
+64	true	running without wobble; to make concentric	de	Rundlauf	DE-RATTAT-2020 PDF p. 33	medium	
+65	facing	cutting a flat surface across the end or top of the work	de	Plandrehen	WFT-2-2004 p. 96	high	syn. facing
+65	facing	cutting a flat surface across the end or top of the work	de	Plandrehen	DE-FRITZ-2018 p. 266	medium	
+66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	de	Verrundung	DE-JUNK-2022 p. 70	medium	near catalog: Verrunden
+67	ramp	sloped entry move that lets the tool reach depth gradually	de	Rampe	DE-RATTAT-2020 PDF p. 278	medium	sideways ramped plunge
+68	datum	reference feature or point that dimensions are measured from	de	Bezugselement	DE-HOISCHEN-2014 p. 186	medium	differs from termbase: Bezugslinie; near catalog: Bezug
+68	datum	reference feature or point that dimensions are measured from	de	Bezugsfläche	DE-HOISCHEN-2014 p. 188	medium	
+69	gauge	measuring tool or fixed size check	de	Lehre	DE-FACHKUNDE-2014 p. 15	medium	confirms termbase
+70	land	narrow flat behind a cutting edge	de	Fase	WFT-2-2004 p. 130	high	land/margin of a drill (Führungsfase)
+71	lead-in	approach move that brings the tool onto the cut smoothly	de	Anfahrweg	DE-SCHOENHERR-2002 p. 133	medium	approach path before the cut
+71	lead-in	approach move that brings the tool onto the cut smoothly	de	Anfahrweg	DE-DIETRICH-2020 p. 101	medium	second book agrees
+72	tap	tool that cuts an internal thread in a drilled hole	de	Gewindebohrer	WFT-2-2004 p. 124	high	confirms catalog
+72	tap	tool that cuts an internal thread in a drilled hole	de	Gewindebohrer	DE-FRITZ-2018 p. 372	medium	confirms catalog
+73	allowance	material left on a surface for a later operation	de	Aufmaß	WFT-2-2004 p. 18	high	stock allowance; confirms termbase
+73	allowance	material left on a surface for a later operation	de	Aufmaß	DE-FRITZ-2018 p. 51	medium	confirms termbase
+74	finishing	final cutting to size with a light cut	de	Schlichtbearbeitung	DE-DIETRICH-2020 p. 185	medium	differs from termbase: Fertigbearbeitung
+74	finishing	final cutting to size with a light cut	de	Schlichtbearbeitung	DE-FRITZ-2018 p. 305	medium	
+75	scallop	ridge left between neighbouring ball-end passes	de	Rautiefe	DE-SCHOENHERR-2002 p. 299	low	ball-end milling ridge; sense close, not a set term
+76	chuck	rotating jawed clamp on a lathe spindle (or drill) that grips the work or tool	de	Spannfutter	WFT-3-2004 p. 114	high	near termbase: Futter
+76	chuck	rotating jawed clamp on a lathe spindle (or drill) that grips the work or tool	de	Spannfutter	DE-KIEF-2013 p. 99	medium	
+77	nest	arrange parts on a sheet to save material	de	verschachteln	DE-KIEF-2013 p. 252	medium	parts nested on the sheet
+79	relief	clearance behind a cutting edge; also a recess	de	Hinterschliff	WFT-2-2004 p. 134	high	confirms termbase; differs from catalog: Freistellung
+79	relief	clearance behind a cutting edge; also a recess	de	Freiwinkel	WFT-2-2004 p. 16	high	sense: clearance angle
+79	relief	clearance behind a cutting edge; also a recess	de	Freiwinkel	DE-RATTAT-2020 PDF p. 40	medium	
+80	stepover	sideways distance between neighbouring passes	de	seitliche Zustellung	DE-RATTAT-2020 PDF p. 204	medium	given with English Tool overlap in the software
+80	stepover	sideways distance between neighbouring passes	de	Arbeitseingriff	DPE-II-2020 p. 92	high	width of cut ae, radial engagement
+80	stepover	sideways distance between neighbouring passes	de	Zeilenabstand	DE-SCHOENHERR-2002 p. 299	medium	sense: line spacing in 3D milling
+81	chip load	material thickness removed by each tooth per revolution	de	Zahnvorschub	DPE-II-2020 p. 35	high	feed per tooth fz
+81	chip load	material thickness removed by each tooth per revolution	de	Zahnvorschub	DE-RATTAT-2020 PDF p. 233	medium	
+82	wear	small correction entered on the control for tool wear	de	Verschleiß	WFT-2-2004 p. 80	high	entry Werkzeugverschleißkompensation; confirms termbase
+82	wear	small correction entered on the control for tool wear	de	Verschleiß	DE-RATTAT-2020 PDF p. 34	medium	confirms termbase
+83	part	one finished piece, modelled or machined	de	Bauteil	DE-JUNK-2022 p. 5	medium	near catalog: Teil
+85	infeed	how the tool steps into a thread or groove pass by pass	de	Zustellung	DPE-II-2020 p. 222	high	syn. of Arbeitseingriff; differs from termbase: Beistellung
+85	infeed	how the tool steps into a thread or groove pass by pass	de	Zustellung	DE-RATTAT-2020 PDF p. 42	medium	
+86	view	one projection of the part on a drawing	de	Ansicht	DE-JUNK-2022 p. 137	medium	confirms catalog
+86	view	one projection of the part on a drawing	de	vereinfachte Ansicht	ROUTLEDGE-EN-DE-2004 PDF p. 1888	high	Eng Draw entry simplified view
+87	envelope	working volume of the machine	de	Arbeitsraum	WFT-3-2004 p. 76	high	working space
+88	sketch	2D drawing on a plane that features are built from	de	Skizze	DE-JUNK-2022 p. 34	medium	confirms termbase; confirms catalog
+89	axis	straight reference line, or a machine axis	de	Achse	DE-JUNK-2022 p. 35	medium	confirms termbase; confirms catalog
+89	axis	straight reference line, or a machine axis	de	Achse	DE-KIEF-2013 p. 58	medium	machine axes +X +Y +Z
+90	operation	one machining step with one tool and one strategy	de	Arbeitsgang	WFT-3-2004 p. 40	high	syn. Arbeitsvorgang
+90	operation	one machining step with one tool and one strategy	de	Arbeitsgang	DE-SCHOENHERR-2002 p. 305	medium	
+91	cavity	mould half or recess that forms the part shape	de	Kavität	DE-FRITZ-2018 p. 87	medium	differs from termbase: Gesenkhohlraum
+91	cavity	mould half or recess that forms the part shape	de	Kavität	DE-DIETRICH-2020 p. 466	medium	
+92	skim	light finishing pass in wire EDM	de	Nachschnitt	DE-FRITZ-2018 p. 340	medium	wire EDM skim cuts
+92	skim	light finishing pass in wire EDM	de	Nachschnitttechnologie	WFT-2-2004 p. 322	high	W-EDM super-finishing after main cut
+93	profile	outline of a part or the operation that cuts along that outline	de	Kontur	DE-RATTAT-2020 PDF p. 406	medium	differs from catalog: Profil
+93	profile	outline of a part or the operation that cuts along that outline	de	Kontur	DE-SCHOENHERR-2002 p. 83	medium	
+94	cut	one cutting action or the material removed by it	de	Schnitt	DE-SCHOENHERR-2002 p. 5	medium	interrupted cut; confirms termbase
+96	lead-out	exit move that takes the tool off the cut smoothly	de	Abfahrweg	DE-SCHOENHERR-2002 p. 211	medium	
+96	lead-out	exit move that takes the tool off the cut smoothly	de	Abfahrweg	DE-FACHKUNDE-2014 p. 590	medium	second book agrees
+98	plane	flat infinite reference surface	de	Arbeitsebene	DE-FRITZ-2018 p. 239	medium	near termbase/catalog: Ebene
+100	dwell	pause of the tool at a position (G4)	de	Verweilzeit	DE-KIEF-2013 p. 447	medium	G04; confirms termbase
+100	dwell	pause of the tool at a position (G4)	de	Verweilzeit	HAAS-DE-MILL-2023 p. 42	medium	confirms termbase
+101	rapids	rapid (G0) positioning moves	de	Eilgangbewegungen	DE-FACHKUNDE-2014 p. 413	medium	
+103	stepdown	depth cut in one pass (axial depth per layer)	de	Schnitttiefe	WFT-2-2004 p. 516	high	index entry 1.0.79, depth of cut ap
+103	stepdown	depth cut in one pass (axial depth per layer)	de	Schnitttiefe	DE-RATTAT-2020 PDF p. 232	medium	
+104	stick-out	length the tool projects from the holder	de	Auskraglänge	WFT-2-2004 p. 128	high	cantilever length of a drill
+104	stick-out	length the tool projects from the holder	de	Auskraglänge	DE-KIEF-2013 p. 410	medium	
+105	path	the toolpath of an operation	de	Werkzeugbahn	DE-KIEF-2013 p. 271	medium	also: Werkzeugweg (DE-FRITZ-2018 p. 282)
+105	path	the toolpath of an operation	de	Werkzeugbahn	DPE-I-2019 p. 546	high	tool path in incremental forming
+106	origin	zero point of a coordinate system	de	Nullpunkt	DE-RATTAT-2020 PDF p. 54	medium	confirms termbase; differs from catalog: Ursprung
+107	balloon	circled item number pointing to a part	de	Positionsnummer	DE-JUNK-2022 p. 135	medium	confirms catalog
+107	balloon	circled item number pointing to a part	de	Positionsnummer	DE-HOISCHEN-2014 p. 5	medium	contents entry; confirms catalog
+108	flush	flow of dielectric fluid through the cut	de	Spülung	WFT-2-2004 p. 328	high	EDM flushing
+108	flush	flow of dielectric fluid through the cut	de	Spülung	DE-DIETRICH-2020 p. 459	medium	
+109	flutes	number of cutting edges (helical grooves) of a cutter	de	Schneidenzahl	DE-KIEF-2013 p. 279	medium	also: Zähnezahl
+110	rib	thin wall added to stiffen a part	de	Rippe	DE-JUNK-2022 p. 76	medium	confirms termbase; confirms catalog
+111	spring pass	repeat finishing pass at the same depth to remove deflection	de	Leerschnitt	DE-SCHOENHERR-2002 p. 125	medium	extra pass in thread turning
+112	start hole	pre-drilled hole the wire is threaded through	de	Startbohrung	DE-DIETRICH-2020 p. 463	medium	wire EDM; also: Startlocherodieren (p. 455)
+113	undercut	region a tool cannot reach from straight above; also a relief groove	de	Hinterschneidung	DPE-I-2019 p. 568	high	confirms termbase
+113	undercut	region a tool cannot reach from straight above; also a relief groove	de	Hinterschneidung	DE-FRITZ-2018 p. 12	medium	confirms termbase
+113	undercut	region a tool cannot reach from straight above; also a relief groove	de	Freistich	DE-SCHOENHERR-2002 p. 85	medium	sense: relief groove
+114	material	workpiece material (steel, aluminium)	de	Werkstoff	WFT-3-2004 p. 14	high	differs from termbase: Material; differs from catalog: Material
+115	feature	one modelling step (extrude, hole, fillet)	de	Feature	DE-JUNK-2022 p. 4	medium	differs from catalog: Merkmal
+116	component	one part or subassembly placed in an assembly	de	Bauteil	DE-JUNK-2022 p. 24	medium	confirms termbase; differs from catalog: Komponente
+117	through	going all the way through the part	de	Durchgangsbohrung	DE-KIEF-2013 p. 389	medium	differs from catalog: Durch alles (UI text)
+117	through	going all the way through the part	de	Durchgangsloch	DE-HOISCHEN-2014 p. 52	medium	
+118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	de	Werkzeughalter	WFT-3-2004 p. 118	high	
+118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	de	Werkzeugaufnahme	DE-RATTAT-2020 PDF p. 32	medium	
+118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	de	Werkzeughalter	HAAS-DE-MILL-2023 p. 30	medium	
+119	program	the NC program the machine runs	de	Teileprogramm	WFT-3-2004 p. 100	high	confirms termbase: Programm
+119	program	the NC program the machine runs	de	NC-Programm	DE-KIEF-2013 p. 5	medium	
+120	collet	slotted sleeve that grips a tool or bar when tightened	de	Spannzange	WFT-3-2004 p. 116	high	confirms termbase
+120	collet	slotted sleeve that grips a tool or bar when tightened	de	Spannzange	DE-RATTAT-2020 PDF p. 244	medium	confirms termbase
+121	flat pattern	unfolded flat shape of a sheet metal part	de	Abwicklung	DE-JUNK-2022 p. 160	medium	confirms catalog
+121	flat pattern	unfolded flat shape of a sheet metal part	de	Abwicklung	DE-HOISCHEN-2014 PDF p. 3	medium	quick index entry; confirms catalog
+122	island	raised area inside a pocket that must not be cut	de	Insel	DE-KIEF-2013 p. 494	medium	pocket with islands
+123	loft	solid blending through several profiles	de	Lofting	DE-HOISCHEN-2014 p. 412	medium	also: Verbund; differs from catalog: Erhebung
+124	parting	cutting off the part from the bar on a lathe	de	Abstechdrehen	WFT-2-2004 p. 96	high	parting off
+124	parting	cutting off the part from the bar on a lathe	de	Abstechen	DE-DIETRICH-2020 p. 62	medium	
+125	roughing	fast bulk removal of material, leaving some for finishing	de	Schruppbearbeitung	DE-FRITZ-2018 p. 325	medium	confirms termbase: schruppen
+125	roughing	fast bulk removal of material, leaving some for finishing	de	Schruppbearbeitung	DE-DIETRICH-2020 p. 48	medium	
+126	title block	box on a drawing with part name, scale, author	de	Schriftfeld	DE-JUNK-2022 p. 136	medium	confirms catalog
+126	title block	box on a drawing with part name, scale, author	de	Zeichnungsschriftfeld	ROUTLEDGE-EN-DE-2004 PDF p. 3378	high	Eng Draw entry
+127	trunnion	tilting rotary table supported on both sides	de	Dreh-Schwenktisch	DE-KIEF-2013 p. 252	medium	also: Schwenktisch (p. 223)
+129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	de	Hauptspindel	WFT-3-2004 p. 118	high	near termbase: Arbeitsspindel
+129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	de	Arbeitsspindel	DE-FRITZ-2018 p. 309	medium	confirms termbase
+130	wall	side surface of a part, pocket or boss	de	Wanddicke	DE-FACHKUNDE-2014 p. 289	low	only as wall thickness; near termbase/catalog: Wand
+131	plate	flat stock or a flat part	de	Platte	DE-RATTAT-2020 PDF p. 30	medium	confirms catalog
+132	slot	narrow straight or curved groove as wide as (or a little wider than) the tool	de	Nut	DE-SCHOENHERR-2002 p. 85	medium	differs from termbase: Schlitz
+132	slot	narrow straight or curved groove as wide as (or a little wider than) the tool	de	Nut	DE-SCHOENHERR-2002 p. 263	medium	closed slots milled from solid
+132	slot	narrow straight or curved groove as wide as (or a little wider than) the tool	de	Langloch	DE-RATTAT-2020 PDF p. 320	medium	sense: CAD slot feature; confirms catalog
+134	bull nose	end mill with flat bottom and radiused corners	de	Torusfräser	DPE-II-2020 p. 215	high	
+134	bull nose	end mill with flat bottom and radiused corners	de	Torusfräser	DE-DIETRICH-2020 p. 364	medium	
+135	climb	climb (down) milling direction	de	Gleichlauffräsen	WFT-2-2004 p. 168	high	down milling
+135	climb	climb (down) milling direction	de	Gleichlauffräsen	DE-RATTAT-2020 PDF p. 42	medium	
+136	gauge length	tool length measured from the spindle gauge line	de	Werkzeuglänge	DE-KIEF-2013 p. 114	medium	sense: measured tool length
+137	rack	straight toothed bar meshing with a pinion	de	Zahnstange	DE-KIEF-2013 p. 62	medium	confirms termbase; confirms catalog
+137	rack	straight toothed bar meshing with a pinion	de	Zahnstange	DE-JUNK-2022 p. 106	medium	
+138	dimension	measured size shown on a drawing	de	Bemaßung	DE-JUNK-2022 p. 36	medium	confirms catalog
+138	dimension	measured size shown on a drawing	de	Maß	ROUTLEDGE-EN-DE-2004 PDF p. 659	low	only in compound Bezugsmaß
+139	section	cut through a part shown on a drawing	de	Schnitt	DE-JUNK-2022 p. 137	medium	confirms catalog
+139	section	cut through a part shown on a drawing	de	Profilschnitt	ROUTLEDGE-EN-DE-2004 PDF p. 790	high	Eng Draw entry removed section
+140	thread	helical ridge of a screw or the cut that makes it	de	Gewinde	DE-JUNK-2022 p. 44	medium	confirms termbase; confirms catalog
+140	thread	helical ridge of a screw or the cut that makes it	de	Gewinde	DE-RATTAT-2020 PDF p. 24	medium	
+141	outline	outer boundary curve of a shape	de	Umriss	DE-JUNK-2022 p. 34	medium	differs from catalog: Kontur
+141	outline	outer boundary curve of a shape	de	Umriss	DE-HOISCHEN-2014 p. 25	medium	
+142	boring	enlarging a hole with a single-point tool	de	Ausdrehen	WFT-2-2004 p. 96	high	differs from termbase: Ausbohren
+142	boring	enlarging a hole with a single-point tool	de	Ausdrehen	DE-KIEF-2013 p. 185	medium	
+144	core	mould half forming the inside shape	de	Kern	DE-FRITZ-2018 p. 70	medium	casting/mould core
+145	hatch	pattern of lines filling a cut area	de	Schraffur	DE-HOISCHEN-2014 p. 49	medium	confirms catalog
+145	hatch	pattern of lines filling a cut area	de	Schraffur	DE-KIEF-2013 p. 493	medium	
+146	optional stop	program stop active only when switched on (M1)	de	wahlweiser Halt	HAAS-DE-MILL-2023 p. 92	medium	M01; confirms termbase
+147	parallels	precision ground bars that raise the work in a vise	de	Parallelstücke	DE-FOERSTER-2018 p. 293	medium	raise the work in the vise
+148	rest machining	cutting only the material that the previous larger tool could not reach	de	Restmaterialbearbeitung	DE-SCHOENHERR-2002 p. 305	medium	
+149	setup sheet	printed sheet telling the operator how to set the job	de	Aufspannplan	DE-KIEF-2013 p. 468	medium	
+150	spark gap	gap between electrode and work during EDM	de	Arbeitsspalt	WFT-2-2004 p. 324	high	EDM working gap
+150	spark gap	gap between electrode and work during EDM	de	Arbeitsspalt	DE-FRITZ-2018 p. 340	medium	

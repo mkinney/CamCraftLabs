@@ -243,6 +243,21 @@ fn a_mold_that_fits_is_made_with_its_fit_findings_in_the_panel() {
     assert_eq!(p.reply["mold"]["commands"], json!(p.commands.len()));
     assert!(!p.commands.is_empty());
     shown(&p);
+    // The gate's place and why (CamCraftLabs#578): in the reply and as notes in the panel, with
+    // the weld-line risk behind the boss's hole.
+    let gate = &p.reply["mold"]["gate_place"];
+    assert_eq!(p.reply["mold"]["gate"], "edge");
+    assert_eq!(gate["side"], "-X");
+    assert!(
+        gate["reason"]
+            .as_str()
+            .is_some_and(|r| r.contains("edge gate")),
+        "{gate}"
+    );
+    assert_eq!(gate["weld_lines"], json!(1));
+    let text = panel_text(&p.cells);
+    assert!(text.contains("Gate: edge gate"), "{text}");
+    assert!(text.contains("Weld-line risk"), "{text}");
     let status = make_mold::status(&p.made.plan);
     assert!(status.starts_with("Made the mold: block "), "{status}");
     assert!(status.ends_with("Undo to go back."), "{status}");

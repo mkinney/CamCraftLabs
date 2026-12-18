@@ -1,0 +1,302 @@
+# provenance: shop-term glossary (CamCraftLabs#593), first termbase pass for ja. Native terms only, from IATE (EU) and TERMIUM Plus (Government of Canada) entries reviewed for the shop sense; no definitions or contexts copied. Empty cells need a book source.
+rank	term	meaning	language	native_term	source	confidence	note
+1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	ja			needs book source	not covered by IATE or TERMIUM
+2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	ja			needs book source	not covered by IATE or TERMIUM
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	ja			needs book source	not covered by IATE or TERMIUM
+4	stock	the raw block, bar or plate that the part is cut from	ja			needs book source	not covered by IATE or TERMIUM
+5	body	one solid or surface object in a design (also the body of a tool holder)	ja			needs book source	not covered by IATE or TERMIUM
+6	post	the post-processor: turns toolpaths into G-code for one machine and control	ja			no source found	book pass: no source found (DEJ dictionary for postprocessor; kb Japanese CNC manuals for ポストプロセッサ; not found)
+7	sheet	one page of an engineering drawing, or sheet metal stock	ja			needs book source	not covered by IATE or TERMIUM
+8	pass	one trip of the tool over the area at one depth or offset (also: to pass through)	ja			no source found	book pass: no source found (DEJ for pass; only rolling-mill pass and 通過 (passing through), no cutting-pass sense)
+9	fixture	custom device that locates and clamps the work	ja			needs book source	not covered by IATE or TERMIUM
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	ja			needs book source	not covered by IATE or TERMIUM
+11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	ja			needs book source	not covered by IATE or TERMIUM
+12	link	CAM: non-cutting connection move between passes (also UI: hyperlink, file link)	ja			no source found	book pass: no source found (DEJ for link; only mechanical リンク (linkage); no linking-move sense in manuals)
+13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	ja			needs book source	not covered by IATE or TERMIUM
+14	tab	CAM: small bridge of material left so a cut part stays attached (also UI: a page tab)	ja			no source found	book pass: no source found (DEJ for tab, web, bridge; only bridges and ウェブ; no holding-tab sense)
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	ja			needs book source	not covered by IATE or TERMIUM
+16	feed	the speed at which the tool moves through the material while cutting	ja			needs book source	not covered by IATE or TERMIUM
+17	chain	connected sequence of edges or curves picked as one path	ja			needs book source	not covered by IATE or TERMIUM
+18	insert	tooling: replaceable carbide cutting tip; also insert a component or point	ja			needs book source	not covered by IATE or TERMIUM
+19	joint	relation that places components and allows motion between them; also a weld joint	ja			needs book source	not covered by IATE or TERMIUM
+20	round	convex fillet on an outside edge; also round (circular) as an adjective	ja			needs book source	not covered by IATE or TERMIUM
+21	control	the CNC control unit of the machine (also UI: a control widget)	ja			needs book source	not covered by IATE or TERMIUM
+22	orbit	view: turn the camera around the model; EDM: sideways orbiting of the electrode	ja			needs book source	not covered by IATE or TERMIUM
+23	reach	usable length of a necked tool; also how far a tool or axis can get	ja			no source found	book pass: no source found (DEJ and manuals; nothing)
+24	floor	flat bottom of a pocket or step	ja			needs book source	not covered by IATE or TERMIUM
+25	jaw	gripping part of a vise or chuck	ja			needs book source	not covered by IATE or TERMIUM
+26	clearance	safe height or gap for rapid moves above the work and clamps	ja			needs book source	not covered by IATE or TERMIUM
+27	bar	turning: long round or hex stock fed through a lathe (also UI: toolbar)	ja			needs book source	not covered by IATE or TERMIUM
+28	wire	the thin electrode wire of a wire EDM machine	ja			needs book source	not covered by IATE or TERMIUM
+29	block	one line of an NC program; also a jaw block, title block or solid block	ja			needs book source	not covered by IATE or TERMIUM
+30	construction	helper geometry not used to build the part (construction line, plane, axis)	ja			needs book source	not covered by IATE or TERMIUM
+31	pitch	distance between neighbouring thread crests or teeth	ja			needs book source	not covered by IATE or TERMIUM
+32	table	machine table the work is mounted on (also a data table or plasma table)	ja			needs book source	not covered by IATE or TERMIUM
+33	nose	tip of a turning insert or of a ball/bull cutter	ja			needs book source	not covered by IATE or TERMIUM
+34	condition	EDM: stored set of generator settings for a cut (also: a rule condition)	ja			needs book source	not covered by IATE or TERMIUM
+35	draft	small taper given to walls so a moulded or cast part releases from the mould	ja			needs book source	not covered by IATE or TERMIUM
+36	lead	lead-in or lead-out move; in threading, axial advance per revolution	ja			needs book source	not covered by IATE or TERMIUM
+37	work offset	stored zero point of the work on the machine (G54 and others)	ja			needs book source	not covered by IATE or TERMIUM
+38	turning	lathe work, where the part spins and a fixed tool cuts it	ja			needs book source	not covered by IATE or TERMIUM
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	ja			needs book source	not covered by IATE or TERMIUM
+40	tabs	CAM: small bridges left to hold cut-out parts in place (also UI: page tabs)	ja			no source found	book pass: no source found (as rank 14)
+41	index	to rotate the work to a fixed angle	ja			no source found	book pass: no source found (DEJ for index (only 指数); kb for 割出し; no hit in a cited manual)
+42	rest	material left by an earlier tool (as in rest machining)	ja			no source found	book pass: no source found (DEJ (only 残留 residual); kb for 残り加工; nothing)
+43	travel	how far an axis can move	ja			needs book source	not covered by IATE or TERMIUM
+44	pocket	closed recess cut down into a face; also the operation that clears it	ja			needs book source	not covered by IATE or TERMIUM
+45	roll	rolling the tool around a corner; also roll rotation of the view or a ball	ja			needs book source	not covered by IATE or TERMIUM
+46	spline	smooth curve through control points; also a toothed shaft	ja			needs book source	not covered by IATE or TERMIUM
+47	taper	conical shape or spindle/holder cone; in wire EDM, the tilt of the wire	ja			needs book source	not covered by IATE or TERMIUM
+48	rapid	fastest non-cutting move (G0)	ja			needs book source	not covered by IATE or TERMIUM
+49	flute	helical groove on a cutter that forms a cutting edge and carries chips out	ja			needs book source	not covered by IATE or TERMIUM
+50	square	at 90 degrees; to make square	ja			needs book source	not covered by IATE or TERMIUM
+51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	ja			needs book source	not covered by IATE or TERMIUM
+52	home	machine reference position	ja			needs book source	not covered by IATE or TERMIUM
+53	mate	constraint between two parts in an assembly	ja			needs book source	not covered by IATE or TERMIUM
+54	burn	in EDM, one spark erosion operation; in plasma, the cutting arc	ja			no source found	book pass: no source found (DEJ for spark, EDM (only 火花試験); kb for 放電加工; nothing)
+55	flank	side surface of a cutting edge or tooth	ja			needs book source	not covered by IATE or TERMIUM
+56	rough	the roughing (bulk removal) stage or operation	ja			needs book source	not covered by IATE or TERMIUM
+57	shell	feature that hollows a solid, leaving walls of a set thickness	ja			needs book source	not covered by IATE or TERMIUM
+58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	ja			needs book source	not covered by IATE or TERMIUM
+59	jaws	the gripping parts of a vise or chuck	ja			needs book source	not covered by IATE or TERMIUM
+60	chip	piece of material removed by the cutting edge	ja			needs book source	not covered by IATE or TERMIUM
+61	blank	pre-cut piece of stock ready for machining	ja			needs book source	not covered by IATE or TERMIUM
+62	air	tool moving at feed in empty space	ja			no source found	book pass: no source found (DEJ for air cut, idle (only 空転); kb for エアカット; nothing)
+63	cusp	ridge height left between passes	ja			no source found	book pass: no source found (DEJ for cusp, scallop; kb for カスプ; nothing)
+64	true	running without wobble; to make concentric	ja			needs book source	not covered by IATE or TERMIUM
+65	facing	cutting a flat surface across the end or top of the work	ja			needs book source	not covered by IATE or TERMIUM
+66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	ja			needs book source	not covered by IATE or TERMIUM
+67	ramp	sloped entry move that lets the tool reach depth gradually	ja			no source found	book pass: no source found (DEJ for ramp; nothing)
+68	datum	reference feature or point that dimensions are measured from	ja			needs book source	not covered by IATE or TERMIUM
+69	gauge	measuring tool or fixed size check	ja			needs book source	not covered by IATE or TERMIUM
+70	land	narrow flat behind a cutting edge	ja			needs book source	not covered by IATE or TERMIUM
+71	lead-in	approach move that brings the tool onto the cut smoothly	ja			needs book source	not covered by IATE or TERMIUM
+72	tap	tool that cuts an internal thread in a drilled hole	ja			needs book source	not covered by IATE or TERMIUM
+73	allowance	material left on a surface for a later operation	ja			needs book source	not covered by IATE or TERMIUM
+74	finishing	final cutting to size with a light cut	ja			needs book source	not covered by IATE or TERMIUM
+75	scallop	ridge left between neighbouring ball-end passes	ja			no source found	book pass: no source found (as rank 63)
+76	chuck	rotating jawed clamp on a lathe spindle (or drill) that grips the work or tool	ja			needs book source	not covered by IATE or TERMIUM
+77	nest	arrange parts on a sheet to save material	ja			no source found	book pass: no source found (DEJ for nest (only 座, 集合型); nothing in the sheet-nesting sense)
+78	pierce	burning the first hole through sheet before a plasma/laser cut starts	ja			needs book source	not covered by IATE or TERMIUM
+79	relief	clearance behind a cutting edge; also a recess	ja			needs book source	not covered by IATE or TERMIUM
+80	stepover	sideways distance between neighbouring passes	ja			no source found	book pass: no source found (DEJ for stepover, pick; kb for ピックフィード; nothing)
+81	chip load	material thickness removed by each tooth per revolution	ja			needs book source	not covered by IATE or TERMIUM
+82	wear	small correction entered on the control for tool wear	ja			needs book source	not covered by IATE or TERMIUM
+83	part	one finished piece, modelled or machined	ja			needs book source	not covered by IATE or TERMIUM
+84	frame member	one structural profile in a weldment frame	ja			needs book source	not covered by IATE or TERMIUM
+85	infeed	how the tool steps into a thread or groove pass by pass	ja			needs book source	not covered by IATE or TERMIUM
+86	view	one projection of the part on a drawing	ja			needs book source	not covered by IATE or TERMIUM
+87	envelope	working volume of the machine	ja			no source found	book pass: no source found (DEJ for working range, work space; nothing)
+88	sketch	2D drawing on a plane that features are built from	ja			needs book source	not covered by IATE or TERMIUM
+89	axis	straight reference line, or a machine axis	ja			needs book source	not covered by IATE or TERMIUM
+90	operation	one machining step with one tool and one strategy	ja			needs book source	not covered by IATE or TERMIUM
+91	cavity	mould half or recess that forms the part shape	ja			no source found	book pass: no source found (DEJ for cavity; only 一個取り型 / 巣 (die count, casting void); no mould-cavity noun)
+92	skim	light finishing pass in wire EDM	ja			no source found	book pass: no source found (DEJ for skim (only slag skimming); nothing for wire EDM skim pass)
+93	profile	outline of a part or the operation that cuts along that outline	ja			needs book source	not covered by IATE or TERMIUM
+94	cut	one cutting action or the material removed by it	ja			needs book source	not covered by IATE or TERMIUM
+95	gouge	the tool cutting into the part where it should not	ja			needs book source	not covered by IATE or TERMIUM
+96	lead-out	exit move that takes the tool off the cut smoothly	ja			needs book source	not covered by IATE or TERMIUM
+97	neck	reduced diameter behind the cutting part of a tool	ja			needs book source	not covered by IATE or TERMIUM
+98	plane	flat infinite reference surface	ja			needs book source	not covered by IATE or TERMIUM
+99	surface	zero-thickness face geometry	ja			needs book source	not covered by IATE or TERMIUM
+100	dwell	pause of the tool at a position (G4)	ja			needs book source	not covered by IATE or TERMIUM
+101	rapids	rapid (G0) positioning moves	ja			needs book source	not covered by IATE or TERMIUM
+102	skin	thin layer left on a floor or wall	ja			no source found	book pass: no source found (DEJ and manuals; nothing)
+103	stepdown	depth cut in one pass (axial depth per layer)	ja			needs book source	not covered by IATE or TERMIUM
+104	stick-out	length the tool projects from the holder	ja			needs book source	not covered by IATE or TERMIUM
+105	path	the toolpath of an operation	ja			needs book source	not covered by IATE or TERMIUM
+106	origin	zero point of a coordinate system	ja			needs book source	not covered by IATE or TERMIUM
+107	balloon	circled item number pointing to a part	ja			needs book source	not covered by IATE or TERMIUM
+108	flush	flow of dielectric fluid through the cut	ja			no source found	book pass: no source found (DEJ for flush (only slag flushing, flush rivet); kb for 加工液 found only a brochure; nothing for EDM flushing)
+109	flutes	number of cutting edges (helical grooves) of a cutter	ja			needs book source	not covered by IATE or TERMIUM
+110	rib	thin wall added to stiffen a part	ja			needs book source	not covered by IATE or TERMIUM
+111	spring pass	repeat finishing pass at the same depth to remove deflection	ja			no source found	book pass: no source found (DEJ and manuals; nothing)
+112	start hole	pre-drilled hole the wire is threaded through	ja			no source found	book pass: no source found (DEJ and kb for ワイヤ放電加工; nothing)
+113	undercut	region a tool cannot reach from straight above; also a relief groove	ja			needs book source	not covered by IATE or TERMIUM
+114	material	workpiece material (steel, aluminium)	ja			needs book source	not covered by IATE or TERMIUM
+115	feature	one modelling step (extrude, hole, fillet)	ja			needs book source	not covered by IATE or TERMIUM
+116	component	one part or subassembly placed in an assembly	ja			needs book source	not covered by IATE or TERMIUM
+117	through	going all the way through the part	ja			needs book source	not covered by IATE or TERMIUM
+118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	ja			needs book source	not covered by IATE or TERMIUM
+119	program	the NC program the machine runs	ja			needs book source	not covered by IATE or TERMIUM
+120	collet	slotted sleeve that grips a tool or bar when tightened	ja			needs book source	not covered by IATE or TERMIUM
+121	flat pattern	unfolded flat shape of a sheet metal part	ja			needs book source	not covered by IATE or TERMIUM
+122	island	raised area inside a pocket that must not be cut	ja			no source found	book pass: no source found (kb for 島 hit two Siemens pages but the snippet did not show the word in context; not cited)
+123	loft	solid blending through several profiles	ja			needs book source	not covered by IATE or TERMIUM
+124	parting	cutting off the part from the bar on a lathe	ja			needs book source	not covered by IATE or TERMIUM
+125	roughing	fast bulk removal of material, leaving some for finishing	ja			needs book source	not covered by IATE or TERMIUM
+126	title block	box on a drawing with part name, scale, author	ja			needs book source	not covered by IATE or TERMIUM
+127	trunnion	tilting rotary table supported on both sides	ja			needs book source	not covered by IATE or TERMIUM
+128	waterline	toolpath of constant-Z contours around a 3D shape	ja			no source found	book pass: no source found (kb for 等高線; nothing)
+129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	ja			needs book source	not covered by IATE or TERMIUM
+130	wall	side surface of a part, pocket or boss	ja			needs book source	not covered by IATE or TERMIUM
+131	plate	flat stock or a flat part	ja			needs book source	not covered by IATE or TERMIUM
+132	slot	narrow straight or curved groove as wide as (or a little wider than) the tool	ja			needs book source	not covered by IATE or TERMIUM
+133	boundary	limit curve that restricts where a toolpath cuts	ja			needs book source	not covered by IATE or TERMIUM
+134	bull nose	end mill with flat bottom and radiused corners	ja			no source found	book pass: no source found (DEJ for bull nose, radius end mill; nothing)
+135	climb	climb (down) milling direction	ja			needs book source	not covered by IATE or TERMIUM
+136	gauge length	tool length measured from the spindle gauge line	ja			no source found	book pass: no source found (DEJ gauge length is a test-specimen term (標点距離), not tool length; not used)
+137	rack	straight toothed bar meshing with a pinion	ja			needs book source	not covered by IATE or TERMIUM
+138	dimension	measured size shown on a drawing	ja			needs book source	not covered by IATE or TERMIUM
+139	section	cut through a part shown on a drawing	ja			needs book source	not covered by IATE or TERMIUM
+140	thread	helical ridge of a screw or the cut that makes it	ja			needs book source	not covered by IATE or TERMIUM
+141	outline	outer boundary curve of a shape	ja			needs book source	not covered by IATE or TERMIUM
+142	boring	enlarging a hole with a single-point tool	ja			needs book source	not covered by IATE or TERMIUM
+143	containment	boundary that keeps the toolpath inside a region	ja			no source found	book pass: no source found (DEJ and manuals; nothing)
+144	core	mould half forming the inside shape	ja			needs book source	not covered by IATE or TERMIUM
+145	hatch	pattern of lines filling a cut area	ja			needs book source	not covered by IATE or TERMIUM
+146	optional stop	program stop active only when switched on (M1)	ja			needs book source	not covered by IATE or TERMIUM
+147	parallels	precision ground bars that raise the work in a vise	ja			no source found	book pass: no source found (DEJ for parallel; only 平行 (geometry); nothing for vise parallels)
+148	rest machining	cutting only the material that the previous larger tool could not reach	ja			no source found	book pass: no source found (kb for 残り加工; nothing)
+149	setup sheet	printed sheet telling the operator how to set the job	ja			no source found	book pass: no source found (DEJ and manuals; nothing)
+150	spark gap	gap between electrode and work during EDM	ja			no source found	book pass: no source found (DEJ for spark gap, gap; kb for 放電; nothing)
+151	solid	closed volume body	ja			needs book source	not covered by IATE or TERMIUM
+152	contour	operation that follows a profile wall with the tool side	ja			needs book source	not covered by IATE or TERMIUM
+153	mesh	surface made of triangles (STL)	ja			needs book source	not covered by IATE or TERMIUM
+154	entry	how the tool enters the material	ja			needs book source	not covered by IATE or TERMIUM
+155	mill	milling machine, or to cut with a rotating cutter	ja			needs book source	not covered by IATE or TERMIUM
+156	pattern	copies of a feature placed in a row or circle	ja			needs book source	not covered by IATE or TERMIUM
+157	vise	machine vise: two jaws that clamp the work on the table	ja			needs book source	not covered by IATE or TERMIUM
+158	chamfer	small angled cut that replaces a sharp edge	ja			needs book source	not covered by IATE or TERMIUM
+159	weld	joint made by fusing metal, or weldment features	ja			needs book source	not covered by IATE or TERMIUM
+160	drill	tool, or operation, that makes a round hole by plunging along its axis	ja			needs book source	not covered by IATE or TERMIUM
+161	tangent	touching smoothly without a corner	ja			needs book source	not covered by IATE or TERMIUM
+162	spoilboard	sacrificial board on a router table that the tool may cut into	ja			no source found	book pass: no source found (DEJ and manuals; nothing)
+163	WCS	work coordinate system: the part zero used by the program	ja			needs book source	not covered by IATE or TERMIUM
+164	zero	reference point the program measures from	ja			needs book source	not covered by IATE or TERMIUM
+165	tilt	tilting a rotary axis or the tool	ja			needs book source	not covered by IATE or TERMIUM
+166	radial	across the cutter axis (radial depth, stepover)	ja			needs book source	not covered by IATE or TERMIUM
+167	limits	maximum travel of the machine axes	ja			needs book source	not covered by IATE or TERMIUM
+168	bend	curved fold in sheet metal	ja			needs book source	not covered by IATE or TERMIUM
+169	toolpath	the computed path the tool centre or tip follows	ja			needs book source	not covered by IATE or TERMIUM
+170	job	a set of setups and operations for one part	ja			no source found	book pass: no source found (DEJ for job; only 仕事 / 製造番号; no CAM-job sense)
+171	rotary	rotary axis or table that turns the work	ja			needs book source	not covered by IATE or TERMIUM
+172	assembly	design made of several placed parts	ja			needs book source	not covered by IATE or TERMIUM
+173	op	short for operation	ja			needs book source	not covered by IATE or TERMIUM
+174	exit	how the tool leaves the material	ja			needs book source	not covered by IATE or TERMIUM
+175	scale	ratio of drawing size to real size	ja			needs book source	not covered by IATE or TERMIUM
+176	machine file	file describing the machine kinematics and limits	ja			no source found	book pass: no source found (DEJ and manuals; nothing)
+177	plunge	straight axial move of the tool into the material	ja			no source found	book pass: no source found (DEJ for plunge; only プランジャ (plunger))
+178	constraint	rule that fixes a sketch relation (parallel, tangent, equal)	ja			needs book source	not covered by IATE or TERMIUM
+179	order	sequence in which cuts are made	ja			needs book source	not covered by IATE or TERMIUM
+180	parallel	toolpath of straight parallel passes (raster)	ja			needs book source	not covered by IATE or TERMIUM
+181	projection	method of placing views (first or third angle)	ja			needs book source	not covered by IATE or TERMIUM
+182	trace	operation that follows a curve with the tool tip	ja			needs book source	not covered by IATE or TERMIUM
+183	climb milling	milling where the cutter rotation and the feed go the same way (down milling)	ja			needs book source	not covered by IATE or TERMIUM
+184	engagement	how much of the cutter is in contact with the material	ja			needs book source	not covered by IATE or TERMIUM
+185	lead angle	forward tilt of the tool in multi-axis cutting	ja			no source found	book pass: no source found (DEJ and manuals; nothing)
+186	nesting	arranging parts on a sheet to save material	ja			no source found	book pass: no source found (DEJ for nesting, nested; nothing)
+187	overhang	length a tool sticks out of the holder	ja			needs book source	not covered by IATE or TERMIUM
+188	turret	indexing tool carrier on a lathe	ja			needs book source	not covered by IATE or TERMIUM
+189	electrode	the tool that sparks the shape in EDM	ja			needs book source	not covered by IATE or TERMIUM
+190	clamp	device that presses the work down or together	ja			needs book source	not covered by IATE or TERMIUM
+191	shank	cylindrical part of a cutter that is clamped in the holder	ja			needs book source	not covered by IATE or TERMIUM
+192	tolerance	allowed deviation of the computed path or of a dimension	ja			needs book source	not covered by IATE or TERMIUM
+193	sweep	move a profile along a path to make a solid	ja			needs book source	not covered by IATE or TERMIUM
+194	extrude	sweep a sketch profile straight to make a solid	ja			needs book source	not covered by IATE or TERMIUM
+195	probe	touch sensor that measures the work or tool	ja			needs book source	not covered by IATE or TERMIUM
+196	teeth	cutting edges of a tool, or the teeth of a gear	ja			needs book source	not covered by IATE or TERMIUM
+197	hub	central boss of a wheel or gear mounted on a shaft	ja			needs book source	not covered by IATE or TERMIUM
+198	shaft	rotating cylindrical machine element	ja			needs book source	not covered by IATE or TERMIUM
+199	tool library	stored list of available tools with their data	ja			needs book source	not covered by IATE or TERMIUM
+200	trim	cut curves or surfaces back to an intersection	ja			needs book source	not covered by IATE or TERMIUM
+201	chord	straight segment approximating an arc	ja			needs book source	not covered by IATE or TERMIUM
+202	construction line	helper line not used to build geometry	ja			needs book source	not covered by IATE or TERMIUM
+203	retract	moving the tool away (usually up) after a cut	ja			needs book source	not covered by IATE or TERMIUM
+204	sheet metal	parts made by bending flat sheet	ja			needs book source	not covered by IATE or TERMIUM
+205	groove	narrow recess cut around or into a part	ja			needs book source	not covered by IATE or TERMIUM
+206	split	cut one body or face into two	ja			needs book source	not covered by IATE or TERMIUM
+207	collision	the tool, holder or machine hitting the part, clamps or itself	ja			needs book source	not covered by IATE or TERMIUM
+208	tooth	cutting edge of a multi-edge tool; also gear tooth	ja			needs book source	not covered by IATE or TERMIUM
+209	helix	spiral entry path that ramps the tool down into the material	ja			needs book source	not covered by IATE or TERMIUM
+210	workholding	everything that holds the work on the machine	ja			no source found	book pass: no source found (DEJ for workholding, clamping device; only クランプ / 治具 (see ranks 9, 190); no collective term)
+211	blind	hole or pocket that does not go through	ja			needs book source	not covered by IATE or TERMIUM
+212	dogbone	small round relief cut into inside corners so square parts fit	ja			needs book source	not covered by IATE or TERMIUM
+213	gusset	triangular stiffening plate in a corner	ja			needs book source	not covered by IATE or TERMIUM
+214	leader	line from a note to the feature it describes	ja			needs book source	not covered by IATE or TERMIUM
+215	linking	connecting moves between cutting passes	ja			no source found	book pass: no source found (as rank 12)
+216	modal	a code that stays active until changed	ja			needs book source	not covered by IATE or TERMIUM
+217	peck	drilling in steps, backing out to clear chips	ja			needs book source	not covered by IATE or TERMIUM
+218	pencil	finishing pass that follows inside corners	ja			no source found	book pass: no source found (DEJ and manuals; nothing)
+219	shop	machine shop	ja			needs book source	not covered by IATE or TERMIUM
+220	soft jaws	machinable jaws cut to fit the part	ja			no source found	book pass: no source found (DEJ for soft jaw; nothing)
+221	speeds and feeds	the spindle speed and feed rate chosen for a cut	ja			needs book source	not covered by IATE or TERMIUM
+222	spot drill	short stiff drill used to start a hole at an exact location before drilling	ja			needs book source	not covered by IATE or TERMIUM
+223	stock to leave	material deliberately left on for a later finishing pass	ja			needs book source	not covered by IATE or TERMIUM
+224	swarf	multi-axis cut with the side of the tool along a ruled wall	ja			no source found	book pass: no source found (DEJ for swarf (only chips, see rank 60); nothing for swarf milling)
+225	weldment	frame or structure made of welded members	ja			needs book source	not covered by IATE or TERMIUM
+226	kerf	width of material removed by a saw, laser, plasma or wire	ja			no source found	book pass: no source found (DEJ for kerf, cutting width; nothing)
+227	workshop	the machine shop	ja			needs book source	not covered by IATE or TERMIUM
+228	dowel	precision pin for locating parts	ja			needs book source	not covered by IATE or TERMIUM
+229	tool number	pocket/station number of a tool in the changer or turret	ja			needs book source	not covered by IATE or TERMIUM
+230	centerline	chain line marking an axis of symmetry	ja			needs book source	not covered by IATE or TERMIUM
+231	coolant	cutting fluid or air that cools and clears chips	ja			needs book source	not covered by IATE or TERMIUM
+232	overlap	how far a closed cut continues past its start	ja			needs book source	not covered by IATE or TERMIUM
+233	adaptive	roughing strategy that keeps the tool engagement constant	ja			no source found	book pass: no source found (DEJ and manuals; nothing)
+234	cycle	a built-in control routine such as a drilling cycle	ja			needs book source	not covered by IATE or TERMIUM
+235	milling	cutting with a rotating multi-tooth cutter	ja			needs book source	not covered by IATE or TERMIUM
+236	threading	cutting a screw thread	ja			needs book source	not covered by IATE or TERMIUM
+237	tool axis	direction of the cutter centreline	ja			needs book source	not covered by IATE or TERMIUM
+238	workpiece	the part being machined	ja			needs book source	not covered by IATE or TERMIUM
+239	constrain	add a fixed relation to sketch geometry	ja			no source found	book pass: no source found (as rank 178)
+240	thread mill	cutter that makes a thread by helical interpolation	ja			needs book source	not covered by IATE or TERMIUM
+241	ID	inside diameter	ja			needs book source	not covered by IATE or TERMIUM
+242	pipe	tubular routed body	ja			needs book source	not covered by IATE or TERMIUM
+243	cutting data	recommended speeds and feeds for a tool and material	ja			no source found	book pass: no source found (kb for 加工条件; only a general Siemens cycle page; not used)
+244	start point	where a toolpath begins	ja			needs book source	not covered by IATE or TERMIUM
+245	axial	along the cutter axis (axial depth, stepdown)	ja			needs book source	not covered by IATE or TERMIUM
+246	ball-nose	end mill with a hemispherical tip, for 3D surfaces	ja			needs book source	not covered by IATE or TERMIUM
+247	compensation	control-side adjustment for tool radius or length	ja			needs book source	not covered by IATE or TERMIUM
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	ja			needs book source	not covered by IATE or TERMIUM
+249	fixed jaw	the jaw of a vise that does not move	ja			no source found	book pass: no source found (DEJ for fixed jaw, stationary jaw; nothing)
+250	spindle speed	rotation speed of the spindle, in revolutions per minute	ja			needs book source	not covered by IATE or TERMIUM
+251	torch	the plasma or flame cutting head	ja			no source found	book pass: no source found (DEJ torch entries seen (ガス溶接, ブローランプ) but none for the cutting head itself; not used)
+252	dovetail	angled locating form used to grip the work	ja			needs book source	not covered by IATE or TERMIUM
+253	silhouette	outline of the part seen from the tool axis	ja			needs book source	not covered by IATE or TERMIUM
+254	spindle axis	axis about which the spindle turns	ja			no source found	book pass: no source found (DEJ and manuals; no combined term found)
+255	center mark	cross marking the centre of a circle on a drawing	ja			needs book source	not covered by IATE or TERMIUM
+256	corner relief	extra material removed at inside corners for clearance	ja			needs book source	not covered by IATE or TERMIUM
+257	cross-drill	drilling across a part's axis	ja			no source found	book pass: no source found (DEJ and manuals; nothing)
+258	revolve	turn a sketch profile around an axis to make a solid	ja			needs book source	not covered by IATE or TERMIUM
+259	spiral	path winding out from or into a centre	ja			needs book source	not covered by IATE or TERMIUM
+260	surface speed	cutting speed at the tool edge, metres or feet per minute	ja			needs book source	not covered by IATE or TERMIUM
+261	wire EDM	electrical discharge machining with a moving wire electrode	ja			no source found	book pass: no source found (DEJ for wire EDM, wire cut (only ワイヤカッタ, a snips tool); kb for ワイヤ放電加工; nothing)
+262	callout	note with a symbol or value pointing to a feature	ja			needs book source	not covered by IATE or TERMIUM
+263	conventional	conventional (up) milling direction	ja			needs book source	not covered by IATE or TERMIUM
+264	cosmetic thread	thread shown only in drawings, not modelled	ja			needs book source	not covered by IATE or TERMIUM
+265	indicator	dial test indicator for aligning the work	ja			needs book source	not covered by IATE or TERMIUM
+266	insert grade	carbide grade of an insert	ja			needs book source	not covered by IATE or TERMIUM
+267	lag angle	backward tilt of the tool in multi-axis cutting	ja			no source found	book pass: no source found (DEJ and manuals; nothing)
+268	live tooling	powered rotating tools on a lathe turret	ja			no source found	book pass: no source found (DEJ for driven tool, live tool; nothing)
+269	stay down	linking that keeps the tool at depth between passes	ja			no source found	book pass: no source found (DEJ and manuals; nothing)
+270	3+2	positional five-axis: tilt, lock, then three-axis cut	ja			no source found	book pass: no source found (kb for 割出し, 傾斜面; nothing)
+271	chamfer mill	cutter with angled edges for edge breaks and chamfers	ja			no source found	book pass: no source found (DEJ and manuals; nothing)
+272	multi-axis	machining with more than three axes moving or indexed	ja			no source found	book pass: no source found (DEJ for multi-axis, five-axis; kb for 多軸, 同時5軸; nothing)
+273	pitch circle	reference circle of a gear where teeth mesh	ja			needs book source	not covered by IATE or TERMIUM
+274	fixture plate	plate with a grid of holes for mounting clamps and fixtures	ja			needs book source	not covered by IATE or TERMIUM
+275	flute length	length of the cutting part of a tool	ja			no source found	book pass: no source found (DEJ for cutting length, flute length; nothing)
+276	fully constrained	sketch whose geometry has no freedom left	ja			needs book source	not covered by IATE or TERMIUM
+277	raster	parallel back-and-forth toolpath	ja			no source found	book pass: no source found (DEJ for raster, zigzag (only 千鳥断続溶接, a weld pattern); nothing)
+278	subplate	plate mounted on the table to carry fixtures	ja			no source found	book pass: no source found (DEJ and manuals; nothing)
+279	verify	check the cut result against the model	ja			no source found	book pass: no source found (DEJ for verif*; nothing)
+280	cut-off	parting the part from the bar	ja			needs book source	not covered by IATE or TERMIUM
+281	engrave	cutting shallow text or lines with a pointed tool	ja			needs book source	not covered by IATE or TERMIUM
+282	mill-turn	machine that both mills and turns	ja			needs book source	not covered by IATE or TERMIUM
+283	minor diameter	smallest diameter of a thread	ja			needs book source	not covered by IATE or TERMIUM
+284	nose radius	corner radius at the tip of a turning insert	ja			needs book source	not covered by IATE or TERMIUM
+285	roughness	measure of fine surface texture (Ra)	ja			needs book source	not covered by IATE or TERMIUM
+286	trochoidal	looping toolpath that keeps engagement low in slots	ja			no source found	book pass: no source found (DEJ for trochoid; kb for トロコイド; nothing)
+287	uncut stock	material still left after the planned cuts	ja			no source found	book pass: no source found (DEJ and manuals; nothing)
+288	controller	the CNC control unit	ja			needs book source	not covered by IATE or TERMIUM
+289	cross hole	hole drilled across a cylindrical part	ja			no source found	book pass: no source found (DEJ for cross hole, transverse hole; nothing)
+290	end mill	rotating cutter that cuts with its side and end	ja			needs book source	not covered by IATE or TERMIUM
+291	grooving	cutting narrow recesses on a lathe	ja			needs book source	not covered by IATE or TERMIUM
+292	pinion	the smaller gear of a pair	ja			needs book source	not covered by IATE or TERMIUM
+293	section view	view of the part cut by a plane	ja			needs book source	not covered by IATE or TERMIUM
+294	unfold	lay a bent sheet metal part flat	ja			needs book source	not covered by IATE or TERMIUM
+295	absolute	positions measured from the zero (G90)	ja			needs book source	not covered by IATE or TERMIUM
+296	bend radius	inside radius of a sheet metal bend	ja			needs book source	not covered by IATE or TERMIUM
+297	boring bar	single-point tool for enlarging and truing a hole	ja			needs book source	not covered by IATE or TERMIUM
+298	corner radius	small radius ground on the corner of an end mill or insert	ja			needs book source	not covered by IATE or TERMIUM
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	ja			needs book source	not covered by IATE or TERMIUM
+300	deburr	removing burrs and sharp edges	ja			needs book source	not covered by IATE or TERMIUM

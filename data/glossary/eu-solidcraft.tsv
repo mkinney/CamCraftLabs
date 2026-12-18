@@ -1,0 +1,10 @@
+# provenance: shop-term glossary (CamCraftLabs#593), eu terms from the SolidCraft UI catalog assets/locales/eu.json at SolidCraft commit cd69142937 (SolidCraft, MIT OR Apache-2.0, https://github.com/bherbruck/solidcraft): messages whose English string is exactly the term, read for the sense; native term and message id only; app UI strings in the CAD sense, not shop-reviewed.
+rank	term	meaning	language	native_term	source	confidence	note
+17	chain	connected sequence of edges or curves picked as one path	eu	Katea	SolidCraft assets/locales/eu.json@cd69142937 cmd.sketch_chain	app UI string	CAD sense; not shop-reviewed
+89	axis	straight reference line, or a machine axis	eu	Ardatza	SolidCraft assets/locales/eu.json@cd69142937 cmd.construct.axis	app UI string	CAD sense; not shop-reviewed
+98	plane	flat infinite reference surface	eu	Planoa	SolidCraft assets/locales/eu.json@cd69142937 cmd.construct.plane	app UI string	CAD sense; not shop-reviewed
+110	rib	thin wall added to stiffen a part	eu	Nerbioa	SolidCraft assets/locales/eu.json@cd69142937 cmd.solid_rib	app UI string	CAD sense; not shop-reviewed
+202	construction line	helper line not used to build geometry	eu	Eraikuntza-lerroa	SolidCraft assets/locales/eu.json@cd69142937 cmd.sketch.construction_line	app UI string	CAD sense; not shop-reviewed
+253	silhouette	outline of the part seen from the tool axis	eu	Siluetoa	SolidCraft assets/locales/eu.json@cd69142937 cmd.inspect_silhouette	app UI string	CAD sense; not shop-reviewed
+301	interference	two parts occupying the same space	eu	Interferentzia	SolidCraft assets/locales/eu.json@cd69142937 cmd.inspect_interference	app UI string	CAD sense; not shop-reviewed
+316	thicken	give a surface a thickness to make a solid	eu	Loditu	SolidCraft assets/locales/eu.json@cd69142937 cmd.surface_thicken	app UI string	CAD sense; not shop-reviewed

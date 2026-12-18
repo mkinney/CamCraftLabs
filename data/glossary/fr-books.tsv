@@ -1,0 +1,368 @@
+# provenance: shop-term glossary (CamCraftLabs#593), book pass for fr: native terms read in technical dictionaries, native shop books, machine manuals and the EU Machinery Regulation (ids in book-sources.tsv) for the shop sense; one native term and a page per row, no book text copied.
+rank	term	meaning	language	native_term	source	confidence	note
+1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	fr	outil	ROUTLEDGE-FTD-1994 p. 5497	high	sense: cutting tool (MECH ENG); termbase empty
+1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	fr	outil	HAAS-FR-MILL-2023 p. 2	medium	used in changeur d'outil
+2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	fr	face	ROUTLEDGE-FTD-1994 p. 1930	high	sense: face of a solid (GEOM); termbase empty
+2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	fr	dresser	ROUTLEDGE-FTD-1994 p. 1931	high	sense: facing operation (lathe work), verb
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	fr	réglage	ROUTLEDGE-FTD-1994 p. 4807	high	sense: PROD ENG setting up; also: préparation
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	fr	configuration de la pièce	HAAS-FR-LATHE-2023 p. 75	medium	section title for work setup; mill manual uses the same
+4	stock	the raw block, bar or plate that the part is cut from	fr	brut	WFT-3-2004 p. 27	medium	differs from termbase: matière première; given as synonym of ébauche
+4	stock	the raw block, bar or plate that the part is cut from	fr	barre brute	HAAS-FR-LATHE-2023 p. 29	medium	sense: raw bar stock on a lathe
+7	sheet	one page of an engineering drawing, or sheet metal stock	fr	tôle	DPE-I1-2015 p. 107	high	sense: sheet metal stock; drawing-sheet sense not found
+8	pass	one trip of the tool over the area at one depth or offset (also: to pass through)	fr	passe	ROUTLEDGE-FTD-1994 p. 3889	high	PROD ENG; termbase empty
+8	pass	one trip of the tool over the area at one depth or offset (also: to pass through)	fr	passe	HAAS-FR-MILL-2023 p. 106	medium	cutting passes
+9	fixture	custom device that locates and clamps the work	fr	montage	ROUTLEDGE-FTD-1994 p. 2042	high	machine tools sense; differs from termbase: dispositif de fixation de la pièce
+9	fixture	custom device that locates and clamps the work	fr	dispositif de serrage	HAAS-FR-MILL-2023 p. 17	medium	work clamping device
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	fr	décalage	ROUTLEDGE-FTD-1994 p. 3682	medium	entry is offsetting (PROD ENG); sense: parallel shift
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	fr	correction	HAAS-FR-MILL-2023 p. 35	medium	sense: stored tool offset on the control (correction d'outil)
+11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	fr	finition	ROUTLEDGE-FTD-1994 p. 2017	high	confirms termbase
+11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	fr	passe de finition	HAAS-FR-MILL-2023 p. 170	medium	sense: finishing pass
+12	link	CAM: non-cutting connection move between passes (also UI: hyperlink, file link)	fr	lien	ROUTLEDGE-FTD-1994 p. 3069	medium	sense: UI/computing link only; CAM linking-move sense not found
+13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	fr	ajustement	FR-BARBEY-1979 p. 30	medium	sense: fit tolerance on drawing; differs from termbase: ajustage
+13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	fr	ajuster	ROUTLEDGE-FTD-1994 p. 2036	high	verb, MECH ENG; also: monter
+14	tab	CAM: small bridge of material left so a cut part stays attached (also UI: a page tab)	fr	patte	ROUTLEDGE-FTD-1994 p. 5293	medium	sense: small tab of material (MECH, PROD ENG)
+14	tab	CAM: small bridge of material left so a cut part stays attached (also UI: a page tab)	fr	onglet	ROUTLEDGE-FTD-1994 p. 5293	high	sense: UI page tab (COMP)
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	fr	dessin	ROUTLEDGE-FTD-1994 p. 1634	high	differs from termbase: plan; also: plan (same entry, NAUT)
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	fr	dessin d'ensemble	FR-BARBEY-1979 p. 20	medium	sense: assembly drawing
+16	feed	the speed at which the tool moves through the material while cutting	fr	avance	ROUTLEDGE-FTD-1994 p. 1970	high	confirms termbase; lathework sense
+18	insert	tooling: replaceable carbide cutting tip; also insert a component or point	fr	plaquette de coupe	WFT-2-2004 p. 101	high	confirms termbase
+18	insert	tooling: replaceable carbide cutting tip; also insert a component or point	fr	plaquette	HAAS-FR-MILL-2023 p. 138	medium	fraise à plaquette
+19	joint	relation that places components and allows motion between them; also a weld joint	fr	joint	ROUTLEDGE-FTD-1994 p. 2875	high	confirms termbase; assembly-relation (CAD) sense not found
+19	joint	relation that places components and allows motion between them; also a weld joint	fr	joint soudé	FR-GUICHARD-2013 PDF p. 17	medium	sense: weld joint
+20	round	convex fillet on an outside edge; also round (circular) as an adjective	fr	arrondi	FR-BARBEY-1979 p. 132	medium	noun, drawing sense
+20	round	convex fillet on an outside edge; also round (circular) as an adjective	fr	arrondir	ROUTLEDGE-FTD-1994 p. 4604	high	verb, PROD ENG
+21	control	the CNC control unit of the machine (also UI: a control widget)	fr	commande	ROUTLEDGE-FTD-1994 p. 1144	high	termbase empty
+21	control	the CNC control unit of the machine (also UI: a control widget)	fr	commande numérique	HAAS-FR-LATHE-2023 p. 12	medium	the CNC control
+22	orbit	view: turn the camera around the model; EDM: sideways orbiting of the electrode	fr	orbite	ROUTLEDGE-FTD-1994 p. 3743	low	confirms termbase; dictionary has the astronomy sense only
+23	reach	usable length of a necked tool; also how far a tool or axis can get	fr	portée	ROUTLEDGE-FTD-1994 p. 4404	medium	MECH ENG, reach of hand; tool-reach sense not found
+24	floor	flat bottom of a pocket or step	fr	fond	FR-BARBEY-1979 p. 73	medium	fond de rainure (bottom of a groove)
+25	jaw	gripping part of a vise or chuck	fr	mors	ROUTLEDGE-FTD-1994 p. 2861	high	differs from termbase: machoire; also: mâchoire, bec
+25	jaw	gripping part of a vise or chuck	fr	mâchoire	ROUTLEDGE-FTD-1994 p. 2861	high	confirms termbase (mâchoire)
+25	jaw	gripping part of a vise or chuck	fr	mors	HAAS-FR-LATHE-2023 p. 16	medium	mors du mandrin
+26	clearance	safe height or gap for rapid moves above the work and clamps	fr	dégagement	HAAS-FR-MILL-2023 p. 84	medium	sense: free gap; clearance-height term not found
+27	bar	turning: long round or hex stock fed through a lathe (also UI: toolbar)	fr	barre	HAAS-FR-LATHE-2023 p. 21	medium	confirms termbase; ravitailleur de barres (bar feeder)
+27	bar	turning: long round or hex stock fed through a lathe (also UI: toolbar)	fr	barre	HAAS-FR-MILL-2023 p. 43	medium	sense: UI bar (barre d'état)
+28	wire	the thin electrode wire of a wire EDM machine	fr	fil	DPE-I1-2015 p. 31	high	confirms termbase; in électro-érosion à fil
+29	block	one line of an NC program; also a jaw block, title block or solid block	fr	bloc	HAAS-FR-MILL-2023 p. 34	medium	sense: NC program block
+30	construction	helper geometry not used to build the part (construction line, plane, axis)	fr	construction	ROUTLEDGE-FTD-1994 p. 1127	high	GEOM sense
+30	construction	helper geometry not used to build the part (construction line, plane, axis)	fr	lignes de construction	FR-BARBEY-1979 p. 17	medium	helper lines on a drawing
+31	pitch	distance between neighbouring thread crests or teeth	fr	pas	FR-BARBEY-1979 p. 56	medium	thread pitch; confirms termbase
+31	pitch	distance between neighbouring thread crests or teeth	fr	pas de la denture	WFT-2-2004 p. 199	high	gear tooth pitch; confirms termbase
+32	table	machine table the work is mounted on (also a data table or plasma table)	fr	table	ROUTLEDGE-FTD-1994 p. 5294	high	machine-tool table; also: plateau
+32	table	machine table the work is mounted on (also a data table or plasma table)	fr	table de la machine	HAAS-FR-MILL-2023 p. 95	medium	confirms termbase
+33	nose	tip of a turning insert or of a ball/bull cutter	fr	bec	ROUTLEDGE-FTD-1994 p. 3622	high	of tool; also: nez
+33	nose	tip of a turning insert or of a ball/bull cutter	fr	nez	HAAS-FR-LATHE-2023 p. 100	medium	compensation de nez d'outil
+34	condition	EDM: stored set of generator settings for a cut (also: a rule condition)	fr	conditions d'électroérosion	WFT-2-2004 p. 323	low	from a definition, not a headword; EDM settings sense
+35	draft	small taper given to walls so a moulded or cast part releases from the mould	fr	dépouille	DPE-I2-2015 p. 22	high	confirms termbase; forging draft
+35	draft	small taper given to walls so a moulded or cast part releases from the mould	fr	dépouille	FR-COL-2010 p. 421	medium	pressed part walls
+36	lead	lead-in or lead-out move; in threading, axial advance per revolution	fr	hauteur du pas	ROUTLEDGE-FTD-1994 p. 2997	high	sense: lead of a screw; lead-in/out move sense not found
+37	work offset	stored zero point of the work on the machine (G54 and others)	fr	décalage d'origine	HAAS-FR-MILL-2023 p. 47	medium	G54; also lathe manual p. 47
+38	turning	lathe work, where the part spins and a fixed tool cuts it	fr	tournage	ROUTLEDGE-FTD-1994 p. 5631	high	confirms termbase
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	fr	alésage	ROUTLEDGE-FTD-1994 p. 613	high	confirms termbase; verb aléser
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	fr	alésage	HAAS-FR-MILL-2023 p. 164	medium	cycle fixe d'alésage (G85)
+40	tabs	CAM: small bridges left to hold cut-out parts in place (also UI: page tabs)	fr	pattes	ROUTLEDGE-FTD-1994 p. 5293	medium	plural of patte; holding-tab sense
+40	tabs	CAM: small bridges left to hold cut-out parts in place (also UI: page tabs)	fr	onglets	HAAS-FR-MILL-2023 p. 35	medium	sense: UI page tabs (menu à onglets)
+41	index	to rotate the work to a fixed angle	fr	indexage	WFT-3-2004 p. 115	high	termbase empty
+41	index	to rotate the work to a fixed angle	fr	indexer	HAAS-FR-LATHE-2023 p. 88	medium	indexer la tourelle
+43	travel	how far an axis can move	fr	course	ROUTLEDGE-FTD-1994 p. 5553	high	of carriage (MECH ENG)
+43	travel	how far an axis can move	fr	limite de course	HAAS-FR-MILL-2023 p. 182	medium	axis travel limit setting
+44	pocket	closed recess cut down into a face; also the operation that clears it	fr	poche	HAAS-FR-MILL-2023 p. 165	medium	G150 fraisage d'une poche
+45	roll	rolling the tool around a corner; also roll rotation of the view or a ball	fr	roulis	ROUTLEDGE-FTD-1994 p. 4585	medium	sense: roll rotation (PHYS); roll-around-corner sense not found
+46	spline	smooth curve through control points; also a toothed shaft	fr	cannelure	ROUTLEDGE-FTD-1994 p. 5045	high	sense: toothed shaft; differs from termbase: spline (curve sense not found)
+47	taper	conical shape or spindle/holder cone; in wire EDM, the tilt of the wire	fr	conicité	ROUTLEDGE-FTD-1994 p. 5321	high	confirms termbase
+47	taper	conical shape or spindle/holder cone; in wire EDM, the tilt of the wire	fr	cône de broche	WFT-2-2004 p. 209	high	sense: spindle taper
+47	taper	conical shape or spindle/holder cone; in wire EDM, the tilt of the wire	fr	cône	HAAS-FR-MILL-2023 p. 52	medium	machines à cône 40/50
+48	rapid	fastest non-cutting move (G0)	fr	avance rapide	WFT-2-2004 p. 11	high	termbase empty
+48	rapid	fastest non-cutting move (G0)	fr	mouvement rapide	HAAS-FR-MILL-2023 p. 37	medium	Haas term for rapid moves
+49	flute	helical groove on a cutter that forms a cutting edge and carries chips out	fr	goujure	WFT-2-2004 p. 129	high	confirms termbase
+49	flute	helical groove on a cutter that forms a cutting edge and carries chips out	fr	cannelure	ROUTLEDGE-FTD-1994 p. 2101	high	differs from termbase: goujure
+49	flute	helical groove on a cutter that forms a cutting edge and carries chips out	fr	cannelures	HAAS-FR-MILL-2023 p. 78	medium	tool table column Flutes
+50	square	at 90 degrees; to make square	fr	équarrir	ROUTLEDGE-FTD-1994 p. 5067	high	verb, to make square (PROD ENG); also: dresser
+50	square	at 90 degrees; to make square	fr	équerre	ROUTLEDGE-FTD-1994 p. 5066	medium	the square (METR); d'équerre = at 90 degrees
+51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	fr	bossage	ROUTLEDGE-FTD-1994 p. 618	high	confirms termbase
+51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	fr	bossage	FR-BAHR-1991 p. 66	medium	piquage avec bossage
+52	home	machine reference position	fr	origine des axes de la machine	WFT-2-2004 p. 69	high	differs from termbase: "home"
+52	home	machine reference position	fr	retour à l'origine	HAAS-FR-MILL-2023 p. 23	medium	homing the axes
+55	flank	side surface of a cutting edge or tooth	fr	face de dépouille	WFT-2-2004 p. 5	high	confirms termbase; tool flank face
+55	flank	side surface of a cutting edge or tooth	fr	flanc	ROUTLEDGE-FTD-1994 p. 2050	high	sense: gear tooth flank
+56	rough	the roughing (bulk removal) stage or operation	fr	ébauche	WFT-2-2004 p. 323	high	EDM roughing; termbase empty
+56	rough	the roughing (bulk removal) stage or operation	fr	ébauche	HAAS-FR-LATHE-2023 p. 149	medium	cycle ébauche (G74)
+58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	fr	rebord	ROUTLEDGE-FTD-1994 p. 2048	high	confirms termbase
+58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	fr	bride	ROUTLEDGE-FTD-1994 p. 2048	high	confirms termbase; also: collerette
+59	jaws	the gripping parts of a vise or chuck	fr	mors	HAAS-FR-LATHE-2023 p. 16	medium	differs from termbase: mâchoire
+59	jaws	the gripping parts of a vise or chuck	fr	mâchoires	ROUTLEDGE-FTD-1994 p. 2861	high	confirms termbase
+60	chip	piece of material removed by the cutting edge	fr	copeau	ROUTLEDGE-FTD-1994 p. 910	high	confirms termbase
+60	chip	piece of material removed by the cutting edge	fr	copeau continu	WFT-2-2004 p. 23	high	confirms termbase
+61	blank	pre-cut piece of stock ready for machining	fr	flan	DPE-I2-2015 p. 201	high	sheet-metal blank; termbase empty
+61	blank	pre-cut piece of stock ready for machining	fr	ébauche	ROUTLEDGE-FTD-1994 p. 560	high	PROD ENG; also: flan
+63	cusp	ridge height left between passes	fr	crête	WFT-2-2004 p. 269	low	from a definition, not a headword
+64	true	running without wobble; to make concentric	fr	dégauchir	ROUTLEDGE-FTD-1994 p. 5601	high	MECH ENG; also: dresser, défausser
+65	facing	cutting a flat surface across the end or top of the work	fr	dressage	HAAS-FR-LATHE-2023 p. 149	medium	G94 cycle de dressage
+65	facing	cutting a flat surface across the end or top of the work	fr	dresser	ROUTLEDGE-FTD-1994 p. 1931	high	verb; also: dresser sur face
+66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	fr	congé de raccordement	DPE-I1-2015 p. 5	high	confirms termbase
+66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	fr	congé de raccordement	ROUTLEDGE-FTD-1994 p. 2003	high	confirms termbase; also: congé
+68	datum	reference feature or point that dimensions are measured from	fr	face de référence	FR-GOUSSET-2012 p. 31	medium	differs from termbase: ligne de référence
+69	gauge	measuring tool or fixed size check	fr	calibre	ROUTLEDGE-FTD-1994 p. 2257	high	confirms termbase; also: jauge
+69	gauge	measuring tool or fixed size check	fr	jauge	HAAS-FR-MILL-2023 p. 6	medium	sense: gauge instrument (pressure)
+70	land	narrow flat behind a cutting edge	fr	listel	WFT-2-2004 p. 131	high	termbase empty
+70	land	narrow flat behind a cutting edge	fr	saillie	ROUTLEDGE-FTD-1994 p. 2961	high	of drill
+72	tap	tool that cuts an internal thread in a drilled hole	fr	taraud	ROUTLEDGE-FTD-1994 p. 5318	high	termbase empty
+72	tap	tool that cuts an internal thread in a drilled hole	fr	taraud	WFT-2-2004 p. 127	high	taraud à entrée hélicoïdale
+73	allowance	material left on a surface for a later operation	fr	surépaisseur	ROUTLEDGE-FTD-1994 p. 169	high	termbase empty
+73	allowance	material left on a surface for a later operation	fr	surépaisseur de matière	WFT-2-2004 p. 19	high	also: surépaisseur
+74	finishing	final cutting to size with a light cut	fr	passe de finition	HAAS-FR-MILL-2023 p. 170	medium	differs from termbase: finissage
+74	finishing	final cutting to size with a light cut	fr	finissage	ROUTLEDGE-FTD-1994 p. 2018	low	confirms termbase; dictionary gives it for glass/paper only
+76	chuck	rotating jawed clamp on a lathe spindle (or drill) that grips the work or tool	fr	mandrin	ROUTLEDGE-FTD-1994 p. 935	high	confirms termbase; also: mandrin de serrage
+76	chuck	rotating jawed clamp on a lathe spindle (or drill) that grips the work or tool	fr	mandrin	WFT-3-2004 p. 115	high	confirms termbase
+77	nest	arrange parts on a sheet to save material	fr	imbriquer	ROUTLEDGE-FTD-1994 p. 3538	medium	adj imbriqué (computing sense)
+78	pierce	burning the first hole through sheet before a plasma/laser cut starts	fr	perçage	ROUTLEDGE-FTD-1994 p. 4026	low	piercing die, press tool; thermal-cut pierce sense not found
+79	relief	clearance behind a cutting edge; also a recess	fr	détalonnage	WFT-2-2004 p. 135	high	confirms termbase
+79	relief	clearance behind a cutting edge; also a recess	fr	dépouille	ROUTLEDGE-FTD-1994 p. 4485	high	also: dégagement
+80	stepover	sideways distance between neighbouring passes	fr	prise de passe latérale	WFT-2-2004 p. 327	medium	EDM context; termbase empty
+80	stepover	sideways distance between neighbouring passes	fr	largeur de coupe	WFT-2-2004 p. 31	low	sense uncertain
+81	chip load	material thickness removed by each tooth per revolution	fr	avance par dent	WFT-2-2004 p. 13	high	termbase empty
+82	wear	small correction entered on the control for tool wear	fr	usure	WFT-2-2004 p. 436	high	confirms termbase
+82	wear	small correction entered on the control for tool wear	fr	usure	HAAS-FR-MILL-2023 p. 78	medium	wear offset column (usure du diamètre)
+83	part	one finished piece, modelled or machined	fr	pièce	HAAS-FR-LATHE-2023 p. 79	medium	face de la pièce
+85	infeed	how the tool steps into a thread or groove pass by pass	fr	avance en plongée	ROUTLEDGE-FTD-1994 p. 2710	high	differs from termbase: mise en position radiale
+86	view	one projection of the part on a drawing	fr	vue	FR-BARBEY-1979 p. 6	high	confirms termbase; also FR-GOUSSET-2012 p. 10 (vue de face)
+87	envelope	working volume of the machine	fr	zone de travail	HAAS-FR-MILL-2023 p. 17	medium	work area; termbase empty
+88	sketch	2D drawing on a plane that features are built from	fr	croquis	ROUTLEDGE-FTD-1994 p. 4917	high	also: esquisse (termbase)
+88	sketch	2D drawing on a plane that features are built from	fr	esquisse	FR-GOUSSET-2012 p. 2	medium	confirms termbase; design-stage sense
+89	axis	straight reference line, or a machine axis	fr	axe	HAAS-FR-MILL-2023 p. 18	medium	machine axes; confirms termbase
+89	axis	straight reference line, or a machine axis	fr	axe de symétrie	FR-BARBEY-1979 p. 85	medium	drawing sense
+90	operation	one machining step with one tool and one strategy	fr	opération d'usinage	HAAS-FR-MILL-2023 p. 28	medium	termbase empty
+90	operation	one machining step with one tool and one strategy	fr	opération	ROUTLEDGE-FTD-1994 p. 3727	high	MECH ENG; also: passe
+91	cavity	mould half or recess that forms the part shape	fr	empreinte	ROUTLEDGE-FTD-1994 p. 833	high	injection moulds (empreinte rapportée); differs from termbase: cavité d'un moule
+91	cavity	mould half or recess that forms the part shape	fr	cavité	ROUTLEDGE-FTD-1994 p. 833	high	confirms termbase (generic)
+92	skim	light finishing pass in wire EDM	fr	passe de finition	HAAS-FR-MILL-2023 p. 170	low	finishing pass, not EDM-specific
+93	profile	outline of a part or the operation that cuts along that outline	fr	profil	FR-COL-2010 p. 89	medium	termbase empty
+93	profile	outline of a part or the operation that cuts along that outline	fr	contournage	HAAS-FR-MILL-2023 p. 159	medium	sense: contouring operation
+94	cut	one cutting action or the material removed by it	fr	coupe	HAAS-FR-LATHE-2023 p. 156	medium	profondeur de coupe; confirms termbase
+94	cut	one cutting action or the material removed by it	fr	couper	ROUTLEDGE-FTD-1994 p. 1296	high	verb, MECH tools; also: tailler
+97	neck	reduced diameter behind the cutting part of a tool	fr	gorge de dégagement	WFT-2-2004 p. 129	high	reduced-diameter part of a tool; termbase empty
+97	neck	reduced diameter behind the cutting part of a tool	fr	col	ROUTLEDGE-FTD-1994 p. 3529	medium	MECH; also: collet
+98	plane	flat infinite reference surface	fr	plan	ROUTLEDGE-FTD-1994 p. 4064	high	confirms termbase
+98	plane	flat infinite reference surface	fr	plan XY	HAAS-FR-MILL-2023 p. 103	medium	G17 plane
+99	surface	zero-thickness face geometry	fr	surface	ROUTLEDGE-FTD-1994 p. 5249	high	confirms termbase
+100	dwell	pause of the tool at a position (G4)	fr	temporisation	HAAS-FR-MILL-2023 p. 132	medium	confirms termbase
+100	dwell	pause of the tool at a position (G4)	fr	temps d'arrêt	DPE-I2-2015 p. 75	high	differs from termbase: temporisation
+100	dwell	pause of the tool at a position (G4)	fr	temps d'arrêt	ROUTLEDGE-FTD-1994 p. 1684	high	dwell time (MECH)
+101	rapids	rapid (G0) positioning moves	fr	déplacement rapide	WFT-2-2004 p. 67	high	termbase empty
+101	rapids	rapid (G0) positioning moves	fr	mouvement rapide	HAAS-FR-MILL-2023 p. 37	medium	Haas term for rapid moves
+103	stepdown	depth cut in one pass (axial depth per layer)	fr	profondeur de passe	WFT-2-2004 p. 19	high	termbase empty
+103	stepdown	depth cut in one pass (axial depth per layer)	fr	profondeur de passe	ROUTLEDGE-FTD-1994 p. 1430	high	depth of cut; also: profondeur de coupe
+103	stepdown	depth cut in one pass (axial depth per layer)	fr	profondeur de coupe	HAAS-FR-LATHE-2023 p. 156	medium	canned cycle depth setting
+104	stick-out	length the tool projects from the holder	fr	porte-à-faux	ROUTLEDGE-FTD-1994 p. 3800	low	entry is overhang (CONST); tool sense not confirmed
+105	path	the toolpath of an operation	fr	trajectoire	WFT-3-2004 p. 85	high	tool path; termbase empty
+105	path	the toolpath of an operation	fr	trajectoire	HAAS-FR-MILL-2023 p. 21	medium	trajectoire programmée
+106	origin	zero point of a coordinate system	fr	origine	HAAS-FR-MILL-2023 p. 23	medium	confirms termbase
+106	origin	zero point of a coordinate system	fr	point origine	WFT-2-2004 p. 69	high	confirms termbase
+107	balloon	circled item number pointing to a part	fr	repère	FR-BAHR-1991 p. 15	high	differs from termbase: bulle; also FR-BARBEY-1979 p. 11
+108	flush	flow of dielectric fluid through the cut	fr	arrosage	HAAS-FR-MILL-2023 p. 3	low	coolant flood; EDM flushing term not found
+109	flutes	number of cutting edges (helical grooves) of a cutter	fr	goujures	WFT-2-2004 p. 129	high	termbase empty
+109	flutes	number of cutting edges (helical grooves) of a cutter	fr	cannelures	HAAS-FR-MILL-2023 p. 78	medium	number-of-flutes column
+110	rib	thin wall added to stiffen a part	fr	nervure	DPE-I2-2015 p. 40	high	confirms termbase
+110	rib	thin wall added to stiffen a part	fr	nervure	ROUTLEDGE-FTD-1994 p. 4554	high	confirms termbase
+112	start hole	pre-drilled hole the wire is threaded through	fr	avant-trou	WFT-2-2004 p. 113	medium	pre-drilled hole; termbase empty
+113	undercut	region a tool cannot reach from straight above; also a relief groove	fr	contre-dépouille	FR-COL-2010 p. 443	high	confirms termbase; also FR-DELPECH-2010 p. 12
+113	undercut	region a tool cannot reach from straight above; also a relief groove	fr	dépouille inverse	DPE-I2-2015 p. 281	high	also
+114	material	workpiece material (steel, aluminium)	fr	matière	ROUTLEDGE-FTD-1994 p. 3251	high	differs from termbase: matière première; also: matériau
+114	material	workpiece material (steel, aluminium)	fr	matériau	HAAS-FR-MILL-2023 p. 57	medium	material of the workpiece
+116	component	one part or subassembly placed in an assembly	fr	organe	ROUTLEDGE-FTD-1994 p. 1082	high	confirms termbase; also: composant (PROD ENG)
+116	component	one part or subassembly placed in an assembly	fr	composant	HAAS-FR-MILL-2023 p. 13	medium	machine components
+118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	fr	porte-outil	ROUTLEDGE-FTD-1994 p. 5497	high	tool holder; termbase empty
+118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	fr	porte-outil	WFT-3-2004 p. 119	high	tool holder
+119	program	the NC program the machine runs	fr	programme	WFT-2-2004 p. 67	high	confirms termbase
+119	program	the NC program the machine runs	fr	programme	HAAS-FR-MILL-2023 p. 17	medium	confirms termbase
+120	collet	slotted sleeve that grips a tool or bar when tightened	fr	pince	HAAS-FR-LATHE-2023 p. 29	medium	confirms termbase
+120	collet	slotted sleeve that grips a tool or bar when tightened	fr	pince américaine	ROUTLEDGE-FTD-1994 p. 1041	high	machine tools; also: bague de serrage
+120	collet	slotted sleeve that grips a tool or bar when tightened	fr	mandrin à pince	WFT-2-2004 p. 61	high	collet chuck
+124	parting	cutting off the part from the bar on a lathe	fr	tronçonnage	WFT-2-2004 p. 97	high	confirms termbase
+124	parting	cutting off the part from the bar on a lathe	fr	tronçonnage	ROUTLEDGE-FTD-1994 p. 1300	high	confirms termbase; also: décolletage
+125	roughing	fast bulk removal of material, leaving some for finishing	fr	dégrossissage	ROUTLEDGE-FTD-1994 p. 4602	high	confirms termbase; also: ébauchage
+126	title block	box on a drawing with part name, scale, author	fr	cartouche	FR-BARBEY-1979 p. 3	high	confirms termbase; also FR-BAHR-1991 p. 2
+127	trunnion	tilting rotary table supported on both sides	fr	tourillon	ROUTLEDGE-FTD-1994 p. 5603	high	sense: pivot journal; trunnion-table term not found
+129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	fr	broche	ROUTLEDGE-FTD-1994 p. 5038	high	confirms termbase
+129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	fr	broche	WFT-2-2004 p. 49	high	confirms termbase
+130	wall	side surface of a part, pocket or boss	fr	paroi	ROUTLEDGE-FTD-1994 p. 5852	high	confirms termbase
+130	wall	side surface of a part, pocket or boss	fr	paroi	FR-COL-2010 p. 421	medium	walls of a pressed part
+131	plate	flat stock or a flat part	fr	plaque	ROUTLEDGE-FTD-1994 p. 4076	high	MECH; also: tôle
+132	slot	narrow straight or curved groove as wide as (or a little wider than) the tool	fr	rainure	HAAS-FR-MILL-2023 p. 102	medium	differs from termbase: fente
+132	slot	narrow straight or curved groove as wide as (or a little wider than) the tool	fr	rainure	ROUTLEDGE-FTD-1994 p. 4943	high	MECH ENG; also: fente, encoche, mortaise
+133	boundary	limit curve that restricts where a toolpath cuts	fr	limite	ROUTLEDGE-FTD-1994 p. 628	low	construction sense only
+134	bull nose	end mill with flat bottom and radiused corners	fr	fraise torique	WFT-2-2004 p. 189	high	termbase empty
+135	climb	climb (down) milling direction	fr	en avalant	WFT-2-2004 p. 169	high	fraisage en avalant; also: en concordance
+136	gauge length	tool length measured from the spindle gauge line	fr	longueur d'outil	HAAS-FR-MILL-2023 p. 34	medium	tool length offset sense
+137	rack	straight toothed bar meshing with a pinion	fr	crémaillère	ROUTLEDGE-FTD-1994 p. 4355	high	confirms termbase
+138	dimension	measured size shown on a drawing	fr	cote	FR-BARBEY-1979 p. 5	high	confirms termbase; also FR-BAHR-1991 (cotation)
+138	dimension	measured size shown on a drawing	fr	coter	ROUTLEDGE-FTD-1994 p. 1512	high	verb, drawing
+139	section	cut through a part shown on a drawing	fr	coupe	FR-BARBEY-1979 p. 6	high	coupe A-A; also FR-GOUSSET-2012 (coupes et sections)
+139	section	cut through a part shown on a drawing	fr	section	ROUTLEDGE-FTD-1994 p. 4729	high	GEOM, MECH ENG
+140	thread	helical ridge of a screw or the cut that makes it	fr	filetage	ROUTLEDGE-FTD-1994 p. 5428	high	also: filet (confirms termbase)
+140	thread	helical ridge of a screw or the cut that makes it	fr	filetage	FR-BARBEY-1979 p. 56	medium	also
+141	outline	outer boundary curve of a shape	fr	contour	ROUTLEDGE-FTD-1994 p. 3778	high	MECH ENG; also: profil
+141	outline	outer boundary curve of a shape	fr	contours	FR-GOUSSET-2012 p. 3	medium	contours et arêtes vues
+142	boring	enlarging a hole with a single-point tool	fr	alésage	ROUTLEDGE-FTD-1994 p. 615	high	differs from termbase: alésage à l'outil
+142	boring	enlarging a hole with a single-point tool	fr	alésage	HAAS-FR-MILL-2023 p. 164	medium	cycle fixe d'alésage
+144	core	mould half forming the inside shape	fr	noyau	ROUTLEDGE-FTD-1994 p. 1169	medium	casting core; mould-half sense not confirmed
+145	hatch	pattern of lines filling a cut area	fr	hachure	ROUTLEDGE-FTD-1994 p. 2441	high	confirms termbase
+145	hatch	pattern of lines filling a cut area	fr	hachures	FR-BARBEY-1979 p. 27	medium	also FR-BAHR-1991 p. 35
+146	optional stop	program stop active only when switched on (M1)	fr	arrêt optionnel	HAAS-FR-MILL-2023 p. 92	medium	M01; differs from termbase: arrêt facultatif
+147	parallels	precision ground bars that raise the work in a vise	fr	cale	WFT-2-2004 p. 167	low	confirms termbase; spacer sense, parallel-bar sense not confirmed
+150	spark gap	gap between electrode and work during EDM	fr	distance d'étincelage	WFT-2-2004 p. 325	high	termbase empty
+151	solid	closed volume body	fr	solide	ROUTLEDGE-FTD-1994 p. 4985	high	GEOM, PHYS
+152	contour	operation that follows a profile wall with the tool side	fr	contour	HAAS-FR-MILL-2023 p. 167	medium	confirms termbase
+152	contour	operation that follows a profile wall with the tool side	fr	contournage	HAAS-FR-MILL-2023 p. 159	medium	sense: contouring operation
+153	mesh	surface made of triangles (STL)	fr	maille	ROUTLEDGE-FTD-1994 p. 3297	low	network mesh sense; STL mesh term not found
+155	mill	milling machine, or to cut with a rotating cutter	fr	fraiseuse	HAAS-FR-MILL-2023 p. 2	medium	milling machine
+155	mill	milling machine, or to cut with a rotating cutter	fr	fraiser	ROUTLEDGE-FTD-1994 p. 3363	high	verb (MECH)
+157	vise	machine vise: two jaws that clamp the work on the table	fr	étau	HAAS-FR-MILL-2023 p. 3	medium	confirms termbase
+158	chamfer	small angled cut that replaces a sharp edge	fr	chanfrein	ROUTLEDGE-FTD-1994 p. 877	high	confirms termbase
+158	chamfer	small angled cut that replaces a sharp edge	fr	chanfrein	FR-BARBEY-1979 p. 16	medium	also
+159	weld	joint made by fusing metal, or weldment features	fr	soudure	ROUTLEDGE-FTD-1994 p. 5903	high	confirms termbase
+160	drill	tool, or operation, that makes a round hole by plunging along its axis	fr	foret	ROUTLEDGE-FTD-1994 p. 1641	high	confirms termbase
+160	drill	tool, or operation, that makes a round hole by plunging along its axis	fr	foret	HAAS-FR-MILL-2023 p. 79	medium	confirms termbase
+161	tangent	touching smoothly without a corner	fr	tangent	ROUTLEDGE-FTD-1994 p. 5315	high	GEOM adjective
+163	WCS	work coordinate system: the part zero used by the program	fr	système de coordonnées de travail	HAAS-FR-MILL-2023 p. 81	medium	G52/G54 context
+164	zero	reference point the program measures from	fr	point zéro	HAAS-FR-LATHE-2023 p. 47	medium	point zéro de la pièce
+165	tilt	tilting a rotary axis or the tool	fr	inclinaison	ROUTLEDGE-FTD-1994 p. 5463	low	camera tilt sense only
+166	radial	across the cutter axis (radial depth, stepover)	fr	radial	ROUTLEDGE-FTD-1994 p. 4359	high	MECH
+167	limits	maximum travel of the machine axes	fr	limites de course	HAAS-FR-LATHE-2023 p. 159	medium	also mill manual p. 186
+168	bend	curved fold in sheet metal	fr	cintrage	ROUTLEDGE-FTD-1994 p. 501	high	angle de cintrage (PROD ENG); also: pli
+168	bend	curved fold in sheet metal	fr	plier	ROUTLEDGE-FTD-1994 p. 502	high	verb; also: cintrer
+169	toolpath	the computed path the tool centre or tip follows	fr	trajectoire de l'outil	DPE-I2-2015 p. 253	high	confirms termbase
+169	toolpath	the computed path the tool centre or tip follows	fr	trajectoire d'outil	HAAS-FR-MILL-2023 p. 101	medium	confirms termbase
+170	job	a set of setups and operations for one part	fr	tâche d'usinage	HAAS-FR-MILL-2023 p. 20	low	sense uncertain
+171	rotary	rotary axis or table that turns the work	fr	table rotative	ROUTLEDGE-FTD-1994 p. 4546	high	also: table tournante
+171	rotary	rotary axis or table that turns the work	fr	table rotative	HAAS-FR-MILL-2023 p. 6	medium	also
+172	assembly	design made of several placed parts	fr	assemblage	ROUTLEDGE-FTD-1994 p. 326	high	MECH; also: ensemble
+175	scale	ratio of drawing size to real size	fr	échelle	FR-BARBEY-1979 p. 6	high	confirms termbase; also FR-GOUSSET-2012, FR-BAHR-1991 p. 9
+177	plunge	straight axial move of the tool into the material	fr	plongée	WFT-2-2004 p. 231	medium	plunge grinding context
+178	constraint	rule that fixes a sketch relation (parallel, tangent, equal)	fr	contrainte	ROUTLEDGE-FTD-1994 p. 1126	high	COMP sense
+179	order	sequence in which cuts are made	fr	ordre	HAAS-FR-MILL-2023 p. 54	medium	tool order column
+180	parallel	toolpath of straight parallel passes (raster)	fr	passes parallèles	HAAS-FR-LATHE-2023 p. 132	medium	parallel passes
+181	projection	method of placing views (first or third angle)	fr	projection	FR-BARBEY-1979 p. 16	high	confirms termbase; also FR-GOUSSET-2012 (projections orthogonales)
+183	climb milling	milling where the cutter rotation and the feed go the same way (down milling)	fr	fraisage en avalant	WFT-2-2004 p. 169	high	confirms termbase; also: en concordance
+184	engagement	how much of the cutter is in contact with the material	fr	engagement	WFT-2-2004 p. 19	medium	tool engagement
+185	lead angle	forward tilt of the tool in multi-axis cutting	fr	angle d'incidence	WFT-2-2004 p. 197	low	cutting-tool angle; multi-axis tilt sense not confirmed
+186	nesting	arranging parts on a sheet to save material	fr	imbrication	ROUTLEDGE-FTD-1994 p. 3539	medium	computing sense; also: emboîtement
+187	overhang	length a tool sticks out of the holder	fr	porte-à-faux	ROUTLEDGE-FTD-1994 p. 3800	medium	CONST, VEHICLES
+188	turret	indexing tool carrier on a lathe	fr	tourelle	WFT-2-2004 p. 109	high	confirms termbase
+188	turret	indexing tool carrier on a lathe	fr	tourelle revolver	ROUTLEDGE-FTD-1994 p. 5634	high	confirms termbase; also: porte-outil revolver
+189	electrode	the tool that sparks the shape in EDM	fr	électrode	ROUTLEDGE-FTD-1994 p. 1749	high	confirms termbase
+190	clamp	device that presses the work down or together	fr	bride de serrage	WFT-2-2004 p. 61	high	confirms termbase
+190	clamp	device that presses the work down or together	fr	bride	ROUTLEDGE-FTD-1994 p. 955	high	also: bride de serrage, serre-joint
+191	shank	cylindrical part of a cutter that is clamped in the holder	fr	queue	WFT-2-2004 p. 135	high	confirms termbase
+192	tolerance	allowed deviation of the computed path or of a dimension	fr	tolérance	ROUTLEDGE-FTD-1994 p. 5490	high	confirms termbase
+192	tolerance	allowed deviation of the computed path or of a dimension	fr	tolérance	FR-BARBEY-1979 p. 67	medium	also
+194	extrude	sweep a sketch profile straight to make a solid	fr	extruder	ROUTLEDGE-FTD-1994 p. 1922	low	process sense (plastics); CAD extrude not confirmed
+195	probe	touch sensor that measures the work or tool	fr	palpeur	WFT-3-2004 p. 109	high	differs from termbase: sonde
+195	probe	touch sensor that measures the work or tool	fr	palpeur	HAAS-FR-MILL-2023 p. 45	medium	differs from termbase: sonde
+196	teeth	cutting edges of a tool, or the teeth of a gear	fr	dents	ROUTLEDGE-FTD-1994 p. 5341	high	also: denture (confirms termbase)
+196	teeth	cutting edges of a tool, or the teeth of a gear	fr	dents	HAAS-FR-MILL-2023 p. 124	medium	nombre de dents
+197	hub	central boss of a wheel or gear mounted on a shaft	fr	moyeu	ROUTLEDGE-FTD-1994 p. 2583	high	differs from termbase: moyeu du rotor
+197	hub	central boss of a wheel or gear mounted on a shaft	fr	moyeu	FR-BARBEY-1979 p. 85	medium	also
+198	shaft	rotating cylindrical machine element	fr	arbre	ROUTLEDGE-FTD-1994 p. 4814	high	confirms termbase
+198	shaft	rotating cylindrical machine element	fr	arbre	FR-BARBEY-1979 p. 62	medium	confirms termbase
+199	tool library	stored list of available tools with their data	fr	tableau d'outils	HAAS-FR-MILL-2023 p. 52	medium	tool table page
+201	chord	straight segment approximating an arc	fr	corde	ROUTLEDGE-FTD-1994 p. 927	high	confirms termbase
+202	construction line	helper line not used to build geometry	fr	ligne de construction	FR-BARBEY-1979 p. 17	high	confirms termbase; also FR-GOUSSET-2012 p. 29
+203	retract	moving the tool away (usually up) after a cut	fr	rétracter	HAAS-FR-LATHE-2023 p. 21	medium	tailstock retract; tool retract not confirmed
+204	sheet metal	parts made by bending flat sheet	fr	tôle	ROUTLEDGE-FTD-1994 p. 4827	high	confirms termbase
+204	sheet metal	parts made by bending flat sheet	fr	tôlerie	FR-GOUSSET-2012 p. 41	medium	sheet-metal work
+205	groove	narrow recess cut around or into a part	fr	gorge	ROUTLEDGE-FTD-1994 p. 2364	high	confirms termbase; also: rainure
+205	groove	narrow recess cut around or into a part	fr	gorge	FR-BARBEY-1979 p. 5	medium	gorge torique
+207	collision	the tool, holder or machine hitting the part, clamps or itself	fr	collision	WFT-3-2004 p. 109	high	détection de collision
+207	collision	the tool, holder or machine hitting the part, clamps or itself	fr	collision	HAAS-FR-MILL-2023 p. 82	medium	also
+208	tooth	cutting edge of a multi-edge tool; also gear tooth	fr	dent	ROUTLEDGE-FTD-1994 p. 5341	high	confirms termbase
+208	tooth	cutting edge of a multi-edge tool; also gear tooth	fr	dent	WFT-2-2004 p. 159	high	dent de broche
+209	helix	spiral entry path that ramps the tool down into the material	fr	hélice	DPE-I2-2015 p. 267	high	confirms termbase; sense: spiral tool path
+209	helix	spiral entry path that ramps the tool down into the material	fr	hélice	ROUTLEDGE-FTD-1994 p. 2491	high	confirms termbase
+210	workholding	everything that holds the work on the machine	fr	porte-pièce	WFT-3-2004 p. 117	high	termbase empty
+210	workholding	everything that holds the work on the machine	fr	dispositif de serrage	HAAS-FR-MILL-2023 p. 17	medium	also
+211	blind	hole or pocket that does not go through	fr	borgne	ROUTLEDGE-FTD-1994 p. 571	high	trou borgne
+213	gusset	triangular stiffening plate in a corner	fr	gousset	FR-GOUSSET-2012 p. 178	high	confirms termbase; also FR-BAHR-1991 p. 30
+213	gusset	triangular stiffening plate in a corner	fr	gousset	ROUTLEDGE-FTD-1994 p. 2388	medium	shipbuilding sense
+214	leader	line from a note to the feature it describes	fr	ligne de repère	FR-GOUSSET-2012 p. 3	medium	differs from termbase: flèche d'annotation
+216	modal	a code that stays active until changed	fr	modal	HAAS-FR-MILL-2023 p. 164	medium	also
+217	peck	drilling in steps, backing out to clear chips	fr	débourrage	HAAS-FR-MILL-2023 p. 164	medium	perçage avec débourrage (G83)
+219	shop	machine shop	fr	atelier	ROUTLEDGE-FTD-1994 p. 4843	high	confirms termbase
+219	shop	machine shop	fr	atelier d'usinage	HAAS-FR-MILL-2023 p. 21	medium	confirms termbase
+221	speeds and feeds	the spindle speed and feed rate chosen for a cut	fr	vitesses et avances	HAAS-FR-MILL-2023 p. 21	medium	also
+222	spot drill	short stiff drill used to start a hole at an exact location before drilling	fr	foret à centrer	HAAS-FR-MILL-2023 p. 107	medium	centre drill used to spot
+222	spot drill	short stiff drill used to start a hole at an exact location before drilling	fr	foret à centrer	WFT-2-2004 p. 121	high	centre drill
+223	stock to leave	material deliberately left on for a later finishing pass	fr	surépaisseur de matière	WFT-2-2004 p. 19	high	termbase empty
+225	weldment	frame or structure made of welded members	fr	assemblage soudé	ROUTLEDGE-FTD-1994 p. 5906	high	differs from termbase: construction soudee; also termbase assemblage mécanosoudé
+226	kerf	width of material removed by a saw, laser, plasma or wire	fr	saignée	FR-GUICHARD-2013 PDF p. 45	medium	confirms termbase
+226	kerf	width of material removed by a saw, laser, plasma or wire	fr	trait de scie	ROUTLEDGE-FTD-1994 p. 4669	high	saw kerf; differs from termbase: saignée
+227	workshop	the machine shop	fr	atelier	ROUTLEDGE-FTD-1994 p. 5957	high	confirms termbase
+228	dowel	precision pin for locating parts	fr	goujon	ROUTLEDGE-FTD-1994 p. 1613	high	confirms termbase
+228	dowel	precision pin for locating parts	fr	goupille	FR-BARBEY-1979 p. 22	medium	also
+229	tool number	pocket/station number of a tool in the changer or turret	fr	numéro d'outil	HAAS-FR-MILL-2023 p. 52	medium	termbase empty
+230	centerline	chain line marking an axis of symmetry	fr	trait mixte fin	FR-BAHR-1991 p. 7	medium	axis drawn as a thin chain line
+230	centerline	chain line marking an axis of symmetry	fr	axe de symétrie	FR-BARBEY-1979 p. 85	medium	confirms termbase (axe)
+231	coolant	cutting fluid or air that cools and clears chips	fr	liquide de coupe	HAAS-FR-MILL-2023 p. 4	medium	coolant
+231	coolant	cutting fluid or air that cools and clears chips	fr	huile de coupe	ROUTLEDGE-FTD-1994 p. 1156	high	in machine tools
+232	overlap	how far a closed cut continues past its start	fr	recouvrement	ROUTLEDGE-FTD-1994 p. 3803	high	confirms termbase
+233	adaptive	roughing strategy that keeps the tool engagement constant	fr	adaptatif	ROUTLEDGE-FTD-1994 p. 69	medium	generic adjective (MECH)
+234	cycle	a built-in control routine such as a drilling cycle	fr	cycle fixe	HAAS-FR-MILL-2023 p. 51	medium	canned cycle
+234	cycle	a built-in control routine such as a drilling cycle	fr	cycle automatique	WFT-2-2004 p. 65	high	NC cycle
+235	milling	cutting with a rotating multi-tooth cutter	fr	fraisage	ROUTLEDGE-FTD-1994 p. 3367	high	confirms termbase
+236	threading	cutting a screw thread	fr	filetage	ROUTLEDGE-FTD-1994 p. 5430	high	confirms termbase
+236	threading	cutting a screw thread	fr	filetage	HAAS-FR-LATHE-2023 p. 149	medium	cycle de filetage (G92)
+237	tool axis	direction of the cutter centreline	fr	axe d'outil	HAAS-FR-MILL-2023 p. 167	medium	confirms termbase
+238	workpiece	the part being machined	fr	pièce à usiner	ROUTLEDGE-FTD-1994 p. 5957	high	differs from termbase: pièce à travailler
+241	ID	inside diameter	fr	diamètre intérieur	HAAS-FR-LATHE-2023 p. 138	high	abbrev. DI; also FR-BAHR-1991 p. 30
+242	pipe	tubular routed body	fr	tuyau	FR-COL-2010 p. 120	medium	confirms termbase
+244	start point	where a toolpath begins	fr	point de départ	ROUTLEDGE-FTD-1994 p. 5098	high	starting point (MECH ENG)
+244	start point	where a toolpath begins	fr	point de départ	HAAS-FR-MILL-2023 p. 112	medium	return point of a move
+245	axial	along the cutter axis (axial depth, stepdown)	fr	axial	ROUTLEDGE-FTD-1994 p. 391	medium	jeu axial (MECH)
+246	ball-nose	end mill with a hemispherical tip, for 3D surfaces	fr	fraise à bout hémisphérique	WFT-2-2004 p. 189	high	termbase empty
+246	ball-nose	end mill with a hemispherical tip, for 3D surfaces	fr	bout sphérique	HAAS-FR-MILL-2023 p. 138	medium	tool type
+247	compensation	control-side adjustment for tool radius or length	fr	compensation du rayon de l'outil	WFT-2-2004 p. 197	high	tool radius compensation
+247	compensation	control-side adjustment for tool radius or length	fr	compensation de fraise	HAAS-FR-MILL-2023 p. 51	medium	also
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	fr	lamage	WFT-2-2004 p. 115	high	confirms termbase
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	fr	lamage	FR-BARBEY-1979 p. 85	medium	confirms termbase
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	fr	chambrage	ROUTLEDGE-FTD-1994 p. 1195	high	also: outil à lamer, suralésage
+250	spindle speed	rotation speed of the spindle, in revolutions per minute	fr	vitesse de broche	HAAS-FR-MILL-2023 p. 24	medium	confirms termbase (vitesse broche)
+251	torch	the plasma or flame cutting head	fr	torche	ROUTLEDGE-FTD-1994 p. 5505	high	welding/plasma; also: chalumeau
+252	dovetail	angled locating form used to grip the work	fr	queue d'aronde	DPE-I2-2015 p. 48	high	confirms termbase
+252	dovetail	angled locating form used to grip the work	fr	queue d'aronde	ROUTLEDGE-FTD-1994 p. 1613	high	confirms termbase
+254	spindle axis	axis about which the spindle turns	fr	axe de la broche	HAAS-FR-LATHE-2023 p. 132	medium	termbase empty
+257	cross-drill	drilling across a part's axis	fr	perçage radial	HAAS-FR-LATHE-2023 p. 150	low	lathe radial drilling cycle; closest found
+258	revolve	turn a sketch profile around an axis to make a solid	fr	révolution	ROUTLEDGE-FTD-1994 p. 4546	medium	solid of revolution (GEOM); verb not confirmed
+259	spiral	path winding out from or into a centre	fr	spirale	DPE-I2-2015 p. 267	low	confirms termbase; in a definition only
+260	surface speed	cutting speed at the tool edge, metres or feet per minute	fr	vitesse de coupe	WFT-2-2004 p. 13	high	termbase empty
+260	surface speed	cutting speed at the tool edge, metres or feet per minute	fr	vitesse de surface	HAAS-FR-LATHE-2023 p. 96	medium	vitesse de surface constante
+261	wire EDM	electrical discharge machining with a moving wire electrode	fr	électro-érosion à fil	DPE-I1-2015 p. 31	high	termbase empty
+263	conventional	conventional (up) milling direction	fr	fraisage en opposition	WFT-2-2004 p. 169	high	termbase empty
+268	live tooling	powered rotating tools on a lathe turret	fr	outil motorisé	HAAS-FR-MILL-2023 p. 80	medium	also: outil tournant (HAAS-FR-LATHE-2023 p. 78)
+271	chamfer mill	cutter with angled edges for edge breaks and chamfers	fr	fraise conique	WFT-2-2004 p. 187	medium	angled form cutter
+272	multi-axis	machining with more than three axes moving or indexed	fr	multiaxe	WFT-2-2004 p. 69	high	interpolation multiaxe
+273	pitch circle	reference circle of a gear where teeth mesh	fr	cercle primitif	WFT-2-2004 p. 197	medium	confirms termbase; in a definition
+275	flute length	length of the cutting part of a tool	fr	longueur taillée	WFT-2-2004 p. 131	medium	differs from termbase: longueur de la goujure
+278	subplate	plate mounted on the table to carry fixtures	fr	plaque de base	ROUTLEDGE-FTD-1994 p. 462	medium	baseplate entry
+279	verify	check the cut result against the model	fr	simulation	WFT-3-2004 p. 188	low	closest found; sense uncertain
+280	cut-off	parting the part from the bar	fr	tronçonner	ROUTLEDGE-FTD-1994 p. 1297	high	confirms termbase; also: découper, décolleter
+281	engrave	cutting shallow text or lines with a pointed tool	fr	graver	ROUTLEDGE-FTD-1994 p. 1821	medium	print sense
+283	minor diameter	smallest diameter of a thread	fr	diamètre de fond de filet	ROUTLEDGE-FTD-1994 p. 3379	high	confirms termbase (diamètre à fond de filet)
+284	nose radius	corner radius at the tip of a turning insert	fr	rayon de bec	WFT-2-2004 p. 9	high	differs from termbase: arrondi de bec
+285	roughness	measure of fine surface texture (Ra)	fr	rugosité	DPE-I1-2015 p. 57	high	confirms termbase
+285	roughness	measure of fine surface texture (Ra)	fr	rugosité	FR-BARBEY-1979 p. 6	medium	confirms termbase
+288	controller	the CNC control unit	fr	commande	HAAS-FR-LATHE-2023 p. 1	medium	console de commande
+290	end mill	rotating cutter that cuts with its side and end	fr	fraise en bout	ROUTLEDGE-FTD-1994 p. 1809	high	differs from termbase: fraise à queue; also: fraise de bout
+290	end mill	rotating cutter that cuts with its side and end	fr	fraise à queue	WFT-2-2004 p. 189	medium	confirms termbase; seen in a definition, not as a headword
+291	grooving	cutting narrow recesses on a lathe	fr	rainurage	ROUTLEDGE-FTD-1994 p. 2365	high	differs from termbase: tournage de gorge
+292	pinion	the smaller gear of a pair	fr	pignon	FR-BARBEY-1979 p. 81	high	confirms termbase; also FR-GOUSSET-2012 p. 31
+293	section view	view of the part cut by a plane	fr	vue en coupe	ROUTLEDGE-FTD-1994 p. 4730	high	differs from termbase: vue en section
+295	absolute	positions measured from the zero (G90)	fr	absolu	HAAS-FR-MILL-2023 p. 51	medium	positionnement absolu
+295	absolute	positions measured from the zero (G90)	fr	système absolu de cotation	WFT-3-2004 p. 103	high	absolute dimensioning
+296	bend radius	inside radius of a sheet metal bend	fr	rayon de pliage	ROUTLEDGE-FTD-1994 p. 502	high	differs from termbase: rayon de cintrage; also: rayon de cintrage
+296	bend radius	inside radius of a sheet metal bend	fr	rayon de pliage	FR-COL-2010 p. 169	medium	also
+297	boring bar	single-point tool for enlarging and truing a hole	fr	barre d'alésage	WFT-2-2004 p. 117	high	confirms termbase
+297	boring bar	single-point tool for enlarging and truing a hole	fr	barre d'alésage	ROUTLEDGE-FTD-1994 p. 615	high	confirms termbase
+298	corner radius	small radius ground on the corner of an end mill or insert	fr	rayon d'angle	FR-COL-2010 p. 493	medium	confirms termbase
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	fr	fraisure	ROUTLEDGE-FTD-1994 p. 1199	high	confirms termbase
+300	deburr	removing burrs and sharp edges	fr	ébavurage	DPE-I2-2015 p. 6	high	confirms termbase (ébavurer)
+300	deburr	removing burrs and sharp edges	fr	bavures	FR-GUICHARD-2013 PDF p. 88	medium	removing drilling burrs

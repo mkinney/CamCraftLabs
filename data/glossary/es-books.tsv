@@ -1,0 +1,329 @@
+# provenance: shop-term glossary (CamCraftLabs#593), book pass for es: native terms read in technical dictionaries, native shop books, machine manuals and the EU Machinery Regulation (ids in book-sources.tsv) for the shop sense; one native term and a page per row, no book text copied.
+rank	term	meaning	language	native_term	source	confidence	note
+1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	es	herramienta de corte	ES-SALUENA-2000 p. 161	high	also ES-ALONSO-ND PDF p. 7 and ES-KRAR-2002; termbase empty
+2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	es	refrentado	ES-SALUENA-2000 p. 14	high	sense: facing on the lathe; also ES-GERLING-1984 p. 7, ES-GONZALEZ-2015 p. 9
+2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	es	refrentado	EUROTRANS-WKE4-1987 p. 168	high	sense: facing (entry 8224 refrentado y centrado)
+2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	es	planeado	ES-GONZALEZ-2015 p. 9	high	sense: face milling; also: fresado frontal (ES-GERLING-1984 p. 141, ES-RUBIO-2011)
+2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	es	cara	ES-GONZALEZ-2015 p. 21	medium	sense: a face of the part (cara de la pieza); also ES-KRAR-2002 p. 116
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	es	amarre	ES-GONZALEZ-2015 p. 6	high	sense: one clamping in process planning (secuenciación de amarres); also ES-RUBIO-2011 p. 65
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	es	preparación de la máquina	ES-GONZALEZ-2015 p. 56	medium	sense: the act and time of setting up
+4	stock	the raw block, bar or plate that the part is cut from	es	pieza en bruto	ES-SALUENA-2000 p. 12	high	also ES-GERLING-1984 p. 2, ES-KRAR-2002 p. 490; differs from termbase: materia prima
+4	stock	the raw block, bar or plate that the part is cut from	es	tocho	ES-SALUENA-2000 p. 153	medium	sense: billet of bar stock
+5	body	one solid or surface object in a design (also the body of a tool holder)	es	cuerpo	ES-KRAR-2002 p. 204	high	sense: tool body (cuerpo de la herramienta); also ES-ALONSO-ND PDF p. 173
+6	post	the post-processor: turns toolpaths into G-code for one machine and control	es	postprocesado	ES-SALUENA-2000 p. 222	medium	the step; the program is postprocesador (not found in these books)
+7	sheet	one page of an engineering drawing, or sheet metal stock	es	chapa	ES-SALUENA-2000 p. 12	high	sense: sheet metal; also ES-ALONSO-ND PDF p. 17
+7	sheet	one page of an engineering drawing, or sheet metal stock	es	lámina	ES-ALONSO-ND PDF p. 54	medium	sense: sheet metal (lámina metálica)
+7	sheet	one page of an engineering drawing, or sheet metal stock	es	hoja	ES-ICONTEC-2012 PDF p. 176	high	sense: drawing sheet (hoja de dibujo); also ES-GIESECKE-2012 PDF p. 10 front matter
+8	pass	one trip of the tool over the area at one depth or offset (also: to pass through)	es	pasada	ES-RUBIO-2011 p. 72	high	also ES-GONZALEZ-2015 p. 132, ES-SALUENA-2000 p. 177, ES-GERLING-1984 p. 22
+9	fixture	custom device that locates and clamps the work	es	utillaje	ES-GONZALEZ-2015 p. 5	high	also ES-RUBIO-2011 p. 65, ES-SALUENA-2000 p. 75, HAAS-ES-MILL-2023 p. 21; differs from termbase: dispositivo de sujeción de la pieza
+9	fixture	custom device that locates and clamps the work	es	dispositivo de sujeción	ES-GERLING-1984 p. 68	high	also ES-KRAR-2002 p. 102; close to termbase
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	es	corrector	HAAS-ES-MILL-2023 p. 43	medium	sense: control offset (correctores de herramientas)
+11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	es	acabado	ES-RUBIO-2011 p. 72	high	pasada de acabado; also ES-GERLING-1984 p. 22, ES-GONZALEZ-2015 p. 132
+11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	es	terminado	EUROTRANS-WKE4-1987 p. 133	high	entry 8080.2 finish cutting
+13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	es	ajuste	EUROTRANS-WKE4-1987 p. 189	high	entry 8360; also ajuste con apriete (interference fit) p. 190
+13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	es	ajuste	ES-GERLING-1984 p. 150	medium	ajuste deslizante; also ES-KRAR-2002 p. 836
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	es	dibujo técnico	ES-ICONTEC-2012 PDF p. 8	high	also ES-MARTEL-2009 p. 3, ES-RAMIREZ-1998 PDF p. 5; confirms termbase (dibujo)
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	es	plano de taller	ES-GERLING-1984 p. 39	high	sense: the shop drawing; also ES-KRAR-2002 p. 131
+16	feed	the speed at which the tool moves through the material while cutting	es	avance	ES-GERLING-1984 p. 154	high	velocidad de avance; also ES-RUBIO-2011 p. 10, ES-SALUENA-2000 p. 177; differs from termbase: velocidad de alimentación
+18	insert	tooling: replaceable carbide cutting tip; also insert a component or point	es	plaquita	ES-SALUENA-2000 p. 168	high	also ES-RUBIO-2011 p. 77, ES-ALONSO-ND PDF p. 171; Spain usage
+18	insert	tooling: replaceable carbide cutting tip; also insert a component or point	es	inserto	ES-KRAR-2002 p. 14	high	also HAAS-ES-LATHE-2023 p. 77; Krar is a Mexican edition
+19	joint	relation that places components and allows motion between them; also a weld joint	es	junta	ES-JEFFUS-2009 PDF p. 3	high	sense: weld joint (junta de esquina); also junta a tope ES-NORTON-2011 p. 793, ES-GIESECKE-2012 p. 435; differs from termbase: articulación
+19	joint	relation that places components and allows motion between them; also a weld joint	es	unión soldada	ES-MOTT-2006 PDF p. 1	medium	sense: welded joint; also ES-HALL-1971 p. 303
+20	round	convex fillet on an outside edge; also round (circular) as an adjective	es	redondeo	ES-SALUENA-2000 p. 119	high	sense: rounding of an edge; also ES-ALONSO-ND PDF p. 160
+21	control	the CNC control unit of the machine (also UI: a control widget)	es	control numérico	ES-GERLING-1984 p. 270	high	also ES-SALUENA-2000 p. 138
+24	floor	flat bottom of a pocket or step	es	fondo	ES-KRAR-2002 p. 85	medium	fondo plano; also ES-MOTT-2006 p. 541
+25	jaw	gripping part of a vise or chuck	es	mordaza	ES-GERLING-1984 p. 10	high	sense: vise jaw; also ES-ALONSO-ND PDF p. 4, ES-GONZALEZ-2015 p. 21
+25	jaw	gripping part of a vise or chuck	es	garra	ES-GONZALEZ-2015 p. 10	high	sense: chuck jaw (plato de 3 garras); also ES-GERLING-1984 p. 41, HAAS-ES-LATHE-2023 p. 3
+26	clearance	safe height or gap for rapid moves above the work and clamps	es	distancia de seguridad	ES-RUBIO-2011 p. 70	medium	sense: safe approach distance
+26	clearance	safe height or gap for rapid moves above the work and clamps	es	juego	EUROTRANS-WKE4-1987 p. 189	high	sense: fit clearance (entry 8361)
+26	clearance	safe height or gap for rapid moves above the work and clamps	es	holgura	ES-KRAR-2002 PDF p. 7	medium	sense: fit clearance (table of holgura para ajustes); also ES-ALONSO-ND PDF p. 103
+27	bar	turning: long round or hex stock fed through a lathe (also UI: toolbar)	es	barra	ES-GERLING-1984 p. 41	high	also ES-GONZALEZ-2015 p. 81; confirms termbase
+28	wire	the thin electrode wire of a wire EDM machine	es	hilo	ES-SALUENA-2000 p. 16	high	electroerosión por hilo; also ES-KRAR-2002 p. 10
+29	block	one line of an NC program; also a jaw block, title block or solid block	es	bloque	ES-KRAR-2002 p. 596	high	sense: NC block (bloque de información); also HAAS-ES-MILL-2023 p. 36
+30	construction	helper geometry not used to build the part (construction line, plane, axis)	es	línea de construcción	ES-MARTEL-2009 p. 10	high	also ES-GIESECKE-2012 PDF p. 12
+30	construction	helper geometry not used to build the part (construction line, plane, axis)	es	línea auxiliar	ES-RAMIREZ-1998 PDF p. 21	medium	also ES-ALONSO-ND PDF p. 123
+31	pitch	distance between neighbouring thread crests or teeth	es	paso	ES-GERLING-1984 p. 52	high	paso de la rosca; also ES-KRAR-2002 p. 71; confirms termbase
+32	table	machine table the work is mounted on (also a data table or plasma table)	es	mesa	ES-GERLING-1984 p. 96	high	mesa de la máquina; also ES-KRAR-2002 p. 38
+33	nose	tip of a turning insert or of a ball/bull cutter	es	punta	ES-RUBIO-2011 p. 67	high	punta de la herramienta; also ES-SALUENA-2000 p. 178
+34	condition	EDM: stored set of generator settings for a cut (also: a rule condition)	es	condiciones de corte	ES-RUBIO-2011 p. 12	low	sense: cutting data set; EDM generator sense not found
+35	draft	small taper given to walls so a moulded or cast part releases from the mould	es	conicidad	ES-SALUENA-2000 p. 93	medium	conicidad de salida for moulding; confirms termbase
+35	draft	small taper given to walls so a moulded or cast part releases from the mould	es	desmoldeo	ES-SALUENA-2000 p. 77	low	the release itself; angle not named on the page
+36	lead	lead-in or lead-out move; in threading, axial advance per revolution	es	paso helicoidal	EUROTRANS-WKE4-1987 p. 213	high	sense: lead of a helix (error de paso helicoidal)
+36	lead	lead-in or lead-out move; in threading, axial advance per revolution	es	movimiento de aproximación	ES-GERLING-1984 p. 3	medium	sense: approach move (lead-in)
+37	work offset	stored zero point of the work on the machine (G54 and others)	es	corrector de trabajo	HAAS-ES-MILL-2023 p. 47	medium	G54
+37	work offset	stored zero point of the work on the machine (G54 and others)	es	origen pieza	ES-GONZALEZ-2015 p. 19	medium	sense: the part zero itself
+38	turning	lathe work, where the part spins and a fixed tool cuts it	es	torneado	ES-RUBIO-2011 p. 15	high	also ES-GONZALEZ-2015 p. 5, ES-SALUENA-2000 p. 4; confirms termbase
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	es	mandrinado	ES-GONZALEZ-2015 p. 9	high	also ES-SALUENA-2000 p. 14, ES-GERLING-1984 p. 95
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	es	mandrinar	EUROTRANS-WKE4-1987 p. 166	high	entry 8216 boring
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	es	mandrilado	ES-SALUENA-2000 p. 197	low	variant spelling on one page
+41	index	to rotate the work to a fixed angle	es	cabezal divisor	ES-GERLING-1984 p. 165	medium	sense: indexing head (división); also ES-KRAR-2002 PDF p. 6
+43	travel	how far an axis can move	es	recorrido	ES-KRAR-2002 p. 112	high	recorrido de la mesa; also HAAS-ES-MILL-2023 p. 182 (límite del recorrido)
+43	travel	how far an axis can move	es	carrera	ES-GERLING-1984 p. 156	high	carrera de la mesa; also ES-ALONSO-ND PDF p. 220
+44	pocket	closed recess cut down into a face; also the operation that clears it	es	cajera	ES-GERLING-1984 p. 109	low	a cylindrical recess (cajera cilíndrica)
+44	pocket	closed recess cut down into a face; also the operation that clears it	es	vaciado	ES-ALONSO-ND PDF p. 17	low	sense: recess cut-out
+46	spline	smooth curve through control points; also a toothed shaft	es	eje estriado	EUROTRANS-WKE4-1987 p. 137	high	sense: splined shaft; also fresado de estrías p. 169
+47	taper	conical shape or spindle/holder cone; in wire EDM, the tilt of the wire	es	conicidad	ES-KRAR-2002 p. 86	high	also ES-SALUENA-2000 p. 93, ES-ALONSO-ND PDF p. 100; confirms termbase
+47	taper	conical shape or spindle/holder cone; in wire EDM, the tilt of the wire	es	cono Morse	ES-GERLING-1984 p. 112	medium	sense: spindle/holder taper
+48	rapid	fastest non-cutting move (G0)	es	avance rápido	HAAS-ES-MILL-2023 p. 23	medium	
+48	rapid	fastest non-cutting move (G0)	es	movimiento rápido	ES-KRAR-2002 p. 364	medium	
+49	flute	helical groove on a cutter that forms a cutting edge and carries chips out	es	ranura helicoidal	ES-KRAR-2002 p. 300	high	also ES-GERLING-1984 p. 96
+49	flute	helical groove on a cutter that forms a cutting edge and carries chips out	es	canal	ES-KRAR-2002 p. 300	medium	drill flutes (los canales)
+50	square	at 90 degrees; to make square	es	escuadrar	ES-KRAR-2002 p. 146	high	sense: to make square; also ES-ALONSO-ND PDF p. 209
+51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	es	saliente	ES-GONZALEZ-2015 p. 115	medium	saliente cilíndrico; also ES-ALONSO-ND PDF p. 88; differs from termbase: protuberancia
+52	home	machine reference position	es	posición de origen	HAAS-ES-MILL-2023 p. 23	medium	G28
+54	burn	in EDM, one spark erosion operation; in plasma, the cutting arc	es	descarga eléctrica	ES-KRAR-2002 p. 797	low	EDM is maquinado por descarga eléctrica; also ES-MOTT-2006 p. 435
+55	flank	side surface of a cutting edge or tooth	es	flanco	ES-KRAR-2002 p. 195	high	sense: tool flank (wear); also gear tooth flank ES-MOTT-2006 p. 315, ES-GERLING-1984 PDF p. 15
+55	flank	side surface of a cutting edge or tooth	es	superficie de incidencia	ES-SALUENA-2000 p. 173	medium	sense: flank face of the tool
+55	flank	side surface of a cutting edge or tooth	es	cara de incidencia	ES-RUBIO-2011 p. 2	medium	sense: flank face of the tool
+56	rough	the roughing (bulk removal) stage or operation	es	desbaste	ES-RUBIO-2011 p. 12	high	also ES-GONZALEZ-2015 p. 5, ES-SALUENA-2000 p. 73
+56	rough	the roughing (bulk removal) stage or operation	es	desbaste	EUROTRANS-WKE4-1987 p. 133	high	entry 8080.1 rough cutting
+58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	es	brida	ES-GERLING-1984 p. 10	high	sense: rim/flange on a shaft or pipe; also ES-MOTT-2006 p. 76; confirms termbase also-cell (brida)
+59	jaws	the gripping parts of a vise or chuck	es	mordazas	ES-GERLING-1984 p. 10	high	vise jaws; also ES-ALONSO-ND PDF p. 4
+59	jaws	the gripping parts of a vise or chuck	es	garras	ES-GONZALEZ-2015 p. 10	high	chuck jaws; also HAAS-ES-LATHE-2023 p. 3
+60	chip	piece of material removed by the cutting edge	es	viruta	ES-GONZALEZ-2015 p. 12	high	also ES-SALUENA-2000 p. 4, ES-GERLING-1984 PDF p. 3; confirms termbase
+61	blank	pre-cut piece of stock ready for machining	es	pieza en bruto	ES-GERLING-1984 p. 2	high	also ES-SALUENA-2000 p. 12, ES-MOTT-2006 p. 51
+61	blank	pre-cut piece of stock ready for machining	es	preforma	ES-RUBIO-2011 p. 12	high	also ES-GONZALEZ-2015 p. 26
+62	air	tool moving at feed in empty space	es	en vacío	ES-RUBIO-2011 p. 25	high	recorrido en vacío; also ES-GERLING-1984 p. 141
+63	cusp	ridge height left between passes	es	cresta	ES-KRAR-2002 p. 240	high	ridges left by the feed; also ES-SALUENA-2000 p. 179
+64	true	running without wobble; to make concentric	es	descentramiento	ES-KRAR-2002 p. 45	medium	the opposite (runout, TIR); also ES-GERLING-1984 p. 17
+64	true	running without wobble; to make concentric	es	concentricidad	ES-ICONTEC-2012 PDF p. 78	medium	the property; also ES-GIESECKE-2012 p. 531
+65	facing	cutting a flat surface across the end or top of the work	es	refrentado	ES-RUBIO-2011 p. 63	high	also ES-GERLING-1984 p. 7, ES-SALUENA-2000 p. 14, HAAS-ES-LATHE-2023 p. 100
+65	facing	cutting a flat surface across the end or top of the work	es	refrentado	EUROTRANS-WKE4-1987 p. 168	high	entry 8224
+66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	es	empalme	ES-RAMIREZ-1998 PDF p. 6	low	sense: drawn blend of lines and arcs; differs from termbase: filete
+68	datum	reference feature or point that dimensions are measured from	es	elemento de referencia	ES-ICONTEC-2012 PDF p. 76	high	also ES-ALONSO-ND PDF p. 124
+68	datum	reference feature or point that dimensions are measured from	es	superficie de referencia	ES-GONZALEZ-2015 p. 19	high	also ES-KRAR-2002 p. 51
+69	gauge	measuring tool or fixed size check	es	calibre	EUROTRANS-WKE4-1987 p. 239	high	calibre de rosca (gauge for internal thread); confirms termbase
+69	gauge	measuring tool or fixed size check	es	galga	ES-MOTT-2006 p. 595	medium	also ES-BESA-2016 p. 174
+71	lead-in	approach move that brings the tool onto the cut smoothly	es	movimiento de aproximación	ES-GERLING-1984 p. 3	medium	
+72	tap	tool that cuts an internal thread in a drilled hole	es	macho de roscar	ES-ALONSO-ND PDF p. 187	high	also ES-GERLING-1984 PDF p. 14
+72	tap	tool that cuts an internal thread in a drilled hole	es	machuelo	ES-KRAR-2002 p. 832	high	also ES-MOTT-2006 p. 55, ES-NORTON-2011 p. 566; Krar is a Mexican edition
+73	allowance	material left on a surface for a later operation	es	exceso para mecanizar	EUROTRANS-WKE4-1987 p. 126	high	entry 8058 machining allowance
+73	allowance	material left on a surface for a later operation	es	creces	ES-GONZALEZ-2015 p. 29	medium	
+74	finishing	final cutting to size with a light cut	es	acabado	ES-RUBIO-2011 p. 72	high	also ES-GERLING-1984 p. 22; confirms termbase
+75	scallop	ridge left between neighbouring ball-end passes	es	cresta	ES-SALUENA-2000 p. 179	low	ridges between passes; no ball-end source
+76	chuck	rotating jawed clamp on a lathe spindle (or drill) that grips the work or tool	es	plato de garras	ES-GONZALEZ-2015 p. 13	high	also ES-RUBIO-2011 p. 66, HAAS-ES-LATHE-2023 p. 13; differs from termbase: mandril de sujeción
+76	chuck	rotating jawed clamp on a lathe spindle (or drill) that grips the work or tool	es	mandril	ES-MOTT-2006 p. 687	low	sense not certain on the page
+79	relief	clearance behind a cutting edge; also a recess	es	ángulo de incidencia	ES-RUBIO-2011 p. 2	high	also ES-GERLING-1984 p. 23, ES-SALUENA-2000 p. 35
+79	relief	clearance behind a cutting edge; also a recess	es	ángulo de alivio	ES-KRAR-2002 p. 204	medium	Krar is a Mexican edition
+81	chip load	material thickness removed by each tooth per revolution	es	avance por diente	ES-RUBIO-2011 p. 24	high	also ES-KRAR-2002 p. 462, ES-GERLING-1984 p. 153
+82	wear	small correction entered on the control for tool wear	es	desgaste	ES-RUBIO-2011 p. 68	high	desgaste de la herramienta; also ES-KRAR-2002 p. 199; confirms termbase
+83	part	one finished piece, modelled or machined	es	pieza	ES-SALUENA-2000 p. 12	high	also ES-GONZALEZ-2015 p. 25
+85	infeed	how the tool steps into a thread or groove pass by pass	es	movimiento de penetración	ES-GERLING-1984 p. 3	medium	
+86	view	one projection of the part on a drawing	es	vista	ES-MARTEL-2009 p. 74	high	also ES-KRAR-2002 p. 43, ES-RAMIREZ-1998 PDF p. 22
+88	sketch	2D drawing on a plane that features are built from	es	croquis	ES-MARTEL-2009 p. 15	high	also ES-APUNTES-1998 p. 42, ES-RAMIREZ-1998 PDF p. 19; differs from termbase: bosquejo
+88	sketch	2D drawing on a plane that features are built from	es	boceto	ES-ICONTEC-2012 PDF p. 15	medium	
+89	axis	straight reference line, or a machine axis	es	eje	ES-ICONTEC-2012 PDF p. 53	high	also ES-MARTEL-2009 p. 28, HAAS-ES-MILL-2023 p. 6; confirms termbase
+90	operation	one machining step with one tool and one strategy	es	operación de mecanizado	ES-RUBIO-2011 p. 66	high	also ES-SALUENA-2000 p. 164, ES-ALONSO-ND PDF p. 136
+91	cavity	mould half or recess that forms the part shape	es	cavidad del molde	ES-SALUENA-2000 p. 73	high	also ES-MOTT-2006 p. 435; confirms termbase
+93	profile	outline of a part or the operation that cuts along that outline	es	contorneado	ES-GONZALEZ-2015 p. 9	medium	fresado periférico (contorneado)
+93	profile	outline of a part or the operation that cuts along that outline	es	perfilado	ES-GERLING-1984 p. 7	low	sense: form turning
+94	cut	one cutting action or the material removed by it	es	corte	ES-RUBIO-2011 p. 10	high	profundidad de corte; also ES-GERLING-1984 p. 3; confirms termbase
+96	lead-out	exit move that takes the tool off the cut smoothly	es	salida de la herramienta	ES-RUBIO-2011 p. 25	medium	longitud de salida of the tool
+97	neck	reduced diameter behind the cutting part of a tool	es	cuello	ES-GIESECKE-2012 p. 204	low	sense: small neck groove; tool neck not found
+98	plane	flat infinite reference surface	es	plano de referencia	ES-GERLING-1984 p. 23	high	also ES-SALUENA-2000 p. 172, ES-ICONTEC-2012 PDF p. 94; confirms termbase
+99	surface	zero-thickness face geometry	es	superficie	ES-GONZALEZ-2015 p. 19	high	also ES-KRAR-2002 p. 51; geometry sense not separately checked
+100	dwell	pause of the tool at a position (G4)	es	pausa	HAAS-ES-MILL-2023 p. 115	medium	G04
+101	rapids	rapid (G0) positioning moves	es	avance rápido	HAAS-ES-MILL-2023 p. 23	medium	also HAAS-ES-MILL-2023 p. 32
+103	stepdown	depth cut in one pass (axial depth per layer)	es	profundidad de pasada	ES-RUBIO-2011 p. 10	high	also ES-ALONSO-ND PDF p. 219
+104	stick-out	length the tool projects from the holder	es	voladizo	ES-KRAR-2002 p. 229	high	tool overhang ratio; also ES-GONZALEZ-2015 p. 12 (fresa en voladizo)
+105	path	the toolpath of an operation	es	trayectoria de la herramienta	ES-KRAR-2002 p. 590	high	also ES-NORTON-2011 p. 859
+106	origin	zero point of a coordinate system	es	origen	ES-GONZALEZ-2015 p. 19	medium	origen pieza; confirms termbase
+107	balloon	circled item number pointing to a part	es	número de referencia	ES-ICONTEC-2012 PDF p. 222	low	item number of the parts list; the circle itself not named
+108	flush	flow of dielectric fluid through the cut	es	dieléctrico	ES-KRAR-2002 p. 797	low	only the fluid (fluido dieléctrico); also ES-GERLING-1984 p. 221
+109	flutes	number of cutting edges (helical grooves) of a cutter	es	número de dientes	ES-RUBIO-2011 p. 46	medium	count of cutter teeth
+110	rib	thin wall added to stiffen a part	es	nervadura	ES-ICONTEC-2012 PDF p. 57	high	also ES-BESA-2016 p. 149; differs from termbase: nervio
+110	rib	thin wall added to stiffen a part	es	costilla	ES-GIESECKE-2012 PDF p. 20	medium	costillas en sección (contents); also ES-MOTT-2006 p. 76
+112	start hole	pre-drilled hole the wire is threaded through	es	taladro previo	ES-GERLING-1984 p. 118	low	a pre-drilled hole (for reaming); wire EDM sense not found
+114	material	workpiece material (steel, aluminium)	es	material	HAAS-ES-MILL-2023 p. 30	medium	material de la pieza de trabajo; confirms termbase also-cell
+117	through	going all the way through the part	es	pasante	ES-KRAR-2002 p. 171	high	agujero pasante; also ES-SALUENA-2000 p. 131, ES-MOTT-2006 p. 344
+118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	es	portaherramientas	HAAS-ES-MILL-2023 p. 30	high	also ES-ALONSO-ND PDF p. 188, ES-MOTT-2006 p. 55
+119	program	the NC program the machine runs	es	programa	HAAS-ES-MILL-2023 p. 36	medium	bloque de programa; confirms termbase
+120	collet	slotted sleeve that grips a tool or bar when tightened	es	boquilla	ES-KRAR-2002 p. 50	high	also ES-GERLING-1984 PDF p. 11, ES-GIESECKE-2012 p. 509; differs from termbase: pinza de sujeción
+120	collet	slotted sleeve that grips a tool or bar when tightened	es	pinza	HAAS-ES-LATHE-2023 p. 29	medium	close to termbase (pinza de sujeción)
+121	flat pattern	unfolded flat shape of a sheet metal part	es	desarrollo	ES-GIESECKE-2012 p. 278	high	also ES-MARTEL-2009 p. 187
+124	parting	cutting off the part from the bar on a lathe	es	tronzado	ES-SALUENA-2000 p. 14	high	also ES-RUBIO-2011 p. 65, ES-GERLING-1984 p. 41
+125	roughing	fast bulk removal of material, leaving some for finishing	es	desbaste	ES-GONZALEZ-2015 p. 5	high	also ES-RUBIO-2011 p. 12, ES-SALUENA-2000 p. 73
+125	roughing	fast bulk removal of material, leaving some for finishing	es	desbaste	EUROTRANS-WKE4-1987 p. 133	high	entry 8080.1
+126	title block	box on a drawing with part name, scale, author	es	cajetín	ES-MARTEL-2009 p. 3	medium	also: cuadro de títulos (same page)
+126	title block	box on a drawing with part name, scale, author	es	rótulo	ES-ICONTEC-2012 PDF p. 11	medium	also ES-APUNTES-1998 p. 50
+129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	es	husillo	ES-RUBIO-2011 p. 10	high	also HAAS-ES-MILL-2023 p. 2, ES-GERLING-1984 p. 10; confirms termbase (husillo principal)
+130	wall	side surface of a part, pocket or boss	es	pared	ES-KRAR-2002 p. 284	high	pared delgada; also ES-GERLING-1984 p. 83, ES-SALUENA-2000 p. 135
+131	plate	flat stock or a flat part	es	placa	ES-RUBIO-2011 p. 34	high	placa de acero; also ES-KRAR-2002 p. 151
+132	slot	narrow straight or curved groove as wide as (or a little wider than) the tool	es	ranura	ES-GERLING-1984 p. 147	high	ranuras en T; also ES-KRAR-2002 p. 178
+132	slot	narrow straight or curved groove as wide as (or a little wider than) the tool	es	ranurado	ES-GONZALEZ-2015 p. 9	high	the operation; also ES-SALUENA-2000 p. 14
+135	climb	climb (down) milling direction	es	fresado en concordancia	ES-RUBIO-2011 p. 88	medium	Spain usage
+135	climb	climb (down) milling direction	es	fresado descendente	ES-KRAR-2002 p. 469	medium	Krar is a Mexican edition
+135	climb	climb (down) milling direction	es	fresado a favor del avance	ES-GERLING-1984 p. 141	medium	
+135	climb	climb (down) milling direction	es	fresado ascendente	EUROTRANS-WKE4-1987 p. 129	low	entry 8069.2 gives this for climb milling; opposite of the books above, treat with care
+136	gauge length	tool length measured from the spindle gauge line	es	longitud de la herramienta	ES-KRAR-2002 p. 596	low	tool length (compensación de la longitud de la herramienta); also HAAS-ES-MILL-2023 p. 34; gauge line not named
+137	rack	straight toothed bar meshing with a pinion	es	cremallera	EUROTRANS-WKE4-1987 p. 117	high	entry 8012; confirms termbase
+138	dimension	measured size shown on a drawing	es	cota	ES-GERLING-1984 p. 40	high	also ES-BESA-2016 p. 125
+138	dimension	measured size shown on a drawing	es	acotación	ES-ICONTEC-2012 PDF p. 16	high	the act and set of dimensions; also ES-KRAR-2002 p. 44
+139	section	cut through a part shown on a drawing	es	corte	ES-ICONTEC-2012 PDF p. 60	high	corte parcial; also ES-APUNTES-1998 p. 50
+139	section	cut through a part shown on a drawing	es	sección	ES-GIESECKE-2012 p. 239	medium	sección transversal
+140	thread	helical ridge of a screw or the cut that makes it	es	rosca	ES-ICONTEC-2012 PDF p. 207	high	also ES-GERLING-1984 p. 52, ES-MOTT-2006 p. 20; confirms termbase (rosca de tornillo)
+141	outline	outer boundary curve of a shape	es	contorno	ES-KRAR-2002 p. 108	low	contorno exterior
+142	boring	enlarging a hole with a single-point tool	es	mandrinado	ES-GONZALEZ-2015 p. 9	high	also ES-SALUENA-2000 p. 14, ES-GERLING-1984 p. 95
+142	boring	enlarging a hole with a single-point tool	es	mandrilado	HAAS-ES-MILL-2023 p. 174	medium	ciclos de mandrilado
+144	core	mould half forming the inside shape	es	noyo	ES-SALUENA-2000 p. 73	medium	sense: casting core
+145	hatch	pattern of lines filling a cut area	es	rayado	ES-APUNTES-1998 p. 50	medium	rayado de superficies cortadas
+145	hatch	pattern of lines filling a cut area	es	achurado	ES-ICONTEC-2012 PDF p. 51	high	also ES-GIESECKE-2012 PDF p. 13
+146	optional stop	program stop active only when switched on (M1)	es	parada opcional	HAAS-ES-MILL-2023 p. 36	medium	M01
+147	parallels	precision ground bars that raise the work in a vise	es	paralelas	ES-KRAR-2002 p. 531	medium	work set on parallels in the vise
+151	solid	closed volume body	es	sólido	ES-MARTEL-2009 p. 77	high	sólido de revolución; also modelo sólido ES-GIESECKE-2012 PDF p. 11, ES-NORTON-2011 p. 57
+152	contour	operation that follows a profile wall with the tool side	es	contorneado	ES-GONZALEZ-2015 p. 9	high	also ES-KRAR-2002 p. 8
+153	mesh	surface made of triangles (STL)	es	malla de elementos	ES-NORTON-2011 p. 942	low	finite-element mesh, not STL
+154	entry	how the tool enters the material	es	longitud de entrada	ES-RUBIO-2011 p. 70	medium	approach length of the tool
+155	mill	milling machine, or to cut with a rotating cutter	es	fresadora	ES-GONZALEZ-2015 p. 5	high	also ES-GERLING-1984 p. 2, ES-KRAR-2002 PDF p. 6
+157	vise	machine vise: two jaws that clamp the work on the table	es	tornillo de banco	ES-KRAR-2002 p. 158	high	also ES-GERLING-1984 p. 106, HAAS-ES-MILL-2023 p. 2
+157	vise	machine vise: two jaws that clamp the work on the table	es	prensa	ES-KRAR-2002 p. 158	medium	Krar is a Mexican edition
+158	chamfer	small angled cut that replaces a sharp edge	es	chaflán	ES-RUBIO-2011 p. 73	high	also ES-KRAR-2002 p. 48, ES-ICONTEC-2012 PDF p. 63; confirms termbase
+158	chamfer	small angled cut that replaces a sharp edge	es	achaflanado	EUROTRANS-WKE4-1987 p. 168	high	entry 8226 chamfering
+159	weld	joint made by fusing metal, or weldment features	es	soldadura	ES-HALL-1971 p. 301	high	soldadura de filete; also ES-MOTT-2006 p. 784
+160	drill	tool, or operation, that makes a round hole by plunging along its axis	es	broca	ES-KRAR-2002 p. 300	high	the tool (broca helicoidal); also ES-GERLING-1984 p. 96; differs from termbase: taladro
+160	drill	tool, or operation, that makes a round hole by plunging along its axis	es	taladrado	ES-GIESECKE-2012 p. 221	high	the operation; also ES-ICONTEC-2012 PDF p. 214
+161	tangent	touching smoothly without a corner	es	tangente	ES-APUNTES-1998 p. 58	high	also ES-KRAR-2002 p. 149
+164	zero	reference point the program measures from	es	punto cero	ES-KRAR-2002 p. 589	high	also ES-SALUENA-2000 p. 172
+165	tilt	tilting a rotary axis or the tool	es	inclinación	ES-KRAR-2002 p. 521	low	inclinación del husillo of a dividing head
+167	limits	maximum travel of the machine axes	es	límite del recorrido	HAAS-ES-MILL-2023 p. 182	medium	user travel limit setting
+168	bend	curved fold in sheet metal	es	plegado	ES-SALUENA-2000 p. 38	medium	sheet bending
+168	bend	curved fold in sheet metal	es	doblado	ES-GIESECKE-2012 PDF p. 12	medium	líneas de doblado
+169	toolpath	the computed path the tool centre or tip follows	es	trayectoria de la herramienta	ES-KRAR-2002 p. 590	high	also ES-NORTON-2011 p. 859
+171	rotary	rotary axis or table that turns the work	es	mesa giratoria	ES-KRAR-2002 p. 451	high	also ES-ALONSO-ND PDF p. 177, HAAS-ES-MILL-2023 p. 6
+172	assembly	design made of several placed parts	es	ensamble	ES-ICONTEC-2012 PDF p. 16	high	also ES-GIESECKE-2012 PDF p. 13, ES-MARTEL-2009 p. 246
+172	assembly	design made of several placed parts	es	conjunto	ES-APUNTES-1998 p. 73	medium	dibujo de conjunto
+174	exit	how the tool leaves the material	es	salida de la herramienta	ES-RUBIO-2011 p. 25	low	exit length of the tool
+175	scale	ratio of drawing size to real size	es	escala	ES-GIESECKE-2012 PDF p. 13	high	also ES-APUNTES-1998 p. 48
+179	order	sequence in which cuts are made	es	secuencia de operaciones	ES-RUBIO-2011 p. 63	high	also ES-KRAR-2002 p. 14
+179	order	sequence in which cuts are made	es	orden de operaciones	ES-GERLING-1984 p. 113	medium	
+181	projection	method of placing views (first or third angle)	es	proyección	ES-ICONTEC-2012 PDF p. 46	high	proyección del primer ángulo; also ES-GIESECKE-2012 p. 27; confirms termbase
+183	climb milling	milling where the cutter rotation and the feed go the same way (down milling)	es	fresado en concordancia	ES-RUBIO-2011 p. 88	medium	Spain usage
+183	climb milling	milling where the cutter rotation and the feed go the same way (down milling)	es	fresado descendente	ES-KRAR-2002 p. 469	medium	Krar is a Mexican edition
+183	climb milling	milling where the cutter rotation and the feed go the same way (down milling)	es	fresado ascendente	EUROTRANS-WKE4-1987 p. 129	low	entry 8069.2 (Gleichlauffräsen); opposite of Krar, treat with care
+186	nesting	arranging parts on a sheet to save material	es	anidado	ES-JEFFUS-2009 PDF p. 209	medium	parts on a plate
+186	nesting	arranging parts on a sheet to save material	es	aprovechamiento de chapa	ES-SALUENA-2000 p. 47	medium	
+187	overhang	length a tool sticks out of the holder	es	voladizo	ES-KRAR-2002 p. 229	high	also ES-GONZALEZ-2015 p. 12
+188	turret	indexing tool carrier on a lathe	es	torreta	ES-KRAR-2002 p. 12	high	also ES-ALONSO-ND PDF p. 217, HAAS-ES-LATHE-2023 p. 3
+188	turret	indexing tool carrier on a lathe	es	revólver	ES-GERLING-1984 p. 5	medium	torno revólver
+189	electrode	the tool that sparks the shape in EDM	es	electrodo	ES-KRAR-2002 p. 669	medium	electrodo de grafito; confirms termbase
+190	clamp	device that presses the work down or together	es	brida	ES-GERLING-1984 p. 104	high	brida de sujeción; also ES-GONZALEZ-2015 p. 13, ES-ALONSO-ND PDF p. 177; differs from termbase: palanca de sujeción
+191	shank	cylindrical part of a cutter that is clamped in the holder	es	mango	ES-GERLING-1984 p. 22	medium	also: vástago (same page)
+191	shank	cylindrical part of a cutter that is clamped in the holder	es	zanco	ES-KRAR-2002 p. 171	medium	Krar is a Mexican edition
+192	tolerance	allowed deviation of the computed path or of a dimension	es	tolerancia	EUROTRANS-WKE4-1987 p. 187	high	entry 8350; close to termbase (tolerancia dimensional)
+194	extrude	sweep a sketch profile straight to make a solid	es	extrusión	ES-MARTEL-2009 p. 227	high	solid by extrusion; also ES-GIESECKE-2012 p. 302
+195	probe	touch sensor that measures the work or tool	es	palpador	ES-ICONTEC-2012 PDF p. 297	high	also ES-GERLING-1984 p. 67
+195	probe	touch sensor that measures the work or tool	es	sonda	HAAS-ES-MILL-2023 p. 49	high	also ES-KRAR-2002 p. 91; confirms termbase
+196	teeth	cutting edges of a tool, or the teeth of a gear	es	dientes	ES-RUBIO-2011 p. 46	high	número de dientes; also ES-GERLING-1984 p. 13; differs from termbase: dentado
+197	hub	central boss of a wheel or gear mounted on a shaft	es	cubo	ES-HALL-1971 p. 25	medium	also ES-GERLING-1984 p. 16; differs from termbase: buje
+198	shaft	rotating cylindrical machine element	es	árbol	ES-GERLING-1984 PDF p. 11	high	also ES-BESA-2016 p. 10
+198	shaft	rotating cylindrical machine element	es	eje	EUROTRANS-WKE4-1987 p. 272	high	extremo de eje (shaft end)
+200	trim	cut curves or surfaces back to an intersection	es	recortar	ES-GIESECKE-2012 p. 209	medium	
+201	chord	straight segment approximating an arc	es	cuerda	ES-GIESECKE-2012 p. 125	high	also ES-ICONTEC-2012 PDF p. 185, ES-APUNTES-1998 p. 55; confirms termbase
+202	construction line	helper line not used to build geometry	es	línea de construcción	ES-MARTEL-2009 p. 10	high	also ES-GIESECKE-2012 PDF p. 12
+203	retract	moving the tool away (usually up) after a cut	es	retirar la herramienta	ES-SALUENA-2000 p. 219	high	also ES-ALONSO-ND PDF p. 223
+203	retract	moving the tool away (usually up) after a cut	es	retraer	HAAS-ES-MILL-2023 p. 49	low	used for a probe arm, not the tool
+204	sheet metal	parts made by bending flat sheet	es	chapistería	ES-SALUENA-2000 p. 33	medium	sheet metal work; also ES-MARTEL-2009 p. 186
+204	sheet metal	parts made by bending flat sheet	es	chapa	ES-SALUENA-2000 p. 12	high	see rank 7
+205	groove	narrow recess cut around or into a part	es	garganta	ES-GERLING-1984 p. 58	medium	garganta de salida (thread run-out groove)
+205	groove	narrow recess cut around or into a part	es	ranura	ES-KRAR-2002 p. 108	medium	ranura anular; also ES-MOTT-2006 p. 497 (ranura circular)
+207	collision	the tool, holder or machine hitting the part, clamps or itself	es	choque	HAAS-ES-MILL-2023 p. 52	medium	crash of the tool changer
+208	tooth	cutting edge of a multi-edge tool; also gear tooth	es	diente	ES-RUBIO-2011 p. 46	high	número de dientes; also ES-GERLING-1984 p. 13; confirms termbase
+209	helix	spiral entry path that ramps the tool down into the material	es	hélice	EUROTRANS-WKE4-1987 p. 209	high	ángulo de hélice; confirms termbase
+210	workholding	everything that holds the work on the machine	es	sujeción de la pieza	ES-KRAR-2002 p. 278	high	also ES-GERLING-1984 PDF p. 11, ES-ALONSO-ND PDF p. 154
+210	workholding	everything that holds the work on the machine	es	amarre de la pieza	ES-GONZALEZ-2015 p. 134	medium	
+211	blind	hole or pocket that does not go through	es	ciego	ES-KRAR-2002 p. 172	high	agujero ciego; also ES-GERLING-1984 p. 89, ES-ICONTEC-2012 PDF p. 204
+213	gusset	triangular stiffening plate in a corner	es	cartela	ES-MOTT-2006 p. 778	medium	
+214	leader	line from a note to the feature it describes	es	línea de referencia	ES-ICONTEC-2012 PDF p. 51	high	also ES-GIESECKE-2012 p. 548, ES-APUNTES-1998 p. 71
+216	modal	a code that stays active until changed	es	modal	ES-KRAR-2002 p. 597	medium	G codes modales
+217	peck	drilling in steps, backing out to clear chips	es	peck	ES-KRAR-2002 p. 597	low	G83 list keeps the English word (ciclo de taladrado peck); no Spanish term found
+219	shop	machine shop	es	taller	ES-GERLING-1984 p. 39	medium	plano de taller; also ES-KRAR-2002 p. 131; confirms termbase
+220	soft jaws	machinable jaws cut to fit the part	es	mordazas blandas	ES-KRAR-2002 p. 635	medium	
+221	speeds and feeds	the spindle speed and feed rate chosen for a cut	es	velocidades y avances	ES-KRAR-2002 PDF p. 5	high	also ES-GERLING-1984 p. 270
+222	spot drill	short stiff drill used to start a hole at an exact location before drilling	es	broca de centrar	ES-GERLING-1984 p. 62	high	also ES-ALONSO-ND PDF p. 174
+222	spot drill	short stiff drill used to start a hole at an exact location before drilling	es	broca de centros	ES-KRAR-2002 p. 440	medium	Krar is a Mexican edition
+223	stock to leave	material deliberately left on for a later finishing pass	es	exceso para mecanizar	EUROTRANS-WKE4-1987 p. 126	high	entry 8058 machining allowance
+223	stock to leave	material deliberately left on for a later finishing pass	es	creces	ES-GONZALEZ-2015 p. 29	medium	
+225	weldment	frame or structure made of welded members	es	estructura soldada	ES-MOLERA-2014 p. 104	high	also ES-LENINA-2003 pp. 125-126, ES-NORTON-2011 p. 195
+225	weldment	frame or structure made of welded members	es	construcción soldada	ES-MOTT-2006 p. 17	medium	
+226	kerf	width of material removed by a saw, laser, plasma or wire	es	ancho del corte	ES-RUBIO-2011 p. 21	low	milling width of cut on the page, not the kerf of a saw or beam
+227	workshop	the machine shop	es	taller	ES-GERLING-1984 p. 39	medium	plano de taller; confirms termbase
+228	dowel	precision pin for locating parts	es	pasador cilíndrico	ES-ICONTEC-2012 PDF p. 278	medium	sense not certain (gauge pin)
+228	dowel	precision pin for locating parts	es	clavija	ES-GERLING-1984 p. 165	low	locking pin of a dividing head
+229	tool number	pocket/station number of a tool in the changer or turret	es	número de herramienta	HAAS-ES-MILL-2023 p. 52	medium	
+230	centerline	chain line marking an axis of symmetry	es	línea de centros	ES-RAMIREZ-1998 PDF p. 41	high	also ES-KRAR-2002 p. 44 (líneas de centro)
+230	centerline	chain line marking an axis of symmetry	es	línea de ejes	ES-ICONTEC-2012 PDF p. 51	high	also ES-MARTEL-2009 p. 216
+231	coolant	cutting fluid or air that cools and clears chips	es	refrigerante	ES-KRAR-2002 p. 198	high	also HAAS-ES-MILL-2023 p. 3, ES-GIESECKE-2012 p. 349
+232	overlap	how far a closed cut continues past its start	es	solape	ES-JEFFUS-2009 PDF p. 3	low	weld lap joint only (junta de solape); differs from termbase: recubrimiento
+234	cycle	a built-in control routine such as a drilling cycle	es	ciclo fijo	HAAS-ES-MILL-2023 p. 51	high	also ES-SALUENA-2000 p. 225
+234	cycle	a built-in control routine such as a drilling cycle	es	ciclo de taladrado	ES-KRAR-2002 p. 597	medium	G83 list
+235	milling	cutting with a rotating multi-tooth cutter	es	fresado	ES-GERLING-1984 p. 141	high	also ES-KRAR-2002 PDF p. 6, ES-RUBIO-2011 PDF p. 7; confirms termbase
+236	threading	cutting a screw thread	es	roscado	ES-RUBIO-2011 p. 65	high	also ES-SALUENA-2000 p. 14, HAAS-ES-LATHE-2023 p. 42
+236	threading	cutting a screw thread	es	fileteado	ES-SALUENA-2000 p. 14	medium	also ES-KRAR-2002 p. 6
+237	tool axis	direction of the cutter centreline	es	eje de la herramienta	ES-SALUENA-2000 p. 199	high	also ES-ALONSO-ND PDF p. 231
+238	workpiece	the part being machined	es	pieza de trabajo	ES-KRAR-2002 p. 6	high	also HAAS-ES-MILL-2023 p. 30, ES-ICONTEC-2012 PDF p. 234
+238	workpiece	the part being machined	es	pieza a mecanizar	ES-ALONSO-ND PDF p. 229	medium	
+241	ID	inside diameter	es	diámetro interior	ES-KRAR-2002 p. 50	high	also ES-GIESECKE-2012 p. 620
+242	pipe	tubular routed body	es	tubo	ES-TOVAR-2009 p. 116	high	tubo de acero; also ES-GIESECKE-2012 p. 1; confirms termbase
+243	cutting data	recommended speeds and feeds for a tool and material	es	parámetros de corte	ES-SALUENA-2000 p. 172	medium	
+243	cutting data	recommended speeds and feeds for a tool and material	es	condiciones de corte	ES-RUBIO-2011 p. 12	medium	speed, feed and depth chosen for a cut
+244	start point	where a toolpath begins	es	punto de inicio	ES-KRAR-2002 p. 165	low	general use on the page
+244	start point	where a toolpath begins	es	punto inicial	ES-MARTEL-2009 p. 208	low	geometry construction
+246	ball-nose	end mill with a hemispherical tip, for 3D surfaces	es	punta esférica	ES-ALONSO-ND PDF p. 64	low	a hardness indenter tip, not a cutter
+247	compensation	control-side adjustment for tool radius or length	es	compensación del radio	ES-KRAR-2002 p. 599	high	compensación del radio del cortador; also HAAS-ES-MILL-2023 p. 51 (compensación de la herramienta)
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	es	abocardado	ES-GIESECKE-2012 p. 204	medium	cylindrical cavity round a hole
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	es	contrataladro	ES-KRAR-2002 p. 45	medium	CBORE on drawings; Krar is a Mexican edition
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	es	cajera cilíndrica	ES-GERLING-1984 p. 109	medium	recess for a cap screw head
+249	fixed jaw	the jaw of a vise that does not move	es	boca fija	ES-GONZALEZ-2015 p. 22	medium	vise fixed jaw (base mordaza)
+249	fixed jaw	the jaw of a vise that does not move	es	mordaza fija	ES-GIESECKE-2012 p. 497	medium	
+250	spindle speed	rotation speed of the spindle, in revolutions per minute	es	revoluciones por minuto	ES-RUBIO-2011 p. 11	high	also ES-KRAR-2002 p. 310, ES-GERLING-1984 p. 12
+250	spindle speed	rotation speed of the spindle, in revolutions per minute	es	velocidad del husillo	HAAS-ES-MILL-2023 p. 21	medium	close to termbase (velocidad de rotación del husillo)
+251	torch	the plasma or flame cutting head	es	soplete	ES-KRAR-2002 p. 38	high	also ES-MOLERA-2014 p. 3, ES-LENINA-2003 PDF p. 5
+251	torch	the plasma or flame cutting head	es	antorcha	ES-GIESECKE-2012 p. 666	medium	
+252	dovetail	angled locating form used to grip the work	es	cola de milano	ES-GERLING-1984 p. 5	high	also ES-KRAR-2002 p. 345, ES-ALONSO-ND PDF p. 223; differs from termbase: cola de golondrina
+254	spindle axis	axis about which the spindle turns	es	eje del husillo	ES-KRAR-2002 p. 455	high	also ES-GERLING-1984 p. 53
+255	center mark	cross marking the centre of a circle on a drawing	es	línea de centro	ES-KRAR-2002 p. 44	low	center lines; the cross mark not named
+258	revolve	turn a sketch profile around an axis to make a solid	es	revolución	ES-MARTEL-2009 p. 227	high	solid by revolution; also ES-GIESECKE-2012 p. 302
+259	spiral	path winding out from or into a centre	es	espiral	ES-GIESECKE-2012 PDF p. 18	medium	espiral de Arquímedes
+260	surface speed	cutting speed at the tool edge, metres or feet per minute	es	velocidad de corte	ES-RUBIO-2011 p. 1	high	also ES-GERLING-1984 PDF p. 10, ES-KRAR-2002 PDF p. 6
+261	wire EDM	electrical discharge machining with a moving wire electrode	es	corte por hilo	ES-KRAR-2002 p. 10	medium	also electroerosión por hilo (ES-SALUENA-2000 p. 16)
+263	conventional	conventional (up) milling direction	es	fresado convencional	ES-KRAR-2002 p. 469	medium	Krar is a Mexican edition
+263	conventional	conventional (up) milling direction	es	fresado en contra del avance	ES-GERLING-1984 p. 141	medium	
+263	conventional	conventional (up) milling direction	es	fresado en oposición	ES-RUBIO-2011 p. 88	medium	Spain usage
+263	conventional	conventional (up) milling direction	es	fresado descendente	EUROTRANS-WKE4-1987 p. 129	low	entry 8069.1 gives this for conventional milling; opposite of Krar, treat with care
+264	cosmetic thread	thread shown only in drawings, not modelled	es	representación convencional de las roscas	ES-GIESECKE-2012 p. 424	low	drawing convention for threads
+265	indicator	dial test indicator for aligning the work	es	comparador	ES-GERLING-1984 PDF p. 11	high	also ES-ICONTEC-2012 PDF p. 274, ES-KRAR-2002 p. 24
+265	indicator	dial test indicator for aligning the work	es	indicador	ES-KRAR-2002 p. 24	medium	Krar is a Mexican edition
+266	insert grade	carbide grade of an insert	es	grado de carburo	ES-KRAR-2002 p. 202	medium	
+268	live tooling	powered rotating tools on a lathe turret	es	herramienta motorizada	HAAS-ES-LATHE-2023 p. 25	medium	
+271	chamfer mill	cutter with angled edges for edge breaks and chamfers	es	fresa de avellanar	ES-GERLING-1984 p. 62	low	countersink cutter
+272	multi-axis	machining with more than three axes moving or indexed	es	cuatro ejes	ES-KRAR-2002 p. 605	low	only the count of axes
+273	pitch circle	reference circle of a gear where teeth mesh	es	círculo primitivo	ES-ICONTEC-2012 PDF p. 111	high	also ES-GERLING-1984 p. 253; differs slightly from termbase: circunferencia primitiva
+273	pitch circle	reference circle of a gear where teeth mesh	es	diámetro primitivo	ES-TOVAR-2009 p. 155	medium	the diameter; also ES-HALL-1971 p. 82
+274	fixture plate	plate with a grid of holes for mounting clamps and fixtures	es	placa base	ES-KRAR-2002 p. 558	medium	plate under a vise
+275	flute length	length of the cutting part of a tool	es	longitud de corte	ES-KRAR-2002 p. 483	low	page uses it for cut length, not tool flute length; termbase: largo de la acanaladura
+279	verify	check the cut result against the model	es	simulación	ES-KRAR-2002 p. 860	low	index entry only
+280	cut-off	parting the part from the bar	es	tronzado	ES-SALUENA-2000 p. 14	high	also ES-RUBIO-2011 p. 65, ES-KRAR-2002 p. 351; differs from termbase: cortar
+281	engrave	cutting shallow text or lines with a pointed tool	es	grabado	HAAS-ES-MILL-2023 p. 158	medium	grabado de texto
+282	mill-turn	machine that both mills and turns	es	centro de torneado	ES-SALUENA-2000 p. 14	low	turning centre; combined mill-turn not named
+283	minor diameter	smallest diameter of a thread	es	diámetro menor	ES-GIESECKE-2012 p. 409	high	also ES-KRAR-2002 p. 47; confirms termbase
+283	minor diameter	smallest diameter of a thread	es	diámetro del núcleo	ES-ALONSO-ND PDF p. 182	low	sense not checked on the page
+284	nose radius	corner radius at the tip of a turning insert	es	radio de punta	ES-KRAR-2002 p. 204	medium	also: radio de nariz (same page)
+284	nose radius	corner radius at the tip of a turning insert	es	radio de la punta de la herramienta	HAAS-ES-LATHE-2023 p. 101	medium	
+285	roughness	measure of fine surface texture (Ra)	es	rugosidad	EUROTRANS-WKE4-1987 p. 198	high	entry 8413; also ES-RUBIO-2011 p. 67; confirms termbase
+288	controller	the CNC control unit	es	controlador	ES-KRAR-2002 p. 14	low	programmable controller (history)
+290	end mill	rotating cutter that cuts with its side and end	es	fresa frontal	ES-KRAR-2002 p. 209	high	also ES-GERLING-1984 p. 141, HAAS-ES-MILL-2023 p. 79
+290	end mill	rotating cutter that cuts with its side and end	es	fresa de vástago	ES-SALUENA-2000 p. 167	medium	
+291	grooving	cutting narrow recesses on a lathe	es	ranurado	ES-RUBIO-2011 p. 65	high	also ES-SALUENA-2000 p. 14, HAAS-ES-LATHE-2023 p. 149
+292	pinion	the smaller gear of a pair	es	piñón	ES-TOVAR-2009 p. 154	high	also ES-GIESECKE-2012 p. 506; confirms termbase
+292	pinion	the smaller gear of a pair	es	piñón	EUROTRANS-WKE4-1987 p. 130	high	entry 8071.1 (útil piñón)
+293	section view	view of the part cut by a plane	es	vista en corte	ES-MARTEL-2009 p. 153	medium	
+293	section view	view of the part cut by a plane	es	vista seccionada	ES-KRAR-2002 p. 69	medium	
+295	absolute	positions measured from the zero (G90)	es	sistema absoluto	ES-KRAR-2002 p. 591	medium	absolute vs incremental programming
+295	absolute	positions measured from the zero (G90)	es	coordenadas absolutas	ES-MARTEL-2009 p. 207	medium	CAD input
+296	bend radius	inside radius of a sheet metal bend	es	radio de doblez	ES-GIESECKE-2012 p. 193	medium	differs from termbase: radio de curvatura
+297	boring bar	single-point tool for enlarging and truing a hole	es	barra de mandrinar	ES-ALONSO-ND PDF p. 308	medium	confirms termbase
+297	boring bar	single-point tool for enlarging and truing a hole	es	barra de interiores	ES-KRAR-2002 p. 442	medium	Krar is a Mexican edition
+298	corner radius	small radius ground on the corner of an end mill or insert	es	radio de la esquina	ES-MOTT-2006 p. 609	low	sense not tool corner
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	es	avellanado	ES-GIESECKE-2012 p. 204	high	also ES-KRAR-2002 p. 45, ES-GONZALEZ-2015 p. 9, ES-GERLING-1984 PDF p. 12
+300	deburr	removing burrs and sharp edges	es	desbarbado	EUROTRANS-WKE4-1987 p. 133	high	entry 8081 deburring
+300	deburr	removing burrs and sharp edges	es	rebaba	ES-KRAR-2002 p. 14	medium	the burr itself; also ES-GERLING-1984 p. 107
