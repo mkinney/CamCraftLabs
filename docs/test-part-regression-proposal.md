@@ -67,6 +67,13 @@ golden content hashes so approval cannot drift to different content. Approval
 records use public account identifiers only with permission; no private
 contact information belongs in a fixture.
 
+The implementation must define an owner-controlled approval mechanism before
+any golden counts. Agents share the owner's GitHub account, so a comment,
+review or commit under that account alone is not evidence of human approval.
+The future approval-record PR must specify how approval is authenticated,
+bound to these hashes and invalidated when content changes. Until that
+mechanism is reviewed and established, approval remains absent.
+
 Keep posted text exact by default. Any normalization must be enumerated and
 reviewed: only nonsemantic metadata such as a build timestamp may be removed.
 Never normalize numbers, tool identifiers, units, coordinate modes, feeds,

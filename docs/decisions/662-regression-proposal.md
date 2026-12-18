@@ -4,7 +4,10 @@
 golden, tied to exact content hashes, before a regression counts. The
 [proposal](../test-part-regression-proposal.md) defines separate generation,
 dimensional verification and posting checks. Required checks fail when inputs
-or checks are absent. No fixture schema or implementation is established yet.
+or checks are absent. Shared-account GitHub activity alone cannot prove human
+approval; an owner-controlled authentication mechanism must be specified and
+reviewed before approval counts. No fixture schema or implementation is
+established yet.
 
 **Why.** CamCraftLabs#662 explicitly requires a proposal first and owner review
 of the parts and every golden. Expected output from the same generator can
