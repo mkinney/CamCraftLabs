@@ -39,6 +39,10 @@ pub struct Material {
     /// The sources of the note, in the form of `rating_source`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub note_source: Option<String>,
+    /// How much thread a steel screw needs in it (MACH-THREAD-ENGAGE, CamCraftLabs#635); none
+    /// for plastics, wood and composites, which give no finding.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub thread_engage: Option<crate::engage::Engage>,
 }
 
 /// A group of the list and its materials, from the easiest to the hardest to cut.
