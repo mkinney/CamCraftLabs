@@ -1,10 +1,14 @@
 //! The plastics of the part check (CamCraftLabs#232): wall range and strippable undercut, read
 //! from the plastic rows of the material table of CamCraftLabs#231 (data/mold/materials.json,
-//! values `wall` and `strip_undercut`, each with its source and page).
+//! values `wall` and `strip_undercut`, each with its source and page). A row may name an open
+//! question instead of a wall range or a strip limit when no page gives one (CamCraftLabs#609);
+//! the check then says that the wall is not checked, and strips nothing. A row may also raise
+//! the draft limit (`draft_min`) and carry a note for tight inside bends (`bend`).
 //! Provenance: our own code; the numbers and their sources are in the data, from
-//! docs/decisions/226-mold-research.md, section 5.1.
+//! docs/decisions/226-mold-research.md, section 5.1, and the issue CamCraftLabs#609.
 
 use crate::data::{Row, Table, Value, materials};
+use crate::rules::Rules;
 
 /// The material when none is given.
 pub const DEFAULT: &str = "pp";
@@ -12,21 +16,75 @@ pub const DEFAULT: &str = "pp";
 /// The row kind of the materials that the part check takes.
 pub const KIND: &str = "plastic";
 
+/// A number or a text of a row with its source id and page.
+#[derive(Debug, Clone)]
+pub struct Cited {
+    pub value: Option<f64>,
+    pub text: Option<String>,
+    pub src: String,
+    pub page: String,
+}
+
+impl Cited {
+    fn of(v: &Value) -> Cited {
+        Cited {
+            value: v.min.or(v.max),
+            text: v.text.clone(),
+            src: v.src.clone().unwrap_or_default(),
+            page: v.page.clone().unwrap_or_default(),
+        }
+    }
+
+    /// The source as a finding names it: the registry's cite and the page.
+    pub fn cite(&self, rules: &Rules) -> String {
+        let doc = rules
+            .sources
+            .get(&self.src)
+            .map_or(self.src.as_str(), |s| s.cite.as_str());
+        let page = self.page.trim();
+        if page.starts_with("PDF") || page.contains("read 20") {
+            format!("{doc}, {page}")
+        } else {
+            format!("{doc}, p. {page}")
+        }
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct Material {
     pub name: String,
-    /// Thinnest and thickest wall, in mm.
-    pub wall_mm: [f64; 2],
-    /// The largest strippable undercut, in per cent (the part must stay below it).
-    pub strip_pct: f64,
+    /// Thinnest and thickest wall, in mm; None when no checked source gives the range.
+    pub wall_mm: Option<[f64; 2]>,
+    /// The open question that holds the wall range, when it is not known.
+    pub wall_open: Option<String>,
+    /// The largest strippable undercut, in per cent (the part must stay below it); None when no
+    /// checked source gives one, so nothing is stripped.
+    pub strip_pct: Option<f64>,
+    /// The open question that holds the strip limit, when it is not known.
+    pub strip_open: Option<String>,
+    /// The least draft in degrees the material needs on every face along the pull, when its
+    /// row raises the limit of MOLD-DRAFT.
+    pub draft_min: Option<Cited>,
+    /// A note for an L or U section with a tight inside bend (glass-filled grades).
+    pub bend: Option<Cited>,
 }
 
-/// A checked value of the row in the unit the part check needs.
-fn value<'a>(id: &str, row: &'a Row, key: &str, unit: &str) -> Result<&'a Value, String> {
+/// A value the part check needs: known, or held by an open question of the row.
+enum Got<'a> {
+    Known(&'a Value),
+    Open(String),
+}
+
+/// A checked value of the row in the unit the part check needs, or the open question that
+/// holds it. A missing value, or one that is neither, is an error.
+fn value<'a>(id: &str, row: &'a Row, key: &str, unit: &str) -> Result<Got<'a>, String> {
     let v = row
         .values
         .get(key)
         .ok_or(format!("material '{id}': no {key} in materials.json"))?;
+    if let (Some(q), false) = (&v.open, v.checked) {
+        return Ok(Got::Open(q.clone()));
+    }
     if !v.checked || !v.is_known() {
         return Err(format!(
             "material '{id}': {key} is not from a checked source"
@@ -35,23 +93,65 @@ fn value<'a>(id: &str, row: &'a Row, key: &str, unit: &str) -> Result<&'a Value,
     if v.unit.as_deref() != Some(unit) {
         return Err(format!("material '{id}': {key} is not in {unit}"));
     }
-    Ok(v)
+    Ok(Got::Known(v))
+}
+
+/// An optional checked value of the row (absent: None).
+fn optional(id: &str, row: &Row, key: &str, unit: Option<&str>) -> Result<Option<Cited>, String> {
+    let Some(v) = row.values.get(key) else {
+        return Ok(None);
+    };
+    if !v.checked || !v.is_known() {
+        return Err(format!(
+            "material '{id}': {key} is not from a checked source"
+        ));
+    }
+    if unit.is_some() && v.unit.as_deref() != unit {
+        return Err(format!(
+            "material '{id}': {key} is not in {}",
+            unit.unwrap_or_default()
+        ));
+    }
+    Ok(Some(Cited::of(v)))
 }
 
 /// The part-check numbers of one plastic row.
 pub fn from_row(id: &str, row: &Row) -> Result<Material, String> {
-    let wall = value(id, row, "wall", "mm")?;
-    let strip = value(id, row, "strip_undercut", "%")?;
-    let (Some(lo), Some(hi)) = (wall.min, wall.max) else {
-        return Err(format!("material '{id}': wall needs a min and a max"));
+    let (wall_mm, wall_open) = match value(id, row, "wall", "mm")? {
+        Got::Open(q) => (None, Some(q)),
+        Got::Known(w) => {
+            let (Some(lo), Some(hi)) = (w.min, w.max) else {
+                return Err(format!("material '{id}': wall needs a min and a max"));
+            };
+            (Some([lo, hi]), None)
+        }
     };
-    let strip_pct = strip
-        .max
-        .ok_or(format!("material '{id}': strip_undercut needs a max"))?;
+    let (strip_pct, strip_open) = match value(id, row, "strip_undercut", "%")? {
+        Got::Open(q) => (None, Some(q)),
+        Got::Known(s) => (
+            Some(
+                s.max
+                    .ok_or(format!("material '{id}': strip_undercut needs a max"))?,
+            ),
+            None,
+        ),
+    };
+    let draft_min = optional(id, row, "draft_min", Some("deg"))?;
+    if draft_min.as_ref().is_some_and(|d| d.value.is_none()) {
+        return Err(format!("material '{id}': draft_min needs a number"));
+    }
+    let bend = optional(id, row, "bend", None)?;
+    if bend.as_ref().is_some_and(|b| b.text.is_none()) {
+        return Err(format!("material '{id}': bend needs a text"));
+    }
     Ok(Material {
         name: row.name.clone(),
-        wall_mm: [lo, hi],
+        wall_mm,
+        wall_open,
         strip_pct,
+        strip_open,
+        draft_min,
+        bend,
     })
 }
 
@@ -77,8 +177,9 @@ pub fn lookup(id: &str) -> Result<(String, Material), String> {
     }
 }
 
-/// Problems with the plastics of the table: a plastic without the numbers of the part check,
-/// ranges that are not ranges, limits that are not per cents, a default that is not a plastic.
+/// Problems with the plastics of the table: a plastic without the numbers of the part check
+/// (or the open question that holds them), ranges that are not ranges, limits that are not per
+/// cents, a draft that is not an angle, a default that is not a plastic.
 pub fn check_table(t: &Table) -> Vec<String> {
     let mut out = Vec::new();
     if !ids(t).iter().any(|id| id == DEFAULT) {
@@ -89,15 +190,20 @@ pub fn check_table(t: &Table) -> Vec<String> {
         match from_row(&id, row) {
             Err(e) => out.push(e),
             Ok(m) => {
-                let [lo, hi] = m.wall_mm;
-                if !(lo > 0.0 && hi > lo) {
+                if let Some([lo, hi]) = m.wall_mm
+                    && !(lo > 0.0 && hi > lo)
+                {
                     out.push(format!("{id}: wall [{lo}, {hi}] is not a range above 0"));
                 }
-                if !(m.strip_pct > 0.0 && m.strip_pct < 100.0) {
-                    out.push(format!(
-                        "{id}: strip_undercut {} is not a per cent",
-                        m.strip_pct
-                    ));
+                if let Some(p) = m.strip_pct
+                    && !(p > 0.0 && p < 100.0)
+                {
+                    out.push(format!("{id}: strip_undercut {p} is not a per cent"));
+                }
+                if let Some(d) = m.draft_min.as_ref().and_then(|d| d.value)
+                    && !(d > 0.0 && d < 45.0)
+                {
+                    out.push(format!("{id}: draft_min {d} is not an angle of draft"));
                 }
             }
         }

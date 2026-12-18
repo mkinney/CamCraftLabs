@@ -1,11 +1,13 @@
 //! Draft along the pull (MOLD-DRAFT, MOLD-DRAFT-TEXTURE): the angle of each face against its
 //! way out, per face (the median of its samples), against the limit for an outside (cavity)
-//! face or an inside (core) face, plus the texture's share on textured faces. Each finding
+//! face or an inside (core) face, raised to the material's own least draft where its row gives
+//! one (CamCraftLabs#609), plus the texture's share on textured faces. Each finding
 //! offers the added draft as a SolidCraft `solid.draft` step (neutral plane: the parting plane).
 //! Provenance: our own geometry; the limits are in data/mold/rules.json; the step uses the
 //! parameters of SolidCraft's `solid.draft` command (faces as points, angle, neutral, pull).
 
 use crate::hit::{Hit, HitSpec, face_list, hit, p3};
+use crate::material::Material;
 use crate::rules::Rules;
 use crate::sample::Field;
 use crate::settings::{Settings, label, plane_origin};
@@ -95,9 +97,24 @@ pub fn check(
     held_faces: &[usize],
     s: &Settings,
     parting: f64,
+    mat: &Material,
 ) -> Result<(Vec<Hit>, Vec<Value>), String> {
-    let outside = rules.limit("MOLD-DRAFT", "outside_deg")?;
-    let inside = rules.limit("MOLD-DRAFT", "inside_deg")?;
+    // A material may need more draft on every face along the pull (CamCraftLabs#609: glass-
+    // filled grades at least 1 deg); the rule's limits are the least.
+    let least = mat.draft_min.as_ref().and_then(|d| d.value).unwrap_or(0.0);
+    let outside = rules.limit("MOLD-DRAFT", "outside_deg")?.max(least);
+    let inside = rules.limit("MOLD-DRAFT", "inside_deg")?.max(least);
+    let raised = mat
+        .draft_min
+        .as_ref()
+        .map(|d| {
+            format!(
+                " {} needs at least {least} deg on every face along the pull ({}).",
+                mat.name,
+                d.cite(rules)
+            )
+        })
+        .unwrap_or_default();
     let per_step = rules.limit("MOLD-DRAFT-TEXTURE", "deg_per_0_025_mm")?;
     let texture = s.texture_depth.unwrap_or(0.0) / TEXTURE_STEP_MM * per_step;
     let mut groups: BTreeMap<(&str, bool), Group> = BTreeMap::new();
@@ -144,10 +161,10 @@ pub fn check(
         };
         let at = middle(&points);
         let extra = if rule == "MOLD-DRAFT" {
-            format!("These are {side} faces; the limit is {base} deg.")
+            format!("These are {side} faces; the limit is {base} deg.{raised}")
         } else {
             format!(
-                "These are {side} faces with a texture {} mm deep: {base} deg plus {per_step} deg for each {TEXTURE_STEP_MM} mm of texture.",
+                "These are {side} faces with a texture {} mm deep: {base} deg plus {per_step} deg for each {TEXTURE_STEP_MM} mm of texture.{raised}",
                 s.texture_depth.unwrap_or(0.0)
             )
         };

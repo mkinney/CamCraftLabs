@@ -112,9 +112,24 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         (&mat_id, &mat),
         &s.side_actions,
     )?);
-    let (draft_hits, steps) = draft::check(&rules, brep, &mesh, &field, &held_faces, &s, parting)?;
+    let (draft_hits, steps) =
+        draft::check(&rules, brep, &mesh, &field, &held_faces, &s, parting, &mat)?;
     hits.extend(draft_hits);
-    hits.extend(corners::check(&rules, brep, nominal)?);
+    let mut corner_hits = corners::check(&rules, brep, nominal)?;
+    // A glass-filled grade closes an L or U section inward at a tight inside bend
+    // (CamCraftLabs#609): its note goes with each sharp inside corner.
+    if let Some(b) = &mat.bend {
+        let note = format!(
+            " {}: {} ({}).",
+            mat.name,
+            b.text.as_deref().unwrap_or_default(),
+            b.cite(&rules)
+        );
+        for h in &mut corner_hits {
+            h.finding.why.text.push_str(&note);
+        }
+    }
+    hits.extend(corner_hits);
     if let Some(t) = nominal {
         hits.extend(walls::wall(&rules, brep, &field, t, (&mat_id, &mat)));
         hits.extend(walls::uniform(&rules, &field, t)?);
