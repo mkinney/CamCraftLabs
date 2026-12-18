@@ -2,7 +2,28 @@ name: Job results
 # Our own completion reporter for CamCraftLabs#631; executes default-branch code only.
 on:
   workflow_run:
-    workflows: ['*']
+    # Explicit list excludes this reporter, including skipped completions.
+    workflows:
+      - 'CI'
+      - 'cl-check indexed lane'
+      - 'cl-check multiaxis lane'
+      - 'fold-in'
+      - 'Hygiene scripts'
+      - 'labs-site'
+      - 'machinability-plugin'
+      - 'machinability-web'
+      - 'mold make lane'
+      - 'moldability-plugin'
+      - 'moldability-web'
+      - 'nc-sim lane'
+      - 'nc-lint lane'
+      - 'nc-lint release'
+      - 'nclint-web'
+      - 'never-crash'
+      - 'offset-check lane'
+      - 'plugin release'
+      - 'schema-fingerprint lane'
+      - 'support-intake'
     types: [completed]
 permissions:
   contents: read

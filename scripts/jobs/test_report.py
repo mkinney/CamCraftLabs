@@ -47,6 +47,18 @@ class Reports(unittest.TestCase):
             self.assertEqual(report.publish(self.sample()), "new-url")
             self.assertEqual(gh.call_args.kwargs["data"]["body"], self.sample())
 
+    def test_completion_subscription_covers_workflows_without_itself(self):
+        root = Path(__file__).resolve().parents[2] / ".github" / "workflows"
+        workflow = (root / "job-results.yml").read_text()
+        subscribed = {line.strip()[3:-1] for line in workflow.splitlines()
+                      if line.startswith("      - '")}
+        expected = {line[6:] for path in root.glob("*.yml")
+                    if path.name != "job-results.yml"
+                    for line in path.read_text().splitlines() if line.startswith("name: ")}
+        self.assertEqual(subscribed, expected)
+        self.assertNotIn("Job results", subscribed)
+        self.assertIn("queue: max", workflow)
+
     def test_cli_invalid_input_has_no_traceback(self):
         import subprocess
         result = subprocess.run(

@@ -38,7 +38,8 @@ the reporter. API errors print a generic error rather than GitHub diagnostics.
 
 After merge, `job-results.yml` posts one result for every completed GitHub
 Actions workflow (including failed and cancelled runs), with a link to its jobs
-and artifacts. It never reports its own completion. It checks out `main` and
+and artifacts. It never subscribes to its own completion (including skipped runs). A CI test
+keeps the explicit subscription list in sync with the other workflow names. It checks out `main` and
 never executes code, names or logs from the completed run. Workflow names and
 PR titles are not copied. The workflow uses only `contents: read` and
 `issues: write`. Actions runs from before installation are not backfilled.
