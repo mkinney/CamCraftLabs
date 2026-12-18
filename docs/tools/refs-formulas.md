@@ -16,3 +16,6 @@ target/release/refs audit data/refs/refs.jsonl           # clean room, private d
 ```
 
 Use your own library with [docs/bring-your-own-library.md](../bring-your-own-library.md). Fields and rules: [docs/refs.md](../refs.md). Formula extraction with page citations: [tools/formulas-extract](../../tools/formulas-extract/README.md) writes a local draft, has a second model verify it and audits the result; checked records that `crates/formulas` does not implement go to `data/formulas/candidates.jsonl` (CamCraftLabs#134).
+
+The [cutting-data scope](../cutting-data-scope.md) proposes the sourced milling
+model for CamCraftLabs#662, piece 6. It contains no verified cutting ranges yet.
