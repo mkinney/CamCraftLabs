@@ -241,7 +241,7 @@
       "numbers": "Web from a hole to the edge of the part, and between two holes, at least 1 x the hole diameter; at least 3 x for a threaded hole, where the thread raises the stress. The source covers glass-filled thermoplastics.",
       "processes": ["injection"],
       "source": "DARCOM-P 706-314, Engineering Design Handbook: Discontinuous Fiberglass Reinforced Thermoplastics (April 1981), holes: spacing and distance from an edge",
-      "source_checked": true,
+      "source_checked": false,
       "pages": ["6-5"],
       "open": ["OPEN-HOLE-EDGE-PAGE"],
       "suggestions": [

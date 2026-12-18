@@ -278,7 +278,8 @@ pub fn check_sources(rules: &Rules) -> Vec<String> {
                 ));
             }
         }
-        if r.cites_a_book() && !r.source_checked {
+        // An unchecked book rule is allowed only while it names an open question that says so.
+        if r.cites_a_book() && !r.source_checked && r.open.is_empty() {
             out.push(format!("{id}: cites a book but source_checked is false"));
         }
         if r.source_checked && r.pages.len() != n {

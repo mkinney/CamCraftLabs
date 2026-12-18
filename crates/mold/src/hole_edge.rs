@@ -102,7 +102,7 @@ pub fn check(
         for b in holes.iter().skip(i + 1) {
             // The larger diameter, and the larger ratio when one of the two is threaded.
             let need = ratio(a).max(ratio(b)) * 2.0 * a.radius.max(b.radius);
-            if let Some(web) = web_between(a, b)
+            if let Some(web) = web_between(mesh, a, b)
                 && web < need - EPS
             {
                 out.push(pair_hit(rules, s, lim, (a, b), web, need));
@@ -153,8 +153,10 @@ fn first_beside(mesh: &Mesh, g: &CylGroup, n: V, web: f64, face: usize) -> bool 
 }
 
 /// The web between two holes with parallel axes that share some depth; None for holes that are
-/// not parallel, do not overlap along the axis, or meet.
-fn web_between(a: &CylGroup, b: &CylGroup) -> Option<f64> {
+/// not parallel, do not overlap along the axis, meet, or have no material between their facing
+/// walls (a notch or an open side between them): a ray along the line of the centres, from the
+/// wall of `a`, must meet a face of `b` at the web distance at one level of the common depth.
+fn web_between(mesh: &Mesh, a: &CylGroup, b: &CylGroup) -> Option<f64> {
     if dot(a.axis, b.axis).abs() < 1.0 - 1e-6 {
         return None;
     }
@@ -166,9 +168,31 @@ fn web_between(a: &CylGroup, b: &CylGroup) -> Option<f64> {
         return None;
     }
     let v = sub(b.centre, a.centre);
-    let apart = len(sub(v, scale(a.axis, dot(v, a.axis))));
+    let across = sub(v, scale(a.axis, dot(v, a.axis)));
+    let apart = len(across);
     let web = apart - a.radius - b.radius;
-    (web.is_finite() && web > EPS).then_some(web)
+    if !web.is_finite() || web <= EPS || apart <= EPS {
+        return None;
+    }
+    let u = scale(across, 1.0 / apart);
+    // A faceted wall of `b` lies at most a chord's sag beyond its true radius.
+    let slack = 1e-3 + 0.05 * b.radius;
+    let solid = LEVELS.iter().any(|k| {
+        let s = lo + k * (hi - lo);
+        let o = add(
+            add(a.centre, scale(a.axis, s - ta)),
+            scale(u, a.radius + START),
+        );
+        mesh.hit(o, u).is_some_and(|(t, tri)| {
+            let d = t + START - web;
+            mesh.tris
+                .get(tri)
+                .is_some_and(|x| b.faces.contains(&x.face))
+                && d > -1e-3
+                && d < slack
+        })
+    });
+    solid.then_some(web)
 }
 
 /// Costly in a glass-filled plastic, a note in an unfilled one (the source covers glass-filled

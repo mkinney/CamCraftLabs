@@ -60,8 +60,29 @@ def holes_mixed():
     return plate_with_holes([(-6.0, 4.0), (6.0, 2.0)])
 
 
+def holes_notched():
+    """Two D8 holes 12 mm apart (as holes_close), and a through notch x = -1..1, y = -10..20 cut
+    from the +Y edge between them: the holes stay closed, but air, not material, lies between
+    their facing walls."""
+    outline = [[-30.0, -20.0], [30.0, -20.0], [30.0, 20.0], [1.0, 20.0], [1.0, -10.0],
+               [-1.0, -10.0], [-1.0, 20.0], [-30.0, 20.0]]
+    holes = [(-6.0, 4.0), (6.0, 4.0)]
+    s = Solid()
+    s.plane(DOWN, [[x, y, 0.0] for x, y in outline], [("circle", x, 0.0, 0.0, r) for x, r in holes])
+    s.plane(UP, [[x, y, ZP] for x, y in outline], [("circle", x, 0.0, ZP, r) for x, r in holes])
+    # One side face for each outline edge, the outward normal to the right of the edge.
+    for (x0, y0), (x1, y1) in zip(outline, outline[1:] + outline[:1]):
+        n = [y1 - y0, x0 - x1, 0.0]
+        n = [c / math.hypot(n[0], n[1]) for c in n]
+        s.plane(n, [[x0, y0, 0.0], [x1, y1, 0.0], [x1, y1, ZP], [x0, y0, ZP]])
+    for x, r in holes:
+        s.cylinder(x, 0.0, 0.0, ZP, r, concave=True)
+    return s, (60 * 40 - 2 * 30) * ZP - sum(math.pi * r * r * ZP for _, r in holes)
+
+
 PARTS = (("hole_edge_far", hole_edge_far), ("holes_close", holes_close),
-         ("holes_apart", holes_apart), ("holes_mixed", holes_mixed))
+         ("holes_apart", holes_apart), ("holes_mixed", holes_mixed),
+         ("holes_notched", holes_notched))
 
 
 def main():

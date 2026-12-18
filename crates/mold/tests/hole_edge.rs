@@ -91,12 +91,10 @@ fn a_web_of_half_a_diameter_to_the_edge_is_costly_in_a_glass_filled_plastic() {
     let mut want = hole_faces(&b);
     want.push(minus_x(&b));
     assert_eq!(m.faces, want);
+    // The page is taken from the issue and not re-read (OPEN-HOLE-EDGE-PAGE): shown as unchecked.
     let doc = f.why.source.document.clone().unwrap_or_default();
     assert!(doc.contains("DARCOM-P 706-314"), "{doc}");
-    assert!(
-        doc.ends_with("p. 6-5"),
-        "a chapter page, not a range: {doc}"
-    );
+    assert!(doc.ends_with("(page not yet checked)"), "{doc}");
     assert!(f.suggestions[0].fix.contains("Move the hole"));
     assert!(f.suggestions[1].fix.contains("MOLD-THICK"));
     // The nominal wall is 2 mm, so MOLD-THICK takes a rim of up to 2 / 0.6 = 3.33 mm.
@@ -133,6 +131,22 @@ fn two_holes_with_a_web_of_four_mm_are_a_finding() {
     assert_eq!(f.severity, Severity::Costly);
     assert!(f.what.contains("web of 4.00 mm between them"), "{}", f.what);
     assert_eq!(m.faces, hole_faces(&load("holes_close")));
+}
+
+#[test]
+fn a_notch_between_two_holes_leaves_no_web_to_report() {
+    // The same two D8 holes as `holes_close`, 12 mm apart, but a through notch (x = -1..1, from
+    // the +Y edge) lies between them: air, not a 4 mm web, faces each hole. No pair finding.
+    let c = run("holes_notched", &glass());
+    assert!(
+        edge(&c)
+            .iter()
+            .all(|(f, _)| !f.what.contains("between them")),
+        "{}",
+        listing(&c)
+    );
+    // The solid twin still gives its finding.
+    assert_eq!(edge(&run("holes_close", &glass())).len(), 1);
 }
 
 #[test]
