@@ -29,6 +29,9 @@ pub struct Check {
     pub pull_label: String,
     /// Height of the flat parting plane along the pull, in mm.
     pub parting: f64,
+    /// The process that was checked: injection, rotational or a casting process
+    /// (CamCraftLabs#618).
+    pub process: String,
     pub material: String,
     /// The nominal wall in mm (the median wall measure), when the part has walls.
     pub nominal_wall: Option<f64>,
@@ -185,6 +188,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         pull: s.pull,
         pull_label: label(s.pull),
         parting,
+        process: s.process.clone(),
         material: mat_id,
         nominal_wall: nominal,
         spacing: field.spacing,

@@ -262,3 +262,29 @@ fn the_dialog_offers_the_engineering_resins_and_the_bad_material_case_follows_it
         format!("must be one of {}", quoted.join(", ")).as_str()
     );
 }
+
+/// The panel and the reply name the process that was checked: rotational molding is not
+/// "injection" (CamCraftLabs#618), and injection and casting keep their names.
+#[test]
+fn the_panel_and_the_reply_name_the_process_that_was_checked() {
+    let path = format!(
+        "{}/../../data/mold/parts/boss.brep.json",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    let text = std::fs::read_to_string(&path).expect("boss.brep.json");
+    let brep = machinability::brep::Brep::from_json(&text).expect("brep");
+    for values in [
+        json!({"process": "rotational", "material": "hdpe"}),
+        json!({"process": "injection"}),
+        json!({"process": "gravity-sand", "material": "bronze"}),
+    ] {
+        let s = settings(&values).expect("settings");
+        let c = mold::check(&path, &brep, &s).expect("check");
+        assert_eq!(c.process, s.process);
+        let lines = moldability_plugin::report::summary_lines(&c, &["Body".into()], 0);
+        let want = format!("Process {}, material {}.", s.process, c.material);
+        assert!(lines.contains(&want), "{want}: {lines:?}");
+        let reply = moldability_plugin::report::reply(&c, &[], 0, 0);
+        assert_eq!(reply["process"], s.process.as_str());
+    }
+}

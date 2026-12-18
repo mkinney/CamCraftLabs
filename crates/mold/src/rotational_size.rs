@@ -227,7 +227,7 @@ pub fn spans(f: &Face) -> Option<(f64, f64)> {
 
 /// ROTO-PANEL: a flat face of the outside skin wider than the limit in every direction.
 pub fn panels(rules: &Rules, brep: &Brep, out: &BTreeSet<usize>) -> Result<Vec<Hit>, String> {
-    let limit = rules.limit("ROTO-PANEL", "span_min_mm")?;
+    let limit = rules.limit("ROTO-PANEL", "span_max_mm")?;
     let mut hits = Vec::new();
     for f in brep
         .faces

@@ -124,7 +124,7 @@
       "materials": ["hdpe", "ldpe"],
       "values": {
         "corner_radius": { "min": 0.1875, "unit": "in", "text": "1/4 in is better; smaller corners leave voids", "src": "amcp706-312", "page": "2-7, 6-3", "checked": true },
-        "wall": { "min": 0.05, "max": 0.06, "unit": "in", "text": "the least wall; the process makes the wall nearly even", "src": "amcp706-312", "page": "6-4", "checked": true },
+        "wall": { "min": 0.05, "max": 0.06, "unit": "in", "text": "the lower limit of the wall is 0.05 to 0.06 in; the process makes the wall nearly even", "src": "amcp706-312", "page": "6-4", "checked": true },
         "passage_ratio": { "min": 4, "unit": "x wall", "text": "width of a rib or narrow passage, or the powder bridges it", "src": "amcp706-312", "page": "5-7", "checked": true },
         "taper": { "min": 6, "max": 8, "unit": "deg", "text": "deep ribs, joined double walls and handles; given for crosslinked PE", "src": "amcp706-312", "page": "2-7", "checked": true },
         "shrink": { "min": 1.25, "max": 2.5, "unit": "%", "text": "measured on crosslinked PE", "src": "amcp706-312", "page": "6-4", "checked": true }

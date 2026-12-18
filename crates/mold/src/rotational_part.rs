@@ -1,6 +1,6 @@
 //! The corner measures of rotational molding (CamCraftLabs#618), read on the part's outside skin
-//! (the side that the mold forms): which faces are the outside skin, corner radius and corner
-//! angle. The size measures are in `rotational_size`.
+//! (the side that the mold forms, `rotational_skin`): corner radius and corner angle. The size
+//! measures are in `rotational_size`.
 //! Provenance: our own geometry; the limits are in data/mold/rules.json (ROTO-*), from AMCP
 //! 706-312, Engineering Design Handbook: Rotational Molding of Plastic Powders (1975).
 
@@ -10,7 +10,7 @@ use crate::rules::Rules;
 use crate::topo::{cluster, is_concave, is_sharp, middle, near, pair};
 use machinability::brep::{Brep, Face};
 use machinability::geom::{V, dot, unit};
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 
 /// A round that covers this angle (rad) or more goes all the way round: a post or a hole, not
 /// a corner (as `bosses`).
@@ -20,61 +20,6 @@ const FULL_ROUND: f64 = 5.2;
 const FIN_END_DEG: f64 = 175.0;
 /// Measuring tolerance of an angle read from the mesh, deg (our own).
 const ANGLE_TOL_DEG: f64 = 0.5;
-/// Mesh points closer than this (mm) are one point when skins are told apart.
-const SAME_POINT: f64 = 1e-4;
-
-/// The faces of the outside skin: the faces joined, by an edge or a shared mesh point, to the
-/// face with the part's highest point along X. A hollow part's inside skin is not joined to it;
-/// a part with one skin is all outside skin.
-pub fn outside_faces(brep: &Brep) -> BTreeSet<usize> {
-    let n = brep.faces.len();
-    let mut root: Vec<usize> = (0..n).collect();
-    fn find(root: &mut [usize], mut i: usize) -> usize {
-        while root[i] != i {
-            root[i] = root[root[i]];
-            i = root[i];
-        }
-        i
-    }
-    let join = |root: &mut Vec<usize>, a: usize, b: usize| {
-        let (x, y) = (find(root, a), find(root, b));
-        root[x] = y;
-    };
-    for e in &brep.edges {
-        if let [a, b] = e.faces.as_slice()
-            && *a < n
-            && *b < n
-        {
-            join(&mut root, *a, *b);
-        }
-    }
-    let key = |v: &V| v.map(|x| (x / SAME_POINT).round() as i64);
-    let mut first: BTreeMap<[i64; 3], usize> = BTreeMap::new();
-    let mut top: Option<(f64, usize)> = None;
-    for (i, f) in brep.faces.iter().enumerate() {
-        for v in &f.vertices {
-            if top.is_none_or(|(x, _)| v[0] > x) {
-                top = Some((v[0], i));
-            }
-            match first.get(&key(v)) {
-                Some(&j) if j != i => join(&mut root, i, j),
-                Some(_) => {}
-                None => {
-                    first.insert(key(v), i);
-                }
-            }
-        }
-    }
-    let Some((_, t)) = top else {
-        return BTreeSet::new();
-    };
-    let r = find(&mut root, t);
-    (0..n)
-        .filter(|&i| find(&mut root, i) == r)
-        .filter_map(|i| brep.faces.get(i).map(|f| f.id))
-        .collect()
-}
-
 /// The angle that a cylinder face goes round, in radians (its area over radius times length).
 fn covered(f: &Face) -> Option<f64> {
     let (a, r) = (unit(f.axis?), f.radius?);

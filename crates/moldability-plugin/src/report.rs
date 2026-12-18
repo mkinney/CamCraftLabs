@@ -173,9 +173,7 @@ pub fn reply(c: &mold::Check, rows: &[Row], faces: usize, named: usize) -> Value
 }
 
 fn process_of(c: &mold::Check) -> String {
-    c.cast
-        .as_ref()
-        .map_or_else(|| "injection".to_string(), |f| f.process.clone())
+    c.process.clone()
 }
 
 /// The summary lines under the status: the process and material, the pull and parting plane,

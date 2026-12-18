@@ -882,18 +882,18 @@
       "limits": { "solid_ratio": 1.5 },
       "title": "Solid boss",
       "why": "The process forms a skin on the mold and leaves the inside hollow, so it cannot fill a solid boss. The check counts a boss as solid when its wall (radius less any hole on its axis) is more than 1.5 x the nominal wall; the 1.5 is our own choice, the handbook gives no number.",
-      "numbers": "Solid bosses cannot be molded; use inserts.",
+      "numbers": "Bosses cannot be molded (p. 1-3); use inserts (pp. 6-1 to 6-3). The 1.5 x wall that makes a boss solid is our own.",
       "processes": ["rotational"],
       "source": "AMCP 706-312, Engineering Design Handbook: Rotational Molding of Plastic Powders (US Army Materiel Command, 1975), bosses and inserts",
       "source_checked": true,
-      "pages": ["1-3"],
+      "pages": ["1-3, 6-1"],
       "suggestions": [
         { "fix": "Mold in an insert in place of the boss, or make the boss hollow with the nominal wall.", "trade_off": "An insert is placed in the mold before each charge." }
       ]
     },
     "ROTO-PANEL": {
       "severity": "note",
-      "limits": { "span_min_mm": 250.0 },
+      "limits": { "span_max_mm": 250.0 },
       "title": "Large flat panel",
       "why": "A large flat panel of a hollow part warps as it cools. The handbook gives no size: the check notes a flat face of the outside skin that is more than 250 mm across in every direction, our own choice.",
       "numbers": "Avoid large flat panels; break them up with ribs or a dome. No size is given; 250 mm is our own limit.",

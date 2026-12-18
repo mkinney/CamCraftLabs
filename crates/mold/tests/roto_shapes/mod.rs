@@ -8,6 +8,7 @@
 
 use machinability::brep::{Brep, Edge, Face};
 
+pub mod open;
 mod outline;
 
 pub use outline::hollow_box;

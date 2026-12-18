@@ -106,7 +106,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     let parting = s.parting_at(low);
     let field = Field::compute(&mesh, s.spacing);
     let nominal = field.nominal();
-    let out = part::outside_faces(brep);
+    let out = crate::rotational_skin::outside_faces(brep, &mesh, &field);
     let adj = adjacency(brep);
     // The inside skin is formed by the powder, not by the mold: it is never held, and its
     // faces need no draft.
@@ -165,6 +165,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         pull: s.pull,
         pull_label: label(s.pull),
         parting,
+        process: s.process.clone(),
         material: mat_id,
         nominal_wall: nominal,
         spacing: field.spacing,

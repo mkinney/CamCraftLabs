@@ -260,7 +260,7 @@ CamCraftLabs#618; the decision is in [decisions/618-rotational-molding.md](decis
 
     mold check part.step --process rotational [--material hdpe|ldpe] [--pull +z] [--parting H]
 
-The check reads the part's outside skin, the side that the mold forms: the faces joined to the face with the highest point along X. A hollow part's inside skin is formed by the powder and is not checked for corners, draft or undercuts. The numbers are from AMCP 706-312, Engineering Design Handbook: Rotational Molding of Plastic Powders (1975):
+The check reads the part's outside skin, the side that the mold forms: the faces joined to the face with the highest point along X. A hollow part's inside skin is formed by the powder and is not checked for corners, draft or undercuts. An open part (a bin, an open case, a tank with a filler opening) has one skin, joined at its rim: there the face of each wall that is clearly less open to the surroundings than the face across the wall is taken as the powder side, when those faces are at least a quarter of the part's area. A solid part, or one whose less open faces are only a bore or a pocket, is all outside skin. The numbers are from AMCP 706-312, Engineering Design Handbook: Rotational Molding of Plastic Powders (1975):
 
 | Rule | Finding when | Limit |
 |---|---|---|
@@ -268,7 +268,7 @@ The check reads the part's outside skin, the side that the mold forms: the faces
 | ROTO-ANGLE | an outside corner (sharp convex edge or convex round) narrower than the limit | 90 deg, our own reading of "45 and 75 degree corners rarely fill" (p. 2-7) |
 | ROTO-WALL | a face whose wall measure is under the least wall | 0.05 in (1.3 mm) (p. 6-4) |
 | ROTO-PASSAGE | where the wall has the hollow behind it, the mold (outside skin to outside skin) narrower than 4 x the nominal wall | 4 x wall (p. 5-7) |
-| ROTO-BOSS | a boss whose wall (radius less any hole on its axis) is over 1.5 x the nominal wall | solid bosses cannot be molded (p. 1-3); the 1.5 is our own |
+| ROTO-BOSS | a boss whose wall (radius less any hole on its axis) is over 1.5 x the nominal wall | bosses cannot be molded (p. 1-3), use inserts (p. 6-1); the 1.5 is our own |
 | ROTO-PANEL (note) | a flat face of the outside skin wider than the limit in every direction | none in the source (pp. 2-7, 6-1); 250 mm is our own |
 | MOLD-UNDERCUT, MOLD-DRAFT | as for injection, on the outside skin only | as for injection |
 
