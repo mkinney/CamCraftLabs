@@ -8,7 +8,7 @@ use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{control, log, ui};
 use super::{
     Last, bodies, checked, draw, export, fingerprint, invalid, keep, run, say, settings_for,
-    status, token, with_pick,
+    status, status_after_fix, token, with_pick,
 };
 use crate::fix::{self, Kind};
 use crate::options::PANEL;
@@ -83,7 +83,7 @@ pub(super) fn fix(params: &Value, kind: Kind) -> Result<Value, PluginError> {
     }
     let text = fix::status(&plan);
     draw(after.cells)?;
-    status(&text)?;
+    status_after_fix(&text)?;
     // The panel now shows the check of the changed design: the listener must not call it stale.
     keep(Last::new(&token()?, fingerprint(), &text))?;
     say(log::Level::Info, &format!("moldability: {text}"));

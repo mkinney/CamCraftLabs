@@ -24,7 +24,7 @@ pub const SENTENCE_ROWS: usize = 8;
 pub const PANEL_TITLE: &str = "Check results";
 /// The rows of a status drawn over the panel without clearing it (a click, the listener): each
 /// such status fills them all, so none leaves a row of a longer one before it.
-pub const LATER_STATUS_ROWS: usize = 2;
+pub const LATER_STATUS_ROWS: usize = panel::STATUS_ROWS;
 /// The status after a click on a finding.
 pub const CLICKED: &str =
     "Selected the faces of the finding. Click another one, or press Check again.";
@@ -35,6 +35,8 @@ pub const NONE_ROW: &str = "none|";
 pub const PANEL_HEIGHT: f64 = 720.0;
 /// The status after a check (one panel row).
 pub const CHECKED: &str = "Checked. Click a finding to see its faces.";
+/// The status after a check that did not finish.
+pub const NOT_CHECKED: &str = "Not checked: the check did not finish.";
 
 /// One finding's row id and the names of its faces.
 #[derive(Debug, Clone, PartialEq)]
@@ -240,6 +242,34 @@ pub fn later_status(text: &str) -> Vec<(String, Cell)> {
     panel::later_status(text, LATER_STATUS_ROWS)
 }
 
+/// A status drawn over the panel without clearing it, when `shown` has the status texts that the
+/// panel can show now ([`shown_over`]): it is padded to the rows they need, not to
+/// [`LATER_STATUS_ROWS`], so a click after a check adds no empty row (CamCraftLabs#564). With
+/// `shown` empty it is [`later_status`].
+pub fn later_status_over(text: &str, shown: &[&str]) -> Vec<(String, Cell)> {
+    panel::later_status_over(text, shown, LATER_STATUS_ROWS)
+}
+
+/// The status texts that the panel can show now, for [`later_status_over`]: `noted` (the text
+/// that an edit entry noted last) and each text that the `design.changed` listener draws without
+/// a note (`STALE`, `OTHER_DESIGN` and `last_status`, the status of the check record). The
+/// listener is read-only and cannot note, so its texts are always counted. With no note the
+/// panel's status is not known: the result is empty and a status fills every status row.
+pub fn shown_over<'a>(noted: Option<&'a str>, last_status: Option<&'a str>) -> Vec<&'a str> {
+    let Some(noted) = noted else {
+        return Vec::new();
+    };
+    let mut shown = vec![noted, crate::stale::STALE, crate::stale::OTHER_DESIGN];
+    shown.extend(last_status.filter(|t| !t.is_empty()));
+    shown
+}
+
+/// The status after a fix, drawn over the check just drawn on a cleared panel: the rows it
+/// needs, no empty row, and the whole text up to [`LATER_STATUS_ROWS`] rows (CamCraftLabs#564).
+pub fn status_after_fix(text: &str) -> Vec<(String, Cell)> {
+    panel::status_after_draw(text, LATER_STATUS_ROWS)
+}
+
 /// `text` as a sentence, in the rows it needs (at most [`SENTENCE_ROWS`]).
 pub fn sentence(text: &str) -> Vec<String> {
     panel::sentence(text, SENTENCE_ROWS)
@@ -309,7 +339,7 @@ pub fn cells(
 /// The panel after a check that did not finish: no rows of an old check; the status says so,
 /// and the list says what went wrong and what to do.
 pub fn failed_cells(problem: &str, todo: &str) -> Vec<(String, Cell)> {
-    let mut out = status(&["Not checked: the check did not finish."]);
+    let mut out = status(&[NOT_CHECKED]);
     let lines: Vec<(String, String)> = [problem, todo]
         .iter()
         .flat_map(|t| panel::wrap(t, WIDTH))
