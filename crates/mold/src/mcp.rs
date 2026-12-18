@@ -87,6 +87,7 @@ fn tool_def() -> Value {
                 "gates": { "type": "array", "items": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 }, "description": "Gate points [x, y, z] in mm on the part for the weld-line hints (default: the suggested gate)" },
                 "cosmetic_faces": { "type": "array", "items": { "type": "integer" }, "description": "Show faces by id: no gate is suggested there, and a weld line on one is costly" },
                 "load_faces": { "type": "array", "items": { "type": "integer" }, "description": "Hinge, snap or loaded faces by id: a weld line on one will fail" },
+                "shutoff_faces": { "type": "array", "items": { "type": "integer" }, "description": "The shut-off faces of a stepped parting line by id: each is checked for its angle to the pull (MOLD-DRAFT-SHUTOFF), not for draft (default: none, a flat parting line)" },
                 "side_actions": { "description": "Directions in which side actions (slides) leave the part, across the pull: \"+y\", \"+y;-x\" or a list such as [\"+y\", \"0,1,1\"]. An undercut that one frees is the costed MOLD-SIDE-ACTION instead of MOLD-UNDERCUT (default: none)", "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }] }
             },
             "required": ["path"]
@@ -132,6 +133,7 @@ pub fn settings_from(args: &Value) -> Result<Settings, String> {
     s.texture_faces = face_ids(args, "texture_faces")?;
     s.cosmetic_faces = face_ids(args, "cosmetic_faces")?;
     s.load_faces = face_ids(args, "load_faces")?;
+    s.shutoff_faces = face_ids(args, "shutoff_faces")?;
     if let Some(v) = args.get("gates").filter(|v| !v.is_null()) {
         let bad = || "gates: a list of [x, y, z] points in mm".to_string();
         for g in v.as_array().ok_or_else(bad)? {

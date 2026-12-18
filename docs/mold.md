@@ -23,6 +23,7 @@ target/release/mold mcp        # MCP server on stdio, tool check_part
 | `--material` | `pp`, `hdpe`, `ldpe`, `ps` or `abs`, or an engineering resin (CamCraftLabs#609): `pom` (acetal), `pa66`, `pa66-gf`, `pa6`, `pa6-gf` (nylon, unfilled and glass-filled), `pc` or `tpu` (`data/mold/materials.json`). The glass-filled grades need at least 1 deg of draft on every face along the pull, and a sharp inside corner gets their note on L and U bends. No cited page gives the engineering resins a wall range, so their wall is not checked (a note says so, `OPEN-RESIN-WALL`), and unfilled `pa66` strips no undercut (`OPEN-PA66-STRIP`). `mold make` takes the first five only | `pp` |
 | `--texture` | Texture depth in mm, and optionally the textured faces: `0.05` or `0.05:F3,F7` | no texture |
 | `--side-action` | The way a side action (slide) leaves the part, across the pull, as `--pull` takes it: `+y`, `X,Y,Z`. Give it more than once, or as `+y;-x`. An undercut that one of them frees is the costed `MOLD-SIDE-ACTION` instead of `MOLD-UNDERCUT` (CamCraftLabs#569). A direction within about 1 degree of the pull is refused. `mold make` draws no slide, so it refuses a side action | none |
+| `--shutoff` | The shut-off faces of a stepped parting line, where core and cavity steel meet across the step: `F3,F7`. Each is checked for its angle to the pull (MOLD-DRAFT-SHUTOFF), not for draft. The check models one flat parting plane and finds no step itself, so you name the faces (CamCraftLabs#623). Injection only | none (a flat parting line) |
 | `--format` | `text`, `json` or `markdown` | `text` |
 | `--draft-script` | Write the offered draft as a SolidCraft command script (`{"note", "commands"}` of `solid.draft` steps); an error if there is no draft finding | none |
 
@@ -72,12 +73,13 @@ the findings of this check only; it does not estimate the price of a mold.
 
 ## Rules
 
-The rules, their texts, sources and limits are in `data/mold/rules.json`, the rule table of CamCraftLabs#231 (its pages re-checked from the books there). The eleven rules below carry a `limits` map that the part check reads by name; the other rules of the table are not checked on a part yet. A test reads every limit key from the code, so no limit in the table is unused. The plastics' wall range and strip limit are the `wall` and `strip_undercut` values of the plastic rows of `data/mold/materials.json`.
+The rules, their texts, sources and limits are in `data/mold/rules.json`, the rule table of CamCraftLabs#231 (its pages re-checked from the books there). The rules below carry a `limits` map that the part check reads by name; the other rules of the table are not checked on a part yet. A test reads every limit key from the code, so no limit in the table is unused. The plastics' wall range and strip limit are the `wall` and `strip_undercut` values of the plastic rows of `data/mold/materials.json`.
 
 | Rule | Fires when | Limit (rules.json) |
 |---|---|---|
 | `MOLD-DRAFT` | A face along the pull has less draft than the limit. Inside (core) faces are told apart from outside (cavity) faces by a sideways ray that meets the part again. One finding per group; its first suggestion is the `solid.draft` step | outside 0.5 deg, inside 1.0 deg |
 | `MOLD-DRAFT-TEXTURE` | As MOLD-DRAFT, on textured faces, with the texture's extra draft added | 1.5 deg more per 0.025 mm of texture depth |
+| `MOLD-DRAFT-SHUTOFF` | A shut-off face named with `--shutoff` is closer to the pull than the limit: its least angle to the pull over its triangles (0 deg: along the pull). One finding per face, marked on the face, with its angle and limit; the face is left out of MOLD-DRAFT. The fix designs to about 7 deg, or moves the feature into the main parting plane (CamCraftLabs#623) | under 3 deg costly (Protolabs, Xometry); 3 to 5 deg a note: it molds but wears and flashes (two design notes give 5 deg as the floor and 7 deg to design to; costly against note is our own choice) |
 | `MOLD-UNDERCUT` | Part of the part is held: a ray from a sample along its way out (+pull above the parting plane, -pull below) meets the part again. Held faces are grouped by connectivity. Per cent undercut is above the material's strip limit | will fail |
 | `MOLD-STRIP` | As MOLD-UNDERCUT, with a per cent undercut under the material's strip limit, so the part can be pushed off | `strip_undercut` of the material |
 | `MOLD-SIDE-ACTION` | As MOLD-UNDERCUT, too deep to strip, and a side action of `--side-action` frees it: a ray from every held sample along the side action's direction leaves the part. Costed, not "cannot be made". The finding sizes an angle-pin slide: depth along the side action (the spread of the faces' corners), travel = depth + clearance, working pin length along the pin = travel / sin(pin angle), heel block 2 deg steeper | pin 20 deg (books: 15-25 deg), heel +2 deg, clearance 2 mm (our own choice) |
@@ -111,7 +113,7 @@ A wall measure counts where the hit face faces back (the two normals oppose by 0
 
 ### Limits of the geometry
 
-- One flat parting plane, square to the pull. Stepped parting lines are not modelled. A side action is modelled only as the user names it (`--side-action`): the check does not choose one, does not check the draft of the faces the slide forms, and `mold make` does not draw the slide.
+- One flat parting plane, square to the pull. Stepped parting lines are not modelled: the check finds no step, and the shut-off faces of a step are checked only when you name them (`--shutoff`). A side action is modelled only as the user names it (`--side-action`): the check does not choose one, does not check the draft of the faces the slide forms, and `mold make` does not draw the slide.
 - Rib spacing is checked between parallel ribs on one level only; the space between a rib and a wall, and the height of the steel between ribs, are not checked.
 - A boss joined to a wall or rib is found when it goes at least half round (our own choice); a less-than-half cylinder on a wall is not a boss, and a thick section there can show as MOLD-THICK.
 - Thickness and draft come from samples: a face smaller than the spacing can be missed.

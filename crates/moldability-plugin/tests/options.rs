@@ -61,6 +61,10 @@ fn each_field_is_read() {
     assert!(every.texture_faces.is_empty() && every.texture_depth == Some(0.1));
     let none = settings(&json!({"texture_depth": 0, "texture_faces": "F3"})).expect("settings");
     assert_eq!(none.texture_depth, None);
+    let shut = settings(&json!({"shutoff_faces": "F3, F7"})).expect("settings");
+    assert_eq!(shut.shutoff_faces, vec![3, 7]);
+    let e = settings(&json!({"shutoff_faces": "step"})).expect_err("not a face list");
+    assert!(e.starts_with("shutoff_faces:"), "{e}");
     let sides = settings(&json!({"side_actions": "+y; -x"})).expect("settings");
     assert_eq!(sides.side_actions, vec![[0.0, 1.0, 0.0], [-1.0, 0.0, 0.0]]);
     assert!(

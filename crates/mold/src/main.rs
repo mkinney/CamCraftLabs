@@ -9,7 +9,8 @@ const USAGE: &str = "usage:
   mold check <part.step|part.solidcraft|part.sc|part.json> [--pull +z|-x|..|X,Y,Z] [--parting MM]
              [--material pp|hdpe|ldpe|ps|abs|pom|pa66|pa66-gf|pa6|pa6-gf|pc|tpu]
              [--texture DEPTH_MM[:F1,F2,..]]
-             [--side-action +y|-x|..|X,Y,Z ..] [--format text|json|markdown|report]
+             [--side-action +y|-x|..|X,Y,Z ..] [--shutoff F1,F2,..]
+             [--format text|json|markdown|report]
              [--draft-script FILE]
              [--gate X,Y,Z ...] [--cosmetic F1,F2,..] [--load F1,F2,..]
       Checks the part for injection molding along the pull (default +z) with a flat parting
@@ -17,6 +18,9 @@ const USAGE: &str = "usage:
       as a SolidCraft command script of solid.draft steps. --side-action (repeatable, or
       +y;-x) names the way a slide leaves the part, across the pull: an undercut that it frees
       is the costed MOLD-SIDE-ACTION, sized as an angle-pin slide, not MOLD-UNDERCUT.
+      --shutoff names the shut-off faces of a stepped parting line (where core and cavity
+      steel meet across the step): each is checked for its angle to the pull
+      (MOLD-DRAFT-SHUTOFF: under 3 deg costly, under 5 deg a note), not for draft.
       --format report prints a short Markdown report to send to a shop (part, settings,
       rating, each finding's faces and fix).
       After the findings come the hints, advice only: a suggested gate (thickest section, off

@@ -1,5 +1,6 @@
 //! Runs every part check along the pull and gathers the findings, the marked faces and the
-//! offered draft steps, and the gate and weld-line hints (CamCraftLabs#571) apart from them.
+//! offered draft steps, the shut-off faces the user marks (CamCraftLabs#623), and the gate and
+//! weld-line hints (CamCraftLabs#571) apart from them.
 //! Provenance: our own code.
 
 use crate::hit::Hit;
@@ -53,6 +54,9 @@ pub struct Check {
 
 pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     if crate::cast::is_casting(&s.process) {
+        if !s.shutoff_faces.is_empty() {
+            return Err("shut-off faces are checked for injection molding only".into());
+        }
         return crate::cast::check(file, brep, s);
     }
     if s.process != "injection" {
@@ -88,6 +92,8 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     let nominal = field.nominal();
     let held = undercut::held(brep, &mesh, &field, s.pull, parting);
     let held_faces = undercut::held_faces(brep, &field, &held);
+    // A marked shut-off face is measured against MOLD-DRAFT-SHUTOFF, not the draft of a wall.
+    let not_drafted: Vec<usize> = held_faces.iter().chain(&s.shutoff_faces).copied().collect();
 
     let found = bosses::find(brep);
     let part = hints::Part {
@@ -113,8 +119,14 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         &s.side_actions,
     )?);
     let (draft_hits, steps) =
-        draft::check(&rules, brep, &mesh, &field, &held_faces, &s, parting, &mat)?;
+        draft::check(&rules, brep, &mesh, &field, &not_drafted, &s, parting, &mat)?;
     hits.extend(draft_hits);
+    hits.extend(crate::shutoff::check(
+        &rules,
+        brep,
+        &s.shutoff_faces,
+        s.pull,
+    )?);
     let mut corner_hits = corners::check(&rules, brep, nominal)?;
     // A glass-filled grade closes an L or U section inward at a tight inside bend
     // (CamCraftLabs#609): its note goes with each sharp inside corner.

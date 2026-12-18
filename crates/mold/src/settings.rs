@@ -1,6 +1,6 @@
 //! Settings of a mold check: the pull direction, the flat parting plane, the material, the
-//! texture, the side actions, and the gates, show faces and load faces of the gate and weld-line
-//! hints. Provenance: our own choices; the limits are in data/mold/rules.json and materials.json.
+//! texture, the side actions, the shut-off faces of a stepped parting line, and the gates, show
+//! faces and load faces of the gate and weld-line hints. Provenance: our own choices; the limits are in data/mold/rules.json and materials.json.
 
 use machinability::geom::{V, dot, len, scale, unit};
 use serde::{Deserialize, Serialize};
@@ -39,6 +39,11 @@ pub struct Settings {
     /// no side action.
     #[serde(default)]
     pub side_actions: Vec<V>,
+    /// The shut-off faces of a stepped parting line by id (CamCraftLabs#623): where core and
+    /// cavity steel meet across a step. The check measures each one's angle to the pull
+    /// (MOLD-DRAFT-SHUTOFF) instead of its draft. Empty: a flat parting line, no shut-off.
+    #[serde(default)]
+    pub shutoff_faces: Vec<usize>,
 }
 
 fn injection() -> String {
@@ -59,6 +64,7 @@ impl Default for Settings {
             cosmetic_faces: Vec::new(),
             load_faces: Vec::new(),
             side_actions: Vec::new(),
+            shutoff_faces: Vec::new(),
         }
     }
 }
