@@ -41,6 +41,7 @@ pub const SKETCHES: &[(&str, &str)] = &[
     sketch_file!("MACH-SHEET-PART"),
     sketch_file!("MACH-SMALL-FEATURE"),
     sketch_file!("MACH-SMALL-RADIUS"),
+    sketch_file!("MACH-SPINDLE-SPEED"),
     sketch_file!("MACH-STOCK"),
     sketch_file!("MACH-THIN-CYL-WALL"),
     sketch_file!("MACH-THIN-PART"),

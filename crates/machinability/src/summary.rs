@@ -24,7 +24,8 @@ pub fn checks_label(n: usize) -> String {
 
 /// The titles of the rules that ran, in rule-id order (the rules are a `BTreeMap`), in lower case. The stock,
 /// travel (and near-travel), thread and finish rules run only when the stock, the travel, a thread
-/// or a finish finer than the standard one is given.
+/// or a finish finer than the standard one is given; the spindle speed rule only when a machine
+/// with specs is picked.
 pub fn checks(rules: &Rules, s: &Settings) -> Vec<String> {
     rules
         .rules
@@ -32,6 +33,8 @@ pub fn checks(rules: &Rules, s: &Settings) -> Vec<String> {
         .filter(|(id, _)| match id.as_str() {
             "MACH-STOCK" => s.stock.is_some(),
             "MACH-TRAVEL" | "MACH-NEAR-TRAVEL" => s.travel.is_some(),
+            // only with a picked machine that has specs (CamCraftLabs#572)
+            "MACH-SPINDLE-SPEED" => s.machine.is_some(),
             "MACH-THREAD" => !s.threads.is_empty(),
             // the standard finish (and a rougher one) needs no extra work, so nothing to check
             // (the same bands as the rule, so the list cannot drift from it)
@@ -119,13 +122,14 @@ mod tests {
         let r = rules().expect("rules");
         let s = Settings::default();
         let c = checks(&r, &s);
-        // every rule but stock, travel, near travel, thread and finish, which need a setting
-        assert_eq!(c.len(), r.rules.len() - 5);
+        // every rule but stock, travel, near travel, thread, finish and spindle speed, which
+        // need a setting
+        assert_eq!(c.len(), r.rules.len() - 6);
         let fine = Settings {
             finish_ra: 0.8,
             ..Settings::default()
         };
-        assert_eq!(checks(&r, &fine).len(), r.rules.len() - 4);
+        assert_eq!(checks(&r, &fine).len(), r.rules.len() - 5);
         assert!(c.contains(&"sharp inside corner".to_string()));
         assert!(!c.contains(&"part is larger than the stock".to_string()));
         let with_stock = Settings {
