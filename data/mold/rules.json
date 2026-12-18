@@ -14,6 +14,7 @@
     "rees": { "kind": "book", "cite": "Rees and Catoen, Selecting Injection Molds: Weighing Cost versus Productivity (Hanser, 2006)" },
     "rosato": { "kind": "book", "cite": "Rosato and Rosato, Injection Molding Handbook (3rd ed., 2000)" },
     "ticona": { "kind": "datasheet", "cite": "Ticona, Designing With Plastic: The Fundamentals (TDM-1)" },
+    "beaumont": { "kind": "book", "cite": "Beaumont, Runner and Gating Design Handbook (Hanser)" },
     "bayer": { "kind": "datasheet", "cite": "Bayer, Part and Mold Design: Thermoplastics" },
     "gastrow": { "kind": "book", "cite": "Gastrow, Injection Molds (4th ed., Hanser, 2006)" },
     "eric-mld": { "kind": "book", "cite": "ERIC ED422492, Mold Making Series, copy without printed page numbers" },
@@ -336,6 +337,22 @@
       "suggestions": [
         { "fix": "Scale the cavity by the material's shrinkage; cut critical features steel-safe.", "trade_off": "The real shrink depends on wall, gate and process; a trial shot sets the last correction." }
       ]
+    },
+    "MOLD-SHRINK-ANISO": {
+      "severity": "costly",
+      "title": "Unequal shrinkage along and across the flow",
+      "why": "The fibres of a filled resin line up with the flow, so it shrinks less along the flow than across it. One scale factor is then wrong in one direction and the part warps.",
+      "numbers": "Fibre-filled resin and a one-way flow longer than 50 mm (our own threshold). A gate within a quarter of the long side from one end counts as one way (our own choice); with no gate set, the suggested gate counts. Another gate place, several gates, a wall over a tenth of the long side, or an outline that covers less than three quarters of its convex hull (our own measures of flat or box-like) is a note.",
+      "processes": ["injection"],
+      "source": "Beaumont, Runner and Gating Design Handbook (Hanser), section 3.5, fibre orientation and shrinkage; Malloy, Plastic Part Design for Injection Molding: An Introduction (2nd ed., Hanser, 2010), Figure 2.67",
+      "source_checked": true,
+      "pages": ["PDF pp. 42-44", "77"],
+      "open": ["OPEN-RESIN-SHRINK"],
+      "suggestions": [
+        { "fix": "Gate at one end for a straight flow along the long side, and add ribs across it to hold the part flat.", "trade_off": "A straight flow still shrinks unequally; a trial shot shows the warp, and the ribs add material." },
+        { "fix": "Cut critical sizes steel-safe and correct them after a trial shot, or check the warp with a fill study first.", "trade_off": "One more tool change, or the cost of the study." }
+      ],
+      "limits": { "flow_mm": 50, "end_share": 0.25, "wall_share": 0.1, "outline_share": 0.75 }
     },
     "MOLD-PARTING": {
       "severity": "note",
@@ -859,7 +876,7 @@
     "OPEN-ZAMAK-GRAVITY": { "section10": 6, "needs": "source", "source_checked": false, "question": "No source here gives a gravity pour temperature or a mold preheat for Zamak 3 or 5, a minimum gravity wall for zinc, or a silicone rated above Zamak's solidification range with a number. Zamak into silicone is refused until one is found. ASM Handbook vol. 15 is cited by PDF page; a print copy would give printed pages. Campbell's critical ingate velocity was seen in a search but its page was not opened, so it is not used." },
     "OPEN-PEWTER-MARGIN": { "section10": 7, "needs": "owner", "source_checked": false, "question": "No source gives a safe margin between the pour temperature and the silicone's rating, a pour temperature for the higher-melting pewter alloys, or a life in pours for the silicone. The tool passes only a pour below the rating with no margin, and says that the margin is not known; the owner may set a margin or ask for a test pour." },
     "OPEN-HOBBY-SHRINK": { "section10": 0, "needs": "source", "source_checked": false, "question": "The research gives 1.2 % aluminium shrinkage from The Hobbyist's Guide to Casting Metal p. 127. That page is a ruler drawing whose figures neither the text layer nor OCR reads, so the value is not used; the ASM Handbook and US Navy values (1.3 %, 5/32 in per foot) stand." },
-    "OPEN-SOURCES-NOT-USED": { "section10": 8, "needs": "source", "source_checked": false, "question": "Olmsted and Davis, Dubois and Pribble, and Beaumont's Runner and Gating Design Handbook (found in the library during the text check, although the research file says it is not there) were not read. They can add pages to the same rules." },
+    "OPEN-SOURCES-NOT-USED": { "section10": 8, "needs": "source", "source_checked": false, "question": "Olmsted and Davis, Dubois and Pribble, were not read, and of Beaumont's Runner and Gating Design Handbook (found in the library during the text check, although the research file says it is not there) only the pages of MOLD-SHRINK-ANISO were (the pass of CamCraftLabs#647). They can add pages to the same rules." },
     "OPEN-ZA12-RISERS": { "section10": 0, "needs": "source", "source_checked": false, "question": "The research says ZA-12 needs gates and risers like aluminium. The Nathan Trotter sheet and ASM Handbook vol. 15 do not say so; it rests on a web page (RotoMetals) until a book page is found." },
     "OPEN-TAB-GATE-SIZE": { "section10": 0, "needs": "source", "source_checked": false, "question": "No book of the research gives a tab gate's size (CamCraftLabs#577): ERIC MLD-J4 and Campo say what a tab gate is and when to use it, the sizes (tab at least 75 % of the wall, at least 5-6 mm wide) come from web overviews that the research did not confirm. MOLD-GATE-TAB uses our own picks within them until a book page is found." },
     "OPEN-PIN-DROP": { "section10": 0, "needs": "source", "source_checked": false, "question": "No page read for CamCraftLabs#608 gives the taper of a pin gate's drop, the steel between the drop and the cavity, the opening strokes of a three-plate mold, or the sizes of its latch, stop bolts and puller pins. MOLD-GATE-PIN uses the sprue's taper, 2 mm of steel and 10 mm of clearance over the height of what comes out (our own picks), and mold make draws no latch, stop bolts or puller pins, until a book page is found." },
