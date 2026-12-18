@@ -219,3 +219,9 @@ first.
 retaining the original verdict and reviewer wording. A native-review citation for a translated
 cell is accepted only with a matching language, term and accepted reviewer term in the ledger;
 an unsupported citation or a keep-English verdict cannot authorize a translation.
+
+**Repeat import (PR #656).** The importer explicitly applies the two owner-approved Romanian
+terms and requires matching reviewer-term evidence before writing either file. A conflicting or
+missing review row fails without writing. The other seven English terms retain their policy.
+Replaying a review preserves the shown terms, verdicts, reviewer terms and notes; the regression
+imports all 50 committed review rows twice and checks both the language cells and the ledger.
