@@ -23,9 +23,12 @@ fn the_parts_fire_every_rule_of_the_table() {
         .flat_map(|p| p["rules"].as_object().expect("rules").keys().cloned())
         .collect();
     // The plastic part check (CamCraftLabs#232) and the casting part check (CamCraftLabs#235).
+    // MOLD-THREAD needs a mark of the user, which the page does not take: tests/thread.rs fires
+    // it (CamCraftLabs#644).
     let table: BTreeSet<String> = mold::hit::PART_RULES
         .iter()
         .chain(mold::cast::PART_RULES.iter())
+        .filter(|r| **r != "MOLD-THREAD")
         .map(|s| s.to_string())
         .collect();
     assert_eq!(

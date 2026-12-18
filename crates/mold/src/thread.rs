@@ -82,14 +82,19 @@ fn cylinder(f: &Face) -> Option<Cylinder> {
     })
 }
 
-fn coaxial(a: &Cylinder, b: &Cylinder) -> bool {
+/// True when the two faces are pieces of one cylindrical surface.
+fn same_surface(a: &Cylinder, b: &Cylinder) -> bool {
     let d = sub(b.origin, a.origin);
     let off = sub(d, scale(a.axis, dot(d, a.axis)));
-    dot(a.axis, b.axis).abs() > SQUARE && len(off) < SAME_MM
+    dot(a.axis, b.axis).abs() > SQUARE
+        && len(off) < SAME_MM
+        && (a.radius - b.radius).abs() < SAME_MM
+        && a.concave == b.concave
 }
 
-/// The threads of `marks` on the part. A marked cylinder face brings the rest of its cylinder
-/// with it (a reader may cut one cylinder into halves).
+/// The threads of `marks` on the part. Every marked face must be a piece of one cylinder, joined
+/// to the others: a mark hides other findings, so a mixed one is refused, not guessed at. A
+/// marked face brings the rest of its cylinder with it (a reader may cut one into halves).
 pub fn find(brep: &Brep, marks: &[Thread]) -> Result<Vec<Found>, String> {
     let adj = adjacency(brep);
     let mut taken: Vec<usize> = Vec::new();
@@ -102,39 +107,28 @@ pub fn find(brep: &Brep, marks: &[Thread]) -> Result<Vec<Found>, String> {
         if let Some(f) = t.faces.iter().find(|f| **f >= brep.faces.len()) {
             return Err(format!("thread {name}: the part has no face F{f}"));
         }
-        let first = t
-            .faces
-            .iter()
-            .filter_map(|f| cylinder(&brep.faces[*f]))
-            .next()
-            .ok_or(format!(
-                "thread {name}: mark the face of the thread's cylinder (no marked face is one)"
-            ))?;
-        let mut faces = t.faces.clone();
+        let not_one = || {
+            format!(
+                "thread {name}: mark faces of one cylinder only (the same radius and side, joined); give each thread its own mark"
+            )
+        };
+        let start = *t.faces.first().ok_or_else(not_one)?;
+        let first = cylinder(&brep.faces[start]).ok_or_else(not_one)?;
+        let mut faces = vec![start];
         let mut i = 0;
         while i < faces.len() {
-            let here = faces[i];
-            if let Some(c) = cylinder(&brep.faces[here]) {
-                if !coaxial(&first, &c) {
-                    return Err(format!(
-                        "thread {name}: the faces have different axes; give each thread its own mark"
-                    ));
-                }
-                for n in adj.get(here).into_iter().flatten() {
-                    let same = cylinder(&brep.faces[*n]).is_some_and(|d| {
-                        coaxial(&c, &d)
-                            && (c.radius - d.radius).abs() < SAME_MM
-                            && c.concave == d.concave
-                    });
-                    if same && !faces.contains(n) {
-                        faces.push(*n);
-                    }
+            for n in adj.get(faces[i]).into_iter().flatten() {
+                let same = cylinder(&brep.faces[*n]).is_some_and(|c| same_surface(&first, &c));
+                if same && !faces.contains(n) {
+                    faces.push(*n);
                 }
             }
             i += 1;
         }
+        if t.faces.iter().any(|f| !faces.contains(f)) {
+            return Err(not_one());
+        }
         faces.sort_unstable();
-        faces.dedup();
         if faces.iter().any(|f| taken.contains(f)) {
             return Err(format!("thread {name}: a face is in two threads"));
         }

@@ -101,6 +101,11 @@ fn a_marked_thread_is_not_reported_again_as_an_undercut() {
 }
 
 #[test]
+fn the_boss_with_its_hole_thread_gives_three_findings() {
+    assert_eq!(threads(&check("boss", "F8:0.5", UP, None)).len(), 3);
+}
+
+#[test]
 fn mold_make_refuses_a_thread_that_needs_a_core() {
     let s = mold::make::MakeSettings {
         check: Settings {
@@ -134,8 +139,11 @@ fn bad_marks_are_refused() {
         mold::check_file(&data("parts/boss.brep.json"), &s).expect_err(text)
     };
     assert!(err("F99:1").contains("no face F99"));
-    assert!(err("F0:1").contains("cylinder"));
-    assert!(err("F6,F8:1;F6:1").contains("two threads"));
+    // A plane, the boss with its hole (outside with inside), and a cylinder with a plane.
+    for mixed in ["F0:1", "F6,F8:3", "F8,F6:3", "F8,F0:3"] {
+        assert!(err(mixed).contains("one cylinder"), "{mixed}");
+    }
+    assert!(err("F6:1;F6:1").contains("two threads"));
     for text in ["F8", "F8:0", "F8:-1", "F8:x", ":1"] {
         assert!(parse_threads(text).is_err(), "{text}");
     }
