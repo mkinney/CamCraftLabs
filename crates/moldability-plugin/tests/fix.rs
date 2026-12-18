@@ -6,6 +6,10 @@ use mold::{Check, Settings};
 use moldability_plugin::fix::{self, Kind, Plan};
 use serde_json::json;
 
+#[path = "../../mold/tests/support/open_box.rs"]
+mod open_box;
+use open_box::open_box;
+
 fn part(name: &str) -> (Check, Brep) {
     let path = format!(
         "{}/../../data/mold/solidcraft/{name}.step",
@@ -134,6 +138,60 @@ fn the_rounded_part_has_only_its_square_outside_corners_left() {
         fix::status(&plan),
         "Rounded the outside corners of 1 finding with R3. Undo to go back."
     );
+}
+
+/// A sharp inside corner with a small round outside corner (CamCraftLabs#614): the box of the
+/// issue, inside corners square, outside corners R1, wall 2. Rounding the inside with R1 would
+/// leave a section of 2.83 mm (1.41 x the wall) and a new MOLD-CORNER finding, and the fix cannot
+/// round the outside corner that is already round. It says so and changes nothing.
+#[test]
+fn a_small_round_outside_corner_behind_a_sharp_inside_corner_is_left_to_its_feature() {
+    let brep = open_box(0.0, 1.0);
+    let check = mold::check("box", &brep, &Settings::default()).expect("check");
+    let corner = check
+        .report
+        .findings
+        .iter()
+        .position(|f| f.rule_id == "MOLD-CORNER")
+        .expect("the sharp inside corner")
+        + 1;
+    let err = fix::plan(&check, &brep, Kind::Corners, None).expect_err("no fix");
+    assert_eq!(
+        err,
+        format!(
+            "Finding {corner}: the outside corner behind it is R1: change it to R3 in its feature."
+        )
+    );
+    // One finding alone says the same.
+    assert_eq!(
+        fix::plan(&check, &brep, Kind::Corners, Some(corner)).expect_err("no fix"),
+        err
+    );
+}
+
+/// With outside corners R2 the section after the inside R1 is 2.41 mm (1.21 x the wall), under
+/// the limit: the inside rounding alone is the fix, as before the outside check.
+#[test]
+fn an_outside_corner_that_is_round_enough_needs_no_outside_step() {
+    let brep = open_box(0.0, 2.0);
+    let check = mold::check("box", &brep, &Settings::default()).expect("check");
+    let plan = fix::plan(&check, &brep, Kind::Corners, None).expect("plan");
+    assert_eq!(plan.radius, Some(1.0));
+    assert!(plan.outside.is_empty() && plan.notes.is_empty());
+    assert_eq!(plan.commands.len(), 1);
+}
+
+/// The fix and the check leave out the same joints: the faces of the bosses and the sides of the
+/// ribs (CamCraftLabs#614).
+#[test]
+fn the_joints_of_the_corner_rule_are_the_boss_faces_and_the_rib_sides() {
+    for name in ["boss", "rib"] {
+        let (check, brep) = part(name);
+        let mesh = machinability::geom::Mesh::from_brep(&brep);
+        let field = mold::sample::Field::compute(&mesh, check.spacing);
+        let joints = mold::corner_out::joints(&brep, &field, &mold::bosses::find(&brep));
+        assert!(!joints.is_empty(), "{name}");
+    }
 }
 
 /// The check after the outside fix accepts it when the outside corner finding is gone.

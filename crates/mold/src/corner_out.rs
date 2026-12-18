@@ -1,8 +1,11 @@
 //! Outside corners of MOLD-CORNER (CamCraftLabs#614): the outside corner behind an inside corner, its radius and the section across the corner along the corner's bisector.
 //! Provenance: our own geometry; the rule (outside radius = inside radius + wall) and its sources are in data/mold/rules.json.
 
+use crate::bosses::Boss;
 use crate::hit::{Hit, HitSpec, face_list, hit, p3};
+use crate::ribs;
 use crate::rules::Rules;
+use crate::sample::Field;
 use crate::topo::{adjacency, cluster, is_concave, is_sharp, middle, near, pair};
 use machinability::brep::{Brep, Edge};
 use machinability::cyl::{self, CylGroup};
@@ -59,6 +62,16 @@ pub struct Corner {
     /// The middle of the inside rounding, where the bisector starts.
     pub at: V,
     pub outside: Outside,
+}
+
+/// The faces where an inside corner is a joint, not a corner between two walls: the faces of the
+/// bosses and the sides of the ribs. The check and the Round corners fix both leave these out.
+pub fn joints(brep: &Brep, field: &Field, bosses: &[Boss]) -> BTreeSet<usize> {
+    bosses
+        .iter()
+        .flat_map(|b| b.faces.iter().chain(&b.hole_faces).copied())
+        .chain(ribs::find(brep, field).iter().flat_map(|r| r.sides))
+        .collect()
 }
 
 /// The section across a right-angled corner of two walls `t` thick, with inside radius `ri` and

@@ -57,6 +57,8 @@ pub struct Plan {
     /// The fillet radii in mm of the outside corners (inside radius plus the wall,
     /// CamCraftLabs#614), one fillet step each, smallest first.
     pub outside: Vec<f64>,
+    /// Why a chosen finding has no automatic fix, when the fix cannot change the cause.
+    pub notes: Vec<String>,
 }
 
 /// The `finding` parameter of a tool call: one finding number; 0 or none is every finding.
@@ -135,32 +137,44 @@ struct Outsides {
     frame: mold::corner_out::Frame,
     mesh: Mesh,
     corners: Vec<mold::corner_out::Corner>,
-    /// The faces of the bosses: a sharp inside edge there is a joint, not a corner.
+    /// The faces of the bosses and the rib sides, the same set as the check: a sharp inside edge
+    /// there is a joint, not a corner.
     joints: BTreeSet<usize>,
+    /// The most the section across a corner may be, in mm (the rule's ratio times the wall).
+    limit: f64,
+}
+
+/// What rounding a sharp inside edge leaves behind it.
+enum Behind {
+    /// A sharp outside edge (a point on it) to round with this radius.
+    Sharp(V, f64),
+    /// A round outside corner that is too small: after the inside rounding it is a finding. Its
+    /// radius in mm, and the radius it needs (the inside radius plus the wall).
+    Small(f64, f64),
 }
 
 impl Outsides {
-    fn of(check: &Check, brep: &Brep) -> Option<Outsides> {
-        if check.cast.is_some() {
-            return None;
-        }
+    fn of(check: &Check, brep: &Brep) -> Result<Option<Outsides>, String> {
+        let Some(wall) = check.nominal_wall.filter(|_| check.cast.is_none()) else {
+            return Ok(None);
+        };
+        let ratio = mold::rules::rules()?.limit("MOLD-CORNER", "outside_section_ratio")?;
         let frame = mold::corner_out::Frame {
-            wall: check.nominal_wall?,
+            wall,
             pull: check.pull,
             parting: check.parting,
         };
         let mesh = Mesh::from_brep(brep);
-        let joints: BTreeSet<usize> = mold::bosses::find(brep)
-            .iter()
-            .flat_map(|b| b.faces.iter().chain(&b.hole_faces).copied())
-            .collect();
+        let field = mold::sample::Field::compute(&mesh, check.spacing);
+        let joints = mold::corner_out::joints(brep, &field, &mold::bosses::find(brep));
         let corners = mold::corner_out::rounded(brep, &mesh, &frame, &joints);
-        Some(Outsides {
+        Ok(Some(Outsides {
             frame,
             mesh,
             corners,
             joints,
-        })
+            limit: ratio * wall,
+        }))
     }
 
     /// The sharp outside edges, with their radius, of the outside-corner finding that marks
@@ -179,13 +193,22 @@ impl Outsides {
     }
 
     /// The sharp outside edge behind the sharp inside edge `e`, that a rounding of `e` with
-    /// `r` makes too thick: its radius is `r` plus the wall.
-    fn behind(&self, brep: &Brep, e: &Edge, r: f64) -> Option<(V, f64)> {
+    /// `r` makes too thick: its radius is `r` plus the wall. A round outside corner that is
+    /// already there is `Small` when the section after the rounding (a right-angled corner) is
+    /// over the limit; the fix cannot round it, the feature that makes it must.
+    fn behind(&self, brep: &Brep, e: &Edge, r: f64) -> Option<Behind> {
         if e.faces.iter().any(|f| self.joints.contains(f)) {
             return None;
         }
         let o = mold::corner_out::behind_edge(brep, &self.mesh, e, &self.frame)?;
-        Some((o.edge?, up(r + self.frame.wall)))
+        match o.edge {
+            Some(p) => Some(Behind::Sharp(p, up(r + self.frame.wall))),
+            None => {
+                let section = mold::corner_out::right_section(self.frame.wall, r, o.radius);
+                (section > self.limit + 1e-6)
+                    .then_some(Behind::Small(o.radius, up(r + self.frame.wall)))
+            }
+        }
     }
 }
 
@@ -214,6 +237,7 @@ pub fn plan(
         skipped: Vec::new(),
         radius: None,
         outside: Vec::new(),
+        notes: Vec::new(),
     };
     let numbers = chosen(check, kind, finding)?;
     match kind {
@@ -230,7 +254,7 @@ pub fn plan(
         }
         Kind::Corners => {
             let r = radius(check)?;
-            let outsides = Outsides::of(check, brep);
+            let outsides = Outsides::of(check, brep)?;
             let mut edges: Vec<V> = Vec::new();
             // Outside edges by radius in 0.01 mm: one fillet step for each radius.
             let mut outer: BTreeMap<i64, Vec<V>> = BTreeMap::new();
@@ -252,15 +276,33 @@ pub fn plan(
                     plan.skipped.push(n);
                     continue;
                 }
+                // Rounding the inside alone leaves the outside corner too thick: round it with
+                // the inside radius plus the wall in the same call. A round outside corner that
+                // is too small cannot be changed here: the finding is left whole, with the reason.
+                let behind: Vec<Option<Behind>> = found
+                    .iter()
+                    .map(|e| outsides.as_ref().and_then(|o| o.behind(brep, e, r)))
+                    .collect();
+                let small = behind.iter().find_map(|b| match b {
+                    Some(Behind::Small(have, need)) => Some((*have, *need)),
+                    _ => None,
+                });
+                if let Some((have, need)) = small {
+                    plan.skipped.push(n);
+                    plan.notes.push(format!(
+                        "Finding {n}: the outside corner behind it is R{}: change it to R{} in its feature.",
+                        plugin_panel::mm(have),
+                        plugin_panel::mm(need)
+                    ));
+                    continue;
+                }
                 plan.targets.push(n);
-                for e in found {
+                for (e, b) in found.iter().zip(behind) {
                     if !edges.contains(&e.mid) {
                         edges.push(e.mid);
                     }
-                    // Rounding the inside alone leaves the outside corner too thick: round it
-                    // with the inside radius plus the wall in the same call.
-                    if let Some(b) = outsides.as_ref().and_then(|o| o.behind(brep, e, r)) {
-                        add_outer(b);
+                    if let Some(Behind::Sharp(p, radius)) = b {
+                        add_outer((p, radius));
                     }
                 }
                 thick.into_iter().for_each(&mut add_outer);
@@ -281,6 +323,9 @@ pub fn plan(
         }
     }
     if plan.commands.is_empty() {
+        if !plan.notes.is_empty() {
+            return Err(plan.notes.join(" "));
+        }
         return Err(match kind {
             Kind::Draft => "No draft step is offered for this finding.".into(),
             Kind::Corners => {
@@ -359,5 +404,6 @@ pub fn status(plan: &Plan) -> String {
         0 => String::new(),
         k => format!(" {k} left: no automatic fix."),
     };
-    format!("{what}{skipped} Undo to go back.")
+    let notes: String = plan.notes.iter().map(|n| format!(" {n}")).collect();
+    format!("{what}{skipped}{notes} Undo to go back.")
 }

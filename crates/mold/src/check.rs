@@ -13,7 +13,6 @@ use machinability::brep::Brep;
 use machinability::geom::{Mesh, V, dot, len, unit};
 use serde::Serialize;
 use serde_json::{Value, json};
-use std::collections::BTreeSet;
 
 /// What a picture marks for one finding (same order as the findings).
 #[derive(Debug, Clone, Serialize)]
@@ -152,11 +151,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         );
         // The outside corner behind a rounded inside corner (CamCraftLabs#614); a rounding at a
         // rib or a boss is a joint, not a corner between two walls.
-        let joints: BTreeSet<usize> = boss_faces
-            .iter()
-            .copied()
-            .chain(ribs::find(brep, &field).iter().flat_map(|r| r.sides))
-            .collect();
+        let joints = corner_out::joints(brep, &field, &found);
         let frame = corner_out::Frame {
             wall: t,
             pull: s.pull,

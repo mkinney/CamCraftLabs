@@ -30,10 +30,20 @@ Measuring sharp inside corners too: that finding is already reported, and its fi
 sides. Letting the judge accept a new outside-corner finding after an inside fix: it would leave
 the part worse after one press.
 
-**Open.** The Bayer and Ticona pages come from the issue's research; this PR did not re-read them
-from a library copy, unlike the other pages of the table (docs/decisions/231-mold-data.md). The
-fix's SolidCraft run on the `draft` box (`package-tests/fix-corners.json`, CI) now runs two fillet
-steps; it was not run here.
+**A round outside corner that is too small.** A sharp inside corner whose outside corner is
+already round, but with a radius under the inside radius plus the wall (wall 2, inside R1: any
+outside radius under about 1.79 mm), would pass the inside rounding and then show a new
+MOLD-CORNER finding. The fix cannot round an outside corner that is already round: that radius
+belongs to another feature. So the fix leaves that finding whole, changes nothing for it, and says
+`Finding N: the outside corner behind it is R1: change it to R3 in its feature.` (the same way as
+"change the small radius in its feature"). The test uses the right-angle section; the judge still
+checks the real part afterwards. Found in review of PR 650.
+
+**Open.** The Bayer (printed p. 21) and Ticona TDM-1 (printed p. 64) pages were read from library
+copies in the review of this PR and say what the row says. The fix's SolidCraft run on the `draft`
+box (`package-tests/fix-corners.json`, CI) runs two fillet steps and passed in CI. The outside-only
+path (one R3 fillet on the `filleted` part) runs in SolidCraft nowhere yet: it needs a `filleted.sc`
+design, and only `filleted.json` exists.
 
 **Cost to change.** Local: `crates/mold/src/corner_out.rs`, the Corners branch of
 `crates/moldability-plugin/src/fix.rs` and the MOLD-CORNER row of `data/mold/rules.json`. A new
