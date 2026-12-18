@@ -48,13 +48,73 @@ fn long_axis(brep: &Brep, pull: V) -> V {
     unit(cross(pull, narrow))
 }
 
-/// The finding for a fibre-filled resin, if the part is long enough for it. No gate set: the
-/// part is taken as gated at one end of its long axis.
+/// The area of the convex outline of the points `p` (monotone chain).
+fn hull_area(mut p: Vec<[f64; 2]>) -> f64 {
+    p.sort_by(|a, b| a[0].total_cmp(&b[0]).then(a[1].total_cmp(&b[1])));
+    let turn = |o: [f64; 2], a: [f64; 2], b: [f64; 2]| {
+        (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+    };
+    let mut hull: Vec<[f64; 2]> = Vec::new();
+    for _ in 0..2 {
+        let start = hull.len();
+        for &q in &p {
+            while hull.len() >= start + 2
+                && turn(hull[hull.len() - 2], hull[hull.len() - 1], q) <= 0.0
+            {
+                hull.pop();
+            }
+            hull.push(q);
+        }
+        hull.pop();
+        p.reverse();
+    }
+    let n = hull.len();
+    let twice: f64 = (0..n)
+        .map(|i| turn([0.0, 0.0], hull[i], hull[(i + 1) % n]))
+        .sum();
+    twice.abs() / 2.0
+}
+
+/// The share of its convex outline that the part covers, seen along the pull: 1 for a plate or
+/// a box, much less for an L, a cross or a ring. A closed surface covers each place from both
+/// sides, so half of the projected area of all triangles is the covered area.
+fn outline_share(brep: &Brep, pull: V) -> f64 {
+    let pull = unit(pull);
+    let helper = if pull[0].abs() < 0.9 {
+        [1.0, 0.0, 0.0]
+    } else {
+        [0.0, 1.0, 0.0]
+    };
+    let u = unit(cross(pull, helper));
+    let w = cross(pull, u);
+    let mut covered = 0.0;
+    let mut points = Vec::new();
+    for f in &brep.faces {
+        for t in &f.triangles {
+            let [a, b, c] = t.map(|i| f.vertices.get(i).copied().unwrap_or_default());
+            let n = cross(add(b, scale(a, -1.0)), add(c, scale(a, -1.0)));
+            covered += dot(n, pull).abs() / 4.0;
+        }
+        points.extend(f.vertices.iter().map(|v| [dot(*v, u), dot(*v, w)]));
+    }
+    covered / hull_area(points).max(1e-9)
+}
+
+/// Where the flow starts, and the part's nominal wall.
+pub struct Gating<'a> {
+    pub set: &'a [V],
+    /// The gate of MOLD-GATE's advice, used when none is set.
+    pub suggested: Option<V>,
+    pub wall: Option<f64>,
+}
+
+/// The finding for a fibre-filled resin, if the part is long enough for it. Costly only for a
+/// thin flat or box-like part with a one-way flow; the rest is a note.
 pub fn check(
     rules: &Rules,
     brep: &Brep,
     mat: &Material,
-    gates: &[V],
+    gating: &Gating,
     pull: V,
 ) -> Result<Option<Hit>, String> {
     let Some(glass) = &mat.glass else {
@@ -66,8 +126,13 @@ pub fn check(
     let (lo, hi) = span(brep, axis);
     let long = hi - lo;
     // The flow length along the long axis, and the end it runs to, when it runs one way.
+    let suggested: Vec<V> = gating.suggested.into_iter().collect();
+    let gates = if gating.set.is_empty() {
+        &suggested
+    } else {
+        gating.set
+    };
     let one_way = match gates {
-        [] => Some((long, hi)),
         [g] => {
             let at = dot(*g, axis);
             if at - lo <= end_share * long {
@@ -97,7 +162,18 @@ pub fn check(
     let Some((face, at)) = far else {
         return Ok(None);
     };
+    let wall_share = rules.limit(RULE, "wall_share")?;
+    let cover = rules.limit(RULE, "outline_share")?;
+    let flat =
+        gating.wall.is_some_and(|t| t <= wall_share * long) && outline_share(brep, pull) >= cover;
     let (severity, what) = match one_way {
+        _ if !flat => (
+            Some(Severity::Note),
+            format!(
+                "{} shrinks less along the flow than across it, and this is not a thin flat or box-like part, so the flow may not be one direction: check the warp with a fill study",
+                mat.name
+            ),
+        ),
         Some(_) => (
             None,
             format!(
@@ -108,13 +184,13 @@ pub fn check(
         None => (
             Some(Severity::Note),
             format!(
-                "{} shrinks less along the flow than across it, and with these gates the flow is not one direction: check the warp with a fill study",
+                "{} shrinks less along the flow than across it, and with this gate place the flow is not one direction: check the warp with a fill study",
                 mat.name
             ),
         ),
     };
-    let gate = if gates.is_empty() {
-        "No gate is set: taken as gated at one end of the long side. "
+    let gate = if gating.set.is_empty() {
+        "No gate is set: the suggested gate (MOLD-GATE) is used. "
     } else {
         ""
     };

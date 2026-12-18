@@ -64,9 +64,48 @@ fn an_end_gated_glass_filled_plate_is_costly_and_the_same_plate_in_pp_is_not() {
     // The other end, and no gate set at all.
     let far = warp("pa6-gf", PLATE, &[[120.0, 20.0, 0.0]]).expect("finding");
     assert_eq!(far.severity, Severity::Costly);
-    let none = warp("pa66-gf", PLATE, &[]).expect("finding");
-    assert_eq!(none.severity, Severity::Costly);
-    assert!(none.why.text.contains("No gate is set"));
+}
+
+#[test]
+fn with_no_gate_set_the_suggested_gate_decides() {
+    let s = Settings {
+        material: "pa66-gf".into(),
+        ..Settings::default()
+    };
+    let c = check("plate", &plate(PLATE), &s).expect("check");
+    // The plate is uniform, so the suggested gate is near its middle: not a one-way flow.
+    let hint = c.hints.iter().find(|f| f.rule_id == "MOLD-GATE");
+    assert!(hint.is_some_and(|h| h.what.contains("suggested gate")));
+    let f = warp("pa66-gf", PLATE, &[]).expect("finding");
+    assert_eq!(f.severity, Severity::Note);
+    assert!(f.why.text.contains("No gate is set"), "{}", f.why.text);
+}
+
+#[test]
+fn a_chunky_block_and_an_l_shaped_part_give_a_note() {
+    let block = warp("pa66-gf", [60.0, 40.0, 30.0], &[[0.0, 20.0, 0.0]]).expect("finding");
+    assert_eq!(block.severity, Severity::Note);
+    // An L of two 10 mm arms: two thin plates, taken as one surface.
+    let mut l = plate([120.0, 10.0, 2.0]);
+    let mut arm = plate([10.0, 120.0, 2.0]);
+    for f in &mut arm.faces {
+        f.id += 6;
+    }
+    l.faces.append(&mut arm.faces);
+    let s = Settings {
+        material: "pa66-gf".into(),
+        gates: vec![[120.0, 5.0, 0.0]],
+        ..Settings::default()
+    };
+    let c = check("l", &l, &s).expect("check");
+    let f = c
+        .report
+        .findings
+        .iter()
+        .find(|f| f.rule_id == "MOLD-SHRINK-ANISO")
+        .expect("finding");
+    assert_eq!(f.severity, Severity::Note);
+    assert!(f.what.contains("box-like"), "{}", f.what);
 }
 
 #[test]
