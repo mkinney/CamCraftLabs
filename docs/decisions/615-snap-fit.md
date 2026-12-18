@@ -1,0 +1,66 @@
+## CamCraftLabs#615 - MOLD-SNAP: the bending strain of a picked snap-fit arm
+
+**Decided.** A mold check takes picked snap-fit arms as a new input, the same in every consumer:
+
+- CLI `mold check --snap F3,F4,F5` (once for each arm, or `F3,F4;F9,F10`), MCP `check_part`
+  property `snap_arms` (a text, or a list of texts), the plugin's `check` dialog field
+  `snap_arms` (a text). One arm is the list of its face ids. The default is no arm (empty text,
+  empty list, or the property left out), so a check without it gives the same findings as before.
+- `MOLD-SNAP` gives the strain of a straight arm, `3 x Y x h / (2 x L^2)` (Ticona TDM-1 p. 67,
+  Fig. 9.01), against the short-term limit of the plastic for one assembly, and 60 % of that for
+  repeated use (Bayer, Part and Mold Design p. 86, Table 4-1). Over the limit for one assembly:
+  will fail. Over 60 % of it: a note, "for one assembly only". A plastic with no cited limit:
+  a note that shows the strain and no limit.
+
+**Method (our own).** The check measures the arm from its picked faces.
+
+- The arm bends across its broadest flat faces (the plane direction with the most picked area).
+  Its length runs along the other plane direction in which the picked faces reach furthest.
+- L, h and Y come from the **side faces** only: the plane faces across both of those directions.
+  A broad face that goes on into the wall does not change L (review of #652, B4).
+- The root is the end of the side outline where the arm is thinner; h is the thickness there.
+- **Where L ends.** L runs from the root to the first point of the side outline that stands out
+  past the root thickness, that is the root edge of the hook's contact face. It does not run to
+  the free tip: Fig. 9.01 of Ticona ends L at the hook, and a longer L gives a lower strain, so
+  measuring to the tip is on the unsafe side (review of #652, B3). Y is how far the hook stands
+  out past the root thickness.
+- A pick with no broad faces, no side faces or no hook is refused, and the message names what
+  the check assumed: the broadest picked faces are the faces the arm bends across, so the arm is
+  wider than it is thick; the hook is in the pick.
+
+**Limits of the method.** A side face that is one face with the wall it stands on (flush) goes
+on past the root, and the check cannot see the root there: the arm then measures too long. Pick
+arms whose side faces end at the root. The arm is straight and constant in section; a tapered
+arm (Ticona's chart factor) is not measured.
+
+**Plastics to limits (review of #652, B2).** The limits are keyed to the ids of
+`data/mold/materials.json` (`STRAIN_KEYS` in `crates/mold/src/snap.rs`; a test finds a key that
+is no plastic of the table):
+
+| Plastic | Row of Bayer Table 4-1 | One assembly |
+|---|---|---|
+| `abs` | ABS | 1.8 % |
+| `pc` | PC | 4.0 % |
+| `pa6`, `pa66` | PA, dry | 4.0 % |
+| `pa6-gf`, `pa66-gf` | PA with 30 % glass, dry | 1.5 % |
+
+The table has one PA row (it does not tell PA6 from PA66) and one glass row. The `-gf` plastics
+of the table give no glass share, so they take the 30 % row: this is an assumption, and the
+finding names the row used. Dry values are used (the conditioned values are higher, 6.0 % and
+2.0 %), as the lower limit is the safe one. PC/ABS has a row (2.5 %) and no plastic in the table
+yet, so the code does not read it (it is in the cited text of the rule). POM, TPU, PP, PE and PS
+have no cited limit: the check shows the strain and no limit.
+
+**Source basis.** The two formula and limit pages were read again in the review of #652
+(Ticona p. 67 Fig. 9.01; Bayer p. 86 Table 4-1). `source_checked` rests on that and on the
+issue notes. Bayer p. 87 (arm thickness at most 1/2 to 2/3 of the wall; root radius 0.015 in) is
+**not** done here.
+
+**Dropped.** The p. 87 checks (arm thickness against the wall, root radius), the tapered arm,
+finding the arm without a pick, a cantilever of another shape (annular, torsion). They stay open
+on CamCraftLabs#615: the pull request says `Refs #615`, not `Fixes`.
+
+**Cost to change.** The input contract (`snap_arms` in `Settings`, the MCP schema and the plugin
+field) is public: a rename needs a change in all three. The measuring method is local to
+`crates/mold/src/snap.rs`; the numbers and the table rows are in `data/mold/rules.json` and
+`STRAIN_KEYS`.

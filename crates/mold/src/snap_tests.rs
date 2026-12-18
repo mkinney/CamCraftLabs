@@ -22,78 +22,81 @@ fn plane(id: usize, normal: V, area: f64, vertices: Vec<V>) -> Face {
     }
 }
 
-/// The arm's faces F0 to F6 (the root end is joined to the wall and is not a face). `turn`
-/// maps (x, y, z) to the part's axes, so that the same arm can lie another way.
-fn arm(l: f64, h: f64, y: f64, turn: fn(V) -> V) -> Brep {
+/// The arm's faces F0 to F6 (the root end is joined to the wall and is not a face). `l` is the
+/// length L from the root (x = 0) to where the hook starts; the hook is 3 mm long after it, so
+/// the free tip is at x = l + 3. `turn` maps (x, y, z) to the part's axes, so that the same arm
+/// can lie another way. `x0` is where the broad face F0 starts: it is 0 for an arm alone, and
+/// less than 0 when F0 goes on into the wall that the arm stands on.
+fn build(l: f64, h: f64, y: f64, w: f64, x0: f64, turn: fn(V) -> V) -> Brep {
+    let tip = l + 3.0;
     let t = |p: [f64; 3]| turn(p);
     let rect = |a: [f64; 3], b: [f64; 3], c: [f64; 3], d: [f64; 3]| vec![t(a), t(b), t(c), t(d)];
-    let side = |w: f64| {
+    let side = |s: f64| {
         [
-            [0.0, w, 0.0],
-            [l, w, 0.0],
-            [l, w, h + y],
-            [l - 3.0, w, h + y],
-            [l - 3.0, w, h],
-            [0.0, w, h],
+            [0.0, s, 0.0],
+            [tip, s, 0.0],
+            [tip, s, h + y],
+            [l, s, h + y],
+            [l, s, h],
+            [0.0, s, h],
         ]
         .map(t)
         .to_vec()
     };
-    let side_area = l * h + 3.0 * y;
+    let side_area = l * h + 3.0 * (h + y);
     let faces = vec![
         plane(
             0,
             t([0.0, 0.0, -1.0]),
-            l * W,
-            rect([0.0, 0.0, 0.0], [l, 0.0, 0.0], [l, W, 0.0], [0.0, W, 0.0]),
+            (tip - x0) * w,
+            rect([x0, 0.0, 0.0], [tip, 0.0, 0.0], [tip, w, 0.0], [x0, w, 0.0]),
         ),
         plane(
             1,
             t([0.0, 0.0, 1.0]),
-            (l - 3.0) * W,
-            rect(
-                [0.0, 0.0, h],
-                [l - 3.0, 0.0, h],
-                [l - 3.0, W, h],
-                [0.0, W, h],
-            ),
+            l * w,
+            rect([0.0, 0.0, h], [l, 0.0, h], [l, w, h], [0.0, w, h]),
         ),
         plane(
             2,
             t([0.0, 0.0, 1.0]),
-            3.0 * W,
+            3.0 * w,
             rect(
-                [l - 3.0, 0.0, h + y],
                 [l, 0.0, h + y],
-                [l, W, h + y],
-                [l - 3.0, W, h + y],
+                [tip, 0.0, h + y],
+                [tip, w, h + y],
+                [l, w, h + y],
             ),
         ),
         plane(
             3,
             t([-1.0, 0.0, 0.0]),
-            y * W,
-            rect(
-                [l - 3.0, 0.0, h],
-                [l - 3.0, W, h],
-                [l - 3.0, W, h + y],
-                [l - 3.0, 0.0, h + y],
-            ),
+            y * w,
+            rect([l, 0.0, h], [l, w, h], [l, w, h + y], [l, 0.0, h + y]),
         ),
         plane(
             4,
             t([1.0, 0.0, 0.0]),
-            (h + y) * W,
-            rect([l, 0.0, 0.0], [l, W, 0.0], [l, W, h + y], [l, 0.0, h + y]),
+            (h + y) * w,
+            rect(
+                [tip, 0.0, 0.0],
+                [tip, w, 0.0],
+                [tip, w, h + y],
+                [tip, 0.0, h + y],
+            ),
         ),
         plane(5, t([0.0, -1.0, 0.0]), side_area, side(0.0)),
-        plane(6, t([0.0, 1.0, 0.0]), side_area, side(W)),
+        plane(6, t([0.0, 1.0, 0.0]), side_area, side(w)),
     ];
     Brep {
-        volume: l * W * h + 3.0 * W * y,
+        volume: l * w * h + 3.0 * w * (h + y),
         faces,
         edges: Vec::new(),
     }
+}
+
+fn arm(l: f64, h: f64, y: f64, turn: fn(V) -> V) -> Brep {
+    build(l, h, y, W, 0.0, turn)
 }
 
 fn same(p: V) -> V {
@@ -205,9 +208,133 @@ fn a_bad_pick_is_refused_with_its_reason() {
 #[test]
 fn every_strain_limit_of_the_code_is_in_the_table() {
     let r = rules().expect("rules");
-    for (m, _) in STRAIN_KEYS {
+    for (m, _, _) in STRAIN_KEYS {
         let lim = limits(&r, m).expect("limits");
         assert!(lim.is_some_and(|(once, many)| many < once), "{m}: {lim:?}");
+    }
+}
+
+/// B2 of the review of #652: a limit keyed to an id that no plastic has is dead code.
+#[test]
+fn every_strain_key_is_a_plastic_of_the_materials_table() {
+    let t = crate::data::materials().expect("materials");
+    let plastics = crate::material::ids(&t);
+    for (m, _, _) in STRAIN_KEYS {
+        assert!(
+            plastics.iter().any(|p| p == m),
+            "{m} is not a plastic of the table"
+        );
+    }
+}
+
+#[test]
+fn the_nylons_the_polycarbonate_and_abs_have_their_cited_limits() {
+    let r = rules().expect("rules");
+    let want = [
+        ("abs", 1.8),
+        ("pc", 4.0),
+        ("pa6", 4.0),
+        ("pa66", 4.0),
+        ("pa6-gf", 1.5),
+        ("pa66-gf", 1.5),
+    ];
+    for (m, once) in want {
+        let lim = limits(&r, m)
+            .expect("limits")
+            .unwrap_or_else(|| panic!("{m}"));
+        assert!(
+            (lim.0 - once).abs() < 1e-9 && (lim.1 - 0.6 * once).abs() < 1e-9,
+            "{m}: {lim:?}"
+        );
+    }
+    for m in ["pom", "tpu", "pp"] {
+        assert_eq!(limits(&r, m).expect("limits"), None, "{m}");
+    }
+    // The finding names the row of the table that the plastic takes.
+    let hits = check(&r, &arm(15.0, 2.0, 1.5, same), &[ALL.to_vec()], "pa66-gf").expect("check");
+    let limit = hits[0].finding.why.limit.clone().unwrap_or_default();
+    assert!(
+        limit.contains("1.5 %") && limit.contains("30 % glass"),
+        "{limit}"
+    );
+}
+
+/// B3: L ends where the hook starts, not at the free tip. The tip is at 22 mm, the hook starts
+/// at 19 mm: 1.25 %, over the 1.08 % of repeated use (measured to the tip it was 0.93 %).
+#[test]
+fn l_ends_where_the_hook_starts_and_not_at_the_free_tip() {
+    let b = build(19.0, 2.0, 1.5, W, 0.0, same);
+    let a = measure(&b, &ALL).expect("measure");
+    assert!((a.length - 19.0).abs() < 1e-9, "{a:?}");
+    let r = rules().expect("rules");
+    let lim = limits(&r, "abs").expect("limits");
+    assert!((a.strain_pct() - 1.2465).abs() < 1e-3, "{a:?}");
+    assert_eq!(
+        judge(a.strain_pct(), lim),
+        (
+            Severity::Note,
+            "for one assembly only, not for repeated use"
+        )
+    );
+    // The arm lying another way gives the same.
+    let turned = measure(&build(19.0, 2.0, 1.5, W, 0.0, turned), &ALL).expect("measure");
+    assert!((turned.length - 19.0).abs() < 1e-9, "{turned:?}");
+}
+
+/// B4: a broad face that goes on past the root into the wall must not make L longer (it did:
+/// the arm of L 15, 2.0 %, was shown as 1.02 % with F0 from x = -6).
+#[test]
+fn a_broad_face_that_goes_on_into_the_wall_does_not_change_the_arm() {
+    let r = rules().expect("rules");
+    let lim = limits(&r, "abs").expect("limits");
+    for x0 in [0.0, -3.0, -6.0, -30.0] {
+        let b = build(15.0, 2.0, 1.5, W, x0, same);
+        let a = measure(&b, &ALL).expect("measure");
+        assert!((a.length - 15.0).abs() < 1e-9, "x0 {x0}: {a:?}");
+        assert!((a.strain_pct() - 2.0).abs() < 1e-9, "x0 {x0}: {a:?}");
+        assert_eq!(judge(a.strain_pct(), lim).0, Severity::WillFail, "x0 {x0}");
+    }
+}
+
+/// N1: a hook longer than half of the arm is measured now (L is the part before the hook).
+#[test]
+fn a_hook_longer_than_half_the_arm_is_measured() {
+    let a = measure(&build(2.0, 2.0, 1.5, 3.0, 0.0, same), &ALL).expect("measure");
+    assert!(
+        (a.length - 2.0).abs() < 1e-9 && (a.thickness - 2.0).abs() < 1e-9,
+        "{a:?}"
+    );
+}
+
+/// N1: each refused pick names the assumption that failed.
+#[test]
+fn a_refused_pick_names_the_assumption_that_failed() {
+    // A narrow arm: its sides are the broadest faces, so the bend direction is wrong.
+    let narrow = build(15.0, 2.0, 1.5, 1.0, 0.0, same);
+    let e = measure(&narrow, &ALL).expect_err("narrow");
+    assert!(e.contains("wider than it is thick"), "{e}");
+    // The two broad faces left out (they belong to the wall): F3 to F6 only.
+    let e = measure(&arm(15.0, 2.0, 1.5, same), &[3, 4, 5, 6]).expect_err("no broad faces");
+    assert!(
+        e.contains("no side face") && e.contains("two broad faces"),
+        "{e}"
+    );
+    // No hook: the reason says what the check assumes.
+    let e = measure(&arm(15.0, 2.0, 0.0, same), &ALL).expect_err("no hook");
+    assert!(
+        e.contains("no hook found") && e.contains("hook must be in the pick"),
+        "{e}"
+    );
+}
+
+/// B5: the panel shows `what`, so the limit must be in it.
+#[test]
+fn the_what_of_the_finding_has_the_limit() {
+    let r = rules().expect("rules");
+    let hits = check(&r, &arm(15.0, 2.0, 1.5, same), &[ALL.to_vec()], "abs").expect("check");
+    let what = &hits[0].finding.what;
+    for want in ["strain 2.00 %", "L 15.0 mm", "1.8 %", "1.08 %"] {
+        assert!(what.contains(want), "{want}: {what}");
     }
 }
 
