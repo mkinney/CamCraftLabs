@@ -104,6 +104,7 @@ Injection molding (the limits and their sources are in CamCraftLabs' `data/mold/
 | `MOLD-THICK` | Thick section | A section much thicker than the nominal wall: a sink and void risk |
 | `MOLD-CORNER` | Sharp inside corner | A sharp inside corner, or an inside radius below 0.5 x the nominal wall (at least 0.8 mm) |
 | `MOLD-RIB` | Rib out of proportion | A rib thicker than 0.6 x the wall, or taller than 5 x the wall; parallel ribs less than 3 x the wall apart, centre to centre (under 2 x costly, 2 to 3 x a note) |
+| `MOLD-BOSS-GAP` | Boss too close | A boss that stands less than 3 mm clear of a side wall without touching it, or two bosses less than 2 x the wall apart (clear gap, boss outside to wall inside or boss to boss); a boss tied to the wall by a rib passes |
 | `MOLD-BOSS` | Boss that will sink or crack | A boss whose wall, from its outside to its core hole, is thicker than 0.6 x the wall; a boss joined to a wall or rib as a thick section |
 
 Below the findings, the **Hints** table gives advice for injection molding, each hint with its

@@ -17,6 +17,7 @@
 //! and vent hints (CamCraftLabs#571) in `hints`, from the fill estimate of `flow`; an undercut
 //! that a side action frees (CamCraftLabs#569) in `side_action`.
 
+pub mod boss_gaps;
 pub mod bosses;
 pub mod cards;
 pub mod cast;

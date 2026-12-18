@@ -12,6 +12,7 @@ publishes as the release notes.
 - **Make mold** in the panel cuts the mold of `mold make` into the design in one undo step: a two-plate injection mold with sprue, runner, gate, vents, ejector and dowel holes for the machine chosen in Settings (new field), or a gravity mold. The shot, clamp, flow and size findings show in the panel, and a mold that does not fit the machine is refused with the reason (CamCraftLabs#576).
 - The dialog takes side actions: the ways slides leave the part, across the pull (`+y`, or `+y;-x`). An undercut that a side action frees is now a costed finding (MOLD-SIDE-ACTION) with the slide's travel, angle pin and heel block, not "Cannot be made as designed" (CamCraftLabs#569).
 - Ribs set too close together are reported (MOLD-RIB): parallel ribs less than 2 x the wall apart, centre to centre, as costly, and from 2 to 3 x as a note (CamCraftLabs#568).
+- A boss that stands close to a side wall without touching it (clear gap under 3 mm), or two bosses less than 2 x the wall apart, are reported (MOLD-BOSS-GAP). The gap is measured clear, from the outside of the boss; a boss that is joined to the wall, or tied by a rib, is not reported (CamCraftLabs#625).
 - A boss joined to a wall or rib is found as a boss, not reported as a thick section (MOLD-THICK). When the joint itself is a thick lump, a MOLD-BOSS finding asks for a thin connecting rib instead (CamCraftLabs#568).
 - The pull can be any direction: pick a flat face (the pull is the way it faces) or a straight edge, or type x,y,z. Before, the panel offered only the six axes.
 

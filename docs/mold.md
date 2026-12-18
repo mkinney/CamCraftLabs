@@ -72,7 +72,7 @@ the findings of this check only; it does not estimate the price of a mold.
 
 ## Rules
 
-The rules, their texts, sources and limits are in `data/mold/rules.json`, the rule table of CamCraftLabs#231 (its pages re-checked from the books there). The eleven rules below carry a `limits` map that the part check reads by name; the other rules of the table are not checked on a part yet. A test reads every limit key from the code, so no limit in the table is unused. The plastics' wall range and strip limit are the `wall` and `strip_undercut` values of the plastic rows of `data/mold/materials.json`.
+The rules, their texts, sources and limits are in `data/mold/rules.json`, the rule table of CamCraftLabs#231 (its pages re-checked from the books there). The twelve rules below carry a `limits` map that the part check reads by name; the other rules of the table are not checked on a part yet. A test reads every limit key from the code, so no limit in the table is unused. The plastics' wall range and strip limit are the `wall` and `strip_undercut` values of the plastic rows of `data/mold/materials.json`.
 
 | Rule | Fires when | Limit (rules.json) |
 |---|---|---|
@@ -87,6 +87,7 @@ The rules, their texts, sources and limits are in `data/mold/rules.json`, the ru
 | `MOLD-CORNER` | A sharp inside corner, or an inside radius below the limit | 0.5 x nominal wall, at least 0.8 mm |
 | `MOLD-RIB` | A rib (two opposite flat faces on a common face) is too thick or too tall for the nominal wall; or two neighbouring parallel ribs on one level, whose lengths overlap, stand too close centre to centre (CamCraftLabs#568) | thickness 0.6 x T, height 5 x T; spacing under 2 x T costly, 2 to 3 x T a note (Malloy Fig. 4.33 gives 2-3 x T; which end is costly is our own choice) |
 | `MOLD-BOSS` | A boss (a round convex cylinder standing on a face) has a wall, from its outside to its core hole, thicker than the limit; or a boss joined to a wall or rib (a cylinder at least half round that meets a face along its axis at a sharp inside edge) makes a thick section there: the thickest section of the boss, its hole and the joined faces within its radius plus T of its axis is above the MOLD-THICK limit. The fix offered is a connecting rib of 0.6 x T (the MOLD-RIB thickness); no boss-to-wall distance is given, as the cited books give none (CamCraftLabs#568) | wall 0.6 x T; joint as MOLD-THICK |
+| `MOLD-BOSS-GAP` | A boss that does not touch a wall or rib stands less than 3 mm clear of a side wall (a plane face square to the boss axis that turns to the boss and rises over at least half its height), or two bosses stand less than 2 x T clear of each other. The gap is measured from the outside of the boss to the inside face of the wall, or boss outside to boss outside: our own reading, as the sources do not say if it runs to the boss side or its centre. A boss joined to a wall or rib passes (a gap of 0 is the MOLD-BOSS joint finding; a boss tied by a rib is fine), so there is no double finding (CamCraftLabs#625) | wall gap 3 mm, boss gap 2 x T (Draft angle design notes PDF p. 13 and EMME361 slides PDF p. 46; the sources were not re-read for this rule) |
 
 ### Hints: gate, weld lines, vent
 
@@ -133,6 +134,8 @@ The SolidCraft features that would lift some of these limits (a stepped or curve
 | `thick` | Plate 2 mm thick with a solid block 10 x 10 x 8 | MOLD-THICK |
 | `rib` | Plate with a rib 2 thick and 12 high | MOLD-RIB (thickness and height) |
 | `boss` | Plate with a boss R6 and a hole R1.5 | MOLD-BOSS |
+
+Five more parts, `boss_wall_near`, `boss_wall_far`, `boss_wall_rib`, `boss_pair_near` and `boss_pair_far` (a plate 60 x 40 x 2 with solid bosses D8, 10 high, next to a wall, or two bosses 3 and 5 mm apart; CamCraftLabs#625), are in `data/mold/test-parts/` from `tools/mold-parts/make_parts_boss_gaps.py` (Python standard library; the plate top is split at x = 0 because the stand-in cannot write a face with a hole). They are for `tests/boss_gaps.rs` only and are not in `expected.json`, so `the_parts_fire_every_rule_of_the_table` leaves MOLD-BOSS-GAP out.
 
 `hole` (a plate 60 x 40 x 2 with a D8 hole 15 mm off its centre, CamCraftLabs#571) is a tenth part in `data/mold/parts/`, for the hint tests only (`tests/hints.rs`: the weld line behind the hole and round the boss core, gates, load and show faces); it is not in `expected.json`, and its SolidCraft script `tools/mold-parts/hole.json` has no stored SolidCraft output.
 

@@ -7,7 +7,7 @@ use crate::rules::rules;
 use crate::sample::Field;
 use crate::score::{Rating, rate, weights};
 use crate::settings::{Settings, label};
-use crate::{bosses, corners, draft, hints, material, ribs, undercut, walls};
+use crate::{boss_gaps, bosses, corners, draft, hints, material, ribs, undercut, walls};
 use findings::Report;
 use machinability::brep::Brep;
 use machinability::geom::{Mesh, V, dot, len, unit};
@@ -151,6 +151,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         );
         hits.extend(bosses::check(&rules, &found, t)?);
         hits.extend(bosses::joints(&rules, &field, &found, t)?);
+        hits.extend(boss_gaps::check(&rules, brep, &found, t)?);
         hits.extend(ribs::check(&rules, brep, &field, t)?);
     }
     for h in hits.iter_mut().chain(hints.iter_mut()) {
