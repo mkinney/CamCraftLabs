@@ -46,8 +46,9 @@ pub const COMMANDS: [&str; 16] = [
     "storage.set",
 ];
 /// The format number of the plugin's data in a design (`runtime.data_format`, `storage@0.1`):
-/// the document `{"requirement": "<line>", "intent": {...}}` (CamCraftLabs#398, #395; both keys
-/// optional, and each version keeps the key it does not know, so the intent did not raise it). A
+/// the document `{"requirement": "<line>", "intent": {...}, "tapped": [...]}` (CamCraftLabs#398,
+/// #395, #616; every key optional, and each version keeps the key it does not know, so the intent
+/// and the confirmed threads did not raise it). A
 /// later change of its form raises it and converts older data on read (SolidCraft
 /// `docs/plugins.md`, "Formats").
 pub const DATA_FORMAT: u32 = 1;
@@ -66,7 +67,7 @@ pub const RIBBON_TAB: &str = "Inspect";
 /// the Plugins menu and the Model tab's Plugins group. The entries that CamCraftLabs#307 lists have
 /// its names, except `fix`: it rounds every sharp corner unless its dialog says otherwise
 /// (CamCraftLabs#309), so "Fix this corner" would be wrong for it.
-pub const ENTRIES: [(&str, &str, &str); 22] = [
+pub const ENTRIES: [(&str, &str, &str); 23] = [
     (
         "rate",
         "Rate this design",
@@ -179,15 +180,23 @@ pub const ENTRIES: [(&str, &str, &str); 22] = [
         "Edit the machining intent",
         "Opens Set the machining intent filled with the design's intent; a design without one starts from the plugin settings.",
     ),
+    // The panel's Confirm threads button (CamCraftLabs#616).
+    (
+        crate::tapped::ENTRY,
+        "Confirm threads",
+        "Panel only: keeps the threads the rating proposes for its tap drill holes in the design and rates again, checking those holes as threads.",
+    ),
 ];
 /// The buttons at the top of the panel: always there, above the rating (CamCraftLabs#309), with
-/// **Edit intent** for the design's machining intent (CamCraftLabs#396), and **Export report**
-/// for a shop report (CamCraftLabs#574).
-pub const TOP_BUTTONS: [(&str, &str); 5] = [
+/// **Edit intent** for the design's machining intent (CamCraftLabs#396), **Export report**
+/// for a shop report (CamCraftLabs#574), and **Confirm threads** for the rating's tap drill
+/// proposals (CamCraftLabs#616).
+pub const TOP_BUTTONS: [(&str, &str); 6] = [
     ("rate", "Rate again"),
     ("fix-all", "Fix all sharp corners"),
     ("report-save", "Export report"),
     ("settings", "Settings"),
+    (crate::tapped::ENTRY, "Confirm threads"),
     (crate::intent::EDIT_ENTRY, "Edit intent"),
 ];
 /// The panel's buttons of the hole and radius fixes (CamCraftLabs#312), one per
@@ -326,6 +335,11 @@ pub fn manifest(version: &str) -> Result<Value, String> {
     entries.push(json!({"name": crate::intent::EDIT_ENTRY, "effect": "read",
      "input_schema": named(crate::intent::EDIT_ENTRY, event_schema())?,
      "slots": ribbon(crate::intent::EDIT_ENTRY)?}));
+    // **Confirm threads** (CamCraftLabs#616): writes the design's storage and rates again.
+    entries.push(
+        json!({"name": crate::tapped::ENTRY, "effect": "edit", "job": true,
+     "input_schema": named(crate::tapped::ENTRY, crate::tapped::schema())?}),
+    );
     Ok(json!({
         "id": ID,
         "name": "Machinability",

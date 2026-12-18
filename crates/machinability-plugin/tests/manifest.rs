@@ -282,6 +282,7 @@ fn the_panel_and_listener_name_real_entries() {
             "fix-all",
             "report-save",
             "settings",
+            "tap-confirm",
             "intent-edit",
             "fix-row",
             "fix-like",
