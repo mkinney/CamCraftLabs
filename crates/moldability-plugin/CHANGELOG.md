@@ -6,17 +6,22 @@ publishes as the release notes.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-18
+
+- New check: deep core pins (MOLD-CORE-PIN). A round hole along the pull is costly when it is too deep for its diameter: a blind hole over 3 x (over 2 x below 12.7 mm), a through hole over 6 x, with a note from 4 x for small through holes (CamCraftLabs#621).
+- New materials: acetal, nylon 6 and 66 (plain and glass-filled), polycarbonate and TPU. Glass-filled grades ask for at least 1 degree of draft, and each material has its own limit for an undercut stripped off the core. Where the makers' guides give no wall range, the wall is not checked and a note says so (CamCraftLabs#628).
+- Fixed: the status after a fix or **Make mold** lost its last sentence ("Undo to go back.") or left an empty row (CamCraftLabs#607).
 - **Make mold** now chooses the gate from the part: into the thickest wall at the parting line, at an end of the long axis, with the shortest flow path, and never on a cosmetic face. The panel shows a `Gate: ...` note with the place and the reason, and a `Weld-line risk` note behind each hole in the part. A flow path above the material's ratio is reported (CamCraftLabs#578).
 - **Make mold** and `mold make --gate` take the gate type: edge (the default, as before), fan, tab or tunnel (submarine), each sized by its rule with its book and page (MOLD-GATE-FAN, MOLD-GATE-TAB, MOLD-GATE-TUNNEL). A pin gate needs a three-plate mold, which is not built, so it is refused with that reason; an unknown type is refused (CamCraftLabs#577).
+
+## [0.1.1] - 2026-12-16
+
 - A **Hints** table below the findings: where to gate, where weld lines are likely (behind holes, round boss cores, between gates) and the last place to fill, as advice with the rule and the book each comes from. Click a hint to select its faces (CamCraftLabs#571).
 - **Make mold** in the panel cuts the mold of `mold make` into the design in one undo step: a two-plate injection mold with sprue, runner, gate, vents, ejector and dowel holes for the machine chosen in Settings (new field), or a gravity mold. The shot, clamp, flow and size findings show in the panel, and a mold that does not fit the machine is refused with the reason (CamCraftLabs#576).
 - The dialog takes side actions: the ways slides leave the part, across the pull (`+y`, or `+y;-x`). An undercut that a side action frees is now a costed finding (MOLD-SIDE-ACTION) with the slide's travel, angle pin and heel block, not "Cannot be made as designed" (CamCraftLabs#569).
 - Ribs set too close together are reported (MOLD-RIB): parallel ribs less than 2 x the wall apart, centre to centre, as costly, and from 2 to 3 x as a note (CamCraftLabs#568).
 - A boss joined to a wall or rib is found as a boss, not reported as a thick section (MOLD-THICK). When the joint itself is a thick lump, a MOLD-BOSS finding asks for a thin connecting rib instead (CamCraftLabs#568).
 - The pull can be any direction: pick a flat face (the pull is the way it faces) or a straight edge, or type x,y,z. Before, the panel offered only the six axes.
-
-## [0.1.1] - 2026-12-16
-
 - The README shows the plugin in SolidCraft: the install dialog, the review screen, the panel with its findings, draft, undercut and thin-wall findings marked on the model, and a clean part. The plugin's page in the SolidCraft Workshop shows a cover and four of these pictures.
 - The README's install section says why the Mac App Store build of SolidCraft installs from a `.zip` only.
 - Fixed: the rounded inside corner of a cylinder face could be reported as a sharp inside corner (MOLD-CORNER). The checks now take a cylinder's normal along its radius (CamCraftLabs#428).

@@ -1,0 +1,21 @@
+## CamCraftLabs#659 - Machinability 0.3.0 and Moldability 0.2.0
+
+**Decided.** Machinability goes from 0.2.3 to 0.3.0 and Moldability from 0.1.1 to 0.2.0. Both are
+minor steps, because each adds checks or actions: Machinability adds tapped holes with **Confirm
+threads** (#651) and machine limits with MACH-SPINDLE-SPEED (#594); Moldability adds MOLD-CORE-PIN
+(#621), gate types (#602), the gate chosen from the part (#603) and new materials (#628).
+
+The `[Unreleased]` sections become the new versions, dated 2026-12-18, with lines added for #594,
+#621, #628 and #607, which had none. Lines for changes that already shipped move under the release
+that shipped them: v0.2.3 and v0.1.1 were both built from CamCraftLabs `9d9131ed` (the `commit` in
+each plugin repository's `source.toml`). So the #595 chamfer and widen fixes go under Machinability
+0.2.3, and #571, #576, #569, #568 and the any-pull change go under Moldability 0.1.1.
+
+No new SolidCraft command or permission since `9d9131ed`, so the update does not ask for approval
+again.
+
+**Why.** `publish.py` refuses a tag that is not the manifest's version, and the plugin repository's
+`CHANGELOG.md` section is the release's notes. A section must list only what is new in it.
+
+**Dropped.** Releasing without a version change: a tag is never moved, and v0.2.3 and v0.1.1 are
+published.
