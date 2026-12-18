@@ -214,3 +214,8 @@ cell. The book rows are not changed: a reviewer's term without a page is not a b
 **Dropped (review).** *Recording it in `reviewed-entries.tsv`*: that file lists termbase entry ids
 only. *Replacing book rows with the reviewer's terms*: both stay; the translator reads the review
 first.
+
+**Review repair (PR #656).** The ledger now classifies setup and offset as reviewer-term,
+retaining the original verdict and reviewer wording. A native-review citation for a translated
+cell is accepted only with a matching language, term and accepted reviewer term in the ledger;
+an unsupported citation or a keep-English verdict cannot authorize a translation.

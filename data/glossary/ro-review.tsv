@@ -2,14 +2,14 @@
 rank	term	meaning	language	shown_term	verdict	reviewer_term	status	note
 1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	ro	sculă	Correct		confirmed	This is a generic word for tool. Literally could be anything from a hammer to a screw driver.
 2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	ro	suprafață frontală; strunjire frontală (operation)	OK - but I'd say it differently	față a suprafeței	reviewer-term	
-3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	ro	așezare; prindere	Wrong - see my term	amplasare	keep-english	
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	ro	așezare; prindere	Wrong - see my term	amplasare	reviewer-term	Owner decision 2026-12-18: use the reviewer term; previously classified keep-english.
 4	stock	the raw block, bar or plate that the part is cut from	ro	semifabricat	Not sure	material de bază	unsure	The closest thing I could think of that would translate correctly. Basically base material is the literal translation.
 5	body	one solid or surface object in a design (also the body of a tool holder)	ro	corp	OK - but I'd say it differently	corpul obiectului	reviewer-term	The current term translates to more of what you would refer to as a human/animal body.
 6	post	the post-processor: turns toolpaths into G-code for one machine and control	ro		Not sure	software de postprocesare	keep-english	Don't think you will find a single word translation for this. More of a term.
 7	sheet	one page of an engineering drawing, or sheet metal stock	ro	coală de desen; format; tablă (sheet metal)	Wrong - see my term		see-note	"tablă" = sheet metal. "foaie" = sheet, usually in reference to a foaie de hârtie, a piece of paper.
 8	pass	one trip of the tool over the area at one depth or offset (also: to pass through)	ro	trecere	OK - but I'd say it differently	trecere de prelucrare	reviewer-term	
 9	fixture	custom device that locates and clamps the work	ro	dispozitiv de prindere	Correct		confirmed	
-10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	ro		Wrong - see my term	compensa	keep-english	
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	ro		Wrong - see my term	compensa	reviewer-term	Owner decision 2026-12-18: use the reviewer term; previously classified keep-english.
 11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	ro	finisare	Wrong - see my term	termina	reviewer-term	
 12	link	CAM: non-cutting connection move between passes (also UI: hyperlink, file link)	ro		Wrong - see my term	legătură	reviewer-term	
 13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	ro	ajustaj	Wrong - see my term	toleranţă	reviewer-term	
