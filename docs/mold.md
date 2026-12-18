@@ -23,10 +23,11 @@ target/release/mold mcp        # MCP server on stdio, tool check_part
 | `--material` | `pp`, `hdpe`, `ldpe`, `ps` or `abs` (`data/mold/materials.json`) | `pp` |
 | `--texture` | Texture depth in mm, and optionally the textured faces: `0.05` or `0.05:F3,F7` | no texture |
 | `--side-action` | The way a side action (slide) leaves the part, across the pull, as `--pull` takes it: `+y`, `X,Y,Z`. Give it more than once, or as `+y;-x`. An undercut that one of them frees is the costed `MOLD-SIDE-ACTION` instead of `MOLD-UNDERCUT` (CamCraftLabs#569). A direction within about 1 degree of the pull is refused. `mold make` draws no slide, so it refuses a side action | none |
+| `--snap` | A picked straight snap-fit arm, by its faces: `F3,F4,F5`. Give it once for each arm, or as `F3,F4;F9,F10`. `MOLD-SNAP` measures the arm and gives its bending strain (CamCraftLabs#615) | none |
 | `--format` | `text`, `json` or `markdown` | `text` |
 | `--draft-script` | Write the offered draft as a SolidCraft command script (`{"note", "commands"}` of `solid.draft` steps); an error if there is no draft finding | none |
 
-The MCP tool `check_part` takes `path`, `pull` (a string or `[x, y, z]`), `parting`, `material`, `texture_depth`, `texture_faces` and `side_actions` (a text such as `"+y;-x"`, or a list of them), and returns the JSON form: `report` (the findings), `nominal_wall`, `parting`, `marks` (rule, faces and point of each finding, in the same order) and `draft_script`.
+The MCP tool `check_part` takes `path`, `pull` (a string or `[x, y, z]`), `parting`, `material`, `texture_depth`, `texture_faces`, `side_actions` (a text such as `"+y;-x"`, or a list of them) and `snap_arms` (a text such as `"F3,F4;F9,F10"`, or a list of them), and returns the JSON form: `report` (the findings), `nominal_wall`, `parting`, `marks` (rule, faces and point of each finding, in the same order) and `draft_script`.
 
 Exit code 2 means an error (a file that cannot be read, a bad option). Findings do not change the exit code.
 
@@ -87,6 +88,7 @@ The rules, their texts, sources and limits are in `data/mold/rules.json`, the ru
 | `MOLD-CORNER` | A sharp inside corner, or an inside radius below the limit | 0.5 x nominal wall, at least 0.8 mm |
 | `MOLD-RIB` | A rib (two opposite flat faces on a common face) is too thick or too tall for the nominal wall; or two neighbouring parallel ribs on one level, whose lengths overlap, stand too close centre to centre (CamCraftLabs#568) | thickness 0.6 x T, height 5 x T; spacing under 2 x T costly, 2 to 3 x T a note (Malloy Fig. 4.33 gives 2-3 x T; which end is costly is our own choice) |
 | `MOLD-BOSS` | A boss (a round convex cylinder standing on a face) has a wall, from its outside to its core hole, thicker than the limit; or a boss joined to a wall or rib (a cylinder at least half round that meets a face along its axis at a sharp inside edge) makes a thick section there: the thickest section of the boss, its hole and the joined faces within its radius plus T of its axis is above the MOLD-THICK limit. The fix offered is a connecting rib of 0.6 x T (the MOLD-RIB thickness); no boss-to-wall distance is given, as the cited books give none (CamCraftLabs#568) | wall 0.6 x T; joint as MOLD-THICK |
+| `MOLD-SNAP` | For each arm of `--snap` (only a picked arm is checked). The arm bends across its broadest flat sides; its length L runs along the other flat direction in which the faces reach furthest; the half that stands out further across is the hook end, the other half gives the thickness h at the root, the rest is the hook overlap Y. Strain = 3 x Y x h / (2 x L^2) (Ticona TDM-1 p. 67, straight arm). Will fail over the plastic's limit for one assembly; a note for one assembly only (over 60 % of it), a note when it passes both, and a note with no limit for a plastic that has none (PP, PE, PS). A pick that is not an arm (no hook, no flat side) is refused | `strain_<material>_pct` (ABS 1.8; PC 4.0, PC/ABS 2.5, dry PA 4.0, dry PA-GF30 1.5 for when those plastics are added), `repeated_share` 0.6 (Bayer p. 86) |
 
 ### Hints: gate, weld lines, vent
 

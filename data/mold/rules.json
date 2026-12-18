@@ -250,6 +250,23 @@
         { "fix": "Drill the hole after molding.", "trade_off": "A machining step for each part." }
       ]
     },
+    "MOLD-SNAP": {
+      "severity": "will_fail",
+      "title": "Snap-fit arm strain",
+      "why": "A snap-fit arm bends as its hook goes over the mating edge; past the plastic's strain limit it cracks or stays bent.",
+      "numbers": "Strain of a straight arm: 3 x Y x h / (2 x L^2), Y the hook overlap, h the arm thickness at its root, L its length; a tapered arm divides this by a factor from a chart (Ticona). Short-term strain for one assembly: ABS 1.8 %, PC 4.0 %, PC/ABS 2.5 %, dry PA 4.0 %, dry PA with 30 % glass 1.5 %; for repeated use about 60 % of these (Bayer, values for Bayer grades). PP, PE and PS have no cited limit: the check shows the strain and no limit.",
+      "processes": ["injection"],
+      "source": "Ticona, Designing With Plastic: The Fundamentals (TDM-1), snap-fits; Bayer, Part and Mold Design: Thermoplastics, snap-fit joints",
+      "source_checked": true,
+      "pages": ["67", "86"],
+      "limits": { "strain_abs_pct": 1.8, "strain_pc_pct": 4.0, "strain_pc_abs_pct": 2.5, "strain_pa_dry_pct": 4.0, "strain_pa_gf30_dry_pct": 1.5, "repeated_share": 0.6 },
+      "suggestions": [
+        { "fix": "Make the arm longer: the strain falls with the square of its length.", "trade_off": "More room for the arm, and a weaker hold." },
+        { "fix": "Make the arm thinner at its root.", "trade_off": "Less holding force." },
+        { "fix": "Make the hook overlap smaller.", "trade_off": "The joint comes apart more easily." },
+        { "fix": "Taper the arm, thinner toward the hook, to spread the strain along it.", "trade_off": "A tapered arm is not measured yet; check it by hand from the chart of the source." }
+      ]
+    },
     "MOLD-TEXT": {
       "severity": "note",
       "title": "Text or detail too fine",
