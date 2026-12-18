@@ -3,8 +3,8 @@
 use machinability::Settings;
 use machinability::settings::DEFAULT_TOOL_MIN_RADIUS;
 use machinability_plugin::options::{
-    AS_MACHINE, CUSTOM, FIELDS, NO_LIMIT, dialog_values, event_design, is_panel_event, rate_schema,
-    settings, settings_to_save, verbose,
+    AS_MACHINE, CUSTOM, FIELDS, NO_LIMIT, SPECS_MARK, dialog_values, event_design, is_panel_event,
+    rate_schema, settings, settings_to_save, verbose,
 };
 use serde_json::json;
 
@@ -133,6 +133,45 @@ fn the_machine_picker_gives_the_travel() {
     assert!(settings(&json!({"travel": "no-such-mill"})).is_err());
     let titles = rate_schema().expect("schema")["properties"]["travel"]["oneOf"].clone();
     assert!(titles.as_array().expect("machines").len() > 2);
+}
+
+/// The machines with specs (CamCraftLabs#572) come first in the picker, marked; picking one brings
+/// its manual facts, so the rating checks its limits and cites their pages.
+#[test]
+fn the_picker_lists_the_machines_with_specs_first_and_picks_their_facts() {
+    let schema = rate_schema().expect("schema");
+    let list = schema["properties"]["travel"]["oneOf"]
+        .as_array()
+        .expect("machines")
+        .clone();
+    let first = &list[2];
+    assert_eq!(first["const"], "tormach-770mx");
+    let title = first["title"].as_str().expect("title");
+    assert!(title.starts_with("Tormach 770MX ("), "{title}");
+    assert!(title.ends_with(SPECS_MARK), "{title}");
+    let marked = list
+        .iter()
+        .filter(|m| m["title"].as_str().is_some_and(|t| t.ends_with(SPECS_MARK)))
+        .count();
+    assert_eq!(marked, machinability::specs::all().expect("specs").len());
+    assert!(
+        schema["properties"]["travel"]["description"]
+            .as_str()
+            .is_some_and(|d| d.contains("spindle speed"))
+    );
+
+    let s = settings(&json!({"travel": "tormach-770mx"})).expect("settings");
+    assert_eq!(s.machine.as_deref(), Some("tormach-770mx"));
+    assert_eq!(s.travel, Some([355.6, 190.5, 336.55]));
+    // a machine without specs, a typed travel and no limit keep none
+    for v in [
+        json!({"travel": "tormach-pcnc440"}),
+        json!({"travel": CUSTOM, "travel_x": 300, "travel_y": 200, "travel_z": 250}),
+        json!({"travel": NO_LIMIT}),
+        json!({}),
+    ] {
+        assert_eq!(settings(&v).expect("settings").machine, None, "{v}");
+    }
 }
 
 /// The coolant field takes the shared ids; "as the machine" is the default.
