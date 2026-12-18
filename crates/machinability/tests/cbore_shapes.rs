@@ -185,6 +185,46 @@ fn a_chamfer_at_the_mouth_counts_in_the_depth() {
 }
 
 #[test]
+fn a_wall_split_along_its_axis_is_measured_whole() {
+    let r = 11.25 / 2.0;
+    // the M6 counterbore from z=14 to z=20, its wall in two faces split at z=17
+    let p = [(3.2, 0.0), (3.2, 14.0), (r, 14.0), (r, 17.0), (r, 20.0)];
+    let c = cbore::find(&bore(&p));
+    assert_eq!(c.len(), 1, "{c:?}");
+    assert!((c[0].depth - 6.0).abs() < 1e-9, "{c:?}");
+    assert_eq!(c[0].faces, vec![3, 4, 2]);
+    assert!(findings(&bore(&p)).is_empty());
+    // the same, with a chamfer at the mouth after the split
+    let p = [
+        (3.2, 0.0),
+        (3.2, 14.0),
+        (r, 14.0),
+        (r, 17.0),
+        (r, 19.5),
+        (r + 0.5, 20.0),
+    ];
+    let c = cbore::find(&bore(&p));
+    assert_eq!(c.len(), 1, "{c:?}");
+    assert!((c[0].depth - 6.0).abs() < 1e-9, "{c:?}");
+    assert_eq!(c[0].faces, vec![3, 4, 5, 2]);
+    assert!(findings(&bore(&p)).is_empty());
+    // split at both ends: each end is still its own counterbore
+    let p = [
+        (5.0, 0.0),
+        (5.0, 2.0),
+        (5.0, 5.0),
+        (3.3, 5.0),
+        (3.3, 15.0),
+        (5.0, 15.0),
+        (5.0, 18.0),
+        (5.0, 20.0),
+    ];
+    let c = cbore::find(&bore(&p));
+    assert_eq!(c.len(), 2, "{c:?}");
+    assert!(c.iter().all(|c| (c.depth - 5.0).abs() < 1e-9), "{c:?}");
+}
+
+#[test]
 fn a_spotface_over_a_tapped_hole_is_no_screw_counterbore() {
     let p = [(3.4, 0.0), (3.4, 19.0), (7.5, 19.0), (7.5, 20.0)];
     // untapped, the D6.8 hole is the M6 normal-fit hole

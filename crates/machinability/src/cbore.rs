@@ -184,11 +184,19 @@ fn at_step(brep: &Brep, p: &Face, s: &CylGroup, l: &CylGroup) -> Option<Counterb
     let o = add(s.centre, scale(s.axis, dot(sub(e.mid, s.centre), s.axis)));
     let fr = Frame { o, n: p.normal };
     let next = neighbours(brep, p.id);
-    let walls: Vec<usize> = next
-        .iter()
-        .copied()
-        .filter(|f| l.faces.contains(f) && fr.all(brep, *f, |h, _| h > -TOL))
-        .collect();
+    // the wall: the faces of `l` that meet the step, and the faces of `l` joined to them on
+    // this side of the step (a wall split along its axis is still one wall)
+    let on_wall = |f: usize| l.faces.contains(&f) && fr.all(brep, f, |h, _| h > -TOL);
+    let mut walls: Vec<usize> = next.iter().copied().filter(|f| on_wall(*f)).collect();
+    let mut i = 0;
+    while let Some(w) = walls.get(i).copied() {
+        for f in neighbours(brep, w) {
+            if !walls.contains(&f) && on_wall(f) {
+                walls.push(f);
+            }
+        }
+        i += 1;
+    }
     // the clearance hole behind the step, at once or through a countersink or round
     let hole = |f: usize| s.faces.contains(&f) && fr.all(brep, f, |h, _| h < TOL);
     let lead = |f: usize| {
