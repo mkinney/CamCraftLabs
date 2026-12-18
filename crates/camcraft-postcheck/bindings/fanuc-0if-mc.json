@@ -1,0 +1,22 @@
+{
+  "control": "fanuc-0if-mc",
+  "rules": [
+    {"check": "cycle-words", "codes": ["G73", "G83"], "words": "Q", "severity": "error",
+     "fact": {"subject": "G73", "qualifier": "0i-F Plus", "predicate": "alarm_if", "object": "peck depth Q is missing or zero", "source": "FANUC Series 0i-MODEL F Plus Operation and Maintenance Handbook B-64697EN/01", "page": 412}},
+    {"check": "peck-positive", "codes": ["G73"], "zero_only": true, "severity": "error",
+     "fact": {"subject": "G73", "qualifier": "0i-F Plus", "predicate": "alarm_if", "object": "peck depth Q is missing or zero", "source": "FANUC Series 0i-MODEL F Plus Operation and Maintenance Handbook B-64697EN/01", "page": 412}},
+    {"check": "peck-positive", "codes": ["G83"], "zero_only": true, "severity": "error",
+     "fact": {"subject": "G83", "qualifier": "0i-F Plus", "predicate": "alarm_if", "object": "peck depth Q is missing or zero", "source": "FANUC Series 0i-MODEL F Plus Operation and Maintenance Handbook B-64697EN/01", "page": 412}},
+
+    {"check": "set-before-motion", "item": "plane", "severity": "error",
+     "fact": {"subject": "P3402#1", "qualifier": "0i-F Plus-M series", "predicate": "parameter_controls", "object": "initial G17 or G18 plane at power-on/clear", "source": "FANUC Series 0i-MODEL F Plus Operation and Maintenance Handbook B-64697EN/01", "page": 256}},
+    {"check": "set-before-motion", "item": "distance", "severity": "error",
+     "fact": {"subject": "P3402#3", "qualifier": "0i-F Plus", "predicate": "parameter_controls", "object": "initial G90 or G91 mode at power-on/clear", "source": "FANUC Series 0i-MODEL F Plus Operation and Maintenance Handbook B-64697EN/01", "page": 256}},
+
+    {"check": "feed-set", "severity": "error",
+     "fact": {"subject": "F", "qualifier": "0i-F Plus", "predicate": "alarm_if", "object": "cutting feed rate is zero", "source": "FANUC Series 0i-MODEL F Plus Operation and Maintenance Handbook B-64697EN/01", "page": 410}},
+
+    {"check": "arc-no-size", "severity": "error",
+     "fact": {"subject": "G02", "qualifier": "0i-F Plus", "predicate": "alarm_if", "object": "circular move with neither radius R nor centre offsets I, J or K", "source": "FANUC Series 0i-MODEL F Plus Operation and Maintenance Handbook B-64697EN/01", "page": 411}}
+  ]
+}

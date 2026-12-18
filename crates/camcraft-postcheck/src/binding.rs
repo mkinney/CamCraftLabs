@@ -1,0 +1,273 @@
+//! Per-control binding of the post checks to ncfacts claims: which fact each check cites
+//! and the numbers it uses. Our own format (CamCraftLabs#663); the facts are in the ncfacts data.
+
+use serde::{Deserialize, Serialize};
+
+use crate::Error;
+
+/// The cited claim: the ncfacts key, its object, its source and page. Every field must match one
+/// fact of the control exactly ([`crate::verify`]), so a citation cannot drift from the data.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FactRef {
+    pub subject: String,
+    pub qualifier: String,
+    pub predicate: String,
+    pub object: String,
+    /// Public title of the document.
+    pub source: String,
+    /// `pdf_page` of the fact.
+    pub page: u32,
+}
+
+impl std::fmt::Display for FactRef {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let q = if self.qualifier.is_empty() {
+            String::new()
+        } else {
+            format!(" [{}]", self.qualifier)
+        };
+        write!(
+            f,
+            "{}{} {} \"{}\" ({}, p. {})",
+            self.subject, q, self.predicate, self.object, self.source, self.page
+        )
+    }
+}
+
+/// How a finding of a rule counts.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Severity {
+    /// The control refuses the program, or the program depends on a state that a setting of the
+    /// machine decides. Fails the check.
+    Error,
+    /// The fact is a recommendation, or the check is not exact. Reported, does not fail.
+    Warning,
+}
+
+/// A modal state that a program should set itself before its first motion.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Item {
+    /// G20 / G21.
+    Units,
+    /// G17 / G18 / G19.
+    Plane,
+    /// G90 / G91.
+    Distance,
+    /// G54 to G59.3, G54.1.
+    WorkOffset,
+}
+
+/// Arc end-radius tolerance: a centre-format arc fails when the start and end radii differ by
+/// more than `max`, or by more than `small` and more than `fraction` of the radius. Values per
+/// unit system, as the cited fact gives them.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ArcTolerance {
+    pub max_in: f64,
+    pub max_mm: f64,
+    pub small_in: f64,
+    pub small_mm: f64,
+    pub fraction: f64,
+}
+
+/// One rule: a check kind, its parameters and the fact it cites.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "check", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum Rule {
+    /// At most one code of each listed modal group in one block.
+    ModalGroup {
+        /// The group as the fact names it, e.g. `Group 1 (Motion)`.
+        group: String,
+        codes: Vec<String>,
+        severity: Severity,
+        fact: FactRef,
+    },
+    /// A canned cycle needs these words, given in its block or kept from the same cycle run.
+    CycleWords {
+        codes: Vec<String>,
+        words: String,
+        severity: Severity,
+        fact: FactRef,
+    },
+    /// The peck depth Q of these cycles must be greater than zero (or, with `zero_only`, not
+    /// zero: the control takes the size of Q).
+    PeckPositive {
+        codes: Vec<String>,
+        #[serde(default)]
+        zero_only: bool,
+        severity: Severity,
+        fact: FactRef,
+    },
+    /// In absolute mode the R plane must not be below the cycle depth Z.
+    CycleRBelowZ { severity: Severity, fact: FactRef },
+    /// A cycle block needs at least one axis word.
+    CycleAxisWord { severity: Severity, fact: FactRef },
+    /// No canned cycle while cutter radius compensation is on.
+    CycleUnderComp { severity: Severity, fact: FactRef },
+    /// No canned cycle in inverse-time feed mode (G93).
+    CycleInverseTime { severity: Severity, fact: FactRef },
+    /// Axis words after G80 with no new motion code.
+    AxisAfterCancel { severity: Severity, fact: FactRef },
+    /// The program sets this state before its first motion.
+    SetBeforeMotion {
+        item: Item,
+        severity: Severity,
+        fact: FactRef,
+    },
+    /// M6 with no tool selected by a T word before it or in its block.
+    ToolChangeNoTool { severity: Severity, fact: FactRef },
+    /// M6 while cutter radius compensation is on.
+    ToolChangeUnderComp { severity: Severity, fact: FactRef },
+    /// After M6, the tool length offset is set (G43) before the first feed move.
+    LengthAfterChange { severity: Severity, fact: FactRef },
+    /// These cycles need the spindle turning.
+    SpindleForCycle {
+        codes: Vec<String>,
+        severity: Severity,
+        fact: FactRef,
+    },
+    /// In constant surface speed (G96), no feed move with the spindle stopped.
+    SpindleInCss { severity: Severity, fact: FactRef },
+    /// A feed move (G1, G2, G3, a cycle) needs a feed rate other than zero.
+    FeedSet { severity: Severity, fact: FactRef },
+    /// In G93 every G1, G2, G3 block has its own F.
+    InverseTimeEveryBlock { severity: Severity, fact: FactRef },
+    /// After a switch to G94 a new F comes before the next feed move.
+    NewFeedAfterSwitch { severity: Severity, fact: FactRef },
+    /// Centre-format arc: start and end radius agree within the tolerance.
+    ArcRadius {
+        tolerance: ArcTolerance,
+        severity: Severity,
+        fact: FactRef,
+    },
+    /// Radius-format arc: the end point differs from the start point.
+    ArcRadiusEndpoint { severity: Severity, fact: FactRef },
+    /// An arc gives its size: R or a centre offset.
+    ArcNoSize { severity: Severity, fact: FactRef },
+    /// An arc does not mix R with centre offsets.
+    ArcRadiusAndCentre { severity: Severity, fact: FactRef },
+    /// An arc gives only the centre offsets of its plane.
+    ArcOffPlaneCentre { severity: Severity, fact: FactRef },
+}
+
+impl Rule {
+    /// The cited fact of the rule.
+    pub fn fact(&self) -> &FactRef {
+        self.parts().0
+    }
+
+    /// The severity of a finding of the rule.
+    pub fn severity(&self) -> Severity {
+        self.parts().1
+    }
+
+    fn parts(&self) -> (&FactRef, Severity) {
+        match self {
+            Rule::ModalGroup { fact, severity, .. }
+            | Rule::CycleWords { fact, severity, .. }
+            | Rule::PeckPositive { fact, severity, .. }
+            | Rule::CycleRBelowZ { fact, severity }
+            | Rule::CycleAxisWord { fact, severity }
+            | Rule::CycleUnderComp { fact, severity }
+            | Rule::CycleInverseTime { fact, severity }
+            | Rule::AxisAfterCancel { fact, severity }
+            | Rule::SetBeforeMotion { fact, severity, .. }
+            | Rule::ToolChangeNoTool { fact, severity }
+            | Rule::ToolChangeUnderComp { fact, severity }
+            | Rule::LengthAfterChange { fact, severity }
+            | Rule::SpindleForCycle { fact, severity, .. }
+            | Rule::SpindleInCss { fact, severity }
+            | Rule::FeedSet { fact, severity }
+            | Rule::InverseTimeEveryBlock { fact, severity }
+            | Rule::NewFeedAfterSwitch { fact, severity }
+            | Rule::ArcRadius { fact, severity, .. }
+            | Rule::ArcRadiusEndpoint { fact, severity }
+            | Rule::ArcNoSize { fact, severity }
+            | Rule::ArcRadiusAndCentre { fact, severity }
+            | Rule::ArcOffPlaneCentre { fact, severity } => (fact, *severity),
+        }
+    }
+
+    /// The category of the rule, for the coverage table.
+    pub fn category(&self) -> crate::Category {
+        use crate::Category as C;
+        match self {
+            Rule::ModalGroup { .. } => C::ModalGroups,
+            Rule::CycleWords { .. }
+            | Rule::PeckPositive { .. }
+            | Rule::CycleRBelowZ { .. }
+            | Rule::CycleAxisWord { .. }
+            | Rule::CycleUnderComp { .. }
+            | Rule::CycleInverseTime { .. }
+            | Rule::AxisAfterCancel { .. } => C::CannedCycles,
+            Rule::SetBeforeMotion { .. } => C::SetupState,
+            Rule::ToolChangeNoTool { .. }
+            | Rule::ToolChangeUnderComp { .. }
+            | Rule::LengthAfterChange { .. } => C::ToolChange,
+            Rule::SpindleForCycle { .. } | Rule::SpindleInCss { .. } => C::Spindle,
+            Rule::FeedSet { .. }
+            | Rule::InverseTimeEveryBlock { .. }
+            | Rule::NewFeedAfterSwitch { .. } => C::Feed,
+            Rule::ArcRadius { .. }
+            | Rule::ArcRadiusEndpoint { .. }
+            | Rule::ArcNoSize { .. }
+            | Rule::ArcRadiusAndCentre { .. }
+            | Rule::ArcOffPlaneCentre { .. } => C::Arcs,
+        }
+    }
+}
+
+/// The rules of one control.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Binding {
+    /// ncfacts control id, e.g. `tormach-pathpilot`.
+    pub control: String,
+    /// Arc centre offsets are absolute (G90.1) until the program says otherwise. Most controls
+    /// start incremental (G91.1); the cited fact of an `arc-radius` rule says which.
+    #[serde(default)]
+    pub arc_centre_absolute_at_start: bool,
+    pub rules: Vec<Rule>,
+}
+
+/// The controls with a built-in binding.
+pub const BUILTIN: [&str; 4] = [
+    "tormach-pathpilot",
+    "linuxcnc",
+    "haas-ngc-mill",
+    "fanuc-0if-mc",
+];
+
+impl Binding {
+    /// Reads a binding from JSON text.
+    pub fn from_json(text: &str) -> Result<Self, Error> {
+        serde_json::from_str(text).map_err(|e| Error::Binding(e.to_string()))
+    }
+
+    /// The built-in binding of a control (see [`BUILTIN`]).
+    pub fn builtin(control: &str) -> Result<Self, Error> {
+        let text = match control {
+            "tormach-pathpilot" => include_str!("../bindings/tormach-pathpilot.json"),
+            "linuxcnc" => include_str!("../bindings/linuxcnc.json"),
+            "haas-ngc-mill" => include_str!("../bindings/haas-ngc-mill.json"),
+            "fanuc-0if-mc" => include_str!("../bindings/fanuc-0if-mc.json"),
+            other => {
+                return Err(Error::UnknownControl(format!(
+                    "{other} (built in: {})",
+                    BUILTIN.join(", ")
+                )));
+            }
+        };
+        let b = Self::from_json(text)?;
+        if b.control != control {
+            return Err(Error::Binding(format!(
+                "built-in binding for {control} names control {}",
+                b.control
+            )));
+        }
+        Ok(b)
+    }
+}

@@ -1,0 +1,195 @@
+//! The checks that run at one step of the walk: the first motion (state the program must set),
+//! a tool change, the length offset after it, the feed of a feed move and the spindle at a cut.
+//! Modal behaviour from RS-274/NGC (NIST IR 6556); the rules and their facts from the binding.
+
+use camcraft_nclint::token::{Block, Code};
+
+use crate::binding::{Item, Rule};
+use crate::report::{Category, Cite};
+use crate::run::{Ctx, fmt_num};
+use crate::state::{Effects, g};
+
+impl Ctx<'_> {
+    /// The first motion of the program: the states the program must have set by now.
+    pub(crate) fn first_motion(&mut self, line: usize, machine: bool) {
+        if self.state.motion_seen {
+            return;
+        }
+        self.state.motion_seen = true;
+        let s = self.state.clone();
+        self.with_rules(
+            |r| matches!(r, Rule::SetBeforeMotion { .. }),
+            |cx, r| {
+                let Rule::SetBeforeMotion { item, .. } = r else {
+                    return;
+                };
+                let (set, what) = match item {
+                    Item::Units => (s.units.is_some(), "units (G20/G21)"),
+                    Item::Plane => (s.plane.is_some() || machine, "plane (G17/G18/G19)"),
+                    Item::Distance => (s.absolute.is_some() || machine, "distance mode (G90/G91)"),
+                    Item::WorkOffset => (s.offset_set || machine, "work offset (G54 to G59.3)"),
+                };
+                if !set {
+                    cx.emit(
+                        r,
+                        "set-before-motion",
+                        line,
+                        format!("first motion before the program sets the {what}"),
+                    );
+                }
+            },
+        );
+    }
+
+    pub(crate) fn tool_change(&mut self, b: &Block, comp_before: bool) {
+        self.report.checked.tool_changes += 1;
+        let no_tool = self.state.tool_selected.is_none();
+        self.spindle_reported = false;
+        self.tool_probed = false;
+        self.with_rules(
+            |r| {
+                matches!(
+                    r,
+                    Rule::ToolChangeNoTool { .. } | Rule::ToolChangeUnderComp { .. }
+                )
+            },
+            |cx, r| match r {
+                Rule::ToolChangeNoTool { .. } if no_tool => cx.emit(
+                    r,
+                    "tool-change-no-tool",
+                    b.line,
+                    "M6 with no T word before it or in its block".into(),
+                ),
+                Rule::ToolChangeUnderComp { .. } if comp_before || cx.state.comp => cx.emit(
+                    r,
+                    "tool-change-under-comp",
+                    b.line,
+                    "M6 while cutter radius compensation is on".into(),
+                ),
+                _ => {}
+            },
+        );
+    }
+
+    pub(crate) fn length_after_change(&mut self, line: usize) {
+        if !self.state.length_pending {
+            return;
+        }
+        self.state.length_pending = false;
+        let t = self
+            .state
+            .tool_selected
+            .map_or("?".into(), |t| t.to_string());
+        self.with_rules(
+            |r| matches!(r, Rule::LengthAfterChange { .. }),
+            |cx, r| {
+                cx.emit(
+                    r,
+                    "length-after-change",
+                    line,
+                    format!("feed move after the change to T{t} with no G43 since the change"),
+                )
+            },
+        );
+    }
+
+    pub(crate) fn feed(&mut self, b: &Block, mode: Code, fx: &Effects) {
+        let line = b.line;
+        let arc_or_line = mode == g(10) || mode == g(20) || mode == g(30);
+        if self.state.inverse_time && arc_or_line && !fx.has_f {
+            self.with_rules(
+                |r| matches!(r, Rule::InverseTimeEveryBlock { .. }),
+                |cx, r| {
+                    cx.emit(
+                        r,
+                        "inverse-time-every-block",
+                        line,
+                        "G93 is on and this feed move has no F".into(),
+                    )
+                },
+            );
+        }
+        if self.state.feed_switched {
+            self.state.feed_switched = false;
+            self.with_rules(
+                |r| matches!(r, Rule::NewFeedAfterSwitch { .. }),
+                |cx, r| {
+                    cx.emit(
+                        r,
+                        "new-feed-after-switch",
+                        line,
+                        "feed move after a G93/G94 switch with no new F".into(),
+                    )
+                },
+            );
+        }
+        let missing = self.state.feed.is_none_or(|f| f == 0.0);
+        if missing && !self.feed_reported {
+            self.feed_reported = true;
+            let what = if self.state.feed.is_some() {
+                "F is zero"
+            } else {
+                "no F has been set"
+            };
+            self.with_rules(
+                |r| matches!(r, Rule::FeedSet { .. }),
+                |cx, r| cx.emit(r, "feed-set", line, format!("feed move and {what}")),
+            );
+        }
+    }
+
+    pub(crate) fn spindle(&mut self, b: &Block, mode: Code) {
+        if self.state.spindle_on {
+            return;
+        }
+        let line = b.line;
+        let mut cited = false;
+        self.rules()
+            .filter(|(r, codes)| matches!(r, Rule::SpindleForCycle { .. }) && codes.contains(&mode))
+            .map(|(r, _)| r)
+            .collect::<Vec<_>>()
+            .into_iter()
+            .for_each(|r| {
+                cited = true;
+                self.emit(
+                    r,
+                    "spindle-for-cycle",
+                    line,
+                    format!("G{} with the spindle stopped", fmt_num(mode.1)),
+                );
+            });
+        if self.state.css {
+            cited = true;
+            self.with_rules(
+                |r| matches!(r, Rule::SpindleInCss { .. }),
+                |cx, r| {
+                    cx.emit(
+                        r,
+                        "spindle-in-css",
+                        line,
+                        "feed move in G96 with the spindle stopped".into(),
+                    )
+                },
+            );
+        }
+        // A tool that has probed (G38) since its change is a probe: its feed moves are not cuts.
+        if !cited && !self.spindle_reported && !self.tool_probed {
+            self.spindle_reported = true;
+            let t = self
+                .state
+                .tool_selected
+                .map_or("?".into(), |t| t.to_string());
+            self.emit_other(
+                line,
+                Category::Spindle,
+                "spindle-at-feed",
+                format!("feed move with the spindle stopped (T{t}; first of this tool)"),
+                Cite::Own {
+                    reason: "the control accepts it; a cutting tool fed into stock with the spindle stopped breaks. \
+                             Expected for a probe or a drag tool."
+                        .into(),
+                },
+            );
+        }
+    }
+}
