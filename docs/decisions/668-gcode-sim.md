@@ -7,6 +7,10 @@
 - Writes the machined part as STL and 3MF.
 - Compares the part with an STL model (STEP with the optional `step` feature). The deviation is the signed distance from the top of each column's material to the model surface: negative inside the model (over-cut), positive outside it (material left). The report gives the worst over-cut and the worst material left with the program line that last cut each, a per-line list of the worst lines, pass or fail at `--tol`, and a colour map as PLY and 3MF with a colour on each vertex.
 - Fails the run (an error) on each block that it skips and that can change the cut: macro statements, subprogram calls, probing, a G code that it does not interpret, a malformed word, a repeat on an arc, axis words with no motion mode, and a Z below the stock top at an unknown XY. M72 on LinuxCNC and PathPilot is one too, because it restores units and modes (LinuxCNC doc p.985).
+- Fails the run on two more kinds of block whose path on the machine may not be the simulated one:
+  - X or Y going to a machine position (G28, G30, G53) while Z is known and below the stock top. Centroid's G28 is free of it when Z goes home too, because it raises Z first.
+  - On FANUC and Haas, a length other than 0 without a decimal point (X, Y, Z, R, and I, J, K on an arc).
+- Fails the run when the model reaches out of the stock by more than the tolerance on any side, because only the columns of the stock are compared.
 - Reads a tool comment in the unit that the program sets, also when the comment comes before G20/G21.
 - Gives no unit when none is set: without G20/G21 and without `--units`, the run reports an error and takes mm.
 
@@ -18,6 +22,11 @@ The dialect rules that change what a program cuts are each tied to a page-checke
 | G98 level | higher of start and R (p.976) | start if above R, else R (24R manual p.183) | initial level (0i-F Plus MC p.40) | initial level (p.274) | level before the cycle (p.259) |
 | Cycle repeat word | L (p.966) | L (no fact in ncfacts yet) | K (0i-F Plus MC p.48) | L (no fact in ncfacts yet) | L (p.412); K on G83 is a peck depth |
 | Arc radius check | error above 0.5 mm, or above 0.005 mm and 0.1 % of r (p.934) | error above 0.002 mm (24R manual p.173) | parameter, not in our facts: no check | no check | no check |
+| Number without a decimal point | whole unit | whole unit | parameter 3401 bit 0: mm or the least input increment (0i-F Plus handbook B-64697EN/01 p.256) | whole unit (no fact in ncfacts yet) | X, Y, Z in 0.001 mm or 0.0001 inch (Programming Workbook 2015 p.34) |
+| G28 for all axes | together | together | together | Z up first (p.246) | together (p.371) |
+| X in a G4 block | a move | a move | the dwell time (0i-D, `fanuc-0id` G04) | the dwell time (`centroid-cnc12` G04) | taken as a move (the facts name only P) |
+
+Where the table says "together" for G28 without a page, it is the careful reading, not a cited fact. Haas I, J, K and R without a decimal point are taken like X, Y and Z; no fact confirms that yet.
 
 With `--facts`, a G or M code that the control's ncfacts file does not name is a warning.
 
@@ -34,6 +43,8 @@ Two conventions too: the tool is taken to be above the stock at the start and af
 - *Own dexel, not CamCraft's.* CamCraft's `crates/gcode` and `crates/sim` are Apache-2.0, the same licence as Labs, so copying would be allowed with provenance. But `camcraft-sim` is about 50,000 lines tied to `camcraft-cl`, `camcraft-geometry` and `camcraft-tools`, and level 1 needs a small part of it. An independent implementation is also worth more as a cross-check of CamCraft's own verify than a copy of it.
 - *Z-dexel.* A 3-axis program with a vertical tool leaves a height field, so one column per cell is exact for it. The sweep is exact for flat tools and level moves. For ball, bull and cone tools on a sloped move, the lowest point of the tool over a column is a convex function along the move, found by golden-section search.
 - *Deviation at the column tops.* A column whose centre was cut wrongly has its top within half a cell of the true wall, so walls are measured to half a cell and floors exactly. The vertical ray through the model gives inside or outside, and an XY bucket grid gives the nearest surface. Synthetic tests check a 0.5 mm gouge (found to 1e-6 mm, on its line) and a wall 0.25 mm off (found to within 0.05 mm).
+- *Model material gone above the top.* The top alone is not enough: a slot through almost the whole block has its floor near the underside, and a cut that removes an upper slab can end exactly on a lower one. So each vertical piece of the model above the top is measured too, at its middle. Beside a correct wall the middle is as near to the wall as the top is, so a correct part gets no new over-cut. A whole layer of the model that is gone counts with its thickness, because its middle is only half of that from the surface.
+- *An error, not a scaled value, for a missing decimal point.* On FANUC the unit depends on a parameter that the program does not show. On Haas the value could be scaled, but such a program is wrong in practice, and the fix (write the point) is the same for both.
 - *Pass or fail.* Material left where the program never cut fails the run. It can be raw stock for another setup, but a missing operation looks the same, so the caller must say so: `--other-setup` names a rectangle in X and Y, and the report lists it with the number of columns it excused. The rectangle excuses only columns that this program never cut. (The first version ignored all uncut stock; the review of PR #670 showed that an empty program then passed.)
 - *Errors, not warnings, for skipped blocks.* A warning does not change `pass`, so a skipped plunge could pass. An "incomplete" state beside pass and fail would be a third result for each caller to handle, for the same exit status.
 
