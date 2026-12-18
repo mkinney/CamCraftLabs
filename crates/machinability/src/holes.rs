@@ -45,6 +45,14 @@ struct Ends {
     slanted: Option<(usize, f64)>,
 }
 
+/// True when the hole has a floor: a flat bottom the size of its disc, or a drill-point cone
+/// that meets only the hole (CamCraftLabs#610: the mold core-pin check tells a blind core from
+/// one held at both ends). A hole whose floor is part of a larger face reads as not blind.
+pub fn is_blind(brep: &Brep, g: &CylGroup) -> bool {
+    let e = ends(brep, g);
+    e.flat_bottom || e.cone_bottom
+}
+
 fn ends(brep: &Brep, g: &CylGroup) -> Ends {
     let mut out = Ends::default();
     let disc = std::f64::consts::PI * g.radius * g.radius;
