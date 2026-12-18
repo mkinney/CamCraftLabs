@@ -25,9 +25,10 @@ static ENV: Mutex<()> = Mutex::new(());
 /// `edge_round` (CamCraftLabs#291) left this list when make.sh made its output from the script.
 /// `edge_chamfer` (CamCraftLabs#425) was made with make_parts_plain3.py the same way.
 /// `odd_draft_rib` (CamCraftLabs#426) was made with make_parts_plain5.py by a job that could not
-/// run SolidCraft.
-const AWAITING_OUTPUT: [&str; 6] = [
+/// run SolidCraft, and `cross_holes` (CamCraftLabs#636) with make_parts_plain7.py the same way.
+const AWAITING_OUTPUT: [&str; 7] = [
     "compound_angle",
+    "cross_holes",
     "edge_chamfer",
     "no_clamp",
     "odd_draft_rib",
