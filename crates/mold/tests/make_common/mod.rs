@@ -2,6 +2,8 @@
 //! cases are in tools/mold-make/make.sh, which makes their SolidCraft output.
 #![allow(dead_code)]
 
+pub mod solid;
+
 use machinability::brep::Brep;
 use machinability::reader;
 use mold::make::{Made, MakeSettings, make};
@@ -34,6 +36,13 @@ pub fn part(name: &str) -> Brep {
 /// The epoxy tools (CamCraftLabs#236): name, test part, machine, plastic, epoxy.
 pub const EPOXY_CASES: [(&str, &str, &str, &str, &str); 1] =
     [("epoxy-clean", "clean", "morgan-g100t", "pp", "sika-ec415")];
+
+/// The three-plate molds of a pin gate (CamCraftLabs#608): name, test part, machine, material,
+/// cavities.
+pub const PIN_CASES: [(&str, &str, &str, &str, u32); 2] = [
+    ("pin-clean", "clean", "morgan-g100t", "pp", 1),
+    ("pin-draft-2", "draft", "tormach", "abs", 2),
+];
 
 /// The silicone molds (CamCraftLabs#236): name, test part, process, material, silicone.
 pub const SILICONE_CASES: [(&str, &str, &str, &str, &str); 1] = [(
@@ -97,6 +106,17 @@ pub fn made_epoxy(part_name: &str, machine: &str, plastic: &str, epoxy: &str) ->
     .unwrap_or_else(|e| panic!("{part_name} in {epoxy}: {e}"))
 }
 
+/// The three-plate mold of a test part, made as make.sh makes it.
+pub fn made_pin(part_name: &str, machine: &str, material: &str, cavities: u32) -> Made {
+    let s = MakeSettings {
+        gate: mold::make_gate::GateKind::Pin,
+        cavities,
+        ..settings(part_name, machine, material, false)
+    };
+    make(&format!("{part_name}.brep.json"), &part(part_name), &s)
+        .unwrap_or_else(|e| panic!("{part_name} with a pin gate on {machine}: {e}"))
+}
+
 /// The settings of a silicone mold.
 pub fn silicone_settings(part: &str, process: &str, material: &str, sil: &str) -> MakeSettings {
     MakeSettings {
@@ -127,6 +147,10 @@ pub struct Mold<'a> {
     pub lo: [f64; 3],
     pub hi: [f64; 3],
     pub parting: f64,
+    /// The runner plane of a three-plate mold.
+    pub runner_plane: Option<f64>,
+    /// The move of each cavity from the part's own place.
+    pub offsets: Vec<[f64; 3]>,
 }
 
 impl<'a> From<&'a mold::make::Plan> for Mold<'a> {
@@ -136,6 +160,11 @@ impl<'a> From<&'a mold::make::Plan> for Mold<'a> {
             lo: p.block_min,
             hi: p.block_max,
             parting: p.parting,
+            runner_plane: p.three_plate.as_ref().map(|t| t.runner_plane),
+            offsets: p
+                .layout
+                .as_ref()
+                .map_or(vec![[0.0; 3]], |l| l.offsets.clone()),
         }
     }
 }
@@ -147,6 +176,8 @@ impl<'a> From<&'a mold::silicone::SiliconePlan> for Mold<'a> {
             lo: p.block_min,
             hi: p.block_max,
             parting: p.parting,
+            runner_plane: None,
+            offsets: vec![[0.0; 3]],
         }
     }
 }
