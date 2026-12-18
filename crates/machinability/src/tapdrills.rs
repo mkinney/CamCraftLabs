@@ -40,6 +40,12 @@ const METRIC: [(f64, f64); 30] = [
     (24.0, 2.0),
 ];
 
+/// Tap drills besides D−P that name a thread: (major diameter, pitch, drill), mm. M8 x 1.25 and
+/// M12 x 1.75 are the rows of the table in CamCraftLabs#611 (6.7 and 10.2); 6.8 for M8 x 1.25 was
+/// in the first version of this module. Add a row only with a source for the size.
+const CHART_ALTERNATES: [(f64, f64, f64); 3] =
+    [(8.0, 1.25, 6.7), (8.0, 1.25, 6.8), (12.0, 1.75, 10.2)];
+
 /// Number drills No. 1 to No. 80, inch: `NUMBER[n - 1]` is No. n.
 const NUMBER: [f64; 80] = [
     0.2280, 0.2210, 0.2130, 0.2090, 0.2055, 0.2040, 0.2010, 0.1990, 0.1960, 0.1935, //
@@ -117,10 +123,21 @@ pub fn is_standard(d: f64) -> bool {
 
 /// The thread that a hole of `d` (mm) is the tap drill for, as "M5 x 0.8" or "1/4-20"; the
 /// metric series first, then the inch series.
+///
+/// A thread is named only for its own tap drill: the major diameter minus the pitch, or one of the
+/// sizes in [`CHART_ALTERNATES`]. A drill that is only a rounded D−P is a common size but it is
+/// not a tap drill: M1.6 x 0.35 needs at least 1.221 mm (OSG) and M2.5 x 0.45 needs 2.013 to
+/// 2.138 mm (Guhring), so 1.2 and 2.0 mm name no thread.
 pub fn thread_for(d: f64) -> Option<String> {
+    let is_tap_drill = |m: f64, p: f64| {
+        (d - (m - p)).abs() < SAME
+            || CHART_ALTERNATES
+                .iter()
+                .any(|&(am, ap, x)| am == m && ap == p && (d - x).abs() < SAME)
+    };
     let metric = METRIC
         .iter()
-        .find(|&&(m, p)| metric_drills(m, p).iter().any(|x| (d - x).abs() < SAME))
+        .find(|&&(m, p)| is_tap_drill(m, p))
         .map(|&(m, p)| metric_name(m, p));
     metric.or_else(|| {
         INCH_TAP

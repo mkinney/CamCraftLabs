@@ -60,6 +60,19 @@ fn the_metric_tap_drill_is_the_major_diameter_minus_the_pitch() {
 }
 
 #[test]
+fn a_rounded_down_drill_is_not_a_tap_drill() {
+    // OSG: M1.6 x 0.35 needs >= 1.221 mm. Guhring: M2.5 x 0.45 needs 2.013 to 2.138 mm.
+    for d in [1.2, 2.0] {
+        assert!(is_common_size(d), "D{d} stays a common drill");
+    }
+    // 1.2 mm is within 0.02 mm of 3/64 in, the #0-80 tap drill: that thread is right.
+    assert_eq!(thread_for(1.2).as_deref(), Some("#0-80"));
+    assert_eq!(thread_for(2.0), None);
+    assert_eq!(thread_for(1.25).as_deref(), Some("M1.6 x 0.35"));
+    assert_eq!(thread_for(2.05).as_deref(), Some("M2.5 x 0.45"));
+}
+
+#[test]
 fn the_nearest_drill_can_be_a_tap_drill() {
     // Below D3.35 the nearest drill is now 3.3 (M4 tap drill), above it No. 29 (3.454).
     let (lo, hi) = common_sizes(3.35);
