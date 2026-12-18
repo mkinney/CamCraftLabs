@@ -28,6 +28,8 @@
     "batesville": { "kind": "datasheet", "cite": "Batesville Products, Design Guide for Aluminum Permanent Mold Casting (2024)" },
     "doe": { "kind": "book", "cite": "Schwam et al., Gating of Permanent Molds for Aluminum Castings (US Department of Energy and Case Western Reserve University, 2004)" },
     "fictiv": { "kind": "datasheet", "cite": "Fictiv, Injection Molding Design Guide (2021)" },
+    "bayer": { "kind": "datasheet", "cite": "Bayer MaterialScience, Part and Mold Design: Thermoplastics (design guide)" },
+    "ticona": { "kind": "datasheet", "cite": "Ticona, Designing With Plastic: The Fundamentals (TDM-1)" },
     "nyrstar": { "kind": "datasheet", "cite": "Nyrstar, Zamak technical data sheet (2020)" },
     "trotter": { "kind": "datasheet", "cite": "Nathan Trotter, ZA-12 technical data sheet" },
     "sika-ec415": { "kind": "datasheet", "cite": "Sika, Biresin EC-415 technical data sheet (2022)" },
@@ -192,14 +194,14 @@
     },
     "MOLD-CORNER": {
       "severity": "costly",
-      "limits": { "inside_ratio": 0.5, "inside_min_mm": 0.8 },
-      "title": "Sharp inside corner",
-      "why": "A sharp inside corner starts cracks and blocks the flow.",
-      "numbers": "Inside radius about half the wall (stress factor about 1.5 at R/T 0.5), at least 0.031 in (0.8 mm, Campo); outside radius = inside radius + wall (Rosato, Fictiv).",
+      "limits": { "inside_ratio": 0.5, "inside_min_mm": 0.8, "outside_section_ratio": 1.25 },
+      "title": "Corner radius",
+      "why": "A sharp inside corner starts cracks and blocks the flow. An outside corner that is square, or rounded less than the inside radius plus the wall, leaves a thick lump at the corner that cools last, sinks and pulls the walls in.",
+      "numbers": "Inside radius about half the wall (stress factor about 1.5 at R/T 0.5), at least 0.031 in (0.8 mm, Campo); outside radius = inside radius + wall, so the wall keeps its thickness round the corner (Rosato, Fictiv, Bayer, Ticona). The part check reports an outside corner whose section across the corner is over 1.25 x the wall: the 1.25 is our own choice, the cited pages give no limit.",
       "processes": ["injection", "gravity-permanent", "gravity-sand", "gravity-plaster", "zamak-gravity", "resin-silicone", "resin-epoxy"],
-      "source": "Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006), internal radius and stress concentration; Rosato and Rosato, Injection Molding Handbook (3rd ed., 2000), inside and outside corner radii; Fictiv, Injection Molding Design Guide (2021), corners",
+      "source": "Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006), internal radius and stress concentration; Rosato and Rosato, Injection Molding Handbook (3rd ed., 2000), inside and outside corner radii; Fictiv, Injection Molding Design Guide (2021), corners; Bayer MaterialScience, Part and Mold Design: Thermoplastics (design guide), outside radius from inside radius and wall; Ticona, Designing With Plastic: The Fundamentals (TDM-1), uniform wall at corners",
       "source_checked": true,
-      "pages": ["222", "727", "12"],
+      "pages": ["222", "727", "12", "21", "64"],
       "suggestions": [
         { "fix": "Round the inside corner to about half the wall and the outside corner to that plus the wall.", "trade_off": "A mating part may need a matching chamfer." }
       ]

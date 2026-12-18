@@ -27,6 +27,7 @@ pub mod cast_make;
 pub mod cast_notes;
 pub mod cast_part;
 pub mod check;
+pub mod corner_out;
 pub mod corners;
 pub mod data;
 pub mod draft;
