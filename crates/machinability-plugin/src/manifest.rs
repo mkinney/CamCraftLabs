@@ -70,7 +70,7 @@ pub const ENTRIES: [(&str, &str, &str); 22] = [
     (
         "rate",
         "Rate this design",
-        "Rates how easy the open design is to mill on a 3-axis mill and shows the score, the setups and the findings in the Machinability panel.",
+        "Rates how easy the open design is to mill on a 3-axis mill and shows the score, the setups and the findings in the Rating results panel.",
     ),
     (
         "show",
