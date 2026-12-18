@@ -1,0 +1,302 @@
+# provenance: shop-term glossary (CamCraftLabs#593), first termbase pass for pt. Native terms only, from IATE (EU) and TERMIUM Plus (Government of Canada) entries reviewed for the shop sense; no definitions or contexts copied. Empty cells need a book source.
+rank	term	meaning	language	native_term	source	confidence	note
+1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	pt			needs book source	no termbase entry in the shop sense
+2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	pt			needs book source	no termbase entry in the shop sense
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	pt			needs book source	no termbase entry in the shop sense
+4	stock	the raw block, bar or plate that the part is cut from	pt	matéria-prima	IATE 1629528	low	
+5	body	one solid or surface object in a design (also the body of a tool holder)	pt			needs book source	no termbase entry in the shop sense
+6	post	the post-processor: turns toolpaths into G-code for one machine and control	pt			needs book source	no termbase entry in the shop sense
+7	sheet	one page of an engineering drawing, or sheet metal stock	pt			needs book source	no termbase entry in the shop sense
+8	pass	one trip of the tool over the area at one depth or offset (also: to pass through)	pt			needs book source	no termbase entry in the shop sense
+9	fixture	custom device that locates and clamps the work	pt	dispositivo de fixação da peça	IATE 1629148	medium	
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	pt			needs book source	no termbase entry in the shop sense
+11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	pt			needs book source	accepted entry has no term in this language
+12	link	CAM: non-cutting connection move between passes (also UI: hyperlink, file link)	pt			needs book source	no termbase entry in the shop sense
+13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	pt			needs book source	accepted entry has no term in this language
+14	tab	CAM: small bridge of material left so a cut part stays attached (also UI: a page tab)	pt			needs book source	no termbase entry in the shop sense
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	pt			needs book source	accepted entry has no term in this language
+16	feed	the speed at which the tool moves through the material while cutting	pt	avanço	IATE 1623514	high	
+17	chain	connected sequence of edges or curves picked as one path	pt			needs book source	no termbase entry in the shop sense
+18	insert	tooling: replaceable carbide cutting tip; also insert a component or point	pt	pastilha	IATE 1627586	high	also: pastilha amovível (IATE 1627587, high)
+19	joint	relation that places components and allows motion between them; also a weld joint	pt	articulação	IATE 1628710	medium	
+20	round	convex fillet on an outside edge; also round (circular) as an adjective	pt			needs book source	no termbase entry in the shop sense
+21	control	the CNC control unit of the machine (also UI: a control widget)	pt			needs book source	no termbase entry in the shop sense
+22	orbit	view: turn the camera around the model; EDM: sideways orbiting of the electrode	pt			needs book source	accepted entry has no term in this language
+23	reach	usable length of a necked tool; also how far a tool or axis can get	pt			needs book source	no termbase entry in the shop sense
+24	floor	flat bottom of a pocket or step	pt			needs book source	no termbase entry in the shop sense
+25	jaw	gripping part of a vise or chuck	pt			needs book source	accepted entry has no term in this language
+26	clearance	safe height or gap for rapid moves above the work and clamps	pt			needs book source	no termbase entry in the shop sense
+27	bar	turning: long round or hex stock fed through a lathe (also UI: toolbar)	pt	barra	IATE 1626172	medium	
+28	wire	the thin electrode wire of a wire EDM machine	pt	fio	IATE 1211429	high	
+29	block	one line of an NC program; also a jaw block, title block or solid block	pt			needs book source	no termbase entry in the shop sense
+30	construction	helper geometry not used to build the part (construction line, plane, axis)	pt			needs book source	no termbase entry in the shop sense
+31	pitch	distance between neighbouring thread crests or teeth	pt	passo	IATE 1136355	high	
+32	table	machine table the work is mounted on (also a data table or plasma table)	pt	mesa da máquina	IATE 1627345	high	
+33	nose	tip of a turning insert or of a ball/bull cutter	pt			needs book source	no termbase entry in the shop sense
+34	condition	EDM: stored set of generator settings for a cut (also: a rule condition)	pt			needs book source	no termbase entry in the shop sense
+35	draft	small taper given to walls so a moulded or cast part releases from the mould	pt	conicidade	IATE 1426819	high	also: ângulo de desmoldagem (IATE 1397709, high)
+36	lead	lead-in or lead-out move; in threading, axial advance per revolution	pt			needs book source	no termbase entry in the shop sense
+37	work offset	stored zero point of the work on the machine (G54 and others)	pt			needs book source	no termbase entry in the shop sense
+38	turning	lathe work, where the part spins and a fixed tool cuts it	pt	operação de tornear	IATE 1212011	medium	
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	pt	diâmetro	IATE 807047	medium	
+40	tabs	CAM: small bridges left to hold cut-out parts in place (also UI: page tabs)	pt			needs book source	no termbase entry in the shop sense
+41	index	to rotate the work to a fixed angle	pt			needs book source	no termbase entry in the shop sense
+42	rest	material left by an earlier tool (as in rest machining)	pt			needs book source	no termbase entry in the shop sense
+43	travel	how far an axis can move	pt			needs book source	no termbase entry in the shop sense
+44	pocket	closed recess cut down into a face; also the operation that clears it	pt			needs book source	no termbase entry in the shop sense
+45	roll	rolling the tool around a corner; also roll rotation of the view or a ball	pt			needs book source	no termbase entry in the shop sense
+46	spline	smooth curve through control points; also a toothed shaft	pt			needs book source	accepted entry has no term in this language
+47	taper	conical shape or spindle/holder cone; in wire EDM, the tilt of the wire	pt	conicidade	IATE 1629251	medium	also: furo cónico (IATE 1629257, medium)
+48	rapid	fastest non-cutting move (G0)	pt			needs book source	no termbase entry in the shop sense
+49	flute	helical groove on a cutter that forms a cutting edge and carries chips out	pt	canelado	IATE 1627235	high	also: sulco das aparas (IATE 1627910, high)
+50	square	at 90 degrees; to make square	pt			needs book source	no termbase entry in the shop sense
+51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	pt			needs book source	accepted entry has no term in this language
+52	home	machine reference position	pt	posição inicial	IATE 1613978	low	
+53	mate	constraint between two parts in an assembly	pt			needs book source	no termbase entry in the shop sense
+54	burn	in EDM, one spark erosion operation; in plasma, the cutting arc	pt			needs book source	no termbase entry in the shop sense
+55	flank	side surface of a cutting edge or tooth	pt			needs book source	accepted entry has no term in this language
+56	rough	the roughing (bulk removal) stage or operation	pt			needs book source	no termbase entry in the shop sense
+57	shell	feature that hollows a solid, leaving walls of a set thickness	pt			needs book source	no termbase entry in the shop sense
+58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	pt	rebordo	IATE 1697055	high	
+59	jaws	the gripping parts of a vise or chuck	pt			needs book source	accepted entry has no term in this language
+60	chip	piece of material removed by the cutting edge	pt	apara	IATE 1629490	medium	
+61	blank	pre-cut piece of stock ready for machining	pt			needs book source	no termbase entry in the shop sense
+62	air	tool moving at feed in empty space	pt			needs book source	no termbase entry in the shop sense
+63	cusp	ridge height left between passes	pt			needs book source	no termbase entry in the shop sense
+64	true	running without wobble; to make concentric	pt			needs book source	no termbase entry in the shop sense
+65	facing	cutting a flat surface across the end or top of the work	pt			needs book source	no termbase entry in the shop sense
+66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	pt			needs book source	accepted entry has no term in this language
+67	ramp	sloped entry move that lets the tool reach depth gradually	pt			needs book source	no termbase entry in the shop sense
+68	datum	reference feature or point that dimensions are measured from	pt	linha de referência	IATE 1416590	medium	
+69	gauge	measuring tool or fixed size check	pt	calibrador	IATE 1215539	high	
+70	land	narrow flat behind a cutting edge	pt			needs book source	no termbase entry in the shop sense
+71	lead-in	approach move that brings the tool onto the cut smoothly	pt			needs book source	no termbase entry in the shop sense
+72	tap	tool that cuts an internal thread in a drilled hole	pt			needs book source	no termbase entry in the shop sense
+73	allowance	material left on a surface for a later operation	pt			needs book source	accepted entry has no term in this language
+74	finishing	final cutting to size with a light cut	pt	acabamento	IATE 1598113	high	
+75	scallop	ridge left between neighbouring ball-end passes	pt			needs book source	no termbase entry in the shop sense
+76	chuck	rotating jawed clamp on a lathe spindle (or drill) that grips the work or tool	pt	bucha de aperto	IATE 1629196	medium	
+77	nest	arrange parts on a sheet to save material	pt			needs book source	no termbase entry in the shop sense
+78	pierce	burning the first hole through sheet before a plasma/laser cut starts	pt			needs book source	no termbase entry in the shop sense
+79	relief	clearance behind a cutting edge; also a recess	pt			needs book source	accepted entry has no term in this language
+80	stepover	sideways distance between neighbouring passes	pt			needs book source	no termbase entry in the shop sense
+81	chip load	material thickness removed by each tooth per revolution	pt			needs book source	no termbase entry in the shop sense
+82	wear	small correction entered on the control for tool wear	pt	desgaste	IATE 1420781	high	
+83	part	one finished piece, modelled or machined	pt			needs book source	no termbase entry in the shop sense
+84	frame member	one structural profile in a weldment frame	pt			needs book source	no termbase entry in the shop sense
+85	infeed	how the tool steps into a thread or groove pass by pass	pt			needs book source	accepted entry has no term in this language
+86	view	one projection of the part on a drawing	pt			needs book source	accepted entry has no term in this language
+87	envelope	working volume of the machine	pt			needs book source	no termbase entry in the shop sense
+88	sketch	2D drawing on a plane that features are built from	pt			needs book source	accepted entry has no term in this language
+89	axis	straight reference line, or a machine axis	pt	eixo	IATE 1756206	high	
+90	operation	one machining step with one tool and one strategy	pt			needs book source	no termbase entry in the shop sense
+91	cavity	mould half or recess that forms the part shape	pt			needs book source	accepted entry has no term in this language
+92	skim	light finishing pass in wire EDM	pt			needs book source	no termbase entry in the shop sense
+93	profile	outline of a part or the operation that cuts along that outline	pt			needs book source	no termbase entry in the shop sense
+94	cut	one cutting action or the material removed by it	pt	corte	IATE 1629481	medium	
+95	gouge	the tool cutting into the part where it should not	pt			needs book source	no termbase entry in the shop sense
+96	lead-out	exit move that takes the tool off the cut smoothly	pt			needs book source	no termbase entry in the shop sense
+97	neck	reduced diameter behind the cutting part of a tool	pt			needs book source	no termbase entry in the shop sense
+98	plane	flat infinite reference surface	pt			needs book source	accepted entry has no term in this language
+99	surface	zero-thickness face geometry	pt			needs book source	accepted entry has no term in this language
+100	dwell	pause of the tool at a position (G4)	pt	temporização	IATE 1756191	high	
+101	rapids	rapid (G0) positioning moves	pt			needs book source	no termbase entry in the shop sense
+102	skin	thin layer left on a floor or wall	pt			needs book source	no termbase entry in the shop sense
+103	stepdown	depth cut in one pass (axial depth per layer)	pt			needs book source	no termbase entry in the shop sense
+104	stick-out	length the tool projects from the holder	pt			needs book source	no termbase entry in the shop sense
+105	path	the toolpath of an operation	pt			needs book source	no termbase entry in the shop sense
+106	origin	zero point of a coordinate system	pt	origem	IATE 1425865	medium	
+107	balloon	circled item number pointing to a part	pt			needs book source	accepted entry has no term in this language
+108	flush	flow of dielectric fluid through the cut	pt			needs book source	no termbase entry in the shop sense
+109	flutes	number of cutting edges (helical grooves) of a cutter	pt			needs book source	no termbase entry in the shop sense
+110	rib	thin wall added to stiffen a part	pt	nervura	IATE 1629088	medium	
+111	spring pass	repeat finishing pass at the same depth to remove deflection	pt			needs book source	no termbase entry in the shop sense
+112	start hole	pre-drilled hole the wire is threaded through	pt			needs book source	no termbase entry in the shop sense
+113	undercut	region a tool cannot reach from straight above; also a relief groove	pt	contradesmolde	IATE 1397836	high	
+114	material	workpiece material (steel, aluminium)	pt	matéria-prima	IATE 1629528	medium	also: material (IATE 127610, medium)
+115	feature	one modelling step (extrude, hole, fillet)	pt			needs book source	no termbase entry in the shop sense
+116	component	one part or subassembly placed in an assembly	pt	componente	IATE 1628630	medium	
+117	through	going all the way through the part	pt			needs book source	no termbase entry in the shop sense
+118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	pt			needs book source	no termbase entry in the shop sense
+119	program	the NC program the machine runs	pt	programa	IATE 1757054	medium	
+120	collet	slotted sleeve that grips a tool or bar when tightened	pt	pinça	IATE 1629200	medium	
+121	flat pattern	unfolded flat shape of a sheet metal part	pt			needs book source	no termbase entry in the shop sense
+122	island	raised area inside a pocket that must not be cut	pt			needs book source	accepted entry has no term in this language
+123	loft	solid blending through several profiles	pt			needs book source	no termbase entry in the shop sense
+124	parting	cutting off the part from the bar on a lathe	pt			needs book source	accepted entry has no term in this language
+125	roughing	fast bulk removal of material, leaving some for finishing	pt			needs book source	accepted entry has no term in this language
+126	title block	box on a drawing with part name, scale, author	pt			needs book source	accepted entry has no term in this language
+127	trunnion	tilting rotary table supported on both sides	pt			needs book source	no termbase entry in the shop sense
+128	waterline	toolpath of constant-Z contours around a 3D shape	pt			needs book source	no termbase entry in the shop sense
+129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	pt	fuso	IATE 1628672	medium	
+130	wall	side surface of a part, pocket or boss	pt	parede	IATE 1629086	medium	
+131	plate	flat stock or a flat part	pt			needs book source	no termbase entry in the shop sense
+132	slot	narrow straight or curved groove as wide as (or a little wider than) the tool	pt			needs book source	accepted entry has no term in this language
+133	boundary	limit curve that restricts where a toolpath cuts	pt			needs book source	no termbase entry in the shop sense
+134	bull nose	end mill with flat bottom and radiused corners	pt			needs book source	no termbase entry in the shop sense
+135	climb	climb (down) milling direction	pt			needs book source	no termbase entry in the shop sense
+136	gauge length	tool length measured from the spindle gauge line	pt			needs book source	no termbase entry in the shop sense
+137	rack	straight toothed bar meshing with a pinion	pt	cremalheira	IATE 1136406	high	
+138	dimension	measured size shown on a drawing	pt			needs book source	accepted entry has no term in this language
+139	section	cut through a part shown on a drawing	pt			needs book source	no termbase entry in the shop sense
+140	thread	helical ridge of a screw or the cut that makes it	pt	rosca	IATE 1628893	medium	
+141	outline	outer boundary curve of a shape	pt			needs book source	no termbase entry in the shop sense
+142	boring	enlarging a hole with a single-point tool	pt	torneamento interior	IATE 1627085	high	
+143	containment	boundary that keeps the toolpath inside a region	pt			needs book source	no termbase entry in the shop sense
+144	core	mould half forming the inside shape	pt			needs book source	no termbase entry in the shop sense
+145	hatch	pattern of lines filling a cut area	pt			needs book source	accepted entry has no term in this language
+146	optional stop	program stop active only when switched on (M1)	pt	paragem opcional	IATE 1756200	high	
+147	parallels	precision ground bars that raise the work in a vise	pt			needs book source	accepted entry has no term in this language
+148	rest machining	cutting only the material that the previous larger tool could not reach	pt			needs book source	no termbase entry in the shop sense
+149	setup sheet	printed sheet telling the operator how to set the job	pt			needs book source	no termbase entry in the shop sense
+150	spark gap	gap between electrode and work during EDM	pt			needs book source	no termbase entry in the shop sense
+151	solid	closed volume body	pt			needs book source	no termbase entry in the shop sense
+152	contour	operation that follows a profile wall with the tool side	pt			needs book source	accepted entry has no term in this language
+153	mesh	surface made of triangles (STL)	pt			needs book source	no termbase entry in the shop sense
+154	entry	how the tool enters the material	pt			needs book source	no termbase entry in the shop sense
+155	mill	milling machine, or to cut with a rotating cutter	pt			needs book source	no termbase entry in the shop sense
+156	pattern	copies of a feature placed in a row or circle	pt			needs book source	no termbase entry in the shop sense
+157	vise	machine vise: two jaws that clamp the work on the table	pt			needs book source	accepted entry has no term in this language
+158	chamfer	small angled cut that replaces a sharp edge	pt			needs book source	accepted entry has no term in this language
+159	weld	joint made by fusing metal, or weldment features	pt	soldadura	IATE 1432413	high	
+160	drill	tool, or operation, that makes a round hole by plunging along its axis	pt	broca	IATE 1211975	high	
+161	tangent	touching smoothly without a corner	pt			needs book source	no termbase entry in the shop sense
+162	spoilboard	sacrificial board on a router table that the tool may cut into	pt			needs book source	no termbase entry in the shop sense
+163	WCS	work coordinate system: the part zero used by the program	pt			needs book source	no termbase entry in the shop sense
+164	zero	reference point the program measures from	pt			needs book source	no termbase entry in the shop sense
+165	tilt	tilting a rotary axis or the tool	pt			needs book source	no termbase entry in the shop sense
+166	radial	across the cutter axis (radial depth, stepover)	pt			needs book source	no termbase entry in the shop sense
+167	limits	maximum travel of the machine axes	pt			needs book source	no termbase entry in the shop sense
+168	bend	curved fold in sheet metal	pt			needs book source	no termbase entry in the shop sense
+169	toolpath	the computed path the tool centre or tip follows	pt			needs book source	accepted entry has no term in this language
+170	job	a set of setups and operations for one part	pt			needs book source	no termbase entry in the shop sense
+171	rotary	rotary axis or table that turns the work	pt			needs book source	no termbase entry in the shop sense
+172	assembly	design made of several placed parts	pt			needs book source	no termbase entry in the shop sense
+173	op	short for operation	pt			needs book source	no termbase entry in the shop sense
+174	exit	how the tool leaves the material	pt			needs book source	no termbase entry in the shop sense
+175	scale	ratio of drawing size to real size	pt			needs book source	accepted entry has no term in this language
+176	machine file	file describing the machine kinematics and limits	pt			needs book source	no termbase entry in the shop sense
+177	plunge	straight axial move of the tool into the material	pt			needs book source	no termbase entry in the shop sense
+178	constraint	rule that fixes a sketch relation (parallel, tangent, equal)	pt			needs book source	no termbase entry in the shop sense
+179	order	sequence in which cuts are made	pt			needs book source	no termbase entry in the shop sense
+180	parallel	toolpath of straight parallel passes (raster)	pt			needs book source	no termbase entry in the shop sense
+181	projection	method of placing views (first or third angle)	pt	projeção	IATE 1356071	medium	
+182	trace	operation that follows a curve with the tool tip	pt			needs book source	no termbase entry in the shop sense
+183	climb milling	milling where the cutter rotation and the feed go the same way (down milling)	pt	fresagem a puxar	IATE 1627541	high	
+184	engagement	how much of the cutter is in contact with the material	pt			needs book source	no termbase entry in the shop sense
+185	lead angle	forward tilt of the tool in multi-axis cutting	pt			needs book source	no termbase entry in the shop sense
+186	nesting	arranging parts on a sheet to save material	pt			needs book source	no termbase entry in the shop sense
+187	overhang	length a tool sticks out of the holder	pt			needs book source	no termbase entry in the shop sense
+188	turret	indexing tool carrier on a lathe	pt	torreta	IATE 1627194	high	
+189	electrode	the tool that sparks the shape in EDM	pt	elétrodo	IATE 1369743	medium	
+190	clamp	device that presses the work down or together	pt	grampo	IATE 1629174	medium	
+191	shank	cylindrical part of a cutter that is clamped in the holder	pt	encabadouro	IATE 1627268	high	
+192	tolerance	allowed deviation of the computed path or of a dimension	pt	tolerância dimensional	IATE 1628602	low	
+193	sweep	move a profile along a path to make a solid	pt			needs book source	no termbase entry in the shop sense
+194	extrude	sweep a sketch profile straight to make a solid	pt			needs book source	no termbase entry in the shop sense
+195	probe	touch sensor that measures the work or tool	pt	sonda	IATE 1085395	medium	
+196	teeth	cutting edges of a tool, or the teeth of a gear	pt	dentado	IATE 1136375	high	
+197	hub	central boss of a wheel or gear mounted on a shaft	pt	cubo	IATE 1154379	high	
+198	shaft	rotating cylindrical machine element	pt			needs book source	accepted entry has no term in this language
+199	tool library	stored list of available tools with their data	pt			needs book source	no termbase entry in the shop sense
+200	trim	cut curves or surfaces back to an intersection	pt			needs book source	no termbase entry in the shop sense
+201	chord	straight segment approximating an arc	pt	corda	IATE 1346497	low	
+202	construction line	helper line not used to build geometry	pt			needs book source	accepted entry has no term in this language
+203	retract	moving the tool away (usually up) after a cut	pt			needs book source	no termbase entry in the shop sense
+204	sheet metal	parts made by bending flat sheet	pt			needs book source	accepted entry has no term in this language
+205	groove	narrow recess cut around or into a part	pt			needs book source	accepted entry has no term in this language
+206	split	cut one body or face into two	pt			needs book source	no termbase entry in the shop sense
+207	collision	the tool, holder or machine hitting the part, clamps or itself	pt			needs book source	no termbase entry in the shop sense
+208	tooth	cutting edge of a multi-edge tool; also gear tooth	pt	dente	IATE 1374182	high	
+209	helix	spiral entry path that ramps the tool down into the material	pt	hélice	IATE 1136323	high	
+210	workholding	everything that holds the work on the machine	pt			needs book source	no termbase entry in the shop sense
+211	blind	hole or pocket that does not go through	pt			needs book source	no termbase entry in the shop sense
+212	dogbone	small round relief cut into inside corners so square parts fit	pt			needs book source	no termbase entry in the shop sense
+213	gusset	triangular stiffening plate in a corner	pt			needs book source	accepted entry has no term in this language
+214	leader	line from a note to the feature it describes	pt			needs book source	accepted entry has no term in this language
+215	linking	connecting moves between cutting passes	pt			needs book source	no termbase entry in the shop sense
+216	modal	a code that stays active until changed	pt			needs book source	no termbase entry in the shop sense
+217	peck	drilling in steps, backing out to clear chips	pt			needs book source	no termbase entry in the shop sense
+218	pencil	finishing pass that follows inside corners	pt			needs book source	no termbase entry in the shop sense
+219	shop	machine shop	pt	oficina	IATE 1421849	medium	
+220	soft jaws	machinable jaws cut to fit the part	pt			needs book source	no termbase entry in the shop sense
+221	speeds and feeds	the spindle speed and feed rate chosen for a cut	pt			needs book source	no termbase entry in the shop sense
+222	spot drill	short stiff drill used to start a hole at an exact location before drilling	pt			needs book source	no termbase entry in the shop sense
+223	stock to leave	material deliberately left on for a later finishing pass	pt			needs book source	no termbase entry in the shop sense
+224	swarf	multi-axis cut with the side of the tool along a ruled wall	pt			needs book source	no termbase entry in the shop sense
+225	weldment	frame or structure made of welded members	pt	ligação soldada	IATE 1432418	high	
+226	kerf	width of material removed by a saw, laser, plasma or wire	pt			needs book source	accepted entry has no term in this language
+227	workshop	the machine shop	pt			needs book source	accepted entry has no term in this language
+228	dowel	precision pin for locating parts	pt	cavilha de escarva	IATE 1594128	high	also: cavilha de posição (IATE 1629021, medium)
+229	tool number	pocket/station number of a tool in the changer or turret	pt			needs book source	no termbase entry in the shop sense
+230	centerline	chain line marking an axis of symmetry	pt			needs book source	accepted entry has no term in this language
+231	coolant	cutting fluid or air that cools and clears chips	pt			needs book source	no termbase entry in the shop sense
+232	overlap	how far a closed cut continues past its start	pt			needs book source	accepted entry has no term in this language
+233	adaptive	roughing strategy that keeps the tool engagement constant	pt			needs book source	no termbase entry in the shop sense
+234	cycle	a built-in control routine such as a drilling cycle	pt			needs book source	no termbase entry in the shop sense
+235	milling	cutting with a rotating multi-tooth cutter	pt	fresagem	IATE 1212008	high	
+236	threading	cutting a screw thread	pt			needs book source	accepted entry has no term in this language
+237	tool axis	direction of the cutter centreline	pt			needs book source	accepted entry has no term in this language
+238	workpiece	the part being machined	pt			needs book source	accepted entry has no term in this language
+239	constrain	add a fixed relation to sketch geometry	pt			needs book source	no termbase entry in the shop sense
+240	thread mill	cutter that makes a thread by helical interpolation	pt			needs book source	no termbase entry in the shop sense
+241	ID	inside diameter	pt			needs book source	no termbase entry in the shop sense
+242	pipe	tubular routed body	pt	tubo	IATE 1209964	high	
+243	cutting data	recommended speeds and feeds for a tool and material	pt			needs book source	no termbase entry in the shop sense
+244	start point	where a toolpath begins	pt			needs book source	no termbase entry in the shop sense
+245	axial	along the cutter axis (axial depth, stepdown)	pt			needs book source	no termbase entry in the shop sense
+246	ball-nose	end mill with a hemispherical tip, for 3D surfaces	pt			needs book source	no termbase entry in the shop sense
+247	compensation	control-side adjustment for tool radius or length	pt			needs book source	no termbase entry in the shop sense
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	pt			needs book source	accepted entry has no term in this language
+249	fixed jaw	the jaw of a vise that does not move	pt			needs book source	accepted entry has no term in this language
+250	spindle speed	rotation speed of the spindle, in revolutions per minute	pt			needs book source	accepted entry has no term in this language
+251	torch	the plasma or flame cutting head	pt			needs book source	no termbase entry in the shop sense
+252	dovetail	angled locating form used to grip the work	pt	rabo de andorinha	IATE 1626269	high	
+253	silhouette	outline of the part seen from the tool axis	pt			needs book source	no termbase entry in the shop sense
+254	spindle axis	axis about which the spindle turns	pt			needs book source	no termbase entry in the shop sense
+255	center mark	cross marking the centre of a circle on a drawing	pt			needs book source	no termbase entry in the shop sense
+256	corner relief	extra material removed at inside corners for clearance	pt			needs book source	no termbase entry in the shop sense
+257	cross-drill	drilling across a part's axis	pt			needs book source	no termbase entry in the shop sense
+258	revolve	turn a sketch profile around an axis to make a solid	pt			needs book source	no termbase entry in the shop sense
+259	spiral	path winding out from or into a centre	pt			needs book source	accepted entry has no term in this language
+260	surface speed	cutting speed at the tool edge, metres or feet per minute	pt			needs book source	no termbase entry in the shop sense
+261	wire EDM	electrical discharge machining with a moving wire electrode	pt	máquina de eletroerosão a fio	IATE 1618082	high	
+262	callout	note with a symbol or value pointing to a feature	pt			needs book source	no termbase entry in the shop sense
+263	conventional	conventional (up) milling direction	pt			needs book source	no termbase entry in the shop sense
+264	cosmetic thread	thread shown only in drawings, not modelled	pt			needs book source	no termbase entry in the shop sense
+265	indicator	dial test indicator for aligning the work	pt			needs book source	no termbase entry in the shop sense
+266	insert grade	carbide grade of an insert	pt			needs book source	no termbase entry in the shop sense
+267	lag angle	backward tilt of the tool in multi-axis cutting	pt			needs book source	no termbase entry in the shop sense
+268	live tooling	powered rotating tools on a lathe turret	pt			needs book source	no termbase entry in the shop sense
+269	stay down	linking that keeps the tool at depth between passes	pt			needs book source	no termbase entry in the shop sense
+270	3+2	positional five-axis: tilt, lock, then three-axis cut	pt			needs book source	no termbase entry in the shop sense
+271	chamfer mill	cutter with angled edges for edge breaks and chamfers	pt			needs book source	no termbase entry in the shop sense
+272	multi-axis	machining with more than three axes moving or indexed	pt			needs book source	no termbase entry in the shop sense
+273	pitch circle	reference circle of a gear where teeth mesh	pt			needs book source	accepted entry has no term in this language
+274	fixture plate	plate with a grid of holes for mounting clamps and fixtures	pt			needs book source	no termbase entry in the shop sense
+275	flute length	length of the cutting part of a tool	pt	comprimento da ranhura	IATE 1627239	high	
+276	fully constrained	sketch whose geometry has no freedom left	pt			needs book source	no termbase entry in the shop sense
+277	raster	parallel back-and-forth toolpath	pt			needs book source	no termbase entry in the shop sense
+278	subplate	plate mounted on the table to carry fixtures	pt			needs book source	no termbase entry in the shop sense
+279	verify	check the cut result against the model	pt			needs book source	no termbase entry in the shop sense
+280	cut-off	parting the part from the bar	pt	cortar	IATE 1421694	medium	
+281	engrave	cutting shallow text or lines with a pointed tool	pt			needs book source	no termbase entry in the shop sense
+282	mill-turn	machine that both mills and turns	pt			needs book source	no termbase entry in the shop sense
+283	minor diameter	smallest diameter of a thread	pt	diâmetro interno	IATE 1564567	high	
+284	nose radius	corner radius at the tip of a turning insert	pt			needs book source	accepted entry has no term in this language
+285	roughness	measure of fine surface texture (Ra)	pt	rugosidade	IATE 1145970	high	
+286	trochoidal	looping toolpath that keeps engagement low in slots	pt			needs book source	no termbase entry in the shop sense
+287	uncut stock	material still left after the planned cuts	pt			needs book source	no termbase entry in the shop sense
+288	controller	the CNC control unit	pt			needs book source	no termbase entry in the shop sense
+289	cross hole	hole drilled across a cylindrical part	pt			needs book source	accepted entry has no term in this language
+290	end mill	rotating cutter that cuts with its side and end	pt	fresa com encabadouro	IATE 1627576	high	
+291	grooving	cutting narrow recesses on a lathe	pt			needs book source	accepted entry has no term in this language
+292	pinion	the smaller gear of a pair	pt	pinhão	IATE 1136309	high	
+293	section view	view of the part cut by a plane	pt			needs book source	accepted entry has no term in this language
+294	unfold	lay a bent sheet metal part flat	pt			needs book source	accepted entry has no term in this language
+295	absolute	positions measured from the zero (G90)	pt			needs book source	no termbase entry in the shop sense
+296	bend radius	inside radius of a sheet metal bend	pt			needs book source	accepted entry has no term in this language
+297	boring bar	single-point tool for enlarging and truing a hole	pt	barra de brocar	IATE 1218069	high	
+298	corner radius	small radius ground on the corner of an end mill or insert	pt	ângulo do canto	IATE 1628322	medium	
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	pt			needs book source	accepted entry has no term in this language
+300	deburr	removing burrs and sharp edges	pt			needs book source	accepted entry has no term in this language

@@ -1,0 +1,124 @@
+# provenance: shop-term glossary (CamCraftLabs#593), ar terms as used in the SolidCraft catalog assets/locales/ar.json at upstream/main 080669c39, read for the shop sense; native term and message id only, no message text copied.
+rank	term	meaning	language	native_term	source	confidence	note
+1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	ar	أداة	SolidCraft assets/locales/ar.json@080669c39 help.inspect.accessibility	high	
+2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	ar	وجه	SolidCraft assets/locales/ar.json@080669c39 Face	high	
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	ar	إعداد	SolidCraft assets/locales/ar.json@080669c39 ui.workspace_manufacture_description	high	
+4	stock	the raw block, bar or plate that the part is cut from	ar	خامة	SolidCraft assets/locales/ar.json@080669c39 STOCK	medium	catalog varies; also: مخزون (1)
+5	body	one solid or surface object in a design (also the body of a tool holder)	ar	جسم	SolidCraft assets/locales/ar.json@080669c39 Body	high	
+7	sheet	one page of an engineering drawing, or sheet metal stock	ar	ورقة	SolidCraft assets/locales/ar.json@080669c39 Sheet	high	
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	ar	إزاحة	SolidCraft assets/locales/ar.json@080669c39 ui.offset	high	
+11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	ar	تشطيب	SolidCraft assets/locales/ar.json@080669c39 ui.design_properties.finish	high	
+13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	ar	التوافق	SolidCraft assets/locales/ar.json@080669c39 ui.clearance_fit	medium	one message
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	ar	لوحة	SolidCraft assets/locales/ar.json@080669c39 ui.new_drawing	medium	catalog varies; also: رسم (20) / رسومات (3)
+17	chain	connected sequence of edges or curves picked as one path	ar	سلسلة	SolidCraft assets/locales/ar.json@080669c39 ui.chain	high	
+19	joint	relation that places components and allows motion between them; also a weld joint	ar	مفصل	SolidCraft assets/locales/ar.json@080669c39 cmd.joint_create	medium	catalog varies; also: وصلة (10)
+20	round	convex fillet on an outside edge; also round (circular) as an adjective	ar	تدوير	SolidCraft assets/locales/ar.json@080669c39 shaft_spline.root_round	high	
+22	orbit	view: turn the camera around the model; EDM: sideways orbiting of the electrode	ar	تدوير	SolidCraft assets/locales/ar.json@080669c39 ui.3d_mouse_view_orbit_up_down	high	
+23	reach	usable length of a necked tool; also how far a tool or axis can get	ar	وصول	SolidCraft assets/locales/ar.json@080669c39 cmd.inspect_socket_reach	high	
+26	clearance	safe height or gap for rapid moves above the work and clamps	ar	خلوص	SolidCraft assets/locales/ar.json@080669c39 ui.hole_clearance	high	
+27	bar	turning: long round or hex stock fed through a lathe (also UI: toolbar)	ar	قضيب	SolidCraft assets/locales/ar.json@080669c39 Bar	high	
+30	construction	helper geometry not used to build the part (construction line, plane, axis)	ar	إنشائي	SolidCraft assets/locales/ar.json@080669c39 ui.feature_kind.construction_axis	medium	catalog varies; also: مساعد (8)
+31	pitch	distance between neighbouring thread crests or teeth	ar	خطوة	SolidCraft assets/locales/ar.json@080669c39 ui.pitch	medium	catalog varies; also: تباعد (2)
+34	condition	EDM: stored set of generator settings for a cut (also: a rule condition)	ar	شرط	SolidCraft assets/locales/ar.json@080669c39 Add condition	high	
+35	draft	small taper given to walls so a moulded or cast part releases from the mould	ar	ميل السحب	SolidCraft assets/locales/ar.json@080669c39 cmd.inspect_draft	high	
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	ar	تجويف	SolidCraft assets/locales/ar.json@080669c39 shaft_spline.pick_bore	medium	catalog varies; also: ثقب (1)
+44	pocket	closed recess cut down into a face; also the operation that clears it	ar	جيوب	SolidCraft assets/locales/ar.json@080669c39 sheet.dxf_profile.role.pockets	high	
+45	roll	rolling the tool around a corner; also roll rotation of the view or a ball	ar	الدوران	SolidCraft assets/locales/ar.json@080669c39 camera.shot_roll	medium	catalog varies; also: لف (1)
+46	spline	smooth curve through control points; also a toothed shaft	ar	منحنى شريحي	SolidCraft assets/locales/ar.json@080669c39 ui.spline	high	
+47	taper	conical shape or spindle/holder cone; in wire EDM, the tilt of the wire	ar	استدقاق	SolidCraft assets/locales/ar.json@080669c39 ui.taper_angle	medium	catalog varies; also: مخروطي (2) / تضييق (1) / متناقص (1)
+50	square	at 90 degrees; to make square	ar	عمودي	SolidCraft assets/locales/ar.json@080669c39 cmd.construct.plane.square_to_line	medium	catalog varies; also: قائمة (2)
+51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	ar	نتوء	SolidCraft assets/locales/ar.json@080669c39 cmd.plastic_boss	high	
+53	mate	constraint between two parts in an assembly	ar	تلاصق	SolidCraft assets/locales/ar.json@080669c39 constrain.rule_mate	high	
+55	flank	side surface of a cutting edge or tooth	ar	جانب	SolidCraft assets/locales/ar.json@080669c39 shaft_spline.flank_angle	high	
+57	shell	feature that hollows a solid, leaving walls of a set thickness	ar	قشرة	SolidCraft assets/locales/ar.json@080669c39 ui.shell	medium	catalog varies; also: مفرّغ (3) / مجوّف (1)
+58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	ar	حافة مثنية	SolidCraft assets/locales/ar.json@080669c39 cmd.sheet_flange	medium	catalog varies; also: شفة (12)
+61	blank	pre-cut piece of stock ready for machining	ar	الشريحة الخام	SolidCraft assets/locales/ar.json@080669c39 help.sheet.flat_pattern	medium	one message; catalog varies; also: خامات (1)
+66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	ar	تقويس	SolidCraft assets/locales/ar.json@080669c39 ui.fillet	high	
+68	datum	reference feature or point that dimensions are measured from	ar	مرجع	SolidCraft assets/locales/ar.json@080669c39 Datum	high	
+72	tap	tool that cuts an internal thread in a drilled hole	ar	تسنين	SolidCraft assets/locales/ar.json@080669c39 Tap drill diameter	medium	catalog varies; also: لولبة (1)
+79	relief	clearance behind a cutting edge; also a recess	ar	تفريغ	SolidCraft assets/locales/ar.json@080669c39 Relief Depth	medium	catalog varies; also: خلوص (1)
+83	part	one finished piece, modelled or machined	ar	قطعة	SolidCraft assets/locales/ar.json@080669c39 cmd.parts_insert	medium	catalog varies; also: جزء (100)
+84	frame member	one structural profile in a weldment frame	ar	عضو إطار	SolidCraft assets/locales/ar.json@080669c39 Select a face of a frame member	medium	catalog varies; also: عنصر هيكلي (4) / عنصر إطار (1)
+86	view	one projection of the part on a drawing	ar	مسقط	SolidCraft assets/locales/ar.json@080669c39 ui.drawing_panel.view	medium	catalog varies; also: عرض (5)
+88	sketch	2D drawing on a plane that features are built from	ar	رسم	SolidCraft assets/locales/ar.json@080669c39 Sketch	high	
+89	axis	straight reference line, or a machine axis	ar	محور	SolidCraft assets/locales/ar.json@080669c39 cmd.construct.axis	high	
+93	profile	outline of a part or the operation that cuts along that outline	ar	مقطع	SolidCraft assets/locales/ar.json@080669c39 ui.profile	high	
+94	cut	one cutting action or the material removed by it	ar	قطع	SolidCraft assets/locales/ar.json@080669c39 ui.details_hatch	medium	catalog varies; also: قص (8)
+98	plane	flat infinite reference surface	ar	مستوى	SolidCraft assets/locales/ar.json@080669c39 cmd.construct.plane	high	
+99	surface	zero-thickness face geometry	ar	سطح	SolidCraft assets/locales/ar.json@080669c39 forms.diagnostics.surface	high	
+106	origin	zero point of a coordinate system	ar	أصل	SolidCraft assets/locales/ar.json@080669c39 ui.capture_position.origin_x	high	
+107	balloon	circled item number pointing to a part	ar	بالون	SolidCraft assets/locales/ar.json@080669c39 Balloon	high	
+110	rib	thin wall added to stiffen a part	ar	ضلع	SolidCraft assets/locales/ar.json@080669c39 cmd.solid_rib	high	
+114	material	workpiece material (steel, aluminium)	ar	مادة	SolidCraft assets/locales/ar.json@080669c39 Material	high	
+115	feature	one modelling step (extrude, hole, fillet)	ar	ميزة	SolidCraft assets/locales/ar.json@080669c39 operations.feature	high	
+116	component	one part or subassembly placed in an assembly	ar	مكوّن	SolidCraft assets/locales/ar.json@080669c39 render.pick_component	high	
+117	through	going all the way through the part	ar	عبر	SolidCraft assets/locales/ar.json@080669c39 ui.cell_grid.through_all	high	
+121	flat pattern	unfolded flat shape of a sheet metal part	ar	النمط المسطح	SolidCraft assets/locales/ar.json@080669c39 Flat Pattern	high	
+123	loft	solid blending through several profiles	ar	تشكيل انتقالي	SolidCraft assets/locales/ar.json@080669c39 ui.loft	medium	catalog varies; also: انتقال (1)
+126	title block	box on a drawing with part name, scale, author	ar	خانة العنوان	SolidCraft assets/locales/ar.json@080669c39 Title block	medium	catalog varies; also: كتل عنوان (1)
+130	wall	side surface of a part, pocket or boss	ar	جدار	SolidCraft assets/locales/ar.json@080669c39 Wall	high	
+131	plate	flat stock or a flat part	ar	لوح	SolidCraft assets/locales/ar.json@080669c39 ui.plate.ribbon_label	medium	catalog varies; also: صفيحة (10)
+132	slot	narrow straight or curved groove as wide as (or a little wider than) the tool	ar	شق	SolidCraft assets/locales/ar.json@080669c39 ui.slot	high	
+133	boundary	limit curve that restricts where a toolpath cuts	ar	حدود	SolidCraft assets/locales/ar.json@080669c39 forms.prototype.match	high	
+137	rack	straight toothed bar meshing with a pinion	ar	جريدة مسننة	SolidCraft assets/locales/ar.json@080669c39 coupling.rack	high	
+138	dimension	measured size shown on a drawing	ar	بُعد	SolidCraft assets/locales/ar.json@080669c39 ui.drawing_panel.dimension	high	
+139	section	cut through a part shown on a drawing	ar	مقطع	SolidCraft assets/locales/ar.json@080669c39 Section	high	
+140	thread	helical ridge of a screw or the cut that makes it	ar	سن لولبي	SolidCraft assets/locales/ar.json@080669c39 ui.thread	medium	catalog varies; also: لولب (1) / قلاوظ (1)
+141	outline	outer boundary curve of a shape	ar	محيط	SolidCraft assets/locales/ar.json@080669c39 ui.gusset.profile	medium	catalog varies; also: حدود (3) / الحد الخارجي (1) / منحنيات (1)
+145	hatch	pattern of lines filling a cut area	ar	تهشير	SolidCraft assets/locales/ar.json@080669c39 ui.hatch	high	
+151	solid	closed volume body	ar	صلب	SolidCraft assets/locales/ar.json@080669c39 forms.diagnostics.solid	medium	catalog varies; also: مصمت (10) / مجسم (6)
+153	mesh	surface made of triangles (STL)	ar	شبكة	SolidCraft assets/locales/ar.json@080669c39 Mesh	high	
+156	pattern	copies of a feature placed in a row or circle	ar	نمط	SolidCraft assets/locales/ar.json@080669c39 Pattern	high	
+158	chamfer	small angled cut that replaces a sharp edge	ar	شطف	SolidCraft assets/locales/ar.json@080669c39 ui.chamfer	high	
+159	weld	joint made by fusing metal, or weldment features	ar	لحام	SolidCraft assets/locales/ar.json@080669c39 cmd.weld.create	high	
+160	drill	tool, or operation, that makes a round hole by plunging along its axis	ar	مثقاب	SolidCraft assets/locales/ar.json@080669c39 ui.drill_point	medium	catalog varies; also: ثقب (1) / يحفر (1)
+161	tangent	touching smoothly without a corner	ar	مماس	SolidCraft assets/locales/ar.json@080669c39 ui.tangent	medium	catalog varies; also: تماس (2)
+164	zero	reference point the program measures from	ar	صفر	SolidCraft assets/locales/ar.json@080669c39 dxf.zero	high	
+167	limits	maximum travel of the machine axes	ar	حدود	SolidCraft assets/locales/ar.json@080669c39 cmd.joint_limits	high	
+168	bend	curved fold in sheet metal	ar	ثني	SolidCraft assets/locales/ar.json@080669c39 Add bend	high	
+169	toolpath	the computed path the tool centre or tip follows	ar	مسارات الأدوات	SolidCraft assets/locales/ar.json@080669c39 ui.workspace_manufacture_description	medium	one message
+172	assembly	design made of several placed parts	ar	تجميع	SolidCraft assets/locales/ar.json@080669c39 Assembly	high	
+178	constraint	rule that fixes a sketch relation (parallel, tangent, equal)	ar	قيد	SolidCraft assets/locales/ar.json@080669c39 ui.combine_placement_add	high	
+181	projection	method of placing views (first or third angle)	ar	إسقاط	SolidCraft assets/locales/ar.json@080669c39 ui.projection_of_new_drawings	high	
+192	tolerance	allowed deviation of the computed path or of a dimension	ar	تفاوت	SolidCraft assets/locales/ar.json@080669c39 Tolerance	medium	catalog varies; also: سماحية (3) / تسامح (2)
+193	sweep	move a profile along a path to make a solid	ar	كنس	SolidCraft assets/locales/ar.json@080669c39 ui.sweep	medium	catalog varies; also: مسح (1)
+194	extrude	sweep a sketch profile straight to make a solid	ar	بثق	SolidCraft assets/locales/ar.json@080669c39 ui.extrude	high	
+196	teeth	cutting edges of a tool, or the teeth of a gear	ar	أسنان	SolidCraft assets/locales/ar.json@080669c39 shaft_spline.teeth	high	
+197	hub	central boss of a wheel or gear mounted on a shaft	ar	صرة	SolidCraft assets/locales/ar.json@080669c39 shaft_spline.hub	medium	catalog varies; also: محور (1)
+198	shaft	rotating cylindrical machine element	ar	عمود	SolidCraft assets/locales/ar.json@080669c39 shaft_spline.make_shaft	high	
+200	trim	cut curves or surfaces back to an intersection	ar	قص	SolidCraft assets/locales/ar.json@080669c39 ui.trim	medium	catalog varies; also: تشذيب (1)
+201	chord	straight segment approximating an arc	ar	وتر	SolidCraft assets/locales/ar.json@080669c39 Chord length	high	
+202	construction line	helper line not used to build geometry	ar	خط إنشائي	SolidCraft assets/locales/ar.json@080669c39 cmd.sketch.construction_line	high	
+204	sheet metal	parts made by bending flat sheet	ar	صفائح معدنية	SolidCraft assets/locales/ar.json@080669c39 Sheet Metal	high	
+205	groove	narrow recess cut around or into a part	ar	أخدود	SolidCraft assets/locales/ar.json@080669c39 Groove	high	
+206	split	cut one body or face into two	ar	تقسيم	SolidCraft assets/locales/ar.json@080669c39 ui.split_body	high	
+207	collision	the tool, holder or machine hitting the part, clamps or itself	ar	تصادم	SolidCraft assets/locales/ar.json@080669c39 No collision	high	
+208	tooth	cutting edge of a multi-edge tool; also gear tooth	ar	سن	SolidCraft assets/locales/ar.json@080669c39 shaft_spline.tooth_width	high	
+212	dogbone	small round relief cut into inside corners so square parts fit	ar	تجويف لقمة الراوتر	SolidCraft assets/locales/ar.json@080669c39 cmd.solid_dogbone	high	
+213	gusset	triangular stiffening plate in a corner	ar	صفيحة تقوية	SolidCraft assets/locales/ar.json@080669c39 cmd.frame.gusset	high	
+214	leader	line from a note to the feature it describes	ar	خط إشارة	SolidCraft assets/locales/ar.json@080669c39 Leader	high	
+219	shop	machine shop	ar	ورشة	SolidCraft assets/locales/ar.json@080669c39 sheet.dxf_profile.hint	medium	one message
+225	weldment	frame or structure made of welded members	ar	لحامات	SolidCraft assets/locales/ar.json@080669c39 ui.tab_weldments	high	
+228	dowel	precision pin for locating parts	ar	مسمار توجيه	SolidCraft assets/locales/ar.json@080669c39 parts.family.dowel_pin	medium	one message; catalog varies; also: دبابيس التمركز (1)
+230	centerline	chain line marking an axis of symmetry	ar	خط المركز	SolidCraft assets/locales/ar.json@080669c39 ui.centerline	high	
+239	constrain	add a fixed relation to sketch geometry	ar	تقييد	SolidCraft assets/locales/ar.json@080669c39 cmd.assembly_constraint_create	high	
+242	pipe	tubular routed body	ar	أنبوب	SolidCraft assets/locales/ar.json@080669c39 ui.pipe	high	
+244	start point	where a toolpath begins	ar	نقطة البداية	SolidCraft assets/locales/ar.json@080669c39 pattern.start_point	high	
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	ar	توسيع أسطواني	SolidCraft assets/locales/ar.json@080669c39 ui.counterbore	medium	one message
+253	silhouette	outline of the part seen from the tool axis	ar	الخط المحيطي	SolidCraft assets/locales/ar.json@080669c39 cmd.inspect_silhouette	medium	one message; catalog varies; also: صورة ظلية (1)
+255	center mark	cross marking the centre of a circle on a drawing	ar	علامة المركز	SolidCraft assets/locales/ar.json@080669c39 Center Mark	high	
+256	corner relief	extra material removed at inside corners for clearance	ar	تفريغ الزاوية	SolidCraft assets/locales/ar.json@080669c39 Corner Relief	medium	catalog varies; also: خلوص الزاوية (1)
+258	revolve	turn a sketch profile around an axis to make a solid	ar	دوران	SolidCraft assets/locales/ar.json@080669c39 ui.revolve	high	
+262	callout	note with a symbol or value pointing to a feature	ar	بيان	SolidCraft assets/locales/ar.json@080669c39 Hole Callout	medium	one message; catalog varies; also: ملاحظة (1)
+264	cosmetic thread	thread shown only in drawings, not modelled	ar	تمثيل شكلي	SolidCraft assets/locales/ar.json@080669c39 help.solid.thread	medium	one message
+273	pitch circle	reference circle of a gear where teeth mesh	ar	دائرة الخطوة	SolidCraft assets/locales/ar.json@080669c39 shaft_spline.thinning_help	high	
+276	fully constrained	sketch whose geometry has no freedom left	ar	مقيد بالكامل	SolidCraft assets/locales/ar.json@080669c39 constrain.fixed	high	
+281	engrave	cutting shallow text or lines with a pointed tool	ar	محفورة	SolidCraft assets/locales/ar.json@080669c39 Engrave Faces	medium	one message
+283	minor diameter	smallest diameter of a thread	ar	القطر الأصغر	SolidCraft assets/locales/ar.json@080669c39 shaft_spline.minor_diameter	high	
+285	roughness	measure of fine surface texture (Ra)	ar	خشونة	SolidCraft assets/locales/ar.json@080669c39 appearance.roughness	high	
+292	pinion	the smaller gear of a pair	ar	ترس	SolidCraft assets/locales/ar.json@080669c39 coupling.pinion	high	
+293	section view	view of the part cut by a plane	ar	مسقط مقطعي	SolidCraft assets/locales/ar.json@080669c39 Section View	medium	catalog varies; also: عرض المقطع (5)
+294	unfold	lay a bent sheet metal part flat	ar	فرد	SolidCraft assets/locales/ar.json@080669c39 cmd.sheet_unfold	high	
+296	bend radius	inside radius of a sheet metal bend	ar	نصف قطر الثني	SolidCraft assets/locales/ar.json@080669c39 Bend Radius	high	
+298	corner radius	small radius ground on the corner of an end mill or insert	ar	نصف قطر الزاوية	SolidCraft assets/locales/ar.json@080669c39 Corner radius	medium	one message
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	ar	توسيع مخروطي	SolidCraft assets/locales/ar.json@080669c39 ui.countersink	medium	one message

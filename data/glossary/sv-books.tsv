@@ -1,0 +1,172 @@
+# provenance: shop-term glossary (CamCraftLabs#593), book pass for sv: native terms read in technical dictionaries, native shop books, machine manuals and the EU Machinery Regulation (ids in book-sources.tsv) for the shop sense; one native term and a page per row, no book text copied.
+rank	term	meaning	language	native_term	source	confidence	note
+1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	sv	verktyg	ALFALAVAL-TG-EN-RU-SV p. 44	high	also HAAS-SV-MILL-2011 p. 7 (cutting tool in spindle)
+2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	sv	planskärning	HAAS-SV-MILL-2011 p. 95	medium	sense: CAM face operation
+2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	sv	yta	HAAS-SV-MILL-2011 p. 152	low	sense: surface of the part; CAD face sense not seen
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	sv	uppställning	HAAS-SV-MILL-2011 p. 8	medium	also: jobbuppställning (p. 9), detaljuppställning (p. 24)
+4	stock	the raw block, bar or plate that the part is cut from	sv	detaljämne	HAAS-SV-MILL-2011 p. 85	medium	differs from termbase: material
+4	stock	the raw block, bar or plate that the part is cut from	sv	material	HAAS-SV-MILL-2011 p. 66	medium	confirms termbase; stock clamped in the vise
+7	sheet	one page of an engineering drawing, or sheet metal stock	sv	plåt	ALFALAVAL-TG-EN-RU-SV p. 6	low	sense: sheet metal; only in compound klädselplåt
+8	pass	one trip of the tool over the area at one depth or offset (also: to pass through)	sv	stick	HAAS-SV-MILL-2011 p. 134	medium	enkelstick / flerstick for single and multiple passes
+9	fixture	custom device that locates and clamps the work	sv	fixtur	HAAS-SV-MILL-2011 p. 56	medium	differs from termbase: fastspänningsanordning för arbetsstycke
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	sv	offset	HAAS-SV-MILL-2011 p. 24	medium	control sense; also: verktygsoffset
+11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	sv	färdigbearbetning	ALFALAVAL-TG-EN-RU-SV p. 15	high	entry is finish machining
+11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	sv	slutbearbetning	HAAS-SV-MILL-2011 p. 134	medium	also: finbearbetning (p. 91)
+14	tab	CAM: small bridge of material left so a cut part stays attached (also UI: a page tab)	sv	flik	HAAS-SV-MILL-2011 p. 22	medium	sense: UI page tab only; CAM bridge sense not found
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	sv	ritning	HAAS-SV-MILL-2011 p. 150	high	confirms termbase; also EURLEX-2023-1230-SV p. 60
+16	feed	the speed at which the tool moves through the material while cutting	sv	matningshastighet	HAAS-SV-MILL-2011 p. 24	medium	confirms termbase
+16	feed	the speed at which the tool moves through the material while cutting	sv	matning	HAAS-SV-MILL-2011 p. 8	medium	short form
+18	insert	tooling: replaceable carbide cutting tip; also insert a component or point	sv	skär	HAAS-SV-MILL-2011 p. 199	low	sense uncertain: cutting edge type, not clearly an indexable insert
+21	control	the CNC control unit of the machine (also UI: a control widget)	sv	kontrollsystem	HAAS-SV-MILL-2011 p. 9	medium	the CNC control
+21	control	the CNC control unit of the machine (also UI: a control widget)	sv	styrsystem	EURLEX-2023-1230-SV p. 48	medium	machine control system in general
+24	floor	flat bottom of a pocket or step	sv	botten	HAAS-SV-MILL-2011 p. 152	medium	bottom of a hole
+25	jaw	gripping part of a vise or chuck	sv	spännback	HAAS-SV-MILL-2011 p. 55	medium	differs from termbase: back (base word)
+25	jaw	gripping part of a vise or chuck	sv	käft	SCHLOMANN-I-SV-1916 p. 15	low	vice jaws (sid. 153.5); old
+26	clearance	safe height or gap for rapid moves above the work and clamps	sv	frigångsplan	HAAS-SV-MILL-2011 p. 145	medium	clearance plane; also: R-plan, referensplan (p. 150)
+27	bar	turning: long round or hex stock fed through a lathe (also UI: toolbar)	sv	stång	HAAS-SV-MILL-2011 p. 15	medium	confirms termbase; lathe bar stock
+28	wire	the thin electrode wire of a wire EDM machine	sv	tråd	ALFALAVAL-TG-EN-RU-SV p. 7	low	generic wire (renstråd); EDM sense not found
+29	block	one line of an NC program; also a jaw block, title block or solid block	sv	block	HAAS-SV-MILL-2011 p. 27	medium	NC program line; also: programblock
+31	pitch	distance between neighbouring thread crests or teeth	sv	gängstigning	HAAS-SV-MILL-2011 p. 129	medium	thread pitch
+31	pitch	distance between neighbouring thread crests or teeth	sv	delning	SCHLOMANN-I-SV-1916 p. 5	low	gear pitch (sid. 63.4, kuggdelning); old
+32	table	machine table the work is mounted on (also a data table or plasma table)	sv	bord	HAAS-SV-MILL-2011 p. 55	medium	also: fräsbord (p. 7), maskinbord (p. 121)
+33	nose	tip of a turning insert or of a ball/bull cutter	sv	nos	HAAS-SV-MILL-2011 p. 169	medium	end mill with ball nose
+36	lead	lead-in or lead-out move; in threading, axial advance per revolution	sv	stigning	HAAS-SV-MILL-2011 p. 132	medium	sense: thread lead/pitch
+36	lead	lead-in or lead-out move; in threading, axial advance per revolution	sv	stigning	SCHLOMANN-I-SV-1916 p. 1	low	pitch of a screw (sid. 7); old
+37	work offset	stored zero point of the work on the machine (G54 and others)	sv	arbetsoffset	HAAS-SV-MILL-2011 p. 26	medium	also: arbetsnolloffset (p. 80)
+38	turning	lathe work, where the part spins and a fixed tool cuts it	sv	svarvning	HAAS-SV-MILL-2011 p. 8	medium	
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	sv	urborrning	HAAS-SV-MILL-2011 p. 182	medium	differs from termbase: cylinderdiameter
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	sv	borra ur	SCHLOMANN-I-SV-1916 p. 17	low	to rebore (sid. 179.3); old
+40	tabs	CAM: small bridges left to hold cut-out parts in place (also UI: page tabs)	sv	flikar	HAAS-SV-MILL-2011 p. 22	medium	sense: UI page tabs only
+41	index	to rotate the work to a fixed angle	sv	indexera	HAAS-SV-MILL-2011 p. 64	medium	also: indexerare (indexer, p. 74)
+44	pocket	closed recess cut down into a face; also the operation that clears it	sv	fickfräsning	HAAS-SV-MILL-2011 p. 133	medium	pocket milling; ficka is used for the tool changer pocket
+47	taper	conical shape or spindle/holder cone; in wire EDM, the tilt of the wire	sv	kona	HAAS-SV-MILL-2011 p. 56	medium	spindle taper; differs from termbase: konicitet
+47	taper	conical shape or spindle/holder cone; in wire EDM, the tilt of the wire	sv	konisk	ALFALAVAL-TG-EN-RU-SV p. 42	medium	adjective, from taper pin = konisk pinne
+48	rapid	fastest non-cutting move (G0)	sv	snabbmatning	HAAS-SV-MILL-2011 p. 25	medium	
+50	square	at 90 degrees; to make square	sv	fyrkantig	HAAS-SV-MILL-2011 p. 150	medium	sense: square shape
+51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	sv	knast	ALFALAVAL-TG-EN-RU-SV p. 25	high	entry nose, boss
+52	home	machine reference position	sv	nolläge	HAAS-SV-MILL-2011 p. 56	medium	machine home; also: nollåtergång (zero return, p. 21)
+56	rough	the roughing (bulk removal) stage or operation	sv	grovbearbetning	HAAS-SV-MILL-2011 p. 134	medium	written grov- och slutbearbetning
+58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	sv	fläns	ALFALAVAL-TG-EN-RU-SV p. 16	high	also HAAS-SV-MILL-2011 p. 150
+59	jaws	the gripping parts of a vise or chuck	sv	spännbackar	ALFALAVAL-TG-EN-RU-SV p. 19	high	gripping jaws
+59	jaws	the gripping parts of a vise or chuck	sv	mjuka backar	HAAS-SV-MILL-2011 p. 95	medium	soft jaws
+60	chip	piece of material removed by the cutting edge	sv	spån	HAAS-SV-MILL-2011 p. 13	medium	confirms termbase
+61	blank	pre-cut piece of stock ready for machining	sv	detaljämne	HAAS-SV-MILL-2011 p. 85	low	one hit only
+65	facing	cutting a flat surface across the end or top of the work	sv	planskärning	HAAS-SV-MILL-2011 p. 95	medium	
+68	datum	reference feature or point that dimensions are measured from	sv	nollpunkt	HAAS-SV-MILL-2011 p. 66	medium	differs from termbase: referensnivå
+68	datum	reference feature or point that dimensions are measured from	sv	referenspunkt	HAAS-SV-MILL-2011 p. 39	medium	
+72	tap	tool that cuts an internal thread in a drilled hole	sv	gängtapp	HAAS-SV-MILL-2011 p. 159	high	also SCHLOMANN-I-SV-1916 p. 2 (sid. 21.3, tap)
+74	finishing	final cutting to size with a light cut	sv	färdigbearbetning	ALFALAVAL-TG-EN-RU-SV p. 15	high	
+74	finishing	final cutting to size with a light cut	sv	finbearbetning	HAAS-SV-MILL-2011 p. 124	medium	
+76	chuck	rotating jawed clamp on a lathe spindle (or drill) that grips the work or tool	sv	chuck	HAAS-SV-MILL-2011 p. 55	medium	termbase has roterande chuck
+81	chip load	material thickness removed by each tooth per revolution	sv	spånbelastning	HAAS-SV-MILL-2011 p. 163	medium	
+82	wear	small correction entered on the control for tool wear	sv	slitage	HAAS-SV-MILL-2011 p. 26	medium	slitageoffset = wear offset; differs from termbase: nötning
+83	part	one finished piece, modelled or machined	sv	detalj	HAAS-SV-MILL-2011 p. 8	medium	
+86	view	one projection of the part on a drawing	sv	vy	HAAS-SV-MILL-2011 p. 18	low	view of an illustration, not a drawing view
+87	envelope	working volume of the machine	sv	arbetsområde	HAAS-SV-MILL-2011 p. 34	medium	work area of the machine
+89	axis	straight reference line, or a machine axis	sv	axel	HAAS-SV-MILL-2011 p. 24	medium	confirms termbase
+90	operation	one machining step with one tool and one strategy	sv	operation	HAAS-SV-MILL-2011 p. 39	medium	also: bearbetning
+93	profile	outline of a part or the operation that cuts along that outline	sv	profil	HAAS-SV-MILL-2011 p. 89	medium	
+94	cut	one cutting action or the material removed by it	sv	skär	HAAS-SV-MILL-2011 p. 152	medium	noun, one cut; differs from termbase: skära (verb)
+94	cut	one cutting action or the material removed by it	sv	skärning	HAAS-SV-MILL-2011 p. 23	medium	the act of cutting
+98	plane	flat infinite reference surface	sv	plan	HAAS-SV-MILL-2011 p. 89	medium	confirms termbase
+99	surface	zero-thickness face geometry	sv	yta	HAAS-SV-MILL-2011 p. 152	medium	also in glossary compounds (ALFALAVAL p. 8)
+100	dwell	pause of the tool at a position (G4)	sv	fördröjning	HAAS-SV-MILL-2011 p. 132	medium	G04
+101	rapids	rapid (G0) positioning moves	sv	snabbmatning	HAAS-SV-MILL-2011 p. 25	medium	
+103	stepdown	depth cut in one pass (axial depth per layer)	sv	skärdjup	HAAS-SV-MILL-2011 p. 133	medium	
+105	path	the toolpath of an operation	sv	verktygsbana	HAAS-SV-MILL-2011 p. 33	medium	also: bana
+106	origin	zero point of a coordinate system	sv	origo	HAAS-SV-MILL-2011 p. 85	medium	differs from termbase: referenspunkt
+108	flush	flow of dielectric fluid through the cut	sv	spola	ALFALAVAL-TG-EN-RU-SV p. 16	low	flush with water; EDM sense not found
+114	material	workpiece material (steel, aluminium)	sv	material	HAAS-SV-MILL-2011 p. 66	high	confirms termbase; also EURLEX-2023-1230-SV p. 40
+116	component	one part or subassembly placed in an assembly	sv	komponent	HAAS-SV-MILL-2011 p. 7	medium	sense: machine component; differs from termbase: detalj
+117	through	going all the way through the part	sv	genomgående	HAAS-SV-MILL-2011 p. 190	medium	genomgående hål
+118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	sv	stålhållare	HAAS-SV-MILL-2011 p. 56	medium	tool holder in the spindle taper
+119	program	the NC program the machine runs	sv	program	HAAS-SV-MILL-2011 p. 7	medium	
+120	collet	slotted sleeve that grips a tool or bar when tightened	sv	spännhylsa	HAAS-SV-MILL-2011 p. 34	medium	differs from termbase: spännhylschuck
+125	roughing	fast bulk removal of material, leaving some for finishing	sv	grovbearbetning	HAAS-SV-MILL-2011 p. 134	medium	
+129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	sv	spindel	HAAS-SV-MILL-2011 p. 7	high	also EURLEX-2023-1230-SV p. 41; differs from termbase: arbetspindel
+130	wall	side surface of a part, pocket or boss	sv	vägg	ALFALAVAL-TG-EN-RU-SV p. 4	low	confirms termbase; only in compound kulvägg (bowl wall)
+131	plate	flat stock or a flat part	sv	platta	ALFALAVAL-TG-EN-RU-SV p. 3	medium	base plate = bottenplatta
+132	slot	narrow straight or curved groove as wide as (or a little wider than) the tool	sv	spår	HAAS-SV-MILL-2011 p. 77	medium	
+135	climb	climb (down) milling direction	sv	medfräsning	HAAS-SV-MILL-2011 p. 164	medium	
+136	gauge length	tool length measured from the spindle gauge line	sv	verktygslängd	HAAS-SV-MILL-2011 p. 67	low	tool length offset; gauge line not named
+137	rack	straight toothed bar meshing with a pinion	sv	kuggstång	SCHLOMANN-I-SV-1916 p. 7	low	sid. 70.7; old
+138	dimension	measured size shown on a drawing	sv	mått	HAAS-SV-MILL-2011 p. 92	medium	
+140	thread	helical ridge of a screw or the cut that makes it	sv	gänga	ALFALAVAL-TG-EN-RU-SV p. 36	high	confirms termbase; also HAAS-SV-MILL-2011 p. 129
+141	outline	outer boundary curve of a shape	sv	kontur	HAAS-SV-MILL-2011 p. 118	medium	
+142	boring	enlarging a hole with a single-point tool	sv	urborrning	HAAS-SV-MILL-2011 p. 182	medium	
+146	optional stop	program stop active only when switched on (M1)	sv	valbart stopp	HAAS-SV-MILL-2011 p. 28	medium	also: valbart programstopp (p. 185)
+152	contour	operation that follows a profile wall with the tool side	sv	kontur	HAAS-SV-MILL-2011 p. 84	medium	
+154	entry	how the tool enters the material	sv	ingångspunkt	HAAS-SV-MILL-2011 p. 85	medium	
+155	mill	milling machine, or to cut with a rotating cutter	sv	fräs	HAAS-SV-MILL-2011 p. 5	medium	CNC-fräsar = milling machines
+155	mill	milling machine, or to cut with a rotating cutter	sv	fräsmaskin	SCHLOMANN-I-SV-1916 p. 18	low	milling machine (sid. 185.2); old
+156	pattern	copies of a feature placed in a row or circle	sv	mönster	HAAS-SV-MILL-2011 p. 33	medium	
+157	vise	machine vise: two jaws that clamp the work on the table	sv	skruvstycke	HAAS-SV-MILL-2011 p. 55	high	also SCHLOMANN-I-SV-1916 p. 15 (sid. 153.1, vice)
+158	chamfer	small angled cut that replaces a sharp edge	sv	fas	ALFALAVAL-TG-EN-RU-SV p. 6	high	also: avfasning (HAAS-SV-MILL-2011 p. 127)
+159	weld	joint made by fusing metal, or weldment features	sv	svetsa	EURLEX-2023-1230-SV p. 76	low	only as svetsade (welded); termbase has svets
+160	drill	tool, or operation, that makes a round hole by plunging along its axis	sv	borra	HAAS-SV-MILL-2011 p. 69	medium	verb
+160	drill	tool, or operation, that makes a round hole by plunging along its axis	sv	spiralborr	SCHLOMANN-I-SV-1916 p. 17	low	twist drill (sid. 180.6); old
+161	tangent	touching smoothly without a corner	sv	tangera	HAAS-SV-MILL-2011 p. 32	medium	verb, lines touching circles
+163	WCS	work coordinate system: the part zero used by the program	sv	koordinatsystem	HAAS-SV-MILL-2011 p. 36	medium	also: arbetskoordinat- (p. 24)
+164	zero	reference point the program measures from	sv	nollpunkt	HAAS-SV-MILL-2011 p. 66	medium	also: detaljnoll (p. 24)
+165	tilt	tilting a rotary axis or the tool	sv	lutningsbar	HAAS-SV-MILL-2011 p. 126	medium	tilting rotary
+169	toolpath	the computed path the tool centre or tip follows	sv	verktygsbana	HAAS-SV-MILL-2011 p. 26	medium	
+170	job	a set of setups and operations for one part	sv	jobb	HAAS-SV-MILL-2011 p. 9	medium	in jobbuppställning
+171	rotary	rotary axis or table that turns the work	sv	rundmatningsbord	HAAS-SV-MILL-2011 p. 77	medium	rotary table
+174	exit	how the tool leaves the material	sv	utgång	HAAS-SV-MILL-2011 p. 90	low	exit from cutter compensation
+175	scale	ratio of drawing size to real size	sv	skalning	HAAS-SV-MILL-2011 p. 33	low	program scaling, not drawing scale
+183	climb milling	milling where the cutter rotation and the feed go the same way (down milling)	sv	medfräsning	HAAS-SV-MILL-2011 p. 164	medium	
+184	engagement	how much of the cutter is in contact with the material	sv	ingrepp	HAAS-SV-MILL-2011 p. 34	low	sense: thread engagement
+188	turret	indexing tool carrier on a lathe	sv	revolver	HAAS-SV-MILL-2011 p. 8	medium	
+190	clamp	device that presses the work down or together	sv	klämma	HAAS-SV-MILL-2011 p. 90	medium	differs from termbase: spännjärn
+190	clamp	device that presses the work down or together	sv	skruvtving	SCHLOMANN-I-SV-1916 p. 15	low	adjustable clamp (sid. 154.4); old
+191	shank	cylindrical part of a cutter that is clamped in the holder	sv	skaft	HAAS-SV-MILL-2011 p. 56	medium	
+192	tolerance	allowed deviation of the computed path or of a dimension	sv	tolerans	HAAS-SV-MILL-2011 p. 33	medium	also ALFALAVAL p. 44 (toleransområde); termbase has dimensionstolerans
+195	probe	touch sensor that measures the work or tool	sv	sond	HAAS-SV-MILL-2011 p. 186	medium	also: sondering (probing, p. 95)
+196	teeth	cutting edges of a tool, or the teeth of a gear	sv	tänder	SCHLOMANN-I-SV-1916 p. 18	low	cutter with inserted teeth (sid. 183.4); old
+197	hub	central boss of a wheel or gear mounted on a shaft	sv	nav	ALFALAVAL-TG-EN-RU-SV p. 25	high	confirms termbase; also SCHLOMANN-I-SV-1916 p. 7 (sid. 69.4)
+198	shaft	rotating cylindrical machine element	sv	axel	ALFALAVAL-TG-EN-RU-SV p. 37	high	
+199	tool library	stored list of available tools with their data	sv	verktygstabell	HAAS-SV-MILL-2011 p. 59	medium	tool table on the control
+203	retract	moving the tool away (usually up) after a cut	sv	återdragning	HAAS-SV-MILL-2011 p. 160	medium	
+204	sheet metal	parts made by bending flat sheet	sv	plåt	ALFALAVAL-TG-EN-RU-SV p. 5	medium	sheet metal cabinet
+205	groove	narrow recess cut around or into a part	sv	spår	ALFALAVAL-TG-EN-RU-SV p. 18	high	gasket groove = packningsspår
+207	collision	the tool, holder or machine hitting the part, clamps or itself	sv	kollision	HAAS-SV-MILL-2011 p. 29	medium	
+208	tooth	cutting edge of a multi-edge tool; also gear tooth	sv	tand	SCHLOMANN-I-SV-1916 p. 18	low	confirms termbase; frästand = tooth of the cutter (sid. 183.3); old
+209	helix	spiral entry path that ramps the tool down into the material	sv	spiralformad	HAAS-SV-MILL-2011 p. 129	medium	spiralformad interpolering = helical interpolation
+209	helix	spiral entry path that ramps the tool down into the material	sv	skruvlinje	SCHLOMANN-I-SV-1916 p. 1	low	geometric helix of a screw; old
+210	workholding	everything that holds the work on the machine	sv	fastspänningsdon	HAAS-SV-MILL-2011 p. 186	medium	
+216	modal	a code that stays active until changed	sv	modal	HAAS-SV-MILL-2011 p. 104	medium	
+217	peck	drilling in steps, backing out to clear chips	sv	stick	HAAS-SV-MILL-2011 p. 152	medium	depth per peck in drilling cycles
+219	shop	machine shop	sv	verkstad	HAAS-SV-MILL-2011 p. 7	medium	confirms termbase
+220	soft jaws	machinable jaws cut to fit the part	sv	mjuka backar	HAAS-SV-MILL-2011 p. 95	medium	
+222	spot drill	short stiff drill used to start a hole at an exact location before drilling	sv	punktborr	HAAS-SV-MILL-2011 p. 179	medium	also: punktborrning (p. 156)
+227	workshop	the machine shop	sv	verkstad	HAAS-SV-MILL-2011 p. 212	medium	
+228	dowel	precision pin for locating parts	sv	styrpinne	ALFALAVAL-TG-EN-RU-SV p. 19	high	guide pin; also HAAS-SV-MILL-2011 p. 144; differs from termbase: styrdorn
+229	tool number	pocket/station number of a tool in the changer or turret	sv	verktygsnummer	HAAS-SV-MILL-2011 p. 49	medium	
+230	centerline	chain line marking an axis of symmetry	sv	centrumlinje	HAAS-SV-MILL-2011 p. 89	medium	also: mittlinje (p. 126)
+231	coolant	cutting fluid or air that cools and clears chips	sv	kylmedel	HAAS-SV-MILL-2011 p. 7	medium	
+234	cycle	a built-in control routine such as a drilling cycle	sv	fast cykel	HAAS-SV-MILL-2011 p. 95	medium	canned cycle
+235	milling	cutting with a rotating multi-tooth cutter	sv	fräsning	HAAS-SV-MILL-2011 p. 164	high	also SCHLOMANN-I-SV-1916 p. 18 (sid. 185.1, milling)
+236	threading	cutting a screw thread	sv	gängning	ALFALAVAL-TG-EN-RU-SV p. 43	high	thread cutting; also HAAS-SV-MILL-2011 p. 25
+238	workpiece	the part being machined	sv	arbetsstycke	HAAS-SV-MILL-2011 p. 14	high	also EURLEX-2023-1230-SV p. 52
+240	thread mill	cutter that makes a thread by helical interpolation	sv	gängfräsning	HAAS-SV-MILL-2011 p. 129	medium	the operation; no tool name found
+241	ID	inside diameter	sv	inre diameter	HAAS-SV-MILL-2011 p. 129	medium	
+242	pipe	tubular routed body	sv	rör	ALFALAVAL-TG-EN-RU-SV p. 8	medium	in compounds (anslutningsrör)
+244	start point	where a toolpath begins	sv	startpunkt	HAAS-SV-MILL-2011 p. 85	medium	
+246	ball-nose	end mill with a hemispherical tip, for 3D surfaces	sv	kulformad nos	HAAS-SV-MILL-2011 p. 169	medium	
+247	compensation	control-side adjustment for tool radius or length	sv	kompensering	HAAS-SV-MILL-2011 p. 89	medium	skärstålskompensering = cutter compensation
+250	spindle speed	rotation speed of the spindle, in revolutions per minute	sv	spindelvarvtal	HAAS-SV-MILL-2011 p. 9	medium	also: spindelhastighet (p. 6), confirms termbase
+259	spiral	path winding out from or into a centre	sv	spiralformad	HAAS-SV-MILL-2011 p. 132	medium	
+260	surface speed	cutting speed at the tool edge, metres or feet per minute	sv	ythastighet	HAAS-SV-MILL-2011 p. 199	medium	konstant ythastighet
+263	conventional	conventional (up) milling direction	sv	motfräsning	HAAS-SV-MILL-2011 p. 164	medium	
+265	indicator	dial test indicator for aligning the work	sv	mätklocka	HAAS-SV-MILL-2011 p. 122	medium	also: indikator (p. 121)
+272	multi-axis	machining with more than three axes moving or indexed	sv	femaxlad	HAAS-SV-MILL-2011 p. 122	medium	five-axis only
+273	pitch circle	reference circle of a gear where teeth mesh	sv	delningscirkel	SCHLOMANN-I-SV-1916 p. 5	low	sid. 63.5; old
+281	engrave	cutting shallow text or lines with a pointed tool	sv	gravering	HAAS-SV-MILL-2011 p. 40	medium	
+285	roughness	measure of fine surface texture (Ra)	sv	ytjämnhet	HAAS-SV-MILL-2011 p. 185	medium	confirms termbase
+288	controller	the CNC control unit	sv	kontrollsystem	HAAS-SV-MILL-2011 p. 9	medium	
+290	end mill	rotating cutter that cuts with its side and end	sv	ändfräs	HAAS-SV-MILL-2011 p. 135	medium	
+290	end mill	rotating cutter that cuts with its side and end	sv	pinnfräs	SCHLOMANN-I-SV-1916 p. 18	low	shank end mill (sid. 184.3); old
+292	pinion	the smaller gear of a pair	sv	drev	SCHLOMANN-I-SV-1916 p. 7	low	confirms termbase; sid. 68.7; old
+295	absolute	positions measured from the zero (G90)	sv	absolut	HAAS-SV-MILL-2011 p. 127	medium	
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	sv	försänkare	SCHLOMANN-I-SV-1916 p. 17	low	sid. 180.7; old
+300	deburr	removing burrs and sharp edges	sv	grad	ALFALAVAL-TG-EN-RU-SV p. 5	low	noun burr only; no verb found
