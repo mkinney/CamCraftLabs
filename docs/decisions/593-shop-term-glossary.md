@@ -185,8 +185,8 @@ they get their own confidence value below every book or termbase row rather than
   types (*fillet* weld, *edge* weld), clipboard *cut*, view *fit*, *home* and *projection*, the *View* ribbon tab, assembly
   *insert*, *flush* and *parallel* constraints, sheet-metal *tab*, plastic *rest*, title-block and
   render *finish*, sweep *path*, render material *roughness*, a *feature* request, and others. Terms with no message in the glossary sense get no row.
-- *Messages still in English* in a catalog (for example fr 24, id 43): no row; the private review
-  pack for SolidCraft lists the ones a book term could fill.
+- *Messages still in English* in a catalog (for example fr 24, id 43): no row. This also drops
+  words a language shares with English (French *face*, *surface*); the book rows cover those.
 - *ar, de, ja, ko*: they keep their reviewed catalog files only.
 
 **Decided (native review, Romanian).** A native Romanian machinist reviewer returned verdicts for
