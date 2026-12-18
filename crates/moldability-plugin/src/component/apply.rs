@@ -92,6 +92,7 @@ pub(super) fn fix(params: &Value, kind: Kind) -> Result<Value, PluginError> {
         "findings_fixed": plan.targets,
         "findings_skipped": plan.skipped,
         "radius": plan.radius,
+        "outside_radii": plan.outside,
         "left_of_this_kind": fix::left(&after.check, kind),
         "status": text,
         "check": after.reply,
