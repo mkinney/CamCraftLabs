@@ -36,7 +36,7 @@ class Reports(unittest.TestCase):
     def test_retry_and_conflict(self):
         text = self.sample()
         comment = dict(body=text, html_url="comment-url")
-        with patch.object(report, "gh", return_value=[[comment]]) as gh:
+        with patch.object(report, "gh", return_value=[comment]) as gh:
             self.assertEqual(report.publish(text), "comment-url")
             self.assertEqual(gh.call_count, 1)
             with self.assertRaises(ValueError):
@@ -47,16 +47,17 @@ class Reports(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.sample(outputs=[report.BASE + "/actions/runs/123"])
         with patch.object(report, "FEED_LIMIT", 1), patch.object(
-            report, "gh", return_value=[[dict(body="unrelated")]]
+            report, "gh", return_value=[dict(body="unrelated")]
         ) as gh:
             with self.assertRaises(ValueError):
                 report.publish(self.sample())
             self.assertEqual(gh.call_count, 1)
 
     def test_paginated_publication(self):
-        with patch.object(report, "gh", side_effect=[[[], []], {"html_url": "new-url"}]) as gh:
+        with patch.object(report, "gh", side_effect=[[dict(body="other")] * 100, [], {"html_url": "new-url"}]) as gh:
             self.assertEqual(report.publish(self.sample()), "new-url")
             self.assertEqual(gh.call_args.kwargs["data"]["body"], self.sample())
+            self.assertIn("page=2", gh.call_args_list[1].args[1])
 
     def test_completion_subscription_covers_workflows_without_itself(self):
         root = Path(__file__).resolve().parents[2] / ".github" / "workflows"

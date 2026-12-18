@@ -78,7 +78,12 @@ def body(job, result, outputs, needs, key, workflow_name=None):
 
 def publish(report):
     marker = report.splitlines()[0]
-    pages = gh("api", "--paginate", "--slurp", f"repos/{REPO}/issues/{ISSUE}/comments?per_page=100")
+    pages = []
+    while True:
+        page = gh("api", f"repos/{REPO}/issues/{ISSUE}/comments?per_page=100&page={len(pages) + 1}")
+        pages.append(page)
+        if len(page) < 100:
+            break
     for page in pages:
         for comment in page:
             if comment["body"].splitlines()[:1] == [marker]:
