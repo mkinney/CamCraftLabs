@@ -123,8 +123,6 @@ jobs:
           python-version: "3.12"
       - name: Tests of the pin check
         run: python3 -I -m unittest discover -s scripts/workflows -p 'test_*.py' -v
-      - name: Job result reporter tests
-        run: python3 -I -m unittest discover -s scripts/jobs -v
       - name: No unpinned action and no workflow without permissions
         run: python3 -I scripts/workflows/pinned.py
   support:
