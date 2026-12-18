@@ -1,48 +1,48 @@
-# provenance: shop-term glossary (CamCraftLabs#593), first termbase pass for es. Native terms only, from IATE (EU) and TERMIUM Plus (Government of Canada) entries reviewed for the shop sense; no definitions or contexts copied. Empty cells need a book source.
+# provenance: shop-term glossary (CamCraftLabs#593), first termbase pass for es. Native terms only, from IATE (EU) and TERMIUM Plus (Government of Canada) entries reviewed for the shop sense; no definitions or contexts copied. Empty cells need a book source. Gap fill 2026-12-18 (termbase_gap_fill.py): empty cells filled from the IATE and TERMIUM shop subsets, same review rules. Gap fill 2026-12-18 (termbase_gap_fill.py): empty cells filled from the IATE and TERMIUM shop subsets, same review rules. Gap fill 2026-12-18 (termbase_gap_fill.py): empty cells filled from the IATE and TERMIUM shop subsets, same review rules.
 rank	term	meaning	language	native_term	source	confidence	note
-1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	es			needs book source	no termbase entry in the shop sense
+1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	es	herramienta	IATE 1628493	medium	differs from book: herramienta de corte
 2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	es			needs book source	no termbase entry in the shop sense
 3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	es			needs book source	no termbase entry in the shop sense
 4	stock	the raw block, bar or plate that the part is cut from	es	materia prima	IATE 1629528	low	
 5	body	one solid or surface object in a design (also the body of a tool holder)	es			needs book source	no termbase entry in the shop sense
 6	post	the post-processor: turns toolpaths into G-code for one machine and control	es			needs book source	no termbase entry in the shop sense
-7	sheet	one page of an engineering drawing, or sheet metal stock	es			needs book source	no termbase entry in the shop sense
+7	sheet	one page of an engineering drawing, or sheet metal stock	es	chapa	IATE 1145791	high	same as book
 8	pass	one trip of the tool over the area at one depth or offset (also: to pass through)	es			needs book source	no termbase entry in the shop sense
 9	fixture	custom device that locates and clamps the work	es	dispositivo de sujeción de la pieza	IATE 1629148	medium	
 10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	es			needs book source	no termbase entry in the shop sense
-11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	es			needs book source	accepted entry has no term in this language
+11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	es	acabado	IATE 1386399	low	same as book
 12	link	CAM: non-cutting connection move between passes (also UI: hyperlink, file link)	es			no source found	book pass: no source found (enlace / movimiento de enlace in shop books and Haas ES; no CAM linking sense found)
 13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	es			needs book source	accepted entry has no term in this language
 14	tab	CAM: small bridge of material left so a cut part stays attached (also UI: a page tab)	es			no source found	book pass: no source found (puente, micro-unión in shop books; only puente de unión as a machine frame part (Gerling))
 15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	es	dibujo	IATE 1406148	medium	
 16	feed	the speed at which the tool moves through the material while cutting	es	velocidad de alimentación	IATE 1623514	high	also: avance por carrera (IATE 1629322, medium)
 17	chain	connected sequence of edges or curves picked as one path	es			no source found	book pass: no source found (cadena / encadenar in shop and drawing books; no curve-chain sense)
-18	insert	tooling: replaceable carbide cutting tip; also insert a component or point	es			needs book source	accepted entry has no term in this language
+18	insert	tooling: replaceable carbide cutting tip; also insert a component or point	es	inserto	IATE 1397759	low	same as book
 19	joint	relation that places components and allows motion between them; also a weld joint	es	articulación	IATE 1628710	medium	
 20	round	convex fillet on an outside edge; also round (circular) as an adjective	es			needs book source	no termbase entry in the shop sense
 21	control	the CNC control unit of the machine (also UI: a control widget)	es			needs book source	no termbase entry in the shop sense
 22	orbit	view: turn the camera around the model; EDM: sideways orbiting of the electrode	es			no source found	book pass: no source found (órbita in all ES books; only tallado orbital de roscas (other sense); no view or EDM sense)
 23	reach	usable length of a necked tool; also how far a tool or axis can get	es			no source found	book pass: no source found (alcance de la herramienta; one generic hit in Krar, not the necked-tool sense)
 24	floor	flat bottom of a pocket or step	es			needs book source	no termbase entry in the shop sense
-25	jaw	gripping part of a vise or chuck	es			needs book source	accepted entry has no term in this language
+25	jaw	gripping part of a vise or chuck	es	mordaza	IATE 1733476	high	same as book
 26	clearance	safe height or gap for rapid moves above the work and clamps	es			needs book source	no termbase entry in the shop sense
 27	bar	turning: long round or hex stock fed through a lathe (also UI: toolbar)	es	barra	IATE 1626172	medium	
 28	wire	the thin electrode wire of a wire EDM machine	es			needs book source	accepted entry has no term in this language
 29	block	one line of an NC program; also a jaw block, title block or solid block	es			needs book source	no termbase entry in the shop sense
 30	construction	helper geometry not used to build the part (construction line, plane, axis)	es			needs book source	no termbase entry in the shop sense
 31	pitch	distance between neighbouring thread crests or teeth	es	paso	IATE 1136355	high	
-32	table	machine table the work is mounted on (also a data table or plasma table)	es			needs book source	accepted entry has no term in this language
+32	table	machine table the work is mounted on (also a data table or plasma table)	es	mesa	IATE 1216423	low	same as book
 33	nose	tip of a turning insert or of a ball/bull cutter	es			needs book source	no termbase entry in the shop sense
 34	condition	EDM: stored set of generator settings for a cut (also: a rule condition)	es			needs book source	no termbase entry in the shop sense
 35	draft	small taper given to walls so a moulded or cast part releases from the mould	es	conicidad	IATE 1426819	high	also: despulla (IATE 1397709, high)
-36	lead	lead-in or lead-out move; in threading, axial advance per revolution	es			needs book source	no termbase entry in the shop sense
+36	lead	lead-in or lead-out move; in threading, axial advance per revolution	es	paso helicoidal	IATE 1136334	high	thread lead only; not lead-in or lead-out; same as book
 37	work offset	stored zero point of the work on the machine (G54 and others)	es			needs book source	no termbase entry in the shop sense
 38	turning	lathe work, where the part spins and a fixed tool cuts it	es	torneado	IATE 1212011	medium	
 39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	es			needs book source	accepted entry has no term in this language
 40	tabs	CAM: small bridges left to hold cut-out parts in place (also UI: page tabs)	es			no source found	book pass: no source found (as rank 14)
 41	index	to rotate the work to a fixed angle	es			needs book source	no termbase entry in the shop sense
 42	rest	material left by an earlier tool (as in rest machining)	es			no source found	book pass: no source found (material restante/remanente/residual; only sobrante in sheet or sawing context)
-43	travel	how far an axis can move	es			needs book source	no termbase entry in the shop sense
+43	travel	how far an axis can move	es	desplazamiento	IATE 1590817	low	differs from book: carrera; recorrido
 44	pocket	closed recess cut down into a face; also the operation that clears it	es			needs book source	no termbase entry in the shop sense
 45	roll	rolling the tool around a corner; also roll rotation of the view or a ball	es			no source found	book pass: no source found (rodar, rotar, girar la vista; no view or tool-roll sense)
 46	spline	smooth curve through control points; also a toothed shaft	es			needs book source	accepted entry has no term in this language
@@ -54,13 +54,13 @@ rank	term	meaning	language	native_term	source	confidence	note
 52	home	machine reference position	es			needs book source	accepted entry has no term in this language
 53	mate	constraint between two parts in an assembly	es			no source found	book pass: no source found (relación de posición, restricción, ensamble constraints; no assembly mate sense)
 54	burn	in EDM, one spark erosion operation; in plasma, the cutting arc	es			needs book source	no termbase entry in the shop sense
-55	flank	side surface of a cutting edge or tooth	es			needs book source	accepted entry has no term in this language
+55	flank	side surface of a cutting edge or tooth	es	flanco	IATE 1136303	high	same as book
 56	rough	the roughing (bulk removal) stage or operation	es			needs book source	no termbase entry in the shop sense
 57	shell	feature that hollows a solid, leaving walls of a set thickness	es			no source found	book pass: no source found (vaciado, cascarón, pared delgada; no CAD shell feature)
 58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	es	pestaña	IATE 1697055	high	also: brida (IATE 1377816, high)
 59	jaws	the gripping parts of a vise or chuck	es			needs book source	accepted entry has no term in this language
 60	chip	piece of material removed by the cutting edge	es	viruta	IATE 1629490	medium	
-61	blank	pre-cut piece of stock ready for machining	es			needs book source	no termbase entry in the shop sense
+61	blank	pre-cut piece of stock ready for machining	es	pieza bruta	IATE 1190461	high	differs from book: pieza en bruto; preforma
 62	air	tool moving at feed in empty space	es			needs book source	no termbase entry in the shop sense
 63	cusp	ridge height left between passes	es			needs book source	no termbase entry in the shop sense
 64	true	running without wobble; to make concentric	es			needs book source	no termbase entry in the shop sense
@@ -71,7 +71,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 69	gauge	measuring tool or fixed size check	es	calibre	IATE 1215539	high	
 70	land	narrow flat behind a cutting edge	es			no source found	book pass: no source found (faja guía (drill margin, Gerling p. 97) and faceta; no cutting-edge land)
 71	lead-in	approach move that brings the tool onto the cut smoothly	es			needs book source	no termbase entry in the shop sense
-72	tap	tool that cuts an internal thread in a drilled hole	es			needs book source	no termbase entry in the shop sense
+72	tap	tool that cuts an internal thread in a drilled hole	es	macho de roscar	TERMIUM OH-001715	high	same as book
 73	allowance	material left on a surface for a later operation	es			needs book source	accepted entry has no term in this language
 74	finishing	final cutting to size with a light cut	es	acabado	IATE 1598113	high	
 75	scallop	ridge left between neighbouring ball-end passes	es			needs book source	no termbase entry in the shop sense
@@ -82,9 +82,9 @@ rank	term	meaning	language	native_term	source	confidence	note
 80	stepover	sideways distance between neighbouring passes	es			no source found	book pass: no source found (paso lateral, solape, solapamiento; only weld lap joints)
 81	chip load	material thickness removed by each tooth per revolution	es			needs book source	no termbase entry in the shop sense
 82	wear	small correction entered on the control for tool wear	es	desgaste	IATE 1420781	high	
-83	part	one finished piece, modelled or machined	es			needs book source	no termbase entry in the shop sense
+83	part	one finished piece, modelled or machined	es	pieza mecánica	IATE 1628630	medium	differs from book: pieza
 84	frame member	one structural profile in a weldment frame	es			no source found	book pass: no source found (perfil estructural, miembro de bastidor; nothing in weldment-frame sense)
-85	infeed	how the tool steps into a thread or groove pass by pass	es			needs book source	accepted entry has no term in this language
+85	infeed	how the tool steps into a thread or groove pass by pass	es	avance en profundidad	IATE 1629328	medium	differs from book: movimiento de penetración
 86	view	one projection of the part on a drawing	es			needs book source	accepted entry has no term in this language
 87	envelope	working volume of the machine	es			no source found	book pass: no source found (volumen/espacio/zona de trabajo; only generic hits)
 88	sketch	2D drawing on a plane that features are built from	es	bosquejo	TERMIUM KB-35806	medium	
@@ -124,13 +124,13 @@ rank	term	meaning	language	native_term	source	confidence	note
 122	island	raised area inside a pocket that must not be cut	es			no source found	book pass: no source found (isla; nothing found)
 123	loft	solid blending through several profiles	es			no source found	book pass: no source found (recubrimiento, transición entre perfiles; nothing found)
 124	parting	cutting off the part from the bar on a lathe	es			needs book source	accepted entry has no term in this language
-125	roughing	fast bulk removal of material, leaving some for finishing	es			needs book source	accepted entry has no term in this language
+125	roughing	fast bulk removal of material, leaving some for finishing	es	desbaste	IATE 1242436	low	same as book
 126	title block	box on a drawing with part name, scale, author	es			needs book source	accepted entry has no term in this language
 127	trunnion	tilting rotary table supported on both sides	es			no source found	book pass: no source found (mesa basculante/inclinable, muñón; only shaft journal sense)
 128	waterline	toolpath of constant-Z contours around a 3D shape	es			no source found	book pass: no source found (nivel Z constante; nothing found)
 129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	es	husillo principal	IATE 1628672	medium	
 130	wall	side surface of a part, pocket or boss	es			needs book source	accepted entry has no term in this language
-131	plate	flat stock or a flat part	es			needs book source	no termbase entry in the shop sense
+131	plate	flat stock or a flat part	es	chapa	TERMIUM OJ-000519	medium	differs from book: placa
 132	slot	narrow straight or curved groove as wide as (or a little wider than) the tool	es			needs book source	accepted entry has no term in this language
 133	boundary	limit curve that restricts where a toolpath cuts	es			no source found	book pass: no source found (límite, contorno de mecanizado; nothing in toolpath sense)
 134	bull nose	end mill with flat bottom and radiused corners	es			no source found	book pass: no source found (fresa tórica/toroidal, fresa de radio; nothing found)
@@ -143,7 +143,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 141	outline	outer boundary curve of a shape	es			needs book source	no termbase entry in the shop sense
 142	boring	enlarging a hole with a single-point tool	es			needs book source	accepted entry has no term in this language
 143	containment	boundary that keeps the toolpath inside a region	es			no source found	book pass: no source found (as rank 133; nothing found)
-144	core	mould half forming the inside shape	es			needs book source	no termbase entry in the shop sense
+144	core	mould half forming the inside shape	es	noyo	IATE 1397824	high	same as book
 145	hatch	pattern of lines filling a cut area	es			needs book source	accepted entry has no term in this language
 146	optional stop	program stop active only when switched on (M1)	es			needs book source	accepted entry has no term in this language
 147	parallels	precision ground bars that raise the work in a vise	es			needs book source	accepted entry has no term in this language
@@ -156,9 +156,9 @@ rank	term	meaning	language	native_term	source	confidence	note
 154	entry	how the tool enters the material	es			needs book source	no termbase entry in the shop sense
 155	mill	milling machine, or to cut with a rotating cutter	es			needs book source	no termbase entry in the shop sense
 156	pattern	copies of a feature placed in a row or circle	es			no source found	book pass: no source found (matriz/patrón circular o lineal; only a weld weave pattern)
-157	vise	machine vise: two jaws that clamp the work on the table	es			needs book source	accepted entry has no term in this language
+157	vise	machine vise: two jaws that clamp the work on the table	es	tornillo de banco	IATE 1629183	medium	same as book
 158	chamfer	small angled cut that replaces a sharp edge	es	chaflán	TERMIUM OH-2222	high	
-159	weld	joint made by fusing metal, or weldment features	es			needs book source	accepted entry has no term in this language
+159	weld	joint made by fusing metal, or weldment features	es	soldadura	IATE 1703211	high	same as book
 160	drill	tool, or operation, that makes a round hole by plunging along its axis	es	taladro	IATE 1211975	high	
 161	tangent	touching smoothly without a corner	es			needs book source	no termbase entry in the shop sense
 162	spoilboard	sacrificial board on a router table that the tool may cut into	es			no source found	book pass: no source found (tablero de sacrificio; not searched beyond shop books, nothing found)
@@ -171,7 +171,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 169	toolpath	the computed path the tool centre or tip follows	es			needs book source	accepted entry has no term in this language
 170	job	a set of setups and operations for one part	es			no source found	book pass: no source found (orden de trabajo; nothing found)
 171	rotary	rotary axis or table that turns the work	es			needs book source	no termbase entry in the shop sense
-172	assembly	design made of several placed parts	es			needs book source	no termbase entry in the shop sense
+172	assembly	design made of several placed parts	es	conjunto	IATE 1444083	high	same as book
 173	op	short for operation	es			no source found	book pass: no source found (abbreviation; not searched)
 174	exit	how the tool leaves the material	es			needs book source	no termbase entry in the shop sense
 175	scale	ratio of drawing size to real size	es			needs book source	accepted entry has no term in this language
@@ -187,24 +187,24 @@ rank	term	meaning	language	native_term	source	confidence	note
 185	lead angle	forward tilt of the tool in multi-axis cutting	es			no source found	book pass: no source found (ángulo de avance/inclinación en multieje; nothing found)
 186	nesting	arranging parts on a sheet to save material	es			needs book source	no termbase entry in the shop sense
 187	overhang	length a tool sticks out of the holder	es			needs book source	no termbase entry in the shop sense
-188	turret	indexing tool carrier on a lathe	es			needs book source	accepted entry has no term in this language
+188	turret	indexing tool carrier on a lathe	es	torreta portaútiles	IATE 1218070	high	differs from book: revólver; torreta
 189	electrode	the tool that sparks the shape in EDM	es	electrodo	IATE 1369743	medium	
 190	clamp	device that presses the work down or together	es	palanca de sujeción	IATE 1629174	medium	
-191	shank	cylindrical part of a cutter that is clamped in the holder	es			needs book source	accepted entry has no term in this language
+191	shank	cylindrical part of a cutter that is clamped in the holder	es	vástago	IATE 1211756	high	differs from book: mango; zanco
 192	tolerance	allowed deviation of the computed path or of a dimension	es	tolerancia dimensional	IATE 1628602	low	
 193	sweep	move a profile along a path to make a solid	es			no source found	book pass: no source found (barrido; only non-CAD uses)
-194	extrude	sweep a sketch profile straight to make a solid	es			needs book source	no termbase entry in the shop sense
+194	extrude	sweep a sketch profile straight to make a solid	es	extruir	IATE 1426852	low	differs from book: extrusión
 195	probe	touch sensor that measures the work or tool	es	sonda	IATE 1085395	medium	
 196	teeth	cutting edges of a tool, or the teeth of a gear	es	dentado	IATE 1136375	high	
 197	hub	central boss of a wheel or gear mounted on a shaft	es	buje	IATE 1154379	high	
-198	shaft	rotating cylindrical machine element	es			needs book source	accepted entry has no term in this language
+198	shaft	rotating cylindrical machine element	es	árbol	IATE 1374260	high	same as book
 199	tool library	stored list of available tools with their data	es			no source found	book pass: no source found (biblioteca/tabla de herramientas; Haas has a tool table page only)
 200	trim	cut curves or surfaces back to an intersection	es			needs book source	no termbase entry in the shop sense
 201	chord	straight segment approximating an arc	es	cuerda	IATE 1346497	low	
 202	construction line	helper line not used to build geometry	es			needs book source	accepted entry has no term in this language
 203	retract	moving the tool away (usually up) after a cut	es			needs book source	no termbase entry in the shop sense
-204	sheet metal	parts made by bending flat sheet	es			needs book source	accepted entry has no term in this language
-205	groove	narrow recess cut around or into a part	es			needs book source	accepted entry has no term in this language
+204	sheet metal	parts made by bending flat sheet	es	chapa metálica	IATE 1498522	high	differs from book: chapa; chapistería
+205	groove	narrow recess cut around or into a part	es	ranura	IATE 1426109	high	same as book
 206	split	cut one body or face into two	es			no source found	book pass: no source found (dividir, partir; nothing found)
 207	collision	the tool, holder or machine hitting the part, clamps or itself	es			needs book source	no termbase entry in the shop sense
 208	tooth	cutting edge of a multi-edge tool; also gear tooth	es	diente	IATE 1374182	high	
@@ -227,24 +227,24 @@ rank	term	meaning	language	native_term	source	confidence	note
 225	weldment	frame or structure made of welded members	es			needs book source	accepted entry has no term in this language
 226	kerf	width of material removed by a saw, laser, plasma or wire	es			needs book source	accepted entry has no term in this language
 227	workshop	the machine shop	es	taller	IATE 56338	medium	
-228	dowel	precision pin for locating parts	es			needs book source	accepted entry has no term in this language
+228	dowel	precision pin for locating parts	es	bulón de centraje	IATE 1626271	high	differs from book: clavija; pasador cilíndrico
 229	tool number	pocket/station number of a tool in the changer or turret	es			needs book source	no termbase entry in the shop sense
 230	centerline	chain line marking an axis of symmetry	es			needs book source	accepted entry has no term in this language
-231	coolant	cutting fluid or air that cools and clears chips	es			needs book source	no termbase entry in the shop sense
+231	coolant	cutting fluid or air that cools and clears chips	es	líquido de corte	IATE 1629392	medium	differs from book: refrigerante
 232	overlap	how far a closed cut continues past its start	es	recubrimiento	IATE 1405353	high	
 233	adaptive	roughing strategy that keeps the tool engagement constant	es			no source found	book pass: no source found (only control adaptativo (other sense))
 234	cycle	a built-in control routine such as a drilling cycle	es			needs book source	no termbase entry in the shop sense
 235	milling	cutting with a rotating multi-tooth cutter	es	fresado	IATE 1212008	high	
 236	threading	cutting a screw thread	es			needs book source	accepted entry has no term in this language
 237	tool axis	direction of the cutter centreline	es			needs book source	accepted entry has no term in this language
-238	workpiece	the part being machined	es			needs book source	accepted entry has no term in this language
+238	workpiece	the part being machined	es	pieza de trabajo	IATE 1629525	medium	same as book
 239	constrain	add a fixed relation to sketch geometry	es			no source found	book pass: no source found (restringir; nothing in sketch sense)
 240	thread mill	cutter that makes a thread by helical interpolation	es			no source found	book pass: no source found (fresa de/para roscar; nothing found)
 241	ID	inside diameter	es			needs book source	no termbase entry in the shop sense
 242	pipe	tubular routed body	es	tubo	IATE 1209964	high	
 243	cutting data	recommended speeds and feeds for a tool and material	es			needs book source	no termbase entry in the shop sense
 244	start point	where a toolpath begins	es			needs book source	no termbase entry in the shop sense
-245	axial	along the cutter axis (axial depth, stepdown)	es			no source found	book pass: no source found (profundidad axial; only general uses of axial)
+245	axial	along the cutter axis (axial depth, stepdown)	es	axial	IATE 1406013	medium	
 246	ball-nose	end mill with a hemispherical tip, for 3D surfaces	es			needs book source	no termbase entry in the shop sense
 247	compensation	control-side adjustment for tool radius or length	es			needs book source	no termbase entry in the shop sense
 248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	es			needs book source	accepted entry has no term in this language
@@ -290,7 +290,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 288	controller	the CNC control unit	es			needs book source	no termbase entry in the shop sense
 289	cross hole	hole drilled across a cylindrical part	es			no source found	book pass: no source found (agujero transversal; nothing found)
 290	end mill	rotating cutter that cuts with its side and end	es			needs book source	accepted entry has no term in this language
-291	grooving	cutting narrow recesses on a lathe	es			needs book source	accepted entry has no term in this language
+291	grooving	cutting narrow recesses on a lathe	es	ranurado	IATE 1218137	high	same as book
 292	pinion	the smaller gear of a pair	es	piñón	IATE 1136309	high	
 293	section view	view of the part cut by a plane	es			needs book source	accepted entry has no term in this language
 294	unfold	lay a bent sheet metal part flat	es			no source found	book pass: no source found (desplegar, desarrollo de la chapa; only other senses (see rank 121 desarrollo))
@@ -298,5 +298,5 @@ rank	term	meaning	language	native_term	source	confidence	note
 296	bend radius	inside radius of a sheet metal bend	es	radio de curvatura	IATE 1567180	medium	
 297	boring bar	single-point tool for enlarging and truing a hole	es	barra de mandrinar	IATE 1218069	high	
 298	corner radius	small radius ground on the corner of an end mill or insert	es			needs book source	accepted entry has no term in this language
-299	countersink	conical enlargement at a hole mouth for a flat-head screw	es			needs book source	accepted entry has no term in this language
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	es	avellanar	IATE 1629512	medium	differs from book: avellanado
 300	deburr	removing burrs and sharp edges	es			needs book source	accepted entry has no term in this language

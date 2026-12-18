@@ -213,3 +213,50 @@ cell. The book rows are not changed: a reviewer's term without a page is not a b
 **Dropped (review).** *Recording it in `reviewed-entries.tsv`*: that file lists termbase entry ids
 only. *Replacing book rows with the reviewer's terms*: both stay; the translator reads the review
 first.
+
+**Decided (termbase gap fill, 2026-12-18).** The empty cells (`needs book source`, `no source found`)
+of sv nl ro de fr es it pl cs fi da pt get a second termbase pass from two shop subsets: the IATE
+2019 export filtered to mechanical engineering, metal industries and shop keywords in related
+domains, and the TERMIUM Plus open data (release 2026-05-04) filtered to the mechanics, machine
+tooling, metallurgy and plastics subjects. Candidates are the entries whose English term is the
+glossary term (or its plural), plus a short synonym list for terms an exact match misses (tool path,
+machine vice, cutting fluid, surface roughness, turnings, rotational speed, bending radius, kerf
+width). Each entry was read against the `meaning` column, as in the first pass; the accepted ones
+are appended to `reviewed-entries.tsv` under a `# gap fill 2026-12-18` line, with the languages kept
+(`only=`, `-xx`), the native term chosen where an entry lists several (`it=utensile`), a confidence
+cap (`low`, `medium`) and a note (`note=thread lead only`). `termbase_gap_fill.py` writes the cells:
+same confidence rules as `fill.py`, only empty cells, never a cell that has a native term
+(termbase or `keep-english`), and none of the 50 Romanian terms with a native review. Where the
+language has book rows the note says `same as book` or `differs from book: ...`; both stay.
+TERMIUM ids in this pass are the subset ids (`TERMIUM OH-001715`: file code and data row, six
+digits), not the record positions of the first pass.
+
+Result: 81 accepted entries, 219 cells filled: sv 19, nl 21, ro 3, de 17, fr 20, es 31, it 27,
+pl 3, cs 2, fi 29, da 21, pt 26. Cells still empty in these twelve languages: 2,674 of 3,600 (sv 232,
+nl 192, ro 284, de 190, fr 156, es 209, it 204, pl 294, cs 295, fi 211, da 201, pt 206; ro counts the
+41 reviewed terms whose cell stays empty because the review file carries them).
+
+**Why.** The first pass kept most cells empty rather than wrong. Reading the same IATE export again
+per empty cell, with the shop subset's domains and the synonym list, finds entries the first pass
+did not have in its candidate list (cutting fluid, machine vice, tool path) or skipped for a
+language where one term of the entry is still the shop word (`utensile`, `mandrino`, `maschio` for
+a mould core). The cells are still a termbase source, not a native check.
+
+**Licences (gap fill).** The subset notes say the IATE download conditions (read 2026-12-18 by the
+subset's maker) ask for the acknowledgement "Download IATE, European Union, [year]"; the README now
+gives that line beside the earlier one. The TERMIUM subset notes name the Open Government Licence –
+Canada 2.0 with the generic statement already used here. Both lines need the owner's check before
+publication outside this repository, as before. Only native terms and entry ids are recorded.
+
+**Dropped (gap fill).**
+- *Entries in another sense*, though the native word is often the shop word: rolling and weld
+  *pass*, gear-tooth *offset* and *clearance*, mechanical *chain* and *link*, a vehicle *control*,
+  casting *pattern*, furnace *shell*, glass *flute* and *bend*, track and textile *gauge*, tensile-test
+  *gauge length*, a spark-plug *spark gap*, a spindle *nose*, wheel-hub *boss*, rolled *section* and
+  *profile* (fr kept from a lathe-work TERMIUM entry), refrigeration *coolant*.
+- *IATE reliability 1 terms*, and long descriptive phrases given as a term (fi *spline*).
+- *Languages of an accepted entry with a wrong word*: sv *verktyg* (glass-industry tools), sv
+  *skjutmått* (a caliper) for *gauge*, it *tavolo* (furniture) for *table*, pt *buraco* for *cavity*.
+- *Terms the first pass dropped on purpose* (es/pt *jaw* entry `mandíbula`, es *wire* `alambre`,
+  es/pt *kerf*): kept as they were unless a different entry has the shop word (es *mordaza*,
+  pt *mordente*, pt *largura do corte*).
