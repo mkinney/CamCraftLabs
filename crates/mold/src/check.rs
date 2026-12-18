@@ -1,11 +1,13 @@
 //! Runs every part check along the pull and gathers the findings, the marked faces and the
-//! offered draft steps. Provenance: our own code.
+//! offered draft steps, and the gate and weld-line hints (CamCraftLabs#571) apart from them.
+//! Provenance: our own code.
 
 use crate::hit::Hit;
 use crate::rules::rules;
 use crate::sample::Field;
+use crate::score::{Rating, rate, weights};
 use crate::settings::{Settings, label};
-use crate::{bosses, corners, draft, material, ribs, undercut, walls};
+use crate::{bosses, corners, draft, hints, material, ribs, undercut, walls};
 use findings::Report;
 use machinability::brep::Brep;
 use machinability::geom::{Mesh, V, dot, len, unit};
@@ -33,6 +35,8 @@ pub struct Check {
     /// Spacing of the sample points, in mm.
     pub spacing: f64,
     pub report: Report,
+    /// The score and verdict of the report (CamCraftLabs#567).
+    pub rating: Rating,
     pub marks: Vec<Mark>,
     /// The offered draft as a SolidCraft command script (`solid.draft` steps), when a draft
     /// finding offers one. Run it on the part's design, or add its steps to the part's script.
@@ -40,6 +44,11 @@ pub struct Check {
     /// What the casting check measured (CamCraftLabs#235); None for injection.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub cast: Option<crate::cast::CastFacts>,
+    /// Gate, weld-line and vent hints (CamCraftLabs#571): advice from a fill estimate, in the
+    /// shared finding form, kept apart from the findings; empty for casting.
+    pub hints: Vec<findings::Finding>,
+    /// What a picture marks for each hint (same order as the hints).
+    pub hint_marks: Vec<Mark>,
 }
 
 pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
@@ -63,6 +72,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     }
     let mut s = s.clone();
     s.pull = unit(s.pull);
+    s.side_actions = crate::side_action::checked(&s.side_actions, s.pull)?;
     let mesh = Mesh::from_brep(brep);
     if mesh.tris.is_empty() {
         return Err(format!("{file}: the part has no surface mesh"));
@@ -79,6 +89,17 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     let held = undercut::held(brep, &mesh, &field, s.pull, parting);
     let held_faces = undercut::held_faces(brep, &field, &held);
 
+    let found = bosses::find(brep);
+    let part = hints::Part {
+        brep,
+        mesh: &mesh,
+        field: &field,
+        nominal,
+        bosses: &found,
+        material: &mat_id,
+    };
+    hints::validate(&part, &s)?;
+    let mut hints = hints::hints(&rules, &part, &s)?;
     let mut hits: Vec<Hit> = Vec::new();
     hits.extend(undercut::check(
         &rules,
@@ -89,16 +110,16 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         s.pull,
         parting,
         (&mat_id, &mat),
-    ));
+        &s.side_actions,
+    )?);
     let (draft_hits, steps) = draft::check(&rules, brep, &mesh, &field, &held_faces, &s, parting)?;
     hits.extend(draft_hits);
     hits.extend(corners::check(&rules, brep, nominal)?);
     if let Some(t) = nominal {
         hits.extend(walls::wall(&rules, brep, &field, t, (&mat_id, &mat)));
         hits.extend(walls::uniform(&rules, &field, t)?);
-        let found = bosses::find(brep);
-        // A boss's wall is its own finding: a thick section that takes in a boss is not
-        // reported again as MOLD-THICK.
+        // A boss's wall, and its joint with a wall or rib (CamCraftLabs#568), are its own
+        // findings: a thick section that takes in a boss is not reported again as MOLD-THICK.
         let boss_faces: Vec<usize> = found
             .iter()
             .flat_map(|b| b.faces.iter().chain(&b.hole_faces).copied())
@@ -109,20 +130,17 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
                 .filter(|h| !h.faces.iter().any(|f| boss_faces.contains(f))),
         );
         hits.extend(bosses::check(&rules, &found, t)?);
+        hits.extend(bosses::joints(&rules, &field, &found, t)?);
         hits.extend(ribs::check(&rules, brep, &field, t)?);
     }
-    for h in &mut hits {
+    for h in hits.iter_mut().chain(hints.iter_mut()) {
         h.finding.location.file = Some(file.to_string());
     }
     hits.sort_by_key(|h| h.finding.severity);
-    let marks = hits
-        .iter()
-        .map(|h| Mark {
-            rule_id: h.finding.rule_id.clone(),
-            faces: h.faces.clone(),
-            at: h.at,
-        })
-        .collect();
+    let marks = marks_of(&hits);
+    let hint_marks = marks_of(&hints);
+    let report = Report::new(hits.into_iter().map(|h| h.finding).collect());
+    let rating = rate(&report.findings, &weights()?);
     let draft_script = (!steps.is_empty()).then(|| {
         json!({
             "note": format!("Draft offered by mold check for {file} (pull {}, parting plane at {parting:.3} mm). Run these steps on the part's design, or add them to the part's command script.", label(s.pull)),
@@ -137,9 +155,22 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         material: mat_id,
         nominal_wall: nominal,
         spacing: field.spacing,
-        report: Report::new(hits.into_iter().map(|h| h.finding).collect()),
+        report,
+        rating,
         marks,
         draft_script,
         cast: None,
+        hints: hints.into_iter().map(|h| h.finding).collect(),
+        hint_marks,
     })
+}
+
+fn marks_of(hits: &[Hit]) -> Vec<Mark> {
+    hits.iter()
+        .map(|h| Mark {
+            rule_id: h.finding.rule_id.clone(),
+            faces: h.faces.clone(),
+            at: h.at,
+        })
+        .collect()
 }

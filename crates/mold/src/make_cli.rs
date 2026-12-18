@@ -1,10 +1,12 @@
 //! `mold make <part> --machine ID --out mold.json [options]` (CamCraftLabs#234), with
 //! `--process epoxy-tooling` (the same mold cast in epoxy) and `--process resin-silicone|
 //! pewter-silicone` (a silicone mold) of CamCraftLabs#236, and `mold make <part> --process
-//! gravity-permanent|zamak-gravity --material METAL ...` (CamCraftLabs#235).
+//! gravity-permanent|zamak-gravity --material METAL ...` (CamCraftLabs#235), and `--cavities 2|4`
+//! (CamCraftLabs#579).
 //! Provenance: our own CLI.
 
 use crate::make::MakeSettings;
+use crate::make_gate::GateKind;
 use crate::make_script::{part_script, script};
 use crate::settings::{Settings, parse_pull, process_and_material};
 
@@ -12,13 +14,23 @@ pub const USAGE: &str = "  mold make <part.step|part.solidcraft|part.sc|part.jso
              --out MOLD.json [--part-out PART.json] [--material pp|hdpe|ldpe|ps|abs]
              [--parting MM] [--pull +z] [--shrink PCT] [--add-draft] [--part-body NAME]
              [--process injection|epoxy-tooling] [--mold-material EPOXY] [--format text|json]
+             [--gate edge|fan|tab|tunnel|pin] [--cavities 1|2|4]
+             [--runner full-round|trapezoid|half-round] [--runner-half fixed|moving]
       Writes a two-plate injection mold with a flat parting plane as a SolidCraft command
       script: run it with solidcraft-cli run MOLD.json --in <part.step> --out halves.step.
+      --runner trapezoid|half-round cuts the runner in one half only (--runner-half: fixed is
+      the sprue side, moving the ejector side), sized for the flow of the full-round runner.
+      --cavities 2 lays two cavities in line, 4 as an H, on a runner with the same length to
+      each gate and the sprue in the middle (default 1); a layout whose shot, clamp or block
+      does not fit the machine is refused.
       --part-out writes the part as the cavity takes it (draft and shrinkage only).
       --part-body is the part's body name in SolidCraft (default: the solid's name in a STEP).
       --process epoxy-tooling casts the mold in an epoxy (sika-ec415 by default, or
       --mold-material sika-ec433|sika-ec439|epoxacast655): the cavity takes the plastic's and
       the epoxy's cure shrinkage, and the epoxy's limits are findings (EPOXY-LIMITS).
+      --gate picks the gate (CamCraftLabs#577): edge (the default), fan, tab or tunnel (submarine),
+      each sized by its rule (MOLD-GATE, MOLD-GATE-FAN, -TAB, -TUNNEL); pin (pinpoint) is
+      refused: it needs a three-plate mold.
   mold make <part> --process resin-silicone|pewter-silicone --out MOLD.json
              [--material smooth-cast-300|pewter-low-melt|METAL] [--mold-material SILICONE]
              [--part-out PART.json] [--parting MM] [--shrink PCT] [--part-body NAME] [--format ...]
@@ -49,7 +61,9 @@ pub fn run(args: &[String]) -> Result<(), String> {
         (None, None, None, None, None, None);
     let (mut shrink, mut add_draft) = (None, false);
     let (mut process, mut material, mut mold_material) = (None, None, None);
-    let (mut crucible, mut crucible_cm3) = (None, None);
+    let (mut crucible, mut crucible_cm3, mut gate) = (None, None, None);
+    let (mut runner, mut runner_half) = (None, None);
+    let mut cavities = 1;
     let mut it = args.iter();
     while let Some(a) = it.next() {
         let mut val = |name: &str| it.next().cloned().ok_or(format!("{name} needs a value"));
@@ -68,6 +82,15 @@ pub fn run(args: &[String]) -> Result<(), String> {
             "--parting" => s.parting = Some(number(a, &val(a)?)?),
             "--shrink" => shrink = Some(number(a, &val(a)?)?),
             "--add-draft" => add_draft = true,
+            "--gate" => gate = Some(GateKind::parse(&val(a)?).map_err(|e| format!("--{e}"))?),
+            "--runner" => runner = Some(val("--runner")?),
+            "--runner-half" => runner_half = Some(val("--runner-half")?),
+            "--cavities" => {
+                cavities = val(a)?
+                    .trim()
+                    .parse()
+                    .map_err(|_| "--cavities: 1, 2 or 4".to_string())?
+            }
             f if !f.starts_with("--") && file.is_none() => file = Some(f.to_string()),
             other => return Err(format!("unknown argument {other}\n{USAGE}")),
         }
@@ -77,6 +100,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
         return Err(format!("unknown format {format}"));
     }
     let process = process.unwrap_or_else(|| "injection".into());
+    crate::make_cavities::valid(cavities, &process).map_err(|e| format!("--cavities: {e}"))?;
     let silicone = crate::silicone::is_silicone(&process);
     // A gravity casting process (CamCraftLabs#235): the part check runs its CAST-* rules.
     let gravity = crate::cast::is_casting(&process);
@@ -90,6 +114,13 @@ pub fn run(args: &[String]) -> Result<(), String> {
     if !gravity && (crucible.is_some() || crucible_cm3.is_some()) {
         return Err("--crucible and --crucible-cm3 are for a gravity mold (--process)".into());
     }
+    if (silicone || gravity) && gate.is_some() {
+        return Err("--gate is for an injection mold (injection or epoxy-tooling)".into());
+    }
+    if (silicone || gravity) && (runner.is_some() || runner_half.is_some()) {
+        return Err("--runner and --runner-half are for an injection mold".into());
+    }
+    let run = crate::make_runner_shape::Runner::parse(runner.as_deref(), runner_half.as_deref())?;
     if gravity && mold_material.is_some() {
         return Err("--mold-material is for an epoxy or silicone mold, not a gravity mold".into());
     }
@@ -146,11 +177,13 @@ pub fn run(args: &[String]) -> Result<(), String> {
         add_draft,
         shrink_pct: shrink,
         part_body,
+        gate: gate.unwrap_or_default(),
+        cavities,
     };
     if silicone {
         return run_silicone(&file, &ms, &out, part_out.as_deref(), &format);
     }
-    let made = crate::make_file(&file, &ms)?;
+    let made = crate::make_file_with(&file, &ms, &run)?;
     let draft = match (add_draft, &made.check.draft_script) {
         (true, Some(d)) => Some(d),
         (true, None) => return Err("--add-draft: the part check offers no draft".into()),
@@ -188,6 +221,19 @@ pub fn run(args: &[String]) -> Result<(), String> {
                 p.cuts.len(),
                 made.report.findings.len()
             );
+            if let Some(l) = &p.layout {
+                let flow = l.flow_mm.iter().map(|f| format!("{f:.1}"));
+                let runner = l.runner_mm.iter().map(|d| format!("{d:.2}"));
+                println!(
+                    "cavities: {} ({}), sprue at ({:.1}, {:.1}), runner {} mm, flow to each gate {} mm",
+                    l.cavities,
+                    l.kind,
+                    l.sprue[0],
+                    l.sprue[1],
+                    runner.collect::<Vec<_>>().join(" / "),
+                    flow.collect::<Vec<_>>().join(" / ")
+                );
+            }
             print_tail(&out, &p.notes, &made.report);
         }
     }

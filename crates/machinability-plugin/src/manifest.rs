@@ -24,8 +24,10 @@ pub const MIN_HOST_VERSION: &str = "0.60.2";
 /// command group either, and reach no other plugin's data.
 /// `timeline.add` only tests a corner fix's fillet, and `timeline.delete` only takes back a
 /// fillet the same run made: each test, and the fix when the check after it fails
-/// (CamCraftLabs#461, partial.rs).
-pub const COMMANDS: [&str; 15] = [
+/// (CamCraftLabs#461, partial.rs). `timeline.redefine` turns the Fillet feature of a round outside
+/// edge into a Chamfer feature of the same edges (CamCraftLabs#573); it is in no command group
+/// either, and the slot fix of CamCraftLabs#573 is a `solid.offset_face`.
+pub const COMMANDS: [&str; 16] = [
     "inspect.measure",
     "file.export_step",
     "model.faces",
@@ -39,6 +41,7 @@ pub const COMMANDS: [&str; 15] = [
     "timeline.edit",
     "timeline.add",
     "timeline.delete",
+    "timeline.redefine",
     "storage.get",
     "storage.set",
 ];
@@ -63,11 +66,11 @@ pub const RIBBON_TAB: &str = "Inspect";
 /// the Plugins menu and the Model tab's Plugins group. The entries that CamCraftLabs#307 lists have
 /// its names, except `fix`: it rounds every sharp corner unless its dialog says otherwise
 /// (CamCraftLabs#309), so "Fix this corner" would be wrong for it.
-pub const ENTRIES: [(&str, &str, &str); 19] = [
+pub const ENTRIES: [(&str, &str, &str); 22] = [
     (
         "rate",
         "Rate this design",
-        "Rates how easy the open design is to mill on a 3-axis mill and shows the score, the setups and the findings in the Machinability panel.",
+        "Rates how easy the open design is to mill on a 3-axis mill and shows the score, the setups and the findings in the Rating results panel.",
     ),
     (
         "show",
@@ -114,10 +117,16 @@ pub const ENTRIES: [(&str, &str, &str); 19] = [
         "Save the log to a file",
         "Panel only: writes the panel's last runs to machinability-log.txt in the work folder.",
     ),
+    // The panel's Export report button (CamCraftLabs#574).
+    (
+        "report-save",
+        "Export a shop report",
+        "Panel only: rates the design again and writes a shop report to machinability-report.md in the work folder.",
+    ),
     (
         "fix-finding",
         "Fix a hole or a small radius",
-        "Fixes one hole or small-radius finding as one undoable edit: give the action and the finding's number or a point near it.",
+        "Fixes one hole, small-radius, round-edge or deep-slot finding as one undoable edit: give the action and the finding's number or a point near it.",
     ),
     (
         "fix-through",
@@ -145,6 +154,16 @@ pub const ENTRIES: [(&str, &str, &str); 19] = [
         "Panel only: grows the small inside radius of the chosen row to the tool radius in its Fillet feature.",
     ),
     (
+        "fix-chamfer-edge",
+        "Chamfer instead of the round",
+        "Panel only: makes the round outside edge of the chosen row a 45 degree chamfer of the same width, in its Fillet feature.",
+    ),
+    (
+        "fix-widen-slot",
+        "Widen to a common cutter",
+        "Panel only: moves the walls of the chosen deep narrow slot back until it is as wide as the smallest common end mill that reaches its depth.",
+    ),
+    (
         "set-intent",
         "Set the machining intent",
         "Keeps the material, machine, finish, smallest tool and stock in the design; every rating of it then uses them. One undo step.",
@@ -162,22 +181,26 @@ pub const ENTRIES: [(&str, &str, &str); 19] = [
     ),
 ];
 /// The buttons at the top of the panel: always there, above the rating (CamCraftLabs#309), with
-/// **Edit intent** for the design's machining intent (CamCraftLabs#396).
-pub const TOP_BUTTONS: [(&str, &str); 4] = [
+/// **Edit intent** for the design's machining intent (CamCraftLabs#396), and **Export report**
+/// for a shop report (CamCraftLabs#574).
+pub const TOP_BUTTONS: [(&str, &str); 5] = [
     ("rate", "Rate again"),
     ("fix-all", "Fix all sharp corners"),
+    ("report-save", "Export report"),
     ("settings", "Settings"),
     (crate::intent::EDIT_ENTRY, "Edit intent"),
 ];
 /// The panel's buttons of the hole and radius fixes (CamCraftLabs#312), one per
 /// `machinability::holefix::Action`, each acting on the row clicked last and only on rows of
 /// its own rule: `fix-<action id>`, named as the action's title.
-pub const HOLE_BUTTONS: [(&str, &str); 5] = [
+pub const HOLE_BUTTONS: [(&str, &str); 7] = [
     ("fix-through", "Make it a through hole"),
     ("fix-shorten", "Shorten the hole"),
     ("fix-smaller-drill", "Smaller common drill"),
     ("fix-larger-drill", "Larger common drill"),
     ("fix-grow-radius", "Grow the radius to the tool"),
+    ("fix-chamfer-edge", "Chamfer instead of the round"),
+    ("fix-widen-slot", "Widen to a common cutter"),
 ];
 /// The buttons above the findings: they act on the row clicked last, its group, or show every
 /// rule again. `fix-row` and `fix-like` have their own words here, not their names in [`ENTRIES`]:
@@ -201,7 +224,14 @@ pub const RIBBON_LABELS: [(&str, &str); 4] = [
     (crate::intent::EDIT_ENTRY, "Intent"),
 ];
 /// The entries only the panel's buttons call, besides `show` (the click on a row).
-pub const PANEL_ENTRIES: [&str; 5] = ["fix-row", "fix-like", "fix-all", "show-all", "log-save"];
+pub const PANEL_ENTRIES: [&str; 6] = [
+    "fix-row",
+    "fix-like",
+    "fix-all",
+    "show-all",
+    "log-save",
+    "report-save",
+];
 
 /// The name and text of entry `name` in [`ENTRIES`].
 pub fn entry_text(name: &str) -> Option<(&'static str, &'static str)> {
@@ -264,9 +294,9 @@ pub fn manifest(version: &str) -> Result<Value, String> {
          "slots": ribbon("fix")?}),
     ];
     for name in PANEL_ENTRIES {
-        // The fixes are jobs (a fillet and a new rating may take long); the list and the log
-        // are quick.
-        let job = name.starts_with("fix-");
+        // The fixes and the report are jobs (a fillet and a new rating may take long); the list
+        // and the log are quick.
+        let job = name.starts_with("fix-") || name == "report-save";
         entries.push(json!({"name": name, "effect": "edit", "job": job,
          "input_schema": named(name, event_schema())?}));
     }

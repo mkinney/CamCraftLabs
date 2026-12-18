@@ -1,0 +1,161 @@
+//! The **Make mold** action (CamCraftLabs#576): the mold of `mold make` for the open design, with
+//! the panel's settings (process, material, machine, pull, parting plane). The plan is the one the
+//! CLI makes: both call `mold::make::make`, and the commands are those of the CLI's script
+//! (`mold::make_script::script`). The panel shows the part check with the mold's findings after it
+//! (shot, clamp, flow and size, or the casting feed checks); a mold that does not fit the machine
+//! is refused with the reason, and nothing is changed.
+//! Provenance: our own code on the mold crate's `make` (docs/decisions/234-mold-make.md,
+//! docs/decisions/576-make-mold-action.md).
+
+use crate::report;
+use findings::{Report, Severity};
+use machinability_plugin::report::Cell;
+use mold::make::{Made, MakeSettings, Plan};
+use mold::make_gate::GateKind;
+use serde_json::{Value, json};
+
+/// The rules of the machine fit (`mold::fit`): a finding of these that will fail refuses the mold.
+pub const FIT_RULES: [&str; 4] = ["MOLD-SHOT", "MOLD-CLAMP", "MOLD-FLOW", "MOLD-SIZE"];
+
+/// The settings of `mold make` from the panel's: the check's settings, the machine (needed for
+/// an injection mold; a casting mold takes none), the gate type (none: the edge gate,
+/// CamCraftLabs#577; an unknown name is refused) and the part's body name in SolidCraft.
+pub fn settings(
+    check: &mold::Settings,
+    machine: Option<&str>,
+    gate: Option<&str>,
+    part_body: &str,
+) -> Result<MakeSettings, String> {
+    let gate = match gate {
+        Some(g) => GateKind::parse(g).map_err(|e| format!("Gate type: {e}"))?,
+        None => GateKind::default(),
+    };
+    let machine = match (mold::cast::is_casting(&check.process), machine) {
+        (true, _) => String::new(),
+        (false, Some(m)) => m.to_string(),
+        (false, None) => {
+            return Err(
+                "Choose the injection machine in Settings: the mold is sized for its nozzle, shot and clamp, and there is no default machine.".into(),
+            );
+        }
+    };
+    Ok(MakeSettings {
+        cavities: 1,
+        check: check.clone(),
+        process: check.process.clone(),
+        mold_material: None,
+        machine,
+        crucible: None,
+        crucible_cm3: None,
+        add_draft: false,
+        shrink_pct: None,
+        part_body: part_body.to_string(),
+        gate,
+    })
+}
+
+/// Why the mold is refused: the first fit finding that will fail (or is unsafe), or none.
+pub fn refusal(report: &Report) -> Option<String> {
+    report
+        .findings
+        .iter()
+        .find(|f| {
+            FIT_RULES.contains(&f.rule_id.as_str())
+                && matches!(f.severity, Severity::Unsafe | Severity::WillFail)
+        })
+        .map(|f| format!("The mold does not fit ({}): {}", f.rule_id, f.what))
+}
+
+/// The SolidCraft commands of the plan, in order: the CLI's script without the offered draft
+/// (the panel's **Fix draft** adds that).
+pub fn commands(plan: &Plan) -> Vec<(String, Value)> {
+    let script = mold::make_script::script(plan, None);
+    script["commands"]
+        .as_array()
+        .map(|steps| {
+            steps
+                .iter()
+                .filter_map(|s| Some((s["command"].as_str()?.to_string(), s["params"].clone())))
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// A planned mold: the plan, why it is refused (if it is), the commands that make it, the reply
+/// and the panel's cells.
+pub struct Planned {
+    pub made: Made,
+    pub refusal: Option<String>,
+    pub commands: Vec<(String, Value)>,
+    pub reply: Value,
+    pub cells: Vec<(String, Cell)>,
+}
+
+/// The block's size, mm.
+pub fn block_mm(plan: &Plan) -> [f64; 3] {
+    [0, 1, 2].map(|k| plan.block_max[k] - plan.block_min[k])
+}
+
+/// The panel's status after the mold is made.
+pub fn status(plan: &Plan) -> String {
+    let [x, y, z] = block_mm(plan).map(machinability_plugin::panel::mm);
+    format!(
+        "Made the mold: block {x} x {y} x {z} mm, {} cuts, split at the parting plane. Undo to go back.",
+        plan.cuts.len()
+    )
+}
+
+/// Plans the mold of the exported design (one body) with `s`, `machine` and `gate`, and names
+/// the faces of its findings from the `model.faces` reply.
+pub fn plan(
+    step_text: &str,
+    s: &mold::Settings,
+    machine: Option<&str>,
+    gate: Option<&str>,
+    bodies: &[String],
+    model_faces: &[Value],
+) -> Result<Planned, String> {
+    let [body] = bodies else {
+        return Err(format!(
+            "Make mold takes a design with one body; this one has {}.",
+            bodies.len()
+        ));
+    };
+    let brep = crate::read_step(step_text)?;
+    let made = mold::make::make(body, &brep, &settings(s, machine, gate, body)?)?;
+    let refusal = refusal(&made.report);
+    let commands = match refusal {
+        Some(_) => Vec::new(),
+        None => commands(&made.plan),
+    };
+    // The part check with the mold's findings after it: rows past the check's own name no faces.
+    let mut shown = made.check.clone();
+    shown.report = made.report.clone();
+    let (sc, matched) = crate::named_faces(&brep, model_faces);
+    let rows = report::rows(&shown, &sc, &matched, bodies);
+    let named = matched.iter().filter(|m| m.is_some()).count();
+    let mut reply = report::reply(&shown, &rows, brep.faces.len(), named);
+    let p = &made.plan;
+    reply["made"] = json!(false);
+    reply["refused"] = json!(refusal);
+    reply["mold"] = json!({
+        "process": p.process,
+        "machine": p.machine,
+        "gate": p.gate_type.map(|g| g.name()),
+        "material": p.material,
+        "shrink_pct": p.shrink_pct,
+        "parting": p.parting,
+        "block_mm": block_mm(p),
+        "cuts": p.cuts.iter().map(|c| json!({"piece": c.piece, "rule": c.rule})).collect::<Vec<_>>(),
+        "commands": commands.len(),
+        "notes": p.notes,
+    });
+    let cells = report::cells(&shown, &rows, bodies, brep.faces.len());
+    Ok(Planned {
+        made,
+        refusal,
+        commands,
+        reply,
+        cells,
+    })
+}

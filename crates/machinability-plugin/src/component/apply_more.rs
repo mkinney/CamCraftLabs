@@ -1,6 +1,7 @@
-//! The hole and radius fixes (CamCraftLabs#312): the tool entry `fix-finding` and the panel
-//! buttons `fix-<action>`. Each fix is one SolidCraft command in this one call, so one Undo takes
-//! it back; the design is checked after it, and any error from the command on fails the call,
+//! The hole and radius fixes (CamCraftLabs#312), and the chamfer and widen-slot fixes
+//! (CamCraftLabs#573): the tool entry `fix-finding` and the panel buttons `fix-<action>`. Each
+//! fix is one SolidCraft command in this one call, so one Undo takes it back; the design is
+//! checked after it, and any error from the command on fails the call,
 //! so SolidCraft rolls it back. A fix that cannot be done here applies nothing and says why in
 //! the panel. Split from component.rs to keep each file short.
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
@@ -14,6 +15,7 @@ use super::{
 use crate::fixmore::{self, Planned, Which};
 use crate::options;
 use machinability::brep::Brep;
+use machinability::chamferfix::{self, Bevel};
 use machinability::holefix::{self, Action, Edit, Round};
 use serde_json::{Value, json};
 
@@ -47,18 +49,21 @@ fn refused(act: Action, n: Option<usize>, why: &str) -> Result<Value, FixFailed>
     refuse(reply, &status).map_err(unchanged)
 }
 
-/// The `timeline.edit` of the Fillet feature that made radius `r`, or why there is none.
-fn fillet_edit(r: &Round, brep: &Brep, body: &str) -> Result<Result<Edit, String>, PluginError> {
-    let faces = run("model.faces", &json!({ "body": body }))?;
-    let sc = crate::faces::parse_model_faces(0, &faces);
+/// A feature's `made_by` and `timeline.inspect` replies, or why there are none.
+type Made = Result<(Value, Value), String>;
+
+/// The feature that made the first of `faces` that SolidCraft finds: the `made_by` of
+/// `inspect.face_kernel_info` and that feature's `timeline.inspect`, or why there is none.
+fn made_by(faces: &[usize], brep: &Brep, body: &str) -> Result<Made, PluginError> {
+    let listed = run("model.faces", &json!({ "body": body }))?;
+    let sc = crate::faces::parse_model_faces(0, &listed);
     let matched = crate::faces::match_faces(brep, &sc);
-    let Some(face) = r
-        .faces
+    let Some(face) = faces
         .iter()
         .find_map(|k| matched.get(*k).copied().flatten())
         .and_then(|j| sc.get(j))
     else {
-        return Ok(Err("SolidCraft found none of the radius's faces".into()));
+        return Ok(Err("SolidCraft found none of the round's faces".into()));
     };
     let info = run(
         "inspect.face_kernel_info",
@@ -69,8 +74,29 @@ fn fillet_edit(r: &Round, brep: &Brep, body: &str) -> Result<Result<Edit, String
         Some(id) => run("timeline.inspect", &json!({ "feature": id }))?,
         None => Value::Null,
     };
-    Ok(fixmore::fillet_feature(&made_by, &inspected)
-        .map(|(id, name)| holefix::round_edit(r, &id, &name)))
+    Ok(Ok((made_by, inspected)))
+}
+
+/// The `timeline.edit` of the Fillet feature that made radius `r`, or why there is none.
+fn fillet_edit(r: &Round, brep: &Brep, body: &str) -> Result<Result<Edit, String>, PluginError> {
+    Ok(
+        made_by(&r.faces, brep, body)?.and_then(|(made, inspected)| {
+            fixmore::fillet_feature(&made, &inspected)
+                .map(|(id, name)| holefix::round_edit(r, &id, &name))
+        }),
+    )
+}
+
+/// The `timeline.redefine` that makes the Fillet feature of round edge `b` a Chamfer feature of
+/// the same edges (CamCraftLabs#573), or why it cannot.
+fn chamfer_edit(b: &Bevel, brep: &Brep, body: &str) -> Result<Result<Edit, String>, PluginError> {
+    Ok(
+        made_by(&b.faces, brep, body)?.and_then(|(made, inspected)| {
+            let (id, name) = fixmore::fillet_feature(&made, &inspected)?;
+            let params = fixmore::chamfer_params(&inspected, &name)?;
+            Ok(chamferfix::bevel_edit(b, &id, &name, &params))
+        }),
+    )
 }
 
 /// A hole or radius fix: `from` is the action of a panel button (on the row clicked last), or
@@ -105,7 +131,7 @@ pub(super) fn fix_more(params: &Value, from: Option<Action>) -> Result<Value, Fi
     }
     control::progress(0.1, "exporting the design to STEP");
     let text = export(crate::STEP_FILE).map_err(unchanged)?;
-    control::progress(0.25, "finding the hole or radius");
+    control::progress(0.25, "finding the place to fix");
     let brep =
         machinability_web::step::read(&text).map_err(|e| unchanged(PluginError::Unsupported(e)))?;
     drop(text);
@@ -119,6 +145,10 @@ pub(super) fn fix_more(params: &Value, from: Option<Action>) -> Result<Value, Fi
         Err(why) => return refused(act, Some(n), &why),
         Ok(Planned::Edit(e)) => *e,
         Ok(Planned::Round(r)) => match fillet_edit(&r, &brep, &bodies[0]).map_err(unchanged)? {
+            Ok(e) => e,
+            Err(why) => return refused(act, Some(n), &why),
+        },
+        Ok(Planned::Bevel(b)) => match chamfer_edit(&b, &brep, &bodies[0]).map_err(unchanged)? {
             Ok(e) => e,
             Err(why) => return refused(act, Some(n), &why),
         },

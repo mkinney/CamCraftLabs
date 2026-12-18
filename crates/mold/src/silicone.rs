@@ -99,6 +99,7 @@ pub fn make_with(
     t: &Tables,
 ) -> Result<SiliconeMade, String> {
     let pid = s.process.as_str();
+    crate::make_cavities::valid(s.cavities, pid)?;
     if !is_silicone(pid) {
         return Err(format!("mold make: {pid} is not a silicone process"));
     }

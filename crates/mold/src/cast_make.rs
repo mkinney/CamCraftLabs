@@ -370,7 +370,10 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings, check: Check) -> Result<M
             seat: Seat::None,
         },
         runner_mm: h,
+        runner: None,
         gate: [gt, gw, h],
+        gate_type: None,
+        gate_sizes: None,
         pins: Vec::new(),
         dowel_mm,
         cuts,
@@ -385,6 +388,7 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings, check: Check) -> Result<M
             gate_mm: [gt, gw],
             feed,
         }),
+        layout: None,
     };
     Ok(Made {
         plan,

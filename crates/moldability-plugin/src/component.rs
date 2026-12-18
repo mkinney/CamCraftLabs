@@ -1,5 +1,5 @@
-//! The glue to SolidCraft's plugin contract: the entries `check`, `show`, `settings` and the two
-//! fixes (component/apply.rs), and the panel's declarations. Only the WebAssembly build has it; everything it calls is tested
+//! The glue to SolidCraft's plugin contract: the entries `check`, `show`, `settings`, the two
+//! fixes (component/apply.rs) and **Make mold** (component/make.rs), and the panel's declarations. Only the WebAssembly build has it; everything it calls is tested
 //! natively in the other modules. The WIT file is the machinability plugin's copy of
 //! SolidCraft's (crates/machinability-plugin/wit), world `panel-plugin`.
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
@@ -8,11 +8,12 @@ wit_bindgen::generate!({ path: "../machinability-plugin/wit", world: "panel-plug
 
 use crate::failure::{self, Failure};
 use crate::options::{self, PANEL};
+use crate::pick;
 use crate::stale::{self, Last};
 use craft::plugin::types::{Datum, FieldFailure, PluginError, Value as WitValue};
 use craft::plugin::{commands, control, design_state, files, forms, log, ui, user_storage};
 use machinability_plugin::rated;
-use machinability_plugin::report::Cell;
+use plugin_panel::Cell;
 use serde_json::{Value, json};
 
 struct Plugin;
@@ -38,30 +39,54 @@ fn bodies() -> Result<Vec<String>, PluginError> {
     Ok(machinability_plugin::body_names(&reply))
 }
 
-fn to_wit(cells: Vec<(String, Cell)>) -> Vec<Datum> {
-    cells
-        .into_iter()
-        .map(|(path, c)| Datum {
-            path,
-            value: match c {
-                Cell::Text(t) => WitValue::Text(t),
-                Cell::Number(x) => WitValue::Number(x),
-                Cell::Integer(n) => WitValue::Integer(n),
-            },
-        })
-        .collect()
+// `fn to_wit`: the panel's cells as `ui.set-data` takes them (shared, CamCraftLabs#575).
+plugin_panel::wit_data!();
+
+/// The user-storage key of the status text that the last edit entry drew (a check, a click, a
+/// fix, Make mold, Export report or a refusal; not the listener, which cannot write). It is the
+/// panel's own status, not the check record's, which Make mold, Export report and a refusal do
+/// not change. The listener's texts are not in it: `report::shown_over` adds them.
+const SHOWN_KEY: &str = "status_shown";
+
+/// Notes `text` as the status that the panel shows now.
+fn note_shown(text: &str) -> Result<(), PluginError> {
+    user_storage::set(SHOWN_KEY, &json!(text).to_string())
 }
 
-/// Clears the panel and draws `cells` (`set-data` cannot take a row away).
+/// Clears the panel and draws `cells`, a check's, with its status `CHECKED` (`set-data` cannot
+/// take a row away).
 fn draw(cells: Vec<(String, Cell)>) -> Result<(), PluginError> {
     ui::clear_data(PANEL)?;
     ui::set_data(PANEL, &to_wit(cells))?;
+    note_shown(crate::report::CHECKED)?;
     ui::show_panel(PANEL, true)
 }
 
-/// A status over the check's rows (a click, the listener): it fills every status row.
+/// Draws `text` over the panel's rows without a note (it writes nothing, so a read entry such as
+/// the listener may call it): it replaces every row of the status that the panel can show now
+/// (`report::shown_over`: the noted text and the listener's texts) and adds no empty row.
+fn draw_status(text: &str) -> Result<(), PluginError> {
+    let noted = stored(SHOWN_KEY)?.and_then(|v| v.as_str().map(String::from));
+    let last_status = last_check()?.map(|l| l.status);
+    let shown = crate::report::shown_over(noted.as_deref(), last_status.as_deref());
+    ui::set_data(
+        PANEL,
+        &to_wit(crate::report::later_status_over(text, &shown)),
+    )
+}
+
+/// A status over the panel's rows from an edit entry (a click, a refusal, Make mold, Export
+/// report): [`draw_status`], then it notes `text`. Only an edit entry may call it: a read entry
+/// cannot write user storage.
 fn status(text: &str) -> Result<(), PluginError> {
-    ui::set_data(PANEL, &to_wit(crate::report::later_status(text)))
+    draw_status(text)?;
+    note_shown(text)
+}
+
+/// The status after a fix, over the check just drawn on a cleared panel: no empty row.
+fn status_after_fix(text: &str) -> Result<(), PluginError> {
+    ui::set_data(PANEL, &to_wit(crate::report::status_after_fix(text)))?;
+    note_shown(text)
 }
 
 /// A line in SolidCraft's plugin log, cut to the length SolidCraft takes.
@@ -135,18 +160,34 @@ fn tell_panel(e: &PluginError) -> Result<Value, PluginError> {
         ),
     );
     draw(crate::report::failed_cells(&plain.problem, &plain.todo))?;
+    note_shown(crate::report::NOT_CHECKED)?;
     keep(None)?;
     Ok(json!({"checked": false, "error": plain.problem, "what_to_do": plain.todo}))
 }
 
-/// The settings of a run: the saved ones for a click in the panel, else the call's own.
-fn settings_for(params: &Value) -> Result<mold::Settings, PluginError> {
-    let values = if options::is_panel_event(params) {
+/// The dialog values of a run: the saved ones for a click in the panel, else the call's own.
+fn values_for(params: &Value) -> Result<Value, PluginError> {
+    Ok(if options::is_panel_event(params) {
         stored("settings")?.unwrap_or_else(|| json!({}))
     } else {
         options::dialog_values(params)
+    })
+}
+
+/// The settings of a run (`values_for`).
+fn settings_for(params: &Value) -> Result<mold::Settings, PluginError> {
+    options::settings(&values_for(params)?).map_err(|e| invalid("params", e))
+}
+
+/// A call's parameters with a picked face or edge turned into its direction (pick.rs).
+fn with_pick(params: &Value) -> Result<Value, PluginError> {
+    let bad = |e| invalid("pull_pick", e);
+    let Some(pick) = pick::wanted(params).map_err(bad)? else {
+        return Ok(params.clone());
     };
-    options::settings(&values).map_err(|e| invalid("params", e))
+    let (command, args) = pick.command();
+    let direction = pick.direction(&run(command, &args)?).map_err(bad)?;
+    Ok(pick::resolved(params, direction))
 }
 
 /// The design as STEP text, by way of the approved folder.
@@ -159,15 +200,10 @@ fn export() -> Result<String, PluginError> {
     )?))
 }
 
-/// Names the faces of `bodies` and checks the exported design.
-fn checked(
-    text: &str,
-    s: &mold::Settings,
-    bodies: &[String],
-) -> Result<crate::Checked, PluginError> {
-    // Naming is best effort: a body SolidCraft cannot list leaves its faces as `face <n>` and
-    // the check stands; the log says why.
-    let model_faces: Vec<Value> = bodies
+/// The `model.faces` replies of `bodies`. Naming is best effort: a body SolidCraft cannot list
+/// leaves its faces as `face <n>` and the check stands; the log says why.
+fn model_faces(bodies: &[String]) -> Vec<Value> {
+    bodies
         .iter()
         .take(crate::MAX_NAMED_BODIES)
         .map(|b| {
@@ -179,11 +215,40 @@ fn checked(
                 Value::Null
             })
         })
-        .collect();
-    crate::check(text, s, bodies, &model_faces).map_err(PluginError::Unsupported)
+        .collect()
+}
+
+/// Names the faces of `bodies` and checks the exported design.
+fn checked(
+    text: &str,
+    s: &mold::Settings,
+    bodies: &[String],
+) -> Result<crate::Checked, PluginError> {
+    crate::check(text, s, bodies, &model_faces(bodies)).map_err(PluginError::Unsupported)
 }
 
 fn check(params: &Value) -> Result<Value, PluginError> {
+    Ok(run_check(params)?.reply)
+}
+
+/// **Export report** (CamCraftLabs#574): checks the design again, so the report is of the shape
+/// that is open, and writes the shop report to the approved folder.
+fn export_report(params: &Value) -> Result<Value, PluginError> {
+    let checked = run_check(params)?;
+    files::write_file(
+        crate::WORK_GRANT,
+        crate::REPORT_FILE,
+        checked.report.as_bytes(),
+    )?;
+    status(crate::EXPORTED)?;
+    let mut reply = checked.reply;
+    reply["saved"] = json!(crate::REPORT_FILE);
+    Ok(reply)
+}
+
+/// Checks the design with the settings of the call, draws the panel and keeps the check.
+fn run_check(params: &Value) -> Result<crate::Checked, PluginError> {
+    let params = &with_pick(params)?;
     let s = settings_for(params)?;
     if let Some(save) = options::settings_to_save(params) {
         user_storage::set("settings", &save.to_string())?;
@@ -199,11 +264,11 @@ fn check(params: &Value) -> Result<Value, PluginError> {
     control::progress(0.1, "exporting the design to STEP");
     let text = export()?;
     control::progress(0.3, "checking the part");
-    let checked = checked(&text, &s, &bodies)?;
+    let mut checked = checked(&text, &s, &bodies)?;
     drop(text);
-    draw(checked.cells)?;
+    draw(std::mem::take(&mut checked.cells))?;
     keep(Last::new(&token, shape, crate::report::CHECKED))?;
-    Ok(checked.reply)
+    Ok(checked)
 }
 
 fn show(params: &Value) -> Result<Value, PluginError> {
@@ -246,7 +311,8 @@ fn changed(params: &Value) -> Result<Value, PluginError> {
     };
     let (reply, text) = stale::changed(last_check()?.as_ref(), &now, fingerprint);
     if let Some(text) = text {
-        status(&text)?;
+        // No note: this entry is read-only. `shown_over` counts its texts instead.
+        draw_status(&text)?;
     }
     Ok(reply)
 }
@@ -262,18 +328,21 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         let p: Value = serde_json::from_str(&params).map_err(|e| invalid("params", e))?;
         let result = match entry.as_str() {
             "check" => check(&p),
+            "export-report" => export_report(&p),
             "show" => show(&p),
             "settings" => settings(),
             "fix-draft" => apply::fix(&p, crate::fix::Kind::Draft),
             "fix-corners" => apply::fix(&p, crate::fix::Kind::Corners),
+            "make-mold" => make::entry(&p),
             "changed" => changed(&p),
             _ => return Err(invalid("entry", format!("no entry `{entry}`"))),
         };
         let reply = match result {
             Ok(reply) => reply,
-            // A check from the panel ends with its reason in the panel; a cancel stays a cancel.
+            // A check from the panel (also the one of Export report) ends with its reason in the
+            // panel; a cancel stays a cancel.
             Err(e)
-                if entry == "check"
+                if (entry == "check" || entry == "export-report")
                     && options::is_panel_event(&p)
                     && !matches!(e, PluginError::Cancelled) =>
             {
@@ -286,6 +355,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
 }
 
 mod apply;
+mod make;
 mod panel;
 
 export!(Plugin);

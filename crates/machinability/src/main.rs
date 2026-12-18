@@ -7,13 +7,13 @@ use machinability::settings::{length, parse_directions, parse_thread, size};
 use machinability::table::Paint;
 use machinability::{
     Settings, analyze_file, analyze_with_brep, apply, finish, fix, machines, material_list, mcp,
-    page, render, textout,
+    page, render, shop, textout,
 };
 use std::io::IsTerminal;
 use std::process::ExitCode;
 
 const USAGE: &str = "usage:
-  machinability analyze <part.step|part.solidcraft|part.json> [--format text|json|markdown]
+  machinability analyze <part.step|part.solidcraft|part.json> [--format text|json|markdown|report]
                         [--directions top|6|4axis|4axis-b|4axis-reclamp|3+2|+z,-x,..]
                         [--tool-min-radius MM] [--stock X,Y,Z] [--travel X,Y,Z | --machine ID]
                         [--workholding-height MM] [--tool-length MM] (Z room; default each 100 or a quarter of Z travel, the less)
@@ -24,7 +24,9 @@ const USAGE: &str = "usage:
                         [--all] [--sources]
                         text and markdown: the score table, then one card per problem; --all lists
                         every place of a problem, --sources prints the sources [n] in full; colour
-                        on a terminal only (not when piped or with NO_COLOR); json: everything
+                        on a terminal only (not when piped or with NO_COLOR); json: everything;
+                        report: a short Markdown report to send to a shop (part, settings, score,
+                        each finding's faces and fix)
   machinability finishes [--format text|json]
                         the Ra choices of --finish in plain words, with their uin values and sources
   machinability render <part> [--view iso|iso-back|top|bottom|front|back|left|right] [--page] [analyze options]
@@ -38,6 +40,8 @@ const USAGE: &str = "usage:
   machinability machines [WORDS..] [--format text|json]
                         the machines that --machine takes, with their X, Y, Z travel; WORDS filter them
                         (\"770\" lists the Tormach 770s); --machine takes an id or words that match one machine
+                        a machine marked [specs] has its limits from its operator manual: the travel and
+                        spindle speed findings cite the manual page
   machinability materials [WORDS..] [--format text|json]
                         the materials that --material takes, by group, each group from the easiest to
                         the hardest to cut; WORDS filter them (\"crs\" finds cold-rolled 1018, \"delrin\" acetal);
@@ -86,14 +90,21 @@ fn run_machines(args: &[String]) -> Result<(), String> {
     match format.as_str() {
         "json" => println!(
             "{}",
-            serde_json::to_string_pretty(&list).map_err(|e| e.to_string())?
+            serde_json::to_string_pretty(&machinability::specs::listed(&list)?)
+                .map_err(|e| e.to_string())?
         ),
         "text" => {
             if list.is_empty() {
                 return Err(format!("no machine matches '{}'", query.join(" ")));
             }
+            let specs = machinability::specs::all()?;
             for m in &list {
-                println!("{}", machines::line(m));
+                let mark = if specs.iter().any(|s| s.id == m.id) {
+                    " [specs]"
+                } else {
+                    ""
+                };
+                println!("{}{mark}", machines::line(m));
             }
         }
         other => return Err(format!("unknown format {other}")),
@@ -176,6 +187,8 @@ fn setting(
             let m = machines::lookup(&value(a)?)?;
             s.travel = Some(m.travel_mm);
             c.machine = m.coolant;
+            // A machine with specs: its manual facts, cited in the findings (CamCraftLabs#572).
+            machinability::specs::pick(s, &m.id)?;
         }
         "--material" => {
             let m = value(a)?;
@@ -342,6 +355,10 @@ fn run(args: &[String]) -> Result<(), String> {
                     serde_json::to_string_pretty(&a).map_err(|e| e.to_string())?
                 ),
                 "markdown" => print!("{}", textout::markdown(&a, out)),
+                "report" => print!(
+                    "{}",
+                    shop::report(&a, &shop::face_numbers(&a)).to_markdown()
+                ),
                 "text" => {
                     // Colour on a terminal only: never when piped or with NO_COLOR (CamCraftLabs#282).
                     out.paint = Paint(Paint::wanted(

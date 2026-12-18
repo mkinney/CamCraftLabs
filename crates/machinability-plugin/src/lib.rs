@@ -50,14 +50,19 @@ pub const STEP_FILE: &str = "machinability-plugin.step";
 pub const WORK_GRANT: &str = "work-folder-for-step-export";
 /// The most bodies whose faces are named (one `model.faces` call each).
 pub const MAX_NAMED_BODIES: usize = 64;
+/// The shop report the panel's Export report button writes, in the approved folder
+/// (CamCraftLabs#574; SolidCraft 0.60.2 gives a plugin no save dialog and no clipboard).
+pub const REPORT_FILE: &str = "machinability-report.md";
 
-/// One rating: the analysis, the reply of `rate`, the panel's cells and the findings list's
-/// model (list.rs), which the panel's clicks draw again.
+/// One rating: the analysis, the reply of `rate`, the panel's cells, the findings list's
+/// model (list.rs), which the panel's clicks draw again, and the shop report.
 pub struct Rated {
     pub analysis: Analysis,
     pub reply: Value,
     pub cells: Vec<(String, report::Cell)>,
     pub model: list::Model,
+    /// The shop report in Markdown, with the faces named as the panel names them.
+    pub report: String,
 }
 
 /// The text of an exported STEP file. STEP text is ASCII by the standard; a file that is not
@@ -168,11 +173,13 @@ pub fn rate_within(
         "first_rule": model.rules.first().map(|r| r.rule_id.clone()),
         "rows": list::rows(&model, &list::View::default()).len() / 3,
     });
+    let report = machinability::shop::report(&analysis, &names).to_markdown();
     Ok(Rated {
         analysis,
         reply,
         cells,
         model,
+        report,
     })
 }
 

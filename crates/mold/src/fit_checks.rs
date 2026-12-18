@@ -66,6 +66,7 @@ pub(crate) fn shot(c: &Ctx, fit: &mut Fit) -> Result<(), String> {
     let share = fit.shot_mm3 / cap_mm3 * 100.0;
     fit.shot_capacity_mm3 = Some(cap_mm3);
     fit.shot_fraction = Some(share / 100.0);
+    fit.shot_over = share > hi;
     if share < lo || share > hi {
         let side = if share < lo { "below" } else { "above" };
         let what = format!(

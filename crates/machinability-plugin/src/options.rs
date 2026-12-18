@@ -1,6 +1,7 @@
 //! The settings of a rating: the fields of the `rate` dialog, the same as the web page's
 //! (material, coolant, directions, smallest tool radius, stock, machine and its travel), read
-//! into the analysis settings. The defaults are the shared library's (CamCraftLabs#261: the top
+//! into the analysis settings; a machine with specs is listed first and brings its manual facts
+//! (CamCraftLabs#572). The defaults are the shared library's (CamCraftLabs#261: the top
 //! only and a 3 mm tool), the materials, coolants and machines its lists (CamCraftLabs#289, #290,
 //! #276), so the plugin rates as the CLI and the page do (CamCraftLabs#309).
 //! Provenance: our own form; the defaults and checks are the CLI's (machinability::settings).
@@ -38,6 +39,8 @@ pub const FIELDS: [&str; 13] = [
 pub const NO_LIMIT: &str = "none";
 /// The `travel` (machine) choice that shows the three travel fields.
 pub const CUSTOM: &str = "custom";
+/// The end of the picker title of a machine with specs (CamCraftLabs#572).
+pub const SPECS_MARK: &str = ", limits from the operator manual";
 /// The `coolant` choice that takes the picked machine's coolant, else flood.
 pub const AS_MACHINE: &str = "machine";
 
@@ -138,15 +141,21 @@ pub fn settings(params: &Value) -> Result<Settings, String> {
     // The machine picker (CamCraftLabs#276): a machine of the shared list gives its travel and,
     // where its maker says, its coolant; `custom` (or no machine field, a tool call) the fields.
     let mut machine_coolant = None;
+    let mut picked = None;
     s.travel = match text("travel").or_else(|| text("machine")) {
         Some(NO_LIMIT) => None,
         None | Some("") | Some(CUSTOM) => size(params, "travel", "machine travel")?,
         Some(id) => {
             let m = machinability::machines::lookup(id).map_err(|e| format!("machine: {e}"))?;
             machine_coolant = m.coolant;
+            picked = Some(m.id);
             Some(m.travel_mm)
         }
     };
+    // A machine with specs (CamCraftLabs#572): its manual facts, cited in the findings.
+    if let Some(id) = picked {
+        machinability::specs::pick(&mut s, &id).map_err(|e| format!("machine: {e}"))?;
+    }
     let given = match text("coolant") {
         None | Some("") | Some(AS_MACHINE) => None,
         Some(c) => Some(machinability::coolant::parse(c).map_err(|e| format!("coolant: {e}"))?),
@@ -210,8 +219,15 @@ pub fn rate_schema() -> Result<Value, String> {
         json!({"const": NO_LIMIT, "title": "No limit"}),
         json!({"const": CUSTOM, "title": "Enter the travel"}),
     ];
-    machines.extend(machinability::machines::all()?.iter().map(|m| {
-        json!({"const": m.id, "title": format!("{} {} ({})", m.maker, m.model,
+    // The machines with specs first, marked (CamCraftLabs#572): their limits come from the
+    // operator manual and the findings cite its page.
+    let specs = machinability::specs::all()?;
+    let has = |id: &str| specs.iter().any(|s| s.id == id);
+    let mut listed = machinability::machines::all()?;
+    listed.sort_by_key(|m| !has(&m.id));
+    machines.extend(listed.iter().map(|m| {
+        let mark = if has(&m.id) { SPECS_MARK } else { "" };
+        json!({"const": m.id, "title": format!("{} {} ({}){mark}", m.maker, m.model,
             machinability::machines::travel_text(m))})
     }));
     let mut props = Map::new();
@@ -259,6 +275,7 @@ pub fn rate_schema() -> Result<Value, String> {
     props.insert(
         "travel".into(),
         json!({"type": "string", "title": "Machine", "default": NO_LIMIT,
+               "description": "A machine marked \"limits from the operator manual\" also checks the spindle speed, and its findings cite the manual page.",
                "oneOf": machines, "x-solidcraft-section": "Machine travel"}),
     );
     for (what, title, when) in [

@@ -13,7 +13,6 @@ wit_bindgen::generate!({ path: "wit", world: "machinability", generate_all });
 use crate::failure::{self, Failure};
 use crate::list::Saved;
 use crate::options::{self, PANEL};
-use crate::report::Cell;
 use crate::runlog::logged;
 use craft::plugin::types::{Datum, FieldFailure, PluginError, Value as WitValue};
 use craft::plugin::{clock, commands, control, design_state, files, forms, log, ui, user_storage};
@@ -141,19 +140,8 @@ fn log_lines() -> Result<Vec<String>, PluginError> {
     Ok(crate::runlog::lines(stored("log")?.as_ref()))
 }
 
-fn to_wit(cells: Vec<(String, Cell)>) -> Vec<Datum> {
-    cells
-        .into_iter()
-        .map(|(path, c)| Datum {
-            path,
-            value: match c {
-                Cell::Text(t) => WitValue::Text(t),
-                Cell::Number(x) => WitValue::Number(x),
-                Cell::Integer(n) => WitValue::Integer(n),
-            },
-        })
-        .collect()
-}
+// `fn to_wit`: the panel's cells as `ui.set-data` takes them (shared, CamCraftLabs#575).
+plugin_panel::wit_data!();
 
 fn to_failure(e: &PluginError) -> Failure {
     match e {
@@ -204,6 +192,11 @@ fn tell_panel(entry: &str, e: &PluginError) -> Result<Value, PluginError> {
 
 /// `updated`: the status says to restart SolidCraft to finish the plugin's update (update.rs).
 fn rate(params: &Value, updated: bool) -> Result<Value, PluginError> {
+    rate_run(params, updated).map(|(reply, _)| reply)
+}
+
+/// Rates the design, draws the panel and keeps the rating; gives the reply and the shop report.
+fn rate_run(params: &Value, updated: bool) -> Result<(Value, String), PluginError> {
     let values = if options::is_panel_event(params) {
         stored("settings")?.unwrap_or_else(|| json!({}))
     } else {
@@ -245,6 +238,7 @@ fn rate(params: &Value, updated: bool) -> Result<Value, PluginError> {
     crate::requirement::add(&mut rated, requirement.as_deref());
     crate::intent::add(&mut rated, used, design.as_ref());
     drop(text);
+    let report = std::mem::take(&mut rated.report);
     let now = token()?;
     let mut saved = Saved {
         model: rated.model,
@@ -272,7 +266,7 @@ fn rate(params: &Value, updated: bool) -> Result<Value, PluginError> {
         );
     }
     reply["usage"] = used;
-    Ok(reply)
+    Ok((reply, report))
 }
 
 /// A line in SolidCraft's plugin log, cut to the length SolidCraft takes.
@@ -329,6 +323,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             "show" => clicks::show(&p).map_err(FixFailed::from),
             "show-all" => clicks::show_all().map_err(FixFailed::from),
             "log-save" => clicks::log_save().map_err(FixFailed::from),
+            "report-save" => clicks::report_save(&p).map_err(FixFailed::from),
             "settings" => settings().map_err(FixFailed::from),
             "changed" => changed(&p).map_err(FixFailed::from),
             "set-intent" => intent::set(&p).map_err(FixFailed::from),
@@ -346,9 +341,11 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         };
         // A rating changes no shape, and a fix only from its fillet on. A run from the panel
         // that fails before any change, and is not cancelled, ends with its reason in the
-        // panel (CamCraftLabs#315); every other failure fails the call as before.
+        // panel (CamCraftLabs#315); every other failure fails the call as before. Export report
+        // rates first, so its failure is a rating's (clicks::rating_of).
+        let rating = clicks::rating_of(&entry);
         let shown = options::is_panel_event(&p)
-            && logged(&entry)
+            && logged(rating)
             && !matches!(
                 &result,
                 Err(FixFailed {
@@ -358,7 +355,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             );
         let reply = match result {
             Ok(reply) => reply,
-            Err(f) if shown && (entry == "rate" || !f.changed) => tell_panel(&entry, &f.err)?,
+            Err(f) if shown && (rating == "rate" || !f.changed) => tell_panel(rating, &f.err)?,
             Err(f) => return Err(f.err),
         };
         // The run log is best effort: by now a fix has changed the design, and a failed call

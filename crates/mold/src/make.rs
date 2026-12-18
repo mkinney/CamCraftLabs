@@ -3,8 +3,10 @@
 //! first (the part check of CamCraftLabs#232; its offered draft can go into the script), scaled
 //! by the material's shrinkage about the middle of its footprint on the parting plane, and cut
 //! from a block sized by MOLD-BLOCK and the machine; the block gets the sprue and nozzle seat for
-//! the machine, a full-round runner on the parting plane with a cold-slug well at its end, an
-//! edge gate, vents at the far side of the cavity and at the runner end, ejector pin holes
+//! the machine, a full-round runner on the parting plane (or a trapezoid or half-round one in one
+//! half, CamCraftLabs#580, `make_runner_shape`) with a cold-slug well at its end, a gate of the
+//! chosen type (edge by default; fan, tab or tunnel, CamCraftLabs#577), vents at the far side of
+//! the cavity and at the runner end, ejector pin holes
 //! through the moving half and two dowel holes, and is split at the parting plane into the two
 //! halves. Shot, clamp, flow and size of the result are checked by `fit` (CamCraftLabs#233).
 //! With the process `epoxy-tooling` (CamCraftLabs#236) the same mold is cast in an epoxy: the
@@ -14,7 +16,8 @@
 
 use crate::data::{machines, materials, processes};
 use crate::fit::{self, Feed, Flow, Job, Tables, known};
-use crate::make_feed::{self, Seat, Sprue};
+use crate::make_feed::{self, Sprue};
+use crate::make_runner_shape::{self, Runner};
 use crate::rules::rules;
 use crate::shape::Shape;
 use findings::Report;
@@ -23,16 +26,53 @@ use machinability::geom::{V, add, len, scale, sub};
 
 pub use crate::make_plan::{Cut, Made, MakeSettings, Plan, r4, r4v};
 
-/// The mold for the part.
+/// The mold for the part, with the full-round runner.
 pub fn make(file: &str, brep: &Brep, s: &MakeSettings) -> Result<Made, String> {
+    make_with(file, brep, s, &Runner::default())
+}
+
+/// The mold for the part with the given runner section (CamCraftLabs#580, `make_runner_shape`).
+pub fn make_with(file: &str, brep: &Brep, s: &MakeSettings, run: &Runner) -> Result<Made, String> {
     let pull = s.check.pull;
+    crate::make_gate::refuse(s.gate, false)?;
+    if !s.check.side_actions.is_empty() {
+        return Err("mold make draws no slide: a mold for a part with a side action (MOLD-SIDE-ACTION) is not planned".into());
+    }
     if len(sub(machinability::geom::unit(pull), [0.0, 0.0, 1.0])) > 1e-9 {
         return Err(
             "mold make: the mold opens along +Z only; turn the part so that it does".into(),
         );
     }
+    crate::make_cavities::valid(s.cavities, &s.process)?;
+    // The balanced layout of CamCraftLabs#579 is built for the edge gate only (merge of #577 and #579).
+    if s.cavities != 1 && s.gate != crate::make_gate::GateKind::Edge {
+        return Err(format!(
+            "mold make: --cavities {} takes the edge gate only; --gate {} is for one cavity",
+            s.cavities,
+            s.gate.name()
+        ));
+    }
+    // The multi-cavity layout (CamCraftLabs#579) cuts a full-round runner in both halves only.
+    if s.cavities != 1 && *run != Runner::default() {
+        return Err(format!(
+            "mold make: --runner trapezoid|half-round is for one cavity (--cavities 1); --cavities {} has a full-round runner",
+            s.cavities
+        ));
+    }
+    // A runner in one half (CamCraftLabs#580) meets the edge gate only: the fan, tab and tunnel
+    // cuts of CamCraftLabs#577 lie in the moving half.
+    if *run != Runner::default() && s.gate != crate::make_gate::GateKind::Edge {
+        return Err(format!(
+            "mold make: --runner trapezoid|half-round takes the edge gate only; --gate {} has a full-round runner",
+            s.gate.name()
+        ));
+    }
     let check = crate::check(file, brep, &s.check)?;
     if check.cast.is_some() {
+        crate::make_gate::refuse(s.gate, true)?;
+        if *run != Runner::default() {
+            return Err("mold make: --runner is for an injection mold".into());
+        }
         return crate::cast_make::make(file, brep, s, check);
     }
     if s.crucible.is_some() || s.crucible_cm3.is_some() {
@@ -85,6 +125,7 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings) -> Result<Made, String> {
     let (lo, hi) = brep.bbox();
     let origin = r4v([(lo[0] + hi[0]) / 2.0, (lo[1] + hi[1]) / 2.0, p]);
     let sc = |q: V| add(origin, scale(sub(q, origin), k));
+    let sc_back = |q: V| add(origin, scale(sub(q, origin), 1.0 / k));
     let (clo, chi) = (sc(lo), sc(hi));
     let mut notes = Vec::new();
 
@@ -108,6 +149,34 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings) -> Result<Made, String> {
     let tan = sprue.taper_per_side_deg.to_radians().tan();
     let r_foot = r_e + (p - z_start) * tan;
     let r_max = r_foot.max(sprue.seat.face_radius(r_e));
+    // Two or four cavities with a balanced runner (CamCraftLabs#579) have their own layout.
+    if s.cavities != 1 {
+        let t = Tables {
+            rules,
+            processes: procs,
+            materials: mats,
+            machines: machs,
+        };
+        let (shrink, z) = ((plastic_pct, shrink_pct), (z_b, z_t, r_foot, r_max));
+        let base = crate::make_cavities::Base {
+            file,
+            brep,
+            s,
+            check,
+            t,
+            epoxy,
+            shrink,
+            wall,
+            k,
+            origin,
+            bbox: (clo, chi),
+            walls: (w0, w),
+            dowel_mm,
+            sprue,
+            z,
+        };
+        return crate::make_cavities::make(base);
+    }
 
     // Gate at the part's -X extreme near the parting plane; vents at its +X extreme.
     let [gd, _, land] = make_feed::gate(&rules, mat, wall, 1.0)?;
@@ -118,11 +187,25 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings) -> Result<Made, String> {
     let at_vent =
         crate::make_checks::edge_point(brep, &part_tris, p, p + gd, 1.0).ok_or_else(none)?;
     let (g, v) = (sc(at_gate), sc(at_vent));
-    let x_re = g[0] - land;
-    let x_s = g[0] - steel - r_max;
+    // The runner is as long for each gate type as for the edge gate (CamCraftLabs#577): a gate
+    // that reaches farther from the part moves the sprue with it.
+    let (x_re, x_s) = (g[0] - land, g[0] - steel - r_max);
     let d_r = make_feed::runner_diameter(&rules, &check.material, x_re - x_s)?;
     let well = d_r * rules.limit("MOLD-COLD-SLUG", "length_runner_diameters")?;
     let gate = make_feed::gate(&rules, mat, wall, d_r)?;
+    let in_part = |q: V| crate::make_checks::inside(&part_tris, sc_back(q));
+    let at = crate::make_gate::GateIn {
+        g,
+        parting: p,
+        wall,
+        runner: d_r,
+        edge: gate,
+        material: &check.material,
+        half_span: chi[1] - clo[1],
+        in_part: &in_part,
+    };
+    let lay = crate::make_gate::layout(s.gate, &rules, &at)?;
+    let (x_re, x_s) = (g[0] - lay.reach, x_s - (lay.reach - land));
     let x_we = x_s - well;
     let (vent_c, vent_r) = make_feed::vent_depths(&check.material, mat)?;
     let vl = rules.limit("MOLD-VENT", "land_mm")?;
@@ -147,79 +230,27 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings) -> Result<Made, String> {
             start,
         })
     };
-    let sp = [x_s, g[1]];
-    cut(
-        "Sprue",
-        "MOLD-SPRUE",
-        Shape::Frustum {
-            base: r4v([sp[0], sp[1], z_start]),
-            axis: zc,
-            radius: r4(r_e),
-            taper_deg: sprue.taper_per_side_deg,
-            length: r4(p - z_start),
-        },
-        Some(Shape::Cylinder {
-            base: r4v([sp[0], sp[1], z_start - 1.0]),
-            axis: zc,
-            radius: r4(r_e),
-            height: 1.0,
-        }),
-    );
-    match sprue.seat {
-        Seat::Ball { radius, depth } => cut(
-            "Nozzle seat",
-            "MOLD-SPRUE",
-            Shape::Sphere {
-                center: r4v([sp[0], sp[1], z_b - radius + depth]),
-                radius: r4(radius),
-            },
-            None,
-        ),
-        Seat::Countersink {
-            half_angle_deg,
-            depth,
-        } => cut(
-            "Nozzle seat",
-            "MOLD-SPRUE",
-            Shape::Frustum {
-                base: r4v([sp[0], sp[1], z_b + depth]),
-                axis: [0.0, 0.0, -1.0],
-                radius: r4(r_e),
-                taper_deg: half_angle_deg,
-                length: r4(depth + 1.0),
-            },
-            Some(Shape::Cylinder {
-                base: r4v([sp[0], sp[1], z_b + depth]),
-                axis: zc,
-                radius: r4(r_e),
-                height: 1.0,
-            }),
-        ),
-        Seat::None => {}
+    for c in make_feed::sprue_cuts(&sprue, [x_s, g[1]], z_b, p) {
+        cut(&c.piece, &c.rule, c.shape, c.start);
     }
-    let x_axis = [1.0, 0.0, 0.0];
-    cut(
-        "Runner and cold-slug well",
-        "MOLD-RUNNER",
-        Shape::Cylinder {
-            base: r4v([x_we, g[1], p]),
-            axis: x_axis,
-            radius: r4(d_r / 2.0),
-            height: r4(x_re - x_we),
-        },
-        None,
+    // Full round in both halves, or a one-half section of the same flow (CamCraftLabs#580).
+    let section = make_runner_shape::section(run, d_r)?;
+    let runner = make_runner_shape::cut(section.as_ref(), d_r, x_we, x_re, g[1], p)?;
+    cut("Runner and cold-slug well", "MOLD-RUNNER", runner, None);
+    notes.extend(section.iter().flat_map(make_runner_shape::notes));
+    // The gate is in the half of the runner, so that the two meet (CamCraftLabs#580): a runner in
+    // the fixed half has its edge gate below the parting plane (a one-half runner takes the edge
+    // gate only). A full-round runner uses both halves; its gate stays on the moving side.
+    let fixed = matches!(
+        section.as_ref().map(|s| s.half),
+        Some(make_runner_shape::Half::Fixed)
     );
-    let [gd, gw, _] = gate;
-    // The gate reaches 0.5 mm into the cavity so that it meets it (our own choice).
-    cut(
-        "Gate",
-        "MOLD-GATE",
-        Shape::Box {
-            min: r4v([x_re - d_r / 2.0, g[1] - gw / 2.0, p]),
-            max: r4v([g[0] + 0.5, g[1] + gw / 2.0, p + gd]),
-        },
-        None,
-    );
+    for mut c in lay.cuts {
+        if fixed && let Shape::Box { min, max } = &mut c.shape {
+            (min[2], max[2]) = (r4(p - gd), r4(p));
+        }
+        cut(&c.piece, &c.rule, c.shape, c.start);
+    }
     for (piece, x0, x1, y, depth) in [
         ("Cavity vent land", v[0] - 0.5, v[0] + vl, v[1], vent_c),
         ("Cavity vent relief", v[0] + vl, bmax[0] + 1.0, v[1], relief),
@@ -301,10 +332,14 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings) -> Result<Made, String> {
             wall + 1.0
         ));
     }
-    notes.push("MOLD-GATE: one edge gate at the part's -X side at the parting plane; MOLD-VENT: one cavity vent at the +X side and one at the runner end. Move them if the last place to fill is elsewhere.".into());
+    notes.push(lay.note);
+    // The feed: sprue, runner and well, and the gate of each type (MOLD-GATE, MOLD-GATE-*).
     let feed: Vec<&Cut> = cuts
         .iter()
-        .filter(|c| ["MOLD-SPRUE", "MOLD-RUNNER", "MOLD-GATE"].contains(&c.rule.as_str()))
+        .filter(|c| {
+            ["MOLD-SPRUE", "MOLD-RUNNER"].contains(&c.rule.as_str())
+                || c.rule.starts_with("MOLD-GATE")
+        })
         .collect();
     let feed_volume_mm3 = feed.iter().map(|c| c.shape.volume()).sum();
     let feed_area: f64 = feed
@@ -331,13 +366,17 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings) -> Result<Made, String> {
         block_max: bmax,
         sprue,
         runner_mm: d_r,
-        gate,
+        runner: section,
+        gate: lay.channel,
+        gate_type: Some(s.gate),
+        gate_sizes: Some(lay.sizes),
         pins,
         dowel_mm,
         cuts,
         feed_volume_mm3,
         notes,
         cast: None,
+        layout: None,
     };
     let job = Job {
         process: s.process.clone(),

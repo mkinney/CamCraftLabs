@@ -7,12 +7,15 @@
 //! Provenance: our own code and rule texts; the numbers and their sources are named in
 //! data/mold/, from docs/decisions/226-mold-research.md. The shot, clamp and machine fit
 //! (CamCraftLabs#233) is in `fit`; the two-plate mold as a SolidCraft command script
-//! (CamCraftLabs#234) in `make` and `make_script`; gravity casting (CamCraftLabs#235) in
+//! (CamCraftLabs#234) in `make` and `make_script`, its gate types (CamCraftLabs#577) in
+//! `make_gate`; gravity casting (CamCraftLabs#235) in
 //! `cast` (the CAST-* part checks), `cast_feed` (the feed system's sizes), `cast_make` (the
 //! mold) and `cast_findings` (the feed and melt checks of the mold); the same mold cast in
 //! epoxy (`epoxy`) and the silicone molds of resin and pewter casting (`silicone`,
 //! `silicone_findings`, `silicone_script`, `silicone_vents`) are CamCraftLabs#236; the page and
-//! its pictures (CamCraftLabs#237) in `page`, `picture` and `render_cli`.
+//! its pictures (CamCraftLabs#237) in `page`, `picture` and `render_cli`; the gate, weld-line
+//! and vent hints (CamCraftLabs#571) in `hints`, from the fill estimate of `flow`; an undercut
+//! that a side action frees (CamCraftLabs#569) in `side_action`.
 
 pub mod bosses;
 pub mod cards;
@@ -30,31 +33,45 @@ pub mod draft;
 pub mod epoxy;
 pub mod fit;
 mod fit_checks;
+pub mod flow;
+pub mod hints;
 pub mod hit;
 pub mod make;
+pub mod make_cavities;
 pub mod make_checks;
 pub mod make_cli;
 pub mod make_feed;
+pub mod make_gate;
+mod make_gate_tunnel;
 pub mod make_plan;
+pub mod make_runner;
+pub mod make_runner_shape;
 pub mod make_script;
 pub mod material;
 pub mod mcp;
 pub mod mesh;
 pub mod page;
 pub mod picture;
+mod picture_size;
 pub mod render_cli;
+pub mod rib_spacing;
 pub mod ribs;
 pub mod rules;
 pub mod sample;
+pub mod score;
 pub mod settings;
 pub mod shape;
+pub mod shop;
+pub mod side_action;
 pub mod silicone;
 mod silicone_findings;
 pub mod silicone_script;
 pub mod silicone_vents;
 pub mod topo;
 pub mod undercut;
+pub mod voxels;
 pub mod walls;
+mod weld;
 
 pub use check::{Check, check};
 pub use settings::Settings;
@@ -70,6 +87,9 @@ pub const MACHINES_JSON: &str = include_str!("../../../data/mold/machines.json")
 /// The shipped crucible table, `data/mold/crucibles.json` (CAST-MELT).
 pub const CRUCIBLES_JSON: &str = include_str!("../../../data/mold/crucibles.json");
 
+/// The shipped score weights, `data/mold/score.json`.
+pub const SCORE_JSON: &str = include_str!("../../../data/mold/score.json");
+
 /// Reads a part (STEP, SolidCraft design or reader JSON) and checks it.
 pub fn check_file(path: &str, s: &Settings) -> Result<Check, String> {
     let b = machinability::reader::load(path)?;
@@ -80,6 +100,16 @@ pub fn check_file(path: &str, s: &Settings) -> Result<Check, String> {
 pub fn make_file(path: &str, s: &make::MakeSettings) -> Result<make::Made, String> {
     let b = machinability::reader::load(path)?;
     make::make(path, &b, s)
+}
+
+/// Reads a part and makes its mold with the given runner section (CamCraftLabs#580).
+pub fn make_file_with(
+    path: &str,
+    s: &make::MakeSettings,
+    runner: &make_runner_shape::Runner,
+) -> Result<make::Made, String> {
+    let b = machinability::reader::load(path)?;
+    make::make_with(path, &b, s, runner)
 }
 
 /// Reads a part and makes its silicone mold (CamCraftLabs#236).

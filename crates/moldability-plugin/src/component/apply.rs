@@ -8,14 +8,14 @@ use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{control, log, ui};
 use super::{
     Last, bodies, checked, draw, export, fingerprint, invalid, keep, run, say, settings_for,
-    status, token,
+    status, status_after_fix, token, with_pick,
 };
 use crate::fix::{self, Kind};
 use crate::options::PANEL;
 use serde_json::{Value, json};
 
 /// A fix that changes nothing: the panel says why.
-fn refuse(why: &str) -> Result<Value, PluginError> {
+pub(super) fn refuse(why: &str) -> Result<Value, PluginError> {
     let text = format!("Nothing was changed. {why}");
     status(&text)?;
     ui::show_panel(PANEL, true)?;
@@ -25,7 +25,7 @@ fn refuse(why: &str) -> Result<Value, PluginError> {
 
 /// Deletes the features this call made, the last first. A reply without a feature fails the
 /// call, so SolidCraft takes everything back.
-fn take_back(made: &[Value]) -> Result<(), PluginError> {
+pub(super) fn take_back(made: &[Value]) -> Result<(), PluginError> {
     for reply in made.iter().rev() {
         let id = reply
             .get("feature")
@@ -37,7 +37,7 @@ fn take_back(made: &[Value]) -> Result<(), PluginError> {
 }
 
 pub(super) fn fix(params: &Value, kind: Kind) -> Result<Value, PluginError> {
-    let s = settings_for(params)?;
+    let s = settings_for(&with_pick(params)?)?;
     let finding = fix::finding_param(params).map_err(|e| invalid("finding", e))?;
     let bodies = bodies()?;
     if bodies.len() != 1 {
@@ -83,7 +83,7 @@ pub(super) fn fix(params: &Value, kind: Kind) -> Result<Value, PluginError> {
     }
     let text = fix::status(&plan);
     draw(after.cells)?;
-    status(&text)?;
+    status_after_fix(&text)?;
     // The panel now shows the check of the changed design: the listener must not call it stale.
     keep(Last::new(&token()?, fingerprint(), &text))?;
     say(log::Level::Info, &format!("moldability: {text}"));

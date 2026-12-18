@@ -47,6 +47,7 @@ pub const SILICONE_CASES: [(&str, &str, &str, &str, &str); 1] = [(
 pub fn settings(part: &str, machine: &str, material: &str, add_draft: bool) -> MakeSettings {
     let casting = mold::cast::MAKE.contains(&machine);
     MakeSettings {
+        cavities: 1,
         check: Settings {
             material: material.into(),
             process: if casting { machine } else { "injection" }.into(),
@@ -60,6 +61,7 @@ pub fn settings(part: &str, machine: &str, material: &str, add_draft: bool) -> M
         add_draft,
         shrink_pct: None,
         part_body: part.into(),
+        gate: Default::default(),
     }
 }
 

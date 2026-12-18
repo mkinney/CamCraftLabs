@@ -1,9 +1,14 @@
 //! The settings of a check: the fields of the `check` dialog, the same as the options of
-//! `mold check` (docs/mold.md): process, material, pull direction, parting plane and texture.
+//! `mold check` (docs/mold.md): process, material, pull direction, parting plane, texture and
+//! side actions; and the machine that **Make mold** sizes an injection mold for (`mold make
+//! --machine`, CamCraftLabs#576) and its gate type (`mold make --gate`, CamCraftLabs#577).
 //! The defaults are the CLI's (`mold::Settings::default()`: injection, PP, pull +Z, the parting
-//! plane at the lowest point of the part, no texture), so the plugin checks as the CLI does.
+//! plane at the lowest point of the part, no texture, no side action), so the plugin checks as
+//! the CLI does.
 //! Provenance: our own form; the defaults and checks are the CLI's (mold::settings).
 
+use crate::pick;
+use machinability::geom::V;
 use mold::Settings;
 use serde_json::{Map, Value, json};
 
@@ -11,13 +16,18 @@ use serde_json::{Map, Value, json};
 pub const PANEL: &str = "moldability";
 
 /// The dialog fields, in the order SolidCraft draws them (it draws optional fields in the order
-/// of their keys, and this crate's JSON keeps keys sorted): material, parting, process, pull,
-/// texture_depth, texture_faces.
-pub const FIELDS: [&str; 6] = [
+/// of their keys, and this crate's JSON keeps keys sorted): gate, machine, material, parting,
+/// process, pull, pull_pick, pull_xyz, side_actions, texture_depth, texture_faces.
+pub const FIELDS: [&str; 11] = [
     "process",
     "material",
+    "machine",
+    "gate",
     "pull",
+    "pull_pick",
+    "pull_xyz",
     "parting",
+    "side_actions",
     "texture_depth",
     "texture_faces",
 ];
@@ -25,7 +35,8 @@ pub const FIELDS: [&str; 6] = [
 /// default). SolidCraft 0.60.2 dialogs have no empty number field, so a negative height is
 /// taken as "not given"; a real plane below zero is given with the CLI.
 pub const PARTING_LOWEST: f64 = -1.0;
-/// The pull directions of the dialog: the six axes, as `mold check --pull` takes them.
+/// The pull directions of the dialog's list that are axes, as `mold check --pull` takes them;
+/// the list also offers a picked face or edge and typed x,y,z (CamCraftLabs#570).
 pub const PULLS: [(&str, &str); 6] = [
     ("+z", "+Z (up)"),
     ("-z", "-Z (down)"),
@@ -86,6 +97,22 @@ fn text<'a>(params: &'a Value, key: &str) -> Option<&'a str> {
         .filter(|t| !t.is_empty())
 }
 
+/// The pull of `params`: an axis of `pull`, or `pull_xyz` when `pull` is `xyz` or left out. A
+/// pick is resolved before this (pick.rs).
+fn pull(params: &Value) -> Result<Option<V>, String> {
+    let (chosen, typed) = (text(params, "pull"), text(params, "pull_xyz"));
+    match (chosen, typed) {
+        (Some(pick::PICK), _) => Err("pull_pick: pick one flat face or straight edge".into()),
+        (Some(pick::XYZ) | None, Some(t)) => mold::settings::parse_pull(t)
+            .map(Some)
+            .map_err(|e| format!("pull_xyz: {e}")),
+        (Some(pick::XYZ), None) => Err("pull_xyz: type the pull direction as x,y,z".into()),
+        (Some(_), Some(_)) => Err("pull_xyz: set pull to `xyz` (or leave pull out)".into()),
+        (Some(p), None) => mold::settings::parse_pull(p).map(Some),
+        (None, None) => Ok(None),
+    }
+}
+
 /// Reads the dialog values into the check settings. Every field is optional: the CLI's default
 /// applies. Errors name the field.
 pub fn settings(params: &Value) -> Result<Settings, String> {
@@ -95,9 +122,7 @@ pub fn settings(params: &Value) -> Result<Settings, String> {
             .map_err(|e| format!("material: {e}"))?;
     s.process = process;
     s.material = material;
-    if let Some(p) = text(params, "pull") {
-        s.pull = mold::settings::parse_pull(p)?;
-    }
+    s.pull = pull(params)?.unwrap_or(s.pull);
     if let Some(h) = number(params, "parting")? {
         // Below zero: the lowest point of the part (see PARTING_LOWEST).
         s.parting = (h >= 0.0).then_some(h);
@@ -115,7 +140,41 @@ pub fn settings(params: &Value) -> Result<Settings, String> {
         s.texture_depth = Some(depth);
         s.texture_faces = ids;
     }
+    if let Some(t) = text(params, "side_actions") {
+        s.side_actions = mold::settings::parse_side_actions(t)?;
+    }
     Ok(s)
+}
+
+/// The injection machine of the values, for **Make mold**; none when it is not chosen.
+pub fn machine(params: &Value) -> Option<&str> {
+    text(params, "machine")
+}
+
+/// The gate type of the values, for **Make mold** (`mold make --gate`, CamCraftLabs#577); none:
+/// the edge gate.
+pub fn gate(params: &Value) -> Option<&str> {
+    text(params, "gate")
+}
+
+/// The gate types of the dialog, as `(id, title)`: the names `mold make --gate` takes.
+pub const GATES: [(&str, &str); 5] = [
+    ("edge", "Edge gate (default)"),
+    ("fan", "Fan gate"),
+    ("tab", "Tab gate"),
+    ("tunnel", "Tunnel (submarine) gate"),
+    ("pin", "Pin gate (needs a three-plate mold: refused)"),
+];
+
+/// The injection machines of data/mold/machines.json, as `(id, title)`.
+pub fn machines() -> Result<Vec<(String, String)>, String> {
+    let table = mold::data::machines()?;
+    Ok(table
+        .rows
+        .iter()
+        .filter(|(_, r)| r.kind == "machine")
+        .map(|(id, _)| (id.clone(), name_of(&table, id)))
+        .collect())
 }
 
 /// The materials of the dialog: the plastics of injection, then the metals of each casting
@@ -161,6 +220,18 @@ pub fn check_schema() -> Result<Value, String> {
     let pulls: Vec<Value> = PULLS
         .iter()
         .map(|(id, title)| json!({"const": id, "title": title}))
+        .chain([
+            json!({"const": pick::PICK, "title": "From a picked face or edge"}),
+            json!({"const": pick::XYZ, "title": "Typed x,y,z"}),
+        ])
+        .collect();
+    let machines: Vec<Value> = [json!({"const": "", "title": "None chosen"})]
+        .into_iter()
+        .chain(
+            machines()?
+                .into_iter()
+                .map(|(id, title)| json!({"const": id, "title": title})),
+        )
         .collect();
     let mut props = Map::new();
     props.insert(
@@ -178,9 +249,39 @@ pub fn check_schema() -> Result<Value, String> {
                "default": "+z", "oneOf": pulls}),
     );
     props.insert(
+        "pull_pick".into(),
+        json!({"type": "array", "title": "Flat face (its normal) or straight edge", "maxItems": 1,
+               "x-solidcraft-selection": {"version": 1, "accept": ["face", "edge"]},
+               "x-solidcraft-visible-when": {"field": "pull", "eq": pick::PICK}}),
+    );
+    props.insert(
+        "pull_xyz".into(),
+        json!({"type": "string", "title": "Pull direction as x,y,z", "default": "",
+               "x-solidcraft-visible-when": {"field": "pull", "eq": pick::XYZ}}),
+    );
+    props.insert(
         "parting".into(),
         json!({"type": "number", "title": "Parting plane height along the pull (-1 = lowest point of the part)",
                "default": PARTING_LOWEST, "unit": "mm", "x-solidcraft-section": "Parting plane"}),
+    );
+    props.insert(
+        "machine".into(),
+        json!({"type": "string", "title": "Injection machine (Make mold sizes the mold for it)",
+               "default": "", "oneOf": machines, "x-solidcraft-section": "Mold"}),
+    );
+    let gates: Vec<Value> = GATES
+        .iter()
+        .map(|(id, title)| json!({"const": id, "title": title}))
+        .collect();
+    props.insert(
+        "gate".into(),
+        json!({"type": "string", "title": "Gate type of an injection mold (Make mold)",
+               "default": "edge", "oneOf": gates, "x-solidcraft-section": "Mold"}),
+    );
+    props.insert(
+        "side_actions".into(),
+        json!({"type": "string", "title": "Side actions: the ways slides leave the part, across the pull, as +y or +y;-x (empty = none)",
+               "default": "", "x-solidcraft-section": "Side actions"}),
     );
     props.insert(
         "texture_depth".into(),

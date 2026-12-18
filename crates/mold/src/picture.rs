@@ -9,6 +9,8 @@
 
 use crate::check::Check;
 use crate::make::Plan;
+use crate::make_runner_shape as one_half;
+pub use crate::picture_size::size;
 use crate::shape::Shape;
 use machinability::brep::Brep;
 use machinability::geom::{Mesh, Tri, V, add, cross, dot, len, scale, sub, unit};
@@ -110,8 +112,17 @@ pub fn part_svg(brep: &Brep, c: &Check, numbers: &[usize], view: View, name: &st
 pub fn pieces(brep: &Brep, plan: &Plan, lift: f64) -> (Mesh, Vec<(V, V)>) {
     let mut polys: Vec<(Vec<V>, V, usize)> = Vec::new();
     let sc = |q: V| add(plan.origin, scale(sub(q, plan.origin), plan.factor));
-    for t in &Mesh::from_brep(brep).tris {
-        polys.push((vec![sc(t.a), sc(t.b), sc(t.c)], t.n, 0));
+    // Each cavity of a mold with several (CamCraftLabs#579) is the part moved by its offset.
+    let offsets = plan
+        .layout
+        .as_ref()
+        .map_or_else(|| vec![[0.0; 3]], |l| l.offsets.clone());
+    let mesh = Mesh::from_brep(brep);
+    for o in &offsets {
+        for t in &mesh.tris {
+            let at = |q: V| add(sc(q), *o);
+            polys.push((vec![at(t.a), at(t.b), at(t.c)], t.n, 0));
+        }
     }
     for c in &plan.cuts {
         for shape in std::iter::once(&c.shape).chain(c.start.as_ref()) {
@@ -278,6 +289,9 @@ pub fn solid(shape: &Shape) -> Vec<(Vec<V>, V)> {
             length,
         ),
         Shape::Sphere { center, radius } => sphere(center, radius),
+        Shape::HalfCylinder { .. } | Shape::TaperedBox { .. } => {
+            one_half::triangles(shape).unwrap_or_default()
+        }
     };
     let (lo, hi) = shape.bounds();
     let mid = scale(add(lo, hi), 0.5);
@@ -357,31 +371,4 @@ fn sphere(c: V, r: f64) -> Vec<[V; 3]> {
         }
     }
     out
-}
-
-/// The size of a solid in words, mm.
-pub fn size(shape: &Shape) -> String {
-    match *shape {
-        Shape::Box { min, max } => format!(
-            "{:.2} x {:.2} x {:.2}",
-            max[0] - min[0],
-            max[1] - min[1],
-            max[2] - min[2]
-        ),
-        Shape::Cylinder { radius, height, .. } => {
-            format!("dia. {:.2}, length {:.2}", 2.0 * radius, height)
-        }
-        Shape::Frustum {
-            radius,
-            taper_deg,
-            length,
-            ..
-        } => format!(
-            "dia. {:.2} to {:.2}, length {:.2}",
-            2.0 * radius,
-            2.0 * (radius + length * taper_deg.to_radians().tan()),
-            length
-        ),
-        Shape::Sphere { radius, .. } => format!("ball dia. {:.2}", 2.0 * radius),
-    }
 }
