@@ -11,6 +11,9 @@ import re
 import sys
 
 GAP_MARK = '# gap fill 2026-12-18'
+# The sentence added once to the provenance line of a language file; a second run must find it there.
+PROV_NOTE = (' Gap fill 2026-12-18 (termbase_gap_fill.py): empty cells filled from the IATE and TERMIUM'
+             ' shop subsets, same review rules.')
 LANGS = 'sv nl ro de fr es it pl cs fi da pt'.split()
 IATE_HIGH = {'6821', '6816'}
 IATE_MED = ('68', '64', '48', '66', '3236', '3606', '36')
@@ -118,8 +121,8 @@ def book_words(gdir, lg):
     return words
 
 
-def main():
-    gdir, iate_f, term_f = sys.argv[1:4]
+def main(argv):
+    gdir, iate_f, term_f = argv
     dec = load_decisions(os.path.join(gdir, 'reviewed-entries.tsv'))
     iate = load_subset(iate_f, {'IATE-' + d[1][1:] for d in dec if d[1].startswith('I')}, 'iate_id')
     term = load_subset(term_f, {d[1][1:] for d in dec if d[1].startswith('T')}, 'termium_id')
@@ -164,9 +167,8 @@ def main():
             n += 1
         counts[lg] = n
         prov = lines[0]
-        if 'gap fill 2026-12-18' not in prov:
-            prov += (' Gap fill 2026-12-18 (termbase_gap_fill.py): empty cells filled from the IATE and TERMIUM'
-                     ' shop subsets, same review rules.')
+        if PROV_NOTE not in prov:
+            prov += PROV_NOTE
         out = [prov] + [l for l in lines[1:] if l.startswith('#')] + ['\t'.join(head)]
         out += ['\t'.join(r[h] for h in head) for r in rows]
         with open(path, 'w', encoding='utf-8') as fh:
@@ -175,4 +177,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    main(sys.argv[1:4])

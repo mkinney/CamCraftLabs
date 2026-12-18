@@ -1,4 +1,4 @@
-# provenance: shop-term glossary (CamCraftLabs#593), first termbase pass for de. Native terms only, from IATE (EU) and TERMIUM Plus (Government of Canada) entries reviewed for the shop sense; no definitions or contexts copied. Empty cells need a book source. Gap fill 2026-12-18 (termbase_gap_fill.py): empty cells filled from the IATE and TERMIUM shop subsets, same review rules. Gap fill 2026-12-18 (termbase_gap_fill.py): empty cells filled from the IATE and TERMIUM shop subsets, same review rules. Gap fill 2026-12-18 (termbase_gap_fill.py): empty cells filled from the IATE and TERMIUM shop subsets, same review rules.
+# provenance: shop-term glossary (CamCraftLabs#593), first termbase pass for de. Native terms only, from IATE (EU) and TERMIUM Plus (Government of Canada) entries reviewed for the shop sense; no definitions or contexts copied. Empty cells need a book source. Gap fill 2026-12-18 (termbase_gap_fill.py): empty cells filled from the IATE and TERMIUM shop subsets, same review rules.
 rank	term	meaning	language	native_term	source	confidence	note
 1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	de	Werkzeug	IATE 1628493	medium	same as book
 2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	de			needs book source	no termbase entry in the shop sense
@@ -35,7 +35,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 33	nose	tip of a turning insert or of a ball/bull cutter	de			needs book source	no termbase entry in the shop sense
 34	condition	EDM: stored set of generator settings for a cut (also: a rule condition)	de			no source found	book pass: no source found (CIRP EDM sections and lang-de for Erodierparameter, Generatorparameter; nothing)
 35	draft	small taper given to walls so a moulded or cast part releases from the mould	de	Formschraege	IATE 1426819	high	also: Aushebeschraege (IATE 1397709, high)
-36	lead	lead-in or lead-out move; in threading, axial advance per revolution	de	Steigung	IATE 1627504	high	thread lead only; not lead-in or lead-out; differs from book: Anfahrweg
+36	lead	lead-in or lead-out move; in threading, axial advance per revolution	de	Steigung	IATE 1627504	medium	thread lead only; not lead-in or lead-out; differs from book: Anfahrweg
 37	work offset	stored zero point of the work on the machine (G54 and others)	de			needs book source	no termbase entry in the shop sense
 38	turning	lathe work, where the part spins and a fixed tool cuts it	de	Drehen	IATE 1212011	medium	
 39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	de	Bohrung	IATE 807047	medium	
@@ -157,7 +157,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 155	mill	milling machine, or to cut with a rotating cutter	de			needs book source	no termbase entry in the shop sense
 156	pattern	copies of a feature placed in a row or circle	de			needs book source	no termbase entry in the shop sense
 157	vise	machine vise: two jaws that clamp the work on the table	de	Maschinenschraubstock	IATE 1629183	medium	same as book
-158	chamfer	small angled cut that replaces a sharp edge	de	abfasen	IATE 1564991	medium	differs from book: Anfasen; Fase
+158	chamfer	small angled cut that replaces a sharp edge	de	abfasen	IATE 1564991	low	verb form; the feature needs the noun; differs from book: Anfasen; Fase
 159	weld	joint made by fusing metal, or weldment features	de	Schweisse	IATE 1432413	high	
 160	drill	tool, or operation, that makes a round hole by plunging along its axis	de	Bohrer	IATE 1211975	high	
 161	tangent	touching smoothly without a corner	de			needs book source	no termbase entry in the shop sense
@@ -298,5 +298,5 @@ rank	term	meaning	language	native_term	source	confidence	note
 296	bend radius	inside radius of a sheet metal bend	de	Biegeradius	IATE 1567180	medium	
 297	boring bar	single-point tool for enlarging and truing a hole	de	Bohrstange	IATE 1218069	high	
 298	corner radius	small radius ground on the corner of an end mill or insert	de	Eckenradius	IATE 1628322	medium	
-299	countersink	conical enlargement at a hole mouth for a flat-head screw	de	versenken	IATE 1629512	medium	differs from book: Kegelsenker
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	de	versenken	IATE 1629512	low	verb form; the feature needs the noun; differs from book: Kegelsenker
 300	deburr	removing burrs and sharp edges	de			needs book source	accepted entry has no term in this language

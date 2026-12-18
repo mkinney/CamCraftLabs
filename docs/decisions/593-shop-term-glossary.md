@@ -236,6 +236,13 @@ pl 3, cs 2, fi 29, da 21, pt 26. Cells still empty in these twelve languages: 2,
 nl 192, ro 284, de 190, fr 156, es 209, it 204, pl 294, cs 295, fi 211, da 201, pt 206; ro counts the
 41 reviewed terms whose cell stays empty because the review file carries them).
 
+**Verbs and narrow senses (gap fill).** A cell that has only the verb while the glossary term is the
+feature (`countersink` in da, de, es, fi, it and nl; de `chamfer`) is `low`, and its note says `verb
+form; the feature needs the noun`. `lead` is at most `medium`: the entries cover the lead of a
+thread, not the lead-in and lead-out of a toolpath. `test_gap_fill.py` checks that each filled cell
+keeps the cap, the note and the chosen term of its line in `reviewed-entries.tsv`, and that a second
+run of the fill changes nothing.
+
 **Why.** The first pass kept most cells empty rather than wrong. Reading the same IATE export again
 per empty cell, with the shop subset's domains and the synonym list, finds entries the first pass
 did not have in its candidate list (cutting fluid, machine vice, tool path) or skipped for a

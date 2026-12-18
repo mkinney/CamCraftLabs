@@ -1,4 +1,4 @@
-# provenance: shop-term glossary (CamCraftLabs#593), first termbase pass for es. Native terms only, from IATE (EU) and TERMIUM Plus (Government of Canada) entries reviewed for the shop sense; no definitions or contexts copied. Empty cells need a book source. Gap fill 2026-12-18 (termbase_gap_fill.py): empty cells filled from the IATE and TERMIUM shop subsets, same review rules. Gap fill 2026-12-18 (termbase_gap_fill.py): empty cells filled from the IATE and TERMIUM shop subsets, same review rules. Gap fill 2026-12-18 (termbase_gap_fill.py): empty cells filled from the IATE and TERMIUM shop subsets, same review rules.
+# provenance: shop-term glossary (CamCraftLabs#593), first termbase pass for es. Native terms only, from IATE (EU) and TERMIUM Plus (Government of Canada) entries reviewed for the shop sense; no definitions or contexts copied. Empty cells need a book source. Gap fill 2026-12-18 (termbase_gap_fill.py): empty cells filled from the IATE and TERMIUM shop subsets, same review rules.
 rank	term	meaning	language	native_term	source	confidence	note
 1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	es	herramienta	IATE 1628493	medium	differs from book: herramienta de corte
 2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	es			needs book source	no termbase entry in the shop sense
@@ -35,7 +35,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 33	nose	tip of a turning insert or of a ball/bull cutter	es			needs book source	no termbase entry in the shop sense
 34	condition	EDM: stored set of generator settings for a cut (also: a rule condition)	es			needs book source	no termbase entry in the shop sense
 35	draft	small taper given to walls so a moulded or cast part releases from the mould	es	conicidad	IATE 1426819	high	also: despulla (IATE 1397709, high)
-36	lead	lead-in or lead-out move; in threading, axial advance per revolution	es	paso helicoidal	IATE 1136334	high	thread lead only; not lead-in or lead-out; same as book
+36	lead	lead-in or lead-out move; in threading, axial advance per revolution	es	paso helicoidal	IATE 1136334	medium	thread lead only; not lead-in or lead-out; same as book
 37	work offset	stored zero point of the work on the machine (G54 and others)	es			needs book source	no termbase entry in the shop sense
 38	turning	lathe work, where the part spins and a fixed tool cuts it	es	torneado	IATE 1212011	medium	
 39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	es			needs book source	accepted entry has no term in this language
@@ -298,5 +298,5 @@ rank	term	meaning	language	native_term	source	confidence	note
 296	bend radius	inside radius of a sheet metal bend	es	radio de curvatura	IATE 1567180	medium	
 297	boring bar	single-point tool for enlarging and truing a hole	es	barra de mandrinar	IATE 1218069	high	
 298	corner radius	small radius ground on the corner of an end mill or insert	es			needs book source	accepted entry has no term in this language
-299	countersink	conical enlargement at a hole mouth for a flat-head screw	es	avellanar	IATE 1629512	medium	differs from book: avellanado
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	es	avellanar	IATE 1629512	low	verb form; the feature needs the noun; differs from book: avellanado
 300	deburr	removing burrs and sharp edges	es			needs book source	accepted entry has no term in this language
