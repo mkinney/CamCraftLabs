@@ -186,6 +186,9 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         skip.extend(holes.iter().flat_map(|g| g.faces.iter().copied()));
         hits.extend(cast_part::cored_holes(&rules, &field, &holes, &s, parting)?);
     }
+    if on("MOLD-CORE-PIN") {
+        hits.extend(crate::core_pins::check(&rules, brep, &holes, s.pull)?);
+    }
     let sand = on("CAST-DRAFT-SAND");
     let (draft_hits, steps) = if on("CAST-DRAFT") || sand {
         cast_part::draft(&rules, brep, &mesh, &field, &skip, &s, parting, sand)?

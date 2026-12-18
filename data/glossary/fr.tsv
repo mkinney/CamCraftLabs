@@ -1,0 +1,302 @@
+# provenance: shop-term glossary (CamCraftLabs#593), first termbase pass for fr. Native terms only, from IATE (EU) and TERMIUM Plus (Government of Canada) entries reviewed for the shop sense; no definitions or contexts copied. Empty cells need a book source.
+rank	term	meaning	language	native_term	source	confidence	note
+1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	fr			needs book source	no termbase entry in the shop sense
+2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	fr			needs book source	no termbase entry in the shop sense
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	fr			needs book source	no termbase entry in the shop sense
+4	stock	the raw block, bar or plate that the part is cut from	fr	matière première	IATE 1629528	low	
+5	body	one solid or surface object in a design (also the body of a tool holder)	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+6	post	the post-processor: turns toolpaths into G-code for one machine and control	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+7	sheet	one page of an engineering drawing, or sheet metal stock	fr			needs book source	no termbase entry in the shop sense
+8	pass	one trip of the tool over the area at one depth or offset (also: to pass through)	fr			needs book source	no termbase entry in the shop sense
+9	fixture	custom device that locates and clamps the work	fr	dispositif de fixation de la pièce	IATE 1629148	medium	
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	fr			needs book source	no termbase entry in the shop sense
+11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	fr	finition	IATE 1343179	medium	
+12	link	CAM: non-cutting connection move between passes (also UI: hyperlink, file link)	fr			needs book source	no termbase entry in the shop sense
+13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	fr	ajustage	IATE 951388	high	
+14	tab	CAM: small bridge of material left so a cut part stays attached (also UI: a page tab)	fr			needs book source	no termbase entry in the shop sense
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	fr	plan	IATE 1406148	medium	
+16	feed	the speed at which the tool moves through the material while cutting	fr	avance	IATE 1623514	high	
+17	chain	connected sequence of edges or curves picked as one path	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+18	insert	tooling: replaceable carbide cutting tip; also insert a component or point	fr	plaquette	IATE 1627586	high	also: plaquette amovible (IATE 1627587, high)
+19	joint	relation that places components and allows motion between them; also a weld joint	fr	joint	IATE 1628710	medium	
+20	round	convex fillet on an outside edge; also round (circular) as an adjective	fr			needs book source	no termbase entry in the shop sense
+21	control	the CNC control unit of the machine (also UI: a control widget)	fr			needs book source	no termbase entry in the shop sense
+22	orbit	view: turn the camera around the model; EDM: sideways orbiting of the electrode	fr	orbite	TERMIUM KB-33596	medium	
+23	reach	usable length of a necked tool; also how far a tool or axis can get	fr			needs book source	no termbase entry in the shop sense
+24	floor	flat bottom of a pocket or step	fr			needs book source	no termbase entry in the shop sense
+25	jaw	gripping part of a vise or chuck	fr	machoire	IATE 1432872	high	also: mâchoire (IATE 1217234, high)
+26	clearance	safe height or gap for rapid moves above the work and clamps	fr			needs book source	no termbase entry in the shop sense
+27	bar	turning: long round or hex stock fed through a lathe (also UI: toolbar)	fr	barre	IATE 1626172	medium	
+28	wire	the thin electrode wire of a wire EDM machine	fr	fil	IATE 1211429	high	
+29	block	one line of an NC program; also a jaw block, title block or solid block	fr			needs book source	no termbase entry in the shop sense
+30	construction	helper geometry not used to build the part (construction line, plane, axis)	fr			needs book source	no termbase entry in the shop sense
+31	pitch	distance between neighbouring thread crests or teeth	fr	pas	IATE 1136355	high	
+32	table	machine table the work is mounted on (also a data table or plasma table)	fr	table de la machine	IATE 1627345	high	
+33	nose	tip of a turning insert or of a ball/bull cutter	fr			needs book source	no termbase entry in the shop sense
+34	condition	EDM: stored set of generator settings for a cut (also: a rule condition)	fr			needs book source	no termbase entry in the shop sense
+35	draft	small taper given to walls so a moulded or cast part releases from the mould	fr	dépouille	IATE 1426819	high	
+36	lead	lead-in or lead-out move; in threading, axial advance per revolution	fr			needs book source	no termbase entry in the shop sense
+37	work offset	stored zero point of the work on the machine (G54 and others)	fr			needs book source	no termbase entry in the shop sense
+38	turning	lathe work, where the part spins and a fixed tool cuts it	fr	tournage	IATE 1212011	medium	
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	fr	alésage	IATE 807047	low	
+40	tabs	CAM: small bridges left to hold cut-out parts in place (also UI: page tabs)	fr			needs book source	no termbase entry in the shop sense
+41	index	to rotate the work to a fixed angle	fr			needs book source	no termbase entry in the shop sense
+42	rest	material left by an earlier tool (as in rest machining)	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+43	travel	how far an axis can move	fr			needs book source	no termbase entry in the shop sense
+44	pocket	closed recess cut down into a face; also the operation that clears it	fr			needs book source	no termbase entry in the shop sense
+45	roll	rolling the tool around a corner; also roll rotation of the view or a ball	fr			needs book source	no termbase entry in the shop sense
+46	spline	smooth curve through control points; also a toothed shaft	fr	spline	IATE 1911592	medium	
+47	taper	conical shape or spindle/holder cone; in wire EDM, the tilt of the wire	fr	conicité	IATE 1629251	medium	also: cône (IATE 1629257, medium)
+48	rapid	fastest non-cutting move (G0)	fr			needs book source	no termbase entry in the shop sense
+49	flute	helical groove on a cutter that forms a cutting edge and carries chips out	fr	goujure	IATE 1627235	high	
+50	square	at 90 degrees; to make square	fr			needs book source	no termbase entry in the shop sense
+51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	fr	bossage	TERMIUM JU-1866	high	
+52	home	machine reference position	fr	"home"	IATE 1613978	low	
+53	mate	constraint between two parts in an assembly	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+54	burn	in EDM, one spark erosion operation; in plasma, the cutting arc	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+55	flank	side surface of a cutting edge or tooth	fr	face de dépouille	TERMIUM OH-230	high	
+56	rough	the roughing (bulk removal) stage or operation	fr			needs book source	no termbase entry in the shop sense
+57	shell	feature that hollows a solid, leaving walls of a set thickness	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	fr	rebord	IATE 1697055	high	also: bride (IATE 1377816, high)
+59	jaws	the gripping parts of a vise or chuck	fr	mâchoire	IATE 1217234	high	
+60	chip	piece of material removed by the cutting edge	fr	copeau	IATE 1629490	medium	
+61	blank	pre-cut piece of stock ready for machining	fr			needs book source	no termbase entry in the shop sense
+62	air	tool moving at feed in empty space	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+63	cusp	ridge height left between passes	fr			needs book source	no termbase entry in the shop sense
+64	true	running without wobble; to make concentric	fr			needs book source	no termbase entry in the shop sense
+65	facing	cutting a flat surface across the end or top of the work	fr			needs book source	no termbase entry in the shop sense
+66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	fr	congé de raccordement	TERMIUM OH-2255	high	also: congé (TERMIUM JU-3460, medium)
+67	ramp	sloped entry move that lets the tool reach depth gradually	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+68	datum	reference feature or point that dimensions are measured from	fr	ligne de référence	IATE 1416590	medium	
+69	gauge	measuring tool or fixed size check	fr	calibre	IATE 1215539	high	
+70	land	narrow flat behind a cutting edge	fr			needs book source	no termbase entry in the shop sense
+71	lead-in	approach move that brings the tool onto the cut smoothly	fr			no source found	book pass: no source found (same sources; only a tap entry with entrée hélicoïdale (other sense); no lead-in move term)
+72	tap	tool that cuts an internal thread in a drilled hole	fr			needs book source	no termbase entry in the shop sense
+73	allowance	material left on a surface for a later operation	fr			needs book source	accepted entry has no term in this language
+74	finishing	final cutting to size with a light cut	fr	finissage	IATE 1598113	high	
+75	scallop	ridge left between neighbouring ball-end passes	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+76	chuck	rotating jawed clamp on a lathe spindle (or drill) that grips the work or tool	fr	mandrin	TERMIUM OH-94	high	also: mandrin de serrage (IATE 1629196, medium)
+77	nest	arrange parts on a sheet to save material	fr			needs book source	no termbase entry in the shop sense
+78	pierce	burning the first hole through sheet before a plasma/laser cut starts	fr			needs book source	no termbase entry in the shop sense
+79	relief	clearance behind a cutting edge; also a recess	fr	détalonnage	IATE 1627433	high	
+80	stepover	sideways distance between neighbouring passes	fr			needs book source	no termbase entry in the shop sense
+81	chip load	material thickness removed by each tooth per revolution	fr			needs book source	no termbase entry in the shop sense
+82	wear	small correction entered on the control for tool wear	fr	usure	IATE 1420781	high	
+83	part	one finished piece, modelled or machined	fr			needs book source	no termbase entry in the shop sense
+84	frame member	one structural profile in a weldment frame	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+85	infeed	how the tool steps into a thread or groove pass by pass	fr	mise en position radiale	IATE 1627485	high	
+86	view	one projection of the part on a drawing	fr	vue	TERMIUM JS-379	medium	
+87	envelope	working volume of the machine	fr			needs book source	no termbase entry in the shop sense
+88	sketch	2D drawing on a plane that features are built from	fr	esquisse	TERMIUM KB-35806	medium	also: croquis (IATE 1406164, medium)
+89	axis	straight reference line, or a machine axis	fr	axe	IATE 1756206	high	
+90	operation	one machining step with one tool and one strategy	fr			needs book source	no termbase entry in the shop sense
+91	cavity	mould half or recess that forms the part shape	fr	cavité d'un moule	IATE 1490349	medium	
+92	skim	light finishing pass in wire EDM	fr			needs book source	no termbase entry in the shop sense
+93	profile	outline of a part or the operation that cuts along that outline	fr			needs book source	no termbase entry in the shop sense
+94	cut	one cutting action or the material removed by it	fr	coupe	IATE 1629481	medium	
+95	gouge	the tool cutting into the part where it should not	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+96	lead-out	exit move that takes the tool off the cut smoothly	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+97	neck	reduced diameter behind the cutting part of a tool	fr			needs book source	no termbase entry in the shop sense
+98	plane	flat infinite reference surface	fr	plan	IATE 1406027	medium	
+99	surface	zero-thickness face geometry	fr	surface	TERMIUM KB-35209	medium	
+100	dwell	pause of the tool at a position (G4)	fr	temporisation	IATE 1756191	high	
+101	rapids	rapid (G0) positioning moves	fr			needs book source	no termbase entry in the shop sense
+102	skin	thin layer left on a floor or wall	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+103	stepdown	depth cut in one pass (axial depth per layer)	fr			needs book source	no termbase entry in the shop sense
+104	stick-out	length the tool projects from the holder	fr			needs book source	no termbase entry in the shop sense
+105	path	the toolpath of an operation	fr			needs book source	no termbase entry in the shop sense
+106	origin	zero point of a coordinate system	fr	origine	IATE 1425865	medium	also: origine de référence (TERMIUM KB-36150, medium)
+107	balloon	circled item number pointing to a part	fr	bulle	TERMIUM KB-34851	medium	
+108	flush	flow of dielectric fluid through the cut	fr			needs book source	no termbase entry in the shop sense
+109	flutes	number of cutting edges (helical grooves) of a cutter	fr			needs book source	no termbase entry in the shop sense
+110	rib	thin wall added to stiffen a part	fr	nervure	IATE 1629088	medium	
+111	spring pass	repeat finishing pass at the same depth to remove deflection	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+112	start hole	pre-drilled hole the wire is threaded through	fr			needs book source	no termbase entry in the shop sense
+113	undercut	region a tool cannot reach from straight above; also a relief groove	fr	contre-dépouille	IATE 1397836	high	
+114	material	workpiece material (steel, aluminium)	fr	matière première	IATE 1629528	medium	also: matériau (IATE 127610, medium)
+115	feature	one modelling step (extrude, hole, fillet)	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+116	component	one part or subassembly placed in an assembly	fr	organe	IATE 1628630	medium	
+117	through	going all the way through the part	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	fr			needs book source	no termbase entry in the shop sense
+119	program	the NC program the machine runs	fr	programme	IATE 1757054	medium	
+120	collet	slotted sleeve that grips a tool or bar when tightened	fr	pince	IATE 1629200	medium	
+121	flat pattern	unfolded flat shape of a sheet metal part	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+122	island	raised area inside a pocket that must not be cut	fr	îlot	TERMIUM KB-34225	medium	
+123	loft	solid blending through several profiles	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+124	parting	cutting off the part from the bar on a lathe	fr	tronçonnage	TERMIUM OH-233	high	
+125	roughing	fast bulk removal of material, leaving some for finishing	fr	dégrossissage	TERMIUM OH-1506	high	
+126	title block	box on a drawing with part name, scale, author	fr	cartouche	TERMIUM JS-365	medium	
+127	trunnion	tilting rotary table supported on both sides	fr			needs book source	no termbase entry in the shop sense
+128	waterline	toolpath of constant-Z contours around a 3D shape	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	fr	broche	IATE 1628672	medium	
+130	wall	side surface of a part, pocket or boss	fr	paroi	IATE 1629086	medium	
+131	plate	flat stock or a flat part	fr			needs book source	no termbase entry in the shop sense
+132	slot	narrow straight or curved groove as wide as (or a little wider than) the tool	fr	fente	IATE 950729	high	
+133	boundary	limit curve that restricts where a toolpath cuts	fr			needs book source	no termbase entry in the shop sense
+134	bull nose	end mill with flat bottom and radiused corners	fr			needs book source	no termbase entry in the shop sense
+135	climb	climb (down) milling direction	fr			needs book source	no termbase entry in the shop sense
+136	gauge length	tool length measured from the spindle gauge line	fr			needs book source	no termbase entry in the shop sense
+137	rack	straight toothed bar meshing with a pinion	fr	crémaillère	IATE 1136406	high	
+138	dimension	measured size shown on a drawing	fr	cote	TERMIUM OH-2424	high	
+139	section	cut through a part shown on a drawing	fr			needs book source	no termbase entry in the shop sense
+140	thread	helical ridge of a screw or the cut that makes it	fr	filet	IATE 1628893	medium	
+141	outline	outer boundary curve of a shape	fr			needs book source	no termbase entry in the shop sense
+142	boring	enlarging a hole with a single-point tool	fr	alésage à l'outil	IATE 1627085	high	
+143	containment	boundary that keeps the toolpath inside a region	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+144	core	mould half forming the inside shape	fr			needs book source	no termbase entry in the shop sense
+145	hatch	pattern of lines filling a cut area	fr	hachure	TERMIUM KB-33421	low	
+146	optional stop	program stop active only when switched on (M1)	fr	arrêt facultatif	IATE 1756200	high	
+147	parallels	precision ground bars that raise the work in a vise	fr	cale	TERMIUM OH-1987	high	
+148	rest machining	cutting only the material that the previous larger tool could not reach	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+149	setup sheet	printed sheet telling the operator how to set the job	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+150	spark gap	gap between electrode and work during EDM	fr			needs book source	no termbase entry in the shop sense
+151	solid	closed volume body	fr			needs book source	no termbase entry in the shop sense
+152	contour	operation that follows a profile wall with the tool side	fr	contour	TERMIUM KB-31329	medium	
+153	mesh	surface made of triangles (STL)	fr			needs book source	no termbase entry in the shop sense
+154	entry	how the tool enters the material	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+155	mill	milling machine, or to cut with a rotating cutter	fr			needs book source	no termbase entry in the shop sense
+156	pattern	copies of a feature placed in a row or circle	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+157	vise	machine vise: two jaws that clamp the work on the table	fr	étau	TERMIUM JR-2165	high	
+158	chamfer	small angled cut that replaces a sharp edge	fr	chanfrein	TERMIUM OH-2222	high	
+159	weld	joint made by fusing metal, or weldment features	fr	soudure	IATE 1432413	high	
+160	drill	tool, or operation, that makes a round hole by plunging along its axis	fr	foret	IATE 1211975	high	
+161	tangent	touching smoothly without a corner	fr			needs book source	no termbase entry in the shop sense
+162	spoilboard	sacrificial board on a router table that the tool may cut into	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+163	WCS	work coordinate system: the part zero used by the program	fr			needs book source	no termbase entry in the shop sense
+164	zero	reference point the program measures from	fr			needs book source	no termbase entry in the shop sense
+165	tilt	tilting a rotary axis or the tool	fr			needs book source	no termbase entry in the shop sense
+166	radial	across the cutter axis (radial depth, stepover)	fr			needs book source	no termbase entry in the shop sense
+167	limits	maximum travel of the machine axes	fr			needs book source	no termbase entry in the shop sense
+168	bend	curved fold in sheet metal	fr			needs book source	no termbase entry in the shop sense
+169	toolpath	the computed path the tool centre or tip follows	fr	trajectoire d'outil	TERMIUM OH-1801	high	also: parcours outil (IATE 1879263, medium)
+170	job	a set of setups and operations for one part	fr			needs book source	no termbase entry in the shop sense
+171	rotary	rotary axis or table that turns the work	fr			needs book source	no termbase entry in the shop sense
+172	assembly	design made of several placed parts	fr			needs book source	no termbase entry in the shop sense
+173	op	short for operation	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+174	exit	how the tool leaves the material	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+175	scale	ratio of drawing size to real size	fr	échelle	IATE 1341391	medium	
+176	machine file	file describing the machine kinematics and limits	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+177	plunge	straight axial move of the tool into the material	fr			needs book source	no termbase entry in the shop sense
+178	constraint	rule that fixes a sketch relation (parallel, tangent, equal)	fr			needs book source	no termbase entry in the shop sense
+179	order	sequence in which cuts are made	fr			needs book source	no termbase entry in the shop sense
+180	parallel	toolpath of straight parallel passes (raster)	fr			needs book source	no termbase entry in the shop sense
+181	projection	method of placing views (first or third angle)	fr	projection	TERMIUM KB-37150	medium	
+182	trace	operation that follows a curve with the tool tip	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+183	climb milling	milling where the cutter rotation and the feed go the same way (down milling)	fr	fraisage en avalant	IATE 1627541	high	
+184	engagement	how much of the cutter is in contact with the material	fr			needs book source	no termbase entry in the shop sense
+185	lead angle	forward tilt of the tool in multi-axis cutting	fr			needs book source	no termbase entry in the shop sense
+186	nesting	arranging parts on a sheet to save material	fr			needs book source	no termbase entry in the shop sense
+187	overhang	length a tool sticks out of the holder	fr			needs book source	no termbase entry in the shop sense
+188	turret	indexing tool carrier on a lathe	fr	tourelle revolver	IATE 1627194	high	also: tourelle (TERMIUM OH-235, high)
+189	electrode	the tool that sparks the shape in EDM	fr	électrode	IATE 1369743	medium	
+190	clamp	device that presses the work down or together	fr	bride de serrage	IATE 1629174	medium	
+191	shank	cylindrical part of a cutter that is clamped in the holder	fr	queue	IATE 1627268	high	
+192	tolerance	allowed deviation of the computed path or of a dimension	fr	tolérance	IATE 1628602	low	
+193	sweep	move a profile along a path to make a solid	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+194	extrude	sweep a sketch profile straight to make a solid	fr			needs book source	no termbase entry in the shop sense
+195	probe	touch sensor that measures the work or tool	fr	sonde	IATE 1085395	medium	
+196	teeth	cutting edges of a tool, or the teeth of a gear	fr	denture	IATE 1136375	high	
+197	hub	central boss of a wheel or gear mounted on a shaft	fr	moyeu du rotor	IATE 1154379	high	
+198	shaft	rotating cylindrical machine element	fr	arbre	IATE 1356348	medium	
+199	tool library	stored list of available tools with their data	fr			needs book source	no termbase entry in the shop sense
+200	trim	cut curves or surfaces back to an intersection	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+201	chord	straight segment approximating an arc	fr	corde	IATE 1346497	low	
+202	construction line	helper line not used to build geometry	fr	ligne de construction	TERMIUM JS-400	low	
+203	retract	moving the tool away (usually up) after a cut	fr			needs book source	no termbase entry in the shop sense
+204	sheet metal	parts made by bending flat sheet	fr	tôle	TERMIUM OK-76	high	
+205	groove	narrow recess cut around or into a part	fr	gorge	IATE 950752	high	
+206	split	cut one body or face into two	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+207	collision	the tool, holder or machine hitting the part, clamps or itself	fr			needs book source	no termbase entry in the shop sense
+208	tooth	cutting edge of a multi-edge tool; also gear tooth	fr	dent	IATE 1374182	high	
+209	helix	spiral entry path that ramps the tool down into the material	fr	hélice	IATE 1136323	high	
+210	workholding	everything that holds the work on the machine	fr			needs book source	no termbase entry in the shop sense
+211	blind	hole or pocket that does not go through	fr			needs book source	no termbase entry in the shop sense
+212	dogbone	small round relief cut into inside corners so square parts fit	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+213	gusset	triangular stiffening plate in a corner	fr	gousset	IATE 1344004	low	
+214	leader	line from a note to the feature it describes	fr	flèche d'annotation	TERMIUM JS-184	medium	
+215	linking	connecting moves between cutting passes	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+216	modal	a code that stays active until changed	fr			needs book source	no termbase entry in the shop sense
+217	peck	drilling in steps, backing out to clear chips	fr			needs book source	no termbase entry in the shop sense
+218	pencil	finishing pass that follows inside corners	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+219	shop	machine shop	fr	atelier	IATE 1421849	medium	
+220	soft jaws	machinable jaws cut to fit the part	fr			no source found	book pass: no source found (same sources; mors doux not found)
+221	speeds and feeds	the spindle speed and feed rate chosen for a cut	fr			needs book source	no termbase entry in the shop sense
+222	spot drill	short stiff drill used to start a hole at an exact location before drilling	fr			needs book source	no termbase entry in the shop sense
+223	stock to leave	material deliberately left on for a later finishing pass	fr			needs book source	no termbase entry in the shop sense
+224	swarf	multi-axis cut with the side of the tool along a ruled wall	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+225	weldment	frame or structure made of welded members	fr	construction soudee	IATE 1432418	high	also: assemblage mécanosoudé (TERMIUM OS-478, high)
+226	kerf	width of material removed by a saw, laser, plasma or wire	fr	saignée	IATE 1433339	high	
+227	workshop	the machine shop	fr	atelier	IATE 56338	medium	
+228	dowel	precision pin for locating parts	fr	goujon	IATE 1594128	high	also: goupille de position (IATE 1629021, medium)
+229	tool number	pocket/station number of a tool in the changer or turret	fr			needs book source	no termbase entry in the shop sense
+230	centerline	chain line marking an axis of symmetry	fr	axe	TERMIUM JS-114	medium	
+231	coolant	cutting fluid or air that cools and clears chips	fr			needs book source	no termbase entry in the shop sense
+232	overlap	how far a closed cut continues past its start	fr	recouvrement	IATE 1405353	high	
+233	adaptive	roughing strategy that keeps the tool engagement constant	fr			needs book source	no termbase entry in the shop sense
+234	cycle	a built-in control routine such as a drilling cycle	fr			needs book source	no termbase entry in the shop sense
+235	milling	cutting with a rotating multi-tooth cutter	fr	fraisage	IATE 1212008	high	
+236	threading	cutting a screw thread	fr	filetage	TERMIUM OH-1651	high	
+237	tool axis	direction of the cutter centreline	fr	axe de l'outil	TERMIUM JP-2086	high	
+238	workpiece	the part being machined	fr	pièce à travailler	TERMIUM OH-1903	low	
+239	constrain	add a fixed relation to sketch geometry	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+240	thread mill	cutter that makes a thread by helical interpolation	fr			no source found	book pass: no source found (same sources; fraise à fileter not found; DPE vol. 2 has fraisage hélicoïdal only)
+241	ID	inside diameter	fr			needs book source	no termbase entry in the shop sense
+242	pipe	tubular routed body	fr	tuyau	IATE 1209964	high	
+243	cutting data	recommended speeds and feeds for a tool and material	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+244	start point	where a toolpath begins	fr			needs book source	no termbase entry in the shop sense
+245	axial	along the cutter axis (axial depth, stepdown)	fr			needs book source	no termbase entry in the shop sense
+246	ball-nose	end mill with a hemispherical tip, for 3D surfaces	fr			needs book source	no termbase entry in the shop sense
+247	compensation	control-side adjustment for tool radius or length	fr			needs book source	no termbase entry in the shop sense
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	fr	lamage	IATE 1333545	medium	
+249	fixed jaw	the jaw of a vise that does not move	fr	bec fixe	IATE 1332010	low	
+250	spindle speed	rotation speed of the spindle, in revolutions per minute	fr	vitesse broche	IATE 1629073	medium	
+251	torch	the plasma or flame cutting head	fr			needs book source	no termbase entry in the shop sense
+252	dovetail	angled locating form used to grip the work	fr	queue d'aronde	TERMIUM OH-433	high	
+253	silhouette	outline of the part seen from the tool axis	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+254	spindle axis	axis about which the spindle turns	fr			needs book source	no termbase entry in the shop sense
+255	center mark	cross marking the centre of a circle on a drawing	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+256	corner relief	extra material removed at inside corners for clearance	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+257	cross-drill	drilling across a part's axis	fr			needs book source	no termbase entry in the shop sense
+258	revolve	turn a sketch profile around an axis to make a solid	fr			needs book source	no termbase entry in the shop sense
+259	spiral	path winding out from or into a centre	fr	spirale	TERMIUM KB-36913	medium	
+260	surface speed	cutting speed at the tool edge, metres or feet per minute	fr			needs book source	no termbase entry in the shop sense
+261	wire EDM	electrical discharge machining with a moving wire electrode	fr			needs book source	accepted entry has no term in this language
+262	callout	note with a symbol or value pointing to a feature	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+263	conventional	conventional (up) milling direction	fr			needs book source	no termbase entry in the shop sense
+264	cosmetic thread	thread shown only in drawings, not modelled	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+265	indicator	dial test indicator for aligning the work	fr			no source found	book pass: no source found (same sources; comparateur not found)
+266	insert grade	carbide grade of an insert	fr			no source found	book pass: no source found (same sources; nuance not found for insert grade)
+267	lag angle	backward tilt of the tool in multi-axis cutting	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+268	live tooling	powered rotating tools on a lathe turret	fr			needs book source	no termbase entry in the shop sense
+269	stay down	linking that keeps the tool at depth between passes	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+270	3+2	positional five-axis: tilt, lock, then three-axis cut	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+271	chamfer mill	cutter with angled edges for edge breaks and chamfers	fr			needs book source	no termbase entry in the shop sense
+272	multi-axis	machining with more than three axes moving or indexed	fr			needs book source	no termbase entry in the shop sense
+273	pitch circle	reference circle of a gear where teeth mesh	fr	cercle primitif	IATE 951646	high	
+274	fixture plate	plate with a grid of holes for mounting clamps and fixtures	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+275	flute length	length of the cutting part of a tool	fr	longueur de la goujure	IATE 1627239	high	
+276	fully constrained	sketch whose geometry has no freedom left	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+277	raster	parallel back-and-forth toolpath	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+278	subplate	plate mounted on the table to carry fixtures	fr			needs book source	no termbase entry in the shop sense
+279	verify	check the cut result against the model	fr			needs book source	no termbase entry in the shop sense
+280	cut-off	parting the part from the bar	fr	tronçonner	IATE 1421694	medium	
+281	engrave	cutting shallow text or lines with a pointed tool	fr			needs book source	no termbase entry in the shop sense
+282	mill-turn	machine that both mills and turns	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+283	minor diameter	smallest diameter of a thread	fr	diamètre à fond de filet	TERMIUM OH-88	high	also: diamètre intérieur de filetage (IATE 1564567, high)
+284	nose radius	corner radius at the tip of a turning insert	fr	arrondi de bec	IATE 1626706	high	
+285	roughness	measure of fine surface texture (Ra)	fr	rugosité	IATE 1145970	high	
+286	trochoidal	looping toolpath that keeps engagement low in slots	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+287	uncut stock	material still left after the planned cuts	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+288	controller	the CNC control unit	fr			needs book source	no termbase entry in the shop sense
+289	cross hole	hole drilled across a cylindrical part	fr	perçage en croix	IATE 1344278	medium	
+290	end mill	rotating cutter that cuts with its side and end	fr	fraise à queue	IATE 1627576	high	also: fraise en bout (TERMIUM OH-499, high)
+291	grooving	cutting narrow recesses on a lathe	fr	tournage de gorge	IATE 1627088	high	also: saignage (TERMIUM OH-215, high)
+292	pinion	the smaller gear of a pair	fr	pignon	IATE 1136309	high	
+293	section view	view of the part cut by a plane	fr	vue en section	TERMIUM JS-319	medium	
+294	unfold	lay a bent sheet metal part flat	fr	déplier	IATE 56895	medium	
+295	absolute	positions measured from the zero (G90)	fr			needs book source	no termbase entry in the shop sense
+296	bend radius	inside radius of a sheet metal bend	fr	rayon de cintrage	IATE 1567180	medium	
+297	boring bar	single-point tool for enlarging and truing a hole	fr	barre d'alésage	IATE 1218069	high	
+298	corner radius	small radius ground on the corner of an end mill or insert	fr	rayon d'angle	IATE 1628322	medium	
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	fr	fraisure	TERMIUM OH-270	high	
+300	deburr	removing burrs and sharp edges	fr	ébavurer	TERMIUM JN-7190	medium	

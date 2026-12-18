@@ -50,6 +50,9 @@ pub fn settings(
         add_draft: false,
         shrink_pct: None,
         part_body: part_body.to_string(),
+        // The panel has no gate-place or cosmetic setting yet: the place is chosen from the part.
+        gate_at: None,
+        cosmetic_faces: Vec::new(),
         gate,
     })
 }
@@ -149,6 +152,15 @@ pub fn plan(
         "cuts": p.cuts.iter().map(|c| json!({"piece": c.piece, "rule": c.rule})).collect::<Vec<_>>(),
         "commands": commands.len(),
         "notes": p.notes,
+        // Where the gate is and why (CamCraftLabs#578); the findings list has it as a MOLD-GATE
+        // note. `gate` above is the gate type (CamCraftLabs#577).
+        "gate_place": p.gate_place.as_ref().map(|g| json!({
+            "side": g.chosen.side.label(),
+            "at": g.chosen.at,
+            "face": g.chosen.face,
+            "reason": g.reason,
+            "weld_lines": g.weld_lines.len(),
+        })),
     });
     let cells = report::cells(&shown, &rows, bodies, brep.faces.len());
     Ok(Planned {
