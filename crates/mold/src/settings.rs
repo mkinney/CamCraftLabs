@@ -39,6 +39,9 @@ pub struct Settings {
     /// no side action.
     #[serde(default)]
     pub side_actions: Vec<V>,
+    /// Molded threads the user marks (CamCraftLabs#644, MOLD-THREAD): injection only.
+    #[serde(default)]
+    pub threads: Vec<crate::thread::Thread>,
 }
 
 fn injection() -> String {
@@ -59,6 +62,7 @@ impl Default for Settings {
             cosmetic_faces: Vec::new(),
             load_faces: Vec::new(),
             side_actions: Vec::new(),
+            threads: Vec::new(),
         }
     }
 }

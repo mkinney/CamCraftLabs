@@ -18,9 +18,11 @@ fn cases() -> Vec<(String, String, Value, Value)> {
     let text = std::fs::read_to_string(data("expected.json")).expect("expected.json");
     let all: Value = serde_json::from_str(&text).expect("json");
     let parts = all["parts"].as_object().expect("parts");
-    assert_eq!(parts.len(), 17);
+    assert_eq!(parts.len(), 18);
     parts
         .iter()
+        // The page takes no thread mark (CamCraftLabs#644).
+        .filter(|(_, want)| want["settings"]["threads"].is_null())
         .map(|(name, want)| {
             let part = want["part"].as_str().unwrap_or(name).to_string();
             let options = want.get("settings").cloned().unwrap_or(json!({}));

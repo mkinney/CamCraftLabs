@@ -100,6 +100,7 @@ Injection molding (the limits and their sources are in CamCraftLabs' `data/mold/
 | `MOLD-UNDERCUT` | Face that the pull cannot release | Part of the part is held: the mold would have to pass through it on the way out. It needs a side action, or a change to the part |
 | `MOLD-STRIP` | Undercut that must be stripped off | A small undercut, below the material's strip limit, that can be pushed off the core |
 | `MOLD-SIDE-ACTION` | Undercut formed by a side action | An undercut that a side action named in the dialog frees: the part can be made, with a slide. The finding gives the slide's travel and its angle pin (20 degrees) and heel block (22 degrees) |
+| `MOLD-THREAD` | Molded thread | A thread that you name in the dialog by the face of its cylinder and its pitch (`F8:1.5`): an internal thread needs an unscrewing or collapsible core, an external one off the parting line needs slides, and a pitch under 0.8 mm is hard to mold. Threads are not found by themselves |
 | `MOLD-WALL` | Wall outside the material's range | The nominal wall is outside the material's wall range, or faces are thinner than its minimum |
 | `MOLD-WALL-UNIFORM` | Abrupt change of wall thickness | The wall steps from one thickness to another faster than 3 : 1 |
 | `MOLD-THICK` | Thick section | A section much thicker than the nominal wall: a sink and void risk |

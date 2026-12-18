@@ -8,6 +8,7 @@
     "campo": { "kind": "book", "cite": "Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006)" },
     "dangel": { "kind": "book", "cite": "Dangel, Injection Molds for Beginners (2nd ed., Hanser, 2020)" },
     "jones": { "kind": "book", "cite": "Jones, The Mould Design Guide (Smithers Rapra, 2008)" },
+    "lanxess": { "cite": "LANXESS, Part and Mold Design Guide", "kind": "book" },
     "malloy": { "kind": "book", "cite": "Malloy, Plastic Part Design for Injection Molding: An Introduction (2nd ed., Hanser, 2010)" },
     "menges": { "kind": "book", "cite": "Menges, Michaeli and Mohren, How to Make Injection Molds (3rd ed., Hanser, 2001)" },
     "pruner": { "kind": "book", "cite": "Pruner and Nesch, Understanding Injection Molds (Hanser, 2013)" },
@@ -154,6 +155,20 @@
       "suggestions": [
         { "fix": "Build the slide from the finding's numbers: travel at least the undercut depth plus the clearance, an angle pin of 15-25 deg and a heel block 2 deg steeper than the pin.", "trade_off": "A larger and more costly mold with a slower cycle; the slide's parting lines show on the part." },
         { "fix": "Avoid the slide: make the feature a shut-off through core and cavity, tilt the parting line, or drill the hole after molding for a short run.", "trade_off": "The part shape changes, or a second operation is added." }
+      ]
+    },
+    "MOLD-THREAD": {
+      "severity": "costly",
+      "limits": { "min_pitch_mm": 0.8, "parting_tol_mm": 0.1 },
+      "title": "Molded thread",
+      "why": "A thread is an undercut: the two halves form it only when it is external and on the parting line. Elsewhere it needs slides, or an unscrewing or collapsible core, and a fine thread is hard to fill and release.",
+      "numbers": "External thread centred on the parting line: little added cost; off it: slides; internal: unscrewing or collapsible core. No finer than 32 threads per inch (pitch 0.8 mm), rounded crests and roots, stop short of the end, no taper. The 0.1 mm by which the axis may miss the parting plane is our own choice.",
+      "processes": ["injection"],
+      "source": "LANXESS, Part and Mold Design Guide, threads; Malloy, Plastic Part Design for Injection Molding: An Introduction (2nd ed., Hanser, 2010), unscrewing mechanisms and collapsible cores",
+      "source_checked": true,
+      "pages": ["35", "102, 105"],
+      "suggestions": [
+        { "fix": "Put an external thread on the parting line; round its crests and roots and stop it short of the end.", "trade_off": "The parting line mark runs along the thread." }
       ]
     },
     "MOLD-WALL": {

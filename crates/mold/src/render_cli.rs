@@ -17,11 +17,12 @@ pub const USAGE: &str =
       SVG picture of the part with the findings marked. --page writes one HTML page instead:
       the findings marked on the part, the pieces of the mold that mold make plans for the
       machine (with --machine), and the findings. The page has no script and makes no
-      outside request. Check options: --pull, --parting, --material, --texture, --side-action;
+      outside request. Check options: --pull, --parting, --material, --texture, --side-action,
+      --thread;
       --process with a gravity casting process and its metal as --material (no --machine).";
 
 /// Reads one option of the part check (`--pull`, `--parting`, `--material`, `--texture`,
-/// `--side-action`, and the hint options `--gate`, `--cosmetic`, `--load`) into `s`, its value
+/// `--side-action`, `--thread`, and the hint options `--gate`, `--cosmetic`, `--load`) into `s`, its value
 /// from `it`. False when `a` is not such an option.
 pub fn check_option(
     a: &str,
@@ -49,6 +50,13 @@ pub fn check_option(
             let (d, faces) = parse_texture(&val("--texture")?)?;
             s.texture_depth = Some(d);
             s.texture_faces = faces;
+        }
+        "--thread" => {
+            let threads = crate::thread::parse_threads(&val("--thread")?)?;
+            if threads.is_empty() {
+                return Err("--thread: give the faces and the pitch, such as F3:1.5".into());
+            }
+            s.threads.extend(threads);
         }
         "--gate" => s.gates.push(parse_point(&val("--gate")?)?),
         "--cosmetic" => s.cosmetic_faces = parse_faces(&val("--cosmetic")?)?,

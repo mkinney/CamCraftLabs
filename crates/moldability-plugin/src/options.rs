@@ -17,8 +17,8 @@ pub const PANEL: &str = "moldability";
 
 /// The dialog fields, in the order SolidCraft draws them (it draws optional fields in the order
 /// of their keys, and this crate's JSON keeps keys sorted): gate, machine, material, parting,
-/// process, pull, pull_pick, pull_xyz, side_actions, texture_depth, texture_faces.
-pub const FIELDS: [&str; 11] = [
+/// process, pull, pull_pick, pull_xyz, side_actions, texture_depth, texture_faces, threads.
+pub const FIELDS: [&str; 12] = [
     "process",
     "material",
     "machine",
@@ -30,6 +30,7 @@ pub const FIELDS: [&str; 11] = [
     "side_actions",
     "texture_depth",
     "texture_faces",
+    "threads",
 ];
 /// The `parting` value that means "the lowest point of the part along the pull" (the CLI's
 /// default). SolidCraft 0.60.2 dialogs have no empty number field, so a negative height is
@@ -142,6 +143,9 @@ pub fn settings(params: &Value) -> Result<Settings, String> {
     }
     if let Some(t) = text(params, "side_actions") {
         s.side_actions = mold::settings::parse_side_actions(t)?;
+    }
+    if let Some(t) = text(params, "threads") {
+        s.threads = mold::thread::parse_threads(t).map_err(|e| format!("threads: {e}"))?;
     }
     Ok(s)
 }
@@ -292,6 +296,11 @@ pub fn check_schema() -> Result<Value, String> {
         "texture_faces".into(),
         json!({"type": "string", "title": "Textured faces, as F3,F7 (empty = every face)",
                "default": "", "x-solidcraft-section": "Texture"}),
+    );
+    props.insert(
+        "threads".into(),
+        json!({"type": "string", "title": "Molded threads: the cylinder face and the pitch in mm, as F8:1.5 or F3:3;F9:0.5 (empty = none)",
+               "default": "", "x-solidcraft-section": "Threads"}),
     );
     Ok(json!({"type": "object", "additionalProperties": true, "properties": props}))
 }
