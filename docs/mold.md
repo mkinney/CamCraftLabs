@@ -164,6 +164,7 @@ Two lanes are opt-in:
 
     mold make part.brep.json --machine morgan-g100t --out part.mold.json [--part-out part.part.json]
               [--part-body NAME] [--material pp] [--pull +z] [--parting Z] [--shrink PCT] [--add-draft] [--format text|json] [--cavities 1|2|4]
+              [--gate edge|fan|tab|tunnel|pin]
     solidcraft-cli run part.mold.json --in part.step --out part.halves.step
 
 `--machine` is required: there is no default machine until the owner chooses one. The part body name is read from the STEP file next to the `.brep.json` (`MANIFOLD_SOLID_BREP`), or given with `--part-body`. `--part-out` writes a second script that only scales the part, so the scaled part can be compared with the void of the halves. The command first runs `mold check` and prints its findings plus the `MOLD-SHOT`, `MOLD-CLAMP`, `MOLD-FLOW` and `MOLD-SIZE` findings of the feed and block it made.
@@ -176,13 +177,19 @@ The script uses only the commands of section 6.1 of [decisions/226-mold-research
 | Sprue and nozzle seat | the machine's sprue entry (or its nozzle orifice + 1.5 mm), 2.4 deg included taper; a ball seat, a countersink or none, as `machines.json` gives it | MOLD-SPRUE |
 | Runner | full round, diameter from Bryce's table by material and length | MOLD-RUNNER |
 | Cold-slug well | one runner diameter long, beyond the sprue | MOLD-COLD-SLUG |
-| Gate | edge gate, depth 40 % (easy flow) or 90 % (stiff) of the wall, width 2-10 depths, land 1 mm | MOLD-GATE |
+| Gate (`--gate edge`, the default) | edge gate, depth 40 % (easy flow) or 90 % (stiff) of the wall, width 2-10 depths, land 1 mm | MOLD-GATE |
+| Gate (`--gate fan`) | the edge gate's depth, at most 0.050 in at the land (Campo), widening from the edge gate's width to the part's width at the gate at 30 deg per side, cut in four steps inside that outline, then the 1 mm land | MOLD-GATE-FAN |
+| Gate (`--gate tab`) | the edge gate into a tab beside the part: the tab as deep as the wall, at least 6 mm and 2 gate widths wide, square (our own picks until a book gives them) | MOLD-GATE-TAB |
+| Gate (`--gate tunnel`, `submarine`) | a cone in the moving half, 45 deg from the parting plane (30 for PS), 20 deg included, orifice 0.5 x the wall within 0.8-2.0 mm, at least 2 mm of steel to the parting plane, ending in a vertical well with 2 mm of steel to the cavity, where the runner ends; refused when the part's -X wall is too low or too thin. On a 3-axis mill it needs a tilted plate or a tapered cutter | MOLD-GATE-TUNNEL |
+| Gate (`--gate pin`) | refused: a pin gate needs a three-plate mold, which `mold make` does not build | MOLD-GATE-PIN |
 | Vents | at the far end of the cavity and of the runner, the material's vent depth, 1/8 in wide, land 0.040 in, then a deeper relief to the outside | MOLD-VENT |
 | Ejector pins | one under each flat face of the part, as large as the face allows (1.5-25 mm), plus one under the cold-slug well | MOLD-EJECT |
 | Dowels | two 1/4 in pins near the block corners, offset so the halves go together one way | MOLD-ALIGN |
 | Block | 1.5 x the part depth (at least the machine's own figure) round the cavity, 10 mm of steel round the sprue | MOLD-BLOCK |
 
 The last command splits the block at the parting plane into the two halves.
+
+The gate types are CamCraftLabs#577 ([decisions/577-gate-types.md](decisions/577-gate-types.md)). The runner keeps the edge gate's length; a gate that reaches farther from the part moves the sprue with it. The plan names the type (`gate_type`) and its sizes (`gate_sizes`), the script's note names any type but the edge gate, and the edge gate's script is unchanged. A fan, tab or tunnel gate whose cuts would reach into the part away from the gate is refused. A gravity or silicone mold takes no `--gate`.
 
 ## Several cavities
 
@@ -191,6 +198,8 @@ CamCraftLabs#579; the decision is in [decisions/579-multi-cavity.md](decisions/5
     mold make part.brep.json --machine tormach --cavities 4 --out part.mold.json
 
 `--cavities 2` lays two cavities in line, `--cavities 4` four as an H; the default is one. Each cavity is the part moved, gated on its side that faces the sprue in the middle, so the runner has the same length from the sprue to every gate (natural balance). The script places the part at each cavity with `solid.move` before it cuts it.
+
+`--cavities 2|4` takes the edge gate only: a fan, tab or tunnel gate with several cavities is refused (CamCraftLabs#577). A pin gate is refused first, with the three-plate message (CamCraftLabs#608). A runner in one half (`--runner trapezoid|half-round`, CamCraftLabs#580) also takes the edge gate only.
 
 | Piece | How it is sized | Rule |
 |---|---|---|

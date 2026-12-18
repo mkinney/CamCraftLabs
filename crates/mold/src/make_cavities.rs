@@ -356,6 +356,8 @@ pub fn make(b: Base) -> Result<Made, String> {
         runner_mm: d1,
         runner: None,
         gate,
+        gate_type: None,
+        gate_sizes: None,
         pins,
         dowel_mm,
         cuts,

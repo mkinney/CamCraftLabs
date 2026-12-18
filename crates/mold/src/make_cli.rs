@@ -6,6 +6,7 @@
 //! Provenance: our own CLI.
 
 use crate::make::MakeSettings;
+use crate::make_gate::GateKind;
 use crate::make_script::{part_script, script};
 use crate::settings::{Settings, parse_pull, process_and_material};
 
@@ -13,8 +14,8 @@ pub const USAGE: &str = "  mold make <part.step|part.solidcraft|part.sc|part.jso
              --out MOLD.json [--part-out PART.json] [--material pp|hdpe|ldpe|ps|abs]
              [--parting MM] [--pull +z] [--shrink PCT] [--add-draft] [--part-body NAME]
              [--process injection|epoxy-tooling] [--mold-material EPOXY] [--format text|json]
+             [--gate edge|fan|tab|tunnel|pin] [--cavities 1|2|4]
              [--runner full-round|trapezoid|half-round] [--runner-half fixed|moving]
-             [--cavities 1|2|4]
       Writes a two-plate injection mold with a flat parting plane as a SolidCraft command
       script: run it with solidcraft-cli run MOLD.json --in <part.step> --out halves.step.
       --runner trapezoid|half-round cuts the runner in one half only (--runner-half: fixed is
@@ -27,6 +28,9 @@ pub const USAGE: &str = "  mold make <part.step|part.solidcraft|part.sc|part.jso
       --process epoxy-tooling casts the mold in an epoxy (sika-ec415 by default, or
       --mold-material sika-ec433|sika-ec439|epoxacast655): the cavity takes the plastic's and
       the epoxy's cure shrinkage, and the epoxy's limits are findings (EPOXY-LIMITS).
+      --gate picks the gate (CamCraftLabs#577): edge (the default), fan, tab or tunnel (submarine),
+      each sized by its rule (MOLD-GATE, MOLD-GATE-FAN, -TAB, -TUNNEL); pin (pinpoint) is
+      refused: it needs a three-plate mold.
   mold make <part> --process resin-silicone|pewter-silicone --out MOLD.json
              [--material smooth-cast-300|pewter-low-melt|METAL] [--mold-material SILICONE]
              [--part-out PART.json] [--parting MM] [--shrink PCT] [--part-body NAME] [--format ...]
@@ -57,7 +61,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
         (None, None, None, None, None, None);
     let (mut shrink, mut add_draft) = (None, false);
     let (mut process, mut material, mut mold_material) = (None, None, None);
-    let (mut crucible, mut crucible_cm3) = (None, None);
+    let (mut crucible, mut crucible_cm3, mut gate) = (None, None, None);
     let (mut runner, mut runner_half) = (None, None);
     let mut cavities = 1;
     let mut it = args.iter();
@@ -78,6 +82,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
             "--parting" => s.parting = Some(number(a, &val(a)?)?),
             "--shrink" => shrink = Some(number(a, &val(a)?)?),
             "--add-draft" => add_draft = true,
+            "--gate" => gate = Some(GateKind::parse(&val(a)?).map_err(|e| format!("--{e}"))?),
             "--runner" => runner = Some(val("--runner")?),
             "--runner-half" => runner_half = Some(val("--runner-half")?),
             "--cavities" => {
@@ -108,6 +113,9 @@ pub fn run(args: &[String]) -> Result<(), String> {
     }
     if !gravity && (crucible.is_some() || crucible_cm3.is_some()) {
         return Err("--crucible and --crucible-cm3 are for a gravity mold (--process)".into());
+    }
+    if (silicone || gravity) && gate.is_some() {
+        return Err("--gate is for an injection mold (injection or epoxy-tooling)".into());
     }
     if (silicone || gravity) && (runner.is_some() || runner_half.is_some()) {
         return Err("--runner and --runner-half are for an injection mold".into());
@@ -169,6 +177,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
         add_draft,
         shrink_pct: shrink,
         part_body,
+        gate: gate.unwrap_or_default(),
         cavities,
     };
     if silicone {

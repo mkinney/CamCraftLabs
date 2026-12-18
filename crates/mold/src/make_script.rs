@@ -252,6 +252,11 @@ pub fn script(plan: &Plan, draft: Option<&Value>) -> Value {
             plan.machine
         ),
     };
+    // A gate other than the edge gate is named (CamCraftLabs#577); the edge gate's note is as before.
+    let what = match plan.gate_type {
+        Some(g) if g != crate::make_gate::GateKind::Edge => format!("{what}, {} gate", g.name()),
+        _ => what,
+    };
     let what = match &plan.layout {
         Some(l) => format!(
             "{what}, CamCraftLabs#579 {} cavities in an {} layout",

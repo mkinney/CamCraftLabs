@@ -30,7 +30,8 @@ pub(super) fn entry(params: &Value) -> Result<Value, PluginError> {
     let (token_before, shape_before) = (token()?, fingerprint());
     control::progress(0.1, "planning the mold");
     let text = export()?;
-    let planned = match make_mold::plan(&text, &s, machine, &bodies, &model_faces(&bodies)) {
+    let gate = options::gate(&values);
+    let planned = match make_mold::plan(&text, &s, machine, gate, &bodies, &model_faces(&bodies)) {
         Ok(p) => p,
         Err(why) => return refuse(&why),
     };

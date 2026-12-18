@@ -13,6 +13,8 @@
     "pruner": { "kind": "book", "cite": "Pruner and Nesch, Understanding Injection Molds (Hanser, 2013)" },
     "rees": { "kind": "book", "cite": "Rees and Catoen, Selecting Injection Molds: Weighing Cost versus Productivity (Hanser, 2006)" },
     "rosato": { "kind": "book", "cite": "Rosato and Rosato, Injection Molding Handbook (3rd ed., 2000)" },
+    "gastrow": { "kind": "book", "cite": "Gastrow, Injection Molds (4th ed., Hanser, 2006)" },
+    "eric-mld": { "kind": "book", "cite": "ERIC ED422492, Mold Making Series, copy without printed page numbers" },
     "asm15": { "kind": "book", "cite": "ASM Handbook vol. 15, Casting (ASM International, 1988), electronic copy without printed page numbers" },
     "asmcdp": { "kind": "book", "cite": "ASM International, Casting Design and Performance (2008)" },
     "campbell-cp": { "kind": "book", "cite": "Campbell, Castings Practice: The 10 Rules of Castings (Elsevier Butterworth-Heinemann, 2004)" },
@@ -391,6 +393,62 @@
       "limits": { "depth_easy_ratio": 0.4, "depth_stiff_ratio": 0.9, "width_min_depths": 2.0, "width_max_depths": 10.0, "land_mm": 1.0 },
       "suggestions": [
         { "fix": "Move the gate to the thickest section and size its depth at 40-90 % of that wall.", "trade_off": "The gate mark moves." }
+      ]
+    },
+    "MOLD-GATE-FAN": {
+      "severity": "costly",
+      "title": "Fan gate too thick to trim or too narrow to spread the flow",
+      "why": "A fan gate is an edge gate that widens toward the part, so a wide flat part fills with an even flow front and stays flat; a thick land cannot be trimmed with a knife.",
+      "numbers": "Sized as the edge gate (Menges), its depth at the land at most about 0.050 in (1.3 mm) so that it trims with a knife (Campo). Width at the part: the part's width where the gate meets it; the flare's half angle of 30 deg and the cut in steps inside the fan's outline are our own choices (no source gives them).",
+      "processes": ["injection", "epoxy-tooling"],
+      "source": "Menges, Michaeli and Mohren, How to Make Injection Molds (3rd ed., Hanser, 2001), gate types, the fan as a widened edge gate; Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006), gate design, fan gate land",
+      "source_checked": true,
+      "pages": ["205-214", "655-662"],
+      "limits": { "land_depth_max_mm": 1.27, "flare_half_angle_deg": 30.0 },
+      "suggestions": [
+        { "fix": "Keep the fan's land at about 1.3 mm or less and spread it over the part's flat side.", "trade_off": "A wide gate mark to trim by hand." }
+      ]
+    },
+    "MOLD-GATE-TAB": {
+      "severity": "costly",
+      "title": "Jetting or gate stress where the gate meets the part",
+      "why": "A tab gate feeds a sacrificial tab beside the part, so the jet and the stress of the gate stay in the tab, which is cut off; it is the simplest and cheapest way to stop jetting in resins such as PC and acrylic.",
+      "numbers": "What it is and when to use it: ERIC MLD-J4 (simplest, cheapest) and Campo (acrylic and PC, against jetting). The gate into the tab has the edge gate's sizes (MOLD-GATE). No book here gives the tab's size: the tab as deep as the wall, at least 6 mm wide and twice the gate's width, and square, are our own picks within the web overviews the research read but did not confirm (OPEN-TAB-GATE-SIZE).",
+      "processes": ["injection", "epoxy-tooling"],
+      "source": "ERIC ED422492, Mold Making Series, lesson MLD-J4 handout, gate types; Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006), gate design, tab gate",
+      "source_checked": true,
+      "pages": ["PDF p. 1084", "655-662"],
+      "open": ["OPEN-TAB-GATE-SIZE"],
+      "limits": { "depth_wall_ratio": 1.0, "width_min_mm": 6.0, "width_gate_widths": 2.0 },
+      "suggestions": [
+        { "fix": "Gate into a tab beside the part and cut the tab off after molding.", "trade_off": "One more cut to finish the part, and a little more scrap." }
+      ]
+    },
+    "MOLD-GATE-TUNNEL": {
+      "severity": "costly",
+      "title": "Tunnel gate that will not shear or will break",
+      "why": "A tunnel (submarine) gate is a tilted cone under the parting face into the part's side; its sharp edge shears the gate off as the part is ejected, so part and runner must stay in the moving half, and a brittle resin may break in it.",
+      "numbers": "Angle 30-50 deg from the parting plane, 30 for brittle and 45 for tough resins; cone 20-30 deg included; orifice 0.5-0.8 x the wall, usually 0.8-2.0 mm (Gastrow). Steel of at least 0.078 in (2 mm) between the gate and the parting face (Campo). Part and runner must stay in the moving half; brittle resins may break (Menges). Used here: 45 deg (30 for PS), a 20 deg cone, the orifice 0.5 x the wall within 0.8-2.0 mm, 2 mm of steel.",
+      "processes": ["injection", "epoxy-tooling"],
+      "source": "Gastrow, Injection Molds (4th ed., Hanser, 2006), the tunnel gate; Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006), gate design, tunnel gate; Menges, Michaeli and Mohren, How to Make Injection Molds (3rd ed., Hanser, 2001), the tunnel gate",
+      "source_checked": true,
+      "pages": ["2-6", "655-662", "205-214"],
+      "limits": { "angle_deg": 45.0, "brittle_angle_deg": 30.0, "cone_included_deg": 20.0, "orifice_wall_ratio": 0.5, "orifice_min_mm": 0.8, "orifice_max_mm": 2.0, "margin_mm": 2.0 },
+      "suggestions": [
+        { "fix": "Tilt the tunnel 30-45 deg from the parting plane, keep 2 mm of steel above it, and keep part and runner on the moving half.", "trade_off": "The tilted cone needs a tilted plate or a tapered cutter from the side on a 3-axis mill." }
+      ]
+    },
+    "MOLD-GATE-PIN": {
+      "severity": "will_fail",
+      "title": "Pin gate on a two-plate mold",
+      "why": "A pin (pinpoint) gate is fed from a runner in a floating plate, so it needs a three-plate mold; a two-plate mold has nowhere to put that runner.",
+      "numbers": "Orifice 0.5-0.8 x the wall, usually 0.8-2.0 mm, land 0.2-0.5 mm (Gastrow); 0.5-2.5 mm (Jones). It needs a three-plate mold, which mold make does not build, so mold make refuses it.",
+      "processes": ["injection", "epoxy-tooling"],
+      "source": "Gastrow, Injection Molds (4th ed., Hanser, 2006), the pinpoint gate in a three-plate mold; Jones, The Mould Design Guide (Smithers Rapra, 2008), pin gates",
+      "source_checked": true,
+      "pages": ["2-6", "355-371"],
+      "suggestions": [
+        { "fix": "Use an edge, fan, tab or tunnel gate on the two-plate mold, or build a three-plate mold.", "trade_off": "A gate mark on the part's side, or a costlier mold." }
       ]
     },
     "MOLD-VENT": {
@@ -789,7 +847,8 @@
     "OPEN-ZAMAK-GRAVITY": { "section10": 6, "needs": "source", "source_checked": false, "question": "No source here gives a gravity pour temperature or a mold preheat for Zamak 3 or 5, a minimum gravity wall for zinc, or a silicone rated above Zamak's solidification range with a number. Zamak into silicone is refused until one is found. ASM Handbook vol. 15 is cited by PDF page; a print copy would give printed pages. Campbell's critical ingate velocity was seen in a search but its page was not opened, so it is not used." },
     "OPEN-PEWTER-MARGIN": { "section10": 7, "needs": "owner", "source_checked": false, "question": "No source gives a safe margin between the pour temperature and the silicone's rating, a pour temperature for the higher-melting pewter alloys, or a life in pours for the silicone. The tool passes only a pour below the rating with no margin, and says that the margin is not known; the owner may set a margin or ask for a test pour." },
     "OPEN-HOBBY-SHRINK": { "section10": 0, "needs": "source", "source_checked": false, "question": "The research gives 1.2 % aluminium shrinkage from The Hobbyist's Guide to Casting Metal p. 127. That page is a ruler drawing whose figures neither the text layer nor OCR reads, so the value is not used; the ASM Handbook and US Navy values (1.3 %, 5/32 in per foot) stand." },
-    "OPEN-SOURCES-NOT-USED": { "section10": 8, "needs": "source", "source_checked": false, "question": "Unger (Gastrow, 4th ed.), Olmsted and Davis, Dubois and Pribble, and Beaumont's Runner and Gating Design Handbook (found in the library during the text check, although the research file says it is not there) were not read. They can add pages to the same rules." },
-    "OPEN-ZA12-RISERS": { "section10": 0, "needs": "source", "source_checked": false, "question": "The research says ZA-12 needs gates and risers like aluminium. The Nathan Trotter sheet and ASM Handbook vol. 15 do not say so; it rests on a web page (RotoMetals) until a book page is found." }
+    "OPEN-SOURCES-NOT-USED": { "section10": 8, "needs": "source", "source_checked": false, "question": "Olmsted and Davis, Dubois and Pribble, and Beaumont's Runner and Gating Design Handbook (found in the library during the text check, although the research file says it is not there) were not read. They can add pages to the same rules." },
+    "OPEN-ZA12-RISERS": { "section10": 0, "needs": "source", "source_checked": false, "question": "The research says ZA-12 needs gates and risers like aluminium. The Nathan Trotter sheet and ASM Handbook vol. 15 do not say so; it rests on a web page (RotoMetals) until a book page is found." },
+    "OPEN-TAB-GATE-SIZE": { "section10": 0, "needs": "source", "source_checked": false, "question": "No book of the research gives a tab gate's size (CamCraftLabs#577): ERIC MLD-J4 and Campo say what a tab gate is and when to use it, the sizes (tab at least 75 % of the wall, at least 5-6 mm wide) come from web overviews that the research did not confirm. MOLD-GATE-TAB uses our own picks within them until a book page is found." }
   }
 }
