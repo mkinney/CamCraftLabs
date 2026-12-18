@@ -20,7 +20,7 @@ target/release/mold mcp        # MCP server on stdio, tool check_part
 |---|---|---|
 | `--pull` | The way the moving half leaves the part: `+z`, `-x`, `y` ... or `X,Y,Z` | `+z` |
 | `--parting` | Height of the flat parting plane along the pull, in mm | the lowest point of the part |
-| `--material` | `pp`, `hdpe`, `ldpe`, `ps` or `abs` (`data/mold/materials.json`) | `pp` |
+| `--material` | `pp`, `hdpe`, `ldpe`, `ps` or `abs`, or an engineering resin (CamCraftLabs#609): `pom` (acetal), `pa66`, `pa66-gf`, `pa6`, `pa6-gf` (nylon, unfilled and glass-filled), `pc` or `tpu` (`data/mold/materials.json`). The glass-filled grades need at least 1 deg of draft on every face along the pull, and a sharp inside corner gets their note on L and U bends. No cited page gives the engineering resins a wall range, so their wall is not checked (a note says so, `OPEN-RESIN-WALL`), and unfilled `pa66` strips no undercut (`OPEN-PA66-STRIP`). `mold make` takes the first five only | `pp` |
 | `--texture` | Texture depth in mm, and optionally the textured faces: `0.05` or `0.05:F3,F7` | no texture |
 | `--side-action` | The way a side action (slide) leaves the part, across the pull, as `--pull` takes it: `+y`, `X,Y,Z`. Give it more than once, or as `+y;-x`. An undercut that one of them frees is the costed `MOLD-SIDE-ACTION` instead of `MOLD-UNDERCUT` (CamCraftLabs#569). A direction within about 1 degree of the pull is refused. `mold make` draws no slide, so it refuses a side action | none |
 | `--format` | `text`, `json` or `markdown` | `text` |

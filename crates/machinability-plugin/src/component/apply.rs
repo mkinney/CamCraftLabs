@@ -245,6 +245,7 @@ pub(super) fn fix(params: &Value, from: FixFrom) -> Result<Value, FixFailed> {
     crate::intent::add(&mut rated, used, design.as_ref()); // under the score (#396)
     let text = crate::partial::status(&outcome, &left);
     let now = token()?;
+    super::tapped::keep_after_fix(&now, &rated.analysis); // what Confirm threads confirms (#616)
     let saved = crate::list::Saved {
         model: rated.model,
         view: Default::default(),

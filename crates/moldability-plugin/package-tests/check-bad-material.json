@@ -3,5 +3,5 @@
   "description": "A material the process does not have is refused with the list the dialog offers (SolidCraft checks the field against the dialog's list before the plugin runs).",
   "design": "clean.sc",
   "params": {"material": "unobtainium"},
-  "expect": {"error": "invalid_input", "message": "must be one of \"abs\", \"hdpe\", \"ldpe\", \"pp\", \"ps\""}
+  "expect": {"error": "invalid_input", "message": "must be one of \"abs\", \"hdpe\", \"ldpe\", \"pa6\", \"pa6-gf\", \"pa66\", \"pa66-gf\", \"pc\", \"pom\", \"pp\", \"ps\", \"tpu\""}
 }

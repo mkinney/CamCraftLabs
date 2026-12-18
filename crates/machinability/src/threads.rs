@@ -1,6 +1,7 @@
 //! Threads that the user names (a STEP file has no thread data): is there a standard tap for
 //! the size and pitch, is the thread deep, has a blind hole room for the tap's chamfer, is the
-//! tap small, is the material hard to tap (CamCraftLabs#33, web research pass).
+//! tap small, is the material hard to tap (CamCraftLabs#33, web research pass); also for the
+//! confirmed tap drill holes (tapped.rs, CamCraftLabs#616), with the tap's room in taproom.rs.
 //! Provenance: thread series from Machinery's Handbook (data/machinability/threads.json); the
 //! limits from the sources of MACH-THREAD in rules.json; the reader of designations is our own.
 
@@ -8,6 +9,7 @@ use crate::geom::V;
 use crate::material::Material;
 use crate::rules::{Hit, HitSpec, Rules, hit};
 use crate::settings::ThreadSpec;
+use crate::taproom;
 use findings::Severity;
 use serde::Deserialize;
 
@@ -258,11 +260,18 @@ pub fn parse(spec: &str) -> Result<Thread, String> {
     ))
 }
 
+/// Where a thread is, and what named it (the settings, a hole feature, a tap drill match).
+pub struct Place<'a> {
+    pub at: V,
+    pub faces: &'a [usize],
+    pub from: &'a str,
+}
+
 struct Out<'a> {
     rules: &'a Rules,
     spec: &'a ThreadSpec,
     tool: String,
-    at: V,
+    place: Place<'a>,
     hits: Vec<Hit>,
 }
 
@@ -280,18 +289,33 @@ impl Out<'_> {
                 rule: "MACH-THREAD",
                 severity: Some(severity),
                 what: format!("{}: {what}", self.spec.spec),
-                detail: format!("thread {} (named in the settings)", self.spec.spec),
+                detail: format!("thread {} ({})", self.spec.spec, self.place.from),
                 measure,
                 extra: format!("{why} Tool: {}.", self.tool),
-                faces: Vec::new(),
-                at: self.at,
+                faces: self.place.faces.to_vec(),
+                at: self.place.at,
             },
         ));
     }
 }
 
-/// The findings of one thread in a part of this material.
+/// The findings of one thread named in the settings, in a part of this material.
 pub fn check(rules: &Rules, spec: &ThreadSpec, m: &Material, at: V) -> Result<Vec<Hit>, String> {
+    let place = Place {
+        at,
+        faces: &[],
+        from: "named in the settings",
+    };
+    check_at(rules, spec, m, place)
+}
+
+/// The findings of one thread at `place`, in a part of this material.
+pub fn check_at(
+    rules: &Rules,
+    spec: &ThreadSpec,
+    m: &Material,
+    place: Place,
+) -> Result<Vec<Hit>, String> {
     let t = parse(&spec.spec)?;
     let tool = match &t.tap {
         Tap::Common(l) => format!("a {l} (standard)"),
@@ -304,7 +328,7 @@ pub fn check(rules: &Rules, spec: &ThreadSpec, m: &Material, at: V) -> Result<Ve
         rules,
         spec,
         tool,
-        at,
+        place,
         hits: Vec::new(),
     };
     match &t.tap {
@@ -357,33 +381,10 @@ pub fn check(rules: &Rules, spec: &ThreadSpec, m: &Material, at: V) -> Result<Ve
             "Thread engagement beyond about 1.5 to 2 diameters adds little strength, and a deep thread needs a slower tap and more care with chips.",
         );
     }
-    if let Some(hole) = spec.hole_depth {
-        let room = (hole - spec.depth) / t.pitch_mm;
-        if hole < spec.depth - 1e-9 {
-            o.add(
-                Severity::Costly,
-                format!(
-                    "the hole ({hole} mm) is shallower than the thread ({} mm)",
-                    spec.depth
-                ),
-                None,
-                "The thread cannot be deeper than its hole.",
-            );
-        } else if room < 1.5 - 1e-9 {
-            o.add(
-                Severity::Costly,
-                format!("blind hole with {room:.1} threads of room below the thread"),
-                Some((format!("{room:.1} pitches"), "1.5 pitches or more (bottoming tap); 5 for a plug tap alone".into())),
-                "Every tap has a tapered start that cuts no full thread: 1 to 1.5 threads on a bottoming tap, 3 to 5 on a plug tap.",
-            );
-        } else if room < 5.0 - 1e-9 {
-            o.add(
-                Severity::Note,
-                format!("blind hole with {room:.1} threads of room below the thread"),
-                Some((format!("{room:.1} pitches"), "5 pitches or more for a plug tap alone".into())),
-                "A plug tap's tapered start is 3 to 5 threads long, so the last threads need a bottoming tap after it.",
-            );
-        }
+    if let Some(hole) = spec.hole_depth
+        && let Some(r) = taproom::check(&t, spec.depth, hole)
+    {
+        o.add(r.severity, r.what, r.measure, &r.why);
     }
     if hard {
         o.add(

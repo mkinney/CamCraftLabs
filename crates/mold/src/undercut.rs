@@ -201,8 +201,15 @@ pub fn check(
         }
         let at = middle(&points);
         let (id, m) = mat;
-        let limit = format!("under {} % for {id} to strip off", m.strip_pct);
-        let strippable = worst.is_some_and(|w| w < m.strip_pct);
+        // No strip limit from a source: nothing is stripped (the stricter reading).
+        let limit = match (m.strip_pct, &m.strip_open) {
+            (Some(p), _) => format!("under {p} % for {id} to strip off"),
+            (None, q) => format!(
+                "no strippable undercut known for {id} ({})",
+                q.as_deref().unwrap_or("no source")
+            ),
+        };
+        let strippable = m.strip_pct.is_some_and(|p| worst.is_some_and(|w| w < p));
         let measured = match worst {
             Some(w) => format!("{w:.2} % undercut"),
             None => "no sideways move frees it".to_string(),
@@ -222,7 +229,11 @@ pub fn check(
                 what: format!("faces {} hold the part by {measured}", face_list(&group)),
                 detail: place,
                 measure: Some((measured, limit)),
-                extra: format!("{} takes up to {} % (A - B) / B.", m.name, m.strip_pct),
+                extra: format!(
+                    "{} takes up to {} % (A - B) / B.",
+                    m.name,
+                    m.strip_pct.unwrap_or(0.0)
+                ),
                 first_fix: None,
                 faces: group,
                 at,
@@ -237,10 +248,16 @@ pub fn check(
                 ),
                 detail: place,
                 measure: Some((measured, limit)),
-                extra: format!(
-                    "This is more than {} can be stripped over ({} %).",
-                    m.name, m.strip_pct
-                ),
+                extra: match m.strip_pct {
+                    Some(p) => {
+                        format!("This is more than {} can be stripped over ({p} %).", m.name)
+                    }
+                    None => format!(
+                        "No checked source gives a strippable undercut for {} ({}), so the check strips nothing.",
+                        m.name,
+                        m.strip_open.as_deref().unwrap_or("no source")
+                    ),
+                },
                 first_fix: None,
                 faces: group,
                 at,
