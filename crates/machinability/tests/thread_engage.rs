@@ -62,6 +62,35 @@ fn m6_four_mm_deep_in_6061_is_too_short() {
     assert!(a.checks.iter().any(|c| c == "thread too short to hold"));
 }
 
+/// A larger screw needs a longer thread in this rule (M8 needs more than M6), so a
+/// bigger diameter alone never clears the finding: no suggestion may offer it.
+#[test]
+fn no_suggestion_offers_a_larger_screw_alone() {
+    let a = rate("aluminum-6061", "M6x1:4");
+    let f = of(&a, "MACH-THREAD-ENGAGE");
+    assert_eq!(f.len(), 1, "{f:?}");
+    let fixes: Vec<&str> = f[0].suggestions.iter().map(|s| s.fix.as_str()).collect();
+    assert_eq!(fixes.len(), 3, "{fixes:?}");
+    for fix in &fixes {
+        let lower = fix.to_lowercase();
+        assert!(
+            !lower.contains("larger screw") && !lower.contains("bigger screw"),
+            "{fix}"
+        );
+    }
+    assert!(
+        fixes.iter().any(|x| x.contains("through hole with a nut")),
+        "{fixes:?}"
+    );
+    let m8_part = rate("aluminum-6061", "M8x1.25:10.6");
+    let m8 = of(&m8_part, "MACH-THREAD-ENGAGE");
+    assert_eq!(
+        m8.len(),
+        1,
+        "a larger screw at the same depth still fails: {m8:?}"
+    );
+}
+
 #[test]
 fn m6_twelve_mm_deep_in_6061_holds() {
     assert!(of(&rate("aluminum-6061", "M6x1:12"), "MACH-THREAD-ENGAGE").is_empty());

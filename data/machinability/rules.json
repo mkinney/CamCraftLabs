@@ -417,7 +417,7 @@
       "pages": ["9.1", "1924"],
       "suggestions": [
         { "fix": "Make the thread at least as long as the finding says, in a deeper hole or a thicker wall.", "trade_off": "More material under the thread, and a longer tap." },
-        { "fix": "Use a larger screw, or a through hole with a nut.", "trade_off": "The mating parts change; a nut needs room behind the part." },
+        { "fix": "Use a through hole with a nut, so that the nut carries the load and not the tapped thread.", "trade_off": "A nut needs room behind the part, and a hand or tool to hold it." },
         { "fix": "Fit a thread insert (a wire coil or a solid insert) in a soft material.", "trade_off": "An insert and its own tap for each hole." }
       ]
     }
