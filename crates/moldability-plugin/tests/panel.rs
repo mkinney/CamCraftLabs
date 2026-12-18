@@ -261,28 +261,92 @@ fn a_status_after_a_check_adds_no_empty_row() {
     );
 }
 
-/// CamCraftLabs#564 (review of #607): the panel's status is the last one drawn, not the check
-/// record's. A status of 3 rows (Make mold), then one of 2 rows (the listener), then one of 1 row
-/// (a click) over it: each leaves no row of the status before it, and none of them adds an
-/// empty row beyond the longest status still on the panel.
-#[test]
-fn a_sequence_of_three_statuses_leaves_no_row_of_an_earlier_one() {
-    let three = "Made the mold: 2 halves, 1 core. Check the faces of the cut. Undo to go back.";
-    let two = STALE;
-    let one = report::CLICKED;
-    let mut panel = table(&report::status_after_fix(three), "summary");
-    assert_eq!(panel.len(), 3, "the first status needs 3 rows");
-    let mut shown = three;
-    for next in [two, one, three, one] {
-        panel.extend(table(&report::later_status_over(next, &[shown]), "summary"));
-        let text: Vec<&str> = panel
+/// The panel as the component keeps it: the rows drawn, the note that only an edit entry writes
+/// and the check record's status. `edit` is an edit entry (it notes); `listen` is the
+/// `design.changed` listener (read-only: it draws and cannot note). Both choose the shown texts
+/// with `report::shown_over`, as the component does.
+struct Sim {
+    panel: BTreeMap<usize, (String, String)>,
+    noted: Option<String>,
+    last_status: Option<String>,
+}
+
+impl Sim {
+    /// A check: clear, draw `CHECKED`, note it, keep it as the record's status.
+    fn check() -> Sim {
+        Sim {
+            panel: table(&report::status(&[CHECKED]), "summary"),
+            noted: Some(CHECKED.into()),
+            last_status: Some(CHECKED.into()),
+        }
+    }
+
+    fn draw(&mut self, text: &str) {
+        let shown = report::shown_over(self.noted.as_deref(), self.last_status.as_deref());
+        self.panel
+            .extend(table(&report::later_status_over(text, &shown), "summary"));
+    }
+
+    fn edit(&mut self, text: &str) {
+        self.draw(text);
+        self.noted = Some(text.into());
+    }
+
+    fn listen(&mut self, text: &str) {
+        self.draw(text);
+    }
+
+    fn text(&self) -> String {
+        let rows: Vec<&str> = self
+            .panel
             .values()
             .map(|(_, t)| t.as_str())
             .filter(|t| !t.is_empty())
             .collect();
-        assert_eq!(text.join(" "), next, "{shown} then {next}: {text:?}");
-        shown = next;
+        rows.join(" ")
     }
+}
+
+/// CamCraftLabs#564 (review of #607): the listener cannot note what it draws. Check, then the
+/// listener's `STALE` (2 rows), then the listener's `last.status` (an undo): no row of `STALE`
+/// stays under the check's status, and no empty row is added by a click.
+#[test]
+fn a_listener_status_that_is_not_noted_leaves_no_row_behind() {
+    let mut sim = Sim::check();
+    assert_eq!(sim.panel.len(), 1);
+    sim.listen(STALE);
+    assert_eq!(sim.text(), STALE);
+    // The same shape again: the listener draws the record's status.
+    let back = sim.last_status.clone().unwrap_or_default();
+    sim.listen(&back);
+    assert_eq!(sim.text(), CHECKED);
+    sim.listen(OTHER_DESIGN);
+    assert_eq!(sim.text(), OTHER_DESIGN);
+    sim.edit(report::CLICKED);
+    assert_eq!(sim.text(), report::CLICKED);
+    sim.listen(STALE);
+    assert_eq!(sim.text(), STALE);
+}
+
+/// CamCraftLabs#564 (review of #607): a status of 3 rows (Make mold, an edit entry), then the
+/// listener's 2 rows, then a click of 1 row, then Make mold again: each leaves no row of the
+/// status before it.
+#[test]
+fn a_sequence_of_edit_and_listener_statuses_leaves_no_row_of_an_earlier_one() {
+    let three = "Made the mold: 2 halves, 1 core. Check the faces of the cut. Undo to go back.";
+    let mut sim = Sim::check();
+    sim.edit(three);
+    assert_eq!(sim.text(), three);
+    sim.listen(STALE);
+    assert_eq!(sim.text(), STALE);
+    sim.edit(report::CLICKED);
+    assert_eq!(sim.text(), report::CLICKED);
+    sim.edit(three);
+    assert_eq!(sim.text(), three);
+    sim.edit(report::CLICKED);
+    assert_eq!(sim.text(), report::CLICKED);
+    // With no note, every status row is filled.
+    assert!(report::shown_over(None, Some(CHECKED)).is_empty());
 }
 
 #[test]

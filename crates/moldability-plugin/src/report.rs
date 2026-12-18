@@ -243,11 +243,25 @@ pub fn later_status(text: &str) -> Vec<(String, Cell)> {
 }
 
 /// A status drawn over the panel without clearing it, when `shown` has the status texts that the
-/// panel shows now (the one drawn last): it is padded to the rows they need, not to
+/// panel can show now ([`shown_over`]): it is padded to the rows they need, not to
 /// [`LATER_STATUS_ROWS`], so a click after a check adds no empty row (CamCraftLabs#564). With
 /// `shown` empty it is [`later_status`].
 pub fn later_status_over(text: &str, shown: &[&str]) -> Vec<(String, Cell)> {
     panel::later_status_over(text, shown, LATER_STATUS_ROWS)
+}
+
+/// The status texts that the panel can show now, for [`later_status_over`]: `noted` (the text
+/// that an edit entry noted last) and each text that the `design.changed` listener draws without
+/// a note (`STALE`, `OTHER_DESIGN` and `last_status`, the status of the check record). The
+/// listener is read-only and cannot note, so its texts are always counted. With no note the
+/// panel's status is not known: the result is empty and a status fills every status row.
+pub fn shown_over<'a>(noted: Option<&'a str>, last_status: Option<&'a str>) -> Vec<&'a str> {
+    let Some(noted) = noted else {
+        return Vec::new();
+    };
+    let mut shown = vec![noted, crate::stale::STALE, crate::stale::OTHER_DESIGN];
+    shown.extend(last_status.filter(|t| !t.is_empty()));
+    shown
 }
 
 /// The status after a fix, drawn over the check just drawn on a cleared panel: the rows it

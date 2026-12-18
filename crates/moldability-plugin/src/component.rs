@@ -42,9 +42,10 @@ fn bodies() -> Result<Vec<String>, PluginError> {
 // `fn to_wit`: the panel's cells as `ui.set-data` takes them (shared, CamCraftLabs#575).
 plugin_panel::wit_data!();
 
-/// The user-storage key of the status text that the panel shows now (written by every draw of a
-/// status, so it is the panel's own status, not the check record's, which Make mold, Export
-/// report and a refusal do not change).
+/// The user-storage key of the status text that the last edit entry drew (a check, a click, a
+/// fix, Make mold, Export report or a refusal; not the listener, which cannot write). It is the
+/// panel's own status, not the check record's, which Make mold, Export report and a refusal do
+/// not change. The listener's texts are not in it: `report::shown_over` adds them.
 const SHOWN_KEY: &str = "status_shown";
 
 /// Notes `text` as the status that the panel shows now.
@@ -61,19 +62,24 @@ fn draw(cells: Vec<(String, Cell)>) -> Result<(), PluginError> {
     ui::show_panel(PANEL, true)
 }
 
-/// A status over the panel's rows (a click, the listener, a refusal, Make mold, Export report):
-/// it replaces every row of the status that the panel shows now (the one noted by the last draw
-/// of a status) and adds no empty row. With no status on record it fills every status row.
-fn status(text: &str) -> Result<(), PluginError> {
-    let shown = stored(SHOWN_KEY)?
-        .and_then(|v| v.as_str().map(String::from))
-        .into_iter()
-        .collect::<Vec<_>>();
-    let shown: Vec<&str> = shown.iter().map(String::as_str).collect();
+/// Draws `text` over the panel's rows without a note (it writes nothing, so a read entry such as
+/// the listener may call it): it replaces every row of the status that the panel can show now
+/// (`report::shown_over`: the noted text and the listener's texts) and adds no empty row.
+fn draw_status(text: &str) -> Result<(), PluginError> {
+    let noted = stored(SHOWN_KEY)?.and_then(|v| v.as_str().map(String::from));
+    let last_status = last_check()?.map(|l| l.status);
+    let shown = crate::report::shown_over(noted.as_deref(), last_status.as_deref());
     ui::set_data(
         PANEL,
         &to_wit(crate::report::later_status_over(text, &shown)),
-    )?;
+    )
+}
+
+/// A status over the panel's rows from an edit entry (a click, a refusal, Make mold, Export
+/// report): [`draw_status`], then it notes `text`. Only an edit entry may call it: a read entry
+/// cannot write user storage.
+fn status(text: &str) -> Result<(), PluginError> {
+    draw_status(text)?;
     note_shown(text)
 }
 
@@ -305,7 +311,8 @@ fn changed(params: &Value) -> Result<Value, PluginError> {
     };
     let (reply, text) = stale::changed(last_check()?.as_ref(), &now, fingerprint);
     if let Some(text) = text {
-        status(&text)?;
+        // No note: this entry is read-only. `shown_over` counts its texts instead.
+        draw_status(&text)?;
     }
     Ok(reply)
 }
