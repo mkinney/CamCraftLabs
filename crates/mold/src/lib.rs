@@ -42,12 +42,14 @@ pub mod make_cli;
 pub mod make_feed;
 pub mod make_plan;
 pub mod make_runner;
+pub mod make_runner_shape;
 pub mod make_script;
 pub mod material;
 pub mod mcp;
 pub mod mesh;
 pub mod page;
 pub mod picture;
+mod picture_size;
 pub mod render_cli;
 pub mod rib_spacing;
 pub mod ribs;
@@ -95,6 +97,16 @@ pub fn check_file(path: &str, s: &Settings) -> Result<Check, String> {
 pub fn make_file(path: &str, s: &make::MakeSettings) -> Result<make::Made, String> {
     let b = machinability::reader::load(path)?;
     make::make(path, &b, s)
+}
+
+/// Reads a part and makes its mold with the given runner section (CamCraftLabs#580).
+pub fn make_file_with(
+    path: &str,
+    s: &make::MakeSettings,
+    runner: &make_runner_shape::Runner,
+) -> Result<make::Made, String> {
+    let b = machinability::reader::load(path)?;
+    make::make_with(path, &b, s, runner)
 }
 
 /// Reads a part and makes its silicone mold (CamCraftLabs#236).
