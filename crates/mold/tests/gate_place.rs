@@ -2,116 +2,18 @@
 //! faces marked cosmetic, the user's gate honoured, a flow path above the material's ratio and
 //! the weld line behind a hole reported, and degenerate input refused with a reason.
 
+mod gate_place_fixtures;
 mod make_common;
 
-use machinability::brep::{Brep, Face};
+use gate_place_fixtures::{
+    block_holds_the_feed, face_at, gate_box, input, narrow_block, quad, stepped,
+};
+use machinability::brep::Brep;
 use make_common::{part, settings};
-use mold::gate_place::{GateChoice, Input, choose};
+use mold::gate_place::{GateChoice, choose};
 use mold::gate_side::Side;
-use mold::make::{Made, make};
+use mold::make::make;
 use mold::shape::Shape;
-
-type P = [f64; 3];
-
-fn quad(id: usize, normal: P, q: [P; 4]) -> Face {
-    Face {
-        id,
-        kind: "plane".into(),
-        area: 0.0,
-        normal,
-        origin: Some(q[0]),
-        axis: None,
-        radius: None,
-        concave: None,
-        vertices: q.to_vec(),
-        triangles: vec![[0, 1, 2], [0, 2, 3]],
-    }
-}
-
-/// A closed box from `lo` to `hi`, six flat faces numbered from `id`.
-fn box_faces(lo: P, hi: P, id: usize) -> Vec<Face> {
-    let ([x0, y0, z0], [x1, y1, z1]) = (lo, hi);
-    vec![
-        quad(
-            id,
-            [0.0, 0.0, -1.0],
-            [[x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [x1, y0, z0]],
-        ),
-        quad(
-            id + 1,
-            [0.0, 0.0, 1.0],
-            [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]],
-        ),
-        quad(
-            id + 2,
-            [-1.0, 0.0, 0.0],
-            [[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]],
-        ),
-        quad(
-            id + 3,
-            [1.0, 0.0, 0.0],
-            [[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]],
-        ),
-        quad(
-            id + 4,
-            [0.0, -1.0, 0.0],
-            [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]],
-        ),
-        quad(
-            id + 5,
-            [0.0, 1.0, 0.0],
-            [[x0, y1, z0], [x0, y1, z1], [x1, y1, z1], [x1, y1, z0]],
-        ),
-    ]
-}
-
-/// A 60 x 40 mm plate, 2 mm thick on its -X half and 6 mm thick on its +X half.
-fn stepped() -> Brep {
-    let mut faces = box_faces([-30.0, -20.0, 0.0], [0.0, 20.0, 2.0], 0);
-    faces.extend(box_faces([0.0, -20.0, 0.0], [30.0, 20.0, 6.0], 6));
-    Brep {
-        volume: 30.0 * 40.0 * 2.0 + 30.0 * 40.0 * 6.0,
-        faces,
-        edges: Vec::new(),
-    }
-}
-
-fn gate_box(m: &Made) -> (P, P) {
-    m.plan
-        .cuts
-        .iter()
-        .find(|c| c.rule == "MOLD-GATE")
-        .map(|c| c.shape.bounds())
-        .expect("a gate cut")
-}
-
-fn input<'a>(
-    b: &'a Brep,
-    tris: &'a [[P; 3]],
-    limit: Option<f64>,
-    cosmetic: &'a [usize],
-) -> Input<'a> {
-    Input {
-        brep: b,
-        tris,
-        parting: 0.0,
-        depth: 1.0,
-        wall: 2.0,
-        flow_limit: limit,
-        cosmetic,
-        choice: None,
-    }
-}
-
-/// The id of the side face of `b` whose points all have coordinate `k` near `x` (the stored
-/// plate's sides have a little draft).
-fn face_at(b: &Brep, k: usize, x: f64) -> usize {
-    b.faces
-        .iter()
-        .find(|f| f.vertices.iter().all(|v| (v[k] - x).abs() < 0.2))
-        .map(|f| f.id)
-        .expect("face")
-}
 
 #[test]
 fn the_stored_plate_keeps_its_gate_at_the_end_of_the_long_axis_and_says_why() {
@@ -183,18 +85,6 @@ fn a_thick_section_takes_the_gate() {
     assert!(m.plan.block_max[0] > hi[0] && m.plan.block_min[0] < -edge);
 }
 
-/// The 60 x 40 mm plate, 2 mm thick on its -X half, with a 6 mm thick block on its +X half that
-/// is only 20 mm wide: the flow path from -X is the shorter one, the wall at +X is the thicker.
-fn narrow_block() -> Brep {
-    let mut faces = box_faces([-30.0, -20.0, 0.0], [0.0, 20.0, 2.0], 0);
-    faces.extend(box_faces([0.0, -10.0, 0.0], [30.0, 10.0, 6.0], 6));
-    Brep {
-        volume: 30.0 * 40.0 * 2.0 + 30.0 * 20.0 * 6.0,
-        faces,
-        edges: Vec::new(),
-    }
-}
-
 #[test]
 fn the_thickness_rule_beats_a_shorter_flow_path() {
     let b = narrow_block();
@@ -217,26 +107,6 @@ fn the_thickness_rule_beats_a_shorter_flow_path() {
     assert!((g.chosen.thickness_mm - 6.0).abs() < 1e-3);
 }
 
-/// Every sprue, runner, well and gate cut of `m` stands inside its block (x and y).
-fn block_holds_the_feed(m: &Made) {
-    let (lo, hi) = (m.plan.block_min, m.plan.block_max);
-    let mut seen = 0;
-    for c in m.plan.cuts.iter().filter(|c| {
-        ["MOLD-SPRUE", "MOLD-RUNNER", "MOLD-COLD-SLUG", "MOLD-GATE"].contains(&c.rule.as_str())
-    }) {
-        let (a, b) = c.shape.bounds();
-        for k in 0..2 {
-            assert!(
-                a[k] >= lo[k] - 1e-6 && b[k] <= hi[k] + 1e-6,
-                "{} {k}: {a:?} {b:?} outside {lo:?} {hi:?}",
-                c.rule
-            );
-        }
-        seen += 1;
-    }
-    assert!(seen >= 3, "only {seen} feed cuts");
-}
-
 #[test]
 fn a_turned_layout_has_a_block_that_holds_every_feed_cut() {
     let stepped = make(
@@ -253,7 +123,7 @@ fn a_turned_layout_has_a_block_that_holds_every_feed_cut() {
     let b = part("clean");
     for side in [Side::MinusX, Side::PlusX, Side::MinusY, Side::PlusY] {
         let mut s = settings("clean", "morgan-g100t", "pp", false);
-        s.gate = Some(GateChoice::Side(side));
+        s.gate_at = Some(GateChoice::Side(side));
         let m = make("clean.brep.json", &b, &s).expect("make");
         assert_eq!(
             m.plan.gate_place.as_ref().map(|g| g.chosen.side),
@@ -301,22 +171,22 @@ fn a_hole_gives_a_weld_line_risk_behind_it() {
 fn the_users_gate_is_honoured() {
     let b = part("clean");
     let mut s = settings("clean", "morgan-g100t", "pp", false);
-    s.gate = Some(GateChoice::Side(Side::PlusY));
+    s.gate_at = Some(GateChoice::Side(Side::PlusY));
     let m = make("clean.brep.json", &b, &s).expect("make");
     let g = m.plan.gate_place.as_ref().expect("gate place");
     assert_eq!(g.chosen.side, Side::PlusY);
-    assert!(g.by_user && g.reason.contains("--gate"), "{}", g.reason);
+    assert!(g.by_user && g.reason.contains("--gate-at"), "{}", g.reason);
     let (lo, hi) = gate_box(&m);
     let edge = 20.0 * m.plan.factor;
     assert!(lo[1] < edge && hi[1] > edge, "{lo:?} {hi:?}");
 
-    s.gate = Some(GateChoice::Near([30.0, 5.0]));
+    s.gate_at = Some(GateChoice::Near([30.0, 5.0]));
     let m = make("clean.brep.json", &b, &s).expect("make");
     let g = m.plan.gate_place.as_ref().expect("gate place");
     assert_eq!(g.chosen.side, Side::PlusX);
     assert!((g.chosen.at[1] - 5.0).abs() < 1e-9, "{:?}", g.chosen.at);
 
-    s.gate = Some(GateChoice::Near([10.0, 5.0]));
+    s.gate_at = Some(GateChoice::Near([10.0, 5.0]));
     let e = make("clean.brep.json", &b, &s).expect_err("off the outline");
     assert!(e.contains("off the outermost edge of a side"), "{e}");
 }
@@ -326,10 +196,10 @@ fn several_cavities_keep_their_own_gates_and_refuse_a_chosen_one() {
     let b = part("clean");
     let mut s = settings("clean", "morgan-g100t", "pp", false);
     s.cavities = 2;
-    s.gate = Some(GateChoice::Side(Side::PlusY));
-    let e = make("clean.brep.json", &b, &s).expect_err("--gate with 2 cavities");
+    s.gate_at = Some(GateChoice::Side(Side::PlusY));
+    let e = make("clean.brep.json", &b, &s).expect_err("--gate-at with 2 cavities");
     assert!(e.contains("one cavity"), "{e}");
-    s.gate = None;
+    s.gate_at = None;
     s.cosmetic_faces = vec![face_at(&b, 0, -30.0)];
     let e = make("clean.brep.json", &b, &s).expect_err("--cosmetic with 2 cavities");
     assert!(e.contains("one cavity"), "{e}");
@@ -434,4 +304,52 @@ fn the_gate_option_reads_a_side_or_a_point() {
     assert!(GateChoice::parse("left").is_err());
     assert!(GateChoice::parse("1,2,3").is_err());
     assert!(GateChoice::parse("nan,1").is_err());
+}
+
+/// The gate type (CamCraftLabs#577) and the runner section (CamCraftLabs#580) are laid in the
+/// turned frame, so that they meet the gate on the chosen side.
+#[test]
+fn a_gate_type_and_a_runner_section_follow_the_chosen_side() {
+    use mold::make::make_with;
+    use mold::make_gate::GateKind;
+    use mold::make_runner_shape::{Half, Runner, RunnerShape};
+    let b = part("clean");
+    let edge = 20.0;
+    for kind in [GateKind::Fan, GateKind::Tab] {
+        let mut s = settings("clean", "morgan-g100t", "pp", false);
+        s.gate = kind;
+        s.gate_at = Some(GateChoice::Side(Side::PlusY));
+        let m = make("clean.brep.json", &b, &s).expect("make");
+        assert_eq!(m.plan.gate_type, Some(kind));
+        assert_eq!(
+            m.plan.gate_place.as_ref().map(|g| g.chosen.side),
+            Some(Side::PlusY)
+        );
+        let hi = m
+            .plan
+            .cuts
+            .iter()
+            .filter(|c| c.rule.starts_with("MOLD-GATE"))
+            .map(|c| c.shape.bounds().1[1])
+            .fold(f64::MIN, f64::max);
+        assert!(hi > edge * m.plan.factor, "{kind:?}: {hi}");
+        block_holds_the_feed(&m);
+    }
+    let mut s = settings("clean", "morgan-g100t", "pp", false);
+    s.gate_at = Some(GateChoice::Side(Side::PlusY));
+    let run = Runner::new(RunnerShape::Trapezoid, Some(Half::Moving)).expect("runner");
+    let m = make_with("clean.brep.json", &b, &s, &run).expect("make");
+    assert!(m.plan.runner.is_some());
+    block_holds_the_feed(&m);
+    let runner = m
+        .plan
+        .cuts
+        .iter()
+        .find(|c| c.rule == "MOLD-RUNNER")
+        .expect("runner");
+    let (lo, hi) = runner.shape.bounds();
+    assert!(
+        hi[1] - lo[1] > hi[0] - lo[0],
+        "the runner runs along Y: {lo:?} {hi:?}"
+    );
 }

@@ -14,13 +14,14 @@ extreme") for a mold of one cavity. File 234 stays as it is.
   4. an end of the long axis, when one side is more than 5 % longer (Rees and Catoen pp. 46-47;
      Jones);
   5. the shortest longest flow path, in 0.1 mm steps (Dangel pp. 92-100); then -X, +X, -Y, +Y.
-- **Inputs.** `--gate -x|+x|-y|+y|X,Y` (a side, or a point within 1 mm of a side's outermost edge)
+- **Inputs.** `--gate-at -x|+x|-y|+y|X,Y` (`--gate` is the gate type of
+  CamCraftLabs#577; the place has its own flag, so that the two compose) (a side, or a point within 1 mm of a side's outermost edge)
   and `--cosmetic F1,F2` (face ids as `mold check` numbers them). Both are CLI inputs. The panel's
   **Make mold** keeps the automatic choice and has no field for them. Both are refused for a mold
   of more than one cavity, which keeps the gates of CamCraftLabs#579 (each on its side that faces
   the sprue), and for a silicone or gravity mold.
 - **Outputs.** The plan has `gate_place` (the chosen place, why, the next two candidates with their
-  numbers, the weld-line risks); the plugin reply has `mold.gate`; each choice and each weld-line
+  numbers, the weld-line risks); the plugin reply has `mold.gate_place` (`mold.gate` is the type of CamCraftLabs#577); each choice and each weld-line
   risk is a MOLD-GATE note among the findings.
 - **Layout.** The sprue, runner, well, vents and dowels are drawn the same way for every side,
   turned in 90 degree steps; the cavity vent goes on the side across from the gate. A gate on
@@ -32,11 +33,16 @@ extreme") for a mold of one cavity. File 234 stays as it is.
 
 **Our own picks (no book number).**
 - The 5 % margins of rules 3 and 4, and the 0.1 mm steps of rule 5.
-- The 1 mm tolerance of a `--gate` point.
+- The 1 mm tolerance of a `--gate-at` point.
 - The candidate points a sixth of the edge apart.
 - The section grid of the hole test: a fortieth of the part's smaller size, 0.25 to 2 mm.
 - The weld-line estimate (hole test and run to the far edge).
 - The order of the ranking: a book names each factor, none gives their order.
+
+**Merge with #577 (author's pick, not an owner decision).** `--gate` keeps its merged meaning
+(the type: edge, fan, tab, tunnel, pin). The place is `--gate-at`. The type's cuts are laid in the
+turned frame, so a fan, tab or tunnel gate goes on the chosen side. The place is chosen by the edge
+gate's depth; a fan, tab or tunnel gate that cannot stand there is refused as in #577.
 
 **Dropped.** A fill simulation for the weld line and the flow path. A gate on a side that is not
 one of the four outermost sides (a set-back thick section gets the nearest side). Gate and cosmetic

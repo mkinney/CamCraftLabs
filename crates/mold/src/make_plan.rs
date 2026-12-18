@@ -3,6 +3,7 @@
 
 use crate::check::Check;
 use crate::make_feed::{Pin, Sprue};
+use crate::make_gate::{GateKind, GateSizes};
 use crate::settings::Settings;
 use crate::shape::Shape;
 use findings::Report;
@@ -34,10 +35,13 @@ pub struct MakeSettings {
     pub shrink_pct: Option<f64>,
     /// The name SolidCraft gives the part's body when the part is opened with `--in`.
     pub part_body: String,
-    /// The user's gate (CamCraftLabs#578); None: chosen from the part.
-    pub gate: Option<crate::gate_place::GateChoice>,
+    /// The user's gate place (CamCraftLabs#578); None: chosen from the part.
+    pub gate_at: Option<crate::gate_place::GateChoice>,
     /// Faces marked cosmetic, by id: no gate goes on them (CamCraftLabs#578).
     pub cosmetic_faces: Vec<usize>,
+    /// The gate type of an injection mold (CamCraftLabs#577); the edge gate by default. A
+    /// gravity or silicone mold takes only the default.
+    pub gate: GateKind,
     /// The number of cavities of an injection mold: 1, 2 or 4 (CamCraftLabs#579).
     pub cavities: u32,
 }
@@ -78,11 +82,22 @@ pub struct Plan {
     pub block_max: V,
     pub sprue: Sprue,
     pub runner_mm: f64,
-    /// Gate depth, width and land, mm.
+    /// A trapezoid or half-round runner in one half (CamCraftLabs#580), sized for the flow of
+    /// the full-round `runner_mm`; None: the full-round runner in both halves.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub runner: Option<crate::make_runner_shape::RunnerSection>,
+    /// Gate depth, width and land, mm: of the edge gate, the fan's land, or the gate into the
+    /// tab; for a tunnel gate the orifice diameter twice and no land.
     pub gate: [f64; 3],
     /// Where the gate is and why (CamCraftLabs#578); None for a gravity mold.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub gate_place: Option<crate::gate_place::GatePlace>,
+    /// The gate type of an injection mold and its sizes (CamCraftLabs#577); None for a gravity
+    /// mold, whose ingates are in `cast`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub gate_type: Option<GateKind>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub gate_sizes: Option<GateSizes>,
     pub pins: Vec<Pin>,
     pub dowel_mm: f64,
     pub cuts: Vec<Cut>,

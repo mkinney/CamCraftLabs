@@ -120,7 +120,80 @@ pub(crate) fn cut_steps(i: usize, c: &Cut) -> Vec<Value> {
                 }}),
             ]
         }
+        Shape::HalfCylinder { .. } | Shape::TaperedBox { .. } => one_half_steps(i, c),
     }
+}
+
+/// A one-half runner (CamCraftLabs#580) as a tool body cut from the block. A half cylinder is a
+/// whole cylinder with the other half's side boxed off it; a tapered box is a straight box (its
+/// foot) whose end face is extruded with the side taper. Neither tool crosses the parting plane.
+fn one_half_steps(i: usize, c: &Cut) -> Vec<Value> {
+    let tool = format!("Tool {i}");
+    let mut out = match c.shape {
+        Shape::HalfCylinder {
+            base,
+            axis,
+            radius,
+            height,
+            side,
+        } => {
+            let whole = Shape::Cylinder {
+                base,
+                axis,
+                radius,
+                height,
+            };
+            let (mut lo, mut hi) = whole.bounds();
+            for k in 0..3 {
+                (lo[k], hi[k]) = (lo[k] - 1.0, hi[k] + 1.0);
+                if side[k] > 0.5 {
+                    hi[k] = base[k];
+                } else if side[k] < -0.5 {
+                    lo[k] = base[k];
+                }
+            }
+            vec![
+                json!({ "command": "solid.cylinder", "params": {
+                    "radius": radius, "height": height, "base": base, "axis": axis,
+                    "body_name": tool, "name": c.piece
+                }}),
+                json!({ "command": "solid.box", "params": {
+                    "length": r4(hi[0] - lo[0]), "width": r4(hi[1] - lo[1]),
+                    "height": r4(hi[2] - lo[2]), "corner": lo.map(r4), "operation": "cut",
+                    "targets": [tool], "name": format!("{} other half", c.piece)
+                }}),
+            ]
+        }
+        Shape::TaperedBox {
+            base,
+            axis,
+            size,
+            flat,
+            taper_deg,
+            length,
+        } => {
+            let face = [base[0], base[1], r4(base[2] + axis[2] * flat)];
+            vec![
+                json!({ "command": "solid.box", "params": {
+                    "length": size[0], "width": size[1], "height": r4(flat),
+                    "corner": [r4(base[0] - size[0] / 2.0), r4(base[1] - size[1] / 2.0),
+                               base[2].min(face[2])],
+                    "body_name": tool, "name": format!("{} foot", c.piece)
+                }}),
+                json!({ "command": "solid.extrude", "params": {
+                    "face": face, "face_body": tool, "distance": r4(length - flat),
+                    "taper": deg(taper_deg), "direction": "positive",
+                    "operation": "join", "targets": [tool], "name": c.piece
+                }}),
+            ]
+        }
+        _ => return Vec::new(),
+    };
+    out.push(json!({ "command": "solid.combine", "params": {
+        "target": MOLD_BODY, "tools": [tool], "operation": "cut",
+        "name": format!("{} cut", c.piece)
+    }}));
+    out
 }
 
 /// The cavities of a mold with several (CamCraftLabs#579): the part is moved to each cavity in
@@ -178,6 +251,11 @@ pub fn script(plan: &Plan, draft: Option<&Value>) -> Value {
             "CamCraftLabs#234 two-plate injection mold for {p} ({m} on the {}",
             plan.machine
         ),
+    };
+    // A gate other than the edge gate is named (CamCraftLabs#577); the edge gate's note is as before.
+    let what = match plan.gate_type {
+        Some(g) if g != crate::make_gate::GateKind::Edge => format!("{what}, {} gate", g.name()),
+        _ => what,
     };
     let what = match &plan.layout {
         Some(l) => format!(

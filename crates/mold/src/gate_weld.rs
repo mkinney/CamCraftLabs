@@ -166,7 +166,7 @@ pub fn reason(
     let mut why = Vec::new();
     if by_user {
         why.push(format!(
-            "placed where the user asked (--gate); wall {:.2} mm there, the thickest candidate has {tmax:.2} mm",
+            "placed where the user asked (--gate-at); wall {:.2} mm there, the thickest candidate has {tmax:.2} mm",
             c.thickness_mm
         ));
     } else if c.thickness_mm < tmax - (0.05 * tmax).max(0.01) {
@@ -258,7 +258,7 @@ pub fn findings(rules: &Rules, g: &GatePlace) -> Result<Vec<Finding>, String> {
             w.hole[0], w.hole[1]
         ));
         f.suggestions = vec![Suggestion {
-            fix: "Move the gate (mold make --gate) so that the line falls away from a load-bearing, hinge or cosmetic area.".into(),
+            fix: "Move the gate (mold make --gate-at) so that the line falls away from a load-bearing, hinge or cosmetic area.".into(),
             trade_off: "The gate mark and the flow path move.".into(),
             confidence: Confidence::Unsure,
         }];

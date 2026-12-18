@@ -11,18 +11,25 @@ use crate::report;
 use findings::{Report, Severity};
 use machinability_plugin::report::Cell;
 use mold::make::{Made, MakeSettings, Plan};
+use mold::make_gate::GateKind;
 use serde_json::{Value, json};
 
 /// The rules of the machine fit (`mold::fit`): a finding of these that will fail refuses the mold.
 pub const FIT_RULES: [&str; 4] = ["MOLD-SHOT", "MOLD-CLAMP", "MOLD-FLOW", "MOLD-SIZE"];
 
 /// The settings of `mold make` from the panel's: the check's settings, the machine (needed for
-/// an injection mold; a casting mold takes none) and the part's body name in SolidCraft.
+/// an injection mold; a casting mold takes none), the gate type (none: the edge gate,
+/// CamCraftLabs#577; an unknown name is refused) and the part's body name in SolidCraft.
 pub fn settings(
     check: &mold::Settings,
     machine: Option<&str>,
+    gate: Option<&str>,
     part_body: &str,
 ) -> Result<MakeSettings, String> {
+    let gate = match gate {
+        Some(g) => GateKind::parse(g).map_err(|e| format!("Gate type: {e}"))?,
+        None => GateKind::default(),
+    };
     let machine = match (mold::cast::is_casting(&check.process), machine) {
         (true, _) => String::new(),
         (false, Some(m)) => m.to_string(),
@@ -43,9 +50,10 @@ pub fn settings(
         add_draft: false,
         shrink_pct: None,
         part_body: part_body.to_string(),
-        // The panel has no gate or cosmetic setting yet: the gate is chosen from the part.
-        gate: None,
+        // The panel has no gate-place or cosmetic setting yet: the place is chosen from the part.
+        gate_at: None,
         cosmetic_faces: Vec::new(),
+        gate,
     })
 }
 
@@ -100,12 +108,13 @@ pub fn status(plan: &Plan) -> String {
     )
 }
 
-/// Plans the mold of the exported design (one body) with `s` and `machine`, and names the faces
-/// of its findings from the `model.faces` reply.
+/// Plans the mold of the exported design (one body) with `s`, `machine` and `gate`, and names
+/// the faces of its findings from the `model.faces` reply.
 pub fn plan(
     step_text: &str,
     s: &mold::Settings,
     machine: Option<&str>,
+    gate: Option<&str>,
     bodies: &[String],
     model_faces: &[Value],
 ) -> Result<Planned, String> {
@@ -116,7 +125,7 @@ pub fn plan(
         ));
     };
     let brep = crate::read_step(step_text)?;
-    let made = mold::make::make(body, &brep, &settings(s, machine, body)?)?;
+    let made = mold::make::make(body, &brep, &settings(s, machine, gate, body)?)?;
     let refusal = refusal(&made.report);
     let commands = match refusal {
         Some(_) => Vec::new(),
@@ -135,6 +144,7 @@ pub fn plan(
     reply["mold"] = json!({
         "process": p.process,
         "machine": p.machine,
+        "gate": p.gate_type.map(|g| g.name()),
         "material": p.material,
         "shrink_pct": p.shrink_pct,
         "parting": p.parting,
@@ -142,8 +152,9 @@ pub fn plan(
         "cuts": p.cuts.iter().map(|c| json!({"piece": c.piece, "rule": c.rule})).collect::<Vec<_>>(),
         "commands": commands.len(),
         "notes": p.notes,
-        // Where the gate is and why (CamCraftLabs#578); the findings list has it as a MOLD-GATE note.
-        "gate": p.gate_place.as_ref().map(|g| json!({
+        // Where the gate is and why (CamCraftLabs#578); the findings list has it as a MOLD-GATE
+        // note. `gate` above is the gate type (CamCraftLabs#577).
+        "gate_place": p.gate_place.as_ref().map(|g| json!({
             "side": g.chosen.side.label(),
             "at": g.chosen.at,
             "face": g.chosen.face,

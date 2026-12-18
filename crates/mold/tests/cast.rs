@@ -189,8 +189,9 @@ fn cast_made(part: &str, process: &str, metal: &str, crucible: Option<&str>) -> 
         add_draft: false,
         shrink_pct: None,
         part_body: part.into(),
-        gate: None,
+        gate_at: None,
         cosmetic_faces: Vec::new(),
+        gate: Default::default(),
     };
     make(&format!("{part}.brep.json"), &make_common::part(part), &s)
         .unwrap_or_else(|e| panic!("{part} by {process}: {e}"))
@@ -327,8 +328,9 @@ fn reference_processes_and_crossed_settings_are_refused() {
         add_draft: false,
         shrink_pct: None,
         part_body: "thick".into(),
-        gate: None,
+        gate_at: None,
         cosmetic_faces: Vec::new(),
+        gate: Default::default(),
     };
     let p = make_common::part("thick");
     let e = make("t", &p, &s("gravity-sand", None, "")).expect_err("sand");

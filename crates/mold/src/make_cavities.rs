@@ -37,8 +37,8 @@ pub fn valid(n: u32, process: &str) -> Result<(), String> {
 /// Several cavities keep their own gates (each on its side facing the sprue, CamCraftLabs#579):
 /// a gate or a cosmetic face from the user (CamCraftLabs#578) has no place there and is refused.
 pub fn gate_choice_fits(s: &MakeSettings) -> Result<(), String> {
-    if s.cavities != 1 && (s.gate.is_some() || !s.cosmetic_faces.is_empty()) {
-        return Err("mold make: --gate and --cosmetic are for one cavity; a mold with several cavities gates each cavity on its side that faces the sprue".into());
+    if s.cavities != 1 && (s.gate_at.is_some() || !s.cosmetic_faces.is_empty()) {
+        return Err("mold make: --gate-at and --cosmetic are for one cavity; a mold with several cavities gates each cavity on its side that faces the sprue".into());
     }
     Ok(())
 }
@@ -363,7 +363,10 @@ pub fn make(b: Base) -> Result<Made, String> {
         block_max: bmax,
         sprue: b.sprue.clone(),
         runner_mm: d1,
+        runner: None,
         gate,
+        gate_type: None,
+        gate_sizes: None,
         pins,
         dowel_mm,
         cuts,

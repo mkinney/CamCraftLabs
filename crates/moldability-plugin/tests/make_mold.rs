@@ -35,6 +35,22 @@ fn cases() -> Vec<(&'static str, &'static str, Value)> {
             "boss",
             json!({"machine": "pim-150a", "material": "ps"}),
         ),
+        // The gate types of CamCraftLabs#577.
+        (
+            "draft-tormach-fan",
+            "draft",
+            json!({"machine": "tormach", "material": "abs", "gate": "fan"}),
+        ),
+        (
+            "draft-tormach-tab",
+            "draft",
+            json!({"machine": "tormach", "material": "abs", "gate": "tab"}),
+        ),
+        (
+            "draft-tormach-tunnel",
+            "draft",
+            json!({"machine": "tormach", "material": "abs", "gate": "tunnel"}),
+        ),
         (
             "thick-permanent",
             "thick",
@@ -117,9 +133,10 @@ fn the_action_plans_the_same_mold_as_mold_make_on_the_sample_parts() {
         let machine = moldability_plugin::options::machine(&values);
         let step = read(&format!("solidcraft/{part}.step"));
         let bodies = [part.to_string()];
-        let planned = make_mold::plan(&step, &s, machine, &bodies, &[])
+        let gate = moldability_plugin::options::gate(&values);
+        let planned = make_mold::plan(&step, &s, machine, gate, &bodies, &[])
             .unwrap_or_else(|e| panic!("{name}: plugin: {e}"));
-        let ms = make_mold::settings(&s, machine, part).expect("settings");
+        let ms = make_mold::settings(&s, machine, gate, part).expect("settings");
         let cli = mold::make_file(&data(&format!("solidcraft/{part}.brep.json")), &ms)
             .unwrap_or_else(|e| panic!("{name}: cli: {e}"));
         close(
@@ -184,7 +201,8 @@ fn planned(part: &str, values: Value) -> make_mold::Planned {
     let s = moldability_plugin::options::settings(&values).unwrap();
     let machine = moldability_plugin::options::machine(&values);
     let step = read(&format!("solidcraft/{part}.step"));
-    make_mold::plan(&step, &s, machine, &[part.to_string()], &[]).unwrap()
+    let gate = moldability_plugin::options::gate(&values);
+    make_mold::plan(&step, &s, machine, gate, &[part.to_string()], &[]).unwrap()
 }
 
 fn fit_findings(p: &make_mold::Planned) -> Vec<findings::Finding> {
@@ -227,7 +245,8 @@ fn a_mold_that_fits_is_made_with_its_fit_findings_in_the_panel() {
     shown(&p);
     // The gate's place and why (CamCraftLabs#578): in the reply and as notes in the panel, with
     // the weld-line risk behind the boss's hole.
-    let gate = &p.reply["mold"]["gate"];
+    let gate = &p.reply["mold"]["gate_place"];
+    assert_eq!(p.reply["mold"]["gate"], "edge");
     assert_eq!(gate["side"], "-X");
     assert!(
         gate["reason"]
@@ -294,16 +313,54 @@ fn only_a_fit_finding_that_will_fail_refuses_the_mold() {
 fn make_mold_asks_for_a_machine_and_one_body() {
     let s = mold::Settings::default();
     let step = read("solidcraft/clean.step");
-    let e = make_mold::plan(&step, &s, None, &["clean".into()], &[])
+    let e = make_mold::plan(&step, &s, None, None, &["clean".into()], &[])
         .err()
         .unwrap();
     assert!(e.contains("Choose the injection machine"), "{e}");
-    let e = make_mold::plan(&step, &s, Some("tormach"), &["a".into(), "b".into()], &[])
-        .err()
-        .unwrap();
+    let e = make_mold::plan(
+        &step,
+        &s,
+        Some("tormach"),
+        None,
+        &["a".into(), "b".into()],
+        &[],
+    )
+    .err()
+    .unwrap();
     assert!(e.contains("one body"), "{e}");
-    let e = make_mold::plan(&step, &s, Some("no-such"), &["clean".into()], &[])
+    let e = make_mold::plan(&step, &s, Some("no-such"), None, &["clean".into()], &[])
         .err()
         .unwrap();
     assert!(e.contains("machine 'no-such'"), "{e}");
+}
+
+#[test]
+fn the_gate_type_of_the_dialog_is_planned_or_refused() {
+    // The dialog offers the names of `mold make --gate` (CamCraftLabs#577); edge is the default.
+    let schema = moldability_plugin::options::check_schema().unwrap();
+    let gate = &schema["properties"]["gate"];
+    assert_eq!(gate["default"], "edge");
+    for g in gate["oneOf"].as_array().unwrap() {
+        mold::make_gate::GateKind::parse(g["const"].as_str().unwrap()).expect("a gate type");
+    }
+    let p = planned("boss", json!({"machine": "pim-150a", "material": "ps"}));
+    assert_eq!(p.reply["mold"]["gate"], "edge");
+    let p = planned(
+        "draft",
+        json!({"machine": "tormach", "material": "abs", "gate": "tab"}),
+    );
+    assert_eq!(p.reply["mold"]["gate"], "tab");
+    assert!(p.commands.iter().any(|(_, a)| a["name"] == "Tab"));
+    // A pin gate needs a three-plate mold, and an unknown name is refused: nothing is made.
+    let s = moldability_plugin::options::settings(&json!({"material": "abs"})).unwrap();
+    let step = read("solidcraft/draft.step");
+    let body = ["draft".to_string()];
+    let e = make_mold::plan(&step, &s, Some("tormach"), Some("pin"), &body, &[])
+        .err()
+        .unwrap();
+    assert!(e.contains("three-plate mold"), "{e}");
+    let e = make_mold::plan(&step, &s, Some("tormach"), Some("banana"), &body, &[])
+        .err()
+        .unwrap();
+    assert!(e.starts_with("Gate type: gate 'banana'"), "{e}");
 }

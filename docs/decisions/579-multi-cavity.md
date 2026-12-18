@@ -3,8 +3,9 @@
 **Decided.** `mold make --cavities 1|2|4` (default 1; the one-cavity mold and the stored scripts
 of the mold make lane do not change). Several cavities are for an injection mold only (also cast in
 epoxy); a gravity or silicone mold with more than one, and a count other than 1, 2 or 4, are
-refused. The panel's **Make mold** has no Mold section with a gate field, so it keeps one cavity
-and asks for no new command.
+refused. A gate other than the edge gate (CamCraftLabs#577) with 2 or 4 cavities is refused too.
+The panel's **Make mold** has a gate field (CamCraftLabs#577) but no cavities field, so it keeps
+one cavity and asks for no new command.
 
 - **Layouts.** Two cavities in line along X, fed from the middle; four as an H: a primary runner
   along X through the sprue, two column runners along Y, and a runner from each column end to a

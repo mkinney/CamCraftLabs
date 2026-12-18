@@ -33,10 +33,12 @@ impl GateChoice {
             .split(',')
             .map(|x| x.trim().parse::<f64>())
             .collect::<Result<_, _>>()
-            .map_err(|_| format!("--gate '{text}': use -x, +x, -y, +y or X,Y in mm"))?;
+            .map_err(|_| format!("--gate-at '{text}': use -x, +x, -y, +y or X,Y in mm"))?;
         match n.as_slice() {
             [x, y] if x.is_finite() && y.is_finite() => Ok(GateChoice::Near([*x, *y])),
-            _ => Err(format!("--gate '{text}': use -x, +x, -y, +y or X,Y in mm")),
+            _ => Err(format!(
+                "--gate-at '{text}': use -x, +x, -y, +y or X,Y in mm"
+            )),
         }
     }
 }
@@ -173,12 +175,12 @@ fn near(i: &Input, ls: &[Line], xy: [f64; 2]) -> Result<Candidate, String> {
     let (d, l, y) = best.ok_or("mold make: the part has no side at the parting plane")?;
     if d > 1.0 {
         return Err(format!(
-            "--gate {:.3},{:.3}: the point is {d:.2} mm off the outermost edge of a side at the parting plane; give a point on that edge, or a side (-x, +x, -y, +y)",
+            "--gate-at {:.3},{:.3}: the point is {d:.2} mm off the outermost edge of a side at the parting plane; give a point on that edge, or a side (-x, +x, -y, +y)",
             xy[0], xy[1]
         ));
     }
     candidate(i, l, l.side.world([l.first[0], y, i.parting])).ok_or(format!(
-        "--gate {:.3},{:.3}: there is no wall of the part behind that point",
+        "--gate-at {:.3},{:.3}: there is no wall of the part behind that point",
         xy[0], xy[1]
     ))
 }
@@ -244,7 +246,7 @@ pub fn choose(i: &Input) -> Result<GatePlace, String> {
                 return Err(if all.is_empty() {
                     "mold make: no side of the part at the parting plane has a wall to gate into"
                 } else {
-                    "mold make: every gate candidate is on a face marked cosmetic; unmark one or give --gate"
+                    "mold make: every gate candidate is on a face marked cosmetic; unmark one or give --gate-at"
                 }
                 .into());
             }
@@ -254,7 +256,7 @@ pub fn choose(i: &Input) -> Result<GatePlace, String> {
             let on: Vec<Candidate> = all.iter().filter(|c| c.side == *s).cloned().collect();
             if on.is_empty() {
                 return Err(format!(
-                    "--gate {}: the part has no wall to gate into on that side",
+                    "--gate-at {}: the part has no wall to gate into on that side",
                     s.label()
                 ));
             }
