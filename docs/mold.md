@@ -72,7 +72,7 @@ the findings of this check only; it does not estimate the price of a mold.
 
 ## Rules
 
-The rules, their texts, sources and limits are in `data/mold/rules.json`, the rule table of CamCraftLabs#231 (its pages re-checked from the books there). The eleven rules below carry a `limits` map that the part check reads by name; the other rules of the table are not checked on a part yet. A test reads every limit key from the code, so no limit in the table is unused. The plastics' wall range and strip limit are the `wall` and `strip_undercut` values of the plastic rows of `data/mold/materials.json`.
+The rules, their texts, sources and limits are in `data/mold/rules.json`, the rule table of CamCraftLabs#231 (its pages re-checked from the books there). The twelve rules below carry a `limits` map that the part check reads by name; the other rules of the table are not checked on a part yet. A test reads every limit key from the code, so no limit in the table is unused. The plastics' wall range and strip limit are the `wall` and `strip_undercut` values of the plastic rows of `data/mold/materials.json`.
 
 | Rule | Fires when | Limit (rules.json) |
 |---|---|---|
@@ -86,6 +86,7 @@ The rules, their texts, sources and limits are in `data/mold/rules.json`, the ru
 | `MOLD-THICK` | A section is much thicker than the nominal wall (a sink and void risk) | wall above nominal / 0.6 (our own choice: the upper end of the Protolabs guide's neighbouring walls 40-60 %, research file section 2.1; not from the cited books) |
 | `MOLD-CORNER` | A sharp inside corner, or an inside radius below the limit; or the outside corner behind a rounded inside corner is too thick (CamCraftLabs#614): a ray from the middle of the inside rounding along the corner's bisector measures the section across the corner to the outside, which should be the inside radius plus the wall (Rosato p. 727, Fictiv p. 12, Bayer p. 21, Ticona TDM-1 p. 64). For a right corner of wall T, inside radius ri and outside radius ro the section is sqrt(2) (T + ri) - ri - (sqrt(2) - 1) ro, which is T when ro = ri + T; the issue's box (T 2, ri 1, square outside) measures 3.24 mm, 1.62 x T. Corners that share a wall are one finding. Left out: an outside edge that lies in the parting plane (it stays sharp for the shut-off), a rounding next to a rib side or a boss (a joint, not a corner between two walls), and a ray that leaves through no outside corner. A sharp inside corner is reported as before; Round corners rounds it and the outside corner behind it together | inside 0.5 x nominal wall, at least 0.8 mm; outside section at most 1.25 x T (our own choice: the cited pages give the radius, not a limit) |
 | `MOLD-RIB` | A rib (two opposite flat faces on a common face) is too thick or too tall for the nominal wall; or two neighbouring parallel ribs on one level, whose lengths overlap, stand too close centre to centre (CamCraftLabs#568) | thickness 0.6 x T, height 5 x T; spacing under 2 x T costly, 2 to 3 x T a note (Malloy Fig. 4.33 gives 2-3 x T; which end is costly is our own choice) |
+| `MOLD-RIB-TIP` | A rib of `MOLD-RIB` thins, through its draft, to less than the material's least wall; or it is tall for its base (CamCraftLabs#643). The thin edge is the least thickness of the rib's outer half, taken across the rib at the corners of its two sides; a rounded or stepped top is also measured 0.5 mm below its highest point. The base is the thickness where the sides meet the face the rib stands on, as if there were no root fillet. A rib split at the parting plane is measured once for each half. One finding for each rib | thin edge under the low end of the material's `wall`: costly (our own choice: no source gives a least tip); height over 3 x the base thickness: a note (LANXESS p. 23). `MOLD-RIB` keeps its 5 x T until the owner picks one (`OPEN-RIB-HEIGHT`) |
 | `MOLD-BOSS` | A boss (a round convex cylinder standing on a face) has a wall, from its outside to its core hole, thicker than the limit; or a boss joined to a wall or rib (a cylinder at least half round that meets a face along its axis at a sharp inside edge) makes a thick section there: the thickest section of the boss, its hole and the joined faces within its radius plus T of its axis is above the MOLD-THICK limit. The fix offered is a connecting rib of 0.6 x T (the MOLD-RIB thickness); no boss-to-wall distance is given, as the cited books give none (CamCraftLabs#568) | wall 0.6 x T; joint as MOLD-THICK |
 
 ### Hints: gate, weld lines, vent
@@ -113,6 +114,7 @@ A wall measure counts where the hit face faces back (the two normals oppose by 0
 
 - One flat parting plane, square to the pull. Stepped parting lines are not modelled. A side action is modelled only as the user names it (`--side-action`): the check does not choose one, does not check the draft of the faces the slide forms, and `mold make` does not draw the slide.
 - Rib spacing is checked between parallel ribs on one level only; the space between a rib and a wall, and the height of the steel between ribs, are not checked.
+- A rib between two walls that is as high as they are splits both walls and the floor, and is not found as a rib (no `MOLD-RIB`, no `MOLD-RIB-TIP`). For a resin with no known wall range, the thin edge of a rib is not checked; the height note says so.
 - A boss joined to a wall or rib is found when it goes at least half round (our own choice); a less-than-half cylinder on a wall is not a boss, and a thick section there can show as MOLD-THICK.
 - Thickness and draft come from samples: a face smaller than the spacing can be missed.
 
@@ -131,7 +133,7 @@ The SolidCraft features that would lift some of these limits (a stepped or curve
 | `wall` | Open box 30 x 20 x 10, wall 0.5 | MOLD-WALL |
 | `wall_uniform` | Plate that steps from 3 mm to 2 mm | MOLD-WALL-UNIFORM |
 | `thick` | Plate 2 mm thick with a solid block 10 x 10 x 8 | MOLD-THICK |
-| `rib` | Plate with a rib 2 thick and 12 high | MOLD-RIB (thickness and height) |
+| `rib` | Plate with a rib 2 thick and 12 high | MOLD-RIB (thickness and height), MOLD-RIB-TIP (6 x its base high) |
 | `boss` | Plate with a boss R6 and a hole R1.5 | MOLD-BOSS |
 
 `hole` (a plate 60 x 40 x 2 with a D8 hole 15 mm off its centre, CamCraftLabs#571) is a tenth part in `data/mold/parts/`, for the hint tests only (`tests/hints.rs`: the weld line behind the hole and round the boss core, gates, load and show faces); it is not in `expected.json`, and its SolidCraft script `tools/mold-parts/hole.json` has no stored SolidCraft output.
@@ -139,6 +141,8 @@ The SolidCraft features that would lift some of these limits (a stepped or curve
 Each part is made by a SolidCraft command script in `tools/mold-parts/<name>.json`. `tools/mold-parts/make.sh` runs SolidCraft headless (`solidcraft-cli`) on each script and stores the STEP, the reader output and the design under `data/mold/solidcraft/`, as `tools/machinability-parts/make.sh` does for machinability. The nine parts' output is stored, made under SolidCraft 0.58.0 (the version of the mold make lane and of the stored machinability parts), and `AWAITING_OUTPUT` in `crates/mold/tests/solidcraft.rs` is empty, so every CI checks the stored parts against `expected.json`. The STEP files in `data/mold/parts/` stay as the stand-in `tools/mold-parts/make_parts_plain.py` made them (Python standard library, the same shapes); the `parts` and `behaviour` tests read them.
 
 `data/mold/test-parts/` holds five more parts (STEP and reader output) from `tools/mold-parts/make_parts_ribs_bosses.py` (CamCraftLabs#568), test input of `crates/mold/tests/ribs_bosses.rs` and not cases of `expected.json`: the 2 mm plate with two ribs 1 mm thick, 6 high, whose centres are 3 (`ribs_close`), 5 (`ribs_medium`) and 10 mm (`ribs_wide`) apart; and the plate with a wall 2 mm thick along one edge and a boss 10 high that runs into it, solid D8 (`boss_wall_solid`) or D6.4 with a D4 core hole (`boss_wall_cored`).
+
+Six more parts there come from `tools/mold-parts/make_parts_rib_tip.py` (CamCraftLabs#643), test input of `crates/mold/tests/rib_tip.rs`: the 2 mm plate with one rib 1.2 thick at its base, 10 high at 1 deg (`rib_tip_note`), 15 high at 1.5 deg (`rib_tip_thin`), 3 high (`rib_tip_low`), with a 0.4 mm step on its top (`rib_tip_stepped`) and running between two walls (`rib_tip_between`); and a standing plate whose rib is drafted both ways from the parting plane (`rib_tip_two_way`).
 
 ## Tests
 
@@ -148,9 +152,10 @@ Each part is made by a SolidCraft command script in `tools/mold-parts/<name>.jso
 - `behaviour`: what the pull, the parting plane, the material and the texture change, the `solid.draft` step (its points lie on the finding's faces, its angle, neutral plane and pull), an inside fillet below the limit, the parsing of the options;
 - `side_action`: a side action along the window of `undercut` makes it MOLD-SIDE-ACTION with its slide sizes, one along a wrong axis leaves MOLD-UNDERCUT, a strippable undercut stays MOLD-STRIP, a side action along the pull is refused, and `mold make` refuses a side action;
 - `ribs_bosses`: rib spacing (costly, note, none) and bosses joined to a wall (found as bosses, no MOLD-THICK; a joint finding only for the thick joint);
+- `rib_tip`: the thin edge and height of a drafted rib (costly, note, none), a stepped top, a rib between two walls, the two halves of a rib on the parting line, a resin with no wall range;
 - `cli`, `mcp`: the command, its formats and errors, and the MCP server;
 - `hints`: the gate, weld-line and vent hints on the `hole`, `boss` and `clean` parts, two gates, load and show faces, refused gates and faces, and the command line's hint output;
-- `sources`: the rule table holds the eleven rules with sources, the material table is whole, every limit is used;
+- `sources`: the rule table holds the twelve rules with sources, the material table is whole, every limit is used;
 - `solidcraft`: every part has a script and a SolidCraft output or is listed as awaiting it; the scripts use only known SolidCraft commands; the stored output gives the expected findings; the offered `solid.draft` steps, run through SolidCraft on the `draft` part, leave no MOLD-DRAFT finding.
 
 Two lanes are opt-in:
