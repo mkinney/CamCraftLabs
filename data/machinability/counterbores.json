@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Drill and counterbore sizes for socket head cap screws, for the MACH-CBORE check (CamCraftLabs#640). Columns: the close-fit and normal-fit clearance drill, the counterbore diameter, and the head height of the screw. Head height: a socket head cap screw's head is as high as its body diameter (metric and 1960 series), so `head` is the nominal diameter. The pages are those that CamCraftLabs#640 read, and the M6 and M8 rows are the issue's numbers. checked: false means the other rows were written without the book at hand; read them again from the cited page, then set `checked` to true.",
+  "note": "Drill and counterbore sizes for socket head cap screws, for the MACH-CBORE check (CamCraftLabs#640). Columns: the close-fit and normal-fit clearance drill, the counterbore diameter, and the head height of the screw. Head height: a socket head cap screw's head is as high as its body diameter (metric and 1960 series), so `head` is the nominal diameter. The pages are those that CamCraftLabs#640 read, and the M6 and M8 rows are the issue's numbers. A table's `checked: false` means its rows were written without the book at hand, and a finding from such a row says that the row is not yet compared with the page; a row with its own `checked: true` (M6, M8) was read. Read the rows again from the cited page, then set `checked` to true.",
   "tolerance_mm": 0.25,
   "clearance_slack_mm": 0.1,
   "tables": [
@@ -17,8 +17,8 @@
         { "screw": "M3", "close": 3.4, "normal": 3.7, "cbore": 6.5, "head": 3.0 },
         { "screw": "M4", "close": 4.4, "normal": 4.8, "cbore": 8.25, "head": 4.0 },
         { "screw": "M5", "close": 5.4, "normal": 5.8, "cbore": 9.75, "head": 5.0 },
-        { "screw": "M6", "close": 6.4, "normal": 6.8, "cbore": 11.25, "head": 6.0 },
-        { "screw": "M8", "close": 8.4, "normal": 8.8, "cbore": 14.25, "head": 8.0 },
+        { "screw": "M6", "close": 6.4, "normal": 6.8, "cbore": 11.25, "head": 6.0, "checked": true },
+        { "screw": "M8", "close": 8.4, "normal": 8.8, "cbore": 14.25, "head": 8.0, "checked": true },
         { "screw": "M10", "close": 10.5, "normal": 10.8, "cbore": 17.25, "head": 10.0 },
         { "screw": "M12", "close": 12.5, "normal": 12.8, "cbore": 19.25, "head": 12.0 },
         { "screw": "M14", "close": 14.5, "normal": 14.75, "cbore": 22.25, "head": 14.0 },

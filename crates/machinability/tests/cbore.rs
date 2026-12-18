@@ -81,7 +81,7 @@ fn part(hole: f64, dia: f64, depth: f64) -> Brep {
 
 fn findings(b: &Brep) -> Vec<Finding> {
     let r = rules().unwrap_or_else(|e| panic!("{e}"));
-    cbore::check(&r, b)
+    cbore::check(&r, b, &[])
         .unwrap_or_else(|e| panic!("{e}"))
         .into_iter()
         .map(|h| h.finding)
@@ -193,6 +193,7 @@ fn both_tables_load_with_every_screw_in_mm() {
         dia: 14.25,
         depth: 3.0,
         faces: Vec::new(),
+        hole_faces: Vec::new(),
         at: [0.0; 3],
     };
     assert!(matches!(cbore::judge(&t, &shallow), Verdict::Shallow(w) if w.name == "M8"));

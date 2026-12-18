@@ -144,7 +144,6 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     hits.extend(sheet.as_ref().map(|sh| sheet::sheet_hit(&rules, brep, sh)));
     hits.extend(waste::check(&rules, brep));
     hits.extend(holes::check(&rules, brep, &mesh, s));
-    hits.extend(cbore::check(&rules, brep)?);
     let size_hits = stock::check(&rules, brep, s);
     let travel_failed = size_hits.iter().any(|h| h.finding.rule_id == "MACH-TRAVEL");
     hits.extend(size_hits);
@@ -183,6 +182,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     // Tap drill holes (CamCraftLabs#616): a proposal costs nothing until it is confirmed.
     let tapped = tapped::find(brep, s)?;
     hits.extend(tapped::check(&rules, &tapped, &mat)?);
+    hits.extend(cbore::check(&rules, brep, &tapped)?);
     hits.extend(finish::check(
         &rules,
         brep,
