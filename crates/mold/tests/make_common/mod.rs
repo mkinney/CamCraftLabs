@@ -61,6 +61,8 @@ pub fn settings(part: &str, machine: &str, material: &str, add_draft: bool) -> M
         add_draft,
         shrink_pct: None,
         part_body: part.into(),
+        gate_at: None,
+        cosmetic_faces: Vec::new(),
         gate: Default::default(),
     }
 }
