@@ -7,7 +7,7 @@ use crate::rules::rules;
 use crate::sample::Field;
 use crate::score::{Rating, rate, weights};
 use crate::settings::{Settings, label};
-use crate::{bosses, corners, draft, hints, material, ribs, undercut, walls};
+use crate::{bosses, corner_out, corners, draft, hints, material, ribs, undercut, walls};
 use findings::Report;
 use machinability::brep::Brep;
 use machinability::geom::{Mesh, V, dot, len, unit};
@@ -112,9 +112,29 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         (&mat_id, &mat),
         &s.side_actions,
     )?);
-    let (draft_hits, steps) = draft::check(&rules, brep, &mesh, &field, &held_faces, &s, parting)?;
+    let (draft_hits, steps) =
+        draft::check(&rules, brep, &mesh, &field, &held_faces, &s, parting, &mat)?;
     hits.extend(draft_hits);
-    hits.extend(corners::check(&rules, brep, nominal)?);
+    let mut corner_hits = corners::check(&rules, brep, nominal)?;
+    // A glass-filled grade closes an L or U section inward at a tight inside bend
+    // (CamCraftLabs#609): its note goes with each sharp inside corner.
+    if let Some(b) = &mat.bend {
+        let note = format!(
+            " {}: {} ({}).",
+            mat.name,
+            b.text.as_deref().unwrap_or_default(),
+            b.cite(&rules)
+        );
+        for h in &mut corner_hits {
+            h.finding.why.text.push_str(&note);
+        }
+    }
+    hits.extend(corner_hits);
+    let holes: Vec<_> = machinability::cyl::groups(brep)
+        .into_iter()
+        .filter(|g| g.is_hole())
+        .collect();
+    hits.extend(crate::core_pins::check(&rules, brep, &holes, s.pull)?);
     if let Some(t) = nominal {
         hits.extend(walls::wall(&rules, brep, &field, t, (&mat_id, &mat)));
         hits.extend(walls::uniform(&rules, &field, t)?);
@@ -129,6 +149,15 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
                 .into_iter()
                 .filter(|h| !h.faces.iter().any(|f| boss_faces.contains(f))),
         );
+        // The outside corner behind a rounded inside corner (CamCraftLabs#614); a rounding at a
+        // rib or a boss is a joint, not a corner between two walls.
+        let joints = corner_out::joints(brep, &field, &found);
+        let frame = corner_out::Frame {
+            wall: t,
+            pull: s.pull,
+            parting,
+        };
+        hits.extend(corner_out::check(&rules, brep, &mesh, &frame, &joints)?);
         hits.extend(bosses::check(&rules, &found, t)?);
         hits.extend(bosses::joints(&rules, &field, &found, t)?);
         hits.extend(ribs::check(&rules, brep, &field, t)?);

@@ -129,9 +129,10 @@ fn the_tables_hold_every_row_of_sections_3_to_5() {
         research_rows("### 4. Machine table", "**Mold mounting**")
     );
     let kind = |k: &str| m.rows.values().filter(|r| r.kind == k).count();
-    // Section 5.1 has five plastics; 5.3 has eight products, four epoxies, three silicones and
-    // a casting resin, plus Mold Max 60 of the pewter process (section 3).
-    assert_eq!(kind("plastic"), 5);
+    // Section 5.1 has five plastics, and CamCraftLabs#609 adds seven engineering resins; 5.3 has
+    // eight products, four epoxies, three silicones and a casting resin, plus Mold Max 60 of the
+    // pewter process (section 3).
+    assert_eq!(kind("plastic"), 5 + 7);
     assert_eq!(kind("epoxy"), 4);
     assert_eq!(kind("silicone"), 4);
     assert_eq!(kind("resin"), 1);

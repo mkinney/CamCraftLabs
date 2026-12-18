@@ -112,8 +112,12 @@ pub fn metal(process: &str, id: &str) -> Result<(String, Material), String> {
         key,
         Material {
             name: row.name.clone(),
-            wall_mm: [0.0, 0.0],
-            strip_pct: 0.0,
+            wall_mm: Some([0.0, 0.0]),
+            wall_open: None,
+            strip_pct: Some(0.0),
+            strip_open: None,
+            draft_min: None,
+            bend: None,
         },
     ))
 }
@@ -185,6 +189,9 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     if on("CAST-CORED-HOLE") {
         skip.extend(holes.iter().flat_map(|g| g.faces.iter().copied()));
         hits.extend(cast_part::cored_holes(&rules, &field, &holes, &s, parting)?);
+    }
+    if on("MOLD-CORE-PIN") {
+        hits.extend(crate::core_pins::check(&rules, brep, &holes, s.pull)?);
     }
     let sand = on("CAST-DRAFT-SAND");
     let (draft_hits, steps) = if on("CAST-DRAFT") || sand {

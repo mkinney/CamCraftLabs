@@ -74,6 +74,22 @@
         }
       }
     },
+    "tapped": {
+      "type": "array",
+      "description": "The tap drill holes by thread (CamCraftLabs#616): a proposal (from geometry, not confirmed) costs nothing; a confirmed one, or one whose hole face names the thread (from feature), is checked by MACH-THREAD.",
+      "items": {
+        "type": "object",
+        "required": ["thread", "from", "confirmed", "holes", "text"],
+        "properties": {
+          "thread": {"type": "string"},
+          "from": {"type": "string", "enum": ["geometry", "feature"]},
+          "confirmed": {"type": "boolean"},
+          "text": {"type": "string"},
+          "holes": {"type": "array", "items": {"type": "object", "required": ["faces", "at", "diameter", "depth", "blind", "thread_depth"]}}
+        }
+      }
+    },
+    "tapped_proposed": {"type": "array", "items": {"type": "string"}, "description": "The threads that tap-confirm would keep in the design."},
     "faces": {"type": "integer", "minimum": 0, "description": "The faces of the exported STEP."},
     "faces_named": {"type": "integer", "minimum": 0, "description": "How many of them were matched to SolidCraft's faces."},
     "fixes": {
