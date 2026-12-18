@@ -16,6 +16,8 @@ const PARALLEL: f64 = 0.02;
 const EDGE_RATIO: f64 = 1.5;
 /// Depth levels at which a ray confirms that the side face is the first one beside the hole.
 const LEVELS: [f64; 5] = [0.1, 0.3, 0.5, 0.7, 0.9];
+/// A face that borders the cut of the cylinder within this many radii counts as touching it.
+const BORDER: f64 = 0.05;
 /// The ray starts this far into the material from the hole wall.
 const START: f64 = 1e-3;
 
@@ -79,7 +81,11 @@ fn breaks_out(brep: &Brep, g: &CylGroup) -> bool {
         let tangent = cross(n, g.axis);
         let tc = dot(g.centre, tangent);
         let half = (g.radius * g.radius - centre * centre).max(0.0).sqrt();
-        let rect = [tc - half - 1e-6, tc + half + 1e-6, lo + 1e-6, hi - 1e-6];
+        // A real side face has an opening that is exactly this rectangle, so its triangles only
+        // border it. Widen it sideways by a tolerance of the model (vertex, centre and radius
+        // errors) that scales with the radius; the depth ends stay exact.
+        let side = BORDER * g.radius + 1e-3;
+        let rect = [tc - half - side, tc + half + side, lo + 1e-6, hi - 1e-6];
         let pts: Vec<[f64; 2]> = f
             .vertices
             .iter()

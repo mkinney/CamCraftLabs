@@ -163,6 +163,10 @@ fn a_hole_that_breaks_out_of_the_side_is_left_out() {
 fn run_with(extra: Vec<Face>, holes: &[(f64, f64)]) -> Vec<Hit> {
     let mut faces = block();
     faces.extend(extra);
+    run_faces(faces, holes)
+}
+
+fn run_faces(mut faces: Vec<Face>, holes: &[(f64, f64)]) -> Vec<Hit> {
     let first = faces.len();
     for (i, &(x, y)) in holes.iter().enumerate() {
         faces.push(hole(first + i, x, y));
@@ -222,6 +226,83 @@ fn a_notch_makes_no_pair_with_its_neighbour() {
         h.iter().all(|x| !x.finding.what.contains("between them")),
         "{h:?}"
     );
+}
+
+/// The block with the side face x = 0 as the real B-rep has it after a D6 notch at y = 20:
+/// two rectangles with the opening `|y - 20| < half + slack` between them.
+fn block_with_open_side(half: f64, slack: f64) -> Vec<Face> {
+    let mut faces = block();
+    let (lo, hi) = (20.0 - half - slack, 20.0 + half + slack);
+    let rect = |id, y0, y1| {
+        plane(
+            id,
+            [-1.0, 0.0, 0.0],
+            [
+                [0.0, y0, 0.0],
+                [0.0, y1, 0.0],
+                [0.0, y1, 15.0],
+                [0.0, y0, 15.0],
+            ],
+        )
+    };
+    faces[0] = rect(0, 0.0, lo);
+    faces.push(rect(6, hi, 40.0));
+    faces
+}
+
+/// A D6 hole along Z whose cylinder face is trimmed to the part (x >= 0): an arc, not a circle.
+fn trimmed_hole(id: usize, x: f64, y: f64) -> Face {
+    let mut f = hole(id, x, y);
+    f.vertices = (0..=64)
+        .flat_map(|i| {
+            let a = std::f64::consts::PI * (-1.0 + 2.0 * i as f64 / 64.0);
+            [
+                [x + 3.0 * a.cos(), y + 3.0 * a.sin(), 0.0],
+                [x + 3.0 * a.cos(), y + 3.0 * a.sin(), 15.0],
+            ]
+        })
+        .filter(|v| v[0] >= 0.0)
+        .collect();
+    f
+}
+
+#[test]
+fn a_notch_with_a_real_opening_in_its_side_face_makes_no_pair() {
+    // The side face borders the cut and never overlaps it; the model error is 0 to 1e-3 mm.
+    let half = 5.0_f64.sqrt();
+    for slack in [0.0, 1e-5, 1e-3, 1e-2] {
+        let h = run_faces(
+            block_with_open_side(half, slack),
+            &[(2.0, 20.0), (8.5, 20.0)],
+        );
+        assert!(
+            h.iter().all(|x| !x.finding.what.contains("between them")),
+            "slack {slack}: {h:?}"
+        );
+    }
+}
+
+#[test]
+fn a_trimmed_notch_at_2_9_mm_makes_no_pair_with_a_hole_at_9_5_mm() {
+    // The notch arc is 330.3 degrees; the opening of the side face is sqrt(9 - 2.9^2) wide.
+    let half = (9.0_f64 - 2.9 * 2.9).sqrt();
+    for slack in [0.0, 1e-3] {
+        let mut faces = block_with_open_side(half, slack);
+        faces.push(trimmed_hole(7, 2.9, 20.0));
+        faces.push(hole(8, 9.5, 20.0));
+        let brep = Brep {
+            volume: 1.0,
+            faces,
+            edges: Vec::<Edge>::new(),
+        };
+        let mesh = Mesh::from_brep(&brep);
+        let r = rules().unwrap_or_else(|e| panic!("{e}"));
+        let h = check(&r, &brep, &mesh, &Settings::default(), &[]);
+        assert!(
+            h.iter().all(|x| !x.finding.what.contains("between them")),
+            "slack {slack}: {h:?}"
+        );
+    }
 }
 
 #[test]
