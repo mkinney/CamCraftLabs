@@ -6,7 +6,7 @@
 //! storage (`storage@0.1`)", Apache-2.0), v0.60.2.
 
 use super::craft::plugin::types::PluginError;
-use super::craft::plugin::{ui, user_storage};
+use super::craft::plugin::{log, ui, user_storage};
 use super::requirement::document;
 use super::{invalid, rate_run, run, status, stored, token};
 use crate::options::PANEL;
@@ -19,6 +19,16 @@ pub(super) fn keep(now: &Value, a: &Analysis) -> Result<(), PluginError> {
     let id = crate::rated::design_id(now);
     let record = tapped::proposed_record(id.as_deref(), a);
     user_storage::set(PROPOSED, &record.to_string())
+}
+
+/// [`keep`] after a fix's new rating (apply.rs, apply_more.rs): best effort, as the fix has
+/// changed the design by then and a failed call would take it back. A record that could not be
+/// stored is logged; the next **Rate again** stores it.
+pub(super) fn keep_after_fix(now: &Value, a: &Analysis) {
+    if let Err(e) = keep(now, a) {
+        let why = format!("machinability: could not keep the fixed design's proposals ({e:?})");
+        super::say(log::Level::Warn, &why);
+    }
 }
 
 /// [`tapped::ENTRY`]: confirms the proposals of the rating shown (or the threads a call names),

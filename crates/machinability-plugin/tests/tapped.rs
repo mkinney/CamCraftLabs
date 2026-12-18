@@ -3,6 +3,7 @@
 
 use machinability::tapped::{FROM_FEATURE, FROM_GEOMETRY, TapHole, Tapped};
 use machinability::{Analysis, Settings, analyze_file};
+use machinability_plugin::manifest::{TOP_BUTTONS, entry_text};
 use machinability_plugin::tapped::{
     Change, KEY, NOTHING, apply, change, proposed, proposed_for, proposed_record, sentence, stored,
     thread_in_name, unchanged,
@@ -129,6 +130,51 @@ fn a_click_confirms_only_the_proposals_of_the_design_it_shows() {
     assert!(proposed_for(Some(&record), Some("d2")).is_empty());
     assert!(proposed_for(Some(&record), None).is_empty());
     assert!(proposed_for(None, Some("d1")).is_empty());
+}
+
+/// A fix rates the design again and keeps its proposals in place of the old rating's (the fix
+/// paths call `keep` after their new rating), so a click after the fix confirms the new list.
+#[test]
+fn after_a_fix_a_click_confirms_the_fixed_designs_proposals() {
+    let mut before = clean();
+    before.tapped = vec![group("M5 x 0.8", FROM_GEOMETRY, false, 1, "")];
+    // "Larger common drill" made a second hole the tap drill of M6 x 1: the fix's new rating.
+    let mut after = clean();
+    after.tapped = vec![
+        group("M5 x 0.8", FROM_GEOMETRY, false, 1, ""),
+        group("M6 x 1", FROM_GEOMETRY, false, 1, ""),
+    ];
+    let store = proposed_record(Some("d1"), &after);
+    let proposals = proposed_for(Some(&store), Some("d1"));
+    assert_eq!(proposals, ["M5 x 0.8", "M6 x 1"]);
+    let (now, write) = apply(&json!({}), &Change::Proposed, &proposals).expect("apply");
+    assert_eq!(now, ["M5 x 0.8", "M6 x 1"]);
+    assert_eq!(write.expect("stored")[KEY], json!(["M5 x 0.8", "M6 x 1"]));
+    // The record of the old rating would have confirmed only M5 x 0.8.
+    let old = proposed_record(Some("d1"), &before);
+    assert_eq!(proposed_for(Some(&old), Some("d1")), ["M5 x 0.8"]);
+}
+
+/// The top row of the panel, in order (CamCraftLabs#396: **Edit intent**; #574: **Export
+/// report**; #616: **Confirm threads** keeps the rating's tap drill proposals in the design).
+#[test]
+fn the_top_row_has_confirm_threads_before_edit_intent() {
+    let top: Vec<&str> = TOP_BUTTONS.iter().map(|(e, _)| *e).collect();
+    assert_eq!(
+        top,
+        [
+            "rate",
+            "fix-all",
+            "report-save",
+            "settings",
+            "tap-confirm",
+            "intent-edit"
+        ]
+    );
+    assert_eq!(
+        entry_text("tap-confirm").map(|(t, _)| t),
+        Some("Confirm threads")
+    );
 }
 
 #[test]
