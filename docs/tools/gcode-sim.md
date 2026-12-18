@@ -16,14 +16,17 @@ cargo run --release -p gcode-sim --features step -- part.nc --control haas --sto
 - `--tools`: one line a tool, `<T> <flat|ball|bull|drill|chamfer> <diameter> [r=<corner>] [angle=<deg>]`, and `units mm` or `units inch` lines. A tool that is not in the table is read from CamCraft's tool comment, for example `(T31 ... - BULL-NOSE D0.25 R0.003)`; a drill or chamfer comment gives its angle only as `<N>deg` in the name.
 - `--model`: STL (binary or text), or STEP with `--features step`. `--model-units` and `--model-offset X,Y,Z` place it in the program's work coordinates.
 - `--facts`: the ncfacts folder; a G or M code that the control's facts do not name is reported.
+- `--other-setup xmin,ymin,xmax,ymax` (mm, repeatable): another setup removes the uncut stock in this rectangle. See below.
 - `--probe X,Y`: prints the top of that column and the program line that last cut it.
 
 Exit status 0: no error and the deviation within tolerance; 1: an error or out of tolerance; 2: a usage or input error.
 
 ## How the deviation is measured
 
-The stock is a Z-dexel grid: one material column for each XY cell. For each column, gcode-sim takes the top of its material and measures the distance to the nearest model surface. The point is an over-cut when it lies inside the model and material left when it lies outside. A wall is found to within half a cell, so use a resolution no larger than the tolerance. Material left where the program never cut (raw stock for another setup) is reported apart and does not fail the run.
+The stock is a Z-dexel grid: one material column for each XY cell. For each column, gcode-sim takes the top of its material and measures the distance to the nearest model surface. The point is an over-cut when it lies inside the model and material left when it lies outside. A wall is found to within half a cell, so use a resolution no larger than the tolerance.
+
+Material over the model that the program never cut fails the run, because a missing operation looks exactly like that. When another setup removes it, name its rectangle with `--other-setup`; the report lists each rectangle and how many columns it excused (`uncut_columns_excluded`). Inside a rectangle, an over-cut and material left by a cut of this program still fail.
 
 ## Limits
 
-3 axes with a vertical tool only (no undercut, T-slot or side cutter); cutter compensation, G10, G52, G68, G92, scaling, polar coordinates and subprograms are not applied, and each is reported where it appears; all work offsets are taken as one zero; the tool holder and shank are not checked. A STEP model read with `--features step` has its curved faces meshed with chords of up to 0.3 rad. A hole then reads about 1.1 % of its radius too small, so the program shows a false over-cut of that size on the hole wall. For walls that must be within a tight tolerance, use a fine STL export of the model.
+3 axes with a vertical tool only (no undercut, T-slot or side cutter); cutter compensation, G10, G52, G68, G92, scaling, polar coordinates, subprograms, macro statements, probing moves and any other G code that gcode-sim does not interpret are not applied, and each is an error where it appears, so the run cannot pass; all work offsets are taken as one zero; the tool holder and shank are not checked. A STEP model read with `--features step` has its curved faces meshed with chords of up to 0.3 rad. A hole then reads about 1.1 % of its radius too small, so the program shows a false over-cut of that size on the hole wall. For walls that must be within a tight tolerance, use a fine STL export of the model.

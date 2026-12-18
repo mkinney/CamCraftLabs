@@ -6,6 +6,8 @@
 - Reports three kinds of move: a rapid that removes stock (error), a cut with the spindle stopped (error), and a feed move steeper than 45° that plunges into stock with a tool that is not a drill (warning).
 - Writes the machined part as STL and 3MF.
 - Compares the part with an STL model (STEP with the optional `step` feature). The deviation is the signed distance from the top of each column's material to the model surface: negative inside the model (over-cut), positive outside it (material left). The report gives the worst over-cut and the worst material left with the program line that last cut each, a per-line list of the worst lines, pass or fail at `--tol`, and a colour map as PLY and 3MF with a colour on each vertex.
+- Fails the run (an error) on each block that it skips and that can change the cut: macro statements, subprogram calls, probing, a G code that it does not interpret, a malformed word, a repeat on an arc, axis words with no motion mode, and a Z below the stock top at an unknown XY. M72 on LinuxCNC and PathPilot is one too, because it restores units and modes (LinuxCNC doc p.985).
+- Reads a tool comment in the unit that the program sets, also when the comment comes before G20/G21.
 - Gives no unit when none is set: without G20/G21 and without `--units`, the run reports an error and takes mm.
 
 The dialect rules that change what a program cuts are each tied to a page-checked ncfacts claim, written in our own words in `dialect.rs` and in the report:
@@ -32,7 +34,8 @@ Two conventions too: the tool is taken to be above the stock at the start and af
 - *Own dexel, not CamCraft's.* CamCraft's `crates/gcode` and `crates/sim` are Apache-2.0, the same licence as Labs, so copying would be allowed with provenance. But `camcraft-sim` is about 50,000 lines tied to `camcraft-cl`, `camcraft-geometry` and `camcraft-tools`, and level 1 needs a small part of it. An independent implementation is also worth more as a cross-check of CamCraft's own verify than a copy of it.
 - *Z-dexel.* A 3-axis program with a vertical tool leaves a height field, so one column per cell is exact for it. The sweep is exact for flat tools and level moves. For ball, bull and cone tools on a sloped move, the lowest point of the tool over a column is a convex function along the move, found by golden-section search.
 - *Deviation at the column tops.* A column whose centre was cut wrongly has its top within half a cell of the true wall, so walls are measured to half a cell and floors exactly. The vertical ray through the model gives inside or outside, and an XY bucket grid gives the nearest surface. Synthetic tests check a 0.5 mm gouge (found to 1e-6 mm, on its line) and a wall 0.25 mm off (found to within 0.05 mm).
-- *Pass or fail.* Material left where the program never cut is raw stock for another setup (for example the bottom slab of a two-setup part), so it is reported but does not fail the run.
+- *Pass or fail.* Material left where the program never cut fails the run. It can be raw stock for another setup, but a missing operation looks the same, so the caller must say so: `--other-setup` names a rectangle in X and Y, and the report lists it with the number of columns it excused. The rectangle excuses only columns that this program never cut. (The first version ignored all uncut stock; the review of PR #670 showed that an empty program then passed.)
+- *Errors, not warnings, for skipped blocks.* A warning does not change `pass`, so a skipped plunge could pass. An "incomplete" state beside pass and fail would be a third result for each caller to handle, for the same exit status.
 
 **Dependencies.** No new external crate.
 - `nc-lint`, `ncfacts` and `machinability-web` are crates of this workspace. `machinability-web` is only behind the optional `step` feature: it brings monstertruck-io and spade, decided in [97-step-reader.md](97-step-reader.md).
@@ -49,7 +52,8 @@ Two conventions too: the tool is taken to be above the stock at the start and af
 
 **Can pass a bad program.** These are not checked, and each is in the report's `limits`:
 - cutter compensation (G41/G42 is an error that says the path was taken as programmed);
-- G10, G52, G68, G92, scaling, polar coordinates and subprograms (each is an error where it appears);
+- G10, G52, G68, G92, scaling, polar coordinates, subprograms, macros and probing (each is an error where it appears, so the run does not pass);
+- stock in an `--other-setup` rectangle that no other setup removes;
 - different work offsets (all are taken as one zero);
 - holder, shank and flute length;
 - feeds, speeds and machine travel;
