@@ -2,7 +2,8 @@
 reader JSON, with the Python standard library only (no CAD kernel, no network).
 
 Our own script, built on tools/step-reader/make_parts_plain.py (the same STEP writer and reader
-JSON). Each part is a plate 2 mm thick with one drafted rib 1.2 mm thick at its base. The parts
+JSON). Each part is a plate 2 mm thick with one drafted rib, 1.2 mm thick at its base where the
+part does not say otherwise. The parts
 are test input for crates/mold/tests/rib_tip.rs and are not cases of data/mold/expected.json.
 Usage: make_parts_rib_tip.py <out_dir>
 """
@@ -32,13 +33,14 @@ def box_sides(s, x0, x1, y0, y1, z0, z1):
     s.plane(NY, [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]])
 
 
-def rib(h, deg, step=None, length=30.0):
+def rib(h, deg, step=None, length=30.0, base=BASE):
     """The plate 60 x 40 x 2 with a rib along X, h high, drafted `deg` per side (its ends are
-    square). step: (thickness, height) of a narrower square step on the rib's top."""
+    square). step: (thickness, height, place) of a narrower square step on the rib's top, whose
+    middle is `place` mm from the rib's middle."""
     s = Solid()
     d = math.radians(deg)
     x0, x1, z0, z1 = -length / 2, length / 2, WALL, WALL + h
-    yb, yt = BASE / 2, BASE / 2 - h * math.tan(d)
+    yb, yt = base / 2, base / 2 - h * math.tan(d)
     s.plane(DOWN, rect(-30.0, 30.0, -20.0, 20.0, 0.0))
     box_sides(s, -30.0, 30.0, -20.0, 20.0, 0.0, WALL)
     s.plane(UP, rect(-30.0, 30.0, -20.0, 20.0, WALL), [rect(x0, x1, -yb, yb, z0)])
@@ -51,11 +53,11 @@ def rib(h, deg, step=None, length=30.0):
     if step is None:
         s.plane(UP, rect(x0, x1, -yt, yt, z1))
     else:
-        t, up = step
-        sx0, sx1 = x0 + 1.0, x1 - 1.0
-        s.plane(UP, rect(x0, x1, -yt, yt, z1), [rect(sx0, sx1, -t / 2, t / 2, z1)])
-        box_sides(s, sx0, sx1, -t / 2, t / 2, z1, z1 + up)
-        s.plane(UP, rect(sx0, sx1, -t / 2, t / 2, z1 + up))
+        t, up, place = step
+        sx0, sx1, sy0, sy1 = x0 + 1.0, x1 - 1.0, place - t / 2, place + t / 2
+        s.plane(UP, rect(x0, x1, -yt, yt, z1), [rect(sx0, sx1, sy0, sy1, z1)])
+        box_sides(s, sx0, sx1, sy0, sy1, z1, z1 + up)
+        s.plane(UP, rect(sx0, sx1, sy0, sy1, z1 + up))
         volume += (sx1 - sx0) * t * up
     return s, volume
 
@@ -77,7 +79,19 @@ def rib_tip_low():
 
 def rib_tip_stepped():
     """2 high with a step 0.4 mm thick and 1.5 high on its top: 2.9 x its base, a thin top."""
-    return rib(2.0, 1.0, step=(0.4, 1.5))
+    return rib(2.0, 1.0, step=(0.4, 1.5, 0.0))
+
+
+def rib_tip_step_aside():
+    """3 thick at its base and 4 high, with a step 0.4 thick and 1.5 high whose middle is 0.45 mm
+    from the rib's middle: 1.8 x its base, a thin top."""
+    return rib(4.0, 1.0, step=(0.4, 1.5, 0.45), base=3.0)
+
+
+def rib_tip_step_far():
+    """6 thick at its base and 7 high, with a step 0.4 thick and 4 high whose middle is 1 mm from
+    the rib's middle: 1.8 x its base, a thin top."""
+    return rib(7.0, 1.0, step=(0.4, 4.0, 1.0), base=6.0)
 
 
 def rib_tip_two_way():
@@ -133,6 +147,7 @@ def rib_tip_between():
 
 PARTS = (("rib_tip_note", rib_tip_note), ("rib_tip_thin", rib_tip_thin),
          ("rib_tip_low", rib_tip_low), ("rib_tip_stepped", rib_tip_stepped),
+         ("rib_tip_step_aside", rib_tip_step_aside), ("rib_tip_step_far", rib_tip_step_far),
          ("rib_tip_two_way", rib_tip_two_way), ("rib_tip_between", rib_tip_between))
 
 

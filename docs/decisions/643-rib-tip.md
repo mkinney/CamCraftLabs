@@ -21,7 +21,8 @@ checked; every other rule that cites a book must still be checked.
 
 **Dropped.** Changing `MOLD-RIB`'s 5 x limit, or making the 3 x costly: that is the owner's choice. A
 third measure inside `MOLD-RIB`: the tip has its own sources and its own sketch. A second finding for a
-step on a rib's top: it is measured with the rib under it.
+step on a rib's top that was measured with the rib under it; a step that this measure did not reach
+keeps its own finding.
 
 **Cost to change.** Local: `crates/mold/src/rib_tip.rs` and the `MOLD-RIB-TIP` row of
 `data/mold/rules.json`. When the owner answers `OPEN-RIB-HEIGHT`, one of the two height limits changes.

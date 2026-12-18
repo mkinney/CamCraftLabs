@@ -80,6 +80,24 @@ fn a_stepped_top_is_measured_below_its_highest_point() {
     assert!(why.contains("3.5 mm high"), "{why}");
 }
 
+/// The step stands between or beside the middle and the edges of the rib: it is found wherever it
+/// is, and the rib and its step give one finding.
+#[test]
+fn a_step_that_is_not_in_the_middle_of_the_rib_is_measured() {
+    for (part, height) in [
+        ("rib_tip_step_aside", "5.5 mm high"),
+        ("rib_tip_step_far", "11.0 mm high"),
+    ] {
+        let c = check(part, &Settings::default());
+        let t = tips(&c);
+        assert_eq!(t.len(), 1, "{part}: {}", listing(&c));
+        assert_eq!(t[0].severity, Severity::Costly, "{part}");
+        assert!(t[0].what.contains("0.40 mm"), "{part}: {}", t[0].what);
+        let why = &t[0].why.text;
+        assert!(why.contains(height), "{part}: {why}");
+    }
+}
+
 #[test]
 fn each_half_of_a_rib_on_the_parting_line_is_measured() {
     let s = Settings {

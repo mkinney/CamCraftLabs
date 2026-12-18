@@ -11,13 +11,17 @@ use crate::rules::Rules;
 use crate::sample::Field;
 use findings::Severity;
 use machinability::brep::{Brep, Face};
-use machinability::geom::{Mesh, V, add, dot, scale, sub, unit};
+use machinability::geom::{Mesh, V, add, cross, dot, scale, sub, unit};
+use std::collections::BTreeSet;
 
 /// A rounded or stepped top is measured this far (mm) below its highest point (the distance is
 /// our own choice).
 const BELOW_TOP_MM: f64 = 0.5;
 /// Two faces are opposite when their normals are within about 25 degrees of opposite.
 const OPPOSED: f64 = -0.9;
+/// The ways up to a rib's top pass this far (mm) to each side of a corner over the rib, so that
+/// one of them is inside a step that ends there, wherever across the rib the step stands.
+const BESIDE_MM: f64 = 0.01;
 
 /// The measures of one rib, in mm and degrees.
 #[derive(Debug, Clone, PartialEq)]
@@ -32,6 +36,8 @@ pub struct Tip {
     pub height: f64,
     /// The mean draft of the two sides.
     pub draft_deg: f64,
+    /// The faces of its top under which a section was measured.
+    pub reached: BTreeSet<usize>,
 }
 
 /// A thickness across the rib, at a height above its base face.
@@ -40,6 +46,9 @@ struct Section {
     height: f64,
     thickness: f64,
 }
+
+/// The height of a rib's top at one place, and the section below it with the face of the top.
+type Top = (f64, Option<(Section, usize)>);
 
 /// The face the rib stands on: of the faces that both sides meet, one with no other of them
 /// opposite (a rib between two walls does not stand on either), nearest to square to the pull.
@@ -62,6 +71,13 @@ fn meet(brep: &Brep, f: usize, g: usize) -> bool {
 /// True when face `f` is the flat top of rib `r`: it meets both sides, and is no base of it.
 fn is_top(brep: &Brep, f: usize, r: &Rib) -> bool {
     !r.bases.contains(&f) && r.sides.iter().all(|s| meet(brep, *s, f))
+}
+
+/// True when the measure `t` of the rib under step `step` took a section of that step.
+fn took_in(brep: &Brep, t: &Tip, step: &Rib) -> bool {
+    t.reached
+        .iter()
+        .any(|f| !step.bases.contains(f) && step.sides.iter().any(|s| meet(brep, *s, *f)))
 }
 
 /// One side of a rib, the plane of the other side, and the base that the rib stands on.
@@ -106,33 +122,60 @@ impl Side<'_> {
             .fold(f64::MIN, f64::max)
     }
 
-    /// The height of the rib's top over the point `p` of this side, and the section just below
-    /// it. No section for a flat top that meets both sides: their corners give it.
-    fn top(&self, brep: &Brep, mesh: &Mesh, p: V) -> Option<(f64, Option<Section>)> {
+    /// Where the corners of the part that lie over the rib are, across it: in order, each once.
+    fn places(&self, brep: &Brep) -> Vec<f64> {
+        let along = cross(self.up, self.across);
+        let (lo, hi) = self
+            .face
+            .vertices
+            .iter()
+            .map(|v| dot(*v, along))
+            .fold((f64::MAX, f64::MIN), |(l, h), x| (l.min(x), h.max(x)));
+        let mut out: Vec<f64> = brep
+            .faces
+            .iter()
+            .flat_map(|f| &f.vertices)
+            .filter(|v| self.height(**v) > 1e-6 && (lo..=hi).contains(&dot(**v, along)))
+            .map(|v| dot(*v, self.across))
+            .collect();
+        out.sort_by(f64::total_cmp);
+        out.dedup_by(|x, y| (*x - *y).abs() < 1e-3);
+        out
+    }
+
+    /// The rib's top over the point `p` of this side, by each way up: its height, and the section
+    /// just below it with the face of the top. No section for a flat top that meets both sides:
+    /// their corners give it.
+    fn tops(&self, brep: &Brep, mesh: &Mesh, places: &[f64], p: V) -> Vec<Top> {
         let t = self.thickness(p);
         let rise = unit(sub(self.up, scale(self.across, dot(self.up, self.across))));
-        // the highest of three ways up, so that a step to one side is found
-        let (from, d, k) = [0.2, 0.5, 0.8]
+        let at = dot(p, self.across);
+        let beside = places
             .iter()
-            .filter_map(|share| {
-                let o = sub(p, scale(self.across, share * t));
-                mesh.hit(o, rise).map(|(d, k)| (o, d, k))
+            .flat_map(|x| [at - x - BESIDE_MM, at - x + BESIDE_MM])
+            .filter(|depth| *depth > 1e-3 && *depth < t - 1e-3);
+        [0.2 * t, 0.5 * t, 0.8 * t]
+            .into_iter()
+            .chain(beside)
+            .filter_map(|depth| {
+                let from = sub(p, scale(self.across, depth));
+                let (d, k) = mesh.hit(from, rise)?;
+                let exit = mesh.tris.get(k)?.face;
+                let height = self.height(add(from, scale(rise, d)));
+                let flat = meet(brep, self.face.id, exit) && meet(brep, self.other.id, exit);
+                if d <= BELOW_TOP_MM || flat {
+                    return Some((height, None));
+                }
+                let c = add(from, scale(rise, d - BELOW_TOP_MM));
+                let one = mesh.hit(c, self.across);
+                let two = mesh.hit(c, scale(self.across, -1.0));
+                let section = one.zip(two).map(|((a, _), (b, _))| Section {
+                    height: self.height(c),
+                    thickness: a + b,
+                });
+                Some((height, section.map(|s| (s, exit))))
             })
-            .max_by(|x, y| x.1.total_cmp(&y.1))?;
-        let exit = mesh.tris.get(k)?.face;
-        let height = self.height(add(from, scale(rise, d)));
-        if d <= BELOW_TOP_MM || (meet(brep, self.face.id, exit) && meet(brep, self.other.id, exit))
-        {
-            return Some((height, None));
-        }
-        let c = add(from, scale(rise, d - BELOW_TOP_MM));
-        let one = mesh.hit(c, self.across);
-        let two = mesh.hit(c, scale(self.across, -1.0));
-        let section = one.zip(two).map(|((a, _), (b, _))| Section {
-            height: self.height(c),
-            thickness: a + b,
-        });
-        Some((height, section))
+            .collect()
     }
 }
 
@@ -151,10 +194,11 @@ pub fn measure(brep: &Brep, mesh: &Mesh, field: &Field, r: &Rib, pull: V) -> Opt
     };
     let (one, two) = (side(a, b, across), side(b, a, scale(across, -1.0)));
     let base = one.base();
-    let tops: Vec<(f64, Option<Section>)> = field
+    let places = one.places(brep);
+    let tops: Vec<Top> = field
         .of_face(a.id)
         .into_iter()
-        .filter_map(|i| one.top(brep, mesh, field.samples[i].p))
+        .flat_map(|i| one.tops(brep, mesh, &places, field.samples[i].p))
         .collect();
     let mut sections: Vec<Section> = one.corners().chain(two.corners()).collect();
     let height = sections
@@ -162,7 +206,7 @@ pub fn measure(brep: &Brep, mesh: &Mesh, field: &Field, r: &Rib, pull: V) -> Opt
         .map(|s| s.height)
         .chain(tops.iter().map(|t| t.0))
         .fold(f64::MIN, f64::max);
-    sections.extend(tops.iter().filter_map(|t| t.1));
+    sections.extend(tops.iter().filter_map(|t| t.1).map(|(s, _)| s));
     let tip = sections
         .iter()
         .filter(|s| s.height > height / 2.0)
@@ -178,6 +222,7 @@ pub fn measure(brep: &Brep, mesh: &Mesh, field: &Field, r: &Rib, pull: V) -> Opt
         tip,
         height,
         draft_deg: cos.clamp(-1.0, 1.0).acos().to_degrees() / 2.0,
+        reached: tops.iter().filter_map(|t| t.1).map(|(_, f)| f).collect(),
     })
 }
 
@@ -192,12 +237,16 @@ pub fn check(
     let ratio = rules.limit("MOLD-RIB-TIP", "height_base_ratio")?;
     let mut out = Vec::new();
     let ribs = crate::ribs::find(brep, field);
-    for r in &ribs {
-        let Some(t) = measure(brep, mesh, field, r, pull) else {
-            continue;
-        };
-        // a step on a rib's top is measured with the rib under it
-        if ribs.iter().any(|o| is_top(brep, t.base_face, o)) {
+    let measured: Vec<(&Rib, Tip)> = ribs
+        .iter()
+        .filter_map(|r| measure(brep, mesh, field, r, pull).map(|t| (r, t)))
+        .collect();
+    for (r, t) in &measured {
+        // a step on a rib's top that was measured with the rib under it
+        if measured
+            .iter()
+            .any(|(o, under)| is_top(brep, t.base_face, o) && took_in(brep, under, r))
+        {
             continue;
         }
         let tall = t.height > ratio * t.base + 1e-6;
