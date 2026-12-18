@@ -1,0 +1,29 @@
+# CamCraft interface: fr (draft). Patch prepared in CamCraftLabs (#662 piece 5), not yet a CamCraft file.
+# Format: assets/i18n/README.md of CamCraft. Keys: the English keys of assets/i18n/zh-CN.toml at 743f1c3ed3.
+# Only strings that hold a glossary term (data/glossary); every other key falls back to English.
+# Sections are by confidence. Lines under "needs a native check" are proposals for the review sheet.
+
+# ---- ready: one glossary term, settled by books (high: a dictionary or two sources agree) (23) ----
+"Multi-axis" = "Multiaxe"
+"Turning" = "Tournage"
+"Wire EDM" = "Électro-érosion à fil"
+"Milling" = "Fraisage"
+"operation" = "opération"
+"end mill" = "fraise en bout"
+"drill" = "foret"
+"tap" = "taraud"
+"boring bar" = "barre d'alésage"
+"Workholding" = "Porte-pièce"
+"Material" = "Matière"
+"Stock to leave" = "Surépaisseur de matière"
+"Cycle" = "Cycle automatique"
+"Flutes" = "Goujures"
+"Feed" = "Avance"
+"Tolerance" = "Tolérance"
+"Climb milling" = "Fraisage en avalant"
+"Spindle" = "Broche"
+"Operation" = "Opération"
+"Surface speed" = "Vitesse de coupe"
+"Start point" = "Point de départ"
+"Bull nose" = "Fraise torique"
+"start point" = "point de départ"
