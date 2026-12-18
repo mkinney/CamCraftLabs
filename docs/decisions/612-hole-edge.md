@@ -1,0 +1,13 @@
+## CamCraftLabs#612 - machinability: thin webs beside holes (MACH-HOLE-EDGE)
+
+**Decided.**
+
+1. **New rule id `MACH-HOLE-EDGE`.** A web under `min_wall` to a flat side face or to a parallel hole is `costly`. A hole centre under 1.5 x the diameter from a side face is a `note`, and its text says that this is a strength rule for joints, not a cutting rule.
+2. **The sources are not checked.** The issue gives the books and pages (Leed p. 93; Josephs and Huston pp. 14 and 40; MIL-HDBK-5J p. 8-3). Nobody has read those pages for this rule, so `source_checked` is `false`, `pages` is empty and each finding says "(page not yet checked)". `PAGES_NOT_YET_READ` in `crates/machinability/tests/sources.rs` is the only exception to the checked-source test.
+3. **A notch is left out only when the hole's own wall is missing.** Two things must hold: a side face whose plane passes through the cylinder touches or borders the cut, and the triangles of the cylinder leave the direction of that face open over more than half of the depth they share. A hole without triangles counts as closed.
+
+**Why.** A check that drops a hole says "no problem" about it. The first versions decided from the side face alone. With a tight tolerance a real notch was missed; with a wide one, a closed hole 0.086 mm past a pocket corner was taken for a notch, and its 0.60 mm web to the next hole was not reported. The wall of the hole answers the question directly, so the tolerance on the side face now only picks candidates.
+
+**Dropped.** A smaller or capped tolerance: it makes the wrong answer rarer, not impossible. The covered angle of the whole hole: a crossing hole or a slanted end also lowers it.
+
+**Cost to change.** The limits are `min_wall` and `EDGE_RATIO` in `hole_edge.rs`. When someone reads the pages: fill `pages`, set `source_checked`, and remove the id from `PAGES_NOT_YET_READ`.

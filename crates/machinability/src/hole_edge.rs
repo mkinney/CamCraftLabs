@@ -16,8 +16,12 @@ const PARALLEL: f64 = 0.02;
 const EDGE_RATIO: f64 = 1.5;
 /// Depth levels at which a ray confirms that the side face is the first one beside the hole.
 const LEVELS: [f64; 5] = [0.1, 0.3, 0.5, 0.7, 0.9];
-/// A face that borders the cut of the cylinder within this many radii counts as touching it.
+/// A face that borders the cut of the cylinder within this many radii counts as touching it. It is
+/// wide on purpose: the opening of a shallow cut moves a lot with a small error of the radius or
+/// the centre. It only picks the faces to look at; `wall_is_open` decides.
 const BORDER: f64 = 0.05;
+/// Two faces of one hole wall that meet within this angle (radians) make a seam, not an opening.
+const SEAM: f64 = 1e-4;
 /// The ray starts this far into the material from the hole wall.
 const START: f64 = 1e-3;
 
@@ -58,8 +62,9 @@ pub fn check(rules: &Rules, brep: &Brep, mesh: &Mesh, s: &Settings, skip: &[usiz
 }
 
 /// True when the hole is open at a side: a side face parallel to the axis, along the depth of the
-/// hole, has its plane through the cylinder (the axis is less than one radius from it). Such a
-/// group is a notch, not a hole: it has no web to measure, to a face or to a neighbour.
+/// hole, has its plane through the cylinder (the axis is less than one radius from it), and the
+/// hole has no wall there. Such a group is a notch, not a hole: it has no web to measure, to a
+/// face or to a neighbour. A closed hole just past the end of such a face keeps its findings.
 fn breaks_out(brep: &Brep, g: &CylGroup) -> bool {
     let ta = dot(g.centre, g.axis);
     let (lo, hi) = (ta - g.depth / 2.0, ta + g.depth / 2.0);
@@ -82,8 +87,7 @@ fn breaks_out(brep: &Brep, g: &CylGroup) -> bool {
         let tc = dot(g.centre, tangent);
         let half = (g.radius * g.radius - centre * centre).max(0.0).sqrt();
         // A real side face has an opening that is exactly this rectangle, so its triangles only
-        // border it. Widen it sideways by a tolerance of the model (vertex, centre and radius
-        // errors) that scales with the radius; the depth ends stay exact.
+        // border it. Widen it sideways (see BORDER); the depth ends stay exact.
         let side = BORDER * g.radius + 1e-3;
         let rect = [tc - half - side, tc + half + side, lo + 1e-6, hi - 1e-6];
         let pts: Vec<[f64; 2]> = f
@@ -91,16 +95,81 @@ fn breaks_out(brep: &Brep, g: &CylGroup) -> bool {
             .iter()
             .map(|v| [dot(*v, tangent), dot(*v, g.axis)])
             .collect();
-        if f.triangles.is_empty() {
-            return rect_overlaps_box(&pts, rect);
-        }
-        f.triangles
+        let touches = if f.triangles.is_empty() {
+            rect_overlaps_box(&pts, rect)
+        } else {
+            f.triangles
+                .iter()
+                .any(|t| match (pts.get(t[0]), pts.get(t[1]), pts.get(t[2])) {
+                    (Some(a), Some(b), Some(c)) => triangle_hits_rect([*a, *b, *c], rect),
+                    _ => false,
+                })
+        };
+        let (f0, f1) = pts
             .iter()
-            .any(|t| match (pts.get(t[0]), pts.get(t[1]), pts.get(t[2])) {
-                (Some(a), Some(b), Some(c)) => triangle_hits_rect([*a, *b, *c], rect),
-                _ => false,
-            })
+            .fold((f64::MAX, f64::MIN), |(a, b), p| (a.min(p[1]), b.max(p[1])));
+        touches && wall_is_open(brep, g, n, lo.max(f0), hi.min(f1))
     })
+}
+
+/// True when the hole has no wall in the direction `n` from its axis, over more than half of the
+/// depth `lo` to `hi`. The wall is read from the triangles of the hole's own cylinder faces, in
+/// (angle, depth) coordinates. Without triangles nothing shows an opening: the hole is closed.
+fn wall_is_open(brep: &Brep, g: &CylGroup, n: V, lo: f64, hi: f64) -> bool {
+    let side = cross(g.axis, n);
+    let mut known = false;
+    // The depth ranges where a triangle of the wall crosses the direction `n` (angle 0).
+    let mut wall: Vec<(f64, f64)> = Vec::new();
+    for f in brep.faces.iter().filter(|f| g.faces.contains(&f.id)) {
+        let pts: Vec<[f64; 2]> = f
+            .vertices
+            .iter()
+            .map(|v| {
+                let d = sub(*v, g.centre);
+                [dot(d, side).atan2(dot(d, n)), dot(*v, g.axis)]
+            })
+            .collect();
+        for t in &f.triangles {
+            if let (Some(a), Some(b), Some(c)) = (pts.get(t[0]), pts.get(t[1]), pts.get(t[2])) {
+                known = true;
+                wall.extend(depth_at_zero([*a, *b, *c]));
+            }
+        }
+    }
+    if !known || hi <= lo {
+        return false;
+    }
+    wall.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let (mut covered, mut at) = (0.0, lo);
+    for (a, b) in wall {
+        let (a, b) = (a.max(at), b.min(hi));
+        if b > a {
+            covered += b - a;
+            at = b;
+        }
+    }
+    covered < 0.5 * (hi - lo)
+}
+
+/// The depth range of a wall triangle, given as (angle, depth) points, on the line angle = 0.
+fn depth_at_zero(t: [[f64; 2]; 3]) -> Option<(f64, f64)> {
+    use std::f64::consts::{PI, TAU};
+    // A triangle spans less than half a turn: bring its angles next to the first one.
+    let near = |a: f64| a - TAU * ((a - t[0][0] + PI) / TAU).floor();
+    let p = t.map(|q| [near(q[0]), q[1]]);
+    let mut on_line: Vec<f64> = Vec::new();
+    for i in 0..3 {
+        let (a, b) = (p[i], p[(i + 1) % 3]);
+        if a[0].abs() <= SEAM {
+            on_line.push(a[1]);
+        }
+        if a[0] * b[0] < 0.0 {
+            on_line.push(a[1] + (b[1] - a[1]) * a[0] / (a[0] - b[0]));
+        }
+    }
+    let lo = on_line.iter().copied().fold(f64::MAX, f64::min);
+    let hi = on_line.iter().copied().fold(f64::MIN, f64::max);
+    (hi > lo).then_some((lo, hi))
 }
 
 /// No triangles known: the bounding box of the points against the rectangle.

@@ -12,7 +12,7 @@ You need SolidCraft 0.60.2 or newer (desktop). The plugin's own README has the s
    - **Files: the `file` command group** ("Read or write files within the approved folders"). The plugin uses it for one command: it exports the open design to STEP.
    - **A folder `work-folder-for-step-export`, read and write.** This is the plugin's work folder: it exports the open design to a STEP file here and rates it. Use **Browse…** to pick any empty folder of your own, for example `Documents/SolidCraft/machinability-work` in your home folder (SolidCraft cannot suggest one: **Install** stays off until a folder is chosen). Each rating writes `machinability-plugin.step` there, replacing the last one; a fix also writes `machinability-fixed.step` (the design after the fix, for the check). Each rated design also keeps its panel there, in `machinability-panel-<hash>.json`, where `<hash>` is 16 hex digits made from SolidCraft's id of the design (the list and what is open in it, so a click draws the panel again without rating again). The plugin keeps the ratings of the last 8 designs; when it drops an older one, it empties that design's panel file (a plugin cannot delete a file in SolidCraft 0.60.2), so you may see empty panel files there, and **Save the log to a file** writes `machinability-log.txt`. The plugin writes and reads no other file. Builds made before CamCraftLabs#307 called the folder `work`. SolidCraft keeps an approved folder only under the same name, so installing a newer build over one of those asks for the folder again.
    - **Use of 15 SolidCraft commands** (the list is below).
-   - **Data in the design** (`storage@0.1`). The plugin keeps one small document of its own in each design you give a pass/fail requirement or a machining intent: the requirement line and the intent (see **Pass/fail requirement** and **Machining intent**). SolidCraft saves it inside the `.sc` file and keeps it byte for byte when the plugin is not installed.
+   - **Data in the design** (`storage@0.1`). The plugin keeps one small document of its own in each design you give a pass/fail requirement, a machining intent or a confirmed thread: the requirement line, the intent and the confirmed threads (see **Pass/fail requirement**, **Machining intent** and **Tapped holes**). SolidCraft saves it inside the `.sc` file and keeps it byte for byte when the plugin is not installed.
    - **Clock.** The plugin reads the time for its run log (the panel's **Log** tab).
    - **Entries and placement:** the entries by their ids. `rate`, `fix`, `fix-finding` and `intent-edit` read **Ribbon: Inspect**; the others read **Available by command**. The words "(unrecognized tabs appear under Plugins)" after the ribbon line are SolidCraft's, shown for every ribbon line: Inspect is a tab SolidCraft knows.
    - **Memory 512 MiB.** This is more than SolidCraft's default of 128 MiB, so the screen says how much the plugin asks for and what the default is. A rating needs more memory as the part gets more faces; CI measures the largest test parts at under half of this (see **Limits**). **Install** approves it for this exact package; an update asks again. Fuel stays at SolidCraft's default ceiling, 100,000,000,000.
@@ -36,8 +36,8 @@ The plugin calls only these sixteen SolidCraft commands. Only the Apply fix entr
 | `timeline.add` | Tests a corner fix's fillet before it is made, to find the corners SolidCraft cannot round; each test is deleted again (CamCraftLabs#461) |
 | `timeline.delete` | Takes back a fillet the same run made: each test, and the fix itself when the check after it fails; it deletes nothing else (CamCraftLabs#461) |
 | `timeline.redefine` | Fix: makes the Fillet feature of a round outside edge a Chamfer feature of the same edges (CamCraftLabs#573) |
-| `storage.get` | Reads the pass/fail requirement and the machining intent kept in the design (CamCraftLabs#398, #395, #396) |
-| `storage.set` | Keeps a new pass/fail requirement or machining intent in the design, only when you give one that differs (one undo step) |
+| `storage.get` | Reads the pass/fail requirement, the machining intent and the confirmed threads kept in the design (CamCraftLabs#398, #395, #396, #616) |
+| `storage.set` | Keeps a new pass/fail requirement, machining intent or confirmed thread in the design, only when it differs (one undo step) |
 
 The entries, by id, with the name SolidCraft shows on their menu rows and dialogs (the ribbon buttons have the short labels **Rate**, **Fix corners**, **Fix finding** and **Intent**):
 
@@ -65,13 +65,14 @@ The entries, by id, with the name SolidCraft shows on their menu rows and dialog
 | `set-intent` | Set the machining intent | Keeps the material, machine, finish, smallest tool and stock in the design, for every rating of it (Plugins menu, a tool for agents; see **Agents and scripts**) |
 | `intent` | Show the machining intent | Reads the machining intent kept in the design; changes nothing (Plugins menu, a tool for agents) |
 | `intent-edit` | Edit the machining intent | Opens **Set the machining intent** filled with the design's intent (Inspect tab as **Intent**, Plugins menu, **Edit intent** in the panel; see **Edit intent**) |
+| `tap-confirm` | Confirm threads | Panel only: keeps the threads the rating proposes for its tap drill holes in the design and rates again (the **Confirm threads** button; see **Tapped holes**) |
 
 SolidCraft keeps the panel-only entries out of the Plugins menu; they stay commands for the panel, scripts and agents. Every other entry has a Plugins menu row, `changed`, `set-intent` and `intent` too: `"model_group": false` only keeps their buttons out of the Model tab's Plugins group (SolidCraft 0.60.2 `docs/plugins.md`, "Menu and ribbon entries").
 
 ## Use
 
 - **Rate** in the **Machinability** group of the ribbon's **Inspect** tab (**Rate this design** in the Plugins menu) opens the settings dialog, then rates the open design. The **Machinability** panel docks on the right, tall enough for the list (CamCraftLabs#309), and shows, from the top:
-  - **Rate again**, **Fix all sharp corners**, **Export report**, **Settings** and **Edit intent**, for the whole design.
+  - **Rate again**, **Fix all sharp corners**, **Export report**, **Settings**, **Confirm threads** and **Edit intent**, for the whole design.
   - **The score** out of 100 and the verdict, in the first row, so it shows without scrolling: SolidCraft shows only about three rows of this table (CamCraftLabs#384). When the design has a pass/fail requirement, the row starts with **Passed**, **Failed** or **Needs review** (see **Pass/fail requirement**).
   - **The status:** what the last action did or why it did nothing, in up to three short rows (for example "Rounded 72 corners with R4. Score 39 → 91. Undo to go back.", the issue's example). Errors are shown here too, not only in SolidCraft's message box.
   - **The intent:** the first rows under the status say what the rating used: "Rated with the design's intent: titanium-6al4v, 3-axis mill, from the top only, finish Ra 0.8 µm, smallest tool 12 mm." or "No intent in the design: rated with the plugin settings (Edit intent)." (see **Edit intent**).
@@ -174,6 +175,16 @@ A design can carry what it must meet to be made, for example `score>=70 setups<=
 `rate`'s reply: `"requirement": null` when the design has none, else `{"text", "verdict": "passed" | "failed" | "needs_review", "label": "Passed" | "Failed" | "Needs review", "summary", "checks": [{"clause", "verdict", "why"}]}`.
 
 After an edit the panel says the rating is out of date ("The design has changed since this rating: press Rate again."), and its verdict is the old design's until you rate again: the listener that marks the change cannot rate (see **Limits**).
+
+### Tapped holes
+
+A STEP file has no thread data, so a rating finds the tapped holes from their size (CamCraftLabs#616). Each hole whose diameter is the tap drill of a thread (the metric, number and letter tap drills of MACH-HOLE-SIZE) is grouped by that thread, and the last rating rows list the groups: "Tapped holes: looks like a tap drill for M5 x 0.8 (3 holes)." This is a proposal only: it costs no points and runs no check.
+
+**Confirm threads** in the panel keeps every proposal of the rating shown in the design (the plugin's design storage, key `tapped`, a list of thread names; one undo step) and rates again. Each hole of a confirmed thread is then checked by MACH-THREAD: a full thread of 2 x the thread diameter (MIL-HDBK-727, p. 4-97), and in a blind hole the room for the tap below it. A plug tap is the first choice, a bottoming tap only when a plug tap has no room; the finding gives the deepest full thread the hole allows with each. The clearance below the thread is the handbook's for 1/4-20 (10.2 mm with a plug tap, 5.8 mm with a bottoming tap); for the other threads, the metric ones and the inch sizes the plugin has no table value for, it is 5 pitches with a plug tap and 1.5 with a bottoming tap. Scripts call `machinability.tap-confirm` with `thread` ("M5 x 0.8, 1/4-20") to confirm named threads, or `remove` (thread names, or `all`) to take them out.
+
+A hole whose SolidCraft face name reads as a thread with a standard tap ("M6x1", "Tapped hole 1/4-20 UNC") is checked as that thread at once, with no proposal: SolidCraft gives a plugin no hole feature data, so the face name is what the design can say.
+
+The reply of `rate` has the groups in `tapped` (each with `thread`, `from` `geometry` or `feature`, `confirmed`, `text` and its holes, with the deepest full thread with a plug tap and with a bottoming tap of a blind one) and the threads **Confirm threads** would keep in `tapped_proposed`.
 
 ### Log
 
