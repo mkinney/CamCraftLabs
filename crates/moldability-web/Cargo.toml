@@ -19,3 +19,7 @@ machinability-web = { path = "../machinability-web", default-features = false }
 mold = { path = "../mold" }
 serde = { workspace = true }
 serde_json = { workspace = true }
+
+# The tests read the findings of the mold crate (our own crate, no outside dependency).
+[dev-dependencies]
+findings = { path = "../findings" }

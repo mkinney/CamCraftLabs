@@ -1585,6 +1585,7 @@ dependencies = [
 name = "moldability-web"
 version = "0.1.0"
 dependencies = [
+ "findings",
  "machinability",
  "machinability-web",
  "mold",
