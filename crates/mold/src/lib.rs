@@ -15,7 +15,8 @@
 //! `silicone_findings`, `silicone_script`, `silicone_vents`) are CamCraftLabs#236; the page and
 //! its pictures (CamCraftLabs#237) in `page`, `picture` and `render_cli`; the gate, weld-line
 //! and vent hints (CamCraftLabs#571) in `hints`, from the fill estimate of `flow`; an undercut
-//! that a side action frees (CamCraftLabs#569) in `side_action`.
+//! that a side action frees (CamCraftLabs#569) in `side_action`; the web beside a hole
+//! (CamCraftLabs#613) in `hole_edge`.
 
 pub mod bosses;
 pub mod cards;
@@ -36,6 +37,7 @@ mod fit_checks;
 pub mod flow;
 pub mod hints;
 pub mod hit;
+pub mod hole_edge;
 pub mod make;
 pub mod make_cavities;
 pub mod make_checks;

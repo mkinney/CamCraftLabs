@@ -105,6 +105,7 @@ Injection molding (the limits and their sources are in CamCraftLabs' `data/mold/
 | `MOLD-CORNER` | Sharp inside corner | A sharp inside corner, or an inside radius below 0.5 x the nominal wall (at least 0.8 mm) |
 | `MOLD-RIB` | Rib out of proportion | A rib thicker than 0.6 x the wall, or taller than 5 x the wall; parallel ribs less than 3 x the wall apart, centre to centre (under 2 x costly, 2 to 3 x a note) |
 | `MOLD-BOSS` | Boss that will sink or crack | A boss whose wall, from its outside to its core hole, is thicker than 0.6 x the wall; a boss joined to a wall or rib as a thick section |
+| `MOLD-HOLE-EDGE` | Hole too near an edge or another hole | The web from the side of a hole to the edge of the part, or to the next hole, is under 1 x the hole diameter (the larger one for two holes): the weld line behind the hole sits in a narrow web that cracks first. A note in the plugin; the command-line tool makes it costly for a glass-filled plastic and asks 3 x for a threaded hole |
 
 Below the findings, the **Hints** table gives advice for injection molding, each hint with its
 rule and the book it comes from. They come from an estimate of how the plastic fills the part

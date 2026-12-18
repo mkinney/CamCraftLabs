@@ -7,7 +7,7 @@ use crate::rules::rules;
 use crate::sample::Field;
 use crate::score::{Rating, rate, weights};
 use crate::settings::{Settings, label};
-use crate::{bosses, corners, draft, hints, material, ribs, undercut, walls};
+use crate::{bosses, corners, draft, hints, hole_edge, material, ribs, undercut, walls};
 use findings::Report;
 use machinability::brep::Brep;
 use machinability::geom::{Mesh, V, dot, len, unit};
@@ -99,6 +99,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         material: &mat_id,
     };
     hints::validate(&part, &s)?;
+    hole_edge::validate(brep, &s)?;
     let mut hints = hints::hints(&rules, &part, &s)?;
     let mut hits: Vec<Hit> = Vec::new();
     hits.extend(undercut::check(
@@ -115,6 +116,10 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     let (draft_hits, steps) = draft::check(&rules, brep, &mesh, &field, &held_faces, &s, parting)?;
     hits.extend(draft_hits);
     hits.extend(corners::check(&rules, brep, nominal)?);
+    // A boss's core hole is MOLD-BOSS's: its web to the boss's outside is not judged here.
+    let boss_holes: Vec<usize> = found.iter().flat_map(|b| b.hole_faces.clone()).collect();
+    let lim = hole_edge::limits(&rules, nominal)?;
+    hits.extend(hole_edge::check(&rules, brep, &mesh, &s, &lim, &boss_holes));
     if let Some(t) = nominal {
         hits.extend(walls::wall(&rules, brep, &field, t, (&mat_id, &mat)));
         hits.extend(walls::uniform(&rules, &field, t)?);

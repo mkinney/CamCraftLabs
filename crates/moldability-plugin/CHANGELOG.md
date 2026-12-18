@@ -6,6 +6,7 @@ publishes as the release notes.
 
 ## [Unreleased]
 
+- A hole too near the edge of the part or another hole is reported (MOLD-HOLE-EDGE): the web beside it under 1 x the hole diameter, as a note; click it to select the hole and the edge. The dialog does not yet ask whether the plastic is glass-filled (costly then) or which holes are threaded (3 x then): `mold check --glass-filled --threaded` does (CamCraftLabs#613).
 - **Make mold** and `mold make --gate` take the gate type: edge (the default, as before), fan, tab or tunnel (submarine), each sized by its rule with its book and page (MOLD-GATE-FAN, MOLD-GATE-TAB, MOLD-GATE-TUNNEL). A pin gate needs a three-plate mold, which is not built, so it is refused with that reason; an unknown type is refused (CamCraftLabs#577).
 - A **Hints** table below the findings: where to gate, where weld lines are likely (behind holes, round boss cores, between gates) and the last place to fill, as advice with the rule and the book each comes from. Click a hint to select its faces (CamCraftLabs#571).
 - **Make mold** in the panel cuts the mold of `mold make` into the design in one undo step: a two-plate injection mold with sprue, runner, gate, vents, ejector and dowel holes for the machine chosen in Settings (new field), or a gravity mold. The shot, clamp, flow and size findings show in the panel, and a mold that does not fit the machine is refused with the reason (CamCraftLabs#576).

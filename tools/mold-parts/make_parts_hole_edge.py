@@ -1,0 +1,85 @@
+"""Writes the mold test parts of CamCraftLabs#613 (the web beside a hole, MOLD-HOLE-EDGE) as STEP
+and as reader JSON, with the Python standard library only (no CAD kernel, no network).
+
+Our own script, built on tools/step-reader/make_parts_plain.py (the same STEP writer and reader
+JSON). Each part is the plate 60 x 40 x 2 mm with through holes. The parts are test input for
+crates/mold/tests/hole_edge.rs and are not cases of data/mold/expected.json.
+Usage: make_parts_hole_edge.py <out_dir>
+"""
+
+import json
+import math
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "step-reader"))
+from make_parts_plain import Solid  # noqa: E402  (our own module)
+
+UP, DOWN = [0.0, 0.0, 1.0], [0.0, 0.0, -1.0]
+PX, NX, PY, NY = [1.0, 0.0, 0.0], [-1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, -1.0, 0.0]
+ZP = 2.0
+
+
+def rect(x0, x1, y0, y1, z):
+    return [[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]]
+
+
+def plate_with_holes(holes):
+    """The plate 60 x 40 x 2 mm with round through holes, each (centre x, radius) on y = 0."""
+    s = Solid()
+    s.plane(DOWN, rect(-30.0, 30.0, -20.0, 20.0, 0.0), [("circle", x, 0.0, 0.0, r) for x, r in holes])
+    s.plane(PX, [[30.0, -20.0, 0.0], [30.0, 20.0, 0.0], [30.0, 20.0, ZP], [30.0, -20.0, ZP]])
+    s.plane(NX, [[-30.0, -20.0, 0.0], [-30.0, 20.0, 0.0], [-30.0, 20.0, ZP], [-30.0, -20.0, ZP]])
+    s.plane(PY, [[-30.0, 20.0, 0.0], [30.0, 20.0, 0.0], [30.0, 20.0, ZP], [-30.0, 20.0, ZP]])
+    s.plane(NY, [[-30.0, -20.0, 0.0], [30.0, -20.0, 0.0], [30.0, -20.0, ZP], [-30.0, -20.0, ZP]])
+    s.plane(UP, rect(-30.0, 30.0, -20.0, 20.0, ZP), [("circle", x, 0.0, ZP, r) for x, r in holes])
+    for x, r in holes:
+        s.cylinder(x, 0.0, 0.0, ZP, r, concave=True)
+    return s, 60 * 40 * ZP - sum(math.pi * r * r * ZP for _, r in holes)
+
+
+def hole_edge_far():
+    """One D8 hole whose side is 8 mm from the -X edge: a web of 1 x the diameter."""
+    return plate_with_holes([(-18.0, 4.0)])
+
+
+def holes_close():
+    """Two D8 holes 12 mm apart, centre to centre: a web of 4 mm (0.5 x D)."""
+    return plate_with_holes([(-6.0, 4.0), (6.0, 4.0)])
+
+
+def holes_apart():
+    """Two D8 holes 16 mm apart, centre to centre: a web of 8 mm (1 x D)."""
+    return plate_with_holes([(-8.0, 4.0), (8.0, 4.0)])
+
+
+def holes_mixed():
+    """A D8 and a D4 hole 12 mm apart, centre to centre: a web of 6 mm, over the D4 but under
+    the D8."""
+    return plate_with_holes([(-6.0, 4.0), (6.0, 2.0)])
+
+
+PARTS = (("hole_edge_far", hole_edge_far), ("holes_close", holes_close),
+         ("holes_apart", holes_apart), ("holes_mixed", holes_mixed))
+
+
+def main():
+    out = sys.argv[1]
+    os.makedirs(out, exist_ok=True)
+    for name, build in PARTS:
+        solid, volume = build()
+        solid.check()
+        got = solid.mesh_volume()
+        if abs(got - volume) > 2e-3 * volume:
+            print(f"{name}: mesh volume {got:.1f} differs from {volume:.1f}", file=sys.stderr)
+            return 1
+        with open(os.path.join(out, name + ".step"), "w") as f:
+            f.write(solid.step(name).replace("machinability test part", "mold test part"))
+        with open(os.path.join(out, name + ".brep.json"), "w") as f:
+            json.dump(solid.brep_json(volume), f, separators=(",", ":"))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -13,6 +13,7 @@
     "pruner": { "kind": "book", "cite": "Pruner and Nesch, Understanding Injection Molds (Hanser, 2013)" },
     "rees": { "kind": "book", "cite": "Rees and Catoen, Selecting Injection Molds: Weighing Cost versus Productivity (Hanser, 2006)" },
     "rosato": { "kind": "book", "cite": "Rosato and Rosato, Injection Molding Handbook (3rd ed., 2000)" },
+    "darcom-706-314": { "kind": "book", "cite": "DARCOM-P 706-314, Engineering Design Handbook: Discontinuous Fiberglass Reinforced Thermoplastics (April 1981)" },
     "gastrow": { "kind": "book", "cite": "Gastrow, Injection Molds (4th ed., Hanser, 2006)" },
     "eric-mld": { "kind": "book", "cite": "ERIC ED422492, Mold Making Series, copy without printed page numbers" },
     "asm15": { "kind": "book", "cite": "ASM Handbook vol. 15, Casting (ASM International, 1988), electronic copy without printed page numbers" },
@@ -230,6 +231,22 @@
       "pages": ["430", "390-391", "19"],
       "suggestions": [
         { "fix": "Stand the boss away from the wall, tie it with ribs or gussets, and core it to the wall thickness.", "trade_off": "More ribs in the mold." }
+      ]
+    },
+    "MOLD-HOLE-EDGE": {
+      "severity": "costly",
+      "limits": { "web_ratio": 1.0, "thread_ratio": 3.0 },
+      "title": "Hole too near an edge or another hole",
+      "why": "The melt parts round the core pin of a hole and joins again behind it, so the web between the hole and the edge of the part, or the next hole, holds a weld line; a narrow web there is where the part cracks first. The web is measured from the side of the hole, not from its centre (our own reading: the source does not say, and this is the stricter one); for two holes of different size the larger diameter counts (our own choice).",
+      "numbers": "Web from a hole to the edge of the part, and between two holes, at least 1 x the hole diameter; at least 3 x for a threaded hole, where the thread raises the stress. The source covers glass-filled thermoplastics.",
+      "processes": ["injection"],
+      "source": "DARCOM-P 706-314, Engineering Design Handbook: Discontinuous Fiberglass Reinforced Thermoplastics (April 1981), holes: spacing and distance from an edge",
+      "source_checked": true,
+      "pages": ["6-5"],
+      "open": ["OPEN-HOLE-EDGE-PAGE"],
+      "suggestions": [
+        { "fix": "Move the hole away from the edge or from the other hole until the web is at least the limit.", "trade_off": "The hole pattern changes; check the mating part." },
+        { "fix": "Thicken the rim round the hole, no thicker than the MOLD-THICK limit (the nominal wall / 0.6).", "trade_off": "More material and a longer cycle; a thick rim can sink." }
       ]
     },
     "MOLD-CORE-PIN": {
@@ -849,6 +866,7 @@
     "OPEN-HOBBY-SHRINK": { "section10": 0, "needs": "source", "source_checked": false, "question": "The research gives 1.2 % aluminium shrinkage from The Hobbyist's Guide to Casting Metal p. 127. That page is a ruler drawing whose figures neither the text layer nor OCR reads, so the value is not used; the ASM Handbook and US Navy values (1.3 %, 5/32 in per foot) stand." },
     "OPEN-SOURCES-NOT-USED": { "section10": 8, "needs": "source", "source_checked": false, "question": "Olmsted and Davis, Dubois and Pribble, and Beaumont's Runner and Gating Design Handbook (found in the library during the text check, although the research file says it is not there) were not read. They can add pages to the same rules." },
     "OPEN-ZA12-RISERS": { "section10": 0, "needs": "source", "source_checked": false, "question": "The research says ZA-12 needs gates and risers like aluminium. The Nathan Trotter sheet and ASM Handbook vol. 15 do not say so; it rests on a web page (RotoMetals) until a book page is found." },
+    "OPEN-HOLE-EDGE-PAGE": { "section10": 0, "needs": "source", "source_checked": false, "question": "The page of MOLD-HOLE-EDGE (DARCOM-P 706-314, p. 6-5) and its two ratios were taken from CamCraftLabs#613 and not re-read from a copy of the handbook when the rule was written. Confirm the page and the numbers from the handbook itself." },
     "OPEN-TAB-GATE-SIZE": { "section10": 0, "needs": "source", "source_checked": false, "question": "No book of the research gives a tab gate's size (CamCraftLabs#577): ERIC MLD-J4 and Campo say what a tab gate is and when to use it, the sizes (tab at least 75 % of the wall, at least 5-6 mm wide) come from web overviews that the research did not confirm. MOLD-GATE-TAB uses our own picks within them until a book page is found." }
   }
 }

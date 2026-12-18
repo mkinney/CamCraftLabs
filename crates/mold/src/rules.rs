@@ -108,6 +108,18 @@ pub fn is_web(source: &str) -> bool {
     source.contains("https://") || source.contains("http://")
 }
 
+/// A page that a handbook numbers by chapter, `6-5` (chapter 6, page 5), not a range: the part
+/// after the dash is a smaller number than the part before it, which no range of pages is.
+fn chapter_page(page: &str) -> bool {
+    match page.split_once('-') {
+        Some((a, b)) => matches!(
+            (a.trim().parse::<u32>(), b.trim().parse::<u32>()),
+            (Ok(a), Ok(b)) if b < a
+        ),
+        None => false,
+    }
+}
+
 impl Rule {
     pub fn sources(&self) -> Vec<&str> {
         self.source.split("; ").map(str::trim).collect()
@@ -137,7 +149,7 @@ impl Rule {
                 let page = page.trim();
                 if is_web(src) || page.starts_with("PDF") {
                     format!("{src}, {page}")
-                } else if page.contains(['-', ',']) {
+                } else if page.contains(',') || (page.contains('-') && !chapter_page(page)) {
                     format!("{src}, pp. {page}")
                 } else {
                     format!("{src}, p. {page}")

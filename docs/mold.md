@@ -13,6 +13,7 @@ target/release/mold check data/mold/parts/strip.step
 target/release/mold check part.step --pull -y --parting 12 --material abs --texture 0.05:F3,F7
 target/release/mold check data/mold/parts/draft.step --draft-script draft.json
 target/release/mold check data/mold/parts/undercut.step --side-action +y
+target/release/mold check data/mold/parts/hole_edge.step --glass-filled --threaded F6
 target/release/mold mcp        # MCP server on stdio, tool check_part
 ```
 
@@ -23,10 +24,12 @@ target/release/mold mcp        # MCP server on stdio, tool check_part
 | `--material` | `pp`, `hdpe`, `ldpe`, `ps` or `abs` (`data/mold/materials.json`) | `pp` |
 | `--texture` | Texture depth in mm, and optionally the textured faces: `0.05` or `0.05:F3,F7` | no texture |
 | `--side-action` | The way a side action (slide) leaves the part, across the pull, as `--pull` takes it: `+y`, `X,Y,Z`. Give it more than once, or as `+y;-x`. An undercut that one of them frees is the costed `MOLD-SIDE-ACTION` instead of `MOLD-UNDERCUT` (CamCraftLabs#569). A direction within about 1 degree of the pull is refused. `mold make` draws no slide, so it refuses a side action | none |
+| `--glass-filled` | The plastic carries glass fibre: a MOLD-HOLE-EDGE finding is costly, not a note. A flag with no value: the material table has no filled plastic yet, so the user says it (CamCraftLabs#613) | unfilled |
+| `--threaded` | The wall faces of threaded holes: `F6` or `6,9`. Such a hole needs a web of 3 x its diameter. A face that is not the wall of a hole is refused | none |
 | `--format` | `text`, `json` or `markdown` | `text` |
 | `--draft-script` | Write the offered draft as a SolidCraft command script (`{"note", "commands"}` of `solid.draft` steps); an error if there is no draft finding | none |
 
-The MCP tool `check_part` takes `path`, `pull` (a string or `[x, y, z]`), `parting`, `material`, `texture_depth`, `texture_faces` and `side_actions` (a text such as `"+y;-x"`, or a list of them), and returns the JSON form: `report` (the findings), `nominal_wall`, `parting`, `marks` (rule, faces and point of each finding, in the same order) and `draft_script`.
+The MCP tool `check_part` takes `path`, `pull` (a string or `[x, y, z]`), `parting`, `material`, `texture_depth`, `texture_faces`, `side_actions` (a text such as `"+y;-x"`, or a list of them), `glass_filled` (true or false) and `threaded_faces` (a list of face ids), and returns the JSON form: `report` (the findings), `nominal_wall`, `parting`, `marks` (rule, faces and point of each finding, in the same order) and `draft_script`.
 
 Exit code 2 means an error (a file that cannot be read, a bad option). Findings do not change the exit code.
 
@@ -72,7 +75,7 @@ the findings of this check only; it does not estimate the price of a mold.
 
 ## Rules
 
-The rules, their texts, sources and limits are in `data/mold/rules.json`, the rule table of CamCraftLabs#231 (its pages re-checked from the books there). The eleven rules below carry a `limits` map that the part check reads by name; the other rules of the table are not checked on a part yet. A test reads every limit key from the code, so no limit in the table is unused. The plastics' wall range and strip limit are the `wall` and `strip_undercut` values of the plastic rows of `data/mold/materials.json`.
+The rules, their texts, sources and limits are in `data/mold/rules.json`, the rule table of CamCraftLabs#231 (its pages re-checked from the books there). The twelve rules below carry a `limits` map that the part check reads by name; the other rules of the table are not checked on a part yet. A test reads every limit key from the code, so no limit in the table is unused. The plastics' wall range and strip limit are the `wall` and `strip_undercut` values of the plastic rows of `data/mold/materials.json`.
 
 | Rule | Fires when | Limit (rules.json) |
 |---|---|---|
@@ -86,6 +89,7 @@ The rules, their texts, sources and limits are in `data/mold/rules.json`, the ru
 | `MOLD-THICK` | A section is much thicker than the nominal wall (a sink and void risk) | wall above nominal / 0.6 (our own choice: the upper end of the Protolabs guide's neighbouring walls 40-60 %, research file section 2.1; not from the cited books) |
 | `MOLD-CORNER` | A sharp inside corner, or an inside radius below the limit | 0.5 x nominal wall, at least 0.8 mm |
 | `MOLD-RIB` | A rib (two opposite flat faces on a common face) is too thick or too tall for the nominal wall; or two neighbouring parallel ribs on one level, whose lengths overlap, stand too close centre to centre (CamCraftLabs#568) | thickness 0.6 x T, height 5 x T; spacing under 2 x T costly, 2 to 3 x T a note (Malloy Fig. 4.33 gives 2-3 x T; which end is costly is our own choice) |
+| `MOLD-HOLE-EDGE` | The web from the side of a hole to a flat side face of the part parallel to its axis (the face must be the first that a ray from the hole wall meets, at some depth), or to the side of another hole with a parallel axis over their common depth, is under the limit (CamCraftLabs#613). One finding for each hole (its thinnest web to a side face) and one for each pair; it marks the hole and the side face, or both holes. A hole that breaks out of the side and the core hole of a boss (MOLD-BOSS's) are left out. Two holes are judged by the larger diameter, and by 3 x when one of them is threaded (both our own choices); the web is measured from the side of the hole, the stricter reading, as the source does not say. Costly with `--glass-filled`, a note otherwise (our own choice: the source covers glass-filled plastics). The page of the source was taken from the issue and is an open question (`OPEN-HOLE-EDGE-PAGE`) until it is read from the handbook | web 1 x D; 3 x D for a `--threaded` hole |
 | `MOLD-BOSS` | A boss (a round convex cylinder standing on a face) has a wall, from its outside to its core hole, thicker than the limit; or a boss joined to a wall or rib (a cylinder at least half round that meets a face along its axis at a sharp inside edge) makes a thick section there: the thickest section of the boss, its hole and the joined faces within its radius plus T of its axis is above the MOLD-THICK limit. The fix offered is a connecting rib of 0.6 x T (the MOLD-RIB thickness); no boss-to-wall distance is given, as the cited books give none (CamCraftLabs#568) | wall 0.6 x T; joint as MOLD-THICK |
 
 ### Hints: gate, weld lines, vent
@@ -134,11 +138,17 @@ The SolidCraft features that would lift some of these limits (a stepped or curve
 | `rib` | Plate with a rib 2 thick and 12 high | MOLD-RIB (thickness and height) |
 | `boss` | Plate with a boss R6 and a hole R1.5 | MOLD-BOSS |
 
-`hole` (a plate 60 x 40 x 2 with a D8 hole 15 mm off its centre, CamCraftLabs#571) is a tenth part in `data/mold/parts/`, for the hint tests only (`tests/hints.rs`: the weld line behind the hole and round the boss core, gates, load and show faces); it is not in `expected.json`, and its SolidCraft script `tools/mold-parts/hole.json` has no stored SolidCraft output.
+| `hole_edge` | Plate 60 x 40 x 2 with a D8 hole whose side is 4 mm from the -X edge | MOLD-HOLE-EDGE (web 0.5 x D; a note, as the case sets no glass fill; `tests/hole_edge.rs` checks the costly grade) |
 
-Each part is made by a SolidCraft command script in `tools/mold-parts/<name>.json`. `tools/mold-parts/make.sh` runs SolidCraft headless (`solidcraft-cli`) on each script and stores the STEP, the reader output and the design under `data/mold/solidcraft/`, as `tools/machinability-parts/make.sh` does for machinability. The nine parts' output is stored, made under SolidCraft 0.58.0 (the version of the mold make lane and of the stored machinability parts), and `AWAITING_OUTPUT` in `crates/mold/tests/solidcraft.rs` is empty, so every CI checks the stored parts against `expected.json`. The STEP files in `data/mold/parts/` stay as the stand-in `tools/mold-parts/make_parts_plain.py` made them (Python standard library, the same shapes); the `parts` and `behaviour` tests read them.
+`hole_edge` (CamCraftLabs#613) has its SolidCraft script `tools/mold-parts/hole_edge.json` but no stored SolidCraft output yet: it is on `AWAITING_OUTPUT` until `make.sh hole_edge` runs. Until then the plugin's part tests (`crates/moldability-plugin/tests/parts.rs`) read its stand-in from `data/mold/parts/`.
+
+`hole` (a plate 60 x 40 x 2 with a D8 hole 15 mm off its centre, CamCraftLabs#571) is a further part in `data/mold/parts/`, for the hint tests only (`tests/hints.rs`: the weld line behind the hole and round the boss core, gates, load and show faces); it is not in `expected.json`, and its SolidCraft script `tools/mold-parts/hole.json` has no stored SolidCraft output.
+
+Each part is made by a SolidCraft command script in `tools/mold-parts/<name>.json`. `tools/mold-parts/make.sh` runs SolidCraft headless (`solidcraft-cli`) on each script and stores the STEP, the reader output and the design under `data/mold/solidcraft/`, as `tools/machinability-parts/make.sh` does for machinability. The nine first parts' output is stored, made under SolidCraft 0.58.0 (the version of the mold make lane and of the stored machinability parts), so every CI checks the stored parts against `expected.json`; `AWAITING_OUTPUT` in `crates/mold/tests/solidcraft.rs` holds only `hole_edge`. The STEP files in `data/mold/parts/` stay as the stand-in `tools/mold-parts/make_parts_plain.py` made them (Python standard library, the same shapes); the `parts` and `behaviour` tests read them.
 
 `data/mold/test-parts/` holds five more parts (STEP and reader output) from `tools/mold-parts/make_parts_ribs_bosses.py` (CamCraftLabs#568), test input of `crates/mold/tests/ribs_bosses.rs` and not cases of `expected.json`: the 2 mm plate with two ribs 1 mm thick, 6 high, whose centres are 3 (`ribs_close`), 5 (`ribs_medium`) and 10 mm (`ribs_wide`) apart; and the plate with a wall 2 mm thick along one edge and a boss 10 high that runs into it, solid D8 (`boss_wall_solid`) or D6.4 with a D4 core hole (`boss_wall_cored`).
+
+Four more come from `tools/mold-parts/make_parts_hole_edge.py` (CamCraftLabs#613), test input of `crates/mold/tests/hole_edge.rs`: the 2 mm plate with a D8 hole whose side is 8 mm from the edge (`hole_edge_far`), two D8 holes 12 (`holes_close`) and 16 mm (`holes_apart`) apart centre to centre, and a D8 and a D4 hole 12 mm apart (`holes_mixed`).
 
 ## Tests
 
@@ -148,9 +158,10 @@ Each part is made by a SolidCraft command script in `tools/mold-parts/<name>.jso
 - `behaviour`: what the pull, the parting plane, the material and the texture change, the `solid.draft` step (its points lie on the finding's faces, its angle, neutral plane and pull), an inside fillet below the limit, the parsing of the options;
 - `side_action`: a side action along the window of `undercut` makes it MOLD-SIDE-ACTION with its slide sizes, one along a wrong axis leaves MOLD-UNDERCUT, a strippable undercut stays MOLD-STRIP, a side action along the pull is refused, and `mold make` refuses a side action;
 - `ribs_bosses`: rib spacing (costly, note, none) and bosses joined to a wall (found as bosses, no MOLD-THICK; a joint finding only for the thick joint);
+- `hole_edge`: MOLD-HOLE-EDGE on the plate with D8 holes: a 4 mm web to the edge (costly when glass-filled, a note when not, marking the hole and the edge), an 8 mm web passes, two holes 12 mm apart give a finding and 16 mm apart pass, a D8 and a D4 are judged by the D8, a threaded hole needs 3 x D, a threaded face that is no hole wall is refused, and the command line and MCP options;
 - `cli`, `mcp`: the command, its formats and errors, and the MCP server;
 - `hints`: the gate, weld-line and vent hints on the `hole`, `boss` and `clean` parts, two gates, load and show faces, refused gates and faces, and the command line's hint output;
-- `sources`: the rule table holds the eleven rules with sources, the material table is whole, every limit is used;
+- `sources`: the rule table holds the twelve rules with sources, the material table is whole, every limit is used;
 - `solidcraft`: every part has a script and a SolidCraft output or is listed as awaiting it; the scripts use only known SolidCraft commands; the stored output gives the expected findings; the offered `solid.draft` steps, run through SolidCraft on the `draft` part, leave no MOLD-DRAFT finding.
 
 Two lanes are opt-in:
