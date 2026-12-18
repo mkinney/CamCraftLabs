@@ -76,6 +76,7 @@ pub mod silicone_vents;
 pub mod topo;
 pub mod undercut;
 pub mod voxels;
+pub mod wall_var;
 pub mod walls;
 mod weld;
 

@@ -1,6 +1,6 @@
 //! The settings of a check: the fields of the `check` dialog, the same as the options of
-//! `mold check` (docs/mold.md): process, material, pull direction, parting plane, texture and
-//! side actions; and the machine that **Make mold** sizes an injection mold for (`mold make
+//! `mold check` (docs/mold.md): process, material, pull direction, parting plane, texture, side
+//! actions and flow leaders; and the machine that **Make mold** sizes an injection mold for (`mold make
 //! --machine`, CamCraftLabs#576) and its gate type (`mold make --gate`, CamCraftLabs#577).
 //! The defaults are the CLI's (`mold::Settings::default()`: injection, PP, pull +Z, the parting
 //! plane at the lowest point of the part, no texture, no side action), so the plugin checks as
@@ -16,9 +16,9 @@ use serde_json::{Map, Value, json};
 pub const PANEL: &str = "moldability";
 
 /// The dialog fields, in the order SolidCraft draws them (it draws optional fields in the order
-/// of their keys, and this crate's JSON keeps keys sorted): gate, machine, material, parting,
+/// of their keys, and this crate's JSON keeps keys sorted): flow_leaders, gate, machine, material, parting,
 /// process, pull, pull_pick, pull_xyz, side_actions, texture_depth, texture_faces.
-pub const FIELDS: [&str; 11] = [
+pub const FIELDS: [&str; 12] = [
     "process",
     "material",
     "machine",
@@ -28,6 +28,7 @@ pub const FIELDS: [&str; 11] = [
     "pull_xyz",
     "parting",
     "side_actions",
+    "flow_leaders",
     "texture_depth",
     "texture_faces",
 ];
@@ -142,6 +143,10 @@ pub fn settings(params: &Value) -> Result<Settings, String> {
     }
     if let Some(t) = text(params, "side_actions") {
         s.side_actions = mold::settings::parse_side_actions(t)?;
+    }
+    if let Some(t) = text(params, "flow_leaders") {
+        s.flow_leaders =
+            mold::settings::parse_faces(t).map_err(|e| format!("flow_leaders: {e}"))?;
     }
     Ok(s)
 }
@@ -282,6 +287,11 @@ pub fn check_schema() -> Result<Value, String> {
         "side_actions".into(),
         json!({"type": "string", "title": "Side actions: the ways slides leave the part, across the pull, as +y or +y;-x (empty = none)",
                "default": "", "x-solidcraft-section": "Side actions"}),
+    );
+    props.insert(
+        "flow_leaders".into(),
+        json!({"type": "string", "title": "Flow-leader faces, as F3,F7: thicker channels from the gate, left out of the wall variation (empty = none)",
+               "default": "", "x-solidcraft-section": "Walls"}),
     );
     props.insert(
         "texture_depth".into(),

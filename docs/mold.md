@@ -23,10 +23,11 @@ target/release/mold mcp        # MCP server on stdio, tool check_part
 | `--material` | `pp`, `hdpe`, `ldpe`, `ps` or `abs`, or an engineering resin (CamCraftLabs#609): `pom` (acetal), `pa66`, `pa66-gf`, `pa6`, `pa6-gf` (nylon, unfilled and glass-filled), `pc` or `tpu` (`data/mold/materials.json`). The glass-filled grades need at least 1 deg of draft on every face along the pull, and a sharp inside corner gets their note on L and U bends. No cited page gives the engineering resins a wall range, so their wall is not checked (a note says so, `OPEN-RESIN-WALL`), and unfilled `pa66` strips no undercut (`OPEN-PA66-STRIP`). `mold make` takes the first five only | `pp` |
 | `--texture` | Texture depth in mm, and optionally the textured faces: `0.05` or `0.05:F3,F7` | no texture |
 | `--side-action` | The way a side action (slide) leaves the part, across the pull, as `--pull` takes it: `+y`, `X,Y,Z`. Give it more than once, or as `+y;-x`. An undercut that one of them frees is the costed `MOLD-SIDE-ACTION` instead of `MOLD-UNDERCUT` (CamCraftLabs#569). A direction within about 1 degree of the pull is refused. `mold make` draws no slide, so it refuses a side action | none |
+| `--flow-leader` | The faces of an intended flow leader (a thicker channel from the gate), as `F3,F7`: they are left out of `MOLD-WALL-VAR` (CamCraftLabs#649). A face that measures no wall is refused | none |
 | `--format` | `text`, `json` or `markdown` | `text` |
 | `--draft-script` | Write the offered draft as a SolidCraft command script (`{"note", "commands"}` of `solid.draft` steps); an error if there is no draft finding | none |
 
-The MCP tool `check_part` takes `path`, `pull` (a string or `[x, y, z]`), `parting`, `material`, `texture_depth`, `texture_faces` and `side_actions` (a text such as `"+y;-x"`, or a list of them), and returns the JSON form: `report` (the findings), `nominal_wall`, `parting`, `marks` (rule, faces and point of each finding, in the same order) and `draft_script`.
+The MCP tool `check_part` takes `path`, `pull` (a string or `[x, y, z]`), `parting`, `material`, `texture_depth`, `texture_faces`, `flow_leaders` (a list of face ids) and `side_actions` (a text such as `"+y;-x"`, or a list of them), and returns the JSON form: `report` (the findings), `nominal_wall`, `parting`, `marks` (rule, faces and point of each finding, in the same order) and `draft_script`.
 
 Exit code 2 means an error (a file that cannot be read, a bad option). Findings do not change the exit code.
 
@@ -72,7 +73,7 @@ the findings of this check only; it does not estimate the price of a mold.
 
 ## Rules
 
-The rules, their texts, sources and limits are in `data/mold/rules.json`, the rule table of CamCraftLabs#231 (its pages re-checked from the books there). The eleven rules below carry a `limits` map that the part check reads by name; the other rules of the table are not checked on a part yet. A test reads every limit key from the code, so no limit in the table is unused. The plastics' wall range and strip limit are the `wall` and `strip_undercut` values of the plastic rows of `data/mold/materials.json`.
+The rules, their texts, sources and limits are in `data/mold/rules.json`, the rule table of CamCraftLabs#231 (its pages re-checked from the books there). The twelve rules below carry a `limits` map that the part check reads by name; the other rules of the table are not checked on a part yet. A test reads every limit key from the code, so no limit in the table is unused. The plastics' wall range and strip limit are the `wall` and `strip_undercut` values of the plastic rows of `data/mold/materials.json`.
 
 | Rule | Fires when | Limit (rules.json) |
 |---|---|---|
@@ -83,6 +84,7 @@ The rules, their texts, sources and limits are in `data/mold/rules.json`, the ru
 | `MOLD-SIDE-ACTION` | As MOLD-UNDERCUT, too deep to strip, and a side action of `--side-action` frees it: a ray from every held sample along the side action's direction leaves the part. Costed, not "cannot be made". The finding sizes an angle-pin slide: depth along the side action (the spread of the faces' corners), travel = depth + clearance, working pin length along the pin = travel / sin(pin angle), heel block 2 deg steeper | pin 20 deg (books: 15-25 deg), heel +2 deg, clearance 2 mm (our own choice) |
 | `MOLD-WALL` | The nominal wall is outside the material's wall range, or faces are thinner than its minimum | `wall` of the material |
 | `MOLD-WALL-UNIFORM` | The wall steps from one thickness to another faster than the taper limit: the change happens within less than 3 x the change | taper 3 : 1 |
+| `MOLD-WALL-VAR` | The main walls vary too much overall, even when every change is tapered (CamCraftLabs#649): (thickest - thinnest) / nominal wall. The main walls are the regions of like thickness in the wall measures whose two skins are within about 14 deg of parallel, each at least 5 % of the wall area (our own choice), without ribs, bosses, sections that `MOLD-THICK` reports and faces marked with `--flow-leader`. A gate in the thinner wall is named in the finding: fill from thick to thin. A marked flow leader more than 25 % thicker than the nominal wall is a note | 25 % for amorphous and filled resins (Bayer p. 20); 12.5 % for unfilled semicrystalline ones, our own reading of the source's "less" (`OPEN-WALL-VAR-CRYSTALLINE`). The family is the `family` of the material's row |
 | `MOLD-THICK` | A section is much thicker than the nominal wall (a sink and void risk) | wall above nominal / 0.6 (our own choice: the upper end of the Protolabs guide's neighbouring walls 40-60 %, research file section 2.1; not from the cited books) |
 | `MOLD-CORNER` | A sharp inside corner, or an inside radius below the limit; or the outside corner behind a rounded inside corner is too thick (CamCraftLabs#614): a ray from the middle of the inside rounding along the corner's bisector measures the section across the corner to the outside, which should be the inside radius plus the wall (Rosato p. 727, Fictiv p. 12, Bayer p. 21, Ticona TDM-1 p. 64). For a right corner of wall T, inside radius ri and outside radius ro the section is sqrt(2) (T + ri) - ri - (sqrt(2) - 1) ro, which is T when ro = ri + T; the issue's box (T 2, ri 1, square outside) measures 3.24 mm, 1.62 x T. Corners that share a wall are one finding. Left out: an outside edge that lies in the parting plane (it stays sharp for the shut-off), a rounding next to a rib side or a boss (a joint, not a corner between two walls), and a ray that leaves through no outside corner. A sharp inside corner is reported as before; Round corners rounds it and the outside corner behind it together | inside 0.5 x nominal wall, at least 0.8 mm; outside section at most 1.25 x T (our own choice: the cited pages give the radius, not a limit) |
 | `MOLD-RIB` | A rib (two opposite flat faces on a common face) is too thick or too tall for the nominal wall; or two neighbouring parallel ribs on one level, whose lengths overlap, stand too close centre to centre (CamCraftLabs#568) | thickness 0.6 x T, height 5 x T; spacing under 2 x T costly, 2 to 3 x T a note (Malloy Fig. 4.33 gives 2-3 x T; which end is costly is our own choice) |
@@ -114,6 +116,7 @@ A wall measure counts where the hit face faces back (the two normals oppose by 0
 - One flat parting plane, square to the pull. Stepped parting lines are not modelled. A side action is modelled only as the user names it (`--side-action`): the check does not choose one, does not check the draft of the faces the slide forms, and `mold make` does not draw the slide.
 - Rib spacing is checked between parallel ribs on one level only; the space between a rib and a wall, and the height of the steel between ribs, are not checked.
 - A boss joined to a wall or rib is found when it goes at least half round (our own choice); a less-than-half cylinder on a wall is not a boss, and a thick section there can show as MOLD-THICK.
+- `MOLD-WALL-VAR` takes no main wall from a region under 5 % of the wall area, so a part made only of many small panels of different thickness gets no finding. The web page has no field for flow leaders.
 - Thickness and draft come from samples: a face smaller than the spacing can be missed.
 
 The SolidCraft features that would lift some of these limits (a stepped or curved parting surface, parting-line and split draft, draft and projected area as numbers, shrinkage as a parameter) and where each is filed: [mold-solidcraft-features.md](mold-solidcraft-features.md) (CamCraftLabs#238).
@@ -129,7 +132,7 @@ The SolidCraft features that would lift some of these limits (a stepped or curve
 | `undercut` | The open box with a window in one side | MOLD-UNDERCUT |
 | `strip` | Square tube with a bead round the outside near the top | MOLD-STRIP (1.5 %, under the 2 % of PP) |
 | `wall` | Open box 30 x 20 x 10, wall 0.5 | MOLD-WALL |
-| `wall_uniform` | Plate that steps from 3 mm to 2 mm | MOLD-WALL-UNIFORM |
+| `wall_uniform` | Plate that steps from 3 mm to 2 mm | MOLD-WALL-UNIFORM and MOLD-WALL-VAR |
 | `thick` | Plate 2 mm thick with a solid block 10 x 10 x 8 | MOLD-THICK |
 | `rib` | Plate with a rib 2 thick and 12 high | MOLD-RIB (thickness and height) |
 | `boss` | Plate with a boss R6 and a hole R1.5 | MOLD-BOSS |
@@ -148,9 +151,10 @@ Each part is made by a SolidCraft command script in `tools/mold-parts/<name>.jso
 - `behaviour`: what the pull, the parting plane, the material and the texture change, the `solid.draft` step (its points lie on the finding's faces, its angle, neutral plane and pull), an inside fillet below the limit, the parsing of the options;
 - `side_action`: a side action along the window of `undercut` makes it MOLD-SIDE-ACTION with its slide sizes, one along a wrong axis leaves MOLD-UNDERCUT, a strippable undercut stays MOLD-STRIP, a side action along the pull is refused, and `mold make` refuses a side action;
 - `ribs_bosses`: rib spacing (costly, note, none) and bosses joined to a wall (found as bosses, no MOLD-THICK; a joint finding only for the thick joint);
+- `wall_var`: the boxes of CamCraftLabs#649 (PP and ABS, walls 2.0 with 2.2, 2.4 and 2.6), each resin's family, a taper, a small and a wide pad, a thick section, flow leaders and a gate in the thin wall;
 - `cli`, `mcp`: the command, its formats and errors, and the MCP server;
 - `hints`: the gate, weld-line and vent hints on the `hole`, `boss` and `clean` parts, two gates, load and show faces, refused gates and faces, and the command line's hint output;
-- `sources`: the rule table holds the eleven rules with sources, the material table is whole, every limit is used;
+- `sources`: the rule table holds the twelve rules with sources, the material table is whole, every limit is used;
 - `solidcraft`: every part has a script and a SolidCraft output or is listed as awaiting it; the scripts use only known SolidCraft commands; the stored output gives the expected findings; the offered `solid.draft` steps, run through SolidCraft on the `draft` part, leave no MOLD-DRAFT finding.
 
 Two lanes are opt-in:

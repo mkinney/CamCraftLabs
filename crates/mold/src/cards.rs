@@ -45,6 +45,7 @@ pub const SKETCHES: &[(&str, &str)] = &[
     sketch_file!("MOLD-UNDERCUT"),
     sketch_file!("MOLD-WALL"),
     sketch_file!("MOLD-WALL-UNIFORM"),
+    sketch_file!("MOLD-WALL-VAR"),
 ];
 
 /// The SVG sketch of a rule, if it has one (the rules of the mold itself have none).

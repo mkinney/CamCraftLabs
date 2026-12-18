@@ -7,7 +7,7 @@ use crate::rules::rules;
 use crate::sample::Field;
 use crate::score::{Rating, rate, weights};
 use crate::settings::{Settings, label};
-use crate::{bosses, corner_out, corners, draft, hints, material, ribs, undercut, walls};
+use crate::{bosses, corner_out, corners, draft, hints, material, ribs, undercut, wall_var, walls};
 use findings::Report;
 use machinability::brep::Brep;
 use machinability::geom::{Mesh, V, dot, len, unit};
@@ -138,6 +138,18 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     if let Some(t) = nominal {
         hits.extend(walls::wall(&rules, brep, &field, t, (&mat_id, &mat)));
         hits.extend(walls::uniform(&rules, &field, t)?);
+        hits.extend(wall_var::check(
+            &rules,
+            &wall_var::Part {
+                brep,
+                field: &field,
+                nominal: t,
+                bosses: &found,
+            },
+            (&mat_id, &mat),
+            &s.flow_leaders,
+            &wall_var::gates(&s, &hints),
+        )?);
         // A boss's wall, and its joint with a wall or rib (CamCraftLabs#568), are its own
         // findings: a thick section that takes in a boss is not reported again as MOLD-THICK.
         let boss_faces: Vec<usize> = found

@@ -57,6 +57,9 @@ pub struct Row {
     pub name: String,
     /// process; plastic, metal, epoxy, silicone, resin; machine.
     pub kind: String,
+    /// Plastics: amorphous, semicrystalline or filled (CamCraftLabs#649).
+    #[serde(default)]
+    pub family: Option<String>,
     pub values: BTreeMap<String, Value>,
     /// Processes: the rule ids of rules.json that apply.
     #[serde(default)]

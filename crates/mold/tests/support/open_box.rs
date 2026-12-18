@@ -152,7 +152,13 @@ impl Builder {
 
 /// The open box with inside corners `ri` and outside corners `ro`.
 pub fn open_box(ri: f64, ro: f64) -> Brep {
-    let (o, n) = (outline(30.0, 20.0, ro), outline(28.0, 18.0, ri));
+    walled_box(ri, ro, 2.0, 2.0)
+}
+
+/// The open box with side walls `side` and a floor `base` thick (CamCraftLabs#649).
+pub fn walled_box(ri: f64, ro: f64, side: f64, base: f64) -> Brep {
+    let (hx, hy) = (30.0 - side, 20.0 - side);
+    let (o, n) = (outline(30.0, 20.0, ro), outline(hx, hy, ri));
     let mut b = Builder::default();
     let up = |p: [f64; 2], h: f64| [p[0], p[1], h];
     fn ring(l: &[[f64; 2]]) -> impl Iterator<Item = ([f64; 2], [f64; 2])> + '_ {
@@ -169,7 +175,7 @@ pub fn open_box(ri: f64, ro: f64) -> Brep {
         "plane",
         [0.0, 0.0, 1.0],
         ring(&n)
-            .map(|(p, q)| [[0.0, 0.0, 2.0], up(p, 2.0), up(q, 2.0)])
+            .map(|(p, q)| [[0.0, 0.0, base], up(p, base), up(q, base)])
             .collect(),
     );
     let top_tris = (0..o.len())
@@ -183,13 +189,13 @@ pub fn open_box(ri: f64, ro: f64) -> Brep {
         .collect();
     let top = b.face("plane", [0.0, 0.0, 1.0], top_tris);
     let outer = b.sides(&o, ro, (0.0, 20.0), false);
-    let inner = b.sides(&n, ri, (2.0, 20.0), true);
+    let inner = b.sides(&n, ri, (base, 20.0), true);
     b.rim(&o, &outer, bottom, 0.0);
     b.rim(&o, &outer, top, 20.0);
     b.rim(&n, &inner, top, 20.0);
-    b.rim(&n, &inner, floor, 2.0);
+    b.rim(&n, &inner, floor, base);
     Brep {
-        volume: 60.0 * 40.0 * 20.0 - 56.0 * 36.0 * 18.0,
+        volume: 60.0 * 40.0 * 20.0 - 4.0 * hx * hy * (20.0 - base),
         faces: b.faces,
         edges: b.edges,
     }

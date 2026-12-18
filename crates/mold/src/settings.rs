@@ -1,6 +1,6 @@
 //! Settings of a mold check: the pull direction, the flat parting plane, the material, the
-//! texture, the side actions, and the gates, show faces and load faces of the gate and weld-line
-//! hints. Provenance: our own choices; the limits are in data/mold/rules.json and materials.json.
+//! texture, the side actions, the flow leaders, and the gates, show faces and load faces of the
+//! gate and weld-line hints. Provenance: our own choices; the limits are in data/mold/rules.json and materials.json.
 
 use machinability::geom::{V, dot, len, scale, unit};
 use serde::{Deserialize, Serialize};
@@ -39,6 +39,10 @@ pub struct Settings {
     /// no side action.
     #[serde(default)]
     pub side_actions: Vec<V>,
+    /// Faces of intended flow leaders by id (a thicker channel from the gate): they are left out
+    /// of the wall variation of MOLD-WALL-VAR (CamCraftLabs#649).
+    #[serde(default)]
+    pub flow_leaders: Vec<usize>,
 }
 
 fn injection() -> String {
@@ -59,6 +63,7 @@ impl Default for Settings {
             cosmetic_faces: Vec::new(),
             load_faces: Vec::new(),
             side_actions: Vec::new(),
+            flow_leaders: Vec::new(),
         }
     }
 }
