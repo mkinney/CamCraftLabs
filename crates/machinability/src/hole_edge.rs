@@ -1,0 +1,200 @@
+//! Thin webs beside holes (MACH-HOLE-EDGE, CamCraftLabs#612): the material between a hole and a
+//! flat side face of the part, and between two holes with parallel axes, over their common depth.
+//! Provenance: our own geometry (axis-to-plane and axis-to-axis distances, rays to confirm the
+//! side face); the limits are `min_wall` and the 1.5 x D edge distance of rules.json.
+
+use crate::brep::Brep;
+use crate::cyl::{self, CylGroup};
+use crate::geom::{Mesh, V, add, dot, len, scale, sub};
+use crate::rules::{Hit, HitSpec, Rules, hit, p3};
+use crate::settings::Settings;
+use findings::Severity;
+
+/// A side face is parallel to the hole axis within this (sine of the angle).
+const PARALLEL: f64 = 0.02;
+/// Hole centre closer to a side face than this many diameters: a note.
+const EDGE_RATIO: f64 = 1.5;
+/// Depth levels at which a ray confirms that the side face is the first one beside the hole.
+const LEVELS: [f64; 5] = [0.1, 0.3, 0.5, 0.7, 0.9];
+/// The ray starts this far into the material from the hole wall.
+const START: f64 = 1e-3;
+
+/// The thinnest web of one hole to a side face: the web, the axis-to-face distance, the face.
+#[derive(Debug, Clone, Copy)]
+struct Side {
+    web: f64,
+    centre: f64,
+    face: usize,
+}
+
+/// The findings: one for each hole with a side face too near, one for each pair of holes with a
+/// web under `min_wall`. Holes whose faces are in `skip` (the tubes of MACH-THIN-CYL-WALL) are
+/// left out.
+pub fn check(rules: &Rules, brep: &Brep, mesh: &Mesh, s: &Settings, skip: &[usize]) -> Vec<Hit> {
+    let holes: Vec<CylGroup> = cyl::groups(brep)
+        .into_iter()
+        .filter(|g| g.is_hole() && g.radius > 0.0 && g.depth > 0.0)
+        .filter(|g| !g.faces.iter().any(|f| skip.contains(f)))
+        .collect();
+    let mut out = Vec::new();
+    for g in &holes {
+        if let Some(side) = nearest_side(brep, mesh, g, s) {
+            out.push(side_hit(rules, g, side, s));
+        }
+    }
+    for (i, a) in holes.iter().enumerate() {
+        for b in holes.iter().skip(i + 1) {
+            if let Some(web) = web_between(a, b)
+                && web < s.min_wall - 1e-6
+            {
+                out.push(pair_hit(rules, a, b, web, s));
+            }
+        }
+    }
+    out
+}
+
+/// The side face with the thinnest web that is worth a finding (web under `min_wall`, or the
+/// centre under 1.5 x D from it), confirmed by a ray from the hole wall at some depth level.
+fn nearest_side(brep: &Brep, mesh: &Mesh, g: &CylGroup, s: &Settings) -> Option<Side> {
+    let d = 2.0 * g.radius;
+    let mut best: Option<Side> = None;
+    for f in brep.faces.iter().filter(|f| f.kind == "plane") {
+        let n = f.normal;
+        if (len(n) - 1.0).abs() > 1e-3 || dot(n, g.axis).abs() > PARALLEL {
+            continue;
+        }
+        let Some(p) = f.vertices.first().copied().or(f.origin) else {
+            continue;
+        };
+        let centre = dot(sub(p, g.centre), n);
+        let web = centre - g.radius;
+        // A face behind the axis, or one that the hole breaks through (open at the side).
+        if web <= 1e-6 {
+            continue;
+        }
+        if web >= s.min_wall - 1e-6 && centre >= EDGE_RATIO * d - 1e-6 {
+            continue;
+        }
+        if best.is_some_and(|b| b.web <= web) || !first_beside(mesh, g, n, web, f.id) {
+            continue;
+        }
+        best = Some(Side {
+            web,
+            centre,
+            face: f.id,
+        });
+    }
+    best
+}
+
+/// True when a ray from the hole wall along `n` meets face `face` first, at the web distance,
+/// at one depth level at least: the face is beside the hole and no other face is between.
+fn first_beside(mesh: &Mesh, g: &CylGroup, n: V, web: f64, face: usize) -> bool {
+    LEVELS.iter().any(|k| {
+        let along = (k - 0.5) * g.depth;
+        let o = add(
+            add(g.centre, scale(g.axis, along)),
+            scale(n, g.radius + START),
+        );
+        mesh.hit(o, n).is_some_and(|(t, tri)| {
+            mesh.tris.get(tri).is_some_and(|x| x.face == face) && (t + START - web).abs() < 1e-3
+        })
+    })
+}
+
+/// The web between two holes with parallel axes that share some depth; `None` for holes that
+/// are not parallel, do not overlap along the axis, or meet (a counterbore, crossing holes).
+fn web_between(a: &CylGroup, b: &CylGroup) -> Option<f64> {
+    if dot(a.axis, b.axis).abs() < 1.0 - 1e-6 {
+        return None;
+    }
+    let ta = dot(a.centre, a.axis);
+    let tb = dot(b.centre, a.axis);
+    let lo = (ta - a.depth / 2.0).max(tb - b.depth / 2.0);
+    let hi = (ta + a.depth / 2.0).min(tb + b.depth / 2.0);
+    if hi - lo <= 1e-6 {
+        return None;
+    }
+    let v = sub(b.centre, a.centre);
+    let apart = len(sub(v, scale(a.axis, dot(v, a.axis))));
+    let web = apart - a.radius - b.radius;
+    (web > 1e-6).then_some(web)
+}
+
+fn side_hit(rules: &Rules, g: &CylGroup, side: Side, s: &Settings) -> Hit {
+    let d = 2.0 * g.radius;
+    let thin = side.web < s.min_wall - 1e-6;
+    let (severity, measure, limit) = if thin {
+        (
+            Severity::Costly,
+            format!("web {:.2} mm", side.web),
+            format!("{} mm or more", s.min_wall),
+        )
+    } else {
+        (
+            Severity::Note,
+            format!(
+                "centre {:.2} mm from the side ({:.2} x D)",
+                side.centre,
+                side.centre / d
+            ),
+            format!("{EDGE_RATIO} x D = {:.1} mm or more", EDGE_RATIO * d),
+        )
+    };
+    let extra = if thin {
+        String::new()
+    } else {
+        "If a screw or pin carries load here, the edge can tear: the 1.5 x D edge distance is a strength rule for joints, not a cutting rule. A bearing or clearance bore may be fine.".to_string()
+    };
+    let faces: Vec<usize> = g.faces.iter().copied().chain([side.face]).collect();
+    hit(
+        rules,
+        HitSpec {
+            rule: "MACH-HOLE-EDGE",
+            severity: Some(severity),
+            what: format!(
+                "hole D{d:.1} at {} leaves a web of {:.2} mm to side face {}",
+                p3(g.centre),
+                side.web,
+                side.face
+            ),
+            detail: format!("faces {faces:?} near {}", p3(g.centre)),
+            measure: Some((measure, limit)),
+            extra,
+            faces,
+            at: g.centre,
+        },
+    )
+}
+
+fn pair_hit(rules: &Rules, a: &CylGroup, b: &CylGroup, web: f64, s: &Settings) -> Hit {
+    let faces: Vec<usize> = a.faces.iter().chain(b.faces.iter()).copied().collect();
+    let at = scale(add(a.centre, b.centre), 0.5);
+    hit(
+        rules,
+        HitSpec {
+            rule: "MACH-HOLE-EDGE",
+            severity: Some(Severity::Costly),
+            what: format!(
+                "holes D{:.1} at {} and D{:.1} at {} leave a web of {web:.2} mm between them",
+                2.0 * a.radius,
+                p3(a.centre),
+                2.0 * b.radius,
+                p3(b.centre)
+            ),
+            detail: format!("faces {faces:?} near {}", p3(at)),
+            measure: Some((
+                format!("web {web:.2} mm"),
+                format!("{} mm or more", s.min_wall),
+            )),
+            extra: String::new(),
+            faces,
+            at,
+        },
+    )
+}
+
+#[cfg(test)]
+#[path = "hole_edge_tests.rs"]
+mod tests;
