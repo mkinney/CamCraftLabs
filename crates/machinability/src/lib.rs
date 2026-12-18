@@ -11,6 +11,7 @@ pub mod approach;
 pub mod brep;
 pub mod bvh;
 pub mod card;
+pub mod cbore;
 pub mod chamferfix;
 pub mod chamfers;
 pub mod closeup;
