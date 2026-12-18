@@ -104,6 +104,13 @@ class Reports(unittest.TestCase):
             event["workflow_run"]["event"] = "schedule"
             path.write_text(json.dumps(event))
             self.assertIn("Result: done", report.workflow(path))
+            event["workflow_run"].update(path=".github/workflows/nclint-release.yml",
+                                          name="nc-lint release", event="push",
+                                          head_branch="nc-lint-v1.0.0")
+            for conclusion, expected in [("success", "done"), ("failure", "failed")]:
+                event["workflow_run"]["conclusion"] = conclusion
+                path.write_text(json.dumps(event))
+                self.assertIn("Result: " + expected, report.workflow(path))
             event["workflow_run"]["name"] = "private-name"
             path.write_text(json.dumps(event))
             with self.assertRaises(ValueError):

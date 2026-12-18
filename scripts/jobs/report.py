@@ -103,7 +103,8 @@ def workflow(path):
     # PR checks already live on the PR. Avoid burying human results in CI noise.
     if run["event"] == "pull_request":
         return None
-    if run["event"] not in ("schedule", "release"):
+    is_release = run["path"] == ".github/workflows/nclint-release.yml"
+    if not is_release and run["event"] not in ("schedule", "release"):
         if run["head_branch"] != "main" or conclusion in ("success", "neutral", "skipped"):
             return None
     result = "done" if conclusion in ("success", "neutral", "skipped") else "failed"

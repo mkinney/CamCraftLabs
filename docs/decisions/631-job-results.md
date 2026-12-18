@@ -5,7 +5,7 @@ are a fixed job category, result, public Labs output links and optional fixed
 `needs-owner` category. A non-private run key supports retries. No free text,
 local logs, arbitrary event names, paths or diagnostics are published. Loop and one-off
 jobs call the command; a completion workflow reports scheduled/release runs and main failures after
-merge. PR checks and routine successful pushes stay on their existing pages.
+merge, including tag-triggered nc-lint releases. PR checks and routine successful pushes stay on their existing pages.
 Local jobs identify their work with a required PR/issue link; workflow names
 come from a fixed allowlist. Refuse new comments at 2,000, leaving headroom
 for a maintainer-pinned successor feed before GitHub's comment limit.

@@ -17,7 +17,9 @@ key with a unique run ID (`python3 -c 'import secrets; print(secrets.token_hex(1
 Add `--post` to publish. Keep the key if publication must be retried: the same
 key and content returns the existing comment. A conflicting result is refused;
 a later attempt needs a new key. Concurrent retries of the same local job must
-be serialized by its caller. The Actions reporter serializes its own runs.
+be serialized by its caller. The Actions reporter serializes its own runs. Its `queue: max` retains up to
+100 pending runs; additional runs can be cancelled by GitHub. See the
+[GitHub concurrency documentation](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency).
 
 `--job` is `loop`, `review` or `one-off` for local callers. `workflow` is reserved
 for the event reporter. A local report must include a PR or issue link, whose
@@ -39,6 +41,7 @@ retention still apply to linked artifacts. No logs or artifacts are uploaded by
 the reporter. API errors print a generic error rather than GitHub diagnostics.
 
 After merge, `job-results.yml` reports scheduled and release workflow runs,
+all non-PR `nc-lint release` runs (including tag pushes),
 and failed or cancelled runs on `main`, with links to their jobs and artifacts.
 It skips all pull-request runs (their checks live on the PR) and routine
 successful pushes, so human job results remain readable. It never subscribes to its own completion (including skipped runs). A CI test
