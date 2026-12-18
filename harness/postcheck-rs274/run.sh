@@ -33,5 +33,5 @@ while IFS= read -r f; do
   "$bin" --control "$control" --json "$root/$f" > "$out/postcheck/$f.json" || true
 done < "$list"
 
-"$repo/lane/nc-sim-rs274.sh" "$root" "$list" "$out" "$host"
+sh "$repo/lane/nc-sim-rs274.sh" "$root" "$list" "$out" "$host"
 python3 -I "$here/compare.py" "$root" "$list" "$out/canon" "$out/postcheck"
