@@ -225,3 +225,6 @@ terms and requires matching reviewer-term evidence before writing either file. A
 missing review row fails without writing. The other seven English terms retain their policy.
 Replaying a review preserves the shown terms, verdicts, reviewer terms and notes; the regression
 imports all 50 committed review rows twice and checks both the language cells and the ledger.
+The setup/offset ledger notes retain the reviewer's originally empty cells; the owner decision
+stays in this record and the language-cell notes. Both committed TSVs match the import byte for
+byte, so replaying the original review produces no text-only changes.

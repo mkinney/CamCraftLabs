@@ -13,7 +13,8 @@ DATA = HERE.parent.parent / 'data' / 'glossary'
 
 def read(path):
     with path.open(encoding='utf-8') as stream:
-        return list(csv.DictReader((line for line in stream if not line.startswith('#')), delimiter='\t'))
+        return list(csv.DictReader((line for line in stream if not line.startswith('#')),
+                                   delimiter='\t', quoting=csv.QUOTE_NONE))
 
 
 class NativeReviewImport(unittest.TestCase):
@@ -33,6 +34,8 @@ class NativeReviewImport(unittest.TestCase):
             for _ in range(2):
                 subprocess.run([sys.executable, '-I', str(HERE / 'native_review_fill.py'),
                                 str(sheet), 'ro', '2026-12-17', str(root)], check=True, capture_output=True)
+                for name in ('ro.tsv', 'ro-review.tsv'):
+                    self.assertEqual((root / name).read_bytes(), (DATA / name).read_bytes(), name)
                 cells = {r['term']: r for r in read(root / 'ro.tsv')}
                 ledger = {r['term']: r for r in read(root / 'ro-review.tsv')}
                 for term, translation in [('setup', 'amplasare'), ('offset', 'compensa')]:
