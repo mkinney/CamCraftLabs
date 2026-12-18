@@ -1,8 +1,9 @@
 //! The glue to SolidCraft's plugin contract (wit/plugin.wit, world `machinability`): the
 //! entries `rate`, `show`, `show-all`, `settings`, `changed`, `log-save`, the Apply fix entries
 //! `fix`, `fix-row`, `fix-like`, `fix-all` (CamCraftLabs#264, #309), `fix-finding` and
-//! `fix-<action>` (CamCraftLabs#312), `set-intent`, `intent` (#395) and `intent-edit` (#396),
-//! and the panel's declarations; wasm only, all it calls is tested natively. In `component/`:
+//! `fix-<action>` (CamCraftLabs#312), `set-intent`, `intent` (#395), `intent-edit` (#396) and
+//! `tap-confirm` (`tapped.rs`, #616), and the panel's declarations; wasm only, all it calls is
+//! tested natively. In `component/`:
 //! the panel (`panel.rs`), the fixes (`apply.rs`, `apply_more.rs`), list and log clicks
 //! (`clicks.rs`), the requirement (`requirement.rs`, #398), the machining intent (`intent.rs`,
 //! #395, #396), memory (`limits.rs`), the note after an update (`update.rs`, #462).
@@ -240,6 +241,7 @@ fn rate_run(params: &Value, updated: bool) -> Result<(Value, String), PluginErro
     drop(text);
     let report = std::mem::take(&mut rated.report);
     let now = token()?;
+    tapped::keep(&now, &rated.analysis)?; // what Confirm threads confirms (#616)
     let mut saved = Saved {
         model: rated.model,
         view: Default::default(),
@@ -329,6 +331,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             "set-intent" => intent::set(&p).map_err(FixFailed::from),
             "intent" => intent::get().map_err(FixFailed::from),
             crate::intent::EDIT_ENTRY => intent::edit().map_err(FixFailed::from),
+            crate::tapped::ENTRY => tapped::confirm(&p).map_err(FixFailed::from),
             "fix" => fix(&p, FixFrom::Params),
             "fix-row" => fix(&p, FixFrom::Row { like: false }),
             "fix-like" => fix(&p, FixFrom::Row { like: true }),
@@ -377,6 +380,7 @@ mod intent;
 mod limits;
 mod panel;
 mod requirement;
+mod tapped;
 mod update;
 use apply::{FixFailed, FixFrom, fix};
 use limits::{memory, usage};

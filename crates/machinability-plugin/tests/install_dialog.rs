@@ -144,7 +144,8 @@ fn the_panel_only_entries_say_so() {
             "fix-larger-drill",
             "fix-grow-radius",
             "fix-chamfer-edge",
-            "fix-widen-slot"
+            "fix-widen-slot",
+            "tap-confirm"
         ]
     );
 }
@@ -161,10 +162,22 @@ fn the_panel_buttons_read_as_their_entries() {
     }
     let top: Vec<&str> = TOP_BUTTONS.iter().map(|(e, _)| *e).collect();
     // CamCraftLabs#396: **Edit intent** opens the design's machining intent. CamCraftLabs#574:
-    // **Export report** writes the shop report.
+    // **Export report** writes the shop report. CamCraftLabs#616: **Confirm threads** keeps the
+    // rating's tap drill proposals in the design.
     assert_eq!(
         top,
-        ["rate", "fix-all", "report-save", "settings", "intent-edit"]
+        [
+            "rate",
+            "fix-all",
+            "report-save",
+            "settings",
+            "tap-confirm",
+            "intent-edit"
+        ]
+    );
+    assert_eq!(
+        entry_text("tap-confirm").map(|(t, _)| t),
+        Some("Confirm threads")
     );
     assert_eq!(TOP_BUTTONS[0].1, "Rate again");
     // CamCraftLabs#312: one button per hole or radius action, `fix-<id>`, named as the action.
