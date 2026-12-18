@@ -33,7 +33,7 @@ DROP_KEY = {
     'cmd.diagnostics_profile': 'performance profile', 'prefs.structure.profile': 'settings profile',
     'ui.cell_grid.cut': 'cell grid', 'ui.cut': 'clipboard cut', 'prefs.axis': '3D mouse axis', 'ui.comb_teeth': 'curvature comb',
     'import_options.kicad_solid': 'board import option', 'navbar.home': 'home view', 'navbar.projection': 'camera projection',
-    'navbar.projection_heading': 'camera projection', 'ui.tab_view': 'the View ribbon tab',
+    'navbar.projection_heading': 'camera projection', 'ui.tab_view': 'the View ribbon tab', 'VIEW': 'the View ribbon tab',
     'forms.prototype.view': 'forms view mode', 'appearance.roughness': 'render material roughness, not Ra',
     'report.type_feature': 'a feature request', 'solid': 'solid (filled) style', 'ui.solid': 'solid (filled) style',
 }

@@ -18,7 +18,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	no	Flens	SolidCraft assets/locales/nb.json@cd69142937 cmd.sheet_flange	app UI string	CAD sense; not shop-reviewed
 66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	no	Avrunding	SolidCraft assets/locales/nb.json@cd69142937 ui.fillet	app UI string	CAD sense; not shop-reviewed
 84	frame member	one structural profile in a weldment frame	no	Rammeelement	SolidCraft assets/locales/nb.json@cd69142937 cmd.frame_member	app UI string	CAD sense; not shop-reviewed
-86	view	one projection of the part on a drawing	no	VISNING	SolidCraft assets/locales/nb.json@cd69142937 VIEW	app UI string	CAD sense; not shop-reviewed
 88	sketch	2D drawing on a plane that features are built from	no	Skisse	SolidCraft assets/locales/nb.json@cd69142937 prefs.structure.sketch	app UI string	CAD sense; not shop-reviewed
 89	axis	straight reference line, or a machine axis	no	Akse	SolidCraft assets/locales/nb.json@cd69142937 ui.axis	app UI string	CAD sense; not shop-reviewed
 93	profile	outline of a part or the operation that cuts along that outline	no	Profil	SolidCraft assets/locales/nb.json@cd69142937 ui.profile	app UI string	CAD sense; not shop-reviewed

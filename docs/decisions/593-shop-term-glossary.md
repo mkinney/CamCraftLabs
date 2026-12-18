@@ -167,7 +167,7 @@ rows go into `<lang>-solidcraft.tsv` with confidence `app UI string` and the not
 shop-reviewed`: the word the app shows, in the CAD sense, which no shop has checked. For zh-CN the
 reviewed file stays as it was and only the 33 terms it lacks are added. Book rows come first: where
 the language has book rows, the note says `same as book` or `differs from book: ...` (es 36 / 32,
-fr 46 / 18, ro 26 / 8, sv 22 / 7, nl 13 / 9). Result: 2,893 rows, 8 (eu) to 119 per language.
+fr 46 / 18, ro 26 / 7, sv 21 / 7, nl 13 / 9). Result: 2,881 rows, 8 (eu) to 119 per language.
 SolidCraft is MIT OR Apache-2.0; the provenance line of each file names the commit and the licence,
 and the README carries the attribution line. Only the native word and the message id are recorded.
 
@@ -182,7 +182,7 @@ they get their own confidence value below every book or termbase row rather than
   the catalogs by the script instead, so each row can be checked in one lookup.
 - *Messages in another sense*, read where SolidCraft uses the key (listed in the script): all
   `render.*`, camera and 3D-mouse messages (render *draft*, *rough*, *mirror*, *job*, ...), weld
-  types (*fillet* weld, *edge* weld), clipboard *cut*, view *fit*, *home* and *projection*, assembly
+  types (*fillet* weld, *edge* weld), clipboard *cut*, view *fit*, *home* and *projection*, the *View* ribbon tab, assembly
   *insert*, *flush* and *parallel* constraints, sheet-metal *tab*, plastic *rest*, title-block and
   render *finish*, sweep *path*, render material *roughness*, a *feature* request, and others. Terms with no message in the glossary sense get no row.
 - *Messages still in English* in a catalog (for example fr 24, id 43): no row; the private review

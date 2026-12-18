@@ -24,7 +24,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	cs	Zaoblení	SolidCraft assets/locales/cs.json@cd69142937 ui.fillet	app UI string	CAD sense; not shop-reviewed
 68	datum	reference feature or point that dimensions are measured from	cs	Základna	SolidCraft assets/locales/cs.json@cd69142937 Datum	app UI string	CAD sense; not shop-reviewed
 84	frame member	one structural profile in a weldment frame	cs	Prvek rámu	SolidCraft assets/locales/cs.json@cd69142937 cmd.frame_member	app UI string	CAD sense; not shop-reviewed
-86	view	one projection of the part on a drawing	cs	Pohled	SolidCraft assets/locales/cs.json@cd69142937 ui.drawing_panel.view	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Zobrazit
+86	view	one projection of the part on a drawing	cs	Zobrazit	SolidCraft assets/locales/cs.json@cd69142937 View	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Pohled
 88	sketch	2D drawing on a plane that features are built from	cs	Náčrt	SolidCraft assets/locales/cs.json@cd69142937 Sketch	app UI string	CAD sense; not shop-reviewed
 89	axis	straight reference line, or a machine axis	cs	Osa	SolidCraft assets/locales/cs.json@cd69142937 cmd.construct.axis	app UI string	CAD sense; not shop-reviewed
 93	profile	outline of a part or the operation that cuts along that outline	cs	Profil	SolidCraft assets/locales/cs.json@cd69142937 ui.profile	app UI string	CAD sense; not shop-reviewed

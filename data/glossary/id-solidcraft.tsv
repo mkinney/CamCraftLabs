@@ -11,7 +11,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	id	Diameter lubang	SolidCraft assets/locales/id.json@cd69142937 parts.dimension.bore	app UI string	CAD sense; not shop-reviewed
 58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	id	Flens	SolidCraft assets/locales/id.json@cd69142937 cmd.sheet_flange	app UI string	CAD sense; not shop-reviewed
 84	frame member	one structural profile in a weldment frame	id	Batang Rangka	SolidCraft assets/locales/id.json@cd69142937 cmd.frame_member	app UI string	CAD sense; not shop-reviewed
-86	view	one projection of the part on a drawing	id	TAMPILAN	SolidCraft assets/locales/id.json@cd69142937 VIEW	app UI string	CAD sense; not shop-reviewed
 88	sketch	2D drawing on a plane that features are built from	id	Sketsa	SolidCraft assets/locales/id.json@cd69142937 prefs.structure.sketch	app UI string	CAD sense; not shop-reviewed
 89	axis	straight reference line, or a machine axis	id	Sumbu	SolidCraft assets/locales/id.json@cd69142937 ui.axis	app UI string	CAD sense; not shop-reviewed
 93	profile	outline of a part or the operation that cuts along that outline	id	Profil	SolidCraft assets/locales/id.json@cd69142937 ui.profile	app UI string	CAD sense; not shop-reviewed
