@@ -4,6 +4,7 @@
 //! left out: the check reads the wall of the hole and its neighbours only.
 use super::*;
 use crate::brep::Edge;
+use crate::geom::{cross, len, unit};
 use crate::rules::rules;
 use std::f64::consts::{PI, TAU};
 
@@ -111,13 +112,16 @@ fn flat(id: usize, n: V, centre: V, rim: &[V], out: f64) -> Face {
 }
 
 fn run(faces: Vec<Face>, edges: Vec<Edge>) -> Vec<Hit> {
-    let brep = Brep {
+    check_part(&Brep {
         volume: 1.0,
         faces,
         edges,
-    };
+    })
+}
+
+fn check_part(brep: &Brep) -> Vec<Hit> {
     let r = rules().unwrap_or_else(|e| panic!("{e}"));
-    check(&r, &brep, &Mesh::from_brep(&brep))
+    check(&r, brep, &Mesh::from_brep(brep))
 }
 
 fn measured(h: &Hit) -> &str {
@@ -230,114 +234,6 @@ fn holes_that_cross_off_centre_are_the_bad_case() {
     assert!(h[0].finding.why.text.contains("Bad case"));
 }
 
-/// A D6 hole, 20 deep, with its axis `inside` mm inside the wall (the plane x = 0, material at
-/// x < 0) of a pocket `deep` mm deep from the top.
-fn hole_at_pocket_wall(inside: f64, deep: f64) -> Vec<Hit> {
-    hole_with_cut(inside, deep, Cut::Pocket)
-}
-
-#[derive(Clone, Copy, PartialEq)]
-enum Cut {
-    /// A pocket on one side.
-    Pocket,
-    /// A pocket on each side, the hole in the web between them.
-    Web,
-    /// A slit along X, narrower than the hole, that opens the same two sides.
-    Slit,
-}
-
-fn hole_with_cut(inside: f64, deep: f64, cut: Cut) -> Vec<Hit> {
-    let (r, top) = (3.0, 20.0);
-    let g = Bore::z(-inside, 0.0, r);
-    let floor = top - deep;
-    let mut wall = g.wall(0);
-    band(&mut wall, &g.line(|_| 0.0), &g.line(|_| floor));
-    // The arc that stays above the pocket floor: from angle `open` round to TAU - open.
-    let open = (inside / r).acos();
-    let arc = |t: f64, from: f64, to: f64| -> Vec<V> {
-        (0..=N)
-            .map(|i| g.at(from + (to - from) * i as f64 / N as f64, t))
-            .collect()
-    };
-    let parts = if cut != Cut::Pocket {
-        vec![(open, PI - open), (PI + open, TAU - open)]
-    } else {
-        vec![(open, TAU - open)]
-    };
-    for (from, to) in parts {
-        band(&mut wall, &arc(floor, from, to), &arc(top, from, to));
-    }
-    let mut faces = vec![wall];
-    let mut edges = Vec::new();
-    let mut add_wall = |angle: f64, out: f64| {
-        let id = faces.len();
-        for (sign, id) in [(1.0, id), (-1.0, id + 1)] {
-            let (p, q) = (g.at(sign * angle, floor), g.at(sign * angle, top));
-            let (n, to) = if cut == Cut::Slit {
-                ([0.0, -sign, 0.0], [out * 12.0, 0.0, 0.0])
-            } else {
-                ([out, 0.0, 0.0], [0.0, sign * 12.0, 0.0])
-            };
-            let mut f = face(id, "plane", n);
-            f.origin = Some(p);
-            let far = |v: V| add(v, to);
-            band(&mut f, &[p, q], &[far(p), far(q)]);
-            faces.push(f);
-            edges.push(edge([0, id], &[p, q]));
-        }
-    };
-    add_wall(open, 1.0);
-    if cut != Cut::Pocket {
-        add_wall(PI - open, -1.0);
-    }
-    run(faces, edges)
-}
-
-#[test]
-fn a_hole_with_its_axis_on_a_pocket_wall_is_the_bad_case() {
-    // A shallow pocket, and deep ones that leave a whole ring at the bottom only, down to a ring
-    // 0.05 mm high.
-    for deep in [5.0, 12.0, 18.0, 19.5, 19.6, 19.95] {
-        let h = hole_at_pocket_wall(0.0, deep);
-        assert_eq!(h.len(), 1, "pocket {deep}: {h:?}");
-        let f = &h[0].finding;
-        assert!(
-            f.what
-                .ends_with("D6.00 hole breaks through its side at faces 1, 2"),
-            "{}",
-            f.what
-        );
-        assert_eq!(measured(&h[0]), POINT_IN_OPEN, "pocket {deep}");
-    }
-}
-
-#[test]
-fn a_hole_that_only_nicks_a_pocket_wall_keeps_its_point_in_solid_material() {
-    let h = hole_at_pocket_wall(2.0, 12.0);
-    assert_eq!(h.len(), 1, "{h:?}");
-    assert_eq!(measured(&h[0]), POINT_IN_SOLID);
-    assert!(!h[0].finding.why.text.contains("Bad case"));
-}
-
-#[test]
-fn a_scallop_with_no_whole_ring_is_not_a_hole() {
-    // The pocket goes all the way down: a half round in a wall, as a corner relief is.
-    assert!(hole_at_pocket_wall(0.0, 20.0).is_empty());
-}
-
-#[test]
-fn a_slit_or_keyway_across_the_hole_is_cut_after_it() {
-    assert!(hole_with_cut(2.0, 12.0, Cut::Slit).is_empty());
-}
-
-#[test]
-fn a_hole_in_the_web_between_two_pockets_is_open_on_both_sides() {
-    let h = hole_with_cut(2.0, 12.0, Cut::Web);
-    assert_eq!(h.len(), 1, "{h:?}");
-    assert!(h[0].finding.what.contains("breaks through its side"));
-    assert_eq!(measured(&h[0]), POINT_IN_SOLID);
-}
-
 /// D6 through hole, 20 deep, with a coaxial D10 counterbore 8 deep: no finding. With
 /// `countersink`, a cone to D10 in place of the counterbore.
 fn stepped(countersink: bool) -> Vec<Hit> {
@@ -391,3 +287,6 @@ fn a_hole_in_the_crown_of_a_ball_starts_on_a_curved_face() {
     assert_eq!(ball_with_hole(10.0, 2.5).len(), 1);
     assert!(ball_with_hole(500.0, 2.5).is_empty());
 }
+
+#[path = "hole_side_tests.rs"]
+mod side;

@@ -1,9 +1,11 @@
 //! Hole checks: depth to diameter, common drill sizes, flat bottoms, slanted starts.
 //! Provenance: twist drill practice (Machinery's Handbook, named in rules.json); the hole finder is our own.
 
-use crate::brep::Brep;
+use crate::brep::{Brep, Face};
 use crate::cyl::{self, CylGroup};
 use crate::geom::{Mesh, dot, len, scale, sub};
+use crate::hole_cross;
+use crate::hole_side;
 use crate::rules::{Hit, HitSpec, Rules, THROUGH_HOLE, hit, hit_with, p3};
 use crate::settings::Settings;
 use crate::tapdrills;
@@ -107,9 +109,23 @@ pub fn is_through(brep: &Brep, g: &CylGroup) -> bool {
     end.iter().all(|&(opens, closes)| opens && !closes)
 }
 
+/// The walls that open the side of a drilled hole: MACH-HOLE-CROSS reports them, so they are not a
+/// slanted end too (CamCraftLabs#636).
+fn side_faces(brep: &Brep, g: &CylGroup) -> Vec<usize> {
+    if 2.0 * g.radius > hole_cross::MAX_DRILL {
+        return Vec::new();
+    }
+    let next: Vec<&Face> = hole_side::neighbours(brep, &g.faces)
+        .into_iter()
+        .filter_map(|f| brep.faces.get(f))
+        .collect();
+    hole_side::side(brep, g, &next).map_or_else(Vec::new, |(faces, _)| faces)
+}
+
 fn ends(brep: &Brep, g: &CylGroup) -> Ends {
     let mut out = Ends::default();
     let disc = std::f64::consts::PI * g.radius * g.radius;
+    let side = side_faces(brep, g);
     for e in &brep.edges {
         let [a, b] = match e.faces.as_slice() {
             [a, b] => [*a, *b],
@@ -132,7 +148,9 @@ fn ends(brep: &Brep, g: &CylGroup) -> Ends {
                     out.bottom = Some(other);
                 }
             }
-            "plane" if along > 0.05 => out.slanted = Some((other, along.acos().to_degrees())),
+            "plane" if along > 0.05 && !side.contains(&other) => {
+                out.slanted = Some((other, along.acos().to_degrees()))
+            }
             "cone" if f.axis.is_some_and(|x| dot(x, g.axis).abs() > 0.9999) => {
                 let only_hole = brep
                     .edges

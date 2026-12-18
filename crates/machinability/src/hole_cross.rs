@@ -5,13 +5,13 @@
 
 use crate::brep::{Brep, Face};
 use crate::cyl::{self, CylGroup};
-use crate::geom::{Mesh, V, add, cross, dot, len, scale, sub, unit};
+use crate::geom::{Mesh, V, add, dot, scale, sub};
+use crate::hole_side::{depths, frame, neighbours, off_axis, parallel, rim, side};
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
-use std::collections::BTreeSet;
 
 const RULE: &str = "MACH-HOLE-CROSS";
 /// A wider hole is bored or milled, not drilled (the widest common drill of holes.rs), mm.
-const MAX_DRILL: f64 = 32.0;
+pub const MAX_DRILL: f64 = 32.0;
 /// An end is curved when its rim rises and falls by more than this many diameters. A flatter one
 /// (a small hole in a large round) is as good as square to the drill.
 const CURVED: f64 = 0.01;
@@ -52,13 +52,14 @@ pub fn check(rules: &Rules, brep: &Brep, mesh: &Mesh) -> Vec<Hit> {
             continue;
         }
         let of_hole = |f: &usize| holes.iter().any(|h| h.faces.contains(f));
-        let own: Vec<&Face> = next
+        let mut own: Vec<&Face> = next
             .iter()
             .filter(|f| !of_hole(f))
             .filter_map(|f| brep.faces.get(*f))
             .collect();
         if let Some((faces, edge)) = side(brep, g, &own) {
             out.push(pocket(rules, mesh, g, &faces, &edge));
+            own.retain(|f| !faces.contains(&f.id));
         }
         let ends = curved_ends(brep, g, &own);
         if !ends.is_empty() {
@@ -68,97 +69,9 @@ pub fn check(rules: &Rules, brep: &Brep, mesh: &Mesh) -> Vec<Hit> {
     out
 }
 
-/// The faces that share an edge with `faces`, each once, in order.
-fn neighbours(brep: &Brep, faces: &[usize]) -> BTreeSet<usize> {
-    brep.edges
-        .iter()
-        .filter(|e| e.faces.iter().any(|f| faces.contains(f)))
-        .flat_map(|e| e.faces.iter().copied())
-        .filter(|f| !faces.contains(f))
-        .collect()
-}
-
-/// The points where two sets of faces meet: the mesh points that both have, and the points that
-/// the reader gives for their edges.
-fn rim(brep: &Brep, a: &[usize], b: &[usize]) -> Vec<V> {
-    let key = |p: &V| p.map(|c| (c * 1e4).round() as i64);
-    let points = |ids: &[usize]| -> Vec<V> {
-        ids.iter()
-            .filter_map(|f| brep.faces.get(*f))
-            .flat_map(|f| f.vertices.iter().copied())
-            .collect()
-    };
-    let of_a: BTreeSet<[i64; 3]> = points(a).iter().map(key).collect();
-    let mut out: Vec<V> = points(b)
-        .into_iter()
-        .filter(|p| of_a.contains(&key(p)))
-        .collect();
-    for e in &brep.edges {
-        let (in_a, in_b) = (
-            e.faces.iter().any(|f| a.contains(f)),
-            e.faces.iter().any(|f| b.contains(f)),
-        );
-        if in_a && in_b {
-            out.extend([e.a, e.mid, e.b]);
-        }
-    }
-    out
-}
-
-/// Distance of a point from the axis of `g`.
-fn off_axis(g: &CylGroup, p: V) -> f64 {
-    let d = sub(p, g.centre);
-    len(sub(d, scale(g.axis, dot(d, g.axis))))
-}
-
 /// The same axis line: a stepped hole or a counterbore.
 fn coaxial(a: &CylGroup, b: &CylGroup) -> bool {
     dot(a.axis, b.axis).abs() > 0.9999 && off_axis(a, b.centre) < 1e-2
-}
-
-/// The least and the greatest depth of a rim along the axis, from the middle of the hole.
-fn depths(g: &CylGroup, rim: &[V]) -> (f64, f64) {
-    rim.iter()
-        .map(|p| dot(sub(*p, g.centre), g.axis))
-        .fold((f64::MAX, f64::MIN), |(lo, hi), t| (lo.min(t), hi.max(t)))
-}
-
-/// The faces that open the side of the hole, and their edges with it: a pocket wall, the round
-/// corner or the round side beside it. A flat inside a D-shaped bore does not reach past the bore
-/// and opens nothing. A slot that the hole is wider than (two walls that face each other) is a
-/// keyway or a slit: it is cut after the hole, so the drill never meets it. Two pockets with the
-/// hole in the web between them have walls that face away from each other, and do open it.
-fn side(brep: &Brep, g: &CylGroup, next: &[&Face]) -> Option<(Vec<usize>, Vec<V>)> {
-    let along: Vec<&Face> = next
-        .iter()
-        .copied()
-        .filter(|f| match f.kind.as_str() {
-            "plane" => dot(f.normal, g.axis).abs() < 0.05,
-            "cylinder" => parallel(g, f) && !f.origin.is_some_and(|o| off_axis(g, o) < 1e-2),
-            _ => false,
-        })
-        .filter(|f| {
-            f.vertices
-                .iter()
-                .any(|v| off_axis(g, *v) > 1.01 * g.radius + 1e-3)
-        })
-        .collect();
-    let walls = || along.iter().filter(|f| f.kind == "plane");
-    if walls().any(|a| walls().any(|b| face_each_other(a, b))) {
-        return None;
-    }
-    let faces: Vec<usize> = along.iter().map(|f| f.id).collect();
-    let edge = rim(brep, &g.faces, &faces);
-    let (lo, hi) = depths(g, &edge);
-    (lo < hi).then_some((faces, edge))
-}
-
-/// True for two parallel flat walls with the open space between them.
-fn face_each_other(a: &Face, b: &Face) -> bool {
-    let (Some(p), Some(q)) = (a.vertices.first(), b.vertices.first()) else {
-        return false;
-    };
-    dot(a.normal, b.normal) < -0.99 && dot(a.normal, sub(*q, *p)) > 0.0
 }
 
 /// The curved faces that the hole starts or ends on, also behind a countersink.
@@ -203,10 +116,6 @@ fn is_curved_end(g: &CylGroup, f: &Face, rim: &[V], d: f64) -> bool {
     })
 }
 
-fn parallel(g: &CylGroup, f: &Face) -> bool {
-    f.axis.is_some_and(|a| dot(unit(a), g.axis).abs() > 0.9999)
-}
-
 /// True when every point of the face lies outside the rim and below it, and the round through
 /// the rim and such a point stands more than `CURVED` diameters high inside the hole.
 fn falls_away(g: &CylGroup, f: &Face, rim: &[V], d: f64) -> bool {
@@ -232,13 +141,7 @@ fn falls_away(g: &CylGroup, f: &Face, rim: &[V], d: f64) -> bool {
 /// True when ray `k` from the axis at depth `t` (from the middle of the hole) finds the wall of
 /// the hole. With `inner`, a face nearer than the wall (the flat of a D-shaped bore) counts too.
 fn finds_wall(mesh: &Mesh, g: &CylGroup, t: f64, k: usize, inner: bool) -> bool {
-    let side = if g.axis[2].abs() < 0.9 {
-        [0.0, 0.0, 1.0]
-    } else {
-        [1.0, 0.0, 0.0]
-    };
-    let u = unit(cross(g.axis, side));
-    let v = cross(g.axis, u);
+    let (u, v) = frame(g);
     let a = FIRST + std::f64::consts::TAU * k as f64 / RAYS as f64;
     let d = add(scale(u, a.cos()), scale(v, a.sin()));
     let Some((far, tri)) = mesh.hit(add(g.centre, scale(g.axis, t)), d) else {
