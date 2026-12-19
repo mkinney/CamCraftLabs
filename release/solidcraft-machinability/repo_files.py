@@ -57,6 +57,14 @@ EXTRAS = {
         "docs/images/08-thin-wall-marked-on-model.png",
         "docs/images/09-clean-part-no-problems.png",
     },
+    # CamCraftLabs#742: the headless pictures of the sample plate, and the issue forms.
+    "make-parametric": {
+        workshop.COVER,
+        *workshop.GALLERY["make-parametric"],
+        ".github/ISSUE_TEMPLATE/bug.yml",
+        ".github/ISSUE_TEMPLATE/config.yml",
+        ".github/ISSUE_TEMPLATE/idea.yml",
+    },
 }
 # What a plugin repository may hold: the core plus the templates' extras. A
 # repository gets only its own template's files: refresh() removes the rest.

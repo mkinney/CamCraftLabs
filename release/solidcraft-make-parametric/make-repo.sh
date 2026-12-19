@@ -1,10 +1,10 @@
 #!/bin/sh
 # Writes the contents of the public Make Parametric plugin repository
 # (CamCraftLabs#742) into an empty folder: the files under repo/ (release
-# workflow, tool install script, source.toml, README.md, CHANGELOG.md) and this
+# workflow, issue forms, tool install script, source.toml, README.md and its
+# pictures, CHANGELOG.md) and this
 # repository's LICENSE (Apache-2.0). Nothing else: no plugin code, no test
 # designs, no secrets. The same as release/solidcraft-moldability/make-repo.sh.
-# The owner chooses the repository; until then nothing is published.
 # Original script.
 #
 #   sh release/solidcraft-make-parametric/make-repo.sh <empty folder>

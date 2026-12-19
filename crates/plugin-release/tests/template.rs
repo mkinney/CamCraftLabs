@@ -1,16 +1,17 @@
 //! The public plugin repositories' files (release/solidcraft-machinability,
-//! CamCraftLabs#222, and release/solidcraft-moldability, CamCraftLabs#371):
+//! CamCraftLabs#222, release/solidcraft-moldability, CamCraftLabs#371, and
+//! release/solidcraft-make-parametric, CamCraftLabs#742):
 //! one repository name and plugin id everywhere, the release workflow keeps
 //! its gates (plugin test before publishing, version from the tag, the
 //! published release checked), and the repository holds only what the owner
-//! allowed. Each test runs on both. Original tests.
+//! allowed. Each test runs on all of them. Original tests.
 
 use std::cell::Cell;
 use std::fs;
 use std::path::{Path, PathBuf};
 
 /// Each plugin: its release folder, its repository and its id.
-const PLUGINS: [(&str, &str, &str); 2] = [
+const PLUGINS: [(&str, &str, &str); 3] = [
     (
         "solidcraft-machinability",
         "mkinney/solidcraft-machinability",
@@ -20,6 +21,11 @@ const PLUGINS: [(&str, &str, &str); 2] = [
         "solidcraft-moldability",
         "mkinney/solidcraft-moldability",
         "moldability",
+    ),
+    (
+        "solidcraft-make-parametric",
+        "mkinney/solidcraft-make-parametric",
+        "make-parametric",
     ),
 ];
 
@@ -104,6 +110,17 @@ fn the_repository_holds_only_the_release_files() {
                 "docs/images/workshop-05-rated-score-and-findings.png",
                 "docs/images/workshop-07-apply-fix-result.png",
                 "docs/images/workshop-08-clean-part-no-problems.png",
+            ]);
+        }
+        // Make Parametric: the issue forms, the cover and the two headless pictures (#742).
+        if id == "make-parametric" {
+            expected.extend_from_slice(&[
+                ".github/ISSUE_TEMPLATE/bug.yml",
+                ".github/ISSUE_TEMPLATE/config.yml",
+                ".github/ISSUE_TEMPLATE/idea.yml",
+                "docs/cover.png",
+                "docs/images/01-plate-as-drawn.png",
+                "docs/images/02-plate-after-the-change.png",
             ]);
         }
         // CamCraftLabs#431: the moldability README's screenshots, all or none
@@ -268,7 +285,7 @@ fn workflow_tests_before_it_publishes() {
 #[test]
 fn the_tools_are_pinned_with_their_digests() {
     each(|_, _| tools_are_pinned_with_their_digests());
-    // Both releases are tested with the same SolidCraft and wasm-tools.
+    // These two are tested with the same SolidCraft and wasm-tools; make-parametric needs a newer one.
     let pins = |dir: &str| -> Vec<String> {
         read_root(&format!("release/{dir}/repo/ci/install-tools.sh"))
             .lines()

@@ -2,8 +2,9 @@
 # plugin package, has SolidCraft headless (solidcraft-cli 0.67.0, checked by digest) check it and
 # run its test cases (every entry has one), then installs it the way Install does and runs the
 # click-through sequences: Apply on the test plate, change the new parameters, and the plate must
-# measure like the plate drawn with those numbers. The package is an artifact only; nothing is
-# published.
+# measure like the plate drawn with those numbers. It draws the Workshop pictures headless and
+# rehearses the release on this commit (rehearse.py). The package, the pictures and the prepared
+# repository files are artifacts only; nothing is published.
 name: make-parametric-plugin
 on:
   pull_request:
@@ -16,6 +17,9 @@ on:
       - "crates/machinability-plugin/wit/**"
       - "crates/plugin-panel/**"
       - "data/machinability/counterbores.json"
+      - "crates/plugin-release/**"
+      - "release/solidcraft-machinability/*.py"
+      - "release/solidcraft-make-parametric/**"
   push:
     branches: [main]
     paths:
@@ -27,12 +31,15 @@ on:
       - "crates/machinability-plugin/wit/**"
       - "crates/plugin-panel/**"
       - "data/machinability/counterbores.json"
+      - "crates/plugin-release/**"
+      - "release/solidcraft-machinability/*.py"
+      - "release/solidcraft-make-parametric/**"
 permissions:
   contents: read
 jobs:
   plugin:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       PKG: target/make-parametric-plugin/make-parametric
     steps:
@@ -52,9 +59,9 @@ jobs:
       - name: Sequence runner tests
         run: python3 -I -m unittest discover -s crates/make-parametric-plugin/ci -p 'test_*.py' -v
       - name: Install wasm-tools and SolidCraft headless (checked by digest)
-        run: sh crates/make-parametric-plugin/ci/install-tools.sh "$RUNNER_TEMP/tools"
-      - name: Build the plugin package
-        run: sh crates/make-parametric-plugin/package.sh "$PKG"
+        run: sh release/solidcraft-make-parametric/repo/ci/install-tools.sh "$RUNNER_TEMP/tools"
+      - name: Build the plugin package as the release workflow does (build-package.sh)
+        run: sh release/solidcraft-make-parametric/build-package.sh "$PKG"
       - name: SolidCraft checks the package
         run: solidcraft-cli plugin check "$PKG"
       - name: The plugin's test cases through SolidCraft headless (every entry has a case)
@@ -64,6 +71,28 @@ jobs:
           python3 -I crates/make-parametric-plugin/ci/sequence_check.py
           --package "$PKG" --sequences crates/make-parametric-plugin/sequence-tests
           --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/sequences"
+      - name: Install a software Vulkan driver and the caption font (the runner has no GPU)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers libvulkan1 librsvg2-bin fonts-dejavu-core
+      - name: The Workshop pictures, drawn headless after a real Scan and Apply
+        env:
+          SOLIDCRAFT_GPU: software
+        run: >-
+          python3 -I crates/make-parametric-plugin/ci/pictures.py
+          --package "$PKG" --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/pictures"
+          --out target/make-parametric-plugin/pictures
+      - name: Rehearse the release of this commit (build, test, repository files, Workshop file; pushes nothing)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1]))["version"])' "$PKG/plugin.json")
+          cargo run --quiet --locked -p plugin-release -- notes \
+            --changelog crates/make-parametric-plugin/CHANGELOG.md --tag "v$version" > "$RUNNER_TEMP/notes.md"
+          python3 -I release/solidcraft-machinability/rehearse.py --plugin make-parametric \
+            --commit "$(git rev-parse HEAD)" --tag "v$version" --notes "$RUNNER_TEMP/notes.md" \
+            --out target/make-parametric-plugin/release-repo
+          cat target/make-parametric-plugin/release-repo/solidcraft-workshop.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -71,3 +100,5 @@ jobs:
           path: |
             target/make-parametric-plugin/make-parametric
             target/make-parametric-plugin/out
+            target/make-parametric-plugin/pictures
+            target/make-parametric-plugin/release-repo
