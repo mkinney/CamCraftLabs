@@ -17,8 +17,8 @@ pub const PANEL: &str = "moldability";
 
 /// The dialog fields, in the order SolidCraft draws them (it draws optional fields in the order
 /// of their keys, and this crate's JSON keeps keys sorted): gate, machine, material, parting,
-/// process, pull, pull_pick, pull_xyz, side_actions, texture_depth, texture_faces.
-pub const FIELDS: [&str; 11] = [
+/// process, pull, pull_pick, pull_xyz, side_actions, snap_arms, texture_depth, texture_faces.
+pub const FIELDS: [&str; 12] = [
     "process",
     "material",
     "machine",
@@ -28,6 +28,7 @@ pub const FIELDS: [&str; 11] = [
     "pull_xyz",
     "parting",
     "side_actions",
+    "snap_arms",
     "texture_depth",
     "texture_faces",
 ];
@@ -142,6 +143,9 @@ pub fn settings(params: &Value) -> Result<Settings, String> {
     }
     if let Some(t) = text(params, "side_actions") {
         s.side_actions = mold::settings::parse_side_actions(t)?;
+    }
+    if let Some(t) = text(params, "snap_arms") {
+        s.snap_arms = mold::settings::parse_snap_arms(t)?;
     }
     Ok(s)
 }
@@ -282,6 +286,11 @@ pub fn check_schema() -> Result<Value, String> {
         "side_actions".into(),
         json!({"type": "string", "title": "Side actions: the ways slides leave the part, across the pull, as +y or +y;-x (empty = none)",
                "default": "", "x-solidcraft-section": "Side actions"}),
+    );
+    props.insert(
+        "snap_arms".into(),
+        json!({"type": "string", "title": "Snap-fit arms: the faces of each straight arm, as F3,F4,F5 or F3,F4;F9,F10 (empty = none)",
+               "default": "", "x-solidcraft-section": "Snap-fit arms"}),
     );
     props.insert(
         "texture_depth".into(),

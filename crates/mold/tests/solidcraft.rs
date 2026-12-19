@@ -15,7 +15,8 @@ use std::collections::BTreeSet;
 /// CamCraftLabs#232 are made under SolidCraft 0.58.0 and stored (data/mold/solidcraft/), so
 /// the list is empty; it stays for a part whose script lands before its output, and the check
 /// below fails as soon as the output exists (the same mechanism as CamCraftLabs#33).
-const AWAITING_OUTPUT: [&str; 0] = [];
+/// `hole_edge` (CamCraftLabs#613) was written where SolidCraft headless could not run.
+const AWAITING_OUTPUT: [&str; 1] = ["hole_edge"];
 
 /// The commands the scripts may use: the SolidCraft commands of the research file, section 6.1,
 /// and the sketch commands that the machinability scripts use.

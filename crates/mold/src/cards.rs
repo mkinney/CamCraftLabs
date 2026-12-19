@@ -39,6 +39,7 @@ pub const SKETCHES: &[(&str, &str)] = &[
     sketch_file!("MOLD-CORNER"),
     sketch_file!("MOLD-DRAFT"),
     sketch_file!("MOLD-DRAFT-TEXTURE"),
+    sketch_file!("MOLD-HOLE-EDGE"),
     sketch_file!("MOLD-RIB"),
     sketch_file!("MOLD-SIDE-ACTION"),
     sketch_file!("MOLD-STRIP"),
