@@ -6,6 +6,8 @@ publishes as the release notes.
 
 ## [Unreleased]
 
+- A picked snap-fit arm is checked where it joins its wall too (MOLD-SNAP-ROOT): an arm thicker than 2/3 of the wall it stands on is costly, from 1/2 to 2/3 a note says that a sink may show, and an inside corner at its root that is sharp or under 0.38 mm gets a note. Use the **Snap-fit arms** field as before (CamCraftLabs#615).
+
 ## [0.3.0] - 2026-12-19
 
 - The dialog takes the shut-off faces of a stepped parting line (`F3,F7`, in the Parting plane section). Each is checked for its angle to the pull (MOLD-DRAFT-SHUTOFF): under 3 deg costly, from 3 to 5 deg a note (it molds but wears and flashes), and the fix designs to about 7 deg. The panel marks the face and shows its angle and limit; a marked face is no longer also reported as a draft finding (MOLD-DRAFT), but a textured one keeps its texture draft finding (MOLD-DRAFT-TEXTURE). Making the mold refuses shut-off faces, because it splits the mold at one flat plane (CamCraftLabs#623).

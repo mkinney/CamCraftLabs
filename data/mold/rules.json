@@ -376,6 +376,22 @@
         { "fix": "Taper the arm, thinner toward the hook, to spread the strain along it.", "trade_off": "A tapered arm is not measured yet; check it by hand from the chart of Ticona TDM-1, Fig. 9.01, p. 67." }
       ]
     },
+    "MOLD-SNAP-ROOT": {
+      "severity": "costly",
+      "limits": { "thickness_ratio": 0.667, "thickness_note_ratio": 0.5, "root_radius_mm": 0.38 },
+      "title": "Snap-fit arm at its wall",
+      "why": "An arm nearly as thick as the wall it stands on sinks the face behind it, and a tight inside corner at its root gathers the stress where the arm bends most.",
+      "numbers": "Arm thickness at most 1/2 to 2/3 of the wall it stands on; inside radius at the root at least 0.015 in (0.38 mm) (Bayer). The part check measures the wall beside the arm: over 2/3 of it is costly, from 1/2 to 2/3 a note. A smaller radius is a note, as MOLD-CORNER reports the same corner with its larger limit.",
+      "processes": ["injection"],
+      "source": "Bayer, Part and Mold Design: Thermoplastics, snap-fit arm thickness and root radius",
+      "source_checked": false,
+      "open": ["OPEN-SNAP-ROOT-PAGE"],
+      "pages": ["87"],
+      "suggestions": [
+        { "fix": "Make the arm 1/2 to 2/3 as thick as the wall it stands on, or less.", "trade_off": "Less holding force; the strain falls too." },
+        { "fix": "Round both inside corners at the root of the arm with a radius of at least 0.38 mm.", "trade_off": "A little more material at the root, which can sink if the radius is large." }
+      ]
+    },
     "MOLD-TEXT": {
       "severity": "note",
       "title": "Text or detail too fine",
@@ -1243,6 +1259,7 @@
     "OPEN-RESIN-SHRINK": { "section10": 0, "needs": "source", "source_checked": false, "question": "Of the engineering resins of CamCraftLabs#609, only acetal has a shrinkage from a cited page (Delrin guide p. 31). No cited page gives one for nylon 66, nylon 6, polycarbonate or TPU. For the glass-filled grades DARCOM-P 706-314 p. 6-1 gives only a share of the unfilled resin's shrinkage (about a third to a half) and that it is less along the flow than across it, so the two values along and across the flow wait for a page with numbers. mold make refuses these resins until then." },
     "OPEN-RUBBER-UNDERCUT": { "section10": 0, "needs": "source", "source_checked": false, "question": "The Minnesota Rubber and Plastics design guide (CamCraftLabs#619) says that hardness under 30 or over 80 Shore A is hard to make with deep undercuts, but gives no per cent undercut that a rubber strips off, by hardness or in general. The part check measures each undercut, reports it as a cost (RUBBER-UNDERCUT) and cites no limit, until a source gives a number." },
     "OPEN-JUNCTION-PAGES": { "section10": 0, "needs": "source", "source_checked": false, "question": "The method and the pages of CAST-JUNCTION (US Navy, Foundry Manual PDF p. 19; Campbell, Castings Practice pp. 132-133) are the ones that CamCraftLabs#646 gives. They were not read against the rule text. Until they are, the findings of the rule say that the page is not yet checked." },
+    "OPEN-SNAP-ROOT-PAGE": { "section10": 0, "needs": "source", "source_checked": false, "question": "The page and the two limits of MOLD-SNAP-ROOT (arm thickness 1/2 to 2/3 of the wall, root radius 0.015 in) were taken from CamCraftLabs#615 and not re-read when the rule was written. Read Bayer p. 87 and confirm the numbers." },
     "OPEN-GUSSET-PAGES": { "section10": 0, "needs": "source", "source_checked": false, "question": "The sources and the three limits of MOLD-GUSSET were taken from CamCraftLabs#624 and not re-read when the rule was written. Read the gusset passages of the four documents and confirm the numbers." },
     "OPEN-PA66-STRIP": { "section10": 0, "needs": "source", "source_checked": false, "question": "No page cited in CamCraftLabs#609 gives a strippable undercut for unfilled nylon 66: the Zytel/Minlon guide p. 12 gives 3 % for glass-filled nylon, and Bayer p. 34 gives 5 % for unfilled nylon 6. Until a page is found, the part check strips nothing in unfilled PA66 (every held undercut is MOLD-UNDERCUT)." },
     "OPEN-WALL-VAR-CRYSTALLINE": { "section10": 0, "needs": "source", "source_checked": false, "question": "Bayer p. 20 says that unfilled crystalline resins take less wall variation than the 25 % of low-shrink resins, but gives no number (CamCraftLabs#649). MOLD-WALL-VAR takes half, 12.5 %, as our own reading. A lead that was not read: Beaumont, Runner and Gating Design Handbook (2019 ed.), p. 391." }
