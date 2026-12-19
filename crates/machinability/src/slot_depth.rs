@@ -1,4 +1,4 @@
-//! Full-width slot screening; provenance: Bralla p. 4.69 as cited in CamCraftLabs#639,
+//! Full-width slot screening; provenance: Bralla, Design for Manufacturability Handbook, 2nd ed., p. 4.69,
 //! with our own material extension and geometry (see docs/decisions/639-slot-depth.md).
 use crate::access::Access;
 use crate::brep::Brep;

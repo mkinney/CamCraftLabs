@@ -1,6 +1,7 @@
 //! MACH-HOLE-SMALL: a drilled hole smaller than a practical drill (CamCraftLabs#637).
-//! Provenance: the guideline that small drills break easily is named in rules.json (Bralla); when
-//! it is costly and how the limit follows the smallest tool are our own choices.
+//! Provenance: small drills break easily and about 3 mm is the lower limit: Bralla, Design for
+//! Manufacturability Handbook, 2nd ed., p. 4.50; when it is costly and how the limit follows the
+//! smallest tool are our own choices.
 
 use crate::brep::Brep;
 use crate::cyl;
