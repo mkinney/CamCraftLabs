@@ -7,7 +7,7 @@
 3. **Costly in a glass-filled plastic, a note in an unfilled one.** The plastic is filled when its row in `data/mold/materials.json` has `glass_filled: true` (`pa66-gf`, `pa6-gf`) or when the setting `glass_filled` is true. The setting can only add: `false` does not turn a filled grade into an unfilled one.
 4. **The user names threaded holes by face id.** This is the setting `threaded_faces`. An id that is not the wall of a hole is an error, not ignored.
 5. **The new fields are optional.** `glass_filled` (default false) and `threaded_faces` (default empty) are new in `Settings` and in the MCP tool `check_part`; the command line has `--glass-filled` and `--threaded`. `glass_filled` is also a new optional field of a material row. Settings and rows without them read as before. The rule is for injection only: a casting check does not read the two settings.
-6. **A book rule may be unchecked while it names an open question.** `check_sources` refused each book rule with `source_checked: false`. It now accepts one whose `open` list is not empty. MOLD-HOLE-EDGE is the only such rule: it names `OPEN-HOLE-EDGE-PAGE`, and each finding shows "(page not yet checked)". An unchecked book rule with no open question still fails.
+6. **A book rule may be unchecked while it names an open question.** `check_sources` refused each book rule with `source_checked: false`. It now accepts one that names an open question with `needs` = `source` (`pages_open`). MOLD-HOLE-EDGE and CAST-JUNCTION are such rules. MOLD-HOLE-EDGE names `OPEN-HOLE-EDGE-PAGE`, and each finding shows "(page not yet checked)". An unchecked book rule with no such open question still fails.
 
 **Why.**
 
