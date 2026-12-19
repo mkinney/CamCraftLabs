@@ -1,7 +1,7 @@
 //! The test parts (data/mold/parts, from tools/mold-parts/make_parts_plain.py) give the expected
 //! findings of data/mold/expected.json: each of the ten rules fires on its part, and the clean
 //! part gives none; checked for gravity casting (the cast-* entries, CamCraftLabs#235), the
-//! parts fire each of the ten CAST-* part rules. The dedicated CamCraftLabs#627 plate extends
+//! parts fire each of the eleven CAST-* part rules. The dedicated CamCraftLabs#627 plate extends
 //! the coverage corpus with the blind-hole floor rule (provenance: our own fixture).
 
 mod common;
