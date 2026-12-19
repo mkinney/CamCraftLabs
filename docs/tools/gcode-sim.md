@@ -1,6 +1,6 @@
 # gcode-sim
 
-[All tools](../../README.md#utilities)
+[All tools](../../README.md#utilities) · [Report a problem](../nc2sc/REPORTING.md) (read it before you send any G-code)
 
 Reads a posted 3-axis milling program for a named control, removes material from a stock block with the program's tools, and shows what the program actually cuts before any metal is cut. It reports rapids that cut stock, cuts with the spindle stopped and steep feed plunges. It writes the machined part as STL and 3MF. With a model it gives the deviation: the worst over-cut and the worst material left, the program lines that cause them, pass or fail at a tolerance, and a colour map (PLY and 3MF, a colour on each vertex). Level 1 of CamCraftLabs#668; the decisions are in [docs/decisions/668-gcode-sim.md](../decisions/668-gcode-sim.md).
 
