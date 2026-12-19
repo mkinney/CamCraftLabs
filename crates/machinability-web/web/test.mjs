@@ -50,11 +50,6 @@ function summary(a) {
 // face 7 makes the CLI call part of that face unreachable (see the test
 // loft_overhang_from_the_top_differs_only_by_the_coarse_stored_mesh_of_face_7 in tests/parts.rs).
 const SIX_SIDES = new Set(["loft_overhang"]);
-// The edge segments with one face that a part has today: the mesh of spline_logo's top face has
-// triangles with a repeated corner (two points of one place, for example at 20.32, -8.29, 10 on
-// the logo curve), so three triangle sides of that face are used by one triangle only. The mesher
-// (src/mesh.rs) makes these; the count is exact, so a change there shows here.
-const MESH_TIP = { spline_logo: 3 };
 
 for (const p of PARTS) {
   test(`${p}: the page gives the same findings as the command-line tool`, async () => {
@@ -93,7 +88,7 @@ for (const p of PARTS) {
     if (planes) assert.equal(segs, r.reader.edges, `${p}: one line for each B-rep edge`);
     else assert.ok(segs >= r.reader.edges, `${p}: ${segs} segments for ${r.reader.edges} B-rep edges`);
     const single = owners.filter((ids) => ids.length !== 2).length;
-    assert.equal(single, MESH_TIP[p] ?? 0, `${p}: ${single} of ${segs} edge segments not between two faces`);
+    assert.equal(single, 0, `${p}: ${single} of ${segs} edge segments not between two faces`);
     const loose = looseEnds(edges);
     assert.deepEqual(loose.slice(0, 5), [], `${p}: ${loose.length} loose edge ends`);
   });

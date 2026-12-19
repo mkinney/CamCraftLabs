@@ -323,6 +323,25 @@ The check reads the part's outside skin, the side that the mold forms: the faces
 
 ROTO-TAPER (6-8 deg on deep ribs, joined double walls and handles, given for crosslinked PE), ROTO-THREAD (round or modified buttress threads) and ROTO-SHRINK (1.25-2.5 % on crosslinked PE) are rules of the table, not yet checked on the part. Sphere and torus faces carry no radius from the reader, so their radius is not measured. `mold make --process rotational` is refused with the reason, and so is **Make mold** in the plugin.
 
+## Molded rubber
+
+CamCraftLabs#619; the decision is in [decisions/619-rubber-molding.md](decisions/619-rubber-molding.md). A seal, grommet or lip seal in one generic rubber, judged by rubber rules and not by the rigid-plastic rules of injection.
+
+    mold check part.step --process rubber [--hardness SHORE_A] [--pull +z] [--parting H]
+
+The numbers are from the Minnesota Rubber and Plastics design guide (2011); a reviewer of the change read the pages.
+
+| Rule | Finding when | Limit |
+|---|---|---|
+| RUBBER-KNIFE-EDGE (will fail) | two faces meet in a wedge under 60 deg (our own reading), or such a wedge ends in a flat or a small round narrower than the limit | a flat of at least 0.25 mm (0.010 in; its mean width, on a straight or a round lip; a round tip is measured straight across, where it meets the sides), or it tears at demolding or deflashing (p. 2-5) |
+| RUBBER-HOLE (costly) | a round hole deeper than 2 x its diameter, or narrower than 1.27 mm | depth at most 2 x diameter, diameter at least 1.27 mm (p. 2-5) |
+| RUBBER-CORNER | a sharp edge, or a round, that runs along the pull: costly under 0.25 mm, a note up to 1.27 mm | 0.25 mm is possible, over 1.27 mm is better (p. 2-4) |
+| RUBBER-PARTING-EDGE (costly) | a round (up to 100 deg) on an edge that lies on the parting plane: a straight edge, or the edge of a round part about an axis along the pull | keep the edge square; the guide gives no radius (p. 2-4) |
+| RUBBER-UNDERCUT (costly) | a held face: its measured per cent undercut is shown | no limit is cited (OPEN-RUBBER-UNDERCUT); soft rubber stretches off the core, so it is a cost, not "will fail" (our choice: the guide warns that an extreme undercut may be impossible to take off the mold, p. 2-5) |
+| RUBBER-HARDNESS (note) | `--hardness` under 30 or over 80 Shore A, and the part has an undercut | hard with complex shapes or deep undercuts (p. 2-4) |
+
+RUBBER-INSERT (rubber over an insert at least 0.51 mm thick, p. 2-6) is a rule of the table, not yet checked on the part. No rib, boss, wall, draft or gate rule is run for rubber: the guide does not support them. A side action or a texture is refused. A hardness with any other process is refused too, as it would have no effect. `mold make --process rubber` is refused with the reason, and so is **Make mold** in the plugin.
+
 ## The page: mold render
 
 `mold render` (CamCraftLabs#237) draws the part with its findings marked, as `machinability render` does, and with `--page` writes one HTML page like machinability's:

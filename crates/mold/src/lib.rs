@@ -19,7 +19,8 @@
 //! and vent hints (CamCraftLabs#571) in `hints`, from the fill estimate of `flow`; an undercut
 //! that a side action frees (CamCraftLabs#569) in `side_action`; rotational molding of hollow
 //! parts (CamCraftLabs#618) in `rotational`, `rotational_skin`, `rotational_part` and
-//! `rotational_size`; the web beside a hole (CamCraftLabs#613) in `hole_edge`; molded lettering
+//! `rotational_size`; the web beside a hole (CamCraftLabs#613) in `hole_edge`; molded rubber
+//! (CamCraftLabs#619) in `rubber`, `rubber_knife` and `rubber_part`; molded lettering
 //! (CamCraftLabs#620, MOLD-TEXT) in `text` and `text_find`.
 
 pub mod bosses;
@@ -76,6 +77,14 @@ pub mod rotational;
 pub mod rotational_part;
 pub mod rotational_size;
 pub mod rotational_skin;
+pub mod rubber;
+mod rubber_flat;
+#[cfg(test)]
+mod rubber_flat_tests;
+mod rubber_knife;
+mod rubber_part;
+mod rubber_round;
+mod rubber_tip;
 pub mod rules;
 pub mod sample;
 pub mod score;

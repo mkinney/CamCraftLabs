@@ -163,7 +163,8 @@ fn choices_name_the_materials_that_each_process_takes() {
             "zamak-gravity",
             "gravity-sand",
             "gravity-plaster",
-            "rotational"
+            "rotational",
+            "rubber"
         ]
     );
     let roto: Vec<&str> = list[5]["materials"]
