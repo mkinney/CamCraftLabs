@@ -6,19 +6,19 @@
 # pilot/grbl-noise.toml). Nothing is installed on any host; the container is
 # removed at the end.
 #
-# usage: lane/grbl-readback.sh <camcraft-checkout> <out-dir> [<ssh-host>|-]
+# usage: lane/grbl-readback.sh <camcraft-checkout> <fresh-out-dir> [<ssh-host>|-]
 #
 # The programs are those that lane/families.toml marks `grbl_sim = true`. Host
 # `-` (the default) is the local docker; DOCKER_CONTEXT picks a docker host,
-# for example a colima VM. Writes <out-dir>/sim/<path>.resp and .blocks (the
-# simulator output), <out-dir>/grbl-readback.txt (all issues) and
-# <out-dir>/grbl-readback.md (a summary). Exits 1 when an issue is not
+# for example a colima VM. Writes <fresh-out-dir>/sim/<path>.resp and .blocks (the
+# simulator output), <fresh-out-dir>/grbl-readback.txt (all issues) and
+# <fresh-out-dir>/grbl-readback.md (a summary). Exits 1 when an issue is not
 # explained by the noise list.
 # Environment: NC_LINT (default target/release/nc-lint).
 set -eu
 
 if [ $# -lt 2 ] || [ $# -gt 3 ]; then
-  echo "usage: $0 <camcraft-checkout> <out-dir> [<ssh-host>|-]" >&2
+  echo "usage: $0 <camcraft-checkout> <fresh-out-dir> [<ssh-host>|-]" >&2
   exit 2
 fi
 mkdir -p "$2/sim"

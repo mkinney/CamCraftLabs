@@ -23,6 +23,8 @@ The host accepts only the outputs derived from its requested program list and
 the rs274 version file. Archive members must be unique regular files; links,
 unrequested paths, traversal, missing required outputs and preexisting output
 files are refused. A member is limited to 256 MiB and an archive to 1 GiB.
+Each Grbl program requires blocks plus a response or timeout marker; a timeout
+may precede creation of the response file.
 Use a fresh output directory for each run. A refused stream may leave partial
 files inside that directory; it is not a successful lane result.
 

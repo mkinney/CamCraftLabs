@@ -13,11 +13,11 @@ def extract(stream, kind, programs, destination):
         path = pathlib.PurePosixPath(program)
         if not program or path.is_absolute() or '..' in path.parts:
             raise ValueError('invalid program path')
-        suffixes = ['.canon'] if kind == 'rs274' else ['.resp', '.blocks']
+        suffixes = ['.canon'] if kind == 'rs274' else ['.blocks']
         required.update(str(path) + suffix for suffix in suffixes)
         allowed.update(str(path) + suffix for suffix in suffixes)
         if kind == 'grbl':
-            allowed.update(str(path) + suffix for suffix in ['.pos', '.timeout'])
+            allowed.update(str(path) + suffix for suffix in ['.resp', '.pos', '.timeout'])
     if kind == 'rs274':
         required.add('rs274-version.txt')
         allowed.add('rs274-version.txt')
@@ -49,6 +49,11 @@ def extract(stream, kind, programs, destination):
                 while chunk := data.read(65536):
                     output.write(chunk)
             seen.add(name)
+    if kind == 'grbl':
+        for program in programs:
+            name = str(pathlib.PurePosixPath(program))
+            if not {name + '.resp', name + '.timeout'} & seen:
+                raise ValueError('missing validator response or timeout')
     if required - seen:
         raise ValueError('missing interpreter output')
 

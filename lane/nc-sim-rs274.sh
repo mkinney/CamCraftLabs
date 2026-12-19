@@ -5,16 +5,16 @@
 # program name. Nothing is installed on the host; the container is removed at the
 # end. Same method as lane/readback.sh (CamCraftLabs#7).
 #
-# usage: lane/nc-sim-rs274.sh <camcraft-checkout> <list-file> <out-dir> [<ssh-host>|-]
+# usage: lane/nc-sim-rs274.sh <camcraft-checkout> <list-file> <fresh-out-dir> [<ssh-host>|-]
 #
 # <list-file> has one path (relative to the checkout) on each line. Writes
-# <out-dir>/canon/<path>.canon and <out-dir>/canon/rs274-version.txt.
+# <fresh-out-dir>/canon/<path>.canon and <fresh-out-dir>/canon/rs274-version.txt.
 # Tool table: T1-T1000 with diameter 0 and length 0, so that tool numbers exist
 # and the programmed path is the cutter path (as in lane/readback.sh).
 set -eu
 
 if [ $# -lt 3 ] || [ $# -gt 4 ]; then
-  echo "usage: $0 <camcraft-checkout> <list-file> <out-dir> [<ssh-host>|-]" >&2
+  echo "usage: $0 <camcraft-checkout> <list-file> <fresh-out-dir> [<ssh-host>|-]" >&2
   exit 2
 fi
 mkdir -p "$3/canon"

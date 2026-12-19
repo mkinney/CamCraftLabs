@@ -76,6 +76,27 @@ class OutputTests(unittest.TestCase):
             extractor.extract(archive(entries), 'grbl', ['parts/a.nc'], out)
             self.assertEqual(len(list((Path(out) / 'parts').iterdir())), 4)
 
+    def test_grbl_response_or_timeout_required_per_program(self):
+        for suffixes, accepted in [(['blocks', 'resp'], True),
+                                   (['blocks', 'timeout'], True),
+                                   (['blocks'], False),
+                                   (['timeout'], False)]:
+            with self.subTest(suffixes=suffixes), tempfile.TemporaryDirectory() as out:
+                entries = [(f'parts/a.nc.{suffix}', tarfile.REGTYPE)
+                           for suffix in suffixes]
+                if accepted:
+                    extractor.extract(archive(entries), 'grbl', ['parts/a.nc'], out)
+                else:
+                    with self.assertRaises(ValueError):
+                        extractor.extract(archive(entries), 'grbl', ['parts/a.nc'], out)
+
+    def test_grbl_timeout_cannot_cover_another_program(self):
+        with tempfile.TemporaryDirectory() as out:
+            entries = [(name, tarfile.REGTYPE) for name in
+                       ['a.nc.blocks', 'a.nc.timeout', 'b.nc.blocks']]
+            with self.assertRaises(ValueError):
+                extractor.extract(archive(entries), 'grbl', ['a.nc', 'b.nc'], out)
+
     def test_setup_and_run_are_separate(self):
         for kind in ['rs274', 'grbl']:
             script = '''

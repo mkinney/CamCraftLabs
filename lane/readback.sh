@@ -5,13 +5,13 @@
 # (`nc-lint readback`, noise list pilot/rs274-noise.toml). Nothing is installed
 # on any host; the container is removed at the end.
 #
-# usage: lane/readback.sh <camcraft-checkout> <out-dir> [<ssh-host>|-]
+# usage: lane/readback.sh <camcraft-checkout> <fresh-out-dir> [<ssh-host>|-]
 #
 # The programs are those that lane/families.toml marks `readback = true`
 # (probing and 5-axis programs are left out). They are copied into the
 # container with tar, so the docker host may be this machine (`-`, the
-# default) or one reached by ssh. Writes <out-dir>/canon/<path>.canon (rs274
-# output), <out-dir>/readback.txt (all issues) and <out-dir>/readback.md (a
+# default) or one reached by ssh. Writes <fresh-out-dir>/canon/<path>.canon (rs274
+# output), <fresh-out-dir>/readback.txt (all issues) and <fresh-out-dir>/readback.md (a
 # summary). Exits 1 when an issue is not explained by the noise list.
 #
 # Tool table: T1-T30 with diameter 0 and length 0, so that tool numbers exist
@@ -20,7 +20,7 @@
 set -eu
 
 if [ $# -lt 2 ] || [ $# -gt 3 ]; then
-  echo "usage: $0 <camcraft-checkout> <out-dir> [<ssh-host>|-]" >&2
+  echo "usage: $0 <camcraft-checkout> <fresh-out-dir> [<ssh-host>|-]" >&2
   exit 2
 fi
 mkdir -p "$2/canon"
