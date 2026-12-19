@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "lane/**"
+      - "harness/postcheck-rs274/**"
       - ".github/workflows/interpreter-isolation.yml"
   workflow_dispatch:
 permissions:
@@ -16,6 +17,6 @@ jobs:
         with:
           persist-credentials: false
       - name: Archive and orchestration tests
-        run: python3 -I -m unittest discover -s lane -p 'test_interpreter.py' -v
+        run: python3 -I -m unittest discover -s lane -p 'test_*.py' -v
       - name: Both interpreter containers on a local sample
         run: sh lane/test-interpreter-container.sh

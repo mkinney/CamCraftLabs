@@ -25,6 +25,8 @@ unrequested paths, traversal, missing required outputs and preexisting output
 files are refused. A member is limited to 256 MiB and an archive to 1 GiB.
 Each Grbl program requires blocks plus a response or timeout marker; a timeout
 may precede creation of the response file.
+The postcheck harness removes blank and comment lines before passing the same
+program list to its checker, interpreter lane and comparison.
 Use a fresh output directory for each run. A refused stream may leave partial
 files inside that directory; it is not a successful lane result.
 
