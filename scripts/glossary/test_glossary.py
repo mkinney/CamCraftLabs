@@ -31,6 +31,10 @@ VENDOR_FILE = re.compile(r'^([a-zA-Z]+(?:-CN)?)-vendor\.tsv$')
 SECTION = re.compile(r'^§ \d+(\.\d+)*[;:]? ')  # a vendor row's note starts with the manual's section number
 BOOK_SOURCE = re.compile(r'^([A-Z0-9][A-Z0-9-]*) (p\. \d+|pp\. \d+-\d+|PDF p\. \d+|p\. L 165/\d+)$')
 PARTIAL = {'solidcraft': {'de', 'ko'}, 'camcraft': set()}  # partial catalogs: at most medium
+# languages whose book rows all came with the second pass; sv and ro also have older rows, not read again for this rule
+SECOND_PASS = 'hi id th he bg tr'.split()
+# languages whose book rows all came with the third pass; their older termbase rows were not read again for this rule
+THIRD_PASS = 'ar cs da el fa fi hu it ko no pl pt ru uk vi'.split()
 
 
 def rows(name):
@@ -57,6 +61,11 @@ def offered_rejects(rejected, offered):
     return [r for r in offered if r['confidence'] != APP_UI and any(
         (r['language'], r['term'], word.strip().lower()) in bad
         for word in [r['native_term']] + r['native_term'].split(' / '))]
+
+
+def denies_sense(row):
+    """The row's own note says that the word is not the wanted sense (`..., not a lead-in move`)."""
+    return row['confidence'] != APP_UI and bool(re.search(r'\bnot (a|an|the) ', row['note']))
 
 
 class GlossaryFiles(unittest.TestCase):
@@ -190,10 +199,21 @@ class GlossaryFiles(unittest.TestCase):
             self.assertIn(c['language'], BOOK_LANGS, name)
             self.assertEqual(c['rank'], rank[c['term']], name)
             m = BOOK_SOURCE.match(c['source'])
-            self.assertTrue(m and m.group(1) in ids, name)
+            self.assertTrue(m and m.group(1) in ids or WIKIDATA_SOURCE.match(c['source']), name)
             self.assertTrue(c['rejected_word'] and c['actual_sense'], name)
         offered = [r for lg in sorted({c['language'] for c in cells}) for r in termbase.language_rows(ROOT, lg)]
         self.assertEqual(offered_rejects(cells, offered), [])
+
+    def test_no_new_row_denies_the_sense_it_is_offered_for(self):
+        """A note may name a near sense; one that says `not a ...` describes a word for rejected-senses.tsv."""
+        denied = [(r['language'], r['term'], r['native_term']) for lg in SECOND_PASS + THIRD_PASS
+                  for r in termbase.language_rows(ROOT, lg)
+                  if denies_sense(r) and not (lg in THIRD_PASS and r['origin'] == 'termbase')]
+        self.assertEqual(denied, [])
+        for note in ('sense: a drilling cycle, not a lead-in move', 'label of burr, not the operation'):
+            self.assertTrue(denies_sense({'confidence': 'low', 'note': note}), note)
+        for note, conf in (('sense: clamping', 'low'), ('CAD sense; not shop-reviewed', APP_UI), ('', 'low')):
+            self.assertFalse(denies_sense({'confidence': conf, 'note': note}), note)
 
     def test_a_rejected_word_is_caught_in_any_file_with_any_note(self):
         _, cells = rows('rejected-senses.tsv')

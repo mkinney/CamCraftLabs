@@ -118,7 +118,7 @@ whether a row confirms or contradicts the termbase cell or a catalog row (`confi
 |---|---|
 | `high` | a technical dictionary entry for the shop sense, or two independent native books (or a book and a machine manual) agree |
 | `medium` | one native book or one manual uses the word in the shop sense |
-| `low` | uncertain: an old dictionary only (1908-1921), a nearby sense only (named in the note), or a doubtful scan |
+| `low` | uncertain: an old dictionary only (1908-1921), a nearby sense only (named in the note), or a doubtful scan. A word whose page shows it is **not** the wanted sense gets no row: it goes to `rejected-senses.tsv` |
 
 In `<lang>.tsv`, a cell that no termbase, catalog or book fills after the book pass reads
 `no source found`, and its note says what was searched. Do not read it as "no word exists": the
@@ -242,6 +242,12 @@ peck, spot drill). It added the reviewed first-pass book rows of id th he bg tr 
 - The bg, he, tr and th first-pass words for *spot drill* name a centre drill, and the bg, he and th
   words for *peck* mean deep-hole drilling. They are in `rejected-senses.tsv`, not in the book files,
   so `lookup` and `export` never offer them.
+- Eight more words are there for the same reason: tr *datum*, *lead-in*, *lead-out* and *stepover*
+  (words of drilling, boring and grooving cycles), he and id *helix* (the curve, not the entry move),
+  id *datum* (work zero) and hi *deburr* (the burr itself). The last was the only row of
+  `hi-wikidata.tsv`, so that file has no row now. For hi id th he bg and tr a test refuses a row whose
+  note says `not a ...`, `not an ...` or `not the ...`. Older rows of other languages still
+  carry such notes: read the note before you use the word.
 - `the book keeps the English term`: Indonesian and Thai books print the English CAM word
   (stepover, lead in, countersink, climb/conventional); the row gives what the book prints.
 - `sense: tool length offset`, `sense: revolute joint`, ...: terms that have no rank of their own
@@ -259,6 +265,9 @@ first-pass rows were read again for the high-risk senses before they came in (no
   `rejected-senses.tsv` with the sense the page gives: centre drill for *spot drill*, deep-hole or
   percussion drilling for *peck*, a counterbore for *countersink*, and so on. A test keeps the two apart.
 - A near sense that still helps a translator is `low`, and its note names the sense (`sense: burr`).
+  It may not deny the wanted sense: ar *lead-in*, cs *dwell* and *helix* and no *dwell* did, so they are
+  in `rejected-senses.tsv`. The test of the second pass also covers the 15 languages that got their
+  first book rows here, except their older termbase rows.
 - `maker's translation, reads as machine-made`: the December 2025 Haas manuals in Polish and
   Italian. Such a row is always `low`. Its rows are now in `pl-vendor.tsv` and `it-vendor.tsv` (see
   below).

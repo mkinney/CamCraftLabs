@@ -22,7 +22,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 89	axis	straight reference line, or a machine axis	cs	osa	CS-SHIGLEY p. 85	high	first pass 2026-12-19; word read in 6 documents
 99	surface	zero-thickness face geometry	cs	povrch	CS-LEINVEBER-TABULKY PDF p. 157	high	first pass 2026-12-19; word read in 11 documents
 99	surface	zero-thickness face geometry	cs	plocha	CS-HUMAR-2003 p. 131	high	first pass 2026-12-19; word read in 11 documents
-100	dwell	pause of the tool at a position (G4)	cs	prodleva	CS-LEINVEBER-TABULKY PDF p. 192	low	third pass 2026-12-19; sense: dwell in a mechanism's motion, not the G04 command
 103	stepdown	depth cut in one pass (axial depth per layer)	cs	hloubka řezu	CS-HLUCHY-2 p. 165	high	first pass 2026-12-19; sense: depth of cut (ap); word read in 7 documents
 116	component	one part or subassembly placed in an assembly	cs	součást	CS-SHIGLEY p. 50	high	first pass 2026-12-19; word read in 8 documents
 125	roughing	fast bulk removal of material, leaving some for finishing	cs	hrubování	CS-LEINVEBER-TABULKY PDF p. 777	high	first pass 2026-12-19; word read in 8 documents
@@ -37,7 +36,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 196	teeth	cutting edges of a tool, or the teeth of a gear	cs	zuby	CS-SHIGLEY p. 1157	high	first pass 2026-12-19; word read in 8 documents
 198	shaft	rotating cylindrical machine element	cs	hřídel	CS-LEINVEBER-TABULKY PDF p. 5	high	first pass 2026-12-19; word read in 5 documents
 205	groove	narrow recess cut around or into a part	cs	drážka	CS-LEINVEBER-TABULKY PDF p. 7	high	first pass 2026-12-19; word read in 7 documents
-209	helix	spiral entry path that ramps the tool down into the material	cs	šroubovice	CS-LEINVEBER-TABULKY PDF p. 11	low	first pass 2026-12-19; the curve, not the CAM entry move
 223	stock to leave	material deliberately left on for a later finishing pass	cs	přídavek	CS-LEINVEBER-TABULKY PDF p. 695	low	first pass 2026-12-19; sense: machining allowance
 231	coolant	cutting fluid or air that cools and clears chips	cs	řezná kapalina	CS-HUMAR-2003 p. 39	high	first pass 2026-12-19; word read in 7 documents
 231	coolant	cutting fluid or air that cools and clears chips	cs	chladicí kapalina	CS-KALIS-FREZOVANI p. 79	high	first pass 2026-12-19; word read in 3 documents

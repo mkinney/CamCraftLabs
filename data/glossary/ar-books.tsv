@@ -25,7 +25,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	ar	شفة	AR-PVTD-FUNDMILL p. 102	high	first pass 2026-12-19; word read in 7 documents
 65	facing	cutting a flat surface across the end or top of the work	ar	الخراطة الوجهية	AR-ADVTURN-U1 p. 2	high	first pass 2026-12-19; word read in 5 documents
 65	facing	cutting a flat surface across the end or top of the work	ar	تسوية الوجه	AR-ADVTURN-U1 p. 38	high	first pass 2026-12-19; word read in 3 documents
-71	lead-in	approach move that brings the tool onto the cut smoothly	ar	حركة الاقتراب	AR-CNCLATHE-U2-FANUC p. 157	low	third pass 2026-12-19; sense: approach move of a cycle, not a lead-in arc
 74	finishing	final cutting to size with a light cut	ar	التشطيب	AR-ADVMILL-U1-2019 p. 24	high	first pass 2026-12-19; word read in 13 documents
 74	finishing	final cutting to size with a light cut	ar	الخراطة الناعمة	AR-CNCMILL-U3-2019 p. 173	high	first pass 2026-12-19; word read in 3 documents
 80	stepover	sideways distance between neighbouring passes	ar	عرض القطع	AR-ADVMILL-U1-2019 p. 22	low	first pass 2026-12-19; sense: width of cut (radial engagement)

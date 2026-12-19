@@ -20,7 +20,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 80	stepover	sideways distance between neighbouring passes	no	kuttbredde	NO-HERO-1999 p. 244	low	first pass 2026-12-19; sense: width of cut (radial engagement)
 89	axis	straight reference line, or a machine axis	no	akse	NO-JOHANSSON-GAS-1990 p. 18	high	first pass 2026-12-19; word read in 17 documents
 99	surface	zero-thickness face geometry	no	overflate	NO-HERO-1999 p. 287	high	first pass 2026-12-19; word read in 21 documents
-100	dwell	pause of the tool at a position (G4)	no	oppholdsperiode	NO-ANSTEINSSON-1994 p. 168	low	third pass 2026-12-19; general dictionary entry dwell, not the G04 command
 103	stepdown	depth cut in one pass (axial depth per layer)	no	kuttdybde	NO-HERO-1999 p. 102	high	first pass 2026-12-19; sense: depth of cut (ap); word read in 7 documents
 103	stepdown	depth cut in one pass (axial depth per layer)	no	skjæredybde	NO-HERO-1999 p. 93	high	first pass 2026-12-19; sense: depth of cut (ap); word read in 3 documents
 116	component	one part or subassembly placed in an assembly	no	komponent	NO-ROLSTADAS-1992 p. 201	high	first pass 2026-12-19; word read in 21 documents
