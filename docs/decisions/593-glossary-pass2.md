@@ -1,3 +1,8 @@
+---
+issue: 593
+summary: "glossary second pass: book rows for hi id th he bg tr (and sv, ro) with page, the first-pass rows after a high-risk review (centre-drill and deep-hole words rejected, kept apart in `rejected-senses.tsv`), Hindi from two public PDFs (NIMI, BIS) read as page images, Wikidata labels (CC0) as `<lang>-wikidata.tsv`, always `low`; he id th book-only languages; no Romanian `keep-english` from books"
+---
+
 <!-- provenance: decision record for the second shop-term glossary pass (CamCraftLabs#593); our own text. -->
 ## CamCraftLabs#593 - Shop-term glossary, second pass: weakest languages, Wikidata, high-risk senses
 
@@ -14,9 +19,11 @@ Romanian terms. It adds:
   TERMIUM do not cover them.
 
 High-risk review of the first pass: the bg, he, tr and th words for *spot drill* name a **centre
-drill** (a different tool). They stay as `low` rows with `sense: centre drill, not a spot drill`
-and are not counted as covering spot drill. The th row for peck that means deep-hole drilling is
-`low` with its sense. Setup rows that mean clamping say `sense: clamping`. In Turkish, *havşa*
+drill** (a different tool), and the bg, he and th words for *peck* mean **deep-hole drilling**. Low
+confidence says that a word is uncertain, not that its sense is known to be wrong, and the exporter
+offers every native term. So these seven words are in `rejected-senses.tsv` (word, page and the sense
+the page gives), not in a `native_term` column, and a test fails when any row but an app UI string
+offers one for that term. Setup rows that mean clamping say `sense: clamping`. In Turkish, *havşa*
 (countersink) was found for counterbore and not used.
 
 Terms with no rank of their own (tool length offset, revolute, slider, cylindrical joint, rigid)

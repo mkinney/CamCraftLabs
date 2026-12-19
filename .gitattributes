@@ -1,6 +1,0 @@
-# Merge trains (CamCraftLabs#600): lines that two PRs add to these files are both kept by git's built-in union driver,
-# so a train can carry PRs that each add a decision-index row or a changelog entry. Applies to local git merges
-# (the train builder, `git merge origin/main` in a refresh), not to GitHub's own merge button.
-docs/decisions/README.md merge=union
-CHANGELOG.md merge=union
-**/CHANGELOG.md merge=union

@@ -7,14 +7,15 @@
 //! rating the design again.
 //! Provenance: our own layout of the machinability crate's groups and deductions.
 
-use crate::panel::{self, WIDTH, severity_id, severity_word, short_place, wrap};
+use crate::panel::{self, WIDTH, severity_id, short_place, wrap};
 use crate::report::Cell;
+use crate::text::{severity, t, tf, tn};
 use machinability::Analysis;
 use serde::{Deserialize, Serialize};
 
 /// The rule the panel's fix buttons can round (CamCraftLabs#264).
 pub const FIXABLE: &str = machinability::fix::SHARP_CORNER;
-pub use crate::clean::{CHECKS_ROW, INFO_ROW, NONE_FOUND, NOT_CHECKED, is_info_row};
+pub use crate::clean::{CHECKS_ROW, INFO_ROW, NONE_FOUND, is_info_row};
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Place {
@@ -134,7 +135,7 @@ pub fn model(a: &Analysis, ids: &[String], radius: f64) -> Model {
             .collect();
         let problem = Problem {
             id: group_id('g', &g.findings, ids),
-            severity: severity_word(&severity_id(&g.severity)).to_string(),
+            severity: severity(&severity_id(&g.severity)).to_string(),
             count: g.count,
             measured: g.measured.clone(),
             places,
@@ -180,13 +181,13 @@ pub fn model(a: &Analysis, ids: &[String], radius: f64) -> Model {
 }
 
 fn places(n: usize) -> String {
-    format!("{n} {}", if n == 1 { "place" } else { "places" })
+    tn(("row.places.one", "row.places.other"), n, &[])
 }
 
 /// The text of a rule's row: "<title>: 72 places, -<points> points".
 pub fn rule_text(r: &Rule) -> String {
     let points = if r.points > 0.0 {
-        format!(", -{} points", panel::mm(r.points))
+        tf("row.points", &[("points", &panel::mm(r.points))])
     } else {
         String::new()
     };
@@ -247,7 +248,7 @@ pub fn parse_saved(bytes: &[u8]) -> Result<Option<Saved>, String> {
     }
     serde_json::from_slice(bytes)
         .map(Some)
-        .map_err(|e| format!("The panel's saved list does not read ({e}): press Rate again."))
+        .map_err(|e| tf("status.saved_unreadable", &[("reason", &e)]))
 }
 
 /// The finding numbers of the problem that `row` (a problem row or one of its places) is in,
@@ -299,9 +300,9 @@ fn find<'a>(m: &'a Model, row: &str) -> Option<(&'a Rule, Option<&'a Problem>)> 
 /// see-through style is: SolidCraft's own **Visual Style** command (`view.visual_style`).
 pub fn shown_status(selected: bool) -> &'static str {
     if selected {
-        "Selected and framed the row's faces. Hidden behind others? Set SolidCraft's Visual Style to Wireframe."
+        t("status.selected")
     } else {
-        "SolidCraft found none of this row's faces; its places name them."
+        t("status.no_faces")
     }
 }
 
@@ -345,46 +346,35 @@ pub fn chosen(m: &Model, row: Option<&str>) -> Vec<String> {
     let found = row.and_then(|row| find(m, row).map(|(rule, problem)| (rule, problem, row)));
     let Some((rule, problem, row)) = found else {
         return vec![if sharp > 0 {
-            format!(
-                "Click a finding to see its fix. Fix all sharp corners rounds all {sharp} with R{r}."
-            )
+            tf("fix.area.click", &[("n", &sharp), ("radius", &r)])
         } else if m.rules.is_empty() {
-            "Nothing to fix.".to_string()
+            t("fix.area.nothing").to_string()
         } else {
-            "No automatic fix applies to this rating; click a finding to see the suggested changes."
-                .to_string()
+            t("fix.area.no_automatic").to_string()
         }];
     };
     if rule.rule_id == FIXABLE {
         let what = match (kind(row), problem) {
-            (Some((Kind::Finding, _)), _) => "this corner".to_string(),
+            (Some((Kind::Finding, _)), _) => t("fix.area.this").to_string(),
             // A list saved before the numbers were kept takes the wider `Pick::Like` (fix.rs).
-            (Some((Kind::Problem, _)), Some(p)) if p.findings.is_empty() => format!(
-                "every corner like this ({} here; this list is older, so maybe more: press Rate again for an exact count)",
-                p.count
-            ),
-            (Some((Kind::Problem, _)), Some(p)) => format!("all {} corners like this", p.count),
-            _ => format!("all {} sharp inside corners", rule.count),
+            (Some((Kind::Problem, _)), Some(p)) if p.findings.is_empty() => {
+                tf("fix.area.like_old", &[("n", &p.count)])
+            }
+            (Some((Kind::Problem, _)), Some(p)) => tf("fix.area.like", &[("n", &p.count)]),
+            _ => tf("fix.area.all", &[("n", &rule.count)]),
         };
-        return vec![format!(
-            "Fix chosen rounds {what} with R{r}. Undo goes back."
-        )];
+        return vec![tf("fix.area.chosen", &[("what", &what), ("radius", &r)])];
     }
     // A hole, a small radius, a round edge or a deep slot (CamCraftLabs#312, #573): the fix
     // buttons act on the row's first finding.
     if let Some((_, n)) = kind(row)
         && let Some(f) = m.fixes.iter().find(|f| f.finding == n)
     {
-        let mut out = vec![format!(
-            "Finding {n}: press one of its fix buttons. Undo goes back."
-        )];
+        let mut out = vec![tf("fix.area.buttons", &[("n", &n)])];
         out.extend(f.lines.iter().map(|l| format!("- {l}")));
         return out;
     }
-    let mut out = vec![format!(
-        "{} has no automatic fix. Suggested changes:",
-        rule.title
-    )];
+    let mut out = vec![tf("fix.area.suggested", &[("rule", &rule.title)])];
     if let Ok(rules) = machinability::rules::rules()
         && let Some(def) = rules.rules.get(&rule.rule_id)
     {

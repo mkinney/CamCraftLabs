@@ -1,0 +1,20 @@
+{
+  "severity": "costly",
+  "title": "Radius on the parting line",
+  "why": "An edge that lies on the parting line should stay square. A radius there makes the mold harder to make and to match.",
+  "numbers": "Keep edges on the parting line square. The guide gives no radius at which this matters, so any round on an edge at the parting plane is reported.",
+  "processes": [
+    "rubber"
+  ],
+  "source": "Minnesota Rubber and Plastics, Elastomers and Thermoplastics Engineering Design Guide (2011), edges on the parting line",
+  "source_checked": true,
+  "pages": [
+    "2-4"
+  ],
+  "suggestions": [
+    {
+      "fix": "Leave the edge on the parting line square, or move the parting line off the rounded edge.",
+      "trade_off": "A sharp edge on the part, or a different parting line."
+    }
+  ]
+}

@@ -1,3 +1,8 @@
+---
+issue: 33
+summary: "machinability: STEP through an OpenCascade container, test parts from a script, own ray casting, first 13 rules as data, MCP tool `analyze_part`"
+---
+
 ## CamCraftLabs#33 - machinability: STEP reader, test parts, first check set, MCP tool
 
 **Decided.**

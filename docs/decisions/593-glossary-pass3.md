@@ -1,3 +1,8 @@
+---
+issue: 593
+summary: "glossary third pass: the other 22 languages after the high-risk sense review; a word the review rejected goes to `rejected-senses.tsv` with the sense its page gives, never into `native_term`, and a test keeps them apart; near senses and the machine-made 2025 Haas translations are `low`; el fa vi book-only; a catalog row no longer removes a cell's \"what was searched\" note"
+---
+
 <!-- provenance: decision record for the third shop-term glossary pass (CamCraftLabs#593); our own text. -->
 ## CamCraftLabs#593 - Shop-term glossary, third pass: the other 22 languages, rejected senses kept apart
 
@@ -14,9 +19,11 @@ and zh-CN. It adds:
 
 **A rejected word has its own file.** `rejected-senses.tsv` records each word that the review read on
 the cited page and did not accept, with the sense the page really gives. Such a word never sits in a
-`native_term` column, at any confidence, and no script exports the file. A test fails if a rejected
-word also appears as a native term for the same language, term and sense. The second pass kept such
-words as `low` rows with a note. This pass does not change those rows.
+`native_term` column of a book, termbase or Wikidata file, at any confidence, and no script exports the
+file. A test fails if any row offers a rejected word for the same language and term, whatever its
+source, note or file. The one exception is an `app UI string` row (today three: pt *boss* and
+*counterbore*, ru *countersink*): it says what SolidCraft shows, from its own catalog, and is marked so.
+The rejected words of the second pass are in the same file.
 
 **Near senses.** A word for a neighbouring sense that still helps (for example the burr for *deburr*)
 is `low`, and its note names the sense.
@@ -34,8 +41,7 @@ it from a `high` row, because a list of terms is read without its notes. A wrong
 offset costs more than a blank cell.
 
 **Dropped.** Counting a centre-drill word as *spot drill* where the manual has no other word.
-Guessing the addresses of Haas translations that no search result showed. Changing the second
-pass's rows in this PR.
+Guessing the addresses of Haas translations that no search result showed.
 
 **Cost to change.** Rows are plain TSV, and `rejected-senses.tsv` and the Wikidata files can be
 dropped as a whole. No native speaker has checked any new word. A native review replaces these rows'

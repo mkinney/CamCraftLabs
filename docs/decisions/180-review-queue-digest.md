@@ -1,3 +1,8 @@
+---
+issue: 180
+summary: "the review queue by the \"waits for the maintainer\" rules of `coor digest`: a port of its Rust code (NeoTech/agent-swarm 3081f9d0, Apache-2.0, NOTICE kept) with its rules file copied unchanged; input is the PR data kept beside each card (`pr.json`, `pr.diff`, `collaborators.json`, `issues.json`); a PR that does not wait leaves the queue, a card without the inputs stays `unread`; class A first, then coor's order; checked against the real `coor digest` over 63 recorded PRs"
+---
+
 ## CamCraftLabs#180 - review-tui: queue from the maintainer digest rules
 
 **Decided.** The review queue reads the "waits for the maintainer" rules of `coor digest` (NeoTech/agent-swarm#351) by a port of its Rust code, not by a new reading of the rules.

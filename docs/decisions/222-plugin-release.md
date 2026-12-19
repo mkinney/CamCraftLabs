@@ -1,3 +1,8 @@
+---
+issue: 222
+summary: "machinability SolidCraft plugin release: a separate public repository `mkinney/solidcraft-machinability` holding only the release workflow, CLI install script, `source.toml`, README, changelog and Apache-2.0 license; a `vX.Y.Z` tag builds from a merged CamCraftLabs commit, runs `solidcraft-cli plugin test --require-cases` (0.60.2, pinned by SHA-256), packages with `plugin-release` (tag = manifest version, `updates.github` = the repository, `min_host_version` ≥ 0.49.0, installer limits), checks the zip with SolidCraft's `plugin check`, publishes one `machinability-X.Y.Z.zip` as the latest stable release and reads it back as SolidCraft does; the owner's pre-approval and its three conditions; headless install-and-update dry run, card offer by hand"
+---
+
 ## CamCraftLabs#222 - release of the machinability SolidCraft plugin
 
 **Decided.**

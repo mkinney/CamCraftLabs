@@ -141,7 +141,7 @@ fn missing_decision_file(critical: &[&str]) -> Finding {
         suggestions: vec![Suggestion {
             fix: "If the change decides something critical, add \
                   docs/decisions/<issue>-<slug>.md with the Decided, Why, Dropped and Cost \
-                  sections and the row to the index in docs/decisions/README.md; if it decides \
+                  sections and its index line as `summary` in the front matter; if it decides \
                   nothing critical, nothing is needed."
                 .to_string(),
             trade_off: "One more file; the choice stays findable after the merge.".to_string(),

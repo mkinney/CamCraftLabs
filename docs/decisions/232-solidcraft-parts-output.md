@@ -1,3 +1,8 @@
+---
+issue: 232
+summary: "mold: the nine test parts' SolidCraft output (STEP, reader output, designs) is made under SolidCraft 0.58.0 and stored in `data/mold/solidcraft/`, `AWAITING_OUTPUT` is empty so every CI checks the stored parts' expected findings, and an opt-in test runs the check's offered `solid.draft` steps through SolidCraft and finds no MOLD-DRAFT left on the drafted `draft` part; the wall wording of 232-mold-check.md and its index row is fixed to match `sample.rs`; the MOLD-STRIP title of CamCraftLabs#231 and the two meshes stay with the owner"
+---
+
 ## CamCraftLabs#232 - mold: the test parts' SolidCraft output stored, and the offered draft run through SolidCraft
 
 **Decided.**

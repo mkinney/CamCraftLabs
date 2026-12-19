@@ -1,3 +1,8 @@
+---
+issue: 25
+summary: "never-crash harness: own workspace over a read-only CamCraft clone, one target function for proptest, cargo-fuzz and corpus replay, slow jobs reported not hung"
+---
+
 ## CamCraftLabs#25 - never-crash harness: property and fuzz tests for CamCraft
 
 Usage and triage: [`docs/never-crash.md`](../never-crash.md).

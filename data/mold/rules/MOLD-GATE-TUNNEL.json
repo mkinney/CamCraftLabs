@@ -1,0 +1,32 @@
+{
+  "severity": "costly",
+  "title": "Tunnel gate that will not shear or will break",
+  "why": "A tunnel (submarine) gate is a tilted cone under the parting face into the part's side; its sharp edge shears the gate off as the part is ejected, so part and runner must stay in the moving half, and a brittle resin may break in it.",
+  "numbers": "Angle 30-50 deg from the parting plane, 30 for brittle and 45 for tough resins; cone 20-30 deg included; orifice 0.5-0.8 x the wall, usually 0.8-2.0 mm (Gastrow). Steel of at least 0.078 in (2 mm) between the gate and the parting face (Campo). Part and runner must stay in the moving half; brittle resins may break (Menges). Used here: 45 deg (30 for PS), a 20 deg cone, the orifice 0.5 x the wall within 0.8-2.0 mm, 2 mm of steel.",
+  "processes": [
+    "injection",
+    "epoxy-tooling"
+  ],
+  "source": "Gastrow, Injection Molds (4th ed., Hanser, 2006), the tunnel gate; Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006), gate design, tunnel gate; Menges, Michaeli and Mohren, How to Make Injection Molds (3rd ed., Hanser, 2001), the tunnel gate",
+  "source_checked": true,
+  "pages": [
+    "2-6",
+    "655-662",
+    "205-214"
+  ],
+  "limits": {
+    "angle_deg": 45.0,
+    "brittle_angle_deg": 30.0,
+    "cone_included_deg": 20.0,
+    "orifice_wall_ratio": 0.5,
+    "orifice_min_mm": 0.8,
+    "orifice_max_mm": 2.0,
+    "margin_mm": 2.0
+  },
+  "suggestions": [
+    {
+      "fix": "Tilt the tunnel 30-45 deg from the parting plane, keep 2 mm of steel above it, and keep part and runner on the moving half.",
+      "trade_off": "The tilted cone needs a tilted plate or a tapered cutter from the side on a 3-axis mill."
+    }
+  ]
+}

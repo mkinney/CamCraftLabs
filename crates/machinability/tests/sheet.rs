@@ -277,7 +277,7 @@ fn the_waste_ratio_applies_to_any_part() {
     for (share, raised) in [(0.10, true), (0.149, true), (0.15, false), (0.8, false)] {
         b.volume = share * block;
         assert_eq!(
-            machinability::waste::check(&rules, &b).is_some(),
+            machinability::checks::waste::check(&rules, &b).is_some(),
             raised,
             "{share}"
         );

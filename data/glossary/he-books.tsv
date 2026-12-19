@@ -11,7 +11,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 44	pocket	closed recess cut down into a face; also the operation that clears it	he	כיס	HE-MARKOVITZ-2 p. 42	medium	first pass 2026-12-19
 48	rapid	fastest non-cutting move (G0)	he	תנועה מהירה	HE-MARKOVITZ-2 p. 145	medium	second pass 2026-12-19; G00
 65	facing	cutting a flat surface across the end or top of the work	he	חריטת מצח	HE-MARKOVITZ-2 p. 245	medium	first pass 2026-12-19
-68	datum	reference feature or point that dimensions are measured from	he	בסיס	HE-MARKOVITZ-2 p. 173	low	first pass 2026-12-19
+68	datum	reference feature or point that dimensions are measured from	he	בסיס	HE-MARKOVITZ-2 p. 173	low	sense: locating base of the work in a fixture; first pass 2026-12-19
 74	finishing	final cutting to size with a light cut	he	עיבוד גמר	HE-MARKOVITZ-2 p. 205	medium	first pass 2026-12-19
 74	finishing	final cutting to size with a light cut	he	עיבוד סופי	HE-MARKOVITZ-2 p. 196	medium	first pass 2026-12-19
 80	stepover	sideways distance between neighbouring passes	he	רוחב העיבוד	HE-MARKOVITZ-2 p. 82	medium	first pass 2026-12-19
@@ -36,8 +36,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 198	shaft	rotating cylindrical machine element	he	ציר	HE-VODOVOZ-1 p. 5	high	first pass 2026-12-19
 205	groove	narrow recess cut around or into a part	he	חריץ	HE-MARKOVITZ-2 p. 200	high	first pass 2026-12-19
 209	helix	spiral entry path that ramps the tool down into the material	he	קו בורגי	HE-VODOVOZ-1 p. 5	low	second pass 2026-12-19; sense: the helical line of a thread, not the CAM entry move
-217	peck	drilling in steps, backing out to clear chips	he	קידוח עמוק	HE-MARKOVITZ-2 p. 103	low	first pass 2026-12-19
-222	spot drill	short stiff drill used to start a hole at an exact location before drilling	he	מקדח מרכוז	HE-MARKOVITZ-2 p. 100	low	sense: centre drill, not a spot drill; first pass 2026-12-19
 223	stock to leave	material deliberately left on for a later finishing pass	he	תוספת עיבוד	HE-VODOVOZ-1 p. 1	high	second pass 2026-12-19; also HE-MARKOVITZ-2 p. 10
 231	coolant	cutting fluid or air that cools and clears chips	he	נוזל קירור	HE-VODOVOZ-1 p. 6	medium	first pass 2026-12-19
 231	coolant	cutting fluid or air that cools and clears chips	he	נוזל חיתוך	HE-MARKOVITZ-2 p. 102	medium	first pass 2026-12-19

@@ -10,9 +10,10 @@ root=$(cd "$here/../.." && pwd)
 out=${1:-$root/target/site}
 cd "$root"
 
-# The browser pages: nc-lint, the formulas, machinability and moldability as WebAssembly (and the
+# The browser pages: nc-lint, the post checker, the formulas, machinability and moldability as WebAssembly (and the
 # example reports of the last two, below).
 sh crates/nclint-web/build.sh "$root/target/nclint-web"
+sh crates/postcheck-web/build.sh "$root/target/postcheck-web"
 sh crates/formulas-web/build.sh "$root/target/formulas-web"
 sh crates/machinability-web/build.sh "$root/target/machinability-web"
 sh crates/moldability-web/build.sh "$root/target/moldability-web"
@@ -27,6 +28,7 @@ fi
 # One build commit for every page ("unknown" fails the check).
 commit=$(git rev-parse HEAD 2>/dev/null || echo unknown)
 python3 -I "$here/build_site.py" --out "$out" --gh "$gh_json" --live "nclint-web=$root/target/nclint-web" \
+  --live "postcheck-web=$root/target/postcheck-web" \
   --live "formulas-web=$root/target/formulas-web" --live "machinability=$root/target/machinability-web" \
   --live "moldability=$root/target/moldability-web" --commit "$commit"
 # The support-tiers page (CamCraftLabs#39) in its evaluation-site form: <out>/support/.

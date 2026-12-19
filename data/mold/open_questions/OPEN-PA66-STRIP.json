@@ -1,0 +1,6 @@
+{
+  "section10": 0,
+  "needs": "source",
+  "source_checked": false,
+  "question": "No page cited in CamCraftLabs#609 gives a strippable undercut for unfilled nylon 66: the Zytel/Minlon guide p. 12 gives 3 % for glass-filled nylon, and Bayer p. 34 gives 5 % for unfilled nylon 6. Until a page is found, the part check strips nothing in unfilled PA66 (every held undercut is MOLD-UNDERCUT)."
+}

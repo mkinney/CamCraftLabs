@@ -1,3 +1,8 @@
+---
+issue: 338
+summary: "Labs site on Cloudflare Pages at labs.craftydevs.org: the CI `site` job builds and stages it (`pages.py stage`: `_headers`, `404.html`, no `.htaccess`), the `pages` job (repository secrets, Pages: Edit token, wrangler at a fixed version) makes the project `camcraftlabs` on its first run, deploys `main` as production and same-repository pull requests as previews at `pr-<N>`, then runs the smoke test, a header check and the live page check (build, checker, check, Apply fix, theme); `_headers`: everything `no-cache`, versioned CSS/JS/wasm a year `immutable`; the DreamHost `.htaccess` becomes a 301 to the same path on the new name only when the owner sets `LABS_PAGES_REDIRECT=on` and the new name serves every page"
+---
+
 ## CamCraftLabs#338 - Labs site on Cloudflare Pages at labs.craftydevs.org
 
 **Decided.** The Labs site moves from the DreamHost folder `craftydevs.org/camcraft/labs/` to Cloudflare Pages under the name `labs.craftydevs.org`. The move itself is the owner's choice, with its reasons, in [the issue](https://github.com/mkinney/CamCraftLabs/issues/338): Pages instead of hand deploys and a 30-day asset cache, deploy on merge, and a preview per pull request. This PR decides how:

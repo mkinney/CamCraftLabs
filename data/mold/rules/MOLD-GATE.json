@@ -1,0 +1,29 @@
+{
+  "severity": "costly",
+  "title": "Gate in the wrong place or of the wrong size",
+  "why": "The gate freezes last and sets the packing; gating into a thin section leaves the thick one unpacked.",
+  "numbers": "Gate into the thickest section (Bryce, Menges); gate depth 40-90 % of that wall, thin end for easy-flowing resins, thick end for stiff ones (Bryce); gate width at least 2 x and up to 10 x the depth; edge-gate land 0.02-0.06 in (0.5-1.5 mm) (Bryce p. 108).",
+  "processes": [
+    "injection",
+    "epoxy-tooling"
+  ],
+  "source": "Bryce, Plastic Injection Molding, vol. III Mold Design and Construction Fundamentals (SME, 1998), gate location, gate depth, width and land; Menges, Michaeli and Mohren, How to Make Injection Molds (3rd ed., Hanser, 2001), the sprue gate at the thickest section",
+  "source_checked": true,
+  "pages": [
+    "28, 107, 108",
+    "205"
+  ],
+  "limits": {
+    "depth_easy_ratio": 0.4,
+    "depth_stiff_ratio": 0.9,
+    "width_min_depths": 2.0,
+    "width_max_depths": 10.0,
+    "land_mm": 1.0
+  },
+  "suggestions": [
+    {
+      "fix": "Move the gate to the thickest section and size its depth at 40-90 % of that wall.",
+      "trade_off": "The gate mark moves."
+    }
+  ]
+}

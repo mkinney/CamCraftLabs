@@ -26,6 +26,8 @@ pub struct Options {
     pub pull: Option<String>,
     /// Height of the parting plane along the pull in mm; none: the lowest point of the part.
     pub parting: Option<f64>,
+    /// Cosmetic (show) face ids, as F0,F7; empty means none.
+    pub cosmetic_faces: Option<String>,
     /// Depth of a texture on every face, in mm.
     pub texture_depth: Option<f64>,
     /// The ways side actions leave the part, as `mold check --side-action` takes them: `+y`,
@@ -54,6 +56,10 @@ pub fn settings(options: &str) -> Result<(Settings, f64), String> {
             return Err("parting plane: give a number of mm".into());
         }
         s.parting = Some(p);
+    }
+    if let Some(faces) = o.cosmetic_faces.filter(|f| !f.trim().is_empty()) {
+        s.cosmetic_faces =
+            mold::settings::parse_faces(&faces).map_err(|e| format!("cosmetic_faces: {e}"))?;
     }
     if let Some(d) = o.texture_depth {
         if !(d.is_finite() && d > 0.0 && d <= 5.0) {
@@ -96,14 +102,14 @@ fn is_stl(name: &str) -> bool {
 /// What a check looks for, as the titles of its rules (the list of a part with no findings).
 fn checks(process: &str) -> Result<Vec<String>, String> {
     let table = mold::rules::rules()?;
-    let ids: &[&str] = if cast::is_casting(process) {
-        &cast::PART_RULES
+    let ids: Vec<&str> = if cast::is_casting(process) {
+        cast::PART_RULES.to_vec()
     } else if rotational::is_rotational(process) {
-        &rotational::PART_RULES
+        rotational::PART_RULES.to_vec()
     } else if rubber::is_rubber(process) {
-        &rubber::PART_RULES
+        rubber::PART_RULES.to_vec()
     } else {
-        &mold::hit::PART_RULES
+        table.part_check().map(|(id, _)| id).collect()
     };
     // The page takes no thread mark, so it does not say that it checked threads.
     Ok(ids

@@ -1,0 +1,78 @@
+<!doctype html>
+<!-- The page of the post checker (CamCraftLabs#663): original design; the rules are our own control facts. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<title>Post checker: check a whole G-code program in your browser</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<h1>Post checker</h1>
+<p class="lead">Reads a posted mill program from top to bottom, as the control would, and shows where the control would refuse it or where the result depends on a setting of the machine. It follows the program's state: an arc that does not close, a drill cycle with no depth, a tool change with no length offset. Each finding names the manual and the page that the rule comes from.</p>
+<p>The <a href="../nclint-web/">nc-lint page</a> checks each block on its own and knows more controls.</p>
+<p class="privacy"><strong>Your program stays on your computer.</strong> The checker runs in this page as WebAssembly. Nothing is uploaded, and the page has no tracking and no cookies.</p>
+
+<section>
+<label for="control">Control</label>
+<select id="control"></select>
+
+<div id="drop" class="drop">
+<label for="file">Drop a program file here, choose one</label>
+<input id="file" type="file" accept=".nc,.ngc,.gcode,.txt,.tap,.cnc,text/plain">
+<span>or paste it below.</span>
+</div>
+
+<label for="program">Program</label>
+<textarea id="program" rows="14" spellcheck="false" placeholder="%&#10;G20 G17 G90 G54&#10;T1 M6&#10;..."></textarea>
+
+<details id="limits">
+<summary>Machine limits (optional)</summary>
+<p>The page has no machine numbers of its own. Type the limits of your machine to check the moves, the spindle speed and the feed against them. An empty field is not checked.</p>
+<p>The travel is in the <strong>work coordinates</strong> of this job: the machine's travel, minus the work offset.</p>
+<div class="fields">
+<label for="units">Units</label>
+<select id="units"><option value="in">inch</option><option value="mm">mm</option></select>
+<span class="axis" id="x-name">Travel X</span>
+<span><input id="x-min" inputmode="decimal" aria-label="Travel X from"> to <input id="x-max" inputmode="decimal" aria-label="Travel X to"></span>
+<span class="axis" id="y-name">Travel Y</span>
+<span><input id="y-min" inputmode="decimal" aria-label="Travel Y from"> to <input id="y-max" inputmode="decimal" aria-label="Travel Y to"></span>
+<span class="axis" id="z-name">Travel Z</span>
+<span><input id="z-min" inputmode="decimal" aria-label="Travel Z from"> to <input id="z-max" inputmode="decimal" aria-label="Travel Z to"></span>
+<label for="spindle-max">Highest spindle speed</label>
+<span><input id="spindle-max" inputmode="decimal"> rpm</span>
+<label for="feed-max">Highest feed</label>
+<span><input id="feed-max" inputmode="decimal"> units per minute</span>
+<label for="source">Where the numbers come from</label>
+<input id="source" class="wide" placeholder="for example: my machine's manual, page 12">
+</div>
+</details>
+
+<div class="buttons">
+<button id="check" type="button">Check</button>
+<button id="example" type="button">Load a program with seeded faults</button>
+</div>
+</section>
+
+<section aria-live="polite">
+<h2>Findings</h2>
+<p id="status">Loading the checker...</p>
+<ol id="findings"></ol>
+<div id="coverage" hidden>
+<h2>What was checked, and what was not</h2>
+<p id="checked"></p>
+<ul id="gaps"></ul>
+</div>
+</section>
+
+<footer>
+<p><strong>Findings are advice, not a guarantee.</strong> A program with no findings can still be wrong, and a finding can be wrong for your machine. The checker does not know your stock, your fixture or your tools. Check your control's manual before you run a program.</p>
+<p>Not affiliated with any control maker or CAM vendor. Control and product names are used only to say which rules apply.</p>
+<p><strong>Provenance.</strong> The rules are control facts that we wrote in our own words from the controls' published manuals (for behaviour only), each with its document and page. No manual is included. Nothing comes from the code, posts or output of other CAM software. The checker is part of <a href="https://github.com/mkinney/CamCraftLabs" rel="noopener noreferrer">CamCraftLabs</a>, utilities for <a href="https://github.com/NeoTech/Camcraft" rel="noopener noreferrer">CamCraft</a>, under the Apache License 2.0. <a href="https://github.com/mkinney/CamCraftLabs/blob/main/docs/tools/postcheck.md" rel="noopener noreferrer">What it checks for each control, and its limits</a>.</p>
+</footer>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

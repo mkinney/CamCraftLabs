@@ -1,3 +1,8 @@
+---
+issue: 183
+summary: "`camcraft-cli` has a headless render to PNG (MCP tool `render_stock`, checked on CamCraft main 7c5feac7); `collect.sh` (`COLLECT_RENDER=1`, on in record-set.sh) renders the stock after each operation through `cam.call`, `review-card build` pairs each changed operation's PNGs (`pictures.status = image`, optional `pictures.notes` for blank sides, schema stays 1); no renderer of our own"
+---
+
 ## CamCraftLabs#183 - CamCraft's own render in the review card
 
 Parent: CamCraftLabs#135.

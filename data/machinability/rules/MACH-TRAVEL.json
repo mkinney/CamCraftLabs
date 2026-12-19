@@ -1,0 +1,18 @@
+{
+  "severity": "will_fail",
+  "title": "Part is larger than the machine travel",
+  "why": "The tool cannot move over a distance that is longer than the axis travel, so a feature outside it cannot be cut in one clamping.",
+  "source": "Own rule: the part must fit the machine travel",
+  "source_checked": true,
+  "suggestions": [
+    {
+      "fix": "Use a machine with a longer travel.",
+      "trade_off": "A different machine."
+    },
+    {
+      "fix": "Split the part, or cut it in two clampings.",
+      "trade_off": "More setups and a position error between them."
+    }
+  ],
+  "seeded_by": "settings.rs"
+}

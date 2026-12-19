@@ -1,3 +1,8 @@
+---
+issue: 21
+summary: "cl-check pilot: OpenCAMLib drop-cutter path check (feed and rapids, stock to leave by grown-tool levels) as the gate; CAMotics stock check non-blocking"
+---
+
 ## CamCraftLabs#21 - cl-check pilot: drop-cutter and simulated-stock check of posted 3-axis paths
 
 Details and results: [`docs/clcheck-report.md`](../clcheck-report.md).

@@ -87,9 +87,7 @@ fn colour_is_for_a_terminal_without_no_color_only() {
 #[test]
 fn every_part_has_sorted_rows_with_rule_titles() {
     let exp = expected();
-    let rules: serde_json::Value =
-        serde_json::from_str(&std::fs::read_to_string(data("rules.json")).expect("rules.json"))
-            .expect("rules parse");
+    let rules = machinability::rules::rules().expect("rules");
     for name in exp["parts"].as_object().expect("parts").keys() {
         let a = analyze_file(
             &data(&format!("parts/{name}.brep.json")),
@@ -97,7 +95,7 @@ fn every_part_has_sorted_rows_with_rule_titles() {
         )
         .expect("analysis");
         for x in &a.deductions {
-            assert_eq!(x.title, rules["rules"][&x.rule_id]["title"], "{name}");
+            assert_eq!(x.title, rules.rules[&x.rule_id].title, "{name}");
             let worst = a
                 .report
                 .findings

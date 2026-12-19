@@ -1,3 +1,8 @@
+---
+issue: 662
+summary: "Proposed source, applicability and machine-limit boundaries for the cutting-data scoping piece; implementation and schema remain open"
+---
+
 ## CamCraftLabs#662 - Scope the sourced cutting-data model
 
 **Decided.** Propose a first milling-only library/CLI with independently verified

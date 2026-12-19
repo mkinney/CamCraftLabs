@@ -1,3 +1,8 @@
+---
+issue: 307
+summary: "the install-dialog screenshots are the v0.2.0 shots under `docs/install/`; the entries have the issue's names, except `fix` (\"Fix sharp corners\", because it rounds every corner by default; the owner's call on that name is open, so the PR is `Refs`); the panel buttons keep **Fix chosen** and **Fix all like chosen**; the guide holds the words the dialog cannot, pinned by a test"
+---
+
 ## CamCraftLabs#307 - the install-dialog screenshots and the entry names
 
 **Decided.**

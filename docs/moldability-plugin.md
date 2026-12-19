@@ -76,6 +76,7 @@ The decisions: [decisions/371-moldability-plugin.md](decisions/371-moldability-p
 | Piece | Where |
 |---|---|
 | Check, rows, reply, panel | `crates/moldability-plugin/src/{lib,report,options,failure}.rs` |
+| Dialog; texts by language | `src/dialog.rs`; `src/text.rs`, `src/text/en.rs` ([Texts and languages](#texts-and-languages)) |
 | Panel layout shared with the machinability plugin: rows, status, findings list, buttons, declarations, WIT glue macros | `crates/plugin-panel` (CamCraftLabs#575) |
 | Fixes: plan and acceptance; host calls | `src/fix.rs`; `src/component/apply.rs` |
 | Make mold: plan, refusal, commands; host calls | `src/make_mold.rs`; `src/component/make.rs` |
@@ -84,6 +85,22 @@ The decisions: [decisions/371-moldability-plugin.md](decisions/371-moldability-p
 | Package folder | `crates/moldability-plugin/package.sh <out>`: the component, `plugin.json`, `tests/` with the cases of `package-tests/` and the designs made from `tools/mold-parts/{clean,draft,undercut,boss}.json` by SolidCraft headless |
 | Install check | `crates/moldability-plugin/ci/install_check.py` |
 | Listener check: fuel, current and out of date | `crates/moldability-plugin/ci/listener_check.py` |
+
+## Texts and languages
+
+Each text that the plugin itself shows (buttons, dialog, status, summary, errors, the name and text of
+each command) is in the catalog `src/text/en.rs`, under a stable id (CamCraftLabs#711). The code asks
+for it with `t("status.checked")`, or `tf` when it has `{name}` placeholders. `tests/text.rs` fails
+when a text is written in the code, an id has no text, or a text has no use.
+
+- **A new language** is one file like `en.rs` and one line in `CATALOGS` (`src/text.rs`). A text it
+  does not have, or an unknown language, gives the English text. A native reader reviews a catalog
+  before it is added.
+- **The language** is English until SolidCraft's plugin API gives the user's; `language()` in
+  `src/text.rs` is the one place to read it.
+- **Still English in the code of other crates:** what a finding or a hint says, the material and
+  machine names, the shop report and the reader's errors. The `mold` crate makes them for the
+  command-line tool and the web page too.
 
 ## Tests
 

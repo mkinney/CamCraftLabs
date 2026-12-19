@@ -1,3 +1,10 @@
+---
+issue: 618
+summary: "mold check `--process rotational` (HDPE, LDPE) on the part's outside skin: ROTO-CORNER 3/16 in, ROTO-ANGLE under 90 deg (our reading of 45 and 75 deg), ROTO-WALL 0.05 in, ROTO-PASSAGE skin to skin under 4 x the wall where the hollow is behind it, ROTO-BOSS over 1.5 x the wall (our own), ROTO-PANEL note over 250 mm across (our own), with the undercut and draft rules of injection; the outside skin is the skin not joined to the inside one, or for an open part the more open face of each wall; taper, threads and shrinkage are table rules only; no gate, runner, shot, clamp or weld-line rule; `mold make` and **Make mold** refuse it; AMCP 706-312 (1975) at the issue's pages, read by the first review"
+also_issue: 618
+also_summary: "mold check `--process rotational` (HDPE, LDPE) on the part's outside skin: ROTO-CORNER 3/16 in, ROTO-ANGLE under 90 deg (our reading of 45 and 75 deg), ROTO-WALL 0.05 in, ROTO-PASSAGE skin to skin under 4 x the wall where the hollow is behind it, ROTO-BOSS over 1.5 x the wall (our own), ROTO-PANEL note over 250 mm across (our own), with the undercut and draft rules of injection; the outside skin is the skin not joined to the inside one, or for an open part the more open face of each wall; taper, threads and shrinkage are table rules only; no gate, runner, shot, clamp or weld-line rule; `mold make` and **Make mold** refuse it; AMCP 706-312 (1975) at the issue's pages, read by the first review"
+---
+
 ## CamCraftLabs#618 - Rotational molding as a process of the mold check
 
 **Decided.** A new process row `rotational` in `data/mold/processes.json` (HDPE and LDPE) with

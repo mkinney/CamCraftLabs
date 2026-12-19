@@ -50,6 +50,15 @@ def reviewed_translation(cell, reviews):
         and r['reviewer_term'] == cell['native_term'] for r in reviews))
 
 
+def offered_rejects(rejected, offered):
+    """Offered rows that give a rejected word for the same term and language, whatever their file, source, note or sense.
+    The one exception is an app UI string: it says what SolidCraft shows, from its own catalog, and is marked so."""
+    bad = {(c['language'], c['term'], c['rejected_word'].strip().lower()) for c in rejected}
+    return [r for r in offered if r['confidence'] != APP_UI and any(
+        (r['language'], r['term'], word.strip().lower()) in bad
+        for word in [r['native_term']] + r['native_term'].split(' / '))]
+
+
 class GlossaryFiles(unittest.TestCase):
     def test_files_stay_under_400_lines(self):
         for name in os.listdir(ROOT):
@@ -171,12 +180,11 @@ class GlossaryFiles(unittest.TestCase):
                 self.assertIn(c['confidence'], {'high', 'medium', 'low'}, name + ' ' + c['term'])
 
     def test_rejected_senses_never_reach_a_translator(self):
-        """A word rejected for a sense is cited, and is not offered for that sense by lookup or export."""
+        """A rejected word is cited, and neither lookup nor export offers it for that term."""
         rank = {t['term']: t['rank'] for t in rows('terms.tsv')[1]}
         ids = {s['id'] for s in rows('book-sources.tsv')[1]}
         _, cells = rows('rejected-senses.tsv')
         self.assertTrue(cells)
-        third = {}
         for c in cells:
             name = c['language'] + ' ' + c['sense_wanted'] + ' ' + c['rejected_word']
             self.assertIn(c['language'], BOOK_LANGS, name)
@@ -184,13 +192,19 @@ class GlossaryFiles(unittest.TestCase):
             m = BOOK_SOURCE.match(c['source'])
             self.assertTrue(m and m.group(1) in ids, name)
             self.assertTrue(c['rejected_word'] and c['actual_sense'], name)
-            if c['language'] not in third:
-                third[c['language']] = [r for r in termbase.language_rows(ROOT, c['language'])
-                                        if 'pass 2026-12-19' in r['note'] or r['origin'] == 'vendor-manual']
-            sense = '' if c['sense_wanted'] in (c['term'], 'peck drilling') else 'sense: ' + c['sense_wanted']
-            for r in third[c['language']]:
-                self.assertFalse(r['term'] == c['term'] and sense in r['note']
-                                 and r['native_term'].lower() == c['rejected_word'].lower(), name)
+        offered = [r for lg in sorted({c['language'] for c in cells}) for r in termbase.language_rows(ROOT, lg)]
+        self.assertEqual(offered_rejects(cells, offered), [])
+
+    def test_a_rejected_word_is_caught_in_any_file_with_any_note(self):
+        _, cells = rows('rejected-senses.tsv')
+        c = cells[0]
+        back = dict(language=c['language'], term=c['term'], native_term=c['rejected_word'], source=c['source'],
+                    confidence='low', origin='books', note='reviewed replacement')
+        for change in ({}, {'confidence': 'medium'}, {'note': ''}, {'origin': 'wikidata', 'source': 'wikidata Q1'},
+                       {'native_term': 'x / ' + c['rejected_word'].upper()}):
+            self.assertEqual(len(offered_rejects(cells, [dict(back, **change)])), 1, change)
+        for change in ({'native_term': 'another word'}, {'term': 'another term'}, {'confidence': APP_UI}):
+            self.assertEqual(offered_rejects(cells, [dict(back, **change)]), [], change)
 
     def test_vendor_files_cite_a_manual_section_and_page_and_stay_low(self):
         rank = {t['term']: t['rank'] for t in rows('terms.tsv')[1]}

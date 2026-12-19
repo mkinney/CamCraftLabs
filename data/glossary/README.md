@@ -52,7 +52,7 @@ the attribution lines, which need a check before the file is published elsewhere
 | `<lang>-books.tsv` | the book pass: native terms read in technical dictionaries, native shop books, machine manuals and the EU Machinery Regulation, one row per native term and source, with the page; same columns as `<lang>.tsv` |
 | `<lang>-vendor.tsv` | a machine maker's own translation of its manual, aligned with the English edition by section, figure and table (pl, it: the 2025 Haas NGC mill and lathe manuals); same columns as `<lang>-books.tsv`, the note starts with the section (`§ 7.1.43`); always `low`, read after the books and before Wikidata |
 | `<lang>-wikidata.tsv` | labels and aliases of Wikidata items (CC0) whose English description we read for the shop sense, for terms that no book filled; source `wikidata Q<id>`, always `low` (hi he id sv, and de fa fr ko no pt uk vi from the third pass) |
-| `rejected-senses.tsv` | words the third pass read on a page and did not accept, because the page uses them in another sense: term, sense wanted, language, word, source and page, actual sense. No script exports this file |
+| `rejected-senses.tsv` | words read on a page and not accepted, because the page uses them in another sense: term, sense wanted, language, word, source and page, actual sense. No script exports this file, and a test fails when any file but the app UI strings offers such a word for that term |
 | `book-sources.tsv` | the books, dictionaries, manuals and regulation that the book files cite: id, kind, language, citation |
 
 Target languages: de fr es ro sv da no nl hi ja zh-CN tr ar it pt pl cs ru uk ko fi hu bg.
@@ -239,8 +239,9 @@ conventional, feed and speed, stepover and stepdown, work and tool length offset
 peck, spot drill). It added the reviewed first-pass book rows of id th he bg tr sv, new book rows
 (note `second pass 2026-12-19`), and the Wikidata rows. Some sense notes to read:
 
-- `sense: centre drill, not a spot drill`: the bg, he, tr and th first-pass words for *spot drill*
-  name a centre drill; they stay as `low` rows for the record, not as a translation of spot drill.
+- The bg, he, tr and th first-pass words for *spot drill* name a centre drill, and the bg, he and th
+  words for *peck* mean deep-hole drilling. They are in `rejected-senses.tsv`, not in the book files,
+  so `lookup` and `export` never offer them.
 - `the book keeps the English term`: Indonesian and Thai books print the English CAM word
   (stepover, lead in, countersink, climb/conventional); the row gives what the book prints.
 - `sense: tool length offset`, `sense: revolute joint`, ...: terms that have no rank of their own

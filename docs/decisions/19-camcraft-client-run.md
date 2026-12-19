@@ -1,3 +1,8 @@
+---
+issue: 19
+summary: "camcraft-audit through CamCraft's own external-MCP client (prefs reading, `ExternalClient`, provider tool rows) built from a `git archive` export of CamCraft main 328d3c3d, recorded over two catalog projects with cited findings; CamCraft code built in scratch only, nothing vendored or linked; the in-app chat run stays open for CamCraft #3813"
+---
+
 ## CamCraftLabs#19 - camcraft-audit through CamCraft's own external-MCP client, recorded without the app
 
 **Decided.** The part of the in-CamCraft run that CamCraft main already ships is run and recorded: CamCraft's own client code, built from one CamCraft commit, against `camcraft-audit`, over catalog projects of that commit. A small Rust program of ours (`pilot/camcraft-audit/camcraft_client/camcraft_audit_client.rs`) is copied into a `git archive` export of the commit as an example of the `camcraft-app` crate and run there by `pilot/camcraft-audit/run_camcraft_client.py`. It uses only CamCraft's public API: `ViewPrefs::from_json` (which keeps only the entries `prefs_mcp::accept` keeps), `ExternalClient::connect`, `list_tools`, `asks_first` and `call_tool`, and `provider::tools_with_external` for the four providers. Each call is made first without the person's yes, which the client must refuse, and then with it. A call that runs without the yes fails the run. The record (`pilot/camcraft-audit/results/camcraft-client.{json,txt}`, CamCraft main `328d3c3d`) has root-relative paths only. The run inside the app, where a person asks the chat, stays open. It waits for CamCraft #3813.

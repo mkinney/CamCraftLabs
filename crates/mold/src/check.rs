@@ -223,6 +223,18 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
             h.finding.why.text.push_str(&note);
         }
     }
+    hits.extend(crate::checks::run(&crate::checks::Part {
+        rules: &rules,
+        brep,
+        mesh: &mesh,
+        field: &field,
+        nominal,
+        bosses: &found,
+        settings: &s,
+        parting,
+        material: (&mat_id, &mat),
+        hints: &hints,
+    })?);
     // A boss's core hole is MOLD-BOSS's: its web to the boss's outside is not judged here.
     let boss_holes: Vec<usize> = found.iter().flat_map(|b| b.hole_faces.clone()).collect();
     let lim = hole_edge::limits(&rules, nominal)?;
@@ -237,11 +249,6 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         &lim,
         &boss_holes,
     ));
-    let holes: Vec<_> = machinability::cyl::groups(brep)
-        .into_iter()
-        .filter(|g| g.is_hole())
-        .collect();
-    hits.extend(crate::core_pins::check(&rules, brep, &holes, s.pull)?);
     hits.extend(crate::snap::check(&rules, brep, &s.snap_arms, &mat_id)?);
     let gating = crate::warp::Gating {
         set: &s.gates,
@@ -295,14 +302,44 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
             parting,
         };
         hits.extend(corner_out::check(&rules, brep, &mesh, &frame, &joints)?);
-        hits.extend(bosses::check(&rules, &found, t)?);
-        hits.extend(bosses::joints(&rules, &field, &found, t)?);
+        let limits = crate::rib_limits::Limits {
+            material: &mat,
+            settings: &s,
+            field: &field,
+        };
+        hits.extend(bosses::check(&rules, &found, t, brep, &limits)?);
+        hits.extend(bosses::joints(&rules, &field, &found, t, &limits, brep)?);
         // The round strokes of lettering are MOLD-TEXT's, not bosses with a deep blade between.
         let apart = boss_gaps::outside_lettering(&found, &lettering);
         hits.extend(boss_gaps::check(&rules, brep, &apart, t)?);
-        hits.extend(ribs::check(&rules, brep, &field, t, s.pull)?);
+        hits.extend(ribs::check(&rules, brep, &field, t, s.pull, &limits)?);
+        hits.extend(crate::rib_tip::check(
+            &rules,
+            (brep, &mesh, &field),
+            s.pull,
+            (&mat_id, &mat),
+        )?);
         hits.extend(gussets::check(&rules, brep, &field, t, s.pull)?);
     }
+    let holes: Vec<_> = machinability::cyl::groups(brep)
+        .into_iter()
+        .filter(|g| g.is_hole())
+        .collect();
+    crate::hole_floors::check(
+        &rules,
+        brep,
+        &mesh,
+        &holes,
+        &crate::hole_floors::Context {
+            pull: s.pull,
+            nominal,
+            spacing: s.spacing,
+            material: &mat,
+        },
+        &mut hits,
+    )?;
+    let roots = crate::snap_root::check(&rules, brep, &mesh, &s.snap_arms, &hits)?;
+    hits.extend(roots);
     let (hinge_hits, hinge_facts) = hinge::check(&rules, &hinges, &s, &mat_id, &hints)?;
     hits.extend(hinge_hits);
     // The score is taken as if no note stood for anything: a folded finding never makes it

@@ -1,3 +1,8 @@
+---
+issue: 121
+summary: "nc-sim second control from data only (CamCraftLabs#177): LinuxCNC from `data/ncfacts/linuxcnc.jsonl` and a new `machines/linuxcnc-3axis.toml` (CamCraft's generic machine, values with their source; G73/G83 gap 0.254 mm and 1000 pockets from LinuxCNC facts), no engine change for it, shown by a two-file run from an empty folder, a test that no engine source names a control or machine, and per-control results; a missing fact means \"not simulated\"; one control-agnostic engine fix in its own commit (G73/G83 without Q looped forever, now \"not simulated\"); Haas classic and FANUC 0i-F dropped"
+---
+
 ## CamCraftLabs#121 - nc-sim step 5 (CamCraftLabs#177): a second control from data only
 
 **Decided.** The second control is **LinuxCNC** on a generic 3-axis mill. It is two data

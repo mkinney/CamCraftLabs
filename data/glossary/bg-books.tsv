@@ -34,8 +34,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 198	shaft	rotating cylindrical machine element	bg	вал	DE-BG-MASCHINENBAU-1972 p. 626	medium	first pass 2026-12-19
 205	groove	narrow recess cut around or into a part	bg	канал / жлеб	DE-BG-MASCHINENBAU-1972 p. 369	medium	first pass 2026-12-19
 209	helix	spiral entry path that ramps the tool down into the material	bg	винтова линия	DE-BG-MASCHINENBAU-1972 p. 476	medium	first pass 2026-12-19
-217	peck	drilling in steps, backing out to clear chips	bg	пробиване на дълбоки отвори	DE-BG-MASCHINENBAU-1972 p. 556	low	second pass 2026-12-19; sense: deep-hole drilling (Tieflochbohren), not the pecking cycle
-222	spot drill	short stiff drill used to start a hole at an exact location before drilling	bg	центриращо (центрово) свредло	DE-BG-MASCHINENBAU-1972 p. 644	low	sense: centre drill, not a spot drill; first pass 2026-12-19
 223	stock to leave	material deliberately left on for a later finishing pass	bg	прибавка за обработване	DE-BG-MASCHINENBAU-1972 p. 73	medium	first pass 2026-12-19
 231	coolant	cutting fluid or air that cools and clears chips	bg	охлаждащо средство	DE-BG-MASCHINENBAU-1972 p. 299	medium	first pass 2026-12-19
 242	pipe	tubular routed body	bg	тръба	DE-BG-MASCHINENBAU-1972 p. 426	medium	first pass 2026-12-19

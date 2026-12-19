@@ -1,3 +1,8 @@
+---
+issue: 593
+summary: "Shop-term glossary: the 2025 Haas NGC manuals aligned in English, Polish and Italian, as low vendor rows"
+---
+
 <!-- provenance: decision record for the Haas NGC manual alignment of the shop-term glossary (CamCraftLabs#593); our own text. -->
 ## CamCraftLabs#593 - Shop-term glossary: the 2025 Haas NGC manuals aligned in English, Polish and Italian
 
