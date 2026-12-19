@@ -60,8 +60,27 @@ pub struct RuleSuggestion {
 /// The conditions a fix may wait for, and the check that sets each.
 /// `through_hole`: holes.rs, a flat-bottomed blind hole whose floor is thin and comes out
 /// square on an outside face (CamCraftLabs#274).
-pub const CONDITIONS: &[&str] = &[THROUGH_HOLE];
+/// `sheet_...`: sheet_holes.rs, which of the problems of MACH-SHEET-HOLE the finding is
+/// (CamCraftLabs#641).
+pub const CONDITIONS: &[&str] = &[
+    THROUGH_HOLE,
+    SHEET_SMALL,
+    SHEET_CLOSE,
+    SHEET_BEND,
+    SHEET_TAB,
+    SHEET_CORNER,
+];
 pub const THROUGH_HOLE: &str = "through_hole";
+/// A hole smaller than the sheet is thick.
+pub const SHEET_SMALL: &str = "sheet_small_hole";
+/// A hole too close to another hole or to a cut edge.
+pub const SHEET_CLOSE: &str = "sheet_close_hole";
+/// A hole too close to a bend.
+pub const SHEET_BEND: &str = "sheet_hole_at_bend";
+/// A tab or web that is too narrow.
+pub const SHEET_TAB: &str = "sheet_narrow_tab";
+/// A corner of the blank with too small a radius.
+pub const SHEET_CORNER: &str = "sheet_sharp_corner";
 
 #[derive(Debug, Deserialize)]
 pub struct Rule {
@@ -80,6 +99,9 @@ pub struct Rule {
     /// part of expected.json fires it.
     #[serde(default)]
     pub seeded_by: Option<String>,
+    /// Why the pages of a rule that is not `source_checked` are still to be read.
+    #[serde(default)]
+    pub pages_open: Option<String>,
 }
 
 /// A source of this form is our own rule and cites no book.

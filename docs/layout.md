@@ -17,6 +17,7 @@ In a rule file:
 - `processes` (mold) names the processes of the rule. `processes.json` has no list of rules.
 - `part_check: true` (mold) puts the rule in the "what was checked" list and in the MCP tool's text. It needs a sketch and a seeded case.
 - `seeded_by` names the test file that seeds the rule, when no part of `expected.json` fires it.
+- A rule whose pages nobody has read yet has `source_checked: false` and says why: `pages_open` (machinability), or an open question in `open` that needs a source (mold).
 
 Write no test that counts the rules: two PRs that both change 25 to 26 merge without a conflict and are then wrong.
 
@@ -54,6 +55,7 @@ The rule, source, decision and changelog files then merge clean. What still conf
 | the `SKETCHES` list of `pictures.rs` (machinability) or of the mold crate | nothing: the `.svg` file is enough |
 | `hit::PART_RULES` (mold) | `part_check: true` in the rule's file |
 | the `by_setting` list of `crates/machinability/tests/parts.rs` | `seeded_by` in the rule's file; a path from `tests/`, so `../src/<name>_tests.rs` also works |
+| a list of rules with unread pages in `tests/sources.rs` (`PAGES_NOT_YET_READ`, `NOT_READ`) | `pages_open` (machinability) or `open` (mold) in the rule's file |
 | a test that counts rules, or the checklist tests of `tests/sources.rs` | nothing: they are gone |
 | the source checklist and the rule tables of the guides | nothing: the rule's file has the books, the pages and `source_checked` |
 

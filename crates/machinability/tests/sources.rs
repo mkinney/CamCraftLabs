@@ -225,18 +225,23 @@ fn a_finding_carries_the_checked_page() {
 
 /// CamCraftLabs#97 item 5 is done: every rule of the shipped table that cites a book has its
 /// pages and `source_checked: true`. A new rule that cites a book needs its pages too.
+/// The exception is a rule that says in `pages_open` why its pages are still to be read. It shows
+/// "(page not yet checked)" until someone reads them; then the field goes away.
 #[test]
-fn every_rule_that_cites_a_book_is_checked() {
+fn every_rule_that_cites_a_book_is_checked_or_says_why_not() {
     let r = rules().unwrap_or_else(|e| panic!("{e}"));
-    let unchecked: Vec<&str> = book_rules(&r)
-        .into_iter()
-        .filter(|id| {
-            let rule = &r.rules[*id];
-            !rule.source_checked || rule.pages.is_empty()
-        })
-        .collect();
-    assert!(
-        unchecked.is_empty(),
-        "rules without a checked page (see \"Checking the sources\" in docs/machinability.md): {unchecked:?}"
-    );
+    for id in book_rules(&r) {
+        let rule = &r.rules[id];
+        let why = rule.pages_open.as_deref();
+        assert!(!rule.pages.is_empty(), "{id} gives no page");
+        assert_eq!(
+            rule.source_checked,
+            why.is_none(),
+            "{id} (see \"Checking the sources\" in docs/machinability.md)"
+        );
+        if let Some(why) = why {
+            assert!(!why.trim().is_empty(), "{id}: pages_open is empty");
+            assert!(rule.document().ends_with("(page not yet checked)"), "{id}");
+        }
+    }
 }

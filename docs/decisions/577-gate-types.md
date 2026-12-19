@@ -38,7 +38,8 @@ but the edge gate):
   orifice's height, or is too thin to hold the 1 mm start cylinder the script extrudes the cone from,
   is refused with the reason. The note says that the tilted cone needs a tilted plate or a tapered
   cutter on a 3-axis mill.
-- **Pin** (MOLD-GATE-PIN, Gastrow pp. 2-6, Jones, The Mould Design Guide, pp. 355-371): refused
+- **Pin** (replaced by CamCraftLabs#608, [608-three-plate.md](608-three-plate.md): `--gate pin` now
+  makes a three-plate mold) (MOLD-GATE-PIN, Gastrow pp. 2-6, Jones, The Mould Design Guide, pp. 355-371): refused
   before anything is planned, with "a pin (pinpoint) gate needs a three-plate mold ... mold make
   builds only a two-plate mold". The rule holds the book sizes for a later three-plate builder.
 

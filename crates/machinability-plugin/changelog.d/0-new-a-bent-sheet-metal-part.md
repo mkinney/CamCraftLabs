@@ -1,0 +1,1 @@
+- New: a bent sheet-metal part is checked for features that punch or bend badly: a hole smaller than the sheet is thick, holes too close to each other, to an edge or to a bend, narrow tabs, and (a note) sharp corners of the blank. Each finding gives the distance, the limit and the fixes for that problem.

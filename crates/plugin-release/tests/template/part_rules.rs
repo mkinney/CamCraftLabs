@@ -17,12 +17,11 @@ pub fn texts(folder: &str) -> Vec<(String, String)> {
         .collect()
 }
 
-/// The rules the part checks can fire, from the mold crate's sources: the MOLD-* rules with
-/// `part_check` in their file and the CAST-* part rules of `cast::PART_RULES`.
+/// The rules the part checks can fire: the MOLD-* rules of docs/mold-rules and the CAST-* part
+/// rules of `cast::PART_RULES`.
 pub fn mold_part_rules() -> Vec<String> {
-    let mut rules: Vec<String> = texts("data/mold/rules")
+    let mut rules: Vec<String> = texts("docs/mold-rules")
         .into_iter()
-        .filter(|(_, text)| text.contains("\"part_check\": true"))
         .map(|(id, _)| id)
         .collect();
     let cast = read_root("crates/mold/src/cast.rs");

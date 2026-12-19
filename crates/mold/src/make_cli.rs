@@ -34,8 +34,10 @@ pub const USAGE: &str = "  mold make <part.step|part.solidcraft|part.sc|part.jso
       --mold-material sika-ec433|sika-ec439|epoxacast655): the cavity takes the plastic's and
       the epoxy's cure shrinkage, and the epoxy's limits are findings (EPOXY-LIMITS).
       --gate picks the gate (CamCraftLabs#577): edge (the default), fan, tab or tunnel (submarine),
-      each sized by its rule (MOLD-GATE, MOLD-GATE-FAN, -TAB, -TUNNEL); pin (pinpoint) is
-      refused: it needs a three-plate mold.
+      each sized by its rule (MOLD-GATE, MOLD-GATE-FAN, -TAB, -TUNNEL), or pin (pinpoint):
+      a three-plate mold (CamCraftLabs#608) with the runner between a sprue plate and a
+      floating plate and a pin gate under each cavity (MOLD-GATE-PIN); --gate-at X,Y places
+      it. The plan says how far each plane must open.
   mold make <part> --process resin-silicone|pewter-silicone --out MOLD.json
              [--material smooth-cast-300|pewter-low-melt|METAL] [--mold-material SILICONE]
              [--part-out PART.json] [--parting MM] [--shrink PCT] [--part-body NAME] [--format ...]
@@ -242,6 +244,17 @@ pub fn run(args: &[String]) -> Result<(), String> {
                 p.cuts.len(),
                 made.report.findings.len()
             );
+            if let Some(t) = &p.three_plate {
+                println!(
+                    "three plates: sprue plate {:.1}, floating plate {:.1}, moving half {:.1} mm; open the parting plane {:.1} mm, then the runner plane (Z {:.3}) {:.1} mm",
+                    t.sprue_plate_mm,
+                    t.floating_plate_mm,
+                    t.moving_plate_mm,
+                    t.parting_stroke_mm,
+                    t.runner_plane,
+                    t.runner_stroke_mm
+                );
+            }
             if let Some(l) = &p.layout {
                 let flow = l.flow_mm.iter().map(|f| format!("{f:.1}"));
                 let runner = l.runner_mm.iter().map(|d| format!("{d:.2}"));
