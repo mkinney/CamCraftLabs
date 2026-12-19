@@ -29,7 +29,7 @@ language the rows are in the order to read them:
 1. native review;
 2. books, then termbases (`high` and `medium`);
 3. the CamCraft catalog, then the SolidCraft catalog (`high` and `medium`);
-4. `low` rows;
+4. `low` rows: books, termbases, catalogs, then vendor manuals in a maker's translation, then Wikidata;
 5. `app UI string` rows.
 
 `--best` keeps only the first row of each term. It is a starting point, not a decision: it hides the
@@ -50,6 +50,7 @@ the attribution lines, which need a check before the file is published elsewhere
 | `<lang>-review.tsv` | a native speaker's review of the terms (ro): the term shown, the verdict, the reviewer's term, a status and the reviewer's full note |
 | `zh-CN-camcraft.tsv` | the same for CamCraft's `assets/i18n/zh-CN.toml` |
 | `<lang>-books.tsv` | the book pass: native terms read in technical dictionaries, native shop books, machine manuals and the EU Machinery Regulation, one row per native term and source, with the page; same columns as `<lang>.tsv` |
+| `<lang>-vendor.tsv` | a machine maker's own translation of its manual, aligned with the English edition by section, figure and table (pl, it: the 2025 Haas NGC mill and lathe manuals); same columns as `<lang>-books.tsv`, the note starts with the section (`§ 7.1.43`); always `low`, read after the books and before Wikidata |
 | `<lang>-wikidata.tsv` | labels and aliases of Wikidata items (CC0) whose English description we read for the shop sense, for terms that no book filled; source `wikidata Q<id>`, always `low` (hi he id sv, and de fa fr ko no pt uk vi from the third pass) |
 | `rejected-senses.tsv` | words the third pass read on a page and did not accept, because the page uses them in another sense: term, sense wanted, language, word, source and page, actual sense. No script exports this file |
 | `book-sources.tsv` | the books, dictionaries, manuals and regulation that the book files cite: id, kind, language, citation |
@@ -258,8 +259,28 @@ first-pass rows were read again for the high-risk senses before they came in (no
   percussion drilling for *peck*, a counterbore for *countersink*, and so on. A test keeps the two apart.
 - A near sense that still helps a translator is `low`, and its note names the sense (`sense: burr`).
 - `maker's translation, reads as machine-made`: the December 2025 Haas manuals in Polish and
-  Italian. Such a row is always `low`.
+  Italian. Such a row is always `low`. Its rows are now in `pl-vendor.tsv` and `it-vendor.tsv` (see
+  below).
 - *Spot drill* is still blank in most languages: the books name the centre drill only.
+
+## Haas NGC manuals in three languages, 2026-12-19
+
+The December 2025 Haas NGC mill (96-8210 rev V) and lathe (96-8910 rev V) operator's manuals in English,
+Polish and Italian have the same pages, sections, figures and tables. Each of the 57 terms of the gap
+report was looked up in the English edition, and the Polish and Italian word was read at the same section,
+figure or table. The high-risk senses came first: spot and centre drill, counterbore and countersink,
+peck and deep-hole drilling, work offset and tool length offset, climb and conventional.
+
+- One row per term and language in `pl-vendor.tsv` (25 terms) and `it-vendor.tsv` (28 terms): the word,
+  the printed page, and the section number at the start of the note. The pass-3 rows of these manuals
+  moved here from the book files.
+- The text is the maker's translation and reads as machine-made, so every row is `low`. Several of its
+  words are wrong for the shop sense; 21 of them are in `rejected-senses.tsv` (block `Haas NGC 2025
+  alignment`): reaming words for counterbore, an uphill word for climb, a software word for setup,
+  *tolerance* for an allowance, a jump for stepover.
+- The manuals do not use most CAD words (tab, boss, title block, balloon, flat pattern, the joint types),
+  nor countersink, conventional milling, deburr, hub, shaft, datum, weld, pipe or fit in the glossary
+  sense.
 
 ## How it was built
 

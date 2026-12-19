@@ -27,6 +27,8 @@ CATALOG_SOURCE = {'solidcraft': re.compile(r'^SolidCraft assets/locales/[a-zA-Z-
                   'camcraft': re.compile(r'^CamCraft assets/i18n/zh-CN\.toml@[0-9a-f]{7,12} '
                                          r'(line \d+|term list \(lines \d+-\d+\))$')}
 BOOK_FILE = re.compile(r'^([a-zA-Z]+(?:-CN)?)-books(?:-2)?\.tsv$')
+VENDOR_FILE = re.compile(r'^([a-zA-Z]+(?:-CN)?)-vendor\.tsv$')
+SECTION = re.compile(r'^§ \d+(\.\d+)*[;:]? ')  # a vendor row's note starts with the manual's section number
 BOOK_SOURCE = re.compile(r'^([A-Z0-9][A-Z0-9-]*) (p\. \d+|pp\. \d+-\d+|PDF p\. \d+|p\. L 165/\d+)$')
 PARTIAL = {'solidcraft': {'de', 'ko'}, 'camcraft': set()}  # partial catalogs: at most medium
 
@@ -184,11 +186,29 @@ class GlossaryFiles(unittest.TestCase):
             self.assertTrue(c['rejected_word'] and c['actual_sense'], name)
             if c['language'] not in third:
                 third[c['language']] = [r for r in termbase.language_rows(ROOT, c['language'])
-                                        if 'pass 2026-12-19' in r['note']]
+                                        if 'pass 2026-12-19' in r['note'] or r['origin'] == 'vendor-manual']
             sense = '' if c['sense_wanted'] in (c['term'], 'peck drilling') else 'sense: ' + c['sense_wanted']
             for r in third[c['language']]:
                 self.assertFalse(r['term'] == c['term'] and sense in r['note']
                                  and r['native_term'].lower() == c['rejected_word'].lower(), name)
+
+    def test_vendor_files_cite_a_manual_section_and_page_and_stay_low(self):
+        rank = {t['term']: t['rank'] for t in rows('terms.tsv')[1]}
+        kinds = {s['id']: s['kind'] for s in rows('book-sources.tsv')[1]}
+        names = [n for n in os.listdir(ROOT) if VENDOR_FILE.match(n)]
+        self.assertTrue(names)
+        for name in names:
+            lg = VENDOR_FILE.match(name).group(1)
+            self.assertIn(lg, BOOK_LANGS, name)
+            _, cells = rows(name)
+            self.assertEqual([int(c['rank']) for c in cells], sorted(int(c['rank']) for c in cells), name)
+            for c in cells:
+                self.assertEqual((c['language'], c['rank']), (lg, rank[c['term']]), name)
+                self.assertTrue(c['native_term'] and len(c['native_term']) <= 60, name + ': a term, not a text')
+                m = BOOK_SOURCE.match(c['source'])
+                self.assertTrue(m and kinds.get(m.group(1)) == 'manual', name + ' ' + c['source'])
+                self.assertEqual(c['confidence'], 'low', name + ' ' + c['term'])
+                self.assertRegex(c['note'], SECTION, name + ' ' + c['term'])
 
     def test_wikidata_files_cite_an_item_and_stay_low(self):
         _, terms = rows('terms.tsv')

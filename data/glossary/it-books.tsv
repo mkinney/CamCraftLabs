@@ -32,7 +32,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 183	climb milling	milling where the cutter rotation and the feed go the same way (down milling)	it	fresatura concorde	HEIDENHAIN-TNC124-IT-1999 p. 91	medium	first pass 2026-12-19
 217	peck	drilling in steps, backing out to clear chips	it	foratura profonda	HEIDENHAIN-TNC124-IT-1999 p. 43	low	first pass 2026-12-19
 217	peck	drilling in steps, backing out to clear chips	it	foratura profonda universale	HEIDENHAIN-TNC128-IT-2014 p. 416	medium	third pass 2026-12-19; cycle 205, universal pecking in the English edition
-222	spot drill	short stiff drill used to start a hole at an exact location before drilling	it	foratura a punti	HAAS-IT-MILL-2025 p. 377	low	third pass 2026-12-19; sense: the G82 cycle; maker's translation, reads as machine-made
 223	stock to leave	material deliberately left on for a later finishing pass	it	sovrametallo	HEIDENHAIN-TNC128-IT-2014 p. 442	high	first pass 2026-12-19; word read in 12 documents
 248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	it	lamatura	IT-CHIRONE1-2022 p. 388	high	first pass 2026-12-19; word read in 9 documents
 250	spindle speed	rotation speed of the spindle, in revolutions per minute	it	numero di giri del mandrino	HEIDENHAIN-TNC128-IT-2014 p. 151	medium	third pass 2026-12-19
