@@ -2,10 +2,11 @@
 # Builds the Make Parametric SolidCraft plugin's package folder (CamCraftLabs#742):
 #   <out>/plugin.json            the manifest (made by the crate's make-parametric-plugin-manifest)
 #   <out>/make-parametric.wasm   the WebAssembly component
+#   <out>/icons/*.svg            the icon of the ribbon button and the menu rows
 #   <out>/tests/*.json           the plugin's own test cases (left out of a release zip)
 #   <out>/tests/*.sc             the designs the cases open, made from designs/*.json
 # The folder is what `solidcraft-cli plugin check|test` take. Needs the Rust target
-# wasm32-unknown-unknown and solidcraft-cli 0.67.0 or later on PATH (ci/install-tools.sh);
+# wasm32-unknown-unknown and solidcraft-cli 0.67.0 or later on PATH (release/solidcraft-make-parametric/repo/ci/install-tools.sh);
 # wasm-tools is used from PATH, or built at 1.243.0 when missing. The core module imports only
 # SolidCraft's interfaces, so it needs no adapters (unlike the machinability plugin's).
 # Usage: crates/make-parametric-plugin/package.sh <out folder>   (run from anywhere)
@@ -29,7 +30,8 @@ cargo build -p make-parametric-plugin --lib --release --target wasm32-unknown-un
 core="$root/target/wasm32-unknown-unknown/release/make_parametric_plugin.wasm"
 
 rm -rf "$out"
-mkdir -p "$out/tests"
+mkdir -p "$out/tests" "$out/icons"
+cp "$here"/icons/*.svg "$out/icons/"
 wasm-tools component new "$core" -o "$out/make-parametric.wasm"
 wasm-tools validate "$out/make-parametric.wasm"
 

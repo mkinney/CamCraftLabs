@@ -1,6 +1,7 @@
 {
   "plugin.name": "Make Parametric",
   "plugin.description": "Finds the plain numbers in the open design's features and sketch dimensions, groups the ones that repeat and turns them into named parameters. Runs on your computer; no network access.",
+  "workshop.summary": "Turns the typed-in numbers of a finished design into named parameters: change one value and every hole, wall or radius that uses it follows.",
   "panel.title": "Make Parametric",
   "panel.col.use": "Use",
   "panel.col.name": "Name",

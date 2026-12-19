@@ -1,64 +1,112 @@
 # Make Parametric for SolidCraft
 
 A SolidCraft plugin that turns the typed-in numbers of a finished design into named parameters.
-You drew a plate, put four 6.6 mm holes in it, rounded two edges at 3 mm and cut a 4 mm pocket.
-Now the customer wants a looser fit for the M6 screws. Without parameters you edit four holes one
-by one. With this plugin you press **Scan**, see that the row `m6_clearance` is ticked, and press
-**Apply**. From then on the four holes follow one parameter: change it to 6.8 mm and all four change.
+You drew a plate, drilled four equal holes in it and rounded two edges at 3 mm. Now the customer
+wants the edges at 10 mm. Without parameters you open each fillet and type the number again. With
+this plugin you press **Scan**, see that the row `fillet_radius` is ticked, and press **Apply**.
+From then on both edges follow one parameter: change it once and both change.
 
-It runs inside SolidCraft's plugin sandbox, needs no account, asks for no folder and sends nothing
-over the network.
+It runs inside SolidCraft's plugin sandbox, needs no account, asks for no permission and sends
+nothing over the network.
+
+| | |
+|---|---|
+| ![The sample plate as drawn, 100 mm long with 3 mm rounded edges](docs/images/01-plate-as-drawn.png) | ![The same plate after two parameters were changed: 140 mm long with 10 mm rounded edges](docs/images/02-plate-after-the-change.png) |
+| The plate as drawn. | The same plate after Apply, with `plate_length` and `fillet_radius` changed. |
+
+The pictures are drawn by SolidCraft 0.67.0 without its window, from the plugin's own sample plate.
+They show the part, not the plugin's panel.
 
 This repository holds only the release: the workflow that builds the plugin from
 [CamCraftLabs](https://github.com/mkinney/CamCraftLabs) at the commit named in `source.toml`, tests
 it with SolidCraft headless and publishes it, plus this README, the changelog and the license. The
 code (`crates/make-parametric-plugin`), its issues and its guide are in CamCraftLabs.
 
+## Three steps
+
+1. **Scan.** Open your design, click **Make Parametric** on the **Model** tab and press **Scan**.
+   The panel lists the numbers that are typed into the design. Equal numbers of the same kind are
+   one row: four 6.6 mm holes are one row.
+2. **Tick and name.** Rows that are used more than once are ticked already. Click a row to tick or
+   untick it. Double-click it to give it your own name.
+3. **Apply.** Each ticked row becomes one parameter, and every feature of that row follows it.
+   Change the parameter in SolidCraft's parameter table and the part changes with it.
+
+The part does not change shape when you press **Apply**, and one **Undo** takes all of it back.
+
 ## Install
 
-You need SolidCraft 0.67.0 or later.
+You need SolidCraft 0.67.0 or later (the release names its own minimum in `plugin.json`).
 
 1. In SolidCraft open **Preferences > Plugins**.
 2. Choose **Install from URL…** and paste `mkinney/solidcraft-make-parametric`.
-3. Choose **Review package**. The plugin asks for no command group and no folder: it only reads
-   the design, adds parameters and changes feature and sketch values, the same as you can by hand.
+   To pin a version, add its tag: `mkinney/solidcraft-make-parametric@v0.1.0`.
+3. Choose **Review package**. SolidCraft downloads the release's one `.zip`, checks it against the
+   SHA-256 that GitHub lists for it, and shows what the plugin asks for. This one asks for no
+   command group and no folder: it only reads the design, adds parameters and sets feature and
+   sketch values, the same as you can by hand.
 4. Choose **Install**. The **Make Parametric** button appears on the **Model** tab of the ribbon.
 
-Or download `make-parametric-<version>.zip` from the latest release (do not unzip it) and use
-**Install plugin…** on the same page.
+Or download `make-parametric-<version>.zip` from the
+[latest release](https://github.com/mkinney/solidcraft-make-parametric/releases/latest) (do not
+unzip it) and use **Install plugin…** on the same page. The Mac App Store build of SolidCraft
+installs only this way, from the `.zip`.
 
-## Use it
+## What you see in the panel
 
-1. Open a design and click **Make Parametric**. The panel opens.
-2. Press **Scan**. The plugin reads every feature and every sketch dimension and lists the values
-   that are still typed-in numbers. Values that are already a formula or a parameter are left
-   alone, and so are driven (reference) dimensions.
-3. Equal values of the same kind become one row: four holes of 6.6 mm are one row, used by 4
-   features. Each row gets a name from what it is:
-   - a hole that fits an ISO metric screw clearance or tap drill: `m6_clearance`, `m5_tap`;
-     other holes `hole_dia`, and their depth `hole_depth`;
-   - a fillet `fillet_radius`, a chamfer `chamfer`, a shell `wall`;
-   - a cut extrude `pocket_depth`, a joined one `boss_height`, one that makes a new body
-     `plate_thickness` (or its own name, `base_thickness` for an extrude named Base);
-   - a box `block_length`, `block_width`, `block_height` (from the box's name);
-   - a sketch dimension the sketch's name plus `_length`, `_width`, `_dia`, `_radius` or `_angle`.
-4. Rows used more than once, and the main sizes (a box's length, width and height, the thickness
-   of the extrude that makes the body), are ticked. A number used once that is not a main size is
-   shown but not ticked; tick it yourself if you want it.
-5. Click a row to tick or untick it. Double-click it (or press **Rename**) to give it your own name.
-6. Press **Apply**. The plugin adds one parameter per ticked row and points every feature and
-   dimension of that row at it. It is one step: **Undo** takes all of it back.
-7. Change a parameter in SolidCraft's parameter table; every feature that uses it follows.
+- **Scan** reads every feature and every sketch dimension. Values that are already a formula or a
+  parameter are left alone, and so are driven (reference) dimensions and zeros.
+- Each row gets a name from what it is:
+  - a hole that fits an ISO metric screw clearance or tap drill: `m6_clearance`, `m5_tap`;
+    other holes `hole_dia`, and their depth `hole_depth`;
+  - a fillet `fillet_radius`, a chamfer `chamfer`, a shell `wall`;
+  - a cut extrude `pocket_depth`, a joined one `boss_height`, one that makes a new body
+    `plate_thickness` (or its own name, `base_thickness` for an extrude named Base);
+  - a box `block_length`, `block_width`, `block_height` (from the box's name);
+  - a sketch dimension the sketch's name plus `_length`, `_width`, `_dia`, `_radius` or `_angle`.
+- Rows used more than once, and the main sizes (a box's length, width and height, the thickness of
+  the extrude that makes the body), are ticked. A number used once that is not a main size is
+  shown but not ticked; tick it yourself if you want it.
+- **Rename** does the same as a double-click on a row.
+- If you change the design after **Scan**, **Apply** refuses and asks you to scan again, so it
+  never writes a parameter into a feature that has changed.
 
-If you change the design after **Scan**, **Apply** refuses and asks you to scan again, so it never
-writes a parameter into a feature that has changed.
+A name is only a name. `m6_clearance` says what the number looked like when you scanned. If you
+set it to the size of another screw, rename it, and check the hole size yourself.
 
-## What it does not do yet
+## Limits
 
-It makes each row a plain parameter. It does not find relations between them, for example that the
-hole spacing is the plate length less two margins, or that a pocket is centred. That is planned
-for a later version.
+- It does not find relations between numbers. It does not know that the holes sit a fixed distance
+  from the edge, so when you make the plate longer, the holes stay where you drew them (the second
+  picture shows this). You can write such a formula yourself in the parameter table.
+- It needs a design with features. An imported STEP part or a mesh has no typed-in numbers to find.
+- Two numbers that are equal by chance and of the same kind land in one row. Look at **Used by**
+  before you press **Apply**.
+- A design with a very large number of features is refused with a message.
+- The panel is in English only for now.
+
+## Updates
+
+The plugin names this repository in `updates.github`. SolidCraft shows **Update to x.y.z** on the
+plugin's card in **Preferences > Plugins** when a newer stable release is out (unless you turned
+update checks off). **Remove** on the same card removes the plugin. The parameters it made are
+normal SolidCraft parameters, so they stay in your designs.
+
+## About
+
+Make Parametric is part of the CamCraft Labs work around
+[CamCraft](https://github.com/NeoTech/Camcraft), the open-source CAM program. It runs in
+[SolidCraft](https://solidcraft.io/)
+([GitHub: tangency-labs/solidcraft](https://github.com/tangency-labs/solidcraft)), the CAD program.
+This plugin is independent: it is not made, reviewed or endorsed by SolidCraft's makers, Tangency
+Labs.
+
+## Releasing (maintainers)
+
+Each change to this repository's files is made in CamCraftLabs
+(`release/solidcraft-make-parametric/`) and reviewed there; nothing is pushed to `main` here by
+hand. The steps are in CamCraftLabs' `docs/make-parametric-plugin.md`.
 
 ## License
 
-Apache-2.0, see `LICENSE`.
+Apache-2.0, the same as CamCraftLabs. See `LICENSE`.

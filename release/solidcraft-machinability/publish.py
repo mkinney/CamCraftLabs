@@ -59,7 +59,7 @@ import dry_run  # noqa: E402
 from release_args import bare, check_args, must_be_newer, need_tar_filters, newest  # noqa: E402
 from repo_files import ALLOWED, CORE, EXTRAS, add_notes, has_section, only_allowed, refresh, set_source  # noqa: E402,F401
 from repo_files import files_of as repo_files_of  # noqa: E402,F401
-import plugins  # noqa: E402  (--plugin: machinability by default, or moldability, CamCraftLabs#371)
+import plugins  # noqa: E402  (--plugin: one of plugins.PLUGINS, machinability by default, CamCraftLabs#371)
 import workshop  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -86,6 +86,7 @@ def on_main(sh, commit):
     r = sh.run(["git", "-C", ROOT, "merge-base", "--is-ancestor", commit, "origin/main"], check=False)
     if r.returncode != 0:
         raise SystemExit(f"{commit} is not on CamCraftLabs main: release only merged, reviewed code")
+    return f"source: CamCraftLabs {commit} is on main"
 
 
 def snapshot(sh, commit, dest):
@@ -302,8 +303,7 @@ def release(sh, a, work, today):
         with open(a.notes) as f:
             notes = f.read()
     report = []
-    on_main(sh, a.commit)
-    report.append(f"source: CamCraftLabs {a.commit} is on main")
+    report.append(on_main(sh, a.commit))
     exists = repo_exists(sh)
     released = released_tags(sh) if exists else []
     if newest(released) == a.tag:

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds the Make Parametric SolidCraft plugin's package folder (plugin.json,
-# the Wasm component and its tests/ cases with their designs) into the given
+# the Wasm component, its icon and its tests/ cases with their designs) into the given
 # folder. The release workflow of the public plugin repository runs this at the
 # CamCraftLabs commit named in its source.toml (CamCraftLabs#742).
 # Original script.
@@ -13,7 +13,6 @@
 #   "min_host_version": "0.67.0" or later,
 # and a tests/ case for every entry (the workflow runs
 # `solidcraft-cli plugin test --require-cases` on the zip's files plus tests/).
-# manifest.rs does not write `updates` yet: it must before the first release.
 # package.sh may use cargo with the target wasm32-unknown-unknown and the
 # programs that the plugin repository's ci/install-tools.sh puts on PATH:
 # solidcraft-cli and wasm-tools.

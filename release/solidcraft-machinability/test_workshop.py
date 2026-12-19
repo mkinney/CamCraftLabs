@@ -29,7 +29,13 @@ PLUGIN_JSON = {
         "runtime": {"permissions": {"command_groups": ["file"],
                                     "files": [{"name": "work", "read": True, "write": True}]}},
     },
+    # CamCraftLabs#742: no `permissions` at all.
+    "make-parametric": {"id": "make-parametric", "name": "Make Parametric", "version": "0.1.0",
+                        "min_host_version": "0.67.0", "runtime": {}},
 }
+# Each plugin and its release folder.
+FOLDERS = (("machinability", "solidcraft-machinability"), ("moldability", "solidcraft-moldability"),
+           ("make-parametric", "solidcraft-make-parametric"))
 HAND = {
     "machinability": """{
   "schema": 1,
@@ -305,7 +311,7 @@ class Template(unittest.TestCase):
     def test_each_template_ships_its_cover_and_whole_gallery_at_1200_by_900(self):
         import repo_files
 
-        for plugin_id, folder in (("machinability", "solidcraft-machinability"), ("moldability", "solidcraft-moldability")):
+        for plugin_id, folder in FOLDERS:
             repo = os.path.join(HERE, "..", folder, "repo")
             self.assertEqual(workshop.pictures_in(repo, plugin_id), [workshop.COVER, *workshop.GALLERY[plugin_id]])
             for rel in workshop.pictures_in(repo, plugin_id):
@@ -316,7 +322,7 @@ class Template(unittest.TestCase):
         import repo_files
 
         self.assertIn(workshop.COVER, repo_files.EXTRAS["machinability"])
-        for plugin_id, folder in (("machinability", "solidcraft-machinability"), ("moldability", "solidcraft-moldability")):
+        for plugin_id, folder in FOLDERS:
             shipped = os.path.isfile(os.path.join(HERE, "..", folder, "repo", workshop.COVER))
             self.assertEqual(workshop.COVER in repo_files.EXTRAS[plugin_id], shipped, plugin_id)
         self.assertIn(workshop.FILE, repo_files.CORE)

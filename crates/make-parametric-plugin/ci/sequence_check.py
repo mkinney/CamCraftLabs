@@ -31,11 +31,11 @@ TOLERANCE = 1e-6
 
 
 def make_zip(package, out_dir):
-    """The package's plugin.json and component in a zip, as a release has them."""
+    """The package's plugin.json, component and icon in a zip, as a release has them."""
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, f"{PLUGIN_ID}.zip")
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
-        for name in ("plugin.json", f"{PLUGIN_ID}.wasm"):
+        for name in ("plugin.json", f"{PLUGIN_ID}.wasm", f"icons/{PLUGIN_ID}.svg"):
             z.write(os.path.join(package, name), name)
     return path
 
