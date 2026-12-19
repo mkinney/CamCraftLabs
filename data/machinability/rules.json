@@ -206,6 +206,18 @@
         { "fix": "Keep the hole and plan for it: a spot drill first, a short carbide drill, a high spindle speed and pecks that clear the chips.", "trade_off": "Extra tools and a longer cycle, and a broken drill in the hole can scrap the part." }
       ]
     },
+    "MACH-CBORE": {
+      "severity": "note",
+      "title": "Counterbore does not fit a standard cap screw",
+      "why": "A counterbore for a socket head cap screw is cut with a stock counterbore tool whose pilot fits the clearance hole. The clearance hole names the screw; the counterbore should then be that screw's diameter (within 0.25 mm, our own tolerance) and at least as deep as its head, or the shop needs a special tool or an interpolated bore, and the head may not seat. A stepped bore for a bearing or a bushing is not a screw counterbore.",
+      "source": "Machinery's Handbook (31st ed., Industrial Press, 2020): drill and counterbore sizes for metric socket head cap screws; Machinery's Handbook (31st ed., Industrial Press, 2020): drill and counterbore sizes for socket head cap screws (1960 series)",
+      "source_checked": true,
+      "pages": ["1744", "1815"],
+      "suggestions": [
+        { "fix": "Make the counterbore the table diameter of the screw, and at least as deep as its head.", "trade_off": "A larger or deeper counterbore; check the wall beside it." },
+        { "fix": "If no stock tool fits, mill the counterbore with an end mill by circular interpolation.", "trade_off": "Slower than a counterbore tool, and a program for each size." }
+      ]
+    },
     "MACH-STOCK": {
       "severity": "will_fail",
       "title": "Part is larger than the stock",

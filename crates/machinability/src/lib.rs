@@ -12,6 +12,8 @@ pub mod bore;
 pub mod brep;
 pub mod bvh;
 pub mod card;
+pub mod cbore;
+pub mod cbore_table;
 pub mod chamferfix;
 pub mod chamfers;
 pub mod closeup;

@@ -26,7 +26,7 @@ fn the_shipped_table_passes_the_source_check() {
 }
 
 #[test]
-fn the_table_cites_books_for_thirty_two_rules() {
+fn the_table_cites_books_for_thirty_three_rules() {
     // the thirteen first rules, the five of the web research pass (CamCraftLabs#33),
     // MACH-NEAR-TRAVEL (CamCraftLabs#278), MACH-COOLANT (CamCraftLabs#290),
     // MACH-EDGE-ROUND (CamCraftLabs#291), MACH-FINISH (CamCraftLabs#292),
@@ -34,9 +34,10 @@ fn the_table_cites_books_for_thirty_two_rules() {
     // MACH-EDGE-CHAMFER (CamCraftLabs#425), MACH-SHEET-HOLE (CamCraftLabs#641),
     // MACH-HOLE-EDGE (CamCraftLabs#612), MACH-SLOT-DEPTH (CamCraftLabs#639),
     // MACH-HOLE-SMALL (CamCraftLabs#637), MACH-THREAD-ENGAGE (CamCraftLabs#635),
-    // MACH-SHEET-BEND (CamCraftLabs#642) and MACH-HOLE-BORE (CamCraftLabs#638)
+    // MACH-SHEET-BEND (CamCraftLabs#642), MACH-HOLE-BORE (CamCraftLabs#638)
+    // and MACH-CBORE (CamCraftLabs#640)
     let r = rules().unwrap_or_else(|e| panic!("{e}"));
-    assert_eq!(book_rules(&r).len(), 32, "{:?}", book_rules(&r));
+    assert_eq!(book_rules(&r).len(), 33, "{:?}", book_rules(&r));
 }
 
 /// The rules whose first source was Bralla or Boothroyd and Knight (before CamCraftLabs#164)

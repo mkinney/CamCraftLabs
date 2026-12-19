@@ -18,6 +18,7 @@ macro_rules! sketch_file {
 
 /// The sketch of each rule id of data/machinability/rules.json.
 pub const SKETCHES: &[(&str, &str)] = &[
+    sketch_file!("MACH-CBORE"),
     sketch_file!("MACH-CLAMP"),
     sketch_file!("MACH-CLOSED-FOLD"),
     sketch_file!("MACH-COOLANT"),
