@@ -1,3 +1,8 @@
+---
+issue: 756
+summary: "Product terms of the glossary (Machinability, Moldability, Make Parametric, nc2sc) in their own file, English first"
+---
+
 <!-- provenance: decision record for the product terms of the shop-term glossary (CamCraftLabs#756); our own text. -->
 ## CamCraftLabs#756 - Product terms in the glossary, step 1: English
 
