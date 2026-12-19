@@ -8,6 +8,7 @@ use camcraft_nclint::token::{Block, Word};
 use crate::known::is_probe;
 use crate::run::Ctx;
 use crate::state::m;
+use crate::unread::repeated;
 
 /// The block numbers that a GOTO of the program can reach.
 #[derive(Debug, Default)]
@@ -66,6 +67,8 @@ impl Ctx<'_> {
                 self.state.pos = [None; 3];
                 self.state.transforms.assign(&text);
             }
+            // An address given twice: which of the two the control takes is not known.
+            Line::Words(words) if repeated(&words).is_some() => self.state.forget_all(),
             Line::Words(words) => self.follow(&Block {
                 line: b.line,
                 words,

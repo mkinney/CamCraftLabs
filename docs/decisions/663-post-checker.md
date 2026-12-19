@@ -101,7 +101,7 @@ Such a code can also stand alone in its block, with its words in the next one (G
 
 While one is active, each move is listed as not checked with the code that is active, and no position is known. After the cancel the position is unknown until an absolute move sets it. The checks that need no position still run: feed, spindle, length offset after a change, and the words of a canned cycle.
 
-**The rotation of a work offset** (LinuxCNC pp. 942, 955; PathPilot G10 L2, p. 8, and its parameters, p. 20) is kept for each offset G54 to G59.3. A rotated offset may be the active one or become it later, so moves are listed while *any* offset has a rotation, also when the active one has none. P0 is the active offset. Where the offset is not known (a P with an expression, P10 and more, P0 after G54.1 or G59, which can have a P word, or with no offset set), nothing ends its rotation. L20 with R0 does not end one, because only L2 has a fact for it. A write to a parameter whose number is computed (`#[5220 + #1]`) may be a rotation and counts as one, on every control. The R of the other L numbers is a tool value and is no rotation.
+**The rotation of a work offset** (LinuxCNC pp. 942, 955; PathPilot G10 L2, p. 8, and its parameters, p. 20) is kept for each offset G54 to G59.3. A rotated offset may be the active one or become it later, so moves are listed while *any* offset has a rotation, also when the active one has none. P0 is the active offset. Where the offset is not known (a P with an expression, P10 and more, P0 after G54.1 or G59, which can have a P word, or with no offset set), nothing ends its rotation. L20 with R0 does not end one: PathPilot has a fact for the R of L20 (post processor guidelines, p. 2), LinuxCNC has one for L2 only, and listing the moves is the safe answer on both. A write to a parameter whose number is computed (`#[5220 + #1]`) may be a rotation and counts as one, on every control. The R of the other L numbers is a tool value and is no rotation.
 
 After a line that can do anything (a call, a GOTO target, a G code with an expression), a transform that the program uses anywhere may be active, and its moves are listed until the cancel. One that the program never uses counts as off there.
 
@@ -114,6 +114,18 @@ The codes are from the ncfacts of the four controls, except G68.1, G68.3 and G68
 **Dropped.** Computing the transformed points: scaling and rotation depend on settings and on the order of the codes, and each control needs its own cited rules. Making every transform possible after each call: then nothing after a call would be checked in a program that has no transform at all. A table for each control: a code with this meaning on one control only (G112 is a work offset on Haas) costs "not checked" lines on the others, never a pass.
 
 **Cost to change.** One line in the table of `transform.rs`.
+
+### A block with a word that cannot be read is listed, and nothing is known after it
+
+**Decided.** `unread.rs` lists a block as not checked when it has an address with no number, a number with two decimal points, a number with no address letter, or an address other than G and M given twice. No other check runs on the block, and everything is unknown after it. If the word is a G, every transform may be active. A block with only a tape mark or a program number (`% (name)`, `:1234`) is listed too, but changes no state.
+
+**Why.** Such a word was dropped or read in part, and the program passed: `G1 X Y1 F10`, and `G0 X1 2`, which LinuxCNC reads as X12 (white space inside a number has no meaning there, p. 909). A broken post can write these.
+
+**Dropped.** An error finding: an error cites a fact, and the four controls do not each have one for these faults. Joining `1 2` to 12 for every control: only LinuxCNC has the fact.
+
+**What it can miss.** The block is listed, but moves after it are checked only as far as the program sets the modes again, as after a call.
+
+**Cost to change.** One function in `unread.rs`.
 
 ### State before motion: a machine move defers the check
 

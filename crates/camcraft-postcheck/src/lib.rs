@@ -20,6 +20,7 @@ pub mod state;
 mod steps;
 mod transform;
 mod travel;
+mod unread;
 
 pub use binding::{Binding, FactRef, Item, Rule, Severity};
 pub use limits::Limits;
@@ -45,7 +46,9 @@ pub fn check(program: &str, binding: &Binding, limits: Option<&Limits>) -> Resul
     let mut cx = run::Ctx::new(binding, limits, flow::Jumps::of(&blocks))?;
     cx.state.transforms = transform::Transforms::of(&blocks);
     for b in &blocks {
-        cx.block(b);
+        if !cx.unreadable(b) {
+            cx.block(b);
+        }
     }
     travel::finish(&mut cx);
     let mut report = cx.report;

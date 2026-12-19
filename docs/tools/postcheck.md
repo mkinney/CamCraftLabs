@@ -53,6 +53,15 @@ A category with no fact for the control is reported as "not covered" in every re
 checked by a guess. One own rule has no control fact and is only ever a warning: a feed move with
 the spindle stopped, once per tool, not for a tool that has probed (G38, G31).
 
+A block with a word that cannot be read is listed as not checked, with the word: an address with no
+number (`X`), two decimal points (`X1..2`), a number with no address (`X1 2`), or an address other
+than G and M given twice (`X1 X5`). What it can change is unknown after it. This also lists a
+numbered block skip (`/2`). The checker does not call such a line an error, because it has no cited
+fact for it on every control.
+
+A block with `/` is read as if it runs (block delete off). With block delete on, the control skips
+it, and a state that only this block sets or cancels (`/G69`, `/G10 L2 P1 R0`) is then different.
+
 What it does not follow: macro statements, O-word branches and loops, and subprogram calls
 (reported as "not checked"; what they can change is unknown after them, and no finding rests on
 it), the position after a tool change, a change of work offset, G28, G30, G53 or a probe move

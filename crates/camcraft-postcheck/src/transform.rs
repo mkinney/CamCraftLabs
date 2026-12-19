@@ -11,6 +11,7 @@ use crate::flow::{squeeze, words};
 use crate::known::Mode;
 use crate::run::fmt_num;
 use crate::state::{AXES, g, value};
+use crate::unread::{repeated, unread_g};
 
 /// The transforms that are active independently of each other. The first three are the mirror
 /// image of X, Y and Z, because a cancel can name one axis only.
@@ -101,6 +102,12 @@ impl Transforms {
                 probe.rotate_offset(line, Mode::Unset);
             }
             t.rotates |= probe.rotated != 0;
+            if unread_g(b) {
+                t.used = [true; KINDS];
+                t.rotates = true;
+            }
+            // Only the first of two words with one letter is read above.
+            let twice = line.as_ref().is_some_and(|l| repeated(&l.words).is_some());
             for part in text.split('G').skip(1) {
                 if part.starts_with(['#', '[']) {
                     t.used = [true; KINDS];
@@ -112,8 +119,8 @@ impl Transforms {
                     .unwrap_or(part.len());
                 let code = part[..end].parse::<f64>().ok();
                 let code = code.map(|n| ('G', (n * 10.0).round() as i64));
-                // A G10 in a line that cannot be read as words.
-                t.rotates |= code == Some(g(100)) && line.is_none();
+                // A G10 in a line that cannot be read as words, or not in one way only.
+                t.rotates |= code == Some(g(100)) && (line.is_none() || twice);
                 match code.and_then(switch) {
                     Some((MIRROR, true)) => t.used[..AXES.len()].fill(true),
                     Some((kind, true)) => t.used[kind] = true,
