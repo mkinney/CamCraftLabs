@@ -29,8 +29,10 @@ WORKFLOWS = (
     'nclint-web',
     'never-crash',
     'offset-check lane',
+    'postcheck lane',
     'plugin release',
     'schema-fingerprint lane',
+    'Stale pull requests',
     'support-intake',
 )
 JOBS = ("loop", "review", "one-off", "workflow")
