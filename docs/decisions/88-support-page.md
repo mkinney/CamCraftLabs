@@ -1,3 +1,8 @@
+---
+issue: 88
+summary: "Support-tiers page on the evaluation site: `web = true` in folder `support/`, built by `build.sh` with the site banner and build commit, style and filter as files of the folder (`script-src 'self'`); output check exempts only the listed `.cps`/`.mch` file names, checks inline script/style of pages as strictly as prose and, in `.js`/`.css` files, flags only names with a real top-level domain; protocol-relative URLs now caught; a machine's tier counts only for the machine the report names"
+---
+
 ## CamCraftLabs#88 - Support-tiers page on the evaluation site
 
 **Decided.**

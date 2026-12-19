@@ -134,16 +134,21 @@ pub fn room(brep: &Brep, targets: &[Target], r: f64) -> Vec<Blocked> {
                 continue;
             }
             let shown = short(r);
-            let fillets = match far {
-                None => format!("a fillet of R{shown} needs {need:.2} mm"),
-                Some(_) => format!("the 2 fillets of R{shown} at its ends need {need:.2} mm"),
+            let why = match far {
+                None => "corner.wall",
+                Some(_) => "corner.wall_two",
             };
             tightest = Some(Blocked {
                 number: t.number,
                 at: t.at,
-                why: format!(
-                    "its wall is {width:.2} mm wide and {fillets}; R{} or less fits",
-                    down(max_radius)
+                why: crate::text::tf(
+                    why,
+                    &[
+                        ("width", &format!("{width:.2}")),
+                        ("radius", &shown),
+                        ("need", &format!("{need:.2}")),
+                        ("max", &down(max_radius)),
+                    ],
                 ),
                 wall: Some(Wall { width, max_radius }),
             });

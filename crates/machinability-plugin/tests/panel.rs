@@ -7,6 +7,7 @@ use machinability::fix::Pick;
 use machinability_plugin::list::{self, Kind, NONE_FOUND, Saved, View};
 use machinability_plugin::panel::{self, STATUS_ROWS, WIDTH};
 use machinability_plugin::report::{Cell, screen};
+use machinability_plugin::text::severity;
 use machinability_plugin::{fix, rate, runlog};
 
 fn read(rel: &str) -> String {
@@ -132,11 +133,8 @@ fn the_status_has_a_fixed_number_of_rows() {
 
 #[test]
 fn the_page_severity_words_and_short_places() {
-    assert_eq!(
-        panel::severity_word("will_fail"),
-        "Cannot be made as designed"
-    );
-    assert_eq!(panel::severity_word("costly"), "Costly");
+    assert_eq!(severity("will_fail"), "Cannot be made as designed");
+    assert_eq!(severity("costly"), "Costly");
     assert_eq!(
         panel::short_place("edge between face 10 and face 13 at (18.0, 26.0, 2.0)"),
         "faces 10 and 13 at (18, 26, 2)"
@@ -340,7 +338,10 @@ fn a_clean_part_says_so() {
             .all(|(id, _, i)| list::is_info_row(id) && *i == 0)
     );
     let text: Vec<&str> = tail.iter().map(|(_, t, _)| t.as_str()).collect();
-    assert_eq!(text.join(" "), list::NOT_CHECKED);
+    assert_eq!(
+        text.join(" "),
+        "Not checked: see docs/machinability.md, section Limits."
+    );
     assert_eq!(NONE_FOUND, "No problems found.");
     assert_eq!(r.reply["list"]["rows"], shown.len());
     assert_eq!(list::chosen(&r.model, None), ["Nothing to fix."]);

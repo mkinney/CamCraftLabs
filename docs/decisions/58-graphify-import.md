@@ -1,3 +1,8 @@
+---
+issue: 58
+summary: "graphify import: node-link reader with a structural format check, name-based ncfacts-to-code linker, table pinned"
+---
+
 ## CamCraftLabs#58 - graphify import: node-link reader and name-based ncfacts linker
 
 Refs CamCraftLabs#58. Steps 1 and 2 of the issue.

@@ -1,3 +1,8 @@
+---
+issue: 630
+summary: "a daily workflow comments on conflicting pull requests and labels stale ones; it never merges `main` into a branch, because that voids reviews and starts no CI"
+---
+
 ## CamCraftLabs#630 - conflicting and stale pull requests are flagged, not updated
 
 **Decided.** A daily workflow (`.github/workflows/stale-prs.yml`, code of `main` only) keeps one comment on each open pull request that conflicts with `main` or is stale, and the label `stale` on each stale one. Stale: open more than 3 days, or no commit, comment or review for 2 days. The comment names the conflicting files, the red checks, `needs-owner` or draft. It is edited in place, so it does not notify again. It pushes nothing and runs no code of a pull request. Conflicts are found with the attributes of an empty tree (`git --attr-source`), so the `merge=union` of `.gitattributes`, which GitHub's merge does not use, hides none.

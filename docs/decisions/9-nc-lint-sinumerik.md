@@ -1,3 +1,8 @@
+---
+issue: 9
+summary: "nc-lint Sinumerik 840D sl / 828D mill rule set: 9 rules from verified facts, rule-file `keywords` so `G41 NORM` blocks are read, lint only, 810M and Heidenhain left"
+---
+
 ## CamCraftLabs#9 - nc-lint: Siemens Sinumerik 840D sl mill rule set
 
 Fourth slice of CamCraftLabs#9, after PathPilot and LinuxCNC ([9-nc-lint-pathpilot-linuxcnc.md](9-nc-lint-pathpilot-linuxcnc.md)) and Mach4 ([9-nc-lint-mach4.md](9-nc-lint-mach4.md)). The "Done means" of the issue (PathPilot and LinuxCNC, merged in PR #16) was already met; this slice takes one of the controls that the issue lists after them. Results: the section "Siemens Sinumerik" in [`docs/pilot-report.md`](../pilot-report.md).

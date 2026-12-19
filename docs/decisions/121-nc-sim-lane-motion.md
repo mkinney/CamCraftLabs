@@ -1,3 +1,8 @@
+---
+issue: 121
+summary: "nc-sim lane: the cycle time and the collision check run on every program the lane reads, with a column each in the report and each \"not simulated\" reason once in the summary; an `NS-COLLISION` finding fails the lane; a seeded fault may name `NS-COLLISION`; \"not simulated\" does not fail the lane while the 770MX file lacks accelerations and geometry"
+---
+
 ## CamCraftLabs#121 - nc-sim lane: cycle time and collision for each program
 
 **Decided.** The lane (`nc-sim lane`, `lane/nc-sim.sh`) runs the cycle-time estimate and

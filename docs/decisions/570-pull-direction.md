@@ -1,3 +1,8 @@
+---
+issue: 570
+summary: "The Moldability plugin's `check` takes any pull: `pull_xyz` or one picked flat face (outward normal) or straight edge (towards +Z); a pick is saved as numbers; an input that would be ignored is refused"
+---
+
 ## CamCraftLabs#570 - Moldability takes any pull direction
 
 **Decided.** The `check` input gets two fields. `pull` gains the values `pick` and `xyz` beside the

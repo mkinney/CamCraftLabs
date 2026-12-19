@@ -1,3 +1,8 @@
+---
+issue: 226
+summary: "mold design research: the tool creates the mold (halves, cores, feed system, vents, pins, block) as a SolidCraft command script for the chosen process, material and machine, with part checks first; rule list with book pages and web sources (Xometry first, then Protolabs, Fictiv, Hubs), process table (injection, epoxy tooling, permanent mold, sand, plaster, Zamak by gravity, pewter and resin into silicone), machine table (Morgan-Press, PIM-Shooter, Precious Plastic, Gingery and others), material tables, SolidCraft commands per mold piece and six missing SolidCraft features, eight sub-issues"
+---
+
 ## CamCraftLabs#226 - mold design: research (rules, processes, machines, materials, tool shape, SolidCraft pieces)
 
 **Status.** Research step of CamCraftLabs#226. No code. This file is the research decision that the issue asks for before any code; the split into sub-issues is at the end. The owner's comments on CamCraftLabs#226 of 2026-12-10 widen the scope (metal casting molds, Zamak by gravity, epoxy and resin molds; a process table) and set the main goal (the tool **creates** the mold; the checks are its first step), and say that Xometry's guides are the first web source. The comments: scope (https://github.com/mkinney/CamCraftLabs/issues/226#issuecomment-7584091973), main goal (https://github.com/mkinney/CamCraftLabs/issues/226#issuecomment-7584145841), Xometry first (https://github.com/mkinney/CamCraftLabs/issues/226#issuecomment-7584349150). Points that need the owner are listed in section 10.

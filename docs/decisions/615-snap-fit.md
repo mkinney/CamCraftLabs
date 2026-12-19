@@ -1,3 +1,8 @@
+---
+issue: 615
+summary: "MOLD-SNAP and MOLD-SNAP-ROOT for picked straight snap-fit arms: strain against the plastic's limit (Ticona p. 67, Bayer p. 86); the arm's thickness against the wall measured beside it (costly over 2/3, a note from 1/2, or when MOLD-RIB already reports it) and a note for a root radius under 0.38 mm (Bayer p. 87 from the issue, page not yet checked); a tapered arm is refused"
+---
+
 ## CamCraftLabs#615 - MOLD-SNAP: the bending strain of a picked snap-fit arm
 
 **Decided.** A mold check takes picked snap-fit arms as a new input, the same in every consumer:
@@ -70,12 +75,27 @@ have no cited limit: the check shows the strain and no limit.
 
 **Source basis.** The two formula and limit pages were read again in the review of #652
 (Ticona p. 67 Fig. 9.01; Bayer p. 86 Table 4-1). `source_checked` rests on that and on the
-issue notes. Bayer p. 87 (arm thickness at most 1/2 to 2/3 of the wall; root radius 0.015 in) is
-**not** done here.
+issue notes. Bayer p. 87 is cited by its own rule, MOLD-SNAP-ROOT, below.
 
-**Dropped.** The p. 87 checks (arm thickness against the wall, root radius), the tapered arm,
-finding the arm without a pick, a cantilever of another shape (annular, torsion). They stay open
-on CamCraftLabs#615: the pull request says `Refs #615`, not `Fixes`.
+**MOLD-SNAP-ROOT (second pull request).** The p. 87 checks are a rule of their own, so that the
+checked pages of MOLD-SNAP stay apart from a page that nobody has re-read: `source_checked` is
+false and OPEN-SNAP-ROOT-PAGE asks for the read. It takes the same picked arms.
+
+- **The wall** is measured, not taken as the nominal wall: from just inside the wall's face, one
+  arm thickness from the middle of the arm on each of its broad sides, straight through to the other
+  side of the wall. The thinner of the two counts. With no wall beside the arm (it goes on from
+  the edge of a wall) the thickness is not judged.
+- **The thickness:** over 2/3 of that wall is costly, from 1/2 to 2/3 a note. The source gives
+  the range; which end is a cost is our own choice, the same as MOLD-GUSSET. When MOLD-RIB already
+  reports the same arm as too thick, the finding is a note, so a pick does not count one fault twice.
+- **The root radius** is read from a fillet along the arm's width that touches both the arm's
+  side and the wall's face, or is 0 for a sharp edge there; the tighter side counts. Under 0.38 mm
+  is a note: MOLD-CORNER already reports each such corner as costly with its larger limit.
+  A chamfer, or a side that goes on into the wall, gives no radius and no finding.
+
+**Dropped.** The tapered arm (the issue starts with straight arms and leaves the chart to a data
+step of its own; a tapered arm is refused, not guessed), finding the arm without a pick, a
+cantilever of another shape (annular, torsion).
 
 **Cost to change.** The input contract (`snap_arms` in `Settings`, the MCP schema and the plugin
 field) is public: a rename needs a change in all three. The measuring method is local to

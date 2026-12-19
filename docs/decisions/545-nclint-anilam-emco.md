@@ -1,3 +1,8 @@
+---
+issue: 545
+summary: "nc-lint rule sets for six ANILAM and EMCO controls of the CamCraftLabs#539 export (ANILAM 5300M 29 rules, 6000i 45, EMCOTRONIC TM 02 11, F1-CNC 19, EMCOTRONIC M2 10, WinNC FANUC 31i turn 12; 126 rules); agie-agievision, ANILAM 3300M and both WinNC Fagor 8055 sets are skipped (script functions; conversational programs and cycle screens); a cycle word that only a claim note marks as required is a warning"
+---
+
 ## CamCraftLabs#545 - nc-lint rule sets: ANILAM and EMCO controls of the CamCraftLabs#539 export
 
 **Decided.** Six of the ten controls get a generated rule set, 126 rules in all. Each rule names its verified `ncfacts` claims in `rules/generated/spec/<control>.toml`; the set is in `nc-lint` and the fold-in crate.

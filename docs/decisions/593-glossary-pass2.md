@@ -1,3 +1,8 @@
+---
+issue: 593
+summary: "glossary second pass: book rows for hi id th he bg tr (and sv, ro) with page, the first-pass rows after a high-risk review (centre-drill and deep-hole words rejected, kept apart in `rejected-senses.tsv`), Hindi from two public PDFs (NIMI, BIS) read as page images, Wikidata labels (CC0) as `<lang>-wikidata.tsv`, always `low`; he id th book-only languages; no Romanian `keep-english` from books"
+---
+
 <!-- provenance: decision record for the second shop-term glossary pass (CamCraftLabs#593); our own text. -->
 ## CamCraftLabs#593 - Shop-term glossary, second pass: weakest languages, Wikidata, high-risk senses
 

@@ -1,3 +1,8 @@
+---
+issue: 174
+summary: "the DRO reading of the travel runs 02 to 04 is compared with the simulated path (`checks = \"path.x_max\"`, `path.y_max`, `path.z_max`, within the instrument's resolution), and an accepted run without it is open; a run the machine refused needs no measurement; the settle tests no longer need an empty record folder"
+---
+
 ## CamCraftLabs#174 - the DRO readings of the travel runs are compared with the simulated path
 
 Critical: it decides when a run counts as settled (a check that could pass a bad

@@ -1,3 +1,8 @@
+---
+issue: 668
+summary: "gcode-sim meshes a STEP model to a tenth of the tolerance, so that facets neither fail a correct round wall nor hide a gouge; the pages and plugins keep their mesh"
+---
+
 ## CamCraftLabs#668 - gcode-sim meshes a STEP model to a tenth of the tolerance
 
 **Decided.** gcode-sim reads a STEP model with a chord error of at most `--tol` / 10 (0.005 mm at the default tolerance). `machinability-web` has `step::read_within(text, deflection)` for it. `step::read`, which the web pages and the plugins use, keeps its 0.1 mm and 0.3 rad and gives the same mesh as before. This replaces the STEP paragraph under "Can pass a bad program" in [668-gcode-sim.md](668-gcode-sim.md).

@@ -30,10 +30,11 @@ def flat(s, n, pts):
     s.plane(n, pts)
 
 
-def block_hole(a, h, d, depth):
-    """A block 2a x 2a x h with a hole of diameter d along +Z at the middle, from the top down
+def block_hole(a, h, d, depth, half_x=None):
+    """A block 2*half_x x 2a x h (half_x defaults to a) with a hole of diameter d along +Z at the middle, from the top down
     `depth` mm: blind when depth < h, through when depth == h. The faces round the hole are
     split at x = 0 so that each face has one loop."""
+    ax = a if half_x is None else half_x
     s = p4.Part()
     r, c = d / 2.0, (0.0, 0.0)
     zb = h - depth
@@ -44,27 +45,27 @@ def block_hole(a, h, d, depth):
 
     # the top, round the hole's mouth (the arcs run backward: the hole is concave)
     s.plane(UP, [[0.0, -a, h], [0.0, -r, h], arc(90.0, 270.0, h, False), [0.0, r, h],
-                 [0.0, a, h], [-a, a, h], [-a, -a, h]])
+                 [0.0, a, h], [-ax, a, h], [-ax, -a, h]])
     s.plane(UP, [[0.0, a, h], [0.0, r, h], arc(-90.0, 90.0, h, False), [0.0, -r, h],
-                 [0.0, -a, h], [a, -a, h], [a, a, h]])
+                 [0.0, -a, h], [ax, -a, h], [ax, a, h]])
     if through:
         s.plane(DOWN, [[0.0, a, 0.0], [0.0, r, 0.0], arc(90.0, 270.0, 0.0, True),
-                       [0.0, -r, 0.0], [0.0, -a, 0.0], [-a, -a, 0.0], [-a, a, 0.0]])
+                       [0.0, -r, 0.0], [0.0, -a, 0.0], [-ax, -a, 0.0], [-ax, a, 0.0]])
         s.plane(DOWN, [[0.0, -a, 0.0], [0.0, -r, 0.0], arc(-90.0, 90.0, 0.0, True),
-                       [0.0, r, 0.0], [0.0, a, 0.0], [a, a, 0.0], [a, -a, 0.0]])
+                       [0.0, r, 0.0], [0.0, a, 0.0], [ax, a, 0.0], [ax, -a, 0.0]])
     else:
-        flat(s, DOWN, [[-a, -a, 0.0], [a, -a, 0.0], [a, a, 0.0], [-a, a, 0.0]])
+        flat(s, DOWN, [[-ax, -a, 0.0], [ax, -a, 0.0], [ax, a, 0.0], [-ax, a, 0.0]])
         s.plane(UP, [arc(-90.0, 90.0, zb, True), arc(90.0, 270.0, zb, True)])
     # the sides at y = +-a meet the split at x = 0 of the top (and of the bottom, when through)
-    low = [-a, 0.0, a] if through else [-a, a]
+    low = [-ax, 0.0, ax] if through else [-ax, ax]
     for y, n in ((a, PY), (-a, NY)):
-        flat(s, n, [[x, y, 0.0] for x in low] + [[a, y, h], [0.0, y, h], [-a, y, h]])
-    for x, n in ((a, PX), (-a, NX)):
+        flat(s, n, [[x, y, 0.0] for x in low] + [[ax, y, h], [0.0, y, h], [-ax, y, h]])
+    for x, n in ((ax, PX), (-ax, NX)):
         flat(s, n, [[x, -a, 0.0], [x, a, 0.0], [x, a, h], [x, -a, h]])
     p4.Z0, p4.Z1 = zb, h
     s.cylinder(c, r, 90.0, 270.0, True)
     s.cylinder(c, r, -90.0, 90.0, True)
-    volume = 4 * a * a * h - math.pi * r * r * depth
+    volume = 4 * ax * a * h - math.pi * r * r * depth
     return s, volume
 
 

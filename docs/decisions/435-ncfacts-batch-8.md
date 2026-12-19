@@ -1,3 +1,8 @@
+---
+issue: 435
+summary: "ncfacts export of the 55 kg controls missing after batches 1-7, in batches 8-11 under the same audit rules plus the batch 6 alarm-number rule; agie-agievision and renishaw-okuma stay at 0 (batch 1 and 6 decisions)"
+---
+
 ## CamCraftLabs#435 - ncfacts export of the missing kg controls, batch 8/11
 
 **Decided.** Export the verified facts of 14 controls: `allen-bradley-9series`, the four ANILAM controls (`anilam-3000m`, `anilam-4200t`, `anilam-5000m`, `anilam-6000m`), `beckhoff-twincat-cnc`, `bosch-cc100m`, the two Brother tapping centres (`brother-tc31a`, `brother-tc32b`), `cincinnati-acramatic-2100e`, `deckel-dialog-2101` and the three Doosan controls (`doosan-ezguide-i-lathe`, `doosan-puma-lathe`, `doosan-puma-mx-tt`). That is 13593 facts from 15 sources. The audit rules are the rules of batches 1-7, and the batch 6 alarm-number rule applies to every control. Counts per control and per reason are in [`docs/ncfacts-audit/batch-8.md`](../ncfacts-audit/batch-8.md) and pinned in `crates/ncfacts/tests/data_batch_8.rs`.

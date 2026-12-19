@@ -1,3 +1,8 @@
+---
+issue: 431
+summary: "the moldability README's install section carries the Mac App Store exception with its source and the template test pins it (the moldability guide has no Install section, so the README stands where the machinability guide stands); the guide's picture section names the build the seven pictures need; the pictures and the README's picture lines stay for a desk session, so the PR says Refs #431"
+---
+
 ## CamCraftLabs#431 - the moldability README's install line and the pictures' build
 
 **Decided.** The moldability README's install section names the Mac App Store build as the one

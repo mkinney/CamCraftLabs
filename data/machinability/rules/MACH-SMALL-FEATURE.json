@@ -1,0 +1,28 @@
+{
+  "severity": "costly",
+  "title": "Feature narrower than the smallest tool",
+  "why": "A pocket, a slot or an engraved line is cut by a tool that fits inside it. When the feature is narrower than the smallest tool in the set, the usual end mills do not fit. It needs a micro tool or an engraving tool. These break easily, cut slowly and cannot go deep.",
+  "source": "Chitale and Gupta, Product Design and Manufacturing (7th ed., PHI Learning, 2023), design for machining ease: slot widths to standard end mill sizes, larger tools are stronger; Machinery's Handbook (29th ed., Industrial Press, 2012): milling cutters, end mill sizes, and micromilling; Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.6 milling: slot widths to standard cutters, small cutters less rugged, and ch. 8.6 marking: smallest engraved letter height; Harvey Tool, Miniature End Mills - Square - Stub and Standard, https://harveytool.com/products/miniature-end-mills---square---stub--standard; Protolabs, Design Guidelines: CNC Milling, https://www.protolabs.com/services/cnc-machining/cnc-milling/design-guidelines/",
+  "source_checked": true,
+  "pages": [
+    "179, 181",
+    "816, 1122-1123",
+    "4.65, 4.68-4.69, 8.108",
+    "list of cutter diameters, read 2026-12-10",
+    "section on engraved and embossed text, read 2026-12-10"
+  ],
+  "suggestions": [
+    {
+      "fix": "Make the feature at least as wide as the smallest tool (the diameter is twice the smallest tool radius in the settings).",
+      "trade_off": "The look or the fit of the feature changes."
+    },
+    {
+      "fix": "Keep the width and plan a micro end mill or a V-shaped engraving tool, with a shallow depth.",
+      "trade_off": "A special tool, a high spindle speed and slow feeds; the depth is small."
+    },
+    {
+      "fix": "Make the mark by laser engraving, etching or a printed label.",
+      "trade_off": "A different process, and the mark may not be as durable."
+    }
+  ]
+}

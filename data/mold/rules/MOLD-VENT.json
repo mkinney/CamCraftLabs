@@ -1,0 +1,27 @@
+{
+  "severity": "costly",
+  "title": "No vent where the air is trapped",
+  "why": "Trapped air burns the plastic and stops the fill.",
+  "numbers": "Depth at the cavity / runner: PP, PE, PS .001 / .002 in (0.025 / 0.05 mm), ABS .002 / .004 in (0.05 / 0.1 mm) (Bryce); land 0.031-0.125 in (0.79-3.2 mm, Bryce) or 0.040 in (Campo); width 0.093-0.187 in (Campo), at least .125 in (Bryce); relief channel 0.022 in deep behind the land (Campo). Makers' guides (CamCraftLabs#609, in materials.json): acetal under 0.03 mm in the cavity (DuPont, Delrin), nylon 0.012-0.020 mm (DuPont, Zytel and Minlon).",
+  "processes": [
+    "injection",
+    "epoxy-tooling"
+  ],
+  "source": "Bryce, Plastic Injection Molding, vol. III Mold Design and Construction Fundamentals (SME, 1998), Table V-2 vent depths and the vent land; Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006), cavity venting, Table 10-10",
+  "source_checked": true,
+  "pages": [
+    "117",
+    "676-678"
+  ],
+  "limits": {
+    "land_mm": 1.016,
+    "width_mm": 3.175,
+    "relief_mm": 0.5588
+  },
+  "suggestions": [
+    {
+      "fix": "Cut vents at the last place to fill and at the runner ends, with a relief behind the land.",
+      "trade_off": "Too deep a vent flashes."
+    }
+  ]
+}

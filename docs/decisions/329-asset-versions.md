@@ -1,3 +1,8 @@
+---
+issue: 329
+summary: "Labs pages: each CSS, JS and wasm link, script import and fetch gets `?v=` + the file's content hash at build time (`scripts/site/versions.py`, a script's hash covers its imports; `--check` in build and deploy); the labs folder's `.htaccess` sends pages with `Cache-Control: no-cache` and keeps the 30-day cache for the hashed files; the workflow deploys every item's assets before any page; the post-deploy smoke test requires the built page bytes and a page cache of no-cache or at most 300 s"
+---
+
 ## CamCraftLabs#329 - Labs pages: versioned CSS, JS and wasm links, pages sent with no-cache
 
 **Decided.**

@@ -1,3 +1,8 @@
+---
+issue: 44
+summary: "Discord bot: the closing lines of an answer (advice, \"not kept\", the tier and air-cut warnings) are never cut; findings and facts are shown whole while they fit and the rest are counted; `/ncfact` gives the facts of every spelling of a G or M code (`G1` and `G01`)"
+---
+
 ## CamCraftLabs#44 - Discord bot: long answers keep their closing lines; `/ncfact` reads every spelling of a code
 
 **Decided.**

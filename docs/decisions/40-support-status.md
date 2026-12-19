@@ -1,3 +1,8 @@
+---
+issue: 40
+summary: "Support status and help asks: stored stage checked against the data, six ask types with four required fields, message script that only prints, offers kept in their own issue, generated pick-list forms with free text and candidates, machine capabilities mapped to features, materials on every tier row"
+---
+
 ## CamCraftLabs#40 - support status, help asks, pick lists, machine capabilities and materials
 
 Builds on CamCraftLabs#39 (support tiers, merged). Usage and files: [`docs/support-status.md`](../support-status.md). It includes the three additions that the owner made to the issue on 2026-12-06 (pick lists with free text, machine type and capabilities, materials tested).

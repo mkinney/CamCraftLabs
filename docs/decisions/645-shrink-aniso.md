@@ -1,3 +1,8 @@
+---
+issue: 645
+summary: "warp of glass-filled resins (MOLD-SHRINK-ANISO) fires without a shrinkage number per direction (unread table, still OPEN-RESIN-SHRINK); \"one way\" flow is our own estimate from the long side and the gates; the part shape is not judged."
+---
+
 ## CamCraftLabs#645 - warp of glass-filled resins (MOLD-SHRINK-ANISO)
 
 **Decided.**

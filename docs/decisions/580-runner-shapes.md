@@ -1,3 +1,8 @@
+---
+issue: 580
+summary: "`mold make --runner` trapezoid or half-round with `--runner-half` fixed or moving: a one-half runner sized so that its hydraulic diameter 4A/P equals the full-round MOLD-RUNNER diameter (our own method; trapezoid depth = width, 7 deg sides, W = 1.0743 D; half-round R = 0.8183 D); no default half; the gate is cut in the runner's half; one cavity only (`--cavities 2|4` refuses it); full round unchanged"
+---
+
 ## CamCraftLabs#580 - mold make: trapezoid and half-round runners cut in one half
 
 **Decided.** `mold make` takes `--runner full-round|trapezoid|half-round` and `--runner-half fixed|moving`. Full round stays the default, cut in both halves, and its plan and script are byte for byte as before (the plan gets a `runner` object only for a one-half section). A trapezoid or half-round runner is cut in the named half only. There is no default half: a one-half shape without `--runner-half`, `--runner-half` with full round, an unknown value, or either flag on a silicone or gravity mold is refused. Each one-half section is sized so that its hydraulic diameter Dh = 4A/P (closed channel: the other half's face is part of the wetted perimeter) equals the full-round diameter D of MOLD-RUNNER:

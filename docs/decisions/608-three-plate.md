@@ -1,3 +1,8 @@
+---
+issue: 608
+summary: "`mold make --gate pin` (and the panel's gate field) makes a three-plate mold for 1, 2 or 4 cavities: runner between a sprue plate and a floating plate, a pin gate by MOLD-GATE-PIN where the flow path is shortest, split at the runner plane and then the parting plane; the parting plane opens first; the clamp is checked against the larger of the cavity and runner areas; drop taper, its steel and the stroke clearance are our own picks (OPEN-PIN-DROP); no latch, stop bolts or puller pins are drawn"
+---
+
 ## CamCraftLabs#608 - mold make: three-plate mold and pin gate
 
 **Decided.** `mold make --gate pin` (and the Moldability panel's gate field) no longer refuses. It
