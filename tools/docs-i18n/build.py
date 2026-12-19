@@ -9,13 +9,14 @@ from __future__ import annotations
 
 import os
 import re
+from collections import Counter
 
 import checks
 import segment
 from glossary import Glossary
 from memory import Memory
 from projects import CAMCRAFT, Project
-from protect import has_words, hide
+from protect import has_words, hide, ui_label
 
 
 def _records(text: str, memory: Memory) -> list[dict]:
@@ -50,6 +51,15 @@ def reference_errors(text: str, built: str, memory: Memory, ui: dict[str, str]) 
         if built.count('**%s**' % native) < want:
             errors.append('the reference to the section "%s" does not give its translated heading' % name)
     return errors
+
+
+def label_errors(text: str, built: str, ui: dict[str, str]) -> list[str]:
+    """Bold app labels that the page does not show as the app does. The memory keeps the label of the day of the
+    translation, so a new or newly read catalogue text is found here."""
+    bold = re.compile(r'\*\*([^*]+)\*\*')
+    want = Counter(filter(None, (ui_label(b, ui) for s in segment.segments(text) for b in bold.findall(s.text))))
+    lost = want - Counter(b for s in segment.segments(built) for b in bold.findall(s.text))
+    return ['the app label "%s" is not on the page as the app shows it' % b for b in sorted(lost)]
 
 
 def translate_page(text: str, memory: Memory, ui: dict[str, str], layout: str, linked: set[str],
@@ -149,6 +159,6 @@ def check_pages(pages: dict[str, str], folder: str, lang: str, layout: str, memo
         found = checks.page_errors(text, without_additions(built, memory, project, path)) + checks.anchor_errors(built)
         if _quote(memory, project, path) not in built and any(r['reviewed'] != 'yes' for r in _records(text, memory)):
             found.append('the machine translation notice is missing')
-        found += reference_errors(text, built, memory, ui)
+        found += reference_errors(text, built, memory, ui) + label_errors(text, built, ui)
         errors += ['%s: %s' % (name, e) for e in found]
     return errors

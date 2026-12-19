@@ -38,10 +38,11 @@ made 17,880. Words are `wc -w` of the whole files, code included, as for the Cam
 | | zh-CN | de | fr |
 |---|---:|---:|---:|
 | Changed code block, inline code, link, number or structure | 0 | 0 | 0 |
+| App labels not shown as the app shows them | 0 | 0 | 0 |
 | Segments left in English | 0 | 0 | 0 |
 | Glossary terms to check | 337 | 345 | 274 |
-| with a glossary word | 249 | 268 | 230 |
-| declared another sense by the translator | 88 | 77 | 43 |
+| with a glossary word | 249 | 267 | 230 |
+| declared another sense | 88 | 78 | 43 |
 | **violations** | **0** | **0** | **1** |
 
 The one violation: fr `groove` in "lip and groove" of a plastic enclosure (`guide/design-approach.md`). The
@@ -51,9 +52,16 @@ SolidCraft's French app, but that row is an "app UI string" and only a hint.
 Before the table was final: each translator ran the check itself (zh-CN: 3 refusals and 2 glossary lines at first;
 de: 2 refusals, 54 glossary lines; fr: 0 refusals, 2 glossary lines). The page check then found one fault of the
 tool: an address in inline code followed by Chinese text with no space was read as a longer address. It is fixed
-with a test. The coordinator (Claude Opus 5.5) changed one zh-CN segment by hand before it was stored: "settings
-and setups from builds released under the previous product name" had *装夹* (a clamping setup) for "setups"; it
-now has *安装配置* with `setup` declared another sense. Its record still names the translator model.
+with a test.
+
+**Corrected by hand** (by Claude Opus 5.5; the records still name the translator model):
+
+- "Designs, settings and setups from builds released under the previous product name" had a workpiece clamping for
+  "setups": zh-CN *装夹*, now *安装配置*; de *Aufspannungen*, now *eingerichtete Installationen*. Both declare `setup`
+  another sense. The glossary check cannot find this fault: it counts the clamping word as the right one.
+- Five app labels stayed English in de and zh-CN, because the tool did not read SolidCraft's pending catalogue
+  files: "New Parameter Group", "Use group name in expressions" and three mouse presets (Tinkercad, OpenSCAD, Alias).
+  They are now as the app shows them. The French app shows these five in English, and so do the French pages.
 
 ## Cost and time
 
@@ -72,10 +80,23 @@ now has *安装配置* with `setup` declared another sense. Its record still nam
   coordinator's review and build. The three languages ran at the same time.
 - It is a list price. A run on a subscription uses its quota instead.
 
-**Whole book** (126,601 words, 12.7 x this pilot): USD 14-18 and about 1.4 translator hours per language. For N
+**Whole book** (126,601 words, 13.1 x this pilot): USD 14-18 and about 1.4 translator hours per language. For N
 languages: USD 14-18 x N; 3 languages USD 43-55, 30 languages USD 433-552. Native review is not included. The
 developer guide and the reference have more code per word than these pages, so this estimate is high rather than
 low for them, but they also have more terms that the glossary lacks.
+
+## What remains
+
+Two requirements of the owner (CamCraftLabs#768, 2026-12-19) are **not** in these pages. They are to be built once, in
+the pipeline that is kept (#770 or #771), and both are needed before any preview is published:
+
+- a **"Suggest a change" footer** on each page, with a link to fix the translation and one to fix the English text; for
+  the pilot both go to an issue form in Labs
+- a **work-in-progress banner in the page's language and in English** on each page and on the index, with a link to the
+  official page, and a build that fails without it. The notice here is in the page's language only.
+
+Then a native reader for each language. The branch of #770 has changed the segmenter since these pages were built, so
+they are built and checked again when the two come together.
 
 ## Quality notes (read by models, not by a native speaker)
 

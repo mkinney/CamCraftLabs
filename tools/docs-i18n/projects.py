@@ -44,29 +44,71 @@ PROJECTS = {p.name: p for p in (CAMCRAFT, SOLIDCRAFT)}
 SOLIDCRAFT_LOCALE = {'zh-CN': 'zh', 'pt': 'pt-PT', 'no': 'nb'}
 
 
-def solidcraft_labels(english: str, native: str | None) -> dict[str, str]:
-    """English label -> the label that SolidCraft shows, from `en.json` and the language's catalogue (JSON objects,
-    message id -> text).
+# Bold on a page, these are keys of the keyboard. The app has some of them as the text of a button (the number pad's
+# Enter is the zh word for "OK"), so they are never app labels.
+KEY_NAMES = frozenset({'Alt', 'Ctrl', 'Enter', 'Esc', 'Escape', 'Shift'})
 
-    SolidCraft shows English for an id that its catalogue lacks, unless another id with the same English text is
-    translated: then it borrows that text (crates/ui-text, `Locale::label`). An id that is its own English text wins,
-    then the first such id in file order."""
-    en = _strings(english)
-    tr = _strings(native) if native is not None else {}
+# Ids (or prefixes, with a dot at the end) whose text SolidCraft does not use for the same English label elsewhere: the
+# weld panel's "Fillet" is a fillet weld (crates/ui-text, `READ_BY_ID_ONLY`, at f04d12018c)
+BY_ID_ONLY = ('ui.joint_plate_title', 'ui.joint_plate.', 'ui.joint_rules.', 'ui.weld.', 'ui.fit_close', 'ui.fit_normal',
+              'ui.cell_grid.web', 'ui.properties.frame', 'ui.sheet_jog.measure', 'ui.model_gdt.measure',
+              'render.stage_frame', 'ui.tab_slot.layout', 'ui.drawing_panel.layout', 'update.button')
+
+
+def _by_id_only(mid: str) -> bool:
+    return any(mid.startswith(e) if e.endswith('.') else mid == e for e in BY_ID_ONLY)
+
+
+def solidcraft_catalogue(locale: str, main: str | None, pending: list[str], shared: str | None) -> dict[str, str]:
+    """Message id -> text of one locale, from the three places that the app reads: `assets/locales/<locale>.json`,
+    the files of `assets/locales/pending` (locale -> messages) and the shared messages of `crates/ui-text/locales`."""
+    out = _strings(main) if main is not None else {}
+    parts = []
+    for text in pending:
+        data = _json(text)
+        if not isinstance(data, dict):
+            raise ValueError('a pending SolidCraft catalogue is not an object of locales')
+        parts.append(_messages(data.get(locale, {})))
+    if shared is not None:
+        parts.append(_strings(shared))
+    for part in parts:
+        for mid, text in part.items():
+            out.setdefault(mid, text)
+    return out
+
+
+def solidcraft_labels(en: dict[str, str], tr: dict[str, str]) -> dict[str, str]:
+    """English label -> the label that SolidCraft shows, from the English and the language's catalogue (id -> text).
+
+    As `Locale::label` of crates/ui-text does it: a translated id that is its own English text wins, then the last
+    translated id, in byte order, with the same English text; else the label stays English. Key names and texts with
+    no capital letter (a piece of a sentence, such as "joints") are not labels."""
     shown: dict[str, str] = {}
-    for mid, text in sorted(en.items(), key=lambda kv: kv[0] != kv[1]):
-        if mid in tr and text not in shown:
-            shown[text] = tr[mid]
-    for text in en.values():
+    for mid in sorted(en, key=str.encode):
+        text = en[mid]
+        if text in KEY_NAMES or text == text.lower():
+            continue
         shown.setdefault(text, text)
+        if mid in tr and not _by_id_only(mid):
+            shown[text] = tr[mid]
+    for text in shown:
+        if en.get(text) == text and text in tr:
+            shown[text] = tr[text]
     return shown
 
 
 def _strings(text: str) -> dict[str, str]:
+    return _messages(_json(text))
+
+
+def _json(text: str) -> object:
     try:
-        data = json.loads(text)
+        return json.loads(text)
     except json.JSONDecodeError as e:
         raise ValueError('a SolidCraft catalogue is not JSON: %s' % e) from e
+
+
+def _messages(data: object) -> dict[str, str]:
     if not isinstance(data, dict) or not all(isinstance(v, str) for v in data.values()):
         raise ValueError('a SolidCraft catalogue is not an object of strings')
     return data

@@ -7,12 +7,14 @@ import os
 import subprocess
 
 from glossary import _tools
-from projects import CAMCRAFT, SOLIDCRAFT_LOCALE, Project, solidcraft_labels
+from projects import CAMCRAFT, SOLIDCRAFT_LOCALE, Project, solidcraft_catalogue, solidcraft_labels
 
 CATALOGUE = 'assets/i18n/%s.toml'
 # The keys of the one complete catalogue are the app's English labels (its format: CamCraft assets/i18n/README.md)
 LABELS = CATALOGUE % 'zh-CN'
 SOLIDCRAFT_LOCALES = 'assets/locales/%s.json'
+SOLIDCRAFT_PENDING = 'assets/locales/pending/'
+SOLIDCRAFT_SHARED = 'crates/ui-text/locales/%s.json'
 NOTICE = CAMCRAFT.notice
 
 
@@ -21,6 +23,7 @@ class Source:
         """`only`: the pages below `path` to take, in this order (all when empty)."""
         self.repo, self.path, self.project, self.only = repo, path.strip('/'), project, only or []
         self.commit = self._git('rev-parse', '--verify', ref + '^{commit}').strip()
+        self._pending: list[str] | None = None
 
     def _git(self, *args: str) -> str:
         done = subprocess.run(['git', '-C', self.repo, *args], capture_output=True)
@@ -45,12 +48,23 @@ class Source:
     def _has(self, name: str) -> bool:
         return bool(self._git('ls-tree', '--name-only', self.commit, name).strip())
 
+    def _show(self, name: str) -> str | None:
+        return self._git('show', '%s:%s' % (self.commit, name)) if self._has(name) else None
+
+    def _solidcraft(self, locale: str) -> dict[str, str]:
+        if self._pending is None:
+            names = self._git('ls-tree', '-r', '--name-only', self.commit, SOLIDCRAFT_PENDING).split('\n')
+            self._pending = [self._git('show', '%s:%s' % (self.commit, n)) for n in names if n.endswith('.json')]
+        return solidcraft_catalogue(locale, self._show(SOLIDCRAFT_LOCALES % locale), self._pending,
+                                    self._show(SOLIDCRAFT_SHARED % locale))
+
     def ui(self, lang: str) -> dict[str, str]:
         """English label -> the label that the app shows: translated when the app has a catalogue of the language."""
         if self.project.name == 'solidcraft':
-            name = SOLIDCRAFT_LOCALES % SOLIDCRAFT_LOCALE.get(lang, lang)
-            native = self._git('show', '%s:%s' % (self.commit, name)) if self._has(name) else None
-            return solidcraft_labels(self._git('show', '%s:%s' % (self.commit, SOLIDCRAFT_LOCALES % 'en')), native)
+            english = self._solidcraft('en')
+            if not english:
+                raise ValueError('no English SolidCraft catalogue at %s' % self.commit[:10])
+            return solidcraft_labels(english, self._solidcraft(SOLIDCRAFT_LOCALE.get(lang, lang)))
         _, ct = _tools()
         shown = {k: k for k, _ in ct.catalog_keys(self._git('show', '%s:%s' % (self.commit, LABELS)))}
         name = CATALOGUE % lang

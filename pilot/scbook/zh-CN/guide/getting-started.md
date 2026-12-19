@@ -252,9 +252,9 @@ Firefox 不列出 3D 鼠标（[Mozilla 缺陷 1226575](https://bugzilla.mozilla.
 在 Firefox 中被它阻止的手势，以及应改用的操作：
 
 - **Shift+右键拖动**可吸附到最近的标准视图或斜向视图（所有预设）：改为在轴视图上单击某个坐标轴，或按住 Shift 拖动轴视图，吸附效果相同。
-- **Shift+右键拖动**可在 **Tinkercad (Right orbit, Shift pan)** 下平移：中键拖动同样可以平移。
-- **Shift+右键拖动**可在 **OpenSCAD (Left-drag orbit)** 下缩放：Shift+中键拖动或滚轮同样可以缩放。
-- **Shift+Alt+右键拖动**可在 **Alias (Shift+Alt mouse navigation)** 下缩放：滚轮同样可以缩放。
+- **Shift+右键拖动**可在 **Tinkercad (右键旋转，Shift 平移)** 下平移：中键拖动同样可以平移。
+- **Shift+右键拖动**可在 **OpenSCAD (左键拖动旋转)** 下缩放：Shift+中键拖动或滚轮同样可以缩放。
+- **Shift+Alt+右键拖动**可在 **Alias (Shift+Alt 鼠标导航)** 下缩放：滚轮同样可以缩放。
 
 要让 Firefox 把 Shift+右键单击交给页面，请打开 `about:config`，搜索 `dom.event.contextmenu.shift_suppresses_event` 并将其设为 `false`。它立即生效，无需重启。不过它适用于所有网站：Shift+右键单击将不再能绕过阻止右键单击的页面。Firefox Sync 不会同步该设置，因此请在每台电脑上设置。把它改回 `true` 即可撤销。
 

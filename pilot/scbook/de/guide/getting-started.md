@@ -2,7 +2,7 @@
 
 # Erste Schritte
 
-Die ausführbare Desktop-Datei ist `solidcraft`, die CLI ist `solidcraft-cli`, und Designs werden als `.sc` gespeichert (`.solidcraft`-Designs aus früheren Versionen lassen sich weiterhin öffnen, und Speichern behält ihren Namen bei). Designs, Einstellungen und Aufspannungen aus Builds, die unter dem früheren Produktnamen veröffentlicht wurden, funktionieren weiterhin (siehe die [Kompatibilitätshinweise](https://github.com/tangency-labs/solidcraft/blob/main/docs/compatibility.md)).
+Die ausführbare Desktop-Datei ist `solidcraft`, die CLI ist `solidcraft-cli`, und Designs werden als `.sc` gespeichert (`.solidcraft`-Designs aus früheren Versionen lassen sich weiterhin öffnen, und Speichern behält ihren Namen bei). Designs, Einstellungen und eingerichtete Installationen aus Builds, die unter dem früheren Produktnamen veröffentlicht wurden, funktionieren weiterhin (siehe die [Kompatibilitätshinweise](https://github.com/tangency-labs/solidcraft/blob/main/docs/compatibility.md)).
 
 ## Desktop
 
@@ -252,9 +252,9 @@ In Firefox öffnet das Halten von Umschalt beim Rechtsklick das eigene Menü von
 Die Gesten, die Firefox hier blockiert, und was Sie stattdessen verwenden können:
 
 - **Umschalt+Rechts-Ziehen**, um zur nächsten Standard- oder Diagonalansicht einzurasten (jede Voreinstellung): Klicken Sie auf eine Achse in der Achsenansicht, oder ziehen Sie die Achsenansicht mit gehaltener Umschalttaste, was genauso einrastet.
-- **Umschalt+Rechts-Ziehen**, um mit **Tinkercad (Right orbit, Shift pan)** zu schwenken: Mittel-Ziehen schwenkt ebenfalls.
-- **Umschalt+Rechts-Ziehen**, um mit **OpenSCAD (Left-drag orbit)** zu zoomen: Umschalt+Mittel-Ziehen oder das Rad zoomt ebenfalls.
-- **Umschalt+Alt+Rechts-Ziehen**, um mit **Alias (Shift+Alt mouse navigation)** zu zoomen: Das Rad zoomt ebenfalls.
+- **Umschalt+Rechts-Ziehen**, um mit **Tinkercad (Rechts drehen, Shift verschieben)** zu schwenken: Mittel-Ziehen schwenkt ebenfalls.
+- **Umschalt+Rechts-Ziehen**, um mit **OpenSCAD (Drehen mit linker Maustaste)** zu zoomen: Umschalt+Mittel-Ziehen oder das Rad zoomt ebenfalls.
+- **Umschalt+Alt+Rechts-Ziehen**, um mit **Alias (Mausnavigation mit Shift+Alt)** zu zoomen: Das Rad zoomt ebenfalls.
 
 Damit Firefox Umschalt+Rechtsklick an die Seite weitergibt, öffnen Sie `about:config`, suchen Sie nach `dom.event.contextmenu.shift_suppresses_event` und setzen Sie es auf `false`. Es wirkt sofort, ohne Neustart. Es gilt jedoch für jede Website: Umschalt+Rechtsklick kommt dann nicht mehr an Seiten vorbei, die den Rechtsklick blockieren. Firefox Sync kopiert es nicht, setzen Sie es also auf jedem Computer. Wenn Sie es wieder auf `true` setzen, wird es rückgängig gemacht.
 

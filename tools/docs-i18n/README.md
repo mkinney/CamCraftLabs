@@ -42,7 +42,8 @@ failure, unless `check` has `--strict-glossary`.
 page that find no heading: translated headings keep the id of the English heading.
 
 A bold text that is the name of a heading of the page (`see **Select a die opening** below`) gets the translated
-heading when the page is built, and `check` looks for it.
+heading when the page is built, and `check` looks for it. `check` also looks for each app label as the app shows it
+at `--ref`: the memory keeps the label of the day of the translation.
 
 The check cannot see a wrong meaning: a lost "not" passes. That needs a reader.
 
@@ -66,7 +67,7 @@ compares words, not senses, so read both lists.
 
 | | camcraft | solidcraft |
 |---|---|---|
-| app labels | `assets/i18n/<lang>.toml` | `assets/locales/<lang>.json` by message id through `en.json`; an id that the catalogue lacks borrows a translated id with the same English text, as SolidCraft does |
+| app labels | `assets/i18n/<lang>.toml` | `assets/locales/<lang>.json`, the files of `assets/locales/pending` and `crates/ui-text/locales/<lang>.json`, by message id through the English ones; when several ids have the same English text, the one that SolidCraft takes. Key names (**Enter**, **Shift**) are not labels |
 | notice | under the first heading | first on the page, with a link to the English page on docs.solidcraft.io |
 | glossary rows | all | without CamCraft's catalogue rows (`*-camcraft.tsv`) |
 

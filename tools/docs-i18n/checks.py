@@ -18,10 +18,13 @@ UNIT = re.compile(r'[\s\u00a0\u202f-]{0,2}(mm|µm|cm|%|°)(?![A-Za-z])')
 # a name with a letter and a digit or an underscore: G92, AGIE_QN2, PUNCH40
 NAME = re.compile(r'(?<![A-Za-z0-9_])(?=[A-Za-z0-9_]*[A-Z])(?=[A-Za-z0-9_]*[0-9_])[A-Za-z0-9_]{2,}(?![A-Za-z0-9_])')
 BLOCK_START = re.compile(r'^\s*(?:#{1,6}\s|[-*+]\s|\d{1,9}[.)]\s|>|\||`{3}|~{3}|\+\+\+)')
-# A bare address ends at a space, a bracket, a backtick or a character that is not ASCII: Chinese text follows an
-# address with no space (`http://localhost:8080/`。在…).
+# An address in <> is taken whole. A bare one ends at a space, a bracket, a backtick or a Chinese, Japanese or Korean
+# character: such text follows an address with no space (`http://localhost:8080/`。在…). Other letters (`/über`) belong
+# to the address.
+CJK = r'\u1100-\u11ff\u3000-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef\U00020000-\U0003ffff'
 LINK = re.compile(r'(?<=\])\((?:[^()\s]|\([^()]*\))*(?:\s+"[^"]*")?\)'
-                  r'|https?://[^\s)\]>`\x80-\U0010ffff]*[^\s)\]>`.,;:\x80-\U0010ffff]')
+                  r'|(?<=<)https?://[^\s<>]+(?=>)'
+                  r'|https?://[^\s)\]>`' + CJK + r']*[^\s)\]>`.,;:' + CJK + ']')
 
 
 def drop_spans(text: str) -> str:

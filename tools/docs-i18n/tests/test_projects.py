@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 import checks  # noqa: E402
 import docs_i18n  # noqa: E402
 from glossary import Glossary  # noqa: E402
-from projects import SOLIDCRAFT, solidcraft_labels  # noqa: E402
+from projects import SOLIDCRAFT, solidcraft_catalogue, solidcraft_labels  # noqa: E402
 
 TERMS = ('rank\tterm\trisk\tdomain\tmeaning\tprojects\tcamcraft_strings\tsolidcraft_strings\ttotal_strings\tscore\texample\n'
          '1\tsketch\thigh\tcad\ta 2D drawing\ts\t0\t1\t1\t1\tx\n')
@@ -29,26 +29,58 @@ GERMAN = {'Draw a sketch': 'Eine Skizze zeichnen',
 
 class Labels(unittest.TestCase):
     def test_missing_id_borrows_a_translated_id_with_the_same_text(self):
-        shown = solidcraft_labels(json.dumps(EN), json.dumps(DE))
+        shown = solidcraft_labels(EN, DE)
         self.assertEqual(shown['New Sketch'], 'Neue Skizze')
         self.assertEqual(shown['Sketch'], 'Skizze')
         self.assertEqual(shown['Extrude'], 'Extrude')  # untranslated: the app shows English
 
     def test_id_that_is_its_own_text_wins(self):
         en = {'a.b': 'Face', 'Face': 'Face'}
-        self.assertEqual(solidcraft_labels(json.dumps(en), json.dumps({'a.b': 'Seite', 'Face': 'Fläche'}))['Face'],
-                         'Fläche')
+        self.assertEqual(solidcraft_labels(en, {'a.b': 'Seite', 'Face': 'Fläche'})['Face'], 'Fläche')
+        self.assertEqual(solidcraft_labels(en, {'a.b': 'Seite'})['Face'], 'Seite')
+
+    def test_last_translated_id_wins_but_not_one_that_is_read_by_id_only(self):
+        en = {'cmd.fillet': 'Fillet', 'ui.fillet': 'Fillet', 'ui.weld.fillet': 'Fillet', 'ui.z': 'Fillet'}
+        de = {'cmd.fillet': 'Rundung', 'ui.fillet': 'Verrundung', 'ui.weld.fillet': 'Kehlnaht'}
+        self.assertEqual(solidcraft_labels(en, de)['Fillet'], 'Verrundung')
+
+    def test_pending_and_shared_messages_are_part_of_the_catalogue(self):
+        pending = [json.dumps({'en': {'p.group': 'New Group'}, 'de': {'p.group': 'Neue Gruppe', 'Sketch': 'x'}}),
+                   json.dumps({'fr': {'p.group': 'Nouveau groupe'}})]
+        de = solidcraft_catalogue('de', json.dumps(DE), pending, json.dumps({'kit.close': 'Schließen'}))
+        self.assertEqual(de, dict(DE, **{'p.group': 'Neue Gruppe', 'kit.close': 'Schließen'}))
+        self.assertEqual(solidcraft_catalogue('it', None, pending, None), {})
+        for bad in ('[]', '{"de": {"a": 1}}', '{'):
+            with self.assertRaises(ValueError):
+                solidcraft_catalogue('de', None, [bad], None)
+
+    def test_key_names_and_pieces_of_a_sentence_are_not_labels(self):
+        en = {'ui.number_pad_enter': 'Enter', 'prefs.shift': 'Shift', 'dialog.fallback': 'joints', 'a': 'Joints'}
+        self.assertEqual(solidcraft_labels(en, {'ui.number_pad_enter': '确定', 'prefs.shift': 'Umschalt',
+                                                'dialog.fallback': '关节', 'a': '关节'}), {'Joints': '关节'})
 
     def test_no_catalogue_and_bad_catalogue(self):
-        self.assertEqual(solidcraft_labels(json.dumps(EN), None)['New Sketch'], 'New Sketch')
+        self.assertEqual(solidcraft_labels(EN, {})['New Sketch'], 'New Sketch')
         with self.assertRaises(ValueError):
-            solidcraft_labels('{"a": 1}', None)
+            solidcraft_catalogue('en', '{"a": 1}', [], None)
 
     def test_address_in_code_before_chinese_text_is_the_same_link(self):
         english = 'Open `http://localhost:8080/`. On another machine, see <https://example.com/cad/>.\n'
         chinese = '打开 `http://localhost:8080/`。在另一台机器上，见 <https://example.com/cad/>。\n'
         self.assertEqual(checks.page_errors(english, chinese), [])
         self.assertTrue(checks.page_errors(english, chinese.replace('8080', '8081')))
+
+    def test_bare_address_ends_at_chinese_or_korean_text(self):
+        self.assertEqual(checks.page_errors('See https://example.com/cad/ now.\n', '见https://example.com/cad/。\n'), [])
+        self.assertEqual(checks.page_errors('See https://example.com/cad/ now.\n', 'https://example.com/cad/를\n'), [])
+
+    def test_changed_address_with_other_letters_is_found(self):
+        for form in ('See <%s>.\n', 'See %s now.\n', 'See [this](%s).\n'):
+            source = form % 'https://example.com/über'
+            self.assertEqual(checks.page_errors(source, source), [])
+            found = checks.page_errors(source, form % 'https://example.com/élan')
+            self.assertTrue(any(e.startswith('links: ') for e in found), (form, found))
+        self.assertTrue(checks.page_errors('See <https://example.com/图>.\n', 'See <https://example.com/表>.\n'))
 
     def test_notice_link_is_the_page_on_the_book_site(self):
         self.assertTrue(SOLIDCRAFT.notice_for(SOLIDCRAFT.notice, 'guide/parameters.md').endswith(
@@ -72,7 +104,11 @@ class SolidCraftRun(unittest.TestCase):
             os.makedirs(os.path.dirname(path), exist_ok=True)
             with open(path, 'w', encoding='utf-8') as fh:
                 fh.write(text)
-        for args in (['init', '-q'], ['add', '-A'], ['commit', '-q', '-m', 'x']):
+        subprocess.run(['git', 'init', '-q', self.repo], check=True, capture_output=True)
+        self.commit()
+
+    def commit(self):
+        for args in (['add', '-A'], ['commit', '-q', '-m', 'x']):
             subprocess.run(['git', '-C', self.repo, '-c', 'user.name=t', '-c', 'user.email=t@example.org', *args],
                            check=True, capture_output=True)
 
@@ -126,6 +162,19 @@ class SolidCraftRun(unittest.TestCase):
         code, out = self.run_tool('check')
         self.assertEqual(code, 1)
         self.assertIn('notice is missing', out)
+
+    def test_a_label_that_becomes_translated_in_a_pending_file_is_found(self):
+        self.translate()
+        self.run_tool('build')
+        self.assertEqual(self.run_tool('check')[0], 0)
+        path = os.path.join(self.repo, 'assets', 'locales', 'pending')
+        os.makedirs(path)
+        with open(os.path.join(path, 'new.json'), 'w', encoding='utf-8') as fh:
+            json.dump({'de': {'ui.new_sketch': 'Skizze anlegen'}}, fh)
+        self.commit()
+        code, out = self.run_tool('check')
+        self.assertEqual(code, 1)
+        self.assertIn('the app label "Skizze anlegen" is not on the page', out)
 
     def test_a_page_that_is_not_there_is_an_error(self):
         code, out = self.run_tool('status', page='guide/nothing.md')
