@@ -32,7 +32,9 @@ python3 scripts/layout/changelog.py crates/moldability-plugin                   
 python3 scripts/layout/changelog.py crates/moldability-plugin --release 0.2.0 --date 2026-12-20      # write the section
 ```
 
-The second command writes the section in `CHANGELOG.md` and deletes the fragments. Add the rows of the new rules to the release README in the same PR.
+The second command writes the section in `CHANGELOG.md` and deletes the fragments.
+
+A new plugin needs no list entry: `changelog.py --check` checks every crate with a `CHANGELOG.md` or a `changelog.d/`. Until its first release a new plugin has only `changelog.d/`. Do not write its `CHANGELOG.md` by hand, because two PRs of the plugin would both create it. The first `--release` writes the file. Add the rows of the new rules to the release README in the same PR.
 
 ## Moving an open branch to this layout
 

@@ -6,10 +6,14 @@
     python3 scripts/layout/changelog.py crates/moldability-plugin --release 0.2.0 --date 2026-12-20
         write them as the section of 0.2.0 in CHANGELOG.md and delete the fragments
     python3 scripts/layout/changelog.py --check
-        fail on a fragment or a CHANGELOG.md that breaks the rules below
+        fail on a fragment or a CHANGELOG.md that breaks the rules below, in every crate
 
 A pull request adds one file changelog.d/<issue>-<slug>.md beside CHANGELOG.md. It holds one or
 more list entries ("- ..."). Nobody adds an entry under [Unreleased] by hand.
+
+A crate has a changelog when it has CHANGELOG.md or changelog.d/; there is no list of plugins to
+edit. A new plugin starts with changelog.d/ only: its first release writes CHANGELOG.md, so two
+pull requests of a new plugin never both create that file.
 
 Provenance: our own code.
 """
@@ -20,11 +24,18 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-PLUGINS = ("crates/machinability-plugin", "crates/moldability-plugin")
+HEADER = "# Changelog\n\n"
 NAME = re.compile(r"^\d+-[a-z0-9][a-z0-9.-]*\.md$")
 VERSION = re.compile(r"^\d+\.\d+\.\d+$")
 DATE = re.compile(r"^\d{4}-\d\d-\d\d$")
 UNRELEASED = "## [Unreleased]\n"
+
+
+def plugins(root: Path = ROOT) -> list[Path]:
+    """Every crate with a changelog: CHANGELOG.md or changelog.d/."""
+    crates = root / "crates"
+    found = crates.iterdir() if crates.is_dir() else []
+    return sorted(c for c in found if (c / "CHANGELOG.md").is_file() or (c / "changelog.d").is_dir())
 
 
 def fragments(plugin: Path) -> tuple[list[Path], list[str]]:
@@ -40,7 +51,8 @@ def fragments(plugin: Path) -> tuple[list[Path], list[str]]:
         else:
             found.append(path)
     found.sort(key=lambda p: (-int(p.name.split("-")[0]), p.name))
-    log = (plugin / "CHANGELOG.md").read_text(encoding="utf-8")
+    path = plugin / "CHANGELOG.md"
+    log = path.read_text(encoding="utf-8") if path.is_file() else HEADER + UNRELEASED
     before, mark, after = log.partition(UNRELEASED)
     if not mark:
         problems.append("CHANGELOG.md: no [Unreleased] heading")
@@ -58,7 +70,7 @@ def release(plugin: Path, version: str, date: str) -> int:
     """Writes the section of `version` and deletes the fragments; the number of fragments."""
     found, problems = fragments(plugin)
     log = plugin / "CHANGELOG.md"
-    text = log.read_text(encoding="utf-8")
+    text = log.read_text(encoding="utf-8") if log.is_file() else HEADER + UNRELEASED
     if problems:
         raise ValueError("; ".join(problems))
     if not found:
@@ -82,7 +94,7 @@ def main() -> int:
     p.add_argument("--date", metavar="YYYY-MM-DD", help="the date of the release")
     a = p.parse_args()
     if a.check:
-        bad = [f"{name}/{x}" for name in PLUGINS for x in fragments(ROOT / name)[1]]
+        bad = [f"{c.relative_to(ROOT)}/{x}" for c in plugins() for x in fragments(c)[1]]
         print("\n".join(bad) or "changelog fragments: no problem")
         return 1 if bad else 0
     if not a.plugin:
