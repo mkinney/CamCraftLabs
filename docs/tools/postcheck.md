@@ -48,6 +48,7 @@ for f in &report.findings { println!("{}: {} ({})", f.line, f.message, f.cite); 
 | arcs | centre format start and end radius, radius format end point, size given, R with I/J/K, centre words of the plane | radius (warning, 24R manual), end point | radius, end point, size | end point, R with I/J/K, plane words | size given |
 | feed | a feed move with F unset or zero, F on each block in G93, a new F after a switch to G94 or G95 | yes | yes | F set, G93 | F set and not zero |
 | machine moves | a G53 move in a mode other than G0 and G1, or with cutter comp on | yes | yes | not covered | not covered |
+| cutter compensation | G41 or G42 while it is on, its plane, a change of plane, codes refused while it is on, an arc as the lead-in or lead-out move | yes | yes | yes, but not G41 while it is on | planes, arcs |
 | soft limits | end points, arc extremes, hole depth and R plane against the travel; spindle and feed maximum | with `--limits` | with `--limits` | with `--limits` | with `--limits` |
 
 A category with no fact for the control is reported as "not covered" in every report, never
@@ -96,6 +97,13 @@ G53 move in another mode is listed as not checked there. On every control, a G53
 when the program has set no motion mode, or a line before it (a call, a branch) may have changed
 it. A G53, G28 or G30 move is in machine coordinates and is not compared with the travel, which is
 in work coordinates; the report does not list these.
+
+The codes refused while cutter compensation is on are the work offsets, G28 and G30 on PathPilot and
+LinuxCNC, also G38.2 to G38.5 on LinuxCNC, and M0, M1, M2, M30, G31 and G103 on Haas. The first move in the plane after G41, G42 or G40
+must not be an arc; where the control has no fact for it (a lead-in arc on LinuxCNC), or where it is
+not known which move carries out the switch, the arc is listed as not checked. The length of the
+lead-in and lead-out is not checked: the tool radius is not in the program. Each control's checks are
+in [663-cutter-comp.md](../decisions/663-cutter-comp.md).
 
 Each report also says what it checked (feed moves, arcs, radius pairs compared, cycle blocks,
 tool changes), so that a clean report shows its coverage.

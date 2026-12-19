@@ -25,6 +25,23 @@
      "fact": {"subject": "F", "qualifier": "0i-F Plus", "predicate": "alarm_if", "object": "cutting feed rate is zero", "source": "FANUC Series 0i-MODEL F Plus Operation and Maintenance Handbook B-64697EN/01", "page": 410}},
 
     {"check": "arc-no-size", "severity": "error",
-     "fact": {"subject": "G02", "qualifier": "0i-F Plus", "predicate": "alarm_if", "object": "circular move with neither radius R nor centre offsets I, J or K", "source": "FANUC Series 0i-MODEL F Plus Operation and Maintenance Handbook B-64697EN/01", "page": 411}}
+     "fact": {"subject": "G02", "qualifier": "0i-F Plus", "predicate": "alarm_if", "object": "circular move with neither radius R nor centre offsets I, J or K", "source": "FANUC Series 0i-MODEL F Plus Operation and Maintenance Handbook B-64697EN/01", "page": 411}},
+
+    {"check": "plane-under-comp", "codes": ["G17"], "severity": "error",
+     "fact": {"subject": "G17", "qualifier": "", "predicate": "conflicts_with", "object": "plane change in offset mode", "source": "FANUC Series 0i-MODEL F Plus For Machining Center System Operator's Manual, B-64694EN-2/01", "page": 131}},
+    {"check": "plane-under-comp", "codes": ["G18"], "severity": "error",
+     "fact": {"subject": "G18", "qualifier": "", "predicate": "conflicts_with", "object": "plane change in offset mode", "source": "FANUC Series 0i-MODEL F Plus For Machining Center System Operator's Manual, B-64694EN-2/01", "page": 131}},
+    {"check": "plane-under-comp", "codes": ["G19"], "severity": "error",
+     "fact": {"subject": "G19", "qualifier": "", "predicate": "conflicts_with", "object": "plane change in offset mode", "source": "FANUC Series 0i-MODEL F Plus For Machining Center System Operator's Manual, B-64694EN-2/01", "page": 131}},
+    {"check": "comp-in-arc-mode", "codes": ["G40"], "severity": "error",
+     "fact": {"subject": "G40", "qualifier": "0i-F Plus", "predicate": "alarm_if", "object": "commanded while the motion mode is an arc (G02 or G03)", "source": "FANUC Series 0i-MODEL F Plus Operation and Maintenance Handbook B-64697EN/01", "page": 411}},
+    {"check": "comp-in-arc-mode", "codes": ["G41"], "severity": "error",
+     "fact": {"subject": "G41", "qualifier": "0i-F Plus", "predicate": "alarm_if", "object": "commanded while the motion mode is an arc (G02 or G03)", "source": "FANUC Series 0i-MODEL F Plus Operation and Maintenance Handbook B-64697EN/01", "page": 411}},
+    {"check": "comp-in-arc-mode", "codes": ["G42"], "severity": "error",
+     "fact": {"subject": "G42", "qualifier": "0i-F Plus", "predicate": "alarm_if", "object": "commanded while the motion mode is an arc (G02 or G03)", "source": "FANUC Series 0i-MODEL F Plus Operation and Maintenance Handbook B-64697EN/01", "page": 411}},
+    {"check": "comp-arc", "at": "start", "severity": "error",
+     "fact": {"subject": "G02", "qualifier": "", "predicate": "conflicts_with", "object": "cutter-comp start-up", "source": "FANUC Series 0i-MODEL F Plus For Machining Center System Operator's Manual, B-64694EN-2/01", "page": 129}},
+    {"check": "comp-arc", "at": "cancel", "severity": "error",
+     "fact": {"subject": "G02", "qualifier": "", "predicate": "conflicts_with", "object": "cutter-comp cancel move", "source": "FANUC Series 0i-MODEL F Plus For Machining Center System Operator's Manual, B-64694EN-2/01", "page": 129}}
   ]
 }

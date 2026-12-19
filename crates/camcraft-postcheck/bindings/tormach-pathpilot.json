@@ -86,6 +86,25 @@
      "tolerance": {"max_in": 0.0002, "max_mm": 0.002, "small_in": 0.0002, "small_mm": 0.002, "fraction": 0.0},
      "fact": {"subject": "G02", "qualifier": "24R router-center", "predicate": "alarm_if", "object": "start/end radii differ >0.0002 in. or >0.002 mm, or G10/G28/G30/G92", "source": "Tormach UM10564 24R Operator's Manual", "page": 173}},
     {"check": "arc-radius-endpoint", "severity": "error",
-     "fact": {"subject": "G02", "qualifier": "", "predicate": "alarm_if", "object": "R omitted or endpoint equals start in radius format", "source": "Tormach Knowledge Base: Programming - 1100MX", "page": 6}}
+     "fact": {"subject": "G02", "qualifier": "", "predicate": "alarm_if", "object": "R omitted or endpoint equals start in radius format", "source": "Tormach Knowledge Base: Programming - 1100MX", "page": 6}},
+
+    {"check": "comp-already-on", "codes": ["G41"], "severity": "error",
+     "fact": {"subject": "G41", "qualifier": "mill", "predicate": "alarm_if", "object": "cutter compensation is already on", "source": "Tormach Knowledge Base: Programming - 1100MX", "page": 12}},
+    {"check": "comp-already-on", "codes": ["G41.1"], "severity": "error",
+     "fact": {"subject": "G41.1", "qualifier": "mill", "predicate": "alarm_if", "object": "cutter compensation is already on", "source": "Tormach Knowledge Base: Programming - 1100MX", "page": 12}},
+    {"check": "comp-already-on", "codes": ["G42"], "severity": "error",
+     "fact": {"subject": "G42", "qualifier": "mill", "predicate": "alarm_if", "object": "cutter compensation is already on", "source": "Tormach Knowledge Base: Programming - 1100MX", "page": 12}},
+    {"check": "comp-already-on", "codes": ["G42.1"], "severity": "error",
+     "fact": {"subject": "G42.1", "qualifier": "mill", "predicate": "alarm_if", "object": "cutter compensation is already on", "source": "Tormach Knowledge Base: Programming - 1100MX", "page": 12}},
+    {"check": "code-under-comp", "codes": ["G54", "G55", "G56", "G57", "G58", "G59", "G54.1", "G59.1", "G59.2", "G59.3"], "severity": "error",
+     "fact": {"subject": "work-offsets", "qualifier": "mill", "predicate": "alarm_if", "object": "selected while cutter radius compensation is active", "source": "Tormach Knowledge Base: Programming - 1100MX", "page": 13}},
+    {"check": "code-under-comp", "codes": ["G28"], "severity": "error",
+     "fact": {"subject": "G28", "qualifier": "mill", "predicate": "alarm_if", "object": "cutter compensation is active", "source": "Tormach Knowledge Base: Programming - 1100MX", "page": 9}},
+    {"check": "code-under-comp", "codes": ["G30"], "severity": "error",
+     "fact": {"subject": "G30", "qualifier": "mill", "predicate": "alarm_if", "object": "cutter compensation is active", "source": "Tormach Knowledge Base: Programming - 1100MX", "page": 9}},
+    {"check": "comp-arc", "at": "start", "severity": "warning",
+     "fact": {"subject": "G41", "qualifier": "", "predicate": "note", "object": "entry move must be G01 exceeding tool radius", "source": "Tormach Knowledge Base: PathPilot Post Processor Guidelines", "page": 1}},
+    {"check": "comp-arc", "at": "cancel", "severity": "error",
+     "fact": {"subject": "G40", "qualifier": "", "predicate": "alarm_if", "object": "G02/G03 arc immediately follows G40", "source": "Tormach Knowledge Base: Programming - 1100MX", "page": 12}}
   ]
 }

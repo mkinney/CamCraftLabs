@@ -60,6 +60,16 @@ pub enum Item {
     WorkOffset,
 }
 
+/// Which switch of the cutter radius compensation a move carries out.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Switch {
+    /// G41 or G42.
+    Start,
+    /// G40.
+    Cancel,
+}
+
 /// Arc end-radius tolerance: a centre-format arc fails when the start and end radii differ by
 /// more than `max`, or by more than `small` and more than `fraction` of the radius. Values per
 /// unit system, as the cited fact gives them.
@@ -160,76 +170,50 @@ pub enum Rule {
     MachineMoveMode { severity: Severity, fact: FactRef },
     /// No G53 move while cutter radius compensation is on.
     MachineMoveUnderComp { severity: Severity, fact: FactRef },
-}
-
-impl Rule {
-    /// The cited fact of the rule.
-    pub fn fact(&self) -> &FactRef {
-        self.parts().0
-    }
-
-    /// The severity of a finding of the rule.
-    pub fn severity(&self) -> Severity {
-        self.parts().1
-    }
-
-    fn parts(&self) -> (&FactRef, Severity) {
-        match self {
-            Rule::ModalGroup { fact, severity, .. }
-            | Rule::CycleWords { fact, severity, .. }
-            | Rule::PeckPositive { fact, severity, .. }
-            | Rule::CycleRBelowZ { fact, severity }
-            | Rule::CycleAxisWord { fact, severity }
-            | Rule::CycleUnderComp { fact, severity }
-            | Rule::CycleInverseTime { fact, severity }
-            | Rule::AxisAfterCancel { fact, severity }
-            | Rule::SetBeforeMotion { fact, severity, .. }
-            | Rule::ToolChangeNoTool { fact, severity }
-            | Rule::ToolChangeUnderComp { fact, severity }
-            | Rule::LengthAfterChange { fact, severity }
-            | Rule::SpindleForCycle { fact, severity, .. }
-            | Rule::SpindleInCss { fact, severity }
-            | Rule::FeedSet { fact, severity }
-            | Rule::InverseTimeEveryBlock { fact, severity }
-            | Rule::NewFeedAfterSwitch { fact, severity, .. }
-            | Rule::ArcRadius { fact, severity, .. }
-            | Rule::ArcRadiusEndpoint { fact, severity }
-            | Rule::ArcNoSize { fact, severity }
-            | Rule::ArcRadiusAndCentre { fact, severity }
-            | Rule::ArcOffPlaneCentre { fact, severity }
-            | Rule::MachineMoveMode { fact, severity }
-            | Rule::MachineMoveUnderComp { fact, severity } => (fact, *severity),
-        }
-    }
-
-    /// The category of the rule, for the coverage table.
-    pub fn category(&self) -> crate::Category {
-        use crate::Category as C;
-        match self {
-            Rule::ModalGroup { .. } => C::ModalGroups,
-            Rule::CycleWords { .. }
-            | Rule::PeckPositive { .. }
-            | Rule::CycleRBelowZ { .. }
-            | Rule::CycleAxisWord { .. }
-            | Rule::CycleUnderComp { .. }
-            | Rule::CycleInverseTime { .. }
-            | Rule::AxisAfterCancel { .. } => C::CannedCycles,
-            Rule::SetBeforeMotion { .. } => C::SetupState,
-            Rule::ToolChangeNoTool { .. }
-            | Rule::ToolChangeUnderComp { .. }
-            | Rule::LengthAfterChange { .. } => C::ToolChange,
-            Rule::SpindleForCycle { .. } | Rule::SpindleInCss { .. } => C::Spindle,
-            Rule::FeedSet { .. }
-            | Rule::InverseTimeEveryBlock { .. }
-            | Rule::NewFeedAfterSwitch { .. } => C::Feed,
-            Rule::ArcRadius { .. }
-            | Rule::ArcRadiusEndpoint { .. }
-            | Rule::ArcNoSize { .. }
-            | Rule::ArcRadiusAndCentre { .. }
-            | Rule::ArcOffPlaneCentre { .. } => C::Arcs,
-            Rule::MachineMoveMode { .. } | Rule::MachineMoveUnderComp { .. } => C::MachineMoves,
-        }
-    }
+    /// These codes do not turn cutter radius compensation on while it is on.
+    CompAlreadyOn {
+        codes: Vec<String>,
+        severity: Severity,
+        fact: FactRef,
+    },
+    /// These codes need these words in their block.
+    CompWords {
+        codes: Vec<String>,
+        words: String,
+        severity: Severity,
+        fact: FactRef,
+    },
+    /// At one of these codes, compensation is not on in one of these planes (G17, G18, G19).
+    CompPlane {
+        codes: Vec<String>,
+        planes: Vec<String>,
+        severity: Severity,
+        fact: FactRef,
+    },
+    /// These plane codes do not change the plane while compensation is on.
+    PlaneUnderComp {
+        codes: Vec<String>,
+        severity: Severity,
+        fact: FactRef,
+    },
+    /// None of these codes while compensation is on.
+    CodeUnderComp {
+        codes: Vec<String>,
+        severity: Severity,
+        fact: FactRef,
+    },
+    /// These codes do not switch compensation while the motion mode is G2 or G3.
+    CompInArcMode {
+        codes: Vec<String>,
+        severity: Severity,
+        fact: FactRef,
+    },
+    /// The move that starts or ends compensation is not an arc.
+    CompArc {
+        at: Switch,
+        severity: Severity,
+        fact: FactRef,
+    },
 }
 
 /// Words of a canned cycle that the control keeps when a different cycle code follows.

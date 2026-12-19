@@ -58,6 +58,19 @@
     {"check": "arc-radius-and-centre", "severity": "error",
      "fact": {"subject": "G02", "qualifier": "", "predicate": "conflicts_with", "object": "mixing I/J/K and R in the same block", "source": "Haas Mill Programming Workbook", "page": 41}},
     {"check": "arc-off-plane-centre", "severity": "error",
-     "fact": {"subject": "G02", "qualifier": "", "predicate": "same_block", "object": "only plane-specific I/J/K allowed (G17 IJ, G18 IK, G19 JK)", "source": "Haas Mill Programming Workbook", "page": 41}}
+     "fact": {"subject": "G02", "qualifier": "", "predicate": "same_block", "object": "only plane-specific I/J/K allowed (G17 IJ, G18 IK, G19 JK)", "source": "Haas Mill Programming Workbook", "page": 41}},
+
+    {"check": "comp-plane", "codes": ["G18", "G19", "G41", "G42"], "planes": ["G18", "G19"], "severity": "error",
+     "fact": {"subject": "cutter-comp", "qualifier": "", "predicate": "conflicts_with", "object": "G18 and G19 planes for G41/G42", "source": "Haas Mill Programming Workbook", "page": 62}},
+    {"check": "code-under-comp", "codes": ["M00", "M01", "M02", "M30"], "severity": "error",
+     "fact": {"subject": "cutter-comp", "qualifier": "", "predicate": "conflicts_with", "object": "M00, M01, M02, M30", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 249}},
+    {"check": "code-under-comp", "codes": ["G31"], "severity": "error",
+     "fact": {"subject": "G31", "qualifier": "", "predicate": "conflicts_with", "object": "G41 and G42 cutter compensation", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 373}},
+    {"check": "code-under-comp", "codes": ["G103"], "severity": "error",
+     "fact": {"subject": "G103", "qualifier": "", "predicate": "conflicts_with", "object": "active cutter compensation", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 344}},
+    {"check": "comp-arc", "at": "start", "severity": "error",
+     "fact": {"subject": "cutter-comp", "qualifier": "", "predicate": "conflicts_with", "object": "arc moves when turning compensation on or off", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 362}},
+    {"check": "comp-arc", "at": "cancel", "severity": "error",
+     "fact": {"subject": "cutter-comp", "qualifier": "", "predicate": "conflicts_with", "object": "arc moves when turning compensation on or off", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 362}}
   ]
 }
