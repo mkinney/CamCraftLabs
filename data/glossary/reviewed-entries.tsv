@@ -196,23 +196,24 @@ end mill	TOH-499
 # gap fill 2026-12-18: entries from the IATE shop subset (2019 export) and the TERMIUM shop subset (data release 2026-05-04), read for the shop sense; TERMIUM ids are the subset ids (<file code>-<data row>, six digits). Extra options: only=xx/yy, medium, xx=<native term chosen>, note=<text> (termbase_gap_fill.py).
 tool	I1628493	medium,it=utensile,fi=työkalu,nl=gereedschap,da=værktøj,de=Werkzeug,es=herramienta,fr=outil,pt=ferramenta,-sv
 tool	I1626955	only=fr/pt
-sheet	I1145791	fi=levy
+sheet	I1145791	fi=levy,medium,note=sheet metal only; not a drawing sheet
 finish	I1386399	only=es/it/pt,low
 feed	I1558465	only=nl
 feed	I1628214	only=nl
 insert	I1397759	only=es/it,low
 jaw	I1733476	es=mordaza,pt=mordente
-pitch	I1623262	sv=tanddelning
-table	I1627668	only=da
+pitch	I1623262	sv=tanddelning,medium,note=tooth pitch only; not thread pitch
+table	I1627668	only=da,low,note=may mean only a table top; check the word for a machine table
 table	I1216423	only=es,low
 lead	I1627504	de=Steigung,medium,note=thread lead only; not lead-in or lead-out
 lead	I1136334	only=es/it/pt,medium,note=thread lead only; not lead-in or lead-out
 lead	I1628900	only=sv,note=thread lead only; not lead-in or lead-out
-turning	I1627083	only=fi,low
+turning	I1627083	only=fi,low,note=external turning only
 travel	I951582	-de,-ro
 travel	I1590817	only=es/pt,low
 spline	I1758552	-fi
-flank	I1136303	it=fianco di dente
+flank	I1136303	-it
+flank	I1136303	only=it,it=fianco di dente,medium,note=tooth flank only; not the flank of a cutting edge
 flange	I1404702
 blank	I1190461	only=es/it/pt
 blank	I1629529	-fr,-es,-it,pt=peça em bruto,de=Rohling
@@ -222,13 +223,14 @@ gauge	I1098413	only=fi
 land	I1627265	de=Fase,fr=listel,nl=fase
 tap	TOH-001715
 allowance	I1628038	only=fi
-finishing	I1627078	only=fi,low
+finishing	I1627078	only=fi,low,note=finish turning only
 part	I1628630	de=Teil,fr=pièce,pt=peça,sv=detalj,fi=koneenosa,it=pezzo di macchina
 infeed	I1629328	it=avanzamento in profondità
 cavity	I1444505	only=pt,low,pt=cavidade
 profile	TOH-000129	only=fr
 neck	I1627267	de=Hals
-roughing	I1627077	medium
+roughing	I1627077	only=nl,medium
+roughing	I1627077	-nl,low,note=rough turning only
 roughing	I1242436	only=es/it,low
 spindle	I1413335	only=it
 plate	I789462	only=it/nl

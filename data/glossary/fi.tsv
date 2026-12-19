@@ -6,7 +6,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 4	stock	the raw block, bar or plate that the part is cut from	fi	materiaali	IATE 1629528	low	
 5	body	one solid or surface object in a design (also the body of a tool holder)	fi			needs book source	no termbase entry in the shop sense
 6	post	the post-processor: turns toolpaths into G-code for one machine and control	fi			needs book source	no termbase entry in the shop sense
-7	sheet	one page of an engineering drawing, or sheet metal stock	fi	levy	IATE 1145791	high	
+7	sheet	one page of an engineering drawing, or sheet metal stock	fi	levy	IATE 1145791	medium	sheet metal only; not a drawing sheet
 8	pass	one trip of the tool over the area at one depth or offset (also: to pass through)	fi			needs book source	no termbase entry in the shop sense
 9	fixture	custom device that locates and clamps the work	fi	kappaleen kiinnitysväline	IATE 1629148	medium	
 10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	fi			needs book source	no termbase entry in the shop sense
@@ -30,14 +30,14 @@ rank	term	meaning	language	native_term	source	confidence	note
 28	wire	the thin electrode wire of a wire EDM machine	fi			needs book source	accepted entry has no term in this language
 29	block	one line of an NC program; also a jaw block, title block or solid block	fi			needs book source	no termbase entry in the shop sense
 30	construction	helper geometry not used to build the part (construction line, plane, axis)	fi			needs book source	no termbase entry in the shop sense
-31	pitch	distance between neighbouring thread crests or teeth	fi	hammasjako	IATE 1623262	high	
+31	pitch	distance between neighbouring thread crests or teeth	fi	hammasjako	IATE 1623262	medium	tooth pitch only; not thread pitch
 32	table	machine table the work is mounted on (also a data table or plasma table)	fi	työpöytä	IATE 1627345	high	
 33	nose	tip of a turning insert or of a ball/bull cutter	fi			needs book source	no termbase entry in the shop sense
 34	condition	EDM: stored set of generator settings for a cut (also: a rule condition)	fi			needs book source	no termbase entry in the shop sense
 35	draft	small taper given to walls so a moulded or cast part releases from the mould	fi	hellitys	IATE 1426819	high	
 36	lead	lead-in or lead-out move; in threading, axial advance per revolution	fi	nousu	IATE 1627504	medium	thread lead only; not lead-in or lead-out
 37	work offset	stored zero point of the work on the machine (G54 and others)	fi			needs book source	no termbase entry in the shop sense
-38	turning	lathe work, where the part spins and a fixed tool cuts it	fi	ulkosorvaaminen	IATE 1627083	low	
+38	turning	lathe work, where the part spins and a fixed tool cuts it	fi	ulkosorvaaminen	IATE 1627083	low	external turning only
 39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	fi			needs book source	accepted entry has no term in this language
 40	tabs	CAM: small bridges left to hold cut-out parts in place (also UI: page tabs)	fi			needs book source	no termbase entry in the shop sense
 41	index	to rotate the work to a fixed angle	fi			needs book source	no termbase entry in the shop sense
@@ -73,7 +73,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 71	lead-in	approach move that brings the tool onto the cut smoothly	fi			needs book source	no termbase entry in the shop sense
 72	tap	tool that cuts an internal thread in a drilled hole	fi			needs book source	no termbase entry in the shop sense
 73	allowance	material left on a surface for a later operation	fi	työvara	IATE 1628038	high	
-74	finishing	final cutting to size with a light cut	fi	silityssorvaaminen	IATE 1627078	low	
+74	finishing	final cutting to size with a light cut	fi	silityssorvaaminen	IATE 1627078	low	finish turning only
 75	scallop	ridge left between neighbouring ball-end passes	fi			needs book source	no termbase entry in the shop sense
 76	chuck	rotating jawed clamp on a lathe spindle (or drill) that grips the work or tool	fi	istukka	IATE 1629196	medium	
 77	nest	arrange parts on a sheet to save material	fi			needs book source	no termbase entry in the shop sense
@@ -124,7 +124,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 122	island	raised area inside a pocket that must not be cut	fi			needs book source	accepted entry has no term in this language
 123	loft	solid blending through several profiles	fi			needs book source	no termbase entry in the shop sense
 124	parting	cutting off the part from the bar on a lathe	fi			needs book source	accepted entry has no term in this language
-125	roughing	fast bulk removal of material, leaving some for finishing	fi	rouhintasorvaaminen	IATE 1627077	medium	
+125	roughing	fast bulk removal of material, leaving some for finishing	fi	rouhintasorvaaminen	IATE 1627077	low	rough turning only
 126	title block	box on a drawing with part name, scale, author	fi			needs book source	accepted entry has no term in this language
 127	trunnion	tilting rotary table supported on both sides	fi			needs book source	no termbase entry in the shop sense
 128	waterline	toolpath of constant-Z contours around a 3D shape	fi			needs book source	no termbase entry in the shop sense

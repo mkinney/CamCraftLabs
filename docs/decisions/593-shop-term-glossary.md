@@ -238,10 +238,14 @@ nl 192, ro 284, de 190, fr 156, es 209, it 204, pl 294, cs 295, fi 211, da 201, 
 
 **Verbs and narrow senses (gap fill).** A cell that has only the verb while the glossary term is the
 feature (`countersink` in da, de, es, fi, it and nl; de `chamfer`) is `low`, and its note says `verb
-form; the feature needs the noun`. `lead` is at most `medium`: the entries cover the lead of a
-thread, not the lead-in and lead-out of a toolpath. `test_gap_fill.py` checks that each filled cell
-keeps the cap, the note and the chosen term of its line in `reviewed-entries.tsv`, and that a second
-run of the fill changes nothing.
+form; the feature needs the noun`. A cell that covers only one sense of the meaning is at most
+`medium`, and its note starts with that sense: `lead` (of a thread, not the lead-in and lead-out of a
+toolpath), `sheet` (metal, not a drawing sheet), `pitch` in fi and sv (of teeth, not of a thread) and
+`flank` in it (of a tooth, not of a cutting edge). It is `low` where the word names one lathe
+operation and the term is wider: `roughing` in da, fi and pt, `finishing` and `turning` in fi. da
+`table` is `low` because the word may mean only a table top. `test_gap_fill.py` checks that each
+filled cell keeps the cap, the note and the chosen term of its line in `reviewed-entries.tsv`, that no
+cell with such a note is `high`, and that a second run of the fill changes nothing.
 
 **Why.** The first pass kept most cells empty rather than wrong. Reading the same IATE export again
 per empty cell, with the shop subset's domains and the synonym list, finds entries the first pass

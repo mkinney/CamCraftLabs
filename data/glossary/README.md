@@ -161,7 +161,9 @@ for these: setup, post, offset, chain, block, lead, work offset, pocket, boss.
   OH-001715`). The IATE download conditions, as summarised with the subset, ask for the
   acknowledgement *Download IATE, European Union, 2019*. Result: 219 cells (sv 19, nl 21, ro 3,
   de 17, fr 20, es 31, it 27, pl 3, cs 2, fi 29, da 21, pt 26). Where the language has book rows the
-  note says `same as book` or `differs from book: ...`.
+  note says `same as book` or `differs from book: ...`. Where we found that an entry covers only
+  part of the meaning, the cell is at most `medium` and its note starts with the sense it covers (for
+  example `sheet metal only; not a drawing sheet`): do not use it for the other sense.
 
 - **SolidCraft's catalogs** `assets/locales/{ja,zh,ar,de,ko}.json` (`zh` is filed here as zh-CN),
   read at `upstream/main`. SolidCraft's i18n check calls ja, zh and ar complete and de and ko

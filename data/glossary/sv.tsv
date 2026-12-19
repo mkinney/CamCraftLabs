@@ -6,7 +6,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 4	stock	the raw block, bar or plate that the part is cut from	sv	material	IATE 1629528	low	
 5	body	one solid or surface object in a design (also the body of a tool holder)	sv			no source found	book pass: no source found (searched Haas SV mill manual, EU 2023/1230 SV, Alfa-Laval EN-RU-SV glossary, Schlomann 1916 SV vol. I; no Swedish word found in this sense)
 6	post	the post-processor: turns toolpaths into G-code for one machine and control	sv			no source found	book pass: no source found (searched Haas SV mill manual, EU 2023/1230 SV, Alfa-Laval EN-RU-SV glossary, Schlomann 1916 SV vol. I; no Swedish word found in this sense)
-7	sheet	one page of an engineering drawing, or sheet metal stock	sv	plåt	IATE 1145791	high	same as book
+7	sheet	one page of an engineering drawing, or sheet metal stock	sv	plåt	IATE 1145791	medium	sheet metal only; not a drawing sheet; same as book
 8	pass	one trip of the tool over the area at one depth or offset (also: to pass through)	sv			needs book source	no termbase entry in the shop sense
 9	fixture	custom device that locates and clamps the work	sv	fastspänningsanordning för arbetsstycke	IATE 1629148	medium	
 10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	sv			needs book source	no termbase entry in the shop sense
@@ -30,7 +30,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 28	wire	the thin electrode wire of a wire EDM machine	sv			needs book source	accepted entry has no term in this language
 29	block	one line of an NC program; also a jaw block, title block or solid block	sv			needs book source	no termbase entry in the shop sense
 30	construction	helper geometry not used to build the part (construction line, plane, axis)	sv			no source found	book pass: no source found (searched Haas SV mill manual, EU 2023/1230 SV, Alfa-Laval EN-RU-SV glossary, Schlomann 1916 SV vol. I; no Swedish word found in this sense)
-31	pitch	distance between neighbouring thread crests or teeth	sv	tanddelning	IATE 1623262	high	differs from book: delning; gängstigning
+31	pitch	distance between neighbouring thread crests or teeth	sv	tanddelning	IATE 1623262	medium	tooth pitch only; not thread pitch; differs from book: delning; gängstigning
 32	table	machine table the work is mounted on (also a data table or plasma table)	sv			needs book source	accepted entry has no term in this language
 33	nose	tip of a turning insert or of a ball/bull cutter	sv			needs book source	no termbase entry in the shop sense
 34	condition	EDM: stored set of generator settings for a cut (also: a rule condition)	sv			no source found	book pass: no source found (searched Haas SV mill manual, EU 2023/1230 SV, Alfa-Laval EN-RU-SV glossary, Schlomann 1916 SV vol. I; no Swedish word found in this sense)

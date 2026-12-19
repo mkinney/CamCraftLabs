@@ -90,6 +90,8 @@ class CommittedCells(unittest.TestCase):
                 if opts['cap']:
                     self.assertLessEqual(gap.RANK[cell['confidence']], gap.RANK[opts['cap']], where)
                 self.assertTrue(cell['note'].startswith(opts['note']), where)
+                if opts['note']:
+                    self.assertNotEqual(cell['confidence'], 'high', where)
                 if lg in opts['pick']:
                     self.assertEqual(cell['native_term'], opts['pick'][lg], where)
         self.assertEqual(seen, 219)

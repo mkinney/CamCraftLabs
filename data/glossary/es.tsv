@@ -6,7 +6,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 4	stock	the raw block, bar or plate that the part is cut from	es	materia prima	IATE 1629528	low	
 5	body	one solid or surface object in a design (also the body of a tool holder)	es			needs book source	no termbase entry in the shop sense
 6	post	the post-processor: turns toolpaths into G-code for one machine and control	es			needs book source	no termbase entry in the shop sense
-7	sheet	one page of an engineering drawing, or sheet metal stock	es	chapa	IATE 1145791	high	same as book
+7	sheet	one page of an engineering drawing, or sheet metal stock	es	chapa	IATE 1145791	medium	sheet metal only; not a drawing sheet; same as book
 8	pass	one trip of the tool over the area at one depth or offset (also: to pass through)	es			needs book source	no termbase entry in the shop sense
 9	fixture	custom device that locates and clamps the work	es	dispositivo de sujeción de la pieza	IATE 1629148	medium	
 10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	es			needs book source	no termbase entry in the shop sense

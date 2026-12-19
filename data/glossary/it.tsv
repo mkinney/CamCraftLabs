@@ -6,7 +6,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 4	stock	the raw block, bar or plate that the part is cut from	it	materiale	IATE 1629528	low	
 5	body	one solid or surface object in a design (also the body of a tool holder)	it			needs book source	no termbase entry in the shop sense
 6	post	the post-processor: turns toolpaths into G-code for one machine and control	it			needs book source	no termbase entry in the shop sense
-7	sheet	one page of an engineering drawing, or sheet metal stock	it	lamiera	IATE 1145791	high	
+7	sheet	one page of an engineering drawing, or sheet metal stock	it	lamiera	IATE 1145791	medium	sheet metal only; not a drawing sheet
 8	pass	one trip of the tool over the area at one depth or offset (also: to pass through)	it			needs book source	no termbase entry in the shop sense
 9	fixture	custom device that locates and clamps the work	it	dispositivo portapezzo	IATE 1629148	medium	
 10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	it			needs book source	no termbase entry in the shop sense
@@ -54,7 +54,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 52	home	machine reference position	it	casa-base	IATE 1613978	low	
 53	mate	constraint between two parts in an assembly	it			needs book source	no termbase entry in the shop sense
 54	burn	in EDM, one spark erosion operation; in plasma, the cutting arc	it			needs book source	no termbase entry in the shop sense
-55	flank	side surface of a cutting edge or tooth	it	fianco di dente	IATE 1136303	high	
+55	flank	side surface of a cutting edge or tooth	it	fianco di dente	IATE 1136303	medium	tooth flank only; not the flank of a cutting edge
 56	rough	the roughing (bulk removal) stage or operation	it			needs book source	no termbase entry in the shop sense
 57	shell	feature that hollows a solid, leaving walls of a set thickness	it			needs book source	no termbase entry in the shop sense
 58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	it	bordo	IATE 1697055	high	also: brida (IATE 1377816, high)
