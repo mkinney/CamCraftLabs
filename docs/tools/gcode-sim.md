@@ -36,7 +36,7 @@ solidcraft-cli run sim/part.solidcraft.json --save part.sc --out part.step
 
 Each name has the program lines that cut the feature. Curves that differ by less than 0.4 of `--tol` become one, so the rounding of a program does not make extra corners.
 
-The features are then compared with the simulation, column by column. A column may differ by the width of one cell at a wall and by `--tol` in Z. What does not fit in these features is listed with its tool and lines ("not rebuilt"), in the output, in the report (`rebuild`) and in the script's note, and the exit status is 1. Ball-nose surfaces, chamfers along an edge, the corner radius of a bull-nose tool and ramps that stay in the part are in this group. A program with errors is rebuilt too, with a warning in the script's note.
+The features are then compared with the simulation, column by column. A column may differ by the width of one cell at a wall and by `--tol` in Z. What does not fit in these features is listed with its tool and lines ("not rebuilt"), in the output, in the report (`rebuild`) and in the script's note, and the exit status is 1. Ball-nose surfaces, chamfers along an edge, the corner radius of a bull-nose tool and ramps that stay in the part are in this group. So is a floor smaller than four cells: it gets no feature, but its columns still count, so the run fails; use a finer `--res` to rebuild it. A program with errors is rebuilt too, with a warning in the script's note.
 
 A CI lane runs the scripts of three programs in SolidCraft 0.58.0 and compares the STEP files with the programs (`tools/gcode-rebuild/check.sh`).
 

@@ -10,6 +10,7 @@ on:
     paths:
       - ".github/workflows/gcode-rebuild-lane.yml"
       - "crates/gcode-sim/**"
+      - "crates/machinability-web/src/**" # reads the STEP files
       - "tools/gcode-rebuild/**"
       - "tools/mold-make/install-solidcraft.sh"
 permissions:

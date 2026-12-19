@@ -5,6 +5,9 @@
 use crate::mesh::Chart;
 use machinability::geom::{V, add, len, scale, sub};
 
+/// The 3D points of a boundary loop and their (u, v), in step.
+pub type LoopUv = (Vec<V>, Vec<(f64, f64)>);
+
 /// True when the iso-line of the box at `fixed` (a v value when `along_u`, else a u value)
 /// is one 3D point: a pole, as at the tip of a B-spline side shrunk to a point.
 fn collapsed(
@@ -32,6 +35,46 @@ fn collapsed(
         .all(|f| len(sub(at(a + (b - a) * f), p0)) <= tol)
 }
 
+/// A boundary loop (3D points and their (u, v), in step) that closes in (u, v), or None when it
+/// ends a period away from its start: it goes round a closed surface and no seam edge brings it
+/// back. A loop that passes a pole (the tip of a drill point, #668) may be cut there, because the
+/// parameter round the pole has no meaning at it: the loop then starts after the pole and ends on
+/// it, and `open_poles` joins the two sides.
+pub fn closed_loop(chart: &dyn Chart, mut lp: Vec<V>, mut uvs: Vec<(f64, f64)>) -> Option<LoopUv> {
+    let (pu, pv) = chart.periods();
+    for (period, along_u) in [(pu, true), (pv, false)] {
+        let Some(period) = period.filter(|p| *p > 0.0) else {
+            continue;
+        };
+        let of = |q: &(f64, f64)| if along_u { q.0 } else { q.1 };
+        let wraps = match (uvs.first(), uvs.last()) {
+            (Some(f), Some(l)) => (of(f) - of(l)).abs() > 0.5 * period,
+            _ => false,
+        };
+        if !wraps {
+            continue;
+        }
+        let pole = uvs.iter().position(|&(u, v)| {
+            let (hi, fixed) = if along_u {
+                ((u + period, v), v)
+            } else {
+                ((u, v + period), u)
+            };
+            collapsed(chart, (u, v), hi, fixed, along_u, 1e-6)
+        })?;
+        let n = lp.len().min(uvs.len());
+        lp.rotate_left((pole + 1) % n);
+        uvs.rotate_left((pole + 1) % n);
+        for i in 1..n {
+            let near = of(&uvs[i - 1]);
+            let q = &mut uvs[i];
+            let x = if along_u { &mut q.0 } else { &mut q.1 };
+            *x += ((near - *x) / period).round() * period;
+        }
+    }
+    Some((lp, uvs))
+}
+
 /// A loop with each point that sits on a pole opened into two points along the collapsed
 /// iso-line, at the (u or v) of its neighbour before and after: the loop then goes round the
 /// face's whole (u, v) region, not across it (CamCraftLabs#258). The 3D point is kept for both.
@@ -42,7 +85,7 @@ pub fn open_poles(
     lo: (f64, f64),
     hi: (f64, f64),
     tol: f64,
-) -> (Vec<V>, Vec<(f64, f64)>) {
+) -> LoopUv {
     let n = lp.len().min(uvs.len());
     let (mut pts, mut qs) = (Vec::with_capacity(n), Vec::with_capacity(n));
     for i in 0..n {
@@ -71,12 +114,7 @@ pub fn open_poles(
 /// A closed loop (3D points and their (u, v), in step) with extra points on each segment so
 /// that no segment is longer than the grid steps in (u, v); the new points are on the segment's
 /// straight chord in 3D and in (u, v) (CamCraftLabs#258).
-pub fn densify(
-    lp: &[V],
-    uvs: &[(f64, f64)],
-    ustep: Option<f64>,
-    vstep: Option<f64>,
-) -> (Vec<V>, Vec<(f64, f64)>) {
+pub fn densify(lp: &[V], uvs: &[(f64, f64)], ustep: Option<f64>, vstep: Option<f64>) -> LoopUv {
     let (mut pts, mut qs) = (Vec::new(), Vec::new());
     for i in 0..lp.len().min(uvs.len()) {
         let j = (i + 1) % lp.len();
