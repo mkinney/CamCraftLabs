@@ -21,7 +21,7 @@ decide; this list is a reference for them.
 | `terms.tsv` | the top 300 terms, ranked: term, risk, domain, meaning (our words), projects, string counts per project, an example UI string |
 | `terms-more.tsv` | ranks 301 and below (no termbase pass yet) |
 | `<lang>.tsv` | one file per target language (23 files): term, meaning, language, native term, source, confidence, note |
-| `reviewed-entries.tsv` | the IATE and TERMIUM entries we read and accepted as the shop sense of a term (ids only) |
+| `reviewed-entries.tsv` | the IATE and TERMIUM entries we read and accepted as the shop sense of a term (ids, with the languages kept and, after the `# gap fill 2026-12-18` line, the native term chosen where an entry lists several) |
 | `<lang>-solidcraft.tsv` | the native term the SolidCraft catalog uses for a term, one row per term found; same columns as `<lang>.tsv`. ja, zh-CN, ar, de, ko: reviewed picks (`high`/`medium`). 31 catalogs (bg bs ca cs da es eu fi fr gl he hr hu id it ka lo lv ms nl no pl pt ro ru sr sv tr uk vi zh-CN): exact UI strings (`app UI string`, see below) |
 | `<lang>-review.tsv` | a native speaker's review of the terms (ro): the term shown, the verdict, the reviewer's term, a status and the reviewer's full note |
 | `zh-CN-camcraft.tsv` | the same for CamCraft's `assets/i18n/zh-CN.toml` |
@@ -155,6 +155,17 @@ the review importer retains these translations and their accepted ledger status.
   `TERMIUM OH-94` is record 94 of `Métallurgie_Metallurgy_OH.csv`). Attribution: *Contains
   information licensed under the Open Government Licence – Canada* (see the decision file about
   checking this wording).
+- **Gap fill, 2026-12-18.** Empty cells of sv nl ro de fr es it pl cs fi da pt were read again
+  against two shop subsets: the same IATE 2019 export, filtered to mechanical engineering, metal
+  industries and shop keywords, and TERMIUM Plus open data release 2026-05-04, filtered to the
+  mechanics, machine-tooling, metallurgy and plastics subjects. Same confidence values as above. In
+  this pass the TERMIUM id is the subset's: file code and data row, six digits (`TERMIUM
+  OH-001715`). The IATE download conditions, as summarised with the subset, ask for the
+  acknowledgement *Download IATE, European Union, 2019*. Result: 219 cells (sv 19, nl 21, ro 3,
+  de 17, fr 20, es 31, it 27, pl 3, cs 2, fi 29, da 21, pt 26). Where the language has book rows the
+  note says `same as book` or `differs from book: ...`. Where we found that an entry covers only
+  part of the meaning, the cell is at most `medium` and its note starts with the sense it covers (for
+  example `sheet metal only; not a drawing sheet`): do not use it for the other sense.
 
 - **SolidCraft's catalogs** `assets/locales/{ja,zh,ar,de,ko}.json` (`zh` is filed here as zh-CN),
   read at `upstream/main`. SolidCraft's i18n check calls ja, zh and ar complete and de and ko
@@ -213,6 +224,9 @@ The scripts are in `scripts/glossary/` (Python 3, standard library only, run wit
    `<lang>-solidcraft.tsv` (for zh-CN it adds only the terms the reviewed file lacks).
 9. `native_review_fill.py`: writes `<lang>-review.tsv` from a returned review sheet and marks the
    `keep-english` terms in `<lang>.tsv`.
+10. `termbase_gap_fill.py`: fills empty cells of the twelve IATE/TERMIUM languages from the
+    entries after the `# gap fill 2026-12-18` line of `reviewed-entries.tsv`, read from the two shop
+    subsets; it never changes a cell that has a native term or a Romanian term with a native review.
 
 The counts are a guide, not an exact measure: a term is counted in every string that contains the
 word, in any sense.
