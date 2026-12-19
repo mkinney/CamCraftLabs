@@ -6,10 +6,14 @@ publishes as the release notes.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-19
+
 - New check: a hole that crosses another hole, breaks into a pocket or a step at its side, or starts or ends on a curved face (MACH-HOLE-CROSS, costly). The finding says whether the point of the drill stays in solid material and, for two holes, which one to drill first when the order matters.
 - New check: a thread too short to hold (MACH-THREAD-ENGAGE, costly). It compares the thread with the length a steel screw needs in the material: 1.5 x the diameter in steel, stainless steel, cast iron, titanium and nickel alloys, and 1.5 x the diameter + 1.6 mm in aluminium and copper alloys. A tapped hole with no depth given is compared with the longest thread the hole allows. Pipe threads, plastics, wood and composites are not checked.
 - New: bent sheet parts get their bend radius checked (MACH-SHEET-BEND). Pick one of the two new sheet materials, **Low-carbon steel sheet (half-hard)** or **Aluminium 1050-H14 sheet**: a bend tighter than the sheet takes is a costly finding with the least radius, and a bend with no inside radius cannot be made. With any other material the sheet finding says that the bend radius is not checked.
 - New check: a hole under 3 mm is a note, because small drills break easily. It is costly when the hole is also deeper than 3 x its diameter, or the material is stainless steel, titanium or a nickel alloy. With a smallest tool under 3 mm across, the limit is that tool's diameter.
+- New check: a counterbore that does not fit a standard cap screw (MACH-CBORE, a note). It names the nearest screw, and says when the counterbore is not as deep as the screw's head. Metric and inch socket head cap screws are covered (CamCraftLabs#640).
+- New check: a steel part that is hardened after machining (MACH-HARDEN). Set **hardened** in the rating dialog or in the machining intent: sharp inside edges and a thin section beside a thick one are costly, because they can crack or warp, and blind holes are a note. It is off unless you set it (CamCraftLabs#617).
 - Bored holes: nonstandard diameters and diameters above 32 mm are checked for boring reach (5 x D) and blind chip room (D / 4, a note when the method is unknown because circular milling differs). Common drills keep the drilling rule. Source pages from #638 remain marked unverified.
 
 ## [0.3.0] - 2026-12-18

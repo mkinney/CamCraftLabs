@@ -1,15 +1,28 @@
 # Moldability for SolidCraft
 
-A SolidCraft plugin that checks whether the open design can be molded, and where not: draft,
-undercuts, wall thickness, corners, ribs and bosses for injection molding, and the part checks of
-gravity casting. Each finding is a row in the docked **Moldability** panel; click it and SolidCraft
-selects its faces. It runs inside SolidCraft's plugin sandbox, needs no account and sends nothing
-over the network.
+A SolidCraft plugin that checks whether the open design can be molded, and where not. Each finding
+is a row in the docked **Moldability** panel; click it and SolidCraft selects its faces. It runs
+inside SolidCraft's plugin sandbox, needs no account and sends nothing over the network.
 
-It checks the part, and two buttons add missing draft and round sharp inside corners. **Make
-mold** cuts a simple two-plate mold (flat parting plane, sprue, runner, gate, vents, ejector and
-dowel holes) for the injection machine chosen in Settings, or a gravity mold, and refuses one that
-does not fit the machine. It does not make a mold with slides or a shaped parting surface.
+What it checks:
+
+- **Injection molding:** draft and shut-off faces, undercuts and side actions, wall thickness and how
+  much the main walls vary, inside and outside corners, ribs, gussets, bosses and the gaps between
+  them, deep core pins, holes near an edge, lettering, and warp of glass-filled plastics. Snap-fit
+  arms, living hinges and molded threads are checked when you name them in the dialog.
+- **Rotational molding** of hollow parts in HDPE or LDPE: corners, walls, narrow passages, solid
+  bosses and large flat panels.
+- **Molded rubber** (seals, grommets, lip seals): knife edges, deep or narrow holes, corners and
+  undercuts.
+- **Gravity casting:** draft, walls, corners, cored holes, thick sections and hot spots where walls
+  meet.
+
+Two buttons add missing draft and round corners (inside, and the outside corner behind). **Make
+mold** cuts a simple mold (flat parting plane, sprue, runner, gate, vents, ejector and dowel holes)
+for the injection machine chosen in Settings, or a gravity mold, and refuses one that does not fit
+the machine. It picks the gate's place and takes an edge, fan, tab, tunnel or pin gate; a pin gate
+makes a three-plate mold. It does not make a mold with slides or a shaped parting surface, or one
+for rotational molding or rubber.
 
 This repository holds only the release: the workflow that builds the plugin from
 [CamCraftLabs](https://github.com/mkinney/CamCraftLabs) at the commit named in `source.toml`, tests
@@ -27,7 +40,7 @@ CamCraftLabs.
 | A wall thinner than the material's range. | A part with nothing to fix. |
 
 The pictures are from SolidCraft 0.65.0 (macOS) with the plugin at v0.1.0, on sample parts checked
-with the dialog's defaults (injection, PP, pull +Z).
+with the dialog's defaults (injection, PP, pull +Z). The newer checks and the score are not in them.
 
 ## Install
 
@@ -62,11 +75,11 @@ downloading code that adds features (SolidCraft `crates/ui-egui/src/plugin_insta
 
 1. Open a design with a solid body.
 2. Click **Moldability** on the **Inspect** tab. The dialog asks for the process (injection molding,
-   or a gravity casting process), the material, the pull direction (the way the moving half leaves
-   the part), the height of the parting plane (-1: the lowest point of the part along the pull) and
-   an optional texture depth, and the side actions: the ways slides leave the part, across the
-   pull (`+y`, or `+y;-x`; empty for none). The defaults are the command-line tool's: injection,
-   PP, pull +Z, no side action.
+   a gravity casting process, rotational molding or molded rubber), the material, the pull
+   direction (the way the moving half leaves the part), the height of the parting plane (-1: the
+   lowest point of the part along the pull) and an optional texture depth, and the side actions:
+   the ways slides leave the part, across the pull (`+y`, or `+y;-x`; empty for none). The defaults
+   are the command-line tool's: injection, PP, pull +Z, no side action.
    For another direction, set the pull to **From a picked face or edge** and click one flat face
    (the pull is the way it faces) or one straight edge (the pull runs along it, towards +Z, else
    +Y, else +X), or to **Typed x,y,z** and type it. A pick is saved as its numbers, which
@@ -118,6 +131,8 @@ Injection molding (the limits and their sources are in CamCraftLabs' `data/mold/
 | `MOLD-HINGE` | Living hinge | A hinge that you mark in the dialog (its web is then left out of `MOLD-WALL` and `MOLD-THICK`): a land under 3 x the web or a shoulder radius under 0.38 mm; with a gate set, a gate within one land length of the hinge or a weld line across it (costly); a web outside 0.38 to 0.51 mm, or a material other than PP (note). The panel shows web, land, radius and gate distance with their limits |
 | `MOLD-SHRINK-ANISO` | Unequal shrinkage along and across the flow | A glass-filled resin whose flow runs one way for more than 50 mm (a gate near one end of the long side, or no gate set); a middle gate or several gates give a note |
 | `MOLD-BOSS` | Boss that will sink or crack | A boss whose wall, from its outside to its core hole, is thicker than 0.6 x the wall; a boss joined to a wall or rib as a thick section |
+| `MOLD-CORE-PIN` | Long thin core | A round hole along the pull that is too deep: a blind hole over 3 x its diameter (over 2 x below 12.7 mm), a through hole over 6 x; a note from 4 x for small through holes |
+| `MOLD-TEXT` | Molded lettering | A logo or label whose letters are over 0.25 mm high, have side walls that slope less than 30 degrees, or have strokes thinner than 2 x the height or 0.5 mm: one note that stands for the draft and corner findings on its faces. The score does not change |
 | `MOLD-HOLE-EDGE` | Hole too near an edge or another hole | The web from the side of a hole to the edge of the part, or to the next hole, is under 1 x the hole diameter (the larger one for two holes): the weld line behind the hole sits in a narrow web that cracks first. A note, but costly in a glass-filled grade (`pa66-gf`, `pa6-gf`); the command-line tool also takes `--glass-filled` for a filled plastic that is not in the list, and asks 3 x for a threaded hole |
 | `MOLD-SNAP` | Snap-fit arm strain | For each straight arm named in the **Snap-fit arms** field (its faces, as `F3,F4,F5`): its length, root thickness, hook overlap and the strain as it bends over the hook. It will fail over the plastic's limit for one assembly (ABS 1.8 %, PC 4.0 %, PA 4.0 %, PA with glass 1.5 %); a note when it holds for one assembly only (above 60 % of that), or for repeated use too. A plastic with no known limit (PP, PE, PS, POM, TPU) gets the strain and no limit |
 
@@ -130,6 +145,17 @@ from the gate, not from a flow simulation. A click on a hint selects its faces.
 | `MOLD-GATE` | Where to gate: the thickest section, near the middle of the part, off textured faces |
 | `MOLD-WELD` | A weld line, where two flow fronts meet: behind a hole, round a boss's core hole, or between two gates, with its distance from the gate. Vent there, or move the gate so the line lands in a low-stress, hidden place |
 | `MOLD-VENT` | The last place to fill, where the air is trapped: put a vent there |
+
+Rotational molding (HDPE or LDPE), on the outside skin of the part: `ROTO-CORNER` (corner radius
+under 4.8 mm), `ROTO-ANGLE` (corner narrower than 90 degrees), `ROTO-WALL` (wall under 1.3 mm),
+`ROTO-PASSAGE` (hollow rib or passage narrower than 4 x the wall), `ROTO-BOSS` (solid boss) and
+`ROTO-PANEL` (large flat panel, a note), plus `MOLD-UNDERCUT` and `MOLD-DRAFT`.
+
+Molded rubber: `RUBBER-KNIFE-EDGE` (an edge that tears; it needs a flat of at least 0.25 mm),
+`RUBBER-HOLE` (deeper than 2 x its diameter, or narrower than 1.27 mm), `RUBBER-CORNER` (corner
+radius under 0.25 mm seen from the top; a note up to 1.27 mm), `RUBBER-PARTING-EDGE` (a round on the
+parting line), `RUBBER-UNDERCUT` (a cost with its measured per cent, with no limit) and
+`RUBBER-HARDNESS` (a note: under 30 or over 80 Shore A with an undercut).
 
 Gravity casting (process `gravity-permanent`, `zamak-gravity`, `gravity-sand` or `gravity-plaster`,
 with a metal the process takes): `CAST-DRAFT` (permanent-mold face without enough draft),

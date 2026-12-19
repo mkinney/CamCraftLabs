@@ -28,7 +28,28 @@ Include the plugin version (Preferences > Plugins) and, if you can, the part (a 
 | ![A clean part: no problems found](docs/images/08-clean-part-no-problems.png) | ![Install from URL](docs/images/02-install-from-github.png) |
 | A part with nothing to fix. | Install from URL with `mkinney/solidcraft-machinability`. |
 
-The pictures in this README are from SolidCraft 0.61.0 (macOS) with the plugin at v0.2.2.
+The pictures in this README are from SolidCraft 0.61.0 (macOS) with the plugin at v0.2.2. Newer
+checks are not in them.
+
+## What it checks
+
+- **Reach and setups:** faces that no tool can reach, the number of setups, how each setup is held,
+  odd angles, drafted walls and freeform faces.
+- **Walls and corners:** thin walls, sharp inside corners, radii too small for your tool, and rounds
+  and chamfers on outside edges.
+- **Pockets and slots:** deep narrow pockets, full-width slots too deep for the material, and
+  features narrower than your smallest tool.
+- **Holes:** too deep, too small, not a common drill size, flat-bottomed, started on a slanted face,
+  too near an edge or another hole, crossing another hole or a pocket, bored holes past the reach
+  of a boring bar, and counterbores that do not fit a standard cap screw.
+- **Threads:** tapped holes found from the shape and confirmed by you, thread depth, room for the
+  tap, and threads too short to hold.
+- **Sheet metal:** bent sheet parts, holes and tabs that punch or bend badly, bends tighter than the
+  sheet takes, and closed folds.
+- **Stock, machine and material:** stock and travel limits, spindle speed, coolant, surface finish,
+  wasted stock, and the shape of a steel part that is hardened after machining.
+
+Some limits come from book pages that nobody has read again yet; those findings say so.
 
 ## Install in SolidCraft
 

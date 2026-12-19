@@ -53,20 +53,20 @@ GALLERY = {
                     "docs/images/09-clean-part-no-problems.png"),
 }
 
-# What the Workshop shows for each plugin: the values of the first listings (owner commits 4a66fe4 and
-# 3ea625e in the plugin repositories), which are what a release keeps.
+# What the Workshop shows for each plugin. It began as the text of the first listings (owner commits
+# 4a66fe4 and 3ea625e in the plugin repositories); CamCraftLabs#708 made it name the current checks.
 META = {
     "machinability": {
-        "summary": "Rates how easy a part is to mill on a 3-axis mill, with setups, findings on the faces and "
-                   "one-click fixes.",
+        "summary": "Rates how easy a part is to mill: score, setups and findings on the faces for walls, corners, "
+                   "slots, holes, threads and sheet bends, with one-click fixes.",
         "category": "productivity",
-        "tags": ["machining", "cnc", "milling", "dfm", "manufacturability"],
+        "tags": ["machining", "cnc", "milling", "dfm", "manufacturability", "threads", "sheet-metal"],
     },
     "moldability": {
-        "summary": "Mold checks for cast and molded parts: draft, undercuts, wall thickness, corners, ribs and "
-                   "bosses.",
+        "summary": "Checks molded, cast, rotomolded and rubber parts: draft, undercuts, walls, corners, ribs, "
+                   "bosses, holes, threads and snap fits. Makes a simple mold.",
         "category": "productivity",
-        "tags": ["molding", "casting", "injection-molding", "draft", "dfm"],
+        "tags": ["molding", "casting", "injection-molding", "rotational-molding", "rubber", "draft", "dfm"],
     },
 }
 
