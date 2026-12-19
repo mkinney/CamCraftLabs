@@ -266,6 +266,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "camcraft-postcheck"
+version = "0.1.0"
+dependencies = [
+ "camcraft-ncfacts",
+ "camcraft-nclint",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "camproj-cache"
 version = "0.1.0"
 dependencies = [
@@ -1464,7 +1475,7 @@ dependencies = [
 
 [[package]]
 name = "machinability-plugin"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "machinability",
  "machinability-web",
@@ -1569,7 +1580,7 @@ dependencies = [
 
 [[package]]
 name = "moldability-plugin"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "findings",
  "machinability",
