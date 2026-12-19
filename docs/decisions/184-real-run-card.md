@@ -1,3 +1,8 @@
+---
+issue: 184
+summary: "the real-run set's first card: CamCraft #6490 at head `d58c37aac0e` recorded end to end and committed as a fixture (a real render pair, cl-check ran and passed, `accept` holds it, `REAL_RUN_REQUIRE_CARDS=1` accepts it); the pick rule gains the post-only lesson (CamCraft #6510 recorded and refused: a post-text change leaves the simulated renders byte-identical, no `images/` pair); the look in the terminals stays a human step"
+---
+
 ## CamCraftLabs#184 - the real-run set's first card: CamCraft #6490 recorded and committed, and the post-only pick rule
 
 **Decided.** The real-run set commits its first card: CamCraft PR #6490 at

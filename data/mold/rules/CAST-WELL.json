@@ -1,0 +1,27 @@
+{
+  "severity": "note",
+  "title": "No sprue well",
+  "why": "The well takes the energy of the falling metal before it turns into the runner.",
+  "numbers": "Well area 5 x the choke, depth 2 x the runner (Chastain); height twice the runner, width about twice the sprue base (DOE).",
+  "processes": [
+    "gravity-permanent",
+    "gravity-sand",
+    "zamak-gravity"
+  ],
+  "source": "Chastain, Metal Casting: A Sand Casting Manual for the Small Foundry (2004), the sprue well; Schwam et al., Gating of Permanent Molds for Aluminum Castings (US Department of Energy and Case Western Reserve University, 2004), sprue-well",
+  "source_checked": true,
+  "pages": [
+    "81, 92",
+    "6"
+  ],
+  "limits": {
+    "area_choke_ratio": 5.0,
+    "depth_runner_ratio": 2.0
+  },
+  "suggestions": [
+    {
+      "fix": "Add a well under the sprue, 5 choke areas wide and twice the runner deep.",
+      "trade_off": "A little more metal."
+    }
+  ]
+}

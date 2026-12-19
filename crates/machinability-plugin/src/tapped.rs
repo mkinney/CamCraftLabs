@@ -10,6 +10,7 @@
 //! (`storage@0.1`)", v0.60.2; the face names are its `model.faces` reply.
 
 use crate::faces::ScFace;
+use crate::text::{field_error, t, tf};
 use machinability::Analysis;
 use machinability::brep::Brep;
 use machinability::tapped::{FROM_GEOMETRY, NamedThread, key};
@@ -24,16 +25,13 @@ pub const ENTRY: &str = "tap-confirm";
 pub const REMOVE_ALL: &str = "all";
 /// The user-storage key of the last rating's proposals: the design they are of and the threads.
 pub const PROPOSED: &str = "tapped-proposed";
-/// The status when a click has nothing to confirm.
-pub const NOTHING: &str =
-    "No tap drill hole to confirm: the rating shown proposes no thread. Rate again first.";
 
 /// The status of a call that changed nothing.
 pub fn unchanged(change: &Change) -> &'static str {
-    match change {
-        Change::Proposed => NOTHING,
-        _ => "The design's confirmed threads are as they were.",
-    }
+    t(match change {
+        Change::Proposed => "status.threads.nothing",
+        _ => "status.threads.unchanged",
+    })
 }
 
 /// The confirmed threads in the plugin's design document (none when it keeps none); an error
@@ -51,9 +49,10 @@ pub fn stored(document: &Value) -> Result<Vec<String>, String> {
 }
 
 fn bad_store(document: &Value) -> String {
-    format!(
-        "the design's confirmed threads do not read ({}); take them out with Confirm threads, remove \"{REMOVE_ALL}\"",
-        document.get(KEY).map(Value::to_string).unwrap_or_default()
+    let stored = document.get(KEY).map(Value::to_string).unwrap_or_default();
+    tf(
+        "error.threads.unreadable",
+        &[("stored", &stored), ("all", &REMOVE_ALL)],
     )
 }
 
@@ -91,9 +90,7 @@ pub fn change(params: &Value) -> Result<Change, String> {
     let field = |k: &str| match params.get(k) {
         None | Some(Value::Null) => Ok(String::new()),
         Some(Value::String(s)) => Ok(s.trim().to_string()),
-        Some(_) => Err(format!(
-            "{k}: give the threads as text, for example M5x0.8, 1/4-20"
-        )),
+        Some(_) => Err(field_error(k, t("error.threads.text"))),
     };
     let (add, remove) = (field("thread")?, field("remove")?);
     match (add.is_empty(), remove.is_empty()) {
@@ -101,7 +98,7 @@ pub fn change(params: &Value) -> Result<Change, String> {
         (false, true) => Ok(Change::Add(names(&add)?)),
         (true, false) if remove.eq_ignore_ascii_case(REMOVE_ALL) => Ok(Change::RemoveAll),
         (true, false) => Ok(Change::Remove(names(&remove)?)),
-        (false, false) => Err("give thread or remove, not both".into()),
+        (false, false) => Err(tf("error.not_both", &[("a", &"thread"), ("b", &"remove")])),
     }
 }
 
@@ -190,12 +187,12 @@ pub fn sentence(a: &Analysis) -> Option<String> {
         return None;
     }
     let lines: Vec<&str> = a.tapped.iter().map(|t| t.text.as_str()).collect();
-    let ask = if proposed(a).is_empty() {
-        ""
+    let id = if proposed(a).is_empty() {
+        "rating.threads"
     } else {
-        " Confirm threads checks them as tapped holes."
+        "rating.threads_ask"
     };
-    Some(format!("Tapped holes: {}.{ask}", lines.join("; ")))
+    Some(tf(id, &[("holes", &lines.join("; "))]))
 }
 
 /// The reply's `tapped`: each group with its holes and whether it was checked.
@@ -217,7 +214,7 @@ pub fn add(rated: &mut crate::Rated) {
         model: rated.model.clone(),
         view: Default::default(),
         chosen: None,
-        status: crate::rated::RATED.into(),
+        status: t("status.rated").into(),
     };
     rated.cells = crate::report::screen(&saved);
 }
@@ -248,9 +245,9 @@ pub fn proposed_for(record: Option<&Value>, id: Option<&str>) -> Vec<String> {
 /// The entry's input schema: no field confirms every proposal of the rating shown.
 pub fn schema() -> Value {
     json!({"type": "object", "additionalProperties": true, "properties": {
-        "thread": {"type": "string", "title": "Threads to confirm", "default": "",
-            "description": "For example M5 x 0.8, 1/4-20. Empty: every thread the rating proposes."},
-        "remove": {"type": "string", "title": "Confirmations to take out", "default": "",
-            "description": format!("Threads to take out, or {REMOVE_ALL}. Empty: none.")}
+        "thread": {"type": "string", "title": t("field.thread"), "default": "",
+            "description": t("field.thread.help")},
+        "remove": {"type": "string", "title": t("field.thread_remove"), "default": "",
+            "description": tf("field.thread_remove.help", &[("all", &REMOVE_ALL)])}
     }})
 }

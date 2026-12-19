@@ -7,7 +7,7 @@ use std::f64::consts::TAU;
 use nc_lint::token::Block;
 
 use crate::dialect::Control;
-use crate::interp::{CycleState, Interp, Move, MoveKind};
+use crate::interp::{Arc, CycleState, Interp, Move, MoveKind};
 use crate::issue::Severity;
 use crate::words::has_axis;
 
@@ -215,6 +215,7 @@ impl Interp<'_> {
             2.0 * (1.0 - self.o.chord_mm / rmax).acos()
         };
         let count = ((sweep / step).ceil() as usize).clamp(1, 100_000);
+        let first = self.out.moves.len();
         for k in 1..=count {
             let f = k as f64 / count as f64;
             let ang = a0 + signed * f;
@@ -227,6 +228,15 @@ impl Interp<'_> {
                 p = e;
             }
             self.emit(b.line, MoveKind::Feed, p.map(Some), false);
+        }
+        if n == 2 {
+            self.out.arcs.push(Arc {
+                moves: first..self.out.moves.len(),
+                centre: [c[0], c[1]],
+                radius: (r0 + r1) / 2.0,
+                start: a0,
+                sweep: signed,
+            });
         }
         Ok(())
     }

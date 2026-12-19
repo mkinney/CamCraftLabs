@@ -1,0 +1,23 @@
+{
+  "severity": "costly",
+  "limits": {
+    "radius_min_in": 0.1875
+  },
+  "title": "Corner too tight for the powder",
+  "why": "The powder does not pack into a tight corner of the mold, so the part gets a thin spot or a void there. The check reads the corners of the part's outside skin (the mold side): sharp edges and round faces whose radius the part file gives.",
+  "numbers": "Corner radius at least 3/16 in (4.8 mm); 1/4 in (6.4 mm) is better. Smaller corners leave voids. The 1975 handbook gives these numbers.",
+  "processes": [
+    "rotational"
+  ],
+  "source": "AMCP 706-312, Engineering Design Handbook: Rotational Molding of Plastic Powders (US Army Materiel Command, 1975), corner radii",
+  "source_checked": true,
+  "pages": [
+    "2-7, 6-3"
+  ],
+  "suggestions": [
+    {
+      "fix": "Round the corner to at least 4.8 mm, better 6.4 mm.",
+      "trade_off": "A rounder outline; a mating part may need a matching radius."
+    }
+  ]
+}

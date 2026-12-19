@@ -1,3 +1,8 @@
+---
+issue: 625
+summary: "MOLD-BOSS-GAP: a boss under 3 mm clear of a side wall, or two bosses under 2 x the wall apart, is costly (the clear gap is our own reading); each wall is judged on its own, and only a wall that the boss runs into or that a rib ties to it is left out; `source_checked` rests on the pages of the issue"
+---
+
 ## CamCraftLabs#625 - A boss too close to a side wall or to another boss
 
 **Decided.** A new part rule, `MOLD-BOSS-GAP`, costly, for injection. A boss less than 3 mm from a

@@ -1,3 +1,8 @@
+---
+issue: 118
+summary: "flow-telemetry: a read-only command (fetch, report, compare) over public PR and workflow-run data through the gh CLI; the queries ask for no login or text, so people appear only as roles; the repository is an argument, and the committed sample week is NeoTech/Camcraft 2026-11-30 → 2026-12-07 with red main from `post-merge.yml`; the snapshot is not committed; no new dependency"
+---
+
 ## CamCraftLabs#118 - flow-telemetry: read-only flow numbers, roles not names
 
 **Decided.** A workspace crate `flow-telemetry` with three commands: `fetch`

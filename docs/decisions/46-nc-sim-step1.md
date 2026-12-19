@@ -1,3 +1,8 @@
+---
+issue: 46
+summary: "nc-sim step 1 (Tormach 770MX): rules from ncfacts (unknown code = not simulated), machine values marked unconfirmed, rs274 comparison on goldens and seeded faults"
+---
+
 ## CamCraftLabs#46 - nc-sim step 1: interpreter and limits from ncfacts, rs274 comparison, seeded faults
 
 **Decided.** A new crate `nc-sim` (library and CLI) simulates the Tormach 770MX with

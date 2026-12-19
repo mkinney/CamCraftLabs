@@ -1,3 +1,8 @@
+---
+issue: 31
+summary: "Block-character before/after toolpath plots in the card (XY feed moves, braille cells, shared scale) and the `v` view"
+---
+
 ## CamCraftLabs#31 - block-character toolpath plots in the card and the `v` view
 
 **Decided.**

@@ -1,3 +1,8 @@
+---
+issue: 663
+summary: "Post checker `camcraft-postcheck`: a stateful walk in Rust with per-control JSON bindings whose every citation (key, object, source, page) a test checks against `data/ncfacts`; no fact means \"not covered\", never a borrowed or guessed rule; errors for alarms and setting-dependent state, warnings for recommendations and PathPilot's 24R arc tolerance; one own rule (feed with the spindle stopped, warning, not for probes); soft limits only from user-given limits; rs274 as an external program through `lane/nc-sim-rs274.sh`, non-blocking lane over public goldens; fold-in plan with no new dependency"
+---
+
 ## CamCraftLabs#663 - Post checker: posted G-code against cited control facts, with an rs274 cross-check
 
 Piece 2 of CamCraftLabs#662. Use and coverage: [docs/tools/postcheck.md](../tools/postcheck.md).

@@ -4,12 +4,13 @@
 //! Provenance: our own wording and layout against SolidCraft's panel widgets (Apache-2.0), v0.60.2.
 
 use crate::report::Cell;
+use crate::text::tf;
 use machinability::Analysis;
 // The layout shared with the moldability panel (CamCraftLabs#575), under the names this module
 // always had.
 pub use plugin_panel::{
     RATING_ROW, SCORE_ROWS, STATUS_ROW, STATUS_ROWS, WIDTH, mm, rating_rows, rows_of, severity_id,
-    severity_word, text_rows, wrap,
+    text_rows, wrap,
 };
 
 /// The status rows under the score: what the last action did, or why it did nothing
@@ -44,17 +45,30 @@ pub fn rating(a: &Analysis, bodies: &[String], faces: usize) -> Vec<(String, Cel
 pub fn rating_lines(a: &Analysis, bodies: &[String], faces: usize) -> Vec<String> {
     let s = a.bbox_size;
     let sentences = [
-        format!("Score {:.0} of 100: {}.", a.score, a.verdict),
-        format!(
-            "{}. {} (score x {:.2}).",
-            a.setups_text, a.material, a.material_factor
+        tf(
+            "rating.score",
+            &[
+                ("score", &format!("{:.0}", a.score)),
+                ("verdict", &a.verdict),
+            ],
         ),
-        format!(
-            "{}: {} x {} x {} mm, {faces} faces.",
-            bodies.join(", "),
-            mm(s[0]),
-            mm(s[1]),
-            mm(s[2])
+        tf(
+            "rating.setups",
+            &[
+                ("setups", &a.setups_text),
+                ("material", &a.material),
+                ("factor", &format!("{:.2}", a.material_factor)),
+            ],
+        ),
+        tf(
+            "rating.part",
+            &[
+                ("part", &bodies.join(", ")),
+                ("x", &mm(s[0])),
+                ("y", &mm(s[1])),
+                ("z", &mm(s[2])),
+                ("n", &faces),
+            ],
         ),
     ];
     let [score, rest @ ..] = sentences;

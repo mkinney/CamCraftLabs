@@ -1,3 +1,8 @@
+---
+issue: 231
+summary: "mold data files: `data/mold/rules.json` (48 rules in the machinability form plus numbers, processes, a source registry, the section 2.4 service tips and the open questions, never checked), `processes.json`, `materials.json`, `machines.json` (every value with source id, page and `checked`, or an open question); crate `mold` with source checks and the pour-into-silicone check (no pour temperature, a pour or melting range at or above the rating: refused; no margin); every book page re-checked from the text (corrections listed); no default machine until the owner chooses"
+---
+
 ## CamCraftLabs#231 - mold: rule table and data files with their sources
 
 **Decided.** The rules and tables of sections 2 to 5 of [226-mold-research.md](226-mold-research.md) are four data files under `data/mold/`, read and checked by a new crate `mold` (no new dependency: `findings`, `serde`, `serde_json`).

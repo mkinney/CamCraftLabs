@@ -1,3 +1,8 @@
+---
+issue: 644
+summary: "molded threads are marked (`--thread`, MCP and plugin `threads`); a marked face is not judged as an undercut or for draft"
+---
+
 # CamCraftLabs#644: molded threads are marked by the user
 
 Critical because it adds a check input that others depend on (CLI `--thread`, MCP `threads`,

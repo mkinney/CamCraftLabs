@@ -1,3 +1,8 @@
+---
+issue: 619
+summary: "mold check `--process rubber` with one generic rubber and `--hardness` (Shore A): RUBBER-KNIFE-EDGE (will fail; a wedge under 60 deg, our own reading, or one ending in a flat under 0.25 mm), RUBBER-HOLE (depth over 2 x, diameter under 1.27 mm), RUBBER-CORNER (under 0.25 mm costly, to 1.27 mm a note), RUBBER-PARTING-EDGE (a round on the parting line), RUBBER-UNDERCUT (costly with its measure and no limit: `OPEN-RUBBER-UNDERCUT`), RUBBER-HARDNESS note outside 30-80 with an undercut; no rib, boss, wall, draft or gate rule; `mold make` and **Make mold** refuse it; Minnesota Rubber and Plastics guide (2011), pages read by a reviewer of the PR"
+---
+
 ## CamCraftLabs#619 - Molded rubber as a process of the mold check
 
 **Decided.** A new process row `rubber` in `data/mold/processes.json`, one generic rubber

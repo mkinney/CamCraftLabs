@@ -1,3 +1,8 @@
+---
+issue: 121
+summary: "nc-sim motion model and cycle time (CamCraftLabs#175): trapezoid speed profile per move, corners by the path mode the facts describe (G61/G61.1 stop, G64 blends within P in inch, bare G64 takes the facts' default, no mode yet = not simulated), dwells in seconds only by a fact; every model value in the machine file's `[motion]` table with basis (manual with page, or calibration) and source; a missing value means \"not simulated\" by name; the 770MX has calibration rapid rates from CamCraft's file and no accelerations yet, so it gets \"not simulated\" plus a lower bound; `--format json` gives `path`, `cycle_time` and an `NS-CYCLE-TIME` note"
+---
+
 ## CamCraftLabs#121 - nc-sim step 3 (CamCraftLabs#175): motion model and cycle time
 
 **Decided.** nc-sim estimates a cycle time for each accepted program, from the path it

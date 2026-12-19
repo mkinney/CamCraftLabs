@@ -1,3 +1,8 @@
+---
+issue: 261
+summary: "machinability tool directions: top only (+Z) is the default on the page, CLI and MCP; four choices (top, flip to 6 sides, 4-axis indexing A or B with an optional re-clamp of the ends, 3+2); `setup_directions` in plain side names and a new `setups_text`; simultaneous 5-axis is not rated"
+---
+
 ## CamCraftLabs#261 - machinability: tool directions default to the top only, clearer choices, 4-axis indexing
 
 **Decided.** The default tool direction of machinability is the top only (+Z): a 3-axis mill and one setup, on the page, the CLI (`--directions`) and MCP (`directions`). The choices, in this order on the page:

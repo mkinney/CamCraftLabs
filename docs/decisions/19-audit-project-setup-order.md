@@ -1,3 +1,8 @@
+---
+issue: 19
+summary: "audit_project second set: stock and setup checks and finish-before-rough order from the project's own data, bounded request line reader"
+---
+
 ## CamCraftLabs#19 - audit_project second set: setup and operation order, bounded line reader
 
 **Decided.** Four rules: `PRJ-SET-01` (operations and no stock), `PRJ-SET-02` (part outside a box stock), `PRJ-SET-03` (a setup names a stock that does not exist) and `PRJ-OPS-02` (finishing before the roughing of its pair on the same source). They live in `setup_ops.rs`. The request reader in `rpc.rs` now reads a line with `take(max + 1)` and drops the rest of a longer line without storing it.

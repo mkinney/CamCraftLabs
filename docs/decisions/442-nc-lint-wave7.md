@@ -1,3 +1,8 @@
+---
+issue: 442
+summary: "nc-lint rule sets, wave 7: 135 generated rules for Okuma OSP-P300, OSP-U100L, OSP5000L-G and OSP5020M, ProtoTRAK SMX and Sinumerik 801T; PlanetCNC, RichAuto and the two Ruida controls skipped (no usable program claims); both engines gain a line continuation mark (`$`) and the state G96"
+---
+
 ## CamCraftLabs#442 - nc-lint rule sets, wave 7
 
 **Decided.** Six of the ten controls get a generated rule set, 135 rules in all. Each rule names its verified `ncfacts` claims in `rules/generated/spec/<control>.toml`; the set is in `nc-lint`, the fold-in crate and the web page.

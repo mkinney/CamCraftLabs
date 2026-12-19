@@ -1,3 +1,8 @@
+---
+issue: 6
+summary: "ncfacts-extract part 1: one adapter owns the fact format, stdlib Python + external tools, second-model verify, conservative audit"
+---
+
 ## CamCraftLabs#6 - ncfacts-extract part 1: pipeline port and CLI
 
 `tools/ncfacts-extract/` turns a control manual a person owns into facts on their own computer: `ncfacts-extract intake`, `extract`, `verify`, `audit`. See [`tools/ncfacts-extract/README.md`](../../tools/ncfacts-extract/README.md).

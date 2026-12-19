@@ -1,3 +1,8 @@
+---
+issue: 573
+summary: "Machinability fixes: a round outside edge made a 45 degree chamfer of the same width by turning its Fillet feature into a Chamfer feature (`timeline.redefine`); a deep narrow slot widened, every upright wall and round end moved back by one `solid.offset_face`, to the smallest common end mill that reaches its depth within the rule's ratio; each refused with the reason when it cannot be done"
+---
+
 ## CamCraftLabs#573 - Machinability: chamfer a round edge, widen a deep narrow slot
 
 **Decided.**

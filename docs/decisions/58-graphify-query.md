@@ -1,3 +1,8 @@
+---
+issue: 58
+summary: "graphify query: `emits` (which code names this fact) and `touches` (which facts a node names) on the linker table; `G02/G03` subjects link to both codes, dash and glued subjects stay skipped"
+---
+
 ## CamCraftLabs#58 - graphify import: query commands and the multi-code subject rule
 
 Refs CamCraftLabs#58. Step 3, first part. Agent: labs-w58-alice2. It continues PR #63 (reader and linker, by labs-w58-mk).

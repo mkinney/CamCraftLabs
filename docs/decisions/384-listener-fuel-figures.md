@@ -1,3 +1,8 @@
+---
+issue: 384
+summary: "the listener's fuel figures say what each counts and where it was measured: `usage.fuel_consumed` counts instantiation and entry together (SolidCraft v0.60.2 source), #389's mock-harness figures are attributed to that harness, and the measured runs of both platforms are tabled (Linux CI 114,148–299,521 of the 500,000 cap; macOS arm64 402,619 unrated, 623,706 worst, of the fixed 1,000,000); the 500,000 cap is named as the Linux runner's check"
+---
+
 ## CamCraftLabs#384 - The listener's fuel figures: measured on both platforms, and what each counts
 
 **Decided.** The listener fuel statements in `src/listen.rs`, `src/report.rs`, `tests/describe.rs`, `ci/plugin_listener.py` and `docs/machinability-plugin.md` now say what each figure counts and where it was measured. `usage.fuel_consumed` counts the component's instantiation and its entry together (SolidCraft v0.60.2 `crates/craft-plugin-wasm/src/native.rs`: `prepare_store` gives the store its fuel before the component is instantiated, and the reply's figure is the budget less what is left when the entry returns; `docs/plugin-runtime.md`: "Instantiation and the entry share the same execution budget"). The two figures that came from #389's mock harness, which the repository does not carry — instantiation about 280,000, `describe` built as JSON about 700,000 — are attributed to that harness and no longer stated as facts about the current component. The current figures are the measured ones below. The guide and the CI helper also say the CI step's 500,000 cap is the Linux runner's check: on macOS arm64 the eight-body run is over that cap and under SolidCraft's fixed 1,000,000. No version bump and no changelog line: no user-visible change.

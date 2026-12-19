@@ -1,3 +1,8 @@
+---
+issue: 572
+summary: "machinability takes the limits of a picked machine from its machine file in `machines/` when the travel there is a manual fact with a page (today the Tormach 770MX): the travel wins over a typed one, MACH-TRAVEL and MACH-NEAR-TRAVEL cite the fact, a new note MACH-SPINDLE-SPEED checks the smallest tool's rpm against the top spindle speed; read with `toml` 0.8 (already in the workspace); taper and tool limits are not in the files and are not checked"
+---
+
 ## CamCraftLabs#572 - Machinability takes machine limits from the machine spec facts
 
 **Decided.** A machine has specs when its machine file in `machines/` gives the X, Y and Z travel as manual facts (`basis = "manual"` with a page in `[sources]`); today only the Tormach 770MX. machinability reads those files (built in) with `toml` 0.8, takes the travel and the spindle speed range of a picked machine with the page of each, and:

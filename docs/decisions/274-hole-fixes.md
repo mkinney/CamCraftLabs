@@ -1,3 +1,8 @@
+---
+issue: 274
+summary: "machinability MACH-HOLE-FLAT-BOTTOM: fixes \"use a flat-bottom drill\" (always) and \"make it a through hole\" (only when the floor is under `max_through_floor_ratio`, default 3, diameters and a drill would come out square on an outside face); per-fix `cites` and `when` in `rules.json`, checked by the source check; Bralla 2nd ed. pp. 4.49-4.50 and Fitzpatrick 3rd ed. p. 279 added"
+---
+
 ## CamCraftLabs#274 - MACH-HOLE-FLAT-BOTTOM: "make it a through hole" and "use a flat-bottom drill"
 
 **Decided.**

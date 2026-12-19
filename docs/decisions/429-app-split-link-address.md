@@ -1,3 +1,8 @@
+---
+issue: 429
+summary: "the link follow-ups: `app.js` (469 lines) split into `options.js`, `dropzone.js`, `intent.js` and `link.js` (366 lines left); the page's address always names the part being checked (cleared on Apply fix and on a refused link); a fault that is no plain message is said; the smoke test holds the pinned commit honest; the Workshop hash match is exact"
+---
+
 ## CamCraftLabs#429 - the link follow-ups: app.js split, and the address always names the part shown
 
 Follow-up to [429-open-from-link.md](429-open-from-link.md) (PR #479), answering the reviews of that

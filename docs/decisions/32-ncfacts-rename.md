@@ -1,3 +1,8 @@
+---
+issue: 32
+summary: "Rename kg-facts to ncfacts and kgf to ncfacts-extract; kb only for a document library"
+---
+
 ## CamCraftLabs#32 - Rename kg-facts to ncfacts; kb only for a document library
 
 Refs CamCraftLabs#32. Applies to PR #12 (data pilot), which is the first change that carries these names.

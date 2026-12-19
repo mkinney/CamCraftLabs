@@ -1,0 +1,29 @@
+{
+  "severity": "costly",
+  "limits": {
+    "taper_ratio": 3.0
+  },
+  "title": "Abrupt change of wall thickness",
+  "why": "A step in the wall concentrates shrink stress and disturbs the flow.",
+  "numbers": "Taper a change over about 3 times the change in thickness.",
+  "processes": [
+    "injection",
+    "gravity-permanent",
+    "gravity-sand",
+    "gravity-plaster",
+    "zamak-gravity"
+  ],
+  "source": "Malloy, Plastic Part Design for Injection Molding: An Introduction (2nd ed., Hanser, 2010), tapered wall transitions; Bryce, Plastic Injection Molding, vol. II Material Selection and Product Design Fundamentals (SME, 1997), uniform wall thickness",
+  "source_checked": true,
+  "pages": [
+    "66",
+    "257"
+  ],
+  "suggestions": [
+    {
+      "fix": "Taper the transition over three times the change in thickness.",
+      "trade_off": "A longer transition zone."
+    }
+  ],
+  "part_check": true
+}

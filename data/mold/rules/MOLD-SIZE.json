@@ -1,0 +1,24 @@
+{
+  "severity": "will_fail",
+  "title": "Mold block does not fit",
+  "why": "The mold must fit between the platens, posts or vise of the machine, or in the flask or box.",
+  "numbers": "Per machine in data/mold/machines.json.",
+  "processes": [
+    "injection",
+    "epoxy-tooling",
+    "gravity-permanent",
+    "zamak-gravity"
+  ],
+  "source": "Morgan Industries, Operating Instructions, Morgan-Press Models G-125T, G-100T and G-55T (07/13), mold height and mounting; LNS Technologies, PIM-Shooter Model 150A Operating and Safety Manual (PIM150-MAN-1218, 2018), specifications",
+  "source_checked": true,
+  "pages": [
+    "3, 30-31",
+    "6"
+  ],
+  "suggestions": [
+    {
+      "fix": "Reduce the block wall to the minimum of MOLD-BLOCK, or choose a larger machine.",
+      "trade_off": "A weaker block, or another machine."
+    }
+  ]
+}

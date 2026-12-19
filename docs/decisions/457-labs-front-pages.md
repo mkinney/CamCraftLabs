@@ -1,3 +1,10 @@
+---
+issue: 457
+summary: "Labs home page: Tool, What it does, Status (computed as in decision 88; `partial` shown as pilot); one \"open issues\" search link when work remains; issue and PR numbers in one collapsed Evidence block per tool; the status note in the footer. README: short intro, one table with a one-word status (works / pilot / planned) and a link to `docs/tools/<tool>.md`, where the long sections moved; at most 150 lines; every link into the README and `docs/tools/` resolves (a test)"
+also_issue: 23
+also_summary: "multi-axis check: an absolute `G00 G43 H Z` from an unknown height with no rotary axis known to be turned is read as a move, and its end height is checked when the rest of the position is known; G43.4 or a move home must come next; every other linear move with tool centre point control off stays refused"
+---
+
 ## CamCraftLabs#457 - Labs home page and README: what each tool does and its status, no number lists
 
 **Decided.** The repository owner's request is in the issue text ([CamCraftLabs#457](https://github.com/mkinney/CamCraftLabs/issues/457)); this PR carries it out as follows.
