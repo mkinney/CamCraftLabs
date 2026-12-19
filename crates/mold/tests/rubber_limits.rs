@@ -96,6 +96,30 @@ fn a_rounded_tip_is_a_knife_edge_under_0_25_mm_across() {
     }
 }
 
+/// Hinge (CamCraftLabs#626) and thread (CamCraftLabs#644) marks are checked for injection only:
+/// a rubber check refuses them rather than drop them unchecked.
+#[test]
+fn hinge_and_thread_marks_are_refused_for_rubber() {
+    let part = data("test-parts/rubber_ring_flat.brep.json");
+    let rubber = || Settings {
+        process: "rubber".into(),
+        material: "rubber".into(),
+        ..Settings::default()
+    };
+    let s = Settings {
+        hinges: vec![vec![0]],
+        ..rubber()
+    };
+    let e = mold::check_file(&part, &s).expect_err("a hinge mark is refused");
+    assert!(e.contains("hinge marks are for injection molding"), "{e}");
+    let s = Settings {
+        threads: mold::thread::parse_threads("F0:1.5").expect("thread"),
+        ..rubber()
+    };
+    let e = mold::check_file(&part, &s).expect_err("a thread mark is refused");
+    assert!(e.contains("MOLD-THREAD checks injection molding only"), "{e}");
+}
+
 #[test]
 fn the_round_bottom_edge_of_a_grommet_on_the_parting_plane_is_costly() {
     let c = check("rubber_grommet_round", "+z");

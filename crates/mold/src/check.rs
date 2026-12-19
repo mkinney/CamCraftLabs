@@ -86,6 +86,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         return crate::rotational::check(file, brep, s);
     }
     if crate::rubber::is_rubber(&s.process) {
+        refuse_injection_marks(s, "a rubber part")?;
         return crate::rubber::check(file, brep, s);
     }
     if s.process != "injection" {
