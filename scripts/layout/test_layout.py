@@ -88,6 +88,25 @@ class Changelog(Folder):
         with self.assertRaisesRegex(ValueError, "no fragment"):
             changelog.release(self.root / "p", "0.3.0", "2026-02-03")
 
+    def test_missing_final_newlines_preserve_printed_and_released_entries(self):
+        for gap in ("\n", "\n\n"):
+            with self.subTest(gap=gap):
+                original = self.LOG.replace("[Unreleased]\n\n", "[Unreleased]\n" + gap)
+                log = self.write("p/CHANGELOG.md", original)
+                self.write("p/changelog.d/1-a.md", "- One.")
+                self.write("p/changelog.d/2-b.md", "- Two.")
+                plugin = self.root / "p"
+                self.assertEqual(changelog.fragments(plugin)[1], [])
+                printed = subprocess.run(
+                    ["python3", str(HERE / "changelog.py"), str(plugin)],
+                    capture_output=True, text=True, check=True)
+                self.assertEqual(printed.stdout, "- Two.\n- One.\n")
+                self.assertEqual(changelog.release(plugin, "0.2.0", "2026-02-02"), 2)
+                self.assertIn(
+                    "## [0.2.0] - 2026-02-02\n\n- Two.\n- One.\n\n## [0.1.0]",
+                    log.read_text())
+                self.assertEqual(list((plugin / "changelog.d").iterdir()), [])
+
     def test_what_breaks_the_rules_is_named(self):
         self.write("p/CHANGELOG.md", self.LOG.replace("[Unreleased]\n", "[Unreleased]\n\n- By hand.\n"))
         self.write("p/changelog.d/notes.md", "- x\n")

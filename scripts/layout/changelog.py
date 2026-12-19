@@ -49,6 +49,11 @@ def fragments(plugin: Path) -> tuple[list[Path], list[str]]:
     return found, problems
 
 
+def notes(found: list[Path]) -> str:
+    """Keep each accepted fragment on its own lines, including at EOF."""
+    return "".join(p.read_text(encoding="utf-8").rstrip("\n") + "\n" for p in found)
+
+
 def release(plugin: Path, version: str, date: str) -> int:
     """Writes the section of `version` and deletes the fragments; the number of fragments."""
     found, problems = fragments(plugin)
@@ -60,9 +65,10 @@ def release(plugin: Path, version: str, date: str) -> int:
         raise ValueError("no fragment: a release says what changed")
     if f"\n## [{version}]" in text:
         raise ValueError(f"CHANGELOG.md already has a section for {version}")
-    notes = "".join(p.read_text(encoding="utf-8") for p in found)
+    entries = notes(found)
     before, mark, after = text.partition(UNRELEASED)
-    log.write_text(f"{before}{mark}\n## [{version}] - {date}\n\n{notes}{after}", encoding="utf-8")
+    tail = "\n" + after.lstrip("\n") if after else ""
+    log.write_text(f"{before}{mark}\n## [{version}] - {date}\n\n{entries}{tail}", encoding="utf-8")
     for p in found:
         p.unlink()
     return len(found)
@@ -91,7 +97,7 @@ def main() -> int:
             return 1
         return 0
     found, problems = fragments(a.plugin)
-    print("".join(f.read_text(encoding="utf-8") for f in found), end="")
+    print(notes(found), end="")
     for x in problems:
         print(x, file=sys.stderr)
     return 1 if problems else 0
