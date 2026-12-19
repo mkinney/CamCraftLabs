@@ -1,3 +1,7 @@
+> **尚未完成。** 这是翻译预览，不是官方文档。官方文档请见 <https://docs.solidcraft.io/guide/design-approach.html>。
+>
+> **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://docs.solidcraft.io/guide/design-approach.html>.
+
 > 非官方的 SolidCraft 手册机器翻译试行版（PILOT），仅供评估。未经母语人士审校，也未获 SolidCraft 认可。英文原文具有权威性：<https://docs.solidcraft.io/guide/design-approach.html>。
 
 # 设计是如何建立的
@@ -81,3 +85,7 @@ sketch (plane + constraints + dimensions)
 - [命令参考](../reference/commands.md)描述每条命令及其参数。
 - 标题栏中的 **报告缺陷** 会起草一份问题报告，包含维护者所需的详细信息，供您审阅后在 GitHub 上提交；应用本身不会发送任何内容。
 - 提问与想法：[Discord](https://discord.gg/FtU4NQNVDH) 和[问题跟踪器](https://github.com/tangency-labs/solidcraft/issues)。
+
+---
+
+**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20solidcraft%20guide%2Fdesign-approach.md%20%28zh-CN%29&what=translation&page=solidcraft%3A%20docs%2Fbook%2Fsrc%2Fguide%2Fdesign-approach.md&language=zh-CN&commit=f04d12018cb3fda02edeb7afb546b40ea0396e3f) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20solidcraft%20guide%2Fdesign-approach.md%20%28zh-CN%29&what=English%20text&page=solidcraft%3A%20docs%2Fbook%2Fsrc%2Fguide%2Fdesign-approach.md&language=zh-CN&commit=f04d12018cb3fda02edeb7afb546b40ea0396e3f)。

@@ -1,42 +1,43 @@
 # Provenance: what differs between the projects whose docs the pipeline translates (CamCraft, SolidCraft): the notice, its place and the app label catalogue; our own code (CamCraftLabs#768).
-"""A notice is translated once, as a segment. `{{url}}` in it stands for the English page and is a token for the
-translator; the build puts in the address of each page."""
+"""A notice is translated once, as a segment. `{{url}}` in it stands for the English page (see additions.py)."""
 
 from __future__ import annotations
 
 import json
 from dataclasses import dataclass
-
-URL = '{{url}}'
+from urllib.parse import quote
 
 
 @dataclass(frozen=True)
 class Project:
     name: str
     notice: str          # English; a quote on each page with an unreviewed segment
-    page_url: str        # `%s` is the page path without `.md`; '' when the notice has no link
+    title: str           # the name as the project writes it
+    repo: str            # on GitHub
+    home: str            # the start of the official docs
+    page_url: str        # an official page: `{root}` its folder in the repository, `{page}` its path without `.md`
     notice_first: bool   # the very first lines of the page, else under the first heading (or front matter)
     skip_origins: frozenset[str] = frozenset()  # glossary rows that do not apply (another project's catalogue)
 
-    def notice_for(self, text: str, path: str) -> str:
-        """The (translated) notice with the address of the English page."""
-        if not self.page_url:
-            return text
-        return text.replace(URL, self.page_url % path.removesuffix('.md'))
+    def official(self, root: str, path: str) -> str:
+        """The address of the official English page."""
+        return self.page_url.format(root=root, page=quote(path.removesuffix('.md')))
 
 
 CAMCRAFT = Project(
     'camcraft',
     'This page is a machine translation. No native speaker has checked it yet. If it differs from the English page, '
-    'the English page is right.', '', False)
+    'the English page is right.', 'CamCraft', 'NeoTech/Camcraft', 'https://github.com/NeoTech/Camcraft',
+    'https://github.com/NeoTech/Camcraft/blob/main/{root}/{page}.md', False)
 
 # Wording of the SolidCraft pilot brief (CamCraftLabs#768). The book is published at docs.solidcraft.io
 # (SolidCraft .github/workflows/pages.yml); its pages are the Markdown paths with `.html`.
 SOLIDCRAFT = Project(
     'solidcraft',
     'Unofficial machine-translated PILOT of the SolidCraft book, for evaluation only. Not reviewed by a native '
-    'speaker; not endorsed by SolidCraft. The English original is authoritative: <' + URL + '>.',
-    'https://docs.solidcraft.io/%s.html', True, frozenset({'camcraft'}))
+    'speaker; not endorsed by SolidCraft. The English original is authoritative: <{{url}}>.',
+    'SolidCraft', 'tangency-labs/solidcraft', 'https://docs.solidcraft.io/', 'https://docs.solidcraft.io/{page}.html', True,
+    frozenset({'camcraft'}))
 
 PROJECTS = {p.name: p for p in (CAMCRAFT, SOLIDCRAFT)}
 

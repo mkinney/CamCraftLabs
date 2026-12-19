@@ -91,7 +91,7 @@ class Pipeline(GlossaryCheck):
         folder = os.path.join(self.tmp.name, 'jobs', 'de')
         with open(os.path.join(folder, '01.json'), encoding='utf-8') as fh:
             job = json.load(fh)
-        rows = [{'id': s['id'], 'text': words.get(s['text'], 'Hinweis')} for s in job['segments']]
+        rows = [{'id': s['id'], 'text': words.get(s['text'], s['text'] if '⟦' in s['text'] else 'Hinweis')} for s in job['segments']]
         with open(os.path.join(folder, '01.answer.json'), 'w', encoding='utf-8') as fh:
             json.dump(rows, fh)
         return job
@@ -141,6 +141,106 @@ class Pipeline(GlossaryCheck):
         with open(name, 'w', encoding='utf-8') as fh:
             fh.write(page.replace('**Rohteil platzieren**', '**Place the stock**'))
         self.assertIn('reference to the section', self.run_tool('check')[1])
+
+    def labelled(self, catalogue):
+        """The page with the label `Milling 2D`, and a German catalogue of the app."""
+        self.put('docs/a.md', PAGE.replace('**File**', '**Milling 2D**'))
+        self.put('assets/i18n/zh-CN.toml', '"Milling 2D" = "二维铣削"\n')
+        self.put('assets/i18n/de.toml', catalogue)
+        self.commit()
+
+    def page(self):
+        with open(os.path.join(self.tmp.name, 'out', 'de', 'a.md'), encoding='utf-8') as fh:
+            return fh.read()
+
+    def test_a_label_may_lose_its_digit_and_may_be_renamed(self):
+        self.labelled('"Milling 2D" = "Planfräsen"\n')
+        _, (code, out) = self.translate()
+        self.assertEqual(code, 0, out)
+        self.run_tool('build')
+        self.assertIn('**Planfräsen** öffnen', self.page())
+        self.assertEqual(self.run_tool('check')[0], 0, self.run_tool('check')[1])
+        # the app renames the label: the old page fails, and a new build repairs it without a translation
+        self.labelled('"Milling 2D" = "Flachfräsen"\n')
+        self.assertIn('the app label "Flachfräsen" is there 0 times, not 1', self.run_tool('check')[1])
+        self.assertIn('de: 0 segments to translate', self.run_tool('status')[1])
+        self.run_tool('build')
+        self.assertIn('**Flachfräsen** öffnen', self.page())
+        self.assertEqual(self.run_tool('check')[0], 0)
+
+    def test_a_detached_link_is_refused(self):
+        source = 'Open ⟦1⟧ and leave 0.4 mm of stock, see [the part]⟦2⟧.'
+        _, (code, out) = self.translate(dict(GERMAN, **{
+            source: '⟦1⟧ öffnen, 0.4 mm Rohteil, siehe [den Abschnitt] hier ⟦2⟧.'}))
+        self.assertEqual(code, 1)
+        self.assertIn('does not directly follow its [text]', out)
+        self.assertIn('de: 1 segments to translate', self.run_tool('status')[1])
+
+    def test_added_markup_is_refused_and_found_on_the_page(self):
+        source = 'Open ⟦1⟧ and leave 0.4 mm of stock, see [the part]⟦2⟧.'
+        for bad in ('<!--', '{{ foo() }}'):
+            _, (code, out) = self.translate(dict(GERMAN, **{source: GERMAN[source].replace('und', 'und ' + bad)}))
+            self.assertEqual(code, 1)
+            self.assertIn('HTML or template: new ' + bad, out)
+            for name in ('01.json', '01.answer.json'):
+                os.remove(os.path.join(self.tmp.name, 'jobs', 'de', name))
+        self.translate()
+        for layout, name in (('folder', 'de/a.md'), ('suffix', 'a.de.md')):
+            self.run_tool('build', '--layout', layout)
+            name = os.path.join(self.tmp.name, 'out', name)
+            with open(name, encoding='utf-8') as fh:
+                page = fh.read()
+            self.assertEqual(self.run_tool('check', '--layout', layout)[0], 0)
+            for old, new in (('öffnen und', 'öffnen <!-- und'), ('**File** öffnen', '<!-- **File** öffnen'),
+                             ('place-the-stock', 'other')):
+                self.assertIn(old, page)
+                with open(name, 'w', encoding='utf-8') as fh:
+                    fh.write(page.replace(old, new, 1))
+                self.assertEqual(self.run_tool('check', '--layout', layout)[0], 1, (layout, new))
+
+    def test_a_backslash_before_a_token_is_refused(self):
+        source = 'Open ⟦1⟧ and leave 0.4 mm of stock, see [the part]⟦2⟧.'
+        for token in ('⟦1⟧', '[den'):
+            bad = GERMAN[source].replace(token, '\\' + token)
+            _, (code, out) = self.translate(dict(GERMAN, **{source: bad}))
+            self.assertEqual(code, 1)
+            self.assertIn('backslashes or image marks: new', out)
+            for name in ('01.json', '01.answer.json'):
+                os.remove(os.path.join(self.tmp.name, 'jobs', 'de', name))
+
+    def test_an_answer_must_fit_a_paragraph_and_a_title(self):
+        self.put('docs/a.md', 'Open the part\n')
+        self.put('docs/b.md', '+++\ntitle = "Open the part"\n+++\n\nText.\n')
+        self.commit()
+        _, (code, out) = self.translate({'Open the part': 'Das "Teil" öffnen'})
+        self.assertEqual(code, 1)
+        self.assertIn('a " inside a front matter value', out)
+
+    def test_a_heading_with_its_own_id_gets_no_second_one(self):
+        self.put('docs/a.md', '# Place the stock {#own}\n\nSee [it](#own).\n')
+        self.commit()
+        self.translate({'Place the stock': 'Rohteil platzieren', 'See [it]⟦1⟧.': 'Siehe [dort]⟦1⟧.'})
+        for layout, name in (('folder', 'de/a.md'), ('suffix', 'a.de.md')):
+            self.run_tool('build', '--layout', layout)
+            with open(os.path.join(self.tmp.name, 'out', name), encoding='utf-8') as fh:
+                self.assertIn('# Rohteil platzieren {#own}\n', fh.read())
+            code, out = self.run_tool('check', '--layout', layout)
+            self.assertEqual(code, 0, out)
+
+    def test_save_leaves_the_files_of_other_pages(self):
+        folder = os.path.join(self.tmp.name, 'memory')
+        m = Memory(folder, 'de')
+        for text in ('one', 'two', 'three', 'four'):
+            m.put('other', text, 'x', 'test', '2026-12-19', [])
+        m.save([key(t) for t in ('one', 'two', 'three', 'four')])
+        name = os.path.join(folder, 'de', 'other.jsonl')
+        os.utime(name, (1, 1))
+        with open(name, encoding='utf-8') as fh:
+            before = fh.read()
+        self.translate()
+        with open(name, encoding='utf-8') as fh:
+            self.assertEqual(fh.read(), before)
+        self.assertEqual(os.stat(name).st_mtime, 1)
 
     def test_refused_answer_is_not_stored(self):
         bad = dict(GERMAN)

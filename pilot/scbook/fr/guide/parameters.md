@@ -1,3 +1,7 @@
+> **Travail en cours.** Ceci est un aperçu de la traduction, pas la documentation officielle. Pour la documentation officielle, consultez <https://docs.solidcraft.io/guide/parameters.html>.
+>
+> **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://docs.solidcraft.io/guide/parameters.html>.
+
 > PILOTE non officiel, traduit automatiquement, du livre SolidCraft, uniquement pour évaluation. Non relu par un locuteur natif ; non approuvé par SolidCraft. L'original anglais fait foi : <https://docs.solidcraft.io/guide/parameters.html>.
 
 # Paramètres et expressions
@@ -100,3 +104,7 @@ Utilisez **Comparer les variantes de paramètres** quand plusieurs paramètres d
 ```
 
 La commande accepte jusqu'à 12 variantes avec jusqu'à 16 paramètres existants chacune. Elle renvoie le volume de référence, la masse et le nombre de corps, puis un résultat par variante dans l'ordre d'entrée. Le résultat signale les nouvelles régressions de fonction, de joint ou d'esquisse avec les mêmes vérifications que Balayage de paramètre. Une expression refusée est une erreur pour cette variante ; les variantes suivantes s'exécutent quand même. Une variante avec une régression de reconstruction n'a pas de métriques. Les corps ouverts ne comptent pas dans le volume ni la masse. La conception et son historique d'annulation sont inchangés.
+
+---
+
+**Proposer une modification :** [corriger la traduction](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20solidcraft%20guide%2Fparameters.md%20%28fr%29&what=translation&page=solidcraft%3A%20docs%2Fbook%2Fsrc%2Fguide%2Fparameters.md&language=fr&commit=f04d12018cb3fda02edeb7afb546b40ea0396e3f) ou [corriger le texte anglais](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20solidcraft%20guide%2Fparameters.md%20%28fr%29&what=English%20text&page=solidcraft%3A%20docs%2Fbook%2Fsrc%2Fguide%2Fparameters.md&language=fr&commit=f04d12018cb3fda02edeb7afb546b40ea0396e3f).

@@ -14,15 +14,18 @@ tool="python3 -I tools/docs-i18n/docs_i18n.py"
 src="--repo ../Camcraft --ref origin/main --path docs/user-guide --lang de --memory memory"
 
 $tool status $src                                   # what is left to translate
-$tool plan   $src --jobs jobs                       # writes jobs/de/01.json, 02.json, ...
-#   answer each job: jobs/de/01.answer.json = [{"id": "...", "text": "...", "other_sense": ["face"]}]
-$tool apply  $src --jobs jobs --model NAME --dry-run   # checks the answers
-$tool apply  $src --jobs jobs --model NAME             # checks and stores them
+$tool plan   $src --jobs jobs/1                     # writes jobs/1/de/01.json, 02.json, ...
+#   answer each job: jobs/1/de/01.answer.json = [{"id": "...", "text": "...", "other_sense": ["face"]}]
+$tool apply  $src --jobs jobs/1 --model NAME --dry-run   # checks the answers
+$tool apply  $src --jobs jobs/1 --model NAME             # checks and stores them
 $tool build  $src --out pages                       # writes pages/de/...
 $tool check  $src --out pages --report report.json  # compares the pages with the English pages
 ```
 
-When the English pages change, run the same commands again: only segments whose text changed are in the new jobs.
+When the English pages change, run the same commands again with a new jobs folder (`--jobs jobs/2`): only segments whose
+text changed are in the new jobs. `plan` refuses a folder that has jobs of the language, so it overwrites no answer.
+`apply` stores the good answers in the memory and leaves the job files where they are; keep or delete them. When it
+refused some answers, `plan` into a new folder too: it has only the segments that are still open.
 
 `apply` and `check` end with 1 when something is refused or wrong. A glossary violation is a report line, not a
 failure, unless `check` has `--strict-glossary`.
@@ -31,19 +34,28 @@ failure, unless `check` has `--strict-glossary`.
 
 | Part | How |
 |---|---|
-| code blocks, HTML lines, template lines, front matter keys | never in a segment |
-| inline code, link targets, issue numbers, template calls | a token such as `⟦1⟧`; a lost or doubled token is refused |
+| code blocks (fenced or indented), HTML blocks, comments, template lines, link definitions, front matter keys | never in a segment; compared on the built page |
+| inline code, link targets, issue numbers, HTML tags, template calls | a token such as `⟦1⟧`; a lost or doubled token is refused, and so is a link target that does not directly follow its `[text]`. An answer that adds one of these, or only an end such as `<!--`, is refused too |
+| backslashes, the `!` of an image, the nesting of HTML tags | compared: a `\` before a token would show code or a link as plain text |
+| file names and paths (`settings.toml`, `docs/a.md`, `.step`, `~/x`) | a token, and compared. A name counts when its extension is in the list in `protect.py` |
 | labels of the app (bold text that is a key of CamCraft's `assets/i18n/zh-CN.toml`) | a token; shown in the language of the app: translated where CamCraft has a catalogue, else English |
-| numbers with sign, decimal point and unit (mm, µm, cm, %, °) | compared; `0.245 mm` stays `0.245 mm` in each language |
+| numbers with sign, decimal point and unit (mm, µm, %, °C, rpm, mm/rev, m/min, min, bar, kN, kg and more: `UNIT` in `checks.py`) | compared; `0.245 mm` stays `0.245 mm` in each language, and `mm/rev` is not `mm/min`. Not compared: `in` and `s` alone, and each unit that is not in `UNIT` |
 | names with a digit or `_` (`AGIE_QN2`) | compared |
 | headings, lists, table shape | compared on the built page |
 
 `check` reads the built page again and does not trust the memory. It also looks for links to a heading of the same
-page that find no heading: translated headings keep the id of the English heading.
+page that find no heading: translated headings keep the id of the English heading. Headings with the same text get the
+ids that GitHub and Zola give them: `part`, `part-1`, `part-2`.
+
+A text that is in two kinds of place (a paragraph and a front matter title) has one record, and its translation must fit
+both. When a page later has the text in a place where the stored translation cannot stand, the segment is open again. A
+reviewed one is not: `check` reports its page.
+
+The memory holds app labels in English, and `build` writes the label of that day. When CamCraft renames a label, `check`
+fails on the old page and a new `build` repairs it, with no new translation.
 
 A bold text that is the name of a heading of the page (`see **Select a die opening** below`) gets the translated
-heading when the page is built, and `check` looks for it. `check` also looks for each app label as the app shows it
-at `--ref`: the memory keeps the label of the day of the translation.
+heading when the page is built, and `check` looks for it.
 
 The check cannot see a wrong meaning: a lost "not" passes. That needs a reader.
 
@@ -52,7 +64,26 @@ The check cannot see a wrong meaning: a lost "not" passes. That needs a reader.
 `<memory>/<lang>/<page>.jsonl`, one JSON object per segment: `hash` (of the English text), `source`, `text`, `model`,
 `date`, `reviewed` (`yes` or `no`), `other_sense`. A new translation is `no`. A person who has read a segment changes
 it to `yes`; the tool never replaces such a segment. A page with an unreviewed segment has a "machine translation"
-notice under its first heading.
+notice.
+
+## What the build adds to a page
+
+The texts are in [additions.py](additions.py) and [projects.py](projects.py). They are translated like a segment, and the
+addresses in them are tokens. `--target` says where the pages go:
+
+| | `labs` (default): a preview | `project`: the project's own repository |
+|---|---|---|
+| work-in-progress banner, in the page's language and English, with a link to the official page | first on each page and on `index.md` | none |
+| machine translation notice, while a segment is unreviewed | yes | yes |
+| "Suggest a change" footer: fix the translation, fix the English text | both open the [docs feedback form](../../.github/ISSUE_TEMPLATE/docs-feedback.yml) of Labs with page, language and source commit filled in | the GitHub editor on the translated file and on the English file |
+| `index.md`, with a link to each page of each language | yes | no |
+
+`build` ends with 1 when one of these texts has no translation. `check` fails a page whose banner is not first, or whose
+notice or footer is missing or names another page or commit. Use the same `--target` for all commands of a run.
+
+`project` expects the translated files below `--path`, in the form of `--layout`. The project decides where they go; if
+it is elsewhere, change `links` in additions.py. SolidCraft's notice says that the pages are an unofficial pilot, so it
+needs a new text before `--project solidcraft --target project` is used.
 
 ## Glossary check
 
@@ -63,12 +94,13 @@ compares words, not senses, so read both lists.
 
 ## Projects and pages
 
-`--project camcraft` (default) or `--project solidcraft` ([projects.py](projects.py)) sets three things:
+`--project camcraft` (default) or `--project solidcraft` ([projects.py](projects.py)) sets these things:
 
 | | camcraft | solidcraft |
 |---|---|---|
 | app labels | `assets/i18n/<lang>.toml` | `assets/locales/<lang>.json`, the files of `assets/locales/pending` and `crates/ui-text/locales/<lang>.json`, by message id through the English ones; when several ids have the same English text, the one that SolidCraft takes. Key names (**Enter**, **Shift**) are not labels |
-| notice | under the first heading | first on the page, with a link to the English page on docs.solidcraft.io |
+| notice | under the first heading | before the first heading, with a link to the English page |
+| official page | the file on GitHub | the page on docs.solidcraft.io |
 | glossary rows | all | without CamCraft's catalogue rows (`*-camcraft.tsv`) |
 
 `--page guide/a.md` (repeatable) takes only these pages below `--path`; a page that is not there is an error.
@@ -80,6 +112,7 @@ heading, for the Zola site. See the plan in the pilot folder before the first us
 
 ## Not supported
 
-YAML front matter and underlined headings (an error names them); text inside HTML blocks (it stays English).
+YAML front matter and underlined headings (an error names them); text inside HTML blocks (it stays English); a
+comment without an end (an error).
 
 Tests: `python3 -I -m unittest discover -s tools/docs-i18n/tests -p 'test_*.py'`

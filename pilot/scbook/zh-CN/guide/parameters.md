@@ -1,3 +1,7 @@
+> **尚未完成。** 这是翻译预览，不是官方文档。官方文档请见 <https://docs.solidcraft.io/guide/parameters.html>。
+>
+> **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://docs.solidcraft.io/guide/parameters.html>.
+
 > 非官方的 SolidCraft 手册机器翻译试行版（PILOT），仅供评估。未经母语人士审校，也未获 SolidCraft 认可。英文原文具有权威性：<https://docs.solidcraft.io/guide/parameters.html>。
 
 # 参数与表达式
@@ -100,3 +104,7 @@
 ```
 
 该命令最多接受 12 个方案，每个方案最多含 16 个已有参数。它返回基准的体积、质量和实体数量，然后按输入顺序给出每个方案的一个结果。结果使用与参数扫描相同的检查，报告新出现的特征、接头或草图退化。被拒绝的表达式对该方案是一个错误；后面的方案仍会运行。出现重建退化的方案没有指标。开放的实体不计入体积或质量。设计及其撤销历史保持不变。
+
+---
+
+**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20solidcraft%20guide%2Fparameters.md%20%28zh-CN%29&what=translation&page=solidcraft%3A%20docs%2Fbook%2Fsrc%2Fguide%2Fparameters.md&language=zh-CN&commit=f04d12018cb3fda02edeb7afb546b40ea0396e3f) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20solidcraft%20guide%2Fparameters.md%20%28zh-CN%29&what=English%20text&page=solidcraft%3A%20docs%2Fbook%2Fsrc%2Fguide%2Fparameters.md&language=zh-CN&commit=f04d12018cb3fda02edeb7afb546b40ea0396e3f)。

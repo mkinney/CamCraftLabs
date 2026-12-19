@@ -1,3 +1,7 @@
+> **尚未完成。** 这是翻译预览，不是官方文档。官方文档请见 <https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/themes.md>。
+>
+> **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/themes.md>.
+
 # 制作主题
 
 > 此页面为机器翻译，尚无母语人士校对。如与英文页面不一致，以英文页面为准。
@@ -125,3 +129,7 @@
 功能区的按钮和组标签使用 SolidCraft 套件功能区的尺寸（#5889）。设置项`cell_h`、`cell_w`、`glyph_px`、`font_label_min`、`ribbon_cell_top_gap`、`ribbon_caption_gap`、`ribbon_caption_row_h`和`ribbon_bottom_gap`仍可从主题文件加载，但功能区不使用它们。
 
 工序选项卡设置`op_tab_h`、`op_tab_pad_x`、`op_tab_gap`、`op_tab_bottom_gap`、`op_tab_icon_px`、`op_tab_icon_gap`、`op_tab_radius`和`font_op_tab`已不再存在（#5962）。含有它们的主题文件仍可加载。CamCraft 忽略它们，并逐个记录提示。
+
+---
+
+**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20themes.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fthemes.md&language=zh-CN&commit=1a74f4d42a5a5ab6aa53d997ccf10b1f3e9b7f98) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20themes.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fthemes.md&language=zh-CN&commit=1a74f4d42a5a5ab6aa53d997ccf10b1f3e9b7f98)。

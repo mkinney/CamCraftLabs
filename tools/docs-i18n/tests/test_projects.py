@@ -83,8 +83,8 @@ class Labels(unittest.TestCase):
         self.assertTrue(checks.page_errors('See <https://example.com/图>.\n', 'See <https://example.com/表>.\n'))
 
     def test_notice_link_is_the_page_on_the_book_site(self):
-        self.assertTrue(SOLIDCRAFT.notice_for(SOLIDCRAFT.notice, 'guide/parameters.md').endswith(
-            '<https://docs.solidcraft.io/guide/parameters.html>.'))
+        self.assertTrue(SOLIDCRAFT.official('docs/book/src', 'guide/parameters.md').endswith(
+            'docs.solidcraft.io/guide/parameters.html'))
 
 
 class SolidCraftRun(unittest.TestCase):
@@ -131,7 +131,7 @@ class SolidCraftRun(unittest.TestCase):
             job = json.load(fh)
         words = dict(GERMAN, **{SOLIDCRAFT.notice.replace('{{url}}', '⟦1⟧'): NOTICE_DE})
         with open(os.path.join(folder, '01.answer.json'), 'w', encoding='utf-8') as fh:
-            json.dump([{'id': s['id'], 'text': words[s['text']]} for s in job['segments']], fh)
+            json.dump([{'id': s['id'], 'text': words.get(s['text'], s['text'])} for s in job['segments']], fh)
         code, out = self.run_tool('apply', '--model', 'test')
         self.assertEqual(code, 0, out)
         return job
@@ -147,7 +147,9 @@ class SolidCraftRun(unittest.TestCase):
         code, out = self.run_tool('check', '--strict-glossary')
         self.assertEqual(code, 0, out)
         page = self.page()
-        self.assertTrue(page.startswith('> Inoffizielle Pilotübersetzung. Maßgeblich ist das englische Original: '
+        banner, rest = page.split('\n\n', 1)
+        self.assertTrue(banner.startswith('> **Work in progress.**'), page)
+        self.assertTrue(rest.startswith('> Inoffizielle Pilotübersetzung. Maßgeblich ist das englische Original: '
                                         '<https://docs.solidcraft.io/guide/a.html>.\n\n'), page)
         self.assertIn('Klicken Sie auf **Neue Skizze**', page)  # the label as SolidCraft shows it in German
         self.assertFalse(os.path.exists(os.path.join(self.tmp.name, 'out', 'de', 'other.md')))
@@ -156,9 +158,9 @@ class SolidCraftRun(unittest.TestCase):
         self.translate()
         self.run_tool('build')
         path = os.path.join(self.tmp.name, 'out', 'de', 'guide', 'a.md')
-        rest = self.page().split('\n\n', 1)[1]
+        banner, _, rest = self.page().split('\n\n', 2)
         with open(path, 'w', encoding='utf-8') as fh:
-            fh.write(rest)
+            fh.write(banner + '\n\n' + rest)
         code, out = self.run_tool('check')
         self.assertEqual(code, 1)
         self.assertIn('notice is missing', out)
@@ -174,7 +176,7 @@ class SolidCraftRun(unittest.TestCase):
         self.commit()
         code, out = self.run_tool('check')
         self.assertEqual(code, 1)
-        self.assertIn('the app label "Skizze anlegen" is not on the page', out)
+        self.assertIn('the app label "Skizze anlegen" is there 0 times, not 1', out)
 
     def test_a_page_that_is_not_there_is_an_error(self):
         code, out = self.run_tool('status', page='guide/nothing.md')

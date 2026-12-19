@@ -16,14 +16,15 @@ import segment
 from glossary import Glossary
 from memory import Memory, key
 from pages import NOTICE, page_id
-from protect import has_words, hide, restore, token_errors
+from protect import has_words, hide, link_errors, restore, token_errors
 
 RULES = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'rules.md')
 
 
-def walk(pages: dict[str, str], notice: str = NOTICE):
-    """(page path, heading above, Seg) for each segment of each page; the notice comes first."""
-    yield next(iter(pages)), '', segment.Seg('paragraph', notice)
+def walk(pages: dict[str, str], extra: tuple[str, ...] = (NOTICE,)):
+    """(page path, heading above, Seg) for each segment of each page; first the texts that the build adds (`extra`)."""
+    for text in extra:
+        yield next(iter(pages)), '', segment.Seg('paragraph', text)
     for path, text in pages.items():
         heading = ''
         for s in segment.segments(text):
@@ -32,17 +33,32 @@ def walk(pages: dict[str, str], notice: str = NOTICE):
             yield path, heading, s
 
 
-def pending(pages: dict[str, str], memory: Memory, ui: dict[str, str], notice: str = NOTICE) -> list[dict]:
-    """The segments with words and no record, each once."""
+def usable(record: dict | None, kinds: list[str]) -> bool:
+    """False when there is no record, or when its text cannot stand in a place that the pages have now.
+
+    A reviewed record is never opened again: `check` reports its page, and a person corrects it."""
+    return record is not None and (record['reviewed'] == 'yes' or not checks.kind_errors(record['text'], kinds))
+
+
+def pending(pages: dict[str, str], memory: Memory, ui: dict[str, str],
+            extra: tuple[str, ...] = (NOTICE,)) -> list[dict]:
+    """The segments with words and no usable record, each once with all its kinds."""
     out, seen = [], set()
-    for path, heading, s in walk(pages, notice):
+    kinds: dict[str, list[str]] = {}
+    for _, _, s in walk(pages, extra):
+        have = kinds.setdefault(key(s.text), [])
+        if s.kind not in have:
+            have.append(s.kind)
+    english = {label: label for label in ui}
+    for path, heading, s in walk(pages, extra):
         h = key(s.text)
-        if h in seen or h in memory.records:
+        if h in seen or usable(memory.records.get(h), kinds[h]):
             continue
         seen.add(h)
         hidden, spans = hide(s.text, ui)
         if has_words(hidden):
-            out.append({'id': h, 'page': path, 'under': heading, 'kind': s.kind, 'text': hidden, 'spans': spans})
+            out.append({'id': h, 'page': path, 'under': heading, 'kinds': kinds[h], 'text': hidden, 'spans': spans,
+                        'stored': hide(s.text, english)[1]})
     return out
 
 
@@ -65,7 +81,7 @@ def write(folder: str, lang: str, todo: list[dict], glossary: Glossary, words: i
     os.makedirs(target, exist_ok=True)
     old = [n for n in os.listdir(target) if re.fullmatch(r'\d+(\.answer)?\.json', n)]
     if old:
-        raise ValueError('%s has job files already; apply or remove them first' % target)
+        raise ValueError('%s has job files already; give each round a new --jobs folder' % target)
     with open(RULES, encoding='utf-8') as fh:
         rules = [line.rstrip('\n') for line in fh if line.strip() and not line.startswith('<!--')]
     names = []
@@ -73,7 +89,7 @@ def write(folder: str, lang: str, todo: list[dict], glossary: Glossary, words: i
         terms = list(dict.fromkeys(t for s in batch for t in glossary.find(s['text']) if t in glossary.entries))
         cards = [c for c in map(glossary.card, terms) if 'use' in c or 'hint' in c]
         job = {'language': lang, 'rules': rules, 'glossary': cards, 'segments': [
-            {'id': s['id'], 'page': s['page'], 'under': s['under'], 'kind': s['kind'], 'text': s['text'],
+            {'id': s['id'], 'page': s['page'], 'under': s['under'], 'kind': ', '.join(s['kinds']), 'text': s['text'],
              'spans': {'⟦%d⟧' % (i + 1): v for i, v in enumerate(s['spans'])},
              'terms': glossary.enforced(s['text'])} for s in batch]}
         name = os.path.join(target, '%02d.json' % n)
@@ -85,35 +101,48 @@ def write(folder: str, lang: str, todo: list[dict], glossary: Glossary, words: i
 
 
 def judge(todo: dict[str, dict], answer: dict, source: str, glossary: Glossary) -> tuple[str, list[str], list[str]]:
-    """(text with its spans back, errors that refuse it, glossary violations) for one answer."""
+    """(text with its spans back, errors that refuse it, glossary violations) for one answer.
+
+    The text has its app labels in English: `build` writes what the app shows on that day."""
     s, text = todo[answer['id']], answer['text']
-    errors = token_errors(text, len(s['spans']))
+    errors = token_errors(text, len(s['spans'])) or link_errors(text, s['spans'])
     if errors:
         return '', errors, []
     other = answer.get('other_sense', [])
     unknown = [t for t in other if t not in glossary.enforced(s['text'])]
     if unknown:
         errors.append('other_sense names terms that the segment does not have: ' + ', '.join(unknown))
-    full = restore(text, s['spans'])
-    errors += checks.text_errors(source, full, s['kind'])
+    full = restore(text, s['stored'])
+    errors += checks.text_errors(source, full, *s['kinds'])
     return full, errors, glossary.violations(*checks.without_kept_labels(s['text'], text), other)
 
 
+def _is_row(r) -> bool:
+    if not isinstance(r, dict) or not isinstance(r.get('id'), str) or not isinstance(r.get('text'), str):
+        return False
+    other = r.get('other_sense', [])
+    return isinstance(other, list) and all(isinstance(t, str) for t in other)
+
+
 def read_answer(path: str) -> list[dict]:
+    """The rows of an answer file. A wrong shape is an error here, before a row is judged or stored."""
     with open(path, encoding='utf-8') as fh:
         rows = json.load(fh)
-    if not isinstance(rows, list) or not all(
-            isinstance(r, dict) and isinstance(r.get('id'), str) and isinstance(r.get('text'), str)
-            and isinstance(r.get('other_sense', []), list) for r in rows):
+    if not isinstance(rows, list):
         raise ValueError('%s: the answer is not a list of {"id", "text", "other_sense"}' % path)
+    for n, r in enumerate(rows, 1):
+        if not _is_row(r):
+            raise ValueError('%s: row %d is not {"id": text, "text": text, "other_sense": [texts]}' % (path, n))
+        if re.search(r'[\ud800-\udfff]', r['text']):  # valid in JSON, but the memory file cannot hold it
+            raise ValueError('%s: row %d has half of a character (a lone surrogate)' % (path, n))
     return rows
 
 
 def take(folder: str, lang: str, pages: dict[str, str], ui: dict[str, str], memory: Memory, glossary: Glossary,
-         model: str, date: str, store: bool, notice: str = NOTICE) -> tuple[int, list[str], list[str]]:
+         model: str, date: str, store: bool, extra: tuple[str, ...] = (NOTICE,)) -> tuple[int, list[str], list[str]]:
     """Reads every answer of a language: (accepted, refusals, glossary violations); `store` puts them in the memory."""
-    todo = {s['id']: s for s in pending(pages, memory, ui, notice)}
-    sources = {key(s.text): s.text for _, _, s in walk(pages, notice)}
+    todo = {s['id']: s for s in pending(pages, memory, ui, extra)}
+    sources = {key(s.text): s.text for _, _, s in walk(pages, extra)}
     target = os.path.join(folder, lang)
     good, refused, wrong, seen = 0, [], [], set()
     for name in sorted(os.listdir(target)):
@@ -139,5 +168,5 @@ def take(folder: str, lang: str, pages: dict[str, str], ui: dict[str, str], memo
         refused.append('%d segments have no answer yet: %s%s' % (len(missing), ' '.join(missing[:5]),
                                                                 ' ...' if len(missing) > 5 else ''))
     if store:
-        memory.save([key(s.text) for _, _, s in walk(pages, notice)])
+        memory.save([key(s.text) for _, _, s in walk(pages, extra)])
     return good, refused, wrong

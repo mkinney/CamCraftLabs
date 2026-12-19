@@ -1,3 +1,7 @@
+> **Travail en cours.** Ceci est un aperçu de la traduction, pas la documentation officielle. Pour la documentation officielle, consultez <https://docs.solidcraft.io/guide/getting-started.html>.
+>
+> **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://docs.solidcraft.io/guide/getting-started.html>.
+
 > PILOTE non officiel, traduit automatiquement, du livre SolidCraft, uniquement pour évaluation. Non relu par un locuteur natif ; non approuvé par SolidCraft. L'original anglais fait foi : <https://docs.solidcraft.io/guide/getting-started.html>.
 
 # Prise en main
@@ -372,3 +376,7 @@ Les unités sont les millimètres et les degrés, sauf si une expression dit aut
 SolidCraft a été renommé à partir d'un ancien nom de travail, et ce nom a disparu : les programmes `solidcraft` et `solidcraft-cli`, les conceptions `.sc`, les variables d'environnement `SOLIDCRAFT_*`, les dossiers de paramètres et le serveur MCP `solidcraft` utilisent tous le nom actuel. Les conceptions enregistrées par des versions antérieures s'ouvrent toujours, quelle que soit leur extension de fichier. Chaque couche de compatibilité est listée dans les [notes de compatibilité](https://github.com/tangency-labs/solidcraft/blob/main/docs/compatibility.md).
 
 Utilisez la documentation de SolidCraft et les URL de l'application web. GitHub redirige les liens vers le dépôt renommé ; les URL Pages et Flatpak de l'ancien nom ne sont pas maintenues comme alias permanents.
+
+---
+
+**Proposer une modification :** [corriger la traduction](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20solidcraft%20guide%2Fgetting-started.md%20%28fr%29&what=translation&page=solidcraft%3A%20docs%2Fbook%2Fsrc%2Fguide%2Fgetting-started.md&language=fr&commit=f04d12018cb3fda02edeb7afb546b40ea0396e3f) ou [corriger le texte anglais](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20solidcraft%20guide%2Fgetting-started.md%20%28fr%29&what=English%20text&page=solidcraft%3A%20docs%2Fbook%2Fsrc%2Fguide%2Fgetting-started.md&language=fr&commit=f04d12018cb3fda02edeb7afb546b40ea0396e3f).

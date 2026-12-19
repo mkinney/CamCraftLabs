@@ -1,3 +1,7 @@
+> **In Arbeit.** Dies ist eine Vorschau der Übersetzung, nicht die offizielle Dokumentation. Die offizielle Dokumentation finden Sie unter <https://docs.solidcraft.io/guide/parameters.html>.
+>
+> **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://docs.solidcraft.io/guide/parameters.html>.
+
 > Inoffizielle, maschinell übersetzte PILOT-Fassung des SolidCraft-Handbuchs, nur zur Evaluierung. Nicht von einem Muttersprachler geprüft; nicht von SolidCraft befürwortet. Das englische Original ist maßgebend: <https://docs.solidcraft.io/guide/parameters.html>.
 
 # Parameter und Ausdrücke
@@ -100,3 +104,7 @@ Verwenden Sie **Parametervarianten vergleichen**, wenn sich mehrere Parameter ge
 ```
 
 Der Befehl akzeptiert bis zu 12 Varianten mit jeweils bis zu 16 vorhandenen Parametern. Er gibt das Volumen, die Masse und die Körperzahlen der Basis zurück, dann ein Ergebnis je Variante in der Eingabereihenfolge. Das Ergebnis meldet neue Regressionen bei Features, Gelenken oder Skizzen mit denselben Prüfungen wie die Parametervariation. Ein abgelehnter Ausdruck ist für diese Variante ein Fehler; spätere Varianten laufen weiter. Eine Variante mit einer Neuaufbau-Regression hat keine Kennwerte. Offene Körper zählen nicht zum Volumen oder zur Masse. Das Design und sein Rückgängig-Verlauf bleiben unverändert.
+
+---
+
+**Änderung vorschlagen:** [die Übersetzung korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20solidcraft%20guide%2Fparameters.md%20%28de%29&what=translation&page=solidcraft%3A%20docs%2Fbook%2Fsrc%2Fguide%2Fparameters.md&language=de&commit=f04d12018cb3fda02edeb7afb546b40ea0396e3f) oder [den englischen Text korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20solidcraft%20guide%2Fparameters.md%20%28de%29&what=English%20text&page=solidcraft%3A%20docs%2Fbook%2Fsrc%2Fguide%2Fparameters.md&language=de&commit=f04d12018cb3fda02edeb7afb546b40ea0396e3f).

@@ -1,3 +1,7 @@
+> **Travail en cours.** Ceci est un aperçu de la traduction, pas la documentation officielle. Pour la documentation officielle, consultez <https://docs.solidcraft.io/introduction.html>.
+>
+> **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://docs.solidcraft.io/introduction.html>.
+
 > PILOTE non officiel, traduit automatiquement, du livre SolidCraft, uniquement pour évaluation. Non relu par un locuteur natif ; non approuvé par SolidCraft. L'original anglais fait foi : <https://docs.solidcraft.io/introduction.html>.
 
 # SolidCraft
@@ -22,3 +26,7 @@ Les nouvelles conceptions sont enregistrées en `.sc`. Les conceptions `.solidcr
 Ce livre comporte deux moitiés : le **guide de l'utilisateur** pour les personnes qui modélisent avec SolidCraft, et le **guide du développeur** pour les personnes qui travaillent sur le programme. La [référence des commandes](reference/commands.md) est générée à partir du code à chaque compilation.
 
 SolidCraft est sous licence MIT OR Apache-2.0. Il est indépendant : son comportement est conçu à partir de la documentation publique, des conventions générales de la CAO et des retours des utilisateurs, et les tests de référence utilisent des valeurs analytiques et des outils open source. SolidCraft n'est affilié ni à Autodesk, ni à Dassault Systèmes, ni à PTC, ni à aucun autre éditeur de CAO ; les noms de produits tels que Fusion, SolidWorks et Onshape sont des marques de leurs propriétaires respectifs, cités uniquement pour décrire la compatibilité.
+
+---
+
+**Proposer une modification :** [corriger la traduction](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20solidcraft%20introduction.md%20%28fr%29&what=translation&page=solidcraft%3A%20docs%2Fbook%2Fsrc%2Fintroduction.md&language=fr&commit=f04d12018cb3fda02edeb7afb546b40ea0396e3f) ou [corriger le texte anglais](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20solidcraft%20introduction.md%20%28fr%29&what=English%20text&page=solidcraft%3A%20docs%2Fbook%2Fsrc%2Fintroduction.md&language=fr&commit=f04d12018cb3fda02edeb7afb546b40ea0396e3f).

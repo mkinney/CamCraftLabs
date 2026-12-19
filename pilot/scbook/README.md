@@ -3,7 +3,9 @@
 
 **Unofficial machine-translated PILOT, for evaluation only.** No native speaker has read it. It is not endorsed by
 SolidCraft, it is not published, and nothing of it goes to SolidCraft. The English book at <https://docs.solidcraft.io/>
-is authoritative. Each page starts with this notice and a link to its English page; each segment is `reviewed: no`.
+is authoritative. Each page starts with a work-in-progress banner in its language and English, then this notice, both
+with a link to its English page; each segment is `reviewed: no`. Each page ends with two "Suggest a change" links, which
+open an issue form in Labs. [index.md](index.md) lists the pages.
 
 - Source: the SolidCraft book (`docs/book/src` of tangency-labs/solidcraft) at `f04d12018c`, read with git only.
 - Translator: Claude Sonnet 5.5, one agent per language, through the job files of [tools/docs-i18n](../../tools/docs-i18n/README.md) with `--project solidcraft`. Same languages and set-up as the CamCraft pilot ([pilot/docs-i18n](../docs-i18n/README.md)).
@@ -87,16 +89,7 @@ low for them, but they also have more terms that the glossary lacks.
 
 ## What remains
 
-Two requirements of the owner (CamCraftLabs#768, 2026-12-19) are **not** in these pages. They are to be built once, in
-the pipeline that is kept (#770 or #771), and both are needed before any preview is published:
-
-- a **"Suggest a change" footer** on each page, with a link to fix the translation and one to fix the English text; for
-  the pilot both go to an issue form in Labs
-- a **work-in-progress banner in the page's language and in English** on each page and on the index, with a link to the
-  official page, and a build that fails without it. The notice here is in the page's language only.
-
-Then a native reader for each language. The branch of #770 has changed the segmenter since these pages were built, so
-they are built and checked again when the two come together.
+A native reader for each language. Publishing a preview needs the owner.
 
 ## Quality notes (read by models, not by a native speaker)
 

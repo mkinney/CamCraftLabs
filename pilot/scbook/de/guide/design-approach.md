@@ -1,3 +1,7 @@
+> **In Arbeit.** Dies ist eine Vorschau der Übersetzung, nicht die offizielle Dokumentation. Die offizielle Dokumentation finden Sie unter <https://docs.solidcraft.io/guide/design-approach.html>.
+>
+> **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://docs.solidcraft.io/guide/design-approach.html>.
+
 > Inoffizielle, maschinell übersetzte PILOT-Fassung des SolidCraft-Handbuchs, nur zur Evaluierung. Nicht von einem Muttersprachler geprüft; nicht von SolidCraft befürwortet. Das englische Original ist maßgebend: <https://docs.solidcraft.io/guide/design-approach.html>.
 
 # Wie ein Design aufgebaut wird
@@ -81,3 +85,7 @@ Die vollständige Liste, mit dem, womit jeder Begriff nicht verwechselt werden d
 - Die [Befehlsreferenz](../reference/commands.md) beschreibt jeden Befehl und seine Parameter.
 - **Problem melden** in der Titelleiste erstellt den Entwurf eines Fehlerberichts mit den Angaben, die die Maintainer brauchen, damit Sie ihn prüfen und auf GitHub einreichen; die App sendet selbst nichts.
 - Fragen und Ideen: der [Discord](https://discord.gg/FtU4NQNVDH) und der [Issue-Tracker](https://github.com/tangency-labs/solidcraft/issues).
+
+---
+
+**Änderung vorschlagen:** [die Übersetzung korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20solidcraft%20guide%2Fdesign-approach.md%20%28de%29&what=translation&page=solidcraft%3A%20docs%2Fbook%2Fsrc%2Fguide%2Fdesign-approach.md&language=de&commit=f04d12018cb3fda02edeb7afb546b40ea0396e3f) oder [den englischen Text korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20solidcraft%20guide%2Fdesign-approach.md%20%28de%29&what=English%20text&page=solidcraft%3A%20docs%2Fbook%2Fsrc%2Fguide%2Fdesign-approach.md&language=de&commit=f04d12018cb3fda02edeb7afb546b40ea0396e3f).

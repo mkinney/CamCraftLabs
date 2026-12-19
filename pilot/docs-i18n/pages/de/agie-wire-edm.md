@@ -1,3 +1,7 @@
+> **In Arbeit.** Dies ist eine Vorschau der Übersetzung, nicht die offizielle Dokumentation. Die offizielle Dokumentation finden Sie unter <https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/agie-wire-edm.md>.
+>
+> **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/agie-wire-edm.md>.
+
 # Einen Auftrag für die Agie Classic Cut 2S mit dem Postprozessor ausgeben
 
 > Diese Seite ist eine maschinelle Übersetzung. Ein Muttersprachler hat sie noch nicht geprüft. Weicht sie von der englischen Seite ab, gilt die englische Seite.
@@ -204,3 +208,7 @@ Wählen Sie das neu angelegte Piece. Nach einem wiederholten Import kann ein fr�
 2. Weicht ein sichtbarer Wert ab, wählen Sie mit **Quality → Define** an diesem Work die angeforderten Werte. Bestätigen Sie die wirksamen Einstellungen, bevor Sie fortfahren.
 3. Öffnen Sie **Technology**, wählen Sie **TECCUT** und wählen Sie **Assign** in der passenden Zeile. Prüfen Sie die erzeugten Schritte. Die Versätze für Schruppen und Nachschnitte müssen mit der Zeile der gewählten Rohteildicke unter [QN2-Versätze nach Rohteildicke](#qn2-offsets-by-stock-thickness) übereinstimmen, in dieser Reihenfolge. Die Übersicht des Postprozessors nennt dieselben vier Versätze. Prüfen Sie für **CCB035** stattdessen den Namen der Technologie und die fünf Versätze unter **Ra 0.35 µm für einen 20-mm-Stempel anfordern**. Eine Matrizenplatte und ein offener Abtrennschnitt sind immer 20 mm dick, daher verwenden sie die Zeile für 20 mm. Für 20 mm Rohteil sind die Versätze **0.245, 0.155, 0.140 und 0.134 mm**.
 4. Führen Sie **FORMALCHECK** aus. Prüfen Sie Fehler und Warnungen. Speichern Sie das Piece und führen Sie **GRAFICHECK** aus. Prüfen Sie den installierten XY-Bezug und Verfahrweg, die Anfahrt von der Bohrung und die Korrektur: außerhalb eines Stempels, innerhalb einer Matrizenöffnung. Prüfen Sie den Trennabschnitt von 1 mm, die Reihenfolge der Nachschnitte und die Abstützung bei der Freigabe des Stempels oder des Butzens. CamCraft gibt keine manuelle Pause vor dem Trennschnitt vor.
+
+---
+
+**Änderung vorschlagen:** [die Übersetzung korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20agie-wire-edm.md%20%28de%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fagie-wire-edm.md&language=de&commit=1a74f4d42a5a5ab6aa53d997ccf10b1f3e9b7f98) oder [den englischen Text korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20agie-wire-edm.md%20%28de%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fagie-wire-edm.md&language=de&commit=1a74f4d42a5a5ab6aa53d997ccf10b1f3e9b7f98).

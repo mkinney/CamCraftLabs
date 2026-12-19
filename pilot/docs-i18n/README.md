@@ -1,7 +1,9 @@
 <!-- provenance: results of the docs translation pilot (CamCraftLabs#768); our own text. -->
 # Pilot: CamCraft's user guide in zh-CN, de and fr
 
-**Machine translation, read by no native speaker.** It stays in Labs. Nothing of it is in CamCraft.
+**Machine translation, read by no native speaker.** It stays in Labs. Nothing of it is in CamCraft. Each page starts
+with a work-in-progress banner in its language and English, and ends with two "Suggest a change" links, which open an
+issue form in Labs. The pages are listed in [pages/index.md](pages/index.md).
 
 - Source: CamCraft `docs/user-guide` at `1a74f4d42a`, 8 pages, 11,677 words, 449 segments with words.
 - Translator: Claude Sonnet 5.5, one agent per language, through the job files of [tools/docs-i18n](../../tools/docs-i18n/README.md).

@@ -47,7 +47,7 @@ Needed in CamCraft, as one PR of its own before any text:
 4. `@/` links to the translated page. The pipeline keeps links unchanged, so this is a step after `build`, with its own check.
 5. Fonts and right-to-left layout for ar, fa and he: not looked at.
 
-**The notice.** The pipeline puts a quote at the top of each page with an unreviewed segment: this is a machine translation, no native speaker has checked it, the English page is right if they differ. It is translated with the page and disappears when all segments are reviewed. On the site it can become a template element.
+**The notice.** The pipeline puts a quote at the top of each page with an unreviewed segment: this is a machine translation, no native speaker has checked it, the English page is right if they differ. It is translated with the page and disappears when all segments are reviewed. On the site it can become a template element. `--target project` leaves out the work-in-progress banner of the preview and points the "Suggest a change" links to CamCraft's own files.
 
 ## Before the full run
 

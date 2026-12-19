@@ -9,6 +9,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python3 -I leaves the script's folder off the path
+import additions  # noqa: E402
 import build  # noqa: E402
 import jobs  # noqa: E402
 import segment  # noqa: E402
@@ -18,19 +19,27 @@ from pages import Source  # noqa: E402
 from projects import PROJECTS  # noqa: E402
 
 
+def _extra(a, src) -> tuple[str, ...]:
+    return additions.texts(src.project, a.target)
+
+
+def _additions(a, src, lang: str, memory: Memory) -> additions.Additions:
+    return additions.Additions(src.project, a.target, src.path, src.commit, lang, a.layout, memory)
+
+
 def cmd_status(a, src, pages) -> int:
     words = sum(len(t.split()) for t in pages.values())
     print('%s at %s: %d pages, %d words, %d segments' % (
         a.path, src.commit[:10], len(pages), words, sum(len(segment.segments(t)) for t in pages.values())))
     for lang in a.lang:
-        todo = jobs.pending(pages, Memory(a.memory, lang), src.ui(lang), src.project.notice)
+        todo = jobs.pending(pages, Memory(a.memory, lang), src.ui(lang), _extra(a, src))
         print('%s: %d segments to translate, %d words' % (lang, len(todo), sum(len(s['text'].split()) for s in todo)))
     return 0
 
 
 def cmd_plan(a, src, pages) -> int:
     for lang in a.lang:
-        todo = jobs.pending(pages, Memory(a.memory, lang), src.ui(lang), src.project.notice)
+        todo = jobs.pending(pages, Memory(a.memory, lang), src.ui(lang), _extra(a, src))
         for name in jobs.write(a.jobs, lang, todo, Glossary(a.glossary, lang, src.project.skip_origins), a.words):
             print(name)
     return 0
@@ -40,8 +49,9 @@ def cmd_apply(a, src, pages) -> int:
     failed = False
     for lang in a.lang:
         memory = Memory(a.memory, lang)
-        good, refused, wrong = jobs.take(a.jobs, lang, pages, src.ui(lang), memory, Glossary(a.glossary, lang, src.project.skip_origins),
-                                         a.model, a.date, not a.dry_run, src.project.notice)
+        glossary = Glossary(a.glossary, lang, src.project.skip_origins)
+        good, refused, wrong = jobs.take(a.jobs, lang, pages, src.ui(lang), memory, glossary, a.model, a.date,
+                                         not a.dry_run, _extra(a, src))
         for line in refused:
             print('%s refused  %s' % (lang, line))
         for line in wrong:
@@ -53,11 +63,16 @@ def cmd_apply(a, src, pages) -> int:
 
 
 def cmd_build(a, src, pages) -> int:
-    missing = 0
+    missing, all_adds = 0, []
     for lang in a.lang:
         memory, ui, linked = Memory(a.memory, lang), src.ui(lang), build.linked_ids(pages)
+        adds = _additions(a, src, lang, memory)
+        all_adds.append(adds)
+        if adds.missing():
+            print('%s: %d texts of the banner, notice or footer have no translation' % (lang, adds.missing()))
+            missing += adds.missing()
         for path, text in pages.items():
-            page, count = build.translate_page(text, memory, ui, a.layout, linked, path, src.project)
+            page, count = build.translate_page(text, memory, ui, a.layout, linked, path, adds)
             target = os.path.join(a.out, build.target_path(path, lang, a.layout))
             os.makedirs(os.path.dirname(target), exist_ok=True)
             with open(target, 'w', encoding='utf-8', newline='\n') as fh:
@@ -65,6 +80,8 @@ def cmd_build(a, src, pages) -> int:
             missing += count['missing']
             print('%s: %d segments, %d left in English, %d reviewed' % (
                 target, count['segments'], count['missing'], count['reviewed']))
+    if a.target == 'labs':
+        build.write_index(a.out, pages, all_adds)
     return 1 if missing else 0
 
 
@@ -73,8 +90,8 @@ def cmd_check(a, src, pages) -> int:
     report = {}
     for lang in a.lang:
         memory, ui = Memory(a.memory, lang), src.ui(lang)
-        errors = build.check_pages(pages, a.out, lang, a.layout, memory, ui, src.project)
-        missing = len(jobs.pending(pages, memory, ui, src.project.notice))
+        errors = build.check_pages(pages, a.out, lang, a.layout, memory, ui, _additions(a, src, lang, memory))
+        missing = len(jobs.pending(pages, memory, ui, _extra(a, src)))
         terms = build.glossary_report(pages, memory, ui, Glossary(a.glossary, lang, src.project.skip_origins))
         report[lang] = {'page_errors': errors, 'missing': missing, 'glossary': terms}
         for e in errors:
@@ -106,6 +123,8 @@ def main(argv=None) -> int:
         p.add_argument('--memory', required=True, help='the folder of the translation memory')
         p.add_argument('--project', choices=sorted(PROJECTS), default='camcraft',
                        help='whose docs: the notice and the app label catalogue')
+        p.add_argument('--target', choices=additions.TARGETS, default='labs',
+                       help='labs: a preview with the banner, feedback to Labs; project: for the project\'s own repository')
         p.add_argument('--page', action='append', default=[], help='a page below --path to take; repeat (default: all)')
         if name in ('plan', 'apply', 'check'):
             p.add_argument('--glossary', default=os.path.join(REPO, 'data', 'glossary'))
