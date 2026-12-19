@@ -67,11 +67,13 @@ def notes(rows, names, key):
 def markdown(report):
     rows, t = report["designs"], report["totals"]
     names = labels(rows)
-    out = [f"{t['designs']} designs of {report['repository']} at `{report['commit'][:8]}`, "
+    part = t["designs"] < report.get("expected_count", 0)
+    out = [(f"**Not finished: {t['designs']} of {report['expected_count']} designs.** " if part else "")
+           + f"{t['designs']} designs of {report['repository']} at `{report['commit'][:8]}`, "
            f"{report['solidcraft_cli']}: " + ", ".join(f"{t[r]} {r}" for r in RESULTS) + ".", "",
            table(HEAD, [line(n, r) for n, r in zip(names, rows)])]
     for key, title in (("failures", "Failures"),
-                       ("limits", "Changes that also break when the number is typed by hand"),
+                       ("limits", "Changes that do the same when the number is typed by hand"),
                        ("moves", "Right size, other place than when the number is typed by hand")):
         found = notes(rows, names, key)
         if found:

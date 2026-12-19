@@ -122,6 +122,7 @@ fn each_reason_has_its_text() {
         Reason::Zero,
         Reason::Failing,
         Reason::NotRead,
+        Reason::UnknownDimension,
         Reason::NoDimension,
         Reason::NoNumericInput,
     ] {

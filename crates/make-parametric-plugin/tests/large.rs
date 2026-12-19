@@ -1,11 +1,14 @@
 //! Designs that SolidCraft's own examples showed the plugin could not handle (CamCraftLabs#742's
 //! corpus run): a feature that fails, a sketch that SolidCraft does not evaluate, more sketches
-//! than one run may ask for, and more groups than one Apply can make.
+//! than one run may ask for, more groups than one Apply can make, and more inputs than one change
+//! may set. The 3D sketch and the long list of groups are from the review of that run.
 
 mod common;
 
 use make_parametric_plugin::skip::{Reason, Skip};
-use make_parametric_plugin::{MAX_APPLY, MAX_DETAILS, manifest, plan, scan, state};
+use make_parametric_plugin::{
+    MAX_APPLY, MAX_CHANGE_CALLS, MAX_DETAILS, manifest, plan, scan, state,
+};
 use serde_json::{Value, json};
 
 fn reason<'a>(skipped: &'a [Skip], owner: &str, param: &str) -> Option<&'a Reason> {
@@ -32,7 +35,7 @@ fn the_inputs_of_a_failing_feature_are_left_out_and_the_others_stay() {
 }
 
 #[test]
-fn only_sketches_that_can_have_a_dimension_are_asked_for() {
+fn only_evaluated_sketches_are_asked_for_and_those_with_no_planar_constraint_last() {
     let mut doc = common::doc();
     // Sketch2 (9) is rolled back: the reply's sketches do not list it.
     doc["sketches"] = json!([{"id": 1, "name": "Sketch1", "constraints": 3}]);
@@ -45,8 +48,12 @@ fn only_sketches_that_can_have_a_dimension_are_asked_for() {
             ("timeline.inspect", json!({"feature": 10})),
         ]
     );
-    doc["sketches"][0]["constraints"] = json!(0);
-    assert_eq!(make_parametric_plugin::detail_calls(&doc).len(), 2);
+    doc["sketches"] = json!([{"id": 1, "name": "Sketch1", "constraints": 0},
+        {"id": 9, "name": "Sketch2", "constraints": 2}]);
+    let calls = make_parametric_plugin::detail_calls(&doc);
+    assert_eq!(calls.len(), 4);
+    assert_eq!(calls[0], ("sketch.inspect", json!({"sketch": 9})));
+    assert_eq!(calls[1], ("sketch.inspect", json!({"sketch": 1})));
 }
 
 #[test]
@@ -85,9 +92,15 @@ fn an_apply_stays_below_the_calls_one_run_may_make() {
         .collect();
     let calls = make_parametric_plugin::detail_calls(&json!({"timeline": rows}));
     assert_eq!(calls.len(), MAX_DETAILS);
-    // document.inspect, two parameters.list, one parameters.change, two user-storage and three
-    // panel calls.
-    assert!(((MAX_DETAILS + MAX_APPLY + 9) as u64) < manifest::HOST_CALLS);
+    // document.inspect, two parameters.list, two user-storage and three panel calls.
+    let most = MAX_DETAILS + MAX_APPLY + MAX_CHANGE_CALLS + 8;
+    assert!((most as u64) < manifest::HOST_CALLS);
+    // The smallest row of parameters.list, in a reply of at most 1 MiB.
+    let row = json!({"name": "d1", "expression": "1", "unit": "", "value": 1.0,
+        "display_value": 1.0, "error": null, "comment": "", "source": "feature", "feature": "B",
+        "input": "A", "favorite": false, "uses": [], "used_by": []});
+    let inputs = (1 << 20) / row.to_string().len();
+    assert!(inputs.div_ceil(plan::MAX_CHANGES) <= MAX_CHANGE_CALLS);
 }
 
 #[test]
@@ -100,7 +113,7 @@ fn an_apply_takes_the_first_groups_and_says_how_many_are_left() {
     assert_eq!(plan::first(&pick[..2], MAX_APPLY), (&pick[..2], 0));
     let p = plan::Plan {
         adds: vec![],
-        change: json!({}),
+        changes: vec![],
         made: vec![("wall".into(), 4)],
     };
     assert!(plan::applied_text(&p, 0).contains("One Undo"));
@@ -132,4 +145,133 @@ fn the_groups_left_after_an_apply_keep_their_ticks_and_names() {
     // `wall` is a parameter of the design: the group keeps its tick, and its proposed name.
     let pocket = after.iter().find(|g| g.name == "pocket_depth");
     assert!(pocket.is_some_and(|g| g.ticked));
+}
+
+/// `n` fillets, each radius used `uses` times.
+fn fillets(n: usize, uses: usize) -> (Value, Value) {
+    let each = (0..n * uses).map(|k| (k, format!("Fillet{k}"), 1.0 + (k / uses) as f64));
+    let (mut timeline, mut rows) = (Vec::new(), Vec::new());
+    for (k, owner, r) in each {
+        timeline.push(json!({"id": k, "name": owner, "type": "FilletFeature"}));
+        rows.push(
+            json!({"name": format!("d{k}"), "expression": r.to_string(), "unit": "mm",
+            "value": r, "display_value": r, "error": null, "source": "feature",
+            "feature": owner, "input": "Radius"}),
+        );
+    }
+    (json!({"timeline": timeline}), json!({"parameters": rows}))
+}
+
+#[test]
+fn more_inputs_than_one_change_may_set_are_set_in_several() {
+    let (doc, list) = fillets(2, 601);
+    let groups = make_parametric_plugin::scan_replies(&doc, &[], &list);
+    let pick = plan::chosen(&json!({}), &groups).expect("the ticked groups");
+    let p = plan::plan(&pick, &groups, &scan::taken_names(&list)).expect("plan");
+    let sizes: Vec<usize> = p
+        .changes
+        .iter()
+        .map(|c| c["changes"].as_object().map_or(0, serde_json::Map::len))
+        .collect();
+    assert_eq!((p.adds.len(), sizes), (2, vec![500, 500, 202]));
+    for row in list["parameters"].as_array().expect("rows") {
+        let name = row["name"].as_str().expect("name");
+        let set: Vec<&Value> = p
+            .changes
+            .iter()
+            .filter_map(|c| c["changes"].get(name))
+            .collect();
+        let g = groups
+            .iter()
+            .find(|g| g.members.iter().any(|m| m.param == name))
+            .expect("its group");
+        assert_eq!(set, [&json!(g.name)]);
+    }
+}
+
+#[test]
+fn the_panel_keeps_a_scan_of_thousands_of_groups_in_its_storage() {
+    let (doc, list) = fillets(5000, 1);
+    let fresh = make_parametric_plugin::scan_replies(&doc, &[], &list);
+    assert_eq!(fresh.len(), 5000);
+    let mut groups = fresh.clone();
+    for g in groups.iter_mut().take(300) {
+        g.ticked = true;
+        g.name = format!("edge_{}", g.id);
+    }
+    let record = state::save(&groups);
+    assert!(record.to_string().len() < 64 * 1024 / 2);
+    let kept = state::load(&record).expect("load");
+    assert_eq!(state::merge(fresh, &kept), Some(groups));
+}
+
+#[test]
+fn a_new_parameter_with_a_proposed_name_makes_the_scan_out_of_date() {
+    let (doc, mut list) = fillets(2, 1);
+    let scan_now = |list: &Value| make_parametric_plugin::scan_replies(&doc, &[], list);
+    let kept = state::load(&state::save(&scan_now(&list))).expect("load");
+    let mut add = |name: &str| {
+        let row =
+            json!({"name": name, "expression": "1", "unit": "mm", "value": 1.0, "source": "user"});
+        list["parameters"].as_array_mut().expect("rows").push(row);
+        state::merge(scan_now(&list), &kept)
+    };
+    assert!(add("other").is_some());
+    assert!(add("fillet_radius").is_none());
+}
+
+/// A sketch with 3D dimensions only, as `document.inspect` counts it: no planar constraint.
+#[test]
+fn the_dimensions_of_a_3d_sketch_are_offered() {
+    let doc = json!({"timeline": [{"id": 1, "name": "Sketch1", "type": "Sketch"}],
+        "sketches": [{"id": 1, "name": "Sketch1", "constraints": 0}]});
+    let calls = make_parametric_plugin::detail_calls(&doc);
+    assert_eq!(calls, [("sketch.inspect", json!({"sketch": 1}))]);
+    let wires = json!({"id": 1, "name": "Sketch1", "constraints": [], "wire_constraints": [
+        {"id": "w1", "type": "along_axis", "line": "l1", "axis": "x"},
+        {"id": "w2", "type": "distance", "value": 40.0, "param": "d1", "expression": "40"},
+        {"id": "w3", "type": "radius", "arc": "a1", "value": 7.0, "param": "d2", "expression": "7"}
+    ]});
+    let row = |name: &str, v: f64| {
+        json!({"name": name, "expression": v.to_string(), "unit": "mm", "value": v,
+               "display_value": v, "error": null, "source": "sketch"})
+    };
+    let mut list = json!({"parameters": [row("d1", 40.0), row("d2", 7.0)]});
+    let details = [wires];
+    let groups = make_parametric_plugin::scan_replies(&doc, &details, &list);
+    let names: Vec<&str> = groups.iter().map(|g| g.name.as_str()).collect();
+    assert_eq!(names, ["sketch_dim", "sketch_radius"]);
+    assert_eq!(groups[0].owners(), ["Sketch1"]);
+    assert_eq!(
+        make_parametric_plugin::skipped_replies(&doc, &details, &list),
+        []
+    );
+    // A dimension that no sketch lists has a reason of its own: every sketch was read.
+    list["parameters"][1]["name"] = json!("d3");
+    let skipped = make_parametric_plugin::skipped_replies(&doc, &details, &list);
+    assert_eq!(reason(&skipped, "", "d3"), Some(&Reason::UnknownDimension));
+}
+
+#[test]
+fn a_name_the_user_gave_stays_when_the_groups_left_are_numbered_again() {
+    let (doc, mut list) = fillets(4, 1);
+    let mut before = make_parametric_plugin::scan_replies(&doc, &[], &list);
+    // Proposed: fillet_radius, _2, _3, _4. The user names the last one as the first is proposed.
+    (before[0].name, before[0].ticked) = ("edge".into(), true);
+    before[3].name = "fillet_radius".into();
+    list["parameters"][0]["expression"] = json!("edge");
+    list["parameters"].as_array_mut().expect("rows").push(
+        json!({"name": "edge", "expression": "1", "unit": "mm", "value": 1.0, "source": "user"}),
+    );
+    let mut after = make_parametric_plugin::scan_replies(&doc, &[], &list);
+    state::carry(&mut after, &before, &scan::taken_names(&list));
+    let names: Vec<&str> = after.iter().map(|g| g.name.as_str()).collect();
+    assert_eq!(
+        names,
+        ["fillet_radius_3", "fillet_radius_2", "fillet_radius"]
+    );
+    // The next click reads them back.
+    let fresh = make_parametric_plugin::scan_replies(&doc, &[], &list);
+    let kept = state::load(&state::save(&after)).expect("load");
+    assert_eq!(state::merge(fresh, &kept), Some(after));
 }

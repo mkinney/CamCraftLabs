@@ -3,8 +3,8 @@
     python3 -I workshop_models.py --index index.json --out workshop.json
 
 Reads the Workshop's public index (https://workshop.solidcraft.io/api/index.json, no login) and
-writes each shared design's id, licence, page and size. It downloads no design and names no
-publisher outside the page's address. A design of the list may be run through corpus_check.py only
+writes each shared design's id, its licence and `open`. It downloads no design and names no
+publisher. A design of the list may be run through corpus_check.py only
 when its licence allows it: `open` says whether the licence is one that SolidCraft's Workshop rules
 (docs/rfcs/0017-workshop.md, section 12) call open. Original code.
 """

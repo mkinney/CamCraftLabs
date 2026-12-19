@@ -1,3 +1,4 @@
-- Scan and Apply work on larger designs: they no longer run out of fuel on a design of about a hundred features. One Apply makes at most 120 parameters and says how many ticked groups are left; those keep their ticks and names.
+- Scan and Apply work on larger designs: they no longer run out of fuel on a design of about a hundred features, an Apply may set more than 500 inputs, and a scan may have more than 800 groups. One Apply makes at most 120 parameters and says how many ticked groups are left; those keep their ticks and the names that you gave them.
+- A dimension of a 3D sketch is offered under its sketch's name.
 - Fixed: a sketch that is rolled back no longer stops the whole scan.
 - Fixed: a feature that already fails no longer stops Apply for the other groups. The scan leaves its inputs out and says why.

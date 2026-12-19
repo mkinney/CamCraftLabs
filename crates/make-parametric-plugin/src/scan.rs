@@ -170,26 +170,37 @@ pub fn failing(features: &[Feature]) -> HashSet<&str> {
         .collect()
 }
 
-/// The driving dimensions of `sketch.inspect` replies, by parameter.
+/// The kind of a 3D sketch dimension as its planar twin is called: SolidCraft lists a 3D one by
+/// its type only.
+fn wire_kind(sub: &str) -> &'static str {
+    match sub {
+        "radius" => "RadialDimension",
+        "angle" => "AngularDimension",
+        _ => "LinearDimension",
+    }
+}
+
+/// The driving dimensions of `sketch.inspect` replies, by parameter: the planar ones
+/// (`constraints`) and those of 3D curves (`wire_constraints`).
 pub fn sketch_dims(replies: &[Value]) -> HashMap<String, Dim> {
     let mut dims = HashMap::new();
     for r in replies {
         let sketch = r.get("name").and_then(Value::as_str).unwrap_or_default();
-        for c in r
-            .get("constraints")
-            .and_then(Value::as_array)
-            .into_iter()
-            .flatten()
-        {
-            let Some(param) = c.get("param").and_then(Value::as_str) else {
-                continue;
-            };
-            let text = |k: &str| c.get(k).and_then(Value::as_str).unwrap_or_default();
-            dims.entry(param.to_string()).or_insert(Dim {
-                sketch: sketch.to_string(),
-                kind: text("name").to_string(),
-                sub: text("type").to_string(),
-            });
+        for list in ["constraints", "wire_constraints"] {
+            let rows = r.get(list).and_then(Value::as_array);
+            for c in rows.into_iter().flatten() {
+                let text = |k: &str| c.get(k).and_then(Value::as_str);
+                let Some(param) = text("param") else {
+                    continue;
+                };
+                let sub = text("type").unwrap_or_default();
+                let kind = text("name").unwrap_or_else(|| wire_kind(sub));
+                dims.entry(param.to_string()).or_insert(Dim {
+                    sketch: sketch.to_string(),
+                    kind: kind.to_string(),
+                    sub: sub.to_string(),
+                });
+            }
         }
     }
     dims

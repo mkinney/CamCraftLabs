@@ -67,7 +67,7 @@ fn scan_design() -> Result<(Scanned, Read), PluginError> {
 }
 
 /// What the panel keeps, if it kept anything.
-fn kept() -> Result<Option<Vec<state::Kept>>, PluginError> {
+fn kept() -> Result<Option<state::Kept>, PluginError> {
     Ok(user_storage::get(state::KEY)?
         .and_then(|t| serde_json::from_str::<Value>(&t).ok())
         .and_then(|v| state::load(&v)))
@@ -220,7 +220,9 @@ fn apply(params: &Value) -> Result<Value, PluginError> {
     for add in &p.adds {
         run("parameters.add", add)?;
     }
-    run("parameters.change", &p.change)?;
+    for change in &p.changes {
+        run("parameters.change", change)?;
+    }
     let list = run("parameters.list", &json!({}))?;
     let mut after = crate::scan_replies(&read.0, &read.1, &list);
     state::carry(&mut after, &groups, &scan::taken_names(&list));

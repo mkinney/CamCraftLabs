@@ -22,6 +22,11 @@ def box_of(measure):
             + [max(b["max"][k] for b in boxes) for k in range(3)])
 
 
+def centres_of(measure):
+    """Each measured body's centre of mass, in the order SolidCraft lists them (None: not closed)."""
+    return [b.get("center_of_mass") for b in measure.get("bodies", []) if b.get("bbox")]
+
+
 def state(doc, measure):
     """A design's state from its `document.inspect` (timeline summary) and `inspect.measure`."""
     failing = {}
@@ -41,6 +46,7 @@ def state(doc, measure):
         "volume": total.get("volume_mm3"),
         "area": total.get("area_mm2"),
         "box": box_of(measure),
+        "centres": centres_of(measure),
     }
 
 
@@ -56,13 +62,29 @@ def shape_differs(a, b):
 
 
 def place_differs(a, b):
-    """What differs in place: the box round the bodies."""
+    """What differs in place: the box round the bodies, and each body's centre of mass, which a
+    hole or a pocket moves when it moves inside a plate."""
     if a["box"] is None or b["box"] is None:
         return [] if a["box"] is b["box"] else ["box: one has no body"]
     size = max(abs(x) for x in a["box"] + b["box"])
-    if all(near(x, y, size) for x, y in zip(a["box"], b["box"])):
-        return []
-    return [f"box {[round(x, 6) for x in a['box']]} -> {[round(x, 6) for x in b['box']]}"]
+    out = []
+    if not same_point(a["box"], b["box"], size):
+        out.append(f"box {rounded(a['box'])} -> {rounded(b['box'])}")
+    moved = [(x, y) for x, y in zip(a["centres"], b["centres"]) if not same_point(x, y, size)]
+    if moved:
+        out.append(f"centre of mass {rounded(moved[0][0])} -> {rounded(moved[0][1])}"
+                   + (f" and {len(moved) - 1} more bodies" if len(moved) > 1 else ""))
+    return out
+
+
+def same_point(a, b, size):
+    if a is None or b is None:
+        return a is b
+    return all(near(x, y, size) for x, y in zip(a, b))
+
+
+def rounded(numbers):
+    return None if numbers is None else [round(x, 6) for x in numbers]
 
 
 def differs(a, b):
@@ -76,6 +98,12 @@ def new_failures(before, after):
         if body not in before["unmeasured"]:
             out[f"body {body}"] = "cannot be measured"
     return out
+
+
+def same_state(a, b):
+    """The same bodies in the same place, with the same features failing."""
+    return (not differs(a, b) and set(a["failing"]) == set(b["failing"])
+            and a["unmeasured"] == b["unmeasured"])
 
 
 def is_count(group):
@@ -101,7 +129,13 @@ def by_hand(group, up):
             for m in group["members"]}
 
 
-def verdict(base, mine, hand):
+def retyped(groups):
+    """Each input of `groups` typed again as an expression with the same value: what an Apply does
+    to the design, without the plugin."""
+    return {m["param"]: f"({m['expression']}) * 1" for g in groups for m in g["members"]}
+
+
+def verdict(base, mine, hand, sketch=False):
     """One new parameter's result. `mine` is the parametrised design's change and `hand` the same
     change typed into the original design's inputs; each is {"up": state, "back": state,
     "error": text} as far as it came. Returns (result, reasons):
@@ -109,8 +143,12 @@ def verdict(base, mine, hand):
     - "no effect": the same, and the number moves nothing that can be measured;
     - "limit": the parameter does what the typed numbers do, and both break the design, or
       both do not return: SolidCraft or the design, not the plugin;
-    - "moves": the same size as the typed numbers give, in another place;
-    - "fail": the parameter does something else than the typed numbers."""
+    - "moves": a sketch dimension (`sketch`) that gives the part the size that the typed number
+      gives, in another place. SolidCraft does that, also without the plugin: a typed dimension
+      keeps its first point, and one that names a parameter may move both ends (its
+      crates/engine/src/cmd/parameters.rs, `keep_dimension_start`). Listed, not counted as follows;
+    - "fail": the parameter does something else than the typed numbers, or nothing when they do
+      something."""
     if "up" not in mine:
         why = mine.get("error") or "not run"
         if "up" not in hand:
@@ -134,7 +172,8 @@ def verdict(base, mine, hand):
         return "limit", limits
     moved = place_differs(hand["up"], mine["up"])
     if moved:
-        return "moves", [f"not where the typed numbers put it: {m}" for m in moved]
+        follows = sketch and differs(base, mine["up"])
+        return "moves" if follows else "fail", [f"not where the typed numbers put it: {m}" for m in moved]
     return ("ok" if differs(base, mine["up"]) else "no effect"), []
 
 
@@ -147,13 +186,36 @@ def back_problems(base, run):
 
 
 def design_result(row):
-    """A design's result from its row: "fail" for a fault of the plugin, "incomplete" when the
-    time ran out, "not opened" when SolidCraft cannot open it, "nothing" with no number to
-    parametrise, else "pass" (its limits are listed beside it)."""
+    """A design's result from its row: "fail" for a fault of the plugin, "incomplete" when a group
+    was not run or the time ran out, "not opened" when SolidCraft cannot open it, "nothing" with
+    no number to parametrise, else "pass" (its limits are listed beside it)."""
     if row.get("not_opened"):
         return "not opened"
     if row.get("failures"):
         return "fail"
-    if row.get("not_run"):
+    if row.get("not_run") or row.get("out_of_time"):
         return "incomplete"
     return "pass" if row.get("inputs") else "nothing"
+
+
+def unexpected(row, expected):
+    """Why a design's row fails the run, as lines; none for "pass" and "nothing". `expected` is the
+    config's list of reviewed exclusions, {"design", "result", "because", "why"}: such a design may
+    have that one result, and each reason in its row must have the text `because` in it. With
+    "applied", the design must also have that many groups applied."""
+    result = row["result"]
+    if result in ("pass", "nothing"):
+        return []
+    reasons = [f"{x['step']}: {x['parameter'] or ''} {x['why']}" for x in row.get("failures") or []]
+    if row.get("not_opened"):
+        reasons.append(row["not_opened"])
+    if result == "incomplete":
+        reasons.append(f"{row.get('not_run', 0)} groups not run"
+                       + (", out of time" if row.get("out_of_time") else ""))
+    e = next((e for e in expected if e["design"] == row["design"]), None)
+    if e and e["result"] == result and all(e["because"] in r for r in reasons):
+        least, applied = e.get("applied", 0), row.get("applied", 0)
+        if applied >= least:
+            return []
+        reasons.append(f"{applied} groups applied, not {least}")
+    return [f"{row['design']}: {result}: {r}" for r in reasons]

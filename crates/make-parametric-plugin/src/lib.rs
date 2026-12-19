@@ -8,8 +8,8 @@
 //! How it reads the design: `parameters.list` lists every model parameter (each feature input
 //! and each driving sketch dimension is one), `document.inspect` gives the features' types,
 //! `sketch.inspect` each sketch dimension's kind, and `timeline.inspect` an extrude's operation
-//! (scan.rs). How it writes: `parameters.add` per new parameter, then one `parameters.change`
-//! with every input of the chosen groups (plan.rs). None of these needs a permission group.
+//! (scan.rs). How it writes: `parameters.add` per new parameter, then `parameters.change` with
+//! every input of the chosen groups, 500 at a time (plan.rs). None of these needs a permission group.
 //!
 //! Everything but the host calls is plain Rust here and tested natively; `component` (built for
 //! wasm32 only) is the glue to SolidCraft's WIT contract (the machinability plugin's wit/).
@@ -30,44 +30,60 @@ pub mod text;
 mod component;
 
 use serde_json::{Value, json};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 /// The most features a scan reads.
 pub const MAX_FEATURES: usize = 20_000;
-/// The most [`detail_calls`] of a run. With [`MAX_APPLY`] and the dozen other calls of an Apply
-/// it stays below the 256 calls that SolidCraft allows a run ([`manifest::HOST_CALLS`]).
-pub const MAX_DETAILS: usize = 120;
+/// The most [`detail_calls`] of a run. With [`MAX_APPLY`], [`MAX_CHANGE_CALLS`] and the eight
+/// other calls of an Apply it stays below the 256 calls that SolidCraft allows a run
+/// ([`manifest::HOST_CALLS`]).
+pub const MAX_DETAILS: usize = 105;
+/// The most `parameters.change` calls of one Apply. No check holds it there: SolidCraft gives a
+/// plugin no reply over 1 MiB, and `parameters.list` needs more than 175 bytes for an input, so
+/// a design that can be scanned has fewer than 6,000 inputs ([`plan::MAX_CHANGES`] a call).
+pub const MAX_CHANGE_CALLS: usize = 12;
 /// The most parameters one Apply makes (one `parameters.add` each).
 pub const MAX_APPLY: usize = 120;
 
-/// The sketches that SolidCraft evaluated and that have a constraint, by feature id, from a
-/// `document.inspect` reply with `sketch_counts`; `None` when the reply lists no sketches.
-fn sketches_to_read(doc: &Value) -> Option<HashSet<u64>> {
+/// The sketches that SolidCraft evaluated, by feature id, each with whether it has a planar
+/// constraint, from a `document.inspect` reply with `sketch_counts`; `None` when the reply lists no
+/// sketches. The count is no more than a hint: the dimensions of a 3D sketch are not in it.
+fn evaluated(doc: &Value) -> Option<HashMap<u64, bool>> {
     let rows = doc.get("sketches")?.as_array()?;
+    let constrained = |s: &Value| s.get("constraints").and_then(Value::as_u64) != Some(0);
     Some(
         rows.iter()
-            .filter(|s| s.get("constraints").and_then(Value::as_u64) != Some(0))
-            .filter_map(|s| s.get("id")?.as_u64())
+            .filter_map(|s| Some((s.get("id")?.as_u64()?, constrained(s))))
             .collect(),
     )
 }
 
-/// The calls a scan makes after `document.inspect`: (command, parameters), one per sketch of
-/// `doc` that can have a dimension, then one per extrude, at most [`MAX_DETAILS`]. The sketches
-/// are first: a dimension of a sketch that is not read is left out of the scan, while an extrude
-/// that is not read only gets a plainer name.
+/// The calls a scan makes after `document.inspect`: (command, parameters), one per sketch of `doc`
+/// that SolidCraft evaluated, then one per extrude, at most [`MAX_DETAILS`]. The sketches are
+/// first, those with a planar constraint before the others: a dimension of a sketch that is not
+/// read is left out of the scan, while an extrude that is not read only gets a plainer name.
 pub fn detail_calls(doc: &Value) -> Vec<(&'static str, Value)> {
     let features = scan::features(doc);
-    let read = sketches_to_read(doc);
-    let sketches = features
-        .iter()
-        .filter(|f| scan::is_sketch(&f.kind) && read.as_ref().is_none_or(|r| r.contains(&f.id)))
-        .map(|f| ("sketch.inspect", json!({"sketch": f.id})));
+    let evaluated = evaluated(doc);
+    let sketches = |constrained: bool| {
+        let evaluated = evaluated.as_ref();
+        features
+            .iter()
+            .filter(move |f| {
+                let has = evaluated.map_or(Some(true), |e| e.get(&f.id).copied());
+                scan::is_sketch(&f.kind) && has == Some(constrained)
+            })
+            .map(|f| ("sketch.inspect", json!({"sketch": f.id})))
+    };
     let extrudes = features
         .iter()
         .filter(|f| !scan::is_sketch(&f.kind) && scan::is_extrude(&f.kind))
         .map(|f| ("timeline.inspect", json!({"feature": f.id})));
-    sketches.chain(extrudes).take(MAX_DETAILS).collect()
+    sketches(true)
+        .chain(sketches(false))
+        .chain(extrudes)
+        .take(MAX_DETAILS)
+        .collect()
 }
 
 /// The groups of a design, from the replies of its scan: `document.inspect`, the replies of
@@ -87,19 +103,9 @@ pub fn skipped_replies(doc: &Value, details: &[Value], list: &Value) -> Vec<skip
         .iter()
         .filter_map(|d| d.get("name").and_then(Value::as_str))
         .collect();
-    // A sketch with no constraint was not asked for: it has no dimension, so nothing is lost.
-    let empty: HashSet<u64> = doc
-        .get("sketches")
-        .and_then(Value::as_array)
-        .into_iter()
-        .flatten()
-        .filter(|s| s.get("constraints").and_then(Value::as_u64) == Some(0))
-        .filter_map(|s| s.get("id")?.as_u64())
-        .collect();
     let unread: HashSet<&str> = features
         .iter()
-        .filter(|f| scan::is_sketch(&f.kind))
-        .filter(|f| !names.contains(f.name.as_str()) && !empty.contains(&f.id))
+        .filter(|f| scan::is_sketch(&f.kind) && !names.contains(f.name.as_str()))
         .map(|f| f.name.as_str())
         .collect();
     skip::skipped(list, &features, &scan::sketch_dims(details), &unread)

@@ -47,6 +47,7 @@
   "skip.zero": "Zero: an option that is not used.",
   "skip.failing": "This feature fails to build, and SolidCraft lets no plugin change a feature that fails. Repair it and scan again.",
   "skip.not_read": "In a sketch that this scan did not read: the sketch is rolled back or suppressed, or the design has more sketches than one scan may read.",
+  "skip.unknown_dimension": "SolidCraft lists this dimension, but none of the design's sketches does, so Make Parametric cannot tell what it measures.",
   "skip.no_dimension": "This sketch has no driving dimension, so its sizes are not numbers that a parameter can set. Add a dimension and scan again.",
   "skip.no_numeric_input": "No numeric input: SolidCraft 0.67 defines this feature by references (features, planes, profiles), so there is no number to make a parameter of.",
   "error.too_many": "The design has more than {max} features; Make Parametric reads at most {max}."

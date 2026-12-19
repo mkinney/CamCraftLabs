@@ -1,100 +1,130 @@
-//! What the panel keeps between clicks, in the plugin's user storage: each group's tick and name
-//! and a signature of its inputs. A click re-reads the design and takes the kept ticks and names
-//! only when every group still has the same inputs with the same numbers; otherwise the scan is
-//! out of date. Only this small record is kept (SolidCraft gives a plugin 64 KiB of user
-//! storage), not the scan itself.
+//! What the panel keeps between clicks, in the plugin's user storage: one signature of all the
+//! groups, and the tick and name of each group that the user changed. A click re-reads the design
+//! and takes the kept ticks and names only when every group still has the same inputs with the same
+//! numbers and the same proposed name; otherwise the scan is out of date. The proposals are not
+//! kept, because a scan makes them again: SolidCraft gives a plugin 64 KiB of user storage, and a
+//! record of every group would be over it at about 800 groups.
 //! Provenance: our own code (CamCraftLabs#742).
 
-use crate::group::Group;
+use crate::group::{Group, Namer};
 use serde_json::{Value, json};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 /// The user-storage key of the record.
 pub const KEY: &str = "scan";
 
-/// One group's kept state.
+/// The kept state of a scan.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Kept {
-    pub id: String,
-    pub name: String,
-    pub ticked: bool,
+    /// [`list_sig`] of the groups.
     pub sig: String,
+    /// The groups whose name or tick is not the proposed one: (id, name, ticked).
+    pub changed: Vec<(String, String, bool)>,
 }
 
-/// A 64-bit FNV-1a hash of the group's kind and inputs, as hex: equal for the same inputs with
-/// the same expressions.
-pub fn sig(g: &Group) -> String {
+/// A 64-bit FNV-1a hash of `parts`, as hex.
+fn hash<'a>(parts: impl Iterator<Item = &'a str>) -> String {
     let mut h: u64 = 0xcbf2_9ce4_8422_2325;
-    let mut eat = |s: &str| {
-        for b in s.bytes().chain([0u8]) {
-            h ^= u64::from(b);
-            h = h.wrapping_mul(0x0100_0000_01b3);
-        }
-    };
-    eat(&g.class);
-    for m in &g.members {
-        eat(&m.param);
-        eat(&m.expression);
+    for b in parts.flat_map(|s| s.bytes().chain([0u8])) {
+        h ^= u64::from(b);
+        h = h.wrapping_mul(0x0100_0000_01b3);
     }
     format!("{h:016x}")
 }
 
+/// The group's kind and inputs: equal for the same inputs with the same expressions.
+fn parts(g: &Group) -> impl Iterator<Item = &str> {
+    let members = g
+        .members
+        .iter()
+        .flat_map(|m| [m.param.as_str(), m.expression.as_str()]);
+    std::iter::once(g.class.as_str()).chain(members)
+}
+
+/// The signature of one group.
+pub fn sig(g: &Group) -> String {
+    hash(parts(g))
+}
+
+/// The signature of a whole scan: each group's id, proposed name and inputs, in order.
+pub fn list_sig(groups: &[Group]) -> String {
+    hash(groups.iter().flat_map(|g| {
+        [g.id.as_str(), g.proposed.0.as_str()]
+            .into_iter()
+            .chain(parts(g))
+    }))
+}
+
 /// The record of `groups`.
 pub fn save(groups: &[Group]) -> Value {
-    json!({"groups": groups.iter().map(|g| json!({
-        "id": g.id, "name": g.name, "ticked": g.ticked, "sig": sig(g)
+    let changed = groups
+        .iter()
+        .filter(|g| g.name != g.proposed.0 || g.ticked != g.proposed.1);
+    json!({"sig": list_sig(groups), "changed": changed.map(|g| json!({
+        "id": g.id, "name": g.name, "ticked": g.ticked
     })).collect::<Vec<_>>()})
 }
 
-/// The kept groups of a record; none for a record of another shape.
-pub fn load(v: &Value) -> Option<Vec<Kept>> {
-    v.get("groups")?
-        .as_array()?
-        .iter()
-        .map(|g| {
-            let text = |k: &str| g.get(k).and_then(Value::as_str).map(String::from);
-            Some(Kept {
-                id: text("id")?,
-                name: text("name")?,
-                ticked: g.get("ticked")?.as_bool()?,
-                sig: text("sig")?,
-            })
-        })
-        .collect()
+/// The kept state of a record; none for a record of another shape.
+pub fn load(v: &Value) -> Option<Kept> {
+    let text = |v: &Value, k: &str| v.get(k).and_then(Value::as_str).map(String::from);
+    let changed = v.get("changed")?.as_array()?.iter().map(|g| {
+        Some((
+            text(g, "id")?,
+            text(g, "name")?,
+            g.get("ticked")?.as_bool()?,
+        ))
+    });
+    Some(Kept {
+        sig: text(v, "sig")?,
+        changed: changed.collect::<Option<_>>()?,
+    })
 }
 
-/// The groups left after an Apply (`after`) with the ticks and names that they had in `before`: a
-/// group whose inputs are the same is the same group. A name that is taken now stays as proposed.
+/// The groups left after an Apply (`after`) with the ticks that they had in `before` and the names
+/// that the user gave them there: a group whose inputs are the same is the same group. A given name
+/// that the design has now (`taken`) is dropped; another group proposed under a given name gets
+/// the next free one.
 pub fn carry(after: &mut [Group], before: &[Group], taken: &[String]) {
     let old: HashMap<String, &Group> = before.iter().map(|g| (sig(g), g)).collect();
-    for k in 0..after.len() {
-        let Some(was) = old.get(&sig(&after[k])) else {
-            continue;
-        };
-        after[k].ticked = was.ticked;
-        let free = !taken.contains(&was.name)
-            && !after
-                .iter()
-                .enumerate()
-                .any(|(j, g)| j != k && g.name == was.name);
-        if free {
-            after[k].name.clone_from(&was.name);
+    let mut names: HashSet<String> = taken.iter().cloned().collect();
+    let mut given: HashSet<String> = HashSet::new();
+    let mut proposed: Vec<&mut Group> = Vec::new();
+    for g in after {
+        let was = old.get(&sig(g));
+        if let Some(was) = was {
+            g.ticked = was.ticked;
+        }
+        match was {
+            Some(was) if was.name != was.proposed.0 && !taken.contains(&was.name) => {
+                g.name.clone_from(&was.name);
+                given.insert(g.name.clone());
+            }
+            _ => {
+                names.insert(g.name.clone());
+                proposed.push(g);
+            }
+        }
+    }
+    names.extend(given.iter().cloned());
+    let mut names = Namer::new(names);
+    for g in proposed {
+        if given.contains(&g.name) {
+            g.name = names.unique(&g.name);
         }
     }
 }
 
 /// `fresh` with the kept ticks and names, or `None` when the design no longer has the groups
 /// that were kept (the scan is out of date).
-pub fn merge(mut fresh: Vec<Group>, kept: &[Kept]) -> Option<Vec<Group>> {
-    if fresh.len() != kept.len() {
+pub fn merge(mut fresh: Vec<Group>, kept: &Kept) -> Option<Vec<Group>> {
+    if list_sig(&fresh) != kept.sig {
         return None;
     }
-    for (g, k) in fresh.iter_mut().zip(kept) {
-        if g.id != k.id || sig(g) != k.sig {
-            return None;
-        }
-        g.name.clone_from(&k.name);
-        g.ticked = k.ticked;
+    for (id, name, ticked) in &kept.changed {
+        let g = fresh.iter_mut().find(|g| &g.id == id)?;
+        g.name.clone_from(name);
+        g.ticked = *ticked;
     }
     Some(fresh)
 }

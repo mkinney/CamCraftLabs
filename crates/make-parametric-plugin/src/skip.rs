@@ -30,6 +30,8 @@ pub enum Reason {
     /// A dimension of a sketch that this scan did not read: SolidCraft does not evaluate it (it
     /// is rolled back or suppressed), or the design has more sketches than one scan may ask for.
     NotRead,
+    /// A dimension that no sketch lists, though this scan read every sketch.
+    UnknownDimension,
     /// A sketch with no driving dimension: it can have numbers, once someone adds one.
     NoDimension,
     /// The feature has no numeric input that an expression sets.
@@ -47,6 +49,7 @@ impl Reason {
             Reason::Zero => "zero",
             Reason::Failing => "failing",
             Reason::NotRead => "not_read",
+            Reason::UnknownDimension => "unknown_dimension",
             Reason::NoDimension => "no_dimension",
             Reason::NoNumericInput => "no_numeric_input",
         }
@@ -62,6 +65,7 @@ impl Reason {
             Reason::Zero => "skip.zero",
             Reason::Failing => "skip.failing",
             Reason::NotRead => "skip.not_read",
+            Reason::UnknownDimension => "skip.unknown_dimension",
             Reason::NoDimension => "skip.no_dimension",
             Reason::NoNumericInput => "skip.no_numeric_input",
         }
@@ -147,7 +151,13 @@ pub fn skipped(
         let reason = match reason_of(r) {
             Some(reason) => reason,
             None if failing.contains(owner.as_str()) => Reason::Failing,
-            None if text("source") == "sketch" && dim.is_none() => Reason::NotRead,
+            None if text("source") == "sketch" && dim.is_none() => {
+                if unread.is_empty() {
+                    Reason::UnknownDimension
+                } else {
+                    Reason::NotRead
+                }
+            }
             None => continue,
         };
         let field = match dim {

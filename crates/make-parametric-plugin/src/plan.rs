@@ -1,13 +1,17 @@
 //! What Apply and Rename do, as plain data: which groups become parameters under which names,
-//! the `parameters.add` calls and the one `parameters.change` that sets every input of those
-//! groups to its parameter, and the checks that refuse a bad or taken name first.
+//! the `parameters.add` calls and the `parameters.change` calls that set every input of those
+//! groups to its parameter (one call, or one per 500 inputs), and the checks that refuse a bad or taken name first.
 //! Provenance: our own code against SolidCraft 0.67.0's `parameters.add` (name, expression,
 //! unit?) and `parameters.change` (`changes`: existing parameters set together and rebuilt once,
-//! all or nothing), crates/engine/src/cmd/parameters.rs (Apache-2.0).
+//! all or nothing, at most 500 of them), crates/engine/src/cmd/parameters.rs and
+//! crates/doc/src/params.rs (Apache-2.0).
 
 use crate::group::Group;
 use crate::names;
 use serde_json::{Map, Value, json};
+
+/// The most parameters that SolidCraft 0.67.0 sets in one `parameters.change`.
+pub const MAX_CHANGES: usize = 500;
 
 /// Why a request is refused.
 #[derive(Debug, Clone, PartialEq)]
@@ -46,8 +50,10 @@ impl Refusal {
 pub struct Plan {
     /// The `parameters.add` parameters, one per new parameter.
     pub adds: Vec<Value>,
-    /// The `parameters.change` parameters: `{"changes": {input parameter: new name}}`.
-    pub change: Value,
+    /// The parameters of each `parameters.change`: `{"changes": {input parameter: new name}}`,
+    /// at most [`MAX_CHANGES`] inputs in one. Each input gets the value that it has, so the
+    /// part is the same between two calls.
+    pub changes: Vec<Value>,
     /// Each new parameter's name and how many inputs follow it.
     pub made: Vec<(String, usize)>,
 }
@@ -145,7 +151,7 @@ pub fn plan(
         return Err(Refusal::NoneTicked);
     }
     let mut adds = Vec::new();
-    let mut changes = Map::new();
+    let mut changes: Vec<(String, Value)> = Vec::new();
     let mut made = Vec::new();
     for (k, (id, name)) in chosen.iter().enumerate() {
         let g = groups
@@ -165,13 +171,16 @@ pub fn plan(
         }
         adds.push(add);
         for m in &g.members {
-            changes.insert(m.param.clone(), json!(name));
+            changes.push((m.param.clone(), json!(name)));
         }
         made.push((name.clone(), g.members.len()));
     }
     Ok(Plan {
         adds,
-        change: json!({ "changes": changes }),
+        changes: changes
+            .chunks(MAX_CHANGES)
+            .map(|c| json!({ "changes": c.iter().cloned().collect::<Map<_, _>>() }))
+            .collect(),
         made,
     })
 }
