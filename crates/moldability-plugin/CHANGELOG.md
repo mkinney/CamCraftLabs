@@ -8,6 +8,7 @@ publishes as the release notes.
 
 - A picked snap-fit arm is checked where it joins its wall too (MOLD-SNAP-ROOT): an arm thicker than 2/3 of the wall it stands on is costly, from 1/2 to 2/3 a note says that a sink may show, and an inside corner at its root that is sharp or under 0.38 mm gets a note. Use the **Snap-fit arms** field as before (CamCraftLabs#615).
 - New check, MOLD-RIB-TIP: draft makes a rib thinner towards its edge. A rib that thins to less than the material's least wall is reported as costly, for example a rib 1.2 mm at its base, 15 mm high with 1.5 degrees per side, which ends at 0.41 mm. A rib taller than 3 x its base thickness is a note: consider two shorter ribs (CamCraftLabs#643).
+- The sources of the draft, wall, rib, boss, gusset and corner numbers were read again. No limit changed. A finding on the wall variation of a crystalline plastic now cites the page of its 12.5 % limit, gusset findings no longer say "page not yet checked", and draft, rib and boss findings cite more sources (CamCraftLabs#588).
 
 ## [0.3.0] - 2026-12-19
 
