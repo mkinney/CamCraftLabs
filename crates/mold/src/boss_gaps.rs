@@ -39,8 +39,10 @@ fn overlap(a: (f64, f64), b: (f64, f64)) -> f64 {
     (a.1.min(b.1) - a.0.max(b.0)).max(0.0)
 }
 
-fn range(b: &Boss) -> (f64, f64) {
-    let c = dot(b.at, b.axis);
+/// The height range of a boss along the unit direction `d`, parallel to its axis. Two bosses
+/// are compared along one direction: their axes may point opposite ways.
+fn range(b: &Boss, d: V) -> (f64, f64) {
+    let c = dot(b.at, d);
     (c - b.height / 2.0, c + b.height / 2.0)
 }
 
@@ -57,7 +59,7 @@ fn wall_gap(b: &Boss, f: &Face) -> Option<f64> {
     if dist <= 0.0 || f.vertices.is_empty() {
         return None;
     }
-    let (r0, r1) = range(b);
+    let (r0, r1) = range(b, b.axis);
     let rises = overlap(extent(f.vertices.iter(), b.axis), (r0, r1));
     if rises < OVERLAP * b.height {
         return None;
@@ -161,7 +163,7 @@ pub fn check(
             if len(cross(a.axis, c.axis)) > 1e-4 {
                 continue;
             }
-            if overlap(range(a), range(c)) < OVERLAP * a.height.min(c.height) {
+            if overlap(range(a, a.axis), range(c, a.axis)) < OVERLAP * a.height.min(c.height) {
                 continue;
             }
             let d = sub(c.at, a.at);

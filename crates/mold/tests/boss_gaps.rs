@@ -94,6 +94,20 @@ fn two_bosses_3_mm_apart_are_costly_against_a_limit_of_4_mm() {
 }
 
 #[test]
+fn a_reversed_boss_axis_does_not_hide_the_pair() {
+    // the same geometry: a cylinder's axis may point either way
+    let path = data("test-parts/boss_pair_near.brep.json");
+    let text = std::fs::read_to_string(path).expect("read");
+    let brep: machinability::brep::Brep = serde_json::from_str(&text).expect("brep");
+    let mut bosses = mold::bosses::find(&brep);
+    assert_eq!(bosses.len(), 2);
+    bosses[1].axis = bosses[1].axis.map(|v| -v);
+    let rules = mold::rules::rules().expect("rules");
+    let hits = mold::boss_gaps::check(&rules, &brep, &bosses, 2.0).expect("check");
+    assert_eq!(hits.len(), 1);
+}
+
+#[test]
 fn two_bosses_5_mm_apart_pass() {
     let c = check("boss_pair_far");
     assert!(gaps(&c).is_empty(), "{}", listing(&c));
