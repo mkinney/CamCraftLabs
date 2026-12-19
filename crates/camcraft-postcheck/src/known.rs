@@ -2,9 +2,9 @@
 //! outside this checker may have changed, and one it knows; and how such a line changes the state.
 //! Our own design (CamCraftLabs#663); the modal groups are those of RS-274/NGC (NIST IR 6556).
 
-use camcraft_nclint::token::Block;
+use camcraft_nclint::token::{Block, Code};
 
-use crate::state::{AXES, CycleWords, Plane, State, g, has_axis, is_cycle, value};
+use crate::state::{AXES, CycleWords, Effects, Plane, State, g, has_axis, is_cycle, value};
 
 /// One modal value.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
@@ -69,6 +69,20 @@ impl State {
         self.comp = false;
         self.feed_switched = false;
         self.length_pending = false;
+        self.forget_moves();
+    }
+
+    /// After a block whose words may belong to a G code that the walk does not know: that code
+    /// may have moved every axis, and may be the motion mode now, unless the block names one.
+    pub(crate) fn forget_motion(&mut self, fx: &Effects) {
+        self.forget_moves();
+        if fx.motion_code.is_none() {
+            self.motion = Mode::Unknown;
+        }
+    }
+
+    /// Forgets the position and the cycle words.
+    fn forget_moves(&mut self) {
         self.pos = [None; 3];
         self.cycle = CycleWords {
             depth: Mode::Unknown,
@@ -138,6 +152,10 @@ impl State {
         if let Some(mc) = fx.motion_code {
             self.start_motion(mc);
         }
+        if fx.unread.is_some() && has_geometry(b) {
+            self.forget_motion(&fx);
+            return;
+        }
         if b.has_code(g(280)) || b.has_code(g(300)) || is_probe(b) {
             self.pos = [None; 3];
             return;
@@ -194,6 +212,25 @@ impl State {
             ..self.clone()
         }
     }
+}
+
+/// The block has a word that a move can use: an axis, an arc centre or a radius.
+pub(crate) fn has_geometry(b: &Block) -> bool {
+    has_axis(b) || ['I', 'J', 'K', 'R'].iter().any(|l| b.has(*l))
+}
+
+/// The G codes, other than motion codes, that leave the axis words of their block to the active
+/// motion mode: modes (feed, plane, units, compensation, work offset, path, distance, spindle,
+/// cycle return), dwell, exact stop, and the codes that switch a function off (G15, G50, G67,
+/// G69, G92.1 to G92.3). Any other code may use the words itself: the walk does not guess.
+#[rustfmt::skip]
+pub(crate) fn reads_axes_in_active_mode(c: Code) -> bool {
+    matches!(
+        c.1,
+        40 | 90 | 150 | 170 | 180 | 190 | 200 | 210 | 400 | 410 | 411 | 420 | 421 | 430 | 434
+            | 440 | 490 | 500 | 530 | 540..=593 | 610 | 611 | 640 | 670 | 690 | 900 | 901 | 910
+            | 911 | 921..=923 | 930 | 940 | 950 | 960 | 970 | 980 | 990
+    )
 }
 
 /// The block calls a subprogram or a macro (M97, M98, G65, G66); its words are arguments.

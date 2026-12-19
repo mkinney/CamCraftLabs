@@ -7,10 +7,10 @@ use camcraft_nclint::token::{Block, Code, parse_code};
 use crate::Error;
 use crate::binding::{Binding, Rule, Severity};
 use crate::flow::Jumps;
-use crate::known::{Mode, is_call};
+use crate::known::{Mode, has_geometry, is_call};
 use crate::limits::Limits;
 use crate::report::{Category, Cite, Coverage, Finding, Report};
-use crate::state::{AXES, Effects, State, g, has_axis, is_cycle};
+use crate::state::{AXES, Effects, State, g, has_axis, is_cycle, is_sync};
 
 /// The running check of one program.
 pub(crate) struct Ctx<'a> {
@@ -200,6 +200,13 @@ impl<'a> Ctx<'a> {
         if fx.dwell && self.binding.dwell_takes_x.is_some() {
             return;
         }
+        if let Some(c) = fx.unread.filter(|_| has_geometry(b)) {
+            let code = fmt_num(c.1);
+            let why = format!("G{code} with axis or arc words: this checker does not follow it");
+            self.report.skip(b.line, why);
+            self.state.forget_motion(fx);
+            return;
+        }
         if fx.machine {
             self.first_motion(b.line, true);
             if self.state.motion == Mode::Set(g(10)) && has_axis(b) {
@@ -290,7 +297,11 @@ impl<'a> Ctx<'a> {
             self.state.pos = [None; 3];
             return;
         }
-        if feed_move {
+        if is_sync(mode) {
+            // The lead and the spindle give the feed: no F is needed.
+            self.report.checked.feed_moves += 1;
+        }
+        if feed_move || is_sync(mode) {
             self.spindle(b, mode);
             self.length_after_change(b.line);
         }
@@ -308,6 +319,10 @@ impl<'a> Ctx<'a> {
             crate::travel::feed_max(self, b.line, mode);
         }
         self.state.pos = target;
+        if mode == g(331) {
+            // A rigid tap reverses out of the hole: it does not stay at its end point.
+            self.forget_axes(b);
+        }
     }
 
     /// The position of each axis named in the block is unknown after it.

@@ -98,7 +98,7 @@ pub struct Skipped {
 /// How much of the program the checks saw, so that a clean report shows what it covered.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize)]
 pub struct Checked {
-    /// Feed moves (G1, G2, G3, cycle blocks, probe moves).
+    /// Feed moves (G1, G2, G3, G33, G33.1, cycle blocks, probe moves).
     pub feed_moves: usize,
     pub arcs: usize,
     /// Centre-format arcs whose start and end radius were compared.

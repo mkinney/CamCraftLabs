@@ -124,7 +124,7 @@ pub enum Rule {
     ToolChangeUnderComp { severity: Severity, fact: FactRef },
     /// After M6, the tool length offset is set (G43) before the first feed move.
     LengthAfterChange { severity: Severity, fact: FactRef },
-    /// These cycles need the spindle turning.
+    /// These cycles and spindle-synchronized moves need the spindle turning.
     SpindleForCycle {
         codes: Vec<String>,
         severity: Severity,
@@ -251,6 +251,10 @@ pub struct Binding {
     /// Without one, the depth and R of a cycle in G18 or G19 are not checked.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cycle_follows_plane: Option<FactRef>,
+    /// The fact that the axis words of G43.1 are offset values, not a move. Without one, a G43.1
+    /// block with axis words is listed as not checked.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub length_offset_takes_axes: Option<FactRef>,
     /// Cycle words kept when the cycle code changes. Every other word belongs to its own cycle.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub cycle_words_kept: Vec<KeptWords>,
@@ -272,6 +276,7 @@ impl Binding {
             .iter()
             .chain(&self.dwell_takes_x)
             .chain(&self.cycle_follows_plane)
+            .chain(&self.length_offset_takes_axes)
             .chain(self.cycle_words_kept.iter().map(|k| &k.fact))
     }
 

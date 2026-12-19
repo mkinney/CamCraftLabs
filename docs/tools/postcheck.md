@@ -44,7 +44,7 @@ for f in &report.findings { println!("{}: {} ({})", f.line, f.message, f.cite); 
 | canned cycles | required Z/R/Q kept through a cycle run, Q > 0, R not below Z, an axis word, no cycle under cutter comp or in G93, axis words after G80 | yes | yes | Z required | Q present and not zero |
 | state before motion | units, plane, distance mode, work offset set before the first move | warning, all four | work offset (#5220 picks it) | units (Setting 9 picks it) | plane, distance mode (P3402 picks them) |
 | tool change | M6 with no T, M6 under comp, G43 after M6 before the first cut | G43 after M6 (warning) | T before M6, no comp | not covered | not covered |
-| spindle at cuts | G86 needs the spindle; feed move in G96 with the spindle stopped | yes | yes | not covered | not covered |
+| spindle at cuts | G86 needs the spindle; G33 and G33.1 need the spindle; feed move in G96 with the spindle stopped | yes (G33, G33.1: own rule only) | yes | not covered | not covered |
 | arcs | centre format start and end radius, radius format end point, size given, R with I/J/K, centre words of the plane | radius (warning, 24R manual), end point | radius, end point, size | end point, R with I/J/K, plane words | size given |
 | feed | a feed move with F unset or zero, F on each block in G93, a new F after G93/G94 | yes | yes | F set, G93 | F set and not zero |
 | soft limits | end points, arc extremes, hole depth and R plane against the travel; spindle and feed maximum | with `--limits` | with `--limits` | with `--limits` | with `--limits` |
@@ -59,7 +59,11 @@ it), the position after a tool change, a change of work offset, G28, G30, G53 or
 (unknown until the next absolute move), and canned cycles in incremental mode. In G18 and G19 the
 depth and R of a canned cycle are checked on the drilling axis of the plane (Y, X) for PathPilot and
 LinuxCNC. For Haas (no fact) and FANUC (parameter 5101#0 picks the axis) they are listed as not
-checked; the travel of the axis words still is. With `--limits`, a
+checked; the travel of the axis words still is. A block with axis or arc words and a G code that
+the checker does not know (for example G5, G12, G68, G74, G76) is listed as not checked, and the
+position and the motion mode are unknown after it: it is never read as a move of the mode before
+it. G43.1 with axis words is an offset on LinuxCNC; on the other controls (no fact) it is listed.
+After a rigid tap (G33.1) the position of its axes is unknown. With `--limits`, a
 program that sets no G20 or G21 is listed as not checked against the travel.
 
 Each report also says what it checked (feed moves, arcs, radius pairs compared, cycle blocks,
@@ -73,7 +77,8 @@ object, document and page it cites, and the numbers it uses (the arc tolerance).
 modal-group code against an `in_modal_group` fact of that group. A wrong page fails the test.
 A binding also cites what the control does between the rules: whether M6 stops the spindle, which
 cycle words stay when the cycle code changes, whether a cycle drills along the axis perpendicular
-to the active plane, and whether the X of a G4 block is a time.
+to the active plane, whether the X of a G4 block is a time, and whether the axis words of G43.1
+are offset values.
 
 ## rs274 cross-check
 

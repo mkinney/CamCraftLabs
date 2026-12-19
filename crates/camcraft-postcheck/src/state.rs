@@ -5,7 +5,7 @@
 use camcraft_nclint::token::{Block, Code};
 
 use crate::binding::Binding;
-use crate::known::{Mode, Spindle};
+use crate::known::{Mode, Spindle, reads_axes_in_active_mode};
 
 /// Program units.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -59,9 +59,16 @@ pub fn is_cycle(c: Code) -> bool {
     c == g(730) || drill
 }
 
-/// Whether `c` sets the motion mode (group 1 of RS-274/NGC).
+/// Whether `c` sets a motion mode that the walk follows (group 1 of RS-274/NGC). G74 and G76 are
+/// not here: they are other cycles on each control, and the walk does not follow them.
 pub fn is_motion(c: Code) -> bool {
-    c.0 == 'G' && (matches!(c.1, 0 | 10 | 20 | 30 | 800 | 382..=385 | 740 | 760) || is_cycle(c))
+    let plain = c.0 == 'G' && matches!(c.1, 0 | 10 | 20 | 30 | 800 | 382..=385);
+    plain || is_sync(c) || is_cycle(c)
+}
+
+/// Whether `c` is a spindle-synchronized move: G33 (thread) or G33.1 (rigid tap).
+pub fn is_sync(c: Code) -> bool {
+    c == g(330) || c == g(331)
 }
 
 /// Codes whose axis words are not a move of the active motion mode.
@@ -116,6 +123,8 @@ pub struct State {
     pub(crate) cycle_keeps: [bool; 4],
     /// The control has a fact that the drilling axis is perpendicular to the active plane.
     pub(crate) cycle_follows_plane: bool,
+    /// The control has a fact that the axis words of G43.1 are offset values.
+    pub(crate) length_takes_axes: bool,
 }
 
 /// What a block does besides the motion of the active mode.
@@ -123,8 +132,11 @@ pub struct State {
 pub struct Effects {
     /// The block has M6.
     pub tool_change: bool,
-    /// The block has a code that uses its axis words itself (G10, G28, G30, G52, G92).
+    /// The block has a code that uses its axis words itself (G10, G28, G30, G52, G92, and G43.1
+    /// where a fact says so).
     pub axis_user: Option<Code>,
+    /// A G code that the walk does not know: the axis words of the block may belong to it.
+    pub unread: Option<Code>,
     /// The block moves in machine coordinates (G53).
     pub machine: bool,
     /// The block has a motion code.
@@ -157,6 +169,7 @@ impl State {
             arc_absolute: Mode::Set(binding.arc_centre_absolute_at_start),
             change_stops_spindle: binding.tool_change_stops_spindle.is_some(),
             cycle_follows_plane: binding.cycle_follows_plane.is_some(),
+            length_takes_axes: binding.length_offset_takes_axes.is_some(),
             cycle_keeps: CYCLE_WORDS.map(|l| kept.iter().any(|k| k.words.contains(l))),
             ..Self::default()
         }
@@ -253,6 +266,15 @@ impl State {
                 430 | 431 | 434 => {
                     self.length_pending = false;
                     self.pos[2] = None;
+                    if c.1 == 431 {
+                        // With a motion code the control refuses the block: it is not read as
+                        // either, and is listed.
+                        if self.length_takes_axes && !codes.iter().any(|c| is_motion(*c)) {
+                            fx.axis_user = Some(c);
+                        } else {
+                            fx.unread = Some(c);
+                        }
+                    }
                 }
                 490 => self.pos[2] = None,
                 540..=593 => {
@@ -272,6 +294,7 @@ impl State {
                 310 => fx.skip = true,
                 _ if uses_axis_words(c) => fx.axis_user = Some(c),
                 _ if is_motion(c) => fx.motion_code = Some(c),
+                _ if !reads_axes_in_active_mode(c) => fx.unread = Some(c),
                 _ => {}
             }
         }
@@ -331,7 +354,8 @@ mod tests {
         assert!(is_cycle(g(830)) && is_cycle(g(730)) && is_cycle(g(890)));
         assert!(!is_cycle(g(800)) && !is_cycle(g(835)) && !is_cycle(('M', 830)));
         assert!(is_motion(g(0)) && is_motion(g(383)) && is_motion(g(810)));
-        assert!(!is_motion(g(170)));
+        assert!(is_motion(g(330)) && is_motion(g(331)) && !is_motion(g(170)));
+        assert!(!is_motion(g(740)) && !is_motion(g(760)));
     }
 
     #[test]

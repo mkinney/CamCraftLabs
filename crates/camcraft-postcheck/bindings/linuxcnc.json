@@ -5,6 +5,8 @@
     {"subject": "M6", "qualifier": "", "predicate": "note", "object": "stops spindle unless TOOL_CHANGE_WITH_SPINDLE_ON is set", "source": "LinuxCNC Documentation (PDF)", "page": 606},
   "cycle_follows_plane":
     {"subject": "canned-cycle R", "qualifier": "", "predicate": "word_meaning", "object": "retract position along axis perpendicular to active plane", "source": "LinuxCNC Documentation (PDF)", "page": 962},
+  "length_offset_takes_axes":
+    {"subject": "G43.1", "qualifier": "", "predicate": "requires_word", "object": "axis words", "source": "LinuxCNC Documentation (PDF)", "page": 952},
   "rules": [
     {"check": "modal-group", "group": "G3 (distance mode)", "codes": ["G90", "G91"], "severity": "error",
      "fact": {"subject": "G", "qualifier": "", "predicate": "same_block", "object": "unlimited count, maximum one per modal group", "source": "LinuxCNC Documentation (PDF)", "page": 920}},
@@ -54,6 +56,10 @@
 
     {"check": "spindle-for-cycle", "codes": ["G86"], "severity": "error",
      "fact": {"subject": "G86", "qualifier": "", "predicate": "alarm_if", "object": "spindle is not turning before cycle execution", "source": "LinuxCNC Documentation (PDF)", "page": 973}},
+    {"check": "spindle-for-cycle", "codes": ["G33"], "severity": "error",
+     "fact": {"subject": "G33", "qualifier": "", "predicate": "alarm_if", "object": "spindle is not turning", "source": "LinuxCNC Documentation (PDF)", "page": 947}},
+    {"check": "spindle-for-cycle", "codes": ["G33.1"], "severity": "error",
+     "fact": {"subject": "G33.1", "qualifier": "", "predicate": "alarm_if", "object": "spindle is not turning", "source": "LinuxCNC Documentation (PDF)", "page": 948}},
     {"check": "spindle-in-css", "severity": "error",
      "fact": {"subject": "G96", "qualifier": "", "predicate": "alarm_if", "object": "feed move commanded while spindle is not turning", "source": "LinuxCNC Documentation (PDF)", "page": 976}},
 
