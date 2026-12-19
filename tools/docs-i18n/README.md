@@ -1,5 +1,5 @@
 <!-- provenance: user guide of the docs translation pipeline (CamCraftLabs#768); our own text. -->
-# docs-i18n: translate CamCraft's Markdown docs
+# docs-i18n: translate CamCraft's (and SolidCraft's) Markdown docs
 
 Splits English Markdown pages into segments, keeps a translation memory, checks each translation against the English
 text and the shop-term glossary (`data/glossary`), and writes the translated pages. Python 3 standard library and git.
@@ -59,6 +59,18 @@ A term is enforced when the glossary has a `high` or `medium` word for it (nativ
 catalogue of the two projects). One of these words, or an inflection, must be in the translation. The translator can
 name a term in `other_sense` when the English word means something else there; the report counts these apart. The check
 compares words, not senses, so read both lists.
+
+## Projects and pages
+
+`--project camcraft` (default) or `--project solidcraft` ([projects.py](projects.py)) sets three things:
+
+| | camcraft | solidcraft |
+|---|---|---|
+| app labels | `assets/i18n/<lang>.toml` | `assets/locales/<lang>.json` by message id through `en.json`; an id that the catalogue lacks borrows a translated id with the same English text, as SolidCraft does |
+| notice | under the first heading | first on the page, with a link to the English page on docs.solidcraft.io |
+| glossary rows | all | without CamCraft's catalogue rows (`*-camcraft.tsv`) |
+
+`--page guide/a.md` (repeatable) takes only these pages below `--path`; a page that is not there is an error.
 
 ## Layouts
 

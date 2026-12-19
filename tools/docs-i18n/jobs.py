@@ -21,9 +21,9 @@ from protect import has_words, hide, restore, token_errors
 RULES = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'rules.md')
 
 
-def walk(pages: dict[str, str]):
+def walk(pages: dict[str, str], notice: str = NOTICE):
     """(page path, heading above, Seg) for each segment of each page; the notice comes first."""
-    yield next(iter(pages)), '', segment.Seg('paragraph', NOTICE)
+    yield next(iter(pages)), '', segment.Seg('paragraph', notice)
     for path, text in pages.items():
         heading = ''
         for s in segment.segments(text):
@@ -32,10 +32,10 @@ def walk(pages: dict[str, str]):
             yield path, heading, s
 
 
-def pending(pages: dict[str, str], memory: Memory, ui: dict[str, str]) -> list[dict]:
+def pending(pages: dict[str, str], memory: Memory, ui: dict[str, str], notice: str = NOTICE) -> list[dict]:
     """The segments with words and no record, each once."""
     out, seen = [], set()
-    for path, heading, s in walk(pages):
+    for path, heading, s in walk(pages, notice):
         h = key(s.text)
         if h in seen or h in memory.records:
             continue
@@ -110,10 +110,10 @@ def read_answer(path: str) -> list[dict]:
 
 
 def take(folder: str, lang: str, pages: dict[str, str], ui: dict[str, str], memory: Memory, glossary: Glossary,
-         model: str, date: str, store: bool) -> tuple[int, list[str], list[str]]:
+         model: str, date: str, store: bool, notice: str = NOTICE) -> tuple[int, list[str], list[str]]:
     """Reads every answer of a language: (accepted, refusals, glossary violations); `store` puts them in the memory."""
-    todo = {s['id']: s for s in pending(pages, memory, ui)}
-    sources = {key(s.text): s.text for _, _, s in walk(pages)}
+    todo = {s['id']: s for s in pending(pages, memory, ui, notice)}
+    sources = {key(s.text): s.text for _, _, s in walk(pages, notice)}
     target = os.path.join(folder, lang)
     good, refused, wrong, seen = 0, [], [], set()
     for name in sorted(os.listdir(target)):
@@ -139,5 +139,5 @@ def take(folder: str, lang: str, pages: dict[str, str], ui: dict[str, str], memo
         refused.append('%d segments have no answer yet: %s%s' % (len(missing), ' '.join(missing[:5]),
                                                                 ' ...' if len(missing) > 5 else ''))
     if store:
-        memory.save([key(s.text) for _, _, s in walk(pages)])
+        memory.save([key(s.text) for _, _, s in walk(pages, notice)])
     return good, refused, wrong

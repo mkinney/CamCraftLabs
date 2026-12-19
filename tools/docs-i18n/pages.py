@@ -1,5 +1,5 @@
-# Provenance: reads the English pages and the app's label catalogue from a CamCraft checkout with git only; our own code (CamCraftLabs#768).
-"""Nothing is written to the CamCraft checkout, and its working files are not read: only the named commit counts."""
+# Provenance: reads the English pages and the app's label catalogue from a CamCraft or SolidCraft checkout with git only; our own code (CamCraftLabs#768).
+"""Nothing is written to the checkout, and its working files are not read: only the named commit counts."""
 
 from __future__ import annotations
 
@@ -7,17 +7,19 @@ import os
 import subprocess
 
 from glossary import _tools
+from projects import CAMCRAFT, SOLIDCRAFT_LOCALE, Project, solidcraft_labels
 
 CATALOGUE = 'assets/i18n/%s.toml'
 # The keys of the one complete catalogue are the app's English labels (its format: CamCraft assets/i18n/README.md)
 LABELS = CATALOGUE % 'zh-CN'
-NOTICE = ('This page is a machine translation. No native speaker has checked it yet. If it differs from the English '
-          'page, the English page is right.')
+SOLIDCRAFT_LOCALES = 'assets/locales/%s.json'
+NOTICE = CAMCRAFT.notice
 
 
 class Source:
-    def __init__(self, repo: str, ref: str, path: str):
-        self.repo, self.path = repo, path.strip('/')
+    def __init__(self, repo: str, ref: str, path: str, project: Project = CAMCRAFT, only: list[str] | None = None):
+        """`only`: the pages below `path` to take, in this order (all when empty)."""
+        self.repo, self.path, self.project, self.only = repo, path.strip('/'), project, only or []
         self.commit = self._git('rev-parse', '--verify', ref + '^{commit}').strip()
 
     def _git(self, *args: str) -> str:
@@ -33,14 +35,26 @@ class Source:
                for n in names if n.endswith('.md')}
         if not out:
             raise ValueError('no Markdown page under %s at %s' % (self.path, self.commit[:10]))
+        if self.only:
+            lost = [p for p in self.only if p not in out]
+            if lost:
+                raise ValueError('no page %s under %s at %s' % (', '.join(lost), self.path, self.commit[:10]))
+            out = {p: out[p] for p in self.only}
         return out
 
+    def _has(self, name: str) -> bool:
+        return bool(self._git('ls-tree', '--name-only', self.commit, name).strip())
+
     def ui(self, lang: str) -> dict[str, str]:
-        """English label -> the label that the app shows: translated when CamCraft has a catalogue of the language."""
+        """English label -> the label that the app shows: translated when the app has a catalogue of the language."""
+        if self.project.name == 'solidcraft':
+            name = SOLIDCRAFT_LOCALES % SOLIDCRAFT_LOCALE.get(lang, lang)
+            native = self._git('show', '%s:%s' % (self.commit, name)) if self._has(name) else None
+            return solidcraft_labels(self._git('show', '%s:%s' % (self.commit, SOLIDCRAFT_LOCALES % 'en')), native)
         _, ct = _tools()
         shown = {k: k for k, _ in ct.catalog_keys(self._git('show', '%s:%s' % (self.commit, LABELS)))}
         name = CATALOGUE % lang
-        if self._git('ls-tree', '--name-only', self.commit, name).strip():
+        if self._has(name):
             shown.update(ct.catalog_keys(self._git('show', '%s:%s' % (self.commit, name))))
         return shown
 

@@ -14,8 +14,12 @@ import checks
 import segment
 from glossary import Glossary
 from memory import Memory
-from pages import NOTICE
+from projects import CAMCRAFT, Project
 from protect import has_words, hide
+
+
+def _records(text: str, memory: Memory) -> list[dict]:
+    return [r for r in map(memory.get, (s.text for s in segment.segments(text))) if r]
 
 
 def target_path(path: str, lang: str, layout: str) -> str:
@@ -48,7 +52,8 @@ def reference_errors(text: str, built: str, memory: Memory, ui: dict[str, str]) 
     return errors
 
 
-def translate_page(text: str, memory: Memory, ui: dict[str, str], layout: str, linked: set[str]) -> tuple[str, dict]:
+def translate_page(text: str, memory: Memory, ui: dict[str, str], layout: str, linked: set[str],
+                   path: str = '', project: Project = CAMCRAFT) -> tuple[str, dict]:
     """(translated page, counts). A segment with no record stays English and is counted as missing."""
     count = {'segments': 0, 'missing': 0, 'reviewed': 0}
     names = section_names(text, memory, ui)
@@ -81,24 +86,29 @@ def translate_page(text: str, memory: Memory, ui: dict[str, str], layout: str, l
         out.append(done)
     page = ''.join(out)
     if count['reviewed'] < count['segments']:
-        page = _with_notice(page, memory)
+        page = _with_notice(page, memory, project, path)
     return page, count
 
 
-def _with_notice(page: str, memory: Memory) -> str:
-    """The notice as a quote: after the front matter, else after the first heading."""
-    r = memory.get(NOTICE)
-    quote = '> ' + (r['text'] if r else NOTICE) + '\n\n'
+def _quote(memory: Memory, project: Project, path: str) -> str:
+    r = memory.get(project.notice)
+    return '> ' + project.notice_for(r['text'] if r else project.notice, path) + '\n\n'
+
+
+def _with_notice(page: str, memory: Memory, project: Project, path: str) -> str:
+    """The notice as a quote: first on the page, or after the front matter, else after the first heading."""
+    quote = _quote(memory, project, path)
+    if project.notice_first:
+        return quote + page
     front = re.match(r'\+\+\+\n.*?\n\+\+\+\n\n?', page, re.DOTALL)
     first = front or re.match(r'#[^\n]*\n\n?', page)
     at = first.end() if first else 0
     return page[:at] + quote + page[at:]
 
 
-def without_additions(page: str, memory: Memory) -> str:
+def without_additions(page: str, memory: Memory, project: Project = CAMCRAFT, path: str = '') -> str:
     """The page as it was before the notice and the heading ids were added."""
-    r = memory.get(NOTICE)
-    page = page.replace('> ' + (r['text'] if r else NOTICE) + '\n\n', '', 1)
+    page = page.replace(_quote(memory, project, path), '', 1)
     return re.sub(r'(?m)^(#{1,6} .*) \{#[^}\n]*\}$', r'\1', re.sub(r'<a id="[^"]*"></a>\n\n', '', page))
 
 
@@ -125,7 +135,7 @@ def glossary_report(pages: dict[str, str], memory: Memory, ui: dict[str, str], g
 
 
 def check_pages(pages: dict[str, str], folder: str, lang: str, layout: str, memory: Memory,
-                ui: dict[str, str]) -> list[str]:
+                ui: dict[str, str], project: Project = CAMCRAFT) -> list[str]:
     """Reads the built files again and compares each with its English page."""
     errors = []
     for path, text in pages.items():
@@ -136,7 +146,9 @@ def check_pages(pages: dict[str, str], folder: str, lang: str, layout: str, memo
         except FileNotFoundError:
             errors.append('%s: the page is not there' % name)
             continue
-        found = checks.page_errors(text, without_additions(built, memory)) + checks.anchor_errors(built)
+        found = checks.page_errors(text, without_additions(built, memory, project, path)) + checks.anchor_errors(built)
+        if _quote(memory, project, path) not in built and any(r['reviewed'] != 'yes' for r in _records(text, memory)):
+            found.append('the machine translation notice is missing')
         found += reference_errors(text, built, memory, ui)
         errors += ['%s: %s' % (name, e) for e in found]
     return errors
