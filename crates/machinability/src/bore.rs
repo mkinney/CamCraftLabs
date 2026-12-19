@@ -1,5 +1,5 @@
-//! Bored-hole reach and axial chip room; provenance: Bralla 2nd ed., pp. 4.47, 4.52-4.53,
-//! as given in CamCraftLabs#638 (pages not re-read); our own geometry and severity choices.
+//! Bored-hole reach and axial chip room; provenance: Bralla, Design for Manufacturability Handbook,
+//! 2nd ed., pp. 4.47, 4.52-4.53 (read in CamCraftLabs#589); our own geometry and severity choices.
 
 use crate::brep::Brep;
 use crate::cyl::CylGroup;

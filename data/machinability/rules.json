@@ -6,8 +6,8 @@
     "MACH-SLOT-DEPTH": { "severity": "costly",
       "title": "Full-width slot too deep for the material",
       "why": "Full-width engagement makes a deep slot difficult to mill without chatter or tool deflection. This is a design screening limit, not a cutting recipe.",
-      "source": "Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), milling rule 13, cited by CamCraftLabs#639",
-      "source_checked": false, "pages": ["4.69"],
+      "source": "Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.6 milling, recommendation 13: an end-milled slot in mild steel no deeper than the cutter diameter",
+      "source_checked": true, "pages": ["4.69"],
       "suggestions": [
         {
           "fix": "Widen the slot so a smaller tool can cut it in passes, cut in depth steps, or use a slitting saw.",
@@ -136,8 +136,8 @@
       "severity": "costly",
       "title": "Bored hole reach and chip room",
       "why": "A long boring bar deflects. A blind bored hole also needs room below the finished wall for chips and tool clearance. Geometry alone does not say whether a hole is bored or circular-milled.",
-      "source": "Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), boring guidelines as given in CamCraftLabs#638",
-      "source_checked": false,
+      "source": "Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.5 machined round holes: reach of conventional and solid carbide boring bars, stepped diameters to shorten the bored length, a blind bored hole roughed deeper for chip room",
+      "source_checked": true,
       "pages": ["4.47, 4.52-4.53"],
       "suggestions": [
         { "fix": "Shorten the bored length, or use stepped diameters to shorten each reach.", "trade_off": "The shape changes; check the mating part." },
@@ -198,7 +198,7 @@
       "title": "Hole crosses another feature or a curved face",
       "why": "Where a hole crosses another hole or a pocket, or starts or ends on a curved face, the drill is pushed sideways: it can wander or break. Where two holes meet, a burr is left inside that is hard to reach.",
       "source": "Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.5 machined round holes: drill entry and exit surfaces square to the drill, the point of the drill in solid material where it must cross an opening, drilled and reamed holes that do not intersect",
-      "source_checked": false,
+      "source_checked": true,
       "pages": ["4.49-4.50, 4.52"],
       "suggestions": [
         { "fix": "Add a spot face or a flat, square to the hole, where the drill starts or leaves.", "trade_off": "A small change of the shape, and an extra operation." },
@@ -212,8 +212,8 @@
       "title": "Hole smaller than a practical drill",
       "why": "A small drill breaks easily, so a hole under about 3 mm is drilled slowly, with many short pecks. If the hole is only for a pin or a vent, it can often be larger.",
       "source": "Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.5 machined round holes: very small drilled holes avoided, about 3 mm (1/8 in) a convenient lower limit for production",
-      "source_checked": false,
-      "pages": [],
+      "source_checked": true,
+      "pages": ["4.50"],
       "suggestions": [
         { "fix": "Make the hole 3 mm (1/8 in) or larger.", "trade_off": "A larger pin or screw, and more room needed round the hole; check the mating part." },
         { "fix": "Keep the diameter and make the hole shallower, or counterbore it from one side so that the small drill cuts only a short length.", "trade_off": "Less length to hold a pin; a counterbore is an extra tool and shows on the part." },
@@ -435,7 +435,7 @@
       "title": "Sheet bend tighter than the material takes",
       "why": "The outside of a bend is stretched, and more so the smaller the inside radius is against the thickness. Under the material's least radius, a multiple k of the thickness, the outside cracks. Harder and thicker sheet needs a larger radius, and a bend along the rolling grain a larger one than a bend across it.",
       "source": "Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999): least bend radii of cold-rolled strip steel by temper and grain direction, Table 3.4.1; Bowman, Sheet Metal Work (Crowood, 2014): least bend radii of aluminium 1050A-H14, Table 10",
-      "source_checked": false,
+      "source_checked": true,
       "pages": ["3.62", "205 of the PDF"],
       "suggestions": [
         { "fix": "Open the inside radius to the least radius of the material or more.", "trade_off": "The flat pattern changes, and the flanges have less flat length beside the bend." },
@@ -459,8 +459,8 @@
       "title": "Sheet-metal hole, tab or corner that punches or bends badly",
       "why": "A sheet-metal part is punched from a flat blank and then bent. A feature that is too small for the sheet's thickness, or too close to an edge or a bend, breaks tools or distorts.",
       "source": "Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), metal stampings: pierced hole size, webs between holes and to the edge, holes next to a bend, corner radii of the blank, narrow tabs and webs",
-      "source_checked": false,
-      "pages": ["3.27, 3.29, 3.32, 3.34"],
+      "source_checked": true,
+      "pages": ["3.27, 3.29-3.30, 3.32, 3.34"],
       "suggestions": [
         { "fix": "Make the hole at least as wide as the sheet is thick.", "trade_off": "A larger hole; check the screw or pin that goes in it.", "when": "sheet_small_hole" },
         { "fix": "Have the small hole drilled or laser cut instead of punched.", "trade_off": "A second operation, or a laser instead of a punch press.", "when": "sheet_small_hole" },
