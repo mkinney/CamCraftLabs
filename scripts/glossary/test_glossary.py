@@ -32,6 +32,14 @@ def rows(name):
     return lines, [dict(zip(head, l.split('\t'))) for l in body[1:]]
 
 
+def reviewed_translation(cell, reviews):
+    """A dated native citation needs a matching, accepted reviewer term."""
+    return bool(REVIEW_SOURCE.fullmatch(cell['source']) and any(
+        r['term'] == cell['term'] and r['language'] == cell['language']
+        and r['status'] == 'reviewer-term'
+        and r['reviewer_term'] == cell['native_term'] for r in reviews))
+
+
 class GlossaryFiles(unittest.TestCase):
     def test_files_stay_under_400_lines(self):
         for name in os.listdir(ROOT):
@@ -54,6 +62,8 @@ class GlossaryFiles(unittest.TestCase):
         for lg in LANGS:
             _, cells = rows(lg + '.tsv')
             self.assertEqual([c['term'] for c in cells], order, lg)
+            review_path = lg + '-review.tsv'
+            reviews = rows(review_path)[1] if os.path.exists(os.path.join(ROOT, review_path)) else []
             for c in cells:
                 self.assertEqual(c['language'], lg)
                 self.assertIn(c['confidence'], CONF, lg)
@@ -61,12 +71,25 @@ class GlossaryFiles(unittest.TestCase):
                     self.assertEqual(c['native_term'], c['term'], lg)
                     self.assertRegex(c['source'], REVIEW_SOURCE, lg)
                 elif c['native_term']:
-                    self.assertRegex(c['source'], SOURCE, lg)
+                    self.assertTrue(SOURCE.fullmatch(c['source']) or reviewed_translation(c, reviews),
+                                    lg + ': translation needs a termbase or matching native review')
                     self.assertIn(c['confidence'], {'high', 'medium', 'low'}, lg)
                 else:
                     self.assertEqual(c['source'], '', lg)
                     self.assertIn(c['confidence'], {'needs book source', 'no source found'}, lg)
                     self.assertTrue(c['note'], lg + ': an empty cell says why')
+
+    def test_native_translation_requires_matching_evidence(self):
+        cell = dict(term='setup', language='ro', native_term='amplasare',
+                    source='native review 2026-12-17')
+        evidence = dict(term='setup', language='ro', reviewer_term='amplasare',
+                        status='reviewer-term')
+        self.assertTrue(reviewed_translation(cell, [evidence]))
+        self.assertFalse(reviewed_translation(cell, []))
+        for field, value in [('term', 'offset'), ('language', 'fr'),
+                             ('reviewer_term', 'other'), ('status', 'keep-english')]:
+            self.assertFalse(reviewed_translation(cell, [dict(evidence, **{field: value})]))
+        self.assertFalse(reviewed_translation(dict(cell, source='native review unknown'), [evidence]))
 
     def test_catalog_files_cite_one_message_per_native_term(self):
         terms = rows('terms.tsv')[1] + rows('terms-more.tsv')[1]
