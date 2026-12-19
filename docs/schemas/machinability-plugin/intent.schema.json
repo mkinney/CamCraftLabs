@@ -12,7 +12,8 @@
         "machine": {"type": "string", "enum": ["3axis", "6", "3+2", "4axis", "4axis-b"]},
         "finish_ra": {"type": "number", "description": "Required finish, Ra in micrometres."},
         "tool_min_diameter": {"type": "number", "exclusiveMinimum": 0, "maximum": 200, "description": "Smallest tool diameter, mm."},
-        "stock": {"type": "array", "items": {"type": "number", "exclusiveMinimum": 0}, "minItems": 3, "maxItems": 3, "description": "Stock X, Y, Z, mm."}
+        "stock": {"type": "array", "items": {"type": "number", "exclusiveMinimum": 0}, "minItems": 3, "maxItems": 3, "description": "Stock X, Y, Z, mm."},
+        "hardened": {"type": "boolean", "description": "The part is hardened after machining (MACH-HARDEN, steels only)."}
       }
     }
   },
