@@ -14,15 +14,18 @@ tool="python3 -I tools/docs-i18n/docs_i18n.py"
 src="--repo ../Camcraft --ref origin/main --path docs/user-guide --lang de --memory memory"
 
 $tool status $src                                   # what is left to translate
-$tool plan   $src --jobs jobs                       # writes jobs/de/01.json, 02.json, ...
-#   answer each job: jobs/de/01.answer.json = [{"id": "...", "text": "...", "other_sense": ["face"]}]
-$tool apply  $src --jobs jobs --model NAME --dry-run   # checks the answers
-$tool apply  $src --jobs jobs --model NAME             # checks and stores them
+$tool plan   $src --jobs jobs/1                     # writes jobs/1/de/01.json, 02.json, ...
+#   answer each job: jobs/1/de/01.answer.json = [{"id": "...", "text": "...", "other_sense": ["face"]}]
+$tool apply  $src --jobs jobs/1 --model NAME --dry-run   # checks the answers
+$tool apply  $src --jobs jobs/1 --model NAME             # checks and stores them
 $tool build  $src --out pages                       # writes pages/de/...
 $tool check  $src --out pages --report report.json  # compares the pages with the English pages
 ```
 
-When the English pages change, run the same commands again: only segments whose text changed are in the new jobs.
+When the English pages change, run the same commands again with a new jobs folder (`--jobs jobs/2`): only segments whose
+text changed are in the new jobs. `plan` refuses a folder that has jobs of the language, so it overwrites no answer.
+`apply` stores the good answers in the memory and leaves the job files where they are; keep or delete them. When it
+refused some answers, `plan` into a new folder too: it has only the segments that are still open.
 
 `apply` and `check` end with 1 when something is refused or wrong. A glossary violation is a report line, not a
 failure, unless `check` has `--strict-glossary`.
@@ -41,7 +44,8 @@ failure, unless `check` has `--strict-glossary`.
 | headings, lists, table shape | compared on the built page |
 
 `check` reads the built page again and does not trust the memory. It also looks for links to a heading of the same
-page that find no heading: translated headings keep the id of the English heading.
+page that find no heading: translated headings keep the id of the English heading. Headings with the same text get the
+ids that GitHub and Zola give them: `part`, `part-1`, `part-2`.
 
 A text that is in two kinds of place (a paragraph and a front matter title) has one record, and its translation must fit
 both. When a page later has the text in a place where the stored translation cannot stand, the segment is open again. A

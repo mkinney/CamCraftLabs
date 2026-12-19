@@ -84,16 +84,17 @@ def _with_ids(text: str, translate, layout: str, linked: set[str]) -> str:
     """The page with its segments translated and the ids of the English headings added."""
     out: list[str] = []
     parts = segment.parse(text)
-    for p, after in zip(parts, parts[1:] + ['']):
+    ids = iter(checks.heading_ids(parts))
+    for p in parts:
         if not isinstance(p, segment.Seg):
             out.append(p)
             continue
         done = translate(p)
         if p.kind == 'heading':
-            anchor = checks.slug(p.text)
+            anchor, own = next(ids)
             if layout == 'suffix':
-                done += '' if after.lstrip().startswith('{#') else ' {#%s}' % anchor
-            elif anchor in linked:
+                done += '' if own else ' {#%s}' % anchor
+            elif anchor in linked and not own:
                 out.insert(len(out) - 1, '<a id="%s"></a>\n\n' % anchor)
         out.append(done)
     return ''.join(out)

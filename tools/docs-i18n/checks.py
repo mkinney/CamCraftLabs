@@ -192,8 +192,30 @@ def slug(heading: str) -> str:
     return re.sub(r'[^\w\- ]', '', text).replace(' ', '-')
 
 
+def heading_ids(parts: list) -> list[tuple[str, bool]]:
+    """(id, the page writes it as `{#id}`) for each heading of a parsed page, in order.
+
+    A repeated id gets the next free number, as GitHub and Zola do it: `part`, `part-1`, `part-2`. An id that the page
+    writes itself is never given to another heading."""
+    found = []
+    for p, after in zip(parts, parts[1:] + ['']):
+        if isinstance(p, segment.Seg) and p.kind == 'heading':
+            own = re.match(r'\s*\{#([^}]*)\}', after)
+            found.append((own.group(1), True) if own else (slug(p.text), False))
+    used = {name for name, own in found if own}
+    out = []
+    for name, own in found:
+        free, n = name, 0
+        while not own and free in used:
+            n += 1
+            free = '%s-%d' % (name, n)
+        used.add(free)
+        out.append((free, own))
+    return out
+
+
 def anchor_errors(text: str) -> list[str]:
     """Links to a heading of the same page that find no heading id."""
     ids = set(re.findall(r'<a id="([^"]+)"></a>', text)) | set(re.findall(r'\{#([^}]+)\}', text))
-    ids |= {slug(s.text) for s in segment.segments(text) if s.kind == 'heading'}
+    ids |= {name for name, _ in heading_ids(segment.parse(text))}
     return ['no heading for the link #' + a for a in re.findall(r'\]\(#([^)\s]+)\)', text) if a not in ids]

@@ -79,7 +79,7 @@ def write(folder: str, lang: str, todo: list[dict], glossary: Glossary, words: i
     os.makedirs(target, exist_ok=True)
     old = [n for n in os.listdir(target) if re.fullmatch(r'\d+(\.answer)?\.json', n)]
     if old:
-        raise ValueError('%s has job files already; apply or remove them first' % target)
+        raise ValueError('%s has job files already; give each round a new --jobs folder' % target)
     with open(RULES, encoding='utf-8') as fh:
         rules = [line.rstrip('\n') for line in fh if line.strip() and not line.startswith('<!--')]
     names = []
@@ -115,13 +115,24 @@ def judge(todo: dict[str, dict], answer: dict, source: str, glossary: Glossary) 
     return full, errors, glossary.violations(*checks.without_kept_labels(s['text'], text), other)
 
 
+def _is_row(r) -> bool:
+    if not isinstance(r, dict) or not isinstance(r.get('id'), str) or not isinstance(r.get('text'), str):
+        return False
+    other = r.get('other_sense', [])
+    return isinstance(other, list) and all(isinstance(t, str) for t in other)
+
+
 def read_answer(path: str) -> list[dict]:
+    """The rows of an answer file. A wrong shape is an error here, before a row is judged or stored."""
     with open(path, encoding='utf-8') as fh:
         rows = json.load(fh)
-    if not isinstance(rows, list) or not all(
-            isinstance(r, dict) and isinstance(r.get('id'), str) and isinstance(r.get('text'), str)
-            and isinstance(r.get('other_sense', []), list) for r in rows):
+    if not isinstance(rows, list):
         raise ValueError('%s: the answer is not a list of {"id", "text", "other_sense"}' % path)
+    for n, r in enumerate(rows, 1):
+        if not _is_row(r):
+            raise ValueError('%s: row %d is not {"id": text, "text": text, "other_sense": [texts]}' % (path, n))
+        if re.search(r'[\ud800-\udfff]', r['text']):  # valid in JSON, but the memory file cannot hold it
+            raise ValueError('%s: row %d has half of a character (a lone surrogate)' % (path, n))
     return rows
 
 
