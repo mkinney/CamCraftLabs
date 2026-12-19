@@ -26,6 +26,8 @@ pub struct Group {
     pub id: String,
     /// The kind of number.
     pub class: String,
+    /// What it measures: a length, an angle or a count.
+    pub quantity: Quantity,
     /// The name it gets.
     pub name: String,
     pub ticked: bool,
@@ -54,7 +56,8 @@ impl Group {
 
     pub fn to_json(&self) -> Value {
         json!({
-            "id": self.id, "class": self.class, "name": self.name, "ticked": self.ticked,
+            "id": self.id, "class": self.class, "quantity": self.quantity.as_str(),
+            "name": self.name, "ticked": self.ticked,
             "value": self.value, "display": self.display, "expression": self.expression,
             "unit": self.unit,
             "members": self.members.iter().map(|m| json!({
@@ -83,6 +86,7 @@ impl Group {
         Some(Group {
             id: text(v, "id")?,
             class: text(v, "class")?,
+            quantity: Quantity::from_name(v.get("quantity")?.as_str()?)?,
             name: text(v, "name")?,
             ticked: v.get("ticked")?.as_bool()?,
             value: v.get("value")?.as_f64()?,
@@ -178,6 +182,7 @@ pub fn groups(inputs: &[Input], taken: &[String]) -> Vec<Group> {
             Group {
                 id: format!("g{}", k + 1),
                 class: stem.class.clone(),
+                quantity: first.quantity,
                 name,
                 ticked: ticked(g),
                 value: first.value,

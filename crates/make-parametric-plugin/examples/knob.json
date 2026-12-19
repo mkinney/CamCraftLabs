@@ -1,0 +1,211 @@
+{
+ "kind": "example: knob",
+ "description": "A turned knob: a profile revolved about Z (a head D40 x 15 and a stem D16 up to 25), the head's top edge chamfered 1.5, and a bore D4 x 8 in the stem. The chamfer, the bore's diameter and its depth become parameters and are changed; the knob rebuilds like the one drawn with the new numbers. The profile has no sketch dimensions, so its sizes are not inputs (see the coverage table: a sketch's dimensions are, case 29).",
+ "design": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "name": "Profile"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      0
+     ],
+     [
+      20,
+      0
+     ],
+     [
+      20,
+      -15
+     ],
+     [
+      8,
+      -15
+     ],
+     [
+      8,
+      -25
+     ],
+     [
+      0,
+      -25
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "axis": "y",
+    "angle": 360,
+    "name": "Turned",
+    "body_name": "Knob"
+   }
+  },
+  {
+   "command": "solid.chamfer",
+   "params": {
+    "edges": [
+     [
+      20,
+      0,
+      15
+     ]
+    ],
+    "distance": 1.5,
+    "name": "Edge"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     0,
+     0,
+     25
+    ],
+    "diameter": 4,
+    "depth": 8,
+    "name": "Bore"
+   }
+  }
+ ],
+ "inputs": {
+  "Turned": [
+   {
+    "field": "Angle",
+    "quantity": "angle"
+   }
+  ],
+  "Edge": [
+   {
+    "field": "Distance",
+    "quantity": "length"
+   }
+  ],
+  "Bore": [
+   {
+    "field": "Diameter",
+    "quantity": "length"
+   },
+   {
+    "field": "Depth",
+    "quantity": "length"
+   }
+  ]
+ },
+ "parameters": [
+  {
+   "name": "edge_chamfer",
+   "owner": "Edge",
+   "field": "Distance",
+   "to": "2.5 mm"
+  },
+  {
+   "name": "bore_dia",
+   "owner": "Bore",
+   "field": "Diameter",
+   "to": "5 mm"
+  },
+  {
+   "name": "bore_depth",
+   "owner": "Bore",
+   "field": "Depth",
+   "to": "12 mm"
+  }
+ ],
+ "reference": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "name": "Profile"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      0
+     ],
+     [
+      20,
+      0
+     ],
+     [
+      20,
+      -15
+     ],
+     [
+      8,
+      -15
+     ],
+     [
+      8,
+      -25
+     ],
+     [
+      0,
+      -25
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "axis": "y",
+    "angle": 360,
+    "name": "Turned",
+    "body_name": "Knob"
+   }
+  },
+  {
+   "command": "solid.chamfer",
+   "params": {
+    "edges": [
+     [
+      20,
+      0,
+      15
+     ]
+    ],
+    "distance": 2.5,
+    "name": "Edge"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     0,
+     0,
+     25
+    ],
+    "diameter": 5,
+    "depth": 12,
+    "name": "Bore"
+   }
+  }
+ ],
+ "radii": "Knob"
+}

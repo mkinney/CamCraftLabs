@@ -1,0 +1,144 @@
+{
+ "kind": "solid.extrude (cut)",
+ "description": "solid.extrude with operation cut: a pocket's depth.",
+ "design": [
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 40,
+    "width": 30,
+    "height": 10,
+    "corner": [
+     0,
+     0,
+     0
+    ],
+    "name": "Base",
+    "body_name": "Part"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": 10,
+    "name": "PocketSketch"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      10,
+      10
+     ],
+     [
+      30,
+      10
+     ],
+     [
+      30,
+      20
+     ],
+     [
+      10,
+      20
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 4,
+    "direction": "negative",
+    "operation": "cut",
+    "name": "Pocket"
+   }
+  }
+ ],
+ "inputs": {
+  "Pocket": [
+   {
+    "field": "Distance",
+    "quantity": "length"
+   }
+  ]
+ },
+ "parameters": [
+  {
+   "name": "cov_pocket_depth",
+   "owner": "Pocket",
+   "field": "Distance",
+   "to": "6 mm"
+  }
+ ],
+ "reference": [
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 40,
+    "width": 30,
+    "height": 10,
+    "corner": [
+     0,
+     0,
+     0
+    ],
+    "name": "Base",
+    "body_name": "Part"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": 10,
+    "name": "PocketSketch"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      10,
+      10
+     ],
+     [
+      30,
+      10
+     ],
+     [
+      30,
+      20
+     ],
+     [
+      10,
+      20
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 6,
+    "direction": "negative",
+    "operation": "cut",
+    "name": "Pocket"
+   }
+  }
+ ]
+}

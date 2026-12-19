@@ -39,5 +39,11 @@
   "error.bad_name": "{name} is not a parameter name: use letters, digits and _, start with a letter or _, at most 64 characters, and no unit, function or constant (mm, sin, pi).",
   "error.name_taken": "{name} is already a name in this design or in another group.",
   "error.no_group": "There is no group {group}. Press Scan again.",
+  "skip.expression": "Already an expression: it follows what it names.",
+  "skip.text": "A text input (a thread size, a name), not a number.",
+  "skip.driven": "A driven (read-only) dimension: it shows a size, it does not set one.",
+  "skip.error": "SolidCraft reports an error for this input.",
+  "skip.zero": "Zero: an option that is not used.",
+  "skip.no_numeric_input": "No numeric input: SolidCraft 0.67 defines this feature by references (features, planes, profiles), so there is no number to make a parameter of.",
   "error.too_many": "The design has more than {max} features; Make Parametric reads at most {max}."
 }

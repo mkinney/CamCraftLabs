@@ -1,0 +1,146 @@
+{
+ "kind": "sheet.flange (edge flange)",
+ "description": "Sheet metal: an edge flange's height, angle and bend radius.",
+ "design": [
+  {
+   "command": "sheet.manage_rules",
+   "params": {
+    "name": "R",
+    "thickness": "2 mm",
+    "k_factor": "0.5",
+    "bend_radius": "2 mm",
+    "active": true
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "name": "Base"
+   }
+  },
+  {
+   "command": "sketch.rectangle.two_point",
+   "params": {
+    "p0": [
+     0,
+     0
+    ],
+    "p1": [
+     200,
+     100
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sheet.flange",
+   "params": {
+    "sketch": "Base"
+   }
+  },
+  {
+   "command": "sheet.flange",
+   "params": {
+    "edges": [
+     [
+      100,
+      0,
+      2
+     ]
+    ],
+    "height": 40,
+    "angle": 90,
+    "radius": 1,
+    "position": "outside",
+    "name": "Lip"
+   }
+  }
+ ],
+ "inputs": {
+  "Lip": [
+   {
+    "field": "Height",
+    "quantity": "length"
+   },
+   {
+    "field": "Angle",
+    "quantity": "angle"
+   },
+   {
+    "field": "Bend radius",
+    "quantity": "length"
+   }
+  ]
+ },
+ "parameters": [
+  {
+   "name": "cov_flange",
+   "owner": "Lip",
+   "field": "Height",
+   "to": "50 mm"
+  }
+ ],
+ "reference": [
+  {
+   "command": "sheet.manage_rules",
+   "params": {
+    "name": "R",
+    "thickness": "2 mm",
+    "k_factor": "0.5",
+    "bend_radius": "2 mm",
+    "active": true
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "name": "Base"
+   }
+  },
+  {
+   "command": "sketch.rectangle.two_point",
+   "params": {
+    "p0": [
+     0,
+     0
+    ],
+    "p1": [
+     200,
+     100
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sheet.flange",
+   "params": {
+    "sketch": "Base"
+   }
+  },
+  {
+   "command": "sheet.flange",
+   "params": {
+    "edges": [
+     [
+      100,
+      0,
+      2
+     ]
+    ],
+    "height": 50,
+    "angle": 90,
+    "radius": 1,
+    "position": "outside",
+    "name": "Lip"
+   }
+  }
+ ]
+}

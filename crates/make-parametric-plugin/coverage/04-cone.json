@@ -1,0 +1,52 @@
+{
+ "kind": "solid.cone",
+ "description": "solid.cone: every size is a parameter; one changed, the part is the solid.cone drawn with the new number.",
+ "design": [
+  {
+   "command": "solid.cone",
+   "params": {
+    "name": "Frustum",
+    "body_name": "Part",
+    "radius": 20,
+    "top_radius": 5,
+    "height": 30
+   }
+  }
+ ],
+ "inputs": {
+  "Frustum": [
+   {
+    "field": "Radius",
+    "quantity": "length"
+   },
+   {
+    "field": "Top radius",
+    "quantity": "length"
+   },
+   {
+    "field": "Height",
+    "quantity": "length"
+   }
+  ]
+ },
+ "parameters": [
+  {
+   "name": "cov_top",
+   "owner": "Frustum",
+   "field": "Top radius",
+   "to": "8 mm"
+  }
+ ],
+ "reference": [
+  {
+   "command": "solid.cone",
+   "params": {
+    "name": "Frustum",
+    "body_name": "Part",
+    "radius": 20,
+    "top_radius": 8,
+    "height": 30
+   }
+  }
+ ]
+}

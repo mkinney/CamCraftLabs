@@ -33,8 +33,8 @@ fn run(command: &str, args: &Value) -> Result<Value, PluginError> {
 // `fn to_wit`: the panel's cells as `ui.set-data` takes them (shared, CamCraftLabs#575).
 plugin_panel::wit_data!();
 
-/// The design read now: its groups and every parameter name it has.
-fn scan_design() -> Result<Scanned, PluginError> {
+/// The design's replies: `document.inspect`, the detail calls and `parameters.list`.
+fn read_design() -> Result<(Value, Vec<Value>, Value), PluginError> {
     let doc = run("document.inspect", &json!({"timeline": "summary"}))?;
     let features = scan::features(&doc);
     if features.len() > crate::MAX_FEATURES {
@@ -49,6 +49,12 @@ fn scan_design() -> Result<Scanned, PluginError> {
         .map(|(command, args)| run(command, args))
         .collect::<Result<Vec<_>, _>>()?;
     let list = run("parameters.list", &json!({}))?;
+    Ok((doc, details, list))
+}
+
+/// The design read now: its groups and every parameter name it has.
+fn scan_design() -> Result<Scanned, PluginError> {
+    let (doc, details, list) = read_design()?;
     let groups = crate::scan_replies(&doc, &details, &list);
     Ok((groups, scan::taken_names(&list)))
 }
@@ -93,9 +99,11 @@ fn say(status: &str) -> Result<Value, PluginError> {
 }
 
 fn scan_entry() -> Result<Value, PluginError> {
-    let (groups, _) = scan_design()?;
+    let (doc, details, list) = read_design()?;
+    let groups = crate::scan_replies(&doc, &details, &list);
+    let skipped = crate::skipped_replies(&doc, &details, &list);
     keep(&groups)?;
-    let reply = crate::scan_reply(&groups);
+    let reply = crate::scan_reply(&groups, &skipped);
     draw(&groups, &panel::scanned(&groups))?;
     Ok(reply)
 }
