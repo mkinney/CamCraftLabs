@@ -161,7 +161,8 @@ pub fn check(rules: &Rules, brep: &Brep, mesh: &Mesh, s: &Settings) -> Vec<Hit> 
         let place = format!("hole D{d:.2}{tap} at {}", p3(at));
         let e = ends(brep, g);
         let ratio = g.depth / d;
-        if ratio > s.max_hole_ratio {
+        out.extend(crate::bore::check(rules, brep, mesh, g, s));
+        if !crate::bore::applies(g, s) && ratio > s.max_hole_ratio {
             out.push(hit(
                 rules,
                 HitSpec {

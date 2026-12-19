@@ -99,6 +99,16 @@ pub fn plan(
     let mut e = hole_edit(&h, action, &rule);
     match action {
         Action::Through => {
+            if rule == crate::bore::RULE {
+                let f = &a.report.findings[number - 1];
+                if !f
+                    .suggestions
+                    .iter()
+                    .any(|s| s.fix.starts_with("Make it a through hole"))
+                {
+                    return Err("a through hole does not shorten the bored wall and requires a verified square exit on an outside face".into());
+                }
+            }
             flat()?;
             let below = h
                 .below
@@ -113,7 +123,11 @@ pub fn plan(
             e.commands = vec![json!({"command": "solid.cylinder", "params": {
                 "radius": r, "height": below + FILL + OVERSHOOT, "base": base, "axis": h.axis, "operation": "cut"}})];
             e.volume_change = -PI * r * r * below;
-            e.gone_rule = FLAT_BOTTOM.into();
+            e.gone_rule = if rule == crate::bore::RULE {
+                rule.clone()
+            } else {
+                FLAT_BOTTOM.into()
+            };
             e.text = format!(
                 "D{} hole made a through hole ({} mm of floor cut away)",
                 f2(h.d),

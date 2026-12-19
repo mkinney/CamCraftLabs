@@ -26,17 +26,17 @@ fn the_shipped_table_passes_the_source_check() {
 }
 
 #[test]
-fn the_table_cites_books_for_thirty_one_rules() {
+fn the_table_cites_books_for_thirty_two_rules() {
     // the thirteen first rules, the five of the web research pass (CamCraftLabs#33),
     // MACH-NEAR-TRAVEL (CamCraftLabs#278), MACH-COOLANT (CamCraftLabs#290),
     // MACH-EDGE-ROUND (CamCraftLabs#291), MACH-FINISH (CamCraftLabs#292),
     // MACH-FREEFORM-FINISH (CamCraftLabs#335), MACH-HOLD (CamCraftLabs#336),
     // MACH-EDGE-CHAMFER (CamCraftLabs#425), MACH-SHEET-HOLE (CamCraftLabs#641),
     // MACH-HOLE-EDGE (CamCraftLabs#612), MACH-SLOT-DEPTH (CamCraftLabs#639),
-    // MACH-HOLE-SMALL (CamCraftLabs#637), MACH-THREAD-ENGAGE (CamCraftLabs#635)
-    // and MACH-SHEET-BEND (CamCraftLabs#642)
+    // MACH-HOLE-SMALL (CamCraftLabs#637), MACH-THREAD-ENGAGE (CamCraftLabs#635),
+    // MACH-SHEET-BEND (CamCraftLabs#642) and MACH-HOLE-BORE (CamCraftLabs#638)
     let r = rules().unwrap_or_else(|e| panic!("{e}"));
-    assert_eq!(book_rules(&r).len(), 31, "{:?}", book_rules(&r));
+    assert_eq!(book_rules(&r).len(), 32, "{:?}", book_rules(&r));
 }
 
 /// The rules whose first source was Bralla or Boothroyd and Knight (before CamCraftLabs#164)
@@ -243,18 +243,21 @@ fn a_finding_carries_the_checked_page() {
 /// review of CamCraftLabs#629). MACH-SHEET-BEND and MACH-SHEET-HOLE: their pages are those
 /// CamCraftLabs#642 and #641 give, and their authors had no copy of the books to read them again.
 /// MACH-SLOT-DEPTH awaits independent verification of the page cited in CamCraftLabs#639.
-/// MACH-HOLE-SMALL: its writer had no copy of the book to read (CamCraftLabs#637). Each shows
+/// MACH-HOLE-SMALL: its writer had no copy of the book to read (CamCraftLabs#637). MACH-HOLE-BORE:
+/// CamCraftLabs#638 supplies pages that its author could not open. Each shows
 /// "(page not yet checked)" until someone reads the pages; then remove the rule from this list.
-const PAGES_NOT_YET_READ: [&str; 5] = [
+/// Future exceptions need review.
+const PAGES_NOT_YET_READ: [&str; 6] = [
     "MACH-HOLE-EDGE",
     "MACH-SHEET-BEND",
     "MACH-SHEET-HOLE",
     "MACH-SLOT-DEPTH",
     "MACH-HOLE-SMALL",
+    "MACH-HOLE-BORE",
 ];
 
 #[test]
-fn every_rule_that_cites_a_book_is_checked() {
+fn unchecked_book_rules_are_explicitly_tracked() {
     let r = rules().unwrap_or_else(|e| panic!("{e}"));
     let unchecked: Vec<&str> = book_rules(&r)
         .into_iter()
