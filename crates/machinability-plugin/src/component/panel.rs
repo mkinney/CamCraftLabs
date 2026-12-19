@@ -17,7 +17,12 @@ plugin_panel::wit_ui!();
 impl super::exports::craft::plugin::ui_provider::Guest for Plugin {
     /// The same panel as `runtime.ui` in plugin.json, from the one definition in report.rs.
     fn describe() -> Declarations {
-        declarations(crate::options::PANEL, report::PANEL_TITLE, &report::LAYOUT)
+        declarations(
+            crate::options::PANEL,
+            report::PANEL_TITLE,
+            &report::LAYOUT,
+            plugin_panel::text::as_written,
+        )
     }
 
     fn on_event(_event: UiEvent) -> Result<(), PluginError> {

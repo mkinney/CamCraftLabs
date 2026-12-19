@@ -3,7 +3,7 @@
 //! SolidCraft's installer takes.
 
 use moldability_plugin::manifest::{
-    self, COMMANDS, DESCRIPTION, ENTRIES, ID, MIN_HOST_VERSION, NAME, UPDATES_REPO, manifest,
+    self, COMMANDS, ENTRIES, ID, MIN_HOST_VERSION, NAME, UPDATES_REPO, description, manifest,
 };
 use serde_json::Value;
 use std::collections::BTreeSet;
@@ -42,10 +42,14 @@ fn the_plugin_is_moldability_released_from_its_own_repository() {
 #[test]
 fn the_summary_fits_the_install_dialog() {
     // SolidCraft 0.60.2 takes at most 240 printable characters on one line.
-    assert!(DESCRIPTION.chars().count() <= 240, "{}", DESCRIPTION.len());
-    assert!(!DESCRIPTION.contains('\n'));
-    assert!(DESCRIPTION.contains("no network"));
-    assert!(DESCRIPTION.contains("make the mold"));
+    assert!(
+        description().chars().count() <= 240,
+        "{}",
+        description().len()
+    );
+    assert!(!description().contains('\n'));
+    assert!(description().contains("no network"));
+    assert!(description().contains("make the mold"));
 }
 
 #[test]
