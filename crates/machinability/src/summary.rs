@@ -39,6 +39,7 @@ pub fn checks(rules: &Rules, s: &Settings) -> Vec<String> {
             "MACH-SHEET-BEND" => {
                 crate::material::lookup(&s.material).is_ok_and(|(_, m)| !m.bend_k.is_empty())
             }
+            "MACH-HARDEN" => s.hardened,
             // a typed thread, a confirmed tap drill match or a feature's thread (CamCraftLabs#616)
             "MACH-THREAD" | "MACH-THREAD-ENGAGE" => {
                 !(s.threads.is_empty() && s.tapped.is_empty() && s.hole_threads.is_empty())
@@ -130,13 +131,13 @@ mod tests {
         let s = Settings::default();
         let c = checks(&r, &s);
         // every rule but stock, travel, near travel, the two thread rules, finish, spindle
-        // speed and sheet bend, which need a setting
-        assert_eq!(c.len(), r.rules.len() - 8);
+        // speed, sheet bend and harden, which need a setting
+        assert_eq!(c.len(), r.rules.len() - 9);
         let fine = Settings {
             finish_ra: 0.8,
             ..Settings::default()
         };
-        assert_eq!(checks(&r, &fine).len(), r.rules.len() - 7);
+        assert_eq!(checks(&r, &fine).len(), r.rules.len() - 8);
         assert!(c.contains(&"sharp inside corner".to_string()));
         assert!(!c.contains(&"part is larger than the stock".to_string()));
         let with_stock = Settings {

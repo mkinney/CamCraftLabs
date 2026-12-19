@@ -118,7 +118,8 @@ fn tool_def() -> Value {
                 "coolant": { "type": "string", "enum": ["flood", "mist", "air", "none"], "description": "The machine's coolant (default flood; a machine whose data names its coolant fills it): flood, mist, air (air blast only) or none (dry). MACH-COOLANT is raised when the material wants more." },
                 "threads": { "type": "array", "items": { "type": "string" }, "description": "Threads of the part (a STEP file has none), each SPEC:DEPTH or SPEC:DEPTH:HOLE_DEPTH in mm, for example M6x1:12:16 or 1/4-20 UNC:10" },
                 "bored_holes": { "type": "array", "items": { "type": "integer", "minimum": 0 }, "description": "Wall face ids explicitly machined by boring, including standard drill diameters. Other nonstandard diameters and diameters over 32 mm are checked automatically." },
-                "finish": { "description": crate::finish::mcp_description(), "oneOf": [{ "type": "string" }, { "type": "number" }] }
+                "finish": { "description": crate::finish::mcp_description(), "oneOf": [{ "type": "string" }, { "type": "number" }] },
+                "hardened": { "type": "boolean", "description": "The part is hardened (quenched) after machining (default false). For a steel, MACH-HARDEN then reports sharp inside edges (floor edges included), blind holes and thin sections beside thick ones." }
             },
             "required": ["path"]
         }
@@ -293,6 +294,11 @@ pub fn settings_from(args: &Value) -> Result<Settings, String> {
         Some(_) => {
             return Err("finish: give \"standard\", an Ra in um such as 1.6, or \"63uin\"".into());
         }
+    }
+    match args.get("hardened") {
+        None | Some(Value::Null) => {}
+        Some(Value::Bool(b)) => s.hardened = *b,
+        Some(_) => return Err("hardened: give true or false".into()),
     }
     Ok(s)
 }

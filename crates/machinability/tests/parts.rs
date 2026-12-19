@@ -169,6 +169,8 @@ fn every_rule_of_the_table_is_seeded_by_a_part_or_a_setting() {
         "MACH-SHEET-BEND",
         // a counterbore made face by face, tests/cbore.rs (CamCraftLabs#640)
         "MACH-CBORE",
+        // the setting hardened and a steel, tests/harden.rs (CamCraftLabs#617)
+        "MACH-HARDEN",
     ];
     let exp = expected();
     let used: Vec<&str> = exp["parts"]
