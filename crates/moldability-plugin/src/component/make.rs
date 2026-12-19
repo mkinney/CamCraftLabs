@@ -9,8 +9,8 @@ use super::apply::{refuse, take_back};
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{control, log};
 use super::{
-    Last, bodies, draw, export, fingerprint, keep, model_faces, run, say, settings_for, status,
-    token, values_for, with_pick,
+    Last, bodies, draw, export, fingerprint, hinge_marks, keep, model_faces, run, say,
+    settings_for, status, token, values_for, with_pick,
 };
 use crate::{make_mold, options};
 use serde_json::{Value, json};
@@ -18,6 +18,7 @@ use serde_json::{Value, json};
 pub(super) fn entry(params: &Value) -> Result<Value, PluginError> {
     let params = &with_pick(params)?;
     let s = settings_for(params)?;
+    let marks = hinge_marks(params)?;
     let values = values_for(params)?;
     let machine = options::machine(&values);
     let bodies = bodies()?;
@@ -31,7 +32,14 @@ pub(super) fn entry(params: &Value) -> Result<Value, PluginError> {
     control::progress(0.1, "planning the mold");
     let text = export()?;
     let gate = options::gate(&values);
-    let planned = match make_mold::plan(&text, &s, machine, gate, &bodies, &model_faces(&bodies)) {
+    let planned = match make_mold::plan_marked(
+        &text,
+        &s,
+        &marks,
+        (machine, gate),
+        &bodies,
+        &model_faces(&bodies),
+    ) {
         Ok(p) => p,
         Err(why) => return refuse(&why),
     };

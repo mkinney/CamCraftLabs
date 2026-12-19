@@ -6,7 +6,7 @@
 use crate::brep::{Brep, Face};
 use crate::cyl::{self, CylGroup};
 use crate::geom::{Mesh, V, add, dot, scale, sub};
-use crate::hole_side::{depths, frame, neighbours, off_axis, parallel, rim, side};
+use crate::hole_open::{depths, frame, neighbours, off_axis, parallel, rim, side};
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 
 const RULE: &str = "MACH-HOLE-CROSS";

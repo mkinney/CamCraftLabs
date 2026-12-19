@@ -288,5 +288,5 @@ fn a_hole_in_the_crown_of_a_ball_starts_on_a_curved_face() {
     assert!(ball_with_hole(500.0, 2.5).is_empty());
 }
 
-#[path = "hole_side_tests.rs"]
+#[path = "hole_open_tests.rs"]
 mod side;

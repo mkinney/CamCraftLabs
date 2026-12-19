@@ -1,172 +1,259 @@
-//! The side of a hole: the faces next to its wall, and which of them open it (MACH-HOLE-CROSS,
-//! CamCraftLabs#636). MACH-HOLE-SLANTED asks here too, so one face is never both.
-//! Provenance: our own geometry (shared mesh points of neighbour faces).
+//! The side face nearest to a hole, for MACH-HOLE-EDGE (CamCraftLabs#612): which flat side faces
+//! are beside the hole at any part of its depth and in any direction, and the thinnest web to them.
+//! Provenance: our own geometry (sections of the mesh through the hole axis, rays in between).
 
-use crate::brep::{Brep, Face};
+use crate::brep::Brep;
 use crate::cyl::CylGroup;
-use crate::geom::{V, cross, dot, len, scale, sub, unit};
-use std::collections::BTreeSet;
-use std::f64::consts::TAU;
+use crate::geom::{Mesh, Tri, V, add, cross, dot, len, scale, sub, unit};
+use crate::settings::Settings;
 
-/// A wall that leans less than this from the axis of the hole (sine of the angle) is straight.
-const STRAIGHT: f64 = 0.05;
-/// A wall that leans less than this (sine, just under 45 degrees) can be the side of a pocket with
-/// draft. A flatter one is an end of the hole.
-const STEEP: f64 = 0.70;
-/// A rim with no gap wider than this goes all the way round the hole (35 degrees: more than one
-/// step of a coarse mesh).
-const GAP: f64 = 35.0 * TAU / 360.0;
+/// A side face is parallel to the hole axis within this (sine of the angle).
+pub(crate) const PARALLEL: f64 = 0.02;
+/// Hole centre closer to a side face than this many diameters: a note.
+pub(crate) const EDGE_RATIO: f64 = 1.5;
+/// The ray starts this far into the material from the hole wall.
+const START: f64 = 1e-3;
+/// A part of the depth, or of the hole wall around the axis, shorter than this (mm) is model
+/// noise, not a web.
+const MIN_SLICE: f64 = 1e-3;
+/// A point this near the section plane (mm) is on it.
+const ON_PLANE: f64 = 1e-9;
 
-/// The faces that share an edge with `faces`, each once, in order.
-pub fn neighbours(brep: &Brep, faces: &[usize]) -> BTreeSet<usize> {
-    brep.edges
-        .iter()
-        .filter(|e| e.faces.iter().any(|f| faces.contains(f)))
-        .flat_map(|e| e.faces.iter().copied())
-        .filter(|f| !faces.contains(f))
-        .collect()
+/// The thinnest web of one hole to a side face: the web, the axis-to-face distance, the face.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct Side {
+    pub web: f64,
+    pub centre: f64,
+    pub face: usize,
 }
 
-/// The points where two sets of faces meet: the mesh points that both have, and the points that
-/// the reader gives for their edges.
-pub fn rim(brep: &Brep, a: &[usize], b: &[usize]) -> Vec<V> {
-    let key = |p: &V| p.map(|c| (c * 1e4).round() as i64);
-    let points = |ids: &[usize]| -> Vec<V> {
-        ids.iter()
-            .filter_map(|f| brep.faces.get(*f))
-            .flat_map(|f| f.vertices.iter().copied())
-            .collect()
-    };
-    let of_a: BTreeSet<[i64; 3]> = points(a).iter().map(key).collect();
-    let mut out: Vec<V> = points(b)
-        .into_iter()
-        .filter(|p| of_a.contains(&key(p)))
-        .collect();
-    for e in &brep.edges {
-        let (in_a, in_b) = (
-            e.faces.iter().any(|f| a.contains(f)),
-            e.faces.iter().any(|f| b.contains(f)),
-        );
-        if in_a && in_b {
-            out.extend([e.a, e.mid, e.b]);
+/// One hole and one flat side face: all that the measurement needs.
+struct Beside<'a> {
+    mesh: &'a Mesh,
+    g: &'a CylGroup,
+    face: usize,
+    /// The part of the face normal across the axis (unit).
+    out: V,
+    /// The direction across the axis and `out`.
+    side: V,
+    /// Distance from the middle of the axis to the plane of the face along `out`.
+    centre: f64,
+    /// Change of that distance per mm along the axis: the face may lean by up to PARALLEL.
+    lean: f64,
+    /// Only a face nearer to the axis than this can give a finding.
+    reach: f64,
+}
+
+/// The side face with the thinnest web that is worth a finding: web under `min_wall`, or the
+/// centre under 1.5 x D from it.
+pub(crate) fn nearest_side(brep: &Brep, mesh: &Mesh, g: &CylGroup, s: &Settings) -> Option<Side> {
+    let reach = (g.radius + s.min_wall).max(EDGE_RATIO * 2.0 * g.radius) - 1e-6;
+    let mut best: Option<Side> = None;
+    for f in brep.faces.iter().filter(|f| f.kind == "plane") {
+        let n = f.normal;
+        let tilt = dot(n, g.axis);
+        if (len(n) - 1.0).abs() > 1e-3 || tilt.abs() > PARALLEL {
+            continue;
+        }
+        let Some(p) = f.vertices.first().copied().or(f.origin) else {
+            continue;
+        };
+        let across = sub(n, scale(g.axis, tilt));
+        let out = unit(across);
+        let b = Beside {
+            mesh,
+            g,
+            face: f.id,
+            out,
+            side: cross(g.axis, out),
+            centre: dot(sub(p, g.centre), n) / len(across),
+            lean: -tilt / len(across),
+            reach,
+        };
+        // The face looks away from the hole, or it is too far away.
+        let least = b.least();
+        if b.centre <= START || least >= reach || best.is_some_and(|x| x.centre <= least) {
+            continue;
+        }
+        if let Some(web) = b.web()
+            && web + g.radius < reach
+            && best.is_none_or(|x| web < x.web)
+        {
+            best = Some(Side {
+                web,
+                centre: web + g.radius,
+                face: f.id,
+            });
         }
     }
-    out
+    best
 }
 
-/// Distance of a point from the axis of `g`.
-pub fn off_axis(g: &CylGroup, p: V) -> f64 {
-    let d = sub(p, g.centre);
-    len(sub(d, scale(g.axis, dot(d, g.axis))))
-}
-
-/// The least and the greatest depth of a rim along the axis, from the middle of the hole.
-pub fn depths(g: &CylGroup, rim: &[V]) -> (f64, f64) {
-    rim.iter()
-        .map(|p| dot(sub(*p, g.centre), g.axis))
-        .fold((f64::MAX, f64::MIN), |(lo, hi), t| (lo.min(t), hi.max(t)))
-}
-
-pub fn parallel(g: &CylGroup, f: &Face) -> bool {
-    f.axis.is_some_and(|a| dot(unit(a), g.axis).abs() > 0.9999)
-}
-
-/// Two directions square to the axis of the hole and to each other.
-pub fn frame(g: &CylGroup) -> (V, V) {
-    let side = if g.axis[2].abs() < 0.9 {
-        [0.0, 0.0, 1.0]
-    } else {
-        [1.0, 0.0, 0.0]
-    };
-    let u = unit(cross(g.axis, side));
-    (u, cross(g.axis, u))
-}
-
-/// The faces that open the side of the hole, and their edges with it: a pocket wall, with or
-/// without draft, the round corner or the round side beside it. A flat inside a D-shaped bore does
-/// not reach past the bore and opens nothing. A slot that the hole is wider than (two walls that
-/// face each other) is a keyway or a slit: it is cut after the hole, so the drill never meets it.
-/// Two pockets with the hole in the web between them have walls that face away from each other,
-/// and do open it.
-pub fn side(brep: &Brep, g: &CylGroup, next: &[&Face]) -> Option<(Vec<usize>, Vec<V>)> {
-    let (leaning, mut along): (Vec<&Face>, Vec<&Face>) = next
-        .iter()
-        .copied()
-        .filter(|f| match f.kind.as_str() {
-            "plane" => lean(g, f) < STEEP,
-            "cylinder" | "cone" => {
-                parallel(g, f)
-                    && !f.origin.is_some_and(|o| off_axis(g, o) < 1e-2)
-                    && lean(g, f) < STEEP
-            }
-            _ => false,
-        })
-        .filter(|f| {
-            f.vertices
-                .iter()
-                .any(|v| off_axis(g, *v) > 1.01 * g.radius + 1e-3)
-        })
-        .partition(|f| f.kind != "cylinder" && lean(g, f) >= STRAIGHT);
-    // Leaning walls that go all the way round are the end of the hole: MACH-HOLE-SLANTED names a
-    // flat one, the curved end names a cone. But MACH-HOLE-SLANTED sees a whole hole only; a flat
-    // wall that leaves less than that stays here, so that it is not lost.
-    let ids: Vec<usize> = leaning.iter().map(|f| f.id).collect();
-    let an_end = goes_round(g, &rim(brep, &g.faces, &ids));
-    along.extend(
-        leaning
-            .into_iter()
-            .filter(|f| !an_end || (f.kind == "plane" && !g.is_hole())),
-    );
-    let walls = || along.iter().filter(|f| f.kind == "plane");
-    if walls().any(|a| walls().any(|b| face_each_other(brep, g, a, b))) {
-        return None;
+impl Beside<'_> {
+    /// The smallest distance from the axis to the plane over the depth of the hole.
+    fn least(&self) -> f64 {
+        self.centre - self.lean.abs() * self.g.depth / 2.0
     }
-    let faces: Vec<usize> = along.iter().map(|f| f.id).collect();
-    let edge = rim(brep, &g.faces, &faces);
-    let (lo, hi) = depths(g, &edge);
-    (lo < hi).then_some((faces, edge))
-}
 
-/// How far a wall leans from the axis of the hole: the sine of the angle, 0 for a wall parallel to
-/// it. The lean of a cone comes from its mesh.
-fn lean(g: &CylGroup, f: &Face) -> f64 {
-    match f.kind.as_str() {
-        "plane" => dot(f.normal, g.axis).abs(),
-        "cone" => {
-            let (mut along, mut area) = (0.0, 0.0);
-            for t in &f.triangles {
-                let [Some(a), Some(b), Some(c)] = t.map(|i| f.vertices.get(i)) else {
-                    continue;
+    /// The web from the hole wall to the plane, at `angle` from `out` and at the depth `along`.
+    fn web_at(&self, angle: f64, along: f64) -> f64 {
+        (self.centre + along * self.lean) / angle.cos() - self.g.radius
+    }
+
+    /// The thinnest web from the hole wall to the face, over every direction and every part of the
+    /// depth where the face is the first one beside the hole. `None` when it is so nowhere, or when
+    /// its plane passes through the hole and the face meets the hole wall. The web grows with the
+    /// angle, so the sectors nearest to the face normal come first.
+    fn web(&self) -> Option<f64> {
+        let near = self.near();
+        let mut sectors: Vec<(f64, f64)> = self
+            .angle_cuts(&near)
+            .windows(2)
+            .filter(|w| (w[1] - w[0]) * self.g.radius >= MIN_SLICE)
+            .map(|w| {
+                // The angle of the sector nearest to the face normal, and its middle.
+                let first = if w[0] <= 0.0 && w[1] >= 0.0 {
+                    0.0
+                } else {
+                    w[0].abs().min(w[1].abs())
                 };
-                let n = cross(sub(*b, *a), sub(*c, *a));
-                along += dot(n, g.axis).abs();
-                area += len(n);
+                (first, (w[0] + w[1]) / 2.0)
+            })
+            .collect();
+        sectors.sort_by(|a, b| a.0.total_cmp(&b.0));
+        let mut best: Option<f64> = None;
+        for (first, mid) in sectors {
+            if best.is_some_and(|b| b <= self.least() / first.cos() - self.g.radius) {
+                break;
             }
-            if area > 0.0 { along / area } else { 1.0 }
+            let d = add(scale(self.out, mid.cos()), scale(self.side, mid.sin()));
+            for w in depth_cuts(&near, self.g, d, self.reach).windows(2) {
+                let along = (w[0] + w[1]) / 2.0;
+                if w[1] - w[0] < MIN_SLICE || !self.is_first(d, along, self.web_at(mid, along)) {
+                    continue;
+                }
+                let web = self.web_at(first, w[0]).min(self.web_at(first, w[1]));
+                if web <= START && self.centre < self.g.radius {
+                    return None;
+                }
+                let web = web.max(0.0);
+                best = Some(best.map_or(web, |b| b.min(web)));
+            }
         }
-        _ => 0.0,
+        best
+    }
+
+    /// True when the ray from the hole wall along `d`, at the depth `along`, meets the face first,
+    /// after `web` mm.
+    fn is_first(&self, d: V, along: f64, web: f64) -> bool {
+        // A web of nothing: the hole breaks through the face (open at the side).
+        if web <= 1e-6 {
+            return false;
+        }
+        let o = add(
+            add(self.g.centre, scale(self.g.axis, along)),
+            scale(d, self.g.radius + START),
+        );
+        self.mesh.hit(o, d).is_some_and(|(t, tri)| {
+            self.mesh.tris.get(tri).is_some_and(|x| x.face == self.face)
+                && (t + START - web).abs() < 1e-3
+        })
+    }
+
+    /// The triangles that can be beside the hole on the side of the face, without its own wall.
+    fn near(&self) -> Vec<Tri> {
+        let half = self.g.depth / 2.0;
+        let apart = |p: &[V; 3], d: V, lo: f64, hi: f64| {
+            p.iter().all(|v| dot(*v, d) < lo) || p.iter().all(|v| dot(*v, d) > hi)
+        };
+        self.mesh
+            .tris
+            .iter()
+            .filter(|t| !self.g.faces.contains(&t.face))
+            .filter(|t| {
+                let p = [t.a, t.b, t.c].map(|v| sub(v, self.g.centre));
+                !apart(&p, self.g.axis, -half - START, half + START)
+                    && !apart(&p, self.out, 0.0, self.reach + START)
+                    && !apart(&p, self.side, -self.reach, self.reach)
+            })
+            .copied()
+            .collect()
+    }
+
+    /// The angles from `out` (sorted) where the faces beside the hole can change: the corners of
+    /// the mesh, and the points where its edges pass an end of the hole. At the first and the last
+    /// angle the plane of the face gets too far away for a finding.
+    fn angle_cuts(&self, near: &[Tri]) -> Vec<f64> {
+        let half = self.g.depth / 2.0;
+        let limit = (self.least().max(0.0) / self.reach).min(1.0).acos();
+        let mut cuts = vec![-limit, limit];
+        let mut push = |p: V| cuts.push(dot(p, self.side).atan2(dot(p, self.out)));
+        for t in near {
+            let p = [t.a, t.b, t.c].map(|v| sub(v, self.g.centre));
+            let z = p.map(|v| dot(v, self.g.axis));
+            for i in 0..3 {
+                let j = (i + 1) % 3;
+                if z[i].abs() <= half + START {
+                    push(p[i]);
+                }
+                for end in [-half, half] {
+                    let (a, b) = (z[i] - end, z[j] - end);
+                    if a * b < 0.0 {
+                        push(add(p[i], scale(sub(p[j], p[i]), a / (a - b))));
+                    }
+                }
+            }
+        }
+        cuts.retain(|a| a.abs() <= limit);
+        cuts.sort_by(f64::total_cmp);
+        cuts.dedup_by(|a, b| *a - *b < 1e-7);
+        cuts
     }
 }
 
-/// True when the rim leaves no gap wider than [`GAP`] round the axis.
-fn goes_round(g: &CylGroup, rim: &[V]) -> bool {
-    let (u, v) = frame(g);
-    let mut at: Vec<f64> = rim
-        .iter()
-        .map(|p| sub(*p, g.centre))
-        .map(|d| dot(d, v).atan2(dot(d, u)))
-        .collect();
-    at.sort_by(f64::total_cmp);
-    let (Some(first), Some(last)) = (at.first(), at.last()) else {
-        return false;
-    };
-    first + TAU - last <= GAP && at.windows(2).all(|w| w[1] - w[0] <= GAP)
-}
-
-/// True for two flat walls with the open space between them, seen along the axis of the hole, so
-/// that draft on the two does not matter.
-fn face_each_other(brep: &Brep, g: &CylGroup, a: &Face, b: &Face) -> bool {
-    let across = |n: V| unit(sub(n, scale(g.axis, dot(n, g.axis))));
-    let (m, n) = (across(a.normal), across(b.normal));
-    dot(m, n) < -0.99 && dot(m, sub(brep.centre(b), brep.centre(a))) > 0.0
+/// The depths along the hole axis (from its middle, sorted, both ends of the hole included)
+/// where the first face beside the hole in the direction `d` (across the axis) can change. Take the
+/// section of the mesh with the plane through the axis and `d`: each triangle gives a line piece in
+/// it. The faces of a solid meet only at edges, so between two neighbouring ends of these pieces
+/// one ray along `d` answers for the whole part. Only pieces from the hole wall out to `reach`
+/// count.
+fn depth_cuts(near: &[Tri], g: &CylGroup, d: V, reach: f64) -> Vec<f64> {
+    let half = g.depth / 2.0;
+    let side = cross(g.axis, d);
+    let mut cuts = vec![-half, half];
+    for t in near {
+        let p = [t.a, t.b, t.c].map(|v| sub(v, g.centre));
+        let s = p.map(|v| dot(v, side));
+        if s.iter().all(|x| *x > ON_PLANE) || s.iter().all(|x| *x < -ON_PLANE) {
+            continue;
+        }
+        // (depth, distance from the axis) of the ends of the line piece.
+        let mut ends: Vec<(f64, f64)> = Vec::new();
+        for i in 0..3 {
+            let j = (i + 1) % 3;
+            if s[i].abs() <= ON_PLANE {
+                ends.push((dot(p[i], g.axis), dot(p[i], d)));
+            } else if s[j].abs() > ON_PLANE && s[i] * s[j] < 0.0 {
+                let q = add(p[i], scale(sub(p[j], p[i]), s[i] / (s[i] - s[j])));
+                ends.push((dot(q, g.axis), dot(q, d)));
+            }
+        }
+        if ends.iter().all(|e| e.1 < g.radius - START) || ends.iter().all(|e| e.1 > reach + START) {
+            continue;
+        }
+        for (i, a) in ends.iter().enumerate() {
+            cuts.push(a.0);
+            // A piece that passes the hole wall: the rays start there.
+            for b in ends.iter().skip(i + 1) {
+                let (da, db) = (a.1 - g.radius, b.1 - g.radius);
+                if da * db < 0.0 {
+                    cuts.push(a.0 + (b.0 - a.0) * da / (da - db));
+                }
+            }
+        }
+    }
+    cuts.retain(|a| (-half..=half).contains(a));
+    cuts.sort_by(f64::total_cmp);
+    cuts.dedup_by(|a, b| *a - *b < 1e-7);
+    cuts
 }

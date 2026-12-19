@@ -9,6 +9,7 @@ use crate::brep::{Brep, Face};
 use crate::geom::{Mesh, V, add, cross, dot, len, scale, sub, unit};
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::Settings;
+use crate::sheet_bend::{self, SharpBend};
 use crate::walls::samples_of;
 
 /// Least share of the surface area whose thickness is the sheet thickness: the rest are the
@@ -26,6 +27,8 @@ pub struct Sheet {
     pub share: f64,
     /// The bends: the inside (concave) and the outside (convex) cylinder face of each.
     pub bends: Vec<(usize, usize)>,
+    /// The bends with no inside radius (sheet_bend.rs).
+    pub sharp: Vec<SharpBend>,
 }
 
 /// Thickness behind a face point: the distance into the part to the next face.
@@ -41,7 +44,8 @@ fn tol(t: f64) -> f64 {
 
 /// The part as a bent sheet, when it is one: the thickness behind most of its surface is one
 /// value, small against the part, and it has bends (a concave cylinder face with a convex one
-/// on the same axis, its radius larger by the thickness, that do not go all the way round).
+/// on the same axis, its radius larger by the thickness, that do not go all the way round; or a
+/// sharp inside edge with an outside round of the thickness about it).
 pub fn detect(brep: &Brep, mesh: &Mesh, acc: &Access) -> Option<Sheet> {
     // (thickness, area it stands for)
     let mut probes: Vec<(f64, f64)> = Vec::new();
@@ -80,10 +84,12 @@ pub fn detect(brep: &Brep, mesh: &Mesh, acc: &Access) -> Option<Sheet> {
         return None;
     }
     let bends = bends(brep, t);
-    (!bends.is_empty()).then_some(Sheet {
+    let sharp = sheet_bend::sharp(brep, t);
+    (!bends.is_empty() || sharp.iter().any(|b| b.round)).then_some(Sheet {
         thickness: t,
         share,
         bends,
+        sharp,
     })
 }
 
@@ -135,14 +141,17 @@ fn bends(brep: &Brep, t: f64) -> Vec<(usize, usize)> {
 /// MACH-SHEET-PART: the part is a bent sheet.
 pub fn sheet_hit(rules: &Rules, brep: &Brep, sh: &Sheet) -> Hit {
     let mut faces: Vec<usize> = sh.bends.iter().flat_map(|&(a, b)| [a, b]).collect();
+    faces.extend(sh.sharp.iter().flat_map(|b| b.faces));
     faces.sort_unstable();
     faces.dedup();
-    let at = brep
-        .faces
-        .get(sh.bends[0].0)
+    let at = sh
+        .bends
+        .first()
+        .and_then(|b| brep.faces.get(b.0))
         .map(|f| brep.centre(f))
+        .or(sh.sharp.first().map(|b| b.at))
         .unwrap_or_default();
-    let n = sh.bends.len();
+    let n = sh.bends.len() + sh.sharp.len();
     hit(
         rules,
         HitSpec {

@@ -7,8 +7,8 @@
 3. **A hole needs a whole ring.** A cylinder under 300 degrees still counts as a hole when some depth has the whole ring, so a deep pocket beside a hole does not hide it; a slot end, a pocket corner or a corner relief never counts.
 4. **A wall with draft is a side, not an end.** A flat or conical wall that leans less than about 44 degrees from the axis (sine 0.70) opens the side when its rim leaves a gap of more than 35 degrees round the hole; with no such gap it is the end, and MACH-HOLE-SLANTED reports it. The two rules ask the same function, so a flat face is in one finding only. A steep end that leaves too little wall for MACH-HOLE-SLANTED to see a hole is reported here, so that it is not lost.
 
-**Why.** The book gives the guideline without numbers; the limits are our own and are named in `hole_cross.rs`, `hole_side.rs` and `docs/machinability.md`.
+**Why.** The book gives the guideline without numbers; the limits are our own and are named in `hole_cross.rs`, `hole_open.rs` (called `hole_side.rs` before the merge with main, where MACH-HOLE-EDGE took that name) and `docs/machinability.md`.
 
 **Dropped.** The test "the axis is inside the other hole" for the bad case: it calls every pair of crossing axes bad, against the issue's example. A finding for a keyway or a slit: it is cut after the hole.
 
-**Cost to change.** The limits are constants in `hole_cross.rs` and `hole_side.rs`. Reading the pages: one flag in `rules.json`, one row in the docs and the list in `tests/sources.rs`.
+**Cost to change.** The limits are constants in `hole_cross.rs` and `hole_open.rs`. Reading the pages: one flag in `rules.json`, one row in the docs and the list in `tests/sources.rs`.

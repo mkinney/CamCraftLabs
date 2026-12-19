@@ -66,11 +66,11 @@ pub struct Corner {
 
 /// The faces where an inside corner is a joint, not a corner between two walls: the faces of the
 /// bosses and the sides of the ribs. The check and the Round corners fix both leave these out.
-pub fn joints(brep: &Brep, field: &Field, bosses: &[Boss]) -> BTreeSet<usize> {
+pub fn joints(brep: &Brep, field: &Field, bosses: &[Boss], pull: V) -> BTreeSet<usize> {
     bosses
         .iter()
         .flat_map(|b| b.faces.iter().chain(&b.hole_faces).copied())
-        .chain(ribs::find(brep, field).iter().flat_map(|r| r.sides))
+        .chain(ribs::find(brep, field, pull).iter().flat_map(|r| r.sides))
         .collect()
 }
 

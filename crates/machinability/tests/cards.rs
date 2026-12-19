@@ -35,7 +35,9 @@ fn every_rule_has_a_sketch_and_every_sketch_a_rule() {
         .filter_map(|e| e.ok()?.file_name().into_string().ok())
         .collect();
     files.sort();
-    let want: Vec<String> = ids.iter().map(|id| format!("{id}.svg")).collect();
+    // sorted as file names: MACH-THREAD-ENGAGE.svg comes before MACH-THREAD.svg
+    let mut want: Vec<String> = ids.iter().map(|id| format!("{id}.svg")).collect();
+    want.sort();
     assert_eq!(files, want, "{dir} holds exactly one <rule>.svg per rule");
 }
 

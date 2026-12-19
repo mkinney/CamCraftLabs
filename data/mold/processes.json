@@ -5,7 +5,7 @@
     "injection": {
       "name": "Injection on a small upright machine (PP, PE, PS, ABS)",
       "kind": "process",
-      "rules": ["MOLD-DRAFT", "MOLD-DRAFT-TEXTURE", "MOLD-DRAFT-SHUTOFF", "MOLD-UNDERCUT", "MOLD-SIDE-ACTION","MOLD-STRIP", "MOLD-WALL", "MOLD-WALL-UNIFORM", "MOLD-THICK", "MOLD-CORNER", "MOLD-RIB", "MOLD-BOSS", "MOLD-CORE-PIN", "MOLD-TEXT", "MOLD-SHOT", "MOLD-CLAMP", "MOLD-FLOW", "MOLD-SIZE", "MOLD-SHRINK", "MOLD-SHRINK-ANISO", "MOLD-PARTING", "MOLD-SPRUE", "MOLD-RUNNER", "MOLD-COLD-SLUG", "MOLD-GATE", "MOLD-GATE-FAN", "MOLD-GATE-TAB", "MOLD-GATE-TUNNEL", "MOLD-GATE-PIN", "MOLD-VENT", "MOLD-EJECT", "MOLD-ALIGN", "MOLD-BLOCK", "MOLD-WELD"],
+      "rules": ["MOLD-DRAFT", "MOLD-DRAFT-TEXTURE", "MOLD-DRAFT-SHUTOFF", "MOLD-UNDERCUT", "MOLD-SIDE-ACTION", "MOLD-THREAD","MOLD-STRIP", "MOLD-WALL", "MOLD-WALL-UNIFORM", "MOLD-WALL-VAR", "MOLD-THICK", "MOLD-CORNER", "MOLD-RIB", "MOLD-GUSSET", "MOLD-BOSS", "MOLD-BOSS-GAP", "MOLD-HOLE-EDGE", "MOLD-HINGE", "MOLD-CORE-PIN", "MOLD-SNAP", "MOLD-TEXT", "MOLD-SHOT", "MOLD-CLAMP", "MOLD-FLOW", "MOLD-SIZE", "MOLD-SHRINK", "MOLD-SHRINK-ANISO", "MOLD-PARTING", "MOLD-SPRUE", "MOLD-RUNNER", "MOLD-COLD-SLUG", "MOLD-GATE", "MOLD-GATE-FAN", "MOLD-GATE-TAB", "MOLD-GATE-TUNNEL", "MOLD-GATE-PIN", "MOLD-VENT", "MOLD-EJECT", "MOLD-ALIGN", "MOLD-BLOCK", "MOLD-WELD"],
       "materials": ["pp", "hdpe", "ldpe", "ps", "abs"],
       "values": {
         "mold": { "text": "aluminium or steel halves, separated by hand; the lower half on the table stud or bolted to the platen, the upper half on shoulder bolts", "src": "morgan-g", "page": "27-31", "checked": true },
@@ -115,6 +115,33 @@
       "mold_materials": ["epoxacast655"],
       "values": {
         "mold": { "text": "rigid epoxy, released; it does not flex, so the undercut and draft rules of injection apply", "src": "epoxacast655", "page": "PDF p. 1", "checked": true }
+      }
+    },
+    "rotational": {
+      "name": "Rotational molding of plastic powder (hollow parts: tanks, bins, floats, cases)",
+      "kind": "process",
+      "rules": ["MOLD-DRAFT", "MOLD-DRAFT-TEXTURE", "MOLD-UNDERCUT", "MOLD-STRIP", "MOLD-SIDE-ACTION", "ROTO-CORNER", "ROTO-ANGLE", "ROTO-WALL", "ROTO-PASSAGE", "ROTO-BOSS", "ROTO-PANEL", "ROTO-TAPER", "ROTO-THREAD", "ROTO-SHRINK"],
+      "materials": ["hdpe", "ldpe"],
+      "values": {
+        "corner_radius": { "min": 0.1875, "unit": "in", "text": "1/4 in is better; smaller corners leave voids", "src": "amcp706-312", "page": "2-7, 6-3", "checked": true },
+        "wall": { "min": 0.05, "max": 0.06, "unit": "in", "text": "the lower limit of the wall is 0.05 to 0.06 in; the process makes the wall nearly even", "src": "amcp706-312", "page": "6-4", "checked": true },
+        "passage_ratio": { "min": 4, "unit": "x wall", "text": "width of a rib or narrow passage, or the powder bridges it", "src": "amcp706-312", "page": "5-7", "checked": true },
+        "taper": { "min": 6, "max": 8, "unit": "deg", "text": "deep ribs, joined double walls and handles; given for crosslinked PE", "src": "amcp706-312", "page": "2-7", "checked": true },
+        "shrink": { "min": 1.25, "max": 2.5, "unit": "%", "text": "measured on crosslinked PE", "src": "amcp706-312", "page": "6-4", "checked": true }
+      }
+    },
+    "rubber": {
+      "name": "Molded rubber (seals, grommets, lip seals)",
+      "kind": "process",
+      "rules": ["RUBBER-UNDERCUT", "RUBBER-KNIFE-EDGE", "RUBBER-HOLE", "RUBBER-CORNER", "RUBBER-PARTING-EDGE", "RUBBER-HARDNESS", "RUBBER-INSERT"],
+      "materials": ["rubber"],
+      "values": {
+        "corner_radius": { "min": 0.25, "unit": "mm", "text": "0.010 in is possible; over 0.050 in (1.27 mm) is better", "src": "mnrubber", "page": "2-4", "checked": true },
+        "hole_depth": { "max": 2, "unit": "x diameter", "src": "mnrubber", "page": "2-5", "checked": true },
+        "hole_diameter": { "min": 1.27, "unit": "mm", "text": "about 0.050 in", "src": "mnrubber", "page": "2-5", "checked": true },
+        "knife_flat": { "min": 0.25, "unit": "mm", "text": "end a knife edge with a flat of at least 0.010 in, or it tears at demolding or deflashing", "src": "mnrubber", "page": "2-5", "checked": true },
+        "hardness_easy": { "min": 30, "max": 80, "unit": "Shore A", "text": "outside this range is hard to make with complex shapes or deep undercuts", "src": "mnrubber", "page": "2-4", "checked": true },
+        "insert_rubber": { "min": 0.51, "unit": "mm", "text": "rubber over an insert, at least 0.020 in", "src": "mnrubber", "page": "2-6", "checked": true }
       }
     }
   }

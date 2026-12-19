@@ -10,7 +10,7 @@ use machinability_web::abi::step_text;
 use machinability_web::report::{check_size, error, faces, reader};
 use machinability_web::step;
 use mold::settings::{parse_pull, parse_side_actions, process_and_material};
-use mold::{Settings, cards, cast, data, material};
+use mold::{Settings, cards, cast, data, material, rotational, rubber};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -18,7 +18,7 @@ use serde_json::{Value, json};
 #[derive(Debug, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Options {
-    /// `injection` (default) or a gravity casting process.
+    /// `injection` (default), a gravity casting process or `rotational`.
     pub process: Option<String>,
     /// A plastic for injection (default pp), a metal for casting.
     pub material: Option<String>,
@@ -31,6 +31,8 @@ pub struct Options {
     /// The ways side actions leave the part, as `mold check --side-action` takes them: `+y`,
     /// `+y;-x` (CamCraftLabs#569).
     pub side_actions: Option<String>,
+    /// The hardness of a rubber in Shore A, for the `rubber` process (CamCraftLabs#619).
+    pub hardness: Option<f64>,
     /// The unit of an STL file, which names none: `mm` (default) or `inch`.
     pub stl_unit: Option<String>,
 }
@@ -62,6 +64,12 @@ pub fn settings(options: &str) -> Result<(Settings, f64), String> {
     if let Some(t) = o.side_actions {
         s.side_actions = parse_side_actions(&t)?;
     }
+    if let Some(h) = o.hardness {
+        if !rubber::is_rubber(&s.process) {
+            return Err("hardness: it applies to the rubber process only".into());
+        }
+        s.hardness = Some(rubber::valid_hardness(h)?);
+    }
     let unit = match o.stl_unit.as_deref().unwrap_or("mm") {
         "mm" => 1.0,
         "inch" => 25.4,
@@ -90,11 +98,17 @@ fn checks(process: &str) -> Result<Vec<String>, String> {
     let table = mold::rules::rules()?;
     let ids: &[&str] = if cast::is_casting(process) {
         &cast::PART_RULES
+    } else if rotational::is_rotational(process) {
+        &rotational::PART_RULES
+    } else if rubber::is_rubber(process) {
+        &rubber::PART_RULES
     } else {
         &mold::hit::PART_RULES
     };
+    // The page takes no thread mark, so it does not say that it checked threads.
     Ok(ids
         .iter()
+        .filter(|id| **id != "MOLD-THREAD")
         .filter_map(|id| table.rules.get(*id))
         .map(|r| r.title.clone())
         .collect())
@@ -145,9 +159,16 @@ pub fn choices_json() -> String {
             json!({ "id": id, "name": name })
         };
         let mut out = Vec::new();
-        for id in std::iter::once("injection").chain(cast::CASTING) {
+        let all = std::iter::once("injection")
+            .chain(cast::CASTING)
+            .chain([rotational::PROCESS, rubber::PROCESS]);
+        for id in all {
             let ids = if cast::is_casting(id) {
                 cast::metals(id)?
+            } else if rotational::is_rotational(id) {
+                rotational::materials()?
+            } else if rubber::is_rubber(id) {
+                rubber::materials_of()?
             } else {
                 material::ids(&materials)
             };

@@ -8,9 +8,9 @@ use crate::near::{self, Envelope};
 use crate::rules::{Hit, Rules, rules};
 use crate::settings::{Settings, label, setups_text};
 use crate::{
-    angles, chamfers, coolant, corners, edges, finish, freeform, hold, hole_cross, holes, material,
-    plan, sheet, sheet_holes, small, specs, stock, summary, tapped, threads, tubes, walls, waste,
-    workhold,
+    angles, cbore, chamfers, coolant, corners, edges, finish, freeform, harden, hold, hole_cross,
+    hole_edge, hole_small, holes, material, plan, sheet, sheet_bend, small, specs, stock, summary,
+    tapped, threads, tubes, walls, waste, workhold,
 };
 use findings::{Report, Severity};
 use serde::Serialize;
@@ -96,6 +96,7 @@ pub struct Analysis {
 }
 
 pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String> {
+    crate::bore::validate(brep, s)?;
     let rules = rules()?;
     let mesh = Mesh::from_brep(brep);
     if mesh.tris.is_empty() {
@@ -122,9 +123,14 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     let extra = hold::setups_extra(&setup_plan, &hold::overhangs(&acc, &setup_plan));
     hits.extend(access::setups_hit(&rules, brep, &set, s, extra));
     hits.extend(hold::check(&rules, brep, &setup_plan, s));
+    hits.extend(crate::slot_depth::check(&rules, brep, &mesh, &acc, s, &mat));
     hits.extend(walls::deep(&rules, brep, &mesh, &acc, s));
     hits.extend(walls::thin(&rules, brep, &mesh, &acc, s));
-    hits.extend(tubes::thin(&rules, brep, &mesh, &acc, s));
+    let tube_hits = tubes::thin(&rules, brep, &mesh, &acc, s);
+    // A tube's wall is MACH-THIN-CYL-WALL's, so its bore gets no MACH-HOLE-EDGE (#612).
+    let tube_faces: Vec<usize> = tube_hits.iter().flat_map(|h| h.faces.clone()).collect();
+    hits.extend(tube_hits);
+    hits.extend(hole_edge::check(&rules, brep, &mesh, s, &tube_faces));
     let small_hits = small::check(&rules, brep, &mesh, &acc, s);
     // A tool cannot get beside the walls of a feature that is narrower than the tool: the small
     // feature finding says it, so the same faces are not also reported as an undercut.
@@ -142,13 +148,13 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     });
     hits.extend(sheet::fold_hits(&rules, brep, &folds, s));
     let sheet = sheet::detect(brep, &mesh, &acc);
-    hits.extend(sheet.as_ref().map(|sh| sheet::sheet_hit(&rules, brep, sh)));
     if let Some(sh) = &sheet {
-        hits.extend(sheet_holes::check(&rules, brep, &mesh, sh));
+        hits.extend(sheet_bend::sheet_hits(&rules, brep, &mesh, sh, &mat));
     }
     hits.extend(waste::check(&rules, brep));
-    hits.extend(holes::check(&rules, brep, &mesh, s));
+    hits.extend(holes::check(&rules, brep, &mesh, s)?);
     hits.extend(hole_cross::check(&rules, brep, &mesh));
+    hits.extend(hole_small::check(&rules, brep, s, &mat));
     let size_hits = stock::check(&rules, brep, s);
     let travel_failed = size_hits.iter().any(|h| h.finding.rule_id == "MACH-TRAVEL");
     hits.extend(size_hits);
@@ -187,6 +193,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     // Tap drill holes (CamCraftLabs#616): a proposal costs nothing until it is confirmed.
     let tapped = tapped::find(brep, s)?;
     hits.extend(tapped::check(&rules, &tapped, &mat)?);
+    hits.extend(cbore::check(&rules, brep, &tapped)?);
     hits.extend(finish::check(
         &rules,
         brep,
@@ -194,6 +201,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         (&mat_id, &mat),
         middle,
     )?);
+    hits.extend(harden::check(&rules, brep, &mesh, &acc, s, &mat));
     let factor = material::factor(&mat, rules.weights.material_floor);
     hits.extend(material::check(&rules, &mat_id, &mat, factor, middle));
     if s.coolant < mat.coolant.need {

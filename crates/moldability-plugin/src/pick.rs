@@ -40,22 +40,7 @@ pub fn wanted(params: &Value) -> Result<Option<Pick>, String> {
     let [item] = items else {
         return Err(ONE.into());
     };
-    let face = match item.get("type").and_then(Value::as_str) {
-        Some("face") => true,
-        Some("edge") => false,
-        _ => return Err(ONE.into()),
-    };
-    let body = item.get("body").and_then(Value::as_str).ok_or(ONE)?;
-    let index = item
-        .get("index")
-        .and_then(Value::as_u64)
-        .and_then(|i| usize::try_from(i).ok())
-        .ok_or(ONE)?;
-    Ok(Some(Pick {
-        face,
-        body: body.to_string(),
-        index,
-    }))
+    Pick::read(item).map(Some).ok_or(ONE.into())
 }
 
 fn v3(v: Option<&Value>) -> Option<V> {
@@ -77,6 +62,20 @@ fn upward(d: V) -> V {
 }
 
 impl Pick {
+    /// SolidCraft's selection reference of a face or an edge; none for anything else.
+    pub fn read(item: &Value) -> Option<Pick> {
+        let face = match item.get("type")?.as_str()? {
+            "face" => true,
+            "edge" => false,
+            _ => return None,
+        };
+        Some(Pick {
+            face,
+            body: item.get("body")?.as_str()?.to_string(),
+            index: usize::try_from(item.get("index")?.as_u64()?).ok()?,
+        })
+    }
+
     /// The command that lists the picked body's faces or edges.
     pub fn command(&self) -> (&'static str, Value) {
         let name = if self.face {

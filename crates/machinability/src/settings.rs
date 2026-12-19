@@ -18,6 +18,10 @@ pub struct Settings {
     pub max_wall_ratio: f64,
     /// Largest hole depth to diameter ratio for a plain twist drill without pecking.
     pub max_hole_ratio: f64,
+    /// Smallest practical drill diameter in mm (MACH-HOLE-SMALL, CamCraftLabs#637); 0 turns the
+    /// rule off. The diameter of the smallest tool is the limit when it is smaller.
+    #[serde(default = "default_min_drill")]
+    pub min_drill: f64,
     /// A flat-bottomed blind hole is offered the fix "make it a through hole" only when the
     /// material under its floor is thinner than this many hole diameters (CamCraftLabs#274).
     #[serde(default = "default_through_floor_ratio")]
@@ -58,6 +62,9 @@ pub struct Settings {
     /// the designation. Such a hole is checked as that thread, with no proposal.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub hole_threads: Vec<crate::tapped::NamedThread>,
+    /// Wall face ids explicitly machined by boring, even at standard drill diameters.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub bored_holes: Vec<usize>,
     /// Height of the vise or fixture under the part, in mm (MACH-NEAR-TRAVEL, Z room). None:
     /// the default for the machine's Z travel (`z_default`).
     #[serde(default)]
@@ -78,6 +85,9 @@ pub struct Settings {
     /// How far, in degrees, a draft may be from a stock angle and still be cut by that tool.
     #[serde(default = "default_draft_tolerance")]
     pub draft_tolerance: f64,
+    /// The part is hardened after machining (MACH-HARDEN, CamCraftLabs#617); steels only.
+    #[serde(default)]
+    pub hardened: bool,
 }
 
 fn default_draft_angles() -> Vec<f64> {
@@ -181,6 +191,13 @@ fn default_through_floor_ratio() -> f64 {
     3.0
 }
 
+/// The default smallest practical drill in mm, about 1/8 inch (rules.json, MACH-HOLE-SMALL).
+pub const DEFAULT_MIN_DRILL: f64 = 3.0;
+
+fn default_min_drill() -> f64 {
+    DEFAULT_MIN_DRILL
+}
+
 /// The default smallest tool radius in mm: a 6 mm end mill. Molds and dies use smaller tools;
 /// lower the setting for them.
 pub const DEFAULT_TOOL_MIN_RADIUS: f64 = 3.0;
@@ -197,6 +214,7 @@ impl Default for Settings {
             max_wall_ratio: 12.0,
             // Bralla 2nd ed. pp. 4.47, 4.50 and Machinery's Handbook 29th ed. p. 1064 (CamCraftLabs#190).
             max_hole_ratio: 3.0,
+            min_drill: DEFAULT_MIN_DRILL,
             max_through_floor_ratio: default_through_floor_ratio(),
             spacing: 1.0,
             machine_stock_faces: false,
@@ -209,11 +227,13 @@ impl Default for Settings {
             threads: Vec::new(),
             tapped: Vec::new(),
             hole_threads: Vec::new(),
+            bored_holes: Vec::new(),
             workholding_height: None,
             tool_length: None,
             finish_ra: default_finish(),
             draft_angles: default_draft_angles(),
             draft_tolerance: default_draft_tolerance(),
+            hardened: false,
         }
     }
 }

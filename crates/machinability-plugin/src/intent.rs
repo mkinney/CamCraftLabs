@@ -20,12 +20,13 @@ use serde_json::{Map, Value, json};
 /// The key of the intent in the plugin's design document.
 pub const KEY: &str = "intent";
 /// The fields of an intent, in the order the reply and the panel give them.
-pub const FIELDS: [&str; 5] = [
+pub const FIELDS: [&str; 6] = [
     "material",
     "machine",
     "finish_ra",
     "tool_min_diameter",
     "stock",
+    "hardened",
 ];
 /// The machines an intent may name, as the tool directions of
 /// `machinability::settings::parse_directions`, with what each one is.
@@ -55,6 +56,8 @@ pub struct Intent {
     pub tool_min_diameter: Option<f64>,
     /// The stock block X, Y, Z, mm.
     pub stock: Option<[f64; 3]>,
+    /// The part is hardened after machining (MACH-HARDEN, CamCraftLabs#617).
+    pub hardened: Option<bool>,
 }
 
 fn material(m: &str) -> Result<String, String> {
@@ -93,6 +96,15 @@ fn stock(v: [f64; 3]) -> Result<[f64; 3], String> {
     machinability::settings::size("stock", v)
 }
 
+/// `yes` or `no` (the dialog's words for the hardened field).
+fn yes_no(t: &str) -> Result<bool, String> {
+    match t.trim().to_ascii_lowercase().as_str() {
+        "yes" => Ok(true),
+        "no" => Ok(false),
+        _ => Err(format!("hardened: give yes or no, not `{t}`")),
+    }
+}
+
 fn number(v: &Value, key: &str) -> Result<f64, String> {
     v.as_f64()
         .filter(|x| x.is_finite())
@@ -116,6 +128,7 @@ impl Intent {
             "finish_ra" => self.finish_ra.is_some(),
             "tool_min_diameter" => self.tool_min_diameter.is_some(),
             "stock" => self.stock.is_some(),
+            "hardened" => self.hardened.is_some(),
             _ => false,
         }
     }
@@ -127,6 +140,7 @@ impl Intent {
             "finish_ra" => self.finish_ra = None,
             "tool_min_diameter" => self.tool_min_diameter = None,
             "stock" => self.stock = None,
+            "hardened" => self.hardened = None,
             _ => {}
         }
     }
@@ -142,6 +156,7 @@ impl Intent {
         self.finish_ra = other.finish_ra.or(self.finish_ra);
         self.tool_min_diameter = other.tool_min_diameter.or(self.tool_min_diameter);
         self.stock = other.stock.or(self.stock);
+        self.hardened = other.hardened.or(self.hardened);
     }
 
     /// The intent as the design keeps it and the replies give it: only the fields it sets.
@@ -161,6 +176,9 @@ impl Intent {
         }
         if let Some(v) = self.stock {
             m.insert("stock".into(), json!(v));
+        }
+        if let Some(v) = self.hardened {
+            m.insert("hardened".into(), json!(v));
         }
         Value::Object(m)
     }
@@ -205,6 +223,10 @@ impl Intent {
                 .map(|v| number(v, "tool_min_diameter").and_then(tool))
                 .transpose()?,
             stock: o.get("stock").map(stock_of).transpose()?,
+            hardened: o
+                .get("hardened")
+                .map(|v| v.as_bool().ok_or("hardened: give true or false"))
+                .transpose()?,
         })
     }
 }
@@ -265,6 +287,9 @@ pub fn settings(values: &Value, intent: Option<&Intent>) -> Result<(Settings, Va
     if let Some(v) = i.stock {
         s.stock = Some(v);
     }
+    if let Some(h) = i.hardened {
+        s.hardened = h;
+    }
     let mut from = Map::new();
     for f in FIELDS {
         let source = if i.has(f) { "design" } else { "settings" };
@@ -277,6 +302,7 @@ pub fn settings(values: &Value, intent: Option<&Intent>) -> Result<(Settings, Va
         "finish_ra": s.finish_ra,
         "tool_min_diameter": s.tool_min_radius * 2.0,
         "stock": s.stock,
+        "hardened": s.hardened,
         "from": from,
     });
     Ok((s, used))
@@ -303,6 +329,9 @@ pub fn schema() -> Value {
         "stock_x": length("Stock X (0 = keep)"),
         "stock_y": length("Stock Y (0 = keep)"),
         "stock_z": length("Stock Z (0 = keep)"),
+        "hardened": {"type": "string", "title": "Hardened after machining (steels)", "default": "",
+            "enum": ["", "yes", "no"],
+            "description": "yes: a steel part quenched after machining (MACH-HARDEN); no: not hardened. Empty: keep."},
         "remove": {"type": "string", "title": "Remove fields", "default": "",
             "description": format!("Fields to take out, for example \"finish_ra stock\", or {REMOVE_ALL}. Empty: none.")}
     }})
@@ -329,6 +358,16 @@ pub fn line(i: &Intent) -> String {
     }
     if let Some([x, y, z]) = i.stock {
         parts.push(format!("stock {x} x {y} x {z} mm"));
+    }
+    if let Some(h) = i.hardened {
+        parts.push(
+            if h {
+                "hardened after machining"
+            } else {
+                "not hardened"
+            }
+            .to_string(),
+        );
     }
     format!("Rated with the design's intent: {}.", parts.join(", "))
 }
