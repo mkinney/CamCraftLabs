@@ -44,7 +44,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 198	shaft	rotating cylindrical machine element	uk	вал	UK-NUOS-TURN p. 7	high	first pass 2026-12-19; word read in 8 documents
 205	groove	narrow recess cut around or into a part	uk	канавка	UK-KPI-SERVO-2020 p. 67	high	first pass 2026-12-19; word read in 10 documents
 205	groove	narrow recess cut around or into a part	uk	паз	UK-ZP-CAD-2024 p. 13	high	first pass 2026-12-19; word read in 10 documents
-209	helix	spiral entry path that ramps the tool down into the material	uk	гвинтова лінія	UK-BAZ-2020 p. 48	medium	first pass 2026-12-19
+209	helix	spiral entry path that ramps the tool down into the material	uk	гвинтова лінія	UK-BAZ-2020 p. 48	low	sense not confirmed: the source may name only the curve; check the page before use; first pass 2026-12-19
 217	peck	drilling in steps, backing out to clear chips	uk	переривчасте свердління	UK-KARAZIN-2025 p. 177	medium	first pass 2026-12-19
 223	stock to leave	material deliberately left on for a later finishing pass	uk	припуск	UK-ZP-CAD-2024 p. 13	low	first pass 2026-12-19; sense: machining allowance
 231	coolant	cutting fluid or air that cools and clears chips	uk	мастильно-охолоджувальна рідина	UK-DZHEMELINSKYI-2017 p. 45	high	first pass 2026-12-19; word read in 3 documents

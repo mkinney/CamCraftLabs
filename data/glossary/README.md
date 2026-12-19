@@ -248,6 +248,10 @@ peck, spot drill). It added the reviewed first-pass book rows of id th he bg tr 
   `hi-wikidata.tsv`, so that file has no row now. For hi id th he bg and tr a test refuses a row whose
   note says `not a ...`, `not an ...` or `not the ...`. Older rows of other languages still
   carry such notes: read the note before you use the word.
+- `sense not confirmed`: the bg, th and tr words for *helix* may be the curve too, but nobody has read
+  those pages again for this question. They are `low` until someone does: then a word for the entry
+  move is raised, and a word for the curve goes to `rejected-senses.tsv`.
+- `reason for low not recorded`: the first pass marked the row `low` without saying why. Check the page.
 - `the book keeps the English term`: Indonesian and Thai books print the English CAM word
   (stepover, lead in, countersink, climb/conventional); the row gives what the book prints.
 - `sense: tool length offset`, `sense: revolute joint`, ...: terms that have no rank of their own
@@ -268,6 +272,9 @@ first-pass rows were read again for the high-risk senses before they came in (no
   It may not deny the wanted sense: ar *lead-in*, cs *dwell* and *helix* and no *dwell* did, so they are
   in `rejected-senses.tsv`. The test of the second pass also covers the 15 languages that got their
   first book rows here, except their older termbase rows.
+- *helix* is `low` with `sense not confirmed` in ar el fa hu no pl ru uk and vi, for the same reason as in
+  bg th and tr above: the word may be the curve only, and the pages were not read again. The ko rows cite
+  control makers' programming manuals and were left as they were.
 - `maker's translation, reads as machine-made`: the December 2025 Haas manuals in Polish and
   Italian. Such a row is always `low`. Its rows are now in `pl-vendor.tsv` and `it-vendor.tsv` (see
   below).

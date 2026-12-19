@@ -31,7 +31,12 @@ row may name a near sense in its note; it may not deny the wanted one. A test ho
 he bg tr, whose book rows all came with this pass. Older rows of other languages with such
 notes are not changed here.
 
-Setup rows that mean clamping say `sense: clamping`. In Turkish, *havşa*
+The bg, th and tr words for *helix* may also name only the curve. Their pages were not read again, so
+they are not in `rejected-senses.tsv`, which records what a page shows. They are `low` with the note
+`sense not confirmed`, so `camcraft_terms.resolve` proposes none of them. Every `low` book row of these
+six languages now has a note beyond the pass name; a test holds this.
+
+Setup rows that mean clamping say `sense: clamping` and are `low`, as for any nearby sense. In Turkish, *havşa*
 (countersink) was found for counterbore and not used.
 
 Terms with no rank of their own (tool length offset, revolute, slider, cylindrical joint, rigid)
@@ -47,7 +52,8 @@ Romanian: no Romanian book in the library keeps the English word for stepover, r
   NIMI *Machinist* 1st-year trade practical (Hindi, 2022, Directorate General of Training) and the
   Bureau of Indian Standards English-Hindi technical glossary. Their text layers are broken, so
   the cited pages were read as page images. As with every book, only a single term and a page are
-  recorded. The BIS glossary is a general standards glossary, so its rows are at most `medium`.
+  recorded. The BIS glossary is a general standards glossary, so its rows are at most `medium`,
+  unless a second source agrees (*thread*, which NIMI confirms, is `high`).
   Its *Feed* entry (filling or feeding in general) was not used for the cutting feed, and its
   single *Weld* row is misaligned, so *weld* comes from its compound entries and is `low`.
 - Wikidata labels and aliases are CC0. An item is used only after its English description was read

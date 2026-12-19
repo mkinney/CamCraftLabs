@@ -31,6 +31,13 @@ is `low`, and its note names the sense. A note may not deny the wanted sense: fo
 now also holds for the 15 languages that got their first book rows in this pass. Their older termbase
 rows, and the languages that had book rows before, are not changed here.
 
+**A doubted *helix* is `low`, not settled.** The cs, he and id words are rejected because their pages
+name only the curve. The ar el fa hu no pl ru uk and vi words may be the same case, but their pages were
+not read again, so they are not in `rejected-senses.tsv`. They are `low` with the note `sense not
+confirmed`, as the second pass did for bg th and tr, and `camcraft_terms.resolve` proposes none of them.
+The ko rows cite control makers' programming manuals and are not changed. Someone with the books settles
+each word: raise it if the page shows the entry move, reject it if the page shows the curve.
+
 **Maker translations.** The December 2025 Haas mill manual was read page against page in English,
 Polish and Italian. Its Polish and Italian text reads as machine-made, so its rows are `low`. Two of
 its words were rejected: the Polish name for peck drilling means percussion drilling, and the Italian

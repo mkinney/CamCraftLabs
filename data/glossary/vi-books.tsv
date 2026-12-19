@@ -41,7 +41,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 196	teeth	cutting edges of a tool, or the teeth of a gear	vi	răng	VI-BUITRUONGVY p. 53	high	first pass 2026-12-19; word read in 5 documents
 198	shaft	rotating cylindrical machine element	vi	trục	VI-BUITRUONGVY p. 99	high	first pass 2026-12-19; word read in 12 documents
 205	groove	narrow recess cut around or into a part	vi	rãnh	VI-BUITRUONGVY p. 100	high	first pass 2026-12-19; word read in 10 documents
-209	helix	spiral entry path that ramps the tool down into the material	vi	đường xoắn	VI-DANANG-CNC p. 43	medium	first pass 2026-12-19
+209	helix	spiral entry path that ramps the tool down into the material	vi	đường xoắn	VI-DANANG-CNC p. 43	low	sense not confirmed: the source may name only the curve; check the page before use; first pass 2026-12-19
 217	peck	drilling in steps, backing out to clear chips	vi	khoan nhấp	VI-DANANG-CNC p. 82	medium	first pass 2026-12-19
 217	peck	drilling in steps, backing out to clear chips	vi	khoan lỗ sâu gián đoạn	VI-HOTHITHUNGA PDF p. 54	medium	third pass 2026-12-19; G83 cycle
 223	stock to leave	material deliberately left on for a later finishing pass	vi	lượng dư	VI-HOVIETBINH p. 23	low	first pass 2026-12-19; sense: machining allowance
