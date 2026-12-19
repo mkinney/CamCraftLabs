@@ -60,6 +60,17 @@ fn want(name: &str) -> BTreeMap<String, u64> {
         .collect()
 }
 
+/// The folder of the committed files of `part`: its SolidCraft export, or, for a part whose
+/// export is not made yet (AWAITING_OUTPUT of crates/mold/tests/solidcraft.rs), the stand-in of
+/// tools/mold-parts/make_parts_plain.py in data/mold/parts.
+fn stored(part: &str) -> &'static str {
+    if std::path::Path::new(&data(&format!("solidcraft/{part}.step"))).is_file() {
+        "solidcraft"
+    } else {
+        "parts"
+    }
+}
+
 /// The STEP export of `part`: from MOLD_PARTS_STEP_DIR when it is set (CI's fresh exports),
 /// else the committed one.
 fn export(part: &str) -> String {
@@ -68,7 +79,7 @@ fn export(part: &str) -> String {
             let path = format!("{dir}/{part}.step");
             std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path}: {e}"))
         }
-        Err(_) => read(&format!("solidcraft/{part}.step")),
+        Err(_) => read(&format!("{}/{part}.step", stored(part))),
     }
 }
 
@@ -101,10 +112,11 @@ fn every_part_as_solidcraft_exports_it_gives_its_expected_findings() {
 fn the_plugin_and_the_cli_find_the_same_on_every_part() {
     for (name, part, values) in cases() {
         let s = moldability_plugin::options::settings(&values).expect("settings");
-        let step = read(&format!("solidcraft/{part}.step"));
+        let step = read(&format!("{}/{part}.step", stored(&part)));
         let plugin =
             moldability_plugin::check(&step, &s, std::slice::from_ref(&part), &[]).expect("plugin");
-        let brep = Brep::from_json(&read(&format!("solidcraft/{part}.brep.json"))).expect("brep");
+        let brep =
+            Brep::from_json(&read(&format!("{}/{part}.brep.json", stored(&part)))).expect("brep");
         let cli = mold::check(&part, &brep, &s).expect("cli");
         assert_eq!(
             counts(&plugin.reply),

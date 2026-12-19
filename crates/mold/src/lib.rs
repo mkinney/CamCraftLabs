@@ -17,8 +17,12 @@
 //! `silicone_findings`, `silicone_script`, `silicone_vents`) are CamCraftLabs#236; the page and
 //! its pictures (CamCraftLabs#237) in `page`, `picture` and `render_cli`; the gate, weld-line
 //! and vent hints (CamCraftLabs#571) in `hints`, from the fill estimate of `flow`; an undercut
-//! that a side action frees (CamCraftLabs#569) in `side_action`.
+//! that a side action frees (CamCraftLabs#569) in `side_action`; the web beside a hole
+//! (CamCraftLabs#613) in `hole_edge`; molded rubber (CamCraftLabs#619) in `rubber`,
+//! `rubber_knife` and `rubber_part`; molded lettering (CamCraftLabs#620, MOLD-TEXT) in `text`
+//! and `text_find`.
 
+pub mod boss_gaps;
 pub mod bosses;
 pub mod cards;
 pub mod cast;
@@ -44,6 +48,8 @@ pub mod gate_side;
 pub mod gate_weld;
 pub mod hints;
 pub mod hit;
+pub mod hole_edge;
+mod hole_side;
 pub mod make;
 pub mod make_cavities;
 pub mod make_checks;
@@ -67,6 +73,14 @@ mod picture_size;
 pub mod render_cli;
 pub mod rib_spacing;
 pub mod ribs;
+pub mod rubber;
+mod rubber_flat;
+#[cfg(test)]
+mod rubber_flat_tests;
+mod rubber_knife;
+mod rubber_part;
+mod rubber_round;
+mod rubber_tip;
 pub mod rules;
 pub mod sample;
 pub mod score;
@@ -80,6 +94,9 @@ pub mod silicone;
 mod silicone_findings;
 pub mod silicone_script;
 pub mod silicone_vents;
+pub mod snap;
+pub mod text;
+pub mod text_find;
 pub mod topo;
 pub mod undercut;
 pub mod voxels;

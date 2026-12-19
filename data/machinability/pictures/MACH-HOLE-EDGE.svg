@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" width="240" height="150" role="img" aria-label="Sketch: a hole too near the side of the part leaves a thin web">
+<title>A hole too near the side of the part leaves a thin web</title>
+<rect width="240" height="150" fill="#ffffff"/>
+<rect x="20" y="25" width="200" height="100" fill="#c8ccd2" stroke="#555555"/>
+<circle cx="45" cy="75" r="22" fill="#ffffff" stroke="#555555"/>
+<rect x="20" y="70" width="3" height="10" fill="#d55e00"/>
+<circle cx="150" cy="75" r="22" fill="#ffffff" stroke="#555555"/>
+<circle cx="197" cy="75" r="22" fill="#ffffff" stroke="#555555"/>
+<rect x="172" y="70" width="3" height="10" fill="#d55e00"/>
+<text x="30" y="18" font-family="sans-serif" font-size="11" fill="#d55e00">thin web to the side</text>
+<text x="120" y="140" font-family="sans-serif" font-size="11" fill="#d55e00">thin web between holes</text>
+<text x="80" y="62" font-family="sans-serif" font-size="11" fill="#222222">part</text>
+<text x="80" y="75" font-family="sans-serif" font-size="11" fill="#222222">(top view)</text>
+</svg>

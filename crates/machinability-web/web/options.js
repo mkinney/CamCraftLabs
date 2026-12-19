@@ -4,6 +4,17 @@
 
 import { directionsValue } from "./directions.js";
 
+// The list group of the materials that MACH-HARDEN checks: ISO group P, as harden::applies
+// (options.test.mjs compares the two with materials.json).
+export const HARDEN_GROUP = "Steel";
+
+// Offers the hardened box only while the chosen material is a steel (CamCraftLabs#617). A tick stays
+// in the greyed box, so it is there again when the user goes back to a steel.
+export function offerHardened(get) {
+  const group = get("material").selectedOptions[0]?.closest("optgroup")?.label;
+  get("hardened").disabled = group !== HARDEN_GROUP;
+}
+
 // "80, 50, 40" -> [80, 50, 40]; empty -> undefined; anything else -> an error.
 function triple(get, id, what) {
   const t = get(id).value.trim();
@@ -18,6 +29,7 @@ const directions = (get) => directionsValue(get("directions").value, get("rotary
 
 export function readOptions(get) {
   const o = { directions: directions(get), tool_min_radius: Number(get("radius").value), material: get("material").value, coolant: get("coolant").value, finish: get("finish").value };
+  if (get("hardened").checked && !get("hardened").disabled) o.hardened = true;
   const threads = get("threads").value.split("\n").map((x) => x.trim()).filter(Boolean);
   if (threads.length) o.threads = threads;
   const stock = triple(get, "stock", "Stock size");

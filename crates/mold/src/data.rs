@@ -55,9 +55,12 @@ impl Value {
 #[serde(deny_unknown_fields)]
 pub struct Row {
     pub name: String,
-    /// process; plastic, metal, epoxy, silicone, resin; machine.
+    /// process; plastic, metal, epoxy, silicone, resin, elastomer; machine.
     pub kind: String,
     pub values: BTreeMap<String, Value>,
+    /// Plastics: the grade carries glass fibre (CamCraftLabs#613: MOLD-HOLE-EDGE is costly).
+    #[serde(default)]
+    pub glass_filled: bool,
     /// Processes: the rule ids of rules.json that apply.
     #[serde(default)]
     pub rules: Vec<String>,
@@ -86,8 +89,16 @@ pub struct Table {
     pub rows: BTreeMap<String, Row>,
 }
 
-pub const KINDS: [&str; 8] = [
-    "process", "plastic", "metal", "epoxy", "silicone", "resin", "machine", "crucible",
+pub const KINDS: [&str; 9] = [
+    "process",
+    "plastic",
+    "metal",
+    "epoxy",
+    "silicone",
+    "resin",
+    "machine",
+    "crucible",
+    "elastomer",
 ];
 
 pub fn parse_table(name: &str, json: &str) -> Result<Table, String> {

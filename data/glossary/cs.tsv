@@ -1,4 +1,4 @@
-# provenance: shop-term glossary (CamCraftLabs#593), first termbase pass for cs. Native terms only, from IATE (EU) and TERMIUM Plus (Government of Canada) entries reviewed for the shop sense; no definitions or contexts copied. Empty cells need a book source.
+# provenance: shop-term glossary (CamCraftLabs#593), first termbase pass for cs. Native terms only, from IATE (EU) and TERMIUM Plus (Government of Canada) entries reviewed for the shop sense; no definitions or contexts copied. Empty cells need a book source. Gap fill 2026-12-18 (termbase_gap_fill.py): empty cells filled from the IATE and TERMIUM shop subsets, same review rules.
 rank	term	meaning	language	native_term	source	confidence	note
 1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	cs			needs book source	no termbase entry in the shop sense
 2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	cs			needs book source	no termbase entry in the shop sense
@@ -59,7 +59,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 57	shell	feature that hollows a solid, leaving walls of a set thickness	cs			needs book source	no termbase entry in the shop sense
 58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	cs			needs book source	accepted entry has no term in this language
 59	jaws	the gripping parts of a vise or chuck	cs			needs book source	accepted entry has no term in this language
-60	chip	piece of material removed by the cutting edge	cs			needs book source	accepted entry has no term in this language
+60	chip	piece of material removed by the cutting edge	cs	tříska	IATE 3567308	high	
 61	blank	pre-cut piece of stock ready for machining	cs			needs book source	no termbase entry in the shop sense
 62	air	tool moving at feed in empty space	cs			needs book source	no termbase entry in the shop sense
 63	cusp	ridge height left between passes	cs			needs book source	no termbase entry in the shop sense
@@ -249,7 +249,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 247	compensation	control-side adjustment for tool radius or length	cs			needs book source	no termbase entry in the shop sense
 248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	cs			needs book source	accepted entry has no term in this language
 249	fixed jaw	the jaw of a vise that does not move	cs			needs book source	accepted entry has no term in this language
-250	spindle speed	rotation speed of the spindle, in revolutions per minute	cs			needs book source	accepted entry has no term in this language
+250	spindle speed	rotation speed of the spindle, in revolutions per minute	cs	rotační rychlost	IATE 1154506	medium	
 251	torch	the plasma or flame cutting head	cs			needs book source	no termbase entry in the shop sense
 252	dovetail	angled locating form used to grip the work	cs			needs book source	accepted entry has no term in this language
 253	silhouette	outline of the part seen from the tool axis	cs			needs book source	no termbase entry in the shop sense
