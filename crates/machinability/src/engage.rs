@@ -48,13 +48,47 @@ impl Engage {
     }
 }
 
-/// The MACH-THREAD-ENGAGE finding of one thread, if it is shorter than its material needs. A
-/// pipe thread (sealed by its taper) and a material with no class (plastic, wood, composite)
+/// The thread length that is compared with the needed length, mm.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Length {
+    /// A thread depth the user gives (a thread named in the settings).
+    Given(f64),
+    /// The longest thread a hole allows, when nobody gives a depth (a confirmed tap drill
+    /// match, a hole feature's thread): a through hole's depth, or in a blind hole the deepest
+    /// full thread with a bottoming tap.
+    Allowed(f64),
+}
+
+impl Length {
+    fn mm(self) -> f64 {
+        match self {
+            Length::Given(x) | Length::Allowed(x) => x,
+        }
+    }
+
+    fn text(self) -> String {
+        match self {
+            Length::Given(x) => format!("{x:.1} mm is given"),
+            Length::Allowed(x) => format!("the hole allows {x:.1} mm"),
+        }
+    }
+
+    fn measured(self) -> String {
+        match self {
+            Length::Given(x) => format!("{x:.1} mm of thread"),
+            Length::Allowed(x) => format!("{x:.1} mm of thread the hole allows"),
+        }
+    }
+}
+
+/// The MACH-THREAD-ENGAGE finding of one thread, if `have` is shorter than its material needs.
+/// A pipe thread (sealed by its taper) and a material with no class (plastic, wood, composite)
 /// give none.
 pub fn check(
     rules: &Rules,
     t: &Thread,
     spec: &ThreadSpec,
+    have: Length,
     m: &Material,
     place: &Place,
 ) -> Option<Hit> {
@@ -63,7 +97,7 @@ pub fn check(
         return None;
     }
     let needed = class.needed(t.dia_mm);
-    if spec.depth + 1e-9 >= needed {
+    if have.mm() + 1e-9 >= needed {
         return None;
     }
     Some(hit(
@@ -72,12 +106,14 @@ pub fn check(
             rule: "MACH-THREAD-ENGAGE",
             severity: Some(Severity::Costly),
             what: format!(
-                "{} in {} needs about {needed:.1} mm of thread; {:.1} mm is given",
-                spec.spec, m.name, spec.depth
+                "{} in {} needs about {needed:.1} mm of thread; {}",
+                spec.spec,
+                m.name,
+                have.text()
             ),
             detail: format!("thread {} ({})", spec.spec, place.from),
             measure: Some((
-                format!("{:.1} mm of thread", spec.depth),
+                have.measured(),
                 format!("{needed:.1} mm ({})", class.rule()),
             )),
             extra: "This holds if the screw carries load; a cover or set screw can be shorter."

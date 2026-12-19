@@ -187,3 +187,98 @@ fn the_clearance_is_the_table_value_for_1_4_20_and_pitches_for_the_rest() {
     let fine = threads::parse("1/4-28").unwrap_or_else(|e| panic!("{e}"));
     assert!((clearance(&fine, TapKind::Plug) - 5.0 * 25.4 / 28.0).abs() < 1e-9);
 }
+
+fn engage_findings(a: &crate::Analysis) -> Vec<String> {
+    a.report
+        .findings
+        .iter()
+        .filter(|f| f.rule_id == "MACH-THREAD-ENGAGE")
+        .map(|f| f.what.clone())
+        .collect()
+}
+
+/// The thread a hole feature names on the hole of `part(depth)`, in 6061.
+fn named(thread: &str, depth: f64) -> crate::Analysis {
+    let b = part(depth);
+    let face = b
+        .faces
+        .iter()
+        .find(|f| f.kind == "cylinder")
+        .map(|f| f.id)
+        .unwrap_or_else(|| panic!("no hole wall"));
+    let s = Settings {
+        material: "aluminum-6061".into(),
+        hole_threads: vec![NamedThread {
+            face,
+            thread: thread.into(),
+        }],
+        ..Settings::default()
+    };
+    analyze("tapped", &b, &s).unwrap_or_else(|e| panic!("{e}"))
+}
+
+/// Nobody gives the depth of a hole's thread, so MACH-THREAD-ENGAGE compares what the hole
+/// allows, not the assumed 2 x D: M3 (needs 6.1 mm in 6061) in a deep blind hole holds.
+#[test]
+fn a_small_thread_in_a_deep_blind_hole_holds() {
+    for thread in ["M3x0.5", "M2x0.4", "#4-40"] {
+        let a = named(thread, 28.0);
+        assert!(
+            engage_findings(&a).is_empty(),
+            "{thread}: {:?}",
+            engage_findings(&a)
+        );
+    }
+}
+
+/// A blind hole too shallow for the thread: the deepest full thread with a bottoming tap.
+#[test]
+fn a_shallow_blind_hole_says_what_it_allows() {
+    // 9 - 5.8 = 3.2 mm with a bottoming tap; 1/4-20 needs 11.1 mm in 6061.
+    let f = engage_findings(&named("1/4-20", 9.0));
+    assert_eq!(f.len(), 1, "{f:?}");
+    assert!(
+        f[0].ends_with("needs about 11.1 mm of thread; the hole allows 3.2 mm"),
+        "{f:?}"
+    );
+}
+
+/// A through hole in a plate too thin for the thread still fails; a thick one holds.
+#[test]
+fn a_through_hole_in_a_thin_plate_is_too_short() {
+    let r = crate::rules::rules().unwrap_or_else(|e| panic!("{e}"));
+    let (_, m) = crate::material::lookup("aluminum-6061").unwrap_or_else(|e| panic!("{e}"));
+    let group = |depth: f64| Tapped {
+        thread: "M6x1".into(),
+        from: FROM_FEATURE.into(),
+        confirmed: true,
+        holes: vec![TapHole {
+            faces: vec![3],
+            at: [0.0; 3],
+            diameter: 5.0,
+            depth,
+            blind: false,
+            thread_depth: (2.0 * 6.0_f64).min(depth),
+            plug: None,
+            bottoming: None,
+        }],
+        text: String::new(),
+    };
+    let engage = |depth: f64| -> Vec<String> {
+        check(&r, &[group(depth)], &m)
+            .unwrap_or_else(|e| panic!("{e}"))
+            .into_iter()
+            .filter(|h| h.finding.rule_id == "MACH-THREAD-ENGAGE")
+            .map(|h| h.finding.what)
+            .collect()
+    };
+    let thin = engage(4.0);
+    assert_eq!(thin.len(), 1, "{thin:?}");
+    assert!(
+        thin[0].ends_with("needs about 10.6 mm of thread; the hole allows 4.0 mm"),
+        "{thin:?}"
+    );
+    // A plate as thick as the thread needs, or thicker, holds.
+    assert!(engage(10.6).is_empty());
+    assert!(engage(20.0).is_empty());
+}
