@@ -156,6 +156,10 @@ pub enum Rule {
     ArcRadiusAndCentre { severity: Severity, fact: FactRef },
     /// An arc gives only the centre offsets of its plane.
     ArcOffPlaneCentre { severity: Severity, fact: FactRef },
+    /// A G53 move needs G0 or G1 as the motion mode.
+    MachineMoveMode { severity: Severity, fact: FactRef },
+    /// No G53 move while cutter radius compensation is on.
+    MachineMoveUnderComp { severity: Severity, fact: FactRef },
 }
 
 impl Rule {
@@ -192,7 +196,9 @@ impl Rule {
             | Rule::ArcRadiusEndpoint { fact, severity }
             | Rule::ArcNoSize { fact, severity }
             | Rule::ArcRadiusAndCentre { fact, severity }
-            | Rule::ArcOffPlaneCentre { fact, severity } => (fact, *severity),
+            | Rule::ArcOffPlaneCentre { fact, severity }
+            | Rule::MachineMoveMode { fact, severity }
+            | Rule::MachineMoveUnderComp { fact, severity } => (fact, *severity),
         }
     }
 
@@ -221,6 +227,7 @@ impl Rule {
             | Rule::ArcNoSize { .. }
             | Rule::ArcRadiusAndCentre { .. }
             | Rule::ArcOffPlaneCentre { .. } => C::Arcs,
+            Rule::MachineMoveMode { .. } | Rule::MachineMoveUnderComp { .. } => C::MachineMoves,
         }
     }
 }

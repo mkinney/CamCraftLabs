@@ -212,15 +212,7 @@ impl<'a> Ctx<'a> {
             self.state.forget_motion(fx);
         }
         if fx.machine {
-            self.first_motion(b.line, true);
-            if self.state.motion == Mode::Set(g(10)) && has_axis(b) {
-                self.feed(b, g(10), fx);
-                self.spindle(b, g(10));
-            } else if self.state.motion.is_unknown() && has_axis(b) {
-                self.report
-                    .skip(b.line, "G53 move with no known motion mode");
-            }
-            self.forget_axes(b);
+            crate::machine_move::check(self, b, fx);
             return;
         }
         if let Some(user) = fx.axis_user {
@@ -339,7 +331,7 @@ impl<'a> Ctx<'a> {
     }
 
     /// The position of each axis named in the block is unknown after it.
-    fn forget_axes(&mut self, b: &Block) {
+    pub(crate) fn forget_axes(&mut self, b: &Block) {
         for (p, a) in self.state.pos.iter_mut().zip(AXES) {
             if b.has(a) {
                 *p = None;

@@ -10,7 +10,7 @@ Piece 2 of CamCraftLabs#662. Use and coverage: [docs/tools/postcheck.md](../tool
 
 **Dropped.** Adding the checks to `camcraft-nclint` (its rule model is one block at a time; stateful checks would change its engine and its seven rule sets). Extending `nc-sim` (it would have to drop three dependencies first, and it is a simulator with a machine model, not a post check). Loading `data/ncfacts` at run time (where CamCraft keeps the data is still an open question of [fold-in.md](../fold-in.md), question 2).
 
-**Cost to change.** Low. 14 modules, each under 400 lines; the public API is `Binding`, `Limits`, `check`, `verify` and the report types.
+**Cost to change.** Low. 15 modules, each under 400 lines; the public API is `Binding`, `Limits`, `check`, `verify` and the report types.
 
 ### Checks are code, citations are data, and a test ties each citation to the data
 
@@ -135,6 +135,18 @@ The codes are from the ncfacts of the four controls, except G68.1, G68.3 and G68
 
 **Decided.** A move in machine coordinates (G53, G28, G30) needs the units only. Plane, distance mode and work offset stay due until the first move in work coordinates. A safe retract at the start of a program must not hide a missing G54.
 
+### A G53 move that the control refuses is an error
+
+**Decided.** `machine_move.rs` checks each G53 block with an axis word. On LinuxCNC (p. 954) and PathPilot (Programming - 1100MX, p. 13) two rules cite an alarm: the motion mode is not G0 or G1 (`machine-move-mode`), and cutter compensation is on (`machine-move-under-comp`). Haas and FANUC have no fact for either, so their category "machine moves" is "not covered", and a G53 move in another mode is listed as not checked. On every control a G53 move with a mode that is not set, or not known, is listed. After a G53 move outside G0 and G1 no position is known.
+
+**Why.** `G80` and then `G53 Z0`, with the G0 forgotten, is a likely post fault, and it passed with an empty report.
+
+**Dropped.** Reading an unset mode as a refusal: no fact bound here says which mode these controls start in.
+
+**What it can miss.** A G53 move on Haas or FANUC with cutter compensation on gets no line; the category shows as not covered. The travel of a G53, G28 or G30 move is not compared with the limits, which are in work coordinates.
+
+**Cost to change.** One rule in the binding.
+
 ### What the walk does not follow
 
 **Decided.** Macro statements and the blocks inside O-word `if`, `while`, `do` and `repeat` are skipped and listed as "not checked" (a conditional `M2` inside a probing branch must not end the program for the rest of the walk). What such a line can change is *unknown* after it, which is not the same as *not set*. No finding rests on an unknown value.
@@ -159,7 +171,9 @@ The position is also unknown after a change of work offset (G54 to G59.3), a too
 
 A program that sets no units, or whose units are not known, has no travel or feed check; the report lists that as not checked.
 
-The feed maximum is a feed per minute. In G95 the F is a feed per revolution and in G93 an inverse time, so each feed move there is listed as not checked against the maximum; so is one whose F or feed mode is not known. The check runs on lines, arcs, cycles, probe moves and G53 moves in G1. A spindle-synchronized move (G33, G33.1) has no F to compare: the lead and the spindle speed give its feed, so it is listed as not checked against the maximum too. A G53 move whose motion mode is not known is listed as such. The rate of a G95 or synchronized move is not computed: it depends on the spindle speed that the machine really has (override, G96, a speed from before the program).
+The feed maximum is a feed per minute. In G95 the F is a feed per revolution and in G93 an inverse time, so each feed move there is listed as not checked against the maximum; so is one whose F or feed mode is not known. The check runs on lines, arcs, cycles, probe moves and G53 moves in G1. A spindle-synchronized move (G33, G33.1) has no F to compare: the lead and the spindle speed give its feed, so it is listed as not checked against the maximum too. The rate of a G95 or synchronized move is not computed: it depends on the spindle speed that the machine really has (override, G96, a speed from before the program).
+
+The spindle maximum is in rpm. In G96 the S is a surface speed, so each block with an S there is listed as not checked against it; so is one where a line before it may have changed G96 or G97. Before the program sets either, S counts as rpm.
 
 **Why.** Machine travel is in machine coordinates, a program is in work coordinates, and the work offset is not in the program. Only the user knows both.
 

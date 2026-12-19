@@ -47,6 +47,7 @@ for f in &report.findings { println!("{}: {} ({})", f.line, f.message, f.cite); 
 | spindle at cuts | G86 needs the spindle; G33 and G33.1 need the spindle; feed move in G96 with the spindle stopped | yes (G33, G33.1: own rule only) | yes | not covered | not covered |
 | arcs | centre format start and end radius, radius format end point, size given, R with I/J/K, centre words of the plane | radius (warning, 24R manual), end point | radius, end point, size | end point, R with I/J/K, plane words | size given |
 | feed | a feed move with F unset or zero, F on each block in G93, a new F after a switch to G94 or G95 | yes | yes | F set, G93 | F set and not zero |
+| machine moves | a G53 move in a mode other than G0 and G1, or with cutter comp on | yes | yes | not covered | not covered |
 | soft limits | end points, arc extremes, hole depth and R plane against the travel; spindle and feed maximum | with `--limits` | with `--limits` | with `--limits` | with `--limits` |
 
 A category with no fact for the control is reported as "not covered" in every report, never
@@ -85,8 +86,16 @@ After a rigid tap (G33.1) the position of its axes is unknown. With `--limits`, 
 program that sets no G20 or G21 is listed as not checked against the travel. The feed maximum is a
 feed per minute: each feed move in G95 (feed per revolution) or G93 (inverse time), or with an F or
 a feed mode that is not known, is listed as not checked against it. So is each G33 and G33.1 move,
-whose feed comes from the lead and the spindle speed. A G53 move after a line that may have changed
-the motion mode (a call, a branch) is listed as a move with no known motion mode.
+whose feed comes from the lead and the spindle speed. The spindle maximum is in rpm: an S in G96 (a
+surface speed), or after a line that may have changed G96 or G97, is listed as not checked against
+it.
+
+PathPilot and LinuxCNC refuse a G53 move when the motion mode is not G0 or G1 (for example after
+G80), or while cutter compensation is on: both are errors. Haas and FANUC have no such fact, so a
+G53 move in another mode is listed as not checked there. On every control, a G53 move is listed
+when the program has set no motion mode, or a line before it (a call, a branch) may have changed
+it. A G53, G28 or G30 move is in machine coordinates and is not compared with the travel, which is
+in work coordinates; the report does not list these.
 
 Each report also says what it checked (feed moves, arcs, radius pairs compared, cycle blocks,
 tool changes), so that a clean report shows its coverage.

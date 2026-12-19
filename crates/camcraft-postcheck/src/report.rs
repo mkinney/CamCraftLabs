@@ -16,11 +16,12 @@ pub enum Category {
     Spindle,
     Arcs,
     Feed,
+    MachineMoves,
     SoftLimits,
 }
 
 impl Category {
-    pub const ALL: [Category; 8] = [
+    pub const ALL: [Category; 9] = [
         Category::ModalGroups,
         Category::CannedCycles,
         Category::SetupState,
@@ -28,6 +29,7 @@ impl Category {
         Category::Spindle,
         Category::Arcs,
         Category::Feed,
+        Category::MachineMoves,
         Category::SoftLimits,
     ];
 
@@ -40,6 +42,7 @@ impl Category {
             Category::Spindle => "spindle at cuts",
             Category::Arcs => "arcs",
             Category::Feed => "feed",
+            Category::MachineMoves => "machine moves (G53)",
             Category::SoftLimits => "soft limits",
         }
     }

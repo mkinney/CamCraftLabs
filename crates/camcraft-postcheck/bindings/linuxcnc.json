@@ -46,6 +46,11 @@
     {"check": "axis-after-cancel", "severity": "error",
      "fact": {"subject": "G80", "qualifier": "", "predicate": "alarm_if", "object": "axis words programmed while G80 is active", "source": "LinuxCNC Documentation (PDF)", "page": 965}},
 
+    {"check": "machine-move-mode", "severity": "error",
+     "fact": {"subject": "G53", "qualifier": "", "predicate": "alarm_if", "object": "neither G0 nor G1 is active", "source": "LinuxCNC Documentation (PDF)", "page": 954}},
+    {"check": "machine-move-under-comp", "severity": "error",
+     "fact": {"subject": "G53", "qualifier": "", "predicate": "alarm_if", "object": "cutter compensation is active", "source": "LinuxCNC Documentation (PDF)", "page": 954}},
+
     {"check": "set-before-motion", "item": "work_offset", "severity": "error",
      "fact": {"subject": "#5220", "qualifier": "", "predicate": "parameter_controls", "object": "default coordinate system at startup and reset", "source": "LinuxCNC Documentation (PDF)", "page": 891}},
 

@@ -1,6 +1,6 @@
 //! camcraft-postcheck: checks a posted G-code program against cited facts of its control
 //! (ncfacts data): modal groups, canned cycles, state before motion, tool change, spindle, arcs,
-//! feed, and soft limits from the user's machine limits. Original design over RS-274/NGC
+//! feed, G53 moves, and soft limits from the user's machine limits. Original design over RS-274/NGC
 //! (NIST IR 6556), ISO 6983 and the controls' manuals as cited in ncfacts; no third-party code.
 //!
 //! API: [`Binding::builtin`] (or [`Binding::from_json`]), optional [`Limits`], then [`check`],
@@ -15,6 +15,7 @@ mod cycle;
 mod flow;
 pub mod known;
 pub mod limits;
+mod machine_move;
 pub mod report;
 mod run;
 pub mod state;

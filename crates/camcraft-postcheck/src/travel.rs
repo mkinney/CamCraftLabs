@@ -67,12 +67,23 @@ fn no_units(cx: &mut Ctx<'_>, line: usize) {
     }
 }
 
-/// Checks the spindle speed of a block with an S word.
+/// Checks the spindle speed of a block with an S word. The maximum is in rpm, so an S that is a
+/// surface speed (G96), or may be one, is listed as not checked.
 pub(crate) fn speed(cx: &mut Ctx<'_>, line: usize, block: &camcraft_nclint::token::Block) {
     let (Some(max), Some(s)) = (cx.limits.and_then(|l| l.spindle_max), value(block, 'S')) else {
         return;
     };
-    if s > max && cx.state.css.get() != Some(true) && !cx.speed_reported {
+    let why = match cx.state.css {
+        Mode::Set(true) => Some("S is a surface speed (G96)"),
+        Mode::Unknown => Some("the spindle mode (G96, G97) is not known here"),
+        _ => None,
+    };
+    if let Some(why) = why {
+        cx.report
+            .skip(line, format!("spindle maximum not checked: {why}"));
+        return;
+    }
+    if s > max && !cx.speed_reported {
         cx.speed_reported = true;
         let c = cite(cx);
         cx.emit_other(
