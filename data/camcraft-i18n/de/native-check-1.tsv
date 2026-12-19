@@ -1,0 +1,352 @@
+# provenance: CamCraftLabs#662 piece 5, de; CamCraft keys at 743f1c3ed3; terms from data/glossary: strings that need a native check
+key	proposed	terms	why
+Post	Postprozessor	post=Postprozessor [candidate DE-KIEF-2013 p. 187]	book medium [candidate]
+Setups	Rüsten	setup=Rüsten [candidate WFT-3-2004 p. 116]	plural or variant of setup
+Origin	Nullpunkt	origin=Nullpunkt [candidate DE-RATTAT-2020 PDF p. 54]	a ribbon command (set the origin) [candidate]
+Tools	Werkzeuge	tool=Werkzeug [book-high WFT-3-2004 p. 26]	plural or variant of tool
+Paths	Werkzeugbahnen	path=Werkzeugbahn [book-high DPE-I-2019 p. 546]	plural or variant of path
+Drill	Bohrer	drill=Bohrer [book-high WFT-2-2004 p. 116]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [book-high]
+Setup	Rüsten	setup=Rüsten [candidate WFT-3-2004 p. 116]	ribbon section and page title as well as the clamping [candidate]
+Milling 2D	Fräsen 2D	milling=Fräsen [book-high WFT-2-2004 p. 168]	composed; terms settled
+Milling 3D	Fräsen 3D	milling=Fräsen [book-high WFT-2-2004 p. 168]	composed; terms settled
+Multi-axis	Mehrachsig	multi-axis=mehrachsig [candidate DE-SCHOENHERR-2002 p. 298]	book medium [candidate]
+Face	Planfräsen	face=Planfräsen [candidate WFT-2-2004 p. 170]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [candidate]
+Contour	Kontur	contour=Kontur [candidate DE-SCHOENHERR-2002 p. 83]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [candidate]
+Pocket	Tasche	pocket=Tasche [book-high DE-KIEF-2013 p. 494]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [book-high]
+Slot	Nut	slot=Nut [candidate DE-SCHOENHERR-2002 p. 85]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [candidate]
+Offset	Werkzeugkorrektur	offset=Werkzeugkorrektur [candidate WFT-3-2004 p. 112]	a radial offset distance (heights_page.rs), not only the work offset [candidate]
+Engrave	Gravieren	engrave=Gravieren [candidate DE-RATTAT-2020 PDF p. 242]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [candidate]
+Chamfer	Anfasen	chamfer=Anfasen [book-high WFT-2-2004 p. 98]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [book-high]
+Thread	Gewinde	thread=Gewinde [candidate DE-JUNK-2022 p. 44]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [candidate]
+Bore	Aufbohren	bore=Aufbohren [candidate WFT-2-2004 p. 112]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [candidate]
+3D Pocket	3D-Tasche	pocket=Tasche [book-high DE-KIEF-2013 p. 494]	composed; terms settled
+Deburr	Entgraten	deburr=Entgraten [book-high DPE-I-2019 p. 18]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [book-high]
+Facing	Plandrehen	facing=Plandrehen [book-high WFT-2-2004 p. 96]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [book-high]
+Threading	Gewindedrehen	threading=Gewindedrehen [book-high WFT-2-2004 p. 100]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [book-high]
+Probe	Messtaster	probe=Messtaster [book-high WFT-3-2004 p. 108]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [book-high]
+SETUP	RÜSTEN	setup=Rüsten [candidate WFT-3-2004 p. 116]	model-tree section heading [candidate]
+TOOLS	WERKZEUGE	tool=Werkzeug [book-high WFT-3-2004 p. 26]	plural or variant of tool
+(no tools yet)	(noch keine Werkzeuge)	tool=Werkzeug [book-high WFT-3-2004 p. 26]	composed; terms settled
+(no operations yet)	(noch keine Arbeitsgänge)	operation=Arbeitsgang [book-high WFT-3-2004 p. 40]	composed; terms settled
+WCS	WERKSTÜCKKOORDINATENSYSTEM	WCS=Werkstückkoordinatensystem [candidate DE-KIEF-2013 p. 227]	book medium [candidate]
+Operations	Arbeitsgänge	operation=Arbeitsgang [book-high WFT-3-2004 p. 40]	plural or variant of operation
+Tool list	Werkzeugliste	tool=Werkzeug [book-high WFT-3-2004 p. 26]	composed; terms settled
+Fixtures	Spannvorrichtungen	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	plural or variant of fixture
+ (fixture)	 (Spannvorrichtung)	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+ball nose	Kugelkopffräser	ball-nose=Kugelkopffräser [book-high WFT-2-2004 p. 188]	plural or variant of ball-nose
+grooving blade	Einstechdrehmeißel	grooving=Einstechdrehen [book-high WFT-2-2004 p. 96]	composed; terms settled
+threading insert	Gewindedreh-Wendeschneidplatte	threading=Gewindedrehen [book-high WFT-2-2004 p. 100]; insert=Wendeschneidplatte [book-high DPE-II-2020 p. 106]	composed; terms settled
+touch probe	Messtaster	probe=Messtaster [book-high WFT-3-2004 p. 108]	composed; terms settled
+thread mill	Gewindefräser	thread mill=Gewindefräser [candidate DE-SCHOENHERR-2002 p. 267]	book medium [candidate]
+EDM wire	EDM-Drahtelektrode	wire=Drahtelektrode [book-high WFT-2-2004 p. 338]	composed; terms settled
+Add fixture plate	Aufspannplatte hinzufügen	fixture plate=Aufspannplatte [book-high WFT-2-2004 p. 138]	composed; terms settled
+No operation selected	Kein Arbeitsgang gewählt	operation=Arbeitsgang [book-high WFT-3-2004 p. 40]	composed; terms settled
+Save fixture to library	Spannvorrichtung in Bibliothek speichern	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+Add material row	Werkstoffzeile hinzufügen	material=Werkstoff [book-high WFT-3-2004 p. 14]	composed; terms settled
+Apply holder	Werkzeughalter anwenden	holder=Werkzeughalter [book-high WFT-3-2004 p. 118]	composed; terms settled
+Add tool	Werkzeug hinzufügen	tool=Werkzeug [book-high WFT-3-2004 p. 26]	composed; terms settled
+Soft jaws	Weiche Backen	soft jaws=weiche Backen [candidate DE-SCHOENHERR-2002 p. 138]	book medium [candidate]
+state turning data (G96 + feed per rev)	Drehdaten angeben (G96 + Vorschub pro Umdrehung)	turning=Drehen [book-high WFT-2-2004 p. 94]; feed=Vorschub [book-high DPE-II-2020 p. 35]	composed; terms settled
+Skip pauses and homes	Pausen und Referenzpunktfahrten überspringen	home=Referenzpunkt [book-high WFT-3-2004 p. 92]	composed; terms settled
+Smoothing per operation	Glättung pro Arbeitsgang	operation=Arbeitsgang [book-high WFT-3-2004 p. 40]	composed; terms settled
+Rest machining	Restmaterialbearbeitung	rest machining=Restmaterialbearbeitung [candidate DE-SCHOENHERR-2002 p. 305]	book medium [candidate]
+Workholding	Spannmittel für Werkstücke	workholding=Spannmittel für Werkstücke [book-high WFT-3-2004 p. 227]	long for a label [book-high]
+Entry	Eintauchen	entry=Eintauchen [candidate DE-SCHOENHERR-2002 p. 263]	book medium [candidate]
+Program	Teileprogramm	program=Teileprogramm [book-high WFT-3-2004 p. 100]	post dialog group: program number and name [book-high]
+Time and travel	Zeit und Verfahrweg	travel=Verfahrweg [book-high HAAS-DE-MILL-2023 p. 95]	composed; terms settled
+Plunge	Eintauchen	plunge=Eintauchen [candidate DE-SCHOENHERR-2002 p. 263]	book medium [candidate]
+Engagement	Arbeitseingriff	engagement=Arbeitseingriff [book-high WFT-2-2004 p. 18]	the same word as Stepover: two fields would read alike [book-high]
+Lead out	Abfahrweg	lead-out=Abfahrweg [candidate DE-SCHOENHERR-2002 p. 211]	plural or variant of lead-out
+Cutting data	Schnittdaten	cutting data=Schnittdaten [candidate DE-FACHKUNDE-2014 p. 160]	book medium [candidate]
+Infeed method	Zustellmethode	infeed=Zustellung [book-high DPE-II-2020 p. 222]	composed; terms settled
+Spring passes	Leerschnitte	spring pass=Leerschnitt [candidate DE-SCHOENHERR-2002 p. 125]	plural or variant of spring pass
+Stepover	Arbeitseingriff	stepover=Arbeitseingriff [book-high DPE-II-2020 p. 92]	the same word as Engagement: two fields would read alike [book-high]
+Feed optimization	Vorschuboptimierung	feed=Vorschub [book-high DPE-II-2020 p. 35]	composed; terms settled
+Spindle speed	Drehzahl	spindle speed=Drehzahl [candidate DE-SCHOENHERR-2002 p. 105]	book medium [candidate]
+Stepover (Y spacing)	Arbeitseingriff (Y-Abstand)	stepover=Arbeitseingriff [book-high DPE-II-2020 p. 92]	composed; terms settled
+Small hole feed	Vorschub für kleine Bohrungen	feed=Vorschub [book-high DPE-II-2020 p. 35]	composed; terms settled
+Depth allowance	Tiefenaufmaß	allowance=Aufmaß [book-high WFT-2-2004 p. 18]	composed; terms settled
+Servo feed	Servovorschub	feed=Vorschub [book-high DPE-II-2020 p. 35]	composed; terms settled
+Seek feed	Suchvorschub	feed=Vorschub [book-high DPE-II-2020 p. 35]	composed; terms settled
+Measure feed	Messvorschub	feed=Vorschub [book-high DPE-II-2020 p. 35]	composed; terms settled
+Helix radius	Helixradius	helix=Helix [book-high DPE-I-2019 p. 544]	composed; terms settled
+Arc radius = tool radius	Bogenradius = Werkzeugradius	tool=Werkzeug [book-high WFT-3-2004 p. 26]	composed; terms settled
+Program number	Teileprogrammnummer	program=Teileprogramm [book-high WFT-3-2004 p. 100]	composed; terms settled
+Program comment	Teileprogramm-Kommentar	program=Teileprogramm [book-high WFT-3-2004 p. 100]	composed; terms settled
+Twist tolerance	Verdrehtoleranz	tolerance=Toleranz [book-high WFT-3-2004 p. 106]	composed; terms settled
+Cutting feed	Schnittvorschub	feed=Vorschub [book-high DPE-II-2020 p. 35]	composed; terms settled
+Return feed	Rückzugsvorschub	feed=Vorschub [book-high DPE-II-2020 p. 35]	composed; terms settled
+Height above material	Höhe über Werkstoff	material=Werkstoff [book-high WFT-3-2004 p. 14]	composed; terms settled
+Limit (of tool Ø)	Grenze (vom Werkzeug-Ø)	tool=Werkzeug [book-high WFT-3-2004 p. 26]	composed; terms settled
+Left-hand tap (posting unavailable)	Linksgewindebohrer (Postausgabe nicht verfügbar)	tap=Gewindebohrer [book-high WFT-2-2004 p. 124]	composed; terms settled
+Pitch	Gewindesteigung	pitch=Gewindesteigung [candidate DE-RATTAT-2020 PDF p. 35]	hole-pattern spacing (stock_quick_op/hole_pattern.rs) as well as thread pitch [candidate]
+Workpiece material	Werkstückwerkstoff	workpiece=Werkstück [book-high WFT-3-2004 p. 26]; material=Werkstoff [book-high WFT-3-2004 p. 14]	composed; terms settled
+Tool material	Werkzeugwerkstoff	tool=Werkzeug [book-high WFT-3-2004 p. 26]; material=Werkstoff [book-high WFT-3-2004 p. 14]	composed; terms settled
+Flutes	Schneidenzahl	flutes=Schneidenzahl [candidate DE-KIEF-2013 p. 279]	book medium [candidate]
+Compensation	Fräserradiuskorrektur	compensation=Fräserradiuskorrektur [candidate DE-FACHKUNDE-2014 p. 590]	book medium [candidate]
+Max engagement	Max. Arbeitseingriff	engagement=Arbeitseingriff [book-high WFT-2-2004 p. 18]	composed; terms settled
+Passes	Durchgänge	pass=Durchgang [candidate DE-RATTAT-2020 PDF p. 42]	plural or variant of pass
+Feeds	Vorschübe	feed=Vorschub [book-high DPE-II-2020 p. 35]	plural or variant of feed
+Delete operation	Arbeitsgang löschen	operation=Arbeitsgang [book-high WFT-3-2004 p. 40]	composed; terms settled
+Add coolant	Kühlschmierstoff hinzufügen	coolant=Kühlschmierstoff [book-high WFT-2-2004 p. 54]	composed; terms settled
+Add the tool first, then draw its cutter.	Zuerst das Werkzeug hinzufügen, dann dessen Schneide zeichnen.	tool=Werkzeug [book-high WFT-3-2004 p. 26]	composed; terms settled
+Add the tool first, then draw its holder.	Zuerst das Werkzeug hinzufügen, dann dessen Werkzeughalter zeichnen.	tool=Werkzeug [book-high WFT-3-2004 p. 26]; holder=Werkzeughalter [book-high WFT-3-2004 p. 118]	composed; terms settled
+Add the tool first, then import its holder or assembly.	Zuerst das Werkzeug hinzufügen, dann dessen Werkzeughalter oder Baugruppe importieren.	tool=Werkzeug [book-high WFT-3-2004 p. 26]; holder=Werkzeughalter [book-high WFT-3-2004 p. 118]; assembly=Baugruppe [book-high WFT-3-2004 p. 4]	composed; terms settled
+Apply a stock from a model to say whether its source is raw stock only.	Ein Rohteil aus einem Modell anwenden, um anzugeben, ob dessen Quelle nur Rohteil ist.	stock=Rohteil [book-high DPE-I-2019 p. 392]; stock=Rohteil [book-high DPE-I-2019 p. 392]	composed; terms settled
+Apply a stock to state its workpiece material.	Ein Rohteil anwenden, um dessen Werkstückwerkstoff anzugeben.	stock=Rohteil [book-high DPE-I-2019 p. 392]; workpiece=Werkstück [book-high WFT-3-2004 p. 26]; material=Werkstoff [book-high WFT-3-2004 p. 14]	composed; terms settled
+Bar advance	Stangenvorschub	bar=Stange [book-high WFT-2-2004 p. 100]	composed; terms settled
+Constant surface speed (G96 + feed per rev)	Konstante Schnittgeschwindigkeit (G96 + Vorschub pro Umdrehung)	surface speed=Schnittgeschwindigkeit [book-high WFT-2-2004 p. 12]; feed=Vorschub [book-high DPE-II-2020 p. 35]	composed; terms settled
+Draw holder	Werkzeughalter zeichnen	holder=Werkzeughalter [book-high WFT-3-2004 p. 118]	composed; terms settled
+Edit tool shape	Werkzeugform bearbeiten	tool=Werkzeug [book-high WFT-3-2004 p. 26]	composed; terms settled
+Feed per rev	Vorschub pro Umdrehung	feed=Vorschub [book-high DPE-II-2020 p. 35]	composed; terms settled
+Fixture name	Name der Spannvorrichtung	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+Gauge length	Werkzeuglänge	gauge length=Werkzeuglänge [candidate DE-KIEF-2013 p. 114]	book medium [candidate]
+Helix angle	Helixwinkel	helix=Helix [book-high DPE-I-2019 p. 544]	composed; terms settled
+Helix angle (deg)	Helixwinkel (°)	helix=Helix [book-high DPE-I-2019 p. 544]	composed; terms settled
+Holder diameter	Werkzeughalter-Durchmesser	holder=Werkzeughalter [book-high WFT-3-2004 p. 118]	composed; terms settled
+Holder length	Werkzeughalter-Länge	holder=Werkzeughalter [book-high WFT-3-2004 p. 118]	composed; terms settled
+Kerf width	Schnittfugenbreite	kerf=Schnittfugenbreite [book-high WFT-2-2004 p. 516]	composed; terms settled
+Library holder	Bibliotheks-Werkzeughalter	holder=Werkzeughalter [book-high WFT-3-2004 p. 118]	composed; terms settled
+Locate in a fixture	In einer Spannvorrichtung positionieren	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+Material group	Werkstoffgruppe	material=Werkstoff [book-high WFT-3-2004 p. 14]	composed; terms settled
+Measured wear	Gemessener Verschleiß	wear=Verschleiß [book-high WFT-2-2004 p. 80]	composed; terms settled
+Move the fixture	Spannvorrichtung verschieben	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+New coolant	Neuer Kühlschmierstoff	coolant=Kühlschmierstoff [book-high WFT-2-2004 p. 54]	composed; terms settled
+New coolant code	Neuer Kühlschmierstoff-Code	coolant=Kühlschmierstoff [book-high WFT-2-2004 p. 54]	composed; terms settled
+New tool	Neues Werkzeug	tool=Werkzeug [book-high WFT-3-2004 p. 26]	composed; terms settled
+New tool…	Neues Werkzeug…	tool=Werkzeug [book-high WFT-3-2004 p. 26]	composed; terms settled
+No models to take stock from.	Keine Modelle, aus denen ein Rohteil übernommen werden kann.	stock=Rohteil [book-high DPE-I-2019 p. 392]	composed; terms settled
+No tools match the filters.	Keine Werkzeuge entsprechen den Filtern.	tool=Werkzeug [book-high WFT-3-2004 p. 26]	composed; terms settled
+Open the Stock page	Rohteil-Seite öffnen	stock=Rohteil [book-high DPE-I-2019 p. 392]	composed; terms settled
+Open to stock	Zum Rohteil öffnen	stock=Rohteil [book-high DPE-I-2019 p. 392]	composed; terms settled
+Re-fit to stock	Neu an das Rohteil anpassen	stock=Rohteil [book-high DPE-I-2019 p. 392]	composed; terms settled
+Remove this coolant from the machine	Diesen Kühlschmierstoff aus der Maschine entfernen	coolant=Kühlschmierstoff [book-high WFT-2-2004 p. 54]	composed; terms settled
+Reset to Program's unit	Auf Einheit des Teileprogramms zurücksetzen	program=Teileprogramm [book-high WFT-3-2004 p. 100]	composed; terms settled
+Set this fixture's X / Y / Z and yaw	X / Y / Z und Gierwinkel dieser Spannvorrichtung setzen	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+Shank diameter	Schaftdurchmesser	shank=Schaft [book-high WFT-2-2004 p. 134]	composed; terms settled
+Shank length	Schaftlänge	shank=Schaft [book-high WFT-2-2004 p. 134]	composed; terms settled
+Smooths the edges of models and stock. 4x uses the most graphics memory.	Glättet die Kanten von Modellen und Rohteil. 4x braucht den meisten Grafikspeicher.	stock=Rohteil [book-high DPE-I-2019 p. 392]	composed; terms settled
+Spindle +Z	Hauptspindel +Z	spindle=Hauptspindel [book-high WFT-3-2004 p. 118]	composed; terms settled
+Spindle rpm	Hauptspindeldrehzahl	spindle=Hauptspindel [book-high WFT-3-2004 p. 118]	composed; terms settled
+Start or stop the tool at the playhead	Werkzeug an der Abspielposition starten oder stoppen	tool=Werkzeug [book-high WFT-3-2004 p. 26]	composed; terms settled
+Stop the calculation and calculate the stock during playback	Berechnung stoppen und das Rohteil während der Wiedergabe berechnen	stock=Rohteil [book-high DPE-I-2019 p. 392]	composed; terms settled
+The library is empty - save a fixture to it first.	Die Bibliothek ist leer - zuerst eine Spannvorrichtung darin speichern.	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+Tool axis	Werkzeugachse	tool axis=Werkzeugachse [candidate DE-SCHOENHERR-2002 p. 226]	book medium [candidate]
+Tool type	Werkzeugtyp	tool=Werkzeug [book-high WFT-3-2004 p. 26]	composed; terms settled
+Undercut width	Hinterschneidungsbreite	undercut=Hinterschneidung [book-high DPE-I-2019 p. 568]	composed; terms settled
+add coolant	Kühlschmierstoff hinzufügen	coolant=Kühlschmierstoff [book-high WFT-2-2004 p. 54]	composed; terms settled
+an identical tool is skipped, a different tool of a taken name comes in as \"Name (2)\"	ein identisches Werkzeug wird übersprungen, ein anderes Werkzeug mit vergebenem Namen kommt als \"Name (2)\" hinein	tool=Werkzeug [book-high WFT-3-2004 p. 26]; tool=Werkzeug [book-high WFT-3-2004 p. 26]	composed; terms settled
+attach the holder with this placement (one undo step)	Werkzeughalter mit dieser Platzierung anbringen (ein Rückgängig-Schritt)	holder=Werkzeughalter [book-high WFT-3-2004 p. 118]	composed; terms settled
+drop this material's row	Zeile dieses Werkstoffs entfernen	material=Werkstoff [book-high WFT-3-2004 p. 14]	composed; terms settled
+max tool length	max. Werkzeuglänge	tool=Werkzeug [book-high WFT-3-2004 p. 26]	composed; terms settled
+mm above holder	mm über Werkzeughalter	holder=Werkzeughalter [book-high WFT-3-2004 p. 118]	composed; terms settled
+no tools in the document - the Tools page has a catalog	keine Werkzeuge im Dokument - die Werkzeug-Seite hat einen Katalog	tool=Werkzeug [book-high WFT-3-2004 p. 26]; tool=Werkzeug [book-high WFT-3-2004 p. 26]	composed; terms settled
+remove this piece from the assembly (undoable)	dieses Teil aus der Baugruppe entfernen (rückgängig machbar)	assembly=Baugruppe [book-high WFT-3-2004 p. 4]	composed; terms settled
+shank length	Schaftlänge	shank=Schaft [book-high WFT-2-2004 p. 134]	composed; terms settled
+shank Ø	Schaft-Ø	shank=Schaft [book-high WFT-2-2004 p. 134]	composed; terms settled
+the holder is a cylinder with the holder diameter and length, redrawn as they change	der Werkzeughalter ist ein Zylinder mit Werkzeughalter-Durchmesser und -Länge, bei Änderung neu gezeichnet	holder=Werkzeughalter [book-high WFT-3-2004 p. 118]; holder=Werkzeughalter [book-high WFT-3-2004 p. 118]	composed; terms settled
+the model direction of the lathe's +Z: from the chuck toward the free end	die Modellrichtung von +Z der Drehmaschine: vom Spannfutter zum freien Ende	chuck=Spannfutter [book-high WFT-3-2004 p. 114]	composed; terms settled
+the model point the moves carry: the insert's nose centre (model X, Y, Z)	der Modellpunkt, den die Bewegungen tragen: die Mitte der Schneidenecke der Wendeschneidplatte (Modell X, Y, Z)	insert=Wendeschneidplatte [book-high DPE-II-2020 p. 106]; nose=Schneidenecke [book-high WFT-2-2004 p. 8]	composed; terms settled
+write the suggested spindle and feed (one undoable command)	vorgeschlagene Hauptspindel- und Vorschubwerte schreiben (ein rückgängig machbarer Befehl)	spindle=Hauptspindel [book-high WFT-3-2004 p. 118]; feed=Vorschub [book-high DPE-II-2020 p. 35]	composed; terms settled
+Not available in the browser: the fixture library is a folder on disk	Im Browser nicht verfügbar: Die Spannvorrichtungs-Bibliothek ist ein Ordner auf dem Datenträger	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+Show work envelope	Arbeitsraum anzeigen	envelope=Arbeitsraum [book-high WFT-3-2004 p. 76]	composed; terms settled
+Start point	Startpunkt	start point=Startpunkt [candidate DE-SCHOENHERR-2002 p. 135]	book medium [candidate]
+from the library holder BT30 ER20	aus dem Bibliotheks-Werkzeughalter BT30 ER20	holder=Werkzeughalter [book-high WFT-3-2004 p. 118]	composed; terms settled
+tool not updated: 	Werkzeug nicht aktualisiert: 	tool=Werkzeug [book-high WFT-3-2004 p. 26]	composed; terms settled
+one tool radius, {}	ein Werkzeugradius, {}	tool=Werkzeug [book-high WFT-3-2004 p. 26]	composed; terms settled
+{}: the drawing states no units - choose Millimeters or Inches	{}: Die technische Zeichnung gibt keine Einheiten an - Millimeter oder Zoll wählen	drawing=Zeichnung, technische [book-high WFT-3-2004 p. 228]	composed; terms settled
+stock material: {}	Rohteilwerkstoff: {}	stock=Rohteil [book-high DPE-I-2019 p. 392]; material=Werkstoff [book-high WFT-3-2004 p. 14]	composed; terms settled
+workpiece material: {}	Werkstückwerkstoff: {}	workpiece=Werkstück [book-high WFT-3-2004 p. 26]; material=Werkstoff [book-high WFT-3-2004 p. 14]	composed; terms settled
+machined stock: {} facets written to {}	bearbeitetes Rohteil: {} Facetten nach {} geschrieben	stock=Rohteil [book-high DPE-I-2019 p. 392]	composed; terms settled
+spindle direction picked: {}	Hauptspindelrichtung gewählt: {}	spindle=Hauptspindel [book-high WFT-3-2004 p. 118]	composed; terms settled
+Calculating the stock removal: {}% - playback starts when it is done	Rohteilabtrag wird berechnet: {}% - Wiedergabe startet, wenn fertig	stock=Rohteil [book-high DPE-I-2019 p. 392]	composed; terms settled
+Strikes fixture: {} - tinted in the viewport while selected	Trifft Spannvorrichtung: {} - bei Auswahl im Ansichtsfenster eingefärbt	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+Fixture not resolved for move {}: no single fixture reproduces the hit as the steel stands now - regenerate to re-check	Spannvorrichtung für Bewegung {} nicht aufgelöst: Keine einzelne Spannvorrichtung reproduziert den Treffer beim aktuellen Stahlstand - neu erzeugen zur erneuten Prüfung	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]; fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+Add a {} operation\tRight-click to pin/unpin	{}-Arbeitsgang hinzufügen\tRechtsklick zum Anheften/Lösen	operation=Arbeitsgang [book-high WFT-3-2004 p. 40]	composed; terms settled
+open pocket ({} open side(s))	offene Tasche ({} offene Seite(n))	pocket=Tasche [book-high DE-KIEF-2013 p. 494]	composed; terms settled
+{} has no fixtures to save.	{} hat keine Spannvorrichtungen zum Speichern.	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+Tool shape: {}	Werkzeugform: {}	tool=Werkzeug [book-high WFT-3-2004 p. 26]	composed; terms settled
+Remove the generated path and keep the operation ({} restores it)	Erzeugte Werkzeugbahn entfernen und Arbeitsgang behalten ({} stellt sie wieder her)	path=Werkzeugbahn [book-high DPE-I-2019 p. 546]; operation=Arbeitsgang [book-high WFT-3-2004 p. 40]	composed; terms settled
+Stock entity {}	Rohteil-Entität {}	stock=Rohteil [book-high DPE-I-2019 p. 392]	composed; terms settled
+Coolant {} custom name	Eigener Name für Kühlschmierstoff {}	coolant=Kühlschmierstoff [book-high WFT-2-2004 p. 54]	composed; terms settled
+moved fixture {name}	Spannvorrichtung {name} verschoben	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+fixture not moved: {err}	Spannvorrichtung nicht verschoben: {err}	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+turned fixture {name} {degrees} degrees about {about}	Spannvorrichtung {name} um {degrees} Grad um {about} gedreht	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+fixture not turned: {err}	Spannvorrichtung nicht gedreht: {err}	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+deleted '{name}' from the fixture library	'{name}' aus der Spannvorrichtungs-Bibliothek gelöscht	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+inserted fixture {name} from the library	Spannvorrichtung {name} aus der Bibliothek eingefügt	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+{label}: {axes} flipped - the posted program is mirrored	{label}: {axes} gespiegelt - das ausgegebene Teileprogramm ist gespiegelt	program=Teileprogramm [book-high WFT-3-2004 p. 100]	composed; terms settled
+Tool stays inside {noun}{off}: its edge touches it, its centre runs {r} in.	Werkzeug bleibt innerhalb von {noun}{off}: Seine Schneide berührt es, seine Mitte läuft {r} in.	tool=Werkzeug [book-high WFT-3-2004 p. 26]	composed; terms settled
+placed {name} at X {x}, Y {y}, {angle_deg} deg on the stock top	{name} bei X {x}, Y {y}, {angle_deg} Grad auf der Rohteil-Oberseite platziert	stock=Rohteil [book-high DPE-I-2019 p. 392]	composed; terms settled
+tool list ({count} tool(s)) written to {}	Werkzeugliste ({count} Werkzeug(e)) nach {} geschrieben	tool=Werkzeug [book-high WFT-3-2004 p. 26]; tool=Werkzeug [book-high WFT-3-2004 p. 26]	composed; terms settled
+tool list write failed: {err}	Schreiben der Werkzeugliste fehlgeschlagen: {err}	tool=Werkzeug [book-high WFT-3-2004 p. 26]	composed; terms settled
+program number not set: {err}	Teileprogrammnummer nicht gesetzt: {err}	program=Teileprogramm [book-high WFT-3-2004 p. 100]	composed; terms settled
+{name} suppressed: left out of the posted program	{name} unterdrückt: aus dem ausgegebenen Teileprogramm weggelassen	program=Teileprogramm [book-high WFT-3-2004 p. 100]	composed; terms settled
+{name} back in the posted program	{name} wieder im ausgegebenen Teileprogramm	program=Teileprogramm [book-high WFT-3-2004 p. 100]	composed; terms settled
+tool {name}: attached piece	Werkzeug {name}: Teil angebracht	tool=Werkzeug [book-high WFT-3-2004 p. 26]	composed; terms settled
+posted {} file(s), one per operation, {lines} lines in {} to {}	{} Datei(en) ausgegeben, eine pro Arbeitsgang, {lines} Zeilen in {} nach {}	operation=Arbeitsgang [book-high WFT-3-2004 p. 40]	composed; terms settled
+stock not set: {err}	Rohteil nicht gesetzt: {err}	stock=Rohteil [book-high DPE-I-2019 p. 392]	composed; terms settled
+ | traced stock unjudged: {note}	 | verfolgtes Rohteil nicht beurteilt: {note}	stock=Rohteil [book-high DPE-I-2019 p. 392]	composed; terms settled
+tool {name}: holder back to its parametric cylinder	Werkzeug {name}: Werkzeughalter zurück auf seinen parametrischen Zylinder	tool=Werkzeug [book-high WFT-3-2004 p. 26]; holder=Werkzeughalter [book-high WFT-3-2004 p. 118]	composed; terms settled
+holder not set: {err}	Werkzeughalter nicht gesetzt: {err}	holder=Werkzeughalter [book-high WFT-3-2004 p. 118]	composed; terms settled
+no operation named '{name}'	kein Arbeitsgang namens '{name}'	operation=Arbeitsgang [book-high WFT-3-2004 p. 40]	composed; terms settled
+'{name}' is not an operation	'{name}' ist kein Arbeitsgang	operation=Arbeitsgang [book-high WFT-3-2004 p. 40]	composed; terms settled
+closed operation {name}	Arbeitsgang {name} geschlossen	operation=Arbeitsgang [book-high WFT-3-2004 p. 40]	composed; terms settled
+copy failed: operation '{name}' was not found	Kopieren fehlgeschlagen: Arbeitsgang '{name}' nicht gefunden	operation=Arbeitsgang [book-high WFT-3-2004 p. 40]	composed; terms settled
+copy failed: '{name}' is not an operation	Kopieren fehlgeschlagen: '{name}' ist kein Arbeitsgang	operation=Arbeitsgang [book-high WFT-3-2004 p. 40]	composed; terms settled
+copied operation {label}	Arbeitsgang {label} kopiert	operation=Arbeitsgang [book-high WFT-3-2004 p. 40]	composed; terms settled
+stock material not set: {err}	Rohteilwerkstoff nicht gesetzt: {err}	stock=Rohteil [book-high DPE-I-2019 p. 392]; material=Werkstoff [book-high WFT-3-2004 p. 14]	composed; terms settled
+tool not added: {err}	Werkzeug nicht hinzugefügt: {err}	tool=Werkzeug [book-high WFT-3-2004 p. 26]	composed; terms settled
+tool not updated: {err}	Werkzeug nicht aktualisiert: {err}	tool=Werkzeug [book-high WFT-3-2004 p. 26]	composed; terms settled
+material not set: {err}	Werkstoff nicht gesetzt: {err}	material=Werkstoff [book-high WFT-3-2004 p. 14]	composed; terms settled
+deleted tool {name}	Werkzeug {name} gelöscht	tool=Werkzeug [book-high WFT-3-2004 p. 26]	composed; terms settled
+tool not deleted: {err}	Werkzeug nicht gelöscht: {err}	tool=Werkzeug [book-high WFT-3-2004 p. 26]	composed; terms settled
+operation not created: {err}	Arbeitsgang nicht erstellt: {err}	operation=Arbeitsgang [book-high WFT-3-2004 p. 40]	composed; terms settled
+operation kind not changed: {err}	Art des Arbeitsgangs nicht geändert: {err}	operation=Arbeitsgang [book-high WFT-3-2004 p. 40]	composed; terms settled
+deleted operation {name}	Arbeitsgang {name} gelöscht	operation=Arbeitsgang [book-high WFT-3-2004 p. 40]	composed; terms settled
+operation not deleted: {err}	Arbeitsgang nicht gelöscht: {err}	operation=Arbeitsgang [book-high WFT-3-2004 p. 40]	composed; terms settled
+operation renamed to {label}	Arbeitsgang in {label} umbenannt	operation=Arbeitsgang [book-high WFT-3-2004 p. 40]	composed; terms settled
+stock source not changed: {err}	Rohteilquelle nicht geändert: {err}	stock=Rohteil [book-high DPE-I-2019 p. 392]	composed; terms settled
+fixture not marked: {err}	Spannvorrichtung nicht markiert: {err}	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+fixture not unmarked: {err}	Markierung der Spannvorrichtung nicht aufgehoben: {err}	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+fixture not changed: {err}	Spannvorrichtung nicht geändert: {err}	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+deleted fixture {name}	Spannvorrichtung {name} gelöscht	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+fixture not deleted: {err}	Spannvorrichtung nicht gelöscht: {err}	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+{verb}; marked as {s}'s fixture{changed}	{verb}; als Spannvorrichtung von {s} markiert{changed}	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+{verb}; marked as a fixture{changed}	{verb}; als Spannvorrichtung markiert{changed}	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+fixture not imported: {err}	Spannvorrichtung nicht importiert: {err}	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+stock export refused: {err}	Rohteil-Export abgelehnt: {err}	stock=Rohteil [book-high DPE-I-2019 p. 392]	composed; terms settled
+stock export write failed: {err}	Schreiben des Rohteil-Exports fehlgeschlagen: {err}	stock=Rohteil [book-high DPE-I-2019 p. 392]	composed; terms settled
+generation of {name} discarded: the operation changed while it generated - generate it again	Erzeugung von {name} verworfen: Der Arbeitsgang änderte sich während der Erzeugung - erneut erzeugen	operation=Arbeitsgang [book-high WFT-3-2004 p. 40]	composed; terms settled
+Stock removal incomplete ({why} at {}%) - the stock after that point is calculated during playback	Rohteilabtrag unvollständig ({why} bei {}%) - das Rohteil nach diesem Punkt wird während der Wiedergabe berechnet	stock=Rohteil [book-high DPE-I-2019 p. 392]; stock=Rohteil [book-high DPE-I-2019 p. 392]	composed; terms settled
+fixture '{name}' not found	Spannvorrichtung '{name}' nicht gefunden	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+tool {name}: cutter drawn from its numbers	Werkzeug {name}: Schneide aus seinen Zahlen gezeichnet	tool=Werkzeug [book-high WFT-3-2004 p. 26]	composed; terms settled
+pockets not detected: {e}	Taschen nicht erkannt: {e}	pocket=Tasche [book-high DE-KIEF-2013 p. 494]	composed; terms settled
+{model}: detect pockets again - the list is out of date	{model}: Taschen erneut erkennen - die Liste ist veraltet	pocket=Tasche [book-high DE-KIEF-2013 p. 494]	composed; terms settled
+operation not created: {e}	Arbeitsgang nicht erstellt: {e}	operation=Arbeitsgang [book-high WFT-3-2004 p. 40]	composed; terms settled
+cannot add a {label} operation: {r}	Ein {label}-Arbeitsgang kann nicht hinzugefügt werden: {r}	operation=Arbeitsgang [book-high WFT-3-2004 p. 40]	composed; terms settled
+{why} - opened the Stock page	{why} - Rohteil-Seite geöffnet	stock=Rohteil [book-high DPE-I-2019 p. 392]	composed; terms settled
+holder Ø {} × {} {mm}, from {} to {} {mm} above the tip	Werkzeughalter Ø {} × {} {mm}, von {} bis {} {mm} über der Spitze	holder=Werkzeughalter [book-high WFT-3-2004 p. 118]	composed; terms settled
+edits tool '{name}' - every operation using it; the machine's maximum is {hi:.0} rpm	bearbeitet Werkzeug '{name}' - jeden Arbeitsgang, der es verwendet; das Maximum der Maschine ist {hi:.0} rpm	tool=Werkzeug [book-high WFT-3-2004 p. 26]; operation=Arbeitsgang [book-high WFT-3-2004 p. 40]	composed; terms settled
+edits tool '{name}' - every operation using it	bearbeitet Werkzeug '{name}' - jeden Arbeitsgang, der es verwendet	tool=Werkzeug [book-high WFT-3-2004 p. 26]; operation=Arbeitsgang [book-high WFT-3-2004 p. 40]	composed; terms settled
+Tool list - {title}	Werkzeugliste - {title}	tool=Werkzeug [book-high WFT-3-2004 p. 26]	composed; terms settled
+Nothing was written to {file}; a program already there is unchanged.	Nichts wurde nach {file} geschrieben; ein dort vorhandenes Teileprogramm bleibt unverändert.	program=Teileprogramm [book-high WFT-3-2004 p. 100]	composed; terms settled
+edits tool '{tool_name}' - every operation using it	bearbeitet Werkzeug '{tool_name}' - jeden Arbeitsgang, der es verwendet	tool=Werkzeug [book-high WFT-3-2004 p. 26]; operation=Arbeitsgang [book-high WFT-3-2004 p. 40]	composed; terms settled
+Incoming stock not known yet: {why}	Einlaufendes Rohteil noch nicht bekannt: {why}	stock=Rohteil [book-high DPE-I-2019 p. 392]	composed; terms settled
+Use as fixture ({s})	Als Spannvorrichtung verwenden ({s})	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+Auto -> {name} for this tool and a depth of {}	Auto -> {name} für dieses Werkzeug und eine Tiefe von {}	tool=Werkzeug [book-high WFT-3-2004 p. 26]	composed; terms settled
+       {axes} {} flipped - the program is mirrored on {}\n	       {axes} {} gespiegelt - das Teileprogramm ist an {} gespiegelt\n	program=Teileprogramm [book-high WFT-3-2004 p. 100]	composed; terms settled
+      (tool '{}' is no longer in the document)\n	      (Werkzeug '{}' ist nicht mehr im Dokument)\n	tool=Werkzeug [book-high WFT-3-2004 p. 26]	composed; terms settled
+  {} - the program is mirrored in {l} for this machine\n	  {} - das Teileprogramm ist für diese Maschine in {l} gespiegelt\n	program=Teileprogramm [book-high WFT-3-2004 p. 100]	composed; terms settled
+ (and {n} more operations)	 (und {n} weitere Arbeitsgänge)	operation=Arbeitsgang [book-high WFT-3-2004 p. 40]	composed; terms settled
+\"library\" must be a holder library name (see list_holder_library), got {v}	\"library\" muss ein Werkzeughalter-Bibliotheksname sein (siehe list_holder_library), erhalten: {v}	holder=Werkzeughalter [book-high WFT-3-2004 p. 118]	composed; terms settled
+'Do not touch' item {} is also in the operation's machining selection - remove it from one list	'Nicht berühren'-Element {} ist auch in der Bearbeitungsauswahl des Arbeitsgangs - aus einer der Listen entfernen	operation=Arbeitsgang [book-high WFT-3-2004 p. 40]	composed; terms settled
+'{key}' is not an operation	'{key}' ist kein Arbeitsgang	operation=Arbeitsgang [book-high WFT-3-2004 p. 40]	composed; terms settled
+'{name}' exists but is not stock	'{name}' existiert, ist aber kein Rohteil	stock=Rohteil [book-high DPE-I-2019 p. 392]	composed; terms settled
+'{name}' in the library names something in the document that is not a tool; nothing imported	'{name}' in der Bibliothek benennt etwas im Dokument, das kein Werkzeug ist; nichts importiert	tool=Werkzeug [book-high WFT-3-2004 p. 26]	composed; terms settled
+'{name}' is a fixture - the Fixtures page places it	'{name}' ist eine Spannvorrichtung - die Seite Spannvorrichtungen platziert sie	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]; fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+'{name}' is a work offset - the Work Offsets page places it	'{name}' ist ein Werkstücknullpunkt - die Seite Werkstücknullpunkte platziert ihn	work offset=Werkstücknullpunkt [book-high HAAS-DE-MILL-2023 p. 47]; work offset=Werkstücknullpunkt [book-high HAAS-DE-MILL-2023 p. 47]	composed; terms settled
+'{name}' is a {} operation; change its kind with the retype menu on its browser row	'{name}' ist ein {}-Arbeitsgang; die Art über das Umwandeln-Menü in seiner Browserzeile ändern	operation=Arbeitsgang [book-high WFT-3-2004 p. 40]	composed; terms settled
+'{name}' is not a built-in accessory (an imported fixture has a fixed shape)	'{name}' ist kein eingebautes Zubehör (eine importierte Spannvorrichtung hat eine feste Form)	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+'{name}' is not a drilling operation	'{name}' ist kein Bohr-Arbeitsgang	operation=Arbeitsgang [book-high WFT-3-2004 p. 40]	composed; terms settled
+'{name}' is not a fixture - mark it on the Fixtures page first	'{name}' ist keine Spannvorrichtung - zuerst auf der Seite Spannvorrichtungen markieren	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]; fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+'{name}' is not a fixture plate	'{name}' ist keine Aufspannplatte	fixture plate=Aufspannplatte [book-high WFT-2-2004 p. 138]	composed; terms settled
+'{op_name}' is not an operation	'{op_name}' ist kein Arbeitsgang	operation=Arbeitsgang [book-high WFT-3-2004 p. 40]	composed; terms settled
+'{source}' has no geometry for stock	'{source}' hat keine Geometrie für ein Rohteil	stock=Rohteil [book-high DPE-I-2019 p. 392]	composed; terms settled
+'{stock_name}' already states that workpiece material	'{stock_name}' gibt diesen Werkstückwerkstoff bereits an	workpiece=Werkstück [book-high WFT-3-2004 p. 26]; material=Werkstoff [book-high WFT-3-2004 p. 14]	composed; terms settled
+'{stock_name}' is not made from a model - only a from-model stock's source can be raw stock only	'{stock_name}' ist nicht aus einem Modell erstellt - nur die Quelle eines Rohteils aus Modell kann nur Rohteil sein	stock=Rohteil [book-high DPE-I-2019 p. 392]; stock=Rohteil [book-high DPE-I-2019 p. 392]	composed; terms settled
+'{}' has an empty stock or work-offset name	'{}' hat einen leeren Rohteil- oder Werkstücknullpunkt-Namen	stock=Rohteil [book-high DPE-I-2019 p. 392]; work offset=Werkstücknullpunkt [book-high HAAS-DE-MILL-2023 p. 47]	composed; terms settled
+'{}' has an invalid operation label	'{}' hat eine ungültige Arbeitsgang-Bezeichnung	operation=Arbeitsgang [book-high WFT-3-2004 p. 40]	composed; terms settled
+'{}' names no tool	'{}' benennt kein Werkzeug	tool=Werkzeug [book-high WFT-3-2004 p. 26]	composed; terms settled
+'{}' was marked raw stock only without the fingerprint of '{source}' it was set on - read as unmarked; tick \"{}\" again if it is raw stock	'{}' wurde ohne den Fingerabdruck von '{source}', auf dem es gesetzt wurde, als nur Rohteil markiert - als unmarkiert gelesen; \"{}\" erneut anhaken, wenn es nur Rohteil ist	stock=Rohteil [book-high DPE-I-2019 p. 392]; stock=Rohteil [book-high DPE-I-2019 p. 392]	composed; terms settled
+'{}' was marked raw stock only, but its source model '{source}' is not in the file - read as unmarked	'{}' wurde als nur Rohteil markiert, aber sein Quellmodell '{source}' ist nicht in der Datei - als unmarkiert gelesen	stock=Rohteil [book-high DPE-I-2019 p. 392]	composed; terms settled
+Boring needs a boring bar, '{}' is a {}	Ausdrehen erfordert eine Bohrstange, '{}' ist ein {}	boring=Ausdrehen [book-high WFT-2-2004 p. 96]; boring bar=Bohrstange [book-high WFT-2-2004 p. 116]	composed; terms settled
+C on {}, C off {}, spindle on {}, spindle off {}	C ein {}, C aus {}, Hauptspindel ein {}, Hauptspindel aus {}	spindle=Hauptspindel [book-high WFT-3-2004 p. 118]; spindle=Hauptspindel [book-high WFT-3-2004 p. 118]	composed; terms settled
+Chamfering needs a turning insert, '{}' is a {}	Anfasen erfordert eine Dreh-Wendeschneidplatte, '{}' ist ein {}	turning=Drehen [book-high WFT-2-2004 p. 94]; insert=Wendeschneidplatte [book-high DPE-II-2020 p. 106]	composed; terms settled
+Deburr rides its cone over the edge - it needs a chamfer mill, '{}' is a {}	Entgraten fährt mit dem Kegel über die Kante - es erfordert einen Winkelfräser, '{}' ist ein {}	deburr=Entgraten [book-high DPE-I-2019 p. 18]; chamfer mill=Winkelfräser [book-high WFT-2-2004 p. 186]	composed; terms settled
+Facing needs a turning insert, '{}' is a {}	Plandrehen erfordert eine Dreh-Wendeschneidplatte, '{}' ist ein {}	facing=Plandrehen [book-high WFT-2-2004 p. 96]; turning=Drehen [book-high WFT-2-2004 p. 94]; insert=Wendeschneidplatte [book-high DPE-II-2020 p. 106]	composed; terms settled
+Multi-Pass Turning needs a turning insert, '{}' is a {}	Drehen mit mehreren Durchgängen erfordert eine Dreh-Wendeschneidplatte, '{}' ist ein {}	turning=Drehen [book-high WFT-2-2004 p. 94]; turning=Drehen [book-high WFT-2-2004 p. 94]; insert=Wendeschneidplatte [book-high DPE-II-2020 p. 106]	composed; terms settled
+Parting needs a grooving blade, '{}' is a {}	Abstechdrehen erfordert einen Einstechdrehmeißel, '{}' ist ein {}	parting=Abstechdrehen [book-high WFT-2-2004 p. 96]; grooving=Einstechdrehen [book-high WFT-2-2004 p. 96]	composed; terms settled
+TOOL LIST - {title}\n	WERKZEUGLISTE - {title}\n	tool=Werkzeug [book-high WFT-3-2004 p. 26]	composed; terms settled
+Threading needs a threading insert, '{}' is a {}	Gewindedrehen erfordert eine Gewindedreh-Wendeschneidplatte, '{}' ist ein {}	threading=Gewindedrehen [book-high WFT-2-2004 p. 100]; threading=Gewindedrehen [book-high WFT-2-2004 p. 100]; insert=Wendeschneidplatte [book-high DPE-II-2020 p. 106]	composed; terms settled
+Work offset {n}	Werkstücknullpunkt {n}	work offset=Werkstücknullpunkt [book-high HAAS-DE-MILL-2023 p. 47]	composed; terms settled
+Work offset {n} ({s})	Werkstücknullpunkt {n} ({s})	work offset=Werkstücknullpunkt [book-high HAAS-DE-MILL-2023 p. 47]	composed; terms settled
+a probe operation mounts a touch probe, not a {}	ein Messtaster-Arbeitsgang bestückt einen Messtaster, kein {}	probe=Messtaster [book-high WFT-3-2004 p. 108]; operation=Arbeitsgang [book-high WFT-3-2004 p. 40]; probe=Messtaster [book-high WFT-3-2004 p. 108]	composed; terms settled
+a {} operation has no milling feed to suggest	ein {}-Arbeitsgang hat keinen Fräsvorschub zum Vorschlagen	operation=Arbeitsgang [book-high WFT-3-2004 p. 40]; milling=Fräsen [book-high WFT-2-2004 p. 168]; feed=Vorschub [book-high DPE-II-2020 p. 35]	composed; terms settled
+a {} operation has no turning feed to suggest	ein {}-Arbeitsgang hat keinen Drehvorschub zum Vorschlagen	operation=Arbeitsgang [book-high WFT-3-2004 p. 40]; turning=Drehen [book-high WFT-2-2004 p. 94]; feed=Vorschub [book-high DPE-II-2020 p. 35]	composed; terms settled
+ambiguous target coordinate system '{wanted}' on tool '{tool_name}' ({}); specify target_piece	mehrdeutiges Ziel-Koordinatensystem '{wanted}' an Werkzeug '{tool_name}' ({}); target_piece angeben	tool=Werkzeug [book-high WFT-3-2004 p. 26]	composed; terms settled
+an entity named '{stock_name}' exists but is not stock	eine Entität namens '{stock_name}' existiert, ist aber kein Rohteil	stock=Rohteil [book-high DPE-I-2019 p. 392]	composed; terms settled
+bad stock: {e}	ungültiges Rohteil: {e}	stock=Rohteil [book-high DPE-I-2019 p. 392]	composed; terms settled
+bad tool definition: {e}	ungültige Werkzeugdefinition: {e}	tool=Werkzeug [book-high WFT-3-2004 p. 26]	composed; terms settled
+bad tool patch: \"{k}\" is not edited by edit_tool - tool {name} keeps its {k}	ungültiger Werkzeug-Patch: \"{k}\" wird von edit_tool nicht bearbeitet - Werkzeug {name} behält sein {k}	tool=Werkzeug [book-high WFT-3-2004 p. 26]; tool=Werkzeug [book-high WFT-3-2004 p. 26]	composed; terms settled
+bad tool patch: {e}	ungültiger Werkzeug-Patch: {e}	tool=Werkzeug [book-high WFT-3-2004 p. 26]	composed; terms settled
+because the program posted with {chosen_label}	weil das Teileprogramm mit {chosen_label} ausgegeben wurde	program=Teileprogramm [book-high WFT-3-2004 p. 100]	composed; terms settled
+blade '{tool_name}' states no touched-off corner - set its lathe orientation in the tool editor	Schneide '{tool_name}' gibt keine angetastete Ecke an - ihre Drehlage im Werkzeug-Editor setzen	tool=Werkzeug [book-high WFT-3-2004 p. 26]	composed; terms settled
+carried stock judged by the field engine (band {band}, development switch {CARRY_ENGINE_ENV}), not the shipped column engine	mitgeführtes Rohteil von der Feld-Engine beurteilt (Band {band}, Entwicklungsschalter {CARRY_ENGINE_ENV}), nicht von der ausgelieferten Spalten-Engine	stock=Rohteil [book-high DPE-I-2019 p. 392]	composed; terms settled
+closed on the {d:.3} mm stock: {e}	geschlossen auf dem {d:.3}-mm-Rohteil: {e}	stock=Rohteil [book-high DPE-I-2019 p. 392]	composed; terms settled
+edm.codes.{k} {t:?} holds a bracket - a code is a word the control executes, never commentary	edm.codes.{k} {t:?} enthält eine Klammer - ein Code ist ein Wort, das die CNC-Steuerung ausführt, nie ein Kommentar	control=CNC-Steuerung [book-high WFT-2-2004 p. 64]	composed; terms settled
+fixture #{n} has no name	Spannvorrichtung #{n} hat keinen Namen	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+fixture '{model}': mod_jaw key not understood, dropped on load, kept as plain steel: {why}	Spannvorrichtung '{model}': mod_jaw-Schlüssel nicht verstanden, beim Laden verworfen, als einfacher Stahl beibehalten: {why}	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+fixture '{model}': {key} key not understood, dropped on load, kept as plain steel: {why}	Spannvorrichtung '{model}': {key}-Schlüssel nicht verstanden, beim Laden verworfen, als einfacher Stahl beibehalten: {why}	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+fixture '{model}': {what} parameters dropped on load, kept as plain steel: {why}	Spannvorrichtung '{model}': {what}-Parameter beim Laden verworfen, als einfacher Stahl beibehalten: {why}	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+fixture '{name}' has a non-finite vertex	Spannvorrichtung '{name}' hat einen nicht endlichen Eckpunkt	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+fixture '{name}' has no \"facets\" array	Spannvorrichtung '{name}' hat kein \"facets\"-Array	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+fixture '{name}' has no facets	Spannvorrichtung '{name}' hat keine Facetten	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+fixture '{name}': facet #{} is not three [x, y, z] points	Spannvorrichtung '{name}': Facette #{} besteht nicht aus drei [x, y, z]-Punkten	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+fixture '{name}': step_source is not text	Spannvorrichtung '{name}': step_source ist kein Text	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+fixture '{name}': the name has leading or trailing spaces	Spannvorrichtung '{name}': Der Name hat führende oder nachfolgende Leerzeichen	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+fixture '{name}': the note is not text	Spannvorrichtung '{name}': Die Notiz ist kein Text	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+fixture '{}' appears twice in the library	Spannvorrichtung '{}' kommt zweimal in der Bibliothek vor	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+fixture '{}' is saved twice	Spannvorrichtung '{}' ist doppelt gespeichert	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+fixture library not written: {err}	Spannvorrichtungs-Bibliothek nicht geschrieben: {err}	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+fixture library not written: {e}	Spannvorrichtungs-Bibliothek nicht geschrieben: {e}	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+fixture library units '{u}' are not supported (lengths are mm)	Einheiten '{u}' der Spannvorrichtungs-Bibliothek werden nicht unterstützt (Längen sind mm)	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+fixture library version {v} is not supported (this build reads {VERSION})	Version {v} der Spannvorrichtungs-Bibliothek wird nicht unterstützt (dieser Build liest {VERSION})	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+holder {n} (machine default - judged no smaller than the tool's holder cylinder)	Werkzeughalter {n} (Maschinenstandard - als nicht kleiner als der Werkzeughalter-Zylinder des Werkzeugs beurteilt)	holder=Werkzeughalter [book-high WFT-3-2004 p. 118]; tool=Werkzeug [book-high WFT-3-2004 p. 26]; holder=Werkzeughalter [book-high WFT-3-2004 p. 118]	composed; terms settled
+its tool '{}' no longer exists	sein Werkzeug '{}' existiert nicht mehr	tool=Werkzeug [book-high WFT-3-2004 p. 26]	composed; terms settled
+leans the wire {lean:.3} degrees, and machine {} states no edm.max_taper_deg	neigt die Drahtelektrode um {lean:.3} Grad, und Maschine {} gibt kein edm.max_taper_deg an	wire=Drahtelektrode [book-high WFT-2-2004 p. 338]	composed; terms settled
+machine {} states no edm.lower_guide_z and edm.upper_guide_z - a tapered wire's guide positions are read from them	Maschine {} gibt weder edm.lower_guide_z noch edm.upper_guide_z an - die Führungspositionen einer geneigten Drahtelektrode werden daraus gelesen	wire=Drahtelektrode [book-high WFT-2-2004 p. 338]	composed; terms settled
+model '{name}' is used by operation '{label}' - remove its model references first; nothing deleted	Modell '{name}' wird von Arbeitsgang '{label}' verwendet - zuerst dessen Modellverweise entfernen; nichts gelöscht	operation=Arbeitsgang [book-high WFT-3-2004 p. 40]	composed; terms settled
+model '{name}' is used by stock '{key}' - change that stock's source first; nothing deleted	Modell '{name}' wird von Rohteil '{key}' verwendet - zuerst die Quelle dieses Rohteils ändern; nichts gelöscht	stock=Rohteil [book-high DPE-I-2019 p. 392]; stock=Rohteil [book-high DPE-I-2019 p. 392]	composed; terms settled
+needs {letter}{w:.3}, outside the {letter} stroke {min:.3}..{max:.3} (the upper guide's travel band)	braucht {letter}{w:.3}, außerhalb des {letter}-Hubs {min:.3}..{max:.3} (Verfahrwegbereich der oberen Führung)	travel=Verfahrweg [book-high HAAS-DE-MILL-2023 p. 95]	composed; terms settled
+no catalog tool named '{c}' - see list_tool_catalog	kein Katalog-Werkzeug namens '{c}' - siehe list_tool_catalog	tool=Werkzeug [book-high WFT-3-2004 p. 26]	composed; terms settled
+no complementary coordinate system on tool '{tool_name}' for '{}' ({}) (available: [{}])	kein komplementäres Koordinatensystem an Werkzeug '{tool_name}' für '{}' ({}) (verfügbar: [{}])	tool=Werkzeug [book-high WFT-3-2004 p. 26]	composed; terms settled
+no fixture named '{name}'	keine Spannvorrichtung namens '{name}'	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+no material at z = {z:.3}	kein Werkstoff bei z = {z:.3}	material=Werkstoff [book-high WFT-3-2004 p. 14]	composed; terms settled
+no operation kind \"{want}\"{} - call list_operation_types without \"kind\" for the list	keine Arbeitsgang-Art \"{want}\"{} - list_operation_types ohne \"kind\" aufrufen für die Liste	operation=Arbeitsgang [book-high WFT-3-2004 p. 40]	composed; terms settled
+no operation named '{key}'	kein Arbeitsgang namens '{key}'	operation=Arbeitsgang [book-high WFT-3-2004 p. 40]	composed; terms settled
+no operation's generator verdict can be read ({e})	das Generator-Urteil keines Arbeitsgangs kann gelesen werden ({e})	operation=Arbeitsgang [book-high WFT-3-2004 p. 40]	composed; terms settled
+no stock '{stock_name}' - set the stock first	kein Rohteil '{stock_name}' - zuerst das Rohteil setzen	stock=Rohteil [book-high DPE-I-2019 p. 392]; stock=Rohteil [book-high DPE-I-2019 p. 392]	composed; terms settled
+no stock named '{name}'	kein Rohteil namens '{name}'	stock=Rohteil [book-high DPE-I-2019 p. 392]	composed; terms settled
+no stock simulation to render: {e}	keine Rohteilsimulation zum Rendern: {e}	stock=Rohteil [book-high DPE-I-2019 p. 392]	composed; terms settled
+no tool named '{name}'	kein Werkzeug namens '{name}'	tool=Werkzeug [book-high WFT-3-2004 p. 26]	composed; terms settled
+no tool named '{}'	kein Werkzeug namens '{}'	tool=Werkzeug [book-high WFT-3-2004 p. 26]	composed; terms settled
+not a fixture library (bad JSON: {e})	keine Spannvorrichtungs-Bibliothek (ungültiges JSON: {e})	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+not a fixture library: format is '{other}', not '{FORMAT}'	keine Spannvorrichtungs-Bibliothek: Format ist '{other}', nicht '{FORMAT}'	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+not a fixture library: no \"format\": \"{FORMAT}\"	keine Spannvorrichtungs-Bibliothek: kein \"format\": \"{FORMAT}\"	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+open run ({} of travel): kerf judged; {why}	offener Lauf ({} Verfahrweg): Schnittfugenbreite beurteilt; {why}	travel=Verfahrweg [book-high HAAS-DE-MILL-2023 p. 95]; kerf=Schnittfugenbreite [book-high WFT-2-2004 p. 516]	composed; terms settled
+operation '{key}' is not marked as needing review	Arbeitsgang '{key}' ist nicht als prüfbedürftig markiert	operation=Arbeitsgang [book-high WFT-3-2004 p. 40]	composed; terms settled
+operation label '{label}' conflicts with another operation	Arbeitsgang-Bezeichnung '{label}' kollidiert mit einem anderen Arbeitsgang	operation=Arbeitsgang [book-high WFT-3-2004 p. 40]; operation=Arbeitsgang [book-high WFT-3-2004 p. 40]	composed; terms settled
+operation parameters are not usable for a {} operation	Arbeitsgang-Parameter sind für einen {}-Arbeitsgang nicht verwendbar	operation=Arbeitsgang [book-high WFT-3-2004 p. 40]; operation=Arbeitsgang [book-high WFT-3-2004 p. 40]	composed; terms settled
+operation parameters are not usable for a {} operation '{}'	Arbeitsgang-Parameter sind für einen {}-Arbeitsgang '{}' nicht verwendbar	operation=Arbeitsgang [book-high WFT-3-2004 p. 40]; operation=Arbeitsgang [book-high WFT-3-2004 p. 40]	composed; terms settled
+outside: {} (away from the material)	außen: {} (weg vom Werkstoff)	material=Werkstoff [book-high WFT-3-2004 p. 14]	composed; terms settled
+program comment is {len} characters - at most {PROGRAM_COMMENT_MAX}	Teileprogramm-Kommentar hat {len} Zeichen - höchstens {PROGRAM_COMMENT_MAX}	program=Teileprogramm [book-high WFT-3-2004 p. 100]	composed; terms settled
+program number \"{t}\" is not a whole number	Teileprogrammnummer \"{t}\" ist keine ganze Zahl	program=Teileprogramm [book-high WFT-3-2004 p. 100]	composed; terms settled
+program number \"{t}\" is outside 1 to {PROGRAM_NUMBER_MAX} (O0001-O9999)	Teileprogrammnummer \"{t}\" liegt außerhalb von 1 bis {PROGRAM_NUMBER_MAX} (O0001-O9999)	program=Teileprogramm [book-high WFT-3-2004 p. 100]	composed; terms settled
+program number {n} is outside 1 to 9999	Teileprogrammnummer {n} liegt außerhalb von 1 bis 9999	program=Teileprogramm [book-high WFT-3-2004 p. 100]	composed; terms settled
+program number {n} is outside 1 to {PROGRAM_NUMBER_MAX} (O0001-O9999)	Teileprogrammnummer {n} liegt außerhalb von 1 bis {PROGRAM_NUMBER_MAX} (O0001-O9999)	program=Teileprogramm [book-high WFT-3-2004 p. 100]	composed; terms settled
+replace would remove tool '{name}', but operation {first}{more} uses it - keep it in the library or give the operation another tool; nothing imported	Ersetzen würde Werkzeug '{name}' entfernen, aber Arbeitsgang {first}{more} verwendet es - in der Bibliothek behalten oder dem Arbeitsgang ein anderes Werkzeug geben; nichts importiert	tool=Werkzeug [book-high WFT-3-2004 p. 26]; operation=Arbeitsgang [book-high WFT-3-2004 p. 40]; operation=Arbeitsgang [book-high WFT-3-2004 p. 40]; tool=Werkzeug [book-high WFT-3-2004 p. 26]	composed; terms settled
+spindle range {}	Hauptspindelbereich {}	spindle=Hauptspindel [book-high WFT-3-2004 p. 118]	composed; terms settled
+standing fixture {fname}: {why}	stehende Spannvorrichtung {fname}: {why}	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+stock not fitted: {e}	Rohteil nicht angepasst: {e}	stock=Rohteil [book-high DPE-I-2019 p. 392]	composed; terms settled
+stock parameters are not usable: {stock:?}	Rohteilparameter sind nicht verwendbar: {stock:?}	stock=Rohteil [book-high DPE-I-2019 p. 392]; stock=Rohteil [book-high DPE-I-2019 p. 392]	composed; terms settled
+stock parameters must be finite and positive: {shape:?}	Rohteilparameter müssen endlich und positiv sein: {shape:?}	stock=Rohteil [book-high DPE-I-2019 p. 392]	composed; terms settled
+target coordinate system '{wanted}' not found on tool '{tool_name}' (available: [{}])	Ziel-Koordinatensystem '{wanted}' an Werkzeug '{tool_name}' nicht gefunden (verfügbar: [{}])	tool=Werkzeug [book-high WFT-3-2004 p. 26]	composed; terms settled
+the cone of '{}' has {} mm of flute, short of the {:.1} mm maximum depth of this {LABEL}	der Kegel von '{}' hat {} mm Nut, kürzer als die maximale Tiefe von {:.1} mm dieses {LABEL}	flute=Nut [book-high WFT-2-2004 p. 128]	composed; terms settled
+the cylinder stock '{name}' would lie on its side - only turns that keep it upright can carry it; set the stock again after aligning	das Zylinder-Rohteil '{name}' würde auf der Seite liegen - nur Drehungen, die es aufrecht halten, können es tragen; das Rohteil nach dem Ausrichten neu setzen	stock=Rohteil [book-high DPE-I-2019 p. 392]; stock=Rohteil [book-high DPE-I-2019 p. 392]	composed; terms settled
+the hole at ({x:.3}, {y:.3}) cannot be judged: the stock the program ahead leaves is unreadable there - {advice}	die Bohrung bei ({x:.3}, {y:.3}) kann nicht beurteilt werden: Das Rohteil, das das vorausliegende Teileprogramm dort hinterlässt, ist nicht lesbar - {advice}	stock=Rohteil [book-high DPE-I-2019 p. 392]; program=Teileprogramm [book-high WFT-3-2004 p. 100]	composed; terms settled
+the stock '{name}' cannot be rebuilt in the turned frame	das Rohteil '{name}' kann im gedrehten Rahmen nicht neu aufgebaut werden	stock=Rohteil [book-high DPE-I-2019 p. 392]	composed; terms settled
+the stock '{stock}' would sink into the fixture '{fixture}' (near {:.2}, {:.2}, {:.2}) - {hint}	das Rohteil '{stock}' würde in die Spannvorrichtung '{fixture}' einsinken (nahe {:.2}, {:.2}, {:.2}) - {hint}	stock=Rohteil [book-high DPE-I-2019 p. 392]; stock=Rohteil [book-high DPE-I-2019 p. 392]; fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]; fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	composed; terms settled
+the stock's extent gives no sane display cell ({cell})	die Ausdehnung des Rohteils ergibt keine vernünftige Anzeigezelle ({cell})	stock=Rohteil [book-high DPE-I-2019 p. 392]	composed; terms settled
+the stock's source model '{source}' is not in the document or has no geometry	das Quellmodell '{source}' des Rohteils ist nicht im Dokument oder hat keine Geometrie	stock=Rohteil [book-high DPE-I-2019 p. 392]	composed; terms settled
+tool \"{tool}\" not found	Werkzeug \"{tool}\" nicht gefunden	tool=Werkzeug [book-high WFT-3-2004 p. 26]; tool=Werkzeug [book-high WFT-3-2004 p. 26]	composed; terms settled

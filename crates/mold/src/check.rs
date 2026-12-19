@@ -7,7 +7,9 @@ use crate::rules::rules;
 use crate::sample::Field;
 use crate::score::{Rating, rate, weights};
 use crate::settings::{Settings, label};
-use crate::{bosses, corners, draft, hints, material, ribs, text, text_find, undercut, walls};
+use crate::{
+    bosses, corner_out, corners, draft, hints, material, ribs, text, text_find, undercut, walls,
+};
 use findings::Report;
 use machinability::brep::Brep;
 use machinability::geom::{Mesh, V, dot, len, unit};
@@ -99,7 +101,8 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         material: &mat_id,
     };
     hints::validate(&part, &s)?;
-    let mut hints = hints::hints(&rules, &part, &s)?;
+    let mut suggested = None;
+    let mut hints = hints::hints(&rules, &part, &s, &mut suggested)?;
     let mut hits: Vec<Hit> = Vec::new();
     hits.extend(undercut::check(
         &rules,
@@ -158,6 +161,12 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         .filter(|g| g.is_hole())
         .collect();
     hits.extend(crate::core_pins::check(&rules, brep, &holes, s.pull)?);
+    let gating = crate::warp::Gating {
+        set: &s.gates,
+        suggested,
+        wall: nominal,
+    };
+    hits.extend(crate::warp::check(&rules, brep, &mat, &gating, s.pull)?);
     if let Some(t) = nominal {
         hits.extend(walls::wall(&rules, brep, &field, t, (&mat_id, &mat)));
         hits.extend(walls::uniform(&rules, &field, t)?);
@@ -172,6 +181,15 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
                 .into_iter()
                 .filter(|h| !h.faces.iter().any(|f| boss_faces.contains(f))),
         );
+        // The outside corner behind a rounded inside corner (CamCraftLabs#614); a rounding at a
+        // rib or a boss is a joint, not a corner between two walls.
+        let joints = corner_out::joints(brep, &field, &found);
+        let frame = corner_out::Frame {
+            wall: t,
+            pull: s.pull,
+            parting,
+        };
+        hits.extend(corner_out::check(&rules, brep, &mesh, &frame, &joints)?);
         hits.extend(bosses::check(&rules, &found, t)?);
         hits.extend(bosses::joints(&rules, &field, &found, t)?);
         hits.extend(ribs::check(&rules, brep, &field, t)?);
