@@ -285,9 +285,10 @@ changes: long rows of the list ended in "..." then and now go on in the next row
 
 Each text that the plugin itself shows (buttons, dialogs, status, rating rows, log, errors, the name and text of each command) is in the catalog `crates/machinability-plugin/src/text/en.rs`, under a stable id (CamCraftLabs#711), as in the [Moldability plugin](moldability-plugin.md#texts-and-languages). The code asks for it with `t("status.rated")`, `tf` when it has `{name}` placeholders, or `tn` when it has a form for one and a form for more. `tests/text.rs` fails when a text is written in the code, an id has no text, or a text has no use.
 
-- **A new language** is one file like `en.rs` and one line in `CATALOGS` (`src/text.rs`). A text it does not have, or an unknown language, gives the English text. A native reader reviews a catalog before it is added.
-- **The language** is English until SolidCraft's plugin API gives the user's; `language()` in `src/text.rs` is the one place to read it.
-- **Still English in the code of other crates:** what a finding says, the verdict, the titles and suggestions of the rules, the hole and slot fixes, the material and machine names, the shop report and the reader's errors. The `machinability` crate makes them for the command-line tool and the web page too.
+- **A new language** is one file like `en.rs` and one line in `CATALOGS` (`src/text.rs`). A text it does not have, or an unknown language, gives the English text. We ship our own translations, made with the terms of `data/glossary/`; a catalog that no native reader has reviewed says so.
+- **The language** is English until SolidCraft's plugin API gives the user's; `language()` in `src/text.rs` is the place to read it, and `machinability::text::language()` for the findings.
+- **Findings** come from the `machinability` crate, for the command-line tool and the web page too. What the shape checks say (walls, pockets, corners, holes, edges, drafts, angles, reach and setups, vise grip, waste) is in its own catalog, `crates/machinability/src/text/en.rs`; the code asks with `tr!("wall.what", face = id, t = f2(t))`. `crates/machinability/tests/text.rs` lists the files whose texts are still in the code, and refuses a text in the code of any other file.
+- **Still English in the code of that crate:** what the material, coolant, finish, hardening, thread, freeform, sheet, workholding plan and machine checks say, the verdict, the titles and suggestions of the rules, the hole and slot fixes, the material and machine names, the shop report and the reader's errors.
 - **Never translated:** the words of a pass/fail requirement, field names, and the lines for SolidCraft's log.
 
 ## Build

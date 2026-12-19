@@ -5,8 +5,8 @@
 //! have.
 //!
 //! Not from here: the text of a finding, a verdict, a hole fix or a material, which the
-//! `machinability` crate makes for the command-line tool and the web page too, and the lines for
-//! SolidCraft's log.
+//! `machinability` crate makes for the command-line tool and the web page too (its own catalog,
+//! `machinability::text`, has those of the shape checks), and the lines for SolidCraft's log.
 //! Provenance: our own code.
 
 use plugin_panel::text::{Catalogs, fill};
