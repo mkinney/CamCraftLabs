@@ -155,6 +155,30 @@ pub fn open_box(ri: f64, ro: f64) -> Brep {
     walled_box(ri, ro, 2.0, 2.0)
 }
 
+/// `b`, an open box with side walls `side` and square corners, with its sides drafted about z 0
+/// by `deg` (outside, inside), as the draft fix of the plugin does: both skins look up, so the
+/// walls get thinner towards the rim.
+pub fn drafted(mut b: Brep, side: f64, deg: (f64, f64)) -> Brep {
+    let (out, into) = (deg.0.to_radians().tan(), deg.1.to_radians().tan());
+    let lean = |p: &mut V| {
+        let inner = p[0].abs() < 30.0 - side + 1e-9 && p[1].abs() < 20.0 - side + 1e-9;
+        let by = if inner { into } else { -out } * p[2];
+        for x in &mut p[..2] {
+            if x.abs() > 1e-9 {
+                *x += by * x.signum();
+            }
+        }
+    };
+    b.faces
+        .iter_mut()
+        .flat_map(|f| f.vertices.iter_mut())
+        .for_each(lean);
+    for e in &mut b.edges {
+        [&mut e.a, &mut e.b, &mut e.mid].into_iter().for_each(lean);
+    }
+    b
+}
+
 /// The open box with side walls `side` and a floor `base` thick (CamCraftLabs#649).
 pub fn walled_box(ri: f64, ro: f64, side: f64, base: f64) -> Brep {
     let (hx, hy) = (30.0 - side, 20.0 - side);
@@ -194,9 +218,10 @@ pub fn walled_box(ri: f64, ro: f64, side: f64, base: f64) -> Brep {
     b.rim(&o, &outer, top, 20.0);
     b.rim(&n, &inner, top, 20.0);
     b.rim(&n, &inner, floor, base);
-    Brep {
+    let b = Brep {
         volume: 60.0 * 40.0 * 20.0 - 4.0 * hx * hy * (20.0 - base),
         faces: b.faces,
         edges: b.edges,
-    }
+    };
+    drafted(b, side, (0.0, 0.0))
 }

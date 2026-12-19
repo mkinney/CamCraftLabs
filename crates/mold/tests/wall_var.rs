@@ -10,7 +10,7 @@ use machinability::brep::{Brep, Face};
 use machinability::geom::{V, cross, len, sub, unit};
 use mold::material::{Family, lookup};
 use mold::{Check, Settings};
-use open_box::{open_box, walled_box};
+use open_box::{drafted, open_box, walled_box};
 
 const RULE: &str = "MOLD-WALL-VAR";
 
@@ -159,6 +159,26 @@ fn an_even_box_gives_nothing_square_or_rounded() {
             );
         }
     }
+}
+
+#[test]
+fn the_taper_of_the_required_draft_is_not_variation() {
+    let b = |base: f64, deg: (f64, f64)| drafted(walled_box(0.0, 0.0, 2.0, base), 2.0, deg);
+    // Drafted as MOLD-DRAFT asks: the walls go from about 1.95 at the floor to 1.48 at the rim.
+    let c = run(&b(2.0, (0.5, 1.0)), &with("pp"));
+    assert!(of(&c, "MOLD-DRAFT").is_empty(), "{:#?}", c.report.findings);
+    assert!(of(&c, RULE).is_empty(), "{:#?}", c.report.findings);
+    // Twice the required draft: the taper beyond the need counts.
+    assert!(variation(&b(2.0, (1.0, 2.0)), &with("pp")).is_some());
+    // A floor that is too thick for the drafted walls is still found, by its own thickness.
+    let m = variation(&b(2.6, (0.5, 1.0)), &with("pp")).expect("floor 2.6");
+    assert!(m.contains("to 2.60 mm"), "{m}");
+    // A textured face needs more draft, so the same taper is then explained. 0.025 mm deep.
+    let textured = Settings {
+        texture_depth: Some(0.025),
+        ..with("pp")
+    };
+    assert_eq!(variation(&b(2.0, (1.0, 2.0)), &textured), None);
 }
 
 #[test]
