@@ -12,7 +12,8 @@ mold** cuts a simple two-plate mold (flat parting plane, sprue, runner, gate, ve
 dowel holes) for the injection machine chosen in Settings, a three-plate mold when the gate is a
 pin gate, or a gravity mold. It refuses a mold that does not fit the machine, and it makes none for
 rotational molding or molded rubber. It does not make a mold with slides or a shaped parting surface.
-It picks the gate's place and takes an edge, fan, tab, tunnel or pin gate.
+It picks the gate's place and takes an edge, fan, tab, tunnel or pin gate. It does not yet keep the gate
+off the show faces named in the dialog.
 
 This repository holds only the release: the workflow that builds the plugin from
 [CamCraftLabs](https://github.com/mkinney/CamCraftLabs) at the commit named in `source.toml`, tests
@@ -98,7 +99,7 @@ what went wrong and what to do.
 
 ## What each check means
 
-Injection molding (the limits and their sources are in CamCraftLabs' `data/mold/rules.json` and
+Injection molding (the limits and their sources are in CamCraftLabs' `data/mold/rules` and
 `materials.json`):
 
 | Rule | Finding | When it fires |
