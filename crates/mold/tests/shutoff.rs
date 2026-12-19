@@ -165,6 +165,26 @@ fn a_marked_shut_off_face_is_not_also_a_draft_finding() {
     assert_eq!(mark, vec![vec![STEP]], "the panel marks the shut-off face");
 }
 
+#[test]
+fn a_marked_textured_face_keeps_its_texture_draft_check() {
+    // 0.1 mm of texture on the step face asks more than the shut-off rule's 5 deg.
+    let textured = |shutoff: &[usize]| Settings {
+        texture_depth: Some(0.1),
+        texture_faces: vec![STEP],
+        ..abs(shutoff)
+    };
+    let in_texture = |c: &mold::Check| {
+        marks_of(c, "MOLD-DRAFT-TEXTURE")
+            .iter()
+            .any(|faces| faces.contains(&STEP))
+    };
+    let unmarked = check("stepped", &stepped(5.5), &textured(&[])).expect("check");
+    assert!(in_texture(&unmarked), "unmarked, the texture asks more");
+    let marked = check("stepped", &stepped(5.5), &textured(&[STEP])).expect("check");
+    assert!(in_texture(&marked), "marked, the texture check stays");
+    assert!(marks_of(&marked, "MOLD-DRAFT-SHUTOFF").is_empty());
+}
+
 fn marks_of(c: &mold::Check, rule: &str) -> Vec<Vec<usize>> {
     c.marks
         .iter()

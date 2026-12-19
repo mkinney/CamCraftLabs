@@ -18,6 +18,9 @@ pub fn choices_fit(s: &MakeSettings, run: &Runner) -> Result<(), String> {
     if !s.check.side_actions.is_empty() {
         return Err("mold make draws no slide: a mold for a part with a side action (MOLD-SIDE-ACTION) is not planned".into());
     }
+    if !s.check.shutoff_faces.is_empty() {
+        return Err("mold make splits the mold at one flat plane: a mold for a stepped parting line (shut-off faces, MOLD-DRAFT-SHUTOFF) is not planned".into());
+    }
     if len(sub(machinability::geom::unit(pull), [0.0, 0.0, 1.0])) > 1e-9 {
         return Err(
             "mold make: the mold opens along +Z only; turn the part so that it does".into(),

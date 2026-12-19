@@ -93,7 +93,9 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     let held = undercut::held(brep, &mesh, &field, s.pull, parting);
     let held_faces = undercut::held_faces(brep, &field, &held);
     // A marked shut-off face is measured against MOLD-DRAFT-SHUTOFF, not the draft of a wall.
-    let not_drafted: Vec<usize> = held_faces.iter().chain(&s.shutoff_faces).copied().collect();
+    // A textured one keeps its texture draft check (MOLD-DRAFT-TEXTURE), which can ask more.
+    let shutoff_plain = s.shutoff_faces.iter().filter(|f| !s.textured(**f));
+    let not_drafted: Vec<usize> = held_faces.iter().chain(shutoff_plain).copied().collect();
 
     let found = bosses::find(brep);
     let part = hints::Part {
