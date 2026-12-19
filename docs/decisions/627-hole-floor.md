@@ -4,7 +4,10 @@
 measure. The detector follows closing faces, including floor blends, within the
 hole radius. A counterbore shoulder that leads to a smaller cylindrical bore is
 left to that bore. The first material exit is used, including a sloping opposite
-surface; separated solid layers are never added together. Hole, closing faces
+surface or drafted boss wall; separated solid layers are never added together.
+An exit needs a positive outward normal along the ray, without a draft-angle
+cutoff. A missing hit or unusable exit skips that sample, preserving the other
+valid samples; if none remain, no floor measure is emitted. Hole, closing faces
 and sampled opposite faces are marked in the shared CLI, page and plugin report.
 
 **Why.** DSM, *Design Guide: Performance and Value with Engineering Plastics*,
@@ -30,5 +33,4 @@ No automatic model edit or machine output is added. No new dependency.
 **Cost to change.** The new rule id and diameter-ratio limit join the existing
 rule-table format. Consumers accept the same finding and mark schemas. Changing
 the measurement or severity thresholds requires updating the issue fixtures and
-CLI/web/plugin regressions. The table's layout is compacted below 400 lines;
-existing parsed entries keep their values.
+CLI/web/plugin regressions. Existing parsed rule entries keep their values.

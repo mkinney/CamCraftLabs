@@ -92,11 +92,15 @@ fn measure(brep: &Brep, mesh: &Mesh, g: &CylGroup, d: V, spacing: f64) -> Option
         if dot(sample.n, d) >= -0.05 {
             continue;
         }
-        let (distance, tri) = mesh.hit(add(sample.p, scale(d, START)), d)?;
+        let Some((distance, tri)) = mesh.hit(add(sample.p, scale(d, START)), d) else {
+            continue;
+        };
         let target = mesh.tris.get(tri)?;
         // Only the first exit from the material counts, never a sum across an air gap.
-        if dot(target.n, d) <= 0.05 || cap.contains(&target.face) {
-            return None;
+        // A drafted side is still an exit, even when almost parallel to the ray.
+        // An unusable sample must not discard thinner valid samples elsewhere.
+        if dot(target.n, d) <= 0.0 || cap.contains(&target.face) {
+            continue;
         }
         let thickness = distance + START;
         opposite.insert(target.face);

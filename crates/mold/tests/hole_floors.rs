@@ -279,3 +279,43 @@ fn cli_json_includes_the_floor_measure_and_marks() {
             .any(|m| m["rule_id"] == "MOLD-HOLE-FLOOR")
     );
 }
+
+#[test]
+fn a_drafted_boss_below_the_floor_keeps_the_thinner_surrounding_samples() {
+    for degrees in [0.0_f64, 1.0, 2.0, 3.0, 5.0] {
+        let mut b = part("floor_costly");
+        let bottom = &mut b.faces[2];
+        // Own closed mesh: replace the flat bottom with a square annulus,
+        // four drafted boss walls and a bottom cap, preserving outward winding.
+        let lower = 2.0 - 10.0 * degrees.to_radians().tan();
+        bottom.vertices.extend([
+            [-2.0, -2.0, 0.0],
+            [-2.0, 2.0, 0.0],
+            [2.0, 2.0, 0.0],
+            [2.0, -2.0, 0.0],
+            [-lower, -lower, -10.0],
+            [-lower, lower, -10.0],
+            [lower, lower, -10.0],
+            [lower, -lower, -10.0],
+        ]);
+        bottom.triangles.clear();
+        for i in 0..4 {
+            let j = (i + 1) % 4;
+            bottom.triangles.extend([
+                [i, j, 4 + j],
+                [i, 4 + j, 4 + i],
+                [4 + i, 4 + j, 8 + j],
+                [4 + i, 8 + j, 8 + i],
+            ]);
+        }
+        bottom.triangles.extend([[8, 9, 10], [10, 11, 8]]);
+        let c = mold::check("drafted boss", &b, &mold::Settings::default()).expect("check");
+        let f = floor(&c);
+        assert_eq!(f.severity, Severity::Costly, "draft {degrees}");
+        assert!(
+            f.what.contains("1.50 mm floor"),
+            "draft {degrees}: {}",
+            f.what
+        );
+    }
+}
