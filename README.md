@@ -15,7 +15,7 @@ Status: **works** (merged and usable), **pilot** (usable, with open work or a kn
 | [`ncfacts-extract`](docs/tools/ncfacts-extract.md) | Turns your own control manual into `ncfacts` on your own computer. | works | |
 | [`camcraft-audit`](docs/tools/camcraft-audit.md) | An MCP server that audits posted programs, saved projects and toolpaths. | pilot | |
 | [`nc-sim`](docs/tools/nc-sim.md) | Simulates an NC control from data: what it accepts, the path, the machine limits and the cycle time. | pilot | |
-| [`gcode-sim`](docs/tools/gcode-sim.md) | Simulates a posted program on a stock block, writes the machined part, and compares it with the model: over-cut, material left, pass or fail. | pilot | |
+| [`gcode-sim`](docs/tools/gcode-sim.md) | Simulates a posted program on a stock block, writes the machined part, and compares it with the model: over-cut, material left, pass or fail. Moved to its own repository, [mkinney/nc2sc](https://github.com/mkinney/nc2sc). | pilot | |
 | [`cl-check`](docs/tools/cl-check.md) | An independent gouge and collision check of 3-axis, indexed, 5-axis and lathe toolpaths. | works | |
 | [`offset-check`](docs/tools/offset-check.md) | Checks CamCraft's 2D offsets against two independent offset libraries. | works | |
 | [`schema-fingerprint`](docs/tools/schema-fingerprint.md) | Flags a changed saved project type that has no version bump or migration fixture. | works | |
