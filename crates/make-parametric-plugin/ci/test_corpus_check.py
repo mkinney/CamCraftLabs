@@ -45,6 +45,9 @@ class FakeRunner:
         self.asked.append(len(steps) // 6)
         return self.replies.pop(0)
 
+    def entry(self, name, params=None):
+        return {"entry": name, "params": params}
+
 
 class State(unittest.TestCase):
     def test_failing_features_and_unsolved_sketches(self):
@@ -147,6 +150,32 @@ class Moves(unittest.TestCase):
     def test_groups_left_when_the_time_is_out_are_absent(self):
         done, _ = self.go([(looks(110.0, 100.0), "refused")])
         self.assertEqual(sorted(done), ["a", "b"])
+
+
+class Apply(unittest.TestCase):
+    base = cmp.state(*looks(100.0)[1:])
+
+    def go(self, replies):
+        return cc.apply_all(FakeRunner(replies), "x.sc", self.base, [group("a"), group("b")], "p", "c")
+
+    def test_all_groups_at_once(self):
+        good, bad, base, same = self.go([(looks(100.0), None)])
+        self.assertEqual((len(good), bad, base, same), (2, [], self.base, None))
+
+    def test_a_design_that_changes_when_retyped_is_not_the_plugin(self):
+        good, bad, base, same = self.go([(looks(99.0), None), (looks(99.0), None)])
+        self.assertEqual((len(good), bad, base["volume"]), (2, [], 99.0))
+        self.assertIn("volume 100.0 -> 99.0", same)
+
+    def test_a_change_that_retyping_does_not_make_is_a_failure(self):
+        ok, off = (looks(100.0), None), (looks(99.0), None)
+        good, bad, _, same = self.go([off, ok, ok, off, ok])
+        self.assertEqual(([g["id"] for g in good], same), (["a"], None))
+        self.assertEqual([g["id"] for g, _ in bad], ["b"])
+
+    def test_many_inputs_take_more_changes(self):
+        steps = cc.change_steps({f"d{k}": "1" for k in range(1001)})
+        self.assertEqual([len(s["params"]["changes"]) for s in steps], [500, 500, 1])
 
 
 class Report(unittest.TestCase):

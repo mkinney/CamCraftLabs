@@ -7,7 +7,7 @@
 //! `document.inspect`, `sketch.inspect` and `timeline.inspect` (their schemas in
 //! crates/engine/src/schema, Apache-2.0).
 
-use serde_json::Value;
+use serde_json::{Value, json};
 use std::collections::{HashMap, HashSet};
 
 /// What a number measures, from its parameter's unit.
@@ -210,6 +210,15 @@ pub fn operations(replies: &[Value]) -> HashMap<String, String> {
             Some((name.to_string(), op.to_ascii_lowercase()))
         })
         .collect()
+}
+
+/// The sources that `parameters.list` filters by; together they are every parameter.
+pub const SOURCES: [&str; 4] = ["user", "sketch", "driven", "feature"];
+
+/// `parameters.list` replies as one.
+pub fn joined(replies: &[Value]) -> Value {
+    let all: Vec<&Value> = replies.iter().flat_map(rows).collect();
+    json!({ "parameters": all })
 }
 
 /// Every parameter name of a `parameters.list` reply: names a new parameter may not take.

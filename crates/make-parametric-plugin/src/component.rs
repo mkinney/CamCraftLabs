@@ -36,7 +36,17 @@ plugin_panel::wit_data!();
 /// What does not change when an Apply sets inputs: `document.inspect` and the detail calls.
 type Read = (Value, Vec<Value>);
 
-/// Reads the design: [`Read`] and `parameters.list`.
+/// Every parameter of the design, as one `parameters.list` reply. It is asked for by source:
+/// SolidCraft gives a plugin no reply over 1 MiB, and the whole list of a large design is.
+fn read_parameters() -> Result<Value, PluginError> {
+    let replies = scan::SOURCES
+        .iter()
+        .map(|s| run("parameters.list", &json!({"filter": s})))
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(scan::joined(&replies))
+}
+
+/// Reads the design: [`Read`] and the parameters.
 fn read_design() -> Result<(Read, Value), PluginError> {
     let doc = run(
         "document.inspect",
@@ -55,8 +65,7 @@ fn read_design() -> Result<(Read, Value), PluginError> {
         .iter()
         .filter_map(|(command, args)| run(command, args).ok())
         .collect();
-    let list = run("parameters.list", &json!({}))?;
-    Ok(((doc, details), list))
+    Ok(((doc, details), read_parameters()?))
 }
 
 /// The design read now: its groups and every parameter name it has, and what was read.
@@ -220,8 +229,10 @@ fn apply(params: &Value) -> Result<Value, PluginError> {
     for add in &p.adds {
         run("parameters.add", add)?;
     }
-    run("parameters.change", &p.change)?;
-    let list = run("parameters.list", &json!({}))?;
+    for change in &p.changes {
+        run("parameters.change", change)?;
+    }
+    let list = read_parameters()?;
     let mut after = crate::scan_replies(&read.0, &read.1, &list);
     state::carry(&mut after, &groups, &scan::taken_names(&list));
     keep(&after)?;

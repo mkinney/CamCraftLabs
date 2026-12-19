@@ -101,6 +101,11 @@ def by_hand(group, up):
             for m in group["members"]}
 
 
+def same_again(group):
+    """Each input of `group` set to the number it has, as an expression that is new to it."""
+    return {m["param"]: f"({m['expression']}) * 1" for m in group["members"]}
+
+
 def verdict(base, mine, hand):
     """One new parameter's result. `mine` is the parametrised design's change and `hand` the same
     change typed into the original design's inputs; each is {"up": state, "back": state,

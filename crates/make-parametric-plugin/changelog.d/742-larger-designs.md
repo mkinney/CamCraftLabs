@@ -1,3 +1,4 @@
-- Scan and Apply work on larger designs: they no longer run out of fuel on a design of about a hundred features. One Apply makes at most 120 parameters and says how many ticked groups are left; those keep their ticks and names.
+- Scan and Apply work on larger designs: they no longer run out of fuel on a design of about a hundred features, they read a parameter list of more than 1 MiB in parts, and Apply sets more than 500 inputs. One Apply makes at most 120 parameters and says how many ticked groups are left; those keep their ticks and names.
+- The scan reply lists at most 500 left-out inputs and features one by one, and counts all of them by reason in `skipped_counts`.
 - Fixed: a sketch that is rolled back no longer stops the whole scan.
 - Fixed: a feature that already fails no longer stops Apply for the other groups. The scan leaves its inputs out and says why.

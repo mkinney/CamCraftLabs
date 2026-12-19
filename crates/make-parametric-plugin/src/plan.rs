@@ -41,13 +41,17 @@ impl Refusal {
     }
 }
 
+/// The most inputs that one `parameters.change` sets (SolidCraft 0.67.0 refuses more).
+pub const MAX_CHANGES: usize = 500;
+
 /// The calls of one Apply.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Plan {
     /// The `parameters.add` parameters, one per new parameter.
     pub adds: Vec<Value>,
-    /// The `parameters.change` parameters: `{"changes": {input parameter: new name}}`.
-    pub change: Value,
+    /// The `parameters.change` calls: `{"changes": {input parameter: new name}}`, each with at
+    /// most [`MAX_CHANGES`] inputs.
+    pub changes: Vec<Value>,
     /// Each new parameter's name and how many inputs follow it.
     pub made: Vec<(String, usize)>,
 }
@@ -145,7 +149,7 @@ pub fn plan(
         return Err(Refusal::NoneTicked);
     }
     let mut adds = Vec::new();
-    let mut changes = Map::new();
+    let mut inputs: Vec<(String, Value)> = Vec::new();
     let mut made = Vec::new();
     for (k, (id, name)) in chosen.iter().enumerate() {
         let g = groups
@@ -165,13 +169,16 @@ pub fn plan(
         }
         adds.push(add);
         for m in &g.members {
-            changes.insert(m.param.clone(), json!(name));
+            inputs.push((m.param.clone(), json!(name)));
         }
         made.push((name.clone(), g.members.len()));
     }
     Ok(Plan {
         adds,
-        change: json!({ "changes": changes }),
+        changes: inputs
+            .chunks(MAX_CHANGES)
+            .map(|c| json!({"changes": c.iter().cloned().collect::<Map<String, Value>>()}))
+            .collect(),
         made,
     })
 }

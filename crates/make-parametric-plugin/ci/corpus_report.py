@@ -43,9 +43,10 @@ def line(label, r):
     changed = r.get("changed", {})
     tried = sum(changed.values())
     follows = changed.get("ok", 0) + changed.get("no effect", 0)
-    rebuilt = not any(f["step"].startswith("apply") for f in r["failures"])
+    rebuilt = not any(f["step"].startswith("apply") for f in r["failures"] + r.get("limits", []))
     return [label, r["inputs"], f"{r['groups']} ({r['ticked']})", r.get("applied", 0),
-            "yes" if rebuilt else "no", f"{follows}/{tried}", f"{r.get('returns', 0)}/{tried}",
+            "yes" if rebuilt else "no",
+            f"{follows}/{tried}", f"{r.get('returns', 0)}/{tried}",
             r["result"]]
 
 

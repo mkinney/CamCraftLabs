@@ -85,9 +85,64 @@ fn an_apply_stays_below_the_calls_one_run_may_make() {
         .collect();
     let calls = make_parametric_plugin::detail_calls(&json!({"timeline": rows}));
     assert_eq!(calls.len(), MAX_DETAILS);
-    // document.inspect, two parameters.list, one parameters.change, two user-storage and three
-    // panel calls.
-    assert!(((MAX_DETAILS + MAX_APPLY + 9) as u64) < manifest::HOST_CALLS);
+    // document.inspect, two reads of the parameters, two user-storage and three panel calls; what
+    // is left is for parameters.change, 500 inputs each.
+    let fixed = 1 + 2 * scan::SOURCES.len() + 2 + 3;
+    let left = manifest::HOST_CALLS as usize - MAX_DETAILS - MAX_APPLY - fixed;
+    assert!(left * plan::MAX_CHANGES >= 5000, "{left} calls left");
+}
+
+#[test]
+fn more_inputs_than_one_change_takes_are_set_by_more_calls() {
+    let rows: Vec<Value> = (0..1100)
+        .map(|k| {
+            json!({"name": format!("d{k}"), "expression": "3", "unit": "mm", "value": 3.0,
+                   "source": "feature", "feature": format!("F{k}"), "input": "Radius"})
+        })
+        .collect();
+    let features: Vec<Value> = (0..1100)
+        .map(|k| json!({"id": k, "name": format!("F{k}"), "type": "FilletFeature"}))
+        .collect();
+    let (doc, list) = (json!({"timeline": features}), json!({"parameters": rows}));
+    let groups = make_parametric_plugin::scan_replies(&doc, &[], &list);
+    let pick = plan::chosen(&json!({}), &groups).expect("ticked");
+    let p = plan::plan(&pick, &groups, &[]).expect("plan");
+    let sizes: Vec<usize> = p
+        .changes
+        .iter()
+        .map(|c| c["changes"].as_object().map_or(0, |o| o.len()))
+        .collect();
+    assert_eq!((p.adds.len(), sizes), (1, vec![500, 500, 100]));
+}
+
+#[test]
+fn the_parameters_read_by_source_are_one_list() {
+    let list = common::list();
+    let parts: Vec<Value> = scan::SOURCES
+        .iter()
+        .map(|s| {
+            let rows = list["parameters"].as_array().expect("rows");
+            let of: Vec<&Value> = rows.iter().filter(|r| r["source"] == *s).collect();
+            json!({"parameters": of})
+        })
+        .collect();
+    let joined = scan::joined(&parts);
+    let (mut a, mut b) = (scan::taken_names(&joined), scan::taken_names(&list));
+    a.sort();
+    b.sort();
+    assert_eq!(a, b);
+}
+
+#[test]
+fn a_long_list_of_left_out_features_is_cut_and_counted() {
+    let features: Vec<Value> = (0..2000)
+        .map(|k| json!({"id": k, "name": format!("Loft{k}"), "type": "LoftFeature"}))
+        .collect();
+    let doc = json!({"timeline": features});
+    let skipped = make_parametric_plugin::skipped_replies(&doc, &[], &json!({}));
+    let reply = make_parametric_plugin::scan_reply(&[], &skipped);
+    assert_eq!(reply["skipped"].as_array().map(Vec::len), Some(500));
+    assert_eq!(reply["skipped_counts"], json!({"no_numeric_input": 2000}));
 }
 
 #[test]
@@ -100,7 +155,7 @@ fn an_apply_takes_the_first_groups_and_says_how_many_are_left() {
     assert_eq!(plan::first(&pick[..2], MAX_APPLY), (&pick[..2], 0));
     let p = plan::Plan {
         adds: vec![],
-        change: json!({}),
+        changes: vec![],
         made: vec![("wall".into(), 4)],
     };
     assert!(plan::applied_text(&p, 0).contains("One Undo"));

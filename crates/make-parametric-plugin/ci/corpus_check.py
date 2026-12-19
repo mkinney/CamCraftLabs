@@ -39,6 +39,8 @@ LOOK = [{"command": "document.inspect", "params": {"timeline": "summary", "bodie
 AT_ONCE = 8
 # The most groups one Apply makes (the plugin's MAX_APPLY): the others of a design are not run.
 MAX_APPLY = 120
+MAX_CHANGES = 500
+RETYPED = "the same numbers typed again by hand do this too. "
 NO_ANSWER = "no answer"
 
 
@@ -111,32 +113,60 @@ def is_script(path):
         return "format" not in json.load(f)
 
 
-def applied(run, design, base, groups, save=None):
-    """Applies `groups` (None: the ticked ones) on `design`; why that is wrong, or None."""
-    params = {} if groups is None else {"groups": [g["id"] for g in groups]}
-    steps = [run.entry("apply", params), *LOOK]
-    if save:
-        steps.append({"command": "file.save_as", "params": {"path": save}})
-    results, error = run.steps(design, steps)
+def after_steps(run, design, steps, save):
+    """Runs `steps` and looks; (the state after them, None) or (None, the error)."""
+    tail = [{"command": "file.save_as", "params": {"path": save}}] if save else []
+    results, error = run.steps(design, [*steps, *LOOK, *tail])
     if error:
-        return error
-    after = cmp.state(results[1], results[2])
-    broke = [f"{n}: {e}" for n, e in cmp.new_failures(base, after).items()]
-    changed = broke + cmp.differs(base, after)
-    return "Apply changed the part: " + "; ".join(changed) if changed else None
+        return None, error
+    return cmp.state(results[len(steps)], results[len(steps) + 1]), None
 
 
-def apply_all(run, design, base, groups, save):
-    """Applies every group and saves the design. Returns (the groups applied, [(group, why)])."""
-    why = applied(run, design, base, groups, save)
+def applied(run, design, base, groups, save=None):
+    """Applies `groups` (None: the ticked ones) on `design`. Returns (the state after it, why that
+    is wrong or None)."""
+    params = {} if groups is None else {"groups": [g["id"] for g in groups]}
+    after, error = after_steps(run, design, [run.entry("apply", params)], save)
+    if error:
+        return None, error
+    changed = changes_of(base, after)
+    return after, "Apply changed the part: " + "; ".join(changed) if changed else None
+
+
+def changes_of(base, after):
+    return [f"{n}: {e}" for n, e in cmp.new_failures(base, after).items()] + cmp.differs(base, after)
+
+
+def retyped(run, design, base, groups, after, save):
+    """The control of an Apply that changed the part to `after`: the same numbers typed again into
+    the same inputs, with no plugin. True when that changes the part in the same way, so that the
+    design, and not Apply, is what does not stand still."""
+    changes = {p: e for g in groups for p, e in cmp.same_again(g).items()}
+    state, error = after_steps(run, design, change_steps(changes), save)
+    return error is None and not changes_of(after, state) and not changes_of(state, after)
+
+
+def apply_all(run, design, base, groups, save, control):
+    """Applies every group and saves the design. Returns (the groups applied, [(group, why)], the
+    state they leave, what the retyped numbers change as well or None)."""
+    after, why = applied(run, design, base, groups, save)
     if why is None:
-        return groups, []
-    alone = [(g, applied(run, design, base, [g])) for g in groups if not run.late()]
+        return groups, [], base, None
+    if after and retyped(run, design, base, groups, after, control):
+        return groups, [], after, why
+    alone = [(g, applied(run, design, base, [g])[1]) for g in groups if not run.late()]
     bad = [(g, w) for g, w in alone if w]
     good = [g for g, w in alone if not w]
-    if good and bad and not applied(run, design, base, good, save):
-        return good, bad
-    return [], bad or [(None, why)]
+    if good and bad and not applied(run, design, base, good, save)[1]:
+        return good, bad, base, None
+    return [], bad or [(None, why)], base, None
+
+
+def change_steps(changes):
+    """The `parameters.change` commands for `changes`, as many as SolidCraft needs."""
+    pairs = list(changes.items())
+    return [{"command": "parameters.change", "params": {"changes": dict(pairs[k:k + MAX_CHANGES])}}
+            for k in range(0, len(pairs), MAX_CHANGES)]
 
 
 def moves(run, design, base, groups, changes):
@@ -146,23 +176,26 @@ def moves(run, design, base, groups, changes):
     done, queue, size = {}, list(groups), AT_ONCE
     while queue and not run.late():
         chunk = queue[:size]
-        steps = []
+        steps, looks = [], []
         for g in chunk:
+            at = []
             for up in (True, False):
-                steps += [{"command": "parameters.change", "params": {"changes": changes(g, up)}}, *LOOK]
+                steps += change_steps(changes(g, up))
+                at.append(len(steps))
+                steps += LOOK
+            looks.append(at)
         results, error = run.steps(design, steps)
         if error and error.startswith(NO_ANSWER) and len(chunk) > 1:
             size = 1  # Nothing says which one it was: one at a time from here.
             continue
-        for k, g in enumerate(chunk):
-            rs = results[6 * k:6 * k + 6]
-            r = {"error": error} if len(rs) < 6 else {}
-            for name, at in (("up", 1), ("back", 4)):
-                if len(rs) > at + 1:
-                    r[name] = cmp.state(rs[at], rs[at + 1])
+        for g, at in zip(chunk, looks):
+            r = {name: cmp.state(results[k], results[k + 1])
+                 for name, k in zip(("up", "back"), at) if len(results) > k + 1}
+            if "back" not in r:
+                r["error"] = error
             done[g["id"]] = r
             queue.pop(0)
-            if len(rs) < 6 or cmp.back_problems(base, r):
+            if "back" not in r or cmp.back_problems(base, r):
                 break
     return done
 
@@ -191,22 +224,30 @@ def check(run, name, source):
         return row
     groups = results[2]["groups"]
     row.update(inputs=results[2]["inputs"], groups=len(groups), ticked=results[2]["ticked"])
-    reasons = [s["reason"] for s in results[2].get("skipped", [])]
-    row["skipped"] = {r: reasons.count(r) for r in sorted(set(reasons))}
+    row["skipped"] = results[2].get("skipped_counts", {})
     if not groups:
         return row
     if row["ticked"]:
-        why = applied(run, design, base, None)
+        after, why = applied(run, design, base, None)
+        ticked = [g for g in groups if g["ticked"]][:MAX_APPLY]
         row["button_ok"] = why is None
-        if why:
+        if after and why and retyped(run, design, base, ticked, after, None):
+            row["limits"].append({**where(None), "step": "apply the ticked groups", "why": RETYPED + why})
+        elif why:
             row["failures"].append({**where(None), "step": "apply the ticked groups", "why": why})
-    parametric = os.path.join(run.folder, "parametric.sc")
+    parametric, control = (os.path.join(run.folder, n) for n in ("parametric.sc", "control.sc"))
     row["not_run"] = len(groups[MAX_APPLY:])
-    good, bad = apply_all(run, design, base, groups[:MAX_APPLY], parametric)
+    good, bad, base, same = apply_all(run, design, base, groups[:MAX_APPLY], parametric, control)
+    if same:
+        row["limits"].append({**where(None), "step": "apply", "why": RETYPED + same})
+        design = control
     row["applied"] = len(good)
     row["failures"] += [{**where(g), "step": "apply", "why": w} for g, w in bad]
-    mine = moves(run, parametric, base, good, cmp.by_parameter)
-    hand = moves(run, design, base, good, cmp.by_hand)
+    mine, hand = {}, {}
+    for k in range(0, len(good), AT_ONCE):  # In turn: when the time runs out, both have the same.
+        some = good[k:k + AT_ONCE]
+        mine.update(moves(run, parametric, base, some, cmp.by_parameter))
+        hand.update(moves(run, design, base, some, cmp.by_hand))
     tally = {"ok": 0, "no effect": 0, "limit": 0, "moves": 0, "fail": 0}
     row["returns"] = 0
     for g in good:
