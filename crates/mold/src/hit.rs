@@ -11,7 +11,7 @@ pub const TOOL: &str = "mold";
 
 /// The rules of the table that the part check runs (CamCraftLabs#232). The other rules of the
 /// table (CamCraftLabs#231) are data for later checks.
-pub const PART_RULES: [&str; 12] = [
+pub const PART_RULES: [&str; 13] = [
     "MOLD-DRAFT",
     "MOLD-DRAFT-TEXTURE",
     "MOLD-UNDERCUT",
@@ -24,6 +24,7 @@ pub const PART_RULES: [&str; 12] = [
     "MOLD-RIB",
     "MOLD-BOSS",
     "MOLD-HINGE",
+    "MOLD-HOLE-EDGE",
 ];
 
 /// A finding with the faces and the point that it marks.
