@@ -37,9 +37,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 198	shaft	rotating cylindrical machine element	th	เพลา	TH-PSU-226-214 PDF p. 24	high	first pass 2026-12-19
 205	groove	narrow recess cut around or into a part	th	ร่อง	TH-PSU-LATHE-LAB PDF p. 23	medium	first pass 2026-12-19
 209	helix	spiral entry path that ramps the tool down into the material	th	Helix	TH-RMUTT-SOLIDWORKS p. 18	low	first pass 2026-12-19
-217	peck	drilling in steps, backing out to clear chips	th	เจาะรูลึก	TH-BALANCING-CH9 p. 18	low	sense: deep-hole drilling, not the pecking cycle; first pass 2026-12-19
 217	peck	drilling in steps, backing out to clear chips	th	Peck	TH-LEADSOFT-MC2018 p. 71	medium	first pass 2026-12-19
-222	spot drill	short stiff drill used to start a hole at an exact location before drilling	th	เจาะนำศูนย์	TH-CHONBURI-NC-20102-2009 p. 19	low	sense: centre drill, not a spot drill; first pass 2026-12-19
 223	stock to leave	material deliberately left on for a later finishing pass	th	เผื่อผิว	TH-LEADSOFT-MC2018 p. 71	medium	first pass 2026-12-19
 231	coolant	cutting fluid or air that cools and clears chips	th	น้ำหล่อเย็น	TH-PSU-CNC-CINCINNATI PDF p. 30	medium	first pass 2026-12-19
 242	pipe	tubular routed body	th	ท่อ	TH-PSU-CNC-CINCINNATI PDF p. 3	medium	first pass 2026-12-19

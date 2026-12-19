@@ -1,7 +1,11 @@
 # Provenance: checks the shape of the shop-term glossary files in data/glossary (CamCraftLabs#593); our own code.
 import os
 import re
+import sys
 import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import termbase  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'data', 'glossary')
 LANGS = 'de fr es ro sv da no nl hi ja zh-CN tr ar it pt pl cs ru uk ko fi hu bg'.split()
@@ -42,6 +46,15 @@ def reviewed_translation(cell, reviews):
         r['term'] == cell['term'] and r['language'] == cell['language']
         and r['status'] == 'reviewer-term'
         and r['reviewer_term'] == cell['native_term'] for r in reviews))
+
+
+def offered_rejects(rejected, offered):
+    """Offered rows that give a rejected word for the same term and language, whatever their file, source, note or sense.
+    The one exception is an app UI string: it says what SolidCraft shows, from its own catalog, and is marked so."""
+    bad = {(c['language'], c['term'], c['rejected_word'].strip().lower()) for c in rejected}
+    return [r for r in offered if r['confidence'] != APP_UI and any(
+        (r['language'], r['term'], word.strip().lower()) in bad
+        for word in [r['native_term']] + r['native_term'].split(' / '))]
 
 
 class GlossaryFiles(unittest.TestCase):
@@ -163,6 +176,33 @@ class GlossaryFiles(unittest.TestCase):
                 self.assertTrue(m, name + ' ' + c['source'])
                 self.assertIn(m.group(1), ids, name)
                 self.assertIn(c['confidence'], {'high', 'medium', 'low'}, name + ' ' + c['term'])
+
+    def test_rejected_senses_never_reach_a_translator(self):
+        """A rejected word is cited, and neither lookup nor export offers it for that term."""
+        rank = {t['term']: t['rank'] for t in rows('terms.tsv')[1]}
+        ids = {s['id'] for s in rows('book-sources.tsv')[1]}
+        _, cells = rows('rejected-senses.tsv')
+        self.assertTrue(cells)
+        for c in cells:
+            name = c['language'] + ' ' + c['sense_wanted'] + ' ' + c['rejected_word']
+            self.assertIn(c['language'], BOOK_LANGS, name)
+            self.assertEqual(c['rank'], rank[c['term']], name)
+            m = BOOK_SOURCE.match(c['source'])
+            self.assertTrue(m and m.group(1) in ids, name)
+            self.assertTrue(c['rejected_word'] and c['actual_sense'], name)
+        offered = [r for lg in sorted({c['language'] for c in cells}) for r in termbase.language_rows(ROOT, lg)]
+        self.assertEqual(offered_rejects(cells, offered), [])
+
+    def test_a_rejected_word_is_caught_in_any_file_with_any_note(self):
+        _, cells = rows('rejected-senses.tsv')
+        c = cells[0]
+        back = dict(language=c['language'], term=c['term'], native_term=c['rejected_word'], source=c['source'],
+                    confidence='low', origin='books', note='reviewed replacement')
+        for change in ({}, {'confidence': 'medium'}, {'note': ''}, {'origin': 'wikidata', 'source': 'wikidata Q1'},
+                       {'native_term': 'x / ' + c['rejected_word'].upper()}):
+            self.assertEqual(len(offered_rejects(cells, [dict(back, **change)])), 1, change)
+        for change in ({'native_term': 'another word'}, {'term': 'another term'}, {'confidence': APP_UI}):
+            self.assertEqual(offered_rejects(cells, [dict(back, **change)]), [], change)
 
     def test_wikidata_files_cite_an_item_and_stay_low(self):
         _, terms = rows('terms.tsv')

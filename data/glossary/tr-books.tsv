@@ -40,7 +40,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 205	groove	narrow recess cut around or into a part	tr	kanal	MEGEP-TR-TORNALAMA-CEVRIM p. 66	high	first pass 2026-12-19
 209	helix	spiral entry path that ramps the tool down into the material	tr	helis	MEGEP-TR-HELIS-KONIK p. 13	high	first pass 2026-12-19
 217	peck	drilling in steps, backing out to clear chips	tr	gagalamalı delik delme	MEGEP-TR-FREZE-CEVRIM p. 46	medium	first pass 2026-12-19
-222	spot drill	short stiff drill used to start a hole at an exact location before drilling	tr	punta matkabı	MEGEP-TR-TEMEL-TORNA-1 p. 75	low	sense: centre drill, not a spot drill; first pass 2026-12-19
 223	stock to leave	material deliberately left on for a later finishing pass	tr	finiş payı	MEGEP-TR-TORNALAMA-CEVRIM p. 23	medium	first pass 2026-12-19
 231	coolant	cutting fluid or air that cools and clears chips	tr	soğutma sıvısı	MEGEP-TR-TORNA-TEZGAH p. 29	high	first pass 2026-12-19
 242	pipe	tubular routed body	tr	boru	MEGEP-TR-VIDA-ACMA-2 p. 23	high	first pass 2026-12-19
