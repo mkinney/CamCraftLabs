@@ -17,6 +17,7 @@ pub const PART_RULES: [&str; 12] = [
     "MOLD-UNDERCUT",
     "MOLD-STRIP",
     "MOLD-SIDE-ACTION",
+    "MOLD-THREAD",
     "MOLD-WALL",
     "MOLD-WALL-UNIFORM",
     "MOLD-THICK",

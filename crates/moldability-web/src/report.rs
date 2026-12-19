@@ -95,8 +95,10 @@ fn checks(process: &str) -> Result<Vec<String>, String> {
     } else {
         &mold::hit::PART_RULES
     };
+    // The page takes no thread mark, so it does not say that it checked threads.
     Ok(ids
         .iter()
+        .filter(|id| **id != "MOLD-THREAD")
         .filter_map(|id| table.rules.get(*id))
         .map(|r| r.title.clone())
         .collect())

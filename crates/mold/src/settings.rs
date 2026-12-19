@@ -58,6 +58,9 @@ pub struct Settings {
     /// MOLD-WALL and MOLD-THICK and is checked by MOLD-HINGE instead.
     #[serde(default)]
     pub hinges: Vec<Vec<usize>>,
+    /// Molded threads the user marks (CamCraftLabs#644, MOLD-THREAD): injection only.
+    #[serde(default)]
+    pub threads: Vec<crate::thread::Thread>,
 }
 
 fn injection() -> String {
@@ -82,6 +85,7 @@ impl Default for Settings {
             threaded_faces: Vec::new(),
             snap_arms: Vec::new(),
             hinges: Vec::new(),
+            threads: Vec::new(),
         }
     }
 }

@@ -29,12 +29,15 @@ fn the_parts_fire_every_rule_of_the_table() {
     // SolidCraft script is not made yet (CamCraftLabs#624), so it has no entry here.
     // MOLD-BOSS-GAP is fired by data/mold/test-parts/boss_* (tests/boss_gaps.rs), whose
     // SolidCraft script is not made yet (CamCraftLabs#625), so it has no entry here.
+    // MOLD-THREAD needs a mark of the user, which the page does not take: tests/thread.rs fires
+    // it (CamCraftLabs#644).
     let table: BTreeSet<String> = mold::hit::PART_RULES
         .iter()
         .chain(mold::cast::PART_RULES.iter())
         .filter(|r| **r != "MOLD-GUSSET")
         .filter(|r| **r != "MOLD-BOSS-GAP")
         .filter(|r| **r != "MOLD-HINGE")
+        .filter(|r| **r != "MOLD-THREAD")
         .map(|s| s.to_string())
         .collect();
     assert_eq!(

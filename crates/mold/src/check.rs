@@ -9,7 +9,7 @@ use crate::score::{Rating, rate, weights};
 use crate::settings::{Settings, label};
 use crate::{
     boss_gaps, bosses, corner_out, corners, draft, gussets, hinge, hints, hole_edge, material,
-    ribs, undercut, walls,
+    ribs, thread, undercut, walls,
 };
 use findings::Report;
 use machinability::brep::Brep;
@@ -68,6 +68,9 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
                 "hinge marks are for injection molding; a casting has no living hinge".into(),
             );
         }
+        if !s.threads.is_empty() {
+            return Err("threads: MOLD-THREAD checks injection molding only".into());
+        }
         return crate::cast::check(file, brep, s);
     }
     if crate::rotational::is_rotational(&s.process) {
@@ -105,8 +108,16 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     let parting = s.parting_at(low);
     let field = Field::compute(&mesh, s.spacing);
     let nominal = field.nominal();
-    let held = undercut::held(brep, &mesh, &field, s.pull, parting);
-    let held_faces = undercut::held_faces(brep, &field, &held);
+    let mut held = undercut::held(brep, &mesh, &field, s.pull, parting);
+    // A marked thread has its own rule (MOLD-THREAD): its faces are not judged as an undercut
+    // or for draft.
+    let threads = thread::find(brep, &s.threads)?;
+    let thread_faces: Vec<usize> = threads.iter().flat_map(|t| t.faces.clone()).collect();
+    for (sm, h) in field.samples.iter().zip(held.iter_mut()) {
+        *h &= !thread_faces.contains(&sm.face);
+    }
+    let mut no_draft = undercut::held_faces(brep, &field, &held);
+    no_draft.extend(&thread_faces);
 
     // The marked living hinges (CamCraftLabs#626), measured early so a bad mark is refused.
     let hinges = hinge::measure_all(brep, &s.hinges)?;
@@ -140,8 +151,9 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         &s.side_actions,
     )?);
     let (draft_hits, steps) =
-        draft::check(&rules, brep, &mesh, &field, &held_faces, &s, parting, &mat)?;
+        draft::check(&rules, brep, &mesh, &field, &no_draft, &s, parting, &mat)?;
     hits.extend(draft_hits);
+    hits.extend(thread::check(&rules, brep, &threads, s.pull, parting)?);
     let mut corner_hits = corners::check(&rules, brep, nominal)?;
     // A glass-filled grade closes an L or U section inward at a tight inside bend
     // (CamCraftLabs#609): its note goes with each sharp inside corner.

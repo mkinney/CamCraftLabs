@@ -38,6 +38,7 @@ pub fn make_with(file: &str, brep: &Brep, s: &MakeSettings, run: &Runner) -> Res
     let pull = s.check.pull;
     crate::make_checks::choices_fit(s, run)?;
     let check = crate::check(file, brep, &s.check)?;
+    crate::thread::refuse_make(brep, &s.check.threads, check.pull, check.parting)?;
     if check.cast.is_some() {
         crate::make_gate::refuse_gravity(s.gate)?;
         if *run != Runner::default() {
