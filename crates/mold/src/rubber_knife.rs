@@ -2,17 +2,25 @@
 //! narrower than the limit, tears at demolding or deflashing. An edge is a knife edge when the two
 //! faces that meet at it form a wedge narrower than the wedge limit (no flat at all), or when a
 //! flat narrower than the limit joins two faces that form such a wedge (a lip cut short by a
-//! sliver of a flat). The flat of a long thin face is read from its area and the length of its
-//! edges, as for a rectangle.
+//! sliver of a flat). The width of the flat is measured by rubber_flat, so a round lip counts the
+//! same as a straight one.
 //! Provenance: our own geometry on the B-rep of machinability's reader; the limits and their
 //! source (Minnesota Rubber and Plastics, 2011, p. 2-5) are in data/mold/rules.json.
 
 use crate::hit::{Hit, HitSpec, face_list, hit, p3};
+use crate::rubber_flat::strip_under;
 use crate::rules::Rules;
 use crate::sample::dist;
 use crate::topo::{cluster, is_concave, is_sharp, middle, near, pair};
 use machinability::brep::{Brep, Edge, Face};
-use machinability::geom::{V, dot, len, sub, unit};
+use machinability::geom::{V, dot, len, unit};
+
+/// The slack on the least flat, as a share of it: a flat drawn at the limit measures a little under
+/// it in a mesh of chords (0.5 % for a ring of 32 segments).
+const FLAT_SLACK: f64 = 0.01;
+/// How far past the width of the flat its other side may lie from a point on this side, in mm: the
+/// mesh of a round face is up to its deflection (0.05 mm) off the true surface.
+const MESH_OFF: f64 = 0.1;
 
 /// One knife edge: the faces of the wedge, a point on it and the width of its flat in mm (0: it
 /// runs out to a line). `edges` are the indexes of `brep.edges` that make it.
@@ -42,10 +50,6 @@ fn wedge_deg(a: &Face, b: &Face, p: V) -> Option<f64> {
 /// True when `a` and `b` meet at an angle at `p` and form an outside (convex) edge.
 fn outside_edge(a: &Face, b: &Face, p: V) -> bool {
     is_sharp(a, b, p) && !is_concave(a, b, p)
-}
-
-fn chord(e: &Edge) -> f64 {
-    len(sub(e.b, e.a))
 }
 
 /// The knife edges of the part: `flat_min` is the least flat in mm, `wedge_max` the widest wedge
@@ -93,58 +97,105 @@ pub fn find(brep: &Brep, flat_min: f64, wedge_max: f64) -> Vec<Knife> {
             edges,
         });
     }
-    // A wedge that ends in a flat narrower than the limit.
-    for f in &brep.faces {
-        if let Some(k) = narrow_flat(brep, f, flat_min, wedge_max) {
-            out.push(k);
-        }
-    }
+    // A wedge that ends in a flat narrower than the limit. A flat that is itself a side of a sharp
+    // wedge is already reported.
+    let wedges: Vec<usize> = out.iter().flat_map(|k| k.faces.clone()).collect();
+    let flats: Vec<Knife> = brep
+        .faces
+        .iter()
+        .filter(|f| !wedges.contains(&f.id))
+        .filter_map(|f| narrow_flat(brep, f, flat_min, wedge_max))
+        .collect();
+    out.extend(joined(brep, flats));
     out
 }
 
-/// The flat `f` as a knife edge, when it is a thin strip under `flat_min` wide between two faces
-/// that form a wedge under `wedge_max`.
+/// The flats that meet at an edge as one knife edge: a round lip in halves is one lip. The first
+/// face of a flat's `faces` is the flat itself.
+fn joined(brep: &Brep, flats: Vec<Knife>) -> Vec<Knife> {
+    let touch = |i: usize, j: usize| {
+        let (f, g) = (flats[i].faces[0], flats[j].faces[0]);
+        brep.edges
+            .iter()
+            .any(|e| e.faces.contains(&f) && e.faces.contains(&g))
+    };
+    let all = |group: &[usize], of: fn(&Knife) -> &Vec<usize>| {
+        let mut ids: Vec<usize> = group.iter().flat_map(|&i| of(&flats[i]).clone()).collect();
+        ids.sort_unstable();
+        ids.dedup();
+        ids
+    };
+    let least = |group: &[usize], of: fn(&Knife) -> f64| {
+        group
+            .iter()
+            .map(|&i| of(&flats[i]))
+            .fold(f64::MAX, f64::min)
+    };
+    cluster(flats.len(), touch)
+        .iter()
+        .map(|g| Knife {
+            faces: all(g, |k| &k.faces),
+            at: flats[g[0]].at,
+            flat: least(g, |k| k.flat),
+            wedge: least(g, |k| k.wedge),
+            edges: all(g, |k| &k.edges),
+        })
+        .collect()
+}
+
+/// The flat `f` as a knife edge, when it is a thin strip under `flat_min` wide between faces that
+/// form a wedge under `wedge_max` across it. Each side of the strip may be one face or many (a
+/// round lip in halves, or in the facets of a mesh file).
 fn narrow_flat(brep: &Brep, f: &Face, flat_min: f64, wedge_max: f64) -> Option<Knife> {
-    let mut own: Vec<(usize, &Edge)> = brep
+    let width = strip_under(f, flat_min * (1.0 - FLAT_SLACK))?;
+    // The outside edges of the strip, each with the face on its other side.
+    let sides: Vec<(usize, &Edge, &Face)> = brep
         .edges
         .iter()
         .enumerate()
-        .filter(|(_, e)| e.faces.len() == 2 && e.faces.contains(&f.id))
-        .collect();
-    if own.len() < 3 || !(f.area.is_finite() && f.area > 0.0) {
-        return None;
-    }
-    let perimeter: f64 = own.iter().map(|(_, e)| chord(e)).sum();
-    let disc = perimeter * perimeter - 16.0 * f.area;
-    if disc < 0.0 {
-        return None;
-    }
-    let width = (perimeter - disc.sqrt()) / 4.0;
-    if !(width.is_finite() && width < flat_min - 1e-6) {
-        return None;
-    }
-    own.sort_by(|a, b| chord(b.1).total_cmp(&chord(a.1)));
-    let sides: Vec<(usize, &Edge, &Face)> = own[..2]
-        .iter()
         .filter_map(|(i, e)| {
-            let other = e.faces.iter().copied().find(|&x| x != f.id)?;
-            Some((*i, *e, brep.faces.get(other)?))
+            let (a, b) = pair(brep, e)?;
+            let other = match (a.id == f.id, b.id == f.id) {
+                (true, false) => b,
+                (false, true) => a,
+                _ => return None,
+            };
+            outside_edge(f, other, e.mid).then_some((i, e, other))
         })
         .collect();
-    let [(ia, ea, a), (ib, eb, b)] = sides.as_slice() else {
-        return None;
-    };
-    if a.id == b.id || !outside_edge(f, a, ea.mid) || !outside_edge(f, b, eb.mid) {
-        return None;
+    let reach = 2.0 * width + MESH_OFF;
+    let mut faces = vec![f.id];
+    let mut wedge = f64::MAX;
+    let mut at = None;
+    for (_, e, a) in &sides {
+        for (_, _, b) in &sides {
+            // Only the face straight across the strip, not one further along it.
+            let Some((q, _)) = near(b, e.mid).filter(|(q, _)| dist(*q, e.mid) < reach) else {
+                continue;
+            };
+            let Some(w) = wedge_deg(a, b, e.mid).filter(|w| *w < wedge_max - 1e-6) else {
+                continue;
+            };
+            wedge = wedge.min(w);
+            at.get_or_insert(middle(&[e.mid, q]));
+            for id in [a.id, b.id] {
+                if !faces.contains(&id) {
+                    faces.push(id);
+                }
+            }
+        }
     }
-    let at = middle(&[ea.mid, eb.mid]);
-    let wedge = wedge_deg(a, b, at)?;
-    (wedge < wedge_max - 1e-6).then(|| Knife {
-        faces: vec![f.id, a.id, b.id],
-        at,
+    let edges = sides
+        .iter()
+        .filter(|(_, _, o)| faces.contains(&o.id))
+        .map(|(i, _, _)| *i)
+        .collect();
+    Some(Knife {
+        faces,
+        at: at?,
         flat: width,
         wedge,
-        edges: vec![*ia, *ib],
+        edges,
     })
 }
 

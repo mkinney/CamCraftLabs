@@ -11,6 +11,11 @@ are not cases of data/mold/expected.json.
                       (4 x its diameter)
   rubber_grommet_ok   the same grommet with a hole D4 x 8 (2 x)
   rubber_grommet_tiny a grommet 1 mm high with a through hole D1 (under 1.27 mm, 1 x deep)
+  rubber_grommet_2_5x a grommet 5 mm high with a through hole D2 (2.5 x its diameter)
+  rubber_ring_flat    a round lip seal (the lip runs round +Z at radius 10 mm) with a 0.25 mm flat
+                      at its tip, pull +Z
+  rubber_ring_sliver  the same round lip with a 0.20 mm flat
+  rubber_pad_corners  a 20 x 20 x 2 mm pad with corner radii of 0.10, 0.50, 1.50 and 0.25 mm
 Usage: make_parts_rubber.py <out_dir>
 """
 
@@ -72,6 +77,88 @@ def grommet(r_out, h, d):
     return s, math.pi * (r_out ** 2 - r ** 2) * h
 
 
+class Ring(p4.Part):
+    """A part of faces round the Z axis, each in two halves split at x = 0."""
+
+    HALVES = ((-90.0, 90.0), (90.0, 270.0))
+
+    def band(self, n, r_in, r_out, z):
+        """A flat ring that looks along `n` (up or down)."""
+        up = n[2] > 0
+        for t0, t1 in self.HALVES:
+            self.plane(n, [("arc", ((0.0, 0.0), r_out, t0, t1, z), up),
+                           ("arc", ((0.0, 0.0), r_in, t0, t1, z), not up)])
+
+    def cone(self, r0, z0, r1, z1, concave):
+        """A cone from radius r0 at z0 up to r1 at z1; `concave` when the solid is outside it."""
+        slope = math.hypot(r1 - r0, z1 - z0)
+        for t0, t1 in self.HALVES:
+            fid = len(self.faces)
+            bot, top = ((0.0, 0.0), r0, t0, t1, z0), ((0.0, 0.0), r1, t0, t1, z1)
+            pb, pt = p4.arc_points(*bot), p4.arc_points(*top)
+            if concave:
+                uses = [self.arc(fid, top, True), self.line(fid, pt[-1], pb[-1]),
+                        self.arc(fid, bot, False), self.line(fid, pb[0], pt[0])]
+            else:
+                uses = [self.arc(fid, top, False), self.line(fid, pt[0], pb[0]),
+                        self.arc(fid, bot, True), self.line(fid, pb[-1], pt[-1])]
+            n, tris = len(pb), []
+            for i in range(n - 1):
+                tris += [(i, i + 1, n + i + 1), (i, n + i + 1, n + i)]
+            if concave:
+                tris = [t[::-1] for t in tris]
+            mid, side = math.radians((t0 + t1) / 2), -1.0 if concave else 1.0
+            out = [side * (z1 - z0) / slope * math.cos(mid),
+                   side * (z1 - z0) / slope * math.sin(mid), side * (r0 - r1) / slope]
+            opens = r1 > r0
+            # the seam of the cone lies at the split, where its angle starts, as CAD systems write it
+            start = t0 if opens else t1
+            seam = [round(math.cos(math.radians(start))) + 0.0,
+                    round(math.sin(math.radians(start))) + 0.0, 0.0]
+            self.faces.append({"kind": "cone", "n": out, "concave": concave, "uses": uses,
+                               "origin": [0.0, 0.0, z0 if opens else z1],
+                               "axis": UP if opens else DOWN, "r": min(r0, r1), "seam": seam,
+                               "half_angle": math.atan2(abs(r1 - r0), z1 - z0),
+                               "area": math.radians(t1 - t0) / 2 * (r0 + r1) * slope,
+                               "verts": pb + pt, "tris": tris})
+
+
+def ring_seal(tip):
+    """The lip of `seal` bent into a ring: a base of 5 to 20 mm radius and 4 mm high, with a lip
+    that rises to z = 10 from the radii 7 and 13 to a flat `tip` mm wide about radius 10."""
+    s, h = Ring(), tip / 2.0
+    s.band(DOWN, 5.0, 20.0, 0.0)
+    s.band(UP, 13.0, 20.0, 4.0)
+    s.band(UP, 5.0, 7.0, 4.0)
+    s.band(UP, 10.0 - h, 10.0 + h, 10.0)
+    p4.Z0, p4.Z1 = 0.0, 4.0
+    for t0, t1 in Ring.HALVES:
+        s.cylinder((0.0, 0.0), 20.0, t0, t1, False)
+        s.cylinder((0.0, 0.0), 5.0, t0, t1, True)
+    s.cone(13.0, 4.0, 10.0 + h, 10.0, False)
+    s.cone(7.0, 4.0, 10.0 - h, 10.0, True)
+    # the base, and the lip: a trapezoid about radius 10, turned round the axis
+    lip = (6.0 + tip) / 2 * 6.0 * 2 * math.pi * 10.0
+    return s, math.pi * (20.0 ** 2 - 5.0 ** 2) * 4.0 + lip
+
+
+def pad(radii, size=20.0, h=2.0):
+    """A square pad `h` high whose corners, counter-clockwise from the origin, have `radii`."""
+    s = p4.Part()
+    p4.Z0, p4.Z1 = 0.0, h
+    corners = ((0.0, 0.0, 180.0), (size, 0.0, 270.0), (size, size, 0.0), (0.0, size, 90.0))
+    arcs = []
+    for (x, y, t0), r in zip(corners, radii):
+        centre = (r if x == 0.0 else size - r, r if y == 0.0 else size - r)
+        arcs.append((centre, r, t0, t0 + 90.0))
+    s.plane(UP, [("arc", (*a, h), True) for a in arcs])
+    s.plane(DOWN, [("arc", (*a, 0.0), False) for a in reversed(arcs)])
+    for i, a in enumerate(arcs):
+        s.cylinder(*a, False)
+        s.side(p4.arc_points(*a, 0.0)[-1][:2], p4.arc_points(*arcs[(i + 1) % 4], 0.0)[0][:2])
+    return s, (size ** 2 - sum((1 - math.pi / 4) * r * r for r in radii)) * h
+
+
 PARTS = (
     ("rubber_seal_knife", lambda: seal(0.0)),
     ("rubber_seal_flat", lambda: seal(0.25)),
@@ -79,6 +166,10 @@ PARTS = (
     ("rubber_grommet_deep", lambda: grommet(10.0, 8.0, 2.0)),
     ("rubber_grommet_ok", lambda: grommet(10.0, 8.0, 4.0)),
     ("rubber_grommet_tiny", lambda: grommet(10.0, 1.0, 1.0)),
+    ("rubber_grommet_2_5x", lambda: grommet(10.0, 5.0, 2.0)),
+    ("rubber_ring_flat", lambda: ring_seal(0.25)),
+    ("rubber_ring_sliver", lambda: ring_seal(0.20)),
+    ("rubber_pad_corners", lambda: pad((0.10, 0.50, 1.50, 0.25))),
 )
 
 

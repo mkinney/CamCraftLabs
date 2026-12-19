@@ -16,8 +16,8 @@ use serde_json::{Map, Value, json};
 pub const PANEL: &str = "moldability";
 
 /// The dialog fields, in the order SolidCraft draws them (it draws optional fields in the order
-/// of their keys, and this crate's JSON keeps keys sorted): gate, machine, material, parting,
-/// process, pull, pull_pick, pull_xyz, side_actions, texture_depth, texture_faces.
+/// of their keys, and this crate's JSON keeps keys sorted): gate, hardness, machine, material,
+/// parting, process, pull, pull_pick, pull_xyz, side_actions, texture_depth, texture_faces.
 pub const FIELDS: [&str; 12] = [
     "process",
     "material",

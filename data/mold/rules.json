@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Own rule texts for the mold tool (CamCraftLabs#226, rule table of CamCraftLabs#231), from sections 2 and 10 of docs/decisions/226-mold-research.md. Sources are named by book, edition and topic, by data sheet or manual, or by web page (title, publisher, URL). pages holds, in the same order, the printed page of each book, PDF p. N for a copy without printed page numbers, or for a web page its section and the date it was read. Every book page was re-checked from the text of the library copy (text layer, or OCR where the copy is a scan) before source_checked was set (docs/decisions/231-mold-data.md). Web pages were read as text in the research pass of 2026-12-10 and are not re-read here. Open questions are listed under open_questions and stay not checked until a source or the owner answers them. The numbers are rules of thumb. limits: the numbers that the part check of CamCraftLabs#232 uses, each within the numbers of its rule (MOLD-THICK's 0.6 is our own choice; its why says so). The pages of the RUBBER-* rules (CamCraftLabs#619) are those that the issue gives; the design guide was not re-read for them (docs/decisions/619-rubber-molding.md).",
+  "note": "Own rule texts for the mold tool (CamCraftLabs#226, rule table of CamCraftLabs#231), from sections 2 and 10 of docs/decisions/226-mold-research.md. Sources are named by book, edition and topic, by data sheet or manual, or by web page (title, publisher, URL). pages holds, in the same order, the printed page of each book, PDF p. N for a copy without printed page numbers, or for a web page its section and the date it was read. Every book page was re-checked from the text of the library copy (text layer, or OCR where the copy is a scan) before source_checked was set (docs/decisions/231-mold-data.md). Web pages were read as text in the research pass of 2026-12-10 and are not re-read here. Open questions are listed under open_questions and stay not checked until a source or the owner answers them. The numbers are rules of thumb. limits: the numbers that the part check of CamCraftLabs#232 uses, each within the numbers of its rule (MOLD-THICK's 0.6 is our own choice; its why says so). The pages of the RUBBER-* rules (CamCraftLabs#619) were read in the design guide by a reviewer of the change (docs/decisions/619-rubber-molding.md).",
   "sources": {
     "bryce1": { "kind": "book", "cite": "Bryce, Plastic Injection Molding, vol. I Manufacturing Process Fundamentals (SME, 1996)" },
     "bryce2": { "kind": "book", "cite": "Bryce, Plastic Injection Molding, vol. II Material Selection and Product Design Fundamentals (SME, 1997)" },
@@ -894,12 +894,12 @@
     "RUBBER-UNDERCUT": {
       "severity": "costly",
       "title": "Undercut in rubber",
-      "why": "Soft rubber stretches off the core, so an undercut is a cost, not a failure: a deeper or harder one needs a split or collapsing core, removal by hand or a slower cycle. The guide gives no per cent limit that separates what strips off from what does not (OPEN-RUBBER-UNDERCUT), so the check shows the undercut that it measured and cites no limit.",
+      "why": "Soft rubber stretches off the core, so an undercut is a cost, not a failure: a deeper or harder one needs a split or collapsing core, removal by hand or a slower cycle. The guide gives no per cent limit that separates what strips off from what does not (OPEN-RUBBER-UNDERCUT), so the check shows the undercut that it measured and cites no limit. That it is costly and never will fail is our own choice: the guide warns that a part with an extreme undercut may be impossible to take off the mold.",
       "numbers": "No per cent limit is cited. The undercut is measured as (A - B) / B x 100, as for MOLD-STRIP. A hardness under 30 or over 80 Shore A makes a deep undercut hard (RUBBER-HARDNESS).",
       "processes": ["rubber"],
       "source": "Minnesota Rubber and Plastics, Elastomers and Thermoplastics Engineering Design Guide (2011), hardness and undercuts",
       "source_checked": true,
-      "pages": ["2-4"],
+      "pages": ["2-4, 2-5"],
       "open": ["OPEN-RUBBER-UNDERCUT"],
       "suggestions": [
         { "fix": "Take the undercut out, or make it shallow with a lead-in.", "trade_off": "The part shape changes." },

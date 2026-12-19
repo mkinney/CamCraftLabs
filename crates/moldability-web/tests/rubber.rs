@@ -38,6 +38,12 @@ fn the_page_checks_a_lip_seal_and_a_grommet_in_both_forms() {
     assert!(rules(&run("rubber_seal_knife", &seal)).contains(&"RUBBER-KNIFE-EDGE"));
     assert!(!rules(&run("rubber_seal_flat", &seal)).contains(&"RUBBER-KNIFE-EDGE"));
     let grommet = json!({ "process": "rubber" });
+    // A round lip: the page reads its cones from the STEP file.
+    assert_eq!(
+        rules(&run("rubber_ring_sliver", &grommet)),
+        ["RUBBER-KNIFE-EDGE"]
+    );
+    assert!(rules(&run("rubber_ring_flat", &grommet)).is_empty());
     assert_eq!(
         rules(&run("rubber_grommet_deep", &grommet)),
         ["RUBBER-HOLE"]

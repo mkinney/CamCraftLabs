@@ -63,6 +63,9 @@ pub mod render_cli;
 pub mod rib_spacing;
 pub mod ribs;
 pub mod rubber;
+mod rubber_flat;
+#[cfg(test)]
+mod rubber_flat_tests;
 mod rubber_knife;
 mod rubber_part;
 pub mod rules;

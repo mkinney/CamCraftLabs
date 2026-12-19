@@ -9,7 +9,11 @@ issue gives:
 
 - RUBBER-KNIFE-EDGE (will fail, p. 2-5): an edge where two faces meet in a wedge under 60 deg
   (our own reading: the guide names no angle), or such a wedge that ends in a flat narrower than
-  0.25 mm (0.010 in). A flat of exactly 0.25 mm passes.
+  0.25 mm (0.010 in). A flat of exactly 0.25 mm passes. The width is the area of the flat against
+  the length of its outline in the mesh, so a straight lip, a round lip (arcs or whole circles) and
+  a free curve measure the same. A flat up to 1 % under the limit passes, because a mesh of chords
+  measures a round flat up to about 0.5 % short. It is the mean width: a flat that gets narrower
+  along the lip is judged by its mean.
 - RUBBER-HOLE (costly, p. 2-5): a round hole deeper than 2 x its diameter, or narrower than 1.27
   mm (about 0.050 in). Blind or through, along the pull or across it.
 - RUBBER-CORNER (p. 2-4): a corner seen from the top, that is a sharp edge or a round that runs
@@ -17,11 +21,13 @@ issue gives:
   from 0.25 to 1.27 mm a note, 1.27 mm and over is better and passes.
 - RUBBER-PARTING-EDGE (costly, p. 2-4): a convex round (up to 100 deg) on an edge that lies on the
   parting plane; the guide says to keep it square and gives no radius, so any round is reported.
-- RUBBER-UNDERCUT (costly, p. 2-4): the undercut of the injection check (the same measure), but
+- RUBBER-UNDERCUT (costly, pp. 2-4 and 2-5): the undercut of the injection check (the same measure), but
   costly and not "will fail", with the measured per cent and the limit
   "no limit cited (OPEN-RUBBER-UNDERCUT)". New open question `OPEN-RUBBER-UNDERCUT`: the guide
   gives no per cent undercut that a rubber strips off. The check cites no limit until a source
-  gives one.
+  gives one. Costly and never "will fail" is the choice of the issue, not of the guide: p. 2-5
+  warns that a part with an extreme undercut may be impossible to take off the mold. The rule's
+  text says so.
 - RUBBER-HARDNESS (note, p. 2-4): a hardness given outside 30-80 Shore A, when the part has an
   undercut. No hardness given, or no undercut: no note.
 - RUBBER-INSERT (p. 2-6, rubber over an insert at least 0.51 mm): a rule of the table only; the
@@ -49,13 +55,22 @@ the 100 deg limit on a round that counts as a corner or an edge radius; that any
 parting line is reported; the note level between 0.25 and 1.27 mm of corner radius (the guide's
 "possible" and "better"). Each is said in the rule's text or here.
 
-**Sources.** The pages (2-4, 2-5, 2-6) are those that the issue gives; this change did not re-read
-the guide. The rules are marked `source_checked` on the issue's citation, as the source check of
-the table requires for a book; a reviewer with the guide should confirm the pages. The facts are
-in our own words; the year (2011) is in the source line. The table note of `rules.json` says that
-these pages were not re-read.
+**Sources.** The pages (2-4, 2-5, 2-6) are those that the issue gives. The authors of the change did
+not read the guide. A reviewer of its pull request (#655) read pp. 2-4 to 2-7 in the library copy,
+confirmed the numbers and the pages, and found the undercut text on p. 2-5; `source_checked` rests
+on that reading. The facts are in our own words; the year (2011) is in the source line.
 
-**Tests.** `crates/mold/tests/rubber.rs`, with five test parts made by
+**The page's mesh of a cone.** The page's STEP reader put triangles across the bore of a round lip,
+and so showed an undercut that the part does not have. `mesh_face` (crates/machinability-web)
+dropped such triangles on planes and cylinders only (CamCraftLabs#314); it now does so on every
+surface that gives its area.
+
+**Tests at the limits.** `crates/mold/tests/rubber_limits.rs`: a round lip with a 0.20 mm flat (one
+finding) and a 0.25 mm flat (none), also through the page; corner radii of 0.10, 0.25, 0.50 and
+1.50 mm (costly, note, note, none); a hole 2.5 x its diameter deep; the rounds of a pad that touch
+the parting plane and those that do not. Lips whose circles are whole have unit tests.
+
+**Tests.** `crates/mold/tests/rubber.rs`, with test parts made by
 `tools/mold-parts/make_parts_rubber.py` (`data/mold/test-parts/rubber_*`): a lip seal whose lip
 runs out to 0 mm gives RUBBER-KNIFE-EDGE, the same lip with a 0.25 mm flat gives none, one with a
 0.10 mm flat gives one; a grommet with a hole D2 x 8 (4 x the diameter) gives RUBBER-HOLE, D4 x 8
