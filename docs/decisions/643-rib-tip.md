@@ -16,8 +16,8 @@ gets no tip verdict, only the height note, which says that the tip is not checke
 **Pages not read.** The two pages are as the issue gives them; nobody opened them for this change. So
 the rule is `source_checked: false`, each finding says "page not yet checked", and
 `OPEN-RIB-TIP-PAGES` asks for the reading. The source check allows this for the rules named in
-`PAGES_NOT_READ` (`crates/mold/src/rules.rs`) only, and refuses a listed rule that claims to be
-checked; every other rule that cites a book must still be checked.
+`PAGES_NOT_READ` (`crates/mold/src/rules.rs`), and refuses a listed rule that claims to be
+checked. Other unchecked book rules must name an open source question that asks for their pages.
 
 **Dropped.** Changing `MOLD-RIB`'s 5 x limit, or making the 3 x costly: that is the owner's choice. A
 third measure inside `MOLD-RIB`: the tip has its own sources and its own sketch. A second finding for a

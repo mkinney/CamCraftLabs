@@ -15,7 +15,6 @@
     "rees": { "kind": "book", "cite": "Rees and Catoen, Selecting Injection Molds: Weighing Cost versus Productivity (Hanser, 2006)" },
     "rosato": { "kind": "book", "cite": "Rosato and Rosato, Injection Molding Handbook (3rd ed., 2000)" },
     "ticona": { "kind": "datasheet", "cite": "Ticona, Designing With Plastic: The Fundamentals (TDM-1)" },
-    "lanxess": { "kind": "datasheet", "cite": "LANXESS, Part and Mold Design Guide" },
     "beaumont": { "kind": "book", "cite": "Beaumont, Runner and Gating Design Handbook (Hanser)" },
     "bayer": { "kind": "datasheet", "cite": "Bayer, Part and Mold Design: Thermoplastics" },
     "gastrow": { "kind": "book", "cite": "Gastrow, Injection Molds (4th ed., Hanser, 2006)" },
