@@ -1,3 +1,8 @@
+---
+issue: 24
+summary: "offset-check pocket floors: `obj_floor` boundary from the catalog OBJ (upward faces at the floor Z, islands only where a wall rises), path compared per Z level; `2d/first-part` pocket agrees at 0.005 mm; contour-tabs, adaptive-pocket, edge-work left"
+---
+
 ## CamCraftLabs#24 - offset-check: pocket floors from the model
 
 **Decided.** A new boundary kind `obj_floor` reads the pocket region from the catalog's OBJ model (`obj.rs`): the upward (+Z) faces at the floor height `floor_z` (a number in the case file), their boundary edges chained into loops. The largest loop is the outer boundary. Another loop is an island only if a wall rises above the floor along one of its edges; otherwise it is filled. CamCraft's path at one Z level is all the closed loops of that level (one for each chain of feed moves), compared with all reference loops. The case `catalog/2d/first-part 2D Pocket1` agrees with both references at 0.0050 mm worst (outer wall at 3 mm, island ring with rounded corners).

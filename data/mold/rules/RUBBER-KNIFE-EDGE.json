@@ -1,0 +1,24 @@
+{
+  "severity": "will_fail",
+  "limits": {
+    "flat_min_mm": 0.25,
+    "wedge_max_deg": 60.0
+  },
+  "title": "Knife edge that tears",
+  "why": "A rubber edge that runs out to a point has almost no body. It tears when the part is pulled from the mold or when the flash is trimmed off.",
+  "numbers": "End the edge with a flat at least 0.010 in (0.25 mm) wide. The check calls an edge a knife edge when two faces meet in a wedge under 60 degrees, or when such a wedge ends in a flat or a small round narrower than 0.25 mm; the 60 degrees is our own reading, the guide gives no angle. A round is measured straight across, where it meets the sides of the lip.",
+  "processes": [
+    "rubber"
+  ],
+  "source": "Minnesota Rubber and Plastics, Elastomers and Thermoplastics Engineering Design Guide (2011), knife edges",
+  "source_checked": true,
+  "pages": [
+    "2-5"
+  ],
+  "suggestions": [
+    {
+      "fix": "End the lip with a flat at least 0.25 mm wide.",
+      "trade_off": "A slightly blunter lip; the contact line of a seal is a little wider."
+    }
+  ]
+}

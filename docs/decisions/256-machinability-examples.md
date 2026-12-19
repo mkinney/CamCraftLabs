@@ -1,3 +1,8 @@
+---
+issue: 256
+summary: "machinability example reports: one page per SolidCraft test part (`render --page` plus banner, title, links) and an index under `machinability/examples/`, made on every site build from the stored output of the designs (same pages as from the `.sc` designs, tested with SolidCraft), deployed with the machinability folder; the output check allows the source hosts of the machinability data in text only, and `.sc` as a file extension; the page notes why to give a SolidCraft design: parameters and fixes (CLI and MCP) work now, thread data \"coming\""
+---
+
 ## CamCraftLabs#256 - machinability example reports on the evaluation site
 
 **Decided.**

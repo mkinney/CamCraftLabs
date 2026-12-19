@@ -1,3 +1,8 @@
+---
+issue: 8
+summary: "nc-lint generated rules, pilot-coverage slice: Haas 07 from the verified `conflicts_with` claim; 17 `alarm_if` claims restated from the reviewed FANUC hand-written rules (data first, individual claims, not a bulk list); FANUC 02 and 04 to 10 generated; 20 of 20 pilot rules covered; the 17-line `alarm_if` decision is confirmed and adopted by the owner on the PR (comment 7519872165, 2026-12-08)"
+---
+
 ## CamCraftLabs#8 - nc-lint rules generated from ncfacts: the pilot-coverage slice (Haas 07, FANUC 02 and 04 to 10)
 
 This is the third slice. The first is in [8-rules-from-ncfacts.md](8-rules-from-ncfacts.md), the second in [8-rules-from-ncfacts-claims.md](8-rules-from-ncfacts-claims.md).

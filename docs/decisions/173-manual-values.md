@@ -1,3 +1,8 @@
+---
+issue: 173
+summary: "770MX operator-manual values in `docs/nc-sim-770mx-manual-values.md`, MF and ML manuals side by side with printed pages, \"not in manual\" where no number is given; the machine file stays for CamCraftLabs#174 (the owner names the serial prefix)"
+---
+
 ## CamCraftLabs#173 - 770MX operator-manual values
 
 **Decided.** The manual values go into a new reference file, `docs/nc-sim-770mx-manual-values.md`,

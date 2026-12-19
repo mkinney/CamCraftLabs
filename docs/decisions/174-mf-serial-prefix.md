@@ -1,3 +1,8 @@
+---
+issue: 174
+summary: "the machine file takes the MF column (the owner's serial answer, 2026-12-11): spindle minimum 175 rpm, the feeds already the MF column; the machine file format gains an optional `serial_prefix` (`MF` or `ML`), the tests hold the file to that column and require the real run records to agree; TD10627 1220A p. 2 accepted as the pocket source"
+---
+
 ## CamCraftLabs#174 - the machine file takes the MF column (the owner's serial answer)
 
 **Decided.** The shop's 770MX serial starts with MF (owner, 2026-12-11,

@@ -1,3 +1,8 @@
+---
+issue: 589
+summary: "Machinability: every Bralla (2nd ed., 1999) and Boothroyd and Knight (2nd ed., 1989) page of the plugin read in the library copies; six rules whose pages came from their issues become checked; text corrections on roller burnishing, honing, grinding and aluminium ratings; no threshold changes; the 2 t pierced hole for stainless left as a follow-up"
+---
+
 ## CamCraftLabs#589 - machinability: the Bralla and Boothroyd citations read against the library copies
 
 **Decided.**

@@ -1,0 +1,25 @@
+{
+  "severity": "costly",
+  "title": "Sharp corner in a casting mold",
+  "why": "Sharp corners crack the casting and start checking and cracks in the mold.",
+  "numbers": "Fillets and radii at least 0.030 in (0.8 mm).",
+  "processes": [
+    "gravity-permanent",
+    "zamak-gravity"
+  ],
+  "source": "Batesville Products, Design Guide for Aluminum Permanent Mold Casting (2024), fillets and radii; ASM Handbook vol. 15, Casting (ASM International, 1988), mold life and fillets",
+  "source_checked": true,
+  "pages": [
+    "3",
+    "PDF p. 600"
+  ],
+  "limits": {
+    "radius_min_in": 0.03
+  },
+  "suggestions": [
+    {
+      "fix": "Round every corner to at least 0.8 mm; machine a sharp corner after casting if it is needed.",
+      "trade_off": "A machining step for sharp corners."
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+# MOLD-GUSSET
+
+**Fires when.** A gusset (two opposite flat faces on a common base, a leaning face along its free edge, and a side face that fills under 90 % of its bounding box, running into a boss, wall or rib; a gusset is not also taken for a rib) is higher than 95 % of the boss, wall or rib it braces (costly), thicker than 2/3 of the nominal wall (costly), from 1/2 to 2/3 of the wall (note: a sink may show where it matters), or meets the boss at a sharp inside corner (note: air is trapped; the radius is the MOLD-CORNER limit). Each finding carries the height ratio and the thickness ratio; a base along the wall of about 2 x T is a tip in the text, not a finding (CamCraftLabs#624). A gusset on a wall meets the floor and the wall: the base is the face most square to the pull, then the larger one. The braced height runs from the base to the top of the feature, a chamfer or round on it included
+
+**Limit.** height 0.95 x the braced feature, thickness 0.667 x T, thickness note from 0.5 x T (sources as named in the table; the books and slides were not re-read for this rule)

@@ -1,3 +1,8 @@
+---
+issue: 173
+summary: "a 770MX run record states its feed and maxvel override; only an air-cut time with both at 100 percent is compared or can calibrate a value; the run sheet's first run slows the rapids too (the feed override does not, UM10587 0626A p. 158)"
+---
+
 ## CamCraftLabs#173 - a run record states its overrides, and the first run slows the rapids too
 
 **Decided.**

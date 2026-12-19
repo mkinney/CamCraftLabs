@@ -1,3 +1,8 @@
+---
+issue: 19
+summary: "camcraft-audit last slice: `audit_toolpath` over cl-check (local docker host only, the operator's harness, review fix), the posted-output checks and their guards (multi-`wcs` project, program the reader does not model exactly), the stock, cached-move and name rules, the dropped rules with the catalog evidence, the work-offset frame, the headless run driver and the recorded run"
+---
+
 ## Remains for CamCraftLabs#19 (status after the follow-up slices)
 
 The follow-up slices are merged (PRs 73 and 82) and this issue's last PR adds

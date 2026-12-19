@@ -1,0 +1,23 @@
+{
+  "severity": "costly",
+  "title": "Deep and narrow pocket or slot",
+  "why": "A tool in a narrow pocket must be small, and it must reach deep. A long thin tool bends and chatters, so the feeds are low and the walls may not be accurate.",
+  "source": "Davim (ed.), Machining: Fundamentals and Recent Advances (1st ed., Springer, 2008), ch. 8 by López de Lacalle and Lamikiz, sculptured surface machining: tool deflection and tool slenderness; Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.1 and 4.6: deep pockets and rigid cutters, depth of an end-milled slot; Sandvik Coromant, How to reduce vibration in milling, https://www.sandvik.coromant.com/en-us/knowledge/milling/vibration; Hubs (Protolabs Network), How to design parts for CNC machining, https://www.hubs.com/knowledge-base/how-design-parts-cnc-machining/",
+  "source_checked": true,
+  "pages": [
+    "234",
+    "4.6-4.7, 4.69-4.70",
+    "overhang over 4 times the tool diameter, read 2026-12-10",
+    "section Cavities, read 2026-12-10"
+  ],
+  "suggestions": [
+    {
+      "fix": "Make the pocket wider or less deep, so that the depth is at most about 4 times the width.",
+      "trade_off": "Less volume or a different shape."
+    },
+    {
+      "fix": "Cut with a long-reach tool with a necked shank and take light passes.",
+      "trade_off": "A special tool and a long cycle time."
+    }
+  ]
+}

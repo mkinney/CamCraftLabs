@@ -1,3 +1,8 @@
+---
+issue: 9
+summary: "nc-lint Heidenhain TNC ISO (DIN/ISO) and Sinumerik 810M rule sets: an ISO block tokenizer the rule file selects, 9 Heidenhain and 13 810M rules from verified ncfacts, two new check kinds (`program_frame`, `param_range`), `same_group` reads M codes too, Klartext rule set dropped (the Klartext post has no golden under the lane roots)"
+---
+
 # CamCraftLabs#9 - Heidenhain TNC ISO and Sinumerik 810M rule sets
 
 One file for the one PR that finished the remaining items of CamCraftLabs#9

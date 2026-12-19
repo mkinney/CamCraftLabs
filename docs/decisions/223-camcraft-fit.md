@@ -1,3 +1,8 @@
+---
+issue: 223
+summary: "machinability into CamCraft: recommendation is the outside program first - CamCraft runs it as an external MCP server (`externalMcpServers`, NeoTech/Camcraft#3812), an advisory check at import or setup, never a gate before toolpaths; a fold-in as a CamCraft crate on the existing fold-in pattern is the later native option; a published-crate dependency is dropped (unpublishable as it stands); the material vocabulary and the fold-in questions are the CamCraft maintainer's"
+---
+
 ## CamCraftLabs#223 - incorporating the machinability checks into CamCraft
 
 Evaluation only (CamCraftLabs#223): no CamCraft pull request comes from this issue. Facts

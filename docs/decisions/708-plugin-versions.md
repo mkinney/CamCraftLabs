@@ -1,3 +1,8 @@
+---
+issue: 708
+summary: "Machinability 0.4.0 and Moldability 0.3.0 (minor: new checks); the Workshop summaries and the plugin READMEs name the current checks; 0.3.0 and 0.2.0 are not published, so the owner publishes them first or gives both changelog sections as notes"
+---
+
 ## CamCraftLabs#708 - Machinability 0.4.0 and Moldability 0.3.0
 
 **Decided.** Machinability goes from 0.3.0 to 0.4.0 and Moldability from 0.2.0 to 0.3.0: minor steps,

@@ -1,3 +1,8 @@
+---
+issue: 450
+summary: "nc-lint wave 14: generated rule sets for Sinumerik 802D turn (8 rules), SYNTEC lathe (4) and SYNTEC mill (4) from verified ncfacts; Yasnac LX3 already has its set from CamCraftLabs#363; Traub TX 8F is skipped (course notes: optional word lists, next-block and geometry rules, no claim a check of one block can read); a rule is a warning where the claim text is only in its note, the claim is narrower than the check, or the consequence is silent"
+---
+
 ## CamCraftLabs#450 - nc-lint rule sets, wave 14
 
 **Decided.** Three controls get a generated rule set, 15 rules in all. Each rule names its verified `ncfacts` claims in `rules/generated/spec/<control>.toml`; the set is in `nc-lint` and the fold-in crate.

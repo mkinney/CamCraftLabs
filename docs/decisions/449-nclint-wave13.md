@@ -1,3 +1,8 @@
+---
+issue: 449
+summary: "nc-lint wave 13: generated rule sets for eight controls from verified ncfacts (NUM 1060M 12 rules, NUM 1060T 3, Okuma OSP-U100M 21, OSP5020L 12, OSAI 10 6, ROMI FANUC 0i-TD lathe 9, SINUMERIK 801 2, 802D mill 20; 85 rules); num-760t and renishaw-okuma are skipped (no facts: their only sources were dropped for the clean room in CamCraftLabs#435); a rule is a warning where the claim is inferred or states no reaction"
+---
+
 ## CamCraftLabs#449 - nc-lint rule sets, wave 13
 
 **Decided.** Eight controls get a generated rule set, 85 rules in all. Each rule names its verified `ncfacts` claims in `rules/generated/spec/<control>.toml`; the set is in `nc-lint` and the fold-in crate.
