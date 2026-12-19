@@ -8,7 +8,7 @@
 //! crates/engine/src/schema, Apache-2.0).
 
 use serde_json::Value;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 /// What a number measures, from its parameter's unit.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -72,7 +72,7 @@ pub struct Input {
     pub field: String,
     /// A sketch dimension's own type key when SolidCraft gives one (`distance_x`); else empty.
     pub sub: String,
-    /// An extrude's operation (`cut`, `join`, `new_body`); else empty.
+    /// An extrude's operation (`cut`, `join`, `new_body`), or [`UNREAD`]; else empty.
     pub operation: String,
     pub quantity: Quantity,
     /// Its unit as SolidCraft lists it (`mm`, `deg`, empty for none).
@@ -91,6 +91,9 @@ pub struct Feature {
     pub id: u64,
     pub name: String,
     pub kind: String,
+    /// It fails to build. SolidCraft refuses a plugin run that changes such a feature and leaves
+    /// it failing, so its inputs are not offered.
+    pub failing: bool,
 }
 
 /// True for a plain number, with or without a unit: `6.6`, `-2`, `6.6 mm`, `0.25in`, `90 deg`.
@@ -123,6 +126,7 @@ pub fn features(doc: &Value) -> Vec<Feature> {
                         id: r.get("id")?.as_u64()?,
                         name: r.get("name")?.as_str()?.to_string(),
                         kind: bare_kind(r.get("type")?.as_str()?).to_string(),
+                        failing: r.get("error").is_some_and(|e| !e.is_null()),
                     })
                 })
                 .collect()
@@ -154,6 +158,18 @@ pub struct Dim {
     pub sub: String,
 }
 
+/// The operation of an extrude that the scan of a large design did not read.
+pub const UNREAD: &str = "unread";
+
+/// The names of the features that fail.
+pub fn failing(features: &[Feature]) -> HashSet<&str> {
+    features
+        .iter()
+        .filter(|f| f.failing)
+        .map(|f| f.name.as_str())
+        .collect()
+}
+
 /// The driving dimensions of `sketch.inspect` replies, by parameter.
 pub fn sketch_dims(replies: &[Value]) -> HashMap<String, Dim> {
     let mut dims = HashMap::new();
@@ -179,13 +195,18 @@ pub fn sketch_dims(replies: &[Value]) -> HashMap<String, Dim> {
     dims
 }
 
-/// The operation of each `timeline.inspect` reply's feature, by feature name.
+/// The operation of each `timeline.inspect` reply's feature, by feature name; empty when the
+/// feature has none.
 pub fn operations(replies: &[Value]) -> HashMap<String, String> {
     replies
         .iter()
         .filter_map(|r| {
             let name = r.get("name")?.as_str()?;
-            let op = r.get("definition")?.get("operation")?.as_str()?;
+            let op = r
+                .get("definition")?
+                .get("operation")
+                .and_then(Value::as_str)
+                .unwrap_or_default();
             Some((name.to_string(), op.to_ascii_lowercase()))
         })
         .collect()
@@ -207,8 +228,9 @@ pub(crate) fn rows(list: &Value) -> impl Iterator<Item = &Value> {
 
 /// The plain-number inputs of a `parameters.list` reply (all parameters), with the features of
 /// the timeline, the sketch dimensions and the extrudes' operations. Inputs that are already an
-/// expression, read-only (driven) dimensions, text parameters, user parameters, zeros and
-/// parameters that do not evaluate are left out.
+/// expression, read-only (driven) dimensions, text parameters, user parameters, zeros,
+/// parameters that do not evaluate, the inputs of a failing feature and the dimensions of a
+/// sketch that was not read are left out (skip.rs says why).
 pub fn inputs(
     list: &Value,
     features: &[Feature],
@@ -219,6 +241,7 @@ pub fn inputs(
         .iter()
         .map(|f| (f.name.as_str(), f.kind.as_str()))
         .collect();
+    let failing = failing(features);
     let mut out = Vec::new();
     for r in rows(list) {
         let text = |k: &str| r.get(k).and_then(Value::as_str).unwrap_or_default();
@@ -255,9 +278,17 @@ pub fn inputs(
                     d.kind.as_str(),
                     d.sub.as_str(),
                 ),
-                None => (Source::Sketch, "", "Sketch", "", ""),
+                None => continue,
             },
             _ => continue,
+        };
+        if failing.contains(owner) {
+            continue;
+        }
+        let operation = match ops.get(owner) {
+            Some(op) => op.clone(),
+            None if is_extrude(owner_type) => UNREAD.to_string(),
+            None => String::new(),
         };
         out.push(Input {
             param: name.to_string(),
@@ -266,7 +297,7 @@ pub fn inputs(
             owner_type: owner_type.to_string(),
             field: field.to_string(),
             sub: sub.to_string(),
-            operation: ops.get(owner).cloned().unwrap_or_default(),
+            operation,
             quantity,
             unit: unit.to_string(),
             value,

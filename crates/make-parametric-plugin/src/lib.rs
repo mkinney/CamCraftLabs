@@ -30,26 +30,44 @@ pub mod text;
 mod component;
 
 use serde_json::{Value, json};
+use std::collections::HashSet;
 
-/// The most features a scan reads (one `sketch.inspect` or `timeline.inspect` call each for
-/// sketches and extrudes).
-pub const MAX_FEATURES: usize = 2000;
+/// The most features a scan reads.
+pub const MAX_FEATURES: usize = 20_000;
+/// The most [`detail_calls`] of a run. With [`MAX_APPLY`] and the dozen other calls of an Apply
+/// it stays below the 256 calls that SolidCraft allows a run ([`manifest::HOST_CALLS`]).
+pub const MAX_DETAILS: usize = 120;
+/// The most parameters one Apply makes (one `parameters.add` each).
+pub const MAX_APPLY: usize = 120;
 
-/// The calls a scan makes after `document.inspect`: (command, parameters), one per sketch and
-/// per extrude of `features`.
-pub fn detail_calls(features: &[scan::Feature]) -> Vec<(&'static str, Value)> {
-    features
+/// The sketches that SolidCraft evaluated and that have a constraint, by feature id, from a
+/// `document.inspect` reply with `sketch_counts`; `None` when the reply lists no sketches.
+fn sketches_to_read(doc: &Value) -> Option<HashSet<u64>> {
+    let rows = doc.get("sketches")?.as_array()?;
+    Some(
+        rows.iter()
+            .filter(|s| s.get("constraints").and_then(Value::as_u64) != Some(0))
+            .filter_map(|s| s.get("id")?.as_u64())
+            .collect(),
+    )
+}
+
+/// The calls a scan makes after `document.inspect`: (command, parameters), one per sketch of
+/// `doc` that can have a dimension, then one per extrude, at most [`MAX_DETAILS`]. The sketches
+/// are first: a dimension of a sketch that is not read is left out of the scan, while an extrude
+/// that is not read only gets a plainer name.
+pub fn detail_calls(doc: &Value) -> Vec<(&'static str, Value)> {
+    let features = scan::features(doc);
+    let read = sketches_to_read(doc);
+    let sketches = features
         .iter()
-        .filter_map(|f| {
-            if scan::is_sketch(&f.kind) {
-                Some(("sketch.inspect", json!({"sketch": f.id})))
-            } else if scan::is_extrude(&f.kind) {
-                Some(("timeline.inspect", json!({"feature": f.id})))
-            } else {
-                None
-            }
-        })
-        .collect()
+        .filter(|f| scan::is_sketch(&f.kind) && read.as_ref().is_none_or(|r| r.contains(&f.id)))
+        .map(|f| ("sketch.inspect", json!({"sketch": f.id})));
+    let extrudes = features
+        .iter()
+        .filter(|f| !scan::is_sketch(&f.kind) && scan::is_extrude(&f.kind))
+        .map(|f| ("timeline.inspect", json!({"feature": f.id})));
+    sketches.chain(extrudes).take(MAX_DETAILS).collect()
 }
 
 /// The groups of a design, from the replies of its scan: `document.inspect`, the replies of
@@ -64,7 +82,27 @@ pub fn scan_replies(doc: &Value, details: &[Value], list: &Value) -> Vec<group::
 
 /// What the scan of a design leaves out and why, from the same replies as [`scan_replies`].
 pub fn skipped_replies(doc: &Value, details: &[Value], list: &Value) -> Vec<skip::Skip> {
-    skip::skipped(list, &scan::features(doc), &scan::sketch_dims(details))
+    let features = scan::features(doc);
+    let names: HashSet<&str> = details
+        .iter()
+        .filter_map(|d| d.get("name").and_then(Value::as_str))
+        .collect();
+    // A sketch with no constraint was not asked for: it has no dimension, so nothing is lost.
+    let empty: HashSet<u64> = doc
+        .get("sketches")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter(|s| s.get("constraints").and_then(Value::as_u64) == Some(0))
+        .filter_map(|s| s.get("id")?.as_u64())
+        .collect();
+    let unread: HashSet<&str> = features
+        .iter()
+        .filter(|f| scan::is_sketch(&f.kind))
+        .filter(|f| !names.contains(f.name.as_str()) && !empty.contains(&f.id))
+        .map(|f| f.name.as_str())
+        .collect();
+    skip::skipped(list, &features, &scan::sketch_dims(details), &unread)
 }
 
 /// The reply of a scan: the groups as agents read them, and what was left out and why.

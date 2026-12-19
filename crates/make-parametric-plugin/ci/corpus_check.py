@@ -37,6 +37,8 @@ import sequence_check  # noqa: E402
 LOOK = [{"command": "document.inspect", "params": {"timeline": "summary", "bodies": False}},
         {"command": "inspect.measure", "params": {}}]
 AT_ONCE = 8
+# The most groups one Apply makes (the plugin's MAX_APPLY): the others of a design are not run.
+MAX_APPLY = 120
 NO_ANSWER = "no answer"
 
 
@@ -96,9 +98,17 @@ class Runner:
     def open_copy(self, source):
         """Saves a copy of `source` (a design, or a script to run); (its path, error)."""
         copy = os.path.join(self.folder, "original.sc")
-        args = [source, "--script-relative"] if source.endswith(".json") else ["--in", source]
+        args = [source, "--script-relative"] if is_script(source) else ["--in", source]
         _, error = self.call(["run", *args, "--allow-errors", "--quiet", "--save", copy])
         return copy, error
+
+
+def is_script(path):
+    """A .json that is a command script; one with a `format` is a saved design."""
+    if not path.endswith(".json"):
+        return False
+    with open(path, encoding="utf-8") as f:
+        return "format" not in json.load(f)
 
 
 def applied(run, design, base, groups, save=None):
@@ -191,7 +201,8 @@ def check(run, name, source):
         if why:
             row["failures"].append({**where(None), "step": "apply the ticked groups", "why": why})
     parametric = os.path.join(run.folder, "parametric.sc")
-    good, bad = apply_all(run, design, base, groups, parametric)
+    row["not_run"] = len(groups[MAX_APPLY:])
+    good, bad = apply_all(run, design, base, groups[:MAX_APPLY], parametric)
     row["applied"] = len(good)
     row["failures"] += [{**where(g), "step": "apply", "why": w} for g, w in bad]
     mine = moves(run, parametric, base, good, cmp.by_parameter)

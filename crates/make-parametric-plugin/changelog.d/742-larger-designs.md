@@ -1,0 +1,3 @@
+- Scan and Apply work on larger designs: they no longer run out of fuel on a design of about a hundred features. One Apply makes at most 120 parameters and says how many ticked groups are left; those keep their ticks and names.
+- Fixed: a sketch that is rolled back no longer stops the whole scan.
+- Fixed: a feature that already fails no longer stops Apply for the other groups. The scan leaves its inputs out and says why.

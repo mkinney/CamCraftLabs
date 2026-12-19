@@ -30,6 +30,11 @@ fn the_manifest_names_each_entry_and_the_commands_it_calls() {
     );
     // No permission group, no folder, no network: nothing for the install screen to ask.
     assert!(m["runtime"].get("permissions").is_none());
+    // The limits are within SolidCraft 0.67.0's default ceilings: nothing to approve there either.
+    assert_eq!(
+        m["runtime"]["limits"],
+        json!({"fuel": 20_000_000_000_u64, "memory_mib": 128, "deadline_ms": 30_000, "host_calls": 256})
+    );
     let description = m["description"].as_str().expect("description");
     assert!(description.len() <= 240 && !description.contains('\n'));
     assert_eq!(

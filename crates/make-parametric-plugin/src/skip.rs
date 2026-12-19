@@ -25,6 +25,11 @@ pub enum Reason {
     Error,
     /// Zero: an option that is not used.
     Zero,
+    /// The feature fails to build: SolidCraft lets no plugin change it while it does.
+    Failing,
+    /// A dimension of a sketch that this scan did not read: SolidCraft does not evaluate it (it
+    /// is rolled back or suppressed), or the design has more sketches than one scan may ask for.
+    NotRead,
     /// A sketch with no driving dimension: it can have numbers, once someone adds one.
     NoDimension,
     /// The feature has no numeric input that an expression sets.
@@ -40,6 +45,8 @@ impl Reason {
             Reason::Driven => "driven",
             Reason::Error => "error",
             Reason::Zero => "zero",
+            Reason::Failing => "failing",
+            Reason::NotRead => "not_read",
             Reason::NoDimension => "no_dimension",
             Reason::NoNumericInput => "no_numeric_input",
         }
@@ -53,6 +60,8 @@ impl Reason {
             Reason::Driven => "skip.driven",
             Reason::Error => "skip.error",
             Reason::Zero => "skip.zero",
+            Reason::Failing => "skip.failing",
+            Reason::NotRead => "skip.not_read",
             Reason::NoDimension => "skip.no_dimension",
             Reason::NoNumericInput => "skip.no_numeric_input",
         }
@@ -109,12 +118,19 @@ fn reason_of(r: &Value) -> Option<Reason> {
 
 /// What the scan of a design leaves out: each feature or sketch input of `list` (a
 /// `parameters.list` reply) that is not a plain number, then each feature of `features` that no
-/// row belongs to: a sketch has no driving dimension yet, any other feature has no numeric input.
-pub fn skipped(list: &Value, features: &[Feature], dims: &HashMap<String, Dim>) -> Vec<Skip> {
+/// row belongs to: a sketch of `unread` was not read, another sketch has no driving dimension yet,
+/// and any other feature has no numeric input.
+pub fn skipped(
+    list: &Value,
+    features: &[Feature],
+    dims: &HashMap<String, Dim>,
+    unread: &HashSet<&str>,
+) -> Vec<Skip> {
     let kind_of: HashMap<&str, &str> = features
         .iter()
         .map(|f| (f.name.as_str(), f.kind.as_str()))
         .collect();
+    let failing = scan::failing(features);
     let mut owners: HashSet<String> = HashSet::new();
     let mut out = Vec::new();
     for r in scan::rows(list) {
@@ -128,8 +144,11 @@ pub fn skipped(list: &Value, features: &[Feature], dims: &HashMap<String, Dim>) 
         if !owner.is_empty() {
             owners.insert(owner.clone());
         }
-        let Some(reason) = reason_of(r) else {
-            continue;
+        let reason = match reason_of(r) {
+            Some(reason) => reason,
+            None if failing.contains(owner.as_str()) => Reason::Failing,
+            None if text("source") == "sketch" && dim.is_none() => Reason::NotRead,
+            None => continue,
         };
         let field = match dim {
             Some(d) if text("source") != "feature" => d.kind.clone(),
@@ -153,7 +172,9 @@ pub fn skipped(list: &Value, features: &[Feature], dims: &HashMap<String, Dim>) 
                 owner_type: f.kind.clone(),
                 field: String::new(),
                 param: String::new(),
-                reason: if scan::is_sketch(&f.kind) {
+                reason: if unread.contains(f.name.as_str()) {
+                    Reason::NotRead
+                } else if scan::is_sketch(&f.kind) {
                     Reason::NoDimension
                 } else {
                     Reason::NoNumericInput

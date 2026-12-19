@@ -7,6 +7,7 @@
 
 use crate::group::Group;
 use serde_json::{Value, json};
+use std::collections::HashMap;
 
 /// The user-storage key of the record.
 pub const KEY: &str = "scan";
@@ -60,6 +61,26 @@ pub fn load(v: &Value) -> Option<Vec<Kept>> {
             })
         })
         .collect()
+}
+
+/// The groups left after an Apply (`after`) with the ticks and names that they had in `before`: a
+/// group whose inputs are the same is the same group. A name that is taken now stays as proposed.
+pub fn carry(after: &mut [Group], before: &[Group], taken: &[String]) {
+    let old: HashMap<String, &Group> = before.iter().map(|g| (sig(g), g)).collect();
+    for k in 0..after.len() {
+        let Some(was) = old.get(&sig(&after[k])) else {
+            continue;
+        };
+        after[k].ticked = was.ticked;
+        let free = !taken.contains(&was.name)
+            && !after
+                .iter()
+                .enumerate()
+                .any(|(j, g)| j != k && g.name == was.name);
+        if free {
+            after[k].name.clone_from(&was.name);
+        }
+    }
 }
 
 /// `fresh` with the kept ticks and names, or `None` when the design no longer has the groups

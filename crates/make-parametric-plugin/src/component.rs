@@ -33,30 +33,37 @@ fn run(command: &str, args: &Value) -> Result<Value, PluginError> {
 // `fn to_wit`: the panel's cells as `ui.set-data` takes them (shared, CamCraftLabs#575).
 plugin_panel::wit_data!();
 
-/// The design's replies: `document.inspect`, the detail calls and `parameters.list`.
-fn read_design() -> Result<(Value, Vec<Value>, Value), PluginError> {
-    let doc = run("document.inspect", &json!({"timeline": "summary"}))?;
-    let features = scan::features(&doc);
-    if features.len() > crate::MAX_FEATURES {
+/// What does not change when an Apply sets inputs: `document.inspect` and the detail calls.
+type Read = (Value, Vec<Value>);
+
+/// Reads the design: [`Read`] and `parameters.list`.
+fn read_design() -> Result<(Read, Value), PluginError> {
+    let doc = run(
+        "document.inspect",
+        &json!({"timeline": "summary", "bodies": false, "sketch_counts": true}),
+    )?;
+    if scan::features(&doc).len() > crate::MAX_FEATURES {
         let max = crate::MAX_FEATURES.to_string();
         return Err(PluginError::Unsupported(tf(
             "error.too_many",
             &[("max", &max)],
         )));
     }
-    let details = crate::detail_calls(&features)
+    // A sketch or feature that SolidCraft does not evaluate has no details: the scan goes on, and
+    // lists its numbers as not read.
+    let details = crate::detail_calls(&doc)
         .iter()
-        .map(|(command, args)| run(command, args))
-        .collect::<Result<Vec<_>, _>>()?;
+        .filter_map(|(command, args)| run(command, args).ok())
+        .collect();
     let list = run("parameters.list", &json!({}))?;
-    Ok((doc, details, list))
+    Ok(((doc, details), list))
 }
 
-/// The design read now: its groups and every parameter name it has.
-fn scan_design() -> Result<Scanned, PluginError> {
-    let (doc, details, list) = read_design()?;
-    let groups = crate::scan_replies(&doc, &details, &list);
-    Ok((groups, scan::taken_names(&list)))
+/// The design read now: its groups and every parameter name it has, and what was read.
+fn scan_design() -> Result<(Scanned, Read), PluginError> {
+    let (read, list) = read_design()?;
+    let groups = crate::scan_replies(&read.0, &read.1, &list);
+    Ok(((groups, scan::taken_names(&list)), read))
 }
 
 /// What the panel keeps, if it kept anything.
@@ -75,13 +82,13 @@ type Scanned = (Vec<Group>, Vec<String>);
 
 /// The groups the panel shows, with its ticks and names, read again from the design; a
 /// refusal when nothing was scanned or the design changed since.
-fn shown() -> Result<Result<Scanned, Refusal>, PluginError> {
+fn shown() -> Result<Result<(Scanned, Read), Refusal>, PluginError> {
     let Some(kept) = kept()? else {
         return Ok(Err(Refusal::NotScanned));
     };
-    let (fresh, taken) = scan_design()?;
+    let ((fresh, taken), read) = scan_design()?;
     Ok(state::merge(fresh, &kept)
-        .map(|g| (g, taken))
+        .map(|g| ((g, taken), read))
         .ok_or(Refusal::Stale))
 }
 
@@ -99,7 +106,7 @@ fn say(status: &str) -> Result<Value, PluginError> {
 }
 
 fn scan_entry() -> Result<Value, PluginError> {
-    let (doc, details, list) = read_design()?;
+    let ((doc, details), list) = read_design()?;
     let groups = crate::scan_replies(&doc, &details, &list);
     let skipped = crate::skipped_replies(&doc, &details, &list);
     keep(&groups)?;
@@ -114,7 +121,7 @@ fn tick(params: &Value) -> Result<Value, PluginError> {
         return say(&t("status.no_row"));
     };
     let mut groups = match shown()? {
-        Ok((g, _)) => g,
+        Ok(((g, _), _)) => g,
         Err(r) => return say(&r.text()),
     };
     let Some(g) = groups.iter_mut().find(|g| g.id == row) else {
@@ -143,7 +150,7 @@ fn rename(params: &Value) -> Result<Value, PluginError> {
             return say(&t("status.no_row"));
         };
         let groups = match shown()? {
-            Ok((g, _)) => g,
+            Ok(((g, _), _)) => g,
             Err(r) => return say(&r.text()),
         };
         let Some(g) = groups.iter().find(|g| g.id == row) else {
@@ -159,7 +166,7 @@ fn rename(params: &Value) -> Result<Value, PluginError> {
     let (Some(id), Some(name)) = (text("group"), text("name")) else {
         return Err(invalid("name", t("status.no_row")));
     };
-    let (mut groups, taken) = shown()?.map_err(|r| invalid("group", r.text()))?;
+    let ((mut groups, taken), _) = shown()?.map_err(|r| invalid("group", r.text()))?;
     plan::check_name(name, id, &groups, &taken).map_err(|r| invalid("name", r.text()))?;
     let g = groups
         .iter_mut()
@@ -172,20 +179,20 @@ fn rename(params: &Value) -> Result<Value, PluginError> {
     Ok(json!({"group": id, "name": name}))
 }
 
-/// Apply: makes the chosen groups parameters and sets their inputs to them, then shows the
-/// scan of the design as it is now.
+/// Apply: makes the chosen groups parameters (the first [`crate::MAX_APPLY`] of them) and sets
+/// their inputs to them, then shows the scan of the design as it is now.
 fn apply(params: &Value) -> Result<Value, PluginError> {
     let from_panel = panel::is_panel_event(params);
-    let (groups, taken) = if from_panel {
+    let ((groups, taken), read) = if from_panel {
         match shown()? {
             Ok(x) => x,
             Err(r) => return say(&r.text()),
         }
     } else {
         // A direct call keeps the panel's names while the panel's scan is current.
-        let (fresh, taken) = scan_design()?;
+        let ((fresh, taken), read) = scan_design()?;
         let merged = kept()?.and_then(|k| state::merge(fresh.clone(), &k));
-        (merged.unwrap_or(fresh), taken)
+        ((merged.unwrap_or(fresh), taken), read)
     };
     let refuse = |r: Refusal| -> Result<Value, PluginError> {
         if from_panel {
@@ -203,18 +210,22 @@ fn apply(params: &Value) -> Result<Value, PluginError> {
     } else {
         plan::chosen(params, &groups)
     };
-    let p = match chosen.and_then(|c| plan::plan(&c, &groups, &taken)) {
-        Ok(p) => p,
+    let (p, left) = match chosen.and_then(|c| {
+        let (now, left) = plan::first(&c, crate::MAX_APPLY);
+        plan::plan(now, &groups, &taken).map(|p| (p, left))
+    }) {
+        Ok(x) => x,
         Err(r) => return refuse(r),
     };
     for add in &p.adds {
         run("parameters.add", add)?;
     }
     run("parameters.change", &p.change)?;
-    let (after, _) = scan_design()?;
+    let list = run("parameters.list", &json!({}))?;
+    let mut after = crate::scan_replies(&read.0, &read.1, &list);
+    state::carry(&mut after, &groups, &scan::taken_names(&list));
     keep(&after)?;
-    let (n, inputs) = (p.made.len().to_string(), p.inputs().to_string());
-    let status = tf("status.applied", &[("params", &n), ("inputs", &inputs)]);
+    let status = plan::applied_text(&p, left);
     draw(&after, &status)?;
     Ok(json!({
         "applied": true,
@@ -223,6 +234,7 @@ fn apply(params: &Value) -> Result<Value, PluginError> {
         "inputs": p.inputs(),
         "status": status,
         "left": after.len(),
+        "not_applied": left,
     }))
 }
 

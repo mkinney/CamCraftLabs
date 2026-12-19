@@ -94,6 +94,33 @@ pub fn chosen(params: &Value, groups: &[Group]) -> Result<Vec<(String, String)>,
         .collect()
 }
 
+/// The first `max` of `chosen`, and how many are left for another Apply.
+pub fn first(chosen: &[(String, String)], max: usize) -> (&[(String, String)], usize) {
+    let (now, later) = chosen.split_at(chosen.len().min(max));
+    (now, later.len())
+}
+
+/// The status line after an Apply of `p` that left `left` chosen groups for another one.
+pub fn applied_text(p: &Plan, left: usize) -> String {
+    use crate::text::tf;
+    let (params, inputs) = (p.made.len().to_string(), p.inputs().to_string());
+    if left == 0 {
+        return tf(
+            "status.applied",
+            &[("params", &params), ("inputs", &inputs)],
+        );
+    }
+    tf(
+        "status.applied_part",
+        &[
+            ("params", &params),
+            ("inputs", &inputs),
+            ("max", &crate::MAX_APPLY.to_string()),
+            ("left", &left.to_string()),
+        ],
+    )
+}
+
 /// Checks `name` for group `id`: valid, not a name of the design (`taken`), and not the name of
 /// another group of `groups`.
 pub fn check_name(name: &str, id: &str, groups: &[Group], taken: &[String]) -> Result<(), Refusal> {

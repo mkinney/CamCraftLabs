@@ -120,6 +120,8 @@ fn each_reason_has_its_text() {
         Reason::Driven,
         Reason::Error,
         Reason::Zero,
+        Reason::Failing,
+        Reason::NotRead,
         Reason::NoDimension,
         Reason::NoNumericInput,
     ] {
