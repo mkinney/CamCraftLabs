@@ -1,10 +1,9 @@
 # Machinability for SolidCraft
 
 A [SolidCraft](https://solidcraft.io/) plugin that rates how easy the open design is to machine:
-a score, a verdict, the setups it needs, and a list of findings (thin walls, deep holes, sharp
-inside corners, faces a tool cannot reach, and the other checks of the CamCraftLabs machinability
-tool). It runs inside SolidCraft's plugin sandbox, needs no account and sends nothing over the
-network.
+a score, a verdict, the setups it needs, and a list of findings on the part's faces: walls, corners,
+holes, counterbores, threads, bent sheet and more (see **What it checks** below). It runs inside
+SolidCraft's plugin sandbox, needs no account and sends nothing over the network.
 
 Try it without installing: [drop a STEP file in your browser][web].
 
@@ -80,9 +79,9 @@ plugins from a file only.)
    sharp corners**, **Fix a hole or a small radius** and **Edit the machining intent**, and also
    **Set the machining intent** and **Show the machining intent** (see **Agents** below).
 3. Click **Rate**. A settings dialog opens (material, coolant, tool directions, smallest tool
-   radius, stock and machine); the defaults are fine for a first try. Then the **Machinability**
-   panel opens on the right with the score, the verdict, the setups and the findings. If the list
-   is cut off, make the panel taller.
+   radius, stock, machine, and whether a steel part is hardened after machining); the defaults
+   are fine for a first try. Then the **Machinability** panel opens on the right with the score, the
+   verdict, the setups and the findings. If the list is cut off, make the panel taller.
 4. Click a finding to select its faces in the model. For a sharp inside corner, **Fix chosen**
    rounds it with SolidCraft's own fillet, as one step that **Undo** takes back. For a hole or a
    small inside radius, the panel's buttons **Make it a through hole**, **Shorten the hole**,
@@ -91,11 +90,30 @@ plugins from a file only.)
    **Chamfer instead of the round** makes it a 45° chamfer of the same width; for a deep narrow
    slot, **Widen to a common cutter** moves its walls back to the next common end mill size. Each
    refuses with the reason when it cannot be done, and **Undo** takes either one back.
+5. When the rating proposes threads for tap drill holes ("looks like a tap drill for M5 x 0.8"),
+   **Confirm threads** keeps them in the design and rates again, with those holes checked as threads.
 
 After you change the design, the panel says the rating is out of date: click **Rate again**. The
 full guide, with every button and setting, is
 [docs/machinability-plugin.md](https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability-plugin.md)
 in CamCraftLabs.
+
+## What it checks
+
+| Group | Checks |
+|---|---|
+| Setups and reach | faces that no tool direction reaches, the number of setups, how each setup holds the part, odd angles, drafted walls, a part too thin or with no flat pair for a vise |
+| Walls and pockets | thin walls and tube walls, deep narrow pockets, full-width slots too deep for the material, features narrower than the smallest tool |
+| Corners and edges | sharp inside corners, small and deep inside radii, outside rounds and chamfers that no stock tool cuts |
+| Holes | deep, small, slanted and flat-bottom holes, sizes that are not a common drill, a hole too near an edge or another hole, a hole that crosses another hole or breaks into a pocket, bored holes (reach and chip room), a counterbore that does not fit its cap screw |
+| Threads | taps that are hard to get, too little room below a blind thread, a thread too deep, or too short to hold in the material |
+| Bent sheet metal | a part better cut and bent from sheet, bends tighter than the sheet takes (for the two sheet materials), holes and tabs that punch or bend badly, closed folds |
+| Material and finish | hard-to-cut materials, coolant, a finish finer than standard, 3D-finished surfaces, a part that is mostly chips, and, with **Hardened after machining** on, shapes of a steel part that can crack or warp in the quench |
+| Stock and machine | a part larger than the stock or the machine's travel, or close to the travel, and a spindle too slow for the smallest tool (with a machine picked from the list) |
+
+Each finding says how serious it is and how to fix it. The rules, limits and sources are in
+[docs/machinability.md](https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability.md); a
+finding whose book page is not checked yet says so.
 
 ## Update / remove
 
@@ -124,8 +142,8 @@ and
 
 - `machinability.set-intent` keeps the machining intent in the design: `material`, `machine`
   (`3axis`, `6`, `3+2`, `4axis`, `4axis-b`), `finish_ra` (Ra in micrometres), `tool_min_diameter`
-  (mm) and the stock (`stock_x`, `stock_y`, `stock_z`). Every rating of the design then uses it,
-  whoever rates it. `machinability.intent` reads it back.
+  (mm), the stock (`stock_x`, `stock_y`, `stock_z`) and `hardened` (`yes` or `no`). Every
+  rating of the design then uses it, whoever rates it. `machinability.intent` reads it back.
 - `machinability.rate` rates the open design: `score`, `verdict`, `setups`, `requirement` (the
   design's pass/fail line, if it has one), `intent` (the values used and where each came from) and
   `findings`, each with the names of its faces, its point `at` in mm, and `fix_calls`: the calls
