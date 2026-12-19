@@ -25,6 +25,9 @@ const USAGE: &str = "usage:
       the show faces), the weld lines where the fronts of a fill estimate meet (round holes,
       boss cores, between gates) and the last place to fill. --gate (once per gate) fills from
       your gates instead; --cosmetic names show faces, --load hinge, snap or loaded faces.
+             [--glass-filled] [--threaded F1,F2,..]
+      MOLD-HOLE-EDGE judges the web beside each hole: 1 x the hole diameter, 3 x for a hole
+      whose wall --threaded names. It is costly with --glass-filled, a note otherwise.
              [--process gravity-permanent|zamak-gravity|gravity-sand|gravity-plaster --material METAL]
       With --process the part is checked for gravity casting in that metal (the CAST-* rules).
   mold mcp     MCP server on stdin and stdout (tool check_part)
