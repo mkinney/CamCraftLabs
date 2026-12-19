@@ -1,0 +1,13 @@
+{
+  "description": "CamCraftLabs#742: a count becomes a parameter. Two rows of holes are patterns of 4 each; Apply with the default ticks makes rectangular_pattern_quantity (a number, not a length) and the box's sizes parameters, and the part is unchanged. Set the quantity to 5: the part measures like rows-5. The box's length is box_length.",
+  "design": "rows.sc",
+  "steps": [
+    {"entry": "scan"},
+    {"entry": "apply", "params": {}, "expect": {"applied": true}},
+    {"command": "inspect.measure", "same_as": "rows.sc"},
+    {"command": "parameters.change", "params": {"name": "rectangular_pattern_quantity", "expression": "5"}},
+    {"command": "inspect.measure", "same_as": "rows-5.sc"},
+    {"command": "parameters.change", "params": {"name": "box_length", "expression": "60 mm"}},
+    {"command": "inspect.measure", "same_as": "rows-5.sc"}
+  ]
+}

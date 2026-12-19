@@ -1,10 +1,17 @@
+---
+issue: 742
+summary: "Make Parametric Apply: one `parameters.add` per ticked group (a count with the empty unit, or SolidCraft makes it a length), then one `parameters.change` for every input, in one plugin call and one undo step; names are checked against SolidCraft's rules and reserved words before any call; the panel keeps only ticks, names and a hash of the inputs; CI compares the changed part with one drawn with the new numbers"
+---
+
 ## CamCraftLabs#742 - Make Parametric 0.1: Apply, the panel's clicks and how it is tested
 
 Part 2 of the plugin; the scan, groups and names are `742-make-parametric.md`.
 
 **Decided: Apply is `parameters.add` per new parameter, then one `parameters.change`.** Each
 ticked group becomes a user parameter (`parameters.add {name, expression, unit}`; the expression
-is the number as the first input wrote it, the unit the input's), and one
+is the number as the first input wrote it, the unit the input's: empty for a count, because
+SolidCraft makes a bare number given no unit a length and a count refuses a length; left out when
+the expression has its own), and one
 `parameters.change {"changes": {input parameter: new name, …}}` points every input of those
 groups at its parameter. `changes` is checked together and rebuilt once, all or nothing
 (SolidCraft's `parameters.change` spec, v0.67.0), and it sets feature inputs and sketch dimensions
@@ -16,7 +23,7 @@ the six commands the manifest lists is in a permission group, so the install ask
 not used) is not a size worth a name, and two of them would otherwise make a ticked group.
 
 **Decided: names are checked before any call.** A name must be valid (see the first file), not a
-name of the design, and not the name of another chosen group; a bad one is refused with the
+unit, constant or function of SolidCraft 0.67.0's expressions, not a name of the design, and not the name of another chosen group; a bad one is refused with the
 reason and nothing changes. The same check runs on Rename.
 
 **Decided: the panel.** A toolbar (Scan, Apply, Rename), a status line, and the groups table
@@ -32,8 +39,9 @@ names) and `names`, and gets an `invalid_input` error with the reason instead.
 
 **Decided: how it is tested.** The Rust tests run on SolidCraft-shaped replies. CI builds the
 package, has `solidcraft-cli plugin check` and `plugin test --require-cases` run a case for every
-entry, then installs the package and runs four sequences on a scripted plate (100 x 60 x 10, four
-D6.6 holes, two R3 fillets, a pocket). The main one applies `m6_clearance` and `plate_length`,
+entry, then installs the package and runs five sequences: one sets the quantity of two patterns
+(`designs/rows.json`, `rows-5.json`), four use a scripted plate (100 x 60 x 10, four D6.6 holes,
+two R3 fillets, a pocket). The main one applies `m6_clearance` and `plate_length`,
 sets them to 8 mm and 120 mm, and checks that the plate then measures like the plate drawn with
 D8 holes and 120 long (`designs/plate-8.json`, `plate-8-120.json`): body count and volume. After a
 save and a reopen, `plate_length` set back to 100 mm gives the D8 plate again. Comparing with a

@@ -132,8 +132,9 @@ pub fn plan(
             return Err(Refusal::NameTaken(name.clone()));
         }
         let mut add = json!({"name": name, "expression": g.expression});
-        if !g.unit.is_empty() {
-            add["unit"] = json!(g.unit);
+        // An empty unit is sent too: without one SolidCraft makes a bare number a length.
+        if let Some(unit) = &g.unit {
+            add["unit"] = json!(unit);
         }
         adds.push(add);
         for m in &g.members {
