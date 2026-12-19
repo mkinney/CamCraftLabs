@@ -25,7 +25,8 @@ import versions  # noqa: E402
 
 ROOT = HERE.parent.parent
 COMMIT = "abc1234"
-LIVE = {"nclint-web": "nclint-web", "formulas-web": "formulas-web", "machinability": "machinability-web", "moldability": "moldability-web"}
+LIVE = {"nclint-web": "nclint-web", "postcheck-web": "postcheck-web", "formulas-web": "formulas-web",
+        "machinability": "machinability-web", "moldability": "moldability-web"}
 LOCAL = re.compile(r"""\b(?:href|src)\s*=\s*["']([^"'#?:]+)["']""")
 # The shell of an example report page (`machinability render --page`, crates/machinability/src/page.rs).
 EXAMPLE = (
@@ -84,7 +85,8 @@ class TopBarSiteTests(unittest.TestCase):
 
     def test_every_page_has_the_bar_exactly_once_with_every_tool(self):
         tools = tb.web_tools()
-        self.assertEqual([t for t, _ in tools], ["nclint-web", "formulas-web", "machinability", "moldability", "support"])
+        self.assertEqual([t for t, _ in tools],
+                         ["nclint-web", "postcheck-web", "formulas-web", "machinability", "moldability", "support"])
         for page in self.pages:
             rel = page.relative_to(self.out)
             html = page.read_text(encoding="utf-8")

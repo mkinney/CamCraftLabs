@@ -31,6 +31,7 @@ WORKFLOWS = (
     'never-crash',
     'offset-check lane',
     'postcheck lane',
+    'postcheck-web',
     'plugin release',
     'schema-fingerprint lane',
     'Stale pull requests',
