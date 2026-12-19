@@ -102,6 +102,7 @@ Injection molding (the limits and their sources are in CamCraftLabs' `data/mold/
 |---|---|---|
 | `MOLD-DRAFT` | Face without enough draft | A face along the pull has less draft than the limit (outside faces 0.5 degree, inside faces 1.0 degree): it drags on the steel as the part comes out. The fix offers a `solid.draft` step |
 | `MOLD-DRAFT-TEXTURE` | Textured face without extra draft | As MOLD-DRAFT, on textured faces, with 1.5 degree more per 0.025 mm of texture depth |
+| `MOLD-DRAFT-SHUTOFF` | Shut-off face with too little draft | A shut-off face of a stepped parting line, named in the dialog (`F3,F7`), closer to the pull than 3 degrees (costly), or from 3 to 5 degrees (a note: it molds, but the steel wears and the part flashes). Design to about 7 degrees. A textured shut-off face is still checked for its texture draft. Make mold refuses shut-off faces: it splits the mold at one flat plane |
 | `MOLD-UNDERCUT` | Face that the pull cannot release | Part of the part is held: the mold would have to pass through it on the way out. It needs a side action, or a change to the part |
 | `MOLD-STRIP` | Undercut that must be stripped off | A small undercut, below the material's strip limit, that can be pushed off the core |
 | `MOLD-SIDE-ACTION` | Undercut formed by a side action | An undercut that a side action named in the dialog frees: the part can be made, with a slide. The finding gives the slide's travel and its angle pin (20 degrees) and heel block (22 degrees) |
@@ -141,8 +142,9 @@ mold or tool), plus `MOLD-UNDERCUT`.
 
 ## Limits
 
-- One flat parting plane, square to the pull. Stepped parting lines are not modelled. A side
-  action counts only where the dialog names it; the plugin does not choose one.
+- One flat parting plane, square to the pull. Stepped parting lines are not modelled: the shut-off
+  faces of a step are checked only where the dialog names them. A side action counts only where
+  the dialog names it; the plugin does not choose one.
 - The pull is one of the six axes, typed x,y,z numbers, or the direction of one picked flat face
   or straight edge. The check does not look for a better direction by itself.
 - Thickness and draft come from points sampled on the surface: a face smaller than the spacing can
