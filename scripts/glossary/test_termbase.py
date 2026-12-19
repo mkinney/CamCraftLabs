@@ -1,0 +1,95 @@
+# Provenance: tests of the joined termbase (termbase.py) on the committed glossary files; our own code (CamCraftLabs#593).
+import contextlib
+import io
+import os
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import termbase as tb  # noqa: E402
+from camcraft_terms import tsv  # noqa: E402
+
+ISSUE_LANGS = 'de fr es sv nl ja zh-CN'.split()  # "Done when" of #593: the top 150 terms in these languages
+
+
+def row(origin, confidence):
+    return {'origin': origin, 'confidence': confidence}
+
+
+class Termbase(unittest.TestCase):
+    def rows(self, lang, term=None):
+        return [r for r in tb.language_rows(tb.GLOSSARY, lang) if term in (None, r['term'])]
+
+    def test_the_top_150_terms_have_a_source_or_say_that_none_was_found(self):
+        for lang in ISSUE_LANGS:
+            top = [r for r in self.rows(lang) if int(r['rank']) <= 150]
+            self.assertEqual(len({r['term'] for r in top}), 150, lang)
+            for r in top:
+                if r['native_term']:
+                    self.assertTrue(r['source'], (lang, r['term']))
+                else:
+                    self.assertEqual(r['confidence'], 'no source found', (lang, r['term']))
+
+    def test_no_native_term_of_a_source_file_is_lost(self):
+        for name in os.listdir(tb.GLOSSARY):
+            m = tb.LANG_FILE.match(name)
+            if not m or m.group(2) == 'review':
+                continue
+            joined = {(r['term'], r['native_term'], r['source']) for r in self.rows(m.group(1))}
+            for r in tsv(os.path.join(tb.GLOSSARY, name)):
+                if r['native_term'] and not r['source'].startswith('native review'):
+                    self.assertIn((r['term'], r['native_term'], r['source']), joined, name)
+
+    def test_the_order_is_review_then_sources_then_low_then_app_strings(self):
+        want = [row('native-review', 'unsure'), row('books', 'high'), row('books', 'medium'),
+                row('termbase', 'high'), row('camcraft', 'medium'), row('solidcraft', 'high'),
+                row('books', 'low'), row('termbase', 'low'), row('solidcraft', 'app UI string')]
+        self.assertEqual(sorted(reversed(want), key=tb.order), want)
+
+    def test_a_filled_term_has_no_empty_termbase_row(self):
+        setup = self.rows('de', 'setup')  # de.tsv has no term; the books and the catalog do
+        self.assertTrue(setup)
+        self.assertTrue(all(r['native_term'] for r in setup))
+
+    def test_a_native_verdict_comes_first_and_once(self):
+        setup = self.rows('ro', 'setup')
+        self.assertEqual((setup[0]['native_term'], setup[0]['confidence']), ('amplasare', 'reviewer-term'))
+        self.assertEqual(sum(r['source'].startswith('native review') for r in setup), 1)
+        post = self.rows('ro', 'post')[0]
+        self.assertEqual((post['native_term'], post['confidence']), ('post', 'keep-english'))
+        stock = self.rows('ro', 'stock')[0]  # the reviewer was not sure: the doubt is shown, not hidden
+        self.assertEqual((stock['origin'], stock['confidence']), ('native-review', 'unsure'))
+
+    def run_main(self, *argv):
+        out, err = io.TextIOWrapper(io.BytesIO(), encoding='utf-8'), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = tb.main(list(argv))
+        out.seek(0)
+        return code, out.read(), err.getvalue()
+
+    def test_export_writes_one_file_that_reads_back(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, 'all.tsv')
+            self.assertEqual(self.run_main('export', '--out', path)[0], 0)
+            back = tsv(path)
+            self.assertEqual({r['language'] for r in back}, set(tb.languages(tb.GLOSSARY)))
+            self.assertTrue(all(list(r) == tb.COLUMNS for r in back))
+            best = os.path.join(d, 'de.tsv')
+            self.assertEqual(self.run_main('export', '--best', '--lang', 'de', '--out', best)[0], 0)
+            terms = [r['term'] for r in tsv(best)]
+            self.assertEqual(len(terms), len(set(terms)))
+            self.assertGreaterEqual(len(terms), 300)
+
+    def test_lookup_prints_the_term_or_says_what_is_wrong(self):
+        code, out, _ = self.run_main('lookup', 'SETUP', '--lang', 'ro')
+        self.assertEqual(code, 0)
+        self.assertIn('amplasare', out.splitlines()[1])
+        self.assertEqual(self.run_main('lookup', 'no such term')[0], 1)
+        code, _, err = self.run_main('lookup', 'setup', '--lang', 'xx')
+        self.assertEqual(code, 2)
+        self.assertIn('unknown language xx', err)
+
+
+if __name__ == '__main__':
+    unittest.main()

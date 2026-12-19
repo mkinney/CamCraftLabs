@@ -19,6 +19,9 @@ use monstertruck_topology::compress::{CompressedEdgeIndex, CompressedShell};
 pub const MAX_STEP_BYTES: usize = 64 * 1024 * 1024;
 /// Mesh deflection in mm (the same as the OpenCascade reader, crates/machinability/src/reader.rs).
 pub const DEFLECTION: f64 = 0.1;
+/// The part of the deflection of [`read_within`] that one mesh step may use. Without it the worst
+/// triangle of the test parts is 1.5 times the limit off a torus (tests/fine_round.rs).
+const FINE_MARGIN: f64 = 0.6;
 /// Largest number of mesh triangles the browser analysis takes.
 pub const MAX_TRIANGLES: usize = 200_000;
 
@@ -83,6 +86,24 @@ pub fn unit_scale(text: &str) -> Result<f64, String> {
 
 /// Reads the STEP text. Faces that cannot be meshed are an error that names the face.
 pub fn read(text: &str) -> Result<Brep, String> {
+    read_within(text, DEFLECTION)
+}
+
+/// [`read`] with the mesh at most `deflection` mm from the curves and curved faces, for a caller
+/// that measures against the mesh (gcode-sim, CamCraftLabs#668). It is never coarser than
+/// [`DEFLECTION`]. A freeform face has at most 256 steps each way, so a very large one can be
+/// further off.
+pub fn read_within(text: &str, deflection: f64) -> Result<Brep, String> {
+    if !(deflection.is_finite() && deflection > 0.0) {
+        return Err("the mesh deflection must be a length above 0".into());
+    }
+    // The steps of the edges and of the faces' grids are each sized to a chord error, but a
+    // triangle can be longer than a step: a margin keeps the triangles within the limit too.
+    let deflection = if deflection < DEFLECTION {
+        deflection * FINE_MARGIN
+    } else {
+        DEFLECTION
+    };
     if text.len() > MAX_STEP_BYTES {
         return Err(format!(
             "the file is larger than {} MB",
@@ -125,7 +146,7 @@ pub fn read(text: &str) -> Result<Brep, String> {
         let cs = table
             .to_compressed_shell(shell)
             .map_err(|e| format!("shell #{id} cannot be converted: {e}"))?;
-        add_shell(&mut b, &cs, k)?;
+        add_shell(&mut b, &cs, k, deflection)?;
     }
     finish(&mut b);
     Ok(b)
@@ -133,8 +154,8 @@ pub fn read(text: &str) -> Result<Brep, String> {
 
 type Shell = CompressedShell<Point3, Curve3D, Surface>;
 
-fn add_shell(b: &mut Brep, cs: &Shell, k: f64) -> Result<(), String> {
-    let tol = DEFLECTION / k;
+fn add_shell(b: &mut Brep, cs: &Shell, k: f64, deflection: f64) -> Result<(), String> {
+    let tol = deflection / k;
     let polylines: Vec<Vec<V>> = cs
         .edges
         .iter()
@@ -158,7 +179,8 @@ fn add_shell(b: &mut Brep, cs: &Shell, k: f64) -> Result<(), String> {
             Surface::ElementarySurface(ElementarySurface::CylindricalSurface(c)) => {
                 Box::new(cylinder_chart(c, &f.surface)?)
             }
-            _ => Box::new(GenericChart::new(&f.surface, tol)),
+            // How far an edge of the file may lie off its face does not follow the mesh asked for.
+            _ => Box::new(GenericChart::new(&f.surface, DEFLECTION / k)),
         };
         let m = mesh::mesh_face(chart.as_ref(), &loops, sign, tol)
             .map_err(|e| format!("face {id} ({}): {e}", surface_name(&f.surface)))?;
