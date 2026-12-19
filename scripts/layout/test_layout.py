@@ -134,7 +134,8 @@ class Split(Folder):
         self.write("data/machinability/rules.json", json.dumps({"weights": {}, "rules": {"MACH-HOLD": {"title": "h"}}}))
         self.write("data/mold/processes.json", '{\n  "injection": {\n    "rules": ["MOLD-A"],\n    "materials": []\n  }\n}\n')
         self.write("crates/mold/src/hit.rs", 'pub const PART_RULES: [&str; 1] = [\n    "MOLD-A",\n];\n')
-        self.write("docs/decisions/README.md", "| CamCraftLabs#7 | a \"b\" \\| c | [7-a.md](7-a.md) |\n")
+        head = "# D\n\n| Issue | Decision | File |\n|---|---|---|\n"
+        self.write("docs/decisions/README.md", head + "| CamCraftLabs#7 | a \"b\" \\| c | [7-a.md](7-a.md) |\n")
         self.write("docs/decisions/7-a.md", "## T\n")
         for p in split.PLUGINS:
             self.write(f"crates/{p}/CHANGELOG.md", "## [Unreleased]\n\n- One thing (CamCraftLabs#7).\n- Two.\n\n## [0.1.0]\n\n- Old.\n")
@@ -150,6 +151,7 @@ class Split(Folder):
         self.assertEqual(json.loads(got["data/machinability/rules/MACH-HOLD.json"])["seeded_by"], "hold.rs")
         self.assertEqual(json.loads(got["data/mold/rules.json"]), {"version": 1})
         self.assertEqual(json.loads(got["data/mold/processes.json"]), {"injection": {"materials": []}})
+        self.assertEqual(got["docs/decisions/README.md"], "# D\n\n")
         self.assertIn("data/mold/sources/b.json", got)
         self.assertIn("data/mold/open_questions/OPEN-A.json", got)
         self.assertEqual(decisions.rows(self.root / "docs/decisions"), ([(7, 'a "b" | c', "7-a.md")], []))

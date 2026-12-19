@@ -47,4 +47,14 @@ git add -A && git commit -m "Move to one file per entry (Refs #695)"
 git merge origin/main
 ```
 
-What is left by hand is code: a line in the old `SKETCHES` or `PART_RULES` list goes away (the files replace it), and the call in `check.rs` or `analysis.rs` can become a file in `checks/`.
+The rule, source, decision and changelog files then merge clean. What still conflicts is the code and the text that the files replace. Take the side of `main` for these, and move the branch's entry:
+
+| Conflict in | The branch's entry goes to |
+|---|---|
+| the `SKETCHES` list of `pictures.rs` (machinability) or of the mold crate | nothing: the `.svg` file is enough |
+| `hit::PART_RULES` (mold) | `part_check: true` in the rule's file |
+| the `by_setting` list of `crates/machinability/tests/parts.rs` | `seeded_by` in the rule's file; a path from `tests/`, so `../src/<name>_tests.rs` also works |
+| a test that counts rules, or the checklist tests of `tests/sources.rs` | nothing: they are gone |
+| the source checklist and the rule tables of the guides | nothing: the rule's file has the books, the pages and `source_checked` |
+
+In `analysis.rs` and `check.rs` keep both sides: the `checks::run` call of `main` and the branch's own call. That call can also become a file in `checks/`.

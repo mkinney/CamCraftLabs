@@ -104,7 +104,9 @@ def split_index(root: Path) -> int:
             lines += [f"issue: {issue}", f"summary: {text}"] if i == 0 else [f"also_issue: {issue}", f"also_summary: {text}"]
         path.write_text("\n".join(lines + ["---", ""]) + "\n" + body, encoding="utf-8")
     if rows:
-        readme.write_text("".join(keep), encoding="utf-8")
+        # The head of the empty table goes too: a merge with the new README would keep it.
+        text = re.sub(r"^\| Issue \| Decision \| File \|\n\|[-|]+\|\n", "", "".join(keep), flags=re.M)
+        readme.write_text(text, encoding="utf-8")
     return sum(map(len, rows.values()))
 
 
