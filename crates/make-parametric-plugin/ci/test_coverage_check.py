@@ -41,6 +41,13 @@ class Scan(unittest.TestCase):
         fails = cc.check_scan(case, SCAN, listed)
         self.assertTrue(any("d9" in f for f in fails), fails)
 
+    def test_a_sketch_dimension_the_scan_missed_fails(self):
+        listed = {"parameters": LIST["parameters"] + [
+            {"name": "d9", "expression": "7", "unit": "mm", "value": 7, "source": "sketch"}]}
+        fails = cc.check_scan({"inputs": {}}, SCAN, listed)
+        self.assertEqual(len(fails), 1)
+        self.assertIn("d9", fails[0])
+
     def test_a_unit_other_than_the_quantitys_fails(self):
         listed = {"parameters": [dict(r, unit="deg") if r["name"] == "d2" else r for r in LIST["parameters"]]}
         case = {"inputs": {"Row": [{"field": "Quantity", "quantity": "count"}]}}

@@ -7,12 +7,13 @@ use serde_json::Value;
 use std::fs;
 use std::path::Path;
 
-const REASONS: [Reason; 6] = [
+const REASONS: [Reason; 7] = [
     Reason::Expression,
     Reason::Text,
     Reason::Driven,
     Reason::Error,
     Reason::Zero,
+    Reason::NoDimension,
     Reason::NoNumericInput,
 ];
 

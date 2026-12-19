@@ -7,14 +7,15 @@ A case builds its own small design from commands (no design file), then:
 1. scan: the plugin's `scan` finds every plain-number input of each checked feature, with the right
    quantity (length in mm, angle in deg, count with no unit), and exactly the fields the case
    lists. `parameters.list` is read in the same run, and each nonzero plain-number input it lists
-   for that feature must be in the scan too, so a field the case forgot is caught;
+   for that feature, and each driving sketch dimension of the design, must be in the scan too, so
+   a field the case forgot is caught;
 2. apply: `apply` makes the case's parameters (each the group holding one owner's field, under the
    case's name), and the part measures as before;
 3. follows: each parameter is set to its new expression, the design rebuilds, and the part measures
    like the reference design (the case's design drawn with the new numbers): body count, volume,
    bounding box, and with "radii": true the radii of its cylindrical faces.
-A case with "skip" is a kind Make Parametric cannot change in SolidCraft 0.67: the scan must run
-without error and list the feature under `skipped` with that reason, and offer nothing of it.
+A case with "skip" is a kind Make Parametric cannot change in SolidCraft 0.67, or a sketch with no
+dimension yet: the scan must run without error and list the feature under `skipped` with that reason, and offer nothing of it.
 Each case runs as `solidcraft-cli run` scripts on a fresh design (no --in), as the package's
 designs are made. Commands run as argument lists, never through a shell. Original code.
 """
@@ -122,6 +123,12 @@ def check_scan(case, scan, plist):
         missed = set(listed_plain(plist, owner_rows(plist, owner))) - scanned
         if missed:
             fails.append(f"{owner}: plain inputs {sorted(missed)} are in parameters.list, not in the scan")
+    # A sketch dimension's row does not name its sketch, so the whole design's are compared.
+    dims = [r.get("name") for r in plist.get("parameters", []) if r.get("source") == "sketch"]
+    offered = {m.get("param") for g in scan.get("groups", []) for m in g.get("members", [])}
+    missed = set(listed_plain(plist, dims)) - offered
+    if missed:
+        fails.append(f"sketch dimensions {sorted(missed)} are in parameters.list, not in the scan")
     return fails
 
 

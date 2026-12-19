@@ -61,17 +61,17 @@ jobs:
         run: solidcraft-cli plugin check "$PKG"
       - name: The plugin's test cases through SolidCraft headless (every entry has a case)
         run: solidcraft-cli plugin test "$PKG" --require-cases --out target/make-parametric-plugin/out
-      - name: Install it and click through the sequences (apply, change the parameter, measure)
-        run: >-
-          python3 -I crates/make-parametric-plugin/ci/sequence_check.py
-          --package "$PKG" --sequences crates/make-parametric-plugin/sequence-tests
-          --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/sequences"
       - name: Coverage sweep, one case per SolidCraft feature kind, and the worked examples
         run: >-
           python3 -I crates/make-parametric-plugin/ci/coverage_check.py
           --package "$PKG"
           --cases crates/make-parametric-plugin/coverage,crates/make-parametric-plugin/examples
           --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/coverage"
+      - name: Install it and click through the sequences (apply, change the parameter, measure)
+        run: >-
+          python3 -I crates/make-parametric-plugin/ci/sequence_check.py
+          --package "$PKG" --sequences crates/make-parametric-plugin/sequence-tests
+          --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/sequences"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

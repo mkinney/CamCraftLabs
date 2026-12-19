@@ -14,7 +14,8 @@ files) and runs it through SolidCraft headless 0.67.0 (`ci/coverage_check.py`). 
   A length is in mm, an angle in deg, and a count or factor has no unit. The runner also reads
   `parameters.list` in the same run: an input that SolidCraft lists but the scan misses fails the
   case.
-- **applied**: `apply` makes the case's parameters, and the part measures the same as before.
+- **applied**: `apply` makes the case's parameters, and the part measures the same as before. A
+  case applies only the inputs that its notes name as changed; its other inputs are only scanned.
 - **follows**: each parameter is set to a new value and the design rebuilds. The part must then
   measure like the same design drawn with the new number: same body count, same volume (within
   1e-6, relative), same bounding box, and, where the case asks for it, the same cylinder radii
@@ -22,8 +23,9 @@ files) and runs it through SolidCraft headless 0.67.0 (`ci/coverage_check.py`). 
 
 A kind with no numeric input in SolidCraft 0.67 is **skipped**: the scan runs without error,
 offers nothing for it, and lists it under `skipped` with the reason. The scan reply's `skipped`
-list also shows inputs it leaves out for other reasons: already an expression, a driven
-dimension, zero, an error.
+list also shows what it leaves out for other reasons: an input that is already an expression, a
+driven dimension, a zero, a text, an error, and a sketch with no driving dimension yet (add one
+and scan again).
 
 | case | kind | fields (unit) | scanned | applied | follows | notes |
 |---|---|---|---|---|---|---|
@@ -59,10 +61,12 @@ dimension, zero, an error.
 | 30-sketch-diameter | `sketch.dimension` (diameter) | DiameterDimension (mm) | yes | yes | yes | changed: to 30 mm; radii checked |
 | 31-sketch-radius | `sketch.dimension` (radius) | RadialDimension (mm) | yes | yes | yes | changed: to 12 mm; radii checked |
 | 32-sketch-angle | `sketch.dimension` (angle) | AngularDimension (deg) | yes | yes | yes | changed: to 45 deg |
+| 33-sketch-no-dimension | sketch without dimensions | none yet | skipped | - | - | `no_dimension`: add a dimension and scan again (cases 29 to 32) |
 | bracket | example: bracket | 10 inputs of 6 features | yes | yes | yes | five parameters changed together; see examples/README.md |
 | knob | example: knob | 4 inputs of 3 features | yes | yes | yes | three parameters changed together; see examples/README.md |
 
-**30 kinds pass and 2 are skipped.** Every case and both examples run in CI on each pull
+**30 kinds pass and 2 are skipped** (loft and mirror). Case 33 is not a kind: it checks the
+reason the scan gives for a sketch with no dimension. Every case and both examples run in CI on each pull
 request that touches the crate (`.github/workflows/make-parametric-plugin.yml`, step "Coverage
 sweep"). The step prints, for each case, the inputs it scanned and the volume and box before
 the change, after it, and of the reference. A test (`tests/coverage.rs`) fails when a case file

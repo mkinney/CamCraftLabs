@@ -63,9 +63,11 @@ once, and run in the same step.
 **Decided: a kind with no numeric input is skipped with its reason, not an error.** In 0.67.0,
 `solid.mirror` and `solid.loft` have no `#[walk(length|angle|unitless)]` field, so
 `parameters.list` has no row for them. The scan now ends its reply with `skipped`:
-`{owner, type, field, param, reason, why}`. Reasons: `no_numeric_input` (a feature with no row),
-`expression`, `driven`, `zero`, `error`, `text`. This is also where an agent learns why a number
-it expected is not offered. The coverage cases 12-loft and 26-mirror check it. Each group of the
+`{owner, type, field, param, reason, why}`. Reasons: `no_numeric_input` (a feature other than a
+sketch with no row), `no_dimension` (a sketch with no driving dimension: it can have numbers, so
+the reply says to add a dimension and scan again; coverage case 33), `expression`, `driven`,
+`zero`, `error`, `text`. This is also where an agent learns why a number it expected is not
+offered. The coverage cases 12-loft and 26-mirror check it. Each group of the
 reply also carries `quantity` (`length`, `angle`, `count`; "count" includes a factor such as a
 sweep's Scale, which has no unit either).
 

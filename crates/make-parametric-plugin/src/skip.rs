@@ -1,8 +1,9 @@
 //! What the scan leaves out, and why: an input that is already an expression, a text input (a
-//! thread size), a driven (read-only) dimension, an input that does not evaluate, a zero, and a
-//! feature with no numeric input at all (a mirror, a loft: SolidCraft 0.67.0 defines them by
-//! references only, so `parameters.list` has no row for them). The scan reply lists them with a
-//! reason, so a kind Make Parametric cannot change is reported, not lost (CamCraftLabs#742).
+//! thread size), a driven (read-only) dimension, an input that does not evaluate, a zero, a sketch
+//! with no driving dimension yet, and a feature with no numeric input at all (a mirror, a loft:
+//! SolidCraft 0.67.0 defines them by references only, so `parameters.list` has no row for them).
+//! The scan reply lists them with a reason, so a kind Make Parametric cannot change is reported,
+//! not lost (CamCraftLabs#742).
 //! Provenance: our own code against SolidCraft 0.67.0's `parameters.list` reply (its schema in
 //! crates/engine/src/schema, Apache-2.0).
 
@@ -24,6 +25,8 @@ pub enum Reason {
     Error,
     /// Zero: an option that is not used.
     Zero,
+    /// A sketch with no driving dimension: it can have numbers, once someone adds one.
+    NoDimension,
     /// The feature has no numeric input that an expression sets.
     NoNumericInput,
 }
@@ -37,6 +40,7 @@ impl Reason {
             Reason::Driven => "driven",
             Reason::Error => "error",
             Reason::Zero => "zero",
+            Reason::NoDimension => "no_dimension",
             Reason::NoNumericInput => "no_numeric_input",
         }
     }
@@ -49,6 +53,7 @@ impl Reason {
             Reason::Driven => "skip.driven",
             Reason::Error => "skip.error",
             Reason::Zero => "skip.zero",
+            Reason::NoDimension => "skip.no_dimension",
             Reason::NoNumericInput => "skip.no_numeric_input",
         }
     }
@@ -104,7 +109,7 @@ fn reason_of(r: &Value) -> Option<Reason> {
 
 /// What the scan of a design leaves out: each feature or sketch input of `list` (a
 /// `parameters.list` reply) that is not a plain number, then each feature of `features` that no
-/// row belongs to.
+/// row belongs to: a sketch has no driving dimension yet, any other feature has no numeric input.
 pub fn skipped(list: &Value, features: &[Feature], dims: &HashMap<String, Dim>) -> Vec<Skip> {
     let kind_of: HashMap<&str, &str> = features
         .iter()
@@ -148,7 +153,11 @@ pub fn skipped(list: &Value, features: &[Feature], dims: &HashMap<String, Dim>) 
                 owner_type: f.kind.clone(),
                 field: String::new(),
                 param: String::new(),
-                reason: Reason::NoNumericInput,
+                reason: if scan::is_sketch(&f.kind) {
+                    Reason::NoDimension
+                } else {
+                    Reason::NoNumericInput
+                },
             }),
     );
     out
