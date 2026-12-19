@@ -179,7 +179,7 @@ there by hand would be deleted by the next release and the Workshop would stop u
 | `min_app_version` | `plugin.json`'s `min_host_version` |
 | `licence` | `Apache-2.0` (this repository's LICENSE) |
 | `permissions` | `runtime.permissions`: each `command_groups` entry as `commands:<group>`, a file grant that reads as `files:read` and one that writes as `files:write`, then `clock`, `settings`, `input_folder` when set. A network permission is refused, and so is one with no Workshop name (add its mapping to `workshop.py` first) |
-| `summary`, `category`, `tags` | `META` in `workshop.py`, per plugin: the values of the first listings (commits 4a66fe4 and 3ea625e in the plugin repositories). A change of text is a change of that file here |
+| `summary`, `category`, `tags` | `META` in `workshop.py`, per plugin: the current checks in one line (CamCraftLabs#708; the first listings were commits 4a66fe4 and 3ea625e in the plugin repositories). A change of text is a change of that file here; when a release adds a kind of check, update it and the list of checks in the plugin's README |
 | `files` | the release zip as `package` (`"asset"`: the file the release has, so no path), then the cover as `image` when the template ships `docs/cover.png`, then each gallery picture of `GALLERY` in `workshop.py` that the template ships, as `image`, in that order |
 
 The file is in the allowed-file set (`CORE`) and `only_allowed` checks it before anything is

@@ -1,6 +1,7 @@
 """Tests of workshop.py: the solidcraft-workshop.json that each release writes (CamCraftLabs#558).
 The expected texts are the files the owner added by hand to the two plugin repositories (commits
-4a66fe4 and 3ea625e), so a release keeps them as they are. Original tests.
+4a66fe4 and 3ea625e), with the summary and tags of CamCraftLabs#708, which name the current checks.
+Original tests.
 """
 
 import contextlib
@@ -39,10 +40,10 @@ HAND = {
   "version": "0.2.2",
   "licence": "Apache-2.0",
   "min_app_version": "0.60.2",
-  "summary": "Rates how easy a part is to mill on a 3-axis mill, with setups, findings on the faces and one-click fixes.",
+  "summary": "Rates how easy a part is to mill: score, setups and findings on the faces for walls, corners, slots, holes, threads and sheet bends, with one-click fixes.",
   "description": "README.md",
   "category": "productivity",
-  "tags": ["machining", "cnc", "milling", "dfm", "manufacturability"],
+  "tags": ["machining", "cnc", "milling", "dfm", "manufacturability", "threads", "sheet-metal"],
   "permissions": ["commands:file", "files:read", "files:write", "clock"],
   "files": [
     { "asset": "machinability-0.2.2.zip", "role": "package" }
@@ -57,10 +58,10 @@ HAND = {
   "version": "0.1.0",
   "licence": "Apache-2.0",
   "min_app_version": "0.60.2",
-  "summary": "Mold checks for cast and molded parts: draft, undercuts, wall thickness, corners, ribs and bosses.",
+  "summary": "Checks molded, cast, rotomolded and rubber parts: draft, undercuts, walls, corners, ribs, bosses, holes, threads and snap fits. Makes a simple mold.",
   "description": "README.md",
   "category": "productivity",
-  "tags": ["molding", "casting", "injection-molding", "draft", "dfm"],
+  "tags": ["molding", "casting", "injection-molding", "rotational-molding", "rubber", "draft", "dfm"],
   "permissions": ["commands:file", "files:read", "files:write"],
   "files": [
     { "asset": "moldability-0.1.0.zip", "role": "package" }
@@ -82,7 +83,7 @@ def add_to(repo, plugin_id="machinability", tag="v1.0.0"):
 
 
 class Generated(unittest.TestCase):
-    def test_the_file_is_the_one_the_owner_added_by_hand(self):
+    def test_the_file_is_the_listing_text_in_the_owners_layout(self):
         for plugin_id, tag in (("machinability", "v0.2.2"), ("moldability", "v0.1.0")):
             self.assertEqual(workshop.render(sample(plugin_id, tag)), HAND[plugin_id], plugin_id)
 
