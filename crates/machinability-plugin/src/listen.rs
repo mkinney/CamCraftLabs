@@ -21,7 +21,8 @@
 //! shape's fingerprint (rated.rs), and only when the design's token is not the rated one.
 //! Provenance: our own code against SolidCraft's plugin API (Apache-2.0), v0.60.2.
 
-use crate::rated::{self, NOT_RATED_YET, OTHER_DESIGN, RATED, STALE};
+use crate::rated;
+use crate::text::t;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
@@ -103,7 +104,7 @@ pub fn record(ratings: Option<&Value>, shown: Option<&str>) -> Listen {
         status: r
             .get("status")
             .and_then(Value::as_str)
-            .unwrap_or(RATED)
+            .unwrap_or(t("status.rated"))
             .to_string(),
     });
     Listen {
@@ -115,7 +116,8 @@ pub fn record(ratings: Option<&Value>, shown: Option<&str>) -> Listen {
 
 /// The listener's reply and the panel's new status line (none: leave the panel as it is), for
 /// the design `token` names. Another design than the panel shows, or a design with no rating,
-/// says so in a whole sentence (CamCraftLabs#309). `fingerprint` gives the design's shape now
+/// says so in a whole sentence (CamCraftLabs#309); the listener may not rate it itself, as
+/// SolidCraft runs it read-only, within 100 ms. `fingerprint` gives the design's shape now
 /// and is called only when the token is not the rated one: a row click, a rating or a fix is an
 /// edit call with a new token, and only a new shape makes the rating stale (CamCraftLabs#310).
 pub fn check(
@@ -130,7 +132,7 @@ pub fn check(
         let rated = state.rated.iter().any(|r| r == id);
         return (
             json!({"rated": rated, "state": "other_design"}),
-            Some(OTHER_DESIGN.into()),
+            Some(t("status.other_design").into()),
         );
     }
     let current = state.current.as_ref().filter(|_| id.is_some());
@@ -138,7 +140,7 @@ pub fn check(
         Some(c) => fresh(c, token, fingerprint),
         None if id.is_some() => (
             json!({"rated": false, "state": "not_rated"}),
-            Some(NOT_RATED_YET.into()),
+            Some(t("status.not_rated_yet").into()),
         ),
         None => (json!({"rated": false}), None),
     }
@@ -160,6 +162,9 @@ fn fresh(
             json!({"rated": true, "stale": false}),
             Some(c.status.clone()),
         ),
-        _ => (json!({"rated": true, "stale": true}), Some(STALE.into())),
+        _ => (
+            json!({"rated": true, "stale": true}),
+            Some(t("status.stale").into()),
+        ),
     }
 }

@@ -3,8 +3,17 @@
 //! through SolidCraft headless in CI (sequence-tests/*.json).
 
 use machinability_plugin::listen::{self, Listen};
-use machinability_plugin::rated::{self, RATED, STALE};
+use machinability_plugin::rated;
 use serde_json::{Value, json};
+
+const RATED: &str = "Rated the design as it is now.";
+const STALE: &str = "The design has changed since this rating: press Rate again.";
+const STALE_ROW: &str =
+    "the design has changed since it was rated; press Rate again and click the corner";
+const NOT_RATED_YET: &str =
+    "This design is not rated yet: press Rate again at the top of this panel.";
+const OTHER_DESIGN: &str =
+    "The panel shows the rating of another open design: press Rate again to rate this one.";
 
 /// An `inspect.measure` reply of one body, as SolidCraft 0.60.2 gives it.
 fn measure(volume: f64) -> String {
@@ -115,8 +124,8 @@ fn a_stale_row_fix_is_a_refusal_with_its_reason() {
     assert_eq!(r["applied"], false);
     assert_eq!(r["corners"], 0);
     assert_eq!(r["stale"], true);
-    assert_eq!(r["status"], rated::STALE_ROW);
-    assert!(rated::STALE_ROW.contains("press Rate again"));
+    assert_eq!(r["status"], STALE_ROW);
+    assert!(STALE_ROW.contains("press Rate again"));
 }
 
 #[test]
@@ -208,11 +217,11 @@ fn another_design_says_so_in_a_sentence() {
     let none = listen::record(Some(&all), None);
     let (reply, text) = listen::check(&none, &of("new", 1), || None);
     assert_eq!(reply, json!({"rated": false, "state": "not_rated"}));
-    assert_eq!(text.as_deref(), Some(rated::NOT_RATED_YET));
+    assert_eq!(text.as_deref(), Some(NOT_RATED_YET));
     let a = listen::record(Some(&all), Some("a"));
     let (reply, text) = listen::check(&a, &of("b", 1), || None);
     assert_eq!(reply, json!({"rated": false, "state": "other_design"}));
-    assert_eq!(text.as_deref(), Some(rated::OTHER_DESIGN));
+    assert_eq!(text.as_deref(), Some(OTHER_DESIGN));
     // The panel shows b while a has a rating of its own: a says so.
     let b = listen::record(Some(&all), Some("b"));
     let (reply, _) = listen::check(&b, &of("a", 1), || None);
@@ -229,8 +238,8 @@ fn another_design_says_so_in_a_sentence() {
     // Nothing stored yet (a first run, or a rating kept by 0.2.0): not rated.
     let (reply, text) = listen::check(&Listen::default(), &of("a", 1), || None);
     assert_eq!(reply, json!({"rated": false, "state": "not_rated"}));
-    assert_eq!(text.as_deref(), Some(rated::NOT_RATED_YET));
-    for t in [rated::NOT_RATED_YET, rated::OTHER_DESIGN] {
+    assert_eq!(text.as_deref(), Some(NOT_RATED_YET));
+    for t in [NOT_RATED_YET, OTHER_DESIGN] {
         assert!(t.ends_with('.') && t.contains("press Rate again"), "{t}");
     }
 }

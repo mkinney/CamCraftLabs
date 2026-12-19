@@ -5,6 +5,7 @@ address is in one place; and the release tools take small PNG screenshots under 
 that the README shows, and nothing else. Original tests.
 """
 
+import json
 import os
 import re
 import shutil
@@ -22,6 +23,7 @@ import test_workshop  # noqa: E402
 
 README = os.path.join(HERE, "repo", "README.md")
 MANIFEST = os.path.join(HERE, "..", "..", "crates", "machinability-plugin", "src", "manifest.rs")
+CATALOG = os.path.join(os.path.dirname(MANIFEST), "text", "en.rs")
 GUIDE = os.path.join(HERE, "..", "..", "docs", "machinability-plugin.md")
 WEB = "https://labs.craftydevs.org/machinability/"
 
@@ -29,6 +31,13 @@ WEB = "https://labs.craftydevs.org/machinability/"
 def readme():
     with open(README, encoding="utf-8") as f:
         return f.read()
+
+
+def catalog():
+    """The plugin's English texts by id (#711): manifest.rs names its titles and labels by id."""
+    with open(CATALOG, encoding="utf-8") as f:
+        rows = re.findall(r'(?m)^    \("([^"]+)", ("(?:[^"\\]|\\.)*")\),$', f.read())
+    return {key: json.loads(text) for key, text in rows}
 
 
 def section(text, title):
@@ -123,20 +132,28 @@ class ReadmeText(unittest.TestCase):
         # the two intent entries to the menu).
         use = " ".join(section(readme(), "Use it").split())
         # An entry's id is a string or a constant (`crate::intent::EDIT_ENTRY`, #396).
-        titles = dict(re.findall(r'\(\s*"?([\w:-]+)"?,\s*"([^"]+)",\s*"(?!Panel only)', code))
+        # Its title and text are ids of the catalog; an id without a text is a KeyError here.
+        text = catalog()
+        size, body = re.search(r"pub const ENTRIES: [^=]*; (\d+)\] = \[(.*?)\n\];", code, re.S).groups()
+        entries = re.findall(r'\(\s*"?([\w:-]+)"?,\s*"([^"]+)",\s*"([^"]+)",?\s*\)', body)
+        self.assertEqual(len(entries), int(size))
+        titles = {name: text[title] for name, title, what in entries
+                  if not text[what].startswith("Panel only")}
         titles.pop("changed")
         self.assertIn("set-intent", titles)
         self.assertIn("crate::intent::EDIT_ENTRY", titles)
         for title in titles.values():
             self.assertIn(f"**{title}**", use)
-        buttons = re.search(r"pub const HOLE_BUTTONS: [^=]*= \[(.*?)\];", code, re.S).group(1)
-        for label in re.findall(r'\("fix-[a-z-]+", "([^"]+)"\)', buttons):
-            self.assertIn(f"**{label}**", use)
+        size, body = re.search(r"pub const HOLE_BUTTONS: [^=]*; (\d+)\] = \[(.*?)\];", code, re.S).groups()
+        buttons = re.findall(r'\("fix-[a-z-]+", "([^"]+)"\)', body)
+        self.assertEqual(len(buttons), int(size))
+        for label in buttons:
+            self.assertIn(f"**{text[label]}**", use)
         # The ribbon step names every ribbon button of the manifest, in its tab (#384 added
         # "Fix finding" next to Rate and Fix corners).
         tab = re.search(r'pub const RIBBON_TAB: &str = "([^"]+)";', code).group(1)
         ribbon = re.search(r"pub const RIBBON_LABELS: [^=]*= \[(.*?)\];", code, re.S).group(1)
-        labels = re.findall(r',\s*"([^"]+)"\)', ribbon)
+        labels = [text[label] for label in re.findall(r',\s*"([^"]+)"\)', ribbon)]
         self.assertEqual(len(labels), len(re.findall(r"\(", ribbon)), ribbon)
         step = re.search(r"ribbon's \*\*(.+?)\*\* tab, the \*\*Machinability\*\* group has (.+?)\.", use)
         self.assertIsNotNone(step, "the Use it ribbon step is missing")

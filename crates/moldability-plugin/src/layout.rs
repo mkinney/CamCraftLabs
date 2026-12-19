@@ -6,31 +6,32 @@
 use plugin_panel::{self as panel, Widget};
 use serde_json::Value;
 
-/// The buttons at the top of the panel.
+/// The buttons at the top of the panel: the entry and the text id of the label.
 pub const TOP_BUTTONS: [(&str, &str); 6] = [
-    ("check", "Check again"),
-    ("fix-draft", "Fix draft"),
-    ("fix-corners", "Round corners"),
-    ("make-mold", "Make mold"),
-    ("export-report", "Export report"),
-    ("settings", "Settings"),
+    ("check", "button.check"),
+    ("fix-draft", "button.fix-draft"),
+    ("fix-corners", "button.fix-corners"),
+    ("make-mold", "button.make-mold"),
+    ("export-report", "button.export-report"),
+    ("settings", "button.settings"),
 ];
 
 /// The panel's widgets, the root first. Plain constants, as the machinability panel's:
 /// SolidCraft calls `describe` before the `design.changed` listener too, and building it
-/// through JSON costs too much of the listener's fixed fuel (CamCraftLabs#384).
+/// through JSON costs too much of the listener's fixed fuel (CamCraftLabs#384). Each label is a
+/// text id; the declarations look it up (text.rs).
 pub const LAYOUT: [Widget; 5] = [
     Widget::Group(&[1, 2, 3, 4]),
     Widget::Toolbar(&TOP_BUTTONS),
-    panel::table("/summary", "Summary"),
+    panel::table("/summary", "panel.summary"),
     Widget::Table {
         bind: "/findings",
-        label: "Findings, most serious first: click one",
+        label: "panel.findings",
         on_select: Some("show"),
     },
     Widget::Table {
         bind: "/hints",
-        label: "Hints, advice only (gate, weld lines, vent): click one",
+        label: "panel.hints",
         on_select: Some("show"),
     },
 ];
@@ -42,5 +43,6 @@ pub fn panel_declarations() -> Value {
         crate::report::PANEL_TITLE,
         crate::report::PANEL_HEIGHT,
         &LAYOUT,
+        crate::text::t,
     )
 }

@@ -3,11 +3,14 @@
 
 use machinability::Settings;
 use machinability_plugin::failure::{
-    BYTES_PER_SAMPLE, FIXED_BYTES, Failure, Plain, USE_THE_CLI, check_memory, fix_status,
-    memory_need, plain, rate_cells,
+    BYTES_PER_SAMPLE, FIXED_BYTES, Failure, Plain, check_memory, fix_status, memory_need, plain,
+    rate_cells,
 };
 use machinability_plugin::report::Cell;
+use machinability_plugin::text::{t, tf};
 use machinability_plugin::{Memory, rate_within};
+
+const USE_THE_CLI: &str = "Export the design to a STEP file and rate it with the machinability command-line tool or web page, which have no plugin limits.";
 
 fn step(rel: &str) -> String {
     let path = format!(
@@ -47,7 +50,7 @@ fn every_failure_says_what_to_do() {
         },
         Failure::Trap("unreachable".into()),
         Failure::Cancelled,
-        Failure::Unsupported("the design has no body to rate".into()),
+        Failure::Unsupported(t("error.no_body").into()),
         Failure::Unsupported("the part has no MACH-SHARP-CORNER finding to fix".into()),
     ];
     for f in &all {
@@ -73,6 +76,8 @@ fn every_failure_says_what_to_do() {
     assert!(plain(&all[5]).todo.contains("click the finding"));
     assert!(plain(&all[8]).todo.contains("solid body"));
     assert_eq!(plain(&all[3]).todo, USE_THE_CLI);
+    let triangles = tf("error.too_large", &[("count", &90), ("most", &80)]);
+    assert_eq!(plain(&Failure::Unsupported(triangles)).todo, USE_THE_CLI);
 }
 
 #[test]

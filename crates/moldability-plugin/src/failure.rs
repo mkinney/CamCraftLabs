@@ -6,9 +6,8 @@
 
 pub use machinability_plugin::failure::{Failure, Plain};
 
-/// What to do when the design is too large for the plugin: the command-line tool reads STEP
-/// outside SolidCraft and has no plugin limits.
-pub const USE_THE_CLI: &str = "Export the design to a STEP file and check it with the mold command-line tool (mold check), which has no plugin limits.";
+use crate::text::{t, tf};
+use plugin_panel::text::is_filled;
 
 fn sentence(s: &str) -> String {
     let s = s.trim().trim_end_matches('.');
@@ -23,47 +22,36 @@ fn sentence(s: &str) -> String {
 pub fn plain(f: &Failure) -> Plain {
     let (problem, todo) = match f {
         Failure::PermissionDenied(r) => (
-            format!("SolidCraft did not allow the plugin to do this: {r}"),
-            "Install the plugin again (Preferences > Plugins) and approve the file commands and a work folder.".to_string(),
+            tf("failure.permission", &[("reason", r)]),
+            "failure.permission.todo",
         ),
         Failure::CommandFailed { command, reason } if command == "file.export_step" => (
-            format!("SolidCraft could not export the design to STEP: {reason}"),
-            "Check that the work folder chosen at install still exists and can be written, then press Check again.".into(),
+            tf("failure.export", &[("reason", reason)]),
+            "failure.export.todo",
         ),
         Failure::CommandFailed { command, reason } => (
-            format!("SolidCraft's command {command} failed: {reason}"),
-            "Press Check again. If it fails again, report it with the plugin's lines of the SolidCraft log.".into(),
+            tf(
+                "failure.command",
+                &[("command", command), ("reason", reason)],
+            ),
+            "failure.command.todo",
         ),
-        Failure::LimitExceeded(r) => (
-            format!("the plugin reached a SolidCraft limit: {r}"),
-            USE_THE_CLI.into(),
-        ),
+        Failure::LimitExceeded(r) => (tf("failure.limit", &[("reason", r)]), "failure.limit.todo"),
         Failure::InvalidInput { field, reason } if field == "row" => {
-            (reason.clone(), "Press Check again, then click the finding.".into())
+            (reason.clone(), "failure.row.todo")
         }
-        Failure::InvalidInput { reason, .. } => (
-            reason.clone(),
-            "Open Settings, correct the value and press Check again.".into(),
-        ),
-        Failure::Trap(r) => (
-            format!("the plugin stopped on an internal error: {r}"),
-            "Press Check again. If it stops again, report it with the plugin's lines of the SolidCraft log.".into(),
-        ),
-        Failure::Cancelled => ("the check was cancelled".into(), "Press Check again.".into()),
-        Failure::Unsupported(r) if r.contains("no body") => (
-            r.clone(),
-            "Open a design with a solid body, then press Check again.".into(),
-        ),
-        Failure::Unsupported(r) if r.contains("command-line tool") => {
-            (r.clone(), USE_THE_CLI.into())
+        Failure::InvalidInput { reason, .. } => (reason.clone(), "failure.input.todo"),
+        Failure::Trap(r) => (tf("failure.trap", &[("reason", r)]), "failure.trap.todo"),
+        Failure::Cancelled => (t("failure.cancelled").into(), "failure.cancelled.todo"),
+        // The plugin's own two refusals, known by their text in the user's language.
+        Failure::Unsupported(r) if r == t("error.no_body") => (r.clone(), "failure.no_body.todo"),
+        Failure::Unsupported(r) if is_filled(t("error.too_large"), r) => {
+            (r.clone(), "failure.limit.todo")
         }
-        Failure::Unsupported(r) => (
-            r.clone(),
-            "Change the design or the settings, then press Check again.".into(),
-        ),
+        Failure::Unsupported(r) => (r.clone(), "failure.unsupported.todo"),
     };
     Plain {
         problem: sentence(&problem),
-        todo,
+        todo: t(todo).into(),
     }
 }

@@ -9,6 +9,8 @@ use machinability::fix::Pick;
 use machinability_plugin::report::Cell;
 use machinability_plugin::saved::{self, Button};
 use machinability_plugin::{fix, list, panel};
+
+const PLACE_STILL_FIXES: &str = "Fix chosen still rounds this place if it is a sharp corner. For the whole list, press Rate again: the saved list does not read.";
 use serde_json::json;
 
 fn read(rel: &str) -> String {
@@ -44,7 +46,7 @@ fn shown(status: &str) -> Vec<String> {
 fn the_place_status_says_the_fix_is_for_a_sharp_corner_only() {
     let text = list::parse_saved(b"{not json").expect_err("corrupt");
     let status = saved::click_status("3|F3", &text);
-    assert_eq!(status, saved::PLACE_STILL_FIXES);
+    assert_eq!(status, PLACE_STILL_FIXES);
     assert!(status.contains("if it is a sharp corner"), "{status}");
     // The sentence fits the status rows whole: no row ends in the "..." of a clipped status.
     let rows = shown(&status);
@@ -70,7 +72,7 @@ fn fix_chosen_on_an_unreadable_panel_rounds_a_corner_and_refuses_another_rule() 
             Ok(Button::Take(Pick::Numbers(vec![n]))),
             "{row}"
         );
-        assert_eq!(saved::click_status(row, &text), saved::PLACE_STILL_FIXES);
+        assert_eq!(saved::click_status(row, &text), PLACE_STILL_FIXES);
     }
     let corner = fix::plan(&step, &s, &Pick::Numbers(vec![1]), r).expect("corner");
     assert_eq!(corner.targets.len(), 1);
