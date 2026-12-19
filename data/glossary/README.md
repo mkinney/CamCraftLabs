@@ -281,11 +281,11 @@ report was looked up in the English edition, and the Polish and Italian word was
 figure or table. The high-risk senses came first: spot and centre drill, counterbore and countersink,
 peck and deep-hole drilling, work offset and tool length offset, climb and conventional.
 
-- One row per term and language in `pl-vendor.tsv` (25 terms) and `it-vendor.tsv` (28 terms): the word,
+- One row per term and language in `pl-vendor.tsv` (24 terms) and `it-vendor.tsv` (26 terms): the word,
   the printed page, and the section number at the start of the note. The pass-3 rows of these manuals
   moved here from the book files.
 - The text is the maker's translation and reads as machine-made, so every row is `low`. Several of its
-  words are wrong for the shop sense; 21 of them are in `rejected-senses.tsv` (block `Haas NGC 2025
+  words are wrong for the shop sense; 23 of them are in `rejected-senses.tsv` (block `Haas NGC 2025
   alignment`): reaming words for counterbore, an uphill word for climb, a software word for setup,
   *tolerance* for an allowance, a jump for stepover.
 - The manuals do not use most CAD words (tab, boss, title block, balloon, flat pattern, the joint types),

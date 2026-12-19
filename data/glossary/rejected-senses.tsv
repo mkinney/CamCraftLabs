@@ -123,3 +123,5 @@ rank	term	sense_wanted	language	rejected_word	source	actual_sense
 223	stock to leave	stock to leave	it	tolleranza di finitura	HAAS-IT-LATHE-2025 p. 357	a tolerance, not an allowance (G71 U and W)
 248	counterbore	counterbore	it	alesatura	HAAS-IT-MILL-2025 p. 335	boring, the maker's word for counter boring (G12 and G13)
 248	counterbore	counterbore	it	svesatura	HAAS-IT-MILL-2025 p. 374	a misspelt countersinking word, for a back counterbore tool (G77)
+152	contour	contour	pl	kontur	HAAS-PL-MILL-2025 p. 215	the programmed contour of cutter compensation, not the operation (§ 5.32)
+67	ramp	ramp	it	rampa	HAAS-IT-MILL-2025 p. 329	the rise of the arc into a milled thread, not the ramp entry of a pocket (§ 7.1.3)

@@ -32,6 +32,9 @@ Italian mill manual (5 rows) moved from the book files into the new files, with 
   *conventional milling*.
 - The check also found *setup* translated as a software configuration or setting (§ 4.38) and an
   allowance translated as a tolerance (G71); both are rejected.
+- *Ramp* and *contour*: the Italian ramp word is the rise of an arc into a thread, and the Polish contour
+  word is the programmed path, not the operation. Both are rejected. The Italian contour word has the
+  same sense here, but a book supports it, so only its vendor row is left out.
 
 **Why.** The same manual in three languages fixes the sense: the word sits at the same section as the
 English term, so a pairing is not a guess. The translation is machine-made, so a word that a book
