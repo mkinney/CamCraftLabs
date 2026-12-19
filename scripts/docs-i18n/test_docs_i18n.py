@@ -78,9 +78,48 @@ class Split(unittest.TestCase):
         self.assertEqual(texts('The limit is\n12. Then stop.\n'), [('paragraph', 'The limit is 12. Then stop.')])
 
     def test_what_it_cannot_split_is_refused(self):
-        for page in ('```\nno end\n', '---\ntitle: x\n---\n', '+++\ntitle = """\nx"""\n+++\n', '+++\ntitle = "x"\n'):
-            with self.assertRaises(ValueError):
+        for page in ('```\nno end\n', '---\ntitle: x\n---\n', '+++\ntitle = """\nx"""\n+++\n', '+++\ntitle = "x"\n',
+                     'Depth\n|---|\n| 5 mm |\n', 'a | b\n- | -\nc | d\n', '> <div>\n> text\n', '- > a quote\n'):
+            with self.assertRaises(ValueError, msg=page):
                 mdpage.parse(page)
+
+
+class NoBlankLine(unittest.TestCase):
+    """Blocks directly after a line of text. `verify` reads both pages with this parser, so the pieces are written out here."""
+
+    def pieces(self, page, *want):
+        self.assertEqual([(p.kind, p.lead, p.text) if p.text is not None else p.raw for p in mdpage.parse(page)], list(want))
+
+    def test_the_next_step_after_an_indented_paragraph(self):
+        self.pieces('3. Build\n\n   The build takes\n   a while.\n4. Find an issue\n5. Ask the agent\n',
+                    ('item', '3. ', 'Build'), '\n', ('paragraph', '   ', 'The build takes a while.'),
+                    ('item', '4. ', 'Find an issue'), ('item', '5. ', 'Ask the agent'))
+        self.pieces('> Quoted.\n4. Next\n', ('paragraph', '> ', 'Quoted.'), ('item', '4. ', 'Next'))
+        self.pieces('1. One\n2.\n3. Three\n', ('item', '1. ', 'One'), '2.\n', ('item', '3. ', 'Three'))
+
+    def test_a_number_inside_the_open_item_is_still_text(self):
+        self.pieces('1. One\n\n   The limit is\n   12. Then stop.\n',
+                    ('item', '1. ', 'One'), '\n', ('paragraph', '   ', 'The limit is 12. Then stop.'))
+
+    def test_a_table(self):
+        for before, text, first, other in (('Feeds:\n', ('paragraph', '', 'Feeds:'), '', ''),
+                                           ('- Feeds:\n', ('item', '- ', 'Feeds:'), '', ''),
+                                           ('1. Feeds:\n', ('item', '1. ', 'Feeds:'), '    ', '    '),
+                                           ('> Feeds:\n', ('paragraph', '> ', 'Feeds:'), '> ', '> '),
+                                           ('Feeds:\n', ('paragraph', '', 'Feeds:'), '- ', '  ')):
+            with self.subTest(before + first):
+                self.pieces(before + first + '| Tool | Depth |\n' + other + '|---|---|\n' + other + '| End mill | 5 mm |\n',
+                            text, *self.row(first, 'Tool', 'Depth'), other + '|---|---|\n', *self.row(other, 'End mill', '5 mm'))
+
+    def row(self, lead, one, two):
+        return [lead + '|', ('cell', ' ', one), ('cell', ' ', two), '\n']
+
+    def test_a_comment_or_block_html(self):
+        self.pieces('- One\n<!-- examples:end -->\nText\n<!-- end -->\n',
+                    ('item', '- ', 'One'), '<!-- examples:end -->\n', ('paragraph', '', 'Text'), '<!-- end -->\n')
+        self.pieces('Text\n</details>\n', ('paragraph', '', 'Text'), '</details>\n')
+        self.pieces('Press\n<kbd>Esc</kbd> now\n', ('paragraph', '', 'Press <kbd>Esc</kbd> now'))
+        self.pieces('> a\n> > b\n', ('paragraph', '> ', 'a'), ('paragraph', '> > ', 'b'))
 
 
 class Keep(unittest.TestCase):

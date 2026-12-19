@@ -49,7 +49,9 @@ One line of the export:
 | Left in English | a sentence that is the same as the source |
 | Whole page, at `render` | any change in the order of blocks, in a code block or in other text that is not a segment |
 
-**Not checked:** whether the sentence is right. A lost "not" passes every check. Numbers written as words ("twice") are not compared, and neither is "in" after a number: it is too often the word "in". Only a reader who knows the language and the trade finds these.
+**Not checked:** whether the sentence is right. A lost "not" passes every check. Numbers written as words ("twice") are not compared, and neither is "in" after a number: it is too often the word "in". Swapped values pass too, because the word order may change: "X to 5 mm and Z to 10 mm" can come back as X 10 and Z 5, and so can two code spans or two links. Only a reader who knows the language and the trade finds these.
+
+Some Markdown forms are refused, with the line number, because the tool cannot split them safely: block HTML in a quote or a list item, a quote or list that starts in the first line of a list item (`- > text`), and a table whose header or second line has no clear `|`.
 
 ## Review
 

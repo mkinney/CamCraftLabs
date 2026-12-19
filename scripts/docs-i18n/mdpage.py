@@ -7,13 +7,16 @@ from dataclasses import dataclass
 
 FENCE = re.compile(r'^(`{3,}|~{3,})')
 QUOTE = re.compile(r'^(?:[ \t]*>[ \t]?)+')
-ITEM = re.compile(r'^[ \t]*(?:[-*+]|\d{1,9}[.)])[ \t]+(?:\[[ xX]\][ \t]+)?')
+ITEM = re.compile(r'^[ \t]*(?:[-*+]|\d{1,9}[.)])(?:[ \t]+(?:\[[ xX]\][ \t]+)?|$)')
 HEADING = re.compile(r'^([ ]{0,3}#{1,6}[ \t]+)(.*?)((?:[ \t]+#+)?[ \t]*)$')
 EXPLICIT_ID = re.compile(r'[ \t]*\{#([\w-]+)\}$')
 RULE = re.compile(r'^[ ]{0,3}(?:(?:\*[ \t]*){3,}|(?:-[ \t]*){3,}|(?:_[ \t]*){3,})$')
 UNDERLINE = re.compile(r'^[ ]{0,3}(?:=+|-+)[ \t]*$')
 DELIMITER = re.compile(r'^[ \t]*\|?[ \t]*:?-+:?[ \t]*(?:\|[ \t]*:?-+:?[ \t]*)*\|?[ \t]*$')
 HTML = re.compile(r'^[ ]{0,3}<(?!https?:|mailto:)[A-Za-z/!]')
+# The HTML that ends a paragraph without a blank line: a comment or a block tag, not an inline tag such as <kbd>.
+HTML_BLOCK = re.compile(r'<!--|</?(?:blockquote|center|dd|details|div|dl|dt|figcaption|figure|h[1-6]|hr|iframe|li|ol|p|'
+                        r'section|summary|table|tbody|td|tfoot|th|thead|tr|ul)(?:[ \t>]|/>|$)', re.I)
 SHORTCODE = re.compile(r'^[ \t]*(?:\{\{.*\}\}|\{%.*%\})[ \t]*$')
 LINK_DEFINITION = re.compile(r'^[ ]{0,3}\[[^\]]+\]:[ \t]*\S')
 META = re.compile(r'^((title|description)[ \t]*=[ \t]*")((?:[^"\\]|\\.)*)("[ \t]*)$')
@@ -44,7 +47,7 @@ def parse(page):
         at = front_matter(lines, out)
     elif lines and lines[0].rstrip() == '---':
         raise ValueError('YAML front matter is not supported (CamCraft uses +++ TOML)')
-    columns = []  # content columns of the open list items
+    columns = []  # (quote depth, content column) of the open list items
     while at < len(lines):
         at = block(lines, at, columns, out)
     if ''.join(p.raw for p in out) != page:
@@ -102,33 +105,55 @@ def block(lines, at, columns, out):
         return at + 1
     quotes, marker = prefix(body)
     rest = body[len(quotes) + len(marker):]
-    if quotes and not rest.strip():
-        return literal(lines, at, at + 1, out)
-    indent = width(body[len(quotes):]) - width(body[len(quotes):].lstrip())
-    while columns and indent < columns[-1]:
-        columns.pop()
-    if indent - (columns[-1] if columns else 0) >= 4:
+    inner, bare = body[len(quotes):], rest.strip()
+    indent = width(inner) - width(inner.lstrip())
+    close_items(columns, quotes, indent)
+    if indent - content_column(columns, quotes) >= 4 and bare:
         return literal(lines, at, at + 1, out)  # indented code
     fence = FENCE.match(rest.lstrip())
     if fence:
         return literal(lines, at, fence_end(lines, at, fence.group(1)), out)
-    if marker:
-        columns.append(width(quotes + marker) - width(quotes))
-    elif not quotes:
-        if body.lstrip().startswith('<!--'):
-            end = at
-            while '-->' not in lines[end] and end + 1 < len(lines):
-                end += 1
-            return literal(lines, at, end + 1, out)
-        if HTML.match(body):
-            return literal(lines, at, paragraph_end(lines, at, lambda line: False), out)
-        if RULE.match(body) or SHORTCODE.match(body) or LINK_DEFINITION.match(body):
-            return literal(lines, at, at + 1, out)
-        if '|' in body and at + 1 < len(lines) and is_delimiter(lines[at + 1]):
-            return table(lines, at, out)
-    if HEADING.match(rest) and (quotes or marker or indent < 4):
-        return heading(lines[at], quotes + marker, rest, out, at)
-    return paragraph(lines, at, quotes, marker, out)
+    # An item without text in this line has it in the next line, one column after the marker, or it is empty.
+    if marker and (bare or (at + 1 < len(lines) and lines[at + 1].strip())):
+        columns.append((depth(quotes), width(marker) if bare else width(marker.rstrip()) + 1))
+    if not bare or RULE.match(bare) or (bare.startswith('<!--') and bare.endswith('-->')):
+        return literal(lines, at, at + 1, out)
+    if quotes or marker:
+        if HTML_BLOCK.match(bare):
+            raise ValueError('line %d: block HTML in a quote or a list item is not supported' % (at + 1))
+        if marker and any(prefix(bare)):
+            raise ValueError('line %d: a quote or a list in the first line of a list item is not supported' % (at + 1))
+    elif bare.startswith('<!--'):
+        end = at
+        while '-->' not in lines[end] and end + 1 < len(lines):
+            end += 1
+        return literal(lines, at, end + 1, out)
+    elif HTML.match(bare):
+        return literal(lines, at, blank_line(lines, at), out)
+    elif SHORTCODE.match(bare) or LINK_DEFINITION.match(bare):
+        return literal(lines, at, at + 1, out)
+    if HEADING.match(rest.lstrip()):
+        space = len(rest) - len(rest.lstrip())
+        return heading(lines[at], quotes + marker + rest[:space], rest[space:], out, at)
+    if starts_table(lines, at):
+        return table(lines, at, quotes, marker, columns, out)
+    return paragraph(lines, at, quotes, marker, columns, out)
+
+
+def depth(quotes):
+    return quotes.count('>')
+
+
+def close_items(columns, quotes, indent):
+    """Takes off `columns` each list item that a line with these quote marks and this indent is not in."""
+    here, before = depth(quotes), width(quotes) - width(quotes.lstrip())
+    while columns and (columns[-1][0] > here or columns[-1][1] > (indent if columns[-1][0] == here else before)):
+        columns.pop()
+
+
+def content_column(columns, quotes):
+    """The content column of the open list item at this quote depth, counted from the quote marks; 0 without one."""
+    return next((column for level, column in reversed(columns) if level == depth(quotes)), 0)
 
 
 def literal(lines, at, end, out):
@@ -146,25 +171,44 @@ def fence_end(lines, at, mark):
 
 def is_delimiter(line):
     body = split_end(line)[0]
-    return '|' in body and '-' in body and bool(DELIMITER.match(body))
+    body = body[len(prefix(body)[0]):]
+    return ('|' in body or ':' in body) and '-' in body and bool(DELIMITER.match(body))
 
 
-def table(lines, at, out):
-    end = paragraph_end(lines, at, lambda line: False)
+def starts_table(lines, at):
+    if '|' not in lines[at] or at + 1 == len(lines) or not is_delimiter(lines[at + 1]):
+        return False
+    quotes, marker = prefix(split_end(lines[at + 1])[0])
+    if depth(quotes) != depth(prefix(lines[at])[0]):
+        return False
+    if marker:
+        raise ValueError('line %d: a table delimiter that also reads as a list item: start it with |' % (at + 2))
+    return True
+
+
+def table(lines, at, quotes, marker, columns, out):
+    """The cells of a table. It may be in a quote or start in the line of a list item."""
+    end = at + 2
+    while end < len(lines) and lines[end].strip() and not interrupts(lines[end], quotes, marker, columns):
+        if depth(prefix(lines[end])[0]) < depth(quotes):
+            break  # unlike a paragraph, a table does not go on outside its quote
+        end += 1
     for n in range(at, end):
         if n == at + 1:
             out.append(Piece('literal', lines[n]))
             continue
         body, eol = split_end(lines[n])
-        cells = PIPE.split(body)
+        lead = quotes + marker if n == at else prefix(body)[0]
+        cells = PIPE.split(body[len(lead):])
         for i, cell in enumerate(cells):
             stop = '|' if i + 1 < len(cells) else eol
             word = cell.strip()
             if not word:
-                out.append(Piece('literal', cell + stop))
-                continue
-            cut = cell.index(word)
-            out.append(Piece('cell', cell + stop, word, cell[:cut], cell[cut + len(word):] + stop))
+                out.append(Piece('literal', lead + cell + stop))
+            else:
+                cut = cell.index(word)
+                out.append(Piece('cell', lead + cell + stop, word, lead + cell[:cut], cell[cut + len(word):] + stop))
+            lead = ''
     return end
 
 
@@ -183,27 +227,43 @@ def heading(line, lead, rest, out, at):
     return at + 1
 
 
-def paragraph_end(lines, at, stops):
-    n = at + 1
-    while n < len(lines) and lines[n].strip() and not stops(split_end(lines[n])[0]):
-        n += 1
-    return n
+def blank_line(lines, at):
+    """The next blank line, or the end of the page."""
+    while at < len(lines) and lines[at].strip():
+        at += 1
+    return at
 
 
-def paragraph(lines, at, quotes, marker, out):
-    def stops(body):
-        q, m = prefix(body)
-        inner = body[len(q):]
-        if bool(q) != bool(quotes) and q:
-            return True
-        if quotes and not inner.strip():
-            return True  # an empty quote line ends the paragraph
-        # In a list each marker starts an item; in plain text only a bullet or the number 1 does.
-        starts = m and (marker or not m.strip()[0].isdigit() or re.match(r'1[.)]', m.strip()))
-        return bool(starts or FENCE.match(inner.lstrip()) or HEADING.match(inner) or RULE.match(inner)
-                    or UNDERLINE.match(inner))
+def interrupts(line, quotes, marker, columns):
+    """True when `line` starts a block of its own directly after a line of text or a table row.
 
-    end = paragraph_end(lines, at, stops)
+    `quotes` and `marker` are those of the block before it, `columns` the open list items."""
+    body = split_end(line)[0]
+    q, m = prefix(body)
+    inner = body[len(q):]
+    bare = inner.strip()
+    if depth(q) > depth(quotes) or (q and not bare):
+        return True  # a deeper quote, or an empty quote line
+    column = content_column(columns, q)
+    indent = width(inner) - width(inner.lstrip())
+    if indent - column >= 4:
+        return False  # too far in for a block: the text goes on
+    # Left of the open item, or out of the quote, any marker starts an item: "4." is the next step of the list.
+    # In the block itself only a bullet or the number 1 does: "12. Then stop." can be the end of a sentence.
+    outside = indent < column or depth(q) < depth(quotes)
+    number = re.match(r'(?!1[.)])\d', bare)
+    starts = m and (outside or (bare != m.strip() and (marker or not number)))
+    return bool(starts or FENCE.match(bare) or HEADING.match(bare) or RULE.match(bare) or UNDERLINE.match(bare)
+                or HTML_BLOCK.match(bare))
+
+
+def paragraph(lines, at, quotes, marker, columns, out):
+    end = at + 1
+    while (end < len(lines) and lines[end].strip() and not starts_table(lines, end)
+           and not interrupts(lines[end], quotes, marker, columns)):
+        if is_delimiter(lines[end]):
+            raise ValueError('line %d: a table row, but the line above is no table header' % (end + 1))
+        end += 1
     first, eol = split_end(lines[at])
     lead = quotes + marker or re.match(r'[ \t]*', first).group(0)
     words = [first[len(lead):]]
