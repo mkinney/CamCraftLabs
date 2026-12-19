@@ -1,0 +1,42 @@
+<!-- provenance: decision record for the third shop-term glossary pass (CamCraftLabs#593); our own text. -->
+## CamCraftLabs#593 - Shop-term glossary, third pass: the other 22 languages, rejected senses kept apart
+
+**Decided.** The third pass covers ar cs da de el es fa fi fr hu it ja ko nl no pl pt ro ru uk vi
+and zh-CN. It adds:
+
+- the first-pass book rows of these languages (note `first pass 2026-12-19`), after a review of the
+  high-risk senses: spot and centre drill, counterbore and countersink, peck and deep-hole drilling,
+  climb and conventional, feed and speed, stepover and stepdown, work offset and tool length offset,
+  rapid, dwell;
+- new book and manual rows (note `third pass 2026-12-19`), term and page only;
+- Wikidata rows (CC0, always `low`) for de fa fr ko no pt uk vi, only where no book filled the term;
+- el, fa and vi as book-only languages, like he, id and th.
+
+**A rejected word has its own file.** `rejected-senses.tsv` records each word that the review read on
+the cited page and did not accept, with the sense the page really gives. Such a word never sits in a
+`native_term` column, at any confidence, and no script exports the file. A test fails if a rejected
+word also appears as a native term for the same language, term and sense. The second pass kept such
+words as `low` rows with a note. This pass does not change those rows.
+
+**Near senses.** A word for a neighbouring sense that still helps (for example the burr for *deburr*)
+is `low`, and its note names the sense.
+
+**Maker translations.** The December 2025 Haas mill manual was read page against page in English,
+Polish and Italian. Its Polish and Italian text reads as machine-made, so its rows are `low`. Two of
+its words were rejected: the Polish name for peck drilling means percussion drilling, and the Italian
+tool type for spot drill means centre drilling.
+
+**The "what was searched" note stays.** `book_fill.py` no longer changes a `no source found` cell
+when only a catalog row covers the term. Before, a catalog row removed the note.
+
+**Why.** A translator who takes a wrong word from a `low` row makes the same mistake as one who takes
+it from a `high` row, because a list of terms is read without its notes. A wrong drill or a wrong
+offset costs more than a blank cell.
+
+**Dropped.** Counting a centre-drill word as *spot drill* where the manual has no other word.
+Guessing the addresses of Haas translations that no search result showed. Changing the second
+pass's rows in this PR.
+
+**Cost to change.** Rows are plain TSV, and `rejected-senses.tsv` and the Wikidata files can be
+dropped as a whole. No native speaker has checked any new word. A native review replaces these rows'
+confidence, as `ro-review.tsv` does for Romanian.

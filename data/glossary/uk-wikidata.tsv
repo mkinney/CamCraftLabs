@@ -1,0 +1,3 @@
+# provenance: shop-term glossary (CamCraftLabs#593), Wikidata pass for uk: labels and aliases (CC0) of Wikidata items whose English description was read for the shop sense, for terms that no book filled; one native term per row, always low confidence.
+rank	term	meaning	language	native_term	source	confidence	note
+197	hub	central boss of a wheel or gear mounted on a shaft	uk	маточина	wikidata Q2140339	low	third pass 2026-12-19; label of wheel hub assembly (element mounted on a shaft or axle)

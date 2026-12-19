@@ -1,0 +1,66 @@
+# provenance: shop-term glossary (CamCraftLabs#593), book pass for ru: native terms read in technical dictionaries, native shop books, machine manuals and the EU Machinery Regulation (ids in book-sources.tsv) for the shop sense; one native term and a page per row, no book text copied.
+rank	term	meaning	language	native_term	source	confidence	note
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	ru	установ	RU-GZHIROV-1990 p. 269	high	first pass 2026-12-19; word read in 77 documents
+4	stock	the raw block, bar or plate that the part is cut from	ru	заготовка	RU-VCP-60-1984 p. 44	high	first pass 2026-12-19; word read in 289 documents
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	ru	коррекция на длину инструмента	RU-MAZEIN-FANUC-2009 p. 90	high	sense: tool length offset; first pass 2026-12-19; word read in 11 documents
+13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	ru	посадка	RU-KAZANTSEVA-2017 p. 161	high	first pass 2026-12-19; word read in 113 documents
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	ru	чертеж	RU-UVAROV-2010 p. 50	high	first pass 2026-12-19; word read in 278 documents
+16	feed	the speed at which the tool moves through the material while cutting	ru	скорость подачи	ES-L6-LATHE-RU p. 52	high	first pass 2026-12-19; word read in 91 documents
+16	feed	the speed at which the tool moves through the material while cutting	ru	подача	SIEMENS-802D-TURN-RU-2002 p. 170	medium	third pass 2026-12-19; F word
+19	joint	relation that places components and allows motion between them; also a weld joint	ru	соединение	RU-VCP-60-1984 p. 28	high	first pass 2026-12-19; word read in 345 documents
+19	joint	relation that places components and allows motion between them; also a weld joint	ru	вращательная пара	RU-BUSHUEV-T2 p. 465	high	sense: revolute joint; first pass 2026-12-19; word read in 4 documents
+19	joint	relation that places components and allows motion between them; also a weld joint	ru	поступательная пара	RU-BUSHUEV-T2 p. 471	medium	sense: slider (prismatic) joint; first pass 2026-12-19
+31	pitch	distance between neighbouring thread crests or teeth	ru	шаг резьбы	RU-KOLTUNOV-EXAPT p. 18	high	first pass 2026-12-19; word read in 89 documents
+37	work offset	stored zero point of the work on the machine (G54 and others)	ru	смещение нуля	RU-GZHIROV-1990 p. 360	high	first pass 2026-12-19; word read in 12 documents
+37	work offset	stored zero point of the work on the machine (G54 and others)	ru	сдвиг нуля	RU-GZHIROV-1990 p. 516	high	first pass 2026-12-19; word read in 5 documents
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	ru	отверстие	RU-CIMCO-EDIT-2010 PDF p. 53	high	first pass 2026-12-19; word read in 349 documents
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	ru	растачивание	RU-KOLTUNOV-EXAPT p. 17	high	first pass 2026-12-19; word read in 65 documents
+44	pocket	closed recess cut down into a face; also the operation that clears it	ru	карман	SIEMENS-840D-TURN-RU p. 397	high	first pass 2026-12-19; word read in 62 documents
+48	rapid	fastest non-cutting move (G0)	ru	ускоренное перемещение	RU-LOVYGIN-2012 p. 83	medium	third pass 2026-12-19; G00
+51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	ru	бобышка	RU-NX75-MILL-2011 p. 39	high	first pass 2026-12-19; word read in 34 documents
+58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	ru	фланец	RU-MAZEIN-NT4200-2014 p. 36	high	first pass 2026-12-19; word read in 84 documents
+65	facing	cutting a flat surface across the end or top of the work	ru	подрезка торца	TALENT-LATHE-RU p. 20	high	first pass 2026-12-19; word read in 31 documents
+67	ramp	sloped entry move that lets the tool reach depth gradually	ru	врезание под углом	RU-POLYAKOV-NX1 p. 54	medium	third pass 2026-12-19
+68	datum	reference feature or point that dimensions are measured from	ru	база	RU-UVAROV-2010 p. 246	high	first pass 2026-12-19; word read in 121 documents
+71	lead-in	approach move that brings the tool onto the cut smoothly	ru	врезание	RU-GZHIROV-1990 p. 257	high	first pass 2026-12-19; word read in 61 documents
+71	lead-in	approach move that brings the tool onto the cut smoothly	ru	подвод инструмента	RU-SAVELYEV-EMCOMILL-2012 p. 100	low	third pass 2026-12-19; sense: tool approach move
+74	finishing	final cutting to size with a light cut	ru	чистовая обработка	SIEMENS-802D-TURN-RU-2002 p. 290	high	first pass 2026-12-19; word read in 76 documents
+74	finishing	final cutting to size with a light cut	ru	чистовой проход	RU-NX75-MILL-2011 p. 58	high	first pass 2026-12-19; word read in 18 documents
+80	stepover	sideways distance between neighbouring passes	ru	ширина фрезерования	RU-POLYAKOV-SINUMERIK-2014 p. 186	low	first pass 2026-12-19; sense: width of cut (radial engagement)
+80	stepover	sideways distance between neighbouring passes	ru	шаг между проходами	RU-POLYAKOV-NX1 p. 141	high	first pass 2026-12-19; word read in 7 documents
+89	axis	straight reference line, or a machine axis	ru	ось	HAAS-RU-ELECTRICAL-2009 p. 123	medium	third pass 2026-12-19
+96	lead-out	exit move that takes the tool off the cut smoothly	ru	отвод инструмента	RU-KOLTUNOV-EXAPT p. 17	low	first pass 2026-12-19; sense: retract move vector
+99	surface	zero-thickness face geometry	ru	поверхность	RU-PLAKSIN-2010 p. 25	high	first pass 2026-12-19; word read in 433 documents
+100	dwell	pause of the tool at a position (G4)	ru	выдержка	RU-LOVYGIN-2012 p. 244	medium	third pass 2026-12-19; G04
+103	stepdown	depth cut in one pass (axial depth per layer)	ru	глубина резания	RU-BUSHUEV-T1-2023 p. 394	high	first pass 2026-12-19; sense: depth of cut (ap); word read in 69 documents
+107	balloon	circled item number pointing to a part	ru	номер позиции	RU-KHAKIMOV-2001 p. 185	high	first pass 2026-12-19; word read in 42 documents
+116	component	one part or subassembly placed in an assembly	ru	составная часть	RU-SOKOLOVA-2018 p. 44	high	first pass 2026-12-19; word read in 163 documents
+121	flat pattern	unfolded flat shape of a sheet metal part	ru	развертка	RU-DRAWING-8-9 PDF p. 117	high	first pass 2026-12-19; word read in 10 documents
+125	roughing	fast bulk removal of material, leaving some for finishing	ru	черновая обработка	RU-CIMCO-EDIT-2010 PDF p. 44	high	first pass 2026-12-19; word read in 55 documents
+126	title block	box on a drawing with part name, scale, author	ru	основная надпись	RU-KLIMACHEVA-2008 p. 559	high	first pass 2026-12-19; word read in 45 documents
+140	thread	helical ridge of a screw or the cut that makes it	ru	резьба	RU-NX75-MILL-2011 p. 36	high	first pass 2026-12-19; word read in 217 documents
+145	hatch	pattern of lines filling a cut area	ru	штриховка	RU-ABBASOV-2010 p. 62	high	first pass 2026-12-19; word read in 98 documents
+152	contour	operation that follows a profile wall with the tool side	ru	контур	RU-CIMCO-EDIT-2010 PDF p. 43	high	first pass 2026-12-19; word read in 224 documents
+158	chamfer	small angled cut that replaces a sharp edge	ru	фаска	RU-UVAROV-2010 p. 157	high	first pass 2026-12-19; word read in 115 documents
+159	weld	joint made by fusing metal, or weldment features	ru	сварной шов	RU-TFLEX-2008 p. 444	high	first pass 2026-12-19; word read in 26 documents
+177	plunge	straight axial move of the tool into the material	ru	врезание	RU-CIMCO-EDIT-2010 PDF p. 49	high	first pass 2026-12-19; word read in 61 documents
+183	climb milling	milling where the cutter rotation and the feed go the same way (down milling)	ru	попутное фрезерование	RU-LOVYGIN-2012 p. 26	high	first pass 2026-12-19; word read in 13 documents
+192	tolerance	allowed deviation of the computed path or of a dimension	ru	допуск	RU-KAZANTSEVA-2017 p. 159	high	first pass 2026-12-19; word read in 274 documents
+196	teeth	cutting edges of a tool, or the teeth of a gear	ru	зубья	RU-TERNOVSKAYA-2012 p. 53	high	first pass 2026-12-19; word read in 151 documents
+197	hub	central boss of a wheel or gear mounted on a shaft	ru	ступица	RU-SKOIBEDA p. 156	high	first pass 2026-12-19; word read in 69 documents
+198	shaft	rotating cylindrical machine element	ru	вал	RU-KAZANTSEVA-2017 p. 161	high	first pass 2026-12-19; word read in 280 documents
+205	groove	narrow recess cut around or into a part	ru	канавка	RU-CIMCO-EDIT-2010 PDF p. 67	high	first pass 2026-12-19; word read in 138 documents
+209	helix	spiral entry path that ramps the tool down into the material	ru	винтовая линия	RU-SAVELYEV-HEIDENHAIN-2018 p. 140	high	first pass 2026-12-19; word read in 44 documents
+217	peck	drilling in steps, backing out to clear chips	ru	прерывистое сверление	RU-LOVYGIN-2012 p. 110	high	first pass 2026-12-19; word read in 3 documents
+223	stock to leave	material deliberately left on for a later finishing pass	ru	припуск	RU-CIMCO-EDIT-2010 PDF p. 71	low	first pass 2026-12-19; sense: machining allowance
+231	coolant	cutting fluid or air that cools and clears chips	ru	СОЖ	HAAS-RU-ELECTRICAL-2009 p. 194	high	first pass 2026-12-19; word read in 75 documents
+231	coolant	cutting fluid or air that cools and clears chips	ru	смазочно-охлаждающая жидкость	RU-VANIN-2007 PDF p. 173	high	first pass 2026-12-19; word read in 22 documents
+242	pipe	tubular routed body	ru	труба	RU-MUSTAFIN-2002 PDF p. 174	high	first pass 2026-12-19; word read in 147 documents
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	ru	цекование	RU-SHESTERNINOV-2012 p. 16	high	first pass 2026-12-19; word read in 9 documents
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	ru	цековка	RU-SHESTERNINOV-2012 p. 18	high	first pass 2026-12-19; word read in 10 documents
+250	spindle speed	rotation speed of the spindle, in revolutions per minute	ru	частота вращения шпинделя	SIEMENS-802D-TURN-RU-2002 p. 42	high	first pass 2026-12-19; word read in 72 documents
+263	conventional	conventional (up) milling direction	ru	встречное фрезерование	RU-BALLA-2024 p. 157	high	first pass 2026-12-19; word read in 10 documents
+283	minor diameter	smallest diameter of a thread	ru	внутренний диаметр резьбы	RU-KHOLMOGOROV-1930 p. 264	high	first pass 2026-12-19; word read in 20 documents
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	ru	зенкование	RU-FEDOTIKOV-1960 PDF p. 199	high	first pass 2026-12-19; word read in 20 documents
+300	deburr	removing burrs and sharp edges	ru	снятие заусенцев	RU-BUSHUEV-T2 p. 433	high	first pass 2026-12-19; word read in 5 documents
+300	deburr	removing burrs and sharp edges	ru	удаление заусенцев	RU-DVGTU-120100-2004 p. 19	medium	first pass 2026-12-19

@@ -1,0 +1,54 @@
+# provenance: shop-term glossary (CamCraftLabs#593), book pass for no: native terms read in technical dictionaries, native shop books, machine manuals and the EU Machinery Regulation (ids in book-sources.tsv) for the shop sense; one native term and a page per row, no book text copied.
+rank	term	meaning	language	native_term	source	confidence	note
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	no	oppspenning	NO-HERO-1999 p. 195	high	first pass 2026-12-19; sense: clamping; word read in 6 documents
+4	stock	the raw block, bar or plate that the part is cut from	no	emne	NO-OLSEN-DREIING-1997 p. 139	high	first pass 2026-12-19; word read in 15 documents
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	no	verktøykorreksjon	NO-ROLSTADAS-1992 p. 289	low	first pass 2026-12-19; sense: tool offset in general
+13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	no	pasning	NO-HERO-1999 p. 52	high	first pass 2026-12-19; word read in 10 documents
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	no	tegning	NO-LARSEN-1996 p. 110	high	first pass 2026-12-19; word read in 18 documents
+16	feed	the speed at which the tool moves through the material while cutting	no	matehastighet	NO-HERO-1999 p. 150	high	first pass 2026-12-19; word read in 4 documents
+16	feed	the speed at which the tool moves through the material while cutting	no	mating	NO-HERO-1999 p. 209	high	first pass 2026-12-19; word read in 14 documents
+19	joint	relation that places components and allows motion between them; also a weld joint	no	forbindelse	NO-HAUGEN-1986 p. 72	high	first pass 2026-12-19; word read in 20 documents
+31	pitch	distance between neighbouring thread crests or teeth	no	stigning	NO-BOELENS-1997 p. 20	high	first pass 2026-12-19; word read in 17 documents
+31	pitch	distance between neighbouring thread crests or teeth	no	deling	NO-SJOSTROM-1994 p. 87	high	first pass 2026-12-19; word read in 16 documents
+37	work offset	stored zero point of the work on the machine (G54 and others)	no	nullpunktsforflytning	NO-ROLSTADAS-1992 p. 289	medium	first pass 2026-12-19
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	no	boring	NO-HERO-1999 p. 151	high	first pass 2026-12-19; word read in 14 documents
+44	pocket	closed recess cut down into a face; also the operation that clears it	no	lomme	NO-VERKSTEDTEKNIKK-1971 PDF p. 207	low	first pass 2026-12-19; uncertain sense, one weak context
+58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	no	flens	NO-BOELENS-1997 p. 129	high	first pass 2026-12-19; word read in 18 documents
+65	facing	cutting a flat surface across the end or top of the work	no	plandreiing	NO-HERO-1999 p. 189	high	first pass 2026-12-19; word read in 4 documents
+68	datum	reference feature or point that dimensions are measured from	no	basis	NO-VERKSTEDTEKNIKK-1971 PDF p. 85	low	first pass 2026-12-19; uncertain sense, one weak context
+74	finishing	final cutting to size with a light cut	no	finbearbeiding	NO-ROLSTADAS-1992 p. 264	high	first pass 2026-12-19; word read in 5 documents
+80	stepover	sideways distance between neighbouring passes	no	kuttbredde	NO-HERO-1999 p. 244	low	first pass 2026-12-19; sense: width of cut (radial engagement)
+89	axis	straight reference line, or a machine axis	no	akse	NO-JOHANSSON-GAS-1990 p. 18	high	first pass 2026-12-19; word read in 17 documents
+99	surface	zero-thickness face geometry	no	overflate	NO-HERO-1999 p. 287	high	first pass 2026-12-19; word read in 21 documents
+100	dwell	pause of the tool at a position (G4)	no	oppholdsperiode	NO-ANSTEINSSON-1994 p. 168	low	third pass 2026-12-19; general dictionary entry dwell, not the G04 command
+103	stepdown	depth cut in one pass (axial depth per layer)	no	kuttdybde	NO-HERO-1999 p. 102	high	first pass 2026-12-19; sense: depth of cut (ap); word read in 7 documents
+103	stepdown	depth cut in one pass (axial depth per layer)	no	skjæredybde	NO-HERO-1999 p. 93	high	first pass 2026-12-19; sense: depth of cut (ap); word read in 3 documents
+116	component	one part or subassembly placed in an assembly	no	komponent	NO-ROLSTADAS-1992 p. 201	high	first pass 2026-12-19; word read in 21 documents
+121	flat pattern	unfolded flat shape of a sheet metal part	no	utfolding	NO-ANSTEINSSON-1994 p. 144	medium	first pass 2026-12-19
+125	roughing	fast bulk removal of material, leaving some for finishing	no	grovdreiing	NO-HERO-1999 p. 189	high	first pass 2026-12-19; word read in 3 documents
+125	roughing	fast bulk removal of material, leaving some for finishing	no	grovfresing	NO-HERO-1999 p. 241	high	first pass 2026-12-19; word read in 3 documents
+125	roughing	fast bulk removal of material, leaving some for finishing	no	grovbearbeiding	NO-ROLSTADAS-1992 p. 264	high	first pass 2026-12-19; word read in 4 documents
+140	thread	helical ridge of a screw or the cut that makes it	no	gjenge	NO-HAUGEN-1986 p. 47	high	first pass 2026-12-19; word read in 17 documents
+145	hatch	pattern of lines filling a cut area	no	skravur	NO-ROLSTADAS-1992 p. 239	medium	first pass 2026-12-19
+152	contour	operation that follows a profile wall with the tool side	no	kontur	NO-ANSTEINSSON-1994 p. 114	high	first pass 2026-12-19; word read in 8 documents
+158	chamfer	small angled cut that replaces a sharp edge	no	fas	NO-HERO-1999 p. 154	high	first pass 2026-12-19; word read in 13 documents
+158	chamfer	small angled cut that replaces a sharp edge	no	avfasing	NO-JOHANSSON-ARC-1991 p. 26	medium	first pass 2026-12-19
+159	weld	joint made by fusing metal, or weldment features	no	sveis	NO-HERO-1999 p. 250	high	first pass 2026-12-19; word read in 20 documents
+183	climb milling	milling where the cutter rotation and the feed go the same way (down milling)	no	medfresing	NO-HERO-1999 p. 229	high	first pass 2026-12-19; word read in 4 documents
+192	tolerance	allowed deviation of the computed path or of a dimension	no	toleranse	NO-HERO-1999 p. 54	high	first pass 2026-12-19; word read in 15 documents
+196	teeth	cutting edges of a tool, or the teeth of a gear	no	tenner	NO-HERO-1999 p. 257	high	first pass 2026-12-19; word read in 20 documents
+197	hub	central boss of a wheel or gear mounted on a shaft	no	nav	NO-SJOSTROM-1994 p. 41	high	first pass 2026-12-19; word read in 6 documents
+198	shaft	rotating cylindrical machine element	no	aksel	NO-SJOSTROM-1994 p. 50	high	first pass 2026-12-19; word read in 19 documents
+205	groove	narrow recess cut around or into a part	no	spor	NO-HERO-1999 p. 230	high	first pass 2026-12-19; word read in 16 documents
+209	helix	spiral entry path that ramps the tool down into the material	no	skruelinje	NO-BOELENS-1997 p. 16	medium	first pass 2026-12-19
+223	stock to leave	material deliberately left on for a later finishing pass	no	arbeidsmonn	NO-VERKSTEDTEKNIKK-1971 PDF p. 370	low	first pass 2026-12-19; sense: machining allowance
+231	coolant	cutting fluid or air that cools and clears chips	no	skjærevæske	NO-HERO-1999 p. 77	high	first pass 2026-12-19; word read in 5 documents
+231	coolant	cutting fluid or air that cools and clears chips	no	kjølevæske	NO-OLSEN-DREIING-1997 p. 132	high	first pass 2026-12-19; word read in 7 documents
+242	pipe	tubular routed body	no	rør	NO-JOHANSSON-GAS-1990 p. 15	high	first pass 2026-12-19; word read in 20 documents
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	no	planforsenking	NO-HERO-1999 p. 148	medium	first pass 2026-12-19
+250	spindle speed	rotation speed of the spindle, in revolutions per minute	no	turtall	NO-BOELENS-1997 p. 207	high	first pass 2026-12-19; word read in 13 documents
+250	spindle speed	rotation speed of the spindle, in revolutions per minute	no	omdreiningstall	NO-HERO-1999 p. 69	medium	third pass 2026-12-19
+263	conventional	conventional (up) milling direction	no	motfresing	NO-HERO-1999 p. 229	high	first pass 2026-12-19; word read in 4 documents
+283	minor diameter	smallest diameter of a thread	no	kjernediameter	NO-ANSTEINSSON-1994 p. 321	medium	first pass 2026-12-19
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	no	forsenking	NO-HERO-1999 p. 144	high	first pass 2026-12-19; general word for sinking; word read in 5 documents
+300	deburr	removing burrs and sharp edges	no	avgrading	NO-CORNELIUSSEN-1983 p. 146	medium	first pass 2026-12-19

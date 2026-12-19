@@ -1,0 +1,57 @@
+# provenance: shop-term glossary (CamCraftLabs#593), book pass for fa: native terms read in technical dictionaries, native shop books, machine manuals and the EU Machinery Regulation (ids in book-sources.tsv) for the shop sense; one native term and a page per row, no book text copied.
+rank	term	meaning	language	native_term	source	confidence	note
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	fa	بستن قطعه کار	FA-OERP-211420 p. 113	high	first pass 2026-12-19; sense: clamping; word read in 6 documents
+4	stock	the raw block, bar or plate that the part is cut from	fa	قطعه خام	FA-OERP-212422 p. 105	high	first pass 2026-12-19; word read in 6 documents
+4	stock	the raw block, bar or plate that the part is cut from	fa	ماده خام	FA-OERP-211419 p. 166	high	first pass 2026-12-19; word read in 3 documents
+13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	fa	انطباق	FA-KHORASANI-2013 p. 19	high	first pass 2026-12-19; word read in 8 documents
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	fa	نقشه	FA-KHORASANI-2013 p. 46	high	first pass 2026-12-19; word read in 10 documents
+16	feed	the speed at which the tool moves through the material while cutting	fa	سرعت پیشروی	FA-OERP-211420 p. 100	high	first pass 2026-12-19; word read in 8 documents
+19	joint	relation that places components and allows motion between them; also a weld joint	fa	اتصال	FA-KHORASANI-2013 p. 22	high	first pass 2026-12-19; word read in 9 documents
+31	pitch	distance between neighbouring thread crests or teeth	fa	گام	FA-KHORASANI-2013 p. 108	high	first pass 2026-12-19; word read in 10 documents
+37	work offset	stored zero point of the work on the machine (G54 and others)	fa	نقطه صفر قطعه کار	FA-OERP-212420 p. 110	medium	first pass 2026-12-19
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	fa	سوراخ	FA-KHORASANI-2013 p. 19	high	first pass 2026-12-19; word read in 10 documents
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	fa	داخل تراشی	FA-KHORASANI-2013 p. 35	high	first pass 2026-12-19; word read in 6 documents
+44	pocket	closed recess cut down into a face; also the operation that clears it	fa	حفره	FA-KHORASANI-2013 p. 110	high	first pass 2026-12-19; word read in 6 documents
+44	pocket	closed recess cut down into a face; also the operation that clears it	fa	پاکت	FA-KHORASANI-2013 p. 110	high	first pass 2026-12-19; word read in 3 documents
+48	rapid	fastest non-cutting move (G0)	fa	حرکت سریع	FA-KHORASANI-2013 p. 117	high	third pass 2026-12-19; dictionary entry rapid traverse
+51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	fa	برجستگی	FA-KHORASANI-2013 p. 19	high	first pass 2026-12-19; word read in 4 documents
+58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	fa	فلانچ	FA-KHORASANI-2013 p. 60	high	third pass 2026-12-19; dictionary entry flange
+65	facing	cutting a flat surface across the end or top of the work	fa	پیشانی تراشی	FA-KHORASANI-2013 p. 55	high	first pass 2026-12-19; word read in 6 documents
+65	facing	cutting a flat surface across the end or top of the work	fa	کف تراشی	FA-KHORASANI-2013 p. 55	high	first pass 2026-12-19; word read in 5 documents
+68	datum	reference feature or point that dimensions are measured from	fa	مبنا	FA-KHORASANI-2013 p. 39	high	first pass 2026-12-19; word read in 9 documents
+68	datum	reference feature or point that dimensions are measured from	fa	سطح مبنا	FA-OERP-210423 p. 33	medium	first pass 2026-12-19
+74	finishing	final cutting to size with a light cut	fa	پرداخت کاری	FA-OERP-212420 p. 126	high	first pass 2026-12-19; word read in 8 documents
+89	axis	straight reference line, or a machine axis	fa	محور	FA-KHORASANI-2013 p. 13	high	first pass 2026-12-19; word read in 10 documents
+99	surface	zero-thickness face geometry	fa	سطح	FA-KHORASANI-2013 p. 152	high	first pass 2026-12-19; word read in 10 documents
+100	dwell	pause of the tool at a position (G4)	fa	مکث	FA-KHORASANI-2013 p. 60	high	third pass 2026-12-19; dictionary entry fixed boring cycle with dwell
+103	stepdown	depth cut in one pass (axial depth per layer)	fa	عمق براده	FA-OERP-211420 p. 194	high	first pass 2026-12-19; sense: depth of cut (ap); word read in 5 documents
+103	stepdown	depth cut in one pass (axial depth per layer)	fa	عمق بار	FA-OERP-212420 p. 126	high	first pass 2026-12-19; sense: depth of cut (ap); word read in 7 documents
+107	balloon	circled item number pointing to a part	fa	شماره قطعه	FA-KHORASANI-2013 p. 107	low	first pass 2026-12-19; sense: part number
+116	component	one part or subassembly placed in an assembly	fa	قطعه	FA-KHORASANI-2013 p. 144	high	first pass 2026-12-19; word read in 10 documents
+125	roughing	fast bulk removal of material, leaving some for finishing	fa	خشن تراشی	FA-KHORASANI-2013 p. 125	high	first pass 2026-12-19; word read in 6 documents
+126	title block	box on a drawing with part name, scale, author	fa	جدول نقشه	FA-OERP-212422 p. 96	high	first pass 2026-12-19; word read in 3 documents
+140	thread	helical ridge of a screw or the cut that makes it	fa	رزوه	FA-OERP-210421 p. 159	high	first pass 2026-12-19; word read in 9 documents
+145	hatch	pattern of lines filling a cut area	fa	هاشور	FA-OERP-210203 p. 197	high	first pass 2026-12-19; word read in 4 documents
+152	contour	operation that follows a profile wall with the tool side	fa	محیط	FA-KHORASANI-2013 p. 33	low	first pass 2026-12-19; sense: periphery
+158	chamfer	small angled cut that replaces a sharp edge	fa	پخ	FA-OERP-210203 p. 232	high	first pass 2026-12-19; word read in 9 documents
+159	weld	joint made by fusing metal, or weldment features	fa	جوش	FA-KHORASANI-2013 p. 22	high	first pass 2026-12-19; word read in 7 documents
+183	climb milling	milling where the cutter rotation and the feed go the same way (down milling)	fa	فرزکاری همراه	FA-KHORASANI-2013 p. 29	medium	first pass 2026-12-19
+192	tolerance	allowed deviation of the computed path or of a dimension	fa	تلرانس	FA-KHORASANI-2013 p. 30	high	first pass 2026-12-19; word read in 7 documents
+196	teeth	cutting edges of a tool, or the teeth of a gear	fa	دندانه	FA-KHORASANI-2013 p. 59	high	first pass 2026-12-19; word read in 9 documents
+197	hub	central boss of a wheel or gear mounted on a shaft	fa	توپی	FA-KHORASANI-2013 p. 173	high	first pass 2026-12-19; word read in 5 documents
+198	shaft	rotating cylindrical machine element	fa	محور	FA-KHORASANI-2013 p. 133	high	first pass 2026-12-19; word read in 10 documents
+198	shaft	rotating cylindrical machine element	fa	شفت	FA-OERP-211419 p. 59	high	first pass 2026-12-19; word read in 4 documents
+205	groove	narrow recess cut around or into a part	fa	شیار	FA-KHORASANI-2013 p. 70	high	first pass 2026-12-19; word read in 10 documents
+209	helix	spiral entry path that ramps the tool down into the material	fa	مارپیچ	FA-KHORASANI-2013 p. 73	high	first pass 2026-12-19; word read in 8 documents
+223	stock to leave	material deliberately left on for a later finishing pass	fa	بار پرداخت	FA-OERP-212420 p. 126	medium	first pass 2026-12-19
+223	stock to leave	material deliberately left on for a later finishing pass	fa	اضافه تراش	FA-OERP-212422 p. 105	low	first pass 2026-12-19; sense: machining allowance
+231	coolant	cutting fluid or air that cools and clears chips	fa	مایع خنک کننده	FA-KHORASANI-2013 p. 34	high	first pass 2026-12-19; word read in 8 documents
+242	pipe	tubular routed body	fa	لوله	FA-KHORASANI-2013 p. 108	high	first pass 2026-12-19; word read in 8 documents
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	fa	خزینه استوانه ای	FA-OERP-210423 p. 78	medium	first pass 2026-12-19
+250	spindle speed	rotation speed of the spindle, in revolutions per minute	fa	عده دوران	FA-OERP-212420 p. 55	high	first pass 2026-12-19; word read in 7 documents
+250	spindle speed	rotation speed of the spindle, in revolutions per minute	fa	تعداد دوران	FA-OERP-212422 p. 81	high	first pass 2026-12-19; word read in 6 documents
+263	conventional	conventional (up) milling direction	fa	فرزکاری معکوس	FA-KHORASANI-2013 p. 33	medium	first pass 2026-12-19
+283	minor diameter	smallest diameter of a thread	fa	قطر کوچک	FA-KHORASANI-2013 p. 95	high	first pass 2026-12-19; word read in 6 documents
+283	minor diameter	smallest diameter of a thread	fa	قطر داخلی	FA-KHORASANI-2013 p. 95	high	first pass 2026-12-19; word read in 6 documents
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	fa	خزینه مخروطی	FA-KHORASANI-2013 p. 35	medium	first pass 2026-12-19
+300	deburr	removing burrs and sharp edges	fa	پلیسه گیری	FA-KHORASANI-2013 p. 40	high	first pass 2026-12-19; word read in 6 documents

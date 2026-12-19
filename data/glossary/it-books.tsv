@@ -1,0 +1,40 @@
+# provenance: shop-term glossary (CamCraftLabs#593), book pass for it: native terms read in technical dictionaries, native shop books, machine manuals and the EU Machinery Regulation (ids in book-sources.tsv) for the shop sense; one native term and a page per row, no book text copied.
+rank	term	meaning	language	native_term	source	confidence	note
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	it	piazzamento	IT-BUGINI-1969 PDF p. 321	high	first pass 2026-12-19; word read in 3 documents
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	it	correzione lunghezza utensile	HEIDENHAIN-TNC320-IT-2009 p. 84	high	sense: tool length offset; first pass 2026-12-19; word read in 3 documents
+13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	it	accoppiamento	IT-CHIRONE1-2022 p. 37	high	first pass 2026-12-19; word read in 9 documents
+16	feed	the speed at which the tool moves through the material while cutting	it	avanzamento	HEIDENHAIN-TNC320-IT-2009 p. 132	medium	third pass 2026-12-19
+19	joint	relation that places components and allows motion between them; also a weld joint	it	cerniera	IT-TORNINCASA-2007 p. 54	low	sense: revolute joint; first pass 2026-12-19; sense: hinge
+37	work offset	stored zero point of the work on the machine (G54 and others)	it	spostamento origine	HEIDENHAIN-TNC128-IT-2014 p. 276	high	first pass 2026-12-19; word read in 3 documents
+37	work offset	stored zero point of the work on the machine (G54 and others)	it	origine pezzo	IT-SELCA-DISPENSA PDF p. 29	high	first pass 2026-12-19; word read in 6 documents
+44	pocket	closed recess cut down into a face; also the operation that clears it	it	tasca	HEIDENHAIN-TNC320-IT-2009 p. 284	high	first pass 2026-12-19; word read in 8 documents
+48	rapid	fastest non-cutting move (G0)	it	rapido	HEIDENHAIN-TNC124-IT-1999 p. 65	medium	third pass 2026-12-19
+65	facing	cutting a flat surface across the end or top of the work	it	sfacciatura	IT-FORTUNATO-2020 p. 77	high	first pass 2026-12-19; word read in 5 documents
+65	facing	cutting a flat surface across the end or top of the work	it	spianatura	IT-FORTUNATO-2020 p. 124	high	first pass 2026-12-19; word read in 9 documents
+71	lead-in	approach move that brings the tool onto the cut smoothly	it	avvicinamento	HEIDENHAIN-TNC320-CAT-IT-2012 p. 16	medium	third pass 2026-12-19
+80	stepover	sideways distance between neighbouring passes	it	incremento laterale	HEIDENHAIN-TNC128-IT-2014 p. 445	medium	first pass 2026-12-19
+80	stepover	sideways distance between neighbouring passes	it	passo laterale	IT-FORTUNATO-2020 p. 131	medium	first pass 2026-12-19
+96	lead-out	exit move that takes the tool off the cut smoothly	it	allontanamento	HEIDENHAIN-TNC320-CAT-IT-2012 p. 16	high	first pass 2026-12-19; word read in 10 documents
+96	lead-out	exit move that takes the tool off the cut smoothly	it	distacco dal profilo	HEIDENHAIN-TNC320-IT-2009 p. 42	medium	third pass 2026-12-19
+99	surface	zero-thickness face geometry	it	superficie	IT-CHIRONE1-2022 p. 410	high	first pass 2026-12-19; word read in 18 documents
+100	dwell	pause of the tool at a position (G4)	it	tempo di sosta	HEIDENHAIN-TNC128-IT-2014 p. 471	medium	third pass 2026-12-19
+103	stepdown	depth cut in one pass (axial depth per layer)	it	profondità di passata	IT-FORTUNATO-2020 p. 60	high	first pass 2026-12-19; sense: depth of cut (ap); word read in 4 documents
+107	balloon	circled item number pointing to a part	it	numeri di posizione	IT-CHIRONE2 p. 686	high	first pass 2026-12-19; word read in 3 documents
+121	flat pattern	unfolded flat shape of a sheet metal part	it	sviluppo	IT-CHIRONE1-2022 p. 198	high	first pass 2026-12-19; word read in 16 documents
+126	title block	box on a drawing with part name, scale, author	it	cartiglio	IT-CHIRONE1-2022 p. 362	high	first pass 2026-12-19; word read in 3 documents
+126	title block	box on a drawing with part name, scale, author	it	riquadro delle iscrizioni	IT-CHIRONE2 p. 687	high	first pass 2026-12-19; word read in 3 documents
+145	hatch	pattern of lines filling a cut area	it	tratteggio	IT-CHIRONE1-1996 p. 156	high	first pass 2026-12-19; word read in 10 documents
+145	hatch	pattern of lines filling a cut area	it	campitura	IT-CHIRONE1-2022 p. 37	high	first pass 2026-12-19; word read in 3 documents
+152	contour	operation that follows a profile wall with the tool side	it	contornatura	IT-FORTUNATO-2020 p. 131	high	first pass 2026-12-19; word read in 4 documents
+152	contour	operation that follows a profile wall with the tool side	it	contorno	IT-CHIRONE1-1996 p. 133	high	first pass 2026-12-19; word read in 11 documents
+158	chamfer	small angled cut that replaces a sharp edge	it	smusso	HEIDENHAIN-TNC320-IT-2009 p. 167	high	first pass 2026-12-19; word read in 12 documents
+177	plunge	straight axial move of the tool into the material	it	penetrazione	HEIDENHAIN-TNC128-IT-2014 p. 261	medium	third pass 2026-12-19; M103, feed factor for plunging moves
+183	climb milling	milling where the cutter rotation and the feed go the same way (down milling)	it	fresatura concorde	HEIDENHAIN-TNC124-IT-1999 p. 91	medium	first pass 2026-12-19
+217	peck	drilling in steps, backing out to clear chips	it	foratura profonda	HEIDENHAIN-TNC124-IT-1999 p. 43	low	first pass 2026-12-19
+217	peck	drilling in steps, backing out to clear chips	it	foratura profonda universale	HEIDENHAIN-TNC128-IT-2014 p. 416	medium	third pass 2026-12-19; cycle 205, universal pecking in the English edition
+222	spot drill	short stiff drill used to start a hole at an exact location before drilling	it	foratura a punti	HAAS-IT-MILL-2025 p. 377	low	third pass 2026-12-19; sense: the G82 cycle; maker's translation, reads as machine-made
+223	stock to leave	material deliberately left on for a later finishing pass	it	sovrametallo	HEIDENHAIN-TNC128-IT-2014 p. 442	high	first pass 2026-12-19; word read in 12 documents
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	it	lamatura	IT-CHIRONE1-2022 p. 388	high	first pass 2026-12-19; word read in 9 documents
+250	spindle speed	rotation speed of the spindle, in revolutions per minute	it	numero di giri del mandrino	HEIDENHAIN-TNC128-IT-2014 p. 151	medium	third pass 2026-12-19
+263	conventional	conventional (up) milling direction	it	fresatura discorde	HEIDENHAIN-TNC124-IT-1999 p. 91	medium	first pass 2026-12-19
+300	deburr	removing burrs and sharp edges	it	sbavatura	IT-CHIRONE1-2022 p. 280	low	first pass 2026-12-19; uncertain sense, one weak context

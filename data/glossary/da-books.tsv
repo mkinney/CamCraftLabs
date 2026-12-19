@@ -1,0 +1,35 @@
+# provenance: shop-term glossary (CamCraftLabs#593), book pass for da: native terms read in technical dictionaries, native shop books, machine manuals and the EU Machinery Regulation (ids in book-sources.tsv) for the shop sense; one native term and a page per row, no book text copied.
+rank	term	meaning	language	native_term	source	confidence	note
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	da	opspænding	SIEMENS-828D-NC-DA-2025 p. 881	high	first pass 2026-12-19; sense: clamping; word read in 17 documents
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	da	værktøjslængdekorrektur	SIEMENS-SHOPTURN-DA-2008 p. 54	high	sense: tool length offset; first pass 2026-12-19; word read in 10 documents
+13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	da	pasning	HAYNES-EN-DA PDF p. 22	high	first pass 2026-12-19; word read in 3 documents
+16	feed	the speed at which the tool moves through the material while cutting	da	tilspænding	HEIDENHAIN-TNC640-SETUP-DA p. 189	medium	third pass 2026-12-19
+37	work offset	stored zero point of the work on the machine (G54 and others)	da	nulpunktforskydning	SIEMENS-840D-MILL-DA-2015 p. 105	high	first pass 2026-12-19; word read in 12 documents
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	da	boring	SIEMENS-SHOPTURN-DA-2008 p. 168	high	first pass 2026-12-19; word read in 23 documents
+44	pocket	closed recess cut down into a face; also the operation that clears it	da	lomme	HEIDENHAIN-TNC7-CYC-DA p. 117	high	first pass 2026-12-19; word read in 21 documents
+48	rapid	fastest non-cutting move (G0)	da	ilgang	SIEMENS-840D-MILL-DA-2015 p. 460	medium	third pass 2026-12-19
+65	facing	cutting a flat surface across the end or top of the work	da	planfræsning	HAAS-DA-BARFEEDER-96-8913 p. 32	high	first pass 2026-12-19; word read in 19 documents
+65	facing	cutting a flat surface across the end or top of the work	da	plandrejning	CIMCO-CALC7-DA p. 113	high	first pass 2026-12-19; word read in 10 documents
+67	ramp	sloped entry move that lets the tool reach depth gradually	da	rampe	HEIDENHAIN-TNC7-PROG-DA p. 221	high	first pass 2026-12-19; word read in 6 documents
+71	lead-in	approach move that brings the tool onto the cut smoothly	da	tilkørsel	HEIDENHAIN-ITNC530-ISO-DA PDF p. 680	high	first pass 2026-12-19; word read in 15 documents
+80	stepover	sideways distance between neighbouring passes	da	sideværts fremrykning	HEIDENHAIN-TNC7-CYC-DA p. 301	high	first pass 2026-12-19; word read in 4 documents
+96	lead-out	exit move that takes the tool off the cut smoothly	da	frakørsel	SIEMENS-SHOPTURN-DA-2008 p. 255	high	first pass 2026-12-19; word read in 13 documents
+99	surface	zero-thickness face geometry	da	overflade	HEIDENHAIN-ITNC530-KT-DA p. 360	high	first pass 2026-12-19; word read in 23 documents
+100	dwell	pause of the tool at a position (G4)	da	dvæletid	HEIDENHAIN-TNC7-PROG-DA p. 448	medium	third pass 2026-12-19
+103	stepdown	depth cut in one pass (axial depth per layer)	da	fremrykdybde	HEIDENHAIN-TNC7-CYC-DA p. 750	high	first pass 2026-12-19; sense: depth of cut (ap); word read in 9 documents
+103	stepdown	depth cut in one pass (axial depth per layer)	da	skæredybde	SIEMENS-SHOPTURN-DA-2008 p. 219	high	first pass 2026-12-19; sense: depth of cut (ap); word read in 8 documents
+145	hatch	pattern of lines filling a cut area	da	skravering	HEIDENHAIN-TNC7-CYC-DA p. 474	low	first pass 2026-12-19; uncertain sense, one weak context
+152	contour	operation that follows a profile wall with the tool side	da	kontur	HEIDENHAIN-TNC640-CYC-DA p. 280	high	first pass 2026-12-19; word read in 18 documents
+158	chamfer	small angled cut that replaces a sharp edge	da	affasning	HAAS-DA-LATHE-96-DA8900 p. 228	high	first pass 2026-12-19; word read in 19 documents
+158	chamfer	small angled cut that replaces a sharp edge	da	rejfning	HAYNES-EN-DA PDF p. 5	high	first pass 2026-12-19; word read in 6 documents
+177	plunge	straight axial move of the tool into the material	da	indstikning	HEIDENHAIN-ITNC530-KT-DA p. 401	high	first pass 2026-12-19; word read in 10 documents
+183	climb milling	milling where the cutter rotation and the feed go the same way (down milling)	da	medløbsfræsning	HEIDENHAIN-TNC7-CYC-DA p. 212	medium	third pass 2026-12-19; Q351 = +1
+205	groove	narrow recess cut around or into a part	da	not	HAYNES-EN-DA PDF p. 14	high	first pass 2026-12-19; word read in 24 documents
+205	groove	narrow recess cut around or into a part	da	rille	HAYNES-EN-DA PDF p. 12	high	first pass 2026-12-19; word read in 4 documents
+217	peck	drilling in steps, backing out to clear chips	da	universal-dybdeboring	HEIDENHAIN-ITNC530-KT-DA p. 346	medium	third pass 2026-12-19; cycle 205, universal pecking in the English edition
+223	stock to leave	material deliberately left on for a later finishing pass	da	sletspån	HEIDENHAIN-ITNC530-KT-DA p. 438	high	first pass 2026-12-19; word read in 10 documents
+223	stock to leave	material deliberately left on for a later finishing pass	da	sletmål	HEIDENHAIN-TNC7-CYC-DA p. 282	high	first pass 2026-12-19; word read in 10 documents
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	da	tapsænker	SIEMENS-828D-NC-DA-2025 p. 81	medium	third pass 2026-12-19; sense: the tool (tool type 231)
+250	spindle speed	rotation speed of the spindle, in revolutions per minute	da	spindelomdrejningstal	SIEMENS-840D-TURN-DA-2015 p. 553	medium	third pass 2026-12-19
+263	conventional	conventional (up) milling direction	da	modløbsfræsning	HEIDENHAIN-TNC7-CYC-DA p. 249	high	first pass 2026-12-19; word read in 5 documents
+300	deburr	removing burrs and sharp edges	da	afgratning	HEIDENHAIN-TNC640-CYC-DA p. 323	high	first pass 2026-12-19; word read in 3 documents

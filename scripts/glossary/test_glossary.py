@@ -1,12 +1,16 @@
 # Provenance: checks the shape of the shop-term glossary files in data/glossary (CamCraftLabs#593); our own code.
 import os
 import re
+import sys
 import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import termbase  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'data', 'glossary')
 LANGS = 'de fr es ro sv da no nl hi ja zh-CN tr ar it pt pl cs ru uk ko fi hu bg'.split()
 # book-only languages: no IATE or TERMIUM coverage, so no <lang>.tsv; book and Wikidata rows only
-BOOK_LANGS = LANGS + ['he', 'id', 'th']
+BOOK_LANGS = LANGS + ['el', 'fa', 'he', 'id', 'th', 'vi']
 WIKIDATA_FILE = re.compile(r'^([a-zA-Z]+(?:-CN)?)-wikidata\.tsv$')
 WIKIDATA_SOURCE = re.compile(r'^wikidata Q\d+$')
 CONF = {'high', 'medium', 'low', 'needs book source', 'no source found', 'keep-english'}
@@ -163,6 +167,28 @@ class GlossaryFiles(unittest.TestCase):
                 self.assertTrue(m, name + ' ' + c['source'])
                 self.assertIn(m.group(1), ids, name)
                 self.assertIn(c['confidence'], {'high', 'medium', 'low'}, name + ' ' + c['term'])
+
+    def test_rejected_senses_never_reach_a_translator(self):
+        """A word rejected for a sense is cited, and is not offered for that sense by lookup or export."""
+        rank = {t['term']: t['rank'] for t in rows('terms.tsv')[1]}
+        ids = {s['id'] for s in rows('book-sources.tsv')[1]}
+        _, cells = rows('rejected-senses.tsv')
+        self.assertTrue(cells)
+        third = {}
+        for c in cells:
+            name = c['language'] + ' ' + c['sense_wanted'] + ' ' + c['rejected_word']
+            self.assertIn(c['language'], BOOK_LANGS, name)
+            self.assertEqual(c['rank'], rank[c['term']], name)
+            m = BOOK_SOURCE.match(c['source'])
+            self.assertTrue(m and m.group(1) in ids, name)
+            self.assertTrue(c['rejected_word'] and c['actual_sense'], name)
+            if c['language'] not in third:
+                third[c['language']] = [r for r in termbase.language_rows(ROOT, c['language'])
+                                        if 'pass 2026-12-19' in r['note']]
+            sense = '' if c['sense_wanted'] in (c['term'], 'peck drilling') else 'sense: ' + c['sense_wanted']
+            for r in third[c['language']]:
+                self.assertFalse(r['term'] == c['term'] and sense in r['note']
+                                 and r['native_term'].lower() == c['rejected_word'].lower(), name)
 
     def test_wikidata_files_cite_an_item_and_stay_low(self):
         _, terms = rows('terms.tsv')
