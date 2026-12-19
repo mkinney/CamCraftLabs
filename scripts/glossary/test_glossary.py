@@ -5,6 +5,10 @@ import unittest
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'data', 'glossary')
 LANGS = 'de fr es ro sv da no nl hi ja zh-CN tr ar it pt pl cs ru uk ko fi hu bg'.split()
+# book-only languages: no IATE or TERMIUM coverage, so no <lang>.tsv; book and Wikidata rows only
+BOOK_LANGS = LANGS + ['he', 'id', 'th']
+WIKIDATA_FILE = re.compile(r'^([a-zA-Z]+(?:-CN)?)-wikidata\.tsv$')
+WIKIDATA_SOURCE = re.compile(r'^wikidata Q\d+$')
 CONF = {'high', 'medium', 'low', 'needs book source', 'no source found', 'keep-english'}
 REVIEW_SOURCE = re.compile(r'^native review \d{4}-\d{2}-\d{2}$')
 SOURCE = re.compile(r'^(IATE \d+|TERMIUM [A-Z]{1,2}-\d+)$')
@@ -149,7 +153,7 @@ class GlossaryFiles(unittest.TestCase):
         self.assertTrue(names)
         for name in names:
             lg = BOOK_FILE.match(name).group(1)
-            self.assertIn(lg, LANGS, name)
+            self.assertIn(lg, BOOK_LANGS, name)
             _, cells = rows(name)
             self.assertEqual([int(c['rank']) for c in cells], sorted(int(c['rank']) for c in cells), name)
             for c in cells:
@@ -159,6 +163,23 @@ class GlossaryFiles(unittest.TestCase):
                 self.assertTrue(m, name + ' ' + c['source'])
                 self.assertIn(m.group(1), ids, name)
                 self.assertIn(c['confidence'], {'high', 'medium', 'low'}, name + ' ' + c['term'])
+
+    def test_wikidata_files_cite_an_item_and_stay_low(self):
+        _, terms = rows('terms.tsv')
+        rank = {t['term']: t['rank'] for t in terms}
+        names = [n for n in os.listdir(ROOT) if WIKIDATA_FILE.match(n)]
+        self.assertTrue(names)
+        for name in names:
+            lg = WIKIDATA_FILE.match(name).group(1)
+            self.assertIn(lg, BOOK_LANGS, name)
+            _, cells = rows(name)
+            self.assertEqual([int(c['rank']) for c in cells], sorted(int(c['rank']) for c in cells), name)
+            for c in cells:
+                self.assertEqual((c['language'], c['rank']), (lg, rank[c['term']]), name)
+                self.assertTrue(c['native_term'] and len(c['native_term']) <= 60, name + ': a label, not a text')
+                self.assertRegex(c['source'], WIKIDATA_SOURCE, name)
+                self.assertEqual(c['confidence'], 'low', name + ' ' + c['term'])
+                self.assertTrue(c['note'], name + ': the note names the item sense')
 
     def test_reviewed_entries_name_a_term_of_the_list(self):
         terms = set()

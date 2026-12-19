@@ -14,9 +14,9 @@ from camcraft_terms import tsv  # noqa: E402
 GLOSSARY = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'data', 'glossary')
 COLUMNS = ['rank', 'term', 'meaning', 'language', 'native_term', 'source', 'confidence', 'origin', 'note']
 # file name -> (language, kind); the kind of a plain <lang>.tsv is None
-LANG_FILE = re.compile(r'^([a-z]{2}(?:-CN)?)(?:-(review|books|books-2|camcraft|solidcraft))?\.tsv$')
+LANG_FILE = re.compile(r'^([a-z]{2}(?:-CN)?)(?:-(review|books|books-2|camcraft|solidcraft|wikidata))?\.tsv$')
 ORIGIN = {None: 'termbase', 'books-2': 'books'}
-ORIGINS = ['native-review', 'books', 'termbase', 'camcraft', 'solidcraft']
+ORIGINS = ['native-review', 'books', 'termbase', 'camcraft', 'solidcraft', 'wikidata']
 CONFIDENCE = ['high', 'medium', 'low']
 HEADER = [
     '# provenance: shop-term glossary (CamCraftLabs#593), joined from data/glossary by scripts/glossary/termbase.py.',
@@ -24,6 +24,7 @@ HEADER = [
     '# Terminology from IATE, © European Union, https://iate.europa.eu (Download IATE, European Union, 2019).',
     '# Contains information licensed under the Open Government Licence – Canada (TERMIUM Plus).',
     '# UI terms from SolidCraft, © SolidCraft contributors, MIT OR Apache-2.0. Book ids: data/glossary/book-sources.tsv.',
+    '# Labels from Wikidata (CC0), cited by item id (wikidata Q...); always low confidence.',
     '# Check the attribution wording (data/glossary/README.md) before this file is published elsewhere.',
 ]
 

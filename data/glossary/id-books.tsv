@@ -1,0 +1,45 @@
+# provenance: shop-term glossary (CamCraftLabs#593), book pass for id: native terms read in technical dictionaries, native shop books, machine manuals and the EU Machinery Regulation (ids in book-sources.tsv) for the shop sense; one native term and a page per row, no book text copied.
+rank	term	meaning	language	native_term	source	confidence	note
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	id	setting benda kerja	ID-BRAWIJAYA-2019 PDF p. 31	medium	first pass 2026-12-19
+4	stock	the raw block, bar or plate that the part is cut from	id	benda kerja	ID-BRAWIJAYA-2019 PDF p. 50	medium	first pass 2026-12-19
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	id	kompensasi panjang	ID-MULYADI-2017 p. 64	medium	sense: tool length offset; first pass 2026-12-19
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	id	gambar kerja	ID-MULYADI-2017 p. 25	medium	first pass 2026-12-19
+16	feed	the speed at which the tool moves through the material while cutting	id	kecepatan pemakanan	ID-MULYADI-2017 p. 83	medium	first pass 2026-12-19
+16	feed	the speed at which the tool moves through the material while cutting	id	asutan	ID-BRAWIJAYA-2019 PDF p. 20	medium	first pass 2026-12-19
+31	pitch	distance between neighbouring thread crests or teeth	id	pitch	ID-BRAWIJAYA-2019 PDF p. 24	medium	first pass 2026-12-19
+37	work offset	stored zero point of the work on the machine (G54 and others)	id	titik nol	ID-MULYADI-2017 p. 24	medium	first pass 2026-12-19
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	id	lubang	ID-MULYADI-2017 p. 54	medium	first pass 2026-12-19
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	id	boring	ID-MULYADI-2017 p. 65	medium	first pass 2026-12-19
+44	pocket	closed recess cut down into a face; also the operation that clears it	id	pocket	ID-MULYADI-2017 p. 160	medium	first pass 2026-12-19
+44	pocket	closed recess cut down into a face; also the operation that clears it	id	kantong	ID-BRAWIJAYA-2019 PDF p. 16	medium	first pass 2026-12-19
+48	rapid	fastest non-cutting move (G0)	id	gerakan cepat	ID-MULYADI-2017 p. 36	high	second pass 2026-12-19; G00; also ID-BRAWIJAYA-2019 PDF p. 6; gerak cepat in ID-MULYADI-2017 p. 61
+51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	id	boss	ID-IMDIA-MOLD p. 43	medium	second pass 2026-12-19; the book keeps the English term (rib and boss of a moulded part)
+65	facing	cutting a flat surface across the end or top of the work	id	facing	ID-BRAWIJAYA-2019 PDF p. 50	medium	first pass 2026-12-19
+68	datum	reference feature or point that dimensions are measured from	id	datum	ID-MULYADI-2017 p. 28	low	second pass 2026-12-19; sense: work zero (G54), not a drawing datum
+71	lead-in	approach move that brings the tool onto the cut smoothly	id	lead in	ID-MULYADI-2017 p. 157	medium	second pass 2026-12-19; the book keeps the English term (lead in and lead out)
+74	finishing	final cutting to size with a light cut	id	finishing	ID-MULYADI-2017 p. 46	medium	first pass 2026-12-19
+80	stepover	sideways distance between neighbouring passes	id	step over	ID-MULYADI-2017 p. 83	medium	second pass 2026-12-19; the book keeps the English term (ae = step over)
+89	axis	straight reference line, or a machine axis	id	sumbu	ID-BRAWIJAYA-2019 PDF p. 36	medium	first pass 2026-12-19
+96	lead-out	exit move that takes the tool off the cut smoothly	id	lead out	ID-MULYADI-2017 p. 157	medium	second pass 2026-12-19; the book keeps the English term (lead in and lead out)
+99	surface	zero-thickness face geometry	id	permukaan	ID-BRAWIJAYA-2019 PDF p. 36	medium	first pass 2026-12-19
+100	dwell	pause of the tool at a position (G4)	id	waktu tunda	ID-MULYADI-2017 p. 57	medium	second pass 2026-12-19; dwell at the hole bottom (G82)
+103	stepdown	depth cut in one pass (axial depth per layer)	id	kedalaman potong	ID-MULYADI-2017 p. 83	medium	first pass 2026-12-19
+103	stepdown	depth cut in one pass (axial depth per layer)	id	kedalaman pemakanan	ID-BRAWIJAYA-2019 PDF p. 22	medium	first pass 2026-12-19
+116	component	one part or subassembly placed in an assembly	id	komponen	ID-MULYADI-2017 p. 106	medium	first pass 2026-12-19
+125	roughing	fast bulk removal of material, leaving some for finishing	id	roughing	ID-MULYADI-2017 p. 46	medium	first pass 2026-12-19
+140	thread	helical ridge of a screw or the cut that makes it	id	ulir	ID-BRAWIJAYA-2019 PDF p. 24	medium	first pass 2026-12-19
+145	hatch	pattern of lines filling a cut area	id	arsir	ID-IMDIA-MOLD p. 128	medium	second pass 2026-12-19; also: pengarsiran (hatching) p. 129
+152	contour	operation that follows a profile wall with the tool side	id	kontur	ID-MULYADI-2017 p. 114	medium	first pass 2026-12-19
+158	chamfer	small angled cut that replaces a sharp edge	id	chamfer	ID-MULYADI-2017 p. 99	medium	first pass 2026-12-19
+183	climb milling	milling where the cutter rotation and the feed go the same way (down milling)	id	climb milling	ID-MULYADI-2017 p. 155	medium	first pass 2026-12-19
+192	tolerance	allowed deviation of the computed path or of a dimension	id	toleransi	ID-MULYADI-2017 p. 171	medium	first pass 2026-12-19
+196	teeth	cutting edges of a tool, or the teeth of a gear	id	gigi	ID-MULYADI-2017 p. 79	medium	second pass 2026-12-19; teeth of a milling cutter
+198	shaft	rotating cylindrical machine element	id	poros	ID-MULYADI-2017 p. 31	low	first pass 2026-12-19
+205	groove	narrow recess cut around or into a part	id	alur	ID-MULYADI-2017 p. 25	medium	first pass 2026-12-19
+217	peck	drilling in steps, backing out to clear chips	id	peck drilling	ID-MULYADI-2017 p. 65	medium	first pass 2026-12-19
+223	stock to leave	material deliberately left on for a later finishing pass	id	allowance	ID-MULYADI-2017 p. 46	medium	first pass 2026-12-19
+231	coolant	cutting fluid or air that cools and clears chips	id	cairan pendingin	ID-MULYADI-2017 p. 25	medium	first pass 2026-12-19
+242	pipe	tubular routed body	id	pipa	ID-MULYADI-2017 p. 194	medium	second pass 2026-12-19; general sense (pipe joining jig)
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	id	counterbore	ID-MULYADI-2017 p. 57	medium	second pass 2026-12-19; the book keeps the English term (G82)
+250	spindle speed	rotation speed of the spindle, in revolutions per minute	id	putaran spindel	ID-MULYADI-2017 p. 25	medium	first pass 2026-12-19
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	id	countersink	ID-MULYADI-2017 p. 99	medium	second pass 2026-12-19; the book keeps the English term
