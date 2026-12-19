@@ -1,0 +1,101 @@
+# provenance: CamCraftLabs#662 piece 5, fr: our own translations of CamCraft UI strings around the glossary terms (data/glossary); draft, needs a native check.
+key	translation
+unknown DXF fixture kind '{other}' (expected \"spun\" or \"extruded\")	type de montage DXF '{other}' inconnu (attendu \"spun\" ou \"extruded\")
+unknown coolant '{s}' - one of {}	huile de coupe '{s}' inconnue - parmi {}
+unknown operation kind '{name}' - see list_operation_types	type d'opération '{name}' inconnu - voir list_operation_types
+unknown threading output {other:?}	sortie de filetage {other:?} inconnue
+unknown workpiece material '{w}' (one of {})	matière de la pièce à usiner '{w}' inconnue (parmi {})
+unknown workpiece material {w:?}	matière de la pièce à usiner {w:?} inconnue
+view settings ignored ({}): format '{}' is not {FORMAT} - starting with the defaults	paramètres de vue ignorés ({}) : le format '{}' n'est pas {FORMAT} - démarrage avec les valeurs par défaut
+view settings ignored ({}): not a view file ({e}) - starting with the defaults	paramètres de vue ignorés ({}) : pas un fichier de vue ({e}) - démarrage avec les valeurs par défaut
+view settings not read ({}): {e} - starting with the defaults	paramètres de vue non lus ({}) : {e} - démarrage avec les valeurs par défaut
+view settings not serialised: {e}	paramètres de vue non sérialisés : {e}
+weld tolerance must be a finite, non-negative length (got {weld_tol})	SKIP: weld means welding of mesh vertices here, the given word is metal welding
+wire EDM: 4-axis - {} sync pair(s) are stored and not read: the pairing is by arc length	électro-érosion à fil 4 axes : {} paire(s) de synchro enregistrée(s) et non lue(s) : l'appariement se fait par longueur d'arc
+{CARRIED_STOCK_NOTE} the operation's top Z{top:.3} is below the material over its region (Z{m:.3}) - the first descent starts over that material and feeds down; the first level engages {:.3} mm	{CARRIED_STOCK_NOTE} le Z haut de l'opération Z{top:.3} est sous la matière sur sa région (Z{m:.3}) - la première descente démarre au-dessus de cette matière et descend en avance ; le premier niveau engage {:.3} mm
+{LABEL} was handed another operation's parameters	{LABEL} a reçu les paramètres d'une autre opération
+{comp_name} compensation does not ride open runs - pick closed rings, or choose In computer	la compensation {comp_name} ne suit pas les parcours ouverts - choisir des anneaux fermés, ou Dans l'ordinateur
+{feed:.0} mm/min is over the machine's feed ceiling {ceil:.0}	{feed:.0} mm/min dépasse le plafond d'avance de la machine {ceil:.0}
+{hole} - the model would import with walls missing; re-export the model, or import an STL	{hole} - le modèle serait importé avec des parois manquantes ; réexporter le modèle, ou importer un STL
+{kind}: a slot width of {width} mm cannot be fitted to its selection	{kind} : une largeur de rainure de {width} mm ne peut pas être ajustée à sa sélection
+{kind}: endpoint {name} ({:.3}, {:.3}) lies outside the selected region - the slot would cut past the selection into the model; move the endpoints inside the selection or change the selection	{kind} : l'extrémité {name} ({:.3}, {:.3}) est hors de la région sélectionnée - la rainure couperait au-delà de la sélection dans le modèle ; placer les extrémités dans la sélection ou changer la sélection
+{kind}: the selection resolves to no region, so nothing confines the slot	{kind} : la sélection ne se résout en aucune région, donc rien ne borne la rainure
+{label}: needs review before posting ({}) - inspect the operation and mark it reviewed	{label} : à revoir avant le post-traitement ({}) - inspecter l'opération et la marquer comme revue
+{label}: origin must be finite	{label} : le point origine doit être fini
+{list}: not a coolant list	{list} : pas une liste d'huiles de coupe
+{names} did not turn with the fixture '{fixture}' - locate them on it again	{names} n'ont pas tourné avec le montage '{fixture}' - les positionner à nouveau dessus
+{name} - {e} [a partial path of {} move(s){} was built before the refusal; it is not kept]	{name} - {e} [une trajectoire partielle de {} déplacement(s){} a été construite avant le refus ; elle n'est pas conservée]
+{name} lost its operation	{name} a perdu son opération
+{name}: a waterjet machine admits only waterjet operations	{name} : une machine à jet d'eau n'admet que des opérations de jet d'eau
+{name}: drill {} carries no sane point cone (tip angle {})	{name} : le foret {} n'a pas de cône de pointe valable (angle de pointe {})
+{name}: left-hand tap {} is not supported by posting	{name} : le taraud à gauche {} n'est pas pris en charge par le post-traitement
+{name}: lost its operation	{name} : a perdu son opération
+{name}: lost its toolpath	{name} : a perdu sa trajectoire de l'outil
+{name}: model '{model}' was imported at reduced fidelity ({said}) and this kind of operation cannot be verified against it; re-import with a larger STEP facet budget, or export the file again with a tighter tolerance	{name} : le modèle '{model}' a été importé à fidélité réduite ({said}) et ce type d'opération ne peut pas être vérifié avec lui ; réimporter avec un budget de facettes STEP plus grand, ou exporter à nouveau le fichier avec une tolérance plus serrée
+{name}: move {i} feeds {feed:.0} mm/min, {} tops out at {ceil:.0}	{name} : le déplacement {i} a une avance de {feed:.0} mm/min, {} plafonne à {ceil:.0}
+{name}: no toolpath yet - generate it first	{name} : pas encore de trajectoire de l'outil - la générer d'abord
+{name}: spindle power estimated {:.2} kW ({:.1} cm3/min of {} at kc {:.0} N/mm2), above the machine's {limit:.2} kW	{name} : puissance de broche estimée {:.2} kW ({:.1} cm3/min de {} à kc {:.0} N/mm2), au-dessus des {limit:.2} kW de la machine
+{name}: the insert carries no sane nose radius ({radius}) - not simulated	{name} : la plaquette de coupe n'a pas de rayon de bec valable ({radius}) - non simulée
+{name}: the plasma laws cannot judge the path - {why}	{name} : les règles plasma ne peuvent pas juger la trajectoire - {why}
+{name}: the plasma laws have no toolpath to judge - generate it first	{name} : les règles plasma n'ont aucune trajectoire de l'outil à juger - la générer d'abord
+{name}: the workpiece's top does not resolve	{name} : le haut de la pièce à usiner ne se résout pas
+{owner}'s machine {} was saved before rotaries stated whether they turn the work: rotary {} is not judged by the index-swing check - reload the machine so it is	La machine {} de {owner} a été enregistrée avant que les tables rotatives indiquent si elles font tourner la pièce : la table rotative {} n'est pas jugée par le contrôle de pivotement d'indexage - recharger la machine pour qu'elle le soit
+{what} slide {:.3} mm is past its slot travel {:.3} mm	la glissière {what} de {:.3} mm dépasse sa course de rainure de {:.3} mm
+{what} slot travel and slide must not be negative	la course de rainure et la glissière de {what} ne doivent pas être négatives
+{} has no usable plane - re-pick it	{} n'a pas de plan utilisable - le choisir à nouveau
+{} holder{s} in the file not imported	{} porte-outil{s} du fichier non importé(s)
+{} is a DXF sketch pick, which carries no 3D surface to probe	SKIP: \"probe\" is used as a verb (to probe), the given word is a noun
+{}. {checks}. Re-import with a larger STEP facet budget, or export the file again with a tighter tolerance, to clear this.	{}. {checks}. Réimporter avec un budget de facettes STEP plus grand, ou exporter à nouveau le fichier avec une tolérance plus serrée, pour lever cela.
+{}: no spindle; spindle rpm and power are not judged	{} : pas de broche ; rpm et puissance de broche non jugés
+Approach plane	Plan d'approche
+Bottom of plate	Dessous de la plaque
+Bottom of workpiece	Dessous de la pièce à usiner
+Cut Z	Z de coupe
+Facing Plane Z	Z du plan de dressage
+Parting Plane Z	Z du plan de tronçonnage
+R plane (feed starts here)	Plan R (l'avance commence ici)
+Top Z (first cut level)	Z haut (premier niveau de coupe)
+Top of plate	Dessus de la plaque
+Top of workpiece	Dessus de la pièce à usiner
+As the kind cuts	Selon la coupe du type
+One file per operation	Un fichier par opération
+Previous operations	Opérations précédentes
+convert an ISO 13399 aligned STEP holder into a conservative editable half-profile	convertir un porte-outil STEP aligné ISO 13399 en demi-profil modifiable prudent
++X wall	Paroi +X
++Y wall	Paroi +Y
+After: program stop (M0)	Après : arrêt de programme (M0)
+Ball nose	Fraise à bout hémisphérique
+Boss centre	Centre du bossage
+Clear origin	Effacer le point origine
+Dovetail cutter	Fraise à queue d'aronde
+Electrode tip (down from approach)	Pointe de l'électrode (en descendant depuis l'approche)
+Finish (to size)	Finition (à la cote)
+Grooving blade	Lame de rainurage
+In control (G41/G42)	Dans la commande (G41/G42)
+Isometric view\nLook at the model from an isometric angle.	Vue isométrique\nVoir le modèle sous un angle isométrique.
+Only where the surface twists	Seulement là où la surface se vrille
+Pan\nDrag to move the view sideways.	Panoramique\nGlisser pour déplacer la vue latéralement.
+Pick origin	Choisir le point origine
+Plasma torch	Torche plasma
+Rough (undersized)	Ébauche (sous-dimension)
+Single electrode	Électrode unique
+Sinker electrode	Électrode d'enfonçage
+Threading insert	Plaquette de filetage
+Toolpaths\nShow or hide all cached toolpaths.	Trajectoires de l'outil\nAfficher ou masquer toutes les trajectoires de l'outil en cache.
+Touch probe	Palpeur de contact
+Turning insert	Plaquette de tournage
+Wear (G41/G42)	Usure (G41/G42)
+World axes\nShow or hide the world origin axes.	Axes globaux\nAfficher ou masquer les axes du point origine global.
+a sketch layer	un calque de croquis
+cancels the control's wire compensation	annule la compensation du fil de la commande
+disposes of the wire tip (AWT)	se débarrasse de l'extrémité du fil (AWT)
+dovetail cutter	fraise à queue d'aronde
+On plate {} at {}	Sur la plaque {} en {}
+Collision: {}	Collision : {}
+Sketch '{}' layers:	Calques du croquis '{}' :
+      wall: {}	      paroi : {}
+cutter Ø {} {}, flutes {} {}, overall {} {}	fraise Ø {} {}, goujures {} {}, longueur totale {} {}
+Feed ({})	Avance ({})
+operation {name} created	opération {name} créée
+operation {name} retyped	type de l'opération {name} modifié
+operation {name} moved	opération {name} déplacée

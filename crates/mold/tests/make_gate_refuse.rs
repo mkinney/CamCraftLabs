@@ -10,7 +10,7 @@ use mold::make_gate::{GateIn, GateKind, layout};
 use mold::rules::rules;
 
 #[test]
-fn several_cavities_take_the_edge_gate_only() {
+fn several_cavities_refuse_a_fan_tab_or_tunnel_gate() {
     for n in [2, 4] {
         for kind in [GateKind::Fan, GateKind::Tab, GateKind::Tunnel] {
             let mut s = settings("clean", "tormach", "pp", false);
@@ -18,7 +18,7 @@ fn several_cavities_take_the_edge_gate_only() {
             s.gate = kind;
             let e = make("clean.brep.json", &part("clean"), &s).expect_err("refused");
             assert!(
-                e.contains(&format!("--cavities {n} takes the edge gate only"))
+                e.contains(&format!("--cavities {n} takes the edge or the pin gate"))
                     && e.contains(&format!("--gate {}", kind.name())),
                 "{n} {kind:?}: {e}"
             );
