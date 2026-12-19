@@ -61,19 +61,27 @@ pub struct Check {
     pub hinges: Vec<hinge::Facts>,
 }
 
+/// Hinge (CamCraftLabs#626) and thread (CamCraftLabs#644) marks are checked for injection
+/// molding only: another process refuses them rather than drop them unchecked.
+fn refuse_injection_marks(s: &Settings, part: &str) -> Result<(), String> {
+    if !s.hinges.is_empty() {
+        return Err(format!(
+            "hinge marks are for injection molding; {part} has no living hinge"
+        ));
+    }
+    if !s.threads.is_empty() {
+        return Err("threads: MOLD-THREAD checks injection molding only".into());
+    }
+    Ok(())
+}
+
 pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     if crate::cast::is_casting(&s.process) {
-        if !s.hinges.is_empty() {
-            return Err(
-                "hinge marks are for injection molding; a casting has no living hinge".into(),
-            );
-        }
-        if !s.threads.is_empty() {
-            return Err("threads: MOLD-THREAD checks injection molding only".into());
-        }
+        refuse_injection_marks(s, "a casting")?;
         return crate::cast::check(file, brep, s);
     }
     if crate::rotational::is_rotational(&s.process) {
+        refuse_injection_marks(s, "a rotational part")?;
         return crate::rotational::check(file, brep, s);
     }
     if s.process != "injection" {

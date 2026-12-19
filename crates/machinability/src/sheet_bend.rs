@@ -6,7 +6,7 @@
 
 use crate::brep::{Brep, Edge, Face, edge_dir};
 use crate::corners::is_concave;
-use crate::geom::{V, cross, dot, len, scale, sub, unit};
+use crate::geom::{Mesh, V, cross, dot, len, scale, sub, unit};
 use crate::machines::short;
 use crate::material::{BendK, Material};
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
@@ -109,6 +109,19 @@ pub fn not_checked(m: &Material, t: f64) -> Option<String> {
         )
     };
     Some(format!(" The bend radius is not checked: {why}."))
+}
+
+/// The findings of a bent sheet part: the sheet finding (with a note when the bend radius has no
+/// limit for this material, CamCraftLabs#642), MACH-SHEET-BEND and MACH-SHEET-HOLE.
+pub fn sheet_hits(rules: &Rules, brep: &Brep, mesh: &Mesh, sh: &Sheet, m: &Material) -> Vec<Hit> {
+    let mut h = crate::sheet::sheet_hit(rules, brep, sh);
+    if let Some(note) = not_checked(m, sh.thickness) {
+        h.finding.why.text.push_str(&note);
+    }
+    let mut hits = vec![h];
+    hits.extend(check(rules, brep, sh, m));
+    hits.extend(crate::sheet_holes::check(rules, brep, mesh, sh));
+    hits
 }
 
 /// MACH-SHEET-BEND: each bend whose inside radius is under k x the thickness; a bend with no

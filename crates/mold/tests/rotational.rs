@@ -125,6 +125,31 @@ fn every_finding_of_the_check_is_a_rule_of_the_process() {
 }
 
 #[test]
+fn a_hinge_mark_is_refused_for_rotational_molding() {
+    let b = hollow_box(8.0, 20.0, 10.0);
+    let s = Settings {
+        hinges: vec![vec![0]],
+        ..settings()
+    };
+    let e = mold::check("box", &b, &s).expect_err("a hinge mark is refused");
+    assert!(e.contains("hinge marks are for injection molding"), "{e}");
+}
+
+#[test]
+fn a_thread_mark_is_refused_for_rotational_molding() {
+    let b = hollow_box(8.0, 20.0, 10.0);
+    let s = Settings {
+        threads: mold::thread::parse_threads("F0:1.5").expect("thread"),
+        ..settings()
+    };
+    let e = mold::check("box", &b, &s).expect_err("a thread mark is refused");
+    assert!(
+        e.contains("MOLD-THREAD checks injection molding only"),
+        "{e}"
+    );
+}
+
+#[test]
 fn a_solid_boss_is_refused_for_rotational_molding() {
     let b = machinability::reader::load(&common::data("parts/boss.brep.json")).expect("boss part");
     let c = mold::check("boss", &b, &settings()).expect("check");
