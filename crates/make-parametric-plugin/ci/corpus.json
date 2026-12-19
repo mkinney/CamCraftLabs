@@ -1,0 +1,17 @@
+{
+  "note": "CamCraftLabs#742: the designs of SolidCraft's own repository that Make Parametric is run against (ci/corpus_check.py). CI checks the repository out at `commit` and only reads it; none of its files is copied here. To move to a newer SolidCraft, change `commit`.",
+  "repository": "tangency-labs/solidcraft",
+  "commit": "f04d12018cb3fda02edeb7afb546b40ea0396e3f",
+  "designs": [
+    "apps/solidcraft-cli/tests/corpus/*.solidcraft",
+    "assets/render/selene/models/*.solidcraft",
+    "assets/render/selene/source/*.solidcraft",
+    "docs/screenshots/7452/*.solidcraft",
+    "tests/kernel-cases/assemblies/*/plate.solidcraft",
+    "examples/acceptance/*.json",
+    "examples/regressions/*.json"
+  ],
+  "expected_count": 66,
+  "seconds_per_run": 600,
+  "seconds_per_design": 2400
+}

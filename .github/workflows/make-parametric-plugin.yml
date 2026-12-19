@@ -79,3 +79,63 @@ jobs:
           path: |
             target/make-parametric-plugin/make-parametric
             target/make-parametric-plugin/out
+  # SolidCraft's own example designs (ci/corpus.json): read from a checkout of its repository at a
+  # pinned commit. Only the results are kept, as an artifact; none of its files is.
+  corpus:
+    needs: plugin
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      CI_DIR: crates/make-parametric-plugin/ci
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Read the pinned SolidCraft commit
+        id: pin
+        run: |
+          echo "repository=$(jq -r .repository "$CI_DIR/corpus.json")" >> "$GITHUB_OUTPUT"
+          echo "commit=$(jq -r .commit "$CI_DIR/corpus.json")" >> "$GITHUB_OUTPUT"
+      - name: Check out SolidCraft's designs (read only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ steps.pin.outputs.repository }}
+          ref: ${{ steps.pin.outputs.commit }}
+          path: solidcraft
+          persist-credentials: false
+          sparse-checkout: |
+            apps/solidcraft-cli/tests/corpus
+            assets/render/selene
+            docs/screenshots/7452
+            examples
+            tests/kernel-cases/assemblies
+      - name: Install SolidCraft headless (checked by digest)
+        run: sh "$CI_DIR/install-tools.sh" "$RUNNER_TEMP/tools"
+      - name: The plugin package of this run
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: make-parametric-plugin
+          path: package
+      - name: Run the plugin on every design (apply, change each parameter, set it back)
+        run: >-
+          python3 -I "$CI_DIR/corpus_check.py" --config "$CI_DIR/corpus.json"
+          --solidcraft-repo solidcraft --package package/make-parametric
+          --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/corpus" --out corpus-report
+      - name: The checkout is unchanged
+        if: always()
+        run: test -z "$(git -C solidcraft status --porcelain)"
+      - name: List the Workshop's shared designs (public index, no login, no design downloaded)
+        if: always()
+        continue-on-error: true
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/workshop-index.json" https://workshop.solidcraft.io/api/index.json
+          python3 -I "$CI_DIR/workshop_models.py" --index "$RUNNER_TEMP/workshop-index.json" --out corpus-report/workshop.json
+      - name: Show the table
+        if: always()
+        run: if [ -f corpus-report/corpus.md ]; then cat corpus-report/corpus.md | tee -a "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: make-parametric-corpus
+          path: corpus-report
