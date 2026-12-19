@@ -1,9 +1,10 @@
 // Headless-browser smoke test of the built page (CamCraftLabs#663). Serves the build folder, opens
 // the page in Google Chrome or Chromium and checks what a person would: the seeded program shows its
 // four findings with document and page, what was not checked is named, typed limits are used, a limit
-// that is not clear stops the check, an edit takes the old result away, a dropped file is checked,
-// and the console stays clean (no errors, no CSP violations). Original code; the browser part and the
-// server are the test files of the machinability and nc-lint pages. No npm packages: Node 22+.
+// that is not clear stops the check, an edit takes the old result away, a dropped file is checked, a
+// file chosen again under the same name is read again, and the console stays clean (no errors, no CSP
+// violations). Original code; the browser part and the server are the test files of the machinability
+// and nc-lint pages. No npm packages: Node 22+.
 // Usage: node crates/postcheck-web/web/smoke.mjs <build-dir> [--chrome <path>]
 
 import assert from "node:assert/strict";
@@ -38,6 +39,16 @@ const dropFile = (name, text) => `(() => {
   const dt = new DataTransfer();
   dt.items.add(new File([${JSON.stringify(text)}], ${JSON.stringify(name)}));
   document.getElementById("drop").dispatchEvent(new DragEvent("drop", { dataTransfer: dt, bubbles: true, cancelable: true }));
+})()`;
+// Chooses a file as the file dialog does. Returns whether the input is empty after it: a browser
+// fires no "change" for the path that the input still holds, so a new post to it would not be read.
+const chooseFile = (name, text) => `(() => {
+  const dt = new DataTransfer();
+  dt.items.add(new File([${JSON.stringify(text)}], ${JSON.stringify(name)}));
+  const input = document.getElementById("file");
+  input.files = dt.files;
+  input.dispatchEvent(new Event("change", { bubbles: true }));
+  return input.files.length === 0;
 })()`;
 
 async function steps(evaluate, shown) {
@@ -80,6 +91,20 @@ async function steps(evaluate, shown) {
   s = await shown((x) => x.coverage, "a dropped file");
   assert.match(s.status, /^No findings for FANUC .*not a guarantee.* could not be checked: see below\.$/);
   assert.match(s.gaps.join("\n"), /lines? 8/);
+
+  assert.ok(await evaluate(chooseFile("part.nc", clean)), "the input is empty after a file is chosen");
+  await shown((x) => x.status.startsWith("No findings for FANUC"), "a chosen file");
+  // S9000 on line 5 is over the 2000 rpm typed above.
+  assert.ok(await evaluate(chooseFile("part.nc", clean.replace("S1000", "S9000"))), "and after the next one");
+  s = await shown((x) => x.lines.length === 1, "the same file name with a new program");
+  assert.deepEqual(s.lines, ["Line 5"]);
+
+  // With no example file to load, the page says so and the program stays.
+  await evaluate(`(() => { const real = window.fetch; window.fetch = async () => { window.fetch = real; return new Response("<html>", { status: 404 }); }; })()`);
+  await evaluate(click("example"));
+  s = await shown((x) => x.status.startsWith("The example did not load"), "a missing example");
+  assert.equal(s.status, "The example did not load: HTTP 404");
+  assert.match(await evaluate(`document.getElementById("program").value`), /S9000/);
 }
 
 async function main() {

@@ -176,7 +176,12 @@ $("check").addEventListener("click", run);
 $("control").addEventListener("change", again);
 $("limits").addEventListener("change", again);
 $("program").addEventListener("input", () => clear("The program changed. Press Check."));
-$("file").addEventListener("change", (e) => useFile(e.target.files[0]));
+$("file").addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  // Empty the input, so that choosing the same file again (posted anew) fires "change" and checks it.
+  e.target.value = "";
+  useFile(file);
+});
 const drop = $("drop");
 drop.addEventListener("dragover", (e) => {
   e.preventDefault();
@@ -189,7 +194,19 @@ drop.addEventListener("drop", (e) => {
   useFile(e.dataTransfer.files[0]);
 });
 $("example").addEventListener("click", async () => {
-  $("program").value = await (await fetch("example.nc")).text();
+  clear("Loading the example...");
+  const mine = turn;
+  let text;
+  try {
+    const answer = await fetch("example.nc");
+    if (!answer.ok) throw new Error(`HTTP ${answer.status}`);
+    text = await answer.text();
+  } catch (e) {
+    if (mine === turn) clear(`The example did not load: ${e.message}`);
+    return;
+  }
+  if (mine !== turn) return;
+  $("program").value = text;
   $("control").value = EXAMPLE_CONTROL;
   await run();
 });
