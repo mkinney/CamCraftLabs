@@ -79,7 +79,7 @@ fn the_repository_holds_only_the_release_files() {
         let mut list = Vec::new();
         files(&release_dir().join("repo"), "", &mut list);
         // The README's install screenshots (CamCraftLabs#319) may go public too;
-        // repo_files.py checks each one (test_readme.py).
+        // repo_files.py checks each one (test_screenshots.py).
         list.retain(|f| !(f.starts_with("docs/install/") && f.ends_with(".png")));
         list.sort();
         // The template holds no LICENSE (make-repo.sh copies ours) and no
