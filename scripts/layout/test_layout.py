@@ -137,6 +137,7 @@ class Split(Folder):
         head = "# D\n\n| Issue | Decision | File |\n|---|---|---|\n"
         self.write("docs/decisions/README.md", head + "| CamCraftLabs#7 | a \"b\" \\| c | [7-a.md](7-a.md) |\n")
         self.write("docs/decisions/7-a.md", "## T\n")
+        self.assertEqual(split.ROW.match("| CamCraftLabs#8 | no bar. [8-b.md](8-b.md) |").groups(), ("8", "no bar.", "8-b.md"))
         for p in split.PLUGINS:
             self.write(f"crates/{p}/CHANGELOG.md", "## [Unreleased]\n\n- One thing (CamCraftLabs#7).\n- Two.\n\n## [0.1.0]\n\n- Old.\n")
         self.write("docs/mold.md", "| Rule | Fires when | Limit (rules.json) |\n|---|---|---|\n| `MOLD-A` | see [x](y.md), [z](#z) | 1 |\n\nend\n")

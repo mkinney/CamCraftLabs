@@ -36,7 +36,8 @@ SEEDED = {
     "MACH-COOLANT": "coolant.rs",
     "MACH-SPINDLE-SPEED": "machine_specs.rs",
 }
-ROW = re.compile(r"^\| CamCraftLabs#(\d+) \| (.*) \| \[[^\]]*\]\(([^)]+)\)[^|]*\|$")
+# The bar before the link is optional: the row of #645 went to main without it.
+ROW = re.compile(r"^\| CamCraftLabs#(\d+) \| (.*?)(?: \|)? \[[^\]]*\]\(([^)]+)\)[^|]*\|$")
 DOC_TABLES = (
     ("docs/mold.md", "docs/mold-rules", "| Rule | Fires when | Limit (rules.json) |", ("Fires when", "Limit")),
     ("docs/machinability.md", "docs/machinability-rules", "| Rule id | Check | Severity |", ("Check", "Severity")),
