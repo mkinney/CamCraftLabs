@@ -13,6 +13,7 @@
 use crate::cast::{CastFacts, MAKE};
 use crate::cast_feed;
 use crate::cast_findings::{self, FeedCheck};
+use crate::cast_junction;
 use crate::cast_layout::{self, CastPlan, VENT_DEPTH_MM};
 use crate::check::Check;
 use crate::data::{crucibles, materials};
@@ -23,7 +24,7 @@ use crate::rules::rules;
 use crate::shape::Shape;
 use findings::Report;
 use machinability::brep::Brep;
-use machinability::geom::{V, add, scale, sub};
+use machinability::geom::{Mesh, V, add, scale, sub};
 
 /// The gravity mold for the part; `check` is its casting check.
 pub fn make(file: &str, brep: &Brep, s: &MakeSettings, check: Check) -> Result<Made, String> {
@@ -292,18 +293,7 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings, check: Check) -> Result<M
     }
     crate::make_checks::dowels_clear(&cuts, (clo, chi))?;
 
-    let feed_rules = [
-        "CAST-SPRUE",
-        "CAST-WELL",
-        "CAST-GATING",
-        "CAST-RUNNER-END",
-        "CAST-RISER",
-    ];
-    let feed_volume_mm3: f64 = cuts
-        .iter()
-        .filter(|c| feed_rules.contains(&c.rule.as_str()))
-        .map(|c| c.shape.volume() + c.start.as_ref().map_or(0.0, Shape::volume))
-        .sum();
+    let feed_volume_mm3 = cast_layout::feed_volume(&cuts);
     // The basin is full when the pour ends: it, the sprue, the casting and the open risers are
     // joined, and the risers stand up to the block's top, so the metal stands at one level in all.
     let melt_mm3 = part_mm3 + feed_volume_mm3 + basin_b * basin_b * basin_d;
@@ -333,6 +323,9 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings, check: Check) -> Result<M
             .into_iter()
             .map(|h| h.finding),
     );
+    let on_part = cast_layout::contacts(&risers, &gates, (origin, k));
+    let planted = cast_junction::contacts(&rules, &Mesh::from_brep(brep), &on_part)?;
+    all.extend(planted.into_iter().map(|h| h.finding));
     let crucible = cast_layout::crucible(s)?;
     let melt = cast_findings::melt(
         &rules,
@@ -375,6 +368,7 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings, check: Check) -> Result<M
         gate_place: None,
         gate_type: None,
         gate_sizes: None,
+        three_plate: None,
         pins: Vec::new(),
         dowel_mm,
         cuts,

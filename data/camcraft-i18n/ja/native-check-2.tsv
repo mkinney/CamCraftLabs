@@ -1,0 +1,284 @@
+# provenance: CamCraftLabs#662 piece 5, ja; CamCraft keys at 743f1c3ed3; terms from data/glossary: strings that need a native check
+key	proposed	terms	why
+'{}' was marked raw stock only without the fingerprint of '{source}' it was set on - read as unmarked; tick \"{}\" again if it is raw stock	'{}'は、設定時の'{source}'のフィンガープリントなしで素材のみと指定されていました。未指定として扱います。素材である場合は、もう一度\"{}\"にチェックを入れてください	stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]; stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]	composed; terms settled
+'{}' was marked raw stock only, but its source model '{source}' is not in the file - read as unmarked	'{}'は素材のみと指定されていましたが、元のモデル'{source}'がファイルにありません。未指定として扱います	stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]	composed; terms settled
+Boring needs a boring bar, '{}' is a {}	中ぐりには中ぐり棒が必要です。'{}'は{}です	boring=中ぐり [book-high TW-DEJ-2002 p. 26]; boring bar=中ぐり棒 [book-high TW-DEJ-2002 p. 26]	composed; terms settled
+C on {}, C off {}, spindle on {}, spindle off {}	C オン {}、C オフ {}、主軸オン {}、主軸オフ {}	spindle=主軸 [book-high TW-DEJ-2002 p. 131]; spindle=主軸 [book-high TW-DEJ-2002 p. 131]	composed; terms settled
+DXF profile '{entity_name}' has no stock to lie on - set up stock first	DXF輪郭'{entity_name}'には載せる素材がありません。先に素材を設定してください	profile=輪郭 [book-high TW-DEJ-2002 p. 77]; stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]; stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]	composed; terms settled
+DXF profile '{entity}' has no stock to lie on - set up stock first	DXF輪郭'{entity}'には載せる素材がありません。先に素材を設定してください	profile=輪郭 [book-high TW-DEJ-2002 p. 77]; stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]; stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]	composed; terms settled
+DXF profile '{name}' has no stock to lie on - set up stock first	DXF輪郭'{name}'には載せる素材がありません。先に素材を設定してください	profile=輪郭 [book-high TW-DEJ-2002 p. 77]; stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]; stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]	composed; terms settled
+DXF profile '{name}': {why}	DXF輪郭'{name}': {why}	profile=輪郭 [book-high TW-DEJ-2002 p. 77]	composed; terms settled
+DXF profile '{}' is missing	DXF輪郭'{}'がありません	profile=輪郭 [book-high TW-DEJ-2002 p. 77]	composed; terms settled
+DXF sketch contour: {closed_outer} outside, {closed_inside} inside, {open_count} open centerline	DXFスケッチ輪郭: 外側{closed_outer}、内側{closed_inside}、開いた中心線{open_count}	sketch=スケッチ [book-high TW-DEJ-2002 p. 43]; contour=輪郭 [book-high TW-DEJ-2002 p. 77]; centerline=中心線 [book-high TW-DEJ-2002 p. 93]	composed; terms settled
+Deburr needs a cone tool: '{}' has an included angle of {}, which rules no chamfer	ばり取りには円錐工具が必要です。'{}'の挟み角は{}で、面取りになりません	deburr=ばり取り [book-high TW-DEJ-2002 p. 1]; tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]; chamfer=面取り [book-high TW-DEJ-2002 p. 46]	composed; terms settled
+Form Turning needs a form gauge, '{}' is a {}	成形旋削には成形ゲージが必要です。'{}'は{}です	turning=旋削 [book-high TW-DEJ-2002 p. 129]; gauge=ゲージ [book-high TW-DEJ-2002 p. 35]	composed; terms settled
+Mod vise {}	モジュラー万力 {}	vise=万力 [book-high TW-DEJ-2002 p. 122]	composed; terms settled
+Mod vise {} {s}	モジュラー万力 {} {s}	vise=万力 [book-high TW-DEJ-2002 p. 122]	composed; terms settled
+TOOL LIST - {title}\n	工具リスト - {title}\n	tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]	composed; terms settled
+Work offset {n}	ワーク原点オフセット{n}	work offset=ワーク原点オフセット [book-high FANUC-B-63944JA-2 PDF p. 281]	composed; terms settled
+Work offset {n} ({s})	ワーク原点オフセット{n} ({s})	work offset=ワーク原点オフセット [book-high FANUC-B-63944JA-2 PDF p. 281]	composed; terms settled
+a 4-axis cut and a {:.3} degree taper are both stated - the two profiles are the lean; set the taper angle to 0	4軸の切削と{:.3}度のテーパの両方が指定されています。2つの輪郭が傾きを決めます。テーパ角を0にしてください	cut=切削 [book-high FANUC-B-63944JA-2 PDF p. 56]; taper=テーパ [book-high TW-DEJ-2002 p. 73]; profile=輪郭 [book-high TW-DEJ-2002 p. 77]; taper=テーパ [book-high TW-DEJ-2002 p. 73]	composed; terms settled
+a Boundary pick names '{}', which was deleted	境界の選択が削除済みの'{}'を指しています	boundary=境界 [book-high TW-DEJ-2002 p. 62]	composed; terms settled
+a mod vise pair runs along a grid row or column: turn it 0, 90, 180 or 270 degrees (got {yaw_deg})	モジュラー万力のペアはグリッドの行または列に沿います。0、90、180、270度のいずれかに回転してください ({yaw_deg}が指定されました)	vise=万力 [book-high TW-DEJ-2002 p. 122]	composed; terms settled
+a primitive names layer {layer}, which the profile does not list	プリミティブがレイヤ{layer}を指していますが、輪郭の一覧にありません	profile=輪郭 [book-high TW-DEJ-2002 p. 77]	composed; terms settled
+a self-centering jaw is a dovetail or a grip jaw, not both: set the dovetail lip or the grip step to 0 (got lip height {} and grip step depth {} mm)	センタリングジョーは、あり溝かグリップジョーのどちらかで、両方にはできません。あり溝のリップまたはグリップ段を0にしてください (リップ高さ{}、グリップ段深さ{} mmが指定されました)	jaw=ジョー [book-high TW-DEJ-2002 p. 18]; dovetail=あり溝 [book-high TW-DEJ-2002 p. 119]; jaw=ジョー [book-high TW-DEJ-2002 p. 18]; dovetail=あり溝 [book-high TW-DEJ-2002 p. 119]	composed; terms settled
+a self-centering vise has no screw housing: housing length and height must be 0 (got {} and {} mm)	センタリング万力にはねじハウジングがありません。ハウジングの長さと高さは0にしてください ({}と{} mmが指定されました)	vise=万力 [book-high TW-DEJ-2002 p. 122]	composed; terms settled
+a {:.3} degree taper	{:.3}度のテーパ	taper=テーパ [book-high TW-DEJ-2002 p. 73]	composed; terms settled
+a {a:.3} degree taper is asked, and machine {} states no edm.max_taper_deg - a taper is cut only on a machine that states how far it leans; set the taper to 0	{a:.3}度のテーパが要求されていますが、機械{}にはedm.max_taper_degがありません。テーパは、傾斜の限度を持つ機械でのみ切削されます。テーパを0にしてください	taper=テーパ [book-high TW-DEJ-2002 p. 73]; taper=テーパ [book-high TW-DEJ-2002 p. 73]; cut=切削 [book-high FANUC-B-63944JA-2 PDF p. 56]; taper=テーパ [book-high TW-DEJ-2002 p. 73]	composed; terms settled
+a {a:.3} degree taper is asked, and {e}; set the taper to 0	{a:.3}度のテーパが要求されていますが、{e}。テーパを0にしてください	taper=テーパ [book-high TW-DEJ-2002 p. 73]; taper=テーパ [book-high TW-DEJ-2002 p. 73]	composed; terms settled
+a {angle_deg}-degree chamfer takes a {want:.0}-degree cone; '{}' has {} degrees	{angle_deg}度の面取りには{want:.0}度の円錐が必要です。'{}'は{}度です	chamfer=面取り [book-high TW-DEJ-2002 p. 46]	composed; terms settled
+a {kind} carves the closed region that is picked - pick the region instead of a boundary	{kind}は選択した閉じた領域を彫り込みます。境界ではなく領域を選択してください	boundary=境界 [book-high TW-DEJ-2002 p. 62]	composed; terms settled
+a {kind} has no dimension \"{key}\" (one of {})	{kind}には寸法\"{key}\"がありません ({}のいずれか)	dimension=寸法 [book-high TW-DEJ-2002 p. 63]	composed; terms settled
+a {kind} is authored by its two endpoints and width - move those instead of a boundary	{kind}は2つの端点と幅で作られます。境界ではなくそれらを動かしてください	boundary=境界 [book-high TW-DEJ-2002 p. 62]	composed; terms settled
+a {kind}'s cone lies on the picked wall - its ride cannot be offset or clipped; pick other edges instead	{kind}の円錐は選択した壁の上にあります。通り道はオフセットもクリップもできません。代わりに他の辺を選択してください	wall=壁 [book-high TW-DEJ-2002 p. 153]; offset=オフセット [book-high TW-DEJ-2002 p. 149]	composed; terms settled
+a {} cuts with no turning footprint	{}は旋削のフットプリントなしで切削します	cut=切削 [book-high FANUC-B-63944JA-2 PDF p. 56]; turning=旋削 [book-high TW-DEJ-2002 p. 129]	composed; terms settled
+ambiguous target coordinate system '{wanted}' on tool '{tool_name}' ({}); specify target_piece	工具'{tool_name}' ({}) のターゲット座標系'{wanted}'があいまいです。target_pieceを指定してください	tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]	composed; terms settled
+an entity named '{stock_name}' exists but is not stock	'{stock_name}'という名前のエンティティはありますが、素材ではありません	stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]	composed; terms settled
+an extra boundary is an object, got {v}	追加の境界はオブジェクトである必要があります。{v}が渡されました	boundary=境界 [book-high TW-DEJ-2002 p. 62]	composed; terms settled
+an open edge of the stock '{}' is picked - an open-edge band needs two wall edges of the part; pick the part's edges	素材'{}'の開放辺が選択されています。開放辺の帯には部品の壁の辺が2つ必要です。部品の辺を選択してください	stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]; wall=壁 [book-high TW-DEJ-2002 p. 153]; part=部品 [book-high TW-DEJ-2002 p. 19]; part=部品 [book-high TW-DEJ-2002 p. 19]	composed; terms settled
+bad stock: {e}	素材が不正です: {e}	stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]	composed; terms settled
+bad tool definition: {e}	工具の定義が不正です: {e}	tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]	composed; terms settled
+bad tool patch: \"{k}\" is not edited by edit_tool - tool {name} keeps its {k}	工具パッチが不正です: \"{k}\"はedit_toolでは編集されません。工具{name}の{k}はそのままです	tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]; tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]	composed; terms settled
+bad tool patch: {e}	工具パッチが不正です: {e}	tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]	composed; terms settled
+because the program posted with {chosen_label}	プログラムが{chosen_label}でポストされたためです	program=プログラム [book-high TW-DEJ-2002 p. 105]	composed; terms settled
+blade '{tool_name}' states no touched-off corner - set its lathe orientation in the tool editor	ブレード'{tool_name}'にはタッチオフしたコーナーの指定がありません。工具エディタで旋盤の向きを設定してください	tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]	composed; terms settled
+both picked profiles lie at Z{:.3} - a 4-axis cut pairs an upper profile with a lower one at another height	選択した両方の輪郭がZ{:.3}にあります。4軸切削は、上側の輪郭と別の高さの下側の輪郭を組にします	profile=輪郭 [book-high TW-DEJ-2002 p. 77]; cut=切削 [book-high FANUC-B-63944JA-2 PDF p. 56]; profile=輪郭 [book-high TW-DEJ-2002 p. 77]	composed; terms settled
+carried stock judged by the field engine (band {band}, development switch {CARRY_ENGINE_ENV}), not the shipped column engine	引き継いだ素材は、出荷版のカラムエンジンではなくフィールドエンジン (帯{band}、開発用スイッチ{CARRY_ENGINE_ENV}) で判定されました	stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]	composed; terms settled
+closed on the {d:.3} mm stock: {e}	{d:.3} mmの素材上で閉じました: {e}	stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]	composed; terms settled
+contour: rides the open boundary {d:.3} mm to its {} side (tool centre), {} entering and leaving past its ends	輪郭: 開放境界の{}側{d:.3} mmを通ります (工具中心)。両端の先で{}進入・退出します	contour=輪郭 [book-high TW-DEJ-2002 p. 77]; boundary=境界 [book-high TW-DEJ-2002 p. 62]; tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]	composed; terms settled
+counterbore needs \"{k}\"	座ぐりには\"{k}\"が必要です	counterbore=座ぐり [book-high TW-DEJ-2002 p. 10]	composed; terms settled
+dimension \"{k}\" is a self-centering vise's; this one is a standard vise	寸法\"{k}\"はセンタリング万力のものです。これは標準の万力です	dimension=寸法 [book-high TW-DEJ-2002 p. 63]; vise=万力 [book-high TW-DEJ-2002 p. 122]; vise=万力 [book-high TW-DEJ-2002 p. 122]	composed; terms settled
+dimension \"{k}\" must be a number of mm	寸法\"{k}\"はmm単位の数値である必要があります	dimension=寸法 [book-high TW-DEJ-2002 p. 63]	composed; terms settled
+drilling dwell {dwell} s is not usable - give a dwell at the hole bottom from 0 to {MAX_DWELL_S} seconds	穴あけのドウェル{dwell} sは使えません。穴底のドウェルを0～{MAX_DWELL_S}秒で指定してください	dwell=ドウェル [book-high FANUC-B-63944JA-1 PDF p. 107]; dwell=ドウェル [book-high FANUC-B-63944JA-1 PDF p. 107]; dwell=ドウェル [book-high FANUC-B-63944JA-1 PDF p. 107]	composed; terms settled
+fixture #{n} has no name	治具#{n}に名前がありません	fixture=治具 [book-high TW-DEJ-2002 p. 38]	composed; terms settled
+fixture '{model}': mod_jaw key not understood, dropped on load, kept as plain steel: {why}	治具'{model}': mod_jawキーを解釈できず、読み込み時に破棄し、単なる鋼材として保持しました: {why}	fixture=治具 [book-high TW-DEJ-2002 p. 38]	composed; terms settled
+fixture '{model}': plate grid dropped on load, kept as plain steel: {why}	治具'{model}': プレートのグリッドを読み込み時に破棄し、単なる鋼材として保持しました: {why}	fixture=治具 [book-high TW-DEJ-2002 p. 38]; plate=プレート [book-high TW-DEJ-2002 p. 3]	composed; terms settled
+fixture '{model}': plate location dropped on load: no plate or a non-finite turn	治具'{model}': プレートの位置を読み込み時に破棄しました: プレートがないか、回転が有限ではありません	fixture=治具 [book-high TW-DEJ-2002 p. 38]; plate=プレート [book-high TW-DEJ-2002 p. 3]; plate=プレート [book-high TW-DEJ-2002 p. 3]	composed; terms settled
+fixture '{model}': plate location not understood, dropped on load: {why}	治具'{model}': プレートの位置を解釈できず、読み込み時に破棄しました: {why}	fixture=治具 [book-high TW-DEJ-2002 p. 38]; plate=プレート [book-high TW-DEJ-2002 p. 3]	composed; terms settled
+fixture '{model}': {key} key not understood, dropped on load, kept as plain steel: {why}	治具'{model}': {key}キーを解釈できず、読み込み時に破棄し、単なる鋼材として保持しました: {why}	fixture=治具 [book-high TW-DEJ-2002 p. 38]	composed; terms settled
+fixture '{model}': {what} parameters dropped on load, kept as plain steel: {why}	治具'{model}': {what}パラメータを読み込み時に破棄し、単なる鋼材として保持しました: {why}	fixture=治具 [book-high TW-DEJ-2002 p. 38]	composed; terms settled
+fixture '{name}' has a non-finite vertex	治具'{name}'に有限でない頂点があります	fixture=治具 [book-high TW-DEJ-2002 p. 38]	composed; terms settled
+fixture '{name}' has no \"facets\" array	治具'{name}'に\"facets\"配列がありません	fixture=治具 [book-high TW-DEJ-2002 p. 38]	composed; terms settled
+fixture '{name}' has no editable profile to export	治具'{name}'には書き出せる編集可能な輪郭がありません	fixture=治具 [book-high TW-DEJ-2002 p. 38]; profile=輪郭 [book-high TW-DEJ-2002 p. 77]	composed; terms settled
+fixture '{name}' has no facets	治具'{name}'にファセットがありません	fixture=治具 [book-high TW-DEJ-2002 p. 38]	composed; terms settled
+fixture '{name}': facet #{} is not three [x, y, z] points	治具'{name}': ファセット#{}は3つの[x, y, z]点ではありません	fixture=治具 [book-high TW-DEJ-2002 p. 38]	composed; terms settled
+fixture '{name}': invalid profile ({why})	治具'{name}': 輪郭が不正です ({why})	fixture=治具 [book-high TW-DEJ-2002 p. 38]; profile=輪郭 [book-high TW-DEJ-2002 p. 77]	composed; terms settled
+fixture '{name}': invalid profile: {e}	治具'{name}': 輪郭が不正です: {e}	fixture=治具 [book-high TW-DEJ-2002 p. 38]; profile=輪郭 [book-high TW-DEJ-2002 p. 77]	composed; terms settled
+fixture '{name}': plate location dropped on load: no such plate	治具'{name}': プレートの位置を読み込み時に破棄しました: そのプレートはありません	fixture=治具 [book-high TW-DEJ-2002 p. 38]; plate=プレート [book-high TW-DEJ-2002 p. 3]; plate=プレート [book-high TW-DEJ-2002 p. 3]	composed; terms settled
+fixture '{name}': step_source is not text	治具'{name}': step_sourceはテキストではありません	fixture=治具 [book-high TW-DEJ-2002 p. 38]	composed; terms settled
+fixture '{name}': that name is the derived machine table	治具'{name}': その名前は導出された機械テーブルです	fixture=治具 [book-high TW-DEJ-2002 p. 38]; table=テーブル [book-high TW-DEJ-2002 p. 2]	composed; terms settled
+fixture '{name}': the name has leading or trailing spaces	治具'{name}': 名前の前後に空白があります	fixture=治具 [book-high TW-DEJ-2002 p. 38]	composed; terms settled
+fixture '{name}': the note is not text	治具'{name}': ノートはテキストではありません	fixture=治具 [book-high TW-DEJ-2002 p. 38]	composed; terms settled
+fixture '{}' appears twice in the library	治具'{}'がライブラリに2回現れます	fixture=治具 [book-high TW-DEJ-2002 p. 38]	composed; terms settled
+fixture '{}' is saved twice	治具'{}'が2回保存されています	fixture=治具 [book-high TW-DEJ-2002 p. 38]	composed; terms settled
+fixture library not written: {err}	治具ライブラリを書き込めませんでした: {err}	fixture=治具 [book-high TW-DEJ-2002 p. 38]	composed; terms settled
+fixture library not written: {e}	治具ライブラリを書き込めませんでした: {e}	fixture=治具 [book-high TW-DEJ-2002 p. 38]	composed; terms settled
+fixture library units '{u}' are not supported (lengths are mm)	治具ライブラリの単位'{u}'には対応していません (長さはmmです)	fixture=治具 [book-high TW-DEJ-2002 p. 38]	composed; terms settled
+fixture library version {v} is not supported (this build reads {VERSION})	治具ライブラリのバージョン{v}には対応していません (このビルドは{VERSION}を読み込みます)	fixture=治具 [book-high TW-DEJ-2002 p. 38]	composed; terms settled
+gouge: program cuts below the model in {} cell(s), worst {} {}{at}{}{moved}	切り込み過ぎ: プログラムがモデルより下を切削しています ({}セル、最大{} {}{at}{}{moved})	gouge=切り込み過ぎ [book-high FANUC-B-63944JA-2 PDF p. 200]; program=プログラム [book-high TW-DEJ-2002 p. 105]; cut=切削 [book-high FANUC-B-63944JA-2 PDF p. 56]	composed; terms settled
+imported incomplete - {hole} - so it has walls missing and no gouge check against it can be trusted; {ADVICE}	不完全に取り込まれました - {hole} - 壁が欠けているため、それに対する切り込み過ぎチェックは信頼できません。{ADVICE}	wall=壁 [book-high TW-DEJ-2002 p. 153]; gouge=切り込み過ぎ [book-high FANUC-B-63944JA-2 PDF p. 200]	composed; terms settled
+importing .{} needs the desktop app with cadmpeg and a file on disk; export the part to STEP first	.{}の取り込みには、cadmpegを備えたデスクトップアプリとディスク上のファイルが必要です。先に部品をSTEPにエクスポートしてください	part=部品 [book-high TW-DEJ-2002 p. 19]	composed; terms settled
+invalid profile: {e}	輪郭が不正です: {e}	profile=輪郭 [book-high TW-DEJ-2002 p. 77]	composed; terms settled
+it would hang {over:.3} mm off the plate's {side} edge	プレートの{side}の縁から{over:.3} mmはみ出します	plate=プレート [book-high TW-DEJ-2002 p. 3]	composed; terms settled
+its tool '{}' no longer exists	その工具'{}'はもう存在しません	tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]	composed; terms settled
+its {} mm shank, wider than the tooth roots,	歯底より太い{} mmのシャンクが、	shank=シャンク [book-high TW-DEJ-2002 p. 116]; tooth=歯 [book-high TW-DEJ-2002 p. 53]	composed; terms settled
+layer '{layer}' is no longer in DXF profile '{}' - re-pick it	レイヤ'{layer}'はもうDXF輪郭'{}'にありません。選択し直してください	profile=輪郭 [book-high TW-DEJ-2002 p. 77]	composed; terms settled
+layer '{layer}' is not in DXF profile '{}'	レイヤ'{layer}'はDXF輪郭'{}'にありません	profile=輪郭 [book-high TW-DEJ-2002 p. 77]	composed; terms settled
+mod vise '{adjustable}' not re-fitted: {e}	モジュラー万力'{adjustable}'を再フィットできませんでした: {e}	vise=万力 [book-high TW-DEJ-2002 p. 122]	composed; terms settled
+model '{name}' is used by stock '{key}' - change that stock's source first; nothing deleted	モデル'{name}'は素材'{key}'で使われています。先にその素材の元を変更してください。何も削除されていません	stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]; stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]	composed; terms settled
+move {i} leaves the turning plane	移動{i}が旋削の平面から外れます	turning=旋削 [book-high TW-DEJ-2002 p. 129]; plane=平面 [book-high TW-DEJ-2002 p. 68]	composed; terms settled
+needs {letter}{w:.3}, outside the {letter} stroke {min:.3}..{max:.3} (the upper guide's travel band)	{letter}{w:.3}が必要ですが、{letter}ストローク{min:.3}..{max:.3}の範囲外です (上側ガイドのストローク範囲)	travel=ストローク [book-high FANUC-B-63944JA PDF p. 57]	composed; terms settled
+no DXF profile named '{name}'	'{name}'というDXF輪郭はありません	profile=輪郭 [book-high TW-DEJ-2002 p. 77]	composed; terms settled
+no built-in plate '{label}' (one of {})	'{label}'という内蔵プレートはありません ({}のいずれか)	plate=プレート [book-high TW-DEJ-2002 p. 3]	composed; terms settled
+no built-in vise '{label}' (one of {})	'{label}'という内蔵万力はありません ({}のいずれか)	vise=万力 [book-high TW-DEJ-2002 p. 122]	composed; terms settled
+no catalog tool named '{c}' - see list_tool_catalog	'{c}'というカタログ工具はありません - list_tool_catalogを参照してください	tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]	composed; terms settled
+no complementary coordinate system on tool '{tool_name}' for '{}' ({}) (available: [{}])	工具'{tool_name}'に'{}' ({}) の補完座標系がありません (使用可能: [{}])	tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]	composed; terms settled
+no fixture named '{name}'	'{name}'という治具はありません	fixture=治具 [book-high TW-DEJ-2002 p. 38]	composed; terms settled
+no mod vise preset '{label}' (one of {})	'{label}'というモジュラー万力のプリセットはありません ({}のいずれか)	vise=万力 [book-high TW-DEJ-2002 p. 122]	composed; terms settled
+no model named '{name}' - import a model or DXF profile first	'{name}'というモデルはありません。先にモデルまたはDXF輪郭を取り込んでください	profile=輪郭 [book-high TW-DEJ-2002 p. 77]	composed; terms settled
+no stock '{stock_name}' - set the stock first	素材'{stock_name}'がありません。先に素材を設定してください	stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]; stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]	composed; terms settled
+no stock named '{name}'	'{name}'という素材はありません	stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]	composed; terms settled
+no stock simulation to render: {e}	描画できる素材シミュレーションがありません: {e}	stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]	composed; terms settled
+no tool named '{name}'	'{name}'という工具はありません	tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]	composed; terms settled
+no tool named '{}'	'{}'という工具はありません	tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]	composed; terms settled
+no toolpath to overlay: {e}	重ねて表示する工具経路がありません: {e}	toolpath=工具経路 [book-high FANUC-B-63944JA PDF p. 89]	composed; terms settled
+not a fixture library (bad JSON: {e})	治具ライブラリではありません (JSONが不正: {e})	fixture=治具 [book-high TW-DEJ-2002 p. 38]	composed; terms settled
+not a fixture library: format is '{other}', not '{FORMAT}'	治具ライブラリではありません: 形式が'{FORMAT}'ではなく'{other}'です	fixture=治具 [book-high TW-DEJ-2002 p. 38]	composed; terms settled
+not a fixture library: no \"format\": \"{FORMAT}\"	治具ライブラリではありません: \"format\": \"{FORMAT}\"がありません	fixture=治具 [book-high TW-DEJ-2002 p. 38]	composed; terms settled
+plasma profile: the plate's bottom ({bottom:.3}) stands above its top ({top:.3})	プラズマ輪郭: プレートの下面 ({bottom:.3}) が上面 ({top:.3}) より上にあります	profile=輪郭 [book-high TW-DEJ-2002 p. 77]; plate=プレート [book-high TW-DEJ-2002 p. 3]	composed; terms settled
+plate '{p}', which is not in the document	プレート'{p}'はドキュメントにありません	plate=プレート [book-high TW-DEJ-2002 p. 3]	composed; terms settled
+plate counterbore depth {:.3} mm must be less than the thickness {:.3} mm	プレートの座ぐり深さ{:.3} mmは厚さ{:.3} mm未満である必要があります	plate=プレート [book-high TW-DEJ-2002 p. 3]; counterbore=座ぐり [book-high TW-DEJ-2002 p. 10]	composed; terms settled
+plate grid has {holes} holes, more than {MAX_HOLES}	プレートのグリッドの穴が{holes}個で、{MAX_HOLES}個を超えています	plate=プレート [book-high TW-DEJ-2002 p. 3]	composed; terms settled
+plate {what} must be a finite length (got {v})	プレートの{what}は有限の長さである必要があります ({v}が指定されました)	plate=プレート [book-high TW-DEJ-2002 p. 3]	composed; terms settled
+playback could not cut {}: {e}	再生で{}を切削できませんでした: {e}	cut=切削 [book-high FANUC-B-63944JA-2 PDF p. 56]	composed; terms settled
+program comment is {len} characters - at most {PROGRAM_COMMENT_MAX}	プログラムコメントが{len}文字です。最大{PROGRAM_COMMENT_MAX}文字です	program=プログラム [book-high TW-DEJ-2002 p. 105]	composed; terms settled
+program number \"{t}\" is not a whole number	プログラム番号\"{t}\"は整数ではありません	program=プログラム [book-high TW-DEJ-2002 p. 105]	composed; terms settled
+program number \"{t}\" is outside 1 to {PROGRAM_NUMBER_MAX} (O0001-O9999)	プログラム番号\"{t}\"は1～{PROGRAM_NUMBER_MAX} (O0001-O9999)の範囲外です	program=プログラム [book-high TW-DEJ-2002 p. 105]	composed; terms settled
+program number {n} is outside 1 to 9999	プログラム番号{n}は1～9999の範囲外です	program=プログラム [book-high TW-DEJ-2002 p. 105]	composed; terms settled
+program number {n} is outside 1 to {PROGRAM_NUMBER_MAX} (O0001-O9999)	プログラム番号{n}は1～{PROGRAM_NUMBER_MAX} (O0001-O9999)の範囲外です	program=プログラム [book-high TW-DEJ-2002 p. 105]	composed; terms settled
+spindle range {}	主軸範囲 {}	spindle=主軸 [book-high TW-DEJ-2002 p. 131]	composed; terms settled
+standing fixture {fname}: {why}	常設の治具{fname}: {why}	fixture=治具 [book-high TW-DEJ-2002 p. 38]	composed; terms settled
+stock dimensions exceed {} {}	素材の寸法が{} {}を超えています	stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]; dimension=寸法 [book-high TW-DEJ-2002 p. 63]	composed; terms settled
+stock not fitted: {e}	素材をフィットできませんでした: {e}	stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]	composed; terms settled
+stock parameters are not usable: {stock:?}	素材のパラメータは使えません: {stock:?}	stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]; stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]	composed; terms settled
+stock parameters must be finite and positive: {shape:?}	素材のパラメータは有限で正の値である必要があります: {shape:?}	stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]	composed; terms settled
+target coordinate system '{wanted}' not found on tool '{tool_name}' (available: [{}])	工具'{tool_name}'にターゲット座標系'{wanted}'が見つかりません (使用可能: [{}])	tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]	composed; terms settled
+the DXF profile '{profile}' is placed in '{name}' - delete it first	DXF輪郭'{profile}'は'{name}'に配置されています。先に削除してください	profile=輪郭 [book-high TW-DEJ-2002 p. 77]; profile=輪郭 [book-high TW-DEJ-2002 p. 77]	composed; terms settled
+the WCS ({word})	ワーク座標系 ({word})	WCS=ワーク座標系 [book-high FANUC-B-63944JA PDF p. 195]	composed; terms settled
+the boss at ({:.3}, {:.3}) cannot be judged: the stock the program ahead leaves is unreadable around it - {advice}	({:.3}, {:.3})のボスは判定できません: この先のプログラムが残す素材がその周囲で読み取れません - {advice}	boss=ボス [book-high TW-DEJ-2002 p. 108]; stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]; program=プログラム [book-high TW-DEJ-2002 p. 105]	composed; terms settled
+the cylinder stock '{name}' would lie on its side - only turns that keep it upright can carry it; set the stock again after aligning	円柱の素材'{name}'は横倒しになります。立てたままの回転だけが引き継げます。位置合わせの後で素材を設定し直してください	stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]; stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]	composed; terms settled
+the hole at ({x:.3}, {y:.3}) cannot be judged: the stock the program ahead leaves is unreadable there - {advice}	({x:.3}, {y:.3})の穴は判定できません: この先のプログラムが残す素材がそこで読み取れません - {advice}	stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]; program=プログラム [book-high TW-DEJ-2002 p. 105]	composed; terms settled
+the picked edges of {} meet end to end but lie on different planes (Z {lo:.3} to {hi:.3}) - a stitched ring must be planar; pick the edges on one plane, or machine each model on its own	{}の選択した辺は端どうしがつながりますが、異なる平面 (Z {lo:.3}～{hi:.3}) にあります。縫い合わせたリングは平面である必要があります。1つの平面上の辺を選択するか、モデルごとに別々に加工してください	plane=平面 [book-high TW-DEJ-2002 p. 68]; plane=平面 [book-high TW-DEJ-2002 p. 68]	composed; terms settled
+the raw-stock-only mark on '{source}' no longer matches the model (it was removed, or its geometry or placement changed) and was ignored - '{source}' is judged as the part; tick \"{RAW_STOCK_ONLY}\" again if it is still raw stock	'{source}'の素材のみの指定はモデルと一致しなくなったため (削除、またはジオメトリか配置が変更)、無視されました。'{source}'は部品として判定されます。まだ素材である場合は、もう一度\"{RAW_STOCK_ONLY}\"にチェックを入れてください	part=部品 [book-high TW-DEJ-2002 p. 19]; stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]	composed; terms settled
+the selection mixes {} open edges with closed boundaries - a {kind} takes closed boundaries, or two opposite open edges alone; remove one kind	選択に開放辺{}個と閉じた境界が混在しています。{kind}が受け付けるのは閉じた境界か、向かい合う2つの開放辺だけです。どちらかを外してください	boundary=境界 [book-high TW-DEJ-2002 p. 62]; boundary=境界 [book-high TW-DEJ-2002 p. 62]	composed; terms settled
+the selection names '{}', which is not a DXF profile	選択が指す'{}'はDXF輪郭ではありません	profile=輪郭 [book-high TW-DEJ-2002 p. 77]	composed; terms settled
+the stock '{name}' cannot be rebuilt in the turned frame	素材'{name}'は回転後の座標系で再構築できません	stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]	composed; terms settled
+the stock '{stock}' would sink into the fixture '{fixture}' (near {:.2}, {:.2}, {:.2}) - {hint}	素材'{stock}'は治具'{fixture}'にめり込みます ({:.2}, {:.2}, {:.2}付近) - {hint}	stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]; stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]; fixture=治具 [book-high TW-DEJ-2002 p. 38]; fixture=治具 [book-high TW-DEJ-2002 p. 38]	composed; terms settled
+the stock's extent gives no sane display cell ({cell})	素材の範囲から妥当な表示セルが得られません ({cell})	stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]	composed; terms settled
+the stock's source model '{source}' is not in the document or has no geometry	素材の元モデル'{source}'がドキュメントにないか、ジオメトリがありません	stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]	composed; terms settled
+the three points are (nearly) collinear - they span less than {MIN_SPREAD_DEG}° across; pick points spread across the plane	3点がほぼ一直線上にあります。広がりが{MIN_SPREAD_DEG}°未満です。平面に広く散らばった点を選択してください	plane=平面 [book-high TW-DEJ-2002 p. 68]	composed; terms settled
+the tip offset must be a finite length within {MAX_BODY_HEIGHT} mm	先端オフセットは{MAX_BODY_HEIGHT} mm以内の有限の長さである必要があります	offset=オフセット [book-high TW-DEJ-2002 p. 149]	composed; terms settled
+the turn on the plate must be finite (got {yaw_deg})	プレート上の回転は有限である必要があります ({yaw_deg}が指定されました)	plate=プレート [book-high TW-DEJ-2002 p. 3]	composed; terms settled
+the {:.3} mm hole at ({:.3}, {:.3}) is wider than the {:.3} mm drill: it is drilled {:.3} mm (a pilot) - use a {:.3} mm drill, or follow with a Bore or a reamer	{:.3} mmの穴 ({:.3}, {:.3}) は{:.3} mmのドリルより大きいため、{:.3} mm (下穴) で穴あけされます。{:.3} mmのドリルを使うか、続けて中ぐりまたはリーマを使ってください	drill=ドリル [book-high TW-DEJ-2002 p. 33]; drill=ドリル [book-high TW-DEJ-2002 p. 33]; bore=中ぐり [book-high TW-DEJ-2002 p. 26]	composed; terms settled
+the {name} pick runs (nearly) along the work plane's normal (Z) - pick an edge or two points that run across the plane	{name}の選択が作業平面の法線 (Z) にほぼ沿っています。平面を横切る辺または2点を選択してください	plane=平面 [book-high TW-DEJ-2002 p. 68]; plane=平面 [book-high TW-DEJ-2002 p. 68]	composed; terms settled
+the {n} open runs at Z{z:.3} close into {} rings - a 4-axis profile is one ring on each plane; pick the runs of one outline	Z{z:.3}の開いた経路{n}本が{}個のリングに閉じます。4軸の輪郭は各平面に1つのリングです。1つの輪郭の経路を選択してください	profile=輪郭 [book-high TW-DEJ-2002 p. 77]; plane=平面 [book-high TW-DEJ-2002 p. 68]; outline=輪郭 [book-high TW-DEJ-2002 p. 77]	composed; terms settled
+the {} profile could not be triangulated (degenerate dimensions)	{}の輪郭を三角形分割できませんでした (寸法が縮退しています)	profile=輪郭 [book-high TW-DEJ-2002 p. 77]; dimension=寸法 [book-high TW-DEJ-2002 p. 63]	composed; terms settled
+tool \"{tool}\" not found	工具\"{tool}\"が見つかりません	tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]; tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]	composed; terms settled
+tool #{n} has no name	工具#{n}に名前がありません	tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]	composed; terms settled
+tool '{name}' appears twice in the library	工具'{name}'がライブラリに2回現れます	tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]	composed; terms settled
+tool '{name}' has no definition	工具'{name}'に定義がありません	tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]	composed; terms settled
+tool '{name}' has no tool number and none of {RANGE_TEXT} is free - give it its own tool number	工具'{name}'に工具番号がなく、{RANGE_TEXT}に空きもありません。固有の工具番号を付けてください	tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]; tool number=工具番号 [book-high FANUC-B-63944JA PDF p. 483]; tool number=工具番号 [book-high FANUC-B-63944JA PDF p. 483]	composed; terms settled
+tool '{name}' must keep a tool number - tool numbers run {}	工具'{name}'は工具番号を保つ必要があります。工具番号は{}です	tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]; tool number=工具番号 [book-high FANUC-B-63944JA PDF p. 483]; tool number=工具番号 [book-high FANUC-B-63944JA PDF p. 483]	composed; terms settled
+tool '{name}': DXF unreadable: {e}	工具'{name}': DXFを読み取れません: {e}	tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]	composed; terms settled
+tool '{name}': cutter profile: {e}	工具'{name}': 刃の輪郭: {e}	tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]; profile=輪郭 [book-high TW-DEJ-2002 p. 77]	composed; terms settled
+tool '{name}': tool number T{n} is already '{other}''s	工具'{name}': 工具番号T{n}はすでに'{other}'のものです	tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]; tool number=工具番号 [book-high FANUC-B-63944JA PDF p. 483]	composed; terms settled
+tool '{n}': {key} not written: {err}	工具'{n}': {key}を書き込めませんでした: {err}	tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]	composed; terms settled
+tool '{tool_name}' has no usable nose radius	工具'{tool_name}'に使える刃先Rがありません	tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]; nose radius=刃先R [book-high FANUC-B-63944JA-1 PDF p. 164]	composed; terms settled
+tool '{tool_name}' states no lathe orientation (1-9) - set it in the tool editor	工具'{tool_name}'に旋盤の向き (1-9) の指定がありません。工具エディタで設定してください	tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]; tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]	composed; terms settled
+tool '{}' has number {n}; tool numbers run {}	工具'{}'の工具番号は{n}です。工具番号は{}です	tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]; tool number=工具番号 [book-high FANUC-B-63944JA PDF p. 483]	composed; terms settled
+tool '{}': tool number {n} is out of range - tool numbers run {}	工具'{}': 工具番号{n}は範囲外です。工具番号は{}です	tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]; tool number=工具番号 [book-high FANUC-B-63944JA PDF p. 483]; tool number=工具番号 [book-high FANUC-B-63944JA PDF p. 483]	composed; terms settled
+tool number {n} is already '{other}''s	工具番号{n}はすでに'{other}'のものです	tool number=工具番号 [book-high FANUC-B-63944JA PDF p. 483]	composed; terms settled
+tool number {n} is out of range - tool numbers run {}	工具番号{n}は範囲外です。工具番号は{}です	tool number=工具番号 [book-high FANUC-B-63944JA PDF p. 483]; tool number=工具番号 [book-high FANUC-B-63944JA PDF p. 483]	composed; terms settled
+tool {} is not in the library	工具{}はライブラリにありません	tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]	composed; terms settled
+tools '{other}' and '{}' both claim T{n}	工具'{other}'と'{}'の両方がT{n}を要求しています	tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]	composed; terms settled
+two DXF profiles are named '{}'	'{}'という名前のDXF輪郭が2つあります	profile=輪郭 [book-high TW-DEJ-2002 p. 77]	composed; terms settled
+unknown DXF fixture kind '{other}' (expected \"spun\" or \"extruded\")	不明なDXF治具の種類'{other}'です (\"spun\"または\"extruded\"が必要です)	fixture=治具 [book-high TW-DEJ-2002 p. 38]	composed; terms settled
+unknown coolant '{s}' - one of {}	不明な切削油'{s}'です - {}のいずれかです	coolant=切削油 [book-high TW-DEJ-2002 p. 121]	composed; terms settled
+unknown plate dimension \"{other}\" (one of {})	不明なプレートの寸法\"{other}\"です ({}のいずれか)	plate=プレート [book-high TW-DEJ-2002 p. 3]; dimension=寸法 [book-high TW-DEJ-2002 p. 63]	composed; terms settled
+unknown profile kind '{other}' (expected \"spun\" or \"extruded\")	不明な輪郭の種類'{other}'です (\"spun\"または\"extruded\"が必要です)	profile=輪郭 [book-high TW-DEJ-2002 p. 77]	composed; terms settled
+unknown threading output {other:?}	不明なねじ切り出力です: {other:?}	threading=ねじ切り [book-high TW-DEJ-2002 p. 59]	composed; terms settled
+unknown vise dimension \"{other}\" (one of {})	不明な万力の寸法\"{other}\"です ({}のいずれか)	vise=万力 [book-high TW-DEJ-2002 p. 122]; dimension=寸法 [book-high TW-DEJ-2002 p. 63]	composed; terms settled
+vise dovetail lip needs both a height and a depth, or neither (got lip height {} and lip depth {} mm)	万力のあり溝リップは、高さと深さの両方を指定するか、両方とも指定しないでください (リップ高さ{}、リップ深さ{} mmが指定されました)	vise=万力 [book-high TW-DEJ-2002 p. 122]; dovetail=あり溝 [book-high TW-DEJ-2002 p. 119]	composed; terms settled
+vise grip step depth {:.3} mm must be less than its jaw height {:.3} mm	万力のグリップ段の深さ{:.3} mmはジョーの高さ{:.3} mm未満である必要があります	vise=万力 [book-high TW-DEJ-2002 p. 122]; jaw=ジョー [book-high TW-DEJ-2002 p. 18]	composed; terms settled
+vise grip step needs both a depth and a width, or neither (got grip step depth {} and grip step width {} mm)	万力のグリップ段は、深さと幅の両方を指定するか、両方とも指定しないでください (グリップ段深さ{}、グリップ段幅{} mmが指定されました)	vise=万力 [book-high TW-DEJ-2002 p. 122]	composed; terms settled
+vise grip step width {:.3} mm must be less than its jaw thickness {:.3} mm	万力のグリップ段の幅{:.3} mmはジョーの厚さ{:.3} mm未満である必要があります	vise=万力 [book-high TW-DEJ-2002 p. 122]; jaw=ジョー [book-high TW-DEJ-2002 p. 18]	composed; terms settled
+vise jaw opening {:.3} mm is not more than its two grip step widths ({:.3} mm): the ledges would meet under the stock	万力のジョーの開き{:.3} mmが2つのグリップ段の幅 ({:.3} mm) を超えていません。段が素材の下で接してしまいます	vise=万力 [book-high TW-DEJ-2002 p. 122]; jaw=ジョー [book-high TW-DEJ-2002 p. 18]; stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]	composed; terms settled
+vise jaw opening {:.3} mm is outside its clamping range {:.3}-{:.3} mm	万力のジョーの開き{:.3} mmはクランプ範囲{:.3}-{:.3} mmの外です	vise=万力 [book-high TW-DEJ-2002 p. 122]; jaw=ジョー [book-high TW-DEJ-2002 p. 18]	composed; terms settled
+vise jaw opening {:.3} mm is over the max opening {:.3} mm	万力のジョーの開き{:.3} mmが最大開口{:.3} mmを超えています	vise=万力 [book-high TW-DEJ-2002 p. 122]; jaw=ジョー [book-high TW-DEJ-2002 p. 18]	composed; terms settled
+vise min opening {:.3} mm must be less than its max opening {:.3} mm	万力の最小開口{:.3} mmは最大開口{:.3} mm未満である必要があります	vise=万力 [book-high TW-DEJ-2002 p. 122]	composed; terms settled
+vise overall width {:.3} mm is narrower than its jaw width {:.3} mm	万力の全幅{:.3} mmがジョー幅{:.3} mmより狭くなっています	vise=万力 [book-high TW-DEJ-2002 p. 122]; jaw=ジョー [book-high TW-DEJ-2002 p. 18]	composed; terms settled
+vise {what} must be a finite length (got {v})	万力の{what}は有限の長さである必要があります ({v}が指定されました)	vise=万力 [book-high TW-DEJ-2002 p. 122]	composed; terms settled
+vise {what} must not be negative (got {v} mm)	万力の{what}は負にできません ({v} mmが指定されました)	vise=万力 [book-high TW-DEJ-2002 p. 122]	composed; terms settled
+work offset must be a whole number 1 to {top}, or one of the words G54-G59 (offsets 1-6), got {v}	ワーク原点オフセットは1～{top}の整数か、G54-G59のいずれか (オフセット1-6) にしてください。{v}が渡されました	work offset=ワーク原点オフセット [book-high FANUC-B-63944JA-2 PDF p. 281]; offset=オフセット [book-high TW-DEJ-2002 p. 149]	composed; terms settled
+work offset {n}	ワーク原点オフセット{n}	work offset=ワーク原点オフセット [book-high FANUC-B-63944JA-2 PDF p. 281]	composed; terms settled
+work offset {} does not exist - offsets run 1 to {}	ワーク原点オフセット{}は存在しません。オフセットは1～{}です	work offset=ワーク原点オフセット [book-high FANUC-B-63944JA-2 PDF p. 281]; offset=オフセット [book-high TW-DEJ-2002 p. 149]	composed; terms settled
+{AIR_BAND_FIXTURE} '{name}' - move the fixture out of that band, or select the Offset rings strategy	{AIR_BAND_FIXTURE} '{name}' - 治具をその帯から外すか、オフセットリング方式を選択してください	fixture=治具 [book-high TW-DEJ-2002 p. 38]; offset=オフセット [book-high TW-DEJ-2002 p. 149]	composed; terms settled
+{TABLE_UNJUDGED_NOTE}: the machine does not state all of the X, Y and Z travel, so the first traverse is judged against the stock and the fixtures only	{TABLE_UNJUDGED_NOTE}: 機械にX、Y、Zのストロークがすべては指定されていないため、最初のトラバースは素材と治具だけに対して判定されます	travel=ストローク [book-high FANUC-B-63944JA PDF p. 57]; stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]; fixture=治具 [book-high TW-DEJ-2002 p. 38]	composed; terms settled
+{feed:.0} mm/min is over the machine's feed ceiling {ceil:.0}	{feed:.0} mm/minは機械の送り上限{ceil:.0}を超えています	feed=送り [book-high FANUC-B-63944JA PDF p. 40]; feed=送り [book-high FANUC-B-63944JA PDF p. 40]	composed; terms settled
+{head} - an aligned part is not supported yet on a {name} machine	{head} - {name}機械では、位置合わせした部品にはまだ対応していません	part=部品 [book-high TW-DEJ-2002 p. 19]	composed; terms settled
+{head}: '{to}' holds the part turned X {x}°, Y {y}°, Z {z}° from how '{from}' holds it, and {e}	{head}: '{to}'は、'{from}'の保持状態から部品をX {x}°、Y {y}°、Z {z}°回転させて保持しており、{e}	part=部品 [book-high TW-DEJ-2002 p. 19]	composed; terms settled
+{hole} - the model would import with walls missing; re-export the model, or import an STL	{hole} - このモデルは壁が欠けた状態で取り込まれます。モデルを再エクスポートするか、STLを取り込んでください	wall=壁 [book-high TW-DEJ-2002 p. 153]	composed; terms settled
+{kind} rides its hole list - edit the holes instead of a boundary	{kind}は穴リストに従います。境界ではなく穴を編集してください	boundary=境界 [book-high TW-DEJ-2002 p. 62]	composed; terms settled
+{kind}: the part turns about ({:.3}, {:.3}, {:.3}), not the spindle's Z line - C cannot hold it	{kind}: 部品は主軸のZ線ではなく ({:.3}, {:.3}, {:.3}) まわりに回転します - Cでは保持できません	part=部品 [book-high TW-DEJ-2002 p. 19]; spindle=主軸 [book-high TW-DEJ-2002 p. 131]	composed; terms settled
+{label} has no points to read a profile from	{label}には輪郭を読み取る点がありません	profile=輪郭 [book-high TW-DEJ-2002 p. 77]	composed; terms settled
+{label} is no longer in DXF profile '{}' - re-pick it	{label}はもうDXF輪郭'{}'にありません。選択し直してください	profile=輪郭 [book-high TW-DEJ-2002 p. 77]	composed; terms settled
+{label}: the check for bands of the stock narrower than the tool did not run ({e}) - look at the stock around the part	{label}: 工具より狭い素材の帯のチェックが実行されませんでした ({e}) - 部品まわりの素材を確認してください	stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]; tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]; stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]; part=部品 [book-high TW-DEJ-2002 p. 19]	composed; terms settled
+{label}: the check for corners of the stock tighter than the tool did not run ({e}) - look at the stock corners around the part	{label}: 工具より狭い素材のコーナーのチェックが実行されませんでした ({e}) - 部品まわりの素材のコーナーを確認してください	stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]; tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]; stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]; part=部品 [book-high TW-DEJ-2002 p. 19]	composed; terms settled
+{list}: not a coolant list	{list}: 切削油のリストではありません	coolant=切削油 [book-high TW-DEJ-2002 p. 121]	composed; terms settled
+{names} did not turn with the fixture '{fixture}' - locate them on it again	{names}は治具'{fixture}'とともに回転しませんでした。もう一度位置決めしてください	fixture=治具 [book-high TW-DEJ-2002 p. 38]; fixture=治具 [book-high TW-DEJ-2002 p. 38]	composed; terms settled
+{name} - {e} [a partial path of {} move(s){} was built before the refusal; it is not kept]	{name} - {e} [拒否の前に{}回の移動{}の部分的な工具経路が作られましたが、保持されません]	path=工具経路 [book-high FANUC-B-63944JA PDF p. 89]	composed; terms settled
+{name} breaks into part '{part}'{what}	{name}は部品'{part}'に干渉します{what}	part=部品 [book-high TW-DEJ-2002 p. 19]; part=部品 [book-high TW-DEJ-2002 p. 19]	composed; terms settled
+{name}: a blade of this part lost its toolpath - the composed part is unmeasurable	{name}: この部品のブレードが工具経路を失いました - 合成した部品は測定できません	part=部品 [book-high TW-DEJ-2002 p. 19]; toolpath=工具経路 [book-high FANUC-B-63944JA PDF p. 89]; part=部品 [book-high TW-DEJ-2002 p. 19]	composed; terms settled
+{name}: drill {} carries no sane point cone (tip angle {})	{name}: ドリル{}に妥当な先端円錐がありません (先端角{})	drill=ドリル [book-high TW-DEJ-2002 p. 33]	composed; terms settled
+{name}: left-hand tap {} is not supported by posting	{name}: 左ねじタップ{}はポスト出力に対応していません	tap=タップ [book-high TW-DEJ-2002 p. 59]	composed; terms settled
+{name}: lost its toolpath	{name}: 工具経路を失いました	toolpath=工具経路 [book-high FANUC-B-63944JA PDF p. 89]	composed; terms settled
+{name}: move {i} feeds {feed:.0} mm/min, {} tops out at {ceil:.0}	{name}: 移動{i}の送りは{feed:.0} mm/minで、{}の上限は{ceil:.0}です	feed=送り [book-high FANUC-B-63944JA PDF p. 40]; feed=送り [book-high FANUC-B-63944JA PDF p. 40]	composed; terms settled
+{name}: no toolpath yet - generate it first	{name}: 工具経路がまだありません。先に生成してください	toolpath=工具経路 [book-high FANUC-B-63944JA PDF p. 89]	composed; terms settled
+{name}: parting hands the part to a second spindle; {} states {n} spindle(s)	{name}: 突切りで部品が第2主軸に渡されますが、{}には主軸が{n}本と指定されています	parting=突切り [book-high TW-DEJ-2002 p. 5]; part=部品 [book-high TW-DEJ-2002 p. 19]; spindle=主軸 [book-high TW-DEJ-2002 p. 131]; spindle=主軸 [book-high TW-DEJ-2002 p. 131]	composed; terms settled
+{name}: spindle power estimated {:.2} kW ({:.1} cm3/min of {} at kc {:.0} N/mm2), above the machine's {limit:.2} kW	{name}: 主軸の所要動力は推定{:.2} kW ({}を{:.1} cm3/min、kc {:.0} N/mm2) で、機械の{limit:.2} kWを超えています	spindle=主軸 [book-high TW-DEJ-2002 p. 131]	composed; terms settled
+{name}: the blade's width is the tool's - '{}' is not in the library, and the composed part is unmeasurable	{name}: ブレードの幅は工具の幅です。'{}'がライブラリになく、合成した部品は測定できません	tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]; part=部品 [book-high TW-DEJ-2002 p. 19]	composed; terms settled
+{name}: the parts beside its source cannot be read again ({e}); regenerate it	{name}: 元の隣にある部品を再読み込みできません ({e})。再生成してください	part=部品 [book-high TW-DEJ-2002 p. 19]	composed; terms settled
+{name}: the plasma laws cannot judge the path - {why}	{name}: プラズマの規則では工具経路を判定できません - {why}	path=工具経路 [book-high FANUC-B-63944JA PDF p. 89]	composed; terms settled
+{name}: the plasma laws have no toolpath to judge - generate it first	{name}: プラズマの規則が判定する工具経路がありません。先に生成してください	toolpath=工具経路 [book-high FANUC-B-63944JA PDF p. 89]	composed; terms settled
+{name}: the workpiece's top does not resolve	{name}: ワークの上面を特定できません	workpiece=ワーク [book-high FANUC-B-63944JA PDF p. 40]	composed; terms settled
+{name}: tool {} is not in the library	{name}: 工具{}はライブラリにありません	tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]	composed; terms settled
+{name}: tool {} runs {rpm:.0} rpm, above the machine's {hi:.0}	{name}: 工具{}の{rpm:.0} rpmは機械の{hi:.0}を超えています	tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]	composed; terms settled
+{name}: tool {} runs {rpm:.0} rpm, below the machine's {lo:.0}	{name}: 工具{}の{rpm:.0} rpmは機械の{lo:.0}を下回っています	tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]	composed; terms settled
+{rpm:.0} rpm held to the tool's maximum {hi:.0}	{rpm:.0} rpmを工具の最大{hi:.0}に抑えました	tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]	composed; terms settled
+{why} - fix the tool before posting	{why} - ポストの前に工具を修正してください	tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]	composed; terms settled
+{} - or place the vise by position instead	{} - または、代わりに万力を位置で配置してください	vise=万力 [book-high TW-DEJ-2002 p. 122]	composed; terms settled
+{} has no stock - make a stock first, then place the DXF profile on it	{}に素材がありません。先に素材を作成してから、DXF輪郭を配置してください	stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]; stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]; profile=輪郭 [book-high TW-DEJ-2002 p. 77]	composed; terms settled
+{} has no stock - make a stock first, then place the text on it	{}に素材がありません。先に素材を作成してから、テキストを配置してください	stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]; stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]	composed; terms settled
+{} has no usable plane - re-pick it	{}に使える平面がありません。選択し直してください	plane=平面 [book-high TW-DEJ-2002 p. 68]	composed; terms settled
+{} is no longer in DXF profile '{}'	{}はもうDXF輪郭'{}'にありません	profile=輪郭 [book-high TW-DEJ-2002 p. 77]	composed; terms settled
+{} is not in DXF profile '{}'	{}はDXF輪郭'{}'にありません	profile=輪郭 [book-high TW-DEJ-2002 p. 77]	composed; terms settled
+{} on the stock: {e}	素材上の{}: {e}	stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]	composed; terms settled
+{}. {checks}. Re-import with a larger STEP facet budget, or export the file again with a tighter tolerance, to clear this.	{}。{checks}。これを解消するには、STEPのファセット上限を大きくして取り込み直すか、より厳しい公差でファイルをエクスポートし直してください。	tolerance=公差 [book-high TW-DEJ-2002 p. 56]	composed; terms settled
+{}: its tool or geometry source vanished mid-generation	{}: 生成の途中で、その工具またはジオメトリの元が消えました	tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]	composed; terms settled
+{}: no spindle; spindle rpm and power are not judged	{}: 主軸がありません。主軸rpmと動力は判定されません	spindle=主軸 [book-high TW-DEJ-2002 p. 131]; spindle=主軸 [book-high TW-DEJ-2002 p. 131]	composed; terms settled
+Approach plane	アプローチ平面	plane=平面 [book-high TW-DEJ-2002 p. 68]	composed; terms settled
+Bottom of Part Z	部品底面Z	part=部品 [book-high TW-DEJ-2002 p. 19]	composed; terms settled
+Bottom of plate	プレート底面	plate=プレート [book-high TW-DEJ-2002 p. 3]	composed; terms settled
+Bottom of workpiece	ワーク底面	workpiece=ワーク [book-high FANUC-B-63944JA PDF p. 40]	composed; terms settled
+Cut Z	切削Z	cut=切削 [book-high FANUC-B-63944JA-2 PDF p. 56]	composed; terms settled
+Facing Plane Z	正面削り平面Z	facing=正面削り [book-high TW-DEJ-2002 p. 20]; plane=平面 [book-high TW-DEJ-2002 p. 68]	composed; terms settled
+Its own stock (the Stock node)	専用の素材 (素材ノード)	stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]; stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]	composed; terms settled
+Parting Plane Z	突切り平面Z	parting=突切り [book-high TW-DEJ-2002 p. 5]; plane=平面 [book-high TW-DEJ-2002 p. 68]	composed; terms settled
+R plane (feed starts here)	R平面 (ここから送り開始)	plane=平面 [book-high TW-DEJ-2002 p. 68]; feed=送り [book-high FANUC-B-63944JA PDF p. 40]	composed; terms settled
+Top Z (first cut level)	上面Z (最初の切削レベル)	cut=切削 [book-high FANUC-B-63944JA-2 PDF p. 56]	composed; terms settled
+Top of Part Z	部品上面Z	part=部品 [book-high TW-DEJ-2002 p. 19]	composed; terms settled
+Top of plate	プレート上面	plate=プレート [book-high TW-DEJ-2002 p. 3]	composed; terms settled
+Top of workpiece	ワーク上面	workpiece=ワーク [book-high FANUC-B-63944JA PDF p. 40]	composed; terms settled
+As the kind cuts	種類の切削どおり	cut=切削 [book-high FANUC-B-63944JA-2 PDF p. 56]	composed; terms settled
+Entered tool	入力した工具	tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]	composed; terms settled
+Export fixture profile as ASCII DXF	治具の輪郭をASCII DXFでエクスポート	fixture=治具 [book-high TW-DEJ-2002 p. 38]; profile=輪郭 [book-high TW-DEJ-2002 p. 77]	composed; terms settled
+Export tool list…	工具リストをエクスポート…	tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]	composed; terms settled
+Hide profile	輪郭を非表示	profile=輪郭 [book-high TW-DEJ-2002 p. 77]	composed; terms settled
+Save derived profile as ASCII DXF	導出した輪郭をASCII DXFで保存	profile=輪郭 [book-high TW-DEJ-2002 p. 77]	composed; terms settled
+Show profile	輪郭を表示	profile=輪郭 [book-high TW-DEJ-2002 p. 77]	composed; terms settled
++X wall	+X壁	wall=壁 [book-high TW-DEJ-2002 p. 153]	composed; terms settled
++Y wall	+Y壁	wall=壁 [book-high TW-DEJ-2002 p. 153]	composed; terms settled
+After: program stop (M0)	後: プログラム停止 (M0)	program=プログラム [book-high TW-DEJ-2002 p. 105]	composed; terms settled
+Ball nose	ボールエンドミル	ball-nose=ボールエンドミル [book-high TW-DEJ-2002 p. 80]	plural or variant of ball-nose
+Boss centre	ボス中心	boss=ボス [book-high TW-DEJ-2002 p. 108]	composed; terms settled
+Dovetail cutter	あり溝カッター	dovetail=あり溝 [book-high TW-DEJ-2002 p. 119]	composed; terms settled
+Electrode tip (down from approach)	電極先端 (アプローチから下)	electrode=電極 [book-high TW-DEJ-2002 p. 40]	composed; terms settled
+From stock box	素材ボックスから	stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]	composed; terms settled
+Morphed spiral	モーフィング螺旋	spiral=螺旋 [book-high TW-DEJ-2002 p. 131]	composed; terms settled
+Move part\nShow handles to move the selected part.	部品を移動\n選択した部品を移動するハンドルを表示します。	part=部品 [book-high TW-DEJ-2002 p. 19]; part=部品 [book-high TW-DEJ-2002 p. 19]	composed; terms settled
+Native tools	ネイティブ工具	tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]	composed; terms settled
+Part orientation	部品の向き	part=部品 [book-high TW-DEJ-2002 p. 19]	composed; terms settled
+Rotate part\nShow rings to rotate the selected part.	部品を回転\n選択した部品を回転するリングを表示します。	part=部品 [book-high TW-DEJ-2002 p. 19]; part=部品 [book-high TW-DEJ-2002 p. 19]	composed; terms settled
+Rotate: drag a ring on the selected part	回転: 選択した部品のリングをドラッグします	part=部品 [book-high TW-DEJ-2002 p. 19]	composed; terms settled
+Rough (undersized)	荒削り (アンダーサイズ)	rough=荒削り [book-high SIEMENS-SHOPTURN-JA PDF p. 263]	composed; terms settled
+Single electrode	単一電極	electrode=電極 [book-high TW-DEJ-2002 p. 40]	composed; terms settled
+Sinker electrode	形彫り電極	electrode=電極 [book-high TW-DEJ-2002 p. 40]	composed; terms settled
+Stock box	素材ボックス	stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]	composed; terms settled
+Stock source	素材の元	stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]	composed; terms settled
+Thread mill	ねじフライス	thread mill=ねじフライス [candidate SIEMENS-SHOPMILL-TM-JA PDF p. 85]	book medium [candidate]
+Toolpaths\nShow or hide all cached toolpaths.	工具経路\nキャッシュ済みのすべての工具経路を表示または非表示にします。	toolpath=工具経路 [book-high FANUC-B-63944JA PDF p. 89]; toolpath=工具経路 [book-high FANUC-B-63944JA PDF p. 89]	composed; terms settled
+Wear (G41/G42)	摩耗 (G41/G42)	wear=摩耗 [book-high FANUC-B-63944JA PDF p. 262]	composed; terms settled
+a sketch layer	スケッチレイヤ	sketch=スケッチ [book-high TW-DEJ-2002 p. 43]	composed; terms settled
+dovetail cutter	あり溝カッター	dovetail=あり溝 [book-high TW-DEJ-2002 p. 119]	composed; terms settled
+start point	出発点	start point=出発点 [candidate FANUC-B-63944JA PDF p. 194]	book medium [candidate]
+Tool: {}	工具: {}	tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]	composed; terms settled
+On plate {} at {}	プレート{}の{}上	plate=プレート [book-high TW-DEJ-2002 p. 3]	composed; terms settled
+Built-in vise {} - opens {} at most	内蔵万力{} - 最大{}まで開きます	vise=万力 [book-high TW-DEJ-2002 p. 122]	composed; terms settled
+Sketch '{}' layers:	スケッチ'{}'のレイヤ:	sketch=スケッチ [book-high TW-DEJ-2002 p. 43]	composed; terms settled
+      wall: {}	      壁: {}	wall=壁 [book-high TW-DEJ-2002 p. 153]	composed; terms settled
+cutter Ø {} {}, flutes {} {}, overall {} {}	カッターØ {} {}、刃数 {} {}、全長 {} {}	flutes=刃数 [book-high SIEMENS-SHOPMILL-TM-JA PDF p. 29]	composed; terms settled
+Feed ({})	送り ({})	feed=送り [book-high FANUC-B-63944JA PDF p. 40]	composed; terms settled
+Tool: {name}	工具: {name}	tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]	composed; terms settled
+tool {name} is now T{n}	工具{name}は現在T{n}です	tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]	composed; terms settled
+tool {name} updated	工具{name}を更新しました	tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]	composed; terms settled
+cutter profile not set: {err}	カッター輪郭が未設定です: {err}	profile=輪郭 [book-high TW-DEJ-2002 p. 77]	composed; terms settled
