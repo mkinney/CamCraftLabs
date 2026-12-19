@@ -6,6 +6,8 @@ publishes as the release notes.
 
 ## [Unreleased]
 
+- Check full-width slot depth against the material limit (`MACH-SLOT-DEPTH`, CamCraftLabs#639); mark the floor and both walls, with design and process suggestions.
+
 - New check: a hole too near a side face or another hole (MACH-HOLE-EDGE). A web under the smallest wall (1 mm unless you change it) is costly. A hole centre under 1.5 x its diameter from a side face is a note: the edge can tear if a screw or pin carries load there. The finding names the hole, the web and the face or the second hole. The book pages behind the rule are not checked yet, and the finding says so.
 - New: a bent sheet-metal part is checked for features that punch or bend badly: a hole smaller than the sheet is thick, holes too close to each other, to an edge or to a bend, narrow tabs, and (a note) sharp corners of the blank. Each finding gives the distance, the limit and the fixes for that problem.
 - New: tapped holes from the geometry. A rating groups the tap drill holes by thread and proposes them, for example "Tapped holes: looks like a tap drill for M5 x 0.8 (3 holes)"; a proposal costs no points. **Confirm threads** in the panel keeps the proposals in the design (one undo step) and rates again: each confirmed hole is then checked as a thread, 2 x its diameter deep, and a blind hole must leave room below the thread for the tap (for 1/4-20, 10.2 mm with a plug tap, 5.8 mm with a bottoming tap). The finding names the deepest full thread the hole allows with each tap. A hole whose face is named for a thread ("M6x1") is checked as that thread without a question.
