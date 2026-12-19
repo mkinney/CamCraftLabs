@@ -1,3 +1,8 @@
+---
+issue: 44
+summary: "Discord bot: `/machinability` and `/audit` wired in as queued jobs (\"working\" first, then an edit), real HTTPS attachment download with `ureq`, a test that no attachment stays on disk, test-server steps written and not run"
+---
+
 ## CamCraftLabs#44 - Discord bot: `/machinability`, `/audit`, the attachment download and the delete test
 
 **Decided.**

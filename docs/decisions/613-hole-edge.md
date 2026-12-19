@@ -1,3 +1,8 @@
+---
+issue: 613
+summary: "MOLD-HOLE-EDGE: the web is measured from the side of the hole (1 x D, 3 x D threaded, the larger D of a pair), to side faces that lean up to about 10 degrees; costly only in a glass-filled plastic, from a new `glass_filled` field of the material rows or the `glass_filled` setting; threaded holes are named by face id; a book rule may have `source_checked: false` while it names an open question"
+---
+
 ## CamCraftLabs#613 - moldability: the web beside a hole (MOLD-HOLE-EDGE)
 
 **Decided.**

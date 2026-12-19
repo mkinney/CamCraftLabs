@@ -1,3 +1,8 @@
+---
+issue: 337
+summary: "machinability clean result: just \"No problems found.\" on the static page, the browser page and the plugin panel; the checks that ran in a closed \"What was checked (N checks)\" list; \"Not checked\" linked to the notes; the static page keeps one plain picture labelled \"The part\" (no dot legend); the analysis's `summary` field and the CLI text are unchanged"
+---
+
 ## CamCraftLabs#337 - a clean result says just "No problems found."
 
 **Decided.** A machinability report with no findings, on the static `render --page` page (the example pages of the site), the browser page and the SolidCraft plugin's panel, shows:

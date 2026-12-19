@@ -1,0 +1,22 @@
+{
+  "severity": "note",
+  "title": "Parting line and the moving half",
+  "why": "The part shrinks onto the male steel, which should be on the moving (ejector) half.",
+  "numbers": "Flat parting plane where possible; male steel on the moving half, female on the fixed half; a reversed parting line needs ejection on the fixed half.",
+  "processes": [
+    "injection",
+    "epoxy-tooling",
+    "resin-epoxy"
+  ],
+  "source": "Bryce, Plastic Injection Molding, vol. III Mold Design and Construction Fundamentals (SME, 1998), determining the parting line",
+  "source_checked": true,
+  "pages": [
+    "58"
+  ],
+  "suggestions": [
+    {
+      "fix": "Put the cores on the moving half and the cavity on the fixed half.",
+      "trade_off": "The gate side is set by the cavity side."
+    }
+  ]
+}

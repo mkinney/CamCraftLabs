@@ -120,6 +120,8 @@ pub fn metal(process: &str, id: &str) -> Result<(String, Material), String> {
             strip_open: None,
             draft_min: None,
             bend: None,
+            rib_minimal: None,
+            rib_slight: None,
             glass_filled: false,
             glass: None,
         },
@@ -195,7 +197,9 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         hits.extend(cast_part::cored_holes(&rules, &field, &holes, &s, parting)?);
     }
     if on("MOLD-CORE-PIN") {
-        hits.extend(crate::core_pins::check(&rules, brep, &holes, s.pull)?);
+        hits.extend(crate::checks::core_pins::check(
+            &rules, brep, &holes, s.pull,
+        )?);
     }
     let sand = on("CAST-DRAFT-SAND");
     let (draft_hits, steps) = if on("CAST-DRAFT") || sand {

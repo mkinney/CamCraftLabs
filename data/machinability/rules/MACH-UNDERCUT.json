@@ -1,0 +1,31 @@
+{
+  "severity": "costly",
+  "title": "Face that the tool cannot reach",
+  "why": "A cutter reaches a face only along a straight path that is free of material. Where material is in the way from every allowed direction, a plain end mill cannot cut the face.",
+  "source": "Chitale and Gupta, Product Design and Manufacturing (7th ed., PHI Learning, 2023), design for machining ease: access of the cutting tools to the surface, recesses in holes; Boothroyd and Knight, Fundamentals of Machining and Machine Tools (2nd ed., Marcel Dekker, 1989), ch. 13 design for machining: surfaces accessible to the tool, tool clear of other surfaces, a recess that no tool can reach; Harvey Performance, In The Loupe: Undercutting End Mills for Maximum Versatility (2017-08-16), https://www.harveyperformance.com/in-the-loupe/undercutting-end-mills/; Hubs (Protolabs Network), How to design parts for CNC machining, https://www.hubs.com/knowledge-base/how-design-parts-cnc-machining/",
+  "source_checked": true,
+  "pages": [
+    "176, 178",
+    "417, 419",
+    "section Undercutting, read 2026-12-10",
+    "section Undercuts, read 2026-12-10"
+  ],
+  "suggestions": [
+    {
+      "fix": "Open the feature so that a straight tool path reaches it from one of the directions (a through slot, or a slope).",
+      "trade_off": "The shape of the part changes."
+    },
+    {
+      "fix": "Cut it with a T-slot cutter or a lollipop cutter.",
+      "trade_off": "A special tool, a small cut depth and a rounded profile."
+    },
+    {
+      "fix": "Split the part into two parts that are joined after machining.",
+      "trade_off": "An assembly step, and the joint line."
+    },
+    {
+      "fix": "Allow 4 or 5 axis machining, or EDM.",
+      "trade_off": "A different machine and a higher cost."
+    }
+  ]
+}

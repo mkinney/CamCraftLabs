@@ -1,3 +1,8 @@
+---
+issue: 540
+summary: "The `pages` deploys keep every waiting run (`queue: max`) and only the commit at the head of main (or of the pull request) is deployed; an older run skips, green; a failed lookup deploys nothing"
+---
+
 ## CamCraftLabs#540 - an older commit's Pages deploy does not replace a newer one
 
 **Decided.** The `pages` job of `ci.yml` keeps every waiting run of its concurrency group (`queue: max`, still one at a time, a running deploy never cancelled). Its first step after the checkout asks GitHub for the head of `main`, or of the pull request (`git/ref/heads/main`, `git/ref/pull/<N>/head`, with the job's read-only token). Every later step runs only when that head is the commit of the run. An older run ends green with a notice. A lookup that fails, or gives no commit, fails the job and deploys nothing.

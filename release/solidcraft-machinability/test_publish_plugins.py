@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import plugins  # noqa: E402
 import publish  # noqa: E402
 from test_publish import COMMIT, Base, FakeShell, git  # noqa: E402
-from test_readme import IEND, chunk, png  # noqa: E402
+from test_screenshots import IEND, chunk, png  # noqa: E402
 from test_workshop import HAND, PLUGIN_JSON, add_to, sample  # noqa: E402
 import workshop  # noqa: E402
 

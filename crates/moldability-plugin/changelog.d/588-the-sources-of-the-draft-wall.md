@@ -1,0 +1,1 @@
+- The sources of the draft, wall, rib, boss, gusset and corner numbers were read again. No limit changed. A finding on the wall variation of a crystalline plastic now cites the page of its 12.5 % limit, gusset findings no longer say "page not yet checked", and draft, rib and boss findings cite more sources (CamCraftLabs#588).

@@ -1,0 +1,33 @@
+{
+  "severity": "will_fail",
+  "title": "Pin gate on a two-plate mold",
+  "why": "A pin (pinpoint) gate is fed from a runner on its own plane, between the sprue plate and a floating plate, so it needs a three-plate mold; a two-plate mold has nowhere to put that runner.",
+  "numbers": "Orifice 0.5-0.8 x the wall, usually 0.8-2.0 mm, land 0.2-0.5 mm (Gastrow); 0.5-2.5 mm (Jones). Used here by mold make --gate pin, which builds the three-plate mold: the orifice 0.5 x the wall within 0.8-2.0 mm and a 0.5 mm land. No page read here gives the taper of the drop, the steel beside it or the opening strokes: the sprue's taper, 2 mm of steel and 10 mm of clearance over what must come out are our own picks (OPEN-PIN-DROP).",
+  "processes": [
+    "injection",
+    "epoxy-tooling"
+  ],
+  "source": "Gastrow, Injection Molds (4th ed., Hanser, 2006), the pinpoint gate in a three-plate mold; Jones, The Mould Design Guide (Smithers Rapra, 2008), pin gates",
+  "source_checked": true,
+  "pages": [
+    "2-6",
+    "355-371"
+  ],
+  "open": [
+    "OPEN-PIN-DROP"
+  ],
+  "limits": {
+    "orifice_wall_ratio": 0.5,
+    "orifice_min_mm": 0.8,
+    "orifice_max_mm": 2.0,
+    "land_mm": 0.5,
+    "margin_mm": 2.0,
+    "stroke_clear_mm": 10.0
+  },
+  "suggestions": [
+    {
+      "fix": "Build the three-plate mold (mold make --gate pin), or use an edge, fan, tab or tunnel gate on the two-plate mold.",
+      "trade_off": "A third plate and a second opening, or a gate mark on the part's side."
+    }
+  ]
+}

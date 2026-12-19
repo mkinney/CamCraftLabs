@@ -1,3 +1,8 @@
+---
+issue: 363
+summary: "nc-lint: generated rule sets for Mach3 mill (12 rules), Centroid CNC12 mill (5), Haas NGC lathe (15), Brother SPEEDIO (11), Yasnac LX3 lathe (10), Fanuc 16i/18i-MB (14), Fanuc 21i-MB (8) and Fadal CNC88 (13); LinuxCNC and Mach4 already had sets, so none of the ten is skipped; a rule is a warning where the claim does not say alarm or the check reads less than the control does; no same-group rule for the two Fanuc controls (the last code wins); `nc-lint --list-controls`; one command `sh scripts/nclint-regen.sh` regenerates every set after a new batch"
+---
+
 ## CamCraftLabs#363 - nc-lint rule sets for ten more controls, and one regenerate command
 
 **Decided.** Of the ten controls the issue names, eight get a new generated rule set and two already had one; none is skipped:

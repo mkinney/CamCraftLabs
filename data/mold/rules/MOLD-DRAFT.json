@@ -1,0 +1,37 @@
+{
+  "severity": "costly",
+  "limits": {
+    "outside_deg": 0.5,
+    "inside_deg": 1.0
+  },
+  "title": "Face without enough draft",
+  "why": "The part shrinks onto the core and away from the cavity wall. A face along the pull with no draft scrapes or sticks as the mold opens.",
+  "numbers": "Outside (cavity) faces at least 0.25-0.5 deg, inside (core) faces 0.5-1 deg; reinforced resins 1-1.5 deg under 1 in deep, 1.5-3 deg deeper (Campo). Services: Xometry 0.5 deg minimum and by depth 0.25-0.5 deg to 25 mm, 1-2 deg to 75 mm, 2-3 deg to 150 mm, 3-5 deg deeper; Protolabs 0.5 deg minimum, 2 deg for most; Hubs 2 deg plus 1 deg per 25 mm (the highest). Glass-filled grades at least 1 deg on every face along the pull (DARCOM-P 706-314); a material row of materials.json raises the check's limits to its draft_min (CamCraftLabs#609). Bayer: at least 0.5 deg for most resins, 1 deg for easy ejection, 1-2 deg for SAN.",
+  "processes": [
+    "injection",
+    "epoxy-tooling",
+    "resin-epoxy",
+    "rotational"
+  ],
+  "source": "Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006), wall draft angle per side; Xometry, Draft Angle: Calculations and Best Practices, https://www.xometry.com/resources/injection-molding/draft-angle/; Protolabs, Plastic Injection Molding Design Guidelines, https://www.protolabs.com/services/injection-molding/plastic-injection-molding/design-guidelines/; Hubs (Protolabs Network), Why is draft angle design essential for injection molding?, https://www.hubs.com/knowledge-base/draft-angle/; US Army Materiel Development and Readiness Command, DARCOM-P 706-314 (April 1981), draft of glass-filled thermoplastics; Bayer, Part and Mold Design: Thermoplastics, draft",
+  "source_checked": true,
+  "pages": [
+    "213",
+    "draft by wall depth, read 2026-12-10",
+    "section Draft, read 2026-12-10",
+    "draft by height, read 2026-12-10",
+    "6-2",
+    "32"
+  ],
+  "suggestions": [
+    {
+      "fix": "Add draft to the faces along the pull: at least 0.5 deg outside and 1 deg inside, more for deep walls.",
+      "trade_off": "The walls taper, so a mating part or a constant wall thickness may need a change."
+    },
+    {
+      "fix": "Move the parting line to the middle of a deep wall so that each half drafts a shorter wall.",
+      "trade_off": "A parting line mark around the middle of the part."
+    }
+  ],
+  "part_check": true
+}

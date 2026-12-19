@@ -1,3 +1,8 @@
+---
+issue: 88
+summary: "Publishing the evaluation pages on craftydevs.org under `camcraft/labs/` is OK'd by the repo owner; the CamCraft maintainer accepted the support page"
+---
+
 ## CamCraftLabs#88 - publishing the evaluation pages
 
 **Decided.** The repo owner OKs publishing Labs evaluation pages on craftydevs.org under `camcraft/labs/` (2026-12-07). The CamCraft maintainer has seen and accepted the support page the same evening. Each page keeps the banner "Labs evaluation build - not a released tool" and its build commit; `check_site.py` still enforces both. A page joins the site when its tool is ready (`scripts/site/tools.toml`, `web = true`); no further OK per page.

@@ -17,6 +17,7 @@ on:
       - "crates/mold/**"
       - "crates/nclint-web/web/smoke-server.mjs"
       - "data/mold/**"
+      - "build-support/**"
       - "tools/mold-parts/designs/**"
   push:
     branches: [main]
@@ -31,6 +32,7 @@ on:
       - "crates/mold/**"
       - "crates/nclint-web/web/smoke-server.mjs"
       - "data/mold/**"
+      - "build-support/**"
       - "tools/mold-parts/designs/**"
 permissions:
   contents: read

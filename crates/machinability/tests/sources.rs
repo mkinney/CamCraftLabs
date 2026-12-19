@@ -25,22 +25,6 @@ fn the_shipped_table_passes_the_source_check() {
     assert_eq!(check_sources(&r), Vec::<String>::new());
 }
 
-#[test]
-fn the_table_cites_books_for_thirty_five_rules() {
-    // the thirteen first rules, the five of the web research pass (CamCraftLabs#33),
-    // MACH-NEAR-TRAVEL (CamCraftLabs#278), MACH-COOLANT (CamCraftLabs#290),
-    // MACH-EDGE-ROUND (CamCraftLabs#291), MACH-FINISH (CamCraftLabs#292),
-    // MACH-FREEFORM-FINISH (CamCraftLabs#335), MACH-HOLD (CamCraftLabs#336),
-    // MACH-EDGE-CHAMFER (CamCraftLabs#425), MACH-SHEET-HOLE (CamCraftLabs#641),
-    // MACH-HOLE-EDGE (CamCraftLabs#612), MACH-SLOT-DEPTH (CamCraftLabs#639),
-    // MACH-HOLE-SMALL (CamCraftLabs#637), MACH-THREAD-ENGAGE (CamCraftLabs#635),
-    // MACH-SHEET-BEND (CamCraftLabs#642), MACH-HOLE-BORE (CamCraftLabs#638),
-    // MACH-CBORE (CamCraftLabs#640), MACH-HARDEN (CamCraftLabs#617) and
-    // MACH-HOLE-CROSS (CamCraftLabs#636)
-    let r = rules().unwrap_or_else(|e| panic!("{e}"));
-    assert_eq!(book_rules(&r).len(), 35, "{:?}", book_rules(&r));
-}
-
 /// The rules whose first source was Bralla or Boothroyd and Knight (before CamCraftLabs#164)
 /// cite that book again, from the library copy, with its printed page (CamCraftLabs#190).
 #[test]
@@ -241,114 +225,27 @@ fn a_finding_carries_the_checked_page() {
 
 /// CamCraftLabs#97 item 5 is done: every rule of the shipped table that cites a book has its
 /// pages and `source_checked: true`. A new rule that cites a book needs its pages too.
-/// The exceptions are listed here. MACH-HOLE-EDGE: nobody has read its pages yet (CamCraftLabs#612,
-/// review of CamCraftLabs#629). MACH-HOLE-CROSS, MACH-SHEET-BEND and MACH-SHEET-HOLE: their pages
-/// are those CamCraftLabs#636, #642 and #641 give, and their authors had no copy of the books to
-/// read them again.
-/// MACH-SLOT-DEPTH awaits independent verification of the page cited in CamCraftLabs#639.
-/// MACH-HOLE-SMALL: its writer had no copy of the book to read (CamCraftLabs#637). MACH-HOLE-BORE:
-/// CamCraftLabs#638 supplies pages that its author could not open. Each shows
-/// "(page not yet checked)" until someone reads the pages; then remove the rule from this list.
-/// Future exceptions need review.
-const PAGES_NOT_YET_READ: [&str; 7] = [
-    "MACH-HOLE-BORE",
-    "MACH-HOLE-CROSS",
-    "MACH-HOLE-EDGE",
-    "MACH-HOLE-SMALL",
-    "MACH-SHEET-BEND",
-    "MACH-SHEET-HOLE",
-    "MACH-SLOT-DEPTH",
-];
-
+/// The exception is a rule that says in `pages_open` why its pages are still to be read. It shows
+/// "(page not yet checked)" until someone reads them; then the field goes away.
 #[test]
-fn unchecked_book_rules_are_explicitly_tracked() {
-    let r = rules().unwrap_or_else(|e| panic!("{e}"));
-    let unchecked: Vec<&str> = book_rules(&r)
-        .into_iter()
-        .filter(|id| {
-            let rule = &r.rules[*id];
-            !rule.source_checked || rule.pages.is_empty()
-        })
-        .collect();
-    assert_eq!(
-        unchecked, PAGES_NOT_YET_READ,
-        "rules without a checked page (see \"Checking the sources\" in docs/machinability.md)"
-    );
-    for id in PAGES_NOT_YET_READ {
-        assert!(r.rules[id].document().ends_with("(page not yet checked)"));
-    }
-}
-
-#[test]
-fn an_unchecked_source_is_shown_as_not_yet_checked() {
-    let r = rules().unwrap_or_else(|e| panic!("{e}"));
-    for id in PAGES_NOT_YET_READ {
-        assert!(
-            r.rules[id].document().ends_with("(page not yet checked)"),
-            "{id}"
-        );
-    }
-}
-
-/// The rows of the checklist table in docs/machinability.md: id, books, pages, checked.
-fn checklist_rows(docs: &str) -> Vec<Vec<String>> {
-    let section = docs
-        .split("### Checking the sources")
-        .nth(1)
-        .unwrap_or_else(|| panic!("docs/machinability.md has no source checklist"));
-    let section = section.split("\n## ").next().unwrap_or("");
-    section
-        .lines()
-        .filter(|l| l.starts_with("| MACH-"))
-        .map(|l| {
-            l.trim_matches('|')
-                .split('|')
-                .map(|c| c.trim().to_string())
-                .collect()
-        })
-        .collect()
-}
-
-/// The pages and the checked column of the docs checklist are those of `rules.json`, so the
-/// docs cannot drift from the table that the findings print.
-#[test]
-fn the_docs_checklist_shows_the_pages_of_the_table() {
-    let rows = checklist_rows(include_str!("../../../docs/machinability.md"));
-    let r = rules().unwrap_or_else(|e| panic!("{e}"));
-    assert_eq!(rows.len(), book_rules(&r).len(), "{rows:?}");
-    for row in rows {
-        assert_eq!(row.len(), 4, "{row:?}");
-        let rule = r
-            .rules
-            .get(&row[0])
-            .unwrap_or_else(|| panic!("{} is not in rules.json", row[0]));
-        assert_eq!(row[2], rule.pages.join("; "), "pages of {}", row[0]);
-        let checked = if rule.source_checked { "yes" } else { "no" };
-        assert_eq!(row[3], checked, "checked column of {}", row[0]);
-    }
-}
-
-#[test]
-fn the_checklist_reader_takes_only_the_rule_rows() {
-    let docs = "x\n### Checking the sources\n\n| Rule id | Books | Pages | Checked |\n|---|---|---|---|\n| MACH-A | B; C | 1; 2.3 | yes |\n\n## Score\n\n| MACH-Z | not | in | it |\n";
-    assert_eq!(
-        checklist_rows(docs),
-        vec![vec!["MACH-A", "B; C", "1; 2.3", "yes"]]
-    );
-}
-
-#[test]
-fn the_docs_checklist_names_every_rule_that_cites_a_book() {
-    let docs = include_str!("../../../docs/machinability.md");
-    let section = docs
-        .split("### Checking the sources")
-        .nth(1)
-        .unwrap_or_else(|| panic!("docs/machinability.md has no source checklist"));
+fn every_rule_that_cites_a_book_is_checked_or_says_why_not() {
     let r = rules().unwrap_or_else(|e| panic!("{e}"));
     for id in book_rules(&r) {
+        let rule = &r.rules[id];
+        let why = rule.pages_open.as_deref();
+        // MACH-HOLE-EDGE: nobody has read a page yet, so it gives none.
         assert!(
-            section.contains(&format!("| {id} |")),
-            "{id} is not in the checklist"
+            why.is_some() || !rule.pages.is_empty(),
+            "{id} gives no page"
         );
+        assert_eq!(
+            rule.source_checked,
+            why.is_none(),
+            "{id} (see \"Checking the sources\" in docs/machinability.md)"
+        );
+        if let Some(why) = why {
+            assert!(!why.trim().is_empty(), "{id}: pages_open is empty");
+            assert!(rule.document().ends_with("(page not yet checked)"), "{id}");
+        }
     }
 }

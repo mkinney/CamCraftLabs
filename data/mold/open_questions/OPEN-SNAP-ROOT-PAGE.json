@@ -1,0 +1,6 @@
+{
+  "section10": 0,
+  "needs": "source",
+  "source_checked": false,
+  "question": "The page and the two limits of MOLD-SNAP-ROOT (arm thickness 1/2 to 2/3 of the wall, root radius 0.015 in) were taken from CamCraftLabs#615 and not re-read when the rule was written. Read Bayer p. 87 and confirm the numbers."
+}

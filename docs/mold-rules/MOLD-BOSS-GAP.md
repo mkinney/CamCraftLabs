@@ -1,0 +1,5 @@
+# MOLD-BOSS-GAP
+
+**Fires when.** A boss stands less than 3 mm clear of a side wall that it does not touch (a plane face square to the boss axis that turns to the boss and rises over at least half its height), or two bosses stand less than 2 x T clear of each other. The gap is measured from the outside of the boss to the inside face of the wall, or boss outside to boss outside: the sources measure the wall gap from the boss outside, and their figure draws the gap of two bosses the same way. A wall that the boss runs into is left out (the MOLD-BOSS joint finding, so there is no double finding), and so is a wall that a rib ties to the boss (two opposite faces that the boss meets, one of which runs over at least half of the gap); each other wall near the same boss is still measured. The round strokes of molded lettering (a dot, an O; what MOLD-TEXT groups) are not bosses here (CamCraftLabs#625)
+
+**Limit.** wall gap 3 mm, boss gap 2 x T (Draft angle design notes PDF p. 13 and EMME361 slides PDF p. 46)

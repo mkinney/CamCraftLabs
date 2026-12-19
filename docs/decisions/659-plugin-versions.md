@@ -1,3 +1,8 @@
+---
+issue: 659
+summary: "Machinability 0.3.0 and Moldability 0.2.0 (minor: new checks and actions); changelog lines of changes that shipped in v0.2.3 / v0.1.1 (built from `9d9131ed`) move under those versions"
+---
+
 ## CamCraftLabs#659 - Machinability 0.3.0 and Moldability 0.2.0
 
 **Decided.** Machinability goes from 0.2.3 to 0.3.0 and Moldability from 0.1.1 to 0.2.0. Both are

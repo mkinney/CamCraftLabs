@@ -1,3 +1,8 @@
+---
+issue: 20
+summary: "refs and formulas part 1: 106 confirmed open-access citations, 5 formula facts with a property-tested crate, a harness against CamCraft's own functions"
+---
+
 ## CamCraftLabs#20 - References and formula facts as data, part 1
 
 **Decided.** Part 1 publishes data and a check, not tools:

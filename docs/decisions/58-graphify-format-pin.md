@@ -1,3 +1,8 @@
+---
+issue: 58
+summary: "graphify import: the format pin from a real graphify v0.9.129 run: the reader requires `graph.schema_version: 1`; the early `format_version` idea is dropped; no graph or node list is published"
+---
+
 ## CamCraftLabs#58 - graphify import: the format pin from a real graphify run
 
 Refs CamCraftLabs#58 and its follow-up CamCraftLabs#100 (item 2).

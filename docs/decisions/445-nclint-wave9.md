@@ -1,3 +1,8 @@
+---
+issue: 445
+summary: "nc-lint wave 9: generated rule sets for eight controls from verified ncfacts (Allen-Bradley 9/Series, Brother TC-31A and TC-32B, Beckhoff TwinCAT CNC, ANILAM 5000M, 6000M and 4200T, Bosch CC 100 M; 70 rules); agie-agievision is skipped (0 exported facts: message manual only, by the batch 1 audit) and ANILAM 3000M is skipped (conversational cycle blocks, nothing checkable); a rule is a warning where the claim is inferred, the block is taken, or the check reads less than the control does"
+---
+
 ## CamCraftLabs#445 - nc-lint rule sets, wave 9
 
 **Decided.** Eight controls get a generated rule set, 70 rules in all. Each rule names its verified `ncfacts` claims in `rules/generated/spec/<control>.toml`; the set is in `nc-lint`, the fold-in crate and the web page.

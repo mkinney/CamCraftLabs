@@ -1,3 +1,8 @@
+---
+issue: 135
+summary: "CamCraft's render pairs (`images/*.png`) inline in the `v` view with an image protocol, 48 x 18 cells each (the render's 4:3), under a `<case>: <n>-<operation>` title, notes after the last pair; plot pairs keep their own rule; without a protocol the pairs stay listed by name"
+---
+
 ## CamCraftLabs#135 - CamCraft's render pairs inline in the `v` view
 
 **Decided.**

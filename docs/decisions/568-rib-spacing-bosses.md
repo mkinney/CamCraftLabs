@@ -1,3 +1,8 @@
+---
+issue: 568
+summary: "rib spacing is a third measure of MOLD-RIB (under 2 x the wall centre to centre costly, 2 to 3 x a note; the split our own); a boss joined to a wall or rib (at least half round, a sharp inside edge along its axis) is a boss, not MOLD-THICK, and a thick joint gets a MOLD-BOSS finding offering a 0.6 x wall connecting rib, with no boss-to-wall distance"
+---
+
 ## CamCraftLabs#568 - Rib spacing, and bosses joined to a wall or rib
 
 **Decided.** Rib spacing is a third measure of `MOLD-RIB`, not a new rule id: two neighbouring

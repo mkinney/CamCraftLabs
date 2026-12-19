@@ -1,3 +1,8 @@
+---
+issue: 430
+summary: "the machinability page checks SolidCraft designs (`.sc`, `.solidcraft`) again, which reverses the file reading of CamCraftLabs#330: one shared `design-reader/` folder for the Labs pages, fetched with the first design; the engine in a web worker with time limits and as gzip parts under Cloudflare Pages' 25 MiB; the plugin pointer is a tip; a design's machining intent goes into the settings and is used at once; CI caches the built engine (about 40 MB) and runs the native reader tests on pull requests only when the reader changes"
+---
+
 ## CamCraftLabs#430 - the Labs pages open SolidCraft designs again, with one shared reader
 
 **Decided.**

@@ -1,3 +1,8 @@
+---
+issue: 39
+summary: "Support-tiers prototype: Python rules as tests, generated post list with the CamCraft commit, software checks apart from the tier, form plus intake script, local static page"
+---
+
 ## CamCraftLabs#39 - support-tiers prototype
 
 Prototype of NeoTech/Camcraft#5157 (design) and #5162 (data file, rules, page). Usage and files: [`docs/support-tiers.md`](../support-tiers.md). Item 6 (real reports) is not part of this PR.

@@ -1,0 +1,27 @@
+{
+  "severity": "costly",
+  "title": "Deep hole",
+  "why": "A twist drill gets harder to use as the depth grows: chips do not leave, coolant does not arrive and the drill wanders. Beyond about 3 diameters the drill must be pecked, and beyond about 8 a gun drill or another deep-hole method is used.",
+  "source": "Machinery's Handbook (29th ed., Industrial Press, 2012): drilling difficulties, peck feed for deep holes; Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.5 machined round holes: usual and practical drilling depth, deep holes over 3 diameters, gun drilling; Sandvik Coromant, Drilling tips, https://www.sandvik.coromant.com/en-us/knowledge/drilling/drilling-tips; Cutting Tool Engineering, Right tool makes deep holes easier to drill (2015-01), https://ctemag.com/articles/right-tool-makes-deep-holes-easier-drill/",
+  "source_checked": true,
+  "pages": [
+    "1064",
+    "4.47, 4.50, 4.56",
+    "drilling deeper than 3 times the diameter, read 2026-12-10",
+    "what counts as a deep hole, read 2026-12-10"
+  ],
+  "suggestions": [
+    {
+      "fix": "Make the hole shorter or larger in diameter.",
+      "trade_off": "The shape changes."
+    },
+    {
+      "fix": "Drill from both sides if the hole goes through.",
+      "trade_off": "Two setups and a small step where the holes meet."
+    },
+    {
+      "fix": "Use a gun drill or a deep-hole drill.",
+      "trade_off": "A special machine or a sub-contractor."
+    }
+  ]
+}

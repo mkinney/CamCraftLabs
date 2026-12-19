@@ -1,3 +1,8 @@
+---
+issue: 44
+summary: "the /report row of the bot command table names CamCraftLabs#105 and CamCraftLabs#170 as closed (the owner's real 770MX report went through the path); the stale #171 pointers in the README open-limits row and the support-tiers docs stay with the owner after his close of #171; the remaining #44 Done-means item (the test-server run) stays with the owner in #167"
+---
+
 # CamCraftLabs#44 - the /report row of the command table names the completed real 770MX report; the closed #171 pointers stay with the owner
 
 **Decided.**

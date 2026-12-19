@@ -1,3 +1,8 @@
+---
+issue: 552
+summary: "ncfacts export of knowledge-graph batches 27-35 in batches 16-18 under the rules of batches 1-15: 23 new controls (one of them has no verified fact and exports nothing), then the changed ones; bare-number subjects that are parameters are exported, alarm lists stay held"
+---
+
 ## CamCraftLabs#552 - ncfacts export of knowledge-graph batches 27-35, batch 16
 
 **Decided.** Export 12 new controls. The rules are the ones of batches 1-15. Counts per control and per reason are in [`docs/ncfacts-audit/batch-16.md`](../ncfacts-audit/batch-16.md). The rest of CamCraftLabs#552 follows in batch 17 (the other new controls) and batch 18 (the controls that changed).

@@ -308,17 +308,13 @@ fn a_gate_in_the_thin_wall_is_named() {
 }
 
 #[test]
-fn the_finding_cites_its_page_and_marks_our_own_number() {
+fn the_finding_cites_the_pages_of_both_limits() {
     let c = run(&walled_box(0.0, 0.0, 2.0, 2.6), &with("pp"));
     let f = of(&c, RULE)[0];
     let doc = f.why.source.document.clone().unwrap_or_default();
-    assert!(doc.contains("Bayer") && doc.contains("pp. 20, 22"), "{doc}");
-    assert!(f.why.text.contains("our own reading"), "{}", f.why.text);
-    let r = mold::rules::rules().expect("rules");
-    assert_eq!(
-        r.open_questions["OPEN-WALL-VAR-CRYSTALLINE"].needs,
-        "source"
-    );
+    assert!(doc.contains("Bayer") && doc.contains("pp. 20-22"), "{doc}");
+    assert!(f.why.text.contains("Bayer p. 21"), "{}", f.why.text);
+    assert!(!f.why.text.contains("our own reading"), "{}", f.why.text);
 }
 
 #[test]

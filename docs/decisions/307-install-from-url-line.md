@@ -1,3 +1,8 @@
+---
+issue: 307
+summary: "the guide's Install from URL line names every SolidCraft build the plugin supports (0.52.0 and later) as offering the form, and sources the Mac App Store exception from the host's own code; a test pins both"
+---
+
 ## CamCraftLabs#307 - the Install from URL line: every supported build, and the sourced Mac App Store exception
 
 **Decided.** The guide's Install step names **Install from URL…** as sitting beside **Install

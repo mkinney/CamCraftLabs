@@ -12,8 +12,9 @@ mod change;
 mod panel;
 
 pub use change::{Change, apply_change, change};
-pub use panel::{CHANGED, EDIT_ENTRY, NONE, SET_ENTRY, dialog, edit_values, sentence};
+pub use panel::{EDIT_ENTRY, SET_ENTRY, dialog, edit_values, line, sentence};
 
+use crate::text::{field_error, t, tf};
 use machinability::Settings;
 use serde_json::{Map, Value, json};
 
@@ -29,13 +30,13 @@ pub const FIELDS: [&str; 6] = [
     "hardened",
 ];
 /// The machines an intent may name, as the tool directions of
-/// `machinability::settings::parse_directions`, with what each one is.
+/// `machinability::settings::parse_directions`, with the text id of what each one is.
 pub const MACHINES: [(&str, &str); 5] = [
-    ("3axis", "3-axis mill, from the top only"),
-    ("6", "3-axis mill, the part turned to any of its six sides"),
-    ("3+2", "3+2: the six sides and the 45 degree directions"),
-    ("4axis", "4-axis indexer around X (A axis)"),
-    ("4axis-b", "4-axis indexer around Y (B axis)"),
+    ("3axis", "machine.top"),
+    ("6", "machine.six"),
+    ("3+2", "machine.six_tilted"),
+    ("4axis", "machine.indexer_a"),
+    ("4axis-b", "machine.indexer_b"),
 ];
 /// The largest smallest-tool diameter, in mm: twice the rating dialog's largest radius (100 mm).
 pub const MAX_TOOL_DIAMETER: f64 = 200.0;
@@ -63,7 +64,7 @@ pub struct Intent {
 fn material(m: &str) -> Result<String, String> {
     machinability::material::lookup(m.trim())
         .map(|(id, _)| id)
-        .map_err(|e| format!("material: {e}"))
+        .map_err(|e| field_error("material", &e))
 }
 
 fn machine(m: &str) -> Result<String, String> {
@@ -74,20 +75,27 @@ fn machine(m: &str) -> Result<String, String> {
         .map(|(id, _)| id.to_string())
         .ok_or_else(|| {
             let ids: Vec<&str> = MACHINES.iter().map(|(id, _)| *id).collect();
-            format!("machine: `{m}` is not one of {}", ids.join(", "))
+            field_error(
+                "machine",
+                &tf(
+                    "error.not_one_of",
+                    &[("value", &m), ("ids", &ids.join(", "))],
+                ),
+            )
         })
 }
 
 fn finish(x: f64) -> Result<f64, String> {
-    machinability::finish::parse(&x.to_string()).map_err(|e| format!("finish_ra: {e}"))
+    machinability::finish::parse(&x.to_string()).map_err(|e| field_error("finish_ra", &e))
 }
 
 fn tool(d: f64) -> Result<f64, String> {
     if d.is_finite() && d > 0.0 && d <= MAX_TOOL_DIAMETER {
         Ok(d)
     } else {
-        Err(format!(
-            "tool_min_diameter: give a number above 0 and at most {MAX_TOOL_DIAMETER} mm"
+        Err(field_error(
+            "tool_min_diameter",
+            &tf("error.above_zero", &[("max", &MAX_TOOL_DIAMETER)]),
         ))
     }
 }
@@ -101,18 +109,21 @@ fn yes_no(t: &str) -> Result<bool, String> {
     match t.trim().to_ascii_lowercase().as_str() {
         "yes" => Ok(true),
         "no" => Ok(false),
-        _ => Err(format!("hardened: give yes or no, not `{t}`")),
+        _ => Err(field_error(
+            "hardened",
+            &tf("error.yes_no", &[("value", &t)]),
+        )),
     }
 }
 
 fn number(v: &Value, key: &str) -> Result<f64, String> {
     v.as_f64()
         .filter(|x| x.is_finite())
-        .ok_or(format!("{key}: give a number"))
+        .ok_or_else(|| field_error(key, t("error.number")))
 }
 
 fn text<'a>(v: &'a Value, key: &str) -> Result<&'a str, String> {
-    v.as_str().ok_or(format!("{key}: give text"))
+    v.as_str().ok_or_else(|| field_error(key, t("error.text")))
 }
 
 impl Intent {
@@ -186,19 +197,19 @@ impl Intent {
     /// Reads an intent object, checking every field as `set-intent` does.
     pub fn from_json(v: &Value) -> Result<Intent, String> {
         let Value::Object(o) = v else {
-            return Err("the intent is not an object".into());
+            return Err(t("error.intent.object").into());
         };
         if let Some(k) = o.keys().find(|k| !FIELDS.contains(&k.as_str())) {
-            return Err(format!(
-                "`{k}` is not an intent field; the fields are {}",
-                FIELDS.join(", ")
+            return Err(tf(
+                "error.intent.field",
+                &[("field", k), ("fields", &FIELDS.join(", "))],
             ));
         }
         let stock_of = |v: &Value| -> Result<[f64; 3], String> {
             let a = v
                 .as_array()
                 .filter(|a| a.len() == 3)
-                .ok_or("stock: give [x, y, z] in mm")?;
+                .ok_or_else(|| field_error("stock", t("error.size_list")))?;
             stock([
                 number(&a[0], "stock")?,
                 number(&a[1], "stock")?,
@@ -225,7 +236,10 @@ impl Intent {
             stock: o.get("stock").map(stock_of).transpose()?,
             hardened: o
                 .get("hardened")
-                .map(|v| v.as_bool().ok_or("hardened: give true or false"))
+                .map(|v| {
+                    v.as_bool()
+                        .ok_or_else(|| field_error("hardened", t("error.true_false")))
+                })
                 .transpose()?,
         })
     }
@@ -238,9 +252,7 @@ pub fn stored(document: &Value) -> Result<Option<Intent>, String> {
         None | Some(Value::Null) => Ok(None),
         Some(v) => Intent::from_json(v)
             .map(|i| (!i.is_empty()).then_some(i))
-            .map_err(|e| {
-                format!("the design's intent does not read ({e}); set it again with set-intent, or remove it with remove \"all\"")
-            }),
+            .map_err(|e| tf("error.intent.unreadable", &[("reason", &e)])),
     }
 }
 
@@ -315,61 +327,27 @@ pub fn settings(values: &Value, intent: Option<&Intent>) -> Result<(Settings, Va
 pub fn schema() -> Value {
     let machines: Vec<String> = MACHINES
         .iter()
-        .map(|(id, t)| format!("{id} ({t})"))
+        .map(|(id, title)| format!("{id} ({})", t(title)))
         .collect();
     let length = |title: &str| json!({"type": "number", "title": title, "default": 0, "minimum": 0, "unit": "mm"});
+    let stock = |axis: &str| length(&tf("field.intent.stock", &[("axis", &axis)]));
     json!({"type": "object", "additionalProperties": false, "properties": {
-        "material": {"type": "string", "title": "Material", "default": "",
-            "description": "A material id of the rating dialog's list, for example aluminum-6061 or stainless-304. Empty: keep."},
-        "machine": {"type": "string", "title": "Machine", "default": "",
-            "description": format!("One of: {}. Empty: keep.", machines.join("; "))},
-        "finish_ra": {"type": "number", "title": "Required finish, Ra in micrometres (0 = keep)",
+        "material": {"type": "string", "title": t("field.material"), "default": "",
+            "description": t("field.intent.material.help")},
+        "machine": {"type": "string", "title": t("field.machine"), "default": "",
+            "description": tf("field.intent.machine.help", &[("machines", &machines.join("; "))])},
+        "finish_ra": {"type": "number", "title": t("field.intent.finish"),
             "default": 0, "minimum": 0},
-        "tool_min_diameter": length("Smallest tool diameter (0 = keep)"),
-        "stock_x": length("Stock X (0 = keep)"),
-        "stock_y": length("Stock Y (0 = keep)"),
-        "stock_z": length("Stock Z (0 = keep)"),
-        "hardened": {"type": "string", "title": "Hardened after machining (steels)", "default": "",
+        "tool_min_diameter": length(t("field.intent.tool")),
+        "stock_x": stock("X"),
+        "stock_y": stock("Y"),
+        "stock_z": stock("Z"),
+        "hardened": {"type": "string", "title": t("field.intent.hardened"), "default": "",
             "enum": ["", "yes", "no"],
-            "description": "yes: a steel part quenched after machining (MACH-HARDEN); no: not hardened. Empty: keep."},
-        "remove": {"type": "string", "title": "Remove fields", "default": "",
-            "description": format!("Fields to take out, for example \"finish_ra stock\", or {REMOVE_ALL}. Empty: none.")}
+            "description": t("field.intent.hardened.help")},
+        "remove": {"type": "string", "title": t("field.intent.remove"), "default": "",
+            "description": tf("field.intent.remove.help", &[("all", &REMOVE_ALL)])}
     }})
-}
-
-/// The panel's sentence of an intent: "Rated with the design's intent: ...".
-pub fn line(i: &Intent) -> String {
-    let mut parts = Vec::new();
-    if let Some(m) = &i.material {
-        parts.push(m.clone());
-    }
-    if let Some(m) = &i.machine {
-        let title = MACHINES
-            .iter()
-            .find(|(id, _)| id == m)
-            .map_or(m.as_str(), |(_, t)| t);
-        parts.push(title.to_string());
-    }
-    if let Some(f) = i.finish_ra {
-        parts.push(format!("finish Ra {f} µm"));
-    }
-    if let Some(d) = i.tool_min_diameter {
-        parts.push(format!("smallest tool {d} mm"));
-    }
-    if let Some([x, y, z]) = i.stock {
-        parts.push(format!("stock {x} x {y} x {z} mm"));
-    }
-    if let Some(h) = i.hardened {
-        parts.push(
-            if h {
-                "hardened after machining"
-            } else {
-                "not hardened"
-            }
-            .to_string(),
-        );
-    }
-    format!("Rated with the design's intent: {}.", parts.join(", "))
 }
 
 /// Puts the intent a rating used in it: the reply's `intent` (`used`, from [`settings`]) and the
@@ -386,7 +364,7 @@ pub fn add(rated: &mut crate::Rated, used: Value, intent: Option<&Intent>) {
         model: rated.model.clone(),
         view: Default::default(),
         chosen: None,
-        status: crate::rated::RATED.into(),
+        status: t("status.rated").into(),
     };
     rated.cells = crate::report::screen(&saved);
 }

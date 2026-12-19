@@ -1,3 +1,8 @@
+---
+issue: 116
+summary: "schema-fingerprint: a read-only manifest and static shape hashes over CamCraft's saved project types; compare two commits and replay the last 20 saved-type merges; missing version bumps and migration fixtures become shared findings, never CamCraft posts"
+---
+
 ## CamCraftLabs#116 - schema-fingerprint
 
 **Decided.** A new crate `schema-fingerprint` reads a CamCraft clone read-only and hashes the normalised shape of every top-level `struct` or `enum` under `crates/app/src/project` that derives `Serialize` or `Deserialize`. The contract is data in `lane/schema-fingerprint.toml`: source roots, the version file, the fixture roots, fixture markers and the replay path. `compare` fingerprints two commits; `replay` walks the last 20 first-parent merge commits that touch saved-type sources and compares each merge base with the merged head. A changed shape with no changed `*PROJECT_VERSION` constant is `SCHEMA-FP-SHAPE-NO-VERSION`; a changed shape with no changed fixture under the configured fixture roots is `SCHEMA-FP-NO-MIGRATION-FIXTURE`. Both are findings in the shared CamCraftLabs#34 form. Nothing is posted on CamCraft. The extractor reads only top-level, column-0 items of non-test source files (`*_tests.rs`, `tests.rs` and `tests/` are excluded), and a serde derive it cannot read — no item header, or a body with no close — is reported in the comparison's `skipped` list, so nothing fails silently. The cache-key and generator-setting types the issue names are outside the project root and are not covered yet; the doc's Limits say where they are and that a manifest root covers them.
