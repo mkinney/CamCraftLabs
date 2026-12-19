@@ -1,5 +1,5 @@
 {
-  "note": "CamCraftLabs#636 test part 'cross_holes': a 60x24x16 block stepped down to 8 mm for x over 10, with a D8 hole along Z and a D8 hole along Y whose axes cross at (-12, 0, 8), and a D6 hole along Z with its axis on the step wall. The same part as tools/step-reader/make_parts_plain7.py. The second sketch coordinate on XZ is -Z.",
+  "note": "CamCraftLabs#636 test part 'cross_holes': a 60x24x16 block stepped down to 8 mm for x over 10, with a D8 hole along Z and a D8 hole along Y whose axes cross at (-12, 0, 8), and a D6 hole along Z with its axis on the step wall. The same part as tools/step-reader/make_parts_cross_holes.py. The second sketch coordinate on XZ is -Z.",
   "commands": [
     { "command": "solid.box", "params": { "length": 60, "width": 24, "height": 16, "corner": [-30, -12, 0], "name": "Block" } },
     { "command": "solid.box", "params": { "length": 30, "width": 30, "height": 10, "corner": [10, -15, 8], "operation": "cut", "name": "Step" } },

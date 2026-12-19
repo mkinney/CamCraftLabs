@@ -7,11 +7,13 @@
 use crate::cast::CastFacts;
 use crate::cast_feed::{self, Choke};
 use crate::cast_findings::{Crucible, FeedCheck};
+use crate::cast_junction::Contact;
 use crate::data::Row;
 use crate::fit::MM_PER_IN;
-use crate::make::MakeSettings;
+use crate::make::{Cut, MakeSettings};
 use crate::rules::Rules;
-use machinability::geom::V;
+use crate::shape::Shape;
+use machinability::geom::{V, add, scale, sub};
 use serde::Serialize;
 
 /// A vent's depth, mm. No source gives a vent size for a metal mold (CAST-VENT: "No vent size
@@ -222,6 +224,46 @@ pub fn risers(
         out.push((at, d, hr));
     }
     Ok((out, modulus))
+}
+
+/// Where the risers and the ingates meet the part, in the part's own frame: the mold's frame is
+/// the part scaled by `k` about `origin`. An ingate ends 0.5 mm inside the part's -X side.
+pub fn contacts(risers: &[Riser], g: &Gates, (origin, k): (V, f64)) -> Vec<Contact> {
+    let back = |q: V| add(origin, scale(sub(q, origin), 1.0 / k));
+    let risers = risers.iter().map(|(at, d, _)| Contact {
+        name: "riser",
+        at: back(*at),
+        into: [0.0, 0.0, -1.0],
+        across: None,
+        width: d / k,
+    });
+    let gates = g.ys.iter().zip(&g.ends).map(|(y, end)| Contact {
+        name: "ingate",
+        at: back([end - 0.5, *y, origin[2] + g.thick / 2.0]),
+        into: [1.0, 0.0, 0.0],
+        across: Some(if g.thick <= g.width {
+            [0.0, 0.0, 1.0]
+        } else {
+            [0.0, 1.0, 0.0]
+        }),
+        width: g.thick.min(g.width) / k,
+    });
+    risers.chain(gates).collect()
+}
+
+/// The volume of the feed system: sprue, well, runners, ingates and risers, mm3.
+pub fn feed_volume(cuts: &[Cut]) -> f64 {
+    let feed = [
+        "CAST-SPRUE",
+        "CAST-WELL",
+        "CAST-GATING",
+        "CAST-RUNNER-END",
+        "CAST-RISER",
+    ];
+    cuts.iter()
+        .filter(|c| feed.contains(&c.rule.as_str()))
+        .map(|c| c.shape.volume() + c.start.as_ref().map_or(0.0, Shape::volume))
+        .sum()
 }
 
 /// The shrinkage in per cent: the one given, or the middle of the metal's (CAST-SHRINK).
