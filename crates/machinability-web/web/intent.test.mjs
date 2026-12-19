@@ -148,3 +148,12 @@ test("the status sentence says what the settings now are", () => {
     "It was checked with its machining intent, now in the settings above: 2 mm smallest tool (radius 1 mm).",
   );
 });
+
+test("a hardened intent ticks the page's box and says so (CamCraftLabs#617)", () => {
+  const i = { material: "tool-steel-o1", hardened: true };
+  assert.deepEqual(checkIntent(i), { intent: i });
+  assert.equal(pageSettings(i).hardened, true);
+  assert.equal(pageSettings({ hardened: false }).hardened, false);
+  assert.equal(intentNote(i, "Tool steel O1"), "It was checked with its machining intent, now in the settings above: Tool steel O1, hardened after machining.");
+  assert.match(checkIntent({ hardened: "yes" }).error, /hardened is not true or false/);
+});

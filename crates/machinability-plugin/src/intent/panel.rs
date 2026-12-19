@@ -27,7 +27,9 @@ fn values(i: &Intent) -> Value {
            "machine": i.machine.clone().unwrap_or_default(),
            "finish_ra": i.finish_ra.unwrap_or(0.0),
            "tool_min_diameter": i.tool_min_diameter.unwrap_or(0.0),
-           "stock_x": x, "stock_y": y, "stock_z": z, "remove": ""})
+           "stock_x": x, "stock_y": y, "stock_z": z,
+           "hardened": match i.hardened { Some(true) => "yes", Some(false) => "no", None => "" },
+           "remove": ""})
 }
 
 /// The values **Edit intent** opens the `set-intent` dialog with: the design's intent, or, when
@@ -55,6 +57,7 @@ pub fn dialog(design: Option<&Intent>, saved: &Value) -> Value {
         finish_ra: Some(s.finish_ra),
         tool_min_diameter: Some(2.0 * s.tool_min_radius),
         stock: s.stock,
+        hardened: Some(s.hardened),
     })
 }
 
