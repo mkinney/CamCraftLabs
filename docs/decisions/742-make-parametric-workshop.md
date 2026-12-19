@@ -1,3 +1,8 @@
+---
+issue: 742
+summary: "Make Parametric's release repository is mkinney/solidcraft-make-parametric (`updates`, `publish.py --plugin make-parametric`); Workshop file with no permissions and its summary in the language catalog; cover and two pictures of the sample plate drawn headless in CI after a real Apply, panel pictures left for a desk session; `rehearse.py` runs the release steps on an unmerged commit and refuses every write, `publish.py` keeps its main-only rule; one SVG icon for SolidCraft's ribbon, none for the Workshop"
+---
+
 ## CamCraftLabs#742 - Make Parametric: release repository, Workshop listing and pictures
 
 **Decided.** Make Parametric is released from
