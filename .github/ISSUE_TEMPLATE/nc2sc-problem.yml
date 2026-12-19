@@ -20,6 +20,17 @@ body:
       options:
         - label: "This report contains no G-code from Autodesk Fusion, HSMWorks or Inventor CAM, no .cps post file and no probing macro"
           required: true
+  - type: dropdown
+    id: known-limits
+    attributes:
+      label: "Is this on the known-limits list?"
+      description: "Read [What the converter does not do (not bugs)](https://github.com/mkinney/CamCraftLabs/blob/main/docs/nc2sc/REPORTING.md#what-the-converter-does-not-do-not-bugs) first."
+      options:
+        - "No, I read the list and it is not there"
+        - "Yes, but I think the converter does something other than the list says"
+        - "I am not sure"
+    validations:
+      required: true
   - type: input
     id: control
     attributes:
