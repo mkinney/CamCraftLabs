@@ -1,0 +1,7 @@
+{
+  "entry": "apply",
+  "description": "A group given as a number is refused before anything is changed; it does not turn into the ticked groups.",
+  "design": "plate.sc",
+  "params": {"groups": [123]},
+  "expect": {"error": "invalid_input", "message": "123 is not a group"}
+}

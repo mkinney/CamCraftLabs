@@ -1,0 +1,7 @@
+{
+  "entry": "rename",
+  "description": "Rename called by a program before any Scan is refused with what to do.",
+  "design": "plate.sc",
+  "params": {"group": "g1", "name": "screw_hole"},
+  "expect": {"error": "invalid_input", "message": "Press Scan first."}
+}

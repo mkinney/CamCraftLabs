@@ -1,0 +1,10 @@
+{
+  "entry": "apply",
+  "description": "The four D6.6 holes of the plate become one parameter, m6_clearance (6.6 mm), which their four diameters now follow; the part is unchanged.",
+  "design": "plate.sc",
+  "params": {"groups": ["m6_clearance"]},
+  "expect": {
+    "reply": {"result": {"applied": true, "inputs": 4}},
+    "model": {"body_count": 1}
+  }
+}
