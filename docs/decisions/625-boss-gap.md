@@ -7,6 +7,9 @@ the other boss. Each wall is judged on its own. A wall that the boss runs into i
 finding of `MOLD-BOSS`. A wall that a rib ties to the boss passes: two faces that the boss meets, that
 turn away from each other with the metal between them, and one of which runs over at least half of the
 gap. Every other wall near the same boss is still measured, and the nearest one is reported.
+The round strokes of molded lettering (#620: islands at most 1.5 mm high, two or more on one face)
+are not bosses for this rule, with a `MOLD-TEXT` note or without: the steel between them is no deep
+blade, and a dot pattern would give one finding for each close pair.
 
 **Why.** Both limits are those of the issue, from the two sources it names. The sources do not say if
 the distance runs to the side or to the centre of the boss; the clear gap is our own reading and the

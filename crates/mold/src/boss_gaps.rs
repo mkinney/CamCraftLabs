@@ -5,11 +5,13 @@
 //! sources do not say whether the distance runs to the boss side or to its centre). A wall that
 //! the boss runs into (a gap of 0) is reported by MOLD-BOSS already, and a wall that a rib ties
 //! to the boss passes; every other wall near the same boss is still measured.
+//! A round stroke of molded lettering (a dot, an O) is no boss here: MOLD-TEXT judges it.
 //! Provenance: our own geometry; the limits and the sources are in data/mold/rules.json.
 
 use crate::bosses::Boss;
 use crate::hit::{Hit, HitSpec, face_list, hit, p3};
 use crate::rules::Rules;
+use crate::text_find::Lettering;
 use findings::{Confidence, Suggestion};
 use machinability::brep::{Brep, Face};
 use machinability::geom::{V, cross, dot, len, scale, sub, unit};
@@ -26,6 +28,18 @@ const REACH: f64 = 0.5;
 /// The two sides of a rib turn away from each other: the dot of their normals is below this
 /// (room for draft on both sides).
 const OPPOSITE: f64 = -0.95;
+
+/// The bosses that are not strokes of molded lettering. `bosses::find` has no least height, so a
+/// raised dot or an O with straight sides is a boss to it; the steel between such low strokes is
+/// not the deep, thin blade of this rule. All lettering counts, with a MOLD-TEXT note or without.
+pub fn outside_lettering(bosses: &[Boss], lettering: &[Lettering]) -> Vec<Boss> {
+    let strokes: Vec<usize> = lettering.iter().flat_map(Lettering::faces).collect();
+    bosses
+        .iter()
+        .filter(|b| !b.faces.iter().all(|f| strokes.contains(f)))
+        .cloned()
+        .collect()
+}
 
 /// The extent of vertices along a direction.
 fn extent<'a>(vs: impl Iterator<Item = &'a V>, d: V) -> (f64, f64) {

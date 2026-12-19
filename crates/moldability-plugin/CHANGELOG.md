@@ -6,7 +6,7 @@ publishes as the release notes.
 
 ## [Unreleased]
 
-- A boss that stands close to a side wall without touching it (clear gap under 3 mm), or two bosses less than 2 x the wall apart, are reported (MOLD-BOSS-GAP). The gap is measured clear, from the outside of the boss; a wall that the boss runs into, or that a rib ties to it, is not reported, and each other wall near the boss still is (CamCraftLabs#625).
+- A boss that stands close to a side wall without touching it (clear gap under 3 mm), or two bosses less than 2 x the wall apart, are reported (MOLD-BOSS-GAP). The gap is measured clear, from the outside of the boss; a wall that the boss runs into, or that a rib ties to it, is not reported, and each other wall near the boss still is. Round strokes of raised lettering are left to MOLD-TEXT (CamCraftLabs#625).
 
 ## [0.2.0] - 2026-12-18
 
