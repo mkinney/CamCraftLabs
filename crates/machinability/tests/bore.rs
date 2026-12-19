@@ -20,7 +20,7 @@ fn settings() -> Settings {
 }
 
 fn hits(b: &Brep, s: &Settings) -> Vec<Hit> {
-    holes::check(&rules().expect("rules"), b, &Mesh::from_brep(b), s)
+    holes::check(&rules().expect("rules"), b, &Mesh::from_brep(b), s).expect("holes check")
 }
 
 fn bored(h: &[Hit]) -> Vec<&Hit> {

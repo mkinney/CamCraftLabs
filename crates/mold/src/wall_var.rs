@@ -141,7 +141,7 @@ pub fn regions(rules: &Rules, p: &Part, leaders: &[usize]) -> Result<Vec<Region>
     for b in p.bosses {
         out_of_it.extend(b.faces.iter().chain(&b.hole_faces));
     }
-    for r in crate::ribs::find(p.brep, field) {
+    for r in crate::ribs::find(p.brep, field, p.settings.pull) {
         out_of_it.extend(r.sides);
     }
     // (sample, thickness, the point across the wall)

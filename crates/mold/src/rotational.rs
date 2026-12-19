@@ -176,5 +176,6 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         cast: None,
         hints: Vec::new(),
         hint_marks: Vec::new(),
+        hinges: Vec::new(),
     })
 }

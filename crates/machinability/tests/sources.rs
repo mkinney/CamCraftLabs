@@ -249,12 +249,12 @@ fn a_finding_carries_the_checked_page() {
 /// "(page not yet checked)" until someone reads the pages; then remove the rule from this list.
 /// Future exceptions need review.
 const PAGES_NOT_YET_READ: [&str; 6] = [
+    "MACH-HOLE-BORE",
     "MACH-HOLE-EDGE",
+    "MACH-HOLE-SMALL",
     "MACH-SHEET-BEND",
     "MACH-SHEET-HOLE",
     "MACH-SLOT-DEPTH",
-    "MACH-HOLE-SMALL",
-    "MACH-HOLE-BORE",
 ];
 
 #[test]

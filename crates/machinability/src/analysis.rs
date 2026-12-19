@@ -8,9 +8,9 @@ use crate::near::{self, Envelope};
 use crate::rules::{Hit, Rules, rules};
 use crate::settings::{Settings, label, setups_text};
 use crate::{
-    angles, cbore, chamfers, coolant, corners, edges, finish, freeform, hold, hole_edge, hole_small,
-    holes, material, plan, sheet, sheet_bend, sheet_holes, small, specs, stock, summary, tapped, threads,
-    tubes, walls, waste, workhold,
+    angles, cbore, chamfers, coolant, corners, edges, finish, freeform, hold, hole_edge,
+    hole_small, holes, material, plan, sheet, sheet_bend, sheet_holes, small, specs, stock,
+    summary, tapped, threads, tubes, walls, waste, workhold,
 };
 use findings::{Report, Severity};
 use serde::Serialize;

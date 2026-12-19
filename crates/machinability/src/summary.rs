@@ -131,12 +131,12 @@ mod tests {
         let c = checks(&r, &s);
         // every rule but stock, travel, near travel, the two thread rules, finish, spindle
         // speed and sheet bend, which need a setting
-        assert_eq!(c.len(), r.rules.len() - 7);
+        assert_eq!(c.len(), r.rules.len() - 8);
         let fine = Settings {
             finish_ra: 0.8,
             ..Settings::default()
         };
-        assert_eq!(checks(&r, &fine).len(), r.rules.len() - 6);
+        assert_eq!(checks(&r, &fine).len(), r.rules.len() - 7);
         assert!(c.contains(&"sharp inside corner".to_string()));
         assert!(!c.contains(&"part is larger than the stock".to_string()));
         let with_stock = Settings {
