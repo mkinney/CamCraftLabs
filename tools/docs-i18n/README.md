@@ -31,11 +31,11 @@ failure, unless `check` has `--strict-glossary`.
 
 | Part | How |
 |---|---|
-| code blocks (fenced or indented), HTML lines, template lines, front matter keys | never in a segment |
-| inline code, link targets, issue numbers, template calls | a token such as `⟦1⟧`; a lost or doubled token is refused, and so is a link target that does not directly follow its `[text]` |
+| code blocks (fenced or indented), HTML blocks, comments, template lines, link definitions, front matter keys | never in a segment; compared on the built page |
+| inline code, link targets, issue numbers, HTML tags, template calls | a token such as `⟦1⟧`; a lost or doubled token is refused, and so is a link target that does not directly follow its `[text]`. An answer that adds one of these, or only an end such as `<!--`, is refused too |
 | file names and paths (`settings.toml`, `docs/a.md`, `.step`, `~/x`) | a token, and compared. A name counts when its extension is in the list in `protect.py` |
 | labels of the app (bold text that is a key of CamCraft's `assets/i18n/zh-CN.toml`) | a token; shown in the language of the app: translated where CamCraft has a catalogue, else English |
-| numbers with sign, decimal point and unit (mm, µm, %, °C, rpm, mm/rev, m/min and more: `UNIT` in `checks.py`) | compared; `0.245 mm` stays `0.245 mm` in each language, and `mm/rev` is not `mm/min`. Not compared: `in` and `s` alone |
+| numbers with sign, decimal point and unit (mm, µm, %, °C, rpm, mm/rev, m/min, min, bar, kN, kg and more: `UNIT` in `checks.py`) | compared; `0.245 mm` stays `0.245 mm` in each language, and `mm/rev` is not `mm/min`. Not compared: `in` and `s` alone, and each unit that is not in `UNIT` |
 | names with a digit or `_` (`AGIE_QN2`) | compared |
 | headings, lists, table shape | compared on the built page |
 
@@ -71,6 +71,7 @@ heading, for the Zola site. See the plan in the pilot folder before the first us
 
 ## Not supported
 
-YAML front matter and underlined headings (an error names them); text inside HTML blocks (it stays English).
+YAML front matter and underlined headings (an error names them); text inside HTML blocks (it stays English); a
+comment without an end (an error).
 
 Tests: `python3 -I -m unittest discover -s tools/docs-i18n/tests -p 'test_*.py'`

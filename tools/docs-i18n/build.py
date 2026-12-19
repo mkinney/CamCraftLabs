@@ -74,23 +74,29 @@ def translate_page(text: str, memory: Memory, ui: dict[str, str], layout: str, l
         count['reviewed'] += r['reviewed'] == 'yes'
         return show_labels(r['text'], ui, names)
 
-    out: list[str] = []
-    for p in segment.parse(text):
-        if not isinstance(p, segment.Seg):
-            out.append(p)
-            continue
-        done = one(p)
-        if p.kind == 'heading':
-            anchor = checks.slug(p.text)
-            if layout == 'suffix':
-                done += ' {#%s}' % anchor
-            elif anchor in linked:
-                out.insert(len(out) - 1, '<a id="%s"></a>\n\n' % anchor)
-        out.append(done)
-    page = ''.join(out)
+    page = _with_ids(text, one, layout, linked)
     if count['reviewed'] < count['segments']:
         page = _with_notice(page, memory)
     return page, count
+
+
+def _with_ids(text: str, translate, layout: str, linked: set[str]) -> str:
+    """The page with its segments translated and the ids of the English headings added."""
+    out: list[str] = []
+    parts = segment.parse(text)
+    for p, after in zip(parts, parts[1:] + ['']):
+        if not isinstance(p, segment.Seg):
+            out.append(p)
+            continue
+        done = translate(p)
+        if p.kind == 'heading':
+            anchor = checks.slug(p.text)
+            if layout == 'suffix':
+                done += '' if after.lstrip().startswith('{#') else ' {#%s}' % anchor
+            elif anchor in linked:
+                out.insert(len(out) - 1, '<a id="%s"></a>\n\n' % anchor)
+        out.append(done)
+    return ''.join(out)
 
 
 def _with_notice(page: str, memory: Memory) -> str:
@@ -103,11 +109,9 @@ def _with_notice(page: str, memory: Memory) -> str:
     return page[:at] + quote + page[at:]
 
 
-def without_additions(page: str, memory: Memory) -> str:
-    """The page as it was before the notice and the heading ids were added."""
+def without_notice(page: str, memory: Memory) -> str:
     r = memory.get(NOTICE)
-    page = page.replace('> ' + (r['text'] if r else NOTICE) + '\n\n', '', 1)
-    return re.sub(r'(?m)^(#{1,6} .*) \{#[^}\n]*\}$', r'\1', re.sub(r'<a id="[^"]*"></a>\n\n', '', page))
+    return page.replace('> ' + (r['text'] if r else NOTICE) + '\n\n', '', 1)
 
 
 def glossary_report(pages: dict[str, str], memory: Memory, ui: dict[str, str], glossary: Glossary) -> dict:
@@ -135,7 +139,7 @@ def glossary_report(pages: dict[str, str], memory: Memory, ui: dict[str, str], g
 def check_pages(pages: dict[str, str], folder: str, lang: str, layout: str, memory: Memory,
                 ui: dict[str, str]) -> list[str]:
     """Reads the built files again and compares each with its English page."""
-    errors = []
+    errors, linked = [], linked_ids(pages)
     for path, text in pages.items():
         name = target_path(path, lang, layout)
         try:
@@ -144,8 +148,13 @@ def check_pages(pages: dict[str, str], folder: str, lang: str, layout: str, memo
         except FileNotFoundError:
             errors.append('%s: the page is not there' % name)
             continue
-        english = segment.render(segment.parse(text), lambda s: show_labels(s.text, ui))
-        found = checks.page_errors(english, without_additions(built, memory)) + checks.anchor_errors(built)
+        try:
+            segment.parse(built)
+        except segment.SegmentError as e:
+            errors.append('%s: %s' % (name, e))
+            continue
+        english = _with_ids(text, lambda s: show_labels(s.text, ui), layout, linked)
+        found = checks.page_errors(english, without_notice(built, memory)) + checks.anchor_errors(built)
         found += reference_errors(text, built, memory, ui) + label_errors(text, built, ui)
         errors += ['%s: %s' % (name, e) for e in found]
     return errors

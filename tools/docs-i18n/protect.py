@@ -87,6 +87,17 @@ def files(text: str) -> list[str]:
     return out
 
 
+def fixed_spans(text: str) -> list[str]:
+    """The code, links, issue numbers, HTML and template calls of a text, also those in bold text."""
+    out = []
+    for m in SPANS.finditer(text):
+        if m.group('label') is not None:
+            out += fixed_spans(m.group('label'))
+        elif m.group('file') is None:
+            out.append(m.group(0))
+    return out
+
+
 def link_errors(answer: str, spans: list[str]) -> list[str]:
     """Link targets that do not directly follow their `[text]`: the built page would lose the link."""
     errors = []

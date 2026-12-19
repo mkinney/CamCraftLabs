@@ -1,7 +1,7 @@
 # Provenance: splits a Markdown page into translatable segments and puts it together again; our own code from the public CommonMark/GFM rules (CamCraftLabs#768).
 """A page is a list of parts: a `str` is copied as it is, a `Seg` is text to translate.
 
-Code blocks, tables' separator rows, HTML lines, template lines and front matter keys are never in a Seg. A
+Code blocks, tables' separator rows, HTML blocks, comments, template lines and front matter keys are never in a Seg. A
 paragraph that the source wraps over several lines is one Seg on one line: the wrap has no meaning in Markdown.
 """
 
@@ -32,7 +32,15 @@ ITEM = re.compile(r'^(\s*(?:[-*+]|\d{1,9}[.)])[ \t]+(?:\[[ xX]\][ \t]+)?)(\S.*)$
 INTERRUPTS = re.compile(r'^\s*(?:[-*+]|1[.)])[ \t]+\S')  # a list item that may end a paragraph
 QUOTE = re.compile(r'^\s{0,3}> ?')
 TABLE_RULE = re.compile(r'^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$')
-LITERAL = re.compile(r'^\s*(?:</?[A-Za-z!]|<!--|\{%|\{\{.*\}\}\s*$|\[[^\]]+\]:\s|\[![A-Z]+\]\s*$|(?:[-*_]\s*){3,}$)')
+# HTML that starts a block, also inside a paragraph (CommonMark 4.6): RAW ends with its closing tag, a comment with
+# `-->`, BOX with a blank line. Another tag starts a block only when it stands alone on a line and no text is before it.
+RAW = re.compile(r'^\s*<(?:script|pre|style|textarea)(?=[\s>]|$)', re.IGNORECASE)
+BOX = re.compile(r'^\s*</?(?:address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|'
+                 r'dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head|header|hr|html|'
+                 r'iframe|legend|li|link|main|menu|menuitem|nav|noframes|ol|optgroup|option|p|param|search|section|'
+                 r'summary|table|tbody|td|tfoot|th|thead|title|tr|track|ul)(?=\s|/?>|$)', re.IGNORECASE)
+TAG_LINE = re.compile(r'^\s*(?:<[A-Za-z][A-Za-z0-9-]*(?:\s[^<>]*)?/?>|</[A-Za-z][A-Za-z0-9-]*\s*>)\s*$')
+LITERAL = re.compile(r'^\s*(?:<!|\{%|\{\{.*\}\}\s*$|\[[^\]]+\]:\s|\[![A-Z]+\]\s*$|(?:[-*_]\s*){3,}$)')
 FRONT = re.compile(r'^((?:title|description)\s*=\s*")((?:[^"\\]|\\.)*)("\s*)$')
 
 
@@ -47,12 +55,17 @@ def indent(line: str) -> int:
     return len(line) - len(line.lstrip(' '))
 
 
+def starts_copied(line: str) -> bool:
+    """True for a line that is copied and not translated, also directly after a line of text."""
+    return bool(LITERAL.match(line) or RAW.match(line) or BOX.match(line))
+
+
 def _starts_block(line: str, next_line: str, in_item: bool, code_at: int) -> bool:
     if not line.strip() or FENCE.match(line):
         return True
     if indent(line) >= code_at:
         return False  # indented code cannot end a paragraph: the line goes on with the text
-    if HEADING.match(line) or QUOTE.match(line) or LITERAL.match(line):
+    if HEADING.match(line) or QUOTE.match(line) or starts_copied(line):
         return True
     if (ITEM if in_item else INTERRUPTS).match(line):
         return True
@@ -79,7 +92,7 @@ def _front(lines: list[str], parts: list) -> int:
 
 def _text(prefix: str, kind: str, lines: list[str], i: int, first: str, parts: list, code_at: int) -> int:
     """One paragraph or item from line i (its first text is `first`); returns the line after it."""
-    chunk, n = [first], i + 1
+    chunk, n, at = [first], i + 1, len(parts)
     while n < len(lines) and not _starts_block(lines[n], lines[n + 1] if n + 1 < len(lines) else '', kind == 'item',
                                                code_at):
         if re.match(r'^\s*=+\s*$', lines[n]):
@@ -95,7 +108,24 @@ def _text(prefix: str, kind: str, lines: list[str], i: int, first: str, parts: l
             parts += [Seg(kind, ' '.join(run)), hard.group(0) + '\n', re.match(r'^\s*', chunk[k + 1]).group(0)]
             run = []
     parts += [Seg(kind, ' '.join(run)), '\n']
+    if re.match(r'<!--(?!.*-->)', ' '.join(p.text for p in parts[at:] if isinstance(p, Seg))):
+        raise SegmentError('line %d: the comment has no end in its list item' % (i + 1))
     return n
+
+
+def _copied(lines: list[str], i: int) -> int:
+    """The line after the HTML block, the comment or the single copied line that starts at line i."""
+    n, raw = i, RAW.match(lines[i])
+    if raw or re.match(r'^\s*<!--', lines[i]):
+        end = re.compile(r'</(?:script|pre|style|textarea)>' if raw else '-->', re.IGNORECASE)
+        while n < len(lines) and not end.search(lines[n]):
+            n += 1
+        if n == len(lines):
+            raise SegmentError('line %d: the comment or HTML block has no end' % (i + 1))
+    elif BOX.match(lines[i]) or TAG_LINE.match(lines[i]):
+        while n + 1 < len(lines) and lines[n + 1].strip():
+            n += 1
+    return n + 1
 
 
 def _quote(lines: list[str], i: int, parts: list) -> int:
@@ -167,9 +197,13 @@ def _blocks(lines: list[str]) -> list:
             i = n + 1
         elif line.strip() and indent(line) >= code_at:
             i = _indented_code(lines, i, code_at, parts)
-        elif not line.strip() or LITERAL.match(line):
+        elif not line.strip():
             parts.append(line + '\n')
             i += 1
+        elif starts_copied(line) or TAG_LINE.match(line):
+            n = _copied(lines, i)
+            parts.append('\n'.join(lines[i:n]) + '\n')
+            i = n
         elif HEADING.match(line):
             m = HEADING.match(line)
             parts += [m.group(1), Seg('heading', m.group(2)), m.group(3) + '\n'] if m.group(2) else [line + '\n']

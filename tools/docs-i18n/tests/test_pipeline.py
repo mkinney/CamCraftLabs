@@ -176,6 +176,39 @@ class Pipeline(GlossaryCheck):
         self.assertIn('does not directly follow its [text]', out)
         self.assertIn('de: 1 segments to translate', self.run_tool('status')[1])
 
+    def test_added_markup_is_refused_and_found_on_the_page(self):
+        source = 'Open ⟦1⟧ and leave 0.4 mm of stock, see [the part]⟦2⟧.'
+        for bad in ('<!--', '{{ foo() }}'):
+            _, (code, out) = self.translate(dict(GERMAN, **{source: GERMAN[source].replace('und', 'und ' + bad)}))
+            self.assertEqual(code, 1)
+            self.assertIn('HTML or template: new ' + bad, out)
+            for name in ('01.json', '01.answer.json'):
+                os.remove(os.path.join(self.tmp.name, 'jobs', 'de', name))
+        self.translate()
+        for layout, name in (('folder', 'de/a.md'), ('suffix', 'a.de.md')):
+            self.run_tool('build', '--layout', layout)
+            name = os.path.join(self.tmp.name, 'out', name)
+            with open(name, encoding='utf-8') as fh:
+                page = fh.read()
+            self.assertEqual(self.run_tool('check', '--layout', layout)[0], 0)
+            for old, new in (('öffnen und', 'öffnen <!-- und'), ('**File** öffnen', '<!-- **File** öffnen'),
+                             ('place-the-stock', 'other')):
+                self.assertIn(old, page)
+                with open(name, 'w', encoding='utf-8') as fh:
+                    fh.write(page.replace(old, new, 1))
+                self.assertEqual(self.run_tool('check', '--layout', layout)[0], 1, (layout, new))
+
+    def test_a_heading_with_its_own_id_gets_no_second_one(self):
+        self.put('docs/a.md', '# Place the stock {#own}\n\nSee [it](#own).\n')
+        self.commit()
+        self.translate({'Place the stock': 'Rohteil platzieren', 'See [it]⟦1⟧.': 'Siehe [dort]⟦1⟧.'})
+        for layout, name in (('folder', 'de/a.md'), ('suffix', 'a.de.md')):
+            self.run_tool('build', '--layout', layout)
+            with open(os.path.join(self.tmp.name, 'out', name), encoding='utf-8') as fh:
+                self.assertIn('# Rohteil platzieren {#own}\n', fh.read())
+            code, out = self.run_tool('check', '--layout', layout)
+            self.assertEqual(code, 0, out)
+
     def test_save_leaves_the_files_of_other_pages(self):
         folder = os.path.join(self.tmp.name, 'memory')
         m = Memory(folder, 'de')
