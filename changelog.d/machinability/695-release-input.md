@@ -1,0 +1,1 @@
+- Release preparation can assemble issue-specific changelog fragments into one input while preserving historical release notes.
