@@ -108,8 +108,9 @@ the checker does not know (for example G5, G12, G74, G76) is listed as not check
 position and the motion mode are unknown after it: it is never read as a move of the mode before
 it. The same holds when such a code stands alone and its words come in the next block. While a
 coordinate transform is active (rotation G68, scaling G51, mirror image G51.1 or G101, polar
-coordinates G16, and the others in the decision file), each move is listed as not checked, until
-the code that cancels it; feed, spindle and cycle words are still checked. The same holds while a
+coordinates G16, tool centre point control G43.4, G43.5 or G234, and the others in the
+[decision](../decisions/663-post-checker.md) [files](../decisions/663-tool-centre-point.md)), each
+move is listed as not checked, until the code that cancels it; feed, spindle and cycle words are still checked. The same holds while a
 work offset has a rotation (G10 L2 with R, or a write to #5230, #5250 ... #5390), until G10 L2 R0
 for that offset. A rotation that the control already has before the program starts is not seen. A
 subprogram in another file that leaves a transform on is not seen: the call is listed. G43.1 with axis words is an offset on LinuxCNC; on the other controls (no fact) it is listed.
@@ -150,3 +151,12 @@ the same programs and prints, per program, the errors that both found, that only
 and that only the checker found. rs274 is GPL: it runs as a separate program only, nothing of it
 is linked or copied. The workflow `postcheck-lane.yml` runs it over CamCraft's public Tormach and
 LinuxCNC goldens; it reports and does not block.
+
+rs274 does not read Haas or FANUC programs. For these the lane runs the checker alone: the test
+`tests/goldens.rs` checks CamCraft's goldens of all four controls, and an error fails the lane. To
+run it on a CamCraft checkout:
+
+```sh
+CAMCRAFT_GOLDENS=<camcraft>/crates/app/tests/golden/nc \
+  cargo test -p camcraft-postcheck --test goldens -- --nocapture
+```
