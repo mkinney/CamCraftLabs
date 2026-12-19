@@ -26,15 +26,15 @@ fn the_shipped_table_passes_the_source_check() {
 }
 
 #[test]
-fn the_table_cites_books_for_twenty_seven_rules() {
+fn the_table_cites_books_for_twenty_eight_rules() {
     // the thirteen first rules, the five of the web research pass (CamCraftLabs#33),
     // MACH-NEAR-TRAVEL (CamCraftLabs#278), MACH-COOLANT (CamCraftLabs#290),
     // MACH-EDGE-ROUND (CamCraftLabs#291), MACH-FINISH (CamCraftLabs#292),
     // MACH-FREEFORM-FINISH (CamCraftLabs#335), MACH-HOLD (CamCraftLabs#336),
-    // MACH-EDGE-CHAMFER (CamCraftLabs#425), MACH-SHEET-HOLE (CamCraftLabs#641) and
-    // MACH-SHEET-BEND (CamCraftLabs#642)
+    // MACH-EDGE-CHAMFER (CamCraftLabs#425), MACH-SHEET-HOLE (CamCraftLabs#641),
+    // MACH-HOLE-EDGE (CamCraftLabs#612) and MACH-SHEET-BEND (CamCraftLabs#642)
     let r = rules().unwrap_or_else(|e| panic!("{e}"));
-    assert_eq!(book_rules(&r).len(), 27, "{:?}", book_rules(&r));
+    assert_eq!(book_rules(&r).len(), 28, "{:?}", book_rules(&r));
 }
 
 /// The rules whose first source was Bralla or Boothroyd and Knight (before CamCraftLabs#164)
@@ -237,10 +237,12 @@ fn a_finding_carries_the_checked_page() {
 
 /// CamCraftLabs#97 item 5 is done: every rule of the shipped table that cites a book has its
 /// pages and `source_checked: true`. A new rule that cites a book needs its pages too.
-/// The exceptions are listed here: the pages of MACH-SHEET-BEND and MACH-SHEET-HOLE are those
+/// The exceptions are listed here. MACH-HOLE-EDGE: nobody has read its pages yet (CamCraftLabs#612,
+/// review of CamCraftLabs#629). MACH-SHEET-BEND and MACH-SHEET-HOLE: their pages are those
 /// CamCraftLabs#642 and #641 give, and their authors had no copy of the books to read them again.
-/// They show "(page not yet checked)" until someone does; then remove the rule from this list.
-const PAGES_NOT_YET_READ: [&str; 2] = ["MACH-SHEET-BEND", "MACH-SHEET-HOLE"];
+/// All three show "(page not yet checked)" until someone reads them; then remove the rule from
+/// this list.
+const PAGES_NOT_YET_READ: [&str; 3] = ["MACH-HOLE-EDGE", "MACH-SHEET-BEND", "MACH-SHEET-HOLE"];
 
 #[test]
 fn every_rule_that_cites_a_book_is_checked() {
