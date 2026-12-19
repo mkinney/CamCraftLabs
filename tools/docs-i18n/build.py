@@ -90,8 +90,9 @@ def glossary_report(pages: dict[str, str], memory: Memory, ui: dict[str, str], g
                 continue
             seen.add(r['hash'])
             hidden, _ = hide(s.text, ui)
-            terms = glossary.enforced(hidden)
-            bad = glossary.violations(hidden, checks.drop_spans(r['text']), r['other_sense'])
+            english, native = checks.without_kept_labels(hidden, r['text'])
+            terms = glossary.enforced(english)
+            bad = glossary.violations(english, checks.drop_spans(native), r['other_sense'])
             declared = [t for t in terms if t in r['other_sense']]
             out['uses'] += len(terms)
             out['other_sense'] += len(declared)

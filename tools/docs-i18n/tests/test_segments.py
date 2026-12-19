@@ -107,6 +107,10 @@ class SegmentChecks(unittest.TestCase):
         self.assertEqual(self.errors('A 2 mm hole, 50 %.', '2 mm 的孔，50 %。'), [])
         self.assertEqual(self.errors('a 2 mm hole', 'eine 2-mm-Bohrung'), [])
 
+    def test_issue_number_next_to_chinese_text(self):
+        self.assertEqual(self.errors('not yet (PR #802, #788)', '尚未支持（见PR #802、#788）'), [])
+        self.assertEqual(self.errors('see #788', '见#788号'), [])
+
     def test_seeded_number_faults(self):
         for target in ('0,245 mm', '0.254 mm', '0.245 µm', '0.245', '0.245 mm und 3 mm'):
             self.assertTrue(self.errors('0.245 mm', target), target)
@@ -126,6 +130,14 @@ class SegmentChecks(unittest.TestCase):
         self.assertTrue(self.errors('a', 'a | b', 'cell'))
         self.assertTrue(self.errors('a', 'say "b"', 'front'))
         self.assertTrue(self.errors('Text', ' '))
+
+
+class KeptLabels(unittest.TestCase):
+    def test_only_a_label_kept_word_for_word_is_dropped(self):
+        got = checks.without_kept_labels('Press **Locate part** on the part.', '**Locate part** am Teil.')
+        self.assertEqual([t.split() for t in got], [['Press', 'on', 'the', 'part.'], ['am', 'Teil.']])
+        same = ('**Fixed part.** x', '**Festes Teil.** x')
+        self.assertEqual(checks.without_kept_labels(*same), same)
 
 
 class PageChecks(unittest.TestCase):

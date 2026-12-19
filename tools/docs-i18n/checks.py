@@ -26,6 +26,14 @@ def drop_spans(text: str) -> str:
     return SPANS.sub(lambda m: ' ' + drop_spans(m.group('label')) + ' ' if m.group('label') else ' ', text)
 
 
+def without_kept_labels(source: str, target: str) -> tuple[str, str]:
+    """Both texts without the bold labels that the translation keeps word for word (a button that stays English)."""
+    kept = set(re.findall(r'\*\*[^*]+\*\*', source)) & set(re.findall(r'\*\*[^*]+\*\*', target))
+    for label in kept:
+        source, target = source.replace(label, ' '), target.replace(label, ' ')
+    return source, target
+
+
 def numbers(text: str) -> Counter:
     """Each number with its sign and unit. `X−30` and `(-5)` have a sign, `0-5` and `HS-70` a hyphen."""
     out: Counter = Counter()
@@ -90,7 +98,7 @@ def outline(text: str) -> dict:
         'code': code,
         'inline': Counter(s for s in spans if s.startswith('`')),
         'links': Counter(LINK.findall(body)),
-        'issues': Counter(re.findall(r'(?<![\w&])#\d+\b', re.sub(r'`[^`]*`', ' ', body))),
+        'issues': Counter(re.findall(r'(?<![A-Za-z0-9_&])#\d+(?![A-Za-z0-9_])', re.sub(r'`[^`]*`', ' ', body))),
         'numbers': numbers(drop_spans(body)),
         'skeleton': skeleton,
     }

@@ -96,7 +96,7 @@ def judge(todo: dict[str, dict], answer: dict, source: str, glossary: Glossary) 
         errors.append('other_sense names terms that the segment does not have: ' + ', '.join(unknown))
     full = restore(text, s['spans'])
     errors += checks.text_errors(source, full, s['kind'])
-    return full, errors, glossary.violations(s['text'], text, other)
+    return full, errors, glossary.violations(*checks.without_kept_labels(s['text'], text), other)
 
 
 def read_answer(path: str) -> list[dict]:

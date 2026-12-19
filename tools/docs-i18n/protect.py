@@ -14,7 +14,7 @@ SPANS = re.compile('|'.join([
     r'(?<=\])\[[^\]]+\]',                               # the reference of [text][reference]
     r'<(?:https?://|mailto:)[^>]+>', r'</?[A-Za-z][^>]*>', r'<!--.*?-->',
     r'https?://[^\s)\]]*[^\s)\].,;:]',
-    r'(?<![\w&])#\d+\b',                                # an issue number
+    r'(?<![A-Za-z0-9_&])#\d+(?![A-Za-z0-9_])',                                # an issue number
     r'\*\*(?P<label>[^*]+)\*\*',                        # bold: hidden only when it is an app label
 ]))
 
