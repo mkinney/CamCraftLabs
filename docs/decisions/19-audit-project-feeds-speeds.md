@@ -1,3 +1,8 @@
+---
+issue: 19
+summary: "audit_project third set: tool rpm, feed and flute count checked against the published spindle-speed-feed relation, operation feeds above zero, stepover above the tool diameter; no value-range tables (none cited), no setting rules (absent post follows the document)"
+---
+
 ## CamCraftLabs#19 - audit_project third set: feeds and speeds data, stepover
 
 **Decided.** Four rules in `speeds.rs`: `PRJ-FS-01` (a spinning tool with no usable `rpm` or `feed`), `PRJ-FS-02` (a fluted milling tool with no flute count), `PRJ-FS-03` (an operation `feed` or `plunge_feed` of zero, below zero or not a number) and `PRJ-OPS-03` (a `stepover` above the tool diameter, for the operation kinds that carry a stepover). `PRJ-FS-01` and `-02` cite the record `spindle-speed-feed` of `data/formulas/formulas.jsonl` (Machinery's Handbook; Fitzpatrick): the table feed is `fz * z * n`, so each of the three values must exist. No rule compares a value with a table of "good" values.

@@ -1,0 +1,6 @@
+{
+  "section10": 0,
+  "needs": "owner",
+  "source_checked": false,
+  "question": "How tall a rib may be: MOLD-RIB takes 5 x the nominal wall (Malloy, Figure 4.33), the LANXESS guide p. 23 about 3 x the rib's base thickness, which is about 1.8 x the wall for a base of 0.6 x the wall. Until the owner picks one, MOLD-RIB keeps 5 x the wall as costly and MOLD-RIB-TIP gives a note above 3 x the base (CamCraftLabs#643)."
+}

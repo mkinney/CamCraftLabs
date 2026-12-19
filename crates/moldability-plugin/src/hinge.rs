@@ -7,6 +7,7 @@
 //! documented plugin API and command schema (Apache-2.0), v0.60.2.
 
 use crate::pick::Pick;
+use crate::text::{t, tf};
 use machinability::brep::Brep;
 use machinability::geom::{dot, len, sub, unit};
 use machinability_plugin::faces::{ScFace, centroid, parse_model_faces};
@@ -27,7 +28,7 @@ const PLANE_MOVED: f64 = 0.05;
 /// this factor (our own choice).
 const AREA_FACTOR: f64 = 4.0;
 
-const WHICH: &str = "hinge_faces: pick the flat face of the thin web of each living hinge";
+const WHICH: &str = "error.hinge_faces.which";
 
 /// The faces `params` marks: `hinge` is `pick`, or a script gave `hinge_faces` without `hinge`.
 /// Faces beside `hinge` = `none` are refused, so they are never silently ignored.
@@ -40,16 +41,16 @@ pub fn wanted(params: &Value) -> Result<Vec<Pick>, String> {
         Some(v) if v == PICK => {}
         Some(v) if v == NONE && items.is_empty() => return Ok(Vec::new()),
         Some(v) if v == NONE => {
-            return Err("hinge_faces: set hinge to `pick` (or leave hinge out)".into());
+            return Err(t("error.hinge_faces.unused").into());
         }
-        Some(v) => return Err(format!("hinge: {v} is not one of none, pick")),
+        Some(v) => return Err(tf("error.hinge.unknown", &[("value", v)])),
     }
     if items.is_empty() {
-        return Err(WHICH.into());
+        return Err(t(WHICH).into());
     }
     items
         .iter()
-        .map(|i| Pick::read(i).filter(|p| p.face).ok_or(WHICH.to_string()))
+        .map(|i| Pick::read(i).filter(|p| p.face).ok_or(t(WHICH).to_string()))
         .collect()
 }
 
@@ -59,15 +60,14 @@ pub fn mark(pick: &Pick, reply: &Value) -> Result<Value, String> {
         .into_iter()
         .find(|f| f.index == pick.index)
         .ok_or_else(|| {
-            format!(
-                "hinge_faces: {} has no face {}; pick again",
-                pick.body, pick.index
-            )
+            let args: [(&str, &dyn std::fmt::Display); 2] =
+                [("body", &pick.body), ("index", &pick.index)];
+            tf("error.hinge_faces.no_face", &args)
         })?;
     let normal = face
         .normal
         .filter(|n| face.kind == "plane" && len(*n) > 1e-9)
-        .ok_or("hinge_faces: a picked face is not flat; pick the flat face of the web")?;
+        .ok_or(t("error.hinge_faces.not_flat"))?;
     Ok(
         json!({"index": face.index, "surface_type": face.kind, "area": face.area,
               "centroid": face.centroid, "plane_normal": normal}),
@@ -99,7 +99,7 @@ pub fn with_marks(
         let id = parse_model_faces(0, &json!({"faces": [m]}))
             .first()
             .and_then(|f| find(brep, f))
-            .ok_or("a face marked as a living hinge is not in the design any more; open Settings and pick the flat face of the web again")?;
+            .ok_or(t("error.hinge_faces.gone"))?;
         out.hinges.push(vec![id]);
     }
     Ok(out)
@@ -110,16 +110,23 @@ pub fn sentences(c: &mold::Check) -> Vec<String> {
     let mut out = Vec::new();
     for (n, h) in c.hinges.iter().enumerate() {
         out.push(if c.hinges.len() == 1 {
-            "Living hinge:".to_string()
+            t("hinge.one").to_string()
         } else {
-            format!("Living hinge {}:", n + 1)
+            tf("hinge.many", &[("n", &(n + 1))])
         });
         for r in &h.readings {
             let mut what = r.what.clone();
             if let Some(first) = what.get_mut(..1) {
                 first.make_ascii_uppercase();
             }
-            out.push(format!("{what}: {} ({}).", r.measured, r.limit));
+            out.push(tf(
+                "hinge.reading",
+                &[
+                    ("what", &what),
+                    ("measured", &r.measured),
+                    ("limit", &r.limit),
+                ],
+            ));
         }
     }
     out

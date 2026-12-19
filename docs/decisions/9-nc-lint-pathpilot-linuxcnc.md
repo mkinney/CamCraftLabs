@@ -1,3 +1,8 @@
+---
+issue: 9
+summary: "nc-lint: Tormach PathPilot and LinuxCNC rule sets (ncfacts and verified facts, small engine additions, warning when rs274 disagrees)"
+---
+
 ## CamCraftLabs#9 - nc-lint: Tormach PathPilot and LinuxCNC rule sets
 
 First two controls after the pilot (CamCraftLabs#1). Results: the section "Added controls" in [`docs/pilot-report.md`](../pilot-report.md).

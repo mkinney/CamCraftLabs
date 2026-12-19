@@ -1,3 +1,8 @@
+---
+issue: 99
+summary: "770MX run set: eleven programs with safe-retract and no-deep-air-cut rules pinned by tests, values from the first real run only, TOML run record with a required `difference` when the machine and nc-sim disagree"
+---
+
 # 99: the 770MX run set and the run record
 
 Refs CamCraftLabs#99, #172. Critical because the programs are machine output that a person

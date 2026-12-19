@@ -19,7 +19,7 @@ pub fn fix_lines(offers: &[holefix::Offer]) -> Vec<FixLines> {
         let line = if o.ok {
             format!("{}: {}.", o.title, o.text)
         } else {
-            format!("{}: not here ({}).", o.title, o.text)
+            crate::text::tf("fix.not_here", &[("fix", &o.title), ("why", &o.text)])
         };
         let line = crate::fix::clip(&line, LINE_BYTES);
         match out.iter_mut().find(|f| f.finding == o.finding) {

@@ -5,8 +5,8 @@ the control would refuse it, or where it depends on a state that a setting of th
 decides. Each finding cites the [ncfacts](../ncfacts.md) claim it rests on: document and page.
 CamCraftLabs#663; the decisions are in [663-post-checker.md](../decisions/663-post-checker.md).
 
-It is a library built to CamCraft's rules, with a command-line example and a harness that
-compares it with LinuxCNC `rs274`.
+It is a library built to CamCraft's rules, with a page for the browser, a command-line example and a
+harness that compares it with LinuxCNC `rs274`.
 
 ## Use
 
@@ -35,6 +35,37 @@ let binding = camcraft_postcheck::Binding::builtin("linuxcnc")?;
 let report = camcraft_postcheck::check(&program_text, &binding, None)?;
 for f in &report.findings { println!("{}: {} ({})", f.line, f.message, f.cite); }
 ```
+
+## In the browser
+
+[labs.craftydevs.org/postcheck-web/](https://labs.craftydevs.org/postcheck-web/): pick the control, then
+drop a program file or paste the program. The checker runs in the page as WebAssembly; the program is
+not sent anywhere. "Load a program with seeded faults" shows four findings for PathPilot.
+
+- **Findings**: the line and its text, the severity, the manual and page, and the fact in our words. At
+  most 500 are shown, errors before warnings; the counts are of all.
+- **What was checked, and what was not**: the kinds of check with no cited rule for the control, each
+  machine limit that is not typed in, and the lines that the checker could not follow. A result with
+  no findings still shows these.
+- **Machine limits** (optional): the travel in work coordinates, the highest spindle speed and the
+  highest feed, as in `--limits`. A number that is not clear, or a travel with one end, stops the check.
+
+A program may have at most 64 MB. One with very many short blocks can need more memory than a page can
+have; the page then says so and gives no result.
+
+Build and test it alone (needs the Rust target `wasm32-unknown-unknown` and Node 22; the last line needs
+Chrome or Chromium):
+
+```sh
+sh crates/postcheck-web/build.sh target/postcheck-web
+cargo test -p postcheck-web
+node crates/postcheck-web/web/test.mjs target/postcheck-web
+node crates/postcheck-web/web/smoke.mjs target/postcheck-web
+```
+
+The module has no wasm-bindgen: `input_buffer(n)`, `controls()`, `check(control_len, limits_len,
+program_len)` and `output_ptr()` (`crates/postcheck-web/src/abi.rs`); `web/glue.js` wraps it. The page is
+part of the [Labs site](../evaluation-site.md), which CI builds and deploys from `main`.
 
 ## What it checks
 

@@ -6,6 +6,7 @@
 //! #276), so the plugin rates as the CLI and the page do (CamCraftLabs#309).
 //! Provenance: our own form; the defaults and checks are the CLI's (machinability::settings).
 
+use crate::text::{field_error, t, tf};
 use machinability::Settings;
 use machinability::settings::parse_directions;
 use serde_json::{Map, Value, json};
@@ -40,8 +41,6 @@ pub const FIELDS: [&str; 14] = [
 pub const NO_LIMIT: &str = "none";
 /// The `travel` (machine) choice that shows the three travel fields.
 pub const CUSTOM: &str = "custom";
-/// The end of the picker title of a machine with specs (CamCraftLabs#572).
-pub const SPECS_MARK: &str = ", limits from the operator manual";
 /// The `coolant` choice that takes the picked machine's coolant, else flood.
 pub const AS_MACHINE: &str = "machine";
 
@@ -99,13 +98,13 @@ fn number(params: &Value, key: &str) -> Result<Option<f64>, String> {
             .as_f64()
             .filter(|x| x.is_finite())
             .map(Some)
-            .ok_or(format!("{key}: give a number")),
+            .ok_or_else(|| field_error(key, t("error.number"))),
     }
 }
 
 /// A size of three fields (`<what>_x`, `_y`, `_z`): none when all three are 0 or left out, else
-/// each must be above 0 and at most 100000 mm, as on the page.
-fn size(params: &Value, what: &str, label: &str) -> Result<Option<[f64; 3]>, String> {
+/// each must be above 0 and at most 100000 mm, as on the page. `label` is the text id of its name.
+fn size(params: &Value, what: &str, label: &'static str) -> Result<Option<[f64; 3]>, String> {
     let mut v = [0.0; 3];
     for (k, axis) in ["x", "y", "z"].iter().enumerate() {
         v[k] = number(params, &format!("{what}_{axis}"))?.unwrap_or(0.0);
@@ -114,9 +113,7 @@ fn size(params: &Value, what: &str, label: &str) -> Result<Option<[f64; 3]>, Str
         return Ok(None);
     }
     if !v.iter().all(|x| *x > 0.0 && *x <= 100_000.0) {
-        return Err(format!(
-            "{label}: give X, Y and Z above 0 and at most 100000 mm, or all three 0 for none"
-        ));
+        return Err(field_error(t(label), t("error.size")));
     }
     Ok(Some(v))
 }
@@ -126,18 +123,21 @@ fn size(params: &Value, what: &str, label: &str) -> Result<Option<[f64; 3]>, Str
 pub fn settings(params: &Value) -> Result<Settings, String> {
     let mut s = Settings::default();
     if let Some(d) = params.get("directions").and_then(Value::as_str) {
-        s.directions = parse_directions(d).map_err(|e| format!("directions: {e}"))?;
+        s.directions = parse_directions(d).map_err(|e| field_error("directions", &e))?;
     }
     if let Some(r) = number(params, "tool_min_radius")? {
         if !(r > 0.0 && r <= 100.0) {
-            return Err("tool_min_radius: give a number above 0 and at most 100 mm".into());
+            return Err(field_error(
+                "tool_min_radius",
+                &tf("error.above_zero", &[("max", &100)]),
+            ));
         }
         s.tool_min_radius = r;
     }
     let text = |k: &str| params.get(k).and_then(Value::as_str).map(str::trim);
     s.stock = match text("stock") {
         Some(NO_LIMIT) => None,
-        _ => size(params, "stock", "stock")?,
+        _ => size(params, "stock", "size.stock")?,
     };
     // The machine picker (CamCraftLabs#276): a machine of the shared list gives its travel and,
     // where its maker says, its coolant; `custom` (or no machine field, a tool call) the fields.
@@ -145,9 +145,9 @@ pub fn settings(params: &Value) -> Result<Settings, String> {
     let mut picked = None;
     s.travel = match text("travel").or_else(|| text("machine")) {
         Some(NO_LIMIT) => None,
-        None | Some("") | Some(CUSTOM) => size(params, "travel", "machine travel")?,
+        None | Some("") | Some(CUSTOM) => size(params, "travel", "size.travel")?,
         Some(id) => {
-            let m = machinability::machines::lookup(id).map_err(|e| format!("machine: {e}"))?;
+            let m = machinability::machines::lookup(id).map_err(|e| field_error("machine", &e))?;
             machine_coolant = m.coolant;
             picked = Some(m.id);
             Some(m.travel_mm)
@@ -155,11 +155,11 @@ pub fn settings(params: &Value) -> Result<Settings, String> {
     };
     // A machine with specs (CamCraftLabs#572): its manual facts, cited in the findings.
     if let Some(id) = picked {
-        machinability::specs::pick(&mut s, &id).map_err(|e| format!("machine: {e}"))?;
+        machinability::specs::pick(&mut s, &id).map_err(|e| field_error("machine", &e))?;
     }
     let given = match text("coolant") {
         None | Some("") | Some(AS_MACHINE) => None,
-        Some(c) => Some(machinability::coolant::parse(c).map_err(|e| format!("coolant: {e}"))?),
+        Some(c) => Some(machinability::coolant::parse(c).map_err(|e| field_error("coolant", &e))?),
     };
     s.coolant = machinability::machines::coolant_for(machine_coolant, given);
     if let Some(m) = params.get("material").and_then(Value::as_str)
@@ -171,7 +171,7 @@ pub fn settings(params: &Value) -> Result<Settings, String> {
     match params.get("hardened") {
         None | Some(Value::Null) => {}
         Some(Value::Bool(b)) => s.hardened = *b,
-        Some(_) => return Err("hardened: give true or false".into()),
+        Some(_) => return Err(field_error("hardened", t("error.true_false"))),
     }
     Ok(s)
 }
@@ -194,11 +194,11 @@ pub fn fix_schema() -> Value {
     // The title and description are the entry's (manifest::ENTRIES).
     json!({"type": "object", "additionalProperties": true,
     "properties": {
-        "finding": {"type": "integer", "title": "Only finding number (0 = every one)",
+        "finding": {"type": "integer", "title": t("field.finding"),
                     "default": 0, "minimum": 0},
-        "like": {"type": "integer", "title": "Every finding like number (0 = off)",
+        "like": {"type": "integer", "title": t("field.like"),
                  "default": 0, "minimum": 0},
-        "radius": {"type": "number", "title": "Radius (0 = 1.3 x smallest tool radius)",
+        "radius": {"type": "number", "title": t("field.radius"),
                    "default": 0, "minimum": 0, "maximum": 100, "unit": "mm"}
     }})
 }
@@ -214,16 +214,15 @@ pub fn rate_schema() -> Result<Value, String> {
             json!({"const": id, "title": name})
         })
         .collect();
-    let mut coolants =
-        vec![json!({"const": AS_MACHINE, "title": "As the machine (flood when it does not say)"})];
+    let mut coolants = vec![json!({"const": AS_MACHINE, "title": t("choice.coolant.machine")})];
     coolants.extend(
         machinability::coolant::ALL
             .iter()
             .map(|c| json!({"const": c.id(), "title": c.label()})),
     );
     let mut machines = vec![
-        json!({"const": NO_LIMIT, "title": "No limit"}),
-        json!({"const": CUSTOM, "title": "Enter the travel"}),
+        json!({"const": NO_LIMIT, "title": t("choice.no_limit")}),
+        json!({"const": CUSTOM, "title": t("choice.travel.custom")}),
     ];
     // The machines with specs first, marked (CamCraftLabs#572): their limits come from the
     // operator manual and the findings cite its page.
@@ -232,77 +231,88 @@ pub fn rate_schema() -> Result<Value, String> {
     let mut listed = machinability::machines::all()?;
     listed.sort_by_key(|m| !has(&m.id));
     machines.extend(listed.iter().map(|m| {
-        let mark = if has(&m.id) { SPECS_MARK } else { "" };
-        json!({"const": m.id, "title": format!("{} {} ({}){mark}", m.maker, m.model,
-            machinability::machines::travel_text(m))})
+        let travel = machinability::machines::travel_text(m);
+        let mut title = format!("{} {} ({travel})", m.maker, m.model);
+        if has(&m.id) {
+            title = tf("choice.travel.specs", &[("machine", &title)]);
+        }
+        json!({"const": m.id, "title": title})
     }));
     let mut props = Map::new();
     props.insert(
         "material".into(),
-        json!({"type": "string", "title": "Material", "default": machinability::material::DEFAULT,
+        json!({"type": "string", "title": t("field.material"), "default": machinability::material::DEFAULT,
                "oneOf": materials}),
     );
     props.insert(
         "coolant".into(),
-        json!({"type": "string", "title": "Coolant", "default": AS_MACHINE, "oneOf": coolants}),
+        json!({"type": "string", "title": t("field.coolant"), "default": AS_MACHINE, "oneOf": coolants}),
     );
     // The shared default first: the top only (CamCraftLabs#261).
     props.insert(
         "directions".into(),
-        json!({"type": "string", "title": "Tool directions", "default": "3axis", "oneOf": [
-            {"const": "3axis", "title": "Top only (+Z)"},
-            {"const": "6", "title": "Six sides (+X -X +Y -Y +Z -Z)"},
-            {"const": "3+2", "title": "Six sides and the 45 degree directions (3+2)"}
+        json!({"type": "string", "title": t("field.directions"), "default": "3axis", "oneOf": [
+            {"const": "3axis", "title": t("choice.directions.top")},
+            {"const": "6", "title": t("choice.directions.six")},
+            {"const": "3+2", "title": t("choice.directions.six_tilted")}
         ]}),
     );
     // The design's pass/fail requirement (CamCraftLabs#398): kept in the design, not with the
     // settings above, so an empty field keeps the design's line and `none` removes it.
     props.insert(
         crate::requirement::KEY.into(),
-        json!({"type": "string", "title": "Pass/fail requirement (kept in the design)",
-               "description": format!("For example {}. Empty: keep the design's requirement; {}: remove it.",
-                   crate::requirement::EXAMPLE, crate::requirement::CLEAR),
-               "default": "", "x-solidcraft-section": "Requirement"}),
+        json!({"type": "string", "title": t("field.requirement"),
+               "description": tf("field.requirement.help",
+                   &[("example", &crate::requirement::EXAMPLE), ("clear", &crate::requirement::CLEAR)]),
+               "default": "", "x-solidcraft-section": t("section.requirement")}),
     );
     let mut radius = length(
-        "Smallest tool radius",
+        t("field.tool_min_radius"),
         machinability::settings::DEFAULT_TOOL_MIN_RADIUS,
         0.01,
     );
-    radius["x-solidcraft-section"] = json!("Tool");
+    radius["x-solidcraft-section"] = json!(t("section.tool"));
     props.insert("tool_min_radius".into(), radius);
     props.insert(
         "stock".into(),
-        json!({"type": "string", "title": "Stock size", "default": NO_LIMIT, "oneOf": [
-            {"const": NO_LIMIT, "title": "No limit"},
-            {"const": "given", "title": "Enter the stock size"}
-        ], "x-solidcraft-section": "Stock"}),
+        json!({"type": "string", "title": t("field.stock"), "default": NO_LIMIT, "oneOf": [
+            {"const": NO_LIMIT, "title": t("choice.no_limit")},
+            {"const": "given", "title": t("choice.stock.given")}
+        ], "x-solidcraft-section": t("section.stock")}),
     );
     props.insert(
         "travel".into(),
-        json!({"type": "string", "title": "Machine", "default": NO_LIMIT,
-               "description": "A machine marked \"limits from the operator manual\" also checks the spindle speed, and its findings cite the manual page.",
-               "oneOf": machines, "x-solidcraft-section": "Machine travel"}),
+        json!({"type": "string", "title": t("field.machine"), "default": NO_LIMIT,
+               "description": t("field.machine.help"),
+               "oneOf": machines, "x-solidcraft-section": t("section.travel")}),
     );
     for (what, title, when) in [
-        ("stock", "Stock", json!({"field": "stock", "eq": "given"})),
-        ("travel", "Travel", json!({"field": "travel", "eq": CUSTOM})),
+        (
+            "stock",
+            "field.stock.axis",
+            json!({"field": "stock", "eq": "given"}),
+        ),
+        (
+            "travel",
+            "field.travel.axis",
+            json!({"field": "travel", "eq": CUSTOM}),
+        ),
     ] {
         for axis in ["x", "y", "z"] {
-            let mut f = length(&format!("{title} {}", axis.to_uppercase()), 0.0, 0.0);
+            let mut f = length(&tf(title, &[("axis", &axis.to_uppercase())]), 0.0, 0.0);
             f["x-solidcraft-visible-when"] = when.clone();
             props.insert(format!("{what}_{axis}"), f);
         }
     }
     props.insert(
         "hardened".into(),
-        json!({"type": "boolean", "title": "Hardened after machining (steels only: MACH-HARDEN)",
+        json!({"type": "boolean", "title": t("field.hardened"),
                "default": false}),
     );
     props.insert(
         "verbose".into(),
-        json!({"type": "boolean", "title": "Debug: write each run's memory use to SolidCraft's log",
-               "default": false, "x-solidcraft-section": "Log"}),
+        json!({"type": "boolean", "title": t("field.verbose"),
+               "default": false, "x-solidcraft-section": t("section.log")}),
     );
     Ok(
         // The title and description are the entry's (manifest::ENTRIES).

@@ -7,6 +7,7 @@
 
 pub mod layout;
 pub mod rows;
+pub mod text;
 mod wit;
 
 pub use layout::{Widget, declarations, table};

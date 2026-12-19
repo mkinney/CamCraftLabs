@@ -1,5 +1,12 @@
-# provenance: shop-term glossary (CamCraftLabs#593): words that the third pass read on the cited page and rejected there, with the sense the page gives; another source may still support the word; the exporter never reads this file.
+# provenance: shop-term glossary (CamCraftLabs#593): words read on the cited page and rejected there, with the sense the page gives; another source may still support the word; the exporter never reads this file.
 rank	term	sense_wanted	language	rejected_word	source	actual_sense
+217	peck	peck drilling	bg	пробиване на дълбоки отвори	DE-BG-MASCHINENBAU-1972 p. 556	deep-hole drilling, not the pecking cycle
+222	spot drill	spot drill	bg	центриращо (центрово) свредло	DE-BG-MASCHINENBAU-1972 p. 644	centre drill or centring, not a spot drill
+217	peck	peck drilling	he	קידוח עמוק	HE-MARKOVITZ-2 p. 103	deep-hole drilling, not the pecking cycle
+222	spot drill	spot drill	he	מקדח מרכוז	HE-MARKOVITZ-2 p. 100	centre drill or centring, not a spot drill
+217	peck	peck drilling	th	เจาะรูลึก	TH-BALANCING-CH9 p. 18	deep-hole drilling, not the pecking cycle
+222	spot drill	spot drill	th	เจาะนำศูนย์	TH-CHONBURI-NC-20102-2009 p. 19	centre drill or centring, not a spot drill
+222	spot drill	spot drill	tr	punta matkabı	MEGEP-TR-TEMEL-TORNA-1 p. 75	centre drill or centring, not a spot drill
 68	datum	datum	ar	السطح المرجعي	AR-CNCMILL-EXAMPLES p. 255	retract (R) plane, not a datum
 217	peck	peck drilling	ar	ثقب عميق	AR-CNCMILL-U3-2019 p. 8	deep-hole drilling, not the pecking cycle
 222	spot drill	spot drill	ar	بنطة المركز	AR-CNCMILL-U3-2019 p. 125	centre drill or centring, not a spot drill

@@ -1,3 +1,8 @@
+---
+issue: 593
+summary: "glossary third pass: the other 22 languages after the high-risk sense review; a word the review rejected goes to `rejected-senses.tsv` with the sense its page gives, never into `native_term`, and a test keeps them apart; near senses and the machine-made 2025 Haas translations are `low`; el fa vi book-only; a catalog row no longer removes a cell's \"what was searched\" note"
+---
+
 <!-- provenance: decision record for the third shop-term glossary pass (CamCraftLabs#593); our own text. -->
 ## CamCraftLabs#593 - Shop-term glossary, third pass: the other 22 languages, rejected senses kept apart
 

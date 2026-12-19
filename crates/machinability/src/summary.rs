@@ -130,14 +130,25 @@ mod tests {
         let r = rules().expect("rules");
         let s = Settings::default();
         let c = checks(&r, &s);
-        // every rule but stock, travel, near travel, the two thread rules, finish, spindle
-        // speed, sheet bend and harden, which need a setting
-        assert_eq!(c.len(), r.rules.len() - 9);
+        // these need a setting; no count, so that a new rule changes nothing here
+        for id in [
+            "MACH-STOCK",
+            "MACH-TRAVEL",
+            "MACH-NEAR-TRAVEL",
+            "MACH-THREAD",
+            "MACH-THREAD-ENGAGE",
+            "MACH-FINISH",
+            "MACH-SPINDLE-SPEED",
+            "MACH-SHEET-BEND",
+            "MACH-HARDEN",
+        ] {
+            assert!(!c.contains(&r.rules[id].title.to_lowercase()), "{id}");
+        }
         let fine = Settings {
             finish_ra: 0.8,
             ..Settings::default()
         };
-        assert_eq!(checks(&r, &fine).len(), r.rules.len() - 8);
+        assert_eq!(checks(&r, &fine).len(), c.len() + 1);
         assert!(c.contains(&"sharp inside corner".to_string()));
         assert!(!c.contains(&"part is larger than the stock".to_string()));
         let with_stock = Settings {

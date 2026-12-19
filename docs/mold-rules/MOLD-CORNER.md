@@ -1,0 +1,5 @@
+# MOLD-CORNER
+
+**Fires when.** A sharp inside corner, or an inside radius below the limit; or the outside corner behind a rounded inside corner is too thick (CamCraftLabs#614): a ray from the middle of the inside rounding along the corner's bisector measures the section across the corner to the outside, which should be the inside radius plus the wall (Rosato p. 727, Fictiv p. 12, Bayer p. 21, Ticona TDM-1 p. 64). For a right corner of wall T, inside radius ri and outside radius ro the section is sqrt(2) (T + ri) - ri - (sqrt(2) - 1) ro, which is T when ro = ri + T; the issue's box (T 2, ri 1, square outside) measures 3.24 mm, 1.62 x T. Corners that share a wall are one finding. Left out: an outside edge that lies in the parting plane (it stays sharp for the shut-off), a rounding next to a rib side or a boss (a joint, not a corner between two walls), and a ray that leaves through no outside corner. A sharp inside corner is reported as before; Round corners rounds it and the outside corner behind it together
+
+**Limit.** inside 0.5 x nominal wall, at least 0.8 mm; outside section at most 1.25 x T (our own choice: the cited pages give the radius, not a limit)

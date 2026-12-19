@@ -1,3 +1,8 @@
+---
+issue: 600
+summary: "merge trains: two or more reviewed PRs merge as one train PR (`git merge --no-ff` per reviewed head from `origin/main`, no conflict resolved, a conflicting PR merges alone, one CI run, merge commit, at most 20 riders, each rider keeps its review); `docs/decisions/README.md` and every `CHANGELOG.md` merge with the `union` driver"
+---
+
 ## CamCraftLabs#600 - Merge trains for Labs
 
 **Decided.** Labs merges reviewed PRs in merge trains when two or more are ready, as CamCraft's `docs/process/merge.md` ("Merge trains") describes it. The builder starts a branch `train/<name>` from `origin/main` and merges each rider's reviewed head with `git merge --no-ff`, in order. It resolves no conflict: a rider that conflicts is left out and merges on its own, after a refresh, as before. The train goes to `main` as one PR, ready, that lists each rider and its reviewed head; it gets one CI run and is merged with a merge commit, after which GitHub marks each rider merged. Each rider keeps its own independent review; the train PR adds no code of its own and needs no new review. At most 20 riders. The decisions index (`docs/decisions/README.md`) and every `CHANGELOG.md` merge with git's built-in `union` driver (`.gitattributes`), so two PRs that each add a row or an entry both ride.

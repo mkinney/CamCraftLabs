@@ -1,3 +1,8 @@
+---
+issue: 23
+summary: "cl-check multiaxis first slice: `.mch` kinematics and poses, control-style interpolation with a chord bound, parry3d gouge/holder/fixture checks, pose budget; catalog cases with meshes left"
+---
+
 ## CamCraftLabs#23 - cl-check multiaxis, first slice: kinematics, poses, gouge and holder/fixture check with parry3d
 
 Method and limits are in [docs/clcheck-multiaxis.md](../clcheck-multiaxis.md); this file records the choices.

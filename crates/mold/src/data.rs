@@ -64,7 +64,7 @@ pub struct Row {
     /// Plastics: the grade carries glass fibre (CamCraftLabs#613: MOLD-HOLE-EDGE is costly).
     #[serde(default)]
     pub glass_filled: bool,
-    /// Processes: the rule ids of rules.json that apply.
+    /// Processes: the rule ids that apply, filled from the `processes` of each rule.
     #[serde(default)]
     pub rules: Vec<String>,
     /// Processes: the materials (ids of materials.json) that the process takes.
@@ -109,7 +109,18 @@ pub fn parse_table(name: &str, json: &str) -> Result<Table, String> {
 }
 
 pub fn processes() -> Result<Table, String> {
-    parse_table("processes.json", crate::PROCESSES_JSON)
+    let mut t = parse_table("processes.json", crate::PROCESSES_JSON)?;
+    // Each rule names its processes; the list of a process is made from them (CamCraftLabs#695).
+    for (id, rule) in crate::rules::rules()?.rules {
+        for process in &rule.processes {
+            t.rows
+                .get_mut(process)
+                .ok_or(format!("{id}: unknown process {process}"))?
+                .rules
+                .push(id.clone());
+        }
+    }
+    Ok(t)
 }
 
 pub fn materials() -> Result<Table, String> {

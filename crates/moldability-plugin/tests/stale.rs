@@ -1,10 +1,12 @@
 //! The out-of-date mark of CamCraftLabs#566: check, edit, out of date, check again, current.
 
 use machinability_plugin::rated::fingerprint;
-use moldability_plugin::stale::{Last, OTHER_DESIGN, STALE, changed};
+use moldability_plugin::stale::{Last, changed};
 use serde_json::{Value, json};
 
 const DONE: &str = "Checked.";
+const STALE: &str = "The design has changed since this check: press Check again.";
+const OTHER_DESIGN: &str = "The panel shows another design's check: press Check again.";
 
 fn token(id: &str, revision: u32) -> Value {
     json!({"document_id": id, "revision": format!("r{revision}")})

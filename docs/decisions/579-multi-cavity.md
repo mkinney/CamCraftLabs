@@ -1,3 +1,8 @@
+---
+issue: 579
+summary: "`mold make --cavities 1|2|4` (default 1, unchanged): two cavities in line and four as an H, each the part moved (never turned) and gated on its side that faces the sprue in the middle, so every gate has the same runner length; last runner wall + 1.0 mm, at least 2.0 mm (Campo, not Jones's 1.5 mm), d x 2^(1/3) before a split (Jones), rounded up to a fractional-inch ball end mill (our list); a cold-slug well at each junction; at least the MOLD-BLOCK side wall between cavities (our pick); shot and clamp count all cavities and the runner, and a shot above the barrel share or a clamp or size that will fail refuses the layout; the script places the part with `solid.move` (not asked for by the plugin)"
+---
+
 ## CamCraftLabs#579 - mold make: two or four cavities with a balanced runner
 
 **Decided.** `mold make --cavities 1|2|4` (default 1; the one-cavity mold and the stored scripts

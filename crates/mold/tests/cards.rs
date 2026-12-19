@@ -6,10 +6,11 @@ use mold::cards::{SKETCHES, sketch};
 
 #[test]
 fn every_rule_of_the_part_check_has_its_sketch() {
-    let mut want: Vec<&str> = mold::hit::PART_RULES
-        .iter()
-        .chain(&mold::cast::PART_RULES)
-        .copied()
+    let r = mold::rules::rules().expect("rules");
+    let mut want: Vec<&str> = r
+        .part_check()
+        .map(|(id, _)| id)
+        .chain(mold::cast::PART_RULES)
         .collect();
     want.sort_unstable();
     let have: Vec<&str> = SKETCHES.iter().map(|(id, _)| *id).collect();

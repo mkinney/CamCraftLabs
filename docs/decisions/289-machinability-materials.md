@@ -1,3 +1,8 @@
+---
+issue: 289
+summary: "machinability materials: one grouped list (Aluminium, Copper alloys, Steel, Stainless, Cast iron, Titanium and nickel alloys, Plastics, Wood and composites), each group from the easiest to the hardest to cut, for CLI `materials`, MCP `list_materials`, the page (search box) and the plugin; shop names and `also` words for search; 20 new materials, each rating from a book page in the library (TMEH Vol. VI Table 11-1 for aluminium, copper and gray iron; O1 and A2 from Machinery's Handbook 28th ed. turning speeds against 1212; C932 from the copper scale times TMEH's free-cutting brass; A36 72 from the Metal Supermarkets catalogue's hot-rolled plate, p. 65, read as A36 by its strength on pp. 93 and 127 (our own reading)); aluminium and brass ratings moved to TMEH, so those groups use one table; wood and composites get a handling note with no points, wood the plastics' 1.5 x least wall (our own)"
+---
+
 ## CamCraftLabs#289 - machinability materials: grouped list, shop names, more metals, plastics, woods and composites
 
 **Status.** Labs work for CamCraftLabs#289. Every book named here is a library copy, read for this PR on the printed page given; no web page was read. Points that need the owner are at the end.

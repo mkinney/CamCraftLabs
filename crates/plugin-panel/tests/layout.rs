@@ -3,6 +3,7 @@
 //! `craft:plugin/ui` and `craft:plugin/types` interfaces generate.
 //! Provenance: our own tests.
 
+use plugin_panel::text::as_written;
 use plugin_panel::{Cell, Widget as W, declarations, table};
 use serde_json::json;
 
@@ -21,7 +22,7 @@ const LAYOUT: [W; 5] = [
 
 #[test]
 fn declarations_write_every_node() {
-    let d = declarations("demo", "Demo results", 720.0, &LAYOUT);
+    let d = declarations("demo", "Demo results", 720.0, &LAYOUT, as_written);
     let p = &d["panels"][0];
     assert_eq!(d["ui_version"], 1);
     assert_eq!(d["workspaces"], json!([]));
@@ -148,7 +149,12 @@ mod glue {
     plugin_panel::wit_data!();
 
     pub fn describe(layout: &[plugin_panel::Widget]) -> Declarations {
-        declarations("demo", "Demo results", layout)
+        declarations(
+            "demo",
+            "Demo results",
+            layout,
+            plugin_panel::text::as_written,
+        )
     }
 
     pub fn data(cells: Vec<(String, plugin_panel::Cell)>) -> Vec<Datum> {
@@ -215,7 +221,7 @@ fn wit_ui_copies_the_layout_into_the_records() {
 #[test]
 fn wit_ui_and_json_agree_on_every_node() {
     // The host checks that `describe` and plugin.json agree: the same node count and kinds.
-    let json = declarations("demo", "Demo results", 720.0, &LAYOUT);
+    let json = declarations("demo", "Demo results", 720.0, &LAYOUT, as_written);
     let wit = glue::describe(&LAYOUT);
     let nodes = json["panels"][0]["layout"]["nodes"]
         .as_array()

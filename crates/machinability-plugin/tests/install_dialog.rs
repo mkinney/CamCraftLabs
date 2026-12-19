@@ -3,9 +3,10 @@
 
 use machinability::holefix::Action;
 use machinability_plugin::manifest::{
-    COMMANDS, DESCRIPTION, ENTRIES, FIX_BUTTONS, HOLE_BUTTONS, LOG_BUTTONS, RIBBON_TAB,
-    TOP_BUTTONS, entry_text, manifest,
+    COMMANDS, ENTRIES, FIX_BUTTONS, HOLE_BUTTONS, LOG_BUTTONS, RIBBON_TAB, TOP_BUTTONS,
+    description, entry_text, manifest,
 };
+use machinability_plugin::text::t;
 use machinability_plugin::{WORK_GRANT, fixmore};
 use serde_json::Value;
 
@@ -22,8 +23,9 @@ fn entries() -> Vec<Value> {
 
 #[test]
 fn the_summary_says_what_it_does_what_fix_does_and_the_privacy_line_last() {
-    assert_eq!(m()["description"], DESCRIPTION);
-    let sentences: Vec<&str> = DESCRIPTION.split_inclusive(". ").map(str::trim).collect();
+    let text = description();
+    assert_eq!(m()["description"], text);
+    let sentences: Vec<&str> = text.split_inclusive(". ").map(str::trim).collect();
     assert_eq!(
         sentences,
         [
@@ -33,10 +35,10 @@ fn the_summary_says_what_it_does_what_fix_does_and_the_privacy_line_last() {
         ]
     );
     // SolidCraft 0.60.2: at most 240 printable characters, no line break.
-    assert!(DESCRIPTION.chars().count() <= 240, "{}", DESCRIPTION.len());
-    assert!(!DESCRIPTION.chars().any(char::is_control));
+    assert!(text.chars().count() <= 240, "{}", text.len());
+    assert!(!text.chars().any(char::is_control));
     // The old run-on tail is gone.
-    assert!(!DESCRIPTION.contains("CamCraftLabs"));
+    assert!(!text.contains("CamCraftLabs"));
 }
 
 /// The dialog shows a folder request as `<name> (read and write)` and nothing else of it, so the
@@ -67,6 +69,7 @@ fn every_entry_has_a_human_name_and_a_one_line_text() {
     let all = entries();
     assert_eq!(all.len(), ENTRIES.len());
     for (e, (name, title, text)) in all.iter().zip(ENTRIES) {
+        let (title, text) = (t(title), t(text));
         assert_eq!(e["name"], name);
         assert_eq!(e["input_schema"]["title"], title, "{name}");
         assert_eq!(e["input_schema"]["description"], text, "{name}");
@@ -92,7 +95,7 @@ fn every_entry_has_a_human_name_and_a_one_line_text() {
     for number in ["finding", "like"] {
         assert_eq!(fix["input_schema"]["properties"][number]["default"], 0);
     }
-    let titles: Vec<&str> = ENTRIES.iter().map(|(_, t, _)| *t).collect();
+    let titles: Vec<&str> = ENTRIES.iter().map(|(_, id, _)| t(id)).collect();
     let mut unique = titles.clone();
     unique.sort_unstable();
     unique.dedup();
@@ -154,19 +157,20 @@ fn the_panel_only_entries_say_so() {
 /// the top row's **Rate again**, which have the panel's own words (CamCraftLabs#309).
 #[test]
 fn the_panel_buttons_read_as_their_entries() {
-    assert_eq!(FIX_BUTTONS[0], ("fix-row", "Fix chosen"));
-    assert_eq!(FIX_BUTTONS[1], ("fix-like", "Fix all like chosen"));
+    let shown = |(entry, label): (&'static str, &'static str)| (entry, t(label));
+    assert_eq!(shown(FIX_BUTTONS[0]), ("fix-row", "Fix chosen"));
+    assert_eq!(shown(FIX_BUTTONS[1]), ("fix-like", "Fix all like chosen"));
     let same = FIX_BUTTONS[2..].iter().chain(&LOG_BUTTONS);
     for (entry, label) in same.chain(&HOLE_BUTTONS) {
-        assert_eq!(entry_text(entry).map(|(t, _)| t), Some(*label), "{entry}");
+        assert_eq!(entry_text(entry).map(|(t, _)| t), Some(t(label)), "{entry}");
     }
     // The top row's entries, in order, are checked in tests/tapped.rs (CamCraftLabs#616).
-    assert_eq!(TOP_BUTTONS[0].1, "Rate again");
+    assert_eq!(t(TOP_BUTTONS[0].1), "Rate again");
     // CamCraftLabs#312: one button per hole or radius action, `fix-<id>`, named as the action.
     assert_eq!(HOLE_BUTTONS.len(), Action::ALL.len());
     for ((entry, label), a) in HOLE_BUTTONS.into_iter().zip(Action::ALL) {
         assert_eq!(entry, fixmore::entry(a));
-        assert_eq!(label, a.title());
+        assert_eq!(t(label), a.title());
         assert_eq!(fixmore::action_of_entry(entry), Some(a));
     }
     assert_eq!(fixmore::action_of_entry("fix-row"), None);
@@ -298,6 +302,7 @@ fn the_guide_names_each_entry_as_the_manifest_does() {
     let rows = guide_entries();
     assert_eq!(rows.len(), ENTRIES.len());
     for (name, title, _) in ENTRIES {
+        let title = t(title);
         assert_eq!(row(&rows, name)[1], title, "guide entries row of `{name}`");
     }
 }
@@ -362,7 +367,7 @@ fn the_guide_gives_a_reason_for_each_requested_command() {
 #[test]
 fn the_guide_quotes_the_summary_and_explains_the_folder() {
     assert!(
-        GUIDE.contains(DESCRIPTION),
+        GUIDE.contains(description()),
         "the guide quotes the summary word for word"
     );
     assert!(

@@ -1,0 +1,17 @@
+{
+  "severity": "costly",
+  "title": "Most of the block becomes chips",
+  "why": "A milled part is cut from a block at least as large as its bounding box. When the part keeps only a small share of that block, nearly all the material is bought and then cut away: a long roughing time, tool wear and chips to clear. The finding compares the part's volume with its bounding box and is raised below 15 %.",
+  "source": "Own rule: the part's share of its stock block (CamCraftLabs#314)",
+  "source_checked": true,
+  "suggestions": [
+    {
+      "fix": "Start from stock nearer the shape: a bar, a tube, an extruded or bent section, or a casting or forging.",
+      "trade_off": "A special stock form or a supplier for it."
+    },
+    {
+      "fix": "Make the part another way: bent from sheet, welded from plates, or split into simpler parts that are joined.",
+      "trade_off": "Another process, and joints or bends that the design must allow."
+    }
+  ]
+}

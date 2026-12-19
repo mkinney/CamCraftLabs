@@ -3,6 +3,7 @@
 //! SolidCraft's manifest as its `docs/plugins.md` and plugin guide describe it (v0.60.2), laid
 //! out as the machinability plugin's (CamCraftLabs#220).
 
+use crate::text::t;
 use crate::{STEP_FILE, WORK_GRANT, options, report};
 use serde_json::{Value, json};
 
@@ -43,57 +44,35 @@ pub const COMMANDS: [&str; 16] = [
 ];
 /// The summary of the install dialog and the plugin's card. SolidCraft 0.60.2 takes at most 240
 /// printable characters on one line (`craft-plugin` `validate`).
-pub const DESCRIPTION: &str = "Checks whether the open design can be molded: draft, undercuts, walls, corners, ribs and bosses, each finding on its faces. Buttons add draft, round corners or make the mold. Runs on your computer; no network access.";
+pub fn description() -> &'static str {
+    t("plugin.description")
+}
 /// The ribbon tab of the Check button: a Design tab that SolidCraft 0.60.2's `docs/plugins.md`
 /// lists ("Menu and ribbon entries"), the machinability plugin's.
 pub const RIBBON_TAB: &str = "Inspect";
-/// The ribbon button's short label.
+/// The ribbon button's short label: the plugin's name, the same in every language.
 pub const RIBBON_LABEL: &str = "Moldability";
-/// Each entry's human name and what it does, in manifest order. The name is the schema `title`
-/// (the Plugins-menu row and the dialog title); the text is the schema `description`, which
-/// agents read in `plugin.tools`. "Panel only" entries are the ones only the panel calls.
+/// Each entry with the text ids of its human name and of what it does, in manifest order. The name
+/// is the schema `title` (the Plugins-menu row and the dialog title); the text is the schema
+/// `description`, which agents read in `plugin.tools`. "Panel only" entries are the ones only the
+/// panel calls, as its Export report button does (CamCraftLabs#574).
 pub const ENTRIES: [(&str, &str, &str); 8] = [
-    (
-        "check",
-        "Check moldability",
-        "Checks whether the open design can be molded (draft, undercuts, walls, corners, ribs, bosses) and shows the findings in the Moldability panel.",
-    ),
-    // The panel's Export report button (CamCraftLabs#574).
+    ("check", "entry.check.title", "entry.check.text"),
     (
         "export-report",
-        "Export a shop report",
-        "Panel only: checks the design again and writes a shop report to moldability-report.md in the approved folder.",
+        "entry.export-report.title",
+        "entry.export-report.text",
     ),
-    (
-        "show",
-        "Show a finding",
-        "Panel only: selects and frames the faces of the clicked finding.",
-    ),
-    (
-        "settings",
-        "Settings",
-        "Panel only: opens the check settings (process, material, pull, parting plane, texture).",
-    ),
-    (
-        "fix-draft",
-        "Fix draft",
-        "Adds the missing draft about the parting plane to the faces of the draft findings (or of finding `finding`). One undo step.",
-    ),
+    ("show", "entry.show.title", "entry.show.text"),
+    ("settings", "entry.settings.title", "entry.settings.text"),
+    ("fix-draft", "entry.fix-draft.title", "entry.fix-draft.text"),
     (
         "fix-corners",
-        "Round corners",
-        "Rounds the corners of the corner findings (or of finding `finding`): sharp inside corners with the rule's radius, and the outside corners behind them with the inside radius plus the wall. One undo step.",
+        "entry.fix-corners.title",
+        "entry.fix-corners.text",
     ),
-    (
-        "make-mold",
-        "Make mold",
-        "Makes the mold of `mold make` (sprue, runner, gate, vents, ejector and dowel holes) for a design of one body, with the check settings, `machine` and `gate` (edge by default; fan, tab or tunnel; pin makes a three-plate mold with its runner on a second plane), and splits it at the parting plane. A mold that does not fit the machine is refused with the reason. One undo step.",
-    ),
-    (
-        "changed",
-        "Mark the check out of date",
-        "Runs by itself after each design change and marks the panel's check as out of date; it changes nothing.",
-    ),
+    ("make-mold", "entry.make-mold.title", "entry.make-mold.text"),
+    ("changed", "entry.changed.title", "entry.changed.text"),
 ];
 /// Budgets of one run, the machinability plugin's: fuel at SolidCraft's default ceiling, and
 /// memory above SolidCraft's default 128 MiB for the STEP reader on larger designs
@@ -107,7 +86,7 @@ pub fn entry_text(name: &str) -> Option<(&'static str, &'static str)> {
     ENTRIES
         .iter()
         .find(|(n, _, _)| *n == name)
-        .map(|(_, title, text)| (*title, *text))
+        .map(|(_, title, text)| (t(title), t(text)))
 }
 
 fn named(name: &str, mut schema: Value) -> Result<Value, String> {
@@ -119,7 +98,7 @@ fn named(name: &str, mut schema: Value) -> Result<Value, String> {
 
 fn fix_schema() -> Value {
     json!({"type": "object", "additionalProperties": true, "properties": {
-        "finding": {"type": "integer", "title": "Finding number (0 = every finding of this kind)",
+        "finding": {"type": "integer", "title": t("field.finding"),
                     "minimum": 0, "default": 0}
     }})
 }
@@ -155,7 +134,7 @@ pub fn manifest(version: &str) -> Result<Value, String> {
         "id": ID,
         "name": NAME,
         "version": version,
-        "description": DESCRIPTION,
+        "description": description(),
         "min_host_version": MIN_HOST_VERSION,
         "updates": {"github": UPDATES_REPO},
         "capabilities": ["commands@0.2", "ui@0.1", "user-storage@0.1", "design@0.1", "forms@0.1"],

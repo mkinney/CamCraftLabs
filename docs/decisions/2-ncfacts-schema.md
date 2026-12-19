@@ -1,3 +1,8 @@
+---
+issue: 2
+summary: "ncfacts v0: JSONL claims keyed by control/subject/qualifier/predicate, audited pilot export, serde loader"
+---
+
 ## CamCraftLabs#2 - ncfacts v0: schema, pilot export, loader
 
 Pilot of the open fact format. Schema: [`docs/ncfacts.md`](../ncfacts.md). Audit of the export: [`docs/ncfacts-audit.md`](../ncfacts-audit.md).

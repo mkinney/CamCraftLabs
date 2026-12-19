@@ -4,9 +4,10 @@
 //! where those types are in scope; this crate itself needs no wit-bindgen.
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
 
-/// Defines `fn widget(&plugin_panel::Widget) -> Widget` and
-/// `fn declarations(id, title, &[plugin_panel::Widget]) -> Declarations`, the panel as
+/// Defines `fn widget(&plugin_panel::Widget, Lookup) -> Widget` and
+/// `fn declarations(id, title, &[plugin_panel::Widget], Lookup) -> Declarations`, the panel as
 /// `ui-provider.describe` returns it: one panel docked right or bottom, node 0 the root.
+/// The `Lookup` gives the text of the title and of each label (`plugin_panel::text`).
 ///
 /// Expand it where the WIT types `Declarations`, `PanelSpec`, `DockZone`, `Layout`, `Node`,
 /// `Widget`, `Tab`, `ButtonSpec`, `TableSpec`, `Column` and `SelectionMode` are in scope (the
@@ -17,13 +18,13 @@ macro_rules! wit_ui {
         /// One layout node as the WIT record, copied from the constants: no JSON, because
         /// SolidCraft calls `describe` before every entry, the listener's too, on its fixed fuel
         /// (CamCraftLabs#384).
-        fn widget(w: &$crate::Widget) -> Widget {
+        fn widget(w: &$crate::Widget, text: $crate::text::Lookup) -> Widget {
             match *w {
                 $crate::Widget::Group(children) => Widget::Group(children.to_vec()),
                 $crate::Widget::Tabs(tabs) => Widget::Tabs(
                     tabs.iter()
                         .map(|&(label, child)| Tab {
-                            label: label.into(),
+                            label: text(label).into(),
                             child,
                         })
                         .collect(),
@@ -32,7 +33,7 @@ macro_rules! wit_ui {
                     buttons
                         .iter()
                         .map(|&(entry, label)| ButtonSpec {
-                            label: label.into(),
+                            label: text(label).into(),
                             icon: None,
                             entry: entry.into(),
                         })
@@ -47,7 +48,7 @@ macro_rules! wit_ui {
                     row_id: "id".into(),
                     columns: vec![Column {
                         key: "text".into(),
-                        label: label.into(),
+                        label: text(label).into(),
                         unit: None,
                     }],
                     select: match on_select {
@@ -62,16 +63,26 @@ macro_rules! wit_ui {
 
         /// The panel `id` titled `title` with `layout`'s nodes, as plugin.json's `runtime.ui`
         /// has it (without the opening height, which the WIT records do not carry).
-        fn declarations(id: &str, title: &str, layout: &[$crate::Widget]) -> Declarations {
+        fn declarations(
+            id: &str,
+            title: &'static str,
+            layout: &[$crate::Widget],
+            text: $crate::text::Lookup,
+        ) -> Declarations {
             Declarations {
                 ui_version: 1,
                 panels: vec![PanelSpec {
                     id: id.into(),
-                    title: title.into(),
+                    title: text(title).into(),
                     zones: vec![DockZone::Right, DockZone::Bottom],
                     layout: Layout {
                         root: 0,
-                        nodes: layout.iter().map(|w| Node { widget: widget(w) }).collect(),
+                        nodes: layout
+                            .iter()
+                            .map(|w| Node {
+                                widget: widget(w, text),
+                            })
+                            .collect(),
                     },
                 }],
                 workspaces: Vec::new(),

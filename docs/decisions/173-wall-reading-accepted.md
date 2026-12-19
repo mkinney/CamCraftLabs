@@ -1,3 +1,8 @@
+---
+issue: 173
+summary: "the \"wall\" of run sheet program 10 is the thickness between the pocket and the stock edge, nominal 0.300 in per side (the owner's answer, 2026-12-11); the run sheet already says so"
+---
+
 ## CamCraftLabs#173 - the "wall" of run sheet program 10 is the pocket-to-stock-edge thickness
 
 Refs CamCraftLabs#173, CamCraftLabs#172.
