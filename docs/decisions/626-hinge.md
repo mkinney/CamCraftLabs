@@ -17,7 +17,9 @@ when a gate is nearer to the web than one land length, and costly when a weld-li
 touches a hinge face. A passing hinge gives no finding. The text of each finding gives web,
 land, radius and gate distance against the limits. The check also gives these four readings with
 their limits for each marked hinge, one that passes too (`hinges` in the JSON, left out without a
-mark). Two marks of one web (its two sides) are one hinge.
+mark). Two marks of one web (its two sides) are one hinge. The suggested gate (MOLD-GATE) keeps
+the same distance from each marked hinge, plus 0.1 mm because its place is printed to 0.1 mm, so
+the check never suggests a gate that it then calls too near the hinge.
 
 **In the plugin.** The dialog field `hinge` (none, or picked faces) shows `hinge_faces`, where the
 user picks the flat face of each web, one face for each hinge; the rounds next to it are found.

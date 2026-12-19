@@ -25,6 +25,9 @@ const OPPOSED: f64 = -0.999;
 const ALONG: f64 = 0.99;
 /// Geometry tolerance in mm.
 const EPS: f64 = 1e-6;
+/// A suggested gate is printed to 0.1 mm, so a user who types it in can land this much nearer
+/// (half a step on each of three axes, rounded up), in mm.
+const PRINTED: f64 = 0.1;
 
 /// One marked hinge, measured.
 #[derive(Debug, Clone)]
@@ -238,6 +241,13 @@ impl Hinge {
             })
             .filter(|d| d.is_finite())
             .min_by(f64::total_cmp)
+    }
+
+    /// True when a gate suggested at `p` would be judged too near this hinge: nearer to the web
+    /// than `ratio` x the land (the rule's `gate_land_ratio`), with room for the printed place.
+    pub fn too_near(&self, p: V, ratio: f64) -> bool {
+        self.gate_distance(&[p])
+            .is_some_and(|d| d < ratio * self.land + PRINTED)
     }
 
     /// The numbers for the judgement. `welds` are the weld-line hints; one that touches a face
