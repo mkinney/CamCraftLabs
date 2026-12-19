@@ -28,6 +28,7 @@ fn hard() -> Intent {
         finish_ra: Some(0.8),
         tool_min_diameter: Some(12.0),
         stock: None,
+        hardened: None,
     }
 }
 
@@ -139,7 +140,7 @@ fn edit_intent_opens_set_intent_with_the_design_intent() {
         v,
         json!({"material": "titanium-6al4v", "machine": "3axis", "finish_ra": 0.8,
                "tool_min_diameter": 12.0, "stock_x": 90.0, "stock_y": 50.0, "stock_z": 25.0,
-               "remove": ""})
+               "hardened": "", "remove": ""})
     );
     let (now, write) = apply_change(&doc, &change(&v).expect("change")).expect("apply");
     assert_eq!(now, Some(i));
@@ -161,11 +162,13 @@ fn edit_intent_opens_set_intent_with_the_design_intent() {
 #[test]
 fn edit_intent_starts_from_the_plugin_settings() {
     let saved = json!({"material": "steel-1018", "directions": "3+2", "tool_min_radius": 2.5,
-                       "stock": "given", "stock_x": 80, "stock_y": 40, "stock_z": 20});
+                       "stock": "given", "stock_x": 80, "stock_y": 40, "stock_z": 20,
+                       "hardened": true});
     let v = edit_values(&json!({"requirement": "score>=70"}), &saved);
     assert_eq!(v["material"], "steel-1018");
     assert_eq!(v["machine"], "3+2");
     assert_eq!(v["tool_min_diameter"], 5.0);
+    assert_eq!(v["hardened"], "yes");
     let (now, _) = apply_change(&Value::Null, &change(&v).expect("change")).expect("apply");
     let before = intent::settings(&saved, None).expect("settings").0;
     let after = intent::settings(&saved, now.as_ref()).expect("with").0;
@@ -185,6 +188,7 @@ fn edit_intent_starts_from_the_plugin_settings() {
             before.stock
         )
     );
+    assert!(after.hardened && before.hardened);
     // No tool directions saved: the top only, as a rating reads them.
     assert_eq!(edit_values(&Value::Null, &json!({}))["machine"], "3axis");
     // Directions that are no intent machine stay the settings': the dialog leaves them empty.
