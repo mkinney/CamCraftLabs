@@ -13,10 +13,17 @@ EXPLICIT_ID = re.compile(r'[ \t]*\{#([\w-]+)\}$')
 RULE = re.compile(r'^[ ]{0,3}(?:(?:\*[ \t]*){3,}|(?:-[ \t]*){3,}|(?:_[ \t]*){3,})$')
 UNDERLINE = re.compile(r'^[ ]{0,3}(?:=+|-+)[ \t]*$')
 DELIMITER = re.compile(r'^[ \t]*\|?[ \t]*:?-+:?[ \t]*(?:\|[ \t]*:?-+:?[ \t]*)*\|?[ \t]*$')
-HTML = re.compile(r'^[ ]{0,3}<(?!https?:|mailto:)[A-Za-z/!]')
 # The HTML that ends a paragraph without a blank line: a comment or a block tag, not an inline tag such as <kbd>.
-HTML_BLOCK = re.compile(r'<!--|</?(?:blockquote|center|dd|details|div|dl|dt|figcaption|figure|h[1-6]|hr|iframe|li|ol|p|'
-                        r'section|summary|table|tbody|td|tfoot|th|thead|tr|ul)(?:[ \t>]|/>|$)', re.I)
+HTML_BLOCK = re.compile(
+    r'<!--|<(?:pre|script|style|textarea)(?:[ \t>]|$)|</?(?:address|article|aside|base|basefont|blockquote|body|caption|'
+    r'center|col|colgroup|dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|'
+    r'head|header|hr|html|iframe|legend|li|link|main|menu|menuitem|nav|noframes|ol|optgroup|option|p|param|search|section|'
+    r'summary|table|tbody|td|tfoot|th|thead|title|tr|track|ul)(?:[ \t>]|/>|$)', re.I)
+# The HTML that starts a block after a blank line: also any other tag that is alone on its line. A line that goes on
+# after an inline tag (`<kbd>Esc</kbd> closes it.`) is a paragraph.
+HTML = re.compile(
+    HTML_BLOCK.pattern + r'|<[!?]|<(?:/[a-z][a-z0-9-]*|[a-z][a-z0-9-]*(?:[ \t]+[a-z_:][\w.:-]*'
+    r'(?:[ \t]*=[ \t]*(?:"[^"]*"|\'[^\']*\'|[^ \t"\'=<>`]+))?)*[ \t]*/?)[ \t]*>[ \t]*$', re.I)
 SHORTCODE = re.compile(r'^[ \t]*(?:\{\{.*\}\}|\{%.*%\})[ \t]*$')
 LINK_DEFINITION = re.compile(r'^[ ]{0,3}\[[^\]]+\]:[ \t]*\S')
 META = re.compile(r'^((title|description)[ \t]*=[ \t]*")((?:[^"\\]|\\.)*)("[ \t]*)$')
@@ -299,6 +306,12 @@ def paragraph(lines, at, quotes, marker, columns, out):
         return literal(lines, end, end + 1, out)
     out.append(Piece('item' if marker else 'paragraph', ''.join(lines[at:end]), text, lead, eol))
     return end
+
+
+def english_html(pieces):
+    """How many HTML blocks have words in them. They stay as they are, so a translated page has this much English."""
+    blocks = (p.raw for p in pieces if p.text is None and HTML.match(p.raw.strip()))
+    return sum(1 for raw in blocks if re.search(r'[^\W\d_]{2,}', re.sub(r'<!--.*?-->|<[^>]*>', '', raw, flags=re.S)))
 
 
 def fill(piece, text, anchor=''):

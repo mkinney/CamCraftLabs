@@ -180,13 +180,14 @@ def render_(args, memory, _):
             render.verify(page.pieces, text)
         except ValueError as err:
             raise ValueError('%s: %s' % (page.name, err)) from err
-        written.append((render.sibling(page.name, args.lang), text, missing))
-    for name, text, missing in written:  # only after every page has passed
+        written.append((render.sibling(page.name, args.lang), text, missing, mdpage.english_html(page.pieces)))
+    for name, text, missing, html in written:  # only after every page has passed
         path = os.path.join(args.out, *name.split('/'))
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, 'w', encoding='utf-8', newline='') as fh:
             fh.write(text)
-        print('%s%s' % (name, ' (%d segments in English)' % missing if missing else ''))
+        print('%s%s%s' % (name, ' (%d segments in English)' % missing if missing else '',
+                          ' (%d HTML blocks with words stay in English)' % html if html else ''))
     print('%d pages written, %d not translated%s' % (
         len(written), len(chosen) - len(written), '' if args.partial else ' in full'))
     return 0

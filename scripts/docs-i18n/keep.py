@@ -4,10 +4,18 @@ import re
 import unicodedata
 from collections import Counter
 
+import mdpage
+
 EXTENSIONS = ('md|rs|toml|json|jsonl|nc|cps|mch|mmg|mpf|camproj|cc|step|stp|stl|obj|dxf|svg|png|exe|zip|'
               'txt|tsv|csv|html|js|py|sh|ps1|yml|yaml')
 # Units that no other word looks like. "in" is left out: "step 2 in the list" is not two inches.
 UNITS = 'mm/min|mm/rev|m/min|in/min|in/rev|mm²|mm³|cm³|mm|cm|µm|μm|ipm|RPM|rpm|SFM|sfm|kW|HP|kB|KB|MB|GB|px|Hz|ms|°C|°F|°|%'
+GAP = r'[ \u00a0\u202f]'
+# An axis letter stays with its signed value: "X-5", "X -5", "X = -5", "X - 5". With a space only letters that are no
+# word: "A -5 mm offset" starts with an article. "formát-10" has no axis T, but "ΔX-5" has an axis X.
+AXIS = (r'(?<![\u00c0-\u024f\u0400-\u052f])(?P<axis>[A-Za-z](?=[-−+±])|[XYZBCUVW](?=(?:%s|[=:]){1,3}[-−+±]))'
+        r'(?:%s|[=:]){0,3}(?P<axis_sign>[-−+±])%s?(?=\.?\d)'
+        % (GAP, GAP, GAP))
 PARTS = [
     ('code', r'(?P<tick>`+)(?!`).*?(?<!`)(?P=tick)(?!`)'),
     ('shortcode', r'\{\{.*?\}\}|\{%.*?%\}'),
@@ -16,13 +24,14 @@ PARTS = [
     ('html', r'</?[A-Za-z][^<>]*>|<!--.*?-->'),
     ('file', r'(?<![A-Za-z0-9_./-])(?:\*(?=\.))?[A-Za-z0-9_./-]*\.(?:%s)(?![A-Za-z0-9_])' % EXTENSIONS),
     ('option', r'(?<![A-Za-z0-9_-])--[a-z][a-z0-9-]+|(?<![A-Za-z0-9_])[A-Z][A-Z0-9]*_[A-Z0-9_]+'),
-    ('number', r'(?<![A-Za-z0-9_])(?P<sign>(?<![A-Za-z0-9_)\]\u00c0-\u052f])[-−+±])?(?P<word>[A-Za-zØ$]*\d+(?:[.,:/]\d+)*)'
+    ('number', r'(?<![A-Za-z0-9_])(?:' + AXIS + r'|(?P<sign>(?<![A-Za-z0-9_)\]\u00c0-\u052f])[-−+±])?)'
+               r'(?P<word>(?:(?<!\.)[A-Za-z]?\.|[A-Za-zØ$]*)\d+(?:[.,:/]\d+)*)'  # also ".5"
                r'(?:(?P<gap>[ \u00a0\u202f-]?)(?P<unit>%s)(?![A-Za-z])|(?P<suffix>[A-Za-z_]*))' % UNITS),
 ]
 PART = re.compile('|'.join('(?P<%s>%s)' % p for p in PARTS))
 NAMES = [name for name, _ in PARTS]
 ORDINAL = re.compile(r'^(?:st|nd|rd|th|e|er)$')
-BLOCK_START = re.compile(r'^(?:[-*+]\s|#{1,6}\s|>|\d{1,9}[.)]\s|`{3}|~{3}|<(?!https?:|mailto:)[A-Za-z/!]|\+{3}$)')
+BLOCK_START = re.compile(r'^(?:[-*+]\s|#{1,6}\s|>|\d{1,9}[.)]\s|`{3}|~{3}|\+{3}$)')
 
 
 def parts(text):
@@ -34,7 +43,8 @@ def parts(text):
         if kind == 'number':
             suffix = m.group('suffix') or ''
             suffix = '' if ORDINAL.match(suffix) else suffix
-            value = (m.group('sign') or '').replace('−', '-') + m.group('word') + (m.group('unit') or suffix)
+            sign = (m.group('axis_sign') or m.group('sign') or '').replace('−', '-')
+            value = (m.group('axis') or '') + sign + m.group('word') + (m.group('unit') or suffix)
         out.append((kind, value, m.start(), m.end()))
     return out
 
@@ -54,6 +64,11 @@ def needs_translation(text):
 
 def is_punctuation(c):
     return unicodedata.category(c)[0] in 'PS'
+
+
+def starts_block(text):
+    """True when the start of `text` reads as a list, a heading, a quote, code or block HTML, not as a sentence."""
+    return bool(BLOCK_START.match(text) or mdpage.HTML.match(text))
 
 
 def open_bold(text):
@@ -90,7 +105,7 @@ def problems(source, text, kind):
         out.append('a link has lost its form')
     if kind == 'cell' and re.search(r'(?<!\\)\|', text):
         out.append('a | inside a table cell must be \\|')
-    if BLOCK_START.match(text) and not BLOCK_START.match(source):
+    if starts_block(text) and not starts_block(source):
         out.append('the start of the text reads as a Markdown block')
     if open_bold(text) and not open_bold(source):
         out.append('a ** does not open or close: move the punctuation out of the bold text, or add a space')

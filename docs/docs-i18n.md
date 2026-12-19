@@ -33,7 +33,7 @@ One line of the export:
 | `text` | **write the translation here**, as one line of Markdown |
 | `other_sense` | optional: `{"tab": "a tab of the window"}` for a glossary term that has another meaning in this sentence |
 
-- Keep code, links, file names and numbers with their units exactly: `5 mm` stays `5 mm`, with a decimal point.
+- Keep code, links, file names and numbers with their units exactly: `5 mm` stays `5 mm`, with a decimal point. An axis letter stays with its signed value: `X-5 mm`, not `-5 mm in X`.
 - Keep bold button and page names in English until the app has the language. The app shows them so.
 - A term that stays in another sense needs `other_sense` with the reason. The reason stays in the memory, for the reviewer.
 
@@ -43,7 +43,7 @@ One line of the export:
 
 | Check | Refused |
 |---|---|
-| Kept parts | a code span, link target, file name, option, number, sign or unit that is missing, changed or new |
+| Kept parts | a code span, link target, file name, option, number, sign or unit that is missing, changed or new; also the axis letter of a signed value (`X-5`, `X = -5`) |
 | Form | a line break, a `\|` in a table cell, a start that reads as a list or heading, bold text that does not close |
 | Shop terms | a term of the top 300 with none of its glossary words in the translation, also inflected or in a compound |
 | Left in English | a sentence that is the same as the source |
@@ -52,6 +52,8 @@ One line of the export:
 **Not checked:** whether the sentence is right. A lost "not" passes every check. Numbers written as words ("twice") are not compared, and neither is "in" after a number: it is too often the word "in". Swapped values pass too, because the word order may change: "X to 5 mm and Z to 10 mm" can come back as X 10 and Z 5, and so can two code spans or two links. Only a reader who knows the language and the trade finds these.
 
 Some Markdown forms are refused, with the line number, because the tool cannot split them safely: block HTML in a quote or a list item, a quote or list that starts in the first line of a list item (`- > text`), an underlined heading over several lines, and a table whose header or second line has no clear `|`.
+
+An HTML block (`<details>`, or a tag alone on its line) is not translated. `render` says how many of them have words, which stay in English. A line that goes on after an inline tag, such as `<kbd>Esc</kbd> closes the panel.`, is a normal paragraph.
 
 ## Review
 

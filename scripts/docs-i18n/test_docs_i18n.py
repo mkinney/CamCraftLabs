@@ -121,6 +121,12 @@ class NoBlankLine(unittest.TestCase):
         self.pieces('Press\n<kbd>Esc</kbd> now\n', ('paragraph', '', 'Press <kbd>Esc</kbd> now'))
         self.pieces('> a\n> > b\n', ('paragraph', '> ', 'a'), ('paragraph', '> > ', 'b'))
 
+    def test_a_line_that_starts_with_a_tag(self):
+        for line in ('<kbd>Esc</kbd> closes the panel.', '<b class="x">Stop</b>', '<https://a.b> is the site.'):
+            self.pieces(line + '\n', ('paragraph', '', line))
+        for block in ('<kbd>\nEsc\n', '<img src="a.png" alt="A part">\n', '</span>\n', '<pre>a b\nc\n', '<details><summary>More</summary>\n'):
+            self.pieces(block + '\nText\n', block, '\n', ('paragraph', '', 'Text'))
+
     def test_an_underlined_heading(self):
         self.pieces('Work origin\n===\nText\n', ('heading', '', 'Work origin'), '===\n', ('paragraph', '', 'Text'))
         self.pieces('> One\n> ---\n', ('heading', '> ', 'One'), '> ---\n')
@@ -300,6 +306,26 @@ class Pipeline(unittest.TestCase):
             with open(os.path.join(self.root, 'out', *folder.split('/'), 'zero.de.md'), encoding='utf-8') as fh:
                 self.assertTrue(fh.read().endswith(
                     '%s\n===========\n\nSéé [it](#work-origin).\n\n## %s\n\n> %s\n> ---\n' % (one, two, three)), folder)
+
+    def test_a_changed_sign_at_an_axis_is_refused_at_import(self):
+        self.page('cut.md', '# Move\n\nMove to X-5 mm.\n')
+        for wrong in ('X+5', 'Y-5'):
+            code, out = self.give(self.todo(), lambda row: row.update(text=row['text'].replace('X-5', wrong)))
+            self.assertEqual(code, 1)
+            self.assertIn('number X-5mm is missing', out)
+        self.assertFalse(os.path.exists(os.path.join(self.root, 'memory')))
+
+    def test_no_english_stays_without_a_word_about_it(self):
+        self.page('cut.md', '# Help\n\n<kbd>Esc</kbd> closes the panel.\n')
+        rows = self.todo()
+        self.assertIn('<kbd>Esc</kbd> closes the panel.', [r['source'] for r in rows])
+        self.assertEqual(self.give([r for r in rows if r['source'] == 'Help'], lambda row: None, '--reviewed')[0], 0)
+        self.assertIsNone(self.render()[1])  # the paragraph is missing, so the page is not whole
+        (_, out), page = self.render('--partial')
+        self.assertIn('1 segments in English', out)
+        self.assertIn('reviewed: no', page)
+        self.page('cut.md', '# Help\n\n<div>\nMore help\n</div>\n\n<div></div>\n')
+        self.assertIn('1 HTML blocks with words stay in English', self.render()[0][1])
 
     def test_one_bad_segment_writes_nothing(self):
         def spoil(row):
