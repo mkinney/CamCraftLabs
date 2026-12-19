@@ -29,7 +29,13 @@ fn modes_tool_and_units() {
     s.apply_modes(&block("G43 H5"));
     assert!(!s.length_pending);
     s.apply_modes(&block("G93"));
-    assert!(s.inverse_time == Mode::Set(true) && s.feed_switched);
+    assert!(s.feed_mode == Mode::Set(FeedMode::InverseTime) && s.feed_switched);
+    s.apply_modes(&block("G95 F0.1"));
+    assert!(s.feed_mode == Mode::Set(FeedMode::PerRevolution) && !s.feed_switched);
+    s.apply_modes(&block("G95"));
+    assert!(!s.feed_switched);
+    s.apply_modes(&block("G94"));
+    assert!(s.feed_mode == Mode::Set(FeedMode::PerMinute) && s.feed_switched);
 }
 
 #[test]

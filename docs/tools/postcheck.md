@@ -46,7 +46,7 @@ for f in &report.findings { println!("{}: {} ({})", f.line, f.message, f.cite); 
 | tool change | M6 with no T, M6 under comp, G43 after M6 before the first cut | G43 after M6 (warning) | T before M6, no comp | not covered | not covered |
 | spindle at cuts | G86 needs the spindle; G33 and G33.1 need the spindle; feed move in G96 with the spindle stopped | yes (G33, G33.1: own rule only) | yes | not covered | not covered |
 | arcs | centre format start and end radius, radius format end point, size given, R with I/J/K, centre words of the plane | radius (warning, 24R manual), end point | radius, end point, size | end point, R with I/J/K, plane words | size given |
-| feed | a feed move with F unset or zero, F on each block in G93, a new F after G93/G94 | yes | yes | F set, G93 | F set and not zero |
+| feed | a feed move with F unset or zero, F on each block in G93, a new F after a switch to G94 or G95 | yes | yes | F set, G93 | F set and not zero |
 | soft limits | end points, arc extremes, hole depth and R plane against the travel; spindle and feed maximum | with `--limits` | with `--limits` | with `--limits` | with `--limits` |
 
 A category with no fact for the control is reported as "not covered" in every report, never
@@ -82,7 +82,9 @@ work offset has a rotation (G10 L2 with R, or a write to #5230, #5250 ... #5390)
 for that offset. A rotation that the control already has before the program starts is not seen. A
 subprogram in another file that leaves a transform on is not seen: the call is listed. G43.1 with axis words is an offset on LinuxCNC; on the other controls (no fact) it is listed.
 After a rigid tap (G33.1) the position of its axes is unknown. With `--limits`, a
-program that sets no G20 or G21 is listed as not checked against the travel.
+program that sets no G20 or G21 is listed as not checked against the travel. The feed maximum is a
+feed per minute: each feed move in G95 (feed per revolution) or G93 (inverse time), or with an F or
+a feed mode that is not known, is listed as not checked against it.
 
 Each report also says what it checked (feed moves, arcs, radius pairs compared, cycle blocks,
 tool changes), so that a clean report shows its coverage.

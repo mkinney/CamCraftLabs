@@ -42,7 +42,8 @@ fn rule_codes(r: &Rule) -> &[String] {
         Rule::ModalGroup { codes, .. }
         | Rule::CycleWords { codes, .. }
         | Rule::PeckPositive { codes, .. }
-        | Rule::SpindleForCycle { codes, .. } => codes,
+        | Rule::SpindleForCycle { codes, .. }
+        | Rule::NewFeedAfterSwitch { codes, .. } => codes,
         _ => &[],
     }
 }
@@ -216,7 +217,6 @@ impl<'a> Ctx<'a> {
                 self.report.checked.feed_moves += 1;
                 self.feed(b, g(10), fx);
                 self.spindle(b, g(10));
-                crate::travel::feed_max(self, b.line, g(10));
             }
             self.forget_axes(b);
             return;
@@ -319,9 +319,6 @@ impl<'a> Ctx<'a> {
             crate::arc_checks::check(self, b, mode == g(20), target);
         } else {
             crate::travel::point(self, b.line, target);
-        }
-        if mode == g(10) || mode == g(0) || mode == g(20) || mode == g(30) {
-            crate::travel::feed_max(self, b.line, mode);
         }
         self.state.pos = target;
         if mode == g(331) {

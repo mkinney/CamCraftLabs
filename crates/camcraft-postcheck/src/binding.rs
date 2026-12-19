@@ -136,8 +136,12 @@ pub enum Rule {
     FeedSet { severity: Severity, fact: FactRef },
     /// In G93 every G1, G2, G3 block has its own F.
     InverseTimeEveryBlock { severity: Severity, fact: FactRef },
-    /// After a switch to G94 a new F comes before the next feed move.
-    NewFeedAfterSwitch { severity: Severity, fact: FactRef },
+    /// After a switch to one of these feed modes a new F comes before the next feed move.
+    NewFeedAfterSwitch {
+        codes: Vec<String>,
+        severity: Severity,
+        fact: FactRef,
+    },
     /// Centre-format arc: start and end radius agree within the tolerance.
     ArcRadius {
         tolerance: ArcTolerance,
@@ -183,7 +187,7 @@ impl Rule {
             | Rule::SpindleInCss { fact, severity }
             | Rule::FeedSet { fact, severity }
             | Rule::InverseTimeEveryBlock { fact, severity }
-            | Rule::NewFeedAfterSwitch { fact, severity }
+            | Rule::NewFeedAfterSwitch { fact, severity, .. }
             | Rule::ArcRadius { fact, severity, .. }
             | Rule::ArcRadiusEndpoint { fact, severity }
             | Rule::ArcNoSize { fact, severity }

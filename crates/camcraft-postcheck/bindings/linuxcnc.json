@@ -67,8 +67,10 @@
      "fact": {"subject": "G1", "qualifier": "", "predicate": "alarm_if", "object": "no feed rate has been set", "source": "LinuxCNC Documentation (PDF)", "page": 932}},
     {"check": "inverse-time-every-block", "severity": "error",
      "fact": {"subject": "G93", "qualifier": "", "predicate": "alarm_if", "object": "G1, G2, or G3 block lacks an F word", "source": "LinuxCNC Documentation (PDF)", "page": 975}},
-    {"check": "new-feed-after-switch", "severity": "error",
+    {"check": "new-feed-after-switch", "codes": ["G94"], "severity": "error",
      "fact": {"subject": "G94", "qualifier": "", "predicate": "alarm_if", "object": "new F word not specified after switching to G94", "source": "LinuxCNC Documentation (PDF)", "page": 975}},
+    {"check": "new-feed-after-switch", "codes": ["G95"], "severity": "error",
+     "fact": {"subject": "G95", "qualifier": "", "predicate": "alarm_if", "object": "new F word not specified after switching to G95", "source": "LinuxCNC Documentation (PDF)", "page": 975}},
 
     {"check": "arc-radius", "severity": "error",
      "tolerance": {"max_in": 0.05, "max_mm": 0.5, "small_in": 0.0005, "small_mm": 0.005, "fraction": 0.001},

@@ -6,6 +6,7 @@
 use camcraft_nclint::token::{Block, Code};
 
 use crate::binding::Rule;
+use crate::known::{FeedMode, Mode};
 use crate::run::{Ctx, fmt_num};
 use crate::state::{AXES, Effects, value};
 
@@ -34,7 +35,7 @@ pub(crate) fn check(cx: &mut Ctx<'_>, b: &Block, mode: Code, fx: &Effects) {
     let starts = fx.motion_code.is_some();
     let comp = cx.state.comp;
     let transformed = cx.state.transforms.any();
-    let inverse = cx.state.inverse_time.get() == Some(true);
+    let inverse = cx.state.feed_mode == Mode::Set(FeedMode::InverseTime);
     // With no G90 or G91 in the program, the words are read as absolute.
     let absolute = cx.state.absolute.is_unset() || cx.state.absolute.get() == Some(true);
     // A word that may have been given is not missing.
@@ -105,7 +106,6 @@ pub(crate) fn check(cx: &mut Ctx<'_>, b: &Block, mode: Code, fx: &Effects) {
     }
     if transformed {
         // Listed by the caller: the words are checked, the positions are not.
-        crate::travel::feed_max(cx, line, mode);
         cx.state.pos = [None; 3];
         return;
     }
@@ -128,9 +128,6 @@ pub(crate) fn check(cx: &mut Ctx<'_>, b: &Block, mode: Code, fx: &Effects) {
         }
         // Each axis word is a coordinate that the cycle goes to, whichever axis it drills along.
         _ => crate::travel::point(cx, line, hole),
-    }
-    if mode.0 == 'G' {
-        crate::travel::feed_max(cx, line, mode);
     }
     // The retract height after the hole depends on G98/G99 and the start height.
     cx.state.pos = hole;

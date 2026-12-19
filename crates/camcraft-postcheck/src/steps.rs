@@ -5,7 +5,7 @@
 use camcraft_nclint::token::{Block, Code};
 
 use crate::binding::{Item, Rule};
-use crate::known::{Mode, Spindle};
+use crate::known::{FeedMode, Mode, Spindle};
 use crate::report::{Category, Cite};
 use crate::run::{Ctx, fmt_num};
 use crate::state::{Effects, g};
@@ -115,10 +115,13 @@ impl Ctx<'_> {
         t.map_or("?".into(), |t| t.to_string())
     }
 
+    /// The checks of the feed of one feed move: F given where the mode needs it, set at all, and
+    /// not above the feed maximum.
     pub(crate) fn feed(&mut self, b: &Block, mode: Code, fx: &Effects) {
         let line = b.line;
         let arc_or_line = mode == g(10) || mode == g(20) || mode == g(30);
-        if self.state.inverse_time == Mode::Set(true) && arc_or_line && !fx.has_f {
+        let inverse = self.state.feed_mode == Mode::Set(FeedMode::InverseTime);
+        if inverse && arc_or_line && !fx.has_f {
             self.with_rules(
                 |r| matches!(r, Rule::InverseTimeEveryBlock { .. }),
                 |cx, r| {
@@ -133,17 +136,20 @@ impl Ctx<'_> {
         }
         if self.state.feed_switched {
             self.state.feed_switched = false;
-            self.with_rules(
-                |r| matches!(r, Rule::NewFeedAfterSwitch { .. }),
-                |cx, r| {
-                    cx.emit(
-                        r,
-                        "new-feed-after-switch",
-                        line,
-                        "feed move after a G93/G94 switch with no new F".into(),
-                    )
-                },
-            );
+            if let Some(to) = self.state.feed_mode.get().map(FeedMode::code) {
+                let hits: Vec<_> = self
+                    .rules()
+                    .filter(|(r, codes)| {
+                        matches!(r, Rule::NewFeedAfterSwitch { .. }) && codes.contains(&to)
+                    })
+                    .map(|(r, _)| r)
+                    .collect();
+                let name = fmt_num(to.1);
+                for r in hits {
+                    let msg = format!("feed move after a switch to G{name} with no new F");
+                    self.emit(r, "new-feed-after-switch", line, msg);
+                }
+            }
         }
         let zero = self.state.feed == Mode::Set(0.0);
         let missing = zero || self.state.feed.is_unset();
@@ -159,6 +165,7 @@ impl Ctx<'_> {
                 |cx, r| cx.emit(r, "feed-set", line, format!("feed move and {what}")),
             );
         }
+        crate::travel::feed_max(self, line);
     }
 
     pub(crate) fn spindle(&mut self, b: &Block, mode: Code) {

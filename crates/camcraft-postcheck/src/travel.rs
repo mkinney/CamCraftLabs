@@ -2,11 +2,10 @@
 //! extreme, hole depth and R plane) against the travel, the spindle speed and the feed. Our own
 //! code (CamCraftLabs#663); the limits and their source come from the user.
 
-use camcraft_nclint::token::Code;
-
+use crate::known::{FeedMode, Mode};
 use crate::report::{Category, Cite};
 use crate::run::Ctx;
-use crate::state::{AXES, g, value};
+use crate::state::{AXES, value};
 
 fn cite(cx: &Ctx<'_>) -> Cite {
     Cite::Limits {
@@ -84,16 +83,24 @@ pub(crate) fn speed(cx: &mut Ctx<'_>, line: usize, block: &camcraft_nclint::toke
     }
 }
 
-/// Checks the feed of a feed move in units per minute.
-pub(crate) fn feed_max(cx: &mut Ctx<'_>, line: usize, mode: Code) {
+/// Checks the feed of a feed move against the maximum. The maximum is a feed per minute, so an F
+/// that is something else, or is not known, is listed as not checked.
+pub(crate) fn feed_max(cx: &mut Ctx<'_>, line: usize) {
     let Some(limits) = cx.limits else { return };
-    let (Some(max), Some(f)) = (limits.feed_max, cx.state.feed.get()) else {
-        return;
+    let Some(max) = limits.feed_max else { return };
+    let why = match cx.state.feed_mode {
+        Mode::Set(FeedMode::PerRevolution) => Some("F is a feed per revolution (G95)"),
+        Mode::Set(FeedMode::InverseTime) => Some("F is an inverse time (G93)"),
+        Mode::Unknown => Some("the feed mode (G93, G94, G95) is not known here"),
+        _ if cx.state.feed.is_unknown() => Some("F is not known here"),
+        _ => None,
     };
-    let inverse = cx.state.inverse_time;
-    if mode == g(0) || inverse.is_unknown() || inverse.get() == Some(true) {
+    if let Some(why) = why {
+        cx.report
+            .skip(line, format!("feed maximum not checked: {why}"));
         return;
     }
+    let Some(f) = cx.state.feed.get() else { return };
     let Some(k) = limits.factor(cx.state.units.get()) else {
         no_units(cx, line);
         return;

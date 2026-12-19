@@ -5,7 +5,7 @@
 use camcraft_nclint::token::{Block, Code};
 
 use crate::binding::Binding;
-use crate::known::{Mode, Spindle, is_setting, reads_axes_in_active_mode};
+use crate::known::{FeedMode, Mode, Spindle, is_setting, reads_axes_in_active_mode};
 use crate::transform::Transforms;
 
 /// Program units.
@@ -103,9 +103,9 @@ pub struct State {
     pub arc_absolute: Mode<bool>,
     pub motion: Mode<Code>,
     pub comp: bool,
-    pub inverse_time: Mode<bool>,
+    pub feed_mode: Mode<FeedMode>,
     pub css: Mode<bool>,
-    /// A G93/G94 switch happened and no F has followed it.
+    /// A switch of the feed mode (G93, G94, G95) happened and no F has followed it.
     pub feed_switched: bool,
     pub feed: Mode<f64>,
     pub tool_selected: Mode<i64>,
@@ -217,19 +217,17 @@ impl State {
         let gs = codes.iter().filter(|c| c.0 == 'G');
         let ms = codes.iter().filter(|c| c.0 == 'M');
         for &c in gs.clone() {
+            if let Some(on) = FeedMode::of(c) {
+                // Before any of these codes the mode is G94. After a line that is not evaluated,
+                // it is not known whether this code is a switch.
+                self.feed_switched |= match self.feed_mode {
+                    Mode::Unset => on != FeedMode::PerMinute,
+                    Mode::Unknown => false,
+                    Mode::Set(was) => was != on,
+                };
+                self.feed_mode = Mode::Set(on);
+            }
             match c.1 {
-                930 | 940 => {
-                    // Before any G93 the mode is G94. After a line that is not evaluated, it is
-                    // not known whether this code is a switch.
-                    let on = Mode::Set(c.1 == 930);
-                    let switch = match self.inverse_time {
-                        Mode::Unset => on == Mode::Set(true),
-                        Mode::Unknown => false,
-                        was => was != on,
-                    };
-                    self.feed_switched |= switch;
-                    self.inverse_time = on;
-                }
                 960 => self.css = Mode::Set(true),
                 970 => self.css = Mode::Set(false),
                 _ => {}

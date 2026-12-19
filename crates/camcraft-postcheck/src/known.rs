@@ -53,6 +53,38 @@ pub enum Spindle {
     Unknown,
 }
 
+/// What the F word means (modal group 5 of RS-274/NGC).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FeedMode {
+    /// G94, also the mode before the program sets one.
+    PerMinute,
+    /// G93.
+    InverseTime,
+    /// G95.
+    PerRevolution,
+}
+
+impl FeedMode {
+    /// The mode that a G code sets, if it sets one.
+    pub(crate) fn of(c: Code) -> Option<Self> {
+        match c {
+            ('G', 930) => Some(FeedMode::InverseTime),
+            ('G', 940) => Some(FeedMode::PerMinute),
+            ('G', 950) => Some(FeedMode::PerRevolution),
+            _ => None,
+        }
+    }
+
+    /// The G code that sets the mode.
+    pub(crate) fn code(self) -> Code {
+        match self {
+            FeedMode::InverseTime => g(930),
+            FeedMode::PerMinute => g(940),
+            FeedMode::PerRevolution => g(950),
+        }
+    }
+}
+
 impl State {
     /// Forgets everything that a subprogram or a macro can change.
     pub fn forget_all(&mut self) {
@@ -62,7 +94,7 @@ impl State {
         self.offset = Mode::Unknown;
         self.arc_absolute = Mode::Unknown;
         self.motion = Mode::Unknown;
-        self.inverse_time = Mode::Unknown;
+        self.feed_mode = Mode::Unknown;
         self.css = Mode::Unknown;
         self.feed = Mode::Unknown;
         self.tool_selected = Mode::Unknown;
@@ -199,7 +231,7 @@ impl State {
             offset: self.offset.merge(ran.offset),
             arc_absolute: self.arc_absolute.merge(ran.arc_absolute),
             motion: self.motion.merge(ran.motion),
-            inverse_time: self.inverse_time.merge(ran.inverse_time),
+            feed_mode: self.feed_mode.merge(ran.feed_mode),
             css: self.css.merge(ran.css),
             feed: self.feed.merge(ran.feed),
             tool_selected: self.tool_selected.merge(ran.tool_selected),
