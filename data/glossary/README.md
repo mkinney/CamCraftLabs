@@ -44,6 +44,7 @@ the attribution lines, which need a check before the file is published elsewhere
 |---|---|
 | `terms.tsv` | the top 300 terms, ranked: term, risk, domain, meaning (our words), projects, string counts per project, an example UI string |
 | `terms-more.tsv` | ranks 301 and below (no termbase pass yet) |
+| `terms-products.tsv` | terms of Machinability, Moldability, Make Parametric and nc2sc that the two files above lack (CamCraftLabs#756): id (`rank`, continuing the numbering; not a ranking here), term, risk, domain, meaning, products, and for `high` risk the words it gets confused with (`confused_with`). English only so far |
 | `<lang>.tsv` | one file per target language (23 files): term, meaning, language, native term, source, confidence, note |
 | `reviewed-entries.tsv` | the IATE and TERMIUM entries we read and accepted as the shop sense of a term (ids, with the languages kept and, after the `# gap fill 2026-12-18` line, the native term chosen where an entry lists several) |
 | `<lang>-solidcraft.tsv` | the native term the SolidCraft catalog uses for a term, one row per term found; same columns as `<lang>.tsv`. ja, zh-CN, ar, de, ko: reviewed picks (`high`/`medium`). 31 catalogs (bg bs ca cs da es eu fi fr gl he hr hu id it ka lo lv ms nl no pl pt ro ru sr sv tr uk vi zh-CN): exact UI strings (`app UI string`, see below) |
@@ -56,6 +57,15 @@ Target languages: de fr es ro sv da no nl hi ja zh-CN tr ar it pt pl cs ru uk ko
 
 All files are tab-separated, UTF-8. Lines that start with `#` are comments (the first line of each
 file says where it comes from).
+
+## Product terms
+
+`terms-products.tsv` was collected by hand from the English text of the four products (rule texts,
+panel and report strings, READMEs, changelogs) and from the term list of CamCraftLabs#756. `projects`
+names the products whose text or planned-feature issue uses the word; a listed term that no text says
+yet carries the product the issue assigns it to. `high` means that a neighbouring shop word or the
+everyday meaning is a likely wrong translation; `confused_with` names it. A term that the other two
+files already have is not repeated, even where a product uses it in a second sense.
 
 ## Which source comes first
 
