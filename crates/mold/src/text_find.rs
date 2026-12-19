@@ -83,27 +83,56 @@ fn tris(f: &Face) -> impl Iterator<Item = [V; 3]> + '_ {
     })
 }
 
-/// The outline of a face: the triangle sides that only one of its triangles has.
-fn outline(f: &Face) -> Vec<(V, V)> {
-    let mut sides: Vec<(usize, usize)> = Vec::new();
+/// One side of a face's outline: from `a` along the unit direction `d` for `l` mm. `inward` is
+/// the unit direction in the face, square to the side, that points to the material.
+struct Side {
+    a: V,
+    d: V,
+    l: f64,
+    inward: V,
+}
+
+/// The outline of a face: the triangle sides that only one of its triangles has. The third
+/// corner of that triangle tells on which side of the line the material is, so the order of
+/// the triangle's corners does not matter.
+fn outline(f: &Face) -> Vec<Side> {
+    let mut sides: Vec<[usize; 3]> = Vec::new();
     for t in &f.triangles {
         for k in 0..3 {
-            let (a, b) = (t[k], t[(k + 1) % 3]);
-            if let Some(i) = sides.iter().position(|s| *s == (b, a) || *s == (a, b)) {
+            let (a, b, third) = (t[k], t[(k + 1) % 3], t[(k + 2) % 3]);
+            let same = |s: &[usize; 3]| (s[0], s[1]) == (b, a) || (s[0], s[1]) == (a, b);
+            if let Some(i) = sides.iter().position(same) {
                 sides.swap_remove(i);
             } else {
-                sides.push((a, b));
+                sides.push([a, b, third]);
             }
         }
     }
     sides
         .into_iter()
-        .filter_map(|(a, b)| Some((*f.vertices.get(a)?, *f.vertices.get(b)?)))
+        .filter_map(|[a, b, third]| {
+            let (a, b) = (*f.vertices.get(a)?, *f.vertices.get(b)?);
+            let third = sub(*f.vertices.get(third)?, a);
+            let l = len(sub(b, a));
+            if l < 1e-9 {
+                return None;
+            }
+            let d = scale(sub(b, a), 1.0 / l);
+            let inward = sub(third, scale(d, dot(third, d)));
+            (len(inward) > 1e-9).then(|| Side {
+                a,
+                d,
+                l,
+                inward: unit(inward),
+            })
+        })
         .collect()
 }
 
 /// The narrowest width of a flat face: the least gap between two parallel sides of its outline
-/// that face each other; with no such pair, twice its area over its outline (exact for a ring).
+/// with the material between them. Two sides with air between them (the slot of a U, the
+/// counter of an O) are not a stroke. With no such pair, twice the area over the outline: exact
+/// for a ring, but only the radius for a round dot, which then measures too narrow.
 pub fn stroke_width(f: &Face) -> Option<f64> {
     // The outline and the side pairs take time in the square of the sides: a face meshed
     // finer than a letter's cap is not lettering.
@@ -112,23 +141,20 @@ pub fn stroke_width(f: &Face) -> Option<f64> {
     }
     let sides = outline(f);
     let mut best: Option<f64> = None;
-    for (i, (a, b)) in sides.iter().enumerate() {
-        let la = len(sub(*b, *a));
-        if la < 1e-9 {
-            continue;
-        }
-        let d = scale(sub(*b, *a), 1.0 / la);
-        for (c, e) in sides.iter().skip(i + 1) {
-            let lc = len(sub(*e, *c));
-            if lc < 1e-9 || dot(sub(*e, *c), d).abs() < 0.996 * lc {
+    for (i, s) in sides.iter().enumerate() {
+        for o in sides.iter().skip(i + 1) {
+            // Parallel, with the material of each towards the other.
+            if dot(s.d, o.d).abs() < 0.996 || dot(s.inward, o.inward) >= 0.0 {
                 continue;
             }
-            let (t0, t1) = (dot(sub(*c, *a), d), dot(sub(*e, *a), d));
-            let overlap = t0.max(t1).min(la) - t0.min(t1).max(0.0);
-            if overlap <= 1e-4_f64.max(0.05 * la.min(lc)) {
+            let to = sub(o.a, s.a);
+            let t0 = dot(to, s.d);
+            let t1 = t0 + o.l * dot(o.d, s.d);
+            let overlap = t0.max(t1).min(s.l) - t0.min(t1).max(0.0);
+            if overlap <= 1e-4_f64.max(0.05 * s.l.min(o.l)) {
                 continue;
             }
-            let gap = len(cross(sub(*c, *a), d));
+            let gap = dot(to, s.inward);
             if gap > 1e-6 && best.is_none_or(|g| gap < g) {
                 best = Some(gap);
             }
@@ -140,7 +166,7 @@ pub fn stroke_width(f: &Face) -> Option<f64> {
     let area: f64 = tris(f)
         .map(|[a, b, c]| 0.5 * len(cross(sub(b, a), sub(c, a))))
         .sum();
-    let rim: f64 = sides.iter().map(|(a, b)| len(sub(*b, *a))).sum();
+    let rim: f64 = sides.iter().map(|s| s.l).sum();
     (rim > 1e-9 && area > 0.0).then(|| 2.0 * area / rim)
 }
 
@@ -282,4 +308,74 @@ pub fn find(brep: &Brep) -> Vec<Lettering> {
             })
         })
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A flat cap made of cells with the widths `w` and heights `h`: '#' is material, the rows
+    /// from the top down. With `flip`, the corners of each triangle run the other way round.
+    fn cap(rows: &[&str], w: &[f64], h: &[f64], flip: bool) -> Face {
+        let nx = w.len() + 1;
+        let at = |d: &[f64], k: usize| d[..k].iter().sum::<f64>();
+        let mut vertices = Vec::new();
+        for r in 0..=h.len() {
+            for c in 0..nx {
+                vertices.push([at(w, c), -at(h, r), 0.0]);
+            }
+        }
+        let mut triangles = Vec::new();
+        for (r, row) in rows.iter().enumerate() {
+            for (c, cell) in row.chars().enumerate() {
+                if cell == '#' {
+                    let (a, b) = (r * nx + c, (r + 1) * nx + c);
+                    triangles.extend([[b, b + 1, a + 1], [b, a + 1, a]]);
+                }
+            }
+        }
+        if flip {
+            triangles.iter_mut().for_each(|t| t.reverse());
+        }
+        Face {
+            id: 0,
+            kind: "plane".into(),
+            area: 0.0,
+            normal: [0.0, 0.0, 1.0],
+            origin: None,
+            axis: None,
+            radius: None,
+            concave: None,
+            vertices,
+            triangles,
+        }
+    }
+
+    fn assert_stroke(rows: &[&str], w: &[f64], h: &[f64], want: f64) {
+        for flip in [false, true] {
+            let got = stroke_width(&cap(rows, w, h, flip));
+            assert!(
+                got.is_some_and(|g| (g - want).abs() < 1e-9),
+                "{rows:?} flip {flip}: {got:?}, not {want}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_gap_of_air_in_a_letter_is_not_its_stroke() {
+        // A U with arms of 0.6 mm and a slot of 0.3 mm.
+        assert_stroke(&["#.#", "###"], &[0.6, 0.3, 0.6], &[1.9, 0.6], 0.6);
+        // An E 2.5 mm high: three arms of 0.6 mm, gaps of 0.35 mm.
+        let e = ["##", "#.", "##", "#.", "##"];
+        assert_stroke(&e, &[0.6, 0.9], &[0.6, 0.35, 0.6, 0.35, 0.6], 0.6);
+        // A box O with a counter 0.2 mm wide.
+        let o = ["###", "#.#", "###"];
+        assert_stroke(&o, &[0.6, 0.2, 0.6], &[0.6, 1.3, 0.6], 0.6);
+    }
+
+    #[test]
+    fn a_letter_with_one_thin_arm_measures_that_arm() {
+        // The slot (0.3 mm) is narrower than both arms; the right arm is the narrowest material.
+        assert_stroke(&["#.#", "###"], &[0.6, 0.3, 0.4], &[1.9, 0.6], 0.4);
+    }
 }
