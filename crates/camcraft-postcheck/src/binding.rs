@@ -255,6 +255,10 @@ pub struct Binding {
     /// block with axis words is listed as not checked.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub length_offset_takes_axes: Option<FactRef>,
+    /// The fact that `;` ends a block, so that text after it is the next block. Without one, `;`
+    /// starts a comment.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub semicolon_ends_block: Option<FactRef>,
     /// Cycle words kept when the cycle code changes. Every other word belongs to its own cycle.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub cycle_words_kept: Vec<KeptWords>,
@@ -277,6 +281,7 @@ impl Binding {
             .chain(&self.dwell_takes_x)
             .chain(&self.cycle_follows_plane)
             .chain(&self.length_offset_takes_axes)
+            .chain(&self.semicolon_ends_block)
             .chain(self.cycle_words_kept.iter().map(|k| &k.fact))
     }
 

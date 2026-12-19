@@ -117,7 +117,11 @@ The codes are from the ncfacts of the four controls, except G68.1, G68.3 and G68
 
 ### A block with a word that cannot be read is listed, and nothing is known after it
 
-**Decided.** `unread.rs` lists a block as not checked when it has an address with no number, a number with two decimal points, a number with no address letter, or an address other than G and M given twice. No other check runs on the block, and everything is unknown after it. If the word is a G, every transform may be active. A block with only a tape mark or a program number (`% (name)`, `:1234`) is listed too, but changes no state.
+**Decided.** `unread.rs` lists a block as not checked when it has an address with no number, a number with two decimal points, a number with no address letter, an address other than G and M given twice, or a comment that is not closed. No other check runs on the block, and everything is unknown after it. If the word is a G, every transform may be active. A block with only a tape mark or a program number (`% (name)`, `:1234`, `%O1234`, also after a byte order mark) is listed too, but changes no state.
+
+**The text of a comment that is not closed** may be words to the control: no fact says what any of the four does with it. A transform, a rotation or a GOTO in it counts as used by the program, and a macro statement with such a comment leaves everything unknown too.
+
+**`;`** ends a block on Haas (Programming Workbook, p. 28) and FANUC (D74F-0210, p. 115, in the note of the fact). Text after it was dropped as a comment; it is now read as the next block (`semicolon_ends_block` in the binding). On LinuxCNC (p. 925) and PathPilot (Programming - 1100MX, p. 4) it starts a comment. A `;` comment in a Haas or FANUC program is thus listed as not checked.
 
 **Why.** Such a word was dropped or read in part, and the program passed: `G1 X Y1 F10`, and `G0 X1 2`, which LinuxCNC reads as X12 (white space inside a number has no meaning there, p. 909). A broken post can write these.
 

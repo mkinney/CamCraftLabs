@@ -7,6 +7,7 @@
 
 use camcraft_nclint::token::{Block, Code};
 
+use crate::blocks::with_open_comment;
 use crate::flow::{squeeze, words};
 use crate::known::Mode;
 use crate::run::fmt_num;
@@ -91,7 +92,7 @@ impl Transforms {
     pub fn of(blocks: &[Block]) -> Self {
         let mut t = Self::default();
         for b in blocks {
-            let text = squeeze(&b.text);
+            let text = squeeze(&with_open_comment(&b.text));
             let line = words(&text).map(|words| Block {
                 words,
                 ..Block::default()

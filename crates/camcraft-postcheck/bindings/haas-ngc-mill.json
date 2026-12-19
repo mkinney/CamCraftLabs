@@ -2,6 +2,8 @@
   "control": "haas-ngc-mill",
   "tool_change_stops_spindle":
     {"subject": "M06", "qualifier": "", "predicate": "cancels", "object": "spindle rotation and coolant including TSC", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 471},
+  "semicolon_ends_block":
+    {"subject": "program-format", "qualifier": "", "predicate": "note", "object": "semicolon (;) terminates each block (End Of Block)", "source": "Haas Mill Programming Workbook", "page": 28},
   "cycle_words_kept": [
     {"words": "P",
      "fact": {"subject": "canned-cycle", "qualifier": "", "predicate": "note", "object": "modal P dwell persists until G00, G01, G80, or Reset", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 463}}

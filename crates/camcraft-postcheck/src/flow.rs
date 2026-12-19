@@ -5,6 +5,7 @@
 
 use camcraft_nclint::token::{Block, Word};
 
+use crate::blocks::{open_comment, with_open_comment};
 use crate::known::is_probe;
 use crate::run::Ctx;
 use crate::state::m;
@@ -21,8 +22,9 @@ pub(crate) struct Jumps {
 impl Jumps {
     pub fn of(blocks: &[Block]) -> Self {
         let mut j = Self::default();
-        for b in blocks.iter().filter(|b| b.is_macro) {
-            let t = squeeze(&b.text);
+        let may_jump = |b: &&Block| b.is_macro || open_comment(&b.text).is_some();
+        for b in blocks.iter().filter(may_jump) {
+            let t = squeeze(&with_open_comment(&b.text));
             let Some((_, to)) = t.split_once("GOTO") else {
                 continue;
             };
@@ -75,6 +77,10 @@ impl Ctx<'_> {
                 ..Block::default()
             }),
             Line::Other => self.state.forget_all(),
+        }
+        // The text after the `(` may be more words.
+        if open_comment(&b.text).is_some() {
+            self.state.forget_all();
         }
     }
 
