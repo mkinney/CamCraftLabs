@@ -1,7 +1,7 @@
 # provenance: shop-term glossary (CamCraftLabs#593), ro terms from the SolidCraft UI catalog assets/locales/ro.json at SolidCraft commit cd69142937 (SolidCraft, MIT OR Apache-2.0, https://github.com/bherbruck/solidcraft): messages whose English string is exactly the term, read for the sense; native term and message id only; app UI strings in the CAD sense, not shop-reviewed.
 rank	term	meaning	language	native_term	source	confidence	note
 2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	ro	Față	SolidCraft assets/locales/ro.json@cd69142937 Face	app UI string	CAD sense; not shop-reviewed; differs from book: suprafață frontală; strunjire frontală
-3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	ro	CONFIGURARE	SolidCraft assets/locales/ro.json@cd69142937 ui.heading_setup	app UI string	CAD sense; not shop-reviewed; differs from book: așezare; prindere
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	ro	CONFIGURARE	SolidCraft assets/locales/ro.json@cd69142937 ui.heading_setup	app UI string	CAD sense; not shop-reviewed; differs from book: așezare; prindere; x-check 2026-12-19: settings word; ro.tsv has the reviewed amplasare; suggested: amplasare
 5	body	one solid or surface object in a design (also the body of a tool holder)	ro	Corp	SolidCraft assets/locales/ro.json@cd69142937 Body	app UI string	CAD sense; not shop-reviewed; same as book
 10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	ro	Decalaj	SolidCraft assets/locales/ro.json@cd69142937 ui.details_offset	app UI string	CAD sense; not shop-reviewed
 15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	ro	Desen	SolidCraft assets/locales/ro.json@cd69142937 ui.drawing	app UI string	CAD sense; not shop-reviewed; differs from book: desen de execuție
@@ -57,7 +57,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 276	fully constrained	sketch whose geometry has no freedom left	ro	complet constrânsă	SolidCraft assets/locales/ro.json@cd69142937 sketch.status_fully_constrained	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Complet constrâns
 294	unfold	lay a bent sheet metal part flat	ro	Desfășurare	SolidCraft assets/locales/ro.json@cd69142937 cmd.sheet_unfold	app UI string	CAD sense; not shop-reviewed
 296	bend radius	inside radius of a sheet metal bend	ro	Raza de îndoire	SolidCraft assets/locales/ro.json@cd69142937 Bend Radius	app UI string	CAD sense; not shop-reviewed
-299	countersink	conical enlargement at a hole mouth for a flat-head screw	ro	Frezare conică	SolidCraft assets/locales/ro.json@cd69142937 ui.countersink	app UI string	CAD sense; not shop-reviewed
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	ro	Frezare conică	SolidCraft assets/locales/ro.json@cd69142937 ui.countersink	app UI string	CAD sense; not shop-reviewed; x-check 2026-12-19: conical milling; the Romanian shop word is zencuire; suggested: zencuire
 301	interference	two parts occupying the same space	ro	Interferență	SolidCraft assets/locales/ro.json@cd69142937 cmd.inspect_interference	app UI string	CAD sense; not shop-reviewed
 304	overall length	total length of a tool	ro	Lungime totală	SolidCraft assets/locales/ro.json@cd69142937 Overall length	app UI string	CAD sense; not shop-reviewed
 316	thicken	give a surface a thickness to make a solid	ro	Îngroașă	SolidCraft assets/locales/ro.json@cd69142937 cmd.surface_thicken	app UI string	CAD sense; not shop-reviewed
@@ -80,4 +80,4 @@ rank	term	meaning	language	native_term	source	confidence	note
 385	inch	inch units (G20)	ro	Inci	SolidCraft assets/locales/ro.json@cd69142937 parts.system.inch	app UI string	CAD sense; not shop-reviewed
 386	clockwise	rotation direction CW (G2, M3)	ro	În sens orar	SolidCraft assets/locales/ro.json@cd69142937 Clockwise	app UI string	CAD sense; not shop-reviewed
 388	simulation	replay of the machining to check for errors	ro	Simulare	SolidCraft assets/locales/ro.json@cd69142937 ui.simulation	app UI string	CAD sense; not shop-reviewed
-390	gear	toothed wheel	ro	Angrenaj	SolidCraft assets/locales/ro.json@cd69142937 cmd.joint_gear	app UI string	CAD sense; not shop-reviewed
+390	gear	toothed wheel	ro	Angrenaj	SolidCraft assets/locales/ro.json@cd69142937 cmd.joint_gear	app UI string	CAD sense; not shop-reviewed; x-check 2026-12-19: a gear pair, not one wheel; suggested: Roată dințată

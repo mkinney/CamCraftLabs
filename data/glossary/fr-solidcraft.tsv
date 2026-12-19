@@ -100,7 +100,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 344	diameter	width of a circle through its centre	fr	Diamètre	SolidCraft assets/locales/fr.json@cd69142937 Diameter	app UI string	CAD sense; not shop-reviewed
 345	width	horizontal size across	fr	Largeur	SolidCraft assets/locales/fr.json@cd69142937 Width	app UI string	CAD sense; not shop-reviewed
 353	detail view	enlarged view of a small area	fr	Vue de détail	SolidCraft assets/locales/fr.json@cd69142937 Detail View	app UI string	CAD sense; not shop-reviewed
-356	feature control frame	box holding a geometric tolerance	fr	Tolérancement géométrique (GPS)	SolidCraft assets/locales/fr.json@cd69142937 cmd.drawing.gdt	app UI string	CAD sense; not shop-reviewed
+356	feature control frame	box holding a geometric tolerance	fr	Tolérancement géométrique (GPS)	SolidCraft assets/locales/fr.json@cd69142937 cmd.drawing.gdt	app UI string	CAD sense; not shop-reviewed; x-check 2026-12-19: names the discipline, not the frame; suggested: Cadre de tolérance géométrique
 359	first angle	projection method used mainly in Europe	fr	Projection du premier dièdre	SolidCraft assets/locales/fr.json@cd69142937 ui.first_angle	app UI string	CAD sense; not shop-reviewed
 365	outside diameter	outer diameter of a turned part	fr	Diamètre extérieur	SolidCraft assets/locales/fr.json@cd69142937 shaft_spline.hub_diameter	app UI string	CAD sense; not shop-reviewed
 375	thickness	wall or sheet thickness	fr	Épaisseur	SolidCraft assets/locales/fr.json@cd69142937 forms.prototype.thickness	app UI string	CAD sense; not shop-reviewed

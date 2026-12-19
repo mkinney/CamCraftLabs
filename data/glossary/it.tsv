@@ -3,7 +3,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	it	utensile	IATE 1628493	medium	
 2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	it			needs book source	no termbase entry in the shop sense
 3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	it			needs book source	no termbase entry in the shop sense
-4	stock	the raw block, bar or plate that the part is cut from	it	materiale	IATE 1629528	low	
+4	stock	the raw block, bar or plate that the part is cut from	it	materiale	IATE 1629528	low	x-check 2026-12-19: generic material; catalog GREZZO; suggested: grezzo (needs a source and a native check)
 5	body	one solid or surface object in a design (also the body of a tool holder)	it			needs book source	no termbase entry in the shop sense
 6	post	the post-processor: turns toolpaths into G-code for one machine and control	it			needs book source	no termbase entry in the shop sense
 7	sheet	one page of an engineering drawing, or sheet metal stock	it	lamiera	IATE 1145791	medium	sheet metal only; not a drawing sheet
@@ -15,7 +15,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	it			needs book source	accepted entry has no term in this language
 14	tab	CAM: small bridge of material left so a cut part stays attached (also UI: a page tab)	it			needs book source	no termbase entry in the shop sense
 15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	it	disegno	IATE 1406148	medium	
-16	feed	the speed at which the tool moves through the material while cutting	it	velocità di alimentazione	IATE 1623514	high	also: avanzamento (IATE 1629322, medium)
+16	feed	the speed at which the tool moves through the material while cutting	it	velocità di alimentazione	IATE 1623514	low	also: avanzamento (IATE 1629322, medium); x-check 2026-12-19: alimentazione is supply; the note already lists avanzamento; suggested: avanzamento (needs a source and a native check); was high
 17	chain	connected sequence of edges or curves picked as one path	it			needs book source	no termbase entry in the shop sense
 18	insert	tooling: replaceable carbide cutting tip; also insert a component or point	it	inserto	IATE 1397759	low	
 19	joint	relation that places components and allows motion between them; also a weld joint	it	giunto	IATE 1628710	medium	
@@ -34,7 +34,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 32	table	machine table the work is mounted on (also a data table or plasma table)	it			needs book source	accepted entry has no term in this language
 33	nose	tip of a turning insert or of a ball/bull cutter	it			needs book source	no termbase entry in the shop sense
 34	condition	EDM: stored set of generator settings for a cut (also: a rule condition)	it			needs book source	no termbase entry in the shop sense
-35	draft	small taper given to walls so a moulded or cast part releases from the mould	it	conicità	IATE 1426819	high	also: angolo di spoglia (IATE 1397709, high)
+35	draft	small taper given to walls so a moulded or cast part releases from the mould	it	conicità	IATE 1426819	low	also: angolo di spoglia (IATE 1397709, high); x-check 2026-12-19: conicità is taper; catalog SFORMO; suggested: sformo (needs a source and a native check); was high
 36	lead	lead-in or lead-out move; in threading, axial advance per revolution	it	passo elicoidale	IATE 1136334	medium	thread lead only; not lead-in or lead-out
 37	work offset	stored zero point of the work on the machine (G54 and others)	it			needs book source	no termbase entry in the shop sense
 38	turning	lathe work, where the part spins and a fixed tool cuts it	it	tornitura	IATE 1212011	medium	
@@ -51,13 +51,13 @@ rank	term	meaning	language	native_term	source	confidence	note
 49	flute	helical groove on a cutter that forms a cutting edge and carries chips out	it			needs book source	accepted entry has no term in this language
 50	square	at 90 degrees; to make square	it			needs book source	no termbase entry in the shop sense
 51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	it			needs book source	accepted entry has no term in this language
-52	home	machine reference position	it	casa-base	IATE 1613978	low	
+52	home	machine reference position	it	casa-base	IATE 1613978	low	x-check 2026-12-19: everyday home base; suggested: zero macchina (needs a source and a native check)
 53	mate	constraint between two parts in an assembly	it			needs book source	no termbase entry in the shop sense
 54	burn	in EDM, one spark erosion operation; in plasma, the cutting arc	it			needs book source	no termbase entry in the shop sense
 55	flank	side surface of a cutting edge or tooth	it	fianco di dente	IATE 1136303	medium	tooth flank only; not the flank of a cutting edge
 56	rough	the roughing (bulk removal) stage or operation	it			needs book source	no termbase entry in the shop sense
 57	shell	feature that hollows a solid, leaving walls of a set thickness	it			needs book source	no termbase entry in the shop sense
-58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	it	bordo	IATE 1697055	high	also: brida (IATE 1377816, high)
+58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	it	bordo	IATE 1697055	low	also: brida (IATE 1377816, high); x-check 2026-12-19: bordo is an edge; catalog Flangia; suggested: flangia (needs a source and a native check); was high
 59	jaws	the gripping parts of a vise or chuck	it	ganascia	IATE 1217234	high	
 60	chip	piece of material removed by the cutting edge	it	truciolo	IATE 1629490	medium	
 61	blank	pre-cut piece of stock ready for machining	it	pezzo grezzo	IATE 1190461	high	
@@ -81,7 +81,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 79	relief	clearance behind a cutting edge; also a recess	it			needs book source	accepted entry has no term in this language
 80	stepover	sideways distance between neighbouring passes	it			needs book source	no termbase entry in the shop sense
 81	chip load	material thickness removed by each tooth per revolution	it			needs book source	no termbase entry in the shop sense
-82	wear	small correction entered on the control for tool wear	it	logoramento	IATE 1420781	high	
+82	wear	small correction entered on the control for tool wear	it	logoramento	IATE 1420781	low	x-check 2026-12-19: general wearing out; tool wear is usura; suggested: usura (needs a source and a native check); was high
 83	part	one finished piece, modelled or machined	it	pezzo di macchina	IATE 1628630	medium	
 84	frame member	one structural profile in a weldment frame	it			needs book source	no termbase entry in the shop sense
 85	infeed	how the tool steps into a thread or groove pass by pass	it	avanzamento in profondità	IATE 1629328	medium	
@@ -119,7 +119,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 117	through	going all the way through the part	it			needs book source	no termbase entry in the shop sense
 118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	it			needs book source	no termbase entry in the shop sense
 119	program	the NC program the machine runs	it	programma	IATE 1757054	medium	
-120	collet	slotted sleeve that grips a tool or bar when tightened	it	bussola di chiusura	IATE 1629200	medium	
+120	collet	slotted sleeve that grips a tool or bar when tightened	it	bussola di chiusura	IATE 1629200	low	x-check 2026-12-19: a closing bush; a collet is a pinza; suggested: pinza elastica (needs a source and a native check); was medium
 121	flat pattern	unfolded flat shape of a sheet metal part	it			needs book source	no termbase entry in the shop sense
 122	island	raised area inside a pocket that must not be cut	it			needs book source	accepted entry has no term in this language
 123	loft	solid blending through several profiles	it			needs book source	no termbase entry in the shop sense
@@ -231,7 +231,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 229	tool number	pocket/station number of a tool in the changer or turret	it			needs book source	no termbase entry in the shop sense
 230	centerline	chain line marking an axis of symmetry	it			needs book source	accepted entry has no term in this language
 231	coolant	cutting fluid or air that cools and clears chips	it	fluido da taglio	IATE 1629392	medium	
-232	overlap	how far a closed cut continues past its start	it	ricoprimento	IATE 1405353	high	
+232	overlap	how far a closed cut continues past its start	it	ricoprimento	IATE 1405353	low	x-check 2026-12-19: ricoprimento is a covering; suggested: sovrapposizione (needs a source and a native check); was high
 233	adaptive	roughing strategy that keeps the tool engagement constant	it			needs book source	no termbase entry in the shop sense
 234	cycle	a built-in control routine such as a drilling cycle	it			needs book source	no termbase entry in the shop sense
 235	milling	cutting with a rotating multi-tooth cutter	it	fresatura	IATE 1212008	high	
@@ -241,7 +241,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 239	constrain	add a fixed relation to sketch geometry	it			needs book source	no termbase entry in the shop sense
 240	thread mill	cutter that makes a thread by helical interpolation	it			needs book source	no termbase entry in the shop sense
 241	ID	inside diameter	it			needs book source	no termbase entry in the shop sense
-242	pipe	tubular routed body	it	condotto	IATE 1209964	high	
+242	pipe	tubular routed body	it	condotto	IATE 1209964	low	x-check 2026-12-19: a duct; catalog Tubo; suggested: tubo (needs a source and a native check); was high
 243	cutting data	recommended speeds and feeds for a tool and material	it			needs book source	no termbase entry in the shop sense
 244	start point	where a toolpath begins	it			needs book source	no termbase entry in the shop sense
 245	axial	along the cutter axis (axial depth, stepdown)	it	assiale	IATE 1406013	medium	
@@ -283,8 +283,8 @@ rank	term	meaning	language	native_term	source	confidence	note
 281	engrave	cutting shallow text or lines with a pointed tool	it			needs book source	no termbase entry in the shop sense
 282	mill-turn	machine that both mills and turns	it			needs book source	no termbase entry in the shop sense
 283	minor diameter	smallest diameter of a thread	it	diametro di nocciolo	IATE 1564567	high	
-284	nose radius	corner radius at the tip of a turning insert	it	raggio di arrotondamento sugli spigoli	IATE 1626706	high	
-285	roughness	measure of fine surface texture (Ra)	it	ruvidità	IATE 1145970	high	
+284	nose radius	corner radius at the tip of a turning insert	it	raggio di arrotondamento sugli spigoli	IATE 1626706	low	x-check 2026-12-19: same phrase as edge radius; insert nose radius is raggio di punta; suggested: raggio di punta (needs a source and a native check); was high
+285	roughness	measure of fine surface texture (Ra)	it	ruvidità	IATE 1145970	low	x-check 2026-12-19: everyday roughness; Ra is rugosità; suggested: rugosità (needs a source and a native check); was high
 286	trochoidal	looping toolpath that keeps engagement low in slots	it			needs book source	no termbase entry in the shop sense
 287	uncut stock	material still left after the planned cuts	it			needs book source	no termbase entry in the shop sense
 288	controller	the CNC control unit	it			needs book source	no termbase entry in the shop sense
@@ -298,5 +298,5 @@ rank	term	meaning	language	native_term	source	confidence	note
 296	bend radius	inside radius of a sheet metal bend	it	raggio di piegatura	IATE 1567180	medium	
 297	boring bar	single-point tool for enlarging and truing a hole	it	sbarra di alesaggio	IATE 1218069	high	
 298	corner radius	small radius ground on the corner of an end mill or insert	it	raggio di arrotondamento sugli spigoli	IATE 1626706	high	
-299	countersink	conical enlargement at a hole mouth for a flat-head screw	it	svasare	IATE 1629513	low	verb form; the feature needs the noun
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	it	svasare	IATE 1629513	low	verb form; the feature needs the noun; x-check 2026-12-19: verb; catalog Svasatura; suggested: svasatura (needs a source and a native check)
 300	deburr	removing burrs and sharp edges	it			needs book source	accepted entry has no term in this language
