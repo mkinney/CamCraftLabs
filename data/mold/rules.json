@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Own rule texts for the mold tool (CamCraftLabs#226, rule table of CamCraftLabs#231), from sections 2 and 10 of docs/decisions/226-mold-research.md. Sources are named by book, edition and topic, by data sheet or manual, or by web page (title, publisher, URL). pages holds, in the same order, the printed page of each book, PDF p. N for a copy without printed page numbers, or for a web page its section and the date it was read. Every book page was re-checked from the text of the library copy (text layer, or OCR where the copy is a scan) before source_checked was set (docs/decisions/231-mold-data.md). Web pages were read as text in the research pass of 2026-12-10 and are not re-read here. Open questions are listed under open_questions and stay not checked until a source or the owner answers them. The numbers are rules of thumb. limits: the numbers that the part check of CamCraftLabs#232 uses, each within the numbers of its rule (MOLD-THICK's 0.6 is our own choice; its why says so).",
+  "note": "Own rule texts for the mold tool (CamCraftLabs#226, rule table of CamCraftLabs#231), from sections 2 and 10 of docs/decisions/226-mold-research.md. Sources are named by book, edition and topic, by data sheet or manual, or by web page (title, publisher, URL). pages holds, in the same order, the printed page of each book, PDF p. N for a copy without printed page numbers, or for a web page its section and the date it was read. Every book page was re-checked from the text of the library copy (text layer, or OCR where the copy is a scan) before source_checked was set (docs/decisions/231-mold-data.md). Web pages were read as text in the research pass of 2026-12-10 and are not re-read here. Open questions are listed under open_questions and stay not checked until a source or the owner answers them. The numbers are rules of thumb. limits: the numbers that the part check of CamCraftLabs#232 uses, each within the numbers of its rule (MOLD-THICK's 0.6 is our own choice; its why says so). The pages of the RUBBER-* rules (CamCraftLabs#619) were read in the design guide by a reviewer of the change (docs/decisions/619-rubber-molding.md).",
   "sources": {
     "bryce1": { "kind": "book", "cite": "Bryce, Plastic Injection Molding, vol. I Manufacturing Process Fundamentals (SME, 1996)" },
     "bryce2": { "kind": "book", "cite": "Bryce, Plastic Injection Molding, vol. II Material Selection and Product Design Fundamentals (SME, 1997)" },
@@ -70,7 +70,8 @@
     "dupont-delrin": { "kind": "manual", "cite": "DuPont, Delrin Molding Guide (acetal resin)" },
     "dupont-zytel": { "kind": "manual", "cite": "DuPont, Zytel and Minlon Molding Guide (nylon resins)" },
     "bayer-pmd": { "kind": "manual", "cite": "Bayer, Part and Mold Design: Thermoplastics, a design guide" },
-    "darcom": { "kind": "book", "cite": "US Army Materiel Development and Readiness Command, DARCOM-P 706-314 (April 1981)" }
+    "darcom": { "kind": "book", "cite": "US Army Materiel Development and Readiness Command, DARCOM-P 706-314 (April 1981)" },
+    "mnrubber": { "kind": "book", "cite": "Minnesota Rubber and Plastics, Elastomers and Thermoplastics Engineering Design Guide (2011)" }
   },
   "rules": {
     "MOLD-DRAFT": {
@@ -906,6 +907,104 @@
       "suggestions": [
         { "fix": "Choose an epoxy whose service temperature is above the mold temperature, frame it in metal, and use generous draft.", "trade_off": "A short tool life that a trial must establish." }
       ]
+    },
+    "RUBBER-KNIFE-EDGE": {
+      "severity": "will_fail",
+      "limits": { "flat_min_mm": 0.25, "wedge_max_deg": 60.0 },
+      "title": "Knife edge that tears",
+      "why": "A rubber edge that runs out to a point has almost no body. It tears when the part is pulled from the mold or when the flash is trimmed off.",
+      "numbers": "End the edge with a flat at least 0.010 in (0.25 mm) wide. The check calls an edge a knife edge when two faces meet in a wedge under 60 degrees, or when such a wedge ends in a flat or a small round narrower than 0.25 mm; the 60 degrees is our own reading, the guide gives no angle. A round is measured straight across, where it meets the sides of the lip.",
+      "processes": ["rubber"],
+      "source": "Minnesota Rubber and Plastics, Elastomers and Thermoplastics Engineering Design Guide (2011), knife edges",
+      "source_checked": true,
+      "pages": ["2-5"],
+      "suggestions": [
+        { "fix": "End the lip with a flat at least 0.25 mm wide.", "trade_off": "A slightly blunter lip; the contact line of a seal is a little wider." }
+      ]
+    },
+    "RUBBER-HOLE": {
+      "severity": "costly",
+      "limits": { "depth_ratio": 2.0, "dia_min_mm": 1.27 },
+      "title": "Hole too deep or too narrow",
+      "why": "The pin that forms a hole in rubber is held at one end and bends or breaks if it is long for its diameter, and a very small pin is easily damaged.",
+      "numbers": "Hole depth at most 2 x the diameter; hole diameter at least about 0.050 in (1.27 mm).",
+      "processes": ["rubber"],
+      "source": "Minnesota Rubber and Plastics, Elastomers and Thermoplastics Engineering Design Guide (2011), holes",
+      "source_checked": true,
+      "pages": ["2-5"],
+      "suggestions": [
+        { "fix": "Shorten the hole or widen it until the depth is at most 2 x the diameter, and keep the diameter at 1.27 mm or more.", "trade_off": "Less depth or a larger hole." },
+        { "fix": "Make a deep or small hole after molding.", "trade_off": "A drilling or punching step for each part." }
+      ]
+    },
+    "RUBBER-CORNER": {
+      "severity": "costly",
+      "limits": { "radius_min_mm": 0.25, "radius_better_mm": 1.27 },
+      "title": "Corner radius too small seen from the top",
+      "why": "A sharp corner, or a tiny radius, in the outline of the part is hard to cut in the mold and is where rubber tears. The check reads corners seen along the pull: edges and rounds that run along it.",
+      "numbers": "Corner radius over 0.050 in (1.27 mm) is better; 0.010 in (0.25 mm) is possible. Under 0.25 mm is costly; between 0.25 and 1.27 mm is a note.",
+      "processes": ["rubber"],
+      "source": "Minnesota Rubber and Plastics, Elastomers and Thermoplastics Engineering Design Guide (2011), corner radii",
+      "source_checked": true,
+      "pages": ["2-4"],
+      "suggestions": [
+        { "fix": "Round the corner to at least 1.27 mm.", "trade_off": "A rounder outline; a mating part may need a matching radius." }
+      ]
+    },
+    "RUBBER-PARTING-EDGE": {
+      "severity": "costly",
+      "title": "Radius on the parting line",
+      "why": "An edge that lies on the parting line should stay square. A radius there makes the mold harder to make and to match.",
+      "numbers": "Keep edges on the parting line square. The guide gives no radius at which this matters, so any round on an edge at the parting plane is reported.",
+      "processes": ["rubber"],
+      "source": "Minnesota Rubber and Plastics, Elastomers and Thermoplastics Engineering Design Guide (2011), edges on the parting line",
+      "source_checked": true,
+      "pages": ["2-4"],
+      "suggestions": [
+        { "fix": "Leave the edge on the parting line square, or move the parting line off the rounded edge.", "trade_off": "A sharp edge on the part, or a different parting line." }
+      ]
+    },
+    "RUBBER-HARDNESS": {
+      "severity": "note",
+      "limits": { "shore_min": 30.0, "shore_max": 80.0 },
+      "title": "Hardness hard to mold with an undercut",
+      "why": "Rubber under 30 or over 80 Shore A is hard to make in a complex shape or with a deep undercut. The note appears only for a part that has an undercut and a hardness that you give.",
+      "numbers": "Hardness under 30 or over 80 Shore A is hard to make with complex shapes or deep undercuts.",
+      "processes": ["rubber"],
+      "source": "Minnesota Rubber and Plastics, Elastomers and Thermoplastics Engineering Design Guide (2011), hardness",
+      "source_checked": true,
+      "pages": ["2-4"],
+      "suggestions": [
+        { "fix": "Choose a hardness from 30 to 80 Shore A, or remove or shallow the undercut.", "trade_off": "Hardness is a property of the compound: it also sets seal force and wear." }
+      ]
+    },
+    "RUBBER-UNDERCUT": {
+      "severity": "costly",
+      "title": "Undercut in rubber",
+      "why": "Soft rubber stretches off the core, so an undercut is a cost, not a failure: a deeper or harder one needs a split or collapsing core, removal by hand or a slower cycle. The guide gives no per cent limit that separates what strips off from what does not (OPEN-RUBBER-UNDERCUT), so the check shows the undercut that it measured and cites no limit. That it is costly and never will fail is our own choice: the guide warns that a part with an extreme undercut may be impossible to take off the mold.",
+      "numbers": "No per cent limit is cited. The undercut is measured as (A - B) / B x 100, as for MOLD-STRIP. A hardness under 30 or over 80 Shore A makes a deep undercut hard (RUBBER-HARDNESS).",
+      "processes": ["rubber"],
+      "source": "Minnesota Rubber and Plastics, Elastomers and Thermoplastics Engineering Design Guide (2011), hardness and undercuts",
+      "source_checked": true,
+      "pages": ["2-4, 2-5"],
+      "open": ["OPEN-RUBBER-UNDERCUT"],
+      "suggestions": [
+        { "fix": "Take the undercut out, or make it shallow with a lead-in.", "trade_off": "The part shape changes." },
+        { "fix": "Form the undercut with a core that is pulled before the part, or with a loose piece.", "trade_off": "A more costly mold and a longer cycle." }
+      ]
+    },
+    "RUBBER-INSERT": {
+      "severity": "costly",
+      "title": "Rubber over an insert too thin",
+      "why": "Rubber over a metal or plastic insert needs enough thickness to flow and to hold. The part check does not find inserts yet: this is a rule of the table only.",
+      "numbers": "Rubber over an insert at least 0.020 in (0.51 mm) thick.",
+      "processes": ["rubber"],
+      "source": "Minnesota Rubber and Plastics, Elastomers and Thermoplastics Engineering Design Guide (2011), rubber over inserts",
+      "source_checked": true,
+      "pages": ["2-6"],
+      "suggestions": [
+        { "fix": "Leave at least 0.51 mm of rubber over the insert.", "trade_off": "A larger part or a smaller insert." }
+      ]
     }
   },
   "service_tips": {
@@ -951,6 +1050,7 @@
     "OPEN-PIN-DROP": { "section10": 0, "needs": "source", "source_checked": false, "question": "No page read for CamCraftLabs#608 gives the taper of a pin gate's drop, the steel between the drop and the cavity, the opening strokes of a three-plate mold, or the sizes of its latch, stop bolts and puller pins. MOLD-GATE-PIN uses the sprue's taper, 2 mm of steel and 10 mm of clearance over the height of what comes out (our own picks), and mold make draws no latch, stop bolts or puller pins, until a book page is found." },
     "OPEN-RESIN-WALL": { "section10": 0, "needs": "source", "source_checked": false, "question": "The pages cited for the engineering resins of CamCraftLabs#609 (DuPont Delrin and Zytel/Minlon molding guides, Bayer Part and Mold Design, DARCOM-P 706-314) give no wall range for acetal, nylon 66, nylon 6 (unfilled or glass-filled), polycarbonate or TPU. Their rows name this question instead of a range, and the part check says that the wall is not checked, until a page with a range is found." },
     "OPEN-RESIN-SHRINK": { "section10": 0, "needs": "source", "source_checked": false, "question": "Of the engineering resins of CamCraftLabs#609, only acetal has a shrinkage from a cited page (Delrin guide p. 31). No cited page gives one for nylon 66, nylon 6, polycarbonate or TPU. For the glass-filled grades DARCOM-P 706-314 p. 6-1 gives only a share of the unfilled resin's shrinkage (about a third to a half) and that it is less along the flow than across it, so the two values along and across the flow wait for a page with numbers. mold make refuses these resins until then." },
+    "OPEN-RUBBER-UNDERCUT": { "section10": 0, "needs": "source", "source_checked": false, "question": "The Minnesota Rubber and Plastics design guide (CamCraftLabs#619) says that hardness under 30 or over 80 Shore A is hard to make with deep undercuts, but gives no per cent undercut that a rubber strips off, by hardness or in general. The part check measures each undercut, reports it as a cost (RUBBER-UNDERCUT) and cites no limit, until a source gives a number." },
     "OPEN-JUNCTION-PAGES": { "section10": 0, "needs": "source", "source_checked": false, "question": "The method and the pages of CAST-JUNCTION (US Navy, Foundry Manual PDF p. 19; Campbell, Castings Practice pp. 132-133) are the ones that CamCraftLabs#646 gives. They were not read against the rule text. Until they are, the findings of the rule say that the page is not yet checked." },
     "OPEN-PA66-STRIP": { "section10": 0, "needs": "source", "source_checked": false, "question": "No page cited in CamCraftLabs#609 gives a strippable undercut for unfilled nylon 66: the Zytel/Minlon guide p. 12 gives 3 % for glass-filled nylon, and Bayer p. 34 gives 5 % for unfilled nylon 6. Until a page is found, the part check strips nothing in unfilled PA66 (every held undercut is MOLD-UNDERCUT)." }
   }

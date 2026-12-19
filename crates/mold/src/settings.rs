@@ -21,8 +21,8 @@ pub struct Settings {
     pub texture_faces: Vec<usize>,
     /// Spacing of the surface sample points in mm; the check widens it on large parts.
     pub spacing: f64,
-    /// A process id of data/mold/processes.json: `injection` (default) or a gravity casting
-    /// process (CamCraftLabs#235), whose material is a metal.
+    /// A process id of data/mold/processes.json: `injection` (default), a gravity casting
+    /// process (CamCraftLabs#235), whose material is a metal, or `rubber` (CamCraftLabs#619).
     #[serde(default = "injection")]
     pub process: String,
     /// Gate points in mm for the weld-line hints (CamCraftLabs#571); empty: the suggested gate.
@@ -40,6 +40,10 @@ pub struct Settings {
     /// no side action.
     #[serde(default)]
     pub side_actions: Vec<V>,
+    /// The hardness of a rubber in Shore A (CamCraftLabs#619); only the `rubber` process reads
+    /// it. None: not given, so no hardness note.
+    #[serde(default)]
+    pub hardness: Option<f64>,
     /// The plastic carries glass fibre (MOLD-HOLE-EDGE, CamCraftLabs#613): a thin web beside a
     /// hole is costly, not a note. The glass-filled grades of the material table (`glass_filled`
     /// in their row) count as filled already; this flag is for a filled grade that is not there.
@@ -72,6 +76,7 @@ impl Default for Settings {
             cosmetic_faces: Vec::new(),
             load_faces: Vec::new(),
             side_actions: Vec::new(),
+            hardness: None,
             glass_filled: false,
             threaded_faces: Vec::new(),
             snap_arms: Vec::new(),
@@ -89,6 +94,12 @@ pub fn process_and_material(
     if p == "injection" {
         let m = material.unwrap_or(crate::material::DEFAULT);
         let (id, _) = crate::material::lookup(m)?;
+        return Ok((p, id));
+    }
+    // Molded rubber (CamCraftLabs#619) takes its one generic rubber when none is named.
+    if crate::rubber::is_rubber(&p) {
+        let m = material.unwrap_or(crate::rubber::DEFAULT_MATERIAL);
+        let (id, _) = crate::rubber::material(m)?;
         return Ok((p, id));
     }
     let m = material.ok_or(format!(
