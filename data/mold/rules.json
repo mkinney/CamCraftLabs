@@ -262,6 +262,22 @@
         { "fix": "Stand the boss away from the wall, tie it with ribs or gussets, and core it to the wall thickness.", "trade_off": "More ribs in the mold." }
       ]
     },
+    "MOLD-HOLE-EDGE": {
+      "severity": "costly",
+      "limits": { "web_ratio": 1.0, "thread_ratio": 3.0 },
+      "title": "Hole too near an edge or another hole",
+      "why": "The melt parts round the core pin of a hole and joins again behind it, so the web between the hole and the edge of the part, or the next hole, holds a weld line; a narrow web there is where the part cracks first. The web is measured from the side of the hole, not from its centre (our own reading: the source does not say, and this is the stricter one); for two holes of different size the larger diameter counts (our own choice).",
+      "numbers": "Web from a hole to the edge of the part, and between two holes, at least 1 x the hole diameter; at least 3 x for a threaded hole, where the thread raises the stress. The source covers glass-filled thermoplastics.",
+      "processes": ["injection"],
+      "source": "US Army Materiel Development and Readiness Command, DARCOM-P 706-314 (April 1981), holes: spacing and distance from an edge",
+      "source_checked": false,
+      "pages": ["6-5"],
+      "open": ["OPEN-HOLE-EDGE-PAGE"],
+      "suggestions": [
+        { "fix": "Move the hole away from the edge or from the other hole until the web is at least the limit.", "trade_off": "The hole pattern changes; check the mating part." },
+        { "fix": "Thicken the rim round the hole, no thicker than the MOLD-THICK limit (the nominal wall / 0.6).", "trade_off": "More material and a longer cycle; a thick rim can sink." }
+      ]
+    },
     "MOLD-CORE-PIN": {
       "severity": "costly",
       "title": "Long thin core",
@@ -276,6 +292,23 @@
         { "fix": "Make it a through hole, held by pins from both halves.", "trade_off": "The hole shape changes; the far side gets an opening." },
         { "fix": "Shorten the hole, or step it to a larger diameter part of the way down.", "trade_off": "Less depth at the full size." },
         { "fix": "Drill the hole after molding.", "trade_off": "A machining step for each part." }
+      ]
+    },
+    "MOLD-SNAP": {
+      "severity": "will_fail",
+      "title": "Snap-fit arm strain",
+      "why": "A snap-fit arm bends as its hook goes over the mating edge; past the plastic's strain limit it cracks or stays bent.",
+      "numbers": "Strain of a straight arm: 3 x Y x h / (2 x L^2), Y the hook overlap, h the arm thickness at its root, L its length from the root to where the hook starts, not to the free tip (Ticona Fig. 9.01); a tapered arm divides this by a factor from a chart (Ticona). Short-term strain for one assembly: ABS 1.8 %, PC 4.0 %, PC/ABS 2.5 %, dry PA 4.0 %, dry PA with 30 % glass 1.5 %; for repeated use about 60 % of these (Bayer, values for Bayer grades). PC/ABS has a row in the table and no plastic here yet, so the code does not read it. The table has one PA row and one row for PA with 30 % glass: PA6 and PA66 take the dry PA row, PA6 GF and PA66 GF the dry 30 % glass row. PP, PE, PS, POM and TPU have no cited limit: the check shows the strain and no limit.",
+      "processes": ["injection"],
+      "source": "Ticona, Designing With Plastic: The Fundamentals (TDM-1), snap-fits; Bayer, Part and Mold Design: Thermoplastics, snap-fit joints",
+      "source_checked": true,
+      "pages": ["67", "86"],
+      "limits": { "strain_abs_pct": 1.8, "strain_pc_pct": 4.0, "strain_pa_dry_pct": 4.0, "strain_pa_gf30_dry_pct": 1.5, "repeated_share": 0.6 },
+      "suggestions": [
+        { "fix": "Make the arm longer: the strain falls with the square of its length.", "trade_off": "More room for the arm, and a weaker hold." },
+        { "fix": "Make the arm thinner at its root.", "trade_off": "Less holding force." },
+        { "fix": "Make the hook overlap smaller.", "trade_off": "The joint comes apart more easily." },
+        { "fix": "Taper the arm, thinner toward the hook, to spread the strain along it.", "trade_off": "A tapered arm is not measured yet; check it by hand from the chart of Ticona TDM-1, Fig. 9.01, p. 67." }
       ]
     },
     "MOLD-TEXT": {
@@ -916,6 +949,7 @@
     "OPEN-HOBBY-SHRINK": { "section10": 0, "needs": "source", "source_checked": false, "question": "The research gives 1.2 % aluminium shrinkage from The Hobbyist's Guide to Casting Metal p. 127. That page is a ruler drawing whose figures neither the text layer nor OCR reads, so the value is not used; the ASM Handbook and US Navy values (1.3 %, 5/32 in per foot) stand." },
     "OPEN-SOURCES-NOT-USED": { "section10": 8, "needs": "source", "source_checked": false, "question": "Olmsted and Davis, Dubois and Pribble, were not read, and of Beaumont's Runner and Gating Design Handbook (found in the library during the text check, although the research file says it is not there) only the pages of MOLD-SHRINK-ANISO were (the pass of CamCraftLabs#647). They can add pages to the same rules." },
     "OPEN-ZA12-RISERS": { "section10": 0, "needs": "source", "source_checked": false, "question": "The research says ZA-12 needs gates and risers like aluminium. The Nathan Trotter sheet and ASM Handbook vol. 15 do not say so; it rests on a web page (RotoMetals) until a book page is found." },
+    "OPEN-HOLE-EDGE-PAGE": { "section10": 0, "needs": "source", "source_checked": false, "question": "The page of MOLD-HOLE-EDGE (DARCOM-P 706-314, p. 6-5) and its two ratios were taken from CamCraftLabs#613 and not re-read from a copy of the handbook when the rule was written. Confirm the page and the numbers from the handbook itself." },
     "OPEN-TAB-GATE-SIZE": { "section10": 0, "needs": "source", "source_checked": false, "question": "No book of the research gives a tab gate's size (CamCraftLabs#577): ERIC MLD-J4 and Campo say what a tab gate is and when to use it, the sizes (tab at least 75 % of the wall, at least 5-6 mm wide) come from web overviews that the research did not confirm. MOLD-GATE-TAB uses our own picks within them until a book page is found." },
     "OPEN-PIN-DROP": { "section10": 0, "needs": "source", "source_checked": false, "question": "No page read for CamCraftLabs#608 gives the taper of a pin gate's drop, the steel between the drop and the cavity, the opening strokes of a three-plate mold, or the sizes of its latch, stop bolts and puller pins. MOLD-GATE-PIN uses the sprue's taper, 2 mm of steel and 10 mm of clearance over the height of what comes out (our own picks), and mold make draws no latch, stop bolts or puller pins, until a book page is found." },
     "OPEN-RESIN-WALL": { "section10": 0, "needs": "source", "source_checked": false, "question": "The pages cited for the engineering resins of CamCraftLabs#609 (DuPont Delrin and Zytel/Minlon molding guides, Bayer Part and Mold Design, DARCOM-P 706-314) give no wall range for acetal, nylon 66, nylon 6 (unfilled or glass-filled), polycarbonate or TPU. Their rows name this question instead of a range, and the part check says that the wall is not checked, until a page with a range is found." },

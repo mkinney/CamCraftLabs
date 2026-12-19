@@ -58,6 +58,9 @@ pub struct Row {
     /// process; plastic, metal, epoxy, silicone, resin; machine.
     pub kind: String,
     pub values: BTreeMap<String, Value>,
+    /// Plastics: the grade carries glass fibre (CamCraftLabs#613: MOLD-HOLE-EDGE is costly).
+    #[serde(default)]
+    pub glass_filled: bool,
     /// Processes: the rule ids of rules.json that apply.
     #[serde(default)]
     pub rules: Vec<String>,
