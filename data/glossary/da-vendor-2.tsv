@@ -1,0 +1,102 @@
+# provenance: shop-term glossary (CamCraftLabs#593, #756), pass-4 vendor-manual rows for da: makers' own translations of their manuals (HEIDENHAIN TNC 640, SINUMERIK 840D sl/828D, Hypertherm Powermax SYNC; ids in vendor-sources.tsv), aligned with the English edition by section number, Q parameter or contents entry; one native term and the printed page per row, no manual text copied. high = two independent sources agree, medium = one, low = a nearby sense only.
+rank	term	meaning	language	native_term	source	confidence	note
+1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	da	værktøj	HEIDENHAIN-TNC640-ISO-DA p. 123	high	§ 4; pass 4 2026-12-19; cutting tool; plural in heading; same as IATE 1628493; agrees with IATE 1628493 (medium), IATE 1211724
+2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	da	planfræsning	HEIDENHAIN-TNC640-CYC-DA p. 41	medium	§ 6.9; pass 4 2026-12-19; CAM facing sense; heading in capitals PLANFRAESNING, normal spelling p. 41; differs from Flade (SolidCraft, CAD sense)
+16	feed	the speed at which the tool moves through the material while cutting	da	tilspænding	HEIDENHAIN-TNC640-ISO-DA p. 124	medium	contents entry 89; pass 4 2026-12-19; feed rate; same as HEIDENHAIN-TNC640-SETUP-DA; differs from fremføringshastighed (IATE 1623514); conflict: fremføringshastighed (IATE 1623514)
+21	control	the CNC control unit of the machine (also UI: a control widget)	da	styring	HEIDENHAIN-TNC640-ISO-DA p. 104	medium	contents entry 65; pass 4 2026-12-19; CNC control unit; in: Søgefunktionen i styringen; hyp anchors are UI controls
+24	floor	flat bottom of a pocket or step	da	bund	HEIDENHAIN-TNC640-CYC-DA p. 111	medium	Q4; pass 4 2026-12-19; pocket floor; in: SLETTILLAEG FOR BUND (capitals); normal spelling p. 111
+26	clearance	safe height or gap for rapid moves above the work and clamps	da	sikkerhedsafstand	HEIDENHAIN-TNC640-CYC-DA p. 84	medium	Q357; pass 4 2026-12-19; set-up clearance (gap); Q6 in capitals SIKKERHEDS-AFSTAND; clearance height is sikker højde
+29	block	one line of an NC program; also a jaw block, title block or solid block	da	blok	HEIDENHAIN-TNC640-ISO-DA p. 195	medium	§ 6.5; pass 4 2026-12-19; NC block; in: NC-blok
+32	table	machine table the work is mounted on (also a data table or plasma table)	da	tabel	HEIDENHAIN-TNC640-ISO-DA p. 115	low	contents entry 78; pass 4 2026-12-19; data-table sense only; no machine-table anchor; differs from bordplade (IATE 1627668)
+34	condition	EDM: stored set of generator settings for a cut (also: a rule condition)	da	betingelse	HEIDENHAIN-TNC640-ISO-DA p. 275	low	contents entry 286; pass 4 2026-12-19; rule-condition sense only, not EDM generator setting; in: Springbetingelse
+38	turning	lathe work, where the part spins and a fixed tool cuts it	da	drejebearbejdning	HEIDENHAIN-TNC640-ISO-DA p. 499	medium	§ 14; pass 4 2026-12-19; lathe work; differs from drejning (IATE 1212011); conflict: drejning (IATE 1212011)
+47	taper	conical shape or spindle/holder cone; in wire EDM, the tilt of the wire	da	konus	HEIDENHAIN-TNC640-CYC-DA p. 661	medium	Q464; pass 4 2026-12-19; conical taper; also in: Konusvinkel; differs from konicitet (IATE 1629251); conflict: konicitet (IATE 1629251)
+48	rapid	fastest non-cutting move (G0)	da	ilgang	HEIDENHAIN-TNC640-ISO-DA p. 158	high	contents entry 129; pass 4 2026-12-19; rapid traverse G00; same as SIEMENS-840D-MILL-DA-2015 (other maker); agrees with SIEMENS-840D-MILL-DA-2015 p. 460 (medium)
+60	chip	piece of material removed by the cutting edge	da	spån	HEIDENHAIN-TNC640-CYC-DA p. 101	high	contents entry 72; pass 4 2026-12-19; in: spånbrud; same as IATE 1629490; agrees with IATE 1629490 (medium)
+61	blank	pre-cut piece of stock ready for machining	da	råemne	HEIDENHAIN-TNC640-ISO-DA p. 52	high	contents entry 31; pass 4 2026-12-19; workpiece blank; same as IATE 1629529; agrees with IATE 1629529 (medium)
+68	datum	reference feature or point that dimensions are measured from	da	nulpunkt	HEIDENHAIN-TNC640-CYC-DA p. 235	low	§ 7.2; pass 4 2026-12-19; workpiece zero point of the control, other than a drawing datum feature; heading in capitals; differs from referencelinje
+73	allowance	material left on a surface for a later operation	da	overmål	HEIDENHAIN-TNC640-CYC-DA p. 679	medium	Q566; pass 4 2026-12-19; finishing allowance; in: Sletovermål; Q3/Q4 use SLETTILLAEG (tillæg)
+78	pierce	burning the first hole through sheet before a plasma/laser cut starts	da	hulslåning	HYPERTHERM-PMX-DA p. 100	medium	contents entry 110; pass 4 2026-12-19; plasma pierce
+83	part	one finished piece, modelled or machined	da	del	HEIDENHAIN-TNC640-ISO-DA p. 50	low	§ 2.3; pass 4 2026-12-19; finished piece; differs from maskindel (IATE 1628630); Q223 uses emne; pass-4 review: near sense; variant: maskindel
+93	profile	outline of a part or the operation that cuts along that outline	da	profil	HEIDENHAIN-TNC640-CYC-DA p. 713	medium	Q1000; pass 4 2026-12-19; outline sense (dressing profile); in: profilprogram; same as Profil (SolidCraft)
+94	cut	one cutting action or the material removed by it	da	snit	HEIDENHAIN-TNC640-CYC-DA p. 658	high	Q476; pass 4 2026-12-19; one cutting pass; Q240 in capitals ANTAL SNIT; same as IATE 1629481; agrees with IATE 1629481 (medium)
+98	plane	flat infinite reference surface	da	plan	HEIDENHAIN-TNC640-ISO-DA p. 178	medium	contents entry 151; pass 4 2026-12-19; working plane; in: bearbejdningsplan; same as Plan (SolidCraft); cyc 7.7 uses BEARBEJDNINGSFLADE; conflict: flade (IATE 1406027)
+100	dwell	pause of the tool at a position (G4)	da	dvæletid	HEIDENHAIN-TNC640-ISO-DA p. 391	medium	contents entry 407; pass 4 2026-12-19; dwell time; same as HEIDENHAIN-TNC7-PROG-DA; Q255 and Cycle 9 use ventetid; conflict: pause (IATE 1756191)
+105	path	the toolpath of an operation	da	bane	HEIDENHAIN-TNC640-ISO-DA p. 142	medium	contents entry 106; pass 4 2026-12-19; tool path; in: Banefunktion, Baneforlængning; iso #70 Stier is a file path
+114	material	workpiece material (steel, aluminium)	da	materiale	HEIDENHAIN-TNC640-CYC-DA p. 93	high	Q250; pass 4 2026-12-19; workpiece material; same as IATE 1629528; agrees with IATE 1629528 (medium)
+116	component	one part or subassembly placed in an assembly	da	komponent	HEIDENHAIN-TNC640-ISO-DA p. 374	high	§ 10.11; pass 4 2026-12-19; in: Maskinkomponenter; same as Komponent (SolidCraft); conflict: see the other row of this word
+116	component	one part or subassembly placed in an assembly	da	komponent	HYPERTHERM-PMX-DA p. 108	high	contents entry 116; pass 4 2026-12-19; physical parts of a product; same as Komponent (SolidCraft); conflict: maskindel (IATE 1628630)
+119	program	the NC program the machine runs	da	program	HEIDENHAIN-TNC640-ISO-DA p. 100	high	contents entry 64; pass 4 2026-12-19; NC program; in: NC-Program; same as IATE 1757054; agrees with IATE 1757054 (medium)
+125	roughing	fast bulk removal of material, leaving some for finishing	da	skrubning	HEIDENHAIN-TNC640-CYC-DA p. 477	medium	Q548; pass 4 2026-12-19; roughing; differs from skrubdrejning (IATE 1627077, rough turning only)
+129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	da	spindel	HEIDENHAIN-TNC640-CYC-DA p. 331	medium	Q576; pass 4 2026-12-19; in: Spindelomdrejningstal; differs from hovedspindel (IATE 1628672); variant: hovedspindel
+132	slot	narrow straight or curved groove as wide as (or a little wider than) the tool	da	not	HEIDENHAIN-TNC640-CYC-DA p. 396	high	Q20; pass 4 2026-12-19; slot; same as IATE 1628866; agrees with IATE 1628866 (medium)
+133	boundary	limit curve that restricts where a toolpath cuts	da	begrænsning	HEIDENHAIN-TNC640-CYC-DA p. 325	medium	Q569; pass 4 2026-12-19; OCM boundary
+135	climb	climb (down) milling direction	da	medløb	HEIDENHAIN-TNC640-CYC-DA p. 57	medium	Q351; pass 4 2026-12-19; climb milling; in: medløbsfræsning; Q351 from full text (worksheet anchor Q15 is grinding)
+138	dimension	measured size shown on a drawing	da	mål	HYPERTHERM-PMX-DA p. 109	medium	contents entry 117; pass 4 2026-12-19; sizes of a product; differs from Målsætning (SolidCraft, dimensioning)
+140	thread	helical ridge of a screw or the cut that makes it	da	gevind	HEIDENHAIN-TNC640-CYC-DA p. 661	high	Q473; pass 4 2026-12-19; screw thread; in: Gevinddybde; same as IATE 1628893; agrees with IATE 1628893 (medium)
+153	mesh	surface made of triangles (STL)	da	gitter	HEIDENHAIN-TNC640-ISO-DA p. 478	medium	§ 12.3; pass 4 2026-12-19; triangle mesh; in: 3D-Gitter
+154	entry	how the tool enters the material	da	indkørsel	HEIDENHAIN-TNC640-CYC-DA p. 108	medium	Q426; pass 4 2026-12-19; entry into the hole; in: ind-/udkørsel
+155	mill	milling machine, or to cut with a rotating cutter	da	fræsemaskine	HEIDENHAIN-TNC640-ISO-DA p. 89	medium	contents entry 54; pass 4 2026-12-19; milling machine sense; anchor from the machine block; block anchor gives skaftfræser (end mill)
+156	pattern	copies of a feature placed in a row or circle	da	mønster	HEIDENHAIN-TNC640-CYC-DA p. 262	medium	Q458; pass 4 2026-12-19; in: mønsterstørrelse; headings in capitals MOENSTER; same as Mønster (SolidCraft)
+166	radial	across the cutter axis (radial depth, stepover)	da	radial	HEIDENHAIN-TNC640-CYC-DA p. 593	medium	§ 14.18; pass 4 2026-12-19; radial direction; heading in capitals RADIAL RET
+167	limits	maximum travel of the machine axes	da	grænser	HEIDENHAIN-TNC640-CYC-DA p. 564	low	Q479; pass 4 2026-12-19; machining limits, not axis travel limits; in: Bearbejdningsgrænser
+170	job	a set of setups and operations for one part	da	job	HEIDENHAIN-TNC640-ISO-DA p. 496	low	contents entry 488; pass 4 2026-12-19; batch job list of NC programs; in: jobliste; anchors drift by one
+171	rotary	rotary axis or table that turns the work	da	drejeakse	HEIDENHAIN-TNC640-ISO-DA p. 429	medium	§ 11.4; pass 4 2026-12-19; rotary axis
+174	exit	how the tool leaves the material	da	udkørsel	HEIDENHAIN-TNC640-CYC-DA p. 112	medium	Q426; pass 4 2026-12-19; exit from the hole; in: ind-/udkørsel
+175	scale	ratio of drawing size to real size	da	skalering	HEIDENHAIN-TNC640-KT-DA p. 404	low	contents entry 388; pass 4 2026-12-19; scaling transform (factor), not drawing scale
+179	order	sequence in which cuts are made	da	rækkefølge	HEIDENHAIN-TNC640-ISO-DA p. 316	low	contents entry 315; pass 4 2026-12-19; lexical sort order, not cut sequence
+185	lead angle	forward tilt of the tool in multi-axis cutting	da	stigningsvinkel	HEIDENHAIN-TNC640-CYC-DA p. 475	low	Q545; pass 4 2026-12-19; helix lead angle of a skiving tool, not forward tilt; in: Værktøj-stigningsvinkel
+190	clamp	device that presses the work down or together	da	klemme	HYPERTHERM-PMX-DA p. 64	low	contents entry 65; pass 4 2026-12-19; work (earth) clamp for the work lead; differs from spændejern (IATE 1629174)
+192	tolerance	allowed deviation of the computed path or of a dimension	da	tolerance	HEIDENHAIN-TNC640-CYC-DA p. 397	high	Q21; pass 4 2026-12-19; path tolerance; differs from måltolerance (IATE 1628602); agrees with IATE 1624583
+195	probe	touch sensor that measures the work or tool	da	tastesystem	HEIDENHAIN-TNC640-ISO-DA p. 238	medium	contents entry 229; pass 4 2026-12-19; touch probe; in: Tastesystem-overvågning; differs from sonde (IATE 1085395); conflict: sonde (IATE 1085395)
+203	retract	moving the tool away (usually up) after a cut	da	tilbagekørsel	HEIDENHAIN-TNC640-CYC-DA p. 56	medium	Q256; pass 4 2026-12-19; retract move; written Tilbage-kørsel; Q208 TILBAGEKØRSEL
+207	collision	the tool, holder or machine hitting the part, clamps or itself	da	kollision	HEIDENHAIN-TNC640-ISO-DA p. 340	medium	§ 10.3; pass 4 2026-12-19; in: kollisionsovervågning
+229	tool number	pocket/station number of a tool in the changer or turret	da	værktøjsnummer	HEIDENHAIN-TNC640-CYC-DA p. 751	medium	Q330; pass 4 2026-12-19; tool number
+231	coolant	cutting fluid or air that cools and clears chips	da	kølemiddel	HEIDENHAIN-TNC640-CYC-DA p. 112	medium	Q429; pass 4 2026-12-19; coolant; differs from skærevæske (IATE 1629392); conflict: skærevæske (IATE 1629392)
+233	adaptive	roughing strategy that keeps the tool engagement constant	da	adaptiv	HEIDENHAIN-TNC640-ISO-DA p. 343	low	§ 10.4; pass 4 2026-12-19; adaptive feed control (AFC), not adaptive clearing strategy
+234	cycle	a built-in control routine such as a drilling cycle	da	cyklus	HEIDENHAIN-TNC640-CYC-DA p. 47	medium	contents entry 32; pass 4 2026-12-19; machining cycle; in: Cyklus kald
+237	tool axis	direction of the cutter centreline	da	værktøjsakse	HEIDENHAIN-TNC640-ISO-DA p. 320	medium	contents entry 320; pass 4 2026-12-19; tool axis
+238	workpiece	the part being machined	da	emne	HEIDENHAIN-TNC640-CYC-DA p. 209	high	Q223; pass 4 2026-12-19; in: FÆRDIG EMNE-DIAMETER (capitals); same as IATE 1629525; agrees with IATE 1629525 (medium)
+238	workpiece	the part being machined	da	emne	HYPERTHERM-PMX-DA p. 100	high	contents entry 110; pass 4 2026-12-19; workpiece; same as IATE 1629525; agrees with IATE 1629525 (medium)
+243	cutting data	recommended speeds and feeds for a tool and material	da	skæredata	HEIDENHAIN-TNC640-ISO-DA p. 201	medium	§ 6.8; pass 4 2026-12-19; in: Skæredataberegner; iso #187 has snitdata
+245	axial	along the cutter axis (axial depth, stepdown)	da	aksial	HEIDENHAIN-TNC640-CYC-DA p. 614	high	§ 14.23; pass 4 2026-12-19; headings in capitals write AXIAL; aksial not seen in body; same as IATE 1406013; agrees with IATE 1406013 (medium), IATE 1406013
+246	ball-nose	end mill with a hemispherical tip, for 3D surfaces	da	kuglefræser	HEIDENHAIN-TNC640-ISO-DA p. 330	medium	contents entry 334; pass 4 2026-12-19; ball-nose cutter
+247	compensation	control-side adjustment for tool radius or length	da	korrektur	HEIDENHAIN-TNC640-ISO-DA p. 136	medium	§ 4.3; pass 4 2026-12-19; tool compensation; in: Værktøjskorrektur
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	da	udboring	HEIDENHAIN-TNC640-CYC-DA p. 93	low	Q249; pass 4 2026-12-19; back-boring recess (bore) sense; differs from tapsænker and Cylindrisk forsænkning
+250	spindle speed	rotation speed of the spindle, in revolutions per minute	da	spindelomdrejningstal	HEIDENHAIN-TNC640-CYC-DA p. 331	high	Q576; pass 4 2026-12-19; same as SIEMENS-840D-TURN-DA-2015 (other maker); agrees with SIEMENS-840D-TURN-DA-2015 p. 553 (medium); variant: omdrejningstal
+251	torch	the plasma or flame cutting head	da	brænder	HYPERTHERM-PMX-DA p. 65	medium	contents entry 67; pass 4 2026-12-19; plasma torch
+272	multi-axis	machining with more than three axes moving or indexed	da	fleraksebearbejdning	HEIDENHAIN-TNC640-ISO-DA p. 398	medium	§ 11.1; pass 4 2026-12-19; multi-axis machining
+295	absolute	positions measured from the zero (G90)	da	absolut	HEIDENHAIN-TNC640-ISO-DA p. 90	medium	contents entry 56; pass 4 2026-12-19; absolute positions
+298	corner radius	small radius ground on the corner of an end mill or insert	da	hjørneradius	HEIDENHAIN-TNC640-CYC-DA p. 177	high	Q220; pass 4 2026-12-19; heading in capitals; same as IATE 1628322; agrees with IATE 1628322 (medium)
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	da	undersænkning	HEIDENHAIN-TNC640-CYC-DA p. 162	medium	Q360; pass 4 2026-12-19; countersink; differs from forsænke (IATE 1629512) and Konisk forsænkning (SolidCraft)
+315	smoothing	rounding a toolpath to reduce sharp direction changes	da	udglatning	HEIDENHAIN-TNC640-CYC-DA p. 546	medium	Q506; pass 4 2026-12-19; in: Konturudglatning
+317	tool change	swapping the tool in the spindle (M6)	da	værktøjsveksel	HEIDENHAIN-TNC640-ISO-DA p. 133	medium	contents entry 99; pass 4 2026-12-19; tool change
+323	edge	curve where two faces meet	da	kant	HEIDENHAIN-TNC640-CYC-DA p. 749	high	Q1006; pass 4 2026-12-19; edge of grinding wheel; same as Kant (SolidCraft)
+323	edge	curve where two faces meet	da	kant	HYPERTHERM-PMX-DA p. 98	high	contents entry 109; pass 4 2026-12-19; physical edge of the workpiece; same as Kant (SolidCraft)
+324	machine	the machine tool	da	maskine	HEIDENHAIN-TNC640-ISO-DA p. 49	high	§ 2.2; pass 4 2026-12-19; machine tool; agrees with IATE 1421850
+324	machine	the machine tool	da	maskine	HYPERTHERM-PMX-DA p. 73	high	contents entry 78; pass 4 2026-12-19; in: maskinbrænder; agrees with IATE 1421850
+325	hole	round hole feature, plain or threaded	da	hul	HEIDENHAIN-TNC640-ISO-DA p. 258	medium	contents entry 266; pass 4 2026-12-19; in: Hulgrupper; same as Hul (SolidCraft)
+332	kinematics	how the machine axes are arranged and move	da	kinematik	HEIDENHAIN-TNC640-ISO-DA p. 349	medium	§ 10.5; pass 4 2026-12-19; machine kinematics
+339	angle	angle between lines or faces	da	vinkel	HEIDENHAIN-TNC640-CYC-DA p. 554	medium	Q495; pass 4 2026-12-19; angle; same as Vinkel (SolidCraft)
+340	radius	half the diameter	da	radius	HEIDENHAIN-TNC640-CYC-DA p. 661	medium	Q473; pass 4 2026-12-19; radius
+341	length	longest size	da	længde	HEIDENHAIN-TNC640-ISO-DA p. 127	medium	contents entry 94; pass 4 2026-12-19; in: Værktøjslængde; same as Længde (SolidCraft)
+342	height	vertical size	da	højde	HEIDENHAIN-TNC640-CYC-DA p. 93	medium	Q252; pass 4 2026-12-19; height; same as Højde (SolidCraft)
+343	depth	how deep a cut or feature goes	da	dybde	HEIDENHAIN-TNC640-CYC-DA p. 350	medium	Q353; pass 4 2026-12-19; depth; Q201 in capitals; same as Dybde (SolidCraft)
+344	diameter	width of a circle through its centre	da	diameter	HEIDENHAIN-TNC640-CYC-DA p. 106	medium	Q335; pass 4 2026-12-19; diameter
+345	width	horizontal size across	da	bredde	HEIDENHAIN-TNC640-CYC-DA p. 191	high	Q20; pass 4 2026-12-19; anchor misspelt brede; normal spelling p. 191; same as Bredde (SolidCraft); agrees with IATE 1486582
+346	direction	cutting direction or move direction	da	retning	HEIDENHAIN-TNC640-CYC-DA p. 596	medium	Q507; pass 4 2026-12-19; in: Fræseretning (Q350); same as Retning (SolidCraft)
+347	arc	part of a circle	da	cirkelbane	HEIDENHAIN-TNC640-KT-DA p. 163	low	contents entry 131; pass 4 2026-12-19; circular-arc move (path) sense; hyp lysbue is electric arc; differs from Bue (SolidCraft)
+349	clearance height	height at which the tool moves fast between areas	da	sikker højde	HEIDENHAIN-TNC640-CYC-DA p. 61	medium	Q7; pass 4 2026-12-19; in capitals SIKKERE HOEJDE; normal spelling p. 61; Q301 has fri-højde
+368	probing	measuring the work or tool with a touch probe	da	tastning	HEIDENHAIN-TNC640-CYC-DA p. 53	medium	contents entry 43; pass 4 2026-12-19; touch-probe probing; GLOBAL DEF TASTNING; anchor has tastefunktioner
+375	thickness	wall or sheet thickness	da	tykkelse	HEIDENHAIN-TNC640-CYC-DA p. 93	high	Q250; pass 4 2026-12-19; material thickness; same as Tykkelse (SolidCraft); agrees with IATE 1486601
+377	rpm	revolutions per minute	da	omdrejningstal	HEIDENHAIN-TNC640-CYC-DA p. 137	low	Q403; pass 4 2026-12-19; rotational speed (abbrev. omdr.tal), other than the unit rpm
+378	cutting	removing material with a tool edge	da	skæring	HYPERTHERM-PMX-DA p. 56	low	contents entry 55; pass 4 2026-12-19; plasma cutting; pass-4 review: near sense
+380	linear	straight-line move (G1)	da	retlinie	HEIDENHAIN-TNC640-ISO-DA p. 175	medium	contents entry 147; pass 4 2026-12-19; G1 straight-line move; in: Retliniebevægelse; iso #136 has lineær
+381	mirror	copy reflected about a plane	da	spejling	HEIDENHAIN-TNC640-KT-DA p. 401	medium	contents entry 386; pass 4 2026-12-19; mirroring; same as Spejling (SolidCraft)
+382	ISO	International Organization for Standardization	da	ISO	HEIDENHAIN-TNC640-ISO-DA p. 66	low	contents entry 37; pass 4 2026-12-19; ISO code format sense, other than the organisation; HEIDENHAIN writes DIN/ISO
+383	plasma	plasma arc cutting of sheet metal	da	plasma	HYPERTHERM-PMX-DA p. 61	medium	§ 3; pass 4 2026-12-19; in: plasmasystemet
+384	steel	iron-carbon alloy	da	stål	HYPERTHERM-PMX-DA p. 33	high	contents entry 22; pass 4 2026-12-19; in: kulstofstål (mild steel); agrees with IATE 1146050
+387	machining	shaping by removing material with cutting tools	da	bearbejdning	HEIDENHAIN-TNC640-CYC-DA p. 760	high	contents entry 447; pass 4 2026-12-19; in: Bearbejdningscyklus; agrees with IATE 1696796
+390	gear	toothed wheel	da	tandhjul	HEIDENHAIN-TNC640-CYC-DA p. 530	medium	§ 14.4; pass 4 2026-12-19; heading in capitals TANDHJUL; other headings keep English GEAR; same as Tandhjul (SolidCraft)
+394	NC	numerical control	da	NC	HEIDENHAIN-TNC640-ISO-DA p. 77	medium	§ 3.4; pass 4 2026-12-19; numerical control; in: NC-Grundlag
+395	CNC	computer numerical control	da	CNC	HYPERTHERM-PMX-DA p. 168	medium	contents entry 163; pass 4 2026-12-19; in: CNC-interface

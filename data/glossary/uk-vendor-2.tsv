@@ -1,0 +1,13 @@
+# provenance: shop-term glossary (CamCraftLabs#593, #756), pass-4 vendor-manual rows for uk: makers' own translations of their manuals (HEIDENHAIN TNC 640, SINUMERIK 840D sl/828D, Hypertherm Powermax SYNC; ids in vendor-sources.tsv), aligned with the English edition by section number, Q parameter or contents entry; one native term and the printed page per row, no manual text copied. high = two independent sources agree, medium = one, low = a nearby sense only.
+rank	term	meaning	language	native_term	source	confidence	note
+21	control	the CNC control unit of the machine (also UI: a control widget)	uk	елемент керування	HYPERTHERM-PMX-UK p. 84	medium	contents entry 96; pass 4 2026-12-19; UI/panel control sense (controls on the power supply), other than the CNC unit
+78	pierce	burning the first hole through sheet before a plasma/laser cut starts	uk	пропалювання	HYPERTHERM-PMX-UK p. 100	medium	contents entry 110; pass 4 2026-12-19; plasma pierce; also hyp #21 p. 33
+94	cut	one cutting action or the material removed by it	uk	різання	HYPERTHERM-PMX-UK p. 76	medium	contents entry 85; pass 4 2026-12-19; plasma cut; one cutting action as a process
+138	dimension	measured size shown on a drawing	uk	розмір	HYPERTHERM-PMX-UK p. 110	medium	contents entry 117; pass 4 2026-12-19; physical dimensions; same as Розмір (SolidCraft UI)
+190	clamp	device that presses the work down or together	uk	затискач	HYPERTHERM-PMX-UK p. 64	low	contents entry 65; pass 4 2026-12-19; ground (work) clamp sense; in: Робочий затискач
+238	workpiece	the part being machined	uk	заготовка	HYPERTHERM-PMX-UK p. 100	medium	contents entry 110; pass 4 2026-12-19; workpiece being cut; in: в заготовці
+251	torch	the plasma or flame cutting head	uk	різак	HYPERTHERM-PMX-UK p. 65	medium	contents entry 67; pass 4 2026-12-19
+378	cutting	removing material with a tool edge	uk	різання	HYPERTHERM-PMX-UK p. 58	low	contents entry 55; pass 4 2026-12-19; plasma cutting process; pass-4 review: near sense
+383	plasma	plasma arc cutting of sheet metal	uk	плазмове різання	HYPERTHERM-PMX-UK p. 61	medium	§ 3; pass 4 2026-12-19; in: системи плазмового різання
+384	steel	iron-carbon alloy	uk	сталь	HYPERTHERM-PMX-UK p. 33	medium	contents entry 22; pass 4 2026-12-19; same as Сталь (SolidCraft UI)
+395	CNC	computer numerical control	uk	ЧПК	HYPERTHERM-PMX-UK p. 177	medium	contents entry 163; pass 4 2026-12-19; abbreviation; in: інтерфейсу ЧПК

@@ -1,0 +1,28 @@
+# provenance: shop-term glossary (CamCraftLabs#593, #756), pass-4 vendor-manual rows for ja: makers' own translations of their manuals (HEIDENHAIN TNC 640, SINUMERIK 840D sl/828D, Hypertherm Powermax SYNC; ids in vendor-sources.tsv), aligned with the English edition by section number, Q parameter or contents entry; one native term and the printed page per row, no manual text copied. high = two independent sources agree, medium = one, low = a nearby sense only.
+rank	term	meaning	language	native_term	source	confidence	note
+21	control	the CNC control unit of the machine (also UI: a control widget)	ja	制御装置	SIEMENS-840D-PGF-JA-2018 p. 74	medium	body text; pass 4 2026-12-19; CNC unit (tool offset memory of the control); differs from 制御器 (TW-DEJ-2002); anchors give 制御 in 制御タイプ
+34	condition	EDM: stored set of generator settings for a cut (also: a rule condition)	ja	条件	HYPERTHERM-PMX-JA p. 81	low	contents entry 91; pass 4 2026-12-19; circumstance/rule-condition sense, not EDM setting set; differs from 加工条件 (SIEMENS-SHOPTURN-JA); variant: 加工条件
+78	pierce	burning the first hole through sheet before a plasma/laser cut starts	ja	ピアシング	HYPERTHERM-PMX-JA p. 33	medium	contents entry 21; pass 4 2026-12-19; plasma pierce; differs from 穴抜き (TW-DEJ-2002, press piercing); also #110 p.101; conflict: 穴抜き (TW-DEJ-2002 p. 35)
+114	material	workpiece material (steel, aluminium)	ja	材料	HYPERTHERM-PMX-JA p. 33	high	body text; pass 4 2026-12-19; same as TW-DEJ-2002 and SolidCraft ja.json; in: 材料厚 (material thickness); anchor #14 is 原材料; agrees with TW-DEJ-2002 p. 63 (medium), SolidCraft assets/locales/ja.json@080669c39 Material (medium)
+116	component	one part or subassembly placed in an assembly	ja	コンポーネント	HYPERTHERM-PMX-JA p. 110	high	contents entry 116; pass 4 2026-12-19; same as SolidCraft ja.json; hand torch components; #6 uses 部品; agrees with SolidCraft assets/locales/ja.json@080669c39 render.pick_component (high); conflict: 構成部品 (TW-DEJ-2002 p. 19)
+151	solid	closed volume body	ja	立体	SIEMENS-840D-PGF-JA-2018 p. 378	low	§ 13.6; pass 4 2026-12-19; sense: solid angle (in: 立体角), other than a solid body; matches 'also: 立体' in existing rows
+175	scale	ratio of drawing size to real size	ja	スケーリング	SIEMENS-840D-PGF-JA-2018 p. 382	low	§ 13.7; pass 4 2026-12-19; sense: programmable scaling of geometry, not drawing scale; differs from 尺度 (SolidCraft ja.json)
+251	torch	the plasma or flame cutting head	ja	トーチ	HYPERTHERM-PMX-JA p. 111	medium	contents entry 118; pass 4 2026-12-19; plasma torch; ハンドトーチ = hand torch
+311	helical	following a helix (spiral) path	ja	ヘリカル	SIEMENS-840D-PGF-JA-2018 p. 237	medium	§ 10.7; pass 4 2026-12-19; in: ヘリカル補間 (helical interpolation)
+317	tool change	swapping the tool in the spindle (M6)	ja	工具交換	SIEMENS-840D-PGF-JA-2018 p. 63	medium	§ 5; pass 4 2026-12-19; M6 tool change; heading
+324	machine	the machine tool	ja	機械	SIEMENS-840D-PGF-JA-2018 p. 444	medium	§ 16.1.4; pass 4 2026-12-19; in: 機械軸, 機械座標系; hyp uses マシン (マシントーチ)
+339	angle	angle between lines or faces	ja	角度	SIEMENS-840D-PGF-JA-2018 p. 255	medium	§ 10.9.5; pass 4 2026-12-19; angle of a contour element
+340	radius	half the diameter	ja	半径	SIEMENS-840D-PGF-JA-2018 p. 223	medium	§ 10.6.3; pass 4 2026-12-19; circle radius (CR); tool radius in 工具径補正 uses 径
+341	length	longest size	ja	長さ	SIEMENS-840D-PGF-JA-2018 p. 74	medium	body text; pass 4 2026-12-19; tool length; anchor 6.2 has compound 工具長補正
+346	direction	cutting direction or move direction	ja	方向	SIEMENS-840D-PGF-JA-2018 p. 99	medium	§ 7.1; pass 4 2026-12-19; in: 主軸回転方向 (spindle direction of rotation)
+369	reference point	fixed machine position used to set up axes	ja	リファレンス点	SIEMENS-840D-PGF-JA-2018 p. 426	medium	§ 15.4; pass 4 2026-12-19; machine reference point (G74); also レファレンス点 p.28; 基準点 p.203 is polar origin
+378	cutting	removing material with a tool edge	ja	切削	SIEMENS-840D-PGF-JA-2018 p. 104	medium	§ 7.2; pass 4 2026-12-19; in: 工具切削速度; plasma cutting is 切断 (hyp #55)
+380	linear	straight-line move (G1)	ja	直線	SIEMENS-840D-PGF-JA-2018 p. 216	medium	§ 10.5; pass 4 2026-12-19; in: 直線補間 (G1)
+381	mirror	copy reflected about a plane	ja	ミラーリング	SIEMENS-840D-PGF-JA-2018 p. 386	medium	§ 13.8; pass 4 2026-12-19; programmable mirroring (MIRROR)
+383	plasma	plasma arc cutting of sheet metal	ja	プラズマ	HYPERTHERM-PMX-JA p. 34	medium	contents entry 24; pass 4 2026-12-19; in: プラズマ電源装置
+384	steel	iron-carbon alloy	ja	鋼	HYPERTHERM-PMX-JA p. 33	medium	contents entry 22; pass 4 2026-12-19; in: 軟鋼 (mild steel)
+385	inch	inch units (G20)	ja	インチ	SIEMENS-840D-PGF-JA-2018 p. 185	medium	§ 9.3.5; pass 4 2026-12-19; G70/G700 inch system
+390	gear	toothed wheel	ja	ギヤ	SIEMENS-840D-PGF-JA-2018 p. 280	low	§ 10.11.1.3; pass 4 2026-12-19; sense: spindle gear stage (in: ギヤ選択), other than the toothed wheel itself
+393	metric	millimetre units (G21)	ja	メトリック	SIEMENS-840D-PGF-JA-2018 p. 185	medium	§ 9.3.5; pass 4 2026-12-19; G71/G710 metric system
+394	NC	numerical control	ja	NC	SIEMENS-840D-PGF-JA-2018 p. 40	medium	§ 3.1; pass 4 2026-12-19; in: NC プログラム
+395	CNC	computer numerical control	ja	CNC	HYPERTHERM-PMX-JA p. 172	medium	contents entry 163; pass 4 2026-12-19; in: CNC インターフェイス

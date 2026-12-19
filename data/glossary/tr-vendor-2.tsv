@@ -1,0 +1,92 @@
+# provenance: shop-term glossary (CamCraftLabs#593, #756), pass-4 vendor-manual rows for tr: makers' own translations of their manuals (HEIDENHAIN TNC 640, SINUMERIK 840D sl/828D, Hypertherm Powermax SYNC; ids in vendor-sources.tsv), aligned with the English edition by section number, Q parameter or contents entry; one native term and the printed page per row, no manual text copied. high = two independent sources agree, medium = one, low = a nearby sense only.
+rank	term	meaning	language	native_term	source	confidence	note
+1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	tr	alet	HEIDENHAIN-TNC640-ISO-TR p. 125	medium	§ 4; pass 4 2026-12-19; cutting tool sense; HEIDENHAIN TR uses alet throughout (cyc Q545 also has takım)
+2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	tr	satıh frezeleme	HEIDENHAIN-TNC640-CYC-TR p. 220	medium	§ 6.9; pass 4 2026-12-19; facing op sense; heading in capitals, body spelling satıh frezeleme; differs from Yüz (solidcraft, CAD face)
+21	control	the CNC control unit of the machine (also UI: a control widget)	tr	kumanda	HEIDENHAIN-TNC640-ISO-TR p. 107	medium	contents entry 65; pass 4 2026-12-19; control unit sense (Kumandanın arama fonksiyonu); hyp kontrol = operator controls, other sense
+24	floor	flat bottom of a pocket or step	tr	derinlik	HEIDENHAIN-TNC640-CYC-TR p. 293	low	§ 9.7; pass 4 2026-12-19; floor finishing rendered as depth finishing; in: derinlik perdahlama (heading PERDAHLAMA DERINLIGI in capitals)
+26	clearance	safe height or gap for rapid moves above the work and clamps	tr	güvenlik mesafesi	HEIDENHAIN-TNC640-CYC-TR p. 57	medium	Q204; pass 4 2026-12-19; set-up clearance; fixed compound; Q6 spelt Guvenlik in ASCII, normal spelling on p. 57
+29	block	one line of an NC program; also a jaw block, title block or solid block	tr	tümce	HEIDENHAIN-TNC640-ISO-TR p. 194	medium	contents entry 172; pass 4 2026-12-19; NC block sense; in: NC tümcesi
+34	condition	EDM: stored set of generator settings for a cut (also: a rule condition)	tr	koşul	HEIDENHAIN-TNC640-ISO-TR p. 279	low	contents entry 286; pass 4 2026-12-19; rule condition sense only (jump conditions), not EDM condition
+38	turning	lathe work, where the part spins and a fixed tool cuts it	tr	tornalama	HEIDENHAIN-TNC640-CYC-TR p. 710	medium	§ 14; pass 4 2026-12-19; anchor heading reads Dönme (literal rotation); shop word tornalama seen p. 710 heading; iso:#502 has torna işlemi
+47	taper	conical shape or spindle/holder cone; in wire EDM, the tilt of the wire	tr	koni	HEIDENHAIN-TNC640-CYC-TR p. 682	medium	Q469; pass 4 2026-12-19; conical shape sense; in: koni açısı
+60	chip	piece of material removed by the cutting edge	tr	talaş	HEIDENHAIN-TNC640-CYC-TR p. 103	medium	contents entry 72; pass 4 2026-12-19; chip sense; in: talaş kaldırma, talaş kırma (Q257/Q256 render it as parça)
+61	blank	pre-cut piece of stock ready for machining	tr	ham parça	HEIDENHAIN-TNC640-CYC-TR p. 211	medium	Q222; pass 4 2026-12-19; workpiece blank; Q424 also ham malzeme
+62	air	tool moving at feed in empty space	tr	boş kesim	HEIDENHAIN-TNC640-CYC-TR p. 678	medium	Q476; pass 4 2026-12-19; air cut sense; hyp anchors are compressed air, other sense
+68	datum	reference feature or point that dimensions are measured from	tr	sıfır noktası	HEIDENHAIN-TNC640-CYC-TR p. 237	low	§ 7.2; pass 4 2026-12-19; control zero point / datum shift sense, not drawing datum; differs from referans (MEGEP-TR-TORNALAMA-CEVRIM)
+73	allowance	material left on a surface for a later operation	tr	ek ölçü	HEIDENHAIN-TNC640-CYC-TR p. 700	medium	Q566; pass 4 2026-12-19; finishing allowance; in: perdahlama ek ölçüsü
+74	finishing	final cutting to size with a light cut	tr	perdahlama	HEIDENHAIN-TNC640-CYC-TR p. 493	medium	Q549; pass 4 2026-12-19; finishing sense; differs from finiş paso (MEGEP-TR-TORNALAMA-CEVRIM); conflict: finiş paso (MEGEP-TR-TORNALAMA-CEVRIM p. 65)
+78	pierce	burning the first hole through sheet before a plasma/laser cut starts	tr	delme	HYPERTHERM-PMX-TR p. 33	medium	contents entry 21; pass 4 2026-12-19; plasma pierce sense; in: delme kapasitesi
+82	wear	small correction entered on the control for tool wear	tr	aşınma	HEIDENHAIN-TNC640-CYC-TR p. 746	medium	Q1026; pass 4 2026-12-19; wear value entered for a dressing tool
+83	part	one finished piece, modelled or machined	tr	parça	HEIDENHAIN-TNC640-CYC-TR p. 211	medium	Q223; pass 4 2026-12-19; finished piece sense; in: bitmiş parça; hyp parça numarası is catalog part, other sense
+86	view	one projection of the part on a drawing	tr	görünüm	HEIDENHAIN-TNC640-ISO-TR p. 388	low	contents entry 398; pass 4 2026-12-19; UI form view, not drawing view; same word as Görünüm (solidcraft)
+93	profile	outline of a part or the operation that cuts along that outline	tr	profil	HEIDENHAIN-TNC640-CYC-TR p. 734	medium	Q1000; pass 4 2026-12-19; outline sense (dressing profile program); same as Profil (solidcraft)
+94	cut	one cutting action or the material removed by it	tr	kesim	HEIDENHAIN-TNC640-CYC-TR p. 500	high	Q587; pass 4 2026-12-19; one cut/pass sense; in: son kesim
+94	cut	one cutting action or the material removed by it	tr	kesim	HYPERTHERM-PMX-TR p. 76	high	contents entry 85; pass 4 2026-12-19; cutting action sense; in: metal kesimi
+98	plane	flat infinite reference surface	tr	düzlem	HEIDENHAIN-TNC640-ISO-TR p. 179	medium	contents entry 151; pass 4 2026-12-19; in: çalışma düzlemi; same as Düzlem (solidcraft)
+105	path	the toolpath of an operation	tr	hat	HEIDENHAIN-TNC640-ISO-TR p. 142	low	contents entry 106; pass 4 2026-12-19; programmed path contour (hat fonksiyonları), not CAM toolpath
+113	undercut	region a tool cannot reach from straight above; also a relief groove	tr	serbest kesme	HEIDENHAIN-TNC640-CYC-TR p. 531	medium	contents entry 331; pass 4 2026-12-19; relief groove sense (turning undercut)
+114	material	workpiece material (steel, aluminium)	tr	malzeme	HEIDENHAIN-TNC640-CYC-TR p. 95	medium	Q250; pass 4 2026-12-19; material sense; same as Malzeme (solidcraft); note HEIDENHAIN TR also uses malzeme for workpiece
+119	program	the NC program the machine runs	tr	program	HEIDENHAIN-TNC640-ISO-TR p. 103	medium	contents entry 64; pass 4 2026-12-19; NC program sense
+129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	tr	mil	HEIDENHAIN-TNC640-CYC-TR p. 341	medium	Q576; pass 4 2026-12-19; spindle sense; in: mil devri
+132	slot	narrow straight or curved groove as wide as (or a little wider than) the tool	tr	yiv	HEIDENHAIN-TNC640-CYC-TR p. 411	medium	Q20; pass 4 2026-12-19; slot sense; differs from Yuva (solidcraft)
+133	boundary	limit curve that restricts where a toolpath cuts	tr	sınırlama	HEIDENHAIN-TNC640-CYC-TR p. 335	medium	Q569; pass 4 2026-12-19; boundary sense; headings also sınırlandırma
+138	dimension	measured size shown on a drawing	tr	ölçülendirme	HEIDENHAIN-TNC640-CYC-TR p. 464	low	Q592; pass 4 2026-12-19; dimensioning type (abs/incr), not drawing dimension; matches also-row Ölçülendirme (solidcraft); hyp boyut = physical size
+153	mesh	surface made of triangles (STL)	tr	ağ	HEIDENHAIN-TNC640-ISO-TR p. 484	medium	§ 12.3; pass 4 2026-12-19; STL mesh sense; in: ızgara ağı; same as Ağ (solidcraft)
+154	entry	how the tool enters the material	tr	giriş	HEIDENHAIN-TNC640-CYC-TR p. 113	medium	Q427; pass 4 2026-12-19; tool entering the material (entry/exit of hole)
+156	pattern	copies of a feature placed in a row or circle	tr	örnek	HEIDENHAIN-TNC640-CYC-TR p. 257	low	§ 8; pass 4 2026-12-19; pattern definitions; in: örnek tanımlamalar; differs from Dizi/DESEN (solidcraft); pass-4 review: near sense
+166	radial	across the cutter axis (radial depth, stepover)	tr	radyal	HEIDENHAIN-TNC640-CYC-TR p. 611	medium	§ 14.18; pass 4 2026-12-19; radial direction (turning recess); heading in capitals
+167	limits	maximum travel of the machine axes	tr	sınır	HEIDENHAIN-TNC640-CYC-TR p. 582	low	Q479; pass 4 2026-12-19; machining limits, not axis travel limits; same root as Sınırlar (solidcraft)
+171	rotary	rotary axis or table that turns the work	tr	döner	HEIDENHAIN-TNC640-ISO-TR p. 435	medium	§ 11.4; pass 4 2026-12-19; rotary axis sense; in: döner eksen
+174	exit	how the tool leaves the material	tr	çıkış	HEIDENHAIN-TNC640-CYC-TR p. 113	medium	Q427; pass 4 2026-12-19; tool leaving the material (entry/exit of hole)
+175	scale	ratio of drawing size to real size	tr	ölçekleme	HEIDENHAIN-TNC640-KT-TR p. 414	low	contents entry 388; pass 4 2026-12-19; scaling transform, not drawing scale ratio
+181	projection	method of placing views (first or third angle)	tr	projeksiyon	HEIDENHAIN-TNC640-ISO-TR p. 413	low	contents entry 423; pass 4 2026-12-19; projection angle for tilted plane, not view projection method
+185	lead angle	forward tilt of the tool in multi-axis cutting	tr	eğim açısı	HEIDENHAIN-TNC640-CYC-TR p. 491	medium	Q545; pass 4 2026-12-19; tool lead (tilt) angle; in: takım eğim açısı
+195	probe	touch sensor that measures the work or tool	tr	tarama sistemi	HEIDENHAIN-TNC640-CYC-TR p. 44	medium	contents entry 26; pass 4 2026-12-19; touch probe; fixed compound
+203	retract	moving the tool away (usually up) after a cut	tr	geri çekme	HEIDENHAIN-TNC640-CYC-TR p. 58	medium	Q256; pass 4 2026-12-19; retract sense
+207	collision	the tool, holder or machine hitting the part, clamps or itself	tr	çarpışma	HEIDENHAIN-TNC640-ISO-TR p. 344	medium	§ 10.3; pass 4 2026-12-19; collision sense; in: çarpışma denetimi
+229	tool number	pocket/station number of a tool in the changer or turret	tr	alet numarası	HEIDENHAIN-TNC640-ISO-TR p. 128	medium	contents entry 93; pass 4 2026-12-19; tool number sense
+232	overlap	how far a closed cut continues past its start	tr	bindirme	HEIDENHAIN-TNC640-CYC-TR p. 60	low	Q2; pass 4 2026-12-19; stepover overlap factor, not closed-cut overrun
+233	adaptive	roughing strategy that keeps the tool engagement constant	tr	adaptif	HEIDENHAIN-TNC640-ISO-TR p. 348	low	§ 10.4; pass 4 2026-12-19; adaptive feed control, not adaptive roughing
+234	cycle	a built-in control routine such as a drilling cycle	tr	döngü	HEIDENHAIN-TNC640-CYC-TR p. 49	medium	contents entry 32; pass 4 2026-12-19; control cycle sense
+235	milling	cutting with a rotating multi-tooth cutter	tr	frezeleme	HEIDENHAIN-TNC640-CYC-TR p. 231	medium	contents entry 131; pass 4 2026-12-19; milling sense; in: yiv frezeleme
+237	tool axis	direction of the cutter centreline	tr	alet ekseni	HEIDENHAIN-TNC640-ISO-TR p. 325	medium	contents entry 320; pass 4 2026-12-19; tool axis sense
+238	workpiece	the part being machined	tr	çalışma parçası	HYPERTHERM-PMX-TR p. 99	low	contents entry 110; pass 4 2026-12-19; workpiece sense; HEIDENHAIN TR uses malzeme (Q5) or ham parça for blank; pass-4 review: near sense
+243	cutting data	recommended speeds and feeds for a tool and material	tr	kesim verileri	HEIDENHAIN-TNC640-ISO-TR p. 203	medium	§ 6.8; pass 4 2026-12-19; cutting data sense
+245	axial	along the cutter axis (axial depth, stepdown)	tr	eksenel	HEIDENHAIN-TNC640-CYC-TR p. 513	medium	§ 14.26; pass 4 2026-12-19; axial direction; heading abbreviates EKS., full form seen in body p. 513
+246	ball-nose	end mill with a hemispherical tip, for 3D surfaces	tr	bilye frezesi	HEIDENHAIN-TNC640-ISO-TR p. 335	medium	contents entry 334; pass 4 2026-12-19; ball-nose cutter
+247	compensation	control-side adjustment for tool radius or length	tr	düzeltme	HEIDENHAIN-TNC640-ISO-TR p. 137	medium	§ 4.3; pass 4 2026-12-19; tool compensation; in: alet düzeltmesi
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	tr	girinti	HEIDENHAIN-TNC640-CYC-TR p. 95	low	Q249; pass 4 2026-12-19; recess/indent word used for counterbore depth; other than a fixed counterbore term; differs from Düz havşa (solidcraft)
+251	torch	the plasma or flame cutting head	tr	torç	HYPERTHERM-PMX-TR p. 109	medium	contents entry 118; pass 4 2026-12-19; plasma torch sense
+272	multi-axis	machining with more than three axes moving or indexed	tr	çok eksenli	HEIDENHAIN-TNC640-ISO-TR p. 404	medium	§ 11.1; pass 4 2026-12-19; multi-axis machining
+286	trochoidal	looping toolpath that keeps engagement low in slots	tr	dönüşlü frezeleme	HEIDENHAIN-TNC640-CYC-TR p. 307	medium	§ 9.11; pass 4 2026-12-19; trochoidal milling; heading abbreviates SPIR. FR, body spelling dönüşlü frezeleme on p. 307
+298	corner radius	small radius ground on the corner of an end mill or insert	tr	köşe yarıçapı	HEIDENHAIN-TNC640-CYC-TR p. 178	medium	Q220; pass 4 2026-12-19; corner radius sense
+315	smoothing	rounding a toolpath to reduce sharp direction changes	tr	düzleme	HEIDENHAIN-TNC640-CYC-TR p. 564	low	Q506; pass 4 2026-12-19; contour smoothing; in: kontur düzleme; pass-4 review: near sense
+323	edge	curve where two faces meet	tr	kenar	HEIDENHAIN-TNC640-CYC-TR p. 772	high	Q1006; pass 4 2026-12-19; edge sense (wheel edge); same as Kenar (solidcraft)
+323	edge	curve where two faces meet	tr	kenar	HYPERTHERM-PMX-TR p. 97	high	contents entry 109; pass 4 2026-12-19; workpiece edge; same as Kenar (solidcraft)
+324	machine	the machine tool	tr	makine	HEIDENHAIN-TNC640-ISO-TR p. 51	high	§ 2.2; pass 4 2026-12-19; machine tool sense
+324	machine	the machine tool	tr	makine	HYPERTHERM-PMX-TR p. 73	high	contents entry 78; pass 4 2026-12-19; machine (mechanized) torch; in: makine torcu
+325	hole	round hole feature, plain or threaded	tr	delik	HEIDENHAIN-TNC640-ISO-TR p. 262	medium	contents entry 266; pass 4 2026-12-19; hole sense; same as DELİK/Delik (solidcraft)
+332	kinematics	how the machine axes are arranged and move	tr	kinematik	HEIDENHAIN-TNC640-ISO-TR p. 354	medium	§ 10.5; pass 4 2026-12-19; machine kinematics
+339	angle	angle between lines or faces	tr	açı	HEIDENHAIN-TNC640-CYC-TR p. 261	medium	Q245; pass 4 2026-12-19; angle sense; same as Açı (solidcraft)
+340	radius	half the diameter	tr	yarıçap	HEIDENHAIN-TNC640-CYC-TR p. 178	medium	Q220; pass 4 2026-12-19; radius sense; same as Yarıçap (solidcraft)
+341	length	longest size	tr	uzunluk	HEIDENHAIN-TNC640-CYC-TR p. 178	medium	Q218; pass 4 2026-12-19; length sense; same as Uzunluk (solidcraft)
+342	height	vertical size	tr	yükseklik	HEIDENHAIN-TNC640-CYC-TR p. 60	medium	Q7; pass 4 2026-12-19; height sense; same as Yükseklik (solidcraft)
+343	depth	how deep a cut or feature goes	tr	derinlik	HEIDENHAIN-TNC640-CYC-TR p. 79	medium	Q201; pass 4 2026-12-19; depth sense; same as Derinlik (solidcraft)
+344	diameter	width of a circle through its centre	tr	çap	HEIDENHAIN-TNC640-CYC-TR p. 108	medium	Q335; pass 4 2026-12-19; diameter sense; same as Çap (solidcraft)
+345	width	horizontal size across	tr	genişlik	HEIDENHAIN-TNC640-CYC-TR p. 411	medium	Q20; pass 4 2026-12-19; width sense; same as Genişlik (solidcraft)
+346	direction	cutting direction or move direction	tr	yön	HEIDENHAIN-TNC640-CYC-TR p. 615	medium	Q507; pass 4 2026-12-19; move direction; same as Yön (solidcraft)
+349	clearance height	height at which the tool moves fast between areas	tr	güvenli yükseklik	HEIDENHAIN-TNC640-CYC-TR p. 60	medium	Q7; pass 4 2026-12-19; clearance height sense
+365	outside diameter	outer diameter of a turned part	tr	uç daire çapı	HEIDENHAIN-TNC640-CYC-TR p. 486	low	Q542; pass 4 2026-12-19; gear tip circle diameter, not turned outside diameter; differs from Dış çap (solidcraft)
+368	probing	measuring the work or tool with a touch probe	tr	tarama	HEIDENHAIN-TNC640-CYC-TR p. 61	medium	contents entry 43; pass 4 2026-12-19; probing sense; in: tarama işlevleri
+375	thickness	wall or sheet thickness	tr	kalınlık	HEIDENHAIN-TNC640-CYC-TR p. 95	medium	Q250; pass 4 2026-12-19; thickness sense; same as Kalınlık (solidcraft)
+377	rpm	revolutions per minute	tr	devir sayısı	HEIDENHAIN-TNC640-CYC-TR p. 140	medium	Q403; pass 4 2026-12-19; speed in revolutions; in: devir sayısı değişimi
+378	cutting	removing material with a tool edge	tr	kesme	HEIDENHAIN-TNC640-CYC-TR p. 511	medium	§ 13.16; pass 4 2026-12-19; cutting sense; in: diş kesme (heading in capitals); hyp kesme is plasma cutting
+380	linear	straight-line move (G1)	tr	lineer	HEIDENHAIN-TNC640-ISO-TR p. 167	medium	contents entry 136; pass 4 2026-12-19; linear motion; other anchors use doğru hareketi (straight move)
+381	mirror	copy reflected about a plane	tr	yansıtma	HEIDENHAIN-TNC640-KT-TR p. 410	medium	contents entry 386; pass 4 2026-12-19; mirroring transform; differs from Aynala (solidcraft)
+382	ISO	International Organization for Standardization	tr	ISO	HEIDENHAIN-TNC640-ISO-TR p. 66	low	contents entry 37; pass 4 2026-12-19; ISO programming format (DIN/ISO), other than the organisation
+383	plasma	plasma arc cutting of sheet metal	tr	plazma	HYPERTHERM-PMX-TR p. 34	medium	contents entry 24; pass 4 2026-12-19; plasma sense
+384	steel	iron-carbon alloy	tr	siyah sac	HYPERTHERM-PMX-TR p. 33	low	contents entry 22; pass 4 2026-12-19; mild steel sheet only; differs from Çelik (solidcraft)
+387	machining	shaping by removing material with cutting tools	tr	işleme	HEIDENHAIN-TNC640-CYC-TR p. 226	medium	Q389; pass 4 2026-12-19; machining sense; in: işleme stratejisi
+390	gear	toothed wheel	tr	dişli	HEIDENHAIN-TNC640-CYC-TR p. 484	medium	contents entry 305; pass 4 2026-12-19; gear sense; same as DİŞLİ/Dişli (solidcraft)
+394	NC	numerical control	tr	NC	HEIDENHAIN-TNC640-ISO-TR p. 77	medium	§ 3.4; pass 4 2026-12-19; numerical control abbreviation kept
+395	CNC	computer numerical control	tr	CNC	HYPERTHERM-PMX-TR p. 165	medium	contents entry 163; pass 4 2026-12-19; CNC abbreviation kept
