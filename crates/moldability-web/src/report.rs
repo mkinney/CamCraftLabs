@@ -26,6 +26,8 @@ pub struct Options {
     pub pull: Option<String>,
     /// Height of the parting plane along the pull in mm; none: the lowest point of the part.
     pub parting: Option<f64>,
+    /// Cosmetic (show) face ids, as F0,F7; empty means none.
+    pub cosmetic_faces: Option<String>,
     /// Depth of a texture on every face, in mm.
     pub texture_depth: Option<f64>,
     /// The ways side actions leave the part, as `mold check --side-action` takes them: `+y`,
@@ -54,6 +56,10 @@ pub fn settings(options: &str) -> Result<(Settings, f64), String> {
             return Err("parting plane: give a number of mm".into());
         }
         s.parting = Some(p);
+    }
+    if let Some(faces) = o.cosmetic_faces.filter(|f| !f.trim().is_empty()) {
+        s.cosmetic_faces =
+            mold::settings::parse_faces(&faces).map_err(|e| format!("cosmetic_faces: {e}"))?;
     }
     if let Some(d) = o.texture_depth {
         if !(d.is_finite() && d > 0.0 && d <= 5.0) {

@@ -1,13 +1,13 @@
 //! The settings of a check: the fields of the `check` dialog, the same as the options of
 //! `mold check` (docs/mold.md): process, material, pull direction, parting plane and its
-//! shut-off faces, texture, side actions and flow leaders; and the machine that **Make mold**
-//! sizes an injection mold for (`mold make
-//! --machine`, CamCraftLabs#576) and its gate type (`mold make --gate`, CamCraftLabs#577).
+//! shut-off faces, texture, cosmetic faces, side actions and flow leaders; and the machine and
+//! gate type that **Make mold** sizes an injection mold for (`mold make --machine`/`--gate`,
+//! CamCraftLabs#576, #577).
 //! The defaults are the CLI's (`mold::Settings::default()`: injection, PP, pull +Z, the parting
-//! plane at the lowest point of the part, no texture, no side action), so the plugin checks as
-//! the CLI does.
+//! plane at the lowest point, no texture, no side action), so the plugin checks as the CLI does.
 //! Provenance: our own form; the defaults and checks are the CLI's (mold::settings).
 
+pub use crate::choices::{machines, materials};
 use crate::{hinge, pick};
 use machinability::geom::V;
 use mold::Settings;
@@ -17,10 +17,10 @@ use serde_json::{Map, Value, json};
 pub const PANEL: &str = "moldability";
 
 /// The dialog fields, in the order SolidCraft draws them (it draws optional fields in the order
-/// of their keys, and this crate's JSON keeps keys sorted): flow_leaders, gate, gate_at,
-/// hardness, hinge, hinge_faces, machine, material, parting, process, pull, pull_pick, pull_xyz,
-/// shutoff_faces, side_actions, snap_arms, texture_depth, texture_faces, threads.
-pub const FIELDS: [&str; 19] = [
+/// of their keys, and this crate's JSON keeps keys sorted): cosmetic_faces, flow_leaders, gate,
+/// gate_at, hardness, hinge, hinge_faces, machine, material, parting, process, pull, pull_pick,
+/// pull_xyz, shutoff_faces, side_actions, snap_arms, texture_depth, texture_faces, threads.
+pub const FIELDS: [&str; 20] = [
     "process",
     "material",
     "machine",
@@ -39,6 +39,7 @@ pub const FIELDS: [&str; 19] = [
     "flow_leaders",
     "texture_depth",
     "texture_faces",
+    "cosmetic_faces",
     "threads",
 ];
 /// The `parting` value that means "the lowest point of the part along the pull" (the CLI's
@@ -151,6 +152,13 @@ pub fn settings(params: &Value) -> Result<Settings, String> {
         s.texture_depth = Some(depth);
         s.texture_faces = ids;
     }
+    if let Some(v) = params.get("cosmetic_faces").filter(|v| !v.is_null()) {
+        let faces = v.as_str().ok_or("cosmetic_faces: give face ids as F3,F7")?;
+        if !faces.trim().is_empty() {
+            s.cosmetic_faces =
+                mold::settings::parse_faces(faces).map_err(|e| format!("cosmetic_faces: {e}"))?;
+        }
+    }
     if let Some(t) = text(params, "side_actions") {
         s.side_actions = mold::settings::parse_side_actions(t)?;
     }
@@ -192,8 +200,7 @@ pub fn machine(params: &Value) -> Option<&str> {
     text(params, "machine")
 }
 
-/// The gate type of the values, for **Make mold** (`mold make --gate`, CamCraftLabs#577); none:
-/// the edge gate.
+/// The gate type for **Make mold** (`mold make --gate`, CamCraftLabs#577); none: the edge gate.
 pub fn gate(params: &Value) -> Option<&str> {
     text(params, "gate")
 }
@@ -206,57 +213,6 @@ pub const GATES: [(&str, &str); 5] = [
     ("tunnel", "Tunnel (submarine) gate"),
     ("pin", "Pin gate (three-plate mold)"),
 ];
-
-/// The injection machines of data/mold/machines.json, as `(id, title)`.
-pub fn machines() -> Result<Vec<(String, String)>, String> {
-    let table = mold::data::machines()?;
-    Ok(table
-        .rows
-        .iter()
-        .filter(|(_, r)| r.kind == "machine")
-        .map(|(id, _)| (id.clone(), name_of(&table, id)))
-        .collect())
-}
-
-/// The materials of the dialog: the plastics of injection (those of rotational molding marked),
-/// then the metals of each casting process, each once, then the rubber of the rubber process,
-/// as `(id, title)`.
-pub fn materials() -> Result<Vec<(String, String)>, String> {
-    let table = mold::data::materials()?;
-    let mut out: Vec<(String, String)> = Vec::new();
-    let roto = mold::rotational::materials()?;
-    for id in mold::material::ids(&table) {
-        let also = if roto.contains(&id) {
-            ", rotational"
-        } else {
-            ""
-        };
-        out.push((
-            id.clone(),
-            format!("{} (injection{also})", name_of(&table, &id)),
-        ));
-    }
-    for p in mold::cast::CASTING {
-        for id in mold::cast::metals(p)? {
-            if !out.iter().any(|(have, _)| *have == id) {
-                out.push((id.clone(), format!("{} (casting)", name_of(&table, &id))));
-            }
-        }
-    }
-    for id in mold::rubber::materials_of()? {
-        out.push((id.clone(), format!("{} (rubber)", name_of(&table, &id))));
-    }
-    Ok(out)
-}
-
-fn name_of(table: &mold::data::Table, id: &str) -> String {
-    table
-        .rows
-        .get(id)
-        .map(|r| r.name.clone())
-        .filter(|n| !n.is_empty())
-        .unwrap_or_else(|| id.to_string())
-}
 
 /// The `check` entry's input schema: the dialog. `additionalProperties` lets the panel's
 /// **Check again** button send its click event to the same entry.
@@ -389,6 +345,11 @@ pub fn check_schema() -> Result<Value, String> {
         "texture_faces".into(),
         json!({"type": "string", "title": "Textured faces, as F3,F7 (empty = every face)",
                "default": "", "x-solidcraft-section": "Texture"}),
+    );
+    props.insert(
+        "cosmetic_faces".into(),
+        json!({"type": "string", "title": "Cosmetic (show) faces, as F0,F7 (empty = none)",
+               "default": "", "x-solidcraft-section": "Surface finish"}),
     );
     props.insert(
         "threads".into(),

@@ -263,7 +263,7 @@
       "source_checked": true,
       "pages": ["227", "246", "213", "18"],
       "suggestions": [
-        { "fix": "Make the rib 0.4-0.6 of the wall thick, at most about 3 walls tall, with a root radius and draft.", "trade_off": "A thinner rib is less stiff; use more ribs." }
+        { "fix": "Keep rib thickness within the measured resin and surface limit, at most about 3 walls tall, with a root radius and draft.", "trade_off": "A thinner rib is less stiff; use more ribs." }
       ]
     },
     "MOLD-GUSSET": {
@@ -294,7 +294,7 @@
       "source_checked": true,
       "pages": ["430", "390-391", "19"],
       "suggestions": [
-        { "fix": "Stand the boss away from the wall, tie it with ribs or gussets, and core it to the wall thickness.", "trade_off": "More ribs in the mold." }
+        { "fix": "Stand the boss away from the wall, tie it with ribs or gussets, and core it so its wall meets the measured resin and surface limit.", "trade_off": "More ribs in the mold." }
       ]
     },
     "MOLD-HOLE-EDGE": {
