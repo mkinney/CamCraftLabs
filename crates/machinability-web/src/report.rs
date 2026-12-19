@@ -32,6 +32,8 @@ pub struct Options {
     pub tool_length: Option<f64>,
     /// The CLI's `--finish`: `standard`, an Ra in micrometres (`1.6`) or `63uin` (MACH-FINISH).
     pub finish: Option<String>,
+    /// The CLI's `--hardened`: a steel part hardened after machining (MACH-HARDEN).
+    pub hardened: Option<bool>,
 }
 
 fn size(what: &str, v: Option<[f64; 3]>) -> Result<Option<[f64; 3]>, String> {
@@ -72,6 +74,7 @@ pub fn settings(options: &str) -> Result<Settings, String> {
     if let Some(f) = o.finish {
         s.finish_ra = machinability::finish::parse(&f)?;
     }
+    s.hardened = o.hardened.unwrap_or(false);
     for t in o.threads.unwrap_or_default() {
         if !t.trim().is_empty() {
             s.threads.push(machinability::settings::parse_thread(&t)?);
