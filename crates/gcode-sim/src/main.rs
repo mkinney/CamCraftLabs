@@ -23,9 +23,9 @@ const USAGE: &str = "usage:
 [angle=<deg>]`, `units mm|inch` lines; tools not in the table come from CamCraft tool comments.
 --other-setup: a rectangle (mm) whose uncut stock another setup removes; without it, stock over
 the model that the program never cut fails the run.
-A STEP model is meshed to within a tenth of --tol; an STL model is compared as it is.
 --rebuild writes <out>/<name>.solidcraft.json, a SolidCraft command script of the cut part (flat
 floors, walls, bores and drilled holes), and checks it against the simulation.
+A STEP model is meshed to within a tenth of --tol; an STL model is compared as it is.
 --probe prints the top of the column at X,Y (mm) and the line that last cut it, on stderr.
 --tol and --res default to 0.05 mm and 0.1 mm. --units is the unit before G20/G21.
 Writes <out>/<name>.part.stl, .part.3mf, .deviation.ply, .deviation.3mf and .report.json.
