@@ -16,6 +16,7 @@ WORKFLOWS = (
     'cl-check indexed lane',
     'cl-check multiaxis lane',
     'fold-in',
+    'gcode-sim rebuild lane',
     'Hygiene scripts',
     'labs-site',
     'machinability-plugin',
