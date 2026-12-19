@@ -47,6 +47,7 @@ pub mod render;
 pub mod rules;
 pub mod settings;
 pub mod sheet;
+pub mod sheet_bend;
 pub mod sheet_corners;
 pub mod sheet_flat;
 pub mod sheet_holes;

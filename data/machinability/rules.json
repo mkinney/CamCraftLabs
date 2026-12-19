@@ -376,6 +376,19 @@
         { "fix": "Choose a material that cuts well with the coolant the machine has (for example aluminium or free-cutting brass instead of stainless steel on a dry machine).", "trade_off": "Strength, corrosion or weight of the part change." }
       ]
     },
+    "MACH-SHEET-BEND": {
+      "severity": "costly",
+      "title": "Sheet bend tighter than the material takes",
+      "why": "The outside of a bend is stretched, and more so the smaller the inside radius is against the thickness. Under the material's least radius, a multiple k of the thickness, the outside cracks. Harder and thicker sheet needs a larger radius, and a bend along the rolling grain a larger one than a bend across it.",
+      "source": "Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999): least bend radii of cold-rolled strip steel by temper and grain direction, Table 3.4.1; Bowman, Sheet Metal Work (Crowood, 2014): least bend radii of aluminium 1050A-H14, Table 10",
+      "source_checked": false,
+      "pages": ["3.62", "205 of the PDF"],
+      "suggestions": [
+        { "fix": "Open the inside radius to the least radius of the material or more.", "trade_off": "The flat pattern changes, and the flanges have less flat length beside the bend." },
+        { "fix": "Use a softer temper of the same metal, which bends tighter.", "trade_off": "A softer part is weaker and dents more easily; check the bend limit of the new temper." },
+        { "fix": "Use thinner sheet, since the least radius falls with the thickness.", "trade_off": "Less stiffness and strength." }
+      ]
+    },
     "MACH-SHEET-PART": {
       "severity": "costly",
       "title": "Bent sheet-metal part",

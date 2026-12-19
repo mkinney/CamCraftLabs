@@ -114,6 +114,7 @@ fn inside_a_group_the_rated_materials_go_from_the_easiest_to_the_hardest() {
             "steel-12l14",
             "steel-a36",
             "steel-1018",
+            "steel-sheet",
             "steel-4140",
             "steel-1045",
             "tool-steel-o1",
