@@ -93,6 +93,10 @@ fn a_change_in_a_straight_move_or_with_compensation_off_is_not_this_fault() {
         "G41 D1 G1 X10\nG3 X20 Y10 I0 J10\nD2\nG1 Y20\nG40 G1 X0\n",
         // A code that the walk does not follow, in the arc mode, with a D of its own.
         "G41 D1 G1 X10\nG3 X20 Y10 I0 J10\nG12 I5 D2 K1 Q1 Z-1 F20\nG40 G1 X0\n",
+        // The X words belong to an offset write, a dwell and a return: none is an arc move.
+        "G41 D1 G1 X10\nG3 X20 Y10 I0 J10\nG10 L2 P1 X0 G42\nG40 G1 X0\n",
+        "G41 D1 G1 X10\nG3 X20 Y10 I0 J10\nG4 X1 D2\nG40 G1 X0\n",
+        "G41 D1 G1 X10\nG3 X20 Y10 I0 J10\nG28 G91 Z0 D2\nG90\nG40 G1 X0\n",
     ] {
         let hits = found(HAAS, body);
         assert!(
