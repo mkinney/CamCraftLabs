@@ -66,6 +66,9 @@ fn a_finding_of_the_part_check_takes_its_texts_and_checked_source_from_the_table
                 && (r.rules[id].source_checked != doc.contains("not yet checked")),
             "{id}: {doc}"
         );
+        // a rule of PAGES_NOT_READ is always said to the user as "page not yet checked"
+        let unread = rules::PAGES_NOT_READ.iter().any(|(rule, _)| *rule == id);
+        assert!(!unread || doc.contains("not yet checked"), "{id}: {doc}");
     }
 }
 
