@@ -1,11 +1,13 @@
 //! The settings of a check: the fields of the `check` dialog, the same as the options of
-//! `mold check` (docs/mold.md): process, material, pull direction, parting plane, texture,
-//! cosmetic faces, side actions and flow leaders; and the machine and gate type that **Make
-//! mold** sizes an injection mold for (`mold make --machine`/`--gate`, CamCraftLabs#576, #577).
+//! `mold check` (docs/mold.md): process, material, pull direction, parting plane and its
+//! shut-off faces, texture, cosmetic faces, side actions and flow leaders; and the machine and
+//! gate type that **Make mold** sizes an injection mold for (`mold make --machine`/`--gate`,
+//! CamCraftLabs#576, #577).
 //! The defaults are the CLI's (`mold::Settings::default()`: injection, PP, pull +Z, the parting
 //! plane at the lowest point, no texture, no side action), so the plugin checks as the CLI does.
 //! Provenance: our own form; the defaults and checks are the CLI's (mold::settings).
 
+pub use crate::choices::{machines, materials};
 use crate::{hinge, pick};
 use machinability::geom::V;
 use mold::Settings;
@@ -17,8 +19,8 @@ pub const PANEL: &str = "moldability";
 /// The dialog fields, in the order SolidCraft draws them (it draws optional fields in the order
 /// of their keys, and this crate's JSON keeps keys sorted): cosmetic_faces, flow_leaders, gate,
 /// gate_at, hardness, hinge, hinge_faces, machine, material, parting, process, pull, pull_pick,
-/// pull_xyz, side_actions, snap_arms, texture_depth, texture_faces, threads.
-pub const FIELDS: [&str; 19] = [
+/// pull_xyz, shutoff_faces, side_actions, snap_arms, texture_depth, texture_faces, threads.
+pub const FIELDS: [&str; 20] = [
     "process",
     "material",
     "machine",
@@ -30,6 +32,7 @@ pub const FIELDS: [&str; 19] = [
     "pull_pick",
     "pull_xyz",
     "parting",
+    "shutoff_faces",
     "hardness",
     "side_actions",
     "snap_arms",
@@ -159,6 +162,10 @@ pub fn settings(params: &Value) -> Result<Settings, String> {
     if let Some(t) = text(params, "side_actions") {
         s.side_actions = mold::settings::parse_side_actions(t)?;
     }
+    if let Some(t) = text(params, "shutoff_faces") {
+        s.shutoff_faces =
+            mold::settings::parse_faces(t).map_err(|e| format!("shutoff_faces: {e}"))?;
+    }
     // Hardness in Shore A (CamCraftLabs#619): 0 is "not given", as for the texture depth.
     if let Some(h) = number(params, "hardness")?
         && h != 0.0
@@ -206,57 +213,6 @@ pub const GATES: [(&str, &str); 5] = [
     ("tunnel", "Tunnel (submarine) gate"),
     ("pin", "Pin gate (three-plate mold)"),
 ];
-
-/// The injection machines of data/mold/machines.json, as `(id, title)`.
-pub fn machines() -> Result<Vec<(String, String)>, String> {
-    let table = mold::data::machines()?;
-    Ok(table
-        .rows
-        .iter()
-        .filter(|(_, r)| r.kind == "machine")
-        .map(|(id, _)| (id.clone(), name_of(&table, id)))
-        .collect())
-}
-
-/// The materials of the dialog: the plastics of injection (those of rotational molding marked),
-/// then the metals of each casting process, each once, then the rubber of the rubber process,
-/// as `(id, title)`.
-pub fn materials() -> Result<Vec<(String, String)>, String> {
-    let table = mold::data::materials()?;
-    let mut out: Vec<(String, String)> = Vec::new();
-    let roto = mold::rotational::materials()?;
-    for id in mold::material::ids(&table) {
-        let also = if roto.contains(&id) {
-            ", rotational"
-        } else {
-            ""
-        };
-        out.push((
-            id.clone(),
-            format!("{} (injection{also})", name_of(&table, &id)),
-        ));
-    }
-    for p in mold::cast::CASTING {
-        for id in mold::cast::metals(p)? {
-            if !out.iter().any(|(have, _)| *have == id) {
-                out.push((id.clone(), format!("{} (casting)", name_of(&table, &id))));
-            }
-        }
-    }
-    for id in mold::rubber::materials_of()? {
-        out.push((id.clone(), format!("{} (rubber)", name_of(&table, &id))));
-    }
-    Ok(out)
-}
-
-fn name_of(table: &mold::data::Table, id: &str) -> String {
-    table
-        .rows
-        .get(id)
-        .map(|r| r.name.clone())
-        .filter(|n| !n.is_empty())
-        .unwrap_or_else(|| id.to_string())
-}
 
 /// The `check` entry's input schema: the dialog. `additionalProperties` lets the panel's
 /// **Check again** button send its click event to the same entry.
@@ -321,6 +277,11 @@ pub fn check_schema() -> Result<Value, String> {
         "parting".into(),
         json!({"type": "number", "title": "Parting plane height along the pull (-1 = lowest point of the part)",
                "default": PARTING_LOWEST, "unit": "mm", "x-solidcraft-section": "Parting plane"}),
+    );
+    props.insert(
+        "shutoff_faces".into(),
+        json!({"type": "string", "title": "Shut-off faces of a stepped parting line, as F3,F7 (empty = none)",
+               "default": "", "x-solidcraft-section": "Parting plane"}),
     );
     props.insert(
         "machine".into(),
