@@ -1,0 +1,85 @@
+# camcraft-postcheck: check a posted program against its control's facts
+
+`camcraft-postcheck` reads a posted G-code program the way its control would and reports where
+the control would refuse it, or where it depends on a state that a setting of the machine
+decides. Each finding cites the [ncfacts](../ncfacts.md) claim it rests on: document and page.
+CamCraftLabs#663; the decisions are in [663-post-checker.md](../decisions/663-post-checker.md).
+
+It is a library built to CamCraft's rules, with a command-line example and a harness that
+compares it with LinuxCNC `rs274`.
+
+## Use
+
+```sh
+cargo run -p camcraft-postcheck --example postcheck -- --control tormach-pathpilot program.nc
+cargo run -p camcraft-postcheck --example postcheck -- --control linuxcnc --limits limits.json --json program.nc
+```
+
+Controls: `tormach-pathpilot`, `linuxcnc`, `haas-ngc-mill`, `fanuc-0if-mc`. Exit code 1 when a
+program has an error finding, 2 on a usage or input error.
+
+`--limits` takes the machine limits of one job, with their source:
+
+```json
+{"units": "in", "source": "your machine manual, page", "x": [-6, 6], "y": [-3, 3], "z": [-4, 0.5],
+ "spindle_max": 10000, "feed_max": 100}
+```
+
+The travel is in the work coordinates of the job (machine travel minus the work offset). The
+numbers come from you; the checker has none of its own.
+
+Library:
+
+```rust
+let binding = camcraft_postcheck::Binding::builtin("linuxcnc")?;
+let report = camcraft_postcheck::check(&program_text, &binding, None)?;
+for f in &report.findings { println!("{}: {} ({})", f.line, f.message, f.cite); }
+```
+
+## What it checks
+
+| Category | Checks | PathPilot | LinuxCNC | Haas NGC | FANUC 0i-F |
+|---|---|---|---|---|---|
+| modal groups | two codes of one group in a block | yes | yes (groups with facts) | yes | not covered: no fact (FANUC keeps the last code) |
+| canned cycles | required Z/R/Q kept through a cycle run, Q > 0, R not below Z, an axis word, no cycle under cutter comp or in G93, axis words after G80 | yes | yes | Z required | Q present and not zero |
+| state before motion | units, plane, distance mode, work offset set before the first move | warning, all four | work offset (#5220 picks it) | units (Setting 9 picks it) | plane, distance mode (P3402 picks them) |
+| tool change | M6 with no T, M6 under comp, G43 after M6 before the first cut | G43 after M6 (warning) | T before M6, no comp | not covered | not covered |
+| spindle at cuts | G86 needs the spindle; feed move in G96 with the spindle stopped | yes | yes | not covered | not covered |
+| arcs | centre format start and end radius, radius format end point, size given, R with I/J/K, centre words of the plane | radius (warning, 24R manual), end point | radius, end point, size | end point, R with I/J/K, plane words | size given |
+| feed | a feed move with F unset or zero, F on each block in G93, a new F after G93/G94 | yes | yes | F set, G93 | F set and not zero |
+| soft limits | end points, arc extremes, hole depth and R plane against the travel; spindle and feed maximum | with `--limits` | with `--limits` | with `--limits` | with `--limits` |
+
+A category with no fact for the control is reported as "not covered" in every report, never
+checked by a guess. One own rule has no control fact and is only ever a warning: a feed move with
+the spindle stopped, once per tool, not for a tool that has probed (G38, G31).
+
+What it does not follow: macro statements, O-word branches and loops, and subprogram calls
+(reported as "not checked"; what they can change is unknown after them, and no finding rests on
+it), the position after a tool change, a change of work offset, G28, G30, G53 or a probe move
+(unknown until the next absolute move), and canned cycles in incremental mode. In G18 and G19 the
+depth and R of a canned cycle are checked on the drilling axis of the plane (Y, X) for PathPilot and
+LinuxCNC. For Haas (no fact) and FANUC (parameter 5101#0 picks the axis) they are listed as not
+checked; the travel of the axis words still is. With `--limits`, a
+program that sets no G20 or G21 is listed as not checked against the travel.
+
+Each report also says what it checked (feed moves, arcs, radius pairs compared, cycle blocks,
+tool changes), so that a clean report shows its coverage.
+
+## The bindings
+
+`crates/camcraft-postcheck/bindings/<control>.json` name, for each rule, the exact ncfacts key,
+object, document and page it cites, and the numbers it uses (the arc tolerance). The test
+`every_cited_fact_is_in_the_data` checks every citation against `data/ncfacts`, and every
+modal-group code against an `in_modal_group` fact of that group. A wrong page fails the test.
+A binding also cites what the control does between the rules: whether M6 stops the spindle, which
+cycle words stay when the cycle code changes, whether a cycle drills along the axis perpendicular
+to the active plane, and whether the X of a G4 block is a time.
+
+## rs274 cross-check
+
+`harness/postcheck-rs274/run.sh <programs-root> <list> <out-dir> <control> [<ssh-host>|-]` runs the
+checker and LinuxCNC `rs274` (in its own throwaway container, through `lane/nc-sim-rs274.sh`) on
+the same programs and prints, per program, the errors that both found, that only rs274 found,
+and that only the checker found. rs274 is GPL: it runs as a separate program only, nothing of it
+is linked or copied. The workflow `postcheck-lane.yml` runs it over CamCraft's public Tormach and
+LinuxCNC goldens; it reports and does not block.

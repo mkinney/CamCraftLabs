@@ -1,0 +1,128 @@
+## CamCraftLabs#663 - Post checker: posted G-code against cited control facts, with an rs274 cross-check
+
+Piece 2 of CamCraftLabs#662. Use and coverage: [docs/tools/postcheck.md](../tools/postcheck.md).
+
+### A new fold-in crate, beside camcraft-nclint and nc-sim
+
+**Decided.** `crates/camcraft-postcheck`: a library that walks a program with a modal state (units, plane, distance and arc-centre modes, feed mode, work offset, cutter and length compensation, tool, spindle, coolant, canned-cycle Z/R/Q/P and position) and checks it at the points where a control refuses a program or depends on a machine setting. It reuses the tokenizer of `camcraft-nclint` and the loader of `camcraft-ncfacts`, both fold-in crates already.
+
+**Why.** `camcraft-nclint` checks words of one block (required words, ranges, decimal points); it does not follow position, so it cannot check an arc's radii, a cycle's R against Z kept from an earlier block, or a G43 missing after a tool change. `nc-sim` follows state, but it is a Labs pilot that depends on Labs-only crates (`nc-lint`, `findings`) and `toml`, and leaves out exactly some of the checks asked for here (the arc radius, cycles with sticky Z/R, state before the first move, the tool-change order). A crate that needs nothing new folds into CamCraft as it is.
+
+**Dropped.** Adding the checks to `camcraft-nclint` (its rule model is one block at a time; stateful checks would change its engine and its seven rule sets). Extending `nc-sim` (it would have to drop three dependencies first, and it is a simulator with a machine model, not a post check). Loading `data/ncfacts` at run time (where CamCraft keeps the data is still an open question of [fold-in.md](../fold-in.md), question 2).
+
+**Cost to change.** Low. 13 modules, each under 400 lines; the public API is `Binding`, `Limits`, `check`, `verify` and the report types.
+
+### Checks are code, citations are data, and a test ties each citation to the data
+
+**Decided.** Each check kind is Rust code. Which kinds run for a control, with which codes, words, tolerance and severity, and which fact each one cites, is a JSON binding per control in the crate (`bindings/<control>.json`). A citation is the full ncfacts key plus object, source and page. `verify(&Binding, &FactSet)` returns every citation that does not match one fact of the control exactly, and every modal-group code that has no `in_modal_group` fact naming that group; the test `every_cited_fact_is_in_the_data` runs it on all four bindings against `data/ncfacts`.
+
+**Why.** A post check that cites a page must cite the page the fact is on, and a citation copied by hand can drift. The binding keeps the library free of the fact data at run time, and the test catches a drift in CI. Modal groups are verified code by code because the group lists are the one place where the binding holds more than a citation.
+
+**Dropped.** Deriving rules from the facts at run time (the predicates are free text, e.g. `alarm_if` "drilling-axis depth missing on new cycle or R < depth"; a parser of that text would be a guess). Rules as generic data, like nclint (state checks need code; the generic kinds would be one kind per check anyway).
+
+**Cost to change.** A new control is a new JSON file and one line in `Binding::builtin`. A new check kind is a variant of `Rule` and its code.
+
+### A missing fact means "not covered", never a guess
+
+**Decided.** A category with no rule for the control appears as "not covered" in every report. Facts are used for the control they belong to only: a LinuxCNC alarm is not cited for PathPilot, even though PathPilot is built on LinuxCNC. Where the data lacks a fact, the check does not run for that control. Gaps found while binding, for a later ncfacts change: PathPilot's group-1 facts do not list G73 and G83, and its coolant group would wrongly make M7 with M8 a conflict, so neither is bound; LinuxCNC has no group facts for motion and plane; FANUC has no block rule for modal groups (and keeps the last code of a group), no fact for the tool-change order and none for the spindle; Haas has no rule facts for the tool-change order or for the spindle at a cycle.
+
+**Why.** CamCraft's Prime Directive: a check that guesses can pass a bad program or block a good one, and neither is visible. "Not covered" is visible.
+
+**Dropped.** Borrowing LinuxCNC facts for PathPilot (the two differ in places, e.g. PathPilot's 24R manual gives a tighter arc tolerance), and general rules from RS-274/NGC alone (the brief asks for cited control facts).
+
+**Cost to change.** Adding a fact to ncfacts and a rule to the binding.
+
+### Severity
+
+**Decided.** `error` where the fact says the control raises an alarm, or where the program depends on a state that a parameter or setting picks (LinuxCNC #5220 for the work offset, Haas Setting 9 for units, FANUC P3402 for plane and distance mode). `warning` where the fact is a recommendation (PathPilot: G43 H on the M6 block), where the fact only says that defaults load at power-on (PathPilot's modal-groups note, for state before motion), and for PathPilot's arc radius: its number (0.0002 in, 0.002 mm) comes from the 24R router manual's centre-format alarm, and the mill pages in the data give no number. A finding against the user's machine limits is an error. The one own rule is a warning.
+
+**Why.** An error should mean "this program will stop or run differently on another machine", with a page that says so. A recommendation or a number from a sibling machine's manual is worth seeing but not worth blocking a program.
+
+**Dropped.** All warnings (then the checker blocks nothing) and all errors (a recommendation would block a correct program).
+
+**Cost to change.** One field per rule in the binding.
+
+### One own rule: a feed move with the spindle stopped
+
+**Decided.** Outside the facts, the checker reports a feed move with the spindle stopped, as a warning, once per tool, and not for a tool that has made a probe move (G38.x, or the skip function G31) since its change. The citation says "own rule, no control fact".
+
+**Why.** The brief asks for spindle state at cuts, and the facts cover only G86 and G96. A tool fed into stock with the spindle stopped breaks, and no control here alarms on it, so it is the case a post check should see. Probe moves are the expected exception: on the CamCraft goldens and the test parts every hit before the probe exemption was a probe.
+
+**Dropped.** Leaving it out (the brief asks for it), and an error (no fact; a drag tool or a probe is correct).
+
+**Cost to change.** Remove the call in `steps.rs`.
+
+### What a control does between the rules is cited too, or is not known
+
+**Decided.** Four behaviours change what later checks see, so the binding cites a fact for each, and `verify` checks those citations like the others.
+
+- `tool_change_stops_spindle`: LinuxCNC (p. 606; an INI option can turn it off, so the program depends on a setting) and Haas (96-8210, p. 471). After M6 the spindle counts as stopped. PathPilot and FANUC have no such fact for every tool change. There the state is "not started since the change": the own warning reports it, and G86 or G96, whose error cites a fact, is listed as not checked.
+- `cycle_words_kept`: the words that stay when a different cycle code follows. PathPilot keeps R (p. 15), Haas keeps P (p. 463), FANUC keeps all cycle data until it is changed or cancelled (B-64694EN-2, p. 39). Every other word belongs to its own cycle, so G81 and then G83 with no Z is an error where the control needs Z on a new cycle.
+- `cycle_follows_plane`: LinuxCNC (p. 962) and PathPilot (p. 16) drill along the axis perpendicular to the active plane, so the depth word is Z in G17, Y in G18 and X in G19. R, the travel points and the position after the cycle use the same axis. Haas has no such fact, and on FANUC parameter 5101#0 picks between Z and the axis of the plane (B-64697EN, p. 292). On those two the depth and R of a cycle in G18 or G19 are listed as not checked, and the position after it is unknown. The same holds on every control for a cycle in a plane that is not known. A depth or R kept from before a change of drilling axis in one cycle run is not used, and is listed.
+- `dwell_takes_x`: FANUC G04 takes its time in P or X (D74F-0210, p. 139), so that X is not a move. On the other controls an axis word beside G4 stays a move, as RS-274/NGC reads it.
+
+**Why.** Each of these passed a bad program, or failed a good one, when the walk assumed one answer for all controls.
+
+**Dropped.** Treating M6 as a spindle stop everywhere (an error on PathPilot would then rest on a guess). Reading every cycle as a Z cycle (it passed a G18 cycle with no depth and refused a correct one).
+
+**Cost to change.** One field in the binding.
+
+### State before motion: a machine move defers the check
+
+**Decided.** A move in machine coordinates (G53, G28, G30) needs the units only. Plane, distance mode and work offset stay due until the first move in work coordinates. A safe retract at the start of a program must not hide a missing G54.
+
+### What the walk does not follow
+
+**Decided.** Macro statements and the blocks inside O-word `if`, `while`, `do` and `repeat` are skipped and listed as "not checked" (a conditional `M2` inside a probing branch must not end the program for the rest of the walk). What such a line can change is *unknown* after it, which is not the same as *not set*. No finding rests on an unknown value.
+
+- Words with an expression (`G1 X#1 F100`): the codes count, the axes are unknown.
+- A line in a branch or loop: each value that it would change is unknown.
+- A call (`o<x> call`, M97, M98, G65, G66), a block that a GOTO can reach, and a statement that the checker does not know: everything is unknown. If the first move comes after one of these, the report says that its state is not known.
+- An O-word subroutine definition does not run where it stands: its body is checked from an unknown state, and the program goes on with the state from before it.
+- An assignment to a parameter of 1000 or more, or to an indirect one, can move a work offset: the position is unknown.
+
+The position is also unknown after a change of work offset (G54 to G59.3), a tool change, G92.1 to G92.3 and, for Z, G43 and G49. After G28, G30, G53, G92, G10 and a probe move the position of the axes concerned is unknown until an absolute move sets it; an arc from an unknown position is not checked and is listed. Canned cycles in incremental mode are checked for their words but not followed. An unset plane is read as XY for arcs (the facts give G17 as the power-on default for LinuxCNC and Haas), and the plane item of "state before motion" reports it where a fact makes it a setting.
+
+**Why.** A check on a position the checker does not know is a guess.
+
+**Dropped.** Evaluating expressions and calls (that is an interpreter, and the parameters are on the machine).
+
+**Cost to change.** `known.rs` holds what is forgotten, `flow.rs` how a line is read.
+
+### Soft limits come from the user, in work coordinates
+
+**Decided.** `Limits` (JSON) gives the travel of X, Y and Z in the work coordinates of one job, the spindle maximum and the feed maximum, with a `source` that every finding repeats. The checker has no machine numbers of its own. The test-part run did not use limits: no sourced travel in work coordinates exists for those jobs.
+
+A program that sets no units, or whose units are not known, has no travel or feed check; the report lists that as not checked.
+
+**Why.** Machine travel is in machine coordinates, a program is in work coordinates, and the work offset is not in the program. Only the user knows both.
+
+**Dropped.** Taking travel from a machine file (nc-sim's 770MX file) and checking the span of the program as nc-sim does (a span check cannot say which move is out).
+
+### rs274 runs as an external program, non-blocking
+
+**Decided.** `harness/postcheck-rs274/` runs the checker and LinuxCNC `rs274` (GPL) on the same programs and compares the errors by line (rs274 names the block text; the harness finds its lines). rs274 runs in a throwaway Debian container through the existing `lane/nc-sim-rs274.sh`, unchanged. The comparison is standard-library Python, like the other Labs harnesses, and stays in Labs. `postcheck-lane.yml` runs it over CamCraft's public Tormach and LinuxCNC goldens on pull requests that touch the crate or the harness, and by hand; it reports and never fails on a difference. The owner's private test parts are run locally only, never in CI.
+
+**Why.** The GPL boundary of AGENTS.md, and the same method as the nc-sim and nc-lint lanes. Non-blocking until its differences have been read: of 129 rs274 complaints in the nc-lint pilot, 127 were dialect noise (CamCraftLabs#1).
+
+**Dropped.** A third copy of the container script. A Rust comparison inside the crate (the crate would then know rs274's output format, which is harness, not library).
+
+**Cost to change.** Making the lane blocking needs a reviewed noise list, as nc-lint has.
+
+### Fold-in plan
+
+**Target.** CamCraft `crates/camcraft-postcheck`, CamCraft test tooling: a test-only consumer of the posts, like `camcraft-nclint`. It folds in after (or with) `camcraft-nclint` and `camcraft-ncfacts` ([fold-in.md](../fold-in.md)), which it depends on. The example consumer `tests/goldens.rs` checks each post's goldens with its control (Tormach, LinuxCNC, Haas, FANUC) at `../app/tests/golden/nc` and seeds one fault; it skips in Labs unless `CAMCRAFT_GOLDENS` names a goldens directory.
+
+**Dependencies.** `camcraft-nclint` and `camcraft-ncfacts` (path; fold-in crates), `serde`, `serde_json`, `thiserror` (all in CamCraft's `[workspace.dependencies]`). No new third-party dependency; the lock gains only the crate itself. `camcraft-ncfacts` is used by `verify` only; the binding test needs `data/ncfacts` and skips without it, so where CamCraft keeps the data (fold-in.md question 2) does not block the fold-in. The example, the harness and the lane stay in Labs.
+
+**Steps.** Copy the directory; add it to `members`; `version.workspace = true` if CamCraft wants one version; run the gate; copy this file to `docs/decisions/<issue>-post-checker.md` with the CamCraft heading above this one.
+
+**Draft CamCraft issue.**
+
+> **Fold in camcraft-postcheck from CamCraftLabs#663**
+>
+> A test-only crate that checks posted programs against cited facts of their control (Tormach PathPilot, LinuxCNC, Haas NGC mill, FANUC 0i-F): modal-group conflicts, canned-cycle words and peck rules, state set before the first move, tool-change order, spindle at G86/G96, arc radius and format, feed set, and soft limits from given machine limits. Each finding cites the manual and page through ncfacts. Its consumer test checks every post's goldens with its control and seeds a fault.
+>
+> Depends on the fold-in of `camcraft-nclint` and `camcraft-ncfacts`. No new third-party dependency (`serde`, `serde_json`, `thiserror`). Decisions: `docs/decisions/663-post-checker.md` (Labs). For the maintainer: whether the goldens test should be part of the quick gate, and whether a post's golden that fails it blocks the post change (proposed: yes, errors only).
+>
+> Links back to CamCraftLabs#663 and CamCraftLabs#662.

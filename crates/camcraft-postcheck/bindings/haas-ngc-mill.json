@@ -1,0 +1,61 @@
+{
+  "control": "haas-ngc-mill",
+  "tool_change_stops_spindle":
+    {"subject": "M06", "qualifier": "", "predicate": "cancels", "object": "spindle rotation and coolant including TSC", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 471},
+  "cycle_words_kept": [
+    {"words": "P",
+     "fact": {"subject": "canned-cycle", "qualifier": "", "predicate": "note", "object": "modal P dwell persists until G00, G01, G80, or Reset", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 463}}
+  ],
+  "rules": [
+    {"check": "modal-group", "group": "01", "codes": ["G00", "G01", "G02", "G03"], "severity": "error",
+     "fact": {"subject": "G-code", "qualifier": "", "predicate": "same_block", "object": "maximum one G-code per modal group per block", "source": "Haas Mill Programming Workbook", "page": 20}},
+    {"check": "modal-group", "group": "02", "codes": ["G17", "G18", "G19"], "severity": "error",
+     "fact": {"subject": "G-code", "qualifier": "", "predicate": "same_block", "object": "maximum one G-code per modal group per block", "source": "Haas Mill Programming Workbook", "page": 20}},
+    {"check": "modal-group", "group": "03", "codes": ["G90", "G91"], "severity": "error",
+     "fact": {"subject": "G-code", "qualifier": "", "predicate": "same_block", "object": "maximum one G-code per modal group per block", "source": "Haas Mill Programming Workbook", "page": 20}},
+    {"check": "modal-group", "group": "05", "codes": ["G93", "G94", "G95"], "severity": "error",
+     "fact": {"subject": "G-code", "qualifier": "", "predicate": "same_block", "object": "maximum one G-code per modal group per block", "source": "Haas Mill Programming Workbook", "page": 20}},
+    {"check": "modal-group", "group": "06", "codes": ["G20", "G21"], "severity": "error",
+     "fact": {"subject": "G-code", "qualifier": "", "predicate": "same_block", "object": "maximum one G-code per modal group per block", "source": "Haas Mill Programming Workbook", "page": 20}},
+    {"check": "modal-group", "group": "07", "codes": ["G40", "G41", "G42", "G141"], "severity": "error",
+     "fact": {"subject": "G-code", "qualifier": "", "predicate": "same_block", "object": "maximum one G-code per modal group per block", "source": "Haas Mill Programming Workbook", "page": 20}},
+    {"check": "modal-group", "group": "08", "codes": ["G43", "G44", "G49", "G143", "G234"], "severity": "error",
+     "fact": {"subject": "G-code", "qualifier": "", "predicate": "same_block", "object": "maximum one G-code per modal group per block", "source": "Haas Mill Programming Workbook", "page": 20}},
+    {"check": "modal-group", "group": "09", "codes": ["G73", "G74", "G76", "G77", "G80", "G81", "G82", "G83", "G84", "G85", "G86", "G87", "G88", "G89"], "severity": "error",
+     "fact": {"subject": "G-code", "qualifier": "", "predicate": "same_block", "object": "maximum one G-code per modal group per block", "source": "Haas Mill Programming Workbook", "page": 20}},
+    {"check": "modal-group", "group": "10", "codes": ["G98", "G99"], "severity": "error",
+     "fact": {"subject": "G-code", "qualifier": "", "predicate": "same_block", "object": "maximum one G-code per modal group per block", "source": "Haas Mill Programming Workbook", "page": 20}},
+
+    {"check": "cycle-words", "codes": ["G73"], "words": "Z", "severity": "error",
+     "fact": {"subject": "G73", "qualifier": "", "predicate": "requires_word", "object": "Z", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 403}},
+    {"check": "cycle-words", "codes": ["G81"], "words": "Z", "severity": "error",
+     "fact": {"subject": "G81", "qualifier": "", "predicate": "requires_word", "object": "Z", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 409}},
+    {"check": "cycle-words", "codes": ["G82"], "words": "Z", "severity": "error",
+     "fact": {"subject": "G82", "qualifier": "", "predicate": "requires_word", "object": "Z", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 411}},
+    {"check": "cycle-words", "codes": ["G83"], "words": "Z", "severity": "error",
+     "fact": {"subject": "G83", "qualifier": "", "predicate": "requires_word", "object": "Z", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 412}},
+    {"check": "cycle-words", "codes": ["G84"], "words": "Z", "severity": "error",
+     "fact": {"subject": "G84", "qualifier": "", "predicate": "requires_word", "object": "Z", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 415}},
+    {"check": "cycle-words", "codes": ["G85"], "words": "Z", "severity": "error",
+     "fact": {"subject": "G85", "qualifier": "", "predicate": "requires_word", "object": "Z", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 416}},
+    {"check": "cycle-words", "codes": ["G86"], "words": "Z", "severity": "error",
+     "fact": {"subject": "G86", "qualifier": "", "predicate": "requires_word", "object": "Z", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 417}},
+    {"check": "cycle-words", "codes": ["G89"], "words": "Z", "severity": "error",
+     "fact": {"subject": "G89", "qualifier": "", "predicate": "requires_word", "object": "Z", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 418}},
+
+    {"check": "set-before-motion", "item": "units", "severity": "error",
+     "fact": {"subject": "G20", "qualifier": "", "predicate": "power_on_default", "object": "yes when Setting 9 is INCH", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 508}},
+
+    {"check": "feed-set", "severity": "error",
+     "fact": {"subject": "G01", "qualifier": "", "predicate": "requires_word", "object": "F", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 238}},
+    {"check": "inverse-time-every-block", "severity": "error",
+     "fact": {"subject": "G93", "qualifier": "", "predicate": "requires_word", "object": "F", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 420}},
+
+    {"check": "arc-radius-endpoint", "severity": "error",
+     "fact": {"subject": "G02 R", "qualifier": "", "predicate": "limit", "object": "cannot program a full 360-degree circle", "source": "Haas Mill Programming Workbook", "page": 39}},
+    {"check": "arc-radius-and-centre", "severity": "error",
+     "fact": {"subject": "G02", "qualifier": "", "predicate": "conflicts_with", "object": "mixing I/J/K and R in the same block", "source": "Haas Mill Programming Workbook", "page": 41}},
+    {"check": "arc-off-plane-centre", "severity": "error",
+     "fact": {"subject": "G02", "qualifier": "", "predicate": "same_block", "object": "only plane-specific I/J/K allowed (G17 IJ, G18 IK, G19 JK)", "source": "Haas Mill Programming Workbook", "page": 41}}
+  ]
+}
