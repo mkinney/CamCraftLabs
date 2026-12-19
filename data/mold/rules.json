@@ -110,15 +110,17 @@
     "MOLD-DRAFT-SHUTOFF": {
       "severity": "costly",
       "title": "Shut-off face with too little draft",
-      "why": "Where core and cavity steel slide on each other, a steep face wears and starts to flash.",
-      "numbers": "At least 3 deg (Protolabs, Xometry 3-5 deg). No book page was found.",
+      "why": "Where a stepped parting line has core and cavity steel meet across the step (a shut-off), the steel slides on that face each time the mold closes; a face too close to the pull wears and starts to flash, and the mold needs more upkeep.",
+      "numbers": "Below 3 deg costly (Protolabs, Xometry 3-5 deg); 3 to 5 deg molds but wears, a note (the two design notes give 5 deg as the floor); design to about 7 deg (the two design notes). Which of these is costly and which a note is our own choice: the sources give no severity.",
       "processes": ["injection", "epoxy-tooling"],
-      "source": "Protolabs, Plastic Injection Molding Design Guidelines, https://www.protolabs.com/services/injection-molding/plastic-injection-molding/design-guidelines/; Xometry, On-Demand Webinar: The Path to Production, https://www.xometry.com/resources/injection-molding/on-demand-webinar-the-path-to-production-injection-molding/",
+      "source": "Protolabs, Plastic Injection Molding Design Guidelines, https://www.protolabs.com/services/injection-molding/plastic-injection-molding/design-guidelines/; Xometry, On-Demand Webinar: The Path to Production, https://www.xometry.com/resources/injection-molding/on-demand-webinar-the-path-to-production-injection-molding/; Draft angle design notes (2007, no author named), shut-off angle; Plastic Design Guidelines (Word document, 2023, no fixed pages)",
       "source_checked": true,
-      "pages": ["section Shutoffs, read 2026-12-10", "draft rules of the webinar, read 2026-12-10"],
+      "pages": ["section Shutoffs, read 2026-12-10", "draft rules of the webinar, read 2026-12-10", "PDF p. 1 (repeated on PDF p. 17)", "section Parting lines (no fixed pages)"],
       "suggestions": [
-        { "fix": "Give each shut-off face at least 3 deg.", "trade_off": "The opening it forms tapers." }
-      ]
+        { "fix": "Tilt each shut-off face to about 7 deg from the pull, at least 5 deg.", "trade_off": "The step takes more room across the pull, and the opening it forms tapers." },
+        { "fix": "Keep the features in one parting plane, so the parting line needs no step and no shut-off.", "trade_off": "The part's shape or the place of the parting line changes." }
+      ],
+      "limits": { "least_deg": 3, "wear_deg": 5, "design_deg": 7 }
     },
     "MOLD-UNDERCUT": {
       "severity": "will_fail",
