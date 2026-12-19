@@ -6,6 +6,7 @@
 use crate::chart::{GenericChart, cylinder_chart, plane_chart};
 // B-spline, rational B-spline and swept faces go through the generic chart (CamCraftLabs#258).
 use crate::mesh::{self, Chart};
+pub use crate::read_error::ReadError;
 use crate::surfaces::{surface_kind, surface_name, unread_surface};
 use machinability::brep::{Brep, Edge, Face};
 use machinability::geom::{V, add, cross, dot, len, scale, sub, unit};
@@ -22,7 +23,7 @@ pub const DEFLECTION: f64 = 0.1;
 /// The part of the deflection of [`read_within`] that one mesh step may use. Without it the worst
 /// triangle of the test parts is 1.5 times the limit off a torus (tests/fine_round.rs).
 const FINE_MARGIN: f64 = 0.6;
-/// Largest number of mesh triangles the browser analysis takes.
+/// Largest number of mesh triangles that [`read`] takes (the web pages and the plugins).
 pub const MAX_TRIANGLES: usize = 200_000;
 
 pub fn p(x: Point3) -> V {
@@ -84,16 +85,24 @@ pub fn unit_scale(text: &str) -> Result<f64, String> {
     }
 }
 
-/// Reads the STEP text. Faces that cannot be meshed are an error that names the face.
+/// Reads the STEP text. Faces that cannot be meshed are an error that names the face, and a part
+/// of more than [`MAX_TRIANGLES`] is refused.
 pub fn read(text: &str) -> Result<Brep, String> {
-    read_within(text, DEFLECTION)
+    read_capped(text, DEFLECTION, MAX_TRIANGLES).map_err(|e| e.to_string())
 }
 
 /// [`read`] with the mesh at most `deflection` mm from the curves and curved faces, for a caller
 /// that measures against the mesh (gcode-sim, CamCraftLabs#668). It is never coarser than
 /// [`DEFLECTION`]. A freeform face has at most 256 steps each way, so a very large one can be
-/// further off.
+/// further off. It takes any number of triangles: a caller with little memory uses
+/// [`read_capped`].
 pub fn read_within(text: &str, deflection: f64) -> Result<Brep, String> {
+    read_capped(text, deflection, usize::MAX).map_err(|e| e.to_string())
+}
+
+/// [`read_within`], stopped at the first face that takes the mesh over `most` triangles, so that
+/// a small file of many large faces does not use up the memory first (CamCraftLabs#760).
+pub fn read_capped(text: &str, deflection: f64, most: usize) -> Result<Brep, ReadError> {
     if !(deflection.is_finite() && deflection > 0.0) {
         return Err("the mesh deflection must be a length above 0".into());
     }
@@ -108,7 +117,8 @@ pub fn read_within(text: &str, deflection: f64) -> Result<Brep, String> {
         return Err(format!(
             "the file is larger than {} MB",
             MAX_STEP_BYTES / (1024 * 1024)
-        ));
+        )
+        .into());
     }
     let head = text.trim_start_matches('\u{feff}').trim_start();
     if !head.starts_with("ISO-10303-21") || !text.contains("DATA;") {
@@ -125,7 +135,7 @@ pub fn read_within(text: &str, deflection: f64) -> Result<Brep, String> {
     // A face on a surface kind that the reader does not take is named with its kind, before
     // the conversion fails on it with a bare lookup error.
     if let Some(e) = unread_surface(text) {
-        return Err(e);
+        return Err(e.into());
     }
     let table = Table::from_step(text).map_err(|e| format!("the STEP file cannot be read: {e}"))?;
     let mut ids: Vec<u64> = table.shell.keys().copied().collect();
@@ -146,7 +156,7 @@ pub fn read_within(text: &str, deflection: f64) -> Result<Brep, String> {
         let cs = table
             .to_compressed_shell(shell)
             .map_err(|e| format!("shell #{id} cannot be converted: {e}"))?;
-        add_shell(&mut b, &cs, k, deflection)?;
+        add_shell(&mut b, &cs, k, deflection, most)?;
     }
     finish(&mut b);
     Ok(b)
@@ -154,13 +164,27 @@ pub fn read_within(text: &str, deflection: f64) -> Result<Brep, String> {
 
 type Shell = CompressedShell<Point3, Curve3D, Surface>;
 
-fn add_shell(b: &mut Brep, cs: &Shell, k: f64, deflection: f64) -> Result<(), String> {
+fn add_shell(
+    b: &mut Brep,
+    cs: &Shell,
+    k: f64,
+    deflection: f64,
+    most: usize,
+) -> Result<(), ReadError> {
     let tol = deflection / k;
-    let polylines: Vec<Vec<V>> = cs
-        .edges
-        .iter()
-        .map(|e| edge_points(&e.curve, tol))
-        .collect();
+    // In a closed shell each step of an edge is a side of two triangles, so more than 3/2 steps
+    // for each triangle that is allowed is over the cap before a face is meshed.
+    let mut polylines: Vec<Vec<V>> = Vec::with_capacity(cs.edges.len());
+    let mut steps = 0;
+    for e in &cs.edges {
+        let line = edge_points(&e.curve, tol);
+        steps += line.len().saturating_sub(1);
+        if steps > most.saturating_mul(3) / 2 {
+            return Err(ReadError::TooLarge { most });
+        }
+        polylines.push(line);
+    }
+    let mut triangles = triangle_count(b);
     // A fine boundary for the exact area of planes and cylinders (the B-rep area, as the
     // OpenCascade reader gives it, not the area of the mesh).
     let fine: Vec<Vec<V>> = cs
@@ -184,6 +208,10 @@ fn add_shell(b: &mut Brep, cs: &Shell, k: f64, deflection: f64) -> Result<(), St
         };
         let m = mesh::mesh_face(chart.as_ref(), &loops, sign, tol)
             .map_err(|e| format!("face {id} ({}): {e}", surface_name(&f.surface)))?;
+        triangles += m.triangles.len();
+        if triangles > most {
+            return Err(ReadError::TooLarge { most });
+        }
         let vertices: Vec<V> = m.vertices.iter().map(|v| scale(*v, k)).collect();
         let mut face = Face {
             id,

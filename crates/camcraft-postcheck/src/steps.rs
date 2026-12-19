@@ -79,7 +79,7 @@ impl Ctx<'_> {
                     b.line,
                     "M6 with no T word before it or in its block".into(),
                 ),
-                Rule::ToolChangeUnderComp { .. } if comp_before || cx.state.comp => cx.emit(
+                Rule::ToolChangeUnderComp { .. } if comp_before || cx.state.comp_on() => cx.emit(
                     r,
                     "tool-change-under-comp",
                     b.line,

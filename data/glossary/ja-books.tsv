@@ -152,7 +152,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 144	core	mould half forming the inside shape	ja	中子	TW-DEJ-2002 p. 74	medium	also: コア
 145	hatch	pattern of lines filling a cut area	ja	ハッチング	TW-DEJ-2002 p. 122	high	confirms catalog
 146	optional stop	program stop active only when switched on (M1)	ja	オプショナルストップ	FANUC-B-63944JA PDF p. 923	medium	
-151	solid	closed volume body	ja	中実	TW-DEJ-2002 p. 65	medium	differs from catalog: ソリッド; also: 立体
+151	solid	closed volume body	ja	中実	TW-DEJ-2002 p. 65	medium	differs from catalog: ソリッド; also: 立体; x-check 2026-12-19: 中実 is solid-not-hollow; CAD solid is ソリッド (catalog); suggested: ソリッド
 152	contour	operation that follows a profile wall with the tool side	ja	輪郭	TW-DEJ-2002 p. 77	high	
 152	contour	operation that follows a profile wall with the tool side	ja	輪郭	SIEMENS-SHOPTURN-JA PDF p. 471	high	輪郭旋削 cycle
 154	entry	how the tool enters the material	ja	アプローチ	SIEMENS-SHOPTURN-JA PDF p. 660	medium	
@@ -254,7 +254,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 252	dovetail	angled locating form used to grip the work	ja	あり溝	TW-DEJ-2002 p. 119	high	also: ダブテール p. 124
 258	revolve	turn a sketch profile around an axis to make a solid	ja	回転	TW-DEJ-2002 p. 113	medium	confirms catalog
 259	spiral	path winding out from or into a centre	ja	螺旋	TW-DEJ-2002 p. 131	high	confirms catalog (らせん)
-260	surface speed	cutting speed at the tool edge, metres or feet per minute	ja	周速一定制御	FANUC-B-63944JA PDF p. 1565	high	constant surface speed
+260	surface speed	cutting speed at the tool edge, metres or feet per minute	ja	周速一定制御	FANUC-B-63944JA PDF p. 1565	high	constant surface speed; x-check 2026-12-19: the control mode (G96), not the speed; 切削速度 row exists; suggested: 切削速度
 260	surface speed	cutting speed at the tool edge, metres or feet per minute	ja	切削速度	FANUC-B-63944JA PDF p. 51	high	
 262	callout	note with a symbol or value pointing to a feature	ja	注記	TW-DEJ-2002 p. 21	high	confirms catalog
 263	conventional	conventional (up) milling direction	ja	アップカット	SIEMENS-SHOPTURN-JA PDF p. 448	medium	

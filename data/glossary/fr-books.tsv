@@ -111,7 +111,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 73	allowance	material left on a surface for a later operation	fr	surépaisseur	ROUTLEDGE-FTD-1994 p. 169	high	termbase empty
 73	allowance	material left on a surface for a later operation	fr	surépaisseur de matière	WFT-2-2004 p. 19	high	also: surépaisseur
 74	finishing	final cutting to size with a light cut	fr	passe de finition	HAAS-FR-MILL-2023 p. 170	medium	differs from termbase: finissage
-74	finishing	final cutting to size with a light cut	fr	finissage	ROUTLEDGE-FTD-1994 p. 2018	low	confirms termbase; dictionary gives it for glass/paper only
+74	finishing	final cutting to size with a light cut	fr	finissage	ROUTLEDGE-FTD-1994 p. 2018	low	confirms termbase; dictionary gives it for glass/paper only; x-check 2026-12-19: finissage is glass/paper/textile finishing (book note); suggested: finition
 76	chuck	rotating jawed clamp on a lathe spindle (or drill) that grips the work or tool	fr	mandrin	ROUTLEDGE-FTD-1994 p. 935	high	confirms termbase; also: mandrin de serrage
 76	chuck	rotating jawed clamp on a lathe spindle (or drill) that grips the work or tool	fr	mandrin	WFT-3-2004 p. 115	high	confirms termbase
 77	nest	arrange parts on a sheet to save material	fr	imbriquer	ROUTLEDGE-FTD-1994 p. 3538	medium	adj imbriqué (computing sense)

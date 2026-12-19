@@ -2,7 +2,7 @@
 rank	term	meaning	language	native_term	source	confidence	note
 2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	da	Flade	SolidCraft assets/locales/da.json@cd69142937 Face	app UI string	CAD sense; not shop-reviewed
 3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	da	OPSÆTNING	SolidCraft assets/locales/da.json@cd69142937 ui.heading_setup	app UI string	CAD sense; not shop-reviewed
-5	body	one solid or surface object in a design (also the body of a tool holder)	da	Emne	SolidCraft assets/locales/da.json@cd69142937 Body	app UI string	CAD sense; not shop-reviewed
+5	body	one solid or surface object in a design (also the body of a tool holder)	da	Emne	SolidCraft assets/locales/da.json@cd69142937 Body	app UI string	CAD sense; not shop-reviewed; x-check 2026-12-19: emne is the workpiece, not a CAD body; suggested: legeme
 10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	da	Forskydning	SolidCraft assets/locales/da.json@cd69142937 ui.details_offset	app UI string	CAD sense; not shop-reviewed
 15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	da	Tegning	SolidCraft assets/locales/da.json@cd69142937 ui.drawing	app UI string	CAD sense; not shop-reviewed
 17	chain	connected sequence of edges or curves picked as one path	da	Kæde	SolidCraft assets/locales/da.json@cd69142937 cmd.sketch_chain	app UI string	CAD sense; not shop-reviewed

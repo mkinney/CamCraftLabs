@@ -85,15 +85,17 @@ class Progress(unittest.TestCase):
 
 
 class Zip(unittest.TestCase):
-    def test_the_zip_holds_the_manifest_and_the_component_only(self):
+    def test_the_zip_holds_the_manifest_the_component_and_the_icon_only(self):
         with tempfile.TemporaryDirectory() as d:
             pkg = os.path.join(d, "pkg")
             os.makedirs(os.path.join(pkg, "tests"))
-            for name in ("plugin.json", "make-parametric.wasm", "tests/case.json"):
+            os.makedirs(os.path.join(pkg, "icons"))
+            for name in ("plugin.json", "make-parametric.wasm", "icons/make-parametric.svg",
+                         "tests/case.json"):
                 with open(os.path.join(pkg, name), "w", encoding="utf-8") as f:
                     f.write("{}")
             with zipfile.ZipFile(sc.make_zip(pkg, os.path.join(d, "out"))) as z:
-                self.assertEqual(sorted(z.namelist()), ["make-parametric.wasm", "plugin.json"])
+                self.assertEqual(sorted(z.namelist()), ["icons/make-parametric.svg", "make-parametric.wasm", "plugin.json"])
 
 
 if __name__ == "__main__":
