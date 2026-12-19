@@ -18,7 +18,7 @@ const USAGE: &str = "usage:
                         [--tool-min-radius MM] [--stock X,Y,Z] [--travel X,Y,Z | --machine ID]
                         [--workholding-height MM] [--tool-length MM] (Z room; default each 100 or a quarter of Z travel, the less)
                         [--min-drill MM] (smallest practical drill, default 3; 0: no small hole check)
-                        [--material ID (machinability materials)] [--thread SPEC:DEPTH[:HOLE_DEPTH]]..
+                        [--bored-hole FACE_ID[,FACE_ID]..] [--material ID (machinability materials)] [--thread SPEC:DEPTH[:HOLE_DEPTH]]..
                         [--coolant flood|mist|air|none]  the machine's coolant (default flood)
                         [--finish standard|6.3|3.2|1.6|0.8|0.4|0.2|RAum|RAuin] (required finish Ra, default
                         standard = 3.2 um / 125 uin; `machinability finishes` says what each means)
@@ -198,6 +198,9 @@ fn setting(
         }
         "--coolant" => c.given = Some(machinability::coolant::parse(&value(a)?)?),
         "--thread" => s.threads.push(parse_thread(&value(a)?)?),
+        "--bored-hole" => s
+            .bored_holes
+            .extend(numbers(&value(a)?).map_err(|_| "bored-hole: give nonnegative wall face ids")?),
         "--finish" => s.finish_ra = finish::parse(&value(a)?)?,
         "--hardened" => s.hardened = true,
         _ => return Ok(false),

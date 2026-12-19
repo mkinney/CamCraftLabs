@@ -61,6 +61,40 @@ pub fn is_inside(mesh: &Mesh, field: &Field, idx: &[usize], pull: V) -> bool {
     all > 0 && inside * 2 > all
 }
 
+/// The draft in degrees that a face along the pull needs.
+#[derive(Debug, Clone, Copy)]
+pub struct Needs {
+    pub outside: f64,
+    pub inside: f64,
+    /// Added on a textured face.
+    pub texture: f64,
+}
+
+impl Needs {
+    /// The limits of the rules, raised to the material's own least draft (CamCraftLabs#609:
+    /// glass-filled grades at least 1 deg), and the share of the texture.
+    pub fn of(rules: &Rules, s: &Settings, mat: &Material) -> Result<Needs, String> {
+        let least = least(mat);
+        let per_step = rules.limit("MOLD-DRAFT-TEXTURE", "deg_per_0_025_mm")?;
+        Ok(Needs {
+            outside: rules.limit("MOLD-DRAFT", "outside_deg")?.max(least),
+            inside: rules.limit("MOLD-DRAFT", "inside_deg")?.max(least),
+            texture: s.texture_depth.unwrap_or(0.0) / TEXTURE_STEP_MM * per_step,
+        })
+    }
+
+    /// What a face needs: a core (inside) face or a cavity one, textured or not.
+    pub fn face(&self, core: bool, textured: bool) -> f64 {
+        let base = if core { self.inside } else { self.outside };
+        base + if textured { self.texture } else { 0.0 }
+    }
+}
+
+/// The least draft of the material's row, 0 when it gives none.
+fn least(mat: &Material) -> f64 {
+    mat.draft_min.as_ref().and_then(|d| d.value).unwrap_or(0.0)
+}
+
 /// The SolidCraft step that drafts `faces` to `angle` degrees about the parting plane.
 pub fn draft_step(brep: &Brep, faces: &[usize], angle: f64, pull: V, parting: f64) -> Value {
     let points: Vec<V> = faces
@@ -99,11 +133,8 @@ pub fn check(
     parting: f64,
     mat: &Material,
 ) -> Result<(Vec<Hit>, Vec<Value>), String> {
-    // A material may need more draft on every face along the pull (CamCraftLabs#609: glass-
-    // filled grades at least 1 deg); the rule's limits are the least.
-    let least = mat.draft_min.as_ref().and_then(|d| d.value).unwrap_or(0.0);
-    let outside = rules.limit("MOLD-DRAFT", "outside_deg")?.max(least);
-    let inside = rules.limit("MOLD-DRAFT", "inside_deg")?.max(least);
+    let needs = Needs::of(rules, s, mat)?;
+    let least = least(mat);
     let raised = mat
         .draft_min
         .as_ref()
@@ -116,7 +147,6 @@ pub fn check(
         })
         .unwrap_or_default();
     let per_step = rules.limit("MOLD-DRAFT-TEXTURE", "deg_per_0_025_mm")?;
-    let texture = s.texture_depth.unwrap_or(0.0) / TEXTURE_STEP_MM * per_step;
     let mut groups: BTreeMap<(&str, bool), Group> = BTreeMap::new();
     for f in &brep.faces {
         if held_faces.contains(&f.id) {
@@ -128,8 +158,7 @@ pub fn check(
         };
         let textured = s.textured(f.id);
         let core = is_inside(mesh, field, &idx, s.pull);
-        let base = if core { inside } else { outside };
-        let need = if textured { base + texture } else { base };
+        let need = needs.face(core, textured);
         if a >= need - 1e-6 {
             continue;
         }
@@ -147,12 +176,8 @@ pub fn check(
     }
     let (mut hits, mut steps) = (Vec::new(), Vec::new());
     for ((rule, core), (faces, least, points)) in groups {
-        let base = if core { inside } else { outside };
-        let need = if rule == "MOLD-DRAFT" {
-            base
-        } else {
-            base + texture
-        };
+        let base = needs.face(core, false);
+        let need = needs.face(core, rule != "MOLD-DRAFT");
         let step = draft_step(brep, &faces, need, s.pull, parting);
         let side = if core {
             "inside (core)"

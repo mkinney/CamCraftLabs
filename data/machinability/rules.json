@@ -132,6 +132,20 @@
         { "fix": "Add material at the edge (a lug or a thicker wall).", "trade_off": "More weight and material, and a larger part." }
       ]
     },
+    "MACH-HOLE-BORE": {
+      "severity": "costly",
+      "title": "Bored hole reach and chip room",
+      "why": "A long boring bar deflects. A blind bored hole also needs room below the finished wall for chips and tool clearance. Geometry alone does not say whether a hole is bored or circular-milled.",
+      "source": "Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), boring guidelines as given in CamCraftLabs#638",
+      "source_checked": false,
+      "pages": ["4.47, 4.52-4.53"],
+      "suggestions": [
+        { "fix": "Shorten the bored length, or use stepped diameters to shorten each reach.", "trade_off": "The shape changes; check the mating part." },
+        { "fix": "Use a solid carbide boring bar for reach up to about 8 x D, or circular-mill with an end mill that reaches.", "trade_off": "Special tooling and a suitable machining strategy; this check does not verify the chosen tool." },
+        { "fix": "If bored, drill or rough at least D / 4 deeper than the full-diameter wall.", "trade_off": "More depth and less material below; circular milling does not need this allowance." },
+        { "fix": "Make it a through hole, if nothing below needs the material.", "trade_off": "The part no longer seals; allow clearance under the part for the tool to break through.", "when": "through_hole" }
+      ]
+    },
     "MACH-HOLE-DEEP": {
       "severity": "costly",
       "title": "Deep hole",
@@ -190,6 +204,18 @@
         { "fix": "Make the hole 3 mm (1/8 in) or larger.", "trade_off": "A larger pin or screw, and more room needed round the hole; check the mating part." },
         { "fix": "Keep the diameter and make the hole shallower, or counterbore it from one side so that the small drill cuts only a short length.", "trade_off": "Less length to hold a pin; a counterbore is an extra tool and shows on the part." },
         { "fix": "Keep the hole and plan for it: a spot drill first, a short carbide drill, a high spindle speed and pecks that clear the chips.", "trade_off": "Extra tools and a longer cycle, and a broken drill in the hole can scrap the part." }
+      ]
+    },
+    "MACH-CBORE": {
+      "severity": "note",
+      "title": "Counterbore does not fit a standard cap screw",
+      "why": "A counterbore for a socket head cap screw is cut with a stock counterbore tool whose pilot fits the clearance hole. The clearance hole names the screw; the counterbore should then be that screw's diameter (within 0.25 mm, our own tolerance) and at least as deep as its head, or the shop needs a special tool or an interpolated bore, and the head may not seat. A stepped bore for a bearing or a bushing is not a screw counterbore.",
+      "source": "Machinery's Handbook (31st ed., Industrial Press, 2020): drill and counterbore sizes for metric socket head cap screws; Machinery's Handbook (31st ed., Industrial Press, 2020): drill and counterbore sizes for socket head cap screws (1960 series)",
+      "source_checked": true,
+      "pages": ["1744", "1815"],
+      "suggestions": [
+        { "fix": "Make the counterbore the table diameter of the screw, and at least as deep as its head.", "trade_off": "A larger or deeper counterbore; check the wall beside it." },
+        { "fix": "If no stock tool fits, mill the counterbore with an end mill by circular interpolation.", "trade_off": "Slower than a counterbore tool, and a program for each size." }
       ]
     },
     "MACH-STOCK": {
@@ -390,6 +416,19 @@
         { "fix": "Choose a material that cuts well with the coolant the machine has (for example aluminium or free-cutting brass instead of stainless steel on a dry machine).", "trade_off": "Strength, corrosion or weight of the part change." }
       ]
     },
+    "MACH-SHEET-BEND": {
+      "severity": "costly",
+      "title": "Sheet bend tighter than the material takes",
+      "why": "The outside of a bend is stretched, and more so the smaller the inside radius is against the thickness. Under the material's least radius, a multiple k of the thickness, the outside cracks. Harder and thicker sheet needs a larger radius, and a bend along the rolling grain a larger one than a bend across it.",
+      "source": "Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999): least bend radii of cold-rolled strip steel by temper and grain direction, Table 3.4.1; Bowman, Sheet Metal Work (Crowood, 2014): least bend radii of aluminium 1050A-H14, Table 10",
+      "source_checked": false,
+      "pages": ["3.62", "205 of the PDF"],
+      "suggestions": [
+        { "fix": "Open the inside radius to the least radius of the material or more.", "trade_off": "The flat pattern changes, and the flanges have less flat length beside the bend." },
+        { "fix": "Use a softer temper of the same metal, which bends tighter.", "trade_off": "A softer part is weaker and dents more easily; check the bend limit of the new temper." },
+        { "fix": "Use thinner sheet, since the least radius falls with the thickness.", "trade_off": "Less stiffness and strength." }
+      ]
+    },
     "MACH-SHEET-PART": {
       "severity": "costly",
       "title": "Bent sheet-metal part",
@@ -451,6 +490,19 @@
         { "fix": "Use a coarse ISO metric or a UNC or UNF size, with a thread depth of about 1.5 to 2 diameters.", "trade_off": "Check that the mating screw fits." },
         { "fix": "Drill a blind hole at least 5 pitches deeper than the thread, so that a plug tap can finish it.", "trade_off": "A deeper hole." },
         { "fix": "Mill the thread with a thread mill.", "trade_off": "A thread mill and a helical program; slower for one small thread." }
+      ]
+    },
+    "MACH-THREAD-ENGAGE": {
+      "severity": "costly",
+      "title": "Thread too short to hold",
+      "why": "In a material softer than the screw, a short tapped thread strips before the screw breaks, and the shop cannot fix that. A steel screw needs about 1 x its diameter of thread in hardened steel or strong bronze, about 1.5 x in steel or cast iron, and about 1.5 x + 1.6 mm in aluminium or magnesium. Once the thread is longer than about 1.5 x, a 50 to 55 % thread from a larger tap drill is strong enough. Plastics, wood and composites are not checked.",
+      "source": "Walsh, Handbook of Machining and Metalworking Calculations (McGraw-Hill, 2002): length of thread engagement by material; Machinery's Handbook (27th ed., Industrial Press, 2004): tapping, tap drill diameter and percent of thread",
+      "source_checked": true,
+      "pages": ["9.1", "1924"],
+      "suggestions": [
+        { "fix": "Make the thread at least as long as the finding says, in a deeper hole or a thicker wall.", "trade_off": "More material under the thread, and a longer tap." },
+        { "fix": "Use a through hole with a nut, so that the nut carries the load and not the tapped thread.", "trade_off": "A nut needs room behind the part, and a hand or tool to hold it." },
+        { "fix": "Fit a thread insert (a wire coil or a solid insert) in a soft material.", "trade_off": "An insert and its own tap for each hole." }
       ]
     }
   }

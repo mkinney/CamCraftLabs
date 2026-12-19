@@ -8,8 +8,8 @@ use crate::near::{self, Envelope};
 use crate::rules::{Hit, Rules, rules};
 use crate::settings::{Settings, label, setups_text};
 use crate::{
-    angles, chamfers, coolant, corners, edges, finish, freeform, harden, hold, hole_edge,
-    hole_small, holes, material, plan, sheet, sheet_holes, small, specs, stock, summary, tapped,
+    angles, cbore, chamfers, coolant, corners, edges, finish, freeform, harden, hold, hole_edge,
+    hole_small, holes, material, plan, sheet, sheet_bend, small, specs, stock, summary, tapped,
     threads, tubes, walls, waste, workhold,
 };
 use findings::{Report, Severity};
@@ -96,6 +96,7 @@ pub struct Analysis {
 }
 
 pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String> {
+    crate::bore::validate(brep, s)?;
     let rules = rules()?;
     let mesh = Mesh::from_brep(brep);
     if mesh.tris.is_empty() {
@@ -147,12 +148,11 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     });
     hits.extend(sheet::fold_hits(&rules, brep, &folds, s));
     let sheet = sheet::detect(brep, &mesh, &acc);
-    hits.extend(sheet.as_ref().map(|sh| sheet::sheet_hit(&rules, brep, sh)));
     if let Some(sh) = &sheet {
-        hits.extend(sheet_holes::check(&rules, brep, &mesh, sh));
+        hits.extend(sheet_bend::sheet_hits(&rules, brep, &mesh, sh, &mat));
     }
     hits.extend(waste::check(&rules, brep));
-    hits.extend(holes::check(&rules, brep, &mesh, s));
+    hits.extend(holes::check(&rules, brep, &mesh, s)?);
     hits.extend(hole_small::check(&rules, brep, s, &mat));
     let size_hits = stock::check(&rules, brep, s);
     let travel_failed = size_hits.iter().any(|h| h.finding.rule_id == "MACH-TRAVEL");
@@ -192,6 +192,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     // Tap drill holes (CamCraftLabs#616): a proposal costs nothing until it is confirmed.
     let tapped = tapped::find(brep, s)?;
     hits.extend(tapped::check(&rules, &tapped, &mat)?);
+    hits.extend(cbore::check(&rules, brep, &tapped)?);
     hits.extend(finish::check(
         &rules,
         brep,

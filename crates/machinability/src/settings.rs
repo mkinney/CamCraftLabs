@@ -62,6 +62,9 @@ pub struct Settings {
     /// the designation. Such a hole is checked as that thread, with no proposal.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub hole_threads: Vec<crate::tapped::NamedThread>,
+    /// Wall face ids explicitly machined by boring, even at standard drill diameters.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub bored_holes: Vec<usize>,
     /// Height of the vise or fixture under the part, in mm (MACH-NEAR-TRAVEL, Z room). None:
     /// the default for the machine's Z travel (`z_default`).
     #[serde(default)]
@@ -224,6 +227,7 @@ impl Default for Settings {
             threads: Vec::new(),
             tapped: Vec::new(),
             hole_threads: Vec::new(),
+            bored_holes: Vec::new(),
             workholding_height: None,
             tool_length: None,
             finish_ra: default_finish(),

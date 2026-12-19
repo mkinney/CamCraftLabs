@@ -18,6 +18,7 @@ macro_rules! sketch_file {
 
 /// The sketch of each rule id of data/machinability/rules.json.
 pub const SKETCHES: &[(&str, &str)] = &[
+    sketch_file!("MACH-CBORE"),
     sketch_file!("MACH-CLAMP"),
     sketch_file!("MACH-CLOSED-FOLD"),
     sketch_file!("MACH-COOLANT"),
@@ -31,6 +32,7 @@ pub const SKETCHES: &[(&str, &str)] = &[
     sketch_file!("MACH-FREEFORM-FINISH"),
     sketch_file!("MACH-HARDEN"),
     sketch_file!("MACH-HOLD"),
+    sketch_file!("MACH-HOLE-BORE"),
     sketch_file!("MACH-HOLE-DEEP"),
     sketch_file!("MACH-HOLE-EDGE"),
     sketch_file!("MACH-HOLE-FLAT-BOTTOM"),
@@ -42,6 +44,7 @@ pub const SKETCHES: &[(&str, &str)] = &[
     sketch_file!("MACH-ODD-ANGLE"),
     sketch_file!("MACH-SETUPS"),
     sketch_file!("MACH-SHARP-CORNER"),
+    sketch_file!("MACH-SHEET-BEND"),
     sketch_file!("MACH-SHEET-HOLE"),
     sketch_file!("MACH-SHEET-PART"),
     sketch_file!("MACH-SMALL-FEATURE"),
@@ -52,6 +55,7 @@ pub const SKETCHES: &[(&str, &str)] = &[
     sketch_file!("MACH-THIN-PART"),
     sketch_file!("MACH-THIN-WALL"),
     sketch_file!("MACH-THREAD"),
+    sketch_file!("MACH-THREAD-ENGAGE"),
     sketch_file!("MACH-TRAVEL"),
     sketch_file!("MACH-UNDERCUT"),
     sketch_file!("MACH-WASTE"),

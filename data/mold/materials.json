@@ -1,10 +1,11 @@
 {
   "version": 1,
-  "note": "Materials of the mold tool (CamCraftLabs#226 section 5, data of CamCraftLabs#231): plastics for injection, metals for gravity casting, mold materials (epoxy and silicone) and casting resins. Each value gives its source id (data/mold/rules.json sources) and page; book and data-sheet pages were re-checked from the text before checked was set. A value that no source gives names its open question and is not checked. Values are in the unit the source uses. A cell that the research found nowhere and that no check needs is left out. The engineering resins (pom, pa66, pa66-gf, pa6, pa6-gf, pc, tpu; CamCraftLabs#609) take each number as that issue gives it, with the makers' molding guides and DARCOM-P 706-314 and their pages; a number from one maker's grades says so in its text; draft_min raises the draft limit of the part check, bend is a note at tight inside bends, and a wall range or strip limit that no cited page gives names its open question.",
+  "note": "Materials of the mold tool (CamCraftLabs#226 section 5, data of CamCraftLabs#231): plastics for injection, metals for gravity casting, mold materials (epoxy and silicone) and casting resins. Each value gives its source id (data/mold/rules.json sources) and page; book and data-sheet pages were re-checked from the text before checked was set. A value that no source gives names its open question and is not checked. Values are in the unit the source uses. A cell that the research found nowhere and that no check needs is left out. The engineering resins (pom, pa66, pa66-gf, pa6, pa6-gf, pc, tpu; CamCraftLabs#609) take each number as that issue gives it, with the makers' molding guides and DARCOM-P 706-314 and their pages; a number from one maker's grades says so in its text; draft_min raises the draft limit of the part check, bend is a note at tight inside bends, and a wall range or strip limit that no cited page gives names its open question. Each plastic names its family (CamCraftLabs#649): amorphous, semicrystalline or filled, the general classification of the resins and not a measured value; MOLD-WALL-VAR takes its limit from it. tpu is a block copolymer, taken as semicrystalline for the stricter limit (our own choice).",
   "rows": {
     "pp": {
       "name": "Polypropylene (PP)",
       "kind": "plastic",
+      "family": "semicrystalline",
       "values": {
         "melt": { "min": 230, "max": 275, "unit": "C", "src": "rees", "page": "217, 219", "checked": true },
         "melt_jones": { "min": 200, "max": 280, "unit": "C", "src": "jones", "page": "43", "checked": true },
@@ -26,6 +27,7 @@
     "hdpe": {
       "name": "High-density polyethylene (HDPE)",
       "kind": "plastic",
+      "family": "semicrystalline",
       "values": {
         "melt": { "min": 200, "max": 280, "unit": "C", "src": "rees", "page": "217, 219", "checked": true },
         "melt_jones": { "min": 210, "max": 270, "unit": "C", "src": "jones", "page": "43", "checked": true },
@@ -48,6 +50,7 @@
     "ldpe": {
       "name": "Low-density polyethylene (LDPE)",
       "kind": "plastic",
+      "family": "semicrystalline",
       "values": {
         "melt": { "min": 170, "max": 240, "unit": "C", "src": "rees", "page": "217, 219", "checked": true },
         "melt_jones": { "min": 180, "max": 240, "unit": "C", "src": "jones", "page": "43", "checked": true },
@@ -69,6 +72,7 @@
     "ps": {
       "name": "General-purpose polystyrene (PS, GPPS)",
       "kind": "plastic",
+      "family": "amorphous",
       "values": {
         "melt": { "min": 180, "max": 280, "unit": "C", "src": "rees", "page": "217, 219", "checked": true },
         "melt_jones": { "min": 170, "max": 280, "unit": "C", "src": "jones", "page": "43", "checked": true },
@@ -89,6 +93,7 @@
     "abs": {
       "name": "Acrylonitrile butadiene styrene (ABS)",
       "kind": "plastic",
+      "family": "amorphous",
       "values": {
         "melt": { "min": 195, "max": 240, "unit": "C", "src": "rees", "page": "217, 219", "checked": true },
         "melt_jones": { "min": 190, "max": 290, "unit": "C", "src": "jones", "page": "43", "checked": true },
@@ -109,6 +114,7 @@
     "pom": {
       "name": "Acetal (POM), Delrin grades",
       "kind": "plastic",
+      "family": "semicrystalline",
       "values": {
         "melt": { "min": 210, "max": 220, "unit": "C", "text": "215 C plus or minus 5; one maker's grades (Delrin)", "src": "dupont-delrin", "page": "24", "checked": true },
         "shrink": { "min": 1.7, "max": 2.2, "unit": "%", "text": "typical, standard grades; one maker's grades (Delrin)", "src": "dupont-delrin", "page": "31", "checked": true },
@@ -120,6 +126,7 @@
     "pa66": {
       "name": "Nylon 66 (PA66), unfilled",
       "kind": "plastic",
+      "family": "semicrystalline",
       "values": {
         "vent_cavity": { "min": 0.012, "max": 0.020, "unit": "mm", "text": "nylon; one maker's grades (Zytel)", "src": "dupont-zytel", "page": "12", "checked": true },
         "shrink": { "open": "OPEN-RESIN-SHRINK", "checked": false },
@@ -131,6 +138,7 @@
       "name": "Nylon 66, glass-filled (PA66 GF)",
       "kind": "plastic",
       "glass_filled": true,
+      "family": "filled",
       "values": {
         "melt": { "min": 285, "max": 305, "unit": "C", "text": "reinforced PA66; one maker's grades (Zytel and Minlon)", "src": "dupont-zytel", "page": "1 (Table 1.1)", "checked": true },
         "mold_temp": { "min": 70, "max": 120, "unit": "C", "text": "reinforced PA66; one maker's grades (Zytel and Minlon)", "src": "dupont-zytel", "page": "1 (Table 1.1)", "checked": true },
@@ -147,6 +155,7 @@
     "pa6": {
       "name": "Nylon 6 (PA6), unfilled",
       "kind": "plastic",
+      "family": "semicrystalline",
       "values": {
         "vent_cavity": { "min": 0.012, "max": 0.020, "unit": "mm", "text": "nylon; one maker's grades (Zytel)", "src": "dupont-zytel", "page": "12", "checked": true },
         "strip_undercut": { "max": 5, "unit": "%", "text": "unfilled PA6", "src": "bayer-pmd", "page": "34", "checked": true },
@@ -158,6 +167,7 @@
       "name": "Nylon 6, glass-filled (PA6 GF)",
       "kind": "plastic",
       "glass_filled": true,
+      "family": "filled",
       "values": {
         "vent_cavity": { "min": 0.012, "max": 0.020, "unit": "mm", "text": "nylon; one maker's grades (Zytel and Minlon)", "src": "dupont-zytel", "page": "12", "checked": true },
         "strip_undercut": { "max": 2, "unit": "%", "text": "best avoided; at most this where the wall can flex", "src": "bayer-pmd", "page": "34", "checked": true },
@@ -172,6 +182,7 @@
     "pc": {
       "name": "Polycarbonate (PC)",
       "kind": "plastic",
+      "family": "amorphous",
       "values": {
         "strip_undercut": { "max": 2, "unit": "%", "text": "PC and PC blends: best avoided; at most this where the wall can flex", "src": "bayer-pmd", "page": "34", "checked": true },
         "shrink": { "open": "OPEN-RESIN-SHRINK", "checked": false },
@@ -181,6 +192,7 @@
     "tpu": {
       "name": "Thermoplastic polyurethane (TPU)",
       "kind": "plastic",
+      "family": "semicrystalline",
       "values": {
         "strip_undercut": { "max": 5, "unit": "%", "src": "bayer-pmd", "page": "34", "checked": true },
         "shrink": { "open": "OPEN-RESIN-SHRINK", "checked": false },

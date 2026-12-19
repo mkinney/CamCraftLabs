@@ -23,7 +23,8 @@ pub struct Material {
     /// ISO workpiece group (P, M, K, N, S), or `plastic`, `wood` or `composite`.
     #[serde(rename(serialize = "iso_group"))]
     pub group: String,
-    /// Machinability in percent of AISI B1112 steel; none for plastics, wood and composites.
+    /// Machinability in percent of AISI B1112 steel; none for plastics, wood and composites, and
+    /// for a metal that no source rates by itself.
     pub rating: Option<f64>,
     pub rating_source: String,
     /// Full-width slot depth/width limit; None uses Settings::max_depth_ratio.
@@ -42,6 +43,19 @@ pub struct Material {
     /// The sources of the note, in the form of `rating_source`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub note_source: Option<String>,
+    /// How much thread a steel screw needs in it (MACH-THREAD-ENGAGE, CamCraftLabs#635); none
+    /// for plastics, wood and composites, which give no finding.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub thread_engage: Option<crate::engage::Engage>,
+    /// Sheet metals: the least inside bend radius by thickness, thinnest first (MACH-SHEET-BEND,
+    /// CamCraftLabs#642). Empty: no value from a source, so the bends are not checked.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub bend_k: Vec<BendK>,
+    /// The source of `bend_k` with its page, and what the finding must say about it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bend_source: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bend_note: Option<String>,
 }
 
 impl Material {
@@ -50,6 +64,17 @@ impl Material {
     pub fn is_tough(&self) -> bool {
         matches!(self.group.as_str(), "M" | "S")
     }
+}
+
+/// The least inside bend radius of a sheet, as a multiple of its thickness.
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
+pub struct BendK {
+    /// The thickest sheet of this row in mm; none: the source gives no bound.
+    pub up_to: Option<f64>,
+    /// With the bend line across the rolling grain.
+    pub across: f64,
+    /// With the bend line along the grain; none: the source gives no number.
+    pub along: Option<f64>,
 }
 
 /// A group of the list and its materials, from the easiest to the hardest to cut.
