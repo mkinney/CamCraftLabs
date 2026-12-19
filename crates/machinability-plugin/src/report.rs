@@ -202,5 +202,11 @@ pub const LAYOUT: [Widget; 12] = [
 /// the chosen row above them, and the run log. A table SolidCraft draws above another one scrolls
 /// in what the later one leaves, so each tab holds one long table, last.
 pub fn panel_declarations() -> Value {
-    plugin_panel::declarations(crate::options::PANEL, PANEL_TITLE, PANEL_HEIGHT, &LAYOUT)
+    plugin_panel::declarations(
+        crate::options::PANEL,
+        PANEL_TITLE,
+        PANEL_HEIGHT,
+        &LAYOUT,
+        plugin_panel::text::as_written,
+    )
 }
