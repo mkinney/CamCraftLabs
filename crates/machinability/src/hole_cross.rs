@@ -1,7 +1,7 @@
 //! Holes that cross another hole, break into a pocket, or start or end on a curved face
 //! (MACH-HOLE-CROSS, CamCraftLabs#636).
 //! Provenance: our own geometry (shared mesh points of neighbour faces, rays from the hole axis);
-//! the guideline is Bralla, Design for Manufacturability Handbook, 2nd ed., named in rules.json.
+//! the guideline is Bralla, Design for Manufacturability Handbook, 2nd ed., pp. 4.49-4.50, 4.52.
 
 use crate::brep::{Brep, Face};
 use crate::cyl::{self, CylGroup};
