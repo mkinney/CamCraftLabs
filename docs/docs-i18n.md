@@ -51,7 +51,7 @@ One line of the export:
 
 **Not checked:** whether the sentence is right. A lost "not" passes every check. Numbers written as words ("twice") are not compared, and neither is "in" after a number: it is too often the word "in". Swapped values pass too, because the word order may change: "X to 5 mm and Z to 10 mm" can come back as X 10 and Z 5, and so can two code spans or two links. Only a reader who knows the language and the trade finds these.
 
-Some Markdown forms are refused, with the line number, because the tool cannot split them safely: block HTML in a quote or a list item, a quote or list that starts in the first line of a list item (`- > text`), and a table whose header or second line has no clear `|`.
+Some Markdown forms are refused, with the line number, because the tool cannot split them safely: block HTML in a quote or a list item, a quote or list that starts in the first line of a list item (`- > text`), an underlined heading over several lines, and a table whose header or second line has no clear `|`.
 
 ## Review
 
@@ -59,7 +59,7 @@ Each segment is stored with `reviewed: false`. A reviewer gets the translations 
 
 A written page says what it is. Site pages get `machine_translated = true` and `translation_reviewed` in `[extra]` of the front matter, for a notice in the template. Other pages get an HTML comment, which a reader does not see.
 
-Each heading of those other pages also starts with `<a id="..."></a>` with the id that GitHub gives the English heading. A link from any page to `page.de.md#some-heading` then still finds it.
+Each heading of those other pages also has `<a id="..."></a>` with the id that GitHub gives the English heading: before the text, or after it when the heading is underlined with `===` or `---`. A link from any page to `page.de.md#some-heading` then still finds it.
 
 ## What the site needs
 

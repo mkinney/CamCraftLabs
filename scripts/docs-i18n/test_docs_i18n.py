@@ -79,7 +79,7 @@ class Split(unittest.TestCase):
 
     def test_what_it_cannot_split_is_refused(self):
         for page in ('```\nno end\n', '---\ntitle: x\n---\n', '+++\ntitle = """\nx"""\n+++\n', '+++\ntitle = "x"\n',
-                     'Depth\n|---|\n| 5 mm |\n', 'a | b\n- | -\nc | d\n', '> <div>\n> text\n', '- > a quote\n'):
+                     'Depth\n|---|\n| 5 mm |\n', 'a | b\n- | -\nc | d\n', '> <div>\n> text\n', '- > a quote\n', 'Two\nlines\n---\n'):
             with self.assertRaises(ValueError, msg=page):
                 mdpage.parse(page)
 
@@ -120,6 +120,15 @@ class NoBlankLine(unittest.TestCase):
         self.pieces('Text\n</details>\n', ('paragraph', '', 'Text'), '</details>\n')
         self.pieces('Press\n<kbd>Esc</kbd> now\n', ('paragraph', '', 'Press <kbd>Esc</kbd> now'))
         self.pieces('> a\n> > b\n', ('paragraph', '> ', 'a'), ('paragraph', '> > ', 'b'))
+
+    def test_an_underlined_heading(self):
+        self.pieces('Work origin\n===\nText\n', ('heading', '', 'Work origin'), '===\n', ('paragraph', '', 'Text'))
+        self.pieces('> One\n> ---\n', ('heading', '> ', 'One'), '> ---\n')
+        self.pieces('- One\n  --\n- Two\n---\n', ('heading', '- ', 'One'), '  --\n',
+                    ('item', '- ', 'Two'), '---\n')  # the last line is left of the item: a rule
+        self.pieces('> One\n---\n', ('paragraph', '> ', 'One'), '---\n')
+        self.pieces('- One\n-\n- Two\n', ('item', '- ', 'One'), '-\n', ('item', '- ', 'Two'))
+        self.assertEqual(mdpage.parse('One {#own}\n===\n')[0].anchor, 'own')
 
 
 class Keep(unittest.TestCase):
@@ -276,6 +285,21 @@ class Pipeline(unittest.TestCase):
         self.assertTrue(pages['origin'].endswith(
             '# <a id="the-zero"></a>Thé zéro\n\n## <a id="work-origin"></a>Work origin\n\n'
             '> Somé téxt.\n> ## <a id="work-origin-1"></a>Work origin\n'), pages['origin'])
+
+    def test_a_link_finds_an_underlined_heading(self):
+        text = 'Work origin\n===========\n\nSee [it](#work-origin).\n\n## Work origin\n\n> Work origin\n> ---\n'
+        self.page('zero.md', text, 'docs/user-guide')
+        self.page('zero.md', '+++\ntitle = "Zero"\n+++\n' + text)
+        self.assertEqual(self.give(self.todo())[0], 0)
+        self.assertEqual(self.render()[0][0], 0)
+        for folder, one, two, three in (
+                ('docs/user-guide', 'Work origin<a id="work-origin"></a>', '<a id="work-origin-1"></a>Work origin',
+                 'Work origin<a id="work-origin-2"></a>'),
+                ('site/content/guide', 'Work origin {#work-origin}', 'Work origin {#work-origin-1}',
+                 'Work origin {#work-origin-2}')):
+            with open(os.path.join(self.root, 'out', *folder.split('/'), 'zero.de.md'), encoding='utf-8') as fh:
+                self.assertTrue(fh.read().endswith(
+                    '%s\n===========\n\nSéé [it](#work-origin).\n\n## %s\n\n> %s\n> ---\n' % (one, two, three)), folder)
 
     def test_one_bad_segment_writes_nothing(self):
         def spoil(row):

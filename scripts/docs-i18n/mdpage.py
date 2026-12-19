@@ -34,6 +34,11 @@ class Piece:
     anchor: str = None  # the id a heading states itself
 
     @property
+    def underlined(self):
+        """True for a heading that the line of = or - below it makes one, not a #."""
+        return self.kind == 'heading' and '#' not in self.lead
+
+    @property
     def hash(self):
         """The key of the segment in the memory. A new line wrap of the source does not change it."""
         return hashlib.sha256(self.text.encode('utf-8')).hexdigest()[:16]
@@ -253,8 +258,17 @@ def interrupts(line, quotes, marker, columns):
     outside = indent < column or depth(q) < depth(quotes)
     number = re.match(r'(?!1[.)])\d', bare)
     starts = m and (outside or (bare != m.strip() and (marker or not number)))
-    return bool(starts or FENCE.match(bare) or HEADING.match(bare) or RULE.match(bare) or UNDERLINE.match(bare)
+    return bool(starts or FENCE.match(bare) or HEADING.match(bare) or RULE.match(bare) or underlines(line, quotes, columns)
                 or HTML_BLOCK.match(bare))
+
+
+def underlines(line, quotes, columns):
+    """True when `line` makes a heading of the text above it: a line of = or - in the same quote and list item."""
+    body = split_end(line)[0]
+    q = prefix(body)[0]
+    inner = body[len(q):]
+    indent = width(inner) - width(inner.lstrip())
+    return depth(q) == depth(quotes) and 0 <= indent - content_column(columns, q) < 4 and bool(UNDERLINE.match(inner.strip()))
 
 
 def paragraph(lines, at, quotes, marker, columns, out):
@@ -276,9 +290,14 @@ def paragraph(lines, at, quotes, marker, columns, out):
     for i, w in enumerate(words):
         hard = i + 1 < len(words) and re.search(r'(?: {2,}|\\)$', w)
         text += (w[:hard.start()] if hard else w).strip() + ('' if i + 1 == len(words) else '<br>' if hard else ' ')
-    out.append(Piece('item' if marker else 'paragraph', ''.join(lines[at:end]), text, lead, eol))
-    if end < len(lines) and UNDERLINE.match(split_end(lines[end])[0]) and not marker and not quotes:
+    if end < len(lines) and underlines(lines[end], quotes, columns):
+        if end > at + 1:
+            raise ValueError('line %d: an underlined heading over several lines is not supported' % (at + 1))
+        own = EXPLICIT_ID.search(text)
+        tail = own.group(0) + eol if own else eol
+        out.append(Piece('heading', lines[at], text[:own.start()] if own else text, lead, tail, own and own.group(1)))
         return literal(lines, end, end + 1, out)
+    out.append(Piece('item' if marker else 'paragraph', ''.join(lines[at:end]), text, lead, eol))
     return end
 
 

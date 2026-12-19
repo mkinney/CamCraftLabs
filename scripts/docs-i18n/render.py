@@ -112,7 +112,9 @@ def render(page, pieces, lang, find, done):
                 out.append(mdpage.fill(p, text, ' {#%s}' % ids[i]))
                 continue
             # Always, also without a link on this page: other pages link here. Inside the heading, so no block changes.
-            text = '<a id="%s"></a>%s' % (ids[i], text)
+            # After the text of an underlined heading: a line that starts with a tag can read as HTML.
+            tag = '<a id="%s"></a>' % ids[i]
+            text = text + tag if p.underlined else tag + text
         out.append(mdpage.fill(p, text))
     if not zola:
         out.insert(0, '<!-- machine translated from %s; reviewed: %s -->\n\n' % (
