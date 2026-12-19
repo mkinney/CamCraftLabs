@@ -27,6 +27,7 @@ pub mod hints;
 pub mod layout;
 pub mod make_mold;
 pub mod manifest;
+pub mod memory;
 pub mod options;
 pub mod pick;
 pub mod report;
@@ -37,7 +38,8 @@ pub mod text;
 mod component;
 
 use machinability::brep::Brep;
-use machinability_plugin::faces;
+use machinability_plugin::{Memory, faces};
+use machinability_web::step::{DEFLECTION, MAX_TRIANGLES, ReadError, read_capped};
 use plugin_panel::Cell;
 use serde_json::Value;
 use text::{t, tf};
@@ -56,13 +58,10 @@ pub const REPORT_FILE: &str = "moldability-report.md";
 
 /// Reads the STEP text SolidCraft exported, up to the size the plugin takes.
 pub fn read_step(step_text: &str) -> Result<Brep, String> {
-    let brep = machinability_web::step::read(step_text)?;
-    let tris = machinability_web::step::triangle_count(&brep);
-    if tris > machinability_web::step::MAX_TRIANGLES {
-        let most = machinability_web::step::MAX_TRIANGLES;
-        return Err(tf("error.too_large", &[("count", &tris), ("most", &most)]));
-    }
-    Ok(brep)
+    read_capped(step_text, DEFLECTION, MAX_TRIANGLES).map_err(|e| match e {
+        ReadError::TooLarge { most } => tf("error.too_large", &[("most", &most)]),
+        ReadError::Other(e) => e,
+    })
 }
 
 /// The SolidCraft faces of the `model.faces` replies, and the one each face of `brep` matches.
@@ -105,7 +104,21 @@ pub fn check_marked(
     bodies: &[String],
     model_faces: &[Value],
 ) -> Result<Checked, String> {
+    check_within(step_text, s, marks, bodies, model_faces, None)
+}
+
+/// [`check_marked`], refused before the check when it would need more than `memory` has left
+/// (CamCraftLabs#760): running out of memory stops the plugin with no word in its panel.
+pub fn check_within(
+    step_text: &str,
+    s: &mold::Settings,
+    marks: &[Value],
+    bodies: &[String],
+    model_faces: &[Value],
+    memory: Option<Memory>,
+) -> Result<Checked, String> {
     let brep = read_step(step_text)?;
+    memory::check(&brep, s, memory)?;
     let s = &hinge::with_marks(s, &brep, marks)?;
     let name = match bodies {
         [one] => one.clone(),

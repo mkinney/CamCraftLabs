@@ -9,6 +9,7 @@ pub mod chart;
 pub mod fillet;
 pub mod fixweb;
 pub mod mesh;
+pub mod read_error;
 pub mod report;
 pub mod step;
 pub mod surfaces;
