@@ -1,0 +1,352 @@
+# provenance: CamCraftLabs#662 piece 5, es: our own translations of CamCraft UI strings around the glossary terms (data/glossary); draft, needs a native check.
+key	translation
+Setups	Amarres
+Tools	Herramientas de corte
+Paths	Trayectorias de la herramienta
+Milling 2D	Fresado 2D
+Milling 3D	Fresado 3D
+5-Axis Contour	Contorneado de 5 ejes
+TOOLS	HERRAMIENTAS DE CORTE
+(no tools yet)	(aún no hay herramientas de corte)
+(no operations yet)	(aún no hay operaciones de mecanizado)
+Operations	Operaciones de mecanizado
+Tool list	Lista de herramientas de corte
+Fixtures	Utillajes
+grooving blade	cuchilla de ranurado
+plasma torch	soplete de plasma
+EDM wire	hilo de electroerosión
+No operation selected	Ninguna operación de mecanizado seleccionada
+Add built-in vise	Añadir tornillo de banco integrado
+Apply holder	Aplicar portaherramientas
+Add tool	Añadir herramienta de corte
+Lay it on the machine table (centred)	Colocarlo sobre la mesa de la máquina (centrado)
+Show all toolpaths	Mostrar todas las trayectorias de la herramienta
+state turning data (G96 + feed per rev)	indicar datos de torneado (G96 + avance por revolución)
+Point 1 to plane level	Punto 1 al nivel del plano de referencia
+Flip axis	Invertir eje
+Smoothing per operation	Suavizado por operación de mecanizado
+Add workholding	Añadir sujeción de la pieza
+Lead out	Salida de la herramienta
+Axis-aligned start	Inicio alineado con el eje
+Cutter compensation	Compensación del radio de la herramienta
+Feed optimization	Optimización del avance
+Stage down to Cut Z	Descender por etapas a Z de corte
+Small hole feed	Avance en agujeros pequeños
+State the pitch	Indicar el paso
+Pass depths	Profundidades de pasada
+Depth allowance	Exceso para mecanizar en profundidad
+Wall moves by	La pared se desplaza
+Finished cavity X	SKIP: \"cavidad del molde\" means a mould cavity, but here it is a finished pocket cavity
+Finished cavity Y	SKIP: \"cavidad del molde\" means a mould cavity, but here it is a finished pocket cavity
+Servo feed	Avance servo
+Seek feed	Avance de búsqueda
+Measure feed	Avance de medición
+Helix radius	Radio de la hélice
+Arc radius = tool radius	Radio del arco = radio de la herramienta de corte
+Pass count	Número de pasadas
+Twist tolerance	Tolerancia de torsión
+Tool axis A	Eje de la herramienta A
+Tool axis B	Eje de la herramienta B
+Cutting feed	Avance de corte
+Return feed	Avance de retorno
+Limit (of tool Ø)	Límite (del Ø de la herramienta de corte)
+Axis tolerance	Tolerancia del eje
+Passes	Pasadas
+Feeds	Avances
+Clear toolpath	Borrar trayectoria de la herramienta
+Delete operation	Eliminar operación de mecanizado
+    Lay on a plane - pick three points	    Colocar sobre un plano de referencia: elegir tres puntos
+    Part alignment	    Alineación de la pieza
+    Part axes - pick an edge or two points for +Y and +X; +Z follows by the right-hand rule	    Ejes de la pieza: elegir una arista o dos puntos para +Y y +X; +Z sigue por la regla de la mano derecha
+    XY zero	    Punto cero XY
+    Z zero	    Punto cero Z
+A generic vise built from these figures; edit them to match yours.	Un tornillo de banco genérico construido con estas cifras; editarlas para que coincida con el real.
+Add coolant	Añadir refrigerante
+Add the tool first, then draw its cutter.	Añadir primero la herramienta de corte y después dibujar su fresa.
+Add the tool first, then draw its holder.	Añadir primero la herramienta de corte y después dibujar su portaherramientas.
+Add the tool first, then import its holder or assembly.	Añadir primero la herramienta de corte y después importar su portaherramientas o ensamble.
+Apply a stock from a model to say whether its source is raw stock only.	Aplicar una pieza en bruto desde un modelo para indicar si su origen es solo pieza en bruto.
+Bar advance	Avance de la barra
+Clear wall	Despejar pared
+Coarsest pitch	Paso más grueso
+Constant surface speed (G96 + feed per rev)	Velocidad de corte constante (G96 + avance por revolución)
+Cut feed	Avance de corte
+Descent helix pitch	Paso de la hélice de descenso
+Detect plate grid	Detectar la cuadrícula de la placa
+Draw holder	Dibujar portaherramientas
+Drop the axis picks.	Descartar las selecciones de eje.
+Edit tool shape	Editar la forma de la herramienta de corte
+Extrude axis	Eje de extrusión
+Feed per rev	Avance por revolución
+Finest pitch	Paso más fino
+Helix angle	Ángulo de la hélice
+Helix angle (deg)	Ángulo de la hélice (deg)
+Helix pitch	Paso de la hélice
+Holder diameter	Diámetro del portaherramientas
+Holder length	Longitud del portaherramientas
+Library holder	Portaherramientas de la biblioteca
+Measured wear	Desgaste medido
+Move the part	Mover la pieza
+New coolant	Nuevo refrigerante
+New coolant code	Nuevo código de refrigerante
+New tool	Nueva herramienta de corte
+New tool…	Nueva herramienta de corte…
+No models to take stock from.	No hay modelos de los que tomar la pieza en bruto.
+No tools match the filters.	Ninguna herramienta de corte coincide con los filtros.
+Not a plate	No es una placa
+Number of passes	Número de pasadas
+Open the Stock page	Abrir la página de la pieza en bruto
+Open to stock	Abierto a la pieza en bruto
+Part number	Número de pieza
+Plane orientation	Orientación del plano de referencia
+Plate thickness	Espesor de la placa
+Re-fit to stock	Reajustar a la pieza en bruto
+Remove this coolant from the machine	Quitar este refrigerante de la máquina
+Run the wall's axis the other way.	Invertir el sentido del eje de la pared.
+Set the points onto the plane (e.g. Z 0 for G17); off keeps the part where it is.	Llevar los puntos al plano de referencia (p. ej. Z 0 para G17); desactivado deja la pieza donde está.
+Smooths the edges of models and stock. 4x uses the most graphics memory.	Suaviza los bordes de los modelos y de la pieza en bruto. 4x usa más memoria gráfica.
+Spindle +Z	Husillo +Z
+Spindle rpm	rpm del husillo
+Start or stop the tool at the playhead	Iniciar o detener la herramienta de corte en el cabezal de reproducción
+Stock axis	Eje de la pieza en bruto
+Stop the calculation and calculate the stock during playback	Detener el cálculo y calcular la pieza en bruto durante la reproducción
+The angle about the axis it landed on, applied after the landing.	El ángulo alrededor del eje en el que quedó, aplicado después de colocarla.
+The plane the three points are laid on.	El plano de referencia sobre el que se colocan los tres puntos.
+The vise grips the stock (set on the Stock page), not the imported model.	El tornillo de banco sujeta la pieza en bruto (definida en la página de la pieza en bruto), no el modelo importado.
+Tool type	Tipo de herramienta de corte
+add axis	añadir eje
+add coolant	añadir refrigerante
+an identical tool is skipped, a different tool of a taken name comes in as \"Name (2)\"	se omite una herramienta de corte idéntica; una herramienta de corte distinta con un nombre ya usado entra como \"Nombre (2)\"
+attach the holder with this placement (one undo step)	fijar el portaherramientas con esta colocación (un solo paso de deshacer)
+max tool length	longitud máxima de la herramienta de corte
+mm above holder	mm sobre el portaherramientas
+no tools in the document - the Tools page has a catalog	no hay herramientas de corte en el documento: la página de herramientas de corte tiene un catálogo
+remove this piece from the assembly (undoable)	quitar esta pieza del ensamble (se puede deshacer)
+the holder is a cylinder with the holder diameter and length, redrawn as they change	el portaherramientas es un cilindro con el diámetro y la longitud del portaherramientas, redibujado al cambiar
+the model direction of the lathe's +Z: from the chuck toward the free end	la dirección en el modelo del +Z del torno: del plato de garras hacia el extremo libre
+the model direction that points away from the spindle axis	la dirección en el modelo que se aleja del eje del husillo
+write the suggested spindle and feed (one undoable command)	escribir la velocidad del husillo y el avance sugeridos (un solo comando que se puede deshacer)
+Look at a work plane	Mirar un plano de referencia
+Orthographic view	Vista ortográfica
+Perspective view	Vista en perspectiva
+from the library holder BT30 ER20	del portaherramientas de la biblioteca BT30 ER20
+tool not updated: 	herramienta de corte no actualizada:
+part laid on {}	pieza colocada sobre {}
+one tool radius, {}	un radio de la herramienta de corte, {}
+{}: pick point {} of the plane	{}: elegir el punto {} del plano de referencia
+{}: pick point 1 of the plane	{}: elegir el punto 1 del plano de referencia
+(= {} along tool axis)	(= {} a lo largo del eje de la herramienta)
+axis picked: {}	eje elegido: {}
+machined stock: {} facets written to {}	pieza en bruto mecanizada: {} facetas escritas en {}
+Picking {}: click on the part or stock in the viewport	Eligiendo {}: hacer clic en la pieza o en la pieza en bruto en el visor
+spindle direction picked: {}	dirección del husillo elegida: {}
+Calculating the stock removal: {}% - playback starts when it is done	Calculando la eliminación de la pieza en bruto: {}%; la reproducción empieza al terminar
+no axis is being picked - click Pick +Y {} or Pick +X {} first	no se está eligiendo ningún eje: hacer clic primero en Elegir +Y {} o Elegir +X {}
+Add a {} operation\tRight-click to pin/unpin	Añadir una operación de mecanizado {}\tClic derecho para fijar/soltar
+STEP solid kept as source ({} bytes)	Sólido STEP conservado como origen ({} bytes)
+Tool shape: {}	Forma de la herramienta de corte: {}
+turns the part {} about Z	gira la pieza {} alrededor de Z
+Picking {} - click on the part or stock in the viewport	Eligiendo {}: hacer clic en la pieza o en la pieza en bruto en el visor
+Remove the generated path and keep the operation ({} restores it)	Quitar la trayectoria de la herramienta generada y conservar la operación de mecanizado ({} la restaura)
+Delete the operation and its toolpath ({} restores both)	Eliminar la operación de mecanizado y su trayectoria de la herramienta ({} restaura ambas)
+Turn the part from where it sits now so the three points' plane lies on {} (one undo step).	Girar la pieza desde donde está ahora para que el plano de referencia de los tres puntos quede sobre {} (un solo paso de deshacer).
+applies the wall's axis onto {}	aplica el eje de la pared sobre {}
+Stock entity {}	Entidad de pieza en bruto {}
+Coolant {} custom name	Nombre personalizado del refrigerante {}
+seed produced no cached toolpath for Contour1 (status: {})	la semilla no produjo ninguna trayectoria de la herramienta en caché para Contour1 (estado: {})
+{label}: no axis flipped	{label}: ningún eje invertido
+workholding limit not changed: {err}	límite de sujeción de la pieza no cambiado: {err}
+Contours along the picked open edge as one open pass on {side} {what}: the tool rides beside the edge{ext}, entering and leaving past its ends.	Contornea a lo largo de la arista abierta elegida como una pasada abierta en {side} {what}: la herramienta de corte circula junto a la arista{ext}, entrando y saliendo más allá de sus extremos.
+Tool stays inside {noun}{off}: its edge touches it, its centre runs {r} in.	La herramienta de corte queda dentro de {noun}{off}: su filo lo toca y su centro va {r} hacia dentro.
+Tool as {kind} cuts: the whole tool stays inside the area.	Como corta {kind}, la herramienta de corte queda entera dentro del área.
+placed {name} at X {x}, Y {y}, {angle_deg} deg on the stock top	{name} colocado en X {x}, Y {y}, {angle_deg} deg sobre la cara superior de la pieza en bruto
+tool list ({count} tool(s)) written to {}	lista de herramientas de corte ({count} herramienta(s) de corte) escrita en {}
+tool list write failed: {err}	error al escribir la lista de herramientas de corte: {err}
+tool {name}: attached piece	herramienta de corte {name}: pieza adjunta
+posted {} file(s), one per operation, {lines} lines in {} to {}	posprocesados {} archivo(s), uno por operación de mecanizado, {lines} líneas en {} en {}
+mod vise not placed: {err}	tornillo de banco modular no colocado: {err}
+mod vise re-fitted: {adjustable} at {} slid {} {} to the stock	tornillo de banco modular reajustado: {adjustable} en {} desplazado {} {} hacia la pieza en bruto
+mod vise not re-fitted: {err}	tornillo de banco modular no reajustado: {err}
+stock not set: {err}	pieza en bruto no definida: {err}
+plate not placed: {err}	placa no colocada: {err}
+not placed on the plate: {err}	no colocado en la placa: {err}
+no plate grid: {err}	sin cuadrícula de la placa: {err}
+ | traced stock unjudged: {note}	 | pieza en bruto trazada sin evaluar: {note}
+tool {name}: holder back to its parametric cylinder	herramienta de corte {name}: portaherramientas de vuelta a su cilindro paramétrico
+holder not set: {err}	portaherramientas no definido: {err}
+no operation named '{name}'	ninguna operación de mecanizado llamada '{name}'
+'{name}' is not an operation	'{name}' no es una operación de mecanizado
+closed operation {name}	operación de mecanizado {name} cerrada
+copy failed: operation '{name}' was not found	error al copiar: no se encontró la operación de mecanizado '{name}'
+copy failed: '{name}' is not an operation	error al copiar: '{name}' no es una operación de mecanizado
+copied operation {label}	operación de mecanizado {label} copiada
+tool not added: {err}	herramienta de corte no añadida: {err}
+tool not updated: {err}	herramienta de corte no actualizada: {err}
+deleted tool {name}	herramienta de corte {name} eliminada
+tool not deleted: {err}	herramienta de corte no eliminada: {err}
+operation not created: {err}	operación de mecanizado no creada: {err}
+pasted operation {name}; generate its toolpath when ready	operación de mecanizado {name} pegada; generar su trayectoria de la herramienta cuando esté lista
+operation kind not changed: {err}	tipo de operación de mecanizado no cambiado: {err}
+deleted operation {name}	operación de mecanizado {name} eliminada
+operation not deleted: {err}	operación de mecanizado no eliminada: {err}
+operation renamed to {label}	operación de mecanizado renombrada a {label}
+cleared the toolpath of {name} - {} restores it	trayectoria de la herramienta de {name} borrada; {} la restaura
+toolpath not cleared: {err}	trayectoria de la herramienta no borrada: {err}
+stock source not changed: {err}	origen de la pieza en bruto no cambiado: {err}
+unmarked {name} - the solid is a plain model again	{name} desmarcado: el sólido vuelve a ser un modelo simple
+{name} is fixed - it does not turn with the part	{name} está fijo: no gira con la pieza
+{name} turns with the part	{name} gira con la pieza
+part not moved: {err}	pieza no movida: {err}
+stock export refused: {err}	exportación de la pieza en bruto rechazada: {err}
+stock export write failed: {err}	error al escribir la exportación de la pieza en bruto: {err}
+part not moved: no part named '{name}'	pieza no movida: ninguna pieza llamada '{name}'
+part not moved: '{name}' would leave finite space	pieza no movida: '{name}' saldría del espacio finito
+part not turned: axis {axis} is not X, Y or Z	pieza no girada: el eje {axis} no es X, Y ni Z
+part not turned: no part named '{name}'	pieza no girada: ninguna pieza llamada '{name}'
+part not turned: '{name}' would leave finite space	pieza no girada: '{name}' saldría del espacio finito
+2D Contour {}: ({} {}, {} {}) on '{}' - Apply or Generate to commit	Contorneado 2D {}: ({} {}, {} {}) en '{}': Aplicar o Generar para confirmar
+generation of {name} cancelled - its old toolpath stays	generación de {name} cancelada: se conserva su trayectoria de la herramienta anterior
+generation of {name} discarded: the operation changed while it generated - generate it again	generación de {name} descartada: la operación de mecanizado cambió mientras se generaba; generarla de nuevo
+Stock removal incomplete ({why} at {}%) - the stock after that point is calculated during playback	Eliminación de la pieza en bruto incompleta ({why} al {}%): la pieza en bruto a partir de ese punto se calcula durante la reproducción
+placed built-in vise {name}	tornillo de banco integrado {name} colocado
+vise not placed: {err}	tornillo de banco no colocado: {err}
+vise not changed: {err}	tornillo de banco no modificado: {err}
+tool {name}: cutter drawn from its numbers	herramienta de corte {name}: fresa dibujada a partir de sus valores
+operation not created: {e}	operación de mecanizado no creada: {e}
+cannot add a {label} operation: {r}	no se puede añadir una operación de mecanizado {label}: {r}
+{why} - opened the Stock page	{why}: se abrió la página de la pieza en bruto
+holder Ø {} × {} {mm}, from {} to {} {mm} above the tip	portaherramientas Ø {} × {} {mm}, de {} a {} {mm} sobre la punta
+spindle speed {rpm:.0} rpm held to the machine's maximum {hi:.0}	SKIP: \"revoluciones por minuto\" is the unit, not a word for spindle speed
+edits tool '{name}' - every operation using it; the machine's maximum is {hi:.0} rpm	edita la herramienta de corte '{name}', y con ella toda operación de mecanizado que la usa; el máximo de la máquina es {hi:.0} rpm
+edits tool '{name}' - every operation using it	edita la herramienta de corte '{name}', y con ella toda operación de mecanizado que la usa
+Tool list - {title}	Lista de herramientas de corte - {title}
+no presentable adapter matches the --gpu/CAMCRAFT_GPU choice \"{w}\" - automatic order	SKIP: \"order\" here is the order of trying GPU adapters, not an operation sequence
+This vise cannot be fitted to the stock: {why}	Este tornillo de banco no se puede ajustar a la pieza en bruto: {why}
+edits tool '{tool_name}' - every operation using it	edita la herramienta de corte '{tool_name}', y con ella toda operación de mecanizado que la usa
+part not {verb}: '{raw}' is not a finite number	pieza no {verb}: '{raw}' no es un número finito
+part not {verb}: the {noun} must be finite	pieza no {verb}: {noun} debe ser finito
+part not {verb}: select one shown part	pieza no {verb}: seleccionar una pieza visible
+part not moved: axis {axis} is not X, Y or Z	pieza no movida: el eje {axis} no es X, Y ni Z
+Move along {letter} axis	Mover a lo largo del eje {letter}
+Turn about {letter} axis	Girar alrededor del eje {letter}
+Incoming stock not known yet: {why}	Pieza en bruto entrante aún desconocida: {why}
+{tip} in the viewport (view state; geometry still cuts)	{tip} en el visor (estado de la vista; la geometría sigue cortando)
+, keeping the whole tool out of {excludes} excluded boundar{}	SKIP: the English plural suffix {} (y/ies) cannot be placed in a Spanish phrase
+Auto -> {name} for this tool and a depth of {}	Auto -> {name} para esta herramienta de corte y una profundidad de {}
+      (tool '{}' is no longer in the document)\n	      (la herramienta de corte '{}' ya no está en el documento)\n
+ (and {n} more operations)	 (y {n} operaciones de mecanizado más)
+ (nose_to_axis less the {:.3} mm stack under the rotary: {})	 (nose_to_axis menos los {:.3} mm de pila bajo la mesa giratoria: {})
+ (read on the revolved surface; {pct:.1}% of the part's turned (non-end-face) surface - keyways, flats, holes - set aside)	 (leído sobre la superficie de revolución; el {pct:.1}% de la superficie torneada de la pieza (sin caras frontales) - chaveteros, planos, agujeros - se deja aparte)
+ - '{source}' is marked raw stock only, but an operation machines it, so it is judged as the part	 - '{source}' está marcado como solo pieza en bruto, pero una operación de mecanizado lo mecaniza, así que se evalúa como la pieza
+\"library\" must be a holder library name (see list_holder_library), got {v}	\"library\" debe ser un nombre de biblioteca de portaherramientas (véase list_holder_library), se recibió {v}
+\"stock_point\" has no axis \"{k}\" - give x, y and z	\"stock_point\" no tiene el eje \"{k}\": indicar x, y y z
+'Do not touch' item {} is also in the operation's machining selection - remove it from one list	El elemento 'No tocar' {} también está en la selección de mecanizado de la operación de mecanizado: quitarlo de una de las listas
+'{adjustable}' is not bolted to a plate - re-place the pair	'{adjustable}' no está atornillado a una placa: recolocar el par
+'{key}' is not an operation	'{key}' no es una operación de mecanizado
+'{name}' exists but is not stock	'{name}' existe pero no es una pieza en bruto
+'{name}' has no generated toolpath to clear	'{name}' no tiene trayectoria de la herramienta generada que borrar
+'{name}' in the library names something in the document that is not a tool; nothing imported	'{name}' de la biblioteca nombra algo del documento que no es una herramienta de corte; nada importado
+'{name}' is a built-in plate - its grid comes from its figures	'{name}' es una placa integrada: su cuadrícula sale de sus cifras
+'{name}' is a parametric vise/accessory/plate; edit its own parameters instead	'{name}' es un tornillo de banco/accesorio/placa paramétrico; editar en su lugar sus propios parámetros
+'{name}' is a {} operation; change its kind with the retype menu on its browser row	'{name}' es una operación de mecanizado {}; cambiar su tipo con el menú de cambio de tipo en su fila del explorador
+'{name}' is not a built-in plate (an imported plate has a fixed shape)	'{name}' no es una placa integrada (una placa importada tiene forma fija)
+'{name}' is not a drilling operation	'{name}' no es una operación de mecanizado de taladrado
+'{name}' is not a model - an operation's source is the stock or a part	'{name}' no es un modelo: el origen de una operación de mecanizado es la pieza en bruto o una pieza
+'{n}' is not bolted to a plate's hole - re-place the pair	'{n}' no está atornillado a un agujero de la placa: recolocar el par
+'{op_name}' is not an operation	'{op_name}' no es una operación de mecanizado
+'{p}', a plate whose thickness is not stated (an imported plate)	'{p}', una placa cuyo espesor no se indica (una placa importada)
+'{source}' has no geometry for stock	'{source}' no tiene geometría para la pieza en bruto
+'{stock_name}' is not made from a model - only a from-model stock's source can be raw stock only	'{stock_name}' no se hizo a partir de un modelo: solo el origen de una pieza en bruto hecha desde un modelo puede ser solo pieza en bruto
+'{tool}' cannot become a {next}: {first}{more} uses it, and a {} operation cuts with a {} - give it another tool first	'{tool}' no puede convertirse en {next}: {first}{more} lo usa, y una operación de mecanizado {} corta con {}; asignarle antes otra herramienta de corte
+'{}' has an invalid operation label	'{}' tiene una etiqueta de operación de mecanizado no válida
+'{}' is not the part - pick an edge or points of the model for {name}	'{}' no es la pieza: elegir una arista o puntos del modelo para {name}
+'{}' is not the part - pick points of the model	'{}' no es la pieza: elegir puntos del modelo
+'{}' names no tool	'{}' no nombra ninguna herramienta de corte
+'{}' records a chord error and an unknown fidelity at once	'{}' registra un error de cuerda y una fidelidad desconocida a la vez
+'{}' records a file tolerance without a known model chord	'{}' registra una tolerancia de archivo sin una cuerda del modelo conocida
+'{}' was marked raw stock only without the fingerprint of '{source}' it was set on - read as unmarked; tick \"{}\" again if it is raw stock	'{}' se marcó como solo pieza en bruto sin la huella de '{source}' en la que se definió: se lee como no marcado; marcar \"{}\" de nuevo si es una pieza en bruto
+'{}' was marked raw stock only, but its source model '{source}' is not in the file - read as unmarked	'{}' se marcó como solo pieza en bruto, pero su modelo de origen '{source}' no está en el archivo: se lee como no marcado
+C on {}, C off {}, spindle on {}, spindle off {}	C activado {}, C desactivado {}, husillo activado {}, husillo desactivado {}
+Form Turning needs a form gauge, '{}' is a {}	SKIP: \"calibre\" is a measuring gauge, but here gauge is a form tool type
+Mod vise {}	Tornillo de banco modular {}
+Mod vise {} {s}	Tornillo de banco modular {} {s}
+Parting needs a grooving blade, '{}' is a {}	El tronzado necesita una cuchilla de ranurado, '{}' es de tipo {}
+Reduced fidelity: surfaces are approximated to within {}	Fidelidad reducida: las superficies se aproximan con una desviación de hasta {}
+TOOL LIST - {title}\n	LISTA DE HERRAMIENTAS DE CORTE - {title}\n
+a mod vise pair runs along a grid row or column: turn it 0, 90, 180 or 270 degrees (got {yaw_deg})	un par de tornillos de banco modulares va a lo largo de una fila o columna de la cuadrícula: girarlo 0, 90, 180 o 270 grados (se recibió {yaw_deg})
+a self-centering vise has no screw housing: housing length and height must be 0 (got {} and {} mm)	un tornillo de banco autocentrante no tiene carcasa de tornillo: la longitud y la altura de la carcasa deben ser 0 (se recibió {} y {} mm)
+a {:.3} degree taper	una conicidad de {:.3} grados
+a {a:.3} degree taper is asked, and machine {} leans the wire at most {max:.3} degrees (edm.max_taper_deg)	se pide una conicidad de {a:.3} grados, y la máquina {} inclina el hilo como máximo {max:.3} grados (edm.max_taper_deg)
+a {a:.3} degree taper is asked, and machine {} states no edm.max_taper_deg - a taper is cut only on a machine that states how far it leans; set the taper to 0	se pide una conicidad de {a:.3} grados, y la máquina {} no indica edm.max_taper_deg: la conicidad solo se corta en una máquina que indica hasta dónde inclina; poner la conicidad en 0
+a {a:.3} degree taper is asked, and {e}; set the taper to 0	se pide una conicidad de {a:.3} grados, y {e}; poner la conicidad en 0
+a {what} point is taken only by the 2D contour so far - clear it on this operation	un punto {what} solo lo admite por ahora el contorneado 2D: quitarlo en esta operación de mecanizado
+a {} cut needs the {} nose contact{}, which call for orientation [{}]; tool '{tool_name}' is orientation {q} - set the tool's orientation to match how it is mounted, or pick a tool that is	un corte {} necesita el contacto de la punta {}{}, que exige la orientación [{}]; la herramienta de corte '{tool_name}' tiene la orientación {q}: ajustar la orientación de la herramienta de corte según su montaje, o elegir una herramienta de corte que la tenga
+a {} cuts with no turning footprint	{} corta sin huella de torneado
+a {} operation cuts with a {}	una operación de mecanizado {} corta con {}
+a {} operation has no milling feed to suggest	una operación de mecanizado {} no tiene avance de fresado que sugerir
+a {} operation has no turning feed to suggest	una operación de mecanizado {} no tiene avance de torneado que sugerir
+a {} operation must cut downward: its top height resolves below its bottom height (check the From references)	una operación de mecanizado {} debe cortar hacia abajo: su altura superior queda por debajo de su altura inferior (revisar las referencias Desde)
+ambiguous target coordinate system '{wanted}' on tool '{tool_name}' ({}); specify target_piece	sistema de coordenadas de destino ambiguo '{wanted}' en la herramienta de corte '{tool_name}' ({}); indicar target_piece
+an entity named '{stock_name}' exists but is not stock	existe una entidad llamada '{stock_name}' pero no es una pieza en bruto
+an open edge of the stock '{}' is picked - an open-edge band needs two wall edges of the part; pick the part's edges	se eligió una arista abierta de la pieza en bruto '{}': una banda de arista abierta necesita dos aristas de pared de la pieza; elegir las aristas de la pieza
+bad axis \"{other}\": give \"z\", \"x\" or \"y\"	eje \"{other}\" no válido: indicar \"z\", \"x\" o \"y\"
+bad stock: {e}	pieza en bruto no válida: {e}
+bad tool definition: {e}	definición de herramienta de corte no válida: {e}
+bad tool patch: \"{k}\" is not edited by edit_tool - tool {name} keeps its {k}	parche de herramienta de corte no válido: edit_tool no edita \"{k}\"; la herramienta de corte {name} conserva su {k}
+bad tool patch: {e}	parche de herramienta de corte no válido: {e}
+blade '{tool_name}' states no touched-off corner - set its lathe orientation in the tool editor	la cuchilla '{tool_name}' no indica esquina palpada: definir su orientación de torno en el editor de herramientas de corte
+carried stock judged by the field engine (band {band}, development switch {CARRY_ENGINE_ENV}), not the shipped column engine	pieza en bruto arrastrada evaluada por el motor de campo (banda {band}, interruptor de desarrollo {CARRY_ENGINE_ENV}), no por el motor de columnas incluido
+closed on the {d:.3} mm stock: {e}	cerrado sobre la pieza en bruto de {d:.3} mm: {e}
+edm.codes.{k} {t:?} holds a bracket - a code is a word the control executes, never commentary	edm.codes.{k} {t:?} contiene un paréntesis: un código es una palabra que ejecuta el control numérico, nunca un comentario
+holder {n} (machine default - judged no smaller than the tool's holder cylinder)	portaherramientas {n} (predeterminado de la máquina: se juzga no menor que el cilindro del portaherramientas de la herramienta de corte)
+importing .{} needs the desktop app with cadmpeg and a file on disk; export the part to STEP first	importar .{} necesita la aplicación de escritorio con cadmpeg y un archivo en disco; exportar antes la pieza a STEP
+it would hang {over:.3} mm off the plate's {side} edge	sobresaldría {over:.3} mm del borde {side} de la placa
+its tool '{}' no longer exists	su herramienta de corte '{}' ya no existe
+leans the wire {lean:.3} degrees, and machine {} states no edm.max_taper_deg	inclina el hilo {lean:.3} grados, y la máquina {} no indica edm.max_taper_deg
+leans the wire {lean:.3} degrees, past machine {}'s {max:.3} degree maximum taper	inclina el hilo {lean:.3} grados, más allá de la conicidad máxima de {max:.3} grados de la máquina {}
+line {line}: nested solid	línea {line}: sólido anidado
+machine {} states no edm.lower_guide_z and edm.upper_guide_z - a tapered wire's guide positions are read from them	la máquina {} no indica edm.lower_guide_z ni edm.upper_guide_z: de ellos se leen las posiciones de guía de un hilo cónico
+mod vise '{adjustable}' not re-fitted: {e}	tornillo de banco modular '{adjustable}' no reajustado: {e}
+model '{name}' is used by operation '{label}' - remove its model references first; nothing deleted	el modelo '{name}' lo usa la operación de mecanizado '{label}': quitar antes sus referencias al modelo; nada eliminado
+model '{name}' is used by stock '{key}' - change that stock's source first; nothing deleted	el modelo '{name}' lo usa la pieza en bruto '{key}': cambiar antes el origen de esa pieza en bruto; nada eliminado
+model '{name}' was {TOO_COARSE} (surfaces are approximated to within {})	el modelo '{name}' fue {TOO_COARSE} (las superficies se aproximan con una desviación de hasta {})
+move {i} leaves the turning plane	el movimiento {i} sale del plano de referencia del torneado
+needs the upper guide {w:.3} mm off in {letter}, and machine {} states no {letter} axis	necesita la guía superior {w:.3} mm desplazada en {letter}, y la máquina {} no indica ningún eje {letter}
+no built-in plate '{label}' (one of {})	ninguna placa integrada '{label}' (una de {})
+no built-in vise '{label}' (one of {})	ningún tornillo de banco integrado '{label}' (uno de {})
+no catalog tool named '{c}' - see list_tool_catalog	ninguna herramienta de corte del catálogo llamada '{c}'; véase list_tool_catalog
+no complementary coordinate system on tool '{tool_name}' for '{}' ({}) (available: [{}])	ningún sistema de coordenadas complementario en la herramienta de corte '{tool_name}' para '{}' ({}) (disponibles: [{}])
+no mod vise preset '{label}' (one of {})	ningún preajuste de tornillo de banco modular '{label}' (uno de {})
+no operation kind \"{want}\"{} - call list_operation_types without \"kind\" for the list	ningún tipo de operación de mecanizado \"{want}\"{}; llamar a list_operation_types sin \"kind\" para ver la lista
+no operation named '{key}'	ninguna operación de mecanizado llamada '{key}'
+no operation's generator verdict can be read ({e})	no se puede leer el veredicto del generador de ninguna operación de mecanizado ({e})
+no stock '{stock_name}' - set the stock first	no hay pieza en bruto '{stock_name}': definir antes la pieza en bruto
+no stock named '{name}'	ninguna pieza en bruto llamada '{name}'
+no stock simulation to render: {e}	no hay simulación de la pieza en bruto que mostrar: {e}
+no tool named '{name}'	ninguna herramienta de corte llamada '{name}'
+no tool named '{}'	ninguna herramienta de corte llamada '{}'
+no toolpath to overlay: {e}	no hay trayectoria de la herramienta que superponer: {e}
+operation '{key}' is not marked as needing review	la operación de mecanizado '{key}' no está marcada como pendiente de revisión
+operation label '{label}' conflicts with another operation	la etiqueta de operación de mecanizado '{label}' choca con otra operación de mecanizado
+operation parameters are not usable for a {} operation	los parámetros de operación de mecanizado no sirven para una operación de mecanizado {}
+operation parameters are not usable for a {} operation '{}'	los parámetros de operación de mecanizado no sirven para una operación de mecanizado {} '{}'
+operation {name} was generated against the cut of suppressed {gone}; unsuppress {gone} or suppress {name} too	la operación de mecanizado {name} se generó contra el corte de {gone}, que está suprimido; reactivar {gone} o suprimir también {name}
+plate '{p}', which is not in the document	placa '{p}', que no está en el documento
+plate grid has {holes} holes, more than {MAX_HOLES}	la cuadrícula de la placa tiene {holes} agujeros, más de {MAX_HOLES}
+plate {what} must be a finite length (got {v})	{what} de la placa debe ser una longitud finita (se recibió {v})
+playback could not cut {}: {e}	la reproducción no pudo cortar {}: {e}
+replace would remove tool '{name}', but operation {first}{more} uses it - keep it in the library or give the operation another tool; nothing imported	reemplazar quitaría la herramienta de corte '{name}', pero la operación de mecanizado {first}{more} la usa: conservarla en la biblioteca o dar a la operación de mecanizado otra herramienta de corte; nada importado
+spindle range {}	rango del husillo {}
+stock not fitted: {e}	pieza en bruto no ajustada: {e}
+stock parameters are not usable: {stock:?}	parámetros de la pieza en bruto no utilizables: {stock:?}
+stock parameters must be finite and positive: {shape:?}	los parámetros de la pieza en bruto deben ser finitos y positivos: {shape:?}
+surfaces are approximated to within {}	las superficies se aproximan con una desviación de hasta {}
+target coordinate system '{wanted}' not found on tool '{tool_name}' (available: [{}])	sistema de coordenadas de destino '{wanted}' no encontrado en la herramienta de corte '{tool_name}' (disponibles: [{}])
+tessellation reported a chord error of {chord} mm	la teselación informó un error de cuerda de {chord} mm
+the clamps leave no spindle speed ({rpm})	SKIP: \"revoluciones por minuto\" is the unit, not a word for spindle speed
+the cone of '{}' has {} mm of flute, short of the {:.1} mm maximum depth of this {LABEL}	el cono de '{}' tiene {} mm de ranura helicoidal, menos de los {:.1} mm de profundidad máxima de este {LABEL}
+the cylinder stock '{name}' would lie on its side - only turns that keep it upright can carry it; set the stock again after aligning	la pieza en bruto cilíndrica '{name}' quedaría tumbada de lado: solo la pueden llevar los giros que la mantienen vertical; definir de nuevo la pieza en bruto tras alinear
+the extracted surface has {open} open edges - refused, not written	la superficie extraída tiene {open} aristas abiertas: rechazada, no escrita
+the field view could not build the stock: {e}	la vista de campo no pudo construir la pieza en bruto: {e}
+the field view needs a positive texel budget, not {texels}	la vista de campo necesita un presupuesto de texels positivo, no {texels}
+the path stands on both sides of the spindle axis ({:.3} mm on one, {:.3} mm on the other) - which side holds the holder cannot be told; a tip may run at most {PAST_CENTRE} mm past centre	la trayectoria de la herramienta está a ambos lados del eje del husillo ({:.3} mm en uno, {:.3} mm en el otro): no se puede saber de qué lado está el portaherramientas; una punta puede pasar como máximo {PAST_CENTRE} mm del centro
