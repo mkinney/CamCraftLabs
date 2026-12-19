@@ -1,0 +1,488 @@
+{
+  "commands": [
+    {
+      "command": "solid.scale",
+      "params": {
+        "bodies": [
+          "clean"
+        ],
+        "factor": 1.0175,
+        "name": "Shrinkage 1.75 %",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "body_name": "Mold",
+        "corner": [
+          -55.925,
+          -45.75,
+          -40.1625
+        ],
+        "height": 68.615,
+        "length": 111.85,
+        "name": "Mold block",
+        "width": 91.5
+      }
+    },
+    {
+      "command": "solid.combine",
+      "params": {
+        "name": "Cavity",
+        "operation": "cut",
+        "target": "Mold",
+        "tools": [
+          "clean"
+        ]
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "base": [
+          -14.3091,
+          0.0,
+          -38.7813
+        ],
+        "body_name": "Tool 0",
+        "height": 1.0,
+        "name": "Sprue start",
+        "radius": 2.7781
+      }
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "direction": "positive",
+        "distance": 12.3813,
+        "face": [
+          -14.3091,
+          0.0,
+          -37.7813
+        ],
+        "face_body": "Tool 0",
+        "name": "Sprue",
+        "operation": "join",
+        "taper": "1.2 deg",
+        "targets": [
+          "Tool 0"
+        ]
+      }
+    },
+    {
+      "command": "solid.combine",
+      "params": {
+        "name": "Sprue cut",
+        "operation": "cut",
+        "target": "Mold",
+        "tools": [
+          "Tool 0"
+        ]
+      }
+    },
+    {
+      "command": "solid.sphere",
+      "params": {
+        "center": [
+          -14.3091,
+          0.0,
+          -51.4812
+        ],
+        "name": "Nozzle seat",
+        "operation": "cut",
+        "radius": 13.7,
+        "targets": [
+          "Mold"
+        ]
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "base": [
+          -14.3091,
+          0.0,
+          -25.4
+        ],
+        "height": 6.075,
+        "name": "Cold-slug well over the sprue",
+        "operation": "cut",
+        "radius": 3.0375,
+        "targets": [
+          "Mold"
+        ]
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "base": [
+          -14.3091,
+          0.0,
+          -25.4
+        ],
+        "height": 19.0716,
+        "name": "Runner to pin gate 1",
+        "operation": "cut",
+        "radius": 2.3812,
+        "targets": [
+          "Mold"
+        ]
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "axis": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "base": [
+          0.0,
+          0.0,
+          0.5
+        ],
+        "body_name": "Tool 4",
+        "height": 1.0,
+        "name": "Pin gate 1 and its drop start",
+        "radius": 0.75
+      }
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "direction": "positive",
+        "distance": 24.9,
+        "face": [
+          0.0,
+          0.0,
+          -0.5
+        ],
+        "face_body": "Tool 4",
+        "name": "Pin gate 1 and its drop",
+        "operation": "join",
+        "taper": "1.2 deg",
+        "targets": [
+          "Tool 4"
+        ]
+      }
+    },
+    {
+      "command": "solid.combine",
+      "params": {
+        "name": "Pin gate 1 and its drop cut",
+        "operation": "cut",
+        "target": "Mold",
+        "tools": [
+          "Tool 4"
+        ]
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "corner": [
+          -31.541,
+          -1.5875,
+          0.0
+        ],
+        "height": 0.0254,
+        "length": 1.516,
+        "name": "Cavity 1 -X vent land",
+        "operation": "cut",
+        "targets": [
+          "Mold"
+        ],
+        "width": 3.175
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "corner": [
+          30.025,
+          -1.5875,
+          0.0
+        ],
+        "height": 0.0254,
+        "length": 1.516,
+        "name": "Cavity 1 +X vent land",
+        "operation": "cut",
+        "targets": [
+          "Mold"
+        ],
+        "width": 3.175
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "corner": [
+          -1.5875,
+          -21.366,
+          0.0
+        ],
+        "height": 0.0254,
+        "length": 3.175,
+        "name": "Cavity 1 -Y vent land",
+        "operation": "cut",
+        "targets": [
+          "Mold"
+        ],
+        "width": 1.516
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "corner": [
+          -1.5875,
+          19.85,
+          0.0
+        ],
+        "height": 0.0254,
+        "length": 3.175,
+        "name": "Cavity 1 +Y vent land",
+        "operation": "cut",
+        "targets": [
+          "Mold"
+        ],
+        "width": 1.516
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "corner": [
+          3.5719,
+          -1.5875,
+          -25.4
+        ],
+        "height": 0.0508,
+        "length": 2.2066,
+        "name": "Runner 1 vent land",
+        "operation": "cut",
+        "targets": [
+          "Mold"
+        ],
+        "width": 3.175
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "corner": [
+          -56.925,
+          -1.5875,
+          0.0
+        ],
+        "height": 0.5588,
+        "length": 25.384,
+        "name": "Cavity 1 -X vent relief",
+        "operation": "cut",
+        "targets": [
+          "Mold"
+        ],
+        "width": 3.175
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "corner": [
+          31.541,
+          -1.5875,
+          0.0
+        ],
+        "height": 0.5588,
+        "length": 25.384,
+        "name": "Cavity 1 +X vent relief",
+        "operation": "cut",
+        "targets": [
+          "Mold"
+        ],
+        "width": 3.175
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "corner": [
+          -1.5875,
+          -46.75,
+          0.0
+        ],
+        "height": 0.5588,
+        "length": 3.175,
+        "name": "Cavity 1 -Y vent relief",
+        "operation": "cut",
+        "targets": [
+          "Mold"
+        ],
+        "width": 25.384
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "corner": [
+          -1.5875,
+          21.366,
+          0.0
+        ],
+        "height": 0.5588,
+        "length": 3.175,
+        "name": "Cavity 1 +Y vent relief",
+        "operation": "cut",
+        "targets": [
+          "Mold"
+        ],
+        "width": 25.384
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "corner": [
+          5.7785,
+          -1.5875,
+          -25.4
+        ],
+        "height": 0.5588,
+        "length": 51.1465,
+        "name": "Runner 1 vent relief",
+        "operation": "cut",
+        "targets": [
+          "Mold"
+        ],
+        "width": 3.175
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "base": [
+          0.0,
+          0.0,
+          3.0525
+        ],
+        "height": 26.4,
+        "name": "Ejector pin on F1, cavity 1",
+        "operation": "cut",
+        "radius": 12.5,
+        "targets": [
+          "Mold"
+        ]
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "base": [
+          49.575,
+          39.4,
+          -41.1625
+        ],
+        "height": 70.615,
+        "name": "Dowel hole",
+        "operation": "cut",
+        "radius": 3.175,
+        "targets": [
+          "Mold"
+        ]
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "base": [
+          -43.225,
+          -39.4,
+          -41.1625
+        ],
+        "height": 70.615,
+        "name": "Dowel hole",
+        "operation": "cut",
+        "radius": 3.175,
+        "targets": [
+          "Mold"
+        ]
+      }
+    },
+    {
+      "command": "solid.split_body",
+      "params": {
+        "body": "Mold",
+        "name": "Runner plane",
+        "plane": {
+          "normal": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "origin": [
+            0.0,
+            0.0,
+            -25.4
+          ]
+        }
+      }
+    },
+    {
+      "command": "solid.split_body",
+      "params": {
+        "body": "Mold",
+        "name": "Parting plane",
+        "plane": {
+          "normal": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "origin": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    }
+  ],
+  "note": "CamCraftLabs#234 three-plate injection mold for clean.brep.json (pp on the morgan-g100t, pin gate, shrinkage 1.75 %, parting plane at Z 0). Written by mold make; run it on the part: solidcraft-cli run <this file> --in <part.step> --out <halves.step>. The part's body must be named 'clean' in SolidCraft."
+}

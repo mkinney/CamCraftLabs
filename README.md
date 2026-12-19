@@ -15,6 +15,7 @@ Status: **works** (merged and usable), **pilot** (usable, with open work or a kn
 | [`ncfacts-extract`](docs/tools/ncfacts-extract.md) | Turns your own control manual into `ncfacts` on your own computer. | works | |
 | [`camcraft-audit`](docs/tools/camcraft-audit.md) | An MCP server that audits posted programs, saved projects and toolpaths. | pilot | |
 | [`nc-sim`](docs/tools/nc-sim.md) | Simulates an NC control from data: what it accepts, the path, the machine limits and the cycle time. | pilot | |
+| [`gcode-sim`](docs/tools/gcode-sim.md) | Simulates a posted program on a stock block, writes the machined part, and compares it with the model: over-cut, material left, pass or fail. | pilot | |
 | [`cl-check`](docs/tools/cl-check.md) | An independent gouge and collision check of 3-axis, indexed, 5-axis and lathe toolpaths. | works | |
 | [`offset-check`](docs/tools/offset-check.md) | Checks CamCraft's 2D offsets against two independent offset libraries. | works | |
 | [`schema-fingerprint`](docs/tools/schema-fingerprint.md) | Flags a changed saved project type that has no version bump or migration fixture. | works | |
@@ -44,6 +45,8 @@ Open limits: the Discord bot waits for its test-server run through the CamCraft 
 **Labs site.** `scripts/site/build.sh` builds the site; CI checks it on every pull request and deploys it from `main`. See [docs/evaluation-site.md](docs/evaluation-site.md).
 
 **Other folders.** Data (facts, formulas, references, support, test parts, the schema) and the council reports: [docs/tools/data.md](docs/tools/data.md).
+
+**Job results.** The pinned [results feed](https://github.com/mkinney/CamCraftLabs/issues/686) collects finished, failed and blocked jobs. [Report a job](docs/job-results.md).
 
 ## Words and acronyms
 
