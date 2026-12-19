@@ -2,9 +2,11 @@
 //! extreme, hole depth and R plane) against the travel, the spindle speed and the feed. Our own
 //! code (CamCraftLabs#663); the limits and their source come from the user.
 
+use camcraft_nclint::token::Code;
+
 use crate::known::{FeedMode, Mode};
 use crate::report::{Category, Cite};
-use crate::run::Ctx;
+use crate::run::{Ctx, fmt_num};
 use crate::state::{AXES, value};
 
 fn cite(cx: &Ctx<'_>) -> Cite {
@@ -112,6 +114,18 @@ pub(crate) fn feed_max(cx: &mut Ctx<'_>, line: usize) {
     let msg = format!("F{f} is above the feed maximum {max} {}/min", limits.units);
     let c = cite(cx);
     cx.emit_other(line, Category::SoftLimits, "feed-max", msg, c);
+}
+
+/// Lists a spindle-synchronized move (G33, G33.1) as not checked against the feed maximum: the lead
+/// and the spindle give its feed, so it needs no F, and the real spindle speed is not known.
+pub(crate) fn sync_feed_max(cx: &mut Ctx<'_>, line: usize, mode: Code) {
+    if cx.limits.is_some_and(|l| l.feed_max.is_some()) {
+        let code = fmt_num(mode.1);
+        let why = format!(
+            "feed maximum not checked: the lead and the spindle speed give the feed (G{code})"
+        );
+        cx.report.skip(line, why);
+    }
 }
 
 /// Adds the number of points past each limit to its first finding.

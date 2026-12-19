@@ -115,10 +115,11 @@ impl Ctx<'_> {
         t.map_or("?".into(), |t| t.to_string())
     }
 
-    /// The checks of the feed of one feed move: F given where the mode needs it, set at all, and
+    /// Counts one feed move and checks its feed: F given where the mode needs it, set at all, and
     /// not above the feed maximum.
     pub(crate) fn feed(&mut self, b: &Block, mode: Code, fx: &Effects) {
         let line = b.line;
+        self.report.checked.feed_moves += 1;
         let arc_or_line = mode == g(10) || mode == g(20) || mode == g(30);
         let inverse = self.state.feed_mode == Mode::Set(FeedMode::InverseTime);
         if inverse && arc_or_line && !fx.has_f {

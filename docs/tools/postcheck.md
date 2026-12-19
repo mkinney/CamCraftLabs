@@ -84,7 +84,9 @@ subprogram in another file that leaves a transform on is not seen: the call is l
 After a rigid tap (G33.1) the position of its axes is unknown. With `--limits`, a
 program that sets no G20 or G21 is listed as not checked against the travel. The feed maximum is a
 feed per minute: each feed move in G95 (feed per revolution) or G93 (inverse time), or with an F or
-a feed mode that is not known, is listed as not checked against it.
+a feed mode that is not known, is listed as not checked against it. So is each G33 and G33.1 move,
+whose feed comes from the lead and the spindle speed. A G53 move after a line that may have changed
+the motion mode (a call, a branch) is listed as a move with no known motion mode.
 
 Each report also says what it checked (feed moves, arcs, radius pairs compared, cycle blocks,
 tool changes), so that a clean report shows its coverage.

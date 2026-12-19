@@ -214,9 +214,11 @@ impl<'a> Ctx<'a> {
         if fx.machine {
             self.first_motion(b.line, true);
             if self.state.motion == Mode::Set(g(10)) && has_axis(b) {
-                self.report.checked.feed_moves += 1;
                 self.feed(b, g(10), fx);
                 self.spindle(b, g(10));
+            } else if self.state.motion.is_unknown() && has_axis(b) {
+                self.report
+                    .skip(b.line, "G53 move with no known motion mode");
             }
             self.forget_axes(b);
             return;
@@ -233,7 +235,6 @@ impl<'a> Ctx<'a> {
         if fx.skip && has_axis(b) {
             // G31: a one-shot probe move at the feed rate; the modal motion stays as it was.
             self.first_motion(b.line, false);
-            self.report.checked.feed_moves += 1;
             self.feed(b, g(310), fx);
             self.tool_probed = true;
             self.list_transform(b.line);
@@ -292,7 +293,6 @@ impl<'a> Ctx<'a> {
         let feed_move = mode == g(10) || mode == g(20) || mode == g(30) || is_cycle(mode);
         let probe = (382..=385).contains(&mode.1) && mode.0 == 'G';
         if feed_move || probe {
-            self.report.checked.feed_moves += 1;
             self.feed(b, mode, fx);
         }
         if probe {
@@ -303,8 +303,8 @@ impl<'a> Ctx<'a> {
             return;
         }
         if is_sync(mode) {
-            // The lead and the spindle give the feed: no F is needed.
             self.report.checked.feed_moves += 1;
+            crate::travel::sync_feed_max(self, b.line, mode);
         }
         if feed_move || is_sync(mode) {
             self.spindle(b, mode);

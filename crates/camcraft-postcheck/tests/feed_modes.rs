@@ -1,6 +1,6 @@
 //! The feed modes G93, G94 and G95: the feed maximum is a feed per minute, so an F with another
-//! meaning is listed as not checked, and a switch needs a new F where a fact says so. Our own
-//! programs (CamCraftLabs#663).
+//! meaning is listed as not checked (so is a G33 or G33.1 move, whose feed is the lead and the
+//! spindle), and a switch needs a new F where a fact says so. Our own programs (CamCraftLabs#663).
 
 use camcraft_postcheck::{Binding, Limits, Report, check};
 
@@ -93,4 +93,45 @@ fn a_switch_needs_a_new_feed_and_cites_the_mode_it_goes_to() {
 fn g95_ends_inverse_time() {
     let r = run("linuxcnc", "G93 G1 X1 F1\nG95 X2 F1\nX3\nG81 X4 Z-1 R1\n");
     assert!(r.findings.is_empty(), "{:?}", r.findings);
+}
+
+#[test]
+fn a_synchronized_move_is_listed_not_passed() {
+    // A lead of 1 mm at 1000 rpm is 1000 mm/min, ten times the limit.
+    for control in camcraft_postcheck::binding::BUILTIN {
+        for code in ["G33", "G33.1"] {
+            let why = format!("give the feed ({code})");
+            for mode in ["G94", "G95"] {
+                let r = run(control, &format!("{mode} {code} Z-10 K1\nZ-12 K1\n"));
+                assert_eq!(listed(&r, &why), [1, 2], "{control} {mode} {code}");
+                assert_eq!(listed(&r, ""), [1, 2], "{control} {mode} {code}");
+                assert_eq!(r.checked.feed_moves, 2, "{control} {mode} {code}");
+                assert!(found(&r, "feed-max").is_empty(), "{control} {mode} {code}");
+            }
+        }
+    }
+}
+
+#[test]
+fn a_synchronized_move_is_not_listed_without_a_feed_maximum() {
+    let b = Binding::builtin("linuxcnc").expect("binding");
+    let l = Limits::from_json(r#"{"units":"mm","source":"probe","z":[-50,50]}"#).expect("limits");
+    for limits in [None, Some(&l)] {
+        let r = check(&format!("{HEAD}G33.1 Z-10 K1\n"), &b, limits).expect("check");
+        assert!(r.skipped.is_empty(), "{:?}", r.skipped);
+    }
+}
+
+#[test]
+fn a_machine_move_in_an_unknown_mode_is_listed() {
+    let lines = |r: &Report| -> Vec<usize> {
+        let why = "G53 move with no known motion mode";
+        let hit = r.skipped.iter().filter(|s| s.reason == why);
+        hit.map(|s| s.line + 1 - FIRST).collect()
+    };
+    let r = run("linuxcnc", "G1 X1 F50\no<sub> call\nG53 X5 F900\n");
+    assert_eq!(lines(&r), [3]);
+    // With a known mode it is checked (G1) or a rapid (G0): nothing to list.
+    let r = run("linuxcnc", "G1 X1 F50\nG53 X5\nG0 X1\nG53 X5\n");
+    assert!(lines(&r).is_empty(), "{:?}", r.skipped);
 }

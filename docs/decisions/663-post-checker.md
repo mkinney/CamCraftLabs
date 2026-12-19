@@ -159,7 +159,7 @@ The position is also unknown after a change of work offset (G54 to G59.3), a too
 
 A program that sets no units, or whose units are not known, has no travel or feed check; the report lists that as not checked.
 
-The feed maximum is a feed per minute. In G95 the F is a feed per revolution and in G93 an inverse time, so each feed move there is listed as not checked against the maximum; so is one whose F or feed mode is not known. The check runs on every feed move: lines, arcs, cycles, probe moves and G53 moves. The rate of a G95 move is not computed: it depends on the spindle speed that the machine really has (override, G96, a speed from before the program).
+The feed maximum is a feed per minute. In G95 the F is a feed per revolution and in G93 an inverse time, so each feed move there is listed as not checked against the maximum; so is one whose F or feed mode is not known. The check runs on lines, arcs, cycles, probe moves and G53 moves in G1. A spindle-synchronized move (G33, G33.1) has no F to compare: the lead and the spindle speed give its feed, so it is listed as not checked against the maximum too. A G53 move whose motion mode is not known is listed as such. The rate of a G95 or synchronized move is not computed: it depends on the spindle speed that the machine really has (override, G96, a speed from before the program).
 
 **Why.** Machine travel is in machine coordinates, a program is in work coordinates, and the work offset is not in the program. Only the user knows both.
 
