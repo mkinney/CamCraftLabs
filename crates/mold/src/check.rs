@@ -288,6 +288,8 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         hits.extend(ribs::check(&rules, brep, &field, t, s.pull)?);
         hits.extend(gussets::check(&rules, brep, &field, t, s.pull)?);
     }
+    let roots = crate::snap_root::check(&rules, brep, &mesh, &s.snap_arms, &hits)?;
+    hits.extend(roots);
     let (hinge_hits, hinge_facts) = hinge::check(&rules, &hinges, &s, &mat_id, &hints)?;
     hits.extend(hinge_hits);
     // The score is taken as if no note stood for anything: a folded finding never makes it
