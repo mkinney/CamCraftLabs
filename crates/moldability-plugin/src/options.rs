@@ -1,6 +1,7 @@
 //! The settings of a check: the fields of the `check` dialog, the same as the options of
-//! `mold check` (docs/mold.md): process, material, pull direction, parting plane, texture, side
-//! actions and flow leaders; and the machine that **Make mold** sizes an injection mold for (`mold make
+//! `mold check` (docs/mold.md): process, material, pull direction, parting plane and its
+//! shut-off faces, texture, side actions and flow leaders; and the machine that **Make mold**
+//! sizes an injection mold for (`mold make
 //! --machine`, CamCraftLabs#576) and its gate type (`mold make --gate`, CamCraftLabs#577).
 //! The defaults are the CLI's (`mold::Settings::default()`: injection, PP, pull +Z, the parting
 //! plane at the lowest point of the part, no texture, no side action), so the plugin checks as
@@ -18,8 +19,8 @@ pub const PANEL: &str = "moldability";
 /// The dialog fields, in the order SolidCraft draws them (it draws optional fields in the order
 /// of their keys, and this crate's JSON keeps keys sorted): flow_leaders, gate, gate_at,
 /// hardness, hinge, hinge_faces, machine, material, parting, process, pull, pull_pick, pull_xyz,
-/// side_actions, snap_arms, texture_depth, texture_faces, threads.
-pub const FIELDS: [&str; 18] = [
+/// shutoff_faces, side_actions, snap_arms, texture_depth, texture_faces, threads.
+pub const FIELDS: [&str; 19] = [
     "process",
     "material",
     "machine",
@@ -31,6 +32,7 @@ pub const FIELDS: [&str; 18] = [
     "pull_pick",
     "pull_xyz",
     "parting",
+    "shutoff_faces",
     "hardness",
     "side_actions",
     "snap_arms",
@@ -151,6 +153,10 @@ pub fn settings(params: &Value) -> Result<Settings, String> {
     }
     if let Some(t) = text(params, "side_actions") {
         s.side_actions = mold::settings::parse_side_actions(t)?;
+    }
+    if let Some(t) = text(params, "shutoff_faces") {
+        s.shutoff_faces =
+            mold::settings::parse_faces(t).map_err(|e| format!("shutoff_faces: {e}"))?;
     }
     // Hardness in Shore A (CamCraftLabs#619): 0 is "not given", as for the texture depth.
     if let Some(h) = number(params, "hardness")?
@@ -315,6 +321,11 @@ pub fn check_schema() -> Result<Value, String> {
         "parting".into(),
         json!({"type": "number", "title": "Parting plane height along the pull (-1 = lowest point of the part)",
                "default": PARTING_LOWEST, "unit": "mm", "x-solidcraft-section": "Parting plane"}),
+    );
+    props.insert(
+        "shutoff_faces".into(),
+        json!({"type": "string", "title": "Shut-off faces of a stepped parting line, as F3,F7 (empty = none)",
+               "default": "", "x-solidcraft-section": "Parting plane"}),
     );
     props.insert(
         "machine".into(),
