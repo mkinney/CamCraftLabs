@@ -1,0 +1,1 @@
+- A design with more than 200,000 mesh triangles is refused as soon as the reader passes that number; before, every face was meshed first, which could use up the plugin's memory and stop it with SolidCraft's own message (CamCraftLabs#760).

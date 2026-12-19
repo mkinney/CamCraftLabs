@@ -77,6 +77,7 @@ pub const ENTRIES: Entries = &[
     ("error.hinge_faces.unused", "hinge_faces: set hinge to `pick` (or leave hinge out)"),
     ("error.hinge_faces.which", "hinge_faces: pick the flat face of the thin web of each living hinge"),
     ("error.machine", "Choose the injection machine in Settings: the mold is sized for its nozzle, shot and clamp, and there is no default machine."),
+    ("error.memory", "this design is too large for the plugin's memory: checking it needs about {need} MiB, and the plugin has {free} MiB left of the {limit} MiB it may use. Export it to STEP and use the mold command-line tool"),
     ("error.no_body", "the design has no body to check"),
     ("error.no_entry", "no entry `{entry}`"),
     ("error.no_faces", "SolidCraft found none of this finding's faces; its row names them instead"),
@@ -92,7 +93,7 @@ pub const ENTRIES: Entries = &[
     ("error.pull_xyz.unused", "pull_xyz: set pull to `xyz` (or leave pull out)"),
     ("error.reply", "reply: {reason}"),
     ("error.row", "row `{row}` is not a finding of this panel; check the design again"),
-    ("error.too_large", "the design has {count} mesh triangles; the plugin takes at most {most}. Export it to STEP and use the mold command-line tool"),
+    ("error.too_large", "the design has more than {most} mesh triangles, the most that the plugin takes. Export it to STEP and use the mold command-line tool"),
     // A check that did not finish: what went wrong, and (`.todo`) what to do about it.
     ("failure.cancelled", "the check was cancelled"),
     ("failure.cancelled.todo", "Press Check again."),
