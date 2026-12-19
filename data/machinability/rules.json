@@ -193,6 +193,20 @@
         { "fix": "Mill a flat spot first and then drill.", "trade_off": "An extra operation." }
       ]
     },
+    "MACH-HOLE-CROSS": {
+      "severity": "costly",
+      "title": "Hole crosses another feature or a curved face",
+      "why": "Where a hole crosses another hole or a pocket, or starts or ends on a curved face, the drill is pushed sideways: it can wander or break. Where two holes meet, a burr is left inside that is hard to reach.",
+      "source": "Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.5 machined round holes: drill entry and exit surfaces square to the drill, the point of the drill in solid material where it must cross an opening, drilled and reamed holes that do not intersect",
+      "source_checked": false,
+      "pages": ["4.49-4.50, 4.52"],
+      "suggestions": [
+        { "fix": "Add a spot face or a flat, square to the hole, where the drill starts or leaves.", "trade_off": "A small change of the shape, and an extra operation." },
+        { "fix": "Drill a smaller pilot hole first.", "trade_off": "An extra tool and more cycle time; the burr stays." },
+        { "fix": "Change the order: drill the hole before the pocket or the other hole, so that the point of the drill stays in solid material.", "trade_off": "The later cut is interrupted, and the burr between the two must still be removed." },
+        { "fix": "Move the hole so that it does not meet the other feature.", "trade_off": "The design changes; a port that must connect cannot move." }
+      ]
+    },
     "MACH-HOLE-SMALL": {
       "severity": "note",
       "title": "Hole smaller than a practical drill",

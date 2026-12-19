@@ -43,7 +43,7 @@ Where the outcome shows (CamCraftLabs#334): the outcome of a card's button is sh
 
 ## Example reports
 
-The report pages of the SolidCraft test parts (the table in [machinability.md](machinability.md#test-parts)) are at <https://labs.craftydevs.org/machinability/examples/> (CamCraftLabs#256): an index with each part's score, verdict, finding count and what it is meant to show, and one page per part made with `machinability render <part> --page` (score, the two pictures, setups, findings with their fixes and sources). The machinability page links them.
+The report pages of the SolidCraft test parts (the table in [machinability-test-parts.md](machinability-test-parts.md)) are at <https://labs.craftydevs.org/machinability/examples/> (CamCraftLabs#256): an index with each part's score, verdict, finding count and what it is meant to show, and one page per part made with `machinability render <part> --page` (score, the two pictures, setups, findings with their fixes and sources). The machinability page links them.
 
 `scripts/site/machinability_examples.py` writes them, and `scripts/site/build.sh` runs it on every site build with the CLI of that commit, so the pages follow the rules; they are deployed with the machinability folder (the `pages` job of `ci.yml`, CamCraftLabs#338). The site build reads each part from the stored output of its design (`data/machinability/solidcraft/<name>.brep.json`), so CI needs no SolidCraft; `--from-designs` reads the designs (`tools/solidcraft-parts/designs/<name>.sc`) through SolidCraft headless instead:
 

@@ -5,7 +5,7 @@ mod common;
 
 use common::data;
 use findings::Severity;
-use machinability::engage::Engage;
+use machinability::engage::{Engage, Length};
 use machinability::settings::{ThreadSpec, parse_thread};
 use machinability::threads::{Place, check_at};
 use machinability::{Settings, analyze_file, material, rules};
@@ -170,12 +170,23 @@ fn a_hole_thread_marks_its_faces() {
         faces: &faces,
         from: "named by the hole feature",
     };
-    let hits = check_at(&r, &spec, &m, place).expect("check");
+    let hits = check_at(&r, &spec, Length::Allowed(6.0), &m, place).expect("check");
     let h = hits
         .iter()
         .find(|h| h.finding.rule_id == "MACH-THREAD-ENGAGE")
         .expect("finding");
     assert_eq!(h.faces, vec![4, 5]);
+    assert!(
+        h.finding
+            .what
+            .ends_with("needs about 10.6 mm of thread; the hole allows 6.0 mm"),
+        "{}",
+        h.finding.what
+    );
+    assert_eq!(
+        h.finding.why.measured.as_deref(),
+        Some("6.0 mm of thread the hole allows")
+    );
     assert_eq!(h.at, [1.0, 2.0, 3.0]);
     assert_eq!(
         h.finding.location.detail.as_deref(),

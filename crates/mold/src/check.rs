@@ -1,5 +1,6 @@
 //! Runs every part check along the pull and gathers the findings, the marked faces and the
-//! offered draft steps, and the gate and weld-line hints (CamCraftLabs#571) apart from them.
+//! offered draft steps, the shut-off faces the user marks (CamCraftLabs#623), and the gate and
+//! weld-line hints (CamCraftLabs#571) apart from them.
 //! Provenance: our own code.
 
 use crate::hit::Hit;
@@ -61,9 +62,13 @@ pub struct Check {
     pub hinges: Vec<hinge::Facts>,
 }
 
-/// Hinge (CamCraftLabs#626) and thread (CamCraftLabs#644) marks are checked for injection
-/// molding only: another process refuses them rather than drop them unchecked.
+/// Hinge (CamCraftLabs#626), thread (CamCraftLabs#644) and shut-off (CamCraftLabs#623) marks are
+/// checked for injection molding only: another process refuses them rather than drop them
+/// unchecked.
 fn refuse_injection_marks(s: &Settings, part: &str) -> Result<(), String> {
+    if !s.shutoff_faces.is_empty() {
+        return Err("shut-off faces are checked for injection molding only".into());
+    }
     if !s.hinges.is_empty() {
         return Err(format!(
             "hinge marks are for injection molding; {part} has no living hinge"
@@ -132,6 +137,10 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     }
     let mut held_faces = undercut::held_faces(brep, &field, &held);
     held_faces.extend(&thread_faces);
+    // A marked shut-off face is measured against MOLD-DRAFT-SHUTOFF, not the draft of a wall.
+    // A textured one keeps its texture draft check (MOLD-DRAFT-TEXTURE), which can ask more.
+    let shutoff_plain = s.shutoff_faces.iter().filter(|f| !s.textured(**f));
+    let not_drafted: Vec<usize> = held_faces.iter().chain(shutoff_plain).copied().collect();
 
     // The marked living hinges (CamCraftLabs#626), measured early so a bad mark is refused.
     let hinges = hinge::measure_all(brep, &s.hinges)?;
@@ -166,6 +175,12 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         &s.side_actions,
     )?);
     hits.extend(thread::check(&rules, brep, &threads, s.pull, parting)?);
+    hits.extend(crate::shutoff::check(
+        &rules,
+        brep,
+        &s.shutoff_faces,
+        s.pull,
+    )?);
     let draft_without =
         |skip: &[usize]| draft::check(&rules, brep, &mesh, &field, skip, &s, parting, &mat);
     // Molded lettering (CamCraftLabs#620): one MOLD-TEXT note for each logo or label that breaks
@@ -177,7 +192,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     for (mut note, faces) in text::check(&rules, &lettering)? {
         let others: Vec<usize> = (0..brep.faces.len())
             .filter(|f| !faces.contains(f))
-            .chain(held_faces.iter().copied())
+            .chain(not_drafted.iter().copied())
             .collect();
         let mut hidden = draft_without(&others)?.0;
         hidden.extend(corners::on_faces(&rules, brep, nominal, &faces)?);
@@ -185,13 +200,13 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         notes.push(note);
         covered.extend(faces);
     }
-    let no_draft: Vec<usize> = held_faces.iter().chain(&covered).copied().collect();
+    let no_draft: Vec<usize> = not_drafted.iter().chain(&covered).copied().collect();
     let (draft_hits, steps) = draft_without(&no_draft)?;
     let mut corner_hits = corners::check(&rules, brep, nominal, &covered)?;
     let scored_dc: Vec<Hit> = if covered.is_empty() {
         draft_hits.iter().chain(&corner_hits).cloned().collect()
     } else {
-        let mut all = draft_without(&held_faces)?.0;
+        let mut all = draft_without(&not_drafted)?.0;
         all.extend(corners::check(&rules, brep, nominal, &[])?);
         all
     };

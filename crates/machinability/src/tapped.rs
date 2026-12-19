@@ -10,6 +10,7 @@
 
 use crate::brep::Brep;
 use crate::cyl;
+use crate::engage::Length;
 use crate::geom::V;
 use crate::holes;
 use crate::material::Material;
@@ -164,6 +165,17 @@ pub fn find(brep: &Brep, s: &Settings) -> Result<Vec<Tapped>, String> {
     Ok(out)
 }
 
+/// The longest thread a hole allows, for MACH-THREAD-ENGAGE: nobody gives its depth, so the
+/// assumed full thread of 2 x D is not compared. A through hole allows its depth; a blind hole
+/// the deepest full thread with a bottoming tap (not capped at 2 x D).
+fn allows(t: &threads::Thread, h: &TapHole) -> Length {
+    Length::Allowed(if h.blind {
+        taproom::deepest(t, h.depth, TapKind::Bottoming)
+    } else {
+        h.depth
+    })
+}
+
 /// The MACH-THREAD findings of the confirmed groups, hole by hole; a proposal gives none.
 pub fn check(rules: &Rules, tapped: &[Tapped], m: &Material) -> Result<Vec<Hit>, String> {
     let mut hits = Vec::new();
@@ -173,6 +185,7 @@ pub fn check(rules: &Rules, tapped: &[Tapped], m: &Material) -> Result<Vec<Hit>,
         } else {
             "a confirmed tap drill match"
         };
+        let t = threads::parse(&x.thread)?;
         for h in &x.holes {
             let spec = ThreadSpec {
                 spec: x.thread.clone(),
@@ -184,7 +197,7 @@ pub fn check(rules: &Rules, tapped: &[Tapped], m: &Material) -> Result<Vec<Hit>,
                 faces: &h.faces,
                 from,
             };
-            hits.extend(threads::check_at(rules, &spec, m, place)?);
+            hits.extend(threads::check_at(rules, &spec, allows(&t, h), m, place)?);
         }
     }
     Ok(hits)
