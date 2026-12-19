@@ -26,7 +26,10 @@ source, note or file. The one exception is an `app UI string` row (today three: 
 The rejected words of the second pass are in the same file.
 
 **Near senses.** A word for a neighbouring sense that still helps (for example the burr for *deburr*)
-is `low`, and its note names the sense.
+is `low`, and its note names the sense. A note may not deny the wanted sense: four such words (ar
+*lead-in*, cs *dwell* and *helix*, no *dwell*) are in `rejected-senses.tsv`, and the second pass's test
+now also holds for the 15 languages that got their first book rows in this pass. Their older termbase
+rows, and the languages that had book rows before, are not changed here.
 
 **Maker translations.** The December 2025 Haas mill manual was read page against page in English,
 Polish and Italian. Its Polish and Italian text reads as machine-made, so its rows are `low`. Two of

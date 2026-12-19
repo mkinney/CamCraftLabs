@@ -264,6 +264,9 @@ first-pass rows were read again for the high-risk senses before they came in (no
   `rejected-senses.tsv` with the sense the page gives: centre drill for *spot drill*, deep-hole or
   percussion drilling for *peck*, a counterbore for *countersink*, and so on. A test keeps the two apart.
 - A near sense that still helps a translator is `low`, and its note names the sense (`sense: burr`).
+  It may not deny the wanted sense: ar *lead-in*, cs *dwell* and *helix* and no *dwell* did, so they are
+  in `rejected-senses.tsv`. The test of the second pass also covers the 15 languages that got their
+  first book rows here, except their older termbase rows.
 - `maker's translation, reads as machine-made`: the December 2025 Haas manuals in Polish and
   Italian. Such a row is always `low`.
 - *Spot drill* is still blank in most languages: the books name the centre drill only.

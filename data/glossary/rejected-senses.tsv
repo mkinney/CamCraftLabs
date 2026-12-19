@@ -16,13 +16,16 @@ rank	term	sense_wanted	language	rejected_word	source	actual_sense
 96	lead-out	lead-out	tr	uzaklaşma	MEGEP-TR-FREZE-CEVRIM p. 25	retract of a boring cycle (G86), not a lead-out move
 222	spot drill	spot drill	tr	punta matkabı	MEGEP-TR-TEMEL-TORNA-1 p. 75	centre drill or centring, not a spot drill
 68	datum	datum	ar	السطح المرجعي	AR-CNCMILL-EXAMPLES p. 255	retract (R) plane, not a datum
+71	lead-in	lead-in	ar	حركة الاقتراب	AR-CNCLATHE-U2-FANUC p. 157	approach move of a cycle, not a lead-in arc
 217	peck	peck drilling	ar	ثقب عميق	AR-CNCMILL-U3-2019 p. 8	deep-hole drilling, not the pecking cycle
 222	spot drill	spot drill	ar	بنطة المركز	AR-CNCMILL-U3-2019 p. 125	centre drill or centring, not a spot drill
 222	spot drill	spot drill	ar	ثقب المركز	AR-ADVTURN-U1 p. 39	centre drill or centring, not a spot drill
 44	pocket	pocket	cs	kapsa	CS-SHIGLEY p. 684	bearing lubrication pocket
 80	stepover	stepover	cs	šířka záběru	CS-HUMAR-2003 p. 26	width of the cutting edge in turning (ap), not a stepover
 96	lead-out	lead-out	cs	výběh	CS-SHIGLEY p. 724	thread run-out
+100	dwell	dwell	cs	prodleva	CS-LEINVEBER-TABULKY PDF p. 192	dwell in a mechanism's motion, not the G04 command
 107	balloon	balloon	cs	pozice	CS-SHIGLEY p. 98	position letter code of a table
+209	helix	helix	cs	šroubovice	CS-LEINVEBER-TABULKY PDF p. 11	the curve, not the CAM entry move
 217	peck	peck drilling	cs	vrtání hlubokých děr	CS-HUMAR-2003 p. 36	deep-hole drilling, not the pecking cycle
 222	spot drill	spot drill	cs	navrtávák	CS-LEINVEBER-TABULKY PDF p. 161	centre drill or centring, not a spot drill
 217	peck	peck drilling	da	dybdeboring	SIEMENS-SHOPTURN-DA-2008 p. 169	deep-hole drilling, not the pecking cycle
@@ -69,6 +72,7 @@ rank	term	sense_wanted	language	rejected_word	source	actual_sense
 19	joint	rigid	no	fast forbindelse	NO-HAUGEN-1986 p. 72	fixed connection in structures
 51	boss	boss	no	knast	NO-BOELENS-1997 p. 38	cam
 68	datum	datum	no	referanse	NO-OLSEN-INSTR-1992 p. 295	control signal
+100	dwell	dwell	no	oppholdsperiode	NO-ANSTEINSSON-1994 p. 168	general dictionary entry dwell, not the G04 command
 217	peck	peck drilling	no	dyphullsboring	NO-OLSEN-DREIING-1997 p. 109	deep-hole drilling, not the pecking cycle
 222	spot drill	spot drill	no	senterbor	NO-HERO-1999 p. 146	centre drill or centring, not a spot drill
 217	peck	peck drilling	pl	wiercenie głębokich otworów	PL-KUCZMASZEWSKI p. 160	deep-hole drilling, not the pecking cycle

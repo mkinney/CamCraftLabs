@@ -31,6 +31,8 @@ BOOK_SOURCE = re.compile(r'^([A-Z0-9][A-Z0-9-]*) (p\. \d+|pp\. \d+-\d+|PDF p\. \
 PARTIAL = {'solidcraft': {'de', 'ko'}, 'camcraft': set()}  # partial catalogs: at most medium
 # languages whose book rows all came with the second pass; sv and ro also have older rows, not read again for this rule
 SECOND_PASS = 'hi id th he bg tr'.split()
+# languages whose book rows all came with the third pass; their older termbase rows were not read again for this rule
+THIRD_PASS = 'ar cs da el fa fi hu it ko no pl pt ru uk vi'.split()
 
 
 def rows(name):
@@ -200,10 +202,11 @@ class GlossaryFiles(unittest.TestCase):
         offered = [r for lg in sorted({c['language'] for c in cells}) for r in termbase.language_rows(ROOT, lg)]
         self.assertEqual(offered_rejects(cells, offered), [])
 
-    def test_no_second_pass_row_denies_the_sense_it_is_offered_for(self):
+    def test_no_new_row_denies_the_sense_it_is_offered_for(self):
         """A note may name a near sense; one that says `not a ...` describes a word for rejected-senses.tsv."""
-        denied = [(r['language'], r['term'], r['native_term']) for lg in SECOND_PASS
-                  for r in termbase.language_rows(ROOT, lg) if denies_sense(r)]
+        denied = [(r['language'], r['term'], r['native_term']) for lg in SECOND_PASS + THIRD_PASS
+                  for r in termbase.language_rows(ROOT, lg)
+                  if denies_sense(r) and not (lg in THIRD_PASS and r['origin'] == 'termbase')]
         self.assertEqual(denied, [])
         for note in ('sense: a drilling cycle, not a lead-in move', 'label of burr, not the operation'):
             self.assertTrue(denies_sense({'confidence': 'low', 'note': note}), note)
