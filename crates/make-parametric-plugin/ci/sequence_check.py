@@ -146,12 +146,17 @@ def show(results):
 
 def sequence(seq, sc, installed, approval, designs, scratch, refs):
     design = os.path.abspath(os.path.join(designs, seq["design"]))
-    steps, results, n = seq["steps"], [], 0
+    steps, results, n, last = seq["steps"], [], 0, -1
     while True:
         resolved = [resolve(s, results) for s in steps]
         todo = next((i for i, s in enumerate(resolved) if s is None), None)
         n += 1
         upto = len(steps) if todo is None else todo
+        # Each run must get further than the one before; a step that refers to itself or to a
+        # later step would replay the same prefix for ever.
+        if todo is not None and upto <= last:
+            return [f"step {todo + 1} refers to a result of a step that has not run before it"]
+        last = upto
         script = plugin_sequences.script(resolved[:upto], installed, approval)
         results, error = plugin_sequences.run_steps(sc, script, design, scratch, n, None, PLUGIN_ID)
         if todo is None or error is not None:

@@ -39,6 +39,7 @@
   "status.no_row": "Click a row first.",
   "error.bad_name": "{name} is not a parameter name: use letters, digits and _, start with a letter or _, at most 64 characters, and no unit, function or constant (mm, sin, pi).",
   "error.name_taken": "{name} is already a name in this design or in another group.",
+  "error.bad_selection": "{value} is not a group: give groups as a list of group ids or names, and names as a map from a group to its new name. Nothing was changed.",
   "error.no_group": "There is no group {group}. Press Scan again.",
   "error.too_many": "The design has more than {max} features; Make Parametric reads at most {max}."
 }
