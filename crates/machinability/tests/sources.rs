@@ -26,14 +26,15 @@ fn the_shipped_table_passes_the_source_check() {
 }
 
 #[test]
-fn the_table_cites_books_for_twenty_five_rules() {
+fn the_table_cites_books_for_twenty_seven_rules() {
     // the thirteen first rules, the five of the web research pass (CamCraftLabs#33),
     // MACH-NEAR-TRAVEL (CamCraftLabs#278), MACH-COOLANT (CamCraftLabs#290),
     // MACH-EDGE-ROUND (CamCraftLabs#291), MACH-FINISH (CamCraftLabs#292),
-    // MACH-FREEFORM-FINISH (CamCraftLabs#335), MACH-HOLD (CamCraftLabs#336) and
-    // MACH-EDGE-CHAMFER (CamCraftLabs#425)
+    // MACH-FREEFORM-FINISH (CamCraftLabs#335), MACH-HOLD (CamCraftLabs#336),
+    // MACH-EDGE-CHAMFER (CamCraftLabs#425), MACH-SHEET-HOLE (CamCraftLabs#641) and
+    // MACH-HOLE-EDGE (CamCraftLabs#612)
     let r = rules().unwrap_or_else(|e| panic!("{e}"));
-    assert_eq!(book_rules(&r).len(), 25, "{:?}", book_rules(&r));
+    assert_eq!(book_rules(&r).len(), 27, "{:?}", book_rules(&r));
 }
 
 /// The rules whose first source was Bralla or Boothroyd and Knight (before CamCraftLabs#164)
@@ -236,6 +237,12 @@ fn a_finding_carries_the_checked_page() {
 
 /// CamCraftLabs#97 item 5 is done: every rule of the shipped table that cites a book has its
 /// pages and `source_checked: true`. A new rule that cites a book needs its pages too.
+/// The exceptions are listed here. MACH-HOLE-EDGE: nobody has read its pages yet (CamCraftLabs#612,
+/// review of CamCraftLabs#629). MACH-SHEET-HOLE: its pages are those CamCraftLabs#641 gives, and its
+/// author had no copy of the book to read them again. Both show "(page not yet checked)" until
+/// someone reads them; then remove the rule from this list.
+const PAGES_NOT_YET_READ: [&str; 2] = ["MACH-HOLE-EDGE", "MACH-SHEET-HOLE"];
+
 #[test]
 fn every_rule_that_cites_a_book_is_checked() {
     let r = rules().unwrap_or_else(|e| panic!("{e}"));
@@ -246,10 +253,13 @@ fn every_rule_that_cites_a_book_is_checked() {
             !rule.source_checked || rule.pages.is_empty()
         })
         .collect();
-    assert!(
-        unchecked.is_empty(),
-        "rules without a checked page (see \"Checking the sources\" in docs/machinability.md): {unchecked:?}"
+    assert_eq!(
+        unchecked, PAGES_NOT_YET_READ,
+        "rules without a checked page (see \"Checking the sources\" in docs/machinability.md)"
     );
+    for id in PAGES_NOT_YET_READ {
+        assert!(r.rules[id].document().ends_with("(page not yet checked)"));
+    }
 }
 
 /// The rows of the checklist table in docs/machinability.md: id, books, pages, checked.

@@ -1,0 +1,352 @@
+# provenance: CamCraftLabs#662 piece 5, fr; CamCraft keys at 743f1c3ed3; terms from data/glossary: strings that need a native check
+key	proposed	terms	why
+Setups	Réglages	setup=réglage [candidate ROUTLEDGE-FTD-1994 p. 4807]	plural or variant of setup
+Stock	Brut	stock=brut [candidate WFT-3-2004 p. 27]	book medium [candidate]
+Origin	Point origine	origin=point origine [book-high WFT-2-2004 p. 69]	a ribbon command (set the origin) [book-high]
+Tools	Outils	tool=outil [candidate ROUTLEDGE-FTD-1994 p. 5497]	plural or variant of tool
+Paths	Trajectoires	path=trajectoire [book-high WFT-3-2004 p. 85]	plural or variant of path
+Drill	Foret	drill=foret [book-high ROUTLEDGE-FTD-1994 p. 1641]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [book-high]
+Setup	Réglage	setup=réglage [candidate ROUTLEDGE-FTD-1994 p. 4807]	ribbon section and page title as well as the clamping [candidate]
+Milling 2D	Fraisage 2D	milling=fraisage [book-high ROUTLEDGE-FTD-1994 p. 3367]	composed; terms settled
+Milling 3D	Fraisage 3D	milling=fraisage [book-high ROUTLEDGE-FTD-1994 p. 3367]	composed; terms settled
+Face		face=face [candidate ROUTLEDGE-FTD-1994 p. 1930]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [candidate]; same as English, no catalogue line
+Contour		contour=contour [candidate HAAS-FR-MILL-2023 p. 167]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [candidate]; same as English, no catalogue line
+Pocket	Poche	pocket=poche [candidate HAAS-FR-MILL-2023 p. 165]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [candidate]
+Slot	Rainure	slot=rainure [book-high ROUTLEDGE-FTD-1994 p. 4943]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [book-high]
+Adaptive	Adaptatif	adaptive=adaptatif [candidate ROUTLEDGE-FTD-1994 p. 69]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [candidate]
+Offset	Décalage	offset=décalage [candidate ROUTLEDGE-FTD-1994 p. 3682]	a radial offset distance (heights_page.rs), not only the work offset [candidate]
+Engrave	Graver	engrave=graver [candidate ROUTLEDGE-FTD-1994 p. 1821]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [candidate]
+Chamfer	Chanfrein	chamfer=chanfrein [book-high ROUTLEDGE-FTD-1994 p. 877]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [book-high]
+Thread	Filetage	thread=filetage [book-high ROUTLEDGE-FTD-1994 p. 5428]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [book-high]
+Bore	Alésage	bore=alésage [book-high ROUTLEDGE-FTD-1994 p. 613]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [book-high]
+3D Finish	Finition 3D	finish=finition [book-high ROUTLEDGE-FTD-1994 p. 2017]	composed; terms settled
+Deburr	Ébavurage	deburr=ébavurage [book-high DPE-I2-2015 p. 6]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [book-high]
+Multi-Axis Rough	Ébauche multiaxe	multi-axis=multiaxe [book-high WFT-2-2004 p. 69]; rough=ébauche [book-high WFT-2-2004 p. 323]	composed; terms settled
+Facing	Dresser	facing=dresser [book-high ROUTLEDGE-FTD-1994 p. 1931]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [book-high]
+Undercut	Contre-dépouille	undercut=contre-dépouille [candidate FR-COL-2010 p. 443]	books disagree [candidate]
+Groove Rough	Ébauche de gorge	groove=gorge [book-high ROUTLEDGE-FTD-1994 p. 2364]; rough=ébauche [book-high WFT-2-2004 p. 323]	composed; terms settled
+Groove Finish	Finition de gorge	groove=gorge [book-high ROUTLEDGE-FTD-1994 p. 2364]; finish=finition [book-high ROUTLEDGE-FTD-1994 p. 2017]	composed; terms settled
+Threading	Filetage	threading=filetage [book-high ROUTLEDGE-FTD-1994 p. 5430]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [book-high]
+Probe	Palpeur	probe=palpeur [book-high WFT-3-2004 p. 109]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [book-high]
+SETUP	RÉGLAGE	setup=réglage [candidate ROUTLEDGE-FTD-1994 p. 4807]	model-tree section heading [candidate]
+TOOLS	OUTILS	tool=outil [candidate ROUTLEDGE-FTD-1994 p. 5497]	plural or variant of tool
+(no operations yet)	(aucune opération pour l'instant)	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]	composed; terms settled
+WCS	SYSTÈME DE COORDONNÉES DE TRAVAIL	WCS=système de coordonnées de travail [candidate HAAS-FR-MILL-2023 p. 81]	long for a label [candidate]
+Operations	Opérations	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]	plural or variant of operation
+Fixtures	Montages	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	plural or variant of fixture
+ (fixture)	 (montage)	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+tool	outil	tool=outil [candidate ROUTLEDGE-FTD-1994 p. 5497]	book high [candidate]
+fixture	montage	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	`montage` also means an assembly [book-high]
+ball nose	fraise à bout hémisphérique	ball-nose=fraise à bout hémisphérique [book-high WFT-2-2004 p. 189]	plural or variant of ball-nose
+grooving blade	lame de rainurage	grooving=rainurage [book-high ROUTLEDGE-FTD-1994 p. 2365]	composed; terms settled
+chamfer mill	fraise conique	chamfer mill=fraise conique [candidate WFT-2-2004 p. 187]	book medium [candidate]
+touch probe	palpeur de contact	probe=palpeur [book-high WFT-3-2004 p. 109]	composed; terms settled
+plasma torch	torche plasma	torch=torche [book-high ROUTLEDGE-FTD-1994 p. 5505]	composed; terms settled
+sinker electrode	électrode d'enfonçage	electrode=électrode [book-high ROUTLEDGE-FTD-1994 p. 1749]	composed; terms settled
+EDM wire	fil d'électroérosion	wire=fil [book-high DPE-I1-2015 p. 31]	composed; terms settled
+No operation selected	Aucune opération sélectionnée	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]	composed; terms settled
+Tool library	Tableau d'outils	tool library=tableau d'outils [candidate HAAS-FR-MILL-2023 p. 52]	book medium [candidate]
+Save fixture to library	Enregistrer le montage dans la bibliothèque	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+Add material row	Ajouter une ligne de matière	material=matière [book-high ROUTLEDGE-FTD-1994 p. 3251]	composed; terms settled
+Apply holder	Appliquer le porte-outil	holder=porte-outil [book-high ROUTLEDGE-FTD-1994 p. 5497]	composed; terms settled
+Dowel holes	Trous de goujons	dowel=goujon [book-high ROUTLEDGE-FTD-1994 p. 1613]	composed; terms settled
+Lay it on the machine table (centred)	Poser sur la table de la machine (centré)	table=table [book-high ROUTLEDGE-FTD-1994 p. 5294]	composed; terms settled
+Show world origin axes	Afficher les axes du point origine global	origin=point origine [book-high WFT-2-2004 p. 69]	composed; terms settled
+Show origin names	Afficher les noms des points origine	origin=point origine [book-high WFT-2-2004 p. 69]	composed; terms settled
+Show all toolpaths	Afficher toutes les trajectoires de l'outil	toolpath=trajectoire de l'outil [book-high DPE-I2-2015 p. 253]	composed; terms settled
+state turning data (G96 + feed per rev)	indiquer les données de tournage (G96 + avance par tour)	turning=tournage [book-high ROUTLEDGE-FTD-1994 p. 5631]; feed=avance [book-high ROUTLEDGE-FTD-1994 p. 1970]	composed; terms settled
+Point 1 to plane level	Point 1 au niveau du plan	plane=plan [book-high ROUTLEDGE-FTD-1994 p. 4064]	composed; terms settled
+Electrode pickup	Prise de l'électrode	electrode=électrode [book-high ROUTLEDGE-FTD-1994 p. 1749]	composed; terms settled
+Skip pauses and homes	Ignorer les pauses et les retours à l'origine des axes de la machine	home=origine des axes de la machine [book-high WFT-2-2004 p. 69]	composed; terms settled
+Neck	Gorge de dégagement	neck=gorge de dégagement [book-high WFT-2-2004 p. 129]	long for a label [book-high]
+Smoothing per operation	Lissage par opération	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]	composed; terms settled
+Origin and orientation	Point origine et orientation	origin=point origine [book-high WFT-2-2004 p. 69]	composed; terms settled
+Add workholding	Ajouter un porte-pièce	workholding=porte-pièce [book-high WFT-3-2004 p. 117]	composed; terms settled
+Tool	Outil	tool=outil [candidate ROUTLEDGE-FTD-1994 p. 5497]	book high [candidate]
+Program	Programme	program=programme [book-high WFT-2-2004 p. 67]	post dialog group: program number and name [book-high]
+Plunge	Plongée	plunge=plongée [candidate WFT-2-2004 p. 231]	book medium [candidate]
+Engagement		engagement=engagement [candidate WFT-2-2004 p. 19]	book medium [candidate]; same as English, no catalogue line
+Cutter compensation	Compensation du rayon de l'outil	compensation=compensation du rayon de l'outil [book-high WFT-2-2004 p. 197]	composed; terms settled
+Work offset	Décalage d'origine	work offset=décalage d'origine [candidate HAAS-FR-MILL-2023 p. 47]	book medium [candidate]
+Infeed method	Méthode d'avance en plongée	infeed=avance en plongée [book-high ROUTLEDGE-FTD-1994 p. 2710]	composed; terms settled
+Stepdown	Profondeur de passe	stepdown=profondeur de passe [book-high WFT-2-2004 p. 19]	long for a label [book-high]
+Stepover	Prise de passe latérale	stepover=prise de passe latérale [candidate WFT-2-2004 p. 327]	long for a label [candidate]
+Feed optimization	Optimisation de l'avance	feed=avance [book-high ROUTLEDGE-FTD-1994 p. 1970]	composed; terms settled
+Spindle speed	Vitesse de broche	spindle speed=vitesse de broche [candidate HAAS-FR-MILL-2023 p. 24]	book medium [candidate]
+Stage down to Cut Z	Descendre par paliers jusqu'au Z de coupe	cut=couper [book-high ROUTLEDGE-FTD-1994 p. 1296]	composed; terms settled
+Small hole feed	Avance des petits trous	feed=avance [book-high ROUTLEDGE-FTD-1994 p. 1970]	composed; terms settled
+Pass depths	Profondeurs de passe	pass=passe [book-high ROUTLEDGE-FTD-1994 p. 3889]	composed; terms settled
+Wall moves by	La paroi se déplace de	wall=paroi [book-high ROUTLEDGE-FTD-1994 p. 5852]	composed; terms settled
+Electrode undersize	Sous-dimension de l'électrode	electrode=électrode [book-high ROUTLEDGE-FTD-1994 p. 1749]	composed; terms settled
+Electrode pass	Passe d'électrode	electrode=électrode [book-high ROUTLEDGE-FTD-1994 p. 1749]; pass=passe [book-high ROUTLEDGE-FTD-1994 p. 3889]	composed; terms settled
+Servo feed	Avance d'asservissement	feed=avance [book-high ROUTLEDGE-FTD-1994 p. 1970]	composed; terms settled
+Seek feed	Avance de recherche	feed=avance [book-high ROUTLEDGE-FTD-1994 p. 1970]	composed; terms settled
+Measure feed	Avance de mesure	feed=avance [book-high ROUTLEDGE-FTD-1994 p. 1970]	composed; terms settled
+Pass count	Nombre de passes	pass=passe [book-high ROUTLEDGE-FTD-1994 p. 3889]	composed; terms settled
+Program number	Numéro de programme	program=programme [book-high WFT-2-2004 p. 67]	composed; terms settled
+Program comment	Commentaire de programme	program=programme [book-high WFT-2-2004 p. 67]	composed; terms settled
+Twist tolerance	Tolérance de torsion	tolerance=tolérance [book-high ROUTLEDGE-FTD-1994 p. 5490]	composed; terms settled
+Dwell at bottom	Temps d'arrêt au fond	dwell=temps d'arrêt [book-high DPE-I2-2015 p. 75]	composed; terms settled
+Plane origin X	Point origine du plan X	plane=plan [book-high ROUTLEDGE-FTD-1994 p. 4064]; origin=point origine [book-high WFT-2-2004 p. 69]	composed; terms settled
+Plane origin Y	Point origine du plan Y	plane=plan [book-high ROUTLEDGE-FTD-1994 p. 4064]; origin=point origine [book-high WFT-2-2004 p. 69]	composed; terms settled
+Plane origin Z	Point origine du plan Z	plane=plan [book-high ROUTLEDGE-FTD-1994 p. 4064]; origin=point origine [book-high WFT-2-2004 p. 69]	composed; terms settled
+Cutting feed	Avance de coupe	feed=avance [book-high ROUTLEDGE-FTD-1994 p. 1970]	composed; terms settled
+Return feed	Avance de retour	feed=avance [book-high ROUTLEDGE-FTD-1994 p. 1970]	composed; terms settled
+Height above material	Hauteur au-dessus de la matière	material=matière [book-high ROUTLEDGE-FTD-1994 p. 3251]	composed; terms settled
+Overlap past the start	Recouvrement après le départ	overlap=recouvrement [book-high ROUTLEDGE-FTD-1994 p. 3803]	composed; terms settled
+Left-hand tap (posting unavailable)	Taraud à gauche (post-traitement indisponible)	tap=taraud [book-high ROUTLEDGE-FTD-1994 p. 5318]	composed; terms settled
+Pitch	Pas de la denture	pitch=pas de la denture [book-high WFT-2-2004 p. 199]	hole-pattern spacing (stock_quick_op/hole_pattern.rs) as well as thread pitch [book-high]
+Chamfer width	Largeur du chanfrein	chamfer=chanfrein [book-high ROUTLEDGE-FTD-1994 p. 877]	composed; terms settled
+Chamfer angle	Angle du chanfrein	chamfer=chanfrein [book-high ROUTLEDGE-FTD-1994 p. 877]	composed; terms settled
+Workpiece material	Matière de la pièce à usiner	workpiece=pièce à usiner [book-high ROUTLEDGE-FTD-1994 p. 5957]; material=matière [book-high ROUTLEDGE-FTD-1994 p. 3251]	composed; terms settled
+Compensation	Compensation du rayon de l'outil	compensation=compensation du rayon de l'outil [book-high WFT-2-2004 p. 197]	long for a label [book-high]
+Slot width	Largeur de rainure	slot=rainure [book-high ROUTLEDGE-FTD-1994 p. 4943]	composed; terms settled
+Passes		pass=passe [book-high ROUTLEDGE-FTD-1994 p. 3889]	plural or variant of pass; same as English, no catalogue line
+Feeds	Avances	feed=avance [book-high ROUTLEDGE-FTD-1994 p. 1970]	plural or variant of feed
+Set origin	Définir le point origine	origin=point origine [book-high WFT-2-2004 p. 69]	composed; terms settled
+Set origin (Z only)	Définir le point origine (Z seulement)	origin=point origine [book-high WFT-2-2004 p. 69]	composed; terms settled
+Clear toolpath	Effacer la trajectoire de l'outil	toolpath=trajectoire de l'outil [book-high DPE-I2-2015 p. 253]	composed; terms settled
+Delete operation	Supprimer l'opération	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]	composed; terms settled
+    Lay on a plane - pick three points	    Poser sur un plan - choisir trois points	plane=plan [book-high ROUTLEDGE-FTD-1994 p. 4064]	composed; terms settled
+Add coolant	Ajouter une huile de coupe	coolant=huile de coupe [book-high ROUTLEDGE-FTD-1994 p. 1156]	composed; terms settled
+Clear wall	Effacer la paroi	wall=paroi [book-high ROUTLEDGE-FTD-1994 p. 5852]	composed; terms settled
+Click a hole rim or a boss edge in the viewport: the origin goes to its centre.	Cliquer sur le bord d'un trou ou d'un bossage dans la vue : le point origine va à son centre.	boss=bossage [book-high ROUTLEDGE-FTD-1994 p. 618]; origin=point origine [book-high WFT-2-2004 p. 69]	composed; terms settled
+Constant surface speed (G96 + feed per rev)	Vitesse de coupe constante (G96 + avance par tour)	surface speed=vitesse de coupe [book-high WFT-2-2004 p. 13]; feed=avance [book-high ROUTLEDGE-FTD-1994 p. 1970]	composed; terms settled
+Corner radius	Rayon d'angle	corner radius=rayon d'angle [candidate FR-COL-2010 p. 493]	book medium [candidate]
+Cut feed	Avance de coupe	cut=couper [book-high ROUTLEDGE-FTD-1994 p. 1296]; feed=avance [book-high ROUTLEDGE-FTD-1994 p. 1970]	composed; terms settled
+Detect plate grid	Détecter la grille de la plaque	plate=plaque [book-high ROUTLEDGE-FTD-1994 p. 4076]	composed; terms settled
+Dowel pair	Paire de goujons	dowel=goujon [book-high ROUTLEDGE-FTD-1994 p. 1613]	composed; terms settled
+Draw holder	Dessiner le porte-outil	holder=porte-outil [book-high ROUTLEDGE-FTD-1994 p. 5497]	composed; terms settled
+Electrode X size	Dimension X de l'électrode	electrode=électrode [book-high ROUTLEDGE-FTD-1994 p. 1749]	composed; terms settled
+Electrode Y size	Dimension Y de l'électrode	electrode=électrode [book-high ROUTLEDGE-FTD-1994 p. 1749]	composed; terms settled
+Feed per rev	Avance par tour	feed=avance [book-high ROUTLEDGE-FTD-1994 p. 1970]	composed; terms settled
+Fixture name	Nom du montage	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+Flute length	Longueur taillée	flute length=longueur taillée [candidate WFT-2-2004 p. 131]	book medium [candidate]
+Gauge length	Longueur d'outil	gauge length=longueur d'outil [candidate HAAS-FR-MILL-2023 p. 34]	book medium [candidate]
+Holder diameter	Diamètre du porte-outil	holder=porte-outil [book-high ROUTLEDGE-FTD-1994 p. 5497]	composed; terms settled
+Holder length	Longueur du porte-outil	holder=porte-outil [book-high ROUTLEDGE-FTD-1994 p. 5497]	composed; terms settled
+Kerf width	Largeur du trait de scie	kerf=trait de scie [book-high ROUTLEDGE-FTD-1994 p. 4669]	composed; terms settled
+Library holder	Porte-outil de la bibliothèque	holder=porte-outil [book-high ROUTLEDGE-FTD-1994 p. 5497]	composed; terms settled
+Locate in a fixture	Positionner dans un montage	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+Material group	Groupe de matière	material=matière [book-high ROUTLEDGE-FTD-1994 p. 3251]	composed; terms settled
+Measured wear	Usure mesurée	wear=usure [book-high WFT-2-2004 p. 436]	composed; terms settled
+Model origin	Point origine du modèle	origin=point origine [book-high WFT-2-2004 p. 69]	composed; terms settled
+Move the fixture	Déplacer le montage	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+Neck slot width	Largeur de rainure de la gorge de dégagement	neck=gorge de dégagement [book-high WFT-2-2004 p. 129]; slot=rainure [book-high ROUTLEDGE-FTD-1994 p. 4943]	composed; terms settled
+New coolant	Nouvelle huile de coupe	coolant=huile de coupe [book-high ROUTLEDGE-FTD-1994 p. 1156]	composed; terms settled
+New coolant code	Code de la nouvelle huile de coupe	coolant=huile de coupe [book-high ROUTLEDGE-FTD-1994 p. 1156]	composed; terms settled
+Not a plate	Pas une plaque	plate=plaque [book-high ROUTLEDGE-FTD-1994 p. 4076]	composed; terms settled
+Number of passes	Nombre de passes	pass=passe [book-high ROUTLEDGE-FTD-1994 p. 3889]	composed; terms settled
+Place origin	Placer le point origine	origin=point origine [book-high WFT-2-2004 p. 69]	composed; terms settled
+Plane orientation	Orientation du plan	plane=plan [book-high ROUTLEDGE-FTD-1994 p. 4064]	composed; terms settled
+Plate thickness	Épaisseur de la plaque	plate=plaque [book-high ROUTLEDGE-FTD-1994 p. 4076]	composed; terms settled
+Remove this coolant from the machine	Retirer cette huile de coupe de la machine	coolant=huile de coupe [book-high ROUTLEDGE-FTD-1994 p. 1156]	composed; terms settled
+Reset to Program's unit	Revenir à l'unité du programme	program=programme [book-high WFT-2-2004 p. 67]	composed; terms settled
+Set this fixture's X / Y / Z and yaw	Définir X / Y / Z et lacet de ce montage	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+Shank diameter	Diamètre de la queue	shank=queue [book-high WFT-2-2004 p. 135]	composed; terms settled
+Shank length	Longueur de la queue	shank=queue [book-high WFT-2-2004 p. 135]	composed; terms settled
+Show the axes of the world origin, and the ground grid with them.	Afficher les axes du point origine global, avec la grille au sol.	origin=point origine [book-high WFT-2-2004 p. 69]	composed; terms settled
+Show the ground grid below the model. The grid needs the origin axes.	Afficher la grille au sol sous le modèle. La grille a besoin des axes du point origine.	origin=point origine [book-high WFT-2-2004 p. 69]	composed; terms settled
+Spindle +Z	Broche +Z	spindle=broche [book-high ROUTLEDGE-FTD-1994 p. 5038]	composed; terms settled
+Spindle rpm	Broche rpm	spindle=broche [book-high ROUTLEDGE-FTD-1994 p. 5038]	composed; terms settled
+The library is empty - save a fixture to it first.	La bibliothèque est vide - y enregistrer d'abord un montage.	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+The plane the three points are laid on.	Le plan sur lequel les trois points sont posés.	plane=plan [book-high ROUTLEDGE-FTD-1994 p. 4064]	composed; terms settled
+The width of toolpaths, height planes, outlines and axes.	La largeur des trajectoires de l'outil, des plans de hauteur, des contours et des axes.	toolpath=trajectoire de l'outil [book-high DPE-I2-2015 p. 253]; plane=plan [book-high ROUTLEDGE-FTD-1994 p. 4064]; outline=contour [book-high ROUTLEDGE-FTD-1994 p. 3778]	composed; terms settled
+Tool axis	Axe d'outil	tool axis=axe d'outil [candidate HAAS-FR-MILL-2023 p. 167]	book medium [candidate]
+Tool library…	Tableau d'outils…	tool library=tableau d'outils [candidate HAAS-FR-MILL-2023 p. 52]	book medium [candidate]
+Use this fixture as a grid plate: its holes (on its own Z) must form a regular grid	Utiliser ce montage comme plaque à grille : ses trous (sur son propre Z) doivent former une grille régulière	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]; plate=plaque [book-high ROUTLEDGE-FTD-1994 p. 4076]	composed; terms settled
+Which reading of the box the origin takes.	Quelle lecture de la boîte le point origine prend.	origin=point origine [book-high WFT-2-2004 p. 69]	composed; terms settled
+add coolant	ajouter une huile de coupe	coolant=huile de coupe [book-high ROUTLEDGE-FTD-1994 p. 1156]	composed; terms settled
+attach the holder with this placement (one undo step)	fixer le porte-outil avec ce placement (une seule étape d'annulation)	holder=porte-outil [book-high ROUTLEDGE-FTD-1994 p. 5497]	composed; terms settled
+draw the holder as a revolved outline	dessiner le porte-outil comme un contour de révolution	holder=porte-outil [book-high ROUTLEDGE-FTD-1994 p. 5497]; outline=contour [book-high ROUTLEDGE-FTD-1994 p. 3778]	composed; terms settled
+drop this material's row	retirer la ligne de cette matière	material=matière [book-high ROUTLEDGE-FTD-1994 p. 3251]	composed; terms settled
+mm above holder	mm au-dessus du porte-outil	holder=porte-outil [book-high ROUTLEDGE-FTD-1994 p. 5497]	composed; terms settled
+neck length	longueur de la gorge de dégagement	neck=gorge de dégagement [book-high WFT-2-2004 p. 129]	composed; terms settled
+neck Ø	Ø de la gorge de dégagement	neck=gorge de dégagement [book-high WFT-2-2004 p. 129]	composed; terms settled
+remove this piece from the assembly (undoable)	retirer cette pièce de l'assemblage (annulable)	assembly=assemblage [book-high ROUTLEDGE-FTD-1994 p. 326]	composed; terms settled
+set the work origin at this vertex	placer le point origine pièce sur ce sommet	origin=point origine [book-high WFT-2-2004 p. 69]	composed; terms settled
+shank length	longueur de la queue	shank=queue [book-high WFT-2-2004 p. 135]	composed; terms settled
+shank Ø	Ø de la queue	shank=queue [book-high WFT-2-2004 p. 135]	composed; terms settled
+the cutter, neck and shank its numbers draw, redrawn as they change	la fraise, la gorge de dégagement et la queue dessinées d'après ses valeurs, redessinées à chaque changement	neck=gorge de dégagement [book-high WFT-2-2004 p. 129]; shank=queue [book-high WFT-2-2004 p. 135]	composed; terms settled
+the holder as a revolved outline	le porte-outil comme contour de révolution	holder=porte-outil [book-high ROUTLEDGE-FTD-1994 p. 5497]; outline=contour [book-high ROUTLEDGE-FTD-1994 p. 3778]	composed; terms settled
+the holder is a cylinder with the holder diameter and length, redrawn as they change	le porte-outil est un cylindre dont le diamètre et la longueur sont ceux du porte-outil, redessiné à chaque changement	holder=porte-outil [book-high ROUTLEDGE-FTD-1994 p. 5497]; holder=porte-outil [book-high ROUTLEDGE-FTD-1994 p. 5497]	composed; terms settled
+the model direction of the lathe's +Z: from the chuck toward the free end	la direction dans le modèle du +Z du tour : du mandrin vers l'extrémité libre	chuck=mandrin [book-high ROUTLEDGE-FTD-1994 p. 935]	composed; terms settled
+the model point the moves carry: the insert's nose centre (model X, Y, Z)	le point du modèle que portent les déplacements : le centre du bec de la plaquette de coupe (X, Y, Z du modèle)	insert=plaquette de coupe [book-high WFT-2-2004 p. 101]; nose=bec [book-high ROUTLEDGE-FTD-1994 p. 3622]	composed; terms settled
+write the suggested spindle and feed (one undoable command)	écrire la broche et l'avance suggérées (une seule commande annulable)	spindle=broche [book-high ROUTLEDGE-FTD-1994 p. 5038]; feed=avance [book-high ROUTLEDGE-FTD-1994 p. 1970]	composed; terms settled
+Look at a work plane	Voir un plan de travail	plane=plan [book-high ROUTLEDGE-FTD-1994 p. 4064]	composed; terms settled
+Not available in the browser: the fixture library is a folder on disk	Indisponible dans le navigateur : la bibliothèque de montages est un dossier sur le disque	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+Origin axes	Axes du point origine	origin=point origine [book-high WFT-2-2004 p. 69]	composed; terms settled
+Origin not applied	Point origine non appliqué	origin=point origine [book-high WFT-2-2004 p. 69]	composed; terms settled
+from the library holder BT30 ER20	depuis le porte-outil de la bibliothèque BT30 ER20	holder=porte-outil [book-high ROUTLEDGE-FTD-1994 p. 5497]	composed; terms settled
+{} origin set	Point origine {} défini	origin=point origine [book-high WFT-2-2004 p. 69]	composed; terms settled
+{}: the drawing states no units - choose Millimeters or Inches	{} : le dessin n'indique pas d'unités - choisir Millimètres ou Pouces	drawing=dessin [book-high ROUTLEDGE-FTD-1994 p. 1634]	composed; terms settled
+{}: pick point {} of the plane	{} : choisir le point {} du plan	plane=plan [book-high ROUTLEDGE-FTD-1994 p. 4064]	composed; terms settled
+{}: pick point 1 of the plane	{} : choisir le point 1 du plan	plane=plan [book-high ROUTLEDGE-FTD-1994 p. 4064]	composed; terms settled
+workpiece material: {}	matière de la pièce à usiner : {}	workpiece=pièce à usiner [book-high ROUTLEDGE-FTD-1994 p. 5957]; material=matière [book-high ROUTLEDGE-FTD-1994 p. 3251]	composed; terms settled
+radial direction picked: {}	direction radiale choisie : {}	radial=radial [book-high ROUTLEDGE-FTD-1994 p. 4359]	composed; terms settled
+spindle direction picked: {}	direction de la broche choisie : {}	spindle=broche [book-high ROUTLEDGE-FTD-1994 p. 5038]	composed; terms settled
+Strikes fixture: {} - tinted in the viewport while selected	Heurte le montage : {} - teinté dans la vue tant qu'il est sélectionné	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+Fixture not resolved for move {}: no single fixture reproduces the hit as the steel stands now - regenerate to re-check	Montage non déterminé pour le déplacement {} : aucun montage unique ne reproduit le choc tel que l'acier se présente maintenant - régénérer pour revérifier	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]; fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+Add a {} operation\tRight-click to pin/unpin	Ajouter une opération {}\tClic droit pour épingler/désépingler	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]	composed; terms settled
+STEP solid kept as source ({} bytes)	Solide STEP conservé comme source ({} octets)	solid=solide [book-high ROUTLEDGE-FTD-1994 p. 4985]	composed; terms settled
+In use: library holder {}. Edit a point to make it a drawn outline.	En cours d'utilisation : porte-outil de la bibliothèque {}. Modifier un point pour en faire un contour dessiné.	holder=porte-outil [book-high ROUTLEDGE-FTD-1994 p. 5497]; outline=contour [book-high ROUTLEDGE-FTD-1994 p. 3778]	composed; terms settled
+Placed: radial {} to {}, spindle {} to {} {} from the tip	Placé : radial {} à {}, broche {} à {} {} depuis la pointe	radial=radial [book-high ROUTLEDGE-FTD-1994 p. 4359]; spindle=broche [book-high ROUTLEDGE-FTD-1994 p. 5038]	composed; terms settled
+{} has no fixtures to save.	{} n'a aucun montage à enregistrer.	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+Remove the generated path and keep the operation ({} restores it)	Supprimer la trajectoire générée et garder l'opération ({} la rétablit)	path=trajectoire [book-high WFT-3-2004 p. 85]; operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]	composed; terms settled
+Delete the operation and its toolpath ({} restores both)	Supprimer l'opération et sa trajectoire de l'outil ({} rétablit les deux)	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]; toolpath=trajectoire de l'outil [book-high DPE-I2-2015 p. 253]	composed; terms settled
+Coolant {} custom name	Nom personnalisé de l'huile de coupe {}	coolant=huile de coupe [book-high ROUTLEDGE-FTD-1994 p. 1156]	composed; terms settled
+seed produced no cached toolpath for Contour1 (status: {})	la graine n'a produit aucune trajectoire de l'outil en cache pour Contour1 (état : {})	toolpath=trajectoire de l'outil [book-high DPE-I2-2015 p. 253]	composed; terms settled
+moved fixture {name}	montage {name} déplacé	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+fixture not moved: {err}	montage non déplacé : {err}	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+turned fixture {name} {degrees} degrees about {about}	montage {name} tourné de {degrees} degrés autour de {about}	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+fixture not turned: {err}	montage non tourné : {err}	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+deleted '{name}' from the fixture library	'{name}' supprimé de la bibliothèque de montages	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+inserted fixture {name} from the library	montage {name} inséré depuis la bibliothèque	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+{label}: {axes} flipped - the posted program is mirrored	{label} : {axes} inversé - le programme post-traité est en miroir	program=programme [book-high WFT-2-2004 p. 67]	composed; terms settled
+workholding limit not changed: {err}	limite de porte-pièce non modifiée : {err}	workholding=porte-pièce [book-high WFT-3-2004 p. 117]	composed; terms settled
+program number not set: {err}	numéro de programme non défini : {err}	program=programme [book-high WFT-2-2004 p. 67]	composed; terms settled
+{name} suppressed: left out of the posted program	{name} désactivé : exclu du programme post-traité	program=programme [book-high WFT-2-2004 p. 67]	composed; terms settled
+{name} back in the posted program	{name} de retour dans le programme post-traité	program=programme [book-high WFT-2-2004 p. 67]	composed; terms settled
+posted {} file(s), one per operation, {lines} lines in {} to {}	{} fichier(s) post-traité(s), un par opération, {lines} lignes dans {} vers {}	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]	composed; terms settled
+plate not placed: {err}	plaque non placée : {err}	plate=plaque [book-high ROUTLEDGE-FTD-1994 p. 4076]	composed; terms settled
+not placed on the plate: {err}	non placé sur la plaque : {err}	plate=plaque [book-high ROUTLEDGE-FTD-1994 p. 4076]	composed; terms settled
+no plate grid: {err}	aucune grille de plaque : {err}	plate=plaque [book-high ROUTLEDGE-FTD-1994 p. 4076]	composed; terms settled
+holder not set: {err}	porte-outil non défini : {err}	holder=porte-outil [book-high ROUTLEDGE-FTD-1994 p. 5497]	composed; terms settled
+no operation named '{name}'	aucune opération nommée '{name}'	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]	composed; terms settled
+'{name}' is not an operation	'{name}' n'est pas une opération	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]	composed; terms settled
+closed operation {name}	opération {name} fermée	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]	composed; terms settled
+copy failed: operation '{name}' was not found	échec de la copie : opération '{name}' introuvable	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]	composed; terms settled
+copy failed: '{name}' is not an operation	échec de la copie : '{name}' n'est pas une opération	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]	composed; terms settled
+copied operation {label}	opération {label} copiée	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]	composed; terms settled
+material not set: {err}	matière non définie : {err}	material=matière [book-high ROUTLEDGE-FTD-1994 p. 3251]	composed; terms settled
+operation not created: {err}	opération non créée : {err}	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]	composed; terms settled
+pasted operation {name}; generate its toolpath when ready	opération {name} collée ; générer sa trajectoire de l'outil le moment venu	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]; toolpath=trajectoire de l'outil [book-high DPE-I2-2015 p. 253]	composed; terms settled
+operation kind not changed: {err}	type d'opération non modifié : {err}	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]	composed; terms settled
+deleted operation {name}	opération {name} supprimée	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]	composed; terms settled
+operation not deleted: {err}	opération non supprimée : {err}	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]	composed; terms settled
+operation renamed to {label}	opération renommée en {label}	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]	composed; terms settled
+cleared the toolpath of {name} - {} restores it	trajectoire de l'outil de {name} effacée - {} la rétablit	toolpath=trajectoire de l'outil [book-high DPE-I2-2015 p. 253]	composed; terms settled
+toolpath not cleared: {err}	trajectoire de l'outil non effacée : {err}	toolpath=trajectoire de l'outil [book-high DPE-I2-2015 p. 253]	composed; terms settled
+origin not placed: {err}	point origine non placé : {err}	origin=point origine [book-high WFT-2-2004 p. 69]	composed; terms settled
+fixture not marked: {err}	montage non marqué : {err}	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+unmarked {name} - the solid is a plain model again	{name} démarqué - le solide redevient un simple modèle	solid=solide [book-high ROUTLEDGE-FTD-1994 p. 4985]	composed; terms settled
+fixture not unmarked: {err}	montage non démarqué : {err}	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+fixture not changed: {err}	montage non modifié : {err}	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+deleted fixture {name}	montage {name} supprimé	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+fixture not deleted: {err}	montage non supprimé : {err}	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+{verb}; marked as {s}'s fixture{changed}	{verb} ; marqué comme montage de {s}{changed}	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+{verb}; marked as a fixture{changed}	{verb} ; marqué comme montage{changed}	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+fixture not imported: {err}	montage non importé : {err}	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+origin not placed: {why}	point origine non placé : {why}	origin=point origine [book-high WFT-2-2004 p. 69]	composed; terms settled
+origin not set: {why}	point origine non défini : {why}	origin=point origine [book-high WFT-2-2004 p. 69]	composed; terms settled
+generation of {name} cancelled - its old toolpath stays	génération de {name} annulée - son ancienne trajectoire de l'outil est conservée	toolpath=trajectoire de l'outil [book-high DPE-I2-2015 p. 253]	composed; terms settled
+generation of {name} discarded: the operation changed while it generated - generate it again	génération de {name} abandonnée : l'opération a changé pendant la génération - la générer à nouveau	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]	composed; terms settled
+fixture '{name}' not found	montage '{name}' introuvable	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+{name}: jaws open {}	{name} : mâchoires ouvertes à {}	jaws=mâchoires [book-high ROUTLEDGE-FTD-1994 p. 2861]	composed; terms settled
+neck not drawn: {e}	gorge de dégagement non dessinée : {e}	neck=gorge de dégagement [book-high WFT-2-2004 p. 129]	composed; terms settled
+operation not created: {e}	opération non créée : {e}	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]	composed; terms settled
+cannot add a {label} operation: {r}	impossible d'ajouter une opération {label} : {r}	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]	composed; terms settled
+{label}: not placed (at the origin)	{label} : non placé (au point origine)	origin=point origine [book-high WFT-2-2004 p. 69]	composed; terms settled
+holder Ø {} × {} {mm}, from {} to {} {mm} above the tip	porte-outil Ø {} × {} {mm}, de {} à {} {mm} au-dessus de la pointe	holder=porte-outil [book-high ROUTLEDGE-FTD-1994 p. 5497]	composed; terms settled
+Index swing refused: {why}	Pivotement d'indexage refusé : {why}	index=indexage [book-high WFT-3-2004 p. 115]	composed; terms settled
+Nothing was written to {file}; a program already there is unchanged.	Rien n'a été écrit dans {file} ; un programme déjà présent reste inchangé.	program=programme [book-high WFT-2-2004 p. 67]	composed; terms settled
+Use as fixture ({s})	Utiliser comme montage ({s})	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+       {axes} {} flipped - the program is mirrored on {}\n	       {axes} {} inversé - le programme est en miroir sur {}\n	program=programme [book-high WFT-2-2004 p. 67]	composed; terms settled
+  {label}  (not placed - at the origin)\n	  {label}  (non placé - au point origine)\n	origin=point origine [book-high WFT-2-2004 p. 69]	composed; terms settled
+  {} - the program is mirrored in {l} for this machine\n	  {} - le programme est en miroir sur {l} pour cette machine\n	program=programme [book-high WFT-2-2004 p. 67]	composed; terms settled
+ (and {n} more operations)	 (et {n} opérations de plus)	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]	composed; terms settled
+ (and {n} more rapid{})	 (et {n} mouvement{} en avance rapide de plus)	rapid=avance rapide [book-high WFT-2-2004 p. 11]	composed; terms settled
+ (nose_to_axis less the {:.3} mm stack under the rotary: {})	 (nose_to_axis moins la pile de {:.3} mm sous la table rotative : {})	rotary=table rotative [book-high ROUTLEDGE-FTD-1994 p. 4546]	composed; terms settled
+\"library\" must be a holder library name (see list_holder_library), got {v}	\"library\" doit être un nom de bibliothèque de porte-outils (voir list_holder_library), reçu {v}	holder=porte-outil [book-high ROUTLEDGE-FTD-1994 p. 5497]	composed; terms settled
+'Do not touch' item {} is also in the operation's machining selection - remove it from one list	L'élément 'Do not touch' {} figure aussi dans la sélection d'usinage de l'opération - le retirer d'une des listes	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]	composed; terms settled
+'{adjustable}' is not bolted to a plate - re-place the pair	'{adjustable}' n'est pas boulonné à une plaque - replacer la paire	plate=plaque [book-high ROUTLEDGE-FTD-1994 p. 4076]	composed; terms settled
+'{key}' is not an operation	'{key}' n'est pas une opération	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]	composed; terms settled
+'{name}' has no generated toolpath to clear	'{name}' n'a aucune trajectoire de l'outil générée à effacer	toolpath=trajectoire de l'outil [book-high DPE-I2-2015 p. 253]	composed; terms settled
+'{name}' is a built-in plate - its grid comes from its figures	'{name}' est une plaque intégrée - sa grille découle de ses valeurs	plate=plaque [book-high ROUTLEDGE-FTD-1994 p. 4076]	composed; terms settled
+'{name}' is a fixture - the Fixtures page places it	'{name}' est un montage - la page Montages le place	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]; fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+'{name}' is a fixture - workholding is checked for collisions, not machined	'{name}' est un montage - le porte-pièce est vérifié pour les collisions, pas usiné	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]; workholding=porte-pièce [book-high WFT-3-2004 p. 117]; collision=collision [book-high WFT-3-2004 p. 109]	composed; terms settled
+'{name}' is a {} operation; change its kind with the retype menu on its browser row	'{name}' est une opération {} ; changer son type avec le menu de changement de type sur sa ligne du navigateur	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]	composed; terms settled
+'{name}' is not a built-in accessory (an imported fixture has a fixed shape)	'{name}' n'est pas un accessoire intégré (un montage importé a une forme fixe)	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+'{name}' is not a built-in plate (an imported plate has a fixed shape)	'{name}' n'est pas une plaque intégrée (une plaque importée a une forme fixe)	plate=plaque [book-high ROUTLEDGE-FTD-1994 p. 4076]; plate=plaque [book-high ROUTLEDGE-FTD-1994 p. 4076]	composed; terms settled
+'{name}' is not a drilling operation	'{name}' n'est pas une opération de perçage	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]	composed; terms settled
+'{name}' is not a fixture - mark it on the Fixtures page first	'{name}' n'est pas un montage - le marquer d'abord sur la page Montages	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]; fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+'{n}' is not bolted to a plate's hole - re-place the pair	'{n}' n'est pas boulonné à un trou de plaque - replacer la paire	plate=plaque [book-high ROUTLEDGE-FTD-1994 p. 4076]	composed; terms settled
+'{op_name}' is not an operation	'{op_name}' n'est pas une opération	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]	composed; terms settled
+'{p}', a plate whose thickness is not stated (an imported plate)	'{p}', une plaque dont l'épaisseur n'est pas indiquée (une plaque importée)	plate=plaque [book-high ROUTLEDGE-FTD-1994 p. 4076]; plate=plaque [book-high ROUTLEDGE-FTD-1994 p. 4076]	composed; terms settled
+'{stock_name}' already states that workpiece material	'{stock_name}' indique déjà cette matière de la pièce à usiner	workpiece=pièce à usiner [book-high ROUTLEDGE-FTD-1994 p. 5957]; material=matière [book-high ROUTLEDGE-FTD-1994 p. 3251]	composed; terms settled
+'{}' has an invalid operation label	'{}' a une étiquette d'opération non valide	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]	composed; terms settled
+'{}' records a chord error and an unknown fidelity at once	'{}' enregistre à la fois une erreur de corde et une fidélité inconnue	chord=corde [book-high ROUTLEDGE-FTD-1994 p. 927]	composed; terms settled
+'{}' records a file tolerance without a known model chord	'{}' enregistre une tolérance de fichier sans corde de modèle connue	tolerance=tolérance [book-high ROUTLEDGE-FTD-1994 p. 5490]; chord=corde [book-high ROUTLEDGE-FTD-1994 p. 927]	composed; terms settled
+Boring needs a boring bar, '{}' is a {}	L'alésage exige une barre d'alésage, '{}' est de type {}	boring=alésage [book-high ROUTLEDGE-FTD-1994 p. 615]; boring bar=barre d'alésage [book-high WFT-2-2004 p. 117]	composed; terms settled
+C on {}, C off {}, spindle on {}, spindle off {}	C activé {}, C désactivé {}, broche activée {}, broche désactivée {}	spindle=broche [book-high ROUTLEDGE-FTD-1994 p. 5038]; spindle=broche [book-high ROUTLEDGE-FTD-1994 p. 5038]	composed; terms settled
+Form Turning needs a form gauge, '{}' is a {}	Le tournage de forme exige un calibre de forme, '{}' est de type {}	turning=tournage [book-high ROUTLEDGE-FTD-1994 p. 5631]; gauge=calibre [book-high ROUTLEDGE-FTD-1994 p. 2257]	composed; terms settled
+From selection: room {l:.3} x {w:.3} mm - the slot stays inside it	Depuis la sélection : espace {l:.3} x {w:.3} mm - la rainure reste à l'intérieur	slot=rainure [book-high ROUTLEDGE-FTD-1994 p. 4943]	composed; terms settled
+Groove Finish needs a grooving blade, '{}' is a {}	La finition de gorge exige une lame de rainurage, '{}' est de type {}	groove=gorge [book-high ROUTLEDGE-FTD-1994 p. 2364]; finish=finition [book-high ROUTLEDGE-FTD-1994 p. 2017]; grooving=rainurage [book-high ROUTLEDGE-FTD-1994 p. 2365]	composed; terms settled
+Groove Rough needs a grooving blade, '{}' is a {}	L'ébauche de gorge exige une lame de rainurage, '{}' est de type {}	groove=gorge [book-high ROUTLEDGE-FTD-1994 p. 2364]; rough=ébauche [book-high WFT-2-2004 p. 323]; grooving=rainurage [book-high ROUTLEDGE-FTD-1994 p. 2365]	composed; terms settled
+Parting needs a grooving blade, '{}' is a {}	Le tronçonnage exige une lame de rainurage, '{}' est de type {}	parting=tronçonnage [book-high WFT-2-2004 p. 97]; grooving=rainurage [book-high ROUTLEDGE-FTD-1994 p. 2365]	composed; terms settled
+Reduced fidelity: surfaces are approximated to within {}	Fidélité réduite : les surfaces sont approchées à {} près	surface=surface [book-high ROUTLEDGE-FTD-1994 p. 5249]	composed; terms settled
+a dowel pair needs two different holes (got {} twice)	une paire de goujons exige deux trous différents (reçu {} deux fois)	dowel=goujon [book-high ROUTLEDGE-FTD-1994 p. 1613]	composed; terms settled
+a probe operation mounts a touch probe, not a {}	une opération de palpage monte un palpeur de contact, pas un {}	probe=palpeur [book-high WFT-3-2004 p. 109]; operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]; probe=palpeur [book-high WFT-3-2004 p. 109]	composed; terms settled
+a {angle_deg}-degree chamfer takes a {want:.0}-degree cone; '{}' has {} degrees	un chanfrein de {angle_deg} degrés exige un cône de {want:.0} degrés ; '{}' a {} degrés	chamfer=chanfrein [book-high ROUTLEDGE-FTD-1994 p. 877]	composed; terms settled
+a {kind} cuts its authored slot at depth - there is no area to bound	un {kind} coupe sa rainure définie en profondeur - il n'y a aucune zone à borner	cut=couper [book-high ROUTLEDGE-FTD-1994 p. 1296]; slot=rainure [book-high ROUTLEDGE-FTD-1994 p. 4943]	composed; terms settled
+a {what} has no slot travel (got {:.3} mm)	un {what} n'a aucune course de rainure (reçu {:.3} mm)	slot=rainure [book-high ROUTLEDGE-FTD-1994 p. 4943]; travel=course [book-high ROUTLEDGE-FTD-1994 p. 5553]	composed; terms settled
+a {} cuts with no turning footprint	un {} coupe sans empreinte de tournage	cut=couper [book-high ROUTLEDGE-FTD-1994 p. 1296]; turning=tournage [book-high ROUTLEDGE-FTD-1994 p. 5631]	composed; terms settled
+a {} operation cuts with a {}	une opération {} coupe avec un {}	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]; cut=couper [book-high ROUTLEDGE-FTD-1994 p. 1296]	composed; terms settled
+a {} operation has no milling feed to suggest	une opération {} n'a aucune avance de fraisage à suggérer	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]; milling=fraisage [book-high ROUTLEDGE-FTD-1994 p. 3367]; feed=avance [book-high ROUTLEDGE-FTD-1994 p. 1970]	composed; terms settled
+a {} operation has no turning feed to suggest	une opération {} n'a aucune avance de tournage à suggérer	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]; turning=tournage [book-high ROUTLEDGE-FTD-1994 p. 5631]; feed=avance [book-high ROUTLEDGE-FTD-1994 p. 1970]	composed; terms settled
+a {} operation must cut downward: its top height resolves below its bottom height (check the From references)	une opération {} doit couper vers le bas : sa hauteur haute se résout sous sa hauteur basse (vérifier les références Depuis)	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]; cut=couper [book-high ROUTLEDGE-FTD-1994 p. 1296]	composed; terms settled
+because the program posted with {chosen_label}	car le programme a été post-traité avec {chosen_label}	program=programme [book-high WFT-2-2004 p. 67]	composed; terms settled
+coordinate system '{trimmed}' has a non-finite origin	le système de coordonnées '{trimmed}' a un point origine non fini	origin=point origine [book-high WFT-2-2004 p. 69]	composed; terms settled
+dowels needs \"{k}\"	les goujons exigent \"{k}\"	dowel=goujon [book-high ROUTLEDGE-FTD-1994 p. 1613]	composed; terms settled
+drilling dwell {dwell} s is not usable - give a dwell at the hole bottom from 0 to {MAX_DWELL_S} seconds	temps d'arrêt de perçage {dwell} s inutilisable - indiquer un temps d'arrêt au fond du trou de 0 à {MAX_DWELL_S} secondes	dwell=temps d'arrêt [book-high DPE-I2-2015 p. 75]; dwell=temps d'arrêt [book-high DPE-I2-2015 p. 75]; dwell=temps d'arrêt [book-high DPE-I2-2015 p. 75]	composed; terms settled
+edm.codes.{k} {t:?} holds a bracket - a code is a word the control executes, never commentary	edm.codes.{k} {t:?} contient une parenthèse - un code est un mot que la commande exécute, jamais un commentaire	control=commande [book-high ROUTLEDGE-FTD-1994 p. 1144]	composed; terms settled
+fixture #{n} has no name	le montage n°{n} n'a pas de nom	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+fixture '{model}': mod_jaw key not understood, dropped on load, kept as plain steel: {why}	montage '{model}' : clé mod_jaw non comprise, ignorée au chargement, conservé comme simple acier : {why}	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+fixture '{model}': plate grid dropped on load, kept as plain steel: {why}	montage '{model}' : grille de plaque ignorée au chargement, conservé comme simple acier : {why}	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]; plate=plaque [book-high ROUTLEDGE-FTD-1994 p. 4076]	composed; terms settled
+fixture '{model}': plate location dropped on load: no plate or a non-finite turn	montage '{model}' : emplacement de plaque ignoré au chargement : pas de plaque ou rotation non finie	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]; plate=plaque [book-high ROUTLEDGE-FTD-1994 p. 4076]; plate=plaque [book-high ROUTLEDGE-FTD-1994 p. 4076]	composed; terms settled
+fixture '{model}': plate location not understood, dropped on load: {why}	montage '{model}' : emplacement de plaque non compris, ignoré au chargement : {why}	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]; plate=plaque [book-high ROUTLEDGE-FTD-1994 p. 4076]	composed; terms settled
+fixture '{model}': {key} key not understood, dropped on load, kept as plain steel: {why}	montage '{model}' : clé {key} non comprise, ignorée au chargement, conservé comme simple acier : {why}	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+fixture '{model}': {what} parameters dropped on load, kept as plain steel: {why}	montage '{model}' : paramètres de {what} ignorés au chargement, conservé comme simple acier : {why}	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+fixture '{name}' has a non-finite vertex	le montage '{name}' a un sommet non fini	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+fixture '{name}' has no \"facets\" array	le montage '{name}' n'a pas de tableau \"facets\"	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+fixture '{name}' has no facets	le montage '{name}' n'a aucune facette	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+fixture '{name}': facet #{} is not three [x, y, z] points	montage '{name}' : la facette n°{} n'est pas trois points [x, y, z]	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+fixture '{name}': plate location dropped on load: no such plate	montage '{name}' : emplacement de plaque ignoré au chargement : plaque inexistante	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]; plate=plaque [book-high ROUTLEDGE-FTD-1994 p. 4076]; plate=plaque [book-high ROUTLEDGE-FTD-1994 p. 4076]	composed; terms settled
+fixture '{name}': step_source is not text	montage '{name}' : step_source n'est pas du texte	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+fixture '{name}': that name is the derived machine table	montage '{name}' : ce nom est celui de la table de la machine dérivée	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]; table=table [book-high ROUTLEDGE-FTD-1994 p. 5294]	composed; terms settled
+fixture '{name}': the name has leading or trailing spaces	montage '{name}' : le nom a des espaces au début ou à la fin	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+fixture '{name}': the note is not text	montage '{name}' : la note n'est pas du texte	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+fixture '{}' appears twice in the library	le montage '{}' apparaît deux fois dans la bibliothèque	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+fixture '{}' is saved twice	le montage '{}' est enregistré deux fois	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+fixture library not written: {err}	bibliothèque de montages non écrite : {err}	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+fixture library not written: {e}	bibliothèque de montages non écrite : {e}	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+fixture library units '{u}' are not supported (lengths are mm)	les unités '{u}' de la bibliothèque de montages ne sont pas prises en charge (les longueurs sont en mm)	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+fixture library version {v} is not supported (this build reads {VERSION})	la version {v} de la bibliothèque de montages n'est pas prise en charge (cette version lit {VERSION})	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+it would hang {over:.3} mm off the plate's {side} edge	il dépasserait de {over:.3} mm le bord {side} de la plaque	plate=plaque [book-high ROUTLEDGE-FTD-1994 p. 4076]	composed; terms settled
+its {} mm shank, wider than the tooth roots,	sa queue de {} mm, plus large que les fonds de dents,	shank=queue [book-high WFT-2-2004 p. 135]; tooth=dent [book-high ROUTLEDGE-FTD-1994 p. 5341]	composed; terms settled
+leans the wire {lean:.3} degrees, and machine {} states no edm.max_taper_deg	incline le fil de {lean:.3} degrés, et la machine {} n'indique pas de edm.max_taper_deg	wire=fil [book-high DPE-I1-2015 p. 31]	composed; terms settled
+line {line}: nested solid	ligne {line} : solide imbriqué	solid=solide [book-high ROUTLEDGE-FTD-1994 p. 4985]	composed; terms settled
+machine {} states no edm.lower_guide_z and edm.upper_guide_z - a tapered wire's guide positions are read from them	la machine {} n'indique ni edm.lower_guide_z ni edm.upper_guide_z - les positions des guides d'un fil conique en sont lues	wire=fil [book-high DPE-I1-2015 p. 31]	composed; terms settled
+model '{name}' is used by operation '{label}' - remove its model references first; nothing deleted	le modèle '{name}' est utilisé par l'opération '{label}' - retirer d'abord ses références de modèle ; rien n'a été supprimé	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]	composed; terms settled
+model '{name}' was {TOO_COARSE} (surfaces are approximated to within {})	le modèle '{name}' était {TOO_COARSE} (surfaces approchées à {} près)	surface=surface [book-high ROUTLEDGE-FTD-1994 p. 5249]	composed; terms settled
+move {i} leaves the turning plane	le déplacement {i} quitte le plan de tournage	turning=tournage [book-high ROUTLEDGE-FTD-1994 p. 5631]; plane=plan [book-high ROUTLEDGE-FTD-1994 p. 4064]	composed; terms settled
+needs {letter}{w:.3}, outside the {letter} stroke {min:.3}..{max:.3} (the upper guide's travel band)	exige {letter}{w:.3}, hors de la course {letter} {min:.3}..{max:.3} (la plage de course du guide supérieur)	travel=course [book-high ROUTLEDGE-FTD-1994 p. 5553]	composed; terms settled
+no built-in plate '{label}' (one of {})	aucune plaque intégrée '{label}' (parmi {})	plate=plaque [book-high ROUTLEDGE-FTD-1994 p. 4076]	composed; terms settled
+no fixture named '{name}'	aucun montage nommé '{name}'	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+no material at z = {z:.3}	aucune matière à z = {z:.3}	material=matière [book-high ROUTLEDGE-FTD-1994 p. 3251]	composed; terms settled
+no operation kind \"{want}\"{} - call list_operation_types without \"kind\" for the list	aucun type d'opération \"{want}\"{} - appeler list_operation_types sans \"kind\" pour la liste	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]	composed; terms settled
+no operation named '{key}'	aucune opération nommée '{key}'	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]	composed; terms settled
+no operation's generator verdict can be read ({e})	le verdict du générateur d'aucune opération ne peut être lu ({e})	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]	composed; terms settled
+no toolpath to overlay: {e}	aucune trajectoire de l'outil à superposer : {e}	toolpath=trajectoire de l'outil [book-high DPE-I2-2015 p. 253]	composed; terms settled
+not a fixture library (bad JSON: {e})	pas une bibliothèque de montages (JSON incorrect : {e})	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+not a fixture library: format is '{other}', not '{FORMAT}'	pas une bibliothèque de montages : le format est '{other}', pas '{FORMAT}'	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+not a fixture library: no \"format\": \"{FORMAT}\"	pas une bibliothèque de montages : pas de \"format\": \"{FORMAT}\"	fixture=montage [book-high ROUTLEDGE-FTD-1994 p. 2042]	composed; terms settled
+not known (the origin or the {what} box is not finite)	inconnu (le point origine ou la boîte {what} n'est pas fini)	origin=point origine [book-high WFT-2-2004 p. 69]	composed; terms settled
+operation '{key}' is not marked as needing review	l'opération '{key}' n'est pas marquée comme à revoir	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]	composed; terms settled
+operation label '{label}' conflicts with another operation	l'étiquette d'opération '{label}' est en conflit avec une autre opération	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]; operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]	composed; terms settled
+operation parameters are not usable for a {} operation	les paramètres d'opération ne sont pas utilisables pour une opération {}	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]; operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]	composed; terms settled
+operation parameters are not usable for a {} operation '{}'	les paramètres d'opération ne sont pas utilisables pour une opération {} '{}'	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]; operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]	composed; terms settled
+operation {name} was generated against the cut of suppressed {gone}; unsuppress {gone} or suppress {name} too	l'opération {name} a été générée d'après la coupe de {gone} désactivé ; réactiver {gone} ou désactiver aussi {name}	operation=opération [book-high ROUTLEDGE-FTD-1994 p. 3727]; cut=couper [book-high ROUTLEDGE-FTD-1994 p. 1296]	composed; terms settled
+outside: {} (away from the material)	extérieur : {} (à l'écart de la matière)	material=matière [book-high ROUTLEDGE-FTD-1994 p. 3251]	composed; terms settled
+plate '{p}', which is not in the document	plaque '{p}', qui n'est pas dans le document	plate=plaque [book-high ROUTLEDGE-FTD-1994 p. 4076]	composed; terms settled
+plate grid has {holes} holes, more than {MAX_HOLES}	la grille de plaque a {holes} trous, plus de {MAX_HOLES}	plate=plaque [book-high ROUTLEDGE-FTD-1994 p. 4076]	composed; terms settled

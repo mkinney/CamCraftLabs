@@ -194,17 +194,18 @@ the 50 Romanian terms on 2026-12-17. `native_review_fill.py` records them in `ro
 term shown (from the book pass), the verdict as given, the reviewer's own term, a status
 (`confirmed`, `reviewer-term`, `see-note`, `unsure`, `keep-english`) and the reviewer's note in full.
 The reviewer is not named. Result: 11 confirmed, 22 reviewer-term, 3 see-note, 5 unsure, 9
-keep-english.
+keep-english (7 after the owner's decision on setup and offset).
 
 A new status and confidence value, `keep-english`: the shops keep the English term. It is applied to
-setup, post, offset, chain, block, lead, work offset, pocket and boss, whose `ro.tsv` cells now hold
+post, chain, block, lead, work offset, pocket and boss, whose `ro.tsv` cells now hold
 the English term with the source `native review 2026-12-17`. The list and the statement that
 Romanian shops usually adopt the English technical term come from the owner's brief for this PR; no
 GitHub comment records them yet. The review supports most of them in its notes (post: no single
 word; chain: the word only means a metal chain; block, boss, pocket: the Romanian word has an
 everyday meaning; work offset: G54 and the others keep their CNC name; lead: not sure). For setup
-and offset the reviewer gave a native word instead (amplasare, compensa); it is kept in
-`reviewer_term`, and the owner should confirm `keep-english` for these two on the PR.
+and offset the reviewer gave a native word instead (amplasare, compensa). The owner decided on
+2026-12-18 to use the reviewer's words for these two, so `ro.tsv` holds amplasare and compensa
+(confidence high, source `native review 2026-12-17`) and they are not keep-english.
 
 **Why.** A verdict file beside the book rows keeps the evidence apart from the sources it judges;
 `keep-english` makes "use the English word" an answer a translator can find, rather than an empty
@@ -271,3 +272,17 @@ publication outside this repository, as before. Only native terms and entry ids 
 - *Terms the first pass dropped on purpose* (es/pt *jaw* entry `mandíbula`, es *wire* `alambre`,
   es/pt *kerf*): kept as they were unless a different entry has the shop word (es *mordaza*,
   pt *mordente*, pt *largura do corte*).
+
+**Review repair (PR #656).** The ledger now classifies setup and offset as reviewer-term,
+retaining the original verdict and reviewer wording. A native-review citation for a translated
+cell is accepted only with a matching language, term and accepted reviewer term in the ledger;
+an unsupported citation or a keep-English verdict cannot authorize a translation.
+
+**Repeat import (PR #656).** The importer explicitly applies the two owner-approved Romanian
+terms and requires matching reviewer-term evidence before writing either file. A conflicting or
+missing review row fails without writing. The other seven English terms retain their policy.
+Replaying a review preserves the shown terms, verdicts, reviewer terms and notes; the regression
+imports all 50 committed review rows twice and checks both the language cells and the ledger.
+The setup/offset ledger notes retain the reviewer's originally empty cells; the owner decision
+stays in this record and the language-cell notes. Both committed TSVs match the import byte for
+byte, so replaying the original review produces no text-only changes.
