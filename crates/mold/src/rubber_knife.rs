@@ -3,12 +3,13 @@
 //! faces that meet at it form a wedge narrower than the wedge limit (no flat at all), or when a
 //! flat narrower than the limit joins two faces that form such a wedge (a lip cut short by a
 //! sliver of a flat). The width of the flat is measured by rubber_flat, so a round lip counts the
-//! same as a straight one.
+//! same as a straight one. A lip that ends in a small round is in rubber_tip.
 //! Provenance: our own geometry on the B-rep of machinability's reader; the limits and their
 //! source (Minnesota Rubber and Plastics, 2011, p. 2-5) are in data/mold/rules.json.
 
 use crate::hit::{Hit, HitSpec, face_list, hit, p3};
 use crate::rubber_flat::strip_under;
+use crate::rubber_tip::tips;
 use crate::rules::Rules;
 use crate::sample::dist;
 use crate::topo::{cluster, is_concave, is_sharp, middle, near, pair};
@@ -17,7 +18,7 @@ use machinability::geom::{V, dot, len, unit};
 
 /// The slack on the least flat, as a share of it: a flat drawn at the limit measures a little under
 /// it in a mesh of chords (0.5 % for a ring of 32 segments).
-const FLAT_SLACK: f64 = 0.01;
+pub const FLAT_SLACK: f64 = 0.01;
 /// How far past the width of the flat its other side may lie from a point on this side, in mm: the
 /// mesh of a round face is up to its deflection (0.05 mm) off the true surface.
 const MESH_OFF: f64 = 0.1;
@@ -30,21 +31,27 @@ pub struct Knife {
     pub flat: f64,
     pub wedge: f64,
     pub edges: Vec<usize>,
+    /// The tip is a round (or facets and flats that make one), and `flat` is its width across.
+    pub round: bool,
 }
 
 /// The outward normal of `f` at `p`.
-fn normal(f: &Face, p: V) -> Option<V> {
+pub fn normal(f: &Face, p: V) -> Option<V> {
     if f.kind == "plane" && len(f.normal) > 1e-9 {
         return Some(unit(f.normal));
     }
     near(f, p).map(|(_, n)| n)
 }
 
-/// The angle in degrees of the wedge that faces `a` and `b` form at `p`: 180 less the angle
-/// between their outward normals (a square corner is 90).
+/// The angle in degrees of the wedge between two faces with the outward normals `na` and `nb`: 180
+/// less the angle between the normals (a square corner is 90).
+pub fn wedge_of(na: V, nb: V) -> f64 {
+    180.0 - dot(na, nb).clamp(-1.0, 1.0).acos().to_degrees()
+}
+
+/// The angle in degrees of the wedge that faces `a` and `b` form at `p`.
 fn wedge_deg(a: &Face, b: &Face, p: V) -> Option<f64> {
-    let (na, nb) = (normal(a, p)?, normal(b, p)?);
-    Some(180.0 - dot(na, nb).clamp(-1.0, 1.0).acos().to_degrees())
+    Some(wedge_of(normal(a, p)?, normal(b, p)?))
 }
 
 /// True when `a` and `b` meet at an angle at `p` and form an outside (convex) edge.
@@ -95,6 +102,7 @@ pub fn find(brep: &Brep, flat_min: f64, wedge_max: f64) -> Vec<Knife> {
             flat: 0.0,
             wedge,
             edges,
+            round: false,
         });
     }
     // A wedge that ends in a flat narrower than the limit. A flat that is itself a side of a sharp
@@ -107,6 +115,9 @@ pub fn find(brep: &Brep, flat_min: f64, wedge_max: f64) -> Vec<Knife> {
         .filter_map(|f| narrow_flat(brep, f, flat_min, wedge_max))
         .collect();
     out.extend(joined(brep, flats));
+    // A wedge that ends in a small round, on the faces that no knife edge has yet.
+    let used: Vec<usize> = out.iter().flat_map(|k| k.faces.clone()).collect();
+    out.extend(tips(brep, flat_min, wedge_max, &used));
     out
 }
 
@@ -139,6 +150,7 @@ fn joined(brep: &Brep, flats: Vec<Knife>) -> Vec<Knife> {
             flat: least(g, |k| k.flat),
             wedge: least(g, |k| k.wedge),
             edges: all(g, |k| &k.edges),
+            round: false,
         })
         .collect()
 }
@@ -196,6 +208,7 @@ fn narrow_flat(brep: &Brep, f: &Face, flat_min: f64, wedge_max: f64) -> Option<K
         flat: width,
         wedge,
         edges,
+        round: false,
     })
 }
 
@@ -205,7 +218,14 @@ pub fn check(rules: &Rules, knives: &[Knife]) -> Result<Vec<Hit>, String> {
     Ok(knives
         .iter()
         .map(|k| {
-            let what = if k.flat > 0.0 {
+            let what = if k.round {
+                format!(
+                    "faces {} end in a rounded tip {:.2} mm across, on a {:.0} degree wedge",
+                    face_list(&k.faces),
+                    k.flat,
+                    k.wedge
+                )
+            } else if k.flat > 0.0 {
                 format!(
                     "faces {} end in a flat {:.2} mm wide, on a {:.0} degree wedge",
                     face_list(&k.faces),
@@ -227,7 +247,11 @@ pub fn check(rules: &Rules, knives: &[Knife]) -> Result<Vec<Hit>, String> {
                     what,
                     detail: format!("faces {} near {}", face_list(&k.faces), p3(k.at)),
                     measure: Some((
-                        format!("flat {:.2} mm", k.flat),
+                        if k.round {
+                            format!("rounded tip {:.2} mm across", k.flat)
+                        } else {
+                            format!("flat {:.2} mm", k.flat)
+                        },
                         format!("flat at least {least} mm"),
                     )),
                     extra: String::new(),

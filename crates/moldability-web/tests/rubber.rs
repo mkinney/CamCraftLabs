@@ -44,6 +44,18 @@ fn the_page_checks_a_lip_seal_and_a_grommet_in_both_forms() {
         ["RUBBER-KNIFE-EDGE"]
     );
     assert!(rules(&run("rubber_ring_flat", &grommet)).is_empty());
+    // The rounds of round parts: a torus at the tip of the lip, and one on the parting plane.
+    assert_eq!(
+        rules(&run("rubber_ring_round_020", &grommet)),
+        ["RUBBER-KNIFE-EDGE"]
+    );
+    assert!(rules(&run("rubber_ring_round_025", &grommet)).is_empty());
+    assert!(rules(&run("rubber_seal_round_020", &seal)).contains(&"RUBBER-KNIFE-EDGE"));
+    assert!(!rules(&run("rubber_seal_round_025", &seal)).contains(&"RUBBER-KNIFE-EDGE"));
+    let round = run("rubber_grommet_round", &grommet);
+    assert_eq!(rules(&round), ["RUBBER-UNDERCUT", "RUBBER-PARTING-EDGE"]);
+    let measured = &round["check"]["report"]["findings"][1]["why"]["measured"];
+    assert_eq!(measured, "radius 1.00 mm on the parting line");
     assert_eq!(
         rules(&run("rubber_grommet_deep", &grommet)),
         ["RUBBER-HOLE"]

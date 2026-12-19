@@ -74,6 +74,8 @@ mod rubber_flat;
 mod rubber_flat_tests;
 mod rubber_knife;
 mod rubber_part;
+mod rubber_round;
+mod rubber_tip;
 pub mod rules;
 pub mod sample;
 pub mod score;

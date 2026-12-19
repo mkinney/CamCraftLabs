@@ -13,14 +13,21 @@ issue gives:
   the length of its outline in the mesh, so a straight lip, a round lip (arcs or whole circles) and
   a free curve measure the same. A flat up to 1 % under the limit passes, because a mesh of chords
   measures a round flat up to about 0.5 % short. It is the mean width: a flat that gets narrower
-  along the lip is judged by its mean.
+  along the lip is judged by its mean. A lip that ends in a small round is judged the same: the
+  round meets the sides with no sharp edge, so the check joins the narrow faces of the tip and
+  measures straight across, between the two lines where the tip meets the sides (our own reading: a
+  flat cut there leaves the same lip). This is a little less than twice the radius: a round of
+  R0.125 on a 53 deg wedge is 0.22 mm across and is reported.
 - RUBBER-HOLE (costly, p. 2-5): a round hole deeper than 2 x its diameter, or narrower than 1.27
   mm (about 0.050 in). Blind or through, along the pull or across it.
 - RUBBER-CORNER (p. 2-4): a corner seen from the top, that is a sharp edge or a round that runs
   along the pull (a round up to 100 deg; a post or boss is not a corner). Under 0.25 mm costly,
   from 0.25 to 1.27 mm a note, 1.27 mm and over is better and passes.
 - RUBBER-PARTING-EDGE (costly, p. 2-4): a convex round (up to 100 deg) on an edge that lies on the
-  parting plane; the guide says to keep it square and gives no radius, so any round is reported.
+  parting plane; the guide says to keep it square and gives no radius, so any round is reported. A
+  straight edge has a cylinder; the edge of a round part has a torus, read when its axis runs along
+  the pull. The faces of one torus are one round, so an O-ring in quarters is not an edge. A round
+  on a curved edge that is no circle about the pull is not read.
 - RUBBER-UNDERCUT (costly, pp. 2-4 and 2-5): the undercut of the injection check (the same measure), but
   costly and not "will fail", with the measured per cent and the limit
   "no limit cited (OPEN-RUBBER-UNDERCUT)". New open question `OPEN-RUBBER-UNDERCUT`: the guide
@@ -68,7 +75,9 @@ surface that gives its area.
 **Tests at the limits.** `crates/mold/tests/rubber_limits.rs`: a round lip with a 0.20 mm flat (one
 finding) and a 0.25 mm flat (none), also through the page; corner radii of 0.10, 0.25, 0.50 and
 1.50 mm (costly, note, note, none); a hole 2.5 x its diameter deep; the rounds of a pad that touch
-the parting plane and those that do not. Lips whose circles are whole have unit tests.
+the parting plane and those that do not. Lips whose circles are whole have unit tests. A full round
+at the tip of the straight and the round lip, 0.20 mm across (one finding) and 0.25 mm (none), and a
+grommet with R1 on its bottom edge at the parting plane, each also through the page.
 
 **Tests.** `crates/mold/tests/rubber.rs`, with test parts made by
 `tools/mold-parts/make_parts_rubber.py` (`data/mold/test-parts/rubber_*`): a lip seal whose lip

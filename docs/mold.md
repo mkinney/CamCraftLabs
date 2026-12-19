@@ -301,10 +301,10 @@ The numbers are from the Minnesota Rubber and Plastics design guide (2011); a re
 
 | Rule | Finding when | Limit |
 |---|---|---|
-| RUBBER-KNIFE-EDGE (will fail) | two faces meet in a wedge under 60 deg (our own reading), or such a wedge ends in a flat narrower than the limit | a flat of at least 0.25 mm (0.010 in; its mean width, on a straight or a round lip), or it tears at demolding or deflashing (p. 2-5) |
+| RUBBER-KNIFE-EDGE (will fail) | two faces meet in a wedge under 60 deg (our own reading), or such a wedge ends in a flat or a small round narrower than the limit | a flat of at least 0.25 mm (0.010 in; its mean width, on a straight or a round lip; a round tip is measured straight across, where it meets the sides), or it tears at demolding or deflashing (p. 2-5) |
 | RUBBER-HOLE (costly) | a round hole deeper than 2 x its diameter, or narrower than 1.27 mm | depth at most 2 x diameter, diameter at least 1.27 mm (p. 2-5) |
 | RUBBER-CORNER | a sharp edge, or a round, that runs along the pull: costly under 0.25 mm, a note up to 1.27 mm | 0.25 mm is possible, over 1.27 mm is better (p. 2-4) |
-| RUBBER-PARTING-EDGE (costly) | a round (up to 100 deg) on an edge that lies on the parting plane | keep the edge square; the guide gives no radius (p. 2-4) |
+| RUBBER-PARTING-EDGE (costly) | a round (up to 100 deg) on an edge that lies on the parting plane: a straight edge, or the edge of a round part about an axis along the pull | keep the edge square; the guide gives no radius (p. 2-4) |
 | RUBBER-UNDERCUT (costly) | a held face: its measured per cent undercut is shown | no limit is cited (OPEN-RUBBER-UNDERCUT); soft rubber stretches off the core, so it is a cost, not "will fail" (our choice: the guide warns that an extreme undercut may be impossible to take off the mold, p. 2-5) |
 | RUBBER-HARDNESS (note) | `--hardness` under 30 or over 80 Shore A, and the part has an undercut | hard with complex shapes or deep undercuts (p. 2-4) |
 

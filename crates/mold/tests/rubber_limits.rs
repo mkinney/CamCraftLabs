@@ -79,3 +79,32 @@ fn a_hole_d2_x_5_is_over_twice_its_diameter_deep() {
         [row("depth 2.5 x diameter", Severity::Costly)]
     );
 }
+
+#[test]
+fn a_rounded_tip_is_a_knife_edge_under_0_25_mm_across() {
+    // A small round meets the sides of the lip with no sharp edge. On the straight lip it is a
+    // cylinder, on the round lip a torus in two halves, which is one finding.
+    for (name, pull) in [("rubber_seal_round", "+y"), ("rubber_ring_round", "+z")] {
+        let c = check(&format!("{name}_020"), pull);
+        assert_eq!(
+            measured(&c, "RUBBER-KNIFE-EDGE"),
+            [row("rounded tip 0.20 mm across", Severity::WillFail)],
+            "{name}"
+        );
+        let c = check(&format!("{name}_025"), pull);
+        assert!(measured(&c, "RUBBER-KNIFE-EDGE").is_empty(), "{name}");
+    }
+}
+
+#[test]
+fn the_round_bottom_edge_of_a_grommet_on_the_parting_plane_is_costly() {
+    let c = check("rubber_grommet_round", "+z");
+    let found = [row("radius 1.00 mm on the parting line", Severity::Costly)];
+    assert_eq!(measured(&c, "RUBBER-PARTING-EDGE"), found);
+    // The round narrows below the widest place of the part, so it is an undercut as well.
+    assert_eq!(measured(&c, "RUBBER-UNDERCUT").len(), 1);
+    assert_eq!(c.report.findings.len(), 2);
+    // Pulled the other way, the parting plane is at the square edge of the top.
+    let c = check("rubber_grommet_round", "-z");
+    assert!(measured(&c, "RUBBER-PARTING-EDGE").is_empty());
+}

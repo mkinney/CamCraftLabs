@@ -6,6 +6,7 @@
 //! source (Minnesota Rubber and Plastics, 2011, pp. 2-4 and 2-5) are in data/mold/rules.json.
 
 use crate::hit::{Hit, HitSpec, face_list, hit, p3};
+use crate::rubber_round::rings;
 use crate::rules::Rules;
 use crate::sample::dist;
 use crate::topo::{cluster, is_sharp, middle, pair};
@@ -219,11 +220,16 @@ pub fn corners(
     Ok(out)
 }
 
-/// RUBBER-PARTING-EDGE for each convex round about an axis across the pull, that spans no more
-/// than a corner round and has a point on the parting plane `parting` (along `pull`): an edge on
-/// the parting line that is rounded instead of square.
+/// RUBBER-PARTING-EDGE for each convex round that spans no more than a corner round and has a
+/// point on the parting plane `parting` (along `pull`): an edge on the parting line that is rounded
+/// instead of square. A straight edge has a cylinder about an axis across the pull, the edge of a
+/// round part a torus about an axis along it (rubber_round).
 pub fn parting_edges(rules: &Rules, brep: &Brep, pull: V, parting: f64) -> Vec<Hit> {
-    let mut out = Vec::new();
+    let on_plane = |f: &Face| -> Vec<V> {
+        let on = |v: &&V| (dot(**v, pull) - parting).abs() < 1e-4;
+        f.vertices.iter().filter(on).copied().collect()
+    };
+    let mut rounds: Vec<(Vec<usize>, f64, V)> = Vec::new();
     for f in &brep.faces {
         let across = f
             .axis
@@ -232,38 +238,41 @@ pub fn parting_edges(rules: &Rules, brep: &Brep, pull: V, parting: f64) -> Vec<H
             continue;
         }
         let Some(r) = f.radius else { continue };
-        let on: Vec<V> = f
-            .vertices
-            .iter()
-            .copied()
-            .filter(|v| (dot(*v, pull) - parting).abs() < 1e-4)
-            .collect();
-        if on.is_empty() || !span_deg(f).is_some_and(|s| s <= ROUND_SPAN) {
-            continue;
+        let on = on_plane(f);
+        if !on.is_empty() && span_deg(f).is_some_and(|s| s <= ROUND_SPAN) {
+            rounds.push((vec![f.id], r, middle(&on)));
         }
-        let at = middle(&on);
-        out.push(hit(
-            rules,
-            HitSpec {
-                rule: "RUBBER-PARTING-EDGE",
-                severity: None,
-                what: format!(
-                    "the edge of R{r:.2} at face {} lies on the parting line and is rounded",
-                    face_list(&[f.id])
-                ),
-                detail: format!("face {} near {}", face_list(&[f.id]), p3(at)),
-                measure: Some((
-                    format!("radius {r:.2} mm on the parting line"),
-                    "square edge on the parting line".into(),
-                )),
-                extra: String::new(),
-                first_fix: None,
-                faces: vec![f.id],
-                at,
-            },
-        ));
     }
-    out
+    for g in rings(brep, pull, on_plane) {
+        if g.span <= ROUND_SPAN {
+            rounds.push((g.faces, g.radius, g.at));
+        }
+    }
+    rounds
+        .into_iter()
+        .map(|(faces, r, at)| {
+            let list = face_list(&faces);
+            hit(
+                rules,
+                HitSpec {
+                    rule: "RUBBER-PARTING-EDGE",
+                    severity: None,
+                    what: format!(
+                        "the edge of R{r:.2} at face {list} lies on the parting line and is rounded"
+                    ),
+                    detail: format!("face {list} near {}", p3(at)),
+                    measure: Some((
+                        format!("radius {r:.2} mm on the parting line"),
+                        "square edge on the parting line".into(),
+                    )),
+                    extra: String::new(),
+                    first_fix: None,
+                    faces,
+                    at,
+                },
+            )
+        })
+        .collect()
 }
 
 #[cfg(test)]
