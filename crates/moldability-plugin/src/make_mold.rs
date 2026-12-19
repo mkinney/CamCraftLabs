@@ -104,8 +104,13 @@ pub fn block_mm(plan: &Plan) -> [f64; 3] {
 /// The panel's status after the mold is made.
 pub fn status(plan: &Plan) -> String {
     let [x, y, z] = block_mm(plan).map(machinability_plugin::panel::mm);
+    let split = if plan.three_plate.is_some() {
+        "split into three plates"
+    } else {
+        "split at the parting plane"
+    };
     format!(
-        "Made the mold: block {x} x {y} x {z} mm, {} cuts, split at the parting plane. Undo to go back.",
+        "Made the mold: block {x} x {y} x {z} mm, {} cuts, {split}. Undo to go back.",
         plan.cuts.len()
     )
 }
@@ -163,6 +168,9 @@ pub fn plan(
             "reason": g.reason,
             "weld_lines": g.weld_lines.len(),
         })),
+        // The runner plane, the gate's place and the opening strokes of a pin gate's mold
+        // (CamCraftLabs#608); null for a two-plate mold.
+        "three_plate": p.three_plate,
     });
     let cells = report::cells(&shown, &rows, bodies, brep.faces.len());
     Ok(Planned {

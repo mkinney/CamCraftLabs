@@ -5,7 +5,8 @@
 //! from a block sized by MOLD-BLOCK and the machine; the block gets the sprue and nozzle seat for
 //! the machine, a full-round runner on the parting plane (or a trapezoid or half-round one in one
 //! half, CamCraftLabs#580, `make_runner_shape`) with a cold-slug well at its end, a gate of the
-//! chosen type (edge by default; fan, tab or tunnel, CamCraftLabs#577) placed from the part
+//! chosen type (edge by default; fan, tab or tunnel, CamCraftLabs#577; a pin gate makes a
+//! three-plate mold, `make_three_plate`, CamCraftLabs#608) placed from the part
 //! (`gate_place`, CamCraftLabs#578), vents at the far side of the cavity and at the runner end,
 //! ejector pin holes
 //! through the moving half and two dowel holes, and is split at the parting plane into the two
@@ -23,7 +24,7 @@ use crate::rules::rules;
 use crate::shape::Shape;
 use findings::Report;
 use machinability::brep::Brep;
-use machinability::geom::{V, add, len, scale, sub};
+use machinability::geom::{V, add, scale, sub};
 
 pub use crate::make_plan::{Cut, Made, MakeSettings, Plan, r4, r4v};
 
@@ -37,43 +38,10 @@ pub fn make_with(file: &str, brep: &Brep, s: &MakeSettings, run: &Runner) -> Res
     let pull = s.check.pull;
     crate::rubber::refuse_make(&s.process)?;
     crate::rubber::refuse_make(&s.check.process)?;
-    crate::make_gate::refuse(s.gate, false)?;
-    if !s.check.side_actions.is_empty() {
-        return Err("mold make draws no slide: a mold for a part with a side action (MOLD-SIDE-ACTION) is not planned".into());
-    }
-    if len(sub(machinability::geom::unit(pull), [0.0, 0.0, 1.0])) > 1e-9 {
-        return Err(
-            "mold make: the mold opens along +Z only; turn the part so that it does".into(),
-        );
-    }
-    crate::make_cavities::valid(s.cavities, &s.process)?;
-    crate::make_cavities::gate_choice_fits(s)?;
-    // The balanced layout of CamCraftLabs#579 is built for the edge gate only (merge of #577 and #579).
-    if s.cavities != 1 && s.gate != crate::make_gate::GateKind::Edge {
-        return Err(format!(
-            "mold make: --cavities {} takes the edge gate only; --gate {} is for one cavity",
-            s.cavities,
-            s.gate.name()
-        ));
-    }
-    // The multi-cavity layout (CamCraftLabs#579) cuts a full-round runner in both halves only.
-    if s.cavities != 1 && *run != Runner::default() {
-        return Err(format!(
-            "mold make: --runner trapezoid|half-round is for one cavity (--cavities 1); --cavities {} has a full-round runner",
-            s.cavities
-        ));
-    }
-    // A runner in one half (CamCraftLabs#580) meets the edge gate only: the fan, tab and tunnel
-    // cuts of CamCraftLabs#577 lie in the moving half.
-    if *run != Runner::default() && s.gate != crate::make_gate::GateKind::Edge {
-        return Err(format!(
-            "mold make: --runner trapezoid|half-round takes the edge gate only; --gate {} has a full-round runner",
-            s.gate.name()
-        ));
-    }
+    crate::make_checks::choices_fit(s, run)?;
     let check = crate::check(file, brep, &s.check)?;
     if check.cast.is_some() {
-        crate::make_gate::refuse(s.gate, true)?;
+        crate::make_gate::refuse_gravity(s.gate)?;
         if *run != Runner::default() {
             return Err("mold make: --runner is for an injection mold".into());
         }
@@ -99,28 +67,8 @@ pub fn make_with(file: &str, brep: &Brep, s: &MakeSettings, run: &Runner) -> Res
             s.machine,
             machs.rows.keys().cloned().collect::<Vec<_>>().join(", ")
         ))?;
-    let plastic_pct = known(mat, "shrink")
-        .filter(|v| v.unit.as_deref() == Some("%"))
-        .map(|v| {
-            let (lo, hi) = (
-                v.min.or(v.max).unwrap_or(0.0),
-                v.max.or(v.min).unwrap_or(0.0),
-            );
-            (lo + hi) / 2.0
-        });
-    let shrink_pct = match s.shrink_pct {
-        Some(x) if x.is_finite() && (0.0..10.0).contains(&x) => x,
-        Some(x) => {
-            return Err(format!(
-                "mold make: shrinkage {x} % is not between 0 and 10"
-            ));
-        }
-        // An epoxy tool adds the epoxy's own cure shrinkage (MOLD-SHRINK, Bryce vol. II p. 27).
-        None => {
-            plastic_pct.ok_or(format!("mold make: no shrinkage for {}", check.material))?
-                + epoxy.as_ref().map_or(0.0, |e| e.1)
-        }
-    };
+    let cure = epoxy.as_ref().map_or(0.0, |e| e.1);
+    let (plastic_pct, shrink_pct) = crate::make_checks::shrinkage(s, mat, &check.material, cure)?;
     let wall = check.nominal_wall.ok_or(
         "mold make: the part check measured no wall, so the gate cannot be sized".to_string(),
     )?;
@@ -153,8 +101,10 @@ pub fn make_with(file: &str, brep: &Brep, s: &MakeSettings, run: &Runner) -> Res
     let tan = sprue.taper_per_side_deg.to_radians().tan();
     let r_foot = r_e + (p - z_start) * tan;
     let r_max = r_foot.max(sprue.seat.face_radius(r_e));
-    // Two or four cavities with a balanced runner (CamCraftLabs#579) have their own layout.
-    if s.cavities != 1 {
+    // Two or four cavities with a balanced runner (CamCraftLabs#579) have their own layout, and so
+    // has the three-plate mold of a pin gate (CamCraftLabs#608).
+    let pin = s.gate == crate::make_gate::GateKind::Pin;
+    if s.cavities != 1 || pin {
         let t = Tables {
             rules,
             processes: procs,
@@ -179,7 +129,11 @@ pub fn make_with(file: &str, brep: &Brep, s: &MakeSettings, run: &Runner) -> Res
             sprue,
             z,
         };
-        return crate::make_cavities::make(base);
+        return if pin {
+            crate::make_three_plate::make(base)
+        } else {
+            crate::make_cavities::make(base)
+        };
     }
 
     // The gate where the part says (CamCraftLabs#578), the cavity vent across from it. The layout
@@ -389,6 +343,7 @@ pub fn make_with(file: &str, brep: &Brep, s: &MakeSettings, run: &Runner) -> Res
         gate_place: Some(gp),
         gate_type: Some(s.gate),
         gate_sizes: Some(lay.sizes),
+        three_plate: None,
         pins,
         dowel_mm,
         cuts,

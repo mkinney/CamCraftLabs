@@ -1,0 +1,18 @@
+# provenance: CamCraftLabs#662 piece 5, zh-CN; CamCraft assets/i18n/zh-CN.toml at 743f1c3ed3 against data/glossary: terms where the catalogue word differs from the book-high word
+term	catalogue word	book word	book source	strings with the catalogue word
+blank	毛坯	坯料	ZH-WANGSX-2012 p. 178	2
+clamp	夹具	夹紧	ZH-LEI-2003 p. 64	5
+drawing	图纸	工程图	ZH-LI-2011 p. 26	2
+groove	切槽	沟槽	ZH-HUO-2018 p. 26	4
+home	回零	参考点	GSK-218M-ZH PDF p. 97	2
+lead-out	导出	退刀	ZH-HUO-2018 p. 36	2
+mate	配合	装配约束	ZH-ZHAN-2019 p. 79	22
+material	材料	零件材料	ZH-CMES-2013-V2 p. 12	43
+path	刀路	刀具路径	ZH-WANGYL-2011 p. 85	13
+rapid	快移	快速移动	FANUC-B-64304CM-2-ZH PDF p. 47	5
+rapids	快移	快速移动	FANUC-B-64304CM-2-ZH PDF p. 47	3
+section	截面	剖面	ZH-CHEN-2018 p. 13	1
+spiral	螺旋	螺旋线	ZH-HOU-2014 PDF p. 90	4
+threading	螺纹	螺纹切削	SIEMENS-802D-TURN-ZH-2003 PDF p. 266	8
+toolpath	刀路	刀具轨迹	ZH-WANGYL-2011 p. 15	21
+wall	壁	侧壁	ZH-ZHAN-2019 p. 19	47
