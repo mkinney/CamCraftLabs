@@ -26,9 +26,32 @@ def linked_ids(pages: dict[str, str]) -> set[str]:
     return {m for text in pages.values() for m in re.findall(r'\]\([^)\s]*#([^)\s]+)\)', text)}
 
 
+def section_names(text: str, memory: Memory, ui: dict[str, str]) -> dict[str, str]:
+    """English heading -> translated heading, for bold references such as `see **Select a die opening** below`.
+
+    A heading that is also an app label is left out: the bold text can be the label."""
+    out = {}
+    for s in segment.segments(text):
+        r = memory.get(s.text) if s.kind == 'heading' and s.text not in ui else None
+        if r:
+            out[s.text] = r['text']
+    return out
+
+
+def reference_errors(text: str, built: str, memory: Memory, ui: dict[str, str]) -> list[str]:
+    """Bold references to a section of the page that do not give the translated heading."""
+    errors = []
+    for name, native in section_names(text, memory, ui).items():
+        want = len(re.findall(re.escape('**%s**' % name), ' '.join(s.text for s in segment.segments(text))))
+        if built.count('**%s**' % native) < want:
+            errors.append('the reference to the section "%s" does not give its translated heading' % name)
+    return errors
+
+
 def translate_page(text: str, memory: Memory, ui: dict[str, str], layout: str, linked: set[str]) -> tuple[str, dict]:
     """(translated page, counts). A segment with no record stays English and is counted as missing."""
     count = {'segments': 0, 'missing': 0, 'reviewed': 0}
+    names = section_names(text, memory, ui)
 
     def one(s: segment.Seg) -> str:
         hidden, _ = hide(s.text, ui)
@@ -41,7 +64,7 @@ def translate_page(text: str, memory: Memory, ui: dict[str, str], layout: str, l
             count['missing'] += 1
             return s.text
         count['reviewed'] += r['reviewed'] == 'yes'
-        return r['text']
+        return re.sub(r'\*\*([^*]+)\*\*', lambda m: '**%s**' % names.get(m.group(1), m.group(1)), r['text'])
 
     out: list[str] = []
     for p in segment.parse(text):
@@ -101,7 +124,8 @@ def glossary_report(pages: dict[str, str], memory: Memory, ui: dict[str, str], g
     return out
 
 
-def check_pages(pages: dict[str, str], folder: str, lang: str, layout: str, memory: Memory) -> list[str]:
+def check_pages(pages: dict[str, str], folder: str, lang: str, layout: str, memory: Memory,
+                ui: dict[str, str]) -> list[str]:
     """Reads the built files again and compares each with its English page."""
     errors = []
     for path, text in pages.items():
@@ -113,5 +137,6 @@ def check_pages(pages: dict[str, str], folder: str, lang: str, layout: str, memo
             errors.append('%s: the page is not there' % name)
             continue
         found = checks.page_errors(text, without_additions(built, memory)) + checks.anchor_errors(built)
+        found += reference_errors(text, built, memory, ui)
         errors += ['%s: %s' % (name, e) for e in found]
     return errors

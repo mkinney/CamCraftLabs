@@ -72,7 +72,7 @@ def cmd_check(a, src, pages) -> int:
     report = {}
     for lang in a.lang:
         memory, ui = Memory(a.memory, lang), src.ui(lang)
-        errors = build.check_pages(pages, a.out, lang, a.layout, memory)
+        errors = build.check_pages(pages, a.out, lang, a.layout, memory, ui)
         missing = len(jobs.pending(pages, memory, ui))
         terms = build.glossary_report(pages, memory, ui, Glossary(a.glossary, lang))
         report[lang] = {'page_errors': errors, 'missing': missing, 'glossary': terms}

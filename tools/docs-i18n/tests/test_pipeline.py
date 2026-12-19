@@ -128,6 +128,20 @@ class Pipeline(GlossaryCheck):
         code, out = self.run_tool('check', '--layout', 'suffix')
         self.assertEqual(code, 0, out)
 
+    def test_bold_reference_gets_the_translated_heading(self):
+        self.put('docs/a.md', '# Place the stock\n\nText.\n\nSee **Place the stock**.\n')
+        self.commit()
+        self.translate({'Place the stock': 'Rohteil platzieren', 'See **Place the stock**.': 'Siehe **Place the stock**.'})
+        self.run_tool('build')
+        self.assertEqual(self.run_tool('check')[0], 0)
+        name = os.path.join(self.tmp.name, 'out', 'de', 'a.md')
+        with open(name, encoding='utf-8') as fh:
+            page = fh.read()
+        self.assertIn('Siehe **Rohteil platzieren**.', page)
+        with open(name, 'w', encoding='utf-8') as fh:
+            fh.write(page.replace('**Rohteil platzieren**', '**Place the stock**'))
+        self.assertIn('reference to the section', self.run_tool('check')[1])
+
     def test_refused_answer_is_not_stored(self):
         bad = dict(GERMAN)
         bad['Open ⟦1⟧ and leave 0.4 mm of stock, see [the part]⟦2⟧.'] = '⟦1⟧ öffnen, 0,4 mm Rohteil, [den Teil]⟦2⟧.'

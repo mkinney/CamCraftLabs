@@ -41,6 +41,9 @@ failure, unless `check` has `--strict-glossary`.
 `check` reads the built page again and does not trust the memory. It also looks for links to a heading of the same
 page that find no heading: translated headings keep the id of the English heading.
 
+A bold text that is the name of a heading of the page (`see **Select a die opening** below`) gets the translated
+heading when the page is built, and `check` looks for it.
+
 The check cannot see a wrong meaning: a lost "not" passes. That needs a reader.
 
 ## Memory
