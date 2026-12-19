@@ -1,0 +1,13 @@
+{
+  "description": "CamCraftLabs#742: one Apply is one undo step. Apply makes the ticked groups parameters; one Undo takes back every new parameter and every changed input (no user parameter is left, and changing the hole parameter is refused), and the part is as it was.",
+  "design": "plate.sc",
+  "steps": [
+    {"entry": "apply", "params": {}, "expect": {"applied": true}},
+    {"command": "parameters.list", "params": {"filter": "user"}, "expect_count": {"min": 3}},
+    {"command": "edit.undo"},
+    {"command": "parameters.list", "params": {"filter": "user"}, "expect": {"count": 0}},
+    {"command": "inspect.measure", "same_as": "plate.sc"},
+    {"command": "parameters.change", "params": {"name": "m6_clearance", "expression": "8 mm"},
+     "expect_error": "m6_clearance"}
+  ]
+}

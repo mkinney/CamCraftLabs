@@ -182,8 +182,8 @@ fn rows(list: &Value) -> impl Iterator<Item = &Value> {
 
 /// The plain-number inputs of a `parameters.list` reply (all parameters), with the features of
 /// the timeline, the sketch dimensions and the extrudes' operations. Inputs that are already an
-/// expression, read-only (driven) dimensions, text parameters, user parameters and parameters
-/// that do not evaluate are left out.
+/// expression, read-only (driven) dimensions, text parameters, user parameters, zeros and
+/// parameters that do not evaluate are left out.
 pub fn inputs(
     list: &Value,
     features: &[Feature],
@@ -207,7 +207,9 @@ pub fn inputs(
         ) else {
             continue;
         };
-        if read_only || has_error || has_text || !is_plain(expression) || name.is_empty() {
+        // A zero (an unused taper, an offset of nothing) is not a size worth a name.
+        let zero = value == 0.0;
+        if read_only || has_error || has_text || zero || !is_plain(expression) || name.is_empty() {
             continue;
         }
         let display_value = r
