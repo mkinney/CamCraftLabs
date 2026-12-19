@@ -1,0 +1,48 @@
+# provenance: shop-term glossary (CamCraftLabs#593), book pass for th: native terms read in technical dictionaries, native shop books, machine manuals and the EU Machinery Regulation (ids in book-sources.tsv) for the shop sense; one native term and a page per row, no book text copied.
+rank	term	meaning	language	native_term	source	confidence	note
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	th	จับยึด	TH-PSU-LATHE-LAB PDF p. 24	high	sense: clamping; first pass 2026-12-19
+4	stock	the raw block, bar or plate that the part is cut from	th	ชิ้นงาน	TH-RMUTT-SOLIDWORKS p. 18	high	first pass 2026-12-19
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	th	ชดเชยความยาว	TH-LEADSOFT-MC2018 p. 75	medium	sense: tool length offset; first pass 2026-12-19
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	th	แบบงาน	TH-CHONBURI-CNC-20102-2110 p. 2	medium	first pass 2026-12-19
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	th	แบบสั่งงาน	TH-CHONBURI-CNC-20102-2110 PDF p. 5	medium	first pass 2026-12-19
+16	feed	the speed at which the tool moves through the material while cutting	th	อัตราป้อน	TH-CHONBURI-NC-20102-2009 PDF p. 13	high	first pass 2026-12-19
+37	work offset	stored zero point of the work on the machine (G54 and others)	th	จุดศูนย์ชิ้นงาน	TH-CHONBURI-CNC-20102-2110 p. 4	medium	first pass 2026-12-19
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	th	คว้านรู	TH-CHONBURI-NC-20102-2009 p. 26	medium	first pass 2026-12-19
+44	pocket	closed recess cut down into a face; also the operation that clears it	th	พ็อกเก็ต	TH-CHONBURI-NC-20102-2009 p. 26	medium	first pass 2026-12-19
+44	pocket	closed recess cut down into a face; also the operation that clears it	th	หลุม	TH-LEADSOFT-MC2018 p. 73	medium	first pass 2026-12-19
+48	rapid	fastest non-cutting move (G0)	th	เคลื่อนที่เร็ว	TH-CHONBURI-NC-20102-2009 p. 11	medium	second pass 2026-12-19; G00 (rapid traverse); also p. 7
+65	facing	cutting a flat surface across the end or top of the work	th	ปาดหน้า	TH-PSU-LATHE-LAB PDF p. 25	high	first pass 2026-12-19
+67	ramp	sloped entry move that lets the tool reach depth gradually	th	Ramp	TH-APPLICAD-SOLIDCAM2022 p. 7	low	first pass 2026-12-19
+71	lead-in	approach move that brings the tool onto the cut smoothly	th	ทางเข้า	TH-LEADSOFT-MC2018 p. 84	medium	second pass 2026-12-19; CAM sense: Entry of Lead in/Out (จุดเข้าออกงาน)
+74	finishing	final cutting to size with a light cut	th	กัดละเอียด	TH-LEADSOFT-MC2018 p. 78	medium	first pass 2026-12-19
+74	finishing	final cutting to size with a light cut	th	กลึงละเอียด	TH-PSU-226-214 PDF p. 3	medium	first pass 2026-12-19
+80	stepover	sideways distance between neighbouring passes	th	Stepover	TH-LEADSOFT-MC2018 p. 77	medium	first pass 2026-12-19
+89	axis	straight reference line, or a machine axis	th	แกน	TH-RMUTT-SOLIDWORKS p. 18	high	first pass 2026-12-19
+96	lead-out	exit move that takes the tool off the cut smoothly	th	ทางออก	TH-LEADSOFT-MC2018 p. 84	medium	second pass 2026-12-19; CAM sense: Exit of Lead in/Out (จุดเข้าออกงาน)
+99	surface	zero-thickness face geometry	th	ผิว	TH-LEADSOFT-MC2018 p. 83	high	first pass 2026-12-19
+103	stepdown	depth cut in one pass (axial depth per layer)	th	ความลึกตัด	TH-PSU-LATHE-LAB PDF p. 23	medium	first pass 2026-12-19
+103	stepdown	depth cut in one pass (axial depth per layer)	th	ระยะป้อนลึก	TH-CHONBURI-CNC-20102-2110 p. 9	medium	first pass 2026-12-19
+116	component	one part or subassembly placed in an assembly	th	ชิ้นส่วน	TH-BALANCING-CH9 p. 1	medium	first pass 2026-12-19
+125	roughing	fast bulk removal of material, leaving some for finishing	th	กัดหยาบ	TH-LEADSOFT-MC2018 p. 83	medium	first pass 2026-12-19
+125	roughing	fast bulk removal of material, leaving some for finishing	th	กลึงหยาบ	TH-PSU-226-214 PDF p. 3	medium	first pass 2026-12-19
+140	thread	helical ridge of a screw or the cut that makes it	th	เกลียว	TH-PSU-226-214 PDF p. 9	high	first pass 2026-12-19
+152	contour	operation that follows a profile wall with the tool side	th	เส้นขอบ	TH-CHONBURI-CNC-20102-2110 PDF p. 18	medium	first pass 2026-12-19
+152	contour	operation that follows a profile wall with the tool side	th	Contour	TH-APPLICAD-SOLIDCAM2022 p. 46	high	first pass 2026-12-19
+158	chamfer	small angled cut that replaces a sharp edge	th	ลบมุม	TH-RMUTT-SOLIDWORKS p. 18	high	first pass 2026-12-19
+177	plunge	straight axial move of the tool into the material	th	Plunge	TH-LEADSOFT-MC2018 p. 88	medium	first pass 2026-12-19
+183	climb milling	milling where the cutter rotation and the feed go the same way (down milling)	th	Down milling (Climb)	TH-LEADSOFT-MC2018 p. 76	medium	second pass 2026-12-19; the book keeps the English term, with a Thai explanation
+192	tolerance	allowed deviation of the computed path or of a dimension	th	พิกัดความเผื่อ	TH-PSU-LATHE-LAB PDF p. 2	medium	first pass 2026-12-19
+196	teeth	cutting edges of a tool, or the teeth of a gear	th	ฟัน	TH-LEADSOFT-MC2018 p. 88	medium	first pass 2026-12-19
+197	hub	central boss of a wheel or gear mounted on a shaft	th	ดุม	TH-BALANCING-CH9 p. 18	medium	first pass 2026-12-19
+198	shaft	rotating cylindrical machine element	th	เพลา	TH-PSU-226-214 PDF p. 24	high	first pass 2026-12-19
+205	groove	narrow recess cut around or into a part	th	ร่อง	TH-PSU-LATHE-LAB PDF p. 23	medium	first pass 2026-12-19
+209	helix	spiral entry path that ramps the tool down into the material	th	Helix	TH-RMUTT-SOLIDWORKS p. 18	low	first pass 2026-12-19
+217	peck	drilling in steps, backing out to clear chips	th	เจาะรูลึก	TH-BALANCING-CH9 p. 18	low	sense: deep-hole drilling, not the pecking cycle; first pass 2026-12-19
+217	peck	drilling in steps, backing out to clear chips	th	Peck	TH-LEADSOFT-MC2018 p. 71	medium	first pass 2026-12-19
+222	spot drill	short stiff drill used to start a hole at an exact location before drilling	th	เจาะนำศูนย์	TH-CHONBURI-NC-20102-2009 p. 19	low	sense: centre drill, not a spot drill; first pass 2026-12-19
+223	stock to leave	material deliberately left on for a later finishing pass	th	เผื่อผิว	TH-LEADSOFT-MC2018 p. 71	medium	first pass 2026-12-19
+231	coolant	cutting fluid or air that cools and clears chips	th	น้ำหล่อเย็น	TH-PSU-CNC-CINCINNATI PDF p. 30	medium	first pass 2026-12-19
+242	pipe	tubular routed body	th	ท่อ	TH-PSU-CNC-CINCINNATI PDF p. 3	medium	first pass 2026-12-19
+250	spindle speed	rotation speed of the spindle, in revolutions per minute	th	ความเร็วรอบ	TH-BALANCING-CH9 p. 18	high	first pass 2026-12-19
+263	conventional	conventional (up) milling direction	th	Up milling (conventional)	TH-LEADSOFT-MC2018 p. 76	medium	second pass 2026-12-19; the book keeps the English term, with a Thai explanation
+300	deburr	removing burrs and sharp edges	th	ลบคม	TH-PSU-LATHE-LAB PDF p. 25	medium	first pass 2026-12-19

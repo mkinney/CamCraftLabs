@@ -44,7 +44,8 @@ class Termbase(unittest.TestCase):
     def test_the_order_is_review_then_sources_then_low_then_app_strings(self):
         want = [row('native-review', 'unsure'), row('books', 'high'), row('books', 'medium'),
                 row('termbase', 'high'), row('camcraft', 'medium'), row('solidcraft', 'high'),
-                row('books', 'low'), row('termbase', 'low'), row('solidcraft', 'app UI string')]
+                row('books', 'low'), row('termbase', 'low'), row('wikidata', 'low'),
+                row('solidcraft', 'app UI string')]
         self.assertEqual(sorted(reversed(want), key=tb.order), want)
 
     def test_a_filled_term_has_no_empty_termbase_row(self):
