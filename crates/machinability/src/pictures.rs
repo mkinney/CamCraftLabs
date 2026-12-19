@@ -51,6 +51,7 @@ pub const SKETCHES: &[(&str, &str)] = &[
     sketch_file!("MACH-THIN-PART"),
     sketch_file!("MACH-THIN-WALL"),
     sketch_file!("MACH-THREAD"),
+    sketch_file!("MACH-THREAD-ENGAGE"),
     sketch_file!("MACH-TRAVEL"),
     sketch_file!("MACH-UNDERCUT"),
     sketch_file!("MACH-WASTE"),

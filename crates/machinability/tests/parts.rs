@@ -158,6 +158,8 @@ fn every_rule_of_the_table_is_seeded_by_a_part_or_a_setting() {
         "MACH-NEAR-TRAVEL",
         "MACH-MATERIAL",
         "MACH-THREAD",
+        // tests/thread_engage.rs (CamCraftLabs#635)
+        "MACH-THREAD-ENGAGE",
         "MACH-COOLANT",
         // a picked machine with specs, tests/machine_specs.rs (CamCraftLabs#572)
         "MACH-SPINDLE-SPEED",

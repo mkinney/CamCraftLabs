@@ -1,9 +1,8 @@
-//! Threads that the user names (a STEP file has no thread data): is there a standard tap for
-//! the size and pitch, is the thread deep, has a blind hole room for the tap's chamfer, is the
-//! tap small, is the material hard to tap (CamCraftLabs#33, web research pass); also for the
-//! confirmed tap drill holes (tapped.rs, CamCraftLabs#616), with the tap's room in taproom.rs.
-//! Provenance: thread series from Machinery's Handbook (data/machinability/threads.json); the
-//! limits from the sources of MACH-THREAD in rules.json; the reader of designations is our own.
+//! Threads the user names (CamCraftLabs#33) or confirms (tapped.rs, CamCraftLabs#616): standard
+//! tap, deep thread, tap room in a blind hole (taproom.rs), small tap, hard material, too short
+//! to hold (engage.rs, CamCraftLabs#635). Provenance: thread series from Machinery's Handbook
+//! (data/machinability/threads.json); the limits from the sources of MACH-THREAD in rules.json;
+//! the reader of designations is our own.
 
 use crate::geom::V;
 use crate::material::Material;
@@ -394,5 +393,7 @@ pub fn check_at(
             "This material work-hardens or is tough, so taps wear and break more easily: use a plug or spiral-point tap, not a taper tap, plenty of coolant, or a thread mill.",
         );
     }
+    o.hits
+        .extend(crate::engage::check(rules, &t, spec, m, &o.place));
     Ok(o.hits)
 }

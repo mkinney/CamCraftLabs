@@ -438,6 +438,19 @@
         { "fix": "Drill a blind hole at least 5 pitches deeper than the thread, so that a plug tap can finish it.", "trade_off": "A deeper hole." },
         { "fix": "Mill the thread with a thread mill.", "trade_off": "A thread mill and a helical program; slower for one small thread." }
       ]
+    },
+    "MACH-THREAD-ENGAGE": {
+      "severity": "costly",
+      "title": "Thread too short to hold",
+      "why": "In a material softer than the screw, a short tapped thread strips before the screw breaks, and the shop cannot fix that. A steel screw needs about 1 x its diameter of thread in hardened steel or strong bronze, about 1.5 x in steel or cast iron, and about 1.5 x + 1.6 mm in aluminium or magnesium. Once the thread is longer than about 1.5 x, a 50 to 55 % thread from a larger tap drill is strong enough. Plastics, wood and composites are not checked.",
+      "source": "Walsh, Handbook of Machining and Metalworking Calculations (McGraw-Hill, 2002): length of thread engagement by material; Machinery's Handbook (27th ed., Industrial Press, 2004): tapping, tap drill diameter and percent of thread",
+      "source_checked": true,
+      "pages": ["9.1", "1924"],
+      "suggestions": [
+        { "fix": "Make the thread at least as long as the finding says, in a deeper hole or a thicker wall.", "trade_off": "More material under the thread, and a longer tap." },
+        { "fix": "Use a through hole with a nut, so that the nut carries the load and not the tapped thread.", "trade_off": "A nut needs room behind the part, and a hand or tool to hold it." },
+        { "fix": "Fit a thread insert (a wire coil or a solid insert) in a soft material.", "trade_off": "An insert and its own tap for each hole." }
+      ]
     }
   }
 }
