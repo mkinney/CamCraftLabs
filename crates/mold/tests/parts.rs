@@ -23,13 +23,21 @@ fn the_parts_fire_every_rule_of_the_table() {
         .flat_map(|p| p["rules"].as_object().expect("rules").keys().cloned())
         .collect();
     // The plastic part check (CamCraftLabs#232) and the casting part check (CamCraftLabs#235).
-    // MOLD-GUSSET and MOLD-BOSS-GAP are fired by data/mold/test-parts/gusset_* and boss_*
-    // (tests/gussets.rs, tests/boss_gaps.rs), whose SolidCraft scripts are not made yet
-    // (CamCraftLabs#624, CamCraftLabs#625), so they have no entry here.
+    // MOLD-HINGE is fired by data/mold/test-parts/hinge_* (tests/hinges.rs), whose SolidCraft
+    // script is not made yet (CamCraftLabs#626), so it has no entry here.
+    // MOLD-GUSSET is fired by data/mold/test-parts/gusset_* (tests/gussets.rs), whose
+    // SolidCraft script is not made yet (CamCraftLabs#624), so it has no entry here.
+    // MOLD-BOSS-GAP is fired by data/mold/test-parts/boss_* (tests/boss_gaps.rs), whose
+    // SolidCraft script is not made yet (CamCraftLabs#625), so it has no entry here.
+    // MOLD-THREAD needs a mark of the user, which the page does not take: tests/thread.rs fires
+    // it (CamCraftLabs#644).
     let table: BTreeSet<String> = mold::hit::PART_RULES
         .iter()
         .chain(mold::cast::PART_RULES.iter())
-        .filter(|r| !["MOLD-GUSSET", "MOLD-BOSS-GAP"].contains(*r))
+        .filter(|r| **r != "MOLD-GUSSET")
+        .filter(|r| **r != "MOLD-BOSS-GAP")
+        .filter(|r| **r != "MOLD-HINGE")
+        .filter(|r| **r != "MOLD-THREAD")
         .map(|s| s.to_string())
         .collect();
     assert_eq!(

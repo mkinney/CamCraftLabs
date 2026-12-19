@@ -61,6 +61,8 @@ fn each_field_is_read() {
     assert!(every.texture_faces.is_empty() && every.texture_depth == Some(0.1));
     let none = settings(&json!({"texture_depth": 0, "texture_faces": "F3"})).expect("settings");
     assert_eq!(none.texture_depth, None);
+    let leaders = settings(&json!({"flow_leaders": "F3,F7"})).expect("settings");
+    assert_eq!(leaders.flow_leaders, vec![3, 7]);
     let sides = settings(&json!({"side_actions": "+y; -x"})).expect("settings");
     assert_eq!(sides.side_actions, vec![[0.0, 1.0, 0.0], [-1.0, 0.0, 0.0]]);
     assert!(
@@ -128,6 +130,7 @@ fn wrong_values_are_refused_with_their_field() {
             "texture",
         ),
         (json!({"side_actions": "sideways"}), "side action"),
+        (json!({"flow_leaders": "top"}), "flow_leaders"),
     ];
     for (values, word) in cases {
         let e = settings(&values)
@@ -143,10 +146,12 @@ fn every_choice_of_the_dialog_is_taken() {
     let p = &schema["properties"];
     for process in p["process"]["oneOf"].as_array().expect("processes") {
         let id = process["const"].as_str().expect("id");
-        // Each process with a material it takes: PP for injection, the one rubber, the
-        // process's first metal.
+        // Each process with a material it takes: PP for injection, the first plastic of
+        // rotational molding, the one rubber, the process's first metal.
         let material = if id == "injection" {
             "pp".to_string()
+        } else if mold::rotational::is_rotational(id) {
+            mold::rotational::materials().expect("plastics")[0].clone()
         } else if mold::rubber::is_rubber(id) {
             mold::rubber::materials_of().expect("rubbers")[0].clone()
         } else {
@@ -178,6 +183,20 @@ fn every_choice_of_the_dialog_is_taken() {
         };
         settings(&json!({"process": process, "material": id})).expect(id);
     }
+    // Rotational molding (CamCraftLabs#618) is a choice, takes HDPE and LDPE, and refuses PP.
+    assert!(
+        p["process"]["oneOf"]
+            .as_array()
+            .expect("processes")
+            .iter()
+            .any(|x| x["const"] == "rotational")
+    );
+    for m in ["hdpe", "ldpe"] {
+        let s = settings(&json!({"process": "rotational", "material": m})).expect(m);
+        assert_eq!((s.process.as_str(), s.material.as_str()), ("rotational", m));
+    }
+    let e = settings(&json!({"process": "rotational", "material": "pp"})).expect_err("pp");
+    assert!(e.contains("takes hdpe, ldpe"), "{e}");
     for pull in p["pull"]["oneOf"].as_array().expect("pulls") {
         match pull["const"].as_str().expect("id") {
             "pick" => assert!(settings(&json!({"pull": "pick"})).is_err()),
@@ -273,6 +292,33 @@ fn the_dialog_offers_the_engineering_resins_and_the_bad_material_case_follows_it
         case["expect"]["message"],
         format!("must be one of {}", quoted.join(", ")).as_str()
     );
+}
+
+/// The panel and the reply name the process that was checked: rotational molding is not
+/// "injection" (CamCraftLabs#618), and injection and casting keep their names.
+#[test]
+fn the_panel_and_the_reply_name_the_process_that_was_checked() {
+    let path = format!(
+        "{}/../../data/mold/parts/boss.brep.json",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    let text = std::fs::read_to_string(&path).expect("boss.brep.json");
+    let brep = machinability::brep::Brep::from_json(&text).expect("brep");
+    for values in [
+        json!({"process": "rotational", "material": "hdpe"}),
+        json!({"process": "rubber"}),
+        json!({"process": "injection"}),
+        json!({"process": "gravity-sand", "material": "bronze"}),
+    ] {
+        let s = settings(&values).expect("settings");
+        let c = mold::check(&path, &brep, &s).expect("check");
+        assert_eq!(c.process, s.process);
+        let lines = moldability_plugin::report::summary_lines(&c, &["Body".into()], 0);
+        let want = format!("Process {}, material {}.", s.process, c.material);
+        assert!(lines.contains(&want), "{want}: {lines:?}");
+        let reply = moldability_plugin::report::reply(&c, &[], 0, 0);
+        assert_eq!(reply["process"], s.process.as_str());
+    }
 }
 
 /// CamCraftLabs#619: molded rubber is a process of the dialog with its one rubber and a hardness

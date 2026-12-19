@@ -18,9 +18,11 @@
 //! its pictures (CamCraftLabs#237) in `page`, `picture` and `render_cli`; the gate, weld-line
 //! and vent hints (CamCraftLabs#571) in `hints`, from the fill estimate of `flow`; an undercut
 //! that a side action frees (CamCraftLabs#569) in `side_action`; the web beside a hole
-//! (CamCraftLabs#613) in `hole_edge`; molded rubber (CamCraftLabs#619) in `rubber`,
-//! `rubber_knife` and `rubber_part`; molded lettering (CamCraftLabs#620, MOLD-TEXT) in `text`
-//! and `text_find`.
+//! (CamCraftLabs#613) in `hole_edge`; rotational molding of hollow parts (CamCraftLabs#618) in
+//! `rotational`, `rotational_skin`, `rotational_part` and `rotational_size`; molded rubber
+//! (CamCraftLabs#619) in `rubber`, `rubber_knife` and `rubber_part`; marked molded threads
+//! (CamCraftLabs#644) in `thread`; molded lettering (CamCraftLabs#620, MOLD-TEXT) in `text` and
+//! `text_find`.
 
 pub mod boss_gaps;
 pub mod bosses;
@@ -48,6 +50,8 @@ pub mod gate_side;
 pub mod gate_weld;
 mod gusset_braced;
 pub mod gussets;
+pub mod hinge;
+mod hinge_judge;
 pub mod hints;
 pub mod hit;
 pub mod hole_edge;
@@ -72,9 +76,14 @@ pub mod mesh;
 pub mod page;
 pub mod picture;
 mod picture_size;
+mod rect;
 pub mod render_cli;
 pub mod rib_spacing;
 pub mod ribs;
+pub mod rotational;
+pub mod rotational_part;
+pub mod rotational_size;
+pub mod rotational_skin;
 pub mod rubber;
 mod rubber_flat;
 #[cfg(test)]
@@ -99,9 +108,11 @@ pub mod silicone_vents;
 pub mod snap;
 pub mod text;
 pub mod text_find;
+pub mod thread;
 pub mod topo;
 pub mod undercut;
 pub mod voxels;
+pub mod wall_var;
 pub mod walls;
 mod warp;
 mod weld;
