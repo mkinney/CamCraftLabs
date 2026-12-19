@@ -20,7 +20,8 @@
 //! that a side action frees (CamCraftLabs#569) in `side_action`; the web beside a hole
 //! (CamCraftLabs#613) in `hole_edge`; rotational molding of hollow parts (CamCraftLabs#618) in
 //! `rotational`, `rotational_skin`, `rotational_part` and `rotational_size`; marked molded
-//! threads (CamCraftLabs#644) in `thread`.
+//! threads (CamCraftLabs#644) in `thread`; molded lettering (CamCraftLabs#620, MOLD-TEXT) in
+//! `text` and `text_find`.
 
 pub mod boss_gaps;
 pub mod bosses;
@@ -96,6 +97,8 @@ mod silicone_findings;
 pub mod silicone_script;
 pub mod silicone_vents;
 pub mod snap;
+pub mod text;
+pub mod text_find;
 pub mod thread;
 pub mod topo;
 pub mod undercut;

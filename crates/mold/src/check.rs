@@ -9,7 +9,7 @@ use crate::score::{Rating, rate, weights};
 use crate::settings::{Settings, label};
 use crate::{
     boss_gaps, bosses, corner_out, corners, draft, gussets, hinge, hints, hole_edge, material,
-    ribs, thread, undercut, wall_var, walls,
+    ribs, text, text_find, thread, undercut, wall_var, walls,
 };
 use findings::Report;
 use machinability::brep::Brep;
@@ -124,8 +124,8 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     for (sm, h) in field.samples.iter().zip(held.iter_mut()) {
         *h &= !thread_faces.contains(&sm.face);
     }
-    let mut no_draft = undercut::held_faces(brep, &field, &held);
-    no_draft.extend(&thread_faces);
+    let mut held_faces = undercut::held_faces(brep, &field, &held);
+    held_faces.extend(&thread_faces);
 
     // The marked living hinges (CamCraftLabs#626), measured early so a bad mark is refused.
     let hinges = hinge::measure_all(brep, &s.hinges)?;
@@ -158,11 +158,35 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         (&mat_id, &mat),
         &s.side_actions,
     )?);
-    let (draft_hits, steps) =
-        draft::check(&rules, brep, &mesh, &field, &no_draft, &s, parting, &mat)?;
-    hits.extend(draft_hits);
     hits.extend(thread::check(&rules, brep, &threads, s.pull, parting)?);
-    let mut corner_hits = corners::check(&rules, brep, nominal)?;
+    let draft_without =
+        |skip: &[usize]| draft::check(&rules, brep, &mesh, &field, skip, &s, parting, &mat);
+    // Molded lettering (CamCraftLabs#620): one MOLD-TEXT note for each logo or label that breaks
+    // a limit. The draft and corner findings on its faces are folded into the note, which takes
+    // their worst severity; the score still counts them as found on every face.
+    let mut notes: Vec<Hit> = Vec::new();
+    let mut covered: Vec<usize> = Vec::new();
+    for (mut note, faces) in text::check(&rules, &text_find::find(brep))? {
+        let others: Vec<usize> = (0..brep.faces.len())
+            .filter(|f| !faces.contains(f))
+            .chain(held_faces.iter().copied())
+            .collect();
+        let mut hidden = draft_without(&others)?.0;
+        hidden.extend(corners::on_faces(&rules, brep, nominal, &faces)?);
+        text::fold(&mut note, &hidden);
+        notes.push(note);
+        covered.extend(faces);
+    }
+    let no_draft: Vec<usize> = held_faces.iter().chain(&covered).copied().collect();
+    let (draft_hits, steps) = draft_without(&no_draft)?;
+    let mut corner_hits = corners::check(&rules, brep, nominal, &covered)?;
+    let scored_dc: Vec<Hit> = if covered.is_empty() {
+        draft_hits.iter().chain(&corner_hits).cloned().collect()
+    } else {
+        let mut all = draft_without(&held_faces)?.0;
+        all.extend(corners::check(&rules, brep, nominal, &[])?);
+        all
+    };
     // A glass-filled grade closes an L or U section inward at a tight inside bend
     // (CamCraftLabs#609): its note goes with each sharp inside corner.
     if let Some(b) = &mat.bend {
@@ -176,7 +200,6 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
             h.finding.why.text.push_str(&note);
         }
     }
-    hits.extend(corner_hits);
     // A boss's core hole is MOLD-BOSS's: its web to the boss's outside is not judged here.
     let boss_holes: Vec<usize> = found.iter().flat_map(|b| b.hole_faces.clone()).collect();
     let lim = hole_edge::limits(&rules, nominal)?;
@@ -257,6 +280,16 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     }
     let (hinge_hits, hinge_facts) = hinge::check(&rules, &hinges, &s, &mat_id, &hints)?;
     hits.extend(hinge_hits);
+    // The score is taken as if no note stood for anything: a folded finding never makes it
+    // better (CamCraftLabs#620).
+    let scored: Vec<findings::Finding> = hits
+        .iter()
+        .chain(&scored_dc)
+        .map(|h| h.finding.clone())
+        .collect();
+    hits.extend(draft_hits);
+    hits.extend(corner_hits);
+    hits.extend(notes);
     for h in hits.iter_mut().chain(hints.iter_mut()) {
         h.finding.location.file = Some(file.to_string());
     }
@@ -264,7 +297,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     let marks = marks_of(&hits);
     let hint_marks = marks_of(&hints);
     let report = Report::new(hits.into_iter().map(|h| h.finding).collect());
-    let rating = rate(&report.findings, &weights()?);
+    let rating = rate(&scored, &weights()?);
     let draft_script = (!steps.is_empty()).then(|| {
         json!({
             "note": format!("Draft offered by mold check for {file} (pull {}, parting plane at {parting:.3} mm). Run these steps on the part's design, or add them to the part's command script.", label(s.pull)),
