@@ -3,7 +3,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	da	værktøj	IATE 1628493	medium	
 2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	da			needs book source	no termbase entry in the shop sense
 3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	da			needs book source	no termbase entry in the shop sense
-4	stock	the raw block, bar or plate that the part is cut from	da	materiale	IATE 1629528	low	
+4	stock	the raw block, bar or plate that the part is cut from	da	materiale	IATE 1629528	low	x-check 2026-12-19: generic material, not the blank; suggested: råemne (needs a source and a native check)
 5	body	one solid or surface object in a design (also the body of a tool holder)	da			needs book source	no termbase entry in the shop sense
 6	post	the post-processor: turns toolpaths into G-code for one machine and control	da			needs book source	no termbase entry in the shop sense
 7	sheet	one page of an engineering drawing, or sheet metal stock	da	plade	IATE 1145791	medium	sheet metal only; not a drawing sheet
@@ -34,7 +34,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 32	table	machine table the work is mounted on (also a data table or plasma table)	da	bordplade	IATE 1627668	low	may mean only a table top; check the word for a machine table
 33	nose	tip of a turning insert or of a ball/bull cutter	da			needs book source	no termbase entry in the shop sense
 34	condition	EDM: stored set of generator settings for a cut (also: a rule condition)	da			needs book source	no termbase entry in the shop sense
-35	draft	small taper given to walls so a moulded or cast part releases from the mould	da	slipning	IATE 1426819	high	also: slip (IATE 1397709, high)
+35	draft	small taper given to walls so a moulded or cast part releases from the mould	da	slipning	IATE 1426819	low	also: slip (IATE 1397709, high); x-check 2026-12-19: slipning is grinding; draft is slip/slipvinkel (catalog SLIPVINKEL); suggested: slipvinkel (needs a source and a native check); was high
 36	lead	lead-in or lead-out move; in threading, axial advance per revolution	da	stigning	IATE 1627504	medium	thread lead only; not lead-in or lead-out
 37	work offset	stored zero point of the work on the machine (G54 and others)	da			needs book source	no termbase entry in the shop sense
 38	turning	lathe work, where the part spins and a fixed tool cuts it	da	drejning	IATE 1212011	medium	
@@ -97,7 +97,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 95	gouge	the tool cutting into the part where it should not	da			needs book source	no termbase entry in the shop sense
 96	lead-out	exit move that takes the tool off the cut smoothly	da			needs book source	no termbase entry in the shop sense
 97	neck	reduced diameter behind the cutting part of a tool	da	hals	IATE 1627267	high	
-98	plane	flat infinite reference surface	da	flade	IATE 1406027	medium	
+98	plane	flat infinite reference surface	da	flade	IATE 1406027	low	x-check 2026-12-19: flade is a surface; a datum plane is plan (catalog Plan); suggested: plan (needs a source and a native check); was medium
 99	surface	zero-thickness face geometry	da			needs book source	accepted entry has no term in this language
 100	dwell	pause of the tool at a position (G4)	da	pause	IATE 1756191	high	
 101	rapids	rapid (G0) positioning moves	da			needs book source	no termbase entry in the shop sense
@@ -124,7 +124,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 122	island	raised area inside a pocket that must not be cut	da			needs book source	accepted entry has no term in this language
 123	loft	solid blending through several profiles	da			needs book source	no termbase entry in the shop sense
 124	parting	cutting off the part from the bar on a lathe	da			needs book source	accepted entry has no term in this language
-125	roughing	fast bulk removal of material, leaving some for finishing	da	skrubdrejning	IATE 1627077	low	rough turning only
+125	roughing	fast bulk removal of material, leaving some for finishing	da	skrubdrejning	IATE 1627077	low	rough turning only; x-check 2026-12-19: rough turning only; general roughing word added; suggested: skrubbearbejdning (needs a source and a native check)
 126	title block	box on a drawing with part name, scale, author	da			needs book source	accepted entry has no term in this language
 127	trunnion	tilting rotary table supported on both sides	da			needs book source	no termbase entry in the shop sense
 128	waterline	toolpath of constant-Z contours around a 3D shape	da			needs book source	no termbase entry in the shop sense
@@ -197,7 +197,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 195	probe	touch sensor that measures the work or tool	da	sonde	IATE 1085395	medium	
 196	teeth	cutting edges of a tool, or the teeth of a gear	da	fortanding	IATE 1136375	high	
 197	hub	central boss of a wheel or gear mounted on a shaft	da	nav	IATE 1154379	high	
-198	shaft	rotating cylindrical machine element	da	rotationsakse	IATE 1356348	medium	
+198	shaft	rotating cylindrical machine element	da	rotationsakse	IATE 1356348	low	x-check 2026-12-19: an axis of rotation, not a shaft; suggested: aksel (needs a source and a native check); was medium
 199	tool library	stored list of available tools with their data	da			needs book source	no termbase entry in the shop sense
 200	trim	cut curves or surfaces back to an intersection	da			needs book source	no termbase entry in the shop sense
 201	chord	straight segment approximating an arc	da	korde	IATE 1346497	low	
@@ -296,7 +296,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 294	unfold	lay a bent sheet metal part flat	da			needs book source	accepted entry has no term in this language
 295	absolute	positions measured from the zero (G90)	da			needs book source	no termbase entry in the shop sense
 296	bend radius	inside radius of a sheet metal bend	da	bøjningsradius	IATE 1567180	medium	
-297	boring bar	single-point tool for enlarging and truing a hole	da	borespindel	IATE 1218069	high	
+297	boring bar	single-point tool for enlarging and truing a hole	da	borespindel	IATE 1218069	low	x-check 2026-12-19: the boring spindle, not the bar; suggested: udborestang (needs a source and a native check); was high
 298	corner radius	small radius ground on the corner of an end mill or insert	da	hjørneradius	IATE 1628322	medium	
-299	countersink	conical enlargement at a hole mouth for a flat-head screw	da	forsænke	IATE 1629512	low	verb form; the feature needs the noun
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	da	forsænke	IATE 1629512	low	verb form; the feature needs the noun; x-check 2026-12-19: verb form; the noun added; suggested: forsænkning (needs a source and a native check)
 300	deburr	removing burrs and sharp edges	da			needs book source	accepted entry has no term in this language

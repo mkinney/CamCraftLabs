@@ -25,7 +25,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 98	plane	flat infinite reference surface	sv	Plan	SolidCraft assets/locales/sv.json@cd69142937 ui.details_plane	app UI string	CAD sense; not shop-reviewed; same as book
 99	surface	zero-thickness face geometry	sv	Yta	SolidCraft assets/locales/sv.json@cd69142937 Surface	app UI string	CAD sense; not shop-reviewed; same as book
 106	origin	zero point of a coordinate system	sv	Origo	SolidCraft assets/locales/sv.json@cd69142937 ui.origin	app UI string	CAD sense; not shop-reviewed; same as book
-110	rib	thin wall added to stiffen a part	sv	Revben	SolidCraft assets/locales/sv.json@cd69142937 cmd.solid_rib	app UI string	CAD sense; not shop-reviewed
+110	rib	thin wall added to stiffen a part	sv	Revben	SolidCraft assets/locales/sv.json@cd69142937 cmd.solid_rib	app UI string	CAD sense; not shop-reviewed; x-check 2026-12-19: revben is a rib bone; termbase förstärkningsribba; suggested: Förstärkningsribba
 115	feature	one modelling step (extrude, hole, fillet)	sv	Funktion	SolidCraft assets/locales/sv.json@cd69142937 Feature	app UI string	CAD sense; not shop-reviewed
 116	component	one part or subassembly placed in an assembly	sv	Komponent	SolidCraft assets/locales/sv.json@cd69142937 render.pick_component	app UI string	CAD sense; not shop-reviewed; same as book
 121	flat pattern	unfolded flat shape of a sheet metal part	sv	Plant mönster	SolidCraft assets/locales/sv.json@cd69142937 Flat Pattern	app UI string	CAD sense; not shop-reviewed

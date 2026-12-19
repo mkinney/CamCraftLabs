@@ -22,7 +22,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 53	mate	constraint between two parts in an assembly	lv	Saskare	SolidCraft assets/locales/lv.json@cd69142937 constrain.rule_mate	app UI string	CAD sense; not shop-reviewed
 57	shell	feature that hollows a solid, leaving walls of a set thickness	lv	Čaula	SolidCraft assets/locales/lv.json@cd69142937 ui.shell	app UI string	CAD sense; not shop-reviewed
 58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	lv	Atloks	SolidCraft assets/locales/lv.json@cd69142937 cmd.sheet_flange	app UI string	CAD sense; not shop-reviewed
-66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	lv	Noapaļot	SolidCraft assets/locales/lv.json@cd69142937 ui.fillet	app UI string	CAD sense; not shop-reviewed; catalog varies; also: NOAPAĻOJUMS
+66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	lv	Noapaļot	SolidCraft assets/locales/lv.json@cd69142937 ui.fillet	app UI string	CAD sense; not shop-reviewed; catalog varies; also: NOAPAĻOJUMS; x-check 2026-12-19: verb; catalog also NOAPAĻOJUMS; suggested: noapaļojums
 68	datum	reference feature or point that dimensions are measured from	lv	Bāze	SolidCraft assets/locales/lv.json@cd69142937 Datum	app UI string	CAD sense; not shop-reviewed
 84	frame member	one structural profile in a weldment frame	lv	Rāmja elements	SolidCraft assets/locales/lv.json@cd69142937 cmd.frame_member	app UI string	CAD sense; not shop-reviewed
 86	view	one projection of the part on a drawing	lv	Skats	SolidCraft assets/locales/lv.json@cd69142937 View	app UI string	CAD sense; not shop-reviewed
@@ -63,7 +63,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 194	extrude	sweep a sketch profile straight to make a solid	lv	Izspiešana	SolidCraft assets/locales/lv.json@cd69142937 ui.extrude	app UI string	CAD sense; not shop-reviewed
 196	teeth	cutting edges of a tool, or the teeth of a gear	lv	Zobi	SolidCraft assets/locales/lv.json@cd69142937 shaft_spline.show_teeth	app UI string	CAD sense; not shop-reviewed
 197	hub	central boss of a wheel or gear mounted on a shaft	lv	Rumba	SolidCraft assets/locales/lv.json@cd69142937 shaft_spline.hub	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Rumbu
-198	shaft	rotating cylindrical machine element	lv	Vārpstu	SolidCraft assets/locales/lv.json@cd69142937 shaft_spline.make_shaft	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Vārpsta
+198	shaft	rotating cylindrical machine element	lv	Vārpstu	SolidCraft assets/locales/lv.json@cd69142937 shaft_spline.make_shaft	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Vārpsta; x-check 2026-12-19: accusative form; catalog also Vārpsta; suggested: Vārpsta
 200	trim	cut curves or surfaces back to an intersection	lv	Apgriezt	SolidCraft assets/locales/lv.json@cd69142937 ui.trim	app UI string	CAD sense; not shop-reviewed
 202	construction line	helper line not used to build geometry	lv	Palīglīnija	SolidCraft assets/locales/lv.json@cd69142937 cmd.sketch.construction_line	app UI string	CAD sense; not shop-reviewed
 204	sheet metal	parts made by bending flat sheet	lv	Lokšņu metāls	SolidCraft assets/locales/lv.json@cd69142937 Sheet Metal	app UI string	CAD sense; not shop-reviewed

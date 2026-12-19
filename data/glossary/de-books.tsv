@@ -137,7 +137,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 85	infeed	how the tool steps into a thread or groove pass by pass	de	Zustellung	DPE-II-2020 p. 222	high	syn. of Arbeitseingriff; differs from termbase: Beistellung
 85	infeed	how the tool steps into a thread or groove pass by pass	de	Zustellung	DE-RATTAT-2020 PDF p. 42	medium	
 86	view	one projection of the part on a drawing	de	Ansicht	DE-JUNK-2022 p. 137	medium	confirms catalog
-86	view	one projection of the part on a drawing	de	vereinfachte Ansicht	ROUTLEDGE-EN-DE-2004 PDF p. 1888	high	Eng Draw entry simplified view
+86	view	one projection of the part on a drawing	de	vereinfachte Ansicht	ROUTLEDGE-EN-DE-2004 PDF p. 1888	high	Eng Draw entry simplified view; x-check 2026-12-19: the dictionary entry is 'simplified view', a narrower sense; suggested: Ansicht
 87	envelope	working volume of the machine	de	Arbeitsraum	WFT-3-2004 p. 76	high	working space
 88	sketch	2D drawing on a plane that features are built from	de	Skizze	DE-JUNK-2022 p. 34	medium	confirms termbase; confirms catalog
 89	axis	straight reference line, or a machine axis	de	Achse	DE-JUNK-2022 p. 35	medium	confirms termbase; confirms catalog
