@@ -89,3 +89,5 @@ pub fn analyze_with_brep(path: &str, s: &Settings) -> Result<(brep::Brep, Analys
 
 #[cfg(test)]
 mod tests;
+
+pub mod slot_depth;
