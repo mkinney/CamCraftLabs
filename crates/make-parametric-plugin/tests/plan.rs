@@ -43,6 +43,48 @@ fn apply_adds_one_parameter_per_group_and_sets_every_input_in_one_change() {
     assert_eq!(by_name, pick);
 }
 
+/// Two equal pattern quantities. With no unit SolidCraft would make the parameter a length and
+/// refuse it as a quantity, so the empty unit is sent.
+#[test]
+fn a_count_is_added_with_the_empty_unit() {
+    let mut doc = common::doc();
+    let mut list = common::list();
+    for (id, param) in [(21, "d50"), (22, "d51")] {
+        let owner = format!("Row{id}");
+        doc["timeline"]
+            .as_array_mut()
+            .expect("timeline")
+            .push(json!({"id": id, "name": owner, "type": "RectangularPatternFeature"}));
+        list["parameters"]
+            .as_array_mut()
+            .expect("rows")
+            .push(json!({
+                "name": param, "expression": "4", "unit": "", "value": 4.0, "display_value": 4.0,
+                "error": null, "source": "feature", "feature": owner, "input": "Quantity"
+            }));
+    }
+    let gs = make_parametric_plugin::scan_replies(&doc, &common::details(), &list);
+    let name = "rectangular_pattern_quantity";
+    let pick = chosen(&json!({}), &gs).expect("the ticked groups");
+    assert!(pick.contains(&(id_of(&gs, name), name.to_string())));
+    let p = plan(&pick, &gs, &scan::taken_names(&list)).expect("plan");
+    let add = json!({"name": name, "expression": "4", "unit": ""});
+    assert!(p.adds.contains(&add), "{:?}", p.adds);
+    assert_eq!(p.change["changes"]["d50"], name);
+    assert_eq!(p.change["changes"]["d51"], name);
+}
+
+#[test]
+fn an_expression_with_its_own_unit_is_added_without_one() {
+    let gs = groups();
+    let angle = id_of(&gs, "chamfer_angle");
+    let p = plan(&[(angle, "lean".into())], &gs, &[]).expect("plan");
+    assert_eq!(p.adds, [json!({"name": "lean", "expression": "45 deg"})]);
+    for g in &gs {
+        assert_eq!(Group::from_json(&g.to_json()).as_ref(), Some(g));
+    }
+}
+
 #[test]
 fn without_groups_apply_takes_the_ticked_ones_with_the_names_given() {
     let gs = groups();
@@ -75,6 +117,15 @@ fn bad_taken_and_unknown_names_are_refused_before_any_call() {
         plan(&one("hole dia"), &gs, &taken),
         Err(Refusal::BadName("hole dia".into()))
     );
+    // SolidCraft's reserved words are refused here, not by a command that fails later.
+    for word in ["kg", "g", "mil", "nm", "if", "log", "atan2", "mod", "PI"] {
+        let bad = || Refusal::BadName(word.into());
+        assert_eq!(plan(&one(word), &gs, &taken), Err(bad()));
+        assert_eq!(check_name(word, &holes, &gs, &taken), Err(bad()));
+    }
+    for free in ["e", "x", "t", "oz", "kg_max"] {
+        assert_eq!(check_name(free, &holes, &gs, &taken), Ok(()), "{free}");
+    }
     // `wall` is a user parameter of the design, `d3` one of its inputs.
     assert_eq!(
         plan(&one("wall"), &gs, &taken),

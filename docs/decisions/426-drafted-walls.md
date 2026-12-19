@@ -1,3 +1,8 @@
+---
+issue: 426
+summary: "machinability drafted walls: a plane wall tilted 0.5 to 15 degrees about one axis towards a tool direction is a draft; at a stock tapered end mill angle (setting `draft_angles`, default 0.5, 1, 1.5, 2, 3, 5 deg per side, `draft_tolerance` 0.05) it is the new note MACH-DRAFT, else MACH-ODD-ANGLE; the walls of one angle and direction are one finding with all their faces (`drafted_rib`: 1 x MACH-DRAFT, score 98, was 4 x MACH-ODD-ANGLE; new `odd_draft_rib` at 2.3 deg: 1 x MACH-ODD-ANGLE); a rule's sketch once per page; the list's catalogue source is open (own rule until a page is read)"
+---
+
 ## CamCraftLabs#426 - Drafted walls: one finding, MACH-DRAFT at a stock taper angle
 
 **Decided.**

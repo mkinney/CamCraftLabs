@@ -1,3 +1,8 @@
+---
+issue: 440
+summary: "nc-lint wave 5: generated rule sets for seven controls from verified ncfacts (Heidenhain TNC7 ISO, Hurco WinMax ISNC, KND 10M and K0T, MASSO G3, Mazak EIA/ISO mill and lathe; 76 rules); Hypertherm EDGE Connect and Phoenix and Makino EDAF skipped (process parameter tables; EDM macro calls); Hurco and KND 10M same-group codes are a warning, Mazak refuses `G40` with another G code and a decimal point on S, T, M, N and D"
+---
+
 ## CamCraftLabs#440 - nc-lint rule sets for ten more controls (wave 5)
 
 **Decided.**

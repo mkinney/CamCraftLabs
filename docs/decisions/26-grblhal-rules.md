@@ -1,3 +1,8 @@
+---
+issue: 26
+summary: "grblHAL lint rules: 13 rules from verified facts for the grblhal post, seeded faults, no allowed-codes rule"
+---
+
 ## CamCraftLabs#26 - grblHAL lint rules (second slice)
 
 **Decided (1): grblHAL gets its own rule set, `rules/grblhal.toml`, for the `grblhal` post only.** It has 13 rules, all `error`. Each is built from facts marked verified in `data/ncfacts/grblhal.jsonl`, with the page of the grblHAL documentation: modal groups (page 2), G4 and G10 words (pages 4, 6), canned-cycle words Z, R, P, Q (page 12), the G1 feed (page 3), arc centre or radius (page 4), axis words of G53, G92 and probing (page 11), G53 not with an arc (page 11), M62 to M65 pin P (page 19), M98, G65 and G66 P (page 12). It uses only existing check kinds. The 13 goldens and the synth program of the `grblhal` post give zero findings on CamCraft `upstream/main`. Each rule has a seeded fault in `lane/seeded-faults-grblhal.toml` (all 100 lane faults are caught; test `every_error_rule_has_a_seeded_fault`).

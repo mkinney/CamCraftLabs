@@ -1,0 +1,6 @@
+{
+  "section10": 0,
+  "needs": "source",
+  "source_checked": false,
+  "question": "The Minnesota Rubber and Plastics design guide (CamCraftLabs#619) says that hardness under 30 or over 80 Shore A is hard to make with deep undercuts, but gives no per cent undercut that a rubber strips off, by hardness or in general. The part check measures each undercut, reports it as a cost (RUBBER-UNDERCUT) and cites no limit, until a source gives a number."
+}

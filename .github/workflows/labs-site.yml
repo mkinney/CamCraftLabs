@@ -14,6 +14,8 @@ on:
       - "README.md"
       - "crates/nclint-web/**"
       - "crates/camcraft-nclint/**"
+      - "crates/postcheck-web/**"
+      - "crates/camcraft-postcheck/**"
       - "crates/formulas-web/**"
       - "crates/formulas/**"
       - "data/formulas/**"
@@ -26,6 +28,7 @@ on:
       - "crates/moldability-web/**"
       - "crates/mold/**"
       - "data/mold/**"
+      - "build-support/**"
       - "tools/solidcraft-parts/**"
       - "scripts/site/**"
       - "support/**"
@@ -166,7 +169,7 @@ jobs:
       SITE_URL: https://craftydevs.org/camcraft/labs/
       LABS_URL: https://labs.craftydevs.org/
       # The index, every web tool of scripts/site/tools.toml and the example reports.
-      PATHS: ". nclint-web/ formulas-web/ machinability/ machinability/examples/ moldability/ moldability/examples/ support/"
+      PATHS: ". nclint-web/ postcheck-web/ formulas-web/ machinability/ machinability/examples/ moldability/ moldability/examples/ support/"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

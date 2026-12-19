@@ -1,3 +1,8 @@
+---
+issue: 637
+summary: "machinability MACH-HOLE-SMALL: a hole under `min_drill` (new setting, 3 mm, `--min-drill`; the smallest tool's diameter when that is smaller) is a note, costly when it is also deeper than `max_hole_ratio` or the material is ISO M or S (our own choice); cites Bralla with the page not yet checked"
+---
+
 ## CamCraftLabs#637 - MACH-HOLE-SMALL, a hole smaller than a practical drill
 
 **Decided.** A new rule `MACH-HOLE-SMALL` and a new setting `min_drill` (3.0 mm, CLI `--min-drill`,

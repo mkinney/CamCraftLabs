@@ -1,3 +1,8 @@
+---
+issue: 631
+summary: "structured public job-result comments in one pinned issue; fixed fields and repository-only links, completion workflow uses default-branch code"
+---
+
 ## CamCraftLabs#631 - Public job result feed
 
 **Decided.** Publish one structured comment per job to pinned issue 686. Fields

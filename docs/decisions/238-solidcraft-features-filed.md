@@ -1,3 +1,8 @@
+---
+issue: 238
+summary: "the three unfiled SolidCraft features filed as tangency-labs/solidcraft #31177 (parting surface from a pull direction), #31178 (projected area as a number) and #31179 (shrinkage as a parameter), one issue each, from the merged drafts as they stand; the features doc carries the numbers and a filing record; nothing built in Labs"
+---
+
 ## CamCraftLabs#238 - SolidCraft features filed: parting surface, projected area, shrinkage
 
 **Decided.** The three features of research file 6.3 that had no SolidCraft issue are filed there as three open feature requests, one per feature, from the merged drafts as they stand: the parting surface run out from a pull direction (the mold piece it needs: the halves of a two-plate mold on a stepped or curved parting surface) as [tangency-labs/solidcraft#31177](https://github.com/tangency-labs/solidcraft/issues/31177); the projected area along a direction as a number (the MOLD-CLAMP check) as [#31178](https://github.com/tangency-labs/solidcraft/issues/31178); shrinkage as a parameter tied to the material (the shrunk cavity) as [#31179](https://github.com/tangency-labs/solidcraft/issues/31179), all on 2026-12-12. `docs/mold-solidcraft-features.md` carries the three numbers in its table, keeps the drafts as the record of what was filed, and replaces "What the owner does" with a filing record. Nothing is built in Labs: the change is Markdown only.

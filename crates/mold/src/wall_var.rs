@@ -3,7 +3,7 @@
 //! the regions of like thickness in the wall measures of `sample::Field`, without ribs, bosses,
 //! thick sections (MOLD-THICK), marked flow leaders and regions too small to be a main wall.
 //! The taper that the required draft gives a wall along the pull is not variation.
-//! Provenance: our own geometry; the limits and their source (Bayer, pp. 20 and 22) are in
+//! Provenance: our own geometry; the limits and their source (Bayer, pp. 20-22) are in
 //! data/mold/rules.json, the resin families in data/mold/materials.json.
 
 use crate::bosses::Boss;
@@ -267,7 +267,9 @@ pub fn check(
         100.0 * rules.limit(RULE, "pad_area_share")?
     );
     if family == Family::Semicrystalline {
-        extra.push_str(" The source gives no number for such a resin, only that it takes less than a low-shrink one; half is our own reading (OPEN-WALL-VAR-CRYSTALLINE).");
+        extra.push_str(
+            " Such a resin takes about half the variation of a low-shrink one (Bayer p. 21).",
+        );
     }
     for (name, g) in gates {
         let wall = wall_at(p.field, &regions, *g).filter(|w| w.hi < half);

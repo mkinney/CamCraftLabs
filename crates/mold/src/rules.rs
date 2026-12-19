@@ -1,8 +1,11 @@
-//! The mold rule table (data/mold/rules.json), in the form of data/machinability/rules.json, with
-//! the source registry that the other data files point to, and the open source questions.
+//! The mold rule table (data/mold/rules.json, and one file per rule, source and open question in
+//! rules/, sources/ and open_questions/, CamCraftLabs#695), in machinability's form, with the
+//! source registry that the other data files point to, and the open source questions.
 //! Provenance: our own rule texts and checks; the sources are named in the data.
 
+use crate::collected;
 use findings::Severity;
+use machinability::rules::fill;
 use serde::Deserialize;
 use std::collections::BTreeMap;
 
@@ -39,6 +42,13 @@ pub struct Rule {
     /// the part check runs have them.
     #[serde(default)]
     pub limits: BTreeMap<String, f64>,
+    /// True for a rule of the plastic part check that its lists show (the "what was checked" list,
+    /// the MCP tool). Such a rule has a sketch and a seeded case.
+    #[serde(default)]
+    pub part_check: bool,
+    /// The file in crates/mold/tests that seeds the rule, when no part of expected.json fires it.
+    #[serde(default)]
+    pub seeded_by: Option<String>,
 }
 
 /// A source that the value tables point to by id.
@@ -82,9 +92,12 @@ pub struct ServiceTip {
 pub struct Rules {
     pub version: u32,
     pub note: String,
+    #[serde(default)]
     pub sources: BTreeMap<String, SourceEntry>,
+    #[serde(default)]
     pub rules: BTreeMap<String, Rule>,
     pub service_tips: BTreeMap<String, ServiceTip>,
+    #[serde(default)]
     pub open_questions: BTreeMap<String, OpenQuestion>,
 }
 
@@ -171,6 +184,14 @@ impl Rule {
 }
 
 impl Rules {
+    /// The rules of the plastic part check (CamCraftLabs#232), by id.
+    pub fn part_check(&self) -> impl Iterator<Item = (&str, &Rule)> {
+        self.rules
+            .iter()
+            .filter(|(_, r)| r.part_check)
+            .map(|(id, r)| (id.as_str(), r))
+    }
+
     /// A number of a rule's `limits`; an error names the rule and the key.
     pub fn limit(&self, rule: &str, key: &str) -> Result<f64, String> {
         self.rules
@@ -186,7 +207,15 @@ pub fn parse_rules(json: &str) -> Result<Rules, String> {
 }
 
 pub fn rules() -> Result<Rules, String> {
-    parse_rules(crate::RULES_JSON)
+    let mut r = parse_rules(crate::RULES_JSON)?;
+    fill("mold rules", &mut r.rules, collected::RULES)?;
+    fill("mold sources", &mut r.sources, collected::SOURCES)?;
+    fill(
+        "mold open_questions",
+        &mut r.open_questions,
+        collected::OPEN_QUESTIONS,
+    )?;
+    Ok(r)
 }
 
 /// The rules that cite a book, a data sheet or a manual.
@@ -198,6 +227,11 @@ pub fn book_rules(rules: &Rules) -> Vec<&str> {
         .map(|(id, _)| id.as_str())
         .collect()
 }
+
+/// The rules that cite a book whose pages nobody has opened yet. Each stays `source_checked:
+/// false`, so that its findings say "page not yet checked", and names the open question that
+/// asks for the pages. MOLD-RIB-TIP: CamCraftLabs#643.
+pub const PAGES_NOT_READ: [(&str, &str); 1] = [("MOLD-RIB-TIP", "OPEN-RIB-TIP-PAGES")];
 
 /// True when a rule names an open question that needs a source: it says that its pages are still
 /// to be read, and its findings say "page not yet checked".
@@ -211,7 +245,7 @@ fn pages_open(rules: &Rules, r: &Rule) -> bool {
 /// Problems with the sources of a rule table. A rule that cites a book must be checked and give
 /// one page for each source, or name the open question that asks for its pages to be read; a page
 /// list lines up with the sources; open questions exist and are not checked; source kinds are
-/// known.
+/// known. A rule of `PAGES_NOT_READ` must also be unchecked and name its own question.
 pub fn check_sources(rules: &Rules) -> Vec<String> {
     let mut out = Vec::new();
     for (id, s) in &rules.sources {
@@ -288,6 +322,14 @@ pub fn check_sources(rules: &Rules) -> Vec<String> {
                     "{id}: page {page:?} does not fit its source (a web page gives its section and the date it was read, a book its page)"
                 ));
             }
+        }
+        let unread = PAGES_NOT_READ.iter().find(|(rule, _)| rule == id);
+        if let Some((_, q)) = unread
+            && (r.source_checked || !r.open.iter().any(|o| o == q))
+        {
+            out.push(format!(
+                "{id}: in PAGES_NOT_READ, so it must be unchecked and name {q}"
+            ));
         }
         // An unchecked book rule is allowed only while it names an open question that says so.
         if r.cites_a_book() && !r.source_checked && !pages_open(rules, r) {

@@ -1,3 +1,8 @@
+---
+issue: 612
+summary: "new rule MACH-HOLE-EDGE: a web under `min_wall` beside a hole is costly, a centre under 1.5 x D from a side face is a note (a strength rule for joints); the cited pages are not read yet (`source_checked: false`); a hole is left out as a notch only when its own wall is missing where the side face lies"
+---
+
 ## CamCraftLabs#612 - machinability: thin webs beside holes (MACH-HOLE-EDGE)
 
 **Decided.**

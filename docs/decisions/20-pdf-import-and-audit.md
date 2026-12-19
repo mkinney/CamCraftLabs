@@ -1,3 +1,8 @@
+---
+issue: 20
+summary: "Bring your own library, part 3: `refs import-pdf` reads a folder of PDFs (own metadata and first pages, no new dependency) into refs records; `refs audit` checks a refs file for clean-room terms, private data, missing public citations and copied text, and CI runs it over `data/refs/` in the existing job"
+---
+
 ## CamCraftLabs#20 and CamCraftLabs#94 - bring your own library, part 3: PDF import and the data audit
 
 **Decided.** Two commands in `crates/refs`, one PR (items 1 and 2 of the follow-up list in CamCraftLabs#94, the two remaining "Done means" items of CamCraftLabs#20). CamCraftLabs#94 plans one PR per item; this PR bundles items 1 and 2, a recorded departure, because they share the crate, the record type and the CI job:

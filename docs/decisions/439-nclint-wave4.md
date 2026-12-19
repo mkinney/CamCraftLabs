@@ -1,3 +1,8 @@
+---
+issue: 439
+summary: "nc-lint wave 4: generated rule sets for seven controls from verified ncfacts (Fanuc Macro B, g2core, GSK 218M, GSK 980TB, Haas classic lathe and mill, Heidenhain iTNC 530 ISO; 74 rules); Haas rotary, TNC 426 and TNC 620 skipped (step-table programs; Klartext only); a whole X/Y/Z on the Haas classic controls is an error, GSK 218M same-group codes are a warning, GSK 218M refuses `G90 G21` in one block"
+---
+
 ## CamCraftLabs#439 - nc-lint rule sets for ten more controls (wave 4)
 
 **Decided.**

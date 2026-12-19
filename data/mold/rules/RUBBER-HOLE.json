@@ -1,0 +1,28 @@
+{
+  "severity": "costly",
+  "limits": {
+    "depth_ratio": 2.0,
+    "dia_min_mm": 1.27
+  },
+  "title": "Hole too deep or too narrow",
+  "why": "The pin that forms a hole in rubber is held at one end and bends or breaks if it is long for its diameter, and a very small pin is easily damaged.",
+  "numbers": "Hole depth at most 2 x the diameter; hole diameter at least about 0.050 in (1.27 mm).",
+  "processes": [
+    "rubber"
+  ],
+  "source": "Minnesota Rubber and Plastics, Elastomers and Thermoplastics Engineering Design Guide (2011), holes",
+  "source_checked": true,
+  "pages": [
+    "2-5"
+  ],
+  "suggestions": [
+    {
+      "fix": "Shorten the hole or widen it until the depth is at most 2 x the diameter, and keep the diameter at 1.27 mm or more.",
+      "trade_off": "Less depth or a larger hole."
+    },
+    {
+      "fix": "Make a deep or small hole after molding.",
+      "trade_off": "A drilling or punching step for each part."
+    }
+  ]
+}

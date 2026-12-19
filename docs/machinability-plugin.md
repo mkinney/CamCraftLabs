@@ -281,6 +281,15 @@ changes: long rows of the list ended in "..." then and now go on in the next row
 | this design is too large for the plugin's memory: rating it needs about N MiB … | The plugin estimates the memory before it rates, and the design does not fit. Export it to a STEP file and rate it with the command-line tool or the web page. |
 | Machinability … needed more than the N MiB of memory allowed (SolidCraft's message) | The plugin was installed without approving its memory request, or SolidCraft's ceiling is lower. Install the plugin again and approve the memory, or raise **Max plugin memory (MiB)** in **Preferences > Plugins**. |
 
+## Texts and languages
+
+Each text that the plugin itself shows (buttons, dialogs, status, rating rows, log, errors, the name and text of each command) is in the catalog `crates/machinability-plugin/src/text/en.rs`, under a stable id (CamCraftLabs#711), as in the [Moldability plugin](moldability-plugin.md#texts-and-languages). The code asks for it with `t("status.rated")`, `tf` when it has `{name}` placeholders, or `tn` when it has a form for one and a form for more. `tests/text.rs` fails when a text is written in the code, an id has no text, or a text has no use.
+
+- **A new language** is one file like `en.rs` and one line in `CATALOGS` (`src/text.rs`). A text it does not have, or an unknown language, gives the English text. A native reader reviews a catalog before it is added.
+- **The language** is English until SolidCraft's plugin API gives the user's; `language()` in `src/text.rs` is the one place to read it.
+- **Still English in the code of other crates:** what a finding says, the verdict, the titles and suggestions of the rules, the hole and slot fixes, the material and machine names, the shop report and the reader's errors. The `machinability` crate makes them for the command-line tool and the web page too.
+- **Never translated:** the words of a pass/fail requirement, field names, and the lines for SolidCraft's log.
+
 ## Build
 
 ```sh

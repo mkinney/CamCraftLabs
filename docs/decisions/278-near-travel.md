@@ -1,3 +1,8 @@
+---
+issue: 278
+summary: "machinability MACH-NEAR-TRAVEL (costly): per axis, points = 8 x (share - 0.7) / 0.3 clamped to 0..8, the rule capped at 16 like the others; X and Y with a quarter turn when it helps; Z share = (part + `workholding_height` + `tool_length`) / Z travel with the room left for the tool; both settings 100 mm by default but at most a quarter of the Z travel each, round planning values (no book gave one), editable in CLI, MCP and page; Fitzpatrick 3rd ed. pp. 658, 661 and Smith Vol. II p. 125; a tight axis in the costly colour, with its share, on the 3D Envelope box of CamCraftLabs#276, and a Z-room bar drawing under the score"
+---
+
 ## CamCraftLabs#278 - machinability: MACH-NEAR-TRAVEL, points off as the part nears the machine travel
 
 **Decided.**

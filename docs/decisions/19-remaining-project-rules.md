@@ -1,3 +1,8 @@
+---
+issue: 19
+summary: "the remaining `audit_project` rules from the data the project file carries: machine-backed tool number, spindle range and feeds (PRJ-TOOL-06, PRJ-FS-04, PRJ-FS-05), the work-offset conflict (PRJ-SET-05), the posted unit and program number and the operation comment (PRJ-SET-06, PRJ-DOC-02, PRJ-DOC-03), setup-aware order; the no-data drops recorded again (stick-out, travel, fixture, tolerances, unreached/double-cut/ramp, setup sheet, run-time, chip-load tables, the smaller-tool note)"
+---
+
 ## CamCraftLabs#19 - the remaining project rules, from the data the project file carries
 
 **Decided.** Seven rules, each with a seeded fault (`crates/camcraft-audit/tests/machine_rules.rs`), from data the `.camproj` carries and nothing else:

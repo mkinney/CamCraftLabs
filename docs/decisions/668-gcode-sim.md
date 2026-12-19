@@ -1,3 +1,8 @@
+---
+issue: 668
+summary: "gcode-sim level 1: own interpreter with cited dialect rules, Z-dexel stock, deviation at column tops, STL first and STEP behind a feature, no new external crate"
+---
+
 ## CamCraftLabs#668 - gcode-sim: simulate a G-code program and compare with the model (level 1)
 
 **Decided.** A new crate `crates/gcode-sim` (library and CLI) does the following:

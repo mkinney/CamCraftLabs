@@ -1,4 +1,5 @@
-//! The examples of CamCraftLabs#637 on a block 40 x 40 x 30 with one blind hole.
+//! The examples of CamCraftLabs#637 on a block 40 x 40 x 30 with one blind hole. They seed
+//! MACH-HOLE-SMALL (its `seeded_by`), which no part of expected.json fires.
 
 use super::*;
 use crate::analysis::{Analysis, analyze};

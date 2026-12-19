@@ -1,3 +1,8 @@
+---
+issue: 181
+summary: "The card's cl-check reads the `cl-check run --json` report: pass only with no finding and no error in any case, an error in a case fails, a broken report (not that JSON, no case, a case with no check, an unknown kind) builds no card; without a report the check stays not-run; record-set.sh runs it only on cases whose posted program changed, drop-cutter checks by default"
+---
+
 ## CamCraftLabs#181 - cl-check report in the review card
 
 **Decided.** `review-card build --clcheck-report FILE` reads the JSON that `cl-check run --json FILE` writes (the list of case reports of `crates/cl-check/src/report.rs`). The card's `cl-check` check is `pass` only when every case has no finding and no error. Any finding fails it, with one cited line per finding (case, check, NC line or CL move, operation, position, depth and unit, points). An error in a case (a check that stopped, for example a container that did not answer) also fails it, with one line per error: a check that did not finish did not pass. A report that is not that JSON, that names no case, that has a case with no check result and no error, or that carries a finding kind the card does not know, is an error and no card is written. Without `--clcheck-report` the check stays `not-run` with the reason, as before. The card reads the report with its own small serde types (case, findings, errors); a test writes a report with cl-check's own serializer and reads it back, so the two cannot drift apart unseen.

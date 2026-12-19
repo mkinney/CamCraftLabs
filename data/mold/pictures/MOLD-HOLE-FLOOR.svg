@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" role="img">
+<title>Floor remaining beneath a blind hole, section through the axis</title>
+<!-- Provenance: our own schematic of the floor measure, DSM Design Guide p. 18. -->
+<path d="M25 35 H85 V100 H155 V35 H215 V120 H25 Z" fill="#c8ccd2" stroke="#222222" stroke-width="2"/>
+<path d="M85 100 H155 M85 120 H155" fill="none" stroke="#d55e00" stroke-width="3"/>
+<path d="M120 100 V120 M114 104 L120 100 L126 104 M114 116 L120 120 L126 116" fill="none" stroke="#d55e00"/>
+<text x="30" y="22" font-family="sans-serif" font-size="11" fill="#222222">Blind hole: section along the pull</text>
+<text x="133" y="113" font-family="sans-serif" font-size="10" fill="#222222">floor</text>
+<text x="30" y="141" font-family="sans-serif" font-size="10" fill="#222222">Floor at least 0.2 x hole diameter</text>
+</svg>

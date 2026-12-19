@@ -1,0 +1,30 @@
+{
+  "severity": "costly",
+  "title": "Gating ratio",
+  "why": "An unpressurized system slows the metal so it folds in less oxide.",
+  "numbers": "Sprue : runner : gate area, unpressurized 1:2:2, 1:2:4, 1:4:4, pressurized 4:8:3 (ASM CDP, Chastain 1:4:4); aluminium permanent mold 1:2:5 with the runner at least 2 x the choke (DOE); Campbell natural 1:1.2:1.4, with a foam filter in the gate 1:1:4; the runner 2/3 in the cope and 1/3 in the drag, the gates at the parting and as short as possible (Chastain p. 84).",
+  "processes": [
+    "gravity-permanent",
+    "gravity-sand",
+    "zamak-gravity"
+  ],
+  "source": "ASM International, Casting Design and Performance (2008), pressurized and unpressurized gating; Schwam et al., Gating of Permanent Molds for Aluminum Castings (US Department of Energy and Case Western Reserve University, 2004), ratios; Campbell, Castings Practice: The 10 Rules of Castings (Elsevier Butterworth-Heinemann, 2004), Table 2.1 area ratios; Chastain, Metal Casting: A Sand Casting Manual for the Small Foundry (2004), gating ratios",
+  "source_checked": true,
+  "pages": [
+    "76",
+    "13",
+    "24",
+    "78, 84"
+  ],
+  "limits": {
+    "permanent_runner_ratio": 2.0,
+    "permanent_gate_ratio": 5.0,
+    "runner_cope_thirds": 2.0
+  },
+  "suggestions": [
+    {
+      "fix": "Size runner and gates from the choke by an unpressurized ratio (1:2:5 for aluminium permanent mold).",
+      "trade_off": "Larger runners lower the yield."
+    }
+  ]
+}

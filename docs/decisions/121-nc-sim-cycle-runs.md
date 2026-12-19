@@ -1,3 +1,8 @@
+---
+issue: 121
+summary: "nc-sim cycle time against the owner's timed air cuts (CamCraftLabs#178): a ±10% relative first band, a test over every non-sample air-cut record, and a clear failure when the estimate is missing or outside the band; with only sample records the harness compares nothing and says so, so agreement stays unconfirmed until CamCraftLabs#173 supplies runs; a run outside the band passes only when its record's `cycle_time_difference` explains it or a calibration value cites it as `source` (a cited record must exist, be real and be timed)"
+---
+
 ## CamCraftLabs#121 - nc-sim cycle time against the owner's timed air cuts (CamCraftLabs#178)
 
 **Decided.** The first tolerance is **±10% relative to the recorded cycle time**.

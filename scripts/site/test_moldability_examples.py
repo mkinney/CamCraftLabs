@@ -57,7 +57,7 @@ class CaseListTests(unittest.TestCase):
             mx.flags({"new_setting": 1})
 
     def test_the_source_hosts_of_the_mold_rules_are_known(self):
-        rules = (ROOT / "data" / "mold" / "rules.json").read_text(encoding="utf-8")
+        rules = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "data" / "mold" / "rules").glob("*.json"))
         hosts = {h.lower() for h in cs.URL.findall(rules)}
         self.assertTrue(hosts)
         self.assertLessEqual(hosts, cs.SOURCE_HOSTS)

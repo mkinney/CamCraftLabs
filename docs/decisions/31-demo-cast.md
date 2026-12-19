@@ -1,3 +1,8 @@
+---
+issue: 31
+summary: "Demo cast: asciinema v2 over the recorded set, recorded by a Python pseudo-terminal script, format checked in CI"
+---
+
 ## CamCraftLabs#31 - the demo cast is asciinema v2, recorded by a Python pseudo-terminal script
 
 **Decided.** The demo recording is `crates/review-tui/demo/review-tui.cast`, an asciinema v2 cast of the TUI over the recorded fixture set: queue (class A first) → card (`Enter`) → toolpath (`v`) → NC diff (`d`) → sign (`s`) with words → confirmation showing the exact `Maintainer:` line → `y` → quit, which prints the dry-run log. It is re-recorded with `crates/review-tui/scripts/record-demo.py`, which runs the TUI in a pseudo-terminal, sends the keys on a schedule and writes the cast; it needs Python 3 only. A Rust test parses the committed cast: v2 header, ordered output events, and the queue, the dry run and the `Maintainer:` line present in the captured output.

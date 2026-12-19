@@ -1,3 +1,8 @@
+---
+issue: 536
+summary: "never-crash harness: the area checks of `region_ops` also allow one unit of CamCraft's boolean lattice (`1 / geo2d::SCALE`, 1e-6 mm) times the boundary length of the inputs; the pocket too-big filter reads the pass step that CamCraft uses (optimal load times tool diameter for Adaptive and Offset rings), and a step below the 1 um posting lattice is not skipped; the `pocket_gen` fuzz target allows 120 s for one input"
+---
+
 ## CamCraftLabs#536 - never-crash: what the area check and the too-big filter allow
 
 **Decided.** The area checks of `region_ops` (union, intersection, offset) allow, on top of the old share of the area, one unit of CamCraft's lattice (`1 / geo2d::SCALE` mm, today 1e-6 mm) times the boundary length of the input regions. For an offset only the region that is offset counts; the other operand of the booleans adds nothing there. The pocket filter for jobs that are too big to time reads the pass step that CamCraft uses: the optimal load times the tool diameter for Adaptive and Offset rings, the stepover for the other strategies. A step below the 1 µm posting lattice does not count, so such a job is run and timed. The filter also skips a job of more than 20 000 passes in all (passes across times depth levels); the old bounds of 500 for each stay. This is for all the generator targets that use the filter.

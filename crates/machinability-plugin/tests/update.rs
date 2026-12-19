@@ -2,7 +2,8 @@
 //! it fits the panel's status rows.
 
 use machinability_plugin::panel::{self, STATUS_ROWS, WIDTH};
-use machinability_plugin::update::{NOTE, next};
+use machinability_plugin::text::t;
+use machinability_plugin::update::next;
 use serde_json::{Value, json};
 
 fn token(design: &str, revision: u32) -> Value {
@@ -59,9 +60,10 @@ fn without_an_open_design_there_is_no_note() {
 
 #[test]
 fn the_note_says_what_to_do_and_fits_the_status_rows() {
-    assert!(NOTE.contains("restart SolidCraft to finish the update"));
-    let rows = panel::rows_of(NOTE, STATUS_ROWS);
-    assert_eq!(rows.join(" "), NOTE, "cut: {rows:?}");
+    let note = t("status.updated");
+    assert!(note.contains("restart SolidCraft to finish the update"));
+    let rows = panel::rows_of(note, STATUS_ROWS);
+    assert_eq!(rows.join(" "), note, "cut: {rows:?}");
     assert!(rows.iter().all(|r| r.chars().count() <= WIDTH));
     // The panel shows about three rows without scrolling, the score first: what to do is in the
     // first status row.

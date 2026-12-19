@@ -103,12 +103,18 @@ pub fn features(doc: &Value) -> Vec<Feature> {
                     Some(Feature {
                         id: r.get("id")?.as_u64()?,
                         name: r.get("name")?.as_str()?.to_string(),
-                        kind: r.get("type")?.as_str()?.to_string(),
+                        kind: bare_kind(r.get("type")?.as_str()?).to_string(),
                     })
                 })
                 .collect()
         })
         .unwrap_or_default()
+}
+
+/// A timeline type without the `Feature` that SolidCraft ends it with: `BoxFeature` is `Box`,
+/// `Sketch` stays. The names compare it with the word, and with SolidCraft's `Box1`.
+fn bare_kind(kind: &str) -> &str {
+    kind.strip_suffix("Feature").unwrap_or(kind)
 }
 
 /// True for a feature type that is a sketch.

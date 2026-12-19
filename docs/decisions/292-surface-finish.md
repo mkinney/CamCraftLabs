@@ -1,3 +1,8 @@
+---
+issue: 292
+summary: "machinability required finish: setting `finish_ra` (default standard, Ra 3.2 µm / 125 µin; page select of six choices, CLI `--finish`, MCP `finish`, µm or µin), each choice described in plain words from Fitzpatrick 3rd ed. p. 210 and Bralla 2nd ed. p. 1.28 in one table that page, help, MCP, docs and findings read; MACH-FINISH: none to 3.2, note to 1.6 (finishing pass, wipers), costly to 0.8 (two finishing cuts, slower feeds), costly finer than 0.8 (0.4 included: milling's usual range ends at 0.8, Machinery's Handbook p. 739) with one finding per face kind naming the second processes that fit it and the material; cast iron gets roller burnishing only to about 0.46 µm (Bralla pp. 4.203, 4.205), not \"never\" as the issue said"
+---
+
 ## CamCraftLabs#292 - machinability: the required surface finish (Ra) setting and MACH-FINISH
 
 **Decided.**

@@ -1,3 +1,8 @@
+---
+issue: 88
+summary: "Evaluation site: static folder with a computed index of the web tools only (status from issues and merged PRs, three groups), nclint-web live page, an output check for links, banner, commit and private data; `deploy.sh` copies one folder into `camcraft/labs` only, never `--delete`, run by the owner, not CI"
+---
+
 ## CamCraftLabs#88 - Evaluation site: layout and status rules
 
 **Decided.**

@@ -1,3 +1,8 @@
+---
+issue: 2
+summary: "ncfacts full export: 92 more controls in 7 batches, pilot audit rules, one decision file per batch"
+---
+
 ## CamCraftLabs#2 - ncfacts full export, batch 1/7
 
 **Decided.** Batch 1 exports 9017 verified facts for 13 of 14 controls (`adtech-hc`, `agie-agievision` (no fact exported, see Bulk lists), `bridgeport-dx32`, `brother-speedio`, `brother-tc-s2d`, `brother-tc225`, `buildbotics`, `carbide-motion`, `carvera`, `centroid-cnc12`, `charmilles-sinker`, `charmilles-wedm`, `cincinnati-a2100di`, `cincinnati-cl-laser`) to `data/ncfacts/<control>.jsonl`, with the pilot audit rules unchanged. Of 11403 extracted facts, 1265 were dropped as unverified, 458 dropped by the clean room, and 663 held out as bulk alarm/message lists. No source was held for a missing title and no cited page lacked text. The audit is in [`docs/ncfacts-audit/batch-1.md`](../ncfacts-audit/batch-1.md), the held facts by key and page in [`batch-1-held.md`](../ncfacts-audit/batch-1-held.md), and the counts are pinned in `crates/ncfacts/tests/data_batch_1.rs`.

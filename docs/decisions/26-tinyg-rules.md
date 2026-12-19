@@ -1,3 +1,8 @@
+---
+issue: 26
+summary: "TinyG lint rules: 8 rules from verified facts for the tinyg post, seeded faults, no allowed-codes rule (TinyG runs M6 and G64); Carvera left, its facts name no required word"
+---
+
 ## CamCraftLabs#26 - TinyG lint rules (third slice)
 
 **Decided (1): TinyG gets its own rule set, `rules/tinyg.toml`, for the `tinyg` post only.** It has 8 rules, all `error`. Each comes from facts marked verified in `data/ncfacts/tinyg.jsonl`, with the page of the TinyG wiki export: modal groups (page 32; G43.1 with G49, page 7), G4 needs P (page 30), G10 needs L (page 5), arc centre or radius (page 2), G93 needs F (page 5), G28.2 needs an axis (page 2), G38.2 not in G93 mode (page 30), G53 not with an arc mode (page 30). It uses only existing check kinds. The 12 TinyG programs of CamCraft give zero findings (lane run: 398 programs, 195 linted, 0 errors). Each rule has a seeded fault in `lane/seeded-faults-tinyg.toml`; all 116 faults of the lane run were caught.

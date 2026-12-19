@@ -1,0 +1,29 @@
+{
+  "severity": "costly",
+  "title": "Cored hole too small or without draft",
+  "why": "A steel core must pull out of the casting.",
+  "numbers": "No cored hole under 6.4 mm (1/4 in), 3.2 mm sometimes possible (ASM 15); draft by size (Batesville): 0.25 in dia to 0.25 in deep 10 deg, 0.5 x 1 in 7 deg, 1 x 2 in 5 deg, 2 x 4 and 4 x 8 in 3 deg.",
+  "processes": [
+    "gravity-permanent",
+    "zamak-gravity"
+  ],
+  "source": "ASM Handbook vol. 15, Casting (ASM International, 1988), cored holes in permanent mold castings; Batesville Products, Design Guide for Aluminum Permanent Mold Casting (2024), cored holes",
+  "source_checked": true,
+  "pages": [
+    "PDF pp. 595, 607",
+    "5"
+  ],
+  "limits": {
+    "min_dia_in": 0.25,
+    "dia_0_25in_deg": 10.0,
+    "dia_0_5in_deg": 7.0,
+    "dia_1in_deg": 5.0,
+    "dia_2in_deg": 3.0
+  },
+  "suggestions": [
+    {
+      "fix": "Make the hole at least 6.4 mm and give it the draft of the table, then machine it to size.",
+      "trade_off": "A machining step."
+    }
+  ]
+}

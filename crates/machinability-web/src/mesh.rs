@@ -3,7 +3,7 @@
 //! polylines, so the faces meet without gaps. Provenance: our own code on the textbook method
 //! (parameter-space constrained Delaunay triangulation); the `spade` crate triangulates.
 
-use crate::uvloop::{clearance, densify, inside, open_poles};
+use crate::uvloop::{clearance, closed_loop, densify, inside, open_poles};
 use machinability::geom::{V, add, cross, dot, len, scale, sub};
 use spade::{ConstrainedDelaunayTriangulation, Point2, Triangulation};
 
@@ -207,7 +207,7 @@ pub fn mesh_face(
 ) -> Result<FaceMesh, String> {
     let (pu, pv) = chart.periods();
     // The 3D loops kept, in step with `uv_loops` (a loop under 3 points is dropped from both).
-    let mut kept: Vec<&Vec<V>> = Vec::new();
+    let mut kept: Vec<Vec<V>> = Vec::new();
     let mut uv_loops: Vec<Vec<(f64, f64)>> = Vec::new();
     for lp in loops {
         let mut out: Vec<(f64, f64)> = Vec::with_capacity(lp.len());
@@ -222,14 +222,8 @@ pub fn mesh_face(
             out.push(q);
             hint = Some(q);
         }
-        if let (Some(f), Some(l)) = (out.first(), out.last()) {
-            let wraps = |a: f64, b: f64, p: Option<f64>| p.is_some_and(|p| (a - b).abs() > 0.5 * p);
-            if wraps(f.0, l.0, pu) || wraps(f.1, l.1, pv) {
-                return Err(
-                    "a closed band without a seam edge (not read in the browser yet)".into(),
-                );
-            }
-        }
+        let (lp, out) = closed_loop(chart, lp.clone(), out)
+            .ok_or("a closed band without a seam edge (not read in the browser yet)")?;
         if out.len() >= 3 {
             kept.push(lp);
             uv_loops.push(out);

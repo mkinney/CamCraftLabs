@@ -1,3 +1,8 @@
+---
+issue: 105
+summary: "an accepted support report becomes its row pull request: the `support-intake` workflow (label `support-accepted` or a run by hand) runs `support/intake_pr.py`, which makes the row with `intake.py`, pushes `support-report/<N>` and opens the PR with the job's own token; issue text never reaches a shell; the repository setting that lets Actions open pull requests is the owner's; the owner's real 770MX report sent through that path as the row of CamCraftLabs#170, and the #107 row kept beside it"
+---
+
 ## CamCraftLabs#105 - an accepted report becomes the row pull request in a workflow, not in the bot
 
 **Chosen.** The `support-intake` workflow (`.github/workflows/support-intake.yml`) runs

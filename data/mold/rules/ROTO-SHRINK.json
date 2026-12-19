@@ -1,0 +1,20 @@
+{
+  "severity": "note",
+  "title": "Shrinkage of a rotational part",
+  "why": "The part shrinks as it cools in the mold, so the mold is made larger than the part.",
+  "numbers": "1.25-2.5 % measured on crosslinked PE (processes.json, row rotational, value shrink).",
+  "processes": [
+    "rotational"
+  ],
+  "source": "AMCP 706-312, Engineering Design Handbook: Rotational Molding of Plastic Powders (US Army Materiel Command, 1975), shrinkage",
+  "source_checked": true,
+  "pages": [
+    "6-4"
+  ],
+  "suggestions": [
+    {
+      "fix": "Scale the mold by the shrinkage of the chosen powder; set it from a first part.",
+      "trade_off": "Other powders than crosslinked PE need their own figure."
+    }
+  ]
+}
