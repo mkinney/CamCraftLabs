@@ -1,5 +1,7 @@
 # Changelog
 
+## [Unreleased]
+
 ## 0.1.0
 
 - New: **Scan** lists every plain number in the open design's features and sketch dimensions,

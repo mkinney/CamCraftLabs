@@ -131,6 +131,15 @@ class Changelog(Folder):
         self.write("crates/new/CHANGELOG.md", "# Changelog\n\n## 0.1.0\n\n- New plugin.\n")
         self.assertEqual(changelog.fragments(self.root / "crates/new")[1], ["CHANGELOG.md: no [Unreleased] heading"])
 
+    def test_a_folder_with_no_changelog_is_refused(self):
+        typo = str(self.root / "crates/typo-plugin")
+        for extra in ([], ["--release", "0.1.0", "--date", "2026-12-20"]):
+            with self.subTest(extra=extra):
+                run = subprocess.run(
+                    ["python3", str(HERE / "changelog.py"), typo, *extra], capture_output=True, text=True)
+                self.assertEqual(run.returncode, 2)
+                self.assertIn("no CHANGELOG.md and no changelog.d/", run.stderr)
+
     def test_what_breaks_the_rules_is_named(self):
         self.write("p/CHANGELOG.md", self.LOG.replace("[Unreleased]\n", "[Unreleased]\n\n- By hand.\n"))
         self.write("p/changelog.d/notes.md", "- x\n")

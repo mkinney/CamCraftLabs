@@ -99,6 +99,8 @@ def main() -> int:
         return 1 if bad else 0
     if not a.plugin:
         p.error("give the folder of the plugin crate")
+    if not (a.plugin / "CHANGELOG.md").is_file() and not (a.plugin / "changelog.d").is_dir():
+        p.error(f"{a.plugin}: no CHANGELOG.md and no changelog.d/ (is the folder right?)")
     if a.release:
         if not VERSION.match(a.release) or not DATE.match(a.date or ""):
             p.error("--release takes X.Y.Z and needs --date YYYY-MM-DD")
