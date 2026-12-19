@@ -28,6 +28,7 @@ pub mod groups;
 pub mod hold;
 pub mod hole_edge;
 mod hole_side;
+pub mod hole_small;
 pub mod holefix;
 pub mod holes;
 pub mod machines;

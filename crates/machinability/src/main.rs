@@ -17,6 +17,7 @@ const USAGE: &str = "usage:
                         [--directions top|6|4axis|4axis-b|4axis-reclamp|3+2|+z,-x,..]
                         [--tool-min-radius MM] [--stock X,Y,Z] [--travel X,Y,Z | --machine ID]
                         [--workholding-height MM] [--tool-length MM] (Z room; default each 100 or a quarter of Z travel, the less)
+                        [--min-drill MM] (smallest practical drill, default 3; 0: no small hole check)
                         [--material ID (machinability materials)] [--thread SPEC:DEPTH[:HOLE_DEPTH]]..
                         [--coolant flood|mist|air|none]  the machine's coolant (default flood)
                         [--finish standard|6.3|3.2|1.6|0.8|0.4|0.2|RAum|RAuin] (required finish Ra, default
@@ -172,15 +173,15 @@ fn setting(
             return Err("give --machine or --travel once, not both".into());
         }
         "--travel" => s.travel = Some(size("--travel", triple(&value(a)?)?)?),
-        "--workholding-height" | "--tool-length" => {
+        "--workholding-height" | "--tool-length" | "--min-drill" => {
             let x = value(a)?
                 .parse::<f64>()
                 .map_err(|_| format!("{a}: a number in mm"))?;
             let x = length(a, x)?;
-            if a == "--tool-length" {
-                s.tool_length = Some(x);
-            } else {
-                s.workholding_height = Some(x);
+            match a {
+                "--tool-length" => s.tool_length = Some(x),
+                "--min-drill" => s.min_drill = x,
+                _ => s.workholding_height = Some(x),
             }
         }
         "--machine" => {

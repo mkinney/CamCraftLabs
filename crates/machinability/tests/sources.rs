@@ -26,15 +26,16 @@ fn the_shipped_table_passes_the_source_check() {
 }
 
 #[test]
-fn the_table_cites_books_for_twenty_eight_rules() {
+fn the_table_cites_books_for_twenty_nine_rules() {
     // the thirteen first rules, the five of the web research pass (CamCraftLabs#33),
     // MACH-NEAR-TRAVEL (CamCraftLabs#278), MACH-COOLANT (CamCraftLabs#290),
     // MACH-EDGE-ROUND (CamCraftLabs#291), MACH-FINISH (CamCraftLabs#292),
     // MACH-FREEFORM-FINISH (CamCraftLabs#335), MACH-HOLD (CamCraftLabs#336),
     // MACH-EDGE-CHAMFER (CamCraftLabs#425), MACH-SHEET-HOLE (CamCraftLabs#641),
-    // MACH-HOLE-EDGE (CamCraftLabs#612) and MACH-SLOT-DEPTH (CamCraftLabs#639)
+    // MACH-HOLE-EDGE (CamCraftLabs#612), MACH-SLOT-DEPTH (CamCraftLabs#639)
+    // and MACH-HOLE-SMALL (CamCraftLabs#637)
     let r = rules().unwrap_or_else(|e| panic!("{e}"));
-    assert_eq!(book_rules(&r).len(), 28, "{:?}", book_rules(&r));
+    assert_eq!(book_rules(&r).len(), 29, "{:?}", book_rules(&r));
 }
 
 /// The rules whose first source was Bralla or Boothroyd and Knight (before CamCraftLabs#164)
@@ -239,10 +240,16 @@ fn a_finding_carries_the_checked_page() {
 /// pages and `source_checked: true`. A new rule that cites a book needs its pages too.
 /// The exceptions are listed here. MACH-HOLE-EDGE: nobody has read its pages yet (CamCraftLabs#612,
 /// review of CamCraftLabs#629). MACH-SHEET-HOLE: its pages are those CamCraftLabs#641 gives, and its
-/// author had no copy of the book to read them again. All three show "(page not yet checked)" until
-/// someone reads them; then remove the rule from this list. MACH-SLOT-DEPTH awaits independent
-/// verification of the page cited in CamCraftLabs#639.
-const PAGES_NOT_YET_READ: [&str; 3] = ["MACH-HOLE-EDGE", "MACH-SHEET-HOLE", "MACH-SLOT-DEPTH"];
+/// author had no copy of the book to read them again. MACH-SLOT-DEPTH awaits independent
+/// verification of the page cited in CamCraftLabs#639. MACH-HOLE-SMALL: its writer had no copy of
+/// the book to read (CamCraftLabs#637). Each shows "(page not yet checked)" until someone reads
+/// the pages; then remove the rule from this list.
+const PAGES_NOT_YET_READ: [&str; 4] = [
+    "MACH-HOLE-EDGE",
+    "MACH-SHEET-HOLE",
+    "MACH-SLOT-DEPTH",
+    "MACH-HOLE-SMALL",
+];
 
 #[test]
 fn every_rule_that_cites_a_book_is_checked() {
@@ -260,6 +267,17 @@ fn every_rule_that_cites_a_book_is_checked() {
     );
     for id in PAGES_NOT_YET_READ {
         assert!(r.rules[id].document().ends_with("(page not yet checked)"));
+    }
+}
+
+#[test]
+fn an_unchecked_source_is_shown_as_not_yet_checked() {
+    let r = rules().unwrap_or_else(|e| panic!("{e}"));
+    for id in PAGES_NOT_YET_READ {
+        assert!(
+            r.rules[id].document().ends_with("(page not yet checked)"),
+            "{id}"
+        );
     }
 }
 

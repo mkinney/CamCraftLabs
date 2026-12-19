@@ -8,7 +8,8 @@ use crate::near::{self, Envelope};
 use crate::rules::{Hit, Rules, rules};
 use crate::settings::{Settings, label, setups_text};
 use crate::{
-    angles, chamfers, coolant, corners, edges, finish, freeform, hold, hole_edge, holes, material,
+    angles, chamfers, coolant, corners, edges, finish, freeform, hold, hole_edge, hole_small, holes,
+    material,
     plan, sheet, sheet_holes, small, specs, stock, summary, tapped, threads, tubes, walls, waste,
     workhold,
 };
@@ -153,6 +154,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     }
     hits.extend(waste::check(&rules, brep));
     hits.extend(holes::check(&rules, brep, &mesh, s));
+    hits.extend(hole_small::check(&rules, brep, s, &mat));
     let size_hits = stock::check(&rules, brep, s);
     let travel_failed = size_hits.iter().any(|h| h.finding.rule_id == "MACH-TRAVEL");
     hits.extend(size_hits);
