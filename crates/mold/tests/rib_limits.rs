@@ -39,6 +39,7 @@ fn ribs(s: &Settings, nominal: f64) -> Vec<mold::hit::Hit> {
         &b,
         &field,
         nominal,
+        s.pull,
         &Limits {
             material: &material,
             settings: s,

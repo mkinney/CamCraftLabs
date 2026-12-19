@@ -18,6 +18,7 @@ fn cosmetic_face_settings_reach_the_resin_check() {
             &b,
             &field,
             2.0,
+            s.pull,
             &Limits {
                 material: &material,
                 settings: &s,

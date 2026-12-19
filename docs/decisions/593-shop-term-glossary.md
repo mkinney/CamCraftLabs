@@ -194,17 +194,18 @@ the 50 Romanian terms on 2026-12-17. `native_review_fill.py` records them in `ro
 term shown (from the book pass), the verdict as given, the reviewer's own term, a status
 (`confirmed`, `reviewer-term`, `see-note`, `unsure`, `keep-english`) and the reviewer's note in full.
 The reviewer is not named. Result: 11 confirmed, 22 reviewer-term, 3 see-note, 5 unsure, 9
-keep-english.
+keep-english (7 after the owner's decision on setup and offset).
 
 A new status and confidence value, `keep-english`: the shops keep the English term. It is applied to
-setup, post, offset, chain, block, lead, work offset, pocket and boss, whose `ro.tsv` cells now hold
+post, chain, block, lead, work offset, pocket and boss, whose `ro.tsv` cells now hold
 the English term with the source `native review 2026-12-17`. The list and the statement that
 Romanian shops usually adopt the English technical term come from the owner's brief for this PR; no
 GitHub comment records them yet. The review supports most of them in its notes (post: no single
 word; chain: the word only means a metal chain; block, boss, pocket: the Romanian word has an
 everyday meaning; work offset: G54 and the others keep their CNC name; lead: not sure). For setup
-and offset the reviewer gave a native word instead (amplasare, compensa); it is kept in
-`reviewer_term`, and the owner should confirm `keep-english` for these two on the PR.
+and offset the reviewer gave a native word instead (amplasare, compensa). The owner decided on
+2026-12-18 to use the reviewer's words for these two, so `ro.tsv` holds amplasare and compensa
+(confidence high, source `native review 2026-12-17`) and they are not keep-english.
 
 **Why.** A verdict file beside the book rows keeps the evidence apart from the sources it judges;
 `keep-english` makes "use the English word" an answer a translator can find, rather than an empty
@@ -213,3 +214,75 @@ cell. The book rows are not changed: a reviewer's term without a page is not a b
 **Dropped (review).** *Recording it in `reviewed-entries.tsv`*: that file lists termbase entry ids
 only. *Replacing book rows with the reviewer's terms*: both stay; the translator reads the review
 first.
+
+**Decided (termbase gap fill, 2026-12-18).** The empty cells (`needs book source`, `no source found`)
+of sv nl ro de fr es it pl cs fi da pt get a second termbase pass from two shop subsets: the IATE
+2019 export filtered to mechanical engineering, metal industries and shop keywords in related
+domains, and the TERMIUM Plus open data (release 2026-05-04) filtered to the mechanics, machine
+tooling, metallurgy and plastics subjects. Candidates are the entries whose English term is the
+glossary term (or its plural), plus a short synonym list for terms an exact match misses (tool path,
+machine vice, cutting fluid, surface roughness, turnings, rotational speed, bending radius, kerf
+width). Each entry was read against the `meaning` column, as in the first pass; the accepted ones
+are appended to `reviewed-entries.tsv` under a `# gap fill 2026-12-18` line, with the languages kept
+(`only=`, `-xx`), the native term chosen where an entry lists several (`it=utensile`), a confidence
+cap (`low`, `medium`) and a note (`note=thread lead only`). `termbase_gap_fill.py` writes the cells:
+same confidence rules as `fill.py`, only empty cells, never a cell that has a native term
+(termbase or `keep-english`), and none of the 50 Romanian terms with a native review. Where the
+language has book rows the note says `same as book` or `differs from book: ...`; both stay.
+TERMIUM ids in this pass are the subset ids (`TERMIUM OH-001715`: file code and data row, six
+digits), not the record positions of the first pass.
+
+Result: 81 accepted entries, 219 cells filled: sv 19, nl 21, ro 3, de 17, fr 20, es 31, it 27,
+pl 3, cs 2, fi 29, da 21, pt 26. Cells still empty in these twelve languages: 2,674 of 3,600 (sv 232,
+nl 192, ro 284, de 190, fr 156, es 209, it 204, pl 294, cs 295, fi 211, da 201, pt 206; ro counts the
+41 reviewed terms whose cell stays empty because the review file carries them).
+
+**Verbs and narrow senses (gap fill).** A cell that has only the verb while the glossary term is the
+feature (`countersink` in da, de, es, fi, it and nl; de `chamfer`) is `low`, and its note says `verb
+form; the feature needs the noun`. A cell that covers only one sense of the meaning is at most
+`medium`, and its note starts with that sense: `lead` (of a thread, not the lead-in and lead-out of a
+toolpath), `sheet` (metal, not a drawing sheet), `pitch` in fi and sv (of teeth, not of a thread) and
+`flank` in it (of a tooth, not of a cutting edge). It is `low` where the word names one lathe
+operation and the term is wider: `roughing` in da, fi and pt, `finishing` and `turning` in fi. da
+`table` is `low` because the word may mean only a table top. `test_gap_fill.py` checks that each
+filled cell keeps the cap, the note and the chosen term of its line in `reviewed-entries.tsv`, that no
+cell with such a note is `high`, and that a second run of the fill changes nothing.
+
+**Why.** The first pass kept most cells empty rather than wrong. Reading the same IATE export again
+per empty cell, with the shop subset's domains and the synonym list, finds entries the first pass
+did not have in its candidate list (cutting fluid, machine vice, tool path) or skipped for a
+language where one term of the entry is still the shop word (`utensile`, `mandrino`, `maschio` for
+a mould core). The cells are still a termbase source, not a native check.
+
+**Licences (gap fill).** The subset notes say the IATE download conditions (read 2026-12-18 by the
+subset's maker) ask for the acknowledgement "Download IATE, European Union, [year]"; the README now
+gives that line beside the earlier one. The TERMIUM subset notes name the Open Government Licence –
+Canada 2.0 with the generic statement already used here. Both lines need the owner's check before
+publication outside this repository, as before. Only native terms and entry ids are recorded.
+
+**Dropped (gap fill).**
+- *Entries in another sense*, though the native word is often the shop word: rolling and weld
+  *pass*, gear-tooth *offset* and *clearance*, mechanical *chain* and *link*, a vehicle *control*,
+  casting *pattern*, furnace *shell*, glass *flute* and *bend*, track and textile *gauge*, tensile-test
+  *gauge length*, a spark-plug *spark gap*, a spindle *nose*, wheel-hub *boss*, rolled *section* and
+  *profile* (fr kept from a lathe-work TERMIUM entry), refrigeration *coolant*.
+- *IATE reliability 1 terms*, and long descriptive phrases given as a term (fi *spline*).
+- *Languages of an accepted entry with a wrong word*: sv *verktyg* (glass-industry tools), sv
+  *skjutmått* (a caliper) for *gauge*, it *tavolo* (furniture) for *table*, pt *buraco* for *cavity*.
+- *Terms the first pass dropped on purpose* (es/pt *jaw* entry `mandíbula`, es *wire* `alambre`,
+  es/pt *kerf*): kept as they were unless a different entry has the shop word (es *mordaza*,
+  pt *mordente*, pt *largura do corte*).
+
+**Review repair (PR #656).** The ledger now classifies setup and offset as reviewer-term,
+retaining the original verdict and reviewer wording. A native-review citation for a translated
+cell is accepted only with a matching language, term and accepted reviewer term in the ledger;
+an unsupported citation or a keep-English verdict cannot authorize a translation.
+
+**Repeat import (PR #656).** The importer explicitly applies the two owner-approved Romanian
+terms and requires matching reviewer-term evidence before writing either file. A conflicting or
+missing review row fails without writing. The other seven English terms retain their policy.
+Replaying a review preserves the shown terms, verdicts, reviewer terms and notes; the regression
+imports all 50 committed review rows twice and checks both the language cells and the ledger.
+The setup/offset ledger notes retain the reviewer's originally empty cells; the owner decision
+stays in this record and the language-cell notes. Both committed TSVs match the import byte for
+byte, so replaying the original review produces no text-only changes.

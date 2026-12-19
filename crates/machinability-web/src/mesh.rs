@@ -326,12 +326,14 @@ pub fn mesh_face(
         if !inside(&scaled, at(centre)) {
             continue;
         }
-        area = area.and_then(|sum| Some(sum + surface_area(chart, pa.1, pb.1, pc.1)?));
+        let covers = surface_area(chart, pa.1, pb.1, pc.1);
+        area = area.and_then(|sum| Some(sum + covers?));
         let n = cross(sub(pb.0, pa.0), sub(pc.0, pa.0));
-        // On a plane or cylinder the (u, v) area is the surface area: a triangle flat in (u, v)
-        // but not in space joins points of one edge that rounding noise (v of 3e-15 mm along a
-        // SolidCraft cylinder's end) keeps off a line, and lies across the face (CamCraftLabs#314).
-        let flat = chart.isometric() && uv_area(pa.1, pb.1, pc.1) < 1e-3 * len(n) / 2.0;
+        // A triangle flat in (u, v) but not in space joins points of one edge that rounding noise
+        // (v of 3e-15 mm along a SolidCraft cylinder's end) keeps off a line, and lies across the
+        // face (CamCraftLabs#314; a cone's end arc, #619): it covers none of the surface.
+        let flat_uv = || chart.isometric().then(|| uv_area(pa.1, pb.1, pc.1));
+        let flat = (covers.or_else(flat_uv)).is_some_and(|a| a < 1e-3 * len(n) / 2.0);
         if len(n) < 1e-12 || flat {
             continue;
         }

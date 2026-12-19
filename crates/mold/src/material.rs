@@ -3,7 +3,8 @@
 //! values `wall` and `strip_undercut`, each with its source and page). A row may name an open
 //! question instead of a wall range or a strip limit when no page gives one (CamCraftLabs#609);
 //! the check then says that the wall is not checked, and strips nothing. A row may also raise
-//! the draft limit (`draft_min`) and carry a note for tight inside bends (`bend`).
+//! the draft limit (`draft_min`) and carry a note for tight inside bends (`bend`). Each plastic
+//! names its `family` (CamCraftLabs#649).
 //! Provenance: our own code; the numbers and their sources are in the data, from
 //! docs/decisions/226-mold-research.md, section 5.1, and the issue CamCraftLabs#609.
 
@@ -50,9 +51,42 @@ impl Cited {
     }
 }
 
+/// The family of a plastic, which sets how much its walls may vary (MOLD-WALL-VAR).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Family {
+    Amorphous,
+    Semicrystalline,
+    /// Glass-filled: low shrink, whatever its base resin.
+    Filled,
+}
+
+impl Family {
+    fn of(id: &str, row: &Row) -> Result<Family, String> {
+        match row.family.as_deref() {
+            Some("amorphous") => Ok(Family::Amorphous),
+            Some("semicrystalline") => Ok(Family::Semicrystalline),
+            Some("filled") => Ok(Family::Filled),
+            other => Err(format!(
+                "material '{id}': family {} is not amorphous, semicrystalline or filled",
+                other.unwrap_or("(none)")
+            )),
+        }
+    }
+
+    pub fn words(self) -> &'static str {
+        match self {
+            Family::Amorphous => "an amorphous resin, which shrinks little",
+            Family::Semicrystalline => "an unfilled semicrystalline resin, which shrinks much",
+            Family::Filled => "a filled resin, which shrinks little",
+        }
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct Material {
     pub name: String,
+    /// The resin family; None for a metal of the casting check.
+    pub family: Option<Family>,
     /// Thinnest and thickest wall, in mm; None when no checked source gives the range.
     pub wall_mm: Option<[f64; 2]>,
     /// The open question that holds the wall range, when it is not known.
@@ -70,6 +104,8 @@ pub struct Material {
     /// Rib/boss wall ratios for cosmetic and hidden faces, Bayer Table 2-1.
     pub rib_minimal: Option<Cited>,
     pub rib_slight: Option<Cited>,
+    /// The grade carries glass fibre (the `glass_filled` flag of its row).
+    pub glass_filled: bool,
     /// How a fibre-filled grade shrinks (MOLD-SHRINK-ANISO); None for an unfilled resin.
     pub glass: Option<Cited>,
 }
@@ -167,6 +203,7 @@ pub fn from_row(id: &str, row: &Row) -> Result<Material, String> {
     }
     Ok(Material {
         name: row.name.clone(),
+        family: Some(Family::of(id, row)?),
         wall_mm,
         wall_open,
         strip_pct,
@@ -175,6 +212,7 @@ pub fn from_row(id: &str, row: &Row) -> Result<Material, String> {
         bend,
         rib_minimal,
         rib_slight,
+        glass_filled: row.glass_filled,
         glass,
     })
 }
@@ -208,6 +246,11 @@ pub fn check_table(t: &Table) -> Vec<String> {
     let mut out = Vec::new();
     if !ids(t).iter().any(|id| id == DEFAULT) {
         out.push(format!("default '{DEFAULT}' is not a plastic"));
+    }
+    for (id, row) in t.rows.iter().filter(|(_, r)| r.kind != KIND) {
+        if row.family.is_some() {
+            out.push(format!("{id}: a {} has no resin family", row.kind));
+        }
     }
     for id in ids(t) {
         let Some(row) = t.rows.get(&id) else { continue };

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" role="img" aria-label="Bored hole reach and chip room">
+<title>Bored hole reach and chip room</title>
+<desc>A section through a stepped blind bore. Measure the full diameter wall length separately from the smaller recess below it.</desc>
+<g transform="scale(0.6666667)">
+<rect width="360" height="220" fill="#ffffff"/>
+<path d="M40 35H105V145H125V175H155V145H175V35H240V195H40Z" fill="#c8ccd2" stroke="#222222" stroke-width="2"/>
+<path d="M95 35V145M185 35V145M115 145V175" fill="none" stroke="#d55e00" stroke-width="2"/>
+<g fill="#222222" font-family="sans-serif" font-size="13">
+<text x="250" y="75">Wall length</text><text x="250" y="95">up to 5 x D</text>
+<text x="190" y="165">Chip room</text><text x="190" y="184">D / 4 if bored</text>
+<text x="20" y="214">Circular milling: check the end mill's reach.</text>
+</g></g></svg>

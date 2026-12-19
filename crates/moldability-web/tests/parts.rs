@@ -18,7 +18,7 @@ fn cases() -> Vec<(String, String, Value, Value)> {
     let text = std::fs::read_to_string(data("expected.json")).expect("expected.json");
     let all: Value = serde_json::from_str(&text).expect("json");
     let parts = all["parts"].as_object().expect("parts");
-    assert_eq!(parts.len(), 18);
+    assert_eq!(parts.len(), 19);
     parts
         .iter()
         .map(|(name, want)| {
@@ -162,8 +162,32 @@ fn choices_name_the_materials_that_each_process_takes() {
             "gravity-permanent",
             "zamak-gravity",
             "gravity-sand",
-            "gravity-plaster"
+            "gravity-plaster",
+            "rotational",
+            "rubber"
         ]
+    );
+    let roto: Vec<&str> = list[5]["materials"]
+        .as_array()
+        .expect("materials")
+        .iter()
+        .filter_map(|m| m["id"].as_str())
+        .collect();
+    assert_eq!(roto, ["hdpe", "ldpe"]);
+    // The page names what a rotational check looks for (CamCraftLabs#618).
+    let clean_step = std::fs::read(data("parts/clean.step")).expect("clean");
+    let out = run(
+        "clean.step",
+        &clean_step,
+        &json!({ "process": "rotational", "material": "ldpe" }),
+    );
+    assert_eq!(out["check"]["process"], "rotational");
+    let checks = out["check"]["checks"].as_array().expect("checks");
+    assert!(
+        checks
+            .iter()
+            .any(|c| c == "Corner too tight for the powder"),
+        "{checks:?}"
     );
     let clean = std::fs::read(data("parts/clean.step")).expect("clean");
     for p in list {
