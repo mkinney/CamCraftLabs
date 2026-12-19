@@ -117,7 +117,10 @@ fn hinge_and_thread_marks_are_refused_for_rubber() {
         ..rubber()
     };
     let e = mold::check_file(&part, &s).expect_err("a thread mark is refused");
-    assert!(e.contains("MOLD-THREAD checks injection molding only"), "{e}");
+    assert!(
+        e.contains("MOLD-THREAD checks injection molding only"),
+        "{e}"
+    );
 }
 
 #[test]
