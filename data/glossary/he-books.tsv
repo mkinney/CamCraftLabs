@@ -11,7 +11,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 44	pocket	closed recess cut down into a face; also the operation that clears it	he	כיס	HE-MARKOVITZ-2 p. 42	medium	first pass 2026-12-19
 48	rapid	fastest non-cutting move (G0)	he	תנועה מהירה	HE-MARKOVITZ-2 p. 145	medium	second pass 2026-12-19; G00
 65	facing	cutting a flat surface across the end or top of the work	he	חריטת מצח	HE-MARKOVITZ-2 p. 245	medium	first pass 2026-12-19
-68	datum	reference feature or point that dimensions are measured from	he	בסיס	HE-MARKOVITZ-2 p. 173	low	first pass 2026-12-19
+68	datum	reference feature or point that dimensions are measured from	he	בסיס	HE-MARKOVITZ-2 p. 173	low	sense: locating base of the work in a fixture; first pass 2026-12-19
 74	finishing	final cutting to size with a light cut	he	עיבוד גמר	HE-MARKOVITZ-2 p. 205	medium	first pass 2026-12-19
 74	finishing	final cutting to size with a light cut	he	עיבוד סופי	HE-MARKOVITZ-2 p. 196	medium	first pass 2026-12-19
 80	stepover	sideways distance between neighbouring passes	he	רוחב העיבוד	HE-MARKOVITZ-2 p. 82	medium	first pass 2026-12-19
