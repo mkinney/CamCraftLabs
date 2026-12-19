@@ -33,7 +33,7 @@ pub(crate) fn check(cx: &mut Ctx<'_>, b: &Block, mode: Code, fx: &Effects) {
     }
     let depth_letter = axis.map_or('Z', |i| AXES[i]);
     let starts = fx.motion_code.is_some();
-    let comp = cx.state.comp;
+    let comp = cx.state.comp_on();
     let transformed = cx.state.transforms.any();
     let inverse = cx.state.feed_mode == Mode::Set(FeedMode::InverseTime);
     // With no G90 or G91 in the program, the words are read as absolute.
