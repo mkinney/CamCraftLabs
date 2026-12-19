@@ -1,0 +1,17 @@
+# CamCraft interface: ro (for native review). Patch prepared in CamCraftLabs (#662 piece 5), not yet a CamCraft file.
+# Format: assets/i18n/README.md of CamCraft. Keys: the English keys of assets/i18n/zh-CN.toml at 743f1c3ed3.
+# Only strings that hold a glossary term (data/glossary); every other key falls back to English.
+# Sections are by confidence. Lines under "needs a native check" are proposals for the review sheet.
+
+# ---- ready: one glossary term, settled by a native review (2) ----
+"tool" = "sculă"
+"Tool" = "Sculă"
+# ---- ready: one glossary term, settled by books (high: a dictionary or two sources agree) (8) ----
+"Milling" = "Frezare"
+"operation" = "operație"
+"drill" = "burghiu"
+"tap" = "tarod"
+"Spindle speed" = "Turație"
+"Tolerance" = "Toleranță"
+"Operation" = "Operație"
+"Surface speed" = "Viteză de așchiere"

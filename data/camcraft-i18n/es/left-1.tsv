@@ -1,0 +1,352 @@
+# provenance: CamCraftLabs#662 piece 5, es; CamCraft keys at 743f1c3ed3; terms from data/glossary: strings left in English, with the reason
+key	terms	why
+View	view=vista [book-high ES-MARTEL-2009 p. 74]	menu and view mode (UI sense); the glossary term is a drawing view
+Multi-axis	multi-axis=- [none ]	term multi-axis: no source in the glossary
+Pocket	pocket=- [none ]	term pocket: no source in the glossary
+Trace	trace=- [none ]	term trace: no source in the glossary
+Adaptive	adaptive=- [none ]	term adaptive: no source in the glossary
+3D Pocket	pocket=- [none ]	term not settled: pocket
+3D Finish	finish=acabado [candidate ES-RUBIO-2011 p. 72]	term not settled: finish
+5-Axis Parallel	parallel=- [none ]	term not settled: parallel
+Swarf	swarf=- [none ]	term swarf: no source in the glossary
+Adv. Swarf	swarf=- [none ]	another sense: the zh-CN catalogue uses no glossary word for swarf
+Rotary Contour	rotary=mesa giratoria [book-high ES-KRAR-2002 p. 451]; contour=contorneado [book-high ES-GONZALEZ-2015 p. 9]	another sense: the zh-CN catalogue uses no glossary word for rotary
+Rotary Parallel	rotary=mesa giratoria [book-high ES-KRAR-2002 p. 451]; parallel=- [none ]	another sense: the zh-CN catalogue uses no glossary word for rotary
+Rotary Offset	rotary=mesa giratoria [book-high ES-KRAR-2002 p. 451]; offset=corrector [candidate HAAS-ES-MILL-2023 p. 43]	another sense: the zh-CN catalogue uses no glossary word for rotary
+Multi-Axis Rough	multi-axis=- [none ]; rough=desbaste [book-high ES-RUBIO-2011 p. 12]	term not settled: multi-axis
+Multi-Axis Contour	multi-axis=- [none ]; contour=contorneado [book-high ES-GONZALEZ-2015 p. 9]	term not settled: multi-axis
+Profile Rough	profile=contorneado [candidate ES-GONZALEZ-2015 p. 9]; rough=desbaste [book-high ES-RUBIO-2011 p. 12]	another sense: the zh-CN catalogue uses no glossary word for profile
+Profile Finish	profile=contorneado [candidate ES-GONZALEZ-2015 p. 9]; finish=acabado [candidate ES-RUBIO-2011 p. 72]	another sense: the zh-CN catalogue uses no glossary word for profile
+Groove Rough	groove=garganta [candidate ES-GERLING-1984 p. 58]; rough=desbaste [book-high ES-RUBIO-2011 p. 12]	term not settled: groove
+Groove Finish	groove=garganta [candidate ES-GERLING-1984 p. 58]; finish=acabado [candidate ES-RUBIO-2011 p. 72]	term not settled: groove, finish
+Part	part=pieza [book-high ES-SALUENA-2000 p. 12]	another sense: the zh-CN catalogue uses no glossary word for part
+Taper	taper=conicidad [book-high ES-KRAR-2002 p. 86]	another sense: the zh-CN catalogue uses no glossary word for taper
+Plasma Profile	profile=contorneado [candidate ES-GONZALEZ-2015 p. 9]	another sense: the zh-CN catalogue uses no glossary word for profile
+Wire Contour	wire=hilo [book-high ES-SALUENA-2000 p. 16]; contour=contorneado [book-high ES-GONZALEZ-2015 p. 9]	another sense: the zh-CN catalogue uses no glossary word for wire
+Side Burn	burn=- [none ]	another sense: the zh-CN catalogue uses no glossary word for burn
+Sinker Burn	burn=- [none ]	another sense: the zh-CN catalogue uses no glossary word for burn
+Mill-turning	mill=fresadora [book-high ES-GONZALEZ-2015 p. 5]	another sense: the zh-CN catalogue uses no glossary word for mill
+WCS	WCS=- [none ]	term WCS: no source in the glossary
+ (fixture)	fixture=utillaje [candidate ES-GONZALEZ-2015 p. 5]	term not settled: fixture
+ball nose	ball-nose=- [none ]	term ball-nose: no source in the glossary
+bull nose	bull nose=- [none ]	another sense: the zh-CN catalogue uses no glossary word for bull nose
+turning insert	turning=torneado [book-high ES-RUBIO-2011 p. 15]; insert=plaquita [candidate ES-SALUENA-2000 p. 168]	another sense: the zh-CN catalogue uses no glossary word for turning
+threading insert	threading=roscado [book-high ES-RUBIO-2011 p. 65]; insert=plaquita [candidate ES-SALUENA-2000 p. 168]	term not settled: insert
+form gauge	gauge=calibre [book-high EUROTRANS-WKE4-1987 p. 239]	another sense: the zh-CN catalogue uses no glossary word for gauge
+chamfer mill	chamfer mill=- [none ]	term chamfer mill: no source in the glossary
+touch probe	probe=palpador [candidate ES-ICONTEC-2012 PDF p. 297]	term not settled: probe
+sinker electrode	electrode=electrodo [candidate ES-KRAR-2002 p. 669]	term not settled: electrode
+thread mill	thread mill=- [none ]	term thread mill: no source in the glossary
+single-form thread mill	thread mill=- [none ]	term not settled: thread mill
+Add fixture plate	fixture plate=placa base [candidate ES-KRAR-2002 p. 558]	term not settled: fixture plate
+Tool library	tool library=- [none ]	term tool library: no source in the glossary
+Save fixture to library	fixture=utillaje [candidate ES-GONZALEZ-2015 p. 5]	term not settled: fixture
+Insert from library	insert=plaquita [candidate ES-SALUENA-2000 p. 168]	another sense: the zh-CN catalogue uses no glossary word for insert
+New blank	blank=pieza en bruto [candidate ES-GERLING-1984 p. 2]	another sense: the zh-CN catalogue uses no glossary word for blank
+Apply profile	profile=contorneado [candidate ES-GONZALEZ-2015 p. 9]	term not settled: profile
+Clear body	body=cuerpo [candidate ES-KRAR-2002 p. 204]	term not settled: body
+Save current setup	setup=amarre [candidate ES-GONZALEZ-2015 p. 6]	term not settled: setup
+Add material row	material=material [candidate HAAS-ES-MILL-2023 p. 30]	term not settled: material
+Apply face	face=refrentado [candidate ES-SALUENA-2000 p. 14]	term not settled: face
+Use as open boundary	boundary=- [none ]	term not settled: boundary
++ Pick an open boundary	boundary=- [none ]	term not settled: boundary
+Align WCS (3-2-1)	WCS=- [none ]	term not settled: WCS
+Add skim	skim=- [none ]	another sense: the zh-CN catalogue uses no glossary word for skim
+Add tab position	tab=- [none ]	term not settled: tab
+Insert	insert=plaquita [candidate ES-SALUENA-2000 p. 168]	another sense: the zh-CN catalogue uses no glossary word for insert
+Dowel holes	dowel=pasador cilíndrico [candidate ES-ICONTEC-2012 PDF p. 278]	term not settled: dowel
+Soft jaw	jaw=mordaza [candidate ES-GERLING-1984 p. 10]	another sense: the zh-CN catalogue uses no glossary word for jaw
+Show world origin axes	origin=origen [candidate ES-GONZALEZ-2015 p. 19]	term not settled: origin
+Show origin names	origin=origen [candidate ES-GONZALEZ-2015 p. 19]	term not settled: origin
+Load the last setup when CamCraft starts	setup=amarre [candidate ES-GONZALEZ-2015 p. 6]	term not settled: setup
+Fixed (does not turn with the part)	part=pieza [book-high ES-SALUENA-2000 p. 12]	another sense: the zh-CN catalogue uses no glossary word for part
+Face down	face=refrentado [candidate ES-SALUENA-2000 p. 14]	term not settled: face
+Face to plane level	face=refrentado [candidate ES-SALUENA-2000 p. 14]; plane=plano de referencia [book-high ES-GERLING-1984 p. 23]	term not settled: face
+Under the stock in a vise (height set to fit)	stock=pieza en bruto [book-high ES-SALUENA-2000 p. 12]; vise=tornillo de banco [book-high ES-KRAR-2002 p. 158]; fit=ajuste [book-high EUROTRANS-WKE4-1987 p. 189]	another sense: the zh-CN catalogue uses no glossary word for fit
+Electrode pickup	electrode=electrodo [candidate ES-KRAR-2002 p. 669]	term not settled: electrode
+Skip pauses and homes	home=posición de origen [candidate HAAS-ES-MILL-2023 p. 23]	term not settled: home
+Carry stock and WCS over	stock=pieza en bruto [book-high ES-SALUENA-2000 p. 12]; WCS=- [none ]	term not settled: WCS
+Import tool holders	tool=herramienta de corte [book-high ES-SALUENA-2000 p. 161]; holder=portaherramientas [book-high HAAS-ES-MILL-2023 p. 30]	another sense: the zh-CN catalogue uses no glossary word for tool
+Neck	neck=- [none ]	term neck: no source in the glossary
+Centre cutting (may plunge into solid)	plunge=- [none ]; solid=sólido [book-high ES-MARTEL-2009 p. 77]	term not settled: plunge
+Insert zone	insert=plaquita [candidate ES-SALUENA-2000 p. 168]	another sense: the zh-CN catalogue uses no glossary word for insert
+Rest machining	rest machining=- [none ]	term rest machining: no source in the glossary
+Origin and orientation	origin=origen [candidate ES-GONZALEZ-2015 p. 19]	term not settled: origin
+Fit to models	fit=ajuste [book-high EUROTRANS-WKE4-1987 p. 189]	another sense: the zh-CN catalogue uses no glossary word for fit
+Boundaries	boundary=- [none ]	term boundary: no source in the glossary
+Linking	linking=- [none ]	term linking: no source in the glossary
+Tools in this setup	tool=herramienta de corte [book-high ES-SALUENA-2000 p. 161]; setup=amarre [candidate ES-GONZALEZ-2015 p. 6]	term not settled: setup
+Time and travel	travel=recorrido [candidate ES-KRAR-2002 p. 112]	term not settled: travel
+Tilted plane (3+2)	plane=plano de referencia [book-high ES-GERLING-1984 p. 23]; 3+2=- [none ]	term not settled: 3+2
+Horizontal arc entry	entry=longitud de entrada [candidate ES-RUBIO-2011 p. 70]	term not settled: entry
+Plunge	plunge=- [none ]	term plunge: no source in the glossary
+Entry feeds	entry=longitud de entrada [candidate ES-RUBIO-2011 p. 70]; feed=avance [book-high ES-GERLING-1984 p. 154]	term not settled: entry
+Engagement	engagement=- [none ]	term engagement: no source in the glossary
+Hop below clearance	clearance=juego [candidate EUROTRANS-WKE4-1987 p. 189]	another sense: the zh-CN catalogue uses no glossary word for clearance
+Infeed method	infeed=movimiento de penetración [candidate ES-GERLING-1984 p. 3]	term not settled: infeed
+Flank angle	flank=flanco [candidate ES-KRAR-2002 p. 195]	another sense: the zh-CN catalogue uses no glossary word for flank
+Finish allowance	finish=acabado [candidate ES-RUBIO-2011 p. 72]; allowance=exceso para mecanizar [book-high EUROTRANS-WKE4-1987 p. 126]	term not settled: finish
+Spring passes	spring pass=- [none ]	term spring pass: no source in the glossary
+Chip-break every	chip=viruta [book-high ES-GONZALEZ-2015 p. 12]	another sense: the zh-CN catalogue uses no glossary word for chip
+Stepover	stepover=- [none ]	term stepover: no source in the glossary
+Offset shells	offset=corrector [candidate HAAS-ES-MILL-2023 p. 43]; shell=- [none ]	another sense: the zh-CN catalogue uses no glossary word for shell
+Rest roughing	rest=- [none ]; roughing=desbaste [book-high ES-GONZALEZ-2015 p. 5]	term not settled: rest
+Pattern	pattern=- [none ]	another sense: the zh-CN catalogue uses no glossary word for pattern
+Ramp between lines	ramp=- [none ]	term not settled: ramp
+Ramp angle	ramp=- [none ]	term not settled: ramp
+Ramp ring entries	ramp=- [none ]; entry=longitud de entrada [candidate ES-RUBIO-2011 p. 70]	another sense: the zh-CN catalogue uses no glossary word for entry
+Gap link	link=- [none ]	term not settled: link
+Stepdown (radial)	stepdown=profundidad de pasada [book-high ES-RUBIO-2011 p. 10]; radial=- [none ]	another sense: the zh-CN catalogue uses no glossary word for stepdown
+Load bar before the cut	bar=barra [book-high ES-GERLING-1984 p. 41]; cut=corte [book-high ES-RUBIO-2011 p. 10]	another sense: the zh-CN catalogue uses no glossary word for bar
+Unload part after the cut	part=pieza [book-high ES-SALUENA-2000 p. 12]; cut=corte [book-high ES-RUBIO-2011 p. 10]	another sense: the zh-CN catalogue uses no glossary word for part
+Stepover (Y spacing)	stepover=- [none ]	term not settled: stepover
+Lead in/out	lead-in=movimiento de aproximación [candidate ES-GERLING-1984 p. 3]	another sense: the zh-CN catalogue uses no glossary word for lead-in
+Lead length	lead=paso helicoidal [candidate EUROTRANS-WKE4-1987 p. 213]	term not settled: lead
+Lead arc radius	lead=paso helicoidal [candidate EUROTRANS-WKE4-1987 p. 213]	term not settled: lead
+Tab height	tab=- [none ]	term not settled: tab
+Prev. tool Ø	tool=herramienta de corte [book-high ES-SALUENA-2000 p. 161]	another sense: the zh-CN catalogue uses no glossary word for tool
+Prev. stock left	stock=pieza en bruto [book-high ES-SALUENA-2000 p. 12]	another sense: the zh-CN catalogue uses no glossary word for stock
+Rest allowance	rest=- [none ]; allowance=exceso para mecanizar [book-high EUROTRANS-WKE4-1987 p. 126]	term not settled: rest
+Lead-in length	lead-in=movimiento de aproximación [candidate ES-GERLING-1984 p. 3]	term not settled: lead-in
+Offset X	offset=corrector [candidate HAAS-ES-MILL-2023 p. 43]	term not settled: offset
+Offset Y	offset=corrector [candidate HAAS-ES-MILL-2023 p. 43]	term not settled: offset
+Offset Z	offset=corrector [candidate HAAS-ES-MILL-2023 p. 43]	term not settled: offset
+External thread (on a boss)	thread=rosca [book-high ES-ICONTEC-2012 PDF p. 207]; boss=saliente [candidate ES-GONZALEZ-2015 p. 115]	another sense: the zh-CN catalogue uses no glossary word for boss
+Thread pitch	thread=rosca [book-high ES-ICONTEC-2012 PDF p. 207]; pitch=paso [book-high ES-GERLING-1984 p. 52]	another sense: the zh-CN catalogue uses no glossary word for thread
+Finishing pass depth	finishing=acabado [book-high ES-RUBIO-2011 p. 72]; pass=pasada [book-high ES-RUBIO-2011 p. 72]	another sense: the zh-CN catalogue uses no glossary word for pass
+Left-hand-cut thread mill	thread mill=- [none ]	term not settled: thread mill
+Jaw opening	jaw=mordaza [candidate ES-GERLING-1984 p. 10]	term not settled: jaw
+Tilt about X (roll)	tilt=- [none ]; roll=- [none ]	term not settled: tilt, roll
+Tilt about Y (pitch)	tilt=- [none ]; pitch=paso [book-high ES-GERLING-1984 p. 52]	another sense: the zh-CN catalogue uses no glossary word for pitch
+Burn wall	burn=- [none ]; wall=pared [book-high ES-KRAR-2002 p. 284]	another sense: the zh-CN catalogue uses no glossary word for burn
+Electrode undersize	electrode=electrodo [candidate ES-KRAR-2002 p. 669]	term not settled: electrode
+Electrode pass	electrode=electrodo [candidate ES-KRAR-2002 p. 669]; pass=pasada [book-high ES-RUBIO-2011 p. 72]	term not settled: electrode
+Finished cavity X	cavity=cavidad del molde [book-high ES-SALUENA-2000 p. 73]	composed; terms settled (translator: \"cavidad del molde\" means a mould cavity, but here it is a finished pocket cavity)
+Finished cavity Y	cavity=cavidad del molde [book-high ES-SALUENA-2000 p. 73]	composed; terms settled (translator: \"cavidad del molde\" means a mould cavity, but here it is a finished pocket cavity)
+Orbit	orbit=- [none ]	another sense: the zh-CN catalogue uses no glossary word for orbit
+Orbit radius	orbit=- [none ]	another sense: the zh-CN catalogue uses no glossary word for orbit
+Burn at X	burn=- [none ]	another sense: the zh-CN catalogue uses no glossary word for burn
+Burn at Y	burn=- [none ]	another sense: the zh-CN catalogue uses no glossary word for burn
+EDM condition	condition=- [none ]	term not settled: condition
+Condition gap	condition=- [none ]	term not settled: condition
+Condition undersize	condition=- [none ]	term not settled: condition
+Containment	containment=- [none ]	term containment: no source in the glossary
+Boundary offset	boundary=- [none ]; offset=corrector [candidate HAAS-ES-MILL-2023 p. 43]	term not settled: boundary, offset
+Offset corners	offset=corrector [candidate HAAS-ES-MILL-2023 p. 43]	term not settled: offset
+Approach clearance	clearance=juego [candidate EUROTRANS-WKE4-1987 p. 189]	term not settled: clearance
+Probe distance	probe=palpador [candidate ES-ICONTEC-2012 PDF p. 297]	another sense: the zh-CN catalogue uses no glossary word for probe
+Max ramp angle	ramp=- [none ]	term not settled: ramp
+Between passes	pass=pasada [book-high ES-RUBIO-2011 p. 72]	another sense: the zh-CN catalogue uses no glossary word for pass
+Avoid shank collisions	shank=mango [candidate ES-GERLING-1984 p. 22]; collision=choque [candidate HAAS-ES-MILL-2023 p. 52]	another sense: the zh-CN catalogue uses no glossary word for shank
+Program number	program=programa [candidate HAAS-ES-MILL-2023 p. 36]	term not settled: program
+Program comment	program=programa [candidate HAAS-ES-MILL-2023 p. 36]	term not settled: program
+Between setups	setup=amarre [candidate ES-GONZALEZ-2015 p. 6]	term not settled: setup
+Skim passes	skim=- [none ]; pass=pasada [book-high ES-RUBIO-2011 p. 72]	another sense: the zh-CN catalogue uses no glossary word for skim, pass
+Hold with tabs	tabs=- [none ]	term not settled: tabs
+Tab count	tab=- [none ]	term not settled: tab
+Tab count stated	tab=- [none ]	term not settled: tab
+Tab width	tab=- [none ]	term not settled: tab
+Tab width stated	tab=- [none ]	term not settled: tab
+Tab position	tab=- [none ]	term not settled: tab
+Tab positions	tab=- [none ]	term not settled: tab
+Verify tolerance	verify=- [none ]; tolerance=tolerancia [book-high EUROTRANS-WKE4-1987 p. 187]	term not settled: verify
+Run-out clearance	clearance=juego [candidate EUROTRANS-WKE4-1987 p. 189]	term not settled: clearance
+Start hole stated	start hole=- [none ]	term not settled: start hole
+Start hole X	start hole=- [none ]	term not settled: start hole
+Start hole Y	start hole=- [none ]	term not settled: start hole
+Taper angle	taper=conicidad [book-high ES-KRAR-2002 p. 86]	another sense: the zh-CN catalogue uses no glossary word for taper
+4-axis (upper and lower profiles)	profile=contorneado [candidate ES-GONZALEZ-2015 p. 9]	term not settled: profile
+Burn out the pocket (no core)	burn=- [none ]; pocket=- [none ]; core=noyo [candidate ES-SALUENA-2000 p. 73]	another sense: the zh-CN catalogue uses no glossary word for burn, core
+Wall clearance	wall=pared [book-high ES-KRAR-2002 p. 284]; clearance=juego [candidate EUROTRANS-WKE4-1987 p. 189]	another sense: the zh-CN catalogue uses no glossary word for clearance
+Dwell at bottom	dwell=pausa [candidate HAAS-ES-MILL-2023 p. 115]	term not settled: dwell
+Radial infeed per pass	radial=- [none ]; infeed=movimiento de penetración [candidate ES-GERLING-1984 p. 3]; pass=pasada [book-high ES-RUBIO-2011 p. 72]	another sense: the zh-CN catalogue uses no glossary word for pass
+Override the hole floors	floor=fondo [candidate ES-KRAR-2002 p. 85]	another sense: the zh-CN catalogue uses no glossary word for floor
+Skip round holes	round=redondeo [candidate ES-SALUENA-2000 p. 119]	another sense: the zh-CN catalogue uses no glossary word for round
+Plane origin X	plane=plano de referencia [book-high ES-GERLING-1984 p. 23]; origin=origen [candidate ES-GONZALEZ-2015 p. 19]	term not settled: origin
+Plane origin Y	plane=plano de referencia [book-high ES-GERLING-1984 p. 23]; origin=origen [candidate ES-GONZALEZ-2015 p. 19]	term not settled: origin
+Plane origin Z	plane=plano de referencia [book-high ES-GERLING-1984 p. 23]; origin=origen [candidate ES-GONZALEZ-2015 p. 19]	term not settled: origin
+Ramp from the top every level	ramp=- [none ]	another sense: the zh-CN catalogue uses no glossary word for ramp
+Height above material	material=material [candidate HAAS-ES-MILL-2023 p. 30]	term not settled: material
+Lead-in feed	lead-in=movimiento de aproximación [candidate ES-GERLING-1984 p. 3]; feed=avance [book-high ES-GERLING-1984 p. 154]	term not settled: lead-in
+Lead-out arc radius	lead-out=salida de la herramienta [candidate ES-RUBIO-2011 p. 25]	term not settled: lead-out
+Before lead-in	lead-in=movimiento de aproximación [candidate ES-GERLING-1984 p. 3]	term not settled: lead-in
+After lead-out	lead-out=salida de la herramienta [candidate ES-RUBIO-2011 p. 25]	term not settled: lead-out
+Vertical lead-in height	lead-in=movimiento de aproximación [candidate ES-GERLING-1984 p. 3]	term not settled: lead-in
+Overlap past the start	overlap=recubrimiento [candidate IATE 1405353]	term not settled: overlap
+Left-hand tap (posting unavailable)	tap=macho de roscar [candidate ES-ALONSO-ND PDF p. 187]	term not settled: tap
+Infeed	infeed=movimiento de penetración [candidate ES-GERLING-1984 p. 3]	another sense: the zh-CN catalogue uses no glossary word for infeed
+Finishing passes	finishing=acabado [book-high ES-RUBIO-2011 p. 72]; pass=pasada [book-high ES-RUBIO-2011 p. 72]	another sense: the zh-CN catalogue uses no glossary word for pass
+Chamfer width	chamfer=chaflán [candidate ES-RUBIO-2011 p. 73]	term not settled: chamfer
+Chamfer angle	chamfer=chaflán [candidate ES-RUBIO-2011 p. 73]	term not settled: chamfer
+Vault - dome floor	floor=fondo [candidate ES-KRAR-2002 p. 85]	term not settled: floor
+Workpiece material	workpiece=pieza de trabajo [book-high ES-KRAR-2002 p. 6]; material=material [candidate HAAS-ES-MILL-2023 p. 30]	term not settled: material
+Tool material	tool=herramienta de corte [book-high ES-SALUENA-2000 p. 161]; material=material [candidate HAAS-ES-MILL-2023 p. 30]	term not settled: material
+Plunge feed	plunge=- [none ]; feed=avance [book-high ES-GERLING-1984 p. 154]	term not settled: plunge
+Max tilt	tilt=- [none ]	another sense: the zh-CN catalogue uses no glossary word for tilt
+Tool lead angle	tool=herramienta de corte [book-high ES-SALUENA-2000 p. 161]; lead angle=- [none ]	term not settled: lead angle
+Tool lag angle	tool=herramienta de corte [book-high ES-SALUENA-2000 p. 161]; lag angle=- [none ]	term not settled: lag angle
+Max engagement	engagement=- [none ]	term not settled: engagement
+Slot width	slot=ranura [candidate ES-GERLING-1984 p. 147]	term not settled: slot
+Coolant	coolant=refrigerante [book-high ES-KRAR-2002 p. 198]	another sense: the zh-CN catalogue uses no glossary word for coolant
+global (no setups)	setup=amarre [candidate ES-GONZALEZ-2015 p. 6]	term not settled: setup
+Lead in / Lead out	lead-in=movimiento de aproximación [candidate ES-GERLING-1984 p. 3]; lead-out=salida de la herramienta [candidate ES-RUBIO-2011 p. 25]	another sense: the zh-CN catalogue uses no glossary word for lead-in
+Set origin	origin=origen [candidate ES-GONZALEZ-2015 p. 19]	term not settled: origin
+Set origin (Z only)	origin=origen [candidate ES-GONZALEZ-2015 p. 19]	term not settled: origin
+Panel setups...	setup=amarre [candidate ES-GONZALEZ-2015 p. 6]	another sense: the zh-CN catalogue uses no glossary word for setup
+      Lands on	land=- [none ]	term not settled: land
+    Lay on a plane - pick a face	plane=plano de referencia [book-high ES-GERLING-1984 p. 23]; face=refrentado [candidate ES-SALUENA-2000 p. 14]	term not settled: face
+    Pick a vertex in the viewport for the WCS origin	WCS=- [none ]; origin=origen [candidate ES-GONZALEZ-2015 p. 19]	another sense: the zh-CN catalogue uses no glossary word for WCS
+    Pick the bore's or cylinder's curved wall - its facet normals name the axis	bore=mandrinado [candidate ES-GONZALEZ-2015 p. 9]; wall=pared [book-high ES-KRAR-2002 p. 284]; axis=eje [book-high ES-ICONTEC-2012 PDF p. 53]	another sense: the zh-CN catalogue uses no glossary word for bore
+    Relative to previous setup	setup=amarre [candidate ES-GONZALEZ-2015 p. 6]	term not settled: setup
+  Located. Edit Offset or Turn to adjust, then Apply locate again.	offset=corrector [candidate HAAS-ES-MILL-2023 p. 43]	term not settled: offset
+  No fixture yet - import one on a setup's Fixtures page.	fixture=utillaje [candidate ES-GONZALEZ-2015 p. 5]; setup=amarre [candidate ES-GONZALEZ-2015 p. 6]; fixture=utillaje [candidate ES-GONZALEZ-2015 p. 5]	term not settled: fixture, setup, fixture
+(named only - posts nothing)	post=postprocesado [candidate ES-SALUENA-2000 p. 222]	another sense: the zh-CN catalogue uses no glossary word for post
+(one page per setup, text)	setup=amarre [candidate ES-GONZALEZ-2015 p. 6]	term not settled: setup
+(this setup's tools: CSV or text)	setup=amarre [candidate ES-GONZALEZ-2015 p. 6]; tool=herramienta de corte [book-high ES-SALUENA-2000 p. 161]	term not settled: setup
++ Part silhouette	part=pieza [book-high ES-SALUENA-2000 p. 12]; silhouette=- [none ]	term not settled: silhouette
++ Pick a boundary	boundary=- [none ]	term not settled: boundary
++ Stock outline	stock=pieza en bruto [book-high ES-SALUENA-2000 p. 12]; outline=- [none ]	term not settled: outline
+1. Set up stock, WCS, and tools in the Setup section.	stock=pieza en bruto [book-high ES-SALUENA-2000 p. 12]; WCS=- [none ]; tool=herramienta de corte [book-high ES-SALUENA-2000 p. 161]; setup=amarre [candidate ES-GONZALEZ-2015 p. 6]; section=corte [book-high ES-ICONTEC-2012 PDF p. 60]	another sense: the zh-CN catalogue uses no glossary word for WCS, section
+2. Create an operation from the ribbon (2D, 3D, Drill, or Multi-axis).	operation=operación de mecanizado [book-high ES-RUBIO-2011 p. 66]; drill=broca [candidate ES-KRAR-2002 p. 300]; multi-axis=- [none ]	another sense: the zh-CN catalogue uses no glossary word for operation
+A document without setups posts with the document's post options.	setup=amarre [candidate ES-GONZALEZ-2015 p. 6]; post=postprocesado [candidate ES-SALUENA-2000 p. 222]; post=postprocesado [candidate ES-SALUENA-2000 p. 222]	term not settled: setup, post, post
+A new machine file copied from the selected machine	machine file=- [none ]	term not settled: machine file
+A new machine file with the keys its kind requires	machine file=- [none ]	term not settled: machine file
+About the setup axes; applied at once.	setup=amarre [candidate ES-GONZALEZ-2015 p. 6]	term not settled: setup
+Add a coolant and its M code to the tool station	coolant=refrigerante [book-high ES-KRAR-2002 p. 198]; tool=herramienta de corte [book-high ES-SALUENA-2000 p. 161]	another sense: the zh-CN catalogue uses no glossary word for tool
+Add condition	condition=- [none ]	term not settled: condition
+Add orbit	orbit=- [none ]	term not settled: orbit
+Also turn the part so point 1 -> 2 runs along +X (+Y for G19) and move point 1 to the origin.	part=pieza [book-high ES-SALUENA-2000 p. 12]; origin=origen [candidate ES-GONZALEZ-2015 p. 19]	term not settled: origin
+Apply a stock to state its workpiece material.	stock=pieza en bruto [book-high ES-SALUENA-2000 p. 12]; workpiece=pieza de trabajo [book-high ES-KRAR-2002 p. 6]; material=material [candidate HAAS-ES-MILL-2023 p. 30]	term not settled: material
+Apply body	body=cuerpo [candidate ES-KRAR-2002 p. 204]	term not settled: body
+Arc sweep	sweep=- [none ]	term not settled: sweep
+Bake posts table XY coordinates relative to the work offset origin. Do not enter a rotation on the control. Control posts rotated WCS coordinates with G68/G69 or ROT RPL=/ROT; do not enter an additional rotation on the control.	post=postprocesado [candidate ES-SALUENA-2000 p. 222]; table=mesa [book-high ES-GERLING-1984 p. 96]; work offset=corrector de trabajo [candidate HAAS-ES-MILL-2023 p. 47]; origin=origen [candidate ES-GONZALEZ-2015 p. 19]; control=control numérico [book-high ES-GERLING-1984 p. 270]; control=control numérico [book-high ES-GERLING-1984 p. 270]; post=postprocesado [candidate ES-SALUENA-2000 p. 222]; WCS=- [none ]; control=control numérico [book-high ES-GERLING-1984 p. 270]	another sense: the zh-CN catalogue uses no glossary word for table, work offset, control, control, WCS, control
+Bar nose radius	bar=barra [book-high ES-GERLING-1984 p. 41]; nose radius=radio de punta [candidate ES-KRAR-2002 p. 204]	another sense: the zh-CN catalogue uses no glossary word for bar
+Body frame	body=cuerpo [candidate ES-KRAR-2002 p. 204]	term not settled: body
+Break profile	profile=contorneado [candidate ES-GONZALEZ-2015 p. 9]	term not settled: profile
+Clear the migration review warning so this operation can post	operation=operación de mecanizado [book-high ES-RUBIO-2011 p. 66]; post=postprocesado [candidate ES-SALUENA-2000 p. 222]	another sense: the zh-CN catalogue uses no glossary word for operation, post
+Clear to Leave modal	modal=modal [candidate ES-KRAR-2002 p. 597]	another sense: the zh-CN catalogue uses no glossary word for modal
+Click a face in the view. The view turns to face it.	face=refrentado [candidate ES-SALUENA-2000 p. 14]; view=vista [book-high ES-MARTEL-2009 p. 74]; view=vista [book-high ES-MARTEL-2009 p. 74]; face=refrentado [candidate ES-SALUENA-2000 p. 14]	a camera or screen view in CamCraft; the glossary term is a drawing view
+Click a hole rim or a boss edge in the viewport: the origin goes to its centre.	boss=saliente [candidate ES-GONZALEZ-2015 p. 115]; origin=origen [candidate ES-GONZALEZ-2015 p. 19]	term not settled: boss, origin
+Click a yellow marker, a corner or a circle centre of the part in the viewport to set the origin.	part=pieza [book-high ES-SALUENA-2000 p. 12]; origin=origen [candidate ES-GONZALEZ-2015 p. 19]	term not settled: origin
+Click an axis of an origin in the view. The view turns to face the plane of that axis. A click on Z gives the XY work plane.	axis=eje [book-high ES-ICONTEC-2012 PDF p. 53]; origin=origen [candidate ES-GONZALEZ-2015 p. 19]; view=vista [book-high ES-MARTEL-2009 p. 74]; view=vista [book-high ES-MARTEL-2009 p. 74]; face=refrentado [candidate ES-SALUENA-2000 p. 14]; plane=plano de referencia [book-high ES-GERLING-1984 p. 23]; axis=eje [book-high ES-ICONTEC-2012 PDF p. 53]; plane=plano de referencia [book-high ES-GERLING-1984 p. 23]	a camera or screen view in CamCraft; the glossary term is a drawing view
+Click one flat face in the viewport; it is laid on the plane.	face=refrentado [candidate ES-SALUENA-2000 p. 14]; plane=plano de referencia [book-high ES-GERLING-1984 p. 23]	term not settled: face
+Click three corners of the model in the viewport; the plane through them is laid on the plane.	plane=plano de referencia [book-high ES-GERLING-1984 p. 23]; through=pasante [book-high ES-KRAR-2002 p. 171]; plane=plano de referencia [book-high ES-GERLING-1984 p. 23]	another sense: the zh-CN catalogue uses no glossary word for through
+Close the Setup, Models and Tools sections	setup=amarre [candidate ES-GONZALEZ-2015 p. 6]; tool=herramienta de corte [book-high ES-SALUENA-2000 p. 161]; section=corte [book-high ES-ICONTEC-2012 PDF p. 60]	another sense: the zh-CN catalogue uses no glossary word for section
+Convert to profile	profile=contorneado [candidate ES-GONZALEZ-2015 p. 9]	term not settled: profile
+Corner radius	corner radius=- [none ]	term corner radius: no source in the glossary
+Corner relief	corner relief=- [none ]	another sense: the zh-CN catalogue uses no glossary word for corner relief
+Create first setup	setup=amarre [candidate ES-GONZALEZ-2015 p. 6]	term not settled: setup
+Cut height	cut=corte [book-high ES-RUBIO-2011 p. 10]	another sense: the zh-CN catalogue uses no glossary word for cut
+Delete profile	profile=contorneado [candidate ES-GONZALEZ-2015 p. 9]	term not settled: profile
+Derive extruded profile	profile=contorneado [candidate ES-GONZALEZ-2015 p. 9]	term not settled: profile
+Derive spun profile	profile=contorneado [candidate ES-GONZALEZ-2015 p. 9]	term not settled: profile
+Detect pockets / slots	pocket=- [none ]; slot=ranura [candidate ES-GERLING-1984 p. 147]	term not settled: pocket, slot
+Dowel pair	dowel=pasador cilíndrico [candidate ES-ICONTEC-2012 PDF p. 278]	term not settled: dowel
+Draw a soft shadow of the model on the floor.	floor=fondo [candidate ES-KRAR-2002 p. 85]	another sense: the zh-CN catalogue uses no glossary word for floor
+Each setup's alignment, work offset, fixtures and tool list are on its own          Setup page in the browser (Open page).	setup=amarre [candidate ES-GONZALEZ-2015 p. 6]; work offset=corrector de trabajo [candidate HAAS-ES-MILL-2023 p. 47]; fixture=utillaje [candidate ES-GONZALEZ-2015 p. 5]; tool=herramienta de corte [book-high ES-SALUENA-2000 p. 161]; setup=amarre [candidate ES-GONZALEZ-2015 p. 6]	another sense: the zh-CN catalogue uses no glossary word for work offset
+Edit the selected machine file (a shipped one saves as a copy)	machine file=- [none ]	term not settled: machine file
+Diameter, flute length and shank are edited on the tool library's Tool tab.	flute length=- [none ]; shank=mango [candidate ES-GERLING-1984 p. 22]; tool library=- [none ]; tool=herramienta de corte [book-high ES-SALUENA-2000 p. 161]; tab=- [none ]	another sense: the zh-CN catalogue uses no glossary word for shank, tab
+Open Tool tab	tool=herramienta de corte [book-high ES-SALUENA-2000 p. 161]; tab=- [none ]	another sense: the zh-CN catalogue uses no glossary word for tab
+a ball nose's corner radius is half its diameter: opens Diameter on the tool library's Tool tab	ball-nose=- [none ]; corner radius=- [none ]; tool library=- [none ]; tool=herramienta de corte [book-high ES-SALUENA-2000 p. 161]; tab=- [none ]	another sense: the zh-CN catalogue uses no glossary word for tab
+open this field on the tool library's Tool tab	tool library=- [none ]; tool=herramienta de corte [book-high ES-SALUENA-2000 p. 161]; tab=- [none ]	another sense: the zh-CN catalogue uses no glossary word for tab
+open this tool in the tool library window on its Tool tab	tool=herramienta de corte [book-high ES-SALUENA-2000 p. 161]; tool library=- [none ]; tool=herramienta de corte [book-high ES-SALUENA-2000 p. 161]; tab=- [none ]	another sense: the zh-CN catalogue uses no glossary word for tab
+Electrode X size	electrode=electrodo [candidate ES-KRAR-2002 p. 669]	term not settled: electrode
+Electrode Y size	electrode=electrodo [candidate ES-KRAR-2002 p. 669]	term not settled: electrode
+Empty all four feature rows.	feature=- [none ]	term not settled: feature
+Entry plunge feed	entry=longitud de entrada [candidate ES-RUBIO-2011 p. 70]; plunge=- [none ]; feed=avance [book-high ES-GERLING-1984 p. 154]	another sense: the zh-CN catalogue uses no glossary word for entry, plunge
+Entry run-in	entry=longitud de entrada [candidate ES-RUBIO-2011 p. 70]	another sense: the zh-CN catalogue uses no glossary word for entry
+Fit margin	fit=ajuste [book-high EUROTRANS-WKE4-1987 p. 189]	another sense: the zh-CN catalogue uses no glossary word for fit
+Fit to Models pads each face of the box by its own allowance	fit=ajuste [book-high EUROTRANS-WKE4-1987 p. 189]; face=refrentado [candidate ES-SALUENA-2000 p. 14]; allowance=exceso para mecanizar [book-high EUROTRANS-WKE4-1987 p. 126]	another sense: the zh-CN catalogue uses no glossary word for fit
+Fit to the stock needs a stock: this setup has none yet.	fit=ajuste [book-high EUROTRANS-WKE4-1987 p. 189]; stock=pieza en bruto [book-high ES-SALUENA-2000 p. 12]; stock=pieza en bruto [book-high ES-SALUENA-2000 p. 12]; setup=amarre [candidate ES-GONZALEZ-2015 p. 6]	another sense: the zh-CN catalogue uses no glossary word for fit
+Fixed jaw at row	fixed jaw=boca fija [candidate ES-GONZALEZ-2015 p. 22]	term not settled: fixed jaw
+Fixture name	fixture=utillaje [candidate ES-GONZALEZ-2015 p. 5]	term not settled: fixture
+Flank angle (deg)	flank=flanco [candidate ES-KRAR-2002 p. 195]	another sense: the zh-CN catalogue uses no glossary word for flank
+Floor stepover	floor=fondo [candidate ES-KRAR-2002 p. 85]; stepover=- [none ]	another sense: the zh-CN catalogue uses no glossary word for stepover
+Flute length	flute length=- [none ]	term flute length: no source in the glossary
+Frame gouge	gouge=- [none ]	term not settled: gouge
+Frame rest	rest=- [none ]	another sense: the zh-CN catalogue uses no glossary word for rest
+Gauge length	gauge length=- [none ]	term gauge length: no source in the glossary
+Generic workholding built from these figures; edit them to match yours.	workholding=sujeción de la pieza [book-high ES-KRAR-2002 p. 278]	another sense: the zh-CN catalogue uses no glossary word for workholding
+Import a model or set stock to anchor the origin on a point.	stock=pieza en bruto [book-high ES-SALUENA-2000 p. 12]; origin=origen [candidate ES-GONZALEZ-2015 p. 19]	term not settled: origin
+In change order. Cut and rapid are path lengths.	order=secuencia de operaciones [book-high ES-RUBIO-2011 p. 63]; cut=corte [book-high ES-RUBIO-2011 p. 10]; rapid=avance rápido [candidate HAAS-ES-MILL-2023 p. 23]; path=trayectoria de la herramienta [book-high ES-KRAR-2002 p. 590]	another sense: the zh-CN catalogue uses no glossary word for path
+Insert nose radius	insert=plaquita [candidate ES-SALUENA-2000 p. 168]; nose radius=radio de punta [candidate ES-KRAR-2002 p. 204]	another sense: the zh-CN catalogue uses no glossary word for insert
+It is also the stock solid (Setup > Stock).	stock=pieza en bruto [book-high ES-SALUENA-2000 p. 12]; solid=sólido [book-high ES-MARTEL-2009 p. 77]; setup=amarre [candidate ES-GONZALEZ-2015 p. 6]; stock=pieza en bruto [book-high ES-SALUENA-2000 p. 12]	term not settled: setup
+Jaw faces	jaw=mordaza [candidate ES-GERLING-1984 p. 10]; face=refrentado [candidate ES-SALUENA-2000 p. 14]	term not settled: jaw, face
+Kerf width	kerf=- [none ]	term not settled: kerf
+Lead-out length	lead-out=salida de la herramienta [candidate ES-RUBIO-2011 p. 25]	another sense: the zh-CN catalogue uses no glossary word for lead-out
+Locate in a fixture	fixture=utillaje [candidate ES-GONZALEZ-2015 p. 5]	term not settled: fixture
+Make the faces of the model darker in their corners.	face=refrentado [candidate ES-SALUENA-2000 p. 14]	term not settled: face
+Material group	material=material [candidate HAAS-ES-MILL-2023 p. 30]	term not settled: material
+Max ramp leg	ramp=- [none ]	term not settled: ramp
+Max stay-down distance	stay down=- [none ]	term not settled: stay down
+Mesh repair	mesh=- [none ]	term not settled: mesh
+Model origin	origin=origen [candidate ES-GONZALEZ-2015 p. 19]	term not settled: origin
+Mount a machine on the active setup to show its work envelope.	setup=amarre [candidate ES-GONZALEZ-2015 p. 6]; envelope=- [none ]	term not settled: setup, envelope
+Move the fixture	fixture=utillaje [candidate ES-GONZALEZ-2015 p. 5]	term not settled: fixture
+Move the moving jaw against the setup's stock, as the vise stands	jaw=mordaza [candidate ES-GERLING-1984 p. 10]; setup=amarre [candidate ES-GONZALEZ-2015 p. 6]; stock=pieza en bruto [book-high ES-SALUENA-2000 p. 12]; vise=tornillo de banco [book-high ES-KRAR-2002 p. 158]	term not settled: jaw, setup
+Move this jaw to the hole nearest the stock that clears it and slide it to touch, as the stock stands now	jaw=mordaza [candidate ES-GERLING-1984 p. 10]; stock=pieza en bruto [book-high ES-SALUENA-2000 p. 12]; stock=pieza en bruto [book-high ES-SALUENA-2000 p. 12]	term not settled: jaw
+Neck slot width	neck=- [none ]; slot=ranura [candidate ES-GERLING-1984 p. 147]	term not settled: neck, slot
+New setup	setup=amarre [candidate ES-GONZALEZ-2015 p. 6]	term not settled: setup
+No DXF profiles on this stock.	profile=contorneado [candidate ES-GONZALEZ-2015 p. 9]; stock=pieza en bruto [book-high ES-SALUENA-2000 p. 12]	term not settled: profile
+No operation in this setup uses a tool yet.	operation=operación de mecanizado [book-high ES-RUBIO-2011 p. 66]; setup=amarre [candidate ES-GONZALEZ-2015 p. 6]; tool=herramienta de corte [book-high ES-SALUENA-2000 p. 161]	another sense: the zh-CN catalogue uses no glossary word for operation
+No operation uses it as a source.	operation=operación de mecanizado [book-high ES-RUBIO-2011 p. 66]	another sense: the zh-CN catalogue uses no glossary word for operation
+No rotary subplate in this setup: judged on the machine's figure.	rotary=mesa giratoria [book-high ES-KRAR-2002 p. 451]; subplate=- [none ]; setup=amarre [candidate ES-GONZALEZ-2015 p. 6]	another sense: the zh-CN catalogue uses no glossary word for rotary
+No saved setups yet.	setup=amarre [candidate ES-GONZALEZ-2015 p. 6]	term not settled: setup
+None - pick faces or edges the tool assembly must never touch.	face=refrentado [candidate ES-SALUENA-2000 p. 14]; tool=herramienta de corte [book-high ES-SALUENA-2000 p. 161]; assembly=ensamble [book-high ES-ICONTEC-2012 PDF p. 16]	another sense: the zh-CN catalogue uses no glossary word for assembly
+Offset (setup X / Y / Z), part relative to the fixture:	offset=corrector [candidate HAAS-ES-MILL-2023 p. 43]; setup=amarre [candidate ES-GONZALEZ-2015 p. 6]; part=pieza [book-high ES-SALUENA-2000 p. 12]; fixture=utillaje [candidate ES-GONZALEZ-2015 p. 5]	term not settled: offset, setup, fixture
+Open the Setup, Models and Tools sections	setup=amarre [candidate ES-GONZALEZ-2015 p. 6]; tool=herramienta de corte [book-high ES-SALUENA-2000 p. 161]; section=corte [book-high ES-ICONTEC-2012 PDF p. 60]	another sense: the zh-CN catalogue uses no glossary word for section
+Open the Tool library from Tools to browse or create tools.	tool library=- [none ]; tool=herramienta de corte [book-high ES-SALUENA-2000 p. 161]; tool=herramienta de corte [book-high ES-SALUENA-2000 p. 161]	term not settled: tool library
+Parallel edges stay parallel. Sizes do not change with distance.	parallel=- [none ]; parallel=- [none ]	term not settled: parallel, parallel
+Part faces	part=pieza [book-high ES-SALUENA-2000 p. 12]; face=refrentado [candidate ES-SALUENA-2000 p. 14]	term not settled: face
+Peck depth	peck=- [none ]	term not settled: peck
+Pick a face, edge, corner or wall in the viewport for this row.	face=refrentado [candidate ES-SALUENA-2000 p. 14]; wall=pared [book-high ES-KRAR-2002 p. 284]	term not settled: face
+Pick a part face or point, then the fixture face or point it sits on - up to three mates.	part=pieza [book-high ES-SALUENA-2000 p. 12]; face=refrentado [candidate ES-SALUENA-2000 p. 14]; fixture=utillaje [candidate ES-GONZALEZ-2015 p. 5]; face=refrentado [candidate ES-SALUENA-2000 p. 14]; mate=- [none ]	term not settled: face, fixture, face, mate
+Pick faces of the part itself.	face=refrentado [candidate ES-SALUENA-2000 p. 14]; part=pieza [book-high ES-SALUENA-2000 p. 12]	term not settled: face
+Pick faces of the stock. The part moves and the stock follows it, so the part keeps its place in the stock.	face=refrentado [candidate ES-SALUENA-2000 p. 14]; stock=pieza en bruto [book-high ES-SALUENA-2000 p. 12]; part=pieza [book-high ES-SALUENA-2000 p. 12]; stock=pieza en bruto [book-high ES-SALUENA-2000 p. 12]; part=pieza [book-high ES-SALUENA-2000 p. 12]; stock=pieza en bruto [book-high ES-SALUENA-2000 p. 12]	term not settled: face
+Picks each tool's cutting-data row for this setup's operations: the stock's material, else the document's, else the tool's Unknown row	tool=herramienta de corte [book-high ES-SALUENA-2000 p. 161]; cutting data=parámetros de corte [candidate ES-SALUENA-2000 p. 172]; setup=amarre [candidate ES-GONZALEZ-2015 p. 6]; operation=operación de mecanizado [book-high ES-RUBIO-2011 p. 66]; stock=pieza en bruto [book-high ES-SALUENA-2000 p. 12]; material=material [candidate HAAS-ES-MILL-2023 p. 30]; tool=herramienta de corte [book-high ES-SALUENA-2000 p. 161]	another sense: the zh-CN catalogue uses no glossary word for operation
+Pierce delay	pierce=- [none ]	term not settled: pierce
+Pierce height	pierce=- [none ]	term not settled: pierce
+Pierce method	pierce=- [none ]	term not settled: pierce
+Pierce time (s)	pierce=- [none ]	term not settled: pierce
+Place a DXF drawing on the top of this stock, as a profile for 2D, plasma and wire EDM operations	drawing=dibujo técnico [candidate ES-ICONTEC-2012 PDF p. 8]; stock=pieza en bruto [book-high ES-SALUENA-2000 p. 12]; profile=contorneado [candidate ES-GONZALEZ-2015 p. 9]; wire EDM=corte por hilo [candidate ES-KRAR-2002 p. 10]; operation=operación de mecanizado [book-high ES-RUBIO-2011 p. 66]	another sense: the zh-CN catalogue uses no glossary word for drawing, operation
+Place origin	origin=origen [candidate ES-GONZALEZ-2015 p. 19]	term not settled: origin
+Place profile	profile=contorneado [candidate ES-GONZALEZ-2015 p. 9]	term not settled: profile
+Place this setup WCS on the picked frame.	setup=amarre [candidate ES-GONZALEZ-2015 p. 6]; WCS=- [none ]	another sense: the zh-CN catalogue uses no glossary word for WCS
+Pockets and slots	pocket=- [none ]; slot=ranura [candidate ES-GERLING-1984 p. 147]	term not settled: pocket, slot
+Post options	post=postprocesado [candidate ES-SALUENA-2000 p. 222]	term not settled: post
+Post script options	post=postprocesado [candidate ES-SALUENA-2000 p. 222]	term not settled: post
+Probe budget	probe=palpador [candidate ES-ICONTEC-2012 PDF p. 297]	another sense: the zh-CN catalogue uses no glossary word for probe
+Profile X	profile=contorneado [candidate ES-GONZALEZ-2015 p. 9]	term not settled: profile
+Profile Y	profile=contorneado [candidate ES-GONZALEZ-2015 p. 9]	term not settled: profile
+Profile angle (deg)	profile=contorneado [candidate ES-GONZALEZ-2015 p. 9]	term not settled: profile
+Ramp / helix / arc feed	ramp=- [none ]; helix=hélice [book-high EUROTRANS-WKE4-1987 p. 209]; feed=avance [book-high ES-GERLING-1984 p. 154]	term not settled: ramp
+Read the machine files again	machine file=- [none ]	term not settled: machine file
+Read the post folder again	post=postprocesado [candidate ES-SALUENA-2000 p. 222]	term not settled: post
+Read-only Q&A mode: tool execution is disabled.	tool=herramienta de corte [book-high ES-SALUENA-2000 p. 161]	another sense: the zh-CN catalogue uses no glossary word for tool
+Regenerate the block where it stands	block=bloque [candidate ES-KRAR-2002 p. 596]	another sense: the zh-CN catalogue uses no glossary word for block
+Repair mesh	mesh=- [none ]	term not settled: mesh
+Reset boundary	boundary=- [none ]	term not settled: boundary
+Reset to Program's unit	program=programa [candidate HAAS-ES-MILL-2023 p. 36]	term not settled: program
+Rest stock from	rest=- [none ]; stock=pieza en bruto [book-high ES-SALUENA-2000 p. 12]	another sense: the zh-CN catalogue uses no glossary word for rest
+Save the open panels as they stand, or put a saved setup back.	setup=amarre [candidate ES-GONZALEZ-2015 p. 6]	term not settled: setup
+Saved setups	setup=amarre [candidate ES-GONZALEZ-2015 p. 6]	term not settled: setup
+Select an operation in the browser to edit its parameters, or create a new one.	operation=operación de mecanizado [book-high ES-RUBIO-2011 p. 66]	another sense: the zh-CN catalogue uses no glossary word for operation
+Set the picked face onto the plane (e.g. Z 0 for G17); off keeps the part where it is.	face=refrentado [candidate ES-SALUENA-2000 p. 14]; plane=plano de referencia [book-high ES-GERLING-1984 p. 23]; part=pieza [book-high ES-SALUENA-2000 p. 12]	term not settled: face
+Set this fixture's X / Y / Z and yaw	fixture=utillaje [candidate ES-GONZALEZ-2015 p. 5]	term not settled: fixture
+Shank diameter	shank=mango [candidate ES-GERLING-1984 p. 22]	term not settled: shank
+Shank length	shank=mango [candidate ES-GERLING-1984 p. 22]	term not settled: shank
+Show the axes of the world origin, and the ground grid with them.	origin=origen [candidate ES-GONZALEZ-2015 p. 19]	term not settled: origin
+Show the ground grid below the model. The grid needs the origin axes.	origin=origen [candidate ES-GONZALEZ-2015 p. 19]	term not settled: origin
+Steep stepover	stepover=- [none ]	another sense: the zh-CN catalogue uses no glossary word for stepover
+Stock faces	stock=pieza en bruto [book-high ES-SALUENA-2000 p. 12]; face=refrentado [candidate ES-SALUENA-2000 p. 14]	term not settled: face
+Stock top over the jaws	stock=pieza en bruto [book-high ES-SALUENA-2000 p. 12]; jaws=mordazas [candidate ES-GERLING-1984 p. 10]	term not settled: jaws
+Switch post	post=postprocesado [candidate ES-SALUENA-2000 p. 222]	term not settled: post
+The adjustable jaw goes on the nearest hole clear of the stock and slides to touch it.	jaw=mordaza [candidate ES-GERLING-1984 p. 10]; stock=pieza en bruto [book-high ES-SALUENA-2000 p. 12]	term not settled: jaw
+The collision check sees the plate as a solid slab (holes drawn solid).	collision=choque [candidate HAAS-ES-MILL-2023 p. 52]; plate=placa [book-high ES-RUBIO-2011 p. 34]; solid=sólido [book-high ES-MARTEL-2009 p. 77]; solid=sólido [book-high ES-MARTEL-2009 p. 77]	another sense: the zh-CN catalogue uses no glossary word for solid, solid
+The document has changed since this post was refused - post again to check it.	post=postprocesado [candidate ES-SALUENA-2000 p. 222]; post=postprocesado [candidate ES-SALUENA-2000 p. 222]	term not settled: post, post
+The first setup has no setup before it to take stock from.	setup=amarre [candidate ES-GONZALEZ-2015 p. 6]; setup=amarre [candidate ES-GONZALEZ-2015 p. 6]; stock=pieza en bruto [book-high ES-SALUENA-2000 p. 12]	term not settled: setup, setup
+The fixture comes to the part; the part keeps its place.	fixture=utillaje [candidate ES-GONZALEZ-2015 p. 5]; part=pieza [book-high ES-SALUENA-2000 p. 12]; part=pieza [book-high ES-SALUENA-2000 p. 12]	term not settled: fixture
+The library is empty - save a fixture to it first.	fixture=utillaje [candidate ES-GONZALEZ-2015 p. 5]	term not settled: fixture
+The models' bounding box - what Fit to Models wraps, plus the fit margin	fit=ajuste [book-high EUROTRANS-WKE4-1987 p. 189]; fit=ajuste [book-high EUROTRANS-WKE4-1987 p. 189]	another sense: the zh-CN catalogue uses no glossary word for fit, fit
+The part (and the stock that follows it) goes into the fixture.	part=pieza [book-high ES-SALUENA-2000 p. 12]; stock=pieza en bruto [book-high ES-SALUENA-2000 p. 12]; fixture=utillaje [candidate ES-GONZALEZ-2015 p. 5]	term not settled: fixture
+The plane the picked face is laid on.	plane=plano de referencia [book-high ES-GERLING-1984 p. 23]; face=refrentado [candidate ES-SALUENA-2000 p. 14]	term not settled: face

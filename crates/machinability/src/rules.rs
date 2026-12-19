@@ -62,11 +62,33 @@ pub struct RuleSuggestion {
 /// square on an outside face (CamCraftLabs#274).
 /// `hard_edge`, `hard_blind`, `hard_section`: harden.rs, the cause of a MACH-HARDEN finding
 /// (CamCraftLabs#617).
-pub const CONDITIONS: &[&str] = &[THROUGH_HOLE, HARD_EDGE, HARD_BLIND, HARD_SECTION];
+/// `sheet_...`: sheet_holes.rs, which of the problems of MACH-SHEET-HOLE the finding is
+/// (CamCraftLabs#641).
+pub const CONDITIONS: &[&str] = &[
+    THROUGH_HOLE,
+    HARD_EDGE,
+    HARD_BLIND,
+    HARD_SECTION,
+    SHEET_SMALL,
+    SHEET_CLOSE,
+    SHEET_BEND,
+    SHEET_TAB,
+    SHEET_CORNER,
+];
 pub const THROUGH_HOLE: &str = "through_hole";
 pub const HARD_EDGE: &str = "hard_edge";
 pub const HARD_BLIND: &str = "hard_blind";
 pub const HARD_SECTION: &str = "hard_section";
+/// A hole smaller than the sheet is thick.
+pub const SHEET_SMALL: &str = "sheet_small_hole";
+/// A hole too close to another hole or to a cut edge.
+pub const SHEET_CLOSE: &str = "sheet_close_hole";
+/// A hole too close to a bend.
+pub const SHEET_BEND: &str = "sheet_hole_at_bend";
+/// A tab or web that is too narrow.
+pub const SHEET_TAB: &str = "sheet_narrow_tab";
+/// A corner of the blank with too small a radius.
+pub const SHEET_CORNER: &str = "sheet_sharp_corner";
 
 #[derive(Debug, Deserialize)]
 pub struct Rule {
