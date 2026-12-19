@@ -51,6 +51,8 @@ pub mod stock;
 pub mod summary;
 pub mod table;
 pub mod tapdrills;
+pub mod tapped;
+pub mod taproom;
 pub mod textout;
 pub mod threads;
 pub mod through;

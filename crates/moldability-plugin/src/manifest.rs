@@ -82,7 +82,7 @@ pub const ENTRIES: [(&str, &str, &str); 8] = [
     (
         "fix-corners",
         "Round corners",
-        "Rounds the sharp inside corners of the corner findings (or of finding `finding`) with the rule's radius. One undo step.",
+        "Rounds the corners of the corner findings (or of finding `finding`): sharp inside corners with the rule's radius, and the outside corners behind them with the inside radius plus the wall. One undo step.",
     ),
     (
         "make-mold",

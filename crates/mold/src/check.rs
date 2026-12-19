@@ -7,7 +7,7 @@ use crate::rules::rules;
 use crate::sample::Field;
 use crate::score::{Rating, rate, weights};
 use crate::settings::{Settings, label};
-use crate::{bosses, corners, draft, hints, material, ribs, undercut, walls};
+use crate::{bosses, corner_out, corners, draft, hints, material, ribs, undercut, walls};
 use findings::Report;
 use machinability::brep::Brep;
 use machinability::geom::{Mesh, V, dot, len, unit};
@@ -153,6 +153,15 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
                 .into_iter()
                 .filter(|h| !h.faces.iter().any(|f| boss_faces.contains(f))),
         );
+        // The outside corner behind a rounded inside corner (CamCraftLabs#614); a rounding at a
+        // rib or a boss is a joint, not a corner between two walls.
+        let joints = corner_out::joints(brep, &field, &found);
+        let frame = corner_out::Frame {
+            wall: t,
+            pull: s.pull,
+            parting,
+        };
+        hits.extend(corner_out::check(&rules, brep, &mesh, &frame, &joints)?);
         hits.extend(bosses::check(&rules, &found, t)?);
         hits.extend(bosses::joints(&rules, &field, &found, t)?);
         hits.extend(ribs::check(&rules, brep, &field, t)?);

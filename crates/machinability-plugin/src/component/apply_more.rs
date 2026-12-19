@@ -188,6 +188,7 @@ pub(super) fn fix_more(params: &Value, from: Option<Action>) -> Result<Value, Fi
     crate::intent::add(&mut rated, used, design.as_ref()); // under the score (#396)
     let status = fixmore::status(&edit, &outcome);
     let now = token()?;
+    super::tapped::keep_after_fix(&now, &rated.analysis); // what Confirm threads confirms (#616)
     let saved = crate::list::Saved {
         model: rated.model,
         view: Default::default(),
