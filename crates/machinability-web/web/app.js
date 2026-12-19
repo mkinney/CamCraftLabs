@@ -13,7 +13,7 @@ import { isDesign, notChecked } from "./files.js";
 import { applyIntent, readIntent } from "./intent.js";
 import { load } from "./glue.js";
 import { createLinkFlow } from "./link.js";
-import { readOptions } from "./options.js";
+import { offerHardened, readOptions } from "./options.js";
 import { createDropzone } from "./dropzone.js";
 import { createFindings } from "./findings.js";
 import { doneCard, outcomeBox, reveal, showBusy, showRefusal } from "./fixcard.js";
@@ -289,6 +289,7 @@ async function useFile(file, how, link = null) {
     const intent = await readIntent(bytes);
     if (mine !== picks) return;
     note = [applyIntent(intent, $, showRotary), PLUGIN_TIP].filter(Boolean).map((x) => ` ${x}`).join("");
+    offerHardened($);
     if (intent.intent) failNote = INTENT_SET;
     bytes = r.step;
   }
@@ -363,6 +364,9 @@ $("directions").addEventListener("change", showRotary);
 showRotary();
 // Type-to-search in the grouped material list (CamCraftLabs#289).
 createMaterialFind({ find: $("material-find"), select: $("material"), info: $("material-info") });
+// Hardened after machining is for steels only (CamCraftLabs#617); a search can change the material too.
+for (const [id, event] of [["material", "change"], ["material-find", "input"]]) $(id).addEventListener(event, () => offerHardened($));
+offerHardened($);
 
 // Drag and drop on the whole page (CamCraftLabs#260, dropzone.js): a file dropped anywhere is
 // checked and the browser does not open it.

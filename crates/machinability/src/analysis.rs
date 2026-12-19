@@ -8,9 +8,9 @@ use crate::near::{self, Envelope};
 use crate::rules::{Hit, Rules, rules};
 use crate::settings::{Settings, label, setups_text};
 use crate::{
-    angles, chamfers, coolant, corners, edges, finish, freeform, hold, hole_edge, holes, material,
-    plan, sheet, sheet_holes, small, specs, stock, summary, tapped, threads, tubes, walls, waste,
-    workhold,
+    angles, chamfers, coolant, corners, edges, finish, freeform, harden, hold, hole_edge, holes,
+    material, plan, sheet, sheet_holes, small, specs, stock, summary, tapped, threads, tubes,
+    walls, waste, workhold,
 };
 use findings::{Report, Severity};
 use serde::Serialize;
@@ -198,6 +198,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         (&mat_id, &mat),
         middle,
     )?);
+    hits.extend(harden::check(&rules, brep, &mesh, &acc, s, &mat));
     let factor = material::factor(&mat, rules.weights.material_floor);
     hits.extend(material::check(&rules, &mat_id, &mat, factor, middle));
     if s.coolant < mat.coolant.need {
