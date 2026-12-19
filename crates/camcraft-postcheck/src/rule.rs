@@ -20,6 +20,7 @@ impl Rule {
             Rule::ModalGroup { codes, .. }
             | Rule::CycleWords { codes, .. }
             | Rule::PeckPositive { codes, .. }
+            | Rule::CycleDwellNegative { codes, .. }
             | Rule::SpindleForCycle { codes, .. }
             | Rule::NewFeedAfterSwitch { codes, .. }
             | Rule::CompAlreadyOn { codes, .. }
@@ -41,6 +42,10 @@ impl Rule {
             | Rule::CycleAxisWord { fact, severity }
             | Rule::CycleUnderComp { fact, severity }
             | Rule::CycleInverseTime { fact, severity }
+            | Rule::CycleRepeatCount { fact, severity }
+            | Rule::CycleDwellNegative { fact, severity, .. }
+            | Rule::CycleRotaryAxis { fact, severity }
+            | Rule::CycleMixedAxes { fact, severity }
             | Rule::AxisAfterCancel { fact, severity }
             | Rule::SetBeforeMotion { fact, severity, .. }
             | Rule::ToolChangeNoTool { fact, severity }
@@ -80,6 +85,10 @@ impl Rule {
             | Rule::CycleAxisWord { .. }
             | Rule::CycleUnderComp { .. }
             | Rule::CycleInverseTime { .. }
+            | Rule::CycleRepeatCount { .. }
+            | Rule::CycleDwellNegative { .. }
+            | Rule::CycleRotaryAxis { .. }
+            | Rule::CycleMixedAxes { .. }
             | Rule::AxisAfterCancel { .. } => C::CannedCycles,
             Rule::SetBeforeMotion { .. } => C::SetupState,
             Rule::ToolChangeNoTool { .. }

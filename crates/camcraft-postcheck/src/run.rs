@@ -259,6 +259,9 @@ impl<'a> Ctx<'a> {
             }
             return;
         }
+        if is_cycle(mode) {
+            crate::cycle_words::check(self, b, mode, fx);
+        }
         if is_cycle(mode) && fx.motion_code.is_some() && !has_axis(b) {
             self.with_rules(
                 |r| matches!(r, Rule::CycleAxisWord { .. }),
