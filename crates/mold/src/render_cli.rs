@@ -18,11 +18,11 @@ pub const USAGE: &str =
       the findings marked on the part, the pieces of the mold that mold make plans for the
       machine (with --machine), and the findings. The page has no script and makes no
       outside request. Check options: --pull, --parting, --material, --texture, --side-action, --snap,
-      --thread;
+      --thread, --flow-leader;
       --process with a gravity casting process and its metal as --material (no --machine).";
 
 /// Reads one option of the part check (`--pull`, `--parting`, `--material`, `--texture`,
-/// `--side-action`, `--snap`, `--thread`, the hint options `--gate`, `--cosmetic`, `--load`, and the hole-edge
+/// `--side-action`, `--snap`, `--thread`, `--flow-leader`, the hint options `--gate`, `--cosmetic`, `--load`, and the hole-edge
 /// options `--threaded` and `--glass-filled`, a flag with no value) into `s`, its value from `it`.
 /// False when `a` is not such an option.
 pub fn check_option(
@@ -73,6 +73,7 @@ pub fn check_option(
         }
         // One hinge for each option: the faces of its web, walls and rounds.
         "--hinge" => s.hinges.push(parse_faces(&val("--hinge")?)?),
+        "--flow-leader" => s.flow_leaders = parse_faces(&val("--flow-leader")?)?,
         "--side-action" => {
             let sides = parse_side_actions(&val("--side-action")?)?;
             if sides.is_empty() {

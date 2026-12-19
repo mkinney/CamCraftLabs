@@ -23,6 +23,8 @@ pub struct Field {
     pub ray: Vec<Option<(f64, usize)>>,
     /// The dot product of the sample's normal with the normal where its ray meets the surface.
     pub facing: Vec<f64>,
+    /// The outward normal where the ray meets the surface (zero when it meets none).
+    pub back: Vec<V>,
     /// Diameter of the largest inside ball that touches the surface at the sample.
     pub ball: Vec<f64>,
     pub spacing: f64,
@@ -48,19 +50,27 @@ impl Field {
     pub fn compute(mesh: &Mesh, spacing: f64) -> Field {
         let s = spacing_for(mesh, spacing);
         let samples = samples(mesh, s);
-        let hits: Vec<Option<(f64, usize, f64)>> = samples
+        let hits: Vec<Option<(f64, usize, V)>> = samples
             .iter()
             .map(|sm| {
                 let o = add(sm.p, scale(sm.n, -1e-3));
                 mesh.hit(o, scale(sm.n, -1.0)).and_then(|(t, k)| {
                     let tri = mesh.tris.get(k)?;
-                    Some((t + 1e-3, tri.face, dot(sm.n, tri.n)))
+                    Some((t + 1e-3, tri.face, tri.n))
                 })
             })
             .collect();
         let ray: Vec<Option<(f64, usize)>> =
             hits.iter().map(|h| h.map(|(t, f, _)| (t, f))).collect();
-        let facing = hits.iter().map(|h| h.map_or(0.0, |(_, _, d)| d)).collect();
+        let back: Vec<V> = hits
+            .iter()
+            .map(|h| h.map_or([0.0; 3], |(_, _, n)| n))
+            .collect();
+        let facing = samples
+            .iter()
+            .zip(&back)
+            .map(|(sm, n)| dot(sm.n, *n))
+            .collect();
         let ball = samples
             .iter()
             .zip(&ray)
@@ -73,6 +83,7 @@ impl Field {
             samples,
             ray,
             facing,
+            back,
             ball,
             spacing: s,
         }

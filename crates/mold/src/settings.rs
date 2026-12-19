@@ -1,6 +1,6 @@
 //! Settings of a mold check: the pull direction, the flat parting plane, the material, the
-//! texture, the side actions, the gates, show faces and load faces of the gate and weld-line
-//! hints, and the glass fill and threaded holes of the hole-to-edge check.
+//! texture, the side actions, the flow leaders, the gates, show faces and load faces of the gate
+//! and weld-line hints, and the glass fill and threaded holes of the hole-to-edge check.
 //! Provenance: our own choices; the limits are in data/mold/rules.json and materials.json.
 
 use machinability::geom::{V, dot, len, scale, unit};
@@ -61,6 +61,10 @@ pub struct Settings {
     /// Molded threads the user marks (CamCraftLabs#644, MOLD-THREAD): injection only.
     #[serde(default)]
     pub threads: Vec<crate::thread::Thread>,
+    /// Faces of intended flow leaders by id (a thicker channel from the gate): they are left out
+    /// of the wall variation of MOLD-WALL-VAR (CamCraftLabs#649).
+    #[serde(default)]
+    pub flow_leaders: Vec<usize>,
 }
 
 fn injection() -> String {
@@ -86,6 +90,7 @@ impl Default for Settings {
             snap_arms: Vec::new(),
             hinges: Vec::new(),
             threads: Vec::new(),
+            flow_leaders: Vec::new(),
         }
     }
 }

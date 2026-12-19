@@ -20,6 +20,7 @@ pub const PART_RULES: [&str; 12] = [
     "MOLD-THREAD",
     "MOLD-WALL",
     "MOLD-WALL-UNIFORM",
+    "MOLD-WALL-VAR",
     "MOLD-THICK",
     "MOLD-CORNER",
     "MOLD-RIB",

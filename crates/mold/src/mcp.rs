@@ -94,6 +94,7 @@ fn tool_def() -> Value {
                 "side_actions": { "description": "Directions in which side actions (slides) leave the part, across the pull: \"+y\", \"+y;-x\" or a list such as [\"+y\", \"0,1,1\"]. An undercut that one frees is the costed MOLD-SIDE-ACTION instead of MOLD-UNDERCUT (default: none)", "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }] },
                 "snap_arms": { "description": "Picked snap-fit arms, each as its face ids: \"F3,F4,F5\", \"F3,F4;F9,F10\" or a list such as [\"F3,F4,F5\"]. MOLD-SNAP measures each straight arm (length, thickness, hook overlap) and gives its bending strain against the plastic's limit (default: none)", "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }] },
                 "threads": { "type": "string", "description": "Molded threads as faces and pitch in mm, such as \"F8:1.5\" or \"F3,F4:3;F9:0.5\" (rule MOLD-THREAD; default: none)" },
+                "flow_leaders": { "type": "array", "items": { "type": "integer" }, "description": "Faces by id of intended flow leaders (a thicker channel from the gate): left out of the wall variation of MOLD-WALL-VAR" },
                 "hinges": { "type": "array", "items": { "type": "array", "items": { "type": "integer" } }, "description": "Living hinges, one list of face ids each: the flat face of the thin web, best with the groove's walls and rounds. A marked hinge is exempt from MOLD-WALL and MOLD-THICK and is checked by MOLD-HINGE (web, land, shoulder radius, gate and weld line)" },
             },
             "required": ["path"]
@@ -150,6 +151,7 @@ pub fn settings_from(args: &Value) -> Result<Settings, String> {
             s.hinges.push(face_ids(&one, "h").map_err(|_| bad())?);
         }
     }
+    s.flow_leaders = face_ids(args, "flow_leaders")?;
     if let Some(v) = args.get("gates").filter(|v| !v.is_null()) {
         let bad = || "gates: a list of [x, y, z] points in mm".to_string();
         for g in v.as_array().ok_or_else(bad)? {

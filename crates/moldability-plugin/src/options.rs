@@ -1,6 +1,6 @@
 //! The settings of a check: the fields of the `check` dialog, the same as the options of
-//! `mold check` (docs/mold.md): process, material, pull direction, parting plane, texture and
-//! side actions; and the machine that **Make mold** sizes an injection mold for (`mold make
+//! `mold check` (docs/mold.md): process, material, pull direction, parting plane, texture, side
+//! actions and flow leaders; and the machine that **Make mold** sizes an injection mold for (`mold make
 //! --machine`, CamCraftLabs#576) and its gate type (`mold make --gate`, CamCraftLabs#577).
 //! The defaults are the CLI's (`mold::Settings::default()`: injection, PP, pull +Z, the parting
 //! plane at the lowest point of the part, no texture, no side action), so the plugin checks as
@@ -16,10 +16,10 @@ use serde_json::{Map, Value, json};
 pub const PANEL: &str = "moldability";
 
 /// The dialog fields, in the order SolidCraft draws them (it draws optional fields in the order
-/// of their keys, and this crate's JSON keeps keys sorted): gate, gate_at, hinge, hinge_faces,
-/// machine, material, parting, process, pull, pull_pick, pull_xyz, side_actions, snap_arms,
-/// texture_depth, texture_faces, threads.
-pub const FIELDS: [&str; 16] = [
+/// of their keys, and this crate's JSON keeps keys sorted): flow_leaders, gate, gate_at, hinge,
+/// hinge_faces, machine, material, parting, process, pull, pull_pick, pull_xyz, side_actions,
+/// snap_arms, texture_depth, texture_faces, threads.
+pub const FIELDS: [&str; 17] = [
     "process",
     "material",
     "machine",
@@ -33,6 +33,7 @@ pub const FIELDS: [&str; 16] = [
     "parting",
     "side_actions",
     "snap_arms",
+    "flow_leaders",
     "texture_depth",
     "texture_faces",
     "threads",
@@ -162,6 +163,10 @@ pub fn settings(params: &Value) -> Result<Settings, String> {
     }
     if let Some(t) = text(params, "threads") {
         s.threads = mold::thread::parse_threads(t).map_err(|e| format!("threads: {e}"))?;
+    }
+    if let Some(t) = text(params, "flow_leaders") {
+        s.flow_leaders =
+            mold::settings::parse_faces(t).map_err(|e| format!("flow_leaders: {e}"))?;
     }
     Ok(s)
 }
@@ -337,6 +342,11 @@ pub fn check_schema() -> Result<Value, String> {
         "snap_arms".into(),
         json!({"type": "string", "title": "Snap-fit arms: the faces of each straight arm, as F3,F4,F5 or F3,F4;F9,F10 (empty = none)",
                "default": "", "x-solidcraft-section": "Snap-fit arms"}),
+    );
+    props.insert(
+        "flow_leaders".into(),
+        json!({"type": "string", "title": "Flow-leader faces, as F3,F7: thicker channels from the gate, left out of the wall variation (empty = none)",
+               "default": "", "x-solidcraft-section": "Walls"}),
     );
     props.insert(
         "texture_depth".into(),

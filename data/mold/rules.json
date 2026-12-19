@@ -205,6 +205,22 @@
         { "fix": "Taper the transition over three times the change in thickness.", "trade_off": "A longer transition zone." }
       ]
     },
+    "MOLD-WALL-VAR": {
+      "severity": "costly",
+      "limits": { "low_shrink_ratio": 0.25, "crystalline_ratio": 0.125, "leader_ratio": 0.25, "pad_area_share": 0.05 },
+      "title": "Main walls vary too much",
+      "why": "Thick walls cool later and shrink more than thin ones, so a part whose main walls differ much warps and sinks, even when each change is tapered.",
+      "numbers": "Variation = (thickest - thinnest main wall) / nominal wall. Low-shrink resins (most amorphous and filled grades) take up to about 25 %; unfilled crystalline resins shrink more and take less (Bayer p. 20). The 12.5 % for them is our own reading of less, half of 25 %, until a page gives a number. Fill from thick to thin. A flow leader is at most about 25 % thicker than the wall in a low-shrink resin (Bayer p. 22). A region under 5 % of the wall area, such as a pad under an insert, is not a main wall, and the taper of the required draft is not variation (our own choices).",
+      "processes": ["injection"],
+      "source": "Bayer, Part and Mold Design: Thermoplastics, wall thickness variation and flow leaders",
+      "source_checked": true,
+      "pages": ["20, 22"],
+      "open": ["OPEN-WALL-VAR-CRYSTALLINE"],
+      "suggestions": [
+        { "fix": "Bring the main walls to one thickness: core the thick ones out, and stiffen with ribs.", "trade_off": "The part's stiffness and weight change." },
+        { "fix": "If the thick wall must stay, gate into it, so that the melt fills from thick to thin.", "trade_off": "The gate mark is on the thick wall, and the part can still warp." }
+      ]
+    },
     "MOLD-THICK": {
       "severity": "costly",
       "title": "Thick section",
@@ -1125,6 +1141,7 @@
     "OPEN-RESIN-SHRINK": { "section10": 0, "needs": "source", "source_checked": false, "question": "Of the engineering resins of CamCraftLabs#609, only acetal has a shrinkage from a cited page (Delrin guide p. 31). No cited page gives one for nylon 66, nylon 6, polycarbonate or TPU. For the glass-filled grades DARCOM-P 706-314 p. 6-1 gives only a share of the unfilled resin's shrinkage (about a third to a half) and that it is less along the flow than across it, so the two values along and across the flow wait for a page with numbers. mold make refuses these resins until then." },
     "OPEN-JUNCTION-PAGES": { "section10": 0, "needs": "source", "source_checked": false, "question": "The method and the pages of CAST-JUNCTION (US Navy, Foundry Manual PDF p. 19; Campbell, Castings Practice pp. 132-133) are the ones that CamCraftLabs#646 gives. They were not read against the rule text. Until they are, the findings of the rule say that the page is not yet checked." },
     "OPEN-GUSSET-PAGES": { "section10": 0, "needs": "source", "source_checked": false, "question": "The sources and the three limits of MOLD-GUSSET were taken from CamCraftLabs#624 and not re-read when the rule was written. Read the gusset passages of the four documents and confirm the numbers." },
-    "OPEN-PA66-STRIP": { "section10": 0, "needs": "source", "source_checked": false, "question": "No page cited in CamCraftLabs#609 gives a strippable undercut for unfilled nylon 66: the Zytel/Minlon guide p. 12 gives 3 % for glass-filled nylon, and Bayer p. 34 gives 5 % for unfilled nylon 6. Until a page is found, the part check strips nothing in unfilled PA66 (every held undercut is MOLD-UNDERCUT)." }
+    "OPEN-PA66-STRIP": { "section10": 0, "needs": "source", "source_checked": false, "question": "No page cited in CamCraftLabs#609 gives a strippable undercut for unfilled nylon 66: the Zytel/Minlon guide p. 12 gives 3 % for glass-filled nylon, and Bayer p. 34 gives 5 % for unfilled nylon 6. Until a page is found, the part check strips nothing in unfilled PA66 (every held undercut is MOLD-UNDERCUT)." },
+    "OPEN-WALL-VAR-CRYSTALLINE": { "section10": 0, "needs": "source", "source_checked": false, "question": "Bayer p. 20 says that unfilled crystalline resins take less wall variation than the 25 % of low-shrink resins, but gives no number (CamCraftLabs#649). MOLD-WALL-VAR takes half, 12.5 %, as our own reading. A lead that was not read: Beaumont, Runner and Gating Design Handbook (2019 ed.), p. 391." }
   }
 }

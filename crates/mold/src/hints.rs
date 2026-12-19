@@ -37,7 +37,11 @@ pub struct Part<'a> {
 
 /// The faces a setting names must be faces of the part; a gate must lie on the part.
 pub fn validate(p: &Part, s: &Settings) -> Result<(), String> {
-    for (name, list) in [("cosmetic", &s.cosmetic_faces), ("load", &s.load_faces)] {
+    for (name, list) in [
+        ("cosmetic", &s.cosmetic_faces),
+        ("load", &s.load_faces),
+        ("flow-leader", &s.flow_leaders),
+    ] {
         if let Some(f) = list
             .iter()
             .find(|f| !p.brep.faces.iter().any(|x| x.id == **f))
