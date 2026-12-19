@@ -2,7 +2,9 @@
 //! Provenance: Model Context Protocol, public specification (initialize, tools/list, tools/call);
 //! the same shape as machinability's server.
 
-use crate::settings::{Settings, parse_point, parse_pull, parse_side_actions, parse_texture};
+use crate::settings::{
+    Settings, parse_point, parse_pull, parse_side_actions, parse_snap_arms, parse_texture,
+};
 use serde_json::{Value, json};
 use std::io::{BufRead, Write};
 
@@ -73,7 +75,7 @@ fn error(id: Value, code: i64, message: &str) -> String {
 fn tool_def() -> Value {
     json!({
         "name": "check_part",
-        "description": "Check a part for injection molding along a pull direction with a flat parting plane. Reads a STEP file, a SolidCraft design (.solidcraft, .sc, through SolidCraft headless) or a reader .json, and returns findings in the shared form (rules MOLD-DRAFT, MOLD-DRAFT-TEXTURE, MOLD-UNDERCUT, MOLD-STRIP, MOLD-SIDE-ACTION, MOLD-WALL, MOLD-WALL-UNIFORM, MOLD-THICK, MOLD-CORNER, MOLD-RIB, MOLD-BOSS, MOLD-BOSS-GAP), or for gravity casting with a process and a metal (the CAST-* part rules), the nominal wall, the marked faces, and the offered draft as a SolidCraft solid.draft script. For injection it adds hints, advice only, apart from the findings: a suggested gate (MOLD-GATE), weld lines from a fill estimate round holes, boss cores and between gates (MOLD-WELD), and the last place to fill (MOLD-VENT).",
+        "description": "Check a part for injection molding along a pull direction with a flat parting plane. Reads a STEP file, a SolidCraft design (.solidcraft, .sc, through SolidCraft headless) or a reader .json, and returns findings in the shared form (rules MOLD-DRAFT, MOLD-DRAFT-TEXTURE, MOLD-UNDERCUT, MOLD-STRIP, MOLD-SIDE-ACTION, MOLD-WALL, MOLD-WALL-UNIFORM, MOLD-THICK, MOLD-CORNER, MOLD-RIB, MOLD-BOSS, MOLD-BOSS-GAP, MOLD-HOLE-EDGE), or for gravity casting with a process and a metal (the CAST-* part rules), the nominal wall, the marked faces, and the offered draft as a SolidCraft solid.draft script. For injection it adds hints, advice only, apart from the findings: a suggested gate (MOLD-GATE), weld lines from a fill estimate round holes, boss cores and between gates (MOLD-WELD), and the last place to fill (MOLD-VENT).",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -87,7 +89,10 @@ fn tool_def() -> Value {
                 "gates": { "type": "array", "items": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 }, "description": "Gate points [x, y, z] in mm on the part for the weld-line hints (default: the suggested gate)" },
                 "cosmetic_faces": { "type": "array", "items": { "type": "integer" }, "description": "Show faces by id: no gate is suggested there, and a weld line on one is costly" },
                 "load_faces": { "type": "array", "items": { "type": "integer" }, "description": "Hinge, snap or loaded faces by id: a weld line on one will fail" },
-                "side_actions": { "description": "Directions in which side actions (slides) leave the part, across the pull: \"+y\", \"+y;-x\" or a list such as [\"+y\", \"0,1,1\"]. An undercut that one frees is the costed MOLD-SIDE-ACTION instead of MOLD-UNDERCUT (default: none)", "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }] }
+                "glass_filled": { "type": "boolean", "description": "The plastic carries glass fibre: a thin web beside a hole (MOLD-HOLE-EDGE) is costly, not a note (default: false)" },
+                "threaded_faces": { "type": "array", "items": { "type": "integer" }, "description": "Wall faces of threaded holes by id: such a hole needs a web of 3 x its diameter, not 1 x (MOLD-HOLE-EDGE)" },
+                "side_actions": { "description": "Directions in which side actions (slides) leave the part, across the pull: \"+y\", \"+y;-x\" or a list such as [\"+y\", \"0,1,1\"]. An undercut that one frees is the costed MOLD-SIDE-ACTION instead of MOLD-UNDERCUT (default: none)", "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }] },
+                "snap_arms": { "description": "Picked snap-fit arms, each as its face ids: \"F3,F4,F5\", \"F3,F4;F9,F10\" or a list such as [\"F3,F4,F5\"]. MOLD-SNAP measures each straight arm (length, thickness, hook overlap) and gives its bending strain against the plastic's limit (default: none)", "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }] }
             },
             "required": ["path"]
         }
@@ -132,6 +137,10 @@ pub fn settings_from(args: &Value) -> Result<Settings, String> {
     s.texture_faces = face_ids(args, "texture_faces")?;
     s.cosmetic_faces = face_ids(args, "cosmetic_faces")?;
     s.load_faces = face_ids(args, "load_faces")?;
+    s.threaded_faces = face_ids(args, "threaded_faces")?;
+    if let Some(v) = args.get("glass_filled").filter(|v| !v.is_null()) {
+        s.glass_filled = v.as_bool().ok_or("glass_filled: true or false")?;
+    }
     if let Some(v) = args.get("gates").filter(|v| !v.is_null()) {
         let bad = || "gates: a list of [x, y, z] points in mm".to_string();
         for g in v.as_array().ok_or_else(bad)? {
@@ -156,6 +165,21 @@ pub fn settings_from(args: &Value) -> Result<Settings, String> {
         }
         Some(Value::Null) | None => {}
         Some(_) => return Err("side_actions: a text such as \"+y;-x\" or a list of them".into()),
+    }
+    match args.get("snap_arms") {
+        Some(Value::String(t)) => s.snap_arms = parse_snap_arms(t)?,
+        Some(Value::Array(a)) => {
+            for x in a {
+                let t = x
+                    .as_str()
+                    .ok_or("snap_arms: face lists as text, such as \"F3,F4,F5\"")?;
+                s.snap_arms.extend(parse_snap_arms(t)?);
+            }
+        }
+        Some(Value::Null) | None => {}
+        Some(_) => {
+            return Err("snap_arms: a text such as \"F3,F4;F9,F10\" or a list of them".into());
+        }
     }
     Ok(s)
 }
