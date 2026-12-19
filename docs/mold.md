@@ -79,7 +79,7 @@ the findings of this check only; it does not estimate the price of a mold.
 
 ## Rules
 
-The rules, their texts, sources and limits are in `data/mold/rules.json`, the rule table of CamCraftLabs#231 (its pages re-checked from the books there). The rules below carry a `limits` map that the part check reads by name; the other rules of the table are not checked on a part yet. A test reads every limit key from the code, so no limit in the table is unused. The plastics' wall range and strip limit are the `wall` and `strip_undercut` values of the plastic rows of `data/mold/materials.json`.
+The rules, their texts, sources and limits are in `data/mold/rules/`, one file per rule, from the rule table of CamCraftLabs#231 (its pages re-checked from the books there). The rules of the part check (`part_check` in the file) carry a `limits` map that the part check reads by name; the other rules of the table are not checked on a part yet. A test reads every limit key from the code, so no limit in the table is unused. The plastics' wall range and strip limit are the `wall` and `strip_undercut` values of the plastic rows of `data/mold/materials.json`.
 
 One file per rule, in [mold-rules/](mold-rules/) (CamCraftLabs#695).
 
@@ -185,8 +185,7 @@ Six more come from `tools/mold-parts/make_parts_hole_edge.py` (CamCraftLabs#613)
 - `hinge_readings`: the land on a strip turned by six angles, the readings of a hinge that passes, two marks of one web;
 - `cli`, `mcp`: the command, its formats and errors, and the MCP server;
 - `hints`: the gate, weld-line and vent hints on the `hole`, `boss` and `clean` parts, two gates, load and show faces, refused gates and faces, and the command line's hint output;
-- `sources`: the rule table holds the rules with sources, the material table is whole, every limit is used;
-- `cast_junction`: the circle of L, T and X junctions against the one worked out by hand, the junctions under the limit, the fed ones, and the risers and ingates of the gravity mold;
+- `sources`: the rule table holds the rules of the part check with sources, the material table is whole, every limit is used;
 - `solidcraft`: every part has a script and a SolidCraft output or is listed as awaiting it; the scripts use only known SolidCraft commands; the stored output gives the expected findings; the offered `solid.draft` steps, run through SolidCraft on the `draft` part, leave no MOLD-DRAFT finding.
 
 Two lanes are opt-in:

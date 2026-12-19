@@ -37,22 +37,24 @@ fn the_parts_fire_every_rule_of_the_table() {
     );
     fired.extend(floor.report.findings.iter().map(|f| f.rule_id.clone()));
     // The plastic part check (CamCraftLabs#232) and the casting part check (CamCraftLabs#235).
-    // MOLD-HINGE is fired by data/mold/test-parts/hinge_* (tests/hinges.rs), whose SolidCraft
-    // script is not made yet (CamCraftLabs#626), so it has no entry here.
-    // MOLD-GUSSET is fired by data/mold/test-parts/gusset_* (tests/gussets.rs), whose
-    // SolidCraft script is not made yet (CamCraftLabs#624), so it has no entry here.
-    // MOLD-BOSS-GAP is fired by data/mold/test-parts/boss_* (tests/boss_gaps.rs), whose
-    // SolidCraft script is not made yet (CamCraftLabs#625), so it has no entry here.
-    // MOLD-THREAD needs a mark of the user, which the page does not take: tests/thread.rs fires
-    // it (CamCraftLabs#644).
-    let table: BTreeSet<String> = mold::hit::PART_RULES
-        .iter()
-        .chain(mold::cast::PART_RULES.iter())
-        .filter(|r| **r != "MOLD-GUSSET")
-        .filter(|r| **r != "MOLD-BOSS-GAP")
-        .filter(|r| **r != "MOLD-HINGE")
-        .filter(|r| **r != "MOLD-THREAD")
-        .map(|s| s.to_string())
+    // A rule with `seeded_by` has its case in that test file instead: MOLD-HINGE, MOLD-GUSSET and
+    // MOLD-BOSS-GAP, whose SolidCraft scripts are not made yet, and MOLD-THREAD, which needs a mark.
+    let r = mold::rules::rules().expect("rules");
+    let mut seeded = BTreeSet::new();
+    for (id, rule) in r.part_check() {
+        if let Some(file) = &rule.seeded_by {
+            let path = format!("{}/tests/{file}", env!("CARGO_MANIFEST_DIR"));
+            let test = std::fs::read_to_string(&path).expect(&path);
+            assert!(test.contains(id), "{path} does not name {id}");
+            seeded.insert(id.to_string());
+        }
+    }
+    let fired: BTreeSet<String> = fired.union(&seeded).cloned().collect();
+    let table: BTreeSet<String> = r
+        .part_check()
+        .map(|(id, _)| id)
+        .chain(mold::cast::PART_RULES)
+        .map(str::to_string)
         .collect();
     assert_eq!(
         fired, table,

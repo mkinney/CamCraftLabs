@@ -9,6 +9,10 @@ use std::cell::Cell;
 use std::fs;
 use std::path::{Path, PathBuf};
 
+#[path = "template/part_rules.rs"]
+mod part_rules;
+use part_rules::{mold_part_rules, texts};
+
 /// Each plugin: its release folder, its repository and its id.
 const PLUGINS: [(&str, &str, &str); 2] = [
     (
@@ -356,9 +360,15 @@ fn the_moldability_readme_has_what_the_issue_asks() {
         readme.contains(&format!("You need SolidCraft {min} or later")),
         "{min}"
     );
-    // Every rule the injection check fires, and every CAST-* part rule, is explained.
+    // Every rule the injection check fires, and every CAST-* part rule, is explained. A rule that
+    // waits for a release is in a changelog fragment, and its row comes with that release
+    // (CamCraftLabs#695).
+    let waiting = texts("crates/moldability-plugin/changelog.d");
     for rule in mold_part_rules() {
-        assert!(readme.contains(&format!("`{rule}`")), "{rule}");
+        assert!(
+            readme.contains(&format!("`{rule}`")) || waiting.iter().any(|(_, t)| t.contains(&rule)),
+            "{rule}"
+        );
     }
     for name in [
         "github.com/NeoTech/Camcraft",
@@ -373,27 +383,4 @@ fn the_moldability_readme_has_what_the_issue_asks() {
     // Make mold (CamCraftLabs#576) makes the simple mold of `mold make` only.
     assert!(readme.contains("**Make\nmold**"));
     assert!(readme.contains("It does not make a mold with slides"));
-}
-
-/// The rules the part checks can fire, from the mold crate's sources: the MOLD-* rules of
-/// docs/mold.md's table and the CAST-* part rules of `cast::PART_RULES`.
-fn mold_part_rules() -> Vec<String> {
-    let guide = read_root("docs/mold.md");
-    let mut rules: Vec<String> = guide
-        .lines()
-        .filter_map(|l| l.strip_prefix("| `MOLD-"))
-        .filter_map(|l| l.split('`').next())
-        .map(|r| format!("MOLD-{r}"))
-        .collect();
-    let cast = read_root("crates/mold/src/cast.rs");
-    let at = cast.find("pub const PART_RULES").expect("PART_RULES");
-    let end = at + cast[at..].find("];").expect("end");
-    rules.extend(
-        cast[at..end]
-            .split('"')
-            .filter(|s| s.starts_with("CAST-"))
-            .map(String::from),
-    );
-    assert!(rules.len() >= 20, "{rules:?}");
-    rules
 }

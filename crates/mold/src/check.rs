@@ -223,6 +223,18 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
             h.finding.why.text.push_str(&note);
         }
     }
+    hits.extend(crate::checks::run(&crate::checks::Part {
+        rules: &rules,
+        brep,
+        mesh: &mesh,
+        field: &field,
+        nominal,
+        bosses: &found,
+        settings: &s,
+        parting,
+        material: (&mat_id, &mat),
+        hints: &hints,
+    })?);
     // A boss's core hole is MOLD-BOSS's: its web to the boss's outside is not judged here.
     let boss_holes: Vec<usize> = found.iter().flat_map(|b| b.hole_faces.clone()).collect();
     let lim = hole_edge::limits(&rules, nominal)?;
@@ -237,11 +249,6 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         &lim,
         &boss_holes,
     ));
-    let holes: Vec<_> = machinability::cyl::groups(brep)
-        .into_iter()
-        .filter(|g| g.is_hole())
-        .collect();
-    hits.extend(crate::core_pins::check(&rules, brep, &holes, s.pull)?);
     hits.extend(crate::snap::check(&rules, brep, &s.snap_arms, &mat_id)?);
     let gating = crate::warp::Gating {
         set: &s.gates,

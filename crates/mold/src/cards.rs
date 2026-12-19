@@ -13,48 +13,8 @@ use machinability::geom::Mesh;
 use machinability::groups::{self, Group};
 use std::collections::BTreeSet;
 
-macro_rules! sketch_file {
-    ($id:literal) => {
-        (
-            $id,
-            include_str!(concat!("../../../data/mold/pictures/", $id, ".svg")),
-        )
-    };
-}
-
-/// The sketch of each rule of the part check (hit::PART_RULES and cast::PART_RULES).
-pub const SKETCHES: &[(&str, &str)] = &[
-    sketch_file!("CAST-COAT"),
-    sketch_file!("CAST-CORED-HOLE"),
-    sketch_file!("CAST-DRAFT"),
-    sketch_file!("CAST-DRAFT-SAND"),
-    sketch_file!("CAST-DRY"),
-    sketch_file!("CAST-FILLET"),
-    sketch_file!("CAST-JUNCTION"),
-    sketch_file!("CAST-MACHINING"),
-    sketch_file!("CAST-RISER"),
-    sketch_file!("CAST-SHRINK"),
-    sketch_file!("CAST-WALL"),
-    sketch_file!("MOLD-BOSS"),
-    sketch_file!("MOLD-BOSS-GAP"),
-    sketch_file!("MOLD-CORNER"),
-    sketch_file!("MOLD-DRAFT"),
-    sketch_file!("MOLD-DRAFT-TEXTURE"),
-    sketch_file!("MOLD-GUSSET"),
-    sketch_file!("MOLD-HINGE"),
-    sketch_file!("MOLD-HOLE-EDGE"),
-    sketch_file!("MOLD-HOLE-FLOOR"),
-    sketch_file!("MOLD-RIB"),
-    sketch_file!("MOLD-RIB-TIP"),
-    sketch_file!("MOLD-SIDE-ACTION"),
-    sketch_file!("MOLD-STRIP"),
-    sketch_file!("MOLD-THICK"),
-    sketch_file!("MOLD-THREAD"),
-    sketch_file!("MOLD-UNDERCUT"),
-    sketch_file!("MOLD-WALL"),
-    sketch_file!("MOLD-WALL-UNIFORM"),
-    sketch_file!("MOLD-WALL-VAR"),
-];
+/// The sketch of each rule of the part check, collected from the folder by build.rs.
+pub use crate::collected::SKETCHES;
 
 /// The SVG sketch of a rule, if it has one (the rules of the mold itself have none).
 pub fn sketch(rule_id: &str) -> Option<&'static str> {
