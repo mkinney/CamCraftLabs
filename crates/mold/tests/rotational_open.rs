@@ -84,20 +84,49 @@ fn a_bin_open_at_the_top_is_checked_on_its_outside_skin() {
     assert!(!got.contains("MOLD-UNDERCUT"), "{:?}", found(&c));
 }
 
-#[test]
-fn a_shallow_bin_or_tray_is_checked_on_its_outside_skin() {
-    // A tray's inside floor is about as open as its outside bottom, but it is not on the hull.
-    let (bin, outer) = open_bin(8.0, 20.0, 0.0);
+/// A tray's inside floor is about as open as its outside bottom, but it is not on the hull.
+/// Each depth from 25 to 80 mm in 5 mm steps, and 122 mm: one skin gets one side at each. The
+/// whole check runs at `checked` depths, where a face chosen on its own gave a false
+/// MOLD-UNDERCUT (the review of `8c8e77c3`).
+fn tray_depths(dome: f64, checked: &[f64]) {
+    let (bin, outer) = open_bin(8.0, 20.0, dome);
     let want: BTreeSet<usize> = outer.into_iter().collect();
-    for h in [122.0, 80.0, 54.0, 37.0] {
+    for h in (25..=80).step_by(5).map(f64::from).chain([122.0]) {
         let tray = shallow(&bin, h);
-        assert_eq!(outside(&tray), want, "{h} mm deep");
+        assert_eq!(outside(&tray), want, "{h} mm deep, dome {dome}");
+        if !checked.contains(&h) {
+            continue;
+        }
         let c = mold::check("tray", &tray, &settings()).expect("check");
         let got = rules(&c);
         for not in ["MOLD-UNDERCUT", "ROTO-CORNER"] {
-            assert!(!got.contains(not), "{h} mm, {not}: {:?}", found(&c));
+            assert!(
+                !got.contains(not),
+                "{h} mm, dome {dome}, {not}: {:?}",
+                found(&c)
+            );
         }
     }
+}
+
+#[test]
+fn a_shallow_bin_or_tray_with_a_flat_bottom_is_checked_on_its_outside_skin() {
+    tray_depths(0.0, &[25.0, 45.0, 80.0]);
+}
+
+#[test]
+fn a_shallow_bin_or_tray_with_a_sunk_bottom_is_checked_on_its_outside_skin() {
+    tray_depths(-3.0, &[]);
+}
+
+#[test]
+fn a_shallow_bin_or_tray_with_a_low_dome_is_checked_on_its_outside_skin() {
+    tray_depths(5.0, &[]);
+}
+
+#[test]
+fn a_shallow_bin_or_tray_with_a_high_dome_is_checked_on_its_outside_skin() {
+    tray_depths(10.0, &[]);
 }
 
 #[test]

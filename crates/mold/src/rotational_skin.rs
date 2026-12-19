@@ -104,10 +104,77 @@ fn joined_skin(brep: &Brep) -> BTreeSet<usize> {
         .collect()
 }
 
-/// The faces of `skin` that score much lower than the face across their wall, when that face is
-/// in `skin` too. The face across is the one that most of the face's wall measures (sample rays
-/// that meet a face looking back, with a ball as for a wall) reach.
+/// The powder side of `skin`. The seeds are the faces that score `MARGIN` lower than the face
+/// across their wall. From them the side spreads to each neighbour (by an edge or a shared mesh
+/// point) that scores lower than the face across its own wall, when neither that face nor the
+/// neighbour is the face across an inside face. So one skin gets one side up to the rim, and a
+/// small face (a corner round) that scores only a little lower than its outside joins the
+/// inside with its neighbours instead of being left on the outside.
 fn lower_side(brep: &Brep, mesh: &Mesh, field: &Field, skin: &BTreeSet<usize>) -> BTreeSet<usize> {
+    let (across, scores) = across_and_scores(brep, mesh, field, skin);
+    let score = |f: &usize| scores.get(f).copied().unwrap_or(f64::MAX);
+    let mut inside: BTreeSet<usize> = across
+        .iter()
+        .filter(|(f, g)| score(f) + MARGIN <= score(g))
+        .map(|(f, _)| *f)
+        .collect();
+    let near = neighbours(brep);
+    let mut todo: Vec<usize> = inside.iter().copied().collect();
+    while let Some(f) = todo.pop() {
+        for h in near.get(&f).into_iter().flatten() {
+            let Some(g) = across.get(h) else {
+                continue;
+            };
+            let outer_of_inside = inside.iter().any(|i| across.get(i) == Some(h));
+            if inside.contains(h) || inside.contains(g) || outer_of_inside || score(h) >= score(g) {
+                continue;
+            }
+            inside.insert(*h);
+            todo.push(*h);
+        }
+    }
+    inside
+}
+
+/// The faces of each face: joined by an edge, or sharing a mesh point.
+fn neighbours(brep: &Brep) -> BTreeMap<usize, BTreeSet<usize>> {
+    let id = |i: usize| brep.faces.get(i).map(|f| f.id);
+    let mut near: BTreeMap<usize, BTreeSet<usize>> = BTreeMap::new();
+    let mut pair = |a: usize, b: usize| {
+        if a != b {
+            near.entry(a).or_default().insert(b);
+            near.entry(b).or_default().insert(a);
+        }
+    };
+    for e in &brep.edges {
+        if let [a, b] = e.faces.as_slice()
+            && let (Some(a), Some(b)) = (id(*a), id(*b))
+        {
+            pair(a, b);
+        }
+    }
+    let key = |v: &V| v.map(|x| (x / SAME_POINT).round() as i64);
+    let mut at: BTreeMap<[i64; 3], BTreeSet<usize>> = BTreeMap::new();
+    for f in &brep.faces {
+        for v in &f.vertices {
+            at.entry(key(v)).or_default().insert(f.id);
+        }
+    }
+    for fs in at.values() {
+        for a in fs {
+            for b in fs {
+                pair(*a, *b);
+            }
+        }
+    }
+    near
+}
+
+/// For each face of `skin` whose face across its wall is in `skin` too: that face, and the
+/// scores of both. The face across is the one that most of the face's wall measures (sample rays
+/// that meet a face looking back, with a ball as for a wall) reach.
+type Across = (BTreeMap<usize, usize>, BTreeMap<usize, f64>);
+fn across_and_scores(brep: &Brep, mesh: &Mesh, field: &Field, skin: &BTreeSet<usize>) -> Across {
     let mut across: BTreeMap<usize, BTreeMap<usize, usize>> = BTreeMap::new();
     let mut points: BTreeMap<usize, Vec<(V, V)>> = BTreeMap::new();
     for (i, sm) in field.samples.iter().enumerate() {
@@ -136,16 +203,18 @@ fn lower_side(brep: &Brep, mesh: &Mesh, field: &Field, skin: &BTreeSet<usize>) -
             openness(mesh, &pts) + 1.0 - hollow(&corners, &pts)
         })
     };
-    let mut lower = BTreeSet::new();
+    let mut pairs = BTreeMap::new();
     for (f, to) in &across {
         let Some((g, _)) = to.iter().max_by_key(|(g, k)| (**k, std::cmp::Reverse(**g))) else {
             continue;
         };
-        if skin.contains(f) && skin.contains(g) && score(*f) + MARGIN <= score(*g) {
-            lower.insert(*f);
+        if skin.contains(f) && skin.contains(g) {
+            score(*f);
+            score(*g);
+            pairs.insert(*f, *g);
         }
     }
-    lower
+    (pairs, scores)
 }
 
 /// Up to `POINTS` of the samples, spread over them.
