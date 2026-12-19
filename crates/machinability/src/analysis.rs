@@ -9,8 +9,8 @@ use crate::rules::{Hit, Rules, rules};
 use crate::settings::{Settings, label, setups_text};
 use crate::{
     angles, cbore, chamfers, checks, coolant, corners, edges, finish, freeform, harden, hold,
-    hole_edge, hole_small, holes, material, plan, sheet, sheet_bend, small, specs, stock, summary,
-    tapped, threads, tubes, walls, workhold,
+    hole_cross, hole_edge, hole_small, holes, material, plan, sheet, sheet_bend, small, specs,
+    stock, summary, tapped, threads, tubes, walls, workhold,
 };
 use findings::{Report, Severity};
 use serde::Serialize;
@@ -107,11 +107,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     let s = &material::apply(&s, &mat);
     let (lo, hi) = brep.bbox();
     let size = [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]];
-    let middle = [
-        (lo[0] + hi[0]) / 2.0,
-        (lo[1] + hi[1]) / 2.0,
-        (lo[2] + hi[2]) / 2.0,
-    ];
+    let middle = [0, 1, 2].map(|i| (lo[i] + hi[i]) / 2.0);
     let acc: Access = access::compute(&mesh, s);
     let set = acc.setups(brep, s);
     let mut hits: Vec<Hit> = Vec::new();
@@ -161,6 +157,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         material: (&mat_id, &mat),
     })?);
     hits.extend(holes::check(&rules, brep, &mesh, s)?);
+    hits.extend(hole_cross::check(&rules, brep, &mesh));
     hits.extend(hole_small::check(&rules, brep, s, &mat));
     let size_hits = stock::check(&rules, brep, s);
     let travel_failed = size_hits.iter().any(|h| h.finding.rule_id == "MACH-TRAVEL");
@@ -170,10 +167,10 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     let cham = chamfers::check(&rules, brep, &acc, &set, s);
     hits.extend(cham.hits);
     // A chamfer is MACH-EDGE-CHAMFER's (a stock chamfer tool, or a tilt or 3D passes at an odd
-    // angle), not also MACH-ODD-ANGLE's (a tilted face).
-    // A sloped flat face stays MACH-ODD-ANGLE's (tilt it, or finish it in 3D); its finding gets
-    // the 3D estimate of MACH-FREEFORM-FINISH, which does not report it again (CamCraftLabs#335).
-    // A wall drafted at a stock taper angle is MACH-DRAFT's: a tapered end mill, no 3D estimate.
+    // angle), not also MACH-ODD-ANGLE's (a tilted face). A sloped flat face stays MACH-ODD-ANGLE's
+    // (tilt it, or finish it in 3D); its finding gets the 3D estimate of MACH-FREEFORM-FINISH,
+    // which does not report it again (CamCraftLabs#335). A wall drafted at a stock taper angle is
+    // MACH-DRAFT's: a tapered end mill, no 3D estimate.
     for mut h in angles::check(&rules, brep, s)
         .into_iter()
         .filter(|h| !chamfers::only_chamfers(&h.faces, &cham.faces))
@@ -184,14 +181,8 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         }
         hits.push(h);
     }
-    hits.extend(freeform::check(
-        &rules,
-        brep,
-        &acc,
-        &set,
-        s,
-        (&mat_id, &mat),
-    )?);
+    let freeform_hits = freeform::check(&rules, brep, &acc, &set, s, (&mat_id, &mat))?;
+    hits.extend(freeform_hits);
     hits.extend(workhold::thin(&rules, brep, s));
     hits.extend(workhold::clamp(&rules, brep, s));
     for t in &s.threads {

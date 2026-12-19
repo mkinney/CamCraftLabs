@@ -52,6 +52,7 @@ SEEDED = {
 # and the guide had it. A rule that leaves that list on main is checked and gets no field.
 PAGES_OPEN = {
     "MACH-HOLE-BORE": "The pages are those CamCraftLabs#638 gives; its author could not open the book.",
+    "MACH-HOLE-CROSS": "The pages are those CamCraftLabs#636 gives; its author had no copy of the book to read them again.",
     "MACH-HOLE-EDGE": "Nobody has read its pages yet (CamCraftLabs#612, review of CamCraftLabs#629).",
     "MACH-HOLE-SMALL": "Its writer had no copy of the book to read (CamCraftLabs#637).",
     "MACH-SHEET-BEND": "The pages are those CamCraftLabs#642 gives; its author had no copy of the book to read them again.",

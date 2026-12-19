@@ -30,8 +30,8 @@ pub struct Rule {
     pub source: String,
     pub source_checked: bool,
     /// The page of each source in `source`, in the same order: the printed page of a book, or
-    /// `PDF p. N` for a copy without printed page numbers, or for a web page its section and the
-    /// date it was read.
+    /// `PDF p. N` for a copy without printed page numbers, `section ...` for a copy with no fixed
+    /// pages, or for a web page its section and the date it was read.
     #[serde(default)]
     pub pages: Vec<String>,
     /// Open questions (ids of `open_questions`) that leave a part of this rule without a source.
@@ -160,7 +160,8 @@ impl Rule {
             .zip(&self.pages)
             .map(|(src, page)| {
                 let page = page.trim();
-                if is_web(src) || page.starts_with("PDF") {
+                // A copy with no fixed pages (a Word file) is cited by its section.
+                if is_web(src) || page.starts_with("PDF") || page.starts_with("section ") {
                     format!("{src}, {page}")
                 } else if page.contains(',') || (page.contains('-') && !chapter_page(page)) {
                     format!("{src}, pp. {page}")

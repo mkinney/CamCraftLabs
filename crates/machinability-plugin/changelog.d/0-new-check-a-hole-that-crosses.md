@@ -1,0 +1,1 @@
+- New check: a hole that crosses another hole, breaks into a pocket or a step at its side, or starts or ends on a curved face (MACH-HOLE-CROSS, costly). The finding says whether the point of the drill stays in solid material and, for two holes, which one to drill first when the order matters.

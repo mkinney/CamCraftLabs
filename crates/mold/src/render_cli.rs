@@ -18,11 +18,11 @@ pub const USAGE: &str =
       the findings marked on the part, the pieces of the mold that mold make plans for the
       machine (with --machine), and the findings. The page has no script and makes no
       outside request. Check options: --pull, --parting, --material, --texture, --side-action, --snap,
-      --thread, --flow-leader;
+      --thread, --flow-leader, --shutoff;
       --process with a gravity casting process and its metal as --material (no --machine).";
 
 /// Reads one option of the part check (`--pull`, `--parting`, `--material`, `--texture`,
-/// `--side-action`, `--snap`, `--thread`, `--flow-leader`, the hint options `--gate`, `--cosmetic`, `--load`, and the hole-edge
+/// `--side-action`, `--snap`, `--thread`, `--flow-leader`, `--shutoff`, the hint options `--gate`, `--cosmetic`, `--load`, and the hole-edge
 /// options `--threaded` and `--glass-filled`, a flag with no value) into `s`, its value from `it`.
 /// False when `a` is not such an option.
 pub fn check_option(
@@ -68,6 +68,7 @@ pub fn check_option(
         "--gate" => s.gates.push(parse_point(&val("--gate")?)?),
         "--cosmetic" => s.cosmetic_faces = parse_faces(&val("--cosmetic")?)?,
         "--load" => s.load_faces = parse_faces(&val("--load")?)?,
+        "--shutoff" => s.shutoff_faces = parse_faces(&val("--shutoff")?)?,
         "--threaded" => s.threaded_faces = parse_faces(&val("--threaded")?)?,
         "--glass-filled" => s.glass_filled = true,
         "--snap" => {
