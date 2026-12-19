@@ -61,8 +61,7 @@ impl State {
         if self.lead == Lead::None {
             return None;
         }
-        let own = fx.dwell || fx.skip || fx.machine || fx.unread.is_some();
-        if own || fx.axis_user.is_some() {
+        if words_owned(fx) {
             if has_geometry(b) || fx.axis_user.is_some() {
                 self.lead = Lead::Unsure;
             }
@@ -155,9 +154,10 @@ pub(crate) fn check(cx: &mut Ctx<'_>, b: &Block, fx: &Effects, before: &Before) 
         cx.report.skip(b.line, why);
     }
     let arc = cx.state.motion.get().is_some_and(is_arc);
-    let arc_move = stays_on && has_geometry(b) && arc;
-    // A code that the walk does not follow (Haas G12, G150) may use the D and the arc words itself.
-    again_ruled |= arc_move && fx.unread.is_none() && change_in_arc(cx, b, before);
+    // A block whose axis words belong to another operation (G10, G28, G4, G31, G53, or a code
+    // the walk does not follow such as Haas G12) does not move along the arc.
+    let arc_move = stays_on && has_geometry(b) && arc && !words_owned(fx);
+    again_ruled |= arc_move && change_in_arc(cx, b, before);
     let again = b.has_code(g(410)) || b.has_code(g(420));
     if arc_move && again && !again_ruled {
         let why =
@@ -167,6 +167,11 @@ pub(crate) fn check(cx: &mut Ctx<'_>, b: &Block, fx: &Effects, before: &Before) 
     if let Some(lead) = cx.state.take_lead(b, fx) {
         arc_lead(cx, b.line, lead);
     }
+}
+
+/// True when the axis words of the block belong to an operation other than the modal motion.
+fn words_owned(fx: &Effects) -> bool {
+    fx.dwell || fx.skip || fx.machine || fx.unread.is_some() || fx.axis_user.is_some()
 }
 
 fn is_plane(c: Code) -> bool {
