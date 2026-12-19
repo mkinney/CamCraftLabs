@@ -1,0 +1,35 @@
+# CamCraft interface: de (draft). Patch prepared in CamCraftLabs (#662 piece 5), not yet a CamCraft file.
+# Format: assets/i18n/README.md of CamCraft. Keys: the English keys of assets/i18n/zh-CN.toml at 743f1c3ed3.
+# Only strings that hold a glossary term (data/glossary); every other key falls back to English.
+# Sections are by confidence. Lines under "needs a native check" are proposals for the review sheet.
+
+# ---- ready: one glossary term, settled by books (high: a dictionary or two sources agree) (29) ----
+"Stock" = "Rohteil"
+"Turning" = "Drehen"
+"Wire EDM" = "Drahterosion"
+"Undercut" = "Hinterschneidung"
+"Milling" = "Fräsen"
+"operation" = "Arbeitsgang"
+"tool" = "Werkzeug"
+"fixture" = "Spannvorrichtung"
+"end mill" = "Schaftfräser"
+"drill" = "Bohrer"
+"tap" = "Gewindebohrer"
+"boring bar" = "Bohrstange"
+"chamfer mill" = "Winkelfräser"
+"Material" = "Werkstoff"
+"Tool" = "Werkzeug"
+"Work offset" = "Werkstücknullpunkt"
+"Stepdown" = "Schnitttiefe"
+"Stock to leave" = "Aufmaß"
+"Cycle" = "Bearbeitungszyklus"
+"Feed" = "Vorschub"
+"Tolerance" = "Toleranz"
+"Climb milling" = "Gleichlauffräsen"
+"Spindle" = "Hauptspindel"
+"Operation" = "Arbeitsgang"
+"Corner radius" = "Eckenradius"
+"Flute length" = "Span-Nutlänge"
+"Surface speed" = "Schnittgeschwindigkeit"
+"Bull nose" = "Torusfräser"
+"Chamfer mill" = "Winkelfräser"
