@@ -1,0 +1,24 @@
+{
+  "severity": "note",
+  "title": "No cold-slug well",
+  "why": "The cold front of the melt must be caught before it reaches the gate.",
+  "numbers": "A well at the end of each runner and each branch, about one runner diameter long, an ejector under it where possible.",
+  "processes": [
+    "injection",
+    "epoxy-tooling"
+  ],
+  "source": "Jones, The Mould Design Guide (Smithers Rapra, 2008), runner and gate design, cold slug wells",
+  "source_checked": true,
+  "pages": [
+    "349"
+  ],
+  "limits": {
+    "length_runner_diameters": 1.0
+  },
+  "suggestions": [
+    {
+      "fix": "Extend each runner end by one runner diameter as a well.",
+      "trade_off": "A little more scrap."
+    }
+  ]
+}

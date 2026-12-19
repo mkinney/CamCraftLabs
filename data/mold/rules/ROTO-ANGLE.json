@@ -1,0 +1,23 @@
+{
+  "severity": "costly",
+  "limits": {
+    "included_min_deg": 90.0
+  },
+  "title": "Corner angle too narrow to fill",
+  "why": "A narrow V of the mold does not fill with powder. The handbook names 45 and 75 degree corners as ones that rarely fill; the check flags outside corners of the part under 90 degrees, our own reading of those two examples.",
+  "numbers": "Corners of 45 and 75 degrees rarely fill. Limit used: an outside corner of at least 90 degrees (our own choice from the two examples).",
+  "processes": [
+    "rotational"
+  ],
+  "source": "AMCP 706-312, Engineering Design Handbook: Rotational Molding of Plastic Powders (US Army Materiel Command, 1975), corner angles",
+  "source_checked": true,
+  "pages": [
+    "2-7"
+  ],
+  "suggestions": [
+    {
+      "fix": "Open the corner to 90 degrees or more, and round it.",
+      "trade_off": "The outline changes near the corner."
+    }
+  ]
+}

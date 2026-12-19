@@ -1,3 +1,8 @@
+---
+issue: 44
+summary: "the README findings row names CamCraftLabs#34 as closed; the generated-rule completeness (140 rules: all have a `why`, 120 lack an `impact`, 122 lack suggestions) stays open with no issue tracking it yet, and where that work goes is the owner's or the maintainer's call; the remaining #44 Done-means item (the test-server run) stays with the owner in #167"
+---
+
 # CamCraftLabs#44 - the README findings row names the closed #34; where the rule-completeness work goes stays with the owner
 
 **Decided.**

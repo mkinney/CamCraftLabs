@@ -1,3 +1,8 @@
+---
+issue: 627
+summary: "Blind-hole floors sampled along the pull: costly below 0.2 diameter, note below nominal wall, MOLD-WALL below the resin minimum; DSM Design Guide p. 18; first material exit and hole/floor/opposite face marks"
+---
+
 ## CamCraftLabs#627 - Blind-hole floors
 
 **Decided.** Round holes along either sign of the pull get a sampled axial floor

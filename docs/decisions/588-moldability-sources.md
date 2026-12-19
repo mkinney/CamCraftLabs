@@ -1,3 +1,8 @@
+---
+issue: 588
+summary: "The draft, wall, rib, boss and corner numbers of Moldability against their book pages, with the sources that differ; no limit changes; 12.5 % for crystalline resins (Bayer p. 21), the boss gap from the boss outside and the gusset limits are now sourced; six points listed for review"
+---
+
 ## CamCraftLabs#588 - Moldability: the sources of the draft, wall, rib, boss and corner numbers
 
 **Decided.** Each number below was compared with the page it cites, and with other books where they cover it. No limit changes here. Three statements in the rule table were wrong and are corrected; the numbers that other sources dispute are listed at the end as proposals for review.

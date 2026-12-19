@@ -1,3 +1,8 @@
+---
+issue: 591
+summary: "Cutting data check: CamCraft's `suggest_cutting_data` (main `2b481f24ad`) against *Machinery's Handbook* 31st ed. Tables 10-13, 15b-15c (6061, 1018, 304, 4140, O1; 27th ed. checked) and ASM Vol. 16 Tables 1 and 19 (brass 360), read at MH's reference cutter (25.4 mm, 3 flutes, 5.1 mm full slot; side milling ae/D 0.2) with MH's feed-speed method, our own interpolation; the *Machining Data Handbook* Vol. 1 is not in the library; 4140 and O1 have no CamCraft row (shown as `mild_steel`); ASM Table 19's per-rev feed unit and prehard 4140's hardness left unchecked; CamCraft changes only as a draft issue, not filed"
+---
+
 ## CamCraftLabs#591 - Cutting data: compare CamCraft's suggestions with handbook values
 
 **Decided.** The comparison in [docs/research/591-cutting-data-check.md](../research/591-cutting-data-check.md)

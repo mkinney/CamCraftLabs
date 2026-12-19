@@ -1,3 +1,8 @@
+---
+issue: 61
+summary: "Model ranking by swarm role published: matrix, CSV, method with a rerun path, review key and cleaned scripts; role case files and raw answers not published; information, not a trust rule"
+---
+
 ## CamCraftLabs#61 - Model ranking by swarm role (2026-12) published
 
 **Decided.** The model-by-role bench of 2026-12-06 is published under `docs/models/2026-12-06/`: `README.md` (the

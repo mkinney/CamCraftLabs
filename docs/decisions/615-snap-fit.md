@@ -1,3 +1,8 @@
+---
+issue: 615
+summary: "MOLD-SNAP and MOLD-SNAP-ROOT for picked straight snap-fit arms: strain against the plastic's limit (Ticona p. 67, Bayer p. 86); the arm's thickness against the wall measured beside it (costly over 2/3, a note from 1/2, or when MOLD-RIB already reports it) and a note for a root radius under 0.38 mm (Bayer p. 87 from the issue, page not yet checked); a tapered arm is refused"
+---
+
 ## CamCraftLabs#615 - MOLD-SNAP: the bending strain of a picked snap-fit arm
 
 **Decided.** A mold check takes picked snap-fit arms as a new input, the same in every consumer:

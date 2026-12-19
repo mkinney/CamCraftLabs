@@ -1,3 +1,8 @@
+---
+issue: 648
+summary: "Resin and surface limits for rib/boss walls; cited paired material values and 0.6 fallback"
+---
+
 # #648: resin and finish determine rib and boss wall limits
 
 ## Decision

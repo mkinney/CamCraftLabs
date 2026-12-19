@@ -1,3 +1,8 @@
+---
+issue: 2
+summary: "ncfacts merge CLI: claims unioned by key, disagreements flagged and kept, coverage per control"
+---
+
 ## CamCraftLabs#2 - ncfacts merge CLI
 
 **Decided.** `ncfacts merge <A> <B>` (a binary of the `ncfacts` crate, library function `ncfacts::merge`) unions two fact sets. A claim is "the same" in both sets when key, object, source and page are equal; the A line is kept. Every other claim of both sets is kept. A key held by both sets with different object sets is a disagreement and is listed (objects only in A, only in B, in both); it is not resolved. Coverage is claims, distinct subjects and distinct predicates per control, with a THIN mark under a threshold (default 10, `--thin N`). `--out DIR` writes the merged set in the sorted loader form, so it loads again.

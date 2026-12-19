@@ -1,3 +1,8 @@
+---
+issue: 643
+summary: "MOLD-RIB-TIP: a rib's thin edge under the material's least wall is costly (our own floor: no source gives a tip), a height over 3 x the base thickness a note (LANXESS p. 23); MOLD-RIB keeps 5 x the wall (Malloy) and the disagreement is `OPEN-RIB-HEIGHT`, for the owner"
+---
+
 ## CamCraftLabs#643 - Rib tip after draft, and rib height against its base
 
 **Decided.** A new part rule, `MOLD-RIB-TIP`, for injection. The thin edge of a drafted rib below the

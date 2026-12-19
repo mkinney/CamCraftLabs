@@ -1,0 +1,28 @@
+{
+  "severity": "will_fail",
+  "title": "Sprue that does not fit the nozzle or will not pull",
+  "why": "A sprue must seal on the nozzle and pull out of its bushing; an undersized seat leaks and forms an undercut.",
+  "numbers": "Entry at least the nozzle orifice + 1.5 mm (Menges) or + 0.031 in (Campo); seat radius 1 mm larger than the nozzle radius; foot about 1 mm larger than the thickest wall; taper 1-4 deg (US bushings 1/2 in per foot, about 2.4 deg). Machine seat sizes in machines.json.",
+  "processes": [
+    "injection",
+    "epoxy-tooling"
+  ],
+  "source": "Menges, Michaeli and Mohren, How to Make Injection Molds (3rd ed., Hanser, 2001), the sprue and the sprue gate; Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006), sprue bushing and nozzle contact",
+  "source_checked": true,
+  "pages": [
+    "146, 149, 205",
+    "640"
+  ],
+  "limits": {
+    "entry_over_orifice_mm": 1.5,
+    "seat_over_nozzle_mm": 1.0,
+    "taper_included_deg": 2.4,
+    "foot_over_wall_mm": 1.0
+  },
+  "suggestions": [
+    {
+      "fix": "Cut the seat to the machine's nozzle radius + 1 mm and open the sprue 1-4 deg toward the part.",
+      "trade_off": "A longer sprue to trim."
+    }
+  ]
+}

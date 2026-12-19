@@ -1,0 +1,22 @@
+{
+  "severity": "note",
+  "title": "Hole diameter is not a common drill size",
+  "why": "A drill of this exact diameter is not a common stock size, so the hole is made with an end mill moving in a circle or is bored. That is slower and the finish is different.",
+  "source": "Machinery's Handbook (29th ed., Industrial Press, 2012): ANSI straight shank twist drill sizes; Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.5 machined round holes: standard drill sizes, boring dearer than drilling; AmesWeb, Straight Shank Jobbers Twist Drills, https://amesweb.info/Tooling/StraightShankJobbersTwistDrills.aspx",
+  "source_checked": true,
+  "pages": [
+    "868-875",
+    "4.49, 4.53",
+    "size series of ANSI B94.11M, read 2026-12-10"
+  ],
+  "suggestions": [
+    {
+      "fix": "Change the diameter to the nearest common drill size.",
+      "trade_off": "Check the mating part."
+    },
+    {
+      "fix": "Keep the diameter and make the hole by circular milling or boring.",
+      "trade_off": "More cycle time."
+    }
+  ]
+}

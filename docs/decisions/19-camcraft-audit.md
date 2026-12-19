@@ -1,3 +1,8 @@
+---
+issue: 19
+summary: "camcraft-audit MCP server: CamCraft passes arguments only (spike), hand-written stdio MCP, `audit_nc` on nc-lint, five `audit_project` rules from the project's own data, file access limits"
+---
+
 ## CamCraftLabs#19 - Spike: what CamCraft passes to an external tool
 
 **Decided.** The inputs of each tool are values, not context. CamCraft's external client (NeoTech/Camcraft#3812, merged in PR 5164) sends `initialize` with empty `capabilities`, then `tools/call` with the tool name and the `arguments` object that the model chose. It sends no project, no path, no roots. So `audit_nc` takes `program` (text) or `path`, and `audit_project` takes `path` of a saved `.camproj`; an agent gets the path from CamCraft's `save_project` and the path of the file that `post` writes.

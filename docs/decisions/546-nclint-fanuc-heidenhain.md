@@ -1,3 +1,8 @@
+---
+issue: 546
+summary: "nc-lint rule sets for seven controls of the CamCraftLabs#539 export (FANUC 21i-MA 18 rules, FANUC 16i/18i-TA 20, Heidenhain TNC 320 ISO 17, TNC7 basic ISO 15, Weihong NcStudio 11, WinNC Sinumerik Operate turn 4, Flow FlowCUT 1; 86 rules); Heidenhain TNC 310 and TNC 406 and the Mazak Integrex Matrix are skipped (Klartext only; machine parameter tables); no Heidenhain set asks for M2 or M30, because a called program must not have them"
+---
+
 ## CamCraftLabs#546 - nc-lint rule sets: FANUC, Heidenhain and other controls of the CamCraftLabs#539 export
 
 **Decided.** Seven of the ten controls get a generated rule set, 86 rules in all. Each rule names its verified `ncfacts` claims in `rules/generated/spec/<control>.toml`; the set is in `nc-lint` and the fold-in crate.

@@ -1,3 +1,8 @@
+---
+issue: 58
+summary: "graphify import: the role read from the graph edges (`checks` when the node points at a same-code peer, `unknown` otherwise); kb documents link to code with the same matcher, relative paths only"
+---
+
 ## CamCraftLabs#58 - graphify import: the emits/checks role from edges, and kb links
 
 Refs CamCraftLabs#58 (step 3) and its follow-up CamCraftLabs#100 (items 3 and 4).

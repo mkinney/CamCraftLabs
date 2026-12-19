@@ -1,3 +1,8 @@
+---
+issue: 590
+summary: "wire EDM limits: the Sodick and Charmilles rule files state no numeric limit, so no rule changes; all 131 `limit` facts behind them agree with their cited pages; the ROBOFIL 45 deg taper and 9999.999 mm axis ranges are what the control accepts, not what a machine can do; the machines' own taper and travel limits are listed with manual and page, book guidance apart, and what has no source is named"
+---
+
 ## CamCraftLabs#590 - wire EDM taper and travel limits checked against manuals and books
 
 **Decided.** No rule and no fact changes. The two rule files state no numeric limit: the 6 rules of `sodick-edm` and the 9 of `charmilles-wedm` ask for a word, a block of its own, a state or a program end. The numbers are in the facts behind them (`data/ncfacts/sodick-edm.jsonl`, 28 `limit` claims; `charmilles-wedm.jsonl`, 103). All 131 were compared with the page that they cite, and all agree.

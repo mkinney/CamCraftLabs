@@ -1,0 +1,6 @@
+{
+  "section10": 5,
+  "needs": "owner",
+  "source_checked": false,
+  "question": "Which machine of machines.json is the default. The issue names the Morgan G-100T first; machines.json leaves the default empty until the owner decides."
+}

@@ -1,3 +1,8 @@
+---
+issue: 664
+summary: "CamCraft catalogue patches from the glossary in `data/camcraft-i18n/<tag>/`, in CamCraft's `assets/i18n/<tag>.toml` format, keys from CamCraft's zh-CN catalogue: `ready` only for a whole-string term settled by a native review or high book rows, used in its sense (zh-CN catalogue as sense filter, key-level review list); single lower-source terms, multi-use keys and our own sentences around settled terms `needs-check`; everything else left in English with the reason; zh-CN checked, not changed; fold-in plan with a draft CamCraft issue"
+---
+
 <!-- provenance: decision record for CamCraftLabs#664 (piece 5 of CamCraftLabs#662); our own text. -->
 ## CamCraftLabs#664 - CamCraft catalogue patches from the glossary
 

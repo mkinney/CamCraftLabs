@@ -1,0 +1,22 @@
+{
+  "severity": "costly",
+  "title": "Hole starts on a slanted face",
+  "why": "A drill that meets a face at a slant is pushed sideways, so it walks and can break. The start of the hole is also not round.",
+  "source": "Machinery's Handbook (29th ed., Industrial Press, 2012): microdrilling, starting a slender drill on an irregular surface; Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.5 machined round holes: drill entry and exit surfaces square to the drill; Sandvik Coromant, Irregular surface drilling, https://sandvik.coromant.com/en-gb/knowledge/drilling/irregular-surface-drilling",
+  "source_checked": true,
+  "pages": [
+    "1125",
+    "4.49",
+    "entry angles for solid carbide, exchangeable-tip and indexable drills, read 2026-12-10"
+  ],
+  "suggestions": [
+    {
+      "fix": "Add a flat spot (a boss or a counterbore) square to the hole axis.",
+      "trade_off": "A small change of the shape."
+    },
+    {
+      "fix": "Mill a flat spot first and then drill.",
+      "trade_off": "An extra operation."
+    }
+  ]
+}

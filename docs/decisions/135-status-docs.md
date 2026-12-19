@@ -1,3 +1,8 @@
+---
+issue: 135
+summary: "the status documents name the completed follow-ups (#135 and #184) and the one remaining human step (the terminal look), not #31; the real-run README says the set holds its first card; a site test pins the status text"
+---
+
 ## CamCraftLabs#135 - the status documents name the follow-up
 
 **Decided.** The review-card and review-tui status text names CamCraftLabs#135 and its recorded follow-up CamCraftLabs#184, not CamCraftLabs#31, for the work this issue picked up: CamCraft's own render pairs in the card and inline in the `v` view, cl-check in the card, the digest queue, and the real-run card set. The real-run README says the set holds its first card. The one remaining step is the human look in kitty, WezTerm and iTerm2; a site test pins that status text.

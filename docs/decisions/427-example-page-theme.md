@@ -1,3 +1,8 @@
+---
+issue: 427
+summary: "The example report pages follow the top bar's theme choice: the render --page style keys its dark sets on the data-theme the bar sets, as well as on the system setting; the Discord link waits for the owner's invite"
+---
+
 ## CamCraftLabs#427 - the example report pages follow the top bar's theme choice
 
 **Decided.** The machinability example report pages (`machinability render <part> --page`,

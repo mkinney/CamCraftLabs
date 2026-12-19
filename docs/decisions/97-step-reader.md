@@ -1,3 +1,8 @@
+---
+issue: 97
+summary: "machinability in the browser: `monstertruck-io` reads the STEP file, our own mesher (with `spade`) meshes each face; same findings as the CLI on the eight test parts; exact for planes and cylinders, other surfaces numeric; no wasm-bindgen of our own (throwing import stubs); `truck` and `ruststep` dropped"
+---
+
 ## CamCraftLabs#97 - machinability in the browser: the Rust STEP reader
 
 **Decided.**

@@ -1,3 +1,8 @@
+---
+issue: 186
+summary: "formula extraction, verify and audit: a second backend checks each draft record against its page (yes, fixed, drop; another model unless `--allow-same-model`; a fix passes the draft checks again); the `draft` block becomes a `checked` block; `audit` fails copied words, a missing page, a closed source without the citation-only note, private paths, clean-room words, a record still a draft or not in our notation; what passes is in the form `candidates.rs` accepts, which also checks the `checked` block"
+---
+
 ## CamCraftLabs#186 - formula extraction: verify, audit and the hand-off to data/formulas
 
 **Decided.** `tools/formulas-extract` gets two more commands, beside `extract` (CamCraftLabs#185):

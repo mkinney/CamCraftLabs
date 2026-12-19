@@ -1,3 +1,8 @@
+---
+issue: 99
+summary: "770MX machine file takes the operator-manual values: travel 14 / 7.5 / 13.25 in and 10,000 rpm from both manuals, the stricter of the MF and ML values where they differ (250 rpm minimum, feed X/Y 300 and Z 250 in/min), optional per-axis feed limits and a `[sources]` table in the machine file format"
+---
+
 ## CamCraftLabs#99 - 770MX machine file takes the operator-manual values
 
 **Decided.** `machines/tormach-770mx.toml` takes the values of the two 770MX operator

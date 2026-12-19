@@ -1,3 +1,8 @@
+---
+issue: 396
+summary: "machinability plugin machining intent in the panel and on the page: the stored intent is #395's (`set-intent`, every field optional); every rating and fix says in the rows under the score, above the requirement, \"Rated with the design's intent: …\" or \"No intent in the design: rated with the plugin settings\"; **Edit intent** (`intent-edit`, panel top row and ribbon **Intent**) opens the `set-intent` dialog filled with the design's intent, else the user's saved settings, else (intent does not read) `remove all`; the web page puts the fields a dropped `.sc`'s intent sets into its settings and still checks STEP only"
+---
+
 ## CamCraftLabs#396 - machinability plugin: the machining intent kept in the design
 
 **Decided.**

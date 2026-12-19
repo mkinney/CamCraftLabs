@@ -1,3 +1,8 @@
+---
+issue: 34
+summary: "cl-check emits the shared form: 5 `CLCHECK-*` rules, `--format`, seeded case per rule, README example kept equal by a test"
+---
+
 ## CamCraftLabs#34 - cl-check emits the shared finding form
 
 **Decided.** cl-check converts each of its five finding kinds to `findings::Finding` (`crates/cl-check/src/advice.rs`). Rule ids: `CLCHECK-GOUGE`, `CLCHECK-RAPID-GOUGE`, `CLCHECK-STOCK-TO-LEAVE`, `CLCHECK-SIM-GOUGE`, `CLCHECK-LEFTOVER`. Severity: a rapid through the part is `unsafe` (a crash); a gouge and a simulated gouge are `will fail` (scrapped part); stock-to-leave not kept and leftover are `costly`. The measured value is the depth of the finding; the limit is the tolerance that decided it (for a gouge, the larger of the gouge tolerance and the operation's own path tolerance). Each rule has two fixes with a trade-off; the second is marked not sure, because the tool cannot see the job. The source is `docs/clcheck-report.md`, the pilot report, since the checks come from our own design and not from a manual or an ncfact.

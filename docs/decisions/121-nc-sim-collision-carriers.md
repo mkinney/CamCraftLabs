@@ -1,3 +1,8 @@
+---
+issue: 121
+summary: "nc-sim collision carriers: each solid says what it moves with (`table`, the default and the old behaviour; `spindle`; `spindle_xy`), so the head, column and enclosure of a bed mill whose table carries X and Y (the 770MX, manual p. 106) are placed right; spindle-carried solids are checked against the table-side solids, and a machine file whose spindle-carried solid always overlaps the tool envelope is refused"
+---
+
 ## CamCraftLabs#121 - nc-sim collision: what each machine solid moves with
 
 **Decided.** Each `[geometry.*]` solid in a machine file may say what it moves with:

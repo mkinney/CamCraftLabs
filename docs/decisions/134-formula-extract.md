@@ -1,3 +1,8 @@
+---
+issue: 134
+summary: "formula extraction (CamCraftLabs#185): `tools/formulas-extract` beside ncfacts-extract, reusing its intake, pdftext, backend and audit modules; `extract` writes a local draft with the fields of `formulas.jsonl`, `source.pdf_page`, the relation in our own ASCII notation and a `draft` block, and refuses records that copy 8+ words of the page; checked records that `crates/formulas` does not implement go to `data/formulas/candidates.jsonl` with its own data test; a recorded run (CamCraftLabs#187) is made with `record` and kept as `tests/golden/runs/<name>.candidates.jsonl` and `<name>.run.json` (models, commands, counts; no URL, key, page text or path), re-checked in CI"
+---
+
 ## CamCraftLabs#134 - formula extraction: design and draft step (CamCraftLabs#185)
 
 **Decided.** Formula extraction is "model-assisted, then verified" (CamCraftLabs#94), and it is a command set of its own, `tools/formulas-extract`, beside `tools/ncfacts-extract`. It does not copy that tool: it imports its `intake` (page text and OCR into a local work folder), `pdftext` (the poppler, ocrmypdf and tesseract wrappers), `backend` (any OpenAI-compatible `/chat/completions` server, settings from `NCFACTS_EXTRACT_<NAME>_*` variables) and, for the page-text guard, `audit` (the 8-word-run test). Its first two commands:

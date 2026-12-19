@@ -1,0 +1,26 @@
+{
+  "severity": "note",
+  "title": "No pouring basin for a large pour",
+  "why": "A basin stops a vortex that draws air into the sprue.",
+  "numbers": "When more than 90 in3 (about 1.5 l) is poured; rectangular, flat bottom, at least 2-1/2 in (64 mm) deep.",
+  "processes": [
+    "gravity-permanent",
+    "gravity-sand",
+    "zamak-gravity"
+  ],
+  "source": "Chastain, Metal Casting: A Sand Casting Manual for the Small Foundry (2004), pouring basin",
+  "source_checked": true,
+  "pages": [
+    "79"
+  ],
+  "limits": {
+    "pour_over_in3": 90.0,
+    "depth_in": 2.5
+  },
+  "suggestions": [
+    {
+      "fix": "Add a flat-bottomed basin at least 64 mm deep over the sprue.",
+      "trade_off": "A taller mold or a separate basin."
+    }
+  ]
+}

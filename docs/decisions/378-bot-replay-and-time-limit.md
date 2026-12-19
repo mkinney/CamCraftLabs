@@ -1,3 +1,8 @@
+---
+issue: 378
+summary: "Discord bot: a request whose signed timestamp is more than 5 minutes from the host's clock is a 401 before its body is parsed; a STEP part is checked in a process of its own (`discord-bot check-part`, reader and analysis) that is killed with its container after 120 s; a job that waited more than 5 minutes is answered and not run"
+---
+
 ## CamCraftLabs#378 - Discord bot: a replay window and a hard time limit on a STEP check
 
 **Decided.**

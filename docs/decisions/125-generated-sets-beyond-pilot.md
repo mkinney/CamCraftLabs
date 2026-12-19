@@ -1,3 +1,8 @@
+---
+issue: 125
+summary: "generated rule sets for all 11 controls and 140 rules; the former hand-written files become empty pointers; seeded-fault files retire because every generated rule has a clean/fault test; the generator carries dialect and keywords; only individual rule-tied claims enter ncfacts, while bulk lists stay held out and the database-right question remains open for the owner; no split needed"
+---
+
 ## CamCraftLabs#125 - generated rule sets beyond the pilot
 
 **Decided.**

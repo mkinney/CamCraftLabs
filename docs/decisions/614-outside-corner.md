@@ -1,3 +1,8 @@
+---
+issue: 614
+summary: "the outside corner behind a rounded inside corner is a second measure of MOLD-CORNER (title \"Corner radius\"): the section across the corner along its bisector over 1.25 x the wall (our own choice) is a finding, the outside radius should be inside radius + wall (Rosato, Fictiv, Bayer p. 21, Ticona TDM-1 p. 64); parting-line edges, rib and boss joints left out; Round corners fillets the outside edges with inside radius + wall, and rounds the outside behind a sharp inside corner in the same step"
+---
+
 ## CamCraftLabs#614 - The outside corner behind a rounded inside corner
 
 **Decided.** The outside corner is a second measure of `MOLD-CORNER`, not a new rule id, and the

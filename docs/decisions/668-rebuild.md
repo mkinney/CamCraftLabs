@@ -1,3 +1,8 @@
+---
+issue: 668
+summary: "gcode-sim level 2: a 2.5D part rebuilt as features from the tool paths, checked against the simulation, written as a SolidCraft command script"
+---
+
 ## CamCraftLabs#668 - gcode-sim --rebuild: an editable SolidCraft model from a program (level 2)
 
 **Decided.** `gcode-sim --rebuild` writes the cut part as a SolidCraft command script (`<name>.solidcraft.json`): the stock box, one cut for each flat floor, one bore or drilled hole for each round plunge. The report gets an optional `rebuild` object; without the option the report is as before.

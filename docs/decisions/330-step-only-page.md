@@ -1,3 +1,8 @@
+---
+issue: 330
+summary: "machinability web reads STEP files only: the chooser takes `.step,.stp`, a dropped `.sc` or `.solidcraft` gets one sentence pointing to the SolidCraft plugin (not an error), the page no longer builds or loads the design reader of CamCraftLabs#255 (`crates/machinability-sc` stays, unused by the page), and the top of the page is the issue's short text with the rest behind \"More\""
+---
+
 ## CamCraftLabs#330 - machinability web: STEP files only on the page, designs to the SolidCraft plugin
 
 **Decided.**

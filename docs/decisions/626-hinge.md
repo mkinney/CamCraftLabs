@@ -1,3 +1,8 @@
+---
+issue: 626
+summary: "living hinges (MOLD-HINGE): the user marks a hinge by face ids (`--hinge`, MCP `hinges`); the marked faces are left out of MOLD-WALL and MOLD-THICK; costly for a land under 3 x the web, a shoulder radius under 0.38 mm, and with a gate set a gate within one land length or a weld line at the hinge; notes for a web outside 0.38 to 0.51 mm and a material other than PP (EMME361 slides PDF pp. 55-60, pages not re-read; the gate distance is our own choice)"
+---
+
 ## CamCraftLabs#626 - Living hinges (MOLD-HINGE)
 
 **Decided.** A new rule `MOLD-HINGE` for a hinge that the user marks. No mark mechanism for a
