@@ -152,6 +152,7 @@ Each part is made by a SolidCraft command script in `tools/mold-parts/<name>.jso
 - `side_action`: a side action along the window of `undercut` makes it MOLD-SIDE-ACTION with its slide sizes, one along a wrong axis leaves MOLD-UNDERCUT, a strippable undercut stays MOLD-STRIP, a side action along the pull is refused, and `mold make` refuses a side action;
 - `ribs_bosses`: rib spacing (costly, note, none) and bosses joined to a wall (found as bosses, no MOLD-THICK; a joint finding only for the thick joint);
 - `hinges`: a marked living hinge on three PP strips (pass, land, radius), the gate distance and the weld line in the hinge, the ABS note, the mark refused when it is not a hinge or for a casting, the judgement on constructed numbers;
+- `hinge_readings`: the land on a strip turned by six angles, the readings of a hinge that passes, two marks of one web;
 - `cli`, `mcp`: the command, its formats and errors, and the MCP server;
 - `hints`: the gate, weld-line and vent hints on the `hole`, `boss` and `clean` parts, two gates, load and show faces, refused gates and faces, and the command line's hint output;
 - `sources`: the rule table holds the rules with sources, the material table is whole, every limit is used;

@@ -15,7 +15,26 @@ radius is under 0.38 mm (no round found reads as 0, a sharp shoulder), note when
 outside 0.38 to 0.51 mm, note for a material other than PP. With a gate set (`--gate`), costly
 when a gate is nearer to the web than one land length, and costly when a weld-line hint (#571)
 touches a hinge face. A passing hinge gives no finding. The text of each finding gives web,
-land, radius and gate distance against the limits.
+land, radius and gate distance against the limits. The check also gives these four readings with
+their limits for each marked hinge, one that passes too (`hinges` in the JSON, left out without a
+mark). Two marks of one web (its two sides) are one hinge.
+
+**In the plugin.** The dialog field `hinge` (none, or picked faces) shows `hinge_faces`, where the
+user picks the flat face of each web, one face for each hinge; the rounds next to it are found.
+The field is shown only for `pick`, so a face selected by a click on a finding never becomes a
+hinge. `gate_at` takes gate points, for the gate distance and the weld line. The panel's summary
+shows web, land, shoulder radius and gate distance with their limits for each hinge. A pick names
+a face by a number that an edit can change, so the plugin keeps the face's plane, middle and area
+(`src/hinge.rs`) and finds the face again by them for **Check again**, the fixes and **Make
+mold**. When no face fits, the check is refused: it never takes another face, which would leave a
+thin wall out of MOLD-WALL. A face still fits when its plane moved at most 0.05 mm, its middle at
+most 0.5 mm and its area changed at most 4 times (our own choice: a fix that rounds the shoulders
+makes the flat face smaller).
+
+**Land on a turned part.** The first version turned the rectangle in steps of one degree. On a
+web 60 mm long, half a degree added 0.5 mm to the land, and a hinge that is too short passed
+(both reviews of #669). The rectangle now lies along each edge of the face's convex hull, which
+holds the smallest one, so the land does not depend on how the part is turned (`rect.rs`).
 
 **Why.** The issue says to start with the mark because it is reliable; a proposed hinge from the
 geometry alone would guess on every thin strip. The weld-line hint already exists and carries the
@@ -33,6 +52,6 @@ for a hinge that meets every limit: it would add a finding to a part with no fau
 weld line on the suggested gate when no gate is set: the issue says "with a gate set".
 
 **Cost to change.** The mark is a `Settings` field with `#[serde(default)]`, so older settings
-files still read. The limits are data. A drawn mark in the plugin panel, a web-page option and a
-SolidCraft test part (the stand-in strips in `data/mold/test-parts/` come from
-`tools/mold-parts/make_parts_hinge.py`) are later steps.
+files still read. The limits are data. The web page has no hinge mark, and there is no SolidCraft
+test part (the stand-in strips in `data/mold/test-parts/` come from
+`tools/mold-parts/make_parts_hinge.py`).

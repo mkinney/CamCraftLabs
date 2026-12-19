@@ -118,6 +118,19 @@ pub fn plan(
     bodies: &[String],
     model_faces: &[Value],
 ) -> Result<Planned, String> {
+    plan_marked(step_text, s, &[], (machine, gate), bodies, model_faces)
+}
+
+/// [`plan`] with the living hinges that `marks` name (hinge.rs), so the part check beside the
+/// mold's findings is the one of the panel.
+pub fn plan_marked(
+    step_text: &str,
+    s: &mold::Settings,
+    marks: &[Value],
+    (machine, gate): (Option<&str>, Option<&str>),
+    bodies: &[String],
+    model_faces: &[Value],
+) -> Result<Planned, String> {
     let [body] = bodies else {
         return Err(format!(
             "Make mold takes a design with one body; this one has {}.",
@@ -125,6 +138,7 @@ pub fn plan(
         ));
     };
     let brep = crate::read_step(step_text)?;
+    let s = &crate::hinge::with_marks(s, &brep, marks)?;
     let made = mold::make::make(body, &brep, &settings(s, machine, gate, body)?)?;
     let refusal = refusal(&made.report);
     let commands = match refusal {

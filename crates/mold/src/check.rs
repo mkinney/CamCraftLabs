@@ -49,6 +49,10 @@ pub struct Check {
     pub hints: Vec<findings::Finding>,
     /// What a picture marks for each hint (same order as the hints).
     pub hint_marks: Vec<Mark>,
+    /// What was measured on each marked living hinge against its limits (CamCraftLabs#626), on
+    /// one that passes too; left out when no hinge is marked.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub hinges: Vec<hinge::Facts>,
 }
 
 pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
@@ -181,7 +185,8 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         hits.extend(bosses::joints(&rules, &field, &found, t)?);
         hits.extend(ribs::check(&rules, brep, &field, t)?);
     }
-    hits.extend(hinge::check(&rules, &hinges, &s, &mat_id, &hints)?);
+    let (hinge_hits, hinge_facts) = hinge::check(&rules, &hinges, &s, &mat_id, &hints)?;
+    hits.extend(hinge_hits);
     for h in hits.iter_mut().chain(hints.iter_mut()) {
         h.finding.location.file = Some(file.to_string());
     }
@@ -211,6 +216,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         cast: None,
         hints: hints.into_iter().map(|h| h.finding).collect(),
         hint_marks,
+        hinges: hinge_facts,
     })
 }
 

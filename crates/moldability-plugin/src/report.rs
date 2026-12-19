@@ -168,6 +168,8 @@ pub fn reply(c: &mold::Check, rows: &[Row], faces: usize, named: usize) -> Value
     out.insert("findings".into(), Value::Array(list));
     out.insert("faces".into(), json!(faces));
     out.insert("faces_named".into(), json!(named));
+    let readings: Vec<_> = c.hinges.iter().map(|h| &h.readings).collect();
+    out.insert("hinges".into(), json!(readings));
     out.insert("draft_offered".into(), json!(c.draft_script.is_some()));
     Value::Object(out)
 }
@@ -198,6 +200,7 @@ pub fn summary_lines(c: &mold::Check, bodies: &[String], faces: usize) -> Vec<St
         ),
         format!("{part}: {faces} faces, {wall}."),
     ];
+    sentences.extend(crate::hinge::sentences(c));
     let mut by: BTreeMap<String, usize> = BTreeMap::new();
     for f in &c.report.findings {
         *by.entry(severity(f)).or_insert(0) += 1;

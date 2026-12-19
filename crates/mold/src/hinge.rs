@@ -5,16 +5,18 @@
 //! distance of each set gate from the web, and whether a weld-line hint touches the hinge, and
 //! judges them against the limits of the rule. The marked faces are exempt from MOLD-WALL and
 //! MOLD-THICK (a thin web is the point of a hinge). Provenance: our own geometry (a minimum-area
-//! rectangle of the web face for the land, point-to-triangle distance for the gate); the limits
-//! and their source (EMME361 lecture slides, PDF pages 55 to 60) are in data/mold/rules.json.
+//! rectangle of the web face for the land (`rect`), point-to-triangle distance for the gate); the
+//! limits and their source (EMME361 lecture slides, PDF pages 55 to 60) are in
+//! data/mold/rules.json.
 
-pub use crate::hinge_judge::{Reading, judge};
+pub use crate::hinge_judge::{Fact, Facts, Reading, facts, judge};
 use crate::hit::{Hit, face_list};
+use crate::rect::{basis, rectangle, span};
 use crate::rules::Rules;
 use crate::settings::Settings;
 use crate::topo::adjacency;
 use machinability::brep::{Brep, Face};
-use machinability::geom::{V, add, cross, dot, len, scale, sub, unit};
+use machinability::geom::{V, add, dot, len, scale, sub, unit};
 use std::collections::BTreeSet;
 
 /// Two flat faces face each other when their normals are this close to opposite.
@@ -56,47 +58,6 @@ fn finite(f: &Face) -> bool {
         && f.vertices.iter().flatten().all(|x| x.is_finite())
         && f.normal.iter().all(|x| x.is_finite())
         && len(f.normal) > EPS
-}
-
-/// A unit basis (u, v) of the plane with normal `n`.
-fn basis(n: V) -> (V, V) {
-    let helper = if n[0].abs() < 0.9 {
-        [1.0, 0.0, 0.0]
-    } else {
-        [0.0, 1.0, 0.0]
-    };
-    let u = unit(cross(n, helper));
-    (u, cross(n, u))
-}
-
-fn span(f: &Face, d: V) -> (f64, f64) {
-    f.vertices.iter().fold((f64::MAX, f64::MIN), |(lo, hi), v| {
-        (lo.min(dot(*v, d)), hi.max(dot(*v, d)))
-    })
-}
-
-/// The smallest rectangle round a flat face: its length, its width (the land) and the direction
-/// of the length (the hinge line), found by turning the rectangle in steps of one degree.
-fn rectangle(f: &Face) -> (f64, f64, V) {
-    let n = unit(f.normal);
-    let (u, v) = basis(n);
-    let mut best = (f64::MAX, 0.0, 0.0, u);
-    for deg in 0..180 {
-        let (s, c) = f64::from(deg).to_radians().sin_cos();
-        let a = add(scale(u, c), scale(v, s));
-        let b = add(scale(u, -s), scale(v, c));
-        let (a0, a1) = span(f, a);
-        let (b0, b1) = span(f, b);
-        let (ea, eb) = (a1 - a0, b1 - b0);
-        if ea * eb < best.0 {
-            best = if ea >= eb {
-                (ea * eb, ea, eb, a)
-            } else {
-                (ea * eb, eb, ea, b)
-            };
-        }
-    }
-    (best.1, best.2, best.3)
 }
 
 /// True when the two flat faces overlap in the plane of `a`.
@@ -205,13 +166,26 @@ pub fn measure(brep: &Brep, adj: &[Vec<usize>], marked: &[usize]) -> Result<Hing
     })
 }
 
-/// Measures every marked hinge of the settings.
+/// Measures every marked hinge of the settings. Two marks of one web (its two sides) are one
+/// hinge, measured from the faces of both.
 pub fn measure_all(brep: &Brep, marks: &[Vec<usize>]) -> Result<Vec<Hinge>, String> {
     if marks.is_empty() {
         return Ok(Vec::new());
     }
     let adj = adjacency(brep);
-    marks.iter().map(|m| measure(brep, &adj, m)).collect()
+    let web = |h: &Hinge| (h.web_face, h.opposite);
+    let mut out: Vec<Hinge> = Vec::new();
+    for m in marks {
+        let h = measure(brep, &adj, m)?;
+        match out.iter_mut().find(|x| web(x) == web(&h)) {
+            Some(same) => {
+                let both: Vec<usize> = same.faces.iter().chain(&h.faces).copied().collect();
+                *same = measure(brep, &adj, &both)?;
+            }
+            None => out.push(h),
+        }
+    }
+    Ok(out)
 }
 
 fn div(n: f64, d: f64) -> f64 {
@@ -291,17 +265,20 @@ impl Hinge {
     }
 }
 
-/// Every MOLD-HINGE finding of the marked hinges.
+/// Every MOLD-HINGE finding of the marked hinges, and the facts of each hinge (one that passes
+/// too), in the order of the marks.
 pub fn check(
     rules: &Rules,
     hinges: &[Hinge],
     s: &Settings,
     material: &str,
     welds: &[Hit],
-) -> Result<Vec<Hit>, String> {
-    let mut out = Vec::new();
+) -> Result<(Vec<Hit>, Vec<Facts>), String> {
+    let (mut hits, mut all) = (Vec::new(), Vec::new());
     for h in hinges {
-        out.extend(judge(rules, &h.reading(s, material, welds))?);
+        let r = h.reading(s, material, welds);
+        hits.extend(judge(rules, &r)?);
+        all.push(facts(rules, &r)?);
     }
-    Ok(out)
+    Ok((hits, all))
 }

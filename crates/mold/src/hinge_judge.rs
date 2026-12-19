@@ -6,6 +6,7 @@ use crate::hit::{Hit, HitSpec, face_list, hit, p3};
 use crate::rules::Rules;
 use findings::{Confidence, Severity, Suggestion};
 use machinability::geom::V;
+use serde::Serialize;
 
 /// Geometry tolerance in mm.
 const EPS: f64 = 1e-6;
@@ -24,6 +25,58 @@ pub struct Reading {
     pub material: String,
     pub faces: Vec<usize>,
     pub at: V,
+}
+
+/// One measurement of a hinge and its limit, in words.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Fact {
+    pub what: String,
+    pub measured: String,
+    pub limit: String,
+}
+
+/// What was measured on one marked hinge: its faces, then web, land, shoulder radius and gate
+/// distance.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Facts {
+    pub faces: Vec<usize>,
+    pub readings: Vec<Fact>,
+}
+
+/// The measurements of one hinge against the limits of MOLD-HINGE.
+pub fn facts(rules: &Rules, r: &Reading) -> Result<Facts, String> {
+    let limit = |key: &str| rules.limit("MOLD-HINGE", key);
+    let fact = |what: &str, measured: String, limit: String| Fact {
+        what: what.into(),
+        measured,
+        limit,
+    };
+    let or = |x: Option<f64>, none: &str| x.map_or(none.to_string(), |x| format!("{x:.2} mm"));
+    Ok(Facts {
+        faces: r.faces.clone(),
+        readings: vec![
+            fact(
+                "web",
+                format!("{:.2} mm", r.web),
+                format!("{} to {} mm", limit("web_min")?, limit("web_max")?),
+            ),
+            fact(
+                "land",
+                format!("{:.2} mm", r.land),
+                format!("at least {:.2} mm", limit("land_ratio")? * r.web),
+            ),
+            fact(
+                "shoulder radius",
+                or(r.radius, "none found"),
+                format!("at least {} mm", limit("radius_min")?),
+            ),
+            fact(
+                "gate distance",
+                or(r.gate, "no gate set"),
+                format!("at least {:.2} mm", limit("gate_land_ratio")? * r.land),
+            ),
+        ],
+    })
 }
 
 fn fix(text: String, trade_off: &str) -> Option<Suggestion> {

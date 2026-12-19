@@ -71,6 +71,11 @@ downloading code that adds features (SolidCraft `crates/ui-egui/src/plugin_insta
    (the pull is the way it faces) or one straight edge (the pull runs along it, towards +Z, else
    +Y, else +X), or to **Typed x,y,z** and type it. A pick is saved as its numbers, which
    **Settings** shows; to turn a pull the other way, change their signs there.
+   For a living hinge (a thin web that bends), set **Living hinge** to **Picked faces** and click
+   the flat face of the thin web, one face for each hinge. Type the gate as x,y,z to check its
+   distance from the hinge. The panel shows the web, the land, the shoulder radius and the gate
+   distance with their limits. When an edit removes a marked face, the check asks you to pick it
+   again.
 3. The **Moldability** panel opens: the process, material, pull and parting plane, the nominal wall,
    the count of findings, then each finding, most serious first: what is wrong, where (the faces),
    and the first fix. The summary starts with the verdict: a score of 100 (`ready`), a lower score
@@ -105,7 +110,7 @@ Injection molding (the limits and their sources are in CamCraftLabs' `data/mold/
 | `MOLD-THICK` | Thick section | A section much thicker than the nominal wall: a sink and void risk |
 | `MOLD-CORNER` | Corner radius | A sharp inside corner, or an inside radius below 0.5 x the nominal wall (at least 0.8 mm); or a square or small outside corner behind a rounded inside corner, thicker across the corner than 1.25 x the wall: the outside radius should be the inside radius plus the wall. **Round corners** rounds both |
 | `MOLD-RIB` | Rib out of proportion | A rib thicker than 0.6 x the wall, or taller than 5 x the wall; parallel ribs less than 3 x the wall apart, centre to centre (under 2 x costly, 2 to 3 x a note) |
-| `MOLD-HINGE` | Living hinge | A hinge that you mark by its faces (check option `--hinge`, MCP `hinges`; its web is then left out of `MOLD-WALL` and `MOLD-THICK`): a land under 3 x the web or a shoulder radius under 0.38 mm; with a gate set, a gate within one land length of the hinge or a weld line across it (costly); a web outside 0.38 to 0.51 mm, or a material other than PP (note). The text shows web, land, radius and gate distance against the limits |
+| `MOLD-HINGE` | Living hinge | A hinge that you mark in the dialog (its web is then left out of `MOLD-WALL` and `MOLD-THICK`): a land under 3 x the web or a shoulder radius under 0.38 mm; with a gate set, a gate within one land length of the hinge or a weld line across it (costly); a web outside 0.38 to 0.51 mm, or a material other than PP (note). The panel shows web, land, radius and gate distance with their limits |
 | `MOLD-BOSS` | Boss that will sink or crack | A boss whose wall, from its outside to its core hole, is thicker than 0.6 x the wall; a boss joined to a wall or rib as a thick section |
 
 Below the findings, the **Hints** table gives advice for injection molding, each hint with its
