@@ -32,6 +32,15 @@ BOOK_SOURCE = re.compile(r'^([A-Z0-9][A-Z0-9-]*) (p\. \d+|pp\. \d+-\d+|PDF p\. \
 PARTIAL = {'solidcraft': {'de', 'ko'}, 'camcraft': set()}  # partial catalogs: at most medium
 # languages whose book rows all came with the second pass; sv and ro also have older rows, not read again for this rule
 SECOND_PASS = 'hi id th he bg tr'.split()
+PRODUCTS = ['machinability', 'moldability', 'make-parametric', 'nc2sc']
+PRODUCT_DOMAINS = {'molding', 'casting', 'machining', 'tooling', 'workholding', 'sheet-metal', 'parameters',
+                   'gcode', 'cam', 'cutting', 'edm'}
+PRODUCT_COLUMNS = 'rank term risk domain meaning projects confused_with'.split()
+
+
+def term_key(term):
+    """Spaces, hyphens, case and a plural s do not make a new term."""
+    return re.sub(r'[- ]', '', term.lower()).rstrip('s')
 
 
 def rows(name):
@@ -80,6 +89,27 @@ class GlossaryFiles(unittest.TestCase):
             self.assertIn(t['risk'], {'high', 'medium', 'low'})
             self.assertTrue(t['meaning'])
             self.assertEqual(int(t['total_strings']), int(t['camcraft_strings']) + int(t['solidcraft_strings']))
+
+    def test_product_terms_have_the_fields_and_add_no_duplicate(self):
+        lines, terms = rows('terms-products.tsv')
+        body = [l.split('\t') for l in lines if not l.startswith('#')]
+        self.assertEqual(body[0], PRODUCT_COLUMNS)
+        for cells in body[1:]:
+            self.assertEqual(len(cells), len(PRODUCT_COLUMNS), cells)
+        old = rows('terms.tsv')[1] + rows('terms-more.tsv')[1]
+        first = int(old[-1]['rank']) + 1
+        self.assertEqual([int(t['rank']) for t in terms], list(range(first, first + len(terms))))
+        keys = [term_key(t['term']) for t in terms]
+        taken = {term_key(t['term']) for t in old}  # the old files have their own plural pairs (jaw, jaws)
+        self.assertEqual(sorted({k for k in keys if keys.count(k) > 1 or k in taken}), [])
+        for t in terms:
+            self.assertTrue(t['meaning'], t['term'])
+            self.assertIn(t['domain'], PRODUCT_DOMAINS, t['term'])
+            used = t['projects'].split('+')
+            self.assertEqual(used, [p for p in PRODUCTS if p in used], t['term'] + ': known products, in order')
+            self.assertIn(t['risk'], {'high', 'medium'}, t['term'])
+            self.assertEqual(t['risk'] == 'high', bool(t['confused_with']),
+                             t['term'] + ': high risk names what it is confused with')
 
     def test_each_language_has_every_term_with_a_source_or_a_reason(self):
         _, terms = rows('terms.tsv')

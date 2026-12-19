@@ -1,0 +1,18 @@
+{
+  "description": "CamCraftLabs#742: the plate follows its new parameters. Apply makes m6_clearance (the four D6.6 hole diameters) and plate_length (the sketch's 100 dimension); the part is unchanged. Set m6_clearance to 8 mm: the plate measures like plate-8 (the same plate drawn with D8 holes). Set plate_length to 120 mm: it measures like plate-8-120. Saved and opened again, plate_length set back to 100 mm gives plate-8 again.",
+  "design": "plate.sc",
+  "steps": [
+    {"entry": "scan"},
+    {"entry": "apply", "params": {"groups": ["m6_clearance", "plate_length"]},
+     "expect": {"applied": true, "inputs": 5}},
+    {"command": "inspect.measure", "same_as": "plate.sc"},
+    {"command": "parameters.change", "params": {"name": "m6_clearance", "expression": "8 mm"}},
+    {"command": "inspect.measure", "same_as": "plate-8.sc"},
+    {"command": "parameters.change", "params": {"name": "plate_length", "expression": "120 mm"}},
+    {"command": "inspect.measure", "same_as": "plate-8-120.sc"},
+    {"command": "file.save_as", "params": {"path": "$SCRATCH/parametric.sc"}},
+    {"command": "doc.open", "params": {"path": "$SCRATCH/parametric.sc"}},
+    {"command": "parameters.change", "params": {"name": "plate_length", "expression": "100 mm"}},
+    {"command": "inspect.measure", "same_as": "plate-8.sc"}
+  ]
+}

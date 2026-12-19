@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # By hand: on main this also deploys the site (the `pages` job); on a branch it only tests.
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -124,10 +126,12 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - name: Tests of the pin check
+      - name: Tests of the pin check and of the Cloudflare secret check
         run: python3 -I -m unittest discover -s scripts/workflows -p 'test_*.py' -v
       - name: No unpinned action and no workflow without permissions
         run: python3 -I scripts/workflows/pinned.py
+      - name: No job of a pull request names a Cloudflare secret (CamCraftLabs#759)
+        run: python3 -I scripts/workflows/pr_secrets.py
       - name: Tests of the layout tools (CamCraftLabs#695)
         run: python3 -I -m unittest discover -s scripts/layout -p 'test_*.py' -v
       - name: Every decision file gives its index row
@@ -235,36 +239,35 @@ jobs:
           path: target/pages
           if-no-files-found: error
   pages:
-    # CamCraftLabs#338: the Labs site on Cloudflare Pages. A push to main publishes the build of the
-    # `site` job as the production site (https://labs.craftydevs.org/ once the owner has added the
-    # custom domain, docs/site-deploy.md); a pull request from a branch of this repository gets its
-    # own preview at https://pr-<N>.<project>.pages.dev/. Pull requests from forks and Dependabot
-    # have no secrets and get no preview. The token (Pages: Edit only) is a repository secret
-    # that reaches only the two wrangler steps, through env; nothing prints it.
+    # CamCraftLabs#338: the Labs site on Cloudflare Pages. A push to main, or a run by hand on main,
+    # publishes the build of the `site` job as the production site (https://labs.craftydevs.org/ once
+    # the owner has added the custom domain, docs/site-deploy.md).
+    # CamCraftLabs#759: never on a pull request. The token (Pages: Edit only) is a secret of the
+    # environment `labs-pages`, which only `main` may use. It reaches only the two wrangler steps,
+    # through env; nothing prints it. A pull request has a build-only preview: the artifact
+    # `labs-pages` of the `site` job. scripts/workflows/pr_secrets.py holds this `if:` and environment.
     needs: site
-    if: >-
-      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
-      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
       contents: read
-    # One deploy at a time for each branch address; a running deploy is never cancelled.
+    # One deploy at a time; a running deploy is never cancelled.
     # CamCraftLabs#540: `queue: max` keeps every waiting run. Without it a group holds one waiting
     # run and a later arrival replaces it, so an older commit whose `site` job ended last could
     # replace a newer one. The step "Only the newest commit is deployed" then skips the older.
     concurrency:
-      group: labs-pages-${{ github.event.pull_request.number || 'main' }}
+      group: labs-pages-main
       cancel-in-progress: false
       queue: max
     environment:
-      name: ${{ github.event_name == 'push' && 'labs-pages' || 'labs-pages-preview' }}
+      name: labs-pages
       url: ${{ steps.deploy.outputs.page }}
     env:
       PROJECT: camcraftlabs
       # Wrangler, Cloudflare's CLI, at a fixed version (npm). Node 22.19 or newer.
       WRANGLER: wrangler@4.173.1
-      BRANCH: ${{ github.event_name == 'push' && 'main' || format('pr-{0}', github.event.pull_request.number) }}
+      BRANCH: main
       # The public name of the site (not a secret). README links it.
       LABS_URL: https://labs.craftydevs.org/
     steps:
@@ -272,7 +275,7 @@ jobs:
         with:
           persist-credentials: false
       # CamCraftLabs#540: the runs of this group arrive in the order in which their `site` jobs end,
-      # not in commit order. Only the commit that main (or the pull request) still has at its head is
+      # not in commit order. Only the commit that main still has at its head is
       # deployed; an older one is skipped, so it never goes over a newer one. A failed lookup stops
       # the job: nothing is deployed on a guess. The check stays in this job, inside the concurrency
       # group, so it reads the head when the run holds the group (a job before this one would check
@@ -282,8 +285,8 @@ jobs:
         id: newest
         env:
           GH_TOKEN: ${{ github.token }}
-          REF: ${{ github.event_name == 'push' && 'heads/main' || format('pull/{0}/head', github.event.pull_request.number) }}
-          COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+          REF: heads/main
+          COMMIT: ${{ github.sha }}
         run: |
           head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/$REF" --jq .object.sha)
           if ! printf '%s\n' "$head" | grep -Eqx '[0-9a-f]{40}'; then
@@ -357,11 +360,7 @@ jobs:
             echo "the Pages project $PROJECT is not in wrangler's project list" >&2
             exit 1
           fi
-          if [ "$BRANCH" = main ]; then
-            base="https://$domain/"
-          else
-            base=$(python3 -I scripts/site/pages.py alias "$domain" "$BRANCH")
-          fi
+          base="https://$domain/"
           custom=$(python3 -I scripts/site/pages.py has-domain "$list" "$PROJECT" labs.craftydevs.org)
           echo "project $PROJECT: $domain; this deploy: $base; custom domain labs.craftydevs.org added: $custom"
           {
@@ -370,7 +369,7 @@ jobs:
             echo "custom=$custom"
           } >> "$GITHUB_OUTPUT"
       # A browser opens the address before the deploy and keeps its cache, like a visitor (the
-      # check of CamCraftLabs#329). Never fails: the first deploy of a branch has no old page.
+      # check of CamCraftLabs#329). Never fails: the first deploy has no old page.
       - name: Live page before the deploy (headless Chrome, a snapshot of the old build)
         if: steps.newest.outputs.deploy == 'true'
         env:
@@ -392,11 +391,7 @@ jobs:
           BASE: ${{ steps.project.outputs.base }}
         run: |
           out="$RUNNER_TEMP/wrangler-output.jsonl"
-          if [ "$BRANCH" = main ]; then
-            python3 -I scripts/site/pages.py deployed "$out" > "$RUNNER_TEMP/deployed"
-          else
-            python3 -I scripts/site/pages.py deployed "$out" "$BASE" > "$RUNNER_TEMP/deployed"
-          fi
+          python3 -I scripts/site/pages.py deployed "$out" > "$RUNNER_TEMP/deployed"
           cat "$RUNNER_TEMP/deployed"
           cat "$RUNNER_TEMP/deployed" >> "$GITHUB_OUTPUT"
           echo "page=${BASE}machinability/" >> "$GITHUB_OUTPUT"
@@ -434,7 +429,7 @@ jobs:
           BASE: ${{ steps.project.outputs.base }}
         run: node crates/machinability-web/web/live-test.mjs after "${BASE}machinability/" --profile "$RUNNER_TEMP/live-profile" --commit "$GITHUB_SHA"
       - name: The custom domain labs.craftydevs.org (production; once the owner has added it)
-        if: steps.newest.outputs.deploy == 'true' && github.event_name == 'push'
+        if: steps.newest.outputs.deploy == 'true'
         env:
           CUSTOM: ${{ steps.project.outputs.custom }}
         run: |

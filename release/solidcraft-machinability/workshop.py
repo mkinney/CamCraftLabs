@@ -20,6 +20,7 @@ import re
 import sys
 import zipfile
 
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 FILE = "solidcraft-workshop.json"
 LICENCE = "Apache-2.0"
 # What the Workshop's guide allows (its field table).
@@ -42,7 +43,8 @@ COVER = "docs/cover.png"
 COVER_SIZE = (1200, 900)
 # The gallery after the cover, in the order the Workshop shows it: 1200 x 900 PNGs of the reviewed
 # template, each listed when the template ships it. Machinability's are crops of its README pictures
-# below SolidCraft's top bar (no logo); moldability's are its README pictures of the panel.
+# below SolidCraft's top bar (no logo); moldability's are its README pictures of the panel;
+# make-parametric's are headless renders of its sample plate (CamCraftLabs#742).
 GALLERY = {
     "machinability": ("docs/images/workshop-05-rated-score-and-findings.png",
                       "docs/images/workshop-07-apply-fix-result.png",
@@ -51,7 +53,17 @@ GALLERY = {
                     "docs/images/06-draft-marked-on-model.png",
                     "docs/images/08-thin-wall-marked-on-model.png",
                     "docs/images/09-clean-part-no-problems.png"),
+    "make-parametric": ("docs/images/01-plate-as-drawn.png",
+                        "docs/images/02-plate-after-the-change.png"),
 }
+
+
+def catalog_text(crate, key):
+    """A listing text that the plugin keeps in its English catalog with its other texts
+    (CamCraftLabs#742: all user-visible text is in the catalog, the Workshop's too)."""
+    with open(os.path.join(ROOT, "crates", crate, "locales", "en.json"), encoding="utf-8") as f:
+        return json.load(f)[key]
+
 
 # What the Workshop shows for each plugin. It began as the values of the first listings (owner commits
 # 4a66fe4 and 3ea625e in the plugin repositories); the summaries name the checks of 0.4.0 and 0.3.0
@@ -68,6 +80,11 @@ META = {
                    "bosses, holes, threads, snap fits, living hinges.",
         "category": "productivity",
         "tags": ["molding", "casting", "injection-molding", "rotational-molding", "rubber", "draft", "dfm"],
+    },
+    "make-parametric": {
+        "summary": catalog_text("make-parametric-plugin", "workshop.summary"),
+        "category": "productivity",
+        "tags": ["parameters", "parametric", "dimensions", "expressions", "cleanup"],
     },
 }
 

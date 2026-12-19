@@ -3,7 +3,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	fi	työkalu	IATE 1628493	medium	
 2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	fi			needs book source	no termbase entry in the shop sense
 3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	fi			needs book source	no termbase entry in the shop sense
-4	stock	the raw block, bar or plate that the part is cut from	fi	materiaali	IATE 1629528	low	
+4	stock	the raw block, bar or plate that the part is cut from	fi	materiaali	IATE 1629528	low	x-check 2026-12-19: generic material; catalog AIHIO; suggested: aihio (needs a source and a native check)
 5	body	one solid or surface object in a design (also the body of a tool holder)	fi			needs book source	no termbase entry in the shop sense
 6	post	the post-processor: turns toolpaths into G-code for one machine and control	fi			needs book source	no termbase entry in the shop sense
 7	sheet	one page of an engineering drawing, or sheet metal stock	fi	levy	IATE 1145791	medium	sheet metal only; not a drawing sheet
@@ -24,7 +24,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 22	orbit	view: turn the camera around the model; EDM: sideways orbiting of the electrode	fi			needs book source	accepted entry has no term in this language
 23	reach	usable length of a necked tool; also how far a tool or axis can get	fi			needs book source	no termbase entry in the shop sense
 24	floor	flat bottom of a pocket or step	fi			needs book source	no termbase entry in the shop sense
-25	jaw	gripping part of a vise or chuck	fi	kiinitysleuka	IATE 1432872	high	
+25	jaw	gripping part of a vise or chuck	fi	kiinnitysleuka	IATE 1432872	high	x-check 2026-12-19: spelling corrected from kiinitysleuka (the termbase export spells it so)
 26	clearance	safe height or gap for rapid moves above the work and clamps	fi			needs book source	no termbase entry in the shop sense
 27	bar	turning: long round or hex stock fed through a lathe (also UI: toolbar)	fi	tanko	IATE 1626172	medium	
 28	wire	the thin electrode wire of a wire EDM machine	fi			needs book source	accepted entry has no term in this language
@@ -37,7 +37,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 35	draft	small taper given to walls so a moulded or cast part releases from the mould	fi	hellitys	IATE 1426819	high	
 36	lead	lead-in or lead-out move; in threading, axial advance per revolution	fi	nousu	IATE 1627504	medium	thread lead only; not lead-in or lead-out
 37	work offset	stored zero point of the work on the machine (G54 and others)	fi			needs book source	no termbase entry in the shop sense
-38	turning	lathe work, where the part spins and a fixed tool cuts it	fi	ulkosorvaaminen	IATE 1627083	low	external turning only
+38	turning	lathe work, where the part spins and a fixed tool cuts it	fi	ulkosorvaaminen	IATE 1627083	low	external turning only; x-check 2026-12-19: external turning only; suggested: sorvaus (needs a source and a native check)
 39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	fi			needs book source	accepted entry has no term in this language
 40	tabs	CAM: small bridges left to hold cut-out parts in place (also UI: page tabs)	fi			needs book source	no termbase entry in the shop sense
 41	index	to rotate the work to a fixed angle	fi			needs book source	no termbase entry in the shop sense
@@ -73,7 +73,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 71	lead-in	approach move that brings the tool onto the cut smoothly	fi			needs book source	no termbase entry in the shop sense
 72	tap	tool that cuts an internal thread in a drilled hole	fi			needs book source	no termbase entry in the shop sense
 73	allowance	material left on a surface for a later operation	fi	työvara	IATE 1628038	high	
-74	finishing	final cutting to size with a light cut	fi	silityssorvaaminen	IATE 1627078	low	finish turning only
+74	finishing	final cutting to size with a light cut	fi	silityssorvaaminen	IATE 1627078	low	finish turning only; x-check 2026-12-19: finish turning only; suggested: viimeistely (needs a source and a native check)
 75	scallop	ridge left between neighbouring ball-end passes	fi			needs book source	no termbase entry in the shop sense
 76	chuck	rotating jawed clamp on a lathe spindle (or drill) that grips the work or tool	fi	istukka	IATE 1629196	medium	
 77	nest	arrange parts on a sheet to save material	fi			needs book source	no termbase entry in the shop sense
@@ -124,7 +124,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 122	island	raised area inside a pocket that must not be cut	fi			needs book source	accepted entry has no term in this language
 123	loft	solid blending through several profiles	fi			needs book source	no termbase entry in the shop sense
 124	parting	cutting off the part from the bar on a lathe	fi			needs book source	accepted entry has no term in this language
-125	roughing	fast bulk removal of material, leaving some for finishing	fi	rouhintasorvaaminen	IATE 1627077	low	rough turning only
+125	roughing	fast bulk removal of material, leaving some for finishing	fi	rouhintasorvaaminen	IATE 1627077	low	rough turning only; x-check 2026-12-19: rough turning only; suggested: rouhinta (needs a source and a native check)
 126	title block	box on a drawing with part name, scale, author	fi			needs book source	accepted entry has no term in this language
 127	trunnion	tilting rotary table supported on both sides	fi			needs book source	no termbase entry in the shop sense
 128	waterline	toolpath of constant-Z contours around a 3D shape	fi			needs book source	no termbase entry in the shop sense
@@ -247,7 +247,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 245	axial	along the cutter axis (axial depth, stepdown)	fi	aksiaalinen	IATE 1406013	medium	
 246	ball-nose	end mill with a hemispherical tip, for 3D surfaces	fi			needs book source	no termbase entry in the shop sense
 247	compensation	control-side adjustment for tool radius or length	fi			needs book source	no termbase entry in the shop sense
-248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	fi	tasupotus	IATE 1191625	low	
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	fi	tasoupotus	IATE 1191625	low	x-check 2026-12-19: spelling corrected from tasupotus (the termbase export spells it so)
 249	fixed jaw	the jaw of a vise that does not move	fi			needs book source	accepted entry has no term in this language
 250	spindle speed	rotation speed of the spindle, in revolutions per minute	fi	karan pyörimisnopeus	IATE 1629073	medium	
 251	torch	the plasma or flame cutting head	fi			needs book source	no termbase entry in the shop sense
@@ -279,7 +279,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 277	raster	parallel back-and-forth toolpath	fi			needs book source	no termbase entry in the shop sense
 278	subplate	plate mounted on the table to carry fixtures	fi			needs book source	no termbase entry in the shop sense
 279	verify	check the cut result against the model	fi			needs book source	no termbase entry in the shop sense
-280	cut-off	parting the part from the bar	fi	katkaista laikalla	IATE 1421694	medium	
+280	cut-off	parting the part from the bar	fi	katkaista laikalla	IATE 1421694	low	x-check 2026-12-19: a verb phrase, abrasive wheel only; suggested: katkaisu (needs a source and a native check); was medium
 281	engrave	cutting shallow text or lines with a pointed tool	fi			needs book source	no termbase entry in the shop sense
 282	mill-turn	machine that both mills and turns	fi			needs book source	no termbase entry in the shop sense
 283	minor diameter	smallest diameter of a thread	fi	sisähalkaisija	IATE 1627502	high	
@@ -291,12 +291,12 @@ rank	term	meaning	language	native_term	source	confidence	note
 289	cross hole	hole drilled across a cylindrical part	fi			needs book source	accepted entry has no term in this language
 290	end mill	rotating cutter that cuts with its side and end	fi	varsijyrsin	IATE 1627576	high	
 291	grooving	cutting narrow recesses on a lathe	fi	uran pistosorvaaminen	IATE 1627088	high	
-292	pinion	the smaller gear of a pair	fi	hammasvaihde	IATE 1136309	high	
+292	pinion	the smaller gear of a pair	fi	hammasvaihde	IATE 1136309	low	x-check 2026-12-19: a gear transmission, not the pinion (catalog Pinioni); suggested: pieni hammaspyörä (needs a source and a native check); was high
 293	section view	view of the part cut by a plane	fi			needs book source	accepted entry has no term in this language
 294	unfold	lay a bent sheet metal part flat	fi			needs book source	accepted entry has no term in this language
 295	absolute	positions measured from the zero (G90)	fi			needs book source	no termbase entry in the shop sense
 296	bend radius	inside radius of a sheet metal bend	fi	taivutussäde	IATE 1567180	medium	
 297	boring bar	single-point tool for enlarging and truing a hole	fi	avarrin	IATE 1627290	high	
 298	corner radius	small radius ground on the corner of an end mill or insert	fi	kulman pyöristyssäde	IATE 1628322	medium	
-299	countersink	conical enlargement at a hole mouth for a flat-head screw	fi	upottaa	IATE 1629512	low	verb form; the feature needs the noun
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	fi	upottaa	IATE 1629512	low	verb form; the feature needs the noun; x-check 2026-12-19: verb; suggested: upotus (needs a source and a native check)
 300	deburr	removing burrs and sharp edges	fi			needs book source	accepted entry has no term in this language

@@ -3,8 +3,10 @@
   "title": "Hole smaller than a practical drill",
   "why": "A small drill breaks easily, so a hole under about 3 mm is drilled slowly, with many short pecks. If the hole is only for a pin or a vent, it can often be larger.",
   "source": "Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.5 machined round holes: very small drilled holes avoided, about 3 mm (1/8 in) a convenient lower limit for production",
-  "source_checked": false,
-  "pages": [],
+  "source_checked": true,
+  "pages": [
+    "4.50"
+  ],
   "suggestions": [
     {
       "fix": "Make the hole 3 mm (1/8 in) or larger.",
@@ -19,6 +21,5 @@
       "trade_off": "Extra tools and a longer cycle, and a broken drill in the hole can scrap the part."
     }
   ],
-  "seeded_by": "../src/hole_small_tests.rs",
-  "pages_open": "Its writer had no copy of the book to read (CamCraftLabs#637)."
+  "seeded_by": "../src/hole_small_tests.rs"
 }

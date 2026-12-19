@@ -15,7 +15,7 @@ Without `gh`, run `python3 -I scripts/site/fetch_gh.py issues.json` where you ha
 
 ## Deploy
 
-The site lives on Cloudflare Pages at https://labs.craftydevs.org/ (CamCraftLabs#338). The `pages` job of `ci.yml` publishes each push to `main` and gives each pull request a preview at `https://pr-<N>.<project domain>/` ([site-deploy.md](site-deploy.md)). Until the owner turns on the redirect from the old address, the workflow `labs-site.yml` also copies the site from `main` to the DreamHost folder `craftydevs.org/camcraft/labs/` (CamCraftLabs#89). The repository owner can also deploy there by hand, one part at a time:
+The site lives on Cloudflare Pages at https://labs.craftydevs.org/ (CamCraftLabs#338). The `pages` job of `ci.yml` publishes each push to `main`; a pull request is built and tested, not deployed ([site-deploy.md](site-deploy.md)). Until the owner turns on the redirect from the old address, the workflow `labs-site.yml` also copies the site from `main` to the DreamHost folder `craftydevs.org/camcraft/labs/` (CamCraftLabs#89). The repository owner can also deploy there by hand, one part at a time:
 
 ```sh
 scripts/site/deploy.sh <host>:<path>/camcraft/labs index        # index.html and site.css

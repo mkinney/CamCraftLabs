@@ -1,0 +1,10 @@
+{
+  "note": "CamCraftLabs#742 test design 'rows': a box 60 x 40 x 5 with two rows of D4 holes, each a rectangular pattern of 4 at 10 mm. The two equal quantities are counts, with no unit. rows-5.json is the same part drawn with 5 holes in each row.",
+  "commands": [
+    { "command": "solid.box", "params": { "length": 60, "width": 40, "height": 5, "corner": [0, 0, 0] } },
+    { "command": "solid.hole", "params": { "position": [10, 10, 5], "diameter": 4, "depth": 3 } },
+    { "command": "solid.hole", "params": { "position": [10, 30, 5], "diameter": 4, "depth": 3 } },
+    { "command": "solid.pattern.rectangular", "params": { "features": ["Hole1"], "dir1": [1, 0, 0], "count1": 4, "spacing1": 10 } },
+    { "command": "solid.pattern.rectangular", "params": { "features": ["Hole2"], "dir1": [1, 0, 0], "count1": 4, "spacing1": 10 } }
+  ]
+}

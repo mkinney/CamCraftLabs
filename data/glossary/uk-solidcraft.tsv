@@ -13,7 +13,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 20	round	convex fillet on an outside edge; also round (circular) as an adjective	uk	Круглий	SolidCraft assets/locales/uk.json@cd69142937 Round	app UI string	CAD sense; not shop-reviewed
 22	orbit	view: turn the camera around the model; EDM: sideways orbiting of the electrode	uk	Орбіта	SolidCraft assets/locales/uk.json@cd69142937 navbar.orbit	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Обертати
 27	bar	turning: long round or hex stock fed through a lathe (also UI: toolbar)	uk	Смуга	SolidCraft assets/locales/uk.json@cd69142937 Bar	app UI string	CAD sense; not shop-reviewed
-30	construction	helper geometry not used to build the part (construction line, plane, axis)	uk	Конструкційна	SolidCraft assets/locales/uk.json@cd69142937 ui.browser_search_construction	app UI string	CAD sense; not shop-reviewed
+30	construction	helper geometry not used to build the part (construction line, plane, axis)	uk	Конструкційна	SolidCraft assets/locales/uk.json@cd69142937 ui.browser_search_construction	app UI string	CAD sense; not shop-reviewed; x-check 2026-12-19: structural, not helper geometry; suggested: Допоміжна
 31	pitch	distance between neighbouring thread crests or teeth	uk	Крок	SolidCraft assets/locales/uk.json@cd69142937 Pitch	app UI string	CAD sense; not shop-reviewed
 35	draft	small taper given to walls so a moulded or cast part releases from the mould	uk	УХИЛ	SolidCraft assets/locales/uk.json@cd69142937 ui.heading_draft	app UI string	CAD sense; not shop-reviewed
 39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	uk	Діаметр отвору	SolidCraft assets/locales/uk.json@cd69142937 parts.dimension.bore	app UI string	CAD sense; not shop-reviewed
@@ -107,5 +107,5 @@ rank	term	meaning	language	native_term	source	confidence	note
 385	inch	inch units (G20)	uk	Дюймова	SolidCraft assets/locales/uk.json@cd69142937 parts.system.inch	app UI string	CAD sense; not shop-reviewed
 386	clockwise	rotation direction CW (G2, M3)	uk	За годинниковою стрілкою	SolidCraft assets/locales/uk.json@cd69142937 Clockwise	app UI string	CAD sense; not shop-reviewed
 388	simulation	replay of the machining to check for errors	uk	Симуляція	SolidCraft assets/locales/uk.json@cd69142937 ui.simulation	app UI string	CAD sense; not shop-reviewed
-390	gear	toothed wheel	uk	Зубчаста передача	SolidCraft assets/locales/uk.json@cd69142937 cmd.joint_gear	app UI string	CAD sense; not shop-reviewed
+390	gear	toothed wheel	uk	Зубчаста передача	SolidCraft assets/locales/uk.json@cd69142937 cmd.joint_gear	app UI string	CAD sense; not shop-reviewed; x-check 2026-12-19: a transmission, not one wheel; suggested: Зубчасте колесо
 393	metric	millimetre units (G21)	uk	Метрична	SolidCraft assets/locales/uk.json@cd69142937 parts.system.metric	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Метричні

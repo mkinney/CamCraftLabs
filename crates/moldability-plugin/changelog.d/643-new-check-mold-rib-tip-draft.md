@@ -1,1 +1,0 @@
-- New check, MOLD-RIB-TIP: draft makes a rib thinner towards its edge. A rib that thins to less than the material's least wall is reported as costly, for example a rib 1.2 mm at its base, 15 mm high with 1.5 degrees per side, which ends at 0.41 mm. A rib taller than 3 x its base thickness is a note: consider two shorter ribs (CamCraftLabs#643).

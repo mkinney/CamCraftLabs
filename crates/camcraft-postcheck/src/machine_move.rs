@@ -16,7 +16,7 @@ pub(crate) fn check(cx: &mut Ctx<'_>, b: &Block, fx: &Effects) {
     if !has_axis(b) {
         return;
     }
-    if cx.state.comp {
+    if cx.state.comp_on() {
         cx.with_rules(
             |r| matches!(r, Rule::MachineMoveUnderComp { .. }),
             |cx, r| {

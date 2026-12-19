@@ -2,8 +2,8 @@
   "severity": "costly",
   "title": "Full-width slot too deep for the material",
   "why": "Full-width engagement makes a deep slot difficult to mill without chatter or tool deflection. This is a design screening limit, not a cutting recipe.",
-  "source": "Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), milling rule 13, cited by CamCraftLabs#639",
-  "source_checked": false,
+  "source": "Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.6 milling, recommendation 13: an end-milled slot in mild steel no deeper than the cutter diameter",
+  "source_checked": true,
   "pages": [
     "4.69"
   ],
@@ -12,6 +12,5 @@
       "fix": "Widen the slot so a smaller tool can cut it in passes, cut in depth steps, or use a slitting saw.",
       "trade_off": "Check fit and tool access; another tool or more passes may be needed."
     }
-  ],
-  "pages_open": "The page cited in CamCraftLabs#639 awaits independent verification."
+  ]
 }

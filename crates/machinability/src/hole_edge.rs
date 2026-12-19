@@ -9,6 +9,7 @@ use crate::geom::{Mesh, V, add, cross, dot, len, scale, sub};
 use crate::hole_side::{EDGE_RATIO, PARALLEL, Side, nearest_side};
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::Settings;
+use crate::text::{f1, f2, tr};
 use findings::Severity;
 
 /// A face that borders the cut of the cylinder within this many radii counts as touching it. It is
@@ -222,24 +223,28 @@ fn side_hit(rules: &Rules, g: &CylGroup, side: Side, s: &Settings) -> Hit {
     let (severity, measure, limit) = if thin {
         (
             Severity::Costly,
-            format!("web {:.2} mm", side.web),
-            format!("{} mm or more", s.min_wall),
+            tr!("web.measure", web = f2(side.web)),
+            tr!("limit.mm", limit = s.min_wall),
         )
     } else {
         (
             Severity::Note,
-            format!(
-                "centre {:.2} mm from the side ({:.2} x D)",
-                side.centre,
-                side.centre / d
+            tr!(
+                "web.edge.measure",
+                centre = f2(side.centre),
+                ratio = f2(side.centre / d)
             ),
-            format!("{EDGE_RATIO} x D = {:.1} mm or more", EDGE_RATIO * d),
+            tr!(
+                "web.edge.limit",
+                ratio = EDGE_RATIO,
+                limit = f1(EDGE_RATIO * d)
+            ),
         )
     };
     let extra = if thin {
         String::new()
     } else {
-        "If a screw or pin carries load here, the edge can tear: the 1.5 x D edge distance is a strength rule for joints, not a cutting rule. A bearing or clearance bore may be fine.".to_string()
+        tr!("web.edge.why")
     };
     let faces: Vec<usize> = g.faces.iter().copied().chain([side.face]).collect();
     hit(
@@ -247,13 +252,14 @@ fn side_hit(rules: &Rules, g: &CylGroup, side: Side, s: &Settings) -> Hit {
         HitSpec {
             rule: "MACH-HOLE-EDGE",
             severity: Some(severity),
-            what: format!(
-                "hole D{d:.1} at {} leaves a web of {:.2} mm to side face {}",
-                p3(g.centre),
-                side.web,
-                side.face
+            what: tr!(
+                "web.side.what",
+                d = f1(d),
+                at = p3(g.centre),
+                web = f2(side.web),
+                face = side.face
             ),
-            detail: format!("faces {faces:?} near {}", p3(g.centre)),
+            detail: crate::text::faces_near(&format!("{faces:?}"), &p3(g.centre)),
             measure: Some((measure, limit)),
             extra,
             faces,
@@ -270,17 +276,18 @@ fn pair_hit(rules: &Rules, a: &CylGroup, b: &CylGroup, web: f64, s: &Settings) -
         HitSpec {
             rule: "MACH-HOLE-EDGE",
             severity: Some(Severity::Costly),
-            what: format!(
-                "holes D{:.1} at {} and D{:.1} at {} leave a web of {web:.2} mm between them",
-                2.0 * a.radius,
-                p3(a.centre),
-                2.0 * b.radius,
-                p3(b.centre)
+            what: tr!(
+                "web.pair.what",
+                a = f1(2.0 * a.radius),
+                at = p3(a.centre),
+                b = f1(2.0 * b.radius),
+                other = p3(b.centre),
+                web = f2(web)
             ),
-            detail: format!("faces {faces:?} near {}", p3(at)),
+            detail: crate::text::faces_near(&format!("{faces:?}"), &p3(at)),
             measure: Some((
-                format!("web {web:.2} mm"),
-                format!("{} mm or more", s.min_wall),
+                tr!("web.measure", web = f2(web)),
+                tr!("limit.mm", limit = s.min_wall),
             )),
             extra: String::new(),
             faces,

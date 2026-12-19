@@ -1,6 +1,6 @@
 ---
 issue: 708
-summary: "Machinability 0.4.0 and Moldability 0.3.0 (minor: new checks); the Workshop summaries and the plugin READMEs name the current checks; 0.3.0 and 0.2.0 are not published, so the owner publishes them first or gives both changelog sections as notes"
+summary: "Machinability 0.4.0 and Moldability 0.3.0 (minor: new checks); the Workshop summaries and the plugin READMEs name the current checks; what merges before the release goes into the same sections"
 ---
 
 ## CamCraftLabs#708 - Machinability 0.4.0 and Moldability 0.3.0
@@ -21,10 +21,10 @@ update does not ask for approval again.
 **Why.** `publish.py` refuses a tag that is not the manifest's version, and a changelog section is the
 release's notes, so it lists only what is new in that version.
 
-**Open for the owner.** On 2026-12-19 the newest published releases are v0.2.3 and v0.1.1: 0.3.0 and
-0.2.0 are not published. Either publish them first from `2b4a8027`, or give `publish.py --notes` both
-sections for the new release. With only the new section, users would not read about the checks of
-0.3.0 and 0.2.0.
+**Before the release.** 0.3.0 and 0.2.0 were published on 2026-12-19 from `2b4a8027`, so the notes of 0.4.0
+and 0.3.0 need only their own section. Plugin changes that merged after the version change (#627, #643,
+#648 and the arm root of #615) are in Moldability 0.3.0: no release has that number yet, so their
+entries move from `changelog.d/` into its section.
 
 **Not done here.** The pictures still show Machinability 0.2.2 and Moldability 0.1.0, and the READMEs
 say so. New ones need SolidCraft's window.

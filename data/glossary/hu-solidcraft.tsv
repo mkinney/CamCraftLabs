@@ -29,7 +29,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 114	material	workpiece material (steel, aluminium)	hu	Anyag	SolidCraft assets/locales/hu.json@cd69142937 Material	app UI string	CAD sense; not shop-reviewed
 115	feature	one modelling step (extrude, hole, fillet)	hu	Elem	SolidCraft assets/locales/hu.json@cd69142937 Feature	app UI string	CAD sense; not shop-reviewed
 116	component	one part or subassembly placed in an assembly	hu	Komponens	SolidCraft assets/locales/hu.json@cd69142937 render.pick_component	app UI string	CAD sense; not shop-reviewed
-121	flat pattern	unfolded flat shape of a sheet metal part	hu	Lapminta	SolidCraft assets/locales/hu.json@cd69142937 Flat Pattern	app UI string	CAD sense; not shop-reviewed
+121	flat pattern	unfolded flat shape of a sheet metal part	hu	Lapminta	SolidCraft assets/locales/hu.json@cd69142937 Flat Pattern	app UI string	CAD sense; not shop-reviewed; x-check 2026-12-19: literal; the unfolded sheet is kiterítés / kiterített lemez; suggested: Kiterített lemez
 123	loft	solid blending through several profiles	hu	Áthúzás	SolidCraft assets/locales/hu.json@cd69142937 ui.loft	app UI string	CAD sense; not shop-reviewed
 130	wall	side surface of a part, pocket or boss	hu	Fal	SolidCraft assets/locales/hu.json@cd69142937 Wall	app UI string	CAD sense; not shop-reviewed
 132	slot	narrow straight or curved groove as wide as (or a little wider than) the tool	hu	Horony	SolidCraft assets/locales/hu.json@cd69142937 ui.slot	app UI string	CAD sense; not shop-reviewed

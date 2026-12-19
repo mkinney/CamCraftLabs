@@ -12,6 +12,8 @@ mold** cuts a simple two-plate mold (flat parting plane, sprue, runner, gate, ve
 dowel holes) for the injection machine chosen in Settings, a three-plate mold when the gate is a
 pin gate, or a gravity mold. It refuses a mold that does not fit the machine, and it makes none for
 rotational molding or molded rubber. It does not make a mold with slides or a shaped parting surface.
+It picks the gate's place and takes an edge, fan, tab, tunnel or pin gate. It does not yet keep the gate
+off the show faces named in the dialog.
 
 This repository holds only the release: the workflow that builds the plugin from
 [CamCraftLabs](https://github.com/mkinney/CamCraftLabs) at the commit named in `source.toml`, tests
@@ -29,7 +31,7 @@ CamCraftLabs.
 | A wall thinner than the material's range. | A part with nothing to fix. |
 
 The pictures are from SolidCraft 0.65.0 (macOS) with the plugin at v0.1.0, on sample parts checked
-with the dialog's defaults (injection, PP, pull +Z).
+with the dialog's defaults (injection, PP, pull +Z). Newer checks are not in them.
 
 ## Install
 
@@ -97,7 +99,7 @@ what went wrong and what to do.
 
 ## What each check means
 
-Injection molding (the limits and their sources are in CamCraftLabs' `data/mold/rules.json` and
+Injection molding (the limits and their sources are in CamCraftLabs' `data/mold/rules` and
 `materials.json`):
 
 | Rule | Finding | When it fires |
@@ -115,13 +117,13 @@ Injection molding (the limits and their sources are in CamCraftLabs' `data/mold/
 | `MOLD-WALL-VAR` | Main walls vary too much | The main walls differ by more than 25 % of the nominal wall (amorphous and filled resins) or 12.5 % (unfilled semicrystalline resins, such as PP), even when each change is tapered. Ribs, bosses, small pads, the taper of the required draft and the flow-leader faces named in the dialog are left out |
 | `MOLD-THICK` | Thick section | A section much thicker than the nominal wall: a sink and void risk |
 | `MOLD-CORNER` | Corner radius | A sharp inside corner, or an inside radius below 0.5 x the nominal wall (at least 0.8 mm); or a square or small outside corner behind a rounded inside corner, thicker across the corner than 1.25 x the wall: the outside radius should be the inside radius plus the wall. **Round corners** rounds both |
-| `MOLD-RIB` | Rib out of proportion | A rib thicker than 0.6 x the wall, or taller than 5 x the wall; parallel ribs less than 3 x the wall apart, centre to centre (under 2 x costly, 2 to 3 x a note) |
+| `MOLD-RIB` | Rib out of proportion | A rib thicker than the limit of its plastic and finish (ABS, PC and nylon have their own, stricter behind a show face named in the dialog; other plastics 0.6 x the wall), or taller than 5 x the wall; parallel ribs less than 3 x the wall apart, centre to centre (under 2 x costly, 2 to 3 x a note) |
 | `MOLD-RIB-TIP` | Rib too thin at its edge, or too tall for its base | A drafted rib that thins to less than the material's least wall (costly), or a rib taller than 3 x its base thickness (a note: consider two shorter ribs) |
 | `MOLD-GUSSET` | Gusset out of proportion | A gusset (a thin, sloped plate that braces a boss, rib or wall) higher than 95 % of what it braces, or thicker than 2/3 of the wall (costly); 1/2 to 2/3 of the wall, or a sharp inside corner at the boss (notes). Each finding gives the height ratio and the thickness ratio |
 | `MOLD-BOSS-GAP` | Boss too close | A boss that stands less than 3 mm clear of a side wall without touching it, or two bosses less than 2 x the wall apart (clear gap, boss outside to wall inside or boss to boss); a boss tied to the wall by a rib passes |
 | `MOLD-HINGE` | Living hinge | A hinge that you mark in the dialog (its web is then left out of `MOLD-WALL` and `MOLD-THICK`): a land under 3 x the web or a shoulder radius under 0.38 mm; with a gate set, a gate within one land length of the hinge or a weld line across it (costly); a web outside 0.38 to 0.51 mm, or a material other than PP (note). The panel shows web, land, radius and gate distance with their limits |
 | `MOLD-SHRINK-ANISO` | Unequal shrinkage along and across the flow | A thin flat or box-like part in a glass-filled resin whose flow runs one way for more than 50 mm, from a gate near one end of the long side. With no gate set, the suggested gate is used. A middle gate, several gates or any other part shape gives a note |
-| `MOLD-BOSS` | Boss that will sink or crack | A boss whose wall, from its outside to its core hole, is thicker than 0.6 x the wall; a boss joined to a wall or rib as a thick section |
+| `MOLD-BOSS` | Boss that will sink or crack | A boss whose wall, from its outside to its core hole, is thicker than the limit of `MOLD-RIB`; a boss joined to a wall or rib as a thick section |
 | `MOLD-HOLE-EDGE` | Hole too near an edge or another hole | The web from the side of a hole to the edge of the part, or to the next hole, is under 1 x the hole diameter (the larger one for two holes): the weld line behind the hole sits in a narrow web that cracks first. A note, but costly in a glass-filled grade (`pa66-gf`, `pa6-gf`); the command-line tool also takes `--glass-filled` for a filled plastic that is not in the list, and asks 3 x for a threaded hole |
 | `MOLD-CORE-PIN` | Long thin core | A round hole along the pull, too deep for the core pin that forms it: a blind hole over 3 x its diameter (over 2 x below 12.7 mm), or a through hole over 6 x; a note from 4 x for a through hole under 12.7 mm |
 | `MOLD-TEXT` | Text or detail too fine | Lettering raised or sunk more than 0.25 mm, with side walls that slope less than 30 degrees, or with strokes narrower than 2 x the height or 0.5 mm. One note for each logo or label; the draft and corner findings on its faces are folded into it, and it takes the most serious severity of them |

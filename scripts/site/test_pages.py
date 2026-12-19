@@ -257,15 +257,19 @@ class PagesJobTests(unittest.TestCase):
         self.job = "\n".join(line for line in m.group(1).splitlines() if not line.lstrip().startswith("#"))
         self.text = text
 
-    def test_it_deploys_the_build_of_the_site_job_from_main_and_same_repository_pull_requests(self):
+    def test_it_deploys_the_build_of_the_site_job_from_main_only(self):
         self.assertIn("needs: site", self.job)
-        self.assertIn("github.event_name == 'push' && github.ref == 'refs/heads/main'", self.job)
-        self.assertIn("github.event.pull_request.head.repo.full_name == github.repository", self.job)
-        self.assertIn("dependabot[bot]", self.job)
+        # CamCraftLabs#759: never on a pull request; scripts/workflows/pr_secrets.py holds the exact rule.
+        self.assertIn(
+            "    if: github.ref == 'refs/heads/main' && "
+            "(github.event_name == 'push' || github.event_name == 'workflow_dispatch')\n",
+            self.job,
+        )
+        self.assertNotIn("pull_request", self.job)
         self.assertNotIn("pull_request_target", self.text)
         self.assertIn("name: labs-pages\n", self.job)
 
-    def test_secrets_are_the_two_repository_secrets_and_reach_the_shell_only_through_env(self):
+    def test_secrets_are_the_two_of_the_environment_and_reach_the_shell_only_through_env(self):
         self.assertEqual(set(re.findall(r"secrets\.([A-Z_]+)", self.job)), {"CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"})
         self.assertNotIn("environment: labs-site", self.job)
         for block in re.findall(r"(?ms)^\s+run: (?:\|\n(.*?)(?=^\s+- |\Z)|(.*?)$)", self.job):
@@ -308,7 +312,7 @@ class PagesJobTests(unittest.TestCase):
         self.assertIn("PROJECT: camcraftlabs", self.job)
         self.assertIn('pages deploy "$GITHUB_WORKSPACE/target/pages" --project-name "$PROJECT"', self.job)
         self.assertNotIn("wrangler deploy", self.job.replace("wrangler pages", ""))
-        self.assertIn("format('pr-{0}', github.event.pull_request.number)", self.job)
+        self.assertIn("BRANCH: main\n", self.job)
 
     def test_the_checks_run_in_order_around_the_deploy(self):
         order = ["live-test.mjs before", "pages deploy", "serves this build", "smoke.py --follow", "pages_check.py", "live-test.mjs after"]

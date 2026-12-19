@@ -21,6 +21,7 @@ CONFIDENCE = ['high', 'medium', 'low']
 HEADER = [
     '# provenance: shop-term glossary (CamCraftLabs#593), joined from data/glossary by scripts/glossary/termbase.py.',
     '# Rows of one term and language are in the order to read them: native review first, then the best source.',
+    '# Rows of origin agent are translations by an AI model: no source, no native check; always last.',
     '# Terminology from IATE, © European Union, https://iate.europa.eu (Download IATE, European Union, 2019).',
     '# Contains information licensed under the Open Government Licence – Canada (TERMIUM Plus).',
     '# UI terms from SolidCraft, © SolidCraft contributors, MIT OR Apache-2.0. Book ids: data/glossary/book-sources.tsv.',
@@ -36,7 +37,10 @@ def review_row(r):
 
 
 def order(row):
-    """Sort key inside one term and language. Low rows come after the reviewed catalogs, app UI strings last."""
+    """Sort key inside one term and language. Low rows come after the reviewed catalogs, then app UI strings;
+    an agent translation has no source and is always last."""
+    if row['origin'] == 'agent':
+        return (5, 0, 0)
     origin = ORIGINS.index(row['origin'])
     if row['origin'] == 'native-review':
         return (0, origin, 0)
@@ -46,6 +50,11 @@ def order(row):
     if row['confidence'] == 'low':
         return (3, origin, grade)
     return (1 if row['origin'] in ('books', 'termbase') else 2, origin, grade)
+
+
+def agent_rows(gdir, lang):
+    """The agent translations of the product terms (CamCraftLabs#756): no source, so they only fill what is left."""
+    return [dict(r, origin='agent') for r in tsv(os.path.join(gdir, lang + '-products-agent.tsv'))]
 
 
 def languages(gdir):
@@ -71,6 +80,8 @@ def language_rows(gdir, lang):
                 if row['source'].startswith('native review'):
                     continue  # the review file carries this verdict
             cells.setdefault(r['term'], []).append(row)
+    for row in agent_rows(gdir, lang):
+        cells.setdefault(row['term'], []).append(row)
     for term, row in empty.items():
         cells.setdefault(term, [dict(row, origin='')])
     out = []
@@ -124,7 +135,8 @@ def main(argv=None):
         rows = [r for lang in langs for r in language_rows(args.glossary, lang)
                 if r['term'].lower() == args.term.lower()]
         if not rows:
-            print('no row for "%s"; the terms are in terms.tsv and terms-more.tsv' % args.term, file=sys.stderr)
+            print('no row for "%s"; the terms are in terms.tsv, terms-more.tsv and terms-products.tsv; the product terms have native '
+                  'terms only in the languages with a <lang>-products-agent.tsv' % args.term, file=sys.stderr)
             return 1
         sys.stdout.reconfigure(encoding='utf-8')
         print(show(rows[0]['term'], rows))
