@@ -7,8 +7,8 @@
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{control, log, ui};
 use super::{
-    Last, bodies, checked, draw, export, fingerprint, invalid, keep, run, say, settings_for,
-    status, status_after_fix, token, with_pick,
+    Last, bodies, checked, draw, export, fingerprint, hinge_marks, invalid, keep, run, say,
+    settings_for, status, status_after_fix, token, with_pick,
 };
 use crate::fix::{self, Kind};
 use crate::options::PANEL;
@@ -38,6 +38,7 @@ pub(super) fn take_back(made: &[Value]) -> Result<(), PluginError> {
 
 pub(super) fn fix(params: &Value, kind: Kind) -> Result<Value, PluginError> {
     let s = settings_for(&with_pick(params)?)?;
+    let marks = hinge_marks(params)?;
     let finding = fix::finding_param(params).map_err(|e| invalid("finding", e))?;
     let bodies = bodies()?;
     if bodies.len() != 1 {
@@ -48,7 +49,7 @@ pub(super) fn fix(params: &Value, kind: Kind) -> Result<Value, PluginError> {
     }
     control::progress(0.1, "checking the part");
     let text = export()?;
-    let before = checked(&text, &s, &bodies)?.check;
+    let before = checked(&text, &s, &marks, &bodies)?.check;
     let brep = machinability_web::step::read(&text).map_err(PluginError::Unsupported)?;
     let plan = match fix::plan(&before, &brep, kind, finding) {
         Ok(plan) => plan,
@@ -68,7 +69,7 @@ pub(super) fn fix(params: &Value, kind: Kind) -> Result<Value, PluginError> {
         }
     }
     control::progress(0.6, "checking the changed design");
-    let after = export().and_then(|text| checked(&text, &s, &bodies));
+    let after = export().and_then(|text| checked(&text, &s, &marks, &bodies));
     let after = match after {
         Ok(after) => after,
         Err(e @ PluginError::Cancelled) => return Err(e),

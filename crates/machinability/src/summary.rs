@@ -25,7 +25,7 @@ pub fn checks_label(n: usize) -> String {
 /// The titles of the rules that ran, in rule-id order (the rules are a `BTreeMap`), in lower case. The stock,
 /// travel (and near-travel), thread and finish rules run only when the stock, the travel, a thread
 /// or a finish finer than the standard one is given; the spindle speed rule only when a machine
-/// with specs is picked.
+/// with specs is picked, and the sheet bend rule only for a material with a least bend radius.
 pub fn checks(rules: &Rules, s: &Settings) -> Vec<String> {
     rules
         .rules
@@ -35,6 +35,10 @@ pub fn checks(rules: &Rules, s: &Settings) -> Vec<String> {
             "MACH-TRAVEL" | "MACH-NEAR-TRAVEL" => s.travel.is_some(),
             // only with a picked machine that has specs (CamCraftLabs#572)
             "MACH-SPINDLE-SPEED" => s.machine.is_some(),
+            // only for a sheet metal with a least bend radius (CamCraftLabs#642)
+            "MACH-SHEET-BEND" => {
+                crate::material::lookup(&s.material).is_ok_and(|(_, m)| !m.bend_k.is_empty())
+            }
             "MACH-HARDEN" => s.hardened,
             // a typed thread, a confirmed tap drill match or a feature's thread (CamCraftLabs#616)
             "MACH-THREAD" | "MACH-THREAD-ENGAGE" => {
@@ -126,14 +130,14 @@ mod tests {
         let r = rules().expect("rules");
         let s = Settings::default();
         let c = checks(&r, &s);
-        // every rule but stock, travel, near travel, the two thread rules, finish, spindle speed
-        // and harden, which need a setting
-        assert_eq!(c.len(), r.rules.len() - 8);
+        // every rule but stock, travel, near travel, the two thread rules, finish, spindle
+        // speed, sheet bend and harden, which need a setting
+        assert_eq!(c.len(), r.rules.len() - 9);
         let fine = Settings {
             finish_ra: 0.8,
             ..Settings::default()
         };
-        assert_eq!(checks(&r, &fine).len(), r.rules.len() - 7);
+        assert_eq!(checks(&r, &fine).len(), r.rules.len() - 8);
         assert!(c.contains(&"sharp inside corner".to_string()));
         assert!(!c.contains(&"part is larger than the stock".to_string()));
         let with_stock = Settings {

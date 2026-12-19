@@ -20,7 +20,8 @@ fn the_sample_parts_keep_their_ratings() {
         ("undercut", (Verdict::CannotBeMade, None)),
         ("strip", (Verdict::Costly, Some(70))),
         ("wall", (Verdict::CannotBeMade, None)),
-        ("wall_uniform", (Verdict::Costly, Some(76))),
+        // MOLD-WALL-VAR (CamCraftLabs#649) takes 8 of its points.
+        ("wall_uniform", (Verdict::Costly, Some(68))),
         ("thick", (Verdict::Costly, Some(76))),
         ("rib", (Verdict::Costly, Some(74))),
         ("boss", (Verdict::Costly, Some(74))),

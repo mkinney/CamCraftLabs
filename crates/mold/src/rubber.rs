@@ -95,6 +95,7 @@ pub fn material(id: &str) -> Result<(String, Material), String> {
         key,
         Material {
             name: row.name.clone(),
+            family: None,
             wall_mm: None,
             wall_open: Some(OPEN_UNDERCUT.into()),
             strip_pct: None,
@@ -264,6 +265,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         pull: s.pull,
         pull_label: label(s.pull),
         parting,
+        process: s.process.clone(),
         material: mat_id,
         nominal_wall: None,
         spacing: field.spacing,
@@ -274,5 +276,6 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         cast: None,
         hints: Vec::new(),
         hint_marks: Vec::new(),
+        hinges: Vec::new(),
     })
 }

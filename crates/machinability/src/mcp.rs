@@ -108,6 +108,7 @@ fn tool_def() -> Value {
                 "path": { "type": "string", "description": "Path of a .step, .stp, .solidcraft or .sc file (or a reader .json)" },
                 "directions": { "description": "Tool directions: \"top\" (default: 3-axis, one setup, from the top only), \"6\" (3-axis, the part flipped: any of the 6 sides, several setups), \"4axis\" (4-axis indexing, rotary A around X: top, front, bottom, back and 45 degrees between; \"4axis-b\" for B around Y; a \"-reclamp\" suffix adds the two ends of the rotary axis), \"3+2\" (5-axis indexed: the 6 sides and 12 directions at 45 degrees), or a list such as [\"+z\", \"-x\"]. Simultaneous 5-axis is not rated.", "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }] },
                 "tool_min_radius": { "type": "number", "description": "Smallest tool radius in mm (default 3.0: a 6 mm end mill; 1/4 inch is 3.18). Molds and dies often use smaller tools: give a smaller radius for them." },
+                "min_drill": { "type": "number", "minimum": 0, "description": "Smallest practical drill diameter in mm (default 3.0); a smaller hole is MACH-HOLE-SMALL. The smallest tool's diameter is the limit when it is smaller; 0 turns the check off." },
                 "stock": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3, "description": "Stock size X, Y, Z in mm" },
                 "travel": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3, "description": "Machine travel X, Y, Z in mm" },
                 "workholding_height": { "type": "number", "description": "Height of the vise or fixture under the part in mm, for the Z room of MACH-NEAR-TRAVEL (default 100, at most a quarter of the Z travel)" },
@@ -116,6 +117,7 @@ fn tool_def() -> Value {
                 "material": { "type": "string", "description": "Work material, an id of list_materials (default aluminum-6061); for example steel-1018 (cold-rolled), steel-a36 (hot-rolled), stainless-304, titanium-6al4v, acetal (Delrin), hardwood" },
                 "coolant": { "type": "string", "enum": ["flood", "mist", "air", "none"], "description": "The machine's coolant (default flood; a machine whose data names its coolant fills it): flood, mist, air (air blast only) or none (dry). MACH-COOLANT is raised when the material wants more." },
                 "threads": { "type": "array", "items": { "type": "string" }, "description": "Threads of the part (a STEP file has none), each SPEC:DEPTH or SPEC:DEPTH:HOLE_DEPTH in mm, for example M6x1:12:16 or 1/4-20 UNC:10" },
+                "bored_holes": { "type": "array", "items": { "type": "integer", "minimum": 0 }, "description": "Wall face ids explicitly machined by boring, including standard drill diameters. Other nonstandard diameters and diameters over 32 mm are checked automatically." },
                 "finish": { "description": crate::finish::mcp_description(), "oneOf": [{ "type": "string" }, { "type": "number" }] },
                 "hardened": { "type": "boolean", "description": "The part is hardened (quenched) after machining (default false). For a steel, MACH-HARDEN then reports sharp inside edges (floor edges included), blind holes and thin sections beside thick ones." }
             },
@@ -225,16 +227,16 @@ pub fn settings_from(args: &Value) -> Result<Settings, String> {
     };
     s.stock = size("stock")?;
     s.travel = size("travel")?;
-    for name in ["workholding_height", "tool_length"] {
+    for name in ["workholding_height", "tool_length", "min_drill"] {
         let Some(v) = args.get(name).filter(|x| !x.is_null()) else {
             continue;
         };
         let x = v.as_f64().ok_or(format!("{name}: a number in mm"))?;
         let x = crate::settings::length(name, x)?;
-        if name == "tool_length" {
-            s.tool_length = Some(x);
-        } else {
-            s.workholding_height = Some(x);
+        match name {
+            "tool_length" => s.tool_length = Some(x),
+            "min_drill" => s.min_drill = x,
+            _ => s.workholding_height = Some(x),
         }
     }
     let mut machine_coolant = None;
@@ -268,6 +270,20 @@ pub fn settings_from(args: &Value) -> Result<Settings, String> {
             let t = t.as_str().ok_or("threads: each thread is a string")?;
             s.threads.push(crate::settings::parse_thread(t)?);
         }
+    }
+    if let Some(list) = args.get("bored_holes").filter(|v| !v.is_null()) {
+        s.bored_holes = list
+            .as_array()
+            .ok_or("bored_holes: give a list of wall face ids")?
+            .iter()
+            .map(|v| {
+                v.as_u64()
+                    .and_then(|id| usize::try_from(id).ok())
+                    .ok_or_else(|| {
+                        "bored_holes: each face id must be a nonnegative integer".to_string()
+                    })
+            })
+            .collect::<Result<_, _>>()?;
     }
     match args.get("finish") {
         None | Some(Value::Null) => {}

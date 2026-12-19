@@ -132,6 +132,20 @@
         { "fix": "Add material at the edge (a lug or a thicker wall).", "trade_off": "More weight and material, and a larger part." }
       ]
     },
+    "MACH-HOLE-BORE": {
+      "severity": "costly",
+      "title": "Bored hole reach and chip room",
+      "why": "A long boring bar deflects. A blind bored hole also needs room below the finished wall for chips and tool clearance. Geometry alone does not say whether a hole is bored or circular-milled.",
+      "source": "Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), boring guidelines as given in CamCraftLabs#638",
+      "source_checked": false,
+      "pages": ["4.47, 4.52-4.53"],
+      "suggestions": [
+        { "fix": "Shorten the bored length, or use stepped diameters to shorten each reach.", "trade_off": "The shape changes; check the mating part." },
+        { "fix": "Use a solid carbide boring bar for reach up to about 8 x D, or circular-mill with an end mill that reaches.", "trade_off": "Special tooling and a suitable machining strategy; this check does not verify the chosen tool." },
+        { "fix": "If bored, drill or rough at least D / 4 deeper than the full-diameter wall.", "trade_off": "More depth and less material below; circular milling does not need this allowance." },
+        { "fix": "Make it a through hole, if nothing below needs the material.", "trade_off": "The part no longer seals; allow clearance under the part for the tool to break through.", "when": "through_hole" }
+      ]
+    },
     "MACH-HOLE-DEEP": {
       "severity": "costly",
       "title": "Deep hole",
@@ -177,6 +191,31 @@
       "suggestions": [
         { "fix": "Add a flat spot (a boss or a counterbore) square to the hole axis.", "trade_off": "A small change of the shape." },
         { "fix": "Mill a flat spot first and then drill.", "trade_off": "An extra operation." }
+      ]
+    },
+    "MACH-HOLE-SMALL": {
+      "severity": "note",
+      "title": "Hole smaller than a practical drill",
+      "why": "A small drill breaks easily, so a hole under about 3 mm is drilled slowly, with many short pecks. If the hole is only for a pin or a vent, it can often be larger.",
+      "source": "Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.5 machined round holes: very small drilled holes avoided, about 3 mm (1/8 in) a convenient lower limit for production",
+      "source_checked": false,
+      "pages": [],
+      "suggestions": [
+        { "fix": "Make the hole 3 mm (1/8 in) or larger.", "trade_off": "A larger pin or screw, and more room needed round the hole; check the mating part." },
+        { "fix": "Keep the diameter and make the hole shallower, or counterbore it from one side so that the small drill cuts only a short length.", "trade_off": "Less length to hold a pin; a counterbore is an extra tool and shows on the part." },
+        { "fix": "Keep the hole and plan for it: a spot drill first, a short carbide drill, a high spindle speed and pecks that clear the chips.", "trade_off": "Extra tools and a longer cycle, and a broken drill in the hole can scrap the part." }
+      ]
+    },
+    "MACH-CBORE": {
+      "severity": "note",
+      "title": "Counterbore does not fit a standard cap screw",
+      "why": "A counterbore for a socket head cap screw is cut with a stock counterbore tool whose pilot fits the clearance hole. The clearance hole names the screw; the counterbore should then be that screw's diameter (within 0.25 mm, our own tolerance) and at least as deep as its head, or the shop needs a special tool or an interpolated bore, and the head may not seat. A stepped bore for a bearing or a bushing is not a screw counterbore.",
+      "source": "Machinery's Handbook (31st ed., Industrial Press, 2020): drill and counterbore sizes for metric socket head cap screws; Machinery's Handbook (31st ed., Industrial Press, 2020): drill and counterbore sizes for socket head cap screws (1960 series)",
+      "source_checked": true,
+      "pages": ["1744", "1815"],
+      "suggestions": [
+        { "fix": "Make the counterbore the table diameter of the screw, and at least as deep as its head.", "trade_off": "A larger or deeper counterbore; check the wall beside it." },
+        { "fix": "If no stock tool fits, mill the counterbore with an end mill by circular interpolation.", "trade_off": "Slower than a counterbore tool, and a program for each size." }
       ]
     },
     "MACH-STOCK": {
@@ -375,6 +414,19 @@
         { "fix": "Cut slower (lower speed and a lighter cut), so that less heat is made at the edge.", "trade_off": "Longer cycle and a higher cost for each part." },
         { "fix": "Use coated carbide tools made for dry cutting of this material.", "trade_off": "Dearer tools; the coating does not carry the chips out of a deep hole." },
         { "fix": "Choose a material that cuts well with the coolant the machine has (for example aluminium or free-cutting brass instead of stainless steel on a dry machine).", "trade_off": "Strength, corrosion or weight of the part change." }
+      ]
+    },
+    "MACH-SHEET-BEND": {
+      "severity": "costly",
+      "title": "Sheet bend tighter than the material takes",
+      "why": "The outside of a bend is stretched, and more so the smaller the inside radius is against the thickness. Under the material's least radius, a multiple k of the thickness, the outside cracks. Harder and thicker sheet needs a larger radius, and a bend along the rolling grain a larger one than a bend across it.",
+      "source": "Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999): least bend radii of cold-rolled strip steel by temper and grain direction, Table 3.4.1; Bowman, Sheet Metal Work (Crowood, 2014): least bend radii of aluminium 1050A-H14, Table 10",
+      "source_checked": false,
+      "pages": ["3.62", "205 of the PDF"],
+      "suggestions": [
+        { "fix": "Open the inside radius to the least radius of the material or more.", "trade_off": "The flat pattern changes, and the flanges have less flat length beside the bend." },
+        { "fix": "Use a softer temper of the same metal, which bends tighter.", "trade_off": "A softer part is weaker and dents more easily; check the bend limit of the new temper." },
+        { "fix": "Use thinner sheet, since the least radius falls with the thickness.", "trade_off": "Less stiffness and strength." }
       ]
     },
     "MACH-SHEET-PART": {
