@@ -64,7 +64,7 @@ fn on_while_it_is_on() {
         for control in [LINUXCNC, PATHPILOT] {
             assert_eq!(found(control, &body), [(2, "comp-already-on")], "{control}");
         }
-        // Haas and FANUC have no such fact.
+        // Haas has no such fact.
         assert_eq!(found(HAAS, &body), []);
     }
 }
@@ -112,6 +112,59 @@ fn a_switch_in_the_arc_mode() {
     // Nothing to cancel.
     clean(FANUC, "G2 X2 Y0 I1 J0\nG40\nG1 X0\n");
     assert_eq!(listed(FANUC, "M98 P10\nG41 D1\n"), [1, 2]);
+}
+
+#[test]
+fn on_again_in_the_arc_mode() {
+    // Already on: the two FANUC manuals do not agree, so it is listed.
+    for again in ["G41 D1", "G41 D2", "G42 D1"] {
+        let alone = format!("G41 D1 G1 X10\nG3 X20 Y10 I0 J10\n{again}\nG1 Y20\nG40 G1 X0\n");
+        assert_eq!(found(FANUC, &alone), [], "{again}");
+        assert_eq!(listed(FANUC, &alone), [3], "{again}");
+        let moving = format!("G41 D1 G1 X10\n{again} G3 X20 Y10 I0 J10\nG40 G1 X0\n");
+        for control in [FANUC, HAAS] {
+            assert_eq!(found(control, &moving), [], "{control} {again}");
+            assert_eq!(listed(control, &moving), [2], "{control} {again}");
+        }
+    }
+    // After a call it is not known whether it was on.
+    let call = "M98 P10\nG2 X2 Y0 I1 J0\nG41 D1\nG1 X10\n";
+    let hits = found(FANUC, call);
+    assert!(hits.iter().all(|f| f.1 != "comp-in-arc-mode"), "{hits:?}");
+    assert!(listed(FANUC, call).contains(&3));
+    // Cancelled before: a start, and an error.
+    let start = "G41 D1 G1 X10\nG40 G1 X0\nG2 X2 Y0 I1 J0\nG41 D1\nG1 X10\n";
+    assert_eq!(found(FANUC, start), [(4, "comp-in-arc-mode")]);
+}
+
+#[test]
+fn normal_direction_control_is_not_compensation() {
+    // On FANUC, G40.1 to G42.1 are normal direction control (modal group 18).
+    for code in ["G41.1", "G42.1"] {
+        for body in [
+            format!("{code}\nG2 X2 Y0 I1 J0\nG40.1\nM30\n"),
+            format!("{code} G1 X5\nG40.1\nG18\nM30\n"),
+            format!("{code}\nG18\nM30\n"),
+        ] {
+            assert_eq!(found(FANUC, &body), [], "{body}");
+        }
+        // It does not change that G41 is on, and its block is listed when it has axis words.
+        let both = format!("G41 D1 G1 X10\n{code}\nG40.1\nG18\n");
+        assert_eq!(found(FANUC, &both), [(4, "plane-under-comp")]);
+        assert_eq!(listed(FANUC, &format!("{code} G1 X5\n")), [1]);
+        // Haas has no fact for these codes.
+        assert_eq!(found(HAAS, &format!("{code} G1 X5\nM30\n")), []);
+    }
+}
+
+#[test]
+fn the_program_ends_with_compensation_on() {
+    for end in ["M2", "M30"] {
+        let body = format!("G41 D1 G1 X10\n{end}\n");
+        let r = after_head(FANUC, &body);
+        assert_eq!(found(FANUC, &body), [(2, "code-under-comp")]);
+        assert_eq!(r.findings[0].severity, Severity::Warning, "no alarm");
+    }
 }
 
 #[test]
@@ -170,7 +223,15 @@ fn codes_that_need_it_off() {
         (&[HAAS], "G103 P1"),
         (&[HAAS], "G31 X20 F50"),
         (&[HAAS], "M0"),
-        (&[HAAS], "M30"),
+        (&[HAAS], "G35 X1 Y1 Z-1 F50"),
+        (&[HAAS], "G36 X1 Y1 Z-1 F50"),
+        (&[HAAS], "G136 X1 Y1 Z-1 F50"),
+        (&[HAAS], "M96 P20 Q30"),
+        (&[PATHPILOT, FANUC], "G47 X1 Y1"),
+        (&[FANUC], "G45 X20"),
+        (&[FANUC], "G46 X20"),
+        (&[FANUC], "G48 X20"),
+        (&[HAAS, FANUC], "M30"),
     ] {
         let body = format!("G41 D1 G1 X10\n{code}\n");
         for control in BUILTIN {

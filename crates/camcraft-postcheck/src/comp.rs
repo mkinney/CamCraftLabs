@@ -35,7 +35,7 @@ impl State {
         self.comp == Mode::Set(true)
     }
 
-    /// Takes G40 (`on` false) or G41, G41.1, G42, G42.1.
+    /// Takes G40 (`on` false), or G41 or G42 (and G41.1 or G42.1 where a fact says so).
     pub(crate) fn set_comp(&mut self, on: bool) {
         self.lead = match (self.comp, on) {
             (Mode::Unknown, _) => Lead::Unsure,
@@ -124,9 +124,14 @@ pub(crate) fn check(cx: &mut Ctx<'_>, b: &Block, fx: &Effects, before: &Before) 
         .filter_map(|(r, of)| Some((r, *codes.iter().find(|c| of.contains(c))?)))
         .collect();
     let mut plane_ruled = false;
+    let mut again_ruled = false;
     for (rule, code) in hits {
         plane_ruled |=
             is_plane(code) && matches!(rule, Rule::CompPlane { .. } | Rule::PlaneUnderComp { .. });
+        again_ruled |= matches!(
+            rule,
+            Rule::CompAlreadyOn { .. } | Rule::CompInArcMode { .. }
+        );
         match outcome(&cx.state, b, rule, code, before) {
             Outcome::Quiet => {}
             Outcome::Finding(id, message) => {
@@ -143,6 +148,12 @@ pub(crate) fn check(cx: &mut Ctx<'_>, b: &Block, fx: &Effects, before: &Before) 
     let replaned = codes.iter().any(|c| is_plane(*c)) && before.plane != cx.state.plane;
     if stays_on && replaned && !plane_ruled {
         let why = "plane change while cutter radius compensation is on: no fact says what this control does";
+        cx.report.skip(b.line, why);
+    }
+    let again = stays_on && (b.has_code(g(410)) || b.has_code(g(420)));
+    if again && !again_ruled && has_geometry(b) && cx.state.motion.get().is_some_and(is_arc) {
+        let why =
+            "G41 or G42 in an arc while compensation is on: a change of side or D is not checked";
         cx.report.skip(b.line, why);
     }
     if let Some(lead) = cx.state.take_lead(b, fx) {
@@ -198,7 +209,8 @@ fn outcome(s: &State, b: &Block, rule: &Rule, code: Code, before: &Before) -> Ou
     }
 }
 
-/// G40, G41 or G42 while the motion mode is an arc. A G40 with nothing to cancel is no switch.
+/// G40, G41 or G42 while the motion mode is an arc. A G40 with nothing to cancel is no switch. A
+/// G41 or G42 while compensation is on is no start: the facts do not agree on it, so it is listed.
 fn in_arc_mode(s: &State, code: Code, before: Mode<bool>) -> Outcome {
     let cancels = code == g(400);
     if cancels && matches!(before, Mode::Set(false) | Mode::Unset) {
@@ -206,12 +218,16 @@ fn in_arc_mode(s: &State, code: Code, before: Mode<bool>) -> Outcome {
     }
     let code = name(code);
     match s.motion {
-        Mode::Set(m) if is_arc(m) && cancels && before.is_unknown() => {
+        Mode::Set(m) if is_arc(m) && !cancels && before == Mode::Set(true) => {
             Outcome::NotChecked(format!(
-                "{code} in {}: not known whether cutter radius compensation was on",
+                "{code} again in {}: the facts do not agree on whether this control refuses it",
                 name(m)
             ))
         }
+        Mode::Set(m) if is_arc(m) && before.is_unknown() => Outcome::NotChecked(format!(
+            "{code} in {}: not known whether cutter radius compensation was on",
+            name(m)
+        )),
         Mode::Set(m) if is_arc(m) => Outcome::Finding(
             "comp-in-arc-mode",
             format!("{code} while the motion mode is {}", name(m)),

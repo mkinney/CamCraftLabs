@@ -250,6 +250,10 @@ pub struct Binding {
     /// block with axis words is listed as not checked.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub length_offset_takes_axes: Option<FactRef>,
+    /// The fact that G41.1 and G42.1 turn cutter radius compensation on. Without one they can be
+    /// another function (normal direction control on FANUC), and the walk does not follow them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dynamic_comp: Option<FactRef>,
     /// The fact that `;` ends a block, so that text after it is the next block. Without one, `;`
     /// starts a comment.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -276,6 +280,7 @@ impl Binding {
             .chain(&self.dwell_takes_x)
             .chain(&self.cycle_follows_plane)
             .chain(&self.length_offset_takes_axes)
+            .chain(&self.dynamic_comp)
             .chain(&self.semicolon_ends_block)
             .chain(self.cycle_words_kept.iter().map(|k| &k.fact))
     }

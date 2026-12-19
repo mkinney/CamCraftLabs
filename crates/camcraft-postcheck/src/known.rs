@@ -271,9 +271,10 @@ impl Effects {
 
 /// The codes outside [`reads_axes_in_active_mode`] that are never a motion mode: with no axis or
 /// arc words in their block, the motion mode stays. They are the transforms, G43.1, the block
-/// look-ahead of Haas (G103) and its smoothness (G187).
+/// look-ahead of Haas (G103), its smoothness (G187), and normal direction control (G40.1, G41.1,
+/// G42.1).
 pub(crate) fn is_setting(c: Code) -> bool {
-    is_transform(c) || matches!(c.1, 431 | 1030 | 1870)
+    is_transform(c) || matches!(c.1, 401 | 411 | 421 | 431 | 1030 | 1870)
 }
 
 /// The block has a word that a move can use: an axis, an arc centre or a radius.

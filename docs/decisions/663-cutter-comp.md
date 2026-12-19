@@ -4,24 +4,25 @@ An addition to [663-post-checker.md](663-post-checker.md), whose rules hold here
 
 ### A category of its own: cutter compensation
 
-**Decided.** `comp.rs` checks G40, G41, G42 (and G41.1, G42.1). Before, the checker knew that compensation was on only for a canned cycle, an M6 and a G53 move.
+**Decided.** `comp.rs` checks G40, G41 and G42, and G41.1 and G42.1 where they are compensation. Before, the checker knew that compensation was on only for a canned cycle, an M6 and a G53 move.
 
 | Check | PathPilot | LinuxCNC | Haas NGC | FANUC 0i-F |
 |---|---|---|---|---|
 | turned on while it is on | error | error | no fact | no fact |
 | on in a plane that does not allow it | no fact | error: G19 | error: G18, G19 | no fact |
 | change of plane while it is on | listed | listed | error: to G18, G19 | error |
-| a code refused while it is on | error: G54 to G59.3, G54.1, G28, G30 | error: G54 to G59.3, G28, G30, G38.2 to G38.5 | error: M0, M1, M2, M30, G31, G103 | no fact |
-| G40, G41 or G42 in G2 or G3 mode | no fact | no fact | no fact | error |
+| a code refused while it is on | error: G54 to G59.3, G54.1, G28, G30, G47 | error: G54 to G59.3, G28, G30, G38.2 to G38.5 | error: M0, M1, M2, M30, M96, G31, G35, G36, G103, G136 | error: G45 to G48; warning: M2, M30 |
+| G40, G41 or G42 in G2 or G3 mode, as a start or a cancel | no fact | no fact | no fact | error |
+| G41 or G42 again in an arc | error: already on | error: already on | listed | listed |
 | the first move after G41 or G42 is an arc | warning | listed | error | error |
 | the first move after G40 is an arc | error | error | error | error |
-| G41.1, G42.1 with no D | no fact | error | no fact | no fact |
+| G41.1, G42.1 with no D | no fact | error | no fact | not compensation |
 
 "Listed" is a "not checked" line in the report.
 
 **Why.** A contour with compensation is the usual finishing pass of a 2D part, and these are the faults that a post makes there: a G40 that is missing before the next work offset, or a lead-out arc that comes right after the G40. The control stops in the middle of the job.
 
-**Severity.** PathPilot's warning for an arc as the lead-in cites its post processor guidelines, which are a recommendation. The Haas facts say that the control does not allow the combination, and count as errors like its other "conflicts with" facts.
+**Severity.** PathPilot's warning for an arc as the lead-in cites its post processor guidelines, which are a recommendation. The Haas facts say that the control does not allow the combination, and count as errors like its other "conflicts with" facts. FANUC's fact for M2 and M30 says that a program must end in cancel mode, but also that M2 and M30 enter that mode themselves. It names no alarm, so this is a warning.
 
 **Dropped.** The length of the lead-in and lead-out move against the tool radius: LinuxCNC, PathPilot and Haas have such a fact, but the tool radius is in the control's table, not in the program. A missing D with G41 on Haas: the fact says that the word is needed, but not whether a D from before counts.
 
@@ -32,6 +33,18 @@ An addition to [663-post-checker.md](663-post-checker.md), whose rules hold here
 **Decided.** The state of the compensation is now one of three. After a call, or a branch that may have switched it, it is not known, and no finding rests on it. The next G40, G41 or G42 makes it known again. An arc after a G40 that may have had nothing to cancel is listed.
 
 **Why.** "Off" after a call was good enough while it only kept a finding away. Here it would make one: a G41 after a call would look like a start.
+
+### G41.1 and G42.1 are compensation only where a fact says so
+
+**Decided.** The binding has a field `dynamic_comp` for the fact. LinuxCNC and PathPilot have one. On the other controls the walk does not follow these codes: they do not change the compensation, and a block of theirs with axis or arc words is listed.
+
+**Why.** On FANUC, G40.1, G41.1 and G42.1 are normal direction control, in a modal group of their own. Read as compensation, they made false errors, and G40.1 did not clear them.
+
+### FANUC: G41 or G42 again in an arc mode
+
+**Decided.** It is an error only when compensation was off, so that the code is a start. When it was on, or not known, it is listed.
+
+**Why.** The handbook's alarm speaks of the code being commanded in an arc mode, and its reason is that compensation must start and end in a straight move. The operator's manual lets a program give the code again while compensation is on. The two do not agree.
 
 ### Which move carries out the switch
 
@@ -48,6 +61,8 @@ An addition to [663-post-checker.md](663-post-checker.md), whose rules hold here
 ### What it can miss
 
 - A code that needs compensation off, after a call or a branch that may have left it on: only the call or the branch is listed.
+- On Haas, a change of side or of D in an arc: a block with G41 or G42 is listed, a D alone is not.
+- On FANUC, a G54 to G59 in the start-up block, which the operator's manual says not to command.
 - A G10 that changes the tool table while compensation is on (LinuxCNC and PathPilot refuse L1, L10 and L11): the rule has no test of the L word.
 - A category that a control covers in part: the table above shows the parts. The report says "not covered" only for a category with no rule at all.
 - On Haas, a G40 alone in its block waits for the next X or Y move. An M30 before that move is not reported.

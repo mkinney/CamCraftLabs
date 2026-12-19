@@ -7,6 +7,8 @@
     {"subject": "canned-cycle R", "qualifier": "", "predicate": "word_meaning", "object": "retract position along axis perpendicular to active plane", "source": "LinuxCNC Documentation (PDF)", "page": 962},
   "length_offset_takes_axes":
     {"subject": "G43.1", "qualifier": "", "predicate": "requires_word", "object": "axis words", "source": "LinuxCNC Documentation (PDF)", "page": 952},
+  "dynamic_comp":
+    {"subject": "G41.1", "qualifier": "", "predicate": "is_a", "object": "dynamic cutter compensation left of path", "source": "LinuxCNC Documentation (PDF)", "page": 951},
   "rules": [
     {"check": "modal-group", "group": "G3 (distance mode)", "codes": ["G90", "G91"], "severity": "error",
      "fact": {"subject": "G", "qualifier": "", "predicate": "same_block", "object": "unlimited count, maximum one per modal group", "source": "LinuxCNC Documentation (PDF)", "page": 920}},
