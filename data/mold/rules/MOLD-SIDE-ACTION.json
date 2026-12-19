@@ -15,7 +15,8 @@
     "gravity-sand",
     "gravity-plaster",
     "zamak-gravity",
-    "resin-epoxy"
+    "resin-epoxy",
+    "rotational"
   ],
   "source": "Menges, Michaeli and Mohren, How to Make Injection Molds (3rd ed., Hanser, 2001), slides and angle pins; Jones, The Mould Design Guide (Smithers Rapra, 2008), angle dowels and heel blocks; Dangel, Injection Molds for Beginners (2nd ed., Hanser, 2020), slides; Rees and Catoen, Selecting Injection Molds: Weighing Cost versus Productivity (Hanser, 2006), avoiding side actions",
   "source_checked": true,

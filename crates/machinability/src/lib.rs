@@ -13,9 +13,12 @@ pub mod analysis;
 pub mod angles;
 pub mod apply;
 pub mod approach;
+pub mod bore;
 pub mod brep;
 pub mod bvh;
 pub mod card;
+pub mod cbore;
+pub mod cbore_table;
 pub mod chamferfix;
 pub mod chamfers;
 pub mod checks;
@@ -26,12 +29,17 @@ pub mod cyl;
 pub mod drafts;
 pub mod edgegeo;
 pub mod edges;
+pub mod engage;
 pub mod finish;
 pub mod fix;
 pub mod freeform;
 pub mod geom;
 pub mod groups;
+pub mod harden;
 pub mod hold;
+pub mod hole_edge;
+mod hole_side;
+pub mod hole_small;
 pub mod holefix;
 pub mod holes;
 pub mod machines;
@@ -49,6 +57,7 @@ pub mod render;
 pub mod rules;
 pub mod settings;
 pub mod sheet;
+pub mod sheet_bend;
 pub mod sheet_corners;
 pub mod sheet_flat;
 pub mod sheet_holes;
@@ -92,3 +101,5 @@ pub fn analyze_with_brep(path: &str, s: &Settings) -> Result<(brep::Brep, Analys
 
 #[cfg(test)]
 mod tests;
+
+pub mod slot_depth;

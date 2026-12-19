@@ -4,7 +4,8 @@
   "why": "A small undercut can be pushed off if the part stretches only within its elastic strain; past that it stays deformed.",
   "numbers": "Per cent undercut = (A - B) / B x 100 (Rosato). Allowed (Menges Table 12.2): PS under 0.5 %, ABS under 1.5 %, PP under 2 %, HDPE under 3 %, LDPE under 5 %; rounded lead-in; the wall opposite must be free to move. Hubs allows 5 % for PP, HDPE, PA: the tool takes the book. Engineering resins (CamCraftLabs#609, makers' guides): acetal at most 5 % on a rounded undercut free to flex (DuPont, for Delrin grades); glass-filled nylon not over 3 % (DuPont, for Zytel and Minlon grades); PC, PC blends and glass-filled PA6 best avoided, at most 2 % where the wall can flex, unfilled PA6 and TPU 5 % (Bayer). No page gives unfilled PA66 a limit, so it strips nothing (OPEN-PA66-STRIP).",
   "processes": [
-    "injection"
+    "injection",
+    "rotational"
   ],
   "source": "Menges, Michaeli and Mohren, How to Make Injection Molds (3rd ed., Hanser, 2001), permissible depth of undercuts, Table 12.2; Rosato and Rosato, Injection Molding Handbook (3rd ed., 2000), stripped undercuts and the per cent formula; DuPont, Delrin Molding Guide (acetal resin), stripping undercuts; DuPont, Zytel and Minlon Molding Guide (nylon resins), stripping undercuts; Bayer, Part and Mold Design: Thermoplastics, a design guide, undercuts",
   "source_checked": true,

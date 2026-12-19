@@ -1,1 +1,0 @@
-- The panel's title is "Rating results", not "Machinability" again. SolidCraft's header already shows the plugin's name before the title, and the title no longer repeats the plugin name. Whether the desktop app now shows each header once is not yet checked.

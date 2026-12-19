@@ -1,1 +1,0 @@
-- Ribs set too close together are reported (MOLD-RIB): parallel ribs less than 2 x the wall apart, centre to centre, as costly, and from 2 to 3 x as a note (CamCraftLabs#568).

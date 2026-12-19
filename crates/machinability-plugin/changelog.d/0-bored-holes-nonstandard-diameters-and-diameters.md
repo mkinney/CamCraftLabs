@@ -1,0 +1,1 @@
+- Bored holes: nonstandard diameters and diameters above 32 mm are checked for boring reach (5 x D) and blind chip room (D / 4, a note when the method is unknown because circular milling differs). Common drills keep the drilling rule. Source pages from #638 remain marked unverified.

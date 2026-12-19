@@ -71,6 +71,11 @@ downloading code that adds features (SolidCraft `crates/ui-egui/src/plugin_insta
    (the pull is the way it faces) or one straight edge (the pull runs along it, towards +Z, else
    +Y, else +X), or to **Typed x,y,z** and type it. A pick is saved as its numbers, which
    **Settings** shows; to turn a pull the other way, change their signs there.
+   For a living hinge (a thin web that bends), set **Living hinge** to **Picked faces** and click
+   the flat face of the thin web, one face for each hinge. Type the gate as x,y,z to check its
+   distance from the hinge. The panel shows the web, the land, the shoulder radius and the gate
+   distance with their limits. When an edit removes a marked face, the check asks you to pick it
+   again.
 3. The **Moldability** panel opens: the process, material, pull and parting plane, the nominal wall,
    the count of findings, then each finding, most serious first: what is wrong, where (the faces),
    and the first fix. The summary starts with the verdict: a score of 100 (`ready`), a lower score
@@ -100,13 +105,20 @@ Injection molding (the limits and their sources are in CamCraftLabs' `data/mold/
 | `MOLD-UNDERCUT` | Face that the pull cannot release | Part of the part is held: the mold would have to pass through it on the way out. It needs a side action, or a change to the part |
 | `MOLD-STRIP` | Undercut that must be stripped off | A small undercut, below the material's strip limit, that can be pushed off the core |
 | `MOLD-SIDE-ACTION` | Undercut formed by a side action | An undercut that a side action named in the dialog frees: the part can be made, with a slide. The finding gives the slide's travel and its angle pin (20 degrees) and heel block (22 degrees) |
+| `MOLD-THREAD` | Molded thread | A thread that you name in the dialog by the face of its cylinder and its pitch (`F8:1.5`): an internal thread needs an unscrewing or collapsible core, an external one off the parting line needs slides, and a pitch under 0.8 mm is hard to mold. Threads are not found by themselves |
 | `MOLD-WALL` | Wall outside the material's range | The nominal wall is outside the material's wall range, or faces are thinner than its minimum |
 | `MOLD-WALL-UNIFORM` | Abrupt change of wall thickness | The wall steps from one thickness to another faster than 3 : 1 |
+| `MOLD-WALL-VAR` | Main walls vary too much | The main walls differ by more than 25 % of the nominal wall (amorphous and filled resins) or 12.5 % (unfilled semicrystalline resins, such as PP), even when each change is tapered. Ribs, bosses, small pads, the taper of the required draft and the flow-leader faces named in the dialog are left out |
 | `MOLD-THICK` | Thick section | A section much thicker than the nominal wall: a sink and void risk |
 | `MOLD-CORNER` | Corner radius | A sharp inside corner, or an inside radius below 0.5 x the nominal wall (at least 0.8 mm); or a square or small outside corner behind a rounded inside corner, thicker across the corner than 1.25 x the wall: the outside radius should be the inside radius plus the wall. **Round corners** rounds both |
 | `MOLD-RIB` | Rib out of proportion | A rib thicker than 0.6 x the wall, or taller than 5 x the wall; parallel ribs less than 3 x the wall apart, centre to centre (under 2 x costly, 2 to 3 x a note) |
+| `MOLD-GUSSET` | Gusset out of proportion | A gusset (a thin, sloped plate that braces a boss, rib or wall) higher than 95 % of what it braces, or thicker than 2/3 of the wall (costly); 1/2 to 2/3 of the wall, or a sharp inside corner at the boss (notes). Each finding gives the height ratio and the thickness ratio |
+| `MOLD-BOSS-GAP` | Boss too close | A boss that stands less than 3 mm clear of a side wall without touching it, or two bosses less than 2 x the wall apart (clear gap, boss outside to wall inside or boss to boss); a boss tied to the wall by a rib passes |
+| `MOLD-HINGE` | Living hinge | A hinge that you mark in the dialog (its web is then left out of `MOLD-WALL` and `MOLD-THICK`): a land under 3 x the web or a shoulder radius under 0.38 mm; with a gate set, a gate within one land length of the hinge or a weld line across it (costly); a web outside 0.38 to 0.51 mm, or a material other than PP (note). The panel shows web, land, radius and gate distance with their limits |
 | `MOLD-SHRINK-ANISO` | Unequal shrinkage along and across the flow | A glass-filled resin whose flow runs one way for more than 50 mm (a gate near one end of the long side, or no gate set); a middle gate or several gates give a note |
 | `MOLD-BOSS` | Boss that will sink or crack | A boss whose wall, from its outside to its core hole, is thicker than 0.6 x the wall; a boss joined to a wall or rib as a thick section |
+| `MOLD-HOLE-EDGE` | Hole too near an edge or another hole | The web from the side of a hole to the edge of the part, or to the next hole, is under 1 x the hole diameter (the larger one for two holes): the weld line behind the hole sits in a narrow web that cracks first. A note, but costly in a glass-filled grade (`pa66-gf`, `pa6-gf`); the command-line tool also takes `--glass-filled` for a filled plastic that is not in the list, and asks 3 x for a threaded hole |
+| `MOLD-SNAP` | Snap-fit arm strain | For each straight arm named in the **Snap-fit arms** field (its faces, as `F3,F4,F5`): its length, root thickness, hook overlap and the strain as it bends over the hook. It will fail over the plastic's limit for one assembly (ABS 1.8 %, PC 4.0 %, PA 4.0 %, PA with glass 1.5 %); a note when it holds for one assembly only (above 60 % of that), or for repeated use too. A plastic with no known limit (PP, PE, PS, POM, TPU) gets the strain and no limit |
 
 Below the findings, the **Hints** table gives advice for injection molding, each hint with its
 rule and the book it comes from. They come from an estimate of how the plastic fills the part

@@ -25,7 +25,7 @@ pub fn checks_label(n: usize) -> String {
 /// The titles of the rules that ran, in rule-id order (the rules are a `BTreeMap`), in lower case. The stock,
 /// travel (and near-travel), thread and finish rules run only when the stock, the travel, a thread
 /// or a finish finer than the standard one is given; the spindle speed rule only when a machine
-/// with specs is picked.
+/// with specs is picked, and the sheet bend rule only for a material with a least bend radius.
 pub fn checks(rules: &Rules, s: &Settings) -> Vec<String> {
     rules
         .rules
@@ -35,8 +35,13 @@ pub fn checks(rules: &Rules, s: &Settings) -> Vec<String> {
             "MACH-TRAVEL" | "MACH-NEAR-TRAVEL" => s.travel.is_some(),
             // only with a picked machine that has specs (CamCraftLabs#572)
             "MACH-SPINDLE-SPEED" => s.machine.is_some(),
+            // only for a sheet metal with a least bend radius (CamCraftLabs#642)
+            "MACH-SHEET-BEND" => {
+                crate::material::lookup(&s.material).is_ok_and(|(_, m)| !m.bend_k.is_empty())
+            }
+            "MACH-HARDEN" => s.hardened,
             // a typed thread, a confirmed tap drill match or a feature's thread (CamCraftLabs#616)
-            "MACH-THREAD" => {
+            "MACH-THREAD" | "MACH-THREAD-ENGAGE" => {
                 !(s.threads.is_empty() && s.tapped.is_empty() && s.hole_threads.is_empty())
             }
             // the standard finish (and a rougher one) needs no extra work, so nothing to check
@@ -131,8 +136,11 @@ mod tests {
             "MACH-TRAVEL",
             "MACH-NEAR-TRAVEL",
             "MACH-THREAD",
+            "MACH-THREAD-ENGAGE",
             "MACH-FINISH",
             "MACH-SPINDLE-SPEED",
+            "MACH-SHEET-BEND",
+            "MACH-HARDEN",
         ] {
             assert!(!c.contains(&r.rules[id].title.to_lowercase()), "{id}");
         }

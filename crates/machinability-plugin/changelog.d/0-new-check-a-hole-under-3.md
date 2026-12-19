@@ -1,0 +1,1 @@
+- New check: a hole under 3 mm is a note, because small drills break easily. It is costly when the hole is also deeper than 3 x its diameter, or the material is stainless steel, titanium or a nickel alloy. With a smallest tool under 3 mm across, the limit is that tool's diameter.

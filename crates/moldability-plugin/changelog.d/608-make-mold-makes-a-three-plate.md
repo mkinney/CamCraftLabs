@@ -1,1 +1,0 @@
-- **Make mold** makes a three-plate mold for a pin gate: the runner lies between a sprue plate and a floating plate, and a pin gate sits under the part, where the flow path is shortest (MOLD-GATE-PIN). The notes say how far each plane must open and in which order. Two and four cavities are options of `mold make --cavities` (CamCraftLabs#608).

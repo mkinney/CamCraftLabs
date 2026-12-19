@@ -1,1 +1,0 @@
-- The update asks for your approval again: the chamfer fix uses one more SolidCraft command, `timeline.redefine`.

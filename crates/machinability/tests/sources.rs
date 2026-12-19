@@ -233,7 +233,11 @@ fn every_rule_that_cites_a_book_is_checked_or_says_why_not() {
     for id in book_rules(&r) {
         let rule = &r.rules[id];
         let why = rule.pages_open.as_deref();
-        assert!(!rule.pages.is_empty(), "{id} gives no page");
+        // MACH-HOLE-EDGE: nobody has read a page yet, so it gives none.
+        assert!(
+            why.is_some() || !rule.pages.is_empty(),
+            "{id} gives no page"
+        );
         assert_eq!(
             rule.source_checked,
             why.is_none(),

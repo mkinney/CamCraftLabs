@@ -7,7 +7,8 @@
   "why": "A texture grips the steel as the part shrinks; without extra draft the texture scuffs or the part sticks.",
   "numbers": "About 1-1.5 deg per side for each 0.025 mm (0.001 in) of texture depth (Malloy), 1 deg per 0.001 in (Bryce), 1.5 deg per 0.001 in (Fictiv); keep texture off cores.",
   "processes": [
-    "injection"
+    "injection",
+    "rotational"
   ],
   "source": "Malloy, Plastic Part Design for Injection Molding: An Introduction (2nd ed., Hanser, 2010), surface textures and draft; Bryce, Plastic Injection Molding, vol. II Material Selection and Product Design Fundamentals (SME, 1997), textured side walls; Fictiv, Injection Molding Design Guide (2021), draft and texture",
   "source_checked": true,

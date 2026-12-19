@@ -112,6 +112,7 @@ pub fn metal(process: &str, id: &str) -> Result<(String, Material), String> {
     Ok((
         key,
         Material {
+            family: None,
             name: row.name.clone(),
             wall_mm: Some([0.0, 0.0]),
             wall_open: None,
@@ -119,6 +120,7 @@ pub fn metal(process: &str, id: &str) -> Result<(String, Material), String> {
             strip_open: None,
             draft_min: None,
             bend: None,
+            glass_filled: false,
             glass: None,
         },
     ))
@@ -206,9 +208,9 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     hits.extend(draft_hits);
     if on("CAST-FILLET") {
         let r = rules.limit("CAST-FILLET", "radius_min_in")? * crate::fit::MM_PER_IN;
-        hits.extend(corners::check_limit(&rules, brep, "CAST-FILLET", r));
+        hits.extend(corners::check_limit(&rules, brep, "CAST-FILLET", r, &[]));
     } else if on("MOLD-CORNER") {
-        hits.extend(corners::check(&rules, brep, nominal)?);
+        hits.extend(corners::check(&rules, brep, nominal, &[])?);
     }
     let thinnest = brep
         .faces
@@ -296,6 +298,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         pull: s.pull,
         pull_label: label(s.pull),
         parting,
+        process: s.process.clone(),
         material: mat_id,
         nominal_wall: nominal,
         spacing: field.spacing,
@@ -305,6 +308,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         draft_script,
         hints: Vec::new(),
         hint_marks: Vec::new(),
+        hinges: Vec::new(),
         cast: Some(CastFacts {
             process: s.process.clone(),
             thinnest_wall: thinnest,

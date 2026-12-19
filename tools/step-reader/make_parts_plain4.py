@@ -239,8 +239,9 @@ class Part:
                 vec = add(f"VECTOR('',{direction([c / length for c in d])},1.0)")
                 curve = add(f"LINE('',{point(a)},{vec})")
             else:
-                (cx, cy), r, z = e["extra"]
-                curve = add(f"CIRCLE('',{placement([cx, cy, z], AXIS, [1, 0, 0])},{fmt(r)})")
+                (cx, cy), r, z, *turned = e["extra"]  # turned: the axis and the zero direction
+                axis, ref = turned or (AXIS, [1, 0, 0])
+                curve = add(f"CIRCLE('',{placement([cx, cy, z], axis, ref)},{fmt(r)})")
             curves[k] = add(f"EDGE_CURVE('',{vertex(a)},{vertex(b)},{curve},.T.)")
             return curves[k]
 
@@ -254,6 +255,14 @@ class Part:
                 n = f["n"]
                 ref = tilted_u(n) if max(abs(c) for c in n) < 1 - 1e-12 else [0, 0, 1] if abs(n[2]) < 0.5 else [1, 0, 0]
                 surf = add(f"PLANE('',{placement(f['origin'], n, ref)})")
+            elif f["kind"] == "cone":  # placed at its narrow end, opening along its axis
+                surf = add(f"CONICAL_SURFACE('',{placement(f['origin'], f['axis'], f['seam'])},"
+                           f"{fmt(f['r'])},{fmt(f['half_angle'])})")
+                if f["concave"]:
+                    sense = ".F."
+            elif f["kind"] == "torus":  # a convex round about the part's axis
+                surf = add(f"TOROIDAL_SURFACE('',{placement(f['origin'], AXIS, f['seam'])},"
+                           f"{fmt(f['major'])},{fmt(f['r'])})")
             else:
                 surf = add(f"CYLINDRICAL_SURFACE('',{placement(f['origin'], AXIS, [1, 0, 0])},{fmt(f['r'])})")
                 if f["concave"]:

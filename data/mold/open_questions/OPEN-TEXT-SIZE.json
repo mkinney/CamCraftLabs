@@ -2,5 +2,5 @@
   "section10": 2,
   "needs": "source",
   "source_checked": false,
-  "question": "No book gives a minimum text stroke or feature size; MOLD-TEXT rests on the service guides only."
+  "question": "Answered in part (CamCraftLabs#620): Bayer p. 40 gives the height, the side-wall slope and the stroke as a share of the height. No book gives an absolute minimum stroke or feature size; the 0.5 mm minimum of MOLD-TEXT still rests on the service guides only."
 }

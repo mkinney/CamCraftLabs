@@ -34,12 +34,14 @@ pub fn face_wall(field: &Field, face: usize) -> Option<f64> {
     Some(w[w.len() / 2])
 }
 
+/// MOLD-WALL; the faces of `exempt` (a marked living hinge, MOLD-HINGE) are not measured.
 pub fn wall(
     rules: &Rules,
     brep: &Brep,
     field: &Field,
     nominal: f64,
     mat: (&str, &Material),
+    exempt: &[usize],
 ) -> Vec<Hit> {
     let (id, m) = mat;
     let Some([lo, hi]) = m.wall_mm else {
@@ -48,6 +50,7 @@ pub fn wall(
     let thin: Vec<usize> = brep
         .faces
         .iter()
+        .filter(|f| !exempt.contains(&f.id))
         .filter(|f| face_wall(field, f.id).is_some_and(|t| t < lo - 1e-6))
         .map(|f| f.id)
         .collect();
@@ -62,6 +65,7 @@ pub fn wall(
         let thick: Vec<usize> = brep
             .faces
             .iter()
+            .filter(|f| !exempt.contains(&f.id))
             .filter(|f| face_wall(field, f.id).is_some_and(|t| t > hi + 1e-6))
             .map(|f| f.id)
             .collect();

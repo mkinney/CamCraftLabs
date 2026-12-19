@@ -1,16 +1,23 @@
 {
   "severity": "note",
   "title": "Text or detail too fine",
-  "why": "A narrow groove in the steel is hard to cut and to fill.",
-  "numbers": "Stroke at least 0.5 mm (Protolabs 0.020 in; Hubs raised 0.5 mm, 20 pt). No book number was found (OPEN-TEXT-SIZE).",
+  "why": "A narrow groove in the steel is hard to cut and to fill; tall lettering with straight sides drags or tears when the part is ejected.",
+  "numbers": "Lettering raised or sunk at most 0.25 mm, side walls sloped at least 30 deg, stroke at least 2 x the height (Bayer). Stroke at least 0.5 mm (Protolabs 0.020 in; Hubs raised 0.5 mm, 20 pt); no book gives this minimum (OPEN-TEXT-SIZE).",
   "processes": [
     "injection",
     "resin-silicone",
     "resin-epoxy"
   ],
-  "source": "Protolabs, Plastic Injection Molding Design Guidelines, https://www.protolabs.com/services/injection-molding/plastic-injection-molding/design-guidelines/; Hubs (Protolabs Network), Injection molding design guide, https://www.hubs.com/guides/injection-molding/",
+  "limits": {
+    "max_height_mm": 0.25,
+    "min_wall_deg": 30.0,
+    "stroke_per_height": 2.0,
+    "min_stroke_mm": 0.5
+  },
+  "source": "Bayer, Part and Mold Design: Thermoplastics, a design guide, lettering; Protolabs, Plastic Injection Molding Design Guidelines, https://www.protolabs.com/services/injection-molding/plastic-injection-molding/design-guidelines/; Hubs (Protolabs Network), Injection molding design guide, https://www.hubs.com/guides/injection-molding/",
   "source_checked": true,
   "pages": [
+    "40",
     "section Text, read 2026-12-10",
     "section Text and symbols, read 2026-12-10"
   ],
@@ -19,8 +26,8 @@
   ],
   "suggestions": [
     {
-      "fix": "Make the strokes at least 0.5 mm wide, raised on the part where possible.",
-      "trade_off": "Larger lettering."
+      "fix": "Keep the lettering at most 0.25 mm high or deep, slope its sides at least 30 deg, and make each stroke at least twice its height and at least 0.5 mm wide.",
+      "trade_off": "Shallower lettering is harder to read; wider strokes need larger lettering."
     }
   ]
 }

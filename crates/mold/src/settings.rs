@@ -1,6 +1,7 @@
 //! Settings of a mold check: the pull direction, the flat parting plane, the material, the
-//! texture, the side actions, and the gates, show faces and load faces of the gate and weld-line
-//! hints. Provenance: our own choices; the limits are in data/mold/rules.json and materials.json.
+//! texture, the side actions, the flow leaders, the gates, show faces and load faces of the gate
+//! and weld-line hints, and the glass fill and threaded holes of the hole-to-edge check.
+//! Provenance: our own choices; the limits are in data/mold/rules.json and materials.json.
 
 use machinability::geom::{V, dot, len, scale, unit};
 use serde::{Deserialize, Serialize};
@@ -20,8 +21,9 @@ pub struct Settings {
     pub texture_faces: Vec<usize>,
     /// Spacing of the surface sample points in mm; the check widens it on large parts.
     pub spacing: f64,
-    /// A process id of data/mold/processes.json: `injection` (default) or a gravity casting
-    /// process (CamCraftLabs#235), whose material is a metal.
+    /// A process id of data/mold/processes.json: `injection` (default), a gravity casting
+    /// process (CamCraftLabs#235), whose material is a metal, `rotational`
+    /// (CamCraftLabs#618) or `rubber` (CamCraftLabs#619).
     #[serde(default = "injection")]
     pub process: String,
     /// Gate points in mm for the weld-line hints (CamCraftLabs#571); empty: the suggested gate.
@@ -39,6 +41,34 @@ pub struct Settings {
     /// no side action.
     #[serde(default)]
     pub side_actions: Vec<V>,
+    /// The hardness of a rubber in Shore A (CamCraftLabs#619); only the `rubber` process reads
+    /// it. None: not given, so no hardness note.
+    #[serde(default)]
+    pub hardness: Option<f64>,
+    /// The plastic carries glass fibre (MOLD-HOLE-EDGE, CamCraftLabs#613): a thin web beside a
+    /// hole is costly, not a note. The glass-filled grades of the material table (`glass_filled`
+    /// in their row) count as filled already; this flag is for a filled grade that is not there.
+    #[serde(default)]
+    pub glass_filled: bool,
+    /// The wall faces of threaded holes by id (MOLD-HOLE-EDGE): such a hole needs a wider web.
+    #[serde(default)]
+    pub threaded_faces: Vec<usize>,
+    /// Picked snap-fit arms (CamCraftLabs#615), each as the ids of its faces: MOLD-SNAP measures
+    /// each and gives its bending strain against the plastic's limit. Empty: no arm.
+    #[serde(default)]
+    pub snap_arms: Vec<Vec<usize>>,
+    /// Living hinges the user marks (CamCraftLabs#626), each a list of face ids: the flat face of
+    /// the thin web and, best, the groove's walls and rounds. A marked hinge is exempt from
+    /// MOLD-WALL and MOLD-THICK and is checked by MOLD-HINGE instead.
+    #[serde(default)]
+    pub hinges: Vec<Vec<usize>>,
+    /// Molded threads the user marks (CamCraftLabs#644, MOLD-THREAD): injection only.
+    #[serde(default)]
+    pub threads: Vec<crate::thread::Thread>,
+    /// Faces of intended flow leaders by id (a thicker channel from the gate): they are left out
+    /// of the wall variation of MOLD-WALL-VAR (CamCraftLabs#649).
+    #[serde(default)]
+    pub flow_leaders: Vec<usize>,
 }
 
 fn injection() -> String {
@@ -59,6 +89,13 @@ impl Default for Settings {
             cosmetic_faces: Vec::new(),
             load_faces: Vec::new(),
             side_actions: Vec::new(),
+            hardness: None,
+            glass_filled: false,
+            threaded_faces: Vec::new(),
+            snap_arms: Vec::new(),
+            hinges: Vec::new(),
+            threads: Vec::new(),
+            flow_leaders: Vec::new(),
         }
     }
 }
@@ -73,6 +110,18 @@ pub fn process_and_material(
     if p == "injection" {
         let m = material.unwrap_or(crate::material::DEFAULT);
         let (id, _) = crate::material::lookup(m)?;
+        return Ok((p, id));
+    }
+    // Rotational molding (CamCraftLabs#618) takes a plastic of its own row.
+    if crate::rotational::is_rotational(&p) {
+        let m = material.unwrap_or(crate::rotational::DEFAULT_MATERIAL);
+        let (id, _) = crate::rotational::material(m)?;
+        return Ok((p, id));
+    }
+    // Molded rubber (CamCraftLabs#619) takes its one generic rubber when none is named.
+    if crate::rubber::is_rubber(&p) {
+        let m = material.unwrap_or(crate::rubber::DEFAULT_MATERIAL);
+        let (id, _) = crate::rubber::material(m)?;
         return Ok((p, id));
     }
     let m = material.ok_or(format!(
@@ -157,6 +206,16 @@ pub fn parse_side_actions(text: &str) -> Result<Vec<V>, String> {
         .map(str::trim)
         .filter(|t| !t.is_empty())
         .map(|t| parse_pull(t).map_err(|e| format!("side action: {e}")))
+        .collect()
+}
+
+/// Reads snap-fit arms, each as a face list as `parse_faces` takes it, separated by `;`:
+/// `F3,F4,F5` or `F3,F4;F9,F10`. An empty text is no arm.
+pub fn parse_snap_arms(text: &str) -> Result<Vec<Vec<usize>>, String> {
+    text.split(';')
+        .map(str::trim)
+        .filter(|t| !t.is_empty())
+        .map(|t| parse_faces(t).map_err(|e| format!("snap arm: {e}")))
         .collect()
 }
 

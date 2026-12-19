@@ -1,0 +1,33 @@
+{
+  "severity": "costly",
+  "limits": {
+    "land_ratio": 3.0,
+    "radius_min": 0.38,
+    "web_min": 0.38,
+    "web_max": 0.51,
+    "gate_land_ratio": 1.0
+  },
+  "title": "Living hinge",
+  "why": "A living hinge is a thin web, molded in one piece with the two bodies it joins, that bends many times. The melt loses a lot of pressure as it fills the thin web, so the big cavity should fill first and the melt should cross the hinge once, square to its line. A land that is too short, a sharp shoulder, or a weld line or a gate close to the hinge makes a weak point that cracks after a few bends. The web of a marked hinge is left out of MOLD-WALL and MOLD-THICK; this rule checks it instead. The land is the length of the thin web across the hinge line; the web range is for light duty only, so a web outside it is a note (our own choice), and so is a material other than PP, because the source shows PP only (our own choice). A gate within one land length of the hinge, on either side, is our own distance.",
+  "numbers": "Web 0.38 to 0.51 mm (0.015 to 0.020 in) for light duty; land at least 3 x the web, typically 0.76 to 1.52 mm (0.03 to 0.06 in), more for a larger swing; every corner well rounded, shoulder radius at least 0.38 mm (0.015 in); no gate close to the hinge, and the melt crosses it at right angles to the hinge line. The slide pages were not re-read for this rule.",
+  "processes": [
+    "injection"
+  ],
+  "source": "Structural Design for Thermoplastics, course EMME361 lecture slides (2021), living hinges",
+  "source_checked": true,
+  "pages": [
+    "PDF pages 55-60"
+  ],
+  "suggestions": [
+    {
+      "fix": "Lengthen the land to 3 x the web or more, and round every corner of the hinge to 0.38 mm or more.",
+      "trade_off": "A wider groove in the mold; the corners take a little of the land."
+    },
+    {
+      "fix": "Gate the big cavity first and let the melt cross the hinge at right angles to its line; keep gates and weld lines away from the hinge.",
+      "trade_off": "The gate may move to a worse place for the rest of the part."
+    }
+  ],
+  "part_check": true,
+  "seeded_by": "hinges.rs"
+}

@@ -10,7 +10,8 @@
     "gravity-sand",
     "gravity-plaster",
     "zamak-gravity",
-    "resin-epoxy"
+    "resin-epoxy",
+    "rotational"
   ],
   "source": "Bryce, Plastic Injection Molding, vol. III Mold Design and Construction Fundamentals (SME, 1998), determining the parting line, slides and extra parting lines",
   "source_checked": true,

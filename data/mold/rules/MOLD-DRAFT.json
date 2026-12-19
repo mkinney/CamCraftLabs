@@ -10,7 +10,8 @@
   "processes": [
     "injection",
     "epoxy-tooling",
-    "resin-epoxy"
+    "resin-epoxy",
+    "rotational"
   ],
   "source": "Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006), wall draft angle per side; Xometry, Draft Angle: Calculations and Best Practices, https://www.xometry.com/resources/injection-molding/draft-angle/; Protolabs, Plastic Injection Molding Design Guidelines, https://www.protolabs.com/services/injection-molding/plastic-injection-molding/design-guidelines/; Hubs (Protolabs Network), Why is draft angle design essential for injection molding?, https://www.hubs.com/knowledge-base/draft-angle/; US Army Materiel Development and Readiness Command, DARCOM-P 706-314 (April 1981), draft of glass-filled thermoplastics",
   "source_checked": true,

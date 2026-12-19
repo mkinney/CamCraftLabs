@@ -58,7 +58,9 @@ fn a_finding_of_the_part_check_takes_its_texts_and_checked_source_from_the_table
         assert!(f.what.starts_with(&r.rules[id].title), "{id}: {}", f.what);
         let doc = f.why.source.document.clone().unwrap_or_default();
         assert!(
-            !doc.is_empty() && !doc.contains("not yet checked"),
+            !doc.is_empty()
+                && (r.rules[id].source_checked || !r.rules[id].open.is_empty())
+                && (r.rules[id].source_checked != doc.contains("not yet checked")),
             "{id}: {doc}"
         );
     }

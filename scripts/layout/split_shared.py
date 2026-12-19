@@ -25,7 +25,7 @@ from pathlib import Path
 PLUGINS = ("machinability-plugin", "moldability-plugin")
 # The rules that the part check of the mold tool runs, as hit::PART_RULES had them.
 PART_CHECK = re.compile(r'pub const PART_RULES: \[&str; \d+\] = \[(.*?)\];', re.S)
-# The rules that a test seeds with a setting, as tests/parts.rs of machinability had them.
+# The rules that a test file seeds, as tests/parts.rs of each crate had them.
 SEEDED = {
     "MACH-HOLD": "hold.rs",
     "MACH-FINISH": "finish.rs",
@@ -37,9 +37,30 @@ SEEDED = {
     "MACH-THREAD": "material_threads.rs",
     "MACH-COOLANT": "coolant.rs",
     "MACH-SPINDLE-SPEED": "machine_specs.rs",
+    "MACH-THREAD-ENGAGE": "thread_engage.rs",
+    "MACH-HOLE-SMALL": "../src/hole_small_tests.rs",
+    "MACH-SHEET-BEND": "sheet_bend.rs",
+    "MACH-CBORE": "cbore.rs",
+    "MACH-HARDEN": "harden.rs",
+    # mold: the rules of the part check whose case is in a test file, as tests/parts.rs had them
+    "MOLD-HINGE": "hinges.rs",
+    "MOLD-GUSSET": "gussets.rs",
+    "MOLD-BOSS-GAP": "boss_gaps.rs",
+    "MOLD-THREAD": "thread.rs",
+}
+# Why a machinability rule's pages are still to be read, as PAGES_NOT_YET_READ of tests/sources.rs
+# and the guide had it. A rule that leaves that list on main is checked and gets no field.
+PAGES_OPEN = {
+    "MACH-HOLE-BORE": "The pages are those CamCraftLabs#638 gives; its author could not open the book.",
+    "MACH-HOLE-EDGE": "Nobody has read its pages yet (CamCraftLabs#612, review of CamCraftLabs#629).",
+    "MACH-HOLE-SMALL": "Its writer had no copy of the book to read (CamCraftLabs#637).",
+    "MACH-SHEET-BEND": "The pages are those CamCraftLabs#642 gives; its author had no copy of the book to read them again.",
+    "MACH-SHEET-HOLE": "The pages are those CamCraftLabs#641 gives; its author had no copy of the book to read them again.",
+    "MACH-SLOT-DEPTH": "The page cited in CamCraftLabs#639 awaits independent verification.",
 }
 # The bar before the link is optional: the row of #645 went to main without it.
-ROW = re.compile(r"^\| CamCraftLabs#(\d+) \| (.*?)(?: \|)? \[[^\]]*\]\(([^)]+)\)[^|]*\|$")
+# The row of #644 has the link in brackets: "... draft ([644-x.md](644-x.md)) |".
+ROW = re.compile(r"^\| CamCraftLabs#(\d+) \| (.*?)(?: \|)? \(?\[[^\]]*\]\(([^)]+)\)[^|]*\|$")
 DOC_TABLES = (
     ("docs/mold.md", "docs/mold-rules", "| Rule | Fires when | Limit (rules.json) |", ("Fires when", "Limit")),
     ("docs/machinability.md", "docs/machinability-rules", "| Rule id | Check | Severity |", ("Check", "Severity")),
@@ -92,8 +113,10 @@ def split_rules(plan: Plan, root: Path, tool: str) -> int:
         for name, value in table.pop(key, {}).items():
             if key == "rules" and name in listed:
                 value["part_check"] = True
-            if key == "rules" and tool == "machinability" and name in SEEDED:
+            if key == "rules" and name in SEEDED:
                 value["seeded_by"] = SEEDED[name]
+            if key == "rules" and tool == "machinability" and name in PAGES_OPEN and not value.get("source_checked"):
+                value["pages_open"] = PAGES_OPEN[name]
             plan.add(head.parent / key / f"{name}.json", as_json(value))
             count += 1
     plan.edit(head, as_json(table))

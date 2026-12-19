@@ -1,1 +1,0 @@
-- A glass-filled resin on a long part is checked for warp (MOLD-SHRINK-ANISO): it shrinks less along the flow than across it, so a one-way flow over 50 mm is costly, and a middle gate or several gates give a note (CamCraftLabs#645).

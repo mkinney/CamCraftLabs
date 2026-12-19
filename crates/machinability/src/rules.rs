@@ -60,10 +60,15 @@ pub struct RuleSuggestion {
 /// The conditions a fix may wait for, and the check that sets each.
 /// `through_hole`: holes.rs, a flat-bottomed blind hole whose floor is thin and comes out
 /// square on an outside face (CamCraftLabs#274).
+/// `hard_edge`, `hard_blind`, `hard_section`: harden.rs, the cause of a MACH-HARDEN finding
+/// (CamCraftLabs#617).
 /// `sheet_...`: sheet_holes.rs, which of the problems of MACH-SHEET-HOLE the finding is
 /// (CamCraftLabs#641).
 pub const CONDITIONS: &[&str] = &[
     THROUGH_HOLE,
+    HARD_EDGE,
+    HARD_BLIND,
+    HARD_SECTION,
     SHEET_SMALL,
     SHEET_CLOSE,
     SHEET_BEND,
@@ -71,6 +76,9 @@ pub const CONDITIONS: &[&str] = &[
     SHEET_CORNER,
 ];
 pub const THROUGH_HOLE: &str = "through_hole";
+pub const HARD_EDGE: &str = "hard_edge";
+pub const HARD_BLIND: &str = "hard_blind";
+pub const HARD_SECTION: &str = "hard_section";
 /// A hole smaller than the sheet is thick.
 pub const SHEET_SMALL: &str = "sheet_small_hole";
 /// A hole too close to another hole or to a cut edge.

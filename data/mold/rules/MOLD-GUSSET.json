@@ -1,0 +1,41 @@
+{
+  "severity": "costly",
+  "limits": {
+    "height_ratio": 0.95,
+    "thickness_ratio": 0.667,
+    "thickness_note_ratio": 0.5
+  },
+  "title": "Gusset out of proportion",
+  "why": "A gusset is a thin triangular or trapezoidal plate that braces a boss, a rib or a side wall against the base wall, with a sloped free edge. One that runs to the full height of what it braces leaves a sharp, hard-to-fill tip at the top. One as thick as the wall sinks the face behind it. A gusset is hard to vent and to eject, so a square inside corner where it meets a boss traps air. The part check takes the height limit as 95 % of the braced boss or rib, the thickness limit as 2/3 of the wall and a note from 1/2 of the wall. The base along the wall of about 2 x the wall is a tip only, not a finding (our own choice: the sources give it as a typical value).",
+  "numbers": "Height at most about 95 % of the braced boss or rib; base along the wall about 2 x the nominal wall; thickness 1/2 to 2/3 of the wall where sink matters; round the inside corners and give the gusset draft.",
+  "processes": [
+    "injection"
+  ],
+  "source": "Draft angle design notes (2007, no author named), gusset proportions; Structural Design for Thermoplastics, course EMME361 lecture slides (2021), gusset proportions; Plastic Design Guidelines (Word document, 2023, no fixed pages), gussets; Moldable Part Design Guide slides (2023), inside corners at gussets",
+  "source_checked": false,
+  "open": [
+    "OPEN-GUSSET-PAGES"
+  ],
+  "pages": [
+    "PDF page 16",
+    "PDF page 47",
+    "PDF section Gussets (Word document, no fixed pages)",
+    "PDF page 24"
+  ],
+  "suggestions": [
+    {
+      "fix": "Lower the gusset so that it ends below the top of the boss or rib it braces (at most about 95 % of its height).",
+      "trade_off": "The boss or rib is braced over a little less of its height."
+    },
+    {
+      "fix": "Make the gusset 1/2 to 2/3 of the wall thick.",
+      "trade_off": "A thinner gusset braces less; add a gusset if it must."
+    },
+    {
+      "fix": "Round the inside corner between the gusset and the boss, with at least the MOLD-CORNER inside radius, and give the gusset draft.",
+      "trade_off": "A little more material in the corner."
+    }
+  ],
+  "part_check": true,
+  "seeded_by": "gussets.rs"
+}
