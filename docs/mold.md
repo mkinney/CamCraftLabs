@@ -308,7 +308,7 @@ The numbers are from the Minnesota Rubber and Plastics design guide (2011); a re
 | RUBBER-UNDERCUT (costly) | a held face: its measured per cent undercut is shown | no limit is cited (OPEN-RUBBER-UNDERCUT); soft rubber stretches off the core, so it is a cost, not "will fail" (our choice: the guide warns that an extreme undercut may be impossible to take off the mold, p. 2-5) |
 | RUBBER-HARDNESS (note) | `--hardness` under 30 or over 80 Shore A, and the part has an undercut | hard with complex shapes or deep undercuts (p. 2-4) |
 
-RUBBER-INSERT (rubber over an insert at least 0.51 mm thick, p. 2-6) is a rule of the table, not yet checked on the part. No rib, boss, wall, draft or gate rule is run for rubber: the guide does not support them. A side action or a texture is refused. `mold make --process rubber` is refused with the reason, and so is **Make mold** in the plugin.
+RUBBER-INSERT (rubber over an insert at least 0.51 mm thick, p. 2-6) is a rule of the table, not yet checked on the part. No rib, boss, wall, draft or gate rule is run for rubber: the guide does not support them. A side action or a texture is refused. A hardness with any other process is refused too, as it would have no effect. `mold make --process rubber` is refused with the reason, and so is **Make mold** in the plugin.
 
 ## The page: mold render
 

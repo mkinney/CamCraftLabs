@@ -115,6 +115,17 @@ pub fn valid_hardness(h: f64) -> Result<f64, String> {
     }
 }
 
+/// A hardness given for a process that does not read it is refused, so it is not silently ignored.
+pub fn refuse_hardness(s: &Settings) -> Result<(), String> {
+    if s.hardness.is_some() && !is_rubber(&s.process) {
+        return Err(format!(
+            "hardness: it applies to the rubber process only, not to {}",
+            s.process
+        ));
+    }
+    Ok(())
+}
+
 /// The undercuts of the generic rubber as RUBBER-UNDERCUT: each held group of faces from the
 /// undercut measure, with its measured per cent and no limit.
 fn undercuts(rules: &Rules, hits: Vec<Hit>) -> Vec<Hit> {

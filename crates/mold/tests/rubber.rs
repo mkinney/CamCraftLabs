@@ -314,6 +314,46 @@ fn the_command_line_checks_rubber_and_refuses_a_mold_and_a_bad_hardness() {
 }
 
 #[test]
+fn a_hardness_for_another_process_is_refused_on_the_command_line_and_over_mcp() {
+    let clean = data("parts/clean.brep.json");
+    let refused = "applies to the rubber process only";
+    let casting = ["--process", "gravity-sand", "--material", "aluminium-a356"];
+    for command in ["check", "render"] {
+        for process in [&[][..], &["--process", "injection"], &casting] {
+            let args = [&[command, &clean, "--hardness", "50"][..], process].concat();
+            let (code, out, err) = cli(&args);
+            assert_eq!((code, err.contains(refused)), (2, true), "{args:?}: {err}");
+            assert!(out.is_empty(), "{args:?}: {out}");
+            // The same command without the hardness runs.
+            let args = [&[command, clean.as_str()][..], process].concat();
+            let (code, _, err) = cli(&args);
+            assert_eq!(code, 0, "{args:?}: {err}");
+        }
+    }
+    let call = |arguments: serde_json::Value| {
+        let line = serde_json::json!({
+            "jsonrpc": "2.0", "id": 1, "method": "tools/call",
+            "params": { "name": "check_part", "arguments": arguments }
+        });
+        let reply = mold::mcp::handle(&line.to_string()).expect("reply");
+        let v: serde_json::Value = serde_json::from_str(&reply).expect("json");
+        (
+            v["result"]["isError"] == true,
+            v["result"]["content"][0]["text"].to_string(),
+        )
+    };
+    let (is_error, text) = call(serde_json::json!({ "path": clean, "hardness": 50 }));
+    assert!(is_error && text.contains(refused), "{text}");
+    for ok in [
+        serde_json::json!({ "path": clean, "hardness": null }),
+        serde_json::json!({ "path": clean, "process": "rubber", "hardness": 50 }),
+    ] {
+        let (is_error, text) = call(ok);
+        assert!(!is_error, "{text}");
+    }
+}
+
+#[test]
 fn mold_make_refuses_rubber_with_the_reason() {
     assert_eq!(
         mold::rubber::refuse_make("rubber"),
