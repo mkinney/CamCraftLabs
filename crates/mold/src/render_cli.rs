@@ -63,6 +63,8 @@ pub fn check_option(
             }
             s.snap_arms.extend(arms);
         }
+        // One hinge for each option: the faces of its web, walls and rounds.
+        "--hinge" => s.hinges.push(parse_faces(&val("--hinge")?)?),
         "--side-action" => {
             let sides = parse_side_actions(&val("--side-action")?)?;
             if sides.is_empty() {

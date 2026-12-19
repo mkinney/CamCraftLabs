@@ -17,6 +17,11 @@ The decisions: [decisions/371-moldability-plugin.md](decisions/371-moldability-p
   injection, the gravity casting processes and rotational molding of hollow parts in HDPE or
   LDPE (CamCraftLabs#618, the ROTO-* rules of [mold.md](mold.md)); **Make mold** refuses
   rotational molding with the reason.
+- **Living hinge** (CamCraftLabs#626, `src/hinge.rs`): `hinge` = `pick` with the flat face of each
+  thin web in `hinge_faces` (one face for each hinge), and gate points in `gate_at` (`x,y,z`, more
+  with `;`). The summary shows the web, land, shoulder radius and gate distance of each hinge with
+  their limits, on a hinge that passes too; the reply has them under `hinges`
+  ([decisions/626-hinge.md](decisions/626-hinge.md)).
 - The plugin exports the design to STEP in the approved folder, reads it with the web page's STEP
   reader, runs `mold::check`, names each finding's faces from SolidCraft's `model.faces` and draws
   the **Moldability** panel: status, settings and nominal wall, then each finding in short rows.
@@ -40,7 +45,8 @@ The decisions: [decisions/371-moldability-plugin.md](decisions/371-moldability-p
   its severity, what, where, the advice, and its rule and source. Its rows are numbered on from the
   findings, so a click on a hint selects its faces through the same `show` entry. The summary
   counts the hints, and the `check` reply has them under `hints` (with `source`). The panel takes
-  the suggested gate; gates, show and load faces are options of the command-line tool and MCP.
+  the suggested gate, or the gate points of the dialog (`gate_at`); show and load faces are options
+  of the command-line tool and MCP.
 - **Make mold** (entry `make-mold`, a job; CamCraftLabs#576) runs the plan of
   [`mold make`](mold.md) (`mold::make::make`, the same function the CLI calls) on a design of one
   body with the saved settings and the injection machine chosen in the dialog (`machine`, section

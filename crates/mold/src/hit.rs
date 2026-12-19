@@ -26,6 +26,7 @@ pub const PART_RULES: [&str; 12] = [
     "MOLD-BOSS",
     "MOLD-HOLE-EDGE",
     "MOLD-BOSS-GAP",
+    "MOLD-HINGE",
 ];
 
 /// A finding with the faces and the point that it marks.

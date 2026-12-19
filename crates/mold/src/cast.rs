@@ -305,6 +305,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         draft_script,
         hints: Vec::new(),
         hint_marks: Vec::new(),
+        hinges: Vec::new(),
         cast: Some(CastFacts {
             process: s.process.clone(),
             thinnest_wall: thinnest,

@@ -8,8 +8,8 @@ use crate::sample::Field;
 use crate::score::{Rating, rate, weights};
 use crate::settings::{Settings, label};
 use crate::{
-    boss_gaps, bosses, corner_out, corners, draft, gussets, hints, hole_edge, material, ribs,
-    undercut, walls,
+    boss_gaps, bosses, corner_out, corners, draft, gussets, hinge, hints, hole_edge, material,
+    ribs, undercut, walls,
 };
 use findings::Report;
 use machinability::brep::Brep;
@@ -55,10 +55,19 @@ pub struct Check {
     pub hints: Vec<findings::Finding>,
     /// What a picture marks for each hint (same order as the hints).
     pub hint_marks: Vec<Mark>,
+    /// What was measured on each marked living hinge against its limits (CamCraftLabs#626), on
+    /// one that passes too; left out when no hinge is marked.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub hinges: Vec<hinge::Facts>,
 }
 
 pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     if crate::cast::is_casting(&s.process) {
+        if !s.hinges.is_empty() {
+            return Err(
+                "hinge marks are for injection molding; a casting has no living hinge".into(),
+            );
+        }
         return crate::cast::check(file, brep, s);
     }
     if crate::rotational::is_rotational(&s.process) {
@@ -99,6 +108,12 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     let held = undercut::held(brep, &mesh, &field, s.pull, parting);
     let held_faces = undercut::held_faces(brep, &field, &held);
 
+    // The marked living hinges (CamCraftLabs#626), measured early so a bad mark is refused.
+    let hinges = hinge::measure_all(brep, &s.hinges)?;
+    let hinge_faces: Vec<usize> = hinges
+        .iter()
+        .flat_map(|h| h.faces.iter().copied())
+        .collect();
     let found = bosses::find(brep);
     let part = hints::Part {
         brep,
@@ -169,7 +184,14 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     };
     hits.extend(crate::warp::check(&rules, brep, &mat, &gating, s.pull)?);
     if let Some(t) = nominal {
-        hits.extend(walls::wall(&rules, brep, &field, t, (&mat_id, &mat)));
+        hits.extend(walls::wall(
+            &rules,
+            brep,
+            &field,
+            t,
+            (&mat_id, &mat),
+            &hinge_faces,
+        ));
         hits.extend(walls::uniform(&rules, &field, t)?);
         // A boss's wall, and its joint with a wall or rib (CamCraftLabs#568), are its own
         // findings: a thick section that takes in a boss is not reported again as MOLD-THICK.
@@ -180,7 +202,8 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         hits.extend(
             walls::thick(&rules, brep, &field, t)?
                 .into_iter()
-                .filter(|h| !h.faces.iter().any(|f| boss_faces.contains(f))),
+                .filter(|h| !h.faces.iter().any(|f| boss_faces.contains(f)))
+                .filter(|h| !h.faces.iter().any(|f| hinge_faces.contains(f))),
         );
         // The outside corner behind a rounded inside corner (CamCraftLabs#614); a rounding at a
         // rib or a boss is a joint, not a corner between two walls.
@@ -197,6 +220,8 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         hits.extend(ribs::check(&rules, brep, &field, t, s.pull)?);
         hits.extend(gussets::check(&rules, brep, &field, t, s.pull)?);
     }
+    let (hinge_hits, hinge_facts) = hinge::check(&rules, &hinges, &s, &mat_id, &hints)?;
+    hits.extend(hinge_hits);
     for h in hits.iter_mut().chain(hints.iter_mut()) {
         h.finding.location.file = Some(file.to_string());
     }
@@ -227,6 +252,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         cast: None,
         hints: hints.into_iter().map(|h| h.finding).collect(),
         hint_marks,
+        hinges: hinge_facts,
     })
 }
 

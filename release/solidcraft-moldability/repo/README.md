@@ -71,6 +71,11 @@ downloading code that adds features (SolidCraft `crates/ui-egui/src/plugin_insta
    (the pull is the way it faces) or one straight edge (the pull runs along it, towards +Z, else
    +Y, else +X), or to **Typed x,y,z** and type it. A pick is saved as its numbers, which
    **Settings** shows; to turn a pull the other way, change their signs there.
+   For a living hinge (a thin web that bends), set **Living hinge** to **Picked faces** and click
+   the flat face of the thin web, one face for each hinge. Type the gate as x,y,z to check its
+   distance from the hinge. The panel shows the web, the land, the shoulder radius and the gate
+   distance with their limits. When an edit removes a marked face, the check asks you to pick it
+   again.
 3. The **Moldability** panel opens: the process, material, pull and parting plane, the nominal wall,
    the count of findings, then each finding, most serious first: what is wrong, where (the faces),
    and the first fix. The summary starts with the verdict: a score of 100 (`ready`), a lower score
@@ -107,6 +112,7 @@ Injection molding (the limits and their sources are in CamCraftLabs' `data/mold/
 | `MOLD-RIB` | Rib out of proportion | A rib thicker than 0.6 x the wall, or taller than 5 x the wall; parallel ribs less than 3 x the wall apart, centre to centre (under 2 x costly, 2 to 3 x a note) |
 | `MOLD-GUSSET` | Gusset out of proportion | A gusset (a thin, sloped plate that braces a boss, rib or wall) higher than 95 % of what it braces, or thicker than 2/3 of the wall (costly); 1/2 to 2/3 of the wall, or a sharp inside corner at the boss (notes). Each finding gives the height ratio and the thickness ratio |
 | `MOLD-BOSS-GAP` | Boss too close | A boss that stands less than 3 mm clear of a side wall without touching it, or two bosses less than 2 x the wall apart (clear gap, boss outside to wall inside or boss to boss); a boss tied to the wall by a rib passes |
+| `MOLD-HINGE` | Living hinge | A hinge that you mark in the dialog (its web is then left out of `MOLD-WALL` and `MOLD-THICK`): a land under 3 x the web or a shoulder radius under 0.38 mm; with a gate set, a gate within one land length of the hinge or a weld line across it (costly); a web outside 0.38 to 0.51 mm, or a material other than PP (note). The panel shows web, land, radius and gate distance with their limits |
 | `MOLD-SHRINK-ANISO` | Unequal shrinkage along and across the flow | A glass-filled resin whose flow runs one way for more than 50 mm (a gate near one end of the long side, or no gate set); a middle gate or several gates give a note |
 | `MOLD-BOSS` | Boss that will sink or crack | A boss whose wall, from its outside to its core hole, is thicker than 0.6 x the wall; a boss joined to a wall or rib as a thick section |
 | `MOLD-HOLE-EDGE` | Hole too near an edge or another hole | The web from the side of a hole to the edge of the part, or to the next hole, is under 1 x the hole diameter (the larger one for two holes): the weld line behind the hole sits in a narrow web that cracks first. A note, but costly in a glass-filled grade (`pa66-gf`, `pa6-gf`); the command-line tool also takes `--glass-filled` for a filled plastic that is not in the list, and asks 3 x for a threaded hole |

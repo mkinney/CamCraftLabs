@@ -53,6 +53,11 @@ pub struct Settings {
     /// each and gives its bending strain against the plastic's limit. Empty: no arm.
     #[serde(default)]
     pub snap_arms: Vec<Vec<usize>>,
+    /// Living hinges the user marks (CamCraftLabs#626), each a list of face ids: the flat face of
+    /// the thin web and, best, the groove's walls and rounds. A marked hinge is exempt from
+    /// MOLD-WALL and MOLD-THICK and is checked by MOLD-HINGE instead.
+    #[serde(default)]
+    pub hinges: Vec<Vec<usize>>,
 }
 
 fn injection() -> String {
@@ -76,6 +81,7 @@ impl Default for Settings {
             glass_filled: false,
             threaded_faces: Vec::new(),
             snap_arms: Vec::new(),
+            hinges: Vec::new(),
         }
     }
 }

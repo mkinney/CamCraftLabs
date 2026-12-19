@@ -7,7 +7,7 @@
 //! the CLI does.
 //! Provenance: our own form; the defaults and checks are the CLI's (mold::settings).
 
-use crate::pick;
+use crate::{hinge, pick};
 use machinability::geom::V;
 use mold::Settings;
 use serde_json::{Map, Value, json};
@@ -16,13 +16,17 @@ use serde_json::{Map, Value, json};
 pub const PANEL: &str = "moldability";
 
 /// The dialog fields, in the order SolidCraft draws them (it draws optional fields in the order
-/// of their keys, and this crate's JSON keeps keys sorted): gate, machine, material, parting,
-/// process, pull, pull_pick, pull_xyz, side_actions, snap_arms, texture_depth, texture_faces.
-pub const FIELDS: [&str; 12] = [
+/// of their keys, and this crate's JSON keeps keys sorted): gate, gate_at, hinge, hinge_faces,
+/// machine, material, parting, process, pull, pull_pick, pull_xyz, side_actions, snap_arms,
+/// texture_depth, texture_faces.
+pub const FIELDS: [&str; 15] = [
     "process",
     "material",
     "machine",
     "gate",
+    "gate_at",
+    "hinge",
+    "hinge_faces",
     "pull",
     "pull_pick",
     "pull_xyz",
@@ -115,7 +119,8 @@ fn pull(params: &Value) -> Result<Option<V>, String> {
 }
 
 /// Reads the dialog values into the check settings. Every field is optional: the CLI's default
-/// applies. Errors name the field.
+/// applies. Errors name the field. The marked hinges are not in them: they need the part
+/// (hinge.rs).
 pub fn settings(params: &Value) -> Result<Settings, String> {
     let mut s = Settings::default();
     let (process, material) =
@@ -146,6 +151,13 @@ pub fn settings(params: &Value) -> Result<Settings, String> {
     }
     if let Some(t) = text(params, "snap_arms") {
         s.snap_arms = mold::settings::parse_snap_arms(t)?;
+    }
+    if let Some(t) = text(params, "gate_at") {
+        s.gates = t
+            .split(';')
+            .filter(|p| !p.trim().is_empty())
+            .map(|p| mold::settings::parse_point(p).map_err(|e| format!("gate_at: {e}")))
+            .collect::<Result<_, _>>()?;
     }
     Ok(s)
 }
@@ -292,6 +304,25 @@ pub fn check_schema() -> Result<Value, String> {
         "gate".into(),
         json!({"type": "string", "title": "Gate type of an injection mold (Make mold)",
                "default": "edge", "oneOf": gates, "x-solidcraft-section": "Mold"}),
+    );
+    props.insert(
+        "gate_at".into(),
+        json!({"type": "string", "title": "Gate points for the hinge check and the weld-line hints, as x,y,z or x,y,z;x,y,z in mm (empty = the suggested gate, hints only)",
+               "default": "", "x-solidcraft-section": "Living hinge"}),
+    );
+    props.insert(
+        "hinge".into(),
+        json!({"type": "string", "title": "Living hinge (a thin web that bends)", "default": hinge::NONE,
+               "oneOf": [{"const": hinge::NONE, "title": "None"},
+                         {"const": hinge::PICK, "title": "Picked faces"}],
+               "x-solidcraft-section": "Living hinge"}),
+    );
+    props.insert(
+        "hinge_faces".into(),
+        json!({"type": "array", "title": "Flat face of the thin web, one for each hinge",
+               "x-solidcraft-selection": {"version": 1, "accept": ["face"]},
+               "x-solidcraft-visible-when": {"field": "hinge", "eq": hinge::PICK},
+               "x-solidcraft-section": "Living hinge"}),
     );
     props.insert(
         "side_actions".into(),
