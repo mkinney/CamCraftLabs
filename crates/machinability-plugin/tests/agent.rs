@@ -237,6 +237,7 @@ fn the_manifest_declares_set_intent_and_intent_for_agents() {
         fields,
         [
             "finish_ra",
+            "hardened",
             "machine",
             "material",
             "remove",
