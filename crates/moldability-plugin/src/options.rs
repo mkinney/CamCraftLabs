@@ -158,8 +158,8 @@ pub fn settings(params: &Value) -> Result<Settings, String> {
     if let Some(v) = params.get("cosmetic_faces").filter(|v| !v.is_null()) {
         let faces = v.as_str().ok_or(t("error.cosmetic_faces"))?;
         if !faces.trim().is_empty() {
-            s.cosmetic_faces =
-                mold::settings::parse_faces(faces).map_err(|e| field_error("cosmetic_faces", &e))?;
+            s.cosmetic_faces = mold::settings::parse_faces(faces)
+                .map_err(|e| field_error("cosmetic_faces", &e))?;
         }
     }
     if let Some(t) = text(params, "side_actions") {

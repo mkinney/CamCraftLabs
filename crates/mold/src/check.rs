@@ -321,6 +321,10 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         )?);
         hits.extend(gussets::check(&rules, brep, &field, t, s.pull)?);
     }
+    let holes: Vec<_> = machinability::cyl::groups(brep)
+        .into_iter()
+        .filter(|g| g.is_hole())
+        .collect();
     crate::hole_floors::check(
         &rules,
         brep,
