@@ -189,7 +189,8 @@ fn the_joints_of_the_corner_rule_are_the_boss_faces_and_the_rib_sides() {
         let (check, brep) = part(name);
         let mesh = machinability::geom::Mesh::from_brep(&brep);
         let field = mold::sample::Field::compute(&mesh, check.spacing);
-        let joints = mold::corner_out::joints(&brep, &field, &mold::bosses::find(&brep));
+        let joints =
+            mold::corner_out::joints(&brep, &field, &mold::bosses::find(&brep), check.pull);
         assert!(!joints.is_empty(), "{name}");
     }
 }

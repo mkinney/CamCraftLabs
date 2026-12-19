@@ -31,6 +31,10 @@
     "batesville": { "kind": "datasheet", "cite": "Batesville Products, Design Guide for Aluminum Permanent Mold Casting (2024)" },
     "doe": { "kind": "book", "cite": "Schwam et al., Gating of Permanent Molds for Aluminum Castings (US Department of Energy and Case Western Reserve University, 2004)" },
     "fictiv": { "kind": "datasheet", "cite": "Fictiv, Injection Molding Design Guide (2021)" },
+    "draft-notes": { "kind": "datasheet", "cite": "Draft angle design notes (2007, no author named)" },
+    "emme361": { "kind": "datasheet", "cite": "Structural Design for Thermoplastics, course EMME361 lecture slides (2021)" },
+    "plastic-guidelines": { "kind": "datasheet", "cite": "Plastic Design Guidelines (Word document, 2023, no fixed pages)" },
+    "moldable-guide": { "kind": "datasheet", "cite": "Moldable Part Design Guide slides (2023)" },
     "nyrstar": { "kind": "datasheet", "cite": "Nyrstar, Zamak technical data sheet (2020)" },
     "trotter": { "kind": "datasheet", "cite": "Nathan Trotter, ZA-12 technical data sheet" },
     "sika-ec415": { "kind": "datasheet", "cite": "Sika, Biresin EC-415 technical data sheet (2022)" },
@@ -226,6 +230,23 @@
       "pages": ["227", "246", "213", "18"],
       "suggestions": [
         { "fix": "Make the rib 0.4-0.6 of the wall thick, at most about 3 walls tall, with a root radius and draft.", "trade_off": "A thinner rib is less stiff; use more ribs." }
+      ]
+    },
+    "MOLD-GUSSET": {
+      "severity": "costly",
+      "limits": { "height_ratio": 0.95, "thickness_ratio": 0.667, "thickness_note_ratio": 0.5 },
+      "title": "Gusset out of proportion",
+      "why": "A gusset is a thin triangular or trapezoidal plate that braces a boss, a rib or a side wall against the base wall, with a sloped free edge. One that runs to the full height of what it braces leaves a sharp, hard-to-fill tip at the top. One as thick as the wall sinks the face behind it. A gusset is hard to vent and to eject, so a square inside corner where it meets a boss traps air. The part check takes the height limit as 95 % of the braced boss or rib, the thickness limit as 2/3 of the wall and a note from 1/2 of the wall. The base along the wall of about 2 x the wall is a tip only, not a finding (our own choice: the sources give it as a typical value).",
+      "numbers": "Height at most about 95 % of the braced boss or rib; base along the wall about 2 x the nominal wall; thickness 1/2 to 2/3 of the wall where sink matters; round the inside corners and give the gusset draft.",
+      "processes": ["injection"],
+      "source": "Draft angle design notes (2007, no author named), gusset proportions; Structural Design for Thermoplastics, course EMME361 lecture slides (2021), gusset proportions; Plastic Design Guidelines (Word document, 2023, no fixed pages), gussets; Moldable Part Design Guide slides (2023), inside corners at gussets",
+      "source_checked": false,
+      "open": ["OPEN-GUSSET-PAGES"],
+      "pages": ["PDF page 16", "PDF page 47", "PDF section Gussets (Word document, no fixed pages)", "PDF page 24"],
+      "suggestions": [
+        { "fix": "Lower the gusset so that it ends below the top of the boss or rib it braces (at most about 95 % of its height).", "trade_off": "The boss or rib is braced over a little less of its height." },
+        { "fix": "Make the gusset 1/2 to 2/3 of the wall thick.", "trade_off": "A thinner gusset braces less; add a gusset if it must." },
+        { "fix": "Round the inside corner between the gusset and the boss, with at least the MOLD-CORNER inside radius, and give the gusset draft.", "trade_off": "A little more material in the corner." }
       ]
     },
     "MOLD-BOSS": {
@@ -1058,6 +1079,7 @@
     "OPEN-RESIN-WALL": { "section10": 0, "needs": "source", "source_checked": false, "question": "The pages cited for the engineering resins of CamCraftLabs#609 (DuPont Delrin and Zytel/Minlon molding guides, Bayer Part and Mold Design, DARCOM-P 706-314) give no wall range for acetal, nylon 66, nylon 6 (unfilled or glass-filled), polycarbonate or TPU. Their rows name this question instead of a range, and the part check says that the wall is not checked, until a page with a range is found." },
     "OPEN-RESIN-SHRINK": { "section10": 0, "needs": "source", "source_checked": false, "question": "Of the engineering resins of CamCraftLabs#609, only acetal has a shrinkage from a cited page (Delrin guide p. 31). No cited page gives one for nylon 66, nylon 6, polycarbonate or TPU. For the glass-filled grades DARCOM-P 706-314 p. 6-1 gives only a share of the unfilled resin's shrinkage (about a third to a half) and that it is less along the flow than across it, so the two values along and across the flow wait for a page with numbers. mold make refuses these resins until then." },
     "OPEN-JUNCTION-PAGES": { "section10": 0, "needs": "source", "source_checked": false, "question": "The method and the pages of CAST-JUNCTION (US Navy, Foundry Manual PDF p. 19; Campbell, Castings Practice pp. 132-133) are the ones that CamCraftLabs#646 gives. They were not read against the rule text. Until they are, the findings of the rule say that the page is not yet checked." },
+    "OPEN-GUSSET-PAGES": { "section10": 0, "needs": "source", "source_checked": false, "question": "The sources and the three limits of MOLD-GUSSET were taken from CamCraftLabs#624 and not re-read when the rule was written. Read the gusset passages of the four documents and confirm the numbers." },
     "OPEN-PA66-STRIP": { "section10": 0, "needs": "source", "source_checked": false, "question": "No page cited in CamCraftLabs#609 gives a strippable undercut for unfilled nylon 66: the Zytel/Minlon guide p. 12 gives 3 % for glass-filled nylon, and Bayer p. 34 gives 5 % for unfilled nylon 6. Until a page is found, the part check strips nothing in unfilled PA66 (every held undercut is MOLD-UNDERCUT)." }
   }
 }

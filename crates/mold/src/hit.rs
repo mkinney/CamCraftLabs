@@ -22,6 +22,7 @@ pub const PART_RULES: [&str; 12] = [
     "MOLD-THICK",
     "MOLD-CORNER",
     "MOLD-RIB",
+    "MOLD-GUSSET",
     "MOLD-BOSS",
     "MOLD-HOLE-EDGE",
 ];

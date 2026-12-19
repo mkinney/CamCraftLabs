@@ -8,7 +8,7 @@ use crate::sample::Field;
 use crate::score::{Rating, rate, weights};
 use crate::settings::{Settings, label};
 use crate::{
-    bosses, corner_out, corners, draft, hints, hole_edge, material, ribs, undercut, walls,
+    bosses, corner_out, corners, draft, gussets, hints, hole_edge, material, ribs, undercut, walls,
 };
 use findings::Report;
 use machinability::brep::Brep;
@@ -183,7 +183,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         );
         // The outside corner behind a rounded inside corner (CamCraftLabs#614); a rounding at a
         // rib or a boss is a joint, not a corner between two walls.
-        let joints = corner_out::joints(brep, &field, &found);
+        let joints = corner_out::joints(brep, &field, &found, s.pull);
         let frame = corner_out::Frame {
             wall: t,
             pull: s.pull,
@@ -192,7 +192,8 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         hits.extend(corner_out::check(&rules, brep, &mesh, &frame, &joints)?);
         hits.extend(bosses::check(&rules, &found, t)?);
         hits.extend(bosses::joints(&rules, &field, &found, t)?);
-        hits.extend(ribs::check(&rules, brep, &field, t)?);
+        hits.extend(ribs::check(&rules, brep, &field, t, s.pull)?);
+        hits.extend(gussets::check(&rules, brep, &field, t, s.pull)?);
     }
     for h in hits.iter_mut().chain(hints.iter_mut()) {
         h.finding.location.file = Some(file.to_string());
