@@ -3,7 +3,7 @@
 //! SolidCraft's installer takes.
 
 use moldability_plugin::manifest::{
-    self, COMMANDS, DESCRIPTION, ENTRIES, ID, MIN_HOST_VERSION, NAME, UPDATES_REPO, manifest,
+    self, COMMANDS, ENTRIES, ID, MIN_HOST_VERSION, NAME, UPDATES_REPO, description, manifest,
 };
 use serde_json::Value;
 use std::collections::BTreeSet;
@@ -28,9 +28,9 @@ fn the_plugin_is_moldability_released_from_its_own_repository() {
     assert_eq!(UPDATES_REPO, "mkinney/solidcraft-moldability");
     assert_eq!(m["version"], env!("CARGO_PKG_VERSION"));
     assert_eq!(m["runtime"]["module"], "moldability.wasm");
-    // The first release was v0.1.0 (CamCraftLabs#371), then v0.1.1; the next is v0.2.0
-    // (CamCraftLabs#659). The tag must be the manifest's version.
-    assert_eq!(env!("CARGO_PKG_VERSION"), "0.2.0");
+    // The first release was v0.1.0 (CamCraftLabs#371), then v0.1.1; v0.2.0 is
+    // CamCraftLabs#659 and v0.3.0 CamCraftLabs#708. The tag must be the manifest's version.
+    assert_eq!(env!("CARGO_PKG_VERSION"), "0.3.0");
     // plugin-release refuses a min_host_version below 0.49.0.
     let v: Vec<u32> = MIN_HOST_VERSION
         .split('.')
@@ -42,10 +42,14 @@ fn the_plugin_is_moldability_released_from_its_own_repository() {
 #[test]
 fn the_summary_fits_the_install_dialog() {
     // SolidCraft 0.60.2 takes at most 240 printable characters on one line.
-    assert!(DESCRIPTION.chars().count() <= 240, "{}", DESCRIPTION.len());
-    assert!(!DESCRIPTION.contains('\n'));
-    assert!(DESCRIPTION.contains("no network"));
-    assert!(DESCRIPTION.contains("make the mold"));
+    assert!(
+        description().chars().count() <= 240,
+        "{}",
+        description().len()
+    );
+    assert!(!description().contains('\n'));
+    assert!(description().contains("no network"));
+    assert!(description().contains("make the mold"));
 }
 
 #[test]

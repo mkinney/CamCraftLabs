@@ -5,6 +5,7 @@
 //! Provenance: our own code; the selection reference and the two replies are SolidCraft's
 //! documented plugin API and command schemas (Apache-2.0), v0.60.2.
 
+use crate::text::{t, tf};
 use machinability::geom::{V, len, sub, unit};
 use serde_json::{Value, json};
 
@@ -13,7 +14,7 @@ pub const PICK: &str = "pick";
 /// The `pull` value that takes the direction from `pull_xyz`.
 pub const XYZ: &str = "xyz";
 
-const ONE: &str = "pull_pick: pick one flat face or straight edge";
+const WHICH: &str = "error.pull_pick.which";
 
 /// The face or edge a call picked.
 #[derive(Debug, Clone, PartialEq)]
@@ -33,14 +34,14 @@ pub fn wanted(params: &Value) -> Result<Option<Pick>, String> {
         Some(PICK) => {}
         None if !items.is_empty() => {}
         Some(_) if !items.is_empty() => {
-            return Err("pull_pick: set pull to `pick` (or leave pull out)".into());
+            return Err(t("error.pull_pick.unused").into());
         }
         _ => return Ok(None),
     }
     let [item] = items else {
-        return Err(ONE.into());
+        return Err(t(WHICH).into());
     };
-    Pick::read(item).map(Some).ok_or(ONE.into())
+    Pick::read(item).map(Some).ok_or(t(WHICH).into())
 }
 
 fn v3(v: Option<&Value>) -> Option<V> {
@@ -88,10 +89,10 @@ impl Pick {
 
     /// The pull direction the pick gives, from the command's reply.
     pub fn direction(&self, reply: &Value) -> Result<V, String> {
-        let (list, what) = if self.face {
-            ("faces", "face")
+        let (list, missing) = if self.face {
+            ("faces", "error.pull_pick.no_face")
         } else {
-            ("edges", "edge")
+            ("edges", "error.pull_pick.no_edge")
         };
         let item = reply
             .get(list)
@@ -100,19 +101,14 @@ impl Pick {
                 a.iter()
                     .find(|x| x.get("index").and_then(Value::as_u64) == Some(self.index as u64))
             })
-            .ok_or_else(|| {
-                format!(
-                    "pull_pick: {} has no {what} {}; pick again",
-                    self.body, self.index
-                )
-            })?;
+            .ok_or_else(|| tf(missing, &[("body", &self.body), ("index", &self.index)]))?;
         if self.face {
             return v3(item.get("plane_normal"))
                 .filter(|n| len(*n) > 1e-9)
                 .map(unit)
-                .ok_or("pull_pick: the picked face is not flat; pick a flat face".into());
+                .ok_or(t("error.pull_pick.not_flat").into());
         }
-        let curved = "pull_pick: the picked edge is not straight; pick a straight edge";
+        let curved = t("error.pull_pick.not_straight");
         let (start, end) = (v3(item.get("start")), v3(item.get("end")));
         let d = sub(end.ok_or(curved)?, start.ok_or(curved)?);
         let length = item.get("length").and_then(Value::as_f64).ok_or(curved)?;

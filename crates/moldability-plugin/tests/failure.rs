@@ -1,6 +1,7 @@
 //! A failed check in plain words with what to do, for the panel.
 
-use moldability_plugin::failure::{Failure, USE_THE_CLI, plain};
+use moldability_plugin::failure::{Failure, plain};
+use moldability_plugin::text::{t, tf};
 
 #[test]
 fn each_failure_says_what_went_wrong_and_what_to_do() {
@@ -23,7 +24,10 @@ fn each_failure_says_what_went_wrong_and_what_to_do() {
             },
             "Press Check again",
         ),
-        (Failure::LimitExceeded("memory".into()), USE_THE_CLI),
+        (
+            Failure::LimitExceeded("memory".into()),
+            t("failure.limit.todo"),
+        ),
         (
             Failure::InvalidInput {
                 field: "row".into(),
@@ -45,8 +49,8 @@ fn each_failure_says_what_went_wrong_and_what_to_do() {
             "solid body",
         ),
         (
-            Failure::Unsupported("use the mold command-line tool".into()),
-            USE_THE_CLI,
+            Failure::Unsupported(tf("error.too_large", &[("count", &9), ("most", &5)])),
+            t("failure.limit.todo"),
         ),
         (
             Failure::Unsupported("material 'x': use one of pp".into()),
