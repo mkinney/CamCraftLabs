@@ -65,8 +65,10 @@ position and the motion mode are unknown after it: it is never read as a move of
 it. The same holds when such a code stands alone and its words come in the next block. While a
 coordinate transform is active (rotation G68, scaling G51, mirror image G51.1 or G101, polar
 coordinates G16, and the others in the decision file), each move is listed as not checked, until
-the code that cancels it; feed, spindle and cycle words are still checked. A subprogram in another
-file that leaves a transform on is not seen: the call is listed. G43.1 with axis words is an offset on LinuxCNC; on the other controls (no fact) it is listed.
+the code that cancels it; feed, spindle and cycle words are still checked. The same holds while a
+work offset has a rotation (G10 L2 with R, or a write to #5230, #5250 ... #5390), until G10 L2 R0
+for that offset. A rotation that the control already has before the program starts is not seen. A
+subprogram in another file that leaves a transform on is not seen: the call is listed. G43.1 with axis words is an offset on LinuxCNC; on the other controls (no fact) it is listed.
 After a rigid tap (G33.1) the position of its axes is unknown. With `--limits`, a
 program that sets no G20 or G21 is listed as not checked against the travel.
 

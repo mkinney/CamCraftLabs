@@ -97,8 +97,11 @@ Such a code can also stand alone in its block, with its words in the next one (G
 | polar interpolation | G12.1, G112 | G13.1, G113 |
 | lathe diameter mode | G7 | G8 |
 | cylinder mapping | G7.1, G107 | not followed: active to the end of the program |
+| rotation kept in a work offset | G10 L2 or L20 with an R that is not 0; a write to #5230, #5250 ... #5390 | G10 L2 R0 for the same offset |
 
 While one is active, each move is listed as not checked with the code that is active, and no position is known. After the cancel the position is unknown until an absolute move sets it. The checks that need no position still run: feed, spindle, length offset after a change, and the words of a canned cycle.
+
+**The rotation of a work offset** (LinuxCNC pp. 942, 955; PathPilot G10 L2, p. 8, and its parameters, p. 20) is kept for each offset G54 to G59.3. A rotated offset may be the active one or become it later, so moves are listed while *any* offset has a rotation, also when the active one has none. P0 is the active offset. Where the offset is not known (a P with an expression, P10 and more, P0 after G54.1 or G59, which can have a P word, or with no offset set), nothing ends its rotation. L20 with R0 does not end one, because only L2 has a fact for it. A write to a parameter whose number is computed (`#[5220 + #1]`) may be a rotation and counts as one, on every control. The R of the other L numbers is a tool value and is no rotation.
 
 After a line that can do anything (a call, a GOTO target, a G code with an expression), a transform that the program uses anywhere may be active, and its moves are listed until the cancel. One that the program never uses counts as off there.
 
@@ -106,7 +109,7 @@ After a line that can do anything (a call, a GOTO target, a G code with an expre
 
 The codes are from the ncfacts of the four controls, except G68.1, G68.3 and G68.4. Those three have no fact there, and count as rotations so that they cannot pass.
 
-**What it can miss.** A called subprogram in another file that leaves its own transform on: only the call is listed. A transform code that is not in the table: only its own block is listed, when it has axis or arc words.
+**What it can miss.** A called subprogram in another file that leaves its own transform on: only the call is listed. A rotation that the work offset already has in the control before the program starts: it is not in the program. A transform code that is not in the table: only its own block is listed, when it has axis or arc words.
 
 **Dropped.** Computing the transformed points: scaling and rotation depend on settings and on the order of the codes, and each control needs its own cited rules. Making every transform possible after each call: then nothing after a call would be checked in a program that has no transform at all. A table for each control: a code with this meaning on one control only (G112 is a work offset on Haas) costs "not checked" lines on the others, never a pass.
 

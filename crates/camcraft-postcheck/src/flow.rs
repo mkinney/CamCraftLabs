@@ -58,10 +58,14 @@ enum Line {
 impl Ctx<'_> {
     /// Takes one macro statement: follows the flow, and forgets what the line can change.
     pub(crate) fn unevaluated(&mut self, b: &Block) {
-        match classify(&squeeze(&b.text)) {
+        let text = squeeze(&b.text);
+        match classify(&text) {
             Line::O(label, key) => self.o_word(label, &key),
             Line::Quiet => {}
-            Line::Offsets => self.state.pos = [None; 3],
+            Line::Offsets => {
+                self.state.pos = [None; 3];
+                self.state.transforms.assign(&text);
+            }
             Line::Words(words) => self.follow(&Block {
                 line: b.line,
                 words,
@@ -223,7 +227,7 @@ fn assignment(t: &str) -> Line {
 
 /// The words of a line, with no value where the number is an expression. `None` when the line
 /// has anything else.
-fn words(t: &str) -> Option<Vec<Word>> {
+pub(crate) fn words(t: &str) -> Option<Vec<Word>> {
     let c: Vec<char> = t.chars().collect();
     let mut out = Vec::new();
     let mut i = 0;

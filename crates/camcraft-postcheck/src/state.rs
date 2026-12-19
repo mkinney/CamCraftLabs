@@ -313,6 +313,10 @@ impl State {
                 _ => {}
             }
         }
+        // G10 comes after the choice of the work offset in its block.
+        if self.transforms.rotate_offset(block, self.offset) {
+            self.pos = [None; 3];
+        }
         fx
     }
 
