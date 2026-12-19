@@ -72,8 +72,14 @@ pub(crate) fn nearest_sample(field: &Field, p: V) -> Option<(usize, f64)> {
         .min_by(|a, b| a.1.total_cmp(&b.1))
 }
 
-/// Every hint for the part, the most serious first.
-pub fn hints(rules: &Rules, p: &Part, s: &Settings) -> Result<Vec<Hit>, String> {
+/// Every hint for the part, the most serious first. `suggested` takes the place of the
+/// suggested gate, when one is found.
+pub fn hints(
+    rules: &Rules,
+    p: &Part,
+    s: &Settings,
+    suggested: &mut Option<V>,
+) -> Result<Vec<Hit>, String> {
     let meld = rules.limit("MOLD-WELD", "meld_angle_deg")?;
     let pp_share = rules.limit("MOLD-WELD", "pp_strength_share")?;
     let mut out = Vec::new();
@@ -95,6 +101,7 @@ pub fn hints(rules: &Rules, p: &Part, s: &Settings) -> Result<Vec<Hit>, String> 
         return Ok(out);
     };
     let g = &p.field.samples[gate];
+    *suggested = Some(g.p);
     let wall = p
         .nominal
         .map_or("not measured".into(), |t| format!("{t:.2} mm"));

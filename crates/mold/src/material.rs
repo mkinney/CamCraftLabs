@@ -101,6 +101,8 @@ pub struct Material {
     pub draft_min: Option<Cited>,
     /// A note for an L or U section with a tight inside bend (glass-filled grades).
     pub bend: Option<Cited>,
+    /// How a fibre-filled grade shrinks (MOLD-SHRINK-ANISO); None for an unfilled resin.
+    pub glass: Option<Cited>,
 }
 
 /// A value the part check needs: known, or held by an open question of the row.
@@ -178,6 +180,10 @@ pub fn from_row(id: &str, row: &Row) -> Result<Material, String> {
     if bend.as_ref().is_some_and(|b| b.text.is_none()) {
         return Err(format!("material '{id}': bend needs a text"));
     }
+    let glass = optional(id, row, "shrink_glass", None)?;
+    if glass.as_ref().is_some_and(|g| g.text.is_none()) {
+        return Err(format!("material '{id}': shrink_glass needs a text"));
+    }
     Ok(Material {
         name: row.name.clone(),
         family: Some(Family::of(id, row)?),
@@ -187,6 +193,7 @@ pub fn from_row(id: &str, row: &Row) -> Result<Material, String> {
         strip_open,
         draft_min,
         bend,
+        glass,
     })
 }
 
