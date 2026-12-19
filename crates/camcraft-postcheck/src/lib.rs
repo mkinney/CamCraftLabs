@@ -18,6 +18,7 @@ pub mod report;
 mod run;
 pub mod state;
 mod steps;
+mod transform;
 mod travel;
 
 pub use binding::{Binding, FactRef, Item, Rule, Severity};
@@ -42,6 +43,7 @@ pub enum Error {
 pub fn check(program: &str, binding: &Binding, limits: Option<&Limits>) -> Result<Report, Error> {
     let blocks = camcraft_nclint::token::tokenize(program);
     let mut cx = run::Ctx::new(binding, limits, flow::Jumps::of(&blocks))?;
+    cx.state.transforms = transform::Transforms::of(&blocks);
     for b in &blocks {
         cx.block(b);
     }

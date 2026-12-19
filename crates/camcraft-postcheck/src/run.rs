@@ -207,6 +207,9 @@ impl<'a> Ctx<'a> {
             self.state.forget_motion(fx);
             return;
         }
+        if fx.takes_motion(b) {
+            self.state.forget_motion(fx);
+        }
         if fx.machine {
             self.first_motion(b.line, true);
             if self.state.motion == Mode::Set(g(10)) && has_axis(b) {
@@ -233,6 +236,7 @@ impl<'a> Ctx<'a> {
             self.report.checked.feed_moves += 1;
             self.feed(b, g(310), fx);
             self.tool_probed = true;
+            self.list_transform(b.line);
             crate::travel::point(self, b.line, self.state.target(b));
             self.state.pos = [None; 3];
             return;
@@ -284,6 +288,7 @@ impl<'a> Ctx<'a> {
             return;
         }
         self.first_motion(b.line, false);
+        let transformed = self.list_transform(b.line);
         let feed_move = mode == g(10) || mode == g(20) || mode == g(30) || is_cycle(mode);
         let probe = (382..=385).contains(&mode.1) && mode.0 == 'G';
         if feed_move || probe {
@@ -310,7 +315,7 @@ impl<'a> Ctx<'a> {
             return;
         }
         let target = self.state.target(b);
-        if mode == g(20) || mode == g(30) {
+        if !transformed && (mode == g(20) || mode == g(30)) {
             crate::arc_checks::check(self, b, mode == g(20), target);
         } else {
             crate::travel::point(self, b.line, target);
@@ -323,6 +328,17 @@ impl<'a> Ctx<'a> {
             // A rigid tap reverses out of the hole: it does not stay at its end point.
             self.forget_axes(b);
         }
+    }
+
+    /// Lists a move whose position is not checked because a coordinate transform is, or may be,
+    /// active. Returns whether it did.
+    fn list_transform(&mut self, line: usize) -> bool {
+        let why = self.state.transforms.reason();
+        let listed = why.is_some();
+        if let Some(why) = why {
+            self.report.skip(line, why);
+        }
+        listed
     }
 
     /// The position of each axis named in the block is unknown after it.

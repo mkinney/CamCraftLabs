@@ -33,6 +33,7 @@ pub(crate) fn check(cx: &mut Ctx<'_>, b: &Block, mode: Code, fx: &Effects) {
     let depth_letter = axis.map_or('Z', |i| AXES[i]);
     let starts = fx.motion_code.is_some();
     let comp = cx.state.comp;
+    let transformed = cx.state.transforms.any();
     let inverse = cx.state.inverse_time.get() == Some(true);
     // With no G90 or G91 in the program, the words are read as absolute.
     let absolute = cx.state.absolute.is_unset() || cx.state.absolute.get() == Some(true);
@@ -82,7 +83,10 @@ pub(crate) fn check(cx: &mut Ctx<'_>, b: &Block, mode: Code, fx: &Effects) {
                     )
                 }),
             Rule::CycleRBelowZ { .. }
-                if absolute && axis.is_some() && (b.has('R') || b.has(depth_letter)) =>
+                if absolute
+                    && !transformed
+                    && axis.is_some()
+                    && (b.has('R') || b.has(depth_letter)) =>
             {
                 match (kept.r.get(), kept.depth.get()) {
                     (Some(rv), Some(dv)) if rv < dv => Some((
@@ -98,6 +102,12 @@ pub(crate) fn check(cx: &mut Ctx<'_>, b: &Block, mode: Code, fx: &Effects) {
         .collect();
     for (r, msg, id) in hits {
         cx.emit(r, id, line, msg);
+    }
+    if transformed {
+        // Listed by the caller: the words are checked, the positions are not.
+        crate::travel::feed_max(cx, line, mode);
+        cx.state.pos = [None; 3];
+        return;
     }
     if !absolute {
         cx.report.skip(

@@ -120,7 +120,7 @@ impl Ctx<'_> {
 }
 
 /// The line in upper case with no comments, white space, block delete or block number.
-fn squeeze(text: &str) -> String {
+pub(crate) fn squeeze(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     let mut comment = false;
     for c in text.chars() {

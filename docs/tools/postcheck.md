@@ -60,9 +60,13 @@ it), the position after a tool change, a change of work offset, G28, G30, G53 or
 depth and R of a canned cycle are checked on the drilling axis of the plane (Y, X) for PathPilot and
 LinuxCNC. For Haas (no fact) and FANUC (parameter 5101#0 picks the axis) they are listed as not
 checked; the travel of the axis words still is. A block with axis or arc words and a G code that
-the checker does not know (for example G5, G12, G68, G74, G76) is listed as not checked, and the
+the checker does not know (for example G5, G12, G74, G76) is listed as not checked, and the
 position and the motion mode are unknown after it: it is never read as a move of the mode before
-it. G43.1 with axis words is an offset on LinuxCNC; on the other controls (no fact) it is listed.
+it. The same holds when such a code stands alone and its words come in the next block. While a
+coordinate transform is active (rotation G68, scaling G51, mirror image G51.1 or G101, polar
+coordinates G16, and the others in the decision file), each move is listed as not checked, until
+the code that cancels it; feed, spindle and cycle words are still checked. A subprogram in another
+file that leaves a transform on is not seen: the call is listed. G43.1 with axis words is an offset on LinuxCNC; on the other controls (no fact) it is listed.
 After a rigid tap (G33.1) the position of its axes is unknown. With `--limits`, a
 program that sets no G20 or G21 is listed as not checked against the travel.
 

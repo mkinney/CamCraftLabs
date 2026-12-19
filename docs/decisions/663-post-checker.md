@@ -10,7 +10,7 @@ Piece 2 of CamCraftLabs#662. Use and coverage: [docs/tools/postcheck.md](../tool
 
 **Dropped.** Adding the checks to `camcraft-nclint` (its rule model is one block at a time; stateful checks would change its engine and its seven rule sets). Extending `nc-sim` (it would have to drop three dependencies first, and it is a simulator with a machine model, not a post check). Loading `data/ncfacts` at run time (where CamCraft keeps the data is still an open question of [fold-in.md](../fold-in.md), question 2).
 
-**Cost to change.** Low. 13 modules, each under 400 lines; the public API is `Binding`, `Limits`, `check`, `verify` and the report types.
+**Cost to change.** Low. 14 modules, each under 400 lines; the public API is `Binding`, `Limits`, `check`, `verify` and the report types.
 
 ### Checks are code, citations are data, and a test ties each citation to the data
 
@@ -74,11 +74,43 @@ Piece 2 of CamCraftLabs#662. Use and coverage: [docs/tools/postcheck.md](../tool
 
 G33 and G33.1 are motion codes of the walk. They count as a checked move and run the spindle, length-offset and travel checks, with no F needed. On LinuxCNC a stopped spindle is a cited error (pp. 947, 948); the mill facts of PathPilot do not state that alarm (its fact is for the lathe), so there the own warning reports it. After G33.1 the position of its axes is unknown, because the tap reverses out.
 
+Such a code can also stand alone in its block, with its words in the next one (G76 is modal on Haas, 96-8210 p. 353). So it makes the motion mode unknown there too, and the next block is listed as "axis words with no known motion mode". The exceptions (`is_setting`) are codes that are never a motion mode: the coordinate transforms, G43.1, G103 and G187.
+
 **Why.** Read in the mode before it, a G33.1 with no M3 passed as a rapid, and a correct G33.1 or G43.1 after G80 was refused.
 
-**Dropped.** A list of the codes that are *not* followed: a code missing from it would pass a bad program, and a code missing from the list above only adds a "not checked" line. Following G74 and G76 as cycles on Haas and FANUC: that needs its own cited rules.
+**Dropped.** A list of the codes that are *not* followed: a code missing from it would pass a bad program, and a code missing from the list above only adds a "not checked" line. (A coordinate transform is different: see the next section.) Following G74 and G76 as cycles on Haas and FANUC: that needs its own cited rules.
 
 **Cost to change.** One number in the list, or a new step in `run.rs`.
+
+### While a coordinate transform is active, no position is checked
+
+**Decided.** `transform.rs` keeps which transforms are active. Each one is kept on its own and ends with its own cancel only:
+
+| Transform | Starts | Cancels |
+|---|---|---|
+| polar coordinates | G16 | G15 |
+| scaling | G51 | G50 |
+| mirror image, for each axis | G51.1, G101 | G50.1, G100: the axes named, or all when none is named |
+| rotation, tilted plane | G68, G68.1 to G68.4 | G69 |
+| tilted plane (Haas) | G268 | G269 |
+| dynamic work offset (Haas) | G254 | G255 |
+| polar interpolation | G12.1, G112 | G13.1, G113 |
+| lathe diameter mode | G7 | G8 |
+| cylinder mapping | G7.1, G107 | not followed: active to the end of the program |
+
+While one is active, each move is listed as not checked with the code that is active, and no position is known. After the cancel the position is unknown until an absolute move sets it. The checks that need no position still run: feed, spindle, length offset after a change, and the words of a canned cycle.
+
+After a line that can do anything (a call, a GOTO target, a G code with an expression), a transform that the program uses anywhere may be active, and its moves are listed until the cancel. One that the program never uses counts as off there.
+
+**Why.** A transform changes what all later axis words mean. With only its own block listed, `G68 X0 Y0 R90` and then `X8` passed a Y limit of 5, and the angle of a G16 block was refused as a Y position.
+
+The codes are from the ncfacts of the four controls, except G68.1, G68.3 and G68.4. Those three have no fact there, and count as rotations so that they cannot pass.
+
+**What it can miss.** A called subprogram in another file that leaves its own transform on: only the call is listed. A transform code that is not in the table: only its own block is listed, when it has axis or arc words.
+
+**Dropped.** Computing the transformed points: scaling and rotation depend on settings and on the order of the codes, and each control needs its own cited rules. Making every transform possible after each call: then nothing after a call would be checked in a program that has no transform at all. A table for each control: a code with this meaning on one control only (G112 is a work offset on Haas) costs "not checked" lines on the others, never a pass.
+
+**Cost to change.** One line in the table of `transform.rs`.
 
 ### State before motion: a machine move defers the check
 

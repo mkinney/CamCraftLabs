@@ -5,6 +5,7 @@
 use camcraft_nclint::token::{Block, Code};
 
 use crate::state::{AXES, CycleWords, Effects, Plane, State, g, has_axis, is_cycle, value};
+use crate::transform::is_transform;
 
 /// One modal value.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
@@ -35,7 +36,7 @@ impl<T: Copy + PartialEq> Mode<T> {
     }
 
     /// The value after a line that may or may not have run.
-    fn merge(self, other: Self) -> Self {
+    pub(crate) fn merge(self, other: Self) -> Self {
         if self == other { self } else { Mode::Unknown }
     }
 }
@@ -69,6 +70,7 @@ impl State {
         self.comp = false;
         self.feed_switched = false;
         self.length_pending = false;
+        self.transforms.forget();
         self.forget_moves();
     }
 
@@ -152,9 +154,12 @@ impl State {
         if let Some(mc) = fx.motion_code {
             self.start_motion(mc);
         }
-        if fx.unread.is_some() && has_geometry(b) {
+        if fx.takes_motion(b) {
             self.forget_motion(&fx);
             return;
+        }
+        if self.transforms.any() && has_geometry(b) {
+            self.pos = [None; 3];
         }
         if b.has_code(g(280)) || b.has_code(g(300)) || is_probe(b) {
             self.pos = [None; 3];
@@ -209,9 +214,26 @@ impl State {
             length_pending: self.length_pending && ran.length_pending,
             pos,
             cycle,
+            transforms: self.transforms.merge(ran.transforms),
             ..self.clone()
         }
     }
+}
+
+impl Effects {
+    /// A G code that the walk does not know may have moved the axes or set the motion mode: the
+    /// block has words for it, or the code can be a motion mode whose words come in the next block.
+    pub(crate) fn takes_motion(&self, b: &Block) -> bool {
+        self.unread
+            .is_some_and(|c| has_geometry(b) || !is_setting(c))
+    }
+}
+
+/// The codes outside [`reads_axes_in_active_mode`] that are never a motion mode: with no axis or
+/// arc words in their block, the motion mode stays. They are the transforms, G43.1, the block
+/// look-ahead of Haas (G103) and its smoothness (G187).
+pub(crate) fn is_setting(c: Code) -> bool {
+    is_transform(c) || matches!(c.1, 431 | 1030 | 1870)
 }
 
 /// The block has a word that a move can use: an axis, an arc centre or a radius.

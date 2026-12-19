@@ -5,7 +5,8 @@
 use camcraft_nclint::token::{Block, Code};
 
 use crate::binding::Binding;
-use crate::known::{Mode, Spindle, reads_axes_in_active_mode};
+use crate::known::{Mode, Spindle, is_setting, reads_axes_in_active_mode};
+use crate::transform::Transforms;
 
 /// Program units.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -113,6 +114,7 @@ pub struct State {
     pub spindle: Spindle,
     pub pos: [Option<f64>; 3],
     pub cycle: CycleWords,
+    pub(crate) transforms: Transforms,
     /// The program has made a move in machine coordinates (G53, G28, G30).
     pub machine_seen: bool,
     /// The program has made a move in work coordinates.
@@ -135,7 +137,8 @@ pub struct Effects {
     /// The block has a code that uses its axis words itself (G10, G28, G30, G52, G92, and G43.1
     /// where a fact says so).
     pub axis_user: Option<Code>,
-    /// A G code that the walk does not know: the axis words of the block may belong to it.
+    /// A G code that the walk does not know: the axis words of the block may belong to it. One
+    /// that can be a motion mode comes before one that cannot.
     pub unread: Option<Code>,
     /// The block moves in machine coordinates (G53).
     pub machine: bool,
@@ -159,6 +162,14 @@ pub fn value(block: &Block, letter: char) -> Option<f64> {
 /// The block has an X, Y or Z word.
 pub fn has_axis(block: &Block) -> bool {
     AXES.iter().any(|a| block.has(*a))
+}
+
+impl Effects {
+    fn note_unread(&mut self, c: Code) {
+        if self.unread.is_none_or(is_setting) {
+            self.unread = Some(c);
+        }
+    }
 }
 
 impl State {
@@ -254,6 +265,10 @@ impl State {
             }
         }
         for &c in gs {
+            if self.transforms.apply(c, block) {
+                // The same point has other coordinates now.
+                self.pos = [None; 3];
+            }
             match c.1 {
                 40 => fx.dwell = true,
                 170 => self.plane = Mode::Set(Plane::Xy),
@@ -272,7 +287,7 @@ impl State {
                         if self.length_takes_axes && !codes.iter().any(|c| is_motion(*c)) {
                             fx.axis_user = Some(c);
                         } else {
-                            fx.unread = Some(c);
+                            fx.note_unread(c);
                         }
                     }
                 }
@@ -294,7 +309,7 @@ impl State {
                 310 => fx.skip = true,
                 _ if uses_axis_words(c) => fx.axis_user = Some(c),
                 _ if is_motion(c) => fx.motion_code = Some(c),
-                _ if !reads_axes_in_active_mode(c) => fx.unread = Some(c),
+                _ if !reads_axes_in_active_mode(c) => fx.note_unread(c),
                 _ => {}
             }
         }
@@ -323,8 +338,12 @@ impl State {
     }
 
     /// The end point of a move with the block's axis words; `None` for an axis that is not known:
-    /// its start or the distance mode is unknown, or its word has no number.
+    /// its start or the distance mode is unknown, its word has no number, or a coordinate
+    /// transform is active.
     pub fn target(&self, block: &Block) -> [Option<f64>; 3] {
+        if self.transforms.any() {
+            return [None; 3];
+        }
         let mut out = self.pos;
         for (i, a) in AXES.iter().enumerate() {
             if block.has(*a) {
@@ -341,49 +360,4 @@ impl State {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use camcraft_nclint::token::tokenize;
-
-    fn block(s: &str) -> Block {
-        tokenize(s).remove(0)
-    }
-
-    #[test]
-    fn cycles_and_motion_codes() {
-        assert!(is_cycle(g(830)) && is_cycle(g(730)) && is_cycle(g(890)));
-        assert!(!is_cycle(g(800)) && !is_cycle(g(835)) && !is_cycle(('M', 830)));
-        assert!(is_motion(g(0)) && is_motion(g(383)) && is_motion(g(810)));
-        assert!(is_motion(g(330)) && is_motion(g(331)) && !is_motion(g(170)));
-        assert!(!is_motion(g(740)) && !is_motion(g(760)));
-    }
-
-    #[test]
-    fn modes_tool_and_units() {
-        let mut s = State::default();
-        let fx = s.apply_modes(&block("G20 G17 G90 G54 T5 M6 S1000 M3 M8 F10"));
-        assert!(fx.tool_change && fx.has_f && s.length_pending);
-        assert_eq!(s.tool_selected, Mode::Set(5));
-        assert_eq!((s.spindle, s.offset), (Spindle::On, Mode::Set(540)));
-        s.pos = [Some(1.0), None, Some(2.0)];
-        s.apply_modes(&block("G21"));
-        assert_eq!(s.pos[0], Some(25.4));
-        s.apply_modes(&block("G43 H5"));
-        assert!(!s.length_pending);
-        s.apply_modes(&block("G93"));
-        assert!(s.inverse_time == Mode::Set(true) && s.feed_switched);
-    }
-
-    #[test]
-    fn incremental_target() {
-        let mut s = State {
-            absolute: Mode::Set(false),
-            pos: [Some(1.0), None, Some(0.0)],
-            ..State::default()
-        };
-        let t = s.target(&block("G1 X1 Y2 Z-1"));
-        assert_eq!(t, [Some(2.0), None, Some(-1.0)]);
-        s.absolute = Mode::Unknown;
-        assert_eq!(s.target(&block("G1 X1")), [None, None, Some(0.0)]);
-    }
-}
+mod tests;
