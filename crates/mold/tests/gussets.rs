@@ -3,7 +3,7 @@
 //! 15 mm high, in the middle and four gussets 4 mm long on the plate: 1.2 mm thick and 14 mm
 //! high with R1 rounds to the boss (`gusset_ok`), one 15 mm high and flush with the boss top
 //! (`gusset_tall`), one 2 mm thick (`gusset_thick`), one with a sharp corner at the boss
-//! (`gusset_sharp`).
+//! (`gusset_sharp`). The `gusset_wall` parts have one gusset on a 15 mm wall at the end of a floor.
 
 mod common;
 
@@ -126,5 +126,28 @@ fn every_finding_carries_the_ratios_the_tip_and_the_source() {
             assert!(doc.contains("EMME361"), "{doc}");
         }
         assert_eq!(c.marks.len(), c.report.findings.len());
+    }
+}
+
+#[test]
+fn a_gusset_on_a_wall_gives_the_same_result_wherever_the_part_sits() {
+    for name in ["gusset_wall", "gusset_wall_far"] {
+        let c = check(name);
+        let f = costly(&c);
+        assert_eq!(f.len(), 1, "{name}: {}", listing(&c));
+        assert!(f[0].what.contains("14.9 mm high"), "{}", f[0].what);
+        assert!(f[0].what.contains("height ratio 0.99"), "{}", f[0].what);
+        assert!(of(&c, "MOLD-RIB").is_empty(), "{name}: {}", listing(&c));
+    }
+}
+
+#[test]
+fn a_chamfer_on_the_wall_top_does_not_lower_the_braced_height() {
+    let c = check("gusset_wall_chamfer");
+    assert!(costly(&c).is_empty(), "{}", listing(&c));
+    let g = gussets(&c);
+    assert!(!g.is_empty(), "{}", listing(&c));
+    for f in g {
+        assert!(f.what.contains("height ratio 0.93"), "{}", f.what);
     }
 }

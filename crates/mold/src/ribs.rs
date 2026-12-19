@@ -77,10 +77,10 @@ pub(crate) fn opposite(field: &Field, face: usize) -> Option<(usize, f64)> {
     Some((b, t[t.len() / 2]))
 }
 
-pub fn find(brep: &Brep, field: &Field) -> Vec<Rib> {
+pub fn find(brep: &Brep, field: &Field, pull: V) -> Vec<Rib> {
     let inside = inside_neighbours(brep);
     // a gusset is its own rule (MOLD-GUSSET), not a rib that is too short
-    let gusset: BTreeSet<usize> = crate::gussets::find(brep, field)
+    let gusset: BTreeSet<usize> = crate::gussets::find(brep, field, pull)
         .iter()
         .flat_map(|g| g.sides)
         .collect();
@@ -126,10 +126,16 @@ pub fn find(brep: &Brep, field: &Field) -> Vec<Rib> {
     out
 }
 
-pub fn check(rules: &Rules, brep: &Brep, field: &Field, nominal: f64) -> Result<Vec<Hit>, String> {
+pub fn check(
+    rules: &Rules,
+    brep: &Brep,
+    field: &Field,
+    nominal: f64,
+    pull: V,
+) -> Result<Vec<Hit>, String> {
     let tr = rules.limit("MOLD-RIB", "thickness_ratio")?;
     let hr = rules.limit("MOLD-RIB", "height_ratio")?;
-    let ribs = find(brep, field);
+    let ribs = find(brep, field, pull);
     let mut out = Vec::new();
     for r in &ribs {
         let faces = vec![r.sides[0], r.sides[1]];

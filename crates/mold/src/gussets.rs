@@ -6,6 +6,7 @@
 //! feature (CamCraftLabs#624). The rib check leaves a gusset out (`ribs::find`).
 //! Provenance: our own geometry; the limits and the sources are in data/mold/rules.json.
 
+use crate::gusset_braced::{braced_by, reach};
 use crate::hit::{Hit, HitSpec, face_list, hit, p3};
 use crate::ribs::{inside_neighbours, opposite};
 use crate::rules::Rules;
@@ -13,7 +14,7 @@ use crate::sample::Field;
 use crate::topo::{is_concave, is_sharp, middle, pair};
 use findings::{Confidence, Severity, Suggestion};
 use machinability::brep::{Brep, Face};
-use machinability::geom::{V, cross, dot, len, sub, unit};
+use machinability::geom::{V, cross, dot, sub, unit};
 use std::collections::BTreeSet;
 
 /// A side face that fills less than this share of its bounding box is a triangle or a
@@ -52,9 +53,11 @@ fn coplanar(p: &Face, q: &Face) -> bool {
     }
 }
 
-/// The lowest plane that both sides stand on (each meets it at an inside corner, directly or
-/// through an inside fillet); the two may be pieces of one plane that the CAD kernel split.
-fn base_of(brep: &Brep, inside: &[BTreeSet<usize>], a: &Face, b: &Face) -> Option<usize> {
+/// The plane that both sides stand on (each meets it at an inside corner, directly or through
+/// an inside fillet); the two may be pieces of one plane that the CAD kernel split. A gusset on
+/// a wall meets the floor and the wall: the base is the plane most square to the pull, then the
+/// larger one, so the result does not depend on where the part sits.
+fn base_of(brep: &Brep, inside: &[BTreeSet<usize>], a: &Face, b: &Face, pull: V) -> Option<usize> {
     let planes = |f: &Face| -> Vec<&Face> {
         inside[f.id]
             .iter()
@@ -63,45 +66,15 @@ fn base_of(brep: &Brep, inside: &[BTreeSet<usize>], a: &Face, b: &Face) -> Optio
             .collect()
     };
     let (pa, pb) = (planes(a), planes(b));
-    let height = |f: &Face| f.origin.map_or(f64::MAX, |o| dot(o, f.normal));
+    let square = |f: &Face| (dot(f.normal, pull).abs() * 100.0).round();
     pa.iter()
         .filter(|p| pb.iter().any(|q| q.id == p.id || coplanar(p, q)))
-        .min_by(|p, q| height(p).total_cmp(&height(q)))
-        .map(|p| p.id)
-}
-
-/// The convex cylinders on the axis and radius of `c` (a boss that the CAD kernel split).
-fn boss_lump<'a>(brep: &'a Brep, c: &Face) -> Vec<&'a Face> {
-    let (Some(ax), Some(o), Some(r)) = (c.axis, c.origin, c.radius) else {
-        return Vec::new();
-    };
-    brep.faces
-        .iter()
-        .filter(|f| {
-            let (Some(fa), Some(fo), Some(fr)) = (f.axis, f.origin, f.radius) else {
-                return false;
-            };
-            let d = sub(fo, o);
-            let off = sub(
-                d,
-                [ax[0] * dot(d, ax), ax[1] * dot(d, ax), ax[2] * dot(d, ax)],
-            );
-            f.concave == Some(false)
-                && len(cross(fa, ax)) < 1e-4
-                && (fr - r).abs() < 1e-4
-                && len(off) < 1e-3
+        .max_by(|p, q| {
+            square(p)
+                .total_cmp(&square(q))
+                .then(p.area.total_cmp(&q.area))
         })
-        .collect()
-}
-
-/// The extent of the faces along `up`.
-fn span(faces: &[&Face], up: V) -> f64 {
-    let (mut lo, mut hi) = (f64::MAX, f64::MIN);
-    for v in faces.iter().flat_map(|f| f.vertices.iter()) {
-        lo = lo.min(dot(*v, up));
-        hi = hi.max(dot(*v, up));
-    }
-    if lo > hi { 0.0 } else { hi - lo }
+        .map(|p| p.id)
 }
 
 /// True when a plane face leans (see `LEAN`) next to `a`, over an edge of `a`: the sloped free edge.
@@ -114,47 +87,7 @@ fn sloped(brep: &Brep, a: &Face, up: V) -> bool {
         .any(|o| o.kind == "plane" && (LEAN.0..LEAN.1).contains(&dot(o.normal, up).abs()))
 }
 
-/// What a gusset braces: (height, kind, faces).
-type Braced = (f64, &'static str, Vec<usize>);
-
-/// The bosses (round about the base normal) and the walls or ribs (square to the gusset) that
-/// the side faces run into.
-fn braced_by(
-    brep: &Brep,
-    inside: &[BTreeSet<usize>],
-    sides: [&Face; 2],
-    skip: usize,
-) -> Vec<Braced> {
-    let (up, along) = (
-        brep.faces[skip].normal,
-        unit(cross(sides[0].normal, brep.faces[skip].normal)),
-    );
-    let mut out = Vec::new();
-    let mut done: BTreeSet<usize> = BTreeSet::new();
-    for c in sides.iter().flat_map(|s| inside[s.id].iter()) {
-        let Some(c) = brep.faces.get(*c) else {
-            continue;
-        };
-        if c.id == skip || sides.iter().any(|s| s.id == c.id) {
-            continue;
-        }
-        let boss = c.kind == "cylinder"
-            && c.concave == Some(false)
-            && c.axis.is_some_and(|x| dot(x, up).abs() > 0.99);
-        let wall =
-            c.kind == "plane" && dot(c.normal, up).abs() < 0.2 && dot(c.normal, along).abs() > 0.8;
-        if boss && !done.contains(&c.id) {
-            let lump = boss_lump(brep, c);
-            done.extend(lump.iter().map(|f| f.id));
-            out.push((span(&lump, up), "boss", lump.iter().map(|f| f.id).collect()));
-        } else if wall && done.insert(c.id) {
-            out.push((brep.extent(c, up), "wall or rib", vec![c.id]));
-        }
-    }
-    out
-}
-
-pub fn find(brep: &Brep, field: &Field) -> Vec<Gusset> {
+pub fn find(brep: &Brep, field: &Field, pull: V) -> Vec<Gusset> {
     let inside = inside_neighbours(brep);
     let mut seen = BTreeSet::new();
     let mut out = Vec::new();
@@ -168,16 +101,19 @@ pub fn find(brep: &Brep, field: &Field) -> Vec<Gusset> {
         if dot(a.normal, b.normal) > -0.97 || !seen.insert((a.id.min(b.id), a.id.max(b.id))) {
             continue;
         }
-        let Some(base) = base_of(brep, &inside, a, b) else {
+        let Some(base) = base_of(brep, &inside, a, b, pull) else {
             continue;
         };
         let up = brep.faces[base].normal;
+        let Some(level) = brep.faces[base].origin.map(|o| dot(o, up)) else {
+            continue;
+        };
         let along = unit(cross(a.normal, up));
-        let (length, height) = (brep.extent(a, along), brep.extent(a, up));
+        let (length, height) = (brep.extent(a, along), reach(a, up).1 - level);
         if height < w || length <= 0.0 || a.area >= FILL * length * height || !sloped(brep, a, up) {
             continue;
         }
-        let braced = braced_by(brep, &inside, [a, b], base);
+        let braced = braced_by(brep, field, &inside, [a, b], base, level);
         let Some((bh, kind, _)) = braced
             .iter()
             .filter(|(h, _, _)| *h > 0.0)
@@ -330,7 +266,13 @@ fn rows(g: &Gusset, l: &Limits) -> Vec<Row> {
     out
 }
 
-pub fn check(rules: &Rules, brep: &Brep, field: &Field, nominal: f64) -> Result<Vec<Hit>, String> {
+pub fn check(
+    rules: &Rules,
+    brep: &Brep,
+    field: &Field,
+    nominal: f64,
+    pull: V,
+) -> Result<Vec<Hit>, String> {
     let l = Limits {
         height: rules.limit("MOLD-GUSSET", "height_ratio")?,
         thick: rules.limit("MOLD-GUSSET", "thickness_ratio")?,
@@ -339,7 +281,7 @@ pub fn check(rules: &Rules, brep: &Brep, field: &Field, nominal: f64) -> Result<
         nominal,
     };
     let mut out = Vec::new();
-    for g in find(brep, field) {
+    for g in find(brep, field, pull) {
         let (h, t) = (g.height / g.braced_height, g.thickness / nominal);
         let faces = vec![g.sides[0], g.sides[1]];
         let label = face_list(&faces);

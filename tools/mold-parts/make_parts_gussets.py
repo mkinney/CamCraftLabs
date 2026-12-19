@@ -11,6 +11,8 @@ sides stand on the plate; the corner to the boss is sharp, or rounded with a ver
 (15 mm) is flush with the boss top, so its top is part of the boss's top face.
 The plate's top is split at y = 0 into two faces (a face with a hole, which this stand-in cannot
 write, is the only other way round the footprint of the boss and the gussets).
+The `gusset_wall` parts are a floor with a wall along one end and one gusset on the wall, at two
+places along X and with a chamfer on the wall's top.
 The parts are test input for crates/mold/tests/gussets.rs and are not cases of
 data/mold/expected.json.
 Usage: make_parts_gussets.py <out_dir>
@@ -222,11 +224,55 @@ PARTS = (
 )
 
 
+def build_wall(x0, h, c):
+    """A floor 60 x 40 x 2 from x = x0 with a wall 2 thick and 15 high along that end and one
+    gusset 1.2 thick and h high on it; c is a chamfer on the wall's inner top edge."""
+    s = p4.Part()
+    xi, xg, xf, zw, zg, y = x0 + 2.0, x0 + 6.0, x0 + 3.5, ZB, ZP + h, 0.6
+    end = [(x0, 0.0), (x0 + 60.0, 0.0), (x0 + 60.0, ZP), (xi, ZP)]
+    end += [(xi, zw - c), (xi - c, zw), (x0, zw)] if c else [(xi, zw), (x0, zw)]
+    for yy, n in ((-20.0, -1.0), (20.0, 1.0)):
+        face(s, [0.0, n, 0.0], [[x, yy, z] for x, z in end])
+    for n, x1, z1, x2, z2 in (
+        (DOWN, x0, 0.0, x0 + 60.0, 0.0),
+        ([1.0, 0.0, 0.0], x0 + 60.0, 0.0, x0 + 60.0, ZP),
+        ([-1.0, 0.0, 0.0], x0, 0.0, x0, zw),
+        (UP, x0, zw, xi - c, zw),
+    ):
+        face(s, n, [[x1, -20.0, z1], [x2, -20.0, z2], [x2, 20.0, z2], [x1, 20.0, z1]])
+    if c:
+        r = math.sqrt(0.5)
+        face(s, [r, 0.0, r], [[xi - c, -20.0, zw], [xi, -20.0, zw - c], [xi, 20.0, zw - c], [xi - c, 20.0, zw]])
+    # the floor's top and the wall's inner face, each notched round the gusset
+    floor = ((xi, -20.0), (x0 + 60.0, -20.0), (x0 + 60.0, 20.0), (xi, 20.0),
+             (xi, y), (xg, y), (xg, -y), (xi, -y))
+    face(s, UP, [[x, yy, ZP] for x, yy in floor])
+    inner = ((-20.0, ZP), (-y, ZP), (-y, zg), (y, zg), (y, ZP), (20.0, ZP),
+             (20.0, zw - c), (-20.0, zw - c))
+    face(s, [1.0, 0.0, 0.0], [[xi, yy, z] for yy, z in inner])
+    for sd in (-1.0, 1.0):
+        face(s, [0.0, sd, 0.0], [[x, sd * y, z] for x, z in ((xi, ZP), (xg, ZP), (xf, zg), (xi, zg))])
+    slope = (zg - ZP, xg - xf)
+    m = math.hypot(*slope)
+    face(s, [slope[0] / m, 0.0, slope[1] / m], [[xf, -y, zg], [xg, -y, ZP], [xg, y, ZP], [xf, y, zg]])
+    face(s, UP, [[xi, -y, zg], [xf, -y, zg], [xf, y, zg], [xi, y, zg]])
+    volume = 40 * (60 * ZP + 2 * (zw - ZP) - c * c / 2) + 2 * y * h * ((xg - xi) + (xf - xi)) / 2
+    return s, volume
+
+
+WALL_PARTS = (
+    ("gusset_wall", (-30.0, 14.9, 0.0)),
+    ("gusset_wall_far", (100.0, 14.9, 0.0)),
+    ("gusset_wall_chamfer", (-30.0, 14.0, 0.8)),
+)
+
+
 def main():
     out = sys.argv[1]
     os.makedirs(out, exist_ok=True)
-    for name, specs in PARTS:
-        solid, volume = build(specs)
+    built = [(name, build(specs)) for name, specs in PARTS]
+    built += [(name, build_wall(*spec)) for name, spec in WALL_PARTS]
+    for name, (solid, volume) in built:
         solid.check()
         got = solid.mesh_volume()
         if abs(got - volume) > 1.5e-2 * volume:

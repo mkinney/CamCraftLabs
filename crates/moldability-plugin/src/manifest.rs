@@ -82,12 +82,12 @@ pub const ENTRIES: [(&str, &str, &str); 8] = [
     (
         "fix-corners",
         "Round corners",
-        "Rounds the sharp inside corners of the corner findings (or of finding `finding`) with the rule's radius. One undo step.",
+        "Rounds the corners of the corner findings (or of finding `finding`): sharp inside corners with the rule's radius, and the outside corners behind them with the inside radius plus the wall. One undo step.",
     ),
     (
         "make-mold",
         "Make mold",
-        "Makes the two-plate mold of `mold make` (sprue, runner, gate, vents, ejector and dowel holes) for a design of one body, with the check settings, `machine` and `gate` (edge by default; fan, tab or tunnel; a pin gate needs a three-plate mold and is refused), and splits it at the parting plane. A mold that does not fit the machine is refused with the reason. One undo step.",
+        "Makes the mold of `mold make` (sprue, runner, gate, vents, ejector and dowel holes) for a design of one body, with the check settings, `machine` and `gate` (edge by default; fan, tab or tunnel; pin makes a three-plate mold with its runner on a second plane), and splits it at the parting plane. A mold that does not fit the machine is refused with the reason. One undo step.",
     ),
     (
         "changed",
