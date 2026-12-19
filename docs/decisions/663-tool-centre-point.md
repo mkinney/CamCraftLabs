@@ -27,6 +27,6 @@ summary: "Post checker: tool centre point control (G43.4, G43.5, G234) counts as
 
 **Dropped.** A report that does not fail: a false error would go unseen. A fixed number of programs: CamCraft adds goldens.
 
-**What it can miss.** The goldens of CamCraft's other posts for FANUC-style controls (Doosan, Mazak and others) are not run, because the checker has no binding for them.
+**What it can miss.** The goldens of CamCraft's other posts for FANUC-style controls (Doosan, Mazak and others) are not run, because the checker has no binding for them. The LinuxCNC seed is a G83 with no Q, because a G73 with no Q passes there: the facts say that its Q must be more than zero, and not that it must be given (p. 958).
 
 **Cost to change.** One line in the table of the test, or `continue-on-error` in the lane.

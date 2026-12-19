@@ -145,7 +145,7 @@ fn a_seeded_fault_in_a_golden_is_found() {
     let Some(dir) = golden_dir() else { return };
     for (control, code, letter) in [
         ("tormach-pathpilot", "G73", 'Q'),
-        ("linuxcnc", "G73", 'Q'),
+        ("linuxcnc", "G83", 'Q'),
         ("haas-ngc-mill", "G81", 'Z'),
         ("fanuc-0if-mc", "G83", 'Q'),
     ] {
