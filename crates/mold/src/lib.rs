@@ -23,6 +23,7 @@
 //! (CamCraftLabs#619) in `rubber`, `rubber_knife` and `rubber_part`; molded lettering
 //! (CamCraftLabs#620, MOLD-TEXT) in `text` and `text_find`.
 
+pub mod boss_gaps;
 pub mod bosses;
 pub mod cards;
 pub mod cast;
