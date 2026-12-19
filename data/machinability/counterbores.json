@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "note": "Drill and counterbore sizes for socket head cap screws, for the MACH-CBORE check (CamCraftLabs#640). Columns: the close-fit and normal-fit clearance drill, the counterbore diameter, and the head height of the screw. Head height: a socket head cap screw's head is as high as its body diameter (metric and 1960 series), so `head` is the nominal diameter. The pages are those that CamCraftLabs#640 read, and the M6 and M8 rows are the issue's numbers. A table's `checked: false` means its rows were written without the book at hand, and a finding from such a row says that the row is not yet compared with the page; a row with its own `checked: true` (M6, M8) was read. Read the rows again from the cited page, then set `checked` to true.",
+  "tolerance_mm": 0.25,
+  "clearance_slack_mm": 0.1,
+  "tables": [
+    {
+      "series": "metric",
+      "unit": "mm",
+      "source": "Machinery's Handbook (31st ed., Industrial Press, 2020), Table 5, drill and counterbore sizes for metric socket head cap screws",
+      "page": "1744",
+      "checked": false,
+      "screws": [
+        { "screw": "M1.6", "close": 1.8, "normal": 1.95, "cbore": 3.5, "head": 1.6 },
+        { "screw": "M2", "close": 2.2, "normal": 2.4, "cbore": 4.4, "head": 2.0 },
+        { "screw": "M2.5", "close": 2.7, "normal": 3.0, "cbore": 5.4, "head": 2.5 },
+        { "screw": "M3", "close": 3.4, "normal": 3.7, "cbore": 6.5, "head": 3.0 },
+        { "screw": "M4", "close": 4.4, "normal": 4.8, "cbore": 8.25, "head": 4.0 },
+        { "screw": "M5", "close": 5.4, "normal": 5.8, "cbore": 9.75, "head": 5.0 },
+        { "screw": "M6", "close": 6.4, "normal": 6.8, "cbore": 11.25, "head": 6.0, "checked": true },
+        { "screw": "M8", "close": 8.4, "normal": 8.8, "cbore": 14.25, "head": 8.0, "checked": true },
+        { "screw": "M10", "close": 10.5, "normal": 10.8, "cbore": 17.25, "head": 10.0 },
+        { "screw": "M12", "close": 12.5, "normal": 12.8, "cbore": 19.25, "head": 12.0 },
+        { "screw": "M14", "close": 14.5, "normal": 14.75, "cbore": 22.25, "head": 14.0 },
+        { "screw": "M16", "close": 16.5, "normal": 16.75, "cbore": 25.5, "head": 16.0 },
+        { "screw": "M20", "close": 20.5, "normal": 20.75, "cbore": 31.5, "head": 20.0 },
+        { "screw": "M24", "close": 24.5, "normal": 24.75, "cbore": 37.5, "head": 24.0 },
+        { "screw": "M30", "close": 30.75, "normal": 31.75, "cbore": 47.5, "head": 30.0 },
+        { "screw": "M36", "close": 37.0, "normal": 37.5, "cbore": 56.5, "head": 36.0 },
+        { "screw": "M42", "close": 43.0, "normal": 44.0, "cbore": 66.0, "head": 42.0 },
+        { "screw": "M48", "close": 49.0, "normal": 50.0, "cbore": 75.0, "head": 48.0 }
+      ]
+    },
+    {
+      "series": "inch (1960 series)",
+      "unit": "in",
+      "source": "Machinery's Handbook (31st ed., Industrial Press, 2020), Table 5, drill and counterbore sizes for socket head cap screws (1960 series)",
+      "page": "1815",
+      "checked": false,
+      "screws": [
+        { "screw": "#0", "close": 0.067, "normal": 0.073, "cbore": 0.125, "head": 0.060 },
+        { "screw": "#1", "close": 0.081, "normal": 0.089, "cbore": 0.156, "head": 0.073 },
+        { "screw": "#2", "close": 0.094, "normal": 0.1065, "cbore": 0.188, "head": 0.086 },
+        { "screw": "#3", "close": 0.1065, "normal": 0.120, "cbore": 0.219, "head": 0.099 },
+        { "screw": "#4", "close": 0.125, "normal": 0.136, "cbore": 0.219, "head": 0.112 },
+        { "screw": "#5", "close": 0.141, "normal": 0.154, "cbore": 0.250, "head": 0.125 },
+        { "screw": "#6", "close": 0.154, "normal": 0.1695, "cbore": 0.281, "head": 0.138 },
+        { "screw": "#8", "close": 0.180, "normal": 0.1935, "cbore": 0.312, "head": 0.164 },
+        { "screw": "#10", "close": 0.2055, "normal": 0.221, "cbore": 0.375, "head": 0.190 },
+        { "screw": "1/4", "close": 0.266, "normal": 0.281, "cbore": 0.438, "head": 0.250 },
+        { "screw": "5/16", "close": 0.328, "normal": 0.344, "cbore": 0.531, "head": 0.3125 },
+        { "screw": "3/8", "close": 0.391, "normal": 0.406, "cbore": 0.625, "head": 0.375 },
+        { "screw": "7/16", "close": 0.453, "normal": 0.469, "cbore": 0.719, "head": 0.4375 },
+        { "screw": "1/2", "close": 0.516, "normal": 0.531, "cbore": 0.812, "head": 0.500 },
+        { "screw": "5/8", "close": 0.641, "normal": 0.656, "cbore": 1.000, "head": 0.625 },
+        { "screw": "3/4", "close": 0.766, "normal": 0.781, "cbore": 1.188, "head": 0.750 },
+        { "screw": "7/8", "close": 0.891, "normal": 0.906, "cbore": 1.375, "head": 0.875 },
+        { "screw": "1", "close": 1.016, "normal": 1.031, "cbore": 1.625, "head": 1.000 }
+      ]
+    }
+  ]
+}

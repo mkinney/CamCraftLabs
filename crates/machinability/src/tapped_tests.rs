@@ -4,59 +4,14 @@
 use super::*;
 use crate::analysis::analyze;
 use crate::brep::Brep;
-use crate::geom::V;
-use crate::reader;
 use crate::taproom::{TapKind, clearance};
 use findings::Severity;
-use std::f64::consts::PI;
 
 /// The 1/4-20 tap drill, No. 7: 0.2010 inch.
 const DRILL: f64 = 0.2010 * 25.4;
 
-/// `deep_hole` (a 40 x 40 x 30 block with a D4 blind hole from z 6 to 30) with the hole made
-/// D5.105 and `depth` mm deep.
 fn part(depth: f64) -> Brep {
-    let path = format!(
-        "{}/../../data/machinability/parts/deep_hole.brep.json",
-        env!("CARGO_MANIFEST_DIR")
-    );
-    let mut b = reader::load(&path).unwrap_or_else(|e| panic!("{e}"));
-    let (r0, r) = (2.0, DRILL / 2.0);
-    let floor = 30.0 - depth;
-    let fix = |v: &mut V| {
-        let rad = v[0].hypot(v[1]);
-        let on_floor = (v[2] - 6.0).abs() < 1e-6 && rad < r0 + 1e-3;
-        if (rad - r0).abs() < 1e-3 || on_floor {
-            v[0] *= r / r0;
-            v[1] *= r / r0;
-        }
-        if on_floor {
-            v[2] = floor;
-        }
-    };
-    for f in &mut b.faces {
-        f.vertices.iter_mut().for_each(fix);
-        match f.kind.as_str() {
-            "cylinder" => {
-                f.radius = Some(r);
-                f.origin = Some([0.0, 0.0, floor]);
-                f.area = 2.0 * PI * r * depth;
-            }
-            "plane" if f.origin.is_some_and(|o| (o[2] - 6.0).abs() < 1e-6) => {
-                f.origin = Some([0.0, 0.0, floor]);
-                f.area = PI * r * r;
-            }
-            "plane" if f.normal[2] > 0.9999 => f.area -= PI * (r * r - r0 * r0),
-            _ => {}
-        }
-    }
-    for e in &mut b.edges {
-        fix(&mut e.a);
-        fix(&mut e.b);
-        fix(&mut e.mid);
-    }
-    b.volume = 40.0 * 40.0 * 30.0 - PI * r * r * depth;
-    b
+    crate::tests::block_with_hole(DRILL, depth)
 }
 
 fn rate(depth: f64, s: &Settings) -> crate::Analysis {

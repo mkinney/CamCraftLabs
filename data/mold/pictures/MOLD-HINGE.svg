@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" width="240" height="150" role="img" aria-label="Sketch: a hinge with a short land and sharp corners cracks, a long land with rounded corners bends">
+<title>A hinge with a short land and sharp corners cracks, a long land with rounded corners bends</title>
+<rect width="240" height="150" fill="#ffffff"/>
+<path d="M15 70 H50 V90 H62 V70 H105 V100 H15 Z" fill="#c8ccd2" stroke="#555555"/>
+<path d="M50 90 H62" fill="none" stroke="#d55e00" stroke-width="2"/>
+<path d="M130 70 H152 q6 0 6 6 V88 q0 4 4 4 H182 q4 0 4 -4 V76 q0 -6 6 -6 H225 V100 H130 Z" fill="#c8ccd2" stroke="#555555"/>
+<path d="M162 92 H182" fill="none" stroke="#2f4f7f" stroke-width="2"/>
+<text x="15" y="30" font-family="sans-serif" font-size="11" fill="#d55e00">land &lt; 3 x web</text>
+<text x="130" y="30" font-family="sans-serif" font-size="11" fill="#2f4f7f">land 3 x web</text>
+<text x="130" y="130" font-family="sans-serif" font-size="11" fill="#2f4f7f">round corners</text>
+</svg>
