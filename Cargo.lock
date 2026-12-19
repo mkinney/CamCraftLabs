@@ -266,17 +266,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "camcraft-postcheck"
-version = "0.1.0"
-dependencies = [
- "camcraft-ncfacts",
- "camcraft-nclint",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
-]
-
-[[package]]
 name = "camproj-cache"
 version = "0.1.0"
 dependencies = [
