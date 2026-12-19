@@ -172,7 +172,8 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     // their worst severity; the score still counts them as found on every face.
     let mut notes: Vec<Hit> = Vec::new();
     let mut covered: Vec<usize> = Vec::new();
-    for (mut note, faces) in text::check(&rules, &text_find::find(brep))? {
+    let lettering = text_find::find(brep);
+    for (mut note, faces) in text::check(&rules, &lettering)? {
         let others: Vec<usize> = (0..brep.faces.len())
             .filter(|f| !faces.contains(f))
             .chain(held_faces.iter().copied())
@@ -280,7 +281,9 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         hits.extend(corner_out::check(&rules, brep, &mesh, &frame, &joints)?);
         hits.extend(bosses::check(&rules, &found, t)?);
         hits.extend(bosses::joints(&rules, &field, &found, t)?);
-        hits.extend(boss_gaps::check(&rules, brep, &found, t)?);
+        // The round strokes of lettering are MOLD-TEXT's, not bosses with a deep blade between.
+        let apart = boss_gaps::outside_lettering(&found, &lettering);
+        hits.extend(boss_gaps::check(&rules, brep, &apart, t)?);
         hits.extend(ribs::check(&rules, brep, &field, t, s.pull)?);
         hits.extend(gussets::check(&rules, brep, &field, t, s.pull)?);
     }

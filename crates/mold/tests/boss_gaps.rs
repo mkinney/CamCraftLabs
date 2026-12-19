@@ -3,7 +3,8 @@
 //! 10 mm high. One boss next to a wall 1.5 mm and 4 mm away (limit 3 mm), and 1.5 mm away
 //! with a rib that joins it to the wall; two bosses 3 mm and 5 mm apart (limit 4 mm). From
 //! make_parts_boss_walls.py: a rib lower than the wall, a second wall with no rib, and a pocket
-//! in the boss.
+//! in the boss. From make_parts_boss_dots.py: a row of four dots D1.6, as low lettering and as
+//! 10 mm pins.
 
 mod common;
 
@@ -154,4 +155,20 @@ fn a_pocket_in_the_boss_does_not_hide_the_wall() {
     let g = gaps(&c);
     assert_eq!(g.len(), 1, "{}", listing(&c));
     assert!(g[0].what.contains("1.50 mm from the wall"), "{}", g[0].what);
+}
+
+#[test]
+fn a_row_of_low_dots_is_lettering_and_not_bosses_too_close() {
+    let c = check("boss_dots_low");
+    assert!(gaps(&c).is_empty(), "{}", listing(&c));
+    // the dots are still judged, as one piece of lettering
+    assert_eq!(of(&c, "MOLD-TEXT").len(), 1, "{}", listing(&c));
+}
+
+#[test]
+fn the_same_row_as_10_mm_pins_is_reported() {
+    // gaps of 0.9 mm (3 pairs) and 3.4 mm (2 pairs) are under 4 mm; the outer pair is 5.9 mm apart
+    let c = check("boss_pins_row");
+    assert_eq!(gaps(&c).len(), 5, "{}", listing(&c));
+    assert!(of(&c, "MOLD-TEXT").is_empty(), "{}", listing(&c));
 }
