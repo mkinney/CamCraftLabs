@@ -1,0 +1,352 @@
+# provenance: CamCraftLabs#662 piece 5, nl; CamCraft keys at 743f1c3ed3; terms from data/glossary: strings left in English, with the reason
+key	terms	why
+Post	post=- [none ]	term post: no source in the glossary
+Setups	setup=- [none ]	term setup: no source in the glossary
+Stock	stock=- [none ]	term stock: no source in the glossary
+Paths	path=- [none ]	term path: no source in the glossary
+Setup	setup=- [none ]	term setup: no source in the glossary
+View	view=- [none ]	menu and view mode (UI sense); the glossary term is a drawing view
+Multi-axis	multi-axis=- [none ]	term multi-axis: no source in the glossary
+Pocket	pocket=- [none ]	term pocket: no source in the glossary
+Trace	trace=- [none ]	term trace: no source in the glossary
+Adaptive	adaptive=- [none ]	term adaptive: no source in the glossary
+Offset	offset=- [none ]	term offset: no source in the glossary
+Engrave	engrave=- [none ]	term engrave: no source in the glossary
+Chamfer	chamfer=- [none ]	term chamfer: no source in the glossary
+3D Pocket	pocket=- [none ]	term not settled: pocket
+5-Axis Parallel	parallel=- [none ]	term not settled: parallel
+Swarf	swarf=- [none ]	term swarf: no source in the glossary
+Adv. Swarf	swarf=- [none ]	another sense: the zh-CN catalogue uses no glossary word for swarf
+Rotary Contour	rotary=draaitafel [book-high MARKOV-1984 p. 281]; contour=contour [book-high MARKOV-1984 p. 73]	another sense: the zh-CN catalogue uses no glossary word for rotary
+Rotary Parallel	rotary=draaitafel [book-high MARKOV-1984 p. 281]; parallel=- [none ]	another sense: the zh-CN catalogue uses no glossary word for rotary
+Rotary Offset	rotary=draaitafel [book-high MARKOV-1984 p. 281]; offset=- [none ]	another sense: the zh-CN catalogue uses no glossary word for rotary
+Multi-Axis Rough	multi-axis=- [none ]; rough=grove verwerking [book-high MARKOV-1984 p. 282]	term not settled: multi-axis
+Multi-Axis Contour	multi-axis=- [none ]; contour=contour [book-high MARKOV-1984 p. 73]	term not settled: multi-axis
+Profile Rough	profile=profiel [book-high MARKOV-1984 p. 255]; rough=grove verwerking [book-high MARKOV-1984 p. 282]	another sense: the zh-CN catalogue uses no glossary word for profile
+Profile Finish	profile=profiel [book-high MARKOV-1984 p. 255]; finish=eindbewerking [book-high MARKOV-1984 p. 126]	another sense: the zh-CN catalogue uses no glossary word for profile
+Part	part=- [none ]	another sense: the zh-CN catalogue uses no glossary word for part
+Taper	taper=kegel [candidate MARKOV-1984 p. 69]	another sense: the zh-CN catalogue uses no glossary word for taper
+Plasma Profile	profile=profiel [book-high MARKOV-1984 p. 255]	another sense: the zh-CN catalogue uses no glossary word for profile
+Wire Contour	wire=draad [candidate MARKOV-1984 p. 350]; contour=contour [book-high MARKOV-1984 p. 73]	another sense: the zh-CN catalogue uses no glossary word for wire
+Side Burn	burn=- [none ]	another sense: the zh-CN catalogue uses no glossary word for burn
+Sinker Burn	burn=- [none ]	another sense: the zh-CN catalogue uses no glossary word for burn
+Mill-turning	mill=freesmachine [candidate MARKOV-1984 p. 206]	another sense: the zh-CN catalogue uses no glossary word for mill
+SETUP	setup=- [none ]	term setup: no source in the glossary
+(no operations yet)	operation=- [none ]	term not settled: operation
+Operations	operation=- [none ]	term operation: no source in the glossary
+ (fixture)	fixture=werkstukhouder [candidate IATE 1629148]	term not settled: fixture
+operation	operation=- [none ]	term operation: no source in the glossary
+ball nose	ball-nose=- [none ]	term ball-nose: no source in the glossary
+bull nose	bull nose=- [none ]	another sense: the zh-CN catalogue uses no glossary word for bull nose
+turning insert	turning=draaien [candidate MARKOV-1984 p. 122]; insert=snijplaatje [candidate IATE 1627586]	another sense: the zh-CN catalogue uses no glossary word for turning
+grooving blade	grooving=insteekfrees [candidate MARKOV-1984 p. 296]	term not settled: grooving
+threading insert	threading=schroefdraadsnijden [candidate MARKOV-1984 p. 324]; insert=snijplaatje [candidate IATE 1627586]	term not settled: threading, insert
+form gauge	gauge=ijkmaat [candidate IATE 1215539]	another sense: the zh-CN catalogue uses no glossary word for gauge
+chamfer mill	chamfer mill=- [none ]	term chamfer mill: no source in the glossary
+plasma torch	torch=- [none ]	term not settled: torch
+sinker electrode	electrode=elektrode [candidate IATE 1369743]	term not settled: electrode
+thread mill	thread mill=- [none ]	term thread mill: no source in the glossary
+single-form thread mill	thread mill=- [none ]	term not settled: thread mill
+EDM wire	wire=draad [candidate MARKOV-1984 p. 350]	term not settled: wire
+Add fixture plate	fixture plate=- [none ]	term not settled: fixture plate
+No operation selected	operation=- [none ]	term not settled: operation
+Tool library	tool library=- [none ]	term tool library: no source in the glossary
+Save fixture to library	fixture=werkstukhouder [candidate IATE 1629148]	term not settled: fixture
+Insert from library	insert=snijplaatje [candidate IATE 1627586]	another sense: the zh-CN catalogue uses no glossary word for insert
+New blank	blank=werkstuk [book-high MARKOV-1984 pp. 42-43]	another sense: the zh-CN catalogue uses no glossary word for blank
+Clear body	body=- [none ]	term not settled: body
+Save current setup	setup=- [none ]	term not settled: setup
+Add material row	material=materiaal [candidate EURLEX-2023-1230-NL p. 16]	term not settled: material
+Apply face	face=vlakdraaien [candidate MARKOV-1984 p. 122]	term not settled: face
+Use as open boundary	boundary=- [none ]	term not settled: boundary
++ Pick an open boundary	boundary=- [none ]	term not settled: boundary
+Align WCS (3-2-1)	WCS=coördinatenstelsel [candidate MARKOV-1984 p. 75]	term not settled: WCS
+Add skim	skim=- [none ]	another sense: the zh-CN catalogue uses no glossary word for skim
+Add tab position	tab=- [none ]	term not settled: tab
+Insert	insert=snijplaatje [candidate IATE 1627586]	another sense: the zh-CN catalogue uses no glossary word for insert
+Lay it on the machine table (centred)	table=tafel [candidate MARKOV-1984 p. 281]	term not settled: table
+Soft jaws	soft jaws=- [none ]	term soft jaws: no source in the glossary
+Soft jaw	jaw=klem [candidate IATE 1432872]	another sense: the zh-CN catalogue uses no glossary word for jaw
+Show world origin axes	origin=oorsprong [candidate IATE 1425865]	term not settled: origin
+Show origin names	origin=oorsprong [candidate IATE 1425865]	term not settled: origin
+Show all toolpaths	toolpath=- [none ]	term not settled: toolpath
+state turning data (G96 + feed per rev)	turning=draaien [candidate MARKOV-1984 p. 122]; feed=voeding [candidate MARKOV-1984 p. 123]	term not settled: turning, feed
+Point 1 to plane level	plane=vlak [candidate IATE 1406027]	term not settled: plane
+Load the last setup when CamCraft starts	setup=- [none ]	term not settled: setup
+Fixed (does not turn with the part)	part=- [none ]	another sense: the zh-CN catalogue uses no glossary word for part
+Face down	face=vlakdraaien [candidate MARKOV-1984 p. 122]	term not settled: face
+Face to plane level	face=vlakdraaien [candidate MARKOV-1984 p. 122]; plane=vlak [candidate IATE 1406027]	term not settled: face, plane
+Under the stock in a vise (height set to fit)	stock=- [none ]; vise=bankschroef [book-high MARKOV-1984 p. 344]; fit=passing [book-high MARKOV-1984 p. 127]	another sense: the zh-CN catalogue uses no glossary word for fit
+Electrode pickup	electrode=elektrode [candidate IATE 1369743]	term not settled: electrode
+Skip pauses and homes	home=- [none ]	term not settled: home
+Carry stock and WCS over	stock=- [none ]; WCS=coördinatenstelsel [candidate MARKOV-1984 p. 75]	term not settled: stock, WCS
+Import tool holders	tool=snijgereedschap [book-high MARKOV-1984 p. 327]; holder=beitelhouder [book-high MARKOV-1984 p. 327]	another sense: the zh-CN catalogue uses no glossary word for tool
+Neck	neck=- [none ]	term neck: no source in the glossary
+Centre cutting (may plunge into solid)	plunge=- [none ]; solid=- [none ]	term not settled: plunge, solid
+Insert zone	insert=snijplaatje [candidate IATE 1627586]	another sense: the zh-CN catalogue uses no glossary word for insert
+Smoothing per operation	operation=- [none ]	term not settled: operation
+Rest machining	rest machining=- [none ]	term rest machining: no source in the glossary
+Origin and orientation	origin=oorsprong [candidate IATE 1425865]	term not settled: origin
+Workholding	workholding=- [none ]	term workholding: no source in the glossary
+Add workholding	workholding=- [none ]	term not settled: workholding
+Fit to models	fit=passing [book-high MARKOV-1984 p. 127]	another sense: the zh-CN catalogue uses no glossary word for fit
+Boundaries	boundary=- [none ]	term boundary: no source in the glossary
+Entry	entry=- [none ]	term entry: no source in the glossary
+Linking	linking=- [none ]	term linking: no source in the glossary
+Tools in this setup	tool=snijgereedschap [book-high MARKOV-1984 p. 327]; setup=- [none ]	term not settled: setup
+Time and travel	travel=- [none ]	term not settled: travel
+Tilted plane (3+2)	plane=vlak [candidate IATE 1406027]; 3+2=- [none ]	term not settled: plane, 3+2
+Horizontal arc entry	entry=- [none ]	term not settled: entry
+Plunge	plunge=- [none ]	term plunge: no source in the glossary
+Entry feeds	entry=- [none ]; feed=voeding [candidate MARKOV-1984 p. 123]	term not settled: entry, feed
+Engagement	engagement=- [none ]	term engagement: no source in the glossary
+Lead out	lead-out=- [none ]	term lead-out: no source in the glossary
+Cutter compensation	compensation=- [none ]	term not settled: compensation
+Cutting data	cutting data=- [none ]	term cutting data: no source in the glossary
+Hop below clearance	clearance=- [none ]	another sense: the zh-CN catalogue uses no glossary word for clearance
+Work offset	work offset=- [none ]	term work offset: no source in the glossary
+Infeed method	infeed=dwarsaanzet [candidate IATE 1627485]	term not settled: infeed
+Flank angle	flank=tandflank [book-high MARKOV-1984 p. 128]	another sense: the zh-CN catalogue uses no glossary word for flank
+Spring passes	spring pass=- [none ]	term spring pass: no source in the glossary
+Chip-break every	chip=spaan [book-high MARKOV-1984 p. 59]	another sense: the zh-CN catalogue uses no glossary word for chip
+Stepdown	stepdown=- [none ]	term stepdown: no source in the glossary
+Stepover	stepover=- [none ]	term stepover: no source in the glossary
+Stock to leave	stock to leave=- [none ]	term stock to leave: no source in the glossary
+Offset shells	offset=- [none ]; shell=- [none ]	another sense: the zh-CN catalogue uses no glossary word for shell
+Rest roughing	rest=- [none ]; roughing=grove verwerking [book-high MARKOV-1984 p. 282]	term not settled: rest
+Feed optimization	feed=voeding [candidate MARKOV-1984 p. 123]	term not settled: feed
+Pattern	pattern=- [none ]	another sense: the zh-CN catalogue uses no glossary word for pattern
+Ramp between lines	ramp=- [none ]	term not settled: ramp
+Ramp angle	ramp=- [none ]	term not settled: ramp
+Ramp ring entries	ramp=- [none ]; entry=- [none ]	another sense: the zh-CN catalogue uses no glossary word for entry
+Gap link	link=- [none ]	term not settled: link
+Stepdown (radial)	stepdown=- [none ]; radial=- [none ]	another sense: the zh-CN catalogue uses no glossary word for stepdown
+Load bar before the cut	bar=staaf [book-high MARKOV-1984 p. 38]; cut=snede [book-high MARKOV-1984 p. 83]	another sense: the zh-CN catalogue uses no glossary word for bar
+Unload part after the cut	part=- [none ]; cut=snede [book-high MARKOV-1984 p. 83]	another sense: the zh-CN catalogue uses no glossary word for part
+Stepover (Y spacing)	stepover=- [none ]	term not settled: stepover
+Lead in/out	lead-in=- [none ]	another sense: the zh-CN catalogue uses no glossary word for lead-in
+Lead length	lead=spoed [candidate MARKOV-1984 p. 244]	term not settled: lead
+Lead arc radius	lead=spoed [candidate MARKOV-1984 p. 244]	term not settled: lead
+Tab height	tab=- [none ]	term not settled: tab
+Prev. tool Ø	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	another sense: the zh-CN catalogue uses no glossary word for tool
+Prev. stock left	stock=- [none ]	another sense: the zh-CN catalogue uses no glossary word for stock
+Rest allowance	rest=- [none ]; allowance=toegave [book-high MARKOV-1984 p. 23]	term not settled: rest
+Small hole feed	feed=voeding [candidate MARKOV-1984 p. 123]	term not settled: feed
+Lead-in length	lead-in=- [none ]	term not settled: lead-in
+Offset X	offset=- [none ]	term not settled: offset
+Offset Y	offset=- [none ]	term not settled: offset
+Offset Z	offset=- [none ]	term not settled: offset
+External thread (on a boss)	thread=schroefdraad [book-high MARKOV-1984 p. 286]; boss=- [none ]	another sense: the zh-CN catalogue uses no glossary word for boss
+Thread pitch	thread=schroefdraad [book-high MARKOV-1984 p. 286]; pitch=spoed [book-high MARKOV-1984 p. 244]	another sense: the zh-CN catalogue uses no glossary word for thread
+Pass depths	pass=- [none ]	term not settled: pass
+Finishing pass depth	finishing=eindbewerking [book-high MARKOV-1984 p. 126]; pass=- [none ]	another sense: the zh-CN catalogue uses no glossary word for pass
+Left-hand-cut thread mill	thread mill=- [none ]	term not settled: thread mill
+Jaw opening	jaw=klem [candidate IATE 1432872]	term not settled: jaw
+Tilt about X (roll)	tilt=helling [candidate MARKOV-1984 p. 325]; roll=- [none ]	term not settled: tilt, roll
+Tilt about Y (pitch)	tilt=helling [candidate MARKOV-1984 p. 325]; pitch=spoed [book-high MARKOV-1984 p. 244]	another sense: the zh-CN catalogue uses no glossary word for pitch
+Burn wall	burn=- [none ]; wall=wand [book-high MARKOV-1984 p. 347]	another sense: the zh-CN catalogue uses no glossary word for burn
+Electrode undersize	electrode=elektrode [candidate IATE 1369743]	term not settled: electrode
+Electrode pass	electrode=elektrode [candidate IATE 1369743]; pass=- [none ]	term not settled: electrode, pass
+Finished cavity X	cavity=indruk [candidate IATE 1490349]	term not settled: cavity
+Finished cavity Y	cavity=indruk [candidate IATE 1490349]	term not settled: cavity
+Orbit	orbit=- [none ]	another sense: the zh-CN catalogue uses no glossary word for orbit
+Orbit radius	orbit=- [none ]	another sense: the zh-CN catalogue uses no glossary word for orbit
+Burn at X	burn=- [none ]	another sense: the zh-CN catalogue uses no glossary word for burn
+Burn at Y	burn=- [none ]	another sense: the zh-CN catalogue uses no glossary word for burn
+EDM condition	condition=- [none ]	term not settled: condition
+Servo feed	feed=voeding [candidate MARKOV-1984 p. 123]	term not settled: feed
+Condition gap	condition=- [none ]	term not settled: condition
+Condition undersize	condition=- [none ]	term not settled: condition
+Containment	containment=- [none ]	term containment: no source in the glossary
+Boundary offset	boundary=- [none ]; offset=- [none ]	term not settled: boundary, offset
+Offset corners	offset=- [none ]	term not settled: offset
+Approach clearance	clearance=- [none ]	term not settled: clearance
+Probe distance	probe=sonde [book-high MARKOV-1984 p. 255]	another sense: the zh-CN catalogue uses no glossary word for probe
+Seek feed	feed=voeding [candidate MARKOV-1984 p. 123]	term not settled: feed
+Measure feed	feed=voeding [candidate MARKOV-1984 p. 123]	term not settled: feed
+Helix radius	helix=schroeflijn [candidate IATE 1136323]	term not settled: helix
+Max ramp angle	ramp=- [none ]	term not settled: ramp
+Between passes	pass=- [none ]	another sense: the zh-CN catalogue uses no glossary word for pass
+Avoid shank collisions	shank=- [none ]; collision=botsing [book-high MARKOV-1984 p. 64]	another sense: the zh-CN catalogue uses no glossary word for shank
+Pass count	pass=- [none ]	term not settled: pass
+Between setups	setup=- [none ]	term not settled: setup
+Skim passes	skim=- [none ]; pass=- [none ]	another sense: the zh-CN catalogue uses no glossary word for skim, pass
+Hold with tabs	tabs=- [none ]	term not settled: tabs
+Tab count	tab=- [none ]	term not settled: tab
+Tab count stated	tab=- [none ]	term not settled: tab
+Tab width	tab=- [none ]	term not settled: tab
+Tab width stated	tab=- [none ]	term not settled: tab
+Tab position	tab=- [none ]	term not settled: tab
+Tab positions	tab=- [none ]	term not settled: tab
+Verify tolerance	verify=- [none ]; tolerance=tolerantie [book-high MARKOV-1984 p. 327]	term not settled: verify
+Run-out clearance	clearance=- [none ]	term not settled: clearance
+Start hole stated	start hole=- [none ]	term not settled: start hole
+Start hole X	start hole=- [none ]	term not settled: start hole
+Start hole Y	start hole=- [none ]	term not settled: start hole
+Taper angle	taper=kegel [candidate MARKOV-1984 p. 69]	another sense: the zh-CN catalogue uses no glossary word for taper
+Burn out the pocket (no core)	burn=- [none ]; pocket=- [none ]; core=- [none ]	another sense: the zh-CN catalogue uses no glossary word for burn, core
+Wall clearance	wall=wand [book-high MARKOV-1984 p. 347]; clearance=- [none ]	another sense: the zh-CN catalogue uses no glossary word for clearance
+Cycle	cycle=- [none ]	term cycle: no source in the glossary
+Dwell at bottom	dwell=wachttijd [candidate IATE 1756191]	term not settled: dwell
+Radial infeed per pass	radial=- [none ]; infeed=dwarsaanzet [candidate IATE 1627485]; pass=- [none ]	another sense: the zh-CN catalogue uses no glossary word for pass
+Override the hole floors	floor=- [none ]	another sense: the zh-CN catalogue uses no glossary word for floor
+Skip round holes	round=- [none ]	another sense: the zh-CN catalogue uses no glossary word for round
+Tool axis A	tool axis=- [none ]	term not settled: tool axis
+Tool axis B	tool axis=- [none ]	term not settled: tool axis
+Plane origin X	plane=vlak [candidate IATE 1406027]; origin=oorsprong [candidate IATE 1425865]	term not settled: plane, origin
+Plane origin Y	plane=vlak [candidate IATE 1406027]; origin=oorsprong [candidate IATE 1425865]	term not settled: plane, origin
+Plane origin Z	plane=vlak [candidate IATE 1406027]; origin=oorsprong [candidate IATE 1425865]	term not settled: plane, origin
+Cutting feed	feed=voeding [candidate MARKOV-1984 p. 123]	term not settled: feed
+Return feed	feed=voeding [candidate MARKOV-1984 p. 123]	term not settled: feed
+Ramp from the top every level	ramp=- [none ]	another sense: the zh-CN catalogue uses no glossary word for ramp
+Height above material	material=materiaal [candidate EURLEX-2023-1230-NL p. 16]	term not settled: material
+Lead-in feed	lead-in=- [none ]; feed=voeding [candidate MARKOV-1984 p. 123]	term not settled: lead-in, feed
+Lead-out arc radius	lead-out=- [none ]	term not settled: lead-out
+Before lead-in	lead-in=- [none ]	term not settled: lead-in
+After lead-out	lead-out=- [none ]	term not settled: lead-out
+Vertical lead-in height	lead-in=- [none ]	term not settled: lead-in
+Overlap past the start	overlap=overdekking [candidate IATE 1405353]	term not settled: overlap
+Infeed	infeed=dwarsaanzet [candidate IATE 1627485]	another sense: the zh-CN catalogue uses no glossary word for infeed
+Finishing passes	finishing=eindbewerking [book-high MARKOV-1984 p. 126]; pass=- [none ]	another sense: the zh-CN catalogue uses no glossary word for pass
+Chamfer width	chamfer=- [none ]	term not settled: chamfer
+Chamfer angle	chamfer=- [none ]	term not settled: chamfer
+Vault - dome floor	floor=- [none ]	term not settled: floor
+Workpiece material	workpiece=werkstuk [book-high MARKOV-1984 p. 350]; material=materiaal [candidate EURLEX-2023-1230-NL p. 16]	term not settled: material
+Tool material	tool=snijgereedschap [book-high MARKOV-1984 p. 327]; material=materiaal [candidate EURLEX-2023-1230-NL p. 16]	term not settled: material
+Flutes	flutes=- [none ]	term flutes: no source in the glossary
+Plunge feed	plunge=- [none ]; feed=voeding [candidate MARKOV-1984 p. 123]	term not settled: plunge, feed
+Compensation	compensation=- [none ]	term compensation: no source in the glossary
+Max tilt	tilt=helling [candidate MARKOV-1984 p. 325]	another sense: the zh-CN catalogue uses no glossary word for tilt
+Tool lead angle	tool=snijgereedschap [book-high MARKOV-1984 p. 327]; lead angle=- [none ]	term not settled: lead angle
+Tool lag angle	tool=snijgereedschap [book-high MARKOV-1984 p. 327]; lag angle=- [none ]	term not settled: lag angle
+Max engagement	engagement=- [none ]	term not settled: engagement
+Operation	operation=- [none ]	term operation: no source in the glossary
+Coolant	coolant=koelvloeistof [book-high MARKOV-1984 p. 327]	another sense: the zh-CN catalogue uses no glossary word for coolant
+global (no setups)	setup=- [none ]	term not settled: setup
+Passes	pass=- [none ]	term pass: no source in the glossary
+Lead in / Lead out	lead-in=- [none ]; lead-out=- [none ]	another sense: the zh-CN catalogue uses no glossary word for lead-in
+Set origin	origin=oorsprong [candidate IATE 1425865]	term not settled: origin
+Set origin (Z only)	origin=oorsprong [candidate IATE 1425865]	term not settled: origin
+Clear toolpath	toolpath=- [none ]	term not settled: toolpath
+Delete operation	operation=- [none ]	term not settled: operation
+Panel setups...	setup=- [none ]	another sense: the zh-CN catalogue uses no glossary word for setup
+      Lands on	land=- [none ]	term not settled: land
+    Lay on a plane - pick a face	plane=vlak [candidate IATE 1406027]; face=vlakdraaien [candidate MARKOV-1984 p. 122]	term not settled: plane, face
+    Lay on a plane - pick three points	plane=vlak [candidate IATE 1406027]	term not settled: plane
+    Part alignment	part=- [none ]	term not settled: part
+    Part axes - pick an edge or two points for +Y and +X; +Z follows by the right-hand rule	part=- [none ]	term not settled: part
+    Pick a vertex in the viewport for the WCS origin	WCS=coördinatenstelsel [candidate MARKOV-1984 p. 75]; origin=oorsprong [candidate IATE 1425865]	another sense: the zh-CN catalogue uses no glossary word for WCS
+    Pick the bore's or cylinder's curved wall - its facet normals name the axis	bore=boring [book-high MARKOV-1984 p. 44]; wall=wand [book-high MARKOV-1984 p. 347]; axis=as [book-high MARKOV-1984 p. 35]	another sense: the zh-CN catalogue uses no glossary word for bore
+    Relative to previous setup	setup=- [none ]	term not settled: setup
+  Located. Edit Offset or Turn to adjust, then Apply locate again.	offset=- [none ]	term not settled: offset
+  No fixture yet - import one on a setup's Fixtures page.	fixture=werkstukhouder [candidate IATE 1629148]; setup=- [none ]; fixture=werkstukhouder [candidate IATE 1629148]	term not settled: fixture, setup, fixture
+(named only - posts nothing)	post=- [none ]	another sense: the zh-CN catalogue uses no glossary word for post
+(one page per setup, text)	setup=- [none ]	term not settled: setup
+(this setup's tools: CSV or text)	setup=- [none ]; tool=snijgereedschap [book-high MARKOV-1984 p. 327]	term not settled: setup
++ Part silhouette	part=- [none ]; silhouette=- [none ]	term not settled: part, silhouette
++ Pick a boundary	boundary=- [none ]	term not settled: boundary
++ Stock outline	stock=- [none ]; outline=- [none ]	term not settled: stock, outline
+1. Set up stock, WCS, and tools in the Setup section.	stock=- [none ]; WCS=coördinatenstelsel [candidate MARKOV-1984 p. 75]; tool=snijgereedschap [book-high MARKOV-1984 p. 327]; setup=- [none ]; section=- [none ]	another sense: the zh-CN catalogue uses no glossary word for WCS, section
+2. Create an operation from the ribbon (2D, 3D, Drill, or Multi-axis).	operation=- [none ]; drill=boor [book-high MARKOV-1984 p. 101]; multi-axis=- [none ]	another sense: the zh-CN catalogue uses no glossary word for operation
+A document without setups posts with the document's post options.	setup=- [none ]; post=- [none ]; post=- [none ]	term not settled: setup, post, post
+A new machine file copied from the selected machine	machine file=- [none ]	term not settled: machine file
+A new machine file with the keys its kind requires	machine file=- [none ]	term not settled: machine file
+About the setup axes; applied at once.	setup=- [none ]	term not settled: setup
+Add a coolant and its M code to the tool station	coolant=koelvloeistof [book-high MARKOV-1984 p. 327]; tool=snijgereedschap [book-high MARKOV-1984 p. 327]	another sense: the zh-CN catalogue uses no glossary word for tool
+Add condition	condition=- [none ]	term not settled: condition
+Add orbit	orbit=- [none ]	term not settled: orbit
+Add the tool first, then import its holder or assembly.	tool=snijgereedschap [book-high MARKOV-1984 p. 327]; holder=beitelhouder [book-high MARKOV-1984 p. 327]; assembly=samenstelling [candidate MARKOV-1984 p. 30]	term not settled: assembly
+Also turn the part so point 1 -> 2 runs along +X (+Y for G19) and move point 1 to the origin.	part=- [none ]; origin=oorsprong [candidate IATE 1425865]	term not settled: part, origin
+Apply a stock from a model to say whether its source is raw stock only.	stock=- [none ]; stock=- [none ]	term not settled: stock, stock
+Apply a stock to state its workpiece material.	stock=- [none ]; workpiece=werkstuk [book-high MARKOV-1984 p. 350]; material=materiaal [candidate EURLEX-2023-1230-NL p. 16]	term not settled: stock, material
+Apply body	body=- [none ]	term not settled: body
+Arc sweep	sweep=- [none ]	term not settled: sweep
+Bake posts table XY coordinates relative to the work offset origin. Do not enter a rotation on the control. Control posts rotated WCS coordinates with G68/G69 or ROT RPL=/ROT; do not enter an additional rotation on the control.	post=- [none ]; table=tafel [candidate MARKOV-1984 p. 281]; work offset=- [none ]; origin=oorsprong [candidate IATE 1425865]; control=besturingssysteem [candidate EURLEX-2023-1230-NL p. 48]; control=besturingssysteem [candidate EURLEX-2023-1230-NL p. 48]; post=- [none ]; WCS=coördinatenstelsel [candidate MARKOV-1984 p. 75]; control=besturingssysteem [candidate EURLEX-2023-1230-NL p. 48]	another sense: the zh-CN catalogue uses no glossary word for table, work offset, control, control, WCS, control
+Bar nose radius	bar=staaf [book-high MARKOV-1984 p. 38]; nose radius=neusradius [candidate IATE 1626706]	another sense: the zh-CN catalogue uses no glossary word for bar
+Body frame	body=- [none ]	term not settled: body
+Clear the migration review warning so this operation can post	operation=- [none ]; post=- [none ]	another sense: the zh-CN catalogue uses no glossary word for operation, post
+Clear to Leave modal	modal=- [none ]	another sense: the zh-CN catalogue uses no glossary word for modal
+Click a face in the view. The view turns to face it.	face=vlakdraaien [candidate MARKOV-1984 p. 122]; view=- [none ]; view=- [none ]; face=vlakdraaien [candidate MARKOV-1984 p. 122]	a camera or screen view in CamCraft; the glossary term is a drawing view
+Click a hole rim or a boss edge in the viewport: the origin goes to its centre.	boss=- [none ]; origin=oorsprong [candidate IATE 1425865]	term not settled: boss, origin
+Click a yellow marker, a corner or a circle centre of the part in the viewport to set the origin.	part=- [none ]; origin=oorsprong [candidate IATE 1425865]	term not settled: part, origin
+Click an axis of an origin in the view. The view turns to face the plane of that axis. A click on Z gives the XY work plane.	axis=as [book-high MARKOV-1984 p. 35]; origin=oorsprong [candidate IATE 1425865]; view=- [none ]; view=- [none ]; face=vlakdraaien [candidate MARKOV-1984 p. 122]; plane=vlak [candidate IATE 1406027]; axis=as [book-high MARKOV-1984 p. 35]; plane=vlak [candidate IATE 1406027]	a camera or screen view in CamCraft; the glossary term is a drawing view
+Click one flat face in the viewport; it is laid on the plane.	face=vlakdraaien [candidate MARKOV-1984 p. 122]; plane=vlak [candidate IATE 1406027]	term not settled: face, plane
+Click three corners of the model in the viewport; the plane through them is laid on the plane.	plane=vlak [candidate IATE 1406027]; through=- [none ]; plane=vlak [candidate IATE 1406027]	another sense: the zh-CN catalogue uses no glossary word for through
+Close the Setup, Models and Tools sections	setup=- [none ]; tool=snijgereedschap [book-high MARKOV-1984 p. 327]; section=- [none ]	another sense: the zh-CN catalogue uses no glossary word for section
+Constant surface speed (G96 + feed per rev)	surface speed=snijsnelheid [book-high MARKOV-1984 p. 84]; feed=voeding [candidate MARKOV-1984 p. 123]	term not settled: feed
+Corner relief	corner relief=- [none ]	another sense: the zh-CN catalogue uses no glossary word for corner relief
+Create first setup	setup=- [none ]	term not settled: setup
+Cut feed	cut=snede [book-high MARKOV-1984 p. 83]; feed=voeding [candidate MARKOV-1984 p. 123]	term not settled: feed
+Cut height	cut=snede [book-high MARKOV-1984 p. 83]	another sense: the zh-CN catalogue uses no glossary word for cut
+Descent helix pitch	helix=schroeflijn [candidate IATE 1136323]; pitch=spoed [book-high MARKOV-1984 p. 244]	term not settled: helix
+Detect plate grid	plate=- [none ]	term not settled: plate
+Detect pockets / slots	pocket=- [none ]; slot=gleuf [book-high MARKOV-1984 p. 296]	term not settled: pocket
+Draw a soft shadow of the model on the floor.	floor=- [none ]	another sense: the zh-CN catalogue uses no glossary word for floor
+Each setup's alignment, work offset, fixtures and tool list are on its own          Setup page in the browser (Open page).	setup=- [none ]; work offset=- [none ]; fixture=werkstukhouder [candidate IATE 1629148]; tool=snijgereedschap [book-high MARKOV-1984 p. 327]; setup=- [none ]	another sense: the zh-CN catalogue uses no glossary word for work offset
+Edit the selected machine file (a shipped one saves as a copy)	machine file=- [none ]	term not settled: machine file
+Diameter, flute length and shank are edited on the tool library's Tool tab.	flute length=spaangroeflengte [candidate IATE 1627239]; shank=- [none ]; tool library=- [none ]; tool=snijgereedschap [book-high MARKOV-1984 p. 327]; tab=- [none ]	another sense: the zh-CN catalogue uses no glossary word for shank, tab
+Open Tool tab	tool=snijgereedschap [book-high MARKOV-1984 p. 327]; tab=- [none ]	another sense: the zh-CN catalogue uses no glossary word for tab
+a ball nose's corner radius is half its diameter: opens Diameter on the tool library's Tool tab	ball-nose=- [none ]; corner radius=afrondingsstraal [candidate IATE 1628322]; tool library=- [none ]; tool=snijgereedschap [book-high MARKOV-1984 p. 327]; tab=- [none ]	another sense: the zh-CN catalogue uses no glossary word for tab
+open this field on the tool library's Tool tab	tool library=- [none ]; tool=snijgereedschap [book-high MARKOV-1984 p. 327]; tab=- [none ]	another sense: the zh-CN catalogue uses no glossary word for tab
+open this tool in the tool library window on its Tool tab	tool=snijgereedschap [book-high MARKOV-1984 p. 327]; tool library=- [none ]; tool=snijgereedschap [book-high MARKOV-1984 p. 327]; tab=- [none ]	another sense: the zh-CN catalogue uses no glossary word for tab
+Electrode X size	electrode=elektrode [candidate IATE 1369743]	term not settled: electrode
+Electrode Y size	electrode=elektrode [candidate IATE 1369743]	term not settled: electrode
+Empty all four feature rows.	feature=- [none ]	term not settled: feature
+Entry plunge feed	entry=- [none ]; plunge=- [none ]; feed=voeding [candidate MARKOV-1984 p. 123]	another sense: the zh-CN catalogue uses no glossary word for entry, plunge
+Entry run-in	entry=- [none ]	another sense: the zh-CN catalogue uses no glossary word for entry
+Extrude axis	extrude=- [none ]; axis=as [book-high MARKOV-1984 p. 35]	term not settled: extrude
+Feed per rev	feed=voeding [candidate MARKOV-1984 p. 123]	term not settled: feed
+Fit margin	fit=passing [book-high MARKOV-1984 p. 127]	another sense: the zh-CN catalogue uses no glossary word for fit
+Fit to Models pads each face of the box by its own allowance	fit=passing [book-high MARKOV-1984 p. 127]; face=vlakdraaien [candidate MARKOV-1984 p. 122]; allowance=toegave [book-high MARKOV-1984 p. 23]	another sense: the zh-CN catalogue uses no glossary word for fit
+Fit to the stock needs a stock: this setup has none yet.	fit=passing [book-high MARKOV-1984 p. 127]; stock=- [none ]; stock=- [none ]; setup=- [none ]	another sense: the zh-CN catalogue uses no glossary word for fit
+Fixed jaw at row	fixed jaw=- [none ]	term not settled: fixed jaw
+Fixture name	fixture=werkstukhouder [candidate IATE 1629148]	term not settled: fixture
+Flank angle (deg)	flank=tandflank [book-high MARKOV-1984 p. 128]	another sense: the zh-CN catalogue uses no glossary word for flank
+Floor stepover	floor=- [none ]; stepover=- [none ]	another sense: the zh-CN catalogue uses no glossary word for stepover
+Frame gouge	gouge=- [none ]	term not settled: gouge
+Frame rest	rest=- [none ]	another sense: the zh-CN catalogue uses no glossary word for rest
+Gauge length	gauge length=- [none ]	term gauge length: no source in the glossary
+Generic workholding built from these figures; edit them to match yours.	workholding=- [none ]	another sense: the zh-CN catalogue uses no glossary word for workholding
+Helix angle	helix=schroeflijn [candidate IATE 1136323]	term not settled: helix
+Helix angle (deg)	helix=schroeflijn [candidate IATE 1136323]	term not settled: helix
+Helix pitch	helix=schroeflijn [candidate IATE 1136323]; pitch=spoed [book-high MARKOV-1984 p. 244]	term not settled: helix
+Import a model or set stock to anchor the origin on a point.	stock=- [none ]; origin=oorsprong [candidate IATE 1425865]	term not settled: stock, origin
+In change order. Cut and rapid are path lengths.	order=- [none ]; cut=snede [book-high MARKOV-1984 p. 83]; rapid=- [none ]; path=- [none ]	another sense: the zh-CN catalogue uses no glossary word for path
+Insert nose radius	insert=snijplaatje [candidate IATE 1627586]; nose radius=neusradius [candidate IATE 1626706]	another sense: the zh-CN catalogue uses no glossary word for insert
+It is also the stock solid (Setup > Stock).	stock=- [none ]; solid=- [none ]; setup=- [none ]; stock=- [none ]	term not settled: stock, solid, setup, stock
+Jaw faces	jaw=klem [candidate IATE 1432872]; face=vlakdraaien [candidate MARKOV-1984 p. 122]	term not settled: jaw, face
+Kerf width	kerf=snijvoeg [candidate IATE 1433339]	term not settled: kerf
+Lead-out length	lead-out=- [none ]	another sense: the zh-CN catalogue uses no glossary word for lead-out
+Locate in a fixture	fixture=werkstukhouder [candidate IATE 1629148]	term not settled: fixture
+Make the faces of the model darker in their corners.	face=vlakdraaien [candidate MARKOV-1984 p. 122]	term not settled: face
+Material group	material=materiaal [candidate EURLEX-2023-1230-NL p. 16]	term not settled: material
+Max ramp leg	ramp=- [none ]	term not settled: ramp
+Max stay-down distance	stay down=- [none ]	term not settled: stay down
+Mesh repair	mesh=- [none ]	term not settled: mesh
+Model origin	origin=oorsprong [candidate IATE 1425865]	term not settled: origin
+Mount a machine on the active setup to show its work envelope.	setup=- [none ]; envelope=- [none ]	term not settled: setup, envelope
+Move the fixture	fixture=werkstukhouder [candidate IATE 1629148]	term not settled: fixture
+Move the moving jaw against the setup's stock, as the vise stands	jaw=klem [candidate IATE 1432872]; setup=- [none ]; stock=- [none ]; vise=bankschroef [book-high MARKOV-1984 p. 344]	term not settled: jaw, setup, stock
+Move the part	part=- [none ]	term not settled: part
+Move this jaw to the hole nearest the stock that clears it and slide it to touch, as the stock stands now	jaw=klem [candidate IATE 1432872]; stock=- [none ]; stock=- [none ]	term not settled: jaw, stock, stock
+Neck slot width	neck=- [none ]; slot=gleuf [book-high MARKOV-1984 p. 296]	term not settled: neck
+New setup	setup=- [none ]	term not settled: setup
+No DXF profiles on this stock.	profile=profiel [book-high MARKOV-1984 p. 255]; stock=- [none ]	term not settled: stock
+No models to take stock from.	stock=- [none ]	term not settled: stock
+No operation in this setup uses a tool yet.	operation=- [none ]; setup=- [none ]; tool=snijgereedschap [book-high MARKOV-1984 p. 327]	another sense: the zh-CN catalogue uses no glossary word for operation
+No operation uses it as a source.	operation=- [none ]	another sense: the zh-CN catalogue uses no glossary word for operation
+No rotary subplate in this setup: judged on the machine's figure.	rotary=draaitafel [book-high MARKOV-1984 p. 281]; subplate=- [none ]; setup=- [none ]	another sense: the zh-CN catalogue uses no glossary word for rotary
+No saved setups yet.	setup=- [none ]	term not settled: setup
+None - pick faces or edges the tool assembly must never touch.	face=vlakdraaien [candidate MARKOV-1984 p. 122]; tool=snijgereedschap [book-high MARKOV-1984 p. 327]; assembly=samenstelling [candidate MARKOV-1984 p. 30]	another sense: the zh-CN catalogue uses no glossary word for assembly
+Not a plate	plate=- [none ]	term not settled: plate
+Number of passes	pass=- [none ]	term not settled: pass
+Offset (setup X / Y / Z), part relative to the fixture:	offset=- [none ]; setup=- [none ]; part=- [none ]; fixture=werkstukhouder [candidate IATE 1629148]	term not settled: offset, setup, part, fixture
+Open the Setup, Models and Tools sections	setup=- [none ]; tool=snijgereedschap [book-high MARKOV-1984 p. 327]; section=- [none ]	another sense: the zh-CN catalogue uses no glossary word for section
+Open the Stock page	stock=- [none ]	term not settled: stock
+Open the Tool library from Tools to browse or create tools.	tool library=- [none ]; tool=snijgereedschap [book-high MARKOV-1984 p. 327]; tool=snijgereedschap [book-high MARKOV-1984 p. 327]	term not settled: tool library
+Open to stock	stock=- [none ]	term not settled: stock
+Parallel edges stay parallel. Sizes do not change with distance.	parallel=- [none ]; parallel=- [none ]	term not settled: parallel, parallel
+Part faces	part=- [none ]; face=vlakdraaien [candidate MARKOV-1984 p. 122]	term not settled: part, face
+Part number	part=- [none ]	term not settled: part
+Peck depth	peck=- [none ]	term not settled: peck
+Pick a face, edge, corner or wall in the viewport for this row.	face=vlakdraaien [candidate MARKOV-1984 p. 122]; wall=wand [book-high MARKOV-1984 p. 347]	term not settled: face

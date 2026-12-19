@@ -333,7 +333,7 @@ fn deepest_point(f: &machinability::brep::Face) -> Option<([f64; 2], f64)> {
     best
 }
 
-fn in_tri(p: [f64; 2], t: &[[f64; 2]; 3]) -> bool {
+pub(crate) fn in_tri(p: [f64; 2], t: &[[f64; 2]; 3]) -> bool {
     let s =
         |a: [f64; 2], b: [f64; 2]| (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
     let (d0, d1, d2) = (s(t[0], t[1]), s(t[1], t[2]), s(t[2], t[0]));
