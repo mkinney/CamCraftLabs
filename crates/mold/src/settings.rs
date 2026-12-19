@@ -1,6 +1,7 @@
 //! Settings of a mold check: the pull direction, the flat parting plane, the material, the
-//! texture, the side actions, and the gates, show faces and load faces of the gate and weld-line
-//! hints. Provenance: our own choices; the limits are in data/mold/rules.json and materials.json.
+//! texture, the side actions, the gates, show faces and load faces of the gate and weld-line
+//! hints, and the glass fill and threaded holes of the hole-to-edge check.
+//! Provenance: our own choices; the limits are in data/mold/rules.json and materials.json.
 
 use machinability::geom::{V, dot, len, scale, unit};
 use serde::{Deserialize, Serialize};
@@ -39,6 +40,14 @@ pub struct Settings {
     /// no side action.
     #[serde(default)]
     pub side_actions: Vec<V>,
+    /// The plastic carries glass fibre (MOLD-HOLE-EDGE, CamCraftLabs#613): a thin web beside a
+    /// hole is costly, not a note. The glass-filled grades of the material table (`glass_filled`
+    /// in their row) count as filled already; this flag is for a filled grade that is not there.
+    #[serde(default)]
+    pub glass_filled: bool,
+    /// The wall faces of threaded holes by id (MOLD-HOLE-EDGE): such a hole needs a wider web.
+    #[serde(default)]
+    pub threaded_faces: Vec<usize>,
     /// Picked snap-fit arms (CamCraftLabs#615), each as the ids of its faces: MOLD-SNAP measures
     /// each and gives its bending strain against the plastic's limit. Empty: no arm.
     #[serde(default)]
@@ -63,6 +72,8 @@ impl Default for Settings {
             cosmetic_faces: Vec::new(),
             load_faces: Vec::new(),
             side_actions: Vec::new(),
+            glass_filled: false,
+            threaded_faces: Vec::new(),
             snap_arms: Vec::new(),
         }
     }
