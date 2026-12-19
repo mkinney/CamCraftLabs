@@ -41,7 +41,12 @@ fn the_shipped_rule_table_has_no_source_problem() {
 fn every_rule_that_cites_a_book_gives_its_pages_and_is_checked_or_says_that_it_is_not() {
     // The rules whose pages were not read against the rule text. A rule leaves this list when
     // its pages are read.
-    const NOT_READ: [&str; 3] = ["CAST-JUNCTION", "MOLD-HOLE-EDGE", "MOLD-GUSSET"];
+    const NOT_READ: [&str; 4] = [
+        "CAST-JUNCTION",
+        "MOLD-HOLE-EDGE",
+        "MOLD-GUSSET",
+        "MOLD-SNAP-ROOT",
+    ];
     let r = rules().expect("rules.json parses");
     let books = book_rules(&r);
     assert!(books.len() >= 40, "only {} book rules", books.len());
