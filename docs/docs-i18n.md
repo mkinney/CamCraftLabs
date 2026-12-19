@@ -57,6 +57,8 @@ Each segment is stored with `reviewed: false`. A reviewer gets the translations 
 
 A written page says what it is. Site pages get `machine_translated = true` and `translation_reviewed` in `[extra]` of the front matter, for a notice in the template. Other pages get an HTML comment, which a reader does not see.
 
+Each heading of those other pages also starts with `<a id="..."></a>` with the id that GitHub gives the English heading. A link from any page to `page.de.md#some-heading` then still finds it.
+
 ## What the site needs
 
 CamCraft's site uses Zola. Zola takes a translation from `page.de.md` next to `page.md`, not from a `de/` folder, so the tool writes that form. It also does these, so that links keep working:

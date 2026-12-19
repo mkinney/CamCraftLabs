@@ -1,5 +1,5 @@
 # Provenance: the docs translation pipeline: English Markdown pages to segments, a checked translation memory, and translated pages; our own code (CamCraftLabs#768).
-# Standard library only; run with python3 -I. --docs is a CamCraft checkout. Guide: docs/tools/docs-i18n.md
+# Standard library only; run with python3 -I. --docs is a CamCraft checkout. Guide: docs/docs-i18n.md
 #   docs_i18n.py status --docs ../Camcraft --lang de
 #   docs_i18n.py export --docs ../Camcraft --lang de --page docs/user-guide/work-origin.md --out todo.jsonl
 #   docs_i18n.py import --docs ../Camcraft --lang de --model <model id> --date 2026-12-19 done.jsonl

@@ -111,7 +111,8 @@ def render(page, pieces, lang, find, done):
             if zola:
                 out.append(mdpage.fill(p, text, ' {#%s}' % ids[i]))
                 continue
-            out.append('<a id="%s"></a>\n\n' % ids[i] if '](#%s)' % ids[i] in ''.join(q.raw for q in pieces) else '')
+            # Always, also without a link on this page: other pages link here. Inside the heading, so no block changes.
+            text = '<a id="%s"></a>%s' % (ids[i], text)
         out.append(mdpage.fill(p, text))
     if not zola:
         out.insert(0, '<!-- machine translated from %s; reviewed: %s -->\n\n' % (
@@ -127,7 +128,6 @@ def reviewed_all(pieces, page, find):
 def verify(pieces, text):
     """Reads the written page again: its blocks and everything that is not a segment are the English page's."""
     body = re.sub(r'\A<!-- machine translated from .*? -->\n\n', '', text)
-    body = re.sub(r'(?m)^<a id="[^"]*"></a>\n\n', '', body)
     want, got = after_front(pieces), after_front(mdpage.parse(body))
     if mdpage.skeleton(want) != mdpage.skeleton(got):
         for a, b in zip(mdpage.skeleton(want), mdpage.skeleton(got)):

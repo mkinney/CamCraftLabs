@@ -165,8 +165,8 @@ class Pipeline(unittest.TestCase):
         self.page('cut.md', PAGE)
         self.page('tools.md', TOOLS)
 
-    def page(self, name, text):
-        path = os.path.join(self.root, 'docs', 'site', 'content', 'guide', name)
+    def page(self, name, text, folder='site/content/guide'):
+        path = os.path.join(self.root, 'docs', *folder.split('/'), name)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, 'w', encoding='utf-8') as fh:
             fh.write(text)
@@ -222,6 +222,21 @@ class Pipeline(unittest.TestCase):
         self.assertIn('   ```gcode\n   G1 Z-5 F100\n   ```\n', page)
         self.assertIn('| `G0 \\| G1` | Movés |\n| 5 | |\n', page)
         self.assertIn('    indented code\n', page)
+
+    def test_a_link_from_another_page_finds_a_translated_heading(self):
+        guide = 'docs/user-guide'
+        self.page('start.md', 'See [the origin](origin.md#work-origin-1).\n', guide)
+        self.page('origin.md', '# The zero\n\n## Work origin\n\n> Some text.\n> ## Work origin\n', guide)  # no link of its own
+        self.assertEqual(self.give(self.todo())[0], 0)
+        self.assertEqual(self.render()[0][0], 0)
+        pages = {}
+        for name in ('start', 'origin'):
+            with open(os.path.join(self.root, 'out', *guide.split('/'), name + '.de.md'), encoding='utf-8') as fh:
+                pages[name] = fh.read()
+        self.assertIn('](origin.de.md#work-origin-1)', pages['start'])
+        self.assertTrue(pages['origin'].endswith(
+            '# <a id="the-zero"></a>Thé zéro\n\n## <a id="work-origin"></a>Work origin\n\n'
+            '> Somé téxt.\n> ## <a id="work-origin-1"></a>Work origin\n'), pages['origin'])
 
     def test_one_bad_segment_writes_nothing(self):
         def spoil(row):
