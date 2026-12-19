@@ -39,5 +39,8 @@ fn the_two_panel_titles_differ_and_repeat_no_plugin_name() {
         }
     }
     assert_eq!(ta, machinability_plugin::report::PANEL_TITLE);
-    assert_eq!(tb, moldability_plugin::report::PANEL_TITLE);
+    assert_eq!(
+        tb,
+        moldability_plugin::text::t(moldability_plugin::report::PANEL_TITLE)
+    );
 }

@@ -4,15 +4,12 @@
 //! compares them. The panel holds one check, so one record is kept.
 //! Provenance: our own code against SolidCraft's plugin API (Apache-2.0), v0.60.2.
 
+use crate::text::t;
 use machinability_plugin::{listen, rated};
 use serde_json::{Value, json};
 
 /// The user storage key of the record.
 pub const KEY: &str = "listener";
-/// The status line when the shape changed after the check.
-pub const STALE: &str = "The design has changed since this check: press Check again.";
-/// The status line when another open design is active than the checked one.
-pub const OTHER_DESIGN: &str = "The panel shows another design's check: press Check again.";
 
 /// The check the panel shows, and the status line that goes with it.
 #[derive(Debug, Clone, PartialEq)]
@@ -67,14 +64,14 @@ impl Last {
         fingerprint: impl FnOnce() -> Option<String>,
     ) -> Option<&'static str> {
         if rated::design_id(token)? != self.document_id {
-            return Some(OTHER_DESIGN);
+            return Some(t("status.other_design"));
         }
         if self.is_checked_token(token) {
             return None;
         }
         match (self.fingerprint.as_deref(), fingerprint()) {
             (Some(a), Some(b)) if a == b => None,
-            _ => Some(STALE),
+            _ => Some(t("status.stale")),
         }
     }
 
