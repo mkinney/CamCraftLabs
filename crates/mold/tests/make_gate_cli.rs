@@ -1,6 +1,5 @@
 //! `mold make --gate` (CamCraftLabs#577): the edge gate stays the default and writes the stored
-//! script of CamCraftLabs#234, a pin gate is refused (it needs a three-plate mold) with no script
-//! written, and an unknown type or a gate on a gravity mold is refused.
+//! script of CamCraftLabs#234, a pin gate makes a three-plate mold (CamCraftLabs#608), and an unknown type or a gate on a gravity mold is refused.
 
 mod make_common;
 
@@ -73,38 +72,23 @@ fn the_default_gate_is_the_edge_gate_and_its_script_is_unchanged() {
 }
 
 #[test]
-fn a_pin_gate_is_refused_because_it_needs_a_three_plate_mold() {
+fn a_pin_gate_makes_a_three_plate_mold() {
     for name in ["pin", "pinpoint", "PIN"] {
         assert_eq!(GateKind::parse(name), Ok(GateKind::Pin));
     }
-    let e = try_made("clean", "morgan-g100t", "pp", GateKind::Pin).expect_err("refused");
-    assert!(
-        e.contains("three-plate mold") && e.contains("MOLD-GATE-PIN"),
-        "{e}"
-    );
-    let file = data("parts/clean.brep.json");
-    let out = std::env::temp_dir().join(format!("camcraft-577-pin-{}.json", std::process::id()));
-    let out_s = out.to_string_lossy().to_string();
-    let e = cli(&[
-        &file,
-        "--machine",
-        "morgan-g100t",
-        "--part-body",
-        "clean",
-        "--gate",
-        "pin",
-        "--out",
-        &out_s,
-    ])
-    .expect_err("pin");
-    assert!(e.contains("three-plate mold"), "{e}");
-    assert!(!out.exists(), "no script is written");
+    let m = try_made("clean", "morgan-g100t", "pp", GateKind::Pin).expect("made");
+    assert_eq!(m.plan.gate_type, Some(GateKind::Pin));
+    assert!(m.plan.three_plate.is_some() && m.plan.gate_place.is_none());
+    // Every other gate stays on the two-plate mold.
+    let m = try_made("clean", "morgan-g100t", "pp", GateKind::Edge).expect("made");
+    let v = serde_json::to_value(&m.plan).expect("json");
+    assert!(v.get("three_plate").is_none());
     let r = mold::rules::rules().expect("rules");
     assert!(r.rules.contains_key("MOLD-GATE-PIN"));
 }
 
 #[test]
-fn several_cavities_or_a_one_half_runner_take_the_edge_gate_only_through_the_cli() {
+fn several_cavities_or_a_one_half_runner_refuse_the_gates_they_are_not_laid_out_for() {
     let file = data("parts/clean.brep.json");
     let out = std::env::temp_dir().join(format!("camcraft-577-cav-{}.json", std::process::id()));
     let out_s = out.to_string_lossy().to_string();
@@ -119,6 +103,14 @@ fn several_cavities_or_a_one_half_runner_take_the_edge_gate_only_through_the_cli
             "--gate",
             "fan",
         ],
+        vec![
+            "--runner",
+            "half-round",
+            "--runner-half",
+            "fixed",
+            "--gate",
+            "pin",
+        ],
     ] {
         let mut args = vec![
             file.as_str(),
@@ -131,7 +123,10 @@ fn several_cavities_or_a_one_half_runner_take_the_edge_gate_only_through_the_cli
         ];
         args.extend(extra.iter().copied());
         let e = cli(&args).expect_err("refused");
-        assert!(e.contains("takes the edge gate only"), "{extra:?}: {e}");
+        assert!(
+            e.contains("takes the edge gate only") || e.contains("takes the edge or the pin gate"),
+            "{extra:?}: {e}"
+        );
         assert!(!out.exists(), "{extra:?}: no script is written");
     }
 }

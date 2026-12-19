@@ -1,0 +1,48 @@
+name: Job results
+# Our own completion reporter for CamCraftLabs#631; executes default-branch code only.
+on:
+  workflow_run:
+    # Explicit list excludes this reporter, including skipped completions.
+    workflows:
+      - 'CI'
+      - 'cl-check indexed lane'
+      - 'cl-check multiaxis lane'
+      - 'fold-in'
+      - 'Hygiene scripts'
+      - 'labs-site'
+      - 'machinability-plugin'
+      - 'machinability-web'
+      - 'mold make lane'
+      - 'moldability-plugin'
+      - 'moldability-web'
+      - 'nc-sim lane'
+      - 'nc-lint lane'
+      - 'nc-lint release'
+      - 'nclint-web'
+      - 'never-crash'
+      - 'offset-check lane'
+      - 'plugin release'
+      - 'schema-fingerprint lane'
+      - 'Stale pull requests'
+      - 'support-intake'
+    types: [completed]
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: job-results
+  cancel-in-progress: false
+  queue: max
+jobs:
+  report:
+    if: github.event.workflow_run.path != '.github/workflows/job-results.yml'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Report completion
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I scripts/jobs/report.py --workflow-event "$GITHUB_EVENT_PATH" --post
