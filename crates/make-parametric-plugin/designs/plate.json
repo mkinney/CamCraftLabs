@@ -2,7 +2,8 @@
   "note": "CamCraftLabs#742 test design 'plate': a plate sketched 100 x 60 (two driving dimensions in PlateSketch) and extruded 10, four holes D6.6 x 8 deep, two vertical outside edges rounded R3 by two fillets, and a pocket 30 x 20 cut 4 deep. Every number is plain: Make Parametric finds them. plate-8.json and plate-8-120.json are the same plate drawn with D8 holes, and 120 long: the designs the parametrised plate must measure like.",
   "commands": [
     { "command": "sketch.create", "params": { "plane": "XY", "name": "PlateSketch" } },
-    { "command": "sketch.line", "params": { "points": [[0, 0], [100, 0], [100, 60], [0, 60]], "closed": true } },
+    { "command": "sketch.rectangle.two_point", "params": { "p0": [0, 0], "p1": [100, 60] } },
+    { "command": "sketch.constraint.coincident", "params": { "a": "p1", "b": "origin" } },
     { "command": "sketch.dimension", "params": { "entities": ["l1"], "type": "horizontal", "value": 100 } },
     { "command": "sketch.dimension", "params": { "entities": ["l2"], "type": "vertical", "value": 60 } },
     { "command": "sketch.finish", "params": {} },

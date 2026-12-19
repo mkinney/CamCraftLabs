@@ -2,7 +2,8 @@
   "note": "CamCraftLabs#742 reference design 'plate-8': plate.json drawn with D8 holes. The parametrised plate with its hole parameter set to 8 mm must measure the same.",
   "commands": [
     { "command": "sketch.create", "params": { "plane": "XY", "name": "PlateSketch" } },
-    { "command": "sketch.line", "params": { "points": [[0, 0], [100, 0], [100, 60], [0, 60]], "closed": true } },
+    { "command": "sketch.rectangle.two_point", "params": { "p0": [0, 0], "p1": [100, 60] } },
+    { "command": "sketch.constraint.coincident", "params": { "a": "p1", "b": "origin" } },
     { "command": "sketch.dimension", "params": { "entities": ["l1"], "type": "horizontal", "value": 100 } },
     { "command": "sketch.dimension", "params": { "entities": ["l2"], "type": "vertical", "value": 60 } },
     { "command": "sketch.finish", "params": {} },
