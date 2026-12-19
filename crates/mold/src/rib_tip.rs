@@ -236,7 +236,7 @@ pub fn check(
 ) -> Result<Vec<Hit>, String> {
     let ratio = rules.limit("MOLD-RIB-TIP", "height_base_ratio")?;
     let mut out = Vec::new();
-    let ribs = crate::ribs::find(brep, field);
+    let ribs = crate::ribs::find(brep, field, pull);
     let measured: Vec<(&Rib, Tip)> = ribs
         .iter()
         .filter_map(|r| measure(brep, mesh, field, r, pull).map(|t| (r, t)))

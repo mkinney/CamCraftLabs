@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Own rule texts for the mold tool (CamCraftLabs#226, rule table of CamCraftLabs#231), from sections 2 and 10 of docs/decisions/226-mold-research.md. Sources are named by book, edition and topic, by data sheet or manual, or by web page (title, publisher, URL). pages holds, in the same order, the printed page of each book, PDF p. N for a copy without printed page numbers, or for a web page its section and the date it was read. Every book page was re-checked from the text of the library copy (text layer, or OCR where the copy is a scan) before source_checked was set (docs/decisions/231-mold-data.md). Web pages were read as text in the research pass of 2026-12-10 and are not re-read here. Open questions are listed under open_questions and stay not checked until a source or the owner answers them. The numbers are rules of thumb. limits: the numbers that the part check of CamCraftLabs#232 uses, each within the numbers of its rule (MOLD-THICK's 0.6 is our own choice; its why says so).",
+  "note": "Own rule texts for the mold tool (CamCraftLabs#226, rule table of CamCraftLabs#231), from sections 2 and 10 of docs/decisions/226-mold-research.md. Sources are named by book, edition and topic, by data sheet or manual, or by web page (title, publisher, URL). pages holds, in the same order, the printed page of each book, PDF p. N for a copy without printed page numbers, or for a web page its section and the date it was read. Every book page was re-checked from the text of the library copy (text layer, or OCR where the copy is a scan) before source_checked was set (docs/decisions/231-mold-data.md). Web pages were read as text in the research pass of 2026-12-10 and are not re-read here. Open questions are listed under open_questions and stay not checked until a source or the owner answers them. The numbers are rules of thumb. limits: the numbers that the part check of CamCraftLabs#232 uses, each within the numbers of its rule (MOLD-THICK's 0.6 is our own choice; its why says so). The pages of the RUBBER-* rules (CamCraftLabs#619) were read in the design guide by a reviewer of the change (docs/decisions/619-rubber-molding.md).",
   "sources": {
     "bryce1": { "kind": "book", "cite": "Bryce, Plastic Injection Molding, vol. I Manufacturing Process Fundamentals (SME, 1996)" },
     "bryce2": { "kind": "book", "cite": "Bryce, Plastic Injection Molding, vol. II Material Selection and Product Design Fundamentals (SME, 1997)" },
@@ -8,6 +8,7 @@
     "campo": { "kind": "book", "cite": "Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006)" },
     "dangel": { "kind": "book", "cite": "Dangel, Injection Molds for Beginners (2nd ed., Hanser, 2020)" },
     "jones": { "kind": "book", "cite": "Jones, The Mould Design Guide (Smithers Rapra, 2008)" },
+    "lanxess": { "cite": "LANXESS, Part and Mold Design Guide", "kind": "book" },
     "malloy": { "kind": "book", "cite": "Malloy, Plastic Part Design for Injection Molding: An Introduction (2nd ed., Hanser, 2010)" },
     "menges": { "kind": "book", "cite": "Menges, Michaeli and Mohren, How to Make Injection Molds (3rd ed., Hanser, 2001)" },
     "pruner": { "kind": "book", "cite": "Pruner and Nesch, Understanding Injection Molds (Hanser, 2013)" },
@@ -32,6 +33,10 @@
     "batesville": { "kind": "datasheet", "cite": "Batesville Products, Design Guide for Aluminum Permanent Mold Casting (2024)" },
     "doe": { "kind": "book", "cite": "Schwam et al., Gating of Permanent Molds for Aluminum Castings (US Department of Energy and Case Western Reserve University, 2004)" },
     "fictiv": { "kind": "datasheet", "cite": "Fictiv, Injection Molding Design Guide (2021)" },
+    "draft-notes": { "kind": "datasheet", "cite": "Draft angle design notes (2007, no author named)" },
+    "emme361": { "kind": "datasheet", "cite": "Structural Design for Thermoplastics, course EMME361 lecture slides (2021)" },
+    "plastic-guidelines": { "kind": "datasheet", "cite": "Plastic Design Guidelines (Word document, 2023, no fixed pages)" },
+    "moldable-guide": { "kind": "datasheet", "cite": "Moldable Part Design Guide slides (2023)" },
     "nyrstar": { "kind": "datasheet", "cite": "Nyrstar, Zamak technical data sheet (2020)" },
     "trotter": { "kind": "datasheet", "cite": "Nathan Trotter, ZA-12 technical data sheet" },
     "sika-ec415": { "kind": "datasheet", "cite": "Sika, Biresin EC-415 technical data sheet (2022)" },
@@ -69,7 +74,9 @@
     "dupont-delrin": { "kind": "manual", "cite": "DuPont, Delrin Molding Guide (acetal resin)" },
     "dupont-zytel": { "kind": "manual", "cite": "DuPont, Zytel and Minlon Molding Guide (nylon resins)" },
     "bayer-pmd": { "kind": "manual", "cite": "Bayer, Part and Mold Design: Thermoplastics, a design guide" },
-    "darcom": { "kind": "book", "cite": "US Army Materiel Development and Readiness Command, DARCOM-P 706-314 (April 1981)" }
+    "darcom": { "kind": "book", "cite": "US Army Materiel Development and Readiness Command, DARCOM-P 706-314 (April 1981)" },
+    "amcp706-312": { "kind": "book", "cite": "AMCP 706-312, Engineering Design Handbook: Rotational Molding of Plastic Powders (US Army Materiel Command, 1975)" },
+    "mnrubber": { "kind": "book", "cite": "Minnesota Rubber and Plastics, Elastomers and Thermoplastics Engineering Design Guide (2011)" }
   },
   "rules": {
     "MOLD-DRAFT": {
@@ -78,7 +85,7 @@
       "title": "Face without enough draft",
       "why": "The part shrinks onto the core and away from the cavity wall. A face along the pull with no draft scrapes or sticks as the mold opens.",
       "numbers": "Outside (cavity) faces at least 0.25-0.5 deg, inside (core) faces 0.5-1 deg; reinforced resins 1-1.5 deg under 1 in deep, 1.5-3 deg deeper (Campo). Services: Xometry 0.5 deg minimum and by depth 0.25-0.5 deg to 25 mm, 1-2 deg to 75 mm, 2-3 deg to 150 mm, 3-5 deg deeper; Protolabs 0.5 deg minimum, 2 deg for most; Hubs 2 deg plus 1 deg per 25 mm (the highest). Glass-filled grades at least 1 deg on every face along the pull (DARCOM-P 706-314); a material row of materials.json raises the check's limits to its draft_min (CamCraftLabs#609).",
-      "processes": ["injection", "epoxy-tooling", "resin-epoxy"],
+      "processes": ["injection", "epoxy-tooling", "resin-epoxy", "rotational"],
       "source": "Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006), wall draft angle per side; Xometry, Draft Angle: Calculations and Best Practices, https://www.xometry.com/resources/injection-molding/draft-angle/; Protolabs, Plastic Injection Molding Design Guidelines, https://www.protolabs.com/services/injection-molding/plastic-injection-molding/design-guidelines/; Hubs (Protolabs Network), Why is draft angle design essential for injection molding?, https://www.hubs.com/knowledge-base/draft-angle/; US Army Materiel Development and Readiness Command, DARCOM-P 706-314 (April 1981), draft of glass-filled thermoplastics",
       "source_checked": true,
       "pages": ["213", "draft by wall depth, read 2026-12-10", "section Draft, read 2026-12-10", "draft by height, read 2026-12-10", "6-2"],
@@ -93,7 +100,7 @@
       "title": "Textured face without extra draft",
       "why": "A texture grips the steel as the part shrinks; without extra draft the texture scuffs or the part sticks.",
       "numbers": "About 1-1.5 deg per side for each 0.025 mm (0.001 in) of texture depth (Malloy), 1 deg per 0.001 in (Bryce), 1.5 deg per 0.001 in (Fictiv); keep texture off cores.",
-      "processes": ["injection"],
+      "processes": ["injection", "rotational"],
       "source": "Malloy, Plastic Part Design for Injection Molding: An Introduction (2nd ed., Hanser, 2010), surface textures and draft; Bryce, Plastic Injection Molding, vol. II Material Selection and Product Design Fundamentals (SME, 1997), textured side walls; Fictiv, Injection Molding Design Guide (2021), draft and texture",
       "source_checked": true,
       "pages": ["97", "267", "15"],
@@ -119,7 +126,7 @@
       "title": "Face that the pull cannot release",
       "why": "A face that neither half can leave along the pull locks the part in the mold, unless it is a strippable undercut or a side action, core or loose piece forms it.",
       "numbers": "No undercut, or a strippable one within MOLD-STRIP, or a side action, core or loose piece. Side actions add parting lines.",
-      "processes": ["injection", "epoxy-tooling", "gravity-permanent", "gravity-sand", "gravity-plaster", "zamak-gravity", "resin-epoxy"],
+      "processes": ["injection", "epoxy-tooling", "gravity-permanent", "gravity-sand", "gravity-plaster", "zamak-gravity", "resin-epoxy", "rotational"],
       "source": "Bryce, Plastic Injection Molding, vol. III Mold Design and Construction Fundamentals (SME, 1998), determining the parting line, slides and extra parting lines",
       "source_checked": true,
       "pages": ["58"],
@@ -133,7 +140,7 @@
       "title": "Undercut that must be stripped off",
       "why": "A small undercut can be pushed off if the part stretches only within its elastic strain; past that it stays deformed.",
       "numbers": "Per cent undercut = (A - B) / B x 100 (Rosato). Allowed (Menges Table 12.2): PS under 0.5 %, ABS under 1.5 %, PP under 2 %, HDPE under 3 %, LDPE under 5 %; rounded lead-in; the wall opposite must be free to move. Hubs allows 5 % for PP, HDPE, PA: the tool takes the book. Engineering resins (CamCraftLabs#609, makers' guides): acetal at most 5 % on a rounded undercut free to flex (DuPont, for Delrin grades); glass-filled nylon not over 3 % (DuPont, for Zytel and Minlon grades); PC, PC blends and glass-filled PA6 best avoided, at most 2 % where the wall can flex, unfilled PA6 and TPU 5 % (Bayer). No page gives unfilled PA66 a limit, so it strips nothing (OPEN-PA66-STRIP).",
-      "processes": ["injection"],
+      "processes": ["injection", "rotational"],
       "source": "Menges, Michaeli and Mohren, How to Make Injection Molds (3rd ed., Hanser, 2001), permissible depth of undercuts, Table 12.2; Rosato and Rosato, Injection Molding Handbook (3rd ed., 2000), stripped undercuts and the per cent formula; DuPont, Delrin Molding Guide (acetal resin), stripping undercuts; DuPont, Zytel and Minlon Molding Guide (nylon resins), stripping undercuts; Bayer, Part and Mold Design: Thermoplastics, a design guide, undercuts",
       "source_checked": true,
       "pages": ["447", "594", "20", "12", "34"],
@@ -149,13 +156,27 @@
       "title": "Undercut formed by a side action",
       "why": "A slide that moves across the pull frees the undercut before the part is ejected, so the part can be made as designed; the mold is larger, costs more and cycles slower than one with a flat parting plane, and the slide's parting lines show on the part. The 2 mm clearance on the slide travel is our own choice: the books ask for a clearance and give no number.",
       "numbers": "Angle pin 15-25 deg, at most 25 deg (Menges), 26 deg (Jones), 30 deg (Dangel); the check sizes with 20 deg. Heel block (locking wedge) 2-3 deg steeper than the pin (Menges, Dangel), 2-5 deg (Jones); the check takes 2 deg more. Slide travel = working pin length along the pin x sin(angle) (= mold opening stroke x tan(angle)); it must clear the deepest undercut (Jones), plus a clearance. Try to avoid the slide first: a shut-off through core and cavity, a tilted parting line, a strippable undercut, or a hole drilled after molding for a short run (Rees and Catoen).",
-      "processes": ["injection", "epoxy-tooling", "gravity-permanent", "gravity-sand", "gravity-plaster", "zamak-gravity", "resin-epoxy"],
+      "processes": ["injection", "epoxy-tooling", "gravity-permanent", "gravity-sand", "gravity-plaster", "zamak-gravity", "resin-epoxy", "rotational"],
       "source": "Menges, Michaeli and Mohren, How to Make Injection Molds (3rd ed., Hanser, 2001), slides and angle pins; Jones, The Mould Design Guide (Smithers Rapra, 2008), angle dowels and heel blocks; Dangel, Injection Molds for Beginners (2nd ed., Hanser, 2020), slides; Rees and Catoen, Selecting Injection Molds: Weighing Cost versus Productivity (Hanser, 2006), avoiding side actions",
       "source_checked": true,
       "pages": ["461-467", "172-174", "144-170", "14-17"],
       "suggestions": [
         { "fix": "Build the slide from the finding's numbers: travel at least the undercut depth plus the clearance, an angle pin of 15-25 deg and a heel block 2 deg steeper than the pin.", "trade_off": "A larger and more costly mold with a slower cycle; the slide's parting lines show on the part." },
         { "fix": "Avoid the slide: make the feature a shut-off through core and cavity, tilt the parting line, or drill the hole after molding for a short run.", "trade_off": "The part shape changes, or a second operation is added." }
+      ]
+    },
+    "MOLD-THREAD": {
+      "severity": "costly",
+      "limits": { "min_pitch_mm": 0.8, "parting_tol_mm": 0.1 },
+      "title": "Molded thread",
+      "why": "A thread is an undercut: the two halves form it only when it is external and on the parting line. Elsewhere it needs slides, or an unscrewing or collapsible core, and a fine thread is hard to fill and release.",
+      "numbers": "External thread centred on the parting line: little added cost; off it: slides; internal: unscrewing or collapsible core. No finer than 32 threads per inch (pitch 0.8 mm), rounded crests and roots, stop short of the end, no taper. The 0.1 mm by which the axis may miss the parting plane is our own choice.",
+      "processes": ["injection"],
+      "source": "LANXESS, Part and Mold Design Guide, threads; Malloy, Plastic Part Design for Injection Molding: An Introduction (2nd ed., Hanser, 2010), unscrewing mechanisms and collapsible cores",
+      "source_checked": true,
+      "pages": ["35", "102, 105"],
+      "suggestions": [
+        { "fix": "Put an external thread on the parting line; round its crests and roots and stop it short of the end.", "trade_off": "The parting line mark runs along the thread." }
       ]
     },
     "MOLD-WALL": {
@@ -184,6 +205,22 @@
       "pages": ["66", "257"],
       "suggestions": [
         { "fix": "Taper the transition over three times the change in thickness.", "trade_off": "A longer transition zone." }
+      ]
+    },
+    "MOLD-WALL-VAR": {
+      "severity": "costly",
+      "limits": { "low_shrink_ratio": 0.25, "crystalline_ratio": 0.125, "leader_ratio": 0.25, "pad_area_share": 0.05 },
+      "title": "Main walls vary too much",
+      "why": "Thick walls cool later and shrink more than thin ones, so a part whose main walls differ much warps and sinks, even when each change is tapered.",
+      "numbers": "Variation = (thickest - thinnest main wall) / nominal wall. Low-shrink resins (most amorphous and filled grades) take up to about 25 %; unfilled crystalline resins shrink more and take less (Bayer p. 20). The 12.5 % for them is our own reading of less, half of 25 %, until a page gives a number. Fill from thick to thin. A flow leader is at most about 25 % thicker than the wall in a low-shrink resin (Bayer p. 22). A region under 5 % of the wall area, such as a pad under an insert, is not a main wall, and the taper of the required draft is not variation (our own choices).",
+      "processes": ["injection"],
+      "source": "Bayer, Part and Mold Design: Thermoplastics, wall thickness variation and flow leaders",
+      "source_checked": true,
+      "pages": ["20, 22"],
+      "open": ["OPEN-WALL-VAR-CRYSTALLINE"],
+      "suggestions": [
+        { "fix": "Bring the main walls to one thickness: core the thick ones out, and stiffen with ribs.", "trade_off": "The part's stiffness and weight change." },
+        { "fix": "If the thick wall must stay, gate into it, so that the melt fills from thick to thin.", "trade_off": "The gate mark is on the thick wall, and the part can still warp." }
       ]
     },
     "MOLD-THICK": {
@@ -244,6 +281,23 @@
         { "fix": "Make the rib lower, or give it less draft.", "trade_off": "A lower rib is less stiff; less draft drags more at ejection." }
       ]
     },
+    "MOLD-GUSSET": {
+      "severity": "costly",
+      "limits": { "height_ratio": 0.95, "thickness_ratio": 0.667, "thickness_note_ratio": 0.5 },
+      "title": "Gusset out of proportion",
+      "why": "A gusset is a thin triangular or trapezoidal plate that braces a boss, a rib or a side wall against the base wall, with a sloped free edge. One that runs to the full height of what it braces leaves a sharp, hard-to-fill tip at the top. One as thick as the wall sinks the face behind it. A gusset is hard to vent and to eject, so a square inside corner where it meets a boss traps air. The part check takes the height limit as 95 % of the braced boss or rib, the thickness limit as 2/3 of the wall and a note from 1/2 of the wall. The base along the wall of about 2 x the wall is a tip only, not a finding (our own choice: the sources give it as a typical value).",
+      "numbers": "Height at most about 95 % of the braced boss or rib; base along the wall about 2 x the nominal wall; thickness 1/2 to 2/3 of the wall where sink matters; round the inside corners and give the gusset draft.",
+      "processes": ["injection"],
+      "source": "Draft angle design notes (2007, no author named), gusset proportions; Structural Design for Thermoplastics, course EMME361 lecture slides (2021), gusset proportions; Plastic Design Guidelines (Word document, 2023, no fixed pages), gussets; Moldable Part Design Guide slides (2023), inside corners at gussets",
+      "source_checked": false,
+      "open": ["OPEN-GUSSET-PAGES"],
+      "pages": ["PDF page 16", "PDF page 47", "PDF section Gussets (Word document, no fixed pages)", "PDF page 24"],
+      "suggestions": [
+        { "fix": "Lower the gusset so that it ends below the top of the boss or rib it braces (at most about 95 % of its height).", "trade_off": "The boss or rib is braced over a little less of its height." },
+        { "fix": "Make the gusset 1/2 to 2/3 of the wall thick.", "trade_off": "A thinner gusset braces less; add a gusset if it must." },
+        { "fix": "Round the inside corner between the gusset and the boss, with at least the MOLD-CORNER inside radius, and give the gusset draft.", "trade_off": "A little more material in the corner." }
+      ]
+    },
     "MOLD-BOSS": {
       "severity": "costly",
       "limits": { "wall_ratio": 0.6 },
@@ -256,6 +310,52 @@
       "pages": ["430", "390-391", "19"],
       "suggestions": [
         { "fix": "Stand the boss away from the wall, tie it with ribs or gussets, and core it to the wall thickness.", "trade_off": "More ribs in the mold." }
+      ]
+    },
+    "MOLD-HOLE-EDGE": {
+      "severity": "costly",
+      "limits": { "web_ratio": 1.0, "thread_ratio": 3.0 },
+      "title": "Hole too near an edge or another hole",
+      "why": "The melt parts round the core pin of a hole and joins again behind it, so the web between the hole and the edge of the part, or the next hole, holds a weld line; a narrow web there is where the part cracks first. The web is measured from the side of the hole, not from its centre (our own reading: the source does not say, and this is the stricter one); for two holes of different size the larger diameter counts (our own choice).",
+      "numbers": "Web from a hole to the edge of the part, and between two holes, at least 1 x the hole diameter; at least 3 x for a threaded hole, where the thread raises the stress. The source covers glass-filled thermoplastics.",
+      "processes": ["injection"],
+      "source": "US Army Materiel Development and Readiness Command, DARCOM-P 706-314 (April 1981), holes: spacing and distance from an edge",
+      "source_checked": false,
+      "pages": ["6-5"],
+      "open": ["OPEN-HOLE-EDGE-PAGE"],
+      "suggestions": [
+        { "fix": "Move the hole away from the edge or from the other hole until the web is at least the limit.", "trade_off": "The hole pattern changes; check the mating part." },
+        { "fix": "Thicken the rim round the hole, no thicker than the MOLD-THICK limit (the nominal wall / 0.6).", "trade_off": "More material and a longer cycle; a thick rim can sink." }
+      ]
+    },
+    "MOLD-BOSS-GAP": {
+      "severity": "costly",
+      "limits": { "wall_gap": 3.0, "boss_gap_ratio": 2.0 },
+      "title": "Boss too close to a wall or another boss",
+      "why": "A boss that stands close to a side wall without touching it, or close to another boss, leaves a narrow gap: a thin blade of steel in the mold that is hard to cool, and a mass of plastic round the gap that sinks and slows the cycle. The part check measures the clear gap, from the outside of the boss to the inside face of the wall or to the outside of the other boss (our own reading: the sources do not say if the distance runs to the boss side or to its centre). A wall that the boss runs into is not measured here (MOLD-BOSS reports a merged boss), and a wall tied to the boss by a rib passes; any other wall near the same boss is still measured. A round stroke of molded lettering is not a boss here (MOLD-TEXT judges it).",
+      "numbers": "A boss next to an outside wall at least 3 mm from it; two bosses at least 2 x the nominal wall apart.",
+      "processes": ["injection"],
+      "source": "Draft angle design notes (2007, no author named), boss spacing; Structural Design for Thermoplastics, course EMME361 lecture slides (2021), boss spacing",
+      "source_checked": true,
+      "pages": ["PDF page 13", "PDF page 46"],
+      "suggestions": [
+        { "fix": "Join the boss to the wall with a rib of 0.6 x the wall, or move it out to 3 mm or more from the wall.", "trade_off": "A rib adds a strip of steel in the mold; a move makes the part larger." },
+        { "fix": "Join two close bosses into one cored boss, or move them to at least 2 x the wall apart.", "trade_off": "One larger boss needs a thin core and ribs to stay thin." }
+      ]
+    },
+    "MOLD-HINGE": {
+      "severity": "costly",
+      "limits": { "land_ratio": 3.0, "radius_min": 0.38, "web_min": 0.38, "web_max": 0.51, "gate_land_ratio": 1.0 },
+      "title": "Living hinge",
+      "why": "A living hinge is a thin web, molded in one piece with the two bodies it joins, that bends many times. The melt loses a lot of pressure as it fills the thin web, so the big cavity should fill first and the melt should cross the hinge once, square to its line. A land that is too short, a sharp shoulder, or a weld line or a gate close to the hinge makes a weak point that cracks after a few bends. The web of a marked hinge is left out of MOLD-WALL and MOLD-THICK; this rule checks it instead. The land is the length of the thin web across the hinge line; the web range is for light duty only, so a web outside it is a note (our own choice), and so is a material other than PP, because the source shows PP only (our own choice). A gate within one land length of the hinge, on either side, is our own distance.",
+      "numbers": "Web 0.38 to 0.51 mm (0.015 to 0.020 in) for light duty; land at least 3 x the web, typically 0.76 to 1.52 mm (0.03 to 0.06 in), more for a larger swing; every corner well rounded, shoulder radius at least 0.38 mm (0.015 in); no gate close to the hinge, and the melt crosses it at right angles to the hinge line. The slide pages were not re-read for this rule.",
+      "processes": ["injection"],
+      "source": "Structural Design for Thermoplastics, course EMME361 lecture slides (2021), living hinges",
+      "source_checked": true,
+      "pages": ["PDF pages 55-60"],
+      "suggestions": [
+        { "fix": "Lengthen the land to 3 x the web or more, and round every corner of the hinge to 0.38 mm or more.", "trade_off": "A wider groove in the mold; the corners take a little of the land." },
+        { "fix": "Gate the big cavity first and let the melt cross the hinge at right angles to its line; keep gates and weld lines away from the hinge.", "trade_off": "The gate may move to a worse place for the rest of the part." }
       ]
     },
     "MOLD-CORE-PIN": {
@@ -274,18 +374,36 @@
         { "fix": "Drill the hole after molding.", "trade_off": "A machining step for each part." }
       ]
     },
+    "MOLD-SNAP": {
+      "severity": "will_fail",
+      "title": "Snap-fit arm strain",
+      "why": "A snap-fit arm bends as its hook goes over the mating edge; past the plastic's strain limit it cracks or stays bent.",
+      "numbers": "Strain of a straight arm: 3 x Y x h / (2 x L^2), Y the hook overlap, h the arm thickness at its root, L its length from the root to where the hook starts, not to the free tip (Ticona Fig. 9.01); a tapered arm divides this by a factor from a chart (Ticona). Short-term strain for one assembly: ABS 1.8 %, PC 4.0 %, PC/ABS 2.5 %, dry PA 4.0 %, dry PA with 30 % glass 1.5 %; for repeated use about 60 % of these (Bayer, values for Bayer grades). PC/ABS has a row in the table and no plastic here yet, so the code does not read it. The table has one PA row and one row for PA with 30 % glass: PA6 and PA66 take the dry PA row, PA6 GF and PA66 GF the dry 30 % glass row. PP, PE, PS, POM and TPU have no cited limit: the check shows the strain and no limit.",
+      "processes": ["injection"],
+      "source": "Ticona, Designing With Plastic: The Fundamentals (TDM-1), snap-fits; Bayer, Part and Mold Design: Thermoplastics, snap-fit joints",
+      "source_checked": true,
+      "pages": ["67", "86"],
+      "limits": { "strain_abs_pct": 1.8, "strain_pc_pct": 4.0, "strain_pa_dry_pct": 4.0, "strain_pa_gf30_dry_pct": 1.5, "repeated_share": 0.6 },
+      "suggestions": [
+        { "fix": "Make the arm longer: the strain falls with the square of its length.", "trade_off": "More room for the arm, and a weaker hold." },
+        { "fix": "Make the arm thinner at its root.", "trade_off": "Less holding force." },
+        { "fix": "Make the hook overlap smaller.", "trade_off": "The joint comes apart more easily." },
+        { "fix": "Taper the arm, thinner toward the hook, to spread the strain along it.", "trade_off": "A tapered arm is not measured yet; check it by hand from the chart of Ticona TDM-1, Fig. 9.01, p. 67." }
+      ]
+    },
     "MOLD-TEXT": {
       "severity": "note",
       "title": "Text or detail too fine",
-      "why": "A narrow groove in the steel is hard to cut and to fill.",
-      "numbers": "Stroke at least 0.5 mm (Protolabs 0.020 in; Hubs raised 0.5 mm, 20 pt). No book number was found (OPEN-TEXT-SIZE).",
+      "why": "A narrow groove in the steel is hard to cut and to fill; tall lettering with straight sides drags or tears when the part is ejected.",
+      "numbers": "Lettering raised or sunk at most 0.25 mm, side walls sloped at least 30 deg, stroke at least 2 x the height (Bayer). Stroke at least 0.5 mm (Protolabs 0.020 in; Hubs raised 0.5 mm, 20 pt); no book gives this minimum (OPEN-TEXT-SIZE).",
       "processes": ["injection", "resin-silicone", "resin-epoxy"],
-      "source": "Protolabs, Plastic Injection Molding Design Guidelines, https://www.protolabs.com/services/injection-molding/plastic-injection-molding/design-guidelines/; Hubs (Protolabs Network), Injection molding design guide, https://www.hubs.com/guides/injection-molding/",
+      "limits": { "max_height_mm": 0.25, "min_wall_deg": 30.0, "stroke_per_height": 2.0, "min_stroke_mm": 0.5 },
+      "source": "Bayer, Part and Mold Design: Thermoplastics, a design guide, lettering; Protolabs, Plastic Injection Molding Design Guidelines, https://www.protolabs.com/services/injection-molding/plastic-injection-molding/design-guidelines/; Hubs (Protolabs Network), Injection molding design guide, https://www.hubs.com/guides/injection-molding/",
       "source_checked": true,
-      "pages": ["section Text, read 2026-12-10", "section Text and symbols, read 2026-12-10"],
+      "pages": ["40", "section Text, read 2026-12-10", "section Text and symbols, read 2026-12-10"],
       "open": ["OPEN-TEXT-SIZE"],
       "suggestions": [
-        { "fix": "Make the strokes at least 0.5 mm wide, raised on the part where possible.", "trade_off": "Larger lettering." }
+        { "fix": "Keep the lettering at most 0.25 mm high or deep, slope its sides at least 30 deg, and make each stroke at least twice its height and at least 0.5 mm wide.", "trade_off": "Shallower lettering is harder to read; wider strokes need larger lettering." }
       ]
     },
     "MOLD-SHOT": {
@@ -872,6 +990,227 @@
       "suggestions": [
         { "fix": "Choose an epoxy whose service temperature is above the mold temperature, frame it in metal, and use generous draft.", "trade_off": "A short tool life that a trial must establish." }
       ]
+    },
+    "ROTO-CORNER": {
+      "severity": "costly",
+      "limits": { "radius_min_in": 0.1875 },
+      "title": "Corner too tight for the powder",
+      "why": "The powder does not pack into a tight corner of the mold, so the part gets a thin spot or a void there. The check reads the corners of the part's outside skin (the mold side): sharp edges and round faces whose radius the part file gives.",
+      "numbers": "Corner radius at least 3/16 in (4.8 mm); 1/4 in (6.4 mm) is better. Smaller corners leave voids. The 1975 handbook gives these numbers.",
+      "processes": ["rotational"],
+      "source": "AMCP 706-312, Engineering Design Handbook: Rotational Molding of Plastic Powders (US Army Materiel Command, 1975), corner radii",
+      "source_checked": true,
+      "pages": ["2-7, 6-3"],
+      "suggestions": [
+        { "fix": "Round the corner to at least 4.8 mm, better 6.4 mm.", "trade_off": "A rounder outline; a mating part may need a matching radius." }
+      ]
+    },
+    "ROTO-ANGLE": {
+      "severity": "costly",
+      "limits": { "included_min_deg": 90.0 },
+      "title": "Corner angle too narrow to fill",
+      "why": "A narrow V of the mold does not fill with powder. The handbook names 45 and 75 degree corners as ones that rarely fill; the check flags outside corners of the part under 90 degrees, our own reading of those two examples.",
+      "numbers": "Corners of 45 and 75 degrees rarely fill. Limit used: an outside corner of at least 90 degrees (our own choice from the two examples).",
+      "processes": ["rotational"],
+      "source": "AMCP 706-312, Engineering Design Handbook: Rotational Molding of Plastic Powders (US Army Materiel Command, 1975), corner angles",
+      "source_checked": true,
+      "pages": ["2-7"],
+      "suggestions": [
+        { "fix": "Open the corner to 90 degrees or more, and round it.", "trade_off": "The outline changes near the corner." }
+      ]
+    },
+    "ROTO-WALL": {
+      "severity": "will_fail",
+      "limits": { "wall_min_in": 0.05 },
+      "title": "Wall too thin for rotational molding",
+      "why": "Below the least wall the powder does not build a sound skin. The process makes the wall nearly even, so a thin wall is set by the charge of powder, not by the mold.",
+      "numbers": "Wall not under about 0.05-0.06 in (1.3-1.5 mm); the wall comes out nearly even.",
+      "processes": ["rotational"],
+      "source": "AMCP 706-312, Engineering Design Handbook: Rotational Molding of Plastic Powders (US Army Materiel Command, 1975), wall thickness",
+      "source_checked": true,
+      "pages": ["6-4"],
+      "suggestions": [
+        { "fix": "Make the wall at least 1.3 mm, better 1.5 mm, by a larger charge of powder.", "trade_off": "More material and a longer heating cycle." }
+      ]
+    },
+    "ROTO-PASSAGE": {
+      "severity": "will_fail",
+      "limits": { "width_ratio": 4.0 },
+      "title": "Rib or passage too narrow for the powder",
+      "why": "In a narrow part of the mold the powder from both sides meets and bridges before the wall forms, so a hollow rib or passage fills up or leaves a void. The check measures across the part from its outside skin to its outside skin (the inside of the mold), not across the wall.",
+      "numbers": "A rib or narrow passage at least 4 x the wall wide, or the powder bridges it.",
+      "processes": ["rotational"],
+      "source": "AMCP 706-312, Engineering Design Handbook: Rotational Molding of Plastic Powders (US Army Materiel Command, 1975), ribs and narrow passages",
+      "source_checked": true,
+      "pages": ["5-7"],
+      "suggestions": [
+        { "fix": "Widen the rib or passage to at least 4 walls.", "trade_off": "A wider rib takes more room." }
+      ]
+    },
+    "ROTO-BOSS": {
+      "severity": "will_fail",
+      "limits": { "solid_ratio": 1.5 },
+      "title": "Solid boss",
+      "why": "The process forms a skin on the mold and leaves the inside hollow, so it cannot fill a solid boss. The check counts a boss as solid when its wall (radius less any hole on its axis) is more than 1.5 x the nominal wall; the 1.5 is our own choice, the handbook gives no number.",
+      "numbers": "Bosses cannot be molded (p. 1-3); use inserts (pp. 6-1 to 6-3). The 1.5 x wall that makes a boss solid is our own.",
+      "processes": ["rotational"],
+      "source": "AMCP 706-312, Engineering Design Handbook: Rotational Molding of Plastic Powders (US Army Materiel Command, 1975), bosses and inserts",
+      "source_checked": true,
+      "pages": ["1-3, 6-1"],
+      "suggestions": [
+        { "fix": "Mold in an insert in place of the boss, or make the boss hollow with the nominal wall.", "trade_off": "An insert is placed in the mold before each charge." }
+      ]
+    },
+    "ROTO-PANEL": {
+      "severity": "note",
+      "limits": { "span_max_mm": 250.0 },
+      "title": "Large flat panel",
+      "why": "A large flat panel of a hollow part warps as it cools. The handbook gives no size: the check notes a flat face of the outside skin that is more than 250 mm across in every direction, our own choice.",
+      "numbers": "Avoid large flat panels; break them up with ribs or a dome. No size is given; 250 mm is our own limit.",
+      "processes": ["rotational"],
+      "source": "AMCP 706-312, Engineering Design Handbook: Rotational Molding of Plastic Powders (US Army Materiel Command, 1975), flat panels",
+      "source_checked": true,
+      "pages": ["2-7, 6-1"],
+      "suggestions": [
+        { "fix": "Break the panel up with ribs, or give it a slight dome.", "trade_off": "Ribs add corners that need the corner radius." }
+      ]
+    },
+    "ROTO-TAPER": {
+      "severity": "costly",
+      "title": "Deep feature without taper",
+      "why": "The part shrinks onto a mold feature that stands into it: a deep rib, a joined double wall or a handle. Without taper it sticks.",
+      "numbers": "6-8 deg of taper on deep ribs, joined double walls and handles (given for crosslinked PE). Not checked: the part check does not find these features yet.",
+      "processes": ["rotational"],
+      "source": "AMCP 706-312, Engineering Design Handbook: Rotational Molding of Plastic Powders (US Army Materiel Command, 1975), taper",
+      "source_checked": true,
+      "pages": ["2-7"],
+      "suggestions": [
+        { "fix": "Taper the sides of deep ribs, joined double walls and handles by 6-8 deg.", "trade_off": "The feature is narrower at its root or its tip." }
+      ]
+    },
+    "ROTO-THREAD": {
+      "severity": "costly",
+      "title": "Sharp V thread",
+      "why": "Powder does not fill the sharp root and crest of a V thread.",
+      "numbers": "Round or modified buttress threads; no sharp V. Not checked: the part check does not find threads.",
+      "processes": ["rotational"],
+      "source": "AMCP 706-312, Engineering Design Handbook: Rotational Molding of Plastic Powders (US Army Materiel Command, 1975), threads",
+      "source_checked": true,
+      "pages": ["6-1"],
+      "suggestions": [
+        { "fix": "Use a round or modified buttress thread form.", "trade_off": "A mating part needs the same thread form." }
+      ]
+    },
+    "ROTO-SHRINK": {
+      "severity": "note",
+      "title": "Shrinkage of a rotational part",
+      "why": "The part shrinks as it cools in the mold, so the mold is made larger than the part.",
+      "numbers": "1.25-2.5 % measured on crosslinked PE (processes.json, row rotational, value shrink).",
+      "processes": ["rotational"],
+      "source": "AMCP 706-312, Engineering Design Handbook: Rotational Molding of Plastic Powders (US Army Materiel Command, 1975), shrinkage",
+      "source_checked": true,
+      "pages": ["6-4"],
+      "suggestions": [
+        { "fix": "Scale the mold by the shrinkage of the chosen powder; set it from a first part.", "trade_off": "Other powders than crosslinked PE need their own figure." }
+      ]
+    },
+    "RUBBER-KNIFE-EDGE": {
+      "severity": "will_fail",
+      "limits": { "flat_min_mm": 0.25, "wedge_max_deg": 60.0 },
+      "title": "Knife edge that tears",
+      "why": "A rubber edge that runs out to a point has almost no body. It tears when the part is pulled from the mold or when the flash is trimmed off.",
+      "numbers": "End the edge with a flat at least 0.010 in (0.25 mm) wide. The check calls an edge a knife edge when two faces meet in a wedge under 60 degrees, or when such a wedge ends in a flat or a small round narrower than 0.25 mm; the 60 degrees is our own reading, the guide gives no angle. A round is measured straight across, where it meets the sides of the lip.",
+      "processes": ["rubber"],
+      "source": "Minnesota Rubber and Plastics, Elastomers and Thermoplastics Engineering Design Guide (2011), knife edges",
+      "source_checked": true,
+      "pages": ["2-5"],
+      "suggestions": [
+        { "fix": "End the lip with a flat at least 0.25 mm wide.", "trade_off": "A slightly blunter lip; the contact line of a seal is a little wider." }
+      ]
+    },
+    "RUBBER-HOLE": {
+      "severity": "costly",
+      "limits": { "depth_ratio": 2.0, "dia_min_mm": 1.27 },
+      "title": "Hole too deep or too narrow",
+      "why": "The pin that forms a hole in rubber is held at one end and bends or breaks if it is long for its diameter, and a very small pin is easily damaged.",
+      "numbers": "Hole depth at most 2 x the diameter; hole diameter at least about 0.050 in (1.27 mm).",
+      "processes": ["rubber"],
+      "source": "Minnesota Rubber and Plastics, Elastomers and Thermoplastics Engineering Design Guide (2011), holes",
+      "source_checked": true,
+      "pages": ["2-5"],
+      "suggestions": [
+        { "fix": "Shorten the hole or widen it until the depth is at most 2 x the diameter, and keep the diameter at 1.27 mm or more.", "trade_off": "Less depth or a larger hole." },
+        { "fix": "Make a deep or small hole after molding.", "trade_off": "A drilling or punching step for each part." }
+      ]
+    },
+    "RUBBER-CORNER": {
+      "severity": "costly",
+      "limits": { "radius_min_mm": 0.25, "radius_better_mm": 1.27 },
+      "title": "Corner radius too small seen from the top",
+      "why": "A sharp corner, or a tiny radius, in the outline of the part is hard to cut in the mold and is where rubber tears. The check reads corners seen along the pull: edges and rounds that run along it.",
+      "numbers": "Corner radius over 0.050 in (1.27 mm) is better; 0.010 in (0.25 mm) is possible. Under 0.25 mm is costly; between 0.25 and 1.27 mm is a note.",
+      "processes": ["rubber"],
+      "source": "Minnesota Rubber and Plastics, Elastomers and Thermoplastics Engineering Design Guide (2011), corner radii",
+      "source_checked": true,
+      "pages": ["2-4"],
+      "suggestions": [
+        { "fix": "Round the corner to at least 1.27 mm.", "trade_off": "A rounder outline; a mating part may need a matching radius." }
+      ]
+    },
+    "RUBBER-PARTING-EDGE": {
+      "severity": "costly",
+      "title": "Radius on the parting line",
+      "why": "An edge that lies on the parting line should stay square. A radius there makes the mold harder to make and to match.",
+      "numbers": "Keep edges on the parting line square. The guide gives no radius at which this matters, so any round on an edge at the parting plane is reported.",
+      "processes": ["rubber"],
+      "source": "Minnesota Rubber and Plastics, Elastomers and Thermoplastics Engineering Design Guide (2011), edges on the parting line",
+      "source_checked": true,
+      "pages": ["2-4"],
+      "suggestions": [
+        { "fix": "Leave the edge on the parting line square, or move the parting line off the rounded edge.", "trade_off": "A sharp edge on the part, or a different parting line." }
+      ]
+    },
+    "RUBBER-HARDNESS": {
+      "severity": "note",
+      "limits": { "shore_min": 30.0, "shore_max": 80.0 },
+      "title": "Hardness hard to mold with an undercut",
+      "why": "Rubber under 30 or over 80 Shore A is hard to make in a complex shape or with a deep undercut. The note appears only for a part that has an undercut and a hardness that you give.",
+      "numbers": "Hardness under 30 or over 80 Shore A is hard to make with complex shapes or deep undercuts.",
+      "processes": ["rubber"],
+      "source": "Minnesota Rubber and Plastics, Elastomers and Thermoplastics Engineering Design Guide (2011), hardness",
+      "source_checked": true,
+      "pages": ["2-4"],
+      "suggestions": [
+        { "fix": "Choose a hardness from 30 to 80 Shore A, or remove or shallow the undercut.", "trade_off": "Hardness is a property of the compound: it also sets seal force and wear." }
+      ]
+    },
+    "RUBBER-UNDERCUT": {
+      "severity": "costly",
+      "title": "Undercut in rubber",
+      "why": "Soft rubber stretches off the core, so an undercut is a cost, not a failure: a deeper or harder one needs a split or collapsing core, removal by hand or a slower cycle. The guide gives no per cent limit that separates what strips off from what does not (OPEN-RUBBER-UNDERCUT), so the check shows the undercut that it measured and cites no limit. That it is costly and never will fail is our own choice: the guide warns that a part with an extreme undercut may be impossible to take off the mold.",
+      "numbers": "No per cent limit is cited. The undercut is measured as (A - B) / B x 100, as for MOLD-STRIP. A hardness under 30 or over 80 Shore A makes a deep undercut hard (RUBBER-HARDNESS).",
+      "processes": ["rubber"],
+      "source": "Minnesota Rubber and Plastics, Elastomers and Thermoplastics Engineering Design Guide (2011), hardness and undercuts",
+      "source_checked": true,
+      "pages": ["2-4, 2-5"],
+      "open": ["OPEN-RUBBER-UNDERCUT"],
+      "suggestions": [
+        { "fix": "Take the undercut out, or make it shallow with a lead-in.", "trade_off": "The part shape changes." },
+        { "fix": "Form the undercut with a core that is pulled before the part, or with a loose piece.", "trade_off": "A more costly mold and a longer cycle." }
+      ]
+    },
+    "RUBBER-INSERT": {
+      "severity": "costly",
+      "title": "Rubber over an insert too thin",
+      "why": "Rubber over a metal or plastic insert needs enough thickness to flow and to hold. The part check does not find inserts yet: this is a rule of the table only.",
+      "numbers": "Rubber over an insert at least 0.020 in (0.51 mm) thick.",
+      "processes": ["rubber"],
+      "source": "Minnesota Rubber and Plastics, Elastomers and Thermoplastics Engineering Design Guide (2011), rubber over inserts",
+      "source_checked": true,
+      "pages": ["2-6"],
+      "suggestions": [
+        { "fix": "Leave at least 0.51 mm of rubber over the insert.", "trade_off": "A larger part or a smaller insert." }
+      ]
     }
   },
   "service_tips": {
@@ -905,7 +1244,7 @@
   "open_questions": {
     "OPEN-RIB-HEIGHT": { "section10": 0, "needs": "owner", "source_checked": false, "question": "How tall a rib may be: MOLD-RIB takes 5 x the nominal wall (Malloy, Figure 4.33), the LANXESS guide p. 23 about 3 x the rib's base thickness, which is about 1.8 x the wall for a base of 0.6 x the wall. Until the owner picks one, MOLD-RIB keeps 5 x the wall as costly and MOLD-RIB-TIP gives a note above 3 x the base (CamCraftLabs#643)." },
     "OPEN-RIB-TIP-PAGES": { "section10": 0, "needs": "source", "source_checked": false, "question": "The two pages of MOLD-RIB-TIP (LANXESS guide p. 23, Malloy p. 226) are as CamCraftLabs#643 gives them; they were not opened when the rule was written. Read both, then set source_checked and take the rule out of PAGES_NOT_READ (crates/mold/src/rules.rs)." },
-    "OPEN-TEXT-SIZE": { "section10": 2, "needs": "source", "source_checked": false, "question": "No book gives a minimum text stroke or feature size; MOLD-TEXT rests on the service guides only." },
+    "OPEN-TEXT-SIZE": { "section10": 2, "needs": "source", "source_checked": false, "question": "Answered in part (CamCraftLabs#620): Bayer p. 40 gives the height, the side-wall slope and the stroke as a share of the height. No book gives an absolute minimum stroke or feature size; the 0.5 mm minimum of MOLD-TEXT still rests on the service guides only." },
     "OPEN-FLOW-HAND": { "section10": 3, "needs": "test", "source_checked": false, "question": "The flow ratios are for production pressures. No source gives a flow ratio for hand or air machines (Morgan 12,000 psi, PIM-Shooter about 1,000 psi); the tool warns and does not compute until a fill test on the owner's machine or a source gives one." },
     "OPEN-EPOXY-LIFE": { "section10": 4, "needs": "owner", "source_checked": false, "question": "No data sheet gives an injection pressure limit or a life in shots for cast epoxy. The owner chooses: a test on a real machine, or the makers' figures (Mini-Jector epoxy cavities one thousand parts or less; HoliPress printed molds about 100)." },
     "OPEN-DEFAULT-MACHINE": { "section10": 5, "needs": "owner", "source_checked": false, "question": "Which machine of machines.json is the default. The issue names the Morgan G-100T first; machines.json leaves the default empty until the owner decides." },
@@ -914,11 +1253,15 @@
     "OPEN-HOBBY-SHRINK": { "section10": 0, "needs": "source", "source_checked": false, "question": "The research gives 1.2 % aluminium shrinkage from The Hobbyist's Guide to Casting Metal p. 127. That page is a ruler drawing whose figures neither the text layer nor OCR reads, so the value is not used; the ASM Handbook and US Navy values (1.3 %, 5/32 in per foot) stand." },
     "OPEN-SOURCES-NOT-USED": { "section10": 8, "needs": "source", "source_checked": false, "question": "Olmsted and Davis, Dubois and Pribble, were not read, and of Beaumont's Runner and Gating Design Handbook (found in the library during the text check, although the research file says it is not there) only the pages of MOLD-SHRINK-ANISO were (the pass of CamCraftLabs#647). They can add pages to the same rules." },
     "OPEN-ZA12-RISERS": { "section10": 0, "needs": "source", "source_checked": false, "question": "The research says ZA-12 needs gates and risers like aluminium. The Nathan Trotter sheet and ASM Handbook vol. 15 do not say so; it rests on a web page (RotoMetals) until a book page is found." },
+    "OPEN-HOLE-EDGE-PAGE": { "section10": 0, "needs": "source", "source_checked": false, "question": "The page of MOLD-HOLE-EDGE (DARCOM-P 706-314, p. 6-5) and its two ratios were taken from CamCraftLabs#613 and not re-read from a copy of the handbook when the rule was written. Confirm the page and the numbers from the handbook itself." },
     "OPEN-TAB-GATE-SIZE": { "section10": 0, "needs": "source", "source_checked": false, "question": "No book of the research gives a tab gate's size (CamCraftLabs#577): ERIC MLD-J4 and Campo say what a tab gate is and when to use it, the sizes (tab at least 75 % of the wall, at least 5-6 mm wide) come from web overviews that the research did not confirm. MOLD-GATE-TAB uses our own picks within them until a book page is found." },
     "OPEN-PIN-DROP": { "section10": 0, "needs": "source", "source_checked": false, "question": "No page read for CamCraftLabs#608 gives the taper of a pin gate's drop, the steel between the drop and the cavity, the opening strokes of a three-plate mold, or the sizes of its latch, stop bolts and puller pins. MOLD-GATE-PIN uses the sprue's taper, 2 mm of steel and 10 mm of clearance over the height of what comes out (our own picks), and mold make draws no latch, stop bolts or puller pins, until a book page is found." },
     "OPEN-RESIN-WALL": { "section10": 0, "needs": "source", "source_checked": false, "question": "The pages cited for the engineering resins of CamCraftLabs#609 (DuPont Delrin and Zytel/Minlon molding guides, Bayer Part and Mold Design, DARCOM-P 706-314) give no wall range for acetal, nylon 66, nylon 6 (unfilled or glass-filled), polycarbonate or TPU. Their rows name this question instead of a range, and the part check says that the wall is not checked, until a page with a range is found." },
     "OPEN-RESIN-SHRINK": { "section10": 0, "needs": "source", "source_checked": false, "question": "Of the engineering resins of CamCraftLabs#609, only acetal has a shrinkage from a cited page (Delrin guide p. 31). No cited page gives one for nylon 66, nylon 6, polycarbonate or TPU. For the glass-filled grades DARCOM-P 706-314 p. 6-1 gives only a share of the unfilled resin's shrinkage (about a third to a half) and that it is less along the flow than across it, so the two values along and across the flow wait for a page with numbers. mold make refuses these resins until then." },
+    "OPEN-RUBBER-UNDERCUT": { "section10": 0, "needs": "source", "source_checked": false, "question": "The Minnesota Rubber and Plastics design guide (CamCraftLabs#619) says that hardness under 30 or over 80 Shore A is hard to make with deep undercuts, but gives no per cent undercut that a rubber strips off, by hardness or in general. The part check measures each undercut, reports it as a cost (RUBBER-UNDERCUT) and cites no limit, until a source gives a number." },
     "OPEN-JUNCTION-PAGES": { "section10": 0, "needs": "source", "source_checked": false, "question": "The method and the pages of CAST-JUNCTION (US Navy, Foundry Manual PDF p. 19; Campbell, Castings Practice pp. 132-133) are the ones that CamCraftLabs#646 gives. They were not read against the rule text. Until they are, the findings of the rule say that the page is not yet checked." },
-    "OPEN-PA66-STRIP": { "section10": 0, "needs": "source", "source_checked": false, "question": "No page cited in CamCraftLabs#609 gives a strippable undercut for unfilled nylon 66: the Zytel/Minlon guide p. 12 gives 3 % for glass-filled nylon, and Bayer p. 34 gives 5 % for unfilled nylon 6. Until a page is found, the part check strips nothing in unfilled PA66 (every held undercut is MOLD-UNDERCUT)." }
+    "OPEN-GUSSET-PAGES": { "section10": 0, "needs": "source", "source_checked": false, "question": "The sources and the three limits of MOLD-GUSSET were taken from CamCraftLabs#624 and not re-read when the rule was written. Read the gusset passages of the four documents and confirm the numbers." },
+    "OPEN-PA66-STRIP": { "section10": 0, "needs": "source", "source_checked": false, "question": "No page cited in CamCraftLabs#609 gives a strippable undercut for unfilled nylon 66: the Zytel/Minlon guide p. 12 gives 3 % for glass-filled nylon, and Bayer p. 34 gives 5 % for unfilled nylon 6. Until a page is found, the part check strips nothing in unfilled PA66 (every held undercut is MOLD-UNDERCUT)." },
+    "OPEN-WALL-VAR-CRYSTALLINE": { "section10": 0, "needs": "source", "source_checked": false, "question": "Bayer p. 20 says that unfilled crystalline resins take less wall variation than the 25 % of low-shrink resins, but gives no number (CamCraftLabs#649). MOLD-WALL-VAR takes half, 12.5 %, as our own reading. A lead that was not read: Beaumont, Runner and Gating Design Handbook (2019 ed.), p. 391." }
   }
 }

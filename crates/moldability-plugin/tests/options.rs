@@ -61,6 +61,8 @@ fn each_field_is_read() {
     assert!(every.texture_faces.is_empty() && every.texture_depth == Some(0.1));
     let none = settings(&json!({"texture_depth": 0, "texture_faces": "F3"})).expect("settings");
     assert_eq!(none.texture_depth, None);
+    let leaders = settings(&json!({"flow_leaders": "F3,F7"})).expect("settings");
+    assert_eq!(leaders.flow_leaders, vec![3, 7]);
     let sides = settings(&json!({"side_actions": "+y; -x"})).expect("settings");
     assert_eq!(sides.side_actions, vec![[0.0, 1.0, 0.0], [-1.0, 0.0, 0.0]]);
     assert!(
@@ -128,6 +130,7 @@ fn wrong_values_are_refused_with_their_field() {
             "texture",
         ),
         (json!({"side_actions": "sideways"}), "side action"),
+        (json!({"flow_leaders": "top"}), "flow_leaders"),
     ];
     for (values, word) in cases {
         let e = settings(&values)
@@ -143,9 +146,14 @@ fn every_choice_of_the_dialog_is_taken() {
     let p = &schema["properties"];
     for process in p["process"]["oneOf"].as_array().expect("processes") {
         let id = process["const"].as_str().expect("id");
-        // Each process with a material it takes: PP for injection, the process's first metal.
+        // Each process with a material it takes: PP for injection, the first plastic of
+        // rotational molding, the one rubber, the process's first metal.
         let material = if id == "injection" {
             "pp".to_string()
+        } else if mold::rotational::is_rotational(id) {
+            mold::rotational::materials().expect("plastics")[0].clone()
+        } else if mold::rubber::is_rubber(id) {
+            mold::rubber::materials_of().expect("rubbers")[0].clone()
         } else {
             mold::cast::metals(id).expect("metals")[0].clone()
         };
@@ -155,6 +163,12 @@ fn every_choice_of_the_dialog_is_taken() {
         let id = m["const"].as_str().expect("id");
         let process = if mold::material::lookup(id).is_ok() {
             "injection".to_string()
+        } else if mold::rubber::materials_of()
+            .expect("rubbers")
+            .iter()
+            .any(|r| r == id)
+        {
+            mold::rubber::PROCESS.to_string()
         } else {
             mold::cast::CASTING
                 .iter()
@@ -169,6 +183,20 @@ fn every_choice_of_the_dialog_is_taken() {
         };
         settings(&json!({"process": process, "material": id})).expect(id);
     }
+    // Rotational molding (CamCraftLabs#618) is a choice, takes HDPE and LDPE, and refuses PP.
+    assert!(
+        p["process"]["oneOf"]
+            .as_array()
+            .expect("processes")
+            .iter()
+            .any(|x| x["const"] == "rotational")
+    );
+    for m in ["hdpe", "ldpe"] {
+        let s = settings(&json!({"process": "rotational", "material": m})).expect(m);
+        assert_eq!((s.process.as_str(), s.material.as_str()), ("rotational", m));
+    }
+    let e = settings(&json!({"process": "rotational", "material": "pp"})).expect_err("pp");
+    assert!(e.contains("takes hdpe, ldpe"), "{e}");
     for pull in p["pull"]["oneOf"].as_array().expect("pulls") {
         match pull["const"].as_str().expect("id") {
             "pick" => assert!(settings(&json!({"pull": "pick"})).is_err()),
@@ -215,6 +243,26 @@ fn the_dialog_keeps_side_actions_beside_a_typed_or_picked_pull() {
     assert_eq!(s.side_actions, vec![[0.0, 1.0, 0.0]]);
 }
 
+#[test]
+fn the_dialog_takes_picked_snap_fit_arms() {
+    // CamCraftLabs#615: each arm as its faces, arms separated by `;`; the field is saved and
+    // drawn, and a text that is not a face list is refused.
+    let given = json!({"snap_arms": "F3,F4,F5; 9,10"});
+    assert_eq!(settings_to_save(&given), Some(given.clone()));
+    let schema = check_schema().unwrap();
+    assert!(schema["properties"].get("snap_arms").is_some());
+    let s = settings(&given).expect("settings");
+    assert_eq!(s.snap_arms, vec![vec![3, 4, 5], vec![9, 10]]);
+    assert!(
+        settings(&json!({"snap_arms": ""}))
+            .expect("settings")
+            .snap_arms
+            .is_empty()
+    );
+    let e = settings(&json!({"snap_arms": "arm"})).expect_err("not faces");
+    assert!(e.contains("snap arm"), "{e}");
+}
+
 /// CamCraftLabs#609: the engineering resins are in the dialog as injection plastics, and the CI
 /// case check-bad-material expects SolidCraft's refusal with the plastics in the dialog's order
 /// (`mold::material::ids`), or `plugin test` goes red.
@@ -244,4 +292,75 @@ fn the_dialog_offers_the_engineering_resins_and_the_bad_material_case_follows_it
         case["expect"]["message"],
         format!("must be one of {}", quoted.join(", ")).as_str()
     );
+}
+
+/// The panel and the reply name the process that was checked: rotational molding is not
+/// "injection" (CamCraftLabs#618), and injection and casting keep their names.
+#[test]
+fn the_panel_and_the_reply_name_the_process_that_was_checked() {
+    let path = format!(
+        "{}/../../data/mold/parts/boss.brep.json",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    let text = std::fs::read_to_string(&path).expect("boss.brep.json");
+    let brep = machinability::brep::Brep::from_json(&text).expect("brep");
+    for values in [
+        json!({"process": "rotational", "material": "hdpe"}),
+        json!({"process": "rubber"}),
+        json!({"process": "injection"}),
+        json!({"process": "gravity-sand", "material": "bronze"}),
+    ] {
+        let s = settings(&values).expect("settings");
+        let c = mold::check(&path, &brep, &s).expect("check");
+        assert_eq!(c.process, s.process);
+        let lines = moldability_plugin::report::summary_lines(&c, &["Body".into()], 0);
+        let want = format!("Process {}, material {}.", s.process, c.material);
+        assert!(lines.contains(&want), "{want}: {lines:?}");
+        let reply = moldability_plugin::report::reply(&c, &[], 0, 0);
+        assert_eq!(reply["process"], s.process.as_str());
+    }
+}
+
+/// CamCraftLabs#619: molded rubber is a process of the dialog with its one rubber and a hardness
+/// field (Shore A; 0 is not given, and it applies to rubber only).
+#[test]
+fn the_dialog_offers_molded_rubber_with_a_hardness() {
+    let schema = check_schema().expect("schema");
+    let p = &schema["properties"];
+    assert!(
+        p["process"]["oneOf"]
+            .as_array()
+            .expect("processes")
+            .iter()
+            .any(|x| x["const"] == "rubber")
+    );
+    assert_eq!(p["hardness"]["default"], 0);
+    let s = settings(&json!({"process": "rubber", "hardness": 70})).expect("rubber");
+    assert_eq!(
+        (s.process.as_str(), s.material.as_str(), s.hardness),
+        ("rubber", "rubber", Some(70.0))
+    );
+    let s = settings(&json!({"process": "rubber", "hardness": 0})).expect("not given");
+    assert_eq!(s.hardness, None);
+    assert_eq!(
+        settings(&json!({"hardness": 0}))
+            .expect("injection")
+            .hardness,
+        None
+    );
+    for (values, word) in [
+        (json!({"process": "rubber", "hardness": 150}), "Shore A"),
+        (json!({"process": "rubber", "hardness": -5}), "Shore A"),
+        (
+            json!({"process": "injection", "hardness": 50}),
+            "rubber process only",
+        ),
+        (
+            json!({"process": "rubber", "material": "pp"}),
+            "takes rubber",
+        ),
+    ] {
+        let e = settings(&values).expect_err("refused");
+        assert!(e.contains(word), "{values}: {e}");
+    }
 }

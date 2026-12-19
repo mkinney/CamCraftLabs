@@ -60,9 +60,15 @@ fn a_finding_of_the_part_check_takes_its_texts_and_checked_source_from_the_table
         let f = &h.finding;
         assert!(f.what.starts_with(&r.rules[id].title), "{id}: {}", f.what);
         let doc = f.why.source.document.clone().unwrap_or_default();
-        assert!(!doc.is_empty(), "{id}");
+        assert!(
+            !doc.is_empty()
+                && (r.rules[id].source_checked || !r.rules[id].open.is_empty())
+                && (r.rules[id].source_checked != doc.contains("not yet checked")),
+            "{id}: {doc}"
+        );
+        // a rule of PAGES_NOT_READ is always said to the user as "page not yet checked"
         let unread = rules::PAGES_NOT_READ.iter().any(|(rule, _)| *rule == id);
-        assert_eq!(doc.contains("not yet checked"), unread, "{id}: {doc}");
+        assert!(!unread || doc.contains("not yet checked"), "{id}: {doc}");
     }
 }
 

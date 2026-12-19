@@ -20,6 +20,7 @@
 pub mod failure;
 pub mod fix;
 mod fix_out;
+pub mod hinge;
 pub mod hints;
 pub mod layout;
 pub mod make_mold;
@@ -94,7 +95,19 @@ pub fn check(
     bodies: &[String],
     model_faces: &[Value],
 ) -> Result<Checked, String> {
+    check_marked(step_text, s, &[], bodies, model_faces)
+}
+
+/// [`check`] with the living hinges that `marks` name (hinge.rs).
+pub fn check_marked(
+    step_text: &str,
+    s: &mold::Settings,
+    marks: &[Value],
+    bodies: &[String],
+    model_faces: &[Value],
+) -> Result<Checked, String> {
     let brep = read_step(step_text)?;
+    let s = &hinge::with_marks(s, &brep, marks)?;
     let name = match bodies {
         [one] => one.clone(),
         _ => "design".to_string(),

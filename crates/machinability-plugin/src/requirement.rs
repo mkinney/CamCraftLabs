@@ -137,7 +137,7 @@ fn not_run(id: &str) -> String {
     let setting = match id {
         "MACH-STOCK" => "no stock size is given",
         "MACH-TRAVEL" | "MACH-NEAR-TRAVEL" => "no machine travel is given",
-        "MACH-THREAD" => "no thread is given",
+        "MACH-THREAD" | "MACH-THREAD-ENGAGE" => "no thread is given",
         "MACH-FINISH" => "no finish finer than the standard one is given",
         _ => "these settings do not run it",
     };

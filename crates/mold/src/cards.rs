@@ -36,17 +36,23 @@ pub const SKETCHES: &[(&str, &str)] = &[
     sketch_file!("CAST-SHRINK"),
     sketch_file!("CAST-WALL"),
     sketch_file!("MOLD-BOSS"),
+    sketch_file!("MOLD-BOSS-GAP"),
     sketch_file!("MOLD-CORNER"),
     sketch_file!("MOLD-DRAFT"),
     sketch_file!("MOLD-DRAFT-TEXTURE"),
+    sketch_file!("MOLD-GUSSET"),
+    sketch_file!("MOLD-HINGE"),
+    sketch_file!("MOLD-HOLE-EDGE"),
     sketch_file!("MOLD-RIB"),
     sketch_file!("MOLD-RIB-TIP"),
     sketch_file!("MOLD-SIDE-ACTION"),
     sketch_file!("MOLD-STRIP"),
     sketch_file!("MOLD-THICK"),
+    sketch_file!("MOLD-THREAD"),
     sketch_file!("MOLD-UNDERCUT"),
     sketch_file!("MOLD-WALL"),
     sketch_file!("MOLD-WALL-UNIFORM"),
+    sketch_file!("MOLD-WALL-VAR"),
 ];
 
 /// The SVG sketch of a rule, if it has one (the rules of the mold itself have none).

@@ -1,6 +1,55 @@
-//! Unit tests of the geometry helpers.
+//! Unit tests of the geometry helpers, and the test block that the hole rules share.
 
-use crate::geom::{Mesh, Tri, cross, dot, sample_count, sample_surface, unit};
+use crate::brep::Brep;
+use crate::geom::{Mesh, Tri, V, cross, dot, sample_count, sample_surface, unit};
+use crate::reader;
+use std::f64::consts::PI;
+
+/// `deep_hole` (a 40 x 40 x 30 block with a D4 blind hole from z 6 to 30) with the hole made
+/// `d` wide and `depth` mm deep.
+pub(crate) fn block_with_hole(d: f64, depth: f64) -> Brep {
+    let path = format!(
+        "{}/../../data/machinability/parts/deep_hole.brep.json",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    let mut b = reader::load(&path).unwrap_or_else(|e| panic!("{e}"));
+    let (r0, r) = (2.0, d / 2.0);
+    let floor = 30.0 - depth;
+    let fix = |v: &mut V| {
+        let rad = v[0].hypot(v[1]);
+        let on_floor = (v[2] - 6.0).abs() < 1e-6 && rad < r0 + 1e-3;
+        if (rad - r0).abs() < 1e-3 || on_floor {
+            v[0] *= r / r0;
+            v[1] *= r / r0;
+        }
+        if on_floor {
+            v[2] = floor;
+        }
+    };
+    for f in &mut b.faces {
+        f.vertices.iter_mut().for_each(fix);
+        match f.kind.as_str() {
+            "cylinder" => {
+                f.radius = Some(r);
+                f.origin = Some([0.0, 0.0, floor]);
+                f.area = 2.0 * PI * r * depth;
+            }
+            "plane" if f.origin.is_some_and(|o| (o[2] - 6.0).abs() < 1e-6) => {
+                f.origin = Some([0.0, 0.0, floor]);
+                f.area = PI * r * r;
+            }
+            "plane" if f.normal[2] > 0.9999 => f.area -= PI * (r * r - r0 * r0),
+            _ => {}
+        }
+    }
+    for e in &mut b.edges {
+        fix(&mut e.a);
+        fix(&mut e.b);
+        fix(&mut e.mid);
+    }
+    b.volume = 40.0 * 40.0 * 30.0 - PI * r * r * depth;
+    b
+}
 
 fn square() -> Mesh {
     let n = [0.0, 0.0, 1.0];
