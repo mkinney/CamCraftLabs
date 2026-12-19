@@ -119,6 +119,7 @@ class IndexTests(unittest.TestCase):
             232: "mold: part checks for injection (draft, undercut, wall, corners, ribs, thick sections)",
             371: "moldability: SolidCraft plugin for the mold checks, released from mkinney/solidcraft-moldability",
             428: "moldability web page, like machinability's: check a part in the browser (wasm), examples, docs",
+            663: "Post checker: check posted G-code against control facts, with an rs274 cross-check",
         }
         reg = tomllib.loads((HERE / "tools.toml").read_text(encoding="utf-8"))
         for t in (t for t in reg["tool"] if t.get("web")):
@@ -173,7 +174,7 @@ class IndexTests(unittest.TestCase):
         reg = tomllib.loads((HERE / "tools.toml").read_text(encoding="utf-8"))
         self.assertEqual(
             [t["id"] for t in reg["tool"] if t.get("web")],
-            ["nclint-web", "formulas-web", "machinability", "moldability", "support"],
+            ["nclint-web", "postcheck-web", "formulas-web", "machinability", "moldability", "support"],
         )
         self.assertTrue(all(t["group"] in dict(bs.GROUPS) for t in reg["tool"]))
 
