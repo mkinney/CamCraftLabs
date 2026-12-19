@@ -2,14 +2,14 @@
 rank	term	meaning	language	native_term	source	confidence	note
 1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	ro			needs book source	no termbase entry in the shop sense
 2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	ro			needs book source	no termbase entry in the shop sense
-3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	ro	setup	native review 2026-12-17	keep-english	shops keep the English term; see ro-review.tsv for the reviewer's note
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	ro	amplasare	native review 2026-12-17	high	owner decision 2026-12-18: use the reviewer term; see ro-review.tsv
 4	stock	the raw block, bar or plate that the part is cut from	ro			needs book source	accepted entry has no term in this language
 5	body	one solid or surface object in a design (also the body of a tool holder)	ro			needs book source	no termbase entry in the shop sense
 6	post	the post-processor: turns toolpaths into G-code for one machine and control	ro	post	native review 2026-12-17	keep-english	shops keep the English term; see ro-review.tsv for the reviewer's note
 7	sheet	one page of an engineering drawing, or sheet metal stock	ro			needs book source	no termbase entry in the shop sense
 8	pass	one trip of the tool over the area at one depth or offset (also: to pass through)	ro			needs book source	no termbase entry in the shop sense
 9	fixture	custom device that locates and clamps the work	ro			needs book source	accepted entry has no term in this language
-10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	ro	offset	native review 2026-12-17	keep-english	shops keep the English term; see ro-review.tsv for the reviewer's note
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	ro	compensa	native review 2026-12-17	high	owner decision 2026-12-18: use the reviewer term; see ro-review.tsv
 11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	ro			needs book source	accepted entry has no term in this language
 12	link	CAM: non-cutting connection move between passes (also UI: hyperlink, file link)	ro			no source found	book pass: no source found (no Romanian book covers CAM linking moves)
 13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	ro			needs book source	accepted entry has no term in this language

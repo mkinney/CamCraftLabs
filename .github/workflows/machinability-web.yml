@@ -16,6 +16,7 @@ on:
       - "crates/machinability-web/**"
       - "crates/machinability-sc/**"
       - "crates/machinability/**"
+      - "crates/findings/Cargo.toml"
       - "crates/nclint-web/web/smoke-server.mjs"
       - "data/machinability/**"
       - "tools/solidcraft-parts/designs/**"
@@ -30,6 +31,7 @@ on:
       - "crates/machinability-web/**"
       - "crates/machinability-sc/**"
       - "crates/machinability/**"
+      - "crates/findings/Cargo.toml"
       - "crates/nclint-web/web/smoke-server.mjs"
       - "data/machinability/**"
       - "tools/solidcraft-parts/designs/**"
@@ -39,8 +41,10 @@ jobs:
   # The design reader natively (its own workspace, CamCraftLabs#255): fmt, clippy and the tests that
   # run every test design through it and the page's reader against the CLI's stored output.
   # CamCraftLabs#430: the job took 73 of its 75 minutes when its 7 GB cache was lost. Now:
-  # - a pull request builds SolidCraft here only when it changes the reader or this workflow (the
-  #   `page` job runs every test design through the built reader on every pull request); main always;
+  # - a pull request builds SolidCraft here only when it changes the reader, this workflow or the
+  #   manifest of a local crate the reader builds, so a stale Cargo.lock shows before the merge
+  #   (CamCraftLabs#697). The `page` job runs every test design through the built reader on every
+  #   pull request; main always runs the full set;
   # - the build has no debug data (Cargo.toml, profile.dev), so the cache is a fraction of that size
   #   and stays inside GitHub's 10 GB for the repository; only main saves it, so no pull request
   #   pushes it out;
@@ -56,9 +60,10 @@ jobs:
         id: full
         run: |
           if [ "$GITHUB_EVENT_NAME" = pull_request ] &&
-            git diff --quiet HEAD^1 HEAD -- crates/machinability-sc .github/workflows/machinability-web.yml; then
+            git diff --quiet HEAD^1 HEAD -- crates/machinability-sc .github/workflows/machinability-web.yml \
+              Cargo.toml crates/findings/Cargo.toml crates/machinability/Cargo.toml crates/machinability-web/Cargo.toml; then
             echo "run=false" >> "$GITHUB_OUTPUT"
-            echo "the design reader did not change: fmt only, the page job runs the test designs"
+            echo "the design reader and its manifests did not change: fmt only, the page job runs the test designs"
           else
             echo "run=true" >> "$GITHUB_OUTPUT"
           fi

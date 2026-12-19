@@ -232,6 +232,26 @@ fn the_dialog_keeps_side_actions_beside_a_typed_or_picked_pull() {
     assert_eq!(s.side_actions, vec![[0.0, 1.0, 0.0]]);
 }
 
+#[test]
+fn the_dialog_takes_picked_snap_fit_arms() {
+    // CamCraftLabs#615: each arm as its faces, arms separated by `;`; the field is saved and
+    // drawn, and a text that is not a face list is refused.
+    let given = json!({"snap_arms": "F3,F4,F5; 9,10"});
+    assert_eq!(settings_to_save(&given), Some(given.clone()));
+    let schema = check_schema().unwrap();
+    assert!(schema["properties"].get("snap_arms").is_some());
+    let s = settings(&given).expect("settings");
+    assert_eq!(s.snap_arms, vec![vec![3, 4, 5], vec![9, 10]]);
+    assert!(
+        settings(&json!({"snap_arms": ""}))
+            .expect("settings")
+            .snap_arms
+            .is_empty()
+    );
+    let e = settings(&json!({"snap_arms": "arm"})).expect_err("not faces");
+    assert!(e.contains("snap arm"), "{e}");
+}
+
 /// CamCraftLabs#609: the engineering resins are in the dialog as injection plastics, and the CI
 /// case check-bad-material expects SolidCraft's refusal with the plastics in the dialog's order
 /// (`mold::material::ids`), or `plugin test` goes red.
