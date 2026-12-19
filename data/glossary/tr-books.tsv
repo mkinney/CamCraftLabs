@@ -16,12 +16,12 @@ rank	term	meaning	language	native_term	source	confidence	note
 58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	tr	flanş	MEGEP-TR-TASLAMA p. 13	high	first pass 2026-12-19
 65	facing	cutting a flat surface across the end or top of the work	tr	alın tornalama	MEGEP-TR-TORNA-ISL-1 p. 26	high	first pass 2026-12-19
 65	facing	cutting a flat surface across the end or top of the work	tr	yüzey frezeleme	MEGEP-TR-FREZE-ISL-1 p. 25	high	first pass 2026-12-19
-68	datum	reference feature or point that dimensions are measured from	tr	referans	MEGEP-TR-TORNALAMA-CEVRIM p. 49	low	first pass 2026-12-19
-71	lead-in	approach move that brings the tool onto the cut smoothly	tr	yaklaşma	MEGEP-TR-TORNALAMA-CEVRIM p. 48	low	first pass 2026-12-19
+68	datum	reference feature or point that dimensions are measured from	tr	referans	MEGEP-TR-TORNALAMA-CEVRIM p. 49	low	sense: reference plane of a drilling cycle (RFP), not a drawing datum; first pass 2026-12-19
+71	lead-in	approach move that brings the tool onto the cut smoothly	tr	yaklaşma	MEGEP-TR-TORNALAMA-CEVRIM p. 48	low	sense: safe approach distance of a drilling cycle, not a lead-in move; first pass 2026-12-19
 74	finishing	final cutting to size with a light cut	tr	finiş paso	MEGEP-TR-TORNALAMA-CEVRIM p. 65	medium	first pass 2026-12-19
-80	stepover	sideways distance between neighbouring passes	tr	yana kayma	MEGEP-TR-TORNALAMA-CEVRIM p. 31	low	first pass 2026-12-19
+80	stepover	sideways distance between neighbouring passes	tr	yana kayma	MEGEP-TR-TORNALAMA-CEVRIM p. 31	low	sense: sideways step of the G75 grooving cycle in turning, not a milling stepover; first pass 2026-12-19
 89	axis	straight reference line, or a machine axis	tr	eksen	FANUC-B-63524TR-01 p. 856	high	first pass 2026-12-19
-96	lead-out	exit move that takes the tool off the cut smoothly	tr	uzaklaşma	MEGEP-TR-FREZE-CEVRIM p. 25	low	first pass 2026-12-19
+96	lead-out	exit move that takes the tool off the cut smoothly	tr	uzaklaşma	MEGEP-TR-FREZE-CEVRIM p. 25	low	sense: retract of a boring cycle (G86), not a lead-out move; first pass 2026-12-19
 99	surface	zero-thickness face geometry	tr	yüzey	MEGEP-TR-TASLAMA p. 53	high	first pass 2026-12-19
 100	dwell	pause of the tool at a position (G4)	tr	bekleme süresi	MEGEP-TR-FREZE-ISL-2 p. 16	high	second pass 2026-12-19; dwell at the hole bottom (P word); also MEGEP-TR-FREZE-CEVRIM p. 10; bekleme zamanı in MEGEP-TR-TORNALAMA-CEVRIM p. 45
 103	stepdown	depth cut in one pass (axial depth per layer)	tr	talaş derinliği	MEGEP-TR-TASLAMA p. 37	high	first pass 2026-12-19
