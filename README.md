@@ -37,6 +37,7 @@ Status: **works** (merged and usable), **pilot** (usable, with open work or a kn
 | [`discord-bot`](docs/tools/discord-bot.md) | Slash commands on Discord for the Labs tools; deployed through CamCraft Bot, not yet tried from Discord. | pilot | |
 | [`graphify-import`](docs/tools/graphify-import.md) | Links a local graphify code graph to `ncfacts` and to the documents of a local library. | works | |
 | [`camcraft-postcheck`](docs/tools/postcheck.md) | Checks a posted program against its control's cited facts: modal groups, canned cycles, state before motion, tool change, spindle, arcs, feed and soft limits; with an rs274 cross-check. Ready to fold into CamCraft. | works | |
+| [`postcheck-web`](docs/tools/postcheck.md#in-the-browser) | The post checker in the browser: drop a whole mill program, pick the control, read what the control would refuse, with the manual page; nothing is uploaded. | works | [labs.craftydevs.org/postcheck-web/](https://labs.craftydevs.org/postcheck-web/) |
 | [`camcraft-nclint`, `camcraft-ncfacts`](docs/fold-in.md) | nc-lint and ncfacts as libraries ready to copy into CamCraft, with a CI job that tries the copy. | works | |
 | [Model ranking by swarm role](docs/models/2026-12-06/README.md) | Which model fits which CamCraft swarm role, with score, cost and time per task. | works | |
 
