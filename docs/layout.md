@@ -57,4 +57,4 @@ The rule, source, decision and changelog files then merge clean. What still conf
 | a test that counts rules, or the checklist tests of `tests/sources.rs` | nothing: they are gone |
 | the source checklist and the rule tables of the guides | nothing: the rule's file has the books, the pages and `source_checked` |
 
-In `analysis.rs` and `check.rs` keep both sides: the `checks::run` call of `main` and the branch's own call. That call can also become a file in `checks/`.
+In `analysis.rs` and `check.rs` keep the `checks::run` call of `main` and the branch's own call, and drop the old call of `waste::check` or `core_pins::check`: `checks::run` runs them, so keeping it runs the check twice. The branch's own call can also become a file in `checks/`.
