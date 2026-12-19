@@ -8,8 +8,8 @@ use crate::sample::Field;
 use crate::score::{Rating, rate, weights};
 use crate::settings::{Settings, label};
 use crate::{
-    bosses, corner_out, corners, draft, hints, hole_edge, material, ribs, text, text_find,
-    undercut, walls,
+    boss_gaps, bosses, corner_out, corners, draft, hints, hole_edge, material, ribs, text,
+    text_find, undercut, walls,
 };
 use findings::Report;
 use machinability::brep::Brep;
@@ -129,7 +129,8 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     // their worst severity; the score still counts them as found on every face.
     let mut notes: Vec<Hit> = Vec::new();
     let mut covered: Vec<usize> = Vec::new();
-    for (mut note, faces) in text::check(&rules, &text_find::find(brep))? {
+    let lettering = text_find::find(brep);
+    for (mut note, faces) in text::check(&rules, &lettering)? {
         let others: Vec<usize> = (0..brep.faces.len())
             .filter(|f| !faces.contains(f))
             .chain(held_faces.iter().copied())
@@ -214,6 +215,9 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         hits.extend(corner_out::check(&rules, brep, &mesh, &frame, &joints)?);
         hits.extend(bosses::check(&rules, &found, t)?);
         hits.extend(bosses::joints(&rules, &field, &found, t)?);
+        // The round strokes of lettering are MOLD-TEXT's, not bosses with a deep blade between.
+        let apart = boss_gaps::outside_lettering(&found, &lettering);
+        hits.extend(boss_gaps::check(&rules, brep, &apart, t)?);
         hits.extend(ribs::check(&rules, brep, &field, t)?);
     }
     // The score is taken as if no note stood for anything: a folded finding never makes it

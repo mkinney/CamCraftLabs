@@ -36,6 +36,7 @@ pub const SKETCHES: &[(&str, &str)] = &[
     sketch_file!("CAST-SHRINK"),
     sketch_file!("CAST-WALL"),
     sketch_file!("MOLD-BOSS"),
+    sketch_file!("MOLD-BOSS-GAP"),
     sketch_file!("MOLD-CORNER"),
     sketch_file!("MOLD-DRAFT"),
     sketch_file!("MOLD-DRAFT-TEXTURE"),
