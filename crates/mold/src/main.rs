@@ -38,6 +38,9 @@ const USAGE: &str = "usage:
              [--process rotational [--material hdpe|ldpe]]
       Rotational molding of a hollow part (the ROTO-* rules, on the outside skin); mold make
       refuses it.
+             [--process rubber [--hardness SHORE_A]]
+      Molded rubber (the RUBBER-* rules: knife edge, hole, corner, parting-line edge, undercut
+      as a cost with no limit, hardness note); mold make refuses it.
   mold mcp     MCP server on stdin and stdout (tool check_part)
   mold make     see below
   mold render   see below

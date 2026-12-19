@@ -129,6 +129,20 @@
         "taper": { "min": 6, "max": 8, "unit": "deg", "text": "deep ribs, joined double walls and handles; given for crosslinked PE", "src": "amcp706-312", "page": "2-7", "checked": true },
         "shrink": { "min": 1.25, "max": 2.5, "unit": "%", "text": "measured on crosslinked PE", "src": "amcp706-312", "page": "6-4", "checked": true }
       }
+    },
+    "rubber": {
+      "name": "Molded rubber (seals, grommets, lip seals)",
+      "kind": "process",
+      "rules": ["RUBBER-UNDERCUT", "RUBBER-KNIFE-EDGE", "RUBBER-HOLE", "RUBBER-CORNER", "RUBBER-PARTING-EDGE", "RUBBER-HARDNESS", "RUBBER-INSERT"],
+      "materials": ["rubber"],
+      "values": {
+        "corner_radius": { "min": 0.25, "unit": "mm", "text": "0.010 in is possible; over 0.050 in (1.27 mm) is better", "src": "mnrubber", "page": "2-4", "checked": true },
+        "hole_depth": { "max": 2, "unit": "x diameter", "src": "mnrubber", "page": "2-5", "checked": true },
+        "hole_diameter": { "min": 1.27, "unit": "mm", "text": "about 0.050 in", "src": "mnrubber", "page": "2-5", "checked": true },
+        "knife_flat": { "min": 0.25, "unit": "mm", "text": "end a knife edge with a flat of at least 0.010 in, or it tears at demolding or deflashing", "src": "mnrubber", "page": "2-5", "checked": true },
+        "hardness_easy": { "min": 30, "max": 80, "unit": "Shore A", "text": "outside this range is hard to make with complex shapes or deep undercuts", "src": "mnrubber", "page": "2-4", "checked": true },
+        "insert_rubber": { "min": 0.51, "unit": "mm", "text": "rubber over an insert, at least 0.020 in", "src": "mnrubber", "page": "2-6", "checked": true }
+      }
     }
   }
 }

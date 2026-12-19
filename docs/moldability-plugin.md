@@ -14,9 +14,10 @@ The decisions: [decisions/371-moldability-plugin.md](decisions/371-moldability-p
   texture). The pull may also be typed x,y,z (`pull_xyz`) or taken from a picked flat face or
   straight edge (`pull_pick`, `src/pick.rs`;
   [decisions/570-pull-direction.md](decisions/570-pull-direction.md)). The processes are
-  injection, the gravity casting processes and rotational molding of hollow parts in HDPE or
-  LDPE (CamCraftLabs#618, the ROTO-* rules of [mold.md](mold.md)); **Make mold** refuses
-  rotational molding with the reason.
+  injection, the gravity casting processes, rotational molding of hollow parts in HDPE or
+  LDPE (CamCraftLabs#618, the ROTO-* rules of [mold.md](mold.md)) and molded rubber (a
+  hardness field in Shore A; CamCraftLabs#619, the RUBBER-* rules); **Make mold** refuses
+  rotational molding and rubber with the reason.
 - **Living hinge** (CamCraftLabs#626, `src/hinge.rs`): `hinge` = `pick` with the flat face of each
   thin web in `hinge_faces` (one face for each hinge), and gate points in `gate_at` (`x,y,z`, more
   with `;`). The summary shows the web, land, shoulder radius and gate distance of each hinge with

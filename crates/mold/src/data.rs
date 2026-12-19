@@ -55,7 +55,7 @@ impl Value {
 #[serde(deny_unknown_fields)]
 pub struct Row {
     pub name: String,
-    /// process; plastic, metal, epoxy, silicone, resin; machine.
+    /// process; plastic, metal, epoxy, silicone, resin, elastomer; machine.
     pub kind: String,
     /// Plastics: amorphous, semicrystalline or filled (CamCraftLabs#649).
     #[serde(default)]
@@ -92,8 +92,16 @@ pub struct Table {
     pub rows: BTreeMap<String, Row>,
 }
 
-pub const KINDS: [&str; 8] = [
-    "process", "plastic", "metal", "epoxy", "silicone", "resin", "machine", "crucible",
+pub const KINDS: [&str; 9] = [
+    "process",
+    "plastic",
+    "metal",
+    "epoxy",
+    "silicone",
+    "resin",
+    "machine",
+    "crucible",
+    "elastomer",
 ];
 
 pub fn parse_table(name: &str, json: &str) -> Result<Table, String> {
