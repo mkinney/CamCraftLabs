@@ -193,3 +193,88 @@ flute length	I1627239
 flute length	TOH-331
 end mill	I1627576
 end mill	TOH-499
+# gap fill 2026-12-18: entries from the IATE shop subset (2019 export) and the TERMIUM shop subset (data release 2026-05-04), read for the shop sense; TERMIUM ids are the subset ids (<file code>-<data row>, six digits). Extra options: only=xx/yy, medium, xx=<native term chosen>, note=<text> (termbase_gap_fill.py).
+tool	I1628493	medium,it=utensile,fi=työkalu,nl=gereedschap,da=værktøj,de=Werkzeug,es=herramienta,fr=outil,pt=ferramenta,-sv
+tool	I1626955	only=fr/pt
+sheet	I1145791	fi=levy,medium,note=sheet metal only; not a drawing sheet
+finish	I1386399	only=es/it/pt,low
+feed	I1558465	only=nl
+feed	I1628214	only=nl
+insert	I1397759	only=es/it,low
+jaw	I1733476	es=mordaza,pt=mordente
+pitch	I1623262	sv=tanddelning,medium,note=tooth pitch only; not thread pitch
+table	I1627668	only=da,low,note=may mean only a table top; check the word for a machine table
+table	I1216423	only=es,low
+lead	I1627504	de=Steigung,medium,note=thread lead only; not lead-in or lead-out
+lead	I1136334	only=es/it/pt,medium,note=thread lead only; not lead-in or lead-out
+lead	I1628900	only=sv,note=thread lead only; not lead-in or lead-out
+turning	I1627083	only=fi,low,note=external turning only
+travel	I951582	-de,-ro
+travel	I1590817	only=es/pt,low
+spline	I1758552	-fi
+flank	I1136303	-it
+flank	I1136303	only=it,it=fianco di dente,medium,note=tooth flank only; not the flank of a cutting edge
+flange	I1404702
+blank	I1190461	only=es/it/pt
+blank	I1629529	-fr,-es,-it,pt=peça em bruto,de=Rohling
+blank	TOG-000879	only=fr
+facing	TOH-000004	only=fr
+gauge	I1098413	only=fi
+land	I1627265	de=Fase,fr=listel,nl=fase
+tap	TOH-001715
+allowance	I1628038	only=fi
+finishing	I1627078	only=fi,low,note=finish turning only
+part	I1628630	de=Teil,fr=pièce,pt=peça,sv=detalj,fi=koneenosa,it=pezzo di macchina
+infeed	I1629328	it=avanzamento in profondità
+cavity	I1444505	only=pt,low,pt=cavidade
+profile	TOH-000129	only=fr
+neck	I1627267	de=Hals
+roughing	I1627077	only=nl,medium
+roughing	I1627077	-nl,low,note=rough turning only
+roughing	I1242436	only=es/it,low
+spindle	I1413335	only=it
+plate	I789462	only=it/nl
+plate	I1632516	only=fr/pt,medium
+plate	TOJ-000519	only=es
+slot	I1628866	only=sv/da
+boring	I1627222	only=fi
+core	I1397824	es=noyo,fr=noyau,it=maschio,pt=núcleo,sv=kärna,da=kerne
+mill	TOH-000447	only=fr,low
+chamfer	I1878894	only=pt
+chamfer	I1564991	only=de,low,note=verb form; the feature needs the noun
+weld	I1703211	only=es
+drill	I1404853	only=fi,low,fi=pora
+assembly	I1444083	de=Baugruppe,nl=samenstel,pt=conjunto
+constraint	TJS-005534	only=fr
+turret	I1218070
+shank	I1211756
+extrude	I1426852	-de,-nl,-sv,-fr,low
+extrude	TJP-004979	only=fr
+shaft	I1374260	es=árbol,pt=veio
+sheet metal	I1498522	only=de/es,es=chapa metálica
+groove	I1426109
+helix	I1406049	only=fi/sv,low
+blind	TMJ-000465	only=fr,low
+dowel	I1626271	only=es
+threading	I1218084	de=Gewindeschneiden,-pt,-da
+workpiece	I1629525	fi=työkappale,pt=peça,da=emne
+axial	I1406013	only=da/es/fi/fr/it/sv,medium
+counterbore	I1191625	only=fi,low
+pitch circle	I1175876	only=da
+minor diameter	I1627502	da=kernediameter
+grooving	I1218137
+boring bar	I1627290	only=fi
+corner radius	I1626706
+countersink	I1629512	only=sv,sv=försänkning
+countersink	I1629512	-sv,-pt,-it,low,note=verb form; the feature needs the noun
+countersink	I1629513	only=it,it=svasare,low,note=verb form; the feature needs the noun
+toolpath	I1756171	it=percorso dell'utensile
+vise	I1629183	it=morsa da macchina utensile,pt=torno para máquinas,es=tornillo de banco
+coolant	I1629392	nl=snijvloeistof,fr=liquide de coupe,da=skærevæske
+coolant	TOH-002639	only=fr
+roughness	I3508367
+chip	I3567308
+spindle speed	I1154506	medium
+teeth	I1374182
+bend radius	I1699410	only=pt
+kerf	I1627792	only=pt

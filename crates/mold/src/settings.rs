@@ -1,6 +1,7 @@
 //! Settings of a mold check: the pull direction, the flat parting plane, the material, the
-//! texture, the side actions, and the gates, show faces and load faces of the gate and weld-line
-//! hints. Provenance: our own choices; the limits are in data/mold/rules.json and materials.json.
+//! texture, the side actions, the gates, show faces and load faces of the gate and weld-line
+//! hints, and the glass fill and threaded holes of the hole-to-edge check.
+//! Provenance: our own choices; the limits are in data/mold/rules.json and materials.json.
 
 use machinability::geom::{V, dot, len, scale, unit};
 use serde::{Deserialize, Serialize};
@@ -39,6 +40,18 @@ pub struct Settings {
     /// no side action.
     #[serde(default)]
     pub side_actions: Vec<V>,
+    /// The plastic carries glass fibre (MOLD-HOLE-EDGE, CamCraftLabs#613): a thin web beside a
+    /// hole is costly, not a note. The glass-filled grades of the material table (`glass_filled`
+    /// in their row) count as filled already; this flag is for a filled grade that is not there.
+    #[serde(default)]
+    pub glass_filled: bool,
+    /// The wall faces of threaded holes by id (MOLD-HOLE-EDGE): such a hole needs a wider web.
+    #[serde(default)]
+    pub threaded_faces: Vec<usize>,
+    /// Picked snap-fit arms (CamCraftLabs#615), each as the ids of its faces: MOLD-SNAP measures
+    /// each and gives its bending strain against the plastic's limit. Empty: no arm.
+    #[serde(default)]
+    pub snap_arms: Vec<Vec<usize>>,
 }
 
 fn injection() -> String {
@@ -59,6 +72,9 @@ impl Default for Settings {
             cosmetic_faces: Vec::new(),
             load_faces: Vec::new(),
             side_actions: Vec::new(),
+            glass_filled: false,
+            threaded_faces: Vec::new(),
+            snap_arms: Vec::new(),
         }
     }
 }
@@ -157,6 +173,16 @@ pub fn parse_side_actions(text: &str) -> Result<Vec<V>, String> {
         .map(str::trim)
         .filter(|t| !t.is_empty())
         .map(|t| parse_pull(t).map_err(|e| format!("side action: {e}")))
+        .collect()
+}
+
+/// Reads snap-fit arms, each as a face list as `parse_faces` takes it, separated by `;`:
+/// `F3,F4,F5` or `F3,F4;F9,F10`. An empty text is no arm.
+pub fn parse_snap_arms(text: &str) -> Result<Vec<Vec<usize>>, String> {
+    text.split(';')
+        .map(str::trim)
+        .filter(|t| !t.is_empty())
+        .map(|t| parse_faces(t).map_err(|e| format!("snap arm: {e}")))
         .collect()
 }
 

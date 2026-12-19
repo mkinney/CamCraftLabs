@@ -181,9 +181,21 @@ def hole():
     return s, 60 * 40 * zp - math.pi * r ** 2 * zp
 
 
+def hole_edge():
+    """The plate with a D8 hole through it whose side is 4 mm from the plate's -X edge: a web of
+    0.5 x the diameter (MOLD-HOLE-EDGE, CamCraftLabs#613)."""
+    s = Solid()
+    cx, r, zp = -22.0, 4.0, 2.0
+    s.plane(DOWN, rect(-30.0, 30.0, -20.0, 20.0, 0.0), [("circle", cx, 0.0, 0.0, r)])
+    box_sides(s, -30.0, 30.0, -20.0, 20.0, 0.0, zp)
+    s.plane(UP, rect(-30.0, 30.0, -20.0, 20.0, zp), [("circle", cx, 0.0, zp, r)])
+    s.cylinder(cx, 0.0, 0.0, zp, r, concave=True)
+    return s, 60 * 40 * zp - math.pi * r ** 2 * zp
+
+
 PARTS = (("clean", clean), ("draft", draft), ("undercut", undercut), ("strip", strip),
          ("wall", wall), ("wall_uniform", wall_uniform), ("thick", thick), ("rib", rib), ("boss", boss),
-         ("hole", hole))
+         ("hole", hole), ("hole_edge", hole_edge))
 
 
 def main():
