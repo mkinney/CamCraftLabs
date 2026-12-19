@@ -1,3 +1,8 @@
+---
+issue: 96
+summary: "nc-lint web controls test: the picker list is derived from the engine's built-in rule sets and asserted equal to it, instead of a hardcoded six-id list, so a new set is covered the day it lands"
+---
+
 ## CamCraftLabs#96 - item 2: the picker test derives its list instead of naming the sets
 
 **Decided.** `controls_list_has_every_builtin_rule_set` (`crates/nclint-web/tests/report.rs`) now derives the expected control ids from `camcraft_nclint::RuleSet::builtin_controls()`, the engine's own list of built-in rule sets, and asserts that the picker list — `nclint_web::report::controls_json()`, the JSON that `web/app.js` fills the control picker with — equals them: the same ids in the same order (the list is documented as "in id order"), and every entry keeps its non-empty title. The hardcoded list of six control ids is gone.

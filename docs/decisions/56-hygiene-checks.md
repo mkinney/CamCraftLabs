@@ -1,3 +1,8 @@
+---
+issue: 56
+summary: "Hygiene checks: one script per tool over a shared-object clone, shared findings form, semver against a fixed release type, polite cached lychee, proposed configs from a triaged baseline"
+---
+
 ## CamCraftLabs#56 - hygiene checks for CamCraft: links, spelling, dependency licences and advisories, semver
 
 **Decided.** Five checks, one POSIX shell script each (`hygiene/check-*.sh`), with `run-all.sh` to run them on one ref and `to_findings.py` (stdlib Python) to turn the tools' raw output into the shared findings form of CamCraftLabs#34. The tools are called as external programs: lychee, typos-cli, cargo-deny, cargo-audit and cargo-semver-checks. The scripts read CamCraft through a shared-object clone of one ref (`export-tree.sh`), with `testdata/` left out of the checkout. The proposed configs live in `hygiene/config/`, and the baseline report is `docs/hygiene-baseline.md`.

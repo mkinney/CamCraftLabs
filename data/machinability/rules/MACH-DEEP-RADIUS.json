@@ -1,0 +1,24 @@
+{
+  "severity": "costly",
+  "title": "Small inside radius at a large depth",
+  "why": "The tool that fits this radius has a diameter of twice the radius, and it must reach the full depth. Beyond about 4 diameters of reach an end mill deflects and chatters.",
+  "source": "Davim (ed.), Machining: Fundamentals and Recent Advances (1st ed., Springer, 2008), ch. 8 by López de Lacalle and Lamikiz, sculptured surface machining: tool deflection and tool slenderness; Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.1 and 4.6: deep pockets and rigid cutters, small cutters deflect and chatter; Mitsubishi Materials, Flute length and overhang, https://www.mmc-carbide.com/permanent/courses/70/length-of-cut.html; Sandvik Coromant, How to reduce vibration in milling, https://www.sandvik.coromant.com/en-us/knowledge/milling/vibration; Harvey Tool, Miniature End Mills - Square - Long Reach, Standard Flute, https://www.harveytool.com/products/miniature-end-mills---square---long-reach-standard-flute",
+  "source_checked": true,
+  "pages": [
+    "234",
+    "4.6-4.7, 4.68-4.69",
+    "deflection and overhang, read 2026-12-10",
+    "overhang over 4 times the tool diameter, read 2026-12-10",
+    "reach and reduced neck, read 2026-12-10"
+  ],
+  "suggestions": [
+    {
+      "fix": "Increase the inside radius, or reduce the depth of the corner.",
+      "trade_off": "The shape changes."
+    },
+    {
+      "fix": "Use a necked long-reach tool with light passes.",
+      "trade_off": "A special tool and a long cycle time."
+    }
+  ]
+}

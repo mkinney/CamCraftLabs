@@ -1,3 +1,8 @@
+---
+issue: 428
+summary: "moldability web: the mold part checks on labs.craftydevs.org/moldability/, in the browser only (a policy that allows requests to its own files only; the machinability page's viewer, cards and scripts, one source of each), STEP and STL; STL through our own reader (closed meshes only, flat and cylinder faces found from the triangles, the unit a setting), no new dependency; designs get a pointer to the plugin; an example report per case of `data/mold/expected.json`; `is_sharp` takes a cylinder's own radial normal, so a tangent fillet is no longer a sharp corner"
+---
+
 ## CamCraftLabs#428 - The mold checks as a web page
 
 **Decided.**

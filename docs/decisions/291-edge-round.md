@@ -1,3 +1,8 @@
+---
+issue: 291
+summary: "machinability MACH-EDGE-ROUND (proposed, open for the owner): convex rounds (cylinder; torus and sphere with the radius from the mesh) and chamfers (narrow plane between planes, or a cone round a tool direction) on outside edges; a note for a stock corner-rounding radius 1/32 to 3/4 in (Shars 2022 catalogue p. 44; MH 29e p. 812, LMS Catalog 33 p. 20) or a 60, 82, 90, 100 or 120 degree chamfer tool (Shars p. 100, LMS pp. 18, 20), else costly with the R(`tool_min_radius`) ball passes for a 0.01 mm scallop; the issue's metric radii left out (no catalogue read lists them); 45 degree double-angle arbor cutters (MH p. 814) are not shank tools and are left out; a side that is not a setup of the rest of the part is one setup more; a round along a tool direction is a plain profile; a reported chamfer is not also MACH-ODD-ANGLE"
+---
+
 ## CamCraftLabs#291 - machinability: MACH-EDGE-ROUND, outside edge rounds and chamfers
 
 **Proposed by the implementing PR; open for the owner.** The issue sets the rule and its two grades. The points below are the choices the issue left open.

@@ -1,0 +1,30 @@
+{
+  "severity": "note",
+  "title": "No machining stock",
+  "why": "Cast faces that are machined need stock for scale and distortion.",
+  "numbers": "0.8-1.6 mm up to 250 mm, up to 3.2 mm larger (ASM 15); per surface 0.045 in to 6 in, 0.060 to 12, 0.075 to 18, 0.090 to 24 in (Batesville).",
+  "processes": [
+    "gravity-permanent",
+    "gravity-sand",
+    "gravity-plaster",
+    "zamak-gravity"
+  ],
+  "source": "ASM Handbook vol. 15, Casting (ASM International, 1988), permanent mold design: machining stock; Batesville Products, Design Guide for Aluminum Permanent Mold Casting (2024), machine stock allowance",
+  "source_checked": true,
+  "pages": [
+    "PDF p. 607",
+    "9"
+  ],
+  "limits": {
+    "stock_to_6in": 0.045,
+    "stock_to_12in": 0.06,
+    "stock_to_18in": 0.075,
+    "stock_to_24in": 0.09
+  },
+  "suggestions": [
+    {
+      "fix": "Add the machining stock of the table to each face that will be machined.",
+      "trade_off": "More metal to remove."
+    }
+  ]
+}

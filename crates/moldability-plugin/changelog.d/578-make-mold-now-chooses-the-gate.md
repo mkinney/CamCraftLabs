@@ -1,0 +1,1 @@
+- **Make mold** now chooses the gate from the part: into the thickest wall at the parting line, at an end of the long axis, with the shortest flow path, and never on a cosmetic face. The panel shows a `Gate: ...` note with the place and the reason, and a `Weld-line risk` note behind each hole in the part. A flow path above the material's ratio is reported (CamCraftLabs#578).

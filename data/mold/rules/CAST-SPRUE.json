@@ -1,0 +1,36 @@
+{
+  "severity": "costly",
+  "title": "Sprue not tapered or not sized",
+  "why": "A straight or oversized sprue draws air in and lets the metal splash; the choke sets the fill time.",
+  "numbers": "Taper narrow at the bottom, at least 0.008 cm per cm of sprue length (DOE); most small-foundry castings work with sprues of 1/2-3/4 in (Chastain p. 88); choke area A = W / (d t c sqrt(2 g H)) with c = 0.88 for a round tapered sprue, g = 386 in/s2 and t = W / pour rate (Chastain pp. 88-89); aluminium pour rate in lb/s by the thinnest section: under 0.25 in 1.48 sqrt(W), 0.25-0.4375 in 1.25 sqrt(W), over 0.4375 in 0.698 sqrt(W) (Chastain p. 91; the middle factor is printed .125 there, and Graph 2 on p. 94 reads about 12-13 lb/s at 100 lb, which is 1.25 sqrt(W)). No pour rate for zinc alloys was found.",
+  "processes": [
+    "gravity-permanent",
+    "gravity-sand",
+    "gravity-plaster",
+    "zamak-gravity"
+  ],
+  "source": "Schwam et al., Gating of Permanent Molds for Aluminum Castings (US Department of Energy and Case Western Reserve University, 2004), the sprue; Chastain, Metal Casting: A Sand Casting Manual for the Small Foundry (2004), sprues and choke area",
+  "source_checked": true,
+  "pages": [
+    "5",
+    "80, 88-89, 91, 94"
+  ],
+  "limits": {
+    "taper_per_length": 0.008,
+    "discharge_round_tapered": 0.88,
+    "gravity_in_s2": 386.0,
+    "small_min_in": 0.5,
+    "small_max_in": 0.75,
+    "al_rate_thin": 1.48,
+    "al_rate_mid": 1.25,
+    "al_rate_thick": 0.698,
+    "al_thin_below_in": 0.25,
+    "al_thick_above_in": 0.4375
+  },
+  "suggestions": [
+    {
+      "fix": "Taper the sprue to the choke area computed for the casting weight and pour time.",
+      "trade_off": "A longer pour time with a small choke."
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "severity": "costly",
+  "limits": {
+    "wall_ratio": 0.6
+  },
+  "title": "Boss that will sink or crack",
+  "why": "A boss merged into a wall or thicker than the wall sinks and voids; a thin one cracks under a screw.",
+  "numbers": "Free-standing or tied by ribs, 3-4 gussets (Malloy); hole = screw pitch diameter, outside = 2.5 x screw major diameter (Campo); boss wall at most 60 % of the wall (Fictiv).",
+  "processes": [
+    "injection"
+  ],
+  "source": "Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006), bosses for self-tapping screws; Malloy, Plastic Part Design for Injection Molding: An Introduction (2nd ed., Hanser, 2010), screw boss design and gussets; Fictiv, Injection Molding Design Guide (2021), bosses",
+  "source_checked": true,
+  "pages": [
+    "430",
+    "390-391",
+    "19"
+  ],
+  "suggestions": [
+    {
+      "fix": "Stand the boss away from the wall, tie it with ribs or gussets, and core it to the wall thickness.",
+      "trade_off": "More ribs in the mold."
+    }
+  ],
+  "part_check": true
+}

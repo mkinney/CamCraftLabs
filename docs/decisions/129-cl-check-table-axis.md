@@ -1,3 +1,8 @@
+---
+issue: 129
+summary: "cl-check indexed on a part-turning 4th axis: the public `multiaxis/wrapped` case with its frame stated in the case file and proved against posted and CL data; one table axis accepted, mixed, two-table and Z-axis tables refused; turning feeds counted, not drop-cutter sampled (the multi-axis lane checks them); per-block posted/CL pose comparison at the line of the rotary word; pinned clean baseline and wrong-angle plus rotated-gouge seeds in the indexed lane"
+---
+
 ## CamCraftLabs#129 - cl-check indexed: table-type part-turning 4th axis
 
 ### The catalog case and its kinematics

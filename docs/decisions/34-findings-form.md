@@ -1,3 +1,8 @@
+---
+issue: 34
+summary: "Findings for users: one shared form (what, why, severity, suggestions, rule id), `findings` crate, renderers, nc-lint guidance for all 20 rules"
+---
+
 ## CamCraftLabs#34 - Findings for users: one common form
 
 **Decided.** A new crate `findings` holds one finding form for all tools: `tool`, `rule_id`, `severity`, `what`, `location` (file, line, block, detail for operation/face/edge), `why` (text, measured, limit, source), `suggestions` (fix, trade-off, sure or unsure) and `no_safe_suggestion`. A finding has suggestions or a reason for none, never both and never neither (`Finding::validate`). The crate has a terminal renderer, a Markdown renderer (most serious first) and a JSON `Report` with `schema_version` 1 as the data for the web pages. The severity scale is `unsafe`, `will_fail`, `costly`, `note`.

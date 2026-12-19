@@ -1,3 +1,8 @@
+---
+issue: 24
+summary: "offset-check first slice: Clipper2 (pure Rust port) and i_overlay as references, Hausdorff and loop checks, hard cases and seeded faults as data, slot case from the catalog; `geo` and C++ Clipper2 dropped"
+---
+
 ## CamCraftLabs#24 - offset-check: first slice
 
 **Decided.** A new crate `offset-check` offsets a region (an outer loop and islands) by the tool radius plus the stock to leave, with two references, and compares the result with a candidate path: Hausdorff distance, missing or extra loops, wrong loop direction. The references are `clipper2-rust` (a pure Rust port of Clipper2, Boost licence) and `i_overlay` (MIT or Apache-2.0), both with round joins. Cases are data in `lane/offset-check.toml`: ten generated hard cases (thin slot, slot narrower than the tool, island near the wall, island gap equal to the tool, self-touching loop, very small arcs, offset larger than the feature, an outside contour), one catalog case (`2d/slots` `Slot1`, read from CamCraft's `.camproj`) and three seeded faults (wrong tool radius, missing island loop, reversed loop). A difference gets numbers and an SVG picture in `report.md`; the run exits 1 on an unexplained difference, an error, or a seeded fault that was not caught. A case can carry a `triage` text that turns a difference into a triaged one.

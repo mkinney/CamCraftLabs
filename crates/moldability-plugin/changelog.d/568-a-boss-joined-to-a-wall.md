@@ -1,0 +1,1 @@
+- A boss joined to a wall or rib is found as a boss, not reported as a thick section (MOLD-THICK). When the joint itself is a thick lump, a MOLD-BOSS finding asks for a thin connecting rib instead (CamCraftLabs#568).

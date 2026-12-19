@@ -1,0 +1,28 @@
+{
+  "severity": "will_fail",
+  "title": "Crucible too small for the pour",
+  "why": "The mold must fill in one pour: the crucible must hold casting, sprue, runners and risers.",
+  "numbers": "A No. 20 crucible pours about 60 lb of bronze or 20 lb of aluminium (Ammen); 100 lb (45 kg) of bronze is about the most two people can safely lift to pour (Thomas). The sum of the parts is our arithmetic.",
+  "processes": [
+    "gravity-permanent",
+    "gravity-sand",
+    "gravity-plaster",
+    "zamak-gravity",
+    "pewter-silicone"
+  ],
+  "source": "Ammen, The Complete Book of Sand Casting (Tab Books, 1979), nonferrous melting equipment; Thomas, Bronze Casting: A Manual of Techniques (Crowood Press, 1996), smelting bronze",
+  "source_checked": true,
+  "pages": [
+    "173",
+    "100"
+  ],
+  "limits": {
+    "lift_two_people_lb": 100.0
+  },
+  "suggestions": [
+    {
+      "fix": "Reduce the feed system, or use a larger crucible within what the crew can lift.",
+      "trade_off": "A smaller feed system may leave shrinkage."
+    }
+  ]
+}

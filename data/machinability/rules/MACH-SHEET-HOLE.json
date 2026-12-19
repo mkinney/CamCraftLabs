@@ -1,0 +1,52 @@
+{
+  "severity": "costly",
+  "title": "Sheet-metal hole, tab or corner that punches or bends badly",
+  "why": "A sheet-metal part is punched from a flat blank and then bent. A feature that is too small for the sheet's thickness, or too close to an edge or a bend, breaks tools or distorts.",
+  "source": "Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), metal stampings: pierced hole size, webs between holes and to the edge, holes next to a bend, corner radii of the blank, narrow tabs and webs",
+  "source_checked": false,
+  "pages": [
+    "3.27, 3.29, 3.32, 3.34"
+  ],
+  "suggestions": [
+    {
+      "fix": "Make the hole at least as wide as the sheet is thick.",
+      "trade_off": "A larger hole; check the screw or pin that goes in it.",
+      "when": "sheet_small_hole"
+    },
+    {
+      "fix": "Have the small hole drilled or laser cut instead of punched.",
+      "trade_off": "A second operation, or a laser instead of a punch press.",
+      "when": "sheet_small_hole"
+    },
+    {
+      "fix": "Move the hole away from the edge or the other hole, or make it smaller.",
+      "trade_off": "The hole pattern changes; check the mating part.",
+      "when": "sheet_close_hole"
+    },
+    {
+      "fix": "Move the hole away from the bend, or make it smaller.",
+      "trade_off": "The hole pattern changes; check the mating part.",
+      "when": "sheet_hole_at_bend"
+    },
+    {
+      "fix": "Cut a relief window between the hole and the bend, wider than the hole.",
+      "trade_off": "An opening at the bend: the corner is weaker and no longer closed.",
+      "when": "sheet_hole_at_bend"
+    },
+    {
+      "fix": "Pierce or drill the hole after bending.",
+      "trade_off": "One more operation on the bent part, with its own fixture.",
+      "when": "sheet_hole_at_bend"
+    },
+    {
+      "fix": "Make the tab or web at least 1.5 times as wide as the sheet is thick.",
+      "trade_off": "A wider tab needs a wider slot in the mating part.",
+      "when": "sheet_narrow_tab"
+    },
+    {
+      "fix": "Round the corners of the blank to at least half the sheet thickness, and at least 0.8 mm.",
+      "trade_off": "The outline changes a little. A laser-cut part may keep its sharp corners.",
+      "when": "sheet_sharp_corner"
+    }
+  ]
+}

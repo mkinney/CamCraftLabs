@@ -1,0 +1,31 @@
+{
+  "severity": "will_fail",
+  "title": "Face that the pull cannot release",
+  "why": "A face that neither half can leave along the pull locks the part in the mold, unless it is a strippable undercut or a side action, core or loose piece forms it.",
+  "numbers": "No undercut, or a strippable one within MOLD-STRIP, or a side action, core or loose piece. Side actions add parting lines.",
+  "processes": [
+    "injection",
+    "epoxy-tooling",
+    "gravity-permanent",
+    "gravity-sand",
+    "gravity-plaster",
+    "zamak-gravity",
+    "resin-epoxy"
+  ],
+  "source": "Bryce, Plastic Injection Molding, vol. III Mold Design and Construction Fundamentals (SME, 1998), determining the parting line, slides and extra parting lines",
+  "source_checked": true,
+  "pages": [
+    "58"
+  ],
+  "suggestions": [
+    {
+      "fix": "Open the feature toward the pull (a slot through the wall, or an inclined wall).",
+      "trade_off": "The part shape changes."
+    },
+    {
+      "fix": "Form it with a side action, a lifter or a hand-loaded core.",
+      "trade_off": "A more costly mold and a slower cycle."
+    }
+  ],
+  "part_check": true
+}

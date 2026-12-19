@@ -1,3 +1,8 @@
+---
+issue: 105
+summary: "the standard support test part (LABS-TP1): one definition in mm and inch, one command makes the project and the posted program for any shipped post (unit follows the post's own `programUnits`, a refusal is a result), the committed reference run with the 770MX program, the four measurements with tolerance bands calibrated on the first real run (CamCraftLabs#107), `/report` in the Discord bot and the same four-field form on the evaluation page, both filling the report link; the grade and the link kept equal by a drift test"
+---
+
 ## CamCraftLabs#105 - the standard test part: one definition, one command, per-post units
 
 **Decided.** The part is one definition, `support/testpart/part.toml` (LABS-TP1): every

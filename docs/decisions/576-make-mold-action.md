@@ -1,3 +1,8 @@
+---
+issue: 576
+summary: "the Moldability plugin's **Make mold** runs `mold::make::make` (the CLI's planner) on the exported design of one body with the saved settings and a new `machine` field (no default), shows the fit findings in the panel, refuses the mold when a MOLD-SHOT, -CLAMP, -FLOW or -SIZE finding will fail or is unsafe, else runs the CLI script's commands (no offered draft) in one undo step; seven more solid commands on the install review"
+---
+
 ## CamCraftLabs#576 - Moldability makes the mold from the panel
 
 **Decided.** The plugin gets the entry `make-mold` (a job, the panel's **Make mold** button). It

@@ -1,0 +1,24 @@
+{
+  "severity": "costly",
+  "title": "Bubbles in silicone or resin",
+  "why": "Air mixed in stays as bubbles in the mold or the casting.",
+  "numbers": "Vacuum the silicone at 29 inHg until it rises, breaks and falls (Mold Max; Mold Star 2-3 min); urethane resin cured in a pressure chamber at 60 psi.",
+  "processes": [
+    "resin-silicone",
+    "resin-epoxy",
+    "pewter-silicone"
+  ],
+  "source": "Smooth-On, Mold Max series technical bulletin, vacuum degassing; Smooth-On, Mold Star 15 SLOW, 16 FAST, 30 technical bulletin, vacuum degassing; Smooth-On, Smooth-Cast 300 series technical bulletin, pressure casting",
+  "source_checked": true,
+  "pages": [
+    "PDF p. 2",
+    "PDF p. 2",
+    "PDF p. 2"
+  ],
+  "suggestions": [
+    {
+      "fix": "Degas the silicone and pressure-cure the resin.",
+      "trade_off": "A vacuum pump and a pressure pot."
+    }
+  ]
+}

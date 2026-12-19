@@ -1,3 +1,8 @@
+---
+issue: 26
+summary: "Grbl 1.1 lint rules from verified facts (10, seeded faults); Grbl simulator read-back is a spike, not in the nightly lane because its response stream was unreliable"
+---
+
 ## CamCraftLabs#26 - Grbl-family lint rules and a Grbl simulator read-back spike
 
 **Decided (1): the Grbl simulator is not a usable independent read-back yet.** `grbl-sim` (GPL, Grbl 1.1h) builds and runs headless in a container, but its output was not reliable enough to compare with the goldens. The read-back is not in the nightly workflow. The harness and the comparison code stay in the repository, marked experimental, so that the next attempt starts from them.

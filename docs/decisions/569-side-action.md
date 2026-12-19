@@ -1,3 +1,8 @@
+---
+issue: 569
+summary: "mold check input `side_actions` (CLI `--side-action`, MCP `check_part`, plugin dialog, web engine option): directions across the pull as `--pull` writes them, `;` between several, default none; a direction within about 1 degree of the pull is refused; an undercut the material cannot strip and that one side action frees (every held sample's ray along it leaves the part) is the costly MOLD-SIDE-ACTION instead of MOLD-UNDERCUT, sized as an angle-pin slide (travel = depth + 2 mm, our own clearance; pin 20 deg, heel 2 deg steeper; Menges, Jones, Dangel; Rees and Catoen); no new output field; `mold make` refuses a side action"
+---
+
 ## CamCraftLabs#569 - Side actions: a freed undercut becomes a costed finding
 
 **Decided.** A mold check takes side-action directions as a new input, the same in every consumer:

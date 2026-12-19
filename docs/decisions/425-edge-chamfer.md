@@ -1,3 +1,8 @@
+---
+issue: 425
+summary: "machinability: chamfers leave MACH-EDGE-ROUND for their own rule MACH-EDGE-CHAMFER; a chamfer at a stock chamfer-tool angle (60, 82, 90, 100, 120 degrees included) is no finding but a tool line (`Analysis::tools`, shown in the text, Markdown, page and plugin panel), an odd angle is costly with its own fixes (stock angle, tilt, 3D); the angle mapping of the code is kept (a 30 degree chamfer is stock from either side), so the odd test chamfer of the new `edge_chamfer` part is 20 degrees"
+---
+
 ## CamCraftLabs#425 - machinability: MACH-EDGE-CHAMFER, outside chamfers apart from rounds
 
 **Decided.** The owner asked (CamCraftLabs#425) that a chamfer not be reported as an edge round, but under its own id, and that a chamfer at a stock chamfer-tool angle not be a problem. The points below are the choices the issue left open.

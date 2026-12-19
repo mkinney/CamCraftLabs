@@ -1,3 +1,8 @@
+---
+issue: 33
+summary: "machinability: the stored SolidCraft output of the last two test parts, `small_features` and `thin_tube`, is generated with `make.sh` under SolidCraft 0.58.0 and stored for CI, and both names leave `AWAITING_OUTPUT` (now empty), so every test part has its SolidCraft STEP, reader output and design"
+---
+
 ## CamCraftLabs#33 - machinability: the stored SolidCraft output of the last two test parts
 
 **Decided.** The stored SolidCraft output of the last two test parts, `small_features` and `thin_tube`, is generated and committed: `data/machinability/solidcraft/{small_features,thin_tube}.{step,brep.json}` and the designs `tools/solidcraft-parts/designs/{small_features,thin_tube}.sc`, from the command scripts already in `tools/solidcraft-parts/` with `make.sh`, through SolidCraft headless (`solidcraft-cli` 0.58.0 on the worker host) and the STEP-reader container. Both names leave `AWAITING_OUTPUT` in `crates/machinability/tests/solidcraft.rs`, which is now empty, so `every_test_part_has_its_solidcraft_files` requires the stored output of all ten test parts and `solidcraft_parts_give_the_expected_findings` checks their findings in every CI. The first eight parts' stored output stays as it was, made and checked under SolidCraft 0.57.0.

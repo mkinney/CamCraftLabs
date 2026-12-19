@@ -1,3 +1,8 @@
+---
+issue: 236
+summary: "`mold make --process resin-silicone|pewter-silicone` writes a silicone block with the RESIN-BOX 1/2 in wall round the part scaled by the material's plus the silicone's shrinkage, split at the parting plane, three half-sphere keys joined to the lower half and cut from the upper, a pour spout down to a gate on the parting plane and vents at the high points (spout, gate, vent and key sizes are our own, named); a metal goes into silicone only below the silicone's rating, so Zamak is refused until a silicone rated above its melting range is cited; `--process epoxy-tooling` writes the injection mold of CamCraftLabs#234 scaled by the plastic's plus the epoxy's cure shrinkage, with EPOXY-LIMITS findings for the service temperature against the mold and melt temperatures, the metal frame (not sized: no source) and the shot life (OPEN-EPOXY-LIFE)"
+---
+
 ## CamCraftLabs#236 - mold: silicone and epoxy molds (resin casting, epoxy tooling)
 
 **Decided.**
