@@ -74,6 +74,7 @@
     "dupont-zytel": { "kind": "manual", "cite": "DuPont, Zytel and Minlon Molding Guide (nylon resins)" },
     "bayer-pmd": { "kind": "manual", "cite": "Bayer, Part and Mold Design: Thermoplastics, a design guide" },
     "darcom": { "kind": "book", "cite": "US Army Materiel Development and Readiness Command, DARCOM-P 706-314 (April 1981)" },
+    "dsm-design": { "kind": "manual", "cite": "DSM, Design Guide: Performance and Value with Engineering Plastics" },
     "amcp706-312": { "kind": "book", "cite": "AMCP 706-312, Engineering Design Handbook: Rotational Molding of Plastic Powders (US Army Materiel Command, 1975)" },
     "mnrubber": { "kind": "book", "cite": "Minnesota Rubber and Plastics, Elastomers and Thermoplastics Engineering Design Guide (2011)" }
   },
@@ -974,6 +975,22 @@
       "open": ["OPEN-EPOXY-LIFE"],
       "suggestions": [
         { "fix": "Choose an epoxy whose service temperature is above the mold temperature, frame it in metal, and use generous draft.", "trade_off": "A short tool life that a trial must establish." }
+      ]
+    },
+    "MOLD-HOLE-FLOOR": {
+      "severity": "costly",
+      "limits": { "diameter_ratio": 0.2 },
+      "title": "Blind-hole floor",
+      "why": "A thin floor beneath a blind hole can leave a visible defect on the opposite face. A floor matching the surrounding wall and a rounded inside corner improve the design.",
+      "numbers": "Floor under 0.2 x hole diameter is costly; at or above that minimum but below the nominal wall is a note (our severity choices). Floors below the resin minimum wall are MOLD-WALL instead. Thickness is the smallest sampled distance along the pull to the first material exit.",
+      "processes": ["injection"],
+      "source": "DSM, Design Guide: Performance and Value with Engineering Plastics, blind-hole floors, figure 38",
+      "source_checked": true,
+      "pages": ["18"],
+      "suggestions": [
+        { "fix": "Make the hole shallower to leave a floor near the nominal wall thickness.", "trade_off": "Less hole depth may change its function." },
+        { "fix": "Use a through hole, if its function permits.", "trade_off": "An opening appears on the opposite surface." },
+        { "fix": "Core the opposite face to leave a uniform wall, and round the inside floor corner.", "trade_off": "The other surface changes and may require another core." }
       ]
     },
     "ROTO-CORNER": {
