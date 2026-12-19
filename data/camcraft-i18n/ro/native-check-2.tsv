@@ -1,0 +1,85 @@
+# provenance: CamCraftLabs#662 piece 5, ro; CamCraft keys at 743f1c3ed3; terms from data/glossary: strings that need a native check
+key	proposed	terms	why
+tool '{name}' is used by operation {first}{more} - give the operation another tool first (set_tool); nothing deleted	scula '{name}' este folosită de operația {first}{more} - dă mai întâi operației altă sculă (set_tool); nimic șters	tool=sculă [native-review native review]; operation=operație [book-high RO-DROBOTA-1989 pp. 78-79]; operation=operație [book-high RO-DROBOTA-1989 pp. 78-79]; tool=sculă [native-review native review]	composed; terms settled
+tool '{name}': DXF unreadable: {e}	scula '{name}': DXF ilizibil: {e}	tool=sculă [native-review native review]	composed; terms settled
+tool '{n}': {key} not written: {err}	scula '{n}': {key} nescris: {err}	tool=sculă [native-review native review]	composed; terms settled
+tool '{tool_name}' states no lathe orientation (1-9) - set it in the tool editor	scula '{tool_name}' nu indică orientare de strung (1-9) - setează-o în editorul de scule	tool=sculă [native-review native review]; tool=sculă [native-review native review]	composed; terms settled
+tool {} is not in the library	scula {} nu este în bibliotecă	tool=sculă [native-review native review]	composed; terms settled
+tool {} states no flute count	scula {} nu indică numărul de canale elicoidale	tool=sculă [native-review native review]; flute=canal elicoidal [native-review native review]	composed; terms settled
+tools '{other}' and '{}' both claim T{n}	sculele '{other}' și '{}' revendică ambele T{n}	tool=sculă [native-review native review]	composed; terms settled
+unknown operation kind '{name}' - see list_operation_types	tip de operație necunoscut '{name}' - vezi list_operation_types	operation=operație [book-high RO-DROBOTA-1989 pp. 78-79]	composed; terms settled
+unknown post option '{k}'	opțiune de post necunoscută '{k}'	post=post [keep-english native review]	composed; terms settled
+unknown threading output {other:?}	ieșire de filetare necunoscută {other:?}	threading=filetare [book-high RO-BELCIN-2011 p. 62]	composed; terms settled
+work offset must be a whole number 1 to {top}, or one of the words G54-G59 (offsets 1-6), got {v}	work offset trebuie să fie un număr întreg de la 1 la {top} sau unul dintre cuvintele G54-G59 (offset-uri 1-6), primit {v}	work offset=work offset [keep-english native review]; offset=offset [keep-english native review]	composed; terms settled
+work offset {n}		work offset=work offset [keep-english native review]	composed; terms settled; same as English, no catalogue line
+work offset {} does not exist - offsets run 1 to {}	work offset {} nu există - offset-urile merg de la 1 la {}	work offset=work offset [keep-english native review]; offset=offset [keep-english native review]	composed; terms settled
+{LABEL} was handed another operation's parameters	{LABEL} a primit parametrii altei operații	operation=operație [book-high RO-DROBOTA-1989 pp. 78-79]	composed; terms settled
+{head} - an aligned part is not supported yet on a {name} machine	{head} - o piesă aliniată nu este încă acceptată pe o mașină {name}	part=piesă [book-high RO-BELCIN-2011 p. 5]	composed; terms settled
+{head} - {label} is not supported yet in an aligned setup on a {name} machine; set the setup's part alignment back to As modelled, or machine it in another setup	{head} - {label} nu este încă acceptat într-un setup aliniat pe o mașină {name}; setează alinierea piesei setup-ului înapoi la Ca în model sau prelucrează-l într-un alt setup	setup=setup [keep-english native review]; setup=setup [keep-english native review]; part=piesă [book-high RO-BELCIN-2011 p. 5]; setup=setup [keep-english native review]	composed; terms settled
+{head}: '{to}' holds the part turned X {x}°, Y {y}°, Z {z}° from how '{from}' holds it, and {e}	{head}: '{to}' ține piesa rotită X {x}°, Y {y}°, Z {z}° față de cum o ține '{from}', și {e}	part=piesă [book-high RO-BELCIN-2011 p. 5]	composed; terms settled
+{kind}: a slot width of {width} mm cannot be fitted to its selection	{kind}: o lățime de canal de {width} mm nu se potrivește selecției lui	slot=canal [book-high RO-VOICU-1989 pp. 2-4]	composed; terms settled
+{kind}: the bar the centre-cutting audit reads cannot be built: {e}	{kind}: bara citită de auditul tăierii în centru nu poate fi construită: {e}	bar=bară [native-review native review]	composed; terms settled
+{kind}: the selection resolves to no region, so nothing confines the slot	{kind}: selecția nu dă nicio regiune, deci nimic nu delimitează canalul	slot=canal [book-high RO-VOICU-1989 pp. 2-4]	composed; terms settled
+{label} is an open run - a {} cannot end mid-edge; select a closed chain - Ctrl+click the remaining edges, or Shift+click to take the whole loop	{label} este un parcurs deschis - un {} nu se poate termina la mijlocul muchiei; selectează un chain închis - Ctrl+clic pe muchiile rămase sau Shift+clic pentru a lua toată bucla	chain=chain [keep-english native review]	composed; terms settled
+{label}: needs review before posting ({}) - inspect the operation and mark it reviewed	{label}: necesită revizuire înainte de postare ({}) - inspectează operația și marc-o ca revizuită	operation=operație [book-high RO-DROBOTA-1989 pp. 78-79]	composed; terms settled
+{name} breaks into part '{part}'{what}	{name} intră în piesa '{part}'{what}	part=piesă [book-high RO-BELCIN-2011 p. 5]; part=piesă [book-high RO-BELCIN-2011 p. 5]	composed; terms settled
+{name} lost its operation	{name} și-a pierdut operația	operation=operație [book-high RO-DROBOTA-1989 pp. 78-79]	composed; terms settled
+{name}: a waterjet machine admits only waterjet operations	{name}: o mașină cu jet de apă admite doar operații cu jet de apă	operation=operație [book-high RO-DROBOTA-1989 pp. 78-79]	composed; terms settled
+{name}: a waterjet operation requires a waterjet tool	{name}: o operație cu jet de apă necesită o sculă cu jet de apă	operation=operație [book-high RO-DROBOTA-1989 pp. 78-79]; tool=sculă [native-review native review]	composed; terms settled
+{name}: a {} operation cannot run on its setup's {} machine - mount a machine that runs it, or suppress the operation	{name}: o operație {} nu poate rula pe mașina {} a setup-ului ei - montează o mașină care o rulează sau suprimă operația	operation=operație [book-high RO-DROBOTA-1989 pp. 78-79]; setup=setup [keep-english native review]; operation=operație [book-high RO-DROBOTA-1989 pp. 78-79]	composed; terms settled
+{name}: drill {} carries no sane point cone (tip angle {})	{name}: burghiul {} nu are un con de vârf valid (unghi vârf {})	drill=burghiu [book-high RO-BELCIN-2011 p. 126]	composed; terms settled
+{name}: left-hand tap {} is not supported by posting	{name}: tarodul pe stânga {} nu este acceptat de postare	tap=tarod [book-high RO-BELCIN-2011 p. 59]	composed; terms settled
+{name}: lost its operation	{name}: și-a pierdut operația	operation=operație [book-high RO-DROBOTA-1989 pp. 78-79]	composed; terms settled
+{name}: model '{model}' was imported at reduced fidelity ({said}) and this kind of operation cannot be verified against it; re-import with a larger STEP facet budget, or export the file again with a tighter tolerance	{name}: modelul '{model}' a fost importat cu fidelitate redusă ({said}) și acest tip de operație nu poate fi verificat față de el; reimportă cu un buget de fațete STEP mai mare sau exportă din nou fișierul cu o toleranță mai strânsă	operation=operație [book-high RO-DROBOTA-1989 pp. 78-79]; tolerance=toleranță [book-high RO-BELCIN-2011 p. 5]	composed; terms settled
+{name}: no post resolved for its setup	{name}: niciun post rezolvat pentru setup-ul lui	post=post [keep-english native review]; setup=setup [keep-english native review]	composed; terms settled
+{name}: post engine: {e}	{name}: motor post: {e}	post=post [keep-english native review]	composed; terms settled
+{name}: the blade's width is the tool's - '{}' is not in the library, and the composed part is unmeasurable	{name}: lățimea lamei este cea a sculei - '{}' nu este în bibliotecă, iar piesa compusă nu poate fi măsurată	tool=sculă [native-review native review]; part=piesă [book-high RO-BELCIN-2011 p. 5]	composed; terms settled
+{name}: the parts beside its source cannot be read again ({e}); regenerate it	{name}: piesele de lângă sursa lui nu mai pot fi citite ({e}); regenerează-l	part=piesă [book-high RO-BELCIN-2011 p. 5]	composed; terms settled
+{name}: the workpiece's top does not resolve	{name}: partea de sus a piesei de prelucrat nu se rezolvă	workpiece=piesă de prelucrat [book-high EURLEX-2023-1230-RO p. L 165/64]	composed; terms settled
+{name}: tool {} is not in the library	{name}: scula {} nu este în bibliotecă	tool=sculă [native-review native review]	composed; terms settled
+{name}: tool {} runs {rpm:.0} rpm, above the machine's {hi:.0}	{name}: scula {} merge la {rpm:.0} rpm, peste {hi:.0} ale mașinii	tool=sculă [native-review native review]	composed; terms settled
+{name}: tool {} runs {rpm:.0} rpm, below the machine's {lo:.0}	{name}: scula {} merge la {rpm:.0} rpm, sub {lo:.0} ale mașinii	tool=sculă [native-review native review]	composed; terms settled
+{name}: {label} already ends with {} - the post writes one after-action per gap, and {} after it would need a second; remove one of them	{name}: {label} se termină deja cu {} - post-ul scrie o acțiune-după pe gol, iar {} după el ar cere o a doua; scoate una dintre ele	post=post [keep-english native review]	composed; terms settled
+{op_name} names tool '{tool}'; a {} operation mounts none	{op_name} numește scula '{tool}'; o operație {} nu montează niciuna	tool=sculă [native-review native review]; tool=sculă [native-review native review]; operation=operație [book-high RO-DROBOTA-1989 pp. 78-79]	composed; terms settled
+{rpm:.0} rpm held to the tool's maximum {hi:.0}	{rpm:.0} rpm limitat la maximul sculei {hi:.0}	tool=sculă [native-review native review]	composed; terms settled
+{why} - fix the tool before posting	{why} - repară scula înainte de postare	tool=sculă [native-review native review]	composed; terms settled
+{} is not an edge chain - a {label} operation machines picked edge chains	{} nu este un chain de muchii - o operație {label} prelucrează chain-uri de muchii alese	chain=chain [keep-english native review]; operation=operație [book-high RO-DROBOTA-1989 pp. 78-79]; chain=chain [keep-english native review]	composed; terms settled
+{} sets no axis - re-pick it	{} nu setează nicio axă - alege-o din nou	axis=axă [book-high RO-BELCIN-2011 p. 29]	composed; terms settled
+{}, open chain	{}, chain deschis	chain=chain [keep-english native review]	composed; terms settled
+{}, {} open chains	{}, {} chain-uri deschise	chain=chain [keep-english native review]	composed; terms settled
+{}. {checks}. Re-import with a larger STEP facet budget, or export the file again with a tighter tolerance, to clear this.	{}. {checks}. Reimportă cu un buget de fațete STEP mai mare sau exportă din nou fișierul cu o toleranță mai strânsă, pentru a rezolva asta.	tolerance=toleranță [book-high RO-BELCIN-2011 p. 5]	composed; terms settled
+{}: its tool or geometry source vanished mid-generation	{}: scula sau sursa de geometrie a dispărut în timpul generării	tool=sculă [native-review native review]	composed; terms settled
+{}: post engine: {e}	{}: motor post: {e}	post=post [keep-english native review]	composed; terms settled
+Bottom of Part Z	Baza piesei Z	part=piesă [book-high RO-BELCIN-2011 p. 5]	composed; terms settled
+Bottom of workpiece	Baza piesei de prelucrat	workpiece=piesă de prelucrat [book-high EURLEX-2023-1230-RO p. L 165/64]	composed; terms settled
+Top of Part Z	Vârful piesei Z	part=piesă [book-high RO-BELCIN-2011 p. 5]	composed; terms settled
+Top of workpiece	Vârful piesei de prelucrat	workpiece=piesă de prelucrat [book-high EURLEX-2023-1230-RO p. L 165/64]	composed; terms settled
+Entered tool	Sculă introdusă	tool=sculă [native-review native review]	composed; terms settled
+Export tool list…	Exportă lista sculelor…	tool=sculă [native-review native review]	composed; terms settled
+One file per operation	Un fișier pe operație	operation=operație [book-high RO-DROBOTA-1989 pp. 78-79]	composed; terms settled
+Pick axis	Alege axa	axis=axă [book-high RO-BELCIN-2011 p. 29]	composed; terms settled
+Previous operations	Operații anterioare	operation=operație [book-high RO-DROBOTA-1989 pp. 78-79]	composed; terms settled
+ask on Post…	întreabă la Post…	post=post [keep-english native review]	composed; terms settled
+Active setup	Setup activ	setup=setup [keep-english native review]	composed; terms settled
+Boss centre	Centru boss	boss=boss [keep-english native review]	composed; terms settled
+Dovetail cutter	Freză coadă de rândunică	dovetail=coadă de rândunică [book-high RO-BELCIN-2011 p. 29]	composed; terms settled
+Move part\nShow handles to move the selected part.	Mută piesa\nAfișează mânerele pentru a muta piesa selectată.	part=piesă [book-high RO-BELCIN-2011 p. 5]; part=piesă [book-high RO-BELCIN-2011 p. 5]	composed; terms settled
+Native tools	Scule native	tool=sculă [native-review native review]	composed; terms settled
+Only where the surface twists	Doar unde suprafața se răsucește	surface=suprafață [book-high RO-BELCIN-2011 p. 16]	composed; terms settled
+Part orientation	Orientarea piesei	part=piesă [book-high RO-BELCIN-2011 p. 5]	composed; terms settled
+Rotate part\nShow rings to rotate the selected part.	Rotește piesa\nAfișează inelele pentru a roti piesa selectată.	part=piesă [book-high RO-BELCIN-2011 p. 5]; part=piesă [book-high RO-BELCIN-2011 p. 5]	composed; terms settled
+Rotate: drag a ring on the selected part	Rotește: trage un inel pe piesa selectată	part=piesă [book-high RO-BELCIN-2011 p. 5]	composed; terms settled
+Rough (undersized)	Degroșare (sub dimensiune)	rough=degroșare [book-high RO-VOICU-1989 pp. 8-9]	composed; terms settled
+This setup	Acest setup	setup=setup [keep-english native review]	composed; terms settled
+auto (axis inventory)	auto (inventar de axe)	axis=axă [book-high RO-BELCIN-2011 p. 29]	composed; terms settled
+dovetail cutter	freză coadă de rândunică	dovetail=coadă de rândunică [book-high RO-BELCIN-2011 p. 29]	composed; terms settled
+Tool: {}	Sculă: {}	tool=sculă [native-review native review]	composed; terms settled
+Orbit {} word	Cuvânt orbită {}	orbit=orbită [native-review native review]	composed; terms settled
+Post - {title}		post=post [keep-english native review]	composed; terms settled; same as English, no catalogue line
+Tool: {name}	Sculă: {name}	tool=sculă [native-review native review]	composed; terms settled
+tool {name} is now T{n}	scula {name} este acum T{n}	tool=sculă [native-review native review]	composed; terms settled
+tool {name} updated	scula {name} actualizată	tool=sculă [native-review native review]	composed; terms settled
+operation {name} created	operația {name} creată	operation=operație [book-high RO-DROBOTA-1989 pp. 78-79]	composed; terms settled
+operation {name} retyped	operația {name} retipată	operation=operație [book-high RO-DROBOTA-1989 pp. 78-79]	composed; terms settled
+operation {name} moved	operația {name} mutată	operation=operație [book-high RO-DROBOTA-1989 pp. 78-79]	composed; terms settled
+post: {}		post=post [keep-english native review]	composed; terms settled; same as English, no catalogue line

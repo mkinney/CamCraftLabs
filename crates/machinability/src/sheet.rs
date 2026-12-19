@@ -94,12 +94,12 @@ pub fn detect(brep: &Brep, mesh: &Mesh, acc: &Access) -> Option<Sheet> {
 }
 
 /// Distance of point `p` from the line through `o` along unit `a`.
-fn off_axis(p: V, o: V, a: V) -> f64 {
+pub(crate) fn off_axis(p: V, o: V, a: V) -> f64 {
     let d = sub(p, o);
     len(sub(d, scale(a, dot(d, a))))
 }
 
-fn cylinder(f: &Face) -> Option<(V, V, f64, bool)> {
+pub(crate) fn cylinder(f: &Face) -> Option<(V, V, f64, bool)> {
     match (f.kind.as_str(), f.origin, f.axis, f.radius, f.concave) {
         ("cylinder", Some(o), Some(a), Some(r), Some(c)) if r > 0.0 => Some((o, unit(a), r, c)),
         _ => None,
@@ -107,7 +107,7 @@ fn cylinder(f: &Face) -> Option<(V, V, f64, bool)> {
 }
 
 /// The angle that a cylinder face turns through, from its area and its length along the axis.
-fn sweep(brep: &Brep, f: &Face, a: V, r: f64) -> f64 {
+pub(crate) fn sweep(brep: &Brep, f: &Face, a: V, r: f64) -> f64 {
     let l = brep.extent(f, a);
     if l > 1e-9 { f.area / (r * l) } else { 0.0 }
 }
@@ -197,7 +197,7 @@ pub struct Fold {
 }
 
 /// The faces next to any of `faces` across an edge, not in `faces`.
-fn neighbours(brep: &Brep, faces: &[usize]) -> Vec<usize> {
+pub(crate) fn neighbours(brep: &Brep, faces: &[usize]) -> Vec<usize> {
     let mut ids: Vec<usize> = brep
         .edges
         .iter()
@@ -233,7 +233,7 @@ fn fold_pieces(brep: &Brep, c: &Face) -> Vec<usize> {
 
 /// A plane face and the faces of the same plane joined to it across edges (a kernel may split
 /// one wall into several faces).
-fn wall_pieces(brep: &Brep, w: &Face) -> Vec<usize> {
+pub(crate) fn wall_pieces(brep: &Brep, w: &Face) -> Vec<usize> {
     let (Some(o), n) = (w.origin, unit(w.normal)) else {
         return vec![w.id];
     };

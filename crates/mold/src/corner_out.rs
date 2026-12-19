@@ -140,7 +140,7 @@ fn facing(brep: &Brep, mesh: &Mesh, from: V, d: V, along: V, f: &Frame) -> Optio
 
 /// The direction from the axis of an inside rounding to the middle of its arc (into the part),
 /// from the angles of its mesh points about the axis. None when the arc is no corner.
-fn bisector(brep: &Brep, g: &CylGroup) -> Option<V> {
+pub(crate) fn bisector(brep: &Brep, g: &CylGroup) -> Option<V> {
     let a = unit(g.axis);
     let perp = |v: &V| {
         let r = sub(*v, g.centre);

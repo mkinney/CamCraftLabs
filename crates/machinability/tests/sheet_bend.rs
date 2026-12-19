@@ -281,6 +281,8 @@ fn the_bracket_with_its_r1_5_bends_passes_in_both_sheet_materials() {
         let a = analyze_file(&data("parts/sheet_bracket.brep.json"), &with(m)).expect("analyze");
         assert_eq!(of(&a, "MACH-SHEET-PART").len(), 1, "{m}");
         assert!(of(&a, "MACH-SHEET-BEND").is_empty(), "{m}");
+        // the hole check of CamCraftLabs#641 runs beside the bend check
+        assert_eq!(of(&a, "MACH-SHEET-HOLE").len(), 1, "{m}");
     }
 }
 

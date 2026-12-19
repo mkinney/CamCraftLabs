@@ -9,8 +9,8 @@ use crate::rules::{Hit, Rules, rules};
 use crate::settings::{Settings, label, setups_text};
 use crate::{
     angles, chamfers, coolant, corners, edges, finish, freeform, hold, holes, material, plan,
-    sheet, sheet_bend, small, specs, stock, summary, tapped, threads, tubes, walls, waste,
-    workhold,
+    sheet, sheet_bend, sheet_holes, small, specs, stock, summary, tapped, threads, tubes, walls,
+    waste, workhold,
 };
 use findings::{Report, Severity};
 use serde::Serialize;
@@ -150,6 +150,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         }
         hits.push(h);
         hits.extend(sheet_bend::check(&rules, brep, sh, &mat));
+        hits.extend(sheet_holes::check(&rules, brep, &mesh, sh));
     }
     hits.extend(waste::check(&rules, brep));
     hits.extend(holes::check(&rules, brep, &mesh, s));

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" width="240" height="150" role="img" aria-label="Sketch: the circle that fits where walls meet is larger than the one in the walls, so the metal there freezes last">
+<title>The circle that fits where walls meet is larger than the one in the walls, so the metal there freezes last</title>
+<rect width="240" height="150" fill="#ffffff"/>
+<path d="M12 86 H44 V36 H68 V86 H100 V110 H12 Z" fill="#c8ccd2" stroke="#555555"/>
+<circle cx="56" cy="95" r="15" fill="#ffffff" stroke="#d55e00" stroke-width="2"/>
+<circle cx="56" cy="52" r="12" fill="none" stroke="#2f4f7f" stroke-width="2"/>
+<path d="M134 86 H171 V36 H185 V86 H222 V110 H134 Z" fill="#c8ccd2" stroke="#555555"/>
+<circle cx="178" cy="97" r="13" fill="none" stroke="#2f4f7f" stroke-width="2"/>
+<text x="12" y="24" font-family="sans-serif" font-size="11" fill="#d55e00">freezes last</text>
+<text x="134" y="24" font-family="sans-serif" font-size="11" fill="#2f4f7f">thinner wall: even</text>
+<text x="12" y="134" font-family="sans-serif" font-size="11" fill="#222222">compare the circles</text>
+</svg>
