@@ -77,8 +77,9 @@ fn mid_params(s: &Surface) -> (f64, f64) {
 /// surface's search finds nothing (a B-spline face's first boundary point has no hint).
 pub struct GenericChart<'a> {
     s: &'a Surface,
-    /// Largest distance from a boundary point to its surface (model units): the mesh tolerance,
-    /// so a boundary that the mesh would not tell from the surface is on it.
+    /// Largest distance from a boundary point to its surface (model units): the default
+    /// mesh tolerance, so a boundary that the default mesh would not tell from the surface is on
+    /// it.
     on: f64,
 }
 
