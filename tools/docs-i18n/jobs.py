@@ -1,0 +1,143 @@
+# Provenance: writes the segments that still need a translation as job files and takes checked answers into the memory; our own code (CamCraftLabs#768).
+"""The tool calls no model. A job file holds all that a translator needs; a person, an agent or a batch API answers it.
+
+`<jobs>/<lang>/<NN>.json`          the job: rules, glossary cards, segments with tokens for code, links and labels
+`<jobs>/<lang>/<NN>.answer.json`   the answer: [{"id": ..., "text": ..., "other_sense": [terms]}]
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+
+import checks
+import segment
+from glossary import Glossary
+from memory import Memory, key
+from pages import NOTICE, page_id
+from protect import has_words, hide, restore, token_errors
+
+RULES = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'rules.md')
+
+
+def walk(pages: dict[str, str]):
+    """(page path, heading above, Seg) for each segment of each page; the notice comes first."""
+    yield next(iter(pages)), '', segment.Seg('paragraph', NOTICE)
+    for path, text in pages.items():
+        heading = ''
+        for s in segment.segments(text):
+            if s.kind == 'heading':
+                heading = s.text
+            yield path, heading, s
+
+
+def pending(pages: dict[str, str], memory: Memory, ui: dict[str, str]) -> list[dict]:
+    """The segments with words and no record, each once."""
+    out, seen = [], set()
+    for path, heading, s in walk(pages):
+        h = key(s.text)
+        if h in seen or h in memory.records:
+            continue
+        seen.add(h)
+        hidden, spans = hide(s.text, ui)
+        if has_words(hidden):
+            out.append({'id': h, 'page': path, 'under': heading, 'kind': s.kind, 'text': hidden, 'spans': spans})
+    return out
+
+
+def batches(todo: list[dict], words: int) -> list[list[dict]]:
+    """Groups of about `words` words; a page's segments stay together and in order."""
+    out: list[list[dict]] = []
+    size = 0
+    for s in todo:
+        n = len(s['text'].split())
+        if not out or size + n > words:
+            out.append([])
+            size = 0
+        out[-1].append(s)
+        size += n
+    return out
+
+
+def write(folder: str, lang: str, todo: list[dict], glossary: Glossary, words: int) -> list[str]:
+    target = os.path.join(folder, lang)
+    os.makedirs(target, exist_ok=True)
+    old = [n for n in os.listdir(target) if re.fullmatch(r'\d+(\.answer)?\.json', n)]
+    if old:
+        raise ValueError('%s has job files already; apply or remove them first' % target)
+    with open(RULES, encoding='utf-8') as fh:
+        rules = [line.rstrip('\n') for line in fh if line.strip() and not line.startswith('<!--')]
+    names = []
+    for n, batch in enumerate(batches(todo, words), 1):
+        terms = list(dict.fromkeys(t for s in batch for t in glossary.find(s['text']) if t in glossary.entries))
+        cards = [c for c in map(glossary.card, terms) if 'use' in c or 'hint' in c]
+        job = {'language': lang, 'rules': rules, 'glossary': cards, 'segments': [
+            {'id': s['id'], 'page': s['page'], 'under': s['under'], 'kind': s['kind'], 'text': s['text'],
+             'spans': {'⟦%d⟧' % (i + 1): v for i, v in enumerate(s['spans'])},
+             'terms': glossary.enforced(s['text'])} for s in batch]}
+        name = os.path.join(target, '%02d.json' % n)
+        with open(name, 'w', encoding='utf-8', newline='\n') as fh:
+            json.dump(job, fh, ensure_ascii=False, indent=1)
+            fh.write('\n')
+        names.append(name)
+    return names
+
+
+def judge(todo: dict[str, dict], answer: dict, source: str, glossary: Glossary) -> tuple[str, list[str], list[str]]:
+    """(text with its spans back, errors that refuse it, glossary violations) for one answer."""
+    s, text = todo[answer['id']], answer['text']
+    errors = token_errors(text, len(s['spans']))
+    if errors:
+        return '', errors, []
+    other = answer.get('other_sense', [])
+    unknown = [t for t in other if t not in glossary.enforced(s['text'])]
+    if unknown:
+        errors.append('other_sense names terms that the segment does not have: ' + ', '.join(unknown))
+    full = restore(text, s['spans'])
+    errors += checks.text_errors(source, full, s['kind'])
+    return full, errors, glossary.violations(s['text'], text, other)
+
+
+def read_answer(path: str) -> list[dict]:
+    with open(path, encoding='utf-8') as fh:
+        rows = json.load(fh)
+    if not isinstance(rows, list) or not all(
+            isinstance(r, dict) and isinstance(r.get('id'), str) and isinstance(r.get('text'), str)
+            and isinstance(r.get('other_sense', []), list) for r in rows):
+        raise ValueError('%s: the answer is not a list of {"id", "text", "other_sense"}' % path)
+    return rows
+
+
+def take(folder: str, lang: str, pages: dict[str, str], ui: dict[str, str], memory: Memory, glossary: Glossary,
+         model: str, date: str, store: bool) -> tuple[int, list[str], list[str]]:
+    """Reads every answer of a language: (accepted, refusals, glossary violations); `store` puts them in the memory."""
+    todo = {s['id']: s for s in pending(pages, memory, ui)}
+    sources = {key(s.text): s.text for _, _, s in walk(pages)}
+    target = os.path.join(folder, lang)
+    good, refused, wrong, seen = 0, [], [], set()
+    for name in sorted(os.listdir(target)):
+        if not re.fullmatch(r'\d+\.answer\.json', name):
+            continue
+        for row in read_answer(os.path.join(target, name)):
+            label = '%s %s' % (name.split('.')[0], row['id'])
+            if row['id'] not in todo or row['id'] in seen:
+                refused.append('%s: no open segment has this id, or it is answered twice' % label)
+                continue
+            seen.add(row['id'])
+            full, errors, violations = judge(todo, row, sources[row['id']], glossary)
+            if errors:
+                refused += ['%s: %s' % (label, e) for e in errors]
+                continue
+            wrong += ['%s: "%s" needs one of %s' % (label, t, glossary.entries[t].words) for t in violations]
+            good += 1
+            if store:
+                memory.put(page_id(todo[row['id']]['page']), sources[row['id']], full, model, date,
+                           row.get('other_sense', []))
+    missing = [h for h in todo if h not in seen]
+    if missing:
+        refused.append('%d segments have no answer yet: %s%s' % (len(missing), ' '.join(missing[:5]),
+                                                                ' ...' if len(missing) > 5 else ''))
+    if store:
+        memory.save([key(s.text) for _, _, s in walk(pages)])
+    return good, refused, wrong

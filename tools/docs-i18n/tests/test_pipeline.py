@@ -1,0 +1,168 @@
+# Provenance: tests of the glossary check, the memory and the whole run plan -> answer -> apply -> build -> check, on a small git repository; our own text (CamCraftLabs#768).
+import contextlib
+import io
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+import docs_i18n  # noqa: E402
+from glossary import Glossary, uses, words_of  # noqa: E402
+from memory import Memory, key  # noqa: E402
+
+TERMS = ('rank\tterm\trisk\tdomain\tmeaning\tprojects\tcamcraft_strings\tsolidcraft_strings\ttotal_strings\tscore\texample\n'
+         '1\tstock\thigh\tcam\tthe raw block\tc\t1\t0\t1\t1\tx\n'
+         '2\tface\thigh\tcad\ta surface\tc\t1\t0\t1\t1\tx\n'
+         '3\tpost\thigh\tcam\tthe post-processor\tc\t1\t0\t1\t1\tx\n')
+ROWS = ('rank\tterm\tmeaning\tlanguage\tnative_term\tsource\tconfidence\tnote\n'
+        '1\tstock\tthe raw block\tde\tRohteil; Rohling\tBOOK p. 1\thigh\t\n'
+        '2\tface\ta surface\tde\tFläche\tBOOK p. 2\tmedium\t\n'
+        '3\tpost\tthe post-processor\tde\tPostprozessor\tBOOK p. 3\tlow\t\n')
+PAGE = '# Place the stock\n\nOpen **File** and leave 0.4 mm of stock, see [the part](#place-the-stock).\n\n```\nG0 Z5.\n```\n'
+GERMAN = {'Place the stock': 'Rohteil platzieren',
+          'Open ⟦1⟧ and leave 0.4 mm of stock, see [the part]⟦2⟧.':
+              '⟦1⟧ öffnen und 0.4 mm Rohteil stehen lassen, siehe [den Abschnitt]⟦2⟧.'}
+
+
+class GlossaryCheck(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        for name, text in (('terms.tsv', TERMS), ('de.tsv', ROWS)):
+            with open(os.path.join(self.tmp.name, name), 'w', encoding='utf-8') as fh:
+                fh.write(text)
+        self.g = Glossary(self.tmp.name, 'de')
+
+    def test_violation_and_inflection(self):
+        self.assertEqual(self.g.violations('two stocks', 'zwei Lager', []), ['stock'])
+        self.assertEqual(self.g.violations('two stocks', 'zwei Rohlinge', []), [])
+        self.assertEqual(self.g.violations('the faces', 'die Flächen', []), [])
+        self.assertEqual(self.g.violations('face it', 'planen', ['face']), [])
+
+    def test_low_rows_are_hints(self):
+        self.assertEqual(self.g.enforced('the post'), [])
+        self.assertEqual(self.g.card('post')['hint'], ['Postprozessor'])
+
+    def test_words(self):
+        self.assertEqual(words_of('a b (x); c / d'), ['a b', 'c', 'd'])
+        self.assertTrue(uses('毛坯顶面', '毛坯', 'zh-CN'))
+        self.assertFalse(uses('坯', '毛坯', 'zh-CN'))
+
+
+class Pipeline(GlossaryCheck):
+    def setUp(self):
+        super().setUp()
+        self.repo = os.path.join(self.tmp.name, 'repo')
+        self.put('docs/a.md', PAGE)
+        self.put('assets/i18n/zh-CN.toml', '"File" = "文件"\n')
+        self.git('init', '-q')
+        self.commit()
+
+    def put(self, name, text):
+        path = os.path.join(self.repo, name)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, 'w', encoding='utf-8') as fh:
+            fh.write(text)
+
+    def git(self, *args):
+        subprocess.run(['git', '-C', self.repo, '-c', 'user.name=t', '-c', 'user.email=t@example.org', *args],
+                       check=True, capture_output=True)
+
+    def commit(self):
+        self.git('add', '-A')
+        self.git('commit', '-q', '-m', 'x')
+
+    def run_tool(self, cmd, *extra):
+        folder = self.tmp.name
+        args = [cmd, '--repo', self.repo, '--ref', 'HEAD', '--path', 'docs', '--lang', 'de',
+                '--memory', os.path.join(folder, 'memory')]
+        args += ['--glossary', folder] if cmd in ('plan', 'apply', 'check') else []
+        args += ['--jobs', os.path.join(folder, 'jobs')] if cmd in ('plan', 'apply') else []
+        args += ['--out', os.path.join(folder, 'out')] if cmd in ('build', 'check') else []
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            code = docs_i18n.main(args + list(extra))
+        return code, out.getvalue()
+
+    def answer(self, words):
+        folder = os.path.join(self.tmp.name, 'jobs', 'de')
+        with open(os.path.join(folder, '01.json'), encoding='utf-8') as fh:
+            job = json.load(fh)
+        rows = [{'id': s['id'], 'text': words.get(s['text'], 'Hinweis')} for s in job['segments']]
+        with open(os.path.join(folder, '01.answer.json'), 'w', encoding='utf-8') as fh:
+            json.dump(rows, fh)
+        return job
+
+    def translate(self, words=GERMAN):
+        self.assertEqual(self.run_tool('plan')[0], 0)
+        job = self.answer(words)
+        return job, self.run_tool('apply', '--model', 'test')
+
+    def test_whole_run_and_one_changed_segment(self):
+        job, (code, out) = self.translate()
+        self.assertEqual(code, 0, out)
+        self.assertEqual([c['term'] for c in job['glossary']], ['stock'])
+        self.assertEqual(self.run_tool('build')[0], 0)
+        code, out = self.run_tool('check', '--strict-glossary')
+        self.assertEqual(code, 0, out)
+        with open(os.path.join(self.tmp.name, 'out', 'de', 'a.md'), encoding='utf-8') as fh:
+            page = fh.read()
+        self.assertIn('<a id="place-the-stock"></a>\n\n# Rohteil platzieren\n\n', page)
+        self.assertIn('> Hinweis\n', page)  # the notice, as long as no one has reviewed the page
+        self.assertIn('**File** öffnen und 0.4 mm Rohteil', page)
+        self.assertIn('```\nG0 Z5.\n```\n', page)
+        # English changes: only the changed segment is open again, and the check sees the old page
+        self.put('docs/a.md', PAGE.replace('0.4 mm', '0.5 mm'))
+        self.commit()
+        self.assertIn('de: 1 segments to translate', self.run_tool('status')[1])
+        self.assertEqual(self.run_tool('check')[0], 1)
+
+    def test_suffix_layout_keeps_the_english_heading_ids(self):
+        self.translate()
+        self.assertEqual(self.run_tool('build', '--layout', 'suffix')[0], 0)
+        with open(os.path.join(self.tmp.name, 'out', 'a.de.md'), encoding='utf-8') as fh:
+            self.assertIn('# Rohteil platzieren {#place-the-stock}\n', fh.read())
+        code, out = self.run_tool('check', '--layout', 'suffix')
+        self.assertEqual(code, 0, out)
+
+    def test_refused_answer_is_not_stored(self):
+        bad = dict(GERMAN)
+        bad['Open ⟦1⟧ and leave 0.4 mm of stock, see [the part]⟦2⟧.'] = '⟦1⟧ öffnen, 0,4 mm Rohteil, [den Teil]⟦2⟧.'
+        _, (code, out) = self.translate(bad)
+        self.assertEqual(code, 1)
+        self.assertIn('numbers: lost 0.4 mm; new 0,4 mm', out)
+        self.assertIn('de: 1 segments to translate', self.run_tool('status')[1])
+
+    def test_glossary_violation_is_reported(self):
+        bad = dict(GERMAN, **{'Place the stock': 'Lager platzieren'})
+        _, (code, out) = self.translate(bad)
+        self.assertEqual(code, 0)
+        self.assertIn('1 glossary violations', out)
+        self.run_tool('build')
+        self.assertEqual(self.run_tool('check')[0], 0)
+        self.assertEqual(self.run_tool('check', '--strict-glossary')[0], 1)
+
+    def test_reviewed_segment_is_kept(self):
+        folder = os.path.join(self.tmp.name, 'memory')
+        m = Memory(folder, 'de')
+        m.put('a', 'Text', 'Wort', 'test', '2026-12-19', [])
+        m.records[key('Text')]['reviewed'] = 'yes'
+        m.save([])
+        with self.assertRaises(ValueError):
+            Memory(folder, 'de').put('a', 'Text', 'neu', 'test', '2026-12-19', [])
+
+    def test_memory_with_a_changed_source_is_refused(self):
+        folder = os.path.join(self.tmp.name, 'memory')
+        m = Memory(folder, 'de')
+        m.put('a', 'Text', 'Wort', 'test', '2026-12-19', [])
+        m.records[key('Text')]['source'] = 'Other'
+        m.save([])
+        with self.assertRaises(ValueError):
+            Memory(folder, 'de')
+
+
+if __name__ == '__main__':
+    unittest.main()

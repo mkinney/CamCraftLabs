@@ -1,0 +1,116 @@
+# Provenance: writes the translated pages from the memory and checks them against the English pages; our own code (CamCraftLabs#768).
+"""Layouts: `folder` gives `<out>/<lang>/<path>.md`, `suffix` gives `<out>/<path>.<lang>.md`.
+
+Heading ids: a link to `#english-heading` must still find its heading. In the `suffix` layout (Zola) each heading gets
+`{#id}`; in the `folder` layout (GitHub) a linked heading gets `<a id>` on the line above it.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+
+import checks
+import segment
+from glossary import Glossary
+from memory import Memory
+from pages import NOTICE
+from protect import has_words, hide
+
+
+def target_path(path: str, lang: str, layout: str) -> str:
+    return os.path.join(lang, path) if layout == 'folder' else '%s.%s.md' % (path.removesuffix('.md'), lang)
+
+
+def linked_ids(pages: dict[str, str]) -> set[str]:
+    return {m for text in pages.values() for m in re.findall(r'\]\([^)\s]*#([^)\s]+)\)', text)}
+
+
+def translate_page(text: str, memory: Memory, ui: dict[str, str], layout: str, linked: set[str]) -> tuple[str, dict]:
+    """(translated page, counts). A segment with no record stays English and is counted as missing."""
+    count = {'segments': 0, 'missing': 0, 'reviewed': 0}
+
+    def one(s: segment.Seg) -> str:
+        hidden, _ = hide(s.text, ui)
+        if not has_words(hidden):
+            # only code, numbers and app labels: the labels still change with the language
+            return re.sub(r'\*\*([^*]+)\*\*', lambda m: '**%s**' % ui.get(m.group(1), m.group(1)), s.text)
+        count['segments'] += 1
+        r = memory.get(s.text)
+        if r is None:
+            count['missing'] += 1
+            return s.text
+        count['reviewed'] += r['reviewed'] == 'yes'
+        return r['text']
+
+    out: list[str] = []
+    for p in segment.parse(text):
+        if not isinstance(p, segment.Seg):
+            out.append(p)
+            continue
+        done = one(p)
+        if p.kind == 'heading':
+            anchor = checks.slug(p.text)
+            if layout == 'suffix':
+                done += ' {#%s}' % anchor
+            elif anchor in linked:
+                out.insert(len(out) - 1, '<a id="%s"></a>\n\n' % anchor)
+        out.append(done)
+    page = ''.join(out)
+    if count['reviewed'] < count['segments']:
+        page = _with_notice(page, memory)
+    return page, count
+
+
+def _with_notice(page: str, memory: Memory) -> str:
+    """The notice as a quote: after the front matter, else after the first heading."""
+    r = memory.get(NOTICE)
+    quote = '> ' + (r['text'] if r else NOTICE) + '\n\n'
+    front = re.match(r'\+\+\+\n.*?\n\+\+\+\n\n?', page, re.DOTALL)
+    first = front or re.match(r'#[^\n]*\n\n?', page)
+    at = first.end() if first else 0
+    return page[:at] + quote + page[at:]
+
+
+def without_additions(page: str, memory: Memory) -> str:
+    """The page as it was before the notice and the heading ids were added."""
+    r = memory.get(NOTICE)
+    page = page.replace('> ' + (r['text'] if r else NOTICE) + '\n\n', '', 1)
+    return re.sub(r'(?m)^(#{1,6} .*) \{#[^}\n]*\}$', r'\1', re.sub(r'<a id="[^"]*"></a>\n\n', '', page))
+
+
+def glossary_report(pages: dict[str, str], memory: Memory, ui: dict[str, str], glossary: Glossary) -> dict:
+    """Uses of enforced terms: ok, declared as another sense, and the violations with their segment."""
+    out: dict = {'uses': 0, 'ok': 0, 'other_sense': 0, 'violations': []}
+    seen = set()
+    for path, text in pages.items():
+        for s in segment.segments(text):
+            r = memory.get(s.text)
+            if r is None or r['hash'] in seen:
+                continue
+            seen.add(r['hash'])
+            hidden, _ = hide(s.text, ui)
+            terms = glossary.enforced(hidden)
+            bad = glossary.violations(hidden, checks.drop_spans(r['text']), r['other_sense'])
+            declared = [t for t in terms if t in r['other_sense']]
+            out['uses'] += len(terms)
+            out['other_sense'] += len(declared)
+            out['ok'] += len(terms) - len(declared) - len(bad)
+            out['violations'] += [{'page': path, 'hash': r['hash'], 'term': t} for t in bad]
+    return out
+
+
+def check_pages(pages: dict[str, str], folder: str, lang: str, layout: str, memory: Memory) -> list[str]:
+    """Reads the built files again and compares each with its English page."""
+    errors = []
+    for path, text in pages.items():
+        name = target_path(path, lang, layout)
+        try:
+            with open(os.path.join(folder, name), encoding='utf-8') as fh:
+                built = fh.read()
+        except FileNotFoundError:
+            errors.append('%s: the page is not there' % name)
+            continue
+        found = checks.page_errors(text, without_additions(built, memory)) + checks.anchor_errors(built)
+        errors += ['%s: %s' % (name, e) for e in found]
+    return errors
