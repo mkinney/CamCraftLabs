@@ -1,0 +1,21 @@
+{
+  "note": "CamCraftLabs#742 reference design 'plate-8-120': plate.json drawn 120 long with D8 holes. The parametrised plate with its hole parameter set to 8 mm and its sketch length parameter to 120 mm must measure the same.",
+  "commands": [
+    { "command": "sketch.create", "params": { "plane": "XY", "name": "PlateSketch" } },
+    { "command": "sketch.line", "params": { "points": [[0, 0], [120, 0], [120, 60], [0, 60]], "closed": true } },
+    { "command": "sketch.dimension", "params": { "entities": ["l1"], "type": "horizontal", "value": 120 } },
+    { "command": "sketch.dimension", "params": { "entities": ["l2"], "type": "vertical", "value": 60 } },
+    { "command": "sketch.finish", "params": {} },
+    { "command": "solid.extrude", "params": { "distance": 10, "name": "Plate" } },
+    { "command": "solid.hole", "params": { "position": [10, 10, 10], "diameter": 8, "depth": 8 } },
+    { "command": "solid.hole", "params": { "position": [10, 50, 10], "diameter": 8, "depth": 8 } },
+    { "command": "solid.hole", "params": { "position": [80, 10, 10], "diameter": 8, "depth": 8 } },
+    { "command": "solid.hole", "params": { "position": [80, 50, 10], "diameter": 8, "depth": 8 } },
+    { "command": "solid.fillet", "params": { "edges": [[0, 0, 5]], "radius": 3 } },
+    { "command": "solid.fillet", "params": { "edges": [[0, 60, 5]], "radius": 3 } },
+    { "command": "sketch.create", "params": { "plane": "XY", "offset": "10", "name": "PocketSketch" } },
+    { "command": "sketch.line", "params": { "points": [[30, 20], [60, 20], [60, 40], [30, 40]], "closed": true } },
+    { "command": "sketch.finish", "params": {} },
+    { "command": "solid.extrude", "params": { "distance": 4, "direction": "negative", "operation": "cut", "name": "Pocket" } }
+  ]
+}

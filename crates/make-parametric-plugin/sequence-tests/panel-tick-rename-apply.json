@@ -1,0 +1,16 @@
+{
+  "description": "CamCraftLabs#742: the panel, as a person clicks it. Scan; click the pocket's row (used once, so not ticked) to tick it; rename it `pocket` (as the double-click's form does); press Apply: the ticked groups and `pocket` become parameters, and setting `pocket` to 4 mm keeps the part as it was.",
+  "design": "plate.sc",
+  "steps": [
+    {"entry": "scan"},
+    {"entry": "tick", "params": {"panel": "make-parametric", "event": "select", "path": "/groups",
+       "row": {"$group": {"step": 1, "name": "pocket_depth"}}, "value": null},
+     "expect": {"ticked": true}},
+    {"entry": "rename", "params": {"group": {"$group": {"step": 1, "name": "pocket_depth"}}, "name": "pocket"},
+     "expect": {"name": "pocket"}},
+    {"entry": "apply", "params": {"panel": "make-parametric", "event": "press", "path": "apply", "row": null, "value": null},
+     "expect": {"applied": true}},
+    {"command": "parameters.change", "params": {"name": "pocket", "expression": "4 mm"}},
+    {"command": "inspect.measure", "same_as": "plate.sc"}
+  ]
+}
