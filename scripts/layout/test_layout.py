@@ -129,7 +129,19 @@ class Changelog(Folder):
 
     def test_a_changelog_written_by_hand_for_a_new_plugin_is_a_problem(self):
         self.write("crates/new/CHANGELOG.md", "# Changelog\n\n## 0.1.0\n\n- New plugin.\n")
-        self.assertEqual(changelog.fragments(self.root / "crates/new")[1], ["CHANGELOG.md: no [Unreleased] heading"])
+        self.assertEqual(changelog.fragments(self.root / "crates/new")[1], [
+            "CHANGELOG.md: no [Unreleased] heading", "CHANGELOG.md: write the heading of 0.1.0 as ## [0.1.0]"])
+
+    def test_a_version_is_released_once_in_either_spelling(self):
+        for heading in ("## [0.1.0] - Unreleased", "## 0.1.0"):
+            with self.subTest(heading=heading):
+                original = self.LOG.replace("## [0.1.0] - 2026-01-01", heading)
+                log = self.write("p/CHANGELOG.md", original)
+                fragment = self.write("p/changelog.d/7-a.md", "- Seven.\n")
+                with self.assertRaisesRegex(ValueError, "0.1.0"):
+                    changelog.release(self.root / "p", "0.1.0", "2026-02-02")
+                self.assertEqual(log.read_text(), original)
+                self.assertTrue(fragment.is_file())
 
     def test_a_folder_with_no_changelog_is_refused(self):
         typo = str(self.root / "crates/typo-plugin")

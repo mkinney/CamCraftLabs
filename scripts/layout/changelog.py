@@ -29,6 +29,12 @@ NAME = re.compile(r"^\d+-[a-z0-9][a-z0-9.-]*\.md$")
 VERSION = re.compile(r"^\d+\.\d+\.\d+$")
 DATE = re.compile(r"^\d{4}-\d\d-\d\d$")
 UNRELEASED = "## [Unreleased]\n"
+SECTION = re.compile(r"^## (\[?)(\d+\.\d+\.\d+)(\]?)", re.M)
+
+
+def versions(log: str) -> set[str]:
+    """The versions with a section, written `## [X.Y.Z]` or `## X.Y.Z`."""
+    return {m.group(2) for m in SECTION.finditer(log)}
 
 
 def plugins(root: Path = ROOT) -> list[Path]:
@@ -58,6 +64,9 @@ def fragments(plugin: Path) -> tuple[list[Path], list[str]]:
         problems.append("CHANGELOG.md: no [Unreleased] heading")
     elif after.split("\n## ")[0].strip():
         problems.append("CHANGELOG.md: an entry under [Unreleased]; write it as a file in changelog.d/")
+    for m in SECTION.finditer(log):
+        if not (m.group(1) and m.group(3)):
+            problems.append(f"CHANGELOG.md: write the heading of {m.group(2)} as ## [{m.group(2)}]")
     return found, problems
 
 
@@ -75,7 +84,7 @@ def release(plugin: Path, version: str, date: str) -> int:
         raise ValueError("; ".join(problems))
     if not found:
         raise ValueError("no fragment: a release says what changed")
-    if f"\n## [{version}]" in text:
+    if version in versions(text):
         raise ValueError(f"CHANGELOG.md already has a section for {version}")
     entries = notes(found)
     before, mark, after = text.partition(UNRELEASED)
