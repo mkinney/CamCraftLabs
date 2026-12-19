@@ -1,0 +1,172 @@
+# provenance: agent translation of the product terms (CamCraftLabs#756, step 2) into es by claude-opus-5-5; no book, termbase or catalog was read and no native speaker has checked it. Any sourced row for the same term comes first.
+rank	term	meaning	language	native_term	source	confidence	note
+399	mold	hollow tool whose closed halves give a molded or cast part its shape	es	molde	agent claude-opus-5-5 2026-12-19	agent	
+400	injection molding	forming a part by forcing molten plastic into a closed mold	es	moldeo por inyección	agent claude-opus-5-5 2026-12-19	agent	
+401	compression molding	forming a part by pressing a charge of material in a heated mold as it closes	es	moldeo por compresión	agent claude-opus-5-5 2026-12-19	agent	
+402	transfer molding	forming a part by pushing material from a pot through channels into an already closed mold	es	moldeo por transferencia	agent claude-opus-5-5 2026-12-19	agent	
+403	rotational molding	making a hollow part by turning a heated mold that holds plastic powder or liquid	es	rotomoldeo	agent claude-opus-5-5 2026-12-19	agent	also: moldeo rotacional
+404	silicone mold	flexible mold cast in silicone rubber around a master	es	molde de silicona	agent claude-opus-5-5 2026-12-19	agent	
+405	two-plate mold	mold that opens at one parting plane, with runner and part released together	es	molde de dos placas	agent claude-opus-5-5 2026-12-19	agent	
+406	three-plate mold	mold with an extra moving plate, so the runner and the part release at two separate openings	es	molde de tres placas	agent claude-opus-5-5 2026-12-19	agent	
+407	fixed half	side of the mold that stays still on the press, on the material inlet side	es	mitad fija del molde	agent claude-opus-5-5 2026-12-19	agent	also: lado fijo
+408	moving half	side of the mold that travels with the press and usually carries the ejectors	es	mitad móvil del molde	agent claude-opus-5-5 2026-12-19	agent	also: lado móvil
+409	parting line	line on the part where the mold halves meet and leave a mark	es	línea de partición	agent claude-opus-5-5 2026-12-19	agent	
+410	parting plane	flat surface along which the mold halves separate	es	plano de partición	agent claude-opus-5-5 2026-12-19	agent	
+411	pull direction	direction in which a mold half or slide moves away from the part	es	dirección de desmoldeo	agent claude-opus-5-5 2026-12-19	agent	
+412	shut-off	place where the two mold halves touch each other to seal off a hole or opening in the part	es	superficie de cierre	agent claude-opus-5-5 2026-12-19	agent-doubt	the contact face that seals; not the act of closing
+413	core pin	slender pin in the mold that forms a hole in the part	es	pin de núcleo	agent claude-opus-5-5 2026-12-19	agent-doubt	also: macho postizo (Spain)
+414	side action	mold piece that moves sideways before opening, to free an undercut	es	acción lateral	agent claude-opus-5-5 2026-12-19	agent-doubt	the mechanism; the block is a corredera
+415	slider	block that slides across the pull direction to form and then release an undercut	es	corredera	agent claude-opus-5-5 2026-12-19	agent	
+416	lifter	angled piece that moves with the ejectors to release an inside undercut	es	levantador	agent claude-opus-5-5 2026-12-19	agent-doubt	also: expulsor inclinado
+417	ejector	mechanism that pushes the finished part out of the mold	es	expulsor	agent claude-opus-5-5 2026-12-19	agent	
+418	ejector pin	pin that pushes the part or runner out of the opened mold	es	pasador expulsor	agent claude-opus-5-5 2026-12-19	agent	also: perno expulsor
+419	gate	narrow opening where the material passes from the runner into the cavity	es	punto de inyección	agent claude-opus-5-5 2026-12-19	agent	also: entrada, compuerta (America)
+420	edge gate	gate in the side of the part at the parting plane	es	entrada lateral	agent claude-opus-5-5 2026-12-19	agent	
+421	fan gate	wide, thin gate that spreads out from the runner into the part	es	entrada en abanico	agent claude-opus-5-5 2026-12-19	agent	
+422	tunnel gate	gate drilled below the parting plane that shears off as the mold opens (also submarine gate)	es	entrada submarina	agent claude-opus-5-5 2026-12-19	agent	also: entrada de túnel
+423	tab gate	gate that feeds a small extra lug on the part, which is cut off afterwards	es	entrada de lengüeta	agent claude-opus-5-5 2026-12-19	agent-doubt	
+424	pin gate	very small round gate that enters a face of the part straight from a drop, typical of three-plate molds	es	entrada capilar	agent claude-opus-5-5 2026-12-19	agent	also: entrada puntiforme
+425	runner	channel that carries material from the sprue to the gates	es	canal de alimentación	agent claude-opus-5-5 2026-12-19	agent	also: canal de distribución, colada
+426	sprue plate	plate of a three-plate mold on the nozzle side, with the nozzle seat and the sprue	es	placa de bebedero	agent claude-opus-5-5 2026-12-19	agent-doubt	
+427	sprue	main channel from the nozzle or pouring point to the runners	es	bebedero	agent claude-opus-5-5 2026-12-19	agent	not mazarota, which is the riser
+428	cold-slug well	short pocket at the end of a flow channel that catches the chilled first material	es	pozo de gota fría	agent claude-opus-5-5 2026-12-19	agent-doubt	
+429	nozzle seat	shaped recess in the mold that the press nozzle seals against	es	asiento de la boquilla	agent claude-opus-5-5 2026-12-19	agent-doubt	
+430	vent	very shallow gap that lets trapped air leave the cavity	es	respiradero	agent claude-opus-5-5 2026-12-19	agent	also: salida de gases
+431	flash	thin unwanted skin of material that leaks out between mold faces	es	rebaba	agent claude-opus-5-5 2026-12-19	agent	the same Spanish word as burr from cutting
+432	ejection	pushing the finished part out of the mold	es	expulsión	agent claude-opus-5-5 2026-12-19	agent	
+433	sink mark	shallow dent on a surface, caused by a thick section shrinking as it cools	es	rechupe	agent claude-opus-5-5 2026-12-19	agent	a surface dent; in a casting the word also covers the inner cavity
+434	weld line	visible and often weaker seam where two flow fronts meet	es	línea de soldadura	agent claude-opus-5-5 2026-12-19	agent	also: línea de unión
+435	short shot	part that is incomplete because the material did not fill the whole cavity	es	pieza incompleta	agent claude-opus-5-5 2026-12-19	agent	the fault: llenado incompleto
+436	void	empty bubble trapped inside a wall or casting	es	vacío	agent claude-opus-5-5 2026-12-19	agent	in a casting: rechupe interno or sopladura by cause
+437	warpage	distortion of a part out of its intended shape as it cools or cures	es	alabeo	agent claude-opus-5-5 2026-12-19	agent	also: deformación
+438	shrinkage	reduction in size as material cools or cures, which the mold must allow for	es	contracción	agent claude-opus-5-5 2026-12-19	agent	
+439	wall thickness	distance through a wall of the part	es	espesor de pared	agent claude-opus-5-5 2026-12-19	agent	
+440	nominal wall	the wall thickness a molded part is designed around	es	espesor nominal de pared	agent claude-opus-5-5 2026-12-19	agent	
+441	flow leader	locally thicker channel in a wall that helps material reach far areas	es	guía de flujo	agent claude-opus-5-5 2026-12-19	agent-doubt	
+442	flow path	route the material travels from the gate to a place in the cavity	es	recorrido de flujo	agent claude-opus-5-5 2026-12-19	agent	
+443	snap fit	joint where a flexible hook deflects and then catches to hold two parts	es	unión a presión	agent claude-opus-5-5 2026-12-19	agent	also: encaje a presión, clip
+444	snap arm	flexible cantilever that carries the hook of a snap fit	es	brazo de encaje	agent claude-opus-5-5 2026-12-19	agent-doubt	
+445	hook	raised catch at the free end of a snap arm	es	gancho	agent claude-opus-5-5 2026-12-19	agent	
+446	living hinge	thin flexible web of the same plastic that joins two sections and bends repeatedly	es	bisagra integral	agent claude-opus-5-5 2026-12-19	agent	also: bisagra viva
+447	hinge land	length of the thin web of a living hinge, measured across the fold line	es	longitud de la bisagra entre paneles	agent claude-opus-5-5 2026-12-19	agent-doubt	describes the size; no settled shop word known
+448	vent land	short shallow length of a vent, between the cavity and its deeper relief	es	labio del respiradero	agent claude-opus-5-5 2026-12-19	agent-doubt	
+449	texture	fine pattern on a mold face that transfers to the part surface	es	textura	agent claude-opus-5-5 2026-12-19	agent	texturizado is the process
+450	master	original model around which a flexible mold is made	es	modelo maestro	agent claude-opus-5-5 2026-12-19	agent	
+451	demold	take the cured or cooled part out of the mold	es	desmoldar	agent claude-opus-5-5 2026-12-19	agent	
+452	draw	depth a part or mold core is pulled along the pull direction; also the taper that allows it	es	profundidad de desmoldeo	agent claude-opus-5-5 2026-12-19	agent-doubt	the depth; the taper is ángulo de salida or desmoldeo
+453	cure	set into a solid by chemical reaction	es	curar	agent claude-opus-5-5 2026-12-19	agent	
+454	resin	liquid or raw polymer that is cured or molded into a part	es	resina	agent claude-opus-5-5 2026-12-19	agent	
+455	elastomer	rubber-like material that returns to shape after stretching	es	elastómero	agent claude-opus-5-5 2026-12-19	agent	
+456	glass-filled	plastic reinforced with short glass fibres	es	reforzado con fibra de vidrio	agent claude-opus-5-5 2026-12-19	agent	
+457	melt temperature	temperature of the molten plastic as it enters the mold	es	temperatura de la masa fundida	agent claude-opus-5-5 2026-12-19	agent	
+458	mold temperature	temperature the mold surface is held at	es	temperatura del molde	agent claude-opus-5-5 2026-12-19	agent	
+459	service temperature	temperature the finished part must withstand in use	es	temperatura de servicio	agent claude-opus-5-5 2026-12-19	agent	
+460	Shore hardness	hardness scale for rubber and soft plastics, read by an indenter	es	dureza Shore	agent claude-opus-5-5 2026-12-19	agent	
+461	clamp force	force that holds the mold shut against the filling pressure	es	fuerza de cierre	agent claude-opus-5-5 2026-12-19	agent	
+462	gravity casting	pouring liquid metal into a mold so that it fills under its own weight	es	colada por gravedad	agent claude-opus-5-5 2026-12-19	agent	also: fundición por gravedad
+463	gating system	the sprue, runners and ingates that lead metal into a casting mold	es	sistema de colada	agent claude-opus-5-5 2026-12-19	agent	also: sistema de alimentación
+464	ingate	opening where metal passes from the runner into the casting	es	ataque de colada	agent claude-opus-5-5 2026-12-19	agent	also: entrada
+465	pouring basin	cup at the top of the sprue that receives the poured metal	es	cubeta de colada	agent claude-opus-5-5 2026-12-19	agent	also: pozo de colada
+466	pour spout	funnel-like opening where liquid is poured into a mold	es	embudo de colada	agent claude-opus-5-5 2026-12-19	agent-doubt	
+467	crucible	vessel in which metal is melted and from which it is poured	es	crisol	agent claude-opus-5-5 2026-12-19	agent	
+468	choke	narrowest section of the gating system, which limits the pour rate	es	sección de control	agent claude-opus-5-5 2026-12-19	agent-doubt	the narrowest section of the gating system
+469	pour rate	amount of liquid entering the mold per second	es	caudal de colada	agent claude-opus-5-5 2026-12-19	agent	
+470	riser	reservoir of extra metal that feeds a thick section while it freezes (also feeder)	es	mazarota	agent claude-opus-5-5 2026-12-19	agent	
+471	feeder	reservoir or channel that supplies metal to a shrinking section of a casting	es	mazarota	agent claude-opus-5-5 2026-12-19	agent	also: alimentador; the same word as riser
+472	hot spot	thick place that freezes last and tends to form shrinkage defects	es	punto caliente	agent claude-opus-5-5 2026-12-19	agent	
+473	junction	place where walls or ribs meet	es	unión	agent claude-opus-5-5 2026-12-19	agent	of walls: encuentro de paredes
+474	chill	metal insert that draws heat to make a spot freeze sooner; also over-hard metal from fast cooling	es	enfriador	agent claude-opus-5-5 2026-12-19	agent	the insert only; the over-hard metal is temple or fundición blanca
+475	porosity	many small holes left inside a casting by gas or shrinkage	es	porosidad	agent claude-opus-5-5 2026-12-19	agent	
+476	tap drill	drill that makes the hole a tap then threads	es	broca para roscar	agent claude-opus-5-5 2026-12-19	agent	the drill before the tap: broca previa al roscado
+477	thread engagement	length or share of the thread that actually holds between screw and hole	es	longitud de rosca engranada	agent claude-opus-5-5 2026-12-19	agent	
+478	thread depth	length of full thread measured into the hole	es	profundidad de rosca	agent claude-opus-5-5 2026-12-19	agent	in a hole; not the height of the thread profile
+479	full thread	thread cut to its complete form, not the partial lead at the end	es	rosca completa	agent claude-opus-5-5 2026-12-19	agent	
+480	taper tap	hand tap with a long lead chamfer, used to start a thread	es	macho de entrada	agent claude-opus-5-5 2026-12-19	agent	also: macho cónico; the first tap of a hand set
+481	plug tap	tap with a medium lead chamfer for general use	es	macho intermedio	agent claude-opus-5-5 2026-12-19	agent	also: macho semicónico
+482	bottoming tap	tap with a very short lead chamfer that threads close to the bottom of a blind hole	es	macho de acabado	agent claude-opus-5-5 2026-12-19	agent	also: macho cilíndrico; cuts close to the bottom
+483	pipe thread	thread form for sealing pipe joints, often tapered	es	rosca para tubos	agent claude-opus-5-5 2026-12-19	agent	also: rosca gas
+484	clearance hole	hole slightly larger than the screw so it passes through freely	es	agujero de paso	agent claude-opus-5-5 2026-12-19	agent	for a screw; not a through hole (agujero pasante)
+485	through hole	hole that goes completely through the material	es	agujero pasante	agent claude-opus-5-5 2026-12-19	agent	
+486	blind hole	hole that ends inside the material	es	agujero ciego	agent claude-opus-5-5 2026-12-19	agent	
+487	spot face	shallow flat machined around a hole so a screw head or washer seats squarely	es	refrentado de asiento	agent claude-opus-5-5 2026-12-19	agent	around a hole; shallower than a counterbore
+488	web	thin strip of material left between two holes, pockets or a hole and an edge	es	tabique	agent claude-opus-5-5 2026-12-19	agent-doubt	the strip between two holes; alma is the web of a beam
+489	edge distance	distance from a hole centre to the nearest edge of the part	es	distancia al borde	agent claude-opus-5-5 2026-12-19	agent	
+490	cap screw	screw with a formed head, often with a hex socket	es	tornillo de cabeza cilíndrica	agent claude-opus-5-5 2026-12-19	agent	with a hex socket: tornillo Allen
+491	deep pocket	pocket that is deep compared with its width or the tool diameter	es	cajera profunda	agent claude-opus-5-5 2026-12-19	agent	
+492	deep hole	hole that is long compared with its diameter	es	agujero profundo	agent claude-opus-5-5 2026-12-19	agent	
+493	thin wall	wall so thin that it bends or vibrates when cut or does not fill when molded	es	pared delgada	agent claude-opus-5-5 2026-12-19	agent	
+494	inside corner	concave corner, which a round cutter cannot leave sharp	es	esquina interior	agent claude-opus-5-5 2026-12-19	agent	
+495	outside corner	convex corner of a part	es	esquina exterior	agent claude-opus-5-5 2026-12-19	agent	
+496	floor edge	edge where a pocket floor meets its wall	es	arista de fondo	agent claude-opus-5-5 2026-12-19	agent	
+497	overcut	material removed beyond the model surface (also over-cut)	es	sobrecorte	agent claude-opus-5-5 2026-12-19	agent	a cut into the model
+498	material left	material still standing above the model surface after cutting	es	material restante	agent claude-opus-5-5 2026-12-19	agent	
+499	flip	turn the part over to machine the other side in another setup	es	volteo	agent claude-opus-5-5 2026-12-19	agent	
+500	re-clamp	release the part and clamp it again in a new position	es	volver a amarrar	agent claude-opus-5-5 2026-12-19	agent	also: reamarrar
+501	ball end mill	end mill whose tip is a half sphere	es	fresa de punta esférica	agent claude-opus-5-5 2026-12-19	agent	also: fresa de bola
+502	lollipop cutter	cutter with a ball tip on a thinner neck, used to reach under overhangs	es	fresa tipo lollipop	agent claude-opus-5-5 2026-12-19	agent	also: fresa de bola con cuello rebajado
+503	T-slot cutter	disc-shaped cutter on a narrow neck that widens the bottom of a slot	es	fresa para ranuras en T	agent claude-opus-5-5 2026-12-19	agent	
+504	T-slot	slot with a wider cross-section at the bottom, shaped like an inverted T	es	ranura en T	agent claude-opus-5-5 2026-12-19	agent	
+505	thread form	cross-section shape of a thread	es	perfil de rosca	agent claude-opus-5-5 2026-12-19	agent	
+506	tool table	list of tools and their sizes that a program or control uses	es	tabla de herramientas	agent claude-opus-5-5 2026-12-19	agent	
+507	sine plate	hinged plate set to an accurate angle with gauge blocks	es	mesa de senos	agent claude-opus-5-5 2026-12-19	agent	also: placa de senos
+508	sine vise	vise on a sine plate, for clamping at an accurate angle	es	mordaza de senos	agent claude-opus-5-5 2026-12-19	agent	also: prensa de senos (America)
+509	angle plate	right-angled block that holds work square to the table	es	escuadra de sujeción	agent claude-opus-5-5 2026-12-19	agent	
+510	tilting table	table that can be set or driven to an angle	es	mesa inclinable	agent claude-opus-5-5 2026-12-19	agent	also: mesa basculante
+511	rotary table	table that turns the work about an axis, by hand or under control	es	mesa giratoria	agent claude-opus-5-5 2026-12-19	agent	also: plato divisor for an indexing unit
+512	flood coolant	generous stream of cutting fluid over the cut	es	refrigeración por inundación	agent claude-opus-5-5 2026-12-19	agent	
+513	mist coolant	fine spray of cutting fluid carried by air	es	refrigeración por niebla	agent claude-opus-5-5 2026-12-19	agent	
+514	air blast	jet of compressed air that clears chips and cools	es	soplado de aire	agent claude-opus-5-5 2026-12-19	agent	
+515	chip room	space for chips to collect or escape as the tool cuts	es	espacio para la viruta	agent claude-opus-5-5 2026-12-19	agent	
+516	quench	cool hot steel quickly to harden it	es	templar	agent claude-opus-5-5 2026-12-19	agent	
+517	hardening	heat treatment that makes a metal harder	es	temple	agent claude-opus-5-5 2026-12-19	agent	the heat treatment; the general word is endurecimiento
+518	machining intent	what the user states about material, machine, directions and finish before a part is rated	es	intención de mecanizado	agent claude-opus-5-5 2026-12-19	agent-doubt	product word: what the user states before the rating
+519	finding	one problem or note that a check reports about a part or program	es	hallazgo	agent claude-opus-5-5 2026-12-19	agent	product word
+520	verdict	overall judgement a check gives for a part	es	veredicto	agent claude-opus-5-5 2026-12-19	agent	product word
+521	bend relief	small notch at the end of a bend that stops the material tearing	es	alivio de plegado	agent claude-opus-5-5 2026-12-19	agent	also: alivio de doblez
+522	punch	tool that shears or forms sheet by pressing into a die; also to make a hole that way	es	punzón	agent claude-opus-5-5 2026-12-19	agent	the tool; to punch a hole is punzonar
+523	press brake	machine that bends sheet between a punch and a die	es	plegadora	agent claude-opus-5-5 2026-12-19	agent	also: prensa dobladora (America)
+524	bend allowance	length of sheet that a bend takes up, counted when the flat pattern is laid out	es	desarrollo del pliegue	agent claude-opus-5-5 2026-12-19	agent	also: tolerancia de doblado, which reads as a tolerance
+525	parameter	named value that features and dimensions refer to	es	parámetro	agent claude-opus-5-5 2026-12-19	agent	
+526	expression	formula that gives a value from numbers and parameters	es	expresión	agent claude-opus-5-5 2026-12-19	agent	
+527	formula	calculation typed into a value field	es	fórmula	agent claude-opus-5-5 2026-12-19	agent	
+528	parameter table	list of a design's parameters with their values	es	tabla de parámetros	agent claude-opus-5-5 2026-12-19	agent	
+529	relation	rule that links one value to others	es	relación	agent claude-opus-5-5 2026-12-19	agent	
+530	driven dimension	reference dimension that only reports a size and cannot set it	es	cota conducida	agent claude-opus-5-5 2026-12-19	agent	also: cota de referencia
+531	sketch dimension	size or angle that controls sketch geometry	es	cota de boceto	agent claude-opus-5-5 2026-12-19	agent	also: cota de croquis
+532	feed move	move made at the programmed cutting speed of travel	es	movimiento de avance	agent claude-opus-5-5 2026-12-19	agent	
+533	canned cycle	built-in control routine that runs a whole drilling or tapping sequence from one command	es	ciclo fijo	agent claude-opus-5-5 2026-12-19	agent	
+534	subprogram	separate block of program that the main program calls	es	subprograma	agent claude-opus-5-5 2026-12-19	agent	
+535	macro	control program that uses variables, arithmetic and conditions	es	macro	agent claude-opus-5-5 2026-12-19	agent	
+536	control dialect	the particular variant of G-code that one maker's control accepts	es	dialecto del control	agent claude-opus-5-5 2026-12-19	agent	
+537	word	one letter and its number in an NC program	es	palabra	agent claude-opus-5-5 2026-12-19	agent	
+538	decimal point	the separator in a number, which some controls require to read a length in full units	es	punto decimal	agent claude-opus-5-5 2026-12-19	agent	the NC character is a point, so not coma
+539	machine position	position measured from the machine's own zero	es	posición de máquina	agent claude-opus-5-5 2026-12-19	agent	
+540	incremental	positions given as a distance from the previous position	es	incremental	agent claude-opus-5-5 2026-12-19	agent	
+541	coordinate rotation	control function that turns the programmed coordinates about a point	es	rotación de coordenadas	agent claude-opus-5-5 2026-12-19	agent	
+542	polar coordinates	positions given as a radius and an angle	es	coordenadas polares	agent claude-opus-5-5 2026-12-19	agent	
+543	air cut	trial run with the tool clear of the material	es	corte en vacío	agent claude-opus-5-5 2026-12-19	agent	also: ciclo en vacío
+544	deviation	difference between the simulated part and the model	es	desviación	agent claude-opus-5-5 2026-12-19	agent	
+545	stock block	rectangular piece of raw material that a simulation starts from	es	bloque en bruto	agent claude-opus-5-5 2026-12-19	agent	
+546	colour map	part view coloured by how far each place differs from the model	es	mapa de colores	agent claude-opus-5-5 2026-12-19	agent	
+547	laser cutting	cutting sheet with a focused laser beam	es	corte por láser	agent claude-opus-5-5 2026-12-19	agent	
+548	plasma cutting	cutting conductive metal with a jet of ionised gas	es	corte por plasma	agent claude-opus-5-5 2026-12-19	agent	
+549	waterjet cutting	cutting with a very fast jet of water, usually carrying abrasive	es	corte por chorro de agua	agent claude-opus-5-5 2026-12-19	agent	
+550	abrasive	hard grit added to a waterjet so that it can cut hard material	es	abrasivo	agent claude-opus-5-5 2026-12-19	agent	
+551	pierce height	height of the torch above the sheet while it starts the hole	es	altura de perforación	agent claude-opus-5-5 2026-12-19	agent	
+552	pierce delay	wait after starting the arc or jet until it has gone through	es	retardo de perforación	agent claude-opus-5-5 2026-12-19	agent	
+553	cut height	height of the cutting head above the sheet while cutting	es	altura de corte	agent claude-opus-5-5 2026-12-19	agent	
+554	torch height control	system that keeps the plasma torch at the set height by sensing the arc	es	control de altura de la antorcha	agent claude-opus-5-5 2026-12-19	agent	
+555	assist gas	gas that blows molten material out of a laser cut and protects it	es	gas de asistencia	agent claude-opus-5-5 2026-12-19	agent	
+556	overburn	extra travel past the start of a cut hole so that the slug falls free	es	sobrerrecorrido de cierre	agent claude-opus-5-5 2026-12-19	agent-doubt	describes the travel past the start point
+557	jet lag	trailing of the lower part of a waterjet behind the upper part	es	retraso del chorro	agent claude-opus-5-5 2026-12-19	agent	
+558	taper compensation	tilting or adjusting the head to counter the slant of the cut edge	es	compensación de conicidad	agent claude-opus-5-5 2026-12-19	agent	
+559	micro-joint	tiny uncut link that keeps a cut part in the sheet	es	microunión	agent claude-opus-5-5 2026-12-19	agent	
+560	skeleton	leftover sheet after the parts are cut out	es	esqueleto	agent claude-opus-5-5 2026-12-19	agent	also: recorte sobrante
+561	slug	piece that drops out when a closed contour is cut	es	pieza recortada	agent claude-opus-5-5 2026-12-19	agent-doubt	scrap that drops out; from a punch: pepita
+562	marking	shallow scoring or engraving pass that does not cut through	es	marcado	agent claude-opus-5-5 2026-12-19	agent	
+563	cut order	sequence in which the contours of a sheet are cut	es	orden de corte	agent claude-opus-5-5 2026-12-19	agent	
+564	wire offset	sideways shift of the path by the wire radius plus spark gap	es	compensación del hilo	agent claude-opus-5-5 2026-12-19	agent	also: desplazamiento del hilo
+565	wire guide	fitting that holds and positions the EDM wire above or below the work	es	guía del hilo	agent claude-opus-5-5 2026-12-19	agent	also: guía del alambre (America)
+566	threading point	place where the wire is threaded to start a cut	es	punto de enhebrado	agent claude-opus-5-5 2026-12-19	agent	
+567	ruled surface	surface made of straight lines joining two curves	es	superficie reglada	agent claude-opus-5-5 2026-12-19	agent	
+568	floating plate	middle plate of a three-plate mold: the fixed side of the cavity, which parts from the sprue plate to free the runner	es	placa flotante	agent claude-opus-5-5 2026-12-19	agent-doubt	
