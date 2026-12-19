@@ -1,11 +1,84 @@
 //! Helpers of `mold make` (CamCraftLabs#234): the part's triangles for the shot and clamp sums,
 //! a point-in-part test, where the gate and the vent meet the part, and the dowel clearance
-//! check. Provenance: our own code.
+//! check, and which settings go together. Provenance: our own code.
 
-use crate::make::Cut;
+use crate::data::Row;
+use crate::fit::known;
+use crate::make::{Cut, MakeSettings};
+use crate::make_gate::GateKind;
+use crate::make_runner_shape::Runner;
 use crate::mesh::Tri;
 use machinability::brep::Brep;
-use machinability::geom::V;
+use machinability::geom::{V, len, sub};
+
+/// The settings that `mold make` plans an injection mold for: no slide, the pull along +Z, and a
+/// gate type, cavity count and runner section that go together.
+pub fn choices_fit(s: &MakeSettings, run: &Runner) -> Result<(), String> {
+    let pull = s.check.pull;
+    if !s.check.side_actions.is_empty() {
+        return Err("mold make draws no slide: a mold for a part with a side action (MOLD-SIDE-ACTION) is not planned".into());
+    }
+    if len(sub(machinability::geom::unit(pull), [0.0, 0.0, 1.0])) > 1e-9 {
+        return Err(
+            "mold make: the mold opens along +Z only; turn the part so that it does".into(),
+        );
+    }
+    crate::make_cavities::valid(s.cavities, &s.process)?;
+    crate::make_cavities::gate_choice_fits(s)?;
+    // The balanced layout of CamCraftLabs#579 is built for the edge gate, the three-plate layout
+    // of CamCraftLabs#608 for the pin gate.
+    if s.cavities != 1 && ![GateKind::Edge, GateKind::Pin].contains(&s.gate) {
+        return Err(format!(
+            "mold make: --cavities {} takes the edge or the pin gate; --gate {} is for one cavity",
+            s.cavities,
+            s.gate.name()
+        ));
+    }
+    // The multi-cavity layout (CamCraftLabs#579) cuts a full-round runner in both halves only.
+    if s.cavities != 1 && *run != Runner::default() {
+        return Err(format!(
+            "mold make: --runner trapezoid|half-round is for one cavity (--cavities 1); --cavities {} has a full-round runner",
+            s.cavities
+        ));
+    }
+    // A runner in one half (CamCraftLabs#580) meets the edge gate only: the fan, tab and tunnel
+    // cuts of CamCraftLabs#577 lie in the moving half.
+    if *run != Runner::default() && s.gate != GateKind::Edge {
+        return Err(format!(
+            "mold make: --runner trapezoid|half-round takes the edge gate only; --gate {} has a full-round runner",
+            s.gate.name()
+        ));
+    }
+    Ok(())
+}
+
+/// The plastic's own shrinkage (the middle of its range; None without a source) and the one the
+/// cavity is scaled by, per cent: the user's, or the plastic's and the epoxy's `cure` shrinkage
+/// (MOLD-SHRINK, Bryce vol. II p. 27).
+pub fn shrinkage(
+    s: &MakeSettings,
+    material: &Row,
+    id: &str,
+    cure: f64,
+) -> Result<(Option<f64>, f64), String> {
+    let plastic = known(material, "shrink")
+        .filter(|v| v.unit.as_deref() == Some("%"))
+        .map(|v| {
+            let lo = v.min.or(v.max).unwrap_or(0.0);
+            let hi = v.max.or(v.min).unwrap_or(0.0);
+            (lo + hi) / 2.0
+        });
+    match s.shrink_pct {
+        Some(x) if x.is_finite() && (0.0..10.0).contains(&x) => Ok((plastic, x)),
+        Some(x) => Err(format!(
+            "mold make: shrinkage {x} % is not between 0 and 10"
+        )),
+        None => {
+            let x = plastic.ok_or(format!("mold make: no shrinkage for {id}"))?;
+            Ok((plastic, x + cure))
+        }
+    }
+}
 
 /// The part's triangles, in mm, for `fit::check`.
 pub fn tris(brep: &Brep) -> Vec<Tri> {

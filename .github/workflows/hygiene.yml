@@ -24,3 +24,5 @@ jobs:
         env:
           HY_E2E: "1"
         run: python3 -I -m unittest discover -s hygiene/tests -v
+      - name: Job result reporter tests
+        run: python3 -I -m unittest discover -s scripts/jobs -v
