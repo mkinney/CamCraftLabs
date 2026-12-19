@@ -10,6 +10,7 @@ on:
     paths:
       - ".github/workflows/make-parametric-plugin.yml"
       - "Cargo.*"
+      - "build-support/**"
       - "crates/make-parametric-plugin/**"
       - "crates/machinability/**"
       - "crates/machinability-plugin/ci/**"
@@ -21,6 +22,7 @@ on:
     paths:
       - ".github/workflows/make-parametric-plugin.yml"
       - "Cargo.*"
+      - "build-support/**"
       - "crates/make-parametric-plugin/**"
       - "crates/machinability/**"
       - "crates/machinability-plugin/ci/**"
