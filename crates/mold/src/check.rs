@@ -147,6 +147,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         nominal,
         bosses: &found,
         material: &mat_id,
+        hinges: &hinges,
     };
     hints::validate(&part, &s)?;
     hole_edge::validate(brep, &s)?;

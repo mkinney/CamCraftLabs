@@ -118,7 +118,7 @@ After the findings, an injection check gives hints (CamCraftLabs#571): advice on
 
 | Rule | Hint | How |
 |---|---|---|
-| `MOLD-GATE` | A suggested gate | Of the surface points within 90 % of the thickest section (measured on the voxels below: twice the largest distance to the outside met along the point's inward normal), the one nearest the middle of the part's volume; show faces (`--cosmetic`) and textured faces are left out. A gate you set with `--gate` is reported with its section, costly when it is thinner than the thickest |
+| `MOLD-GATE` | A suggested gate | Of the surface points within 90 % of the thickest section (measured on the voxels below: twice the largest distance to the outside met along the point's inward normal), the one nearest the middle of the part's volume; show faces (`--cosmetic`), textured faces and the points that MOLD-HINGE would call too near a marked living hinge (`--hinge`; 0.1 mm more, as the place is printed to 0.1 mm) are left out. A gate you set with `--gate` is reported with its section, costly when it is thinner than the thickest |
 | `MOLD-WELD` | A weld line | Where the fronts of the fill estimate meet: behind a hole, round a boss's core hole, or between two gates (a meeting with neither is not reported: on the open box parts such meetings came from the voxel steps at the box's corners). Each with its flow length from the gate, its share of the longest path and the angle at which the fronts meet. Costly; a note (a meld line) above 135 deg; will fail on a `--load` face (hinge, snap, loaded wall); costly on a show face |
 | `MOLD-VENT` | The last place to fill | The place the fronts reach last, where the air is trapped |
 

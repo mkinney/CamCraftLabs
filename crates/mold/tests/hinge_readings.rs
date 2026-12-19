@@ -1,6 +1,6 @@
 //! The readings of a marked living hinge (MOLD-HINGE, CamCraftLabs#626): the land on a turned
-//! part, the readings of a hinge that passes, and two marks of one web. The parts are the strips
-//! of tests/hinges.rs.
+//! part, the readings of a hinge that passes, two marks of one web, and the suggested gate, which
+//! keeps away from a marked hinge. The parts are the strips of tests/hinges.rs.
 
 mod common;
 
@@ -108,4 +108,41 @@ fn the_two_sides_of_one_web_are_one_hinge() {
     let c = mold::check("hinge_short", &b, &s).expect("check");
     assert_eq!(c.hinges.len(), 1);
     assert_eq!(count(&c, "MOLD-HINGE"), 1);
+}
+
+/// The place of the suggested gate.
+fn suggested(c: &Check) -> [f64; 3] {
+    let i = c
+        .hints
+        .iter()
+        .position(|h| h.rule_id == "MOLD-GATE" && h.what.contains("suggested gate"));
+    c.hint_marks[i.expect("a suggested gate")].at
+}
+
+#[test]
+fn the_suggested_gate_keeps_away_from_a_marked_hinge() {
+    // The review of #669: the check suggested a gate on the web, and that gate failed the hinge.
+    for name in ["hinge_ok", "hinge_short"] {
+        let b = part(name);
+        // either side of the web as the mark, and the marked side as a show face too
+        for (mark, show) in [(floor(&b), false), (bottom(&b), false), (floor(&b), true)] {
+            let mut s = marked(vec![vec![mark]]);
+            if show {
+                s.cosmetic_faces = vec![mark];
+            }
+            let free = mold::check(name, &b, &s).expect("check");
+            let at = suggested(&free);
+            // set as found, and as the hint prints it (to 0.1 mm)
+            for gate in [at, at.map(|x| (x * 10.0).round() / 10.0)] {
+                s.gates = vec![gate];
+                let c = mold::check(name, &b, &s).expect("check");
+                let hinge = |c: &Check| {
+                    let of = c.report.findings.iter();
+                    let of = of.filter(|f| f.rule_id == "MOLD-HINGE");
+                    of.map(|f| f.what.clone()).collect::<Vec<_>>()
+                };
+                assert_eq!(hinge(&c), hinge(&free), "{name} F{mark} {gate:?}");
+            }
+        }
+    }
 }
