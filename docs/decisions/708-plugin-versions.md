@@ -23,7 +23,7 @@ release's notes, so it lists only what is new in that version.
 
 **Before the release.** 0.3.0 and 0.2.0 were published on 2026-12-19 from `2b4a8027`, so the notes of 0.4.0
 and 0.3.0 need only their own section. Plugin changes that merged after the version change (#627, #643,
-#648, #588 and the arm root of #615) are in Moldability 0.3.0: no release has that number yet, so their
+#648 and the arm root of #615) are in Moldability 0.3.0: no release has that number yet, so their
 entries move from `changelog.d/` into its section.
 
 **Not done here.** The pictures still show Machinability 0.2.2 and Moldability 0.1.0, and the READMEs
