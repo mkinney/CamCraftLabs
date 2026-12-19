@@ -1,6 +1,6 @@
 # provenance: shop-term glossary (CamCraftLabs#593), book pass for he: native terms read in technical dictionaries, native shop books, machine manuals and the EU Machinery Regulation (ids in book-sources.tsv) for the shop sense; one native term and a page per row, no book text copied.
 rank	term	meaning	language	native_term	source	confidence	note
-3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	he	דפינה	HE-MARKOVITZ-2 p. 200	high	sense: clamping; first pass 2026-12-19
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	he	דפינה	HE-MARKOVITZ-2 p. 200	low	sense: clamping; first pass 2026-12-19
 4	stock	the raw block, bar or plate that the part is cut from	he	חומר גלם	HE-MARKOVITZ-2 p. 232	high	first pass 2026-12-19
 13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	he	אפיצות	HE-MARKOVITZ-2 p. 154	medium	first pass 2026-12-19
 15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	he	שרטוט	HE-MARKOVITZ-2 p. 196	medium	first pass 2026-12-19
