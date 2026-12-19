@@ -123,7 +123,7 @@ def main(argv=None):
         rows = [r for lang in langs for r in language_rows(args.glossary, lang)
                 if r['term'].lower() == args.term.lower()]
         if not rows:
-            print('no row for "%s"; the terms are in terms.tsv and terms-more.tsv' % args.term, file=sys.stderr)
+            print('no row for "%s"; the terms are in terms.tsv and terms-more.tsv; terms-products.tsv has no native terms yet' % args.term, file=sys.stderr)
             return 1
         sys.stdout.reconfigure(encoding='utf-8')
         print(show(rows[0]['term'], rows))
