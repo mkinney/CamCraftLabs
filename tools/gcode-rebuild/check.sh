@@ -1,0 +1,42 @@
+#!/bin/sh
+# Makes the rebuilt models of gcode-sim (CamCraftLabs#668, level 2) in SolidCraft and checks them.
+# For each case: gcode-sim writes the command script, solidcraft-cli runs it to a design (.sc) and a
+# STEP file, the volume is compared with the simulated one, and gcode-sim runs the program again
+# with the STEP file as its model. Our own script.
+#
+# Usage: check.sh OUT
+# Needs: target/release/gcode-sim built with `--features step` (GCODE_SIM=<path> overrides it) and
+# SolidCraft 0.58 (solidcraft-cli on PATH; SOLIDCRAFT=<command> overrides it;
+# tools/mold-make/install-solidcraft.sh installs it on Linux).
+set -eu
+out=${1:?usage: check.sh OUT}
+mkdir -p "$out"
+out=$(cd "$out" && pwd)
+cd "$(dirname "$0")/../.."
+SC=${SOLIDCRAFT:-solidcraft-cli}
+SIM=${GCODE_SIM:-target/release/gcode-sim}
+
+# The STEP reader meshes round walls to 0.1 mm or 0.3 rad, so the comparison with the model has a
+# wider tolerance than the rebuild, which is checked to 0.05 mm before it goes to SolidCraft.
+MODEL_TOL=0.15
+
+# check PROGRAM CONTROL STOCK [gcode-sim options]
+check() {
+  program=$1
+  control=$2
+  stock=$3
+  shift 3
+  name=$(basename "$program" .nc)
+  "$SIM" "$program" --control "$control" --stock "$stock" "$@" --rebuild --format brief --out "$out"
+  "$SC" run "$out/$name.solidcraft.json" --param-check strict --quiet \
+    --out "$out/$name.step" --save "$out/$name.sc" --json-out "$out/$name.measure.json"
+  python3 tools/gcode-rebuild/volume.py "$out/$name.report.json" "$out/$name.measure.json"
+  mkdir -p "$out/compare"
+  "$SIM" "$program" --control "$control" --stock "$stock" "$@" --format brief \
+    --model "$out/$name.step" --tol "$MODEL_TOL" --out "$out/compare"
+}
+
+check tools/gcode-rebuild/plate.nc linuxcnc -30,-20,-10,30,20,0 \
+  --tools tools/gcode-rebuild/plate.tools
+check support/testpart/reference/linuxcnc/linuxcnc.nc linuxcnc 0,0,-9.525,50.8,38.1,0
+check support/testpart/reference/haas/haas.nc haas 0,0,-9.525,50.8,38.1,0
