@@ -119,6 +119,19 @@
         { "fix": "Make the tube from drawn tube stock and cut it to length.", "trade_off": "A different material form; the tube must be joined to the part." }
       ]
     },
+    "MACH-HOLE-EDGE": {
+      "severity": "costly",
+      "title": "Hole too near a side face or another hole",
+      "why": "The web between a hole and a side face, or between two holes, is thin. The drill can push a thin web out or break through it, and a badly placed hole leaves a weak wall that can also crack in heat treatment.",
+      "source": "Leed, Tool and Die Making Troubleshooter (SME): badly placed holes leave thin walls that crack in heat treatment; Josephs and Huston, Blake's Design of Mechanical Joints (2nd ed., CRC Press, 2019): riveted joints, hole centre at least 1.5 diameters from the edge and holes at least 3 diameters apart; MIL-HDBK-5J (31 January 2003): joint strengths of sheet given for an edge distance of 2 diameters",
+      "source_checked": false,
+      "pages": [],
+      "suggestions": [
+        { "fix": "Move the hole away from the edge or from the other hole.", "trade_off": "The hole pattern changes; check the mating part." },
+        { "fix": "Make the hole smaller.", "trade_off": "A smaller screw or pin, which carries less load." },
+        { "fix": "Add material at the edge (a lug or a thicker wall).", "trade_off": "More weight and material, and a larger part." }
+      ]
+    },
     "MACH-HOLE-DEEP": {
       "severity": "costly",
       "title": "Deep hole",
