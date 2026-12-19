@@ -1,6 +1,6 @@
 # provenance: shop-term glossary (CamCraftLabs#593), book pass for bg: native terms read in technical dictionaries, native shop books, machine manuals and the EU Machinery Regulation (ids in book-sources.tsv) for the shop sense; one native term and a page per row, no book text copied.
 rank	term	meaning	language	native_term	source	confidence	note
-3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	bg	затягане / закрепване	DE-BG-MASCHINENBAU-1972 p. 49	medium	sense: clamping; first pass 2026-12-19
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	bg	затягане / закрепване	DE-BG-MASCHINENBAU-1972 p. 49	low	sense: clamping; first pass 2026-12-19
 4	stock	the raw block, bar or plate that the part is cut from	bg	заготовка	DE-BG-MASCHINENBAU-1972 p. 426	medium	first pass 2026-12-19
 13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	bg	сглобка	DE-BG-MASCHINENBAU-1972 p. 379	medium	first pass 2026-12-19
 15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	bg	чертеж	DE-BG-MASCHINENBAU-1972 p. 642	medium	first pass 2026-12-19
@@ -8,10 +8,10 @@ rank	term	meaning	language	native_term	source	confidence	note
 19	joint	relation that places components and allows motion between them; also a weld joint	bg	става / шарнир	DE-BG-MASCHINENBAU-1972 p. 209	medium	first pass 2026-12-19
 19	joint	relation that places components and allows motion between them; also a weld joint	bg	въртяща става	DE-BG-MASCHINENBAU-1972 p. 121	medium	sense: revolute joint; first pass 2026-12-19
 31	pitch	distance between neighbouring thread crests or teeth	bg	стъпка	DE-BG-MASCHINENBAU-1972 p. 552	medium	first pass 2026-12-19
-37	work offset	stored zero point of the work on the machine (G54 and others)	bg	нулева точка	DE-BG-MASCHINENBAU-1972 p. 368	low	first pass 2026-12-19
-39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	bg	отвор	DE-BG-MASCHINENBAU-1972 p. 513	low	first pass 2026-12-19
+37	work offset	stored zero point of the work on the machine (G54 and others)	bg	нулева точка	DE-BG-MASCHINENBAU-1972 p. 368	low	reason for low not recorded; check the page before use; first pass 2026-12-19
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	bg	отвор	DE-BG-MASCHINENBAU-1972 p. 513	low	reason for low not recorded; check the page before use; first pass 2026-12-19
 48	rapid	fastest non-cutting move (G0)	bg	бърз [ускорен] ход	DE-BG-MASCHINENBAU-1972 p. 137	medium	second pass 2026-12-19; Eilgang
-51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	bg	пъпка (леярски термин)	DE-BG-MASCHINENBAU-1972 p. 51	low	first pass 2026-12-19
+51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	bg	пъпка	DE-BG-MASCHINENBAU-1972 p. 51	low	sense: foundry term; first pass 2026-12-19
 65	facing	cutting a flat surface across the end or top of the work	bg	струговам челно	DE-BG-MASCHINENBAU-1972 p. 384	medium	second pass 2026-12-19; Plandrehen; verb (face turning)
 68	datum	reference feature or point that dimensions are measured from	bg	базисна равнина	DE-BG-MASCHINENBAU-1972 p. 87	medium	first pass 2026-12-19
 74	finishing	final cutting to size with a light cut	bg	окончателно (чисто) обработване	DE-BG-MASCHINENBAU-1972 p. 461	medium	first pass 2026-12-19
@@ -27,13 +27,13 @@ rank	term	meaning	language	native_term	source	confidence	note
 152	contour	operation that follows a profile wall with the tool side	bg	очертание / контур	DE-BG-MASCHINENBAU-1972 p. 288	medium	first pass 2026-12-19
 158	chamfer	small angled cut that replaces a sharp edge	bg	фаска	DE-BG-MASCHINENBAU-1972 p. 175	medium	first pass 2026-12-19
 159	weld	joint made by fusing metal, or weldment features	bg	заваръчен шев	DE-BG-MASCHINENBAU-1972 p. 485	medium	first pass 2026-12-19
-177	plunge	straight axial move of the tool into the material	bg	врязване	DE-BG-MASCHINENBAU-1972 p. 149	low	first pass 2026-12-19
+177	plunge	straight axial move of the tool into the material	bg	врязване	DE-BG-MASCHINENBAU-1972 p. 149	low	reason for low not recorded; check the page before use; first pass 2026-12-19
 192	tolerance	allowed deviation of the computed path or of a dimension	bg	допуск / толеранс	DE-BG-MASCHINENBAU-1972 p. 558	medium	first pass 2026-12-19
 196	teeth	cutting edges of a tool, or the teeth of a gear	bg	зъб	DE-BG-MASCHINENBAU-1972 p. 638	medium	first pass 2026-12-19
 197	hub	central boss of a wheel or gear mounted on a shaft	bg	главина	DE-BG-MASCHINENBAU-1972 p. 357	medium	first pass 2026-12-19
 198	shaft	rotating cylindrical machine element	bg	вал	DE-BG-MASCHINENBAU-1972 p. 626	medium	first pass 2026-12-19
 205	groove	narrow recess cut around or into a part	bg	канал / жлеб	DE-BG-MASCHINENBAU-1972 p. 369	medium	first pass 2026-12-19
-209	helix	spiral entry path that ramps the tool down into the material	bg	винтова линия	DE-BG-MASCHINENBAU-1972 p. 476	medium	first pass 2026-12-19
+209	helix	spiral entry path that ramps the tool down into the material	bg	винтова линия	DE-BG-MASCHINENBAU-1972 p. 476	low	sense not confirmed: the source may name only the curve; check the page before use; first pass 2026-12-19
 223	stock to leave	material deliberately left on for a later finishing pass	bg	прибавка за обработване	DE-BG-MASCHINENBAU-1972 p. 73	medium	first pass 2026-12-19
 231	coolant	cutting fluid or air that cools and clears chips	bg	охлаждащо средство	DE-BG-MASCHINENBAU-1972 p. 299	medium	first pass 2026-12-19
 242	pipe	tubular routed body	bg	тръба	DE-BG-MASCHINENBAU-1972 p. 426	medium	first pass 2026-12-19

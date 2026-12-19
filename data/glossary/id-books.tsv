@@ -33,7 +33,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 183	climb milling	milling where the cutter rotation and the feed go the same way (down milling)	id	climb milling	ID-MULYADI-2017 p. 155	medium	first pass 2026-12-19
 192	tolerance	allowed deviation of the computed path or of a dimension	id	toleransi	ID-MULYADI-2017 p. 171	medium	first pass 2026-12-19
 196	teeth	cutting edges of a tool, or the teeth of a gear	id	gigi	ID-MULYADI-2017 p. 79	medium	second pass 2026-12-19; teeth of a milling cutter
-198	shaft	rotating cylindrical machine element	id	poros	ID-MULYADI-2017 p. 31	low	first pass 2026-12-19
+198	shaft	rotating cylindrical machine element	id	poros	ID-MULYADI-2017 p. 31	low	reason for low not recorded; check the page before use; first pass 2026-12-19
 205	groove	narrow recess cut around or into a part	id	alur	ID-MULYADI-2017 p. 25	medium	first pass 2026-12-19
 217	peck	drilling in steps, backing out to clear chips	id	peck drilling	ID-MULYADI-2017 p. 65	medium	first pass 2026-12-19
 223	stock to leave	material deliberately left on for a later finishing pass	id	allowance	ID-MULYADI-2017 p. 46	medium	first pass 2026-12-19

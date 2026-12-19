@@ -246,6 +246,10 @@ peck, spot drill). It added the reviewed first-pass book rows of id th he bg tr 
   `hi-wikidata.tsv`, so that file has no row now. For hi id th he bg and tr a test refuses a row whose
   note says `not a ...`, `not an ...` or `not the ...`. Older rows of other languages still
   carry such notes: read the note before you use the word.
+- `sense not confirmed`: the bg, th and tr words for *helix* may be the curve too, but nobody has read
+  those pages again for this question. They are `low` until someone does: then a word for the entry
+  move is raised, and a word for the curve goes to `rejected-senses.tsv`.
+- `reason for low not recorded`: the first pass marked the row `low` without saying why. Check the page.
 - `the book keeps the English term`: Indonesian and Thai books print the English CAM word
   (stepover, lead in, countersink, climb/conventional); the row gives what the book prints.
 - `sense: tool length offset`, `sense: revolute joint`, ...: terms that have no rank of their own
