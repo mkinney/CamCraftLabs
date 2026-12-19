@@ -111,3 +111,74 @@ fn a_leaning_side_face_is_measured_where_it_is_nearest() {
     let what = &h[0].finding.what;
     assert!(what.contains("web of 0.30 mm to side face 0"), "{what}");
 }
+
+/// The block with its side at x = -10 (face 0), but at x = 0 from y = `ys` on and from z = 0 to
+/// `z1` (face 6): a step across the width, and along the depth when `z1` is under 15.
+fn stepped_across(ys: f64, z1: f64) -> Vec<Face> {
+    let mut faces = block();
+    faces[0] = side_x(0, -10.0, 0.0, 15.0);
+    faces.push(plane(
+        6,
+        [-1.0, 0.0, 0.0],
+        [
+            [0.0, ys, 0.0],
+            [0.0, 40.0, 0.0],
+            [0.0, 40.0, z1],
+            [0.0, ys, z1],
+        ],
+    ));
+    faces.push(plane(
+        7,
+        [0.0, 1.0, 0.0],
+        [
+            [-10.0, ys, 0.0],
+            [0.0, ys, 0.0],
+            [0.0, ys, z1],
+            [-10.0, ys, z1],
+        ],
+    ));
+    faces.push(plane(
+        8,
+        [0.0, 0.0, -1.0],
+        [
+            [-10.0, ys, z1],
+            [0.0, ys, z1],
+            [0.0, 40.0, z1],
+            [-10.0, 40.0, z1],
+        ],
+    ));
+    faces
+}
+
+#[test]
+fn a_side_face_that_starts_beside_the_axis_is_measured_at_its_edge() {
+    // The probe of the second review of CamCraftLabs#629. The shortest web goes from the axis
+    // through the edge of the step: hypot(3.5, ys - 20) - 3. At ys = 23.5 that edge is past the
+    // width of the hole. The depth of the step does not matter.
+    for (ys, web, severity) in [
+        (19.5, "0.50", Severity::Costly),
+        (20.5, "0.54", Severity::Costly),
+        (21.0, "0.64", Severity::Costly),
+        (22.0, "1.03", Severity::Note),
+        (23.5, "1.95", Severity::Note),
+    ] {
+        for z1 in [15.0, 0.2] {
+            let h = run_faces(stepped_across(ys, z1), &[(3.5, 20.0)]);
+            assert_eq!(h.len(), 1, "ys {ys} z1 {z1}: {h:?}");
+            let f = &h[0].finding;
+            assert_eq!(f.severity, severity, "ys {ys} z1 {z1}");
+            let want = format!("web of {web} mm to side face");
+            assert!(f.what.contains(&want), "ys {ys} z1 {z1}: {}", f.what);
+        }
+    }
+}
+
+#[test]
+fn a_pocket_corner_near_the_hole_is_costly() {
+    // Both planes of the pocket pass through the hole, but its corner is 0.086 mm from the wall.
+    let h = run_with(pocket().to_vec(), &[(20.0, 20.0)]);
+    assert_eq!(h.len(), 1, "{h:?}");
+    let f = &h[0].finding;
+    assert_eq!(f.severity, Severity::Costly);
+    assert!(f.what.contains("web of 0.09 mm to side face"), "{}", f.what);
+}

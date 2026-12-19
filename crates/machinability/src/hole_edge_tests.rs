@@ -217,9 +217,12 @@ fn a_far_slanted_face_in_the_plane_does_not_hide_a_closed_hole_pair() {
     // Plane x = 18 passes through the cylinder at (20, 20), but this triangle lies at z >= y:
     // it cannot touch the hole (y 17 to 23, z 0 to 15). Its bounding intervals do overlap.
     let far = tri_x18(6, [(0.0, 0.0), (40.0, 40.0), (40.0, 60.0)]);
+    // Its corner at the top of the hole (y = 15) is 5.39 mm from the axis: that is a note.
     let h = run_with(vec![far], &[(20.0, 20.0), (26.6, 20.0)]);
-    assert_eq!(h.len(), 1, "{h:?}");
-    assert!(h[0].finding.what.contains("web of 0.60 mm between them"));
+    assert_eq!(h.len(), 2, "{h:?}");
+    assert_eq!(h[0].finding.severity, Severity::Note);
+    assert!(h[0].finding.what.contains("web of 2.39 mm to side face 6"));
+    assert!(has_pair(&h), "{h:?}");
 }
 
 /// The walls of a pocket x < 18, y < 17.65 (faces 6 and 7). Both planes pass through a D6 hole at
