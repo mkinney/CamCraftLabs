@@ -95,7 +95,7 @@ impl Action {
     /// The rules whose findings the action fixes; it refuses every other row.
     pub fn rules(self) -> &'static [&'static str] {
         match self {
-            Action::Through => &[FLAT_BOTTOM, DEEP],
+            Action::Through => &[FLAT_BOTTOM, DEEP, crate::bore::RULE],
             Action::Shorten => &[DEEP],
             Action::Smaller | Action::Larger => &[SIZE],
             Action::GrowRadius => &[SMALL_RADIUS],

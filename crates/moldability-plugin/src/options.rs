@@ -1,13 +1,14 @@
 //! The settings of a check: the fields of the `check` dialog, the same as the options of
 //! `mold check` (docs/mold.md): process, material, pull direction, parting plane and its
-//! shut-off faces, texture and side actions; and the machine that **Make mold** sizes an injection mold for (`mold make
+//! shut-off faces, texture, side actions and flow leaders; and the machine that **Make mold**
+//! sizes an injection mold for (`mold make
 //! --machine`, CamCraftLabs#576) and its gate type (`mold make --gate`, CamCraftLabs#577).
 //! The defaults are the CLI's (`mold::Settings::default()`: injection, PP, pull +Z, the parting
 //! plane at the lowest point of the part, no texture, no side action), so the plugin checks as
 //! the CLI does.
 //! Provenance: our own form; the defaults and checks are the CLI's (mold::settings).
 
-use crate::pick;
+use crate::{hinge, pick};
 use machinability::geom::V;
 use mold::Settings;
 use serde_json::{Map, Value, json};
@@ -16,22 +17,29 @@ use serde_json::{Map, Value, json};
 pub const PANEL: &str = "moldability";
 
 /// The dialog fields, in the order SolidCraft draws them (it draws optional fields in the order
-/// of their keys, and this crate's JSON keeps keys sorted): gate, machine, material, parting,
-/// process, pull, pull_pick, pull_xyz, shutoff_faces, side_actions, texture_depth,
-/// texture_faces.
-pub const FIELDS: [&str; 12] = [
+/// of their keys, and this crate's JSON keeps keys sorted): flow_leaders, gate, gate_at,
+/// hardness, hinge, hinge_faces, machine, material, parting, process, pull, pull_pick, pull_xyz,
+/// shutoff_faces, side_actions, snap_arms, texture_depth, texture_faces, threads.
+pub const FIELDS: [&str; 19] = [
     "process",
     "material",
     "machine",
     "gate",
+    "gate_at",
+    "hinge",
+    "hinge_faces",
     "pull",
     "pull_pick",
     "pull_xyz",
     "parting",
     "shutoff_faces",
+    "hardness",
     "side_actions",
+    "snap_arms",
+    "flow_leaders",
     "texture_depth",
     "texture_faces",
+    "threads",
 ];
 /// The `parting` value that means "the lowest point of the part along the pull" (the CLI's
 /// default). SolidCraft 0.60.2 dialogs have no empty number field, so a negative height is
@@ -116,7 +124,8 @@ fn pull(params: &Value) -> Result<Option<V>, String> {
 }
 
 /// Reads the dialog values into the check settings. Every field is optional: the CLI's default
-/// applies. Errors name the field.
+/// applies. Errors name the field. The marked hinges are not in them: they need the part
+/// (hinge.rs).
 pub fn settings(params: &Value) -> Result<Settings, String> {
     let mut s = Settings::default();
     let (process, material) =
@@ -148,6 +157,32 @@ pub fn settings(params: &Value) -> Result<Settings, String> {
     if let Some(t) = text(params, "shutoff_faces") {
         s.shutoff_faces =
             mold::settings::parse_faces(t).map_err(|e| format!("shutoff_faces: {e}"))?;
+    }
+    // Hardness in Shore A (CamCraftLabs#619): 0 is "not given", as for the texture depth.
+    if let Some(h) = number(params, "hardness")?
+        && h != 0.0
+    {
+        if !mold::rubber::is_rubber(&s.process) {
+            return Err("hardness: it applies to the rubber process only (set it to 0)".into());
+        }
+        s.hardness = Some(mold::rubber::valid_hardness(h)?);
+    }
+    if let Some(t) = text(params, "snap_arms") {
+        s.snap_arms = mold::settings::parse_snap_arms(t)?;
+    }
+    if let Some(t) = text(params, "gate_at") {
+        s.gates = t
+            .split(';')
+            .filter(|p| !p.trim().is_empty())
+            .map(|p| mold::settings::parse_point(p).map_err(|e| format!("gate_at: {e}")))
+            .collect::<Result<_, _>>()?;
+    }
+    if let Some(t) = text(params, "threads") {
+        s.threads = mold::thread::parse_threads(t).map_err(|e| format!("threads: {e}"))?;
+    }
+    if let Some(t) = text(params, "flow_leaders") {
+        s.flow_leaders =
+            mold::settings::parse_faces(t).map_err(|e| format!("flow_leaders: {e}"))?;
     }
     Ok(s)
 }
@@ -183,13 +218,23 @@ pub fn machines() -> Result<Vec<(String, String)>, String> {
         .collect())
 }
 
-/// The materials of the dialog: the plastics of injection, then the metals of each casting
-/// process, each once, as `(id, title)`.
+/// The materials of the dialog: the plastics of injection (those of rotational molding marked),
+/// then the metals of each casting process, each once, then the rubber of the rubber process,
+/// as `(id, title)`.
 pub fn materials() -> Result<Vec<(String, String)>, String> {
     let table = mold::data::materials()?;
     let mut out: Vec<(String, String)> = Vec::new();
+    let roto = mold::rotational::materials()?;
     for id in mold::material::ids(&table) {
-        out.push((id.clone(), format!("{} (injection)", name_of(&table, &id))));
+        let also = if roto.contains(&id) {
+            ", rotational"
+        } else {
+            ""
+        };
+        out.push((
+            id.clone(),
+            format!("{} (injection{also})", name_of(&table, &id)),
+        ));
     }
     for p in mold::cast::CASTING {
         for id in mold::cast::metals(p)? {
@@ -197,6 +242,9 @@ pub fn materials() -> Result<Vec<(String, String)>, String> {
                 out.push((id.clone(), format!("{} (casting)", name_of(&table, &id))));
             }
         }
+    }
+    for id in mold::rubber::materials_of()? {
+        out.push((id.clone(), format!("{} (rubber)", name_of(&table, &id))));
     }
     Ok(out)
 }
@@ -219,6 +267,10 @@ pub fn check_schema() -> Result<Value, String> {
             .iter()
             .map(|p| json!({"const": p, "title": format!("Gravity casting: {p}")})),
     );
+    processes.push(json!({"const": mold::rotational::PROCESS,
+                          "title": "Rotational molding (hollow parts, HDPE or LDPE)"}));
+    processes.push(json!({"const": mold::rubber::PROCESS,
+                          "title": "Molded rubber (seals, grommets, lip seals)"}));
     let materials: Vec<Value> = materials()?
         .into_iter()
         .map(|(id, title)| json!({"const": id, "title": title}))
@@ -246,7 +298,7 @@ pub fn check_schema() -> Result<Value, String> {
     );
     props.insert(
         "material".into(),
-        json!({"type": "string", "title": "Material (a plastic for injection, a metal the casting process takes)",
+        json!({"type": "string", "title": "Material (a plastic for injection, HDPE or LDPE for rotational molding, a metal the casting process takes, rubber for rubber)",
                "default": mold::material::DEFAULT, "oneOf": materials}),
     );
     props.insert(
@@ -290,9 +342,43 @@ pub fn check_schema() -> Result<Value, String> {
                "default": "edge", "oneOf": gates, "x-solidcraft-section": "Mold"}),
     );
     props.insert(
+        "gate_at".into(),
+        json!({"type": "string", "title": "Gate points for the hinge check and the weld-line hints, as x,y,z or x,y,z;x,y,z in mm (empty = the suggested gate, hints only)",
+               "default": "", "x-solidcraft-section": "Living hinge"}),
+    );
+    props.insert(
+        "hinge".into(),
+        json!({"type": "string", "title": "Living hinge (a thin web that bends)", "default": hinge::NONE,
+               "oneOf": [{"const": hinge::NONE, "title": "None"},
+                         {"const": hinge::PICK, "title": "Picked faces"}],
+               "x-solidcraft-section": "Living hinge"}),
+    );
+    props.insert(
+        "hinge_faces".into(),
+        json!({"type": "array", "title": "Flat face of the thin web, one for each hinge",
+               "x-solidcraft-selection": {"version": 1, "accept": ["face"]},
+               "x-solidcraft-visible-when": {"field": "hinge", "eq": hinge::PICK},
+               "x-solidcraft-section": "Living hinge"}),
+    );
+    props.insert(
+        "hardness".into(),
+        json!({"type": "number", "title": "Hardness in Shore A (rubber only; 0 = not given)", "default": 0,
+               "minimum": 0, "maximum": 100, "x-solidcraft-section": "Rubber"}),
+    );
+    props.insert(
         "side_actions".into(),
         json!({"type": "string", "title": "Side actions: the ways slides leave the part, across the pull, as +y or +y;-x (empty = none)",
                "default": "", "x-solidcraft-section": "Side actions"}),
+    );
+    props.insert(
+        "snap_arms".into(),
+        json!({"type": "string", "title": "Snap-fit arms: the faces of each straight arm, as F3,F4,F5 or F3,F4;F9,F10 (empty = none)",
+               "default": "", "x-solidcraft-section": "Snap-fit arms"}),
+    );
+    props.insert(
+        "flow_leaders".into(),
+        json!({"type": "string", "title": "Flow-leader faces, as F3,F7: thicker channels from the gate, left out of the wall variation (empty = none)",
+               "default": "", "x-solidcraft-section": "Walls"}),
     );
     props.insert(
         "texture_depth".into(),
@@ -303,6 +389,11 @@ pub fn check_schema() -> Result<Value, String> {
         "texture_faces".into(),
         json!({"type": "string", "title": "Textured faces, as F3,F7 (empty = every face)",
                "default": "", "x-solidcraft-section": "Texture"}),
+    );
+    props.insert(
+        "threads".into(),
+        json!({"type": "string", "title": "Molded threads: the cylinder face and the pitch in mm, as F8:1.5 or F3:3;F9:0.5 (empty = none)",
+               "default": "", "x-solidcraft-section": "Threads"}),
     );
     Ok(json!({"type": "object", "additionalProperties": true, "properties": props}))
 }

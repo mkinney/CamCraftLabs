@@ -15,14 +15,15 @@ pub const PANEL: &str = "machinability";
 
 /// The dialog fields. SolidCraft draws optional fields in the order of their keys, and this
 /// crate's JSON keeps keys sorted, so the keys are chosen to read in that order: coolant,
-/// directions, material, stock (the choice, then its sizes), tool_min_radius, travel (the
-/// machine picker, then the sizes of a machine entered by hand), verbose. The dialog's
+/// directions, hardened, material, stock (the choice, then its sizes), tool_min_radius, travel
+/// (the machine picker, then the sizes of a machine entered by hand), verbose. The dialog's
 /// `requirement` field (after material) is not a setting: it is kept in the design
 /// (requirement.rs), so it is not in this list.
-pub const FIELDS: [&str; 13] = [
+pub const FIELDS: [&str; 14] = [
     "material",
     "coolant",
     "directions",
+    "hardened",
     "tool_min_radius",
     "stock",
     "stock_x",
@@ -167,6 +168,11 @@ pub fn settings(params: &Value) -> Result<Settings, String> {
         let (id, _) = machinability::material::lookup(m)?;
         s.material = id;
     }
+    match params.get("hardened") {
+        None | Some(Value::Null) => {}
+        Some(Value::Bool(b)) => s.hardened = *b,
+        Some(_) => return Err("hardened: give true or false".into()),
+    }
     Ok(s)
 }
 
@@ -288,6 +294,11 @@ pub fn rate_schema() -> Result<Value, String> {
             props.insert(format!("{what}_{axis}"), f);
         }
     }
+    props.insert(
+        "hardened".into(),
+        json!({"type": "boolean", "title": "Hardened after machining (steels only: MACH-HARDEN)",
+               "default": false}),
+    );
     props.insert(
         "verbose".into(),
         json!({"type": "boolean", "title": "Debug: write each run's memory use to SolidCraft's log",

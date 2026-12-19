@@ -158,9 +158,19 @@ fn every_rule_of_the_table_is_seeded_by_a_part_or_a_setting() {
         "MACH-NEAR-TRAVEL",
         "MACH-MATERIAL",
         "MACH-THREAD",
+        // tests/thread_engage.rs (CamCraftLabs#635)
+        "MACH-THREAD-ENGAGE",
         "MACH-COOLANT",
         // a picked machine with specs, tests/machine_specs.rs (CamCraftLabs#572)
         "MACH-SPINDLE-SPEED",
+        // a test block with a small hole, src/hole_small_tests.rs (CamCraftLabs#637)
+        "MACH-HOLE-SMALL",
+        // a sheet material on a bent angle, tests/sheet_bend.rs (CamCraftLabs#642)
+        "MACH-SHEET-BEND",
+        // a counterbore made face by face, tests/cbore.rs (CamCraftLabs#640)
+        "MACH-CBORE",
+        // the setting hardened and a steel, tests/harden.rs (CamCraftLabs#617)
+        "MACH-HARDEN",
     ];
     let exp = expected();
     let used: Vec<&str> = exp["parts"]

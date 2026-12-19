@@ -335,6 +335,25 @@ fn make_mold_asks_for_a_machine_and_one_body() {
 }
 
 #[test]
+fn make_mold_refuses_rotational_molding_and_rubber_with_the_reason() {
+    // CamCraftLabs#618 and #619: Make mold says why it makes nothing for these processes of the
+    // panel, with or without a machine.
+    let step = read("solidcraft/clean.step");
+    for (process, reason) in [
+        ("rotational", mold::rotational::MAKE_REFUSED),
+        ("rubber", mold::rubber::MAKE_REFUSED),
+    ] {
+        let s = moldability_plugin::options::settings(&json!({ "process": process })).unwrap();
+        for machine in [None, Some("tormach")] {
+            let e = make_mold::plan(&step, &s, machine, None, &["clean".into()], &[])
+                .err()
+                .unwrap();
+            assert_eq!(e, reason);
+        }
+    }
+}
+
+#[test]
 fn the_gate_type_of_the_dialog_is_planned_or_refused() {
     // The dialog offers the names of `mold make --gate` (CamCraftLabs#577); edge is the default.
     let schema = moldability_plugin::options::check_schema().unwrap();

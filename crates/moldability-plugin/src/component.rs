@@ -8,8 +8,8 @@ wit_bindgen::generate!({ path: "../machinability-plugin/wit", world: "panel-plug
 
 use crate::failure::{self, Failure};
 use crate::options::{self, PANEL};
-use crate::pick;
 use crate::stale::{self, Last};
+use crate::{hinge, pick};
 use craft::plugin::types::{Datum, FieldFailure, PluginError, Value as WitValue};
 use craft::plugin::{commands, control, design_state, files, forms, log, ui, user_storage};
 use machinability_plugin::rated;
@@ -190,6 +190,32 @@ fn with_pick(params: &Value) -> Result<Value, PluginError> {
     Ok(pick::resolved(params, direction))
 }
 
+/// The marks of the living hinges of a run (hinge.rs): the saved ones for a click in the panel,
+/// else those of the faces that the call picked.
+fn hinge_marks(params: &Value) -> Result<Vec<Value>, PluginError> {
+    if options::is_panel_event(params) {
+        let saved = stored(hinge::KEY)?;
+        return Ok(saved
+            .and_then(|v| v.as_array().cloned())
+            .unwrap_or_default());
+    }
+    let bad = |e| invalid("hinge_faces", e);
+    let mut marks = Vec::new();
+    let mut listed: Option<(String, Value)> = None;
+    for pick in hinge::wanted(params).map_err(bad)? {
+        let reply = match listed.take() {
+            Some((body, reply)) if body == pick.body => reply,
+            _ => {
+                let (command, args) = pick.command();
+                run(command, &args)?
+            }
+        };
+        marks.push(hinge::mark(&pick, &reply).map_err(bad)?);
+        listed = Some((pick.body, reply));
+    }
+    Ok(marks)
+}
+
 /// The design as STEP text, by way of the approved folder.
 fn export() -> Result<String, PluginError> {
     let path = format!("grant:{}", crate::manifest::step_file());
@@ -222,9 +248,11 @@ fn model_faces(bodies: &[String]) -> Vec<Value> {
 fn checked(
     text: &str,
     s: &mold::Settings,
+    marks: &[Value],
     bodies: &[String],
 ) -> Result<crate::Checked, PluginError> {
-    crate::check(text, s, bodies, &model_faces(bodies)).map_err(PluginError::Unsupported)
+    crate::check_marked(text, s, marks, bodies, &model_faces(bodies))
+        .map_err(PluginError::Unsupported)
 }
 
 fn check(params: &Value) -> Result<Value, PluginError> {
@@ -250,8 +278,10 @@ fn export_report(params: &Value) -> Result<Value, PluginError> {
 fn run_check(params: &Value) -> Result<crate::Checked, PluginError> {
     let params = &with_pick(params)?;
     let s = settings_for(params)?;
+    let marks = hinge_marks(params)?;
     if let Some(save) = options::settings_to_save(params) {
         user_storage::set("settings", &save.to_string())?;
+        user_storage::set(hinge::KEY, &json!(marks).to_string())?;
     }
     control::progress(0.05, "reading the bodies");
     let bodies = bodies()?;
@@ -264,7 +294,7 @@ fn run_check(params: &Value) -> Result<crate::Checked, PluginError> {
     control::progress(0.1, "exporting the design to STEP");
     let text = export()?;
     control::progress(0.3, "checking the part");
-    let mut checked = checked(&text, &s, &bodies)?;
+    let mut checked = checked(&text, &s, &marks, &bodies)?;
     drop(text);
     draw(std::mem::take(&mut checked.cells))?;
     keep(Last::new(&token, shape, crate::report::CHECKED))?;

@@ -41,7 +41,7 @@ fn the_shipped_rule_table_has_no_source_problem() {
 fn every_rule_that_cites_a_book_gives_its_pages_and_is_checked_or_says_that_it_is_not() {
     // The rules whose pages were not read against the rule text. A rule leaves this list when
     // its pages are read.
-    const NOT_READ: [&str; 1] = ["CAST-JUNCTION"];
+    const NOT_READ: [&str; 3] = ["CAST-JUNCTION", "MOLD-HOLE-EDGE", "MOLD-GUSSET"];
     let r = rules().expect("rules.json parses");
     let books = book_rules(&r);
     assert!(books.len() >= 40, "only {} book rules", books.len());
@@ -52,6 +52,34 @@ fn every_rule_that_cites_a_book_gives_its_pages_and_is_checked_or_says_that_it_i
         assert_eq!(rule.pages.len(), rule.sources().len(), "{id}");
         assert_eq!(!rule.document().contains("not yet checked"), read, "{id}");
     }
+}
+
+#[test]
+fn mold_hole_edge_stays_unchecked_until_its_page_is_read() {
+    // CamCraftLabs#613: the page 6-5 was taken from the issue, not re-read (OPEN-HOLE-EDGE-PAGE).
+    let r = rules().expect("rules.json parses");
+    let rule = &r.rules["MOLD-HOLE-EDGE"];
+    assert!(!rule.source_checked);
+    assert!(rule.open.iter().any(|q| q == "OPEN-HOLE-EDGE-PAGE"));
+    assert!(r.open_questions.contains_key("OPEN-HOLE-EDGE-PAGE"));
+    assert!(rule.document().contains("page not yet checked"));
+}
+
+#[test]
+fn an_unchecked_book_rule_with_no_open_question_fails() {
+    let unchecked = rule(
+        "Author, A Book (Publisher, 2000), topic",
+        false,
+        r#"["12"]"#,
+    );
+    let p = problems(&table(&unchecked));
+    assert!(
+        p.iter().any(|e| e.contains("source_checked is false")),
+        "{p:?}"
+    );
+    let with_open = unchecked.replace(r#""suggestions""#, r#""open": ["OPEN-1"], "suggestions""#);
+    let p = problems(&table(&with_open));
+    assert!(p.is_empty(), "{p:?}");
 }
 
 #[test]

@@ -14,6 +14,8 @@ use machinability::geom::{V, len, sub};
 /// The settings that `mold make` plans an injection mold for: no slide, the pull along +Z, and a
 /// gate type, cavity count and runner section that go together.
 pub fn choices_fit(s: &MakeSettings, run: &Runner) -> Result<(), String> {
+    crate::rotational::refuse_make(&s.process)?;
+    crate::rotational::refuse_make(&s.check.process)?;
     let pull = s.check.pull;
     if !s.check.side_actions.is_empty() {
         return Err("mold make draws no slide: a mold for a part with a side action (MOLD-SIDE-ACTION) is not planned".into());

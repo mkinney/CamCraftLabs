@@ -1,13 +1,15 @@
 //! Gate and weld-line hints (CamCraftLabs#571), advice only: a suggested gate in the thickest
-//! section away from show faces (MOLD-GATE), the weld lines where the fronts of the fill
-//! estimate (`flow`) meet, round holes and boss cores or between two gates (MOLD-WELD), and the
-//! last place to fill, where the air is trapped (MOLD-VENT). Each hint is a finding in the shared
-//! form with its rule's source; the hints are kept apart from the part check's findings.
+//! section away from show faces and marked living hinges (MOLD-GATE), the weld lines where the
+//! fronts of the fill estimate (`flow`) meet, round holes and boss cores or between two gates
+//! (MOLD-WELD), and the last place to fill, where the air is trapped (MOLD-VENT). Each hint is a
+//! finding in the shared form with its rule's source; the hints are kept apart from the part
+//! check's findings.
 //! Provenance: our own code; the rules and their sources (Bryce, Menges, Malloy, Rees and
 //! Catoen, Campo) are in data/mold/rules.json, after the research notes of CamCraftLabs#571.
 
 use crate::bosses::Boss;
 use crate::flow::{self, Grid};
+use crate::hinge::Hinge;
 use crate::hit::{Hit, HitSpec, hit, p3};
 use crate::rules::Rules;
 use crate::sample::Field;
@@ -33,6 +35,8 @@ pub struct Part<'a> {
     pub nominal: Option<f64>,
     pub bosses: &'a [Boss],
     pub material: &'a str,
+    /// The marked living hinges: no gate is suggested near one (CamCraftLabs#626).
+    pub hinges: &'a [Hinge],
 }
 
 /// The faces a setting names must be faces of the part; a gate must lie on the part.
@@ -41,6 +45,7 @@ pub fn validate(p: &Part, s: &Settings) -> Result<(), String> {
         ("cosmetic", &s.cosmetic_faces),
         ("load", &s.load_faces),
         ("shut-off", &s.shutoff_faces),
+        ("flow-leader", &s.flow_leaders),
     ] {
         if let Some(f) = list
             .iter()
@@ -87,16 +92,22 @@ pub fn hints(
         .into_iter()
         .filter(CylGroup::is_hole)
         .collect();
-    let show = |f: usize| s.cosmetic_faces.contains(&f) || s.textured(f);
+    let gate_ratio = rules.limit("MOLD-HINGE", "gate_land_ratio")?;
+    let skip = |i: usize| {
+        let sm = &p.field.samples[i];
+        s.cosmetic_faces.contains(&sm.face)
+            || s.textured(sm.face)
+            || p.hinges.iter().any(|h| h.too_near(sm.p, gate_ratio))
+    };
     let mut h = p.nominal.map_or(p.field.spacing, |t| t / 2.0);
     if let Some(r) = holes.iter().map(|c| c.radius).min_by(f64::total_cmp) {
         h = h.min(r / 2.0);
     }
     let grid = Grid::build(p.mesh, Grid::size_for(p.mesh, h.max(0.05)));
-    let Some((gate, section_at, thickest)) = suggest_gate(&grid, p.field, &show) else {
+    let Some((gate, section_at, thickest)) = suggest_gate(&grid, p.field, &skip) else {
         out.push(not_made(
             rules,
-            "the part has no voxel inside it at this size",
+            "the part has no voxel inside it at this size, or no point is left for a gate",
         ));
         return Ok(out);
     };
@@ -105,11 +116,14 @@ pub fn hints(
     let wall = p
         .nominal
         .map_or("not measured".into(), |t| format!("{t:.2} mm"));
-    let left_out = if s.cosmetic_faces.is_empty() && s.texture_depth.is_none() {
+    let mut left_out = if s.cosmetic_faces.is_empty() && s.texture_depth.is_none() {
         String::new()
     } else {
-        " Show and textured faces are left out.".into()
+        " Show and textured faces are left out.".to_string()
     };
+    if !p.hinges.is_empty() {
+        left_out.push_str(" Points too near a marked living hinge are left out.");
+    }
     out.push(hint(
         rules,
         "MOLD-GATE",
@@ -253,15 +267,15 @@ fn sample_section(grid: &Grid, field: &Field, i: usize) -> f64 {
 }
 
 /// The sample of the suggested gate, its section and the thickest section: of the samples in
-/// the thickest section (by the voxels, within THICKEST_SHARE), off the show faces, the one
+/// the thickest section (by the voxels, within THICKEST_SHARE), without those to `skip`, the one
 /// nearest the middle of the part's volume.
 fn suggest_gate(
     grid: &Grid,
     field: &Field,
-    show: &dyn Fn(usize) -> bool,
+    skip: &dyn Fn(usize) -> bool,
 ) -> Option<(usize, f64, f64)> {
     let sections: Vec<(usize, f64)> = (0..field.samples.len())
-        .filter(|&i| !show(field.samples[i].face))
+        .filter(|&i| !skip(i))
         .map(|i| (i, sample_section(grid, field, i)))
         .filter(|(_, t)| *t > 0.0)
         .collect();
