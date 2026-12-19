@@ -20,6 +20,7 @@ WORKFLOWS = (
     'labs-site',
     'machinability-plugin',
     'machinability-web',
+    'make-parametric-plugin',
     'mold make lane',
     'moldability-plugin',
     'moldability-web',
