@@ -69,6 +69,8 @@ pub struct Material {
     pub bend: Option<Cited>,
     /// The grade carries glass fibre (the `glass_filled` flag of its row).
     pub glass_filled: bool,
+    /// How a fibre-filled grade shrinks (MOLD-SHRINK-ANISO); None for an unfilled resin.
+    pub glass: Option<Cited>,
 }
 
 /// A value the part check needs: known, or held by an open question of the row.
@@ -146,6 +148,10 @@ pub fn from_row(id: &str, row: &Row) -> Result<Material, String> {
     if bend.as_ref().is_some_and(|b| b.text.is_none()) {
         return Err(format!("material '{id}': bend needs a text"));
     }
+    let glass = optional(id, row, "shrink_glass", None)?;
+    if glass.as_ref().is_some_and(|g| g.text.is_none()) {
+        return Err(format!("material '{id}': shrink_glass needs a text"));
+    }
     Ok(Material {
         name: row.name.clone(),
         wall_mm,
@@ -155,6 +161,7 @@ pub fn from_row(id: &str, row: &Row) -> Result<Material, String> {
         draft_min,
         bend,
         glass_filled: row.glass_filled,
+        glass,
     })
 }
 

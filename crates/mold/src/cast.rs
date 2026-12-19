@@ -35,13 +35,14 @@ pub const CASTING: [&str; 4] = [
 pub const MAKE: [&str; 2] = ["gravity-permanent", "zamak-gravity"];
 
 /// The CAST-* rules of the part check; the feed and melt rules run on the mold (`cast_findings`).
-pub const PART_RULES: [&str; 10] = [
+pub const PART_RULES: [&str; 11] = [
     "CAST-DRAFT",
     "CAST-DRAFT-SAND",
     "CAST-CORED-HOLE",
     "CAST-WALL",
     "CAST-FILLET",
     "CAST-RISER",
+    "CAST-JUNCTION",
     "CAST-SHRINK",
     "CAST-MACHINING",
     "CAST-DRY",
@@ -119,6 +120,7 @@ pub fn metal(process: &str, id: &str) -> Result<(String, Material), String> {
             draft_min: None,
             bend: None,
             glass_filled: false,
+            glass: None,
         },
     ))
 }
@@ -243,6 +245,10 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
             }
         } else if on("MOLD-THICK") {
             hits.extend(thick);
+        }
+        if on("CAST-JUNCTION") {
+            let found = crate::cast_junction::check(&rules, brep, &mesh, t, &feeders, s.pull)?;
+            hits.extend(found);
         }
     }
     if feeders.is_empty() {
