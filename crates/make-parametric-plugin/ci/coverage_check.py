@@ -238,9 +238,26 @@ def run_case(case, sc, installed, approval, scratch):
     ref, err = run_script(sc, case["reference"] + m, scratch, "reference")
     if err is not None:
         return row, fails + apply_fails + [f"reference run: {err}"]
-    follow_fails = compare(after_change, ref[len(case["reference"]):], "after the change, like the reference")
+    want = ref[len(case["reference"]):]
+    follow_fails = compare(after_change, want, "after the change, like the reference")
+    if not compare(after_change, before, "x"):
+        follow_fails.append("the change changed nothing that is measured: the case tests nothing")
     row["follows"] = "yes" if not follow_fails else "no"
+    row["evidence"] = evidence(case, scan, before, after_change, want)
     return row, fails + apply_fails + follow_fails
+
+
+def evidence(case, scan, before, after, want):
+    """One line of what was measured, for the log: the scanned inputs, the volume and the box
+    before, after the change and of the reference."""
+    def m(x):
+        b = bbox(x[0]) or []
+        size = "x".join(f"{hi - lo:g}" for lo, hi in zip(b[:3], b[3:]))
+        return f"{(x[0].get('total') or {}).get('volume_mm3', 0):.3f} mm3 {size}" + (
+            f" r{radii(x[1])}" if len(x) > 1 else "")
+    found = ", ".join(f"{o}.{i['field']}={i['value']:g} {i['quantity']}"
+                      for o in case.get("inputs", {}) for i in members_of(scan, o))
+    return f"scanned [{found}]; before {m(before)}; after {m(after)}; reference {m(want)}"
 
 
 def cases(folders):
@@ -271,7 +288,7 @@ def main(argv):
         row["case"] = name
         row["notes"] = case.get("skip", {}).get("reason", "") if not got else "FAILED"
         rows.append(row)
-        print(f"{name}: {'ok' if not got else 'FAILED'}")
+        print(f"{name}: {'ok' if not got else 'FAILED'} {row.get('evidence', '')}")
         fails += [f"{name}: {e}" for e in got]
     print(table(rows))
     summary = os.environ.get("GITHUB_STEP_SUMMARY")

@@ -1,0 +1,90 @@
+# Make Parametric (SolidCraft plugin)
+
+Make Parametric finds the plain numbers in a design's feature inputs and sketch dimensions. It
+groups equal numbers of one kind, proposes a name for each group, and on Apply turns the ticked
+groups into user parameters that the inputs follow. It all happens in one undo step. See
+CamCraftLabs#742; the decisions are in `docs/decisions/742-make-parametric*.md`.
+
+## Which SolidCraft features it covers
+
+CI builds a small design for each feature kind from commands (`coverage/*.json`; no design
+files) and runs it through SolidCraft headless 0.67.0 (`ci/coverage_check.py`). For each kind:
+
+- **scanned**: `scan` finds every nonzero plain-number input of the feature, with its quantity.
+  A length is in mm, an angle in deg, and a count or factor has no unit. The runner also reads
+  `parameters.list` in the same run: an input that SolidCraft lists but the scan misses fails the
+  case.
+- **applied**: `apply` makes the case's parameters, and the part measures the same as before.
+- **follows**: each parameter is set to a new value and the design rebuilds. The part must then
+  measure like the same design drawn with the new number: same body count, same volume (within
+  1e-6, relative), same bounding box, and, where the case asks for it, the same cylinder radii
+  (`model.faces`). A case also fails if the change leaves the part as it was.
+
+A kind with no numeric input in SolidCraft 0.67 is **skipped**: the scan runs without error,
+offers nothing for it, and lists it under `skipped` with the reason. The scan reply's `skipped`
+list also shows inputs it leaves out for other reasons: already an expression, a driven
+dimension, zero, an error.
+
+| case | kind | fields (unit) | scanned | applied | follows | notes |
+|---|---|---|---|---|---|---|
+| 01-box | `solid.box` | Length (mm), Width (mm), Height (mm) | yes | yes | yes | changed: Length to 55 mm |
+| 02-cylinder | `solid.cylinder` | Radius (mm), Height (mm) | yes | yes | yes | changed: Radius to 12 mm; radii checked |
+| 03-sphere | `solid.sphere` | Radius (mm) | yes | yes | yes | changed: Radius to 14 mm |
+| 04-cone | `solid.cone` | Radius (mm), Top radius (mm), Height (mm) | yes | yes | yes | changed: Top radius to 8 mm |
+| 05-torus | `solid.torus` | Major radius (mm), Minor radius (mm) | yes | yes | yes | changed: Minor radius to 5 mm |
+| 06-wedge | `solid.wedge` | Length, Width, Height, Top x min, Top x max, Top z min, Top z max (all mm) | yes | yes | yes | changed: Top x max to 30 mm |
+| 07-extrude | `solid.extrude` | Distance (mm) | yes | yes | yes | changed: Distance to 16 mm |
+| 08-extrude-cut | `solid.extrude` (cut) | Distance (mm) | yes | yes | yes | changed: Distance to 6 mm |
+| 09-extrude-taper | `solid.extrude` (taper) | Distance (mm), Taper angle (deg) | yes | yes | yes | changed: Taper angle to 8 deg |
+| 10-revolve | `solid.revolve` | Angle (deg) | yes | yes | yes | changed: Angle to 180 deg |
+| 11-sweep | `solid.sweep` | Scale (no unit) | yes | yes | yes | changed: Scale to 1.5; Twist (deg) is an input too when given |
+| 12-loft | `solid.loft` | none | skipped | - | - | not parametrizable in 0.67: no numeric input (its sections are sketches) |
+| 13-hole-simple | `solid.hole` (simple) | Diameter (mm), Depth (mm) | yes | yes | yes | changed: Diameter to 8 mm; radii checked |
+| 14-hole-drilled | `solid.hole` (drilled) | Diameter (mm), Depth (mm), Tip angle (deg) | yes | yes | yes | changed: Tip angle to 90 deg |
+| 15-hole-counterbore | `solid.hole` (counterbore) | Diameter (mm), Counterbore diameter (mm), Counterbore depth (mm) | yes | yes | yes | changed: Counterbore diameter to 9 mm; radii checked |
+| 16-hole-countersink | `solid.hole` (countersink) | Diameter (mm), Depth (mm), Countersink diameter (mm), Countersink angle (deg) | yes | yes | yes | changed: Countersink diameter to 10 mm |
+| 17-hole-tapped | `solid.hole` (tapped, `thread: M6`) | Diameter (mm), Depth (mm) | yes | yes | yes | changed: Depth to 6 mm; the thread size is a designation, not a number |
+| 18-fillet | `solid.fillet` | Radius (mm) | yes | yes | yes | changed: Radius to 5 mm; radii checked |
+| 19-chamfer | `solid.chamfer` | Distance (mm) | yes | yes | yes | changed: Distance to 3 mm |
+| 20-chamfer-angle | `solid.chamfer` (distance and angle) | Distance (mm), Angle (deg) | yes | yes | yes | changed: Angle to 40 deg |
+| 21-shell | `solid.shell` | Thickness (mm) | yes | yes | yes | changed: Thickness to 3 mm |
+| 22-draft | `solid.draft` | Angle (deg) | yes | yes | yes | changed: Angle to 8 deg |
+| 23-offset-face | `solid.offset_face` | Distance (mm) | yes | yes | yes | changed: Distance to 8 mm |
+| 24-pattern-rectangular | `solid.pattern.rectangular` | Quantity (no unit), Spacing (mm) | yes | yes | yes | changed: Quantity to 5, Spacing to 12 mm; radii checked |
+| 25-pattern-circular | `solid.pattern.circular` | Quantity (no unit), Total angle (deg) | yes | yes | yes | changed: Quantity to 8 |
+| 26-mirror | `solid.mirror` | none | skipped | - | - | not parametrizable in 0.67: no numeric input (its plane and features are references) |
+| 27-thicken | `surface.thicken` | Thickness (mm) | yes | yes | yes | changed: Thickness to 3 mm |
+| 28-sheet-flange | `sheet.flange` (edge flange) | Height (mm), Angle (deg), Bend radius (mm) | yes | yes | yes | changed: Height to 50 mm |
+| 29-sketch-linear | `sketch.dimension` (horizontal, vertical) | LinearDimension (mm) x 2 | yes | yes | yes | changed: the 40 mm one to 55 mm |
+| 30-sketch-diameter | `sketch.dimension` (diameter) | DiameterDimension (mm) | yes | yes | yes | changed: to 30 mm; radii checked |
+| 31-sketch-radius | `sketch.dimension` (radius) | RadialDimension (mm) | yes | yes | yes | changed: to 12 mm; radii checked |
+| 32-sketch-angle | `sketch.dimension` (angle) | AngularDimension (deg) | yes | yes | yes | changed: to 45 deg |
+| bracket | example: bracket | 10 inputs of 6 features | yes | yes | yes | five parameters changed together; see examples/README.md |
+| knob | example: knob | 4 inputs of 3 features | yes | yes | yes | three parameters changed together; see examples/README.md |
+
+**30 kinds pass and 2 are skipped.** Every case and both examples run in CI on each pull
+request that touches the crate (`.github/workflows/make-parametric-plugin.yml`, step "Coverage
+sweep"). The step prints, for each case, the inputs it scanned and the volume and box before
+the change, after it, and of the reference. A test (`tests/coverage.rs`) fails when a case file
+has no row here.
+
+**Not covered: numbers that are not model parameters in SolidCraft 0.67.** A primitive's
+placement (a box's `corner`, a cylinder's `base`), a hole's `position`, and the points that pick
+edges and faces are coordinates, not inputs. `parameters.list` has no row for them, so a scan
+cannot see them and a change of a parameter does not move them. A kind that is in SolidCraft
+0.67 but not in the table (for example ribs, bosses, frames, cell grids, the surface commands
+other than thicken, and the other sheet-metal commands) is read the same way, through
+`parameters.list`, but has no case yet.
+
+## Running it
+
+```sh
+cargo test -p make-parametric-plugin
+python3 -I -m unittest discover -s crates/make-parametric-plugin/ci -p 'test_*.py'
+# with solidcraft-cli 0.67.0 and wasm-tools on PATH (ci/install-tools.sh):
+sh crates/make-parametric-plugin/package.sh target/make-parametric-plugin/make-parametric
+python3 -I crates/make-parametric-plugin/ci/coverage_check.py \
+  --package target/make-parametric-plugin/make-parametric \
+  --cases crates/make-parametric-plugin/coverage,crates/make-parametric-plugin/examples \
+  --solidcraft solidcraft-cli --scratch target/make-parametric-plugin/coverage
+```
