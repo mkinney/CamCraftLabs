@@ -1,9 +1,9 @@
-//! Threads the user names (CamCraftLabs#33) or confirms (tapped.rs, CamCraftLabs#616): standard
-//! tap, deep thread, tap room in a blind hole (taproom.rs), small tap, hard material, too short
-//! to hold (engage.rs, CamCraftLabs#635). Provenance: thread series from Machinery's Handbook
-//! (data/machinability/threads.json); the limits from the sources of MACH-THREAD in rules.json;
-//! the reader of designations is our own.
+//! Threads the user names (CamCraftLabs#33) or confirms (tapped.rs, #616): standard tap, deep
+//! thread, tap room in a blind hole (taproom.rs), small tap, hard material, too short to hold
+//! (engage.rs, #635). Provenance: thread series from Machinery's Handbook (threads.json); limits
+//! from the sources of MACH-THREAD in rules.json; the reader of designations is our own.
 
+use crate::engage::{self, Length};
 use crate::geom::V;
 use crate::material::Material;
 use crate::rules::{Hit, HitSpec, Rules, hit};
@@ -103,8 +103,7 @@ fn inches(t: &str) -> Option<f64> {
     }
 }
 
-/// Reads a designation such as `M6x1`, `M10`, `1/4-20 UNC`, `#10-32`, `1-1/2-6`, `1/8-27 NPT`,
-/// `G 1/4` or `M8x1 LH`.
+/// Reads a designation: `M6x1`, `M10`, `1/4-20 UNC`, `#10-32`, `1-1/2-6`, `1/8-27 NPT`, `M8x1 LH`.
 pub fn parse(spec: &str) -> Result<Thread, String> {
     let t = table()?;
     let mut s = spec.trim().to_ascii_uppercase();
@@ -305,13 +304,14 @@ pub fn check(rules: &Rules, spec: &ThreadSpec, m: &Material, at: V) -> Result<Ve
         faces: &[],
         from: "named in the settings",
     };
-    check_at(rules, spec, m, place)
+    check_at(rules, spec, Length::Given(spec.depth), m, place)
 }
 
-/// The findings of one thread at `place`, in a part of this material.
+/// The findings of one thread at `place`; `have` is the length MACH-THREAD-ENGAGE compares.
 pub fn check_at(
     rules: &Rules,
     spec: &ThreadSpec,
+    have: Length,
     m: &Material,
     place: Place,
 ) -> Result<Vec<Hit>, String> {
@@ -394,6 +394,6 @@ pub fn check_at(
         );
     }
     o.hits
-        .extend(crate::engage::check(rules, &t, spec, m, &o.place));
+        .extend(engage::check(rules, &t, spec, have, m, &o.place));
     Ok(o.hits)
 }
