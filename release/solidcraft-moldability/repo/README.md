@@ -1,15 +1,17 @@
 # Moldability for SolidCraft
 
 A SolidCraft plugin that checks whether the open design can be molded, and where not: draft,
-undercuts, wall thickness, corners, ribs and bosses for injection molding, and the part checks of
-gravity casting. Each finding is a row in the docked **Moldability** panel; click it and SolidCraft
+undercuts, walls, corners, ribs, gussets, bosses, holes, lettering, molded threads, snap-fit arms
+and living hinges for injection molding, and the part checks of rotational molding, molded rubber
+and gravity casting. Each finding is a row in the docked **Moldability** panel; click it and SolidCraft
 selects its faces. It runs inside SolidCraft's plugin sandbox, needs no account and sends nothing
 over the network.
 
 It checks the part, and two buttons add missing draft and round sharp inside corners. **Make
 mold** cuts a simple two-plate mold (flat parting plane, sprue, runner, gate, vents, ejector and
-dowel holes) for the injection machine chosen in Settings, or a gravity mold, and refuses one that
-does not fit the machine. It does not make a mold with slides or a shaped parting surface.
+dowel holes) for the injection machine chosen in Settings, a three-plate mold when the gate is a
+pin gate, or a gravity mold. It refuses a mold that does not fit the machine, and it makes none for
+rotational molding or molded rubber. It does not make a mold with slides or a shaped parting surface.
 
 This repository holds only the release: the workflow that builds the plugin from
 [CamCraftLabs](https://github.com/mkinney/CamCraftLabs) at the commit named in `source.toml`, tests
@@ -62,8 +64,8 @@ downloading code that adds features (SolidCraft `crates/ui-egui/src/plugin_insta
 
 1. Open a design with a solid body.
 2. Click **Moldability** on the **Inspect** tab. The dialog asks for the process (injection molding,
-   or a gravity casting process), the material, the pull direction (the way the moving half leaves
-   the part), the height of the parting plane (-1: the lowest point of the part along the pull) and
+   rotational molding, molded rubber, or a gravity casting process), the material,
+   the pull direction (the way the moving half leaves the part), the height of the parting plane (-1: the lowest point of the part along the pull) and
    an optional texture depth, and the side actions: the ways slides leave the part, across the
    pull (`+y`, or `+y;-x`; empty for none). The defaults are the command-line tool's: injection,
    PP, pull +Z, no side action.
@@ -117,9 +119,11 @@ Injection molding (the limits and their sources are in CamCraftLabs' `data/mold/
 | `MOLD-GUSSET` | Gusset out of proportion | A gusset (a thin, sloped plate that braces a boss, rib or wall) higher than 95 % of what it braces, or thicker than 2/3 of the wall (costly); 1/2 to 2/3 of the wall, or a sharp inside corner at the boss (notes). Each finding gives the height ratio and the thickness ratio |
 | `MOLD-BOSS-GAP` | Boss too close | A boss that stands less than 3 mm clear of a side wall without touching it, or two bosses less than 2 x the wall apart (clear gap, boss outside to wall inside or boss to boss); a boss tied to the wall by a rib passes |
 | `MOLD-HINGE` | Living hinge | A hinge that you mark in the dialog (its web is then left out of `MOLD-WALL` and `MOLD-THICK`): a land under 3 x the web or a shoulder radius under 0.38 mm; with a gate set, a gate within one land length of the hinge or a weld line across it (costly); a web outside 0.38 to 0.51 mm, or a material other than PP (note). The panel shows web, land, radius and gate distance with their limits |
-| `MOLD-SHRINK-ANISO` | Unequal shrinkage along and across the flow | A glass-filled resin whose flow runs one way for more than 50 mm (a gate near one end of the long side, or no gate set); a middle gate or several gates give a note |
+| `MOLD-SHRINK-ANISO` | Unequal shrinkage along and across the flow | A thin flat or box-like part in a glass-filled resin whose flow runs one way for more than 50 mm, from a gate near one end of the long side. With no gate set, the suggested gate is used. A middle gate, several gates or any other part shape gives a note |
 | `MOLD-BOSS` | Boss that will sink or crack | A boss whose wall, from its outside to its core hole, is thicker than 0.6 x the wall; a boss joined to a wall or rib as a thick section |
 | `MOLD-HOLE-EDGE` | Hole too near an edge or another hole | The web from the side of a hole to the edge of the part, or to the next hole, is under 1 x the hole diameter (the larger one for two holes): the weld line behind the hole sits in a narrow web that cracks first. A note, but costly in a glass-filled grade (`pa66-gf`, `pa6-gf`); the command-line tool also takes `--glass-filled` for a filled plastic that is not in the list, and asks 3 x for a threaded hole |
+| `MOLD-CORE-PIN` | Long thin core | A round hole along the pull, too deep for the core pin that forms it: a blind hole over 3 x its diameter (over 2 x below 12.7 mm), or a through hole over 6 x; a note from 4 x for a through hole under 12.7 mm |
+| `MOLD-TEXT` | Text or detail too fine | Lettering raised or sunk more than 0.25 mm, with side walls that slope less than 30 degrees, or with strokes narrower than 2 x the height or 0.5 mm. One note for each logo or label; the draft and corner findings on its faces are folded into it, and it takes the most serious severity of them |
 | `MOLD-SNAP` | Snap-fit arm strain | For each straight arm named in the **Snap-fit arms** field (its faces, as `F3,F4,F5`): its length, root thickness, hook overlap and the strain as it bends over the hook. It will fail over the plastic's limit for one assembly (ABS 1.8 %, PC 4.0 %, PA 4.0 %, PA with glass 1.5 %); a note when it holds for one assembly only (above 60 % of that), or for repeated use too. A plastic with no known limit (PP, PE, PS, POM, TPU) gets the strain and no limit |
 
 Below the findings, the **Hints** table gives advice for injection molding, each hint with its
@@ -131,6 +135,19 @@ from the gate, not from a flow simulation. A click on a hint selects its faces.
 | `MOLD-GATE` | Where to gate: the thickest section, near the middle of the part, off textured faces |
 | `MOLD-WELD` | A weld line, where two flow fronts meet: behind a hole, round a boss's core hole, or between two gates, with its distance from the gate. Vent there, or move the gate so the line lands in a low-stress, hidden place |
 | `MOLD-VENT` | The last place to fill, where the air is trapped: put a vent there |
+
+Rotational molding (process `rotational`, HDPE or LDPE) checks the outside skin of a hollow part:
+`ROTO-CORNER` (corner radius under 4.8 mm), `ROTO-ANGLE` (corner narrower than 90 degrees),
+`ROTO-WALL` (wall under 1.3 mm), `ROTO-PASSAGE` (hollow rib or passage narrower than 4 x the wall),
+`ROTO-BOSS` (solid boss) and `ROTO-PANEL` (large flat panel, a note), plus `MOLD-DRAFT` and
+`MOLD-UNDERCUT`.
+
+Molded rubber (process `rubber`, with a Shore A hardness): `RUBBER-KNIFE-EDGE` (an edge that tears:
+it needs a flat of at least 0.25 mm), `RUBBER-HOLE` (hole deeper than 2 x its diameter, or narrower
+than 1.27 mm), `RUBBER-CORNER` (corner radius under 0.25 mm; a note up to 1.27 mm),
+`RUBBER-PARTING-EDGE` (a round on an edge at the parting line), `RUBBER-UNDERCUT` (an undercut, as a
+cost with its measured per cent) and `RUBBER-HARDNESS` (an undercut in a rubber under 30 or over 80
+Shore A, a note).
 
 Gravity casting (process `gravity-permanent`, `zamak-gravity`, `gravity-sand` or `gravity-plaster`,
 with a metal the process takes): `CAST-DRAFT` (permanent-mold face without enough draft),
