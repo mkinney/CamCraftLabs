@@ -10,6 +10,7 @@
 //! "no such file" when nothing is there.
 
 use crate::list::{Model, Saved};
+use crate::text::{t, tf};
 use machinability::fix::Pick;
 
 /// What a work-folder read gave: the bytes, or the error.
@@ -33,9 +34,9 @@ pub fn panel(read: Read) -> Result<Option<Saved>, String> {
     match read {
         Read::Bytes(bytes) => crate::list::parse_saved(&bytes),
         Read::Missing => Ok(None),
-        Read::Failed(why) => Err(format!(
-            "The panel's saved list cannot be read ({}): press Rate again.",
-            without_full_stop(&why)
+        Read::Failed(why) => Err(tf(
+            "status.saved_failed",
+            &[("reason", &without_full_stop(&why))],
         )),
     }
 }
@@ -76,20 +77,15 @@ pub fn button(
     }
 }
 
-/// The status after a click on a place row of a panel that does not read: **Fix chosen** still
-/// rounds it if it is a sharp corner (reviews of PRs #410 and #413). With no list the row id
-/// does not say the rule, and the fix (`fix::plan`) refuses a place of any other rule, so the
-/// sentence says the condition. A fixed sentence that fits the status rows whole; the read
-/// error itself is in the click's reply and in the status of any other row.
-pub const PLACE_STILL_FIXES: &str = "Fix chosen still rounds this place if it is a sharp corner. For the whole list, press Rate again: the saved list does not read.";
-
 /// The status after a click on `row` when the saved panel does not read (`text`, from
-/// [`panel`]): on a place row [`PLACE_STILL_FIXES`], since [`button`] takes that one finding
-/// without the list (and the fix rounds it only if it is a sharp corner); on any other row
-/// `text`.
+/// [`panel`]): `text`, but on a place row a fixed sentence that fits the status rows whole. There
+/// **Fix chosen** still rounds the place if it is a sharp corner (reviews of PRs #410 and #413),
+/// since [`button`] takes that one finding without the list. The row id does not say the rule,
+/// and the fix (`fix::plan`) refuses a place of any other rule, so the sentence says the
+/// condition; the read error itself is in the click's reply.
 pub fn click_status(row: &str, text: &str) -> String {
     match place_pick(row) {
-        Some(_) => PLACE_STILL_FIXES.to_string(),
+        Some(_) => t("status.place_still_fixes").to_string(),
         None => text.to_string(),
     }
 }

@@ -12,7 +12,8 @@ mod syntax;
 pub use syntax::{Clause, Op, Requirement, What, parse};
 
 use crate::Rated;
-use crate::panel::{severity_id, severity_word};
+use crate::panel::severity_id;
+use crate::text::{severity, t, tf, tn};
 use machinability::Analysis;
 use serde_json::{Value, json};
 
@@ -46,7 +47,7 @@ pub fn change(params: &Value) -> Result<Change, String> {
     let text = match params.get(KEY) {
         None | Some(Value::Null) => return Ok(Change::Keep),
         Some(Value::String(s)) => s.trim(),
-        Some(_) => return Err("give the requirement as text".into()),
+        Some(_) => return Err(t("error.requirement_text").into()),
     };
     if text.is_empty() {
         Ok(Change::Keep)
@@ -109,9 +110,9 @@ impl Verdict {
     }
     pub fn label(self) -> &'static str {
         match self {
-            Verdict::Passed => "Passed",
-            Verdict::Failed => "Failed",
-            Verdict::NeedsReview => "Needs review",
+            Verdict::Passed => t("requirement.passed"),
+            Verdict::Failed => t("requirement.failed"),
+            Verdict::NeedsReview => t("requirement.needs_review"),
         }
     }
 }
@@ -135,18 +136,16 @@ fn ran(a: &Analysis, id: &str) -> Result<bool, String> {
 /// Why rule `id` did not run: the setting it needs.
 fn not_run(id: &str) -> String {
     let setting = match id {
-        "MACH-STOCK" => "no stock size is given",
-        "MACH-TRAVEL" | "MACH-NEAR-TRAVEL" => "no machine travel is given",
-        "MACH-THREAD" | "MACH-THREAD-ENGAGE" => "no thread is given",
-        "MACH-FINISH" => "no finish finer than the standard one is given",
-        _ => "these settings do not run it",
+        "MACH-STOCK" => "requirement.not_run.stock",
+        "MACH-TRAVEL" | "MACH-NEAR-TRAVEL" => "requirement.not_run.travel",
+        "MACH-THREAD" | "MACH-THREAD-ENGAGE" => "requirement.not_run.thread",
+        "MACH-FINISH" => "requirement.not_run.finish",
+        _ => "requirement.not_run.other",
     };
-    format!("not rated: {setting}")
-}
-
-fn places(n: usize, of: &str) -> String {
-    let s = if n == 1 { "" } else { "s" };
-    format!("{n} finding{s} {of}")
+    tf(
+        "requirement.not_run",
+        &[("rule", &id), ("setting", &t(setting))],
+    )
 }
 
 fn check(c: &Clause, a: &Analysis) -> Result<Check, String> {
@@ -154,23 +153,39 @@ fn check(c: &Clause, a: &Analysis) -> Result<Check, String> {
     let (holds, why) = match c {
         Clause::Score(op, limit) => {
             let shown = a.score.round();
-            (op.holds(shown, *limit), format!("score {shown:.0}"))
+            (
+                op.holds(shown, *limit),
+                tf("requirement.score", &[("score", &format!("{shown:.0}"))]),
+            )
         }
         Clause::Setups(op, limit) => (
             op.holds(a.setups as f64, *limit),
-            format!("{} setup{}", a.setups, if a.setups == 1 { "" } else { "s" }),
+            tn(
+                ("requirement.setups.one", "requirement.setups.other"),
+                a.setups,
+                &[],
+            ),
         ),
-        Clause::No(What::Any) => (found.is_empty(), places(found.len(), "in all")),
+        Clause::No(What::Any) => (
+            found.is_empty(),
+            tn(
+                ("requirement.all.one", "requirement.all.other"),
+                found.len(),
+                &[],
+            ),
+        ),
         Clause::No(What::Severity(s)) => {
             let n = found
                 .iter()
                 .filter(|f| severity_id(&f.severity) == *s)
                 .count();
-            (n == 0, places(n, &severity_word(s).to_lowercase()))
+            let word = severity(s).to_lowercase();
+            let forms = ("requirement.severity.one", "requirement.severity.other");
+            (n == 0, tn(forms, n, &[("severity", &word)]))
         }
         Clause::No(What::Rule(id)) => {
             if !ran(a, id)? {
-                let why = format!("{id} {}", not_run(id));
+                let why = not_run(id);
                 return Ok(Check {
                     clause: c.text(),
                     verdict: Verdict::NeedsReview,
@@ -178,7 +193,8 @@ fn check(c: &Clause, a: &Analysis) -> Result<Check, String> {
                 });
             }
             let n = found.iter().filter(|f| f.rule_id == *id).count();
-            (n == 0, places(n, &format!("of {id}")))
+            let forms = ("requirement.rule.one", "requirement.rule.other");
+            (n == 0, tn(forms, n, &[("rule", id)]))
         }
     };
     let verdict = if holds {
@@ -221,7 +237,7 @@ pub fn judge(text: &str, a: &Analysis) -> Judged {
                 text: text.into(),
                 verdict: Verdict::NeedsReview,
                 checks: Vec::new(),
-                summary: format!("Needs review: the requirement does not read ({why})."),
+                summary: tf("requirement.unreadable", &[("reason", &why)]),
             };
         }
     };
@@ -283,13 +299,19 @@ pub fn add(rated: &mut Rated, text: Option<&str>) {
         .into_iter()
         .flat_map(char::to_lowercase)
         .collect();
-    let rows = crate::panel::rows_of(&format!("Requirement {lower}{}", words.as_str()), ROWS);
+    let rows = crate::panel::rows_of(
+        &tf(
+            "requirement.row",
+            &[("verdict", &format!("{lower}{}", words.as_str()))],
+        ),
+        ROWS,
+    );
     rating.splice(at..at, rows);
     let saved = crate::list::Saved {
         model: rated.model.clone(),
         view: Default::default(),
         chosen: None,
-        status: crate::rated::RATED.into(),
+        status: t("status.rated").into(),
     };
     rated.cells = crate::report::screen(&saved);
 }

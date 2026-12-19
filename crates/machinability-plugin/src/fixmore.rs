@@ -5,6 +5,7 @@
 //! changes nothing) when the finding is still there or the volume is not the fix's.
 //! Provenance: our own code on the machinability crate's holefix module.
 
+use crate::text::{field_error, t, tf};
 use machinability::Analysis;
 use machinability::Settings;
 use machinability::brep::Brep;
@@ -25,10 +26,10 @@ pub fn schema() -> Value {
     let ids: Vec<&str> = Action::ALL.iter().map(|a| a.id()).collect();
     json!({"type": "object", "additionalProperties": true, "required": ["action"],
     "properties": {
-        "action": {"type": "string", "title": "Fix", "enum": ids},
-        "finding": {"type": "integer", "title": "Finding number (0 = the one nearest the point)",
+        "action": {"type": "string", "title": t("field.action"), "enum": ids},
+        "finding": {"type": "integer", "title": t("field.finding_near"),
                     "default": 0, "minimum": 0},
-        "near": {"type": "array", "title": "A point near the finding, mm", "unit": "mm",
+        "near": {"type": "array", "title": t("field.near"), "unit": "mm",
                  "items": {"type": "number"}, "minItems": 3, "maxItems": 3}
     }})
 }
@@ -50,7 +51,7 @@ pub fn action(params: &Value) -> Result<Action, String> {
         .get("action")
         .and_then(Value::as_str)
         .and_then(Action::parse)
-        .ok_or_else(|| format!("action: give one of {}", ids.join(", ")))
+        .ok_or_else(|| field_error("action", &tf("error.one_of", &[("ids", &ids.join(", "))])))
 }
 
 /// Which finding a call names.
@@ -68,12 +69,12 @@ pub fn which(params: &Value) -> Result<Which, String> {
         .filter(|v| !v.is_null() && v.as_u64() != Some(0));
     let p = params.get("near").filter(|v| !v.is_null());
     match (n, p) {
-        (Some(_), Some(_)) => Err("give finding or near, not both".into()),
+        (Some(_), Some(_)) => Err(tf("error.not_both", &[("a", &"finding"), ("b", &"near")])),
         (Some(v), None) => v
             .as_u64()
             .and_then(|n| usize::try_from(n).ok())
             .map(Which::Number)
-            .ok_or_else(|| "finding: give a finding number (1, 2, ...)".into()),
+            .ok_or_else(|| field_error("finding", t("error.finding_number"))),
         (None, Some(v)) => {
             let xs: Vec<f64> = v
                 .as_array()
@@ -81,10 +82,10 @@ pub fn which(params: &Value) -> Result<Which, String> {
                 .unwrap_or_default();
             match xs[..] {
                 [x, y, z] if xs.iter().all(|c| c.is_finite()) => Ok(Which::Near([x, y, z])),
-                _ => Err("near: give a point [x, y, z] in mm".into()),
+                _ => Err(field_error("near", t("error.point"))),
             }
         }
-        (None, None) => Err("give finding (a number) or near ([x, y, z] in mm)".into()),
+        (None, None) => Err(t("error.which").into()),
     }
 }
 
@@ -114,12 +115,14 @@ pub fn number(a: &Analysis, brep: &Brep, which: &Which, rules: &[&str]) -> Resul
         }
     }
     best.map(|(_, n)| n).ok_or_else(|| {
-        format!(
-            "no {} finding within {NEAR_PICK} mm of ({:.1}, {:.1}, {:.1})",
-            rules.join(" or "),
-            p[0],
-            p[1],
-            p[2]
+        let rules = rules.join(&format!(" {} ", t("error.none_near.or")));
+        tf(
+            "error.none_near",
+            &[
+                ("rules", &rules),
+                ("distance", &NEAR_PICK),
+                ("point", &crate::fix::at_text(p)),
+            ],
         )
     })
 }
@@ -152,9 +155,10 @@ pub fn plan(
 /// The Fillet feature to edit, from the replies of `inspect.face_kernel_info` (its `made_by`)
 /// and `timeline.inspect` of that feature: its id and name, or why the radius cannot be grown.
 pub fn fillet_feature(made_by: &Value, inspected: &Value) -> Result<(Value, String), String> {
-    let id = made_by.get("id").filter(|v| !v.is_null()).ok_or(
-        "SolidCraft does not say which feature made this radius (a body imported from STEP has no features); change the radius where it was made",
-    )?;
+    let id = made_by
+        .get("id")
+        .filter(|v| !v.is_null())
+        .ok_or(t("fillet.unknown"))?;
     let name = inspected
         .get("name")
         .or_else(|| made_by.get("name"))
@@ -167,16 +171,15 @@ pub fn fillet_feature(made_by: &Value, inspected: &Value) -> Result<(Value, Stri
         .and_then(Value::as_str)
         .unwrap_or(kind);
     if kind != "fillet" {
-        return Err(format!(
-            "the radius was made by the {type_name} feature \"{name}\", not by a Fillet feature; change the radius in that feature"
+        return Err(tf(
+            "fillet.other_feature",
+            &[("kind", &type_name), ("name", &name)],
         ));
     }
     if inspected.get("suppressed") == Some(&Value::Bool(true))
         || inspected.get("rolled_back") == Some(&Value::Bool(true))
     {
-        return Err(format!(
-            "the Fillet feature \"{name}\" is suppressed or rolled back"
-        ));
+        return Err(tf("fillet.suppressed", &[("name", &name)]));
     }
     let def = inspected.get("definition").unwrap_or(&Value::Null);
     if def
@@ -184,17 +187,13 @@ pub fn fillet_feature(made_by: &Value, inspected: &Value) -> Result<(Value, Stri
         .and_then(Value::as_array)
         .is_some_and(|a| !a.is_empty())
     {
-        return Err(format!(
-            "the Fillet feature \"{name}\" gives its edges their own radii; change this edge's radius there"
-        ));
+        return Err(tf("fillet.own_radii", &[("name", &name)]));
     }
     if def
         .get("style")
         .is_some_and(|s| !s.is_null() && s != "constant")
     {
-        return Err(format!(
-            "the Fillet feature \"{name}\" is not a constant-radius fillet; change it there"
-        ));
+        return Err(tf("fillet.not_constant", &[("name", &name)]));
     }
     Ok((id.clone(), name))
 }
@@ -209,18 +208,12 @@ pub fn chamfer_params(inspected: &Value, name: &str) -> Result<Value, String> {
         .and_then(Value::as_str)
         .is_some_and(|t| t != "constant")
     {
-        return Err(format!(
-            "the Fillet feature \"{name}\" is not a constant-radius fillet; make the chamfer there by hand"
-        ));
+        return Err(tf("fillet.chamfer_not_constant", &[("name", &name)]));
     }
     let edges = def
         .get("edges")
         .filter(|e| e.as_array().is_some_and(|a| !a.is_empty()))
-        .ok_or_else(|| {
-            format!(
-                "the Fillet feature \"{name}\" picks faces, not edges, so a Chamfer cannot take them; make the chamfer by hand"
-            )
-        })?;
+        .ok_or_else(|| tf("fillet.chamfer_faces", &[("name", &name)]))?;
     let mut out = json!({ "edges": edges });
     for k in ["body", "tangent_chain"] {
         if let Some(v) = def.get(k).filter(|v| !v.is_null()) {
@@ -235,16 +228,13 @@ pub fn chamfer_params(inspected: &Value, name: &str) -> Result<Value, String> {
 /// taken back.
 pub fn failing(reply: &Value) -> Option<String> {
     if reply.get("rolled_back") == Some(&Value::Bool(true)) {
-        return Some(
-            "the feature is after the timeline marker, so the change is not built; move the marker to the end and try again"
-                .into(),
-        );
+        return Some(t("fix.after_marker").into());
     }
     let list = reply.get("failing").and_then(Value::as_array)?;
     (!list.is_empty()).then(|| {
-        format!(
-            "the edit makes other features fail: {}",
-            Value::Array(list.clone())
+        tf(
+            "fix.others_fail",
+            &[("features", &Value::Array(list.clone()))],
         )
     })
 }
@@ -259,7 +249,7 @@ pub fn check(
     s: &Settings,
 ) -> Result<Outcome, String> {
     let after_brep = machinability_web::step::read(after_text)
-        .map_err(|x| format!("the changed design does not read back: {x}; nothing was changed"))?;
+        .map_err(|x| tf("fix.unreadable", &[("reason", &x)]))?;
     let after = machinability::analyze("design", &after_brep, s)?;
     let grown = after.volume - before.volume;
     holefix::accept(
@@ -273,22 +263,23 @@ pub fn check(
 
 /// The panel's status line after a fix.
 pub fn status(e: &Edit, o: &Outcome) -> String {
-    format!(
-        "Finding {}: {}: {} finding(s) gone, {} left, {} new. Undo takes it back.",
-        e.number,
-        e.text,
-        o.gone.len(),
-        o.kept.len(),
-        o.new.len()
+    tf(
+        "fix.done",
+        &[
+            ("n", &e.number),
+            ("what", &e.text),
+            ("gone", &o.gone.len()),
+            ("left", &o.kept.len()),
+            ("new", &o.new.len()),
+        ],
     )
 }
 
 /// A fix that applies nothing: the reply and the panel's status line.
 pub fn refusal(act: Action, number: Option<usize>, why: &str) -> (Value, String) {
-    let status = format!(
-        "{} not applied: {}. The design is as it was.",
-        act.title(),
-        crate::fix::clip(why, 400)
+    let status = tf(
+        "fix.not_applied",
+        &[("fix", &act.title()), ("why", &crate::fix::clip(why, 400))],
     );
     let reply = json!({
         "applied": false,

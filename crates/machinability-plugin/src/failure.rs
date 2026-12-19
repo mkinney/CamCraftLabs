@@ -7,9 +7,11 @@
 //! Provenance: our own wording; the error kinds are SolidCraft's `plugin-error` (wit/plugin.wit).
 
 use crate::report::Cell;
+use crate::text::{t, tf};
 use machinability::Settings;
 use machinability::brep::Brep;
 use machinability::geom::{Mesh, sample_count};
+use plugin_panel::text::is_filled;
 
 /// SolidCraft's `plugin-error`, without the WebAssembly bindings, so it is tested natively.
 #[derive(Debug, Clone, PartialEq)]
@@ -30,10 +32,6 @@ pub struct Plain {
     pub todo: String,
 }
 
-/// What to do when the design is too large for the plugin: the tools that read STEP outside
-/// SolidCraft have no plugin limits.
-pub const USE_THE_CLI: &str = "Export the design to a STEP file and rate it with the machinability command-line tool or web page, which have no plugin limits.";
-
 fn sentence(s: &str) -> String {
     let s = s.trim().trim_end_matches('.');
     let mut c = s.chars();
@@ -47,58 +45,47 @@ fn sentence(s: &str) -> String {
 pub fn plain(f: &Failure) -> Plain {
     let (problem, todo) = match f {
         Failure::PermissionDenied(r) => (
-            format!("SolidCraft did not allow the plugin to do this: {r}"),
-            "Install the plugin again (Preferences > Plugins) and approve the file commands and a work folder.".to_string(),
+            tf("failure.permission", &[("reason", r)]),
+            "failure.permission.todo",
         ),
         Failure::CommandFailed { command, reason } if command == "file.export_step" => (
-            format!("SolidCraft could not export the design to STEP: {reason}"),
-            "Check that the work folder chosen at install still exists and can be written, then press Rate again.".into(),
+            tf("failure.export", &[("reason", reason)]),
+            "failure.export.todo",
         ),
         Failure::CommandFailed { command, reason } => (
-            format!("SolidCraft's command {command} failed: {reason}"),
-            "Press Rate again. If it fails again, report it with the plugin's lines of the SolidCraft log.".into(),
+            tf(
+                "failure.command",
+                &[("command", command), ("reason", reason)],
+            ),
+            "failure.command.todo",
         ),
-        Failure::LimitExceeded(r) => (
-            format!("the plugin reached a SolidCraft limit: {r}"),
-            USE_THE_CLI.into(),
-        ),
+        Failure::LimitExceeded(r) => (tf("failure.limit", &[("reason", r)]), "failure.limit.todo"),
         Failure::InvalidInput { field, reason } if field == "row" => {
-            (reason.clone(), "Press Rate again, then click the finding.".into())
+            (reason.clone(), "failure.row.todo")
         }
-        Failure::InvalidInput { reason, .. } => (
-            reason.clone(),
-            "Open Settings, correct the value and press Rate again.".into(),
-        ),
-        Failure::Trap(r) => (
-            format!("the plugin stopped on an internal error: {r}"),
-            "Press Rate again. If it stops again, report it with the plugin's lines of the SolidCraft log.".into(),
-        ),
-        Failure::Cancelled => ("the run was cancelled".into(), "Press Rate again.".into()),
-        Failure::Unsupported(r) if r.contains("no body") => (
-            r.clone(),
-            "Open a design with a solid body, then press Rate again.".into(),
-        ),
-        Failure::Unsupported(r) if r.contains("command-line tool") => {
-            (r.clone(), USE_THE_CLI.into())
+        Failure::InvalidInput { reason, .. } => (reason.clone(), "failure.input.todo"),
+        Failure::Trap(r) => (tf("failure.trap", &[("reason", r)]), "failure.trap.todo"),
+        Failure::Cancelled => (t("failure.cancelled").into(), "failure.cancelled.todo"),
+        // The plugin's own refusals, known by their text in the user's language.
+        Failure::Unsupported(r) if r == t("error.no_body") => (r.clone(), "failure.no_body.todo"),
+        // Too large for the plugin: the tools that read STEP outside SolidCraft have no limits.
+        Failure::Unsupported(r)
+            if is_filled(t("error.too_large"), r) || is_filled(t("error.memory"), r) =>
+        {
+            (r.clone(), "failure.limit.todo")
         }
-        Failure::Unsupported(r) => (
-            r.clone(),
-            "Change the design or the settings, then press Rate again.".into(),
-        ),
+        Failure::Unsupported(r) => (r.clone(), "failure.unsupported.todo"),
     };
     Plain {
         problem: sentence(&problem),
-        todo,
+        todo: t(todo).into(),
     }
 }
-
-/// The status line of a rating that did not finish.
-pub const NOT_RATED: &str = "Not rated: the rating did not finish.";
 
 /// The panel after a failed rating: no rows of an old rating; the status says it is not rated,
 /// and the list says what went wrong and what to do, in whole rows (CamCraftLabs#309).
 pub fn rate_cells(p: &Plain) -> Vec<(String, Cell)> {
-    let mut out = crate::panel::status(NOT_RATED);
+    let mut out = crate::panel::status(t("status.not_rated"));
     out.extend(crate::panel::text_rows(
         "findings",
         &[p.problem.clone(), p.todo.clone()],
@@ -108,9 +95,9 @@ pub fn rate_cells(p: &Plain) -> Vec<(String, Cell)> {
 
 /// The status line after a fix that did not run: the rating above it still stands.
 pub fn fix_status(p: &Plain) -> String {
-    format!(
-        "Not fixed, the design is as it was. {} {}",
-        p.problem, p.todo
+    tf(
+        "status.not_fixed",
+        &[("problem", &p.problem), ("todo", &p.todo)],
     )
 }
 
@@ -135,10 +122,12 @@ pub fn check_memory(need: usize, free: usize, limit: usize) -> Result<(), String
         return Ok(());
     }
     let mib = |b: usize| b.div_ceil(1 << 20);
-    Err(format!(
-        "this design is too large for the plugin's memory: rating it needs about {} MiB, and the plugin has {} MiB left of the {} MiB it may use. Use the command-line tool or the web page for it",
-        mib(need),
-        free >> 20,
-        mib(limit)
+    Err(tf(
+        "error.memory",
+        &[
+            ("need", &mib(need)),
+            ("free", &(free >> 20)),
+            ("limit", &mib(limit)),
+        ],
     ))
 }

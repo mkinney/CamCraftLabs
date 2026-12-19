@@ -10,6 +10,7 @@ mod schema_check;
 use machinability::holefix::Action;
 use machinability_plugin::intent::{self, Intent};
 use machinability_plugin::manifest::{ENTRIES, entry_text, manifest};
+use machinability_plugin::text::t;
 use machinability_plugin::{Rated, agent, update};
 use serde_json::{Value, json};
 
@@ -49,7 +50,7 @@ fn the_rate_reply_fits_its_schema_on_parts_with_and_without_fixes() {
     schema_check::check("rate.schema.json", &r.reply);
     // The note after a plugin update (CamCraftLabs#462) is a documented text field.
     let mut updated = r.reply;
-    updated[update::REPLY_KEY] = update::NOTE.into();
+    updated[update::REPLY_KEY] = t("status.updated").into();
     schema_check::check("rate.schema.json", &updated);
     let root = schema_check::schema("rate.schema.json");
     updated[update::REPLY_KEY] = json!(1);
@@ -204,7 +205,7 @@ fn without_an_intent_the_settings_are_used_and_the_reply_says_so() {
         assert_eq!(i["from"][f], "settings", "{f}");
     }
     // The panel says the plugin settings were used (CamCraftLabs#396).
-    assert!(r.model.rating.join(" ").contains(intent::NONE));
+    assert!(r.model.rating.join(" ").contains(t("intent.none")));
 }
 
 fn entry(name: &str) -> Value {
