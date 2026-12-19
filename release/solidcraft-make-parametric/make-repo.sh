@@ -4,7 +4,7 @@
 # workflow, tool install script, source.toml, README.md, CHANGELOG.md) and this
 # repository's LICENSE (Apache-2.0). Nothing else: no plugin code, no test
 # designs, no secrets. The same as release/solidcraft-moldability/make-repo.sh.
-# The owner chooses the repository; until then nothing is published.
+# The repository is mkinney/solidcraft-make-parametric. This script publishes nothing.
 # Original script.
 #
 #   sh release/solidcraft-make-parametric/make-repo.sh <empty folder>

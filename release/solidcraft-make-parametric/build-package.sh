@@ -9,13 +9,11 @@
 # <out folder> builds the component and writes the package folder. plugin.json
 # must have
 #   "id": "make-parametric",
-#   "updates": {"github": "<the release repository>"},
+#   "updates": {"github": "mkinney/solidcraft-make-parametric"},
 #   "min_host_version": "0.67.0" or later,
 # and a tests/ case for every entry (the workflow runs
 # `solidcraft-cli plugin test --require-cases` on the zip's files plus tests/).
-# The release repository is not chosen yet (the owner decides), so plugin.json
-# has no `updates` yet: manifest.rs must name the repository before the first
-# release.
+# manifest.rs does not write `updates` yet: it must before the first release.
 # package.sh may use cargo with the target wasm32-unknown-unknown and the
 # programs that the plugin repository's ci/install-tools.sh puts on PATH:
 # solidcraft-cli and wasm-tools.

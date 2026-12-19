@@ -2,9 +2,9 @@
 
 A SolidCraft plugin that turns the typed-in numbers of a finished design into named parameters.
 You drew a plate, put four 6.6 mm holes in it, rounded two edges at 3 mm and cut a 4 mm pocket.
-Now the customer wants M8 screws. Without parameters you edit four holes one by one. With this
-plugin you press **Scan**, tick the row `m6_clearance`, press **Apply**, and from then on the four
-holes follow one parameter: change it to 8 mm and all four change.
+Now the customer wants a looser fit for the M6 screws. Without parameters you edit four holes one
+by one. With this plugin you press **Scan**, see that the row `m6_clearance` is ticked, and press
+**Apply**. From then on the four holes follow one parameter: change it to 6.8 mm and all four change.
 
 It runs inside SolidCraft's plugin sandbox, needs no account, asks for no folder and sends nothing
 over the network.
@@ -19,7 +19,7 @@ code (`crates/make-parametric-plugin`), its issues and its guide are in CamCraft
 You need SolidCraft 0.67.0 or later.
 
 1. In SolidCraft open **Preferences > Plugins**.
-2. Choose **Install from URL…** and paste the name of this repository.
+2. Choose **Install from URL…** and paste `mkinney/solidcraft-make-parametric`.
 3. Choose **Review package**. The plugin asks for no command group and no folder: it only reads
    the design, adds parameters and changes feature and sketch values, the same as you can by hand.
 4. Choose **Install**. The **Make Parametric** button appears on the **Model** tab of the ribbon.
