@@ -1,1 +1,0 @@
-- Gussets are checked (MOLD-GUSSET): one higher than 95 % of the boss, wall or rib it braces, or thicker than 2/3 of the wall, is costly; thickness from 1/2 to 2/3 of the wall and a sharp inside corner at the boss are notes. Each finding gives the height ratio and the thickness ratio. A gusset is no longer reported as a rib (CamCraftLabs#624).

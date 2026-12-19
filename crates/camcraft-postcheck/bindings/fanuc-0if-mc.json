@@ -1,0 +1,30 @@
+{
+  "control": "fanuc-0if-mc",
+  "dwell_takes_x":
+    {"subject": "G04", "qualifier": "FANUC America training", "predicate": "requires_word", "object": "P or X", "source": "FANUC America Setup, Programming and Machining D74F-0210-PB11/02.1", "page": 139},
+  "semicolon_ends_block":
+    {"subject": "block", "qualifier": "FANUC America training", "predicate": "same_block", "object": "last G code wins when two share a modal group", "source": "FANUC America Setup, Programming and Machining D74F-0210-PB11/02.1", "page": 115},
+  "cycle_words_kept": [
+    {"words": "ZRQP",
+     "fact": {"subject": "drilling mode", "qualifier": "", "predicate": "note", "object": "data retention", "source": "FANUC Series 0i-MODEL F Plus For Machining Center System Operator's Manual, B-64694EN-2/01", "page": 39}}
+  ],
+  "rules": [
+    {"check": "cycle-words", "codes": ["G73", "G83"], "words": "Q", "severity": "error",
+     "fact": {"subject": "G73", "qualifier": "0i-F Plus", "predicate": "alarm_if", "object": "peck depth Q is missing or zero", "source": "FANUC Series 0i-MODEL F Plus Operation and Maintenance Handbook B-64697EN/01", "page": 412}},
+    {"check": "peck-positive", "codes": ["G73"], "zero_only": true, "severity": "error",
+     "fact": {"subject": "G73", "qualifier": "0i-F Plus", "predicate": "alarm_if", "object": "peck depth Q is missing or zero", "source": "FANUC Series 0i-MODEL F Plus Operation and Maintenance Handbook B-64697EN/01", "page": 412}},
+    {"check": "peck-positive", "codes": ["G83"], "zero_only": true, "severity": "error",
+     "fact": {"subject": "G83", "qualifier": "0i-F Plus", "predicate": "alarm_if", "object": "peck depth Q is missing or zero", "source": "FANUC Series 0i-MODEL F Plus Operation and Maintenance Handbook B-64697EN/01", "page": 412}},
+
+    {"check": "set-before-motion", "item": "plane", "severity": "error",
+     "fact": {"subject": "P3402#1", "qualifier": "0i-F Plus-M series", "predicate": "parameter_controls", "object": "initial G17 or G18 plane at power-on/clear", "source": "FANUC Series 0i-MODEL F Plus Operation and Maintenance Handbook B-64697EN/01", "page": 256}},
+    {"check": "set-before-motion", "item": "distance", "severity": "error",
+     "fact": {"subject": "P3402#3", "qualifier": "0i-F Plus", "predicate": "parameter_controls", "object": "initial G90 or G91 mode at power-on/clear", "source": "FANUC Series 0i-MODEL F Plus Operation and Maintenance Handbook B-64697EN/01", "page": 256}},
+
+    {"check": "feed-set", "severity": "error",
+     "fact": {"subject": "F", "qualifier": "0i-F Plus", "predicate": "alarm_if", "object": "cutting feed rate is zero", "source": "FANUC Series 0i-MODEL F Plus Operation and Maintenance Handbook B-64697EN/01", "page": 410}},
+
+    {"check": "arc-no-size", "severity": "error",
+     "fact": {"subject": "G02", "qualifier": "0i-F Plus", "predicate": "alarm_if", "object": "circular move with neither radius R nor centre offsets I, J or K", "source": "FANUC Series 0i-MODEL F Plus Operation and Maintenance Handbook B-64697EN/01", "page": 411}}
+  ]
+}

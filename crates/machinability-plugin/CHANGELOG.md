@@ -7,6 +7,16 @@ publishes as the release notes. An entry that waits for a release is a file in `
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-19
+
+- New check: a counterbore that does not fit its cap screw (MACH-CBORE, a note). The clearance hole names the socket head cap screw, metric or inch (1960 series); the counterbore should then be that screw's counterbore diameter (within 0.25 mm) and at least as deep as its head. The note names the nearest screw. A stepped bore whose smaller hole fits no screw, such as a bearing seat, gives no finding. A counterbore of the right size, and its clearance hole, are no longer "not a common drill size" (CamCraftLabs#640).
+- New check: a steel part that is hardened after machining (MACH-HARDEN). Turn on **Hardened after machining** in the rating dialog, or set it in the design's machining intent. Sharp inside edges (floor edges too) and a thin section beside a thick one are costly, because the part can crack or warp in the quench; blind holes are a note. Each finding has its own fix. Curved inside edges are not checked. The setting is off at first and does nothing for a material that is not a steel (CamCraftLabs#617).
+- New check: a hole that crosses another hole, breaks into a pocket or a step at its side, or starts or ends on a curved face (MACH-HOLE-CROSS, costly). The finding says whether the point of the drill stays in solid material and, for two holes, which one to drill first when the order matters.
+- New check: a thread too short to hold (MACH-THREAD-ENGAGE, costly). It compares the thread with the length a steel screw needs in the material: 1.5 x the diameter in steel, stainless steel, cast iron, titanium and nickel alloys, and 1.5 x the diameter + 1.6 mm in aluminium and copper alloys. A tapped hole with no depth given is compared with the longest thread the hole allows. Pipe threads, plastics, wood and composites are not checked.
+- New: bent sheet parts get their bend radius checked (MACH-SHEET-BEND). Pick one of the two new sheet materials, **Low-carbon steel sheet (half-hard)** or **Aluminium 1050-H14 sheet**: a bend tighter than the sheet takes is a costly finding with the least radius, and a bend with no inside radius cannot be made. With any other material the sheet finding says that the bend radius is not checked.
+- New check: a hole under 3 mm is a note, because small drills break easily. It is costly when the hole is also deeper than 3 x its diameter, or the material is stainless steel, titanium or a nickel alloy. With a smallest tool under 3 mm across, the limit is that tool's diameter.
+- Bored holes: nonstandard diameters and diameters above 32 mm are checked for boring reach (5 x D) and blind chip room (D / 4, a note when the method is unknown because circular milling differs). Common drills keep the drilling rule. Source pages from #638 remain marked unverified.
+
 ## [0.3.0] - 2026-12-18
 
 - New: machine limits from the machine's operator manual. In the rating dialog, machines whose travel is taken from a manual page come first ("limits from the operator manual"; today the Tormach 770MX). With one picked, its travel is checked, MACH-TRAVEL and MACH-NEAR-TRAVEL name the manual page, and a new note, MACH-SPINDLE-SPEED, says when the smallest tool needs more rpm than the spindle's top speed (CamCraftLabs#594). Without a picked machine the rating is unchanged.

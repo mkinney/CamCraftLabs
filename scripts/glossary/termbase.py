@@ -1,0 +1,142 @@
+# Provenance: joins the Labs glossary files of data/glossary into one termbase, best source first; our own code (CamCraftLabs#593).
+# Standard library only; run with python3 -I.
+#   termbase.py lookup setup --lang de --lang ro     every native term for one term, best source first
+#   termbase.py export --out termbase.tsv            one TSV with all terms, languages and sources
+#   termbase.py export --best --lang de --out de.tsv one row per term: the first row of the order below
+import argparse
+import os
+import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from camcraft_terms import tsv  # noqa: E402
+
+GLOSSARY = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'data', 'glossary')
+COLUMNS = ['rank', 'term', 'meaning', 'language', 'native_term', 'source', 'confidence', 'origin', 'note']
+# file name -> (language, kind); the kind of a plain <lang>.tsv is None
+LANG_FILE = re.compile(r'^([a-z]{2}(?:-CN)?)(?:-(review|books|books-2|camcraft|solidcraft))?\.tsv$')
+ORIGIN = {None: 'termbase', 'books-2': 'books'}
+ORIGINS = ['native-review', 'books', 'termbase', 'camcraft', 'solidcraft']
+CONFIDENCE = ['high', 'medium', 'low']
+HEADER = [
+    '# provenance: shop-term glossary (CamCraftLabs#593), joined from data/glossary by scripts/glossary/termbase.py.',
+    '# Rows of one term and language are in the order to read them: native review first, then the best source.',
+    '# Terminology from IATE, © European Union, https://iate.europa.eu (Download IATE, European Union, 2019).',
+    '# Contains information licensed under the Open Government Licence – Canada (TERMIUM Plus).',
+    '# UI terms from SolidCraft, © SolidCraft contributors, MIT OR Apache-2.0. Book ids: data/glossary/book-sources.tsv.',
+    '# Check the attribution wording (data/glossary/README.md) before this file is published elsewhere.',
+]
+
+
+def review_row(r):
+    """A native verdict as a termbase row. The status is the confidence: `unsure` and `see-note` settle nothing."""
+    word = {'confirmed': r['shown_term'], 'keep-english': r['term']}.get(r['status'], r['reviewer_term'])
+    return dict(r, native_term=word, source='native review', confidence=r['status'], origin='native-review')
+
+
+def order(row):
+    """Sort key inside one term and language. Low rows come after the reviewed catalogs, app UI strings last."""
+    origin = ORIGINS.index(row['origin'])
+    if row['origin'] == 'native-review':
+        return (0, origin, 0)
+    if row['confidence'] not in CONFIDENCE:  # app UI string
+        return (4, origin, 0)
+    grade = CONFIDENCE.index(row['confidence'])
+    if row['confidence'] == 'low':
+        return (3, origin, grade)
+    return (1 if row['origin'] in ('books', 'termbase') else 2, origin, grade)
+
+
+def languages(gdir):
+    return sorted({m.group(1) for m in map(LANG_FILE.match, os.listdir(gdir)) if m})
+
+
+def language_rows(gdir, lang):
+    """All rows of one language by rank, best source first; a term that no file fills keeps one empty row."""
+    cells, empty = {}, {}
+    for name in sorted(os.listdir(gdir)):
+        m = LANG_FILE.match(name)
+        if not m or m.group(1) != lang:
+            continue
+        kind = m.group(2)
+        for r in tsv(os.path.join(gdir, name)):
+            if kind == 'review':
+                row = review_row(r)
+            else:
+                row = dict(r, origin=ORIGIN.get(kind, kind))
+                if not row['native_term']:
+                    empty[r['term']] = row
+                    continue
+                if row['source'].startswith('native review'):
+                    continue  # the review file carries this verdict
+            cells.setdefault(r['term'], []).append(row)
+    for term, row in empty.items():
+        cells.setdefault(term, [dict(row, origin='')])
+    out = []
+    for rows in sorted(cells.values(), key=lambda rows: int(rows[0]['rank'])):
+        out.extend(sorted(rows, key=order) if len(rows) > 1 else rows)
+    return out
+
+
+def best_rows(rows):
+    seen, out = set(), []
+    for r in rows:
+        if r['term'] not in seen:
+            seen.add(r['term'])
+            out.append(r)
+    return out
+
+
+def to_tsv(rows):
+    body = ['\t'.join(r[c] for c in COLUMNS) for r in rows]
+    return '\n'.join(HEADER + ['\t'.join(COLUMNS)] + body) + '\n'
+
+
+def show(term, rows):
+    lines = ['%s: %s' % (term, rows[0]['meaning'])]
+    for r in rows:
+        line = '  %-6s %s  [%s, %s]' % (r['language'], r['native_term'] or '-', r['confidence'], r['source'] or 'none')
+        lines.append(line + (' ' + r['note'] if r['note'] else ''))
+    return '\n'.join(lines)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description='The shop-term glossary as one termbase.')
+    ap.add_argument('--glossary', default=GLOSSARY, help='the data/glossary directory')
+    sub = ap.add_subparsers(dest='cmd', required=True)
+    look = sub.add_parser('lookup', help='print every native term for one English term')
+    look.add_argument('term')
+    exp = sub.add_parser('export', help='write one TSV')
+    exp.add_argument('--out', required=True, help='the file to write')
+    exp.add_argument('--best', action='store_true', help='one row per term and language')
+    for p in (look, exp):
+        p.add_argument('--lang', action='append', help='a language; repeat for more (default: all)')
+    args = ap.parse_args(argv)
+
+    known = languages(args.glossary)
+    for lang in args.lang or []:
+        if lang not in known:
+            print('unknown language %s; the glossary has: %s' % (lang, ' '.join(known)), file=sys.stderr)
+            return 2
+    langs = args.lang or known
+    if args.cmd == 'lookup':
+        rows = [r for lang in langs for r in language_rows(args.glossary, lang)
+                if r['term'].lower() == args.term.lower()]
+        if not rows:
+            print('no row for "%s"; the terms are in terms.tsv and terms-more.tsv' % args.term, file=sys.stderr)
+            return 1
+        sys.stdout.reconfigure(encoding='utf-8')
+        print(show(rows[0]['term'], rows))
+        return 0
+    rows = []
+    for lang in langs:
+        found = language_rows(args.glossary, lang)
+        rows.extend(best_rows(found) if args.best else found)
+    with open(args.out, 'w', encoding='utf-8', newline='\n') as fh:
+        fh.write(to_tsv(rows))
+    print('%s: %d rows, %d languages' % (args.out, len(rows), len(langs)))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
