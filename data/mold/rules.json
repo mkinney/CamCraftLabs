@@ -279,6 +279,21 @@
         { "fix": "Thicken the rim round the hole, no thicker than the MOLD-THICK limit (the nominal wall / 0.6).", "trade_off": "More material and a longer cycle; a thick rim can sink." }
       ]
     },
+    "MOLD-BOSS-GAP": {
+      "severity": "costly",
+      "limits": { "wall_gap": 3.0, "boss_gap_ratio": 2.0 },
+      "title": "Boss too close to a wall or another boss",
+      "why": "A boss that stands close to a side wall without touching it, or close to another boss, leaves a narrow gap: a thin blade of steel in the mold that is hard to cool, and a mass of plastic round the gap that sinks and slows the cycle. The part check measures the clear gap, from the outside of the boss to the inside face of the wall or to the outside of the other boss (our own reading: the sources do not say if the distance runs to the boss side or to its centre). A wall that the boss runs into is not measured here (MOLD-BOSS reports a merged boss), and a wall tied to the boss by a rib passes; any other wall near the same boss is still measured.",
+      "numbers": "A boss next to an outside wall at least 3 mm from it; two bosses at least 2 x the nominal wall apart.",
+      "processes": ["injection"],
+      "source": "Draft angle design notes (2007, no author named), boss spacing; Structural Design for Thermoplastics, course EMME361 lecture slides (2021), boss spacing",
+      "source_checked": true,
+      "pages": ["PDF page 13", "PDF page 46"],
+      "suggestions": [
+        { "fix": "Join the boss to the wall with a rib of 0.6 x the wall, or move it out to 3 mm or more from the wall.", "trade_off": "A rib adds a strip of steel in the mold; a move makes the part larger." },
+        { "fix": "Join two close bosses into one cored boss, or move them to at least 2 x the wall apart.", "trade_off": "One larger boss needs a thin core and ribs to stay thin." }
+      ]
+    },
     "MOLD-CORE-PIN": {
       "severity": "costly",
       "title": "Long thin core",

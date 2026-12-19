@@ -8,7 +8,8 @@ use crate::sample::Field;
 use crate::score::{Rating, rate, weights};
 use crate::settings::{Settings, label};
 use crate::{
-    bosses, corner_out, corners, draft, gussets, hints, hole_edge, material, ribs, undercut, walls,
+    boss_gaps, bosses, corner_out, corners, draft, gussets, hints, hole_edge, material, ribs,
+    undercut, walls,
 };
 use findings::Report;
 use machinability::brep::Brep;
@@ -192,6 +193,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         hits.extend(corner_out::check(&rules, brep, &mesh, &frame, &joints)?);
         hits.extend(bosses::check(&rules, &found, t)?);
         hits.extend(bosses::joints(&rules, &field, &found, t)?);
+        hits.extend(boss_gaps::check(&rules, brep, &found, t)?);
         hits.extend(ribs::check(&rules, brep, &field, t, s.pull)?);
         hits.extend(gussets::check(&rules, brep, &field, t, s.pull)?);
     }

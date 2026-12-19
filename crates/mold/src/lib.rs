@@ -21,6 +21,7 @@
 //! (CamCraftLabs#613) in `hole_edge`; rotational molding of hollow parts (CamCraftLabs#618) in
 //! `rotational`, `rotational_skin`, `rotational_part` and `rotational_size`.
 
+pub mod boss_gaps;
 pub mod bosses;
 pub mod cards;
 pub mod cast;
