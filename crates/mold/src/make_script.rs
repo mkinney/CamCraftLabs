@@ -232,23 +232,37 @@ pub fn script(plan: &Plan, draft: Option<&Value>) -> Value {
     for (i, c) in plan.cuts.iter().enumerate() {
         cmds.extend(cut_steps(i, c));
     }
+    // A three-plate mold (CamCraftLabs#608): the sprue plate comes off first. The upper piece of a
+    // split keeps the body's name, so the parting plane then splits the rest.
+    if let Some(t) = &plan.three_plate {
+        cmds.push(json!({ "command": "solid.split_body", "params": {
+            "body": MOLD_BODY,
+            "plane": { "origin": [0.0, 0.0, t.runner_plane], "normal": [0.0, 0.0, 1.0] },
+            "name": "Runner plane"
+        }}));
+    }
     cmds.push(json!({ "command": "solid.split_body", "params": {
         "body": MOLD_BODY,
         "plane": { "origin": [0.0, 0.0, plan.parting], "normal": [0.0, 0.0, 1.0] },
         "name": "Parting plane"
     }}));
     let (p, m) = (&plan.part, &plan.material);
+    let plates = if plan.three_plate.is_some() {
+        "three-plate"
+    } else {
+        "two-plate"
+    };
     let what = match (&plan.cast, &plan.mold_material) {
         (Some(_), _) => format!(
             "CamCraftLabs#235 permanent mold for gravity pouring for {p} ({m} by {}",
             plan.process
         ),
         (None, Some(epoxy)) => format!(
-            "CamCraftLabs#236 two-plate injection mold cast in {epoxy} (epoxy tooling) for {p} ({m} on the {}",
+            "CamCraftLabs#236 {plates} injection mold cast in {epoxy} (epoxy tooling) for {p} ({m} on the {}",
             plan.machine
         ),
         (None, None) => format!(
-            "CamCraftLabs#234 two-plate injection mold for {p} ({m} on the {}",
+            "CamCraftLabs#234 {plates} injection mold for {p} ({m} on the {}",
             plan.machine
         ),
     };
