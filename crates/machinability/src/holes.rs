@@ -10,6 +10,7 @@ use crate::hole_open;
 use crate::rules::{Hit, HitSpec, Rules, THROUGH_HOLE, hit, hit_with, p3};
 use crate::settings::Settings;
 use crate::tapdrills;
+use crate::text::{f0, f1, f2, tr};
 use crate::through;
 
 /// Common drill sizes (mm): 0.1 steps to 3 mm, 0.5 steps to 32 mm, 1/64 inch steps to 1 1/4
@@ -168,6 +169,14 @@ fn ends(brep: &Brep, g: &CylGroup) -> Ends {
     out
 }
 
+/// Where a hole of diameter `d` is, with the thread that this diameter is the tap drill of.
+pub(crate) fn place(d: f64, at: crate::geom::V) -> String {
+    match tapdrills::thread_for(d) {
+        Some(t) => tr!("hole.at_tap", d = f2(d), thread = t, at = p3(at)),
+        None => tr!("hole.at", d = f2(d), at = p3(at)),
+    }
+}
+
 /// The hole notes. The bores of a counterbore sized for a cap screw ([`cbore::screw_bores`]) get
 /// no MACH-HOLE-SIZE: a counterbore tool cuts them (CamCraftLabs#640).
 pub fn check(rules: &Rules, brep: &Brep, mesh: &Mesh, s: &Settings) -> Result<Vec<Hit>, String> {
@@ -177,10 +186,7 @@ pub fn check(rules: &Rules, brep: &Brep, mesh: &Mesh, s: &Settings) -> Result<Ve
         let d = 2.0 * g.radius;
         let at = g.centre;
         let ids = g.faces.clone();
-        let tap = tapdrills::thread_for(d)
-            .map(|t| format!(" (tap drill for {t})"))
-            .unwrap_or_default();
-        let place = format!("hole D{d:.2}{tap} at {}", p3(at));
+        let place = place(d, at);
         let e = ends(brep, g);
         let ratio = g.depth / d;
         out.extend(crate::bore::check(rules, brep, mesh, g, s));
@@ -190,10 +196,10 @@ pub fn check(rules: &Rules, brep: &Brep, mesh: &Mesh, s: &Settings) -> Result<Ve
                 HitSpec {
                     rule: "MACH-HOLE-DEEP",
                     severity: None,
-                    what: format!("D{d:.2} hole, {:.1} mm deep", g.depth),
+                    what: tr!("hole.deep.what", d = f2(d), depth = f1(g.depth)),
                     detail: place.clone(),
                     measure: Some((
-                        format!("depth {ratio:.1} x diameter"),
+                        tr!("hole.deep.measure", ratio = f1(ratio)),
                         format!("{} x", s.max_hole_ratio),
                     )),
                     extra: String::new(),
@@ -209,9 +215,9 @@ pub fn check(rules: &Rules, brep: &Brep, mesh: &Mesh, s: &Settings) -> Result<Ve
                 HitSpec {
                     rule: "MACH-HOLE-SIZE",
                     severity: None,
-                    what: format!("D{d:.2} hole"),
+                    what: tr!("hole.name", d = f2(d)),
                     detail: place.clone(),
-                    measure: Some((format!("D{d:.2} mm"), "a common drill size".into())),
+                    measure: Some((tr!("hole.size.measure", d = f2(d)), tr!("hole.size.limit"))),
                     extra: String::new(),
                     faces: ids.clone(),
                     at,
@@ -225,9 +231,11 @@ pub fn check(rules: &Rules, brep: &Brep, mesh: &Mesh, s: &Settings) -> Result<Ve
                 .filter(|x| x.floor < s.max_through_floor_ratio * d);
             let (extra, met) = match &through {
                 Some(x) => (
-                    format!(
-                        "The material under the floor is {:.1} mm (less than {} x the diameter), and a drill would come out square on an outside face (face {}), so a through hole is one of the fixes.",
-                        x.floor, s.max_through_floor_ratio, x.face
+                    tr!(
+                        "hole.through",
+                        floor = f1(x.floor),
+                        ratio = s.max_through_floor_ratio,
+                        face = x.face
                     ),
                     vec![THROUGH_HOLE],
                 ),
@@ -238,7 +246,7 @@ pub fn check(rules: &Rules, brep: &Brep, mesh: &Mesh, s: &Settings) -> Result<Ve
                 HitSpec {
                     rule: "MACH-HOLE-FLAT-BOTTOM",
                     severity: None,
-                    what: format!("D{d:.2} hole, {:.1} mm deep", g.depth),
+                    what: tr!("hole.deep.what", d = f2(d), depth = f1(g.depth)),
                     detail: place.clone(),
                     measure: None,
                     extra,
@@ -254,13 +262,16 @@ pub fn check(rules: &Rules, brep: &Brep, mesh: &Mesh, s: &Settings) -> Result<Ve
                 HitSpec {
                     rule: "MACH-HOLE-SLANTED",
                     severity: None,
-                    what: format!(
-                        "D{d:.2} hole meets face {face} at {angle:.0} degrees to its axis"
+                    what: tr!(
+                        "hole.slanted.what",
+                        d = f2(d),
+                        face = face,
+                        angle = f0(angle)
                     ),
                     detail: place,
                     measure: Some((
-                        format!("{angle:.0} degrees off square"),
-                        "square (0 degrees)".into(),
+                        tr!("hole.slanted.measure", angle = f0(angle)),
+                        tr!("hole.slanted.limit"),
                     )),
                     extra: String::new(),
                     faces: ids.into_iter().chain([face]).collect(),

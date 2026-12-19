@@ -7,8 +7,10 @@
 
 pub mod layout;
 pub mod rows;
-pub mod text;
 mod wit;
+
+/// The text catalogs, shared with the analysis crates (CamCraftLabs#711).
+pub use findings::catalog as text;
 
 pub use layout::{Widget, declarations, table};
 pub use rows::{

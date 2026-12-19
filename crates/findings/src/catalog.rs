@@ -1,6 +1,6 @@
-//! The text catalogs of a plugin (CamCraftLabs#711): every text a user reads has a stable id, and
-//! each language has one table from id to text. A text that a language does not have comes from
-//! the English table, so a catalog can be translated a part at a time.
+//! The text catalogs of a tool or a plugin (CamCraftLabs#711): every text a user reads has a
+//! stable id, and each language has one table from id to text. A text that a language does not
+//! have comes from the English table, so a catalog can be translated a part at a time.
 //!
 //! A catalog is a sorted table that is compiled in, and a lookup is a binary search: SolidCraft
 //! calls `describe` before every entry, the `design.changed` listener's too, on a fixed fuel, so
