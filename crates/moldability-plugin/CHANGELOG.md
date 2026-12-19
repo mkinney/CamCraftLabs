@@ -6,6 +6,8 @@ publishes as the release notes.
 
 ## [Unreleased]
 
+- The sources of the draft, wall, rib, boss, gusset and corner numbers were read again. No limit changed. A finding on the wall variation of a crystalline plastic now cites the page of its 12.5 % limit, gusset findings no longer say "page not yet checked", and draft, rib and boss findings cite more sources (CamCraftLabs#588).
+
 ## [0.3.0] - 2026-12-19
 
 - The dialog takes the shut-off faces of a stepped parting line (`F3,F7`, in the Parting plane section). Each is checked for its angle to the pull (MOLD-DRAFT-SHUTOFF): under 3 deg costly, from 3 to 5 deg a note (it molds but wears and flashes), and the fix designs to about 7 deg. The panel marks the face and shows its angle and limit; a marked face is no longer also reported as a draft finding (MOLD-DRAFT), but a textured one keeps its texture draft finding (MOLD-DRAFT-TEXTURE). Making the mold refuses shut-off faces, because it splits the mold at one flat plane (CamCraftLabs#623).
