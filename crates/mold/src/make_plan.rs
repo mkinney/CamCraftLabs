@@ -87,7 +87,8 @@ pub struct Plan {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub runner: Option<crate::make_runner_shape::RunnerSection>,
     /// Gate depth, width and land, mm: of the edge gate, the fan's land, or the gate into the
-    /// tab; for a tunnel gate the orifice diameter twice and no land.
+    /// tab; for a tunnel gate the orifice diameter twice and no land, for a pin gate the same
+    /// with its land.
     pub gate: [f64; 3],
     /// Where the gate is and why (CamCraftLabs#578); None for a gravity mold.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -98,6 +99,10 @@ pub struct Plan {
     pub gate_type: Option<GateKind>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub gate_sizes: Option<GateSizes>,
+    /// The runner plane, the pin gate's place and the opening strokes of a three-plate mold
+    /// (CamCraftLabs#608); None for a two-plate mold.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub three_plate: Option<crate::make_three_plate::ThreePlate>,
     pub pins: Vec<Pin>,
     pub dowel_mm: f64,
     pub cuts: Vec<Cut>,

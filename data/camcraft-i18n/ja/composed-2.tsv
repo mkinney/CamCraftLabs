@@ -1,0 +1,250 @@
+# provenance: CamCraftLabs#662 piece 5, ja: our own translations of CamCraft UI strings around the glossary terms (data/glossary); draft, needs a native check.
+key	translation
+an open edge of the stock '{}' is picked - an open-edge band needs two wall edges of the part; pick the part's edges	素材'{}'の開放辺が選択されています。開放辺の帯には部品の壁の辺が2つ必要です。部品の辺を選択してください
+bad stock: {e}	素材が不正です: {e}
+bad tool definition: {e}	工具の定義が不正です: {e}
+bad tool patch: \"{k}\" is not edited by edit_tool - tool {name} keeps its {k}	工具パッチが不正です: \"{k}\"はedit_toolでは編集されません。工具{name}の{k}はそのままです
+bad tool patch: {e}	工具パッチが不正です: {e}
+because the program posted with {chosen_label}	プログラムが{chosen_label}でポストされたためです
+blade '{tool_name}' states no touched-off corner - set its lathe orientation in the tool editor	ブレード'{tool_name}'にはタッチオフしたコーナーの指定がありません。工具エディタで旋盤の向きを設定してください
+both picked profiles lie at Z{:.3} - a 4-axis cut pairs an upper profile with a lower one at another height	選択した両方の輪郭がZ{:.3}にあります。4軸切削は、上側の輪郭と別の高さの下側の輪郭を組にします
+carried stock judged by the field engine (band {band}, development switch {CARRY_ENGINE_ENV}), not the shipped column engine	引き継いだ素材は、出荷版のカラムエンジンではなくフィールドエンジン (帯{band}、開発用スイッチ{CARRY_ENGINE_ENV}) で判定されました
+closed on the {d:.3} mm stock: {e}	{d:.3} mmの素材上で閉じました: {e}
+contour: rides the open boundary {d:.3} mm to its {} side (tool centre), {} entering and leaving past its ends	輪郭: 開放境界の{}側{d:.3} mmを通ります (工具中心)。両端の先で{}進入・退出します
+counterbore needs \"{k}\"	座ぐりには\"{k}\"が必要です
+dimension \"{k}\" is a self-centering vise's; this one is a standard vise	寸法\"{k}\"はセンタリング万力のものです。これは標準の万力です
+dimension \"{k}\" must be a number of mm	寸法\"{k}\"はmm単位の数値である必要があります
+drilling dwell {dwell} s is not usable - give a dwell at the hole bottom from 0 to {MAX_DWELL_S} seconds	穴あけのドウェル{dwell} sは使えません。穴底のドウェルを0～{MAX_DWELL_S}秒で指定してください
+fixture #{n} has no name	治具#{n}に名前がありません
+fixture '{model}': mod_jaw key not understood, dropped on load, kept as plain steel: {why}	治具'{model}': mod_jawキーを解釈できず、読み込み時に破棄し、単なる鋼材として保持しました: {why}
+fixture '{model}': plate grid dropped on load, kept as plain steel: {why}	治具'{model}': プレートのグリッドを読み込み時に破棄し、単なる鋼材として保持しました: {why}
+fixture '{model}': plate location dropped on load: no plate or a non-finite turn	治具'{model}': プレートの位置を読み込み時に破棄しました: プレートがないか、回転が有限ではありません
+fixture '{model}': plate location not understood, dropped on load: {why}	治具'{model}': プレートの位置を解釈できず、読み込み時に破棄しました: {why}
+fixture '{model}': {key} key not understood, dropped on load, kept as plain steel: {why}	治具'{model}': {key}キーを解釈できず、読み込み時に破棄し、単なる鋼材として保持しました: {why}
+fixture '{model}': {what} parameters dropped on load, kept as plain steel: {why}	治具'{model}': {what}パラメータを読み込み時に破棄し、単なる鋼材として保持しました: {why}
+fixture '{name}' has a non-finite vertex	治具'{name}'に有限でない頂点があります
+fixture '{name}' has no \"facets\" array	治具'{name}'に\"facets\"配列がありません
+fixture '{name}' has no editable profile to export	治具'{name}'には書き出せる編集可能な輪郭がありません
+fixture '{name}' has no facets	治具'{name}'にファセットがありません
+fixture '{name}': facet #{} is not three [x, y, z] points	治具'{name}': ファセット#{}は3つの[x, y, z]点ではありません
+fixture '{name}': invalid profile ({why})	治具'{name}': 輪郭が不正です ({why})
+fixture '{name}': invalid profile: {e}	治具'{name}': 輪郭が不正です: {e}
+fixture '{name}': plate location dropped on load: no such plate	治具'{name}': プレートの位置を読み込み時に破棄しました: そのプレートはありません
+fixture '{name}': step_source is not text	治具'{name}': step_sourceはテキストではありません
+fixture '{name}': that name is the derived machine table	治具'{name}': その名前は導出された機械テーブルです
+fixture '{name}': the name has leading or trailing spaces	治具'{name}': 名前の前後に空白があります
+fixture '{name}': the note is not text	治具'{name}': ノートはテキストではありません
+fixture '{}' appears twice in the library	治具'{}'がライブラリに2回現れます
+fixture '{}' is saved twice	治具'{}'が2回保存されています
+fixture library not written: {err}	治具ライブラリを書き込めませんでした: {err}
+fixture library not written: {e}	治具ライブラリを書き込めませんでした: {e}
+fixture library units '{u}' are not supported (lengths are mm)	治具ライブラリの単位'{u}'には対応していません (長さはmmです)
+fixture library version {v} is not supported (this build reads {VERSION})	治具ライブラリのバージョン{v}には対応していません (このビルドは{VERSION}を読み込みます)
+gouge: program cuts below the model in {} cell(s), worst {} {}{at}{}{moved}	切り込み過ぎ: プログラムがモデルより下を切削しています ({}セル、最大{} {}{at}{}{moved})
+imported incomplete - {hole} - so it has walls missing and no gouge check against it can be trusted; {ADVICE}	不完全に取り込まれました - {hole} - 壁が欠けているため、それに対する切り込み過ぎチェックは信頼できません。{ADVICE}
+importing .{} needs the desktop app with cadmpeg and a file on disk; export the part to STEP first	.{}の取り込みには、cadmpegを備えたデスクトップアプリとディスク上のファイルが必要です。先に部品をSTEPにエクスポートしてください
+invalid profile: {e}	輪郭が不正です: {e}
+it would hang {over:.3} mm off the plate's {side} edge	プレートの{side}の縁から{over:.3} mmはみ出します
+its tool '{}' no longer exists	その工具'{}'はもう存在しません
+its {} mm shank, wider than the tooth roots,	歯底より太い{} mmのシャンクが、
+layer '{layer}' is no longer in DXF profile '{}' - re-pick it	レイヤ'{layer}'はもうDXF輪郭'{}'にありません。選択し直してください
+layer '{layer}' is not in DXF profile '{}'	レイヤ'{layer}'はDXF輪郭'{}'にありません
+mod vise '{adjustable}' not re-fitted: {e}	モジュラー万力'{adjustable}'を再フィットできませんでした: {e}
+model '{name}' is used by stock '{key}' - change that stock's source first; nothing deleted	モデル'{name}'は素材'{key}'で使われています。先にその素材の元を変更してください。何も削除されていません
+move {i} leaves the turning plane	移動{i}が旋削の平面から外れます
+needs {letter}{w:.3}, outside the {letter} stroke {min:.3}..{max:.3} (the upper guide's travel band)	{letter}{w:.3}が必要ですが、{letter}ストローク{min:.3}..{max:.3}の範囲外です (上側ガイドのストローク範囲)
+no DXF profile named '{name}'	'{name}'というDXF輪郭はありません
+no built-in plate '{label}' (one of {})	'{label}'という内蔵プレートはありません ({}のいずれか)
+no built-in vise '{label}' (one of {})	'{label}'という内蔵万力はありません ({}のいずれか)
+no catalog tool named '{c}' - see list_tool_catalog	'{c}'というカタログ工具はありません - list_tool_catalogを参照してください
+no complementary coordinate system on tool '{tool_name}' for '{}' ({}) (available: [{}])	工具'{tool_name}'に'{}' ({}) の補完座標系がありません (使用可能: [{}])
+no fixture named '{name}'	'{name}'という治具はありません
+no mod vise preset '{label}' (one of {})	'{label}'というモジュラー万力のプリセットはありません ({}のいずれか)
+no model named '{name}' - import a model or DXF profile first	'{name}'というモデルはありません。先にモデルまたはDXF輪郭を取り込んでください
+no stock '{stock_name}' - set the stock first	素材'{stock_name}'がありません。先に素材を設定してください
+no stock named '{name}'	'{name}'という素材はありません
+no stock simulation to render: {e}	描画できる素材シミュレーションがありません: {e}
+no tool named '{name}'	'{name}'という工具はありません
+no tool named '{}'	'{}'という工具はありません
+no toolpath to overlay: {e}	重ねて表示する工具経路がありません: {e}
+not a fixture library (bad JSON: {e})	治具ライブラリではありません (JSONが不正: {e})
+not a fixture library: format is '{other}', not '{FORMAT}'	治具ライブラリではありません: 形式が'{FORMAT}'ではなく'{other}'です
+not a fixture library: no \"format\": \"{FORMAT}\"	治具ライブラリではありません: \"format\": \"{FORMAT}\"がありません
+plasma profile: the plate's bottom ({bottom:.3}) stands above its top ({top:.3})	プラズマ輪郭: プレートの下面 ({bottom:.3}) が上面 ({top:.3}) より上にあります
+plate '{p}', which is not in the document	プレート'{p}'はドキュメントにありません
+plate counterbore depth {:.3} mm must be less than the thickness {:.3} mm	プレートの座ぐり深さ{:.3} mmは厚さ{:.3} mm未満である必要があります
+plate grid has {holes} holes, more than {MAX_HOLES}	プレートのグリッドの穴が{holes}個で、{MAX_HOLES}個を超えています
+plate {what} must be a finite length (got {v})	プレートの{what}は有限の長さである必要があります ({v}が指定されました)
+playback could not cut {}: {e}	再生で{}を切削できませんでした: {e}
+program comment is {len} characters - at most {PROGRAM_COMMENT_MAX}	プログラムコメントが{len}文字です。最大{PROGRAM_COMMENT_MAX}文字です
+program number \"{t}\" is not a whole number	プログラム番号\"{t}\"は整数ではありません
+program number \"{t}\" is outside 1 to {PROGRAM_NUMBER_MAX} (O0001-O9999)	プログラム番号\"{t}\"は1～{PROGRAM_NUMBER_MAX} (O0001-O9999)の範囲外です
+program number {n} is outside 1 to 9999	プログラム番号{n}は1～9999の範囲外です
+program number {n} is outside 1 to {PROGRAM_NUMBER_MAX} (O0001-O9999)	プログラム番号{n}は1～{PROGRAM_NUMBER_MAX} (O0001-O9999)の範囲外です
+spindle range {}	主軸範囲 {}
+standing fixture {fname}: {why}	常設の治具{fname}: {why}
+stock dimensions exceed {} {}	素材の寸法が{} {}を超えています
+stock not fitted: {e}	素材をフィットできませんでした: {e}
+stock parameters are not usable: {stock:?}	素材のパラメータは使えません: {stock:?}
+stock parameters must be finite and positive: {shape:?}	素材のパラメータは有限で正の値である必要があります: {shape:?}
+target coordinate system '{wanted}' not found on tool '{tool_name}' (available: [{}])	工具'{tool_name}'にターゲット座標系'{wanted}'が見つかりません (使用可能: [{}])
+the DXF profile '{profile}' is placed in '{name}' - delete it first	DXF輪郭'{profile}'は'{name}'に配置されています。先に削除してください
+the WCS ({word})	ワーク座標系 ({word})
+the boss at ({:.3}, {:.3}) cannot be judged: the stock the program ahead leaves is unreadable around it - {advice}	({:.3}, {:.3})のボスは判定できません: この先のプログラムが残す素材がその周囲で読み取れません - {advice}
+the cylinder stock '{name}' would lie on its side - only turns that keep it upright can carry it; set the stock again after aligning	円柱の素材'{name}'は横倒しになります。立てたままの回転だけが引き継げます。位置合わせの後で素材を設定し直してください
+the hole at ({x:.3}, {y:.3}) cannot be judged: the stock the program ahead leaves is unreadable there - {advice}	({x:.3}, {y:.3})の穴は判定できません: この先のプログラムが残す素材がそこで読み取れません - {advice}
+the picked edges of {} meet end to end but lie on different planes (Z {lo:.3} to {hi:.3}) - a stitched ring must be planar; pick the edges on one plane, or machine each model on its own	{}の選択した辺は端どうしがつながりますが、異なる平面 (Z {lo:.3}～{hi:.3}) にあります。縫い合わせたリングは平面である必要があります。1つの平面上の辺を選択するか、モデルごとに別々に加工してください
+the raw-stock-only mark on '{source}' no longer matches the model (it was removed, or its geometry or placement changed) and was ignored - '{source}' is judged as the part; tick \"{RAW_STOCK_ONLY}\" again if it is still raw stock	'{source}'の素材のみの指定はモデルと一致しなくなったため (削除、またはジオメトリか配置が変更)、無視されました。'{source}'は部品として判定されます。まだ素材である場合は、もう一度\"{RAW_STOCK_ONLY}\"にチェックを入れてください
+the selection mixes {} open edges with closed boundaries - a {kind} takes closed boundaries, or two opposite open edges alone; remove one kind	選択に開放辺{}個と閉じた境界が混在しています。{kind}が受け付けるのは閉じた境界か、向かい合う2つの開放辺だけです。どちらかを外してください
+the selection names '{}', which is not a DXF profile	選択が指す'{}'はDXF輪郭ではありません
+the stock '{name}' cannot be rebuilt in the turned frame	素材'{name}'は回転後の座標系で再構築できません
+the stock '{stock}' would sink into the fixture '{fixture}' (near {:.2}, {:.2}, {:.2}) - {hint}	素材'{stock}'は治具'{fixture}'にめり込みます ({:.2}, {:.2}, {:.2}付近) - {hint}
+the stock's extent gives no sane display cell ({cell})	素材の範囲から妥当な表示セルが得られません ({cell})
+the stock's source model '{source}' is not in the document or has no geometry	素材の元モデル'{source}'がドキュメントにないか、ジオメトリがありません
+the three points are (nearly) collinear - they span less than {MIN_SPREAD_DEG}° across; pick points spread across the plane	3点がほぼ一直線上にあります。広がりが{MIN_SPREAD_DEG}°未満です。平面に広く散らばった点を選択してください
+the through-cut allowance must be 0 mm or more, got {}	SKIP: allowance=仕上げ代 means finishing stock; here it is an overrun past the through cut
+the tip offset must be a finite length within {MAX_BODY_HEIGHT} mm	先端オフセットは{MAX_BODY_HEIGHT} mm以内の有限の長さである必要があります
+the turn on the plate must be finite (got {yaw_deg})	プレート上の回転は有限である必要があります ({yaw_deg}が指定されました)
+the {:.3} mm hole at ({:.3}, {:.3}) is wider than the {:.3} mm drill: it is drilled {:.3} mm (a pilot) - use a {:.3} mm drill, or follow with a Bore or a reamer	{:.3} mmの穴 ({:.3}, {:.3}) は{:.3} mmのドリルより大きいため、{:.3} mm (下穴) で穴あけされます。{:.3} mmのドリルを使うか、続けて中ぐりまたはリーマを使ってください
+the {name} pick runs (nearly) along the work plane's normal (Z) - pick an edge or two points that run across the plane	{name}の選択が作業平面の法線 (Z) にほぼ沿っています。平面を横切る辺または2点を選択してください
+the {n} open runs at Z{z:.3} close into {} rings - a 4-axis profile is one ring on each plane; pick the runs of one outline	Z{z:.3}の開いた経路{n}本が{}個のリングに閉じます。4軸の輪郭は各平面に1つのリングです。1つの輪郭の経路を選択してください
+the {} profile could not be triangulated (degenerate dimensions)	{}の輪郭を三角形分割できませんでした (寸法が縮退しています)
+tool \"{tool}\" not found	工具\"{tool}\"が見つかりません
+tool #{n} has no name	工具#{n}に名前がありません
+tool '{name}' appears twice in the library	工具'{name}'がライブラリに2回現れます
+tool '{name}' has no definition	工具'{name}'に定義がありません
+tool '{name}' has no tool number and none of {RANGE_TEXT} is free - give it its own tool number	工具'{name}'に工具番号がなく、{RANGE_TEXT}に空きもありません。固有の工具番号を付けてください
+tool '{name}' must keep a tool number - tool numbers run {}	工具'{name}'は工具番号を保つ必要があります。工具番号は{}です
+tool '{name}': DXF unreadable: {e}	工具'{name}': DXFを読み取れません: {e}
+tool '{name}': cutter profile: {e}	工具'{name}': 刃の輪郭: {e}
+tool '{name}': tool number T{n} is already '{other}''s	工具'{name}': 工具番号T{n}はすでに'{other}'のものです
+tool '{n}': {key} not written: {err}	工具'{n}': {key}を書き込めませんでした: {err}
+tool '{tool_name}' has no usable nose radius	工具'{tool_name}'に使える刃先Rがありません
+tool '{tool_name}' states no lathe orientation (1-9) - set it in the tool editor	工具'{tool_name}'に旋盤の向き (1-9) の指定がありません。工具エディタで設定してください
+tool '{}' has number {n}; tool numbers run {}	工具'{}'の工具番号は{n}です。工具番号は{}です
+tool '{}': tool number {n} is out of range - tool numbers run {}	工具'{}': 工具番号{n}は範囲外です。工具番号は{}です
+tool number {n} is already '{other}''s	工具番号{n}はすでに'{other}'のものです
+tool number {n} is out of range - tool numbers run {}	工具番号{n}は範囲外です。工具番号は{}です
+tool {} is not in the library	工具{}はライブラリにありません
+tools '{other}' and '{}' both claim T{n}	工具'{other}'と'{}'の両方がT{n}を要求しています
+two DXF profiles are named '{}'	'{}'という名前のDXF輪郭が2つあります
+unknown DXF fixture kind '{other}' (expected \"spun\" or \"extruded\")	不明なDXF治具の種類'{other}'です (\"spun\"または\"extruded\"が必要です)
+unknown coolant '{s}' - one of {}	不明な切削油'{s}'です - {}のいずれかです
+unknown plate dimension \"{other}\" (one of {})	不明なプレートの寸法\"{other}\"です ({}のいずれか)
+unknown profile kind '{other}' (expected \"spun\" or \"extruded\")	不明な輪郭の種類'{other}'です (\"spun\"または\"extruded\"が必要です)
+unknown threading output {other:?}	不明なねじ切り出力です: {other:?}
+unknown vise dimension \"{other}\" (one of {})	不明な万力の寸法\"{other}\"です ({}のいずれか)
+vise dovetail lip needs both a height and a depth, or neither (got lip height {} and lip depth {} mm)	万力のあり溝リップは、高さと深さの両方を指定するか、両方とも指定しないでください (リップ高さ{}、リップ深さ{} mmが指定されました)
+vise grip step depth {:.3} mm must be less than its jaw height {:.3} mm	万力のグリップ段の深さ{:.3} mmはジョーの高さ{:.3} mm未満である必要があります
+vise grip step needs both a depth and a width, or neither (got grip step depth {} and grip step width {} mm)	万力のグリップ段は、深さと幅の両方を指定するか、両方とも指定しないでください (グリップ段深さ{}、グリップ段幅{} mmが指定されました)
+vise grip step width {:.3} mm must be less than its jaw thickness {:.3} mm	万力のグリップ段の幅{:.3} mmはジョーの厚さ{:.3} mm未満である必要があります
+vise jaw opening {:.3} mm is not more than its two grip step widths ({:.3} mm): the ledges would meet under the stock	万力のジョーの開き{:.3} mmが2つのグリップ段の幅 ({:.3} mm) を超えていません。段が素材の下で接してしまいます
+vise jaw opening {:.3} mm is outside its clamping range {:.3}-{:.3} mm	万力のジョーの開き{:.3} mmはクランプ範囲{:.3}-{:.3} mmの外です
+vise jaw opening {:.3} mm is over the max opening {:.3} mm	万力のジョーの開き{:.3} mmが最大開口{:.3} mmを超えています
+vise min opening {:.3} mm must be less than its max opening {:.3} mm	万力の最小開口{:.3} mmは最大開口{:.3} mm未満である必要があります
+vise overall width {:.3} mm is narrower than its jaw width {:.3} mm	万力の全幅{:.3} mmがジョー幅{:.3} mmより狭くなっています
+vise {what} must be a finite length (got {v})	万力の{what}は有限の長さである必要があります ({v}が指定されました)
+vise {what} must not be negative (got {v} mm)	万力の{what}は負にできません ({v} mmが指定されました)
+weld tolerance must be a finite, non-negative length (got {weld_tol})	SKIP: weld here means merging mesh vertices, not welding metal
+work offset must be a whole number 1 to {top}, or one of the words G54-G59 (offsets 1-6), got {v}	ワーク原点オフセットは1～{top}の整数か、G54-G59のいずれか (オフセット1-6) にしてください。{v}が渡されました
+work offset {n}	ワーク原点オフセット{n}
+work offset {} does not exist - offsets run 1 to {}	ワーク原点オフセット{}は存在しません。オフセットは1～{}です
+{AIR_BAND_FIXTURE} '{name}' - move the fixture out of that band, or select the Offset rings strategy	{AIR_BAND_FIXTURE} '{name}' - 治具をその帯から外すか、オフセットリング方式を選択してください
+{TABLE_UNJUDGED_NOTE}: the machine does not state all of the X, Y and Z travel, so the first traverse is judged against the stock and the fixtures only	{TABLE_UNJUDGED_NOTE}: 機械にX、Y、Zのストロークがすべては指定されていないため、最初のトラバースは素材と治具だけに対して判定されます
+{extended} open run{} extended to the stock boundary	SKIP: English plural-suffix placeholder run{} cannot be used in Japanese
+{feed:.0} mm/min is over the machine's feed ceiling {ceil:.0}	{feed:.0} mm/minは機械の送り上限{ceil:.0}を超えています
+{head} - an aligned part is not supported yet on a {name} machine	{head} - {name}機械では、位置合わせした部品にはまだ対応していません
+{head}: '{to}' holds the part turned X {x}°, Y {y}°, Z {z}° from how '{from}' holds it, and {e}	{head}: '{to}'は、'{from}'の保持状態から部品をX {x}°、Y {y}°、Z {z}°回転させて保持しており、{e}
+{hole} - the model would import with walls missing; re-export the model, or import an STL	{hole} - このモデルは壁が欠けた状態で取り込まれます。モデルを再エクスポートするか、STLを取り込んでください
+{kind} rides its hole list - edit the holes instead of a boundary	{kind}は穴リストに従います。境界ではなく穴を編集してください
+{kind}: the part turns about ({:.3}, {:.3}, {:.3}), not the spindle's Z line - C cannot hold it	{kind}: 部品は主軸のZ線ではなく ({:.3}, {:.3}, {:.3}) まわりに回転します - Cでは保持できません
+{label} has no points to read a profile from	{label}には輪郭を読み取る点がありません
+{label} is no longer in DXF profile '{}' - re-pick it	{label}はもうDXF輪郭'{}'にありません。選択し直してください
+{label}: the check for bands of the stock narrower than the tool did not run ({e}) - look at the stock around the part	{label}: 工具より狭い素材の帯のチェックが実行されませんでした ({e}) - 部品まわりの素材を確認してください
+{label}: the check for corners of the stock tighter than the tool did not run ({e}) - look at the stock corners around the part	{label}: 工具より狭い素材のコーナーのチェックが実行されませんでした ({e}) - 部品まわりの素材のコーナーを確認してください
+{list}: not a coolant list	{list}: 切削油のリストではありません
+{names} did not turn with the fixture '{fixture}' - locate them on it again	{names}は治具'{fixture}'とともに回転しませんでした。もう一度位置決めしてください
+{name} - {e} [a partial path of {} move(s){} was built before the refusal; it is not kept]	{name} - {e} [拒否の前に{}回の移動{}の部分的な工具経路が作られましたが、保持されません]
+{name} breaks into part '{part}'{what}	{name}は部品'{part}'に干渉します{what}
+{name}: a blade of this part lost its toolpath - the composed part is unmeasurable	{name}: この部品のブレードが工具経路を失いました - 合成した部品は測定できません
+{name}: drill {} carries no sane point cone (tip angle {})	{name}: ドリル{}に妥当な先端円錐がありません (先端角{})
+{name}: left-hand tap {} is not supported by posting	{name}: 左ねじタップ{}はポスト出力に対応していません
+{name}: lost its toolpath	{name}: 工具経路を失いました
+{name}: move {i} feeds {feed:.0} mm/min, {} tops out at {ceil:.0}	{name}: 移動{i}の送りは{feed:.0} mm/minで、{}の上限は{ceil:.0}です
+{name}: no toolpath yet - generate it first	{name}: 工具経路がまだありません。先に生成してください
+{name}: parting hands the part to a second spindle; {} states {n} spindle(s)	{name}: 突切りで部品が第2主軸に渡されますが、{}には主軸が{n}本と指定されています
+{name}: spindle power estimated {:.2} kW ({:.1} cm3/min of {} at kc {:.0} N/mm2), above the machine's {limit:.2} kW	{name}: 主軸の所要動力は推定{:.2} kW ({}を{:.1} cm3/min、kc {:.0} N/mm2) で、機械の{limit:.2} kWを超えています
+{name}: the blade's width is the tool's - '{}' is not in the library, and the composed part is unmeasurable	{name}: ブレードの幅は工具の幅です。'{}'がライブラリになく、合成した部品は測定できません
+{name}: the parts beside its source cannot be read again ({e}); regenerate it	{name}: 元の隣にある部品を再読み込みできません ({e})。再生成してください
+{name}: the plasma laws cannot judge the path - {why}	{name}: プラズマの規則では工具経路を判定できません - {why}
+{name}: the plasma laws have no toolpath to judge - generate it first	{name}: プラズマの規則が判定する工具経路がありません。先に生成してください
+{name}: the workpiece's top does not resolve	{name}: ワークの上面を特定できません
+{name}: tool {} is not in the library	{name}: 工具{}はライブラリにありません
+{name}: tool {} runs {rpm:.0} rpm, above the machine's {hi:.0}	{name}: 工具{}の{rpm:.0} rpmは機械の{hi:.0}を超えています
+{name}: tool {} runs {rpm:.0} rpm, below the machine's {lo:.0}	{name}: 工具{}の{rpm:.0} rpmは機械の{lo:.0}を下回っています
+{rpm:.0} rpm held to the tool's maximum {hi:.0}	{rpm:.0} rpmを工具の最大{hi:.0}に抑えました
+{why} - fix the tool before posting	{why} - ポストの前に工具を修正してください
+{} - or place the vise by position instead	{} - または、代わりに万力を位置で配置してください
+{} has no stock - make a stock first, then place the DXF profile on it	{}に素材がありません。先に素材を作成してから、DXF輪郭を配置してください
+{} has no stock - make a stock first, then place the text on it	{}に素材がありません。先に素材を作成してから、テキストを配置してください
+{} has no usable plane - re-pick it	{}に使える平面がありません。選択し直してください
+{} is no longer in DXF profile '{}'	{}はもうDXF輪郭'{}'にありません
+{} is not in DXF profile '{}'	{}はDXF輪郭'{}'にありません
+{} on the stock: {e}	素材上の{}: {e}
+{}. {checks}. Re-import with a larger STEP facet budget, or export the file again with a tighter tolerance, to clear this.	{}。{checks}。これを解消するには、STEPのファセット上限を大きくして取り込み直すか、より厳しい公差でファイルをエクスポートし直してください。
+{}: its tool or geometry source vanished mid-generation	{}: 生成の途中で、その工具またはジオメトリの元が消えました
+{}: no spindle; spindle rpm and power are not judged	{}: 主軸がありません。主軸rpmと動力は判定されません
+Approach plane	アプローチ平面
+Bottom of Part Z	部品底面Z
+Bottom of plate	プレート底面
+Bottom of workpiece	ワーク底面
+Cut Z	切削Z
+Facing Plane Z	正面削り平面Z
+Its own stock (the Stock node)	専用の素材 (素材ノード)
+Parting Plane Z	突切り平面Z
+R plane (feed starts here)	R平面 (ここから送り開始)
+Top Z (first cut level)	上面Z (最初の切削レベル)
+Top of Part Z	部品上面Z
+Top of plate	プレート上面
+Top of workpiece	ワーク上面
+As the kind cuts	種類の切削どおり
+Entered tool	入力した工具
+Export fixture profile as ASCII DXF	治具の輪郭をASCII DXFでエクスポート
+Export tool list…	工具リストをエクスポート…
+Hide profile	輪郭を非表示
+Save derived profile as ASCII DXF	導出した輪郭をASCII DXFで保存
+Show profile	輪郭を表示
++X wall	+X壁
++Y wall	+Y壁
+After: program stop (M0)	後: プログラム停止 (M0)
+Ball nose	ボールエンドミル
+Boss centre	ボス中心
+Dovetail cutter	あり溝カッター
+Electrode tip (down from approach)	電極先端 (アプローチから下)
+From stock box	素材ボックスから
+Morphed spiral	モーフィング螺旋
+Move part\nShow handles to move the selected part.	部品を移動\n選択した部品を移動するハンドルを表示します。
+Native tools	ネイティブ工具
+Part orientation	部品の向き
+Rotate part\nShow rings to rotate the selected part.	部品を回転\n選択した部品を回転するリングを表示します。
+Rotate: drag a ring on the selected part	回転: 選択した部品のリングをドラッグします
+Rough (undersized)	荒削り (アンダーサイズ)
+Single electrode	単一電極
+Sinker electrode	形彫り電極
+Stock box	素材ボックス
+Stock source	素材の元
+Toolpaths\nShow or hide all cached toolpaths.	工具経路\nキャッシュ済みのすべての工具経路を表示または非表示にします。
+Wear (G41/G42)	摩耗 (G41/G42)
+a sketch layer	スケッチレイヤ
+dovetail cutter	あり溝カッター
+Tool: {}	工具: {}
+On plate {} at {}	プレート{}の{}上
+Built-in vise {} - opens {} at most	内蔵万力{} - 最大{}まで開きます
+Sketch '{}' layers:	スケッチ'{}'のレイヤ:
+      wall: {}	      壁: {}
+cutter Ø {} {}, flutes {} {}, overall {} {}	カッターØ {} {}、刃数 {} {}、全長 {} {}
+Feed ({})	送り ({})
+Tool: {name}	工具: {name}
+tool {name} is now T{n}	工具{name}は現在T{n}です
+tool {name} updated	工具{name}を更新しました
+cutter profile not set: {err}	カッター輪郭が未設定です: {err}

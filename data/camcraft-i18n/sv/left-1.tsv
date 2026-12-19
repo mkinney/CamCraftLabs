@@ -1,0 +1,352 @@
+# provenance: CamCraftLabs#662 piece 5, sv; CamCraft keys at 743f1c3ed3; terms from data/glossary: strings left in English, with the reason
+key	terms	why
+Post	post=- [none ]	term post: no source in the glossary
+View	view=- [none ]	menu and view mode (UI sense); the glossary term is a drawing view
+Wire EDM	wire EDM=- [none ]	term wire EDM: no source in the glossary
+Trace	trace=- [none ]	term trace: no source in the glossary
+Adaptive	adaptive=- [none ]	term adaptive: no source in the glossary
+3D Pocket	pocket=fickfräsning [candidate HAAS-SV-MILL-2011 p. 133]	term not settled: pocket
+Deburr	deburr=- [none ]	term deburr: no source in the glossary
+5-Axis Contour	contour=kontur [candidate HAAS-SV-MILL-2011 p. 84]	term not settled: contour
+5-Axis Parallel	parallel=- [none ]	term not settled: parallel
+Swarf	swarf=- [none ]	term swarf: no source in the glossary
+Adv. Swarf	swarf=- [none ]	another sense: the zh-CN catalogue uses no glossary word for swarf
+Rotary Contour	rotary=rundmatningsbord [candidate HAAS-SV-MILL-2011 p. 77]; contour=kontur [candidate HAAS-SV-MILL-2011 p. 84]	another sense: the zh-CN catalogue uses no glossary word for rotary
+Rotary Parallel	rotary=rundmatningsbord [candidate HAAS-SV-MILL-2011 p. 77]; parallel=- [none ]	another sense: the zh-CN catalogue uses no glossary word for rotary
+Rotary Offset	rotary=rundmatningsbord [candidate HAAS-SV-MILL-2011 p. 77]; offset=offset [candidate HAAS-SV-MILL-2011 p. 24]	another sense: the zh-CN catalogue uses no glossary word for rotary
+Multi-Axis Rough	multi-axis=femaxlad [candidate HAAS-SV-MILL-2011 p. 122]; rough=grovbearbetning [candidate HAAS-SV-MILL-2011 p. 134]	term not settled: multi-axis, rough
+Multi-Axis Contour	multi-axis=femaxlad [candidate HAAS-SV-MILL-2011 p. 122]; contour=kontur [candidate HAAS-SV-MILL-2011 p. 84]	term not settled: multi-axis, contour
+Profile Rough	profile=profil [candidate HAAS-SV-MILL-2011 p. 89]; rough=grovbearbetning [candidate HAAS-SV-MILL-2011 p. 134]	another sense: the zh-CN catalogue uses no glossary word for profile
+Profile Finish	profile=profil [candidate HAAS-SV-MILL-2011 p. 89]; finish=färdigbearbetning [book-high ALFALAVAL-TG-EN-RU-SV p. 15]	another sense: the zh-CN catalogue uses no glossary word for profile
+Groove Rough	groove=spår [book-high ALFALAVAL-TG-EN-RU-SV p. 18]; rough=grovbearbetning [candidate HAAS-SV-MILL-2011 p. 134]	term not settled: rough
+Part	part=detalj [candidate HAAS-SV-MILL-2011 p. 8]	another sense: the zh-CN catalogue uses no glossary word for part
+Taper	taper=kona [candidate HAAS-SV-MILL-2011 p. 56]	another sense: the zh-CN catalogue uses no glossary word for taper
+Plasma Profile	profile=profil [candidate HAAS-SV-MILL-2011 p. 89]	another sense: the zh-CN catalogue uses no glossary word for profile
+Wire Contour	wire=- [none ]; contour=kontur [candidate HAAS-SV-MILL-2011 p. 84]	another sense: the zh-CN catalogue uses no glossary word for wire
+Side Burn	burn=- [none ]	another sense: the zh-CN catalogue uses no glossary word for burn
+Sinker Burn	burn=- [none ]	another sense: the zh-CN catalogue uses no glossary word for burn
+Mill-turning	mill=fräs [candidate HAAS-SV-MILL-2011 p. 5]	another sense: the zh-CN catalogue uses no glossary word for mill
+(no operations yet)	operation=operation [candidate HAAS-SV-MILL-2011 p. 39]	term not settled: operation
+ (fixture)	fixture=fixtur [candidate HAAS-SV-MILL-2011 p. 56]	term not settled: fixture
+bull nose	bull nose=- [none ]	another sense: the zh-CN catalogue uses no glossary word for bull nose
+boring bar	boring bar=- [none ]	term boring bar: no source in the glossary
+turning insert	turning=svarvning [candidate HAAS-SV-MILL-2011 p. 8]; insert=- [none ]	another sense: the zh-CN catalogue uses no glossary word for turning
+grooving blade	grooving=- [none ]	term not settled: grooving
+threading insert	threading=gängning [book-high ALFALAVAL-TG-EN-RU-SV p. 43]; insert=- [none ]	term not settled: insert
+form gauge	gauge=- [none ]	another sense: the zh-CN catalogue uses no glossary word for gauge
+chamfer mill	chamfer mill=- [none ]	term chamfer mill: no source in the glossary
+touch probe	probe=sond [candidate HAAS-SV-MILL-2011 p. 186]	term not settled: probe
+plasma torch	torch=- [none ]	term not settled: torch
+sinker electrode	electrode=elektrod [candidate IATE 1369743]	term not settled: electrode
+single-form thread mill	thread mill=gängfräsning [candidate HAAS-SV-MILL-2011 p. 129]	term not settled: thread mill
+EDM wire	wire=- [none ]	term not settled: wire
+Add fixture plate	fixture plate=- [none ]	term not settled: fixture plate
+No operation selected	operation=operation [candidate HAAS-SV-MILL-2011 p. 39]	term not settled: operation
+Save fixture to library	fixture=fixtur [candidate HAAS-SV-MILL-2011 p. 56]	term not settled: fixture
+Insert from library	insert=- [none ]	another sense: the zh-CN catalogue uses no glossary word for insert
+New blank	blank=- [none ]	another sense: the zh-CN catalogue uses no glossary word for blank
+Apply profile	profile=profil [candidate HAAS-SV-MILL-2011 p. 89]	term not settled: profile
+Clear body	body=- [none ]	term not settled: body
+Save current setup	setup=uppställning [candidate HAAS-SV-MILL-2011 p. 8]	term not settled: setup
+Apply face	face=planskärning [candidate HAAS-SV-MILL-2011 p. 95]	term not settled: face
+Use as open boundary	boundary=- [none ]	term not settled: boundary
++ Pick an open boundary	boundary=- [none ]	term not settled: boundary
+Align WCS (3-2-1)	WCS=koordinatsystem [candidate HAAS-SV-MILL-2011 p. 36]	term not settled: WCS
+Apply holder	holder=stålhållare [candidate HAAS-SV-MILL-2011 p. 56]	term not settled: holder
+Add skim	skim=- [none ]	another sense: the zh-CN catalogue uses no glossary word for skim
+Add tab position	tab=flik [candidate HAAS-SV-MILL-2011 p. 22]	term not settled: tab
+Insert	insert=- [none ]	another sense: the zh-CN catalogue uses no glossary word for insert
+Lay it on the machine table (centred)	table=bord [candidate HAAS-SV-MILL-2011 p. 55]	term not settled: table
+Soft jaw	jaw=spännback [candidate HAAS-SV-MILL-2011 p. 55]	another sense: the zh-CN catalogue uses no glossary word for jaw
+Show world origin axes	origin=origo [candidate HAAS-SV-MILL-2011 p. 85]	term not settled: origin
+Show origin names	origin=origo [candidate HAAS-SV-MILL-2011 p. 85]	term not settled: origin
+Show all toolpaths	toolpath=verktygsbana [candidate HAAS-SV-MILL-2011 p. 26]	term not settled: toolpath
+state turning data (G96 + feed per rev)	turning=svarvning [candidate HAAS-SV-MILL-2011 p. 8]; feed=matningshastighet [candidate HAAS-SV-MILL-2011 p. 24]	term not settled: turning, feed
+Point 1 to plane level	plane=plan [candidate HAAS-SV-MILL-2011 p. 89]	term not settled: plane
+Load the last setup when CamCraft starts	setup=uppställning [candidate HAAS-SV-MILL-2011 p. 8]	term not settled: setup
+Flip axis	axis=axel [candidate HAAS-SV-MILL-2011 p. 24]	term not settled: axis
+Fixed (does not turn with the part)	part=detalj [candidate HAAS-SV-MILL-2011 p. 8]	another sense: the zh-CN catalogue uses no glossary word for part
+Face down	face=planskärning [candidate HAAS-SV-MILL-2011 p. 95]	term not settled: face
+Face to plane level	face=planskärning [candidate HAAS-SV-MILL-2011 p. 95]; plane=plan [candidate HAAS-SV-MILL-2011 p. 89]	term not settled: face, plane
+Under the stock in a vise (height set to fit)	stock=detaljämne [candidate HAAS-SV-MILL-2011 p. 85]; vise=skruvstycke [book-high HAAS-SV-MILL-2011 p. 55]; fit=- [none ]	another sense: the zh-CN catalogue uses no glossary word for fit
+Electrode pickup	electrode=elektrod [candidate IATE 1369743]	term not settled: electrode
+Skip pauses and homes	home=nolläge [candidate HAAS-SV-MILL-2011 p. 56]	term not settled: home
+Carry stock and WCS over	stock=detaljämne [candidate HAAS-SV-MILL-2011 p. 85]; WCS=koordinatsystem [candidate HAAS-SV-MILL-2011 p. 36]	term not settled: stock, WCS
+Import tool holders	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]; holder=stålhållare [candidate HAAS-SV-MILL-2011 p. 56]	another sense: the zh-CN catalogue uses no glossary word for tool
+Neck	neck=- [none ]	term neck: no source in the glossary
+Centre cutting (may plunge into solid)	plunge=- [none ]; solid=- [none ]	term not settled: plunge, solid
+Insert zone	insert=- [none ]	another sense: the zh-CN catalogue uses no glossary word for insert
+Smoothing per operation	operation=operation [candidate HAAS-SV-MILL-2011 p. 39]	term not settled: operation
+Rest machining	rest machining=- [none ]	term rest machining: no source in the glossary
+Origin and orientation	origin=origo [candidate HAAS-SV-MILL-2011 p. 85]	term not settled: origin
+Add workholding	workholding=fastspänningsdon [candidate HAAS-SV-MILL-2011 p. 186]	term not settled: workholding
+Fit to models	fit=- [none ]	another sense: the zh-CN catalogue uses no glossary word for fit
+Boundaries	boundary=- [none ]	term boundary: no source in the glossary
+Linking	linking=- [none ]	term linking: no source in the glossary
+Tools in this setup	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]; setup=uppställning [candidate HAAS-SV-MILL-2011 p. 8]	term not settled: setup
+Time and travel	travel=- [none ]	term not settled: travel
+Tilted plane (3+2)	plane=plan [candidate HAAS-SV-MILL-2011 p. 89]; 3+2=- [none ]	term not settled: plane, 3+2
+Horizontal arc entry	entry=ingångspunkt [candidate HAAS-SV-MILL-2011 p. 85]	term not settled: entry
+Plunge	plunge=- [none ]	term plunge: no source in the glossary
+Entry feeds	entry=ingångspunkt [candidate HAAS-SV-MILL-2011 p. 85]; feed=matningshastighet [candidate HAAS-SV-MILL-2011 p. 24]	term not settled: entry, feed
+Engagement	engagement=- [none ]	term engagement: no source in the glossary
+Lead out	lead-out=- [none ]	term lead-out: no source in the glossary
+Axis-aligned start	axis=axel [candidate HAAS-SV-MILL-2011 p. 24]	term not settled: axis
+Cutter compensation	compensation=kompensering [candidate HAAS-SV-MILL-2011 p. 89]	term not settled: compensation
+Cutting data	cutting data=- [none ]	term cutting data: no source in the glossary
+Hop below clearance	clearance=frigångsplan [candidate HAAS-SV-MILL-2011 p. 145]	another sense: the zh-CN catalogue uses no glossary word for clearance
+Infeed method	infeed=- [none ]	term not settled: infeed
+Flank angle	flank=släppningsyta [candidate IATE 1626702]	another sense: the zh-CN catalogue uses no glossary word for flank
+Finish allowance	finish=färdigbearbetning [book-high ALFALAVAL-TG-EN-RU-SV p. 15]; allowance=- [none ]	term not settled: allowance
+Spring passes	spring pass=- [none ]	term spring pass: no source in the glossary
+Chip-break every	chip=spån [candidate HAAS-SV-MILL-2011 p. 13]	another sense: the zh-CN catalogue uses no glossary word for chip
+Stepover	stepover=- [none ]	term stepover: no source in the glossary
+Stock to leave	stock to leave=- [none ]	term stock to leave: no source in the glossary
+Offset shells	offset=offset [candidate HAAS-SV-MILL-2011 p. 24]; shell=- [none ]	another sense: the zh-CN catalogue uses no glossary word for shell
+Rest roughing	rest=- [none ]; roughing=grovbearbetning [candidate HAAS-SV-MILL-2011 p. 134]	term not settled: rest, roughing
+Feed optimization	feed=matningshastighet [candidate HAAS-SV-MILL-2011 p. 24]	term not settled: feed
+Pattern	pattern=mönster [candidate HAAS-SV-MILL-2011 p. 33]	another sense: the zh-CN catalogue uses no glossary word for pattern
+Ramp between lines	ramp=- [none ]	term not settled: ramp
+Ramp angle	ramp=- [none ]	term not settled: ramp
+Ramp ring entries	ramp=- [none ]; entry=ingångspunkt [candidate HAAS-SV-MILL-2011 p. 85]	another sense: the zh-CN catalogue uses no glossary word for entry
+Gap link	link=- [none ]	term not settled: link
+Stepdown (radial)	stepdown=skärdjup [candidate HAAS-SV-MILL-2011 p. 133]; radial=- [none ]	another sense: the zh-CN catalogue uses no glossary word for stepdown
+Load bar before the cut	bar=stång [candidate HAAS-SV-MILL-2011 p. 15]; cut=skär [candidate HAAS-SV-MILL-2011 p. 152]	another sense: the zh-CN catalogue uses no glossary word for bar
+Unload part after the cut	part=detalj [candidate HAAS-SV-MILL-2011 p. 8]; cut=skär [candidate HAAS-SV-MILL-2011 p. 152]	another sense: the zh-CN catalogue uses no glossary word for part
+Stage down to Cut Z	cut=skär [candidate HAAS-SV-MILL-2011 p. 152]	term not settled: cut
+Stepover (Y spacing)	stepover=- [none ]	term not settled: stepover
+Lead in/out	lead-in=- [none ]	another sense: the zh-CN catalogue uses no glossary word for lead-in
+Lead length	lead=stigning [candidate HAAS-SV-MILL-2011 p. 132]	term not settled: lead
+Lead arc radius	lead=stigning [candidate HAAS-SV-MILL-2011 p. 132]	term not settled: lead
+Tab height	tab=flik [candidate HAAS-SV-MILL-2011 p. 22]	term not settled: tab
+Prev. tool Ø	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	another sense: the zh-CN catalogue uses no glossary word for tool
+Prev. stock left	stock=detaljämne [candidate HAAS-SV-MILL-2011 p. 85]	another sense: the zh-CN catalogue uses no glossary word for stock
+Rest allowance	rest=- [none ]; allowance=- [none ]	term not settled: rest, allowance
+Small hole feed	feed=matningshastighet [candidate HAAS-SV-MILL-2011 p. 24]	term not settled: feed
+Lead-in length	lead-in=- [none ]	term not settled: lead-in
+Offset X	offset=offset [candidate HAAS-SV-MILL-2011 p. 24]	term not settled: offset
+Offset Y	offset=offset [candidate HAAS-SV-MILL-2011 p. 24]	term not settled: offset
+Offset Z	offset=offset [candidate HAAS-SV-MILL-2011 p. 24]	term not settled: offset
+External thread (on a boss)	thread=gänga [book-high ALFALAVAL-TG-EN-RU-SV p. 36]; boss=knast [book-high ALFALAVAL-TG-EN-RU-SV p. 25]	another sense: the zh-CN catalogue uses no glossary word for boss
+State the pitch	pitch=gängstigning [candidate HAAS-SV-MILL-2011 p. 129]	term not settled: pitch
+Thread pitch	thread=gänga [book-high ALFALAVAL-TG-EN-RU-SV p. 36]; pitch=gängstigning [candidate HAAS-SV-MILL-2011 p. 129]	another sense: the zh-CN catalogue uses no glossary word for thread
+Pass depths	pass=stick [candidate HAAS-SV-MILL-2011 p. 134]	term not settled: pass
+Finishing pass depth	finishing=färdigbearbetning [book-high ALFALAVAL-TG-EN-RU-SV p. 15]; pass=stick [candidate HAAS-SV-MILL-2011 p. 134]	another sense: the zh-CN catalogue uses no glossary word for pass
+Depth allowance	allowance=- [none ]	term not settled: allowance
+Left-hand-cut thread mill	thread mill=gängfräsning [candidate HAAS-SV-MILL-2011 p. 129]	term not settled: thread mill
+Jaw opening	jaw=spännback [candidate HAAS-SV-MILL-2011 p. 55]	term not settled: jaw
+Tilt about X (roll)	tilt=lutningsbar [candidate HAAS-SV-MILL-2011 p. 126]; roll=- [none ]	term not settled: tilt, roll
+Tilt about Y (pitch)	tilt=lutningsbar [candidate HAAS-SV-MILL-2011 p. 126]; pitch=gängstigning [candidate HAAS-SV-MILL-2011 p. 129]	another sense: the zh-CN catalogue uses no glossary word for pitch
+Burn wall	burn=- [none ]; wall=vägg [candidate IATE 1629086]	another sense: the zh-CN catalogue uses no glossary word for burn
+Wall moves by	wall=vägg [candidate IATE 1629086]	term not settled: wall
+Electrode undersize	electrode=elektrod [candidate IATE 1369743]	term not settled: electrode
+Electrode pass	electrode=elektrod [candidate IATE 1369743]; pass=stick [candidate HAAS-SV-MILL-2011 p. 134]	term not settled: electrode, pass
+Finished cavity X	cavity=formrum [candidate IATE 1490349]	term not settled: cavity
+Finished cavity Y	cavity=formrum [candidate IATE 1490349]	term not settled: cavity
+Orbit	orbit=- [none ]	another sense: the zh-CN catalogue uses no glossary word for orbit
+Orbit radius	orbit=- [none ]	another sense: the zh-CN catalogue uses no glossary word for orbit
+Burn at X	burn=- [none ]	another sense: the zh-CN catalogue uses no glossary word for burn
+Burn at Y	burn=- [none ]	another sense: the zh-CN catalogue uses no glossary word for burn
+EDM condition	condition=- [none ]	term not settled: condition
+Servo feed	feed=matningshastighet [candidate HAAS-SV-MILL-2011 p. 24]	term not settled: feed
+Condition gap	condition=- [none ]	term not settled: condition
+Condition undersize	condition=- [none ]	term not settled: condition
+Containment	containment=- [none ]	term containment: no source in the glossary
+Boundary offset	boundary=- [none ]; offset=offset [candidate HAAS-SV-MILL-2011 p. 24]	term not settled: boundary, offset
+Offset corners	offset=offset [candidate HAAS-SV-MILL-2011 p. 24]	term not settled: offset
+Approach clearance	clearance=frigångsplan [candidate HAAS-SV-MILL-2011 p. 145]	term not settled: clearance
+Probe distance	probe=sond [candidate HAAS-SV-MILL-2011 p. 186]	another sense: the zh-CN catalogue uses no glossary word for probe
+Seek feed	feed=matningshastighet [candidate HAAS-SV-MILL-2011 p. 24]	term not settled: feed
+Measure feed	feed=matningshastighet [candidate HAAS-SV-MILL-2011 p. 24]	term not settled: feed
+Helix radius	helix=spiralformad [candidate HAAS-SV-MILL-2011 p. 129]	term not settled: helix
+Max ramp angle	ramp=- [none ]	term not settled: ramp
+Between passes	pass=stick [candidate HAAS-SV-MILL-2011 p. 134]	another sense: the zh-CN catalogue uses no glossary word for pass
+Avoid shank collisions	shank=skaft [candidate HAAS-SV-MILL-2011 p. 56]; collision=kollision [candidate HAAS-SV-MILL-2011 p. 29]	another sense: the zh-CN catalogue uses no glossary word for shank
+Pass count	pass=stick [candidate HAAS-SV-MILL-2011 p. 134]	term not settled: pass
+Program number	program=program [candidate HAAS-SV-MILL-2011 p. 7]	term not settled: program
+Program comment	program=program [candidate HAAS-SV-MILL-2011 p. 7]	term not settled: program
+Between setups	setup=uppställning [candidate HAAS-SV-MILL-2011 p. 8]	term not settled: setup
+Skim passes	skim=- [none ]; pass=stick [candidate HAAS-SV-MILL-2011 p. 134]	another sense: the zh-CN catalogue uses no glossary word for skim, pass
+Hold with tabs	tabs=flikar [candidate HAAS-SV-MILL-2011 p. 22]	term not settled: tabs
+Tab count	tab=flik [candidate HAAS-SV-MILL-2011 p. 22]	term not settled: tab
+Tab count stated	tab=flik [candidate HAAS-SV-MILL-2011 p. 22]	term not settled: tab
+Tab width	tab=flik [candidate HAAS-SV-MILL-2011 p. 22]	term not settled: tab
+Tab width stated	tab=flik [candidate HAAS-SV-MILL-2011 p. 22]	term not settled: tab
+Tab position	tab=flik [candidate HAAS-SV-MILL-2011 p. 22]	term not settled: tab
+Tab positions	tab=flik [candidate HAAS-SV-MILL-2011 p. 22]	term not settled: tab
+Twist tolerance	tolerance=tolerans [candidate HAAS-SV-MILL-2011 p. 33]	term not settled: tolerance
+Verify tolerance	verify=- [none ]; tolerance=tolerans [candidate HAAS-SV-MILL-2011 p. 33]	term not settled: verify, tolerance
+Run-out clearance	clearance=frigångsplan [candidate HAAS-SV-MILL-2011 p. 145]	term not settled: clearance
+Start hole stated	start hole=- [none ]	term not settled: start hole
+Start hole X	start hole=- [none ]	term not settled: start hole
+Start hole Y	start hole=- [none ]	term not settled: start hole
+Taper angle	taper=kona [candidate HAAS-SV-MILL-2011 p. 56]	another sense: the zh-CN catalogue uses no glossary word for taper
+4-axis (upper and lower profiles)	profile=profil [candidate HAAS-SV-MILL-2011 p. 89]	term not settled: profile
+Burn out the pocket (no core)	burn=- [none ]; pocket=fickfräsning [candidate HAAS-SV-MILL-2011 p. 133]; core=- [none ]	another sense: the zh-CN catalogue uses no glossary word for burn, core
+Wall clearance	wall=vägg [candidate IATE 1629086]; clearance=frigångsplan [candidate HAAS-SV-MILL-2011 p. 145]	another sense: the zh-CN catalogue uses no glossary word for clearance
+Dwell at bottom	dwell=fördröjning [candidate HAAS-SV-MILL-2011 p. 132]	term not settled: dwell
+Radial infeed per pass	radial=- [none ]; infeed=- [none ]; pass=stick [candidate HAAS-SV-MILL-2011 p. 134]	another sense: the zh-CN catalogue uses no glossary word for pass
+Override the hole floors	floor=botten [candidate HAAS-SV-MILL-2011 p. 152]	another sense: the zh-CN catalogue uses no glossary word for floor
+Skip round holes	round=- [none ]	another sense: the zh-CN catalogue uses no glossary word for round
+Tool axis A	tool axis=- [none ]	term not settled: tool axis
+Tool axis B	tool axis=- [none ]	term not settled: tool axis
+Plane origin X	plane=plan [candidate HAAS-SV-MILL-2011 p. 89]; origin=origo [candidate HAAS-SV-MILL-2011 p. 85]	term not settled: plane, origin
+Plane origin Y	plane=plan [candidate HAAS-SV-MILL-2011 p. 89]; origin=origo [candidate HAAS-SV-MILL-2011 p. 85]	term not settled: plane, origin
+Plane origin Z	plane=plan [candidate HAAS-SV-MILL-2011 p. 89]; origin=origo [candidate HAAS-SV-MILL-2011 p. 85]	term not settled: plane, origin
+Cutting feed	feed=matningshastighet [candidate HAAS-SV-MILL-2011 p. 24]	term not settled: feed
+Return feed	feed=matningshastighet [candidate HAAS-SV-MILL-2011 p. 24]	term not settled: feed
+Ramp from the top every level	ramp=- [none ]	another sense: the zh-CN catalogue uses no glossary word for ramp
+Lead-in feed	lead-in=- [none ]; feed=matningshastighet [candidate HAAS-SV-MILL-2011 p. 24]	term not settled: lead-in, feed
+Lead-out arc radius	lead-out=- [none ]	term not settled: lead-out
+Before lead-in	lead-in=- [none ]	term not settled: lead-in
+After lead-out	lead-out=- [none ]	term not settled: lead-out
+Vertical lead-in height	lead-in=- [none ]	term not settled: lead-in
+Overlap past the start	overlap=täckning [candidate IATE 1405353]	term not settled: overlap
+Axis tolerance	axis=axel [candidate HAAS-SV-MILL-2011 p. 24]; tolerance=tolerans [candidate HAAS-SV-MILL-2011 p. 33]	term not settled: axis, tolerance
+Infeed	infeed=- [none ]	another sense: the zh-CN catalogue uses no glossary word for infeed
+Finishing passes	finishing=färdigbearbetning [book-high ALFALAVAL-TG-EN-RU-SV p. 15]; pass=stick [candidate HAAS-SV-MILL-2011 p. 134]	another sense: the zh-CN catalogue uses no glossary word for pass
+Vault - dome floor	floor=botten [candidate HAAS-SV-MILL-2011 p. 152]	term not settled: floor
+Flutes	flutes=- [none ]	term flutes: no source in the glossary
+Plunge feed	plunge=- [none ]; feed=matningshastighet [candidate HAAS-SV-MILL-2011 p. 24]	term not settled: plunge, feed
+Max tilt	tilt=lutningsbar [candidate HAAS-SV-MILL-2011 p. 126]	another sense: the zh-CN catalogue uses no glossary word for tilt
+Tool lead angle	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]; lead angle=- [none ]	term not settled: lead angle
+Tool lag angle	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]; lag angle=- [none ]	term not settled: lag angle
+Max engagement	engagement=- [none ]	term not settled: engagement
+Slot width	slot=spår [candidate HAAS-SV-MILL-2011 p. 77]	term not settled: slot
+Coolant	coolant=kylmedel [candidate HAAS-SV-MILL-2011 p. 7]	another sense: the zh-CN catalogue uses no glossary word for coolant
+global (no setups)	setup=uppställning [candidate HAAS-SV-MILL-2011 p. 8]	term not settled: setup
+Lead in / Lead out	lead-in=- [none ]; lead-out=- [none ]	another sense: the zh-CN catalogue uses no glossary word for lead-in
+Set origin	origin=origo [candidate HAAS-SV-MILL-2011 p. 85]	term not settled: origin
+Set origin (Z only)	origin=origo [candidate HAAS-SV-MILL-2011 p. 85]	term not settled: origin
+Clear toolpath	toolpath=verktygsbana [candidate HAAS-SV-MILL-2011 p. 26]	term not settled: toolpath
+Delete operation	operation=operation [candidate HAAS-SV-MILL-2011 p. 39]	term not settled: operation
+Panel setups...	setup=uppställning [candidate HAAS-SV-MILL-2011 p. 8]	another sense: the zh-CN catalogue uses no glossary word for setup
+      Lands on	land=- [none ]	term not settled: land
+    Lay on a plane - pick a face	plane=plan [candidate HAAS-SV-MILL-2011 p. 89]; face=planskärning [candidate HAAS-SV-MILL-2011 p. 95]	term not settled: plane, face
+    Lay on a plane - pick three points	plane=plan [candidate HAAS-SV-MILL-2011 p. 89]	term not settled: plane
+    Part alignment	part=detalj [candidate HAAS-SV-MILL-2011 p. 8]	term not settled: part
+    Part axes - pick an edge or two points for +Y and +X; +Z follows by the right-hand rule	part=detalj [candidate HAAS-SV-MILL-2011 p. 8]	term not settled: part
+    Pick a vertex in the viewport for the WCS origin	WCS=koordinatsystem [candidate HAAS-SV-MILL-2011 p. 36]; origin=origo [candidate HAAS-SV-MILL-2011 p. 85]	another sense: the zh-CN catalogue uses no glossary word for WCS
+    Pick the bore's or cylinder's curved wall - its facet normals name the axis	bore=urborrning [candidate HAAS-SV-MILL-2011 p. 182]; wall=vägg [candidate IATE 1629086]; axis=axel [candidate HAAS-SV-MILL-2011 p. 24]	another sense: the zh-CN catalogue uses no glossary word for bore
+    Relative to previous setup	setup=uppställning [candidate HAAS-SV-MILL-2011 p. 8]	term not settled: setup
+    XY zero	zero=nollpunkt [candidate HAAS-SV-MILL-2011 p. 66]	term not settled: zero
+    Z zero	zero=nollpunkt [candidate HAAS-SV-MILL-2011 p. 66]	term not settled: zero
+  Located. Edit Offset or Turn to adjust, then Apply locate again.	offset=offset [candidate HAAS-SV-MILL-2011 p. 24]	term not settled: offset
+  No fixture yet - import one on a setup's Fixtures page.	fixture=fixtur [candidate HAAS-SV-MILL-2011 p. 56]; setup=uppställning [candidate HAAS-SV-MILL-2011 p. 8]; fixture=fixtur [candidate HAAS-SV-MILL-2011 p. 56]	term not settled: fixture, setup, fixture
+(named only - posts nothing)	post=- [none ]	another sense: the zh-CN catalogue uses no glossary word for post
+(one page per setup, text)	setup=uppställning [candidate HAAS-SV-MILL-2011 p. 8]	term not settled: setup
+(this setup's tools: CSV or text)	setup=uppställning [candidate HAAS-SV-MILL-2011 p. 8]; tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	term not settled: setup
++ Part silhouette	part=detalj [candidate HAAS-SV-MILL-2011 p. 8]; silhouette=- [none ]	term not settled: part, silhouette
++ Pick a boundary	boundary=- [none ]	term not settled: boundary
++ Stock outline	stock=detaljämne [candidate HAAS-SV-MILL-2011 p. 85]; outline=kontur [candidate HAAS-SV-MILL-2011 p. 118]	term not settled: stock, outline
+1. Set up stock, WCS, and tools in the Setup section.	stock=detaljämne [candidate HAAS-SV-MILL-2011 p. 85]; WCS=koordinatsystem [candidate HAAS-SV-MILL-2011 p. 36]; tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]; setup=uppställning [candidate HAAS-SV-MILL-2011 p. 8]; section=- [none ]	another sense: the zh-CN catalogue uses no glossary word for WCS, section
+2. Create an operation from the ribbon (2D, 3D, Drill, or Multi-axis).	operation=operation [candidate HAAS-SV-MILL-2011 p. 39]; drill=borra [candidate HAAS-SV-MILL-2011 p. 69]; multi-axis=femaxlad [candidate HAAS-SV-MILL-2011 p. 122]	another sense: the zh-CN catalogue uses no glossary word for operation
+A document without setups posts with the document's post options.	setup=uppställning [candidate HAAS-SV-MILL-2011 p. 8]; post=- [none ]; post=- [none ]	term not settled: setup, post, post
+A new machine file copied from the selected machine	machine file=- [none ]	term not settled: machine file
+A new machine file with the keys its kind requires	machine file=- [none ]	term not settled: machine file
+About the setup axes; applied at once.	setup=uppställning [candidate HAAS-SV-MILL-2011 p. 8]	term not settled: setup
+Add a coolant and its M code to the tool station	coolant=kylmedel [candidate HAAS-SV-MILL-2011 p. 7]; tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	another sense: the zh-CN catalogue uses no glossary word for tool
+Add condition	condition=- [none ]	term not settled: condition
+Add coolant	coolant=kylmedel [candidate HAAS-SV-MILL-2011 p. 7]	term not settled: coolant
+Add orbit	orbit=- [none ]	term not settled: orbit
+Add the tool first, then draw its holder.	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]; holder=stålhållare [candidate HAAS-SV-MILL-2011 p. 56]	term not settled: holder
+Add the tool first, then import its holder or assembly.	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]; holder=stålhållare [candidate HAAS-SV-MILL-2011 p. 56]; assembly=- [none ]	term not settled: holder, assembly
+Also turn the part so point 1 -> 2 runs along +X (+Y for G19) and move point 1 to the origin.	part=detalj [candidate HAAS-SV-MILL-2011 p. 8]; origin=origo [candidate HAAS-SV-MILL-2011 p. 85]	term not settled: part, origin
+Apply a stock from a model to say whether its source is raw stock only.	stock=detaljämne [candidate HAAS-SV-MILL-2011 p. 85]; stock=detaljämne [candidate HAAS-SV-MILL-2011 p. 85]	term not settled: stock, stock
+Apply a stock to state its workpiece material.	stock=detaljämne [candidate HAAS-SV-MILL-2011 p. 85]; workpiece=arbetsstycke [book-high HAAS-SV-MILL-2011 p. 14]; material=material [book-high HAAS-SV-MILL-2011 p. 66]	term not settled: stock
+Apply body	body=- [none ]	term not settled: body
+Arc sweep	sweep=- [none ]	term not settled: sweep
+Bake posts table XY coordinates relative to the work offset origin. Do not enter a rotation on the control. Control posts rotated WCS coordinates with G68/G69 or ROT RPL=/ROT; do not enter an additional rotation on the control.	post=- [none ]; table=bord [candidate HAAS-SV-MILL-2011 p. 55]; work offset=arbetsoffset [candidate HAAS-SV-MILL-2011 p. 26]; origin=origo [candidate HAAS-SV-MILL-2011 p. 85]; control=kontrollsystem [candidate HAAS-SV-MILL-2011 p. 9]; control=kontrollsystem [candidate HAAS-SV-MILL-2011 p. 9]; post=- [none ]; WCS=koordinatsystem [candidate HAAS-SV-MILL-2011 p. 36]; control=kontrollsystem [candidate HAAS-SV-MILL-2011 p. 9]	another sense: the zh-CN catalogue uses no glossary word for table, work offset, control, control, WCS, control
+Bar advance	bar=stång [candidate HAAS-SV-MILL-2011 p. 15]	term not settled: bar
+Bar nose radius	bar=stång [candidate HAAS-SV-MILL-2011 p. 15]; nose radius=hörnradie [candidate IATE 1626706]	another sense: the zh-CN catalogue uses no glossary word for bar
+Body frame	body=- [none ]	term not settled: body
+Break profile	profile=profil [candidate HAAS-SV-MILL-2011 p. 89]	term not settled: profile
+Clear the migration review warning so this operation can post	operation=operation [candidate HAAS-SV-MILL-2011 p. 39]; post=- [none ]	another sense: the zh-CN catalogue uses no glossary word for operation, post
+Clear to Leave modal	modal=modal [candidate HAAS-SV-MILL-2011 p. 104]	another sense: the zh-CN catalogue uses no glossary word for modal
+Clear wall	wall=vägg [candidate IATE 1629086]	term not settled: wall
+Click a face in the view. The view turns to face it.	face=planskärning [candidate HAAS-SV-MILL-2011 p. 95]; view=- [none ]; view=- [none ]; face=planskärning [candidate HAAS-SV-MILL-2011 p. 95]	a camera or screen view in CamCraft; the glossary term is a drawing view
+Click a hole rim or a boss edge in the viewport: the origin goes to its centre.	boss=knast [book-high ALFALAVAL-TG-EN-RU-SV p. 25]; origin=origo [candidate HAAS-SV-MILL-2011 p. 85]	term not settled: origin
+Click a yellow marker, a corner or a circle centre of the part in the viewport to set the origin.	part=detalj [candidate HAAS-SV-MILL-2011 p. 8]; origin=origo [candidate HAAS-SV-MILL-2011 p. 85]	term not settled: part, origin
+Click an axis of an origin in the view. The view turns to face the plane of that axis. A click on Z gives the XY work plane.	axis=axel [candidate HAAS-SV-MILL-2011 p. 24]; origin=origo [candidate HAAS-SV-MILL-2011 p. 85]; view=- [none ]; view=- [none ]; face=planskärning [candidate HAAS-SV-MILL-2011 p. 95]; plane=plan [candidate HAAS-SV-MILL-2011 p. 89]; axis=axel [candidate HAAS-SV-MILL-2011 p. 24]; plane=plan [candidate HAAS-SV-MILL-2011 p. 89]	a camera or screen view in CamCraft; the glossary term is a drawing view
+Click one flat face in the viewport; it is laid on the plane.	face=planskärning [candidate HAAS-SV-MILL-2011 p. 95]; plane=plan [candidate HAAS-SV-MILL-2011 p. 89]	term not settled: face, plane
+Click three corners of the model in the viewport; the plane through them is laid on the plane.	plane=plan [candidate HAAS-SV-MILL-2011 p. 89]; through=genomgående [candidate HAAS-SV-MILL-2011 p. 190]; plane=plan [candidate HAAS-SV-MILL-2011 p. 89]	another sense: the zh-CN catalogue uses no glossary word for through
+Close the Setup, Models and Tools sections	setup=uppställning [candidate HAAS-SV-MILL-2011 p. 8]; tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]; section=- [none ]	another sense: the zh-CN catalogue uses no glossary word for section
+Coarsest pitch	pitch=gängstigning [candidate HAAS-SV-MILL-2011 p. 129]	term not settled: pitch
+Constant surface speed (G96 + feed per rev)	surface speed=ythastighet [candidate HAAS-SV-MILL-2011 p. 199]; feed=matningshastighet [candidate HAAS-SV-MILL-2011 p. 24]	term not settled: surface speed, feed
+Convert to profile	profile=profil [candidate HAAS-SV-MILL-2011 p. 89]	term not settled: profile
+Corner radius	corner radius=- [none ]	term corner radius: no source in the glossary
+Corner relief	corner relief=- [none ]	another sense: the zh-CN catalogue uses no glossary word for corner relief
+Create first setup	setup=uppställning [candidate HAAS-SV-MILL-2011 p. 8]	term not settled: setup
+Cut feed	cut=skär [candidate HAAS-SV-MILL-2011 p. 152]; feed=matningshastighet [candidate HAAS-SV-MILL-2011 p. 24]	term not settled: cut, feed
+Cut height	cut=skär [candidate HAAS-SV-MILL-2011 p. 152]	another sense: the zh-CN catalogue uses no glossary word for cut
+Delete profile	profile=profil [candidate HAAS-SV-MILL-2011 p. 89]	term not settled: profile
+Derive extruded profile	profile=profil [candidate HAAS-SV-MILL-2011 p. 89]	term not settled: profile
+Derive spun profile	profile=profil [candidate HAAS-SV-MILL-2011 p. 89]	term not settled: profile
+Descent helix pitch	helix=spiralformad [candidate HAAS-SV-MILL-2011 p. 129]; pitch=gängstigning [candidate HAAS-SV-MILL-2011 p. 129]	term not settled: helix, pitch
+Detect plate grid	plate=platta [candidate ALFALAVAL-TG-EN-RU-SV p. 3]	term not settled: plate
+Detect pockets / slots	pocket=fickfräsning [candidate HAAS-SV-MILL-2011 p. 133]; slot=spår [candidate HAAS-SV-MILL-2011 p. 77]	term not settled: pocket, slot
+Draw a soft shadow of the model on the floor.	floor=botten [candidate HAAS-SV-MILL-2011 p. 152]	another sense: the zh-CN catalogue uses no glossary word for floor
+Draw holder	holder=stålhållare [candidate HAAS-SV-MILL-2011 p. 56]	term not settled: holder
+Drop the axis picks.	axis=axel [candidate HAAS-SV-MILL-2011 p. 24]	term not settled: axis
+Each setup's alignment, work offset, fixtures and tool list are on its own          Setup page in the browser (Open page).	setup=uppställning [candidate HAAS-SV-MILL-2011 p. 8]; work offset=arbetsoffset [candidate HAAS-SV-MILL-2011 p. 26]; fixture=fixtur [candidate HAAS-SV-MILL-2011 p. 56]; tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]; setup=uppställning [candidate HAAS-SV-MILL-2011 p. 8]	another sense: the zh-CN catalogue uses no glossary word for work offset
+Edit the selected machine file (a shipped one saves as a copy)	machine file=- [none ]	term not settled: machine file
+Diameter, flute length and shank are edited on the tool library's Tool tab.	flute length=- [none ]; shank=skaft [candidate HAAS-SV-MILL-2011 p. 56]; tool library=verktygstabell [candidate HAAS-SV-MILL-2011 p. 59]; tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]; tab=flik [candidate HAAS-SV-MILL-2011 p. 22]	another sense: the zh-CN catalogue uses no glossary word for shank, tab
+Open Tool tab	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]; tab=flik [candidate HAAS-SV-MILL-2011 p. 22]	another sense: the zh-CN catalogue uses no glossary word for tab
+a ball nose's corner radius is half its diameter: opens Diameter on the tool library's Tool tab	ball-nose=kulformad nos [candidate HAAS-SV-MILL-2011 p. 169]; corner radius=- [none ]; tool library=verktygstabell [candidate HAAS-SV-MILL-2011 p. 59]; tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]; tab=flik [candidate HAAS-SV-MILL-2011 p. 22]	another sense: the zh-CN catalogue uses no glossary word for tab
+open this field on the tool library's Tool tab	tool library=verktygstabell [candidate HAAS-SV-MILL-2011 p. 59]; tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]; tab=flik [candidate HAAS-SV-MILL-2011 p. 22]	another sense: the zh-CN catalogue uses no glossary word for tab
+open this tool in the tool library window on its Tool tab	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]; tool library=verktygstabell [candidate HAAS-SV-MILL-2011 p. 59]; tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]; tab=flik [candidate HAAS-SV-MILL-2011 p. 22]	another sense: the zh-CN catalogue uses no glossary word for tab
+Electrode X size	electrode=elektrod [candidate IATE 1369743]	term not settled: electrode
+Electrode Y size	electrode=elektrod [candidate IATE 1369743]	term not settled: electrode
+Empty all four feature rows.	feature=- [none ]	term not settled: feature
+Entry plunge feed	entry=ingångspunkt [candidate HAAS-SV-MILL-2011 p. 85]; plunge=- [none ]; feed=matningshastighet [candidate HAAS-SV-MILL-2011 p. 24]	another sense: the zh-CN catalogue uses no glossary word for entry, plunge
+Entry run-in	entry=ingångspunkt [candidate HAAS-SV-MILL-2011 p. 85]	another sense: the zh-CN catalogue uses no glossary word for entry
+Extrude axis	extrude=- [none ]; axis=axel [candidate HAAS-SV-MILL-2011 p. 24]	term not settled: extrude, axis
+Feed per rev	feed=matningshastighet [candidate HAAS-SV-MILL-2011 p. 24]	term not settled: feed
+Finest pitch	pitch=gängstigning [candidate HAAS-SV-MILL-2011 p. 129]	term not settled: pitch
+Fit margin	fit=- [none ]	another sense: the zh-CN catalogue uses no glossary word for fit
+Fit to Models pads each face of the box by its own allowance	fit=- [none ]; face=planskärning [candidate HAAS-SV-MILL-2011 p. 95]; allowance=- [none ]	another sense: the zh-CN catalogue uses no glossary word for fit
+Fit to the stock needs a stock: this setup has none yet.	fit=- [none ]; stock=detaljämne [candidate HAAS-SV-MILL-2011 p. 85]; stock=detaljämne [candidate HAAS-SV-MILL-2011 p. 85]; setup=uppställning [candidate HAAS-SV-MILL-2011 p. 8]	another sense: the zh-CN catalogue uses no glossary word for fit
+Fixed jaw at row	fixed jaw=- [none ]	term not settled: fixed jaw
+Fixture name	fixture=fixtur [candidate HAAS-SV-MILL-2011 p. 56]	term not settled: fixture
+Flank angle (deg)	flank=släppningsyta [candidate IATE 1626702]	another sense: the zh-CN catalogue uses no glossary word for flank
+Floor stepover	floor=botten [candidate HAAS-SV-MILL-2011 p. 152]; stepover=- [none ]	another sense: the zh-CN catalogue uses no glossary word for stepover
+Flute length	flute length=- [none ]	term flute length: no source in the glossary
+Frame gouge	gouge=- [none ]	term not settled: gouge
+Frame rest	rest=- [none ]	another sense: the zh-CN catalogue uses no glossary word for rest
+Gauge length	gauge length=- [none ]	term gauge length: no source in the glossary
+Generic workholding built from these figures; edit them to match yours.	workholding=fastspänningsdon [candidate HAAS-SV-MILL-2011 p. 186]	another sense: the zh-CN catalogue uses no glossary word for workholding
+Helix angle	helix=spiralformad [candidate HAAS-SV-MILL-2011 p. 129]	term not settled: helix
+Helix angle (deg)	helix=spiralformad [candidate HAAS-SV-MILL-2011 p. 129]	term not settled: helix
+Helix pitch	helix=spiralformad [candidate HAAS-SV-MILL-2011 p. 129]; pitch=gängstigning [candidate HAAS-SV-MILL-2011 p. 129]	term not settled: helix, pitch
+Holder diameter	holder=stålhållare [candidate HAAS-SV-MILL-2011 p. 56]	term not settled: holder
+Holder length	holder=stålhållare [candidate HAAS-SV-MILL-2011 p. 56]	term not settled: holder
+Import a model or set stock to anchor the origin on a point.	stock=detaljämne [candidate HAAS-SV-MILL-2011 p. 85]; origin=origo [candidate HAAS-SV-MILL-2011 p. 85]	term not settled: stock, origin
+In change order. Cut and rapid are path lengths.	order=- [none ]; cut=skär [candidate HAAS-SV-MILL-2011 p. 152]; rapid=snabbmatning [candidate HAAS-SV-MILL-2011 p. 25]; path=verktygsbana [candidate HAAS-SV-MILL-2011 p. 33]	another sense: the zh-CN catalogue uses no glossary word for path
+Insert nose radius	insert=- [none ]; nose radius=hörnradie [candidate IATE 1626706]	another sense: the zh-CN catalogue uses no glossary word for insert
+It is also the stock solid (Setup > Stock).	stock=detaljämne [candidate HAAS-SV-MILL-2011 p. 85]; solid=- [none ]; setup=uppställning [candidate HAAS-SV-MILL-2011 p. 8]; stock=detaljämne [candidate HAAS-SV-MILL-2011 p. 85]	term not settled: stock, solid, setup, stock
+Jaw faces	jaw=spännback [candidate HAAS-SV-MILL-2011 p. 55]; face=planskärning [candidate HAAS-SV-MILL-2011 p. 95]	term not settled: jaw, face
+Kerf width	kerf=skåra [candidate IATE 1433339]	term not settled: kerf
+Lead-out length	lead-out=- [none ]	another sense: the zh-CN catalogue uses no glossary word for lead-out
+Library holder	holder=stålhållare [candidate HAAS-SV-MILL-2011 p. 56]	term not settled: holder
+Locate in a fixture	fixture=fixtur [candidate HAAS-SV-MILL-2011 p. 56]	term not settled: fixture
+Make the faces of the model darker in their corners.	face=planskärning [candidate HAAS-SV-MILL-2011 p. 95]	term not settled: face
+Max ramp leg	ramp=- [none ]	term not settled: ramp
+Max stay-down distance	stay down=- [none ]	term not settled: stay down
+Measured wear	wear=slitage [candidate HAAS-SV-MILL-2011 p. 26]	term not settled: wear
+Mesh repair	mesh=- [none ]	term not settled: mesh
+Model origin	origin=origo [candidate HAAS-SV-MILL-2011 p. 85]	term not settled: origin
+Mount a machine on the active setup to show its work envelope.	setup=uppställning [candidate HAAS-SV-MILL-2011 p. 8]; envelope=arbetsområde [candidate HAAS-SV-MILL-2011 p. 34]	term not settled: setup, envelope
+Move the fixture	fixture=fixtur [candidate HAAS-SV-MILL-2011 p. 56]	term not settled: fixture
+Move the moving jaw against the setup's stock, as the vise stands	jaw=spännback [candidate HAAS-SV-MILL-2011 p. 55]; setup=uppställning [candidate HAAS-SV-MILL-2011 p. 8]; stock=detaljämne [candidate HAAS-SV-MILL-2011 p. 85]; vise=skruvstycke [book-high HAAS-SV-MILL-2011 p. 55]	term not settled: jaw, setup, stock
+Move the part	part=detalj [candidate HAAS-SV-MILL-2011 p. 8]	term not settled: part
+Move this jaw to the hole nearest the stock that clears it and slide it to touch, as the stock stands now	jaw=spännback [candidate HAAS-SV-MILL-2011 p. 55]; stock=detaljämne [candidate HAAS-SV-MILL-2011 p. 85]; stock=detaljämne [candidate HAAS-SV-MILL-2011 p. 85]	term not settled: jaw, stock, stock
+Neck slot width	neck=- [none ]; slot=spår [candidate HAAS-SV-MILL-2011 p. 77]	term not settled: neck, slot
+New coolant	coolant=kylmedel [candidate HAAS-SV-MILL-2011 p. 7]	term not settled: coolant
+New coolant code	coolant=kylmedel [candidate HAAS-SV-MILL-2011 p. 7]	term not settled: coolant
+New setup	setup=uppställning [candidate HAAS-SV-MILL-2011 p. 8]	term not settled: setup
+No DXF profiles on this stock.	profile=profil [candidate HAAS-SV-MILL-2011 p. 89]; stock=detaljämne [candidate HAAS-SV-MILL-2011 p. 85]	term not settled: profile, stock
+No models to take stock from.	stock=detaljämne [candidate HAAS-SV-MILL-2011 p. 85]	term not settled: stock
+No operation in this setup uses a tool yet.	operation=operation [candidate HAAS-SV-MILL-2011 p. 39]; setup=uppställning [candidate HAAS-SV-MILL-2011 p. 8]; tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	another sense: the zh-CN catalogue uses no glossary word for operation
+No operation uses it as a source.	operation=operation [candidate HAAS-SV-MILL-2011 p. 39]	another sense: the zh-CN catalogue uses no glossary word for operation
+No rotary subplate in this setup: judged on the machine's figure.	rotary=rundmatningsbord [candidate HAAS-SV-MILL-2011 p. 77]; subplate=- [none ]; setup=uppställning [candidate HAAS-SV-MILL-2011 p. 8]	another sense: the zh-CN catalogue uses no glossary word for rotary
+No saved setups yet.	setup=uppställning [candidate HAAS-SV-MILL-2011 p. 8]	term not settled: setup

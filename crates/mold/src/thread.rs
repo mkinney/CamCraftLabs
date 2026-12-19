@@ -13,7 +13,7 @@ use crate::settings::label;
 use crate::topo::adjacency;
 use findings::{Confidence, Severity, Suggestion};
 use machinability::brep::{Brep, Face};
-use machinability::geom::{V, dot, len, scale, sub, unit};
+use machinability::geom::{V, add, dot, len, scale, sub, unit};
 use serde::{Deserialize, Serialize};
 
 const RULE: &str = "MOLD-THREAD";
@@ -53,12 +53,12 @@ pub fn parse_threads(text: &str) -> Result<Vec<Thread>, String> {
 /// A marked thread found on the part.
 #[derive(Debug, Clone)]
 pub struct Found {
-    /// Every face of the thread's cylinder, with the marked ones.
+    /// The marked faces, with the other pieces of the cylinder around the same length.
     pub faces: Vec<usize>,
     pitch: f64,
-    /// A unit vector along the axis, and a point on it.
+    /// A unit vector along the axis, and the points of the axis at the two ends of the faces.
     axis: V,
-    origin: V,
+    ends: [V; 2],
     internal: bool,
 }
 
@@ -92,9 +92,36 @@ fn same_surface(a: &Cylinder, b: &Cylinder) -> bool {
         && a.concave == b.concave
 }
 
+/// Where a face begins and ends along the axis, measured from `from`.
+fn span(f: &Face, from: V, axis: V) -> (f64, f64) {
+    f.vertices
+        .iter()
+        .map(|v| dot(sub(*v, from), axis))
+        .fold((f64::MAX, f64::MIN), |(lo, hi), t| (lo.min(t), hi.max(t)))
+}
+
+/// `faces` and the faces next to them that `join` accepts, and so on from those.
+fn grow(
+    adj: &[Vec<usize>],
+    mut faces: Vec<usize>,
+    join: impl Fn(&[usize], usize) -> bool,
+) -> Vec<usize> {
+    let mut i = 0;
+    while i < faces.len() {
+        for n in adj.get(faces[i]).into_iter().flatten() {
+            if !faces.contains(n) && join(&faces, *n) {
+                faces.push(*n);
+            }
+        }
+        i += 1;
+    }
+    faces
+}
+
 /// The threads of `marks` on the part. Every marked face must be a piece of one cylinder, joined
 /// to the others: a mark hides other findings, so a mixed one is refused, not guessed at. A
-/// marked face brings the rest of its cylinder with it (a reader may cut one into halves).
+/// marked face brings the pieces around the same length of its cylinder with it (a reader may cut
+/// one into halves), not a plain length before or after it.
 pub fn find(brep: &Brep, marks: &[Thread]) -> Result<Vec<Found>, String> {
     let adj = adjacency(brep);
     let mut taken: Vec<usize> = Vec::new();
@@ -114,21 +141,31 @@ pub fn find(brep: &Brep, marks: &[Thread]) -> Result<Vec<Found>, String> {
         };
         let start = *t.faces.first().ok_or_else(not_one)?;
         let first = cylinder(&brep.faces[start]).ok_or_else(not_one)?;
-        let mut faces = vec![start];
-        let mut i = 0;
-        while i < faces.len() {
-            for n in adj.get(faces[i]).into_iter().flatten() {
-                let same = cylinder(&brep.faces[*n]).is_some_and(|c| same_surface(&first, &c));
-                if same && !faces.contains(n) {
-                    faces.push(*n);
-                }
-            }
-            i += 1;
-        }
-        if t.faces.iter().any(|f| !faces.contains(f)) {
+        let same = |n: usize| cylinder(&brep.faces[n]).is_some_and(|c| same_surface(&first, &c));
+        let joined = grow(&adj, vec![start], |_, n| same(n));
+        if t.faces.iter().any(|f| !joined.contains(f)) {
             return Err(not_one());
         }
+        let of = |f: usize| span(&brep.faces[f], first.origin, first.axis);
+        let mut faces = grow(&adj, t.faces.clone(), |have, n| {
+            let (lo, hi) = of(n);
+            same(n)
+                && have.iter().any(|f| {
+                    let (a, b) = of(*f);
+                    hi.min(b) - lo.max(a) > SAME_MM
+                })
+        });
         faces.sort_unstable();
+        faces.dedup();
+        let (lo, hi) = faces
+            .iter()
+            .map(|f| of(*f))
+            .fold((f64::MAX, f64::MIN), |(lo, hi), (a, b)| {
+                (lo.min(a), hi.max(b))
+            });
+        if lo > hi {
+            return Err(format!("thread {name}: the faces have no mesh"));
+        }
         if faces.iter().any(|f| taken.contains(f)) {
             return Err(format!("thread {name}: a face is in two threads"));
         }
@@ -137,7 +174,7 @@ pub fn find(brep: &Brep, marks: &[Thread]) -> Result<Vec<Found>, String> {
             faces,
             pitch: t.pitch,
             axis: first.axis,
-            origin: first.origin,
+            ends: [lo, hi].map(|s| add(first.origin, scale(first.axis, s))),
             internal: first.concave,
         });
     }
@@ -145,8 +182,24 @@ pub fn find(brep: &Brep, marks: &[Thread]) -> Result<Vec<Found>, String> {
 }
 
 impl Found {
+    /// The middle of the threaded length, on the axis.
+    fn middle(&self) -> V {
+        scale(add(self.ends[0], self.ends[1]), 0.5)
+    }
+
+    /// The height along the pull of the end of the axis farthest from the parting plane.
+    fn farthest(&self, pull: V, parting: f64) -> f64 {
+        let [a, b] = self.ends.map(|p| dot(p, pull));
+        if (a - parting).abs() > (b - parting).abs() {
+            a
+        } else {
+            b
+        }
+    }
+
     fn in_parting_plane(&self, pull: V, parting: f64, tol: f64) -> bool {
-        dot(self.axis, pull).abs() < IN_PLANE && (dot(self.origin, pull) - parting).abs() <= tol
+        dot(self.axis, pull).abs() < IN_PLANE
+            && (self.farthest(pull, parting) - parting).abs() <= tol
     }
 
     /// True when the two mold halves alone form the thread: external, axis in the parting plane.
@@ -211,7 +264,7 @@ pub fn check(
     let mut out = Vec::new();
     for t in threads {
         let faces = face_list(&t.faces);
-        let detail = format!("faces {faces} near {}", p3(t.origin));
+        let detail = format!("faces {faces} near {}", p3(t.middle()));
         let mut add = |severity, what: String, measure, extra: String, first_fix| {
             out.push(hit(
                 rules,
@@ -224,7 +277,7 @@ pub fn check(
                     extra,
                     first_fix,
                     faces: t.faces.clone(),
-                    at: t.origin,
+                    at: t.middle(),
                 },
             ));
         };
@@ -240,7 +293,7 @@ pub fn check(
                 ),
             );
         } else if !t.formed_by_halves(rules, pull, parting)? {
-            let height = dot(t.origin, pull);
+            let height = t.farthest(pull, parting);
             let how = if dot(t.axis, pull).abs() < IN_PLANE {
                 format!(
                     "its axis is at height {height:.2} mm, the parting plane at {parting:.2} mm"
@@ -285,7 +338,7 @@ pub fn check(
                     face_list(&ends)
                 ),
                 None,
-                "A marked cylinder is taken as threaded over its whole length.".into(),
+                "A marked face is taken as threaded over its whole length.".into(),
                 fix(
                     "Stop the thread short of the end: leave a plain length of cylinder, and mark the threaded length only.",
                     "The thread engages over a shorter length.",
