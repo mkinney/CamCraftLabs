@@ -15,7 +15,7 @@ Status: **works** (merged and usable), **pilot** (usable, with open work or a kn
 | [`ncfacts-extract`](docs/tools/ncfacts-extract.md) | Turns your own control manual into `ncfacts` on your own computer. | works | |
 | [`camcraft-audit`](docs/tools/camcraft-audit.md) | An MCP server that audits posted programs, saved projects and toolpaths. | pilot | |
 | [`nc-sim`](docs/tools/nc-sim.md) | Simulates an NC control from data: what it accepts, the path, the machine limits and the cycle time. | pilot | |
-| [`gcode-sim`](docs/tools/gcode-sim.md) | Simulates a posted program on a stock block, writes the machined part, and compares it with the model: over-cut, material left, pass or fail. | pilot | |
+| [`gcode-sim`](docs/tools/gcode-sim.md) | Simulates a posted program on a stock block, writes the machined part, and compares it with the model: over-cut, material left, pass or fail. Rebuilds a 2.5D part as an editable SolidCraft model. | pilot | |
 | [`cl-check`](docs/tools/cl-check.md) | An independent gouge and collision check of 3-axis, indexed, 5-axis and lathe toolpaths. | works | |
 | [`offset-check`](docs/tools/offset-check.md) | Checks CamCraft's 2D offsets against two independent offset libraries. | works | |
 | [`schema-fingerprint`](docs/tools/schema-fingerprint.md) | Flags a changed saved project type that has no version bump or migration fixture. | works | |
@@ -36,6 +36,8 @@ Status: **works** (merged and usable), **pilot** (usable, with open work or a kn
 | [`support-status`](docs/tools/support-status.md) | Where each post and machine stands, and how a user can help. | works | |
 | [`discord-bot`](docs/tools/discord-bot.md) | Slash commands on Discord for the Labs tools; deployed through CamCraft Bot, not yet tried from Discord. | pilot | |
 | [`graphify-import`](docs/tools/graphify-import.md) | Links a local graphify code graph to `ncfacts` and to the documents of a local library. | works | |
+| [`camcraft-postcheck`](docs/tools/postcheck.md) | Checks a posted program against its control's cited facts: modal groups, canned cycles, state before motion, tool change, spindle, arcs, feed and soft limits; with an rs274 cross-check. Ready to fold into CamCraft. | works | |
+| [`postcheck-web`](docs/tools/postcheck.md#in-the-browser) | The post checker in the browser: drop a whole mill program, pick the control, read what the control would refuse, with the manual page; nothing is uploaded. | works | [labs.craftydevs.org/postcheck-web/](https://labs.craftydevs.org/postcheck-web/) |
 | [`camcraft-nclint`, `camcraft-ncfacts`](docs/fold-in.md) | nc-lint and ncfacts as libraries ready to copy into CamCraft, with a CI job that tries the copy. | works | |
 | [Model ranking by swarm role](docs/models/2026-12-06/README.md) | Which model fits which CamCraft swarm role, with score, cost and time per task. | works | |
 

@@ -1,0 +1,16 @@
+{
+  "panel.title": "Make Parametric",
+  "panel.col.use": "Use",
+  "panel.col.name": "Name",
+  "panel.col.value": "Value",
+  "panel.col.used_by": "Used by",
+  "panel.col.status": "Status",
+  "panel.button.scan": "Scan",
+  "panel.button.apply": "Apply",
+  "panel.button.rename": "Rename",
+  "panel.ticked": "yes",
+  "panel.unticked": "-",
+  "panel.used_by": "{n}: {owners}",
+  "status.scanned": "{groups} groups of plain numbers in {inputs} inputs; {ticked} ticked. Click a row to tick or untick it, Rename to change its name, then Apply.",
+  "status.nothing": "No plain numbers found: every input of this design is already an expression or a parameter."
+}

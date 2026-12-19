@@ -1,3 +1,8 @@
+---
+issue: 437
+summary: "nc-lint wave 2: generated rule sets for ten controls from verified ncfacts (Cincinnati Hawk, CNC46208 lathe, four EMCO WinNC Fanuc, four Fagor; 100 rules, none skipped); conflicts become same-block checks, \"alone in block\" becomes no other G code, the CNC46208 \"last wins\" rules are warnings, Fagor refuses `G90 G54` in one block"
+---
+
 ## CamCraftLabs#437 - nc-lint rule sets for ten more controls (wave 2)
 
 **Decided.**

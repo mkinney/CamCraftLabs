@@ -1,3 +1,8 @@
+---
+issue: 46
+summary: "nc-sim close: a decided partial-scope close (step 1 done); step 2 in CamCraftLabs#99, steps 3 to 5 in CamCraftLabs#121"
+---
+
 ## CamCraftLabs#46 - close with a status line (decided partial-scope close)
 
 **Decided.** Add a status line to `docs/nc-sim.md` and close CamCraftLabs#46 through a PR

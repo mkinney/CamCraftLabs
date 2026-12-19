@@ -8,8 +8,8 @@ use crate::hit::{Hit, HitSpec, face_list, hit, p3};
 use crate::rules::Rules;
 use crate::sample::Field;
 use crate::topo::{adjacency, is_concave, is_sharp, middle, pair};
-use machinability::brep::Brep;
-use machinability::geom::{V, cross, dot, unit};
+use machinability::brep::{Brep, Face};
+use machinability::geom::{V, cross, dot, sub, unit};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// A rib is at least this many times as long as it is thick (our own definition of a rib).
@@ -19,6 +19,9 @@ const RIB_LENGTH: f64 = 3.0;
 pub struct Rib {
     pub sides: [usize; 2],
     pub base: usize,
+    /// Every face that both sides meet at an inside corner and that is square to them: the one
+    /// the rib stands on (also one that the rib splits in two), and any wall it runs into.
+    pub bases: Vec<usize>,
     pub thickness: f64,
     pub height: f64,
     pub length: f64,
@@ -77,6 +80,27 @@ pub(crate) fn opposite(field: &Field, face: usize) -> Option<(usize, f64)> {
     Some((b, t[t.len() / 2]))
 }
 
+/// The floor of a rib that runs from wall to wall and so splits it: a face that side `a` meets
+/// at an inside corner, in one plane with a different face that side `b` meets.
+fn split_floor(brep: &Brep, inside: &[BTreeSet<usize>], a: &Face, b: &Face) -> Vec<usize> {
+    let planes = |side: usize| {
+        inside[side]
+            .iter()
+            .filter_map(|p| brep.faces.get(*p))
+            .filter(|p| p.kind == "plane" && dot(p.normal, a.normal).abs() < 0.2)
+    };
+    planes(a.id)
+        .filter(|p| {
+            planes(b.id).any(|q| {
+                p.id != q.id
+                    && dot(p.normal, q.normal) > 0.999
+                    && dot(sub(brep.centre(p), brep.centre(q)), p.normal).abs() < 1e-3
+            })
+        })
+        .map(|p| p.id)
+        .collect()
+}
+
 pub fn find(brep: &Brep, field: &Field, pull: V) -> Vec<Rib> {
     let inside = inside_neighbours(brep);
     // a gusset is its own rule (MOLD-GUSSET), not a rib that is too short
@@ -100,12 +124,17 @@ pub fn find(brep: &Brep, field: &Field, pull: V) -> Vec<Rib> {
         if dot(a.normal, b.normal) > -0.97 || !seen.insert((a.id.min(b.id), a.id.max(b.id))) {
             continue;
         }
-        let base = inside[a.id].intersection(&inside[b.id]).copied().find(|p| {
-            brep.faces
-                .get(*p)
-                .is_some_and(|p| p.kind == "plane" && dot(p.normal, a.normal).abs() < 0.2)
-        });
-        let Some(base) = base else { continue };
+        let mut bases: Vec<usize> = inside[a.id]
+            .intersection(&inside[b.id])
+            .copied()
+            .filter(|p| {
+                brep.faces
+                    .get(*p)
+                    .is_some_and(|p| p.kind == "plane" && dot(p.normal, a.normal).abs() < 0.2)
+            })
+            .collect();
+        let Some(&base) = bases.first() else { continue };
+        bases.extend(split_floor(brep, &inside, a, b));
         let pn = brep.faces[base].normal;
         let along = unit(cross(a.normal, pn));
         let (length, height) = (brep.extent(a, along), brep.extent(a, pn));
@@ -115,6 +144,7 @@ pub fn find(brep: &Brep, field: &Field, pull: V) -> Vec<Rib> {
         out.push(Rib {
             sides: [a.id, b.id],
             base,
+            bases,
             thickness: w,
             height,
             length,
@@ -132,12 +162,14 @@ pub fn check(
     field: &Field,
     nominal: f64,
     pull: V,
+    limits: &crate::rib_limits::Limits,
 ) -> Result<Vec<Hit>, String> {
     let tr = rules.limit("MOLD-RIB", "thickness_ratio")?;
     let hr = rules.limit("MOLD-RIB", "height_ratio")?;
     let ribs = find(brep, field, pull);
     let mut out = Vec::new();
     for r in &ribs {
+        let (tr, source) = limits.ratio(&[r.base], tr, rules);
         let faces = vec![r.sides[0], r.sides[1]];
         let place = format!(
             "rib faces {} on face F{} near {}",
@@ -155,7 +187,7 @@ pub fn check(
                     detail: place.clone(),
                     measure: Some((measured, limit)),
                     extra: format!(
-                        "The rib is {:.2} mm thick, {:.1} mm high and {:.1} mm long; the nominal wall is {nominal:.2} mm.",
+                        "The rib is {:.2} mm thick, {:.1} mm high and {:.1} mm long; the nominal wall is {nominal:.2} mm. {source}",
                         r.thickness, r.height, r.length
                     ),
                     first_fix: None,
@@ -164,7 +196,7 @@ pub fn check(
                 },
             ));
         };
-        if r.thickness > tr * nominal + 1e-6 {
+        if nominal > 1.0 + 1e-6 && r.thickness > tr * nominal + 1e-6 {
             add(
                 format!("rib {} is {:.2} mm thick", face_list(&faces), r.thickness),
                 format!("thickness {:.2} mm", r.thickness),

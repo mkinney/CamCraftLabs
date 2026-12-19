@@ -1,3 +1,8 @@
+---
+issue: 441
+summary: "nc-lint wave 6: generated rule sets for eight controls from verified ncfacts (Mitsubishi M800 mill and lathe, Miyano FANUC lathe, Okuma OSP-7000L, E100L, E100M, P200L and P200M; 122 rules); MAZATROL and MAZATROL T skipped (conversational unit programs, no checkable claims on NC text); same-group codes are a warning where the last code wins, Okuma rules skip variable and mnemonic blocks"
+---
+
 ## CamCraftLabs#441 - nc-lint rule sets for ten more controls (wave 6)
 
 **Decided.**

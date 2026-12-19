@@ -1,0 +1,24 @@
+{
+  "severity": "note",
+  "title": "Number of setups",
+  "why": "Each setup is one clamping of the part. Every setup adds time for fixturing and finding the zero, and each re-clamp adds a position error between the features of the two sides.",
+  "source": "Chitale and Gupta, Product Design and Manufacturing (7th ed., PHI Learning, 2023), ease of location and clamping, minimizing set-ups; Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.1 general guidelines: easy fixturing, surfaces machined from one side or one setup; Hubs (Protolabs Network), How to design parts for CNC machining, https://www.hubs.com/knowledge-base/how-design-parts-cnc-machining/; CNCCookbook, CNC Design for Manufacturing, https://s3.amazonaws.com/s3.cnccookbook.com/CCCNCDesignForManufacturingDFM.htm; Protolabs, Fine-Tuning Tolerances for CNC Machined Parts, https://www.protolabs.com/en-gb/resources/design-tips/fine-tuning-tolerances-for-cnc-machined-parts/",
+  "source_checked": true,
+  "pages": [
+    "180-181",
+    "4.5, 4.7",
+    "section on the number of setups and multi-axis machining, read 2026-12-10",
+    "section Setups, read 2026-12-10",
+    "feature locations on one side against the general tolerance, read 2026-12-10"
+  ],
+  "suggestions": [
+    {
+      "fix": "Move features to fewer sides of the part, or open them to the same direction.",
+      "trade_off": "The design changes."
+    },
+    {
+      "fix": "Use a 4th axis or a 3+2 machine to reach several sides in one clamping.",
+      "trade_off": "A machine with a rotary axis."
+    }
+  ]
+}

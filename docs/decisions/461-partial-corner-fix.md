@@ -1,3 +1,8 @@
+---
+issue: 461
+summary: "machinability plugin: a fix of several corners rounds the ones that fit, as one fillet, and the panel names the rest (replaces \"all or none\", item 4 of CamCraftLabs#310); a wall's width is measured at the corner, not over the merged face; each fillet is tested with `timeline.add` and deleted before `solid.fillet` makes it, because a failed `solid.fillet` loses the whole run and its panel message; `timeline.add` and `timeline.delete` join the allowed commands for that only"
+---
+
 ## CamCraftLabs#461 - machinability plugin: a fix of several corners rounds what fits and names the rest
 
 **Decided.**

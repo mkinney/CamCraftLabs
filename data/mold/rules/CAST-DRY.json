@@ -1,0 +1,26 @@
+{
+  "severity": "will_fail",
+  "title": "Wet mold or tool",
+  "why": "Water under molten metal turns to steam and throws the metal out.",
+  "numbers": "Preheat permanent molds and tools; a mold that got wet is preheated before use (Hobbyist's Guide); every tool warmed before it touches the metal (Thomas); no water coolant may reach the metal (ASM 15).",
+  "processes": [
+    "gravity-permanent",
+    "gravity-sand",
+    "gravity-plaster",
+    "zamak-gravity",
+    "pewter-silicone"
+  ],
+  "source": "The Hobbyist's Guide to Casting Metal (2nd ed.), steam explosions; Thomas, Bronze Casting: A Manual of Techniques (Crowood Press, 1996), equipment warmed before the pour; ASM Handbook vol. 15, Casting (ASM International, 1988), mold preheating and cooling",
+  "source_checked": true,
+  "pages": [
+    "11",
+    "100",
+    "PDF p. 604"
+  ],
+  "suggestions": [
+    {
+      "fix": "Dry and preheat mold, coating and tools before the pour.",
+      "trade_off": "Time to heat the mold."
+    }
+  ]
+}

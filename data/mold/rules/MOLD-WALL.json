@@ -1,0 +1,31 @@
+{
+  "severity": "costly",
+  "title": "Wall outside the material's range",
+  "why": "A wall too thin does not fill; too thick sinks, voids and cools slowly.",
+  "numbers": "Per material in data/mold/materials.json (Bryce Table XII-1; Fictiv table); typical 1-3 mm (Xometry). A material with no wall range from a page (the engineering resins of CamCraftLabs#609) gets a note that the wall is not checked.",
+  "open": [
+    "OPEN-RESIN-WALL"
+  ],
+  "processes": [
+    "injection",
+    "gravity-permanent",
+    "gravity-sand",
+    "gravity-plaster",
+    "zamak-gravity",
+    "resin-silicone",
+    "resin-epoxy"
+  ],
+  "source": "Bryce, Plastic Injection Molding, vol. II Material Selection and Product Design Fundamentals (SME, 1997), Table XII-1 wall thickness ranges; Fictiv, Injection Molding Design Guide (2021), recommended wall thickness",
+  "source_checked": true,
+  "pages": [
+    "257",
+    "8"
+  ],
+  "suggestions": [
+    {
+      "fix": "Bring the wall into the material's range; replace thick walls with a thinner wall and ribs.",
+      "trade_off": "Stiffness changes; ribs need their own rules (MOLD-RIB)."
+    }
+  ],
+  "part_check": true
+}

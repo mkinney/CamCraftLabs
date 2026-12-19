@@ -1,3 +1,8 @@
+---
+issue: 5
+summary: "Council 2026-12-06 outcome report for both councils (CamCraftLabs#5, CamCraftLabs#28): DONE, FILED or DROPPED for each idea, five new issues, process ideas left to the CamCraft maintainer"
+---
+
 ## CamCraftLabs#5 and CamCraftLabs#28 - Council outcome report
 
 **Decided.** Each idea of the two councils is mapped to DONE, FILED or DROPPED in `docs/council/2026-12-06/outcome.md`. Five ideas that fit the Labs goal and had no issue became issues CamCraftLabs#114 to CamCraftLabs#118. Both tracking issues close when this PR merges.

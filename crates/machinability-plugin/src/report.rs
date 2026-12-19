@@ -3,6 +3,7 @@
 //! analysis is the machinability crate.
 
 use crate::faces::{ScFace, label};
+use crate::text::{t, tf};
 use machinability::Analysis;
 use machinability::brep::Brep;
 use plugin_panel::table;
@@ -91,7 +92,7 @@ pub fn rows(
 /// Reads a row id written by [`rows`] or by the list for a rule or a problem
 /// (`r<n>|...`, `g<n>|...`, list.rs): the (body, face index) pairs to select.
 pub fn parse_row(row: &str) -> Result<Vec<(usize, usize)>, String> {
-    let bad = || format!("row `{row}` is not a finding of this panel; rate the design again");
+    let bad = || tf("error.row", &[("row", &row)]);
     let (_, picks) = row.split_once('|').ok_or_else(bad)?;
     crate::list::kind(row).ok_or_else(bad)?;
     if picks.is_empty() {
@@ -138,7 +139,7 @@ pub fn cells(
         model,
         view: crate::list::View::default(),
         chosen: None,
-        status: crate::rated::RATED.into(),
+        status: t("status.rated").into(),
     };
     (screen(&saved), saved.model)
 }
@@ -163,33 +164,34 @@ pub fn screen(saved: &crate::list::Saved) -> Vec<(String, Cell)> {
 /// at most 1200). The user's own resizing wins afterwards.
 pub const PANEL_HEIGHT: f64 = 720.0;
 
-/// The panel's title. SolidCraft's header puts the plugin's name before it
+/// The text id of the panel's title. SolidCraft's header puts the plugin's name before it
 /// (`Plugin · Machinability · <title>`), so it is not the name again, and it differs from the
 /// Moldability panel's title when both plugins share one dock (CamCraftLabs#563).
-pub const PANEL_TITLE: &str = "Rating results";
+pub const PANEL_TITLE: &str = "panel.title";
 
 /// The panel's layout as plain constants ([`Widget`], shared with the moldability panel):
 /// `panel_declarations` writes them as JSON for plugin.json, and the component's `describe`
 /// copies them into the WIT records without any JSON (CamCraftLabs#384). Node 0 is the root.
+/// Each label is a text id; the declarations look it up (text.rs).
 pub const LAYOUT: [Widget; 12] = [
     Widget::Group(&[1, 2, 3]),
     Widget::Toolbar(&crate::manifest::TOP_BUTTONS),
-    table("/summary", "Machinability"),
-    Widget::Tabs(&[("Findings", 4), ("Log", 9)]),
+    table("/summary", "panel.summary"),
+    Widget::Tabs(&[("panel.tab.findings", 4), ("panel.tab.log", 9)]),
     Widget::Group(&[5, 6, 7, 8]),
     Widget::Toolbar(&crate::manifest::FIX_BUTTONS),
     // The hole and radius fixes (CamCraftLabs#312): each button fixes only rows of its own
     // rule; the fix area under them says which apply to the chosen row and what they do.
     Widget::Toolbar(&crate::manifest::HOLE_BUTTONS),
-    table("/fix", "Fix"),
+    table("/fix", "panel.fix"),
     Widget::Table {
         bind: "/findings",
-        label: "Findings, most points first: click one",
+        label: "panel.findings",
         on_select: Some("show"),
     },
     Widget::Group(&[10, 11]),
     Widget::Toolbar(&crate::manifest::LOG_BUTTONS),
-    table("/log", "Last runs, newest first"),
+    table("/log", "panel.log"),
 ];
 
 /// The panel's declarations, as `runtime.ui` in plugin.json holds them. The component's
@@ -202,5 +204,5 @@ pub const LAYOUT: [Widget; 12] = [
 /// the chosen row above them, and the run log. A table SolidCraft draws above another one scrolls
 /// in what the later one leaves, so each tab holds one long table, last.
 pub fn panel_declarations() -> Value {
-    plugin_panel::declarations(crate::options::PANEL, PANEL_TITLE, PANEL_HEIGHT, &LAYOUT)
+    plugin_panel::declarations(crate::options::PANEL, PANEL_TITLE, PANEL_HEIGHT, &LAYOUT, t)
 }

@@ -5,6 +5,7 @@
 use super::{
     FIELDS, Intent, KEY, REMOVE_ALL, finish, machine, material, number, stock, stored, tool, yes_no,
 };
+use crate::text::{field_error, t, tf};
 use serde_json::{Map, Value};
 
 /// What a `set-intent` call asks for: the fields to remove, then the fields to set.
@@ -20,7 +21,7 @@ fn given_text(params: &Value, key: &str) -> Result<Option<String>, String> {
         None | Some(Value::Null) => Ok(None),
         Some(Value::String(s)) if s.trim().is_empty() => Ok(None),
         Some(Value::String(s)) => Ok(Some(s.trim().to_string())),
-        Some(_) => Err(format!("{key}: give text")),
+        Some(_) => Err(field_error(key, t("error.text"))),
     }
 }
 
@@ -45,10 +46,12 @@ fn removed(params: &Value) -> Result<Vec<&'static str>, String> {
             let f = FIELDS
                 .iter()
                 .find(|f| f.eq_ignore_ascii_case(w))
-                .ok_or(format!(
-                    "remove: `{w}` is not an intent field; give {} or {REMOVE_ALL}",
-                    FIELDS.join(", ")
-                ))?;
+                .ok_or_else(|| {
+                    let fields = FIELDS.join(", ");
+                    let args: [(&str, &dyn std::fmt::Display); 3] =
+                        [("field", &w), ("fields", &fields), ("all", &REMOVE_ALL)];
+                    field_error("remove", &tf("error.intent.remove", &args))
+                })?;
             vec![*f]
         };
         for n in names {
@@ -89,15 +92,12 @@ pub fn change(params: &Value) -> Result<Change, String> {
         [None, None, None] => None,
         [Some(x), Some(y), Some(z)] => Some(stock([x, y, z])?),
         _ => {
-            return Err(
-                "stock: give stock_x, stock_y and stock_z together (remove \"stock\" takes it out)"
-                    .into(),
-            );
+            return Err(field_error("stock", t("error.intent.stock")));
         }
     };
     let remove = removed(params)?;
     if let Some(f) = remove.iter().find(|f| set.has(f)) {
-        return Err(format!("{f}: given and removed in the same call"));
+        return Err(field_error(f, t("error.intent.both")));
     }
     Ok(Change { remove, set })
 }

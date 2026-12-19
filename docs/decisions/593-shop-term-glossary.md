@@ -1,3 +1,8 @@
+---
+issue: 593
+summary: "shop-term glossary in `data/glossary/`: 398 terms from both projects' English UI strings, ranked by count and literal-translation risk; first fill for the top 300 from IATE and TERMIUM Plus only, native term and entry id only, each entry read and accepted for the shop sense; one TSV per language; empty cells say `needs book source`; second source: the native terms that SolidCraft's ja/zh/ar/de/ko catalogs and CamCraft's zh-CN catalog use, one cited message per term, in separate files, disagreeing sources both kept; exact-match SolidCraft UI strings for 31 catalogs (MIT OR Apache-2.0) as `app UI string` rows below book rows; a native Romanian review in `ro-review.tsv` and a `keep-english` status"
+---
+
 <!-- provenance: decision record for the shop-term glossary (CamCraftLabs#593); our own text. -->
 ## CamCraftLabs#593 - Shop-term glossary: terms from both projects, first termbase pass
 
@@ -272,6 +277,15 @@ publication outside this repository, as before. Only native terms and entry ids 
 - *Terms the first pass dropped on purpose* (es/pt *jaw* entry `mandíbula`, es *wire* `alambre`,
   es/pt *kerf*): kept as they were unless a different entry has the shop word (es *mordaza*,
   pt *mordente*, pt *largura do corte*).
+
+**Decided (one file).** The issue asks for one machine-readable file. `termbase.py export` makes it from
+the files here; it is not committed, because it has over 10,000 rows and the limit is 400 lines. Its
+columns are rank, term, meaning, language, native_term, source, confidence, origin and note. Every row
+of every source stays, in a fixed reading order: native review, books and termbases, project catalogs,
+`low` rows, app UI strings. A reviewer's status (`unsure`, `see-note`, ...) stands in the confidence
+column, so a native doubt comes before the sources it doubts. Only `--best` drops rows, and only when
+asked. The attribution lines are in the file's header, since the file can travel without the README;
+their wording still needs the check named above before publication outside this repository.
 
 **Review repair (PR #656).** The ledger now classifies setup and offset as reviewer-term,
 retaining the original verdict and reviewer wording. A native-review citation for a translated

@@ -1,3 +1,8 @@
+---
+issue: 164
+summary: "machinability rule sources: printed pages read from the books for all 13 book rules; Bralla and Boothroyd and Knight (not in the library) replaced by Chitale and Gupta (7th ed., 2023) and Davim (ed., 2008), which state the same guidelines; Machinery's Handbook 29th ed. and Altintas 2nd ed. kept with edition; thresholds unchanged, the differences listed as findings"
+---
+
 ## CamCraftLabs#164 - machinability: printed pages for the 13 rule sources
 
 **Decided.** Each of the 13 book rules in `data/machinability/rules.json` now names the book, its edition, publisher and year, and a topic, and `pages` holds the printed page of each book, read from the book itself. All 13 are `source_checked: true`. Two books that the rules cited are not in the library: Bralla, *Design for Manufacturability Handbook*, and Boothroyd and Knight, *Fundamentals of Machining and Machine Tools*. Each rule that cited them now cites a book in the library that states the same guideline:

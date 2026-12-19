@@ -1,0 +1,23 @@
+{
+  "severity": "will_fail",
+  "title": "Clamp force too low",
+  "why": "The cavity pressure on the projected area of cavities and runners opens the mold and it flashes.",
+  "numbers": "Clamp force >= projected area x pressure x safety factor (Jones); at least 10 % above the opening force (Pruner); tonnage per in2 by material in materials.json (Rees).",
+  "processes": [
+    "injection",
+    "epoxy-tooling"
+  ],
+  "source": "Jones, The Mould Design Guide (Smithers Rapra, 2008), theoretical mould locking force; Pruner and Nesch, Understanding Injection Molds (Hanser, 2013), clamping force and cavity pressure; Rees and Catoen, Selecting Injection Molds: Weighing Cost versus Productivity (Hanser, 2006), Appendix 9 tonnage required",
+  "source_checked": true,
+  "pages": [
+    "19",
+    "15",
+    "217, 219"
+  ],
+  "suggestions": [
+    {
+      "fix": "Reduce the projected area (fewer cavities, a smaller runner) or use a machine with more clamp force.",
+      "trade_off": "Fewer parts per shot, or another machine."
+    }
+  ]
+}

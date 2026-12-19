@@ -1,3 +1,8 @@
+---
+issue: 19
+summary: "the recorded toolpath run's follow-ups: the driver refuses a root that is the filesystem root or the home folder, the summaries do not assume the 200 cap and keep a line 0, containers.sh's hex guard and local mode are tested over a stub docker, and the seeded run gets per-case records (the counts match the table entry for entry); the run inside a real CamCraft re-checked against CamCraft main 035655762 and still waiting on CamCraft's wiring"
+---
+
 ## CamCraftLabs#19 - the recorded toolpath run's follow-ups: a wide root is refused, the summaries do not assume the cap, the containers.sh guard is tested, and the seeded run gets per-case records
 
 **Decided.** Five follow-ups. Four come from the review of PR #140 (labsrv140-alice, 2026-12-08); the fifth records the CamCraft-side re-check of the one open Done-means item:

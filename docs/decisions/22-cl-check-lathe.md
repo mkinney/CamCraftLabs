@@ -1,3 +1,8 @@
+---
+issue: 22
+summary: "cl-check lathe, second slice: separate pure-Rust 2D check (insert shape against the turned profile), insert offsets read off the posted data, per-operation windows with named unreachable points, refusal over guessing, own data in CI and the five turning catalog cases at 0 findings"
+---
+
 ## CamCraftLabs#22 - cl-check lathe (second slice: the 2D turning check)
 
 ### The lathe is a separate pure-Rust 2D check, not the drop-cutter path

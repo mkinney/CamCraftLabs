@@ -1,0 +1,68 @@
+//! Make Parametric as a SolidCraft plugin (CamCraftLabs#742): finds the plain numbers in the open
+//! design's feature inputs and sketch dimensions, groups equal numbers of one kind (every 6.6
+//! hole diameter, every 2 mm fillet radius), proposes a name for each group from the feature
+//! type and field (`m6_clearance`, `fillet_radius`, `pocket_depth`, `plate_length`), and on
+//! Apply makes the ticked groups parameters and sets their inputs to them, in one undo step.
+//! No AI, no network, no files.
+//!
+//! How it reads the design: `parameters.list` lists every model parameter (each feature input
+//! and each driving sketch dimension is one), `document.inspect` gives the features' types,
+//! `sketch.inspect` each sketch dimension's kind, and `timeline.inspect` an extrude's operation
+//! (scan.rs). None of these needs a permission group. This first part is the scan, the groups
+//! with their names, and the panel's view of them; Apply, the panel's clicks and the WebAssembly
+//! component follow in the next part of CamCraftLabs#742.
+//! Provenance: our own code; the SolidCraft plugin API is SolidCraft's `docs/plugins.md` and
+//! `crates/craft-plugin/wit/plugin.wit` (Apache-2.0), commands as of v0.67.0.
+
+pub mod group;
+pub mod names;
+pub mod panel;
+pub mod scan;
+pub mod text;
+
+use serde_json::{Value, json};
+
+/// The most features a scan reads (one `sketch.inspect` or `timeline.inspect` call each for
+/// sketches and extrudes).
+pub const MAX_FEATURES: usize = 2000;
+
+/// The calls a scan makes after `document.inspect`: (command, parameters), one per sketch and
+/// per extrude of `features`.
+pub fn detail_calls(features: &[scan::Feature]) -> Vec<(&'static str, Value)> {
+    features
+        .iter()
+        .filter_map(|f| {
+            if scan::is_sketch(&f.kind) {
+                Some(("sketch.inspect", json!({"sketch": f.id})))
+            } else if scan::is_extrude(&f.kind) {
+                Some(("timeline.inspect", json!({"feature": f.id})))
+            } else {
+                None
+            }
+        })
+        .collect()
+}
+
+/// The groups of a design, from the replies of its scan: `document.inspect`, the replies of
+/// [`detail_calls`] (in any order) and `parameters.list`.
+pub fn scan_replies(doc: &Value, details: &[Value], list: &Value) -> Vec<group::Group> {
+    let features = scan::features(doc);
+    let dims = scan::sketch_dims(details);
+    let ops = scan::operations(details);
+    let inputs = scan::inputs(list, &features, &dims, &ops);
+    group::groups(&inputs, &scan::taken_names(list))
+}
+
+/// The reply of a scan: the groups as agents read them.
+pub fn scan_reply(groups: &[group::Group]) -> Value {
+    json!({
+        "groups": groups.iter().map(|g| {
+            let mut v = g.to_json();
+            v["used_by"] = json!(g.owners());
+            v
+        }).collect::<Vec<_>>(),
+        "ticked": groups.iter().filter(|g| g.ticked).count(),
+        "inputs": groups.iter().map(|g| g.members.len()).sum::<usize>(),
+        "status": panel::scanned(groups),
+    })
+}

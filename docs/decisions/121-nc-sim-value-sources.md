@@ -1,3 +1,8 @@
+---
+issue: 121
+summary: "nc-sim value sources: a `[sources]` entry of a machine file can give its basis and page, and only an entry with `basis = \"manual\"` and a page is reported as a manual fact; the 770MX feed limits are now `manual` in `cycle_time.parameters`; a program with no move is \"not simulated\" in the collision check"
+---
+
 ## CamCraftLabs#121 - nc-sim: a `[sources]` entry says if its value is a manual fact
 
 **Decided.**

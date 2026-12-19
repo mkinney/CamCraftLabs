@@ -1,3 +1,8 @@
+---
+issue: 44
+summary: "Discord bot: HTTP interactions endpoint with a signature check, commands only for merged tools, no download or deployment yet"
+---
+
 ## CamCraftLabs#44 - Discord bot: interactions endpoint, first commands
 
 **Decided.**

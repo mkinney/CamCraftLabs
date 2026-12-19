@@ -1,3 +1,8 @@
+---
+issue: 55
+summary: "mutation check: cargo-mutants `--in-diff` per touched crate in a scratch clone, safety crates first, findings in the shared form, skip rules and a replay on 11 merged PRs"
+---
+
 ## CamCraftLabs#55 - mutation check: cargo-mutants on the functions a CamCraft PR changes
 
 **Decided.** A Python script (`mutation/mutation_check.py`, stdlib only) runs `cargo-mutants` as a separate program on one CamCraft PR: `--in-diff` with the PR's own diff of `crates/<crate>/src` (test files left out), `-p <crate>` for each crate that the PR touches (so only that crate's tests run), `--in-place` in a scratch clone, `nice -n 10`, a test timeout of 2 × the baseline (at least 20 s), and one wall-time box for the whole PR (20 min). It writes `findings.json` (the shared form of CamCraftLabs#34, schema version 1), `summary.md` (one row per crate) and `results.json`. It posts nothing; the results stay here until the owner decides.

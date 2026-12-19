@@ -1,3 +1,8 @@
+---
+issue: 94
+summary: "Bring your own library, final part: dependency-free RIS import and CSL-JSON import/export in `refs`, one command surface and record rules, round-trip tests over the published data, and a guide that keeps documents local and contributes only audited data"
+---
+
 ## CamCraftLabs#94 - RIS, CSL-JSON and the bring-your-own-library guide
 
 **Decided.**

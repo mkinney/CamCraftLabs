@@ -1,3 +1,8 @@
+---
+issue: 429
+summary: "machinability web and moldability web take a part from a link (link box and `?url=`, one `link.js` for both): each page's policy allows `https:` requests, held to one plain GET in `link.js` without cookies or referrer; no server of ours, a site that refuses gets \"download it, then drop it here\"; SolidCraft Workshop model pages are built on the Workshop's documented public index but switched off until its maintainers agree"
+---
+
 ## CamCraftLabs#429 - machinability and moldability web: a part from a link
 
 **Decided.**

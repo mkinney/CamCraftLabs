@@ -1,3 +1,8 @@
+---
+issue: 438
+summary: "nc-lint wave 3: generated rule sets for eight controls from verified ncfacts (Fagor 8055 T, 8065 and 8070; FANUC 0i-D, 0i-F lathe, 15-B mill, 30i lathe and mill; 80 rules); FANUC 0i-MD and 15-B cutting skipped (parameter tables and signal lists; no checkable claims); lathe sets use only the modal groups that hold in all three G code systems; same-group rules from modal groups are warnings, those from Fagor `conflicts_with` claims are errors; no Fagor G04 or M/H range rule and no FANUC 15-B/30i plane-change rule (each would flag good programs)"
+---
+
 ## CamCraftLabs#438 - nc-lint rule sets for ten more controls (wave 3)
 
 **Decided.**

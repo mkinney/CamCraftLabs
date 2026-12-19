@@ -1,3 +1,8 @@
+---
+issue: 20
+summary: "refs tool part 2: BibTeX import (public identifier required), BibTeX export (roundtrip over all published refs), merge by DOI/arXiv/ISBN that keeps every claim and flags disagreements"
+---
+
 ## CamCraftLabs#20 - `refs` tool, part 2: BibTeX import, BibTeX export, merge
 
 **Decided.** A new crate `crates/refs` with a `refs` command and a library:

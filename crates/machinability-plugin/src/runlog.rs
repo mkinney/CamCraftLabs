@@ -9,6 +9,7 @@
 //! hold only the runs that ended.
 //! Provenance: our own format and our own day-count to calendar-date arithmetic (Gregorian).
 
+use crate::text::{t, tf};
 use serde_json::Value;
 
 /// The lines the log keeps.
@@ -61,24 +62,32 @@ pub fn utc(secs: u64) -> String {
 /// The log line of a run.
 pub fn line(r: &Run) -> String {
     let when = if r.started == 0 {
-        "(no clock)".to_string()
+        t("log.no_clock").to_string()
     } else {
         utc(r.started)
     };
-    let faces = r.faces.map(|f| format!(", {f} faces")).unwrap_or_default();
+    let faces = r
+        .faces
+        .map(|f| tf("log.faces", &[("n", &f)]))
+        .unwrap_or_default();
     let mib = |b: u64| b.div_ceil(1 << 20);
-    let text = format!(
-        "{when} {} on {}{faces}, {} of {} MiB, {} s: {}",
-        r.entry,
-        if r.design.is_empty() {
-            "the design"
-        } else {
-            &r.design
-        },
-        mib(r.memory_bytes),
-        mib(r.memory_limit_bytes),
-        r.seconds,
-        r.result
+    let design = if r.design.is_empty() {
+        t("log.the_design")
+    } else {
+        &r.design
+    };
+    let text = tf(
+        "log.line",
+        &[
+            ("when", &when),
+            ("entry", &r.entry),
+            ("design", &design),
+            ("faces", &faces),
+            ("used", &mib(r.memory_bytes)),
+            ("limit", &mib(r.memory_limit_bytes)),
+            ("seconds", &r.seconds),
+            ("result", &r.result),
+        ],
     );
     crate::fix::clip(&text, LINE_BYTES)
 }
@@ -108,7 +117,7 @@ pub fn push(mut log: Vec<String>, line: String) -> Vec<String> {
 pub fn rows(log: &[String]) -> Vec<(String, crate::report::Cell)> {
     let newest: Vec<String> = log.iter().rev().cloned().collect();
     if newest.is_empty() {
-        return crate::panel::text_rows("log", &["No runs yet.".to_string()]);
+        return crate::panel::text_rows("log", &[t("log.none").to_string()]);
     }
     crate::panel::text_rows("log", &newest)
 }
@@ -128,13 +137,11 @@ pub fn best_effort<E: std::fmt::Debug>(entry: &str, stored: Result<(), E>) -> Op
 
 /// The text of the log file: every line, oldest first, for a bug report.
 pub fn file_text(log: &[String], version: &str) -> String {
-    let mut t = format!(
-        "machinability plugin {version}: the last {} runs\n",
-        log.len()
-    );
+    let mut out = tf("log.file", &[("version", &version), ("n", &log.len())]);
+    out.push('\n');
     for l in log {
-        t.push_str(l);
-        t.push('\n');
+        out.push_str(l);
+        out.push('\n');
     }
-    t
+    out
 }

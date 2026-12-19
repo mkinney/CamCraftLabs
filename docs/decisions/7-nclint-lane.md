@@ -1,3 +1,8 @@
+---
+issue: 7
+summary: "nc-lint lane over CamCraft goldens and catalog: family table and seeded faults as data, all 20 rules `error`, rs274 read-back non-blocking"
+---
+
 ## CamCraftLabs#7 - nc-lint lane over CamCraft goldens and catalog
 
 Follows CamCraftLabs#1 and NeoTech/Camcraft#5884. Details and results: [`docs/nclint-lane.md`](../nclint-lane.md).

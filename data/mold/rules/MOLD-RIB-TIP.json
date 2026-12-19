@@ -1,0 +1,33 @@
+{
+  "severity": "costly",
+  "limits": {
+    "height_base_ratio": 3.0
+  },
+  "title": "Rib too thin at its edge, or too tall for its base",
+  "why": "A rib is a blind slot in the steel, so it needs draft, and draft makes it thinner away from its base. A tall rib can end in a sliver that does not fill, and a very tall one can buckle.",
+  "numbers": "More than about 1 deg per side thins a tall rib too much; height at most about 3 x the base thickness (LANXESS). More draft helps ejection but thins the tip of a rib of a given base (Malloy). No source gives a least tip: the material's least wall (as MOLD-WALL) is our own choice.",
+  "processes": [
+    "injection"
+  ],
+  "source": "LANXESS, Part and Mold Design Guide, ribs; Malloy, Plastic Part Design for Injection Molding: An Introduction (2nd ed., Hanser, 2010), rib height and draft",
+  "source_checked": false,
+  "pages": [
+    "23",
+    "226"
+  ],
+  "open": [
+    "OPEN-RIB-HEIGHT",
+    "OPEN-RIB-TIP-PAGES"
+  ],
+  "suggestions": [
+    {
+      "fix": "Use two shorter ribs in place of one tall rib.",
+      "trade_off": "Two slots to cut; keep the ribs at least 2-3 x the wall apart."
+    },
+    {
+      "fix": "Make the rib lower, or give it less draft.",
+      "trade_off": "A lower rib is less stiff; less draft drags more at ejection."
+    }
+  ],
+  "part_check": true
+}

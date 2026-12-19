@@ -1,0 +1,20 @@
+{
+  "severity": "costly",
+  "title": "Deep feature without taper",
+  "why": "The part shrinks onto a mold feature that stands into it: a deep rib, a joined double wall or a handle. Without taper it sticks.",
+  "numbers": "6-8 deg of taper on deep ribs, joined double walls and handles (given for crosslinked PE). Not checked: the part check does not find these features yet.",
+  "processes": [
+    "rotational"
+  ],
+  "source": "AMCP 706-312, Engineering Design Handbook: Rotational Molding of Plastic Powders (US Army Materiel Command, 1975), taper",
+  "source_checked": true,
+  "pages": [
+    "2-7"
+  ],
+  "suggestions": [
+    {
+      "fix": "Taper the sides of deep ribs, joined double walls and handles by 6-8 deg.",
+      "trade_off": "The feature is narrower at its root or its tip."
+    }
+  ]
+}
