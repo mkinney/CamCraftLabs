@@ -3,8 +3,8 @@
 A SolidCraft plugin that turns the typed-in numbers of a finished design into named parameters.
 You drew a plate, drilled four equal holes in it and rounded two edges at 3 mm. Now the customer
 wants the edges at 10 mm. Without parameters you open each fillet and type the number again. With
-this plugin you press **Scan**, tick the row `fillet_radius` and press **Apply**. From then on both
-edges follow one parameter: change it once and both change.
+this plugin you press **Scan**, see that the row `fillet_radius` is ticked, and press **Apply**.
+From then on both edges follow one parameter: change it once and both change.
 
 It runs inside SolidCraft's plugin sandbox, needs no account, asks for no permission and sends
 nothing over the network.
