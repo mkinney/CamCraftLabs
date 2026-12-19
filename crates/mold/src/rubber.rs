@@ -101,6 +101,7 @@ pub fn material(id: &str) -> Result<(String, Material), String> {
             strip_open: Some(OPEN_UNDERCUT.into()),
             draft_min: None,
             bend: None,
+            glass_filled: false,
             glass: None,
         },
     ))

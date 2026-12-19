@@ -7,7 +7,9 @@ use crate::rules::rules;
 use crate::sample::Field;
 use crate::score::{Rating, rate, weights};
 use crate::settings::{Settings, label};
-use crate::{bosses, corner_out, corners, draft, hints, material, ribs, undercut, walls};
+use crate::{
+    bosses, corner_out, corners, draft, hints, hole_edge, material, ribs, undercut, walls,
+};
 use findings::Report;
 use machinability::brep::Brep;
 use machinability::geom::{Mesh, V, dot, len, unit};
@@ -104,6 +106,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         material: &mat_id,
     };
     hints::validate(&part, &s)?;
+    hole_edge::validate(brep, &s)?;
     let mut suggested = None;
     let mut hints = hints::hints(&rules, &part, &s, &mut suggested)?;
     let mut hits: Vec<Hit> = Vec::new();
@@ -136,6 +139,20 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         }
     }
     hits.extend(corner_hits);
+    // A boss's core hole is MOLD-BOSS's: its web to the boss's outside is not judged here.
+    let boss_holes: Vec<usize> = found.iter().flat_map(|b| b.hole_faces.clone()).collect();
+    let lim = hole_edge::limits(&rules, nominal)?;
+    // The plastic is filled when the user says so or when its row is a glass-filled grade.
+    let mut edge_settings = s.clone();
+    edge_settings.glass_filled |= mat.glass_filled;
+    hits.extend(hole_edge::check(
+        &rules,
+        brep,
+        &mesh,
+        &edge_settings,
+        &lim,
+        &boss_holes,
+    ));
     let holes: Vec<_> = machinability::cyl::groups(brep)
         .into_iter()
         .filter(|g| g.is_hole())
