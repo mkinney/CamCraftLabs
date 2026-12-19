@@ -2,7 +2,7 @@
   "_note": "Not reviewed by a native speaker. Shop terms follow data/glossary; corrections are welcome as a CamCraftLabs issue.",
   "plugin.name": "Make Parametric",
   "plugin.description": "Findet die festen Zahlen in den Merkmalen und Skizzenbemaßungen der geöffneten Konstruktion, fasst gleiche zu Gruppen zusammen und macht daraus benannte Parameter. Läuft auf Ihrem Computer; kein Netzwerkzugriff.",
-  "workshop.summary": "Macht aus den eingetippten Zahlen einer fertigen Konstruktion benannte Parameter: Ändern Sie einen Wert, und jede Bohrung, jede Wand und jeder Radius mit diesem Parameter folgt.",
+  "workshop.summary": "Macht aus den eingetippten Zahlen einer fertigen Konstruktion benannte Parameter: Ein Wert wird geändert, und alle Bohrungen, Wände und Radien damit folgen.",
   "panel.title": "Make Parametric",
   "panel.col.use": "Nutzen",
   "panel.col.name": "Name",

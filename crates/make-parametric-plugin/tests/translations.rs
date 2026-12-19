@@ -81,6 +81,16 @@ fn each_translation_has_every_key_with_its_placeholders_and_code_words() {
     }
 }
 
+/// The Workshop card takes a summary of at most 160 characters. Read from the translations only:
+/// the English one comes with the Workshop listing.
+#[test]
+fn each_workshop_summary_fits_the_card() {
+    for lang in translated() {
+        let summary = text::text_in(lang, "workshop.summary");
+        assert!(summary.chars().count() <= 160, "{lang}.json: {summary}");
+    }
+}
+
 #[test]
 fn each_translation_says_that_it_is_not_reviewed() {
     assert!(!text::catalog("en").contains_key(NOTE));
