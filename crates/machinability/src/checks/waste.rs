@@ -41,7 +41,12 @@ pub fn check(rules: &Rules, brep: &Brep) -> Option<Hit> {
             what: tr!("waste.what", kept = f0(pct), chips = f0(100.0 - pct)),
             detail: tr!("place.whole", at = p3(at)),
             measure: Some((
-                tr!("waste.measure", part = f0(brep.volume), block = f0(block), percent = f1(pct)),
+                tr!(
+                    "waste.measure",
+                    part = f0(brep.volume),
+                    block = f0(block),
+                    percent = f1(pct)
+                ),
                 tr!("waste.limit", percent = f0(MIN_KEPT * 100.0)),
             )),
             extra: tr!("waste.why", chips = f0(100.0 - pct)),
