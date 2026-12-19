@@ -1,5 +1,5 @@
-//! The mold rule table cites its sources: every rule that cites a book is checked and gives its
-//! printed page, the open questions of section 10 of the research file are in the data as not
+//! The mold rule table cites its sources: every rule that cites a book gives its printed page
+//! and is checked or names the open question that asks for it, the open questions of section 10 of the research file are in the data as not
 //! checked, and the table holds every rule of section 2 (CamCraftLabs#231).
 
 use mold::rules::{book_rules, check_sources, parse_rules, rules};
@@ -38,15 +38,19 @@ fn the_shipped_rule_table_has_no_source_problem() {
 }
 
 #[test]
-fn every_rule_that_cites_a_book_is_checked_and_gives_its_pages() {
+fn every_rule_that_cites_a_book_gives_its_pages_and_is_checked_or_says_that_it_is_not() {
+    // The rules whose pages were not read against the rule text. A rule leaves this list when
+    // its pages are read.
+    const NOT_READ: [&str; 1] = ["CAST-JUNCTION"];
     let r = rules().expect("rules.json parses");
     let books = book_rules(&r);
     assert!(books.len() >= 40, "only {} book rules", books.len());
     for id in books {
         let rule = &r.rules[id];
-        assert!(rule.source_checked, "{id} is not checked");
+        let read = !NOT_READ.contains(&id);
+        assert_eq!(rule.source_checked, read, "{id}");
         assert_eq!(rule.pages.len(), rule.sources().len(), "{id}");
-        assert!(!rule.document().contains("not yet checked"), "{id}");
+        assert_eq!(!rule.document().contains("not yet checked"), read, "{id}");
     }
 }
 
@@ -67,6 +71,28 @@ fn a_book_rule_that_is_not_checked_fails() {
         false,
         r#"["12"]"#,
     )));
+    assert!(
+        p.iter().any(|e| e.contains("source_checked is false")),
+        "{p:?}"
+    );
+}
+
+#[test]
+fn a_book_rule_that_is_not_checked_passes_when_an_open_question_asks_for_its_pages() {
+    let json = table(&rule(
+        "Author, A Book (Publisher, 2000), topic",
+        false,
+        r#"["12"], "open": ["OPEN-1"]"#,
+    ));
+    assert_eq!(problems(&json), Vec::<String>::new());
+    let r = parse_rules(&json).expect("parses");
+    assert!(
+        r.rules["T-1"]
+            .document()
+            .ends_with("(page not yet checked)")
+    );
+    // A question for the owner does not ask for a page.
+    let p = problems(&json.replace(r#""needs": "source""#, r#""needs": "owner""#));
     assert!(
         p.iter().any(|e| e.contains("source_checked is false")),
         "{p:?}"

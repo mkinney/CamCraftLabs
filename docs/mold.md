@@ -72,7 +72,7 @@ the findings of this check only; it does not estimate the price of a mold.
 
 ## Rules
 
-The rules, their texts, sources and limits are in `data/mold/rules.json`, the rule table of CamCraftLabs#231 (its pages re-checked from the books there). The eleven rules below carry a `limits` map that the part check reads by name; the other rules of the table are not checked on a part yet. A test reads every limit key from the code, so no limit in the table is unused. The plastics' wall range and strip limit are the `wall` and `strip_undercut` values of the plastic rows of `data/mold/materials.json`.
+The rules, their texts, sources and limits are in `data/mold/rules.json`, the rule table of CamCraftLabs#231 (its pages re-checked from the books there). The twelve rules below carry a `limits` map that the part check reads by name; the other rules of the table are not checked on a part yet. A test reads every limit key from the code, so no limit in the table is unused. The plastics' wall range and strip limit are the `wall` and `strip_undercut` values of the plastic rows of `data/mold/materials.json`.
 
 | Rule | Fires when | Limit (rules.json) |
 |---|---|---|
@@ -87,6 +87,17 @@ The rules, their texts, sources and limits are in `data/mold/rules.json`, the ru
 | `MOLD-CORNER` | A sharp inside corner, or an inside radius below the limit; or the outside corner behind a rounded inside corner is too thick (CamCraftLabs#614): a ray from the middle of the inside rounding along the corner's bisector measures the section across the corner to the outside, which should be the inside radius plus the wall (Rosato p. 727, Fictiv p. 12, Bayer p. 21, Ticona TDM-1 p. 64). For a right corner of wall T, inside radius ri and outside radius ro the section is sqrt(2) (T + ri) - ri - (sqrt(2) - 1) ro, which is T when ro = ri + T; the issue's box (T 2, ri 1, square outside) measures 3.24 mm, 1.62 x T. Corners that share a wall are one finding. Left out: an outside edge that lies in the parting plane (it stays sharp for the shut-off), a rounding next to a rib side or a boss (a joint, not a corner between two walls), and a ray that leaves through no outside corner. A sharp inside corner is reported as before; Round corners rounds it and the outside corner behind it together | inside 0.5 x nominal wall, at least 0.8 mm; outside section at most 1.25 x T (our own choice: the cited pages give the radius, not a limit) |
 | `MOLD-RIB` | A rib (two opposite flat faces on a common face) is too thick or too tall for the nominal wall; or two neighbouring parallel ribs on one level, whose lengths overlap, stand too close centre to centre (CamCraftLabs#568) | thickness by resin/finish (0.6 x T fallback), height 5 x T; spacing under 2 x T costly, 2 to 3 x T a note (Malloy Fig. 4.33 gives 2-3 x T; which end is costly is our own choice) |
 | `MOLD-BOSS` | A boss (a round convex cylinder standing on a face) has a wall, from its outside to its core hole, thicker than the limit; or a boss joined to a wall or rib (a cylinder at least half round that meets a face along its axis at a sharp inside edge) makes a thick section there: the thickest section of the boss, its hole and the joined faces within its radius plus T of its axis is above the MOLD-THICK limit. The fix offered is a connecting rib within the resin/surface limit (0.6 x T fallback); no boss-to-wall distance is given, as the cited books give none (CamCraftLabs#568) | wall by resin/finish (0.6 x T fallback); joint as MOLD-THICK |
+| `MOLD-SHRINK-ANISO` | A fibre-filled resin (a `shrink_glass` value in its row) and a flow that runs one way for more than the limit along the part's long side: one gate within a quarter of that side from an end (the suggested gate when none is set). A note instead: another gate place, several gates, a nominal wall over a tenth of the long side, or an outline along the pull that covers less than three quarters of its convex hull. No shrinkage number for each direction is given yet (CamCraftLabs#645) | flow 50 mm (our own) |
+
+### Casting: hot spots where walls meet
+
+With a gravity casting process, `CAST-JUNCTION` (CamCraftLabs#646, [decisions/646-cast-junction.md](decisions/646-cast-junction.md)) compares the largest circle that fits where walls meet with the thickest of those walls (the inscribed-circle method of the US Navy Foundry Manual and Campbell). Above 1.2 x it is costly: the junction freezes last and can shrink inside. Two walls at an angle are an L, three a T, four or more an X; for an X the first fix is to stagger the walls into two T junctions or to core the crossing.
+
+- The part is cut square to each straight inside corner (a sharp edge or a rounding) at three places along it, and the circle is found on the outline of the cut, not on samples. The cuts of one junction are one finding.
+- Equal walls in a T give 1.25 x with sharp corners, 1.31 x with R0.5 and 1.5 x with R2 on a 4 mm wall: a larger fillet makes the hot spot larger. A joining wall of about 0.6 x the other with an R0.8 fillet gives 1.18 x, which is no finding.
+- A junction within 2 x the section of a feeder that `CAST-RISER` asks for, measured across the pull, counts as fed.
+- `mold make` makes the same comparison where its risers and ingates stand on the part. One planted on a wall that runs past it on both sides is a T; one on the end of a section is not.
+- Not seen: a junction along a curve (a round boss on a plate), which is `CAST-RISER`'s when it is thick, and one whose walls are shorter than 2.5 circle radii.
 
 ### Hints: gate, weld lines, vent
 
@@ -148,9 +159,10 @@ Each part is made by a SolidCraft command script in `tools/mold-parts/<name>.jso
 - `behaviour`: what the pull, the parting plane, the material and the texture change, the `solid.draft` step (its points lie on the finding's faces, its angle, neutral plane and pull), an inside fillet below the limit, the parsing of the options;
 - `side_action`: a side action along the window of `undercut` makes it MOLD-SIDE-ACTION with its slide sizes, one along a wrong axis leaves MOLD-UNDERCUT, a strippable undercut stays MOLD-STRIP, a side action along the pull is refused, and `mold make` refuses a side action;
 - `ribs_bosses`: rib spacing (costly, note, none) and bosses joined to a wall (found as bosses, no MOLD-THICK; a joint finding only for the thick joint);
+- `cast_junction`: the circle of L, T and X junctions against the one worked out by hand, the junctions under the limit, the fed ones, and the risers and ingates of the gravity mold;
 - `cli`, `mcp`: the command, its formats and errors, and the MCP server;
 - `hints`: the gate, weld-line and vent hints on the `hole`, `boss` and `clean` parts, two gates, load and show faces, refused gates and faces, and the command line's hint output;
-- `sources`: the rule table holds the eleven rules with sources, the material table is whole, every limit is used;
+- `sources`: the rule table holds the twelve rules with sources, the material table is whole, every limit is used;
 - `solidcraft`: every part has a script and a SolidCraft output or is listed as awaiting it; the scripts use only known SolidCraft commands; the stored output gives the expected findings; the offered `solid.draft` steps, run through SolidCraft on the `draft` part, leave no MOLD-DRAFT finding.
 
 Two lanes are opt-in:
@@ -181,13 +193,13 @@ The script uses only the commands of section 6.1 of [decisions/226-mold-research
 | Gate (`--gate fan`) | the edge gate's depth, at most 0.050 in at the land (Campo), widening from the edge gate's width to the part's width at the gate at 30 deg per side, cut in four steps inside that outline, then the 1 mm land | MOLD-GATE-FAN |
 | Gate (`--gate tab`) | the edge gate into a tab beside the part: the tab as deep as the wall, at least 6 mm and 2 gate widths wide, square (our own picks until a book gives them) | MOLD-GATE-TAB |
 | Gate (`--gate tunnel`, `submarine`) | a cone in the moving half, 45 deg from the parting plane (30 for PS), 20 deg included, orifice 0.5 x the wall within 0.8-2.0 mm, at least 2 mm of steel to the parting plane, ending in a vertical well with 2 mm of steel to the cavity, where the runner ends; refused when the part's -X wall is too low or too thin. On a 3-axis mill it needs a tilted plate or a tapered cutter | MOLD-GATE-TUNNEL |
-| Gate (`--gate pin`) | refused: a pin gate needs a three-plate mold, which `mold make` does not build | MOLD-GATE-PIN |
+| Gate (`--gate pin`, `pinpoint`) | a three-plate mold with a pin gate under each cavity: see [Pin gate and three-plate mold](#pin-gate-and-three-plate-mold) | MOLD-GATE-PIN |
 | Vents | at the far end of the cavity and of the runner, the material's vent depth, 1/8 in wide, land 0.040 in, then a deeper relief to the outside | MOLD-VENT |
 | Ejector pins | one under each flat face of the part, as large as the face allows (1.5-25 mm), plus one under the cold-slug well | MOLD-EJECT |
 | Dowels | two 1/4 in pins near the block corners, offset so the halves go together one way | MOLD-ALIGN |
 | Block | 1.5 x the part depth (at least the machine's own figure) round the cavity, 10 mm of steel round the sprue | MOLD-BLOCK |
 
-The last command splits the block at the parting plane into the two halves.
+The last command splits the block at the parting plane into the two halves. A three-plate mold is first split at its runner plane.
 
 The gate types are CamCraftLabs#577 ([decisions/577-gate-types.md](decisions/577-gate-types.md)). The runner keeps the edge gate's length; a gate that reaches farther from the part moves the sprue with it. The plan names the type (`gate_type`) and its sizes (`gate_sizes`), the script's note names any type but the edge gate, and the edge gate's script is unchanged. A fan, tab or tunnel gate whose cuts would reach into the part away from the gate is refused. A gravity or silicone mold takes no `--gate`.
 
@@ -205,6 +217,31 @@ The edge gate sits on the parting line, at one of the four sides of the part. Th
 
 `--gate` is the gate type of CamCraftLabs#577; `--gate-at` is the place. `--gate-at` names a side (its best candidate) or a point on the outermost edge of a side at the parting plane (within 1 mm of that edge; a point on a curved or set-back part of the outline is refused). The mold layout (sprue, runner, well, vents, dowels) is drawn the same way for each side, turned by 90 degree steps; the cavity vent goes on the side across from the gate. The plan's `gate_place` holds the chosen place, the reason, the next two candidates with their numbers, and the weld-line risks: a hole in the part's section at mid-wall splits the melt, and the fronts meet behind it, on the far side from the gate, out to the part's edge. Both the choice and each weld-line risk are MOLD-GATE notes among the findings, so the panel and the page list them. The weld line is an estimate from straight flow paths, not a fill simulation; a hole smaller than the section grid (a fortieth of the part's smaller size, 0.25-2 mm) is not seen. The hole test marks a grid point off the part that has part material on all four axis rays, so a notch closed on all four rays (the inner corner of an S- or spiral-shaped outline) can be marked as a hole. Only the four outermost sides are candidates: a thick section set back from the outline gets the nearest side. Silicone and gravity molds keep their own gates.
 
+## Pin gate and three-plate mold
+
+CamCraftLabs#608; the decision is in [decisions/608-three-plate.md](decisions/608-three-plate.md).
+
+    mold make part.brep.json --machine tormach --gate pin [--cavities 1|2|4] [--gate-at X,Y] [--cosmetic F1,F2] --out part.mold.json
+
+From the nozzle up, the mold is a sprue plate (seat and sprue), a floating plate (the fixed side of the cavity) and the moving half. The runner lies on the runner plane, between the sprue plate and the floating plate, and a drop leads from it up through the floating plate to a pin gate under each cavity.
+
+| Piece | How it is sized | Rule |
+|---|---|---|
+| Pin gate | orifice 0.5 x the wall within 0.8-2.0 mm, land 0.5 mm | MOLD-GATE-PIN (Gastrow) |
+| Drop | widens away from the part with the sprue's taper (our own pick), 2 mm of steel to the cavity beside it | MOLD-GATE-PIN (OPEN-PIN-DROP) |
+| Runner | one straight full-round runner from the sprue to each drop, all of one length: wall + 1.0 mm, at least 2.0 mm and at least the drop's foot, rounded up to a ball end mill | MOLD-RUNNER (Campo) |
+| Cold-slug wells | over the sprue, and each runner one diameter past its drop | MOLD-COLD-SLUG |
+| Vents | on each side of a cavity that has no other cavity behind it, and at each runner's end | MOLD-VENT |
+| Floating plate | under the cavity 1.5 x the part depth, and 10 mm of steel over the sprue's well | MOLD-BLOCK |
+
+**Where the gate goes.** On a flat face of the part that faces the floating plate (-Z, at or below the parting plane), where the longest flow path is shortest, not on a `--cosmetic` face and not into a section thinner than the wall when another place is free. `--gate-at X,Y` names the point (a side is refused). The part must be at least 0.55 mm thick there. With several cavities the gate is at the same place under each. The plan's `three_plate.gate_place` says where and why; the notes name the weld-line risks behind holes.
+
+**Cavities.** Two lie side by side along the part's shorter size, four in two rows, with the sprue in the middle of the gates.
+
+**Opening.** The plan's `three_plate` gives both strokes. Open the parting plane first, with the sprue plate and the floating plate held together: the part leaves with the moving half and the gate breaks off. Then open the runner plane and take the runner out by hand. Each stroke is the height of what must come out plus 10 mm (our own pick). Check the sum against your press: `machines.json` gives no opening stroke. The plan draws no latch, stop bolts or puller pins.
+
+The clamp is checked against the larger of the cavities' area and the runner's area, because the two push on different planes of one stack.
+
 ## Several cavities
 
 CamCraftLabs#579; the decision is in [decisions/579-multi-cavity.md](decisions/579-multi-cavity.md).
@@ -213,7 +250,7 @@ CamCraftLabs#579; the decision is in [decisions/579-multi-cavity.md](decisions/5
 
 `--cavities 2` lays two cavities in line, `--cavities 4` four as an H; the default is one. Each cavity is the part moved, gated on its side that faces the sprue in the middle, so the runner has the same length from the sprue to every gate (natural balance). The script places the part at each cavity with `solid.move` before it cuts it.
 
-`--cavities 2|4` takes the edge gate only: a fan, tab or tunnel gate with several cavities is refused (CamCraftLabs#577). A pin gate is refused first, with the three-plate message (CamCraftLabs#608). A runner in one half (`--runner trapezoid|half-round`, CamCraftLabs#580) also takes the edge gate only.
+`--cavities 2|4` takes the edge gate, laid out as below, or the pin gate, with its own layout (CamCraftLabs#608, above): a fan, tab or tunnel gate with several cavities is refused (CamCraftLabs#577). A runner in one half (`--runner trapezoid|half-round`, CamCraftLabs#580) also takes the edge gate only.
 
 | Piece | How it is sized | Rule |
 |---|---|---|

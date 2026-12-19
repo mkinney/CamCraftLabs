@@ -1,0 +1,79 @@
+# provenance: CamCraftLabs#662 piece 5, de: our own translations of CamCraft UI strings around the glossary terms (data/glossary); draft, needs a native check.
+key	translation
+unknown workpiece material {w:?}	unbekannter Werkstückwerkstoff {w:?}
+view settings ignored ({}): format '{}' is not {FORMAT} - starting with the defaults	SKIP: \"view\" here is a settings file for the camera view; the given word (vereinfachte Ansicht) does not fit
+view settings ignored ({}): not a view file ({e}) - starting with the defaults	SKIP: \"view\" here is a settings file for the camera view; the given word (vereinfachte Ansicht) does not fit
+view settings not read ({}): {e} - starting with the defaults	SKIP: \"view\" here is a settings file for the camera view; the given word (vereinfachte Ansicht) does not fit
+view settings not serialised: {e}	SKIP: \"view\" here is a settings file for the camera view; the given word (vereinfachte Ansicht) does not fit
+wire EDM: 4-axis - {} sync pair(s) are stored and not read: the pairing is by arc length	Drahterosion: 4-Achsen - {} Synchronpaar(e) sind gespeichert und werden nicht gelesen: Die Zuordnung erfolgt nach Bogenlänge
+work offset {n}	Werkstücknullpunkt {n}
+{CARRIED_STOCK_NOTE} the operation's top Z{top:.3} is below the material over its region (Z{m:.3}) - the first descent starts over that material and feeds down; the first level engages {:.3} mm	{CARRIED_STOCK_NOTE} Das obere Z{top:.3} des Arbeitsgangs liegt unter dem Werkstoff über seinem Bereich (Z{m:.3}) - die erste Absenkung beginnt über diesem Werkstoff und fährt mit Vorschub nach unten; die erste Ebene greift {:.3} mm ein
+{LABEL} was handed another operation's parameters	{LABEL} bekam die Parameter eines anderen Arbeitsgangs
+{TABLE_UNJUDGED_NOTE}: the machine does not state all of the X, Y and Z travel, so the first traverse is judged against the stock and the fixtures only	{TABLE_UNJUDGED_NOTE}: Die Maschine gibt nicht den gesamten Verfahrweg in X, Y und Z an, daher wird die erste Verfahrbewegung nur gegen Rohteil und Spannvorrichtungen beurteilt
+{feed:.0} mm/min is over the machine's feed ceiling {ceil:.0}	{feed:.0} mm/min liegt über der Vorschubgrenze der Maschine {ceil:.0}
+{kind}: the bar the centre-cutting audit reads cannot be built: {e}	{kind}: Die Stange, die die Prüfung auf Mittenschnitt liest, kann nicht aufgebaut werden: {e}
+{label}: needs review before posting ({}) - inspect the operation and mark it reviewed	{label}: braucht Prüfung vor der Ausgabe ({}) - den Arbeitsgang prüfen und als geprüft markieren
+{list}: not a coolant list	{list}: keine Kühlschmierstoff-Liste
+{names} did not turn with the fixture '{fixture}' - locate them on it again	{names} haben sich nicht mit der Spannvorrichtung '{fixture}' gedreht - erneut darauf positionieren
+{name} - {e} [a partial path of {} move(s){} was built before the refusal; it is not kept]	{name} - {e} [eine Teil-Werkzeugbahn aus {} Bewegung(en){} wurde vor der Ablehnung aufgebaut; sie wird nicht behalten]
+{name} lost its operation	{name} verlor seinen Arbeitsgang
+{name}: a waterjet machine admits only waterjet operations	{name}: Eine Wasserstrahl-Maschine lässt nur Wasserstrahl-Arbeitsgänge zu
+{name}: a waterjet operation requires a waterjet tool	{name}: Ein Wasserstrahl-Arbeitsgang erfordert ein Wasserstrahl-Werkzeug
+{name}: chamfer mill {} carries no sane cone (tip angle {})	{name}: Winkelfräser {} hat keinen sinnvollen Kegel (Spitzenwinkel {})
+{name}: drill {} carries no sane point cone (tip angle {})	{name}: Bohrer {} hat keinen sinnvollen Spitzenkegel (Spitzenwinkel {})
+{name}: feeds {} {u}, above the {} {u} that tool {} states - lower the operation's feed, or raise the tool's feed if its maker allows more	{name}: Vorschübe {} {u}, über den {} {u}, die Werkzeug {} angibt - den Vorschub des Arbeitsgangs senken oder den Vorschub des Werkzeugs erhöhen, wenn der Hersteller mehr erlaubt
+{name}: left-hand tap {} is not supported by posting	{name}: Linksgewindebohrer {} wird bei der Ausgabe nicht unterstützt
+{name}: lost its operation	{name}: Arbeitsgang verloren
+{name}: model '{model}' was imported at reduced fidelity ({said}) and this kind of operation cannot be verified against it; re-import with a larger STEP facet budget, or export the file again with a tighter tolerance	{name}: Modell '{model}' wurde mit reduzierter Genauigkeit importiert ({said}), und diese Art von Arbeitsgang kann dagegen nicht verifiziert werden; mit größerem STEP-Facettenbudget erneut importieren oder die Datei mit engerer Toleranz erneut exportieren
+{name}: move {i} feeds {feed:.0} mm/min, {} tops out at {ceil:.0}	{name}: Bewegung {i} läuft mit Vorschub {feed:.0} mm/min, {} erreicht höchstens {ceil:.0}
+{name}: spindle power estimated {:.2} kW ({:.1} cm3/min of {} at kc {:.0} N/mm2), above the machine's {limit:.2} kW	{name}: Hauptspindelleistung geschätzt {:.2} kW ({:.1} cm3/min von {} bei kc {:.0} N/mm2), über den {limit:.2} kW der Maschine
+{name}: the insert carries no sane nose radius ({radius}) - not simulated	{name}: Die Wendeschneidplatte hat keinen sinnvollen Eckenradius ({radius}) - nicht simuliert
+{name}: the plasma laws cannot judge the path - {why}	{name}: Die Plasma-Gesetze können die Werkzeugbahn nicht beurteilen - {why}
+{name}: the workpiece's top does not resolve	{name}: Die Oberseite des Werkstücks lässt sich nicht auflösen
+{name}: tool {} is not in the library	{name}: Werkzeug {} ist nicht in der Bibliothek
+{name}: tool {} runs {rpm:.0} rpm, above the machine's {hi:.0}	{name}: Werkzeug {} läuft mit {rpm:.0} rpm, über den {hi:.0} der Maschine
+{name}: tool {} runs {rpm:.0} rpm, below the machine's {lo:.0}	{name}: Werkzeug {} läuft mit {rpm:.0} rpm, unter den {lo:.0} der Maschine
+{op_name} names tool '{tool}'; a {} operation mounts none	{op_name} nennt Werkzeug '{tool}'; ein {}-Arbeitsgang nimmt keines auf
+{rpm:.0} rpm held to the tool's maximum {hi:.0}	{rpm:.0} rpm auf das Maximum {hi:.0} des Werkzeugs begrenzt
+{why} - fix the tool before posting	{why} - das Werkzeug vor der Ausgabe korrigieren
+{} has no stock - make a stock first, then place the text on it	{} hat kein Rohteil - zuerst ein Rohteil erstellen, dann den Text darauf platzieren
+{} holder{s} in the file not imported	SKIP: the \"holder{s}\" plural-suffix placeholder cannot be reproduced (German Werkzeughalter has no suffix)
+{} on the stock: {e}	{} auf dem Rohteil: {e}
+{}. {checks}. Re-import with a larger STEP facet budget, or export the file again with a tighter tolerance, to clear this.	{}. {checks}. Mit größerem STEP-Facettenbudget erneut importieren oder die Datei mit engerer Toleranz erneut exportieren, um dies zu beheben.
+{}: its tool or geometry source vanished mid-generation	{}: Werkzeug oder Geometriequelle verschwand mitten in der Erzeugung
+{}: no spindle; spindle rpm and power are not judged	{}: keine Hauptspindel; Hauptspindeldrehzahl und -leistung werden nicht beurteilt
+Bottom of workpiece	Unterseite des Werkstücks
+Its own stock (the Stock node)	Eigenes Rohteil (der Rohteil-Knoten)
+Top of workpiece	Oberseite des Werkstücks
+Entered tool	Eingegebenes Werkzeug
+Export tool list…	Werkzeugliste exportieren…
+One file per operation	Eine Datei pro Arbeitsgang
+Previous operations	Vorherige Arbeitsgänge
+convert an ISO 13399 aligned STEP holder into a conservative editable half-profile	einen ISO-13399-ausgerichteten STEP-Werkzeughalter in ein vorsichtiges bearbeitbares Halbprofil umwandeln
+After: program stop (M0)	Danach: Teileprogramm-Halt (M0)
+Alternating flank	SKIP: \"flank\" here is a thread flank; the given word Freifläche is a clearance face
+Ball nose	Kugelkopffräser
+Dovetail cutter	Schwalbenschwanzfräser
+From stock box	Aus Rohteil-Quader
+Grooving blade	Einstechdrehmeißel
+In control (G41/G42)	In der CNC-Steuerung (G41/G42)
+Isometric view\nLook at the model from an isometric angle.	SKIP: term \"view\" is given as \"vereinfachte Ansicht\" (simplified view), wrong sense for a camera view
+Native tools	Native Werkzeuge
+Pan\nDrag to move the view sideways.	SKIP: term \"view\" is given as \"vereinfachte Ansicht\" (simplified view), wrong sense for a camera view
+Stock box	Rohteil-Quader
+Stock source	Rohteilquelle
+Threading insert	Gewindedreh-Wendeschneidplatte
+Touch probe	Messtaster
+Turning insert	Dreh-Wendeschneidplatte
+Wear (G41/G42)	Verschleiß (G41/G42)
+disposes of the wire tip (AWT)	entsorgt die Spitze der Drahtelektrode (AWT)
+dovetail cutter	Schwalbenschwanzfräser
+Tool: {}	Werkzeug: {}
+Collision: {}	Kollision: {}
+Feed ({})	Vorschub ({})
+Tool: {name}	Werkzeug: {name}
+tool {name} is now T{n}	Werkzeug {name} ist jetzt T{n}
+tool {name} updated	Werkzeug {name} aktualisiert
+operation {name} created	Arbeitsgang {name} erstellt
+operation {name} retyped	Arbeitsgang {name} umgewandelt
+operation {name} moved	Arbeitsgang {name} verschoben

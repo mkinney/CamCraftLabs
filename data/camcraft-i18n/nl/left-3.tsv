@@ -1,0 +1,352 @@
+# provenance: CamCraftLabs#662 piece 5, nl; CamCraft keys at 743f1c3ed3; terms from data/glossary: strings left in English, with the reason
+key	terms	why
+entry not changed: {err}	entry=- [none ]	another sense: the zh-CN catalogue uses no glossary word for entry
+panel setup choice not written: {why}	setup=- [none ]	another sense: the zh-CN catalogue uses no glossary word for setup
+panel setup not written: {why}	setup=- [none ]	another sense: the zh-CN catalogue uses no glossary word for setup
+sheet job not changed: activate {name} first (the sheet job sets the active setup's stock)	sheet=plaatijzer [candidate MARKOV-1984 p. 291]; job=- [none ]; sheet=plaatijzer [candidate MARKOV-1984 p. 291]; job=- [none ]; setup=- [none ]; stock=- [none ]	term not settled: sheet, job, sheet, job, setup, stock
+{name}: sheet job set, through-cut allowance {:.2} mm	sheet=plaatijzer [candidate MARKOV-1984 p. 291]; job=- [none ]; through=- [none ]; allowance=toegave [book-high MARKOV-1984 p. 23]	another sense: the zh-CN catalogue uses no glossary word for through
+{name} states no sheet job	sheet=plaatijzer [candidate MARKOV-1984 p. 291]; job=- [none ]	term not settled: sheet, job
+sheet job not changed: {err}	sheet=plaatijzer [candidate MARKOV-1984 p. 291]; job=- [none ]	term not settled: sheet, job
+tool {name}: removed piece {index}	tool=snijgereedschap [book-high MARKOV-1984 p. 327]; index=indextafel [candidate MARKOV-1984 p. 162]	another sense: the zh-CN catalogue uses no glossary word for index
+{who} vouched for the mesh of {name}	mesh=- [none ]	term not settled: mesh
+{who} vouched for the mesh of {name} and {n} stock copy(ies) of it	mesh=- [none ]; stock=- [none ]	term not settled: mesh, stock
+posted {} file(s), one per operation, {lines} lines in {} to {}	operation=- [none ]	term not settled: operation
+post refused: {err}	post=- [none ]	term not settled: post
+posted {} op(s), {} lines in {} as {name} (downloaded)	op=- [none ]	term not settled: op
+post refused: {reason}	post=- [none ]	term not settled: post
+body {}: {} facets - numeric placement ({why}); set axis and tip, then Apply body	body=- [none ]; axis=as [book-high MARKOV-1984 p. 35]; body=- [none ]	term not settled: body, body
+tool body not imported: {err}	tool=snijgereedschap [book-high MARKOV-1984 p. 327]; body=- [none ]	another sense: the zh-CN catalogue uses no glossary word for tool
+tool {name}: body cleared	tool=snijgereedschap [book-high MARKOV-1984 p. 327]; body=- [none ]	term not settled: body
+tool {name}: body set	tool=snijgereedschap [book-high MARKOV-1984 p. 327]; body=- [none ]	term not settled: body
+tool body not set: {err}	tool=snijgereedschap [book-high MARKOV-1984 p. 327]; body=- [none ]	another sense: the zh-CN catalogue uses no glossary word for tool
+mod vise on {plate}: fixed at {}, adjustable at {} slid {} {} to the stock	vise=bankschroef [book-high MARKOV-1984 p. 344]; plate=- [none ]; stock=- [none ]	another sense: the zh-CN catalogue uses no glossary word for plate
+{name}: jaw block figures set	jaw=klem [candidate IATE 1432872]; block=- [none ]	another sense: the zh-CN catalogue uses no glossary word for block
+jaw block not changed: {err}	jaw=klem [candidate IATE 1432872]; block=- [none ]	another sense: the zh-CN catalogue uses no glossary word for block
+mod vise re-fitted: {adjustable} at {} slid {} {} to the stock	vise=bankschroef [book-high MARKOV-1984 p. 344]; stock=- [none ]	term not settled: stock
+{setup}: pick a vertex for the WCS origin	setup=- [none ]; WCS=coördinatenstelsel [candidate MARKOV-1984 p. 75]; origin=oorsprong [candidate IATE 1425865]	another sense: the zh-CN catalogue uses no glossary word for setup, WCS
+{setup}: {what} picked for the origin - Apply places the WCS	setup=- [none ]; origin=oorsprong [candidate IATE 1425865]; WCS=coördinatenstelsel [candidate MARKOV-1984 p. 75]	another sense: the zh-CN catalogue uses no glossary word for WCS
+{setup}: {what} is a face - an origin point takes a vertex (or use a box reading)	setup=- [none ]; face=vlakdraaien [candidate MARKOV-1984 p. 122]; origin=oorsprong [candidate IATE 1425865]	another sense: the zh-CN catalogue uses no glossary word for setup
+{setup}: {what} is an edge - an origin point takes a vertex (or use a box reading)	setup=- [none ]; origin=oorsprong [candidate IATE 1425865]	another sense: the zh-CN catalogue uses no glossary word for setup
+{setup}: {what} is not a vertex - an origin point takes a vertex	setup=- [none ]; origin=oorsprong [candidate IATE 1425865]	another sense: the zh-CN catalogue uses no glossary word for setup
+{setup}: pick a flat face to lay on the plane	setup=- [none ]; face=vlakdraaien [candidate MARKOV-1984 p. 122]; plane=vlak [candidate IATE 1406027]	another sense: the zh-CN catalogue uses no glossary word for setup
+{setup}: {what} picked for the plane	setup=- [none ]; plane=vlak [candidate IATE 1406027]	another sense: the zh-CN catalogue uses no glossary word for setup
+{setup}: {what} is an edge - an edge cannot set a plane; pick a flat face (edges set an axis: Part axes)	setup=- [none ]; plane=vlak [candidate IATE 1406027]; face=vlakdraaien [candidate MARKOV-1984 p. 122]; axis=as [book-high MARKOV-1984 p. 35]; part=- [none ]	another sense: the zh-CN catalogue uses no glossary word for setup
+stock not set: {err}	stock=- [none ]	term not settled: stock
+{setup}: pick the bore's or cylinder's curved wall to name its axis	setup=- [none ]; bore=boring [book-high MARKOV-1984 p. 44]; wall=wand [book-high MARKOV-1984 p. 347]; axis=as [book-high MARKOV-1984 p. 35]	another sense: the zh-CN catalogue uses no glossary word for setup, bore
+{setup}: {what} picked as wall - choose the target axis and Apply	setup=- [none ]; wall=wand [book-high MARKOV-1984 p. 347]; axis=as [book-high MARKOV-1984 p. 35]	another sense: the zh-CN catalogue uses no glossary word for setup
+{setup}: {what} is an edge - an edge cannot name a cylinder's axis; pick its curved wall (edges set an axis: Axes)	setup=- [none ]; axis=as [book-high MARKOV-1984 p. 35]; wall=wand [book-high MARKOV-1984 p. 347]; axis=as [book-high MARKOV-1984 p. 35]	another sense: the zh-CN catalogue uses no glossary word for setup
+{setup}: {what} is a point - pick the bore's or cylinder's curved wall	setup=- [none ]; bore=boring [book-high MARKOV-1984 p. 44]; wall=wand [book-high MARKOV-1984 p. 347]	another sense: the zh-CN catalogue uses no glossary word for setup, bore
+{setup}: {what} is a DXF sketch pick - pick a curved wall	setup=- [none ]; sketch=schets [candidate IATE 1406164]; wall=wand [book-high MARKOV-1984 p. 347]	another sense: the zh-CN catalogue uses no glossary word for setup
+placed fixture plate {name}	fixture plate=- [none ]	another sense: the zh-CN catalogue uses no glossary word for fixture plate
+plate not placed: {err}	plate=- [none ]	term not settled: plate
+{fixture} placed at {label} on {plate}	fixture=werkstukhouder [candidate IATE 1629148]; plate=- [none ]	another sense: the zh-CN catalogue uses no glossary word for fixture, plate
+not placed on the plate: {err}	plate=- [none ]	term not settled: plate
+{name}: a fixture plate, {e}	fixture plate=- [none ]	another sense: the zh-CN catalogue uses no glossary word for fixture plate
+{name}: no longer a fixture plate	fixture plate=- [none ]	another sense: the zh-CN catalogue uses no glossary word for fixture plate
+no plate grid: {err}	plate=- [none ]	term not settled: plate
+{what} is a point - a boundary takes faces or edges	boundary=- [none ]; face=vlakdraaien [candidate MARKOV-1984 p. 122]	term not settled: boundary, face
+simulation shows the uncut stock: {err}	uncut stock=- [none ]	term not settled: uncut stock
+ | traced stock unjudged: {note}	stock=- [none ]	term not settled: stock
+; machine: within limits{skipped}	limits=- [none ]	term not settled: limits
+cannot convert body to half-profile without a clear tool axis ({why}) - align by ISO 13399 CSYS or set axis and tip first	body=- [none ]; tool axis=- [none ]; axis=as [book-high MARKOV-1984 p. 35]	term not settled: body, tool axis
+tool {name}: converted body to half-profile	tool=snijgereedschap [book-high MARKOV-1984 p. 327]; body=- [none ]	term not settled: body
+no operation named '{name}'	operation=- [none ]	term not settled: operation
+'{name}' is not an operation	operation=- [none ]	term not settled: operation
+closed operation {name}	operation=- [none ]	term not settled: operation
+copy failed: operation '{name}' was not found	operation=- [none ]	term not settled: operation
+copy failed: '{name}' is not an operation	operation=- [none ]	term not settled: operation
+copied operation {label}	operation=- [none ]	term not settled: operation
+ - cutting data seeded on {ops} operation(s)	cutting data=- [none ]; op=- [none ]; operation=- [none ]	term not settled: cutting data, op, operation
+stock material not set: {err}	stock=- [none ]; material=materiaal [candidate EURLEX-2023-1230-NL p. 16]	term not settled: stock, material
+tool number not set: {err}	tool number=- [none ]	another sense: the zh-CN catalogue uses no glossary word for tool number
+ - cutting data seeded on {tools} tool(s), {ops} operation(s)	cutting data=- [none ]; tool=snijgereedschap [book-high MARKOV-1984 p. 327]; tool=snijgereedschap [book-high MARKOV-1984 p. 327]; op=- [none ]; operation=- [none ]	term not settled: cutting data, op, operation
+material not set: {err}	material=materiaal [candidate EURLEX-2023-1230-NL p. 16]	term not settled: material
+operation not created: {err}	operation=- [none ]	term not settled: operation
+pasted operation {name}; generate its toolpath when ready	operation=- [none ]; toolpath=- [none ]	term not settled: operation, toolpath
+parameters and boundary updated for {name}	boundary=- [none ]	term not settled: boundary
+coolant set to {} for {name}	coolant=koelvloeistof [book-high MARKOV-1984 p. 327]	another sense: the zh-CN catalogue uses no glossary word for coolant
+coolant not changed: {err}	coolant=koelvloeistof [book-high MARKOV-1984 p. 327]	another sense: the zh-CN catalogue uses no glossary word for coolant
+operation kind not changed: {err}	operation=- [none ]	term not settled: operation
+links updated for {name}	link=- [none ]	another sense: the zh-CN catalogue uses no glossary word for link
+links not updated: {err}	link=- [none ]	another sense: the zh-CN catalogue uses no glossary word for link
+deleted operation {name}	operation=- [none ]	term not settled: operation
+operation not deleted: {err}	operation=- [none ]	term not settled: operation
+operation renamed to {label}	operation=- [none ]	term not settled: operation
+cleared the toolpath of {name} - {} restores it	toolpath=- [none ]	term not settled: toolpath
+toolpath not cleared: {err}	toolpath=- [none ]	term not settled: toolpath
+setup {made} created and active	setup=- [none ]	term not settled: setup
+setup not created: {err}	setup=- [none ]	term not settled: setup
+deleted setup {name}	setup=- [none ]	term not settled: setup
+setup not deleted: {err}	setup=- [none ]	term not settled: setup
+setup not activated: {err}	setup=- [none ]	term not settled: setup
+{setup} WCS posts as {word}	setup=- [none ]; WCS=coördinatenstelsel [candidate MARKOV-1984 p. 75]; post=- [none ]	another sense: the zh-CN catalogue uses no glossary word for setup, WCS, post
+work offset not changed: {err}	work offset=- [none ]	another sense: the zh-CN catalogue uses no glossary word for work offset
+{setup} is no longer placed relative to another setup	setup=- [none ]; setup=- [none ]	term not settled: setup, setup
+setup not re-placed: {err}	setup=- [none ]	term not settled: setup
+stock source not changed: {err}	stock=- [none ]	term not settled: stock
+{setup} {label} origin placed: {:.3} {:.3} {:.3} (rotation kept)	setup=- [none ]; origin=oorsprong [candidate IATE 1425865]	another sense: the zh-CN catalogue uses no glossary word for setup
+origin not placed: {err}	origin=oorsprong [candidate IATE 1425865]	term not settled: origin
+setup not moved: {err}	setup=- [none ]	term not settled: setup
+fixture not marked: {err}	fixture=werkstukhouder [candidate IATE 1629148]	term not settled: fixture
+unmarked {name} - the solid is a plain model again	solid=- [none ]	term not settled: solid
+fixture not unmarked: {err}	fixture=werkstukhouder [candidate IATE 1629148]	term not settled: fixture
+{name} is fixed - it does not turn with the part	part=- [none ]	term not settled: part
+{name} turns with the part	part=- [none ]	term not settled: part
+fixture not changed: {err}	fixture=werkstukhouder [candidate IATE 1629148]	term not settled: fixture
+deleted fixture {name}	fixture=werkstukhouder [candidate IATE 1629148]	term not settled: fixture
+fixture not deleted: {err}	fixture=werkstukhouder [candidate IATE 1629148]	term not settled: fixture
+part not moved: {err}	part=- [none ]	term not settled: part
+{verb}; marked as {s}'s fixture{changed}	fixture=werkstukhouder [candidate IATE 1629148]	term not settled: fixture
+{verb}; marked as a fixture{changed}	fixture=werkstukhouder [candidate IATE 1629148]	term not settled: fixture
+fixture not imported: {err}	fixture=werkstukhouder [candidate IATE 1629148]	term not settled: fixture
+stock export refused: {err}	stock=- [none ]	term not settled: stock
+stock export write failed: {err}	stock=- [none ]	term not settled: stock
+sheet write failed: {err}	sheet=plaatijzer [candidate MARKOV-1984 p. 291]	another sense: the zh-CN catalogue uses no glossary word for sheet
+{pick_name} removed - the boundary had no picks left, so it is gone	boundary=- [none ]	term not settled: boundary
+trace pass: the device refused the compute kernel ({err})	trace=- [none ]; pass=- [none ]	another sense: the zh-CN catalogue uses no glossary word for trace, pass
+trace pass: the stock lattice needs {} bytes, the device binds at most {limit}	trace=- [none ]; pass=- [none ]; stock=- [none ]	another sense: the zh-CN catalogue uses no glossary word for trace, pass
+part not moved: no part named '{name}'	part=- [none ]; part=- [none ]	term not settled: part, part
+part not moved: '{name}' would leave finite space	part=- [none ]	term not settled: part
+part not turned: axis {axis} is not X, Y or Z	part=- [none ]; axis=as [book-high MARKOV-1984 p. 35]; axis=as [book-high MARKOV-1984 p. 35]	term not settled: part
+part not turned: no part named '{name}'	part=- [none ]; part=- [none ]	term not settled: part, part
+part not turned: '{name}' would leave finite space	part=- [none ]	term not settled: part
+origin not placed: {why}	origin=oorsprong [candidate IATE 1425865]	term not settled: origin
+tool {name}: lathe body set	tool=snijgereedschap [book-high MARKOV-1984 p. 327]; body=- [none ]	term not settled: body
+WCS origin set at {what}	WCS=coördinatenstelsel [candidate MARKOV-1984 p. 75]; origin=oorsprong [candidate IATE 1425865]	another sense: the zh-CN catalogue uses no glossary word for WCS
+origin not set: {why}	origin=oorsprong [candidate IATE 1425865]	term not settled: origin
+WCS origin set on {what}	WCS=coördinatenstelsel [candidate MARKOV-1984 p. 75]; origin=oorsprong [candidate IATE 1425865]	another sense: the zh-CN catalogue uses no glossary word for WCS
+WCS not aligned: {why}	WCS=coördinatenstelsel [candidate MARKOV-1984 p. 75]	another sense: the zh-CN catalogue uses no glossary word for WCS
+generation of {name} cancelled - its old toolpath stays	toolpath=- [none ]	term not settled: toolpath
+generation of {name} discarded: the operation changed while it generated - generate it again	operation=- [none ]	term not settled: operation
+Stock removal incomplete ({why} at {}%) - the stock after that point is calculated during playback	stock=- [none ]; stock=- [none ]	term not settled: stock, stock
+Stock simulation stops before {op}: it has no toolpath. Generate it to see the rest.	stock=- [none ]; op=- [none ]; toolpath=- [none ]; rest=- [none ]	another sense: the zh-CN catalogue uses no glossary word for op, rest
+placed profile fixture {landed}	profile=profiel [book-high MARKOV-1984 p. 255]; fixture=werkstukhouder [candidate IATE 1629148]	term not settled: fixture
+profile fixture not placed: {err}	profile=profiel [book-high MARKOV-1984 p. 255]; fixture=werkstukhouder [candidate IATE 1629148]	term not settled: fixture
+{name}: fixture profile updated	fixture=werkstukhouder [candidate IATE 1629148]; profile=profiel [book-high MARKOV-1984 p. 255]	term not settled: fixture
+fixture '{name}' not found	fixture=werkstukhouder [candidate IATE 1629148]	term not settled: fixture
+{name}: jaws open {}	jaws=klauw [candidate IATE 1217234]	term not settled: jaws
+neck not drawn: {e}	neck=- [none ]	term not settled: neck
+{setup}: {words} picked for {}	setup=- [none ]	another sense: the zh-CN catalogue uses no glossary word for setup
+post not selected: {err}	post=- [none ]	term not settled: post
+{setup} has its own machine	setup=- [none ]	another sense: the zh-CN catalogue uses no glossary word for setup
+{setup} follows the document's machine	setup=- [none ]	another sense: the zh-CN catalogue uses no glossary word for setup
+{setup} has its own post	setup=- [none ]; post=- [none ]	another sense: the zh-CN catalogue uses no glossary word for setup
+{setup} follows the document's post	setup=- [none ]; post=- [none ]	another sense: the zh-CN catalogue uses no glossary word for setup
+post not changed: {err}	post=- [none ]	term not settled: post
+CamCraft stopped with exit code {code}	exit=- [none ]	term not settled: exit
+{model}: no pockets or slots found	pocket=- [none ]; slot=gleuf [book-high MARKOV-1984 p. 296]	term not settled: pocket
+pockets not detected: {e}	pocket=- [none ]	term not settled: pocket
+{model}: detect pockets again - the list is out of date	pocket=- [none ]	term not settled: pocket
+operation not created: {e}	operation=- [none ]	term not settled: operation
+The document's machine is a {} - {fword} operations do not drive it; mount a {mword}{or_mt} (Setup > Machine)	operation=- [none ]; setup=- [none ]	term not settled: operation, setup
+cannot add a {} operation: {fword} operations do not drive the document's {} - mount a {mword}{or_mt} (Setup > Machine)	operation=- [none ]; operation=- [none ]; setup=- [none ]	term not settled: operation, operation, setup
+cannot add a {label} operation: {r}	operation=- [none ]	term not settled: operation
+{why} - opened the tool library	tool library=- [none ]	term not settled: tool library
+{why} - opened the Stock page	stock=- [none ]	term not settled: stock
+from the library holder {entry} (tool shape editor)	holder=beitelhouder [book-high MARKOV-1984 p. 327]; entry=- [none ]; tool=snijgereedschap [book-high MARKOV-1984 p. 327]	another sense: the zh-CN catalogue uses no glossary word for entry
+{label}: not placed (at the origin)	origin=oorsprong [candidate IATE 1425865]	term not settled: origin
+Adds a {label} with {t} over this feature (one undo step)	feature=- [none ]	term not settled: feature
+{kind} fixture profile	fixture=werkstukhouder [candidate IATE 1629148]; profile=profiel [book-high MARKOV-1984 p. 255]	term not settled: fixture
+the browser gave no usable graphics adapter or surface ({said})	surface=oppervlakte [book-high MARKOV-1984 p. 314]	another sense: the zh-CN catalogue uses no glossary word for surface
+Boundary settings do not apply to it: {why}.	boundary=- [none ]	term not settled: boundary
+boundary not changed: {why}	boundary=- [none ]	term not settled: boundary
+spindle speed {rpm:.0} rpm held to the machine's maximum {hi:.0}	spindle speed=toerental van de aandrijfspil [candidate IATE 1629073]	term not settled: spindle speed
+edits tool '{name}' - every operation using it; the machine's maximum is {hi:.0} rpm	tool=snijgereedschap [book-high MARKOV-1984 p. 327]; operation=- [none ]	term not settled: operation
+edits tool '{name}' - every operation using it	tool=snijgereedschap [book-high MARKOV-1984 p. 327]; operation=- [none ]	term not settled: operation
+straight-shank chuck {}; {nose}	chuck=klauwplaat [book-high MARKOV-1984 p. 59]; nose=- [none ]	another sense: the zh-CN catalogue uses no glossary word for chuck, nose
+{name} is not the active setup - activate it to edit its machine, post and fixtures.	setup=- [none ]; post=- [none ]; fixture=werkstukhouder [candidate IATE 1629148]	term not settled: setup, post, fixture
+This setup has its own {word}	setup=- [none ]	term not settled: setup
+Setups with different {word}s post one at a time: a program is written by one post for one machine.	setup=- [none ]; post=- [none ]; program=programma [book-high MARKOV-1984 p. 256]; post=- [none ]	term not settled: setup, post, post
+A {word} picked on this page is {name}'s own - no other setup changes.	setup=- [none ]	term not settled: setup
+A {word} picked on this page sets the document's {word} - every setup without its own uses it.	setup=- [none ]	term not settled: setup
+Make {setup} the active setup to set its WCS from features	setup=- [none ]; setup=- [none ]; WCS=coördinatenstelsel [candidate MARKOV-1984 p. 75]; feature=- [none ]	another sense: the zh-CN catalogue uses no glossary word for WCS
+The post folder could not be read: {why}	post=- [none ]	term not settled: post
+Machine/Table  span {} x {}  top Z {}  (from the machine file)	table=tafel [candidate MARKOV-1984 p. 281]; machine file=- [none ]	term not settled: table, machine file
+Document: {} setup(s), {} model(s), {} tool(s), {} operation(s) ({} ok, {} stale, {} never generated)	setup=- [none ]; tool=snijgereedschap [book-high MARKOV-1984 p. 327]; operation=- [none ]	term not settled: setup, operation
+This setup is {prev} re-clamped: the part is turned from how {prev} holds it, about the centre of its bounds. While linked, changing how {prev} holds the part moves this setup's part (and its stock) with it. The work offset is not changed.	setup=- [none ]; part=- [none ]; part=- [none ]; setup=- [none ]; part=- [none ]; stock=- [none ]; work offset=- [none ]	another sense: the zh-CN catalogue uses no glossary word for work offset
+Place this setup as {prev} turned about X, then Y, then Z.	setup=- [none ]	term not settled: setup
+the machine names {name} as its post; switch to it?	post=- [none ]	term not settled: post
+the current post serves a {serves}; switch to {name}?	post=- [none ]	term not settled: post
+{asked} (not supported by this post)	post=- [none ]	term not settled: post
+Locate the stock of {part} in {}	stock=- [none ]; part=- [none ]	another sense: the zh-CN catalogue uses no glossary word for part
+Turn about mate {k} normal (+ = counter-clockwise looking down the normal):	mate=- [none ]	term not settled: mate
+no presentable adapter matches the --gpu/CAMCRAFT_GPU choice \"{w}\" - automatic order	order=- [none ]	term not settled: order
+egui shell: {what}: {err}	shell=- [none ]	another sense: the zh-CN catalogue uses no glossary word for shell
+Machine file: {r} {NOSE} {}	machine file=- [none ]; nose=- [none ]	another sense: the zh-CN catalogue uses no glossary word for nose
+Machine file: {r} states no {NOSE}	machine file=- [none ]; nose=- [none ]	another sense: the zh-CN catalogue uses no glossary word for nose
+Index swing refused: {why}	index=indextafel [candidate MARKOV-1984 p. 162]	term not settled: index
+Add a setup to state its measured {NOSE}.	setup=- [none ]; nose=- [none ]	another sense: the zh-CN catalogue uses no glossary word for nose
+The index swing is judged with {NOSE} {}.	index=indextafel [candidate MARKOV-1984 p. 162]; nose=- [none ]	another sense: the zh-CN catalogue uses no glossary word for nose
+Centred on the stock at X {x}, Y {y}; the jaws close on its {} Y width; the stock sits on the grip steps (Z {z}), {} above the vise floor.	stock=- [none ]; jaws=klauw [candidate IATE 1217234]; stock=- [none ]; vise=bankschroef [book-high MARKOV-1984 p. 344]; floor=- [none ]	term not settled: stock, jaws, stock, floor
+Centred on the stock at X {x}, Y {y}; the jaws close on its {} Y width; the stock sits on the jaw floor (Z {z}).	stock=- [none ]; jaws=klauw [candidate IATE 1217234]; stock=- [none ]; jaw=klem [candidate IATE 1432872]; floor=- [none ]	term not settled: stock, jaws, stock, jaw, floor
+Opens to {} on the stock's Y width; the fixed jaw sits against the stock's +Y side (Y {y}), centred in X ({x}); the stock sits on the jaw floor (Z {z}).	stock=- [none ]; fixed jaw=- [none ]; stock=- [none ]; stock=- [none ]; jaw=klem [candidate IATE 1432872]; floor=- [none ]	term not settled: stock, fixed jaw, stock, stock, jaw, floor
+This vise cannot be fitted to the stock: {why}	vise=bankschroef [book-high MARKOV-1984 p. 344]; stock=- [none ]	term not settled: stock
+A post option changed on this page is {name}'s own - no other setup changes.	post=- [none ]; setup=- [none ]	term not settled: post, setup
+edits tool '{tool_name}' - every operation using it	tool=snijgereedschap [book-high MARKOV-1984 p. 327]; operation=- [none ]	term not settled: operation
+text on {ground} reads {r:.1}:1, under the {BODY}:1 floor - an unreadable theme is refused, not rendered	body=- [none ]; floor=- [none ]	another sense: the zh-CN catalogue uses no glossary word for body, floor
+text_dim on {ground} reads {r:.1}:1, under the {BODY}:1 floor	body=- [none ]; floor=- [none ]	another sense: the zh-CN catalogue uses no glossary word for body, floor
+ribbon_ink on the ribbon ground reads {r:.1}:1, under the {BODY}:1 floor - the ribbon glyphs would vanish	body=- [none ]; floor=- [none ]	another sense: the zh-CN catalogue uses no glossary word for body, floor
+selection_stroke on ink_alt reads {r:.1}:1, under the {UI}:1 floor for meaningful lines	floor=- [none ]	another sense: the zh-CN catalogue uses no glossary word for floor
+{path} exists. Replace it?	path=- [none ]	another sense: the zh-CN catalogue uses no glossary word for path
+{label} (set by the fit)	fit=passing [book-high MARKOV-1984 p. 127]	another sense: the zh-CN catalogue uses no glossary word for fit
+setup '{setup}' has no stock placed - place one on the Stock page	setup=- [none ]; setup=- [none ]; stock=- [none ]; stock=- [none ]	term not settled: setup, setup, stock, stock
+window surface handle unavailable ({e})	surface=oppervlakte [book-high MARKOV-1984 p. 314]	another sense: the zh-CN catalogue uses no glossary word for surface
+{label}: surface creation failed ({err})	surface=oppervlakte [book-high MARKOV-1984 p. 314]	another sense: the zh-CN catalogue uses no glossary word for surface
+{origin}: read failed: {e}	origin=oorsprong [candidate IATE 1425865]	another sense: the zh-CN catalogue uses no glossary word for origin
+{origin}: over the {MAX_BYTES}-byte theme budget - refused whole	origin=oorsprong [candidate IATE 1425865]	another sense: the zh-CN catalogue uses no glossary word for origin
+{origin}: not UTF-8 text	origin=oorsprong [candidate IATE 1425865]	another sense: the zh-CN catalogue uses no glossary word for origin
+{dir:?}: directory entry unreadable: {err}	entry=- [none ]	another sense: the zh-CN catalogue uses no glossary word for entry
+{dir:?}: {} theme files, more than the {MAX_LIST} this build lists - the rest are not shown	rest=- [none ]	another sense: the zh-CN catalogue uses no glossary word for rest
+{origin}: not valid JSON: {e}	origin=oorsprong [candidate IATE 1425865]	another sense: the zh-CN catalogue uses no glossary word for origin
+{origin}: a theme file is one JSON object at the top level	origin=oorsprong [candidate IATE 1425865]	another sense: the zh-CN catalogue uses no glossary word for origin
+{origin}: format \"{f}\" is not \"{FORMAT}\" - this build cannot read it, refused whole	origin=oorsprong [candidate IATE 1425865]	another sense: the zh-CN catalogue uses no glossary word for origin
+{origin}: unknown top-level key \"{key}\" ignored (reported, not silently dropped)	origin=oorsprong [candidate IATE 1425865]	another sense: the zh-CN catalogue uses no glossary word for origin
+{origin}: missing \"descriptor\" - a theme that cannot name itself is not listed	origin=oorsprong [candidate IATE 1425865]	another sense: the zh-CN catalogue uses no glossary word for origin
+{origin}: unknown descriptor key \"{key}\" ignored	origin=oorsprong [candidate IATE 1425865]	another sense: the zh-CN catalogue uses no glossary word for origin
+{origin}: unknown theme base \"{b}\"	origin=oorsprong [candidate IATE 1425865]	another sense: the zh-CN catalogue uses no glossary word for origin
+{origin}: colors.{k} carries a ramp array - not implemented in {FORMAT}	origin=oorsprong [candidate IATE 1425865]; ramp=- [none ]	another sense: the zh-CN catalogue uses no glossary word for origin, ramp
+{origin}: colors.{k} must be a colour string	origin=oorsprong [candidate IATE 1425865]	another sense: the zh-CN catalogue uses no glossary word for origin
+{origin}: geometry.{k} is not a finite number	origin=oorsprong [candidate IATE 1425865]	another sense: the zh-CN catalogue uses no glossary word for origin
+{origin}: geometry.{k} must be a number	origin=oorsprong [candidate IATE 1425865]	another sense: the zh-CN catalogue uses no glossary word for origin
+{origin}: \"{field}\" must be an object of name -> value	origin=oorsprong [candidate IATE 1425865]	another sense: the zh-CN catalogue uses no glossary word for origin
+{origin}: {field} carries {} entries, past the {MAX_MAP_ENTRIES} cap	origin=oorsprong [candidate IATE 1425865]; entry=- [none ]	another sense: the zh-CN catalogue uses no glossary word for origin, entry
+{origin}: {field} key of {} bytes, past the {MAX_KEY_LEN} cap	origin=oorsprong [candidate IATE 1425865]	another sense: the zh-CN catalogue uses no glossary word for origin
+{origin}: unknown token \"{k}\" under \"{field}\" - this format's {field} names are: {}	origin=oorsprong [candidate IATE 1425865]	another sense: the zh-CN catalogue uses no glossary word for origin
+{origin}: descriptor.{key} is {} bytes, past the {max}-byte cap	origin=oorsprong [candidate IATE 1425865]	another sense: the zh-CN catalogue uses no glossary word for origin
+{origin}: descriptor.{key} must be a string	origin=oorsprong [candidate IATE 1425865]	another sense: the zh-CN catalogue uses no glossary word for origin
+part not {verb}: {noun} is zero	part=- [none ]; zero=nulpunt [book-high MARKOV-1984 p. 351]	another sense: the zh-CN catalogue uses no glossary word for zero
+part not {verb}: '{raw}' is not a finite number	part=- [none ]	term not settled: part
+part not {verb}: the {noun} must be finite	part=- [none ]	term not settled: part
+part not {verb}: select one shown part	part=- [none ]; part=- [none ]	term not settled: part, part
+part not moved: axis {axis} is not X, Y or Z	part=- [none ]; axis=as [book-high MARKOV-1984 p. 35]; axis=as [book-high MARKOV-1984 p. 35]	term not settled: part
+{name} sits {d:.1} apart (CIEDE2000) for {} - under the {MIN_DE00} floor	floor=- [none ]	another sense: the zh-CN catalogue uses no glossary word for floor
+{role} text on {ground} reads {r:.1}:1 for {}, under the {}:1 floor	floor=- [none ]	another sense: the zh-CN catalogue uses no glossary word for floor
+drop refused: {name} is a DXF profile - make a stock first (Setup > Stock), then drop it to place it on the stock top	profile=profiel [book-high MARKOV-1984 p. 255]; stock=- [none ]; setup=- [none ]; stock=- [none ]; stock=- [none ]	term not settled: stock, setup, stock, stock
+drop refused: {name} - placing a dropped DXF profile is not supported in the browser yet; use Setup > Stock > Add DXF profile in the desktop app	profile=profiel [book-high MARKOV-1984 p. 255]; setup=- [none ]; stock=- [none ]; profile=profiel [book-high MARKOV-1984 p. 255]	term not settled: setup, stock
+Click in the viewport - {key} adds; in Edge mode Shift takes the whole loop and Alt one edge. {key}+drag adds every visible edge (Edge) or face (Face) in a box - hidden ones too with Pick through on: drag right for what lies inside it, left for what it touches.	face=vlakdraaien [candidate MARKOV-1984 p. 122]; face=vlakdraaien [candidate MARKOV-1984 p. 122]; through=- [none ]	another sense: the zh-CN catalogue uses no glossary word for through
+Fit margin {name}	fit=passing [book-high MARKOV-1984 p. 127]	another sense: the zh-CN catalogue uses no glossary word for fit
+Stock of setup {s}.	stock=- [none ]; setup=- [none ]	term not settled: stock, setup
+The stock simulation cannot use what {prev} leaves behind - {why}. To go on, choose \"Its own stock\" for this setup, or hold the part here the way {prev} holds it (flipped over X or Y, or turned about Z, also works).	stock=- [none ]; stock=- [none ]; setup=- [none ]; part=- [none ]	term not settled: stock, stock, setup, part
+Incoming stock not known yet: {why}	stock=- [none ]	term not settled: stock
+Axis {ax} travel min	axis=as [book-high MARKOV-1984 p. 35]; travel=- [none ]	term not settled: travel
+Axis {ax} travel max	axis=as [book-high MARKOV-1984 p. 35]; travel=- [none ]	term not settled: travel
+{label} - not on this post	post=- [none ]	term not settled: post
+Z0 on the {}; cuts may go {:.2} mm into the spoilboard (deepest Z{floor:.2}); rapids stay {:.2} mm over the sheet	cut=snede [book-high MARKOV-1984 p. 83]; spoilboard=- [none ]; floor=- [none ]; rapids=- [none ]; sheet=plaatijzer [candidate MARKOV-1984 p. 291]	another sense: the zh-CN catalogue uses no glossary word for floor, rapids
+WCS ({word})  (from setup {s})	WCS=coördinatenstelsel [candidate MARKOV-1984 p. 75]; setup=- [none ]	another sense: the zh-CN catalogue uses no glossary word for WCS
+Use as fixture ({s})	fixture=werkstukhouder [candidate IATE 1629148]	term not settled: fixture
+Mod vise {} jaw block ({}), {jaws}	vise=bankschroef [book-high MARKOV-1984 p. 344]; jaw=klem [candidate IATE 1432872]; block=- [none ]; jaws=klauw [candidate IATE 1217234]	another sense: the zh-CN catalogue uses no glossary word for block
+Remove condition {n}	condition=- [none ]	term not settled: condition
+Condition {n} wear rate	condition=- [none ]; wear=slijtage [book-high MARKOV-1984 p. 349]	term not settled: condition
+condition {n} states no id	condition=- [none ]	term not settled: condition
+condition {n} states a wire diameter - a wire field; this is a sinker machine	condition=- [none ]; wire=draad [candidate MARKOV-1984 p. 350]; wire=draad [candidate MARKOV-1984 p. 350]	another sense: the zh-CN catalogue uses no glossary word for wire, wire
+code {role:?} is blank - type the control's word or untick it	blank=werkstuk [book-high MARKOV-1984 pp. 42-43]; control=besturingssysteem [candidate EURLEX-2023-1230-NL p. 48]	another sense: the zh-CN catalogue uses no glossary word for blank
+{condition} (not stated by the machine)	condition=- [none ]	another sense: the zh-CN catalogue uses no glossary word for condition
+Move skim {n} up	skim=- [none ]	another sense: the zh-CN catalogue uses no glossary word for skim
+Move skim {n} down	skim=- [none ]	another sense: the zh-CN catalogue uses no glossary word for skim
+Remove skim {n}	skim=- [none ]	another sense: the zh-CN catalogue uses no glossary word for skim
+{tip} in the viewport (view state; geometry still cuts)	view=- [none ]; cut=snede [book-high MARKOV-1984 p. 83]	a camera or screen view in CamCraft; the glossary term is a drawing view
+How a thread posts: one G76 multi-pass cycle the control runs, or every pass as {pass} moves	thread=schroefdraad [book-high MARKOV-1984 p. 286]; post=- [none ]; cycle=- [none ]; control=besturingssysteem [candidate EURLEX-2023-1230-NL p. 48]; pass=- [none ]; pass=- [none ]	another sense: the zh-CN catalogue uses no glossary word for post
+End in: {asked} (not supported by this post)	post=- [none ]	term not settled: post
+panel setup '{name}' not restored: {why} - the default layout is in use	setup=- [none ]	another sense: the zh-CN catalogue uses no glossary word for setup
+panel setup not saved: {why}	setup=- [none ]	another sense: the zh-CN catalogue uses no glossary word for setup
+panel setup '{name}' saved	setup=- [none ]	another sense: the zh-CN catalogue uses no glossary word for setup
+panel setup '{name}' loaded	setup=- [none ]	another sense: the zh-CN catalogue uses no glossary word for setup
+panel setup '{name}' not loaded: {why} - the default layout is in use	setup=- [none ]	another sense: the zh-CN catalogue uses no glossary word for setup
+panel setup '{name}' is not saved - the default layout is in use	setup=- [none ]	another sense: the zh-CN catalogue uses no glossary word for setup
+panel setup '{name}' deleted	setup=- [none ]	another sense: the zh-CN catalogue uses no glossary word for setup
+panel setup '{name}' is not saved	setup=- [none ]	another sense: the zh-CN catalogue uses no glossary word for setup
+stopped after {MAX_TOOL_ROUNDS} tool steps without a final answer	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	another sense: the zh-CN catalogue uses no glossary word for tool
+offline-only mode blocks cloud provider '{preset_label}'	block=- [none ]	another sense: the zh-CN catalogue uses no glossary word for block
+trace pass: the frame failed validation ({err})	trace=- [none ]; pass=- [none ]	another sense: the zh-CN catalogue uses no glossary word for trace, pass
+trace pass: readback map failed ({e})	trace=- [none ]; pass=- [none ]	another sense: the zh-CN catalogue uses no glossary word for trace, pass
+{fixture}: pick a {} face or point, then the {fixture} face or point it sits on	fixture=werkstukhouder [candidate IATE 1629148]; face=vlakdraaien [candidate MARKOV-1984 p. 122]; fixture=werkstukhouder [candidate IATE 1629148]; face=vlakdraaien [candidate MARKOV-1984 p. 122]	another sense: the zh-CN catalogue uses no glossary word for fixture, fixture
+, keeping the whole tool out of {excludes} excluded boundar{}	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled (translator: plural suffix placeholder boundar{} (y/ies) cannot be inflected in Dutch)
+placed DXF profile {name} on the stock of {}: {:?} {unit_note}, {layers} layer{}, {} closed and {} open chains{rejected}, {skipped_text}	profile=profiel [book-high MARKOV-1984 p. 255]; stock=- [none ]; chain=- [none ]	term not settled: stock, chain
+{setup}: {what} is {} - pick a flat face	setup=- [none ]; face=vlakdraaien [candidate MARKOV-1984 p. 122]	another sense: the zh-CN catalogue uses no glossary word for setup
+Setup total: est {} min	setup=- [none ]	term not settled: setup
+{kept}\n[truncated by the chat: {} of {} characters shown. Ask for less: get_job {{\"summary\":true}}, list_operation_types {{\"kind\":...}}, list_features {{\"compact\":true}}.]	true=- [none ]; true=- [none ]	another sense: the zh-CN catalogue uses no glossary word for true, true
+       rotated {deg:.3} deg about {axis} - the post refuses a rotated offset\n	axis=as [book-high MARKOV-1984 p. 35]; post=- [none ]; offset=- [none ]	another sense: the zh-CN catalogue uses no glossary word for offset
+      ! wire condition: {why}\n	wire=draad [candidate MARKOV-1984 p. 350]; condition=- [none ]	another sense: the zh-CN catalogue uses no glossary word for wire, condition
+  incoming min ({}, {}, {})  max ({}, {}, {})  volume {} mm3 - the block below is not cut from\n	block=- [none ]; cut=snede [book-high MARKOV-1984 p. 83]	another sense: the zh-CN catalogue uses no glossary word for block, cut
+  program offset: {}\n	program=programma [book-high MARKOV-1984 p. 256]; offset=- [none ]	term not settled: offset
+  transferred from '{from}' - its stock and placed offsets were cloned\n\n	stock=- [none ]; offset=- [none ]	term not settled: stock, offset
+  {label}  (not placed - at the origin)\n	origin=oorsprong [candidate IATE 1425865]	term not settled: origin
+  {} - clamp the part this way up; stock, offsets and fixtures above are in this frame\n\n	clamp=klem [book-high MARKOV-1984 p. 60]; part=- [none ]; stock=- [none ]; offset=- [none ]; fixture=werkstukhouder [candidate IATE 1629148]	term not settled: part, stock, offset, fixture
+ (and {n} more operations)	operation=- [none ]	term not settled: operation
+ (and {n} more rapid{})	rapid=- [none ]	term not settled: rapid
+ (read on the revolved surface; {pct:.1}% of the part's turned (non-end-face) surface - keyways, flats, holes - set aside)	surface=oppervlakte [book-high MARKOV-1984 p. 314]; part=- [none ]; surface=oppervlakte [book-high MARKOV-1984 p. 314]	term not settled: part
+ (setup picks {})	setup=- [none ]	term not settled: setup
+ (the setup's stated nose_to_axis {v:.3} mm)	setup=- [none ]	term not settled: setup
+ - '{source}' is marked raw stock only, but an operation machines it, so it is judged as the part	stock=- [none ]; operation=- [none ]; part=- [none ]	term not settled: stock, operation, part
+ - the cut is judged against '{source}', the model the stock is made from. If '{source}' is the finished part, the program cuts into it. Only if '{source}' is the raw casting or blank, not the finished part (which is its own model), tick \"{RAW_STOCK_ONLY}\" on the stock page	cut=snede [book-high MARKOV-1984 p. 83]; stock=- [none ]; part=- [none ]; program=programma [book-high MARKOV-1984 p. 256]; cut=snede [book-high MARKOV-1984 p. 83]; blank=werkstuk [book-high MARKOV-1984 pp. 42-43]; part=- [none ]; stock=- [none ]	term not settled: stock, part, part, stock
+\"clear\" must be true or false, got {other}	true=- [none ]	another sense: the zh-CN catalogue uses no glossary word for true
+\"clear\" must be true or false, got {v}	true=- [none ]	another sense: the zh-CN catalogue uses no glossary word for true
+\"create\" is index {n}, but the model has {count} recognised pocket(s) or slot(s)	index=indextafel [candidate MARKOV-1984 p. 162]; pocket=- [none ]; slot=gleuf [book-high MARKOV-1984 p. 296]	another sense: the zh-CN catalogue uses no glossary word for index
+\"create\" must be a feature index (a whole number), got {v}	feature=- [none ]; index=indextafel [candidate MARKOV-1984 p. 162]	another sense: the zh-CN catalogue uses no glossary word for index
+\"extra\" must be an array of boundaries, got {other}	boundary=- [none ]	term not settled: boundary
+\"holders\" must be true or false, got {other}	holder=beitelhouder [book-high MARKOV-1984 p. 327]; true=- [none ]	another sense: the zh-CN catalogue uses no glossary word for holder, true
+\"insert\" is hard or soft (got {v})	insert=snijplaatje [candidate IATE 1627586]	another sense: the zh-CN catalogue uses no glossary word for insert
+\"kinds\" entries are {}; got {v}	entry=- [none ]	another sense: the zh-CN catalogue uses no glossary word for entry
+\"path\" must be a string or null, got {other}	path=- [none ]	another sense: the zh-CN catalogue uses no glossary word for path
+\"plane\" must be \"g17\", \"g18\" or \"g19\", got \"{other}\"	plane=vlak [candidate IATE 1406027]	another sense: the zh-CN catalogue uses no glossary word for plane
+\"post\" must be a string or null, got {other}	post=- [none ]	another sense: the zh-CN catalogue uses no glossary word for post
+\"replace\" must be true or false, got {v}	true=- [none ]	another sense: the zh-CN catalogue uses no glossary word for true
+\"role\" must be \"origin\", \"x\", \"y\" or \"z\", got \"{word}\"	origin=oorsprong [candidate IATE 1425865]	another sense: the zh-CN catalogue uses no glossary word for origin
+\"setup\" must be a string or null, got {other}	setup=- [none ]	another sense: the zh-CN catalogue uses no glossary word for setup
+\"stock_point.{axis}\" must be \"min\", \"center\" or \"max\"	axis=as [book-high MARKOV-1984 p. 35]	another sense: the zh-CN catalogue uses no glossary word for axis
+\"threading\" must be \"g32\" or \"g76\", not {other:?}	threading=schroefdraadsnijden [candidate MARKOV-1984 p. 324]	another sense: the zh-CN catalogue uses no glossary word for threading
+\"through\" must be true or false, got {v}	through=- [none ]; true=- [none ]	another sense: the zh-CN catalogue uses no glossary word for through, true
+\"toolpath\" must be a boolean, got {other}	toolpath=- [none ]	another sense: the zh-CN catalogue uses no glossary word for toolpath
+\"view\" must be \"iso\" or \"top\", got \"{other}\"	view=- [none ]	a camera or screen view in CamCraft; the glossary term is a drawing view
+\"{key}\" must be true or false, got {other}	true=- [none ]	another sense: the zh-CN catalogue uses no glossary word for true
+'Do not touch' clearance must be finite and within 0..={AREA_DISTANCE_MAX} mm	clearance=- [none ]	term not settled: clearance
+'Do not touch' is supported on 2D Offset and 3D Pocket operations only so far - clear it on {kind}	offset=- [none ]; pocket=- [none ]; operation=- [none ]	another sense: the zh-CN catalogue uses no glossary word for offset, pocket
+'Do not touch' item {} is also in an Include machining boundary - remove it from one list	boundary=- [none ]	term not settled: boundary
+'Do not touch' item {} is also in the operation's machining selection - remove it from one list	operation=- [none ]	term not settled: operation
+'Do not touch' item {} overlaps machining selection {} - remove it from one list	overlap=overdekking [candidate IATE 1405353]	term not settled: overlap
+'Do not touch' violated on {label} ({part:?}, {short_mm:.3} mm short of {:.2} mm clearance)	part=- [none ]; clearance=- [none ]	another sense: the zh-CN catalogue uses no glossary word for part
+'Do not touch' {desc} is not in '{}' - pick a valid face, patch, or edge chain	face=vlakdraaien [candidate MARKOV-1984 p. 122]; chain=- [none ]	term not settled: face, chain
+'{adjustable}' is not bolted to a plate - re-place the pair	plate=- [none ]	term not settled: plate
+'{adjustable}' is the {} - only the adjustable jaw block is re-fitted	jaw=klem [candidate IATE 1432872]; block=- [none ]	another sense: the zh-CN catalogue uses no glossary word for block
+'{adjustable}': its setup has no stock to re-fit the mod vise to	setup=- [none ]; stock=- [none ]; vise=bankschroef [book-high MARKOV-1984 p. 344]	term not settled: setup, stock
+'{entity}' is gone - re-pick the feature	feature=- [none ]	term not settled: feature
+'{fixed}' and '{adjustable}' are in different setups - not one pair	setup=- [none ]	term not settled: setup
+'{fixed}' is the {}, not the fixed jaw block of a pair	fixed jaw=- [none ]; block=- [none ]	another sense: the zh-CN catalogue uses no glossary word for block
+'{key}' is not a Threading operation	threading=schroefdraadsnijden [candidate MARKOV-1984 p. 324]; operation=- [none ]	another sense: the zh-CN catalogue uses no glossary word for threading
+'{key}' is not an operation	operation=- [none ]	term not settled: operation
+'{name}' already has that tool number	tool number=- [none ]	another sense: the zh-CN catalogue uses no glossary word for tool number
+'{name}' exists but is not stock	stock=- [none ]	term not settled: stock
+'{name}' has a recorded fidelity ({}); only a mesh of unknown fidelity can be vouched for - re-import it with a larger STEP facet budget, or export the file again with a tighter tolerance	mesh=- [none ]; tolerance=tolerantie [book-high MARKOV-1984 p. 327]	term not settled: mesh
+'{name}' has no STEP source; a reference profile is derived only from an imported STEP fixture	profile=profiel [book-high MARKOV-1984 p. 255]; fixture=werkstukhouder [candidate IATE 1629148]	term not settled: fixture
+'{name}' has no generated toolpath to clear	toolpath=- [none ]	term not settled: toolpath
+'{name}' has no mesh facets to derive from	mesh=- [none ]	term not settled: mesh
+'{name}' is a DXF profile - the Stock page places it on its stock face	profile=profiel [book-high MARKOV-1984 p. 255]; stock=- [none ]; stock=- [none ]; face=vlakdraaien [candidate MARKOV-1984 p. 122]	term not settled: stock, stock, face
+'{name}' is a DXF profile on the stock of {} - an operation cuts the profiles of its own setup only	profile=profiel [book-high MARKOV-1984 p. 255]; stock=- [none ]; operation=- [none ]; cut=snede [book-high MARKOV-1984 p. 83]; profile=profiel [book-high MARKOV-1984 p. 255]; setup=- [none ]	term not settled: stock, operation, setup
+'{name}' is a built-in plate - its grid comes from its figures	plate=- [none ]	term not settled: plate
+'{name}' is a fixture - the Fixtures page places it	fixture=werkstukhouder [candidate IATE 1629148]; fixture=werkstukhouder [candidate IATE 1629148]	term not settled: fixture, fixture
+'{name}' is a fixture - workholding is checked for collisions, not machined	fixture=werkstukhouder [candidate IATE 1629148]; workholding=- [none ]; collision=botsing [book-high MARKOV-1984 p. 64]	term not settled: fixture, workholding
+'{name}' is a name reserved for a setup's stock and work offsets	setup=- [none ]; stock=- [none ]; work offset=- [none ]	term not settled: setup, stock, work offset
+'{name}' is a parametric vise/accessory/plate; edit its own parameters instead	vise=bankschroef [book-high MARKOV-1984 p. 344]; plate=- [none ]	term not settled: plate
+'{name}' is a work offset - the Work Offsets page places it	work offset=- [none ]; work offset=- [none ]	term not settled: work offset, work offset
+'{name}' is a work offset, not a solid	work offset=- [none ]; solid=- [none ]	term not settled: work offset, solid
+'{name}' is a {} operation; change its kind with the retype menu on its browser row	operation=- [none ]	term not settled: operation
+'{name}' is not a built-in accessory (an imported fixture has a fixed shape)	fixture=werkstukhouder [candidate IATE 1629148]	term not settled: fixture
+'{name}' is not a built-in plate (an imported plate has a fixed shape)	plate=- [none ]; plate=- [none ]	term not settled: plate, plate
+'{name}' is not a built-in vise (an imported fixture has a fixed shape)	vise=bankschroef [book-high MARKOV-1984 p. 344]; fixture=werkstukhouder [candidate IATE 1629148]	term not settled: fixture
+'{name}' is not a drilling operation	operation=- [none ]	term not settled: operation
+'{name}' is not a fixture - mark it on the Fixtures page first	fixture=werkstukhouder [candidate IATE 1629148]; fixture=werkstukhouder [candidate IATE 1629148]	term not settled: fixture, fixture
+'{name}' is not a fixture plate	fixture plate=- [none ]	term not settled: fixture plate
+'{name}' is not a fixture plate (add one, or detect an imported plate's grid)	fixture plate=- [none ]; plate=- [none ]	term not settled: fixture plate, plate
+'{name}' is not a mod vise jaw block	vise=bankschroef [book-high MARKOV-1984 p. 344]; jaw=klem [candidate IATE 1432872]; block=- [none ]	another sense: the zh-CN catalogue uses no glossary word for block
+'{name}' is not a model - an operation's source is the stock or a part	operation=- [none ]; stock=- [none ]; part=- [none ]	term not settled: operation, stock, part
+'{name}' is not a model - it is a setup's stock or work offset, a setup, a tool, an operation or other CAM data	setup=- [none ]; stock=- [none ]; work offset=- [none ]; setup=- [none ]; tool=snijgereedschap [book-high MARKOV-1984 p. 327]; operation=- [none ]	term not settled: setup, stock, work offset, setup, operation
+'{name}' is not a model - it is a setup's stock or work offset, a setup, a tool, an operation or other CAM data; vouch for the model its mesh came from	setup=- [none ]; stock=- [none ]; work offset=- [none ]; setup=- [none ]; tool=snijgereedschap [book-high MARKOV-1984 p. 327]; operation=- [none ]; mesh=- [none ]	term not settled: setup, stock, work offset, setup, operation, mesh
+'{name}' is not a model, so it cannot be marked as a fixture - it is a setup's stock or work offset, a setup, a tool, an operation or other CAM data	fixture=werkstukhouder [candidate IATE 1629148]; setup=- [none ]; stock=- [none ]; work offset=- [none ]; setup=- [none ]; tool=snijgereedschap [book-high MARKOV-1984 p. 327]; operation=- [none ]	term not settled: fixture, setup, stock, work offset, setup, operation
+'{name}' is not a part - pick the model the fixture holds	part=- [none ]; fixture=werkstukhouder [candidate IATE 1629148]	term not settled: part, fixture
+'{name}' is the first setup - it always starts from its own stock	setup=- [none ]; stock=- [none ]	term not settled: setup, stock
+'{name}' is the first setup - there is no setup before it to take stock from	setup=- [none ]; setup=- [none ]; stock=- [none ]	term not settled: setup, setup, stock
+'{name}' keeps its imported STEP solid; derive a profile for reference instead of replacing STEP geometry	solid=- [none ]; profile=profiel [book-high MARKOV-1984 p. 255]	term not settled: solid
+'{name}' placed on the stock top: \"{}\" at a cap height of {} mm, {} closed and {} open chains	stock=- [none ]; chain=- [none ]	term not settled: stock, chain
+'{name}' placed on the stock top: {} primitives read in {used}, {} closed and {} open chains, {} rejected, {} entities skipped	stock=- [none ]; chain=- [none ]	term not settled: stock, chain
+'{name}' placement is more than {} mm from the stock origin	stock=- [none ]; origin=oorsprong [candidate IATE 1425865]	term not settled: stock, origin
+'{name}' was imported incomplete - {hole}: a mesh with walls missing cannot be vouched for; re-export the model, or import an STL	mesh=- [none ]; wall=wand [book-high MARKOV-1984 p. 347]	term not settled: mesh

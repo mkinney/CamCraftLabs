@@ -35,9 +35,11 @@ pub fn valid(n: u32, process: &str) -> Result<(), String> {
 }
 
 /// Several cavities keep their own gates (each on its side facing the sprue, CamCraftLabs#579):
-/// a gate or a cosmetic face from the user (CamCraftLabs#578) has no place there and is refused.
+/// a gate or a cosmetic face from the user (CamCraftLabs#578) has no place there and is refused. A pin
+/// gate (CamCraftLabs#608) is at the same place under each cavity, so it takes them.
 pub fn gate_choice_fits(s: &MakeSettings) -> Result<(), String> {
-    if s.cavities != 1 && (s.gate_at.is_some() || !s.cosmetic_faces.is_empty()) {
+    let pin = s.gate == crate::make_gate::GateKind::Pin;
+    if s.cavities != 1 && !pin && (s.gate_at.is_some() || !s.cosmetic_faces.is_empty()) {
         return Err("mold make: --gate-at and --cosmetic are for one cavity; a mold with several cavities gates each cavity on its side that faces the sprue".into());
     }
     Ok(())
@@ -70,7 +72,7 @@ fn xy(v: V) -> P {
     [v[0], v[1]]
 }
 
-fn cut(piece: String, rule: &str, shape: Shape) -> Cut {
+pub(crate) fn cut(piece: String, rule: &str, shape: Shape) -> Cut {
     Cut {
         piece,
         rule: rule.into(),
@@ -80,7 +82,7 @@ fn cut(piece: String, rule: &str, shape: Shape) -> Cut {
 }
 
 /// A runner piece as a full-round cylinder on the parting plane `p`.
-fn runner(s: &Seg, p: f64) -> Cut {
+pub(crate) fn runner(s: &Seg, p: f64) -> Cut {
     let l = s.len().max(1e-9);
     let axis = [(s.b[0] - s.a[0]) / l, (s.b[1] - s.a[1]) / l, 0.0];
     let shape = Shape::Cylinder {
@@ -367,6 +369,7 @@ pub fn make(b: Base) -> Result<Made, String> {
         gate,
         gate_type: None,
         gate_sizes: None,
+        three_plate: None,
         pins,
         dowel_mm,
         cuts,

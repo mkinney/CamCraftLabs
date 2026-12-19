@@ -70,6 +70,8 @@ pub struct Material {
     /// Rib/boss wall ratios for cosmetic and hidden faces, Bayer Table 2-1.
     pub rib_minimal: Option<Cited>,
     pub rib_slight: Option<Cited>,
+    /// How a fibre-filled grade shrinks (MOLD-SHRINK-ANISO); None for an unfilled resin.
+    pub glass: Option<Cited>,
 }
 
 /// A value the part check needs: known, or held by an open question of the row.
@@ -159,6 +161,10 @@ pub fn from_row(id: &str, row: &Row) -> Result<Material, String> {
             "material '{id}': rib ratios need 0 < minimal <= slight <= 1"
         ));
     }
+    let glass = optional(id, row, "shrink_glass", None)?;
+    if glass.as_ref().is_some_and(|g| g.text.is_none()) {
+        return Err(format!("material '{id}': shrink_glass needs a text"));
+    }
     Ok(Material {
         name: row.name.clone(),
         wall_mm,
@@ -169,6 +175,7 @@ pub fn from_row(id: &str, row: &Row) -> Result<Material, String> {
         bend,
         rib_minimal,
         rib_slight,
+        glass,
     })
 }
 

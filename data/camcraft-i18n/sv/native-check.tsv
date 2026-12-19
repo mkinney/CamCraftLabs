@@ -1,0 +1,188 @@
+# provenance: CamCraftLabs#662 piece 5, sv; CamCraft keys at 743f1c3ed3; terms from data/glossary: strings that need a native check
+key	proposed	terms	why
+Setups	Uppställningar	setup=uppställning [candidate HAAS-SV-MILL-2011 p. 8]	plural or variant of setup
+Stock	Detaljämne	stock=detaljämne [candidate HAAS-SV-MILL-2011 p. 85]	book medium [candidate]
+Origin	Origo	origin=origo [candidate HAAS-SV-MILL-2011 p. 85]	a ribbon command (set the origin) [candidate]
+Tools	Verktyg	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	plural or variant of tool
+Paths	Verktygsbanor	path=verktygsbana [candidate HAAS-SV-MILL-2011 p. 33]	plural or variant of path
+Drill	Borra	drill=borra [candidate HAAS-SV-MILL-2011 p. 69]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [candidate]
+Setup	Uppställning	setup=uppställning [candidate HAAS-SV-MILL-2011 p. 8]	ribbon section and page title as well as the clamping [candidate]
+Milling 2D	Fräsning 2D	milling=fräsning [book-high HAAS-SV-MILL-2011 p. 164]	composed; terms settled
+Milling 3D	Fräsning 3D	milling=fräsning [book-high HAAS-SV-MILL-2011 p. 164]	composed; terms settled
+Multi-axis	Femaxlad	multi-axis=femaxlad [candidate HAAS-SV-MILL-2011 p. 122]	book medium [candidate]
+Turning	Svarvning	turning=svarvning [candidate HAAS-SV-MILL-2011 p. 8]	book medium [candidate]
+Face	Planskärning	face=planskärning [candidate HAAS-SV-MILL-2011 p. 95]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [candidate]
+Contour	Kontur	contour=kontur [candidate HAAS-SV-MILL-2011 p. 84]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [candidate]
+Pocket	Fickfräsning	pocket=fickfräsning [candidate HAAS-SV-MILL-2011 p. 133]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [candidate]
+Slot	Spår	slot=spår [candidate HAAS-SV-MILL-2011 p. 77]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [candidate]
+Offset		offset=offset [candidate HAAS-SV-MILL-2011 p. 24]	a radial offset distance (heights_page.rs), not only the work offset [candidate]; same as English, no catalogue line
+Engrave	Gravering	engrave=gravering [candidate HAAS-SV-MILL-2011 p. 40]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [candidate]
+Chamfer	Fas	chamfer=fas [book-high ALFALAVAL-TG-EN-RU-SV p. 6]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [book-high]
+Thread	Gänga	thread=gänga [book-high ALFALAVAL-TG-EN-RU-SV p. 36]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [book-high]
+Bore	Urborrning	bore=urborrning [candidate HAAS-SV-MILL-2011 p. 182]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [candidate]
+3D Finish	3D-färdigbearbetning	finish=färdigbearbetning [book-high ALFALAVAL-TG-EN-RU-SV p. 15]	composed; terms settled
+Facing	Planskärning	facing=planskärning [candidate HAAS-SV-MILL-2011 p. 95]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [candidate]
+Undercut	Motsläppning	undercut=motsläppning [candidate IATE 1397836]	from sv.tsv [candidate]
+Groove Finish	Spårfärdigbearbetning	groove=spår [book-high ALFALAVAL-TG-EN-RU-SV p. 18]; finish=färdigbearbetning [book-high ALFALAVAL-TG-EN-RU-SV p. 15]	composed; terms settled
+Threading	Gängning	threading=gängning [book-high ALFALAVAL-TG-EN-RU-SV p. 43]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [book-high]
+Probe	Sond	probe=sond [candidate HAAS-SV-MILL-2011 p. 186]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [candidate]
+SETUP	UPPSTÄLLNING	setup=uppställning [candidate HAAS-SV-MILL-2011 p. 8]	model-tree section heading [candidate]
+TOOLS	VERKTYG	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	plural or variant of tool
+(no tools yet)	(inga verktyg än)	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+WCS	KOORDINATSYSTEM	WCS=koordinatsystem [candidate HAAS-SV-MILL-2011 p. 36]	book medium [candidate]
+Operations	Operationer	operation=operation [candidate HAAS-SV-MILL-2011 p. 39]	plural or variant of operation
+Tool list	Verktygslista	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+Fixtures	Fixturer	fixture=fixtur [candidate HAAS-SV-MILL-2011 p. 56]	plural or variant of fixture
+operation		operation=operation [candidate HAAS-SV-MILL-2011 p. 39]	book medium [candidate]; same as English, no catalogue line
+fixture	fixtur	fixture=fixtur [candidate HAAS-SV-MILL-2011 p. 56]	book medium [candidate]
+end mill	ändfräs	end mill=ändfräs [candidate HAAS-SV-MILL-2011 p. 135]	book medium [candidate]
+ball nose	kulformad nos	ball-nose=kulformad nos [candidate HAAS-SV-MILL-2011 p. 169]	plural or variant of ball-nose
+drill	borra	drill=borra [candidate HAAS-SV-MILL-2011 p. 69]	book medium [candidate]
+thread mill	gängfräsning	thread mill=gängfräsning [candidate HAAS-SV-MILL-2011 p. 129]	book medium [candidate]
+Tool library	Verktygstabell	tool library=verktygstabell [candidate HAAS-SV-MILL-2011 p. 59]	book medium [candidate]
+Add built-in vise	Lägg till inbyggt skruvstycke	vise=skruvstycke [book-high HAAS-SV-MILL-2011 p. 55]	composed; terms settled
+Add material row	Lägg till materialrad	material=material [book-high HAAS-SV-MILL-2011 p. 66]	composed; terms settled
+Add tool	Lägg till verktyg	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+Dowel holes	Styrpinnshål	dowel=styrpinne [book-high ALFALAVAL-TG-EN-RU-SV p. 19]	composed; terms settled
+Soft jaws	Mjuka backar	soft jaws=mjuka backar [candidate HAAS-SV-MILL-2011 p. 95]	book medium [candidate]
+Workholding	Fastspänningsdon	workholding=fastspänningsdon [candidate HAAS-SV-MILL-2011 p. 186]	book medium [candidate]
+Entry	Ingångspunkt	entry=ingångspunkt [candidate HAAS-SV-MILL-2011 p. 85]	book medium [candidate]
+Program		program=program [candidate HAAS-SV-MILL-2011 p. 7]	post dialog group: program number and name [candidate]; same as English, no catalogue line
+Work offset	Arbetsoffset	work offset=arbetsoffset [candidate HAAS-SV-MILL-2011 p. 26]	book medium [candidate]
+Stepdown	Skärdjup	stepdown=skärdjup [candidate HAAS-SV-MILL-2011 p. 133]	book medium [candidate]
+Spindle speed	Spindelvarvtal	spindle speed=spindelvarvtal [candidate HAAS-SV-MILL-2011 p. 9]	book medium [candidate]
+Arc radius = tool radius	Bågradie = verktygsradie	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+Cycle	Fast cykel	cycle=fast cykel [candidate HAAS-SV-MILL-2011 p. 95]	book medium [candidate]
+Height above material	Höjd över materialet	material=material [book-high HAAS-SV-MILL-2011 p. 66]	composed; terms settled
+Limit (of tool Ø)	Gräns (av verktygets Ø)	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+Left-hand tap (posting unavailable)	Vänstergängtapp (postning ej tillgänglig)	tap=gängtapp [book-high HAAS-SV-MILL-2011 p. 159]	composed; terms settled
+Pitch	Gängstigning	pitch=gängstigning [candidate HAAS-SV-MILL-2011 p. 129]	hole-pattern spacing (stock_quick_op/hole_pattern.rs) as well as thread pitch [candidate]
+Chamfer width	Fasbredd	chamfer=fas [book-high ALFALAVAL-TG-EN-RU-SV p. 6]	composed; terms settled
+Chamfer angle	Fasvinkel	chamfer=fas [book-high ALFALAVAL-TG-EN-RU-SV p. 6]	composed; terms settled
+Workpiece material	Arbetsstyckets material	workpiece=arbetsstycke [book-high HAAS-SV-MILL-2011 p. 14]; material=material [book-high HAAS-SV-MILL-2011 p. 66]	composed; terms settled
+Tool material	Verktygsmaterial	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]; material=material [book-high HAAS-SV-MILL-2011 p. 66]	composed; terms settled
+Feed	Matningshastighet	feed=matningshastighet [candidate HAAS-SV-MILL-2011 p. 24]	book medium [candidate]
+Tolerance	Tolerans	tolerance=tolerans [candidate HAAS-SV-MILL-2011 p. 33]	book medium [candidate]
+Climb milling	Medfräsning	climb milling=medfräsning [candidate HAAS-SV-MILL-2011 p. 164]	book medium [candidate]
+Compensation	Kompensering	compensation=kompensering [candidate HAAS-SV-MILL-2011 p. 89]	book medium [candidate]
+Operation		operation=operation [candidate HAAS-SV-MILL-2011 p. 39]	book medium [candidate]; same as English, no catalogue line
+Passes	Stick	pass=stick [candidate HAAS-SV-MILL-2011 p. 134]	plural or variant of pass
+Feeds	Matningshastigheter	feed=matningshastighet [candidate HAAS-SV-MILL-2011 p. 24]	plural or variant of feed
+A generic vise built from these figures; edit them to match yours.	Ett generiskt skruvstycke byggt av dessa mått; ändra dem så att de passar ditt.	vise=skruvstycke [book-high HAAS-SV-MILL-2011 p. 55]	composed; terms settled
+Add the tool first, then draw its cutter.	Lägg till verktyget först, rita sedan dess skär.	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+Dowel pair	Styrpinnepar	dowel=styrpinne [book-high ALFALAVAL-TG-EN-RU-SV p. 19]	composed; terms settled
+Edit tool shape	Redigera verktygsform	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+Material group	Materialgrupp	material=material [book-high HAAS-SV-MILL-2011 p. 66]	composed; terms settled
+New tool	Nytt verktyg	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+New tool…	Nytt verktyg…	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+No tools match the filters.	Inga verktyg matchar filtren.	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+Spindle +Z	Spindel +Z	spindle=spindel [book-high HAAS-SV-MILL-2011 p. 7]	composed; terms settled
+Spindle rpm	Spindelvarvtal	spindle=spindel [book-high HAAS-SV-MILL-2011 p. 7]	composed; terms settled
+Start or stop the tool at the playhead	Starta eller stoppa verktyget vid spelhuvudet	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+Surface speed	Ythastighet	surface speed=ythastighet [candidate HAAS-SV-MILL-2011 p. 199]	book medium [candidate]
+Tool library…	Verktygstabell…	tool library=verktygstabell [candidate HAAS-SV-MILL-2011 p. 59]	book medium [candidate]
+Tool type	Verktygstyp	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+an identical tool is skipped, a different tool of a taken name comes in as \"Name (2)\"	ett identiskt verktyg hoppas över, ett annat verktyg med upptaget namn kommer in som \"Namn (2)\"	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]; tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+drop this material's row	ta bort detta materials rad	material=material [book-high HAAS-SV-MILL-2011 p. 66]	composed; terms settled
+max tool length	max verktygslängd	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+no tools in the document - the Tools page has a catalog	inga verktyg i dokumentet - sidan Verktyg har en katalog	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]; tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+Start point	Startpunkt	start point=startpunkt [candidate HAAS-SV-MILL-2011 p. 85]	book medium [candidate]
+tool not updated: 	verktyg inte uppdaterat: 	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+one tool radius, {}	en verktygsradie, {}	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+{}: the drawing states no units - choose Millimeters or Inches	{}: ritningen anger inga enheter - välj millimeter eller tum	drawing=ritning [book-high HAAS-SV-MILL-2011 p. 150]	composed; terms settled
+workpiece material: {}	arbetsstyckets material: {}	workpiece=arbetsstycke [book-high HAAS-SV-MILL-2011 p. 14]; material=material [book-high HAAS-SV-MILL-2011 p. 66]	composed; terms settled
+spindle direction picked: {}	spindelriktning vald: {}	spindle=spindel [book-high HAAS-SV-MILL-2011 p. 7]	composed; terms settled
+Tool shape: {}	Verktygsform: {}	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+Tool stays inside {noun}{off}: its edge touches it, its centre runs {r} in.	Verktyget stannar inuti {noun}{off}: dess egg tangerar det, dess centrum går {r} in.	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+tool list ({count} tool(s)) written to {}	verktygslista ({count} verktyg) skriven till {}	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]; tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+tool list write failed: {err}	skrivning av verktygslista misslyckades: {err}	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+tool {name}: attached piece	verktyg {name}: fäst del	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+mod vise not placed: {err}	skruvstycke (mod) inte placerat: {err}	vise=skruvstycke [book-high HAAS-SV-MILL-2011 p. 55]	composed; terms settled
+mod vise not re-fitted: {err}	skruvstycke (mod) inte omplacerat: {err}	vise=skruvstycke [book-high HAAS-SV-MILL-2011 p. 55]	composed; terms settled
+tool not added: {err}	verktyg inte tillagt: {err}	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+tool not updated: {err}	verktyg inte uppdaterat: {err}	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+material not set: {err}	material inte inställt: {err}	material=material [book-high HAAS-SV-MILL-2011 p. 66]	composed; terms settled
+deleted tool {name}	raderade verktyget {name}	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+tool not deleted: {err}	verktyg inte raderat: {err}	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+placed built-in vise {name}	placerade inbyggt skruvstycke {name}	vise=skruvstycke [book-high HAAS-SV-MILL-2011 p. 55]	composed; terms settled
+vise not placed: {err}	skruvstycke inte placerat: {err}	vise=skruvstycke [book-high HAAS-SV-MILL-2011 p. 55]	composed; terms settled
+{name}: jaws open {}	{name}: spännbackar öppna {}	jaws=spännbackar [book-high ALFALAVAL-TG-EN-RU-SV p. 19]	composed; terms settled
+vise not changed: {err}	skruvstycke inte ändrat: {err}	vise=skruvstycke [book-high HAAS-SV-MILL-2011 p. 55]	composed; terms settled
+tool {name}: cutter drawn from its numbers	verktyg {name}: skär ritat från sina mått	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+Tool list - {title}	Verktygslista - {title}	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+, keeping the whole tool out of {excludes} excluded boundar{}	, med hela verktyget utanför {excludes} uteslutna gräns{}	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+Auto -> {name} for this tool and a depth of {}	Auto -> {name} för detta verktyg och ett djup på {}	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+      (tool '{}' is no longer in the document)\n	      (verktyget '{}' finns inte längre i dokumentet)\n	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+'{name}' in the library names something in the document that is not a tool; nothing imported	'{name}' i biblioteket anger något i dokumentet som inte är ett verktyg; ingenting importerat	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+'{stock_name}' already states that workpiece material	'{stock_name}' anger redan det arbetsstyckets material	workpiece=arbetsstycke [book-high HAAS-SV-MILL-2011 p. 14]; material=material [book-high HAAS-SV-MILL-2011 p. 66]	composed; terms settled
+'{}' names no tool	'{}' anger inget verktyg	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+C on {}, C off {}, spindle on {}, spindle off {}	C på {}, C av {}, spindel på {}, spindel av {}	spindle=spindel [book-high HAAS-SV-MILL-2011 p. 7]; spindle=spindel [book-high HAAS-SV-MILL-2011 p. 7]	composed; terms settled
+Mod vise {}	Skruvstycke (mod) {}	vise=skruvstycke [book-high HAAS-SV-MILL-2011 p. 55]	composed; terms settled
+Mod vise {} {s}	Skruvstycke (mod) {} {s}	vise=skruvstycke [book-high HAAS-SV-MILL-2011 p. 55]	composed; terms settled
+TOOL LIST - {title}\n	VERKTYGSLISTA - {title}\n	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+a dowel pair needs two different holes (got {} twice)	ett styrpinnepar behöver två olika hål (fick {} två gånger)	dowel=styrpinne [book-high ALFALAVAL-TG-EN-RU-SV p. 19]	composed; terms settled
+a mod vise pair runs along a grid row or column: turn it 0, 90, 180 or 270 degrees (got {yaw_deg})	ett skruvstyckespar (mod) går längs en rutnätsrad eller kolumn: vrid det 0, 90, 180 eller 270 grader (fick {yaw_deg})	vise=skruvstycke [book-high HAAS-SV-MILL-2011 p. 55]	composed; terms settled
+a self-centering vise has no screw housing: housing length and height must be 0 (got {} and {} mm)	ett självcentrerande skruvstycke har inget skruvhus: huslängd och höjd måste vara 0 (fick {} och {} mm)	vise=skruvstycke [book-high HAAS-SV-MILL-2011 p. 55]	composed; terms settled
+a {angle_deg}-degree chamfer takes a {want:.0}-degree cone; '{}' has {} degrees	en {angle_deg}-graders fas kräver en {want:.0}-graders kon; '{}' har {} grader	chamfer=fas [book-high ALFALAVAL-TG-EN-RU-SV p. 6]	composed; terms settled
+ambiguous target coordinate system '{wanted}' on tool '{tool_name}' ({}); specify target_piece	tvetydigt mål-koordinatsystem '{wanted}' på verktyget '{tool_name}' ({}); ange target_piece	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+bad tool definition: {e}	felaktig verktygsdefinition: {e}	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+bad tool patch: \"{k}\" is not edited by edit_tool - tool {name} keeps its {k}	felaktig verktygspatch: \"{k}\" redigeras inte av edit_tool - verktyget {name} behåller sin {k}	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]; tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+bad tool patch: {e}	felaktig verktygspatch: {e}	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+blade '{tool_name}' states no touched-off corner - set its lathe orientation in the tool editor	skär '{tool_name}' anger inget inmätt hörn - ställ in dess svarvorientering i verktygsredigeraren	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+dowels needs \"{k}\"	styrpinnar behöver \"{k}\"	dowel=styrpinne [book-high ALFALAVAL-TG-EN-RU-SV p. 19]	composed; terms settled
+its tool '{}' no longer exists	dess verktyg '{}' finns inte längre	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+mod vise '{adjustable}' not re-fitted: {e}	skruvstycke (mod) '{adjustable}' inte omplacerat: {e}	vise=skruvstycke [book-high HAAS-SV-MILL-2011 p. 55]	composed; terms settled
+no built-in vise '{label}' (one of {})	inget inbyggt skruvstycke '{label}' (ett av {})	vise=skruvstycke [book-high HAAS-SV-MILL-2011 p. 55]	composed; terms settled
+no catalog tool named '{c}' - see list_tool_catalog	inget katalogverktyg med namnet '{c}' - se list_tool_catalog	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+no complementary coordinate system on tool '{tool_name}' for '{}' ({}) (available: [{}])	inget komplementärt koordinatsystem på verktyget '{tool_name}' för '{}' ({}) (tillgängliga: [{}])	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+no material at z = {z:.3}	inget material vid z = {z:.3}	material=material [book-high HAAS-SV-MILL-2011 p. 66]	composed; terms settled
+no mod vise preset '{label}' (one of {})	ingen förinställning för skruvstycke (mod) '{label}' (ett av {})	vise=skruvstycke [book-high HAAS-SV-MILL-2011 p. 55]	composed; terms settled
+no tool named '{name}'	inget verktyg med namnet '{name}'	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+no tool named '{}'	inget verktyg med namnet '{}'	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+outside: {} (away from the material)	utanför: {} (bort från materialet)	material=material [book-high HAAS-SV-MILL-2011 p. 66]	composed; terms settled
+spindle range {}	spindelområde {}	spindle=spindel [book-high HAAS-SV-MILL-2011 p. 7]	composed; terms settled
+target coordinate system '{wanted}' not found on tool '{tool_name}' (available: [{}])	mål-koordinatsystemet '{wanted}' hittades inte på verktyget '{tool_name}' (tillgängliga: [{}])	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+thread depth {depth} is not a length	gängdjupet {depth} är inte en längd	thread=gänga [book-high ALFALAVAL-TG-EN-RU-SV p. 36]	composed; terms settled
+tool \"{tool}\" not found	verktyget \"{tool}\" hittades inte	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]; tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+tool #{n} has no name	verktyg #{n} saknar namn	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+tool '{name}' appears twice in the library	verktyget '{name}' förekommer två gånger i biblioteket	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+tool '{name}' has no definition	verktyget '{name}' saknar definition	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+tool '{name}': DXF unreadable: {e}	verktyg '{name}': DXF oläsbar: {e}	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+tool '{n}': {key} not written: {err}	verktyg '{n}': {key} inte skriven: {err}	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+tool '{tool_name}' states no lathe orientation (1-9) - set it in the tool editor	verktyget '{tool_name}' anger ingen svarvorientering (1-9) - ställ in den i verktygsredigeraren	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]; tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+tool {} is not in the library	verktyg {} finns inte i biblioteket	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+tool {} states no tool material (HSS or carbide)	verktyg {} anger inget verktygsmaterial (HSS eller hårdmetall)	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]; tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]; material=material [book-high HAAS-SV-MILL-2011 p. 66]	composed; terms settled
+tools '{other}' and '{}' both claim T{n}	verktygen '{other}' och '{}' gör båda anspråk på T{n}	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+unknown threading output {other:?}	okänd gängningsutdata {other:?}	threading=gängning [book-high ALFALAVAL-TG-EN-RU-SV p. 43]	composed; terms settled
+unknown workpiece material '{w}' (one of {})	okänt arbetsstyckesmaterial '{w}' (ett av {})	workpiece=arbetsstycke [book-high HAAS-SV-MILL-2011 p. 14]; material=material [book-high HAAS-SV-MILL-2011 p. 66]	composed; terms settled
+unknown workpiece material {w:?}	okänt arbetsstyckesmaterial {w:?}	workpiece=arbetsstycke [book-high HAAS-SV-MILL-2011 p. 14]; material=material [book-high HAAS-SV-MILL-2011 p. 66]	composed; terms settled
+vise grip step needs both a depth and a width, or neither (got grip step depth {} and grip step width {} mm)	skruvstyckets greppsteg kräver både djup och bredd, eller ingetdera (fick greppstegsdjup {} och greppstegsbredd {} mm)	vise=skruvstycke [book-high HAAS-SV-MILL-2011 p. 55]	composed; terms settled
+vise min opening {:.3} mm must be less than its max opening {:.3} mm	skruvstyckets min. öppning {:.3} mm måste vara mindre än dess max. öppning {:.3} mm	vise=skruvstycke [book-high HAAS-SV-MILL-2011 p. 55]	composed; terms settled
+vise {what} must be a finite length (got {v})	skruvstycke {what} måste vara en ändlig längd (fick {v})	vise=skruvstycke [book-high HAAS-SV-MILL-2011 p. 55]	composed; terms settled
+vise {what} must not be negative (got {v} mm)	skruvstycke {what} får inte vara negativ (fick {v} mm)	vise=skruvstycke [book-high HAAS-SV-MILL-2011 p. 55]	composed; terms settled
+{name}: left-hand tap {} is not supported by posting	{name}: vänstergängtapp {} stöds inte av postning	tap=gängtapp [book-high HAAS-SV-MILL-2011 p. 159]	composed; terms settled
+{name}: spindle power estimated {:.2} kW ({:.1} cm3/min of {} at kc {:.0} N/mm2), above the machine's {limit:.2} kW	{name}: spindeleffekt uppskattad till {:.2} kW ({:.1} cm3/min av {} vid kc {:.0} N/mm2), över maskinens {limit:.2} kW	spindle=spindel [book-high HAAS-SV-MILL-2011 p. 7]	composed; terms settled
+{name}: the workpiece's top does not resolve	{name}: arbetsstyckets ovansida kan inte bestämmas	workpiece=arbetsstycke [book-high HAAS-SV-MILL-2011 p. 14]	composed; terms settled
+{name}: tool {} is not in the library	{name}: verktyg {} finns inte i biblioteket	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+{name}: tool {} runs {rpm:.0} rpm, above the machine's {hi:.0}	{name}: verktyg {} går på {rpm:.0} rpm, över maskinens {hi:.0}	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+{name}: tool {} runs {rpm:.0} rpm, below the machine's {lo:.0}	{name}: verktyg {} går på {rpm:.0} rpm, under maskinens {lo:.0}	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+{rpm:.0} rpm held to the tool's maximum {hi:.0}	{rpm:.0} rpm begränsat till verktygets maximum {hi:.0}	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+{why} - fix the tool before posting	{why} - åtgärda verktyget före postning	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+{} - or place the vise by position instead	{} - eller placera skruvstycket efter position i stället	vise=skruvstycke [book-high HAAS-SV-MILL-2011 p. 55]	composed; terms settled
+{}: its tool or geometry source vanished mid-generation	{}: dess verktyg eller geometrikälla försvann under genereringen	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+{}: no spindle; spindle rpm and power are not judged	{}: ingen spindel; spindelvarvtal och effekt bedöms inte	spindle=spindel [book-high HAAS-SV-MILL-2011 p. 7]; spindle=spindel [book-high HAAS-SV-MILL-2011 p. 7]	composed; terms settled
+Bottom of workpiece	Arbetsstyckets undersida	workpiece=arbetsstycke [book-high HAAS-SV-MILL-2011 p. 14]	composed; terms settled
+Top of workpiece	Arbetsstyckets ovansida	workpiece=arbetsstycke [book-high HAAS-SV-MILL-2011 p. 14]	composed; terms settled
+Entered tool	Inmatat verktyg	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+Export tool list…	Exportera verktygslista…	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+Ball nose	Kulformad nos	ball-nose=kulformad nos [candidate HAAS-SV-MILL-2011 p. 169]	plural or variant of ball-nose
+Boss centre	Knastcentrum	boss=knast [book-high ALFALAVAL-TG-EN-RU-SV p. 25]	composed; terms settled
+Finish (to size)	Färdigbearbetning (till mått)	finish=färdigbearbetning [book-high ALFALAVAL-TG-EN-RU-SV p. 15]	composed; terms settled
+Native tools	Inbyggda verktyg	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+Thread mill	Gängfräsning	thread mill=gängfräsning [candidate HAAS-SV-MILL-2011 p. 129]	book medium [candidate]
+start point	startpunkt	start point=startpunkt [candidate HAAS-SV-MILL-2011 p. 85]	book medium [candidate]
+Tool: {}	Verktyg: {}	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+Built-in vise {} - opens {} at most	Inbyggt skruvstycke {} - öppnar {} som mest	vise=skruvstycke [book-high HAAS-SV-MILL-2011 p. 55]	composed; terms settled
+Tool: {name}	Verktyg: {name}	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+tool {name} is now T{n}	verktyg {name} är nu T{n}	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
+tool {name} updated	verktyg {name} uppdaterat	tool=verktyg [book-high ALFALAVAL-TG-EN-RU-SV p. 44]	composed; terms settled
