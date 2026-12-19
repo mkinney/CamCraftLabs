@@ -20,7 +20,11 @@ const cli = resolve(cliArg);
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 const DESIGNS = join(root, "tools/mold-parts/designs");
 const STORED = join(root, "data/mold/solidcraft");
-const CASES = Object.entries(JSON.parse(await readFile(join(root, "data/mold/expected.json"), "utf8")).parts);
+// A part whose SolidCraft files are not made yet (AWAITING_OUTPUT of crates/mold/tests/solidcraft.rs,
+// which checks that such a part has none of them) has no design or export to test here.
+const AWAITING = new Set(["hole_edge"]);
+const CASES = Object.entries(JSON.parse(await readFile(join(root, "data/mold/expected.json"), "utf8")).parts)
+  .filter(([name, want]) => !AWAITING.has(want.part ?? name));
 
 const built = (path) => import(pathToFileURL(join(dir, path)).href);
 const { open } = await built("glue.js");
