@@ -19,7 +19,8 @@
 //! and vent hints (CamCraftLabs#571) in `hints`, from the fill estimate of `flow`; an undercut
 //! that a side action frees (CamCraftLabs#569) in `side_action`; rotational molding of hollow
 //! parts (CamCraftLabs#618) in `rotational`, `rotational_skin`, `rotational_part` and
-//! `rotational_size`; the web beside a hole (CamCraftLabs#613) in `hole_edge`.
+//! `rotational_size`; the web beside a hole (CamCraftLabs#613) in `hole_edge`; molded lettering
+//! (CamCraftLabs#620, MOLD-TEXT) in `text` and `text_find`.
 
 pub mod bosses;
 pub mod cards;
@@ -89,6 +90,8 @@ mod silicone_findings;
 pub mod silicone_script;
 pub mod silicone_vents;
 pub mod snap;
+pub mod text;
+pub mod text_find;
 pub mod topo;
 pub mod undercut;
 pub mod voxels;

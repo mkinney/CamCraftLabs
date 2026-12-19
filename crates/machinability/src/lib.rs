@@ -25,6 +25,7 @@ pub mod fix;
 pub mod freeform;
 pub mod geom;
 pub mod groups;
+pub mod harden;
 pub mod hold;
 pub mod hole_edge;
 mod hole_side;
