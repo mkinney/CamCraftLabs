@@ -100,6 +100,7 @@ pub mod settings;
 pub mod shape;
 mod shape_turn;
 pub mod shop;
+pub mod shutoff;
 pub mod side_action;
 pub mod silicone;
 mod silicone_findings;

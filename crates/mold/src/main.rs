@@ -9,7 +9,8 @@ const USAGE: &str = "usage:
   mold check <part.step|part.solidcraft|part.sc|part.json> [--pull +z|-x|..|X,Y,Z] [--parting MM]
              [--material pp|hdpe|ldpe|ps|abs|pom|pa66|pa66-gf|pa6|pa6-gf|pc|tpu]
              [--texture DEPTH_MM[:F1,F2,..]]
-             [--side-action +y|-x|..|X,Y,Z ..] [--thread F1[,F2..]:PITCH ..] [--format text|json|markdown|report]
+             [--side-action +y|-x|..|X,Y,Z ..] [--thread F1[,F2..]:PITCH ..] [--shutoff F1,F2,..]
+             [--format text|json|markdown|report]
              [--draft-script FILE]
              [--gate X,Y,Z ...] [--cosmetic F1,F2,..] [--load F1,F2,..] [--snap F1,F2,.. ..]
              [--flow-leader F1,F2,..]
@@ -18,6 +19,9 @@ const USAGE: &str = "usage:
       as a SolidCraft command script of solid.draft steps. --side-action (repeatable, or
       +y;-x) names the way a slide leaves the part, across the pull: an undercut that it frees
       is the costed MOLD-SIDE-ACTION, sized as an angle-pin slide, not MOLD-UNDERCUT.
+      --shutoff names the shut-off faces of a stepped parting line (where core and cavity
+      steel meet across the step): each is checked for its angle to the pull
+      (MOLD-DRAFT-SHUTOFF: under 3 deg costly, under 5 deg a note), not for draft.
       --snap (repeatable, or F3,F4;F9,F10) picks a straight snap-fit arm by its faces: MOLD-SNAP
       gives its length, thickness, hook overlap and bending strain against the plastic's limit.
       --thread (repeatable) marks a molded thread by the face of its cylinder and its pitch
