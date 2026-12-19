@@ -136,7 +136,9 @@ a status and the reviewer's note in full.
 
 `keep-english` is also a confidence value in `<lang>.tsv`: the native term is the English term itself,
 and the source reads `native review <date>`. Romanian shops usually adopt the English technical term
-for these: setup, post, offset, chain, block, lead, work offset, pocket, boss.
+for these: post, chain, block, lead, work offset, pocket, boss. The owner decision of
+2026-12-18 accepts the reviewer terms `amplasare` for setup and `compensa` for offset;
+the review importer retains these translations and their accepted ledger status.
 
 ## Sources and attribution
 

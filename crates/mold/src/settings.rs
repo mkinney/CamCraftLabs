@@ -39,6 +39,10 @@ pub struct Settings {
     /// no side action.
     #[serde(default)]
     pub side_actions: Vec<V>,
+    /// Picked snap-fit arms (CamCraftLabs#615), each as the ids of its faces: MOLD-SNAP measures
+    /// each and gives its bending strain against the plastic's limit. Empty: no arm.
+    #[serde(default)]
+    pub snap_arms: Vec<Vec<usize>>,
 }
 
 fn injection() -> String {
@@ -59,6 +63,7 @@ impl Default for Settings {
             cosmetic_faces: Vec::new(),
             load_faces: Vec::new(),
             side_actions: Vec::new(),
+            snap_arms: Vec::new(),
         }
     }
 }
@@ -157,6 +162,16 @@ pub fn parse_side_actions(text: &str) -> Result<Vec<V>, String> {
         .map(str::trim)
         .filter(|t| !t.is_empty())
         .map(|t| parse_pull(t).map_err(|e| format!("side action: {e}")))
+        .collect()
+}
+
+/// Reads snap-fit arms, each as a face list as `parse_faces` takes it, separated by `;`:
+/// `F3,F4,F5` or `F3,F4;F9,F10`. An empty text is no arm.
+pub fn parse_snap_arms(text: &str) -> Result<Vec<Vec<usize>>, String> {
+    text.split(';')
+        .map(str::trim)
+        .filter(|t| !t.is_empty())
+        .map(|t| parse_faces(t).map_err(|e| format!("snap arm: {e}")))
         .collect()
 }
 

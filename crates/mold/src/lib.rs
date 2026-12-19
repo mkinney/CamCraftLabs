@@ -81,6 +81,7 @@ pub mod silicone;
 mod silicone_findings;
 pub mod silicone_script;
 pub mod silicone_vents;
+pub mod snap;
 pub mod text;
 pub mod text_find;
 pub mod topo;
