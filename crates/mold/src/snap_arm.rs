@@ -193,7 +193,7 @@ pub fn measure(brep: &Brep, ids: &[usize]) -> Result<Arm, String> {
     }
     if hooks.is_empty() {
         return Err(format!(
-            "{picked}: no hook found; no picked face across the arm's length stands out past its thickness. The check takes the broadest picked flat faces as the faces the arm bends across, so the arm must be wider than it is thick, and its hook must be in the pick"
+            "{picked}: no hook found; no picked face across the arm's length stands out past its thickness. The check takes the broadest picked flat faces as the faces the arm bends across, so the arm must be wider than it is thick, and its hook must be in the pick, with a contact face square to the arm"
         ));
     }
     if hooks.iter().any(|h| h.2 != hooks[0].2) {
