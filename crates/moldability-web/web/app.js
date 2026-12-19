@@ -38,6 +38,7 @@ const values = () => ({
   pull: $("pull").value,
   parting: $("parting").value,
   texture: $("texture").value,
+  cosmetic: $("cosmetic").value,
   unit: $("unit").value,
 });
 

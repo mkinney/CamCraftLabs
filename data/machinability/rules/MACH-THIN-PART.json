@@ -1,0 +1,28 @@
+{
+  "severity": "costly",
+  "title": "Part too thin to grip in a vise",
+  "why": "A vise grips a few millimetres of the part's height, and the cutter must stay above the jaws. A part thinner than that grip depth cannot be held by its edges; it needs a vacuum table, double-sided tape, a fixture plate with screws, or tabs to the stock.",
+  "source": "Fitzpatrick, Machining and CNC Technology (3rd ed., McGraw-Hill, 2014), ch. 21: vacuum chuck and double-sided tape for very thin work; MIT LEAP Group, Machining FAQs: How much of my part should sit in the vise?, https://machining-faq.readthedocs.io/en/latest/parallelsvises/sittinginvise.html; LANG Technik, Workholding for milling (Makro-Grip), https://lang-technik.de/en/solutions/workholding-milling; Tormach, Workholding of the Month: Double-Sided Tape, https://tormach.com/articles/workholding-double-sided-tape; DATRON, Workholding Tip for Milling Small, Thin Metal Parts, https://www.datron.com/resources/blog/workholding-tip-for-milling-small-thin-metal-parts/",
+  "source_checked": true,
+  "pages": [
+    "662",
+    "section Parallels and Vises, read 2026-12-10",
+    "clamping depth of Makro-Grip, read 2026-12-10",
+    "thin tags on tape, read 2026-12-10",
+    "vacuum table for thin parts, read 2026-12-10"
+  ],
+  "suggestions": [
+    {
+      "fix": "Make the part from thicker stock and face it down to size last, held by the extra thickness.",
+      "trade_off": "More material and a facing operation."
+    },
+    {
+      "fix": "Hold it on a vacuum table or with double-sided tape, and take light cuts.",
+      "trade_off": "Low holding force; the part may move or lift."
+    },
+    {
+      "fix": "Leave tabs that join the part to the stock plate, and cut them after.",
+      "trade_off": "Tab marks to clean up."
+    }
+  ]
+}

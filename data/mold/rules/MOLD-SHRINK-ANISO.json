@@ -1,0 +1,34 @@
+{
+  "severity": "costly",
+  "title": "Unequal shrinkage along and across the flow",
+  "why": "The fibres of a filled resin line up with the flow, so it shrinks less along the flow than across it. One scale factor is then wrong in one direction and the part warps.",
+  "numbers": "Fibre-filled resin and a one-way flow longer than 50 mm (our own threshold). A gate within a quarter of the long side from one end counts as one way (our own choice); with no gate set, the suggested gate counts. Another gate place, several gates, a wall over a tenth of the long side, or an outline that covers less than three quarters of its convex hull (our own measures of flat or box-like) is a note.",
+  "processes": [
+    "injection"
+  ],
+  "source": "Beaumont, Runner and Gating Design Handbook (Hanser), section 3.5, fibre orientation and shrinkage; Malloy, Plastic Part Design for Injection Molding: An Introduction (2nd ed., Hanser, 2010), Figure 2.67",
+  "source_checked": true,
+  "pages": [
+    "PDF pp. 42-44",
+    "77"
+  ],
+  "open": [
+    "OPEN-RESIN-SHRINK"
+  ],
+  "suggestions": [
+    {
+      "fix": "Gate at one end for a straight flow along the long side, and add ribs across it to hold the part flat.",
+      "trade_off": "A straight flow still shrinks unequally; a trial shot shows the warp, and the ribs add material."
+    },
+    {
+      "fix": "Cut critical sizes steel-safe and correct them after a trial shot, or check the warp with a fill study first.",
+      "trade_off": "One more tool change, or the cost of the study."
+    }
+  ],
+  "limits": {
+    "flow_mm": 50,
+    "end_share": 0.25,
+    "wall_share": 0.1,
+    "outline_share": 0.75
+  }
+}

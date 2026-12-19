@@ -1,3 +1,8 @@
+---
+issue: 99
+summary: "770MX run record: each measurement has its instrument resolution; a peck gap measurement checks `cycles.peck_clearance` and differs beyond one resolution step; `serial_prefix` (MF or ML) in a real record makes the test require that manual's spindle minimum and feed column in the machine file"
+---
+
 ## CamCraftLabs#99 - run record: resolution, peck gap check, serial prefix
 
 Critical because the run record is a data format that later work reads (#174), and the

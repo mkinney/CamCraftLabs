@@ -1,0 +1,32 @@
+{
+  "severity": "costly",
+  "limits": {
+    "diameter_ratio": 0.2
+  },
+  "title": "Blind-hole floor",
+  "why": "A thin floor beneath a blind hole can leave a visible defect on the opposite face. A floor matching the surrounding wall and a rounded inside corner improve the design.",
+  "numbers": "Floor under 0.2 x hole diameter is costly; at or above that minimum but below the nominal wall is a note (our severity choices). Floors below the resin minimum wall are MOLD-WALL instead. Thickness is the smallest sampled distance along the pull to the first material exit.",
+  "processes": [
+    "injection"
+  ],
+  "source": "DSM, Design Guide: Performance and Value with Engineering Plastics, blind-hole floors, figure 38",
+  "source_checked": true,
+  "pages": [
+    "18"
+  ],
+  "suggestions": [
+    {
+      "fix": "Make the hole shallower to leave a floor near the nominal wall thickness.",
+      "trade_off": "Less hole depth may change its function."
+    },
+    {
+      "fix": "Use a through hole, if its function permits.",
+      "trade_off": "An opening appears on the opposite surface."
+    },
+    {
+      "fix": "Core the opposite face to leave a uniform wall, and round the inside floor corner.",
+      "trade_off": "The other surface changes and may require another core."
+    }
+  ],
+  "part_check": true
+}

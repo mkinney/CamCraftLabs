@@ -1,3 +1,8 @@
+---
+issue: 6
+summary: "ncfacts-extract part 2: `verify` writes ncfacts v0 (extract's output stays a local draft), a recorded run on the public GRBL v1.1 wiki with a local and an API backend, the run merged with the committed grbl data as a CI fixture, and the live CLI output loaded by the Rust loader in CI"
+---
+
 ## CamCraftLabs#6 - ncfacts-extract part 2: ncfacts v0 output and a recorded run on a public manual
 
 `tools/ncfacts-extract` now ends in `ncfacts` v0: the file `verify` writes is the schema of CamCraftLabs#2, it

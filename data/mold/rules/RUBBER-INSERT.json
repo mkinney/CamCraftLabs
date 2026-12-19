@@ -1,0 +1,20 @@
+{
+  "severity": "costly",
+  "title": "Rubber over an insert too thin",
+  "why": "Rubber over a metal or plastic insert needs enough thickness to flow and to hold. The part check does not find inserts yet: this is a rule of the table only.",
+  "numbers": "Rubber over an insert at least 0.020 in (0.51 mm) thick.",
+  "processes": [
+    "rubber"
+  ],
+  "source": "Minnesota Rubber and Plastics, Elastomers and Thermoplastics Engineering Design Guide (2011), rubber over inserts",
+  "source_checked": true,
+  "pages": [
+    "2-6"
+  ],
+  "suggestions": [
+    {
+      "fix": "Leave at least 0.51 mm of rubber over the insert.",
+      "trade_off": "A larger part or a smaller insert."
+    }
+  ]
+}

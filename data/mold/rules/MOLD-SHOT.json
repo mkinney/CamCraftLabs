@@ -1,0 +1,23 @@
+{
+  "severity": "will_fail",
+  "title": "Shot outside the machine's range",
+  "why": "Below the range the shot is poorly controlled; above it the mold does not fill. For gravity casting the crucible must hold casting, feed and risers (CAST-MELT).",
+  "numbers": "Part plus feed system at 20-80 % of the barrel capacity, about 50 % ideal.",
+  "processes": [
+    "injection",
+    "epoxy-tooling",
+    "gravity-permanent",
+    "zamak-gravity"
+  ],
+  "source": "Bryce, Plastic Injection Molding, vol. I Manufacturing Process Fundamentals (SME, 1996), barrel capacity per shot",
+  "source_checked": true,
+  "pages": [
+    "61"
+  ],
+  "suggestions": [
+    {
+      "fix": "Choose a machine whose shot is 1.25 to 5 times the shot weight, or change the number of cavities.",
+      "trade_off": "Another machine or a different mold."
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "severity": "will_fail",
+  "title": "Epoxy tool past its limits",
+  "why": "Above its service temperature the epoxy softens and the cavity deforms. No data sheet gives a pressure limit or a life in shots (OPEN-EPOXY-LIFE).",
+  "numbers": "Service temperature per product in materials.json (57-220 C) above the mold temperature; post-cure in steps, heat and cool at most 30 C (50 F) per hour (Sika); epoxy cavities one thousand parts or less (Mini-Jector); printed resin inserts 3-5 deg draft, 0.05 mm vents, metal frame (Formlabs).",
+  "processes": [
+    "epoxy-tooling"
+  ],
+  "source": "Sika, Biresin EC-415 technical data sheet (2022), service temperature and post cure; Sika, EC-433 technical data sheet (2022), service temperature and post cure; Miniature Plastic Molding, Mini-Jector Model 55 Instruction Manual, alternative mold materials; Formlabs, Low Volume Rapid Injection Molding with 3D Printed Molds, https://formlabs.com/white-papers/low-volume-rapid-injection-molding-with-3d-printed-molds/",
+  "source_checked": true,
+  "pages": [
+    "PDF pp. 1-3",
+    "PDF pp. 1-3",
+    "39",
+    "design guidelines, read 2026-12-10"
+  ],
+  "open": [
+    "OPEN-EPOXY-LIFE"
+  ],
+  "suggestions": [
+    {
+      "fix": "Choose an epoxy whose service temperature is above the mold temperature, frame it in metal, and use generous draft.",
+      "trade_off": "A short tool life that a trial must establish."
+    }
+  ]
+}

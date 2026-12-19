@@ -81,17 +81,16 @@ KNOWN_FILES = known_files()
 # The machinability and mold report pages (CamCraftLabs#256, #428) cite public web pages as sources of the rules, in
 # text (never as a link). Those hosts, and only those, may appear in a URL in the text of a page.
 MACH_DATA = SUPPORT_DATA.parent / "machinability"
-MACH_SOURCE_FILES = ("rules.json", "materials.json", "threads.json")
+MACH_SOURCE_FILES = ("rules/*.json", "materials.json", "threads.json")
 MOLD_DATA = SUPPORT_DATA.parent / "mold"
-MOLD_SOURCE_FILES = ("rules.json", "materials.json", "processes.json")
+MOLD_SOURCE_FILES = ("rules.json", "rules/*.json", "sources/*.json", "open_questions/*.json", "materials.json", "processes.json")
 
 
 def source_hosts(data: Path = MACH_DATA, files: tuple[str, ...] = MACH_SOURCE_FILES) -> set[str]:
-    """The hosts of the source URLs in the files of one data folder (public pages the rules cite)."""
+    """The hosts of the source URLs in the files (glob patterns) of one data folder (public pages the rules cite)."""
     hosts = set()
-    for f in files:
-        path = data / f
-        if path.is_file():
+    for pattern in files:
+        for path in data.glob(pattern):
             hosts |= {h.lower() for h in URL.findall(path.read_text(encoding="utf-8"))}
     return hosts
 

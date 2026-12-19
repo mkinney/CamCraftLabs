@@ -1,3 +1,8 @@
+---
+issue: 5
+summary: "Shift-left council 2026-12-06 published: answers as received apart from sanitization, operator's section 6 kept apart, raw data and scripts not published"
+---
+
 ## CamCraftLabs#5 - Shift-left council 2026-12-06 published
 
 **Decided.** The eleven answers, the brief, the synthesis report and three data files are published under `docs/council/2026-12-06/`. The answers are published as received, except for the sanitization below. The report has a section 6, "Added by the operator, not from the council". It is kept apart from the council's text, and its licences are the operator's reading and must be confirmed before use. The raw data and the scripts behind the data files are not published. There is no decision file per answer; this one file covers the PR.

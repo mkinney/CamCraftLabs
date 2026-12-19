@@ -1,3 +1,8 @@
+---
+issue: 443
+summary: "nc-lint wave 8: generated rule sets for Sinumerik 808D mill (12 rules), 808D turn (13), 828D mill (6) and ONE (19), Sodick wire EDM (6), UCCNC (9) and WinPC-NC (6); Sinumerik 840C and Weihong NcStudio plasma are skipped (no claim that a check of one program can use); a rule is a warning where the claim is inferred or the check reads less than the control does"
+---
+
 ## CamCraftLabs#443 - nc-lint rule sets, wave 8
 
 **Decided.** Seven controls get a generated rule set, 72 rules in all. Each rule names its verified `ncfacts` claims in `rules/generated/spec/<control>.toml`; the set is in `nc-lint`, the fold-in crate and the web page.

@@ -1,3 +1,8 @@
+---
+issue: 31
+summary: "review-card evidence cards (output diff, risk class A/B, checks, reviews) and a ratatui TUI whose sign, hold and ask are dry runs only"
+---
+
 ## CamCraftLabs#31 - review-card evidence cards and a dry-run TUI
 
 **Decided.**

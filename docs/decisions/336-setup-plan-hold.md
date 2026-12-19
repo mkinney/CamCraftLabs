@@ -1,3 +1,8 @@
+---
+issue: 336
+summary: "machinability reach with a minimum approach angle (plane floors square to Z from the top or bottom only; no edge-on reach on a face that turns away, `MIN_APPROACH` about 10 degrees, our own choice), the setup plan (faces and hold per setup) and MACH-HOLD (costly; will fail when no setup can be held; Fitzpatrick 3rd ed. pp. 659-662)"
+---
+
 ## CamCraftLabs#336 - machinability: reach with a minimum approach angle, the setup plan, MACH-HOLD
 
 **Proposed by the implementing PR; open for the owner.** The issue sets what is wanted; the points below are the choices it left open.

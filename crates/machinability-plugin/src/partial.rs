@@ -9,6 +9,7 @@
 
 use crate::fix;
 use crate::room::{Blocked, down};
+use crate::text::{tf, tn};
 use machinability::fix::{Outcome, Target};
 use serde_json::{Value, json};
 
@@ -47,7 +48,7 @@ pub fn most<E>(
     let refuse = |t: &Target, why: &str| Blocked {
         number: t.number,
         at: t.at,
-        why: format!("SolidCraft's fillet said: {why}"),
+        why: tf("corner.fillet_said", &[("reason", &why)]),
         wall: None,
     };
     let (mut kept, mut refused): (Vec<Target>, Vec<Blocked>) = (Vec::new(), Vec::new());
@@ -56,7 +57,7 @@ pub fn most<E>(
     let (mut left, mut last) = (tries.saturating_sub(1), String::new());
     while let Some(mut group) = groups.pop().filter(|g| !g.is_empty()) {
         if left == 0 {
-            let why = format!("{last} (with other corners; the fix stopped after {tries} tries)");
+            let why = tf("corner.stopped", &[("reason", &last), ("n", &tries)]);
             refused.extend(group.iter().map(|t| refuse(t, &why)));
             continue;
         }
@@ -93,7 +94,7 @@ pub fn most<E>(
             .cloned()
             .collect();
         if attempt(&others)?.is_none() {
-            let why = format!("{last} (together with the other corners)");
+            let why = tf("corner.together", &[("reason", &last)]);
             refused = kept.iter().map(|t| refuse(t, &why)).collect();
             kept = others;
         }
@@ -121,17 +122,19 @@ pub(crate) fn left_text(left: &[Blocked]) -> String {
     }
     let mut parts: Vec<String> = walls
         .iter()
-        .map(|(width, max, n)| match n {
-            1 => format!("1 at a {width} mm wide wall needs R{max} or less"),
-            _ => format!("{n} at {width} mm wide walls need R{max} or less"),
+        .map(|(width, max, n)| {
+            tn(
+                ("corner.narrow.one", "corner.narrow.other"),
+                *n,
+                &[("width", width), ("max", max)],
+            )
         })
         .collect();
     if !others.is_empty() {
-        parts.push(format!(
-            "SolidCraft refused {} (finding{} {})",
+        parts.push(tn(
+            ("corner.solidcraft.one", "corner.solidcraft.other"),
             others.len(),
-            if others.len() == 1 { "" } else { "s" },
-            fix::numbers(&others)
+            &[("list", &fix::numbers(&others))],
         ));
     }
     parts.join(", ")
@@ -140,21 +143,19 @@ pub(crate) fn left_text(left: &[Blocked]) -> String {
 /// The panel's status line after a fix that left the corners `left`: "Rounded 8 of 11 corners
 /// with R3.9; 3 at 6 mm wide walls need R3 or less, kept as they were. Score 31 → 45. ...".
 pub fn status(o: &Outcome, left: &[Blocked]) -> String {
-    let whole = fix::status(o);
-    let Some((_, score)) = whole.split_once(". Score ").filter(|_| !left.is_empty()) else {
-        return whole;
-    };
-    format!(
-        "Rounded {} of {} corners with R{}; {}, kept as {}. Score {score}",
-        o.corners,
-        o.corners + left.len(),
-        crate::panel::mm(o.radius),
-        left_text(left),
-        if left.len() == 1 {
-            "it was"
-        } else {
-            "they were"
-        },
+    if left.is_empty() {
+        return fix::status(o);
+    }
+    tn(
+        ("fix.rounded_some.one", "fix.rounded_some.other"),
+        left.len(),
+        &[
+            ("corners", &o.corners),
+            ("all", &(o.corners + left.len())),
+            ("radius", &crate::panel::mm(o.radius)),
+            ("left", &left_text(left)),
+            ("score", &fix::score(o)),
+        ],
     )
 }
 

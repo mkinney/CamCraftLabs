@@ -1,3 +1,8 @@
+---
+issue: 33
+summary: "machinability picture: own SVG from the mesh with severity colours and numbered dots, eight views, static local HTML page, MCP `render_findings`"
+---
+
 ## CamCraftLabs#33 - machinability: the picture with findings marked, a local page, MCP `render_findings`
 
 **Decided.**

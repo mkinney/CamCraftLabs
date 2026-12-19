@@ -14,14 +14,6 @@
 use serde::Deserialize;
 use serde_json::{Value, json};
 
-/// The panel's status line for a fresh rating.
-pub const RATED: &str = "Rated the design as it is now.";
-/// The panel's status line when the shape changed after the rating.
-pub const STALE: &str = "The design has changed since this rating: press Rate again.";
-/// The refusal of a row fix when the shape changed after the rating.
-pub const STALE_ROW: &str =
-    "the design has changed since it was rated; press Rate again and click the corner";
-
 /// The fields of an `inspect.measure` reply (no `names_only`) that make the shape; serde skips
 /// the others without building them.
 #[derive(Deserialize)]
@@ -97,11 +89,6 @@ pub fn is_current(rated: &Value, now: Option<&str>) -> bool {
     matches!((stored_fingerprint(rated), now), (Some(a), Some(b)) if a == b)
 }
 
-/// The panel's status line on a design that has no rating of its own (CamCraftLabs#309: another
-/// open design, or one never rated). The listener may not rate it itself: SolidCraft runs it
-/// read-only, within 100 ms (`docs/plugins.md`, "Design revisions and notifications").
-pub const NOT_RATED_YET: &str =
-    "This design is not rated yet: press Rate again at the top of this panel.";
 /// The ratings the plugin keeps, one per open design, the latest last.
 pub const KEEP_DESIGNS: usize = 8;
 
@@ -184,15 +171,11 @@ pub fn dropped(before: Option<&Value>, after: &Value) -> Vec<String> {
         .collect()
 }
 
-/// The panel's status line when another open design is active than the one the panel shows.
-pub const OTHER_DESIGN: &str =
-    "The panel shows the rating of another open design: press Rate again to rate this one.";
-
 /// The reply of a row fix refused because the shape changed after the rating: nothing is
 /// applied, and the status goes to the panel (CamCraftLabs#310: never a silent no-op), so the
 /// call succeeds instead of failing (SolidCraft drops the panel updates of a failed call).
 pub fn stale_refusal() -> Value {
-    json!({"applied": false, "corners": 0, "stale": true, "status": STALE_ROW})
+    json!({"applied": false, "corners": 0, "stale": true, "status": crate::text::t("error.stale_row")})
 }
 
 /// The row a panel fix button acts on: the row of the button's own event (SolidCraft puts the

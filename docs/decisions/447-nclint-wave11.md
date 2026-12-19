@@ -1,3 +1,8 @@
+---
+issue: 447
+summary: "nc-lint wave 11: generated rule sets for five controls from verified ncfacts (FANUC 16i/18i-TB 13 rules, FANUC 20-TA 6, FluidNC 3, Heidenhain MillPlus 12, Heidenhain TNC 415 DIN/ISO 6; 40 rules); TNC 128, TNC 131/135 and Huazhong HNC-21M are skipped (Klartext only; positioning-control dialogue; machine parameters and one coordinate limit); FANUC 16i/18i-MB and 21i-MB already have their sets from CamCraftLabs#363; a rule is an error only where the claim says the word is required or names the control's reaction"
+---
+
 ## CamCraftLabs#447 - nc-lint rule sets, wave 11
 
 **Decided.** Five controls get a generated rule set, 40 rules in all. Each rule names its verified `ncfacts` claims in `rules/generated/spec/<control>.toml`; the set is in `nc-lint` (`--control <name>`) and the fold-in crate.

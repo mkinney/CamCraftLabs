@@ -1,0 +1,26 @@
+{
+  "severity": "costly",
+  "title": "Fan gate too thick to trim or too narrow to spread the flow",
+  "why": "A fan gate is an edge gate that widens toward the part, so a wide flat part fills with an even flow front and stays flat; a thick land cannot be trimmed with a knife.",
+  "numbers": "Sized as the edge gate (Menges), its depth at the land at most about 0.050 in (1.3 mm) so that it trims with a knife (Campo). Width at the part: the part's width where the gate meets it; the flare's half angle of 30 deg and the cut in steps inside the fan's outline are our own choices (no source gives them).",
+  "processes": [
+    "injection",
+    "epoxy-tooling"
+  ],
+  "source": "Menges, Michaeli and Mohren, How to Make Injection Molds (3rd ed., Hanser, 2001), gate types, the fan as a widened edge gate; Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006), gate design, fan gate land",
+  "source_checked": true,
+  "pages": [
+    "205-214",
+    "655-662"
+  ],
+  "limits": {
+    "land_depth_max_mm": 1.27,
+    "flare_half_angle_deg": 30.0
+  },
+  "suggestions": [
+    {
+      "fix": "Keep the fan's land at about 1.3 mm or less and spread it over the part's flat side.",
+      "trade_off": "A wide gate mark to trim by hand."
+    }
+  ]
+}

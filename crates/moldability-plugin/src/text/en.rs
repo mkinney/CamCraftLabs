@@ -61,6 +61,7 @@ pub const ENTRIES: Entries = &[
     ("entry.show.title", "Show a finding"),
     // Why a call was refused. The panel makes the first letter a capital and ends with a stop.
     ("error.click_first", "click a finding in the panel first"),
+    ("error.cosmetic_faces", "cosmetic_faces: give face ids as F3,F7"),
     ("error.design_changed", "the design has changed since it was checked; check it again"),
     ("error.field", "{field}: {reason}"),
     ("error.finding.number", "finding: give a finding number (1, 2, ...)"),
@@ -110,6 +111,7 @@ pub const ENTRIES: Entries = &[
     ("failure.trap.todo", "Press Check again. If it stops again, report it with the plugin's lines of the SolidCraft log."),
     ("failure.unsupported.todo", "Change the design or the settings, then press Check again."),
     // The fields of the check dialog.
+    ("field.cosmetic_faces", "Cosmetic (show) faces, as F0,F7 (empty = none)"),
     ("field.finding", "Finding number (0 = every finding of this kind)"),
     ("field.flow_leaders", "Flow-leader faces, as F3,F7: thicker channels from the gate, left out of the wall variation (empty = none)"),
     ("field.gate", "Gate type of an injection mold (Make mold)"),
@@ -187,6 +189,7 @@ pub const ENTRIES: Entries = &[
     // The name of a design with several bodies in the shop report.
     ("report.design", "design"),
     // The headings of the check dialog.
+    ("section.finish", "Surface finish"),
     ("section.hinge", "Living hinge"),
     ("section.mold", "Mold"),
     ("section.parting", "Parting plane"),

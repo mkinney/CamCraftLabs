@@ -1,3 +1,8 @@
+---
+issue: 1
+summary: "nc-lint pilot: dialect rules as TOML data, rs274 read-back as a non-blocking lane"
+---
+
 ## CamCraftLabs#1 - nc-lint pilot
 
 Feasibility pilot for NeoTech/Camcraft#5884. Full results: [`docs/pilot-report.md`](../pilot-report.md).

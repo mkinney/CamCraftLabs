@@ -1,3 +1,8 @@
+---
+issue: 22
+summary: "cl-check indexed completion: real OpenCAMLib lane for the tilt-head 3+2 catalog case, pinned clean-finding triage baseline, posted-axis/CL-axis finding in CLI and shared form, part-frame mapping for tilted findings, pure oracle-argument test, and wrong-angle plus rotated-gouge seeds; part-turning table-type 4th axis remains separate"
+---
+
 ## CamCraftLabs#22 - cl-check indexed OpenCAMLib lane and report wiring
 
 **Decided.** The tilt-head 3+2 catalog case runs through the existing OpenCAMLib drop-cutter check in a CI lane pinned to CamCraft commit `bd6c63e61c8f56f9f9a2bfff4d67046f072c57c1`. The lane checks the posted NC path and CamCraft's CL path, then generates and checks two indexed seeds: a wrong index angle and a gouge in the rotated tool frame. A posted axis that differs from the CL axis becomes `Kind::AxisMismatch`, rule `CLCHECK-AXIS-MISMATCH`, with its angle in degrees and its point and line on the block that turned the head. Tilted-frame path findings are mapped back to the part frame before they are merged.

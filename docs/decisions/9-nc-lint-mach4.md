@@ -1,3 +1,8 @@
+---
+issue: 9
+summary: "nc-lint Mach4 mill rule set: 10 rules, one new check kind `only_g_code`, lint only (no rs274 read-back)"
+---
+
 ## CamCraftLabs#9 - nc-lint: Mach4 mill rule set
 
 Third slice of CamCraftLabs#9, after PathPilot and LinuxCNC (the file [9-nc-lint-pathpilot-linuxcnc.md](9-nc-lint-pathpilot-linuxcnc.md)). Results: the section "Mach4" in [`docs/pilot-report.md`](../pilot-report.md).

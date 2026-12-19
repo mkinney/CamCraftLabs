@@ -1,3 +1,8 @@
+---
+issue: 662
+summary: "Proposed public-part and golden approval boundaries for 2D regressions; implementation and owner authentication remain open"
+---
+
 ## CamCraftLabs#662 - Approval boundary for 2D regression fixtures
 
 **Decided.** Propose owner approval of each part's publication and of every

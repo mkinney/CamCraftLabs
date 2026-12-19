@@ -1,3 +1,8 @@
+---
+issue: 558
+summary: "each plugin's Workshop file lists the cover, then a fixed gallery (`GALLERY` in `workshop.py`) of the template's 1200 x 900 PNGs; machinability's are logo-free crops beside its unchanged README pictures; moldability gets its cover and all seven README pictures (#431); machinability 0.2.3, moldability 0.1.1"
+---
+
 ## CamCraftLabs#558 - Workshop pictures for both plugins: a cover and a gallery
 
 **Decided.** Each plugin's `solidcraft-workshop.json` lists its cover (`docs/cover.png`) and then a gallery, as `image` entries in a fixed order: `GALLERY` in `release/solidcraft-machinability/workshop.py`, each entry listed only when the reviewed template ships the file. Every listed picture must be a 1200 x 900 PNG, or `only_allowed` refuses the release. Machinability's gallery is three new files, `docs/images/workshop-05-…`, `workshop-07-…` and `workshop-08-…`: its README pictures cropped below SolidCraft's top bar and ribbon and scaled to 1200 x 900. Its README pictures stay as they are. Moldability's cover and its seven README pictures (CamCraftLabs#431, all of them) are new. They were taken in SolidCraft 0.65.0 with the plugin installed from its v0.1.0 release. The five model pictures are 1200 x 900, and four of them make the gallery. The sample part of 05, 06 and 07 is built from boxes and cylinders listed in `docs/moldability-plugin.md`, and 08 and 09 are `tools/mold-parts/wall.json` and `clean.json`. No picture shows the SolidCraft logo, the title bar, an account name, a path or a private design. The versions go to machinability 0.2.3 and moldability 0.1.1, so the next `publish.py` run can take the pictures to the plugin repositories.

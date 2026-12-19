@@ -1,0 +1,6 @@
+{
+  "section10": 0,
+  "needs": "source",
+  "source_checked": false,
+  "question": "The pages cited for the engineering resins of CamCraftLabs#609 (DuPont Delrin and Zytel/Minlon molding guides, Bayer Part and Mold Design, DARCOM-P 706-314) give no wall range for acetal, nylon 66, nylon 6 (unfilled or glass-filled), polycarbonate or TPU. Their rows name this question instead of a range, and the part check says that the wall is not checked. CamCraftLabs#588 found ranges for the unfilled resins in other sources (Bryce vol. II p. 257, Ticona TDM-1 p. 58, Fictiv p. 8) that differ at the upper end; which range to use is proposed for review in docs/decisions/588-moldability-sources.md."
+}

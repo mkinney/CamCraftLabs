@@ -1,0 +1,20 @@
+{
+  "severity": "costly",
+  "title": "Sharp V thread",
+  "why": "Powder does not fill the sharp root and crest of a V thread.",
+  "numbers": "Round or modified buttress threads; no sharp V. Not checked: the part check does not find threads.",
+  "processes": [
+    "rotational"
+  ],
+  "source": "AMCP 706-312, Engineering Design Handbook: Rotational Molding of Plastic Powders (US Army Materiel Command, 1975), threads",
+  "source_checked": true,
+  "pages": [
+    "6-1"
+  ],
+  "suggestions": [
+    {
+      "fix": "Use a round or modified buttress thread form.",
+      "trade_off": "A mating part needs the same thread form."
+    }
+  ]
+}

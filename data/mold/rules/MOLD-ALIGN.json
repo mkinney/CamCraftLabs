@@ -1,0 +1,29 @@
+{
+  "severity": "note",
+  "title": "Halves not aligned",
+  "why": "The halves must register each time the mold closes.",
+  "numbers": "Leader pins and bushings, usually four sets, one offset (Menges); placed as close to the mold edge as possible, one offset so the halves go together one way only (Bryce); small hand molds use two dowels (Tormach 0.250 in pins; Mini-Jector two diagonal dowels, see machines.json).",
+  "processes": [
+    "injection",
+    "epoxy-tooling",
+    "gravity-permanent",
+    "zamak-gravity",
+    "resin-silicone",
+    "resin-epoxy"
+  ],
+  "source": "Menges, Michaeli and Mohren, How to Make Injection Molds (3rd ed., Hanser, 2001), alignment of the mold halves; Bryce, Plastic Injection Molding, vol. III Mold Design and Construction Fundamentals (SME, 1998), leader pins and bushings",
+  "source_checked": true,
+  "pages": [
+    "476",
+    "138"
+  ],
+  "limits": {
+    "dowel_in": 0.25
+  },
+  "suggestions": [
+    {
+      "fix": "Add dowels or leader pins, one offset so the mold closes one way only.",
+      "trade_off": "A little more machining."
+    }
+  ]
+}

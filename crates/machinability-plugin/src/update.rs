@@ -6,7 +6,8 @@
 //! it starts no listener. After an update from 0.2.0, whose listener failed, the old version's
 //! banner therefore stayed, also after **Rate**, until the next design change or a restart. A
 //! plugin cannot clear it: no host call reaches it, and a design edit made only to start the
-//! listener would add an undo step. So the panel's status says what to do ([`NOTE`]).
+//! listener would add an undo step. So the panel's status says what to do (the text
+//! `status.updated`).
 //!
 //! When to say it: the plugin keeps its version and, after an update, the design token of its
 //! first run. While the token is still that one, no design change has started the listener and
@@ -19,12 +20,11 @@ use serde_json::{Value, json};
 
 /// The user storage key of the record.
 pub const KEY: &str = "update";
-/// The reply field of `rate` that repeats [`NOTE`] when the panel shows it.
+/// The reply field of `rate` that repeats the note when the panel shows it: the status line
+/// `status.updated`, in place of `status.rated` while the old version's banner may remain.
 pub const REPLY_KEY: &str = "update_note";
-/// The panel's status line in place of `rated::RATED` while the old version's banner may remain.
-pub const NOTE: &str = "Plugin updated: restart SolidCraft to finish the update if \"could not refresh\" still shows above.";
 
-/// The record to store and whether the panel shows [`NOTE`], at the start of a run of version
+/// The record to store and whether the panel shows the note, at the start of a run of version
 /// `version` on the design `token` names. `stored` is the record of the run before; `used` says
 /// whether the plugin has any other stored data, so that a first install is not an update
 /// (0.2.2 and older kept no version).

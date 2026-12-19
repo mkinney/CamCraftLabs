@@ -3,21 +3,53 @@
 //! **Edit intent** button (and the ribbon's **Intent**) opens the `set-intent` dialog with.
 //! Provenance: our own code.
 
-use super::{Intent, MACHINES, REMOVE_ALL, line, stored};
+use super::{Intent, MACHINES, REMOVE_ALL, stored};
+use crate::text::{t, tf};
 use serde_json::{Value, json};
 
 /// The entry of **Edit intent** and **Intent**: opens [`SET_ENTRY`]'s dialog filled in.
 pub const EDIT_ENTRY: &str = "intent-edit";
 /// The entry whose dialog **Edit intent** opens: the one that changes the design's intent.
 pub const SET_ENTRY: &str = "set-intent";
-/// The panel's sentence when the design keeps no intent.
-pub const NONE: &str = "No intent in the design: rated with the plugin settings (Edit intent).";
-/// The panel's status after `set-intent` changed the intent: the rating shown used the old one.
-pub const CHANGED: &str = "The design's machining intent changed: Rate again to rate with it.";
+
+/// The panel's sentence of an intent: "Rated with the design's intent: ...".
+pub fn line(i: &Intent) -> String {
+    let mut parts = Vec::new();
+    if let Some(m) = &i.material {
+        parts.push(m.clone());
+    }
+    if let Some(m) = &i.machine {
+        let title = MACHINES
+            .iter()
+            .find(|(id, _)| id == m)
+            .map_or(m.as_str(), |(_, title)| t(title));
+        parts.push(title.to_string());
+    }
+    if let Some(f) = i.finish_ra {
+        parts.push(tf("intent.finish", &[("ra", &f)]));
+    }
+    if let Some(d) = i.tool_min_diameter {
+        parts.push(tf("intent.tool", &[("diameter", &d)]));
+    }
+    if let Some([x, y, z]) = i.stock {
+        parts.push(tf("intent.stock", &[("x", &x), ("y", &y), ("z", &z)]));
+    }
+    if let Some(h) = i.hardened {
+        parts.push(
+            t(if h {
+                "intent.hardened"
+            } else {
+                "intent.not_hardened"
+            })
+            .to_string(),
+        );
+    }
+    tf("intent.rated", &[("intent", &parts.join(", "))])
+}
 
 /// The panel's sentence of a rating: the design's intent, or that it keeps none.
 pub fn sentence(design: Option<&Intent>) -> String {
-    design.map_or_else(|| NONE.to_string(), line)
+    design.map_or_else(|| t("intent.none").to_string(), line)
 }
 
 /// The `set-intent` dialog values of intent `i`: a field it leaves out is empty or 0 (keep).
