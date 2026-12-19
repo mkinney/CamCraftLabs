@@ -1,3 +1,8 @@
+---
+issue: 742
+summary: "Make Parametric 0.1 (SolidCraft plugin): sketch dimensions are in (each is a model parameter that `parameters.list` lists and `parameters.change` sets, no permission group); the scan reads `parameters.list`, `document.inspect`, `sketch.inspect` per sketch and `timeline.inspect` per extrude; equal values of one kind make one group, ticked when used more than once or a main size; names from feature type and field, `m6_clearance` / `m5_tap` from the machinability crate's cited drill tables; text in a language catalog from the start; no new outside dependency"
+---
+
 ## CamCraftLabs#742 - Make Parametric 0.1: what it reads, how it groups and names
 
 The plugin is CamCraftLabs#742; the API check that it rests on is

@@ -1,3 +1,8 @@
+---
+issue: 635
+summary: "MACH-THREAD-ENGAGE (costly): a named or confirmed thread (not a pipe thread) shorter than a steel screw needs, 1 x D hard, 1.5 x D steel or iron, 1.5 x D + 1.6 mm light alloy (Walsh p. 9.1); a `thread_engage` class per metal in materials.json, copper alloys `light` (our own choice), plastics, wood and composites unchecked; pages from the CamCraftLabs#647 library pass; no second deep-thread note (MACH-THREAD has one)"
+---
+
 ## CamCraftLabs#635 - machinability: a tapped thread too short to hold (MACH-THREAD-ENGAGE)
 
 **Decided.**

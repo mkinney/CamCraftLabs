@@ -1,3 +1,8 @@
+---
+issue: 174
+summary: "settling the 770MX runs: a real record's `difference` must cite a printed page; the peck gap is compared through `RunRecord::measurement_differences` (`checks = \"cycles.peck_clearance\"`, from [99-run-record-prefix-and-gap.md](99-run-record-prefix-and-gap.md)), and a record of program 08 or 09 with no such measurement is open (pockets not compared); `nc-sim settle` lists each record as agrees, explained or open plus the programs with no real record, and exits 0 only when all are settled"
+---
+
 ## CamCraftLabs#174 - settling the 770MX runs against nc-sim
 
 Critical: it decides when a run that differs from the simulator counts as settled (a check

@@ -1,5 +1,5 @@
-//! The rule table (data/machinability/rules.json) and the builder of findings in the
-//! shared form (CamCraftLabs#34). Provenance: our own rule texts; sources are named in the data.
+//! The rule table (data/machinability/rules.json, and one file per rule in rules/,
+//! CamCraftLabs#695) and the builder of findings in the shared form (CamCraftLabs#34). Provenance: our own rule texts; sources are named in the data.
 
 use crate::geom::V;
 use findings::{Confidence, Finding, Location, Severity, Source, Suggestion, Why};
@@ -103,6 +103,13 @@ pub struct Rule {
     #[serde(default)]
     pub pages: Vec<String>,
     pub suggestions: Vec<RuleSuggestion>,
+    /// The file in crates/machinability/tests that seeds the rule with a setting; none when a
+    /// part of expected.json fires it.
+    #[serde(default)]
+    pub seeded_by: Option<String>,
+    /// Why the pages of a rule that is not `source_checked` are still to be read.
+    #[serde(default)]
+    pub pages_open: Option<String>,
 }
 
 /// A source of this form is our own rule and cites no book.
@@ -163,11 +170,32 @@ impl Rule {
 #[derive(Debug, Deserialize)]
 pub struct Rules {
     pub weights: Weights,
+    /// Empty in rules.json: each rule is its own file.
+    #[serde(default)]
     pub rules: BTreeMap<String, Rule>,
 }
 
 pub fn rules() -> Result<Rules, String> {
-    parse_rules(RULES_JSON)
+    let mut r = parse_rules(RULES_JSON)?;
+    fill("machinability rules", &mut r.rules, crate::collected::RULES)?;
+    Ok(r)
+}
+
+/// Reads the entries of a table that has one file per entry, (id, JSON) each. An entry left in
+/// the table's own file is an error: it would hide or double the entry's file.
+pub fn fill<T: serde::de::DeserializeOwned>(
+    what: &str,
+    table: &mut BTreeMap<String, T>,
+    files: &[(&str, &str)],
+) -> Result<(), String> {
+    if let Some(id) = table.keys().next() {
+        return Err(format!("{what}: {id} belongs in its own file"));
+    }
+    for (id, json) in files {
+        let entry = serde_json::from_str(json).map_err(|e| format!("{what}: {id}.json: {e}"))?;
+        table.insert((*id).to_string(), entry);
+    }
+    Ok(())
 }
 
 pub fn parse_rules(json: &str) -> Result<Rules, String> {

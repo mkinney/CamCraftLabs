@@ -1,3 +1,8 @@
+---
+issue: 182
+summary: "inline toolpath images: card `pictures.status` `image` lists the text pairs then PNG pairs (`plots/<path>.before.png`, `.after.png`), schema stays 1; `review-card build` writes 384 x 256 greyscale PNGs from the block plot's raster with our own stored-deflate encoder (no new dependency); `review-tui` picks the kitty graphics protocol (kitty, WezTerm) or iTerm2 inline images from the environment (`REVIEW_TUI_IMAGES` overrides, none in tmux) and otherwise, or for a `text` card, shows the block plot; escape bytes pinned for a synthetic PNG, not yet checked in a real terminal"
+---
+
 ## CamCraftLabs#182 - inline toolpath images in the `v` view (kitty, WezTerm, iTerm2)
 
 **Decided.**

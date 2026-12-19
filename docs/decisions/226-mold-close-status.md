@@ -1,3 +1,8 @@
+---
+issue: 226
+summary: "mold design (proposed, owner to confirm): the research issue closes; each ask of the issue and its three comments mapped to the research file, the eight proposed sub-issues linked to CamCraftLabs#231 to CamCraftLabs#238, and each open point of section 10 given the sub-issue that carries it; the default machine stays the owner's choice and no sub-issue tracks it yet"
+---
+
 ## CamCraftLabs#226 - close the research issue; the tool is built under its eight sub-issues
 
 **Proposed (owner to confirm).** No owner comment records this choice yet. CamCraftLabs#226 closes through this PR (`Fixes #226`). Its own work, the research step, is on `main` in [226-mold-research.md](226-mold-research.md) (PR CamCraftLabs#230). The tool that the research describes is built under the eight sub-issues filed on the repository, each with `Parent: CamCraftLabs#226` and its own "Done means". This file links each proposed sub-issue of section 8 of the research file to its filed number, and gives each open point of section 10 the sub-issue that carries it, so nothing of CamCraftLabs#226 is left without an open issue, except open point 5 (the default machine), which is the owner's choice and has no issue yet.

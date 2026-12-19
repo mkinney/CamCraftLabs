@@ -1,3 +1,8 @@
+---
+issue: 167
+summary: "the gateway hand-off: `discord-bot answer` runs one command per process (the interaction as JSON on stdin, the reply as JSON on stdout) through the same dispatch as the HTTP path, with the same size limits and the same STEP time limit (#379, #378); local files only, no signature, no rate limit, no queue, no listener; CamCraft Bot registers the nine commands without the autocomplete flag"
+---
+
 # CamCraftLabs#167 - the gateway hand-off: `discord-bot answer`, one command per process
 
 **Decided.**

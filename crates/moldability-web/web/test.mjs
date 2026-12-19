@@ -139,6 +139,7 @@ test("the form fields become the options of the checker", async () => {
   assert.deepEqual(settings.options(form), { process: "injection", material: "pp", pull: "+z", stl_unit: "mm" });
   const o = settings.options({ ...form, parting: "0", texture: "0.05" });
   assert.deepEqual([o.parting, o.texture_depth], [0, 0.05]);
+  assert.equal(settings.options({ ...form, cosmetic: " F0,F7 " }).cosmetic_faces, "F0,F7");
   assert.throws(() => settings.options({ ...form, texture: "deep" }), /Texture depth: give a number in mm/);
   // Every value of the pull and unit lists is taken.
   const values = (id) => [...html.match(new RegExp(`<select id="${id}"[^>]*>([\\s\\S]*?)</select>`))[1].matchAll(/value="([^"]+)"/g)].map((m) => m[1]);

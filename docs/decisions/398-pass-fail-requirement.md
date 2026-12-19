@@ -1,3 +1,8 @@
+---
+issue: 398
+summary: "machinability plugin pass/fail requirement: one line (`score<op>N`, `setups<op>N`, `no \"cannot be made\"`, `no costly/note/unsafe`, `no MACH-<rule>`, `no findings`; spaces, commas or `and` between terms, at most 200 characters) kept in the design with SolidCraft's design storage (`storage@0.1`, data format 1, `{\"requirement\": ...}`, written with `storage.set` only when it changes; empty dialog field keeps it, `none` removes it); verdict Failed when a term fails, else Needs review when a named rule did not run with these settings or the stored line does not read, else Passed; the score term uses the shown whole score; `rate`'s reply has `requirement` (`null` or text, verdict, label, summary, checks) and the panel's score row starts with the label"
+---
+
 ## CamCraftLabs#398 - machinability plugin: a pass/fail requirement in the design
 
 **Decided.**

@@ -1,0 +1,6 @@
+{
+  "section10": 0,
+  "needs": "source",
+  "source_checked": false,
+  "question": "The two pages of MOLD-RIB-TIP (LANXESS guide p. 23, Malloy p. 226) are as CamCraftLabs#643 gives them; they were not opened when the rule was written. Read both, then set source_checked and take the rule out of PAGES_NOT_READ (crates/mold/src/rules.rs)."
+}

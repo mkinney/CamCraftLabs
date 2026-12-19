@@ -1,3 +1,8 @@
+---
+issue: 167
+summary: "Discord test-server run: the host side (release build, STEP reader image, preflight, `discord-bot rehearse` record posted on the issue) is done; the Discord side (application, endpoint URL, command registration, invite, the real run and its record) stays with the owner; the guide's status becomes \"rehearsed on the host, not run on Discord\"; the issue stays open and is closed by hand after the owner's record"
+---
+
 # CamCraftLabs#167 - the test-server run: the host side is done, the Discord side waits for the owner
 
 **Decided.**

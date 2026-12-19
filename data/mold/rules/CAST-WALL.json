@@ -1,0 +1,25 @@
+{
+  "severity": "costly",
+  "title": "Cast wall too thin",
+  "why": "A thin section freezes before it fills.",
+  "numbers": "Aluminium permanent mold at least 0.180 in (4.6 mm, Batesville) or 0.093 in (2.4 mm, ASM Table 1 for economical production); sand 0.125 in (3.2 mm); plaster 0.080 in (2.0 mm); plaster molds can cast 0.64-1.02 mm in selected areas. No table of wall against flow length was found.",
+  "processes": [
+    "gravity-permanent",
+    "gravity-sand",
+    "gravity-plaster",
+    "zamak-gravity"
+  ],
+  "source": "Batesville Products, Design Guide for Aluminum Permanent Mold Casting (2024), wall thickness; ASM International, Casting Design and Performance (2008), Table 1 minimum sections; ASM Handbook vol. 15, Casting (ASM International, 1988), plaster mold casting",
+  "source_checked": true,
+  "pages": [
+    "2",
+    "121",
+    "PDF p. 523"
+  ],
+  "suggestions": [
+    {
+      "fix": "Thicken the wall to the process minimum, or change process.",
+      "trade_off": "More metal and weight."
+    }
+  ]
+}

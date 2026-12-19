@@ -1,3 +1,8 @@
+---
+issue: 91
+summary: "ncfacts v1: citation fields (url, printed_page, source_sha256), trust-level enum replaces verified, nc-lint citation form, CI source denylist, contributing guide"
+---
+
 ## CamCraftLabs#91 - ncfacts v1: citation fields, trust levels, intake denylist, contributing guide
 
 The work the 2026-12-07 audit left of CamCraftLabs#2 (tracked in #91): the owner's citation fields, the trust levels of the issue scope, the nc-lint citation form, the CI intake check and the contribution guide. The v0 decisions are in [2-ncfacts-schema.md](2-ncfacts-schema.md).

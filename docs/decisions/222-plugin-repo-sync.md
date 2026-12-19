@@ -1,3 +1,8 @@
+---
+issue: 222
+summary: "the plugin repository's README screenshots and issue forms ship in the reviewed template (`repo/docs/images/`, `repo/.github/ISSUE_TEMPLATE/`) and the allowed set follows it: `CORE` plus a plugin's own `EXTRA`, a repository asked only for `CORE`; the template README is the merge of both sides' READMEs; the update dry run `v0.1.0 -> v0.2.0` recorded as passed, headless, finishing issue item 4"
+---
+
 ## CamCraftLabs#222 - the plugin repository's README files ship in the reviewed template
 
 **Decided.** The machinability plugin repository's README screenshots (`docs/images/`, six PNGs) and its issue forms (`.github/ISSUE_TEMPLATE/`) become reviewed files of `release/solidcraft-machinability/repo/`, and `repo_files.py`'s allowed set follows them: `CORE`, the six files every plugin repository holds; `EXTRA`, what a plugin's own template ships (the machinability screenshots and forms); `ALLOWED = CORE | EXTRA` is what a repository may hold, and a repository is asked only for `CORE`. The template README is the merge of the plugin repository's README (screenshots, the issue link, the manifest's 0.60.2 minimum, the Workshop note) with this repository's newer maintainer text (the tag-on-main rules of CamCraftLabs#376) and the new Labs link (CamCraftLabs#338); its stale "Screenshots" section and its version step are corrected (the manifest `plugin.json` is generated from `crates/machinability-plugin/Cargo.toml`). The issue form's browser link moves to the new address, as CamCraftLabs#338 moves every link. The update dry run `v0.1.0 -> v0.2.0` is recorded as passed, headless, on 2026-12-11, which finishes issue item 4.

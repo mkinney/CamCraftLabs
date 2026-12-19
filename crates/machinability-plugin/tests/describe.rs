@@ -5,6 +5,7 @@
 //! plugin.json's `runtime.ui` is written from the same constants.
 
 use machinability_plugin::report::{LAYOUT, PANEL_TITLE, Widget, panel_declarations};
+use machinability_plugin::text::t;
 use serde_json::{Value, json};
 
 const DESCRIBE: &str = include_str!("../src/component/panel.rs");
@@ -41,7 +42,7 @@ fn every_child_is_a_node_of_the_layout() {
 fn the_manifest_panel_is_the_layout() {
     let d = panel_declarations();
     let panel = &d["panels"][0];
-    assert_eq!(panel["title"], PANEL_TITLE);
+    assert_eq!(panel["title"], t(PANEL_TITLE));
     let nodes = panel["layout"]["nodes"].as_array().expect("nodes");
     assert_eq!(nodes.len(), LAYOUT.len());
     // The score table, and the one table a click on a row calls `show` from.

@@ -1,3 +1,8 @@
+---
+issue: 22
+summary: "cl-check 3+2 and indexed 4th axis, first slice: each tool axis checked as 3-axis work in its tool frame, rotary axes and chain order from the project machine, posted axis compared with the CL axis; lathe, oracle run and report wiring left"
+---
+
 ## CamCraftLabs#22 - cl-check: 3+2 and indexed 4th axis (first slice; the lathe is not done)
 
 ### Each tool axis is checked as 3-axis work in its own frame

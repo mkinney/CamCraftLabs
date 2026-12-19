@@ -1,0 +1,27 @@
+{
+  "severity": "costly",
+  "title": "Thick section without a feeder",
+  "why": "A section that freezes last with no feeder shrinks inside.",
+  "numbers": "Feeder modulus at least 1.2 x the casting modulus (2 x on a T-junction, 1.33 x on an L-junction); feeding distance in aluminium about 2 x the section.",
+  "processes": [
+    "gravity-permanent",
+    "gravity-sand",
+    "zamak-gravity"
+  ],
+  "source": "Campbell, Complete Casting Handbook (Butterworth-Heinemann, 2011), feeding rules, modulus; Campbell, Castings Practice: The 10 Rules of Castings (Elsevier Butterworth-Heinemann, 2004), feeder on junctions; Chastain, Metal Casting: A Sand Casting Manual for the Small Foundry (2004), feeding distance",
+  "source_checked": true,
+  "pages": [
+    "663-664",
+    "132-133",
+    "105"
+  ],
+  "limits": {
+    "modulus_ratio": 1.2
+  },
+  "suggestions": [
+    {
+      "fix": "Add a feeder of 1.2 x the modulus to each thick section the gate does not feed.",
+      "trade_off": "Lower yield and a feeder to cut off."
+    }
+  ]
+}

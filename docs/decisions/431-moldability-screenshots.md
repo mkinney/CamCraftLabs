@@ -1,3 +1,8 @@
+---
+issue: 431
+summary: "the moldability plugin repository may hold seven named README screenshots; `repo_files.py` lists each plugin's extra files by id (`EXTRAS`); tests hold the pictures to all or none and each README to its shipped pictures with alt text; the pictures wait for a desk session"
+---
+
 ## CamCraftLabs#431 - what the moldability repository may hold: its README's screenshots
 
 **Decided.** `repo_files.py` lists each plugin's extra public files by plugin id (`EXTRAS`, was the one set `EXTRA`), and moldability's are seven named PNGs in `docs/images/`. `ALLOWED` stays one set, the core plus every plugin's extras. Tests hold each template to its own extras, the moldability pictures to all or none, and each README to exactly the pictures its template ships, each with alt text. The pictures themselves are not taken yet; `docs/moldability-plugin.md` ("README screenshots") says how.

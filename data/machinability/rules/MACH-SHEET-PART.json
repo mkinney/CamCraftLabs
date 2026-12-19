@@ -1,0 +1,17 @@
+{
+  "severity": "costly",
+  "title": "Bent sheet-metal part",
+  "why": "The part is one thin thickness everywhere, with bends: a sheet-metal part. Milled from a block, nearly all of the block is cut away, the thin flanges chatter, and the bends are slow 3D work. Cut from flat sheet (laser, punch or shear) and bent on a press brake, it takes a few minutes. The score of a sheet part is capped (weights, sheet_score_cap): it is better made another way.",
+  "source": "Own rule: a part of one thin thickness with bends is sheet metal (CamCraftLabs#314)",
+  "source_checked": true,
+  "suggestions": [
+    {
+      "fix": "Make it from flat stock of this thickness: cut the flat pattern (laser, waterjet, punch or shear) and bend it on a press brake.",
+      "trade_off": "A sheet-metal shop or a brake; the flat pattern needs the bend allowance of the material and the bend radius."
+    },
+    {
+      "fix": "If it must be milled (one part, no brake), mill it from a block close to its size, or from a bent or extruded section (angle or channel) and machine only the features.",
+      "trade_off": "Most of the block becomes chips, and the thin walls need light passes and support."
+    }
+  ]
+}

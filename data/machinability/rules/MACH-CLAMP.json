@@ -1,0 +1,27 @@
+{
+  "severity": "costly",
+  "title": "No parallel faces to clamp",
+  "why": "A vise holds a part between two parallel flat faces. A finished part with no such pair cannot be held square after the first setup without soft jaws cut to its shape, a fixture, or extra stock left on to hold it by.",
+  "source": "Boothroyd and Knight, Fundamentals of Machining and Machine Tools (2nd ed., Marcel Dekker, 1989), ch. 13 design for machining: a plane base surface for work-holding, outer surfaces parallel and normal to it; Fitzpatrick, Machining and CNC Technology (3rd ed., McGraw-Hill, 2014), ch. 21 program planning: fixtures for odd shapes, soft jaws cut to fit the part; Purdue University Bechtel Innovation Design Center, Workholding, https://www.purdue.edu/bidc/?p=8463; Haas Tooling, Proper Dovetail Usage (2023-01), https://www.haascnc.com/content/dam/haascnc/assets/campaigns/dovetail-guidelines/Dovetail_guidelines.pdf",
+  "source_checked": true,
+  "pages": [
+    "426",
+    "659-661",
+    "sections Surface Types for Clamping and Soft Jaws, read 2026-12-10",
+    "items 3 and 5, read 2026-12-10"
+  ],
+  "suggestions": [
+    {
+      "fix": "Give the part two parallel flat faces, for example a flat back and a flat top, or two flat sides.",
+      "trade_off": "The design changes."
+    },
+    {
+      "fix": "Leave a block of extra stock (a tab or a dovetail) to hold by, and cut it off last.",
+      "trade_off": "More material and one more operation."
+    },
+    {
+      "fix": "Cut soft jaws or a fixture to the shape of the part.",
+      "trade_off": "Time and material for the jaws; worth it for a batch."
+    }
+  ]
+}

@@ -1,3 +1,8 @@
+---
+issue: 33
+summary: "SolidCraft input: `.solidcraft` and `.sc` designs go to SolidCraft headless (`solidcraft-cli`, a separate program, `MACHINABILITY_SOLIDCRAFT` replaces it) for STEP; the eight test parts are made again as scripts and designs with their STEP and reader output stored for CI, the end-to-end lane (scripts, designs, both extensions) runs only with `MACHINABILITY_SOLIDCRAFT_TESTS=1`, a stand-in lane pins the SolidCraft path in every CI, and the Discord bot keeps its memory-only rule until its owner answers whether the host may run uploaded designs"
+---
+
 ## CamCraftLabs#33 - machinability: SolidCraft input through SolidCraft headless
 
 **Decided.**

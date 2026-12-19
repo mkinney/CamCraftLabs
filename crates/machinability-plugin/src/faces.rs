@@ -4,6 +4,7 @@
 //! Provenance: our own matching; the `model.faces` reply is SolidCraft's documented command
 //! (its `docs/plugins.md` and the command's schema).
 
+use crate::text::{t, tf};
 use machinability::brep::{Brep, Face};
 use machinability::geom::{V, add, cross, dot, len, scale, sub};
 use serde_json::Value;
@@ -143,13 +144,16 @@ pub fn match_faces(brep: &Brep, sc: &[ScFace]) -> Vec<Option<usize>> {
 pub fn label(sc: &[ScFace], bodies: &[String], matched: Option<usize>, ours: usize) -> String {
     match matched.and_then(|j| sc.get(j)) {
         Some(f) => {
-            let body = bodies.get(f.body).map(String::as_str).unwrap_or("body");
+            let body = bodies
+                .get(f.body)
+                .map(String::as_str)
+                .unwrap_or(t("face.body"));
             match &f.name {
                 Some(n) if bodies.len() > 1 => format!("{body} {n}"),
                 Some(n) => n.clone(),
-                None => format!("{body} face {}", f.index),
+                None => tf("face.of_body", &[("body", &body), ("n", &f.index)]),
             }
         }
-        None => format!("face {ours}"),
+        None => tf("face.numbered", &[("n", &ours)]),
     }
 }

@@ -1,3 +1,8 @@
+---
+issue: 291
+summary: "machinability: the stored SolidCraft output of the `edge_round` test part is made with `make.sh` under SolidCraft 0.61.0 and stored for CI (`data/machinability/solidcraft/edge_round.{step,brep.json}`, the design, the example report list), and the name leaves `AWAITING_OUTPUT`; the rule and its grades stay as [291-edge-round.md](291-edge-round.md) decided, and the page redeploy follows with the merge"
+---
+
 ## CamCraftLabs#291 - the stored SolidCraft output of the edge_round test part
 
 **Decided.** The stored SolidCraft output of the `edge_round` test part is generated and committed: `data/machinability/solidcraft/edge_round.{step,brep.json}` and the design `tools/solidcraft-parts/designs/edge_round.sc`, from the command script `tools/solidcraft-parts/edge_round.json` with `make.sh`, through SolidCraft headless (`solidcraft-cli` 0.61.0) and the STEP-reader container at 0.1 mm deflection. `edge_round` leaves `AWAITING_OUTPUT` in `crates/machinability/tests/solidcraft.rs` in the same change, and the part joins the site's example reports (`scripts/site/machinability_examples.py`, fifteen designs). The rule itself, its sources and its grades are decided in [291-edge-round.md](291-edge-round.md) (PR #346); this change makes the last Done-means item of the issue, the test part made in SolidCraft, and the page redeploy follows with the merge (`.github/workflows/labs-site.yml` runs on pushes to `main` that touch these paths).

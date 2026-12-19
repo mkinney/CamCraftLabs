@@ -1,3 +1,8 @@
+---
+issue: 107
+summary: "First two accepted support reports (Tormach PathPilot, CamCraftLabs#107 and CamCraftLabs#109, Silver), status row moved to measured part"
+---
+
 ## CamCraftLabs#107 - first two accepted support reports (Tormach PathPilot)
 
 **Decided.** The repo owner (mkinney) accepted CamCraftLabs#107 (3-axis-contour) and CamCraftLabs#109 (probe) on 2026-12-07. `support/intake.py --write` added both rows, tier Silver, evidence `measured-part`, tester handle only, `post_hash` equal to the current `posts.toml` hash. The Tormach PathPilot status row moved to `measured part` and lost `no accepted report from a real control`. Two tests were fixed: the intake tests start from an empty `support.toml`, and the stage-mismatch test builds its own old status row.

@@ -1,3 +1,8 @@
+---
+issue: 319
+summary: "machinability plugin README: Install in SolidCraft (one action per step, labels, shortcut and log paths from SolidCraft v0.60.2), Use it, Update / remove (install over the old version; no Remove first), Troubleshooting (the owner's ceiling defaults), About / credits; the web page's address in one `[web]` link; the page links the install steps; the release tools take small linked PNG screenshots under `docs/install/` (at most 300 KiB, no path in their bytes); the screenshots wait for the owner's v0.2.0 release and the desktop app"
+---
+
 ## CamCraftLabs#319 - machinability plugin README: install steps through SolidCraft's screens
 
 **Decided.** The README of the plugin release (`release/solidcraft-machinability/repo/README.md`, published as the README of `mkinney/solidcraft-machinability`) gets the sections the issue asks for, in this order: **Install in SolidCraft** (the owner's walk-through, one action per step), **Use it**, **Update / remove**, **Troubleshooting**, and the owner's **About / credits** (CamCraft and its maintainer, SolidCraft and its GitHub, the independence line). The web page's address is written once, as the `[web]` link, and used twice, so a move to another host is a one-line change. The web page gets a short "In SolidCraft: the plugin" section that links the README's install steps.

@@ -10,6 +10,7 @@ use super::{
 };
 use crate::options::{self, PANEL};
 use crate::saved::Button;
+use crate::text::{t, tf};
 use machinability::fix::{Outcome, Pick, Target};
 use serde_json::{Value, json};
 
@@ -29,8 +30,8 @@ pub(super) enum FixFrom {
 /// when the shape is no longer the rated one; `Button::Refuse` when the saved panel does not read.
 fn clicked(params: &Value, like: bool) -> Result<Option<Button>, PluginError> {
     let last = stored("row")?.and_then(|v| v.as_str().map(String::from));
-    let row = crate::rated::row(params, last)
-        .ok_or_else(|| invalid("row", "click a sharp corner in the panel's findings first"))?;
+    let row =
+        crate::rated::row(params, last).ok_or_else(|| invalid("row", t("error.click_corner")))?;
     let now = token()?;
     let rated = crate::rated::of_design(stored("ratings")?.as_ref(), &now).unwrap_or(Value::Null);
     if !crate::rated::is_current(&rated, fingerprint().as_deref()) {
@@ -106,7 +107,7 @@ fn prepare(params: &Value, from: &FixFrom) -> Result<Ready, PluginError> {
         FixFrom::Row { like } => match clicked(params, *like)? {
             // The rating is of another shape: nothing is changed, and the panel says so.
             None => {
-                let reply = refuse(crate::rated::stale_refusal(), crate::rated::STALE_ROW)?;
+                let reply = refuse(crate::rated::stale_refusal(), t("error.stale_row"))?;
                 return Ok(Ready::Refused(reply));
             }
             Some(Button::Refuse(text)) => {
@@ -123,14 +124,14 @@ fn prepare(params: &Value, from: &FixFrom) -> Result<Ready, PluginError> {
     };
     let bodies = bodies()?;
     if bodies.len() != 1 {
-        return Err(PluginError::Unsupported(format!(
-            "the fix takes a design with one body; this one has {}",
-            bodies.len()
+        return Err(PluginError::Unsupported(tf(
+            "error.one_body",
+            &[("n", &bodies.len())],
         )));
     }
-    control::progress(0.1, "exporting the design to STEP");
+    control::progress(0.1, t("progress.exporting"));
     let before = export(crate::STEP_FILE)?;
-    control::progress(0.25, "finding the corners");
+    control::progress(0.25, t("progress.finding_corners"));
     let mut plan = match crate::fix::plan(&before, &s, &pick, radius) {
         Ok(plan) => plan,
         // The chosen row has no automatic fix: the fix area shows its suggested changes. (A
@@ -170,7 +171,7 @@ fn take_back(command: &str, reply: &Value) -> Result<(), PluginError> {
     let id = reply
         .get("feature")
         .filter(|id| !id.is_null())
-        .ok_or_else(|| invalid(command, "the reply names no feature"))?;
+        .ok_or_else(|| invalid(command, t("error.no_feature")))?;
     run("timeline.delete", &json!({ "features": [id] })).map(|_| ())
 }
 
@@ -184,10 +185,10 @@ fn attempt(set: &[Target], radius: f64) -> Result<Option<String>, PluginError> {
 
 /// Checks the design SolidCraft changed and rates it; nothing is kept or shown yet.
 fn checked(p: &Prepared) -> Result<(Outcome, crate::Rated), PluginError> {
-    control::progress(0.55, "checking the changed design");
+    control::progress(0.55, t("progress.checking_again"));
     let after = export(crate::fix::FIXED_FILE)?;
     let outcome = crate::fix::check(&p.plan, &after, &p.s).map_err(PluginError::Unsupported)?;
-    control::progress(0.75, "rating the changed design");
+    control::progress(0.75, t("progress.rating_again"));
     let model_faces: Vec<Value> = p
         .bodies
         .iter()
@@ -213,7 +214,7 @@ pub(super) fn fix(params: &Value, from: FixFrom) -> Result<Value, FixFailed> {
         Ready::Apply(p) => *p,
         Ready::Refused(reply) => return Ok(reply),
     };
-    control::progress(0.35, "testing which corners can be rounded");
+    control::progress(0.35, t("progress.testing"));
     let radius = p.plan.radius;
     let (rounded, refused) = crate::partial::most(&p.plan.targets, crate::partial::TRIES, |set| {
         attempt(set, radius)
@@ -225,7 +226,7 @@ pub(super) fn fix(params: &Value, from: FixFrom) -> Result<Value, FixFailed> {
         return refuse(reply, &status).map_err(unchanged);
     }
     p.plan.targets = rounded;
-    control::progress(0.45, "rounding the corners");
+    control::progress(0.45, t("progress.rounding"));
     let made = run("solid.fillet", &crate::fix::fillet(&p.plan.targets, radius))?;
     let (outcome, mut rated) = match checked(&p) {
         Ok(done) => done,

@@ -1,0 +1,24 @@
+{
+  "severity": "costly",
+  "title": "Thin wall or floor",
+  "why": "A thin wall bends away from the tool and vibrates, so the cut is not accurate and the surface shows chatter marks. A tall wall is the worst case. A thin floor can lift or tear.",
+  "source": "Chitale and Gupta, Product Design and Manufacturing (7th ed., PHI Learning, 2023), design for machining ease: rigidity of the workpiece; Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.1 general guidelines: part rigid against clamping and cutting forces, thin walls and webs; Sandvik Coromant, Shoulder milling, https://www.sandvik.coromant.com/en-us/knowledge/milling/shoulder-milling; Zawada-Michalowska et al., Techniques for Thin-Walled Element Milling, Materials 13 (2020) 4723, https://pdfs.semanticscholar.org/da56/42779a1d5bb3638b319bae448480b4de9969.pdf; Xometry, CNC Machining: How to Avoid High Costs on Thin Walls (updated 2025-09-11), https://www.xometry.com/resources/machining/cnc-machining-thin-walls/",
+  "source_checked": true,
+  "pages": [
+    "176",
+    "4.6-4.7",
+    "section Shoulder milling of thin deflecting walls, read 2026-12-10",
+    "section 1 Introduction, read 2026-12-10",
+    "sections Minimum Wall Thickness and H:T Ratio, read 2026-12-10"
+  ],
+  "suggestions": [
+    {
+      "fix": "Make the wall thicker, or lower, or add a rib that supports it.",
+      "trade_off": "More weight and material."
+    },
+    {
+      "fix": "Cut the wall last, in light finishing passes, with support (a fixture or wax).",
+      "trade_off": "More time and a special fixture."
+    }
+  ]
+}

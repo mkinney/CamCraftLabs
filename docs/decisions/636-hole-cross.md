@@ -1,3 +1,8 @@
+---
+issue: 636
+summary: "machinability MACH-HOLE-CROSS: Bralla's pages come from the issue and stay `source_checked: false` until read; the bad case is a wall gone over 170 degrees on one side (our own limit), so two holes whose axes cross are not it; a hole is any cylinder with a whole ring at some depth"
+---
+
 ## CamCraftLabs#636 - machinability: holes that cross another feature or end on a curved face
 
 **Decided.**

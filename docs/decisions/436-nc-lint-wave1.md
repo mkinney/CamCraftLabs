@@ -1,3 +1,8 @@
+---
+issue: 436
+summary: "nc-lint wave 1: generated rule sets for Brother TC-S2D (15 rules), Charmilles ROBOFIL wire EDM (9), Cincinnati A2100Di (10) and Cincinnati CL laser (11), built in; ADTECH HC, Bridgeport DX32, Brother TC-225, Buildbotics, Carvera and Charmilles sinker are skipped (fewer than three rules rest wholly on verified claims); CL laser's same-group rule is a warning"
+---
+
 ## CamCraftLabs#436 - nc-lint rule sets for ten more controls from ncfacts (wave 1 of 14)
 
 **Decided.** Of the ten controls the issue names, four get a new generated rule set and six are skipped:
