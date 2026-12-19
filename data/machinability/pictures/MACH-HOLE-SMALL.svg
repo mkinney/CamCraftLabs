@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" width="240" height="150" role="img" aria-label="Sketch: a very small drill breaks in its hole; a 3 mm drill is stiffer">
+<title>A very small drill breaks in its hole; a 3 mm drill is stiffer</title>
+<rect width="240" height="150" fill="#ffffff"/>
+<path d="M20 70 H68 V118 L70 121 L72 118 V70 H154 V118 L163 126 L172 118 V70 H220 V142 H20 Z" fill="#c8ccd2" stroke="#555555"/>
+<path d="M62 22 H78 V38 L72 44 V62 L68 66 V44 L62 38 Z" fill="#9cb8de" stroke="#2f4f7f"/>
+<path d="M69 80 L72 76 V114 L70 117 L69 114 Z" fill="#d55e00"/>
+<path d="M155 22 H171 V112 L163 120 L155 112 Z" fill="#9cb8de" stroke="#2f4f7f"/>
+<path d="M157 40 L169 50 M157 60 L169 70 M157 80 L169 90" stroke="#2f4f7f"/>
+<text x="20" y="15" font-family="sans-serif" font-size="11" fill="#d55e00">small drill breaks</text>
+<text x="132" y="15" font-family="sans-serif" font-size="11" fill="#222222">3 mm or more</text>
+<text x="80" y="136" font-family="sans-serif" font-size="11" fill="#222222">part (section)</text>
+</svg>

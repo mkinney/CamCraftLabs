@@ -163,8 +163,31 @@ fn choices_name_the_materials_that_each_process_takes() {
             "zamak-gravity",
             "gravity-sand",
             "gravity-plaster",
+            "rotational",
             "rubber"
         ]
+    );
+    let roto: Vec<&str> = list[5]["materials"]
+        .as_array()
+        .expect("materials")
+        .iter()
+        .filter_map(|m| m["id"].as_str())
+        .collect();
+    assert_eq!(roto, ["hdpe", "ldpe"]);
+    // The page names what a rotational check looks for (CamCraftLabs#618).
+    let clean_step = std::fs::read(data("parts/clean.step")).expect("clean");
+    let out = run(
+        "clean.step",
+        &clean_step,
+        &json!({ "process": "rotational", "material": "ldpe" }),
+    );
+    assert_eq!(out["check"]["process"], "rotational");
+    let checks = out["check"]["checks"].as_array().expect("checks");
+    assert!(
+        checks
+            .iter()
+            .any(|c| c == "Corner too tight for the powder"),
+        "{checks:?}"
     );
     let clean = std::fs::read(data("parts/clean.step")).expect("clean");
     for p in list {

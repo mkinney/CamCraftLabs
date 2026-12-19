@@ -8,7 +8,7 @@ use serde_json::json;
 
 #[path = "../../mold/tests/support/open_box.rs"]
 mod open_box;
-use open_box::open_box;
+use open_box::{drafted, open_box};
 
 fn part(name: &str) -> (Check, Brep) {
     let path = format!(
@@ -189,7 +189,8 @@ fn the_joints_of_the_corner_rule_are_the_boss_faces_and_the_rib_sides() {
         let (check, brep) = part(name);
         let mesh = machinability::geom::Mesh::from_brep(&brep);
         let field = mold::sample::Field::compute(&mesh, check.spacing);
-        let joints = mold::corner_out::joints(&brep, &field, &mold::bosses::find(&brep));
+        let joints =
+            mold::corner_out::joints(&brep, &field, &mold::bosses::find(&brep), check.pull);
         assert!(!joints.is_empty(), "{name}");
     }
 }
@@ -223,6 +224,19 @@ fn a_fix_that_cannot_be_done_says_why() {
     assert!(fix::plan(&c, &b, Kind::Draft, Some(99)).is_err());
     assert_eq!(fix::finding_param(&json!({"finding": 0})), Ok(None));
     assert!(fix::finding_param(&json!({"finding": "1"})).is_err());
+}
+
+/// The box that the draft steps make out of `draft`: its walls taper by the draft, which is no
+/// MOLD-WALL-VAR finding (CamCraftLabs#649), so the fix is accepted.
+#[test]
+fn the_draft_fix_of_the_open_box_is_accepted() {
+    let check = |b: &Brep| mold::check("box", b, &Settings::default()).expect("check");
+    let square = open_box(0.0, 0.0);
+    let before = check(&square);
+    let plan = draft_plan(&before, &square);
+    let after = check(&drafted(open_box(0.0, 0.0), 2.0, (0.5, 1.0)));
+    assert_eq!(fix::judge(&before, &after, &plan), Ok(()));
+    assert_eq!(fix::left(&after, Kind::Draft), 0);
 }
 
 #[test]

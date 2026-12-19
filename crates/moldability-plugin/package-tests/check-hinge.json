@@ -1,0 +1,25 @@
+{
+  "entry": "check",
+  "description": "A picked face is checked as a living hinge: the top of the clean plate (face 0), a web 3 mm thick with no rounds, is out of the web range (a note) and has sharp shoulders (costly).",
+  "design": "clean.sc",
+  "params": {
+    "hinge": "pick",
+    "hinge_faces": [
+      {
+        "type": "face",
+        "body": "Body1",
+        "index": 0
+      }
+    ]
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "finding_count": 2,
+        "rules": {
+          "MOLD-HINGE": 2
+        }
+      }
+    }
+  }
+}
