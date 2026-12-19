@@ -113,8 +113,8 @@ in CamCraftLabs.
 | Stock and machine | a part larger than the stock or the machine's travel, or close to the travel, and a spindle too slow for the smallest tool (with a machine picked from the list) |
 
 Each finding says how serious it is and how to fix it. The rules, limits and sources are in
-[docs/machinability.md](https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability.md); a
-finding whose book page is not checked yet says so.
+[docs/machinability.md](https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability.md).
+The book pages behind some rules are not checked yet.
 
 ## Update / remove
 
