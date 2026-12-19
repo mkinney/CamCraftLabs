@@ -19,6 +19,9 @@ use monstertruck_topology::compress::{CompressedEdgeIndex, CompressedShell};
 pub const MAX_STEP_BYTES: usize = 64 * 1024 * 1024;
 /// Mesh deflection in mm (the same as the OpenCascade reader, crates/machinability/src/reader.rs).
 pub const DEFLECTION: f64 = 0.1;
+/// The part of the deflection of [`read_within`] that one mesh step may use. Without it the worst
+/// triangle of the test parts is 1.5 times the limit off a torus (tests/fine_round.rs).
+const FINE_MARGIN: f64 = 0.6;
 /// Largest number of mesh triangles the browser analysis takes.
 pub const MAX_TRIANGLES: usize = 200_000;
 
@@ -94,7 +97,13 @@ pub fn read_within(text: &str, deflection: f64) -> Result<Brep, String> {
     if !(deflection.is_finite() && deflection > 0.0) {
         return Err("the mesh deflection must be a length above 0".into());
     }
-    let deflection = deflection.min(DEFLECTION);
+    // The steps of the edges and of the faces' grids are each sized to a chord error, but a
+    // triangle can be longer than a step: a margin keeps the triangles within the limit too.
+    let deflection = if deflection < DEFLECTION {
+        deflection * FINE_MARGIN
+    } else {
+        DEFLECTION
+    };
     if text.len() > MAX_STEP_BYTES {
         return Err(format!(
             "the file is larger than {} MB",

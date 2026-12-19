@@ -232,6 +232,16 @@ impl Chart for GenericChart<'_> {
                 break;
             }
         }
+        // The Delaunay triangles join near points, not the corners of a cell: on a narrow cone (many
+        // steps round it, few along it) they run across the cone and off its surface. With square
+        // cells they stay close to the cells that were checked above. Only for a mesh finer than
+        // the default one: the pages and plugins have pinned results on that (CamCraftLabs#668).
+        let cell = |n: usize, span: f64| if n > 1 { n as f64 / span } else { 1e-3 / span };
+        let (su, sv) = if tol < self.on && (nu > 1 || nv > 1) {
+            (cell(nu, hi.0 - lo.0), cell(nv, hi.1 - lo.1))
+        } else {
+            (su, sv)
+        };
         let step = |n: usize, span: f64| (n > 1).then(|| span / n as f64);
         Layout {
             su,

@@ -6,7 +6,16 @@
 - a correct program failed at 0.05 mm;
 - a 0.17 mm gouge in the outside round, at the middle of a facet, passed at 0.1 mm.
 
-`crates/gcode-sim/tests/step_model.rs` has both cases, with the old mesh beside the new one. `crates/machinability-web/tests/fine_mesh.rs` reads the machinability and mold test parts at 0.005 mm: the meshes close, and each cylinder is within the limit.
+`crates/gcode-sim/tests/step_model.rs` has both cases, with the old mesh beside the new one.
+
+A smaller chord error alone was not enough (found in review). On a narrow cone that another face cuts across, for example a sprue that meets a runner, the Delaunay triangles ran across the cone: up to 0.84 mm off at a limit of 0.005 mm. Two things cure it, for a mesh finer than the default one only:
+- u and v are scaled so that a cell of the grid is square, so near points are neighbours in the grid (`chart.rs`, `layout`);
+- each step uses at most 0.6 of the limit, because a triangle can be longer than a step (`step.rs`, `FINE_MARGIN`).
+
+The tests in `crates/machinability-web/tests` measure the result, not the steps:
+- `fine_round.rs`: each cone, sphere and torus of `data/mold/{make,test-parts,solidcraft}` against the exact surface in its STEP file, at 0.005 mm;
+- `fine_mesh.rs`: the cylinders of the machinability and mold test parts at 0.005 mm, and that each mesh closes;
+- `fine_freeform.rs`: samples of three freeform parts at 0.02 mm, against a ten times finer mesh.
 
 How far an edge of the file may lie off its face stays at 0.1 mm, so a finer mesh does not refuse a file that the default mesh reads.
 
@@ -15,7 +24,7 @@ How far an edge of the file may lie off its face stays at 0.1 mm, so a finer mes
 - An STL model is compared as it is. Its chord error is not known, so the tool page asks for a fine export.
 
 **Dropped.**
-- A finer mesh for every caller: the pages and plugins have pinned results and a triangle limit, and need no finer mesh.
+- A finer mesh, or the square cells, for every caller: the pages and plugins have pinned results and a triangle limit. Their cones keep the fault above; a fix there needs its own check of those results.
 - A separate option for the mesh: a user who forgets it gets the wrong verdict. The tolerance already says what is needed.
 - Exact distances to cylinders and planes instead of a mesh: two kinds of model in the deviation code for an error that is already a tenth of the tolerance.
 
