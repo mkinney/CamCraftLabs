@@ -1,0 +1,352 @@
+# provenance: CamCraftLabs#662 piece 5, de; CamCraft keys at 743f1c3ed3; terms from data/glossary: strings left in English, with the reason
+key	terms	why
+View	view=vereinfachte Ansicht [book-high ROUTLEDGE-EN-DE-2004 PDF p. 1888]	menu and view mode (UI sense); the glossary term is a drawing view
+Trace	trace=- [none ]	term trace: no source in the glossary
+Adaptive	adaptive=- [none ]	term adaptive: no source in the glossary
+3D Finish	finish=Schlichten [candidate DE-RATTAT-2020 PDF p. 44]	term not settled: finish
+5-Axis Contour	contour=Kontur [candidate DE-SCHOENHERR-2002 p. 83]	term not settled: contour
+5-Axis Parallel	parallel=- [none ]	term not settled: parallel
+Swarf	swarf=- [none ]	term swarf: no source in the glossary
+Adv. Swarf	swarf=- [none ]	another sense: the zh-CN catalogue uses no glossary word for swarf
+Rotary Contour	rotary=Rundtisch [candidate WFT-2-2004 p. 140]; contour=Kontur [candidate DE-SCHOENHERR-2002 p. 83]	another sense: the zh-CN catalogue uses no glossary word for rotary
+Rotary Parallel	rotary=Rundtisch [candidate WFT-2-2004 p. 140]; parallel=- [none ]	another sense: the zh-CN catalogue uses no glossary word for rotary
+Rotary Offset	rotary=Rundtisch [candidate WFT-2-2004 p. 140]; offset=Werkzeugkorrektur [candidate WFT-3-2004 p. 112]	another sense: the zh-CN catalogue uses no glossary word for rotary
+Multi-Axis Rough	multi-axis=mehrachsig [candidate DE-SCHOENHERR-2002 p. 298]; rough=Schruppen [candidate DE-RATTAT-2020 PDF p. 44]	term not settled: multi-axis, rough
+Multi-Axis Contour	multi-axis=mehrachsig [candidate DE-SCHOENHERR-2002 p. 298]; contour=Kontur [candidate DE-SCHOENHERR-2002 p. 83]	term not settled: multi-axis, contour
+Profile Rough	profile=Kontur [candidate DE-RATTAT-2020 PDF p. 406]; rough=Schruppen [candidate DE-RATTAT-2020 PDF p. 44]	another sense: the zh-CN catalogue uses no glossary word for profile
+Profile Finish	profile=Kontur [candidate DE-RATTAT-2020 PDF p. 406]; finish=Schlichten [candidate DE-RATTAT-2020 PDF p. 44]	another sense: the zh-CN catalogue uses no glossary word for profile
+Groove Rough	groove=Einstich [book-high WFT-2-2004 p. 505]; rough=Schruppen [candidate DE-RATTAT-2020 PDF p. 44]	term not settled: rough
+Groove Finish	groove=Einstich [book-high WFT-2-2004 p. 505]; finish=Schlichten [candidate DE-RATTAT-2020 PDF p. 44]	term not settled: finish
+Part	part=Bauteil [candidate DE-JUNK-2022 p. 5]	another sense: the zh-CN catalogue uses no glossary word for part
+Taper	taper=Kegel [candidate WFT-2-2004 p. 208]	another sense: the zh-CN catalogue uses no glossary word for taper
+Plasma Profile	profile=Kontur [candidate DE-RATTAT-2020 PDF p. 406]	another sense: the zh-CN catalogue uses no glossary word for profile
+Wire Contour	wire=Drahtelektrode [book-high WFT-2-2004 p. 338]; contour=Kontur [candidate DE-SCHOENHERR-2002 p. 83]	another sense: the zh-CN catalogue uses no glossary word for wire
+Side Burn	burn=- [none ]	another sense: the zh-CN catalogue uses no glossary word for burn
+Sinker Burn	burn=- [none ]	another sense: the zh-CN catalogue uses no glossary word for burn
+Mill-turning	mill=Fräsmaschine [candidate WFT-3-2004 p. 66]	another sense: the zh-CN catalogue uses no glossary word for mill
+bull nose	bull nose=Torusfräser [book-high DPE-II-2020 p. 215]	another sense: the zh-CN catalogue uses no glossary word for bull nose
+turning insert	turning=Drehen [book-high WFT-2-2004 p. 94]; insert=Wendeschneidplatte [book-high DPE-II-2020 p. 106]	another sense: the zh-CN catalogue uses no glossary word for turning
+form gauge	gauge=Lehre [candidate DE-FACHKUNDE-2014 p. 15]	another sense: the zh-CN catalogue uses no glossary word for gauge
+plasma torch	torch=Brenner [candidate DE-FACHKUNDE-2014 p. 122]	term not settled: torch
+sinker electrode	electrode=Elektrode [candidate DE-FACHKUNDE-2014 p. 208]	term not settled: electrode
+single-form thread mill	thread mill=Gewindefräser [candidate DE-SCHOENHERR-2002 p. 267]	term not settled: thread mill
+Tool library	tool library=- [none ]	term tool library: no source in the glossary
+Add built-in vise	vise=Maschinenschraubstock [candidate DE-SCHOENHERR-2002 p. 185]	term not settled: vise
+Insert from library	insert=Wendeschneidplatte [book-high DPE-II-2020 p. 106]	another sense: the zh-CN catalogue uses no glossary word for insert
+New blank	blank=Rohling [book-high DPE-I-2019 p. 392]	another sense: the zh-CN catalogue uses no glossary word for blank
+Apply profile	profile=Kontur [candidate DE-RATTAT-2020 PDF p. 406]	term not settled: profile
+Clear body	body=Volumenkörper [candidate DE-JUNK-2022 p. 35]	term not settled: body
+Save current setup	setup=Rüsten [candidate WFT-3-2004 p. 116]	term not settled: setup
+Apply face	face=Planfräsen [candidate WFT-2-2004 p. 170]	term not settled: face
+Use as open boundary	boundary=- [none ]	term not settled: boundary
++ Pick an open boundary	boundary=- [none ]	term not settled: boundary
+Align WCS (3-2-1)	WCS=Werkstückkoordinatensystem [candidate DE-KIEF-2013 p. 227]	term not settled: WCS
+Add skim	skim=Nachschnitttechnologie [book-high WFT-2-2004 p. 322]	another sense: the zh-CN catalogue uses no glossary word for skim
+Add tab position	tab=Steg [candidate DE-RATTAT-2020 PDF p. 415]	term not settled: tab
+Insert	insert=Wendeschneidplatte [book-high DPE-II-2020 p. 106]	another sense: the zh-CN catalogue uses no glossary word for insert
+Dowel holes	dowel=Passstift [candidate DE-SCHOENHERR-2002 p. 179]	term not settled: dowel
+Lay it on the machine table (centred)	table=Maschinentisch [candidate DE-RATTAT-2020 PDF p. 22]	term not settled: table
+Soft jaw	jaw=Spannbacke [candidate DE-DIETRICH-2020 p. 84]	another sense: the zh-CN catalogue uses no glossary word for jaw
+Show world origin axes	origin=Nullpunkt [candidate DE-RATTAT-2020 PDF p. 54]	term not settled: origin
+Show origin names	origin=Nullpunkt [candidate DE-RATTAT-2020 PDF p. 54]	term not settled: origin
+Show all toolpaths	toolpath=Werkzeugbahn [candidate DE-FACHKUNDE-2014 p. 567]	term not settled: toolpath
+Point 1 to plane level	plane=Arbeitsebene [candidate DE-FRITZ-2018 p. 239]	term not settled: plane
+Load the last setup when CamCraft starts	setup=Rüsten [candidate WFT-3-2004 p. 116]	term not settled: setup
+Flip axis	axis=Achse [candidate DE-JUNK-2022 p. 35]	term not settled: axis
+Fixed (does not turn with the part)	part=Bauteil [candidate DE-JUNK-2022 p. 5]	another sense: the zh-CN catalogue uses no glossary word for part
+Face down	face=Planfräsen [candidate WFT-2-2004 p. 170]	term not settled: face
+Face to plane level	face=Planfräsen [candidate WFT-2-2004 p. 170]; plane=Arbeitsebene [candidate DE-FRITZ-2018 p. 239]	term not settled: face, plane
+Under the stock in a vise (height set to fit)	stock=Rohteil [book-high DPE-I-2019 p. 392]; vise=Maschinenschraubstock [candidate DE-SCHOENHERR-2002 p. 185]; fit=Passung [candidate DE-JUNK-2022 p. 146]	another sense: the zh-CN catalogue uses no glossary word for fit
+Electrode pickup	electrode=Elektrode [candidate DE-FACHKUNDE-2014 p. 208]	term not settled: electrode
+Carry stock and WCS over	stock=Rohteil [book-high DPE-I-2019 p. 392]; WCS=Werkstückkoordinatensystem [candidate DE-KIEF-2013 p. 227]	term not settled: WCS
+Import tool holders	tool=Werkzeug [book-high WFT-3-2004 p. 26]; holder=Werkzeughalter [book-high WFT-3-2004 p. 118]	another sense: the zh-CN catalogue uses no glossary word for tool
+Neck	neck=- [none ]	term neck: no source in the glossary
+Centre cutting (may plunge into solid)	plunge=Eintauchen [candidate DE-SCHOENHERR-2002 p. 263]; solid=Volumenkörper [candidate DE-JUNK-2022 p. 13]	term not settled: plunge, solid
+Insert zone	insert=Wendeschneidplatte [book-high DPE-II-2020 p. 106]	another sense: the zh-CN catalogue uses no glossary word for insert
+Origin and orientation	origin=Nullpunkt [candidate DE-RATTAT-2020 PDF p. 54]	term not settled: origin
+Add workholding	workholding=Spannmittel für Werkstücke [book-high WFT-3-2004 p. 227]	composed; terms settled (does not use the term workholding=Spannmittel für Werkstücke)
+Fit to models	fit=Passung [candidate DE-JUNK-2022 p. 146]	another sense: the zh-CN catalogue uses no glossary word for fit
+Boundaries	boundary=- [none ]	term boundary: no source in the glossary
+Linking	linking=- [none ]	term linking: no source in the glossary
+Tools in this setup	tool=Werkzeug [book-high WFT-3-2004 p. 26]; setup=Rüsten [candidate WFT-3-2004 p. 116]	term not settled: setup
+Tilted plane (3+2)	plane=Arbeitsebene [candidate DE-FRITZ-2018 p. 239]; 3+2=- [none ]	term not settled: plane, 3+2
+Horizontal arc entry	entry=Eintauchen [candidate DE-SCHOENHERR-2002 p. 263]	term not settled: entry
+Entry feeds	entry=Eintauchen [candidate DE-SCHOENHERR-2002 p. 263]; feed=Vorschub [book-high DPE-II-2020 p. 35]	term not settled: entry
+Axis-aligned start	axis=Achse [candidate DE-JUNK-2022 p. 35]	term not settled: axis
+Cutter compensation	compensation=Fräserradiuskorrektur [candidate DE-FACHKUNDE-2014 p. 590]	term not settled: compensation
+Hop below clearance	clearance=Sicherheitsabstand [candidate DE-RATTAT-2020 PDF p. 216]	another sense: the zh-CN catalogue uses no glossary word for clearance
+Flank angle	flank=Freifläche [book-high DPE-II-2020 p. 37]	another sense: the zh-CN catalogue uses no glossary word for flank
+Finish allowance	finish=Schlichten [candidate DE-RATTAT-2020 PDF p. 44]; allowance=Aufmaß [book-high WFT-2-2004 p. 18]	term not settled: finish
+Chip-break every	chip=Span [book-high DPE-II-2020 p. 12]	another sense: the zh-CN catalogue uses no glossary word for chip
+Offset shells	offset=Werkzeugkorrektur [candidate WFT-3-2004 p. 112]; shell=Aushöhlen [candidate DE-JUNK-2022 p. 46]	another sense: the zh-CN catalogue uses no glossary word for shell
+Rest roughing	rest=Restmaterial [candidate DE-SCHOENHERR-2002 p. 299]; roughing=Schruppbearbeitung [candidate DE-FRITZ-2018 p. 325]	term not settled: rest, roughing
+Pattern	pattern=Muster [candidate DE-JUNK-2022 p. 106]	another sense: the zh-CN catalogue uses no glossary word for pattern
+Ramp between lines	ramp=Rampe [candidate DE-RATTAT-2020 PDF p. 278]	term not settled: ramp
+Ramp angle	ramp=Rampe [candidate DE-RATTAT-2020 PDF p. 278]	term not settled: ramp
+Ramp ring entries	ramp=Rampe [candidate DE-RATTAT-2020 PDF p. 278]; entry=Eintauchen [candidate DE-SCHOENHERR-2002 p. 263]	another sense: the zh-CN catalogue uses no glossary word for entry
+Gap link	link=- [none ]	term not settled: link
+Stepdown (radial)	stepdown=Schnitttiefe [book-high WFT-2-2004 p. 516]; radial=radial [candidate DE-SCHOENHERR-2002 p. 71]	another sense: the zh-CN catalogue uses no glossary word for stepdown
+Load bar before the cut	bar=Stange [book-high WFT-2-2004 p. 100]; cut=Schnitt [candidate DE-SCHOENHERR-2002 p. 5]	another sense: the zh-CN catalogue uses no glossary word for bar
+Unload part after the cut	part=Bauteil [candidate DE-JUNK-2022 p. 5]; cut=Schnitt [candidate DE-SCHOENHERR-2002 p. 5]	another sense: the zh-CN catalogue uses no glossary word for part
+Stage down to Cut Z	cut=Schnitt [candidate DE-SCHOENHERR-2002 p. 5]	term not settled: cut
+Lead in/out	lead-in=Anfahrweg [candidate DE-SCHOENHERR-2002 p. 133]	another sense: the zh-CN catalogue uses no glossary word for lead-in
+Lead length	lead=Anfahrweg [candidate DE-SCHOENHERR-2002 p. 133]	term not settled: lead
+Lead arc radius	lead=Anfahrweg [candidate DE-SCHOENHERR-2002 p. 133]	term not settled: lead
+Tab height	tab=Steg [candidate DE-RATTAT-2020 PDF p. 415]	term not settled: tab
+Prev. tool Ø	tool=Werkzeug [book-high WFT-3-2004 p. 26]	another sense: the zh-CN catalogue uses no glossary word for tool
+Prev. stock left	stock=Rohteil [book-high DPE-I-2019 p. 392]	another sense: the zh-CN catalogue uses no glossary word for stock
+Rest allowance	rest=Restmaterial [candidate DE-SCHOENHERR-2002 p. 299]; allowance=Aufmaß [book-high WFT-2-2004 p. 18]	term not settled: rest
+Lead-in length	lead-in=Anfahrweg [candidate DE-SCHOENHERR-2002 p. 133]	term not settled: lead-in
+Offset X	offset=Werkzeugkorrektur [candidate WFT-3-2004 p. 112]	term not settled: offset
+Offset Y	offset=Werkzeugkorrektur [candidate WFT-3-2004 p. 112]	term not settled: offset
+Offset Z	offset=Werkzeugkorrektur [candidate WFT-3-2004 p. 112]	term not settled: offset
+External thread (on a boss)	thread=Gewinde [candidate DE-JUNK-2022 p. 44]; boss=Zapfen [candidate DE-JUNK-2022 p. 71]	another sense: the zh-CN catalogue uses no glossary word for boss
+State the pitch	pitch=Gewindesteigung [candidate DE-RATTAT-2020 PDF p. 35]	term not settled: pitch
+Thread pitch	thread=Gewinde [candidate DE-JUNK-2022 p. 44]; pitch=Gewindesteigung [candidate DE-RATTAT-2020 PDF p. 35]	another sense: the zh-CN catalogue uses no glossary word for thread
+Pass depths	pass=Durchgang [candidate DE-RATTAT-2020 PDF p. 42]	term not settled: pass
+Finishing pass depth	finishing=Schlichtbearbeitung [candidate DE-DIETRICH-2020 p. 185]; pass=Durchgang [candidate DE-RATTAT-2020 PDF p. 42]	another sense: the zh-CN catalogue uses no glossary word for pass
+Left-hand-cut thread mill	thread mill=Gewindefräser [candidate DE-SCHOENHERR-2002 p. 267]	term not settled: thread mill
+Jaw opening	jaw=Spannbacke [candidate DE-DIETRICH-2020 p. 84]	term not settled: jaw
+Tilt about X (roll)	tilt=Schwenken [candidate DPE-IV-2020 p. 166]; roll=- [none ]	term not settled: tilt, roll
+Tilt about Y (pitch)	tilt=Schwenken [candidate DPE-IV-2020 p. 166]; pitch=Gewindesteigung [candidate DE-RATTAT-2020 PDF p. 35]	another sense: the zh-CN catalogue uses no glossary word for pitch
+Burn wall	burn=- [none ]; wall=Wand [candidate IATE 1629086]	another sense: the zh-CN catalogue uses no glossary word for burn
+Wall moves by	wall=Wand [candidate IATE 1629086]	term not settled: wall
+Electrode undersize	electrode=Elektrode [candidate DE-FACHKUNDE-2014 p. 208]	term not settled: electrode
+Electrode pass	electrode=Elektrode [candidate DE-FACHKUNDE-2014 p. 208]; pass=Durchgang [candidate DE-RATTAT-2020 PDF p. 42]	term not settled: electrode, pass
+Finished cavity X	cavity=Kavität [candidate DE-FRITZ-2018 p. 87]	term not settled: cavity
+Finished cavity Y	cavity=Kavität [candidate DE-FRITZ-2018 p. 87]	term not settled: cavity
+Orbit	orbit=Drehen [candidate SolidCraft assets/locales/de.json@080669c39 navbar.orbit]	another sense: the zh-CN catalogue uses no glossary word for orbit
+Orbit radius	orbit=Drehen [candidate SolidCraft assets/locales/de.json@080669c39 navbar.orbit]	another sense: the zh-CN catalogue uses no glossary word for orbit
+Burn at X	burn=- [none ]	another sense: the zh-CN catalogue uses no glossary word for burn
+Burn at Y	burn=- [none ]	another sense: the zh-CN catalogue uses no glossary word for burn
+EDM condition	condition=- [none ]	term not settled: condition
+Condition gap	condition=- [none ]	term not settled: condition
+Condition undersize	condition=- [none ]	term not settled: condition
+Containment	containment=- [none ]	term containment: no source in the glossary
+Boundary offset	boundary=- [none ]; offset=Werkzeugkorrektur [candidate WFT-3-2004 p. 112]	term not settled: boundary, offset
+Offset corners	offset=Werkzeugkorrektur [candidate WFT-3-2004 p. 112]	term not settled: offset
+Approach clearance	clearance=Sicherheitsabstand [candidate DE-RATTAT-2020 PDF p. 216]	term not settled: clearance
+Probe distance	probe=Messtaster [book-high WFT-3-2004 p. 108]	another sense: the zh-CN catalogue uses no glossary word for probe
+Max ramp angle	ramp=Rampe [candidate DE-RATTAT-2020 PDF p. 278]	term not settled: ramp
+Between passes	pass=Durchgang [candidate DE-RATTAT-2020 PDF p. 42]	another sense: the zh-CN catalogue uses no glossary word for pass
+Avoid shank collisions	shank=Schaft [book-high WFT-2-2004 p. 134]; collision=Kollision [book-high WFT-2-2004 p. 84]	another sense: the zh-CN catalogue uses no glossary word for shank
+Pass count	pass=Durchgang [candidate DE-RATTAT-2020 PDF p. 42]	term not settled: pass
+Between setups	setup=Rüsten [candidate WFT-3-2004 p. 116]	term not settled: setup
+Skim passes	skim=Nachschnitttechnologie [book-high WFT-2-2004 p. 322]; pass=Durchgang [candidate DE-RATTAT-2020 PDF p. 42]	another sense: the zh-CN catalogue uses no glossary word for skim, pass
+Hold with tabs	tabs=Stege [candidate DE-RATTAT-2020 PDF p. 415]	term not settled: tabs
+Tab count	tab=Steg [candidate DE-RATTAT-2020 PDF p. 415]	term not settled: tab
+Tab count stated	tab=Steg [candidate DE-RATTAT-2020 PDF p. 415]	term not settled: tab
+Tab width	tab=Steg [candidate DE-RATTAT-2020 PDF p. 415]	term not settled: tab
+Tab width stated	tab=Steg [candidate DE-RATTAT-2020 PDF p. 415]	term not settled: tab
+Tab position	tab=Steg [candidate DE-RATTAT-2020 PDF p. 415]	term not settled: tab
+Tab positions	tab=Steg [candidate DE-RATTAT-2020 PDF p. 415]	term not settled: tab
+Verify tolerance	verify=- [none ]; tolerance=Toleranz [book-high WFT-3-2004 p. 106]	term not settled: verify
+Run-out clearance	clearance=Sicherheitsabstand [candidate DE-RATTAT-2020 PDF p. 216]	term not settled: clearance
+Start hole stated	start hole=Startbohrung [candidate DE-DIETRICH-2020 p. 463]	term not settled: start hole
+Start hole X	start hole=Startbohrung [candidate DE-DIETRICH-2020 p. 463]	term not settled: start hole
+Start hole Y	start hole=Startbohrung [candidate DE-DIETRICH-2020 p. 463]	term not settled: start hole
+Taper angle	taper=Kegel [candidate WFT-2-2004 p. 208]	another sense: the zh-CN catalogue uses no glossary word for taper
+4-axis (upper and lower profiles)	profile=Kontur [candidate DE-RATTAT-2020 PDF p. 406]	term not settled: profile
+Burn out the pocket (no core)	burn=- [none ]; pocket=Tasche [book-high DE-KIEF-2013 p. 494]; core=Kern [candidate DE-FRITZ-2018 p. 70]	another sense: the zh-CN catalogue uses no glossary word for burn, core
+Wall clearance	wall=Wand [candidate IATE 1629086]; clearance=Sicherheitsabstand [candidate DE-RATTAT-2020 PDF p. 216]	another sense: the zh-CN catalogue uses no glossary word for clearance
+Dwell at bottom	dwell=Verweilzeit [candidate DE-KIEF-2013 p. 447]	term not settled: dwell
+Radial infeed per pass	radial=radial [candidate DE-SCHOENHERR-2002 p. 71]; infeed=Zustellung [book-high DPE-II-2020 p. 222]; pass=Durchgang [candidate DE-RATTAT-2020 PDF p. 42]	another sense: the zh-CN catalogue uses no glossary word for pass
+Override the hole floors	floor=Bodenfläche [candidate DE-JUNK-2022 p. 100]	another sense: the zh-CN catalogue uses no glossary word for floor
+Skip round holes	round=Rundung [candidate DE-RATTAT-2020 PDF p. 389]	another sense: the zh-CN catalogue uses no glossary word for round
+Tool axis A	tool axis=Werkzeugachse [candidate DE-SCHOENHERR-2002 p. 226]	term not settled: tool axis
+Tool axis B	tool axis=Werkzeugachse [candidate DE-SCHOENHERR-2002 p. 226]	term not settled: tool axis
+Plane origin X	plane=Arbeitsebene [candidate DE-FRITZ-2018 p. 239]; origin=Nullpunkt [candidate DE-RATTAT-2020 PDF p. 54]	term not settled: plane, origin
+Plane origin Y	plane=Arbeitsebene [candidate DE-FRITZ-2018 p. 239]; origin=Nullpunkt [candidate DE-RATTAT-2020 PDF p. 54]	term not settled: plane, origin
+Plane origin Z	plane=Arbeitsebene [candidate DE-FRITZ-2018 p. 239]; origin=Nullpunkt [candidate DE-RATTAT-2020 PDF p. 54]	term not settled: plane, origin
+Ramp from the top every level	ramp=Rampe [candidate DE-RATTAT-2020 PDF p. 278]	another sense: the zh-CN catalogue uses no glossary word for ramp
+Lead-in feed	lead-in=Anfahrweg [candidate DE-SCHOENHERR-2002 p. 133]; feed=Vorschub [book-high DPE-II-2020 p. 35]	term not settled: lead-in
+Lead-out arc radius	lead-out=Abfahrweg [candidate DE-SCHOENHERR-2002 p. 211]	term not settled: lead-out
+Before lead-in	lead-in=Anfahrweg [candidate DE-SCHOENHERR-2002 p. 133]	term not settled: lead-in
+After lead-out	lead-out=Abfahrweg [candidate DE-SCHOENHERR-2002 p. 211]	term not settled: lead-out
+Vertical lead-in height	lead-in=Anfahrweg [candidate DE-SCHOENHERR-2002 p. 133]	term not settled: lead-in
+Overlap past the start	overlap=Ueberlappung [candidate IATE 1405353]	term not settled: overlap
+Axis tolerance	axis=Achse [candidate DE-JUNK-2022 p. 35]; tolerance=Toleranz [book-high WFT-3-2004 p. 106]	term not settled: axis
+Infeed	infeed=Zustellung [book-high DPE-II-2020 p. 222]	another sense: the zh-CN catalogue uses no glossary word for infeed
+Finishing passes	finishing=Schlichtbearbeitung [candidate DE-DIETRICH-2020 p. 185]; pass=Durchgang [candidate DE-RATTAT-2020 PDF p. 42]	another sense: the zh-CN catalogue uses no glossary word for pass
+Chamfer width	chamfer=Anfasen [book-high WFT-2-2004 p. 98]	composed; terms settled (does not use the term chamfer=Anfasen)
+Chamfer angle	chamfer=Anfasen [book-high WFT-2-2004 p. 98]	composed; terms settled (does not use the term chamfer=Anfasen)
+Vault - dome floor	floor=Bodenfläche [candidate DE-JUNK-2022 p. 100]	term not settled: floor
+Plunge feed	plunge=Eintauchen [candidate DE-SCHOENHERR-2002 p. 263]; feed=Vorschub [book-high DPE-II-2020 p. 35]	term not settled: plunge
+Max tilt	tilt=Schwenken [candidate DPE-IV-2020 p. 166]	another sense: the zh-CN catalogue uses no glossary word for tilt
+Tool lead angle	tool=Werkzeug [book-high WFT-3-2004 p. 26]; lead angle=- [none ]	term not settled: lead angle
+Tool lag angle	tool=Werkzeug [book-high WFT-3-2004 p. 26]; lag angle=- [none ]	term not settled: lag angle
+Slot width	slot=Nut [candidate DE-SCHOENHERR-2002 p. 85]	term not settled: slot
+Coolant	coolant=Kühlschmierstoff [book-high WFT-2-2004 p. 54]	another sense: the zh-CN catalogue uses no glossary word for coolant
+global (no setups)	setup=Rüsten [candidate WFT-3-2004 p. 116]	term not settled: setup
+Lead in / Lead out	lead-in=Anfahrweg [candidate DE-SCHOENHERR-2002 p. 133]; lead-out=Abfahrweg [candidate DE-SCHOENHERR-2002 p. 211]	another sense: the zh-CN catalogue uses no glossary word for lead-in
+Set origin	origin=Nullpunkt [candidate DE-RATTAT-2020 PDF p. 54]	term not settled: origin
+Set origin (Z only)	origin=Nullpunkt [candidate DE-RATTAT-2020 PDF p. 54]	term not settled: origin
+Clear toolpath	toolpath=Werkzeugbahn [candidate DE-FACHKUNDE-2014 p. 567]	term not settled: toolpath
+Panel setups...	setup=Rüsten [candidate WFT-3-2004 p. 116]	another sense: the zh-CN catalogue uses no glossary word for setup
+      Lands on	land=Fase [book-high WFT-2-2004 p. 130]	composed; terms settled (translator: \"Lands on\" is a verb phrase, not the land (Fase) of a tool)
+    Lay on a plane - pick a face	plane=Arbeitsebene [candidate DE-FRITZ-2018 p. 239]; face=Planfräsen [candidate WFT-2-2004 p. 170]	term not settled: plane, face
+    Lay on a plane - pick three points	plane=Arbeitsebene [candidate DE-FRITZ-2018 p. 239]	term not settled: plane
+    Part alignment	part=Bauteil [candidate DE-JUNK-2022 p. 5]	term not settled: part
+    Part axes - pick an edge or two points for +Y and +X; +Z follows by the right-hand rule	part=Bauteil [candidate DE-JUNK-2022 p. 5]	term not settled: part
+    Pick a vertex in the viewport for the WCS origin	WCS=Werkstückkoordinatensystem [candidate DE-KIEF-2013 p. 227]; origin=Nullpunkt [candidate DE-RATTAT-2020 PDF p. 54]	another sense: the zh-CN catalogue uses no glossary word for WCS
+    Pick the bore's or cylinder's curved wall - its facet normals name the axis	bore=Aufbohren [candidate WFT-2-2004 p. 112]; wall=Wand [candidate IATE 1629086]; axis=Achse [candidate DE-JUNK-2022 p. 35]	another sense: the zh-CN catalogue uses no glossary word for bore
+    Relative to previous setup	setup=Rüsten [candidate WFT-3-2004 p. 116]	term not settled: setup
+    XY zero	zero=Nullpunkt [candidate DE-SCHOENHERR-2002 p. 81]	term not settled: zero
+    Z zero	zero=Nullpunkt [candidate DE-SCHOENHERR-2002 p. 81]	term not settled: zero
+  Located. Edit Offset or Turn to adjust, then Apply locate again.	offset=Werkzeugkorrektur [candidate WFT-3-2004 p. 112]	term not settled: offset
+  No fixture yet - import one on a setup's Fixtures page.	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]; setup=Rüsten [candidate WFT-3-2004 p. 116]; fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	term not settled: setup
+(named only - posts nothing)	post=Postprozessor [candidate DE-KIEF-2013 p. 187]	another sense: the zh-CN catalogue uses no glossary word for post
+(one page per setup, text)	setup=Rüsten [candidate WFT-3-2004 p. 116]	term not settled: setup
+(this setup's tools: CSV or text)	setup=Rüsten [candidate WFT-3-2004 p. 116]; tool=Werkzeug [book-high WFT-3-2004 p. 26]	term not settled: setup
++ Part silhouette	part=Bauteil [candidate DE-JUNK-2022 p. 5]; silhouette=- [none ]	term not settled: part, silhouette
++ Pick a boundary	boundary=- [none ]	term not settled: boundary
++ Stock outline	stock=Rohteil [book-high DPE-I-2019 p. 392]; outline=Umriss [candidate DE-JUNK-2022 p. 34]	term not settled: outline
+1. Set up stock, WCS, and tools in the Setup section.	stock=Rohteil [book-high DPE-I-2019 p. 392]; WCS=Werkstückkoordinatensystem [candidate DE-KIEF-2013 p. 227]; tool=Werkzeug [book-high WFT-3-2004 p. 26]; setup=Rüsten [candidate WFT-3-2004 p. 116]; section=Profilschnitt [book-high ROUTLEDGE-EN-DE-2004 PDF p. 790]	another sense: the zh-CN catalogue uses no glossary word for WCS, section
+2. Create an operation from the ribbon (2D, 3D, Drill, or Multi-axis).	operation=Arbeitsgang [book-high WFT-3-2004 p. 40]; drill=Bohrer [book-high WFT-2-2004 p. 116]; multi-axis=mehrachsig [candidate DE-SCHOENHERR-2002 p. 298]	another sense: the zh-CN catalogue uses no glossary word for operation
+A document without setups posts with the document's post options.	setup=Rüsten [candidate WFT-3-2004 p. 116]; post=Postprozessor [candidate DE-KIEF-2013 p. 187]; post=Postprozessor [candidate DE-KIEF-2013 p. 187]	term not settled: setup, post, post
+A generic vise built from these figures; edit them to match yours.	vise=Maschinenschraubstock [candidate DE-SCHOENHERR-2002 p. 185]	term not settled: vise
+A new machine file copied from the selected machine	machine file=- [none ]	term not settled: machine file
+A new machine file with the keys its kind requires	machine file=- [none ]	term not settled: machine file
+About the setup axes; applied at once.	setup=Rüsten [candidate WFT-3-2004 p. 116]	term not settled: setup
+Add a coolant and its M code to the tool station	coolant=Kühlschmierstoff [book-high WFT-2-2004 p. 54]; tool=Werkzeug [book-high WFT-3-2004 p. 26]	another sense: the zh-CN catalogue uses no glossary word for tool
+Add condition	condition=- [none ]	term not settled: condition
+Add orbit	orbit=Drehen [candidate SolidCraft assets/locales/de.json@080669c39 navbar.orbit]	term not settled: orbit
+Also turn the part so point 1 -> 2 runs along +X (+Y for G19) and move point 1 to the origin.	part=Bauteil [candidate DE-JUNK-2022 p. 5]; origin=Nullpunkt [candidate DE-RATTAT-2020 PDF p. 54]	term not settled: part, origin
+Apply body	body=Volumenkörper [candidate DE-JUNK-2022 p. 35]	term not settled: body
+Arc sweep	sweep=Austragung [candidate DE-JUNK-2022 p. 59]	term not settled: sweep
+Bake posts table XY coordinates relative to the work offset origin. Do not enter a rotation on the control. Control posts rotated WCS coordinates with G68/G69 or ROT RPL=/ROT; do not enter an additional rotation on the control.	post=Postprozessor [candidate DE-KIEF-2013 p. 187]; table=Maschinentisch [candidate DE-RATTAT-2020 PDF p. 22]; work offset=Werkstücknullpunkt [book-high HAAS-DE-MILL-2023 p. 47]; origin=Nullpunkt [candidate DE-RATTAT-2020 PDF p. 54]; control=CNC-Steuerung [book-high WFT-2-2004 p. 64]; control=CNC-Steuerung [book-high WFT-2-2004 p. 64]; post=Postprozessor [candidate DE-KIEF-2013 p. 187]; WCS=Werkstückkoordinatensystem [candidate DE-KIEF-2013 p. 227]; control=CNC-Steuerung [book-high WFT-2-2004 p. 64]	another sense: the zh-CN catalogue uses no glossary word for table, work offset, control, control, WCS, control
+Bar nose radius	bar=Stange [book-high WFT-2-2004 p. 100]; nose radius=Eckenradius [book-high WFT-2-2004 p. 8]	another sense: the zh-CN catalogue uses no glossary word for bar
+Body frame	body=Volumenkörper [candidate DE-JUNK-2022 p. 35]	term not settled: body
+Break profile	profile=Kontur [candidate DE-RATTAT-2020 PDF p. 406]	term not settled: profile
+Clear the migration review warning so this operation can post	operation=Arbeitsgang [book-high WFT-3-2004 p. 40]; post=Postprozessor [candidate DE-KIEF-2013 p. 187]	another sense: the zh-CN catalogue uses no glossary word for operation, post
+Clear to Leave modal	modal=modal [candidate DE-FACHKUNDE-2014 p. 592]	another sense: the zh-CN catalogue uses no glossary word for modal
+Clear wall	wall=Wand [candidate IATE 1629086]	term not settled: wall
+Click a face in the view. The view turns to face it.	face=Planfräsen [candidate WFT-2-2004 p. 170]; view=vereinfachte Ansicht [book-high ROUTLEDGE-EN-DE-2004 PDF p. 1888]; view=vereinfachte Ansicht [book-high ROUTLEDGE-EN-DE-2004 PDF p. 1888]; face=Planfräsen [candidate WFT-2-2004 p. 170]	a camera or screen view in CamCraft; the glossary term is a drawing view
+Click a hole rim or a boss edge in the viewport: the origin goes to its centre.	boss=Zapfen [candidate DE-JUNK-2022 p. 71]; origin=Nullpunkt [candidate DE-RATTAT-2020 PDF p. 54]	term not settled: boss, origin
+Click a yellow marker, a corner or a circle centre of the part in the viewport to set the origin.	part=Bauteil [candidate DE-JUNK-2022 p. 5]; origin=Nullpunkt [candidate DE-RATTAT-2020 PDF p. 54]	term not settled: part, origin
+Click an axis of an origin in the view. The view turns to face the plane of that axis. A click on Z gives the XY work plane.	axis=Achse [candidate DE-JUNK-2022 p. 35]; origin=Nullpunkt [candidate DE-RATTAT-2020 PDF p. 54]; view=vereinfachte Ansicht [book-high ROUTLEDGE-EN-DE-2004 PDF p. 1888]; view=vereinfachte Ansicht [book-high ROUTLEDGE-EN-DE-2004 PDF p. 1888]; face=Planfräsen [candidate WFT-2-2004 p. 170]; plane=Arbeitsebene [candidate DE-FRITZ-2018 p. 239]; axis=Achse [candidate DE-JUNK-2022 p. 35]; plane=Arbeitsebene [candidate DE-FRITZ-2018 p. 239]	a camera or screen view in CamCraft; the glossary term is a drawing view
+Click one flat face in the viewport; it is laid on the plane.	face=Planfräsen [candidate WFT-2-2004 p. 170]; plane=Arbeitsebene [candidate DE-FRITZ-2018 p. 239]	term not settled: face, plane
+Click three corners of the model in the viewport; the plane through them is laid on the plane.	plane=Arbeitsebene [candidate DE-FRITZ-2018 p. 239]; through=Durchgangsbohrung [candidate DE-KIEF-2013 p. 389]; plane=Arbeitsebene [candidate DE-FRITZ-2018 p. 239]	another sense: the zh-CN catalogue uses no glossary word for through
+Close the Setup, Models and Tools sections	setup=Rüsten [candidate WFT-3-2004 p. 116]; tool=Werkzeug [book-high WFT-3-2004 p. 26]; section=Profilschnitt [book-high ROUTLEDGE-EN-DE-2004 PDF p. 790]	another sense: the zh-CN catalogue uses no glossary word for section
+Coarsest pitch	pitch=Gewindesteigung [candidate DE-RATTAT-2020 PDF p. 35]	term not settled: pitch
+Convert to profile	profile=Kontur [candidate DE-RATTAT-2020 PDF p. 406]	term not settled: profile
+Corner relief	corner relief=Eckenentlastung [candidate SolidCraft assets/locales/de.json@080669c39 Corner Relief]	another sense: the zh-CN catalogue uses no glossary word for corner relief
+Create first setup	setup=Rüsten [candidate WFT-3-2004 p. 116]	term not settled: setup
+Cut feed	cut=Schnitt [candidate DE-SCHOENHERR-2002 p. 5]; feed=Vorschub [book-high DPE-II-2020 p. 35]	term not settled: cut
+Cut height	cut=Schnitt [candidate DE-SCHOENHERR-2002 p. 5]	another sense: the zh-CN catalogue uses no glossary word for cut
+Delete profile	profile=Kontur [candidate DE-RATTAT-2020 PDF p. 406]	term not settled: profile
+Derive extruded profile	profile=Kontur [candidate DE-RATTAT-2020 PDF p. 406]	term not settled: profile
+Derive spun profile	profile=Kontur [candidate DE-RATTAT-2020 PDF p. 406]	term not settled: profile
+Descent helix pitch	helix=Helix [book-high DPE-I-2019 p. 544]; pitch=Gewindesteigung [candidate DE-RATTAT-2020 PDF p. 35]	term not settled: pitch
+Detect plate grid	plate=Platte [candidate DE-RATTAT-2020 PDF p. 30]	term not settled: plate
+Detect pockets / slots	pocket=Tasche [book-high DE-KIEF-2013 p. 494]; slot=Nut [candidate DE-SCHOENHERR-2002 p. 85]	term not settled: slot
+Dowel pair	dowel=Passstift [candidate DE-SCHOENHERR-2002 p. 179]	term not settled: dowel
+Draw a soft shadow of the model on the floor.	floor=Bodenfläche [candidate DE-JUNK-2022 p. 100]	another sense: the zh-CN catalogue uses no glossary word for floor
+Drop the axis picks.	axis=Achse [candidate DE-JUNK-2022 p. 35]	term not settled: axis
+Each setup's alignment, work offset, fixtures and tool list are on its own          Setup page in the browser (Open page).	setup=Rüsten [candidate WFT-3-2004 p. 116]; work offset=Werkstücknullpunkt [book-high HAAS-DE-MILL-2023 p. 47]; fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]; tool=Werkzeug [book-high WFT-3-2004 p. 26]; setup=Rüsten [candidate WFT-3-2004 p. 116]	another sense: the zh-CN catalogue uses no glossary word for work offset
+Edit the selected machine file (a shipped one saves as a copy)	machine file=- [none ]	term not settled: machine file
+Diameter, flute length and shank are edited on the tool library's Tool tab.	flute length=Span-Nutlänge [book-high WFT-2-2004 p. 130]; shank=Schaft [book-high WFT-2-2004 p. 134]; tool library=- [none ]; tool=Werkzeug [book-high WFT-3-2004 p. 26]; tab=Steg [candidate DE-RATTAT-2020 PDF p. 415]	another sense: the zh-CN catalogue uses no glossary word for shank, tab
+Open Tool tab	tool=Werkzeug [book-high WFT-3-2004 p. 26]; tab=Steg [candidate DE-RATTAT-2020 PDF p. 415]	another sense: the zh-CN catalogue uses no glossary word for tab
+a ball nose's corner radius is half its diameter: opens Diameter on the tool library's Tool tab	ball-nose=Kugelkopffräser [book-high WFT-2-2004 p. 188]; corner radius=Eckenradius [book-high WFT-2-2004 p. 8]; tool library=- [none ]; tool=Werkzeug [book-high WFT-3-2004 p. 26]; tab=Steg [candidate DE-RATTAT-2020 PDF p. 415]	another sense: the zh-CN catalogue uses no glossary word for tab
+open this field on the tool library's Tool tab	tool library=- [none ]; tool=Werkzeug [book-high WFT-3-2004 p. 26]; tab=Steg [candidate DE-RATTAT-2020 PDF p. 415]	another sense: the zh-CN catalogue uses no glossary word for tab
+open this tool in the tool library window on its Tool tab	tool=Werkzeug [book-high WFT-3-2004 p. 26]; tool library=- [none ]; tool=Werkzeug [book-high WFT-3-2004 p. 26]; tab=Steg [candidate DE-RATTAT-2020 PDF p. 415]	another sense: the zh-CN catalogue uses no glossary word for tab
+Electrode X size	electrode=Elektrode [candidate DE-FACHKUNDE-2014 p. 208]	term not settled: electrode
+Electrode Y size	electrode=Elektrode [candidate DE-FACHKUNDE-2014 p. 208]	term not settled: electrode
+Empty all four feature rows.	feature=Feature [candidate DE-JUNK-2022 p. 4]	term not settled: feature
+Entry plunge feed	entry=Eintauchen [candidate DE-SCHOENHERR-2002 p. 263]; plunge=Eintauchen [candidate DE-SCHOENHERR-2002 p. 263]; feed=Vorschub [book-high DPE-II-2020 p. 35]	another sense: the zh-CN catalogue uses no glossary word for entry, plunge
+Entry run-in	entry=Eintauchen [candidate DE-SCHOENHERR-2002 p. 263]	another sense: the zh-CN catalogue uses no glossary word for entry
+Extrude axis	extrude=Extrusion [candidate DE-JUNK-2022 p. 35]; axis=Achse [candidate DE-JUNK-2022 p. 35]	term not settled: extrude, axis
+Finest pitch	pitch=Gewindesteigung [candidate DE-RATTAT-2020 PDF p. 35]	term not settled: pitch
+Fit margin	fit=Passung [candidate DE-JUNK-2022 p. 146]	another sense: the zh-CN catalogue uses no glossary word for fit
+Fit to Models pads each face of the box by its own allowance	fit=Passung [candidate DE-JUNK-2022 p. 146]; face=Planfräsen [candidate WFT-2-2004 p. 170]; allowance=Aufmaß [book-high WFT-2-2004 p. 18]	another sense: the zh-CN catalogue uses no glossary word for fit
+Fit to the stock needs a stock: this setup has none yet.	fit=Passung [candidate DE-JUNK-2022 p. 146]; stock=Rohteil [book-high DPE-I-2019 p. 392]; stock=Rohteil [book-high DPE-I-2019 p. 392]; setup=Rüsten [candidate WFT-3-2004 p. 116]	another sense: the zh-CN catalogue uses no glossary word for fit
+Fixed jaw at row	fixed jaw=- [none ]	term not settled: fixed jaw
+Flank angle (deg)	flank=Freifläche [book-high DPE-II-2020 p. 37]	another sense: the zh-CN catalogue uses no glossary word for flank
+Floor stepover	floor=Bodenfläche [candidate DE-JUNK-2022 p. 100]; stepover=Arbeitseingriff [book-high DPE-II-2020 p. 92]	another sense: the zh-CN catalogue uses no glossary word for stepover
+Frame gouge	gouge=- [none ]	term not settled: gouge
+Frame rest	rest=Restmaterial [candidate DE-SCHOENHERR-2002 p. 299]	another sense: the zh-CN catalogue uses no glossary word for rest
+Generic workholding built from these figures; edit them to match yours.	workholding=Spannmittel für Werkstücke [book-high WFT-3-2004 p. 227]	another sense: the zh-CN catalogue uses no glossary word for workholding
+Helix pitch	helix=Helix [book-high DPE-I-2019 p. 544]; pitch=Gewindesteigung [candidate DE-RATTAT-2020 PDF p. 35]	term not settled: pitch
+Import a model or set stock to anchor the origin on a point.	stock=Rohteil [book-high DPE-I-2019 p. 392]; origin=Nullpunkt [candidate DE-RATTAT-2020 PDF p. 54]	term not settled: origin
+In change order. Cut and rapid are path lengths.	order=Reihenfolge [candidate DE-SCHOENHERR-2002 p. 203]; cut=Schnitt [candidate DE-SCHOENHERR-2002 p. 5]; rapid=Eilgang [book-high WFT-2-2004 p. 66]; path=Werkzeugbahn [book-high DPE-I-2019 p. 546]	another sense: the zh-CN catalogue uses no glossary word for path
+Insert nose radius	insert=Wendeschneidplatte [book-high DPE-II-2020 p. 106]; nose radius=Eckenradius [book-high WFT-2-2004 p. 8]	another sense: the zh-CN catalogue uses no glossary word for insert
+It is also the stock solid (Setup > Stock).	stock=Rohteil [book-high DPE-I-2019 p. 392]; solid=Volumenkörper [candidate DE-JUNK-2022 p. 13]; setup=Rüsten [candidate WFT-3-2004 p. 116]; stock=Rohteil [book-high DPE-I-2019 p. 392]	term not settled: solid, setup
+Jaw faces	jaw=Spannbacke [candidate DE-DIETRICH-2020 p. 84]; face=Planfräsen [candidate WFT-2-2004 p. 170]	term not settled: jaw, face
+Lead-out length	lead-out=Abfahrweg [candidate DE-SCHOENHERR-2002 p. 211]	another sense: the zh-CN catalogue uses no glossary word for lead-out
+Make the faces of the model darker in their corners.	face=Planfräsen [candidate WFT-2-2004 p. 170]	term not settled: face
+Max ramp leg	ramp=Rampe [candidate DE-RATTAT-2020 PDF p. 278]	term not settled: ramp
+Max stay-down distance	stay down=- [none ]	term not settled: stay down
+Mesh repair	mesh=Netz [candidate SolidCraft assets/locales/de.json@080669c39 Mesh]	term not settled: mesh
+Model origin	origin=Nullpunkt [candidate DE-RATTAT-2020 PDF p. 54]	term not settled: origin
+Mount a machine on the active setup to show its work envelope.	setup=Rüsten [candidate WFT-3-2004 p. 116]; envelope=Arbeitsraum [book-high WFT-3-2004 p. 76]	term not settled: setup
+Move the moving jaw against the setup's stock, as the vise stands	jaw=Spannbacke [candidate DE-DIETRICH-2020 p. 84]; setup=Rüsten [candidate WFT-3-2004 p. 116]; stock=Rohteil [book-high DPE-I-2019 p. 392]; vise=Maschinenschraubstock [candidate DE-SCHOENHERR-2002 p. 185]	term not settled: jaw, setup, vise
+Move the part	part=Bauteil [candidate DE-JUNK-2022 p. 5]	term not settled: part
+Move this jaw to the hole nearest the stock that clears it and slide it to touch, as the stock stands now	jaw=Spannbacke [candidate DE-DIETRICH-2020 p. 84]; stock=Rohteil [book-high DPE-I-2019 p. 392]; stock=Rohteil [book-high DPE-I-2019 p. 392]	term not settled: jaw
+Neck slot width	neck=- [none ]; slot=Nut [candidate DE-SCHOENHERR-2002 p. 85]	term not settled: neck, slot
+New setup	setup=Rüsten [candidate WFT-3-2004 p. 116]	term not settled: setup
+No DXF profiles on this stock.	profile=Kontur [candidate DE-RATTAT-2020 PDF p. 406]; stock=Rohteil [book-high DPE-I-2019 p. 392]	term not settled: profile
+No operation in this setup uses a tool yet.	operation=Arbeitsgang [book-high WFT-3-2004 p. 40]; setup=Rüsten [candidate WFT-3-2004 p. 116]; tool=Werkzeug [book-high WFT-3-2004 p. 26]	another sense: the zh-CN catalogue uses no glossary word for operation
+No operation uses it as a source.	operation=Arbeitsgang [book-high WFT-3-2004 p. 40]	another sense: the zh-CN catalogue uses no glossary word for operation
+No rotary subplate in this setup: judged on the machine's figure.	rotary=Rundtisch [candidate WFT-2-2004 p. 140]; subplate=- [none ]; setup=Rüsten [candidate WFT-3-2004 p. 116]	another sense: the zh-CN catalogue uses no glossary word for rotary
+No saved setups yet.	setup=Rüsten [candidate WFT-3-2004 p. 116]	term not settled: setup
+None - pick faces or edges the tool assembly must never touch.	face=Planfräsen [candidate WFT-2-2004 p. 170]; tool=Werkzeug [book-high WFT-3-2004 p. 26]; assembly=Baugruppe [book-high WFT-3-2004 p. 4]	another sense: the zh-CN catalogue uses no glossary word for assembly
+Not a plate	plate=Platte [candidate DE-RATTAT-2020 PDF p. 30]	term not settled: plate
+Number of passes	pass=Durchgang [candidate DE-RATTAT-2020 PDF p. 42]	term not settled: pass
+Offset (setup X / Y / Z), part relative to the fixture:	offset=Werkzeugkorrektur [candidate WFT-3-2004 p. 112]; setup=Rüsten [candidate WFT-3-2004 p. 116]; part=Bauteil [candidate DE-JUNK-2022 p. 5]; fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	term not settled: offset, setup, part
+Open the Setup, Models and Tools sections	setup=Rüsten [candidate WFT-3-2004 p. 116]; tool=Werkzeug [book-high WFT-3-2004 p. 26]; section=Profilschnitt [book-high ROUTLEDGE-EN-DE-2004 PDF p. 790]	another sense: the zh-CN catalogue uses no glossary word for section
+Open the Tool library from Tools to browse or create tools.	tool library=- [none ]; tool=Werkzeug [book-high WFT-3-2004 p. 26]; tool=Werkzeug [book-high WFT-3-2004 p. 26]	term not settled: tool library
+Parallel edges stay parallel. Sizes do not change with distance.	parallel=- [none ]; parallel=- [none ]	term not settled: parallel, parallel
+Part faces	part=Bauteil [candidate DE-JUNK-2022 p. 5]; face=Planfräsen [candidate WFT-2-2004 p. 170]	term not settled: part, face
+Part number	part=Bauteil [candidate DE-JUNK-2022 p. 5]	term not settled: part
+Peck depth	peck=- [none ]	term not settled: peck
+Pick a face, edge, corner or wall in the viewport for this row.	face=Planfräsen [candidate WFT-2-2004 p. 170]; wall=Wand [candidate IATE 1629086]	term not settled: face, wall
+Pick a part face or point, then the fixture face or point it sits on - up to three mates.	part=Bauteil [candidate DE-JUNK-2022 p. 5]; face=Planfräsen [candidate WFT-2-2004 p. 170]; fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]; face=Planfräsen [candidate WFT-2-2004 p. 170]; mate=Verknüpfung [candidate DE-JUNK-2022 p. 104]	term not settled: part, face, face, mate
+Pick faces of the part itself.	face=Planfräsen [candidate WFT-2-2004 p. 170]; part=Bauteil [candidate DE-JUNK-2022 p. 5]	term not settled: face, part
+Pick faces of the stock. The part moves and the stock follows it, so the part keeps its place in the stock.	face=Planfräsen [candidate WFT-2-2004 p. 170]; stock=Rohteil [book-high DPE-I-2019 p. 392]; part=Bauteil [candidate DE-JUNK-2022 p. 5]; stock=Rohteil [book-high DPE-I-2019 p. 392]; part=Bauteil [candidate DE-JUNK-2022 p. 5]; stock=Rohteil [book-high DPE-I-2019 p. 392]	term not settled: face, part, part
+Picks each tool's cutting-data row for this setup's operations: the stock's material, else the document's, else the tool's Unknown row	tool=Werkzeug [book-high WFT-3-2004 p. 26]; cutting data=Schnittdaten [candidate DE-FACHKUNDE-2014 p. 160]; setup=Rüsten [candidate WFT-3-2004 p. 116]; operation=Arbeitsgang [book-high WFT-3-2004 p. 40]; stock=Rohteil [book-high DPE-I-2019 p. 392]; material=Werkstoff [book-high WFT-3-2004 p. 14]; tool=Werkzeug [book-high WFT-3-2004 p. 26]	another sense: the zh-CN catalogue uses no glossary word for operation
+Pierce delay	pierce=- [none ]	term not settled: pierce
+Pierce height	pierce=- [none ]	term not settled: pierce
+Pierce method	pierce=- [none ]	term not settled: pierce
+Pierce time (s)	pierce=- [none ]	term not settled: pierce
+Place a DXF drawing on the top of this stock, as a profile for 2D, plasma and wire EDM operations	drawing=Zeichnung, technische [book-high WFT-3-2004 p. 228]; stock=Rohteil [book-high DPE-I-2019 p. 392]; profile=Kontur [candidate DE-RATTAT-2020 PDF p. 406]; wire EDM=Drahterosion [book-high DPE-II-2020 p. 332]; operation=Arbeitsgang [book-high WFT-3-2004 p. 40]	another sense: the zh-CN catalogue uses no glossary word for drawing, operation
+Place origin	origin=Nullpunkt [candidate DE-RATTAT-2020 PDF p. 54]	term not settled: origin
+Place profile	profile=Kontur [candidate DE-RATTAT-2020 PDF p. 406]	term not settled: profile
+Place this setup WCS on the picked frame.	setup=Rüsten [candidate WFT-3-2004 p. 116]; WCS=Werkstückkoordinatensystem [candidate DE-KIEF-2013 p. 227]	another sense: the zh-CN catalogue uses no glossary word for WCS
+Plane orientation	plane=Arbeitsebene [candidate DE-FRITZ-2018 p. 239]	term not settled: plane
+Plate thickness	plate=Platte [candidate DE-RATTAT-2020 PDF p. 30]	term not settled: plate
+Pockets and slots	pocket=Tasche [book-high DE-KIEF-2013 p. 494]; slot=Nut [candidate DE-SCHOENHERR-2002 p. 85]	term not settled: slot
+Post options	post=Postprozessor [candidate DE-KIEF-2013 p. 187]	term not settled: post
+Post script options	post=Postprozessor [candidate DE-KIEF-2013 p. 187]	term not settled: post
+Probe budget	probe=Messtaster [book-high WFT-3-2004 p. 108]	another sense: the zh-CN catalogue uses no glossary word for probe
+Profile X	profile=Kontur [candidate DE-RATTAT-2020 PDF p. 406]	term not settled: profile
+Profile Y	profile=Kontur [candidate DE-RATTAT-2020 PDF p. 406]	term not settled: profile
+Profile angle (deg)	profile=Kontur [candidate DE-RATTAT-2020 PDF p. 406]	term not settled: profile
+Ramp / helix / arc feed	ramp=Rampe [candidate DE-RATTAT-2020 PDF p. 278]; helix=Helix [book-high DPE-I-2019 p. 544]; feed=Vorschub [book-high DPE-II-2020 p. 35]	term not settled: ramp
+Read the machine files again	machine file=- [none ]	term not settled: machine file
+Read the post folder again	post=Postprozessor [candidate DE-KIEF-2013 p. 187]	term not settled: post
+Read-only Q&A mode: tool execution is disabled.	tool=Werkzeug [book-high WFT-3-2004 p. 26]	another sense: the zh-CN catalogue uses no glossary word for tool
+Regenerate the block where it stands	block=NC-Satz [candidate DE-KIEF-2013 p. 114]	another sense: the zh-CN catalogue uses no glossary word for block
+Repair mesh	mesh=Netz [candidate SolidCraft assets/locales/de.json@080669c39 Mesh]	term not settled: mesh
+Reset boundary	boundary=- [none ]	term not settled: boundary
+Rest stock from	rest=Restmaterial [candidate DE-SCHOENHERR-2002 p. 299]; stock=Rohteil [book-high DPE-I-2019 p. 392]	another sense: the zh-CN catalogue uses no glossary word for rest
+Run the wall's axis the other way.	wall=Wand [candidate IATE 1629086]; axis=Achse [candidate DE-JUNK-2022 p. 35]	term not settled: wall, axis
+Save the open panels as they stand, or put a saved setup back.	setup=Rüsten [candidate WFT-3-2004 p. 116]	term not settled: setup
+Saved setups	setup=Rüsten [candidate WFT-3-2004 p. 116]	term not settled: setup
+Select an operation in the browser to edit its parameters, or create a new one.	operation=Arbeitsgang [book-high WFT-3-2004 p. 40]	another sense: the zh-CN catalogue uses no glossary word for operation
+Set the picked face onto the plane (e.g. Z 0 for G17); off keeps the part where it is.	face=Planfräsen [candidate WFT-2-2004 p. 170]; plane=Arbeitsebene [candidate DE-FRITZ-2018 p. 239]; part=Bauteil [candidate DE-JUNK-2022 p. 5]	term not settled: face, plane, part
+Set the points onto the plane (e.g. Z 0 for G17); off keeps the part where it is.	plane=Arbeitsebene [candidate DE-FRITZ-2018 p. 239]; part=Bauteil [candidate DE-JUNK-2022 p. 5]	term not settled: plane, part
+Show the axes of the world origin, and the ground grid with them.	origin=Nullpunkt [candidate DE-RATTAT-2020 PDF p. 54]	term not settled: origin
+Show the ground grid below the model. The grid needs the origin axes.	origin=Nullpunkt [candidate DE-RATTAT-2020 PDF p. 54]	term not settled: origin
+Steep stepover	stepover=Arbeitseingriff [book-high DPE-II-2020 p. 92]	another sense: the zh-CN catalogue uses no glossary word for stepover
+Stock axis	stock=Rohteil [book-high DPE-I-2019 p. 392]; axis=Achse [candidate DE-JUNK-2022 p. 35]	term not settled: axis
+Stock faces	stock=Rohteil [book-high DPE-I-2019 p. 392]; face=Planfräsen [candidate WFT-2-2004 p. 170]	term not settled: face
+Stock top over the jaws	stock=Rohteil [book-high DPE-I-2019 p. 392]; jaws=Spannbacken [candidate DE-FRITZ-2018 p. 188]	term not settled: jaws
+Switch post	post=Postprozessor [candidate DE-KIEF-2013 p. 187]	term not settled: post
+The adjustable jaw goes on the nearest hole clear of the stock and slides to touch it.	jaw=Spannbacke [candidate DE-DIETRICH-2020 p. 84]; stock=Rohteil [book-high DPE-I-2019 p. 392]	term not settled: jaw
+The angle about the axis it landed on, applied after the landing.	axis=Achse [candidate DE-JUNK-2022 p. 35]	term not settled: axis
+The collision check sees the plate as a solid slab (holes drawn solid).	collision=Kollision [book-high WFT-2-2004 p. 84]; plate=Platte [candidate DE-RATTAT-2020 PDF p. 30]; solid=Volumenkörper [candidate DE-JUNK-2022 p. 13]; solid=Volumenkörper [candidate DE-JUNK-2022 p. 13]	another sense: the zh-CN catalogue uses no glossary word for solid, solid
+The document has changed since this post was refused - post again to check it.	post=Postprozessor [candidate DE-KIEF-2013 p. 187]; post=Postprozessor [candidate DE-KIEF-2013 p. 187]	term not settled: post, post
+The first setup has no setup before it to take stock from.	setup=Rüsten [candidate WFT-3-2004 p. 116]; setup=Rüsten [candidate WFT-3-2004 p. 116]; stock=Rohteil [book-high DPE-I-2019 p. 392]	term not settled: setup, setup
+The fixture comes to the part; the part keeps its place.	fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]; part=Bauteil [candidate DE-JUNK-2022 p. 5]; part=Bauteil [candidate DE-JUNK-2022 p. 5]	term not settled: part, part
+The models' bounding box - what Fit to Models wraps, plus the fit margin	fit=Passung [candidate DE-JUNK-2022 p. 146]; fit=Passung [candidate DE-JUNK-2022 p. 146]	another sense: the zh-CN catalogue uses no glossary word for fit, fit
+The part (and the stock that follows it) goes into the fixture.	part=Bauteil [candidate DE-JUNK-2022 p. 5]; stock=Rohteil [book-high DPE-I-2019 p. 392]; fixture=Spannvorrichtung [book-high DPE-I-2019 p. 11]	term not settled: part

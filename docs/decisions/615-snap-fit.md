@@ -16,10 +16,12 @@
 
 - The arm bends across its broadest flat faces (the plane direction with the most picked area).
   Its length runs along the other plane direction in which the picked faces reach furthest.
-- L, h and Y come from the **side faces** only: the plane faces across both of those directions.
+- The outline that L runs along comes from the **side faces** only: the plane faces across both
+  of those directions.
   A broad face that goes on into the wall does not change L (review of #652, B4).
 - **h** is the gap between the thinnest pair of picked broad faces that face away from each
-  other (the arm, not the hook's top). The thickness of the end of the outline is not used: a
+  other and cover a common part of the length (the arm, not the hook's top or a groove under
+  the hook). The thickness of the end of the outline is not used: a
   root fillet or a ramp hook changes it (review of #652, BLOCKER).
 - **The hook** is a picked face across the length that stands fully outside the arm's
   thickness (the contact face). **Y** is how far it stands out. A catch faces the wall, so the
@@ -29,8 +31,13 @@
   hook. It does not run to the free tip: Fig. 9.01 of Ticona ends L at the hook, and a longer L
   gives a lower strain, so measuring to the tip is on the unsafe side (review of #652, B3).
 - **Refused, with the reason:** no pair of broad faces, no hook face, hooks on both sides, a
-  bump in the middle of the outline (root end not clear). A fillet or a thick root does not
-  change h, L or Y. The method trusts the outward normals of the faces.
+  bump in the middle of the outline (root end not clear), and an arm whose thickness is not one
+  value. The method trusts the outward normals of the faces.
+- **One thickness.** From the root to the contact face, no picked broad face may lie at another
+  level, and the faces at the two levels must cover the stretch. Up to h at each end may be
+  uncovered: a root radius, or a corner radius at the hook. So a taper or a root radius shorter
+  than h is measured as the straight arm, and a thick root, a step or a longer taper is refused
+  (review of #652 at 626ea07b: h from a thinner part gives too low a strain).
 - A pick with no broad faces, no side faces or no hook is refused, and the message names what
   the check assumed: the broadest picked faces are the faces the arm bends across, so the arm is
   wider than it is thick; the hook is in the pick.
@@ -69,5 +76,5 @@ on CamCraftLabs#615: the pull request says `Refs #615`, not `Fixes`.
 
 **Cost to change.** The input contract (`snap_arms` in `Settings`, the MCP schema and the plugin
 field) is public: a rename needs a change in all three. The measuring method is local to
-`crates/mold/src/snap.rs`; the numbers and the table rows are in `data/mold/rules.json` and
+`crates/mold/src/snap_arm.rs`; the numbers and the table rows are in `data/mold/rules.json` and
 `STRAIN_KEYS`.
