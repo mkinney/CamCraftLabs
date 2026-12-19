@@ -200,7 +200,8 @@ class ApplyAll(unittest.TestCase):
     def go(self, *replies):
         run = FakeRunner(replies)
         groups = [group("a"), group("b"), group("c")]
-        out = cc.apply_all(run, "x.sc", self.base, groups, "y.sc")
+        out = cc.apply_all(run, "x.sc", self.base, groups, "y.sc", "control.sc")
+        self.out = out
         names = [g["name"] for g in out["good"]], [g["name"] for g in out["untried"]]
         return *names, *[[(g and g["name"], w) for g, w in out[k]] for k in ("bad", "limits")]
 
@@ -214,8 +215,8 @@ class ApplyAll(unittest.TestCase):
 
     def test_two_groups_that_only_fail_together_are_reported(self):
         # b and c are good without each other: c is the one that fails beside b.
-        good, _, bad, _ = self.go(after(90.0), after(100.0), after(100.0), after(90.0), after(100.0),
-                                  after(100.0))
+        good, _, bad, _ = self.go(after(90.0), after(100.0), after(100.0), after(100.0), after(90.0),
+                                  after(100.0), after(100.0))
         self.assertEqual((good, [g for g, _ in bad]), (["a", "b"], ["c"]))
 
     def test_a_failure_only_of_all_at_once_is_a_failure(self):
@@ -223,9 +224,24 @@ class ApplyAll(unittest.TestCase):
         self.assertEqual((good, bad), (["a", "b", "c"], [(None, "too many")]))
 
     def test_a_change_that_typing_the_same_numbers_again_makes_too_is_a_limit(self):
-        good, _, bad, limits = self.go(after(90.0), after(100.0), after(90.0), after(90.0),
-                                       after(100.0), after(100.0))
+        good, _, bad, limits = self.go(after(90.0), after(90.0))
+        self.assertEqual((good, bad, [g for g, _ in limits]), (["a", "b", "c"], [], [None]))
+        # What follows is compared with the design with the numbers typed again.
+        self.assertEqual((self.out["base"]["volume"], self.out["control"]), (90.0, "control.sc"))
+
+    def test_the_same_for_one_group_when_all_at_once_differ(self):
+        good, _, bad, limits = self.go(after(80.0), after(90.0), after(100.0), after(90.0),
+                                       after(90.0), after(100.0), after(100.0))
         self.assertEqual((good, bad, [g for g, _ in limits]), (["a", "c"], [], ["b"]))
+        self.assertEqual((self.out["base"], self.out["control"]), (self.base, None))
+
+    def test_the_control_does_not_excuse_a_part_that_only_the_plugin_moves(self):
+        moved = looks(90.0)
+        moved[2]["bodies"][0]["center_of_mass"] = [9, 5, 5]
+        typed = looks(90.0)
+        typed[2]["bodies"][0]["center_of_mass"] = [5, 5, 5]
+        good, _, bad, limits = self.go((moved, None), (typed, None), *[([], "refused")] * 3)
+        self.assertEqual((good, limits, len(bad)), ([], [], 3))
 
     def test_the_groups_the_time_does_not_allow_are_counted(self):
         good, untried, bad, _ = self.go(([], "refused"), ([], "a is refused"))

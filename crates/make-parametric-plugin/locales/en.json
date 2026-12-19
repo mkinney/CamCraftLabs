@@ -29,7 +29,7 @@
   "status.scanned": "{groups} groups of plain numbers in {inputs} inputs; {ticked} ticked. Click a row to tick or untick it, double-click it (or Rename) to change its name, then Apply.",
   "status.nothing": "No plain numbers found: every input of this design is already an expression or a parameter.",
   "status.applied": "Made {params} parameters; {inputs} inputs now follow them. One Undo takes it all back.",
-  "status.applied_part": "Made {params} parameters; {inputs} inputs now follow them. One Apply makes at most {max}: {left} ticked groups are left, press Apply again for them.",
+  "status.applied_part": "Made {params} parameters; {inputs} inputs now follow them. One Apply makes at most {max} and sets at most {most} inputs: {left} ticked groups are left, press Apply again for them.",
   "status.none_ticked": "No group is ticked: click a row to tick it, then Apply.",
   "status.stale": "The design has changed since the scan. Press Scan again.",
   "status.not_scanned": "Press Scan first.",

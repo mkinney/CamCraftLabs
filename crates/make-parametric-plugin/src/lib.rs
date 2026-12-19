@@ -30,18 +30,20 @@ pub mod text;
 mod component;
 
 use serde_json::{Value, json};
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 /// The most features a scan reads.
 pub const MAX_FEATURES: usize = 20_000;
-/// The most [`detail_calls`] of a run. With [`MAX_APPLY`], [`MAX_CHANGE_CALLS`] and the eight
+/// The most [`detail_calls`] of a run. With [`MAX_APPLY`], [`MAX_CHANGE_CALLS`] and the fourteen
 /// other calls of an Apply it stays below the 256 calls that SolidCraft allows a run
 /// ([`manifest::HOST_CALLS`]).
 pub const MAX_DETAILS: usize = 105;
-/// The most `parameters.change` calls of one Apply. No check holds it there: SolidCraft gives a
-/// plugin no reply over 1 MiB, and `parameters.list` needs more than 175 bytes for an input, so
-/// a design that can be scanned has fewer than 6,000 inputs ([`plan::MAX_CHANGES`] a call).
+/// The most `parameters.change` calls of an Apply of more than one group ([`plan::MAX_CHANGES`]
+/// inputs each).
 pub const MAX_CHANGE_CALLS: usize = 12;
+/// The most left-out inputs and features that a scan reply lists one by one; it counts them all.
+/// SolidCraft takes no reply over 1 MiB from a plugin.
+pub const MAX_SKIPPED: usize = 500;
 /// The most parameters one Apply makes (one `parameters.add` each).
 pub const MAX_APPLY: usize = 120;
 
@@ -113,6 +115,10 @@ pub fn skipped_replies(doc: &Value, details: &[Value], list: &Value) -> Vec<skip
 
 /// The reply of a scan: the groups as agents read them, and what was left out and why.
 pub fn scan_reply(groups: &[group::Group], skipped: &[skip::Skip]) -> Value {
+    let mut counts: BTreeMap<&str, usize> = BTreeMap::new();
+    for s in skipped {
+        *counts.entry(s.reason.code()).or_default() += 1;
+    }
     json!({
         "groups": groups.iter().map(|g| {
             let mut v = g.to_json();
@@ -121,7 +127,8 @@ pub fn scan_reply(groups: &[group::Group], skipped: &[skip::Skip]) -> Value {
         }).collect::<Vec<_>>(),
         "ticked": groups.iter().filter(|g| g.ticked).count(),
         "inputs": groups.iter().map(|g| g.members.len()).sum::<usize>(),
-        "skipped": skipped.iter().map(skip::Skip::to_json).collect::<Vec<_>>(),
+        "skipped": skipped.iter().take(MAX_SKIPPED).map(skip::Skip::to_json).collect::<Vec<_>>(),
+        "skipped_counts": counts,
         "status": panel::scanned(groups),
     })
 }

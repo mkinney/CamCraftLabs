@@ -130,8 +130,8 @@ def by_hand(group, up):
 
 
 def retyped(groups):
-    """Each input of `groups` typed again as an expression with the same value: what an Apply does
-    to the design, without the plugin."""
+    """Each input of `groups` set to the number it has, as an expression that is new to it: what an
+    Apply does to the design, without the plugin."""
     return {m["param"]: f"({m['expression']}) * 1" for g in groups for m in g["members"]}
 
 

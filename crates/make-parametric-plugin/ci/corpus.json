@@ -27,7 +27,7 @@
       "design": "assets/render/selene/models/SELENE-functional.solidcraft",
       "result": "fail",
       "because": "command result size (1048576 bytes): parameters.list returned",
-      "why": "Its 5,233 feature inputs make a parameters.list reply over the 1 MiB that SolidCraft gives a plugin, and the command has no pages: no plugin can list them."
+      "why": "Its 5,233 feature inputs make a parameters.list reply of about 1.13 MB, over the 1 MiB that SolidCraft gives a plugin. The plugin reads the list by source, but these are all of one source (`feature`), and the command has no pages: no plugin can list them."
     },
     {
       "design": "assets/render/selene/source/SELENE-showcase.solidcraft",

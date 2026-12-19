@@ -9,10 +9,11 @@ read: each design is saved as a copy in the scratch folder first, and only resul
 1. open it (a .json is a command script: SolidCraft runs it) and save a copy; measure it;
 2. scan it with the installed plugin;
 3. Apply as the button does (the ticked groups): the part must stay as it was;
-4. Apply every group of the scan, ticked or not: the part must stay as it was. When that fails,
-   the groups are added one at a time, so that the report names each one at fault, and the others
-   go on. Where the same inputs typed again with the same value change the part in the same way,
-   that is a limit of SolidCraft or the design, not a failure;
+4. Apply every group of the scan, ticked or not: the part must stay as it was. When it does not,
+   the control: the same numbers typed again into the same inputs, without the plugin. If that
+   changes the part in the same way, it is a limit of SolidCraft or the design, not a failure.
+   Else the groups are added one at a time, so that the report names each one at fault, and the
+   others go on;
 5. for each new parameter: 10% more (a count: one more), rebuild, measure, set it back, measure.
    The same change is typed into the original design's inputs, without the plugin. The part must
    follow the parameter as it follows the typed numbers (corpus_compare.py `verdict`).
@@ -46,6 +47,7 @@ MAX_APPLY = 120
 NO_ANSWER = "no answer"
 # The most inputs that SolidCraft sets in one parameters.change.
 MAX_CHANGES = 500
+RETYPED = "the same numbers typed again by hand do this too: "
 
 
 class OutOfTime(Exception):
@@ -147,23 +149,32 @@ def change(changes):
             for k in range(0, len(items), MAX_CHANGES)]
 
 
-def by_hand_too(run, design, groups, after):
-    """True when the inputs of `groups` typed again with the values they have change the part to
-    `after`, as the Apply did."""
-    results, error = run.steps(design, [*change(cmp.retyped(groups)), *LOOK])
-    return not error and cmp.same_state(cmp.state(results[-2], results[-1]), after)
+def by_hand_too(run, design, groups, after, save=None):
+    """The control of an Apply that changed the part to `after`: True when the inputs of `groups`
+    typed again with the values they have change it in the same way."""
+    steps = change(cmp.retyped(groups))
+    tail = [{"command": "file.save_as", "params": {"path": save}}] if save else []
+    results, error = run.steps(design, [*steps, *LOOK, *tail])
+    if error:
+        return False
+    return cmp.same_state(cmp.state(results[len(steps)], results[len(steps) + 1]), after)
 
 
-def apply_all(run, design, base, groups, save):
+def apply_all(run, design, base, groups, save, control):
     """Applies every group and saves the design. Returns {"good": the groups applied, "bad" and
-    "limits": [(group, why)], "untried": the groups that the time did not allow}. "limits" are the
-    ones that change the part as their numbers typed again do."""
-    out = {"good": [], "bad": [], "limits": [], "untried": []}
+    "limits": [(group, why)], "untried": the groups that the time did not allow, "base": the state
+    of the saved design, "control": the design with the numbers typed again, when the saved design
+    is to be compared with that one}. "limits" are the ones that change the part as their numbers
+    typed again do."""
+    out = {"good": [], "bad": [], "limits": [], "untried": [], "base": base, "control": None}
     why = "not run"
     try:
-        why, _ = applied(run, design, base, groups, save)
+        why, after = applied(run, design, base, groups, save)
         if why is None:
             return {**out, "good": list(groups)}
+        if after and by_hand_too(run, design, groups, after, control):
+            return {**out, "good": list(groups), "limits": [(None, RETYPED + why)], "base": after,
+                    "control": control}
         for k, g in enumerate(groups):
             out["untried"] = groups[k:]
             trial = [*out["good"], g]
@@ -171,7 +182,7 @@ def apply_all(run, design, base, groups, save):
             if reason is None:
                 out["good"].append(g)
             elif after and by_hand_too(run, design, trial, after):
-                out["limits"].append((g, f"{reason}; also when the numbers are typed again by hand"))
+                out["limits"].append((g, RETYPED + reason))
             else:
                 out["bad"].append((g, reason))
         out["untried"] = []
@@ -252,24 +263,30 @@ def check(run, source, row):
         return
     groups = results[2]["groups"]
     row.update(inputs=results[2]["inputs"], groups=len(groups), ticked=results[2]["ticked"])
-    reasons = [s["reason"] for s in results[2].get("skipped", [])]
-    row["skipped"] = {r: reasons.count(r) for r in sorted(set(reasons))}
+    row["skipped"] = results[2].get("skipped_counts", {})
     if not groups:
         return
     row["not_run"] = len(groups)
     if row["ticked"]:
-        why, _ = applied(run, design, base, None)
+        why, after = applied(run, design, base, None)
         row["button_ok"] = why is None
+        ticked = [g for g in groups if g["ticked"]][:MAX_APPLY]
         if why:
-            row["failures"].append({**where(None), "step": "apply the ticked groups", "why": why})
-    parametric = os.path.join(run.folder, "parametric.sc")
-    a = apply_all(run, design, base, groups[:MAX_APPLY], parametric)
+            hand = after and by_hand_too(run, design, ticked, after)
+            row["limits" if hand else "failures"].append(
+                {**where(None), "step": "apply the ticked groups", "why": RETYPED + why if hand else why})
+    parametric, control = (os.path.join(run.folder, n) for n in ("parametric.sc", "control.sc"))
+    a = apply_all(run, design, base, groups[:MAX_APPLY], parametric, control)
+    base, design = a["base"], a["control"] or design
     row["applied"] = len(a["good"])
     row["failures"] += [{**where(g), "step": "apply", "why": w} for g, w in a["bad"]]
     row["limits"] += [{**where(g), "step": "apply", "why": w} for g, w in a["limits"]]
     row["not_run"] = len(groups[MAX_APPLY:]) + len(a["untried"])
-    mine = moves(run, parametric, base, a["good"], cmp.by_parameter)
-    hand = moves(run, design, base, a["good"], cmp.by_hand)
+    mine, hand = {}, {}
+    for k in range(0, len(a["good"]), AT_ONCE):  # In turn: when the time runs out, both have the same.
+        some = a["good"][k:k + AT_ONCE]
+        mine.update(moves(run, parametric, base, some, cmp.by_parameter))
+        hand.update(moves(run, design, base, some, cmp.by_hand))
     tally = {"ok": 0, "no effect": 0, "limit": 0, "moves": 0, "fail": 0}
     row["returns"] = 0
     for g in a["good"]:

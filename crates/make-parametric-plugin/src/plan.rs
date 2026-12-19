@@ -1,6 +1,7 @@
 //! What Apply and Rename do, as plain data: which groups become parameters under which names,
 //! the `parameters.add` calls and the `parameters.change` calls that set every input of those
-//! groups to its parameter (one call, or one per 500 inputs), and the checks that refuse a bad or taken name first.
+//! groups to its parameter (one call, or one per 500 inputs), and the checks that refuse a bad or
+//! taken name first.
 //! Provenance: our own code against SolidCraft 0.67.0's `parameters.add` (name, expression,
 //! unit?) and `parameters.change` (`changes`: existing parameters set together and rebuilt once,
 //! all or nothing, at most 500 of them), crates/engine/src/cmd/parameters.rs and
@@ -9,9 +10,6 @@
 use crate::group::Group;
 use crate::names;
 use serde_json::{Map, Value, json};
-
-/// The most parameters that SolidCraft 0.67.0 sets in one `parameters.change`.
-pub const MAX_CHANGES: usize = 500;
 
 /// Why a request is refused.
 #[derive(Debug, Clone, PartialEq)]
@@ -45,14 +43,16 @@ impl Refusal {
     }
 }
 
+/// The most inputs that one `parameters.change` sets (SolidCraft 0.67.0 refuses more).
+pub const MAX_CHANGES: usize = 500;
+
 /// The calls of one Apply.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Plan {
     /// The `parameters.add` parameters, one per new parameter.
     pub adds: Vec<Value>,
-    /// The parameters of each `parameters.change`: `{"changes": {input parameter: new name}}`,
-    /// at most [`MAX_CHANGES`] inputs in one. Each input gets the value that it has, so the
-    /// part is the same between two calls.
+    /// The `parameters.change` calls: `{"changes": {input parameter: new name}}`, each with at
+    /// most [`MAX_CHANGES`] inputs.
     pub changes: Vec<Value>,
     /// Each new parameter's name and how many inputs follow it.
     pub made: Vec<(String, usize)>,
@@ -100,9 +100,22 @@ pub fn chosen(params: &Value, groups: &[Group]) -> Result<Vec<(String, String)>,
         .collect()
 }
 
-/// The first `max` of `chosen`, and how many are left for another Apply.
-pub fn first(chosen: &[(String, String)], max: usize) -> (&[(String, String)], usize) {
-    let (now, later) = chosen.split_at(chosen.len().min(max));
+/// The groups of `chosen` that one Apply makes, and how many are left for another one: the first
+/// [`crate::MAX_APPLY`], or fewer when their inputs need more than [`crate::MAX_CHANGE_CALLS`]
+/// changes. The first group is always in: alone it leaves the calls of the others free.
+pub fn first<'a>(
+    chosen: &'a [(String, String)],
+    groups: &[Group],
+) -> (&'a [(String, String)], usize) {
+    let most = crate::MAX_CHANGE_CALLS * MAX_CHANGES;
+    let mut inputs = 0;
+    let fits = chosen.iter().take(crate::MAX_APPLY).take_while(|(id, _)| {
+        let g = groups.iter().find(|g| &g.id == id);
+        let before = inputs;
+        inputs += g.map_or(0, |g| g.members.len());
+        before == 0 || inputs <= most
+    });
+    let (now, later) = chosen.split_at(fits.count());
     (now, later.len())
 }
 
@@ -122,6 +135,7 @@ pub fn applied_text(p: &Plan, left: usize) -> String {
             ("params", &params),
             ("inputs", &inputs),
             ("max", &crate::MAX_APPLY.to_string()),
+            ("most", &(crate::MAX_CHANGE_CALLS * MAX_CHANGES).to_string()),
             ("left", &left.to_string()),
         ],
     )
@@ -151,7 +165,7 @@ pub fn plan(
         return Err(Refusal::NoneTicked);
     }
     let mut adds = Vec::new();
-    let mut changes: Vec<(String, Value)> = Vec::new();
+    let mut inputs: Vec<(String, Value)> = Vec::new();
     let mut made = Vec::new();
     for (k, (id, name)) in chosen.iter().enumerate() {
         let g = groups
@@ -171,15 +185,15 @@ pub fn plan(
         }
         adds.push(add);
         for m in &g.members {
-            changes.push((m.param.clone(), json!(name)));
+            inputs.push((m.param.clone(), json!(name)));
         }
         made.push((name.clone(), g.members.len()));
     }
     Ok(Plan {
         adds,
-        changes: changes
+        changes: inputs
             .chunks(MAX_CHANGES)
-            .map(|c| json!({ "changes": c.iter().cloned().collect::<Map<_, _>>() }))
+            .map(|c| json!({"changes": c.iter().cloned().collect::<Map<String, Value>>()}))
             .collect(),
         made,
     })

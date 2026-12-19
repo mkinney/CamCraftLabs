@@ -36,7 +36,17 @@ plugin_panel::wit_data!();
 /// What does not change when an Apply sets inputs: `document.inspect` and the detail calls.
 type Read = (Value, Vec<Value>);
 
-/// Reads the design: [`Read`] and `parameters.list`.
+/// Every parameter of the design, as one `parameters.list` reply. It is asked for by source:
+/// SolidCraft gives a plugin no reply over 1 MiB, and the whole list of a large design is.
+fn read_parameters() -> Result<Value, PluginError> {
+    let replies = scan::SOURCES
+        .iter()
+        .map(|s| run("parameters.list", &json!({"filter": s})))
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(scan::joined(&replies))
+}
+
+/// Reads the design: [`Read`] and the parameters.
 fn read_design() -> Result<(Read, Value), PluginError> {
     let doc = run(
         "document.inspect",
@@ -55,8 +65,7 @@ fn read_design() -> Result<(Read, Value), PluginError> {
         .iter()
         .filter_map(|(command, args)| run(command, args).ok())
         .collect();
-    let list = run("parameters.list", &json!({}))?;
-    Ok(((doc, details), list))
+    Ok(((doc, details), read_parameters()?))
 }
 
 /// The design read now: its groups and every parameter name it has, and what was read.
@@ -179,7 +188,7 @@ fn rename(params: &Value) -> Result<Value, PluginError> {
     Ok(json!({"group": id, "name": name}))
 }
 
-/// Apply: makes the chosen groups parameters (the first [`crate::MAX_APPLY`] of them) and sets
+/// Apply: makes the chosen groups parameters (as many as [`plan::first`] takes) and sets
 /// their inputs to them, then shows the scan of the design as it is now.
 fn apply(params: &Value) -> Result<Value, PluginError> {
     let from_panel = panel::is_panel_event(params);
@@ -211,7 +220,7 @@ fn apply(params: &Value) -> Result<Value, PluginError> {
         plan::chosen(params, &groups)
     };
     let (p, left) = match chosen.and_then(|c| {
-        let (now, left) = plan::first(&c, crate::MAX_APPLY);
+        let (now, left) = plan::first(&c, &groups);
         plan::plan(now, &groups, &taken).map(|p| (p, left))
     }) {
         Ok(x) => x,
@@ -223,7 +232,7 @@ fn apply(params: &Value) -> Result<Value, PluginError> {
     for change in &p.changes {
         run("parameters.change", change)?;
     }
-    let list = run("parameters.list", &json!({}))?;
+    let list = read_parameters()?;
     let mut after = crate::scan_replies(&read.0, &read.1, &list);
     state::carry(&mut after, &groups, &scan::taken_names(&list));
     keep(&after)?;

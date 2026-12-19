@@ -92,15 +92,40 @@ fn an_apply_stays_below_the_calls_one_run_may_make() {
         .collect();
     let calls = make_parametric_plugin::detail_calls(&json!({"timeline": rows}));
     assert_eq!(calls.len(), MAX_DETAILS);
-    // document.inspect, two parameters.list, two user-storage and three panel calls.
-    let most = MAX_DETAILS + MAX_APPLY + MAX_CHANGE_CALLS + 8;
+    // document.inspect, two reads of the parameters, two user-storage and three panel calls.
+    let fixed = 1 + 2 * scan::SOURCES.len() + 2 + 3;
+    let most = MAX_DETAILS + MAX_APPLY + MAX_CHANGE_CALLS + fixed;
     assert!((most as u64) < manifest::HOST_CALLS);
-    // The smallest row of parameters.list, in a reply of at most 1 MiB.
-    let row = json!({"name": "d1", "expression": "1", "unit": "", "value": 1.0,
-        "display_value": 1.0, "error": null, "comment": "", "source": "feature", "feature": "B",
-        "input": "A", "favorite": false, "uses": [], "used_by": []});
-    let inputs = (1 << 20) / row.to_string().len();
-    assert!(inputs.div_ceil(plan::MAX_CHANGES) <= MAX_CHANGE_CALLS);
+}
+
+#[test]
+fn the_parameters_read_by_source_are_one_list() {
+    let list = common::list();
+    let parts: Vec<Value> = scan::SOURCES
+        .iter()
+        .map(|s| {
+            let rows = list["parameters"].as_array().expect("rows");
+            let of: Vec<&Value> = rows.iter().filter(|r| r["source"] == *s).collect();
+            json!({"parameters": of})
+        })
+        .collect();
+    let joined = scan::joined(&parts);
+    let (mut a, mut b) = (scan::taken_names(&joined), scan::taken_names(&list));
+    a.sort();
+    b.sort();
+    assert_eq!(a, b);
+}
+
+#[test]
+fn a_long_list_of_left_out_features_is_cut_and_counted() {
+    let features: Vec<Value> = (0..2000)
+        .map(|k| json!({"id": k, "name": format!("Loft{k}"), "type": "LoftFeature"}))
+        .collect();
+    let doc = json!({"timeline": features});
+    let skipped = make_parametric_plugin::skipped_replies(&doc, &[], &json!({}));
+    let reply = make_parametric_plugin::scan_reply(&[], &skipped);
+    assert_eq!(reply["skipped"].as_array().map(Vec::len), Some(500));
+    assert_eq!(reply["skipped_counts"], json!({"no_numeric_input": 2000}));
 }
 
 #[test]
@@ -108,9 +133,20 @@ fn an_apply_takes_the_first_groups_and_says_how_many_are_left() {
     let pick: Vec<(String, String)> = (0..MAX_APPLY + 3)
         .map(|k| (format!("g{k}"), format!("p{k}")))
         .collect();
-    let (now, left) = plan::first(&pick, MAX_APPLY);
+    let (now, left) = plan::first(&pick, &[]);
     assert_eq!((now.len(), left), (MAX_APPLY, 3));
-    assert_eq!(plan::first(&pick[..2], MAX_APPLY), (&pick[..2], 0));
+    assert_eq!(plan::first(&pick[..2], &[]), (&pick[..2], 0));
+    // Three groups of 2,500 inputs: two fit in the 6,000 that one Apply sets. One of 7,000 is
+    // applied alone.
+    let chosen = |n, uses| {
+        let (doc, list) = fillets(n, uses);
+        let groups = make_parametric_plugin::scan_replies(&doc, &[], &list);
+        let c = plan::chosen(&json!({}), &groups).expect("the ticked groups");
+        let (now, left) = plan::first(&c, &groups);
+        (now.len(), left)
+    };
+    assert_eq!(chosen(3, 2500), (2, 1));
+    assert_eq!(chosen(2, 7000), (1, 1));
     let p = plan::Plan {
         adds: vec![],
         changes: vec![],
