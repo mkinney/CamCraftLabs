@@ -214,15 +214,16 @@ class GlossaryFiles(unittest.TestCase):
         for note, conf in (('sense: clamping', 'low'), ('CAD sense; not shop-reviewed', APP_UI), ('', 'low')):
             self.assertFalse(denies_sense({'confidence': conf, 'note': note}), note)
 
-    def test_a_low_second_pass_row_says_why_and_is_not_proposed(self):
+    def test_a_low_row_of_these_passes_says_why_and_is_not_proposed(self):
         """A bare pass note does not tell a reader why the row is low, and a doubted word never reaches a patch."""
-        low = [(lg, c) for lg in SECOND_PASS for c in rows(lg + '-books.tsv')[1] if c['confidence'] == 'low']
+        low = [(lg, c) for lg in SECOND_PASS + THIRD_PASS for c in rows(lg + '-books.tsv')[1]
+               if c['confidence'] == 'low']
         self.assertTrue(low)
         for lg, c in low:
-            why = re.sub(r'(first|second) pass 2026-12-19', '', c['note']).strip('; ')
+            why = re.sub(r'(first|second|third) pass 2026-12-19', '', c['note']).strip('; ')
             self.assertTrue(why, lg + ' ' + c['term'])
-        # the cited sources may name only the curve, the sense rejected for he and id
-        for lg in ('bg', 'th', 'tr'):
+        # the cited sources may name only the curve, the sense rejected for cs, he and id
+        for lg in 'bg th tr ar el fa hu no pl ru uk vi'.split():
             self.assertNotIn('helix', camcraft_terms.resolve(ROOT, lg), lg)
 
     def test_a_rejected_word_is_caught_in_any_file_with_any_note(self):

@@ -42,7 +42,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 198	shaft	rotating cylindrical machine element	fa	محور	FA-KHORASANI-2013 p. 133	high	first pass 2026-12-19; word read in 10 documents
 198	shaft	rotating cylindrical machine element	fa	شفت	FA-OERP-211419 p. 59	high	first pass 2026-12-19; word read in 4 documents
 205	groove	narrow recess cut around or into a part	fa	شیار	FA-KHORASANI-2013 p. 70	high	first pass 2026-12-19; word read in 10 documents
-209	helix	spiral entry path that ramps the tool down into the material	fa	مارپیچ	FA-KHORASANI-2013 p. 73	high	first pass 2026-12-19; word read in 8 documents
+209	helix	spiral entry path that ramps the tool down into the material	fa	مارپیچ	FA-KHORASANI-2013 p. 73	low	sense not confirmed: the source may name only the curve; check the page before use; first pass 2026-12-19; word read in 8 documents
 223	stock to leave	material deliberately left on for a later finishing pass	fa	بار پرداخت	FA-OERP-212420 p. 126	medium	first pass 2026-12-19
 223	stock to leave	material deliberately left on for a later finishing pass	fa	اضافه تراش	FA-OERP-212422 p. 105	low	first pass 2026-12-19; sense: machining allowance
 231	coolant	cutting fluid or air that cools and clears chips	fa	مایع خنک کننده	FA-KHORASANI-2013 p. 34	high	first pass 2026-12-19; word read in 8 documents

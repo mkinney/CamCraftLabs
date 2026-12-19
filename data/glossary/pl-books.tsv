@@ -45,7 +45,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 198	shaft	rotating cylindrical machine element	pl	wał	PL-PORADNIK-SKRAW-T2 PDF p. 347	high	first pass 2026-12-19; word read in 9 documents
 198	shaft	rotating cylindrical machine element	pl	wałek	PL-CHOROSZY-2000 p. 266	high	first pass 2026-12-19; word read in 7 documents
 205	groove	narrow recess cut around or into a part	pl	rowek	PL-CICHOSZ-2007 p. 131	medium	third pass 2026-12-19
-209	helix	spiral entry path that ramps the tool down into the material	pl	linia śrubowa	PL-KUCZMASZEWSKI p. 177	high	first pass 2026-12-19; word read in 8 documents
+209	helix	spiral entry path that ramps the tool down into the material	pl	linia śrubowa	PL-KUCZMASZEWSKI p. 177	low	sense not confirmed: the source may name only the curve; check the page before use; first pass 2026-12-19; word read in 8 documents
 222	spot drill	short stiff drill used to start a hole at an exact location before drilling	pl	wiertło punktowe	HAAS-PL-MILL-2025 p. 135	low	third pass 2026-12-19; maker's translation, reads as machine-made
 223	stock to leave	material deliberately left on for a later finishing pass	pl	naddatek	PL-PORADNIK-SKRAW-T2 PDF p. 342	low	first pass 2026-12-19; sense: machining allowance
 231	coolant	cutting fluid or air that cools and clears chips	pl	chłodziwo	PL-CICHOSZ-2007 p. 129	high	first pass 2026-12-19; word read in 7 documents

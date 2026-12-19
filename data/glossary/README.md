@@ -271,6 +271,9 @@ first-pass rows were read again for the high-risk senses before they came in (no
   It may not deny the wanted sense: ar *lead-in*, cs *dwell* and *helix* and no *dwell* did, so they are
   in `rejected-senses.tsv`. The test of the second pass also covers the 15 languages that got their
   first book rows here, except their older termbase rows.
+- *helix* is `low` with `sense not confirmed` in ar el fa hu no pl ru uk and vi, for the same reason as in
+  bg th and tr above: the word may be the curve only, and the pages were not read again. The ko rows cite
+  control makers' programming manuals and were left as they were.
 - `maker's translation, reads as machine-made`: the December 2025 Haas manuals in Polish and
   Italian. Such a row is always `low`.
 - *Spot drill* is still blank in most languages: the books name the centre drill only.

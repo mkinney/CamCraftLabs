@@ -50,7 +50,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 197	hub	central boss of a wheel or gear mounted on a shaft	ru	ступица	RU-SKOIBEDA p. 156	high	first pass 2026-12-19; word read in 69 documents
 198	shaft	rotating cylindrical machine element	ru	вал	RU-KAZANTSEVA-2017 p. 161	high	first pass 2026-12-19; word read in 280 documents
 205	groove	narrow recess cut around or into a part	ru	канавка	RU-CIMCO-EDIT-2010 PDF p. 67	high	first pass 2026-12-19; word read in 138 documents
-209	helix	spiral entry path that ramps the tool down into the material	ru	винтовая линия	RU-SAVELYEV-HEIDENHAIN-2018 p. 140	high	first pass 2026-12-19; word read in 44 documents
+209	helix	spiral entry path that ramps the tool down into the material	ru	винтовая линия	RU-SAVELYEV-HEIDENHAIN-2018 p. 140	low	sense not confirmed: the source may name only the curve; check the page before use; first pass 2026-12-19; word read in 44 documents
 217	peck	drilling in steps, backing out to clear chips	ru	прерывистое сверление	RU-LOVYGIN-2012 p. 110	high	first pass 2026-12-19; word read in 3 documents
 223	stock to leave	material deliberately left on for a later finishing pass	ru	припуск	RU-CIMCO-EDIT-2010 PDF p. 71	low	first pass 2026-12-19; sense: machining allowance
 231	coolant	cutting fluid or air that cools and clears chips	ru	СОЖ	HAAS-RU-ELECTRICAL-2009 p. 194	high	first pass 2026-12-19; word read in 75 documents

@@ -41,7 +41,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 198	shaft	rotating cylindrical machine element	el	άξονας	EL-EPAL-MACHTECH1 p. 216	high	first pass 2026-12-19; word read in 11 documents
 198	shaft	rotating cylindrical machine element	el	άτρακτος	EL-EPAL-ELEMENTS p. 184	medium	third pass 2026-12-19
 205	groove	narrow recess cut around or into a part	el	αυλάκι	EL-EPAL-MACHTECH1 p. 319	high	first pass 2026-12-19; word read in 5 documents
-209	helix	spiral entry path that ramps the tool down into the material	el	έλικα	EL-EPAL-MACHTECH1 p. 334	high	first pass 2026-12-19; word read in 3 documents
+209	helix	spiral entry path that ramps the tool down into the material	el	έλικα	EL-EPAL-MACHTECH1 p. 334	low	sense not confirmed: the source may name only the curve; check the page before use; first pass 2026-12-19; word read in 3 documents
 217	peck	drilling in steps, backing out to clear chips	el	βαθιά διάτρηση	EL-EPAL-MACHTECH1 p. 410	low	first pass 2026-12-19; names the G83 cycle; the word means deep drilling
 223	stock to leave	material deliberately left on for a later finishing pass	el	περιθώριο	EL-EPAL-CONSTR p. 411	low	first pass 2026-12-19; sense: machining allowance
 231	coolant	cutting fluid or air that cools and clears chips	el	ψυκτικό υγρό	EL-EPAL-MACHTECH1 p. 271	high	first pass 2026-12-19; word read in 3 documents

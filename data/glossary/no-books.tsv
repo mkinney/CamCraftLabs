@@ -39,7 +39,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 197	hub	central boss of a wheel or gear mounted on a shaft	no	nav	NO-SJOSTROM-1994 p. 41	high	first pass 2026-12-19; word read in 6 documents
 198	shaft	rotating cylindrical machine element	no	aksel	NO-SJOSTROM-1994 p. 50	high	first pass 2026-12-19; word read in 19 documents
 205	groove	narrow recess cut around or into a part	no	spor	NO-HERO-1999 p. 230	high	first pass 2026-12-19; word read in 16 documents
-209	helix	spiral entry path that ramps the tool down into the material	no	skruelinje	NO-BOELENS-1997 p. 16	medium	first pass 2026-12-19
+209	helix	spiral entry path that ramps the tool down into the material	no	skruelinje	NO-BOELENS-1997 p. 16	low	sense not confirmed: the source may name only the curve; check the page before use; first pass 2026-12-19
 223	stock to leave	material deliberately left on for a later finishing pass	no	arbeidsmonn	NO-VERKSTEDTEKNIKK-1971 PDF p. 370	low	first pass 2026-12-19; sense: machining allowance
 231	coolant	cutting fluid or air that cools and clears chips	no	skjærevæske	NO-HERO-1999 p. 77	high	first pass 2026-12-19; word read in 5 documents
 231	coolant	cutting fluid or air that cools and clears chips	no	kjølevæske	NO-OLSEN-DREIING-1997 p. 132	high	first pass 2026-12-19; word read in 7 documents
