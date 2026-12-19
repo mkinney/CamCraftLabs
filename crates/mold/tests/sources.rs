@@ -2,7 +2,7 @@
 //! and is checked or names the open question that asks for it, the open questions of section 10 of the research file are in the data as not
 //! checked, and the table holds every rule of section 2 (CamCraftLabs#231).
 
-use mold::rules::{book_rules, check_sources, parse_rules, rules};
+use mold::rules::{PAGES_NOT_READ, book_rules, check_sources, parse_rules, rules};
 use std::collections::BTreeSet;
 
 const RESEARCH: &str = include_str!("../../../docs/decisions/226-mold-research.md");
@@ -52,7 +52,9 @@ fn every_rule_that_cites_a_book_gives_its_pages_and_is_checked_or_says_that_it_i
     assert!(books.len() >= 40, "only {} book rules", books.len());
     for id in books {
         let rule = &r.rules[id];
-        let read = !NOT_READ.contains(&id);
+        // a rule of PAGES_NOT_READ is said to the user as "page not yet checked", never hidden
+        let read =
+            !NOT_READ.contains(&id) && !PAGES_NOT_READ.iter().any(|(unread, _)| *unread == id);
         assert_eq!(rule.source_checked, read, "{id}");
         assert_eq!(rule.pages.len(), rule.sources().len(), "{id}");
         assert_eq!(!rule.document().contains("not yet checked"), read, "{id}");
@@ -178,6 +180,31 @@ fn a_well_formed_book_rule_passes() {
         r.rules["T-1"].document(),
         "Author, A Book (Publisher, 2000), topic, p. 12"
     );
+}
+
+#[test]
+fn a_rule_with_unread_pages_cannot_claim_to_be_checked() {
+    let unread = |checked: bool, open: &str| {
+        let row = rule(
+            "Author, A Book (Publisher, 2000), topic",
+            checked,
+            r#"["12"]"#,
+        )
+        .replace(
+            r#""suggestions""#,
+            &format!(r#""open": [{open}], "suggestions""#),
+        );
+        let json = table(&row)
+            .replace("T-1", "MOLD-RIB-TIP")
+            .replace("OPEN-1", "OPEN-RIB-TIP-PAGES");
+        problems(&json)
+    };
+    let question = r#""OPEN-RIB-TIP-PAGES""#;
+    assert_eq!(unread(false, question), Vec::<String>::new());
+    for (checked, open) in [(true, question), (false, "")] {
+        let p = unread(checked, open);
+        assert!(p.iter().any(|e| e.contains("PAGES_NOT_READ")), "{p:?}");
+    }
 }
 
 #[test]

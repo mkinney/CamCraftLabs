@@ -306,6 +306,12 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         let apart = boss_gaps::outside_lettering(&found, &lettering);
         hits.extend(boss_gaps::check(&rules, brep, &apart, t)?);
         hits.extend(ribs::check(&rules, brep, &field, t, s.pull, &limits)?);
+        hits.extend(crate::rib_tip::check(
+            &rules,
+            (brep, &mesh, &field),
+            s.pull,
+            (&mat_id, &mat),
+        )?);
         hits.extend(gussets::check(&rules, brep, &field, t, s.pull)?);
     }
     crate::hole_floors::check(

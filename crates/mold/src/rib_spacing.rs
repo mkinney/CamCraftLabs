@@ -165,6 +165,7 @@ mod tests {
             ribs.push(Rib {
                 sides: [i + 1, i + 1],
                 base: 0,
+                bases: vec![0],
                 thickness: 1.0,
                 height: 5.0,
                 length: xs.1 - xs.0,

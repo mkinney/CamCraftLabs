@@ -81,6 +81,7 @@ mod rect;
 pub mod render_cli;
 pub mod rib_limits;
 pub mod rib_spacing;
+pub mod rib_tip;
 pub mod ribs;
 pub mod rotational;
 pub mod rotational_part;

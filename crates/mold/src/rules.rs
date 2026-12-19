@@ -199,6 +199,11 @@ pub fn book_rules(rules: &Rules) -> Vec<&str> {
         .collect()
 }
 
+/// The rules that cite a book whose pages nobody has opened yet. Each stays `source_checked:
+/// false`, so that its findings say "page not yet checked", and names the open question that
+/// asks for the pages. MOLD-RIB-TIP: CamCraftLabs#643.
+pub const PAGES_NOT_READ: [(&str, &str); 1] = [("MOLD-RIB-TIP", "OPEN-RIB-TIP-PAGES")];
+
 /// True when a rule names an open question that needs a source: it says that its pages are still
 /// to be read, and its findings say "page not yet checked".
 fn pages_open(rules: &Rules, r: &Rule) -> bool {
@@ -211,7 +216,7 @@ fn pages_open(rules: &Rules, r: &Rule) -> bool {
 /// Problems with the sources of a rule table. A rule that cites a book must be checked and give
 /// one page for each source, or name the open question that asks for its pages to be read; a page
 /// list lines up with the sources; open questions exist and are not checked; source kinds are
-/// known.
+/// known. A rule of `PAGES_NOT_READ` must also be unchecked and name its own question.
 pub fn check_sources(rules: &Rules) -> Vec<String> {
     let mut out = Vec::new();
     for (id, s) in &rules.sources {
@@ -288,6 +293,14 @@ pub fn check_sources(rules: &Rules) -> Vec<String> {
                     "{id}: page {page:?} does not fit its source (a web page gives its section and the date it was read, a book its page)"
                 ));
             }
+        }
+        let unread = PAGES_NOT_READ.iter().find(|(rule, _)| rule == id);
+        if let Some((_, q)) = unread
+            && (r.source_checked || !r.open.iter().any(|o| o == q))
+        {
+            out.push(format!(
+                "{id}: in PAGES_NOT_READ, so it must be unchecked and name {q}"
+            ));
         }
         // An unchecked book rule is allowed only while it names an open question that says so.
         if r.cites_a_book() && !r.source_checked && !pages_open(rules, r) {
