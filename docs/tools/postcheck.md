@@ -72,12 +72,13 @@ part of the [Labs site](../evaluation-site.md), which CI builds and deploys from
 | Category | Checks | PathPilot | LinuxCNC | Haas NGC | FANUC 0i-F |
 |---|---|---|---|---|---|
 | modal groups | two codes of one group in a block | yes | yes (groups with facts) | yes | not covered: no fact (FANUC keeps the last code) |
-| canned cycles | required Z/R/Q kept through a cycle run, Q > 0, R not below Z, an axis word, no cycle under cutter comp or in G93, axis words after G80, a repeat count L that is a positive integer, no negative dwell P in G82, G86, G88, G89, no A, B or C word, no X, Y, Z with U, V, W | yes, except A, B, C and U, V, W | yes | Z required | Q present and not zero |
+| canned cycles | required Z/R/Q kept through a cycle run, Q > 0, R not below Z, an axis word, no cycle under cutter comp or in G93, axis words after G80, a repeat count L that is a positive integer, no negative dwell P in G82, G86, G88, G89, no A, B or C word, no X, Y, Z with U, V, W | yes, except A, B, C and U, V, W | yes | Z required | Q present and not zero, no G27 to G30 while a cycle is active |
 | state before motion | units, plane, distance mode, work offset set before the first move | warning, all four | work offset (#5220 picks it) | units (Setting 9 picks it) | plane, distance mode (P3402 picks them) |
 | tool change | M6 with no T, M6 under comp, G43 after M6 before the first cut | G43 after M6 (warning) | T before M6, no comp | not covered | not covered |
 | spindle at cuts | G86 needs the spindle; G33 and G33.1 need the spindle; feed move in G96 with the spindle stopped | yes (G33, G33.1: own rule only) | yes | not covered | not covered |
 | arcs | centre format start and end radius, radius format end point, size given, R with I/J/K, centre words of the plane | radius (warning, 24R manual), end point | radius, end point, size | end point, R with I/J/K, plane words | size given |
 | feed | a feed move with F unset or zero, F on each block in G93, a new F after a switch to G94 or G95 | yes | yes | F set, G93 | F set and not zero |
+| probe moves | a G38.2 to G38.5 move that has a length, and is not in G93 | yes, at least 0.01 in (0.254 mm) | length only | not covered | not covered |
 | machine moves | a G53 move in a mode other than G0 and G1, or with cutter comp on | yes | yes | not covered | not covered |
 | cutter compensation | G41 or G42 while it is on, its plane, a change of plane, codes refused while it is on, an arc as the lead-in or lead-out move | yes | yes | yes, but not G41 while it is on (a change of D or side in an arc is checked) | change of plane, codes refused, arcs |
 | soft limits | end points, arc extremes, hole depth and R plane against the travel; spindle and feed maximum | with `--limits` | with `--limits` | with `--limits` | with `--limits` |
@@ -129,6 +130,13 @@ G53 move in another mode is listed as not checked there. On every control, a G53
 when the program has set no motion mode, or a line before it (a call, a branch) may have changed
 it. A G53, G28 or G30 move is in machine coordinates and is not compared with the travel, which is
 in work coordinates; the report does not list these.
+
+A probe move stops where it touches, so the position after it is unknown. The length of the next
+absolute probe move is then listed as not checked, unless the axes that are known already make it
+long enough. In G91 the words are the length, so it is always checked. On FANUC, G27, G28, G29 and G30
+are errors until G80 or another motion code ends the drilling cycle; after a call, or after G74 or G76
+(which the checker does not follow), the line is listed. These checks are in
+[663-probe-and-cycle-return.md](../decisions/663-probe-and-cycle-return.md).
 
 The codes refused while cutter compensation is on are the work offsets, G28, G30 and a change of the
 tool table (G10 L1, L10 and L11, not G10 L2 or L20) on PathPilot and LinuxCNC, also G47 on PathPilot

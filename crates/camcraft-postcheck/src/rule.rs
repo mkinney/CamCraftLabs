@@ -21,6 +21,8 @@ impl Rule {
             | Rule::CycleWords { codes, .. }
             | Rule::PeckPositive { codes, .. }
             | Rule::CycleDwellNegative { codes, .. }
+            | Rule::CodeInCycle { codes, .. }
+            | Rule::ProbeLength { codes, .. }
             | Rule::SpindleForCycle { codes, .. }
             | Rule::NewFeedAfterSwitch { codes, .. }
             | Rule::CompAlreadyOn { codes, .. }
@@ -46,6 +48,7 @@ impl Rule {
             | Rule::CycleDwellNegative { fact, severity, .. }
             | Rule::CycleRotaryAxis { fact, severity }
             | Rule::CycleMixedAxes { fact, severity }
+            | Rule::CodeInCycle { fact, severity, .. }
             | Rule::AxisAfterCancel { fact, severity }
             | Rule::SetBeforeMotion { fact, severity, .. }
             | Rule::ToolChangeNoTool { fact, severity }
@@ -61,6 +64,8 @@ impl Rule {
             | Rule::ArcNoSize { fact, severity }
             | Rule::ArcRadiusAndCentre { fact, severity }
             | Rule::ArcOffPlaneCentre { fact, severity }
+            | Rule::ProbeLength { fact, severity, .. }
+            | Rule::ProbeInverseTime { fact, severity }
             | Rule::MachineMoveMode { fact, severity }
             | Rule::MachineMoveUnderComp { fact, severity }
             | Rule::CompAlreadyOn { fact, severity, .. }
@@ -89,6 +94,7 @@ impl Rule {
             | Rule::CycleDwellNegative { .. }
             | Rule::CycleRotaryAxis { .. }
             | Rule::CycleMixedAxes { .. }
+            | Rule::CodeInCycle { .. }
             | Rule::AxisAfterCancel { .. } => C::CannedCycles,
             Rule::SetBeforeMotion { .. } => C::SetupState,
             Rule::ToolChangeNoTool { .. }
@@ -103,6 +109,7 @@ impl Rule {
             | Rule::ArcNoSize { .. }
             | Rule::ArcRadiusAndCentre { .. }
             | Rule::ArcOffPlaneCentre { .. } => C::Arcs,
+            Rule::ProbeLength { .. } | Rule::ProbeInverseTime { .. } => C::ProbeMoves,
             Rule::MachineMoveMode { .. } | Rule::MachineMoveUnderComp { .. } => C::MachineMoves,
             Rule::CompAlreadyOn { .. }
             | Rule::CompWords { .. }

@@ -187,6 +187,7 @@ impl<'a> Ctx<'a> {
             self.state.start_motion(mc);
         }
         comp::check(self, b, &fx, &before);
+        crate::cycle_words::code_in_cycle(self, b);
         self.motion(b, &fx);
         if fx.end {
             self.state.end_program();
@@ -288,6 +289,7 @@ impl<'a> Ctx<'a> {
         }
         if probe {
             self.tool_probed = true;
+            crate::probe::check(self, b, mode, transformed);
             // A probe move stops where it touches: the end position is not known.
             crate::travel::point(self, b.line, self.state.target(b));
             self.state.pos = [None; 3];

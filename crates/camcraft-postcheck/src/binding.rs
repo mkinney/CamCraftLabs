@@ -132,6 +132,12 @@ pub enum Rule {
     CycleRotaryAxis { severity: Severity, fact: FactRef },
     /// A cycle block does not mix X, Y, Z words with U, V, W words.
     CycleMixedAxes { severity: Severity, fact: FactRef },
+    /// None of these codes while a drilling cycle is active (no G80 before them).
+    CodeInCycle {
+        codes: Vec<String>,
+        severity: Severity,
+        fact: FactRef,
+    },
     /// Axis words after G80 with no new motion code.
     AxisAfterCancel { severity: Severity, fact: FactRef },
     /// The program sets this state before its first motion.
@@ -178,6 +184,19 @@ pub enum Rule {
     ArcRadiusAndCentre { severity: Severity, fact: FactRef },
     /// An arc gives only the centre offsets of its plane.
     ArcOffPlaneCentre { severity: Severity, fact: FactRef },
+    /// A probe move with one of these codes is at least this long. With both numbers zero, it
+    /// must not end where it starts.
+    ProbeLength {
+        codes: Vec<String>,
+        #[serde(default)]
+        min_in: f64,
+        #[serde(default)]
+        min_mm: f64,
+        severity: Severity,
+        fact: FactRef,
+    },
+    /// No probe move in inverse-time feed mode (G93).
+    ProbeInverseTime { severity: Severity, fact: FactRef },
     /// A G53 move needs G0 or G1 as the motion mode.
     MachineMoveMode { severity: Severity, fact: FactRef },
     /// No G53 move while cutter radius compensation is on.
