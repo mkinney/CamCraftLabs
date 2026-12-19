@@ -2,7 +2,7 @@
 and as reader JSON, with the Python standard library only (no CAD kernel, no network).
 
 Our own script, built on tools/step-reader/make_parts_plain.py (the same STEP writer and reader
-JSON). Each part is the plate 60 x 40 x 2 mm with through holes. The parts are test input for
+JSON). Each part is a 2 mm plate with through holes, 60 x 40 mm unless its text says otherwise. The parts are test input for
 crates/mold/tests/hole_edge.rs and are not cases of data/mold/expected.json.
 Usage: make_parts_hole_edge.py <out_dir>
 """
@@ -66,7 +66,29 @@ def holes_notched():
     their facing walls."""
     outline = [[-30.0, -20.0], [30.0, -20.0], [30.0, 20.0], [1.0, 20.0], [1.0, -10.0],
                [-1.0, -10.0], [-1.0, 20.0], [-30.0, 20.0]]
-    holes = [(-6.0, 4.0), (6.0, 4.0)]
+    return outline_plate(outline, [(-6.0, 4.0), (6.0, 4.0)], 60 * 40 - 2 * 30)
+
+
+def holes_slit():
+    """Two D8 holes 12 mm apart, and a through slit x = -0.2..0.2 from the +Y edge that stops at
+    y = 0.5, just above the line of the centres: each hole has a web of hypot(5.8, 0.5) - 4 =
+    1.82 mm to the end of the slit, off the line along the slit face's normal."""
+    outline = [[-30.0, -20.0], [30.0, -20.0], [30.0, 20.0], [0.2, 20.0], [0.2, 0.5],
+               [-0.2, 0.5], [-0.2, 20.0], [-30.0, 20.0]]
+    return outline_plate(outline, [(-6.0, 4.0), (6.0, 4.0)], 60 * 40 - 0.4 * 19.5)
+
+
+def hole_edge_step():
+    """One D8 hole at (-25, 0) beside an inside corner of the outline: the -X side is at x = -30
+    above y = 2 and at x = -45 below it, so the web is hypot(5, 2) - 4 = 1.39 mm, to the corner."""
+    outline = [[-45.0, -20.0], [30.0, -20.0], [30.0, 20.0], [-30.0, 20.0], [-30.0, 2.0],
+               [-45.0, 2.0]]
+    return outline_plate(outline, [(-25.0, 4.0)], 75 * 22 + 60 * 18)
+
+
+def outline_plate(outline, holes, area):
+    """A 2 mm plate with this outline (counterclockwise, of this area) and round through holes,
+    each (centre x, radius) on y = 0."""
     s = Solid()
     s.plane(DOWN, [[x, y, 0.0] for x, y in outline], [("circle", x, 0.0, 0.0, r) for x, r in holes])
     s.plane(UP, [[x, y, ZP] for x, y in outline], [("circle", x, 0.0, ZP, r) for x, r in holes])
@@ -77,7 +99,7 @@ def holes_notched():
         s.plane(n, [[x0, y0, 0.0], [x1, y1, 0.0], [x1, y1, ZP], [x0, y0, ZP]])
     for x, r in holes:
         s.cylinder(x, 0.0, 0.0, ZP, r, concave=True)
-    return s, (60 * 40 - 2 * 30) * ZP - sum(math.pi * r * r * ZP for _, r in holes)
+    return s, area * ZP - sum(math.pi * r * r * ZP for _, r in holes)
 
 
 def hole_edge_draft():
@@ -103,7 +125,8 @@ def hole_edge_draft():
 
 PARTS = (("hole_edge_far", hole_edge_far), ("hole_edge_draft", hole_edge_draft),
          ("holes_close", holes_close), ("holes_apart", holes_apart),
-         ("holes_mixed", holes_mixed), ("holes_notched", holes_notched))
+         ("holes_mixed", holes_mixed), ("holes_notched", holes_notched),
+         ("holes_slit", holes_slit), ("hole_edge_step", hole_edge_step))
 
 
 def main():

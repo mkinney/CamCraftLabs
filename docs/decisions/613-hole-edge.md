@@ -3,7 +3,7 @@
 **Decided.**
 
 1. **The web is measured from the side of the hole.** It goes from the hole wall to a flat side face, or to the wall of the next parallel hole. The limit is 1 x the hole diameter, and 3 x for a threaded hole (`web_ratio` and `thread_ratio` in `data/mold/rules.json`). Two holes are judged by the larger diameter, and by 3 x when either is threaded. A ray must confirm that material, not a notch, lies between.
-2. **A side face may lean up to about 10 degrees from the hole axis.** A wall with draft counts, and the thinnest web over the depth of the hole is the one that is judged.
+2. **A side face may lean up to about 10 degrees from the hole axis.** A wall with draft counts, and the thinnest web over the depth of the hole is the one that is judged. The web goes to the nearest point of the face in any direction around the axis, not only along the face's normal; a ray to that point must meet the face first.
 3. **Costly in a glass-filled plastic, a note in an unfilled one.** The plastic is filled when its row in `data/mold/materials.json` has `glass_filled: true` (`pa66-gf`, `pa6-gf`) or when the setting `glass_filled` is true. The setting can only add: `false` does not turn a filled grade into an unfilled one.
 4. **The user names threaded holes by face id.** This is the setting `threaded_faces`. An id that is not the wall of a hole is an error, not ignored.
 5. **The new fields are optional.** `glass_filled` (default false) and `threaded_faces` (default empty) are new in `Settings` and in the MCP tool `check_part`; the command line has `--glass-filled` and `--threaded`. `glass_filled` is also a new optional field of a material row. Settings and rows without them read as before. The rule is for injection only: a casting check does not read the two settings.
@@ -17,7 +17,7 @@
 4. A STEP file does not say that a hole is threaded. A wrong id that is ignored would judge a threaded hole at 1 x D without a word.
 5. The author of the rule did not read the page. To mark it as checked would claim a reading that did not happen; the open question keeps the gap visible in the data and in the output.
 
-**Known limits.** A hole with draft (a cone) and a curved side face are not measured. The plugin dialog and the browser page have no input for the two settings: there the grade comes from the material, and each hole is judged at 1 x D. The findings are design advice; no G-code depends on them.
+**Known limits.** A hole with draft (a cone) and a curved side face are not measured. The web between two holes is measured along the line of their centres only; a notch on that line hides the pair, and the thin webs to the notch's own flat faces are reported for each hole instead. A side face whose nearest points are all hidden behind a curved face is not reported. The plugin dialog and the browser page have no input for the two settings: there the grade comes from the material, and each hole is judged at 1 x D. The findings are design advice; no G-code depends on them.
 
 **Dropped.**
 

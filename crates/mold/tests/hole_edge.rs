@@ -197,6 +197,31 @@ fn a_notch_between_two_holes_leaves_no_web_to_report() {
 }
 
 #[test]
+fn a_web_off_the_line_of_the_face_normal_is_found() {
+    // An inside corner of the outline 2 mm off the hole's centre line: hypot(5, 2) - 4.
+    let c = run("hole_edge_step", &glass());
+    let e = edge(&c);
+    assert_eq!(e.len(), 1, "{}", listing(&c));
+    assert!(
+        e[0].0.what.contains("web of 1.39 mm to the edge"),
+        "{}",
+        e[0].0.what
+    );
+}
+
+#[test]
+fn a_slit_that_stops_beside_the_line_of_two_holes_gives_each_hole_its_web() {
+    // Each hole has hypot(5.8, 0.5) - 4 to the end of the slit; the pair keeps its 4 mm.
+    let c = run("holes_slit", &glass());
+    let e = edge(&c);
+    let to_edge = e
+        .iter()
+        .filter(|(f, _)| f.what.contains("web of 1.82 mm to the edge"))
+        .count();
+    assert_eq!(to_edge, 2, "{}", listing(&c));
+}
+
+#[test]
 fn two_holes_sixteen_mm_apart_pass() {
     let c = run("holes_apart", &glass());
     assert!(edge(&c).is_empty(), "{}", listing(&c));
