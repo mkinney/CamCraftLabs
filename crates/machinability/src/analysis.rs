@@ -8,8 +8,8 @@ use crate::near::{self, Envelope};
 use crate::rules::{Hit, Rules, rules};
 use crate::settings::{Settings, label, setups_text};
 use crate::{
-    angles, chamfers, coolant, corners, edges, finish, freeform, hold, holes, material, plan,
-    sheet, sheet_holes, small, specs, stock, summary, tapped, threads, tubes, walls, waste,
+    angles, chamfers, coolant, corners, edges, finish, freeform, hold, hole_edge, holes, material,
+    plan, sheet, sheet_holes, small, specs, stock, summary, tapped, threads, tubes, walls, waste,
     workhold,
 };
 use findings::{Report, Severity};
@@ -124,7 +124,11 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     hits.extend(hold::check(&rules, brep, &setup_plan, s));
     hits.extend(walls::deep(&rules, brep, &mesh, &acc, s));
     hits.extend(walls::thin(&rules, brep, &mesh, &acc, s));
-    hits.extend(tubes::thin(&rules, brep, &mesh, &acc, s));
+    let tube_hits = tubes::thin(&rules, brep, &mesh, &acc, s);
+    // A tube's wall is MACH-THIN-CYL-WALL's, so its bore gets no MACH-HOLE-EDGE (#612).
+    let tube_faces: Vec<usize> = tube_hits.iter().flat_map(|h| h.faces.clone()).collect();
+    hits.extend(tube_hits);
+    hits.extend(hole_edge::check(&rules, brep, &mesh, s, &tube_faces));
     let small_hits = small::check(&rules, brep, &mesh, &acc, s);
     // A tool cannot get beside the walls of a feature that is narrower than the tool: the small
     // feature finding says it, so the same faces are not also reported as an undercut.

@@ -153,6 +153,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         .filter(|g| g.is_hole())
         .collect();
     hits.extend(crate::core_pins::check(&rules, brep, &holes, s.pull)?);
+    hits.extend(crate::snap::check(&rules, brep, &s.snap_arms, &mat_id)?);
     let gating = crate::warp::Gating {
         set: &s.gates,
         suggested,
