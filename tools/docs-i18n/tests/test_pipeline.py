@@ -142,6 +142,55 @@ class Pipeline(GlossaryCheck):
             fh.write(page.replace('**Rohteil platzieren**', '**Place the stock**'))
         self.assertIn('reference to the section', self.run_tool('check')[1])
 
+    def labelled(self, catalogue):
+        """The page with the label `Milling 2D`, and a German catalogue of the app."""
+        self.put('docs/a.md', PAGE.replace('**File**', '**Milling 2D**'))
+        self.put('assets/i18n/zh-CN.toml', '"Milling 2D" = "二维铣削"\n')
+        self.put('assets/i18n/de.toml', catalogue)
+        self.commit()
+
+    def page(self):
+        with open(os.path.join(self.tmp.name, 'out', 'de', 'a.md'), encoding='utf-8') as fh:
+            return fh.read()
+
+    def test_a_label_may_lose_its_digit_and_may_be_renamed(self):
+        self.labelled('"Milling 2D" = "Planfräsen"\n')
+        _, (code, out) = self.translate()
+        self.assertEqual(code, 0, out)
+        self.run_tool('build')
+        self.assertIn('**Planfräsen** öffnen', self.page())
+        self.assertEqual(self.run_tool('check')[0], 0, self.run_tool('check')[1])
+        # the app renames the label: the old page fails, and a new build repairs it without a translation
+        self.labelled('"Milling 2D" = "Flachfräsen"\n')
+        self.assertIn('the app label "Flachfräsen" is there 0 times, not 1', self.run_tool('check')[1])
+        self.assertIn('de: 0 segments to translate', self.run_tool('status')[1])
+        self.run_tool('build')
+        self.assertIn('**Flachfräsen** öffnen', self.page())
+        self.assertEqual(self.run_tool('check')[0], 0)
+
+    def test_a_detached_link_is_refused(self):
+        source = 'Open ⟦1⟧ and leave 0.4 mm of stock, see [the part]⟦2⟧.'
+        _, (code, out) = self.translate(dict(GERMAN, **{
+            source: '⟦1⟧ öffnen, 0.4 mm Rohteil, siehe [den Abschnitt] hier ⟦2⟧.'}))
+        self.assertEqual(code, 1)
+        self.assertIn('does not directly follow its [text]', out)
+        self.assertIn('de: 1 segments to translate', self.run_tool('status')[1])
+
+    def test_save_leaves_the_files_of_other_pages(self):
+        folder = os.path.join(self.tmp.name, 'memory')
+        m = Memory(folder, 'de')
+        for text in ('one', 'two', 'three', 'four'):
+            m.put('other', text, 'x', 'test', '2026-12-19', [])
+        m.save([key(t) for t in ('one', 'two', 'three', 'four')])
+        name = os.path.join(folder, 'de', 'other.jsonl')
+        os.utime(name, (1, 1))
+        with open(name, encoding='utf-8') as fh:
+            before = fh.read()
+        self.translate()
+        with open(name, encoding='utf-8') as fh:
+            self.assertEqual(fh.read(), before)
+        self.assertEqual(os.stat(name).st_mtime, 1)
+
     def test_refused_answer_is_not_stored(self):
         bad = dict(GERMAN)
         bad['Open ⟦1⟧ and leave 0.4 mm of stock, see [the part]⟦2⟧.'] = '⟦1⟧ öffnen, 0,4 mm Rohteil, [den Teil]⟦2⟧.'

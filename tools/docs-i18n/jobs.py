@@ -16,7 +16,7 @@ import segment
 from glossary import Glossary
 from memory import Memory, key
 from pages import NOTICE, page_id
-from protect import has_words, hide, restore, token_errors
+from protect import has_words, hide, link_errors, restore, token_errors
 
 RULES = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'rules.md')
 
@@ -35,6 +35,7 @@ def walk(pages: dict[str, str]):
 def pending(pages: dict[str, str], memory: Memory, ui: dict[str, str]) -> list[dict]:
     """The segments with words and no record, each once."""
     out, seen = [], set()
+    english = {label: label for label in ui}
     for path, heading, s in walk(pages):
         h = key(s.text)
         if h in seen or h in memory.records:
@@ -42,7 +43,8 @@ def pending(pages: dict[str, str], memory: Memory, ui: dict[str, str]) -> list[d
         seen.add(h)
         hidden, spans = hide(s.text, ui)
         if has_words(hidden):
-            out.append({'id': h, 'page': path, 'under': heading, 'kind': s.kind, 'text': hidden, 'spans': spans})
+            out.append({'id': h, 'page': path, 'under': heading, 'kind': s.kind, 'text': hidden, 'spans': spans,
+                        'stored': hide(s.text, english)[1]})
     return out
 
 
@@ -85,16 +87,18 @@ def write(folder: str, lang: str, todo: list[dict], glossary: Glossary, words: i
 
 
 def judge(todo: dict[str, dict], answer: dict, source: str, glossary: Glossary) -> tuple[str, list[str], list[str]]:
-    """(text with its spans back, errors that refuse it, glossary violations) for one answer."""
+    """(text with its spans back, errors that refuse it, glossary violations) for one answer.
+
+    The text has its app labels in English: `build` writes what the app shows on that day."""
     s, text = todo[answer['id']], answer['text']
-    errors = token_errors(text, len(s['spans']))
+    errors = token_errors(text, len(s['spans'])) or link_errors(text, s['spans'])
     if errors:
         return '', errors, []
     other = answer.get('other_sense', [])
     unknown = [t for t in other if t not in glossary.enforced(s['text'])]
     if unknown:
         errors.append('other_sense names terms that the segment does not have: ' + ', '.join(unknown))
-    full = restore(text, s['spans'])
+    full = restore(text, s['stored'])
     errors += checks.text_errors(source, full, s['kind'])
     return full, errors, glossary.violations(*checks.without_kept_labels(s['text'], text), other)
 

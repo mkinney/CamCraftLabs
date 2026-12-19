@@ -11,10 +11,13 @@ import re
 from collections import Counter
 
 import segment
-from protect import SPANS
+from protect import SPANS, files
 
 NUMBER = re.compile(r'\d+(?:[.,]\d+)*')
-UNIT = re.compile(r'[\s\u00a0\u202f-]{0,2}(mm|µm|cm|%|°)(?![A-Za-z])')
+# The whole unit with its denominator: 0.1 mm/rev and 0.1 mm/min are different feeds. `in` alone is left out, because
+# "step 2 in the list" is not two inches.
+UNIT = re.compile(r'[ \u00a0\u202f-]{0,2}((?:mm|cm|[µμ]m|m|in|ft|deg|°)[²³]?/(?:min|rev|sec|s|h|tooth)|(?:mm|cm)[²³]?|[µμ]m|'
+                  r'ipm|ipr|RPM|rpm|SFM|sfm|kW|Nm|kB|KB|MB|GB|px|kHz|Hz|ms|°[CF]|°|%)(?![A-Za-z])')
 # a name with a letter and a digit or an underscore: G92, AGIE_QN2, PUNCH40
 NAME = re.compile(r'(?<![A-Za-z0-9_])(?=[A-Za-z0-9_]*[A-Z])(?=[A-Za-z0-9_]*[0-9_])[A-Za-z0-9_]{2,}(?![A-Za-z0-9_])')
 BLOCK_START = re.compile(r'^\s*(?:#{1,6}\s|[-*+]\s|\d{1,9}[.)]\s|>|\||`{3}|~{3}|\+\+\+)')
@@ -45,7 +48,7 @@ def numbers(text: str) -> Counter:
             if not before.isalnum() or not before.isascii() or (before in 'XYZUVWIJKABCR' and alone):
                 sign = text[at - 1].replace('−', '-')
         unit = UNIT.match(text, m.end())
-        out[sign + m.group(0) + (' ' + unit.group(1) if unit else '')] += 1
+        out[sign + m.group(0) + (' ' + unit.group(1).replace('μ', 'µ') if unit else '')] += 1
     return out
 
 
@@ -67,6 +70,7 @@ def text_errors(source: str, target: str, kind: str) -> list[str]:
         errors.append('line break or space at an end')
     a, b = drop_spans(source), drop_spans(target)
     errors += diff('numbers', numbers(a), numbers(b))
+    errors += diff('file names', Counter(files(source)), Counter(files(target)))
     errors += diff('names', Counter(NAME.findall(a)), Counter(NAME.findall(b)))
     if target.count('**') != source.count('**'):
         errors.append('bold marks: %d in the source, %d here' % (source.count('**'), target.count('**')))
@@ -82,11 +86,10 @@ def text_errors(source: str, target: str, kind: str) -> list[str]:
 def outline(text: str) -> dict:
     """What a page must keep, read from the page text itself and not from the memory."""
     parts = segment.parse(text)
-    code = [p for p in parts if isinstance(p, str) and segment.FENCE.match(p)]
-    prose = segment.render(parts, lambda s: '\x00' + s.text + '\x00')
-    for block in code:
-        prose = prose.replace(block, '\n', 1)
-    body = ' '.join(s.text for s in parts if isinstance(s, segment.Seg))
+    code = [str(p) for p in parts if isinstance(p, segment.Code)]
+    prose = segment.render(['\n' if isinstance(p, segment.Code) else p for p in parts],
+                           lambda s: '\x00' + s.text + '\x00')
+    body = '\n'.join(s.text for s in parts if isinstance(s, segment.Seg))
     spans = [m.group(0) for m in SPANS.finditer(body)] + [
         m.group(0) for b in re.findall(r'\*\*([^*]+)\*\*', body) for m in SPANS.finditer(b)]
     skeleton = []
@@ -97,6 +100,7 @@ def outline(text: str) -> dict:
     return {
         'code': code,
         'inline': Counter(s for s in spans if s.startswith('`')),
+        'files': Counter(files(body)),
         'links': Counter(LINK.findall(body)),
         'issues': Counter(re.findall(r'(?<![A-Za-z0-9_&])#\d+(?![A-Za-z0-9_])', re.sub(r'`[^`]*`', ' ', body))),
         'numbers': numbers(drop_spans(body)),
@@ -110,8 +114,8 @@ def page_errors(source: str, target: str) -> list[str]:
     errors = []
     if a['code'] != b['code']:
         errors.append('code blocks: %d in the source, %d here, or a changed line' % (len(a['code']), len(b['code'])))
-    for key, what in (('inline', 'inline code'), ('links', 'links'), ('issues', 'issue numbers'),
-                      ('numbers', 'numbers')):
+    for key, what in (('inline', 'inline code'), ('files', 'file names'), ('links', 'links'),
+                      ('issues', 'issue numbers'), ('numbers', 'numbers')):
         errors += diff(what, a[key], b[key])
     if a['skeleton'] != b['skeleton']:
         n = next((i for i, (x, y) in enumerate(zip(a['skeleton'], b['skeleton'])) if x != y),

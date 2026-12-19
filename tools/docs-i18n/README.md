@@ -31,15 +31,19 @@ failure, unless `check` has `--strict-glossary`.
 
 | Part | How |
 |---|---|
-| code blocks, HTML lines, template lines, front matter keys | never in a segment |
-| inline code, link targets, issue numbers, template calls | a token such as `⟦1⟧`; a lost or doubled token is refused |
+| code blocks (fenced or indented), HTML lines, template lines, front matter keys | never in a segment |
+| inline code, link targets, issue numbers, template calls | a token such as `⟦1⟧`; a lost or doubled token is refused, and so is a link target that does not directly follow its `[text]` |
+| file names and paths (`settings.toml`, `docs/a.md`, `.step`, `~/x`) | a token, and compared. A name counts when its extension is in the list in `protect.py` |
 | labels of the app (bold text that is a key of CamCraft's `assets/i18n/zh-CN.toml`) | a token; shown in the language of the app: translated where CamCraft has a catalogue, else English |
-| numbers with sign, decimal point and unit (mm, µm, cm, %, °) | compared; `0.245 mm` stays `0.245 mm` in each language |
+| numbers with sign, decimal point and unit (mm, µm, %, °C, rpm, mm/rev, m/min and more: `UNIT` in `checks.py`) | compared; `0.245 mm` stays `0.245 mm` in each language, and `mm/rev` is not `mm/min`. Not compared: `in` and `s` alone |
 | names with a digit or `_` (`AGIE_QN2`) | compared |
 | headings, lists, table shape | compared on the built page |
 
 `check` reads the built page again and does not trust the memory. It also looks for links to a heading of the same
 page that find no heading: translated headings keep the id of the English heading.
+
+The memory holds app labels in English, and `build` writes the label of that day. When CamCraft renames a label, `check`
+fails on the old page and a new `build` repairs it, with no new translation.
 
 A bold text that is the name of a heading of the page (`see **Select a die opening** below`) gets the translated
 heading when the page is built, and `check` looks for it.

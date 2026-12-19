@@ -9,13 +9,14 @@ from __future__ import annotations
 
 import os
 import re
+from collections import Counter
 
 import checks
 import segment
 from glossary import Glossary
 from memory import Memory
 from pages import NOTICE
-from protect import has_words, hide
+from protect import has_words, hide, labels, show_labels, ui_label
 
 
 def target_path(path: str, lang: str, layout: str) -> str:
@@ -32,7 +33,7 @@ def section_names(text: str, memory: Memory, ui: dict[str, str]) -> dict[str, st
     A heading that is also an app label is left out: the bold text can be the label."""
     out = {}
     for s in segment.segments(text):
-        r = memory.get(s.text) if s.kind == 'heading' and s.text not in ui else None
+        r = memory.get(s.text) if s.kind == 'heading' and ui_label(s.text, ui) is None else None
         if r:
             out[s.text] = r['text']
     return out
@@ -48,6 +49,13 @@ def reference_errors(text: str, built: str, memory: Memory, ui: dict[str, str]) 
     return errors
 
 
+def label_errors(text: str, built: str, ui: dict[str, str]) -> list[str]:
+    """App labels that the built page does not give as the app shows them."""
+    shown = Counter(ui_label(label, ui) for s in segment.segments(text) for label in labels(s.text))
+    return ['the app label "%s" is there %d times, not %d' % (label, built.count('**%s**' % label), n)
+            for label, n in shown.items() if label and built.count('**%s**' % label) < n]
+
+
 def translate_page(text: str, memory: Memory, ui: dict[str, str], layout: str, linked: set[str]) -> tuple[str, dict]:
     """(translated page, counts). A segment with no record stays English and is counted as missing."""
     count = {'segments': 0, 'missing': 0, 'reviewed': 0}
@@ -57,14 +65,14 @@ def translate_page(text: str, memory: Memory, ui: dict[str, str], layout: str, l
         hidden, _ = hide(s.text, ui)
         if not has_words(hidden):
             # only code, numbers and app labels: the labels still change with the language
-            return re.sub(r'\*\*([^*]+)\*\*', lambda m: '**%s**' % ui.get(m.group(1), m.group(1)), s.text)
+            return show_labels(s.text, ui)
         count['segments'] += 1
         r = memory.get(s.text)
         if r is None:
             count['missing'] += 1
-            return s.text
+            return show_labels(s.text, ui)
         count['reviewed'] += r['reviewed'] == 'yes'
-        return re.sub(r'\*\*([^*]+)\*\*', lambda m: '**%s**' % names.get(m.group(1), m.group(1)), r['text'])
+        return show_labels(r['text'], ui, names)
 
     out: list[str] = []
     for p in segment.parse(text):
@@ -136,7 +144,8 @@ def check_pages(pages: dict[str, str], folder: str, lang: str, layout: str, memo
         except FileNotFoundError:
             errors.append('%s: the page is not there' % name)
             continue
-        found = checks.page_errors(text, without_additions(built, memory)) + checks.anchor_errors(built)
-        found += reference_errors(text, built, memory, ui)
+        english = segment.render(segment.parse(text), lambda s: show_labels(s.text, ui))
+        found = checks.page_errors(english, without_additions(built, memory)) + checks.anchor_errors(built)
+        found += reference_errors(text, built, memory, ui) + label_errors(text, built, ui)
         errors += ['%s: %s' % (name, e) for e in found]
     return errors

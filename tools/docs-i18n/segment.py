@@ -21,8 +21,13 @@ class Seg:
     text: str
 
 
+class Code(str):
+    """A whole code block, fenced or indented: copied as it is, and compared line by line on the built page."""
+
+
 FENCE = re.compile(r'^\s*(`{3,}|~{3,})')
 HEADING = re.compile(r'^(#{1,6}[ \t]+)(.*?)((?:[ \t]+\{#[^}]*\})?(?:[ \t]+#+)?[ \t]*)$')
+MARKER = re.compile(r'^(\s*(?:[-*+]|\d{1,9}[.)]))([ \t]+)')
 ITEM = re.compile(r'^(\s*(?:[-*+]|\d{1,9}[.)])[ \t]+(?:\[[ xX]\][ \t]+)?)(\S.*)$')
 INTERRUPTS = re.compile(r'^\s*(?:[-*+]|1[.)])[ \t]+\S')  # a list item that may end a paragraph
 QUOTE = re.compile(r'^\s{0,3}> ?')
@@ -36,8 +41,18 @@ def split_cells(line: str) -> list[str]:
     return re.split(r'(?<!\\)(\|)', line)
 
 
-def _starts_block(line: str, next_line: str, in_item: bool) -> bool:
-    if not line.strip() or FENCE.match(line) or HEADING.match(line) or QUOTE.match(line) or LITERAL.match(line):
+def indent(line: str) -> int:
+    """The column of the first character that is no space or tab."""
+    line = line.expandtabs(4)
+    return len(line) - len(line.lstrip(' '))
+
+
+def _starts_block(line: str, next_line: str, in_item: bool, code_at: int) -> bool:
+    if not line.strip() or FENCE.match(line):
+        return True
+    if indent(line) >= code_at:
+        return False  # indented code cannot end a paragraph: the line goes on with the text
+    if HEADING.match(line) or QUOTE.match(line) or LITERAL.match(line):
         return True
     if (ITEM if in_item else INTERRUPTS).match(line):
         return True
@@ -62,10 +77,11 @@ def _front(lines: list[str], parts: list) -> int:
     raise SegmentError('front matter has no end')
 
 
-def _text(prefix: str, kind: str, lines: list[str], i: int, first: str, parts: list) -> int:
+def _text(prefix: str, kind: str, lines: list[str], i: int, first: str, parts: list, code_at: int) -> int:
     """One paragraph or item from line i (its first text is `first`); returns the line after it."""
     chunk, n = [first], i + 1
-    while n < len(lines) and not _starts_block(lines[n], lines[n + 1] if n + 1 < len(lines) else '', kind == 'item'):
+    while n < len(lines) and not _starts_block(lines[n], lines[n + 1] if n + 1 < len(lines) else '', kind == 'item',
+                                               code_at):
         if re.match(r'^\s*=+\s*$', lines[n]):
             raise SegmentError('line %d: an underlined heading is not supported; use #' % (n + 1))
         chunk.append(lines[n])
@@ -94,9 +110,11 @@ def _quote(lines: list[str], i: int, parts: list) -> int:
             parts.append(p)
             start = False
             continue
+        quoted = ''
         for line in p.splitlines(keepends=True):
-            parts.append(('>' + (' ' if line.strip() else '') if start else '') + line)
+            quoted += ('>' + (' ' if line.strip() else '') if start else '') + line
             start = line.endswith('\n')
+        parts.append(type(p)(quoted))
     return n
 
 
@@ -118,12 +136,26 @@ def _table(lines: list[str], i: int, parts: list) -> int:
     return n
 
 
+def _indented_code(lines: list[str], i: int, code_at: int, parts: list) -> int:
+    """The code block from line i: blank lines inside it belong to it, blank lines after it do not."""
+    n = end = i + 1
+    while n < len(lines) and (not lines[n].strip() or indent(lines[n]) >= code_at):
+        n += 1
+        end = n if lines[n - 1].strip() else end
+    parts.append(Code('\n'.join(lines[i:end]) + '\n'))
+    return end
+
+
 def _blocks(lines: list[str]) -> list:
     parts: list = []
     i = 0
+    items = [0]  # the column where the text of each open list item starts; four more columns make code
     while i < len(lines):
         line, after = lines[i], lines[i + 1] if i + 1 < len(lines) else ''
-        fence = FENCE.match(line)
+        while line.strip() and indent(line) < items[-1]:
+            items.pop()
+        code_at = items[-1] + 4
+        fence, marker = FENCE.match(line), MARKER.match(line)
         if fence:
             n = i + 1
             close = re.compile(r'^\s*' + re.escape(fence.group(1)[0]) + '{%d,}\\s*$' % len(fence.group(1)))
@@ -131,8 +163,10 @@ def _blocks(lines: list[str]) -> list:
                 n += 1
             if n == len(lines):
                 raise SegmentError('line %d: the code block has no end' % (i + 1))
-            parts.append('\n'.join(lines[i:n + 1]) + '\n')
+            parts.append(Code('\n'.join(lines[i:n + 1]) + '\n'))
             i = n + 1
+        elif line.strip() and indent(line) >= code_at:
+            i = _indented_code(lines, i, code_at, parts)
         elif not line.strip() or LITERAL.match(line):
             parts.append(line + '\n')
             i += 1
@@ -144,11 +178,17 @@ def _blocks(lines: list[str]) -> list:
             i = _quote(lines, i, parts)
         elif '|' in line and '|' in after and TABLE_RULE.match(after):
             i = _table(lines, i, parts)
-        elif ITEM.match(line):
+        elif marker and ITEM.match(line):
+            at, text_at = len(marker.group(1).expandtabs(4)), len(marker.group(0).expandtabs(4))
+            if text_at - at > 4:  # `-     code`: an item that starts with indented code
+                items.append(at + 1)
+                i = _indented_code(lines, i, at + 5, parts)
+                continue
+            items.append(text_at)
             m = ITEM.match(line)
-            i = _text(m.group(1), 'item', lines, i, m.group(2), parts)
+            i = _text(m.group(1), 'item', lines, i, m.group(2), parts, text_at + 4)
         else:
-            i = _text(re.match(r'^\s*', line).group(0), 'paragraph', lines, i, line, parts)
+            i = _text(re.match(r'^\s*', line).group(0), 'paragraph', lines, i, line, parts, code_at)
     return parts
 
 

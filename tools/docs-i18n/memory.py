@@ -55,13 +55,19 @@ class Memory:
         self.home.setdefault(h, page + '.jsonl')
 
     def save(self, order: list[str]) -> None:
-        """Writes the files, the records in the order of the pages (`order`: hashes), the others after them."""
+        """Writes the files that changed: the records in the order of the pages (`order`: hashes), then the others as
+        they were."""
         rank = {h: i for i, h in enumerate(dict.fromkeys(order))}
         files: dict[str, list[str]] = {}
-        for h in sorted(self.records, key=lambda h: (rank.get(h, len(rank)), h)):
+        for h in sorted(self.records, key=lambda h: rank.get(h, len(rank))):
             files.setdefault(self.home[h], []).append(h)
         os.makedirs(self.folder, exist_ok=True)
         for name, hashes in files.items():
-            with open(os.path.join(self.folder, name), 'w', encoding='utf-8', newline='\n') as fh:
-                for h in hashes:
-                    fh.write(json.dumps(self.records[h], ensure_ascii=False) + '\n')
+            path = os.path.join(self.folder, name)
+            text = ''.join(json.dumps(self.records[h], ensure_ascii=False) + '\n' for h in hashes)
+            if os.path.exists(path):
+                with open(path, encoding='utf-8', newline='') as fh:
+                    if fh.read() == text:
+                        continue
+            with open(path, 'w', encoding='utf-8', newline='\n') as fh:
+                fh.write(text)
