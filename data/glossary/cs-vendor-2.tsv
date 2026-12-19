@@ -13,7 +13,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 36	lead	lead-in or lead-out move; in threading, axial advance per revolution	cs	stoupání	SIEMENS-840D-PGF-CS-2018 p. 233	medium	§ 10.10.1; pass 4 2026-12-19; threading lead sense; lead-in sense not found
 37	work offset	stored zero point of the work on the machine (G54 and others)	cs	posunutí počátku	SIEMENS-840D-PGF-CS-2018 p. 328	medium	§ 13.3; pass 4 2026-12-19; programmable work offset
 38	turning	lathe work, where the part spins and a fixed tool cuts it	cs	soustružení	HEIDENHAIN-TNC640-CYC-CS p. 528	medium	Q535; pass 4 2026-12-19; in: Vyosené soustružení; also iso 14 p. 511
-43	travel	how far an axis can move	cs	posuv	SIEMENS-840D-PGF-CS-2018 p. 185	low	§ 10.3; pass 4 2026-12-19; motion sense (travel command = příkaz posuvu), not axis range
 47	taper	conical shape or spindle/holder cone; in wire EDM, the tilt of the wire	cs	zužování	HEIDENHAIN-TNC640-CYC-CS p. 665	low	Q469; pass 4 2026-12-19; taper of a thread/cone as narrowing; in: Úhel zužování; kužel not in anchors
 48	rapid	fastest non-cutting move (G0)	cs	rychloposuv	HEIDENHAIN-TNC640-ISO-CS p. 159	high	contents entry 129; pass 4 2026-12-19; same as CS-HUMAR-2003; Siemens writes rychlý posuv (sfun 10.4.1 p. 191); agrees with CS-HUMAR-2003 p. 92 (medium)
 61	blank	pre-cut piece of stock ready for machining	cs	polotovar	HEIDENHAIN-TNC640-CYC-CS p. 202	medium	Q424; pass 4 2026-12-19; workpiece blank
@@ -21,11 +20,9 @@ rank	term	meaning	language	native_term	source	confidence	note
 65	facing	cutting a flat surface across the end or top of the work	cs	čelní frézování	HEIDENHAIN-TNC640-CYC-CS p. 358	medium	§ 6.9; pass 4 2026-12-19; face milling; block anchor misaligned, taken from cycle 233 (block face); differs from čelní soustružení (CS-HUMAR-2003); conflict: čelní soustružení (CS-HUMAR-2003 p. 106)
 68	datum	reference feature or point that dimensions are measured from	cs	vztažný bod	HEIDENHAIN-TNC640-ISO-CS p. 471	medium	contents entry 472; pass 4 2026-12-19; reference point sense; differs from základna (CS-HLUCHY-2); datum shift/table use nulový bod; conflict: základna (CS-HLUCHY-2 p. 127)
 73	allowance	material left on a surface for a later operation	cs	přídavek	HEIDENHAIN-TNC640-CYC-CS p. 571	medium	Q485; pass 4 2026-12-19; stock allowance; also přídavek na dokončení Q566
-76	chuck	rotating jawed clamp on a lathe spindle (or drill) that grips the work or tool	cs	hlavička	SIEMENS-840D-PGF-CS-2018 p. 253	low	§ 10.11.1; pass 4 2026-12-19; compensating tap holder sense; in: vyrovnávací hlavička
 78	pierce	burning the first hole through sheet before a plasma/laser cut starts	cs	propálení	HYPERTHERM-PMX-CS p. 99	medium	contents entry 110; pass 4 2026-12-19; plasma pierce
 82	wear	small correction entered on the control for tool wear	cs	opotřebení	HEIDENHAIN-TNC640-CYC-CS p. 730	medium	Q1026; pass 4 2026-12-19; wear value of the dressing tool, entered as correction
 85	infeed	how the tool steps into a thread or groove pass by pass	cs	přísuv	HEIDENHAIN-TNC640-CYC-CS p. 743	medium	Q534; pass 4 2026-12-19; thread/recess infeed
-86	view	one projection of the part on a drawing	cs	náhled	HEIDENHAIN-TNC640-ISO-CS p. 391	low	contents entry 398; pass 4 2026-12-19; UI view sense (table/form view); differs from Zobrazit/Pohled (SolidCraft UI)
 90	operation	one machining step with one tool and one strategy	cs	operace	HEIDENHAIN-TNC640-CYC-CS p. 451	medium	Q529; pass 4 2026-12-19; in: Obráběcí operace
 93	profile	outline of a part or the operation that cuts along that outline	cs	profil	HEIDENHAIN-TNC640-CYC-CS p. 718	medium	Q1000; pass 4 2026-12-19; same as Profil (SolidCraft UI); dressing profile
 94	cut	one cutting action or the material removed by it	cs	řez	HEIDENHAIN-TNC640-CYC-CS p. 487	high	Q587; pass 4 2026-12-19; one pass; in: Přísuv pro poslední řez
@@ -45,32 +42,24 @@ rank	term	meaning	language	native_term	source	confidence	note
 138	dimension	measured size shown on a drawing	cs	rozměr	HEIDENHAIN-TNC640-CYC-CS p. 452	high	Q592; pass 4 2026-12-19; in: Typ rozměru
 138	dimension	measured size shown on a drawing	cs	rozměr	HYPERTHERM-PMX-CS p. 108	high	contents entry 117; pass 4 2026-12-19; physical dimensions
 138	dimension	measured size shown on a drawing	cs	rozměr	SIEMENS-840D-PGF-CS-2018 p. 21	high	§ 2.1.4; pass 4 2026-12-19; size value; differs from Kóta (SolidCraft UI, drawing dimension)
-142	boring	enlarging a hole with a single-point tool	cs	zahloubení	HEIDENHAIN-TNC640-CYC-CS p. 43	low	§ 4.6; pass 4 2026-12-19; back counterboring sense (zpětné zahloubení p. 43), not boring
 153	mesh	surface made of triangles (STL)	cs	síť	HEIDENHAIN-TNC640-ISO-CS p. 487	medium	§ 12.3; pass 4 2026-12-19; same as Síť (SolidCraft UI)
 154	entry	how the tool enters the material	cs	nájezd	HEIDENHAIN-TNC640-CYC-CS p. 113	medium	Q427; pass 4 2026-12-19; entry move; in: nájezdu/výjezdu
-155	mill	milling machine, or to cut with a rotating cutter	cs	fréza	HEIDENHAIN-TNC640-ISO-CS p. 338	low	contents entry 335; pass 4 2026-12-19; cutter sense, other than the machine; in: stopková fréza
 156	pattern	copies of a feature placed in a row or circle	cs	vzor	HEIDENHAIN-TNC640-CYC-CS p. 251	medium	§ 8; pass 4 2026-12-19; in: Definice vzoru; cycle names use RASTR; differs from Pole (SolidCraft UI)
 160	drill	tool, or operation, that makes a round hole by plunging along its axis	cs	vrták	SIEMENS-840D-PGF-CS-2018 p. 76	medium	§ 6.5.3; pass 4 2026-12-19; drilling tool
 163	WCS	work coordinate system: the part zero used by the program	cs	souřadný systém obrobku	SIEMENS-840D-PGF-CS-2018 p. 34	medium	§ 2.4.5; pass 4 2026-12-19; WCS
 164	zero	reference point the program measures from	cs	počátek	SIEMENS-840D-PGF-CS-2018 p. 26	medium	§ 2.3; pass 4 2026-12-19; in: Počátky (nuly); HEIDENHAIN uses nulový bod
 166	radial	across the cutter axis (radial depth, stepover)	cs	radiální	HEIDENHAIN-TNC640-CYC-CS p. 341	medium	§ 14.22; pass 4 2026-12-19; heading keeps RADIAL; body spelling p. 341
-167	limits	maximum travel of the machine axes	cs	hranice	HEIDENHAIN-TNC640-CYC-CS p. 567	low	Q479; pass 4 2026-12-19; machining region limits, not axis travel; differs from Meze (SolidCraft UI)
-170	job	a set of setups and operations for one part	cs	práce	HEIDENHAIN-TNC640-ISO-CS p. 507	low	contents entry 488; pass 4 2026-12-19; batch job list (seznam prací), other than a CAM job
 171	rotary	rotary axis or table that turns the work	cs	rotační osa	HEIDENHAIN-TNC640-ISO-CS p. 436	medium	§ 11.4; pass 4 2026-12-19; Siemens uses kruhová osa (sfun 9.3.4)
 174	exit	how the tool leaves the material	cs	výjezd	HEIDENHAIN-TNC640-CYC-CS p. 113	medium	Q427; pass 4 2026-12-19; exit move
 175	scale	ratio of drawing size to real size	cs	měřítko	HEIDENHAIN-TNC640-KT-CS p. 408	high	contents entry 388; pass 4 2026-12-19; in: Změna měřítka
 175	scale	ratio of drawing size to real size	cs	měřítko	SIEMENS-840D-PGF-CS-2018 p. 346	high	§ 13.7; pass 4 2026-12-19; in: změna měřítka (scaling)
 177	plunge	straight axial move of the tool into the material	cs	zanoření	HEIDENHAIN-TNC640-CYC-CS p. 59	medium	§ 14.15; pass 4 2026-12-19; heading in capitals ZANORENIM; body úhel zanoření p. 59
-181	projection	method of placing views (first or third angle)	cs	průmět	HEIDENHAIN-TNC640-ISO-CS p. 415	low	contents entry 423; pass 4 2026-12-19; projection angle of a plane; in: průmětový úhel
-190	clamp	device that presses the work down or together	cs	svěrka	HYPERTHERM-PMX-CS p. 64	low	contents entry 65; pass 4 2026-12-19; ground clamp sense; in: Svěrka obrobku
 195	probe	touch sensor that measures the work or tool	cs	dotyková sonda	HEIDENHAIN-TNC640-CYC-CS p. 44	medium	contents entry 26; pass 4 2026-12-19; touch probe; also iso #229
 203	retract	moving the tool away (usually up) after a cut	cs	odskok	HEIDENHAIN-TNC640-CYC-CS p. 58	medium	Q256; pass 4 2026-12-19; label in capitals ODSKOK; no diacritics needed, body form not found
 207	collision	the tool, holder or machine hitting the part, clamps or itself	cs	kolize	HEIDENHAIN-TNC640-ISO-CS p. 346	medium	§ 10.3; pass 4 2026-12-19; in: monitorování kolizí
 208	tooth	cutting edge of a multi-edge tool; also gear tooth	cs	zub	HEIDENHAIN-TNC640-CYC-CS p. 474	high	Q563; pass 4 2026-12-19; gear tooth
 208	tooth	cutting edge of a multi-edge tool; also gear tooth	cs	zub	SIEMENS-840D-PGF-CS-2018 p. 148	high	§ 8.12; pass 4 2026-12-19; cutting edge sense; in: Posuv na zub
 229	tool number	pocket/station number of a tool in the changer or turret	cs	číslo nástroje	HEIDENHAIN-TNC640-ISO-CS p. 128	medium	contents entry 93; pass 4 2026-12-19
-232	overlap	how far a closed cut continues past its start	cs	překrytí	HEIDENHAIN-TNC640-CYC-CS p. 105	low	Q2; pass 4 2026-12-19; stepover path overlap, not overlap past the start
-233	adaptive	roughing strategy that keeps the tool engagement constant	cs	adaptivní	HEIDENHAIN-TNC640-ISO-CS p. 350	low	§ 10.4; pass 4 2026-12-19; adaptive feed control, other than a roughing strategy
 234	cycle	a built-in control routine such as a drilling cycle	cs	cyklus	HEIDENHAIN-TNC640-CYC-CS p. 49	medium	contents entry 32; pass 4 2026-12-19; in: Vyvolání cyklů
 235	milling	cutting with a rotating multi-tooth cutter	cs	frézování	HEIDENHAIN-TNC640-CYC-CS p. 228	medium	contents entry 131; pass 4 2026-12-19; in: Frézování kapsy (anchor from block slot); labels write FREZOVANI
 237	tool axis	direction of the cutter centreline	cs	osa nástroje	HEIDENHAIN-TNC640-ISO-CS p. 326	medium	contents entry 320; pass 4 2026-12-19
@@ -91,7 +80,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 290	end mill	rotating cutter that cuts with its side and end	cs	stopková fréza	HEIDENHAIN-TNC640-ISO-CS p. 338	medium	contents entry 335; pass 4 2026-12-19
 295	absolute	positions measured from the zero (G90)	cs	absolutní	HEIDENHAIN-TNC640-ISO-CS p. 90	high	contents entry 56; pass 4 2026-12-19
 295	absolute	positions measured from the zero (G90)	cs	absolutní	SIEMENS-840D-PGF-CS-2018 p. 21	high	§ 2.1.4; pass 4 2026-12-19
-298	corner radius	small radius ground on the corner of an end mill or insert	cs	rádius rohu	HEIDENHAIN-TNC640-CYC-CS p. 175	low	Q220; pass 4 2026-12-19; pocket corner radius, not tool corner; label RADIUS V ROHU; body rádius rohu p. 175
 299	countersink	conical enlargement at a hole mouth for a flat-head screw	cs	zahloubení	HEIDENHAIN-TNC640-CYC-CS p. 161	medium	Q360; pass 4 2026-12-19; general word, label in capitals; differs from kuželové zahloubení (CS-LEINVEBER-TABULKY); variant: kuželové zahloubení
 311	helical	following a helix (spiral) path	cs	spirální	SIEMENS-840D-PGF-CS-2018 p. 215	medium	§ 10.7; pass 4 2026-12-19; in: Spirální interpolace
 315	smoothing	rounding a toolpath to reduce sharp direction changes	cs	vyhlazení	HEIDENHAIN-TNC640-CYC-CS p. 549	medium	Q506; pass 4 2026-12-19; contour smoothing
@@ -113,16 +101,12 @@ rank	term	meaning	language	native_term	source	confidence	note
 347	arc	part of a circle	cs	kruhová dráha	HEIDENHAIN-TNC640-ISO-CS p. 163	low	contents entry 133; pass 4 2026-12-19; circular arc move; oblouk in hyp is the plasma arc
 349	clearance height	height at which the tool moves fast between areas	cs	bezpečná výška	HEIDENHAIN-TNC640-CYC-CS p. 53	medium	Q7; pass 4 2026-12-19; label without diacritics; body spelling p. 53
 365	outside diameter	outer diameter of a turned part	cs	vnější průměr	HEIDENHAIN-TNC640-CYC-CS p. 474	medium	Q542; pass 4 2026-12-19; gear tip diameter; same as Vnější průměr (SolidCraft UI)
-368	probing	measuring the work or tool with a touch probe	cs	dotyková sonda	HEIDENHAIN-TNC640-CYC-CS p. 61	low	contents entry 43; pass 4 2026-12-19; names the device (funkce dotykové sondy), other than the action
 369	reference point	fixed machine position used to set up axes	cs	referenční bod	SIEMENS-840D-PGF-CS-2018 p. 383	medium	§ 15.4; pass 4 2026-12-19; machine reference point; also vztažný bod (sfun 2.3)
 375	thickness	wall or sheet thickness	cs	tloušťka	HEIDENHAIN-TNC640-CYC-CS p. 94	medium	Q250; pass 4 2026-12-19; label in capitals; body tloušťku materiálu p. 94; same as Tloušťka (SolidCraft UI)
-377	rpm	revolutions per minute	cs	otáčky	HEIDENHAIN-TNC640-CYC-CS p. 139	low	Q403; pass 4 2026-12-19; speed in general
-378	cutting	removing material with a tool edge	cs	řezání	HYPERTHERM-PMX-CS p. 58	low	contents entry 55; pass 4 2026-12-19; plasma cutting; pass-4 review: near sense
 378	cutting	removing material with a tool edge	cs	řezání	SIEMENS-840D-PGF-CS-2018 p. 233	medium	§ 10.10; pass 4 2026-12-19; in: Řezání závitu
 380	linear	straight-line move (G1)	cs	přímkový	HEIDENHAIN-TNC640-ISO-CS p. 177	high	contents entry 147; pass 4 2026-12-19; in: Přímkový pohyb
 380	linear	straight-line move (G1)	cs	přímkový	SIEMENS-840D-PGF-CS-2018 p. 196	high	§ 10.5; pass 4 2026-12-19; in: Přímková interpolace
 381	mirror	copy reflected about a plane	cs	zrcadlení	HEIDENHAIN-TNC640-KT-CS p. 404	medium	contents entry 386; pass 4 2026-12-19; differs from Zrcadlit (SolidCraft UI, verb); Siemens zrcadlové převrácení
-382	ISO	International Organization for Standardization	cs	ISO	HEIDENHAIN-TNC640-ISO-CS p. 362	low	§ 10.6; pass 4 2026-12-19; ISO programming format (DIN/ISO), other than the organisation
 383	plasma	plasma arc cutting of sheet metal	cs	plazmový	HYPERTHERM-PMX-CS p. 61	medium	§ 3; pass 4 2026-12-19; adjective; in: plazmového systému
 384	steel	iron-carbon alloy	cs	ocel	HYPERTHERM-PMX-CS p. 34	medium	contents entry 22; pass 4 2026-12-19; same as Ocel (SolidCraft UI)
 387	machining	shaping by removing material with cutting tools	cs	obrábění	HEIDENHAIN-TNC640-CYC-CS p. 479	medium	Q530; pass 4 2026-12-19; in: Nakloněné obrábění

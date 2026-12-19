@@ -1,19 +1,13 @@
 # provenance: shop-term glossary (CamCraftLabs#593, #756), pass-4 vendor-manual rows for id: makers' own translations of their manuals (HEIDENHAIN TNC 640, SINUMERIK 840D sl/828D, Hypertherm Powermax SYNC; ids in vendor-sources.tsv), aligned with the English edition by section number, Q parameter or contents entry; one native term and the printed page per row, no manual text copied. high = two independent sources agree, medium = one, low = a nearby sense only.
 rank	term	meaning	language	native_term	source	confidence	note
-21	control	the CNC control unit of the machine (also UI: a control widget)	id	Kendali	HYPERTHERM-PMX-ID p. 84	medium	contents entry 95; pass 4 2026-12-19; UI sense: controls on the power supply panel; other than the CNC unit
-34	condition	EDM: stored set of generator settings for a cut (also: a rule condition)	id	kondisi	HYPERTHERM-PMX-ID p. 81	low	contents entry 91; pass 4 2026-12-19; circumstance/rule-condition sense, not EDM setting set
 78	pierce	burning the first hole through sheet before a plasma/laser cut starts	id	pelubangan	HYPERTHERM-PMX-ID p. 33	medium	contents entry 21; pass 4 2026-12-19; plasma pierce, noun; verb lubangi/melubangi in #110 p.99
 94	cut	one cutting action or the material removed by it	id	potong	HYPERTHERM-PMX-ID p. 76	medium	contents entry 85; pass 4 2026-12-19; plasma cut; verb memotong, noun potongan
 114	material	workpiece material (steel, aluminium)	id	bahan	HYPERTHERM-PMX-ID p. 33	medium	body text; pass 4 2026-12-19; in: Ketebalan bahan (material thickness); anchor #14 gives bahan baku (raw material)
 116	component	one part or subassembly placed in an assembly	id	komponen	HYPERTHERM-PMX-ID p. 109	high	contents entry 116; pass 4 2026-12-19; same as ID-MULYADI-2017 and SolidCraft id.json; hand torch components; agrees with ID-MULYADI-2017 p. 106 (medium)
 138	dimension	measured size shown on a drawing	id	Dimensi	HYPERTHERM-PMX-ID p. 110	medium	contents entry 117; pass 4 2026-12-19; same as SolidCraft id.json; dimensioned torch drawing
-152	contour	operation that follows a profile wall with the tool side	id	kontur	HYPERTHERM-PMX-ID p. 116	low	contents entry 126; pass 4 2026-12-19; sense: shape of the gouge groove, other than a contour operation; same word as ID-MULYADI-2017; agrees with ID-MULYADI-2017 p. 114 (medium)
-190	clamp	device that presses the work down or together	id	klem	HYPERTHERM-PMX-ID p. 64	low	contents entry 65; pass 4 2026-12-19; sense: electrical work (ground) clamp; in: klem kerja
 238	workpiece	the part being machined	id	benda kerja	HYPERTHERM-PMX-ID p. 99	medium	contents entry 110; pass 4 2026-12-19; plasma workpiece; also #109 p.97
 251	torch	the plasma or flame cutting head	id	obor	HYPERTHERM-PMX-ID p. 110	medium	contents entry 118; pass 4 2026-12-19; plasma torch; obor genggam = hand torch
-323	edge	curve where two faces meet	id	tepi	HYPERTHERM-PMX-ID p. 97	low	contents entry 109; pass 4 2026-12-19; sense: physical edge of the workpiece, not CAD edge; same word as SolidCraft id.json
 324	machine	the machine tool	id	mesin	HYPERTHERM-PMX-ID p. 73	medium	contents entry 78; pass 4 2026-12-19; in: obor mesin (machine torch)
-378	cutting	removing material with a tool edge	id	pemotongan	HYPERTHERM-PMX-ID p. 58	low	contents entry 55; pass 4 2026-12-19; plasma cutting; pass-4 review: near sense
 383	plasma	plasma arc cutting of sheet metal	id	plasma	HYPERTHERM-PMX-ID p. 34	medium	contents entry 24; pass 4 2026-12-19; in: catu daya plasma
 384	steel	iron-carbon alloy	id	baja	HYPERTHERM-PMX-ID p. 33	medium	contents entry 22; pass 4 2026-12-19; in: baja lunak (mild steel)
 395	CNC	computer numerical control	id	CNC	HYPERTHERM-PMX-ID p. 172	medium	contents entry 163; pass 4 2026-12-19; in: Antarmuka CNC

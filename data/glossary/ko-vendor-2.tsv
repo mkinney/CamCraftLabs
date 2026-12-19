@@ -4,21 +4,14 @@ rank	term	meaning	language	native_term	source	confidence	note
 1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	ko	공구	SIEMENS-840D-MILL-KO-2018 p. 790	high	§ 13.5; pass 4 2026-12-19; same as SolidCraft ko.json; in: 공구 목록; agrees with SolidCraft assets/locales/ko.json@080669c39 ui.details_access_caption (medium)
 2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	ko	페이스	SIEMENS-840D-MILL-KO-2018 p. 465	medium	§ 10.2.1; pass 4 2026-12-19; facing sense, in: 페이스 밀링 (CYCLE61); differs from 면 (SolidCraft, CAD face); conflict: 면 (SolidCraft assets/locales/ko.json@080669c39 render.pick_face)
 6	post	the post-processor: turns toolpaths into G-code for one machine and control	ko	포스트 프로세서	HEIDENHAIN-TNC640-ISO-KO p. 431	medium	body text; pass 4 2026-12-19; anchor #458 misaligned; heading p.431; body spells 포스트프로세서
-17	chain	connected sequence of edges or curves picked as one path	ko	체인	SIEMENS-840D-MILL-KO-2018 p. 636	low	§ 10.4.7; pass 4 2026-12-19; sense: thread chain (sequence of thread sections); same word as SolidCraft ko.json; agrees with SolidCraft assets/locales/ko.json@080669c39 ui.chain (medium)
-18	insert	tooling: replaceable carbide cutting tip; also insert a component or point	ko	삽입	HEIDENHAIN-TNC640-ISO-KO p. 187	low	contents entry 176; pass 4 2026-12-19; sense: insert a character into program text; not cutting insert
-21	control	the CNC control unit of the machine (also UI: a control widget)	ko	컨트롤	HEIDENHAIN-TNC640-ISO-KO p. 34	high	§ 1.2; pass 4 2026-12-19; CNC unit (control model); cyc 1.2 has 컨트롤러 p.30
-21	control	the CNC control unit of the machine (also UI: a control widget)	ko	컨트롤	SIEMENS-840D-MILL-KO-2018 p. 96	high	§ 3.6.3; pass 4 2026-12-19; UI sense: operator controls (in: 조작 컨트롤)
+21	control	the CNC control unit of the machine (also UI: a control widget)	ko	컨트롤	HEIDENHAIN-TNC640-ISO-KO p. 34	medium	§ 1.2; pass 4 2026-12-19; CNC unit (control model); cyc 1.2 has 컨트롤러 p.30
 24	floor	flat bottom of a pocket or step	ko	바닥면	HEIDENHAIN-TNC640-CYC-KO-P4 p. 266	medium	Q4; pass 4 2026-12-19; pocket floor (finishing allowance for floor)
 26	clearance	safe height or gap for rapid moves above the work and clamps	ko	안전 거리	HEIDENHAIN-TNC640-CYC-KO-P4 p. 57	medium	Q6; pass 4 2026-12-19; set-up clearance; Q204 has 안전거리; Q7 has 안전 높이
 29	block	one line of an NC program; also a jaw block, title block or solid block	ko	블록	HEIDENHAIN-TNC640-ISO-KO p. 187	high	§ 6.5; pass 4 2026-12-19; NC block (in: NC 블록 건너뛰기)
 29	block	one line of an NC program; also a jaw block, title block or solid block	ko	블록	SIEMENS-840D-PGF-KO-2018 p. 44	high	§ 3.2.2; pass 4 2026-12-19; NC block; also 블럭 spelling in 3.2.5 p.47
-32	table	machine table the work is mounted on (also a data table or plasma table)	ko	테이블	HEIDENHAIN-TNC640-ISO-KO p. 343	high	§ 10.8; pass 4 2026-12-19; data-table sense (datum table)
-32	table	machine table the work is mounted on (also a data table or plasma table)	ko	테이블	SIEMENS-840D-PGF-KO-2018 p. 455	high	§ 17; pass 4 2026-12-19; data-table sense
-34	condition	EDM: stored set of generator settings for a cut (also: a rule condition)	ko	조건	HEIDENHAIN-TNC640-ISO-KO p. 261	medium	contents entry 286; pass 4 2026-12-19; rule-condition sense (jump condition), not EDM setting set
 36	lead	lead-in or lead-out move; in threading, axial advance per revolution	ko	리드	SIEMENS-840D-PGF-KO-2018 p. 252	medium	§ 10.10.1; pass 4 2026-12-19; thread lead (G33 constant lead); hyp lead = cable
 38	turning	lathe work, where the part spins and a fixed tool cuts it	ko	선삭	HEIDENHAIN-TNC640-CYC-KO-P4 p. 485	high	§ 14; pass 4 2026-12-19; in: 사이클: 선삭
 38	turning	lathe work, where the part spins and a fixed tool cuts it	ko	선삭	SIEMENS-840D-PGF-KO-2018 p. 81	high	§ 6.5.5; pass 4 2026-12-19; in: 선삭 공구 (turning tools)
-43	travel	how far an axis can move	ko	이동	SIEMENS-840D-PGF-KO-2018 p. 195	low	§ 10.1; pass 4 2026-12-19; sense: travel (move) command, not axis travel range; 10.3 uses 이송
 46	spline	smooth curve through control points; also a toothed shaft	ko	스플라인	SIEMENS-840D-MILL-KO-2018 p. 966	high	§ 17.4.5; pass 4 2026-12-19; same as SolidCraft ko.json; agrees with SolidCraft assets/locales/ko.json@080669c39 ui.spline (medium)
 47	taper	conical shape or spindle/holder cone; in wire EDM, the tilt of the wire	ko	테이퍼	HEIDENHAIN-TNC640-CYC-KO-P4 p. 637	high	Q469; pass 4 2026-12-19; same as SolidCraft ko.json; turned taper angle; agrees with SolidCraft assets/locales/ko.json@080669c39 ui.taper_angle (medium)
 48	rapid	fastest non-cutting move (G0)	ko	급속 이송	HEIDENHAIN-TNC640-ISO-KO p. 162	medium	contents entry 143; pass 4 2026-12-19; same as HEIDENHAIN-TNC620-CYC-KO; Siemens writes 급 이송 / 급이송 (sfun 10.4)
@@ -32,7 +25,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 82	wear	small correction entered on the control for tool wear	ko	마모	SIEMENS-840D-MILL-KO-2018 p. 808	high	§ 13.6; pass 4 2026-12-19; tool wear entries (in: 공구 마모도)
 83	part	one finished piece, modelled or machined	ko	파트	HEIDENHAIN-TNC640-ISO-KO p. 48	medium	§ 2.3; pass 4 2026-12-19; piece being programmed; differs from 부품 (SolidCraft); catalog also lists 파트; hyp 부품 = spare part; conflict: 부품 (SolidCraft assets/locales/ko.json@080669c39 navbar.selection.parts)
 85	infeed	how the tool steps into a thread or groove pass by pass	ko	진입	HEIDENHAIN-TNC640-CYC-KO-P4 p. 463	medium	Q586; pass 4 2026-12-19; infeed per cut; Q468 has 인피드 (infeed type), Q338 절입량
-86	view	one projection of the part on a drawing	ko	보기	SIEMENS-840D-MILL-KO-2018 p. 313	low	§ 7.5.3; pass 4 2026-12-19; sense: simulation display view (side/plan view), not drawing view; catalog also lists 보기
 90	operation	one machining step with one tool and one strategy	ko	작업	HEIDENHAIN-TNC640-CYC-KO-P4 p. 428	medium	Q529; pass 4 2026-12-19; in: 가공 작업 (machining operation); sfun 17.1 작업 = instruction list (other sense)
 93	profile	outline of a part or the operation that cuts along that outline	ko	프로필	HEIDENHAIN-TNC640-CYC-KO-P4 p. 686	low	Q1000; pass 4 2026-12-19; sense: dressing profile program shape; spelling differs from 프로파일 (SolidCraft)
 94	cut	one cutting action or the material removed by it	ko	절삭	HEIDENHAIN-TNC640-CYC-KO-P4 p. 463	medium	Q586; pass 4 2026-12-19; one cutting pass (first/last cut); differs from 절단 (SolidCraft; hyp plasma cut = 절단); conflict: 절단 (SolidCraft assets/locales/ko.json@080669c39 sheet.dxf_profile.role.cut_text)
@@ -55,24 +47,13 @@ rank	term	meaning	language	native_term	source	confidence	note
 138	dimension	measured size shown on a drawing	ko	치수	SIEMENS-840D-PGF-KO-2018 p. 23	high	§ 2.1.4; pass 4 2026-12-19; same as SolidCraft ko.json; in: 절대 치수; agrees with SolidCraft assets/locales/ko.json@080669c39 ui.dimension (medium)
 139	section	cut through a part shown on a drawing	ko	단면	SIEMENS-840D-MILL-KO-2018 p. 315	high	§ 7.5.5; pass 4 2026-12-19; same as SolidCraft ko.json; in: 반단면도 (half section); agrees with SolidCraft assets/locales/ko.json@080669c39 Section (medium)
 142	boring	enlarging a hole with a single-point tool	ko	보링	SIEMENS-840D-MILL-KO-2018 p. 433	medium	§ 10.1.7; pass 4 2026-12-19; CYCLE86
-151	solid	closed volume body	ko	입체	SIEMENS-840D-PGF-KO-2018 p. 371	low	§ 13.6; pass 4 2026-12-19; sense: solid angle (in: 입체각), other than a solid body; differs from 솔리드
 153	mesh	surface made of triangles (STL)	ko	메시	HEIDENHAIN-TNC640-ISO-KO p. 460	high	§ 12.3; pass 4 2026-12-19; same as SolidCraft ko.json; 3D mesh STL; agrees with SolidCraft assets/locales/ko.json@080669c39 Mesh (medium)
-154	entry	how the tool enters the material	ko	시작	HEIDENHAIN-TNC640-CYC-KO-P4 p. 108	low	Q427; pass 4 2026-12-19; entry rendered as start (시작/종료); other than a true entry word
-155	mill	milling machine, or to cut with a rotating cutter	ko	밀	HEIDENHAIN-TNC640-ISO-KO p. 316	low	contents entry 335; pass 4 2026-12-19; sense: the cutter (in: 엔드밀), other than the machine or the verb
 156	pattern	copies of a feature placed in a row or circle	ko	패턴	HEIDENHAIN-TNC640-CYC-KO-P4 p. 239	high	§ 8; pass 4 2026-12-19; same as SolidCraft ko.json; in: 패턴 정의; agrees with SolidCraft assets/locales/ko.json@080669c39 Pattern (medium)
 160	drill	tool, or operation, that makes a round hole by plunging along its axis	ko	드릴	SIEMENS-840D-PGF-KO-2018 p. 78	high	§ 6.5.3; pass 4 2026-12-19; same as SolidCraft ko.json; drill tool; agrees with SolidCraft assets/locales/ko.json@080669c39 ui.drill_point (medium)
 163	WCS	work coordinate system: the part zero used by the program	ko	공작물 좌표계	SIEMENS-840D-PGF-KO-2018 p. 36	medium	§ 2.4.5; pass 4 2026-12-19; WCS kept as abbreviation alongside
 164	zero	reference point the program measures from	ko	영점	SIEMENS-840D-MILL-KO-2018 p. 89	medium	§ 3.5.5; pass 4 2026-12-19; zero point widget; differs from 원점 (SolidCraft); zero offset = 워크 옵셋 (4.8); conflict: 원점 (SolidCraft assets/locales/ko.json@080669c39 dxf.zero)
-167	limits	maximum travel of the machine axes	ko	한계	HEIDENHAIN-TNC640-CYC-KO-P4 p. 539	low	Q479; pass 4 2026-12-19; sense: machining limits of a cycle, not axis travel
-170	job	a set of setups and operations for one part	ko	작업	HEIDENHAIN-TNC640-ISO-KO p. 477	low	contents entry 488; pass 4 2026-12-19; in: 작업 목록; entry drift (text under #488 matches #487)
-170	job	a set of setups and operations for one part	ko	작업	SIEMENS-840D-MILL-KO-2018 p. 859	low	§ 14.4; pass 4 2026-12-19; in: 작업 목록 (job list of programs)
 171	rotary	rotary axis or table that turns the work	ko	로터리	HEIDENHAIN-TNC640-ISO-KO p. 306	high	contents entry 328; pass 4 2026-12-19; in: 로터리 축; iso #439 uses 회전축
 171	rotary	rotary axis or table that turns the work	ko	로터리	SIEMENS-840D-PGF-KO-2018 p. 178	high	§ 9.3.4; pass 4 2026-12-19; in: 로터리 축
-174	exit	how the tool leaves the material	ko	종료	HEIDENHAIN-TNC640-CYC-KO-P4 p. 108	low	Q427; pass 4 2026-12-19; exit rendered as end (시작/종료); other than a true exit word
-175	scale	ratio of drawing size to real size	ko	배율	SIEMENS-840D-PGF-KO-2018 p. 375	low	§ 13.7; pass 4 2026-12-19; sense: programmable scaling factor, not drawing scale; differs from 축척
-181	projection	method of placing views (first or third angle)	ko	투영	HEIDENHAIN-TNC640-ISO-KO p. 389	low	contents entry 423; pass 4 2026-12-19; sense: projection angles for tilted plane; differs from 투상법 (SolidCraft)
-185	lead angle	forward tilt of the tool in multi-axis cutting	ko	리드 각도	HEIDENHAIN-TNC640-CYC-KO-P4 p. 455	low	Q545; pass 4 2026-12-19; sense: gear-tool lead angle, not multi-axis forward tilt
-190	clamp	device that presses the work down or together	ko	클램프	HYPERTHERM-PMX-KO p. 64	low	contents entry 65; pass 4 2026-12-19; sense: electrical work (ground) clamp; in: 워크 클램프
 195	probe	touch sensor that measures the work or tool	ko	프로브	HEIDENHAIN-TNC640-CYC-KO-P4 p. 42	high	contents entry 26; pass 4 2026-12-19; in: 터치 프로브
 195	probe	touch sensor that measures the work or tool	ko	프로브	SIEMENS-840D-MILL-KO-2018 p. 117	high	§ 4.5.7; pass 4 2026-12-19; in: 전기 공구 프로브
 203	retract	moving the tool away (usually up) after a cut	ko	후퇴	HEIDENHAIN-TNC640-ISO-KO p. 225	high	contents entry 228; pass 4 2026-12-19; retraction in tool-axis direction; cyc Q256 uses 후진
@@ -81,8 +62,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 207	collision	the tool, holder or machine hitting the part, clamps or itself	ko	충돌	SIEMENS-840D-MILL-KO-2018 p. 771	high	§ 12; pass 4 2026-12-19; same as SolidCraft ko.json; in: 충돌 방지; agrees with SolidCraft assets/locales/ko.json@080669c39 Collisions (medium)
 208	tooth	cutting edge of a multi-edge tool; also gear tooth	ko	절삭날	SIEMENS-840D-PGF-KO-2018 p. 156	medium	§ 8.12; pass 4 2026-12-19; cutting tooth (feed per tooth); differs from 이 (SolidCraft, gear tooth); conflict: 이 (SolidCraft assets/locales/ko.json@080669c39 shaft_spline.tooth_width)
 229	tool number	pocket/station number of a tool in the changer or turret	ko	공구 번호	HEIDENHAIN-TNC640-CYC-KO-P4 p. 720	medium	Q330; pass 4 2026-12-19; also iso #93 p.120
-232	overlap	how far a closed cut continues past its start	ko	중첩	HEIDENHAIN-TNC640-CYC-KO-P4 p. 57	low	Q2; pass 4 2026-12-19; sense: stepover/overlap factor between passes, not closed-cut overlap
-233	adaptive	roughing strategy that keeps the tool engagement constant	ko	적응	HEIDENHAIN-TNC640-ISO-KO p. 327	low	§ 10.4; pass 4 2026-12-19; sense: adaptive feed control (in: 이송 적응 제어), not adaptive roughing
 234	cycle	a built-in control routine such as a drilling cycle	ko	사이클	HEIDENHAIN-TNC640-CYC-KO-P4 p. 47	medium	contents entry 32; pass 4 2026-12-19; in: 사이클 호출
 235	milling	cutting with a rotating multi-tooth cutter	ko	밀링	HEIDENHAIN-TNC640-CYC-KO-P4 p. 214	high	Q350; pass 4 2026-12-19; in: 밀링 방향
 235	milling	cutting with a rotating multi-tooth cutter	ko	밀링	SIEMENS-840D-MILL-KO-2018 p. 465	high	§ 10.2; pass 4 2026-12-19; heading
@@ -102,12 +81,10 @@ rank	term	meaning	language	native_term	source	confidence	note
 291	grooving	cutting narrow recesses on a lathe	ko	홈 가공	SIEMENS-840D-MILL-KO-2018 p. 685	medium	§ 10.5.9; pass 4 2026-12-19; CYCLE952 grooving
 295	absolute	positions measured from the zero (G90)	ko	절대	HEIDENHAIN-TNC640-ISO-KO p. 84	high	contents entry 56; pass 4 2026-12-19; in: 절대 및 상대 좌표계
 295	absolute	positions measured from the zero (G90)	ko	절대	SIEMENS-840D-PGF-KO-2018 p. 23	high	§ 2.1.4; pass 4 2026-12-19; in: 절대 치수
-298	corner radius	small radius ground on the corner of an end mill or insert	ko	모서리 반경	HEIDENHAIN-TNC640-CYC-KO-P4 p. 169	low	Q220; pass 4 2026-12-19; sense: pocket corner radius, not tool corner radius
 303	operator	the person running the machine	ko	작업자	SIEMENS-840D-MILL-KO-2018 p. 84	medium	§ 3.4.3; pass 4 2026-12-19; person operating (in: 작업자 터치 제어); 조작 in 조작반 = operating
 311	helical	following a helix (spiral) path	ko	헬리컬	SIEMENS-840D-PGF-KO-2018 p. 233	medium	§ 10.7; pass 4 2026-12-19; in: 헬리컬 보간
 315	smoothing	rounding a toolpath to reduce sharp direction changes	ko	평활	HEIDENHAIN-TNC640-CYC-KO-P4 p. 521	medium	Q506; pass 4 2026-12-19; in: 윤곽 평활
 317	tool change	swapping the tool in the spindle (M6)	ko	공구 교환	SIEMENS-840D-PGF-KO-2018 p. 63	medium	§ 5.1.2; pass 4 2026-12-19; M6; Siemens 5.2 and iso #99 use 공구 변경
-323	edge	curve where two faces meet	ko	에지	SIEMENS-840D-MILL-KO-2018 p. 133	low	§ 4.6.4; pass 4 2026-12-19; sense: workpiece edge for probing, not CAD edge; cyc Q1006 spells 엣지
 324	machine	the machine tool	ko	기계	HEIDENHAIN-TNC640-ISO-KO p. 47	high	§ 2.2; pass 4 2026-12-19; in: 기계 켜기
 324	machine	the machine tool	ko	기계	SIEMENS-840D-PGF-KO-2018 p. 434	high	§ 16.1.4; pass 4 2026-12-19; in: 기계 축
 325	hole	round hole feature, plain or threaded	ko	홀	HEIDENHAIN-TNC640-ISO-KO p. 246	high	contents entry 266; pass 4 2026-12-19; in: 홀 그룹
@@ -134,7 +111,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 380	linear	straight-line move (G1)	ko	선형	HEIDENHAIN-TNC640-ISO-KO p. 166	high	contents entry 147; pass 4 2026-12-19; in: 선형 이동
 380	linear	straight-line move (G1)	ko	선형	SIEMENS-840D-PGF-KO-2018 p. 212	high	§ 10.5; pass 4 2026-12-19; in: 선형 보간 (G1)
 381	mirror	copy reflected about a plane	ko	미러링	SIEMENS-840D-PGF-KO-2018 p. 379	medium	§ 13.8; pass 4 2026-12-19; programmable mirroring; kt anchor untranslated
-382	ISO	International Organization for Standardization	ko	ISO	HEIDENHAIN-TNC640-ISO-KO p. 585	medium	§ 17.3; pass 4 2026-12-19; often DIN/ISO in this manual
 383	plasma	plasma arc cutting of sheet metal	ko	플라즈마	HYPERTHERM-PMX-KO p. 34	medium	contents entry 24; pass 4 2026-12-19; in: 플라즈마 전원공급장치
 384	steel	iron-carbon alloy	ko	강	HYPERTHERM-PMX-KO p. 33	medium	contents entry 22; pass 4 2026-12-19; in: 연강 (mild steel)
 385	inch	inch units (G20)	ko	인치	SIEMENS-840D-PGF-KO-2018 p. 180	medium	§ 9.3.5; pass 4 2026-12-19; in: 인치식

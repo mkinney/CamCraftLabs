@@ -13,14 +13,12 @@ rank	term	meaning	language	native_term	source	confidence	note
 29	block	one line of an NC program; also a jaw block, title block or solid block	it	blocco	SIEMENS-840D-MILL-IT-2018 p. 929	medium	§ 23.5.7; pass 4 2026-12-19; NC program block
 36	lead	lead-in or lead-out move; in threading, axial advance per revolution	it	passo	SIEMENS-840D-PGF-IT-2018 p. 231	medium	§ 10.10.1; pass 4 2026-12-19; thread lead (constant-lead thread G33); differs from passo elicoidale (IATE 1136334); variant: passo elicoidale
 38	turning	lathe work, where the part spins and a fixed tool cuts it	it	tornitura	HEIDENHAIN-TNC640-ISO-IT p. 515	high	§ 14; pass 4 2026-12-19; same as IATE 1212011 (termbase); agrees with IATE 1212011 (medium)
-39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	it	foro	HEIDENHAIN-TNC640-CYC-IT p. 104	low	§ 4.8; pass 4 2026-12-19; generic hole (in: fresatura foro, bore milling); not precise single-point boring
 46	spline	smooth curve through control points; also a toothed shaft	it	spline	SIEMENS-840D-MILL-IT-2018 p. 871	high	§ 17.4.5; pass 4 2026-12-19; spline curve type (A-Spline); same as IATE 1911592 (termbase); agrees with IATE 1911592 (medium)
 47	taper	conical shape or spindle/holder cone; in wire EDM, the tilt of the wire	it	cono	HEIDENHAIN-TNC640-CYC-IT p. 693	medium	Q469; pass 4 2026-12-19; taper angle of a tapered thread; differs from conicità (IATE 1629251); conflict: conicità (IATE 1629251)
 48	rapid	fastest non-cutting move (G0)	it	rapido	HEIDENHAIN-TNC640-ISO-IT p. 159	high	contents entry 129; pass 4 2026-12-19; straight line in rapid G00; same as HEIDENHAIN-TNC124-IT-1999
 48	rapid	fastest non-cutting move (G0)	it	rapido	SIEMENS-840D-PGF-IT-2018 p. 189	high	§ 10.4; pass 4 2026-12-19; rapid traverse; in: movimenti in rapido; same as HEIDENHAIN-TNC124-IT-1999
 60	chip	piece of material removed by the cutting edge	it	truciolo	HEIDENHAIN-TNC640-CYC-IT p. 57	high	Q256; pass 4 2026-12-19; in: rottura truciolo; same as IATE 1629490 (termbase); agrees with IATE 1629490 (medium)
 62	air	tool moving at feed in empty space	it	taglio a vuoto	HEIDENHAIN-TNC640-CYC-IT p. 689	medium	Q476; pass 4 2026-12-19; air cut, pass in empty space; plural tagli a vuoto
-68	datum	reference feature or point that dimensions are measured from	it	origine	HEIDENHAIN-TNC640-KT-IT p. 403	low	contents entry 385; pass 4 2026-12-19; NC work-zero sense (datum shift, datum table), other than a drawing datum feature; cyc 7.2 uses PUNTO ZERO
 73	allowance	material left on a surface for a later operation	it	sovrametallo	HEIDENHAIN-TNC640-CYC-IT p. 712	medium	Q566; pass 4 2026-12-19; finishing allowance; Q3 uses quota di finitura
 78	pierce	burning the first hole through sheet before a plasma/laser cut starts	it	sfondamento	HYPERTHERM-PMX-IT p. 34	medium	contents entry 21; pass 4 2026-12-19; plasma pierce
 83	part	one finished piece, modelled or machined	it	pezzo	HEIDENHAIN-TNC640-CYC-IT p. 215	medium	Q223; pass 4 2026-12-19; finished part; differs from pezzo di macchina (IATE 1628630); iso 2.3 uses parte; variant: pezzo di macchina
@@ -47,18 +45,13 @@ rank	term	meaning	language	native_term	source	confidence	note
 140	thread	helical ridge of a screw or the cut that makes it	it	filettatura	SIEMENS-840D-PGF-IT-2018 p. 231	high	§ 10.10; pass 4 2026-12-19; thread cutting; same as IATE 1628893; HEIDENHAIN uses filetto for the thread itself (Q472); agrees with IATE 1628893 (medium)
 153	mesh	surface made of triangles (STL)	it	mesh	HEIDENHAIN-TNC640-ISO-IT p. 492	medium	§ 12.3; pass 4 2026-12-19; 3D mesh for STL; English loanword kept
 154	entry	how the tool enters the material	it	inserimento	HEIDENHAIN-TNC640-CYC-IT p. 113	medium	Q427; pass 4 2026-12-19; tool entering the hole; abbrev Ins.; body inserimento nel foro
-155	mill	milling machine, or to cut with a rotating cutter	it	fresa	HEIDENHAIN-TNC640-ISO-IT p. 338	low	contents entry 335; pass 4 2026-12-19; the cutter (fresa a candela), other than the milling machine
 156	pattern	copies of a feature placed in a row or circle	it	sagoma	HEIDENHAIN-TNC640-CYC-IT p. 259	low	§ 8; pass 4 2026-12-19; pattern definitions; differs from Serie (SolidCraft); headings use FIGURE; pass-4 review: near sense
 163	WCS	work coordinate system: the part zero used by the program	it	sistema di coordinate pezzo	SIEMENS-840D-PGF-IT-2018 p. 34	medium	§ 2.4.5; pass 4 2026-12-19; abbrev SCP
 164	zero	reference point the program measures from	it	punto zero	SIEMENS-840D-MILL-IT-2018 p. 80	medium	§ 3.5.5; pass 4 2026-12-19; zero point; offsets use origine (spostamento origine)
 166	radial	across the cutter axis (radial depth, stepover)	it	radiale	HEIDENHAIN-TNC640-CYC-IT p. 602	medium	§ 14.15; pass 4 2026-12-19; in heading TORNITURA ENTRATA RADIALE; recess headings abbreviate RAD
-167	limits	maximum travel of the machine axes	it	limiti	HEIDENHAIN-TNC640-CYC-IT p. 587	low	Q479; pass 4 2026-12-19; machining limits of a cycle, not axis travel; in: limiti di lavorazione
-170	job	a set of setups and operations for one part	it	commessa	HEIDENHAIN-TNC640-ISO-IT p. 512	low	contents entry 488; pass 4 2026-12-19; job list of programs (batch); in: lista commesse; Siemens uses elenco ordini
 171	rotary	rotary axis or table that turns the work	it	rotativo	HEIDENHAIN-TNC640-ISO-IT p. 441	medium	§ 11.4; pass 4 2026-12-19; in: assi rotativi; Siemens uses assi rotanti (sfun 9.3.4)
 174	exit	how the tool leaves the material	it	estrazione	HEIDENHAIN-TNC640-CYC-IT p. 113	medium	Q427; pass 4 2026-12-19; tool leaving the hole; abbrev estr.; body estrazione dal foro
-175	scale	ratio of drawing size to real size	it	scala	SIEMENS-840D-PGF-IT-2018 p. 349	low	§ 13.7; pass 4 2026-12-19; NC scaling factor (fattore di scala), not drawing scale ratio
 177	plunge	straight axial move of the tool into the material	it	entrata	HEIDENHAIN-TNC640-CYC-IT p. 574	low	§ 14.9; pass 4 2026-12-19; plunge turning; heading TORNITURA CON ENTRATA ASSIALE; differs from penetrazione, avanzamento in tuffo; pass-4 review: near sense
-181	projection	method of placing views (first or third angle)	it	proiezione	HEIDENHAIN-TNC640-ISO-IT p. 418	low	contents entry 423; pass 4 2026-12-19; projection angles defining a working plane, not drawing view projection; agrees with IATE 1356071 (medium)
 192	tolerance	allowed deviation of the computed path or of a dimension	it	tolleranza	HEIDENHAIN-TNC640-CYC-IT p. 448	high	§ 13.5; pass 4 2026-12-19; path tolerance; heading in capitals; same as HAAS-IT-MILL-2025 and SolidCraft; agrees with IATE 1624583
 192	tolerance	allowed deviation of the computed path or of a dimension	it	tolleranza	SIEMENS-840D-MILL-IT-2018 p. 236	high	§ 6.11.3.4; pass 4 2026-12-19; same as HAAS-IT-MILL-2025 and SolidCraft; agrees with IATE 1624583
 195	probe	touch sensor that measures the work or tool	it	tastatore	SIEMENS-840D-MILL-IT-2018 p. 140	medium	§ 4.6.13; pass 4 2026-12-19; workpiece probe; differs from sonda (IATE 1085395); HEIDENHAIN says sistema di tastatura; conflict: sonda (IATE 1085395)
@@ -67,7 +60,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 207	collision	the tool, holder or machine hitting the part, clamps or itself	it	collisione	SIEMENS-840D-MILL-IT-2018 p. 695	high	§ 12; pass 4 2026-12-19; in: controllo anticollisione
 229	tool number	pocket/station number of a tool in the changer or turret	it	numero utensile	HEIDENHAIN-TNC640-ISO-IT p. 128	medium	contents entry 93; pass 4 2026-12-19
 231	coolant	cutting fluid or air that cools and clears chips	it	refrigerante	HEIDENHAIN-TNC640-CYC-IT p. 113	medium	Q429; pass 4 2026-12-19; coolant on M function; differs from fluido da taglio (IATE 1629392), liquido di raffreddamento (HAAS); conflict: fluido da taglio (IATE 1629392)
-233	adaptive	roughing strategy that keeps the tool engagement constant	it	adattativo	HEIDENHAIN-TNC640-ISO-IT p. 351	low	§ 10.4; pass 4 2026-12-19; adaptive feed control (AFC), other than an adaptive roughing strategy
 234	cycle	a built-in control routine such as a drilling cycle	it	ciclo	HEIDENHAIN-TNC640-CYC-IT p. 49	medium	contents entry 32; pass 4 2026-12-19; calling a cycle
 237	tool axis	direction of the cutter centreline	it	asse utensile	HEIDENHAIN-TNC640-ISO-IT p. 326	medium	contents entry 320; pass 4 2026-12-19
 238	workpiece	the part being machined	it	pezzo	HEIDENHAIN-TNC640-CYC-IT p. 215	high	Q222; pass 4 2026-12-19; in: pezzo grezzo (blank); differs from pezzo da lavorare (IATE 1629525); variant: pezzo da lavorare
@@ -110,12 +102,10 @@ rank	term	meaning	language	native_term	source	confidence	note
 368	probing	measuring the work or tool with a touch probe	it	tastatura	HEIDENHAIN-TNC640-CYC-IT p. 60	medium	contents entry 43; pass 4 2026-12-19; in: funzioni di tastatura
 369	reference point	fixed machine position used to set up axes	it	punto di riferimento	SIEMENS-840D-MILL-IT-2018 p. 90	medium	§ 4.2; pass 4 2026-12-19; machine reference point approach
 375	thickness	wall or sheet thickness	it	spessore	HEIDENHAIN-TNC640-CYC-IT p. 94	medium	Q250; pass 4 2026-12-19; material thickness; same as SolidCraft it.json thickness
-377	rpm	revolutions per minute	it	numero di giri	HEIDENHAIN-TNC640-CYC-IT p. 141	low	Q403; pass 4 2026-12-19; speed in revolutions, abbrev n. giri; other than the unit giri/min
 378	cutting	removing material with a tool edge	it	taglio	HEIDENHAIN-TNC640-CYC-IT p. 494	medium	Q463; pass 4 2026-12-19; in: profondità di taglio; hyp #55 taglio is plasma cutting
 380	linear	straight-line move (G1)	it	lineare	HEIDENHAIN-TNC640-ISO-IT p. 176	high	contents entry 147; pass 4 2026-12-19; in: traiettoria lineare
 380	linear	straight-line move (G1)	it	lineare	SIEMENS-840D-PGF-IT-2018 p. 194	high	§ 10.5; pass 4 2026-12-19; linear interpolation G1
 381	mirror	copy reflected about a plane	it	specularità	SIEMENS-840D-PGF-IT-2018 p. 353	medium	§ 13.8; pass 4 2026-12-19; programmable mirroring; differs from Specchia (SolidCraft); HEIDENHAIN uses ribaltamento
-382	ISO	International Organization for Standardization	it	ISO	HEIDENHAIN-TNC640-ISO-IT p. 66	low	contents entry 37; pass 4 2026-12-19; ISO programming format (DIN/ISO), other than the organisation itself; agrees with IATE 787397
 383	plasma	plasma arc cutting of sheet metal	it	plasma	HYPERTHERM-PMX-IT p. 63	medium	§ 3; pass 4 2026-12-19
 384	steel	iron-carbon alloy	it	acciaio	HYPERTHERM-PMX-IT p. 34	high	contents entry 22; pass 4 2026-12-19; mild steel (acciaio dolce, truncated dol); same as SolidCraft it.json Steel; agrees with IATE 1145607
 385	inch	inch units (G20)	it	pollice	SIEMENS-840D-PGF-IT-2018 p. 166	high	§ 9.3.5; pass 4 2026-12-19; anchor plural pollici; same as SolidCraft Pollici; agrees with IATE 1085102

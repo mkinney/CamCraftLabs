@@ -11,26 +11,21 @@ rank	term	meaning	language	native_term	source	confidence	note
 26	clearance	safe height or gap for rapid moves above the work and clamps	fi	varmuusetäisyys	HEIDENHAIN-TNC640-CYC-FI p. 87	medium	Q357; pass 4 2026-12-19; safety clearance; Q204 same; Q6 set-up clearance gives VARMUUSRAJA
 29	block	one line of an NC program; also a jaw block, title block or solid block	fi	lause	HEIDENHAIN-TNC640-ISO-FI p. 199	medium	§ 6.5; pass 4 2026-12-19; NC block; in: NC-lause
 31	pitch	distance between neighbouring thread crests or teeth	fi	nousu	HEIDENHAIN-TNC640-CYC-FI p. 690	medium	Q472; pass 4 2026-12-19; thread pitch; in: kierteen nousu; same as Nousu (solidcraft); differs from hammasjako (termbase); conflict: hammasjako (IATE 1623262)
-34	condition	EDM: stored set of generator settings for a cut (also: a rule condition)	fi	ehto	HEIDENHAIN-TNC640-ISO-FI p. 283	low	contents entry 286; pass 4 2026-12-19; rule-condition sense only (in: hyppyehto); no EDM setting-set anchor
 38	turning	lathe work, where the part spins and a fixed tool cuts it	fi	sorvaus	HEIDENHAIN-TNC640-CYC-FI p. 545	medium	Q535; pass 4 2026-12-19; lathe turning; also Työkierrot: Sorvaus; differs from ulkosorvaaminen (termbase)
 47	taper	conical shape or spindle/holder cone; in wire EDM, the tilt of the wire	fi	kartio	HEIDENHAIN-TNC640-CYC-FI p. 684	medium	Q464; pass 4 2026-12-19; conical shape; Q469 kartiokulma; differs from kartiokkuus (termbase); variant: kartiokkuus
 48	rapid	fastest non-cutting move (G0)	fi	pikaliike	HEIDENHAIN-TNC640-ISO-FI p. 161	high	contents entry 129; pass 4 2026-12-19; rapid traverse G00; same as HAAS-FI-MILL-96-FI8210 book; agrees with HAAS-FI-MILL-96-FI8210 p. 294 (medium)
 60	chip	piece of material removed by the cutting edge	fi	lastu	HEIDENHAIN-TNC640-CYC-FI p. 102	high	Q257; pass 4 2026-12-19; in: lastun katko; same as termbase IATE 1629490; agrees with IATE 1629490 (medium)
 61	blank	pre-cut piece of stock ready for machining	fi	aihio	HEIDENHAIN-TNC640-CYC-FI p. 588	high	Q485; pass 4 2026-12-19; workpiece blank; same as termbase IATE 1629529; agrees with IATE 1629529 (medium)
 62	air	tool moving at feed in empty space	fi	tyhjä lastu	HEIDENHAIN-TNC640-CYC-FI p. 681	low	Q476; pass 4 2026-12-19; air cut (pass in empty space); hyp anchors are compressed air, skipped
-68	datum	reference feature or point that dimensions are measured from	fi	nollapiste	HEIDENHAIN-TNC640-ISO-FI p. 370	low	contents entry 366; pass 4 2026-12-19; control zero point (nollapistetaulukko, nollapistesiirto); not drawing datum; differs from perusviiva
 74	finishing	final cutting to size with a light cut	fi	silitys	HEIDENHAIN-TNC640-CYC-FI p. 493	medium	Q549; pass 4 2026-12-19; finishing pass, paired with rouhinta in body; also viimeistely (Q338); differs from silityssorvaaminen
 78	pierce	burning the first hole through sheet before a plasma/laser cut starts	fi	pisto	HYPERTHERM-PMX-FI p. 100	medium	contents entry 110; pass 4 2026-12-19; plasma pierce; also pistokapasiteetti (#21)
 83	part	one finished piece, modelled or machined	fi	kappale	HEIDENHAIN-TNC640-ISO-FI p. 52	medium	§ 2.3; pass 4 2026-12-19; one machined piece (ensimmäinen kappale); differs from koneenosa (termbase); conflict: koneenosa (IATE 1628630)
-86	view	one projection of the part on a drawing	fi	näkymä	HEIDENHAIN-TNC640-ISO-FI p. 393	low	contents entry 398; pass 4 2026-12-19; UI view (lomakenäkymä), not drawing projection; same word as Näkymä (solidcraft)
 93	profile	outline of a part or the operation that cuts along that outline	fi	profiili	HEIDENHAIN-TNC640-CYC-FI p. 739	low	Q1000; pass 4 2026-12-19; in: profiiliohjelma; dressing-profile outline; same word as Profiili (solidcraft)
 94	cut	one cutting action or the material removed by it	fi	lastu	HEIDENHAIN-TNC640-CYC-FI p. 499	medium	Q240; pass 4 2026-12-19; one cutting pass (lastujen lukumäärä); differs from lastuaminen (termbase); hyp uses leikkaus for plasma cut; variant: lastuaminen
 98	plane	flat infinite reference surface	fi	taso	HEIDENHAIN-TNC640-ISO-FI p. 182	high	contents entry 151; pass 4 2026-12-19; in: koneistustaso; same as termbase IATE 1406027 and Taso (solidcraft); agrees with IATE 1406027 (medium)
 100	dwell	pause of the tool at a position (G4)	fi	odotusaika	HEIDENHAIN-TNC640-CYC-FI p. 444	medium	§ 13.2; pass 4 2026-12-19; dwell time; same as HEIDENHAIN-TNC640-CYC-FI book; Q255 has ASETUSAIKA
 105	path	the toolpath of an operation	fi	rata	HEIDENHAIN-TNC640-CYC-FI p. 307	medium	Q448; pass 4 2026-12-19; toolpath; in: ratapidennys; also ratatoiminnot, radan ylityskerroin
 114	material	workpiece material (steel, aluminium)	fi	materiaali	HEIDENHAIN-TNC640-CYC-FI p. 307	high	Q446; pass 4 2026-12-19; in: jäännösmateriaali; same as termbase IATE 1629528; agrees with IATE 1629528 (medium)
-116	component	one part or subassembly placed in an assembly	fi	komponentti	HEIDENHAIN-TNC640-ISO-FI p. 383	low	§ 10.11; pass 4 2026-12-19; in: konekomponentti; machine parts; same word as Komponentti (solidcraft)
-116	component	one part or subassembly placed in an assembly	fi	komponentti	HYPERTHERM-PMX-FI p. 108	low	contents entry 116; pass 4 2026-12-19; physical system parts, not assembly component; same word as Komponentti (solidcraft)
 119	program	the NC program the machine runs	fi	ohjelma	HEIDENHAIN-TNC640-ISO-FI p. 195	high	§ 6.2; pass 4 2026-12-19; in: NC-ohjelma; same as termbase IATE 1757054; agrees with IATE 1757054 (medium)
 125	roughing	fast bulk removal of material, leaving some for finishing	fi	rouhinta	HEIDENHAIN-TNC640-CYC-FI p. 493	medium	Q478; pass 4 2026-12-19; in: rouhinnan syöttöarvo; differs from rouhintasorvaaminen (termbase)
 129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	fi	kara	HEIDENHAIN-TNC640-CYC-FI p. 344	high	Q576; pass 4 2026-12-19; in: karan kierrosluku; same as termbase IATE 1628672; agrees with IATE 1628672 (medium)
@@ -40,17 +35,9 @@ rank	term	meaning	language	native_term	source	confidence	note
 153	mesh	surface made of triangles (STL)	fi	hilaverkko	HEIDENHAIN-TNC640-ISO-FI p. 490	medium	§ 12.3; pass 4 2026-12-19; in: 3D-hilaverkko; differs from Verkko (solidcraft)
 154	entry	how the tool enters the material	fi	sisäänajo	HEIDENHAIN-TNC640-CYC-FI p. 115	medium	Q427; pass 4 2026-12-19; tool entry move; Q426 abbreviates Saap.
 156	pattern	copies of a feature placed in a row or circle	fi	kuvio	HEIDENHAIN-TNC640-CYC-FI p. 262	medium	§ 8.2; pass 4 2026-12-19; in: KUVIO KAARI, kuviokoko; same as Kuvio (solidcraft)
-166	radial	across the cutter axis (radial depth, stepover)	fi	säteittäinen	HEIDENHAIN-TNC640-CYC-FI p. 531	low	§ 14 (cycle table); pass 4 2026-12-19; radial to the turning axis (radial recess), not across cutter axis; headings abbreviate SAT.
-167	limits	maximum travel of the machine axes	fi	raja	HEIDENHAIN-TNC640-CYC-FI p. 584	low	Q479; pass 4 2026-12-19; in: koneistusrajat; machining-area limits, not axis travel; differs from Raja-arvot (solidcraft)
-170	job	a set of setups and operations for one part	fi	tehtävä	HEIDENHAIN-TNC640-ISO-FI p. 508	low	contents entry 487; pass 4 2026-12-19; in: tehtävälista; batch job queue of programs
 171	rotary	rotary axis or table that turns the work	fi	kiertoakseli	HEIDENHAIN-TNC640-ISO-FI p. 451	medium	contents entry 447; pass 4 2026-12-19; rotary axis; fixed compound
 174	exit	how the tool leaves the material	fi	ulosajo	HEIDENHAIN-TNC640-CYC-FI p. 115	medium	Q427; pass 4 2026-12-19; tool exit move
-175	scale	ratio of drawing size to real size	fi	skaalaus	HEIDENHAIN-TNC640-KT-FI p. 415	low	contents entry 388; pass 4 2026-12-19; scaling transform, not drawing scale ratio
 177	plunge	straight axial move of the tool into the material	fi	pisto	HEIDENHAIN-TNC640-CYC-FI p. 599	medium	§ 14.15; pass 4 2026-12-19; in: sorvauspisto; heading in capitals; differs from sisäänpisto (book); variant: sisäänpisto
-179	order	sequence in which cuts are made	fi	järjestys	HEIDENHAIN-TNC640-ISO-FI p. 323	low	contents entry 315; pass 4 2026-12-19; lexical order of strings, not cut sequence
-180	parallel	toolpath of straight parallel passes (raster)	fi	yhdensuuntainen	HEIDENHAIN-TNC640-CYC-FI p. 54	low	contents entry 33; pass 4 2026-12-19; in: yhdensuuntaisakseli; parallel axis U/V/W, not raster path
-181	projection	method of placing views (first or third angle)	fi	projektio	HEIDENHAIN-TNC640-ISO-FI p. 417	low	contents entry 423; pass 4 2026-12-19; in: projektiokulma; plane projection angle, not view-placement method; same word as termbase IATE 1356071; agrees with IATE 1356071 (medium)
-185	lead angle	forward tilt of the tool in multi-axis cutting	fi	nousukulma	HEIDENHAIN-TNC640-CYC-FI p. 491	low	Q545; pass 4 2026-12-19; hob lead (helix) angle in gear cycles, not forward tilt
 192	tolerance	allowed deviation of the computed path or of a dimension	fi	toleranssi	HEIDENHAIN-TNC640-CYC-FI p. 413	high	Q21; pass 4 2026-12-19; path/contour tolerance; same as Toleranssi (solidcraft); differs from mittatoleranssi (termbase); agrees with IATE 1624583
 195	probe	touch sensor that measures the work or tool	fi	kosketusjärjestelmä	HEIDENHAIN-TNC640-ISO-FI p. 244	medium	contents entry 229; pass 4 2026-12-19; touch probe; differs from sondi (termbase)
 203	retract	moving the tool away (usually up) after a cut	fi	vetäytyminen	HEIDENHAIN-TNC640-ISO-FI p. 242	medium	contents entry 228; pass 4 2026-12-19; from M140 anchor (retraction along tool axis); Q256 gives only abbreviation Peräyt.
@@ -58,28 +45,22 @@ rank	term	meaning	language	native_term	source	confidence	note
 209	helix	spiral entry path that ramps the tool down into the material	fi	kierukka	HEIDENHAIN-TNC640-ISO-FI p. 180	medium	contents entry 148; pass 4 2026-12-19; in: kierukkarata; differs from kierreviiva (termbase)
 229	tool number	pocket/station number of a tool in the changer or turret	fi	työkalun numero	HEIDENHAIN-TNC640-CYC-FI p. 780	medium	Q330; pass 4 2026-12-19; also iso #93
 231	coolant	cutting fluid or air that cools and clears chips	fi	jäähdytysneste	HEIDENHAIN-TNC640-ISO-FI p. 229	medium	§ 7.2; pass 4 2026-12-19; differs from lastuamisneste (termbase); Q429 has jäähdytys; conflict: lastuamisneste (IATE 1629392)
-233	adaptive	roughing strategy that keeps the tool engagement constant	fi	adaptiivinen	HEIDENHAIN-TNC640-ISO-FI p. 351	low	§ 10.4; pass 4 2026-12-19; adaptive feed control (AFC), not engagement-constant roughing
 234	cycle	a built-in control routine such as a drilling cycle	fi	työkierto	HEIDENHAIN-TNC640-CYC-FI p. 49	medium	contents entry 32; pass 4 2026-12-19; control cycle (työkierron kutsuminen)
 235	milling	cutting with a rotating multi-tooth cutter	fi	jyrsintä	HEIDENHAIN-TNC640-CYC-FI p. 228	medium	Q350; pass 4 2026-12-19; in: jyrsintäsuunta
 237	tool axis	direction of the cutter centreline	fi	työkaluakseli	HEIDENHAIN-TNC640-ISO-FI p. 242	medium	contents entry 228; pass 4 2026-12-19; also iso #320
 238	workpiece	the part being machined	fi	työkappale	HEIDENHAIN-TNC640-CYC-FI p. 286	high	Q5; pass 4 2026-12-19; heading in capitals; same as termbase IATE 1629525; agrees with IATE 1629525 (medium)
 238	workpiece	the part being machined	fi	työkappale	HYPERTHERM-PMX-FI p. 100	high	contents entry 110; pass 4 2026-12-19; same as termbase IATE 1629525; agrees with IATE 1629525 (medium)
 243	cutting data	recommended speeds and feeds for a tool and material	fi	lastuamistiedot	HEIDENHAIN-TNC640-ISO-FI p. 205	medium	§ 6.8; pass 4 2026-12-19; in: lastuamistietojen laskin; cyc uses lastuamisarvo
-245	axial	along the cutter axis (axial depth, stepdown)	fi	aksiaalinen	HEIDENHAIN-TNC640-CYC-FI p. 531	low	§ 14 (cycle table); pass 4 2026-12-19; axial to the turning axis (axial recess), not cutter axis; same word as termbase IATE 1406013; agrees with IATE 1406013 (medium)
 246	ball-nose	end mill with a hemispherical tip, for 3D surfaces	fi	pallojyrsin	HEIDENHAIN-TNC640-ISO-FI p. 337	medium	contents entry 334; pass 4 2026-12-19; ball-nose cutter
 247	compensation	control-side adjustment for tool radius or length	fi	korjaus	HEIDENHAIN-TNC640-ISO-FI p. 374	medium	§ 10.9; pass 4 2026-12-19; in: korjaustaulukko, työkalukorjaus
 248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	fi	upotus	HEIDENHAIN-TNC640-CYC-FI p. 96	medium	Q249; pass 4 2026-12-19; same as Upotus (solidcraft); differs from tasoupotus (HAAS book); variant: tasoupotus
 250	spindle speed	rotation speed of the spindle, in revolutions per minute	fi	karan kierrosluku	HEIDENHAIN-TNC640-CYC-FI p. 344	medium	Q576; pass 4 2026-12-19; also iso #90; differs from karan pyörimisnopeus (termbase); conflict: karan pyörimisnopeus (IATE 1629073)
 251	torch	the plasma or flame cutting head	fi	poltin	HYPERTHERM-PMX-FI p. 109	medium	contents entry 118; pass 4 2026-12-19; plasma torch
 272	multi-axis	machining with more than three axes moving or indexed	fi	moniakselikoneistus	HEIDENHAIN-TNC640-ISO-FI p. 408	medium	§ 11.1; pass 4 2026-12-19; multi-axis machining; fixed compound
-273	pitch circle	reference circle of a gear where teeth mesh	fi	osaympyrä	HEIDENHAIN-TNC640-CYC-FI p. 71	low	contents entry 53; pass 4 2026-12-19; bolt-hole pattern circle, not gear pitch circle
 295	absolute	positions measured from the zero (G90)	fi	absoluuttinen	HEIDENHAIN-TNC640-ISO-FI p. 90	medium	contents entry 56; pass 4 2026-12-19; absolute positions
-298	corner radius	small radius ground on the corner of an end mill or insert	fi	nurkan säde	HEIDENHAIN-TNC640-CYC-FI p. 180	low	Q220; pass 4 2026-12-19; pocket corner radius, not tool corner radius; heading in capitals; differs from kulman pyöristyssäde
 299	countersink	conical enlargement at a hole mouth for a flat-head screw	fi	upotus	HEIDENHAIN-TNC640-CYC-FI p. 165	medium	Q360; pass 4 2026-12-19; in: upotusliike; differs from upottaa (termbase), Kartioupotus (solidcraft)
 315	smoothing	rounding a toolpath to reduce sharp direction changes	fi	tasoitus	HEIDENHAIN-TNC640-CYC-FI p. 566	medium	Q506; pass 4 2026-12-19; in: muodon tasoitus (contour smoothing)
 317	tool change	swapping the tool in the spindle (M6)	fi	työkalunvaihto	HEIDENHAIN-TNC640-ISO-FI p. 135	medium	contents entry 99; pass 4 2026-12-19; tool change
-323	edge	curve where two faces meet	fi	reuna	HEIDENHAIN-TNC640-CYC-FI p. 778	low	Q1006; pass 4 2026-12-19; grinding-wheel edge; matches solidcraft alt Reuna
-323	edge	curve where two faces meet	fi	reuna	HYPERTHERM-PMX-FI p. 98	low	contents entry 109; pass 4 2026-12-19; workpiece edge (border), not B-rep edge; matches solidcraft alt Reuna
 324	machine	the machine tool	fi	kone	HEIDENHAIN-TNC640-ISO-FI p. 51	high	§ 2.2; pass 4 2026-12-19; machine tool (koneen kytkeminen); agrees with IATE 1421850
 324	machine	the machine tool	fi	kone	HYPERTHERM-PMX-FI p. 73	high	contents entry 78; pass 4 2026-12-19; in: konepoltin (machine torch); agrees with IATE 1421850
 325	hole	round hole feature, plain or threaded	fi	reikä	HEIDENHAIN-TNC640-ISO-FI p. 265	medium	contents entry 266; pass 4 2026-12-19; in: reikäryhmä; same as Reikä (solidcraft)
@@ -94,15 +75,12 @@ rank	term	meaning	language	native_term	source	confidence	note
 346	direction	cutting direction or move direction	fi	suunta	HEIDENHAIN-TNC640-CYC-FI p. 616	medium	Q507; pass 4 2026-12-19; same as Suunta (solidcraft)
 347	arc	part of a circle	fi	kaari	HEIDENHAIN-TNC640-CYC-FI p. 470	medium	Q516; pass 4 2026-12-19; text on an arc; same as Kaari (solidcraft); hyp arc is plasma arc, skipped
 349	clearance height	height at which the tool moves fast between areas	fi	varmuuskorkeus	HEIDENHAIN-TNC640-CYC-FI p. 61	medium	Q301; pass 4 2026-12-19; clearance height
-365	outside diameter	outer diameter of a turned part	fi	ulkohalkaisija	HEIDENHAIN-TNC640-CYC-FI p. 486	low	Q542; pass 4 2026-12-19; gear tip (outside) diameter, not turned-part OD
 367	post-processor	program that converts neutral toolpaths into control-specific G-code	fi	postprosessori	HEIDENHAIN-TNC640-ISO-FI p. 460	medium	contents entry 458; pass 4 2026-12-19; post-processor
 368	probing	measuring the work or tool with a touch probe	fi	kosketus	HEIDENHAIN-TNC640-CYC-FI p. 61	low	contents entry 43; pass 4 2026-12-19; in: kosketustoiminto (probing function); pass-4 review: near sense
-369	reference point	fixed machine position used to set up axes	fi	peruspiste	HEIDENHAIN-TNC640-ISO-FI p. 453	low	contents entry 449; pass 4 2026-12-19; tool reference point, not machine reference point
 375	thickness	wall or sheet thickness	fi	paksuus	HEIDENHAIN-TNC640-CYC-FI p. 96	high	Q250; pass 4 2026-12-19; material thickness (misspelt Mateiaalin); same as Paksuus (solidcraft); agrees with IATE 1486601
 378	cutting	removing material with a tool edge	fi	lastuaminen	HEIDENHAIN-TNC640-CYC-FI p. 493	medium	Q463; pass 4 2026-12-19; in: maksimilastuamissyvyys; hyp leikkaus is plasma cutting, skipped
 380	linear	straight-line move (G1)	fi	suora liike	HEIDENHAIN-TNC640-ISO-FI p. 179	medium	contents entry 147; pass 4 2026-12-19; straight-line move; HEIDENHAIN term Suora
 381	mirror	copy reflected about a plane	fi	peilaus	HEIDENHAIN-TNC640-KT-FI p. 412	medium	contents entry 386; pass 4 2026-12-19; same as Peilaus (solidcraft)
-382	ISO	International Organization for Standardization	fi	ISO	HEIDENHAIN-TNC640-ISO-FI p. 364	low	§ 10.6; pass 4 2026-12-19; used as DIN/ISO programming format, other than the organisation
 383	plasma	plasma arc cutting of sheet metal	fi	plasma	HYPERTHERM-PMX-FI p. 61	medium	§ 3; pass 4 2026-12-19; in: plasmajärjestelmä
 384	steel	iron-carbon alloy	fi	teräs	HYPERTHERM-PMX-FI p. 34	high	contents entry 22; pass 4 2026-12-19; in: vähähiilinen teräs (mild steel); same as Teräs (solidcraft); agrees with IATE 1146050
 387	machining	shaping by removing material with cutting tools	fi	koneistus	HEIDENHAIN-TNC640-CYC-FI p. 228	medium	Q389; pass 4 2026-12-19; in: koneistusmenetelmä; also moniakselikoneistus

@@ -1,17 +1,13 @@
 # provenance: shop-term glossary (CamCraftLabs#593, #756), pass-4 vendor-manual rows for th: makers' own translations of their manuals (HEIDENHAIN TNC 640, SINUMERIK 840D sl/828D, Hypertherm Powermax SYNC; ids in vendor-sources.tsv), aligned with the English edition by section number, Q parameter or contents entry; one native term and the printed page per row, no manual text copied. high = two independent sources agree, medium = one, low = a nearby sense only.
 rank	term	meaning	language	native_term	source	confidence	note
-21	control	the CNC control unit of the machine (also UI: a control widget)	th	ส่วนควบคุม	HYPERTHERM-PMX-TH p. 84	medium	contents entry 95; pass 4 2026-12-19; UI sense: controls on the power supply panel; other than the CNC unit
 78	pierce	burning the first hole through sheet before a plasma/laser cut starts	th	เจาะ	HYPERTHERM-PMX-TH p. 99	medium	contents entry 110; pass 4 2026-12-19; plasma pierce; noun การเจาะ; also in: ขีดความสามารถในการเจาะ p.33
 94	cut	one cutting action or the material removed by it	th	ตัด	HYPERTHERM-PMX-TH p. 76	medium	contents entry 85; pass 4 2026-12-19; plasma cut; noun การตัด
 114	material	workpiece material (steel, aluminium)	th	วัสดุ	HYPERTHERM-PMX-TH p. 33	medium	body text; pass 4 2026-12-19; in: ความหนาของวัสดุ (material thickness); anchor #14 gives วัตถุดิบ (raw material)
 116	component	one part or subassembly placed in an assembly	th	ส่วนประกอบ	HYPERTHERM-PMX-TH p. 107	medium	contents entry 116; pass 4 2026-12-19; parts of the hand torch assembly; differs from ชิ้นส่วน (TH-BALANCING-CH9); #6 has ชิ้นส่วนประกอบ; conflict: ชิ้นส่วน (TH-BALANCING-CH9 p. 1)
 138	dimension	measured size shown on a drawing	th	ขนาด	HYPERTHERM-PMX-TH p. 108	medium	contents entry 117; pass 4 2026-12-19; dimensioned torch drawing; #25 uses สัดส่วน
-190	clamp	device that presses the work down or together	th	แคลมป์	HYPERTHERM-PMX-TH p. 64	low	contents entry 65; pass 4 2026-12-19; sense: electrical work (ground) clamp; in: แคลมป์จับยึดชิ้นงาน
 238	workpiece	the part being machined	th	ชิ้นงาน	HYPERTHERM-PMX-TH p. 99	medium	contents entry 110; pass 4 2026-12-19; plasma workpiece; also #109 p.97
 251	torch	the plasma or flame cutting head	th	หัวตัด	HYPERTHERM-PMX-TH p. 108	medium	contents entry 118; pass 4 2026-12-19; plasma torch; หัวตัดแบบมือจับ = hand torch
-323	edge	curve where two faces meet	th	ขอบ	HYPERTHERM-PMX-TH p. 97	low	contents entry 109; pass 4 2026-12-19; sense: physical edge of the workpiece, not CAD edge
 324	machine	the machine tool	th	เครื่องจักร	HYPERTHERM-PMX-TH p. 73	medium	contents entry 78; pass 4 2026-12-19; in: หัวตัดแบบใช้กับเครื่องจักร (machine torch)
-378	cutting	removing material with a tool edge	th	การตัด	HYPERTHERM-PMX-TH p. 58	low	contents entry 55; pass 4 2026-12-19; plasma cutting; pass-4 review: near sense
 383	plasma	plasma arc cutting of sheet metal	th	พลาสม่า	HYPERTHERM-PMX-TH p. 34	medium	contents entry 24; pass 4 2026-12-19; in: แหล่งจ่ายไฟพลาสม่า
 384	steel	iron-carbon alloy	th	เหล็ก	HYPERTHERM-PMX-TH p. 33	medium	contents entry 22; pass 4 2026-12-19; in: เหล็กเหนียว (mild steel)
 395	CNC	computer numerical control	th	CNC	HYPERTHERM-PMX-TH p. 170	medium	contents entry 163; pass 4 2026-12-19; in: อินเตอร์เฟส CNC

@@ -12,7 +12,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 29	block	one line of an NC program; also a jaw block, title block or solid block	ru	кадр	SIEMENS-840D-PGF-RU-2018 p. 40	high	§ 3.2.1; pass 4 2026-12-19; NC block
 36	lead	lead-in or lead-out move; in threading, axial advance per revolution	ru	шаг	SIEMENS-840D-PGF-RU-2018 p. 233	medium	§ 10.10.1; pass 4 2026-12-19; threading lead sense; in: с постоянным шагом
 38	turning	lathe work, where the part spins and a fixed tool cuts it	ru	токарная обработка	HEIDENHAIN-TNC640-CYC-RU p. 553	medium	§ 14; pass 4 2026-12-19; lathe work; Q535 uses точение (p. 572)
-43	travel	how far an axis can move	ru	перемещение	SIEMENS-840D-PGF-RU-2018 p. 181	low	§ 10.1; pass 4 2026-12-19; motion sense (travel command), not axis range
 47	taper	conical shape or spindle/holder cone; in wire EDM, the tilt of the wire	ru	конус	HEIDENHAIN-TNC640-CYC-RU p. 726	medium	Q469; pass 4 2026-12-19; in: Угол конуса
 48	rapid	fastest non-cutting move (G0)	ru	ускоренный ход	HEIDENHAIN-TNC640-ISO-RU p. 58	high	contents entry 129; pass 4 2026-12-19; anchor misaligned; body на ускоренном ходу p. 58; conflict: see the other row of this word
 48	rapid	fastest non-cutting move (G0)	ru	ускоренный ход	SIEMENS-840D-PGF-RU-2018 p. 191	high	§ 10.4.1; pass 4 2026-12-19; G0; differs from ускоренное перемещение (RU-LOVYGIN-2012); conflict: ускоренное перемещение (RU-LOVYGIN-2012 p. 83)
@@ -44,7 +43,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 133	boundary	limit curve that restricts where a toolpath cuts	ru	граница	HEIDENHAIN-TNC640-CYC-RU p. 355	medium	Q569; pass 4 2026-12-19; cycle names use ОГРАНИЧЕНИЕ
 138	dimension	measured size shown on a drawing	ru	размер	HEIDENHAIN-TNC640-CYC-RU p. 486	high	Q592; pass 4 2026-12-19; in: Типы размера
 138	dimension	measured size shown on a drawing	ru	размер	SIEMENS-840D-PGF-RU-2018 p. 21	high	§ 2.1.4; pass 4 2026-12-19; same as Размер (SolidCraft UI)
-142	boring	enlarging a hole with a single-point tool	ru	зенкерование	HEIDENHAIN-TNC640-CYC-RU p. 100	low	§ 4.6; pass 4 2026-12-19; back counterboring sense (обратное зенкерование), not boring
 153	mesh	surface made of triangles (STL)	ru	сетка	HEIDENHAIN-TNC640-ISO-RU p. 527	medium	§ 12.3; pass 4 2026-12-19; differs from Меш (SolidCraft UI)
 154	entry	how the tool enters the material	ru	вход	HEIDENHAIN-TNC640-CYC-RU p. 82	medium	Q427; pass 4 2026-12-19; label abbreviated вх.; body вход в материал p. 82
 156	pattern	copies of a feature placed in a row or circle	ru	шаблон	HEIDENHAIN-TNC640-CYC-RU p. 271	medium	§ 8; pass 4 2026-12-19; cycle names use ОБРАЗЕЦ; differs from Массив (SolidCraft UI)
@@ -52,21 +50,14 @@ rank	term	meaning	language	native_term	source	confidence	note
 163	WCS	work coordinate system: the part zero used by the program	ru	система координат детали	SIEMENS-840D-PGF-RU-2018 p. 34	medium	§ 2.4.5; pass 4 2026-12-19
 164	zero	reference point the program measures from	ru	нулевая точка	SIEMENS-840D-PGF-RU-2018 p. 26	medium	§ 2.3; pass 4 2026-12-19
 166	radial	across the cutter axis (radial depth, stepover)	ru	радиальный	HEIDENHAIN-TNC640-CYC-RU p. 241	medium	§ 14.28; pass 4 2026-12-19; heading abbreviated RAD; body радиального врезания p. 241
-167	limits	maximum travel of the machine axes	ru	граница	HEIDENHAIN-TNC640-CYC-RU p. 612	low	Q479; pass 4 2026-12-19; machining region limits, not axis travel
-170	job	a set of setups and operations for one part	ru	задание	HEIDENHAIN-TNC640-ISO-RU p. 549	low	contents entry 488; pass 4 2026-12-19; batch job list (список заданий), other than a CAM job
 171	rotary	rotary axis or table that turns the work	ru	ось вращения	HEIDENHAIN-TNC640-ISO-RU p. 470	medium	§ 11.4; pass 4 2026-12-19; Siemens uses круговая ось (sfun 9.3.4)
 174	exit	how the tool leaves the material	ru	выход	HEIDENHAIN-TNC640-CYC-RU p. 82	medium	Q427; pass 4 2026-12-19; label abbreviated вых.; body при входе и выходе p. 82
-175	scale	ratio of drawing size to real size	ru	масштабирование	SIEMENS-840D-PGF-RU-2018 p. 351	low	§ 13.7; pass 4 2026-12-19; scaling sense; in: коэффициент масштабирования
-185	lead angle	forward tilt of the tool in multi-axis cutting	ru	угол установки	HEIDENHAIN-TNC640-CYC-RU p. 514	low	Q545; pass 4 2026-12-19; skiving tool setting angle; in: Угол установки инструмента
-190	clamp	device that presses the work down or together	ru	зажим	HYPERTHERM-PMX-RU p. 66	low	contents entry 65; pass 4 2026-12-19; ground clamp sense; in: Рабочий зажим
 195	probe	touch sensor that measures the work or tool	ru	измерительный щуп	HEIDENHAIN-TNC640-CYC-RU p. 46	medium	contents entry 26; pass 4 2026-12-19; touch probe
 203	retract	moving the tool away (usually up) after a cut	ru	отвод	HEIDENHAIN-TNC640-CYC-RU p. 60	medium	Q256; pass 4 2026-12-19; body отводит p. 60; Q256 label uses выход
 207	collision	the tool, holder or machine hitting the part, clamps or itself	ru	столкновение	HEIDENHAIN-TNC640-ISO-RU p. 371	medium	§ 10.3; pass 4 2026-12-19; in: контроль столкновений
 208	tooth	cutting edge of a multi-edge tool; also gear tooth	ru	зуб	HEIDENHAIN-TNC640-CYC-RU p. 509	high	Q563; pass 4 2026-12-19; gear tooth
 208	tooth	cutting edge of a multi-edge tool; also gear tooth	ru	зуб	SIEMENS-840D-PGF-RU-2018 p. 147	high	§ 8.12; pass 4 2026-12-19; in: Подача на зуб
 229	tool number	pocket/station number of a tool in the changer or turret	ru	номер инструмента	HEIDENHAIN-TNC640-ISO-RU p. 136	medium	contents entry 93; pass 4 2026-12-19
-232	overlap	how far a closed cut continues past its start	ru	перекрытие	HEIDENHAIN-TNC640-CYC-RU p. 682	low	Q510; pass 4 2026-12-19; stepover/recess overlap, not overlap past the start
-233	adaptive	roughing strategy that keeps the tool engagement constant	ru	адаптивный	HEIDENHAIN-TNC640-ISO-RU p. 375	low	§ 10.4; pass 4 2026-12-19; adaptive feed control, other than a roughing strategy
 234	cycle	a built-in control routine such as a drilling cycle	ru	цикл	HEIDENHAIN-TNC640-CYC-RU p. 51	medium	contents entry 32; pass 4 2026-12-19; in: Вызов циклов
 235	milling	cutting with a rotating multi-tooth cutter	ru	фрезерование	HEIDENHAIN-TNC640-CYC-RU p. 241	medium	Q350; pass 4 2026-12-19; in: Направление фрезерования
 237	tool axis	direction of the cutter centreline	ru	ось инструмента	HEIDENHAIN-TNC640-ISO-RU p. 57	medium	contents entry 320; pass 4 2026-12-19; anchor misaligned; body ось инструмента p. 57
@@ -82,7 +73,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 286	trochoidal	looping toolpath that keeps engagement low in slots	ru	трохоидальный	HEIDENHAIN-TNC640-CYC-RU p. 324	medium	§ 9.11; pass 4 2026-12-19; body вихревом (трохоидальном) фрезеровании p. 324; heading VIHR
 295	absolute	positions measured from the zero (G90)	ru	абсолютный	HEIDENHAIN-TNC640-ISO-RU p. 95	high	contents entry 56; pass 4 2026-12-19
 295	absolute	positions measured from the zero (G90)	ru	абсолютный	SIEMENS-840D-PGF-RU-2018 p. 21	high	§ 2.1.4; pass 4 2026-12-19
-298	corner radius	small radius ground on the corner of an end mill or insert	ru	радиус закругления	HEIDENHAIN-TNC640-CYC-RU p. 188	low	Q220; pass 4 2026-12-19; pocket corner radius, not tool corner
 311	helical	following a helix (spiral) path	ru	винтовой	SIEMENS-840D-PGF-RU-2018 p. 215	medium	§ 10.7; pass 4 2026-12-19; in: Винтовая интерполяция
 315	smoothing	rounding a toolpath to reduce sharp direction changes	ru	сглаживание	HEIDENHAIN-TNC640-CYC-RU p. 593	medium	Q506; pass 4 2026-12-19
 317	tool change	swapping the tool in the spindle (M6)	ru	смена инструмента	HEIDENHAIN-TNC640-ISO-RU p. 143	high	contents entry 99; pass 4 2026-12-19; body p. 143
@@ -101,16 +91,13 @@ rank	term	meaning	language	native_term	source	confidence	note
 345	width	horizontal size across	ru	ширина	HEIDENHAIN-TNC640-CYC-RU p. 646	medium	Q508; pass 4 2026-12-19; same as Ширина (SolidCraft UI)
 346	direction	cutting direction or move direction	ru	направление	HEIDENHAIN-TNC640-CYC-RU p. 241	medium	Q350; pass 4 2026-12-19; same as Направление (SolidCraft UI)
 349	clearance height	height at which the tool moves fast between areas	ru	безопасная высота	HEIDENHAIN-TNC640-CYC-RU p. 60	medium	Q301; pass 4 2026-12-19; body spelling p. 60; Q7 label transliterated b.wysota
-365	outside diameter	outer diameter of a turned part	ru	диаметр внешней окружности	HEIDENHAIN-TNC640-CYC-RU p. 509	low	Q542; pass 4 2026-12-19; gear tip diameter, other than a turned part OD
 367	post-processor	program that converts neutral toolpaths into control-specific G-code	ru	постпроцессор	HEIDENHAIN-TNC640-ISO-RU p. 494	medium	contents entry 458; pass 4 2026-12-19; body text p. 494
 368	probing	measuring the work or tool with a touch probe	ru	измерение	HEIDENHAIN-TNC640-CYC-RU p. 64	low	contents entry 43; pass 4 2026-12-19; measuring in general; in: функций измерения
 369	reference point	fixed machine position used to set up axes	ru	исходная точка	SIEMENS-840D-PGF-RU-2018 p. 26	medium	§ 2.3; pass 4 2026-12-19; Siemens term; G74 heading uses Реферирование
 375	thickness	wall or sheet thickness	ru	толщина	HEIDENHAIN-TNC640-CYC-RU p. 102	medium	Q250; pass 4 2026-12-19; same as Толщина (SolidCraft UI)
-377	rpm	revolutions per minute	ru	скорость вращения	HEIDENHAIN-TNC640-CYC-RU p. 156	low	Q403; pass 4 2026-12-19; rotation speed in general; label abbreviated
 378	cutting	removing material with a tool edge	ru	резание	HEIDENHAIN-TNC640-CYC-RU p. 516	medium	Q463; pass 4 2026-12-19; in: глубина резания; Hypertherm резка is plasma cutting
 380	linear	straight-line move (G1)	ru	линейный	SIEMENS-840D-PGF-RU-2018 p. 196	medium	§ 10.5; pass 4 2026-12-19; in: Линейная интерполяция
 381	mirror	copy reflected about a plane	ru	отражение	SIEMENS-840D-PGF-RU-2018 p. 355	medium	§ 13.8; pass 4 2026-12-19; differs from Зеркало (SolidCraft UI)
-382	ISO	International Organization for Standardization	ru	ISO	HEIDENHAIN-TNC640-ISO-RU p. 387	low	§ 10.6; pass 4 2026-12-19; ISO programming format (DIN/ISO), other than the organisation
 383	plasma	plasma arc cutting of sheet metal	ru	плазменная резка	HYPERTHERM-PMX-RU p. 63	medium	§ 3; pass 4 2026-12-19; in: системы плазменной резки
 384	steel	iron-carbon alloy	ru	сталь	HYPERTHERM-PMX-RU p. 36	medium	contents entry 22; pass 4 2026-12-19; same as Сталь (SolidCraft UI)
 385	inch	inch units (G20)	ru	дюймовый	SIEMENS-840D-PGF-RU-2018 p. 168	medium	§ 9.3.5; pass 4 2026-12-19; same lemma as Дюймовая (SolidCraft UI), other form

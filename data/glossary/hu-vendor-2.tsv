@@ -11,7 +11,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 26	clearance	safe height or gap for rapid moves above the work and clamps	hu	biztonsági távolság	HEIDENHAIN-TNC640-CYC-HU p. 56	medium	Q204; pass 4 2026-12-19; set-up clearance gap; Q6 in ASCII capitals
 29	block	one line of an NC program; also a jaw block, title block or solid block	hu	mondat	HEIDENHAIN-TNC640-ISO-HU p. 195	high	§ 6.5; pass 4 2026-12-19; NC block; in: NC mondatok
 29	block	one line of an NC program; also a jaw block, title block or solid block	hu	mondat	SIEMENS-840D-PGF-HU-2018 p. 40	high	§ 3.2.1; pass 4 2026-12-19; NC block; in: mondat komponensek
-32	table	machine table the work is mounted on (also a data table or plasma table)	hu	táblázat	HEIDENHAIN-TNC640-ISO-HU p. 360	low	§ 10.8; pass 4 2026-12-19; data-table sense only (in: nullaponttáblázat); other than the machine table
 36	lead	lead-in or lead-out move; in threading, axial advance per revolution	hu	emelkedés	SIEMENS-840D-PGF-HU-2018 p. 231	medium	§ 10.10.1; pass 4 2026-12-19; threading sense: lead per revolution; HEIDENHAIN/Hypertherm anchors use other senses
 37	work offset	stored zero point of the work on the machine (G54 and others)	hu	nullaponteltolás	SIEMENS-840D-PGF-HU-2018 p. 330	medium	§ 13.4; pass 4 2026-12-19; same as HU-BOZA-CNC2-2007; conflict: nullponteltolás (HU-BOZA-CNC2-2007 p. 48)
 38	turning	lathe work, where the part spins and a fixed tool cuts it	hu	esztergálás	HEIDENHAIN-TNC640-CYC-HU p. 499	medium	§ 14; pass 4 2026-12-19; lathe work; also Q535 excentrikus esztergálás
@@ -22,12 +21,10 @@ rank	term	meaning	language	native_term	source	confidence	note
 61	blank	pre-cut piece of stock ready for machining	hu	nyersdarab	HEIDENHAIN-TNC640-CYC-HU p. 202	medium	Q222; pass 4 2026-12-19; workpiece blank; also iso #31
 62	air	tool moving at feed in empty space	hu	üresjárat	HEIDENHAIN-TNC640-CYC-HU p. 653	medium	Q476; pass 4 2026-12-19; air cut (pass in empty space); in: üresjáratok száma
 73	allowance	material left on a surface for a later operation	hu	ráhagyás	HEIDENHAIN-TNC640-CYC-HU p. 675	medium	Q566; pass 4 2026-12-19; finishing allowance; in: simítási ráhagyás
-76	chuck	rotating jawed clamp on a lathe spindle (or drill) that grips the work or tool	hu	tokmány	SIEMENS-840D-PGF-HU-2018 p. 250	low	§ 10.11.1; pass 4 2026-12-19; sense: compensating tapping chuck; in: kiegyenlítő tokmány
 78	pierce	burning the first hole through sheet before a plasma/laser cut starts	hu	lyukasztás	HYPERTHERM-PMX-HU p. 33	medium	contents entry 21; pass 4 2026-12-19; plasma pierce; in: lyukasztási kapacitás
 82	wear	small correction entered on the control for tool wear	hu	kopás	HEIDENHAIN-TNC640-CYC-HU p. 721	medium	Q1026; pass 4 2026-12-19; wear value entered for the dressing tool
 83	part	one finished piece, modelled or machined	hu	alkatrész	HEIDENHAIN-TNC640-ISO-HU p. 50	medium	§ 2.3; pass 4 2026-12-19; one piece to program; Q223 uses készdarab (finished part)
 85	infeed	how the tool steps into a thread or groove pass by pass	hu	fogásvétel	HEIDENHAIN-TNC640-CYC-HU p. 653	medium	Q468; pass 4 2026-12-19; infeed type; also Q586/Q587
-86	view	one projection of the part on a drawing	hu	nézet	HEIDENHAIN-TNC640-ISO-HU p. 384	low	contents entry 398; pass 4 2026-12-19; UI view sense (form view), other than a drawing view
 90	operation	one machining step with one tool and one strategy	hu	művelet	HEIDENHAIN-TNC640-CYC-HU p. 465	medium	Q215; pass 4 2026-12-19; in: megmunkálási művelet
 93	profile	outline of a part or the operation that cuts along that outline	hu	profil	HEIDENHAIN-TNC640-CYC-HU p. 710	low	Q1000; pass 4 2026-12-19; sense: wheel profile for dressing; in: profilprogram; Profil (solidcraft)
 94	cut	one cutting action or the material removed by it	hu	fogás	HEIDENHAIN-TNC640-CYC-HU p. 473	medium	Q240; pass 4 2026-12-19; one cutting pass; in: fogások száma; Hypertherm uses vágás (plasma)
@@ -47,43 +44,34 @@ rank	term	meaning	language	native_term	source	confidence	note
 138	dimension	measured size shown on a drawing	hu	méret	HYPERTHERM-PMX-HU p. 108	high	contents entry 117; pass 4 2026-12-19; dimensioned drawing; same as Méret (solidcraft)
 138	dimension	measured size shown on a drawing	hu	méret	SIEMENS-840D-PGF-HU-2018 p. 21	high	§ 2.1.4; pass 4 2026-12-19; in: abszolút méret; same as Méret (solidcraft)
 153	mesh	surface made of triangles (STL)	hu	rácsháló	HEIDENHAIN-TNC640-ISO-HU p. 477	medium	§ 12.3; pass 4 2026-12-19; triangle mesh for STL; differs from HÁLÓ (solidcraft)
-155	mill	milling machine, or to cut with a rotating cutter	hu	maró	HEIDENHAIN-TNC640-ISO-HU p. 330	low	contents entry 335; pass 4 2026-12-19; sense: milling cutter; in: szármaró
 156	pattern	copies of a feature placed in a row or circle	hu	minta	HEIDENHAIN-TNC640-CYC-HU p. 247	medium	§ 8; pass 4 2026-12-19; in: mintadefiníciók; same as Minta (solidcraft)
 160	drill	tool, or operation, that makes a round hole by plunging along its axis	hu	fúró	SIEMENS-840D-PGF-HU-2018 p. 76	medium	§ 6.5.3; pass 4 2026-12-19; drill tool
 163	WCS	work coordinate system: the part zero used by the program	hu	MKR	SIEMENS-840D-PGF-HU-2018 p. 34	medium	§ 2.4.5; pass 4 2026-12-19; abbreviation of munkadarab-koordinátarendszer
 164	zero	reference point the program measures from	hu	nullapont	SIEMENS-840D-PGF-HU-2018 p. 26	medium	§ 2.3; pass 4 2026-12-19; in: nullapontok
-166	radial	across the cutter axis (radial depth, stepover)	hu	radiális	HEIDENHAIN-TNC640-CYC-HU p. 763	low	§ 14.22; pass 4 2026-12-19; relative to turning axis (recess cycles); capitals RAD.; spelling from index p. 763
-167	limits	maximum travel of the machine axes	hu	határ	HEIDENHAIN-TNC640-CYC-HU p. 555	low	Q479; pass 4 2026-12-19; sense: machining limits of a cycle, not axis travel; differs from Korlátok (solidcraft)
 171	rotary	rotary axis or table that turns the work	hu	forgótengely	HEIDENHAIN-TNC640-ISO-HU p. 428	medium	§ 11.4; pass 4 2026-12-19; rotary axis; Siemens sfun 9.3.4 uses körtengely
-175	scale	ratio of drawing size to real size	hu	mértéktényező	SIEMENS-840D-PGF-HU-2018 p. 344	low	§ 13.7; pass 4 2026-12-19; sense: program scaling factor, not drawing scale
 177	plunge	straight axial move of the tool into the material	hu	bemerülés	HEIDENHAIN-TNC640-CYC-HU p. 570	medium	§ 14.15; pass 4 2026-12-19; heading in capitals BEMERULES; normal spelling on p. 570
 195	probe	touch sensor that measures the work or tool	hu	tapintó	HEIDENHAIN-TNC640-CYC-HU p. 44	medium	contents entry 26; pass 4 2026-12-19; in: tapintóciklusok, tapintórendszer
 203	retract	moving the tool away (usually up) after a cut	hu	visszahúzás	HEIDENHAIN-TNC640-CYC-HU p. 57	medium	Q256; pass 4 2026-12-19; in: visszahúzási út
 207	collision	the tool, holder or machine hitting the part, clamps or itself	hu	ütközés	HEIDENHAIN-TNC640-ISO-HU p. 339	medium	§ 10.3; pass 4 2026-12-19; in: ütközésfelügyelet
 208	tooth	cutting edge of a multi-edge tool; also gear tooth	hu	fog	SIEMENS-840D-PGF-HU-2018 p. 146	medium	§ 8.12; pass 4 2026-12-19; in: fog-előtolás
 229	tool number	pocket/station number of a tool in the changer or turret	hu	szerszámszám	HEIDENHAIN-TNC640-CYC-HU p. 749	medium	Q330; pass 4 2026-12-19; also iso #93 szerszám száma
-232	overlap	how far a closed cut continues past its start	hu	átfedés	HEIDENHAIN-TNC640-ISO-HU p. 318	low	contents entry 323; pass 4 2026-12-19; sense: path overlap (stepover) factor; in: átfedési tényező
-233	adaptive	roughing strategy that keeps the tool engagement constant	hu	adaptív	HEIDENHAIN-TNC640-ISO-HU p. 343	low	§ 10.4; pass 4 2026-12-19; sense: adaptive feed control, not adaptive roughing
 234	cycle	a built-in control routine such as a drilling cycle	hu	ciklus	HEIDENHAIN-TNC640-CYC-HU p. 49	medium	contents entry 32; pass 4 2026-12-19; in: ciklus meghívása
 235	milling	cutting with a rotating multi-tooth cutter	hu	marás	HEIDENHAIN-TNC640-CYC-HU p. 217	medium	Q350; pass 4 2026-12-19; in: marási irány
 237	tool axis	direction of the cutter centreline	hu	szerszámtengely	HEIDENHAIN-TNC640-ISO-HU p. 318	medium	contents entry 320; pass 4 2026-12-19
 238	workpiece	the part being machined	hu	munkadarab	HYPERTHERM-PMX-HU p. 99	high	contents entry 110; pass 4 2026-12-19; in: munkadarab lyukasztása
 238	workpiece	the part being machined	hu	munkadarab	SIEMENS-840D-PGF-HU-2018 p. 17	high	§ 2.1; pass 4 2026-12-19; in: munkadarab pozíciók
 243	cutting data	recommended speeds and feeds for a tool and material	hu	forgácsolási adatok	HEIDENHAIN-TNC640-ISO-HU p. 200	medium	§ 6.8; pass 4 2026-12-19
-245	axial	along the cutter axis (axial depth, stepdown)	hu	axiális	HEIDENHAIN-TNC640-CYC-HU p. 763	low	§ 14.23; pass 4 2026-12-19; relative to turning axis (recess cycles); capitals AXIAL; spelling from index p. 763
 246	ball-nose	end mill with a hemispherical tip, for 3D surfaces	hu	gömbvégű maró	HEIDENHAIN-TNC640-ISO-HU p. 328	medium	contents entry 334; pass 4 2026-12-19
 247	compensation	control-side adjustment for tool radius or length	hu	korrekció	HEIDENHAIN-TNC640-ISO-HU p. 135	high	§ 4.3; pass 4 2026-12-19; in: szerszámkorrekció
 247	compensation	control-side adjustment for tool radius or length	hu	korrekció	SIEMENS-840D-PGF-HU-2018 p. 72	high	§ 6.4; pass 4 2026-12-19; in: szerszámkorrekciós tároló
 248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	hu	süllyesztés	HEIDENHAIN-TNC640-CYC-HU p. 93	medium	Q249; pass 4 2026-12-19; differs from homloksüllyesztés (HU-CZEH-CNC-1999) and Süllyesztett furat (solidcraft); variant: homloksüllyesztés
 251	torch	the plasma or flame cutting head	hu	pisztoly	HYPERTHERM-PMX-HU p. 73	medium	contents entry 78; pass 4 2026-12-19; plasma torch; in: gépi pisztoly, kézi pisztoly
-265	indicator	dial test indicator for aligning the work	hu	jelző	HYPERTHERM-PMX-HU p. 86	low	contents entry 98; pass 4 2026-12-19; sense: panel/pressure indicator, not dial test indicator
 272	multi-axis	machining with more than three axes moving or indexed	hu	többtengelyes	HEIDENHAIN-TNC640-ISO-HU p. 398	medium	§ 11.1; pass 4 2026-12-19; in: többtengelyes megmunkálás
 273	pitch circle	reference circle of a gear where teeth mesh	hu	osztókör	HEIDENHAIN-TNC640-CYC-HU p. 252	low	Q244; pass 4 2026-12-19; sense: bolt-hole circle; gear pitch circle uses the same word
 286	trochoidal	looping toolpath that keeps engagement low in slots	hu	örvénymarás	HEIDENHAIN-TNC640-CYC-HU p. 295	medium	§ 9.11; pass 4 2026-12-19; trochoidal milling; capitals ORVENYMAR.; normal spelling p. 295
 290	end mill	rotating cutter that cuts with its side and end	hu	szármaró	HEIDENHAIN-TNC640-ISO-HU p. 330	medium	contents entry 335; pass 4 2026-12-19
 295	absolute	positions measured from the zero (G90)	hu	abszolút	HEIDENHAIN-TNC640-ISO-HU p. 89	high	contents entry 56; pass 4 2026-12-19; in: abszolút munkadarab pozíciók
 295	absolute	positions measured from the zero (G90)	hu	abszolút	SIEMENS-840D-PGF-HU-2018 p. 21	high	§ 2.1.4; pass 4 2026-12-19; in: abszolút méret
-298	corner radius	small radius ground on the corner of an end mill or insert	hu	saroksugár	HEIDENHAIN-TNC640-CYC-HU p. 169	low	Q220; pass 4 2026-12-19; sense: pocket corner radius, not tool corner radius
 311	helical	following a helix (spiral) path	hu	csavarvonal	SIEMENS-840D-PGF-HU-2018 p. 213	medium	§ 10.7; pass 4 2026-12-19; in: csavarvonal-interpoláció
 315	smoothing	rounding a toolpath to reduce sharp direction changes	hu	kontúrsimítás	HEIDENHAIN-TNC640-CYC-HU p. 537	medium	Q506; pass 4 2026-12-19; contour smoothing; simítás alone also means finishing
 317	tool change	swapping the tool in the spindle (M6)	hu	szerszámcsere	HEIDENHAIN-TNC640-ISO-HU p. 132	high	contents entry 99; pass 4 2026-12-19
@@ -103,7 +91,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 346	direction	cutting direction or move direction	hu	irány	HEIDENHAIN-TNC640-CYC-HU p. 217	medium	Q350; pass 4 2026-12-19; in: marási irány; same as Irány (solidcraft)
 347	arc	part of a circle	hu	körpálya	HEIDENHAIN-TNC640-ISO-HU p. 161	medium	contents entry 133; pass 4 2026-12-19; circular arc as path element; differs from Ív (solidcraft)
 349	clearance height	height at which the tool moves fast between areas	hu	biztonsági magasság	HEIDENHAIN-TNC640-CYC-HU p. 51	medium	Q7; pass 4 2026-12-19; Q7 in ASCII; normal spelling p. 51
-365	outside diameter	outer diameter of a turned part	hu	fejkör átmérő	HEIDENHAIN-TNC640-CYC-HU p. 460	low	Q542; pass 4 2026-12-19; sense: gear tip diameter only
 368	probing	measuring the work or tool with a touch probe	hu	tapintás	HEIDENHAIN-TNC640-CYC-HU p. 60	medium	contents entry 43; pass 4 2026-12-19; in: tapintó funkciók; noun tapintási pont p. 60
 369	reference point	fixed machine position used to set up axes	hu	referenciapont	SIEMENS-840D-PGF-HU-2018 p. 379	medium	§ 15.4; pass 4 2026-12-19; machine reference point (G74); sfun 2.3 uses vonatkoztatási pont
 375	thickness	wall or sheet thickness	hu	vastagság	HEIDENHAIN-TNC640-CYC-HU p. 93	medium	Q250; pass 4 2026-12-19; in: anyagvastagság; same as Vastagság (solidcraft)
@@ -113,7 +100,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 380	linear	straight-line move (G1)	hu	egyenes	SIEMENS-840D-PGF-HU-2018 p. 194	high	§ 10.5; pass 4 2026-12-19; G1; in: egyenes-interpoláció (10.4.2 also lineáris)
 381	mirror	copy reflected about a plane	hu	tükrözés	HEIDENHAIN-TNC640-KT-HU p. 398	high	contents entry 386; pass 4 2026-12-19; same as Tükrözés (solidcraft)
 381	mirror	copy reflected about a plane	hu	tükrözés	SIEMENS-840D-PGF-HU-2018 p. 348	high	§ 13.8; pass 4 2026-12-19; same as Tükrözés (solidcraft)
-382	ISO	International Organization for Standardization	hu	DIN/ISO	HEIDENHAIN-TNC640-ISO-HU p. 66	low	contents entry 37; pass 4 2026-12-19; sense: DIN/ISO programming format, other than the organisation
 383	plasma	plasma arc cutting of sheet metal	hu	plazma	HYPERTHERM-PMX-HU p. 61	medium	§ 3; pass 4 2026-12-19; in: plazmarendszer
 384	steel	iron-carbon alloy	hu	acél	HYPERTHERM-PMX-HU p. 33	medium	contents entry 22; pass 4 2026-12-19; in: ötvözetlen acél (mild steel)
 385	inch	inch units (G20)	hu	hüvelyk	SIEMENS-840D-PGF-HU-2018 p. 166	medium	§ 9.3.5; pass 4 2026-12-19; same as Hüvelyk (solidcraft)

@@ -31,17 +31,12 @@ rank	term	meaning	language	native_term	source	confidence	note
 114	material	workpiece material (steel, aluminium)	ro	material	HEIDENHAIN-TNC640-CYC-RO p. 97	high	Q250; pass 4 2026-12-19; workpiece material (Grosime material); same as RO-BELCIN-2011; agrees with RO-BELCIN-2011 p. 36 (medium)
 119	program	the NC program the machine runs	ro	program	HEIDENHAIN-TNC640-ISO-RO p. 200	high	§ 6.2; pass 4 2026-12-19; in: programelor NC; same as RO-VOICU-1989; agrees with RO-VOICU-1989 pp. 18-19 (medium)
 133	boundary	limit curve that restricts where a toolpath cuts	ro	limitare	HEIDENHAIN-TNC640-CYC-RO p. 396	medium	§ 10.15; pass 4 2026-12-19; OCM CIRCLE BOUNDARY = OCM LIMITARE CERC; Q569 p. 341 limitarea
-138	dimension	measured size shown on a drawing	ro	dimensiune	HYPERTHERM-PMX-RO p. 111	low	contents entry 117; pass 4 2026-12-19; overall size sense, other than a drawing dimension; existing cotă (RO-NEGOMIREANU-1984)
 153	mesh	surface made of triangles (STL)	ro	caroiaj	HEIDENHAIN-TNC640-ISO-RO p. 504	medium	§ 12.3; pass 4 2026-12-19; in: Caroiaj 3D; body: caroiaj de triunghiuri; differs from PLASĂ (SolidCraft)
 154	entry	how the tool enters the material	ro	intrare	HEIDENHAIN-TNC640-CYC-RO p. 116	medium	Q427; pass 4 2026-12-19; tool entering the hole (entry/exit in deep drilling)
 156	pattern	copies of a feature placed in a row or circle	ro	model	HEIDENHAIN-TNC640-CYC-RO p. 264	low	§ 8.2; pass 4 2026-12-19; in: MODEL CERC, DEF. MODEL (heading in capitals); differs from Matrice (SolidCraft); pass-4 review: near sense
 166	radial	across the cutter axis (radial depth, stepover)	ro	radial	HEIDENHAIN-TNC640-CYC-RO p. 623	medium	§ 14.19; pass 4 2026-12-19; in: INTR RADIALA EXTINSA (heading in capitals); turning recess direction
-167	limits	maximum travel of the machine axes	ro	limită	HEIDENHAIN-TNC640-CYC-RO p. 589	low	Q479; pass 4 2026-12-19; machining limits (Limitele prelucrării), not axis travel limits
-170	job	a set of setups and operations for one part	ro	sarcină	HEIDENHAIN-TNC640-ISO-RO p. 524	low	contents entry 487; pass 4 2026-12-19; in: listă de sarcini (job list of programs to run), other than a CAM job
 171	rotary	rotary axis or table that turns the work	ro	axă rotativă	HEIDENHAIN-TNC640-ISO-RO p. 451	medium	§ 11.4; pass 4 2026-12-19; in: axele rotative; differs from masă rotativă (RO-VOICU-1989); conflict: masă rotativă (RO-VOICU-1989 pp. 6-7)
 174	exit	how the tool leaves the material	ro	ieșire	HEIDENHAIN-TNC640-CYC-RO p. 116	medium	Q427; pass 4 2026-12-19; tool leaving the hole (entry/exit); cedilla ş in source
-185	lead angle	forward tilt of the tool in multi-axis cutting	ro	unghi de așezare	HEIDENHAIN-TNC640-CYC-RO p. 495	low	Q545; pass 4 2026-12-19; tool setting angle in gear skiving (Q545); close to multi-axis lead angle
-190	clamp	device that presses the work down or together	ro	clemă	HYPERTHERM-PMX-RO p. 64	low	contents entry 65; pass 4 2026-12-19; plasma work (ground) clamp, other than a workholding clamp; existing bridă (RO-BELCIN-2011)
 195	probe	touch sensor that measures the work or tool	ro	palpator	HEIDENHAIN-TNC640-CYC-RO p. 44	medium	contents entry 26; pass 4 2026-12-19; touch probe; same as RO-VOICU-1989; differs from sondă (IATE 1085395); conflict: sondă (IATE 1085395)
 196	teeth	cutting edges of a tool, or the teeth of a gear	ro	dinți	HEIDENHAIN-TNC640-CYC-RO p. 490	high	Q541; pass 4 2026-12-19; same as RO-BELCIN-2011; agrees with RO-BELCIN-2011 p. 10 (medium)
 203	retract	moving the tool away (usually up) after a cut	ro	retragere	HEIDENHAIN-TNC640-CYC-RO p. 57	medium	Q208; pass 4 2026-12-19; Viteză de avans pt. retragere (p. 57); Q256 abbreviates retrag. p. 58
@@ -49,8 +44,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 208	tooth	cutting edge of a multi-edge tool; also gear tooth	ro	dinte	HEIDENHAIN-TNC640-CYC-RO p. 490	high	Q563; pass 4 2026-12-19; same as RO-DROBOTA-1989; agrees with RO-DROBOTA-1989 pp. 90-91 (medium)
 229	tool number	pocket/station number of a tool in the changer or turret	ro	numărul sculei	HEIDENHAIN-TNC640-ISO-RO p. 130	medium	contents entry 93; pass 4 2026-12-19; also Q330 p. 790
 231	coolant	cutting fluid or air that cools and clears chips	ro	lichid de răcire	HEIDENHAIN-TNC640-ISO-RO p. 234	high	§ 7.2; pass 4 2026-12-19; same as RO-VOICU-1989; cyc Q429 p. 116 uses agent de răcire; agrees with RO-VOICU-1989 pp. 152-153 (medium)
-232	overlap	how far a closed cut continues past its start	ro	suprapunere	HEIDENHAIN-TNC640-CYC-RO p. 60	low	Q2; pass 4 2026-12-19; stepover overlap factor, not closed-cut overrun
-233	adaptive	roughing strategy that keeps the tool engagement constant	ro	adaptiv	HEIDENHAIN-TNC640-ISO-RO p. 361	low	§ 10.4; pass 4 2026-12-19; Adaptive Feed Control (feed override), not adaptive roughing strategy
 234	cycle	a built-in control routine such as a drilling cycle	ro	ciclu	HEIDENHAIN-TNC640-CYC-RO p. 49	high	contents entry 32; pass 4 2026-12-19; same as RO-VOICU-1989; agrees with RO-VOICU-1989 pp. 152-153 (medium)
 237	tool axis	direction of the cutter centreline	ro	axa sculei	HEIDENHAIN-TNC640-ISO-RO p. 336	medium	contents entry 320; pass 4 2026-12-19; TOC Axa sculei: Q109 p. 336; anchor misaligned
 243	cutting data	recommended speeds and feeds for a tool and material	ro	date de așchiere	HEIDENHAIN-TNC640-ISO-RO p. 209	medium	§ 6.8; pass 4 2026-12-19; in: Calculator pentru datele de aşchiere; differs from regim de așchiere (RO-VOICU-1989); conflict: regim de așchiere (RO-VOICU-1989 pp. 8-9)
@@ -62,11 +55,9 @@ rank	term	meaning	language	native_term	source	confidence	note
 272	multi-axis	machining with more than three axes moving or indexed	ro	prelucrare pe mai multe axe	HEIDENHAIN-TNC640-ISO-RO p. 419	medium	§ 11; pass 4 2026-12-19; heading prints Prelucrarepe (missing space); also 11.1 p. 420
 286	trochoidal	looping toolpath that keeps engagement low in slots	ro	trohoidal	HEIDENHAIN-TNC640-CYC-RO p. 313	medium	§ 9.11; pass 4 2026-12-19; heading left in English; body frezarea trohoidală p. 313
 295	absolute	positions measured from the zero (G90)	ro	absolut	HEIDENHAIN-TNC640-ISO-RO p. 94	medium	contents entry 56; pass 4 2026-12-19; in: poziţiile absolute; differs from coordonate absolute (RO-VOICU-1989); variant: coordonate absolute
-298	corner radius	small radius ground on the corner of an end mill or insert	ro	rază colț	HEIDENHAIN-TNC640-CYC-RO p. 184	low	Q220; pass 4 2026-12-19; pocket corner radius, not tool corner radius
 299	countersink	conical enlargement at a hole mouth for a flat-head screw	ro	zencuire	HEIDENHAIN-TNC640-CYC-RO p. 168	medium	Q360; pass 4 2026-12-19; operation noun; differs from zencuitor (RO-DICT-MECH-METAL), Frezare conică (SolidCraft); conflict: zencuitor (RO-DICT-MECH-METAL p. 104)
 315	smoothing	rounding a toolpath to reduce sharp direction changes	ro	netezire	HEIDENHAIN-TNC640-CYC-RO p. 570	medium	Q506; pass 4 2026-12-19; in: Netezire contur
 317	tool change	swapping the tool in the spindle (M6)	ro	schimbarea sculei	HEIDENHAIN-TNC640-ISO-RO p. 137	medium	contents entry 99; pass 4 2026-12-19; M6 tool change
-323	edge	curve where two faces meet	ro	muchie	HEIDENHAIN-TNC640-CYC-RO p. 788	low	Q1006; pass 4 2026-12-19; edge of grinding wheel, not CAD edge; same word as Muchie (SolidCraft); tool edge = margine
 324	machine	the machine tool	ro	mașină	HEIDENHAIN-TNC640-ISO-RO p. 51	medium	§ 2.2; pass 4 2026-12-19; machine tool; cedilla ş in source
 325	hole	round hole feature, plain or threaded	ro	gaură	HEIDENHAIN-TNC640-CYC-RO p. 278	medium	contents entry 170; pass 4 2026-12-19; in: Modele de găuri polare; same as Gaură (SolidCraft)
 332	kinematics	how the machine axes are arranged and move	ro	cinematică	HEIDENHAIN-TNC640-ISO-RO p. 367	medium	§ 10.5; pass 4 2026-12-19; in: cinematica polară
@@ -89,7 +80,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 378	cutting	removing material with a tool edge	ro	așchiere	HEIDENHAIN-TNC640-CYC-RO p. 497	medium	Q463; pass 4 2026-12-19; metal cutting (Adâncimea de aşchiere); hyp uses tăiere for plasma cutting
 380	linear	straight-line move (G1)	ro	liniar	HEIDENHAIN-TNC640-ISO-RO p. 173	medium	contents entry 137; pass 4 2026-12-19; in: Deplasări liniare (heading p. 173); anchor keys shifted by one
 381	mirror	copy reflected about a plane	ro	oglindire	HEIDENHAIN-TNC640-RO p. 419	medium	contents entry 385; pass 4 2026-12-19; in: Oglindirea TRANS MIRROR (text on the #385 anchor); same as Oglindire (SolidCraft)
-382	ISO	International Organization for Standardization	ro	ISO	HEIDENHAIN-TNC640-ISO-RO p. 643	low	§ 17.3; pass 4 2026-12-19; used as program format (DIN/ISO), other than the organisation
 383	plasma	plasma arc cutting of sheet metal	ro	plasmă	HYPERTHERM-PMX-RO p. 34	medium	contents entry 24; pass 4 2026-12-19; in: generatorului de plasmă
 384	steel	iron-carbon alloy	ro	oțel	HYPERTHERM-PMX-RO p. 33	high	contents entry 22; pass 4 2026-12-19; in: oțel slab aliat; agrees with IATE 1145607
 387	machining	shaping by removing material with cutting tools	ro	prelucrare	HEIDENHAIN-TNC640-CYC-RO p. 800	medium	contents entry 447; pass 4 2026-12-19; in: Cicluri de prelucrare

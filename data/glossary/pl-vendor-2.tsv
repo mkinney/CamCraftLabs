@@ -12,7 +12,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 36	lead	lead-in or lead-out move; in threading, axial advance per revolution	pl	skok	SIEMENS-840D-PGF-PL-2018 p. 231	medium	§ 10.10.1; pass 4 2026-12-19; threading lead sense; in: o stałym skoku; lead-in sense not found
 37	work offset	stored zero point of the work on the machine (G54 and others)	pl	przesunięcie punktu zerowego	SIEMENS-840D-PGF-PL-2018 p. 330	medium	§ 13.3; pass 4 2026-12-19; fixed term; differs from przesunięcie robocze (HAAS-PL-MILL-2025)
 38	turning	lathe work, where the part spins and a fixed tool cuts it	pl	toczenie	HEIDENHAIN-TNC640-CYC-PL p. 537	medium	Q535; pass 4 2026-12-19; lathe turning; in: Toczenie mimośrodowe; also cyc 14 p. 519
-43	travel	how far an axis can move	pl	ruch	SIEMENS-840D-PGF-PL-2018 p. 392	low	§ 15.6; pass 4 2026-12-19; motion/move sense (travel command), not axis range
 47	taper	conical shape or spindle/holder cone; in wire EDM, the tilt of the wire	pl	stożek	HEIDENHAIN-TNC640-CYC-PL p. 679	medium	Q469; pass 4 2026-12-19; conical shape; in: Kąt stożka
 48	rapid	fastest non-cutting move (G0)	pl	posuw szybki	HEIDENHAIN-TNC640-ISO-PL p. 126	high	contents entry 129; pass 4 2026-12-19; body text p. 126; heading uses bieg szybki (p. 159); conflict: see the other row of this word
 48	rapid	fastest non-cutting move (G0)	pl	posuw szybki	SIEMENS-840D-PGF-PL-2018 p. 189	high	§ 10.4.1; pass 4 2026-12-19; G0 rapid traverse; differs from szybki ruch (PL-CICHOSZ-2007); conflict: szybki ruch (PL-CICHOSZ-2007 p. 346)
@@ -20,11 +19,9 @@ rank	term	meaning	language	native_term	source	confidence	note
 61	blank	pre-cut piece of stock ready for machining	pl	półwyrób	HEIDENHAIN-TNC640-CYC-PL p. 205	medium	Q424; pass 4 2026-12-19; workpiece blank; in: Wymiary półwyrobu
 62	air	tool moving at feed in empty space	pl	puste przejście	HEIDENHAIN-TNC640-CYC-PL p. 673	medium	Q476; pass 4 2026-12-19; air cut sense; in: Ilość pustych przejść
 73	allowance	material left on a surface for a later operation	pl	naddatek	HEIDENHAIN-TNC640-CYC-PL p. 579	medium	Q485; pass 4 2026-12-19; stock allowance; also Q566 finishing allowance
-76	chuck	rotating jawed clamp on a lathe spindle (or drill) that grips the work or tool	pl	oprawka	SIEMENS-840D-PGF-PL-2018 p. 252	low	§ 10.11.1; pass 4 2026-12-19; compensating tap holder sense, other than a lathe chuck; in: oprawka kompensacyjna
 78	pierce	burning the first hole through sheet before a plasma/laser cut starts	pl	przebijanie	HYPERTHERM-PMX-PL p. 99	medium	contents entry 110; pass 4 2026-12-19; plasma pierce
 83	part	one finished piece, modelled or machined	pl	część	HEIDENHAIN-TNC640-CYC-PL p. 559	medium	Q223; pass 4 2026-12-19; finished part; in: część gotowa; label without diacritics, normal spelling p. 559
 85	infeed	how the tool steps into a thread or groove pass by pass	pl	wcięcie	HEIDENHAIN-TNC640-CYC-PL p. 673	medium	Q468; pass 4 2026-12-19; thread infeed; Q338 uses dosuw
-86	view	one projection of the part on a drawing	pl	widok	HEIDENHAIN-TNC640-ISO-PL p. 391	low	contents entry 398; pass 4 2026-12-19; UI view sense (table/form view), other than a drawing view; WIDOK (SolidCraft UI)
 93	profile	outline of a part or the operation that cuts along that outline	pl	profil	HEIDENHAIN-TNC640-CYC-PL p. 778	medium	contents entry 444; pass 4 2026-12-19; dressing profile outline; in: programu profilu
 94	cut	one cutting action or the material removed by it	pl	przejście	HEIDENHAIN-TNC640-CYC-PL p. 493	medium	Q587; pass 4 2026-12-19; one cutting pass; in: przy ostat. przejściu; Q240 przejście skrawające
 98	plane	flat infinite reference surface	pl	płaszczyzna	HEIDENHAIN-TNC640-ISO-PL p. 179	high	contents entry 151; pass 4 2026-12-19; in: płaszczyzny obróbki
@@ -42,32 +39,22 @@ rank	term	meaning	language	native_term	source	confidence	note
 133	boundary	limit curve that restricts where a toolpath cuts	pl	granica	HEIDENHAIN-TNC640-CYC-PL p. 334	medium	Q569; pass 4 2026-12-19; pocket used as boundary; cycle names use LIMIT
 138	dimension	measured size shown on a drawing	pl	wymiar	HYPERTHERM-PMX-PL p. 110	high	contents entry 117; pass 4 2026-12-19; physical dimensions of the torch
 138	dimension	measured size shown on a drawing	pl	wymiar	SIEMENS-840D-PGF-PL-2018 p. 21	high	§ 2.1.4; pass 4 2026-12-19; dimension value sense; in: Wymiar absolutny
-142	boring	enlarging a hole with a single-point tool	pl	pogłębianie wsteczne	HEIDENHAIN-TNC640-CYC-PL p. 92	low	§ 4.6; pass 4 2026-12-19; back counterboring with a back boring bar (wytaczadło p. 92); heading abbreviated
 153	mesh	surface made of triangles (STL)	pl	siatka	HEIDENHAIN-TNC640-ISO-PL p. 489	medium	§ 12.3; pass 4 2026-12-19; 3D mesh for STL; in: Siatka 3D
 154	entry	how the tool enters the material	pl	wejście	HEIDENHAIN-TNC640-CYC-PL p. 112	medium	Q427; pass 4 2026-12-19; label abbreviated wej.; normal spelling in body (wejście w materiał p. 97)
-155	mill	milling machine, or to cut with a rotating cutter	pl	frez	HEIDENHAIN-TNC640-ISO-PL p. 338	low	contents entry 335; pass 4 2026-12-19; cutter sense, other than the machine; in: frez trzpieniowy
 156	pattern	copies of a feature placed in a row or circle	pl	wzór	HEIDENHAIN-TNC640-CYC-PL p. 257	medium	§ 8; pass 4 2026-12-19; in: definicje wzorów; cycle names use SZABLON
 160	drill	tool, or operation, that makes a round hole by plunging along its axis	pl	narzędzie wiertarskie	SIEMENS-840D-PGF-PL-2018 p. 76	low	§ 6.5.3; pass 4 2026-12-19; drilling tool category; word wiertło not in anchor
 163	WCS	work coordinate system: the part zero used by the program	pl	układ współrzędnych obrabianego przedmiotu	SIEMENS-840D-PGF-PL-2018 p. 34	medium	§ 2.4.5; pass 4 2026-12-19; abbreviation WKS
 164	zero	reference point the program measures from	pl	punkt zerowy	SIEMENS-840D-PGF-PL-2018 p. 26	medium	§ 2.3; pass 4 2026-12-19; in: Punkty zerowe
 166	radial	across the cutter axis (radial depth, stepover)	pl	radialny	HEIDENHAIN-TNC640-CYC-PL p. 349	medium	§ 14.22; pass 4 2026-12-19; heading abbreviated RAD; body spelling radialne p. 349
-167	limits	maximum travel of the machine axes	pl	limit	HEIDENHAIN-TNC640-CYC-PL p. 575	low	Q479; pass 4 2026-12-19; machining region limits, not axis travel; Limity (SolidCraft UI)
-170	job	a set of setups and operations for one part	pl	zlecenie	HEIDENHAIN-TNC640-ISO-PL p. 509	low	contents entry 488; pass 4 2026-12-19; batch job list (lista zleceń), other than a CAM job of setups
 171	rotary	rotary axis or table that turns the work	pl	oś obrotowa	HEIDENHAIN-TNC640-ISO-PL p. 438	high	§ 11.4; pass 4 2026-12-19; rotary axis; HEIDENHAIN also oś obrotu
 171	rotary	rotary axis or table that turns the work	pl	oś obrotowa	SIEMENS-840D-PGF-PL-2018 p. 164	high	§ 9.3.4; pass 4 2026-12-19; in: osi obrotowych
 174	exit	how the tool leaves the material	pl	wyjście	HEIDENHAIN-TNC640-CYC-PL p. 112	medium	Q427; pass 4 2026-12-19; label abbreviated wyj.
-175	scale	ratio of drawing size to real size	pl	skala	SIEMENS-840D-PGF-PL-2018 p. 348	low	§ 13.7; pass 4 2026-12-19; scaling factor sense; in: współczynnik skali
-181	projection	method of placing views (first or third angle)	pl	projekcja	HEIDENHAIN-TNC640-ISO-PL p. 416	low	contents entry 423; pass 4 2026-12-19; projection angle of a plane, not view projection method
-185	lead angle	forward tilt of the tool in multi-axis cutting	pl	kąt wzniosu	HEIDENHAIN-TNC640-CYC-PL p. 483	low	Q545; pass 4 2026-12-19; skiving tool lead angle; not clearly the multi-axis tilt
-190	clamp	device that presses the work down or together	pl	zacisk	HYPERTHERM-PMX-PL p. 64	low	contents entry 65; pass 4 2026-12-19; ground (work) clamp sense; in: Zacisk roboczy
 192	tolerance	allowed deviation of the computed path or of a dimension	pl	tolerancja	HEIDENHAIN-TNC640-CYC-PL p. 406	high	Q21; pass 4 2026-12-19; same as PL-PAJOR-2014 and HAAS-PL-MILL-2025; agrees with PL-PAJOR-2014 p. 290 (medium)
 192	tolerance	allowed deviation of the computed path or of a dimension	pl	tolerancja	SIEMENS-840D-PGF-PL-2018 p. 192	high	§ 10.4.3; pass 4 2026-12-19; in: współczynnika tolerancji; agrees with PL-PAJOR-2014 p. 290 (medium)
 195	probe	touch sensor that measures the work or tool	pl	sonda impulsowa	HEIDENHAIN-TNC640-ISO-PL p. 244	medium	contents entry 229; pass 4 2026-12-19; touch probe; cyc uses układ pomiarowy (p. 44)
 203	retract	moving the tool away (usually up) after a cut	pl	powrót	HEIDENHAIN-TNC640-CYC-PL p. 57	medium	Q256; pass 4 2026-12-19; retract for chip breaking
 207	collision	the tool, holder or machine hitting the part, clamps or itself	pl	kolizja	HEIDENHAIN-TNC640-ISO-PL p. 347	medium	§ 10.3; pass 4 2026-12-19; in: monitorowanie kolizji
 229	tool number	pocket/station number of a tool in the changer or turret	pl	numer narzędzia	HEIDENHAIN-TNC640-ISO-PL p. 128	medium	contents entry 93; pass 4 2026-12-19
-232	overlap	how far a closed cut continues past its start	pl	zachodzenie	HEIDENHAIN-TNC640-CYC-PL p. 59	low	Q2; pass 4 2026-12-19; stepover path overlap, not overlap past the start
-233	adaptive	roughing strategy that keeps the tool engagement constant	pl	adaptacyjny	HEIDENHAIN-TNC640-ISO-PL p. 350	low	§ 10.4; pass 4 2026-12-19; adaptive feed control, other than a roughing strategy
 234	cycle	a built-in control routine such as a drilling cycle	pl	cykl	HEIDENHAIN-TNC640-CYC-PL p. 49	medium	contents entry 32; pass 4 2026-12-19; in: Wywołanie cykli
 235	milling	cutting with a rotating multi-tooth cutter	pl	frezowanie	HEIDENHAIN-TNC640-CYC-PL p. 226	medium	Q350; pass 4 2026-12-19; in: Kierunek frezowania
 237	tool axis	direction of the cutter centreline	pl	oś narzędzia	HEIDENHAIN-TNC640-ISO-PL p. 242	medium	contents entry 228; pass 4 2026-12-19
@@ -103,16 +90,13 @@ rank	term	meaning	language	native_term	source	confidence	note
 346	direction	cutting direction or move direction	pl	kierunek	HEIDENHAIN-TNC640-CYC-PL p. 226	medium	Q350; pass 4 2026-12-19; same as Kierunek (SolidCraft UI)
 347	arc	part of a circle	pl	tor kołowy	HEIDENHAIN-TNC640-ISO-PL p. 163	low	contents entry 133; pass 4 2026-12-19; circular arc move sense; łuk in hyp is the plasma arc
 349	clearance height	height at which the tool moves fast between areas	pl	bezpieczna wysokość	HEIDENHAIN-TNC640-CYC-PL p. 92	medium	Q7; pass 4 2026-12-19; label without diacritics; normal spelling bezpiecznej wysokości p. 92
-365	outside diameter	outer diameter of a turned part	pl	średnica koła wierzchołkowego	HEIDENHAIN-TNC640-CYC-PL p. 478	low	Q542; pass 4 2026-12-19; gear tip diameter, other than a turned part OD
 368	probing	measuring the work or tool with a touch probe	pl	próbkowanie	HEIDENHAIN-TNC640-CYC-PL p. 60	medium	contents entry 43; pass 4 2026-12-19; in: funkcji próbkowania
 369	reference point	fixed machine position used to set up axes	pl	punkt odniesienia	SIEMENS-840D-PGF-PL-2018 p. 387	medium	§ 15.4; pass 4 2026-12-19; machine reference point approach (G74)
 375	thickness	wall or sheet thickness	pl	grubość	HEIDENHAIN-TNC640-CYC-PL p. 93	medium	Q250; pass 4 2026-12-19; label without diacritics; normal spelling grubość materiału p. 93
-377	rpm	revolutions per minute	pl	obroty	HEIDENHAIN-TNC640-CYC-PL p. 140	low	Q403; pass 4 2026-12-19; speed in general; label abbreviated obr.
 378	cutting	removing material with a tool edge	pl	skrawanie	HEIDENHAIN-TNC640-CYC-PL p. 485	medium	Q463; pass 4 2026-12-19; in: głębokość skrawania; Hypertherm cięcie is plasma cutting
 380	linear	straight-line move (G1)	pl	prostoliniowy	SIEMENS-840D-PGF-PL-2018 p. 194	medium	§ 10.5; pass 4 2026-12-19; in: Interpolacja prostoliniowa
 381	mirror	copy reflected about a plane	pl	odbicie lustrzane	HEIDENHAIN-TNC640-KT-PL p. 406	high	contents entry 386; pass 4 2026-12-19; mirroring
 381	mirror	copy reflected about a plane	pl	odbicie lustrzane	SIEMENS-840D-PGF-PL-2018 p. 352	high	§ 13.8; pass 4 2026-12-19; word order lustrzane odbicie in the anchor
-382	ISO	International Organization for Standardization	pl	ISO	HEIDENHAIN-TNC640-ISO-PL p. 362	low	§ 10.6; pass 4 2026-12-19; ISO programming format (DIN/ISO), other than the organisation
 383	plasma	plasma arc cutting of sheet metal	pl	plazma	HYPERTHERM-PMX-PL p. 34	medium	contents entry 24; pass 4 2026-12-19; in: zasilacza plazmy
 384	steel	iron-carbon alloy	pl	stal	HYPERTHERM-PMX-PL p. 33	medium	contents entry 22; pass 4 2026-12-19; same as Stal (SolidCraft UI)
 385	inch	inch units (G20)	pl	cal	SIEMENS-840D-PGF-PL-2018 p. 166	medium	§ 9.3.5; pass 4 2026-12-19; unit noun; in: w calach; differs from Calowy (SolidCraft UI, adjective)

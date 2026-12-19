@@ -6,7 +6,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 16	feed	the speed at which the tool moves through the material while cutting	sv	matning	HEIDENHAIN-TNC640-ISO-SV p. 128	high	contents entry 89; pass 4 2026-12-19; feed rate F; same as HAAS-SV-MILL-2011 (matning); agrees with HAAS-SV-MILL-2011 p. 8 (medium), IATE 1135956; variant: matningshastighet
 16	feed	the speed at which the tool moves through the material while cutting	sv	matning	SIEMENS-840D-PGF-SV-2018 p. 109	high	§ 8; pass 4 2026-12-19; in: Matningsreglering; same as HAAS-SV-MILL-2011; agrees with HAAS-SV-MILL-2011 p. 8 (medium), IATE 1135956; variant: matningshastighet
 21	control	the CNC control unit of the machine (also UI: a control widget)	sv	styrsystem	HEIDENHAIN-TNC640-ISO-SV p. 34	high	§ 1.2; pass 4 2026-12-19; CNC control; in: Styrsystemstyp (anchor from block 115); same as EURLEX-2023-1230-SV; agrees with EURLEX-2023-1230-SV p. 48 (medium); conflict: kontrollsystem (HAAS-SV-MILL-2011 p. 9)
-24	floor	flat bottom of a pocket or step	sv	djup	HEIDENHAIN-TNC640-CYC-SV p. 291	low	§ 9.7; pass 4 2026-12-19; HEIDENHAIN calls floor finishing depth finishing; heading in capitals (FINSKAER DJUP)
 26	clearance	safe height or gap for rapid moves above the work and clamps	sv	säkerhetsavstånd	HEIDENHAIN-TNC640-CYC-SV p. 84	medium	Q357; pass 4 2026-12-19; set-up/safety clearance; differs from frigångsplan (HAAS-SV-MILL-2011); conflict: frigångsplan (HAAS-SV-MILL-2011 p. 145)
 29	block	one line of an NC program; also a jaw block, title block or solid block	sv	block	HEIDENHAIN-TNC640-ISO-SV p. 201	high	§ 6.5; pass 4 2026-12-19; NC block; in: NC-block; same as HAAS-SV-MILL-2011; agrees with HAAS-SV-MILL-2011 p. 27 (medium)
 29	block	one line of an NC program; also a jaw block, title block or solid block	sv	block	SIEMENS-840D-PGF-SV-2018 p. 40	high	§ 3.2.1; pass 4 2026-12-19; NC block; same as HAAS-SV-MILL-2011; agrees with HAAS-SV-MILL-2011 p. 27 (medium)
@@ -48,18 +47,13 @@ rank	term	meaning	language	native_term	source	confidence	note
 152	contour	operation that follows a profile wall with the tool side	sv	kontur	SIEMENS-840D-PGF-SV-2018 p. 219	high	§ 10.9; pass 4 2026-12-19; in: Konturtåg; same as HAAS-SV-MILL-2011; agrees with HAAS-SV-MILL-2011 p. 84 (medium)
 153	mesh	surface made of triangles (STL)	sv	gallernät	HEIDENHAIN-TNC640-ISO-SV p. 497	medium	§ 12.3; pass 4 2026-12-19; in: 3D-gallernät (STL)
 154	entry	how the tool enters the material	sv	inkörning	HEIDENHAIN-TNC640-CYC-SV p. 109	medium	Q427; pass 4 2026-12-19; in: in-/utkörning (entry move); differs from ingångspunkt (HAAS); conflict: ingångspunkt (HAAS-SV-MILL-2011 p. 85)
-155	mill	milling machine, or to cut with a rotating cutter	sv	fräs	HEIDENHAIN-TNC640-ISO-SV p. 346	low	contents entry 335; pass 4 2026-12-19; here the cutter (in: cylindrisk fräs), other than the machine; HAAS fräs = machine; agrees with HAAS-SV-MILL-2011 p. 5 (medium)
 156	pattern	copies of a feature placed in a row or circle	sv	mönster	HEIDENHAIN-TNC640-CYC-SV p. 255	high	§ 8; pass 4 2026-12-19; in: mönsterdefinitioner; same as HAAS-SV-MILL-2011; agrees with HAAS-SV-MILL-2011 p. 33 (medium)
 160	drill	tool, or operation, that makes a round hole by plunging along its axis	sv	borr	SIEMENS-840D-PGF-SV-2018 p. 76	medium	§ 6.5.3; pass 4 2026-12-19; the tool; differs from borra (HAAS, verb); variant: borra
 163	WCS	work coordinate system: the part zero used by the program	sv	arbetsstyckskoordinatsystem	SIEMENS-840D-PGF-SV-2018 p. 34	medium	§ 2.4.5; pass 4 2026-12-19; abbrev. WKS; differs from koordinatsystem (HAAS); variant: koordinatsystem
 164	zero	reference point the program measures from	sv	nollpunkt	SIEMENS-840D-PGF-SV-2018 p. 26	high	§ 2.3; pass 4 2026-12-19; same as HAAS-SV-MILL-2011; agrees with HAAS-SV-MILL-2011 p. 66 (medium)
 166	radial	across the cutter axis (radial depth, stepover)	sv	radiell	HEIDENHAIN-TNC640-CYC-SV p. 626	medium	§ 14.22; pass 4 2026-12-19; heading abbreviated RAD; radiell in body text (radiell riktning)
-167	limits	maximum travel of the machine axes	sv	gräns	HEIDENHAIN-TNC640-CYC-SV p. 578	low	Q479; pass 4 2026-12-19; machining limits of a cycle, not axis travel; in: Bearbetningsgränser
 171	rotary	rotary axis or table that turns the work	sv	rotationsaxel	HEIDENHAIN-TNC640-ISO-SV p. 445	medium	§ 11.4; pass 4 2026-12-19; rotary axis; Siemens says roterande axel (9.3.4); differs from rundmatningsbord (HAAS); conflict: rundmatningsbord (HAAS-SV-MILL-2011 p. 77)
 174	exit	how the tool leaves the material	sv	utkörning	HEIDENHAIN-TNC640-CYC-SV p. 111	medium	Q427; pass 4 2026-12-19; in: in-/utkörning (exit move); differs from utgång (HAAS)
-175	scale	ratio of drawing size to real size	sv	skalning	HEIDENHAIN-TNC640-KT-SV p. 417	low	contents entry 388; pass 4 2026-12-19; program scaling, not drawing scale; same word as HAAS; agrees with HAAS-SV-MILL-2011 p. 33 (low)
-181	projection	method of placing views (first or third angle)	sv	projektion	HEIDENHAIN-TNC640-ISO-SV p. 423	low	contents entry 423; pass 4 2026-12-19; projection angle of working plane, not drawing projection; in: projektionsvinkel; agrees with IATE 1356071 (medium)
-185	lead angle	forward tilt of the tool in multi-axis cutting	sv	stigningsvinkel	HEIDENHAIN-TNC640-CYC-SV p. 485	low	Q545; pass 4 2026-12-19; gear skiving tool tilt; literally helix angle
 192	tolerance	allowed deviation of the computed path or of a dimension	sv	tolerans	HEIDENHAIN-TNC640-CYC-SV p. 408	high	Q21; pass 4 2026-12-19; same as HAAS-SV-MILL-2011; agrees with HAAS-SV-MILL-2011 p. 33 (medium)
 192	tolerance	allowed deviation of the computed path or of a dimension	sv	tolerans	SIEMENS-840D-PGF-SV-2018 p. 190	high	§ 10.4.3; pass 4 2026-12-19; in: toleransfaktor; same as HAAS-SV-MILL-2011; agrees with HAAS-SV-MILL-2011 p. 33 (medium)
 195	probe	touch sensor that measures the work or tool	sv	avkännarsystem	HEIDENHAIN-TNC640-ISO-SV p. 246	medium	contents entry 229; pass 4 2026-12-19; touch probe; also avkännarcykler (cyc #26); differs from sond (HAAS); conflict: sond (HAAS-SV-MILL-2011 p. 186)
@@ -69,7 +63,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 209	helix	spiral entry path that ramps the tool down into the material	sv	skruvlinje	SIEMENS-840D-PGF-SV-2018 p. 211	high	§ 10.7; pass 4 2026-12-19; in: Skruvlinjeinterpolering (anchor from block 311); agrees with SCHLOMANN-I-SV-1916 p. 1 (low), IATE 1406049 (low), IATE 1406049; conflict: see the other row of this word
 229	tool number	pocket/station number of a tool in the changer or turret	sv	verktygsnummer	HEIDENHAIN-TNC640-ISO-SV p. 130	high	contents entry 93; pass 4 2026-12-19; same as HAAS-SV-MILL-2011; agrees with HAAS-SV-MILL-2011 p. 49 (medium)
 231	coolant	cutting fluid or air that cools and clears chips	sv	kylmedel	HEIDENHAIN-TNC640-ISO-SV p. 231	high	§ 7.2; pass 4 2026-12-19; same as HAAS-SV-MILL-2011; cyc Q429 uses kylvätska; agrees with HAAS-SV-MILL-2011 p. 7 (medium); conflict: skärvätska (IATE 1629392)
-233	adaptive	roughing strategy that keeps the tool engagement constant	sv	adaptiv	HEIDENHAIN-TNC640-ISO-SV p. 358	low	§ 10.4; pass 4 2026-12-19; adaptive feed control, not adaptive clearing
 234	cycle	a built-in control routine such as a drilling cycle	sv	cykel	HEIDENHAIN-TNC640-CYC-SV p. 47	medium	contents entry 32; pass 4 2026-12-19; differs from fast cykel (HAAS, canned cycle); variant: fast cykel
 237	tool axis	direction of the cutter centreline	sv	verktygsaxel	HEIDENHAIN-TNC640-ISO-SV p. 334	medium	contents entry 320; pass 4 2026-12-19
 243	cutting data	recommended speeds and feeds for a tool and material	sv	skärdata	HEIDENHAIN-TNC640-ISO-SV p. 207	medium	§ 6.8; pass 4 2026-12-19; in: Skärdataberäkning
@@ -107,17 +100,14 @@ rank	term	meaning	language	native_term	source	confidence	note
 346	direction	cutting direction or move direction	sv	riktning	HEIDENHAIN-TNC640-CYC-SV p. 610	medium	Q507; pass 4 2026-12-19; same as SolidCraft Riktning
 347	arc	part of a circle	sv	båge	HEIDENHAIN-TNC640-ISO-SV p. 165	medium	contents entry 133; pass 4 2026-12-19; in: Cirkelbåge; same as SolidCraft Båge
 349	clearance height	height at which the tool moves fast between areas	sv	säkerhetshöjd	HEIDENHAIN-TNC640-CYC-SV p. 59	medium	Q301; pass 4 2026-12-19
-365	outside diameter	outer diameter of a turned part	sv	toppdiameter	HEIDENHAIN-TNC640-CYC-SV p. 480	low	Q542; pass 4 2026-12-19; tip diameter of thread/gear, other than a turned outer diameter
 368	probing	measuring the work or tool with a touch probe	sv	avkännarfunktion	HEIDENHAIN-TNC640-CYC-SV p. 59	low	contents entry 43; pass 4 2026-12-19; probing functions; no noun for the act in the anchor
 369	reference point	fixed machine position used to set up axes	sv	referenspunkt	SIEMENS-840D-PGF-SV-2018 p. 375	medium	§ 15.4; pass 4 2026-12-19; machine reference point approach G74
 375	thickness	wall or sheet thickness	sv	materialstyrka	HEIDENHAIN-TNC640-CYC-SV p. 93	medium	Q250; pass 4 2026-12-19; material thickness; differs from Tjocklek (SolidCraft)
 377	rpm	revolutions per minute	sv	varvtal	HEIDENHAIN-TNC640-CYC-SV p. 138	medium	Q403; pass 4 2026-12-19; in: varvtalsändring; speed in rev/min
-378	cutting	removing material with a tool edge	sv	skärning	HYPERTHERM-PMX-SV p. 57	low	contents entry 55; pass 4 2026-12-19; pass-4 review: near sense
 378	cutting	removing material with a tool edge	sv	skärning	SIEMENS-840D-PGF-SV-2018 p. 229	medium	§ 10.10; pass 4 2026-12-19; in: Gängskärning
 380	linear	straight-line move (G1)	sv	linjär	SIEMENS-840D-PGF-SV-2018 p. 192	medium	§ 10.5; pass 4 2026-12-19; G1
 381	mirror	copy reflected about a plane	sv	spegling	HEIDENHAIN-TNC640-KT-SV p. 414	high	contents entry 386; pass 4 2026-12-19; noun; differs from Spegla (SolidCraft, verb)
 381	mirror	copy reflected about a plane	sv	spegling	SIEMENS-840D-PGF-SV-2018 p. 344	high	§ 13.8; pass 4 2026-12-19; noun; differs from Spegla (SolidCraft, verb)
-382	ISO	International Organization for Standardization	sv	ISO	HEIDENHAIN-TNC640-ISO-SV p. 68	high	contents entry 37; pass 4 2026-12-19; used as program format name DIN/ISO; agrees with IATE 787397
 383	plasma	plasma arc cutting of sheet metal	sv	plasma	HYPERTHERM-PMX-SV p. 34	medium	contents entry 24; pass 4 2026-12-19; in: plasmaströmkälla
 384	steel	iron-carbon alloy	sv	stål	HYPERTHERM-PMX-SV p. 33	high	contents entry 22; pass 4 2026-12-19; mild steel = olegerat stål; agrees with IATE 1146050
 385	inch	inch units (G20)	sv	inch	SIEMENS-840D-PGF-SV-2018 p. 164	low	§ 9.3.5; pass 4 2026-12-19; Siemens keeps English inch; differs from Tum (SolidCraft); pass-4 review: near sense

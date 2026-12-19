@@ -38,21 +38,14 @@ rank	term	meaning	language	native_term	source	confidence	note
 155	mill	milling machine, or to cut with a rotating cutter	no	fresemaskin	HEIDENHAIN-TNC640-ISO-NO p. 86	medium	contents entry 54; pass 4 2026-12-19; milling machine (anchor from block 324); cutter is fres (endefres)
 156	pattern	copies of a feature placed in a row or circle	no	mønster	HEIDENHAIN-TNC640-CYC-NO p. 259	medium	Q458; pass 4 2026-12-19; in: mønsterstørrelse; same as SolidCraft Mønster; cyc 8 uses mal
 166	radial	across the cutter axis (radial depth, stepover)	no	radial	HEIDENHAIN-TNC640-CYC-NO p. 612	medium	§ 14.22; pass 4 2026-12-19; heading abbreviated RAD; body radialinnstikk, radialkrefter
-167	limits	maximum travel of the machine axes	no	grense	HEIDENHAIN-TNC640-CYC-NO p. 566	low	Q479; pass 4 2026-12-19; machining limits of a cycle, not axis travel; in: Bearbeidingsgrenser
 171	rotary	rotary axis or table that turns the work	no	roteringsakse	HEIDENHAIN-TNC640-ISO-NO p. 438	medium	§ 11.4; pass 4 2026-12-19; rotary axis; also rotasjonsakse (#439)
 174	exit	how the tool leaves the material	no	utkjøring	HEIDENHAIN-TNC640-CYC-NO p. 108	medium	Q427; pass 4 2026-12-19; in: inn-/utkjøring (exit move)
-175	scale	ratio of drawing size to real size	no	skalering	HEIDENHAIN-TNC640-KT-NO p. 408	low	contents entry 388; pass 4 2026-12-19; program scaling, not drawing scale
-177	plunge	straight axial move of the tool into the material	no	senkning	HEIDENHAIN-TNC640-CYC-NO p. 581	low	§ 14.15; pass 4 2026-12-19; plunge turning cycle (descending contour), heading in capitals; other than an axial plunge
-181	projection	method of placing views (first or third angle)	no	projeksjon	HEIDENHAIN-TNC640-ISO-NO p. 417	low	contents entry 423; pass 4 2026-12-19; projection angle of working plane, not drawing projection; in: projeksjonsvinkler
-185	lead angle	forward tilt of the tool in multi-axis cutting	no	stigningsvinkel	HEIDENHAIN-TNC640-CYC-NO p. 474	low	Q545; pass 4 2026-12-19; gear skiving tool tilt; literally helix angle; in: Verktøy-stigningsvinkel
 195	probe	touch sensor that measures the work or tool	no	touch-probe	HEIDENHAIN-TNC640-ISO-NO p. 240	medium	contents entry 229; pass 4 2026-12-19; English loan kept by HEIDENHAIN
 203	retract	moving the tool away (usually up) after a cut	no	retur	HEIDENHAIN-TNC640-ISO-NO p. 238	medium	contents entry 228; pass 4 2026-12-19; retraction move; Q256 has trekke tilbake
 207	collision	the tool, holder or machine hitting the part, clamps or itself	no	kollisjon	HEIDENHAIN-TNC640-ISO-NO p. 347	medium	§ 10.3; pass 4 2026-12-19; in: kollisjonsovervåking
 208	tooth	cutting edge of a multi-edge tool; also gear tooth	no	tann	HEIDENHAIN-TNC640-CYC-NO p. 470	medium	Q563; pass 4 2026-12-19; gear tooth; in: Tannhøyde
 209	helix	spiral entry path that ramps the tool down into the material	no	skruelinje	HEIDENHAIN-TNC640-ISO-NO p. 173	high	contents entry 146; pass 4 2026-12-19; same as NO-BOELENS-1997; also heliks; agrees with NO-BOELENS-1997 p. 16 (low)
 229	tool number	pocket/station number of a tool in the changer or turret	no	verktøynummer	HEIDENHAIN-TNC640-ISO-NO p. 124	medium	contents entry 93; pass 4 2026-12-19
-232	overlap	how far a closed cut continues past its start	no	overlapping	HEIDENHAIN-TNC640-ISO-NO p. 325	low	contents entry 323; pass 4 2026-12-19; stepover overlap factor, not overrun past start; also Q2 Baneoverlapping
-233	adaptive	roughing strategy that keeps the tool engagement constant	no	adaptiv	HEIDENHAIN-TNC640-ISO-NO p. 351	low	§ 10.4; pass 4 2026-12-19; adaptive feed control, not adaptive clearing
 234	cycle	a built-in control routine such as a drilling cycle	no	syklus	HEIDENHAIN-TNC640-CYC-NO p. 47	medium	contents entry 32; pass 4 2026-12-19
 235	milling	cutting with a rotating multi-tooth cutter	no	fresing	HEIDENHAIN-TNC640-CYC-NO p. 141	medium	Q207; pass 4 2026-12-19; in: Mating fresing
 237	tool axis	direction of the cutter centreline	no	verktøyakse	HEIDENHAIN-TNC640-ISO-NO p. 325	medium	contents entry 320; pass 4 2026-12-19
@@ -65,11 +58,9 @@ rank	term	meaning	language	native_term	source	confidence	note
 248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	no	forsenkning	HEIDENHAIN-TNC640-CYC-NO p. 91	medium	Q249; pass 4 2026-12-19; differs from planforsenking (NO-HERO-1999) and Sylindrisk forsenkning (SolidCraft); conflict: planforsenking (NO-HERO-1999 p. 148)
 251	torch	the plasma or flame cutting head	no	brenner	HYPERTHERM-PMX-NO p. 110	medium	contents entry 118; pass 4 2026-12-19; plasma torch
 272	multi-axis	machining with more than three axes moving or indexed	no	flerakse	HEIDENHAIN-TNC640-ISO-NO p. 408	medium	§ 11.1; pass 4 2026-12-19; in: fleraksebearbeiding
-273	pitch circle	reference circle of a gear where teeth mesh	no	delesirkel	HEIDENHAIN-TNC640-CYC-NO p. 251	low	Q244; pass 4 2026-12-19; used for a bolt/hole circle here, other than a gear pitch circle; in: Delesirkeldiameter
 286	trochoidal	looping toolpath that keeps engagement low in slots	no	virvelfresing	HEIDENHAIN-TNC640-CYC-NO p. 297	medium	§ 9.11; pass 4 2026-12-19; heading KONTURNOT VIRVELFR.; body virvelfresing
 290	end mill	rotating cutter that cuts with its side and end	no	endefres	HEIDENHAIN-TNC640-ISO-NO p. 338	medium	contents entry 335; pass 4 2026-12-19
 295	absolute	positions measured from the zero (G90)	no	absolutt	HEIDENHAIN-TNC640-ISO-NO p. 87	medium	contents entry 56; pass 4 2026-12-19
-298	corner radius	small radius ground on the corner of an end mill or insert	no	hjørneradius	HEIDENHAIN-TNC640-CYC-NO p. 172	low	Q220; pass 4 2026-12-19; corner radius of the pocket, not of the tool
 315	smoothing	rounding a toolpath to reduce sharp direction changes	no	utjevning	HEIDENHAIN-TNC640-CYC-NO p. 548	medium	Q506; pass 4 2026-12-19; in: Konturutjevning
 317	tool change	swapping the tool in the spindle (M6)	no	verktøyskift	HEIDENHAIN-TNC640-ISO-NO p. 130	medium	contents entry 99; pass 4 2026-12-19
 323	edge	curve where two faces meet	no	kant	HEIDENHAIN-TNC640-CYC-NO p. 755	high	Q1006; pass 4 2026-12-19; physical edge (grinding wheel); same as SolidCraft Kant
@@ -88,15 +79,12 @@ rank	term	meaning	language	native_term	source	confidence	note
 346	direction	cutting direction or move direction	no	retning	HEIDENHAIN-TNC640-CYC-NO p. 598	medium	Q507; pass 4 2026-12-19; same as SolidCraft Retning
 347	arc	part of a circle	no	sirkelbane	HEIDENHAIN-TNC640-KT-NO p. 165	low	contents entry 132; pass 4 2026-12-19; circular arc rendered as circular path; Hypertherm bue = plasma arc
 349	clearance height	height at which the tool moves fast between areas	no	sikker høyde	HEIDENHAIN-TNC640-CYC-NO p. 57	medium	Q7; pass 4 2026-12-19
-365	outside diameter	outer diameter of a turned part	no	toppsirkeldiameter	HEIDENHAIN-TNC640-CYC-NO p. 470	low	Q542; pass 4 2026-12-19; tip circle of gear/thread, not turned outer diameter
 368	probing	measuring the work or tool with a touch probe	no	probe	HEIDENHAIN-TNC640-CYC-NO p. 58	low	contents entry 43; pass 4 2026-12-19; in: probefunksjoner; probe functions, no noun for the act
 375	thickness	wall or sheet thickness	no	tykkelse	HEIDENHAIN-TNC640-CYC-NO p. 91	medium	Q250; pass 4 2026-12-19; in: Materialtykkelse; same as SolidCraft Tykkelse
 377	rpm	revolutions per minute	no	turtall	HEIDENHAIN-TNC640-CYC-NO p. 134	medium	Q403; pass 4 2026-12-19; in: turtallsendr.; speed in rev/min
 378	cutting	removing material with a tool edge	no	skjæring	HEIDENHAIN-TNC640-CYC-NO p. 494	medium	§ 13.16; pass 4 2026-12-19; in: gjengeskjæring (heading GJENGESKJAERING; body spelling gjengeskjæring)
-378	cutting	removing material with a tool edge	no	skjæring	HYPERTHERM-PMX-NO p. 57	low	contents entry 55; pass 4 2026-12-19; pass-4 review: near sense
 380	linear	straight-line move (G1)	no	lineær	HEIDENHAIN-TNC640-ISO-NO p. 175	medium	contents entry 147; pass 4 2026-12-19
 381	mirror	copy reflected about a plane	no	speiling	HEIDENHAIN-TNC640-KT-NO p. 405	medium	contents entry 386; pass 4 2026-12-19; noun; differs from Speil (SolidCraft)
-382	ISO	International Organization for Standardization	no	ISO	HEIDENHAIN-TNC640-ISO-NO p. 64	medium	contents entry 37; pass 4 2026-12-19; used as program format name DIN/ISO
 383	plasma	plasma arc cutting of sheet metal	no	plasma	HYPERTHERM-PMX-NO p. 61	medium	§ 3; pass 4 2026-12-19; in: plasmasystemet
 384	steel	iron-carbon alloy	no	stål	HYPERTHERM-PMX-NO p. 33	medium	contents entry 22; pass 4 2026-12-19; mild steel = bløtt stål
 387	machining	shaping by removing material with cutting tools	no	bearbeiding	HEIDENHAIN-TNC640-CYC-NO p. 219	medium	Q389; pass 4 2026-12-19; in: Bearbeidingsstrategi
