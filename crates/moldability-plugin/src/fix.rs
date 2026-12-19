@@ -7,6 +7,7 @@
 //! Provenance: our own code on the mold crate's checks (docs/decisions/565-moldability-fix.md).
 
 use crate::fix_out::{Behind, Outsides, up};
+use crate::text::{t, tf, tn};
 use machinability::brep::{Brep, Edge};
 use machinability::geom::V;
 use mold::Check;
@@ -35,11 +36,12 @@ impl Kind {
         }
     }
 
-    fn missing(self) -> &'static str {
-        match self {
-            Kind::Draft => "draft",
-            Kind::Corners => "inside corner",
-        }
+    /// The text of a part without a finding of this kind.
+    fn none_found(self) -> &'static str {
+        t(match self {
+            Kind::Draft => "fix.no_draft",
+            Kind::Corners => "fix.no_corner",
+        })
     }
 }
 
@@ -70,8 +72,8 @@ pub fn finding_param(params: &Value) -> Result<Option<usize>, String> {
             Some(0) => Ok(None),
             Some(n) => usize::try_from(n)
                 .map(Some)
-                .map_err(|_| "finding: too large".into()),
-            None => Err("finding: give a finding number (1, 2, ...)".into()),
+                .map_err(|_| t("error.finding.too_large").into()),
+            None => Err(t("error.finding.number").into()),
         },
     }
 }
@@ -81,19 +83,19 @@ fn chosen(check: &Check, kind: Kind, finding: Option<usize>) -> Result<Vec<usize
     let list = &check.report.findings;
     let of_kind = |n: usize| kind.rules().contains(&list[n - 1].rule_id.as_str());
     match finding {
-        Some(n) if n == 0 || n > list.len() => Err(format!(
-            "finding {n}: the part has findings 1 to {}",
-            list.len()
+        Some(n) if n == 0 || n > list.len() => Err(tf(
+            "error.finding.range",
+            &[("n", &n), ("count", &list.len())],
         )),
-        Some(n) if !of_kind(n) => Err(format!(
-            "finding {n} is {}, which this button does not fix",
-            list[n - 1].rule_id
+        Some(n) if !of_kind(n) => Err(tf(
+            "error.finding.other_rule",
+            &[("n", &n), ("rule", &list[n - 1].rule_id)],
         )),
         Some(n) => Ok(vec![n]),
         None => {
             let all: Vec<usize> = (1..=list.len()).filter(|n| of_kind(*n)).collect();
             if all.is_empty() {
-                return Err(format!("The part has no {} finding.", kind.missing()));
+                return Err(kind.none_found().into());
             }
             Ok(all)
         }
@@ -203,10 +205,10 @@ pub fn plan(
                 });
                 if let Some((have, need)) = small {
                     plan.skipped.push(n);
-                    plan.notes.push(format!(
-                        "Finding {n}: the outside corner behind it is R{}: change it to R{} in its feature.",
-                        plugin_panel::mm(have),
-                        plugin_panel::mm(need)
+                    let (have, need) = (plugin_panel::mm(have), plugin_panel::mm(need));
+                    plan.notes.push(tf(
+                        "fix.outside_small",
+                        &[("n", &n), ("have", &have), ("need", &need)],
                     ));
                     continue;
                 }
@@ -240,12 +242,11 @@ pub fn plan(
         if !plan.notes.is_empty() {
             return Err(plan.notes.join(" "));
         }
-        return Err(match kind {
-            Kind::Draft => "No draft step is offered for this finding.".into(),
-            Kind::Corners => {
-                "No sharp edge to round: change the small radius in its feature.".into()
-            }
-        });
+        let why = match kind {
+            Kind::Draft => "fix.no_draft_step",
+            Kind::Corners => "fix.no_corner_step",
+        };
+        return Err(t(why).into());
     }
     Ok(plan)
 }
@@ -265,7 +266,7 @@ pub fn judge(before: &Check, after: &Check, plan: &Plan) -> Result<(), String> {
     for f in &after.report.findings {
         let rule = f.rule_id.as_str();
         if count(after, rule) > count(before, rule) {
-            return Err(format!("the change would add a {rule} finding"));
+            return Err(tf("fix.adds", &[("rule", &rule)]));
         }
     }
     for rule in plan.kind.rules() {
@@ -277,7 +278,7 @@ pub fn judge(before: &Check, after: &Check, plan: &Plan) -> Result<(), String> {
         if count(after, rule) > count(before, rule) - targeted {
             let what = after.report.findings.iter().find(|f| f.rule_id == *rule);
             let what = what.map_or("", |f| f.what.as_str());
-            return Err(format!("the {rule} finding would still be there ({what})"));
+            return Err(tf("fix.stays", &[("rule", rule), ("what", &what)]));
         }
     }
     Ok(())
@@ -291,33 +292,23 @@ pub fn left(check: &Check, kind: Kind) -> usize {
 /// The panel's status after a fix.
 pub fn status(plan: &Plan) -> String {
     let n = plan.targets.len();
-    let findings = if n == 1 { "finding" } else { "findings" };
-    let radii = |rs: &[f64]| {
-        rs.iter()
-            .map(|r| format!("R{}", plugin_panel::mm(*r)))
-            .collect::<Vec<_>>()
-            .join(", ")
+    let radii = plan
+        .outside
+        .iter()
+        .map(|r| format!("R{}", plugin_panel::mm(*r)));
+    let radii = radii.collect::<Vec<_>>().join(", ");
+    let radius = plugin_panel::mm(plan.radius.unwrap_or_default());
+    let forms = match (plan.kind, plan.radius, plan.outside.as_slice()) {
+        (Kind::Draft, _, _) => ("fix.draft.one", "fix.draft.other"),
+        (Kind::Corners, Some(_), []) => ("fix.inside.one", "fix.inside.other"),
+        (Kind::Corners, Some(_), _) => ("fix.both.one", "fix.both.other"),
+        (Kind::Corners, None, _) => ("fix.outside.one", "fix.outside.other"),
     };
-    let what = match (plan.kind, plan.radius, plan.outside.as_slice()) {
-        (Kind::Draft, _, _) => format!("Added draft for {n} {findings}."),
-        (Kind::Corners, Some(r), []) => format!(
-            "Rounded the inside corners of {n} {findings} with R{}.",
-            plugin_panel::mm(r)
-        ),
-        (Kind::Corners, Some(r), out) => format!(
-            "Rounded the inside corners of {n} {findings} with R{} and the outside corners behind them with {}.",
-            plugin_panel::mm(r),
-            radii(out)
-        ),
-        (Kind::Corners, None, out) => format!(
-            "Rounded the outside corners of {n} {findings} with {}.",
-            radii(out)
-        ),
-    };
-    let skipped = match plan.skipped.len() {
-        0 => String::new(),
-        k => format!(" {k} left: no automatic fix."),
-    };
-    let notes: String = plan.notes.iter().map(|n| format!(" {n}")).collect();
-    format!("{what}{skipped}{notes} Undo to go back.")
+    let mut out = vec![tn(forms, n, &[("radius", &radius), ("radii", &radii)])];
+    if !plan.skipped.is_empty() {
+        out.push(tf("fix.left", &[("n", &plan.skipped.len())]));
+    }
+    out.extend(plan.notes.iter().cloned());
+    out.push(t("fix.undo").into());
+    out.join(" ")
 }

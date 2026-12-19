@@ -5,6 +5,7 @@
 //! Provenance: our own layout against SolidCraft's panel widgets (Apache-2.0), v0.60.2.
 
 use crate::report::{Row, rows_of, sentence};
+use crate::text::{severity, t, tf};
 use machinability_plugin::faces::ScFace;
 use plugin_panel::{self as panel, Cell, WIDTH, cell_row};
 use serde_json::{Value, json};
@@ -58,8 +59,7 @@ pub fn reply(c: &mold::Check, rows: &[Row]) -> Value {
 /// advice, and the rule with its source, each a sentence that starts its own row.
 pub fn hint_rows(c: &mold::Check, rows: &[Row]) -> Vec<(String, String)> {
     if c.hints.is_empty() {
-        let text = "No hints: the hints are for injection molding.";
-        return panel::wrap(text, WIDTH)
+        return panel::wrap(t("hint.none"), WIDTH)
             .into_iter()
             .map(|t| (NONE_ROW.to_string(), t))
             .collect();
@@ -70,23 +70,26 @@ pub fn hint_rows(c: &mold::Check, rows: &[Row]) -> Vec<(String, String)> {
         let id = rows
             .get(n)
             .map_or_else(|| format!("{}|", first + n + 1), |r| r.id.clone());
-        let word = panel::severity_word(&panel::severity_id(&f.severity));
-        let mut lines = sentence(&format!("{}. {word}: {}", first + n + 1, f.what));
+        let word = severity(&panel::severity_id(&f.severity));
+        let number = first + n + 1;
+        let mut lines = sentence(&tf(
+            "finding.head",
+            &[("n", &number), ("severity", &word), ("what", &f.what)],
+        ));
         let place = rows
             .get(n)
             .filter(|r| !r.faces.is_empty())
             .map(|r| r.faces.join(", "))
             .or_else(|| f.location.detail.clone());
         if let Some(p) = place {
-            lines.extend(sentence(&format!("Where: {p}")));
+            lines.extend(sentence(&tf("finding.where", &[("place", &p)])));
         }
         if let Some(s) = f.suggestions.first() {
-            lines.extend(sentence(&format!("Advice: {}", s.fix)));
+            lines.extend(sentence(&tf("hint.advice", &[("fix", &s.fix)])));
         }
-        lines.extend(sentence(&format!(
-            "Rule {}, source: {}",
-            f.rule_id,
-            f.why.source.show()
+        lines.extend(sentence(&tf(
+            "hint.rule",
+            &[("rule", &f.rule_id), ("source", &f.why.source.show())],
         )));
         for (k, t) in lines.into_iter().enumerate() {
             let row = if k == 0 {
