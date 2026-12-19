@@ -4,6 +4,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -79,7 +80,8 @@ class Split(unittest.TestCase):
 
     def test_what_it_cannot_split_is_refused(self):
         for page in ('```\nno end\n', '---\ntitle: x\n---\n', '+++\ntitle = """\nx"""\n+++\n', '+++\ntitle = "x"\n',
-                     'Depth\n|---|\n| 5 mm |\n', 'a | b\n- | -\nc | d\n', '> <div>\n> text\n', '- > a quote\n', 'Two\nlines\n---\n'):
+                     'Depth\n|---|\n| 5 mm |\n', 'a | b\n- | -\nc | d\n', '> <div>\n> text\n', '- > a quote\n', 'Two\nlines\n---\n',
+                     '<pre>\na\n\nb\n</pre>\n', 'Text\n<PRE>a\n'):
             with self.assertRaises(ValueError, msg=page):
                 mdpage.parse(page)
 
@@ -124,7 +126,7 @@ class NoBlankLine(unittest.TestCase):
     def test_a_line_that_starts_with_a_tag(self):
         for line in ('<kbd>Esc</kbd> closes the panel.', '<b class="x">Stop</b>', '<https://a.b> is the site.'):
             self.pieces(line + '\n', ('paragraph', '', line))
-        for block in ('<kbd>\nEsc\n', '<img src="a.png" alt="A part">\n', '</span>\n', '<pre>a b\nc\n', '<details><summary>More</summary>\n'):
+        for block in ('<kbd>\nEsc\n', '<img src="a.png" alt="A part">\n', '</span>\n', '<pre>a b\nc</pre>\n', '<details><summary>More</summary>\n'):
             self.pieces(block + '\nText\n', block, '\n', ('paragraph', '', 'Text'))
 
     def test_an_underlined_heading(self):
@@ -313,6 +315,13 @@ class Pipeline(unittest.TestCase):
             code, out = self.give(self.todo(), lambda row: row.update(text=row['text'].replace('X-5', wrong)))
             self.assertEqual(code, 1)
             self.assertIn('number X-5mm is missing', out)
+        for source, wrong in (('Rotate A - 5 degrees.', 'Drehe A + 5 degrees.'), ('Move to - 5 mm.', 'Gehe zu + 5 mm.'),
+                              ('| Retract | stock top + 10 |\n|---|---|', 'Rohteiloberkante - 10'),
+                              ('| R plane | model top + 2 mm |\n|---|---|', 'Modelloberkante - 2 mm')):
+            self.page('cut.md', source + '\n')
+            code, out = self.give(self.todo(), lambda row: row.update(text=wrong) if re.search(r'\d', row['source']) else None)
+            self.assertEqual(code, 1, source)
+            self.assertIn('is missing', out)
         self.assertFalse(os.path.exists(os.path.join(self.root, 'memory')))
 
     def test_no_english_stays_without_a_word_about_it(self):

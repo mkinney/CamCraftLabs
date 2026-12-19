@@ -10,12 +10,16 @@ EXTENSIONS = ('md|rs|toml|json|jsonl|nc|cps|mch|mmg|mpf|camproj|cc|step|stp|stl|
               'txt|tsv|csv|html|js|py|sh|ps1|yml|yaml')
 # Units that no other word looks like. "in" is left out: "step 2 in the list" is not two inches.
 UNITS = 'mm/min|mm/rev|m/min|in/min|in/rev|mm²|mm³|cm³|mm|cm|µm|μm|ipm|RPM|rpm|SFM|sfm|kW|HP|kB|KB|MB|GB|px|Hz|ms|°C|°F|°|%'
-GAP = r'[ \u00a0\u202f]'
-# An axis letter stays with its signed value: "X-5", "X -5", "X = -5", "X - 5". With a space only letters that are no
-# word: "A -5 mm offset" starts with an article. "formát-10" has no axis T, but "ΔX-5" has an axis X.
-AXIS = (r'(?<![\u00c0-\u024f\u0400-\u052f])(?P<axis>[A-Za-z](?=[-−+±])|[XYZBCUVW](?=(?:%s|[=:]){1,3}[-−+±]))'
-        r'(?:%s|[=:]){0,3}(?P<axis_sign>[-−+±])%s?(?=\.?\d)'
-        % (GAP, GAP, GAP))
+# What may stand between a sign and its value: spaces and bold marks, as in "top + 10" and "± **0.02**".
+GAP = r'(?:[\s*_]+(?=[$Ø]?\.?\d))?'
+# An axis letter stays with its signed value: "X-5", "X -5", "**X** = -5", "X - 5". With a space only letters that are no
+# word: "A -5 mm offset" starts with an article, "A - 5" does not. "formát-10" has no axis T, but "ΔX-5" has an axis X.
+AXIS = (r'(?<![A-Za-z0-9_\u00c0-\u024f\u0400-\u052f])'
+        r'(?P<axis>[A-Za-z](?=[-−+±])|[XYZBCUVW](?=[\s=:*_]{1,8}[-−+±])|A(?=\s+[-−+±]\s))'
+        r'[\s=:*_]{0,8}(?P<axis_sign>[-−+±])' + GAP + r'(?=\.?\d)')
+# Any other sign in front of a value. "+", "±" (also "+/-") and "−" are always one. "-" is none directly after a letter or a digit
+# ("format-10", "5-10 mm"), but it is one with a space after it: "top - 2" may be a dash, and then the dash stays too.
+SIGN = r'(?P<sign>\+/[-−]|[−+±]|(?<![A-Za-z0-9\u00c0-\u052f])-|-(?=\s))' + GAP
 PARTS = [
     ('code', r'(?P<tick>`+)(?!`).*?(?<!`)(?P=tick)(?!`)'),
     ('shortcode', r'\{\{.*?\}\}|\{%.*?%\}'),
@@ -24,7 +28,7 @@ PARTS = [
     ('html', r'</?[A-Za-z][^<>]*>|<!--.*?-->'),
     ('file', r'(?<![A-Za-z0-9_./-])(?:\*(?=\.))?[A-Za-z0-9_./-]*\.(?:%s)(?![A-Za-z0-9_])' % EXTENSIONS),
     ('option', r'(?<![A-Za-z0-9_-])--[a-z][a-z0-9-]+|(?<![A-Za-z0-9_])[A-Z][A-Z0-9]*_[A-Z0-9_]+'),
-    ('number', r'(?<![A-Za-z0-9_])(?:' + AXIS + r'|(?P<sign>(?<![A-Za-z0-9_)\]\u00c0-\u052f])[-−+±])?)'
+    ('number', r'(?:' + AXIS + '|' + SIGN + r'|(?<![A-Za-z0-9_]))'
                r'(?P<word>(?:(?<!\.)[A-Za-z]?\.|[A-Za-zØ$]*)\d+(?:[.,:/]\d+)*)'  # also ".5"
                r'(?:(?P<gap>[ \u00a0\u202f-]?)(?P<unit>%s)(?![A-Za-z])|(?P<suffix>[A-Za-z_]*))' % UNITS),
 ]
@@ -43,7 +47,7 @@ def parts(text):
         if kind == 'number':
             suffix = m.group('suffix') or ''
             suffix = '' if ORDINAL.match(suffix) else suffix
-            sign = (m.group('axis_sign') or m.group('sign') or '').replace('−', '-')
+            sign = (m.group('axis_sign') or m.group('sign') or '').replace('−', '-').replace('+/-', '±')
             value = (m.group('axis') or '') + sign + m.group('word') + (m.group('unit') or suffix)
         out.append((kind, value, m.start(), m.end()))
     return out

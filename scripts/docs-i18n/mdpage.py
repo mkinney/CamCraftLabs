@@ -24,6 +24,8 @@ HTML_BLOCK = re.compile(
 HTML = re.compile(
     HTML_BLOCK.pattern + r'|<[!?]|<(?:/[a-z][a-z0-9-]*|[a-z][a-z0-9-]*(?:[ \t]+[a-z_:][\w.:-]*'
     r'(?:[ \t]*=[ \t]*(?:"[^"]*"|\'[^\']*\'|[^ \t"\'=<>`]+))?)*[ \t]*/?)[ \t]*>[ \t]*$', re.I)
+# HTML that goes on over blank lines, up to its end tag.
+RAW_HTML = re.compile(r'<(pre|script|style|textarea)(?:[ \t>]|$)', re.I)
 SHORTCODE = re.compile(r'^[ \t]*(?:\{\{.*\}\}|\{%.*%\})[ \t]*$')
 LINK_DEFINITION = re.compile(r'^[ ]{0,3}\[[^\]]+\]:[ \t]*\S')
 META = re.compile(r'^((title|description)[ \t]*=[ \t]*")((?:[^"\\]|\\.)*)("[ \t]*)$')
@@ -141,7 +143,10 @@ def block(lines, at, columns, out):
             end += 1
         return literal(lines, at, end + 1, out)
     elif HTML.match(bare):
-        return literal(lines, at, blank_line(lines, at), out)
+        end, raw = blank_line(lines, at), RAW_HTML.match(bare)
+        if raw and not re.search(r'</(?:pre|script|style|textarea)>', ''.join(lines[at:end]), re.I):
+            raise ValueError('line %d: a <%s> block with an empty line in it, or with no end, is not supported' % (at + 1, raw.group(1)))
+        return literal(lines, at, end, out)
     elif SHORTCODE.match(bare) or LINK_DEFINITION.match(bare):
         return literal(lines, at, at + 1, out)
     if HEADING.match(rest.lstrip()):

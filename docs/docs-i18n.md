@@ -34,6 +34,7 @@ One line of the export:
 | `other_sense` | optional: `{"tab": "a tab of the window"}` for a glossary term that has another meaning in this sentence |
 
 - Keep code, links, file names and numbers with their units exactly: `5 mm` stays `5 mm`, with a decimal point. An axis letter stays with its signed value: `X-5 mm`, not `-5 mm in X`.
+- Keep each `+`, `-` or `±` in front of a number, also with spaces around it: `stock top + 10`. A hyphen with a space before a number (`Step - 5 mm`) counts as a sign, so it stays too, even where it is a dash.
 - Keep bold button and page names in English until the app has the language. The app shows them so.
 - A term that stays in another sense needs `other_sense` with the reason. The reason stays in the memory, for the reviewer.
 
@@ -51,7 +52,13 @@ One line of the export:
 
 **Not checked:** whether the sentence is right. A lost "not" passes every check. Numbers written as words ("twice") are not compared, and neither is "in" after a number: it is too often the word "in". Swapped values pass too, because the word order may change: "X to 5 mm and Z to 10 mm" can come back as X 10 and Z 5, and so can two code spans or two links. Only a reader who knows the language and the trade finds these.
 
-Some Markdown forms are refused, with the line number, because the tool cannot split them safely: block HTML in a quote or a list item, a quote or list that starts in the first line of a list item (`- > text`), an underlined heading over several lines, and a table whose header or second line has no clear `|`.
+These forms around a sign are not compared either:
+
+- an axis letter with a space and no sign: `X 5 mm` can become `Y 5 mm` (`X5` is compared);
+- a sign in front of a word or a bracket, and `*` or `/`: `top + clearance`, `2 - (s / 2)`;
+- a hyphen between a letter or digit and a number without a space: `5-10 mm` is a range and may become "5 to 10 mm". Written with spaces, or with the minus sign `−`, it is compared.
+
+Some Markdown forms are refused, with the line number, because the tool cannot split them safely: block HTML in a quote or a list item, a quote or list that starts in the first line of a list item (`- > text`), a `<pre>`, `<script>`, `<style>` or `<textarea>` block with an empty line in it, an underlined heading over several lines, and a table whose header or second line has no clear `|`.
 
 An HTML block (`<details>`, or a tag alone on its line) is not translated. `render` says how many of them have words, which stay in English. A line that goes on after an inline tag, such as `<kbd>Esc</kbd> closes the panel.`, is a normal paragraph.
 
