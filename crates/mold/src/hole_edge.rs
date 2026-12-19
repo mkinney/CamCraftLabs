@@ -1,0 +1,249 @@
+//! Webs beside holes in a molded part (MOLD-HOLE-EDGE, CamCraftLabs#613): the material from the
+//! side of a hole to a flat side face of the part (with or without draft), and from the side of
+//! one hole to the side of the next, against a number of hole diameters (more for a threaded
+//! hole).
+//! Provenance: our own geometry (the side faces in `hole_side`, axis-to-axis distances for two
+//! holes, rays to confirm the material); the ratios and their source are in data/mold/rules.json.
+
+use crate::hit::{Hit, HitSpec, face_list, hit, p3};
+use crate::hole_side::{Side, nearest_side};
+use crate::rules::Rules;
+use crate::settings::Settings;
+use findings::Severity;
+use machinability::brep::Brep;
+use machinability::cyl::{self, CylGroup};
+use machinability::geom::{Mesh, add, dot, len, scale, sub};
+
+const RULE: &str = "MOLD-HOLE-EDGE";
+/// Depth levels at which a ray confirms material between two holes.
+const LEVELS: [f64; 5] = [0.1, 0.3, 0.5, 0.7, 0.9];
+/// The ray starts this far into the material from the hole wall.
+const START: f64 = 1e-3;
+const EPS: f64 = 1e-6;
+
+/// What the check needs besides the part: the ratios of the rule table and the MOLD-THICK
+/// limit on a thickened rim (None when the part has no nominal wall).
+pub struct Limits {
+    /// Web at least this many hole diameters.
+    pub web: f64,
+    /// The same for a threaded hole.
+    pub thread: f64,
+    /// The thickest rim that MOLD-THICK takes, in mm.
+    pub thick_rim: Option<f64>,
+}
+
+/// The ratios of the rule table, and the rim limit from the nominal wall and MOLD-THICK.
+pub fn limits(rules: &Rules, nominal: Option<f64>) -> Result<Limits, String> {
+    let ratio = rules.limit("MOLD-THICK", "wall_ratio")?;
+    Ok(Limits {
+        web: rules.limit(RULE, "web_ratio")?,
+        thread: rules.limit(RULE, "thread_ratio")?,
+        thick_rim: nominal.map(|t| t / ratio),
+    })
+}
+
+/// A threaded face id that is not the wall of a hole of the part: an error, before the check.
+pub fn validate(brep: &Brep, s: &Settings) -> Result<(), String> {
+    let holes = holes(brep, &[]);
+    for f in &s.threaded_faces {
+        if !holes.iter().any(|g| g.faces.contains(f)) {
+            return Err(format!(
+                "threaded face F{f} is not the wall of a hole of the part"
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn holes(brep: &Brep, skip: &[usize]) -> Vec<CylGroup> {
+    cyl::groups(brep)
+        .into_iter()
+        .filter(|g| g.is_hole() && g.radius > EPS && g.depth > EPS)
+        .filter(|g| g.radius.is_finite() && g.depth.is_finite())
+        .filter(|g| !g.faces.iter().any(|f| skip.contains(f)))
+        .collect()
+}
+
+/// The findings: one for each hole with a side face too near, one for each pair of holes with
+/// too thin a web. Holes whose faces are in `skip` (the core holes of bosses, MOLD-BOSS's) are
+/// left out.
+pub fn check(
+    rules: &Rules,
+    brep: &Brep,
+    mesh: &Mesh,
+    s: &Settings,
+    lim: &Limits,
+    skip: &[usize],
+) -> Vec<Hit> {
+    let holes = holes(brep, skip);
+    let ratio = |g: &CylGroup| {
+        if g.faces.iter().any(|f| s.threaded_faces.contains(f)) {
+            lim.thread
+        } else {
+            lim.web
+        }
+    };
+    let mut out = Vec::new();
+    for g in &holes {
+        let need = ratio(g) * 2.0 * g.radius;
+        if let Some(side) = nearest_side(brep, mesh, g, need) {
+            out.push(side_hit(rules, s, lim, g, side, need));
+        }
+    }
+    for (i, a) in holes.iter().enumerate() {
+        for b in holes.iter().skip(i + 1) {
+            // The larger diameter, and the larger ratio when one of the two is threaded.
+            let need = ratio(a).max(ratio(b)) * 2.0 * a.radius.max(b.radius);
+            if let Some(web) = web_between(mesh, a, b)
+                && web < need - EPS
+            {
+                out.push(pair_hit(rules, s, lim, (a, b), web, need));
+            }
+        }
+    }
+    out
+}
+
+/// The web between two holes with parallel axes that share some depth; None for holes that are
+/// not parallel, do not overlap along the axis, meet, or have no material between their facing
+/// walls (a notch or an open side between them): a ray along the line of the centres, from the
+/// wall of `a`, must meet a face of `b` at the web distance at one level of the common depth.
+fn web_between(mesh: &Mesh, a: &CylGroup, b: &CylGroup) -> Option<f64> {
+    if dot(a.axis, b.axis).abs() < 1.0 - 1e-6 {
+        return None;
+    }
+    let ta = dot(a.centre, a.axis);
+    let tb = dot(b.centre, a.axis);
+    let lo = (ta - a.depth / 2.0).max(tb - b.depth / 2.0);
+    let hi = (ta + a.depth / 2.0).min(tb + b.depth / 2.0);
+    if hi - lo <= EPS {
+        return None;
+    }
+    let v = sub(b.centre, a.centre);
+    let across = sub(v, scale(a.axis, dot(v, a.axis)));
+    let apart = len(across);
+    let web = apart - a.radius - b.radius;
+    if !web.is_finite() || web <= EPS || apart <= EPS {
+        return None;
+    }
+    let u = scale(across, 1.0 / apart);
+    // A faceted wall of `b` lies at most a chord's sag beyond its true radius.
+    let slack = 1e-3 + 0.05 * b.radius;
+    let solid = LEVELS.iter().any(|k| {
+        let s = lo + k * (hi - lo);
+        let o = add(
+            add(a.centre, scale(a.axis, s - ta)),
+            scale(u, a.radius + START),
+        );
+        mesh.hit(o, u).is_some_and(|(t, tri)| {
+            let d = t + START - web;
+            mesh.tris
+                .get(tri)
+                .is_some_and(|x| b.faces.contains(&x.face))
+                && d > -1e-3
+                && d < slack
+        })
+    });
+    solid.then_some(web)
+}
+
+/// Costly in a glass-filled plastic, a note in an unfilled one (the source covers glass-filled
+/// resins only).
+fn severity(s: &Settings) -> Severity {
+    if s.glass_filled {
+        Severity::Costly
+    } else {
+        Severity::Note
+    }
+}
+
+fn extra(s: &Settings, lim: &Limits, threaded: bool) -> String {
+    let mut t = String::new();
+    if threaded {
+        t.push_str(&format!(
+            "A hole is named as threaded, so the web must be {} x the diameter. ",
+            lim.thread
+        ));
+    }
+    if !s.glass_filled {
+        t.push_str("The source covers glass-filled plastics; in an unfilled plastic this is a note (our own choice). ");
+    }
+    if let Some(rim) = lim.thick_rim {
+        t.push_str(&format!(
+            "A thickened rim round the hole stays within MOLD-THICK up to {rim:.2} mm."
+        ));
+    }
+    t.trim_end().to_string()
+}
+
+fn side_hit(rules: &Rules, s: &Settings, lim: &Limits, g: &CylGroup, side: Side, need: f64) -> Hit {
+    let d = 2.0 * g.radius;
+    let threaded = g.faces.iter().any(|f| s.threaded_faces.contains(f));
+    let faces: Vec<usize> = g.faces.iter().copied().chain([side.face]).collect();
+    hit(
+        rules,
+        HitSpec {
+            rule: RULE,
+            severity: Some(severity(s)),
+            what: format!(
+                "hole D{d:.2} ({}) at {} leaves a web of {:.2} mm to the edge F{}",
+                face_list(&g.faces),
+                p3(g.centre),
+                side.web,
+                side.face
+            ),
+            detail: format!("faces {} near {}", face_list(&faces), p3(g.centre)),
+            measure: Some((
+                format!("web {:.2} mm ({:.2} x D)", side.web, side.web / d),
+                format!("{:.2} mm or more ({} x D)", need, need / d),
+            )),
+            extra: extra(s, lim, threaded),
+            first_fix: None,
+            faces,
+            at: g.centre,
+        },
+    )
+}
+
+fn pair_hit(
+    rules: &Rules,
+    s: &Settings,
+    lim: &Limits,
+    (a, b): (&CylGroup, &CylGroup),
+    web: f64,
+    need: f64,
+) -> Hit {
+    let threaded = a
+        .faces
+        .iter()
+        .chain(&b.faces)
+        .any(|f| s.threaded_faces.contains(f));
+    let d = 2.0 * a.radius.max(b.radius);
+    let faces: Vec<usize> = a.faces.iter().chain(&b.faces).copied().collect();
+    let at = scale(add(a.centre, b.centre), 0.5);
+    hit(
+        rules,
+        HitSpec {
+            rule: RULE,
+            severity: Some(severity(s)),
+            what: format!(
+                "holes D{:.2} ({}) at {} and D{:.2} ({}) at {} leave a web of {web:.2} mm between them",
+                2.0 * a.radius,
+                face_list(&a.faces),
+                p3(a.centre),
+                2.0 * b.radius,
+                face_list(&b.faces),
+                p3(b.centre)
+            ),
+            detail: format!("faces {} near {}", face_list(&faces), p3(at)),
+            measure: Some((
+                format!("web {web:.2} mm ({:.2} x the larger D)", web / d),
+                format!("{need:.2} mm or more ({} x D{d:.2})", need / d),
+            )),
+            extra: extra(s, lim, threaded),
+            first_fix: None,
+            faces,
+            at,
+        },
+    )
+}

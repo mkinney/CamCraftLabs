@@ -5,7 +5,7 @@
     "sharp_corner": { "rules": { "MACH-SHARP-CORNER": 4 }, "groups": { "MACH-SHARP-CORNER": [4] }, "setups": 1, "score": [0, 39] },
     "slot_plate": { "rules": { "MACH-SHARP-CORNER": 72, "MACH-THIN-WALL": 1 }, "groups": { "MACH-SHARP-CORNER": [72], "MACH-THIN-WALL": [1] }, "setups": 1, "score": [0, 39] },
     "undercut": { "rules": { "MACH-UNDERCUT": 10 }, "setups": 1, "score": [0, 39], "undercut_face_normal": [0, 0, -1] },
-    "deep_slot": { "rules": { "MACH-DEEP-NARROW": 1, "MACH-DEEP-RADIUS": 2, "MACH-SMALL-FEATURE": 1, "MACH-SMALL-RADIUS": 2, "MACH-UNDERCUT": 4 }, "setups": 1, "score": [40, 60] },
+    "deep_slot": { "rules": { "MACH-DEEP-NARROW": 1, "MACH-SLOT-DEPTH": 1, "MACH-DEEP-RADIUS": 2, "MACH-SMALL-FEATURE": 1, "MACH-SMALL-RADIUS": 2, "MACH-UNDERCUT": 4 }, "setups": 1, "score": [40, 60] },
     "thin_wall": { "rules": { "MACH-THIN-WALL": 1 }, "setups": 1, "score": [60, 95] },
     "deep_hole": { "rules": { "MACH-HOLE-DEEP": 1, "MACH-HOLE-FLAT-BOTTOM": 1 }, "setups": 1, "score": [60, 95], "fixes": { "MACH-HOLE-FLAT-BOTTOM": 4 } },
     "odd_hole": { "rules": { "MACH-HOLE-SIZE": 1, "MACH-HOLE-SLANTED": 1, "MACH-ODD-ANGLE": 1 }, "setups": 1, "score": [60, 95] },
@@ -20,7 +20,7 @@
     "spline_logo": { "rules": {}, "setups": 1, "score": [100, 100] },
     "edge_round": { "rules": { "MACH-EDGE-ROUND": 2 }, "groups": { "MACH-EDGE-ROUND": [1, 1] }, "setups": 1, "score": [80, 95] },
     "edge_chamfer": { "rules": { "MACH-EDGE-CHAMFER": 1 }, "groups": { "MACH-EDGE-CHAMFER": [1] }, "setups": 1, "score": [85, 95] },
-    "machinability_demo": { "rules": { "MACH-SHARP-CORNER": 11, "MACH-UNDERCUT": 8, "MACH-DEEP-NARROW": 1, "MACH-THIN-WALL": 1, "MACH-THIN-CYL-WALL": 1, "MACH-SMALL-FEATURE": 2, "MACH-HOLE-DEEP": 1, "MACH-HOLE-FLAT-BOTTOM": 3, "MACH-HOLE-SIZE": 1, "MACH-HOLE-EDGE": 5 }, "groups": { "MACH-SHARP-CORNER": [11], "MACH-UNDERCUT": [5, 2, 1], "MACH-DEEP-NARROW": [1], "MACH-THIN-WALL": [1], "MACH-THIN-CYL-WALL": [1], "MACH-SMALL-FEATURE": [1, 1], "MACH-HOLE-DEEP": [1], "MACH-HOLE-FLAT-BOTTOM": [2, 1], "MACH-HOLE-SIZE": [1], "MACH-HOLE-EDGE": [4, 1] }, "setups": 1, "score": [0, 39], "undercut_face_normal": [0, 0, -1] },
+    "machinability_demo": { "rules": { "MACH-SHARP-CORNER": 11, "MACH-UNDERCUT": 8, "MACH-DEEP-NARROW": 1, "MACH-SLOT-DEPTH": 1, "MACH-THIN-WALL": 1, "MACH-THIN-CYL-WALL": 1, "MACH-SMALL-FEATURE": 2, "MACH-HOLE-DEEP": 1, "MACH-HOLE-FLAT-BOTTOM": 3, "MACH-HOLE-SIZE": 1, "MACH-HOLE-EDGE": 5 }, "groups": { "MACH-SHARP-CORNER": [11], "MACH-UNDERCUT": [5, 2, 1], "MACH-DEEP-NARROW": [1], "MACH-SLOT-DEPTH": [1], "MACH-THIN-WALL": [1], "MACH-THIN-CYL-WALL": [1], "MACH-SMALL-FEATURE": [1, 1], "MACH-HOLE-DEEP": [1], "MACH-HOLE-FLAT-BOTTOM": [2, 1], "MACH-HOLE-SIZE": [1], "MACH-HOLE-EDGE": [4, 1] }, "setups": 1, "score": [0, 39], "undercut_face_normal": [0, 0, -1] },
     "sheet_bracket": { "rules": { "MACH-CLOSED-FOLD": 1, "MACH-DEEP-RADIUS": 3, "MACH-SHEET-HOLE": 1, "MACH-SHEET-PART": 1, "MACH-SMALL-RADIUS": 3, "MACH-THIN-WALL": 3, "MACH-WASTE": 1 }, "groups": { "MACH-CLOSED-FOLD": [1], "MACH-DEEP-RADIUS": [1, 2], "MACH-SHEET-HOLE": [1], "MACH-SHEET-PART": [1], "MACH-SMALL-RADIUS": [1, 2], "MACH-THIN-WALL": [1, 1, 1], "MACH-WASTE": [1] }, "setups": 1, "score": [0, 15] },
     "drafted_rib": { "rules": { "MACH-DRAFT": 1 }, "groups": { "MACH-DRAFT": [1] }, "setups": 1, "score": [97, 99] },
     "odd_draft_rib": { "rules": { "MACH-ODD-ANGLE": 1 }, "groups": { "MACH-ODD-ANGLE": [1] }, "setups": 1, "score": [97, 99] }

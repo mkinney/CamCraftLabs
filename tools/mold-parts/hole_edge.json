@@ -1,0 +1,7 @@
+{
+  "note": "CamCraftLabs#232 mold test part 'hole_edge' (CamCraftLabs#613): a plate 60 x 40 x 2 with a D8 hole through it whose side is 4 mm from the plate's -X edge, a web of 0.5 x the diameter (MOLD-HOLE-EDGE). The same part as make_parts_plain.py.",
+  "commands": [
+    { "command": "solid.box", "params": { "length": 60, "width": 40, "height": 2, "corner": [-30, -20, 0], "name": "Plate" } },
+    { "command": "solid.cylinder", "params": { "diameter": 8, "height": 4, "base": [-22, 0, -1], "operation": "cut", "name": "Hole" } }
+  ]
+}

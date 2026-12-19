@@ -21,8 +21,9 @@ pub const USAGE: &str =
       --process with a gravity casting process and its metal as --material (no --machine).";
 
 /// Reads one option of the part check (`--pull`, `--parting`, `--material`, `--texture`,
-/// `--side-action`, `--snap`, and the hint options `--gate`, `--cosmetic`, `--load`) into `s`, its value
-/// from `it`. False when `a` is not such an option.
+/// `--side-action`, `--snap`, the hint options `--gate`, `--cosmetic`, `--load`, and the hole-edge
+/// options `--threaded` and `--glass-filled`, a flag with no value) into `s`, its value from `it`.
+/// False when `a` is not such an option.
 pub fn check_option(
     a: &str,
     it: &mut std::slice::Iter<String>,
@@ -53,6 +54,8 @@ pub fn check_option(
         "--gate" => s.gates.push(parse_point(&val("--gate")?)?),
         "--cosmetic" => s.cosmetic_faces = parse_faces(&val("--cosmetic")?)?,
         "--load" => s.load_faces = parse_faces(&val("--load")?)?,
+        "--threaded" => s.threaded_faces = parse_faces(&val("--threaded")?)?,
+        "--glass-filled" => s.glass_filled = true,
         "--snap" => {
             let arms = parse_snap_arms(&val("--snap")?)?;
             if arms.is_empty() {
