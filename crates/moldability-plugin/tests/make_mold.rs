@@ -371,3 +371,17 @@ fn the_gate_type_of_the_dialog_is_planned_or_refused() {
         .unwrap();
     assert!(e.starts_with("Gate type: gate 'banana'"), "{e}");
 }
+
+#[test]
+fn make_mold_refuses_rubber_with_the_reason() {
+    // CamCraftLabs#619: the panel's process is rubber; Make mold says why it makes nothing, with
+    // or without a machine.
+    let s = moldability_plugin::options::settings(&json!({"process": "rubber"})).unwrap();
+    let step = read("solidcraft/clean.step");
+    for machine in [None, Some("tormach")] {
+        let e = make_mold::plan(&step, &s, machine, None, &["clean".into()], &[])
+            .err()
+            .unwrap();
+        assert_eq!(e, mold::rubber::MAKE_REFUSED);
+    }
+}
