@@ -1,0 +1,42 @@
+name: docs-i18n-pilot
+# CamCraftLabs#768: the pilot pages are the ones that the pipeline builds from the memory, and they keep the code,
+# links and numbers of CamCraft's English pages (one commit, fetched read-only, no credentials).
+on:
+  pull_request:
+    paths:
+      - "tools/docs-i18n/**"
+      - "pilot/docs-i18n/**"
+      - ".github/workflows/docs-i18n-pilot.yml"
+  push:
+    branches: [main]
+    paths:
+      - "tools/docs-i18n/**"
+      - "pilot/docs-i18n/**"
+      - ".github/workflows/docs-i18n-pilot.yml"
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    env:
+      CAMCRAFT: 1a74f4d42a5a5ab6aa53d997ccf10b1f3e9b7f98
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: CamCraft at the commit of the pilot
+        run: |
+          git init -q "$RUNNER_TEMP/camcraft"
+          git -C "$RUNNER_TEMP/camcraft" fetch -q --depth 1 https://github.com/NeoTech/Camcraft "$CAMCRAFT"
+      - name: Build the pages again and check them (glossary violations are listed, not fatal)
+        run: |
+          for cmd in build check; do
+            python3 -I tools/docs-i18n/docs_i18n.py "$cmd" --repo "$RUNNER_TEMP/camcraft" --ref "$CAMCRAFT" \
+              --path docs/user-guide --lang zh-CN --lang de --lang fr \
+              --memory pilot/docs-i18n/memory --out pilot/docs-i18n/pages
+          done
+      - name: The committed pages are the built pages
+        run: test -z "$(git status --porcelain pilot/docs-i18n)" || { git status --short; git diff --stat; exit 1; }
