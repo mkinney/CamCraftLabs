@@ -1,3 +1,8 @@
+---
+issue: 24
+summary: "offset-check catalog cases, last slice: four comparison modes (loops, on, rings, inside), boundary kinds `circle`, `sketch` and open sides, direction left free for edge work, drills and threads listed as not an offset, shared findings form; observations for CamCraft's owner recorded, not filed"
+---
+
 ## CamCraftLabs#24 - offset-check: all 2D catalog cases, sketch fixtures, findings form
 
 **Decided.**

@@ -1,3 +1,8 @@
+---
+issue: 577
+summary: "`mold make --gate` and the panel's `gate` field: edge (default, output unchanged), fan, tab and tunnel gates, each sized by its own rule in rules.json with book and page (MOLD-GATE-FAN, -TAB, -TUNNEL); a pin gate is refused because it needs a three-plate mold (MOLD-GATE-PIN); tab sizes are our own picks under the open question OPEN-TAB-GATE-SIZE; a new gate's cut that would reach into the part is refused"
+---
+
 ## CamCraftLabs#577 - mold make: more gate types (fan, tab, tunnel, pin)
 
 **Decided.** `mold make --gate edge|fan|tab|tunnel|pin` (`submarine` and `pinpoint` are the

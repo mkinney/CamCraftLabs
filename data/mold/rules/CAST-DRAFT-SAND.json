@@ -1,0 +1,23 @@
+{
+  "severity": "costly",
+  "title": "Sand pattern without draft",
+  "why": "The pattern must draw from the sand without breaking the mold.",
+  "numbers": "Usually 1/8 in per foot (about 0.6 deg); inside surfaces more than outside.",
+  "processes": [
+    "gravity-sand"
+  ],
+  "source": "US Navy, Foundry Manual (1958), copy without printed page numbers, draft",
+  "source_checked": true,
+  "pages": [
+    "PDF p. 28"
+  ],
+  "limits": {
+    "in_per_ft": 0.125
+  },
+  "suggestions": [
+    {
+      "fix": "Give pattern faces at least 1/8 in per foot of draft.",
+      "trade_off": "The casting tapers."
+    }
+  ]
+}

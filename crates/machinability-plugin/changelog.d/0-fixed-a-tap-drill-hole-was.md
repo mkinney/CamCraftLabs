@@ -1,0 +1,1 @@
+- Fixed: a tap drill hole was "not a common drill size". Metric tap drills (for example D3.3 for M4, D4.2 for M5, D6.7 for M8, D10.2 for M12), number drills and letter drills are now common drill sizes, and a hole finding names the thread, for example "hole D4.20 (tap drill for M5 x 0.8)". The fix "change to the nearest common drill size" can now also offer these drills.

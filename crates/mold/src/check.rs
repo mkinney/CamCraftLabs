@@ -130,11 +130,18 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         }
     }
     hits.extend(corner_hits);
-    let holes: Vec<_> = machinability::cyl::groups(brep)
-        .into_iter()
-        .filter(|g| g.is_hole())
-        .collect();
-    hits.extend(crate::core_pins::check(&rules, brep, &holes, s.pull)?);
+    hits.extend(crate::checks::run(&crate::checks::Part {
+        rules: &rules,
+        brep,
+        mesh: &mesh,
+        field: &field,
+        nominal,
+        bosses: &found,
+        settings: &s,
+        parting,
+        material: (&mat_id, &mat),
+        hints: &hints,
+    })?);
     if let Some(t) = nominal {
         hits.extend(walls::wall(&rules, brep, &field, t, (&mat_id, &mat)));
         hits.extend(walls::uniform(&rules, &field, t)?);

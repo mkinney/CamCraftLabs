@@ -88,16 +88,14 @@ fn is_stl(name: &str) -> bool {
 /// What a check looks for, as the titles of its rules (the list of a part with no findings).
 fn checks(process: &str) -> Result<Vec<String>, String> {
     let table = mold::rules::rules()?;
-    let ids: &[&str] = if cast::is_casting(process) {
-        &cast::PART_RULES
-    } else {
-        &mold::hit::PART_RULES
-    };
-    Ok(ids
-        .iter()
-        .filter_map(|id| table.rules.get(*id))
-        .map(|r| r.title.clone())
-        .collect())
+    if cast::is_casting(process) {
+        return Ok(cast::PART_RULES
+            .iter()
+            .filter_map(|id| table.rules.get(*id))
+            .map(|r| r.title.clone())
+            .collect());
+    }
+    Ok(table.part_check().map(|(_, r)| r.title.clone()).collect())
 }
 
 /// Reads and checks a part file. `name` says how it is read and is shown back. Never panics on

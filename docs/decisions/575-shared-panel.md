@@ -1,3 +1,8 @@
+---
+issue: 575
+summary: "the panel layout of both SolidCraft plugins (rows, summary and status rows, findings list, buttons and tables, declarations, WIT glue as two macros) is one new crate `crates/plugin-panel` (serde and serde_json only); each plugin keeps only its own content; both plugins' plugin.json byte-identical"
+---
+
 ## CamCraftLabs#575 - one panel layout for both plugins
 
 **Decided.** The panel layout code of the machinability and moldability SolidCraft plugins lives in one new workspace crate, `crates/plugin-panel`, which both plugins depend on:

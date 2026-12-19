@@ -1,0 +1,30 @@
+{
+  "severity": "costly",
+  "title": "Jetting or gate stress where the gate meets the part",
+  "why": "A tab gate feeds a sacrificial tab beside the part, so the jet and the stress of the gate stay in the tab, which is cut off; it is the simplest and cheapest way to stop jetting in resins such as PC and acrylic.",
+  "numbers": "What it is and when to use it: ERIC MLD-J4 (simplest, cheapest) and Campo (acrylic and PC, against jetting). The gate into the tab has the edge gate's sizes (MOLD-GATE). No book here gives the tab's size: the tab as deep as the wall, at least 6 mm wide and twice the gate's width, and square, are our own picks within the web overviews the research read but did not confirm (OPEN-TAB-GATE-SIZE).",
+  "processes": [
+    "injection",
+    "epoxy-tooling"
+  ],
+  "source": "ERIC ED422492, Mold Making Series, lesson MLD-J4 handout, gate types; Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006), gate design, tab gate",
+  "source_checked": true,
+  "pages": [
+    "PDF p. 1084",
+    "655-662"
+  ],
+  "open": [
+    "OPEN-TAB-GATE-SIZE"
+  ],
+  "limits": {
+    "depth_wall_ratio": 1.0,
+    "width_min_mm": 6.0,
+    "width_gate_widths": 2.0
+  },
+  "suggestions": [
+    {
+      "fix": "Gate into a tab beside the part and cut the tab off after molding.",
+      "trade_off": "One more cut to finish the part, and a little more scrap."
+    }
+  ]
+}

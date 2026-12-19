@@ -1,3 +1,8 @@
+---
+issue: 371
+summary: "Moldability: the mold checks as a SolidCraft plugin (`crates/moldability-plugin`, id `moldability`, checks only), reading the design as the machinability plugin does and sharing its face matcher and panel text; `mold::undercut::held` ignores a ray's hits on the sample's own face, and the sample's mesh normal, when that face is a plane or cylinder along the pull; CI also checks every part as the pinned SolidCraft exports it; released from `mkinney/solidcraft-moldability` with the machinability release workflow and `publish.py --plugin moldability`"
+---
+
 ## CamCraftLabs#371 - Moldability: the mold checks as a SolidCraft plugin, released from mkinney/solidcraft-moldability
 
 **Decided.**

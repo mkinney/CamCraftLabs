@@ -52,6 +52,14 @@ fn judge(lim: &Limits, d: f64, ratio: f64, blind: bool) -> Option<(Severity, f64
     }
 }
 
+pub fn run(p: &crate::checks::Part) -> Result<Vec<Hit>, String> {
+    let holes: Vec<CylGroup> = machinability::cyl::groups(p.brep)
+        .into_iter()
+        .filter(|g| g.is_hole())
+        .collect();
+    check(p.rules, p.brep, &holes, p.settings.pull)
+}
+
 /// MOLD-CORE-PIN for each hole along the pull. `holes` are the round holes of the part
 /// (`cyl::groups` filtered by `is_hole`); a hole across the pull is a side action's core and is
 /// not judged here.

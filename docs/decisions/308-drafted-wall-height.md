@@ -1,3 +1,8 @@
+---
+issue: 308
+summary: "machinability MACH-THIN-WALL: a tool direction counts as reaching a planar face from the side within 10 degrees of its plane (`SIDE_DEG`, was the 0.05 dot cutoff, 2.9 degrees), so a drafted wall is measured along its height and not its length; the new `drafted_rib` test part (crossing 3 degree drafted ribs, no MACH-THIN-WALL) and four unit tests pin it; the floor's span stays a rule question of its own"
+---
+
 ## CamCraftLabs#308 - MACH-THIN-WALL takes a drafted wall's length as its height
 
 **Decided.** `wall_height` in `crates/machinability/src/walls.rs` counts a tool direction as

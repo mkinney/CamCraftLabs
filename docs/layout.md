@@ -1,0 +1,50 @@
+# One file per entry
+
+Two pull requests that each add a rule, a decision and a changelog entry must merge in either order with no conflict (CamCraftLabs#695). So a PR adds files of its own, and no line to a list that other PRs also edit.
+
+| You add | Write | Collected by |
+|---|---|---|
+| a decision | `docs/decisions/<issue>-<slug>.md`, its index line as `summary` in the front matter | `scripts/layout/decisions.py` prints the index |
+| a changelog entry | `crates/<plugin>/changelog.d/<issue>-<slug>.md`, list entries (`- ...`) only | `scripts/layout/changelog.py` at the release |
+| a rule | `data/mold/rules/<RULE>.json` or `data/machinability/rules/<RULE>.json` | the crate's `build.rs` |
+| a source or an open question (mold) | `data/mold/sources/<id>.json`, `data/mold/open_questions/<ID>.json` | `build.rs` |
+| the sketch of a rule | `data/<tool>/pictures/<RULE>.svg` | `build.rs` |
+| the check of a rule | `crates/<mold or machinability>/src/checks/<name>.rs` with `pub fn run(p: &Part) -> Result<Vec<Hit>, String>` | `build.rs` |
+| the text of a rule in the guide | `docs/mold-rules/<RULE>.md` or `docs/machinability-rules/<RULE>.md` | read in the folder |
+
+In a rule file:
+
+- `processes` (mold) names the processes of the rule. `processes.json` has no list of rules.
+- `part_check: true` (mold) puts the rule in the "what was checked" list and in the MCP tool's text. It needs a sketch and a seeded case.
+- `seeded_by` names the test file that seeds the rule, when no part of `expected.json` fires it.
+
+Write no test that counts the rules: two PRs that both change 25 to 26 merge without a conflict and are then wrong.
+
+A check that needs the result of another check, and a new setting (CLI option, MCP field, dialog field), still change shared code.
+
+The README of a plugin's release (`release/*/repo/README.md`) explains the rules of the released version. A new rule needs no row there until its release; its changelog fragment names it.
+
+## At a release
+
+```sh
+python3 scripts/layout/changelog.py crates/moldability-plugin                                        # what waits
+python3 scripts/layout/changelog.py crates/moldability-plugin --release 0.2.0 --date 2026-12-20      # write the section
+```
+
+The second command writes the section in `CHANGELOG.md` and deletes the fragments. Add the rows of the new rules to the release README in the same PR.
+
+## Moving an open branch to this layout
+
+Split the branch first, then merge `main`. Both sides then have the same new files:
+
+```sh
+git fetch origin
+split=$(git log --first-parent --format=%H --diff-filter=A -1 origin/main -- scripts/layout/split_shared.py)
+git merge "$split^1"                                        # main just before the split, solve conflicts as before
+git checkout "$split" -- scripts/layout                     # the tools
+python3 scripts/layout/split_shared.py                      # this branch's entries become files
+git add -A && git commit -m "Move to one file per entry (Refs #695)"
+git merge origin/main
+```
+
+What is left by hand is code: a line in the old `SKETCHES` or `PART_RULES` list goes away (the files replace it), and the call in `check.rs` or `analysis.rs` can become a file in `checks/`.

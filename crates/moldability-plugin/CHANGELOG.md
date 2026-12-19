@@ -2,19 +2,10 @@
 
 What changed for users of the moldability SolidCraft plugin. Each release's section is also the
 section of `CHANGELOG.md` in `mkinney/solidcraft-moldability`, which the release workflow
-publishes as the release notes.
+publishes as the release notes. An entry that waits for a release is a file in `changelog.d/`
+(`docs/layout.md`); nobody adds one under [Unreleased].
 
 ## [Unreleased]
-
-- Outside corners are checked (MOLD-CORNER, now titled "Corner radius"): a square or small outside corner behind a rounded inside corner leaves a thick lump that sinks. It is reported when the section across the corner is over 1.25 x the wall; the outside radius should be the inside radius plus the wall. **Round corners** rounds such an outside corner with that radius, and when it rounds a sharp inside corner it now rounds the outside corner behind it in the same undo step. An outside edge on the parting plane stays sharp (CamCraftLabs#614).
-- **Make mold** now chooses the gate from the part: into the thickest wall at the parting line, at an end of the long axis, with the shortest flow path, and never on a cosmetic face. The panel shows a `Gate: ...` note with the place and the reason, and a `Weld-line risk` note behind each hole in the part. A flow path above the material's ratio is reported (CamCraftLabs#578).
-- **Make mold** and `mold make --gate` take the gate type: edge (the default, as before), fan, tab or tunnel (submarine), each sized by its rule with its book and page (MOLD-GATE-FAN, MOLD-GATE-TAB, MOLD-GATE-TUNNEL). A pin gate needs a three-plate mold, which is not built, so it is refused with that reason; an unknown type is refused (CamCraftLabs#577).
-- A **Hints** table below the findings: where to gate, where weld lines are likely (behind holes, round boss cores, between gates) and the last place to fill, as advice with the rule and the book each comes from. Click a hint to select its faces (CamCraftLabs#571).
-- **Make mold** in the panel cuts the mold of `mold make` into the design in one undo step: a two-plate injection mold with sprue, runner, gate, vents, ejector and dowel holes for the machine chosen in Settings (new field), or a gravity mold. The shot, clamp, flow and size findings show in the panel, and a mold that does not fit the machine is refused with the reason (CamCraftLabs#576).
-- The dialog takes side actions: the ways slides leave the part, across the pull (`+y`, or `+y;-x`). An undercut that a side action frees is now a costed finding (MOLD-SIDE-ACTION) with the slide's travel, angle pin and heel block, not "Cannot be made as designed" (CamCraftLabs#569).
-- Ribs set too close together are reported (MOLD-RIB): parallel ribs less than 2 x the wall apart, centre to centre, as costly, and from 2 to 3 x as a note (CamCraftLabs#568).
-- A boss joined to a wall or rib is found as a boss, not reported as a thick section (MOLD-THICK). When the joint itself is a thick lump, a MOLD-BOSS finding asks for a thin connecting rib instead (CamCraftLabs#568).
-- The pull can be any direction: pick a flat face (the pull is the way it faces) or a straight edge, or type x,y,z. Before, the panel offered only the six axes.
 
 ## [0.1.1] - 2026-12-16
 

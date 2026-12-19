@@ -1,8 +1,11 @@
-//! The mold rule table (data/mold/rules.json), in the form of data/machinability/rules.json, with
-//! the source registry that the other data files point to, and the open source questions.
+//! The mold rule table (data/mold/rules.json, and one file per rule, source and open question in
+//! rules/, sources/ and open_questions/, CamCraftLabs#695), in machinability's form, with the
+//! source registry that the other data files point to, and the open source questions.
 //! Provenance: our own rule texts and checks; the sources are named in the data.
 
+use crate::collected;
 use findings::Severity;
+use machinability::rules::fill;
 use serde::Deserialize;
 use std::collections::BTreeMap;
 
@@ -39,6 +42,13 @@ pub struct Rule {
     /// the part check runs have them.
     #[serde(default)]
     pub limits: BTreeMap<String, f64>,
+    /// True for a rule of the plastic part check that its lists show (the "what was checked" list,
+    /// the MCP tool). Such a rule has a sketch and a seeded case.
+    #[serde(default)]
+    pub part_check: bool,
+    /// The file in crates/mold/tests that seeds the rule, when no part of expected.json fires it.
+    #[serde(default)]
+    pub seeded_by: Option<String>,
 }
 
 /// A source that the value tables point to by id.
@@ -82,9 +92,12 @@ pub struct ServiceTip {
 pub struct Rules {
     pub version: u32,
     pub note: String,
+    #[serde(default)]
     pub sources: BTreeMap<String, SourceEntry>,
+    #[serde(default)]
     pub rules: BTreeMap<String, Rule>,
     pub service_tips: BTreeMap<String, ServiceTip>,
+    #[serde(default)]
     pub open_questions: BTreeMap<String, OpenQuestion>,
 }
 
@@ -158,6 +171,14 @@ impl Rule {
 }
 
 impl Rules {
+    /// The rules of the plastic part check (CamCraftLabs#232), by id.
+    pub fn part_check(&self) -> impl Iterator<Item = (&str, &Rule)> {
+        self.rules
+            .iter()
+            .filter(|(_, r)| r.part_check)
+            .map(|(id, r)| (id.as_str(), r))
+    }
+
     /// A number of a rule's `limits`; an error names the rule and the key.
     pub fn limit(&self, rule: &str, key: &str) -> Result<f64, String> {
         self.rules
@@ -173,7 +194,15 @@ pub fn parse_rules(json: &str) -> Result<Rules, String> {
 }
 
 pub fn rules() -> Result<Rules, String> {
-    parse_rules(crate::RULES_JSON)
+    let mut r = parse_rules(crate::RULES_JSON)?;
+    fill("mold rules", &mut r.rules, collected::RULES)?;
+    fill("mold sources", &mut r.sources, collected::SOURCES)?;
+    fill(
+        "mold open_questions",
+        &mut r.open_questions,
+        collected::OPEN_QUESTIONS,
+    )?;
+    Ok(r)
 }
 
 /// The rules that cite a book, a data sheet or a manual.

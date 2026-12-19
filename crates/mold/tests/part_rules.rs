@@ -2,7 +2,7 @@
 //! CamCraftLabs#231: its ten rules are in the table with their limits, every limit is read by
 //! the code, and its plastics have a checked wall range and strippable undercut.
 
-use mold::hit::{HitSpec, PART_RULES, hit};
+use mold::hit::{HitSpec, hit};
 use mold::{data, material, rules};
 use std::path::Path;
 
@@ -26,13 +26,10 @@ fn a_strippable_undercut_is_not_reported_as_too_deep_to_strip() {
 }
 
 #[test]
-fn the_ten_rules_of_the_part_check_are_in_the_table_with_their_sources() {
+fn the_rules_of_the_part_check_are_in_the_table_with_their_sources() {
     let r = rules::rules().expect("rules");
-    for id in PART_RULES {
-        let rule = r
-            .rules
-            .get(id)
-            .unwrap_or_else(|| panic!("{id} is not in rules.json"));
+    assert!(r.part_check().count() >= 11);
+    for (id, rule) in r.part_check() {
         assert!(!rule.suggestions.is_empty(), "{id}");
         assert!(rule.processes.iter().any(|p| p == "injection"), "{id}");
     }
@@ -42,7 +39,7 @@ fn the_ten_rules_of_the_part_check_are_in_the_table_with_their_sources() {
 #[test]
 fn a_finding_of_the_part_check_takes_its_texts_and_checked_source_from_the_table() {
     let r = rules::rules().expect("rules");
-    for id in PART_RULES {
+    for (id, _) in r.part_check() {
         let h = hit(
             &r,
             HitSpec {
@@ -145,9 +142,12 @@ fn an_open_wall_or_strip_limit_is_held_by_its_question_and_never_guessed() {
 #[test]
 fn every_limit_of_the_table_is_read_by_the_code() {
     let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
-    let code: String = std::fs::read_dir(&src)
-        .expect("src")
-        .map(|e| std::fs::read_to_string(e.expect("entry").path()).expect("read"))
+    let code: String = [src.join("checks"), src]
+        .iter()
+        .flat_map(|dir| std::fs::read_dir(dir).expect("src"))
+        .map(|e| e.expect("entry").path())
+        .filter(|p| p.is_file())
+        .map(|p| std::fs::read_to_string(p).expect("read"))
         .collect();
     let r = rules::rules().expect("rules");
     for (id, m) in &r.rules {

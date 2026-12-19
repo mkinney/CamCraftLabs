@@ -1,3 +1,8 @@
+---
+issue: 220
+summary: "machinability SolidCraft plugin: route 1 (export STEP to an approved folder, read it with the page's reader), faces named and selected through `model.faces` matching, `wit-bindgen` on wasm32 only with SolidCraft's WIT copied (Apache-2.0), wasm-bindgen imports as trap-only adapters, a CI lane through SolidCraft headless with the CLI's result as each part's expected reply; gaps: no re-rating from a listener, folder grant and 1 MiB read limit, no fuel figure (`craft:host/limits` not linked), desktop panel not checked by a person"
+---
+
 ## CamCraftLabs#220 - machinability: SolidCraft plugin that rates the open design
 
 **Decided.**

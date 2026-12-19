@@ -30,6 +30,8 @@ A PR that completes an issue has `Fixes #N` in its body, so the merge closes the
 
 **Produce, then report.** A tool is done when a person can use it: a page on the evaluation site, a downloadable build, a Discord command that answers, or code folded into CamCraft. Work one tool through to usable before the next. A job reports the link to what it made, not an audit. No audit comments on issues; a PR body says what it adds and what remains.
 
+**No shared lists.** A PR adds files of its own, and no line to a list that other PRs also edit ([docs/layout.md](docs/layout.md)): the index line of a decision is in the front matter of its file, a changelog entry is a file `crates/<plugin>/changelog.d/<issue>-<slug>.md`, and each rule, sketch and check is a file.
+
 **Decisions: critical ones only.** A PR writes `docs/decisions/<issue>-<slug>.md` (see [docs/decisions/README.md](docs/decisions/README.md)) only when it decides something critical:
 - safety of machine output (what G-code is accepted, refused or emitted; a check that can pass a bad program),
 - clean room or licence (a source, a GPL boundary, a dependency),

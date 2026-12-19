@@ -1,0 +1,27 @@
+{
+  "severity": "costly",
+  "title": "Ejection that marks or sticks",
+  "why": "Small or badly placed pins pierce the part or leave it stuck.",
+  "numbers": "Pins as large as possible (one 8 mm pin is better than four 4 mm pins), near corners, under bosses, at rib crossings, on the moving half (Bryce, Dangel); straight pins come from 1.5 to 25 mm (Menges).",
+  "processes": [
+    "injection",
+    "gravity-permanent"
+  ],
+  "source": "Bryce, Plastic Injection Molding, vol. III Mold Design and Construction Fundamentals (SME, 1998), ejector pin location and size; Dangel, Injection Molds for Beginners (2nd ed., Hanser, 2020), ejectors; Menges, Michaeli and Mohren, How to Make Injection Molds (3rd ed., Hanser, 2001), design and dimensions of ejector pins",
+  "source_checked": true,
+  "pages": [
+    "30, 83",
+    "167",
+    "426"
+  ],
+  "limits": {
+    "pin_min_mm": 1.5,
+    "pin_max_mm": 25.0
+  },
+  "suggestions": [
+    {
+      "fix": "Use fewer, larger pins on strong areas of the part.",
+      "trade_off": "Larger witness marks."
+    }
+  ]
+}

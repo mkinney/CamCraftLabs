@@ -23,10 +23,23 @@ fn the_parts_fire_every_rule_of_the_table() {
         .flat_map(|p| p["rules"].as_object().expect("rules").keys().cloned())
         .collect();
     // The plastic part check (CamCraftLabs#232) and the casting part check (CamCraftLabs#235).
-    let table: BTreeSet<String> = mold::hit::PART_RULES
-        .iter()
-        .chain(mold::cast::PART_RULES.iter())
-        .map(|s| s.to_string())
+    // A rule with `seeded_by` has its case in that test file instead.
+    let r = mold::rules::rules().expect("rules");
+    let mut seeded = BTreeSet::new();
+    for (id, rule) in r.part_check() {
+        if let Some(file) = &rule.seeded_by {
+            let path = format!("{}/tests/{file}", env!("CARGO_MANIFEST_DIR"));
+            let test = std::fs::read_to_string(&path).expect(&path);
+            assert!(test.contains(id), "{path} does not name {id}");
+            seeded.insert(id.to_string());
+        }
+    }
+    let fired: BTreeSet<String> = fired.union(&seeded).cloned().collect();
+    let table: BTreeSet<String> = r
+        .part_check()
+        .map(|(id, _)| id)
+        .chain(mold::cast::PART_RULES)
+        .map(str::to_string)
         .collect();
     assert_eq!(
         fired, table,

@@ -1,3 +1,8 @@
+---
+issue: 578
+summary: "`mold make` chooses the edge gate from the part and replaces item 6 of 234 (one cavity): ranked by no cosmetic face, within the material's flow ratio, the thickest wall (within 5 %), an end of the long axis (more than 5 % longer), the shortest flow path; CLI `--gate -x|+x|-y|+y|X,Y` (point within 1 mm of a side's outermost edge) and `--cosmetic F1,F2`, refused with several cavities; plan `gate_place`, plugin reply `mold.gate`, MOLD-GATE notes with a weld-line estimate behind holes; the margins, tolerance, grid and order are our own"
+---
+
 ## CamCraftLabs#578 - mold make: the gate goes where the part says
 
 **Decided (by the change's author, in PR #603; not an owner decision).** This replaces item 6 of

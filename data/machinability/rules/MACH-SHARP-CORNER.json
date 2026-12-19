@@ -1,0 +1,27 @@
+{
+  "severity": "will_fail",
+  "title": "Sharp inside corner",
+  "why": "A rotating cutter is round, so it leaves its own radius in every inside corner that runs along its axis. A corner with zero radius cannot be cut as drawn.",
+  "source": "Chitale and Gupta, Product Design and Manufacturing (7th ed., PHI Learning, 2023), design for machining ease: slots and recesses, corner radius of the cutter; Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.6 milling: sharp inside corners avoided, the radius left by the cutter; Sandvik Coromant, Milling inside corners, https://www.sandvik.coromant.com/en-us/knowledge/milling/milling-inside-corners; Xometry, 10 Tips to Improve Your CAD Designs for CNC Machining (updated 2026-02-27), https://www.xometry.com/resources/machining/10-tips-improve-cad-cnc-design/",
+  "source_checked": true,
+  "pages": [
+    "179-180",
+    "4.65, 4.67",
+    "sections Roughing and Finishing, read 2026-12-10",
+    "Tip #6 Add a Radius When Designing Internal Vertical Edges, read 2026-12-10"
+  ],
+  "suggestions": [
+    {
+      "fix": "Add an inside corner radius about 1.3 times the radius of the tool that you plan to use (for example R4 for a 6 mm end mill), so that the tool does not wrap the whole corner.",
+      "trade_off": "The mating part must have an outside corner radius or a chamfer that clears it."
+    },
+    {
+      "fix": "Add a dog-bone relief at the corner, a small round cut that goes past the corner.",
+      "trade_off": "The relief shows on the part; it does not suit a sealing or a cosmetic face."
+    },
+    {
+      "fix": "Make the corner by EDM or broaching.",
+      "trade_off": "A different process and a higher cost for each part."
+    }
+  ]
+}

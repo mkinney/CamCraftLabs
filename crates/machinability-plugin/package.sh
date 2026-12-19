@@ -21,7 +21,10 @@ if ! command -v wasm-tools >/dev/null 2>&1; then
   cargo install --locked --quiet wasm-tools@1.243.0 --root "$root/target/wasm-tools"
   PATH="$root/target/wasm-tools/bin:$PATH"
 fi
-cargo build -p machinability-plugin --lib --release --target wasm32-unknown-unknown --locked
+# The checks are collected by build.rs with their full path: keep the path of this machine out of
+# the module (CamCraftLabs#695).
+RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=$root=." \
+  cargo build -p machinability-plugin --lib --release --target wasm32-unknown-unknown --locked
 core="$root/target/wasm32-unknown-unknown/release/machinability_plugin.wasm"
 
 rm -rf "$out"

@@ -1,3 +1,8 @@
+---
+issue: 315
+summary: "machinability plugin memory: the manifest asks for 512 MiB (approved at install; open for the owner), about ten times the larger peak CI measures on the demo part and a part of about 500 faces (48.5 MiB), with CI failing above half; the surface-point list is allocated once and the ray grids one direction at a time (no change of result); a rating whose estimated need is over the memory left is refused in plain words; a panel run that fails before any change ends without error and the panel shows the problem and what to do, while a fix that failed after its fillet still fails so SolidCraft rolls it back"
+---
+
 ## CamCraftLabs#315 - machinability plugin: memory request, memory cut, failed runs in the panel
 
 **Decided:** items 2 to 5. **Open for the owner:** item 1 (the request size). The [owner's comment on #315](https://github.com/mkinney/CamCraftLabs/issues/315#issuecomment-7605286899) asks to keep the request as small as measurements allow, and no owner comment records 512 MiB. About 100 MiB (under the 128 MiB default, so no approval at install) is the other choice; see "Why 512 MiB and not twice 48.5" and "Cost to change".

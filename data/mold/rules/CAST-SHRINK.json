@@ -1,0 +1,26 @@
+{
+  "severity": "note",
+  "title": "Pattern and mold scaled by the metal's shrinkage",
+  "why": "The metal contracts as it solidifies and cools; the allowances are guides that depend on shape and mold rigidity.",
+  "numbers": "Per metal in materials.json: aluminium 1.3 % (5/32 in/ft), Zamak 0.4-0.5 %, ZA-8 0.8 %, ZA-12 0.75 %, bronze 1/8-1/4 in/ft.",
+  "processes": [
+    "gravity-permanent",
+    "gravity-sand",
+    "gravity-plaster",
+    "zamak-gravity",
+    "pewter-silicone"
+  ],
+  "source": "ASM Handbook vol. 15, Casting (ASM International, 1988), pattern shrinkage allowances; US Navy, Foundry Manual (1958), copy without printed page numbers, Table 4 pattern shrinkage; Nyrstar, Zamak technical data sheet (2020), physical data",
+  "source_checked": true,
+  "pages": [
+    "PDF p. 422",
+    "PDF p. 28",
+    "PDF p. 1"
+  ],
+  "suggestions": [
+    {
+      "fix": "Scale the cavity by the metal's allowance; leave machining stock on critical faces.",
+      "trade_off": "A first casting sets the final correction."
+    }
+  ]
+}

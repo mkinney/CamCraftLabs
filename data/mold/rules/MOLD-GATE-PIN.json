@@ -1,0 +1,22 @@
+{
+  "severity": "will_fail",
+  "title": "Pin gate on a two-plate mold",
+  "why": "A pin (pinpoint) gate is fed from a runner in a floating plate, so it needs a three-plate mold; a two-plate mold has nowhere to put that runner.",
+  "numbers": "Orifice 0.5-0.8 x the wall, usually 0.8-2.0 mm, land 0.2-0.5 mm (Gastrow); 0.5-2.5 mm (Jones). It needs a three-plate mold, which mold make does not build, so mold make refuses it.",
+  "processes": [
+    "injection",
+    "epoxy-tooling"
+  ],
+  "source": "Gastrow, Injection Molds (4th ed., Hanser, 2006), the pinpoint gate in a three-plate mold; Jones, The Mould Design Guide (Smithers Rapra, 2008), pin gates",
+  "source_checked": true,
+  "pages": [
+    "2-6",
+    "355-371"
+  ],
+  "suggestions": [
+    {
+      "fix": "Use an edge, fan, tab or tunnel gate on the two-plate mold, or build a three-plate mold.",
+      "trade_off": "A gate mark on the part's side, or a costlier mold."
+    }
+  ]
+}

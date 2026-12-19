@@ -20,6 +20,7 @@ on:
       - "crates/plugin-panel/**"
       - "crates/plugin-release/**"
       - "data/mold/**"
+      - "build-support/**"
       - "release/solidcraft-moldability/**"
       - "release/solidcraft-machinability/**"
       - "tools/mold-parts/**"
@@ -34,6 +35,7 @@ on:
       - "crates/machinability-web/**"
       - "crates/plugin-panel/**"
       - "data/mold/**"
+      - "build-support/**"
       - "release/solidcraft-moldability/**"
       - "tools/mold-parts/**"
 permissions:

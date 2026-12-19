@@ -8,8 +8,8 @@ use crate::near::{self, Envelope};
 use crate::rules::{Hit, Rules, rules};
 use crate::settings::{Settings, label, setups_text};
 use crate::{
-    angles, chamfers, coolant, corners, edges, finish, freeform, hold, holes, material, plan,
-    sheet, small, specs, stock, summary, tapped, threads, tubes, walls, waste, workhold,
+    angles, chamfers, checks, coolant, corners, edges, finish, freeform, hold, holes, material,
+    plan, sheet, small, specs, stock, summary, tapped, threads, tubes, walls, workhold,
 };
 use findings::{Report, Severity};
 use serde::Serialize;
@@ -142,7 +142,15 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     hits.extend(sheet::fold_hits(&rules, brep, &folds, s));
     let sheet = sheet::detect(brep, &mesh, &acc);
     hits.extend(sheet.as_ref().map(|sh| sheet::sheet_hit(&rules, brep, sh)));
-    hits.extend(waste::check(&rules, brep));
+    hits.extend(checks::run(&checks::Part {
+        rules: &rules,
+        brep,
+        mesh: &mesh,
+        access: &acc,
+        setups: &set,
+        settings: s,
+        material: (&mat_id, &mat),
+    })?);
     hits.extend(holes::check(&rules, brep, &mesh, s));
     let size_hits = stock::check(&rules, brep, s);
     let travel_failed = size_hits.iter().any(|h| h.finding.rule_id == "MACH-TRAVEL");

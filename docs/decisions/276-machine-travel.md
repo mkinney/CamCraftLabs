@@ -1,3 +1,8 @@
+---
+issue: 276
+summary: "machinability machine picker: `data/machinability/machines.json` (44 mills and routers, stroke in mm with the maker's figures, source and date read, CamCraft file name and a same/half/differs check of the file's travel) takes its numbers from the owner's spec-sheet research, not from CamCraft's `.mch` travel (a span around home, or not the stroke); CamCraft (Apache-2.0) gives the ids and the list; non-mills, templates, machines with no published travel and the DNM 5700 files are left out with a reason; the page draws the travel and stock as Envelope and Stock boxes"
+---
+
 ## CamCraftLabs#276 - machine travel by maker and model
 
 **Decided.** `data/machinability/machines.json` is the list behind `--machine`, MCP `machine`, `list_machines`, `machinability machines` and the page's picker. Each entry has `id`, `maker`, `model`, `kind` (`mill` or `router`), `travel_mm` (the X, Y and Z stroke), `units` and `published` (the figures as the maker writes them), `source` and `read` (where and when), and, when CamCraft has a file for it, `camcraft_file`, `camcraft_span_mm` and `camcraft_check`; `note` keeps what the research said about a weak or disputed number. `left_out` names each CamCraft machine file that is not in the list, with the reason. Inch figures are turned into mm exactly (1 in = 25.4 mm) and not rounded further, so `published` and `travel_mm` say the same thing (a test checks it).

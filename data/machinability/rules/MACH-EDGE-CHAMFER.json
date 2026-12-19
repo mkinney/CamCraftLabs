@@ -1,0 +1,26 @@
+{
+  "severity": "costly",
+  "title": "Outside chamfer at an odd angle",
+  "why": "A chamfer on an outside edge is cut in one pass along the edge by a chamfer mill, countersink or spot drill whose angle matches it, and is then no problem. Stock chamfer tools come in a few angles only; a chamfer at any other angle is cut flat with the part tilted to that angle (one more setup), or finished in 3D, a ball end mill stepping across it in many small passes; that takes far longer.",
+  "source": "Shars Tool, 2022 Tool Catalog: carbide chamfer mills of 60, 82, 90, 100 and 120 degrees; Little Machine Shop, Catalog 33 (Early 2021): 90 degree drill-mills for chamfering edges, 60 degree centre drills, and 82 degree countersinks for deburring; Smith, CNC Machining Technology, Vol. III: Part Programming (Springer-Verlag, 1993), ch. 5: 3-dimensional surfaces line-milled with ball-ended cutters, the tool path judged by its scallop width and height",
+  "source_checked": true,
+  "pages": [
+    "100",
+    "18, 20",
+    "313"
+  ],
+  "suggestions": [
+    {
+      "fix": "Change the chamfer to a stock chamfer-tool angle: 60, 82, 90, 100 or 120 degrees included (a 45 degree chamfer is a 90 degree tool), cut in one pass.",
+      "trade_off": "The edge changes a little; check the drawing and the mating parts."
+    },
+    {
+      "fix": "Tilt the part to the chamfer angle (a sine vise, an angle plate or a tilting table) and cut the chamfer flat with an end mill.",
+      "trade_off": "One more setup, and the angle is only as good as the tilt."
+    },
+    {
+      "fix": "Accept 3D finishing with a ball end mill in many stepover passes across the chamfer.",
+      "trade_off": "A longer cycle and a scalloped surface; a finer scallop needs more passes."
+    }
+  ]
+}

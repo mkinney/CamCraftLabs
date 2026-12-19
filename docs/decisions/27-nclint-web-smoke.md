@@ -1,3 +1,8 @@
+---
+issue: 27
+summary: "nc-lint web headless smoke test: drives the system Chrome over the DevTools protocol with Node's built-in WebSocket (no new dependency), and checks in CI that the picker equals the engine's list, the seeded findings cite document and page, every control lints, and the console stays clean"
+---
+
 ## CamCraftLabs#27 - nc-lint web: the headless-browser smoke test, with no new dependency
 
 This completes item 3 of CamCraftLabs#96, the last open item of CamCraftLabs#27's "Done means" after its audit.

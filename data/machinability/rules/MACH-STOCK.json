@@ -1,0 +1,18 @@
+{
+  "severity": "will_fail",
+  "title": "Part is larger than the stock",
+  "why": "The part must fit inside the stock block, in some orientation, or it cannot be cut from it.",
+  "source": "Own rule: the part must fit the stock",
+  "source_checked": true,
+  "suggestions": [
+    {
+      "fix": "Use a larger stock size.",
+      "trade_off": "More material and a higher cost."
+    },
+    {
+      "fix": "Make the part smaller or in two pieces.",
+      "trade_off": "The design changes."
+    }
+  ],
+  "seeded_by": "settings.rs"
+}

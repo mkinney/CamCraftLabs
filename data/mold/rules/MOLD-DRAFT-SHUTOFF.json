@@ -1,0 +1,22 @@
+{
+  "severity": "costly",
+  "title": "Shut-off face with too little draft",
+  "why": "Where core and cavity steel slide on each other, a steep face wears and starts to flash.",
+  "numbers": "At least 3 deg (Protolabs, Xometry 3-5 deg). No book page was found.",
+  "processes": [
+    "injection",
+    "epoxy-tooling"
+  ],
+  "source": "Protolabs, Plastic Injection Molding Design Guidelines, https://www.protolabs.com/services/injection-molding/plastic-injection-molding/design-guidelines/; Xometry, On-Demand Webinar: The Path to Production, https://www.xometry.com/resources/injection-molding/on-demand-webinar-the-path-to-production-injection-molding/",
+  "source_checked": true,
+  "pages": [
+    "section Shutoffs, read 2026-12-10",
+    "draft rules of the webinar, read 2026-12-10"
+  ],
+  "suggestions": [
+    {
+      "fix": "Give each shut-off face at least 3 deg.",
+      "trade_off": "The opening it forms tapers."
+    }
+  ]
+}
