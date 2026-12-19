@@ -99,9 +99,15 @@ when a text is written in the code, an id has no text, or a text has no use.
   reviewed says so.
 - **The language** is English until SolidCraft's plugin API gives the user's; `language()` in
   `src/text.rs` is the one place to read it.
-- **Still English in the code of other crates:** what a finding or a hint says, the material and
-  machine names, the shop report and the reader's errors. The `mold` crate makes them for the
-  command-line tool and the web page too.
+- **Findings** come from the `mold` crate, for the command-line tool and the web page too. What the
+  checks of walls, draft, undercuts, side actions, corners, ribs, bosses, gussets and holes say is in
+  its own catalog, `crates/mold/src/catalog/en.rs`; the code asks with
+  `tr!("boss.wall.measure", t = f2(t))`. `crates/mold/tests/catalog.rs` lists the files whose texts
+  are still in the code, and refuses a text in the code of any other file.
+- **Still English in the code:** the other findings (hinges, snaps, threads, lettering, warp,
+  shut-offs, casting, rubber, rotational molding), the hints, the mold that Make mold plans, the rule
+  titles and reasons in `data/mold/rules/`, the material and machine names, the shop report and the
+  reader's errors.
 
 ## Tests
 
