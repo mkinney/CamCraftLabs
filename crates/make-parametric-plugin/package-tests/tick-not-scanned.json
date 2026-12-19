@@ -1,0 +1,7 @@
+{
+  "entry": "tick",
+  "description": "A click on a row before any Scan says to press Scan first.",
+  "design": "plate.sc",
+  "params": {"panel": "make-parametric", "event": "select", "path": "/groups", "row": "g1", "value": null},
+  "expect": {"reply": {"result": {"done": false, "status": "Press Scan first."}}}
+}

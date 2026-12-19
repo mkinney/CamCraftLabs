@@ -1,0 +1,7 @@
+{
+  "entry": "apply",
+  "description": "names given as a list instead of a map from a group to its new name is refused before anything is changed.",
+  "design": "plate.sc",
+  "params": {"groups": ["m6_clearance"], "names": ["holes"]},
+  "expect": {"error": "invalid_input", "message": "is not a group"}
+}
