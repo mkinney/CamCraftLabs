@@ -1,0 +1,41 @@
+{
+ "commit": "f04d12018cb3fda02edeb7afb546b40ea0396e3f",
+ "languages": {
+  "zh-CN": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 337,
+    "ok": 249,
+    "other_sense": 88,
+    "violations": []
+   }
+  },
+  "de": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 345,
+    "ok": 268,
+    "other_sense": 77,
+    "violations": []
+   }
+  },
+  "fr": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 274,
+    "ok": 230,
+    "other_sense": 43,
+    "violations": [
+     {
+      "page": "guide/design-approach.md",
+      "hash": "db6ba3e7aedf1a2f",
+      "term": "groove"
+     }
+    ]
+   }
+  }
+ }
+}
