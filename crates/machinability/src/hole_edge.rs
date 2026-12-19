@@ -1,38 +1,22 @@
 //! Thin webs beside holes (MACH-HOLE-EDGE, CamCraftLabs#612): the material between a hole and a
 //! flat side face of the part, and between two holes with parallel axes, over their common depth.
-//! Provenance: our own geometry (axis-to-plane and axis-to-axis distances, rays to confirm the
-//! side face); the limits are `min_wall` and the 1.5 x D edge distance of rules.json.
+//! Provenance: our own geometry (axis-to-plane and axis-to-axis distances; the side
+//! faces are in `hole_side.rs`); the limits are `min_wall` and the 1.5 x D edge distance of rules.json.
 
 use crate::brep::Brep;
 use crate::cyl::{self, CylGroup};
 use crate::geom::{Mesh, V, add, cross, dot, len, scale, sub};
+use crate::hole_side::{EDGE_RATIO, PARALLEL, Side, nearest_side};
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::Settings;
 use findings::Severity;
 
-/// A side face is parallel to the hole axis within this (sine of the angle).
-const PARALLEL: f64 = 0.02;
-/// Hole centre closer to a side face than this many diameters: a note.
-const EDGE_RATIO: f64 = 1.5;
-/// Depth levels at which a ray confirms that the side face is the first one beside the hole.
-const LEVELS: [f64; 5] = [0.1, 0.3, 0.5, 0.7, 0.9];
 /// A face that borders the cut of the cylinder within this many radii counts as touching it. It is
 /// wide on purpose: the opening of a shallow cut moves a lot with a small error of the radius or
 /// the centre. It only picks the faces to look at; `wall_is_open` decides.
 const BORDER: f64 = 0.05;
 /// Two faces of one hole wall that meet within this angle (radians) make a seam, not an opening.
 const SEAM: f64 = 1e-4;
-/// The ray starts this far into the material from the hole wall.
-const START: f64 = 1e-3;
-
-/// The thinnest web of one hole to a side face: the web, the axis-to-face distance, the face.
-#[derive(Debug, Clone, Copy)]
-struct Side {
-    web: f64,
-    centre: f64,
-    face: usize,
-}
-
 /// The findings: one for each hole with a side face too near, one for each pair of holes with a
 /// web under `min_wall`. Holes whose faces are in `skip` (the tubes of MACH-THIN-CYL-WALL) are
 /// left out.
@@ -211,55 +195,6 @@ fn triangle_hits_rect(t: [[f64; 2]; 3], r: [f64; 4]) -> bool {
         }
     }
     true
-}
-
-/// The side face with the thinnest web that is worth a finding (web under `min_wall`, or the
-/// centre under 1.5 x D from it), confirmed by a ray from the hole wall at some depth level.
-fn nearest_side(brep: &Brep, mesh: &Mesh, g: &CylGroup, s: &Settings) -> Option<Side> {
-    let d = 2.0 * g.radius;
-    let mut best: Option<Side> = None;
-    for f in brep.faces.iter().filter(|f| f.kind == "plane") {
-        let n = f.normal;
-        if (len(n) - 1.0).abs() > 1e-3 || dot(n, g.axis).abs() > PARALLEL {
-            continue;
-        }
-        let Some(p) = f.vertices.first().copied().or(f.origin) else {
-            continue;
-        };
-        let centre = dot(sub(p, g.centre), n);
-        let web = centre - g.radius;
-        // A face behind the axis, or one that the hole breaks through (open at the side).
-        if web <= 1e-6 {
-            continue;
-        }
-        if web >= s.min_wall - 1e-6 && centre >= EDGE_RATIO * d - 1e-6 {
-            continue;
-        }
-        if best.is_some_and(|b| b.web <= web) || !first_beside(mesh, g, n, web, f.id) {
-            continue;
-        }
-        best = Some(Side {
-            web,
-            centre,
-            face: f.id,
-        });
-    }
-    best
-}
-
-/// True when a ray from the hole wall along `n` meets face `face` first, at the web distance,
-/// at one depth level at least: the face is beside the hole and no other face is between.
-fn first_beside(mesh: &Mesh, g: &CylGroup, n: V, web: f64, face: usize) -> bool {
-    LEVELS.iter().any(|k| {
-        let along = (k - 0.5) * g.depth;
-        let o = add(
-            add(g.centre, scale(g.axis, along)),
-            scale(n, g.radius + START),
-        );
-        mesh.hit(o, n).is_some_and(|(t, tri)| {
-            mesh.tris.get(tri).is_some_and(|x| x.face == face) && (t + START - web).abs() < 1e-3
-        })
-    })
 }
 
 /// The web between two holes with parallel axes that share some depth; `None` for holes that

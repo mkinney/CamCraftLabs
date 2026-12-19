@@ -5,6 +5,9 @@ use crate::brep::{Edge, Face};
 use crate::rules::rules;
 use std::f64::consts::{PI, TAU};
 
+#[path = "hole_side_tests.rs"]
+mod side;
+
 fn plane(id: usize, normal: V, vertices: [V; 4]) -> Face {
     Face {
         id,
