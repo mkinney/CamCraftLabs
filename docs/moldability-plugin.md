@@ -26,7 +26,9 @@ The decisions: [decisions/371-moldability-plugin.md](decisions/371-moldability-p
   is Markdown in that folder. `mold check --format report` prints the same report.
 - **Fix draft** and **Round corners** (entries `fix-draft` and `fix-corners`, jobs; a tool call may
   give `finding`) change a design of one body, each in one undo step: `solid.draft` as the check
-  offers it, or one `solid.fillet` of the sharp inside edges. The part is checked again; the change
+  offers it, or one `solid.fillet` of the sharp inside edges and one more of the sharp outside
+  edges behind them or behind a rounded inside corner, with the inside radius plus the wall
+  (CamCraftLabs#614; outside edges in the parting plane stay sharp). The part is checked again; the change
   is deleted when a targeted finding is still there or a new one appears
   ([decisions/565-moldability-fix.md](decisions/565-moldability-fix.md)). A fix that is kept
   records the changed design as the checked one, so the panel is not out of date after it.
@@ -40,8 +42,8 @@ The decisions: [decisions/371-moldability-plugin.md](decisions/371-moldability-p
   [`mold make`](mold.md) (`mold::make::make`, the same function the CLI calls) on a design of one
   body with the saved settings and the injection machine chosen in the dialog (`machine`, section
   Mold; there is no default machine, as in the CLI; a gravity process takes none) and the gate
-  type (`gate`, section Mold: edge by default, fan, tab or tunnel; pin is refused because it needs
-  a three-plate mold; `mold make --gate`, CamCraftLabs#577). The panel shows
+  type (`gate`, section Mold: edge by default, fan, tab or tunnel, or pin, which makes a
+  three-plate mold; `mold make --gate`, CamCraftLabs#577, CamCraftLabs#608). The panel shows
   the part check with the mold's findings after it (MOLD-SHOT, MOLD-CLAMP, MOLD-FLOW, MOLD-SIZE, or
   the casting feed checks). A fit finding that will fail refuses the mold with its text and
   nothing is changed; otherwise the commands of the CLI's script (without the offered draft) run

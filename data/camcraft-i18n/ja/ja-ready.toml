@@ -1,0 +1,23 @@
+# CamCraft interface: ja (for native review). Patch prepared in CamCraftLabs (#662 piece 5), not yet a CamCraft file.
+# Format: assets/i18n/README.md of CamCraft. Keys: the English keys of assets/i18n/zh-CN.toml at 743f1c3ed3.
+# Only strings that hold a glossary term (data/glossary); every other key falls back to English.
+# Sections are by confidence. Lines under "needs a native check" are proposals for the review sheet.
+
+# ---- ready: one glossary term, settled by books (high: a dictionary or two sources agree) (17) ----
+"Stock" = "素材"
+"Turning" = "旋削"
+"Undercut" = "アンダカット"
+"WCS" = "ワーク座標系"
+"tool" = "工具"
+"fixture" = "治具"
+"end mill" = "エンドミル"
+"drill" = "ドリル"
+"tap" = "タップ"
+"boring bar" = "中ぐり棒"
+"Tool" = "工具"
+"Work offset" = "ワーク原点オフセット"
+"Stock to leave" = "仕上げ代"
+"Flutes" = "刃数"
+"Feed" = "送り"
+"Tolerance" = "公差"
+"Spindle" = "主軸"

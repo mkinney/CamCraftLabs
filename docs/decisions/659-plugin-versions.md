@@ -2,8 +2,13 @@
 
 **Decided.** Machinability goes from 0.2.3 to 0.3.0 and Moldability from 0.1.1 to 0.2.0. Both are
 minor steps, because each adds checks or actions: Machinability adds tapped holes with **Confirm
-threads** (#651) and machine limits with MACH-SPINDLE-SPEED (#594); Moldability adds MOLD-CORE-PIN
-(#621), gate types (#602), the gate chosen from the part (#603) and new materials (#628).
+threads** (#651), machine limits with MACH-SPINDLE-SPEED (#594) and MACH-SHEET-HOLE for bent sheet
+parts (#641); Moldability adds MOLD-CORE-PIN (#621), gate types (#602), the gate chosen from the
+part (#603), new materials (#628), outside corners in MOLD-CORNER and **Round corners** (#614), the
+three-plate mold with a pin gate (#608), MOLD-SHRINK-ANISO (#645) and CAST-JUNCTION (#646).
+
+The releases contain what `main` has at their commit. A change that merges after this one and before
+the release goes into the new version's section too, not under `[Unreleased]`.
 
 The `[Unreleased]` sections become the new versions, dated 2026-12-18, with lines added for #594,
 #621, #628 and #607, which had none. Lines for changes that already shipped move under the release

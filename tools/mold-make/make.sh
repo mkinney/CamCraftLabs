@@ -3,7 +3,7 @@
 # SolidCraft headless: for each case the mold script and the part script (mold make), the two
 # halves and the drafted and scaled part as STEP (solidcraft-cli run ... --in the part's STEP),
 # and their STEP reader output (.brep.json). Our own script. The cases are the CASES,
-# EPOXY_CASES and SILICONE_CASES of crates/mold/tests/make_common/mod.rs.
+# EPOXY_CASES, PIN_CASES and SILICONE_CASES of crates/mold/tests/make_common/mod.rs.
 #
 # Usage: make.sh [OUT]   (default data/mold/make, the stored output that `cargo test` checks)
 # Needs: target/release/mold (cargo build --release -p mold; MOLD=<path> overrides it),
@@ -63,5 +63,8 @@ make_case thick-zamak thick --process zamak-gravity --material zamak-3
 # CamCraftLabs#236: EPOXY_CASES and SILICONE_CASES of make_common.
 make_case epoxy-clean clean --machine morgan-g100t --material pp --process epoxy-tooling \
   --mold-material sika-ec415
+# CamCraftLabs#608: PIN_CASES of make_common, three-plate molds.
+make_case pin-clean clean --machine morgan-g100t --material pp --gate pin
+make_case pin-draft-2 draft --machine tormach --material abs --gate pin --cavities 2
 make_case resin-boss boss --process resin-silicone --material smooth-cast-300 \
   --mold-material mold-star
