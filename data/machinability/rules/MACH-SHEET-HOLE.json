@@ -3,9 +3,9 @@
   "title": "Sheet-metal hole, tab or corner that punches or bends badly",
   "why": "A sheet-metal part is punched from a flat blank and then bent. A feature that is too small for the sheet's thickness, or too close to an edge or a bend, breaks tools or distorts.",
   "source": "Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), metal stampings: pierced hole size, webs between holes and to the edge, holes next to a bend, corner radii of the blank, narrow tabs and webs",
-  "source_checked": false,
+  "source_checked": true,
   "pages": [
-    "3.27, 3.29, 3.32, 3.34"
+    "3.27, 3.29-3.30, 3.32, 3.34"
   ],
   "suggestions": [
     {
@@ -48,6 +48,5 @@
       "trade_off": "The outline changes a little. A laser-cut part may keep its sharp corners.",
       "when": "sheet_sharp_corner"
     }
-  ],
-  "pages_open": "The pages are those CamCraftLabs#641 gives; its author had no copy of the book to read them again."
+  ]
 }

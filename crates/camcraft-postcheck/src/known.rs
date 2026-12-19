@@ -4,6 +4,7 @@
 
 use camcraft_nclint::token::{Block, Code};
 
+use crate::comp::Lead;
 use crate::state::{AXES, CycleWords, Effects, Plane, State, g, has_axis, is_cycle, value};
 use crate::transform::is_transform;
 
@@ -99,7 +100,8 @@ impl State {
         self.feed = Mode::Unknown;
         self.tool_selected = Mode::Unknown;
         self.spindle = Spindle::Unknown;
-        self.comp = false;
+        self.comp = Mode::Unknown;
+        self.lead = Lead::None;
         self.feed_switched = false;
         self.length_pending = false;
         self.transforms.forget();
@@ -186,6 +188,7 @@ impl State {
         if let Some(mc) = fx.motion_code {
             self.start_motion(mc);
         }
+        self.take_lead(b, &fx);
         if fx.takes_motion(b) {
             self.forget_motion(&fx);
             return;
@@ -240,8 +243,13 @@ impl State {
             } else {
                 Spindle::Unknown
             },
+            comp: self.comp.merge(ran.comp),
+            lead: if self.lead == ran.lead {
+                self.lead
+            } else {
+                Lead::Unsure
+            },
             // These make a finding only when they are certain.
-            comp: self.comp && ran.comp,
             feed_switched: self.feed_switched && ran.feed_switched,
             length_pending: self.length_pending && ran.length_pending,
             pos,
@@ -263,9 +271,10 @@ impl Effects {
 
 /// The codes outside [`reads_axes_in_active_mode`] that are never a motion mode: with no axis or
 /// arc words in their block, the motion mode stays. They are the transforms, G43.1, the block
-/// look-ahead of Haas (G103) and its smoothness (G187).
+/// look-ahead of Haas (G103), its smoothness (G187), and normal direction control (G40.1, G41.1,
+/// G42.1).
 pub(crate) fn is_setting(c: Code) -> bool {
-    is_transform(c) || matches!(c.1, 431 | 1030 | 1870)
+    is_transform(c) || matches!(c.1, 401 | 411 | 421 | 431 | 1030 | 1870)
 }
 
 /// The block has a word that a move can use: an axis, an arc centre or a radius.

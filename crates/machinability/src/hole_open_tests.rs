@@ -116,7 +116,7 @@ fn a_hole_with_its_axis_on_a_pocket_wall_is_the_bad_case() {
             "{}",
             f.what
         );
-        assert_eq!(measured(&h[0]), POINT_IN_OPEN, "pocket {deep}");
+        assert_eq!(measured(&h[0]), tr!(POINT_IN_OPEN), "pocket {deep}");
     }
 }
 
@@ -124,7 +124,7 @@ fn a_hole_with_its_axis_on_a_pocket_wall_is_the_bad_case() {
 fn a_hole_that_only_nicks_a_pocket_wall_keeps_its_point_in_solid_material() {
     let h = hole_at_pocket_wall(2.0, 12.0);
     assert_eq!(h.len(), 1, "{h:?}");
-    assert_eq!(measured(&h[0]), POINT_IN_SOLID);
+    assert_eq!(measured(&h[0]), tr!(POINT_IN_SOLID));
     assert!(!h[0].finding.why.text.contains("Bad case"));
 }
 
@@ -144,7 +144,7 @@ fn a_hole_in_the_web_between_two_pockets_is_open_on_both_sides() {
     let h = check_part(&hole_with_cut(2.0, 12.0, Cut::Web, 0.0));
     assert_eq!(h.len(), 1, "{h:?}");
     assert!(h[0].finding.what.contains("breaks through its side"));
-    assert_eq!(measured(&h[0]), POINT_IN_SOLID);
+    assert_eq!(measured(&h[0]), tr!(POINT_IN_SOLID));
 }
 
 #[test]
@@ -157,7 +157,7 @@ fn a_pocket_wall_with_draft_opens_the_side_as_a_straight_one_does() {
             assert!(h[0].finding.what.contains("breaks through its side"));
             assert_eq!(
                 measured(&h[0]),
-                POINT_IN_OPEN,
+                tr!(POINT_IN_OPEN),
                 "draft {draft}, pocket {deep}"
             );
         }

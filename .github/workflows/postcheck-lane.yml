@@ -1,7 +1,9 @@
 # Post checker lane (CamCraftLabs#663): runs camcraft-postcheck on the public Tormach (PathPilot)
 # and LinuxCNC goldens of NeoTech/Camcraft, runs LinuxCNC `rs274` (GPL, a separate program in a
 # throwaway container) on the same programs, and compares the two. Non-blocking: it reports, it
-# does not fail on a difference (docs/decisions/663-post-checker.md). CamCraft is cloned
+# does not fail on a difference (docs/decisions/663-post-checker.md). Before that, the checker
+# alone runs on the goldens of all four controls, also Haas and FANUC, which rs274 does not read;
+# an error there fails the lane (docs/decisions/663-tool-centre-point.md). CamCraft is cloned
 # read-only (sparse, no credentials kept).
 name: postcheck lane
 on:
@@ -12,6 +14,8 @@ on:
         default: main
   pull_request:
     paths:
+      - "lane/interpreter-container.sh"
+      - "lane/extract-interpreter.py"
       - ".github/workflows/postcheck-lane.yml"
       - "crates/camcraft-postcheck/**"
       - "harness/postcheck-rs274/**"
@@ -34,17 +38,25 @@ jobs:
           sparse-checkout: |
             crates/app/tests/golden/nc
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
+      - name: Goldens of all four controls, no errors
+        env:
+          CAMCRAFT_GOLDENS: ${{ github.workspace }}/camcraft/crates/app/tests/golden/nc
+          CAMCRAFT_REQUIRE_GOLDENS: "1"
+        run: cargo test -p camcraft-postcheck --test goldens -- --nocapture
       - name: Lists of programs
+        if: ${{ !cancelled() }}
         run: |
           cd camcraft/crates/app/tests/golden/nc
           ls tormach/*.nc inch/tormach/*.nc synth_tormach.nc > "$GITHUB_WORKSPACE/tormach.txt"
           ls linuxcnc/*.nc synth_linuxcnc.nc > "$GITHUB_WORKSPACE/linuxcnc.txt"
           wc -l "$GITHUB_WORKSPACE/tormach.txt" "$GITHUB_WORKSPACE/linuxcnc.txt"
       - name: PathPilot programs against rs274
+        if: ${{ !cancelled() }}
         run: |
           echo "NeoTech/Camcraft $CAMCRAFT_REF @ $(git -C camcraft rev-parse --short HEAD)"
           sh harness/postcheck-rs274/run.sh camcraft/crates/app/tests/golden/nc tormach.txt out/tormach tormach-pathpilot -
       - name: LinuxCNC programs against rs274
+        if: ${{ !cancelled() }}
         run: sh harness/postcheck-rs274/run.sh camcraft/crates/app/tests/golden/nc linuxcnc.txt out/linuxcnc linuxcnc -
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

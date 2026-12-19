@@ -10,6 +10,7 @@
 use crate::report;
 use crate::text::{t, tf};
 use findings::{Report, Severity};
+use machinability_plugin::Memory;
 use machinability_plugin::report::Cell;
 use mold::make::{Made, MakeSettings, Plan};
 use mold::make_gate::GateKind;
@@ -138,14 +139,29 @@ pub fn plan_marked(
     step_text: &str,
     s: &mold::Settings,
     marks: &[Value],
+    choice: (Option<&str>, Option<&str>),
+    bodies: &[String],
+    model_faces: &[Value],
+) -> Result<Planned, String> {
+    plan_within(step_text, s, marks, choice, bodies, model_faces, None)
+}
+
+/// [`plan_marked`], refused before the plan when it would need more than `memory` has left
+/// (CamCraftLabs#760).
+pub fn plan_within(
+    step_text: &str,
+    s: &mold::Settings,
+    marks: &[Value],
     (machine, gate): (Option<&str>, Option<&str>),
     bodies: &[String],
     model_faces: &[Value],
+    memory: Option<Memory>,
 ) -> Result<Planned, String> {
     let [body] = bodies else {
         return Err(one_body(bodies));
     };
     let brep = crate::read_step(step_text)?;
+    crate::memory::check(&brep, s, memory)?;
     let s = &crate::hinge::with_marks(s, &brep, marks)?;
     let made = mold::make::make(body, &brep, &settings(s, machine, gate, body)?)?;
     let refusal = refusal(&made.report);

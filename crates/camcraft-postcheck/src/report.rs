@@ -17,11 +17,12 @@ pub enum Category {
     Arcs,
     Feed,
     MachineMoves,
+    CutterComp,
     SoftLimits,
 }
 
 impl Category {
-    pub const ALL: [Category; 9] = [
+    pub const ALL: [Category; 10] = [
         Category::ModalGroups,
         Category::CannedCycles,
         Category::SetupState,
@@ -30,6 +31,7 @@ impl Category {
         Category::Arcs,
         Category::Feed,
         Category::MachineMoves,
+        Category::CutterComp,
         Category::SoftLimits,
     ];
 
@@ -43,6 +45,7 @@ impl Category {
             Category::Arcs => "arcs",
             Category::Feed => "feed",
             Category::MachineMoves => "machine moves (G53)",
+            Category::CutterComp => "cutter compensation",
             Category::SoftLimits => "soft limits",
         }
     }

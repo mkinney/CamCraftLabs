@@ -13,7 +13,7 @@ const ALL: [&str; 4] = [
     "fanuc-0if-mc",
 ];
 /// Each transform with the code that cancels it.
-const PAIRS: [(&str, &str); 12] = [
+const PAIRS: [(&str, &str); 15] = [
     ("G16", "G15"),
     ("G51 X0 Y0 Z0 P2000", "G50"),
     ("G51.1 X0", "G50.1 X0"),
@@ -26,6 +26,9 @@ const PAIRS: [(&str, &str); 12] = [
     ("G254", "G255"),
     ("G12.1", "G13.1"),
     ("G7", "G8"),
+    ("G43.4 H1", "G49"),
+    ("G43.5 H1", "G43 H1"),
+    ("G234 H1", "G44 H1"),
 ];
 
 /// Checks `text` after `HEAD`, with travel limits in inches.
@@ -92,7 +95,11 @@ fn after_its_cancel_a_move_is_checked_again() {
 fn a_cancel_ends_its_own_transform_only() {
     for (i, (on, _)) in PAIRS.iter().enumerate() {
         for (j, (_, off)) in PAIRS.iter().enumerate() {
-            let same = |k: usize| on.starts_with("G68") && PAIRS[k].0.starts_with("G68");
+            let tip = |s: &str| ["G43.4", "G43.5", "G234"].iter().any(|c| s.starts_with(c));
+            let same = |k: usize| {
+                let other = PAIRS[k].0;
+                (on.starts_with("G68") && other.starts_with("G68")) || (tip(on) && tip(other))
+            };
             let mirror = |s: &str| s.starts_with("G51.1") || s.starts_with("G101");
             if i == j || same(j) || (mirror(on) && mirror(PAIRS[j].0)) {
                 continue;
@@ -101,6 +108,24 @@ fn a_cancel_ends_its_own_transform_only() {
             assert!(r.findings.is_empty(), "{on} {off}: {:?}", r.findings);
             assert_eq!(last(&r).len(), 1, "{on} {off}");
         }
+    }
+}
+
+/// The tool tip stays inside the travel, and the tilted head does not have to: no clean result.
+#[test]
+fn a_tilted_move_under_tool_centre_point_control_is_listed() {
+    for (c, on) in [("fanuc-0if-mc", "G43.4 H1"), ("haas-ngc-mill", "G234 H1")] {
+        let text = format!("{START}{on}\nG0 X9 Y4 Z0.4 A30 B-45\nG1 X9.5 F5\nG49\nG0 X1 Y1 Z0.4");
+        let r = run(c, &text);
+        assert!(r.findings.is_empty(), "{c}: {:?}", r.findings);
+        let code = on.split(' ').next().unwrap_or(on);
+        let n = r.skipped.iter().filter(|s| s.reason.contains(code));
+        assert_eq!(n.count(), 2, "{c}: {:?}", r.skipped);
+        assert!(last(&r).is_empty(), "{c}: {:?}", last(&r));
+        // M6 does not end it.
+        let r = run(c, &format!("{START}{on}\nT2 M6\nG0 X1 Y99"));
+        assert!(r.findings.is_empty(), "{c}: {:?}", r.findings);
+        assert_eq!(last(&r).len(), 1, "{c}");
     }
 }
 

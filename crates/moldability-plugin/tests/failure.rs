@@ -49,7 +49,14 @@ fn each_failure_says_what_went_wrong_and_what_to_do() {
             "solid body",
         ),
         (
-            Failure::Unsupported(tf("error.too_large", &[("count", &9), ("most", &5)])),
+            Failure::Unsupported(tf("error.too_large", &[("most", &5)])),
+            t("failure.limit.todo"),
+        ),
+        (
+            Failure::Unsupported(tf(
+                "error.memory",
+                &[("need", &700), ("free", &400), ("limit", &512)],
+            )),
             t("failure.limit.todo"),
         ),
         (

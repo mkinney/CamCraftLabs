@@ -18,6 +18,7 @@ WORKFLOWS = (
     'fold-in',
     'gcode-sim rebuild lane',
     'Hygiene scripts',
+    'interpreter isolation',
     'labs-site',
     'machinability-plugin',
     'machinability-web',

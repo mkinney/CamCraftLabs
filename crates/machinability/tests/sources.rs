@@ -223,6 +223,32 @@ fn a_finding_carries_the_checked_page() {
     assert_eq!(h.finding.why.source.page, Some(312));
 }
 
+/// The rules that CamCraftLabs#589 checked against the library copies of Bralla (2nd ed.) and
+/// Bowman, with the printed pages read there.
+#[test]
+fn the_rules_read_in_589_are_checked_with_their_pages() {
+    let r = rules().unwrap_or_else(|e| panic!("{e}"));
+    let read = [
+        ("MACH-HOLE-BORE", "pp. 4.47, 4.52-4.53"),
+        ("MACH-HOLE-CROSS", "pp. 4.49-4.50, 4.52"),
+        ("MACH-HOLE-SMALL", "p. 4.50"),
+        ("MACH-SHEET-BEND", "p. 3.62"),
+        ("MACH-SHEET-HOLE", "pp. 3.27, 3.29-3.30, 3.32, 3.34"),
+        ("MACH-SLOT-DEPTH", "p. 4.69"),
+    ];
+    for (id, page) in read {
+        let rule = &r.rules[id];
+        assert!(rule.source_checked, "{id}");
+        let doc = rule.document();
+        assert!(!doc.contains("not yet checked"), "{id}: {doc}");
+        assert!(
+            doc.contains("Design for Manufacturability Handbook (2nd ed."),
+            "{id}"
+        );
+        assert!(doc.contains(page), "{id}: {doc}");
+    }
+}
+
 /// CamCraftLabs#97 item 5 is done: every rule of the shipped table that cites a book has its
 /// pages and `source_checked: true`. A new rule that cites a book needs its pages too.
 /// The exception is a rule that says in `pages_open` why its pages are still to be read. It shows
