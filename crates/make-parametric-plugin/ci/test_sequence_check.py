@@ -56,6 +56,34 @@ class Measure(unittest.TestCase):
         self.assertIn("count 2 < 3", fails[1])
 
 
+class Progress(unittest.TestCase):
+    """A step that refers to its own or a later result stops the sequence instead of replaying."""
+
+    def run_fake(self, steps):
+        runs = []
+
+        def run_steps(sc_, script, design, scratch, n, approval, plugin_id):
+            runs.append(len(script))
+            if len(runs) > 5:
+                raise AssertionError("the runner replays the same steps")
+            return [SCAN] * len(script), None
+
+        saved = (sc.plugin_sequences.script, sc.plugin_sequences.run_steps)
+        sc.plugin_sequences.script = lambda resolved, installed, approval: list(resolved)
+        sc.plugin_sequences.run_steps = run_steps
+        try:
+            return sc.sequence({"design": "plate.sc", "steps": steps}, "sc", None, None, "d", "s", None)
+        finally:
+            sc.plugin_sequences.script, sc.plugin_sequences.run_steps = saved
+
+    def test_a_step_that_refers_to_itself_fails_without_replaying(self):
+        steps = [{"entry": "scan"},
+                 {"entry": "tick", "params": {"row": {"$group": {"step": 2, "name": "pocket_depth"}}}}]
+        fails = self.run_fake(steps)
+        self.assertEqual(len(fails), 1)
+        self.assertIn("step 2 refers to", fails[0])
+
+
 class Zip(unittest.TestCase):
     def test_the_zip_holds_the_manifest_and_the_component_only(self):
         with tempfile.TemporaryDirectory() as d:

@@ -24,6 +24,8 @@ pub enum Refusal {
     BadName(String),
     /// A name the design or another group already has.
     NameTaken(String),
+    /// `groups` or `names` of a direct call is not of the shape the entry takes.
+    BadSelection(String),
 }
 
 impl Refusal {
@@ -37,6 +39,7 @@ impl Refusal {
             Refusal::NoGroup(g) => tf("error.no_group", &[("group", g)]),
             Refusal::BadName(n) => tf("error.bad_name", &[("name", n)]),
             Refusal::NameTaken(n) => tf("error.name_taken", &[("name", n)]),
+            Refusal::BadSelection(v) => tf("error.bad_selection", &[("value", v)]),
         }
     }
 }
@@ -61,20 +64,34 @@ impl Plan {
 
 /// The groups that a direct call (an agent, a script, a test) asks for: those in `groups`, each
 /// by id or by its proposed name (none or empty: the ticked ones), named by `names`
-/// ({id or proposed name: new name}) where it names them.
+/// ({id or proposed name: new name}) where it names them. A `groups` that is not a list of texts,
+/// or `names` that is not a map of texts, is refused: it never falls back to the ticked groups.
 pub fn chosen(params: &Value, groups: &[Group]) -> Result<Vec<(String, String)>, Refusal> {
-    let names = params.get("names").and_then(Value::as_object);
+    let bad = |v: &Value| Refusal::BadSelection(v.to_string());
+    let names = match params.get("names") {
+        None | Some(Value::Null) => None,
+        Some(Value::Object(n)) => {
+            if let Some(v) = n.values().find(|v| !v.is_string()) {
+                return Err(bad(v));
+            }
+            Some(n)
+        }
+        Some(v) => return Err(bad(v)),
+    };
     let name_of = |g: &Group| {
         names
             .and_then(|n| n.get(&g.id).or_else(|| n.get(&g.name)))
             .and_then(Value::as_str)
             .map_or_else(|| g.name.clone(), |s| s.trim().to_string())
     };
-    let ids: Vec<&str> = params
-        .get("groups")
-        .and_then(Value::as_array)
-        .map(|a| a.iter().filter_map(Value::as_str).collect())
-        .unwrap_or_default();
+    let ids: Vec<&str> = match params.get("groups") {
+        None | Some(Value::Null) => Vec::new(),
+        Some(Value::Array(a)) => a
+            .iter()
+            .map(|v| v.as_str().ok_or_else(|| bad(v)))
+            .collect::<Result<_, _>>()?,
+        Some(v) => return Err(bad(v)),
+    };
     if ids.is_empty() {
         return Ok(groups
             .iter()
