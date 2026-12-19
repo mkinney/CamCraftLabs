@@ -123,7 +123,7 @@ class DryRunTest(unittest.TestCase):
             dry_run.main(["owner/solidcraft-moldability", "v0.1.0", "v0.1.1", "--cli", self.cli])
 
     def test_an_unknown_plugin_is_refused(self):
-        with self.assertRaisesRegex(SystemExit, "must be one of machinability, moldability"):
+        with self.assertRaisesRegex(SystemExit, "must be one of machinability, make-parametric, moldability"):
             dry_run.use("mold-maker")
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
             dry_run.main(["owner/x", "v0.1.0", "v0.1.1", "--plugin", "mold-maker", "--cli", self.cli])

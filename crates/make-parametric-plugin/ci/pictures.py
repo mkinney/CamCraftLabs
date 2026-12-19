@@ -30,7 +30,8 @@ GROUPS = ["plate_length", "fillet_radius", "m6_clearance"]
 CHANGES = {"plate_length": "140 mm", "fillet_radius": "10 mm"}
 # One view for both plates: its target is the middle of the longer one (mm; angles in radians).
 CAMERA = {"target": [70, 30, 5], "yaw": -0.6, "pitch": 0.85, "distance": 190, "fov": 0}
-WIDTH, HEIGHT = 1200, 900
+COVER_DISTANCE = 150  # the cover's two pictures are low and wide: closer
+WIDTH, HEIGHT, BAND_HEIGHT = 1200, 900, 110  # the band holds the captions
 INK, BLUE, BAND = "#34465b", "#236ead", "#ffffff"
 
 
@@ -57,16 +58,16 @@ def captions(scan):
     return before, [(n, CHANGES.get(n, found[n]), n in CHANGES) for n in GROUPS]
 
 
-def snapshot(solidcraft, design, out, width, height):
-    sc.plugin_ci.run([solidcraft, "snapshot", "--in", design, "--out", out, "--width", str(width), "--height",
-                      str(height), "--camera", json.dumps(CAMERA), "--no-grid", "--no-axes"])
+def snapshot(solidcraft, design, out, height, distance=CAMERA["distance"]):
+    sc.plugin_ci.run([solidcraft, "snapshot", "--in", design, "--out", out, "--width", str(WIDTH), "--height",
+                      str(height), "--camera", json.dumps(dict(CAMERA, distance=distance)), "--no-grid", "--no-axes"])
 
 
 def panel(png, title, rows, top, height):
     """One plate with its caption band below it, as SVG, `height` high from `top`."""
     with open(png, "rb") as f:
         data = base64.b64encode(f.read()).decode("ascii")
-    band = 110
+    band = BAND_HEIGHT
     out = [f'<image x="0" y="{top}" width="{WIDTH}" height="{height - band}" href="data:image/png;base64,{data}"/>',
            f'<rect x="0" y="{top + height - band}" width="{WIDTH}" height="{band}" fill="{BAND}"/>',
            f'<text x="40" y="{top + height - band + 42}" font-size="30" font-weight="bold" fill="{INK}">'
@@ -107,8 +108,8 @@ def main(argv):
     halves = []
     for k, (name, title, rows, file) in enumerate(plates):
         sc_file, big, half = (os.path.join(made, f"{name}{end}") for end in (".sc", "-big.png", "-half.png"))
-        snapshot(solidcraft, sc_file, big, WIDTH, HEIGHT - 110)
-        snapshot(solidcraft, sc_file, half, WIDTH, HEIGHT // 2 - 110)
+        snapshot(solidcraft, sc_file, big, HEIGHT - BAND_HEIGHT)
+        snapshot(solidcraft, sc_file, half, HEIGHT // 2 - BAND_HEIGHT, COVER_DISTANCE)
         to_png(panel(big, title, rows, 0, HEIGHT), os.path.join(out, "docs", "images", file), scratch)
         halves.append(panel(half, title, rows, k * HEIGHT // 2, HEIGHT // 2))
     to_png("\n".join(halves), os.path.join(out, "docs", "cover.png"), scratch)
