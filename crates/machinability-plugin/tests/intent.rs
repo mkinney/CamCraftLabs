@@ -171,6 +171,7 @@ fn the_intent_sets_the_rating_settings_over_the_plugins() {
         finish_ra: Some(0.8),
         tool_min_diameter: Some(4.0),
         stock: Some([60.0, 40.0, 30.0]),
+        hardened: Some(true),
     };
     let values = json!({"material": "stainless-304", "directions": "6", "tool_min_radius": 1});
     let (s, used) = intent::settings(&values, Some(&i)).expect("settings");
@@ -182,6 +183,8 @@ fn the_intent_sets_the_rating_settings_over_the_plugins() {
     assert_eq!(s.finish_ra, 0.8);
     assert_eq!(s.tool_min_radius, 2.0);
     assert_eq!(s.stock, Some([60.0, 40.0, 30.0]));
+    assert!(s.hardened);
+    assert_eq!(used["hardened"], true);
     for f in intent::FIELDS {
         assert_eq!(used["from"][f], "design", "{f}");
     }
@@ -199,10 +202,20 @@ fn the_panel_sentence_names_each_field_the_design_sets() {
         finish_ra: Some(1.6),
         tool_min_diameter: Some(6.0),
         stock: Some([100.0, 50.0, 20.0]),
+        hardened: Some(false),
     };
     assert_eq!(
         intent::line(&i),
-        "Rated with the design's intent: aluminum-6061, 3+2: the six sides and the 45 degree directions, finish Ra 1.6 µm, smallest tool 6 mm, stock 100 x 50 x 20 mm."
+        "Rated with the design's intent: aluminum-6061, 3+2: the six sides and the 45 degree directions, finish Ra 1.6 µm, smallest tool 6 mm, stock 100 x 50 x 20 mm, not hardened."
+    );
+    let hard = Intent {
+        material: Some("tool-steel-o1".into()),
+        hardened: Some(true),
+        ..Default::default()
+    };
+    assert_eq!(
+        intent::line(&hard),
+        "Rated with the design's intent: tool-steel-o1, hardened after machining."
     );
     let only = Intent {
         tool_min_diameter: Some(2.5),

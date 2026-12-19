@@ -29,7 +29,7 @@ pub struct Rib {
 }
 
 /// For each face, the faces it meets at an inside corner, directly or through an inside fillet.
-fn inside_neighbours(brep: &Brep) -> Vec<BTreeSet<usize>> {
+pub(crate) fn inside_neighbours(brep: &Brep) -> Vec<BTreeSet<usize>> {
     let n = brep.faces.len();
     let mut direct = vec![BTreeSet::new(); n];
     for e in &brep.edges {
@@ -58,7 +58,7 @@ fn inside_neighbours(brep: &Brep) -> Vec<BTreeSet<usize>> {
 }
 
 /// The opposite face that the inward rays of a face meet most often, and the median distance.
-fn opposite(field: &Field, face: usize) -> Option<(usize, f64)> {
+pub(crate) fn opposite(field: &Field, face: usize) -> Option<(usize, f64)> {
     let mut count: BTreeMap<usize, usize> = BTreeMap::new();
     let mut ts = Vec::new();
     for i in field.of_face(face) {
@@ -77,11 +77,20 @@ fn opposite(field: &Field, face: usize) -> Option<(usize, f64)> {
     Some((b, t[t.len() / 2]))
 }
 
-pub fn find(brep: &Brep, field: &Field) -> Vec<Rib> {
+pub fn find(brep: &Brep, field: &Field, pull: V) -> Vec<Rib> {
     let inside = inside_neighbours(brep);
+    // a gusset is its own rule (MOLD-GUSSET), not a rib that is too short
+    let gusset: BTreeSet<usize> = crate::gussets::find(brep, field, pull)
+        .iter()
+        .flat_map(|g| g.sides)
+        .collect();
     let mut seen = BTreeSet::new();
     let mut out = Vec::new();
-    for a in brep.faces.iter().filter(|f| f.kind == "plane") {
+    for a in brep
+        .faces
+        .iter()
+        .filter(|f| f.kind == "plane" && !gusset.contains(&f.id))
+    {
         let Some((bid, w)) = opposite(field, a.id) else {
             continue;
         };
@@ -117,10 +126,16 @@ pub fn find(brep: &Brep, field: &Field) -> Vec<Rib> {
     out
 }
 
-pub fn check(rules: &Rules, brep: &Brep, field: &Field, nominal: f64) -> Result<Vec<Hit>, String> {
+pub fn check(
+    rules: &Rules,
+    brep: &Brep,
+    field: &Field,
+    nominal: f64,
+    pull: V,
+) -> Result<Vec<Hit>, String> {
     let tr = rules.limit("MOLD-RIB", "thickness_ratio")?;
     let hr = rules.limit("MOLD-RIB", "height_ratio")?;
-    let ribs = find(brep, field);
+    let ribs = find(brep, field, pull);
     let mut out = Vec::new();
     for r in &ribs {
         let faces = vec![r.sides[0], r.sides[1]];

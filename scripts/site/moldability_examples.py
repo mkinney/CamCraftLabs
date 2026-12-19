@@ -45,6 +45,7 @@ SHOWS = (
     ("thick", "A 2 mm plate with a solid block on it: a thick section that sinks or leaves a void."),
     ("rib", "A plate with a rib as thick as the plate and 12 mm high: a rib too thick and too tall."),
     ("boss", "A plate with a boss round a small hole: the wall of the boss is too thick."),
+    ("hole_edge", "A plate with a hole 4 mm from its edge: the weld line behind the hole sits in a web narrower than the hole."),
     ("cast-clean", "The clean plate poured in aluminium in a permanent mold: the notes that every casting gets."),
     ("cast-boss", "The boss in aluminium in a permanent mold: a small cored hole, and sections that need a feeder."),
     ("cast-undercut", "The box with a window in bronze: the same undercut holds the casting in its mold."),

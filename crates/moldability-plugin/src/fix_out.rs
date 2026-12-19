@@ -49,7 +49,7 @@ impl Outsides {
         };
         let mesh = Mesh::from_brep(brep);
         let field = mold::sample::Field::compute(&mesh, check.spacing);
-        let joints = mold::corner_out::joints(brep, &field, &mold::bosses::find(brep));
+        let joints = mold::corner_out::joints(brep, &field, &mold::bosses::find(brep), check.pull);
         let corners = mold::corner_out::rounded(brep, &mesh, &frame, &joints);
         Ok(Some(Outsides {
             frame,

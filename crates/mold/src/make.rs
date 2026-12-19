@@ -36,8 +36,11 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings) -> Result<Made, String> {
 /// The mold for the part with the given runner section (CamCraftLabs#580, `make_runner_shape`).
 pub fn make_with(file: &str, brep: &Brep, s: &MakeSettings, run: &Runner) -> Result<Made, String> {
     let pull = s.check.pull;
+    crate::rubber::refuse_make(&s.process)?;
+    crate::rubber::refuse_make(&s.check.process)?;
     crate::make_checks::choices_fit(s, run)?;
     let check = crate::check(file, brep, &s.check)?;
+    crate::thread::refuse_make(brep, &s.check.threads, check.pull, check.parting)?;
     if check.cast.is_some() {
         crate::make_gate::refuse_gravity(s.gate)?;
         if *run != Runner::default() {

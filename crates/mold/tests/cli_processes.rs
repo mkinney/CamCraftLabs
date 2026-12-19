@@ -188,6 +188,11 @@ fn the_process_options_are_refused_where_they_do_not_belong() {
             vec!["--process", "resin-silicone", "--crucible-cm3", "500"],
             "gravity mold",
         ),
+        // Rotational molding (CamCraftLabs#618) has no mold of `mold make`.
+        (
+            vec!["--process", "rotational", "--material", "hdpe"],
+            "does not make a rotational mold",
+        ),
     ] {
         let (code, _, err) = run(&more);
         assert_eq!((code, err.contains(want)), (2, true), "{more:?}: {err}");
