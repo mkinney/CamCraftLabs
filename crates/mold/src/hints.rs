@@ -44,6 +44,7 @@ pub fn validate(p: &Part, s: &Settings) -> Result<(), String> {
     for (name, list) in [
         ("cosmetic", &s.cosmetic_faces),
         ("load", &s.load_faces),
+        ("shut-off", &s.shutoff_faces),
         ("flow-leader", &s.flow_leaders),
     ] {
         if let Some(f) = list

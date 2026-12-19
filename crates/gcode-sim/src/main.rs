@@ -25,6 +25,7 @@ const USAGE: &str = "usage:
 the model that the program never cut fails the run.
 --rebuild writes <out>/<name>.solidcraft.json, a SolidCraft command script of the cut part (flat
 floors, walls, bores and drilled holes), and checks it against the simulation.
+A STEP model is meshed to within a tenth of --tol; an STL model is compared as it is.
 --probe prints the top of the column at X,Y (mm) and the line that last cut it, on stderr.
 --tol and --res default to 0.05 mm and 0.1 mm. --units is the unit before G20/G21.
 Writes <out>/<name>.part.stl, .part.3mf, .deviation.ply, .deviation.3mf and .report.json.
@@ -173,7 +174,8 @@ fn load_model(a: &Args) -> Result<Option<model::Model>, String> {
         .unwrap_or("")
         .to_ascii_lowercase();
     let mut m = if matches!(ext.as_str(), "step" | "stp") {
-        model::read_step(&String::from_utf8_lossy(&bytes))?
+        let deflection = model::step_deflection(a.cfg.tolerance);
+        model::read_step(&String::from_utf8_lossy(&bytes), deflection)?
     } else {
         model::read_stl(&bytes)?
     };

@@ -273,6 +273,15 @@ publication outside this repository, as before. Only native terms and entry ids 
   es/pt *kerf*): kept as they were unless a different entry has the shop word (es *mordaza*,
   pt *mordente*, pt *largura do corte*).
 
+**Decided (one file).** The issue asks for one machine-readable file. `termbase.py export` makes it from
+the files here; it is not committed, because it has over 10,000 rows and the limit is 400 lines. Its
+columns are rank, term, meaning, language, native_term, source, confidence, origin and note. Every row
+of every source stays, in a fixed reading order: native review, books and termbases, project catalogs,
+`low` rows, app UI strings. A reviewer's status (`unsure`, `see-note`, ...) stands in the confidence
+column, so a native doubt comes before the sources it doubts. Only `--best` drops rows, and only when
+asked. The attribution lines are in the file's header, since the file can travel without the README;
+their wording still needs the check named above before publication outside this repository.
+
 **Review repair (PR #656).** The ledger now classifies setup and offset as reviewer-term,
 retaining the original verdict and reviewer wording. A native-review citation for a translated
 cell is accepted only with a matching language, term and accepted reviewer term in the ledger;

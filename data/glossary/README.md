@@ -14,6 +14,30 @@ words and gives the term a machinist or designer uses, with its source.
 It does not change any CamCraft or SolidCraft catalog. Native speakers who translate the catalogs
 decide; this list is a reference for them.
 
+## Quick start: one term, or one file
+
+```sh
+python3 -I scripts/glossary/termbase.py lookup setup --lang de
+python3 -I scripts/glossary/termbase.py export --out termbase.tsv
+python3 -I scripts/glossary/termbase.py export --best --lang de --out termbase-de.tsv
+```
+
+`lookup` prints every native term for an English term. `export` joins all the files below into one
+TSV (rank, term, meaning, language, native term, source, confidence, origin, note). Within one term and
+language the rows are in the order to read them:
+
+1. native review;
+2. books, then termbases (`high` and `medium`);
+3. the CamCraft catalog, then the SolidCraft catalog (`high` and `medium`);
+4. `low` rows;
+5. `app UI string` rows.
+
+`--best` keeps only the first row of each term. It is a starting point, not a decision: it hides the
+disagreements, and the best source can cover a narrower sense. For German *setup* it gives *Rüsten*, and
+only the note says that this is preparing the machine, not the clamping (*Aufspannung*). Read the note.
+The joined file is not committed (it is far over 400 lines); make it when you need it. Its header has
+the attribution lines, which need a check before the file is published elsewhere (see below).
+
 ## Files
 
 | File | What it holds |
