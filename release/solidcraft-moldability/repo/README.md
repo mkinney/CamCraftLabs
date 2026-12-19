@@ -111,6 +111,7 @@ Injection molding (the limits and their sources are in CamCraftLabs' `data/mold/
 | `MOLD-CORNER` | Corner radius | A sharp inside corner, or an inside radius below 0.5 x the nominal wall (at least 0.8 mm); or a square or small outside corner behind a rounded inside corner, thicker across the corner than 1.25 x the wall: the outside radius should be the inside radius plus the wall. **Round corners** rounds both |
 | `MOLD-RIB` | Rib out of proportion | A rib thicker than 0.6 x the wall, or taller than 5 x the wall; parallel ribs less than 3 x the wall apart, centre to centre (under 2 x costly, 2 to 3 x a note) |
 | `MOLD-HINGE` | Living hinge | A hinge that you mark in the dialog (its web is then left out of `MOLD-WALL` and `MOLD-THICK`): a land under 3 x the web or a shoulder radius under 0.38 mm; with a gate set, a gate within one land length of the hinge or a weld line across it (costly); a web outside 0.38 to 0.51 mm, or a material other than PP (note). The panel shows web, land, radius and gate distance with their limits |
+| `MOLD-SHRINK-ANISO` | Unequal shrinkage along and across the flow | A glass-filled resin whose flow runs one way for more than 50 mm (a gate near one end of the long side, or no gate set); a middle gate or several gates give a note |
 | `MOLD-BOSS` | Boss that will sink or crack | A boss whose wall, from its outside to its core hole, is thicker than 0.6 x the wall; a boss joined to a wall or rib as a thick section |
 
 Below the findings, the **Hints** table gives advice for injection molding, each hint with its
@@ -127,7 +128,8 @@ Gravity casting (process `gravity-permanent`, `zamak-gravity`, `gravity-sand` or
 with a metal the process takes): `CAST-DRAFT` (permanent-mold face without enough draft),
 `CAST-DRAFT-SAND` (sand pattern without draft), `CAST-CORED-HOLE` (cored hole too small or without
 draft), `CAST-WALL` (cast wall too thin), `CAST-FILLET` (sharp corner in a casting mold),
-`CAST-RISER` (thick section without a feeder), `CAST-SHRINK` (pattern and mold scaled by the metal's
+`CAST-RISER` (thick section without a feeder), `CAST-JUNCTION` (hot spot where walls meet in an L, T
+or X: more than 1.2 x the wall fits there), `CAST-SHRINK` (pattern and mold scaled by the metal's
 shrinkage), `CAST-MACHINING` (no machining stock), `CAST-COAT` (mold coating) and `CAST-DRY` (wet
 mold or tool), plus `MOLD-UNDERCUT`.
 

@@ -30,6 +30,7 @@ pub const SKETCHES: &[(&str, &str)] = &[
     sketch_file!("CAST-DRAFT-SAND"),
     sketch_file!("CAST-DRY"),
     sketch_file!("CAST-FILLET"),
+    sketch_file!("CAST-JUNCTION"),
     sketch_file!("CAST-MACHINING"),
     sketch_file!("CAST-RISER"),
     sketch_file!("CAST-SHRINK"),

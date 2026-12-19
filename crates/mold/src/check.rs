@@ -114,7 +114,8 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         material: &mat_id,
     };
     hints::validate(&part, &s)?;
-    let mut hints = hints::hints(&rules, &part, &s)?;
+    let mut suggested = None;
+    let mut hints = hints::hints(&rules, &part, &s, &mut suggested)?;
     let mut hits: Vec<Hit> = Vec::new();
     hits.extend(undercut::check(
         &rules,
@@ -150,6 +151,12 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         .filter(|g| g.is_hole())
         .collect();
     hits.extend(crate::core_pins::check(&rules, brep, &holes, s.pull)?);
+    let gating = crate::warp::Gating {
+        set: &s.gates,
+        suggested,
+        wall: nominal,
+    };
+    hits.extend(crate::warp::check(&rules, brep, &mat, &gating, s.pull)?);
     if let Some(t) = nominal {
         hits.extend(walls::wall(
             &rules,

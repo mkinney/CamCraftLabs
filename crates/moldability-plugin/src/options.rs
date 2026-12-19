@@ -175,7 +175,7 @@ pub const GATES: [(&str, &str); 5] = [
     ("fan", "Fan gate"),
     ("tab", "Tab gate"),
     ("tunnel", "Tunnel (submarine) gate"),
-    ("pin", "Pin gate (needs a three-plate mold: refused)"),
+    ("pin", "Pin gate (three-plate mold)"),
 ];
 
 /// The injection machines of data/mold/machines.json, as `(id, title)`.
