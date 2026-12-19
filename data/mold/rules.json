@@ -266,6 +266,22 @@
         { "fix": "Make the rib 0.4-0.6 of the wall thick, at most about 3 walls tall, with a root radius and draft.", "trade_off": "A thinner rib is less stiff; use more ribs." }
       ]
     },
+    "MOLD-RIB-TIP": {
+      "severity": "costly",
+      "limits": { "height_base_ratio": 3.0 },
+      "title": "Rib too thin at its edge, or too tall for its base",
+      "why": "A rib is a blind slot in the steel, so it needs draft, and draft makes it thinner away from its base. A tall rib can end in a sliver that does not fill, and a very tall one can buckle.",
+      "numbers": "More than about 1 deg per side thins a tall rib too much; height at most about 3 x the base thickness (LANXESS). More draft helps ejection but thins the tip of a rib of a given base (Malloy). No source gives a least tip: the material's least wall (as MOLD-WALL) is our own choice.",
+      "processes": ["injection"],
+      "source": "LANXESS, Part and Mold Design Guide, ribs; Malloy, Plastic Part Design for Injection Molding: An Introduction (2nd ed., Hanser, 2010), rib height and draft",
+      "source_checked": false,
+      "pages": ["23", "226"],
+      "open": ["OPEN-RIB-HEIGHT", "OPEN-RIB-TIP-PAGES"],
+      "suggestions": [
+        { "fix": "Use two shorter ribs in place of one tall rib.", "trade_off": "Two slots to cut; keep the ribs at least 2-3 x the wall apart." },
+        { "fix": "Make the rib lower, or give it less draft.", "trade_off": "A lower rib is less stiff; less draft drags more at ejection." }
+      ]
+    },
     "MOLD-GUSSET": {
       "severity": "costly",
       "limits": { "height_ratio": 0.95, "thickness_ratio": 0.667, "thickness_note_ratio": 0.5 },
@@ -1227,6 +1243,8 @@
     "DIFF-GATES": { "tip": "Every service lists gate types; none gives a gate size. The sizes come from the books.", "numbers": "None.", "source": "Hubs (Protolabs Network), Injection molding design guide, https://www.hubs.com/guides/injection-molding/", "page": "gates, read 2026-12-10", "rules": ["MOLD-GATE"] }
   },
   "open_questions": {
+    "OPEN-RIB-HEIGHT": { "section10": 0, "needs": "owner", "source_checked": false, "question": "How tall a rib may be: MOLD-RIB takes 5 x the nominal wall (Malloy, Figure 4.33), the LANXESS guide p. 23 about 3 x the rib's base thickness, which is about 1.8 x the wall for a base of 0.6 x the wall. Until the owner picks one, MOLD-RIB keeps 5 x the wall as costly and MOLD-RIB-TIP gives a note above 3 x the base (CamCraftLabs#643)." },
+    "OPEN-RIB-TIP-PAGES": { "section10": 0, "needs": "source", "source_checked": false, "question": "The two pages of MOLD-RIB-TIP (LANXESS guide p. 23, Malloy p. 226) are as CamCraftLabs#643 gives them; they were not opened when the rule was written. Read both, then set source_checked and take the rule out of PAGES_NOT_READ (crates/mold/src/rules.rs)." },
     "OPEN-TEXT-SIZE": { "section10": 2, "needs": "source", "source_checked": false, "question": "Answered in part (CamCraftLabs#620): Bayer p. 40 gives the height, the side-wall slope and the stroke as a share of the height. No book gives an absolute minimum stroke or feature size; the 0.5 mm minimum of MOLD-TEXT still rests on the service guides only." },
     "OPEN-FLOW-HAND": { "section10": 3, "needs": "test", "source_checked": false, "question": "The flow ratios are for production pressures. No source gives a flow ratio for hand or air machines (Morgan 12,000 psi, PIM-Shooter about 1,000 psi); the tool warns and does not compute until a fill test on the owner's machine or a source gives one." },
     "OPEN-EPOXY-LIFE": { "section10": 4, "needs": "owner", "source_checked": false, "question": "No data sheet gives an injection pressure limit or a life in shots for cast epoxy. The owner chooses: a test on a real machine, or the makers' figures (Mini-Jector epoxy cavities one thousand parts or less; HoliPress printed molds about 100)." },
