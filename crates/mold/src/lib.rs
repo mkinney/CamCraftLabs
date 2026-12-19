@@ -18,7 +18,8 @@
 //! its pictures (CamCraftLabs#237) in `page`, `picture` and `render_cli`; the gate, weld-line
 //! and vent hints (CamCraftLabs#571) in `hints`, from the fill estimate of `flow`; an undercut
 //! that a side action frees (CamCraftLabs#569) in `side_action`; the web beside a hole
-//! (CamCraftLabs#613) in `hole_edge`.
+//! (CamCraftLabs#613) in `hole_edge`; rotational molding of hollow parts (CamCraftLabs#618) in
+//! `rotational`, `rotational_skin`, `rotational_part` and `rotational_size`.
 
 pub mod bosses;
 pub mod cards;
@@ -70,6 +71,10 @@ mod picture_size;
 pub mod render_cli;
 pub mod rib_spacing;
 pub mod ribs;
+pub mod rotational;
+pub mod rotational_part;
+pub mod rotational_size;
+pub mod rotational_skin;
 pub mod rules;
 pub mod sample;
 pub mod score;

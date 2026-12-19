@@ -82,7 +82,7 @@ fn tool_def() -> Value {
                 "path": { "type": "string", "description": "Path of a .step, .stp, .solidcraft or .sc file (or a reader .json)" },
                 "pull": { "description": "The direction the moving half leaves the part: \"+z\" (default), \"-x\" ..., or [x, y, z]", "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 }] },
                 "parting": { "type": "number", "description": "Height of the flat parting plane along the pull, in mm (default: the lowest point of the part)" },
-                "process": { "type": "string", "description": "injection (default), or a gravity casting process: gravity-permanent, zamak-gravity, gravity-sand or gravity-plaster (rules CAST-*)" },
+                "process": { "type": "string", "description": "injection (default), or a gravity casting process: gravity-permanent, zamak-gravity, gravity-sand or gravity-plaster (rules CAST-*), or rotational for a hollow part in hdpe or ldpe (rules ROTO-*)" },
                 "material": { "type": "string", "description": "Plastic for injection: pp (default), hdpe, ldpe, ps, abs, or the engineering resins pom (acetal), pa66, pa66-gf, pa6, pa6-gf (nylon, glass-filled), pc or tpu; the metal for a casting process (e.g. aluminium-a356, zamak-3)" },
                 "texture_depth": { "type": "number", "description": "Texture depth in mm on the textured faces (default: no texture)" },
                 "texture_faces": { "type": "array", "items": { "type": "integer" }, "description": "The textured faces by id (default: every face)" },

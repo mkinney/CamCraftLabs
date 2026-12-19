@@ -303,6 +303,26 @@ CamCraftLabs#236; the decision is in [decisions/236-mold-silicone-epoxy.md](deci
 
 A metal goes into silicone only when its pour and the top of its melting range are below the silicone's rating. Zamak (melting up to 387 C) is refused: no silicone in `materials.json` is rated above it (OPEN-ZAMAK-GRAVITY). Once one is cited there, the refusal lifts.
 
+## Rotational molding
+
+CamCraftLabs#618; the decision is in [decisions/618-rotational-molding.md](decisions/618-rotational-molding.md). Large hollow parts (tanks, bins, floats, cases) are molded from powder in a closed mold, so the gate, runner, shot, clamp and weld-line rules of injection do not apply.
+
+    mold check part.step --process rotational [--material hdpe|ldpe] [--pull +z] [--parting H]
+
+The check reads the part's outside skin, the side that the mold forms: the faces joined to the face with the highest point along X. A hollow part's inside skin is formed by the powder and is not checked for corners, draft or undercuts. An open part (a bin, an open case, a tank with a filler opening) has one skin, joined at its rim: there the face of each wall that is clearly less open to the surroundings than the face across the wall, or that lies in a hollow of the part (its rim rises above it all around, as the floor of a shallow tray), is taken as the powder side, with its neighbours that are less open than the face across their own wall, so that one skin gets one side up to the rim, when those faces are at least a quarter of the skin's area. A closed void of an open part is left out, as the inside skin of a closed part. A solid part, or one whose less open faces are only a bore or a pocket, is all outside skin. The numbers are from AMCP 706-312, Engineering Design Handbook: Rotational Molding of Plastic Powders (1975):
+
+| Rule | Finding when | Limit |
+|---|---|---|
+| ROTO-CORNER | a sharp edge, or a round (cylinder) face of the outside skin under the radius | 3/16 in (4.8 mm); 1/4 in is better (pp. 2-7, 6-3) |
+| ROTO-ANGLE | an outside corner (sharp convex edge or convex round) narrower than the limit | 90 deg, our own reading of "45 and 75 degree corners rarely fill" (p. 2-7) |
+| ROTO-WALL | a face whose wall measure is under the least wall | 0.05 in (1.3 mm) (p. 6-4) |
+| ROTO-PASSAGE | where the wall has the hollow behind it, the mold (outside skin to outside skin) narrower than 4 x the nominal wall | 4 x wall (p. 5-7) |
+| ROTO-BOSS | a boss whose wall (radius less any hole on its axis) is over 1.5 x the nominal wall | bosses cannot be molded (p. 1-3), use inserts (p. 6-1); the 1.5 is our own |
+| ROTO-PANEL (note) | a flat face of the outside skin wider than the limit in every direction | none in the source (pp. 2-7, 6-1); 250 mm is our own |
+| MOLD-UNDERCUT, MOLD-DRAFT | as for injection, on the outside skin only | as for injection |
+
+ROTO-TAPER (6-8 deg on deep ribs, joined double walls and handles, given for crosslinked PE), ROTO-THREAD (round or modified buttress threads) and ROTO-SHRINK (1.25-2.5 % on crosslinked PE) are rules of the table, not yet checked on the part. Sphere and torus faces carry no radius from the reader, so their radius is not measured. `mold make --process rotational` is refused with the reason, and so is **Make mold** in the plugin.
+
 ## The page: mold render
 
 `mold render` (CamCraftLabs#237) draws the part with its findings marked, as `machinability render` does, and with `--page` writes one HTML page like machinability's:

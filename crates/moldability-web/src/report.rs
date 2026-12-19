@@ -10,7 +10,7 @@ use machinability_web::abi::step_text;
 use machinability_web::report::{check_size, error, faces, reader};
 use machinability_web::step;
 use mold::settings::{parse_pull, parse_side_actions, process_and_material};
-use mold::{Settings, cards, cast, data, material};
+use mold::{Settings, cards, cast, data, material, rotational};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -18,7 +18,7 @@ use serde_json::{Value, json};
 #[derive(Debug, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Options {
-    /// `injection` (default) or a gravity casting process.
+    /// `injection` (default), a gravity casting process or `rotational`.
     pub process: Option<String>,
     /// A plastic for injection (default pp), a metal for casting.
     pub material: Option<String>,
@@ -90,6 +90,8 @@ fn checks(process: &str) -> Result<Vec<String>, String> {
     let table = mold::rules::rules()?;
     let ids: &[&str] = if cast::is_casting(process) {
         &cast::PART_RULES
+    } else if rotational::is_rotational(process) {
+        &rotational::PART_RULES
     } else {
         &mold::hit::PART_RULES
     };
@@ -145,9 +147,14 @@ pub fn choices_json() -> String {
             json!({ "id": id, "name": name })
         };
         let mut out = Vec::new();
-        for id in std::iter::once("injection").chain(cast::CASTING) {
+        let all = std::iter::once("injection")
+            .chain(cast::CASTING)
+            .chain([rotational::PROCESS]);
+        for id in all {
             let ids = if cast::is_casting(id) {
                 cast::metals(id)?
+            } else if rotational::is_rotational(id) {
+                rotational::materials()?
             } else {
                 material::ids(&materials)
             };

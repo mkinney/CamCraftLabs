@@ -118,6 +118,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
         return Err(format!("unknown format {format}"));
     }
     let process = process.unwrap_or_else(|| "injection".into());
+    crate::rotational::refuse_make(&process)?;
     crate::make_cavities::valid(cavities, &process).map_err(|e| format!("--cavities: {e}"))?;
     let silicone = crate::silicone::is_silicone(&process);
     // A gravity casting process (CamCraftLabs#235): the part check runs its CAST-* rules.
