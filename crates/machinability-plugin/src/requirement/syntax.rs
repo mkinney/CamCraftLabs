@@ -4,6 +4,7 @@
 //! only, no code copied).
 
 use super::{EXAMPLE, MAX_LEN};
+use crate::text::{field_error, t, tf};
 
 /// A comparison of a number with a limit.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -120,8 +121,9 @@ fn tokens(text: &str) -> Result<Vec<String>, String> {
             }
             out.push(word);
         } else {
-            return Err(format!(
-                "`{c}` is not part of a requirement; write {EXAMPLE}"
+            return Err(tf(
+                "error.requirement.character",
+                &[("text", &c), ("example", &EXAMPLE)],
             ));
         }
     }
@@ -145,14 +147,12 @@ fn what(word: &str) -> Result<What, String> {
             let id = id.to_uppercase();
             let rules = machinability::rules::rules()?;
             if !rules.rules.contains_key(&id) {
-                return Err(format!("no {id}: there is no such rule"));
+                return Err(tf("error.requirement.rule", &[("rule", &id)]));
             }
             What::Rule(id)
         }
         _ => {
-            return Err(format!(
-                "no {word}: give findings, \"cannot be made\", costly, note or a rule id such as MACH-STOCK"
-            ));
+            return Err(tf("error.requirement.no", &[("text", &word)]));
         }
     })
 }
@@ -160,7 +160,7 @@ fn what(word: &str) -> Result<What, String> {
 fn number(word: Option<&String>, after: &str) -> Result<f64, String> {
     word.and_then(|w| w.parse::<f64>().ok())
         .filter(|x| x.is_finite() && *x >= 0.0)
-        .ok_or_else(|| format!("{after}: give a number of 0 or more"))
+        .ok_or_else(|| field_error(after, t("error.zero_or_more")))
 }
 
 /// Reads a requirement line; `Ok(None)` for a blank one.
@@ -170,7 +170,7 @@ pub fn parse(text: &str) -> Result<Option<Requirement>, String> {
         return Ok(None);
     }
     if text.chars().count() > MAX_LEN {
-        return Err(format!("a requirement is at most {MAX_LEN} characters"));
+        return Err(tf("error.requirement.long", &[("max", &MAX_LEN)]));
     }
     let words = tokens(text)?;
     let mut it = words.iter();
@@ -181,7 +181,10 @@ pub fn parse(text: &str) -> Result<Option<Requirement>, String> {
             "and" => continue,
             "score" | "setups" | "setup" => {
                 let op = it.next().and_then(|o| Op::parse(o)).ok_or_else(|| {
-                    format!("{key}: give >=, >, <=, < or = and a number, as in {EXAMPLE}")
+                    field_error(
+                        &key,
+                        &tf("error.requirement.compare", &[("example", &EXAMPLE)]),
+                    )
                 })?;
                 let x = number(it.next(), &key)?;
                 if key == "score" {
@@ -190,10 +193,13 @@ pub fn parse(text: &str) -> Result<Option<Requirement>, String> {
                     Clause::Setups(op, x)
                 }
             }
-            "no" => Clause::No(what(it.next().ok_or("no: say what, as in no costly")?)?),
+            "no" => Clause::No(what(it.next().ok_or(t("error.requirement.no_what"))?)?),
             _ => {
                 let w = word.trim_start_matches('"');
-                return Err(format!("`{w}` is not a term; write {EXAMPLE}"));
+                return Err(tf(
+                    "error.requirement.term",
+                    &[("text", &w), ("example", &EXAMPLE)],
+                ));
             }
         };
         clauses.push(clause);

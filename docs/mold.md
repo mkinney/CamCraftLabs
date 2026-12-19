@@ -21,7 +21,7 @@ target/release/mold mcp        # MCP server on stdio, tool check_part
 |---|---|---|
 | `--pull` | The way the moving half leaves the part: `+z`, `-x`, `y` ... or `X,Y,Z` | `+z` |
 | `--parting` | Height of the flat parting plane along the pull, in mm | the lowest point of the part |
-| `--material` | `pp`, `hdpe`, `ldpe`, `ps` or `abs`, or an engineering resin (CamCraftLabs#609): `pom` (acetal), `pa66`, `pa66-gf`, `pa6`, `pa6-gf` (nylon, unfilled and glass-filled), `pc` or `tpu` (`data/mold/materials.json`). The glass-filled grades need at least 1 deg of draft on every face along the pull, and a sharp inside corner gets their note on L and U bends. No cited page gives the engineering resins a wall range, so their wall is not checked (a note says so, `OPEN-RESIN-WALL`), and unfilled `pa66` strips no undercut (`OPEN-PA66-STRIP`). `mold make` takes the first five only | `pp` |
+| `--material` | `pp`, `hdpe`, `ldpe`, `ps` or `abs`, or an engineering resin (CamCraftLabs#609): `pom` (acetal), `pa66`, `pa66-gf`, `pa6`, `pa6-gf` (nylon, unfilled and glass-filled), `pc` or `tpu` (`data/mold/materials.json`). The glass-filled grades need at least 1 deg of draft on every face along the pull, and a sharp inside corner gets their note on L and U bends. The engineering resins have no wall range in the table yet, so their wall is not checked (a note says so, `OPEN-RESIN-WALL`; the ranges found are proposed in `docs/decisions/588-moldability-sources.md`), and unfilled `pa66` strips no undercut (`OPEN-PA66-STRIP`). `mold make` takes the first five only | `pp` |
 | `--texture` | Texture depth in mm, and optionally the textured faces: `0.05` or `0.05:F3,F7` | no texture |
 | `--side-action` | The way a side action (slide) leaves the part, across the pull, as `--pull` takes it: `+y`, `X,Y,Z`. Give it more than once, or as `+y;-x`. An undercut that one of them frees is the costed `MOLD-SIDE-ACTION` instead of `MOLD-UNDERCUT` (CamCraftLabs#569). A direction within about 1 degree of the pull is refused. `mold make` draws no slide, so it refuses a side action | none |
 | `--shutoff` | The shut-off faces of a stepped parting line, where core and cavity steel meet across the step: `F3,F7`. Each is checked for its angle to the pull (MOLD-DRAFT-SHUTOFF), not for draft. The check models one flat parting plane and finds no step itself, so you name the faces (CamCraftLabs#623). Injection only | none (a flat parting line) |
@@ -79,7 +79,7 @@ the findings of this check only; it does not estimate the price of a mold.
 
 ## Rules
 
-The rules, their texts, sources and limits are in `data/mold/rules.json`, the rule table of CamCraftLabs#231 (its pages re-checked from the books there). The rules below carry a `limits` map that the part check reads by name; the other rules of the table are not checked on a part yet. A test reads every limit key from the code, so no limit in the table is unused. The plastics' wall range and strip limit are the `wall` and `strip_undercut` values of the plastic rows of `data/mold/materials.json`.
+The rules, their texts, sources and limits are in `data/mold/rules/`, one file per rule, from the rule table of CamCraftLabs#231 (its pages re-checked from the books there). The rules of the part check (`part_check` in the file) carry a `limits` map that the part check reads by name; the other rules of the table are not checked on a part yet. A test reads every limit key from the code, so no limit in the table is unused. The plastics' wall range and strip limit are the `wall` and `strip_undercut` values of the plastic rows of `data/mold/materials.json`.
 
 One file per rule, in [mold-rules/](mold-rules/) (CamCraftLabs#695).
 
@@ -105,6 +105,12 @@ After the findings, an injection check gives hints (CamCraftLabs#571): advice on
 
 The fill estimate (`src/flow.rs`) is our approximation of Menges' flow-pattern method, not a flow simulation: the inside of the part as voxels (half the nominal wall, at most half the smallest hole radius, coarser so that there are at most about 80,000), filled from the gate along shortest paths with the speed scaled by the local thickness (twice the chamfer distance to the outside over the 26 neighbours; 0.25 to 4 times the speed in the nominal wall). A sharp inside corner reads as the thickest section, so on an open box the suggested gate is in a floor corner. Two neighbouring voxels are a meeting of fronts when they were filled from different gates, or when their flow directions (measured over 8 voxels of path) differ by more than 40 deg. Touching meetings are one weld line. When the fronts reach less than 90 % of the voxels (a wall thinner than the voxels, more than one body), a note says so and no weld line is given. The options `--gate X,Y,Z` (once per gate), `--cosmetic F1,F2` and `--load F1,F2` (MCP: `gates`, `cosmetic_faces`, `load_faces`) are checked when the command starts: a gate must lie on the part, a face must be one of the part's.
 
+The blind-hole floor check follows closing faces (including floor fillets) at either end of round holes along the pull. A counterbore shoulder is left to the smaller bore's floor. It samples the floor along the pull, reports the least measured thickness, and marks the opposite faces it meets. Side-action holes are outside this check. Curved floors and opposite surfaces use their triangle mesh; very small local features can fall between samples. The nominal-wall note is our choice, not a severity given by the guide. The original source lead in CamCraftLabs#627 was not read; the equivalent recommendation was checked in DSM's *Design Guide: Performance and Value with Engineering Plastics*, printed p. 18, figure 38. Try the generated PP example:
+
+```sh
+cargo run -p mold -- check data/mold/test-parts/floor_note.brep.json --material pp --format json
+```
+
 ### How the thickness is measured
 
 The part is sampled on its surface (one sample per cell of the spacing; spacing at least 1 mm, coarser on big parts so that there are about 6000 samples). At each sample:
@@ -118,6 +124,7 @@ A wall measure counts where the hit face faces back (the two normals oppose by 0
 
 - One flat parting plane, square to the pull. Stepped parting lines are not modelled: the check finds no step, and the shut-off faces of a step are checked only when you name them (`--shutoff`). A side action is modelled only as the user names it (`--side-action`): the check does not choose one, does not check the draft of the faces the slide forms, and `mold make` does not draw the slide.
 - Rib spacing is checked between parallel ribs on one level only; the space between a rib and a wall, and the height of the steel between ribs, are not checked.
+- A rib between two walls that is as high as they are splits both walls and the floor, and is not found as a rib (no `MOLD-RIB`, no `MOLD-RIB-TIP`). For a resin with no known wall range, the thin edge of a rib is not checked; the height note says so.
 - A boss joined to a wall or rib is found when it goes at least half round (our own choice); a less-than-half cylinder on a wall is not a boss, and a thick section there can show as MOLD-THICK.
 - `MOLD-WALL-VAR` takes no main wall from a region under 5 % of the wall area, so a part made only of many small panels of different thickness gets no finding. Nor does a deep wall that tapers far by its required draft alone. The web page has no field for flow leaders.
 - Thickness and draft come from samples: a face smaller than the spacing can be missed.
@@ -137,7 +144,7 @@ The SolidCraft features that would lift some of these limits (a stepped or curve
 | `wall` | Open box 30 x 20 x 10, wall 0.5 | MOLD-WALL |
 | `wall_uniform` | Plate that steps from 3 mm to 2 mm | MOLD-WALL-UNIFORM and MOLD-WALL-VAR |
 | `thick` | Plate 2 mm thick with a solid block 10 x 10 x 8 | MOLD-THICK |
-| `rib` | Plate with a rib 2 thick and 12 high | MOLD-RIB (thickness and height) |
+| `rib` | Plate with a rib 2 thick and 12 high | MOLD-RIB (thickness and height), MOLD-RIB-TIP (6 x its base high) |
 | `boss` | Plate with a boss R6 and a hole R1.5 | MOLD-BOSS |
 | `hole_edge` | Plate 60 x 40 x 2 with a D8 hole whose side is 4 mm from the -X edge | MOLD-HOLE-EDGE (web 0.5 x D; a note, as the case sets no glass fill; `tests/hole_edge.rs` checks the costly grade) |
 
@@ -149,11 +156,15 @@ Five more parts, `boss_wall_near`, `boss_wall_far`, `boss_wall_rib`, `boss_pair_
 
 Four more parts, `gusset_ok`, `gusset_tall`, `gusset_thick` and `gusset_sharp` (an ABS plate 60 x 40 x 2 with a boss D10, 15 high, and four gussets; CamCraftLabs#624), are in `data/mold/test-parts/` from `tools/mold-parts/make_parts_gussets.py` (Python standard library; the plate top is split at y = 0 because the stand-in cannot write a face with a hole, and the gusset-to-boss round is a vertical R1 cylinder). They are for `tests/gussets.rs` only and are not in `expected.json`, so `the_parts_fire_every_rule_of_the_table` leaves MOLD-GUSSET out.
 
+Five parts, `snap_root_ok`, `snap_root_sink`, `snap_root_thick`, `snap_root_sharp` and `snap_root_tight` (a 40 x 40 plate with one snap-fit arm 2 mm thick; CamCraftLabs#615), are in `data/mold/test-parts/` from `tools/mold-parts/make_parts_snap.py` (Python standard library). They are for `tests/snap_root.rs` only and are not in `expected.json`.
+
 `hole` (a plate 60 x 40 x 2 with a D8 hole 15 mm off its centre, CamCraftLabs#571) is a further part in `data/mold/parts/`, for the hint tests only (`tests/hints.rs`: the weld line behind the hole and round the boss core, gates, load and show faces); it is not in `expected.json`, and its SolidCraft script `tools/mold-parts/hole.json` has no stored SolidCraft output.
 
 Each part is made by a SolidCraft command script in `tools/mold-parts/<name>.json`. `tools/mold-parts/make.sh` runs SolidCraft headless (`solidcraft-cli`) on each script and stores the STEP, the reader output and the design under `data/mold/solidcraft/`, as `tools/machinability-parts/make.sh` does for machinability. The nine first parts' output is stored, made under SolidCraft 0.58.0 (the version of the mold make lane and of the stored machinability parts), so every CI checks the stored parts against `expected.json`; `AWAITING_OUTPUT` in `crates/mold/tests/solidcraft.rs` holds only `hole_edge`. The STEP files in `data/mold/parts/` stay as the stand-in `tools/mold-parts/make_parts_plain.py` made them (Python standard library, the same shapes); the `parts` and `behaviour` tests read them.
 
 `data/mold/test-parts/` holds five more parts (STEP and reader output) from `tools/mold-parts/make_parts_ribs_bosses.py` (CamCraftLabs#568), test input of `crates/mold/tests/ribs_bosses.rs` and not cases of `expected.json`: the 2 mm plate with two ribs 1 mm thick, 6 high, whose centres are 3 (`ribs_close`), 5 (`ribs_medium`) and 10 mm (`ribs_wide`) apart; and the plate with a wall 2 mm thick along one edge and a boss 10 high that runs into it, solid D8 (`boss_wall_solid`) or D6.4 with a D4 core hole (`boss_wall_cored`).
+
+Eight more parts there come from `tools/mold-parts/make_parts_rib_tip.py` (CamCraftLabs#643), test input of `crates/mold/tests/rib_tip.rs`: the 2 mm plate with one rib 1.2 thick at its base, 10 high at 1 deg (`rib_tip_note`), 15 high at 1.5 deg (`rib_tip_thin`), 3 high (`rib_tip_low`), with a 0.4 mm step on its top (`rib_tip_stepped`) and running between two walls (`rib_tip_between`); the plate with a thicker rib whose 0.4 mm step is not in its middle, 3 thick and 0.45 mm off (`rib_tip_step_aside`) or 6 thick and 1 mm off (`rib_tip_step_far`); and a standing plate whose rib is drafted both ways from the parting plane (`rib_tip_two_way`).
 
 Six more come from `tools/mold-parts/make_parts_hole_edge.py` (CamCraftLabs#613), test input of `crates/mold/tests/hole_edge.rs`: the 2 mm plate with a D8 hole whose side is 8 mm from the edge (`hole_edge_far`), the plate with 2 degrees of draft on its sides and the hole 4 mm from the edge at the bottom (`hole_edge_draft`), two D8 holes 12 (`holes_close`) and 16 mm (`holes_apart`) apart centre to centre, a D8 and a D4 hole 12 mm apart (`holes_mixed`), and the 12 mm pair with a through notch between the holes (`holes_notched`).
 
@@ -166,6 +177,7 @@ Six more come from `tools/mold-parts/make_parts_hole_edge.py` (CamCraftLabs#613)
 - `side_action`: a side action along the window of `undercut` makes it MOLD-SIDE-ACTION with its slide sizes, one along a wrong axis leaves MOLD-UNDERCUT, a strippable undercut stays MOLD-STRIP, a side action along the pull is refused, and `mold make` refuses a side action;
 - `thread`: an internal thread, an external one along the pull and on the parting line, a fine pitch, a thread with no plain stop, no second undercut finding, refused marks;
 - `ribs_bosses`: rib spacing (costly, note, none) and bosses joined to a wall (found as bosses, no MOLD-THICK; a joint finding only for the thick joint);
+- `rib_tip`: the thin edge and height of a drafted rib (costly, note, none), a stepped top with the step in the middle and beside it, a rib between two walls, the two halves of a rib on the parting line, a resin with no wall range;
 - `hole_edge`: MOLD-HOLE-EDGE on the plate with D8 holes: a 4 mm web to the edge (costly when glass-filled, a note when not, marking the hole and the edge), an edge with draft is judged by its thinnest web, an 8 mm web passes, two holes 12 mm apart give a finding, 16 mm apart pass, and a through notch between the 12 mm pair gives none (`holes_notched`), a D8 and a D4 are judged by the D8, an inside corner beside the line of the face normal (`hole_edge_step`) and a slit that stops beside the line of two holes (`holes_slit`) are found, a threaded hole needs 3 x D, a threaded face that is no hole wall is refused, and the command line and MCP options;
 - `wall_var`: the boxes of CamCraftLabs#649 (PP and ABS, walls 2.0 with 2.2, 2.4 and 2.6), each resin's family, a taper, the taper of the required draft and twice it, a small and a wide pad, a thick section, flow leaders and a gate in the thin wall;
 - `cast_junction`: the circle of L, T and X junctions against the one worked out by hand, the junctions under the limit, the fed ones, and the risers and ingates of the gravity mold;
@@ -173,8 +185,7 @@ Six more come from `tools/mold-parts/make_parts_hole_edge.py` (CamCraftLabs#613)
 - `hinge_readings`: the land on a strip turned by six angles, the readings of a hinge that passes, two marks of one web;
 - `cli`, `mcp`: the command, its formats and errors, and the MCP server;
 - `hints`: the gate, weld-line and vent hints on the `hole`, `boss` and `clean` parts, two gates, load and show faces, refused gates and faces, and the command line's hint output;
-- `sources`: the rule table holds the rules with sources, the material table is whole, every limit is used;
-- `cast_junction`: the circle of L, T and X junctions against the one worked out by hand, the junctions under the limit, the fed ones, and the risers and ingates of the gravity mold;
+- `sources`: the rule table holds the rules of the part check with sources, the material table is whole, every limit is used;
 - `solidcraft`: every part has a script and a SolidCraft output or is listed as awaiting it; the scripts use only known SolidCraft commands; the stored output gives the expected findings; the offered `solid.draft` steps, run through SolidCraft on the `draft` part, leave no MOLD-DRAFT finding.
 
 Two lanes are opt-in:
@@ -367,3 +378,7 @@ The page reuses machinability's `page.rs` (its style, the finding card, the grou
 `data/mold/make/` holds, for five cases (`clean` on the Morgan-Press, `draft` with added draft on the Tormach, `boss` on the PIM-Shooter, `epoxy-clean` in EC-415 on the Morgan-Press, `resin-boss` in Mold Star), the two scripts, the STEP of the halves and of the scaled part as SolidCraft 0.58.0 made them, and their reader output. The `mold make lane` workflow (`.github/workflows/mold-make-lane.yml`, on a pull request that touches the mold crate or data, or by hand) installs SolidCraft 0.58.0 by its pinned digest, runs `tools/mold-make/make.sh` and uploads the output; the stored files are that output.
 
 `cargo test -p mold` runs `make` (the plan: commands, shrink, draft, seat per machine, feed sizes, pins, block, findings) and `make_void`: the stored scripts are what `mold make` writes now, and the stored halves together leave exactly the scaled part plus the feed (sprue, runner, well, gate, vents, pin and dowel holes) as void, point by point on a grid, while each half holds only its own side of the parting plane. With `MOLD_MAKE_FRESH=<folder>` (set by the lane) it also checks that a fresh SolidCraft run gives the stored output.
+
+### Resin-specific rib and boss walls
+
+`MOLD-RIB` thickness and `MOLD-BOSS` wall limits use the selected resin's `rib_minimal` on an untextured cosmetic face, and `rib_slight` otherwise. The supporting wall and its opposite inward-ray faces determine the finish; mark the outside wall with the existing cosmetic-face setting. Texture relaxes only the face carrying it. A cosmetic face is treated as high gloss for PC. Bayer, *Part and Mold Design: Thermoplastics*, printed p. 25, Table 2-1, and p. 28 supply these guidelines. The numeric cells are in `materials.json`. The existing ABS, PC and nylon grades have values; PP, PE and every unlisted resin keep the 0.6 fallback, disclosed in a finding's reason. There is no new resin selection or setting. Thickness checks skip nominal walls at or below 1 mm; rib height, spacing and boss-joint checks still run. Between 1 and 1.5 mm the table is conservative. These are sink guidelines, not strength checks.

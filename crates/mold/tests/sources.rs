@@ -39,16 +39,14 @@ fn the_shipped_rule_table_has_no_source_problem() {
 
 #[test]
 fn every_rule_that_cites_a_book_gives_its_pages_and_is_checked_or_says_that_it_is_not() {
-    // The rules whose pages were not read against the rule text. A rule leaves this list when
-    // its pages are read.
-    const NOT_READ: [&str; 3] = ["CAST-JUNCTION", "MOLD-HOLE-EDGE", "MOLD-GUSSET"];
+    // A rule whose pages were not read against its text names an open question that asks for them.
     let r = rules().expect("rules.json parses");
     let books = book_rules(&r);
     assert!(books.len() >= 40, "only {} book rules", books.len());
     for id in books {
         let rule = &r.rules[id];
-        let read = !NOT_READ.contains(&id);
-        assert_eq!(rule.source_checked, read, "{id}");
+        let read = rule.source_checked;
+        assert!(read || !rule.open.is_empty(), "{id} names no open question");
         assert_eq!(rule.pages.len(), rule.sources().len(), "{id}");
         assert_eq!(!rule.document().contains("not yet checked"), read, "{id}");
     }
@@ -173,6 +171,31 @@ fn a_well_formed_book_rule_passes() {
         r.rules["T-1"].document(),
         "Author, A Book (Publisher, 2000), topic, p. 12"
     );
+}
+
+#[test]
+fn a_rule_with_unread_pages_cannot_claim_to_be_checked() {
+    let unread = |checked: bool, open: &str| {
+        let row = rule(
+            "Author, A Book (Publisher, 2000), topic",
+            checked,
+            r#"["12"]"#,
+        )
+        .replace(
+            r#""suggestions""#,
+            &format!(r#""open": [{open}], "suggestions""#),
+        );
+        let json = table(&row)
+            .replace("T-1", "MOLD-RIB-TIP")
+            .replace("OPEN-1", "OPEN-RIB-TIP-PAGES");
+        problems(&json)
+    };
+    let question = r#""OPEN-RIB-TIP-PAGES""#;
+    assert_eq!(unread(false, question), Vec::<String>::new());
+    for (checked, open) in [(true, question), (false, "")] {
+        let p = unread(checked, open);
+        assert!(p.iter().any(|e| e.contains("PAGES_NOT_READ")), "{p:?}");
+    }
 }
 
 #[test]

@@ -1,6 +1,0 @@
-{
-  "section10": 0,
-  "needs": "source",
-  "source_checked": false,
-  "question": "Bayer p. 20 says that unfilled crystalline resins take less wall variation than the 25 % of low-shrink resins, but gives no number (CamCraftLabs#649). MOLD-WALL-VAR takes half, 12.5 %, as our own reading. A lead that was not read: Beaumont, Runner and Gating Design Handbook (2019 ed.), p. 391."
-}

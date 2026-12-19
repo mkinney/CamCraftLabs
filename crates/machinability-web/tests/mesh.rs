@@ -1,7 +1,7 @@
 //! The face mesher keeps each 3D boundary loop with its own (u, v) points.
 
 use machinability::geom::{V, cross, len, sub};
-use machinability_web::mesh::{CylinderChart, PlaneChart, mesh_face};
+use machinability_web::mesh::{Chart, CylinderChart, Layout, PlaneChart, mesh_face};
 
 fn square(lo: f64, hi: f64, ccw: bool) -> Vec<V> {
     let mut s = vec![[lo, lo, 0.0], [hi, lo, 0.0], [hi, hi, 0.0], [lo, hi, 0.0]];
@@ -149,4 +149,83 @@ fn no_triangle_lies_flat_across_a_cylinder_end() {
         "area {area}, strip {}",
         30.0 * chords
     );
+}
+
+/// A cone with its tip at the origin and a half angle of 45 degrees: u the angle, v the height.
+struct Tip;
+
+impl Chart for Tip {
+    fn uv(&self, p: V, hint: Option<(f64, f64)>) -> Option<(f64, f64)> {
+        let u = match hint {
+            Some(h) if p[2] == 0.0 => h.0,
+            _ => p[1].atan2(p[0]),
+        };
+        Some((u, p[2]))
+    }
+    fn point(&self, u: f64, v: f64) -> V {
+        [v * u.cos(), v * u.sin(), v]
+    }
+    fn normal(&self, u: f64, _: f64) -> V {
+        let h = std::f64::consts::FRAC_1_SQRT_2;
+        [u.cos() * h, u.sin() * h, -h]
+    }
+    fn periods(&self) -> (Option<f64>, Option<f64>) {
+        (Some(std::f64::consts::TAU), None)
+    }
+    fn layout(&self, _: (f64, f64), _: (f64, f64), _: f64) -> Layout {
+        Layout {
+            su: 1.0,
+            sv: 1.0,
+            ustep: None,
+            vstep: None,
+        }
+    }
+}
+
+/// SolidCraft writes a drill point as one loop: the end circle, the seam to the tip and the seam
+/// back (CamCraftLabs#668). It is read from each point that the loop can start at, both ways round.
+#[test]
+fn a_cone_down_to_its_tip_is_read_from_any_start() {
+    const N: usize = 24;
+    let r = 2.0;
+    let mut lp: Vec<V> = (0..=N)
+        .map(|i| Tip.point(std::f64::consts::TAU * (i % N) as f64 / N as f64, r))
+        .collect();
+    lp.push([0.0; 3]);
+    // The area of the N flat triangles from the tip to the chords of the circle.
+    let want: f64 = (0..N).map(|i| len(cross(lp[i], lp[i + 1])) / 2.0).sum();
+    for turned in [false, true] {
+        if turned {
+            lp.reverse();
+        }
+        for start in 0..lp.len() {
+            let mut l = lp.clone();
+            l.rotate_left(start);
+            let m = mesh_face(&Tip, &[l], 1.0, 0.01).expect("the cone is read");
+            let area: f64 = m
+                .triangles
+                .iter()
+                .map(|t| {
+                    let [a, b, c] = t.map(|i| m.vertices[i]);
+                    len(cross(sub(b, a), sub(c, a))) / 2.0
+                })
+                .sum();
+            assert!(
+                (area - want).abs() < 1e-9,
+                "start {start}, turned {turned}: {area} for {want}"
+            );
+        }
+    }
+}
+
+/// A circle round the cone with no seam and no tip stays refused.
+#[test]
+fn a_band_without_a_seam_is_refused() {
+    let ring = |v: f64| -> Vec<V> {
+        (0..24)
+            .map(|i| Tip.point(std::f64::consts::TAU * i as f64 / 24.0, v))
+            .collect()
+    };
+    let e = mesh_face(&Tip, &[ring(2.0), ring(1.0)], 1.0, 0.01).err();
+    assert!(e.is_some_and(|e| e.contains("without a seam")));
 }

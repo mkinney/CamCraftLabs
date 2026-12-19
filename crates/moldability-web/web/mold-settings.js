@@ -17,6 +17,7 @@ export function options(values) {
   const texture = optional(values.texture, "Texture depth");
   if (parting !== undefined) o.parting = parting;
   if (texture !== undefined) o.texture_depth = texture;
+  if (values.cosmetic?.trim()) o.cosmetic_faces = values.cosmetic.trim();
   return o;
 }
 

@@ -1,0 +1,5 @@
+# MOLD-RIB-TIP
+
+**Fires when.** A rib of `MOLD-RIB` thins, through its draft, to less than the material's least wall; or it is tall for its base (CamCraftLabs#643). The thin edge is the least thickness of the rib's outer half, taken across the rib at the corners of its two sides; a rounded or stepped top is also measured 0.5 mm below its surface, beside each corner that lies over the rib, so a step is found wherever across the rib it stands. A step that is itself a rib gives its own finding only when the rib under it was not measured through it. The base is the thickness where the sides meet the face the rib stands on, as if there were no root fillet. A rib split at the parting plane is measured once for each half. One finding for each rib
+
+**Limit.** thin edge under the low end of the material's `wall`: costly (our own choice: no source gives a least tip); height over 3 x the base thickness: a note (LANXESS p. 23). `MOLD-RIB` keeps its 5 x T until the owner picks one (`OPEN-RIB-HEIGHT`). The two pages of this rule (LANXESS p. 23, Malloy p. 226) are as the issue gives them and not yet read, so its findings say "page not yet checked" (`OPEN-RIB-TIP-PAGES`)

@@ -15,6 +15,7 @@ use crate::failure::{self, Failure};
 use crate::list::Saved;
 use crate::options::{self, PANEL};
 use crate::runlog::logged;
+use crate::text::{t, tf};
 use craft::plugin::types::{Datum, FieldFailure, PluginError, Value as WitValue};
 use craft::plugin::{clock, commands, control, design_state, files, forms, log, ui, user_storage};
 use serde_json::{Value, json};
@@ -30,7 +31,7 @@ fn invalid(field: &str, reason: impl ToString) -> PluginError {
 
 fn run(command: &str, args: &Value) -> Result<Value, PluginError> {
     let reply = commands::run(command, &args.to_string())?;
-    serde_json::from_str(&reply).map_err(|e| invalid(command, format!("reply: {e}")))
+    serde_json::from_str(&reply).map_err(|e| invalid(command, tf("error.reply", &[("reason", &e)])))
 }
 
 fn stored(key: &str) -> Result<Option<Value>, PluginError> {
@@ -208,18 +209,16 @@ fn rate_run(params: &Value, updated: bool) -> Result<(Value, String), PluginErro
     if let Some(save) = options::settings_to_save(params) {
         user_storage::set("settings", &save.to_string())?;
     }
-    control::progress(0.05, "reading the bodies");
+    control::progress(0.05, t("progress.reading"));
     let bodies = bodies()?;
     if bodies.is_empty() {
-        return Err(PluginError::Unsupported(
-            "the design has no body to rate".into(),
-        ));
+        return Err(PluginError::Unsupported(t("error.no_body").into()));
     }
-    control::progress(0.1, "exporting the design to STEP");
+    control::progress(0.1, t("progress.exporting"));
     let path = format!("grant:{}", crate::manifest::step_file());
     run("file.export_step", &json!({ "path": path }))?;
     let text = crate::step_from_bytes(files::read_file(crate::WORK_GRANT, crate::STEP_FILE)?);
-    control::progress(0.2, "naming the faces");
+    control::progress(0.2, t("progress.naming"));
     // Naming is best effort: a body SolidCraft cannot list keeps `face <n>`; the log says why.
     let model_faces: Vec<Value> = bodies
         .iter()
@@ -232,7 +231,7 @@ fn rate_run(params: &Value, updated: bool) -> Result<(Value, String), PluginErro
             })
         })
         .collect();
-    control::progress(0.3, "checking the part");
+    control::progress(0.3, t("progress.checking"));
     let mut rated = crate::rate_within(&text, &s, &bodies, &model_faces, Some(memory()))
         .map_err(PluginError::Unsupported)?;
     // The intent's row goes under the score, above the requirement's (#396).
@@ -246,18 +245,18 @@ fn rate_run(params: &Value, updated: bool) -> Result<(Value, String), PluginErro
         model: rated.model,
         view: Default::default(),
         chosen: None,
-        status: crate::rated::RATED.into(),
+        status: t("status.rated").into(),
     };
     keep(&now, &saved)?;
     let mut reply = rated.reply;
     if updated {
         // Only drawn: the kept panel and the listener have the plain status.
-        saved.status = crate::update::NOTE.into();
-        reply[crate::update::REPLY_KEY] = crate::update::NOTE.into();
+        saved.status = t("status.updated").into();
+        reply[crate::update::REPLY_KEY] = t("status.updated").into();
     }
     draw(&saved)?;
     shown(&now)?;
-    remember(&now, crate::rated::RATED)?;
+    remember(&now, t("status.rated"))?;
     user_storage::remove("row")?;
     let used = usage();
     // For bug reports (CamCraftLabs#309): in SolidCraft's Messages with Debug; always in Log.
@@ -339,7 +338,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             crate::fixmore::TOOL_ENTRY => apply_more::fix_more(&p, None),
             other => match crate::fixmore::action_of_entry(other) {
                 Some(action) => apply_more::fix_more(&p, Some(action)),
-                None => return Err(invalid("entry", format!("no entry `{entry}`"))),
+                None => return Err(invalid("entry", tf("error.no_entry", &[("entry", &entry)]))),
             },
         };
         // A rating changes no shape, and a fix only from its fillet on. A run from the panel

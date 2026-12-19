@@ -3,6 +3,11 @@
 //! our own ray casting, and reports findings in the shared form of the `findings` crate.
 //! Provenance: our own code; rule sources are named in data/machinability/rules.json.
 
+/// The rule files and the sketches, as build.rs collects them (CamCraftLabs#695).
+mod collected {
+    include!(concat!(env!("OUT_DIR"), "/collected.rs"));
+}
+
 pub mod access;
 pub mod analysis;
 pub mod angles;
@@ -16,6 +21,7 @@ pub mod cbore;
 pub mod cbore_table;
 pub mod chamferfix;
 pub mod chamfers;
+pub mod checks;
 pub mod closeup;
 pub mod coolant;
 pub mod corners;
@@ -72,7 +78,6 @@ pub mod threads;
 pub mod through;
 pub mod tubes;
 pub mod walls;
-pub mod waste;
 pub mod workhold;
 
 pub use analysis::{Analysis, analyze};

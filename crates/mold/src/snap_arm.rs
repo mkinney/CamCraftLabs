@@ -4,7 +4,7 @@
 
 use crate::hit::face_list;
 use machinability::brep::{Brep, Face};
-use machinability::geom::{V, dot, len, scale, unit};
+use machinability::geom::{V, add, cross, dot, len, scale, unit};
 
 /// Two plane normals within this cosine are one direction (about 0.8 degree).
 const SAME: f64 = 0.9999;
@@ -22,6 +22,12 @@ pub struct Arm {
     pub overlap: f64,
     /// The middle of the arm's side outline (where a picture marks it).
     pub at: V,
+    /// The middle of the root: half way across the thickness and the width, at the wall's face.
+    pub root: V,
+    /// From the root toward the hook.
+    pub out: V,
+    /// The direction the arm bends in (across its broad faces).
+    pub across: V,
 }
 
 impl Arm {
@@ -260,11 +266,20 @@ pub fn measure(brep: &Brep, ids: &[usize]) -> Result<Arm, String> {
     let sum = side
         .iter()
         .fold([0.0; 3], |s, p| [s[0] + p[0], s[1] + p[1], s[2] + p[2]]);
+    let width = cross(along, across);
+    let (near, far) = extent(&side, width);
+    let root_middle = add(
+        add(scale(along, root), scale(across, (below + above) / 2.0)),
+        scale(width, (near + far) / 2.0),
+    );
     Ok(Arm {
         length,
         thickness,
         overlap,
         at: scale(sum, 1.0 / side.len().max(1) as f64),
+        root: root_middle,
+        out: scale(along, way),
+        across,
     })
 }
 

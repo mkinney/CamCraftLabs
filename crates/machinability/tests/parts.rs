@@ -146,32 +146,6 @@ fn loft_overhang_from_the_top_only_still_finds_the_overhang() {
 
 #[test]
 fn every_rule_of_the_table_is_seeded_by_a_part_or_a_setting() {
-    // rules not seeded by a part are seeded by a setting in tests/settings.rs,
-    // tests/material_threads.rs, tests/near_travel.rs and tests/finish.rs; MACH-HOLD by a test
-    // part turned over in tests/hold.rs
-    let by_setting = [
-        "MACH-HOLD",
-        "MACH-FINISH",
-        "MACH-SMALL-RADIUS",
-        "MACH-STOCK",
-        "MACH-TRAVEL",
-        "MACH-NEAR-TRAVEL",
-        "MACH-MATERIAL",
-        "MACH-THREAD",
-        // tests/thread_engage.rs (CamCraftLabs#635)
-        "MACH-THREAD-ENGAGE",
-        "MACH-COOLANT",
-        // a picked machine with specs, tests/machine_specs.rs (CamCraftLabs#572)
-        "MACH-SPINDLE-SPEED",
-        // a test block with a small hole, src/hole_small_tests.rs (CamCraftLabs#637)
-        "MACH-HOLE-SMALL",
-        // a sheet material on a bent angle, tests/sheet_bend.rs (CamCraftLabs#642)
-        "MACH-SHEET-BEND",
-        // a counterbore made face by face, tests/cbore.rs (CamCraftLabs#640)
-        "MACH-CBORE",
-        // the setting hardened and a steel, tests/harden.rs (CamCraftLabs#617)
-        "MACH-HARDEN",
-    ];
     let exp = expected();
     let used: Vec<&str> = exp["parts"]
         .as_object()
@@ -186,11 +160,15 @@ fn every_rule_of_the_table_is_seeded_by_a_part_or_a_setting() {
         })
         .collect();
     let rules = machinability::rules::rules().expect("rules");
-    for id in rules.rules.keys() {
-        assert!(
-            used.contains(&id.as_str()) || by_setting.contains(&id.as_str()),
-            "{id} has no seeded case"
-        );
+    for (id, rule) in &rules.rules {
+        // a rule that no part fires names the test file that seeds it with a setting
+        let Some(file) = &rule.seeded_by else {
+            assert!(used.contains(&id.as_str()), "{id} has no seeded case");
+            continue;
+        };
+        let path = format!("{}/tests/{file}", env!("CARGO_MANIFEST_DIR"));
+        let test = std::fs::read_to_string(&path).expect(&path);
+        assert!(test.contains(id.as_str()), "{path} does not name {id}");
     }
 }
 
