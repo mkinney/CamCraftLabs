@@ -12,6 +12,8 @@ on:
         default: main
   pull_request:
     paths:
+      - "lane/interpreter-container.sh"
+      - "lane/extract-interpreter.py"
       - ".github/workflows/postcheck-lane.yml"
       - "crates/camcraft-postcheck/**"
       - "harness/postcheck-rs274/**"

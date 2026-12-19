@@ -3,14 +3,14 @@
 # NeoTech/Camcraft checkout, runs the same programs and the seeded-fault copies through
 # LinuxCNC `rs274` (an external program, in a throwaway container), and compares.
 #
-# usage: lane/nc-sim.sh <camcraft-checkout> <out-dir> [<ssh-host>|-]
+# usage: lane/nc-sim.sh <camcraft-checkout> <fresh-out-dir> [<ssh-host>|-]
 #
 # Environment: NC_SIM (default target/release/nc-sim), LABEL (text for the report).
-# Writes <out-dir>/report.md; exits 1 when the lane fails (see `nc-sim --help`).
+# Writes <fresh-out-dir>/report.md; exits 1 when the lane fails (see `nc-sim --help`).
 set -eu
 
 if [ $# -lt 2 ] || [ $# -gt 3 ]; then
-  echo "usage: $0 <camcraft-checkout> <out-dir> [<ssh-host>|-]" >&2
+  echo "usage: $0 <camcraft-checkout> <fresh-out-dir> [<ssh-host>|-]" >&2
   exit 2
 fi
 mkdir -p "$2"
