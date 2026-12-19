@@ -1,3 +1,8 @@
+---
+issue: 89
+summary: "Deploy of the evaluation site from GitHub Actions: rsync over ssh with a new key limited by `rrsync` to the labs folder, a `--rrsync` mode of `deploy.sh` (target only `[user@]host:`, no path), no `DEPLOY_PATH`, environment `labs-site` (main only), pinned actions, `--remap-path-prefix`, smoke test with curl; no hosting service, no `--delete`"
+---
+
 ## CamCraftLabs#89 - Deploy the evaluation site from GitHub Actions
 
 **Decided.**

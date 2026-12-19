@@ -1,0 +1,22 @@
+{
+  "severity": "will_fail",
+  "title": "Silicone that will not cure",
+  "why": "Platinum silicone does not cure against latex, tin-cure silicone, sulfur clay and some fresh castings, or when cold.",
+  "numbers": "No latex, tin silicone or sulfur clay against platinum silicone; work above 65 F (18 C); urethane in low humidity (below 50 % RH).",
+  "processes": [
+    "resin-silicone"
+  ],
+  "source": "Smooth-On, Mold Star 15 SLOW, 16 FAST, 30 technical bulletin, cure inhibition; Smooth-On, Smooth-Sil series technical bulletin, cure inhibition; Smooth-On, Smooth-Cast 300 series technical bulletin, moisture",
+  "source_checked": true,
+  "pages": [
+    "PDF pp. 1-2",
+    "PDF pp. 1-2",
+    "PDF p. 1"
+  ],
+  "suggestions": [
+    {
+      "fix": "Seal the model or choose a tin-cure silicone; keep the shop warm and dry.",
+      "trade_off": "Tin silicone shrinks more and lives shorter."
+    }
+  ]
+}

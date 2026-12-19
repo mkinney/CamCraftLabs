@@ -1,3 +1,8 @@
+---
+issue: 309
+summary: "The plugin panel's screenshots on the slot plate and the demo part (headless SolidCraft 0.61.0 on a Linux test host); long rows of the findings list go on in the next row; a panel's buttons cannot be hidden, so the hole and radius buttons always show (open for the owner)"
+---
+
 ## CamCraftLabs#309 - the panel screenshots, what they showed, and what is left
 
 **Decided.**

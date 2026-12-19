@@ -1,3 +1,8 @@
+---
+issue: 232
+summary: "mold check: crate `mold` (CLI and MCP `check_part`) on machinability's reader and geometry; ten `MOLD-*` rules in the shared form from the CamCraftLabs#231 table `data/mold/rules.json` (its checked sources and pages, plus `limits` on the ten rules) and the plastics of `materials.json` (`wall`, `strip_undercut`); one flat parting plane; wall = the inward ray where the face it meets faces back and the empty ball is at least half of it (the min of ray and ball is the section MOLD-THICK uses), nominal = median; added draft offered as a SolidCraft `solid.draft` step; nine test parts from SolidCraft scripts with expected findings, SolidCraft output stored (see the next row)"
+---
+
 ## CamCraftLabs#232 - mold check: rules, findings and test parts
 
 **Decided.**

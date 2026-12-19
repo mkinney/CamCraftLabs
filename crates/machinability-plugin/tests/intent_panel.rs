@@ -5,11 +5,14 @@
 //! headless in CI (sequence-tests/intent-in-design.json, package-tests/intent-edit-headless.json).
 
 use machinability_plugin::intent::{
-    self, EDIT_ENTRY, Intent, KEY, MACHINES, NONE, SET_ENTRY, apply_change, change, dialog,
-    edit_values, stored,
+    self, EDIT_ENTRY, Intent, KEY, MACHINES, SET_ENTRY, apply_change, change, dialog, edit_values,
+    stored,
 };
 use machinability_plugin::manifest::{RIBBON_LABELS, TOP_BUTTONS, manifest};
+use machinability_plugin::text::t;
 use machinability_plugin::{Rated, rate};
+
+const NONE: &str = "No intent in the design: rated with the plugin settings (Edit intent).";
 use serde_json::{Value, json};
 
 fn step(part: &str) -> String {
@@ -70,6 +73,7 @@ fn the_panel_shows_the_intent_under_the_score_above_the_requirement() {
 #[test]
 fn the_panel_shows_every_field_of_a_full_intent() {
     for (id, title) in MACHINES {
+        let title = t(title);
         let i = Intent {
             machine: Some(id.into()),
             stock: Some([90.0, 50.0, 25.0]),
@@ -222,8 +226,15 @@ fn the_manifest_has_the_edit_button_and_its_entry() {
         json!([{"kind": "ribbon", "name": "Inspect", "label": "Intent"}])
     );
     assert!(entry(SET_ENTRY).is_some());
-    assert!(RIBBON_LABELS.contains(&(EDIT_ENTRY, "Intent")));
-    assert_eq!(TOP_BUTTONS.last(), Some(&(EDIT_ENTRY, "Edit intent")));
+    assert!(
+        RIBBON_LABELS
+            .iter()
+            .any(|(e, label)| (*e, t(label)) == (EDIT_ENTRY, "Intent"))
+    );
+    assert_eq!(
+        TOP_BUTTONS.last().map(|(e, label)| (*e, t(label))),
+        Some((EDIT_ENTRY, "Edit intent"))
+    );
     // Every field the dialog is opened with is a field of set-intent's closed schema.
     let props = &entry(SET_ENTRY).expect("set-intent")["input_schema"]["properties"];
     let v = dialog(Some(&hard()), &json!({}));

@@ -5,7 +5,7 @@ use machinability::tapped::{FROM_FEATURE, FROM_GEOMETRY, TapHole, Tapped};
 use machinability::{Analysis, Settings, analyze_file};
 use machinability_plugin::manifest::{TOP_BUTTONS, entry_text};
 use machinability_plugin::tapped::{
-    Change, KEY, NOTHING, apply, change, proposed, proposed_for, proposed_record, sentence, stored,
+    Change, KEY, apply, change, proposed, proposed_for, proposed_record, sentence, stored,
     thread_in_name, unchanged,
 };
 use serde_json::json;
@@ -57,7 +57,10 @@ fn a_click_keeps_every_proposal_in_the_design_beside_its_other_data() {
     // Nothing proposed: nothing to store, and the panel says so.
     let (empty, none) = apply(&doc, &Change::Proposed, &[]).expect("apply");
     assert!(empty.is_empty() && none.is_none());
-    assert_eq!(unchanged(&Change::Proposed), NOTHING);
+    assert_eq!(
+        unchanged(&Change::Proposed),
+        "No tap drill hole to confirm: the rating shown proposes no thread. Rate again first."
+    );
 }
 
 #[test]

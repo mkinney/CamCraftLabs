@@ -1,3 +1,8 @@
+---
+issue: 646
+summary: "gravity casting rule `CAST-JUNCTION`: the largest circle in an L, T or X wall junction over 1.2 x the thickest wall there is costly (method: US Navy Foundry Manual PDF p. 19, Campbell pp. 132-133 as the issue gives them, not yet read: a book rule may now be unchecked when it names an open question for its source, and its findings say so; the 1.2 is our own choice), measured on an exact cut, not on voxels; a junction within 2 x the section of a CAST-RISER feeder is fed; risers and ingates of `mold make` planted on a wall too; the issue's staggered R2 example cannot pass, as a larger fillet makes the circle larger"
+---
+
 ## CamCraftLabs#646 - Hot spots where the walls of a casting meet (CAST-JUNCTION)
 
 **Decided.** A new costly rule, `CAST-JUNCTION`, for the four gravity casting processes. Behind

@@ -1,3 +1,8 @@
+---
+issue: 117
+summary: "patch-id-check: git's patch-id and range-diff run as external programs with pinned config (never vendored or linked), the PR's own diff is the non-merge commits between each head's fork point and the head, the label suggestion (clean-head) goes to a file only on unchanged and nothing is posted, and the replay is a pinned case file of public PR metadata recorded here, not a CI job"
+---
+
 ## CamCraftLabs#117 - patch-id-check: git's own patch-id and range-diff as external programs, the own diff pinned by the fork point, and a shadow-mode label suggestion in a file
 
 Usage and the replay: [`docs/patch-id-check.md`](../patch-id-check.md); the recorded table: [`patch-id-check/replay-table.md`](../../patch-id-check/replay-table.md).

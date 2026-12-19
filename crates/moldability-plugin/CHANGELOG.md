@@ -2,7 +2,8 @@
 
 What changed for users of the moldability SolidCraft plugin. Each release's section is also the
 section of `CHANGELOG.md` in `mkinney/solidcraft-moldability`, which the release workflow
-publishes as the release notes.
+publishes as the release notes. An entry that waits for a release is a file in `changelog.d/`
+(`docs/layout.md`); nobody adds one under [Unreleased].
 
 ## [Unreleased]
 

@@ -1,3 +1,8 @@
+---
+issue: 115
+summary: "pin-check: the base commit is the PR's fork point (merge base of the merge commit), the PR's test changes include the fixtures under `tests/`, the replay list keeps merge shas because CamCraft rewrites main, a `--lib` test is matched by its full module path, a shared test module runs the whole package, and the core is pinned by real cargo runs"
+---
+
 ## CamCraftLabs#115 - pin-check: a fix PR's new test must fail on the parent commit
 
 Usage and the replay table: [`docs/pin-check.md`](../pin-check.md).

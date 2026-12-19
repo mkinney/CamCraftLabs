@@ -1,3 +1,8 @@
+---
+issue: 121
+summary: "nc-sim machine geometry and collision (CamCraftLabs#176): optional sourced table/column/head/enclosure boxes and one tool/holder envelope in the machine file; sampled vertical-cylinder checks report `NS-COLLISION` in the shared form; a missing solid, tool envelope, rotary move or too-long move is \"not simulated\"; seeded hits and a clear path use a test machine because the 770MX file has no sourced geometry yet"
+---
+
 ## CamCraftLabs#121 - nc-sim step 4 (CamCraftLabs#176): machine geometry and collision
 
 **Decided.** The machine file can carry `[geometry.table]`, `[geometry.column]`,

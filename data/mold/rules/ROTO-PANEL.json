@@ -1,0 +1,23 @@
+{
+  "severity": "note",
+  "limits": {
+    "span_max_mm": 250.0
+  },
+  "title": "Large flat panel",
+  "why": "A large flat panel of a hollow part warps as it cools. The handbook gives no size: the check notes a flat face of the outside skin that is more than 250 mm across in every direction, our own choice.",
+  "numbers": "Avoid large flat panels; break them up with ribs or a dome. No size is given; 250 mm is our own limit.",
+  "processes": [
+    "rotational"
+  ],
+  "source": "AMCP 706-312, Engineering Design Handbook: Rotational Molding of Plastic Powders (US Army Materiel Command, 1975), flat panels",
+  "source_checked": true,
+  "pages": [
+    "2-7, 6-1"
+  ],
+  "suggestions": [
+    {
+      "fix": "Break the panel up with ribs, or give it a slight dome.",
+      "trade_off": "Ribs add corners that need the corner radius."
+    }
+  ]
+}

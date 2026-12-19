@@ -1,0 +1,24 @@
+{
+  "severity": "costly",
+  "title": "Flow path too long for the wall",
+  "why": "A long thin path freezes before it fills. The ratios are for production pressures: a hand or air machine fills less far (OPEN-FLOW-HAND).",
+  "numbers": "Maximum flow length to wall at 1 mm wall, per material in materials.json (Rees): PP 200-300, HDPE 250, LDPE 275, PS 200-250, ABS 30-150; example 120 mm at 0.8 mm = 150:1 (Pruner).",
+  "processes": [
+    "injection"
+  ],
+  "source": "Rees and Catoen, Selecting Injection Molds: Weighing Cost versus Productivity (Hanser, 2006), Appendix 9 maximum L/t ratio; Pruner and Nesch, Understanding Injection Molds (Hanser, 2013), flow path to wall thickness ratio",
+  "source_checked": true,
+  "pages": [
+    "217, 219",
+    "15"
+  ],
+  "open": [
+    "OPEN-FLOW-HAND"
+  ],
+  "suggestions": [
+    {
+      "fix": "Gate closer to the far end, add a gate, or thicken the wall.",
+      "trade_off": "A weld line where two flows meet, or more material."
+    }
+  ]
+}

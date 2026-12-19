@@ -1,3 +1,8 @@
+---
+issue: 233
+summary: "mold shot, clamp and machine fit: `mold::fit::check` fires MOLD-SHOT (volume share of the barrel, 20-80 % from processes.json), MOLD-CLAMP (projected area x the upper end of the material's t/in2, and the machine's area limit; a note where the clamp has no force), MOLD-FLOW (straight gate-to-far-point length over the wall above the production ratio is costly, otherwise a note: OPEN-FLOW-HAND) and MOLD-SIZE (new numeric plan/stack and box sizes in machines.json, restating the envelope texts); projected area is the exact shadow from our own mesh; gravity refused"
+---
+
 ## CamCraftLabs#233 - mold: shot, clamp and machine fit
 
 **Decided.** The crate `mold` gets `mesh` (the part's own triangle mesh: volume, projected area on the parting plane, extents across and along the pull, and a reader for the STEP reader's `.brep.json`) and `fit` (`fit::check`). For one part, a cavity count, a feed system (volume and projected area, given by the caller), a pull direction, a process, a material and a machine, `fit::check` returns the sums and fires MOLD-SHOT, MOLD-CLAMP, MOLD-FLOW and MOLD-SIZE in the shared findings form (CamCraftLabs#34). Every limit is read from `data/mold/*.json`, and each finding cites the rule's source and the data values it used:

@@ -1,0 +1,23 @@
+{
+  "severity": "will_fail",
+  "limits": {
+    "width_ratio": 4.0
+  },
+  "title": "Rib or passage too narrow for the powder",
+  "why": "In a narrow part of the mold the powder from both sides meets and bridges before the wall forms, so a hollow rib or passage fills up or leaves a void. The check measures across the part from its outside skin to its outside skin (the inside of the mold), not across the wall.",
+  "numbers": "A rib or narrow passage at least 4 x the wall wide, or the powder bridges it.",
+  "processes": [
+    "rotational"
+  ],
+  "source": "AMCP 706-312, Engineering Design Handbook: Rotational Molding of Plastic Powders (US Army Materiel Command, 1975), ribs and narrow passages",
+  "source_checked": true,
+  "pages": [
+    "5-7"
+  ],
+  "suggestions": [
+    {
+      "fix": "Widen the rib or passage to at least 4 walls.",
+      "trade_off": "A wider rib takes more room."
+    }
+  ]
+}

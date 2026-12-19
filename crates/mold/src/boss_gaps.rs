@@ -1,8 +1,8 @@
 //! Boss gaps (MOLD-BOSS-GAP): a boss that stands close to a side wall without touching it, or
 //! close to another boss, leaves a thin blade of mold steel that is hard to cool and a mass of
 //! plastic that sinks (CamCraftLabs#625). The gap is measured clear, from the outside of the boss
-//! to the inside face of the wall, or to the outside of the other boss (our own reading: the
-//! sources do not say whether the distance runs to the boss side or to its centre). A wall that
+//! to the inside face of the wall, or to the outside of the other boss (the sources
+//! measure the wall gap from the boss outside, and draw the boss gap that way). A wall that
 //! the boss runs into (a gap of 0) is reported by MOLD-BOSS already, and a wall that a rib ties
 //! to the boss passes; every other wall near the same boss is still measured.
 //! A round stroke of molded lettering (a dot, an O) is no boss here: MOLD-TEXT judges it.
@@ -164,7 +164,7 @@ pub fn check(
                     format!("at least {wall_limit:.2} mm, or joined to the wall by a rib"),
                 )),
                 extra: format!(
-                    "The gap is clear, from the outside of the boss to the inside face of the wall (our own reading; the sources do not say if it runs to the side or the centre of the boss). The steel between boss and wall is hard to cool. The nominal wall of the part is {nominal:.2} mm."
+                    "The gap is clear, from the outside of the boss to the inside face of the wall (as both sources measure it). The steel between boss and wall is hard to cool. The nominal wall of the part is {nominal:.2} mm."
                 ),
                 first_fix: Some(fix_rib(rib, nominal, wall_limit, "wall")),
                 faces,

@@ -2,6 +2,7 @@
 //! in options.rs, the panel in report.rs), so the two cannot drift. Provenance: the fields are
 //! SolidCraft's manifest as its `docs/plugins.md` and plugin guide describe it (v0.60.2).
 
+use crate::text::t;
 use crate::{STEP_FILE, WORK_GRANT, options, report};
 use serde_json::{Value, json};
 
@@ -55,12 +56,14 @@ pub const DATA_FORMAT: u32 = 1;
 /// The summary of the install dialog and the plugin's card: what it does, what Fix does, and the
 /// privacy line on its own (CamCraftLabs#307). SolidCraft 0.60.2 takes at most 240 printable
 /// characters on one line (`craft-plugin` `validate`), so the sentences follow each other.
-pub const DESCRIPTION: &str = "Rates how easy the open design is to mill on a 3-axis mill: a score, the setups and each finding on its faces. Fix rounds sharp corners and fixes holes and small radii, as normal undoable edits. Runs on your computer; no network access.";
+pub fn description() -> &'static str {
+    t("plugin.description")
+}
 /// The ribbon tab of the Rate and Fix buttons: one of the Design tab names that SolidCraft 0.60.2's
 /// `docs/plugins.md` lists ("Menu and ribbon entries"), so the buttons are in a Machinability
 /// group of that tab and not in the Plugins tab.
 pub const RIBBON_TAB: &str = "Inspect";
-/// Each entry's human name and what it does, in manifest order. The name is the schema `title`:
+/// Each entry with the text ids of its human name and of what it does, in manifest order. The name is the schema `title`:
 /// the Plugins-menu row and the dialog title (SolidCraft 0.60.2 refuses an entry `label` on a
 /// command entry); the text is the schema `description`, which agents read in `plugin.tools`.
 /// "Panel only" entries are the ones only the docked panel calls: SolidCraft leaves them out of
@@ -68,169 +71,125 @@ pub const RIBBON_TAB: &str = "Inspect";
 /// its names, except `fix`: it rounds every sharp corner unless its dialog says otherwise
 /// (CamCraftLabs#309), so "Fix this corner" would be wrong for it.
 pub const ENTRIES: [(&str, &str, &str); 23] = [
-    (
-        "rate",
-        "Rate this design",
-        "Rates how easy the open design is to mill on a 3-axis mill and shows the score, the setups and the findings in the Rating results panel.",
-    ),
-    (
-        "show",
-        "Show a finding",
-        "Panel only: selects and frames the faces of the clicked row; a rule shows only its findings, a group opens its places.",
-    ),
-    (
-        "settings",
-        "Settings",
-        "Panel only: opens the rating settings (material, tool directions, tool, stock and machine travel).",
-    ),
-    (
-        "changed",
-        "Is the machinability rating current?",
-        "Runs by itself after each design change and marks the panel's rating as out of date; it changes nothing.",
-    ),
-    (
-        "fix",
-        "Fix sharp corners",
-        "Rounds sharp inside corners to your tool radius, as normal undoable fillets: every one, one finding, or all like one.",
-    ),
-    (
-        "fix-row",
-        "Fix the chosen row",
-        "Panel only: rounds the sharp corners of the chosen row: one place, a group or the rule.",
-    ),
-    (
-        "fix-like",
-        "Fix all like this",
-        "Panel only: rounds every sharp corner like the chosen row.",
-    ),
-    (
-        "fix-all",
-        "Fix all sharp corners",
-        "Panel only: rounds every sharp inside corner of the design.",
-    ),
-    (
-        "show-all",
-        "Show all",
-        "Panel only: lists the findings of every rule again after a rule row was clicked.",
-    ),
-    (
-        "log-save",
-        "Save the log to a file",
-        "Panel only: writes the panel's last runs to machinability-log.txt in the work folder.",
-    ),
+    ("rate", "entry.rate.title", "entry.rate.text"),
+    ("show", "entry.show.title", "entry.show.text"),
+    ("settings", "entry.settings.title", "entry.settings.text"),
+    ("changed", "entry.changed.title", "entry.changed.text"),
+    ("fix", "entry.fix.title", "entry.fix.text"),
+    ("fix-row", "entry.fix-row.title", "entry.fix-row.text"),
+    ("fix-like", "entry.fix-like.title", "entry.fix-like.text"),
+    ("fix-all", "entry.fix-all.title", "entry.fix-all.text"),
+    ("show-all", "entry.show-all.title", "entry.show-all.text"),
+    ("log-save", "entry.log-save.title", "entry.log-save.text"),
     // The panel's Export report button (CamCraftLabs#574).
     (
         "report-save",
-        "Export a shop report",
-        "Panel only: rates the design again and writes a shop report to machinability-report.md in the work folder.",
+        "entry.report-save.title",
+        "entry.report-save.text",
     ),
     (
         "fix-finding",
-        "Fix a hole or a small radius",
-        "Fixes one hole, small-radius, round-edge or deep-slot finding as one undoable edit: give the action and the finding's number or a point near it.",
+        "entry.fix-finding.title",
+        "entry.fix-finding.text",
     ),
     (
         "fix-through",
-        "Make it a through hole",
-        "Panel only: cuts the floor of the chosen row's hole away when it is within 3 mm of the other side.",
+        "entry.fix-through.title",
+        "entry.fix-through.text",
     ),
     (
         "fix-shorten",
-        "Shorten the hole",
-        "Panel only: makes the deep hole of the chosen row as deep as the rule's limit.",
+        "entry.fix-shorten.title",
+        "entry.fix-shorten.text",
     ),
     (
         "fix-smaller-drill",
-        "Smaller common drill",
-        "Panel only: makes the hole of the chosen row the next smaller common drill size.",
+        "entry.fix-smaller-drill.title",
+        "entry.fix-smaller-drill.text",
     ),
     (
         "fix-larger-drill",
-        "Larger common drill",
-        "Panel only: makes the hole of the chosen row the next larger common drill size.",
+        "entry.fix-larger-drill.title",
+        "entry.fix-larger-drill.text",
     ),
     (
         "fix-grow-radius",
-        "Grow the radius to the tool",
-        "Panel only: grows the small inside radius of the chosen row to the tool radius in its Fillet feature.",
+        "entry.fix-grow-radius.title",
+        "entry.fix-grow-radius.text",
     ),
     (
         "fix-chamfer-edge",
-        "Chamfer instead of the round",
-        "Panel only: makes the round outside edge of the chosen row a 45 degree chamfer of the same width, in its Fillet feature.",
+        "entry.fix-chamfer-edge.title",
+        "entry.fix-chamfer-edge.text",
     ),
     (
         "fix-widen-slot",
-        "Widen to a common cutter",
-        "Panel only: moves the walls of the chosen deep narrow slot back until it is as wide as the smallest common end mill that reaches its depth.",
+        "entry.fix-widen-slot.title",
+        "entry.fix-widen-slot.text",
     ),
     (
         "set-intent",
-        "Set the machining intent",
-        "Keeps the material, machine, finish, smallest tool, stock and whether the part is hardened in the design; every rating of it then uses them. One undo step.",
+        "entry.set-intent.title",
+        "entry.set-intent.text",
     ),
-    (
-        "intent",
-        "Show the machining intent",
-        "Reads the machining intent kept in the design: material, machine, finish, smallest tool, stock and hardened. It changes nothing.",
-    ),
+    ("intent", "entry.intent.title", "entry.intent.text"),
     // The panel's Edit intent button (CamCraftLabs#396).
     (
         crate::intent::EDIT_ENTRY,
-        "Edit the machining intent",
-        "Opens Set the machining intent filled with the design's intent; a design without one starts from the plugin settings.",
+        "entry.intent-edit.title",
+        "entry.intent-edit.text",
     ),
     // The panel's Confirm threads button (CamCraftLabs#616).
     (
         crate::tapped::ENTRY,
-        "Confirm threads",
-        "Panel only: keeps the threads the rating proposes for its tap drill holes in the design and rates again, checking those holes as threads.",
+        "entry.tap-confirm.title",
+        "entry.tap-confirm.text",
     ),
 ];
-/// The buttons at the top of the panel: always there, above the rating (CamCraftLabs#309), with
+/// The buttons at the top of the panel (here and below, the entry and the text id of the label): always there, above the rating (CamCraftLabs#309), with
 /// **Edit intent** for the design's machining intent (CamCraftLabs#396), **Export report**
 /// for a shop report (CamCraftLabs#574), and **Confirm threads** for the rating's tap drill
 /// proposals (CamCraftLabs#616).
 pub const TOP_BUTTONS: [(&str, &str); 6] = [
-    ("rate", "Rate again"),
-    ("fix-all", "Fix all sharp corners"),
-    ("report-save", "Export report"),
-    ("settings", "Settings"),
-    (crate::tapped::ENTRY, "Confirm threads"),
-    (crate::intent::EDIT_ENTRY, "Edit intent"),
+    ("rate", "button.rate"),
+    ("fix-all", "entry.fix-all.title"),
+    ("report-save", "button.report-save"),
+    ("settings", "entry.settings.title"),
+    (crate::tapped::ENTRY, "entry.tap-confirm.title"),
+    (crate::intent::EDIT_ENTRY, "button.intent-edit"),
 ];
 /// The panel's buttons of the hole and radius fixes (CamCraftLabs#312), one per
 /// `machinability::holefix::Action`, each acting on the row clicked last and only on rows of
 /// its own rule: `fix-<action id>`, named as the action's title.
 pub const HOLE_BUTTONS: [(&str, &str); 7] = [
-    ("fix-through", "Make it a through hole"),
-    ("fix-shorten", "Shorten the hole"),
-    ("fix-smaller-drill", "Smaller common drill"),
-    ("fix-larger-drill", "Larger common drill"),
-    ("fix-grow-radius", "Grow the radius to the tool"),
-    ("fix-chamfer-edge", "Chamfer instead of the round"),
-    ("fix-widen-slot", "Widen to a common cutter"),
+    ("fix-through", "entry.fix-through.title"),
+    ("fix-shorten", "entry.fix-shorten.title"),
+    ("fix-smaller-drill", "entry.fix-smaller-drill.title"),
+    ("fix-larger-drill", "entry.fix-larger-drill.title"),
+    ("fix-grow-radius", "entry.fix-grow-radius.title"),
+    ("fix-chamfer-edge", "entry.fix-chamfer-edge.title"),
+    ("fix-widen-slot", "entry.fix-widen-slot.title"),
 ];
 /// The buttons above the findings: they act on the row clicked last, its group, or show every
 /// rule again. `fix-row` and `fix-like` have their own words here, not their names in [`ENTRIES`]:
 /// the button stands above the list whose chosen row it acts on (CamCraftLabs#309).
 pub const FIX_BUTTONS: [(&str, &str); 3] = [
-    ("fix-row", "Fix chosen"),
-    ("fix-like", "Fix all like chosen"),
-    ("show-all", "Show all"),
+    ("fix-row", "button.fix-row"),
+    ("fix-like", "button.fix-like"),
+    ("show-all", "entry.show-all.title"),
 ];
 /// The button of the Log tab.
-pub const LOG_BUTTONS: [(&str, &str); 1] = [("log-save", "Save the log to a file")];
+pub const LOG_BUTTONS: [(&str, &str); 1] = [("log-save", "entry.log-save.title")];
 /// The short labels of the ribbon buttons (CamCraftLabs#309: "Rate", "Fix corners"); the
 /// Plugins menu and the dialogs keep the entries' full names. Every entry SolidCraft gives a
 /// button in the Model tab's Plugins group has one here: without a ribbon slot label the button
 /// shows the entry's id (CamCraftLabs#384: "fix-finding"), and SolidCraft 0.60.2 refuses an
 /// entry `label` on a command entry (`docs/plugins.md`, "Button and menu labels").
 pub const RIBBON_LABELS: [(&str, &str); 4] = [
-    ("rate", "Rate"),
-    ("fix", "Fix corners"),
-    (crate::fixmore::TOOL_ENTRY, "Fix finding"),
-    (crate::intent::EDIT_ENTRY, "Intent"),
+    ("rate", "ribbon.rate"),
+    ("fix", "ribbon.fix"),
+    (crate::fixmore::TOOL_ENTRY, "ribbon.fix-finding"),
+    (crate::intent::EDIT_ENTRY, "ribbon.intent-edit"),
 ];
 /// The entries only the panel's buttons call, besides `show` (the click on a row).
 pub const PANEL_ENTRIES: [&str; 6] = [
@@ -247,7 +206,7 @@ pub fn entry_text(name: &str) -> Option<(&'static str, &'static str)> {
     ENTRIES
         .iter()
         .find(|(n, _, _)| *n == name)
-        .map(|(_, title, text)| (*title, *text))
+        .map(|(_, title, text)| (t(title), t(text)))
 }
 
 /// `schema` with the title and description of entry `name`.
@@ -278,7 +237,7 @@ fn ribbon(name: &str) -> Result<Value, String> {
     let label = RIBBON_LABELS
         .iter()
         .find(|(n, _)| *n == name)
-        .map(|(_, l)| *l)
+        .map(|(_, l)| t(l))
         .ok_or_else(|| format!("entry `{name}` has no ribbon label"))?;
     Ok(json!([{"kind": "ribbon", "name": RIBBON_TAB, "label": label}]))
 }
@@ -344,7 +303,7 @@ pub fn manifest(version: &str) -> Result<Value, String> {
         "id": ID,
         "name": "Machinability",
         "version": version,
-        "description": DESCRIPTION,
+        "description": description(),
         "min_host_version": MIN_HOST_VERSION,
         "updates": {"github": UPDATES_REPO},
         "capabilities": ["commands@0.2", "ui@0.1", "user-storage@0.1", "design@0.1", "forms@0.1", "storage@0.1"],

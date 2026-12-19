@@ -1,0 +1,46 @@
+/* Plain styles for the post checker page (CamCraftLabs#663), in the look of the nc-lint page. No
+   external fonts, images or scripts. On the site the shared top bar's palette takes over. */
+body { font: 16px/1.5 system-ui, sans-serif; margin: 0; color: #1b1b1b; background: #fafafa; }
+main { max-width: 52rem; margin: 0 auto; padding: 1rem; }
+h1 { margin-bottom: 0.25rem; }
+.lead { margin-top: 0; }
+.privacy { background: #e8f3e8; border-left: 4px solid #2f7d32; padding: 0.5rem 0.75rem; }
+label, .axis { display: block; font-weight: 600; margin: 0.75rem 0 0.25rem; }
+select, textarea, button, input { font: inherit; }
+select { max-width: 100%; }
+textarea { width: 100%; box-sizing: border-box; font-family: ui-monospace, monospace; font-size: 14px; }
+.drop { border: 2px dashed #888; border-radius: 6px; padding: 0.5rem 0.75rem; margin-top: 0.75rem; }
+.drop.over { background: #eef3ff; border-color: #2a5bd7; }
+.drop label { display: inline; margin: 0; }
+details { margin-top: 0.75rem; }
+summary { cursor: pointer; font-weight: 600; }
+.fields { display: grid; grid-template-columns: max-content 1fr; gap: 0.4rem 1rem; align-items: center; }
+.fields label, .fields .axis { margin: 0; }
+.fields input { width: 6rem; max-width: 100%; box-sizing: border-box; }
+.fields input.wide { width: 100%; }
+.fields select { justify-self: start; }
+.buttons { margin-top: 0.75rem; display: flex; gap: 0.5rem; flex-wrap: wrap; }
+button { padding: 0.4rem 0.9rem; cursor: pointer; }
+#findings { padding-left: 0; list-style: none; }
+.finding { background: #fff; border: 1px solid #ccc; border-left-width: 6px; border-radius: 4px; padding: 0.5rem 0.75rem; margin: 0.75rem 0; }
+.finding.error { border-left-color: #b3261e; }
+.finding.warning { border-left-color: #b26a00; }
+.head span { margin-right: 0.6rem; }
+.head .line { font-weight: 700; }
+.head .sev { text-transform: uppercase; font-size: 0.8rem; }
+.finding p { margin: 0.35rem 0; }
+.finding .cite, .finding .fact { font-size: 0.92rem; }
+pre.block { background: #f0f0f0; padding: 0.3rem 0.5rem; margin: 0.35rem 0; overflow-x: auto; }
+footer { border-top: 1px solid #ccc; margin-top: 2rem; font-size: 0.9rem; color: #444; }
+@media (max-width: 36rem) {
+  .fields { grid-template-columns: 1fr; gap: 0.2rem; }
+  .fields label, .fields .axis { margin-top: 0.4rem; }
+}
+@media (prefers-color-scheme: dark) {
+  body { background: #161616; color: #e6e6e6; }
+  .finding { background: #1f1f1f; border-color: #444; }
+  pre.block { background: #2a2a2a; }
+  .privacy { background: #1c2e1d; }
+  footer { color: #bbb; border-color: #444; }
+  a { color: #8ab4ff; }
+}

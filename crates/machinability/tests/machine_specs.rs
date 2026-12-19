@@ -114,7 +114,7 @@ fn within_the_limits_there_is_no_limit_finding_and_the_limits_are_reported() {
 fn a_tool_that_wants_more_than_the_top_speed_gets_a_finding_that_cites_page_33() {
     // aluminium at 1600 sfm: a 6 mm tool wants about 25900 rpm
     let a = run(&picked(roomy("aluminum-6061")));
-    let found = of(&a, SPINDLE_RULE);
+    let found = of(&a, "MACH-SPINDLE-SPEED");
     assert_eq!(found.len(), 1, "{found:?}");
     let f = found[0];
     assert_eq!(f.why.limit.as_deref(), Some("10000 rpm"));

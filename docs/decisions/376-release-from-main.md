@@ -1,3 +1,8 @@
+---
+issue: 376
+summary: "release workflows publish only from main: the first step after a full checkout refuses a commit that is not on the repository's own `main` (plugin release workflow and nc-lint's `release` job); the plugin source repository is hard-coded `mkinney/CamCraftLabs`; every job with write access runs in the `release` environment; `release/test_release_guard.py` (CI `release-guard`, every PR, every `release/*/repo/` workflow) shows a side-branch tag refused; the tag rulesets and environment protection are the owner's, listed in the file"
+---
+
 ## CamCraftLabs#376 - release workflows publish only from main
 
 **Decided.** Every release workflow refuses, as its first step after a full checkout, a commit that

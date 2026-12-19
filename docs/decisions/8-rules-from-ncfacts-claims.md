@@ -1,3 +1,8 @@
+---
+issue: 8
+summary: "nc-lint generated rules, second slice: `claims` rules (spec check plus cited, drift-watched claims) for free-text facts, `alarm_if` claims as negative tests, LinuxCNC set of 10 rules, 4 more Haas rules; 11 of 20 pilot rules covered"
+---
+
 ## CamCraftLabs#8 - nc-lint rules generated from ncfacts: claims rules and `alarm_if` negative tests
 
 This is the second slice. The first is in [8-rules-from-ncfacts.md](8-rules-from-ncfacts.md).

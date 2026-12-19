@@ -1,3 +1,8 @@
+---
+issue: 135
+summary: "the render-acceptance increment re-cut as a fresh one-commit PR from main (content identical to PR #252's reviewed head, plus this file): #252's history carries a commit whose message holds the closing keyword for #135, so merging it would close the issue before its last sub-issue #184 closes, and a force-push is not allowed; the PR is `Refs #135` and says what remains"
+---
+
 ## CamCraftLabs#135 - the render-acceptance increment re-cut as a clean one-commit PR
 
 **Decided.** The remaining increment of CamCraftLabs#135 - `tests/real_run.rs` requires at least one `images/` render pair placed inline for each protocol (a committed real-run card cannot pass with the renders only listed), the tall-screen placement test in `tests/images.rs`, and the fixture README wording - ships as a fresh one-commit PR from current main, `Refs #135`, with content identical to the reviewed head `31e6c6e` of PR #252 plus this file. PR #252 stays open for the owner.

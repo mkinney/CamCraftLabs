@@ -1,3 +1,8 @@
+---
+issue: 649
+summary: "MOLD-WALL-VAR: each plastic has a family; the main walls may vary by 25 % of the nominal wall (amorphous, filled; Bayer p. 20 as the issue read it) or 12.5 % (semicrystalline, our own reading, open question); ribs, bosses, thick sections, pads under 5 % of the wall area and marked flow leaders are left out"
+---
+
 ## CamCraftLabs#649 - Moldability: wall-thickness variation per resin family (MOLD-WALL-VAR)
 
 **Decided.** Each plastic row of `data/mold/materials.json` gets a `family`: `amorphous` (ps, abs, pc), `semicrystalline` (pp, hdpe, ldpe, pom, pa66, pa6, tpu) or `filled` (pa66-gf, pa6-gf). A plastic without one is refused, and so is a metal with one. The new costly rule `MOLD-WALL-VAR` compares (thickest - thinnest main wall) / nominal wall with the family's limit: 25 % for amorphous and filled, 12.5 % for semicrystalline.

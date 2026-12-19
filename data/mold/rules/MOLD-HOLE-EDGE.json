@@ -1,0 +1,32 @@
+{
+  "severity": "costly",
+  "limits": {
+    "web_ratio": 1.0,
+    "thread_ratio": 3.0
+  },
+  "title": "Hole too near an edge or another hole",
+  "why": "The melt parts round the core pin of a hole and joins again behind it, so the web between the hole and the edge of the part, or the next hole, holds a weld line; a narrow web there is where the part cracks first. The web is measured from the side of the hole, not from its centre (our own reading: the source does not say, and this is the stricter one); for two holes of different size the larger diameter counts (our own choice).",
+  "numbers": "Web from a hole to the edge of the part, and between two holes, at least 1 x the hole diameter; at least 3 x for a threaded hole, where the thread raises the stress. The source covers glass-filled thermoplastics.",
+  "processes": [
+    "injection"
+  ],
+  "source": "US Army Materiel Development and Readiness Command, DARCOM-P 706-314 (April 1981), holes: spacing and distance from an edge",
+  "source_checked": false,
+  "pages": [
+    "6-5"
+  ],
+  "open": [
+    "OPEN-HOLE-EDGE-PAGE"
+  ],
+  "suggestions": [
+    {
+      "fix": "Move the hole away from the edge or from the other hole until the web is at least the limit.",
+      "trade_off": "The hole pattern changes; check the mating part."
+    },
+    {
+      "fix": "Thicken the rim round the hole, no thicker than the MOLD-THICK limit (the nominal wall / 0.6).",
+      "trade_off": "More material and a longer cycle; a thick rim can sink."
+    }
+  ],
+  "part_check": true
+}

@@ -1,3 +1,8 @@
+---
+issue: 638
+summary: "Bored-hole reach over 5 x D; axial chip room below D / 4 is costly for declared boring, a note when the method is unknown; explicit wall ids declare boring at standard drill diameters; source pages remain unchecked"
+---
+
 ## CamCraftLabs#638 - Bored-hole reach and chip room
 
 **Decided.** Add MACH-HOLE-BORE to the shared Machinability checks. Diameters

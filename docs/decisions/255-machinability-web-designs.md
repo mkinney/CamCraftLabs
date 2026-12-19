@@ -1,3 +1,8 @@
+---
+issue: 255
+summary: "machinability web reads SolidCraft designs (`.sc`, `.solidcraft`) in the browser: SolidCraft's own engine (git rev pinned, MIT OR Apache-2.0) built for wasm32 in its own workspace (`crates/machinability-sc`), exporting STEP for the page's reader; wasm-bindgen glue generated at build time with the import list pinned; the module loads only when a design is dropped; a failed feature is refused; no upload server"
+---
+
 ## CamCraftLabs#255 - machinability web: SolidCraft designs on the page
 
 **Decided.**

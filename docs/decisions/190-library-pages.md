@@ -1,3 +1,8 @@
+---
+issue: 190
+summary: "machinability and formulas from the library copies: the nine rules that first cited Bralla (2nd ed., 1999) or Boothroyd and Knight (2nd ed., 1989; the library copy is not the 3rd) cite them again with printed pages, next to the CamCraftLabs#164 substitutes; `max_hole_ratio` 5 to 3 (Bralla pp. 4.47, 4.50 and Machinery's Handbook p. 1064 agree), `max_depth_ratio` stays 4; Smith (one-volume 1993 ed., p. 295) and Fitzpatrick (3rd ed., p. 769) formula sources carry a `books` entry with edition, volume, printed page and what the page shows"
+---
+
 ## CamCraftLabs#190 - machinability and formulas: Bralla, Boothroyd and Knight, Smith and Fitzpatrick from the library copies
 
 **Decided.**

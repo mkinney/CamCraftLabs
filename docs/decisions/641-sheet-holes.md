@@ -1,3 +1,8 @@
+---
+issue: 641
+summary: "MACH-SHEET-HOLE is one rule whose five problems each get their own fixes through new `when` conditions (`sheet_small_hole`, `sheet_close_hole`, `sheet_hole_at_bend`, `sheet_narrow_tab`, `sheet_sharp_corner`); the hole-to-bend limit 1.5 t + R counts from the inside face of the bent leg (the issue's rule text), not from the tangent line; the pages are the issue's and unread, so `source_checked` is `false`, findings say so and a test lists the exception"
+---
+
 ## CamCraftLabs#641 - machinability: holes, webs, tabs and corners of a bent sheet part
 
 **Decided.**

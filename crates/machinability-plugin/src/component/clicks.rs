@@ -12,6 +12,7 @@ use super::{
 use crate::list::{self, Kind};
 use crate::options::PANEL;
 use crate::runlog;
+use crate::text::{t, tf};
 use serde_json::{Value, json};
 
 /// A click on a row of the findings list: selects the row's faces and frames them (`view.fit`,
@@ -21,7 +22,7 @@ pub(super) fn show(params: &Value) -> Result<Value, PluginError> {
     let row = params
         .get("row")
         .and_then(Value::as_str)
-        .ok_or_else(|| invalid("row", "click a finding in the panel first"))?;
+        .ok_or_else(|| invalid("row", t("error.click_first")))?;
     // A row of a sentence (the clean part's "No problems found") names no faces: the click
     // changes nothing and is not an error (review of PR #352).
     if list::is_info_row(row) {
@@ -85,7 +86,7 @@ fn checks(row: &str) -> Result<Value, PluginError> {
         found => {
             let text = found
                 .err()
-                .unwrap_or_else(|| crate::rated::NOT_RATED_YET.to_string());
+                .unwrap_or_else(|| t("status.not_rated_yet").to_string());
             status(&text)?;
             ui::show_panel(PANEL, true)?;
             return Ok(json!({"selected": null, "status": text}));
@@ -110,7 +111,7 @@ pub(super) fn show_all() -> Result<Value, PluginError> {
         found => {
             let text = found
                 .err()
-                .unwrap_or_else(|| crate::rated::NOT_RATED_YET.to_string());
+                .unwrap_or_else(|| t("status.not_rated_yet").to_string());
             status(&text)?;
             ui::show_panel(PANEL, true)?;
             return Ok(json!({"shown": false, "status": text}));
@@ -129,10 +130,9 @@ pub(super) fn log_save() -> Result<Value, PluginError> {
     let lines = log_lines()?;
     let text = runlog::file_text(&lines, env!("CARGO_PKG_VERSION"));
     files::write_file(crate::WORK_GRANT, runlog::LOG_FILE, text.as_bytes())?;
-    status(&format!(
-        "Saved the last {} runs to {} in the plugin's work folder.",
-        lines.len(),
-        runlog::LOG_FILE
+    status(&tf(
+        "status.saved_log",
+        &[("n", &lines.len()), ("file", &runlog::LOG_FILE)],
     ))?;
     ui::show_panel(PANEL, true)?;
     Ok(json!({"saved": runlog::LOG_FILE, "lines": lines.len()}))
@@ -143,10 +143,7 @@ pub(super) fn log_save() -> Result<Value, PluginError> {
 pub(super) fn report_save(params: &Value) -> Result<Value, PluginError> {
     let (mut reply, report) = rate_run(params, false)?;
     files::write_file(crate::WORK_GRANT, crate::REPORT_FILE, report.as_bytes())?;
-    status(&format!(
-        "Rated, and saved the shop report to {} in the plugin's work folder.",
-        crate::REPORT_FILE
-    ))?;
+    status(&tf("status.saved_report", &[("file", &crate::REPORT_FILE)]))?;
     reply["saved"] = json!(crate::REPORT_FILE);
     Ok(reply)
 }
@@ -163,20 +160,18 @@ pub(super) fn rating_of(entry: &str) -> &str {
 /// What a run's reply says, for its log line: the error, the fix's status or the score.
 fn result(reply: &Value) -> String {
     if let Some(e) = reply.get("error").and_then(Value::as_str) {
-        return format!("failed: {e}");
+        return tf("log.failed", &[("reason", &e)]);
     }
     if let Some(s) = reply.get("status").and_then(Value::as_str) {
         return s.to_string();
     }
     match reply.get("score").and_then(Value::as_f64) {
-        Some(score) => format!(
-            "score {score:.0}, {} findings",
-            reply
-                .get("finding_count")
-                .and_then(Value::as_u64)
-                .unwrap_or(0)
-        ),
-        None => "done".to_string(),
+        Some(score) => {
+            let n = reply.get("finding_count").and_then(Value::as_u64);
+            let score = format!("{score:.0}");
+            tf("log.score", &[("score", &score), ("n", &n.unwrap_or(0))])
+        }
+        None => t("log.done").to_string(),
     }
 }
 

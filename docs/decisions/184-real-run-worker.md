@@ -1,3 +1,8 @@
+---
+issue: 184
+summary: "The real-run set records only cards that pass `accept` (a changed program of a cl-check case and a real render pair); the 2026-12-10 worker run recorded #6381, #6156 and #6490 and probed #6451 and #6444 - none qualifies; #6510 then waited for its writer and has since gone to `clean-head`, a candidate not yet recorded - so the set stays empty and the pick rule is a waiting PR whose posted program of `3d/rough-finish` or `3d/rest` changes"
+---
+
 ## CamCraftLabs#184 - the worker run: the PR pick rule for the real-run set, and why the set stays empty
 
 **Decided.** The real-run set records only cards that pass the `accept` of `crates/review-tui/tests/real_run.rs`: the cl-check entry ran (a cl-check case whose posted program changed at the head), at least one CamCraft render pair is a picture and not the blank stand-in, and the `v` view places inline images for the kitty and iTerm2 protocols with the block plot where there is none. The worker run of 2026-12-10 recorded NeoTech/Camcraft#6381, #6156 and #6490 end to end and probed #6451 and #6444 with the collect step; none can produce a card that passes `accept`, so no card is committed and the set stays empty. The set's README now carries the pick rule that came out of the run: a waiting PR - OPEN, not a draft, and not sent back - whose posted program of `3d/rough-finish` or `3d/rest` changes at the head.

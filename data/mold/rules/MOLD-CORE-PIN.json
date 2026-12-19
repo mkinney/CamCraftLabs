@@ -1,0 +1,40 @@
+{
+  "severity": "costly",
+  "title": "Long thin core",
+  "why": "The melt pressure bends a core pin that is held at one end.",
+  "numbers": "Blind hole at most 3 x its diameter, 2 x when the diameter is under 1/2 in (12.7 mm) (Ticona); 3:1, up to 5:1 only with even filling round the pin (Bayer). A through core is held at both ends: about twice the blind limit (Ticona), typically 6:1 (Bayer). A note from 4 x for a through hole under 12.7 mm is our own level (twice the small blind limit).",
+  "processes": [
+    "injection",
+    "gravity-permanent",
+    "zamak-gravity"
+  ],
+  "source": "Rosato and Rosato, Injection Molding Handbook (3rd ed., 2000), coring and blind holes; Malloy, Plastic Part Design for Injection Molding: An Introduction (2nd ed., Hanser, 2010), core pin deflection; Ticona, Designing With Plastic: The Fundamentals (TDM-1), holes; Bayer, Part and Mold Design: Thermoplastics, holes",
+  "source_checked": true,
+  "pages": [
+    "750",
+    "393",
+    "62",
+    "33"
+  ],
+  "limits": {
+    "blind_ratio": 3.0,
+    "blind_small_ratio": 2.0,
+    "small_dia_mm": 12.7,
+    "through_ratio": 6.0,
+    "through_small_note_ratio": 4.0
+  },
+  "suggestions": [
+    {
+      "fix": "Make it a through hole, held by pins from both halves.",
+      "trade_off": "The hole shape changes; the far side gets an opening."
+    },
+    {
+      "fix": "Shorten the hole, or step it to a larger diameter part of the way down.",
+      "trade_off": "Less depth at the full size."
+    },
+    {
+      "fix": "Drill the hole after molding.",
+      "trade_off": "A machining step for each part."
+    }
+  ]
+}

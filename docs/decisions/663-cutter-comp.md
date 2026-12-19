@@ -1,3 +1,8 @@
+---
+issue: 663
+summary: "Post checker, cutter compensation: a category of its own (turned on twice, plane, codes refused while it is on, an arc as the lead-in or lead-out move), each rule on a fact of the control itself; on, off or not known, and no finding rests on \"not known\"; a move in Z between the switch and an arc is listed, not refused; the length of the lead-in is not checked (the tool radius is not in the program)"
+---
+
 ## CamCraftLabs#663 - Post checker: cutter radius compensation
 
 An addition to [663-post-checker.md](663-post-checker.md), whose rules hold here too: each finding cites one fact of the control itself, and a missing fact is never a guess.

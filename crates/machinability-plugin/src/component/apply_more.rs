@@ -14,6 +14,7 @@ use super::{
 };
 use crate::fixmore::{self, Planned, Which};
 use crate::options;
+use crate::text::{t, tf};
 use machinability::brep::Brep;
 use machinability::chamferfix::{self, Bevel};
 use machinability::holefix::{self, Action, Edit, Round};
@@ -31,8 +32,8 @@ fn unchanged(err: PluginError) -> FixFailed {
 /// shape is no longer the rated one (as apply.rs `clicked`).
 fn clicked(params: &Value) -> Result<Option<usize>, PluginError> {
     let last = stored("row")?.and_then(|v| v.as_str().map(String::from));
-    let row = crate::rated::row(params, last)
-        .ok_or_else(|| invalid("row", "click a finding in the panel's findings first"))?;
+    let row =
+        crate::rated::row(params, last).ok_or_else(|| invalid("row", t("error.click_finding")))?;
     let now = token()?;
     let rated = crate::rated::of_design(stored("ratings")?.as_ref(), &now).unwrap_or(Value::Null);
     if !crate::rated::is_current(&rated, fingerprint().as_deref()) {
@@ -63,7 +64,7 @@ fn made_by(faces: &[usize], brep: &Brep, body: &str) -> Result<Made, PluginError
         .find_map(|k| matched.get(*k).copied().flatten())
         .and_then(|j| sc.get(j))
     else {
-        return Ok(Err("SolidCraft found none of the round's faces".into()));
+        return Ok(Err(t("fillet.no_faces").into()));
     };
     let info = run(
         "inspect.face_kernel_info",
@@ -105,7 +106,7 @@ pub(super) fn fix_more(params: &Value, from: Option<Action>) -> Result<Value, Fi
     let (act, which) = match from {
         Some(a) => match clicked(params).map_err(unchanged)? {
             None => {
-                let reply = refuse(crate::rated::stale_refusal(), crate::rated::STALE_ROW)
+                let reply = refuse(crate::rated::stale_refusal(), t("error.stale_row"))
                     .map_err(unchanged)?;
                 return Ok(reply);
             }
@@ -124,14 +125,14 @@ pub(super) fn fix_more(params: &Value, from: Option<Action>) -> Result<Value, Fi
         super::intent::settings(&options::merged(&saved, params)).map_err(unchanged)?;
     let bodies = bodies().map_err(unchanged)?;
     if bodies.len() != 1 {
-        return Err(unchanged(PluginError::Unsupported(format!(
-            "the fix takes a design with one body; this one has {}",
-            bodies.len()
+        return Err(unchanged(PluginError::Unsupported(tf(
+            "error.one_body",
+            &[("n", &bodies.len())],
         ))));
     }
-    control::progress(0.1, "exporting the design to STEP");
+    control::progress(0.1, t("progress.exporting"));
     let text = export(crate::STEP_FILE).map_err(unchanged)?;
-    control::progress(0.25, "finding the place to fix");
+    control::progress(0.25, t("progress.finding_place"));
     let brep =
         machinability_web::step::read(&text).map_err(|e| unchanged(PluginError::Unsupported(e)))?;
     drop(text);
@@ -164,18 +165,21 @@ pub(super) fn fix_more(params: &Value, from: Option<Action>) -> Result<Value, Fi
             }
             // SolidCraft refused the first command: nothing was changed.
             Err(PluginError::CommandFailed(f)) if i == 0 => {
-                let why = format!("SolidCraft's {} said: {}", f.command, f.reason);
+                let why = tf(
+                    "fix.command_said",
+                    &[("command", &f.command), ("reason", &f.reason)],
+                );
                 return refused(act, Some(n), &why);
             }
             Err(e) => return Err(e.into()),
         }
     }
-    control::progress(0.55, "checking the changed design");
+    control::progress(0.55, t("progress.checking_again"));
     let after = export(crate::fix::FIXED_FILE)?;
     let outcome =
         fixmore::check(&edit, &brep, &before, &after, &s).map_err(PluginError::Unsupported)?;
     drop((brep, before));
-    control::progress(0.75, "rating the changed design");
+    control::progress(0.75, t("progress.rating_again"));
     let model_faces: Vec<Value> = bodies
         .iter()
         .map(|b| run("model.faces", &json!({ "body": b })).unwrap_or(Value::Null))

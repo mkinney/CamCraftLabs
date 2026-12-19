@@ -1,3 +1,8 @@
+---
+issue: 264
+summary: "machinability \"Apply fix\" for MACH-SHARP-CORNER: default radius 1.3 x the smallest tool radius (the rule's own fix text; radius = tool radius dropped), per finding, per group or all; CLI `fix` and MCP `apply_fix` through SolidCraft headless (`solid.fillet`, designs and STEP files); the page's own exact fillet (cylinder and two arcs) in a narrow case, everything else refused; nothing written before the changed part reads back with the corners gone and the volume grown by the fillets; slot plate test part; a ray grid for the reach check; the SolidCraft plugin (CamCraftLabs#220) applies it to the open design with `solid.fillet`, one undo step, rolled back when the check fails; the page's `.sc` follows CamCraftLabs#256"
+---
+
 ## CamCraftLabs#264 - machinability: "Apply fix" rounds sharp inside corners and writes the changed part
 
 **Decided.**

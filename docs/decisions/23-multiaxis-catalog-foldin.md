@@ -1,3 +1,8 @@
+---
+issue: 23
+summary: "multi-axis catalog run and fold-in: engine split into `camcraft-clcheck`, shapes from the `.camproj`, catalog triage with depth bounds, table-table sign proof against the posted wrapped program, spindle body, seeded faults in the five-axis catalog case, parry3d/toml dependency questions and a bounded catalog lane"
+---
+
 ## CamCraftLabs#23 - multi-axis catalog run, project shapes and fold-in
 
 **Decided.** The multi-axis engine moves into a new fold-in crate

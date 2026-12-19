@@ -1,3 +1,8 @@
+---
+issue: 430
+summary: "the moldability page checks SolidCraft designs (`.sc`, `.solidcraft`) too, with the machinability page's one `design-reader/` folder, and takes a part or a design from a link (link box and `?url=`, the same `link.js` as CamCraftLabs#429), so its policy now allows `https:` requests, held to the one plain GET of `link.js`; replaces \"a design is not read\" and \"its own files only\" of the CamCraftLabs#428 decision"
+---
+
 ## CamCraftLabs#430 - the moldability page opens SolidCraft designs and links
 
 Follows [430-designs-on-the-page.md](430-designs-on-the-page.md), which did the same for the machinability page and made the shared reader.

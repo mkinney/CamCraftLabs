@@ -149,6 +149,7 @@ pub fn check_schema() -> Result<Value, String> {
         ("snap_arms", "field.snap_arms", "section.snap_arms"),
         ("flow_leaders", "field.flow_leaders", "section.walls"),
         ("texture_faces", "field.texture_faces", "section.texture"),
+        ("cosmetic_faces", "field.cosmetic_faces", "section.finish"),
         ("threads", "field.threads", "section.threads"),
     ] {
         add(p, (key, title), Some(section), text());

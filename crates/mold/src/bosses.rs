@@ -171,10 +171,41 @@ pub fn find(brep: &Brep) -> Vec<Boss> {
     out
 }
 
-pub fn check(rules: &Rules, bosses: &[Boss], nominal: f64) -> Result<Vec<Hit>, String> {
+fn supporting_faces(brep: &Brep, b: &Boss) -> Vec<usize> {
+    brep.edges
+        .iter()
+        .filter_map(|e| {
+            let (a, c) = pair(brep, e)?;
+            let other = if b.faces.contains(&a.id) {
+                c
+            } else if b.faces.contains(&c.id) {
+                a
+            } else {
+                return None;
+            };
+            (other.kind == "plane"
+                && dot(other.normal, b.axis).abs() > 0.99
+                && is_concave(a, c, e.mid))
+            .then_some(other.id)
+        })
+        .collect()
+}
+
+pub fn check(
+    rules: &Rules,
+    bosses: &[Boss],
+    nominal: f64,
+    brep: &Brep,
+    limits: &crate::rib_limits::Limits,
+) -> Result<Vec<Hit>, String> {
     let ratio = rules.limit("MOLD-BOSS", "wall_ratio")?;
+    if nominal <= 1.0 + 1e-6 {
+        return Ok(Vec::new());
+    }
     let mut out = Vec::new();
     for b in bosses {
+        let bases = supporting_faces(brep, b);
+        let (ratio, source) = limits.ratio(&bases, ratio, rules);
         let wall = b.wall();
         if wall <= ratio * nominal + 1e-6 {
             continue;
@@ -199,7 +230,7 @@ pub fn check(rules: &Rules, bosses: &[Boss], nominal: f64) -> Result<Vec<Hit>, S
                         ratio * nominal
                     ),
                 )),
-                extra: String::new(),
+                extra: source,
                 first_fix: None,
                 faces,
                 at: b.at,
@@ -225,12 +256,15 @@ pub fn joints(
     field: &Field,
     bosses: &[Boss],
     nominal: f64,
+    limits: &crate::rib_limits::Limits,
+    brep: &Brep,
 ) -> Result<Vec<Hit>, String> {
     let limit = thick_limit(rules, field, nominal)?;
     let ratio = rules.limit("MOLD-THICK", "wall_ratio")?;
     let rib = rules.limit("MOLD-RIB", "thickness_ratio")?;
     let mut out = Vec::new();
     for b in bosses.iter().filter(|b| !b.joined.is_empty()) {
+        let (rib, _) = limits.ratio(&supporting_faces(brep, b), rib, rules);
         let mut faces = b.faces.clone();
         faces.extend(&b.hole_faces);
         faces.extend(&b.joined);

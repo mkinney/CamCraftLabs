@@ -1,0 +1,27 @@
+{
+  "severity": "costly",
+  "title": "Thin round wall (tube or boss)",
+  "why": "A thin tube or boss wall bends away from the tool and rings like a bell, so the cut is not accurate and the surface shows chatter marks. The wall can also deform under the clamp. A tall thin tube is the worst case.",
+  "source": "Chitale and Gupta, Product Design and Manufacturing (7th ed., PHI Learning, 2023), design for machining ease: rigidity of the workpiece; Altintas, Manufacturing Automation (2nd ed., Cambridge University Press, 2012): chatter stability, flexible workpiece; Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.1 general guidelines: part rigid against clamping and cutting forces, thin walls; Sandvik Coromant, Shoulder milling, https://www.sandvik.coromant.com/en-us/knowledge/milling/shoulder-milling",
+  "source_checked": true,
+  "pages": [
+    "176",
+    "130",
+    "4.6-4.7",
+    "section Shoulder milling of thin deflecting walls, read 2026-12-10"
+  ],
+  "suggestions": [
+    {
+      "fix": "Make the wall thicker, or the tube shorter, or add ribs or a flange that support it.",
+      "trade_off": "More weight and material."
+    },
+    {
+      "fix": "Leave the bore for the last cut, support the tube with a mandrel, and take light finishing passes.",
+      "trade_off": "A special fixture and more time."
+    },
+    {
+      "fix": "Make the tube from drawn tube stock and cut it to length.",
+      "trade_off": "A different material form; the tube must be joined to the part."
+    }
+  ]
+}
