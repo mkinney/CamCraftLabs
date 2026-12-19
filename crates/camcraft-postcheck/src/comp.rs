@@ -27,6 +27,8 @@ pub(crate) enum Lead {
 pub(crate) struct Before {
     pub comp: Mode<bool>,
     pub plane: Mode<Plane>,
+    pub side: Mode<Code>,
+    pub d: Mode<f64>,
 }
 
 impl State {
@@ -35,8 +37,10 @@ impl State {
         self.comp == Mode::Set(true)
     }
 
-    /// Takes G40 (`on` false), or G41 or G42 (and G41.1 or G42.1 where a fact says so).
-    pub(crate) fn set_comp(&mut self, on: bool) {
+    /// Takes G40, or G41 or G42 (and G41.1 or G42.1 where a fact says so).
+    pub(crate) fn set_comp(&mut self, c: Code) {
+        let on = c != g(400);
+        self.comp_side = Mode::Set(c);
         self.lead = match (self.comp, on) {
             (Mode::Unknown, _) => Lead::Unsure,
             (Mode::Set(true), false) => match self.lead {
@@ -150,8 +154,12 @@ pub(crate) fn check(cx: &mut Ctx<'_>, b: &Block, fx: &Effects, before: &Before) 
         let why = "plane change while cutter radius compensation is on: no fact says what this control does";
         cx.report.skip(b.line, why);
     }
-    let again = stays_on && (b.has_code(g(410)) || b.has_code(g(420)));
-    if again && !again_ruled && has_geometry(b) && cx.state.motion.get().is_some_and(is_arc) {
+    let arc = cx.state.motion.get().is_some_and(is_arc);
+    let arc_move = stays_on && has_geometry(b) && arc;
+    // A code that the walk does not follow (Haas G12, G150) may use the D and the arc words itself.
+    again_ruled |= arc_move && fx.unread.is_none() && change_in_arc(cx, b, before);
+    let again = b.has_code(g(410)) || b.has_code(g(420));
+    if arc_move && again && !again_ruled {
         let why =
             "G41 or G42 in an arc while compensation is on: a change of side or D is not checked";
         cx.report.skip(b.line, why);
@@ -257,6 +265,56 @@ fn in_arc_mode(s: &State, code: Code, before: Mode<bool>) -> Outcome {
         Mode::Unknown => Outcome::NotChecked(format!("{code} with no known motion mode")),
         _ => Outcome::Quiet,
     }
+}
+
+/// A change of side or of D in an arc block while compensation stays on, where a fact of the control
+/// refuses it. A change that is not certain is listed. Returns whether the control has the rule.
+fn change_in_arc(cx: &mut Ctx<'_>, b: &Block, before: &Before) -> bool {
+    let arc = cx.state.motion.get().map(name).unwrap_or_default();
+    let mut found = Vec::new();
+    let mut unsure = Vec::new();
+    if let Some(side) = [g(410), g(420)].into_iter().find(|c| b.has_code(*c)) {
+        let new = name(side);
+        match before.side.get() {
+            Some(s) if s == side => {}
+            Some(s) if s == g(410) || s == g(420) => found.push(format!(
+                "{new} in {arc} while {} is on: a change of side in an arc",
+                name(s)
+            )),
+            _ => unsure.push(format!(
+                "{new} in {arc}: not known which side compensation was on"
+            )),
+        }
+    }
+    if let Some(w) = b.word('D') {
+        match (w.value, before.d) {
+            (Some(v), Mode::Set(d)) if v == d => {}
+            (Some(_), Mode::Set(d)) => found.push(format!(
+                "{} in {arc} while D{d} is active: a change of D in an arc",
+                w.raw,
+            )),
+            _ => unsure.push(format!(
+                "{} in {arc} while compensation is on: not known whether it changes the active D",
+                w.raw
+            )),
+        }
+    }
+    let mut ruled = false;
+    cx.with_rules(
+        |r| matches!(r, Rule::CompChangeInArc { .. }),
+        |cx, r| {
+            ruled = true;
+            for msg in &found {
+                cx.emit(r, "comp-change-in-arc", b.line, msg.clone());
+            }
+        },
+    );
+    if ruled {
+        for why in unsure {
+            cx.report.skip(b.line, why);
+        }
+    }
+    ruled
 }
 
 /// An arc is the first move after a switch of the compensation.

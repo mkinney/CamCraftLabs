@@ -217,6 +217,8 @@ pub enum Rule {
         severity: Severity,
         fact: FactRef,
     },
+    /// While compensation stays on, an arc block does not change the D word or the side.
+    CompChangeInArc { severity: Severity, fact: FactRef },
 }
 
 /// Words of a canned cycle that the control keeps when a different cycle code follows.
