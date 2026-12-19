@@ -3,8 +3,9 @@
 // Usage: node --test crates/machinability-web/web/options.test.mjs
 
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
-import { readOptions } from "./options.js";
+import { HARDEN_GROUP, offerHardened, readOptions } from "./options.js";
 
 // The page's form: `values[id]` is a control's value (or {value, checked}); a missing id is a fault.
 const form = (values) => (id) => {
@@ -48,6 +49,27 @@ test("the 4-axis choice sends the rotary axis and its re-clamp", () => {
 test("the hardened box sends hardened only when it is ticked (CamCraftLabs#617)", () => {
   assert.equal(readOptions(form(page)).hardened, undefined);
   assert.equal(readOptions(form({ ...page, hardened: true })).hardened, true);
+});
+
+test("the hardened box is offered for steels only, and a greyed tick is not sent (CamCraftLabs#617)", () => {
+  const box = { value: "on", checked: true, disabled: false };
+  const pick = (label) => {
+    const material = { value: "x", selectedOptions: label ? [{ closest: () => ({ label }) }] : [] };
+    const get = form({ ...page, material, hardened: box });
+    offerHardened(get);
+    return [box.disabled, box.checked, readOptions(get).hardened];
+  };
+  assert.deepEqual(pick("Aluminium"), [true, true, undefined]);
+  assert.deepEqual(pick("Stainless"), [true, true, undefined]);
+  assert.deepEqual(pick(null), [true, true, undefined]);
+  assert.deepEqual(pick("Steel"), [false, true, true], "the tick is kept for the next steel");
+});
+
+test("the group that offers the hardened box is the steels that the check takes (ISO group P)", () => {
+  const table = JSON.parse(readFileSync(new URL("../../../data/machinability/materials.json", import.meta.url), "utf8"));
+  const steels = Object.keys(table.materials).filter((id) => table.materials[id].group === "P");
+  assert.ok(steels.length > 0);
+  assert.deepEqual([...table.list.find((g) => g.group === HARDEN_GROUP).ids].sort(), steels.sort());
 });
 
 test("threads are one per line, trimmed and without empty lines", () => {

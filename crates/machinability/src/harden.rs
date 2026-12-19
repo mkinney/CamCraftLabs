@@ -52,6 +52,13 @@ pub fn check(
     .collect()
 }
 
+/// An edge shorter than this (mm) is not counted (our own cutoff).
+const MIN_EDGE: f64 = 0.5;
+
+/// Two planes whose normals have a sine under this (about 1.1 degrees) are taken as parallel, so
+/// the edge between them is not counted (our own cutoff).
+const MIN_ANGLE_SIN: f64 = 0.02;
+
 /// Every concave straight edge between two planes, floor edges included: MACH-SHARP-CORNER leaves
 /// the floor edges out because a square end mill cuts them, but in the quench they crack.
 fn sharp_edges(rules: &Rules, brep: &Brep) -> Option<Hit> {
@@ -65,10 +72,10 @@ fn sharp_edges(rules: &Rules, brep: &Brep) -> Option<Hit> {
         let (Some(a), Some(b)) = (brep.faces.get(f1), brep.faces.get(f2)) else {
             continue;
         };
-        if !e.line || a.kind != "plane" || b.kind != "plane" || edge_len(e) < 0.5 {
+        if !e.line || a.kind != "plane" || b.kind != "plane" || edge_len(e) < MIN_EDGE {
             continue;
         }
-        if len(cross(a.normal, b.normal)) < 0.02 || !is_concave(a, b, e.mid) {
+        if len(cross(a.normal, b.normal)) < MIN_ANGLE_SIN || !is_concave(a, b, e.mid) {
             continue;
         }
         for f in [f1, f2] {

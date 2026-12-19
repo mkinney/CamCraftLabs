@@ -356,6 +356,7 @@ fn the_curved_floor_edges_are_not_counted_and_the_rule_says_so() {
     let r = rules().unwrap_or_else(|e| panic!("{e}"));
     let why = &r.rules[RULE].why;
     assert!(why.contains("a clean result does not mean that curved edges were checked"));
+    assert!(why.contains("an edge shorter than 0.5 mm"));
 }
 
 #[test]
