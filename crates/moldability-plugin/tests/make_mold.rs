@@ -365,14 +365,21 @@ fn the_gate_type_of_the_dialog_is_planned_or_refused() {
     );
     assert_eq!(p.reply["mold"]["gate"], "tab");
     assert!(p.commands.iter().any(|(_, a)| a["name"] == "Tab"));
-    // A pin gate needs a three-plate mold, and an unknown name is refused: nothing is made.
+    // A pin gate makes the three-plate mold (CamCraftLabs#608): two splits, and the strokes.
+    let p = planned(
+        "draft",
+        json!({"machine": "tormach", "material": "abs", "gate": "pin"}),
+    );
+    assert_eq!(p.reply["mold"]["gate"], "pin");
+    let t = &p.reply["mold"]["three_plate"];
+    assert!(t["runner_stroke_mm"].as_f64().unwrap() > 10.0, "{t}");
+    let splits = p.commands.iter().filter(|(c, _)| c == "solid.split_body");
+    assert_eq!(splits.count(), 2);
+    assert!(make_mold::status(&p.made.plan).contains("three plates"));
+    // An unknown name is refused: nothing is made.
     let s = moldability_plugin::options::settings(&json!({"material": "abs"})).unwrap();
     let step = read("solidcraft/draft.step");
     let body = ["draft".to_string()];
-    let e = make_mold::plan(&step, &s, Some("tormach"), Some("pin"), &body, &[])
-        .err()
-        .unwrap();
-    assert!(e.contains("three-plate mold"), "{e}");
     let e = make_mold::plan(&step, &s, Some("tormach"), Some("banana"), &body, &[])
         .err()
         .unwrap();

@@ -1,0 +1,352 @@
+# provenance: CamCraftLabs#662 piece 5, ro; CamCraft keys at 743f1c3ed3; terms from data/glossary: strings left in English, with the reason
+key	terms	why
+tool {name}: body cleared	tool=sculă [native-review native review]; body=corpul obiectului [native-review native review]	composed; terms settled (translator: body=corpul obiectului is a description, not a word)
+tool {name}: body set	tool=sculă [native-review native review]; body=corpul obiectului [native-review native review]	composed; terms settled (translator: body=corpul obiectului is a description, not a word)
+tool body not set: {err}	tool=sculă [native-review native review]; body=corpul obiectului [native-review native review]	another sense: the zh-CN catalogue uses no glossary word for tool
+mod vise on {plate}: fixed at {}, adjustable at {} slid {} {} to the stock	vise=menghină [candidate RO-BELCIN-2011 p. 283]; plate=placă [candidate RO-BELCIN-2011 p. 277]; stock=- [none native review]	another sense: the zh-CN catalogue uses no glossary word for plate
+mod vise not placed: {err}	vise=menghină [candidate RO-BELCIN-2011 p. 283]	term not settled: vise
+{name}: jaw block figures set	jaw=- [none native review]; block=block [keep-english native review]	another sense: the zh-CN catalogue uses no glossary word for block
+jaw block not changed: {err}	jaw=- [none native review]; block=block [keep-english native review]	another sense: the zh-CN catalogue uses no glossary word for block
+mod vise re-fitted: {adjustable} at {} slid {} {} to the stock	vise=menghină [candidate RO-BELCIN-2011 p. 283]; stock=- [none native review]	term not settled: vise, stock
+mod vise not re-fitted: {err}	vise=menghină [candidate RO-BELCIN-2011 p. 283]	term not settled: vise
+{setup}: pick a vertex for the WCS origin	setup=setup [keep-english native review]; WCS=- [none ]; origin=origine [candidate RO-DROBOTA-1989 pp. 36-37]	another sense: the zh-CN catalogue uses no glossary word for setup, WCS
+{setup}: {what} picked for the origin - Apply places the WCS	setup=setup [keep-english native review]; origin=origine [candidate RO-DROBOTA-1989 pp. 36-37]; WCS=- [none ]	another sense: the zh-CN catalogue uses no glossary word for WCS
+{setup}: {what} is a face - an origin point takes a vertex (or use a box reading)	setup=setup [keep-english native review]; face=față a suprafeței [candidate native review]; origin=origine [candidate RO-DROBOTA-1989 pp. 36-37]	another sense: the zh-CN catalogue uses no glossary word for setup
+{setup}: {what} is an edge - an origin point takes a vertex (or use a box reading)	setup=setup [keep-english native review]; origin=origine [candidate RO-DROBOTA-1989 pp. 36-37]	another sense: the zh-CN catalogue uses no glossary word for setup
+{setup}: {what} is not a vertex - an origin point takes a vertex	setup=setup [keep-english native review]; origin=origine [candidate RO-DROBOTA-1989 pp. 36-37]	another sense: the zh-CN catalogue uses no glossary word for setup
+{setup}: pick a flat face to lay on the plane	setup=setup [keep-english native review]; face=față a suprafeței [candidate native review]; plane=plan [candidate RO-BELCIN-2011 p. 26]	another sense: the zh-CN catalogue uses no glossary word for setup
+{setup}: {what} picked for the plane	setup=setup [keep-english native review]; plane=plan [candidate RO-BELCIN-2011 p. 26]	another sense: the zh-CN catalogue uses no glossary word for setup
+{setup}: {what} is an edge - an edge cannot set a plane; pick a flat face (edges set an axis: Part axes)	setup=setup [keep-english native review]; plane=plan [candidate RO-BELCIN-2011 p. 26]; face=față a suprafeței [candidate native review]; axis=axă [book-high RO-BELCIN-2011 p. 29]; part=piesă [book-high RO-BELCIN-2011 p. 5]	another sense: the zh-CN catalogue uses no glossary word for setup
+stock not set: {err}	stock=- [none native review]	term not settled: stock
+{setup}: pick the bore's or cylinder's curved wall to name its axis	setup=setup [keep-english native review]; bore=darea unei găuri [candidate native review]; wall=perete [candidate RO-BELCIN-2011 p. 223]; axis=axă [book-high RO-BELCIN-2011 p. 29]	another sense: the zh-CN catalogue uses no glossary word for setup, bore
+{setup}: {what} picked as wall - choose the target axis and Apply	setup=setup [keep-english native review]; wall=perete [candidate RO-BELCIN-2011 p. 223]; axis=axă [book-high RO-BELCIN-2011 p. 29]	another sense: the zh-CN catalogue uses no glossary word for setup
+{setup}: {what} is an edge - an edge cannot name a cylinder's axis; pick its curved wall (edges set an axis: Axes)	setup=setup [keep-english native review]; axis=axă [book-high RO-BELCIN-2011 p. 29]; wall=perete [candidate RO-BELCIN-2011 p. 223]; axis=axă [book-high RO-BELCIN-2011 p. 29]	another sense: the zh-CN catalogue uses no glossary word for setup
+{setup}: {what} is a point - pick the bore's or cylinder's curved wall	setup=setup [keep-english native review]; bore=darea unei găuri [candidate native review]; wall=perete [candidate RO-BELCIN-2011 p. 223]	another sense: the zh-CN catalogue uses no glossary word for setup, bore
+{setup}: {what} is a DXF sketch pick - pick a curved wall	setup=setup [keep-english native review]; sketch=- [none ]; wall=perete [candidate RO-BELCIN-2011 p. 223]	another sense: the zh-CN catalogue uses no glossary word for setup
+placed fixture plate {name}	fixture plate=- [none ]	another sense: the zh-CN catalogue uses no glossary word for fixture plate
+plate not placed: {err}	plate=placă [candidate RO-BELCIN-2011 p. 277]	term not settled: plate
+{fixture} placed at {label} on {plate}	fixture=dispozitiv de prindere [candidate native review]; plate=placă [candidate RO-BELCIN-2011 p. 277]	another sense: the zh-CN catalogue uses no glossary word for fixture, plate
+not placed on the plate: {err}	plate=placă [candidate RO-BELCIN-2011 p. 277]	term not settled: plate
+{name}: a fixture plate, {e}	fixture plate=- [none ]	another sense: the zh-CN catalogue uses no glossary word for fixture plate
+{name}: no longer a fixture plate	fixture plate=- [none ]	another sense: the zh-CN catalogue uses no glossary word for fixture plate
+no plate grid: {err}	plate=placă [candidate RO-BELCIN-2011 p. 277]	term not settled: plate
+{what} is a point - a boundary takes faces or edges	boundary=- [none ]; face=față a suprafeței [candidate native review]	term not settled: boundary, face
+simulation shows the uncut stock: {err}	uncut stock=- [none ]	term not settled: uncut stock
+ | traced stock unjudged: {note}	stock=- [none native review]	term not settled: stock
+; machine: within limits{skipped}	limits=- [none ]	term not settled: limits
+tool {name}: holder back to its parametric cylinder	tool=sculă [native-review native review]; holder=portsculă [candidate RO-VOICU-1989 pp. 126-127]	term not settled: holder
+tool {name}: holder profile set	tool=sculă [native-review native review]; holder=portsculă [candidate RO-VOICU-1989 pp. 126-127]; profile=profil [candidate RO-VOICU-1989 pp. 196-197]	term not settled: holder, profile
+holder not set: {err}	holder=portsculă [candidate RO-VOICU-1989 pp. 126-127]	term not settled: holder
+holder profile invalid: {e}	holder=portsculă [candidate RO-VOICU-1989 pp. 126-127]; profile=profil [candidate RO-VOICU-1989 pp. 196-197]	term not settled: holder, profile
+tool {}: loaded half-profile from {label}; edit or Apply profile	tool=sculă [native-review native review]; profile=profil [candidate RO-VOICU-1989 pp. 196-197]	term not settled: profile
+STEP profile not imported: {err}	profile=profil [candidate RO-VOICU-1989 pp. 196-197]	term not settled: profile
+cannot convert body to half-profile without a clear tool axis ({why}) - align by ISO 13399 CSYS or set axis and tip first	body=corpul obiectului [native-review native review]; tool axis=- [none ]; axis=axă [book-high RO-BELCIN-2011 p. 29]	term not settled: tool axis
+tool {name}: converted body to half-profile	tool=sculă [native-review native review]; body=corpul obiectului [native-review native review]	composed; terms settled (translator: body=corpul obiectului is a description, not a word)
+holder profile not converted: {err}	holder=portsculă [candidate RO-VOICU-1989 pp. 126-127]; profile=profil [candidate RO-VOICU-1989 pp. 196-197]	term not settled: holder, profile
+ - cutting data seeded on {ops} operation(s)	cutting data=regim de așchiere [candidate RO-VOICU-1989 pp. 8-9]; op=- [none ]; operation=operație [book-high RO-DROBOTA-1989 pp. 78-79]	term not settled: cutting data, op
+stock material not set: {err}	stock=- [none native review]; material=material [candidate RO-BELCIN-2011 p. 36]	term not settled: stock, material
+tool number not set: {err}	tool number=- [none ]	another sense: the zh-CN catalogue uses no glossary word for tool number
+ - cutting data seeded on {tools} tool(s), {ops} operation(s)	cutting data=regim de așchiere [candidate RO-VOICU-1989 pp. 8-9]; tool=sculă [native-review native review]; tool=sculă [native-review native review]; op=- [none ]; operation=operație [book-high RO-DROBOTA-1989 pp. 78-79]	term not settled: cutting data, op
+material not set: {err}	material=material [candidate RO-BELCIN-2011 p. 36]	term not settled: material
+pasted operation {name}; generate its toolpath when ready	operation=operație [book-high RO-DROBOTA-1989 pp. 78-79]; toolpath=- [none ]	term not settled: toolpath
+parameters and boundary updated for {name}	boundary=- [none ]	term not settled: boundary
+coolant set to {} for {name}	coolant=lichid de răcire [candidate RO-VOICU-1989 pp. 152-153]	another sense: the zh-CN catalogue uses no glossary word for coolant
+coolant not changed: {err}	coolant=lichid de răcire [candidate RO-VOICU-1989 pp. 152-153]	another sense: the zh-CN catalogue uses no glossary word for coolant
+links updated for {name}	link=legătură [native-review native review]	another sense: the zh-CN catalogue uses no glossary word for link
+links not updated: {err}	link=legătură [native-review native review]	another sense: the zh-CN catalogue uses no glossary word for link
+cleared the toolpath of {name} - {} restores it	toolpath=- [none ]	term not settled: toolpath
+toolpath not cleared: {err}	toolpath=- [none ]	term not settled: toolpath
+{setup} WCS posts as {word}	setup=setup [keep-english native review]; WCS=- [none ]; post=post [keep-english native review]	another sense: the zh-CN catalogue uses no glossary word for setup, WCS, post
+work offset not changed: {err}	work offset=work offset [keep-english native review]	another sense: the zh-CN catalogue uses no glossary word for work offset
+stock source not changed: {err}	stock=- [none native review]	term not settled: stock
+{setup} {label} origin placed: {:.3} {:.3} {:.3} (rotation kept)	setup=setup [keep-english native review]; origin=origine [candidate RO-DROBOTA-1989 pp. 36-37]	another sense: the zh-CN catalogue uses no glossary word for setup
+origin not placed: {err}	origin=origine [candidate RO-DROBOTA-1989 pp. 36-37]	term not settled: origin
+fixture not marked: {err}	fixture=dispozitiv de prindere [candidate native review]	term not settled: fixture
+unmarked {name} - the solid is a plain model again	solid=- [none ]	term not settled: solid
+fixture not unmarked: {err}	fixture=dispozitiv de prindere [candidate native review]	term not settled: fixture
+fixture not changed: {err}	fixture=dispozitiv de prindere [candidate native review]	term not settled: fixture
+deleted fixture {name}	fixture=dispozitiv de prindere [candidate native review]	term not settled: fixture
+fixture not deleted: {err}	fixture=dispozitiv de prindere [candidate native review]	term not settled: fixture
+{verb}; marked as {s}'s fixture{changed}	fixture=dispozitiv de prindere [candidate native review]	term not settled: fixture
+{verb}; marked as a fixture{changed}	fixture=dispozitiv de prindere [candidate native review]	term not settled: fixture
+fixture not imported: {err}	fixture=dispozitiv de prindere [candidate native review]	term not settled: fixture
+stock export refused: {err}	stock=- [none native review]	term not settled: stock
+stock export write failed: {err}	stock=- [none native review]	term not settled: stock
+sheet write failed: {err}	sheet=- [none native review]	another sense: the zh-CN catalogue uses no glossary word for sheet
+{pick_name} removed - the boundary had no picks left, so it is gone	boundary=- [none ]	term not settled: boundary
+trace pass: the device refused the compute kernel ({err})	trace=- [none ]; pass=trecere de prelucrare [candidate native review]	another sense: the zh-CN catalogue uses no glossary word for trace, pass
+trace pass: the stock lattice needs {} bytes, the device binds at most {limit}	trace=- [none ]; pass=trecere de prelucrare [candidate native review]; stock=- [none native review]	another sense: the zh-CN catalogue uses no glossary word for trace, pass
+2D Contour {}: ({} {}, {} {}) on '{}' - Apply or Generate to commit	contour=- [none ]	term not settled: contour
+origin not placed: {why}	origin=origine [candidate RO-DROBOTA-1989 pp. 36-37]	term not settled: origin
+tool {name}: lathe body set	tool=sculă [native-review native review]; body=corpul obiectului [native-review native review]	composed; terms settled (translator: body=corpul obiectului is a description, not a word)
+WCS origin set at {what}	WCS=- [none ]; origin=origine [candidate RO-DROBOTA-1989 pp. 36-37]	another sense: the zh-CN catalogue uses no glossary word for WCS
+origin not set: {why}	origin=origine [candidate RO-DROBOTA-1989 pp. 36-37]	term not settled: origin
+WCS origin set on {what}	WCS=- [none ]; origin=origine [candidate RO-DROBOTA-1989 pp. 36-37]	another sense: the zh-CN catalogue uses no glossary word for WCS
+WCS not aligned: {why}	WCS=- [none ]	another sense: the zh-CN catalogue uses no glossary word for WCS
+generation of {name} cancelled - its old toolpath stays	toolpath=- [none ]	term not settled: toolpath
+Stock removal incomplete ({why} at {}%) - the stock after that point is calculated during playback	stock=- [none native review]; stock=- [none native review]	term not settled: stock, stock
+Stock simulation stops before {op}: it has no toolpath. Generate it to see the rest.	stock=- [none native review]; op=- [none ]; toolpath=- [none ]; rest=- [none native review]	another sense: the zh-CN catalogue uses no glossary word for op, rest
+loaded {kind} DXF profile from {file_label}	profile=profil [candidate RO-VOICU-1989 pp. 196-197]	term not settled: profile
+DXF profile not loaded: {err}	profile=profil [candidate RO-VOICU-1989 pp. 196-197]	term not settled: profile
+placed profile fixture {landed}	profile=profil [candidate RO-VOICU-1989 pp. 196-197]; fixture=dispozitiv de prindere [candidate native review]	term not settled: profile, fixture
+profile fixture not placed: {err}	profile=profil [candidate RO-VOICU-1989 pp. 196-197]; fixture=dispozitiv de prindere [candidate native review]	term not settled: profile, fixture
+{name}: fixture profile updated	fixture=dispozitiv de prindere [candidate native review]; profile=profil [candidate RO-VOICU-1989 pp. 196-197]	term not settled: fixture, profile
+{name}: derived {kind} reference profile	profile=profil [candidate RO-VOICU-1989 pp. 196-197]	term not settled: profile
+fixture '{name}' not found	fixture=dispozitiv de prindere [candidate native review]	term not settled: fixture
+'{name}' has no profile to export as DXF	profile=profil [candidate RO-VOICU-1989 pp. 196-197]	term not settled: profile
+exported {name} profile DXF to {}	profile=profil [candidate RO-VOICU-1989 pp. 196-197]	term not settled: profile
+placed built-in vise {name}	vise=menghină [candidate RO-BELCIN-2011 p. 283]	term not settled: vise
+vise not placed: {err}	vise=menghină [candidate RO-BELCIN-2011 p. 283]	term not settled: vise
+{name}: jaws open {}	jaws=bacuri [candidate RO-VOICU-1989 pp. 78-79]	term not settled: jaws
+vise not changed: {err}	vise=menghină [candidate RO-BELCIN-2011 p. 283]	term not settled: vise
+neck not drawn: {e}	neck=- [none ]	term not settled: neck
+tool {name}: cutter profile set	tool=sculă [native-review native review]; profile=profil [candidate RO-VOICU-1989 pp. 196-197]	term not settled: profile
+tool {name} updated with its cutter profile	tool=sculă [native-review native review]; profile=profil [candidate RO-VOICU-1989 pp. 196-197]	term not settled: profile
+{setup}: {words} picked for {}	setup=setup [keep-english native review]	another sense: the zh-CN catalogue uses no glossary word for setup
+{setup} has its own machine	setup=setup [keep-english native review]	another sense: the zh-CN catalogue uses no glossary word for setup
+{setup} follows the document's machine	setup=setup [keep-english native review]	another sense: the zh-CN catalogue uses no glossary word for setup
+{setup} has its own post	setup=setup [keep-english native review]; post=post [keep-english native review]	another sense: the zh-CN catalogue uses no glossary word for setup
+{setup} follows the document's post	setup=setup [keep-english native review]; post=post [keep-english native review]	another sense: the zh-CN catalogue uses no glossary word for setup
+CamCraft stopped with exit code {code}	exit=- [none ]	term not settled: exit
+{why} - opened the tool library	tool library=- [none ]	term not settled: tool library
+{why} - opened the Stock page	stock=- [none native review]	term not settled: stock
+from the library holder {entry} (tool shape editor)	holder=portsculă [candidate RO-VOICU-1989 pp. 126-127]; entry=- [none ]; tool=sculă [native-review native review]	another sense: the zh-CN catalogue uses no glossary word for entry
+{label}: not placed (at the origin)	origin=origine [candidate RO-DROBOTA-1989 pp. 36-37]	term not settled: origin
+Adds a {label} with {t} over this feature (one undo step)	feature=- [none ]	term not settled: feature
+{kind} fixture profile	fixture=dispozitiv de prindere [candidate native review]; profile=profil [candidate RO-VOICU-1989 pp. 196-197]	term not settled: fixture, profile
+the browser gave no usable graphics adapter or surface ({said})	surface=suprafață [book-high RO-BELCIN-2011 p. 16]	another sense: the zh-CN catalogue uses no glossary word for surface
+Boundary settings do not apply to it: {why}.	boundary=- [none ]	term not settled: boundary
+boundary not changed: {why}	boundary=- [none ]	term not settled: boundary
+holder Ø {} × {} {mm}, from {} to {} {mm} above the tip	holder=portsculă [candidate RO-VOICU-1989 pp. 126-127]	term not settled: holder
+straight-shank chuck {}; {nose}	chuck=platou cu bacuri [candidate RO-VOICU-1989 pp. 78-79]; nose=vârful sculei așchietoare [candidate native review]	another sense: the zh-CN catalogue uses no glossary word for chuck, nose
+{name} is not the active setup - activate it to edit its machine, post and fixtures.	setup=setup [keep-english native review]; post=post [keep-english native review]; fixture=dispozitiv de prindere [candidate native review]	term not settled: fixture
+Setups with different {word}s post one at a time: a program is written by one post for one machine.	setup=setup [keep-english native review]; post=post [keep-english native review]; program=program [candidate RO-VOICU-1989 pp. 18-19]; post=post [keep-english native review]	term not settled: program
+Make {setup} the active setup to set its WCS from features	setup=setup [keep-english native review]; setup=setup [keep-english native review]; WCS=- [none ]; feature=- [none ]	another sense: the zh-CN catalogue uses no glossary word for WCS
+Machine/Table  span {} x {}  top Z {}  (from the machine file)	table=masa mașinii [native-review native review]; machine file=- [none ]	term not settled: machine file
+This setup is {prev} re-clamped: the part is turned from how {prev} holds it, about the centre of its bounds. While linked, changing how {prev} holds the part moves this setup's part (and its stock) with it. The work offset is not changed.	setup=setup [keep-english native review]; part=piesă [book-high RO-BELCIN-2011 p. 5]; part=piesă [book-high RO-BELCIN-2011 p. 5]; setup=setup [keep-english native review]; part=piesă [book-high RO-BELCIN-2011 p. 5]; stock=- [none native review]; work offset=work offset [keep-english native review]	another sense: the zh-CN catalogue uses no glossary word for work offset
+Locate the stock of {part} in {}	stock=- [none native review]; part=piesă [book-high RO-BELCIN-2011 p. 5]	another sense: the zh-CN catalogue uses no glossary word for part
+Turn about mate {k} normal (+ = counter-clockwise looking down the normal):	mate=- [none ]	term not settled: mate
+no presentable adapter matches the --gpu/CAMCRAFT_GPU choice \"{w}\" - automatic order	order=- [none ]	term not settled: order
+egui shell: {what}: {err}	shell=- [none ]	another sense: the zh-CN catalogue uses no glossary word for shell
+Machine file: {r} {NOSE} {}	machine file=- [none ]; nose=vârful sculei așchietoare [candidate native review]	another sense: the zh-CN catalogue uses no glossary word for nose
+Machine file: {r} states no {NOSE}	machine file=- [none ]; nose=vârful sculei așchietoare [candidate native review]	another sense: the zh-CN catalogue uses no glossary word for nose
+Index swing refused: {why}	index=rotește obiectul [native-review native review]	composed; terms settled (translator: index=rotește obiectul is a verb phrase, a noun is needed)
+Add a setup to state its measured {NOSE}.	setup=setup [keep-english native review]; nose=vârful sculei așchietoare [candidate native review]	another sense: the zh-CN catalogue uses no glossary word for nose
+The index swing is judged with {NOSE} {}.	index=rotește obiectul [native-review native review]; nose=vârful sculei așchietoare [candidate native review]	another sense: the zh-CN catalogue uses no glossary word for nose
+Centred on the stock at X {x}, Y {y}; the jaws close on its {} Y width; the stock sits on the grip steps (Z {z}), {} above the vise floor.	stock=- [none native review]; jaws=bacuri [candidate RO-VOICU-1989 pp. 78-79]; stock=- [none native review]; vise=menghină [candidate RO-BELCIN-2011 p. 283]; floor=fund [native-review native review]	term not settled: stock, jaws, stock, vise
+Centred on the stock at X {x}, Y {y}; the jaws close on its {} Y width; the stock sits on the jaw floor (Z {z}).	stock=- [none native review]; jaws=bacuri [candidate RO-VOICU-1989 pp. 78-79]; stock=- [none native review]; jaw=- [none native review]; floor=fund [native-review native review]	term not settled: stock, jaws, stock, jaw
+Opens to {} on the stock's Y width; the fixed jaw sits against the stock's +Y side (Y {y}), centred in X ({x}); the stock sits on the jaw floor (Z {z}).	stock=- [none native review]; fixed jaw=- [none ]; stock=- [none native review]; stock=- [none native review]; jaw=- [none native review]; floor=fund [native-review native review]	term not settled: stock, fixed jaw, stock, stock, jaw
+This vise cannot be fitted to the stock: {why}	vise=menghină [candidate RO-BELCIN-2011 p. 283]; stock=- [none native review]	term not settled: vise, stock
+Nothing was written to {file}; a program already there is unchanged.	program=program [candidate RO-VOICU-1989 pp. 18-19]	term not settled: program
+text on {ground} reads {r:.1}:1, under the {BODY}:1 floor - an unreadable theme is refused, not rendered	body=corpul obiectului [native-review native review]; floor=fund [native-review native review]	another sense: the zh-CN catalogue uses no glossary word for body, floor
+text_dim on {ground} reads {r:.1}:1, under the {BODY}:1 floor	body=corpul obiectului [native-review native review]; floor=fund [native-review native review]	another sense: the zh-CN catalogue uses no glossary word for body, floor
+ribbon_ink on the ribbon ground reads {r:.1}:1, under the {BODY}:1 floor - the ribbon glyphs would vanish	body=corpul obiectului [native-review native review]; floor=fund [native-review native review]	another sense: the zh-CN catalogue uses no glossary word for body, floor
+selection_stroke on ink_alt reads {r:.1}:1, under the {UI}:1 floor for meaningful lines	floor=fund [native-review native review]	another sense: the zh-CN catalogue uses no glossary word for floor
+{path} exists. Replace it?	path=- [none ]	another sense: the zh-CN catalogue uses no glossary word for path
+{label} (set by the fit)	fit=toleranţă [native-review native review]	another sense: the zh-CN catalogue uses no glossary word for fit
+setup '{setup}' has no stock placed - place one on the Stock page	setup=setup [keep-english native review]; setup=setup [keep-english native review]; stock=- [none native review]; stock=- [none native review]	term not settled: stock, stock
+window surface handle unavailable ({e})	surface=suprafață [book-high RO-BELCIN-2011 p. 16]	another sense: the zh-CN catalogue uses no glossary word for surface
+{label}: surface creation failed ({err})	surface=suprafață [book-high RO-BELCIN-2011 p. 16]	another sense: the zh-CN catalogue uses no glossary word for surface
+{origin}: read failed: {e}	origin=origine [candidate RO-DROBOTA-1989 pp. 36-37]	another sense: the zh-CN catalogue uses no glossary word for origin
+{origin}: over the {MAX_BYTES}-byte theme budget - refused whole	origin=origine [candidate RO-DROBOTA-1989 pp. 36-37]	another sense: the zh-CN catalogue uses no glossary word for origin
+{origin}: not UTF-8 text	origin=origine [candidate RO-DROBOTA-1989 pp. 36-37]	another sense: the zh-CN catalogue uses no glossary word for origin
+{dir:?}: directory entry unreadable: {err}	entry=- [none ]	another sense: the zh-CN catalogue uses no glossary word for entry
+{dir:?}: {} theme files, more than the {MAX_LIST} this build lists - the rest are not shown	rest=- [none native review]	another sense: the zh-CN catalogue uses no glossary word for rest
+{origin}: not valid JSON: {e}	origin=origine [candidate RO-DROBOTA-1989 pp. 36-37]	another sense: the zh-CN catalogue uses no glossary word for origin
+{origin}: a theme file is one JSON object at the top level	origin=origine [candidate RO-DROBOTA-1989 pp. 36-37]	another sense: the zh-CN catalogue uses no glossary word for origin
+{origin}: format \"{f}\" is not \"{FORMAT}\" - this build cannot read it, refused whole	origin=origine [candidate RO-DROBOTA-1989 pp. 36-37]	another sense: the zh-CN catalogue uses no glossary word for origin
+{origin}: unknown top-level key \"{key}\" ignored (reported, not silently dropped)	origin=origine [candidate RO-DROBOTA-1989 pp. 36-37]	another sense: the zh-CN catalogue uses no glossary word for origin
+{origin}: missing \"descriptor\" - a theme that cannot name itself is not listed	origin=origine [candidate RO-DROBOTA-1989 pp. 36-37]	another sense: the zh-CN catalogue uses no glossary word for origin
+{origin}: unknown descriptor key \"{key}\" ignored	origin=origine [candidate RO-DROBOTA-1989 pp. 36-37]	another sense: the zh-CN catalogue uses no glossary word for origin
+{origin}: unknown theme base \"{b}\"	origin=origine [candidate RO-DROBOTA-1989 pp. 36-37]	another sense: the zh-CN catalogue uses no glossary word for origin
+{origin}: colors.{k} carries a ramp array - not implemented in {FORMAT}	origin=origine [candidate RO-DROBOTA-1989 pp. 36-37]; ramp=- [none ]	another sense: the zh-CN catalogue uses no glossary word for origin, ramp
+{origin}: colors.{k} must be a colour string	origin=origine [candidate RO-DROBOTA-1989 pp. 36-37]	another sense: the zh-CN catalogue uses no glossary word for origin
+{origin}: geometry.{k} is not a finite number	origin=origine [candidate RO-DROBOTA-1989 pp. 36-37]	another sense: the zh-CN catalogue uses no glossary word for origin
+{origin}: geometry.{k} must be a number	origin=origine [candidate RO-DROBOTA-1989 pp. 36-37]	another sense: the zh-CN catalogue uses no glossary word for origin
+{origin}: \"{field}\" must be an object of name -> value	origin=origine [candidate RO-DROBOTA-1989 pp. 36-37]	another sense: the zh-CN catalogue uses no glossary word for origin
+{origin}: {field} carries {} entries, past the {MAX_MAP_ENTRIES} cap	origin=origine [candidate RO-DROBOTA-1989 pp. 36-37]; entry=- [none ]	another sense: the zh-CN catalogue uses no glossary word for origin, entry
+{origin}: {field} key of {} bytes, past the {MAX_KEY_LEN} cap	origin=origine [candidate RO-DROBOTA-1989 pp. 36-37]	another sense: the zh-CN catalogue uses no glossary word for origin
+{origin}: unknown token \"{k}\" under \"{field}\" - this format's {field} names are: {}	origin=origine [candidate RO-DROBOTA-1989 pp. 36-37]	another sense: the zh-CN catalogue uses no glossary word for origin
+{origin}: descriptor.{key} is {} bytes, past the {max}-byte cap	origin=origine [candidate RO-DROBOTA-1989 pp. 36-37]	another sense: the zh-CN catalogue uses no glossary word for origin
+{origin}: descriptor.{key} must be a string	origin=origine [candidate RO-DROBOTA-1989 pp. 36-37]	another sense: the zh-CN catalogue uses no glossary word for origin
+part not {verb}: {noun} is zero	part=piesă [book-high RO-BELCIN-2011 p. 5]; zero=- [none ]	another sense: the zh-CN catalogue uses no glossary word for zero
+{name} sits {d:.1} apart (CIEDE2000) for {} - under the {MIN_DE00} floor	floor=fund [native-review native review]	another sense: the zh-CN catalogue uses no glossary word for floor
+{role} text on {ground} reads {r:.1}:1 for {}, under the {}:1 floor	floor=fund [native-review native review]	another sense: the zh-CN catalogue uses no glossary word for floor
+drop refused: {name} is a DXF profile - make a stock first (Setup > Stock), then drop it to place it on the stock top	profile=profil [candidate RO-VOICU-1989 pp. 196-197]; stock=- [none native review]; setup=setup [keep-english native review]; stock=- [none native review]; stock=- [none native review]	term not settled: profile, stock, stock, stock
+drop refused: {name} - placing a dropped DXF profile is not supported in the browser yet; use Setup > Stock > Add DXF profile in the desktop app	profile=profil [candidate RO-VOICU-1989 pp. 196-197]; setup=setup [keep-english native review]; stock=- [none native review]; profile=profil [candidate RO-VOICU-1989 pp. 196-197]	term not settled: profile, stock, profile
+Click in the viewport - {key} adds; in Edge mode Shift takes the whole loop and Alt one edge. {key}+drag adds every visible edge (Edge) or face (Face) in a box - hidden ones too with Pick through on: drag right for what lies inside it, left for what it touches.	face=față a suprafeței [candidate native review]; face=față a suprafeței [candidate native review]; through=străpuns [book-high RO-BELCIN-2011 p. 133]	another sense: the zh-CN catalogue uses no glossary word for through
+Fit margin {name}	fit=toleranţă [native-review native review]	another sense: the zh-CN catalogue uses no glossary word for fit
+Stock of setup {s}.	stock=- [none native review]; setup=setup [keep-english native review]	term not settled: stock
+The stock simulation cannot use what {prev} leaves behind - {why}. To go on, choose \"Its own stock\" for this setup, or hold the part here the way {prev} holds it (flipped over X or Y, or turned about Z, also works).	stock=- [none native review]; stock=- [none native review]; setup=setup [keep-english native review]; part=piesă [book-high RO-BELCIN-2011 p. 5]	term not settled: stock, stock
+Incoming stock not known yet: {why}	stock=- [none native review]	term not settled: stock
+Axis {ax} travel min	axis=axă [book-high RO-BELCIN-2011 p. 29]; travel=călătorie pe axe [candidate native review]	term not settled: travel
+Axis {ax} travel max	axis=axă [book-high RO-BELCIN-2011 p. 29]; travel=călătorie pe axe [candidate native review]	term not settled: travel
+Z0 on the {}; cuts may go {:.2} mm into the spoilboard (deepest Z{floor:.2}); rapids stay {:.2} mm over the sheet	cut=așchiere [candidate RO-BELCIN-2011 p. 5]; spoilboard=- [none ]; floor=fund [native-review native review]; rapids=deplasări rapide [candidate RO-VOICU-1989 pp. 150-151]; sheet=- [none native review]	another sense: the zh-CN catalogue uses no glossary word for floor, rapids
+WCS ({word})  (from setup {s})	WCS=- [none ]; setup=setup [keep-english native review]	another sense: the zh-CN catalogue uses no glossary word for WCS
+Use as fixture ({s})	fixture=dispozitiv de prindere [candidate native review]	term not settled: fixture
+Mod vise {} jaw block ({}), {jaws}	vise=menghină [candidate RO-BELCIN-2011 p. 283]; jaw=- [none native review]; block=block [keep-english native review]; jaws=bacuri [candidate RO-VOICU-1989 pp. 78-79]	another sense: the zh-CN catalogue uses no glossary word for block
+Remove condition {n}	condition=regim de așchiere [candidate native review]	term not settled: condition
+Condition {n} wear rate	condition=regim de așchiere [candidate native review]; wear=- [none ]	term not settled: condition, wear
+condition {n} states no id	condition=regim de așchiere [candidate native review]	term not settled: condition
+condition {n} states a wire diameter - a wire field; this is a sinker machine	condition=regim de așchiere [candidate native review]; wire=- [none native review]; wire=- [none native review]	another sense: the zh-CN catalogue uses no glossary word for wire, wire
+code {role:?} is blank - type the control's word or untick it	blank=semifabricat [book-high RO-BELCIN-2011 p. 36]; control=Comandă CNC [native-review native review]	another sense: the zh-CN catalogue uses no glossary word for blank
+{condition} (not stated by the machine)	condition=regim de așchiere [candidate native review]	another sense: the zh-CN catalogue uses no glossary word for condition
+Move skim {n} up	skim=- [none ]	another sense: the zh-CN catalogue uses no glossary word for skim
+Move skim {n} down	skim=- [none ]	another sense: the zh-CN catalogue uses no glossary word for skim
+Remove skim {n}	skim=- [none ]	another sense: the zh-CN catalogue uses no glossary word for skim
+{tip} in the viewport (view state; geometry still cuts)	view=vedere [candidate RO-NEGOMIREANU-1984 pp. 10-11]; cut=așchiere [candidate RO-BELCIN-2011 p. 5]	a camera or screen view in CamCraft; the glossary term is a drawing view
+How a thread posts: one G76 multi-pass cycle the control runs, or every pass as {pass} moves	thread=filet [book-high RO-BELCIN-2011 p. 43]; post=post [keep-english native review]; cycle=ciclu [candidate RO-VOICU-1989 pp. 152-153]; control=Comandă CNC [native-review native review]; pass=trecere de prelucrare [candidate native review]; pass=trecere de prelucrare [candidate native review]	another sense: the zh-CN catalogue uses no glossary word for post
+panel setup '{name}' not restored: {why} - the default layout is in use	setup=setup [keep-english native review]	another sense: the zh-CN catalogue uses no glossary word for setup
+panel setup not saved: {why}	setup=setup [keep-english native review]	another sense: the zh-CN catalogue uses no glossary word for setup
+panel setup '{name}' saved	setup=setup [keep-english native review]	another sense: the zh-CN catalogue uses no glossary word for setup
+panel setup '{name}' loaded	setup=setup [keep-english native review]	another sense: the zh-CN catalogue uses no glossary word for setup
+panel setup '{name}' not loaded: {why} - the default layout is in use	setup=setup [keep-english native review]	another sense: the zh-CN catalogue uses no glossary word for setup
+panel setup '{name}' is not saved - the default layout is in use	setup=setup [keep-english native review]	another sense: the zh-CN catalogue uses no glossary word for setup
+panel setup '{name}' deleted	setup=setup [keep-english native review]	another sense: the zh-CN catalogue uses no glossary word for setup
+panel setup '{name}' is not saved	setup=setup [keep-english native review]	another sense: the zh-CN catalogue uses no glossary word for setup
+stopped after {MAX_TOOL_ROUNDS} tool steps without a final answer	tool=sculă [native-review native review]	another sense: the zh-CN catalogue uses no glossary word for tool
+offline-only mode blocks cloud provider '{preset_label}'	block=block [keep-english native review]	another sense: the zh-CN catalogue uses no glossary word for block
+trace pass: the frame failed validation ({err})	trace=- [none ]; pass=trecere de prelucrare [candidate native review]	another sense: the zh-CN catalogue uses no glossary word for trace, pass
+trace pass: readback map failed ({e})	trace=- [none ]; pass=trecere de prelucrare [candidate native review]	another sense: the zh-CN catalogue uses no glossary word for trace, pass
+{fixture}: pick a {} face or point, then the {fixture} face or point it sits on	fixture=dispozitiv de prindere [candidate native review]; face=față a suprafeței [candidate native review]; fixture=dispozitiv de prindere [candidate native review]; face=față a suprafeței [candidate native review]	another sense: the zh-CN catalogue uses no glossary word for fixture, fixture
+, keeping the whole tool out of {excludes} excluded boundar{}	tool=sculă [native-review native review]	composed; terms settled (translator: the plural suffix placeholder boundar{} cannot be rendered in Romanian)
+placed DXF profile {name} on the stock of {}: {:?} {unit_note}, {layers} layer{}, {} closed and {} open chains{rejected}, {skipped_text}	profile=profil [candidate RO-VOICU-1989 pp. 196-197]; stock=- [none native review]; chain=chain [keep-english native review]	term not settled: profile, stock
+{setup}: {what} is {} - pick a flat face	setup=setup [keep-english native review]; face=față a suprafeței [candidate native review]	another sense: the zh-CN catalogue uses no glossary word for setup
+{kept}\n[truncated by the chat: {} of {} characters shown. Ask for less: get_job {{\"summary\":true}}, list_operation_types {{\"kind\":...}}, list_features {{\"compact\":true}}.]	true=- [none ]; true=- [none ]	another sense: the zh-CN catalogue uses no glossary word for true, true
+       rotated {deg:.3} deg about {axis} - the post refuses a rotated offset\n	axis=axă [book-high RO-BELCIN-2011 p. 29]; post=post [keep-english native review]; offset=offset [keep-english native review]	another sense: the zh-CN catalogue uses no glossary word for offset
+       {axes} {} flipped - the program is mirrored on {}\n	program=program [candidate RO-VOICU-1989 pp. 18-19]	term not settled: program
+      ! wire condition: {why}\n	wire=- [none native review]; condition=regim de așchiere [candidate native review]	another sense: the zh-CN catalogue uses no glossary word for wire, condition
+  incoming min ({}, {}, {})  max ({}, {}, {})  volume {} mm3 - the block below is not cut from\n	block=block [keep-english native review]; cut=așchiere [candidate RO-BELCIN-2011 p. 5]	another sense: the zh-CN catalogue uses no glossary word for block, cut
+  program offset: {}\n	program=program [candidate RO-VOICU-1989 pp. 18-19]; offset=offset [keep-english native review]	term not settled: program
+  transferred from '{from}' - its stock and placed offsets were cloned\n\n	stock=- [none native review]; offset=offset [keep-english native review]	term not settled: stock
+  {label}  (not placed - at the origin)\n	origin=origine [candidate RO-DROBOTA-1989 pp. 36-37]	term not settled: origin
+  {} - clamp the part this way up; stock, offsets and fixtures above are in this frame\n\n	clamp=bridă [candidate RO-BELCIN-2011 p. 287]; part=piesă [book-high RO-BELCIN-2011 p. 5]; stock=- [none native review]; offset=offset [keep-english native review]; fixture=dispozitiv de prindere [candidate native review]	term not settled: clamp, stock, fixture
+  {} - the program is mirrored in {l} for this machine\n	program=program [candidate RO-VOICU-1989 pp. 18-19]	term not settled: program
+ (and {n} more rapid{})	rapid=deplasare rapidă [native-review native review]	composed; terms settled (translator: the plural suffix placeholder rapid{} cannot be rendered in Romanian)
+ (nose_to_axis less the {:.3} mm stack under the rotary: {})	rotary=masă rotativă [candidate RO-VOICU-1989 pp. 6-7]	term not settled: rotary
+ - '{source}' is marked raw stock only, but an operation machines it, so it is judged as the part	stock=- [none native review]; operation=operație [book-high RO-DROBOTA-1989 pp. 78-79]; part=piesă [book-high RO-BELCIN-2011 p. 5]	term not settled: stock
+ - the cut is judged against '{source}', the model the stock is made from. If '{source}' is the finished part, the program cuts into it. Only if '{source}' is the raw casting or blank, not the finished part (which is its own model), tick \"{RAW_STOCK_ONLY}\" on the stock page	cut=așchiere [candidate RO-BELCIN-2011 p. 5]; stock=- [none native review]; part=piesă [book-high RO-BELCIN-2011 p. 5]; program=program [candidate RO-VOICU-1989 pp. 18-19]; cut=așchiere [candidate RO-BELCIN-2011 p. 5]; blank=semifabricat [book-high RO-BELCIN-2011 p. 36]; part=piesă [book-high RO-BELCIN-2011 p. 5]; stock=- [none native review]	term not settled: cut, stock, program, cut, stock
+\"clear\" must be true or false, got {other}	true=- [none ]	another sense: the zh-CN catalogue uses no glossary word for true
+\"clear\" must be true or false, got {v}	true=- [none ]	another sense: the zh-CN catalogue uses no glossary word for true
+\"create\" is index {n}, but the model has {count} recognised pocket(s) or slot(s)	index=rotește obiectul [native-review native review]; pocket=pocket [keep-english native review]; slot=canal [book-high RO-VOICU-1989 pp. 2-4]	another sense: the zh-CN catalogue uses no glossary word for index
+\"create\" must be a feature index (a whole number), got {v}	feature=- [none ]; index=rotește obiectul [native-review native review]	another sense: the zh-CN catalogue uses no glossary word for index
+\"extra\" must be an array of boundaries, got {other}	boundary=- [none ]	term not settled: boundary
+\"holders\" must be true or false, got {other}	holder=portsculă [candidate RO-VOICU-1989 pp. 126-127]; true=- [none ]	another sense: the zh-CN catalogue uses no glossary word for holder, true
+\"insert\" is hard or soft (got {v})	insert=plăcuță din carburi metalice [candidate native review]	another sense: the zh-CN catalogue uses no glossary word for insert
+\"kinds\" entries are {}; got {v}	entry=- [none ]	another sense: the zh-CN catalogue uses no glossary word for entry
+\"library\" must be a holder library name (see list_holder_library), got {v}	holder=portsculă [candidate RO-VOICU-1989 pp. 126-127]	term not settled: holder
+\"path\" must be a string or null, got {other}	path=- [none ]	another sense: the zh-CN catalogue uses no glossary word for path
+\"plane\" must be \"g17\", \"g18\" or \"g19\", got \"{other}\"	plane=plan [candidate RO-BELCIN-2011 p. 26]	another sense: the zh-CN catalogue uses no glossary word for plane
+\"post\" must be a string or null, got {other}	post=post [keep-english native review]	another sense: the zh-CN catalogue uses no glossary word for post
+\"replace\" must be true or false, got {v}	true=- [none ]	another sense: the zh-CN catalogue uses no glossary word for true
+\"role\" must be \"origin\", \"x\", \"y\" or \"z\", got \"{word}\"	origin=origine [candidate RO-DROBOTA-1989 pp. 36-37]	another sense: the zh-CN catalogue uses no glossary word for origin
+\"setup\" must be a string or null, got {other}	setup=setup [keep-english native review]	another sense: the zh-CN catalogue uses no glossary word for setup
+\"stock_point.{axis}\" must be \"min\", \"center\" or \"max\"	axis=axă [book-high RO-BELCIN-2011 p. 29]	another sense: the zh-CN catalogue uses no glossary word for axis
+\"threading\" must be \"g32\" or \"g76\", not {other:?}	threading=filetare [book-high RO-BELCIN-2011 p. 62]	another sense: the zh-CN catalogue uses no glossary word for threading
+\"through\" must be true or false, got {v}	through=străpuns [book-high RO-BELCIN-2011 p. 133]; true=- [none ]	another sense: the zh-CN catalogue uses no glossary word for through, true
+\"toolpath\" must be a boolean, got {other}	toolpath=- [none ]	another sense: the zh-CN catalogue uses no glossary word for toolpath
+\"view\" must be \"iso\" or \"top\", got \"{other}\"	view=vedere [candidate RO-NEGOMIREANU-1984 pp. 10-11]	a camera or screen view in CamCraft; the glossary term is a drawing view
+\"{key}\" must be true or false, got {other}	true=- [none ]	another sense: the zh-CN catalogue uses no glossary word for true
+'Do not touch' clearance must be finite and within 0..={AREA_DISTANCE_MAX} mm	clearance=înălțime de lucru sigură [candidate native review]	term not settled: clearance
+'Do not touch' is supported on 2D Offset and 3D Pocket operations only so far - clear it on {kind}	offset=offset [keep-english native review]; pocket=pocket [keep-english native review]; operation=operație [book-high RO-DROBOTA-1989 pp. 78-79]	another sense: the zh-CN catalogue uses no glossary word for offset, pocket
+'Do not touch' item {} is also in an Include machining boundary - remove it from one list	boundary=- [none ]	term not settled: boundary
+'Do not touch' item {} overlaps machining selection {} - remove it from one list	overlap=- [none ]	term not settled: overlap
+'Do not touch' violated on {label} ({part:?}, {short_mm:.3} mm short of {:.2} mm clearance)	part=piesă [book-high RO-BELCIN-2011 p. 5]; clearance=înălțime de lucru sigură [candidate native review]	another sense: the zh-CN catalogue uses no glossary word for part
+'Do not touch' {desc} is not in '{}' - pick a valid face, patch, or edge chain	face=față a suprafeței [candidate native review]; chain=chain [keep-english native review]	term not settled: face
+'{adjustable}' is not bolted to a plate - re-place the pair	plate=placă [candidate RO-BELCIN-2011 p. 277]	term not settled: plate
+'{adjustable}' is the {} - only the adjustable jaw block is re-fitted	jaw=- [none native review]; block=block [keep-english native review]	another sense: the zh-CN catalogue uses no glossary word for block
+'{adjustable}': its setup has no stock to re-fit the mod vise to	setup=setup [keep-english native review]; stock=- [none native review]; vise=menghină [candidate RO-BELCIN-2011 p. 283]	term not settled: stock, vise
+'{entity}' carries no geometry to probe	probe=sondă [candidate IATE 1085395]	term not settled: probe
+'{entity}' is gone - re-pick the feature	feature=- [none ]	term not settled: feature
+'{fixed}' is the {}, not the fixed jaw block of a pair	fixed jaw=- [none ]; block=block [keep-english native review]	another sense: the zh-CN catalogue uses no glossary word for block
+'{key}' is not a Threading operation	threading=filetare [book-high RO-BELCIN-2011 p. 62]; operation=operație [book-high RO-DROBOTA-1989 pp. 78-79]	another sense: the zh-CN catalogue uses no glossary word for threading
+'{name}' already has that tool number	tool number=- [none ]	another sense: the zh-CN catalogue uses no glossary word for tool number
+'{name}' exists but is not stock	stock=- [none native review]	term not settled: stock
+'{name}' has a recorded fidelity ({}); only a mesh of unknown fidelity can be vouched for - re-import it with a larger STEP facet budget, or export the file again with a tighter tolerance	mesh=- [none ]; tolerance=toleranță [book-high RO-BELCIN-2011 p. 5]	term not settled: mesh
+'{name}' has no STEP source; a reference profile is derived only from an imported STEP fixture	profile=profil [candidate RO-VOICU-1989 pp. 196-197]; fixture=dispozitiv de prindere [candidate native review]	term not settled: profile, fixture
+'{name}' has no generated toolpath to clear	toolpath=- [none ]	term not settled: toolpath
+'{name}' has no mesh facets to derive from	mesh=- [none ]	term not settled: mesh
+'{name}' is a DXF profile - the Stock page places it on its stock face	profile=profil [candidate RO-VOICU-1989 pp. 196-197]; stock=- [none native review]; stock=- [none native review]; face=față a suprafeței [candidate native review]	term not settled: profile, stock, stock, face
+'{name}' is a DXF profile on the stock of {} - an operation cuts the profiles of its own setup only	profile=profil [candidate RO-VOICU-1989 pp. 196-197]; stock=- [none native review]; operation=operație [book-high RO-DROBOTA-1989 pp. 78-79]; cut=așchiere [candidate RO-BELCIN-2011 p. 5]; profile=profil [candidate RO-VOICU-1989 pp. 196-197]; setup=setup [keep-english native review]	term not settled: profile, stock, cut, profile
+'{name}' is a built-in plate - its grid comes from its figures	plate=placă [candidate RO-BELCIN-2011 p. 277]	term not settled: plate
+'{name}' is a fixture - the Fixtures page places it	fixture=dispozitiv de prindere [candidate native review]; fixture=dispozitiv de prindere [candidate native review]	term not settled: fixture, fixture
+'{name}' is a fixture - workholding is checked for collisions, not machined	fixture=dispozitiv de prindere [candidate native review]; workholding=- [none ]; collision=- [none ]	term not settled: fixture, workholding, collision
+'{name}' is a name reserved for a setup's stock and work offsets	setup=setup [keep-english native review]; stock=- [none native review]; work offset=work offset [keep-english native review]	term not settled: stock
+'{name}' is a parametric vise/accessory/plate; edit its own parameters instead	vise=menghină [candidate RO-BELCIN-2011 p. 283]; plate=placă [candidate RO-BELCIN-2011 p. 277]	term not settled: vise, plate
+'{name}' is a work offset, not a solid	work offset=work offset [keep-english native review]; solid=- [none ]	term not settled: solid
+'{name}' is generated from its own profile; edit that profile instead of deriving a reference profile	profile=profil [candidate RO-VOICU-1989 pp. 196-197]; profile=profil [candidate RO-VOICU-1989 pp. 196-197]; profile=profil [candidate RO-VOICU-1989 pp. 196-197]	term not settled: profile, profile, profile
+'{name}' is not a DXF profile	profile=profil [candidate RO-VOICU-1989 pp. 196-197]	term not settled: profile
+'{name}' is not a built-in accessory (an imported fixture has a fixed shape)	fixture=dispozitiv de prindere [candidate native review]	term not settled: fixture
+'{name}' is not a built-in plate (an imported plate has a fixed shape)	plate=placă [candidate RO-BELCIN-2011 p. 277]; plate=placă [candidate RO-BELCIN-2011 p. 277]	term not settled: plate, plate
+'{name}' is not a built-in vise (an imported fixture has a fixed shape)	vise=menghină [candidate RO-BELCIN-2011 p. 283]; fixture=dispozitiv de prindere [candidate native review]	term not settled: vise, fixture
+'{name}' is not a fixture - mark it on the Fixtures page first	fixture=dispozitiv de prindere [candidate native review]; fixture=dispozitiv de prindere [candidate native review]	term not settled: fixture, fixture
+'{name}' is not a fixture plate	fixture plate=- [none ]	term not settled: fixture plate
+'{name}' is not a fixture plate (add one, or detect an imported plate's grid)	fixture plate=- [none ]; plate=placă [candidate RO-BELCIN-2011 p. 277]	term not settled: fixture plate, plate
+'{name}' is not a mod vise jaw block	vise=menghină [candidate RO-BELCIN-2011 p. 283]; jaw=- [none native review]; block=block [keep-english native review]	another sense: the zh-CN catalogue uses no glossary word for block
+'{name}' is not a model - an operation's source is the stock or a part	operation=operație [book-high RO-DROBOTA-1989 pp. 78-79]; stock=- [none native review]; part=piesă [book-high RO-BELCIN-2011 p. 5]	term not settled: stock
+'{name}' is not a model - it is a setup's stock or work offset, a setup, a tool, an operation or other CAM data	setup=setup [keep-english native review]; stock=- [none native review]; work offset=work offset [keep-english native review]; setup=setup [keep-english native review]; tool=sculă [native-review native review]; operation=operație [book-high RO-DROBOTA-1989 pp. 78-79]	term not settled: stock
+'{name}' is not a model - it is a setup's stock or work offset, a setup, a tool, an operation or other CAM data; vouch for the model its mesh came from	setup=setup [keep-english native review]; stock=- [none native review]; work offset=work offset [keep-english native review]; setup=setup [keep-english native review]; tool=sculă [native-review native review]; operation=operație [book-high RO-DROBOTA-1989 pp. 78-79]; mesh=- [none ]	term not settled: stock, mesh
+'{name}' is not a model, so it cannot be marked as a fixture - it is a setup's stock or work offset, a setup, a tool, an operation or other CAM data	fixture=dispozitiv de prindere [candidate native review]; setup=setup [keep-english native review]; stock=- [none native review]; work offset=work offset [keep-english native review]; setup=setup [keep-english native review]; tool=sculă [native-review native review]; operation=operație [book-high RO-DROBOTA-1989 pp. 78-79]	term not settled: fixture, stock
+'{name}' is not a part - pick the model the fixture holds	part=piesă [book-high RO-BELCIN-2011 p. 5]; fixture=dispozitiv de prindere [candidate native review]	term not settled: fixture
+'{name}' is not a usable name for a DXF profile	profile=profil [candidate RO-VOICU-1989 pp. 196-197]	term not settled: profile
+'{name}' is not a usable name for a text profile	profile=profil [candidate RO-VOICU-1989 pp. 196-197]	term not settled: profile
+'{name}' is the first setup - it always starts from its own stock	setup=setup [keep-english native review]; stock=- [none native review]	term not settled: stock
+'{name}' is the first setup - there is no setup before it to take stock from	setup=setup [keep-english native review]; setup=setup [keep-english native review]; stock=- [none native review]	term not settled: stock
+'{name}' keeps its imported STEP solid; derive a profile for reference instead of replacing STEP geometry	solid=- [none ]; profile=profil [candidate RO-VOICU-1989 pp. 196-197]	term not settled: solid, profile
+'{name}' placed on the stock top: \"{}\" at a cap height of {} mm, {} closed and {} open chains	stock=- [none native review]; chain=chain [keep-english native review]	term not settled: stock
+'{name}' placed on the stock top: {} primitives read in {used}, {} closed and {} open chains, {} rejected, {} entities skipped	stock=- [none native review]; chain=chain [keep-english native review]	term not settled: stock
+'{name}' placement is more than {} mm from the stock origin	stock=- [none native review]; origin=origine [candidate RO-DROBOTA-1989 pp. 36-37]	term not settled: stock, origin
+'{name}' was imported incomplete - {hole}: a mesh with walls missing cannot be vouched for; re-export the model, or import an STL	mesh=- [none ]; wall=perete [candidate RO-BELCIN-2011 p. 223]	term not settled: mesh, wall
+'{name}': its setup has no stock to open the jaws to	setup=setup [keep-english native review]; stock=- [none native review]; jaws=bacuri [candidate RO-VOICU-1989 pp. 78-79]	term not settled: stock, jaws
+'{n}' is not bolted to a plate's hole - re-place the pair	plate=placă [candidate RO-BELCIN-2011 p. 277]	term not settled: plate
+'{n}' must be a plain name, not a path	path=- [none ]	another sense: the zh-CN catalogue uses no glossary word for path
+'{owner}' records a source with no file path	path=- [none ]	another sense: the zh-CN catalogue uses no glossary word for path
+'{parent}' is already placed relative to '{name}' - linking back would make a loop	linking=- [none ]	another sense: the zh-CN catalogue uses no glossary word for linking
+'{part}' would sit inside the fixture '{fixture}' (near {:.2}, {:.2}, {:.2}) - {hint}	part=piesă [book-high RO-BELCIN-2011 p. 5]; fixture=dispozitiv de prindere [candidate native review]; fixture=dispozitiv de prindere [candidate native review]	another sense: the zh-CN catalogue uses no glossary word for part
+'{plate}' carries no fixed jaw block for '{adjustable}' to clamp against	plate=placă [candidate RO-BELCIN-2011 p. 277]; fixed jaw=- [none ]; block=block [keep-english native review]; clamp=bridă [candidate RO-BELCIN-2011 p. 287]	another sense: the zh-CN catalogue uses no glossary word for plate, block
+'{plate}' carries {} fixed jaw blocks ({}) - name the one '{adjustable}' clamps against	plate=placă [candidate RO-BELCIN-2011 p. 277]; fixed jaw=- [none ]; block=block [keep-english native review]; clamp=bridă [candidate RO-BELCIN-2011 p. 287]	another sense: the zh-CN catalogue uses no glossary word for plate, block
+'{plate}' stands on '{name}' - it cannot carry it	plate=placă [candidate RO-BELCIN-2011 p. 277]	another sense: the zh-CN catalogue uses no glossary word for plate
+'{p}', a plate whose thickness is not stated (an imported plate)	plate=placă [candidate RO-BELCIN-2011 p. 277]; plate=placă [candidate RO-BELCIN-2011 p. 277]	term not settled: plate, plate
+'{p}', whose thickness {th} is no length over zero	zero=- [none ]	another sense: the zh-CN catalogue uses no glossary word for zero
+'{rider}' has its pin bores {spacing:.3} mm apart, but {} on '{}' are {d:.3} mm apart	bore=darea unei găuri [candidate native review]	another sense: the zh-CN catalogue uses no glossary word for bore
+'{rider}' is a rotary subplate, located by its two pin bores - place it on a dowel pair of '{}', not at hole {}	rotary=masă rotativă [candidate RO-VOICU-1989 pp. 6-7]; subplate=- [none ]; bore=darea unei găuri [candidate native review]; dowel=știft [candidate RO-BELCIN-2011 p. 8]	another sense: the zh-CN catalogue uses no glossary word for rotary, bore
+'{source}' has no geometry for stock	stock=- [none native review]	term not settled: stock
+'{source}' is a work offset, not a solid	work offset=work offset [keep-english native review]; solid=- [none ]	term not settled: solid
+'{stock_name}' already states that workpiece material	workpiece=piesă de prelucrat [book-high EURLEX-2023-1230-RO p. L 165/64]; material=material [candidate RO-BELCIN-2011 p. 36]	term not settled: material
+'{stock_name}' is not made from a model - only a from-model stock's source can be raw stock only	stock=- [none native review]; stock=- [none native review]	term not settled: stock, stock
+'{tool}' cannot become a {next}: {first}{more} uses it, and a {} operation cuts with a {} - give it another tool first	tool=sculă [native-review native review]; operation=operație [book-high RO-DROBOTA-1989 pp. 78-79]; cut=așchiere [candidate RO-BELCIN-2011 p. 5]; tool=sculă [native-review native review]	term not settled: cut
+'{tool}' is a {kind}; a {} operation cuts with a {}	tool=sculă [native-review native review]; operation=operație [book-high RO-DROBOTA-1989 pp. 78-79]; cut=așchiere [candidate RO-BELCIN-2011 p. 5]	another sense: the zh-CN catalogue uses no glossary word for tool
+'{vise}' is a grip-jaw vise: it seats the stock on its steps, parallels do not go under it	vise=menghină [candidate RO-BELCIN-2011 p. 283]; vise=menghină [candidate RO-BELCIN-2011 p. 283]; stock=- [none native review]; parallels=- [none ]	another sense: the zh-CN catalogue uses no glossary word for parallels
+'{}' cache has a cycle pointing past the end of its chain	cycle=ciclu [candidate RO-VOICU-1989 pp. 152-153]; chain=chain [keep-english native review]	term not settled: cycle
+'{}' cache is not a linked path	path=- [none ]	another sense: the zh-CN catalogue uses no glossary word for path
+'{}' carries a cached path with no moves	path=- [none ]	another sense: the zh-CN catalogue uses no glossary word for path
+'{}' has an empty stock or work-offset name	stock=- [none native review]; work offset=work offset [keep-english native review]	term not settled: stock
+'{}' has invalid Do not touch clearance	clearance=înălțime de lucru sigură [candidate native review]	term not settled: clearance
+'{}' has no selectable features for 'Do not touch'	feature=- [none ]	term not settled: feature
+'{}' is a DXF profile - an operation takes the whole profile as its source; picked chains of a profile are not supported yet	profile=profil [candidate RO-VOICU-1989 pp. 196-197]; operation=operație [book-high RO-DROBOTA-1989 pp. 78-79]; profile=profil [candidate RO-VOICU-1989 pp. 196-197]; chain=chain [keep-english native review]; profile=profil [candidate RO-VOICU-1989 pp. 196-197]	term not settled: profile, profile, profile
+'{}' is a DXF profile - pick a sketch chain or layer, not a {}	profile=profil [candidate RO-VOICU-1989 pp. 196-197]; sketch=- [none ]; chain=chain [keep-english native review]	term not settled: profile, sketch
+'{}' is a DXF profile and cannot be combined with model features in '{}' in one operation	profile=profil [candidate RO-VOICU-1989 pp. 196-197]; feature=- [none ]; operation=operație [book-high RO-DROBOTA-1989 pp. 78-79]	term not settled: profile, feature
+'{}' is a DXF profile without its drawing	profile=profil [candidate RO-VOICU-1989 pp. 196-197]; drawing=desen tehnic [native-review native review]	term not settled: profile
+'{}' is a DXF profile, not a solid, tool, operation or setup	profile=profil [candidate RO-VOICU-1989 pp. 196-197]; solid=- [none ]; tool=sculă [native-review native review]; operation=operație [book-high RO-DROBOTA-1989 pp. 78-79]; setup=setup [keep-english native review]	term not settled: profile, solid
+'{}' is a model, not a DXF profile	profile=profil [candidate RO-VOICU-1989 pp. 196-197]	term not settled: profile
+'{}' is a setup, not a solid, tool or operation	setup=setup [keep-english native review]; solid=- [none ]; tool=sculă [native-review native review]; operation=operație [book-high RO-DROBOTA-1989 pp. 78-79]	term not settled: solid
+'{}' is a solid model, not a DXF profile	solid=- [none ]; profile=profil [candidate RO-VOICU-1989 pp. 196-197]	term not settled: solid, profile
+'{}' is a work offset, not a solid	work offset=work offset [keep-english native review]; solid=- [none ]	term not settled: solid
+'{}' is an entry, not a solid, tool, operation or setup	entry=- [none ]; solid=- [none ]; tool=sculă [native-review native review]; operation=operație [book-high RO-DROBOTA-1989 pp. 78-79]; setup=setup [keep-english native review]	another sense: the zh-CN catalogue uses no glossary word for entry
+'{}' is an operation, not a solid, tool or setup	operation=operație [book-high RO-DROBOTA-1989 pp. 78-79]; solid=- [none ]; tool=sculă [native-review native review]; setup=setup [keep-english native review]	term not settled: solid
+'{}' is not a WCS name (expected G54, a setup's \"<setup>/WCS\", or an older \"<setup>/<slot>\")	WCS=- [none ]; setup=setup [keep-english native review]; setup=setup [keep-english native review]; WCS=- [none ]; setup=setup [keep-english native review]; slot=canal [book-high RO-VOICU-1989 pp. 2-4]	another sense: the zh-CN catalogue uses no glossary word for WCS, WCS, slot
+'{}' is not a usable name for a DXF profile	profile=profil [candidate RO-VOICU-1989 pp. 196-197]	term not settled: profile
+'{}' is not the part - pick a face of the model	part=piesă [book-high RO-BELCIN-2011 p. 5]; face=față a suprafeței [candidate native review]	term not settled: face
+'{}' is reserved for the setup's stock or work offsets, not a tool	setup=setup [keep-english native review]; stock=- [none native review]; work offset=work offset [keep-english native review]; tool=sculă [native-review native review]	term not settled: stock
+'{}' is stock carrying tool, operation or setup parameters	stock=- [none native review]; tool=sculă [native-review native review]; operation=operație [book-high RO-DROBOTA-1989 pp. 78-79]; setup=setup [keep-english native review]	term not settled: stock
+'{}' is tagged a fixture of an empty setup name	fixture=dispozitiv de prindere [candidate native review]; setup=setup [keep-english native review]	term not settled: fixture
+'{}' marks a mesh fidelity unknown but is not a model or stock	mesh=- [none ]; stock=- [none native review]	term not settled: mesh, stock
+'{}' names a mesh hole but is not a model marked fidelity unknown, or a stock copied from one	mesh=- [none ]; stock=- [none native review]	term not settled: mesh, stock
+'{}' records a chord error and an unknown fidelity at once	chord=- [none ]	term not settled: chord
+'{}' records a file tolerance without a known model chord	tolerance=toleranță [book-high RO-BELCIN-2011 p. 5]; chord=- [none ]	term not settled: chord
+'{}' records a flipped axis but is not a WCS	axis=axă [book-high RO-BELCIN-2011 p. 29]; WCS=- [none ]	another sense: the zh-CN catalogue uses no glossary word for WCS
+'{}' was marked raw stock only without the fingerprint of '{source}' it was set on - read as unmarked; tick \"{}\" again if it is raw stock	stock=- [none native review]; stock=- [none native review]	term not settled: stock, stock
+'{}' was marked raw stock only, but its source model '{source}' is not in the file - read as unmarked	stock=- [none native review]	term not settled: stock
+'{}' wears a fixture tag but is not a model	wear=- [none ]; fixture=dispozitiv de prindere [candidate native review]	another sense: the zh-CN catalogue uses no glossary word for wear
+2D Chamfer rides its face on a cone - it needs a chamfer mill, '{}' is a {}	chamfer=teșitură [book-high RO-BELCIN-2011 p. 25]; face=față a suprafeței [candidate native review]; chamfer mill=- [none ]	term not settled: face, chamfer mill
+3-2-1 WCS Z would tilt {:.1} deg off the machine's Z - on a mill the tool always cuts along machine +Z; turn the part with Part alignment on the Setup page instead	WCS=- [none ]; tilt=- [none ]; mill=mașină de frezat [candidate RO-VOICU-1989 pp. 34-35]; tool=sculă [native-review native review]; cut=așchiere [candidate RO-BELCIN-2011 p. 5]; part=piesă [book-high RO-BELCIN-2011 p. 5]; part=piesă [book-high RO-BELCIN-2011 p. 5]; setup=setup [keep-english native review]	another sense: the zh-CN catalogue uses no glossary word for WCS
