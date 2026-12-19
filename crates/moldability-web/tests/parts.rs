@@ -162,7 +162,8 @@ fn choices_name_the_materials_that_each_process_takes() {
             "gravity-permanent",
             "zamak-gravity",
             "gravity-sand",
-            "gravity-plaster"
+            "gravity-plaster",
+            "rubber"
         ]
     );
     let clean = std::fs::read(data("parts/clean.step")).expect("clean");

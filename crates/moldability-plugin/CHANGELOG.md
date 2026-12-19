@@ -7,6 +7,7 @@ publishes as the release notes.
 ## [Unreleased]
 
 - Gussets are checked (MOLD-GUSSET): one higher than 95 % of the boss, wall or rib it braces, or thicker than 2/3 of the wall, is costly; thickness from 1/2 to 2/3 of the wall and a sharp inside corner at the boss are notes. Each finding gives the height ratio and the thickness ratio. A gusset is no longer reported as a rib (CamCraftLabs#624).
+- A new process, **Molded rubber**, for seals, grommets and lip seals in one generic rubber, with a hardness field (Shore A). The part is checked for a knife edge that tears (a lip that runs out to 0 mm needs a flat of at least 0.25 mm), a hole deeper than 2 x its diameter or narrower than 1.27 mm, a corner radius under 0.25 mm seen from the top (a note up to 1.27 mm), a round on an edge at the parting line, and an undercut. A rubber stretches off the core, so an undercut is a cost with its measured per cent and no limit, not "Cannot be made as designed"; a hardness under 30 or over 80 Shore A with an undercut gets a note. No rib, boss or gate advice. The numbers are from the Minnesota Rubber and Plastics design guide (2011). **Make mold** refuses this process with the reason (CamCraftLabs#619).
 
 ## [0.2.0] - 2026-12-18
 
