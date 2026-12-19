@@ -23,7 +23,15 @@ drill** (a different tool), and the bg, he and th words for *peck* mean **deep-h
 confidence says that a word is uncertain, not that its sense is known to be wrong, and the exporter
 offers every native term. So these seven words are in `rejected-senses.tsv` (word, page and the sense
 the page gives), not in a `native_term` column, and a test fails when any row but an app UI string
-offers one for that term. Setup rows that mean clamping say `sense: clamping`. In Turkish, *havşa*
+offers one for that term.
+
+The same rule moved eight more words there, whose notes said that they are not the wanted sense: tr
+*datum*, *lead-in*, *lead-out* and *stepover*, he and id *helix*, id *datum* and hi *deburr*. A `low`
+row may name a near sense in its note; it may not deny the wanted one. A test holds this for hi id th
+he bg tr, whose book rows all came with this pass. Older rows of other languages with such
+notes are not changed here.
+
+Setup rows that mean clamping say `sense: clamping`. In Turkish, *havşa*
 (countersink) was found for counterbore and not used.
 
 Terms with no rank of their own (tool length offset, revolute, slider, cylindrical joint, rigid)

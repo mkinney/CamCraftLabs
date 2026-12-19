@@ -15,7 +15,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 48	rapid	fastest non-cutting move (G0)	id	gerakan cepat	ID-MULYADI-2017 p. 36	high	second pass 2026-12-19; G00; also ID-BRAWIJAYA-2019 PDF p. 6; gerak cepat in ID-MULYADI-2017 p. 61
 51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	id	boss	ID-IMDIA-MOLD p. 43	medium	second pass 2026-12-19; the book keeps the English term (rib and boss of a moulded part)
 65	facing	cutting a flat surface across the end or top of the work	id	facing	ID-BRAWIJAYA-2019 PDF p. 50	medium	first pass 2026-12-19
-68	datum	reference feature or point that dimensions are measured from	id	datum	ID-MULYADI-2017 p. 28	low	second pass 2026-12-19; sense: work zero (G54), not a drawing datum
 71	lead-in	approach move that brings the tool onto the cut smoothly	id	lead in	ID-MULYADI-2017 p. 157	medium	second pass 2026-12-19; the book keeps the English term (lead in and lead out)
 74	finishing	final cutting to size with a light cut	id	finishing	ID-MULYADI-2017 p. 46	medium	first pass 2026-12-19
 80	stepover	sideways distance between neighbouring passes	id	step over	ID-MULYADI-2017 p. 83	medium	second pass 2026-12-19; the book keeps the English term (ae = step over)

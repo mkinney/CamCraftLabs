@@ -2,8 +2,16 @@
 rank	term	sense_wanted	language	rejected_word	source	actual_sense
 217	peck	peck drilling	bg	пробиване на дълбоки отвори	DE-BG-MASCHINENBAU-1972 p. 556	deep-hole drilling, not the pecking cycle
 222	spot drill	spot drill	bg	центриращо (центрово) свредло	DE-BG-MASCHINENBAU-1972 p. 644	centre drill or centring, not a spot drill
+209	helix	helix	he	קו בורגי	HE-VODOVOZ-1 p. 5	the helical line of a thread, not the CAM entry move
 217	peck	peck drilling	he	קידוח עמוק	HE-MARKOVITZ-2 p. 103	deep-hole drilling, not the pecking cycle
 222	spot drill	spot drill	he	מקדח מרכוז	HE-MARKOVITZ-2 p. 100	centre drill or centring, not a spot drill
+300	deburr	deburr	hi	बर	wikidata Q1642708	the burr itself (the raised edge left by machining), not the operation
+68	datum	datum	id	datum	ID-MULYADI-2017 p. 28	work zero (G54), not a drawing datum
+209	helix	helix	id	Heliks	wikidata Q201717	the space curve, not the CAM entry move
 217	peck	peck drilling	th	เจาะรูลึก	TH-BALANCING-CH9 p. 18	deep-hole drilling, not the pecking cycle
 222	spot drill	spot drill	th	เจาะนำศูนย์	TH-CHONBURI-NC-20102-2009 p. 19	centre drill or centring, not a spot drill
+68	datum	datum	tr	referans	MEGEP-TR-TORNALAMA-CEVRIM p. 49	reference plane of a drilling cycle (RFP), not a drawing datum
+71	lead-in	lead-in	tr	yaklaşma	MEGEP-TR-TORNALAMA-CEVRIM p. 48	safe approach distance of a drilling cycle, not a lead-in move
+80	stepover	stepover	tr	yana kayma	MEGEP-TR-TORNALAMA-CEVRIM p. 31	sideways step of the G75 grooving cycle in turning, not a milling stepover
+96	lead-out	lead-out	tr	uzaklaşma	MEGEP-TR-FREZE-CEVRIM p. 25	retract of a boring cycle (G86), not a lead-out move
 222	spot drill	spot drill	tr	punta matkabı	MEGEP-TR-TEMEL-TORNA-1 p. 75	centre drill or centring, not a spot drill
