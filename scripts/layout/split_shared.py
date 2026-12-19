@@ -5,6 +5,8 @@
 
 Run it on a branch that still has the old layout, before merging a main that has the new one
 (docs/layout.md). It can run again: a file that is already split is left as it is.
+It writes nothing until it has read everything: when two entries want one file, or a file is there
+with other text, it names them and stops with no file changed.
 
 - data/mold/rules.json and data/machinability/rules.json: one file per rule, source and open question
 - data/mold/processes.json: the `rules` lists go away (each rule names its processes)
@@ -44,12 +46,39 @@ DOC_TABLES = (
 )
 
 
-def write_json(path: Path, value) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+class Plan:
+    """The files to write, all known before the first one is written."""
+
+    def __init__(self) -> None:
+        self.files: dict[Path, str] = {}
+        self.problems: list[str] = []
+
+    def edit(self, path: Path, text: str) -> None:
+        """The new text of a file that is there."""
+        self.files[path] = text
+
+    def add(self, path: Path, text: str) -> None:
+        """A file for one entry. It must not take the place of another entry."""
+        if path in self.files:
+            self.problems.append(f"{path}: two entries want this file; change the first words of one: {text.strip()[:120]}")
+        elif path.exists() and path.read_text(encoding="utf-8") != text:
+            self.problems.append(f"{path}: is there already with other text; keep one of the two: {text.strip()[:120]}")
+        else:
+            self.files[path] = text
+
+    def write(self) -> None:
+        if self.problems:
+            sys.exit("\n".join([*self.problems, "nothing was changed"]))
+        for path, text in self.files.items():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
 
 
-def split_rules(root: Path, tool: str) -> int:
+def as_json(value) -> str:
+    return json.dumps(value, indent=2, ensure_ascii=False) + "\n"
+
+
+def split_rules(plan: Plan, root: Path, tool: str) -> int:
     head = root / "data" / tool / "rules.json"
     table = json.loads(head.read_text(encoding="utf-8"))
     if "rules" not in table:
@@ -65,21 +94,21 @@ def split_rules(root: Path, tool: str) -> int:
                 value["part_check"] = True
             if key == "rules" and tool == "machinability" and name in SEEDED:
                 value["seeded_by"] = SEEDED[name]
-            write_json(head.parent / key / f"{name}.json", value)
+            plan.add(head.parent / key / f"{name}.json", as_json(value))
             count += 1
-    write_json(head, table)
+    plan.edit(head, as_json(table))
     return count
 
 
-def drop_process_rules(root: Path) -> int:
+def drop_process_rules(plan: Plan, root: Path) -> int:
     path = root / "data/mold/processes.json"
     text = path.read_text(encoding="utf-8")
     text, n = re.subn(r'^ *"rules": \[[^\]]*\],\n', "", text, flags=re.M)
-    path.write_text(text, encoding="utf-8")
+    plan.edit(path, text)
     return n
 
 
-def split_index(root: Path) -> int:
+def split_index(plan: Plan, root: Path) -> int:
     folder = root / "docs/decisions"
     readme = folder / "README.md"
     keep, rows = [], {}
@@ -103,11 +132,11 @@ def split_index(root: Path) -> int:
             # A row escapes a pipe of the text; the front matter does not.
             text = json.dumps(summary.replace("\\|", "|"), ensure_ascii=False)
             lines += [f"issue: {issue}", f"summary: {text}"] if i == 0 else [f"also_issue: {issue}", f"also_summary: {text}"]
-        path.write_text("\n".join(lines + ["---", ""]) + "\n" + body, encoding="utf-8")
+        plan.edit(path, "\n".join(lines + ["---", ""]) + "\n" + body)
     if rows:
         # The head of the empty table goes too: a merge with the new README would keep it.
         text = re.sub(r"^\| Issue \| Decision \| File \|\n\|[-|]+\|\n", "", "".join(keep), flags=re.M)
-        readme.write_text(text, encoding="utf-8")
+        plan.edit(readme, text)
     return sum(map(len, rows.values()))
 
 
@@ -116,7 +145,7 @@ def slug(text: str) -> str:
     return "-".join(words[:6])
 
 
-def split_changelog(root: Path, plugin: str) -> int:
+def split_changelog(plan: Plan, root: Path, plugin: str) -> int:
     path = root / "crates" / plugin / "CHANGELOG.md"
     text = path.read_text(encoding="utf-8")
     start = text.index("## [Unreleased]\n") + len("## [Unreleased]\n")
@@ -129,11 +158,9 @@ def split_changelog(root: Path, plugin: str) -> int:
             sys.exit(f"{path}: not a list entry: {e[:80]}")
         issues = re.findall(r"CamCraftLabs#(\d+)", e)
         name = f"{issues[-1] if issues else 0}-{slug(e)}.md"
-        out = path.parent / "changelog.d" / name
-        out.parent.mkdir(exist_ok=True)
-        out.write_text(e + "\n", encoding="utf-8")
+        plan.add(path.parent / "changelog.d" / name, e + "\n")
     if entries:
-        path.write_text(text[:start] + text[end:], encoding="utf-8")
+        plan.edit(path, text[:start] + text[end:])
     return len(entries)
 
 
@@ -143,7 +170,7 @@ def one_folder_down(text: str, doc: str) -> str:
     return re.sub(r"\]\((?!https?:|\.\./)", "](../", text)
 
 
-def split_doc_table(root: Path, doc: str, folder: str, header: str, names: tuple[str, str]) -> int:
+def split_doc_table(plan: Plan, root: Path, doc: str, folder: str, header: str, names: tuple[str, str]) -> int:
     path = root / doc
     lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
     at = next((i for i, l in enumerate(lines) if l.rstrip("\n") == header), None)
@@ -157,24 +184,22 @@ def split_doc_table(root: Path, doc: str, folder: str, header: str, names: tuple
             sys.exit(f"{doc}: row with {len(cells)} cells: {lines[end][:80]}")
         rule = cells[0].strip("`")
         first, second = (one_folder_down(c, path.name) for c in cells[1:])
-        out = root / folder / f"{rule}.md"
-        out.parent.mkdir(exist_ok=True)
-        out.write_text(f"# {rule}\n\n**{names[0]}.** {first}\n\n**{names[1]}.** {second}\n", encoding="utf-8")
+        plan.add(root / folder / f"{rule}.md", f"# {rule}\n\n**{names[0]}.** {first}\n\n**{names[1]}.** {second}\n")
         end += 1
     note = f"One file per rule, in [{Path(folder).name}/]({Path(folder).name}/) (CamCraftLabs#695).\n"
-    path.write_text("".join(lines[:at] + [note] + lines[end:]), encoding="utf-8")
+    plan.edit(path, "".join(lines[:at] + [note] + lines[end:]))
     return end - at - 2
 
 
 def main(root: Path) -> None:
-    for tool in ("mold", "machinability"):
-        print(f"data/{tool}: {split_rules(root, tool)} entries")
-    print(f"data/mold/processes.json: {drop_process_rules(root)} rule lists")
-    print(f"docs/decisions: {split_index(root)} index rows")
-    for plugin in PLUGINS:
-        print(f"crates/{plugin}: {split_changelog(root, plugin)} changelog entries")
-    for table in DOC_TABLES:
-        print(f"{table[0]}: {split_doc_table(root, *table)} rule rows")
+    plan = Plan()
+    report = [f"data/{tool}: {split_rules(plan, root, tool)} entries" for tool in ("mold", "machinability")]
+    report.append(f"data/mold/processes.json: {drop_process_rules(plan, root)} rule lists")
+    report.append(f"docs/decisions: {split_index(plan, root)} index rows")
+    report += [f"crates/{plugin}: {split_changelog(plan, root, plugin)} changelog entries" for plugin in PLUGINS]
+    report += [f"{table[0]}: {split_doc_table(plan, root, *table)} rule rows" for table in DOC_TABLES]
+    plan.write()
+    print("\n".join(report))
 
 
 if __name__ == "__main__":

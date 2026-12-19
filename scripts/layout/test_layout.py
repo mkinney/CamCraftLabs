@@ -127,6 +127,48 @@ class Decisions(Folder):
 
 
 class Split(Folder):
+    def files(self):
+        return {str(p.relative_to(self.root)): p.read_text() for p in self.root.rglob("*") if p.is_file()}
+
+    def old_layout(self, entries):
+        """The smallest branch with the old layout, with these changelog entries in one plugin."""
+        for tool in ("mold", "machinability"):
+            self.write(f"data/{tool}/rules.json", json.dumps({"rules": {"RULE-A": {"title": "t"}}}))
+            self.write(f"docs/{tool}.md", "none\n")
+        self.write("data/mold/processes.json", "{}\n")
+        self.write("crates/mold/src/hit.rs", "")
+        self.write("docs/decisions/README.md", "# D\n")
+        for p in split.PLUGINS:
+            self.write(f"crates/{p}/CHANGELOG.md", "## [Unreleased]\n\n## [0.1.0]\n\n- Old.\n")
+        self.write("crates/moldability-plugin/CHANGELOG.md", "## [Unreleased]\n\n" + entries + "\n## [0.1.0]\n\n- Old.\n")
+
+    def refused(self, reason):
+        """The split stops, names the reason, and changes no file."""
+        before = self.files()
+        with self.assertRaisesRegex(SystemExit, reason):
+            split.main(self.root)
+        self.assertEqual(self.files(), before)
+
+    def test_two_entries_for_one_file_change_nothing(self):
+        abs_, pa = (f"- New: check the wall thickness for {m}.\n" for m in ("ABS", "PA66"))
+        for issue in ("", " (CamCraftLabs#7)"):
+            self.old_layout((abs_ + pa).replace(".\n", f"{issue}.\n"))
+            self.refused("two entries want this file.*PA66")
+        self.old_layout(abs_ + pa.replace("New: check", "New for nylon: check"))
+        split.main(self.root)
+        self.assertEqual(len(changelog.fragments(self.root / "crates/moldability-plugin")[0]), 2)
+
+    def test_a_file_with_other_text_is_not_overwritten(self):
+        self.old_layout("- One thing.\n")
+        fragment = self.write("crates/moldability-plugin/changelog.d/0-one-thing.md", "- One thing, by hand.\n")
+        self.refused("0-one-thing.md: is there already with other text")
+        fragment.write_text("- One thing.\n")
+        rule = self.write("data/mold/rules/RULE-A.json", '{"title": "newer"}\n')
+        self.refused("RULE-A.json: is there already with other text")
+        rule.unlink()
+        split.main(self.root)
+        self.assertEqual(fragment.read_text(), "- One thing.\n")
+
     def test_the_old_layout_becomes_files_and_a_second_run_changes_nothing(self):
         rule = {"title": "t", "processes": ["injection"]}
         table = {"version": 1, "sources": {"b": {"kind": "book"}}, "rules": {"MOLD-A": rule}, "open_questions": {"OPEN-A": {}}}
@@ -144,10 +186,7 @@ class Split(Folder):
         self.write("docs/machinability.md", "none\n")
         split.main(self.root)
 
-        def files():
-            return {str(p.relative_to(self.root)): p.read_text() for p in self.root.rglob("*") if p.is_file()}
-
-        got = files()
+        got = self.files()
         self.assertEqual(json.loads(got["data/mold/rules/MOLD-A.json"]), {**rule, "part_check": True})
         self.assertEqual(json.loads(got["data/machinability/rules/MACH-HOLD.json"])["seeded_by"], "hold.rs")
         self.assertEqual(json.loads(got["data/mold/rules.json"]), {"version": 1})
@@ -161,7 +200,7 @@ class Split(Folder):
         self.assertIn("see [x](../y.md), [z](../mold.md#z)", got["docs/mold-rules/MOLD-A.md"])
         self.assertTrue(got["docs/mold.md"].endswith("\n\nend\n"))
         split.main(self.root)
-        self.assertEqual(files(), got)
+        self.assertEqual(self.files(), got)
 
 
 class ThisRepository(unittest.TestCase):

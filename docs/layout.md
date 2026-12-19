@@ -48,6 +48,8 @@ git add -A && git commit -m "Move to one file per entry (Refs #695)"
 git merge origin/main
 ```
 
+The script changes nothing when two entries would get one file name, or when a file is there with other text: it names them. Change the first words of your entry, or keep one of the two texts, and run it again.
+
 The rule, source, decision and changelog files then merge clean. What still conflicts is the code and the text that the files replace. Take the side of `main` for these, and move the branch's entry:
 
 | Conflict in | The branch's entry goes to |
