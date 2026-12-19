@@ -2,7 +2,7 @@
 rank	term	meaning	language	native_term	source	confidence	note
 1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	ko	공구	SolidCraft assets/locales/ko.json@080669c39 ui.details_access_caption	medium	partial catalog
 2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	ko	면	SolidCraft assets/locales/ko.json@080669c39 render.pick_face	medium	partial catalog
-3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	ko	설정	SolidCraft assets/locales/ko.json@080669c39 ui.workspace_manufacture_description	medium	partial catalog
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	ko	설정	SolidCraft assets/locales/ko.json@080669c39 ui.workspace_manufacture_description	medium	partial catalog; x-check 2026-12-19: 설정 is settings; suggested: 세팅
 4	stock	the raw block, bar or plate that the part is cut from	ko	소재	SolidCraft assets/locales/ko.json@080669c39 STOCK	medium	partial catalog
 5	body	one solid or surface object in a design (also the body of a tool holder)	ko	바디	SolidCraft assets/locales/ko.json@080669c39 render.pick_body	medium	partial catalog
 7	sheet	one page of an engineering drawing, or sheet metal stock	ko	시트	SolidCraft assets/locales/ko.json@080669c39 ui.drawing_panel.sheet	medium	partial catalog; catalog varies; also: 판 (15) / 판재 (7)
@@ -10,7 +10,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	ko	끼워맞춤	SolidCraft assets/locales/ko.json@080669c39 ui.clearance_fit	medium	partial catalog; catalog varies; also: 스냅핏 (5)
 15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	ko	도면	SolidCraft assets/locales/ko.json@080669c39 ui.drawing	medium	partial catalog
 17	chain	connected sequence of edges or curves picked as one path	ko	체인	SolidCraft assets/locales/ko.json@080669c39 ui.chain	medium	partial catalog; catalog varies; also: 연쇄 (4) / 이어진 (3) / 연속 (2)
-19	joint	relation that places components and allows motion between them; also a weld joint	ko	관절	SolidCraft assets/locales/ko.json@080669c39 cmd.joint_create	medium	partial catalog; catalog varies; also: 조인트 (3) / 이음 (4)
+19	joint	relation that places components and allows motion between them; also a weld joint	ko	관절	SolidCraft assets/locales/ko.json@080669c39 cmd.joint_create	medium	partial catalog; catalog varies; also: 조인트 (3) / 이음 (4); x-check 2026-12-19: 관절 is an anatomical joint; catalog also 조인트; suggested: 조인트
 20	round	convex fillet on an outside edge; also round (circular) as an adjective	ko	둥글기	SolidCraft assets/locales/ko.json@080669c39 shaft_spline.root_round	medium	partial catalog; catalog varies; also: 라운드 (6) / 둥글리기 (2)
 22	orbit	view: turn the camera around the model; EDM: sideways orbiting of the electrode	ko	회전	SolidCraft assets/locales/ko.json@080669c39 navbar.orbit	medium	partial catalog; catalog varies; also: 궤도 (14)
 27	bar	turning: long round or hex stock fed through a lathe (also UI: toolbar)	ko	환봉	SolidCraft assets/locales/ko.json@080669c39 Round Bar	medium	partial catalog; one message; catalog varies; also: 평강 (1)
@@ -25,7 +25,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 50	square	at 90 degrees; to make square	ko	직각	SolidCraft assets/locales/ko.json@080669c39 thread.end_square	medium	partial catalog; catalog varies; also: 수직 (8)
 51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	ko	보스	SolidCraft assets/locales/ko.json@080669c39 cmd.plastic_boss	medium	partial catalog
 53	mate	constraint between two parts in an assembly	ko	메이트	SolidCraft assets/locales/ko.json@080669c39 constrain.rule_mate	medium	partial catalog
-55	flank	side surface of a cutting edge or tooth	ko	이면	SolidCraft assets/locales/ko.json@080669c39 shaft_spline.flank_angle	medium	partial catalog
+55	flank	side surface of a cutting edge or tooth	ko	이면	SolidCraft assets/locales/ko.json@080669c39 shaft_spline.flank_angle	medium	partial catalog; x-check 2026-12-19: 이면 is the reverse side; suggested: 측면
 57	shell	feature that hollows a solid, leaving walls of a set thickness	ko	쉘	SolidCraft assets/locales/ko.json@080669c39 ui.shell	medium	partial catalog
 58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	ko	플랜지	SolidCraft assets/locales/ko.json@080669c39 cmd.sheet_flange	medium	partial catalog
 66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	ko	필렛	SolidCraft assets/locales/ko.json@080669c39 ui.fillet	medium	partial catalog
@@ -112,7 +112,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 276	fully constrained	sketch whose geometry has no freedom left	ko	완전 구속	SolidCraft assets/locales/ko.json@080669c39 ui.fully_constrained	medium	partial catalog
 281	engrave	cutting shallow text or lines with a pointed tool	ko	각인	SolidCraft assets/locales/ko.json@080669c39 Engrave Faces	medium	partial catalog; one message
 283	minor diameter	smallest diameter of a thread	ko	골지름	SolidCraft assets/locales/ko.json@080669c39 thread.drill_range	medium	partial catalog; catalog varies; also: 작은지름 (1)
-285	roughness	measure of fine surface texture (Ra)	ko	거칠기	SolidCraft assets/locales/ko.json@080669c39 appearance.roughness	medium	partial catalog
+285	roughness	measure of fine surface texture (Ra)	ko	거칠기	SolidCraft assets/locales/ko.json@080669c39 appearance.roughness	medium	partial catalog; x-check 2026-12-19: the cited message is render roughness; suggested: 표면 거칠기
 292	pinion	the smaller gear of a pair	ko	피니언	SolidCraft assets/locales/ko.json@080669c39 coupling.pinion	medium	partial catalog
 293	section view	view of the part cut by a plane	ko	단면 보기	SolidCraft assets/locales/ko.json@080669c39 ui.section_view	medium	partial catalog; catalog varies; also: 단면 뷰 (2)
 294	unfold	lay a bent sheet metal part flat	ko	펼치기	SolidCraft assets/locales/ko.json@080669c39 cmd.sheet_unfold	medium	partial catalog; catalog varies; also: 전개 (1)
