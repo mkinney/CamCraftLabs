@@ -1,0 +1,171 @@
+# provenance: shop terms of the Machinability, Moldability, Make Parametric and nc2sc products (CamCraftLabs#756), from their own English text and issues; meanings are our own words.
+rank	term	risk	domain	meaning	projects	confused_with
+399	mold	medium	molding	hollow tool whose closed halves give a molded or cast part its shape	machinability+moldability	
+400	injection molding	medium	molding	forming a part by forcing molten plastic into a closed mold	moldability	
+401	compression molding	medium	molding	forming a part by pressing a charge of material in a heated mold as it closes	moldability	
+402	transfer molding	high	molding	forming a part by pushing material from a pot through channels into an already closed mold	moldability	injection molding; compression molding
+403	rotational molding	medium	molding	making a hollow part by turning a heated mold that holds plastic powder or liquid	moldability	
+404	silicone mold	medium	molding	flexible mold cast in silicone rubber around a master	moldability	
+405	two-plate mold	medium	molding	mold that opens at one parting plane, with runner and part released together	moldability	
+406	three-plate mold	high	molding	mold with an extra moving plate, so the runner and the part release at two separate openings	moldability	three-part mold, which splits the cavity into three pieces
+407	fixed half	high	molding	side of the mold that stays still on the press, on the material inlet side	moldability	moving half; fixed jaw
+408	moving half	high	molding	side of the mold that travels with the press and usually carries the ejectors	moldability	fixed half
+409	parting line	high	molding	line on the part where the mold halves meet and leave a mark	moldability	parting (cutting a part off on a lathe); parting plane
+410	parting plane	high	molding	flat surface along which the mold halves separate	moldability	parting line; parting (lathe cut-off)
+411	pull direction	high	molding	direction in which a mold half or slide moves away from the part	moldability	tool direction on a machine
+412	shut-off	high	molding	place where the two mold halves touch each other to seal off a hole or opening in the part	moldability	switching a machine off; shut-off valve
+413	core pin	high	molding	slender pin in the mold that forms a hole in the part	moldability	ejector pin
+414	side action	high	molding	mold piece that moves sideways before opening, to free an undercut	moldability	side setup on a machine; second operation
+415	slider	high	molding	block that slides across the pull direction to form and then release an undercut	moldability	UI slider control; lifter
+416	lifter	high	molding	angled piece that moves with the ejectors to release an inside undercut	moldability	slider; lifting equipment
+417	ejector	medium	molding	mechanism that pushes the finished part out of the mold	moldability	
+418	ejector pin	high	molding	pin that pushes the part or runner out of the opened mold	moldability	core pin; dowel pin
+419	gate	high	molding	narrow opening where the material passes from the runner into the cavity	moldability	runner; a door or barrier; logic gate
+420	edge gate	high	molding	gate in the side of the part at the parting plane	moldability	fan gate
+421	fan gate	high	molding	wide, thin gate that spreads out from the runner into the part	moldability	cooling fan; edge gate
+422	tunnel gate	high	molding	gate drilled below the parting plane that shears off as the mold opens (also submarine gate)	moldability	cooling tunnel
+423	tab gate	high	molding	gate that feeds a small extra lug on the part, which is cut off afterwards	moldability	tab, the bridge that holds a cut part in place
+424	pin gate	high	molding	very small round gate fed from above, typical of three-plate molds	moldability	core pin; ejector pin
+425	runner	high	molding	channel that carries material from the sprue to the gates	moldability	gate; sprue; a rail or slide runner
+426	runner plate	medium	molding	plate of a three-plate mold that strips the runner off	moldability	
+427	sprue	high	molding	main channel from the nozzle or pouring point to the runners	moldability	runner; sprocket
+428	cold-slug well	medium	molding	short pocket at the end of a flow channel that catches the chilled first material	moldability	
+429	nozzle seat	medium	molding	shaped recess in the mold that the press nozzle seals against	moldability	
+430	vent	high	molding	very shallow gap that lets trapped air leave the cavity	moldability	room or machine ventilation; an outlet hole in the part
+431	flash	high	molding	thin unwanted skin of material that leaks out between mold faces	moldability	flash of light; flash memory; burr from cutting
+432	ejection	medium	molding	pushing the finished part out of the mold	moldability	
+433	sink mark	high	molding	shallow dent on a surface, caused by a thick section shrinking as it cools	moldability	kitchen sink; a countersink
+434	weld line	high	molding	visible and often weaker seam where two flow fronts meet	moldability	weld joint made by fusing metal
+435	short shot	high	molding	part that is incomplete because the material did not fill the whole cavity	moldability	short burst or short photograph; shot blasting
+436	void	high	molding	empty bubble trapped inside a wall or casting	moldability	empty value or invalid; porosity (many fine pores)
+437	warpage	high	molding	distortion of a part out of its intended shape as it cools or cures	machinability+moldability	wear; wrapping
+438	shrinkage	high	molding	reduction in size as material cools or cures, which the mold must allow for	moldability	shrink fit, a thermal tool holder
+439	wall thickness	high	molding	distance through a wall of the part	moldability	height or width of a wall
+440	nominal wall	medium	molding	the wall thickness a molded part is designed around	moldability	
+441	flow leader	high	molding	locally thicker channel in a wall that helps material reach far areas	moldability	leader, a note line on a drawing; runner
+442	flow path	medium	molding	route the material travels from the gate to a place in the cavity	moldability	
+443	snap fit	medium	molding	joint where a flexible hook deflects and then catches to hold two parts	moldability	
+444	snap arm	medium	molding	flexible cantilever that carries the hook of a snap fit	moldability	
+445	hook	medium	molding	raised catch at the free end of a snap arm	moldability	
+446	living hinge	high	molding	thin flexible web of the same plastic that joins two sections and bends repeatedly	moldability	a separate hinge with a pin
+447	hinge land	high	molding	length of the thin section of a living hinge	moldability	land, the flat behind a cutting edge; vent land
+448	vent land	medium	molding	short shallow length of a vent, between the cavity and its deeper relief	moldability	
+449	texture	high	molding	fine pattern on a mold face that transfers to the part surface	moldability	surface roughness left by cutting; image texture in rendering
+450	master	high	molding	original model around which a flexible mold is made	moldability	master (main) copy of a file; expert
+451	demold	medium	molding	take the cured or cooled part out of the mold	moldability	
+452	draw	high	molding	depth a part or mold core is pulled along the pull direction; also the taper that allows it	moldability	to draw a sketch; deep drawing of sheet metal
+453	cure	medium	molding	set into a solid by chemical reaction	moldability	
+454	resin	medium	molding	liquid or raw polymer that is cured or molded into a part	moldability	
+455	elastomer	medium	molding	rubber-like material that returns to shape after stretching	moldability	
+456	glass-filled	medium	molding	plastic reinforced with short glass fibres	moldability	
+457	melt temperature	medium	molding	temperature of the molten plastic as it enters the mold	moldability	
+458	mold temperature	high	molding	temperature the mold surface is held at	moldability	melt temperature
+459	service temperature	medium	molding	temperature the finished part must withstand in use	moldability	
+460	Shore hardness	high	molding	hardness scale for rubber and soft plastics, read by an indenter	moldability	seashore; to shore up (support)
+461	clamp force	medium	molding	force that holds the mold shut against the filling pressure	moldability	
+462	gravity casting	medium	casting	pouring liquid metal into a mold so that it fills under its own weight	moldability	
+463	gating system	high	casting	the sprue, runners and ingates that lead metal into a casting mold	moldability	gate as a door
+464	ingate	medium	casting	opening where metal passes from the runner into the casting	moldability	
+465	pouring basin	medium	casting	cup at the top of the sprue that receives the poured metal	moldability	
+466	pour spout	medium	casting	funnel-like opening where liquid is poured into a mold	moldability	
+467	crucible	high	casting	vessel in which metal is melted and from which it is poured	moldability	basin at the top of the mold
+468	choke	high	casting	narrowest section of the gating system, which limits the pour rate	moldability	chuck; to block or jam
+469	pour rate	medium	casting	amount of liquid entering the mold per second	moldability	
+470	riser	high	casting	reservoir of extra metal that feeds a thick section while it freezes (also feeder)	moldability	vertical pipe or stair riser; sprue
+471	feeder	high	casting	reservoir or channel that supplies metal to a shrinking section of a casting	moldability	bar feeder; feed rate
+472	hot spot	high	casting	thick place that freezes last and tends to form shrinkage defects	moldability	a hot surface; network hotspot
+473	junction	medium	casting	place where walls or ribs meet	moldability	
+474	chill	high	casting	metal insert that draws heat to make a spot freeze sooner; also over-hard metal from fast cooling	moldability	to cool a drink; coolant chiller
+475	porosity	medium	casting	many small holes left inside a casting by gas or shrinkage	moldability	
+476	tap drill	high	machining	drill that makes the hole a tap then threads	machinability+make-parametric	the tap itself; spot drill
+477	thread engagement	high	machining	length or share of the thread that actually holds between screw and hole	machinability	engagement of the cutter in the material
+478	thread depth	medium	machining	length of full thread measured into the hole	machinability	
+479	full thread	medium	machining	thread cut to its complete form, not the partial lead at the end	machinability	
+480	taper tap	high	machining	hand tap with a long lead chamfer, used to start a thread	machinability	taper, the conical shape or spindle cone
+481	plug tap	medium	machining	tap with a medium lead chamfer for general use	machinability	
+482	bottoming tap	medium	machining	tap with a very short lead chamfer that threads close to the bottom of a blind hole	machinability	
+483	pipe thread	medium	machining	thread form for sealing pipe joints, often tapered	machinability	
+484	clearance hole	high	machining	hole slightly larger than the screw so it passes through freely	machinability	clearance height of a rapid move; tapped hole
+485	through hole	medium	machining	hole that goes completely through the material	machinability+moldability	
+486	blind hole	high	machining	hole that ends inside the material	machinability+moldability	hidden hole on a drawing
+487	spot face	high	machining	shallow flat machined around a hole so a screw head or washer seats squarely	machinability	counterbore; face milling
+488	web	high	machining	thin strip of material left between two holes, pockets or a hole and an edge	machinability+moldability	the World Wide Web; a web page
+489	edge distance	medium	machining	distance from a hole centre to the nearest edge of the part	machinability	
+490	cap screw	medium	machining	screw with a formed head, often with a hex socket	machinability	
+491	deep pocket	medium	machining	pocket that is deep compared with its width or the tool diameter	machinability	
+492	deep hole	medium	machining	hole that is long compared with its diameter	machinability	
+493	thin wall	medium	machining	wall so thin that it bends or vibrates when cut or does not fill when molded	machinability+moldability	
+494	inside corner	high	machining	concave corner, which a round cutter cannot leave sharp	machinability+moldability	outside corner; the inside of a corner feature
+495	outside corner	high	machining	convex corner of a part	moldability	inside corner
+496	floor edge	medium	machining	edge where a pocket floor meets its wall	machinability	
+497	overcut	high	machining	material removed beyond the model surface (also over-cut)	nc2sc	undercut; an overburn
+498	material left	medium	machining	material still standing above the model surface after cutting	nc2sc	
+499	flip	high	machining	turn the part over to machine the other side in another setup	machinability	mirror the model
+500	re-clamp	high	machining	release the part and clamp it again in a new position	machinability	clamp with more force
+501	ball end mill	medium	tooling	end mill whose tip is a half sphere	machinability+moldability	
+502	lollipop cutter	medium	tooling	cutter with a ball tip on a thinner neck, used to reach under overhangs	machinability+nc2sc	
+503	T-slot cutter	medium	tooling	disc-shaped cutter on a narrow neck that widens the bottom of a slot	machinability	
+504	T-slot	medium	machining	slot with a wider cross-section at the bottom, shaped like an inverted T	machinability+nc2sc	
+505	thread form	medium	machining	cross-section shape of a thread	nc2sc	
+506	tool table	medium	tooling	list of tools and their sizes that a program or control uses	nc2sc	
+507	sine plate	medium	workholding	hinged plate set to an accurate angle with gauge blocks	machinability	
+508	sine vise	medium	workholding	vise on a sine plate, for clamping at an accurate angle	machinability	
+509	angle plate	medium	workholding	right-angled block that holds work square to the table	machinability	
+510	tilting table	medium	workholding	table that can be set or driven to an angle	machinability	
+511	rotary table	medium	workholding	table that turns the work about an axis, by hand or under control	machinability	
+512	flood coolant	high	machining	generous stream of cutting fluid over the cut	machinability	flushing in wire EDM; flooding
+513	mist coolant	medium	machining	fine spray of cutting fluid carried by air	machinability	
+514	air blast	medium	machining	jet of compressed air that clears chips and cools	machinability	
+515	chip room	medium	machining	space for chips to collect or escape as the tool cuts	machinability	
+516	quench	high	machining	cool hot steel quickly to harden it	machinability	quench a welding arc; to satisfy thirst
+517	hardening	high	machining	heat treatment that makes a metal harder	machinability	work hardening during a cut
+518	machining intent	medium	machining	what the user states about material, machine, directions and finish before a part is rated	machinability	
+519	finding	high	machining	one problem or note that a check reports about a part or program	machinability+moldability	discovery; a court's decision
+520	verdict	medium	machining	overall judgement a check gives for a part	machinability+moldability	
+521	bend relief	high	sheet-metal	small notch at the end of a bend that stops the material tearing	machinability	corner relief; relief behind a cutting edge
+522	punch	high	sheet-metal	tool that shears or forms sheet by pressing into a die; also to make a hole that way	machinability	center punch mark; a blow
+523	press brake	medium	sheet-metal	machine that bends sheet between a punch and a die	machinability	
+524	K-factor	medium	sheet-metal	ratio that places the unstretched layer within the thickness of a bent sheet	machinability	
+525	parameter	medium	parameters	named value that features and dimensions refer to	make-parametric	
+526	expression	medium	parameters	formula that gives a value from numbers and parameters	make-parametric	
+527	formula	medium	parameters	calculation typed into a value field	make-parametric	
+528	parameter table	high	parameters	list of a design's parameters with their values	make-parametric	a machine table
+529	relation	medium	parameters	rule that links one value to others	make-parametric	
+530	driven dimension	high	parameters	reference dimension that only reports a size and cannot set it	make-parametric	driving dimension; a motor-driven part
+531	sketch dimension	high	parameters	size or angle that controls sketch geometry	make-parametric	a drawing dimension for reading only
+532	feed move	high	gcode	move made at the programmed cutting speed of travel	nc2sc	rapid; material infeed to a machine
+533	canned cycle	high	gcode	built-in control routine that runs a whole drilling or tapping sequence from one command	nc2sc	cycle time; a canned (stored) message
+534	subprogram	high	gcode	separate block of program that the main program calls	nc2sc	a smaller software program
+535	macro	high	gcode	control program that uses variables, arithmetic and conditions	nc2sc	keyboard macro; macro photography
+536	control dialect	high	gcode	the particular variant of G-code that one maker's control accepts	nc2sc	a spoken dialect
+537	word	high	gcode	one letter and its number in an NC program	nc2sc	a word of natural language
+538	decimal point	medium	gcode	the separator in a number, which some controls require to read a length in full units	nc2sc	
+539	machine position	high	gcode	position measured from the machine's own zero	nc2sc	position measured from the work zero
+540	incremental	high	gcode	positions given as a distance from the previous position	nc2sc	a step-by-step software update; absolute
+541	coordinate rotation	medium	gcode	control function that turns the programmed coordinates about a point	nc2sc	
+542	polar coordinates	medium	gcode	positions given as a radius and an angle	nc2sc	
+543	air cut	high	gcode	trial run with the tool clear of the material	nc2sc	compressed air cutting; air blast
+544	deviation	medium	cam	difference between the simulated part and the model	nc2sc	
+545	stock block	high	cam	rectangular piece of raw material that a simulation starts from	machinability+nc2sc	an NC block; a jaw block
+546	colour map	medium	cam	part view coloured by how far each place differs from the model	nc2sc	
+547	laser cutting	high	cutting	cutting sheet with a focused laser beam	machinability+nc2sc	laser marking or engraving
+548	plasma cutting	high	cutting	cutting conductive metal with a jet of ionised gas	nc2sc	blood plasma; plasma display
+549	waterjet cutting	high	cutting	cutting with a very fast jet of water, usually carrying abrasive	machinability+nc2sc	jet washing
+550	abrasive	medium	cutting	hard grit added to a waterjet so that it can cut hard material	nc2sc	
+551	pierce height	high	cutting	height of the torch above the sheet while it starts the hole	nc2sc	cut height
+552	pierce delay	high	cutting	wait after starting the arc or jet until it has gone through	nc2sc	dwell at the bottom of a drilled hole
+553	cut height	high	cutting	height of the cutting head above the sheet while cutting	nc2sc	pierce height; depth of cut
+554	torch height control	high	cutting	system that keeps the plasma torch at the set height by sensing the arc	nc2sc	work height offset; tool length offset
+555	assist gas	medium	cutting	gas that blows molten material out of a laser cut and protects it	nc2sc	
+556	overburn	high	cutting	extra travel past the start of a cut hole so that the slug falls free	nc2sc	burning too hot; overcut below the model
+557	jet lag	medium	cutting	trailing of the lower part of a waterjet behind the upper part	nc2sc	
+558	taper compensation	high	cutting	tilting or adjusting the head to counter the slant of the cut edge	nc2sc	tool radius compensation
+559	micro-joint	medium	cutting	tiny uncut link that keeps a cut part in the sheet	nc2sc	
+560	skeleton	high	cutting	leftover sheet after the parts are cut out	nc2sc	anatomical skeleton; skeleton sketch
+561	slug	high	cutting	piece that drops out when a closed contour is cut	nc2sc	the animal; cold-slug in a mold; a URL slug
+562	marking	medium	cutting	shallow scoring or engraving pass that does not cut through	nc2sc	
+563	cut order	medium	cutting	sequence in which the contours of a sheet are cut	nc2sc	
+564	wire offset	high	edm	sideways shift of the path by the wire radius plus spark gap	nc2sc	work offset; wire break
+565	wire guide	medium	edm	fitting that holds and positions the EDM wire above or below the work	nc2sc	
+566	threading point	high	edm	place where the wire is threaded to start a cut	nc2sc	thread cutting start point
+567	ruled surface	medium	edm	surface made of straight lines joining two curves	nc2sc	
