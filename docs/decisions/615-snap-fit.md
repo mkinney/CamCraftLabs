@@ -24,7 +24,9 @@
   the hook). The thickness of the end of the outline is not used: a
   root fillet or a ramp hook changes it (review of #652, BLOCKER).
 - **The hook** is a picked face across the length that stands fully outside the arm's
-  thickness (the contact face). **Y** is how far it stands out. A catch faces the wall, so the
+  thickness (the contact face). **Y** is the height past the arm of the highest picked point on
+  the hook's side, from the contact face to the tip: with a bevel or a radius on the crest the
+  contact face is shorter than the hook (review of #652 at aca6b915). A catch faces the wall, so the
   **root** is the end of the outline that the contact face looks toward; for a bump (faces that
   look both ways) it is the end further from them.
 - **Where L ends.** L runs from the root end of the side outline to the contact face of the
@@ -34,7 +36,8 @@
   bump in the middle of the outline (root end not clear), and an arm whose thickness is not one
   value. The method trusts the outward normals of the faces.
 - **One thickness.** From the root to the contact face, no picked broad face may lie at another
-  level, and the faces at the two levels must cover the stretch. Up to h at each end may be
+  level (every point of a face, not its mean, so a shallow taper is refused), and the faces at
+  the two levels must cover the stretch. Up to h at each end may be
   uncovered: a root radius, or a corner radius at the hook. So a taper or a root radius shorter
   than h is measured as the straight arm, and a thick root, a step or a longer taper is refused
   (review of #652 at 626ea07b: h from a thinner part gives too low a strain).

@@ -18,7 +18,7 @@ pub struct Arm {
     pub length: f64,
     /// h: the thickness at the root, in the direction the arm bends.
     pub thickness: f64,
-    /// Y: how far the hook stands out past the arm, in the same direction.
+    /// Y: how far the hook stands out past the arm, in the same direction, at its highest.
     pub overlap: f64,
     /// The middle of the arm's side outline (where a picture marks it).
     pub at: V,
@@ -87,7 +87,9 @@ fn offset(f: &Face, d: V) -> f64 {
 /// pair: the arm, not the hook's top). The hook is a picked face across the length whose range
 /// across the arm lies fully outside the arm (the contact face, a step): its height is Y. The
 /// root is the end of the outline that is further from the hook; L runs from there to the nearest
-/// of those faces (Ticona Fig. 9.01 ends L at the hook, not at the free tip). Both broad
+/// of those faces (Ticona Fig. 9.01 ends L at the hook, not at the free tip). Y is the height of
+/// the highest picked point on the hook's side from that face to the tip (a bevel or a radius on
+/// the crest leaves a short contact face, and the mating edge still passes the full height). Both broad
 /// sides must be level from the root to the contact face: a root radius up to h and a ramp on
 /// the hook do not change h, L or Y; a thick root, a step or a taper is refused. An outline that cannot be read
 /// this way (no pair, no hook, hooks on both sides, a hook in the middle of the outline) is
@@ -243,7 +245,18 @@ pub fn measure(brep: &Brep, ids: &[usize]) -> Result<Arm, String> {
             "{picked}: the arm's thickness is not one value from its root to its hook (a thick root, a step, a taper, or a root radius larger than h {thickness:.2} mm); the check measures a straight arm of constant section, with its two broad faces picked over the whole length"
         ));
     }
-    let overlap = hooks.iter().map(|h| h.1).fold(0.0, f64::max);
+    let overlap = points
+        .iter()
+        .filter(|p| (dot(**p, along) - root) * way >= length - tol)
+        .map(|p| dot(*p, across))
+        .map(|z| {
+            if hooks[0].2 > 0.0 {
+                z - above
+            } else {
+                below - z
+            }
+        })
+        .fold(0.0, f64::max);
     let sum = side
         .iter()
         .fold([0.0; 3], |s, p| [s[0] + p[0], s[1] + p[1], s[2] + p[2]]);
@@ -268,8 +281,8 @@ struct Stretch {
 }
 
 impl Stretch {
-    /// Whether one broad side of the arm (`faces`) is at `level` over the stretch: no picked face
-    /// of this side lies at another level there, and the faces at `level` cover it without a
+    /// Whether one broad side of the arm (`faces`) is at `level` over the stretch: no point of a
+    /// picked face of this side lies at another level there (a shallow taper is not level), and the faces at `level` cover it without a
     /// break. Up to h at each end may be uncovered (a root radius, a corner radius at the hook).
     fn is_level(&self, faces: &[&Face], level: f64) -> bool {
         let mut covered: Vec<(f64, f64)> = Vec::new();
@@ -280,7 +293,8 @@ impl Stretch {
             if to.min(self.length) - from.max(0.0) <= self.tol {
                 continue;
             }
-            if (offset(f, self.across) - level).abs() > self.tol {
+            let (low, high) = extent(&finite_vertices(f), self.across);
+            if (low - level).abs() > self.tol || (high - level).abs() > self.tol {
                 return false;
             }
             covered.push((from, to));

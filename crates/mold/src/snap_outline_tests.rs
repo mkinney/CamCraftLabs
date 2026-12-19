@@ -256,3 +256,54 @@ fn a_taper_longer_than_h_is_refused() {
     assert!(e.contains("not one value"), "{e}");
     assert!(tapered(1.5).is_ok());
 }
+
+/// Review of #652 (BLOCKER): a bevel on the crest of the hook leaves a short contact face, and Y
+/// was its height (0.75 mm bevel: 1.00 %, "for repeated use" instead of 2.00 %). The mating edge
+/// passes the full height of the hook.
+#[test]
+fn a_bevel_on_the_crest_of_the_hook_does_not_make_y_smaller() {
+    for bevel in [0.3, 0.5, 0.75] {
+        // A flat end of the hook, then a lead-in ramp down to the tip.
+        for end in [3.5, 2.0] {
+            let (b, ids) = outline(
+                &[
+                    (0.0, 0.0),
+                    (18.0, 0.0),
+                    (18.0, end),
+                    (15.0 + bevel, 3.5),
+                    (15.0, 3.5 - bevel),
+                    (15.0, 2.0),
+                    (0.0, 2.0),
+                ],
+                6,
+            );
+            let a = measure(&b, &ids).expect("measure");
+            assert!((a.length - 15.0).abs() < 1e-9, "{bevel}: {a:?}");
+            assert!((a.overlap - 1.5).abs() < 1e-9, "{bevel}: {a:?}");
+            assert!((a.strain_pct() - 2.0).abs() < 1e-9, "{bevel}: {a:?}");
+        }
+    }
+}
+
+/// Review of #652 (P2): a taper of 0.8 degree over the whole arm (h 2.3 at the root, 2.0 at the
+/// hook) is near enough to a broad face, and its mean height was taken as its level (h 2.15). It
+/// is refused, whatever the order of the faces.
+#[test]
+fn a_shallow_taper_over_the_whole_arm_is_refused_in_any_face_order() {
+    let (b, mut ids) = outline(
+        &[
+            (0.0, -0.3),
+            (21.5, 0.0),
+            (24.5, 0.0),
+            (24.5, 3.5),
+            (21.5, 3.5),
+            (21.5, 2.0),
+            (0.0, 2.0),
+        ],
+        6,
+    );
+    for _ in 0..ids.len() {
+        ids.rotate_left(1);
+        measure(&b, &ids).expect_err("a tapered arm");
+    }
+}
