@@ -6,6 +6,7 @@ use crate::geom::{Mesh, cross, dot, sub, unit};
 use crate::material::Material;
 use crate::rules::{Hit, HitSpec, Rules, hit};
 use crate::settings::Settings;
+use crate::text::{f1, f2, tr};
 use crate::walls::{Floor, pocket_floors};
 
 /// Two opposite flat walls longer than twice the measured width distinguish a slot
@@ -45,7 +46,8 @@ pub fn check(
     m: &Material,
 ) -> Vec<Hit> {
     let limit = m.slot_depth_ratio.unwrap_or(s.max_depth_ratio);
-    pocket_floors(b, mesh, acc, s).into_iter()
+    pocket_floors(b, mesh, acc, s)
+        .into_iter()
         .filter_map(|mut fl| {
             fl.width = slot_width(b, &fl)?;
             fl.ratio = fl.depth / fl.width;
@@ -54,13 +56,31 @@ pub fn check(
         .map(|fl| {
             let mut faces = fl.walls.clone();
             faces.push(fl.face);
-            hit(r, HitSpec {
-                rule: "MACH-SLOT-DEPTH", severity: None,
-                what: format!("slot is {:.1} mm wide and {:.1} mm deep in {}", fl.width, fl.depth, m.name),
-                detail: format!("floor face {} and walls {:?}", fl.face, fl.walls),
-                measure: Some((format!("depth {:.2} x width", fl.ratio), format!("{limit} x width or less"))),
-                extra: "The width matches a common end mill; full-width engagement is assumed. A smaller tool cutting in side passes may be suitable. The 1 x steel limit is extended conservatively to stainless, cast iron and ISO S alloys; other materials use the general pocket ratio.".into(),
-                faces, at: fl.at,
-            })
-        }).collect()
+            hit(
+                r,
+                HitSpec {
+                    rule: "MACH-SLOT-DEPTH",
+                    severity: None,
+                    what: tr!(
+                        "slot.what",
+                        width = f1(fl.width),
+                        depth = f1(fl.depth),
+                        material = m.name
+                    ),
+                    detail: tr!(
+                        "place.slot",
+                        face = fl.face,
+                        walls = format!("{:?}", fl.walls)
+                    ),
+                    measure: Some((
+                        tr!("pocket.measure", ratio = f2(fl.ratio)),
+                        tr!("slot.limit", limit = limit),
+                    )),
+                    extra: tr!("slot.why"),
+                    faces,
+                    at: fl.at,
+                },
+            )
+        })
+        .collect()
 }

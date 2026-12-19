@@ -6,6 +6,7 @@
 use crate::brep::Brep;
 use crate::geom::{add, scale};
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
+use crate::text::{f0, f1, tr};
 
 /// Below this share of the block the part is mostly chips.
 pub const MIN_KEPT: f64 = 0.15;
@@ -37,22 +38,13 @@ pub fn check(rules: &Rules, brep: &Brep) -> Option<Hit> {
         HitSpec {
             rule: "MACH-WASTE",
             severity: None,
-            what: format!(
-                "the part keeps {pct:.0}% of its stock block; {:.0}% becomes chips",
-                100.0 - pct
-            ),
-            detail: format!("whole part, centre {}", p3(at)),
+            what: tr!("waste.what", kept = f0(pct), chips = f0(100.0 - pct)),
+            detail: tr!("place.whole", at = p3(at)),
             measure: Some((
-                format!(
-                    "part {:.0} mm3 of a {:.0} mm3 block: {pct:.1}%",
-                    brep.volume, block
-                ),
-                format!("{:.0}% or more", MIN_KEPT * 100.0),
+                tr!("waste.measure", part = f0(brep.volume), block = f0(block), percent = f1(pct)),
+                tr!("waste.limit", percent = f0(MIN_KEPT * 100.0)),
             )),
-            extra: format!(
-                "Most of the block becomes chips: {:.0}% of it.",
-                100.0 - pct
-            ),
+            extra: tr!("waste.why", chips = f0(100.0 - pct)),
             faces: Vec::new(),
             at,
         },

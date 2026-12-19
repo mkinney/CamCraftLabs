@@ -214,7 +214,7 @@ fn two_equal_holes_at_right_angles_meet_with_the_point_in_solid_material() {
         "{}",
         f.what
     );
-    assert_eq!(measured(&h[0]), POINT_IN_SOLID);
+    assert_eq!(measured(&h[0]), tr!(POINT_IN_SOLID));
     assert_eq!(h[0].faces, vec![0, 1]);
 }
 
@@ -222,7 +222,7 @@ fn two_equal_holes_at_right_angles_meet_with_the_point_in_solid_material() {
 fn holes_that_only_graze_each_other_keep_the_point_in_solid_material() {
     let h = cross_holes(4.0, 5.0);
     assert_eq!(h.len(), 1, "{h:?}");
-    assert_eq!(measured(&h[0]), POINT_IN_SOLID);
+    assert_eq!(measured(&h[0]), tr!(POINT_IN_SOLID));
 }
 
 #[test]
@@ -230,7 +230,7 @@ fn holes_that_cross_off_centre_are_the_bad_case() {
     // Each axis is inside the other hole, 2 mm to one side.
     let h = cross_holes(4.0, 2.0);
     assert_eq!(h.len(), 1, "{h:?}");
-    assert_eq!(measured(&h[0]), POINT_IN_OPEN);
+    assert_eq!(measured(&h[0]), tr!(POINT_IN_OPEN));
     assert!(h[0].finding.why.text.contains("Bad case"));
 }
 
