@@ -171,14 +171,53 @@ pub fn check(t: &Table, rules: &Rules) -> Vec<String> {
         if let Some(n) = &m.note_source {
             problems.extend(source_problems(rules, id, "note_source", n));
         }
+        problems.extend(bend_problems(rules, id, m));
     }
     problems
+}
+
+/// The bend table of a sheet metal: factors that are numbers of 0 or more (along the grain not
+/// under across), the thickness steps rising with only the last one open, and a source of the
+/// MACH-SHEET-BEND rule with its page.
+fn bend_problems(rules: &Rules, id: &str, m: &Material) -> Vec<String> {
+    let mut out = Vec::new();
+    let ok = |k: f64| k.is_finite() && k >= 0.0;
+    for (i, k) in m.bend_k.iter().enumerate() {
+        if !ok(k.across) || k.along.is_some_and(|a| !ok(a) || a < k.across) {
+            out.push(format!("{id} bend_k row {}: bad factors", i + 1));
+        }
+        let rises = match (i.checked_sub(1).and_then(|p| m.bend_k.get(p)), k.up_to) {
+            (Some(p), Some(u)) => p.up_to.is_some_and(|before| u > before),
+            (Some(p), None) => p.up_to.is_some(),
+            (None, u) => u.is_none_or(|u| u > 0.0),
+        };
+        if !rises {
+            out.push(format!("{id} bend_k row {}: thickness not rising", i + 1));
+        }
+    }
+    match &m.bend_source {
+        Some(s) => {
+            let known = sources_of(rules, "MACH-SHEET-BEND");
+            if !s.contains("p. ") || !known.iter().any(|(n, _)| s.starts_with(n.as_str())) {
+                out.push(format!(
+                    "{id} bend_source: '{s}' is not a source of MACH-SHEET-BEND with its page"
+                ));
+            }
+        }
+        None if !m.bend_k.is_empty() => out.push(format!("{id}: bend_k without bend_source")),
+        None => {}
+    }
+    out
 }
 
 /// The short names of the sources of the MACH-MATERIAL rule ("Bralla", "Rolled Alloys", ...), each
 /// with true for a book (no URL).
 pub fn rule_sources(rules: &Rules) -> Vec<(String, bool)> {
-    let Some(r) = rules.rules.get("MACH-MATERIAL") else {
+    sources_of(rules, "MACH-MATERIAL")
+}
+
+fn sources_of(rules: &Rules, rule: &str) -> Vec<(String, bool)> {
+    let Some(r) = rules.rules.get(rule) else {
         return Vec::new();
     };
     r.source

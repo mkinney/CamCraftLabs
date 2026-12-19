@@ -9,9 +9,10 @@ const USAGE: &str = "usage:
   mold check <part.step|part.solidcraft|part.sc|part.json> [--pull +z|-x|..|X,Y,Z] [--parting MM]
              [--material pp|hdpe|ldpe|ps|abs|pom|pa66|pa66-gf|pa6|pa6-gf|pc|tpu]
              [--texture DEPTH_MM[:F1,F2,..]]
-             [--side-action +y|-x|..|X,Y,Z ..] [--format text|json|markdown|report]
+             [--side-action +y|-x|..|X,Y,Z ..] [--thread F1[,F2..]:PITCH ..] [--format text|json|markdown|report]
              [--draft-script FILE]
              [--gate X,Y,Z ...] [--cosmetic F1,F2,..] [--load F1,F2,..] [--snap F1,F2,.. ..]
+             [--flow-leader F1,F2,..]
       Checks the part for injection molding along the pull (default +z) with a flat parting
       plane (default: at the lowest point of the part). --draft-script writes the offered draft
       as a SolidCraft command script of solid.draft steps. --side-action (repeatable, or
@@ -19,6 +20,10 @@ const USAGE: &str = "usage:
       is the costed MOLD-SIDE-ACTION, sized as an angle-pin slide, not MOLD-UNDERCUT.
       --snap (repeatable, or F3,F4;F9,F10) picks a straight snap-fit arm by its faces: MOLD-SNAP
       gives its length, thickness, hook overlap and bending strain against the plastic's limit.
+      --thread (repeatable) marks a molded thread by the face of its cylinder and its pitch
+      in mm (MOLD-THREAD).
+      --flow-leader names the faces of an intended flow leader (a thicker channel from the
+      gate), which is left out of the wall variation of MOLD-WALL-VAR.
       --format report prints a short Markdown report to send to a shop (part, settings,
       rating, each finding's faces and fix).
       After the findings come the hints, advice only: a suggested gate (thickest section, off
@@ -30,6 +35,9 @@ const USAGE: &str = "usage:
       whose wall --threaded names. It is costly with --glass-filled, a note otherwise.
              [--process gravity-permanent|zamak-gravity|gravity-sand|gravity-plaster --material METAL]
       With --process the part is checked for gravity casting in that metal (the CAST-* rules).
+             [--process rotational [--material hdpe|ldpe]]
+      Rotational molding of a hollow part (the ROTO-* rules, on the outside skin); mold make
+      refuses it.
              [--process rubber [--hardness SHORE_A]]
       Molded rubber (the RUBBER-* rules: knife edge, hole, corner, parting-line edge, undercut
       as a cost with no limit, hardness note); mold make refuses it.

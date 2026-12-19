@@ -6,6 +6,10 @@ publishes as the release notes.
 
 ## [Unreleased]
 
+- New: bent sheet parts get their bend radius checked (MACH-SHEET-BEND). Pick one of the two new sheet materials, **Low-carbon steel sheet (half-hard)** or **Aluminium 1050-H14 sheet**: a bend tighter than the sheet takes is a costly finding with the least radius, and a bend with no inside radius cannot be made. With any other material the sheet finding says that the bend radius is not checked.
+- New check: a hole under 3 mm is a note, because small drills break easily. It is costly when the hole is also deeper than 3 x its diameter, or the material is stainless steel, titanium or a nickel alloy. With a smallest tool under 3 mm across, the limit is that tool's diameter.
+- Bored holes: nonstandard diameters and diameters above 32 mm are checked for boring reach (5 x D) and blind chip room (D / 4, a note when the method is unknown because circular milling differs). Common drills keep the drilling rule. Source pages from #638 remain marked unverified.
+
 ## [0.3.0] - 2026-12-18
 
 - New: machine limits from the machine's operator manual. In the rating dialog, machines whose travel is taken from a manual page come first ("limits from the operator manual"; today the Tormach 770MX). With one picked, its travel is checked, MACH-TRAVEL and MACH-NEAR-TRAVEL name the manual page, and a new note, MACH-SPINDLE-SPEED, says when the smallest tool needs more rpm than the spindle's top speed (CamCraftLabs#594). Without a picked machine the rating is unchanged.
