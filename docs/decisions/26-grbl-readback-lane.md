@@ -1,3 +1,8 @@
+---
+issue: 26
+summary: "Grbl-family read-back in the lane: validator of grbl-sim (Grbl's own parser in check mode) replaces the streamed simulator, M0 stripped, comparison lets a move to the reached place use no row, 9-entry noise list (error 20), non-blocking `grbl-readback` job, 70 goldens at 0 untriaged; no FluidNC or Carvera rules (no verified facts)"
+---
+
 ## CamCraftLabs#26 - Grbl-family read-back in the nightly lane
 
 **Decided (1): the independent read-back is Grbl's own parser, run through the validator of `grbl-sim`.** The `grbl-sim` project (GPL) builds a second program, `gvalidate.exe`, that links Grbl 1.1h's G-code parser and answers each line as Grbl does (`ok` or `error:N`). It needs no serial port, no clock and no stepper. `lane/grbl-sim-build.sh` builds it from pinned commits in a throwaway Debian container, with three `sed` edits and `-fcommon`; `lane/grbl-validate-run.sh` runs it on each program; `lane/grbl-readback.sh` collects the output and calls `nc-lint readback --grbl-blocks`. This replaces the streamed simulator run of `26-grbl-readback.md` (Decided 1), whose response stream was not reliable.

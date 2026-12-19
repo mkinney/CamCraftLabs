@@ -1,3 +1,8 @@
+---
+issue: 395
+summary: "machinability plugin agent commands: entries `rate`, `set-intent` (edit) and `intent` (read), the tools `machinability.<entry>` SolidCraft gives agents, `model_group: false` for the new two; `rate`'s reply has `reply_format` 1, a JSON Schema in `docs/schemas/machinability-plugin/` (checked by `tests/agent.rs`) and per finding `fix_calls` (`fix` / `fix-finding` with `fix-finding`'s action ids); the machining intent (`material`, `machine` 3axis/6/3+2/4axis/4axis-b, `finish_ra`, `tool_min_diameter`, `stock`) kept in the design beside the requirement, data format still 1; the intent wins over the plugin's settings field by field and the reply says `design` or `settings` per field; `set-intent` merges (empty or 0 keeps, `remove` takes out, no write when unchanged)"
+---
+
 ## CamCraftLabs#395 - machinability plugin: agent commands rate / set-intent / intent with JSON results
 
 **Decided.**

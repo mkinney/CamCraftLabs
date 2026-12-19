@@ -39,16 +39,14 @@ fn the_shipped_rule_table_has_no_source_problem() {
 
 #[test]
 fn every_rule_that_cites_a_book_gives_its_pages_and_is_checked_or_says_that_it_is_not() {
-    // The rules whose pages were not read against the rule text. A rule leaves this list when
-    // its pages are read.
-    const NOT_READ: [&str; 3] = ["CAST-JUNCTION", "MOLD-HOLE-EDGE", "MOLD-GUSSET"];
+    // A rule whose pages were not read against its text names an open question that asks for them.
     let r = rules().expect("rules.json parses");
     let books = book_rules(&r);
     assert!(books.len() >= 40, "only {} book rules", books.len());
     for id in books {
         let rule = &r.rules[id];
-        let read = !NOT_READ.contains(&id);
-        assert_eq!(rule.source_checked, read, "{id}");
+        let read = rule.source_checked;
+        assert!(read || !rule.open.is_empty(), "{id} names no open question");
         assert_eq!(rule.pages.len(), rule.sources().len(), "{id}");
         assert_eq!(!rule.document().contains("not yet checked"), read, "{id}");
     }

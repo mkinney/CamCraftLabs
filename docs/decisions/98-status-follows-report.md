@@ -1,3 +1,8 @@
+---
+issue: 98
+summary: "an accepted report brings its post's row in `status.toml` along (stage, the item `no accepted report from a real control`, date), in the same pull request and by every intake route; what a person wrote in that row stays"
+---
+
 ## CamCraftLabs#98 - an accepted report brings its status row along
 
 **Decided.** When an intake route writes a report row to `data/support/support.toml`, it also brings the row of that post in `data/support/status.toml` in line, in the same pull request. Only three things change: `stage` (what `statuslib.computed_stage` gives), the item `no accepted report from a real control` in `missing` (taken out when a current report exists), and `last_update`. Items that a person wrote, `open_issues` and `release` stay. When the row already agrees, the file is not touched. The three routes are the `support-intake` workflow, `intake.py --write` and `report_row.py --write`.

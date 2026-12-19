@@ -1,3 +1,8 @@
+---
+issue: 565
+summary: "the Moldability plugin changes the open design: `solid.draft` to the rule's limit and one `solid.fillet` of sharp inside edges, each one undo step, deleted again when a targeted finding stays or a new one appears"
+---
+
 ## CamCraftLabs#565 - Moldability changes the design: draft and inside corners
 
 **Decided.** The plugin gets two entries that edit the open design: `fix-draft` (the `solid.draft`

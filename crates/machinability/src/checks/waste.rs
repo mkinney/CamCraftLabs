@@ -18,6 +18,10 @@ pub fn kept(brep: &Brep) -> Option<f64> {
     (block > 0.0 && brep.volume > 0.0).then(|| (brep.volume / block).min(1.0))
 }
 
+pub fn run(p: &crate::checks::Part) -> Result<Vec<Hit>, String> {
+    Ok(check(p.rules, p.brep).into_iter().collect())
+}
+
 /// MACH-WASTE when the part keeps less than `MIN_KEPT` of its block.
 pub fn check(rules: &Rules, brep: &Brep) -> Option<Hit> {
     let share = kept(brep)?;

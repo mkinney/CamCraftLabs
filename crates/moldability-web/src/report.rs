@@ -96,14 +96,14 @@ fn is_stl(name: &str) -> bool {
 /// What a check looks for, as the titles of its rules (the list of a part with no findings).
 fn checks(process: &str) -> Result<Vec<String>, String> {
     let table = mold::rules::rules()?;
-    let ids: &[&str] = if cast::is_casting(process) {
-        &cast::PART_RULES
+    let ids: Vec<&str> = if cast::is_casting(process) {
+        cast::PART_RULES.to_vec()
     } else if rotational::is_rotational(process) {
-        &rotational::PART_RULES
+        rotational::PART_RULES.to_vec()
     } else if rubber::is_rubber(process) {
-        &rubber::PART_RULES
+        rubber::PART_RULES.to_vec()
     } else {
-        &mold::hit::PART_RULES
+        table.part_check().map(|(id, _)| id).collect()
     };
     // The page takes no thread mark, so it does not say that it checked threads.
     Ok(ids

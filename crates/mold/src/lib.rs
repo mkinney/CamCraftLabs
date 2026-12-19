@@ -24,6 +24,11 @@
 //! (CamCraftLabs#644) in `thread`; molded lettering (CamCraftLabs#620, MOLD-TEXT) in `text` and
 //! `text_find`.
 
+/// The rule files and the sketches, as build.rs collects them (CamCraftLabs#695).
+mod collected {
+    include!(concat!(env!("OUT_DIR"), "/collected.rs"));
+}
+
 pub mod boss_gaps;
 pub mod bosses;
 pub mod cards;
@@ -36,7 +41,7 @@ pub mod cast_make;
 pub mod cast_notes;
 pub mod cast_part;
 pub mod check;
-pub mod core_pins;
+pub mod checks;
 pub mod corner_out;
 pub mod corners;
 pub mod data;
@@ -121,7 +126,7 @@ mod weld;
 pub use check::{Check, check};
 pub use settings::Settings;
 
-/// The shipped rule table, `data/mold/rules.json`.
+/// The head of the shipped rule table, `data/mold/rules.json`; `rules::rules()` reads it all.
 pub const RULES_JSON: &str = include_str!("../../../data/mold/rules.json");
 /// The shipped process table, `data/mold/processes.json`.
 pub const PROCESSES_JSON: &str = include_str!("../../../data/mold/processes.json");

@@ -26,6 +26,7 @@ on:
       - "crates/moldability-web/**"
       - "crates/mold/**"
       - "data/mold/**"
+      - "build-support/**"
       - "tools/solidcraft-parts/**"
       - "scripts/site/**"
       - "support/**"

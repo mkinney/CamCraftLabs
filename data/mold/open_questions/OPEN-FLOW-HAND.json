@@ -1,0 +1,6 @@
+{
+  "section10": 3,
+  "needs": "test",
+  "source_checked": false,
+  "question": "The flow ratios are for production pressures. No source gives a flow ratio for hand or air machines (Morgan 12,000 psi, PIM-Shooter about 1,000 psi); the tool warns and does not compute until a fill test on the owner's machine or a source gives one."
+}

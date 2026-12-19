@@ -1,0 +1,24 @@
+{
+  "severity": "costly",
+  "title": "Inside radius smaller than a practical tool",
+  "why": "An inside radius is the smallest the tool can cut. A tool of that radius is small and weak, so it cuts slowly and breaks more easily.",
+  "source": "Chitale and Gupta, Product Design and Manufacturing (7th ed., PHI Learning, 2023), design for machining ease: corner radii to suit the cutter, larger tools, pocket radius equal to the tool radius; Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.6 milling: radii to suit standard cutters, larger cutters rather than small ones; Harvey Tool, Miniature End Mills - Square - Stub and Standard, https://harveytool.com/products/miniature-end-mills---square---stub--standard; Hubs (Protolabs Network), How to design parts for CNC machining, https://www.hubs.com/knowledge-base/how-design-parts-cnc-machining/",
+  "source_checked": true,
+  "pages": [
+    "179, 181",
+    "4.65, 4.68-4.69",
+    "list of cutter diameters, read 2026-12-10",
+    "section Internal corner radius, read 2026-12-10"
+  ],
+  "suggestions": [
+    {
+      "fix": "Increase the inside radius to the radius of a common tool or more.",
+      "trade_off": "Check the mating part still fits."
+    },
+    {
+      "fix": "Keep the radius and plan a small tool for this corner only (a rest-machining step).",
+      "trade_off": "An extra tool and an extra operation; slow cutting."
+    }
+  ],
+  "seeded_by": "settings.rs"
+}

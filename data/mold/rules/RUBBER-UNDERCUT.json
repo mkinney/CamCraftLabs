@@ -1,0 +1,27 @@
+{
+  "severity": "costly",
+  "title": "Undercut in rubber",
+  "why": "Soft rubber stretches off the core, so an undercut is a cost, not a failure: a deeper or harder one needs a split or collapsing core, removal by hand or a slower cycle. The guide gives no per cent limit that separates what strips off from what does not (OPEN-RUBBER-UNDERCUT), so the check shows the undercut that it measured and cites no limit. That it is costly and never will fail is our own choice: the guide warns that a part with an extreme undercut may be impossible to take off the mold.",
+  "numbers": "No per cent limit is cited. The undercut is measured as (A - B) / B x 100, as for MOLD-STRIP. A hardness under 30 or over 80 Shore A makes a deep undercut hard (RUBBER-HARDNESS).",
+  "processes": [
+    "rubber"
+  ],
+  "source": "Minnesota Rubber and Plastics, Elastomers and Thermoplastics Engineering Design Guide (2011), hardness and undercuts",
+  "source_checked": true,
+  "pages": [
+    "2-4, 2-5"
+  ],
+  "open": [
+    "OPEN-RUBBER-UNDERCUT"
+  ],
+  "suggestions": [
+    {
+      "fix": "Take the undercut out, or make it shallow with a lead-in.",
+      "trade_off": "The part shape changes."
+    },
+    {
+      "fix": "Form the undercut with a core that is pulled before the part, or with a loose piece.",
+      "trade_off": "A more costly mold and a longer cycle."
+    }
+  ]
+}

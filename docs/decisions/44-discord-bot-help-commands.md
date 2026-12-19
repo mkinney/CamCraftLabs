@@ -1,3 +1,8 @@
+---
+issue: 44
+summary: "Discord bot: `/helpwanted`, `/report`, `/ican-help` wired to the help asks of CamCraftLabs#40; links pre-fill pick-list values checked against the forms; no token, no new dependency; `/machinability` and `/audit` left"
+---
+
 ## CamCraftLabs#44 - Discord bot: wire in the help asks of CamCraftLabs#40
 
 **Decided.**

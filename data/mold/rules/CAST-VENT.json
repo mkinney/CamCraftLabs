@@ -1,0 +1,24 @@
+{
+  "severity": "costly",
+  "title": "No vent for the air",
+  "why": "Trapped air gives misruns.",
+  "numbers": "Permanent molds vent at the parting (poured vertical or tilted) and through a rough coating (ASM 15); pewter molds get fine scratched vent lines (McCreight). No vent size was found.",
+  "processes": [
+    "gravity-permanent",
+    "gravity-plaster",
+    "zamak-gravity",
+    "pewter-silicone"
+  ],
+  "source": "ASM Handbook vol. 15, Casting (ASM International, 1988), gating and misruns, mold coatings; McCreight, Practical Casting: A Studio Reference (revised ed., Brynmorgen Press), venting a pewter mold",
+  "source_checked": true,
+  "pages": [
+    "PDF pp. 594, 603",
+    "95"
+  ],
+  "suggestions": [
+    {
+      "fix": "Vent at the parting and at high points; scratch fine vent lines in soft molds.",
+      "trade_off": "Vent marks on the casting."
+    }
+  ]
+}

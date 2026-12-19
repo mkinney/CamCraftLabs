@@ -1,0 +1,24 @@
+{
+  "severity": "costly",
+  "limits": {
+    "radius_min_mm": 0.25,
+    "radius_better_mm": 1.27
+  },
+  "title": "Corner radius too small seen from the top",
+  "why": "A sharp corner, or a tiny radius, in the outline of the part is hard to cut in the mold and is where rubber tears. The check reads corners seen along the pull: edges and rounds that run along it.",
+  "numbers": "Corner radius over 0.050 in (1.27 mm) is better; 0.010 in (0.25 mm) is possible. Under 0.25 mm is costly; between 0.25 and 1.27 mm is a note.",
+  "processes": [
+    "rubber"
+  ],
+  "source": "Minnesota Rubber and Plastics, Elastomers and Thermoplastics Engineering Design Guide (2011), corner radii",
+  "source_checked": true,
+  "pages": [
+    "2-4"
+  ],
+  "suggestions": [
+    {
+      "fix": "Round the corner to at least 1.27 mm.",
+      "trade_off": "A rounder outline; a mating part may need a matching radius."
+    }
+  ]
+}

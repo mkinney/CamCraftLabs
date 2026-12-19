@@ -192,11 +192,11 @@ fn the_docs_name_what_the_panel_cannot_show_and_the_request_as_decided() {
     );
     assert!(para.contains("runs out of memory or fuel"), "{para}");
 
-    let index = include_str!("../../../docs/decisions/README.md");
-    let row = index
+    let file = include_str!("../../../docs/decisions/315-plugin-memory.md");
+    let row = file
         .lines()
-        .find(|l| l.starts_with("| CamCraftLabs#315 |"))
-        .expect("index row");
+        .find(|l| l.starts_with("summary: "))
+        .expect("summary");
     let mib = machinability_plugin::manifest::MEMORY_MIB;
     assert!(row.contains(&format!("{mib} MiB")), "{row}");
     assert!(!row.contains("about twice"), "{row}");
@@ -206,7 +206,6 @@ fn the_docs_name_what_the_panel_cannot_show_and_the_request_as_decided() {
     );
     assert!(row.contains("open for the owner"), "{row}");
 
-    let file = include_str!("../../../docs/decisions/315-plugin-memory.md");
     assert!(file.contains("**Open for the owner:** item 1"), "{file}");
     assert!(file.contains("peaks at 45.5 MiB") && file.contains("48.5 MiB"));
 }

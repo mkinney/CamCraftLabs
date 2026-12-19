@@ -72,10 +72,24 @@ fn error(id: Value, code: i64, message: &str) -> String {
     json!({ "jsonrpc": "2.0", "id": id, "error": { "code": code, "message": message } }).to_string()
 }
 
+/// What `check_part` does; RULES stands for the rules of the part check.
+const DESCRIPTION: &str = "Check a part for injection molding along a pull direction with a flat parting plane. Reads a STEP file, a SolidCraft design (.solidcraft, .sc, through SolidCraft headless) or a reader .json, and returns findings in the shared form (rules RULES), or for gravity casting with a process and a metal (the CAST-* part rules), the nominal wall, the marked faces, and the offered draft as a SolidCraft solid.draft script. For injection it adds hints, advice only, apart from the findings: a suggested gate (MOLD-GATE), weld lines from a fill estimate round holes, boss cores and between gates (MOLD-WELD), and the last place to fill (MOLD-VENT).";
+
+/// The ids of the rules of the part check, for the tool's description. The table is built in and
+/// tested, so a table that does not read only leaves the list out.
+fn part_rules() -> String {
+    crate::rules::rules()
+        .map(|r| {
+            let ids: Vec<&str> = r.part_check().map(|(id, _)| id).collect();
+            ids.join(", ")
+        })
+        .unwrap_or_default()
+}
+
 fn tool_def() -> Value {
     json!({
         "name": "check_part",
-        "description": "Check a part for injection molding along a pull direction with a flat parting plane. Reads a STEP file, a SolidCraft design (.solidcraft, .sc, through SolidCraft headless) or a reader .json, and returns findings in the shared form (rules MOLD-DRAFT, MOLD-DRAFT-TEXTURE, MOLD-UNDERCUT, MOLD-STRIP, MOLD-SIDE-ACTION, MOLD-THREAD, MOLD-WALL, MOLD-WALL-UNIFORM, MOLD-THICK, MOLD-CORNER, MOLD-RIB, MOLD-GUSSET, MOLD-BOSS, MOLD-BOSS-GAP, MOLD-HOLE-EDGE, MOLD-HINGE for a marked living hinge), or for gravity casting with a process and a metal (the CAST-* part rules), the nominal wall, the marked faces, and the offered draft as a SolidCraft solid.draft script. For injection it adds hints, advice only, apart from the findings: a suggested gate (MOLD-GATE), weld lines from a fill estimate round holes, boss cores and between gates (MOLD-WELD), and the last place to fill (MOLD-VENT).",
+        "description": DESCRIPTION.replace("RULES", &part_rules()),
         "inputSchema": {
             "type": "object",
             "properties": {

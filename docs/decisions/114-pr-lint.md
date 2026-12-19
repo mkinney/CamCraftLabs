@@ -1,3 +1,8 @@
+---
+issue: 114
+summary: "pr-lint: a workspace crate with five pre-review checks (body references, decision file on critical paths and its issue number, 400-line files, forbidden Rust APIs outside tests), warning-only by default with an opt-in gate, no new dependency; replay on the ten latest merged pull requests: 0 findings, 0 false alarms"
+---
+
 ## CamCraftLabs#114 - pr-lint: mechanical pre-review checks of a pull request
 
 Follows the shift-left council idea 1 (CamCraftLabs#5) and the velocity council

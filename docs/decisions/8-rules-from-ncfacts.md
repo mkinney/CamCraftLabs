@@ -1,3 +1,8 @@
+---
+issue: 8
+summary: "nc-lint rules generated from ncfacts, first slice: spec per control, three predicate kinds, `from_facts` kept in each rule, drift and staleness tests, partial lane over generated sets; 7 of 20 pilot rules covered, alarm_if left"
+---
+
 ## CamCraftLabs#8 - nc-lint rules generated from ncfacts: first slice
 
 **Decided.**
