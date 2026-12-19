@@ -27,6 +27,10 @@ LINK = re.compile(r'(?<=\])\((?:[^()\s]|\([^()]*\))*(?:\s+"[^"]*")?\)|https?://[
 
 # an end of a comment, a tag, a template call or inline code that is left over outside a whole one
 LOOSE = re.compile(r'<!--|-->|<(?=[A-Za-z/!?])|\{\{|\}\}|\{[%#]|%\}|`')
+# a backslash with the sign it escapes (\x00: code, a link, a file name or a tag)
+ESCAPE = re.compile(r'\\[!-/:-@\[-`{-~\x00]?')
+TAG = re.compile(r'<(/?)([A-Za-z][A-Za-z0-9-]*)(?:\s[^>]*?)?(/?)>')
+VOID = {'area', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'}
 
 
 def drop_spans(text: str) -> str:
@@ -66,6 +70,31 @@ def code_and_links(text: str) -> Counter:
     return Counter(s for s in fixed_spans(text) if s[0] not in '<{')
 
 
+def _marked(text: str) -> str:
+    """The text with \\x00 in the place of each code, link, file name or tag."""
+    return SPANS.sub(lambda m: '**%s**' % _marked(m.group('label')) if m.group('label') else '\x00', text)
+
+
+def escapes(text: str) -> Counter:
+    """Backslashes and image marks: one more or less turns code or a link into text, or a link into an image."""
+    plain = _marked(text)
+    return Counter([e.replace('\x00', '(code or link)') for e in ESCAPE.findall(plain)] + re.findall(r'!(?=\[)', plain))
+
+
+def nested(text: str) -> bool:
+    """True when each HTML tag closes after it opens and no two cross."""
+    still_open: list[str] = []
+    for m in filter(None, map(TAG.fullmatch, fixed_spans(text))):
+        end, name, alone = m.group(1), m.group(2).lower(), m.group(3)
+        if alone or name in VOID:
+            continue
+        if not end:
+            still_open.append(name)
+        elif not still_open or still_open.pop() != name:
+            return False
+    return not still_open
+
+
 def _starts_like_block(text: str) -> bool:
     return bool(BLOCK_START.match(text) or segment.starts_copied(text) or segment.TAG_LINE.match(text))
 
@@ -79,8 +108,18 @@ def diff(what: str, source: Counter, target: Counter) -> list[str]:
         (['new ' + ', '.join(sorted(extra.elements()))] if extra else []))]
 
 
-def text_errors(source: str, target: str, kind: str) -> list[str]:
-    """Checks of one segment (with its code and links in place)."""
+def kind_errors(target: str, kinds) -> list[str]:
+    """What a translation cannot have in a place of one of these kinds."""
+    errors = []
+    if 'cell' in kinds and re.search(r'(?<!\\)\|', target):
+        errors.append('a | inside a table cell')
+    if 'front' in kinds and re.search(r'(?<!\\)"', target):
+        errors.append('a " inside a front matter value')
+    return errors
+
+
+def text_errors(source: str, target: str, *kinds: str) -> list[str]:
+    """Checks of one segment (with its code and links in place); `kinds`: each kind of place that has this text."""
     if not target.strip():
         return ['empty translation']
     errors = []
@@ -90,17 +129,16 @@ def text_errors(source: str, target: str, kind: str) -> list[str]:
     errors += diff('numbers', numbers(a), numbers(b))
     errors += diff('code or links', code_and_links(source), code_and_links(target))
     errors += diff('HTML or template', markup(source), markup(target))
+    errors += diff('backslashes or image marks', escapes(source), escapes(target))
+    if nested(source) and not nested(target):
+        errors.append('HTML tags: one closes before it opens, or two cross')
     errors += diff('file names', Counter(files(source)), Counter(files(target)))
     errors += diff('names', Counter(NAME.findall(a)), Counter(NAME.findall(b)))
     if target.count('**') != source.count('**'):
         errors.append('bold marks: %d in the source, %d here' % (source.count('**'), target.count('**')))
     if _starts_like_block(target) and not _starts_like_block(source):
         errors.append('starts like a heading, list, quote, table, HTML block or link definition')
-    if kind == 'cell' and re.search(r'(?<!\\)\|', target):
-        errors.append('a | inside a table cell')
-    if kind == 'front' and re.search(r'(?<!\\)"', target):
-        errors.append('a " inside a front matter value')
-    return errors
+    return errors + kind_errors(target, kinds)
 
 
 def outline(text: str) -> dict:
@@ -109,7 +147,8 @@ def outline(text: str) -> dict:
     code = [str(p) for p in parts if isinstance(p, segment.Code)]
     # \x00 is a segment and \x01 a code block: the rest is the text that `build` copies, with the structure of the page
     frame = segment.render(['\x01' if isinstance(p, segment.Code) else p for p in parts], lambda s: '\x00')
-    body = '\n'.join(s.text for s in parts if isinstance(s, segment.Seg))
+    texts = [s.text for s in parts if isinstance(s, segment.Seg)]
+    body = '\n'.join(texts)
     spans = [m.group(0) for m in SPANS.finditer(body)] + [
         m.group(0) for b in re.findall(r'\*\*([^*]+)\*\*', body) for m in SPANS.finditer(b)]
     return {
@@ -120,6 +159,8 @@ def outline(text: str) -> dict:
         'issues': Counter(re.findall(r'(?<![A-Za-z0-9_&])#\d+(?![A-Za-z0-9_])', re.sub(r'`[^`]*`', ' ', body))),
         'numbers': numbers(drop_spans(body)),
         'markup': markup(body),
+        'escapes': sum(map(escapes, texts), Counter()),
+        'crossed': sum(not nested(t) for t in texts),
         'frame': frame.split('\n'),
     }
 
@@ -131,8 +172,12 @@ def page_errors(source: str, target: str) -> list[str]:
     if a['code'] != b['code']:
         errors.append('code blocks: %d in the source, %d here, or a changed line' % (len(a['code']), len(b['code'])))
     for key, what in (('inline', 'inline code'), ('files', 'file names'), ('links', 'links'),
-                      ('issues', 'issue numbers'), ('numbers', 'numbers'), ('markup', 'HTML or template')):
+                      ('issues', 'issue numbers'), ('numbers', 'numbers'), ('markup', 'HTML or template'),
+                      ('escapes', 'backslashes or image marks')):
         errors += diff(what, a[key], b[key])
+    if a['crossed'] != b['crossed']:
+        errors.append('HTML tags that cross or have no partner: in %d texts of the source, in %d here' % (
+            a['crossed'], b['crossed']))
     if a['frame'] != b['frame']:
         lines = enumerate(zip_longest(a['frame'], b['frame'], fillvalue='(no line)'), 1)
         n, pair = next((n, pair) for n, pair in lines if pair[0] != pair[1])

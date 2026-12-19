@@ -8,5 +8,5 @@ Bold text that is not a token but names a button, page, field, menu or screen te
 Text in straight quotes that the program prints stays in English; a translation in parentheses may follow it, without its digits.
 `glossary` lists the shop terms of the job. For a term with `use`, write one of these words (any inflection, also inside a compound); pick the one whose sense fits. `hint` words are unchecked suggestions. `terms` of a segment names the terms that the check looks for there.
 When the English word has another meaning in that segment (for example "face" as a verb, "table" of data, "check" as a verb where the glossary means a noun), translate the real meaning and put the term in `other_sense`. Never use `other_sense` to avoid a glossary word.
-Put no line break in a translation. Do not start one with #, -, >, | or a number and a dot unless the English starts so. Put no | in a `cell`.
+Put no line break in a translation. Do not start one with #, -, >, | or a number and a dot unless the English starts so. Put no | in a `cell`, and no straight double quote of your own in a `front`. Add no backslash, and no ! directly before a [.
 Use one translation for one term in all segments of the language.

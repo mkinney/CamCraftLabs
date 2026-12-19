@@ -198,6 +198,24 @@ class Pipeline(GlossaryCheck):
                     fh.write(page.replace(old, new, 1))
                 self.assertEqual(self.run_tool('check', '--layout', layout)[0], 1, (layout, new))
 
+    def test_a_backslash_before_a_token_is_refused(self):
+        source = 'Open ⟦1⟧ and leave 0.4 mm of stock, see [the part]⟦2⟧.'
+        for token in ('⟦1⟧', '[den'):
+            bad = GERMAN[source].replace(token, '\\' + token)
+            _, (code, out) = self.translate(dict(GERMAN, **{source: bad}))
+            self.assertEqual(code, 1)
+            self.assertIn('backslashes or image marks: new', out)
+            for name in ('01.json', '01.answer.json'):
+                os.remove(os.path.join(self.tmp.name, 'jobs', 'de', name))
+
+    def test_an_answer_must_fit_a_paragraph_and_a_title(self):
+        self.put('docs/a.md', 'Open the part\n')
+        self.put('docs/b.md', '+++\ntitle = "Open the part"\n+++\n\nText.\n')
+        self.commit()
+        _, (code, out) = self.translate({'Open the part': 'Das "Teil" öffnen'})
+        self.assertEqual(code, 1)
+        self.assertIn('a " inside a front matter value', out)
+
     def test_a_heading_with_its_own_id_gets_no_second_one(self):
         self.put('docs/a.md', '# Place the stock {#own}\n\nSee [it](#own).\n')
         self.commit()

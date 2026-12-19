@@ -33,6 +33,7 @@ failure, unless `check` has `--strict-glossary`.
 |---|---|
 | code blocks (fenced or indented), HTML blocks, comments, template lines, link definitions, front matter keys | never in a segment; compared on the built page |
 | inline code, link targets, issue numbers, HTML tags, template calls | a token such as `⟦1⟧`; a lost or doubled token is refused, and so is a link target that does not directly follow its `[text]`. An answer that adds one of these, or only an end such as `<!--`, is refused too |
+| backslashes, the `!` of an image, the nesting of HTML tags | compared: a `\` before a token would show code or a link as plain text |
 | file names and paths (`settings.toml`, `docs/a.md`, `.step`, `~/x`) | a token, and compared. A name counts when its extension is in the list in `protect.py` |
 | labels of the app (bold text that is a key of CamCraft's `assets/i18n/zh-CN.toml`) | a token; shown in the language of the app: translated where CamCraft has a catalogue, else English |
 | numbers with sign, decimal point and unit (mm, µm, %, °C, rpm, mm/rev, m/min, min, bar, kN, kg and more: `UNIT` in `checks.py`) | compared; `0.245 mm` stays `0.245 mm` in each language, and `mm/rev` is not `mm/min`. Not compared: `in` and `s` alone, and each unit that is not in `UNIT` |
@@ -41,6 +42,10 @@ failure, unless `check` has `--strict-glossary`.
 
 `check` reads the built page again and does not trust the memory. It also looks for links to a heading of the same
 page that find no heading: translated headings keep the id of the English heading.
+
+A text that is in two kinds of place (a paragraph and a front matter title) has one record, and its translation must fit
+both. When a page later has the text in a place where the stored translation cannot stand, the segment is open again. A
+reviewed one is not: `check` reports its page.
 
 The memory holds app labels in English, and `build` writes the label of that day. When CamCraft renames a label, `check`
 fails on the old page and a new `build` repairs it, with no new translation.

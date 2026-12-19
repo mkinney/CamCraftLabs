@@ -32,18 +32,30 @@ def walk(pages: dict[str, str]):
             yield path, heading, s
 
 
+def usable(record: dict | None, kinds: list[str]) -> bool:
+    """False when there is no record, or when its text cannot stand in a place that the pages have now.
+
+    A reviewed record is never opened again: `check` reports its page, and a person corrects it."""
+    return record is not None and (record['reviewed'] == 'yes' or not checks.kind_errors(record['text'], kinds))
+
+
 def pending(pages: dict[str, str], memory: Memory, ui: dict[str, str]) -> list[dict]:
-    """The segments with words and no record, each once."""
+    """The segments with words and no usable record, each once with all its kinds."""
     out, seen = [], set()
+    kinds: dict[str, list[str]] = {}
+    for _, _, s in walk(pages):
+        have = kinds.setdefault(key(s.text), [])
+        if s.kind not in have:
+            have.append(s.kind)
     english = {label: label for label in ui}
     for path, heading, s in walk(pages):
         h = key(s.text)
-        if h in seen or h in memory.records:
+        if h in seen or usable(memory.records.get(h), kinds[h]):
             continue
         seen.add(h)
         hidden, spans = hide(s.text, ui)
         if has_words(hidden):
-            out.append({'id': h, 'page': path, 'under': heading, 'kind': s.kind, 'text': hidden, 'spans': spans,
+            out.append({'id': h, 'page': path, 'under': heading, 'kinds': kinds[h], 'text': hidden, 'spans': spans,
                         'stored': hide(s.text, english)[1]})
     return out
 
@@ -75,7 +87,7 @@ def write(folder: str, lang: str, todo: list[dict], glossary: Glossary, words: i
         terms = list(dict.fromkeys(t for s in batch for t in glossary.find(s['text']) if t in glossary.entries))
         cards = [c for c in map(glossary.card, terms) if 'use' in c or 'hint' in c]
         job = {'language': lang, 'rules': rules, 'glossary': cards, 'segments': [
-            {'id': s['id'], 'page': s['page'], 'under': s['under'], 'kind': s['kind'], 'text': s['text'],
+            {'id': s['id'], 'page': s['page'], 'under': s['under'], 'kind': ', '.join(s['kinds']), 'text': s['text'],
              'spans': {'⟦%d⟧' % (i + 1): v for i, v in enumerate(s['spans'])},
              'terms': glossary.enforced(s['text'])} for s in batch]}
         name = os.path.join(target, '%02d.json' % n)
@@ -99,7 +111,7 @@ def judge(todo: dict[str, dict], answer: dict, source: str, glossary: Glossary) 
     if unknown:
         errors.append('other_sense names terms that the segment does not have: ' + ', '.join(unknown))
     full = restore(text, s['stored'])
-    errors += checks.text_errors(source, full, s['kind'])
+    errors += checks.text_errors(source, full, *s['kinds'])
     return full, errors, glossary.violations(*checks.without_kept_labels(s['text'], text), other)
 
 
