@@ -21,7 +21,7 @@ impl super::exports::craft::plugin::ui_provider::Guest for Plugin {
             crate::options::PANEL,
             report::PANEL_TITLE,
             &report::LAYOUT,
-            plugin_panel::text::as_written,
+            crate::text::t,
         )
     }
 
