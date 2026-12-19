@@ -187,9 +187,19 @@ pub fn book_rules(rules: &Rules) -> Vec<&str> {
         .collect()
 }
 
+/// True when a rule names an open question that needs a source: it says that its pages are still
+/// to be read, and its findings say "page not yet checked".
+fn pages_open(rules: &Rules, r: &Rule) -> bool {
+    r.open
+        .iter()
+        .filter_map(|q| rules.open_questions.get(q))
+        .any(|q| q.needs == "source")
+}
+
 /// Problems with the sources of a rule table. A rule that cites a book must be checked and give
-/// one page for each source; a page list lines up with the sources; open questions exist and
-/// are not checked; source kinds are known.
+/// one page for each source, or name the open question that asks for its pages to be read; a page
+/// list lines up with the sources; open questions exist and are not checked; source kinds are
+/// known.
 pub fn check_sources(rules: &Rules) -> Vec<String> {
     let mut out = Vec::new();
     for (id, s) in &rules.sources {
@@ -267,8 +277,10 @@ pub fn check_sources(rules: &Rules) -> Vec<String> {
                 ));
             }
         }
-        if r.cites_a_book() && !r.source_checked {
-            out.push(format!("{id}: cites a book but source_checked is false"));
+        if r.cites_a_book() && !r.source_checked && !pages_open(rules, r) {
+            out.push(format!(
+                "{id}: cites a book but source_checked is false, and no open question asks for its pages"
+            ));
         }
         if r.source_checked && r.pages.len() != n {
             out.push(format!(

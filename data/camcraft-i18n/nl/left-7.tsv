@@ -1,0 +1,107 @@
+# provenance: CamCraftLabs#662 piece 5, nl; CamCraft keys at 743f1c3ed3; terms from data/glossary: strings left in English, with the reason
+key	terms	why
+Export fixture profile as ASCII DXF	fixture=werkstukhouder [candidate IATE 1629148]; profile=profiel [book-high MARKOV-1984 p. 255]	term not settled: fixture
+Export setup sheets…	setup sheet=- [none ]	term not settled: setup sheet
+Import body…	body=- [none ]	another sense: the zh-CN catalogue uses no glossary word for body
+One file per operation	operation=- [none ]	term not settled: operation
+Previous operations	operation=- [none ]	term not settled: operation
+ask on Post…	post=- [none ]	term not settled: post
+A picked flat face lays on G17 / G18 / G19.	face=vlakdraaien [candidate MARKOV-1984 p. 122]	term not settled: face
+Active setup	setup=- [none ]	term not settled: setup
+After: optional stop (M1)	optional stop=optionele stop [candidate IATE 1756200]	term not settled: optional stop
+Ball nose	ball-nose=- [none ]	term ball-nose: no source in the glossary
+Bore centre	bore=boring [book-high MARKOV-1984 p. 44]	another sense: the zh-CN catalogue uses no glossary word for bore
+Boss centre	boss=- [none ]	term not settled: boss
+Bull nose	bull nose=- [none ]	term bull nose: no source in the glossary
+By arc length from the start hole	start hole=- [none ]	another sense: the zh-CN catalogue uses no glossary word for start hole
+Cavity floor (stand-off up)	cavity=indruk [candidate IATE 1490349]; floor=- [none ]	term not settled: cavity, floor
+Chamfer mill	chamfer mill=- [none ]	term chamfer mill: no source in the glossary
+Clear origin	origin=oorsprong [candidate IATE 1425865]	term not settled: origin
+Clearance plane	clearance=- [none ]; plane=vlak [candidate IATE 1406027]	another sense: the zh-CN catalogue uses no glossary word for clearance
+Degrees to tilt the stock about the X axis. Applied first.	tilt=helling [candidate MARKOV-1984 p. 325]; stock=- [none ]; axis=as [book-high MARKOV-1984 p. 35]	term not settled: tilt, stock
+Die - the wire runs inside the profile	wire=draad [candidate MARKOV-1984 p. 350]; profile=profiel [book-high MARKOV-1984 p. 255]	term not settled: wire
+Does: go home (click to change)	home=- [none ]	another sense: the zh-CN catalogue uses no glossary word for home
+Does: optional stop (M1)	optional stop=optionele stop [candidate IATE 1756200]	term not settled: optional stop
+Electrode tip (down from approach)	electrode=elektrode [candidate IATE 1369743]	term not settled: electrode
+Form gauge	gauge=ijkmaat [candidate IATE 1215539]	another sense: the zh-CN catalogue uses no glossary word for gauge
+Frame all\nFit the whole document in the view.	fit=passing [book-high MARKOV-1984 p. 127]; view=- [none ]	a camera or screen view in CamCraft; the glossary term is a drawing view
+From stock box	stock=- [none ]	term not settled: stock
+Grooving blade	grooving=insteekfrees [candidate MARKOV-1984 p. 296]	term not settled: grooving
+In computer (offset path)	offset=- [none ]; path=- [none ]	another sense: the zh-CN catalogue uses no glossary word for path
+In control (G41/G42)	control=besturingssysteem [candidate EURLEX-2023-1230-NL p. 48]	term not settled: control
+Isometric view\nLook at the model from an isometric angle.	view=- [none ]	a camera or screen view in CamCraft; the glossary term is a drawing view
+Left - an open run's kerf left of travel	kerf=snijvoeg [candidate IATE 1433339]; travel=- [none ]	another sense: the zh-CN catalogue uses no glossary word for travel
+Machine file	machine file=- [none ]	term machine file: no source in the glossary
+Morphed spiral	spiral=spiraal [candidate MARKOV-1984 p. 302]	term not settled: spiral
+Move part\nShow handles to move the selected part.	part=- [none ]; part=- [none ]	term not settled: part, part
+None (plain plunge)	plunge=- [none ]	term not settled: plunge
+Orbit\nDrag to turn the camera around the model.	orbit=- [none ]	term not settled: orbit
+Pan\nDrag to move the view sideways.	view=- [none ]	a camera or screen view in CamCraft; the glossary term is a drawing view
+Part orientation	part=- [none ]	term not settled: part
+Pick origin	origin=oorsprong [candidate IATE 1425865]	term not settled: origin
+Pick through: off	through=- [none ]	another sense: the zh-CN catalogue uses no glossary word for through
+Pick through: on	through=- [none ]	another sense: the zh-CN catalogue uses no glossary word for through
+Pick through\nAllow selection through the part.	through=- [none ]; through=- [none ]; part=- [none ]	another sense: the zh-CN catalogue uses no glossary word for through, through
+Plasma torch	torch=- [none ]	term not settled: torch
+Punch - the wire runs outside the profile	wire=draad [candidate MARKOV-1984 p. 350]; profile=profiel [book-high MARKOV-1984 p. 255]	term not settled: wire
+Retract plane	retract=- [none ]; plane=vlak [candidate IATE 1406027]	term not settled: retract, plane
+Right - an open run's kerf right of travel	kerf=snijvoeg [candidate IATE 1433339]; travel=- [none ]	another sense: the zh-CN catalogue uses no glossary word for travel
+Rotate part\nShow rings to rotate the selected part.	part=- [none ]; part=- [none ]	term not settled: part, part
+Rotate: drag a ring on the selected part	part=- [none ]	term not settled: part
+Sheet top	sheet=plaatijzer [candidate MARKOV-1984 p. 291]	term not settled: sheet
+Single electrode	electrode=elektrode [candidate IATE 1369743]	term not settled: electrode
+Single-form thread mill	thread mill=- [none ]	term not settled: thread mill
+Sinker electrode	electrode=elektrode [candidate IATE 1369743]	term not settled: electrode
+Solid faces only. The edges are not drawn.	solid=- [none ]; face=vlakdraaien [candidate MARKOV-1984 p. 122]	term not settled: solid, face
+Solid faces with the edges drawn on them.	solid=- [none ]; face=vlakdraaien [candidate MARKOV-1984 p. 122]	term not settled: solid, face
+Stock box	stock=- [none ]	term not settled: stock
+Stock source	stock=- [none ]	term not settled: stock
+The same all round	round=- [none ]	another sense: the zh-CN catalogue uses no glossary word for round
+This setup	setup=- [none ]	term not settled: setup
+Thread mill	thread mill=- [none ]	term thread mill: no source in the glossary
+Threading insert	threading=schroefdraadsnijden [candidate MARKOV-1984 p. 324]; insert=snijplaatje [candidate IATE 1627586]	term not settled: threading, insert
+Three points lay the part on a plane through them.	part=- [none ]; plane=vlak [candidate IATE 1406027]; through=- [none ]	another sense: the zh-CN catalogue uses no glossary word for through
+Toolpaths\nShow or hide all cached toolpaths.	toolpath=- [none ]; toolpath=- [none ]	term not settled: toolpath, toolpath
+Turning insert	turning=draaien [candidate MARKOV-1984 p. 122]; insert=snijplaatje [candidate IATE 1627586]	term not settled: turning, insert
+World axes\nShow or hide the world origin axes.	origin=oorsprong [candidate IATE 1425865]	term not settled: origin
+a curved face	face=vlakdraaien [candidate MARKOV-1984 p. 122]	term not settled: face
+a sketch chain	sketch=schets [candidate IATE 1406164]; chain=- [none ]	term not settled: sketch, chain
+a sketch layer	sketch=schets [candidate IATE 1406164]	term not settled: sketch
+auto wire threading (AWT)	wire=draad [candidate MARKOV-1984 p. 350]; threading=schroefdraadsnijden [candidate MARKOV-1984 p. 324]	another sense: the zh-CN catalogue uses no glossary word for wire, threading
+cancels the control's wire compensation	control=besturingssysteem [candidate EURLEX-2023-1230-NL p. 48]; wire=draad [candidate MARKOV-1984 p. 350]; compensation=- [none ]	term not settled: control, wire, compensation
+click a face looking along the lathe's +Z	face=vlakdraaien [candidate MARKOV-1984 p. 122]	term not settled: face
+click a face looking away from the spindle axis	face=vlakdraaien [candidate MARKOV-1984 p. 122]; spindle axis=- [none ]	term not settled: face, spindle axis
+click a spindle-facing face	spindle=spil [candidate EURLEX-2023-1230-NL p. 41]; face=vlakdraaien [candidate MARKOV-1984 p. 122]	term not settled: spindle, face
+cuts the wire at the end of a section (AWT)	cut=snede [book-high MARKOV-1984 p. 83]; wire=draad [candidate MARKOV-1984 p. 350]; section=- [none ]	another sense: the zh-CN catalogue uses no glossary word for cut, section
+disposes of the wire tip (AWT)	wire=draad [candidate MARKOV-1984 p. 350]	term not settled: wire
+exit point	exit=- [none ]	term not settled: exit
+selects a condition; must hold {id}	condition=- [none ]	term not settled: condition
+start point	start point=- [none ]	term start point: no source in the glossary
+Dowels: {}, pitch {}	dowel=paspen [book-high MARKOV-1984 p. 101]; pitch=spoed [book-high MARKOV-1984 p. 244]	another sense: the zh-CN catalogue uses no glossary word for pitch
+On plate {} at {}	plate=- [none ]	term not settled: plate
+Sketch '{}' layers:	sketch=schets [candidate IATE 1406164]	term not settled: sketch
+Orbit {} word	orbit=- [none ]	term not settled: orbit
+Condition {n} id	condition=- [none ]	term not settled: condition
+Condition {n} name	condition=- [none ]	term not settled: condition
+Condition {n} notes	condition=- [none ]	term not settled: condition
+Post - {title}	post=- [none ]	term not settled: post
+Fixtures - {title}	fixture=werkstukhouder [candidate IATE 1629148]	another sense: the zh-CN catalogue uses no glossary word for fixture
+cutter Ø {} {}, flutes {} {}, overall {} {}	flutes=- [none ]	term not settled: flutes
+Feed ({})	feed=voeding [candidate MARKOV-1984 p. 123]	term not settled: feed
+operation {name} created	operation=- [none ]	term not settled: operation
+operation {name} retyped	operation=- [none ]	term not settled: operation
+operation {name} moved	operation=- [none ]	term not settled: operation
+{setup} stock: {words}	setup=- [none ]; stock=- [none ]	another sense: the zh-CN catalogue uses no glossary word for setup
+{setup} {done}: {words}	setup=- [none ]	another sense: the zh-CN catalogue uses no glossary word for setup
+saved {} fixture(s) to {}	fixture=werkstukhouder [candidate IATE 1629148]	another sense: the zh-CN catalogue uses no glossary word for fixture
+post: {}	post=- [none ]	term not settled: post
+tool {name}: holder {entry} set	tool=snijgereedschap [book-high MARKOV-1984 p. 327]; holder=beitelhouder [book-high MARKOV-1984 p. 327]; entry=- [none ]	another sense: the zh-CN catalogue uses no glossary word for entry
+WCS origin from the rotary pivot	WCS=coördinatenstelsel [candidate MARKOV-1984 p. 75]; origin=oorsprong [candidate IATE 1425865]; rotary=draaitafel [book-high MARKOV-1984 p. 281]	term not settled: WCS, origin
+This setup states its WCS origin from the rotary pivot	setup=- [none ]; WCS=coördinatenstelsel [candidate MARKOV-1984 p. 75]; origin=oorsprong [candidate IATE 1425865]; rotary=draaitafel [book-high MARKOV-1984 p. 281]	term not settled: setup, WCS, origin
+WCS origin from the rotary pivot: not stated	WCS=coördinatenstelsel [candidate MARKOV-1984 p. 75]; origin=oorsprong [candidate IATE 1425865]; rotary=draaitafel [book-high MARKOV-1984 p. 281]	term not settled: WCS, origin
+The post refuses this setup's rotary program until it is stated ([0, 0, 0] when the WCS origin is on the pivot).	post=- [none ]; setup=- [none ]; rotary=draaitafel [book-high MARKOV-1984 p. 281]; program=programma [book-high MARKOV-1984 p. 256]; WCS=coördinatenstelsel [candidate MARKOV-1984 p. 75]; origin=oorsprong [candidate IATE 1425865]	term not settled: post, setup, WCS, origin
+The swing checks do not judge this machine's rotary, so the post does not ask for it.	rotary=draaitafel [book-high MARKOV-1984 p. 281]; post=- [none ]	term not settled: post
+X 0, Y 0, Z 0: the WCS origin sits on the pivot.	WCS=coördinatenstelsel [candidate MARKOV-1984 p. 75]; origin=oorsprong [candidate IATE 1425865]	term not settled: WCS, origin
+The WCS origin less a point on the rotary's line (for two rotaries that turn the work, the point where their lines meet), in mm along the document axes (shown in the document unit). [0, 0, 0] when the origin sits on the pivot. The index swing check, and the check of the swept work against the mounting face and fixed fixtures, measure from this point.	WCS=coördinatenstelsel [candidate MARKOV-1984 p. 75]; origin=oorsprong [candidate IATE 1425865]; rotary=draaitafel [book-high MARKOV-1984 p. 281]; rotary=draaitafel [book-high MARKOV-1984 p. 281]; origin=oorsprong [candidate IATE 1425865]; index=indextafel [candidate MARKOV-1984 p. 162]; face=vlakdraaien [candidate MARKOV-1984 p. 122]; fixture=werkstukhouder [candidate IATE 1629148]	term not settled: WCS, origin, origin, index, face, fixture
+Add a setup to state its WCS origin from the rotary pivot.	setup=- [none ]; WCS=coördinatenstelsel [candidate MARKOV-1984 p. 75]; origin=oorsprong [candidate IATE 1425865]; rotary=draaitafel [book-high MARKOV-1984 p. 281]	term not settled: setup, WCS, origin
+WCS from pivot {axis}	WCS=coördinatenstelsel [candidate MARKOV-1984 p. 75]; axis=as [book-high MARKOV-1984 p. 35]	term not settled: WCS

@@ -1,0 +1,327 @@
+# provenance: CamCraftLabs#662 piece 5, nl; CamCraft keys at 743f1c3ed3; terms from data/glossary: strings that need a native check
+key	proposed	terms	why
+Origin	Oorsprong	origin=oorsprong [candidate IATE 1425865]	a ribbon command (set the origin) [candidate]
+Tools	Snijgereedschappen	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	plural or variant of tool
+Drill	Boor	drill=boor [book-high MARKOV-1984 p. 101]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [book-high]
+Milling 2D	Frezen 2D	milling=frezen [book-high MARKOV-1984 p. 206]	composed; terms settled
+Milling 3D	Frezen 3D	milling=frezen [book-high MARKOV-1984 p. 206]	composed; terms settled
+Turning	Draaien	turning=draaien [candidate MARKOV-1984 p. 122]	book medium [candidate]
+Wire EDM	Draadvonken	wire EDM=draadvonken [candidate IATE 1618082]	from nl.tsv [candidate]
+Face	Vlakdraaien	face=vlakdraaien [candidate MARKOV-1984 p. 122]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [candidate]
+Contour		contour=contour [book-high MARKOV-1984 p. 73]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [book-high]; same as English, no catalogue line
+Slot	Gleuf	slot=gleuf [book-high MARKOV-1984 p. 296]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [book-high]
+Thread	Schroefdraad	thread=schroefdraad [book-high MARKOV-1984 p. 286]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [book-high]
+Bore	Boring	bore=boring [book-high MARKOV-1984 p. 44]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [book-high]
+3D Finish	3D-eindbewerking	finish=eindbewerking [book-high MARKOV-1984 p. 126]	composed; terms settled
+Deburr	Afbramen	deburr=afbramen [book-high MARKOV-1984 p. 86]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [book-high]
+5-Axis Contour	5-assige contour	contour=contour [book-high MARKOV-1984 p. 73]	composed; terms settled
+Facing	Vlakdraaien	facing=vlakdraaien [book-high MARKOV-1984 p. 122]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [book-high]
+Undercut	Achtersnijding	undercut=achtersnijding [candidate IATE 1397836]	from nl.tsv [candidate]
+Groove Rough	Groef grove verwerking	groove=groef [book-high MARKOV-1984 p. 144]; rough=grove verwerking [book-high MARKOV-1984 p. 282]	composed; terms settled
+Groove Finish	Groef eindbewerking	groove=groef [book-high MARKOV-1984 p. 144]; finish=eindbewerking [book-high MARKOV-1984 p. 126]	composed; terms settled
+Threading	Schroefdraadsnijden	threading=schroefdraadsnijden [candidate MARKOV-1984 p. 324]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [candidate]
+Probe	Sonde	probe=sonde [book-high MARKOV-1984 p. 255]	operation name (crates/app operation kinds, ribbon): the glossary word may name the tool or the feature, not the operation [book-high]
+TOOLS	SNIJGEREEDSCHAPPEN	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	plural or variant of tool
+(no tools yet)	(nog geen snijgereedschappen)	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+WCS	COÖRDINATENSTELSEL	WCS=coördinatenstelsel [candidate MARKOV-1984 p. 75]	book medium [candidate]
+Tool list	Snijgereedschapslijst	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+Fixtures	Werkstukhouders	fixture=werkstukhouder [candidate IATE 1629148]	plural or variant of fixture
+tool	snijgereedschap	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	long for a ribbon cell [book-high]
+fixture	werkstukhouder	fixture=werkstukhouder [candidate IATE 1629148]	from nl.tsv [candidate]
+touch probe	tastsonde	probe=sonde [book-high MARKOV-1984 p. 255]	composed; terms settled
+Add built-in vise	Ingebouwde bankschroef toevoegen	vise=bankschroef [book-high MARKOV-1984 p. 344]	composed; terms settled
+Apply profile	Profiel toepassen	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+Apply holder	Beitelhouder toepassen	holder=beitelhouder [book-high MARKOV-1984 p. 327]	composed; terms settled
+Add tool	Snijgereedschap toevoegen	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+Dowel holes	Paspengaten	dowel=paspen [book-high MARKOV-1984 p. 101]	composed; terms settled
+Flip axis	As omkeren	axis=as [book-high MARKOV-1984 p. 35]	composed; terms settled
+Material	Materiaal	material=materiaal [candidate EURLEX-2023-1230-NL p. 16]	book medium [candidate]
+Tool	Snijgereedschap	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	long for a ribbon cell [book-high]
+Program	Programma	program=programma [book-high MARKOV-1984 p. 256]	post dialog group: program number and name [book-high]
+Axis-aligned start	As-uitgelijnde start	axis=as [book-high MARKOV-1984 p. 35]	composed; terms settled
+Finish allowance	Toegave eindbewerking	finish=eindbewerking [book-high MARKOV-1984 p. 126]; allowance=toegave [book-high MARKOV-1984 p. 23]	composed; terms settled
+Spindle speed	Toerental van de aandrijfspil	spindle speed=toerental van de aandrijfspil [candidate IATE 1629073]	long for a label [candidate]
+Stage down to Cut Z	Stapsgewijs omlaag tot snede-Z	cut=snede [book-high MARKOV-1984 p. 83]	composed; terms settled
+State the pitch	Geef de spoed op	pitch=spoed [book-high MARKOV-1984 p. 244]	composed; terms settled
+Depth allowance	Toegave diepte	allowance=toegave [book-high MARKOV-1984 p. 23]	composed; terms settled
+Wall moves by	Wand verschuift met	wall=wand [book-high MARKOV-1984 p. 347]	composed; terms settled
+Arc radius = tool radius	Boogstraal = snijgereedschapsstraal	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+Program number	Programmanummer	program=programma [book-high MARKOV-1984 p. 256]	composed; terms settled
+Program comment	Programmacommentaar	program=programma [book-high MARKOV-1984 p. 256]	composed; terms settled
+Twist tolerance	Verdraaiingstolerantie	tolerance=tolerantie [book-high MARKOV-1984 p. 327]	composed; terms settled
+4-axis (upper and lower profiles)	4-assig (bovenste en onderste profielen)	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+Limit (of tool Ø)	Limiet (van snijgereedschap-Ø)	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+Axis tolerance	Astolerantie	axis=as [book-high MARKOV-1984 p. 35]; tolerance=tolerantie [book-high MARKOV-1984 p. 327]	composed; terms settled
+Left-hand tap (posting unavailable)	Linkse tap (posten niet beschikbaar)	tap=tap [book-high MARKOV-1984 p. 318]	composed; terms settled
+Pitch	Spoed	pitch=spoed [book-high MARKOV-1984 p. 244]	hole-pattern spacing (stock_quick_op/hole_pattern.rs) as well as thread pitch [book-high]
+Feed	Voeding	feed=voeding [candidate MARKOV-1984 p. 123]	book medium [candidate]
+Climb milling	Meelopend frezen	climb milling=meelopend frezen [candidate IATE 1627541]	from nl.tsv [candidate]
+Spindle	Spil	spindle=spil [candidate EURLEX-2023-1230-NL p. 41]	book medium [candidate]
+Slot width	Gleufbreedte	slot=gleuf [book-high MARKOV-1984 p. 296]	composed; terms settled
+Feeds	Voedingen	feed=voeding [candidate MARKOV-1984 p. 123]	plural or variant of feed
+    XY zero	    XY-nulpunt	zero=nulpunt [book-high MARKOV-1984 p. 351]	composed; terms settled
+    Z zero	    Z-nulpunt	zero=nulpunt [book-high MARKOV-1984 p. 351]	composed; terms settled
+A generic vise built from these figures; edit them to match yours.	Een generieke bankschroef uit deze maten; pas ze aan zodat ze bij de jouwe passen.	vise=bankschroef [book-high MARKOV-1984 p. 344]	composed; terms settled
+Add coolant	Koelvloeistof toevoegen	coolant=koelvloeistof [book-high MARKOV-1984 p. 327]	composed; terms settled
+Add the tool first, then draw its cutter.	Voeg eerst het snijgereedschap toe en teken dan de frees.	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+Add the tool first, then draw its holder.	Voeg eerst het snijgereedschap toe en teken dan de beitelhouder.	tool=snijgereedschap [book-high MARKOV-1984 p. 327]; holder=beitelhouder [book-high MARKOV-1984 p. 327]	composed; terms settled
+Bar advance	Staafaanvoer	bar=staaf [book-high MARKOV-1984 p. 38]	composed; terms settled
+Break profile	Profiel opbreken	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+Clear wall	Wand wissen	wall=wand [book-high MARKOV-1984 p. 347]	composed; terms settled
+Coarsest pitch	Grofste spoed	pitch=spoed [book-high MARKOV-1984 p. 244]	composed; terms settled
+Convert to profile	Naar profiel omzetten	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+Corner radius	Afrondingsstraal	corner radius=afrondingsstraal [candidate IATE 1628322]	from nl.tsv [candidate]
+Delete profile	Profiel verwijderen	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+Derive extruded profile	Geëxtrudeerd profiel afleiden	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+Derive spun profile	Gedraaid profiel afleiden	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+Dowel pair	Paspenpaar	dowel=paspen [book-high MARKOV-1984 p. 101]	composed; terms settled
+Draw holder	Beitelhouder tekenen	holder=beitelhouder [book-high MARKOV-1984 p. 327]	composed; terms settled
+Drop the axis picks.	Laat de askeuzes vallen.	axis=as [book-high MARKOV-1984 p. 35]	composed; terms settled
+Edit tool shape	Snijgereedschapsvorm bewerken	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+Finest pitch	Fijnste spoed	pitch=spoed [book-high MARKOV-1984 p. 244]	composed; terms settled
+Flute length	Spaangroeflengte	flute length=spaangroeflengte [candidate IATE 1627239]	from nl.tsv [candidate]
+Holder diameter	Beitelhouderdiameter	holder=beitelhouder [book-high MARKOV-1984 p. 327]	composed; terms settled
+Holder length	Beitelhouderlengte	holder=beitelhouder [book-high MARKOV-1984 p. 327]	composed; terms settled
+Library holder	Bibliotheekbeitelhouder	holder=beitelhouder [book-high MARKOV-1984 p. 327]	composed; terms settled
+Measured wear	Gemeten slijtage	wear=slijtage [book-high MARKOV-1984 p. 349]	composed; terms settled
+New coolant	Nieuwe koelvloeistof	coolant=koelvloeistof [book-high MARKOV-1984 p. 327]	composed; terms settled
+New coolant code	Nieuwe koelvloeistofcode	coolant=koelvloeistof [book-high MARKOV-1984 p. 327]	composed; terms settled
+New tool	Nieuw snijgereedschap	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+New tool…	Nieuw snijgereedschap…	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+No tools match the filters.	Geen snijgereedschappen voldoen aan de filters.	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+Place profile	Profiel plaatsen	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+Profile X	Profiel X	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+Profile Y	Profiel Y	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+Profile angle (deg)	Profielhoek (gr.)	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+Remove this coolant from the machine	Verwijder deze koelvloeistof van de machine	coolant=koelvloeistof [book-high MARKOV-1984 p. 327]	composed; terms settled
+Reset to Program's unit	Terugzetten naar de eenheid van het programma	program=programma [book-high MARKOV-1984 p. 256]	composed; terms settled
+Run the wall's axis the other way.	Laat de as van de wand de andere kant op lopen.	wall=wand [book-high MARKOV-1984 p. 347]; axis=as [book-high MARKOV-1984 p. 35]	composed; terms settled
+Start or stop the tool at the playhead	Start of stop het snijgereedschap bij de afspeelkop	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+The angle about the axis it landed on, applied after the landing.	De hoek om de as waarop het landde, toegepast na het landen.	axis=as [book-high MARKOV-1984 p. 35]	composed; terms settled
+Tool type	Snijgereedschapstype	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+add axis	as toevoegen	axis=as [book-high MARKOV-1984 p. 35]	composed; terms settled
+add coolant	koelvloeistof toevoegen	coolant=koelvloeistof [book-high MARKOV-1984 p. 327]	composed; terms settled
+an identical tool is skipped, a different tool of a taken name comes in as \"Name (2)\"	een identiek snijgereedschap wordt overgeslagen, een ander snijgereedschap met een bestaande naam komt binnen als \"Name (2)\"	tool=snijgereedschap [book-high MARKOV-1984 p. 327]; tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+attach the holder with this placement (one undo step)	bevestig de beitelhouder met deze plaatsing (één ongedaan-maakstap)	holder=beitelhouder [book-high MARKOV-1984 p. 327]	composed; terms settled
+max tool length	max. lengte snijgereedschap	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+mm above holder	mm boven beitelhouder	holder=beitelhouder [book-high MARKOV-1984 p. 327]	composed; terms settled
+no tools in the document - the Tools page has a catalog	geen snijgereedschappen in het document - de pagina Snijgereedschappen heeft een catalogus	tool=snijgereedschap [book-high MARKOV-1984 p. 327]; tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+set the library holder as the tool's holder (one undo step); the tool keeps the holder by name until its profile is edited	stel de bibliotheekbeitelhouder in als beitelhouder van het snijgereedschap (één ongedaan-maakstap); het snijgereedschap houdt de beitelhouder op naam tot zijn profiel wordt bewerkt	holder=beitelhouder [book-high MARKOV-1984 p. 327]; tool=snijgereedschap [book-high MARKOV-1984 p. 327]; holder=beitelhouder [book-high MARKOV-1984 p. 327]; tool=snijgereedschap [book-high MARKOV-1984 p. 327]; holder=beitelhouder [book-high MARKOV-1984 p. 327]; profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+the holder is a cylinder with the holder diameter and length, redrawn as they change	de beitelhouder is een cilinder met de diameter en lengte van de beitelhouder, opnieuw getekend zodra ze wijzigen	holder=beitelhouder [book-high MARKOV-1984 p. 327]; holder=beitelhouder [book-high MARKOV-1984 p. 327]	composed; terms settled
+the model direction of the lathe's +Z: from the chuck toward the free end	de modelrichting van de +Z van de draaibank: van de klauwplaat naar het vrije uiteinde	chuck=klauwplaat [book-high MARKOV-1984 p. 59]	composed; terms settled
+Add DXF profile…	DXF-profiel toevoegen…	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+cutter profile not set: 	profiel van de frees niet ingesteld: 	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+from the library holder BT30 ER20	van de bibliotheekbeitelhouder BT30 ER20	holder=beitelhouder [book-high MARKOV-1984 p. 327]	composed; terms settled
+holder profile not set: 	profiel van de beitelhouder niet ingesteld: 	holder=beitelhouder [book-high MARKOV-1984 p. 327]; profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+tool not updated: 	snijgereedschap niet bijgewerkt: 	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+click the lower point of pair {} (a vertex of the lower profile)	klik op het onderste punt van paar {} (een hoekpunt van het onderste profiel)	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+click the upper point of pair {} (a vertex of the upper profile)	klik op het bovenste punt van paar {} (een hoekpunt van het bovenste profiel)	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+one tool radius, {}	één snijgereedschapsstraal, {}	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+{}: the drawing states no units - choose Millimeters or Inches	{}: de tekening geeft geen eenheden op - kies Millimeter of Inch	drawing=tekening [book-high MARKOV-1984 p. 101]	composed; terms settled
+axis picked: {}	gekozen as: {}	axis=as [book-high MARKOV-1984 p. 35]	composed; terms settled
+no axis is being picked - click Pick +Y {} or Pick +X {} first	er wordt geen as gekozen - klik eerst op +Y kiezen {} of +X kiezen {}	axis=as [book-high MARKOV-1984 p. 35]	composed; terms settled
+Reference spun profile: {} pts	Referentieprofiel gedraaid: {} pnt.	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+Reference extruded profile ({}): {} pts, depth {}	Referentieprofiel geëxtrudeerd ({}): {} pnt., diepte {}	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+In use: the imported holder {}. Apply profile replaces it.	In gebruik: de geïmporteerde beitelhouder {}. Profiel toepassen vervangt die.	holder=beitelhouder [book-high MARKOV-1984 p. 327]; profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+Tool shape: {}	Snijgereedschapsvorm: {}	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+applies the wall's axis onto {}	past de as van de wand toe op {}	wall=wand [book-high MARKOV-1984 p. 347]; axis=as [book-high MARKOV-1984 p. 35]	composed; terms settled
+Coolant {} custom name	Koelvloeistof {} eigen naam	coolant=koelvloeistof [book-high MARKOV-1984 p. 327]	composed; terms settled
+{label}: no axis flipped	{label}: geen as omgekeerd	axis=as [book-high MARKOV-1984 p. 35]	composed; terms settled
+{label}: {axes} flipped - the posted program is mirrored	{label}: {axes} omgekeerd - het geposte programma is gespiegeld	program=programma [book-high MARKOV-1984 p. 256]	composed; terms settled
+Tool stays inside {noun}{off}: its edge touches it, its centre runs {r} in.	Snijgereedschap blijft binnen {noun}{off}: de rand raakt het, het midden loopt {r} naar binnen.	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+Tool as {kind} cuts: the whole tool stays inside the area.	Snijgereedschap zoals de snede van {kind}: het hele snijgereedschap blijft binnen het gebied.	tool=snijgereedschap [book-high MARKOV-1984 p. 327]; cut=snede [book-high MARKOV-1984 p. 83]; tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+DXF profile not placed: {err}	DXF-profiel niet geplaatst: {err}	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+DXF profile not moved: {err}	DXF-profiel niet verplaatst: {err}	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+tool list ({count} tool(s)) written to {}	snijgereedschapslijst ({count} snijgereedschap/-pen) geschreven naar {}	tool=snijgereedschap [book-high MARKOV-1984 p. 327]; tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+tool list write failed: {err}	schrijven van snijgereedschapslijst mislukt: {err}	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+program number not set: {err}	programmanummer niet ingesteld: {err}	program=programma [book-high MARKOV-1984 p. 256]	composed; terms settled
+{name} suppressed: left out of the posted program	{name} onderdrukt: weggelaten uit het geposte programma	program=programma [book-high MARKOV-1984 p. 256]	composed; terms settled
+{name} back in the posted program	{name} weer terug in het geposte programma	program=programma [book-high MARKOV-1984 p. 256]	composed; terms settled
+tool {name}: attached piece	snijgereedschap {name}: bijgevoegd stuk	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+mod vise not placed: {err}	mod-bankschroef niet geplaatst: {err}	vise=bankschroef [book-high MARKOV-1984 p. 344]	composed; terms settled
+mod vise not re-fitted: {err}	mod-bankschroef niet opnieuw gepast: {err}	vise=bankschroef [book-high MARKOV-1984 p. 344]	composed; terms settled
+tool {name}: holder back to its parametric cylinder	snijgereedschap {name}: beitelhouder terug naar zijn parametrische cilinder	tool=snijgereedschap [book-high MARKOV-1984 p. 327]; holder=beitelhouder [book-high MARKOV-1984 p. 327]	composed; terms settled
+tool {name}: holder profile set	snijgereedschap {name}: beitelhouderprofiel ingesteld	tool=snijgereedschap [book-high MARKOV-1984 p. 327]; holder=beitelhouder [book-high MARKOV-1984 p. 327]; profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+holder not set: {err}	beitelhouder niet ingesteld: {err}	holder=beitelhouder [book-high MARKOV-1984 p. 327]	composed; terms settled
+holder profile invalid: {e}	beitelhouderprofiel ongeldig: {e}	holder=beitelhouder [book-high MARKOV-1984 p. 327]; profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+tool {}: loaded half-profile from {label}; edit or Apply profile	snijgereedschap {}: half-profiel geladen uit {label}; bewerk of pas Profiel toepassen toe	tool=snijgereedschap [book-high MARKOV-1984 p. 327]; profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+STEP profile not imported: {err}	STEP-profiel niet geïmporteerd: {err}	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+holder profile not converted: {err}	beitelhouderprofiel niet omgezet: {err}	holder=beitelhouder [book-high MARKOV-1984 p. 327]; profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+tool not added: {err}	snijgereedschap niet toegevoegd: {err}	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+tool not updated: {err}	snijgereedschap niet bijgewerkt: {err}	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+deleted tool {name}	snijgereedschap {name} verwijderd	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+tool not deleted: {err}	snijgereedschap niet verwijderd: {err}	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+2D Contour {}: ({} {}, {} {}) on '{}' - Apply or Generate to commit	2D-contour {}: ({} {}, {} {}) op '{}' - Toepassen of Genereren om vast te leggen	contour=contour [book-high MARKOV-1984 p. 73]	composed; terms settled
+loaded {kind} DXF profile from {file_label}	{kind} DXF-profiel geladen uit {file_label}	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+DXF profile not loaded: {err}	DXF-profiel niet geladen: {err}	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+{name}: derived {kind} reference profile	{name}: afgeleid {kind} referentieprofiel	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+'{name}' has no profile to export as DXF	'{name}' heeft geen profiel om als DXF te exporteren	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+exported {name} profile DXF to {}	profiel van {name} als DXF geëxporteerd naar {}	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+placed built-in vise {name}	ingebouwde bankschroef {name} geplaatst	vise=bankschroef [book-high MARKOV-1984 p. 344]	composed; terms settled
+vise not placed: {err}	bankschroef niet geplaatst: {err}	vise=bankschroef [book-high MARKOV-1984 p. 344]	composed; terms settled
+vise not changed: {err}	bankschroef niet gewijzigd: {err}	vise=bankschroef [book-high MARKOV-1984 p. 344]	composed; terms settled
+tool {name}: cutter drawn from its numbers	snijgereedschap {name}: frees getekend uit zijn getallen	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+tool {name}: cutter profile set	snijgereedschap {name}: profiel van de frees ingesteld	tool=snijgereedschap [book-high MARKOV-1984 p. 327]; profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+tool {name} updated with its cutter profile	snijgereedschap {name} bijgewerkt met het profiel van zijn frees	tool=snijgereedschap [book-high MARKOV-1984 p. 327]; profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+holder Ø {} × {} {mm}, from {} to {} {mm} above the tip	beitelhouder Ø {} × {} {mm}, van {} tot {} {mm} boven de punt	holder=beitelhouder [book-high MARKOV-1984 p. 327]	composed; terms settled
+Tool list - {title}	Snijgereedschapslijst - {title}	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+Nothing was written to {file}; a program already there is unchanged.	Er is niets naar {file} geschreven; een programma dat er al staat blijft ongewijzigd.	program=programma [book-high MARKOV-1984 p. 256]	composed; terms settled
+Move along {letter} axis	Beweeg langs {letter}-as	axis=as [book-high MARKOV-1984 p. 35]	composed; terms settled
+Turn about {letter} axis	Draai om {letter}-as	axis=as [book-high MARKOV-1984 p. 35]	composed; terms settled
+Auto -> {name} for this tool and a depth of {}	Auto -> {name} voor dit snijgereedschap en een diepte van {}	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+       {axes} {} flipped - the program is mirrored on {}\n	       {axes} {} omgekeerd - het programma is gespiegeld op {}\n	program=programma [book-high MARKOV-1984 p. 256]	composed; terms settled
+      (tool '{}' is no longer in the document)\n	      (snijgereedschap '{}' staat niet meer in het document)\n	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+  {} - the program is mirrored in {l} for this machine\n	  {} - het programma is gespiegeld in {l} voor deze machine\n	program=programma [book-high MARKOV-1984 p. 256]	composed; terms settled
+ (nose_to_axis less the {:.3} mm stack under the rotary: {})	 (nose_to_axis min de stapel van {:.3} mm onder de draaitafel: {})	rotary=draaitafel [book-high MARKOV-1984 p. 281]	composed; terms settled
+\"library\" must be a holder library name (see list_holder_library), got {v}	\"library\" moet een naam van een beitelhouderbibliotheek zijn (zie list_holder_library), kreeg {v}	holder=beitelhouder [book-high MARKOV-1984 p. 327]	composed; terms settled
+\"stock_point\" has no axis \"{k}\" - give x, y and z	\"stock_point\" heeft geen as \"{k}\" - geef x, y en z op	axis=as [book-high MARKOV-1984 p. 35]	composed; terms settled
+'{entity}' carries no geometry to probe	'{entity}' draagt geen geometrie om te sonderen	probe=sonde [book-high MARKOV-1984 p. 255]	composed; terms settled
+'{name}' in the library names something in the document that is not a tool; nothing imported	'{name}' in de bibliotheek noemt iets in het document dat geen snijgereedschap is; niets geïmporteerd	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+'{name}' is generated from its own profile; edit that profile instead of deriving a reference profile	'{name}' wordt gegenereerd uit zijn eigen profiel; bewerk dat profiel in plaats van een referentieprofiel af te leiden	profile=profiel [book-high MARKOV-1984 p. 255]; profile=profiel [book-high MARKOV-1984 p. 255]; profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+'{name}' is not a DXF profile	'{name}' is geen DXF-profiel	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+'{name}' is not a usable name for a DXF profile	'{name}' is geen bruikbare naam voor een DXF-profiel	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+'{name}' is not a usable name for a text profile	'{name}' is geen bruikbare naam voor een tekstprofiel	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+'{}' is a DXF profile without its drawing	'{}' is een DXF-profiel zonder zijn tekening	profile=profiel [book-high MARKOV-1984 p. 255]; drawing=tekening [book-high MARKOV-1984 p. 101]	composed; terms settled
+'{}' is a model, not a DXF profile	'{}' is een model, geen DXF-profiel	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+'{}' is not a usable name for a DXF profile	'{}' is geen bruikbare naam voor een DXF-profiel	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+'{}' names no tool	'{}' benoemt geen snijgereedschap	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+'{}' records a chord error and an unknown fidelity at once	'{}' legt tegelijk een koordefout en een onbekende nauwkeurigheid vast	chord=koorde [book-high MARKOV-1984 p. 59]	composed; terms settled
+'{}' records a file tolerance without a known model chord	'{}' legt een bestandstolerantie vast zonder bekende modelkoorde	tolerance=tolerantie [book-high MARKOV-1984 p. 327]; chord=koorde [book-high MARKOV-1984 p. 59]	composed; terms settled
+Boring needs a boring bar, '{}' is a {}	Uitboring vereist een boorstang, '{}' is een {}	boring=uitboring [book-high MARKOV-1984 p. 44]; boring bar=boorstang [book-high MARKOV-1984 p. 44]	composed; terms settled
+DXF profile '{name}': {why}	DXF-profiel '{name}': {why}	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+DXF profile '{}' is missing	DXF-profiel '{}' ontbreekt	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+From selection: room {l:.3} x {w:.3} mm - the slot stays inside it	Uit selectie: ruimte {l:.3} x {w:.3} mm - de gleuf blijft erbinnen	slot=gleuf [book-high MARKOV-1984 p. 296]	composed; terms settled
+Mod vise {}	Mod-bankschroef {}	vise=bankschroef [book-high MARKOV-1984 p. 344]	composed; terms settled
+Mod vise {} {s}	Mod-bankschroef {} {s}	vise=bankschroef [book-high MARKOV-1984 p. 344]	composed; terms settled
+Reduced fidelity: surfaces are approximated to within {}	Verminderde nauwkeurigheid: oppervlakken zijn benaderd tot binnen {}	surface=oppervlakte [book-high MARKOV-1984 p. 314]	composed; terms settled
+TOOL LIST - {title}\n	SNIJGEREEDSCHAPSLIJST - {title}\n	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+a dowel pair needs two different holes (got {} twice)	een paspenpaar heeft twee verschillende gaten nodig (kreeg {} tweemaal)	dowel=paspen [book-high MARKOV-1984 p. 101]	composed; terms settled
+a mod vise pair runs along a grid row or column: turn it 0, 90, 180 or 270 degrees (got {yaw_deg})	een mod-bankschroefpaar loopt langs een rasterrij of -kolom: draai het 0, 90, 180 of 270 graden (kreeg {yaw_deg})	vise=bankschroef [book-high MARKOV-1984 p. 344]	composed; terms settled
+a primitive names layer {layer}, which the profile does not list	een primitief noemt laag {layer}, die het profiel niet vermeldt	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+a self-centering vise has no screw housing: housing length and height must be 0 (got {} and {} mm)	een zelfcentrerende bankschroef heeft geen spindelhuis: huislengte en -hoogte moeten 0 zijn (kreeg {} en {} mm)	vise=bankschroef [book-high MARKOV-1984 p. 344]	composed; terms settled
+a {kind} cuts its authored slot at depth - there is no area to bound	een {kind} maakt zijn getekende gleuf in een snede op diepte - er is geen gebied om te begrenzen	cut=snede [book-high MARKOV-1984 p. 83]; slot=gleuf [book-high MARKOV-1984 p. 296]	composed; terms settled
+ambiguous target coordinate system '{wanted}' on tool '{tool_name}' ({}); specify target_piece	dubbelzinnig doelcoördinatensysteem '{wanted}' op snijgereedschap '{tool_name}' ({}); geef target_piece op	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+bad axis \"{other}\": give \"z\", \"x\" or \"y\"	ongeldige as \"{other}\": geef \"z\", \"x\" of \"y\"	axis=as [book-high MARKOV-1984 p. 35]	composed; terms settled
+bad tool definition: {e}	ongeldige snijgereedschapsdefinitie: {e}	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+bad tool patch: \"{k}\" is not edited by edit_tool - tool {name} keeps its {k}	ongeldige snijgereedschapspatch: \"{k}\" wordt niet bewerkt door edit_tool - snijgereedschap {name} behoudt zijn {k}	tool=snijgereedschap [book-high MARKOV-1984 p. 327]; tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+bad tool patch: {e}	ongeldige snijgereedschapspatch: {e}	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+because the program posted with {chosen_label}	omdat het programma met {chosen_label} is gepost	program=programma [book-high MARKOV-1984 p. 256]	composed; terms settled
+blade '{tool_name}' states no touched-off corner - set its lathe orientation in the tool editor	mes '{tool_name}' geeft geen aangeraakte hoek op - stel de draaibankoriëntatie in de snijgereedschapseditor in	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+both picked profiles lie at Z{:.3} - a 4-axis cut pairs an upper profile with a lower one at another height	beide gekozen profielen liggen op Z{:.3} - een 4-assige snede koppelt een bovenste profiel aan een onderste op een andere hoogte	profile=profiel [book-high MARKOV-1984 p. 255]; cut=snede [book-high MARKOV-1984 p. 83]; profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+counterbore needs \"{k}\"	verzinkboor heeft \"{k}\" nodig	counterbore=verzinkboor [book-high MARKOV-1984 p. 78]	composed; terms settled
+dowels needs \"{k}\"	paspennen hebben \"{k}\" nodig	dowel=paspen [book-high MARKOV-1984 p. 101]	composed; terms settled
+holder profile conversion failed: {e}	omzetting van beitelhouderprofiel mislukt: {e}	holder=beitelhouder [book-high MARKOV-1984 p. 327]; profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+holder profile: {e}	beitelhouderprofiel: {e}	holder=beitelhouder [book-high MARKOV-1984 p. 327]; profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+holder {n} (machine default - judged no smaller than the tool's holder cylinder)	beitelhouder {n} (machinestandaard - beoordeeld als niet kleiner dan de beitelhouder-cilinder van het snijgereedschap)	holder=beitelhouder [book-high MARKOV-1984 p. 327]; tool=snijgereedschap [book-high MARKOV-1984 p. 327]; holder=beitelhouder [book-high MARKOV-1984 p. 327]	composed; terms settled
+invalid profile: {e}	ongeldig profiel: {e}	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+its tool '{}' no longer exists	zijn snijgereedschap '{}' bestaat niet meer	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+layer '{layer}' is no longer in DXF profile '{}' - re-pick it	laag '{layer}' staat niet meer in DXF-profiel '{}' - kies opnieuw	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+layer '{layer}' is not in DXF profile '{}'	laag '{layer}' staat niet in DXF-profiel '{}'	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+mod vise '{adjustable}' not re-fitted: {e}	mod-bankschroef '{adjustable}' niet opnieuw gepast: {e}	vise=bankschroef [book-high MARKOV-1984 p. 344]	composed; terms settled
+model '{name}' was {TOO_COARSE} (surfaces are approximated to within {})	model '{name}' was {TOO_COARSE} (oppervlakken zijn benaderd tot binnen {})	surface=oppervlakte [book-high MARKOV-1984 p. 314]	composed; terms settled
+needs the upper guide {w:.3} mm off in {letter}, and machine {} states no {letter} axis	vereist de bovenste geleider {w:.3} mm verschoven in {letter}, en machine {} geeft geen {letter}-as op	axis=as [book-high MARKOV-1984 p. 35]	composed; terms settled
+no DXF profile named '{name}'	geen DXF-profiel met de naam '{name}'	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+no built-in vise '{label}' (one of {})	geen ingebouwde bankschroef '{label}' (een van {})	vise=bankschroef [book-high MARKOV-1984 p. 344]	composed; terms settled
+no catalog tool named '{c}' - see list_tool_catalog	geen catalogus-snijgereedschap met de naam '{c}' - zie list_tool_catalog	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+no complementary coordinate system on tool '{tool_name}' for '{}' ({}) (available: [{}])	geen complementair coördinatensysteem op snijgereedschap '{tool_name}' voor '{}' ({}) (beschikbaar: [{}])	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+no mod vise preset '{label}' (one of {})	geen mod-bankschroefvoorinstelling '{label}' (een van {})	vise=bankschroef [book-high MARKOV-1984 p. 344]	composed; terms settled
+no model named '{name}' - import a model or DXF profile first	geen model met de naam '{name}' - importeer eerst een model of DXF-profiel	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+no tool named '{name}'	geen snijgereedschap met de naam '{name}'	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+no tool named '{}'	geen snijgereedschap met de naam '{}'	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+playback could not cut {}: {e}	afspelen kon de snede {} niet uitvoeren: {e}	cut=snede [book-high MARKOV-1984 p. 83]	composed; terms settled
+program comment is {len} characters - at most {PROGRAM_COMMENT_MAX}	programmacommentaar is {len} tekens - maximaal {PROGRAM_COMMENT_MAX}	program=programma [book-high MARKOV-1984 p. 256]	composed; terms settled
+program number \"{t}\" is not a whole number	programmanummer \"{t}\" is geen geheel getal	program=programma [book-high MARKOV-1984 p. 256]	composed; terms settled
+program number \"{t}\" is outside 1 to {PROGRAM_NUMBER_MAX} (O0001-O9999)	programmanummer \"{t}\" ligt buiten 1 tot {PROGRAM_NUMBER_MAX} (O0001-O9999)	program=programma [book-high MARKOV-1984 p. 256]	composed; terms settled
+program number {n} is outside 1 to 9999	programmanummer {n} ligt buiten 1 tot 9999	program=programma [book-high MARKOV-1984 p. 256]	composed; terms settled
+program number {n} is outside 1 to {PROGRAM_NUMBER_MAX} (O0001-O9999)	programmanummer {n} ligt buiten 1 tot {PROGRAM_NUMBER_MAX} (O0001-O9999)	program=programma [book-high MARKOV-1984 p. 256]	composed; terms settled
+surfaces are approximated to within {}	oppervlakken zijn benaderd tot binnen {}	surface=oppervlakte [book-high MARKOV-1984 p. 314]	composed; terms settled
+target coordinate system '{wanted}' not found on tool '{tool_name}' (available: [{}])	doelcoördinatensysteem '{wanted}' niet gevonden op snijgereedschap '{tool_name}' (beschikbaar: [{}])	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+tessellation reported a chord error of {chord} mm	tessellatie meldde een koordefout van {chord} mm	chord=koorde [book-high MARKOV-1984 p. 59]; chord=koorde [book-high MARKOV-1984 p. 59]	composed; terms settled
+the DXF profile '{profile}' is placed in '{name}' - delete it first	het DXF-profiel '{profile}' is geplaatst in '{name}' - verwijder het eerst	profile=profiel [book-high MARKOV-1984 p. 255]; profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+the extracted surface has {open} open edges - refused, not written	het uitgelezen oppervlak heeft {open} open randen - geweigerd, niet geschreven	surface=oppervlakte [book-high MARKOV-1984 p. 314]	composed; terms settled
+the largest straight slot inside it, {:.3} mm long and {:.3} mm wide, covers only {:.1}% of it	de langste rechte gleuf erin, {:.3} mm lang en {:.3} mm breed, bedekt slechts {:.1}% ervan	slot=gleuf [book-high MARKOV-1984 p. 296]	composed; terms settled
+the picked open edges are at different heights (Z {} and Z {}) - an open-edge band needs both walls at one height; pick the two top edges of the slot	de gekozen open randen liggen op verschillende hoogten (Z {} en Z {}) - een open-randband heeft beide wanden op één hoogte nodig; kies de twee bovenranden van de gleuf	wall=wand [book-high MARKOV-1984 p. 347]; slot=gleuf [book-high MARKOV-1984 p. 296]	composed; terms settled
+the selection names '{}', which is not a DXF profile	de selectie noemt '{}', dat geen DXF-profiel is	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+the slot on '{}' has no usable width	de gleuf op '{}' heeft geen bruikbare breedte	slot=gleuf [book-high MARKOV-1984 p. 296]	composed; terms settled
+the {:.3} mm hole at ({:.3}, {:.3}) is wider than the {:.3} mm drill: it is drilled {:.3} mm (a pilot) - use a {:.3} mm drill, or follow with a Bore or a reamer	het gat van {:.3} mm op ({:.3}, {:.3}) is breder dan de boor van {:.3} mm: het wordt {:.3} mm geboord (voorboring) - gebruik een boor van {:.3} mm, of volg met een boring of een ruimer	drill=boor [book-high MARKOV-1984 p. 101]; drill=boor [book-high MARKOV-1984 p. 101]; bore=boring [book-high MARKOV-1984 p. 44]	composed; terms settled
+thread depth {depth} is not a length	schroefdraaddiepte {depth} is geen lengte	thread=schroefdraad [book-high MARKOV-1984 p. 286]	composed; terms settled
+tool \"{tool}\" not found	snijgereedschap \"{tool}\" niet gevonden	tool=snijgereedschap [book-high MARKOV-1984 p. 327]; tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+tool #{n} has no name	snijgereedschap #{n} heeft geen naam	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+tool '{name}' appears twice in the library	snijgereedschap '{name}' staat twee keer in de bibliotheek	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+tool '{name}' has no definition	snijgereedschap '{name}' heeft geen definitie	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+tool '{name}': DXF unreadable: {e}	snijgereedschap '{name}': DXF onleesbaar: {e}	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+tool '{name}': cutter profile: {e}	snijgereedschap '{name}': profiel van de frees: {e}	tool=snijgereedschap [book-high MARKOV-1984 p. 327]; profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+tool '{name}': holder is malformed: {e}	snijgereedschap '{name}': beitelhouder is misvormd: {e}	tool=snijgereedschap [book-high MARKOV-1984 p. 327]; holder=beitelhouder [book-high MARKOV-1984 p. 327]	composed; terms settled
+tool '{name}': holder profile: {e}	snijgereedschap '{name}': beitelhouderprofiel: {e}	tool=snijgereedschap [book-high MARKOV-1984 p. 327]; holder=beitelhouder [book-high MARKOV-1984 p. 327]; profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+tool '{n}': {key} not written: {err}	snijgereedschap '{n}': {key} niet geschreven: {err}	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+tool '{tool_name}' carries a drawn holder profile - place a modelled piece first before attaching modular pieces	snijgereedschap '{tool_name}' draagt een getekend beitelhouderprofiel - plaats eerst een gemodelleerd stuk voordat je modulaire stukken bevestigt	tool=snijgereedschap [book-high MARKOV-1984 p. 327]; holder=beitelhouder [book-high MARKOV-1984 p. 327]; profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+tool '{tool_name}' states no lathe orientation (1-9) - set it in the tool editor	snijgereedschap '{tool_name}' geeft geen draaibankoriëntatie (1-9) op - stel die in de snijgereedschapseditor in	tool=snijgereedschap [book-high MARKOV-1984 p. 327]; tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+tool '{tool}': holder profile: {e}	snijgereedschap '{tool}': beitelhouderprofiel: {e}	tool=snijgereedschap [book-high MARKOV-1984 p. 327]; tool=snijgereedschap [book-high MARKOV-1984 p. 327]; holder=beitelhouder [book-high MARKOV-1984 p. 327]; profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+tool {} is not in the library	snijgereedschap {} staat niet in de bibliotheek	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+tools '{other}' and '{}' both claim T{n}	snijgereedschappen '{other}' en '{}' claimen allebei T{n}	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+two DXF profiles are named '{}'	twee DXF-profielen heten '{}'	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+unknown coolant '{s}' - one of {}	onbekende koelvloeistof '{s}' - een van {}	coolant=koelvloeistof [book-high MARKOV-1984 p. 327]	composed; terms settled
+unknown profile kind '{other}' (expected \"spun\" or \"extruded\")	onbekend profieltype '{other}' (verwacht \"spun\" of \"extruded\")	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+vise dovetail lip needs both a height and a depth, or neither (got lip height {} and lip depth {} mm)	de zwaluwstaartlip van de bankschroef heeft zowel een hoogte als een diepte nodig, of geen van beide (kreeg liphoogte {} en lipdiepte {} mm)	vise=bankschroef [book-high MARKOV-1984 p. 344]; dovetail=zwaluwstaart [book-high MARKOV-1984 p. 101]	composed; terms settled
+vise grip step needs both a depth and a width, or neither (got grip step depth {} and grip step width {} mm)	de gripstap van de bankschroef heeft zowel een diepte als een breedte nodig, of geen van beide (kreeg gripstapdiepte {} en gripstapbreedte {} mm)	vise=bankschroef [book-high MARKOV-1984 p. 344]	composed; terms settled
+vise min opening {:.3} mm must be less than its max opening {:.3} mm	min. opening van de bankschroef {:.3} mm moet kleiner zijn dan zijn max. opening {:.3} mm	vise=bankschroef [book-high MARKOV-1984 p. 344]	composed; terms settled
+vise {what} must be a finite length (got {v})	bankschroef {what} moet een eindige lengte zijn (kreeg {v})	vise=bankschroef [book-high MARKOV-1984 p. 344]	composed; terms settled
+vise {what} must not be negative (got {v} mm)	bankschroef {what} mag niet negatief zijn (kreeg {v} mm)	vise=bankschroef [book-high MARKOV-1984 p. 344]	composed; terms settled
+{hole} - the model would import with walls missing; re-export the model, or import an STL	{hole} - het model zou met ontbrekende wanden worden geïmporteerd; exporteer het model opnieuw, of importeer een STL	wall=wand [book-high MARKOV-1984 p. 347]	composed; terms settled
+{kind}: a slot width of {width} mm cannot be fitted to its selection	{kind}: een gleufbreedte van {width} mm past niet bij zijn selectie	slot=gleuf [book-high MARKOV-1984 p. 296]	composed; terms settled
+{kind}: endpoint {name} ({:.3}, {:.3}) lies outside the selected region - the slot would cut past the selection into the model; move the endpoints inside the selection or change the selection	{kind}: eindpunt {name} ({:.3}, {:.3}) ligt buiten het gekozen gebied - de gleuf zou met een snede voorbij de selectie in het model gaan; verplaats de eindpunten binnen de selectie of wijzig de selectie	slot=gleuf [book-high MARKOV-1984 p. 296]; cut=snede [book-high MARKOV-1984 p. 83]	composed; terms settled
+{kind}: the bar the centre-cutting audit reads cannot be built: {e}	{kind}: de staaf die de audit van middensnijden leest kan niet worden opgebouwd: {e}	bar=staaf [book-high MARKOV-1984 p. 38]	composed; terms settled
+{kind}: the selection resolves to no region, so nothing confines the slot	{kind}: de selectie levert geen gebied op, dus niets begrenst de gleuf	slot=gleuf [book-high MARKOV-1984 p. 296]	composed; terms settled
+{label} has no points to read a profile from	{label} heeft geen punten om een profiel uit te lezen	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+{label} is no longer in DXF profile '{}' - re-pick it	{label} staat niet meer in DXF-profiel '{}' - kies opnieuw	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+{list}: not a coolant list	{list}: geen koelvloeistoflijst	coolant=koelvloeistof [book-high MARKOV-1984 p. 327]	composed; terms settled
+{name}: drill {} carries no sane point cone (tip angle {})	{name}: boor {} heeft geen redelijke puntkegel (tophoek {})	drill=boor [book-high MARKOV-1984 p. 101]	composed; terms settled
+{name}: left-hand tap {} is not supported by posting	{name}: linkse tap {} wordt niet ondersteund bij het posten	tap=tap [book-high MARKOV-1984 p. 318]	composed; terms settled
+{name}: the workpiece's top does not resolve	{name}: de bovenkant van het werkstuk is niet te bepalen	workpiece=werkstuk [book-high MARKOV-1984 p. 350]	composed; terms settled
+{name}: tool {} is not in the library	{name}: snijgereedschap {} staat niet in de bibliotheek	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+{name}: tool {} runs {rpm:.0} rpm, above the machine's {hi:.0}	{name}: snijgereedschap {} draait {rpm:.0} rpm, boven de {hi:.0} van de machine	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+{name}: tool {} runs {rpm:.0} rpm, below the machine's {lo:.0}	{name}: snijgereedschap {} draait {rpm:.0} rpm, onder de {lo:.0} van de machine	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+{rpm:.0} rpm held to the tool's maximum {hi:.0}	{rpm:.0} rpm beperkt tot het maximum van het snijgereedschap, {hi:.0}	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+{why} - fix the tool before posting	{why} - herstel het snijgereedschap voor het posten	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+{} - or place the vise by position instead	{} - of plaats de bankschroef op positie	vise=bankschroef [book-high MARKOV-1984 p. 344]	composed; terms settled
+{} holder{s} in the file not imported	{} beitelhouder{s} in het bestand niet geïmporteerd	holder=beitelhouder [book-high MARKOV-1984 p. 327]	composed; terms settled
+{} is no longer in DXF profile '{}'	{} staat niet meer in DXF-profiel '{}'	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+{} is not in DXF profile '{}'	{} staat niet in DXF-profiel '{}'	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+{} sets no axis - re-pick it	{} stelt geen as in - kies opnieuw	axis=as [book-high MARKOV-1984 p. 35]	composed; terms settled
+{}. {checks}. Re-import with a larger STEP facet budget, or export the file again with a tighter tolerance, to clear this.	{}. {checks}. Importeer opnieuw met een groter STEP-facetbudget, of exporteer het bestand opnieuw met een strakkere tolerantie, om dit op te heffen.	tolerance=tolerantie [book-high MARKOV-1984 p. 327]	composed; terms settled
+{}: its tool or geometry source vanished mid-generation	{}: zijn snijgereedschap of geometriebron verdween tijdens het genereren	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+{}: the work-turning rotary {} states no usable axis line, so the first traverse over the work it turns cannot be judged	{}: de werkdraaiende draaitafel {} geeft geen bruikbare aslijn op, dus de eerste verplaatsing over het werk dat hij draait kan niet worden beoordeeld	rotary=draaitafel [book-high MARKOV-1984 p. 281]; axis=as [book-high MARKOV-1984 p. 35]	composed; terms settled
+Bottom of workpiece	Onderkant van werkstuk	workpiece=werkstuk [book-high MARKOV-1984 p. 350]	composed; terms settled
+Cut Z	Snede Z	cut=snede [book-high MARKOV-1984 p. 83]	composed; terms settled
+Top Z (first cut level)	Boven-Z (eerste sneedniveau)	cut=snede [book-high MARKOV-1984 p. 83]	composed; terms settled
+Top of workpiece	Bovenkant van werkstuk	workpiece=werkstuk [book-high MARKOV-1984 p. 350]	composed; terms settled
+As the kind cuts	Zoals de snede van het type	cut=snede [book-high MARKOV-1984 p. 83]	composed; terms settled
+Entered tool	Ingevoerd snijgereedschap	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+Export tool list…	Snijgereedschapslijst exporteren…	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+Hide profile	Profiel verbergen	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+Pick axis	As kiezen	axis=as [book-high MARKOV-1984 p. 35]	composed; terms settled
+Save derived profile as ASCII DXF	Afgeleid profiel opslaan als ASCII-DXF	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+Show profile	Profiel tonen	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+convert an ISO 13399 aligned STEP holder into a conservative editable half-profile	zet een ISO 13399-uitgelijnde STEP-beitelhouder om in een voorzichtig bewerkbaar half-profiel	holder=beitelhouder [book-high MARKOV-1984 p. 327]	composed; terms settled
++X wall	+X-wand	wall=wand [book-high MARKOV-1984 p. 347]	composed; terms settled
++Y wall	+Y-wand	wall=wand [book-high MARKOV-1984 p. 347]	composed; terms settled
+After: program stop (M0)	Na: programmastop (M0)	program=programma [book-high MARKOV-1984 p. 256]	composed; terms settled
+Alternating flank	Wisselende tandflank	flank=tandflank [book-high MARKOV-1984 p. 128]	composed; terms settled
+Dovetail cutter	Zwaluwstaartfrees	dovetail=zwaluwstaart [book-high MARKOV-1984 p. 101]	composed; terms settled
+Finish (to size)	Eindbewerking (op maat)	finish=eindbewerking [book-high MARKOV-1984 p. 126]	composed; terms settled
+Native tools	Eigen snijgereedschappen	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+Only where the surface twists	Alleen waar het oppervlak verdraait	surface=oppervlakte [book-high MARKOV-1984 p. 314]	composed; terms settled
+Rough (undersized)	Grove verwerking (ondermaats)	rough=grove verwerking [book-high MARKOV-1984 p. 282]	composed; terms settled
+Touch probe	Tastsonde	probe=sonde [book-high MARKOV-1984 p. 255]	composed; terms settled
+Wear (G41/G42)	Slijtage (G41/G42)	wear=slijtage [book-high MARKOV-1984 p. 349]	composed; terms settled
+auto (axis inventory)	auto (asinventaris)	axis=as [book-high MARKOV-1984 p. 35]	composed; terms settled
+dovetail cutter	zwaluwstaartfrees	dovetail=zwaluwstaart [book-high MARKOV-1984 p. 101]	composed; terms settled
+Tool: {}	Snijgereedschap: {}	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+Collision: {}	Botsing: {}	collision=botsing [book-high MARKOV-1984 p. 64]	composed; terms settled
+Built-in vise {} - opens {} at most	Ingebouwde bankschroef {} - opent maximaal {}	vise=bankschroef [book-high MARKOV-1984 p. 344]	composed; terms settled
+      wall: {}	      wand: {}	wall=wand [book-high MARKOV-1984 p. 347]	composed; terms settled
+Tool: {name}	Snijgereedschap: {name}	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+tool {name} is now T{n}	snijgereedschap {name} is nu T{n}	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+tool {name} updated	snijgereedschap {name} bijgewerkt	tool=snijgereedschap [book-high MARKOV-1984 p. 327]	composed; terms settled
+cutter profile not set: {err}	profiel van de frees niet ingesteld: {err}	profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled
+holder profile not set: {err}	profiel van de beitelhouder niet ingesteld: {err}	holder=beitelhouder [book-high MARKOV-1984 p. 327]; profile=profiel [book-high MARKOV-1984 p. 255]	composed; terms settled

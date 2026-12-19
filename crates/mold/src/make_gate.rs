@@ -2,7 +2,7 @@
 //! fan, tab and tunnel (submarine) gates of a two-plate mold, each laid out at the part's -X side
 //! on the parting plane and sized from its rule in data/mold/rules.json (MOLD-GATE,
 //! MOLD-GATE-FAN, MOLD-GATE-TAB, MOLD-GATE-TUNNEL). A pin (pinpoint) gate needs a three-plate
-//! mold, which `mold make` does not build, so it is refused (MOLD-GATE-PIN).
+//! mold, which `make_three_plate` lays out (MOLD-GATE-PIN, CamCraftLabs#608).
 //! Provenance: our own code; the numbers and their book pages are in data/mold/rules.json and
 //! docs/decisions/577-gate-types.md (Menges, Gastrow, Campo, Bryce, ERIC ED422492).
 
@@ -25,7 +25,7 @@ pub enum GateKind {
     Tab,
     /// A tunnel (submarine) gate: a tilted cone under the parting plane into the part's side.
     Tunnel,
-    /// A pin (pinpoint) gate: needs a three-plate mold, refused.
+    /// A pin (pinpoint) gate under the part, in a three-plate mold (`make_three_plate`).
     Pin,
 }
 
@@ -72,20 +72,14 @@ impl GateKind {
     }
 }
 
-/// Why a pin gate is refused.
-pub const PIN_REFUSED: &str = "mold make: a pin (pinpoint) gate needs a three-plate mold (a floating runner plate, MOLD-GATE-PIN), and mold make builds only a two-plate mold; use --gate edge, fan, tab or tunnel";
-
-/// A gate type that `mold make` refuses before it plans: a pin gate, and any but the default
-/// on a gravity mold (`gravity`), whose ingates are its own (CAST-*).
-pub fn refuse(kind: GateKind, gravity: bool) -> Result<(), String> {
+/// A gravity mold has its own ingates (CAST-*): any gate type but the default is refused.
+pub fn refuse_gravity(kind: GateKind) -> Result<(), String> {
     match kind {
-        GateKind::Pin => Err(PIN_REFUSED.into()),
         GateKind::Edge => Ok(()),
-        _ if gravity => Err(format!(
+        _ => Err(format!(
             "mold make: the {} gate is for an injection mold; a gravity mold has its own ingates (CAST-*)",
             kind.name()
         )),
-        _ => Ok(()),
     }
 }
 
@@ -119,6 +113,13 @@ pub enum GateSizes {
         cone_included_deg: f64,
         orifice_height: f64,
         length: f64,
+    },
+    Pin {
+        orifice: f64,
+        land: f64,
+        drop_taper_per_side_deg: f64,
+        drop_length: f64,
+        drop_foot: f64,
     },
 }
 
@@ -176,7 +177,9 @@ pub fn layout(kind: GateKind, rules: &Rules, at: &GateIn) -> Result<Layout, Stri
     let (g, p, d_r) = (at.g, at.parting, at.runner);
     let [gd, gw, land] = at.edge;
     let lay = match kind {
-        GateKind::Pin => return Err(PIN_REFUSED.into()),
+        GateKind::Pin => {
+            return Err("mold make: a pin gate is laid out with its three-plate mold (make_three_plate), not on a two-plate mold".into());
+        }
         // The gate reaches 0.5 mm into the cavity so that it meets it (our own choice).
         GateKind::Edge => Layout {
             sizes: GateSizes::Edge {

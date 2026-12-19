@@ -1,0 +1,140 @@
+# provenance: CamCraftLabs#662 piece 5, ja; CamCraft keys at 743f1c3ed3; terms from data/glossary: strings left in English, with the reason
+key	terms	why
+{} is a point - a {label} operation's area needs faces or edge chains	operation=加工ステップ [candidate SIEMENS-SHOPTURN-JA PDF p. 175]; face=面 [candidate TW-DEJ-2002 p. 1]; chain=チェーン [candidate SolidCraft assets/locales/ja.json@080669c39 cmd.sketch_chain]	term not settled: operation, face, chain
+{} is a vertex - pick a flat face	face=面 [candidate TW-DEJ-2002 p. 1]	term not settled: face
+{} is an edge - an edge cannot set a plane; pick a flat face (edges set an axis: Part axes)	plane=平面 [book-high TW-DEJ-2002 p. 68]; face=面 [candidate TW-DEJ-2002 p. 1]; axis=軸 [candidate TW-DEJ-2002 p. 6]; part=部品 [book-high TW-DEJ-2002 p. 19]	another sense: the zh-CN catalogue uses no glossary word for part
+{} is an edge - pick a flat face or a vertex	face=面 [candidate TW-DEJ-2002 p. 1]	term not settled: face
+{} is curved - pick a flat face	face=面 [candidate TW-DEJ-2002 p. 1]	term not settled: face
+{} is curved - pick a flat face or a vertex	face=面 [candidate TW-DEJ-2002 p. 1]	term not settled: face
+{} is degenerate (no usable plane) - pick another face	plane=平面 [book-high TW-DEJ-2002 p. 68]; face=面 [candidate TW-DEJ-2002 p. 1]	term not settled: face
+{} is not a feature point - a point is a corner where model edges meet or the end of an open edge, never a vertex along a smooth edge or inside a face	feature=フィーチャー [candidate SolidCraft assets/locales/ja.json@080669c39 Feature]; face=面 [candidate TW-DEJ-2002 p. 1]	term not settled: feature, face
+{} is not a flat face	face=面 [candidate TW-DEJ-2002 p. 1]	term not settled: face
+{} is not a welded wall - pick the bore's or cylinder's curved wall	wall=壁 [book-high TW-DEJ-2002 p. 153]; bore=中ぐり [book-high TW-DEJ-2002 p. 26]; wall=壁 [book-high TW-DEJ-2002 p. 153]	another sense: the zh-CN catalogue uses no glossary word for bore
+{} is not an edge chain - a {label} operation machines picked edge chains	chain=チェーン [candidate SolidCraft assets/locales/ja.json@080669c39 cmd.sketch_chain]; operation=加工ステップ [candidate SIEMENS-SHOPTURN-JA PDF p. 175]; chain=チェーン [candidate SolidCraft assets/locales/ja.json@080669c39 cmd.sketch_chain]	term not settled: chain, operation, chain
+{} is not flat - pick a flat face	face=面 [candidate TW-DEJ-2002 p. 1]	term not settled: face
+{} is not flat - pick a flat face or a vertex	face=面 [candidate TW-DEJ-2002 p. 1]	term not settled: face
+{} is not one cylinder wall - pick just the bore's or cylinder's curved wall	wall=壁 [book-high TW-DEJ-2002 p. 153]; bore=中ぐり [book-high TW-DEJ-2002 p. 26]; wall=壁 [book-high TW-DEJ-2002 p. 153]	another sense: the zh-CN catalogue uses no glossary word for bore
+{} is too near parallel to the first axis - pick picks that lean apart	parallel=平行 [candidate TW-DEJ-2002 p. 100]; axis=軸 [candidate TW-DEJ-2002 p. 6]	term not settled: parallel, axis
+{} jaw block	jaw=ジョー [book-high TW-DEJ-2002 p. 18]; block=ブロック [candidate FANUC-B-63944JA-2 PDF p. 203]	another sense: the zh-CN catalogue uses no glossary word for block
+{} leaves no thread core (diameter {}, pitch {})	thread=ねじ [candidate TW-DEJ-2002 p. 59]; core=中子 [candidate TW-DEJ-2002 p. 74]; pitch=ピッチ [candidate TW-DEJ-2002 p. 59]	another sense: the zh-CN catalogue uses no glossary word for core
+{} needs a ball-nose tool, '{}' is a {}	ball-nose=ボールエンドミル [book-high TW-DEJ-2002 p. 80]; tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]	another sense: the zh-CN catalogue uses no glossary word for tool
+{} runs along the mesh's own triangles, not a model edge - pick an edge where two faces meet	mesh=メッシュ [candidate SolidCraft assets/locales/ja.json@080669c39 Mesh]; face=面 [candidate TW-DEJ-2002 p. 1]	another sense: the zh-CN catalogue uses no glossary word for face
+{} separate areas, no single round contour	round=丸み [candidate TW-DEJ-2002 p. 3]; contour=輪郭 [book-high TW-DEJ-2002 p. 77]	another sense: the zh-CN catalogue uses no glossary word for round
+{} sets an axis - pick a vertex or a wall for the origin	axis=軸 [candidate TW-DEJ-2002 p. 6]; wall=壁 [book-high TW-DEJ-2002 p. 153]; origin=原点 [candidate TW-DEJ-2002 p. 108]	term not settled: axis, origin
+{} sets no axis - pick a face, a straight edge or a wall for it	axis=軸 [candidate TW-DEJ-2002 p. 6]; face=面 [candidate TW-DEJ-2002 p. 1]; wall=壁 [book-high TW-DEJ-2002 p. 153]	term not settled: axis, face
+{} sets no axis - re-pick it	axis=軸 [candidate TW-DEJ-2002 p. 6]	term not settled: axis
+{} states no axis_to_table for {letter}: the work is not judged against the face the rotary stands on	face=面 [candidate TW-DEJ-2002 p. 1]; rotary=回転テーブル [candidate TW-DEJ-2002 p. 5]	term not settled: face, rotary
+{} turns the work on more than one rotary: the face under them moves with the turns, so the work is not judged against the face the rotary stands on	rotary=回転テーブル [candidate TW-DEJ-2002 p. 5]; face=面 [candidate TW-DEJ-2002 p. 1]; face=面 [candidate TW-DEJ-2002 p. 1]; rotary=回転テーブル [candidate TW-DEJ-2002 p. 5]	term not settled: rotary, face, face, rotary
+{}, open chain	chain=チェーン [candidate SolidCraft assets/locales/ja.json@080669c39 cmd.sketch_chain]	term not settled: chain
+{}, {} open chains	chain=チェーン [candidate SolidCraft assets/locales/ja.json@080669c39 cmd.sketch_chain]	term not settled: chain
+{}: Z is the torch lifter - cutting depth and Z travel are not judged here (the control sets pierce and cut height); the through-cut is judged by the plasma laws at the post gate (cut order, cut crossing, kerf crossing, tip-up) and by the kerf and cover laws at generation - the 3D stock sim does not run for a torch	torch=- [none ]; travel=ストローク [book-high FANUC-B-63944JA PDF p. 57]; control=- [none ]; pierce=穴抜き [candidate TW-DEJ-2002 p. 35]; cut=切削 [book-high FANUC-B-63944JA-2 PDF p. 56]; through=貫通 [book-high TW-DEJ-2002 p. 35]; post=- [none ]; cut=切削 [book-high FANUC-B-63944JA-2 PDF p. 56]; order=順序 [candidate TW-DEJ-2002 p. 11]; cut=切削 [book-high FANUC-B-63944JA-2 PDF p. 56]; kerf=- [none ]; kerf=- [none ]; stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]; torch=- [none ]	another sense: the zh-CN catalogue uses no glossary word for pierce, through
+{}: a plasma table has no spindle - rpm and spindle power are not judged	table=テーブル [book-high TW-DEJ-2002 p. 2]; spindle=主軸 [book-high TW-DEJ-2002 p. 131]; spindle=主軸 [book-high TW-DEJ-2002 p. 131]	another sense: the zh-CN catalogue uses no glossary word for table
+{}: a wire EDM - only the X/Y travel is judged here; the wire's sweep against the part, the slug and the start hole are judged at the post by the wire laws (#534)	wire EDM=- [none ]; travel=ストローク [book-high FANUC-B-63944JA PDF p. 57]; wire=ワイヤ [candidate TW-DEJ-2002 p. 32]; sweep=スイープ [candidate SolidCraft assets/locales/ja.json@080669c39 ui.heading_sweep]; part=部品 [book-high TW-DEJ-2002 p. 19]; start hole=- [none ]; post=- [none ]; wire=ワイヤ [candidate TW-DEJ-2002 p. 32]	another sense: the zh-CN catalogue uses no glossary word for start hole
+{}: a wire EDM has no spindle and no tool changer - rpm, feed and tool numbers are not judged (the control's generator sets the rate from the condition)	wire EDM=- [none ]; spindle=主軸 [book-high TW-DEJ-2002 p. 131]; tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]; feed=送り [book-high FANUC-B-63944JA PDF p. 40]; tool number=工具番号 [book-high FANUC-B-63944JA PDF p. 483]; control=- [none ]; condition=加工条件 [candidate SIEMENS-SHOPTURN-JA PDF p. 304]	another sense: the zh-CN catalogue uses no glossary word for tool number
+{}: no Z axis; Z depth and travel are not judged	axis=軸 [candidate TW-DEJ-2002 p. 6]; travel=ストローク [book-high FANUC-B-63944JA PDF p. 57]	term not settled: axis
+{}: no rotary axis can be fitted to the part, so its first traverse cannot be judged	rotary=回転テーブル [candidate TW-DEJ-2002 p. 5]; axis=軸 [candidate TW-DEJ-2002 p. 6]; part=部品 [book-high TW-DEJ-2002 p. 19]	term not settled: rotary, axis
+{}: post engine: {e}	post=- [none ]	term not settled: post
+{}: the work-turning rotary {} states a pivot or offset that moves its line off the WCS origin, so the first traverse over the work it turns cannot be judged	rotary=回転テーブル [candidate TW-DEJ-2002 p. 5]; offset=オフセット [book-high TW-DEJ-2002 p. 149]; WCS=ワーク座標系 [book-high FANUC-B-63944JA PDF p. 195]; origin=原点 [candidate TW-DEJ-2002 p. 108]	another sense: the zh-CN catalogue uses no glossary word for WCS
+{}: the work-turning rotary {} states no usable axis line, so the first traverse over the work it turns cannot be judged	rotary=回転テーブル [candidate TW-DEJ-2002 p. 5]; axis=軸 [candidate TW-DEJ-2002 p. 6]	term not settled: rotary, axis
+{}: {why} ({named} does not state whether it is a milling or a turning post - it has no `capabilities` line naming 1 or 2 - so on this setup's {} machine it posts only C-axis live-tool sections; if it is a turning post, add `capabilities = 2;` to it, a milling post `capabilities = 1;`)	milling=フライス加工 [candidate SIEMENS-SHOPTURN-JA PDF p. 415]; turning=旋削 [book-high TW-DEJ-2002 p. 129]; post=- [none ]; setup=段取り [candidate SIEMENS-SHOPMILL-TM-JA PDF p. 36]; post=- [none ]; section=断面 [book-high TW-DEJ-2002 p. 4]; turning=旋削 [book-high TW-DEJ-2002 p. 129]; post=- [none ]; milling=フライス加工 [candidate SIEMENS-SHOPTURN-JA PDF p. 415]; post=- [none ]	another sense: the zh-CN catalogue uses no glossary word for section
+Cavity floor datum	cavity=- [none ]; floor=底 [candidate TW-DEJ-2002 p. 25]; datum=基準 [candidate TW-DEJ-2002 p. 63]	term not settled: cavity, floor, datum
+Clearance (safe plane)	clearance=- [none ]; plane=平面 [book-high TW-DEJ-2002 p. 68]	term not settled: clearance
+Clearance (torch off)	clearance=- [none ]; torch=- [none ]	term not settled: clearance, torch
+Clearance Z	clearance=- [none ]	another sense: the zh-CN catalogue uses no glossary word for clearance
+Retract Z	retract=退避 [candidate FANUC-B-63944JA PDF p. 956]	term not settled: retract
+Retract Z (between passes)	retract=退避 [candidate FANUC-B-63944JA PDF p. 956]; pass=- [none ]	another sense: the zh-CN catalogue uses no glossary word for pass
+Add a recipe, then enter its material, thickness and pierce values	material=材料 [candidate TW-DEJ-2002 p. 63]; pierce=穴抜き [candidate TW-DEJ-2002 p. 35]	term not settled: material, pierce
+Cut across air, lift over islands	cut=切削 [book-high FANUC-B-63944JA-2 PDF p. 56]; air=- [none ]; island=- [none ]	term not settled: air, island
+Cut straight through	cut=切削 [book-high FANUC-B-63944JA-2 PDF p. 56]; through=貫通 [book-high TW-DEJ-2002 p. 35]	another sense: the zh-CN catalogue uses no glossary word for cut
+Export setup sheets…	setup sheet=- [none ]	term not settled: setup sheet
+Import body…	body=ボディ [candidate SolidCraft assets/locales/ja.json@080669c39 Body]	another sense: the zh-CN catalogue uses no glossary word for body
+One file per operation	operation=加工ステップ [candidate SIEMENS-SHOPTURN-JA PDF p. 175]	term not settled: operation
+Pick axis	axis=軸 [candidate TW-DEJ-2002 p. 6]	term not settled: axis
+Previous operations	operation=加工ステップ [candidate SIEMENS-SHOPTURN-JA PDF p. 175]	term not settled: operation
+ask on Post…	post=- [none ]	term not settled: post
+convert an ISO 13399 aligned STEP holder into a conservative editable half-profile	holder=工具ホルダ [candidate SIEMENS-SHOPTURN-JA PDF p. 669]	term not settled: holder
+A picked flat face lays on G17 / G18 / G19.	face=面 [candidate TW-DEJ-2002 p. 1]	term not settled: face
+Active setup	setup=段取り [candidate SIEMENS-SHOPMILL-TM-JA PDF p. 36]	term not settled: setup
+After: optional stop (M1)	optional stop=オプショナルストップ [candidate FANUC-B-63944JA PDF p. 923]	term not settled: optional stop
+Alternating flank	flank=歯面 [candidate SolidCraft assets/locales/ja.json@080669c39 shaft_spline.flank_angle]	term not settled: flank
+Bore centre	bore=中ぐり [book-high TW-DEJ-2002 p. 26]	another sense: the zh-CN catalogue uses no glossary word for bore
+Bull nose	bull nose=- [none ]	term bull nose: no source in the glossary
+By arc length from the start hole	start hole=- [none ]	another sense: the zh-CN catalogue uses no glossary word for start hole
+Cavity floor (stand-off up)	cavity=- [none ]; floor=底 [candidate TW-DEJ-2002 p. 25]	term not settled: cavity, floor
+Chamfer mill	chamfer mill=- [none ]	term chamfer mill: no source in the glossary
+Clear origin	origin=原点 [candidate TW-DEJ-2002 p. 108]	term not settled: origin
+Clearance plane	clearance=- [none ]; plane=平面 [book-high TW-DEJ-2002 p. 68]	another sense: the zh-CN catalogue uses no glossary word for clearance
+Degrees to tilt the stock about the X axis. Applied first.	tilt=傾斜 [candidate TW-DEJ-2002 p. 96]; stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]; axis=軸 [candidate TW-DEJ-2002 p. 6]	term not settled: tilt, axis
+Die - the wire runs inside the profile	wire=ワイヤ [candidate TW-DEJ-2002 p. 32]; profile=輪郭 [book-high TW-DEJ-2002 p. 77]	term not settled: wire
+Does: go home (click to change)	home=原点 [candidate TW-DEJ-2002 p. 98]	another sense: the zh-CN catalogue uses no glossary word for home
+Does: optional stop (M1)	optional stop=オプショナルストップ [candidate FANUC-B-63944JA PDF p. 923]	term not settled: optional stop
+Finish (to size)	finish=仕上げ [candidate SIEMENS-SHOPTURN-JA PDF p. 489]	term not settled: finish
+Form gauge	gauge=ゲージ [book-high TW-DEJ-2002 p. 35]	another sense: the zh-CN catalogue uses no glossary word for gauge
+Frame all\nFit the whole document in the view.	fit=はめあい [book-high TW-DEJ-2002 p. 48]; view=投影図 [candidate TW-DEJ-2002 p. 24]	a camera or screen view in CamCraft; the glossary term is a drawing view
+Grooving blade	grooving=溝切 [candidate FANUC-B-63944JA-1 PDF p. 30]	term not settled: grooving
+In computer (offset path)	offset=オフセット [book-high TW-DEJ-2002 p. 149]; path=工具経路 [book-high FANUC-B-63944JA PDF p. 89]	another sense: the zh-CN catalogue uses no glossary word for path
+In control (G41/G42)	control=- [none ]	term not settled: control
+Isometric view\nLook at the model from an isometric angle.	view=投影図 [candidate TW-DEJ-2002 p. 24]	a camera or screen view in CamCraft; the glossary term is a drawing view
+Left - an open run's kerf left of travel	kerf=- [none ]; travel=ストローク [book-high FANUC-B-63944JA PDF p. 57]	another sense: the zh-CN catalogue uses no glossary word for travel
+Machine file	machine file=- [none ]	term machine file: no source in the glossary
+None (plain plunge)	plunge=- [none ]	term not settled: plunge
+Only where the surface twists	surface=表面 [candidate TW-DEJ-2002 p. 99]	term not settled: surface
+Orbit\nDrag to turn the camera around the model.	orbit=回転 [candidate SolidCraft assets/locales/ja.json@080669c39 ui.orbit]	term not settled: orbit
+Pan\nDrag to move the view sideways.	view=投影図 [candidate TW-DEJ-2002 p. 24]	a camera or screen view in CamCraft; the glossary term is a drawing view
+Pick origin	origin=原点 [candidate TW-DEJ-2002 p. 108]	term not settled: origin
+Pick through: off	through=貫通 [book-high TW-DEJ-2002 p. 35]	another sense: the zh-CN catalogue uses no glossary word for through
+Pick through: on	through=貫通 [book-high TW-DEJ-2002 p. 35]	another sense: the zh-CN catalogue uses no glossary word for through
+Pick through\nAllow selection through the part.	through=貫通 [book-high TW-DEJ-2002 p. 35]; through=貫通 [book-high TW-DEJ-2002 p. 35]; part=部品 [book-high TW-DEJ-2002 p. 19]	another sense: the zh-CN catalogue uses no glossary word for through, through
+Plasma torch	torch=- [none ]	term not settled: torch
+Punch - the wire runs outside the profile	wire=ワイヤ [candidate TW-DEJ-2002 p. 32]; profile=輪郭 [book-high TW-DEJ-2002 p. 77]	term not settled: wire
+Retract plane	retract=退避 [candidate FANUC-B-63944JA PDF p. 956]; plane=平面 [book-high TW-DEJ-2002 p. 68]	term not settled: retract
+Right - an open run's kerf right of travel	kerf=- [none ]; travel=ストローク [book-high FANUC-B-63944JA PDF p. 57]	another sense: the zh-CN catalogue uses no glossary word for travel
+Sheet top	sheet=シート [candidate TW-DEJ-2002 p. 46]	term not settled: sheet
+Single-form thread mill	thread mill=ねじフライス [candidate SIEMENS-SHOPMILL-TM-JA PDF p. 85]	term not settled: thread mill
+Solid faces only. The edges are not drawn.	solid=中実 [candidate TW-DEJ-2002 p. 65]; face=面 [candidate TW-DEJ-2002 p. 1]	term not settled: solid, face
+Solid faces with the edges drawn on them.	solid=中実 [candidate TW-DEJ-2002 p. 65]; face=面 [candidate TW-DEJ-2002 p. 1]	term not settled: solid, face
+The same all round	round=丸み [candidate TW-DEJ-2002 p. 3]	another sense: the zh-CN catalogue uses no glossary word for round
+This setup	setup=段取り [candidate SIEMENS-SHOPMILL-TM-JA PDF p. 36]	term not settled: setup
+Threading insert	threading=ねじ切り [book-high TW-DEJ-2002 p. 59]; insert=インサート [candidate TW-DEJ-2002 p. 38]	term not settled: insert
+Three points lay the part on a plane through them.	part=部品 [book-high TW-DEJ-2002 p. 19]; plane=平面 [book-high TW-DEJ-2002 p. 68]; through=貫通 [book-high TW-DEJ-2002 p. 35]	another sense: the zh-CN catalogue uses no glossary word for through
+Touch probe	probe=プローブ [candidate FANUC-B-63944JA-2 PDF p. 282]	term not settled: probe
+Turning insert	turning=旋削 [book-high TW-DEJ-2002 p. 129]; insert=インサート [candidate TW-DEJ-2002 p. 38]	term not settled: insert
+World axes\nShow or hide the world origin axes.	origin=原点 [candidate TW-DEJ-2002 p. 108]	term not settled: origin
+a curved face	face=面 [candidate TW-DEJ-2002 p. 1]	term not settled: face
+a sketch chain	sketch=スケッチ [book-high TW-DEJ-2002 p. 43]; chain=チェーン [candidate SolidCraft assets/locales/ja.json@080669c39 cmd.sketch_chain]	term not settled: chain
+auto (axis inventory)	axis=軸 [candidate TW-DEJ-2002 p. 6]	term not settled: axis
+auto wire threading (AWT)	wire=ワイヤ [candidate TW-DEJ-2002 p. 32]; threading=ねじ切り [book-high TW-DEJ-2002 p. 59]	another sense: the zh-CN catalogue uses no glossary word for wire, threading
+cancels the control's wire compensation	control=- [none ]; wire=ワイヤ [candidate TW-DEJ-2002 p. 32]; compensation=工具径補正 [candidate FANUC-B-63944JA-2 PDF p. 131]	term not settled: control, wire, compensation
+click a face looking along the lathe's +Z	face=面 [candidate TW-DEJ-2002 p. 1]	term not settled: face
+click a face looking away from the spindle axis	face=面 [candidate TW-DEJ-2002 p. 1]; spindle axis=- [none ]	term not settled: face, spindle axis
+click a spindle-facing face	spindle=主軸 [book-high TW-DEJ-2002 p. 131]; face=面 [candidate TW-DEJ-2002 p. 1]	term not settled: face
+cuts the wire at the end of a section (AWT)	cut=切削 [book-high FANUC-B-63944JA-2 PDF p. 56]; wire=ワイヤ [candidate TW-DEJ-2002 p. 32]; section=断面 [book-high TW-DEJ-2002 p. 4]	another sense: the zh-CN catalogue uses no glossary word for cut, section
+disposes of the wire tip (AWT)	wire=ワイヤ [candidate TW-DEJ-2002 p. 32]	term not settled: wire
+exit point	exit=後退 [candidate SIEMENS-SHOPTURN-JA PDF p. 660]	term not settled: exit
+selects a condition; must hold {id}	condition=加工条件 [candidate SIEMENS-SHOPTURN-JA PDF p. 304]	term not settled: condition
+Dowels: {}, pitch {}	dowel=ダウエル [candidate SolidCraft assets/locales/ja.json@080669c39 help.parts.library]; pitch=ピッチ [candidate TW-DEJ-2002 p. 59]	another sense: the zh-CN catalogue uses no glossary word for pitch
+Collision: {}	collision=干渉 [candidate FANUC-B-63944JA-2 PDF p. 200]	term not settled: collision
+Orbit {} word	orbit=回転 [candidate SolidCraft assets/locales/ja.json@080669c39 ui.orbit]	term not settled: orbit
+Condition {n} id	condition=加工条件 [candidate SIEMENS-SHOPTURN-JA PDF p. 304]	term not settled: condition
+Condition {n} name	condition=加工条件 [candidate SIEMENS-SHOPTURN-JA PDF p. 304]	term not settled: condition
+Condition {n} notes	condition=加工条件 [candidate SIEMENS-SHOPTURN-JA PDF p. 304]	term not settled: condition
+Post - {title}	post=- [none ]	term not settled: post
+Fixtures - {title}	fixture=治具 [book-high TW-DEJ-2002 p. 38]	another sense: the zh-CN catalogue uses no glossary word for fixture
+operation {name} created	operation=加工ステップ [candidate SIEMENS-SHOPTURN-JA PDF p. 175]	term not settled: operation
+operation {name} retyped	operation=加工ステップ [candidate SIEMENS-SHOPTURN-JA PDF p. 175]	term not settled: operation
+operation {name} moved	operation=加工ステップ [candidate SIEMENS-SHOPTURN-JA PDF p. 175]	term not settled: operation
+{setup} stock: {words}	setup=段取り [candidate SIEMENS-SHOPMILL-TM-JA PDF p. 36]; stock=素材 [book-high SIEMENS-SHOPTURN-JA PDF p. 205]	another sense: the zh-CN catalogue uses no glossary word for setup
+{setup} {done}: {words}	setup=段取り [candidate SIEMENS-SHOPMILL-TM-JA PDF p. 36]	another sense: the zh-CN catalogue uses no glossary word for setup
+saved {} fixture(s) to {}	fixture=治具 [book-high TW-DEJ-2002 p. 38]	another sense: the zh-CN catalogue uses no glossary word for fixture
+post: {}	post=- [none ]	term not settled: post
+tool {name}: holder {entry} set	tool=工具 [book-high FANUC-B-63944JA-1 PDF p. 30]; holder=工具ホルダ [candidate SIEMENS-SHOPTURN-JA PDF p. 669]; entry=アプローチ [candidate SIEMENS-SHOPTURN-JA PDF p. 660]	another sense: the zh-CN catalogue uses no glossary word for entry
+holder profile not set: {err}	holder=工具ホルダ [candidate SIEMENS-SHOPTURN-JA PDF p. 669]; profile=輪郭 [book-high TW-DEJ-2002 p. 77]	term not settled: holder
+WCS origin from the rotary pivot	WCS=ワーク座標系 [book-high FANUC-B-63944JA PDF p. 195]; origin=原点 [candidate TW-DEJ-2002 p. 108]; rotary=回転テーブル [candidate TW-DEJ-2002 p. 5]	term not settled: origin, rotary
+This setup states its WCS origin from the rotary pivot	setup=段取り [candidate SIEMENS-SHOPMILL-TM-JA PDF p. 36]; WCS=ワーク座標系 [book-high FANUC-B-63944JA PDF p. 195]; origin=原点 [candidate TW-DEJ-2002 p. 108]; rotary=回転テーブル [candidate TW-DEJ-2002 p. 5]	term not settled: setup, origin, rotary
+WCS origin from the rotary pivot: not stated	WCS=ワーク座標系 [book-high FANUC-B-63944JA PDF p. 195]; origin=原点 [candidate TW-DEJ-2002 p. 108]; rotary=回転テーブル [candidate TW-DEJ-2002 p. 5]	term not settled: origin, rotary
+The post refuses this setup's rotary program until it is stated ([0, 0, 0] when the WCS origin is on the pivot).	post=- [none ]; setup=段取り [candidate SIEMENS-SHOPMILL-TM-JA PDF p. 36]; rotary=回転テーブル [candidate TW-DEJ-2002 p. 5]; program=プログラム [book-high TW-DEJ-2002 p. 105]; WCS=ワーク座標系 [book-high FANUC-B-63944JA PDF p. 195]; origin=原点 [candidate TW-DEJ-2002 p. 108]	term not settled: post, setup, rotary, origin
+The swing checks do not judge this machine's rotary, so the post does not ask for it.	rotary=回転テーブル [candidate TW-DEJ-2002 p. 5]; post=- [none ]	term not settled: rotary, post
+X 0, Y 0, Z 0: the WCS origin sits on the pivot.	WCS=ワーク座標系 [book-high FANUC-B-63944JA PDF p. 195]; origin=原点 [candidate TW-DEJ-2002 p. 108]	term not settled: origin
+The WCS origin less a point on the rotary's line (for two rotaries that turn the work, the point where their lines meet), in mm along the document axes (shown in the document unit). [0, 0, 0] when the origin sits on the pivot. The index swing check, and the check of the swept work against the mounting face and fixed fixtures, measure from this point.	WCS=ワーク座標系 [book-high FANUC-B-63944JA PDF p. 195]; origin=原点 [candidate TW-DEJ-2002 p. 108]; rotary=回転テーブル [candidate TW-DEJ-2002 p. 5]; rotary=回転テーブル [candidate TW-DEJ-2002 p. 5]; origin=原点 [candidate TW-DEJ-2002 p. 108]; index=- [none ]; face=面 [candidate TW-DEJ-2002 p. 1]; fixture=治具 [book-high TW-DEJ-2002 p. 38]	term not settled: origin, rotary, rotary, origin, index, face
+Add a setup to state its WCS origin from the rotary pivot.	setup=段取り [candidate SIEMENS-SHOPMILL-TM-JA PDF p. 36]; WCS=ワーク座標系 [book-high FANUC-B-63944JA PDF p. 195]; origin=原点 [candidate TW-DEJ-2002 p. 108]; rotary=回転テーブル [candidate TW-DEJ-2002 p. 5]	term not settled: setup, origin, rotary
+WCS from pivot {axis}	WCS=ワーク座標系 [book-high FANUC-B-63944JA PDF p. 195]; axis=軸 [candidate TW-DEJ-2002 p. 6]	term not settled: axis
