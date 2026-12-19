@@ -205,7 +205,7 @@ fn an_inside_radius_below_the_limit_is_a_corner_finding() {
     }))
     .expect("brep");
     let rules = mold::rules::rules().expect("rules");
-    let hits = mold::corners::check(&rules, &b, Some(1.0)).expect("corners");
+    let hits = mold::corners::check(&rules, &b, Some(1.0), &[]).expect("corners");
     assert_eq!(hits.len(), 1);
     assert_eq!(
         hits[0].finding.why.measured.as_deref(),

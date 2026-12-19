@@ -25,7 +25,10 @@ pub mod fix;
 pub mod freeform;
 pub mod geom;
 pub mod groups;
+pub mod harden;
 pub mod hold;
+pub mod hole_edge;
+mod hole_side;
 pub mod hole_small;
 pub mod holefix;
 pub mod holes;
@@ -88,3 +91,5 @@ pub fn analyze_with_brep(path: &str, s: &Settings) -> Result<(brep::Brep, Analys
 
 #[cfg(test)]
 mod tests;
+
+pub mod slot_depth;

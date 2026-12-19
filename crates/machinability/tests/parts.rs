@@ -163,6 +163,8 @@ fn every_rule_of_the_table_is_seeded_by_a_part_or_a_setting() {
         "MACH-SPINDLE-SPEED",
         // a test block with a small hole, src/hole_small_tests.rs (CamCraftLabs#637)
         "MACH-HOLE-SMALL",
+        // the setting hardened and a steel, tests/harden.rs (CamCraftLabs#617)
+        "MACH-HARDEN",
     ];
     let exp = expected();
     let used: Vec<&str> = exp["parts"]

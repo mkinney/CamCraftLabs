@@ -130,6 +130,7 @@
     "pa66-gf": {
       "name": "Nylon 66, glass-filled (PA66 GF)",
       "kind": "plastic",
+      "glass_filled": true,
       "values": {
         "melt": { "min": 285, "max": 305, "unit": "C", "text": "reinforced PA66; one maker's grades (Zytel and Minlon)", "src": "dupont-zytel", "page": "1 (Table 1.1)", "checked": true },
         "mold_temp": { "min": 70, "max": 120, "unit": "C", "text": "reinforced PA66; one maker's grades (Zytel and Minlon)", "src": "dupont-zytel", "page": "1 (Table 1.1)", "checked": true },
@@ -156,6 +157,7 @@
     "pa6-gf": {
       "name": "Nylon 6, glass-filled (PA6 GF)",
       "kind": "plastic",
+      "glass_filled": true,
       "values": {
         "vent_cavity": { "min": 0.012, "max": 0.020, "unit": "mm", "text": "nylon; one maker's grades (Zytel and Minlon)", "src": "dupont-zytel", "page": "12", "checked": true },
         "strip_undercut": { "max": 2, "unit": "%", "text": "best avoided; at most this where the wall can flex", "src": "bayer-pmd", "page": "34", "checked": true },
@@ -395,6 +397,14 @@
         "demold": { "min": 4, "max": 240, "unit": "min", "src": "smoothcast300", "page": "PDF p. 1", "checked": true },
         "humidity": { "max": 50, "unit": "% RH", "text": "below", "src": "smoothcast300", "page": "PDF p. 1", "checked": true },
         "pressure_cure": { "max": 60, "unit": "psi", "src": "smoothcast300", "page": "PDF p. 2", "checked": true }
+      }
+    },
+    "rubber": {
+      "name": "Rubber (one generic elastomer; give its hardness in Shore A)",
+      "kind": "elastomer",
+      "values": {
+        "hardness_easy": { "min": 30, "max": 80, "unit": "Shore A", "text": "outside this range is hard to make with complex shapes or deep undercuts", "src": "mnrubber", "page": "2-4", "checked": true },
+        "strip_undercut": { "open": "OPEN-RUBBER-UNDERCUT", "checked": false }
       }
     }
   }

@@ -7,7 +7,7 @@
 | clean | no findings, score 100 |
 | sharp_corner | 4 x MACH-SHARP-CORNER (square pocket) |
 | undercut | 10 x MACH-UNDERCUT (a closed T-slot; the face with normal -Z is among them) |
-| deep_slot | MACH-DEEP-NARROW, 2 x MACH-DEEP-RADIUS (3 mm wide, 20 mm deep) |
+| deep_slot | MACH-DEEP-NARROW, MACH-SLOT-DEPTH, 2 x MACH-DEEP-RADIUS (3 mm wide, 20 mm deep) |
 | thin_wall | MACH-THIN-WALL (1 mm rib, 15 mm high) |
 | deep_hole | MACH-HOLE-DEEP, MACH-HOLE-FLAT-BOTTOM (D4, 24 mm; the 6 mm floor comes out on the bottom face, so the flat-bottom finding has all four fixes, the through hole among them) |
 | odd_hole | MACH-HOLE-SIZE, MACH-HOLE-SLANTED (D6.3 on a 20 degree ramp) |
@@ -18,7 +18,7 @@
 | no_clamp | MACH-CLAMP (block 60 x 40 x 30 leaning on a 30 degree ramp and turned, so no two faces are opposite) |
 | compound_angle | 2 x MACH-ODD-ANGLE (block 60 x 40 x 25 with a corner cut at a compound angle, normal (1, 1, 1.5), and a 17.5 degree bevel) |
 | slot_plate | 72 x MACH-SHARP-CORNER in one group, MACH-THIN-WALL (plate 120 x 80 x 4 with 18 slots 4 x 12 through it, square corners; the plate is 4 mm thick and 80 mm high on its side) |
-| machinability_demo | the demo part of CamCraftLabs#267, one of every kind of finding: 11 x MACH-SHARP-CORNER, 8 x MACH-UNDERCUT, MACH-DEEP-NARROW, MACH-THIN-WALL, MACH-THIN-CYL-WALL, 2 x MACH-SMALL-FEATURE, MACH-HOLE-DEEP, 3 x MACH-HOLE-FLAT-BOTTOM, MACH-HOLE-SIZE; score 0, "impossible on 3-axis as designed" |
+| machinability_demo | the demo part of CamCraftLabs#267, one of every kind of finding: 11 x MACH-SHARP-CORNER, 8 x MACH-UNDERCUT, MACH-DEEP-NARROW, MACH-SLOT-DEPTH, MACH-THIN-WALL, MACH-THIN-CYL-WALL, 2 x MACH-SMALL-FEATURE, MACH-HOLE-DEEP, 3 x MACH-HOLE-FLAT-BOTTOM, MACH-HOLE-SIZE, 5 x MACH-HOLE-EDGE (notes); score 0, "impossible on 3-axis as designed" |
 | edge_round | 2 x MACH-EDGE-ROUND (stepped block 60 x 40 x 20 with an R3.175 (1/8 in) round on a top edge: note; an R7 round on the step's edge: costly, 28 passes of an R3 ball); the 45 degree chamfer 3 mm on the step's riser is a tool line of MACH-EDGE-CHAMFER (a 90 degree chamfer mill, 1 pass), no finding |
 | edge_chamfer | MACH-EDGE-CHAMFER (block 60 x 40 x 20 with its two top edges chamfered: the 45 degree chamfer, 3 mm each way, is a tool line, a 90 degree chamfer mill, no finding; the 20 degree chamfer, 8 mm across, needs a 140 degree tool from the top or a 40 degree one from the side: costly, CamCraftLabs#425) |
 | sheet_bracket | MACH-SHEET-PART, MACH-CLOSED-FOLD, MACH-WASTE (13 % of its block), 3 x MACH-THIN-WALL (the two edge flanges and the base), 3 x MACH-SMALL-RADIUS and 3 x MACH-DEEP-RADIUS (the R1.5 bends and the R0.25 inside of the hem), MACH-SHEET-HOLE (a note: the two sharp corners of the free flange, CamCraftLabs#641); score 10 (bent bracket of 1.5 mm sheet, 40 x 30 x 30: a base flange, two edge flanges 30 mm high and a hem with a 0.5 mm gap, CamCraftLabs#314) |

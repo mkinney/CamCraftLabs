@@ -16,9 +16,10 @@ use serde_json::{Map, Value, json};
 pub const PANEL: &str = "moldability";
 
 /// The dialog fields, in the order SolidCraft draws them (it draws optional fields in the order
-/// of their keys, and this crate's JSON keeps keys sorted): gate, machine, material, parting,
-/// process, pull, pull_pick, pull_xyz, side_actions, texture_depth, texture_faces.
-pub const FIELDS: [&str; 11] = [
+/// of their keys, and this crate's JSON keeps keys sorted): gate, hardness, machine, material,
+/// parting, process, pull, pull_pick, pull_xyz, side_actions, snap_arms, texture_depth,
+/// texture_faces.
+pub const FIELDS: [&str; 13] = [
     "process",
     "material",
     "machine",
@@ -27,7 +28,9 @@ pub const FIELDS: [&str; 11] = [
     "pull_pick",
     "pull_xyz",
     "parting",
+    "hardness",
     "side_actions",
+    "snap_arms",
     "texture_depth",
     "texture_faces",
 ];
@@ -143,6 +146,18 @@ pub fn settings(params: &Value) -> Result<Settings, String> {
     if let Some(t) = text(params, "side_actions") {
         s.side_actions = mold::settings::parse_side_actions(t)?;
     }
+    // Hardness in Shore A (CamCraftLabs#619): 0 is "not given", as for the texture depth.
+    if let Some(h) = number(params, "hardness")?
+        && h != 0.0
+    {
+        if !mold::rubber::is_rubber(&s.process) {
+            return Err("hardness: it applies to the rubber process only (set it to 0)".into());
+        }
+        s.hardness = Some(mold::rubber::valid_hardness(h)?);
+    }
+    if let Some(t) = text(params, "snap_arms") {
+        s.snap_arms = mold::settings::parse_snap_arms(t)?;
+    }
     Ok(s)
 }
 
@@ -178,7 +193,7 @@ pub fn machines() -> Result<Vec<(String, String)>, String> {
 }
 
 /// The materials of the dialog: the plastics of injection, then the metals of each casting
-/// process, each once, as `(id, title)`.
+/// process, each once, then the rubber of the rubber process, as `(id, title)`.
 pub fn materials() -> Result<Vec<(String, String)>, String> {
     let table = mold::data::materials()?;
     let mut out: Vec<(String, String)> = Vec::new();
@@ -191,6 +206,9 @@ pub fn materials() -> Result<Vec<(String, String)>, String> {
                 out.push((id.clone(), format!("{} (casting)", name_of(&table, &id))));
             }
         }
+    }
+    for id in mold::rubber::materials_of()? {
+        out.push((id.clone(), format!("{} (rubber)", name_of(&table, &id))));
     }
     Ok(out)
 }
@@ -213,6 +231,8 @@ pub fn check_schema() -> Result<Value, String> {
             .iter()
             .map(|p| json!({"const": p, "title": format!("Gravity casting: {p}")})),
     );
+    processes.push(json!({"const": mold::rubber::PROCESS,
+                          "title": "Molded rubber (seals, grommets, lip seals)"}));
     let materials: Vec<Value> = materials()?
         .into_iter()
         .map(|(id, title)| json!({"const": id, "title": title}))
@@ -240,7 +260,7 @@ pub fn check_schema() -> Result<Value, String> {
     );
     props.insert(
         "material".into(),
-        json!({"type": "string", "title": "Material (a plastic for injection, a metal the casting process takes)",
+        json!({"type": "string", "title": "Material (a plastic for injection, a metal the casting process takes, rubber for rubber)",
                "default": mold::material::DEFAULT, "oneOf": materials}),
     );
     props.insert(
@@ -279,9 +299,19 @@ pub fn check_schema() -> Result<Value, String> {
                "default": "edge", "oneOf": gates, "x-solidcraft-section": "Mold"}),
     );
     props.insert(
+        "hardness".into(),
+        json!({"type": "number", "title": "Hardness in Shore A (rubber only; 0 = not given)", "default": 0,
+               "minimum": 0, "maximum": 100, "x-solidcraft-section": "Rubber"}),
+    );
+    props.insert(
         "side_actions".into(),
         json!({"type": "string", "title": "Side actions: the ways slides leave the part, across the pull, as +y or +y;-x (empty = none)",
                "default": "", "x-solidcraft-section": "Side actions"}),
+    );
+    props.insert(
+        "snap_arms".into(),
+        json!({"type": "string", "title": "Snap-fit arms: the faces of each straight arm, as F3,F4,F5 or F3,F4;F9,F10 (empty = none)",
+               "default": "", "x-solidcraft-section": "Snap-fit arms"}),
     );
     props.insert(
         "texture_depth".into(),

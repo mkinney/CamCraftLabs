@@ -8,9 +8,9 @@ use crate::near::{self, Envelope};
 use crate::rules::{Hit, Rules, rules};
 use crate::settings::{Settings, label, setups_text};
 use crate::{
-    angles, chamfers, coolant, corners, edges, finish, freeform, hold, hole_small, holes, material,
-    plan, sheet, sheet_holes, small, specs, stock, summary, tapped, threads, tubes, walls, waste,
-    workhold,
+    angles, chamfers, coolant, corners, edges, finish, freeform, harden, hold, hole_edge,
+    hole_small, holes, material, plan, sheet, sheet_holes, small, specs, stock, summary, tapped,
+    threads, tubes, walls, waste, workhold,
 };
 use findings::{Report, Severity};
 use serde::Serialize;
@@ -122,9 +122,14 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     let extra = hold::setups_extra(&setup_plan, &hold::overhangs(&acc, &setup_plan));
     hits.extend(access::setups_hit(&rules, brep, &set, s, extra));
     hits.extend(hold::check(&rules, brep, &setup_plan, s));
+    hits.extend(crate::slot_depth::check(&rules, brep, &mesh, &acc, s, &mat));
     hits.extend(walls::deep(&rules, brep, &mesh, &acc, s));
     hits.extend(walls::thin(&rules, brep, &mesh, &acc, s));
-    hits.extend(tubes::thin(&rules, brep, &mesh, &acc, s));
+    let tube_hits = tubes::thin(&rules, brep, &mesh, &acc, s);
+    // A tube's wall is MACH-THIN-CYL-WALL's, so its bore gets no MACH-HOLE-EDGE (#612).
+    let tube_faces: Vec<usize> = tube_hits.iter().flat_map(|h| h.faces.clone()).collect();
+    hits.extend(tube_hits);
+    hits.extend(hole_edge::check(&rules, brep, &mesh, s, &tube_faces));
     let small_hits = small::check(&rules, brep, &mesh, &acc, s);
     // A tool cannot get beside the walls of a feature that is narrower than the tool: the small
     // feature finding says it, so the same faces are not also reported as an undercut.
@@ -194,6 +199,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         (&mat_id, &mat),
         middle,
     )?);
+    hits.extend(harden::check(&rules, brep, &mesh, &acc, s, &mat));
     let factor = material::factor(&mat, rules.weights.material_floor);
     hits.extend(material::check(&rules, &mat_id, &mat, factor, middle));
     if s.coolant < mat.coolant.need {

@@ -26,6 +26,9 @@ pub struct Material {
     /// Machinability in percent of AISI B1112 steel; none for plastics, wood and composites.
     pub rating: Option<f64>,
     pub rating_source: String,
+    /// Full-width slot depth/width limit; None uses Settings::max_depth_ratio.
+    #[serde(default)]
+    pub slot_depth_ratio: Option<f64>,
     pub wall_factor: f64,
     pub hole_ratio_factor: f64,
     /// The coolant that the material wants, with its source (CamCraftLabs#290, MACH-COOLANT).

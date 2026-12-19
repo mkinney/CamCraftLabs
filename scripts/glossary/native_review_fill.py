@@ -5,7 +5,9 @@ import os, sys
 
 SRC, LG, DATE, GDIR = sys.argv[1:5]
 # terms the shops of a language keep in English (CamCraftLabs#593); the reviewer's own term, if any, stays in the review file
-KEEP_ENGLISH = {'ro': ['setup', 'post', 'offset', 'chain', 'block', 'lead', 'work offset', 'pocket', 'boss']}
+KEEP_ENGLISH = {'ro': ['post', 'chain', 'block', 'lead', 'work offset', 'pocket', 'boss']}
+# Owner decision 2026-12-18: these reviewer terms supersede keep-English policy.
+ACCEPTED = {'ro': {'setup': 'amplasare', 'offset': 'compensa'}}
 VERDICT = {'Correct': 'confirmed', 'OK - but I\'d say it differently': 'reviewer-term',
            'Wrong - see my term': 'reviewer-term', 'Not sure': 'unsure'}
 NONE_SHOWN = '(no source found - please give your term)'
@@ -35,6 +37,7 @@ def write(path, head, cols, rows):
 
 terms = {t['term']: t for t in read(os.path.join(GDIR, 'terms.tsv'))[2]}
 keep = set(KEEP_ENGLISH.get(LG, []))
+accepted = ACCEPTED.get(LG, {})
 rows = []
 for r in read(SRC)[2]:
     term, verdict = r['term'].strip(), r['verdict'].strip()
@@ -45,14 +48,17 @@ for r in read(SRC)[2]:
     status = VERDICT[verdict]
     if status == 'reviewer-term' and not mine:
         status = 'see-note'
+    if term in accepted:
+        if mine != accepted[term] or status != 'reviewer-term':
+            sys.exit('review conflicts with owner decision: ' + term)
     if term in keep:
         status = 'keep-english'
     rows.append({'rank': t['rank'], 'term': term, 'meaning': t['meaning'], 'language': LG,
                  'shown_term': '' if shown == NONE_SHOWN else shown, 'verdict': verdict, 'reviewer_term': mine,
                  'status': status, 'note': unquote(r.get('note', ''))})
-missing = keep - {r['term'] for r in rows}
+missing = (keep | set(accepted)) - {r['term'] for r in rows}
 if missing:
-    sys.exit('keep-english terms not in the review: ' + ', '.join(sorted(missing)))
+    sys.exit('policy terms not in the review: ' + ', '.join(sorted(missing)))
 rows.sort(key=lambda r: int(r['rank']))
 head = ['# provenance: shop-term glossary (CamCraftLabs#593), native review of the %s terms by a native %s machinist '
         'reviewer, returned %s: the term shown (from the book pass), the verdict, the reviewer\'s term and the '
@@ -62,6 +68,10 @@ write(os.path.join(GDIR, LG + '-review.tsv'), head, COLS, rows)
 path = os.path.join(GDIR, LG + '.tsv')
 lhead, _, cells = read(path)
 for c in cells:
+    if c['term'] in accepted:
+        c.update({'native_term': accepted[c['term']], 'source': 'native review ' + DATE,
+                  'confidence': 'high',
+                  'note': 'owner decision 2026-12-18: use the reviewer term; see %s-review.tsv' % LG})
     if c['term'] in keep:
         c.update({'native_term': c['term'], 'source': 'native review ' + DATE, 'confidence': 'keep-english',
                   'note': 'shops keep the English term; see %s-review.tsv for the reviewer\'s note' % LG})
