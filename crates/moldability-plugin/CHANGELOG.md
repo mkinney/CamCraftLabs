@@ -6,6 +6,8 @@ publishes as the release notes.
 
 ## [Unreleased]
 
+- New check, MOLD-RIB-TIP: draft makes a rib thinner towards its edge. A rib that thins to less than the material's least wall is reported as costly, for example a rib 1.2 mm at its base, 15 mm high with 1.5 degrees per side, which ends at 0.41 mm. A rib taller than 3 x its base thickness is a note: consider two shorter ribs (CamCraftLabs#643).
+
 ## [0.3.0] - 2026-12-19
 
 - The dialog takes the shut-off faces of a stepped parting line (`F3,F7`, in the Parting plane section). Each is checked for its angle to the pull (MOLD-DRAFT-SHUTOFF): under 3 deg costly, from 3 to 5 deg a note (it molds but wears and flashes), and the fix designs to about 7 deg. The panel marks the face and shows its angle and limit; a marked face is no longer also reported as a draft finding (MOLD-DRAFT), but a textured one keeps its texture draft finding (MOLD-DRAFT-TEXTURE). Making the mold refuses shut-off faces, because it splits the mold at one flat plane (CamCraftLabs#623).

@@ -10,7 +10,7 @@
     "wall": { "rules": { "MOLD-WALL": 1, "MOLD-DRAFT": 2, "MOLD-CORNER": 1 }, "nominal_wall": [0.45, 0.55] },
     "wall_uniform": { "rules": { "MOLD-WALL-UNIFORM": 1, "MOLD-WALL-VAR": 1, "MOLD-DRAFT": 1, "MOLD-CORNER": 1 }, "nominal_wall": [1.9, 2.1] },
     "thick": { "rules": { "MOLD-THICK": 1, "MOLD-DRAFT": 1, "MOLD-CORNER": 1 }, "nominal_wall": [1.9, 2.1] },
-    "rib": { "rules": { "MOLD-RIB": 2, "MOLD-DRAFT": 1, "MOLD-CORNER": 1 }, "nominal_wall": [1.9, 2.1] },
+    "rib": { "rules": { "MOLD-RIB": 2, "MOLD-RIB-TIP": 1, "MOLD-DRAFT": 1, "MOLD-CORNER": 1 }, "nominal_wall": [1.9, 2.1] },
     "boss": { "rules": { "MOLD-BOSS": 1, "MOLD-DRAFT": 2, "MOLD-CORNER": 1 }, "nominal_wall": [1.9, 2.1] },
     "hole_edge": { "rules": { "MOLD-HOLE-EDGE": 1, "MOLD-DRAFT": 2 }, "nominal_wall": [1.9, 2.1] },
     "cast-clean": { "part": "clean", "settings": { "process": "gravity-permanent", "material": "aluminium-a356" }, "rules": { "CAST-DRAFT": 1, "CAST-WALL": 1, "CAST-SHRINK": 1, "CAST-MACHINING": 1, "CAST-COAT": 1, "CAST-DRY": 1 }, "nominal_wall": [2.9, 3.1] },

@@ -301,6 +301,12 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         let apart = boss_gaps::outside_lettering(&found, &lettering);
         hits.extend(boss_gaps::check(&rules, brep, &apart, t)?);
         hits.extend(ribs::check(&rules, brep, &field, t, s.pull)?);
+        hits.extend(crate::rib_tip::check(
+            &rules,
+            (brep, &mesh, &field),
+            s.pull,
+            (&mat_id, &mat),
+        )?);
         hits.extend(gussets::check(&rules, brep, &field, t, s.pull)?);
     }
     let (hinge_hits, hinge_facts) = hinge::check(&rules, &hinges, &s, &mat_id, &hints)?;
