@@ -308,7 +308,7 @@ pub fn make(b: Base) -> Result<Made, String> {
     let feed_volume_mm3 = feed.iter().map(|c| c.shape.volume()).sum();
     let feed_area: f64 = feed
         .iter()
-        .filter(|c| c.piece != "Nozzle seat")
+        .filter(|c| !make_feed::is_seat(c))
         .map(|c| c.shape.shadow_z())
         .sum();
     // MOLD-FLOW for the cavity whose gate gives the longer path.
