@@ -1,0 +1,254 @@
+"""Helpers of the translated docs pages of the Labs site (CamCraftLabs#768); docs_site.py builds them.
+
+Provenance: our own code. The pages are the committed pages of the two translation pilots
+(pilot/docs-i18n/pages, pilot/scbook; made by tools/docs-i18n), rendered with docs_md.py.
+"""
+
+from __future__ import annotations
+
+import posixpath
+import re
+import sys
+from dataclasses import dataclass
+from html import escape
+from pathlib import Path
+from urllib.parse import quote, unquote, urlsplit
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))  # `python3 -I` drops the script folder from the path
+
+import docs_md  # noqa: E402
+import sitelib as sl  # noqa: E402
+
+ROOT = HERE.parent.parent
+LABS = "https://github.com/mkinney/CamCraftLabs"
+FORM = LABS + "/issues/new?"  # .github/ISSUE_TEMPLATE/docs-feedback.yml
+# The English banner and footer of tools/docs-i18n (additions.py BANNER, FOOTER), as the pages have them.
+BANNER_EN = ("**Work in progress.** This is a translation preview, not the official documentation. For the real "
+             "docs, go to <{url}>.")
+FOOTER_EN = "**Suggest a change:** [fix the translation]({t}) or [fix the English text]({c})."
+LANGS = {"zh-CN": "简体中文", "de": "Deutsch", "fr": "Français"}
+SITE = "docs"
+
+
+class DocsError(Exception):
+    pass
+
+
+@dataclass(frozen=True)
+class Project:
+    name: str
+    title: str
+    pages: str      # the pilot folder that holds index.md and one folder per language
+    root: str       # the folder of the English pages in the project's repository
+    repo: str       # on GitHub
+    home: str       # the start of the official docs
+    book: str = ""  # the published book, when the official pages are not GitHub files
+    notice: str = ""  # the pilot folder with NOTICE and the licences, when the text needs them
+
+    def official(self, page: str) -> str:
+        """The official English page of PAGE (a path below `root`, with `.md`)."""
+        if self.book:
+            return self.book + quote(page.removesuffix(".md")) + ".html"
+        return f"https://github.com/{self.repo}/blob/main/{self.root}/{quote(page)}"
+
+    def official_file(self, path: str, folder: bool) -> str:
+        """The official address of a file or folder of the repository (PATH from its root)."""
+        if self.book and path.startswith(self.root + "/"):
+            return self.book + quote(path[len(self.root) + 1:]) + ("/" if folder else "")
+        return f"https://github.com/{self.repo}/{'tree' if folder else 'blob'}/main/{quote(path)}"
+
+
+CAMCRAFT = Project("camcraft", "CamCraft", "pilot/docs-i18n/pages", "docs/user-guide", "NeoTech/Camcraft",
+                   "https://github.com/NeoTech/Camcraft")
+SOLIDCRAFT = Project("solidcraft", "SolidCraft", "pilot/scbook", "docs/book/src", "tangency-labs/solidcraft",
+                     "https://docs.solidcraft.io/", book="https://docs.solidcraft.io/", notice="pilot/scbook")
+PROJECTS = (CAMCRAFT, SOLIDCRAFT)
+LICENCE_FILES = ("NOTICE", "LICENSE-MIT", "LICENSE-APACHE", "LICENSE-BRAND")
+
+
+@dataclass
+class Page:
+    project: Project
+    lang: str       # "" for an English page of the site (an index, the licences)
+    path: str       # below the project's `root` (`guide/parameters.md`), or "" for a site page
+    site: str       # the folder of the page in the site, `docs/camcraft/de/work-origin`
+    text: str = ""  # the Markdown of the pilot page
+    title: str = ""
+    ids: frozenset[str] = frozenset()
+
+
+def site_dir(project: Project, lang: str, path: str) -> str:
+    return f"{SITE}/{project.name}/{lang}/{path.removesuffix('.md')}"
+
+
+def collect(root: Path, projects=PROJECTS) -> list[Page]:
+    """Each translated page of each pilot, in the order of LANGS and then of the path."""
+    pages = []
+    for p in projects:
+        folder = root / p.pages
+        langs = sorted(d.name for d in folder.iterdir() if (d / "index.md").exists() or any(d.rglob("*.md")))
+        langs = [lang for lang in langs if lang != "memory"]
+        unknown = [lang for lang in langs if lang not in LANGS]
+        if unknown:
+            raise DocsError(f"{p.pages}: no language name for {', '.join(unknown)} (LANGS in docs_site.py)")
+        for lang in (lang for lang in LANGS if lang in langs):
+            for f in sorted((folder / lang).rglob("*.md")):
+                path = f.relative_to(folder / lang).as_posix()
+                pages.append(Page(p, lang, path, site_dir(p, lang, path), f.read_text(encoding="utf-8")))
+    if not pages:
+        raise DocsError("no translated page in the pilots")
+    return pages
+
+
+def split_banner(text: str, where: str) -> tuple[list[str], str]:
+    """The paragraphs of the quote that starts the page, and the page after it."""
+    lines = text.split("\n")
+    n = 0
+    while n < len(lines) and lines[n].startswith(">"):
+        n += 1
+    if n == 0:
+        raise DocsError(f"{where}: the page does not start with its work-in-progress banner")
+    body = "\n".join(re.sub(r"^> ?", "", line) for line in lines[:n])
+    return [p.strip() for p in body.split("\n\n") if p.strip()], "\n".join(lines[n:])
+
+
+def check_banner(paras: list[str], url: str, langs: list[str], where: str) -> None:
+    """Each language's line names URL, and the last line is the English banner for URL."""
+    if len(paras) != len(langs) + 1 or paras[-1] != BANNER_EN.format(url=url):
+        raise DocsError(f"{where}: the work-in-progress banner is not in {', '.join(langs + ['en'])}, "
+                        f"or its English line does not send the reader to {url}")
+    for para, lang in zip(paras, langs):
+        if f"<{url}>" not in para or para == paras[-1]:
+            raise DocsError(f"{where}: the {lang} line of the banner does not send the reader to {url}")
+
+
+def split_footer(text: str, page: Page, where: str) -> tuple[str, str]:
+    """The page without its "Suggest a change" footer, and the footer's paragraph."""
+    m = re.search(r"\n---\n\n([^\n]+)\n*\Z", text)
+    if not m:
+        raise DocsError(f'{where}: the page does not end with its "Suggest a change" footer')
+    links = re.findall(r"\]\((https://[^)\s]+)\)", m.group(1))
+    want = [f"page={quote(f'{page.project.name}: {page.project.root}/{page.path}', safe='')}",
+            f"language={quote(page.lang, safe='')}", "template=docs-feedback.yml", "&commit="]
+    if len(links) != 2 or not all(u.startswith(FORM) and all(w in u for w in want) for u in links):
+        raise DocsError(f'{where}: the "Suggest a change" footer does not have two links to the Labs form '
+                        "for this page and language")
+    return text[: m.start()], m.group(1)
+
+
+def labs_footer(label: str, commit: str) -> str:
+    """The footer of an English page of the site (an index, the licences): both links to the Labs form."""
+    def form(what: str) -> str:
+        q = {"template": "docs-feedback.yml", "title": f"docs {what}: site {label}", "what": what,
+             "page": f"Labs site: {label}", "language": "en", "commit": commit}
+        return FORM + "&".join(f"{k}={quote(v, safe='')}" for k, v in q.items())
+    return FOOTER_EN.format(t=form("translation"), c=form("English text"))
+
+
+def official_link(p: Project, page_lang: str, page_path: str, url: str, pages: dict) -> str | None:
+    """Where a relative link of a pilot page goes: the translated page when there is one in the same
+    language (and its anchor exists), else the official English page or file. PAGE_PATH "" is the
+    pilot's index.md, whose links start with the language."""
+    parts = urlsplit(url)
+    if parts.scheme or parts.netloc:
+        return url if parts.scheme == "https" and parts.netloc else None
+    frag = "#" + parts.fragment if parts.fragment else ""
+    if not page_path:
+        lang, _, rel = unquote(parts.path).partition("/")
+        target = pages.get((p.name, lang, rel))
+        return target and target.site
+    repo = posixpath.normpath(posixpath.join(posixpath.dirname(f"{p.root}/{page_path}"), unquote(parts.path)))
+    if not parts.path:
+        repo = f"{p.root}/{page_path}"
+    if repo.startswith(".."):
+        return None
+    if repo.startswith(p.root + "/") and repo.endswith(".md"):
+        rel = repo[len(p.root) + 1:]
+        target = pages.get((p.name, page_lang, rel))
+        if target and (not parts.fragment or parts.fragment in target.ids):
+            return target.site + "/" + frag
+        return p.official(rel) + frag
+    return p.official_file(repo, parts.path.endswith("/")) + frag
+
+
+def relative(href: str, here: str) -> str:
+    """A link to a site path (`docs/a/b/` or `docs/a/b/#x`) from the folder HERE, or an absolute URL."""
+    if urlsplit(href).scheme:
+        return href
+    path, sep, frag = href.partition("#")
+    rel = posixpath.relpath(path.rstrip("/") or ".", here)
+    out = "./" if rel == "." else rel + "/"
+    return out + (sep + frag if sep else "")
+
+
+def media_html(href: str | None, alt: str) -> str:
+    kind = "Video" if re.search(r"\.(mp4|webm|mov)$", urlsplit(href or "").path) else "Picture"
+    name = posixpath.basename(urlsplit(href or "").path)
+    label = escape(f"{alt} ({name})" if alt and name else alt or name or kind.lower(), quote=False)
+    if not href:
+        return f'<span class="docs-media"><span lang="en">{kind} left out:</span> {label}</span>'
+    return (f'<span class="docs-media"><span lang="en">{kind} not shown here, on the official site:</span> '
+            f'<a href="{escape(href)}">{label}</a></span>')
+
+
+def render(page: Page, text: str, pages: dict, here: str) -> tuple[str, docs_md.Renderer]:
+    p = page.project
+
+    def link(url: str) -> str | None:
+        href = official_link(p, page.lang, page.path, url, pages)
+        return None if href is None else relative(href, here)
+
+    def media(src: str, alt: str) -> str:
+        href = official_link(p, page.lang, page.path or "index.md", src, {})
+        return media_html(href if href and urlsplit(href).scheme == "https" else None, alt)
+
+    r = docs_md.Renderer(link, media)
+    return r.render(text), r
+
+
+def banner_html(paras: list[str], langs: list[str], here: str) -> str:
+    """The work-in-progress banner: one paragraph per language, English last."""
+    r = docs_md.Renderer(lambda u: relative(u, here) if urlsplit(u).scheme == "https" else None, media_html)
+    lines = "".join(f'<p lang="{escape(lang)}">{r.inline(para)}</p>' for para, lang in zip(paras, langs + ["en"]))
+    return f'<div class="docs-wip" role="note">{lines}</div>'
+
+
+def unofficial(projects: list[Project], commit: str, depth: int) -> str:
+    """The notice under the banner: unofficial, machine translated, not reviewed, and whose text it is.
+    One project for its pages; all for /docs/."""
+    up = "../" * depth
+    one = len(projects) == 1
+    it, them = ("it", "This page is") if one else ("them", "These pages are")
+    tail = []
+    for p in projects:
+        if p.notice:
+            tail.append(f"CamCraft Labs is not affiliated with Tangency Labs, the makers of {p.title}, and {p.title} "
+                        f"does not endorse {it}. The text is a translation of the {p.title} book (MIT OR Apache-2.0): "
+                        f'<a href="{up}{SITE}/{p.name}/licence/">licences and notices</a>.')
+        else:
+            tail.append(f"{them} not part of {p.title}'s documentation, and {p.title} does not endorse {it}.")
+    return (f'<div class="docs-unofficial" lang="en"><p><strong>Unofficial.</strong> A machine translation made '
+            f"by CamCraft Labs; no one has reviewed {it}, and the English page is right where they differ. "
+            f"{' '.join(tail)}</p>{sl.banner(commit)}</div>")
+
+
+def shell(lang: str, title: str, canonical: str, here: str, body: str) -> str:
+    up = "../" * len(here.split("/"))
+    canon = f'<link rel="canonical" href="{escape(canonical)}">\n' if canonical else ""
+    return (
+        "<!doctype html>\n"
+        f'<html lang="{escape(lang)}"><head><meta charset="utf-8">\n'
+        '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        f'<meta http-equiv="Content-Security-Policy" content="{sl.CSP}">\n'
+        '<meta name="robots" content="noindex">\n'
+        f"{canon}<title>{escape(title)} - CamCraft Labs</title>\n"
+        f'<link rel="stylesheet" href="{up}site.css">\n<link rel="stylesheet" href="{up}{SITE}/docs.css"></head>\n'
+        f'<body>\n<main class="docs">\n{body}\n</main>\n</body></html>\n'
+    )
+
+
+def write(out: Path, here: str, html: str) -> None:
+    f = out / here / "index.html"
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(html, encoding="utf-8")

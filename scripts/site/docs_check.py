@@ -1,0 +1,121 @@
+"""Check the translated docs pages of the built Labs site (CamCraftLabs#768).
+
+Provenance: our own code; the owner's rules for the previews in CamCraftLabs#768.
+
+    python3 -I scripts/site/docs_check.py OUT
+
+For each page under OUT/docs/: a lang attribute; robots noindex; a canonical link to an official page
+(all but /docs/ itself); the work-in-progress banner first in <main>, with an English line and a link
+to the official docs; the "Suggest a change" footer last in <main>, with two links to the Labs issue
+form; in <main> no picture, video, frame, form, inline style or event handler, and no script but the
+shared top bar's;
+and every link inside the site goes to a page that exists, and to an id on it when it has a #part.
+Exit 0 when all pass, 1 otherwise, 2 for bad arguments.
+"""
+
+from __future__ import annotations
+
+import html
+import re
+import sys
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+LABS_FORM = "https://github.com/mkinney/CamCraftLabs/issues/new?"
+OFFICIAL = ("https://github.com/NeoTech/Camcraft", "https://docs.solidcraft.io/")
+LANGS = {"en", "zh-CN", "de", "fr"}
+MAIN = re.compile(r'<main class="docs">\n(.*)\n</main>', re.S)
+WIP = re.compile(r'\A<div class="docs-wip" role="note">(.*?)</div>', re.S)
+FOOT = re.compile(r'<footer class="docs-suggest"><p>(.*?)</p></footer>\Z', re.S)
+HREF = re.compile(r'\bhref="([^"]*)"')
+ID = re.compile(r'\bid="([^"]*)"')
+FORBIDDEN = re.compile(r"<(img|video|audio|iframe|object|embed|form|input|style|svg|picture|source)\b"
+                       r"|\sstyle=|\son[a-z]+\s*=|javascript:", re.I)
+SCRIPT = re.compile(r"<script\b([^>]*)>", re.I)
+TOPBAR_JS = re.compile(r'^\s*src="(\.\./)*labs-bar\.js(\?v=[0-9a-f]+)?"\s*$')
+
+
+def _ids(page: Path, cache: dict) -> set[str]:
+    if page not in cache:
+        cache[page] = set(ID.findall(page.read_text(encoding="utf-8")))
+    return cache[page]
+
+
+def unescape_attr(value: str) -> str:
+    return html.unescape(value)
+
+
+def check_page(out: Path, page: Path, cache: dict) -> list[str]:
+    rel = page.relative_to(out).as_posix()
+    text = page.read_text(encoding="utf-8")
+    errs = []
+    lang = re.search(r'<html lang="([^"]+)"', text)
+    if not lang or lang.group(1) not in LANGS:
+        errs.append(f"{rel}: no lang attribute of a known language on <html>")
+    if '<meta name="robots" content="noindex">' not in text:
+        errs.append(f"{rel}: no robots noindex")
+    canon = re.findall(r'<link rel="canonical" href="([^"]*)">', text)
+    if rel != "docs/index.html" and (len(canon) != 1 or not unescape_attr(canon[0]).startswith(OFFICIAL)):
+        errs.append(f"{rel}: no canonical link to an official page")
+    main = MAIN.search(text)
+    if not main:
+        return errs + [f"{rel}: no <main class=\"docs\">"]
+    body = main.group(1)
+    wip = WIP.match(body)
+    if not wip or '<p lang="en"><strong>Work in progress.</strong>' not in wip.group(1) or not any(
+            f'href="{o}' in wip.group(1) for o in OFFICIAL):
+        errs.append(f"{rel}: the page does not start with the work-in-progress banner (its language and English) "
+                    "and a link to the official docs")
+    foot = FOOT.search(body)
+    links = [unescape_attr(u) for u in HREF.findall(foot.group(1))] if foot else []
+    if len(links) != 2 or not all(u.startswith(LABS_FORM) for u in links):
+        errs.append(f'{rel}: the page does not end with "Suggest a change" and two links to the Labs form')
+    for m in FORBIDDEN.finditer(body):  # the top bar outside <main> has its own icons
+        errs.append(f"{rel}: not allowed in a docs page: {m.group(0).strip()!r}")
+    for attrs in SCRIPT.findall(text):
+        if not TOPBAR_JS.match(attrs):
+            errs.append(f"{rel}: a script that is not the shared top bar's: <script{attrs}>")
+    for href in HREF.findall(text):
+        href = unescape_attr(href)
+        parts = urlsplit(href)
+        if parts.scheme or href.startswith("//"):
+            if parts.scheme != "https":
+                errs.append(f"{rel}: a link that is not https: {href}")
+            continue
+        target = (page.parent / unquote(parts.path)).resolve() if parts.path else page.resolve()
+        if target.is_dir():
+            target = target / "index.html"
+        try:
+            target.relative_to(out.resolve())
+        except ValueError:
+            errs.append(f"{rel}: a link that leaves the site: {href}")
+            continue
+        if not target.is_file():
+            errs.append(f"{rel}: a broken link: {href}")
+        elif parts.fragment and target.suffix == ".html" and unquote(parts.fragment) not in _ids(target, cache):
+            errs.append(f"{rel}: a link to a part that is not on its page: {href}")
+    return errs
+
+
+def check(out: Path) -> list[str]:
+    folder = out / "docs"
+    pages = sorted(folder.rglob("*.html"))
+    if not pages:
+        return [f"{folder}: no docs page"]
+    cache: dict = {}
+    return [e for page in pages for e in check_page(out, page, cache)]
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) != 1 or not Path(argv[0]).is_dir():
+        print(__doc__, file=sys.stderr)
+        return 2
+    errs = check(Path(argv[0]))
+    for e in errs:
+        print(f"docs_check: {e}", file=sys.stderr)
+    print(f"docs_check: {'FAILED, ' + str(len(errs)) + ' problem(s)' if errs else 'ok'}")
+    return 1 if errs else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
