@@ -196,7 +196,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 194	extrude	sweep a sketch profile straight to make a solid	pl			needs book source	no termbase entry in the shop sense
 195	probe	touch sensor that measures the work or tool	pl			needs book source	accepted entry has no term in this language
 196	teeth	cutting edges of a tool, or the teeth of a gear	pl			needs book source	accepted entry has no term in this language
-197	hub	central boss of a wheel or gear mounted on a shaft	pl	piasta wirnika	IATE 1154379	high	
+197	hub	central boss of a wheel or gear mounted on a shaft	pl	piasta wirnika	IATE 1154379	low	x-check 2026-12-19: rotor hub only; suggested: piasta (needs a source and a native check); was high
 198	shaft	rotating cylindrical machine element	pl			needs book source	accepted entry has no term in this language
 199	tool library	stored list of available tools with their data	pl			needs book source	no termbase entry in the shop sense
 200	trim	cut curves or surfaces back to an intersection	pl			needs book source	no termbase entry in the shop sense
@@ -291,7 +291,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 289	cross hole	hole drilled across a cylindrical part	pl			needs book source	accepted entry has no term in this language
 290	end mill	rotating cutter that cuts with its side and end	pl			needs book source	accepted entry has no term in this language
 291	grooving	cutting narrow recesses on a lathe	pl			needs book source	accepted entry has no term in this language
-292	pinion	the smaller gear of a pair	pl	wałek zębaty	IATE 1136309	high	
+292	pinion	the smaller gear of a pair	pl	wałek zębaty	IATE 1136309	low	x-check 2026-12-19: a toothed shaft; catalog Zębnik; suggested: zębnik (needs a source and a native check); was high
 293	section view	view of the part cut by a plane	pl			needs book source	accepted entry has no term in this language
 294	unfold	lay a bent sheet metal part flat	pl			needs book source	accepted entry has no term in this language
 295	absolute	positions measured from the zero (G90)	pl			needs book source	no termbase entry in the shop sense

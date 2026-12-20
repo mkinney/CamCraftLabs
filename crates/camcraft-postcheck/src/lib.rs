@@ -1,7 +1,7 @@
 //! camcraft-postcheck: checks a posted G-code program against cited facts of its control
 //! (ncfacts data): modal groups, canned cycles, state before motion, tool change, spindle, arcs,
-//! feed, G53 moves, and soft limits from the user's machine limits. Original design over RS-274/NGC
-//! (NIST IR 6556), ISO 6983 and the controls' manuals as cited in ncfacts; no third-party code.
+//! feed, G53 moves, cutter compensation, and soft limits from the user's machine limits. Original
+//! design over RS-274/NGC (NIST IR 6556), ISO 6983 and the controls' manuals as cited in ncfacts; no third-party code.
 //!
 //! API: [`Binding::builtin`] (or [`Binding::from_json`]), optional [`Limits`], then [`check`],
 //! which returns a [`Report`]. [`verify`] confirms that every fact a binding cites is in an
@@ -11,12 +11,14 @@ mod arc;
 mod arc_checks;
 pub mod binding;
 mod blocks;
+mod comp;
 mod cycle;
 mod flow;
 pub mod known;
 pub mod limits;
 mod machine_move;
 pub mod report;
+mod rule;
 mod run;
 pub mod state;
 mod steps;
@@ -24,7 +26,7 @@ mod transform;
 mod travel;
 mod unread;
 
-pub use binding::{Binding, FactRef, Item, Rule, Severity};
+pub use binding::{Binding, FactRef, Item, Rule, Severity, Switch};
 pub use limits::Limits;
 pub use report::{Category, Checked, Cite, Coverage, Finding, Report};
 

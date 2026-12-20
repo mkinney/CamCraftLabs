@@ -9,6 +9,15 @@ use serde_json::{Value, json};
 
 /// The plugin's id: its folder name and the prefix of its commands (`make-parametric.scan`).
 pub const ID: &str = "make-parametric";
+/// The repository its releases come from; SolidCraft looks there for updates.
+pub const UPDATES_REPO: &str = "mkinney/solidcraft-make-parametric";
+/// The entries' icon, a file of the package (icons/, in SolidCraft's icon SVG subset and palette):
+/// the ribbon button, the menu rows and the form's header show it (`docs/plugins.md`, "Icons and
+/// pictures", v0.67.0).
+pub const ICON: &str = "icons/make-parametric.svg";
+/// The catalog key of the Workshop card's summary, which the release writes into
+/// solidcraft-workshop.json (release/solidcraft-machinability/workshop.py).
+pub const WORKSHOP_SUMMARY: &str = "workshop.summary";
 /// The SolidCraft release the plugin is built and tested against: the first whose
 /// `timeline.inspect` lists a feature's inputs and whose `sketch.inspect` names each dimension's
 /// parameter (CamCraftLabs#742's API check).
@@ -49,6 +58,7 @@ fn named(name: &str, mut schema: Value) -> Result<Value, String> {
         .ok_or_else(|| format!("entry `{name}` has no title"))?;
     schema["title"] = json!(t(title));
     schema["description"] = json!(t(text));
+    schema["x-solidcraft-icon"] = json!(ICON);
     Ok(schema)
 }
 
@@ -90,6 +100,7 @@ pub fn manifest(version: &str) -> Result<Value, String> {
         "version": version,
         "description": t("plugin.description"),
         "min_host_version": MIN_HOST_VERSION,
+        "updates": {"github": UPDATES_REPO},
         "capabilities": ["commands@0.2", "ui@0.1", "user-storage@0.1", "forms@0.1"],
         "runtime": {
             "module": format!("{ID}.wasm"),

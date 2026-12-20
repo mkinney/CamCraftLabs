@@ -119,7 +119,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 117	through	going all the way through the part	sv			needs book source	no termbase entry in the shop sense
 118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	sv			needs book source	no termbase entry in the shop sense
 119	program	the NC program the machine runs	sv			needs book source	accepted entry has no term in this language
-120	collet	slotted sleeve that grips a tool or bar when tightened	sv	spännhylschuck	IATE 1629200	medium	
+120	collet	slotted sleeve that grips a tool or bar when tightened	sv	spännhylschuck	IATE 1629200	low	x-check 2026-12-19: the collet chuck, not the collet; suggested: spännhylsa (needs a source and a native check); was medium
 121	flat pattern	unfolded flat shape of a sheet metal part	sv			no source found	book pass: no source found (searched Haas SV mill manual, EU 2023/1230 SV, Alfa-Laval EN-RU-SV glossary, Schlomann 1916 SV vol. I; no Swedish word found in this sense)
 122	island	raised area inside a pocket that must not be cut	sv			no source found	book pass: no source found (searched Haas SV mill manual, EU 2023/1230 SV, Alfa-Laval EN-RU-SV glossary, Schlomann 1916 SV vol. I; no Swedish word found in this sense)
 123	loft	solid blending through several profiles	sv			no source found	book pass: no source found (searched Haas SV mill manual, EU 2023/1230 SV, Alfa-Laval EN-RU-SV glossary, Schlomann 1916 SV vol. I; no Swedish word found in this sense)
@@ -224,14 +224,14 @@ rank	term	meaning	language	native_term	source	confidence	note
 222	spot drill	short stiff drill used to start a hole at an exact location before drilling	sv			needs book source	no termbase entry in the shop sense
 223	stock to leave	material deliberately left on for a later finishing pass	sv			no source found	book pass: no source found (searched Haas SV mill manual, EU 2023/1230 SV, Alfa-Laval EN-RU-SV glossary, Schlomann 1916 SV vol. I; no Swedish word found in this sense)
 224	swarf	multi-axis cut with the side of the tool along a ruled wall	sv			no source found	book pass: no source found (searched Haas SV mill manual, EU 2023/1230 SV, Alfa-Laval EN-RU-SV glossary, Schlomann 1916 SV vol. I; no Swedish word found in this sense)
-225	weldment	frame or structure made of welded members	sv	svetskontruktion	IATE 1432418	high	
+225	weldment	frame or structure made of welded members	sv	svetskonstruktion	IATE 1432418	high	x-check 2026-12-19: spelling corrected from svetskontruktion (the termbase export spells it so)
 226	kerf	width of material removed by a saw, laser, plasma or wire	sv	skåra	IATE 1433339	high	
 227	workshop	the machine shop	sv			needs book source	accepted entry has no term in this language
-228	dowel	precision pin for locating parts	sv	styrdorn	IATE 1629021	medium	
+228	dowel	precision pin for locating parts	sv	styrdorn	IATE 1629021	low	x-check 2026-12-19: a dorn is a mandrel; book styrpinne; suggested: styrpinne (needs a source and a native check); was medium
 229	tool number	pocket/station number of a tool in the changer or turret	sv			needs book source	no termbase entry in the shop sense
 230	centerline	chain line marking an axis of symmetry	sv			needs book source	accepted entry has no term in this language
 231	coolant	cutting fluid or air that cools and clears chips	sv	skärvätska	IATE 1629392	medium	differs from book: kylmedel
-232	overlap	how far a closed cut continues past its start	sv	täckning	IATE 1405353	high	
+232	overlap	how far a closed cut continues past its start	sv	täckning	IATE 1405353	low	x-check 2026-12-19: täckning is coverage; suggested: överlappning (needs a source and a native check); was high
 233	adaptive	roughing strategy that keeps the tool engagement constant	sv			no source found	book pass: no source found (searched Haas SV mill manual, EU 2023/1230 SV, Alfa-Laval EN-RU-SV glossary, Schlomann 1916 SV vol. I; no Swedish word found in this sense)
 234	cycle	a built-in control routine such as a drilling cycle	sv			needs book source	no termbase entry in the shop sense
 235	milling	cutting with a rotating multi-tooth cutter	sv			needs book source	accepted entry has no term in this language
@@ -251,7 +251,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 249	fixed jaw	the jaw of a vise that does not move	sv			no source found	book pass: no source found (searched Haas SV mill manual, EU 2023/1230 SV, Alfa-Laval EN-RU-SV glossary, Schlomann 1916 SV vol. I; no Swedish word found in this sense)
 250	spindle speed	rotation speed of the spindle, in revolutions per minute	sv	spindelhastighet	IATE 1629073	medium	
 251	torch	the plasma or flame cutting head	sv			no source found	book pass: no source found (searched Haas SV mill manual, EU 2023/1230 SV, Alfa-Laval EN-RU-SV glossary, Schlomann 1916 SV vol. I; no Swedish word found in this sense)
-252	dovetail	angled locating form used to grip the work	sv	lax	IATE 1626269	high	
+252	dovetail	angled locating form used to grip the work	sv	lax	IATE 1626269	low	x-check 2026-12-19: lax alone is salmon; suggested: laxstjärt (needs a source and a native check); was high
 253	silhouette	outline of the part seen from the tool axis	sv			no source found	book pass: no source found (searched Haas SV mill manual, EU 2023/1230 SV, Alfa-Laval EN-RU-SV glossary, Schlomann 1916 SV vol. I; no Swedish word found in this sense)
 254	spindle axis	axis about which the spindle turns	sv			no source found	book pass: no source found (searched Haas SV mill manual, EU 2023/1230 SV, Alfa-Laval EN-RU-SV glossary, Schlomann 1916 SV vol. I; no Swedish word found in this sense)
 255	center mark	cross marking the centre of a circle on a drawing	sv			no source found	book pass: no source found (searched Haas SV mill manual, EU 2023/1230 SV, Alfa-Laval EN-RU-SV glossary, Schlomann 1916 SV vol. I; no Swedish word found in this sense)
@@ -283,7 +283,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 281	engrave	cutting shallow text or lines with a pointed tool	sv			needs book source	no termbase entry in the shop sense
 282	mill-turn	machine that both mills and turns	sv			no source found	book pass: no source found (searched Haas SV mill manual, EU 2023/1230 SV, Alfa-Laval EN-RU-SV glossary, Schlomann 1916 SV vol. I; no Swedish word found in this sense)
 283	minor diameter	smallest diameter of a thread	sv			no source found	book pass: no source found (searched Haas SV mill manual, EU 2023/1230 SV, Alfa-Laval EN-RU-SV glossary, Schlomann 1916 SV vol. I; no Swedish word found in this sense)
-284	nose radius	corner radius at the tip of a turning insert	sv	hörnradie	IATE 1626706	high	
+284	nose radius	corner radius at the tip of a turning insert	sv	hörnradie	IATE 1626706	low	x-check 2026-12-19: corner radius; insert nose radius is nosradie; suggested: nosradie (needs a source and a native check); was high
 285	roughness	measure of fine surface texture (Ra)	sv	ytjämnhet	IATE 1145970	high	
 286	trochoidal	looping toolpath that keeps engagement low in slots	sv			no source found	book pass: no source found (searched Haas SV mill manual, EU 2023/1230 SV, Alfa-Laval EN-RU-SV glossary, Schlomann 1916 SV vol. I; no Swedish word found in this sense)
 287	uncut stock	material still left after the planned cuts	sv			no source found	book pass: no source found (searched Haas SV mill manual, EU 2023/1230 SV, Alfa-Laval EN-RU-SV glossary, Schlomann 1916 SV vol. I; no Swedish word found in this sense)

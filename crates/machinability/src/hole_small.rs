@@ -1,13 +1,14 @@
 //! MACH-HOLE-SMALL: a drilled hole smaller than a practical drill (CamCraftLabs#637).
-//! Provenance: the guideline that small drills break easily is named in rules.json (Bralla); when
-//! it is costly and how the limit follows the smallest tool are our own choices.
+//! Provenance: small drills break easily and about 3 mm is the lower limit: Bralla, Design for
+//! Manufacturability Handbook, 2nd ed., p. 4.50; when it is costly and how the limit follows the
+//! smallest tool are our own choices.
 
 use crate::brep::Brep;
 use crate::cyl;
 use crate::material::Material;
-use crate::rules::{Hit, HitSpec, Rules, hit, p3};
+use crate::rules::{Hit, HitSpec, Rules, hit};
 use crate::settings::Settings;
-use crate::tapdrills;
+use crate::text::{f1, f2, tr};
 use findings::Severity;
 
 pub const RULE: &str = "MACH-HOLE-SMALL";
@@ -36,33 +37,31 @@ pub fn check(rules: &Rules, brep: &Brep, s: &Settings, m: &Material) -> Vec<Hit>
         // No number of this one hole here: equal holes group by their reason text.
         let mut reasons = Vec::new();
         if deep {
-            reasons.push(format!(
-                "the hole is deeper than {} x its diameter",
-                s.max_hole_ratio
-            ));
+            reasons.push(tr!("hole.small.deep", ratio = s.max_hole_ratio));
         }
         if m.is_tough() {
-            reasons.push(format!("{} work-hardens or is tough", m.name));
+            reasons.push(tr!("hole.small.tough", material = m.name));
         }
-        let (severity, extra) = if reasons.is_empty() {
-            (Severity::Note, String::new())
-        } else {
-            (
-                Severity::Costly,
-                format!("It is costly here because {}.", reasons.join(" and ")),
-            )
+        let reasons = match reasons.as_slice() {
+            [] => None,
+            [one] => Some(one.clone()),
+            [a, b, ..] => Some(tr!("list.and", list = a, last = b)),
         };
-        let tap = tapdrills::thread_for(d)
-            .map(|t| format!(" (tap drill for {t})"))
-            .unwrap_or_default();
+        let (severity, extra) = match reasons {
+            None => (Severity::Note, String::new()),
+            Some(r) => (Severity::Costly, tr!("hole.small.why", reasons = r)),
+        };
         out.push(hit(
             rules,
             HitSpec {
                 rule: RULE,
                 severity: Some(severity),
-                what: format!("D{d:.2} hole, {:.1} mm deep", g.depth),
-                detail: format!("hole D{d:.2}{tap} at {}", p3(g.centre)),
-                measure: Some((format!("D{d:.2} mm"), format!("D{limit} mm or more"))),
+                what: tr!("hole.deep.what", d = f2(d), depth = f1(g.depth)),
+                detail: crate::holes::place(d, g.centre),
+                measure: Some((
+                    tr!("hole.size.measure", d = f2(d)),
+                    tr!("hole.small.limit", d = limit),
+                )),
                 extra,
                 at: g.centre,
                 faces: g.faces,

@@ -45,6 +45,36 @@ fn apply_adds_one_parameter_per_group_and_sets_every_input_in_one_change() {
     assert_eq!(by_name, pick);
 }
 
+/// A selection of the wrong shape is refused; it never falls back to the ticked groups, which
+/// an empty or missing `groups` means.
+#[test]
+fn a_malformed_selection_is_refused_and_not_widened_to_the_ticked_groups() {
+    let gs = groups();
+    for params in [
+        json!({"groups": [123]}),
+        json!({"groups": ["m6_clearance", 7]}),
+        json!({"groups": [null]}),
+        json!({"groups": "m6_clearance"}),
+        json!({"groups": {"m6_clearance": true}}),
+        json!({"groups": ["m6_clearance"], "names": ["holes"]}),
+        json!({"groups": ["m6_clearance"], "names": {"m6_clearance": 5}}),
+    ] {
+        match chosen(&params, &gs) {
+            Err(Refusal::BadSelection(_)) => {}
+            other => panic!("{params}: {other:?}"),
+        }
+    }
+    let ticked = gs.iter().filter(|g| g.ticked).count();
+    assert!(ticked > 0);
+    for params in [json!({}), json!({"groups": []}), json!({"groups": null})] {
+        assert_eq!(
+            chosen(&params, &gs).expect("ticked").len(),
+            ticked,
+            "{params}"
+        );
+    }
+}
+
 /// Two equal pattern quantities. With no unit SolidCraft would make the parameter a length and
 /// refuse it as a quantity, so the empty unit is sent.
 #[test]

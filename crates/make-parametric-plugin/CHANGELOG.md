@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.1.0
+What changed for users of the Make Parametric SolidCraft plugin. Each release's section is also
+the section of `CHANGELOG.md` in `mkinney/solidcraft-make-parametric`, which the release workflow
+publishes as the release notes.
+
+## [Unreleased]
+
+## [0.1.0] - Unreleased
 
 - New: **Scan** lists every plain number in the open design's features and sketch dimensions,
   grouped by kind and value, with a proposed parameter name (`m6_clearance`, `hole_depth`,

@@ -49,7 +49,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 151	solid	closed volume body	ca	Sòlid	SolidCraft assets/locales/ca.json@cd69142937 forms.diagnostics.solid	app UI string	CAD sense; not shop-reviewed
 153	mesh	surface made of triangles (STL)	ca	Malla	SolidCraft assets/locales/ca.json@cd69142937 Mesh	app UI string	CAD sense; not shop-reviewed
 156	pattern	copies of a feature placed in a row or circle	ca	Patró	SolidCraft assets/locales/ca.json@cd69142937 Pattern	app UI string	CAD sense; not shop-reviewed
-158	chamfer	small angled cut that replaces a sharp edge	ca	Xafel	SolidCraft assets/locales/ca.json@cd69142937 ui.chamfer	app UI string	CAD sense; not shop-reviewed
+158	chamfer	small angled cut that replaces a sharp edge	ca	Xafel	SolidCraft assets/locales/ca.json@cd69142937 ui.chamfer	app UI string	CAD sense; not shop-reviewed; x-check 2026-12-19: the Catalan chamfer word is xamfrà; suggested: Xamfrà
 159	weld	joint made by fusing metal, or weldment features	ca	Soldadura	SolidCraft assets/locales/ca.json@cd69142937 cmd.drawing.weld	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Solda
 167	limits	maximum travel of the machine axes	ca	Límits	SolidCraft assets/locales/ca.json@cd69142937 Limits	app UI string	CAD sense; not shop-reviewed
 168	bend	curved fold in sheet metal	ca	Angle de plegat	SolidCraft assets/locales/ca.json@cd69142937 Bend	app UI string	CAD sense; not shop-reviewed
@@ -62,7 +62,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 198	shaft	rotating cylindrical machine element	ca	Eix	SolidCraft assets/locales/ca.json@cd69142937 shaft_spline.make_shaft	app UI string	CAD sense; not shop-reviewed
 200	trim	cut curves or surfaces back to an intersection	ca	Retallar	SolidCraft assets/locales/ca.json@cd69142937 ui.trim	app UI string	CAD sense; not shop-reviewed
 202	construction line	helper line not used to build geometry	ca	Línia de construcció	SolidCraft assets/locales/ca.json@cd69142937 cmd.sketch.construction_line	app UI string	CAD sense; not shop-reviewed
-204	sheet metal	parts made by bending flat sheet	ca	Full metàl·lic	SolidCraft assets/locales/ca.json@cd69142937 Sheet Metal	app UI string	CAD sense; not shop-reviewed
+204	sheet metal	parts made by bending flat sheet	ca	Full metàl·lic	SolidCraft assets/locales/ca.json@cd69142937 Sheet Metal	app UI string	CAD sense; not shop-reviewed; x-check 2026-12-19: full is a page/leaf; sheet metal is xapa; suggested: Xapa metàl·lica
 205	groove	narrow recess cut around or into a part	ca	Ranura	SolidCraft assets/locales/ca.json@cd69142937 Groove	app UI string	CAD sense; not shop-reviewed
 212	dogbone	small round relief cut into inside corners so square parts fit	ca	Os de gos	SolidCraft assets/locales/ca.json@cd69142937 cmd.solid_dogbone	app UI string	CAD sense; not shop-reviewed
 213	gusset	triangular stiffening plate in a corner	ca	Reforç triangular	SolidCraft assets/locales/ca.json@cd69142937 cmd.frame.gusset	app UI string	CAD sense; not shop-reviewed
@@ -81,7 +81,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 293	section view	view of the part cut by a plane	ca	Vista de secció	SolidCraft assets/locales/ca.json@cd69142937 Section View	app UI string	CAD sense; not shop-reviewed
 294	unfold	lay a bent sheet metal part flat	ca	Desplegar	SolidCraft assets/locales/ca.json@cd69142937 cmd.sheet_unfold	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Desplega
 296	bend radius	inside radius of a sheet metal bend	ca	Radi de plegat	SolidCraft assets/locales/ca.json@cd69142937 Bend Radius	app UI string	CAD sense; not shop-reviewed
-299	countersink	conical enlargement at a hole mouth for a flat-head screw	ca	Escople cònic	SolidCraft assets/locales/ca.json@cd69142937 ui.countersink	app UI string	CAD sense; not shop-reviewed
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	ca	Escople cònic	SolidCraft assets/locales/ca.json@cd69142937 ui.countersink	app UI string	CAD sense; not shop-reviewed; x-check 2026-12-19: escople is a mortise chisel; avellanar is to countersink; suggested: avellanat
 301	interference	two parts occupying the same space	ca	Interferència	SolidCraft assets/locales/ca.json@cd69142937 cmd.inspect_interference	app UI string	CAD sense; not shop-reviewed
 302	major diameter	largest diameter of a thread	ca	Diàmetre major	SolidCraft assets/locales/ca.json@cd69142937 shaft_spline.major_diameter	app UI string	CAD sense; not shop-reviewed
 304	overall length	total length of a tool	ca	Longitud total	SolidCraft assets/locales/ca.json@cd69142937 Overall length	app UI string	CAD sense; not shop-reviewed
@@ -102,7 +102,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 345	width	horizontal size across	ca	Amplada	SolidCraft assets/locales/ca.json@cd69142937 Width	app UI string	CAD sense; not shop-reviewed
 346	direction	cutting direction or move direction	ca	Direcció	SolidCraft assets/locales/ca.json@cd69142937 Direction	app UI string	CAD sense; not shop-reviewed
 353	detail view	enlarged view of a small area	ca	Vista de detall	SolidCraft assets/locales/ca.json@cd69142937 Detail View	app UI string	CAD sense; not shop-reviewed
-356	feature control frame	box holding a geometric tolerance	ca	GD&T	SolidCraft assets/locales/ca.json@cd69142937 cmd.drawing.gdt	app UI string	CAD sense; not shop-reviewed
+356	feature control frame	box holding a geometric tolerance	ca	GD&T	SolidCraft assets/locales/ca.json@cd69142937 cmd.drawing.gdt	app UI string	CAD sense; not shop-reviewed; x-check 2026-12-19: names the discipline, not the frame; suggested: Marc de tolerància geomètrica
 359	first angle	projection method used mainly in Europe	ca	Primer diedre	SolidCraft assets/locales/ca.json@cd69142937 ui.first_angle	app UI string	CAD sense; not shop-reviewed
 365	outside diameter	outer diameter of a turned part	ca	Diàmetre exterior	SolidCraft assets/locales/ca.json@cd69142937 shaft_spline.hub_diameter	app UI string	CAD sense; not shop-reviewed
 375	thickness	wall or sheet thickness	ca	Gruix	SolidCraft assets/locales/ca.json@cd69142937 forms.prototype.thickness	app UI string	CAD sense; not shop-reviewed

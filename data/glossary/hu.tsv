@@ -196,7 +196,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 194	extrude	sweep a sketch profile straight to make a solid	hu			needs book source	no termbase entry in the shop sense
 195	probe	touch sensor that measures the work or tool	hu			needs book source	accepted entry has no term in this language
 196	teeth	cutting edges of a tool, or the teeth of a gear	hu			needs book source	accepted entry has no term in this language
-197	hub	central boss of a wheel or gear mounted on a shaft	hu	lapátkerékagy	IATE 1154379	high	
+197	hub	central boss of a wheel or gear mounted on a shaft	hu	lapátkerékagy	IATE 1154379	low	x-check 2026-12-19: impeller hub only; suggested: agy (needs a source and a native check); was high
 198	shaft	rotating cylindrical machine element	hu			needs book source	accepted entry has no term in this language
 199	tool library	stored list of available tools with their data	hu			needs book source	no termbase entry in the shop sense
 200	trim	cut curves or surfaces back to an intersection	hu			needs book source	no termbase entry in the shop sense

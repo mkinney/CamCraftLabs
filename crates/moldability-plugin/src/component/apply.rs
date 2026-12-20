@@ -7,7 +7,7 @@
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{control, log, ui};
 use super::{
-    Last, bodies, checked, draw, export, fingerprint, hinge_marks, invalid, keep, run, say,
+    Last, bodies, checked, draw, export, fingerprint, hinge_marks, invalid, keep, limits, run, say,
     settings_for, status, status_after_fix, token, with_pick,
 };
 use crate::fix::{self, Kind};
@@ -47,7 +47,10 @@ pub(super) fn fix(params: &Value, kind: Kind) -> Result<Value, PluginError> {
     }
     control::progress(0.1, t("progress.checking"));
     let text = export()?;
-    let before = checked(&text, &s, &marks, &bodies)?.check;
+    // The second check uses the memory of the first again: WebAssembly memory never shrinks, so
+    // asked again it would look used up.
+    let memory = limits::memory();
+    let before = checked(&text, &s, &marks, &bodies, memory)?.check;
     let brep = machinability_web::step::read(&text).map_err(PluginError::Unsupported)?;
     let plan = match fix::plan(&before, &brep, kind, finding) {
         Ok(plan) => plan,
@@ -67,7 +70,7 @@ pub(super) fn fix(params: &Value, kind: Kind) -> Result<Value, PluginError> {
         }
     }
     control::progress(0.6, t("progress.checking_again"));
-    let after = export().and_then(|text| checked(&text, &s, &marks, &bodies));
+    let after = export().and_then(|text| checked(&text, &s, &marks, &bodies, memory));
     let after = match after {
         Ok(after) => after,
         Err(e @ PluginError::Cancelled) => return Err(e),

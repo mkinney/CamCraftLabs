@@ -11,6 +11,7 @@ use crate::brep::Brep;
 use crate::geom::{V, add, dot, scale};
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::{Settings, label};
+use crate::text::{f1, faces_near, one_or, tr};
 use findings::Severity;
 
 /// The default angles per side, in degrees, of the stock tapered end mills (`draft_angles`).
@@ -138,17 +139,13 @@ pub fn faces(brep: &Brep, s: &Settings) -> Vec<Face> {
         .collect()
 }
 
-fn plural(n: usize, one: &str, many: &str) -> String {
-    format!("{n} {}", if n == 1 { one } else { many })
-}
-
 /// The stock angles as text: `0.5, 1, 1.5, 2, 3 or 5`.
 pub fn angles_text(angles: &[f64]) -> String {
     let t: Vec<String> = angles.iter().map(|a| format!("{a}")).collect();
     match t.split_last() {
-        None => "none".into(),
+        None => tr!("list.none"),
         Some((last, [])) => last.clone(),
-        Some((last, rest)) => format!("{} or {last}", rest.join(", ")),
+        Some((last, rest)) => tr!("list.or", list = rest.join(", "), last = last),
     }
 }
 
@@ -161,53 +158,55 @@ pub fn finding(rules: &Rules, g: Group, s: &Settings) -> Hit {
         .map(|f| format!("F{f}"))
         .collect::<Vec<_>>()
         .join(", ");
-    let count = format!(
-        "{}, {}",
-        plural(g.sides.len(), "side", "sides"),
-        plural(g.faces.len(), "face", "faces")
+    let (sides, count) = (g.sides.len(), g.faces.len());
+    let sides = tr!(
+        one_or(sides, "draft.sides.one", "draft.sides.other"),
+        n = sides
+    );
+    let count = tr!(
+        one_or(count, "draft.faces.one", "draft.faces.other"),
+        n = count
     );
     let list = angles_text(&s.draft_angles);
-    let measured = format!("{:.1} deg per side from the {side} tool axis", g.deg);
-    let detail = format!("faces {ids} near {}", p3(g.at));
+    let measured = tr!("draft.measure", deg = f1(g.deg), side = side);
+    let detail = faces_near(&ids, &p3(g.at));
     let spec = match g.stock {
         Some(a) => HitSpec {
             rule: "MACH-DRAFT",
             severity: Some(Severity::Note),
-            what: format!(
-                "{:.1} deg, {count}: a tapered end mill of {a} deg per side from the {side}",
-                g.deg
+            what: tr!(
+                "draft.stock.what",
+                deg = f1(g.deg),
+                sides = sides,
+                faces = count,
+                taper = a,
+                side = side
             ),
             detail,
             measure: Some((
                 measured,
-                format!(
-                    "a stock tapered end mill: {list} deg per side (within {} deg)",
-                    s.draft_tolerance
+                tr!(
+                    "draft.stock.limit",
+                    list = list,
+                    tolerance = s.draft_tolerance
                 ),
             )),
-            extra: format!(
-                "These walls take a tapered end mill of {a} deg per side, from the {side}, in the setup that cuts the rest of that side."
-            ),
+            extra: tr!("draft.stock.why", taper = a, side = side),
             faces: g.faces,
             at: g.at,
         },
         None => HitSpec {
             rule: "MACH-ODD-ANGLE",
             severity: Some(Severity::Note),
-            what: format!(
-                "drafted walls at {:.1} deg, {count}: no stock tapered end mill has this angle",
-                g.deg
+            what: tr!(
+                "draft.odd.what",
+                deg = f1(g.deg),
+                sides = sides,
+                faces = count
             ),
             detail,
-            measure: Some((
-                measured,
-                format!(
-                    "square to an axis, or a stock tapered end mill angle: {list} deg per side"
-                ),
-            )),
-            extra: format!(
-                "No stock tapered end mill cuts this draft: finish the walls in 3D with a ball end mill from the {side}, or change the draft to a stock taper ({list} deg per side)."
-            ),
+            measure: Some((measured, tr!("draft.odd.limit", list = list))),
+            extra: tr!("draft.odd.why", side = side, list = list),
             faces: g.faces,
             at: g.at,
         },

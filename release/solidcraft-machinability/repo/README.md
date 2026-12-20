@@ -27,7 +27,8 @@ Include the plugin version (Preferences > Plugins) and, if you can, the part (a 
 | ![A clean part: no problems found](docs/images/08-clean-part-no-problems.png) | ![Install from URL](docs/images/02-install-from-github.png) |
 | A part with nothing to fix. | Install from URL with `mkinney/solidcraft-machinability`. |
 
-The pictures in this README are from SolidCraft 0.61.0 (macOS) with the plugin at v0.2.2.
+The pictures in this README are from SolidCraft 0.61.0 (macOS) with the plugin at v0.2.2. Newer
+checks are not in them.
 
 ## Install in SolidCraft
 
@@ -112,8 +113,8 @@ in CamCraftLabs.
 | Stock and machine | a part larger than the stock or the machine's travel, or close to the travel, and a spindle too slow for the smallest tool (with a machine picked from the list) |
 
 Each finding says how serious it is and how to fix it. The rules, limits and sources are in
-[docs/machinability.md](https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability.md); a
-finding whose book page is not checked yet says so.
+[docs/machinability.md](https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability.md).
+The book pages behind some rules are not checked yet.
 
 ## Update / remove
 
