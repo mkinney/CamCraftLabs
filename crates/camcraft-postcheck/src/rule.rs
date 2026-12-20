@@ -30,7 +30,9 @@ impl Rule {
             | Rule::CompPlane { codes, .. }
             | Rule::PlaneUnderComp { codes, .. }
             | Rule::CodeUnderComp { codes, .. }
-            | Rule::CompInArcMode { codes, .. } => codes,
+            | Rule::CompInArcMode { codes, .. }
+            | Rule::CodeInRotation { codes, .. }
+            | Rule::PlaneInRotation { codes, .. } => codes,
             _ => &[],
         }
     }
@@ -77,7 +79,9 @@ impl Rule {
             | Rule::CodeUnderComp { fact, severity, .. }
             | Rule::CompInArcMode { fact, severity, .. }
             | Rule::CompArc { fact, severity, .. }
-            | Rule::CompChangeInArc { fact, severity } => (fact, *severity),
+            | Rule::CompChangeInArc { fact, severity }
+            | Rule::CodeInRotation { fact, severity, .. }
+            | Rule::PlaneInRotation { fact, severity, .. } => (fact, *severity),
         }
     }
 
@@ -124,6 +128,7 @@ impl Rule {
             | Rule::CompInArcMode { .. }
             | Rule::CompArc { .. }
             | Rule::CompChangeInArc { .. } => C::CutterComp,
+            Rule::CodeInRotation { .. } | Rule::PlaneInRotation { .. } => C::Rotation,
         }
     }
 }

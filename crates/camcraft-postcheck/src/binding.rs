@@ -254,6 +254,18 @@ pub enum Rule {
     },
     /// While compensation stays on, an arc block does not change the D word or the side.
     CompChangeInArc { severity: Severity, fact: FactRef },
+    /// None of these codes while a G68 rotation is active (no G69 before them).
+    CodeInRotation {
+        codes: Vec<String>,
+        severity: Severity,
+        fact: FactRef,
+    },
+    /// These plane codes do not change the plane while a G68 rotation is active.
+    PlaneInRotation {
+        codes: Vec<String>,
+        severity: Severity,
+        fact: FactRef,
+    },
 }
 
 /// Words of a canned cycle that the control keeps when a different cycle code follows.

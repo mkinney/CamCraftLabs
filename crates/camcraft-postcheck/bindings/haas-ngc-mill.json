@@ -81,6 +81,9 @@
     {"check": "comp-arc", "at": "cancel", "severity": "error",
      "fact": {"subject": "cutter-comp", "qualifier": "", "predicate": "conflicts_with", "object": "arc moves when turning compensation on or off", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 362}},
     {"check": "comp-change-in-arc", "severity": "error",
-     "fact": {"subject": "cutter-comp", "qualifier": "", "predicate": "conflicts_with", "object": "changing D value or side during circular block", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 252}}
+     "fact": {"subject": "cutter-comp", "qualifier": "", "predicate": "conflicts_with", "object": "changing D value or side during circular block", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 252}},
+
+    {"check": "plane-in-rotation", "codes": ["G17", "G18", "G19"], "severity": "error",
+     "fact": {"subject": "G68", "qualifier": "", "predicate": "conflicts_with", "object": "changing plane selection while G68 is active", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 400}}
   ]
 }
