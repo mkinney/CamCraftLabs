@@ -172,17 +172,21 @@ class PilotSiteTests(unittest.TestCase):
 DE_BANNER = "**In Arbeit.** Die offizielle Dokumentation finden Sie unter <{url}>."
 
 
-def form(what: str, page: str = "a.md") -> str:
-    """The link that tools/docs-i18n writes for the German page."""
-    fields = {"template": "docs-feedback.yml", "title": f"docs {what}: camcraft {page} (de)", "what": what,
-              "page": f"camcraft: docs/user-guide/{page}", "language": "de", "commit": COMMIT}
+SRC = "fedcba9876543210fedcba9876543210fedcba98"  # the commit of the English pages of the test pilot (check.json)
+
+
+def form(what: str, name: str = "a.md", **change: str) -> str:
+    """The link that tools/docs-i18n writes for the German page NAME; CHANGE replaces single fields."""
+    fields = {"template": "docs-feedback.yml", "title": f"docs {what}: camcraft {name} (de)", "what": what,
+              "page": f"camcraft: docs/user-guide/{name}", "language": "de", "commit": SRC, **change}
     return dl.FORM + "&".join(f"{k}={quote(v, safe='')}" for k, v in fields.items())
 
 
 def pilot(root: Path, page: str = "", index: str = "") -> None:
-    """A CamCraft pilot with one German page `a.md` (PAGE replaces it), its index.md and its memory."""
+    """A CamCraft pilot with one German page `a.md` (PAGE replaces it), its index.md, its memory and check.json."""
     folder = root / dl.CAMCRAFT.pages
     (folder / "de").mkdir(parents=True)
+    (root / dl.CAMCRAFT.check).write_text(json.dumps({"commit": SRC}) + "\n")
     url, home = dl.CAMCRAFT.official("a.md"), dl.CAMCRAFT.home
     memory = root / dl.CAMCRAFT.memory / "de"
     memory.mkdir(parents=True)
@@ -238,9 +242,17 @@ class BuildRefusesTests(unittest.TestCase):
     def test_a_page_without_footer_or_with_another_page_in_it_fails_the_build(self):
         with self.assertRaisesRegex(dl.DocsError, "does not end with its"):
             self.build(page=self.page(footer=""))
-        other = (f"\n---\n\n**Vorschlag:** [a]({form('translation', 'b.md')}) oder "
-                 f"[b]({form('English text', 'b.md')}).\n")
-        with self.assertRaisesRegex(dl.DocsError, "does not have two links to the Labs form"):
+        # Only the page value differs (the title, language, commit and form stay right), so the page value is tested.
+        for page in ("camcraft: docs/user-guide/b.md", "camcraft: docs/user-guide/a.md.bak"):
+            other = (f"\n---\n\n**Vorschlag:** [a]({form('translation', page=page)}) oder "
+                     f"[b]({form('English text', page=page)}).\n")
+            self.assertEqual(other.count(quote(page, safe="")), 2)
+            with self.subTest(page=page), self.assertRaisesRegex(dl.DocsError, "does not have two links to the Labs"):
+                self.build(page=self.page(footer=other))
+        # The source commit: the one of the pilot's check.json, not just any commit.
+        other = (f"\n---\n\n**Vorschlag:** [a]({form('translation', commit=COMMIT)}) oder "
+                 f"[b]({form('English text', commit=COMMIT)}).\n")
+        with self.assertRaisesRegex(dl.DocsError, f"at the source commit {SRC}"):
             self.build(page=self.page(footer=other))
         with self.assertRaisesRegex(dl.DocsError, "does not have two links to the Labs form"):
             self.build(page=self.page(footer="\n---\n\n**Vorschlag:** [a](https://example.org/) oder [b](x).\n"))

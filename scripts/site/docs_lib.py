@@ -47,6 +47,7 @@ class Project:
     memory: str     # the pilot folder with the translation memory, one folder per language
     book: str = ""  # the published book, when the official pages are not GitHub files
     notice: str = ""  # the pilot folder with NOTICE and the licences, when the text needs them
+    check: str = ""   # the pilot's check.json (tools/docs-i18n): its `commit` is the commit of the English pages
 
     def official(self, page: str) -> str:
         """The official English page of PAGE (a path below `root`, with `.md`)."""
@@ -62,10 +63,11 @@ class Project:
 
 
 CAMCRAFT = Project("camcraft", "CamCraft", "pilot/docs-i18n/pages", "docs/user-guide", "NeoTech/Camcraft",
-                   "https://github.com/NeoTech/Camcraft", "pilot/docs-i18n/memory")
+                   "https://github.com/NeoTech/Camcraft", "pilot/docs-i18n/memory",
+                   check="pilot/docs-i18n/check.json")
 SOLIDCRAFT = Project("solidcraft", "SolidCraft", "pilot/scbook", "docs/book/src", "tangency-labs/solidcraft",
                      "https://docs.solidcraft.io/", "pilot/scbook/memory", book="https://docs.solidcraft.io/",
-                     notice="pilot/scbook")
+                     notice="pilot/scbook", check="pilot/scbook/check.json")
 PROJECTS = (CAMCRAFT, SOLIDCRAFT)
 LICENCE_FILES = ("NOTICE", "LICENSE-MIT", "LICENSE-APACHE", "LICENSE-BRAND")
 
@@ -147,34 +149,43 @@ def check_banner(paras: list[str], url: str, langs: list[str], natives: dict[str
                             f"with a link to {url}")
 
 
+def source_commit(root: Path, p: Project) -> str:
+    """The commit of the English pages that the pilot translated: `commit` of its check.json."""
+    try:
+        commit = json.loads((root / p.check).read_text(encoding="utf-8")).get("commit") if p.check else None
+    except (OSError, ValueError, AttributeError) as e:
+        raise DocsError(f"{p.check or p.pages}: no source commit ({e})") from e
+    if not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40}", commit):
+        raise DocsError(f"{p.check or p.pages}: no 40-digit source commit in its `commit`")
+    return commit
+
+
 def form_fields(url: str) -> dict[str, str] | None:
-    """The fields that a link to the Labs form fills in, without the commit; None when it is no such link, or when
-    it names a field twice or has no commit."""
+    """The fields that a link to the Labs form fills in; None when it is no such link, or names a field twice."""
     if not url.startswith(FORM):
         return None
     pairs = parse_qsl(url[len(FORM):], keep_blank_values=True)
     fields = dict(pairs)
-    if len(fields) != len(pairs) or not re.fullmatch(r"[0-9a-f]{7,40}", fields.pop("commit", "")):
-        return None
-    return fields
+    return fields if len(fields) == len(pairs) else None
 
 
-def page_fields(page: Page, what: str) -> dict[str, str]:
-    """What tools/docs-i18n (additions.py `_form`) fills in for PAGE."""
+def page_fields(page: Page, what: str, source: str) -> dict[str, str]:
+    """What tools/docs-i18n (additions.py `_form`) fills in for PAGE, translated from the English pages at SOURCE."""
     p = page.project
     return {"template": "docs-feedback.yml", "title": f"docs {what}: {p.name} {page.path} ({page.lang})",
-            "what": what, "page": f"{p.name}: {p.root}/{page.path}", "language": page.lang}
+            "what": what, "page": f"{p.name}: {p.root}/{page.path}", "language": page.lang, "commit": source}
 
 
-def split_footer(text: str, page: Page, where: str) -> tuple[str, str]:
-    """The page without its "Suggest a change" footer, and the footer's paragraph."""
+def split_footer(text: str, page: Page, source: str, where: str) -> tuple[str, str]:
+    """The page without its "Suggest a change" footer, and the footer's paragraph. SOURCE: the commit of the
+    English pages (source_commit)."""
     m = re.search(r"\n---\n\n([^\n]+)\n*\Z", text)
     if not m:
         raise DocsError(f'{where}: the page does not end with its "Suggest a change" footer')
     links = re.findall(r"\]\(([^)\s]+)\)", m.group(1))
-    if [form_fields(u) for u in links] != [page_fields(page, what) for what in ("translation", "English text")]:
+    if [form_fields(u) for u in links] != [page_fields(page, w, source) for w in ("translation", "English text")]:
         raise DocsError(f'{where}: the "Suggest a change" footer does not have two links to the Labs form '
-                        "for this page and language")
+                        f"for this page and language, at the source commit {source}")
     return text[: m.start()], m.group(1)
 
 

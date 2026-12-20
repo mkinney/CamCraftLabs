@@ -4,7 +4,10 @@ another page, unreadable colours in the dark theme, and code that Python 3.11 ca
 Provenance: our own tests. Contrast: the relative luminance and ratio formulas of WCAG 2.
 """
 
+import ast
 import re
+import shutil
+import subprocess
 import sys
 import tempfile
 import tokenize
@@ -162,6 +165,21 @@ class Python311Tests(unittest.TestCase):
         for script in sorted(HERE.glob("*.py")):
             with self.subTest(script=script.name):
                 self.assertEqual(needs_312(script), [])
+
+    def test_the_scripts_parse_with_the_grammar_of_3_11(self):
+        """The rest of the 3.11 grammar (ast does not hold f-strings to it: the test above does)."""
+        for script in sorted(HERE.glob("*.py")):
+            with self.subTest(script=script.name):
+                ast.parse(script.read_text(encoding="utf-8"), str(script), feature_version=(3, 11))
+
+    def test_python_3_11_compiles_the_scripts(self):
+        py311 = shutil.which("python3.11")
+        if not py311:
+            self.skipTest("python3.11 is not installed")
+        code = "import sys\nfor f in sys.argv[1:]:\n    compile(open(f, encoding='utf-8').read(), f, 'exec')\n"
+        run = subprocess.run([py311, "-I", "-c", code, *map(str, sorted(HERE.glob("*.py")))],
+                             capture_output=True, text=True)
+        self.assertEqual(run.returncode, 0, run.stderr)
 
 
 if __name__ == "__main__":
