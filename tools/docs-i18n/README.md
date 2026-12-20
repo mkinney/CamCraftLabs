@@ -23,7 +23,9 @@ $tool check  $src --out pages --report report.json  # compares the pages with th
 ```
 
 When the English pages change, run the same commands again with a new jobs folder (`--jobs jobs/2`): only segments whose
-text changed are in the new jobs. `plan` refuses a folder that has jobs of the language, so it overwrites no answer.
+text changed are in the new jobs. Such a segment has `before`: the old English text, its translation and whether that
+was reviewed. It is the most similar text that the memory has for these pages and that no page has now; a short or
+much changed text has none. `plan` refuses a folder that has jobs of the language, so it overwrites no answer.
 `apply` stores the good answers in the memory and leaves the job files where they are; keep or delete them. When it
 refused some answers, `plan` into a new folder too: it has only the segments that are still open.
 
@@ -46,6 +48,11 @@ failure, unless `check` has `--strict-glossary`.
 `check` reads the built page again and does not trust the memory. It also looks for links to a heading of the same
 page that find no heading: translated headings keep the id of the English heading. Headings with the same text get the
 ids that GitHub and Zola give them: `part`, `part-1`, `part-2`.
+
+`check` also follows each link to another translated page in `--out`, also one of an earlier run, and fails when the page
+does not have the anchor. In the `folder` layout a heading gets the English id only when a page of the same run links to
+it, so build pages that link to each other in one run. A link to a page with no translation is counted, not an error.
+In the `suffix` layout links still name the English file; the check looks at the translated page next to it.
 
 A text that is in two kinds of place (a paragraph and a front matter title) has one record, and its translation must fit
 both. When a page later has the text in a place where the stored translation cannot stand, the segment is open again. A
