@@ -246,6 +246,12 @@ pub enum Rule {
         severity: Severity,
         fact: FactRef,
     },
+    /// A block with one of these codes has at least one axis word (G92 sets the offset from them).
+    AxisWordRequired {
+        codes: Vec<String>,
+        severity: Severity,
+        fact: FactRef,
+    },
     /// A G10 block whose L word is one of these numbers (L2, L20: a work offset) has a P word that
     /// is an integer from `min` to `max`.
     OffsetNumber {

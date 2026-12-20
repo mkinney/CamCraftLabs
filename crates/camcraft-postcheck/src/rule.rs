@@ -32,7 +32,8 @@ impl Rule {
             | Rule::CodeUnderComp { codes, .. }
             | Rule::CompInArcMode { codes, .. }
             | Rule::CodeInRotation { codes, .. }
-            | Rule::PlaneInRotation { codes, .. } => codes,
+            | Rule::PlaneInRotation { codes, .. }
+            | Rule::AxisWordRequired { codes, .. } => codes,
             Rule::Word { word, .. } => &word.codes,
             _ => &[],
         }
@@ -54,6 +55,7 @@ impl Rule {
             | Rule::CodeInCycle { fact, severity, .. }
             | Rule::AxisAfterCancel { fact, severity }
             | Rule::SetBeforeMotion { fact, severity, .. }
+            | Rule::AxisWordRequired { fact, severity, .. }
             | Rule::OffsetNumber { fact, severity, .. }
             | Rule::ToolChangeNoTool { fact, severity }
             | Rule::ToolChangeUnderComp { fact, severity }
@@ -107,7 +109,9 @@ impl Rule {
             | Rule::CycleMixedAxes { .. }
             | Rule::CodeInCycle { .. }
             | Rule::AxisAfterCancel { .. } => C::CannedCycles,
-            Rule::SetBeforeMotion { .. } | Rule::OffsetNumber { .. } => C::SetupState,
+            Rule::SetBeforeMotion { .. }
+            | Rule::AxisWordRequired { .. }
+            | Rule::OffsetNumber { .. } => C::SetupState,
             Rule::ToolChangeNoTool { .. }
             | Rule::ToolChangeUnderComp { .. }
             | Rule::LengthAfterChange { .. } => C::ToolChange,

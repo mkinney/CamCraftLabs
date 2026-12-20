@@ -192,6 +192,7 @@ impl<'a> Ctx<'a> {
         comp::check(self, b, &fx, &before);
         rotation::check(self, b, &fx, &turned);
         crate::cycle_words::code_in_cycle(self, b);
+        crate::axis_word::check(self, b);
         crate::offset_number::check(self, b);
         self.motion(b, &fx);
         if fx.end {
