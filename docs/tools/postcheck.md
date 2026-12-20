@@ -85,10 +85,11 @@ part of the [Labs site](../evaluation-site.md), which CI builds and deploys from
 | arcs | centre format start and end radius, radius format end point, size given, R with I/J/K, centre words of the plane | radius (warning, 24R manual), end point | radius, end point, size | end point, R with I/J/K, plane words | size given |
 | feed | a feed move with F unset or zero, F on each block in G93, a new F after a switch to G94 or G95 | yes | yes | F set, G93 | F set and not zero |
 | dwell, offset, speed and tool words | G4 with no time or a negative one, an H of G43 that is negative or not a whole number, G43 with no H, G96 with no S, a negative S or T | yes, also T above 1000; G43 needs no H | yes; G43 needs no H | G4 with no P, G43 or G44 with no H (warnings) | G4 with no P or X (warning) |
-| probe moves | a G38.2 to G38.5 move that has a length, is not in G93, turns no rotary axis and names X, Y or Z | yes, at least 0.01 in (0.254 mm); a rotary turn in G91 only | length only | not covered | not covered |
+| probe moves | a G38.2 to G38.5 move that has a length, is not in G93, turns no rotary axis and names X, Y or Z; a G31 block with its own F and an axis word | yes, at least 0.01 in (0.254 mm); a rotary turn in G91 only | length only | G31: F and an axis word | not covered |
 | machine moves | a G53 move in a mode other than G0 and G1, or with cutter comp on | yes | yes | not covered | not covered |
 | cutter compensation | G41 or G42 while it is on, its plane, a change of plane, codes refused while it is on, an arc as the lead-in or lead-out move | yes | yes | yes, but not G41 while it is on (a change of D or side in an arc is checked) | change of plane, codes refused, arcs |
 | rotation (G68) | while a G68 rotation in the plane is active: no G27 to G30, no change of the coordinate system (G52 to G59, G54.1, G92), no change of plane, no scaling (G51) or mirror image (G51.1) that starts; no G68 with scaling and cutter comp both on; an absolute first move after the G69 | not covered | not covered | change of plane, scaling | yes |
+| words of G5, G5.1, G43.2 and M66 | G5: P and Q, I and J on the first of a series, never one of I and J alone; G5.1: I or J other than zero; both: X and Y only, in G17; G43.2: H or axis words, not both; M66: one input, a wait mode other than 0 with a time Q, and not for an analog input | the time Q of M66 | yes | not covered | not covered |
 | soft limits | end points, arc extremes, hole depth and R plane against the travel; spindle and feed maximum | with `--limits` | with `--limits` | with `--limits` | with `--limits` |
 | I/O words (M62 to M68) | required words in the same block: P for M62–M65; P or E for M66; E and Q for M67/M68 | M64/M65 P only | yes | not covered | not covered |
 
@@ -160,6 +161,11 @@ word other than zero is the turn, so it is an error. In G90 the word is allowed 
 already there; the checker does not follow the rotary position, so such a line is listed as not
 checked. See [663-probe-axis-words.md](../decisions/663-probe-axis-words.md).
 
+A spline (G5, G5.1) is checked for its words and its plane only. Its path is not followed: the line is listed as not
+checked, and the position after it is unknown. A G5 with no I and J is an error only when it is certain that no G5
+came just before it; after a call, a branch or a code that the checker does not follow, it is not reported. See
+[663-block-words.md](../decisions/663-block-words.md).
+
 The codes refused while cutter compensation is on are the work offsets, G28, G30 and a change of the
 tool table (G10 L1, L10 and L11, not G10 L2 or L20) on PathPilot and LinuxCNC, also G47 on PathPilot
 and G38.2 to G38.5 on LinuxCNC; M0, M1, M2, M30, M96, G31, G35,
@@ -201,6 +207,11 @@ and that only the checker found. rs274 is GPL: it runs as a separate program onl
 is linked or copied. The workflow `postcheck-lane.yml` runs it over CamCraft's public Tormach and
 LinuxCNC goldens; it reports and does not block.
 
+Choose a new `<out-dir>` for each run, for example `out/check-001`. The harness creates its
+parent directories, but refuses any existing output path (even an empty directory) before
+running either checker. A failed run keeps its partial evidence; retry with a new path.
+This prevents a later run from reusing or overwriting an earlier run's reports. Differences
+between the tools remain non-blocking; reusing an output path exits with status 2.
 Agreement requires the block text to identify exactly one source line. If the text is repeated
 or absent, the rs274 error is printed as **unlocated** and written to `rs274_unlocated` in
 `compare.json`, with a reason (`ambiguous-block` or `block-not-found`), the number of candidate

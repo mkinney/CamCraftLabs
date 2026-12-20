@@ -196,7 +196,9 @@ fn a_cycle_code_alone_in_its_block_takes_the_motion_mode() {
         for code in ["G76", "G74", "G5", "G5.1 Q1", "G84.2", "G12"] {
             let text = format!("G0 X0 Y0\nG0 Z0.5\n{code}\nX1 Y1 Z-0.5 R0.1 Q0.01 F5\nX2");
             let r = run(c, &text);
-            assert!(r.findings.is_empty(), "{c} {code}: {:?}", r.findings);
+            // LinuxCNC refuses a G5 with no words of its own (tests/block_words.rs).
+            let other = r.findings.iter().filter(|f| f.check != "block-words");
+            assert_eq!(other.count(), 0, "{c} {code}: {:?}", r.findings);
             let n = r.skipped.iter().filter(|s| s.line > r.blocks - 2);
             let n = n.filter(|s| s.reason.contains("no known motion mode"));
             assert_eq!(n.count(), 2, "{c} {code}: {:?}", r.skipped);
