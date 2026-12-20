@@ -9,6 +9,7 @@
 
 mod arc;
 mod arc_checks;
+mod axis_word;
 pub mod binding;
 mod blocks;
 mod comp;

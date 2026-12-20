@@ -143,6 +143,8 @@
      "fact": {"subject": "G10 L10", "qualifier": "", "predicate": "alarm_if", "object": "cutter compensation is active", "source": "LinuxCNC Documentation (PDF)", "page": 943}},
     {"check": "code-under-comp", "codes": ["G10"], "l": [11], "severity": "error",
      "fact": {"subject": "G10 L11", "qualifier": "", "predicate": "alarm_if", "object": "cutter compensation is active", "source": "LinuxCNC Documentation (PDF)", "page": 944}},
+    {"check": "axis-word-required", "codes": ["G92"], "severity": "error",
+     "fact": {"subject": "G92", "qualifier": "", "predicate": "alarm_if", "object": "all axis words are omitted", "source": "LinuxCNC Documentation (PDF)", "page": 974}},
     {"check": "comp-arc", "at": "cancel", "severity": "error",
      "fact": {"subject": "G40", "qualifier": "", "predicate": "alarm_if", "object": "G2 or G3 arc follows G40", "source": "LinuxCNC Documentation (PDF)", "page": 950}}
   ]

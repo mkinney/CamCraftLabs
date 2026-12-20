@@ -240,6 +240,12 @@ pub enum Rule {
         severity: Severity,
         fact: FactRef,
     },
+    /// A block with one of these codes has at least one axis word (G92 sets the offset from them).
+    AxisWordRequired {
+        codes: Vec<String>,
+        severity: Severity,
+        fact: FactRef,
+    },
     /// These codes do not switch compensation while the motion mode is G2 or G3.
     CompInArcMode {
         codes: Vec<String>,
