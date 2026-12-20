@@ -4,6 +4,7 @@
 //! tip of a peak. Air is trapped there when the cavity fills from the gate below.
 //! Provenance: our own code.
 
+use crate::catalog::t;
 use crate::make_feed::ejectors;
 use crate::rules::Rules;
 use machinability::brep::Brep;
@@ -94,7 +95,7 @@ pub fn high_points(rules: &Rules, brep: &Brep, parting: f64) -> Result<HighPoint
             .iter()
             .flat_map(|f| f.vertices.iter().copied())
             .max_by(|a, b| a[2].total_cmp(&b[2]))
-            .ok_or("mold make: the part has no vertices")?;
+            .ok_or_else(|| t("silicone.no_vertices"))?;
         // The highest vertex may be a corner or a tip, so this vent starts below it too.
         out.vents.push(Vent {
             at: top,
