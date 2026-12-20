@@ -105,13 +105,100 @@ pub const ENTRIES: Entries = &[
     ("hole_edge.threaded", "A hole is named as threaded, so the web must be {ratio} x the diameter."),
     ("hole_edge.unfilled", "The source covers glass-filled plastics; in an unfilled plastic this is a note (our own choice)."),
     ("hole_edge.what", "hole D{d} ({faces}) at {at} leaves a web of {web} mm to the edge F{edge}"),
-    // Why `mold make` makes no mold, for more than one process. `mold make` is a command and stays
-    // as it is, as do the options (`--shrink`), file names and process ids in such a text.
+    // Why `mold make` makes no mold, and the pieces and notes of the plan of an injection mold. `mold
+    // make` is a command and stays as it is, as do the options (`--shrink`), file names and ids in
+    // such a text.
+    ("make.cavities_gate", "mold make: --cavities {n} takes the edge or the pin gate; --gate {gate} is for one cavity"),
+    ("make.cavities_runner", "mold make: --runner trapezoid|half-round is for one cavity (--cavities 1); --cavities {n} has a full-round runner"),
+    ("make.dowel_meets", "mold make: a dowel hole at ({x}, {y}) meets the cavity or the feed system; the part is too close to the block's corner"),
+    // The gate types. `make.gate.edge`, `.fan`, `.tab` and `.tunnel` are the notes of the plan; the gate
+    // is at the part's -X side. `{piece}` is one of the `make.piece.*` texts in small letters.
+    ("make.gate.edge", "MOLD-GATE: one edge gate at the part's -X side at the parting plane; MOLD-VENT: one cavity vent at the +X side and one at the runner end. Move them if the last place to fill is elsewhere."),
+    ("make.gate.fan", "MOLD-GATE-FAN: a fan gate at the part's -X side, {depth} mm deep, {narrow} mm wide at the runner and {wide} mm at the part, cut as {n} steps inside its outline; trim it by hand. MOLD-VENT: one cavity vent at the +X side and one at the runner end."),
+    ("make.gate.gravity", "mold make: the {gate} gate is for an injection mold; a gravity mold has its own ingates (CAST-*)"),
+    ("make.gate.meets_part", "mold make: the {piece} ({rule}) would cut into the part at ({x}, {y}, {z}); use another gate type"),
+    ("make.gate.pin_two_plate", "mold make: a pin gate is laid out with its three-plate mold (make_three_plate), not on a two-plate mold"),
+    ("make.gate.tab", "MOLD-GATE-TAB: a gate into a {length} x {width} mm tab, {depth} mm deep, at the part's -X side; cut the tab off the part. The tab's sizes are our own picks until a book gives them (OPEN-TAB-GATE-SIZE). MOLD-VENT: one cavity vent at the +X side and one at the runner end."),
+    ("make.gate.tunnel", "MOLD-GATE-TUNNEL: a tunnel gate of {d} mm at {height} mm above the parting plane in the part's -X wall, {deg} deg from the parting plane in the moving half; it shears off as the part is ejected, so part and runner must stay on the moving half. It is a tilted cone: on a 3-axis mill cut it with the plate tilted or a tapered cutter from the side (extra setup). MOLD-VENT: one cavity vent at the +X side and one at the runner end."),
+    ("make.gate.tunnel.no_wall", "mold make: a tunnel gate needs the part's -X wall from {low} to {high} mm above the parting plane (MOLD-GATE-TUNNEL: the steel margin and the orifice); the part has no wall there, so use --gate edge, fan or tab"),
+    ("make.gate.tunnel.none", "mold rules.json: MOLD-GATE-TUNNEL's angle and cone leave no tunnel"),
+    ("make.gate.tunnel.thin", "mold make: the part's -X wall is too thin at the tunnel gate (MOLD-GATE-TUNNEL: the cone of {d} mm is cut from 1.5 mm inside the wall); use --gate edge, fan or tab"),
+    // The command line puts `--` in front of this text, so its first word stays `gate` in every language.
+    ("make.gate.unknown", "gate '{name}': use edge, fan, tab, tunnel (submarine) or pin (pinpoint)"),
+    ("make.gate_runner", "mold make: --runner trapezoid|half-round takes the edge gate only; --gate {gate} has a full-round runner"),
+    ("make.gravity_crucible", "mold make: a crucible is for a gravity mold (--process)"),
+    ("make.injection_runner", "mold make: --runner is for an injection mold"),
+    ("make.machine", "mold make: machine '{id}': use one of {list}"),
     ("make.mold_takes", "mold make: --mold-material {id}: {process} takes {list}"),
+    ("make.no_material", "mold make: no material {id}"),
+    ("make.no_orifice", "mold make: machines.json gives neither a sprue nor a nozzle orifice for {id}"),
+    ("make.no_pin", "MOLD-EJECT: no flat face of the part that faces the moving half has room for a pin of the smallest size; the part is taken out by hand"),
     ("make.no_process", "mold make: no process {process}"),
+    ("make.no_runner", "mold make: no runner size for material {id}"),
+    ("make.no_seat", "mold make: machines.json gives no nozzle seat for {id} (nozzle_radius with seat_depth, seat_angle with sprue_seat, or seat_none); the machines with one are morgan-g100t, tormach and pim-150a"),
+    ("make.no_seat_depth", "mold make: machines.json gives the nozzle radius of {id} but no seat depth"),
+    ("make.no_shrink", "mold make: no shrinkage for {id}"),
+    ("make.no_slide", "mold make draws no slide: a mold for a part with a side action (MOLD-SIDE-ACTION) is not planned"),
+    ("make.no_step", "mold make splits the mold at one flat plane: a mold for a stepped parting line (shut-off faces, MOLD-DRAFT-SHUTOFF) is not planned"),
+    ("make.no_surface", "mold make: the part has no surface at the parting plane"),
+    // `{key}` is a field of materials.json (`vent_cavity`).
+    ("make.no_vent", "mold make: materials.json gives no {key} for {id}"),
+    ("make.no_wall", "mold make: the part check measured no wall, so the gate cannot be sized"),
     ("make.opens_z", "mold make: the mold opens along +Z only; turn the part so that it does"),
+    // The pieces that are cut from the block, also the names of their steps in SolidCraft. A land is the
+    // short, shallow part of a vent at the cavity, the relief the deeper part behind it; the cold-slug
+    // well catches the first, cold melt; the seat is where the machine's nozzle meets the mold.
+    ("make.piece.dowel", "Dowel hole"),
+    ("make.piece.fan.land", "Fan gate land"),
+    ("make.piece.fan.step", "Fan gate step {n}"),
+    ("make.piece.gate", "Gate"),
+    ("make.piece.pin", "Ejector pin on F{face}"),
+    ("make.piece.pin.well", "Ejector pin under the cold-slug well"),
+    ("make.piece.runner", "Runner and cold-slug well"),
+    ("make.piece.runner_vent.land", "Runner vent land"),
+    ("make.piece.runner_vent.relief", "Runner vent relief"),
+    ("make.piece.seat", "Nozzle seat"),
+    ("make.piece.sprue", "Sprue"),
+    ("make.piece.tab", "Tab"),
+    ("make.piece.tab.gate", "Tab gate"),
+    ("make.piece.tunnel", "Tunnel gate"),
+    ("make.piece.tunnel.well", "Tunnel well"),
+    ("make.piece.vent.land", "Cavity vent land"),
+    ("make.piece.vent.relief", "Cavity vent relief"),
+    // The place of a pin gate: a small round gate under the part, fed by a tapered drop through the
+    // floating plate of a three-plate mold. `{why}` is one of `.near_cavity`, `.no_face`, `.no_room` and
+    // `.thin_part`. The longest flow path is the way to the farthest point of the part; the chosen place
+    // makes it as short as it can be.
+    ("make.pin.near_cavity", "the drop would come within {margin} mm of the cavity beside it"),
+    ("make.pin.no_face", "no flat face that faces the floating plate is there"),
+    ("make.pin.no_room", "the face has no room for a {d} mm orifice"),
+    ("make.pin.none", "mold make: a pin gate needs a flat face of the part that faces the floating plate (-Z, at or below the parting plane), not cosmetic, with room for the orifice and steel round the drop (MOLD-GATE-PIN); the part has none, so use --gate edge, fan, tab or tunnel"),
+    ("make.pin.reason", "the shortest longest flow path ({flow} mm) on a flat face that faces the floating plate"),
+    ("make.pin.reason.by_user", "the place given by --gate-at"),
+    ("make.pin.reason.thin", "the shortest longest flow path ({flow} mm) on a flat face that faces the floating plate; the section over it is thinner than the part's wall, so the rest of the part packs badly"),
+    ("make.pin.refused", "--gate-at {at}: a pin gate cannot go there: {why}"),
+    ("make.pin.side", "--gate-at {side}: a pin gate goes on a flat face under the part, not on a side; give a point X,Y"),
+    ("make.pin.thin_part", "the part is thinner than {min} mm there"),
+    // The section of the runner. `{half}` is `make.runner.half.fixed` or `.moving`; `{name}` is what the
+    // user typed. The fixed half is the one with the sprue, the moving half the one with the ejectors.
+    ("make.runner.fixed", "MOLD-RUNNER: Menges (Fig. 5.14) cuts a one-half runner in the moving half, where the ejectors push it out; in the fixed half the ejector under the cold-slug well does not reach it."),
+    ("make.runner.full_round", "--runner-half is for a trapezoid or half-round runner: a full-round runner is cut in both halves"),
+    ("make.runner.half.fixed", "the fixed half (the sprue side)"),
+    ("make.runner.half.moving", "the moving half"),
+    ("make.runner.half.unknown", "--runner-half {name}: use fixed or moving"),
+    ("make.runner.half_round", "MOLD-RUNNER: a half-round runner {width} mm wide and {depth} mm deep, cut in {half} only, sized so that its hydraulic diameter 4A/P ({hydraulic} mm) is the {d} mm of the full-round runner (our own method). One half is one machining set-up instead of two matched ones (Menges pp. 97-98)."),
+    ("make.runner.half_round.loss", "MOLD-RUNNER: a half-round runner has the most pressure loss for its volume (Campo Fig. 10-77) and Jones advises against it; use it only when the mold leaves no other choice."),
+    ("make.runner.no_half", "--runner {name}: it is cut in one half; give --runner-half fixed|moving"),
+    ("make.runner.no_size", "mold make: runner diameter {d} mm is not above 0"),
+    ("make.runner.short", "mold make: the runner ({length} mm) is too short for a trapezoid {depth} mm deep"),
+    ("make.runner.trapezoid", "MOLD-RUNNER: a trapezoid runner {width} mm wide and {depth} mm deep, cut in {half} only, sized so that its hydraulic diameter 4A/P ({hydraulic} mm) is the {d} mm of the full-round runner (our own method). One half is one machining set-up instead of two matched ones (Menges pp. 97-98)."),
+    ("make.runner.unknown", "--runner {name}: use full-round, trapezoid or half-round"),
+    ("make.runner_long", "mold make: a runner of {length} in is longer than the 10 in of the runner table"),
     ("make.shrink_range", "mold make: shrinkage {percent} % is not between 0 and 10"),
+    ("make.sprue_foot", "MOLD-SPRUE: the sprue foot ({foot} mm) is less than the wall + 1 mm ({min} mm); a longer fixed half or a larger taper opens it"),
     ("make.takes", "mold make: {process} takes {list}, not {id}"),
+    // `{side}` is a side of the part (`+X`); gate_place is a field of the plan.
+    ("make.vents", "MOLD-VENT: one cavity vent at the {side} side, across from the gate (its place and why are in gate_place and the MOLD-GATE note), and one at the runner end; move them if the last place to fill is elsewhere."),
     // The MCP server: what an agent reads of the tool (`.about`) and of each input (`mcp.input.*`), and
     // the errors it gets. The names of inputs, rules and fields, the ids, the file types and the values
     // in quotes are typed by the agent and stay as they are; `{input}` is the name of an input and
@@ -192,6 +279,8 @@ pub const ENTRIES: Entries = &[
     ("picture.size.ball", "ball dia. {d}"),
     ("picture.size.cone", "dia. {d} to {end}, length {length}"),
     ("picture.size.cylinder", "dia. {d}, length {length}"),
+    ("picture.size.half_round", "half-round dia. {d}, length {length}"),
+    ("picture.size.trapezoid", "trapezoid {width} to {end} wide, {depth} deep, length {length}"),
     // Where a finding is.
     ("place.face", "F{face} near {at}"),
     ("place.faces", "faces {faces} near {at}"),

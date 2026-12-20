@@ -6,6 +6,7 @@
 //! Provenance: our own code; the numbers are from docs/decisions/226-mold-research.md section 2.2
 //! and docs/decisions/234-mold-make.md.
 
+use crate::catalog::{f1, t, tr};
 use crate::data::Row;
 use crate::fit::{MM_PER_IN, known, mm};
 use crate::make_plan::{Cut, r4, r4v};
@@ -67,9 +68,9 @@ pub fn sprue(rules: &Rules, id: &str, machine: &Row) -> Result<Sprue, String> {
     let entry_mm = match known(machine, "sprue").and_then(mm) {
         Some(d) => d,
         None => {
-            let orifice = known(machine, "orifice").and_then(mm).ok_or(format!(
-                "mold make: machines.json gives neither a sprue nor a nozzle orifice for {id}"
-            ))?;
+            let orifice = known(machine, "orifice")
+                .and_then(mm)
+                .ok_or_else(|| tr!("make.no_orifice", id = id))?;
             orifice + rules.limit("MOLD-SPRUE", "entry_over_orifice_mm")?
         }
     };
@@ -77,9 +78,7 @@ pub fn sprue(rules: &Rules, id: &str, machine: &Row) -> Result<Sprue, String> {
     let seat = if let Some(r) = known(machine, "nozzle_radius").and_then(mm) {
         let depth = known(machine, "seat_depth")
             .and_then(inch_min)
-            .ok_or(format!(
-                "mold make: machines.json gives the nozzle radius of {id} but no seat depth"
-            ))?;
+            .ok_or_else(|| tr!("make.no_seat_depth", id = id))?;
         Seat::Ball {
             radius: r + rules.limit("MOLD-SPRUE", "seat_over_nozzle_mm")?,
             depth,
@@ -95,9 +94,7 @@ pub fn sprue(rules: &Rules, id: &str, machine: &Row) -> Result<Sprue, String> {
     } else if known(machine, "seat_none").is_some() {
         Seat::None
     } else {
-        return Err(format!(
-            "mold make: machines.json gives no nozzle seat for {id} (nozzle_radius with seat_depth, seat_angle with sprue_seat, or seat_none); the machines with one are morgan-g100t, tormach and pim-150a"
-        ));
+        return Err(tr!("make.no_seat", id = id));
     };
     Ok(Sprue {
         entry_mm,
@@ -119,7 +116,7 @@ pub fn sprue_cuts(sprue: &Sprue, at: [f64; 2], z_b: f64, p: f64) -> Vec<Cut> {
         start,
     };
     let mut out = vec![cut(
-        "Sprue",
+        t("make.piece.sprue"),
         Shape::Frustum {
             base: r4v([at[0], at[1], z_start]),
             axis: zc,
@@ -136,7 +133,7 @@ pub fn sprue_cuts(sprue: &Sprue, at: [f64; 2], z_b: f64, p: f64) -> Vec<Cut> {
     )];
     match sprue.seat {
         Seat::Ball { radius, depth } => out.push(cut(
-            "Nozzle seat",
+            t("make.piece.seat"),
             Shape::Sphere {
                 center: r4v([at[0], at[1], z_b - radius + depth]),
                 radius: r4(radius),
@@ -147,7 +144,7 @@ pub fn sprue_cuts(sprue: &Sprue, at: [f64; 2], z_b: f64, p: f64) -> Vec<Cut> {
             half_angle_deg,
             depth,
         } => out.push(cut(
-            "Nozzle seat",
+            t("make.piece.seat"),
             Shape::Frustum {
                 base: r4v([at[0], at[1], z_b + depth]),
                 axis: [0.0, 0.0, -1.0],
@@ -167,6 +164,11 @@ pub fn sprue_cuts(sprue: &Sprue, at: [f64; 2], z_b: f64, p: f64) -> Vec<Cut> {
     out
 }
 
+/// True for the nozzle seat of [`sprue_cuts`], which the projected area of the feed leaves out.
+pub fn is_seat(cut: &Cut) -> bool {
+    cut.piece == t("make.piece.seat")
+}
+
 /// The runner diameter in mm for a straight runner of `length_mm` (MOLD-RUNNER, Bryce vol. III
 /// Table V-1 p. 97): the table's diameter for the next run length at or above it.
 pub fn runner_diameter(rules: &Rules, material: &str, length_mm: f64) -> Result<f64, String> {
@@ -175,7 +177,7 @@ pub fn runner_diameter(rules: &Rules, material: &str, length_mm: f64) -> Result<
         "pp" | "hdpe" | "ldpe" => [r("pp_pe_3in")?, r("pp_pe_6in")?, r("pp_pe_10in")?],
         "ps" => [r("ps_3in")?, r("ps_6in")?, r("ps_10in")?],
         "abs" => [r("abs_3in")?, r("abs_6in")?, r("abs_10in")?],
-        other => return Err(format!("mold make: no runner size for material {other}")),
+        other => return Err(tr!("make.no_runner", id = other)),
     };
     let run_in = length_mm / MM_PER_IN;
     let d_in = match run_in {
@@ -183,9 +185,7 @@ pub fn runner_diameter(rules: &Rules, material: &str, length_mm: f64) -> Result<
         x if x <= 6.0 => row[1],
         x if x <= 10.0 => row[2],
         _ => {
-            return Err(format!(
-                "mold make: a runner of {run_in:.1} in is longer than the 10 in of the runner table"
-            ));
+            return Err(tr!("make.runner_long", length = f1(run_in)));
         }
     };
     // The runner is straight from the sprue to the gate: no right-angle turn, so the 20 % per
@@ -218,9 +218,9 @@ pub fn gate(rules: &Rules, material: &Row, wall: f64, runner: f64) -> Result<[f6
 /// Vent depths at the cavity and at the runner end, in mm, from the material (MOLD-VENT).
 pub fn vent_depths(material_id: &str, material: &Row) -> Result<(f64, f64), String> {
     let v = |k: &str| {
-        known(material, k).and_then(mm).ok_or(format!(
-            "mold make: materials.json gives no {k} for {material_id}"
-        ))
+        known(material, k)
+            .and_then(mm)
+            .ok_or_else(|| tr!("make.no_vent", key = k, id = material_id))
     };
     Ok((v("vent_cavity")?, v("vent_runner")?))
 }
