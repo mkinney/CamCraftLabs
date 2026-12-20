@@ -7,15 +7,16 @@
 //! with a small letter), `.measure` the measured value, `.limit` what it is compared with, `.why` a
 //! sentence after the rule's reason, `.fix` what to do and `.cost` what that fix costs.
 //!
-//! The texts are in two files by the first letter of their id, to keep each file short: a to r in
-//! en/a_to_r.rs, s to w here.
+//! The texts are in three files by the first letter of their id, to keep each file short: a to g in
+//! en/a_to_g.rs, h to r in en/h_to_r.rs, s to w here.
 //! Provenance: our own wording; the sources that a text names are in data/mold/.
 
 use findings::catalog::{Entries, count, join};
 
-mod a_to_r;
+mod a_to_g;
+mod h_to_r;
 
-const PARTS: &[Entries] = &[a_to_r::ENTRIES, S_TO_W];
+const PARTS: &[Entries] = &[a_to_g::ENTRIES, h_to_r::ENTRIES, S_TO_W];
 static ALL: [(&str, &str); count(PARTS)] = join(PARTS);
 pub const ENTRIES: Entries = &ALL;
 
@@ -54,7 +55,6 @@ const S_TO_W: Entries = &[
     ("silicone.key_meets", "mold make: a key at ({x}, {y}) meets the cavity, the spout or a vent"),
     ("silicone.kind", "mold make: a silicone mold takes a casting resin or a metal; {id} is a {kind}"),
     ("silicone.margin", "The pour of {material} is {gap} C below the rating of {silicone}. No source gives a safe margin between them (OPEN-PEWTER-MARGIN): the tool adds none"),
-    ("silicone.mold_takes", "mold make: --mold-material {id}: {process} takes {list}"),
     ("silicone.no_draft", "mold make: --add-draft is for a rigid mold; silicone flexes"),
     ("silicone.no_machine", "mold make: --machine is for an injection mold, not a silicone mold"),
     ("silicone.no_material", "mold make: no material {id} in materials.json"),
@@ -84,7 +84,6 @@ const S_TO_W: Entries = &[
     ("silicone.step.parting", "Parting plane"),
     ("silicone.step.seat", "Key {n} seat"),
     ("silicone.step.shrink", "Shrinkage {percent} %"),
-    ("silicone.takes", "mold make: {process} takes {list}, not {id}"),
     ("silicone.takes_none", "mold make: {process} takes no material"),
     // Snap-fit arms. `L`, `h` and `Y` are the length, the thickness and the overlap of the hook, as
     // in the source's figure. `{sizes}` is `snap.sizes`, `{verdict}` one of `snap.verdict`, and
