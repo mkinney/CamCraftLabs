@@ -81,7 +81,7 @@ part of the [Labs site](../evaluation-site.md), which CI builds and deploys from
 | probe moves | a G38.2 to G38.5 move that has a length, is not in G93, turns no rotary axis and names X, Y or Z | yes, at least 0.01 in (0.254 mm); a rotary turn in G91 only | length only | not covered | not covered |
 | machine moves | a G53 move in a mode other than G0 and G1, or with cutter comp on | yes | yes | not covered | not covered |
 | cutter compensation | G41 or G42 while it is on, its plane, a change of plane, codes refused while it is on, an arc as the lead-in or lead-out move | yes | yes | yes, but not G41 while it is on (a change of D or side in an arc is checked) | change of plane, codes refused, arcs |
-| rotation (G68) | while a G68 rotation in the plane is active: no G27 to G30, no change of the coordinate system (G52 to G59, G54.1, G92), no change of plane | not covered | not covered | change of plane | yes |
+| rotation (G68) | while a G68 rotation in the plane is active: no G27 to G30, no change of the coordinate system (G52 to G59, G54.1, G92), no change of plane, no scaling (G51) or mirror image (G51.1) that starts; no G68 with scaling and cutter comp both on; an absolute first move after the G69 | not covered | not covered | change of plane, scaling | yes |
 | soft limits | end points, arc extremes, hole depth and R plane against the travel; spindle and feed maximum | with `--limits` | with `--limits` | with `--limits` | with `--limits` |
 
 A category with no fact for the control is reported as "not covered" in every report, never
@@ -116,7 +116,7 @@ coordinates G16, tool centre point control G43.4, G43.5 or G234, and the others 
 move is listed as not checked, until the code that cancels it; feed, spindle and cycle words are still checked. The same holds while a
 work offset has a rotation (G10 L2 with R, or a write to #5230, #5250 ... #5390), until G10 L2 R0
 for that offset. A code that FANUC or Haas refuses in a G68 rotation is listed, not refused, where the
-rotation is not certain ([decision](../decisions/663-codes-in-rotation.md)). A rotation that the control already has before the program starts is not seen. A
+rotation is not certain ([decision](../decisions/663-codes-in-rotation.md)). On FANUC an incremental move in the block of the G69, or along the tool axis only, is listed too ([decision](../decisions/663-rotation-order.md)). A rotation that the control already has before the program starts is not seen. A
 subprogram in another file that leaves a transform on is not seen: the call is listed. G43.1 with axis words is an offset on LinuxCNC; on the other controls (no fact) it is listed.
 After a rigid tap (G33.1) the position of its axes is unknown. With `--limits`, a
 program that sets no G20 or G21 is listed as not checked against the travel. The feed maximum is a
