@@ -127,6 +127,31 @@ class Feedback(test_pipeline.Pipeline):
             self.assertNotIn('\u202e', out)
         self.assertEqual(self.record(MEMORY[1][0])['reviewed'], 'no')
 
+    def test_a_character_that_a_person_does_not_see_is_refused_and_shown_as_a_code(self):
+        before = self.files()
+        for c in ('\u200e\u200f\u061c\u202e\u2066'    # direction
+                  '\u200b\u2060\ufeff\u00ad\u180e'    # no width
+                  '\u2028\u2029\x85\x1b'              # line and paragraph separators, controls
+                  '\U000e0061\ufe0f\U000e0100'        # a tag and variation selectors: they can carry a hidden text
+                  '\u034f\u115f\u3164\uffa0\u2800'    # fillers and blanks
+                  '\ue000\U000e0080'):                # private use, not assigned
+            code, out = self.issue(LEAVE, '0.4 mm vom Rohteil%s stehen lassen.' % c, '--accept')
+            self.assertEqual(code, 1, '%04X %s' % (ord(c), out))
+            self.assertIn('characters that a reader does not see: U+%04X' % ord(c), out)
+            self.assertIn('Rohteil\\%s stehen' % ('u%04x' if ord(c) < 0x10000 else 'U%08x') % ord(c), out)
+            self.assertNotIn(c, out)
+        self.assertEqual(self.files(), before)
+
+    def test_a_joiner_is_shown_as_a_code_and_can_be_stored(self):
+        for c in '\u200c\u200d':
+            text = '0.4 mm vom Roh%steil stehen lassen.' % c
+            code, out = self.issue(LEAVE, text, '--other-sense', 'stock')
+            self.assertEqual(code, 0, out)
+            self.assertIn('Roh\\u%04xteil' % ord(c), out)
+            self.assertNotIn(c, out)
+        self.assertEqual(self.issue(LEAVE, text, '--other-sense', 'stock', '--accept')[0], 0)
+        self.assertEqual(self.record('Leave 0.4 mm of stock.')['text'], text)
+
     def test_a_part_of_a_paragraph(self):
         code, out = self.issue('öffnen und `G54` setzen', 'öffnen, `G54` setzen', '--accept')
         self.assertEqual(code, 0, out)

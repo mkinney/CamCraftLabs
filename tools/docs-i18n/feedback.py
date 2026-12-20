@@ -24,7 +24,10 @@ FIELDS = {'what': 'What to fix', 'page': 'Page', 'language': 'Language', 'commit
           'paragraph': 'The paragraph, as it is now', 'suggestion': 'Your suggestion'}
 EMPTY = '_No response_'
 MARKER = re.compile(r'\s*(?:(?:#{1,6}|[-*+]|\d{1,9}[.)]|>)\s+)+')  # of a heading, list item or quote, copied with it
-DIRECTION = set('\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069')  # they can show a text in another order
+JOINERS = '\u200c\u200d'  # Persian and the Indic languages need them: shown as codes, not refused
+# What Unicode lists as "default ignorable" (DerivedCoreProperties.txt) outside the categories that `unsafe` names:
+# the grapheme joiner, the Hangul and Khmer fillers and the variation selectors; and the empty Braille cell.
+BLANK = re.compile('[\u034f\u115f\u1160\u17b4\u17b5\u180b-\u180f\u2800\u3164\ufe00-\ufe0f\uffa0\U000e0100-\U000e01ef]')
 
 
 @dataclass
@@ -67,12 +70,15 @@ def page_of(field: str, project: str, root: str, pages: dict[str, str]) -> str:
 
 
 def printable(text: str) -> str:
-    """The text with each character that can change a terminal or the order of the text as a code."""
-    return ''.join('\\u%04x' % ord(c) if unsafe(c) else c for c in text)
+    """The text with each character as a code that a person does not see, or that changes the terminal or the order."""
+    return ''.join(('\\u%04x' if ord(c) < 0x10000 else '\\U%08x') % ord(c) if unsafe(c) or c in JOINERS else c
+                   for c in text)
 
 
 def unsafe(c: str) -> bool:
-    return c in DIRECTION or unicodedata.category(c) in ('Cc', 'Cs')
+    """Control, format (also direction), surrogate, private and unassigned characters, line separators and blanks."""
+    return c not in JOINERS and (unicodedata.category(c)[0] == 'C' or unicodedata.category(c) in ('Zl', 'Zp')
+                                 or BLANK.match(c) is not None)
 
 
 def plain(text: str) -> str:
