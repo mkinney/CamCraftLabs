@@ -35,6 +35,79 @@ pub const ENTRIES: Entries = &[
     ("check.no_mesh", "{file}: the part has no surface mesh"),
     ("check.no_pull", "the pull direction must not be zero"),
     ("check.no_spacing", "the sample spacing must be above 0"),
+    // The command line of `mold check` and `mold render`. Commands, options, ids, file formats and the
+    // words in capitals for a value (`MM`, `FILE`) are typed as they stand here, in every language.
+    ("cli.argument", "unknown argument {argument}"),
+    ("cli.check.usage", "usage:
+  mold check <part.step|part.solidcraft|part.sc|part.json> [--pull +z|-x|..|X,Y,Z] [--parting MM]
+             [--material pp|hdpe|ldpe|ps|abs|pom|pa66|pa66-gf|pa6|pa6-gf|pc|tpu]
+             [--texture DEPTH_MM[:F1,F2,..]]
+             [--side-action +y|-x|..|X,Y,Z ..] [--thread F1[,F2..]:PITCH ..] [--shutoff F1,F2,..]
+             [--format text|json|markdown|report]
+             [--draft-script FILE]
+             [--gate X,Y,Z ...] [--cosmetic F1,F2,..] [--load F1,F2,..] [--snap F1,F2,.. ..]
+             [--flow-leader F1,F2,..]
+      Checks the part for injection molding along the pull (default +z) with a flat parting
+      plane (default: at the lowest point of the part). --draft-script writes the offered draft
+      as a SolidCraft command script of solid.draft steps. --side-action (repeatable, or
+      +y;-x) names the way a slide leaves the part, across the pull: an undercut that it frees
+      is the costed MOLD-SIDE-ACTION, sized as an angle-pin slide, not MOLD-UNDERCUT.
+      --shutoff names the shut-off faces of a stepped parting line (where core and cavity
+      steel meet across the step): each is checked for its angle to the pull
+      (MOLD-DRAFT-SHUTOFF: under 3 deg costly, under 5 deg a note), not for draft.
+      --snap (repeatable, or F3,F4;F9,F10) picks a straight snap-fit arm by its faces: MOLD-SNAP
+      gives its length, thickness, hook overlap and bending strain against the plastic's limit.
+      --thread (repeatable) marks a molded thread by the face of its cylinder and its pitch
+      in mm (MOLD-THREAD).
+      --flow-leader names the faces of an intended flow leader (a thicker channel from the
+      gate), which is left out of the wall variation of MOLD-WALL-VAR.
+      --format report prints a short Markdown report to send to a shop (part, settings,
+      rating, each finding's faces and fix).
+      After the findings come the hints, advice only: a suggested gate (thickest section, off
+      the show faces), the weld lines where the fronts of a fill estimate meet (round holes,
+      boss cores, between gates) and the last place to fill. --gate (once per gate) fills from
+      your gates instead; --cosmetic names show faces, --load hinge, snap or loaded faces.
+             [--glass-filled] [--threaded F1,F2,..]
+      MOLD-HOLE-EDGE judges the web beside each hole: 1 x the hole diameter, 3 x for a hole
+      whose wall --threaded names. It is costly with --glass-filled, a note otherwise.
+             [--process gravity-permanent|zamak-gravity|gravity-sand|gravity-plaster --material METAL]
+      With --process the part is checked for gravity casting in that metal (the CAST-* rules).
+             [--process rotational [--material hdpe|ldpe]]
+      Rotational molding of a hollow part (the ROTO-* rules, on the outside skin); mold make
+      refuses it.
+             [--process rubber [--hardness SHORE_A]]
+      Molded rubber (the RUBBER-* rules: knife edge, hole, corner, parting-line edge, undercut
+      as a cost with no limit, hardness note); mold make refuses it.
+  mold mcp     MCP server on stdin and stdout (tool check_part)
+  mold make     see below
+  mold render   see below
+"),
+    ("cli.error", "mold: {error}"),
+    ("cli.format.unknown", "unknown format {format}"),
+    ("cli.hardness", "--hardness: Shore A as a number"),
+    ("cli.hints", "{n} hint(s), advice only, from a fill estimate (not a flow simulation):"),
+    ("cli.hints.heading", "Hints (advice only, from a fill estimate)"),
+    ("cli.machine_and_process", "--machine draws the injection mold; it does not apply with --process"),
+    ("cli.machine_no_page", "--machine and --shrink apply with --page (the mold is drawn on the page)"),
+    ("cli.needs_value", "{option} needs a value"),
+    ("cli.no_draft", "no draft finding, so there is no draft script to write"),
+    ("cli.parting", "--parting: a number of mm"),
+    // Follows the usage of `mold check` and `mold make`.
+    ("cli.render.usage", "  mold render <part> [--view iso|iso-back|top|bottom|front|back|left|right] [check options]
+  mold render <part> --page [--machine morgan-g100t|tormach|pim-150a] [--shrink PCT] [check options]
+      SVG picture of the part with the findings marked. --page writes one HTML page instead:
+      the findings marked on the part, the pieces of the mold that mold make plans for the
+      machine (with --machine), and the findings. The page has no script and makes no
+      outside request. Check options: --pull, --parting, --material, --texture, --side-action, --snap,
+      --thread, --flow-leader, --shutoff;
+      --process with a gravity casting process and its metal as --material (no --machine)."),
+    ("cli.shrink", "--shrink: a number"),
+    ("cli.side_action", "--side-action: give a direction, such as +y"),
+    ("cli.snap", "--snap: give the faces of the arm, such as F3,F4,F5"),
+    // `{wall}` is `report.mm` or `report.wall.none`.
+    ("cli.summary", "{file}: pull {pull}, parting plane at {height} mm, material {material}, nominal wall {wall}, {n} finding(s)"),
+    ("cli.thread", "--thread: give the faces and the pitch, such as F3:1.5"),
+    ("cli.view_and_page", "--view does not apply with --page (the page has its own views)"),
     // Long cores. `{size}` is `core_pin.under` or `core_pin.from`; a ratio is depth / diameter.
     ("core_pin.blind.limit", "at most {max} x for a blind hole of diameter {size}"),
     ("core_pin.blind.what", "blind hole D{d} x {depth} mm deep at faces {faces}: {ratio} x its diameter"),

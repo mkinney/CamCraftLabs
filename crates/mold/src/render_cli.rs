@@ -2,6 +2,7 @@
 //! (CamCraftLabs#237), and the options of the part check that `mold check` shares.
 //! Provenance: our own CLI.
 
+use crate::catalog::{t, tr};
 use crate::make::{MakeSettings, make};
 use crate::picture::part_svg;
 use crate::settings::{
@@ -11,15 +12,15 @@ use crate::settings::{
 use crate::{check, page};
 use machinability::render::View;
 
-pub const USAGE: &str =
-    "  mold render <part> [--view iso|iso-back|top|bottom|front|back|left|right] [check options]
-  mold render <part> --page [--machine morgan-g100t|tormach|pim-150a] [--shrink PCT] [check options]
-      SVG picture of the part with the findings marked. --page writes one HTML page instead:
-      the findings marked on the part, the pieces of the mold that mold make plans for the
-      machine (with --machine), and the findings. The page has no script and makes no
-      outside request. Check options: --pull, --parting, --material, --texture, --side-action, --snap,
-      --thread, --flow-leader, --shutoff;
-      --process with a gravity casting process and its metal as --material (no --machine).";
+/// The error for an option at the end of the line.
+pub fn needs_value(option: &str) -> String {
+    tr!("cli.needs_value", option = option)
+}
+
+/// The error for an argument that a command does not take, with the text `usage` after it.
+pub fn unknown_argument(argument: &str, usage: &'static str) -> String {
+    tr!("cli.argument", argument = argument) + "\n" + t(usage)
+}
 
 /// Reads one option of the part check (`--pull`, `--parting`, `--material`, `--texture`,
 /// `--side-action`, `--snap`, `--thread`, `--flow-leader`, `--shutoff`, the hint options `--gate`, `--cosmetic`, `--load`, and the hole-edge
@@ -30,15 +31,13 @@ pub fn check_option(
     it: &mut std::slice::Iter<String>,
     s: &mut Settings,
 ) -> Result<bool, String> {
-    let mut val = |name: &str| it.next().cloned().ok_or(format!("{name} needs a value"));
+    let mut val = |name: &str| it.next().cloned().ok_or_else(|| needs_value(name));
     match a {
         "--pull" => s.pull = parse_pull(&val("--pull")?)?,
         "--parting" => {
-            let p: f64 = val("--parting")?
-                .parse()
-                .map_err(|_| "--parting: a number of mm")?;
+            let p: f64 = val("--parting")?.parse().map_err(|_| t("cli.parting"))?;
             if !p.is_finite() {
-                return Err("--parting: a number of mm".into());
+                return Err(t("cli.parting").into());
             }
             s.parting = Some(p);
         }
@@ -55,14 +54,12 @@ pub fn check_option(
         "--thread" => {
             let threads = crate::thread::parse_threads(&val("--thread")?)?;
             if threads.is_empty() {
-                return Err("--thread: give the faces and the pitch, such as F3:1.5".into());
+                return Err(t("cli.thread").into());
             }
             s.threads.extend(threads);
         }
         "--hardness" => {
-            let h: f64 = val("--hardness")?
-                .parse()
-                .map_err(|_| "--hardness: Shore A as a number")?;
+            let h: f64 = val("--hardness")?.parse().map_err(|_| t("cli.hardness"))?;
             s.hardness = Some(crate::rubber::valid_hardness(h)?);
         }
         "--gate" => s.gates.push(parse_point(&val("--gate")?)?),
@@ -74,7 +71,7 @@ pub fn check_option(
         "--snap" => {
             let arms = parse_snap_arms(&val("--snap")?)?;
             if arms.is_empty() {
-                return Err("--snap: give the faces of the arm, such as F3,F4,F5".into());
+                return Err(t("cli.snap").into());
             }
             s.snap_arms.extend(arms);
         }
@@ -84,7 +81,7 @@ pub fn check_option(
         "--side-action" => {
             let sides = parse_side_actions(&val("--side-action")?)?;
             if sides.is_empty() {
-                return Err("--side-action: give a direction, such as +y".into());
+                return Err(t("cli.side_action").into());
             }
             s.side_actions.extend(sides);
         }
@@ -103,7 +100,7 @@ pub fn run(args: &[String]) -> Result<String, String> {
     let mut it = args.iter();
     while let Some(a) = it.next() {
         if let "--process" | "--material" = a.as_str() {
-            let v = it.next().cloned().ok_or(format!("{a} needs a value"))?;
+            let v = it.next().cloned().ok_or_else(|| needs_value(a))?;
             *(if a == "--process" {
                 &mut process
             } else {
@@ -114,7 +111,7 @@ pub fn run(args: &[String]) -> Result<String, String> {
         if check_option(a, &mut it, &mut s)? {
             continue;
         }
-        let mut val = |name: &str| it.next().cloned().ok_or(format!("{name} needs a value"));
+        let mut val = |name: &str| it.next().cloned().ok_or_else(|| needs_value(name));
         match a.as_str() {
             "--view" => view = Some(val("--view")?),
             "--page" => as_page = true,
@@ -124,25 +121,23 @@ pub fn run(args: &[String]) -> Result<String, String> {
                     .parse()
                     .ok()
                     .filter(|x: &f64| x.is_finite())
-                    .ok_or("--shrink: a number")?;
+                    .ok_or(t("cli.shrink"))?;
                 shrink = Some(x);
             }
             f if !f.starts_with("--") && file.is_none() => file = Some(f.to_string()),
-            other => return Err(format!("unknown argument {other}\n{USAGE}")),
+            other => return Err(unknown_argument(other, "cli.render.usage")),
         }
     }
-    let file = file.ok_or(USAGE)?;
+    let file = file.ok_or(t("cli.render.usage"))?;
     (s.process, s.material) = process_and_material(process.as_deref(), material.as_deref())?;
     if machine.is_some() && s.process != "injection" {
-        return Err("--machine draws the injection mold; it does not apply with --process".into());
+        return Err(t("cli.machine_and_process").into());
     }
     if as_page && view.is_some() {
-        return Err("--view does not apply with --page (the page has its own views)".into());
+        return Err(t("cli.view_and_page").into());
     }
     if !as_page && (machine.is_some() || shrink.is_some()) {
-        return Err(
-            "--machine and --shrink apply with --page (the mold is drawn on the page)".into(),
-        );
+        return Err(t("cli.machine_no_page").into());
     }
     let brep = machinability::reader::load(&file)?;
     if !as_page {

@@ -22,6 +22,23 @@ pub const ENTRIES: Entries = &ALL;
 
 #[rustfmt::skip]
 const S_TO_W: Entries = &[
+    // The score of a check. The two with a number end with the verdict.
+    ("score.bad_file", "mold score.json: {error}"),
+    ("score.costly", "Score {score} of 100: costly."),
+    ("score.none", "No score: cannot be made as designed."),
+    ("score.ready", "Score {score} of 100: ready."),
+    // What is wrong with a setting. `{text}` is what the user typed; axes, options and face ids stay
+    // as they are. `{error}` is another of these texts.
+    ("settings.direction", "pull '{text}': use +z, -x, y or x,y,z"),
+    ("settings.direction.zero", "pull '{text}': give three numbers that are not all zero"),
+    ("settings.faces", "faces '{text}': face ids are numbers, as F3,F7 or 3,7"),
+    ("settings.metal", "process {process}: give the metal with --material (one of {list})"),
+    ("settings.point", "point '{text}': give X,Y,Z in mm"),
+    ("settings.point.three", "point '{text}': give three numbers X,Y,Z in mm"),
+    ("settings.side_action", "side action: {error}"),
+    ("settings.snap_arm", "snap arm: {error}"),
+    ("settings.texture.depth", "texture '{text}': the depth must be a number of mm above 0"),
+    ("settings.texture.faces", "texture '{text}': faces are numbers, as F3,F7 or 3,7"),
     // Shut-offs: where core and cavity steel meet across a step of the parting line.
     ("shutoff.drag.why", "The steel drags on a shut-off under {least} deg. The two design notes give {wear} deg as the floor and about {design} deg as the angle to design to."),
     ("shutoff.limit", "at least {deg} deg"),

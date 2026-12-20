@@ -6,9 +6,11 @@
 mod code_text;
 mod common;
 mod make_common;
+mod markup;
 mod roto_shapes;
 
-use code_text::{literals, reads_as_text, sources};
+use code_text::{literals, sources};
+use markup::is_text;
 use mold::Settings;
 use mold::catalog::{CATALOGS, tf, without_step};
 use mold::thread::parse_threads;
@@ -18,7 +20,7 @@ use std::path::Path;
 
 /// The files whose texts are still in the code. Take a file out when its texts move to the
 /// catalog; a new file writes its texts there from the start.
-const NOT_YET: [&str; 40] = [
+const NOT_YET: [&str; 32] = [
     "cast.rs",
     "cast_feed.rs",
     "cast_findings.rs",
@@ -31,7 +33,6 @@ const NOT_YET: [&str; 40] = [
     "data.rs",
     "fit.rs",
     "fit_checks.rs",
-    "main.rs",
     "make.rs",
     "make_cavities.rs",
     "make_checks.rs",
@@ -48,23 +49,20 @@ const NOT_YET: [&str; 40] = [
     "make_three_plate.rs",
     "material.rs",
     "mesh.rs",
-    "page.rs",
-    "picture.rs",
-    "picture_size.rs",
-    "render_cli.rs",
     "rubber.rs",
     "rubber_knife.rs",
     "rubber_part.rs",
     "rules.rs",
-    "score.rs",
-    "settings.rs",
-    "shop.rs",
 ];
 
 /// What reads as words but is no text, as (file, literal): the angle of a SolidCraft step, a
-/// path in a serde attribute, and the name that SolidCraft itself gives a body.
-const NOT_TEXT: [(&str, &str); 3] = [
+/// path in a serde attribute, the name that SolidCraft itself gives a body, and the commands that
+/// the page shows as code.
+const NOT_TEXT: [(&str, &str); 6] = [
     ("draft.rs", "{} deg"),
+    ("page.rs", "<code>mold make</code>"),
+    ("page.rs", "<code>mold make --process</code>"),
+    ("page.rs", "<code>--machine</code>"),
     ("silicone.rs", "Option::is_none"),
     ("silicone_script.rs", "Mold (1)"),
 ];
@@ -97,7 +95,7 @@ fn no_text_is_written_in_the_code_of_a_moved_file() {
     let code = code();
     let wrong: Vec<String> = code
         .iter()
-        .filter(|(file, _, s)| reads_as_text(s) && !NOT_YET.contains(&file.as_str()))
+        .filter(|(file, _, s)| is_text(s) && !NOT_YET.contains(&file.as_str()))
         .map(|(file, line, s)| format!("{file}:{line}: \"{s}\""))
         .collect();
     assert!(
@@ -106,7 +104,7 @@ fn no_text_is_written_in_the_code_of_a_moved_file() {
         wrong.join("\n")
     );
     for known in NOT_YET {
-        let still = code.iter().any(|(f, _, s)| f == known && reads_as_text(s));
+        let still = code.iter().any(|(f, _, s)| f == known && is_text(s));
         assert!(still, "{known} has no text in its code: take it out");
     }
 }
@@ -278,6 +276,60 @@ fn every_placeholder_of_an_epoxy_mold_and_the_mcp_server_is_filled() {
         texts.push(mold::mcp::handle(&line.to_string()).expect("a reply"));
     }
     texts.push(mold::mcp::handle("{bad").expect("a reply"));
+    assert_filled(&texts);
+}
+
+/// The same for the page (with a mold, without a machine, of a casting), the shop report and the
+/// errors of the command line.
+#[test]
+fn every_placeholder_of_the_page_the_report_and_the_command_line_is_filled() {
+    let run = |args: &[&str]| {
+        let args: Vec<String> = args.iter().map(|a| a.to_string()).collect();
+        mold::render_cli::run(&args).unwrap_or_else(|e| e)
+    };
+    let part = common::data("parts/clean.brep.json");
+    let mut texts = Vec::new();
+    for (options, want) in [
+        (
+            &["--page", "--machine", "morgan-g100t"][..],
+            "A two-plate mold",
+        ),
+        (&["--page"], "No machine was given"),
+        (
+            &[
+                "--page",
+                "--process",
+                "gravity-sand",
+                "--material",
+                "aluminium-a356",
+            ],
+            "This page checks the part only",
+        ),
+        (&["--view", "top"], "seen from the Top view"),
+        (&["--view"], "--view needs a value"),
+        (&["--nope"], "unknown argument --nope"),
+        (
+            &["--process", "gravity-sand"],
+            "give the metal with --material",
+        ),
+        (&["--pull", "q"], "pull 'q'"),
+        (&["--pull", "0,0,0"], "not all zero"),
+        (&["--gate", "q"], "point 'q'"),
+        (&["--gate", "1,2"], "three numbers"),
+        (&["--load", "q"], "faces 'q'"),
+        (&["--side-action", "q"], "side action: pull 'q'"),
+        (&["--snap", "q"], "snap arm: faces 'q'"),
+        (&["--texture", "q"], "texture 'q': the depth"),
+        (&["--texture", "1:q"], "texture '1:q': faces"),
+    ] {
+        let text = run(&[&[part.as_str()], options].concat());
+        assert!(text.contains(want), "{options:?}: {text}");
+        texts.push(text);
+    }
+    let c = mold::check_file(&common::data("parts/draft.brep.json"), &Default::default());
+    let c = c.expect("check");
+    let report = mold::shop::report(&c, &mold::shop::face_numbers(&c));
+    texts.push(report.to_markdown());
     assert_filled(&texts);
 }
 
