@@ -168,7 +168,7 @@ pub fn make_with(
     };
     if !process.materials.contains(&mat_id) {
         return Err(tr!(
-            "silicone.takes",
+            "make.takes",
             process = pid,
             list = process.materials.join(", "),
             id = mat_id
@@ -318,7 +318,7 @@ pub fn make_with(
 fn silicone<'a>(process: &Row, t: &'a Tables, id: &str) -> Result<&'a Row, String> {
     if !process.mold_materials.iter().any(|m| m == id) {
         return Err(tr!(
-            "silicone.mold_takes",
+            "make.mold_takes",
             id = id,
             process = process.name,
             list = process.mold_materials.join(", ")

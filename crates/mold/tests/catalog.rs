@@ -12,12 +12,13 @@ use code_text::{literals, reads_as_text, sources};
 use mold::Settings;
 use mold::catalog::{CATALOGS, tf, without_step};
 use mold::thread::parse_threads;
+use serde_json::json;
 use std::collections::BTreeSet;
 use std::path::Path;
 
 /// The files whose texts are still in the code. Take a file out when its texts move to the
 /// catalog; a new file writes its texts there from the start.
-const NOT_YET: [&str; 42] = [
+const NOT_YET: [&str; 40] = [
     "cast.rs",
     "cast_feed.rs",
     "cast_findings.rs",
@@ -28,7 +29,6 @@ const NOT_YET: [&str; 42] = [
     "cast_part.rs",
     "check.rs",
     "data.rs",
-    "epoxy.rs",
     "fit.rs",
     "fit_checks.rs",
     "main.rs",
@@ -47,7 +47,6 @@ const NOT_YET: [&str; 42] = [
     "make_three_parts.rs",
     "make_three_plate.rs",
     "material.rs",
-    "mcp.rs",
     "mesh.rs",
     "page.rs",
     "picture.rs",
@@ -238,9 +237,55 @@ fn every_placeholder_of_rotational_molding_and_a_silicone_mold_is_filled() {
         );
         texts.push(format!("{m:?} {mold} {part}"));
     }
+    assert_filled(&texts);
+}
+
+/// The same for the mold in each epoxy, with the shrinkage of the data and one that the user
+/// gives, and for the tool and the errors of the MCP server.
+#[test]
+fn every_placeholder_of_an_epoxy_mold_and_the_mcp_server_is_filled() {
+    let mut texts = Vec::new();
+    for epoxy in ["sika-ec415", "sika-ec433", "sika-ec439", "epoxacast655"] {
+        for shrink in [None, Some(2.0)] {
+            let mut s = make_common::epoxy_settings("clean", "morgan-g100t", "pp", epoxy);
+            s.shrink_pct = shrink;
+            let m = mold::make::make("clean", &make_common::part("clean"), &s).expect("make");
+            let rules: BTreeSet<&str> = m.report.findings.iter().map(|f| &*f.rule_id).collect();
+            assert!(rules.contains("EPOXY-LIMITS"), "{epoxy}: {rules:?}");
+            texts.push(format!("{m:?}"));
+        }
+    }
+    let tool = "tools/call";
+    for (method, params) in [
+        ("tools/list", json!({})),
+        ("nope", json!({})),
+        (tool, json!({ "name": "nope" })),
+        (tool, json!({ "name": "check_part" })),
+        (
+            tool,
+            json!({ "name": "check_part", "arguments": { "path": "p", "parting": "x" } }),
+        ),
+        (
+            tool,
+            json!({ "name": "check_part", "arguments": { "path": "p", "load_faces": 1 } }),
+        ),
+        (
+            tool,
+            json!({ "name": "check_part", "arguments": { "path": "p", "load_faces": ["x"] } }),
+        ),
+    ] {
+        let line = json!({ "jsonrpc": "2.0", "id": 1, "method": method, "params": params });
+        texts.push(mold::mcp::handle(&line.to_string()).expect("a reply"));
+    }
+    texts.push(mold::mcp::handle("{bad").expect("a reply"));
+    assert_filled(&texts);
+}
+
+/// No placeholder of any text of the catalog stands in `texts`.
+fn assert_filled(texts: &[String]) {
     for (_, english) in CATALOGS.english {
         for name in findings::catalog::placeholders(english) {
-            for text in &texts {
+            for text in texts {
                 assert!(!text.contains(&format!("{{{name}}}")), "{name}: {text}");
             }
         }

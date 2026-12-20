@@ -102,10 +102,11 @@ when a text is written in the code, an id has no text, or a text has no use.
 - **Findings** come from the `mold` crate, for the command-line tool and the web page too. What the
   checks of walls, draft, undercuts, side actions, corners, ribs, bosses, gussets, holes, hinges,
   snaps, threads, lettering, warp and shut-offs say, the gate, weld-line and vent hints, the
-  findings of rotational molding, the silicone molds of Make mold and why it puts its edge gate
-  where it does, are in its own catalog, `crates/mold/src/catalog/en.rs` and `en/a_to_r.rs`; the code
-  asks with `tr!("boss.wall.measure", t = f2(t))`. `crates/mold/tests/catalog.rs` lists the files
-  whose texts are still in the code, and refuses a text in the code of any other file.
+  findings of rotational molding, the silicone molds and the epoxy tool of Make mold, why it puts
+  its edge gate where it does, and the MCP tool with its inputs and errors, are in its own catalog,
+  `crates/mold/src/catalog/en.rs` (and `en/`, by the first letter of the id); the code asks with
+  `tr!("boss.wall.measure", t = f2(t))`. `crates/mold/tests/catalog.rs` lists the files whose texts
+  are still in the code, and refuses a text in the code of any other file.
 - **Still English in the code:** the other findings (casting, rubber), the rest of the molds that
   Make mold plans, the rule titles and reasons in
   `data/mold/rules/`, the material and machine names, the shop report and the reader's errors.
