@@ -33,6 +33,10 @@ SOLIDCRAFT_PAGES = ("introduction", "guide/getting-started", "guide/design-appro
 def built(out: Path) -> None:
     ds.build(out, COMMIT)
     (out / "site.css").write_text(sl.SITE_CSS)  # build_site.py writes it in a real build
+    # The two pages that check_site.py needs before it accepts a site; build.sh makes the real ones.
+    for site in (out, out / "nclint-web"):
+        site.mkdir(exist_ok=True)
+        (site / "index.html").write_text(f"<p>{cs.BANNER}</p>\n<p>Build commit: <code>{COMMIT}</code></p>\n")
 
 
 class PilotSiteTests(unittest.TestCase):
@@ -161,8 +165,29 @@ class PilotSiteTests(unittest.TestCase):
         self.assertIn('<div class="docs-table">', self.page("docs/camcraft/de/start-options"))
 
     def test_the_site_check_accepts_the_docs(self):
-        bad = [e for e in cs.check(self.out) if e.startswith("docs/")]
-        self.assertEqual(bad, [])
+        self.assertEqual(cs.check(self.out), [])  # no filter: check() reads no page when the root index is missing
+
+    def test_the_site_check_finds_a_defect_in_the_docs(self):
+        page = self.out / "docs/index.html"
+        good = page.read_text(encoding="utf-8")
+        self.addCleanup(page.write_text, good, encoding="utf-8")
+        cases = {
+            "link does not resolve inside the output: missing/": '<a href="missing/">x</a>',
+            "external link not allowed: https://other.example/": '<a href="https://other.example/">x</a>',
+            "external script not allowed": '<script src="https://other.example/x.js"></script>',
+            "host name 'other.example'": "https://other.example/",
+            "home path: '/home/someone'": "/home/someone/x",
+            "e-mail address": "someone@other.example",
+        }
+        for what, text in cases.items():
+            with self.subTest(what=what):
+                page.write_text(good.replace("</main>", f"{text}</main>"), encoding="utf-8")
+                errs = cs.check(self.out)
+                self.assertTrue(any(e.startswith("docs/index.html: ") and what in e for e in errs), errs)
+        for what, text in (("no evaluation banner", cs.BANNER), ("no build commit", "Build commit: ")):
+            with self.subTest(what=what):
+                page.write_text(good.replace(text, ""), encoding="utf-8")
+                self.assertIn(f"docs/index.html: {what}", cs.check(self.out))
 
     def test_the_front_page_links_the_docs(self):
         html = bs.index_html([], "owner/labs", COMMIT)
