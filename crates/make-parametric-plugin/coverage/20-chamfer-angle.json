@@ -1,0 +1,88 @@
+{
+ "kind": "solid.chamfer (distance and angle)",
+ "description": "solid.chamfer by distance and angle.",
+ "design": [
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 40,
+    "width": 30,
+    "height": 20,
+    "corner": [
+     0,
+     0,
+     0
+    ],
+    "name": "Base",
+    "body_name": "Part"
+   }
+  },
+  {
+   "command": "solid.chamfer",
+   "params": {
+    "edges": [
+     [
+      40,
+      0,
+      10
+     ]
+    ],
+    "name": "Bevel",
+    "distance": 2,
+    "angle": "30 deg"
+   }
+  }
+ ],
+ "inputs": {
+  "Bevel": [
+   {
+    "field": "Distance",
+    "quantity": "length"
+   },
+   {
+    "field": "Angle",
+    "quantity": "angle"
+   }
+  ]
+ },
+ "parameters": [
+  {
+   "name": "cov_chamfer_angle",
+   "owner": "Bevel",
+   "field": "Angle",
+   "to": "40 deg"
+  }
+ ],
+ "reference": [
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 40,
+    "width": 30,
+    "height": 20,
+    "corner": [
+     0,
+     0,
+     0
+    ],
+    "name": "Base",
+    "body_name": "Part"
+   }
+  },
+  {
+   "command": "solid.chamfer",
+   "params": {
+    "edges": [
+     [
+      40,
+      0,
+      10
+     ]
+    ],
+    "name": "Bevel",
+    "distance": 2,
+    "angle": "40 deg"
+   }
+  }
+ ]
+}

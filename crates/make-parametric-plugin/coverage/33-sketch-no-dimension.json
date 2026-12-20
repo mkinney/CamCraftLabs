@@ -1,0 +1,43 @@
+{
+ "kind": "sketch without dimensions",
+ "description": "A sketch with no dimension: the scan says to add one, not that the sketch has no numbers.",
+ "design": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "name": "Profile"
+   }
+  },
+  {
+   "command": "sketch.rectangle.two_point",
+   "params": {
+    "p0": [
+     0,
+     0
+    ],
+    "p1": [
+     40,
+     30
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 10,
+    "name": "Slab",
+    "body_name": "Part"
+   }
+  }
+ ],
+ "skip": {
+  "owner": "Profile",
+  "reason": "no_dimension",
+  "evidence": "The sketch is drawn with no sketch.dimension, so parameters.list has no row for it; cases 29 to 32 show the rows it gets with one."
+ }
+}

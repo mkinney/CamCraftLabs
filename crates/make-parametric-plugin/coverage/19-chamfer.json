@@ -1,0 +1,82 @@
+{
+ "kind": "solid.chamfer",
+ "description": "solid.chamfer, equal distances.",
+ "design": [
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 40,
+    "width": 30,
+    "height": 20,
+    "corner": [
+     0,
+     0,
+     0
+    ],
+    "name": "Base",
+    "body_name": "Part"
+   }
+  },
+  {
+   "command": "solid.chamfer",
+   "params": {
+    "edges": [
+     [
+      40,
+      0,
+      10
+     ]
+    ],
+    "name": "Bevel",
+    "distance": 2
+   }
+  }
+ ],
+ "inputs": {
+  "Bevel": [
+   {
+    "field": "Distance",
+    "quantity": "length"
+   }
+  ]
+ },
+ "parameters": [
+  {
+   "name": "cov_chamfer",
+   "owner": "Bevel",
+   "field": "Distance",
+   "to": "3 mm"
+  }
+ ],
+ "reference": [
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 40,
+    "width": 30,
+    "height": 20,
+    "corner": [
+     0,
+     0,
+     0
+    ],
+    "name": "Base",
+    "body_name": "Part"
+   }
+  },
+  {
+   "command": "solid.chamfer",
+   "params": {
+    "edges": [
+     [
+      40,
+      0,
+      10
+     ]
+    ],
+    "name": "Bevel",
+    "distance": 3
+   }
+  }
+ ]
+}
