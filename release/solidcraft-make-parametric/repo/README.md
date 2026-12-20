@@ -67,9 +67,15 @@ installs only this way, from the `.zip`.
 - Rows used more than once, and the main sizes (a box's length, width and height, the thickness of
   the extrude that makes the body), are ticked. A number used once that is not a main size is
   shown but not ticked; tick it yourself if you want it.
-- **Rename** does the same as a double-click on a row.
+- **Rename** does the same as a double-click on a row. A name has letters, digits and `_`, and is
+  not a unit, function or constant (`mm`, `sin`, `pi`). `e`, `E` and names such as `e1` are
+  refused too, because SolidCraft reads `2e1` as 20.
 - If you change the design after **Scan**, **Apply** refuses and asks you to scan again, so it
   never writes a parameter into a feature that has changed.
+- Your ticks and names are kept for the open design only. After you close the design and open it
+  again, press **Scan** again.
+- One **Apply** makes at most 120 parameters. If more rows are ticked, it says how many are left;
+  they keep their ticks and names, and you press **Apply** again for them.
 
 A name is only a name. `m6_clearance` says what the number looked like when you scanned. If you
 set it to the size of another screw, rename it, and check the hole size yourself.
@@ -82,7 +88,16 @@ set it to the size of another screw, rename it, and check the hole size yourself
 - It needs a design with features. An imported STEP part or a mesh has no typed-in numbers to find.
 - Two numbers that are equal by chance and of the same kind land in one row. Look at **Used by**
   before you press **Apply**.
-- A design with a very large number of features is refused with a message.
+- After **Apply**, a sketch dimension follows its parameter, and SolidCraft may then move both
+  ends of the dimension when you change it; a number typed into the dimension keeps its first
+  point. So a change can place a sketch a little differently than typing the number would. In two
+  of SolidCraft's own example designs, a feature that broke at a larger size kept failing when the
+  parameter was set back, where typing the first number back repaired it. This is SolidCraft's
+  behaviour, not the plugin's: a parameter made by hand does the same.
+- Very large designs are refused with a message, before anything is changed: more than 10,000
+  plain numbers or more than 20,000 features. A design whose numbers SolidCraft cannot hand to a
+  plugin at once (over 1 MiB; one of SolidCraft's examples with about 5,200 feature numbers is
+  over) cannot be scanned. **Scan** reads the dimensions of at most 105 sketches.
 - The panel is in English only for now.
 
 ## Updates

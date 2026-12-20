@@ -53,5 +53,6 @@
   "skip.unknown_dimension": "SolidCraft elenca questa quota, ma nessuno schizzo del progetto la contiene, quindi Make Parametric non può sapere che cosa misura.",
   "skip.no_dimension": "Questo schizzo non ha quote guida, quindi le sue misure non sono numeri che un parametro può impostare. Aggiungi una quota e ripeti l'analisi.",
   "skip.no_numeric_input": "Nessun valore numerico di ingresso: SolidCraft 0.67 definisce questa lavorazione con riferimenti (lavorazioni, piani, profili), quindi non c'è un numero da trasformare in parametro.",
-  "error.too_many": "Il progetto ha più di {max} lavorazioni; Make Parametric ne legge al massimo {max}."
+  "error.too_many": "Il progetto ha più di {max} lavorazioni; Make Parametric ne legge al massimo {max}.",
+  "error.too_large": "Il progetto ha troppi numeri fissi per Make Parametric: ne elenca al massimo {max}, e non più gruppi di quanti il suo pannello possa conservare. Non è stato cambiato nulla."
 }

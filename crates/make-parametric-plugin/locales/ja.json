@@ -53,5 +53,6 @@
   "skip.unknown_dimension": "SolidCraft の一覧にはこの寸法がありますが、デザインのどのスケッチにもありません。そのため、Make Parametric は何を測る寸法かを判断できません。",
   "skip.no_dimension": "このスケッチには駆動寸法がないため、その大きさはパラメータで設定できる数値ではありません。寸法を追加して、もう一度スキャンしてください。",
   "skip.no_numeric_input": "数値の入力がありません。SolidCraft 0.67 はこのフィーチャーを参照 (フィーチャー、平面、プロファイル) で定義するため、パラメータにできる数値がありません。",
-  "error.too_many": "デザインのフィーチャーが {max} 個を超えています。Make Parametric が読み取れるのは最大 {max} 個です。"
+  "error.too_many": "デザインのフィーチャーが {max} 個を超えています。Make Parametric が読み取れるのは最大 {max} 個です。",
+  "error.too_large": "デザインの固定の数値が多すぎて、Make Parametric では扱えません。一覧にできる数値は最大 {max} 個で、グループはパネルに保存できる数までです。何も変更していません。"
 }
