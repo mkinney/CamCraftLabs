@@ -1,0 +1,12 @@
+# provenance: agent translation into de of older glossary terms that no other file fills, or fills in another sense (CamCraftLabs#756), by claude-opus-5-5, chosen to fit the words of this glossary; no book or termbase was read for them and no native speaker has checked them. Any sourced row for the same term comes first.
+rank	term	meaning	language	native_term	source	confidence	note
+270	3+2	positional five-axis: tilt, lock, then three-axis cut	de	3+2-Bearbeitung	agent claude-opus-5-5 2026-12-19	agent	
+278	subplate	plate mounted on the table to carry fixtures	de	Grundplatte	agent claude-opus-5-5 2026-12-19	agent	
+307	surface finish	roughness requirement of a surface	de	Oberflächengüte	agent claude-opus-5-5 2026-12-19	agent	
+314	sharp corner	corner without a radius	de	scharfe Ecke	agent claude-opus-5-5 2026-12-19	agent	
+320	casting	part made by pouring metal into a mould	de	Gussteil	agent claude-opus-5-5 2026-12-19	agent	the cast part; the process is another word in some languages
+348	burr	sharp ridge of material left at an edge after cutting	de	Grat	agent claude-opus-5-5 2026-12-19	agent	the same word as flash
+354	draft angle	angle of taper given to walls for mould release	de	Entformungswinkel	agent claude-opus-5-5 2026-12-19	agent	
+370	stainless	corrosion-resistant steel	de	nichtrostender Stahl	agent claude-opus-5-5 2026-12-19	agent	as a noun: stainless steel
+373	tapped hole	hole with an internal thread	de	Gewindebohrung	agent claude-opus-5-5 2026-12-19	agent	
+389	5-axis	machining with five simultaneous axes	de	5-Achs-Bearbeitung	agent claude-opus-5-5 2026-12-19	agent	

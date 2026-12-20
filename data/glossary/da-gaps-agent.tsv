@@ -1,0 +1,36 @@
+# provenance: agent translation into da of older glossary terms that no other file fills, or fills in another sense (CamCraftLabs#756), by claude-opus-5-5, chosen to fit the words of this glossary; no book or termbase was read for them and no native speaker has checked them. Any sourced row for the same term comes first.
+rank	term	meaning	language	native_term	source	confidence	note
+8	pass	one trip of the tool over the area at one depth or offset (also: to pass through)	da	gennemløb	agent claude-opus-5-5 2026-12-19	agent-doubt	one trip of the tool
+11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	da	sletspån	agent claude-opus-5-5 2026-12-19	agent-doubt	the final pass
+14	tab	CAM: small bridge of material left so a cut part stays attached (also UI: a page tab)	da	holdetap	agent claude-opus-5-5 2026-12-19	agent-doubt	the bridge that holds the part
+23	reach	usable length of a necked tool; also how far a tool or axis can get	da	rækkevidde	agent claude-opus-5-5 2026-12-19	agent	
+43	travel	how far an axis can move	da	vandring	agent claude-opus-5-5 2026-12-19	agent	
+72	tap	tool that cuts an internal thread in a drilled hole	da	snittap	agent claude-opus-5-5 2026-12-19	agent	the threading tool
+75	scallop	ridge left between neighbouring ball-end passes	da	kam	agent claude-opus-5-5 2026-12-19	agent-doubt	
+81	chip load	material thickness removed by each tooth per revolution	da	tilspænding pr. tand	agent claude-opus-5-5 2026-12-19	agent	the word for feed per tooth
+90	operation	one machining step with one tool and one strategy	da	operation	agent claude-opus-5-5 2026-12-19	agent	
+115	feature	one modelling step (extrude, hole, fillet)	da	feature	agent claude-opus-5-5 2026-12-19	agent	
+117	through	going all the way through the part	da	gennemgående	agent claude-opus-5-5 2026-12-19	agent	said of a hole
+118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	da	værktøjsholder	agent claude-opus-5-5 2026-12-19	agent	
+131	plate	flat stock or a flat part	da	plade	agent claude-opus-5-5 2026-12-19	agent	
+165	tilt	tilting a rotary axis or the tool	da	vipning	agent claude-opus-5-5 2026-12-19	agent	
+184	engagement	how much of the cutter is in contact with the material	da	indgreb	agent claude-opus-5-5 2026-12-19	agent	of the cutter; of a thread is another word
+210	workholding	everything that holds the work on the machine	da	emneopspænding	agent claude-opus-5-5 2026-12-19	agent	
+211	blind	hole or pocket that does not go through	da	blind	agent claude-opus-5-5 2026-12-19	agent	said of a hole; a blind hole is bundhul
+213	gusset	triangular stiffening plate in a corner	da	hjørneafstivning	agent claude-opus-5-5 2026-12-19	agent	
+220	soft jaws	machinable jaws cut to fit the part	da	bløde bakker	agent claude-opus-5-5 2026-12-19	agent	
+222	spot drill	short stiff drill used to start a hole at an exact location before drilling	da	NC-forbor	agent claude-opus-5-5 2026-12-19	agent-doubt	
+240	thread mill	cutter that makes a thread by helical interpolation	da	gevindfræser	agent claude-opus-5-5 2026-12-19	agent	
+260	surface speed	cutting speed at the tool edge, metres or feet per minute	da	skærehastighed	agent claude-opus-5-5 2026-12-19	agent	
+270	3+2	positional five-axis: tilt, lock, then three-axis cut	da	3+2-bearbejdning	agent claude-opus-5-5 2026-12-19	agent	
+271	chamfer mill	cutter with angled edges for edge breaks and chamfers	da	affasningsfræser	agent claude-opus-5-5 2026-12-19	agent	
+274	fixture plate	plate with a grid of holes for mounting clamps and fixtures	da	opspændingsplade	agent claude-opus-5-5 2026-12-19	agent	
+278	subplate	plate mounted on the table to carry fixtures	da	grundplade	agent claude-opus-5-5 2026-12-19	agent	
+307	surface finish	roughness requirement of a surface	da	overfladefinish	agent claude-opus-5-5 2026-12-19	agent	
+314	sharp corner	corner without a radius	da	skarpt hjørne	agent claude-opus-5-5 2026-12-19	agent	
+320	casting	part made by pouring metal into a mould	da	støbeemne	agent claude-opus-5-5 2026-12-19	agent	the cast part; the process is another word in some languages
+348	burr	sharp ridge of material left at an edge after cutting	da	grat	agent claude-opus-5-5 2026-12-19	agent	
+354	draft angle	angle of taper given to walls for mould release	da	slipvinkel	agent claude-opus-5-5 2026-12-19	agent	
+370	stainless	corrosion-resistant steel	da	rustfrit stål	agent claude-opus-5-5 2026-12-19	agent	as a noun: stainless steel
+373	tapped hole	hole with an internal thread	da	gevindhul	agent claude-opus-5-5 2026-12-19	agent	
+389	5-axis	machining with five simultaneous axes	da	5-akset bearbejdning	agent claude-opus-5-5 2026-12-19	agent	
