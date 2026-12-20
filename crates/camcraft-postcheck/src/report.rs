@@ -21,11 +21,12 @@ pub enum Category {
     MachineMoves,
     CutterComp,
     Rotation,
+    IoWords,
     SoftLimits,
 }
 
 impl Category {
-    pub const ALL: [Category; 13] = [
+    pub const ALL: [Category; 14] = [
         Category::ModalGroups,
         Category::CannedCycles,
         Category::SetupState,
@@ -38,6 +39,7 @@ impl Category {
         Category::MachineMoves,
         Category::CutterComp,
         Category::Rotation,
+        Category::IoWords,
         Category::SoftLimits,
     ];
 
@@ -55,6 +57,7 @@ impl Category {
             Category::MachineMoves => "machine moves (G53)",
             Category::CutterComp => "cutter compensation",
             Category::Rotation => "rotation (G68)",
+            Category::IoWords => "I/O words (M62 to M68)",
             Category::SoftLimits => "soft limits",
         }
     }

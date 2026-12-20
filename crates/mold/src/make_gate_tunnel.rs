@@ -4,6 +4,7 @@
 //! Provenance: our own geometry; the numbers are in data/mold/rules.json and
 //! docs/decisions/577-gate-types.md.
 
+use crate::catalog::{f2, t as text, tr};
 use crate::make_gate::{GateIn, GateSizes, Layout, cut};
 use crate::make_plan::{r4, r4v};
 use crate::rules::Rules;
@@ -30,7 +31,7 @@ pub(crate) fn tunnel(rules: &Rules, at: &GateIn) -> Result<Layout, String> {
     let axis = [-cos, 0.0, -sin];
     let tan_half = (cone / 2.0).to_radians().tan();
     if cos <= tan_half {
-        return Err("mold rules.json: MOLD-GATE-TUNNEL's angle and cone leave no tunnel".into());
+        return Err(text("make.gate.tunnel.none").into());
     }
     // The cone starts 0.5 mm inside the part, so it meets the wall at the orifice's size; it
     // runs down at the angle until its lowest point reaches the parting plane, and ends in a
@@ -45,10 +46,10 @@ pub(crate) fn tunnel(rules: &Rules, at: &GateIn) -> Result<Layout, String> {
     let r1 = r0 + t * tan_half;
     for z in [h - r_o, h, h + r_o] {
         if !(at.in_part)([g[0] + 0.2, g[1], p + z]) {
-            return Err(format!(
-                "mold make: a tunnel gate needs the part's -X wall from {:.2} to {:.2} mm above the parting plane (MOLD-GATE-TUNNEL: the steel margin and the orifice); the part has no wall there, so use --gate edge, fan or tab",
-                h - r_o,
-                h + r_o
+            return Err(tr!(
+                "make.gate.tunnel.no_wall",
+                low = f2(h - r_o),
+                high = f2(h + r_o)
             ));
         }
     }
@@ -73,12 +74,10 @@ pub(crate) fn tunnel(rules: &Rules, at: &GateIn) -> Result<Layout, String> {
         add(back, [0.0, -side[1], 0.0]),
     ];
     if held.iter().any(|q| !(at.in_part)(*q)) {
-        return Err(format!(
-            "mold make: the part's -X wall is too thin at the tunnel gate (MOLD-GATE-TUNNEL: the cone of {orifice:.2} mm is cut from 1.5 mm inside the wall); use --gate edge, fan or tab"
-        ));
+        return Err(tr!("make.gate.tunnel.thin", d = f2(orifice)));
     }
     let mut tunnel = cut(
-        "Tunnel gate",
+        text("make.piece.tunnel"),
         "MOLD-GATE-TUNNEL",
         Shape::Frustum {
             base: r4v(base),
@@ -95,7 +94,10 @@ pub(crate) fn tunnel(rules: &Rules, at: &GateIn) -> Result<Layout, String> {
         height: 1.0,
     });
     // The runner ends under the middle of the well.
-    let cuts = vec![tunnel, cut("Tunnel well", "MOLD-GATE-TUNNEL", well)];
+    let cuts = vec![
+        tunnel,
+        cut(text("make.piece.tunnel.well"), "MOLD-GATE-TUNNEL", well),
+    ];
     Ok(Layout {
         sizes: GateSizes::Tunnel {
             orifice,
@@ -107,9 +109,11 @@ pub(crate) fn tunnel(rules: &Rules, at: &GateIn) -> Result<Layout, String> {
         channel: [orifice, orifice, 0.0],
         reach: g[0] - end[0],
         cuts,
-        note: format!(
-            "MOLD-GATE-TUNNEL: a tunnel gate of {:.2} mm at {:.2} mm above the parting plane in the part's -X wall, {angle} deg from the parting plane in the moving half; it shears off as the part is ejected, so part and runner must stay on the moving half. It is a tilted cone: on a 3-axis mill cut it with the plate tilted or a tapered cutter from the side (extra setup). MOLD-VENT: one cavity vent at the +X side and one at the runner end.",
-            orifice, h
+        note: tr!(
+            "make.gate.tunnel",
+            d = f2(orifice),
+            height = f2(h),
+            deg = angle
         ),
     })
 }
