@@ -262,20 +262,15 @@ class PicturesTest(unittest.TestCase):
         self.assertEqual(picture_problems(f"![ ]({a})", {a}), [f"no alt text: {a}"])
 
     def test_a_publish_carries_the_moldability_pictures(self):
-        # With the Workshop cover and without it, whether or not the template has one yet.
-        for cover in (False, True):
-            with self.subTest(cover=cover):
-                self.publish_moldability_pictures(cover)
-
-    def publish_moldability_pictures(self, cover):
-        extras = publish.EXTRAS["moldability"] - {workshop.COVER} | ({workshop.COVER} if cover else set())
+        # The cover is the README's first picture too, so the template always ships it.
+        extras = publish.EXTRAS["moldability"]
         with tempfile.TemporaryDirectory() as t:
             template, repo = os.path.join(t, "template"), os.path.join(t, "repo")
             shutil.copytree(template_of("moldability"), template)
             if os.path.isfile(os.path.join(template, workshop.COVER)):
                 os.remove(os.path.join(template, workshop.COVER))
             os.makedirs(os.path.join(template, "docs/images"), exist_ok=True)
-            for rel in extras:
+            for rel in extras - {workshop.DESCRIPTION}:
                 with open(os.path.join(template, rel), "wb") as f:
                     f.write(cover_png() if rel in (workshop.COVER, *workshop.GALLERY["moldability"]) else png())
             # The README text that the guide gives for the pictures: each shipped one is shown.
@@ -290,7 +285,7 @@ class PicturesTest(unittest.TestCase):
             add_to(repo, "moldability")
             publish.only_allowed(repo)
             listed = [e["path"] for e in workshop.check_repo(repo)["files"] if "path" in e]
-            self.assertEqual(listed, [workshop.COVER] * cover + list(workshop.GALLERY["moldability"]))
+            self.assertEqual(listed, [workshop.COVER, *workshop.GALLERY["moldability"]])
             # The picture checks of CamCraftLabs#319 hold for this plugin's pictures too.
             with open(os.path.join(repo, "docs/images/06-draft-marked-on-model.png"), "wb") as f:
                 f.write(b"\x89PNG\r\n\x1a\n")

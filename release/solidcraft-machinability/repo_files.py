@@ -32,44 +32,38 @@ CORE = {
 # screenshots and the issue forms. CamCraftLabs#431: the moldability README's
 # screenshots, all or none (the template tests), taken as
 # docs/moldability-plugin.md says. CamCraftLabs#558: the Workshop cover of a plugin that has one
-# (workshop.COVER), then its Workshop gallery (workshop.GALLERY).
+# (workshop.COVER), then its Workshop gallery (workshop.GALLERY) and the Workshop's page
+# (workshop.DESCRIPTION). The README shows the cover and the gallery under their listed names, so
+# the Workshop could show them on a README page too; the install dialogs are README-only.
 EXTRAS = {
     "machinability": {
         workshop.COVER,
+        workshop.DESCRIPTION,
         *workshop.GALLERY["machinability"],
         ".github/ISSUE_TEMPLATE/bug.yml",
         ".github/ISSUE_TEMPLATE/config.yml",
         ".github/ISSUE_TEMPLATE/idea.yml",
         "docs/images/02-install-from-github.png",
         "docs/images/03-permission-screen.png",
-        "docs/images/05-rated-score-and-findings.png",
-        "docs/images/06-findings-marked-on-model.png",
-        "docs/images/07-apply-fix-result.png",
-        "docs/images/08-clean-part-no-problems.png",
     },
     "moldability": {
         workshop.COVER,
+        workshop.DESCRIPTION,
+        *workshop.GALLERY["moldability"],
         # CamCraftLabs#834: the issue forms.
         ".github/ISSUE_TEMPLATE/bug.yml",
         ".github/ISSUE_TEMPLATE/config.yml",
         ".github/ISSUE_TEMPLATE/idea.yml",
         "docs/images/02-install-from-github.png",
         "docs/images/03-permission-screen.png",
-        "docs/images/05-checked-count-and-findings.png",
-        "docs/images/06-draft-marked-on-model.png",
-        "docs/images/07-undercut-marked-on-model.png",
-        "docs/images/08-thin-wall-marked-on-model.png",
-        "docs/images/09-clean-part-no-problems.png",
     },
     # CamCraftLabs#742: the headless pictures of the sample plate, and the issue forms. The cover is
-    # a copy of the panel picture 05-applied.
+    # the panel after Apply (it replaces 05-applied, of which it was a copy).
     # CamCraftLabs#708: the desk pictures of the panel; all are in the Workshop gallery too.
     "make-parametric": {
         workshop.COVER,
+        workshop.DESCRIPTION,
         *workshop.GALLERY["make-parametric"],
-        "docs/images/03-scanned-rows.png",
-        "docs/images/04-rename-a-row.png",
-        "docs/images/05-applied.png",
         ".github/ISSUE_TEMPLATE/bug.yml",
         ".github/ISSUE_TEMPLATE/config.yml",
         ".github/ISSUE_TEMPLATE/idea.yml",
