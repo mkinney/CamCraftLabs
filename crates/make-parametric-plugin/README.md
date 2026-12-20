@@ -85,7 +85,7 @@ other than thicken, and the other sheet-metal commands) is read the same way, th
 ```sh
 cargo test -p make-parametric-plugin
 python3 -I -m unittest discover -s crates/make-parametric-plugin/ci -p 'test_*.py'
-# with solidcraft-cli 0.67.0 and wasm-tools on PATH (ci/install-tools.sh):
+# with solidcraft-cli 0.67.0 and wasm-tools on PATH (release/solidcraft-make-parametric/repo/ci/install-tools.sh):
 sh crates/make-parametric-plugin/package.sh target/make-parametric-plugin/make-parametric
 python3 -I crates/make-parametric-plugin/ci/coverage_check.py \
   --package target/make-parametric-plugin/make-parametric \
