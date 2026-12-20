@@ -3,6 +3,7 @@ from pathlib import Path
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -12,7 +13,8 @@ REPO = Path(__file__).resolve().parents[1]
 class PostcheckListTests(unittest.TestCase):
     def test_all_consumers_receive_only_programs(self):
         with tempfile.TemporaryDirectory() as folder:
-            repo = Path(folder)
+            # The harness resolves physical paths (macOS temp folders are symlinked).
+            repo = Path(folder).resolve()
             harness = repo / 'harness/postcheck-rs274'
             harness.mkdir(parents=True)
             shutil.copy(REPO / 'harness/postcheck-rs274/run.sh', harness)
@@ -24,7 +26,11 @@ class PostcheckListTests(unittest.TestCase):
             binaries.mkdir()
             scripts = {
                 'cargo': '#!/bin/sh\nexit 0\n',
-                'python3': '#!/bin/sh\ncp "$4" "$5/../compare-list.txt"\n',
+                'python3': (
+                    '#!/bin/sh\nif [ "$2" = "-c" ]; then\n'
+                    '  exec "$TEST_PYTHON" "$@"\nfi\n'
+                    'cp "$4" "$5/../compare-list.txt"\n'
+                ),
             }
             for name, content in scripts.items():
                 path = binaries / name
@@ -40,7 +46,8 @@ class PostcheckListTests(unittest.TestCase):
             source_list.write_text('# see x/y\n\na.nc\n# another\n\nsub/b.nc')
             out = repo / 'out'
             calls = repo / 'calls.txt'
-            env = dict(os.environ, PATH=f'{binaries}:{os.environ["PATH"]}', CALLS=str(calls))
+            env = dict(os.environ, PATH=f'{binaries}:{os.environ["PATH"]}',
+                       CALLS=str(calls), TEST_PYTHON=sys.executable)
             subprocess.run(['/bin/sh', str(harness / 'run.sh'), str(programs),
                             str(source_list), str(out), 'linuxcnc'],
                            env=env, check=True, capture_output=True, text=True)
