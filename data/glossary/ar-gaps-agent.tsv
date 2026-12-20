@@ -26,7 +26,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 210	workholding	everything that holds the work on the machine	ar	تثبيت الشغلة	agent claude-opus-5-5 2026-12-19	agent	the glossary has the same word for setup
 211	blind	hole or pocket that does not go through	ar	غير نافذ	agent claude-opus-5-5 2026-12-19	agent	said of a hole
 220	soft jaws	machinable jaws cut to fit the part	ar	فكوك لينة	agent claude-opus-5-5 2026-12-19	agent	
-222	spot drill	short stiff drill used to start a hole at an exact location before drilling	ar	مثقاب تحديد المركز	agent claude-opus-5-5 2026-12-19	agent-doubt	some shops say this for the center drill
 235	milling	cutting with a rotating multi-tooth cutter	ar	تفريز	agent claude-opus-5-5 2026-12-19	agent	
 237	tool axis	direction of the cutter centreline	ar	محور الأداة	agent claude-opus-5-5 2026-12-19	agent	
 240	thread mill	cutter that makes a thread by helical interpolation	ar	فريزة لولبة	agent claude-opus-5-5 2026-12-19	agent-doubt	

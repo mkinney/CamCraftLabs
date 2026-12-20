@@ -9,7 +9,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 25	jaw	gripping part of a vise or chuck	cs	čelist	agent claude-opus-5-5 2026-12-19	agent	
 32	table	machine table the work is mounted on (also a data table or plasma table)	cs	stůl stroje	agent claude-opus-5-5 2026-12-19	agent	the machine table; a table of data is another word in some languages
 43	travel	how far an axis can move	cs	pojezd osy	agent claude-opus-5-5 2026-12-19	agent	
-44	pocket	closed recess cut down into a face; also the operation that clears it	cs	kapsa	agent claude-opus-5-5 2026-12-19	agent	
 72	tap	tool that cuts an internal thread in a drilled hole	cs	závitník	agent claude-opus-5-5 2026-12-19	agent	the threading tool
 75	scallop	ridge left between neighbouring ball-end passes	cs	hřebínek	agent claude-opus-5-5 2026-12-19	agent-doubt	
 80	stepover	sideways distance between neighbouring passes	cs	boční krok	agent claude-opus-5-5 2026-12-19	agent	
@@ -30,7 +29,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 211	blind	hole or pocket that does not go through	cs	slepý	agent claude-opus-5-5 2026-12-19	agent	said of a hole
 217	peck	drilling in steps, backing out to clear chips	cs	přerušované vrtání	agent claude-opus-5-5 2026-12-19	agent	
 220	soft jaws	machinable jaws cut to fit the part	cs	měkké čelisti	agent claude-opus-5-5 2026-12-19	agent	
-222	spot drill	short stiff drill used to start a hole at an exact location before drilling	cs	NC navrtávák	agent claude-opus-5-5 2026-12-19	agent	
+222	spot drill	short stiff drill used to start a hole at an exact location before drilling	cs	NC navrtávák	agent claude-opus-5-5 2026-12-19	agent-doubt	
 240	thread mill	cutter that makes a thread by helical interpolation	cs	závitová fréza	agent claude-opus-5-5 2026-12-19	agent	
 252	dovetail	angled locating form used to grip the work	cs	rybina	agent claude-opus-5-5 2026-12-19	agent	
 260	surface speed	cutting speed at the tool edge, metres or feet per minute	cs	řezná rychlost	agent claude-opus-5-5 2026-12-19	agent	

@@ -24,5 +24,7 @@ product terms, and half of the target languages had none of the first two.
   text uses. The book pass should fill them.
 - *Rows in `<lang>-products-agent.tsv`*: that file is the exact list of `terms-products.tsv`.
 - *A second `undercut` in the term list*: a test refuses a term twice, and one entry has both senses.
+- *A word that a reader rejected, or a near form of it*: Czech *pocket* and *spot drill* in ar bg hu ru tr uk
+  stay empty. The words that the model gives are the ones a reader found in another sense (the center drill).
 - *An agent row before a sourced row of the wrong sense*: the order stays simple. A translator of a
   molding text reads the notes, as `data/glossary/README.md` asks; `export --best` still gives the groove.

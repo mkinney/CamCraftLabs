@@ -30,7 +30,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 210	workholding	everything that holds the work on the machine	tr	iş parçası bağlama	agent claude-opus-5-5 2026-12-19	agent	
 211	blind	hole or pocket that does not go through	tr	kör	agent claude-opus-5-5 2026-12-19	agent	said of a hole
 220	soft jaws	machinable jaws cut to fit the part	tr	yumuşak çeneler	agent claude-opus-5-5 2026-12-19	agent	
-222	spot drill	short stiff drill used to start a hole at an exact location before drilling	tr	puntalama matkabı	agent claude-opus-5-5 2026-12-19	agent-doubt	some shops say this for the center drill
 240	thread mill	cutter that makes a thread by helical interpolation	tr	diş açma frezesi	agent claude-opus-5-5 2026-12-19	agent	
 252	dovetail	angled locating form used to grip the work	tr	kırlangıç kuyruğu	agent claude-opus-5-5 2026-12-19	agent	
 260	surface speed	cutting speed at the tool edge, metres or feet per minute	tr	kesme hızı	agent claude-opus-5-5 2026-12-19	agent	

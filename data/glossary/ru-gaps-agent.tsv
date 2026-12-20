@@ -27,7 +27,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 210	workholding	everything that holds the work on the machine	ru	закрепление заготовки	agent claude-opus-5-5 2026-12-19	agent	
 211	blind	hole or pocket that does not go through	ru	глухой	agent claude-opus-5-5 2026-12-19	agent	said of a hole
 220	soft jaws	machinable jaws cut to fit the part	ru	сырые кулачки	agent claude-opus-5-5 2026-12-19	agent	of a chuck; of a vise: мягкие губки
-222	spot drill	short stiff drill used to start a hole at an exact location before drilling	ru	центровочное сверло	agent claude-opus-5-5 2026-12-19	agent-doubt	some shops say this for the center drill
 240	thread mill	cutter that makes a thread by helical interpolation	ru	резьбофреза	agent claude-opus-5-5 2026-12-19	agent	
 252	dovetail	angled locating form used to grip the work	ru	ласточкин хвост	agent claude-opus-5-5 2026-12-19	agent	
 260	surface speed	cutting speed at the tool edge, metres or feet per minute	ru	скорость резания	agent claude-opus-5-5 2026-12-19	agent	

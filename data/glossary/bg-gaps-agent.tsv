@@ -41,7 +41,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 213	gusset	triangular stiffening plate in a corner	bg	укрепващо ребро	agent claude-opus-5-5 2026-12-19	agent-doubt	
 217	peck	drilling in steps, backing out to clear chips	bg	пробиване с извеждане	agent claude-opus-5-5 2026-12-19	agent-doubt	
 220	soft jaws	machinable jaws cut to fit the part	bg	меки челюсти	agent claude-opus-5-5 2026-12-19	agent	
-222	spot drill	short stiff drill used to start a hole at an exact location before drilling	bg	свредло за зацентроване	agent claude-opus-5-5 2026-12-19	agent-doubt	
 235	milling	cutting with a rotating multi-tooth cutter	bg	фрезоване	agent claude-opus-5-5 2026-12-19	agent	
 237	tool axis	direction of the cutter centreline	bg	ос на инструмента	agent claude-opus-5-5 2026-12-19	agent	
 240	thread mill	cutter that makes a thread by helical interpolation	bg	резбофреза	agent claude-opus-5-5 2026-12-19	agent	

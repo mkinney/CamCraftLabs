@@ -29,7 +29,6 @@ rank	term	meaning	language	native_term	source	confidence	note
 211	blind	hole or pocket that does not go through	hu	nem átmenő	agent claude-opus-5-5 2026-12-19	agent	said of a hole; a blind hole is zsákfurat
 213	gusset	triangular stiffening plate in a corner	hu	merevítő lemez	agent claude-opus-5-5 2026-12-19	agent-doubt	
 220	soft jaws	machinable jaws cut to fit the part	hu	puha pofák	agent claude-opus-5-5 2026-12-19	agent	
-222	spot drill	short stiff drill used to start a hole at an exact location before drilling	hu	központozó fúró	agent claude-opus-5-5 2026-12-19	agent-doubt	some shops say this for the center drill
 240	thread mill	cutter that makes a thread by helical interpolation	hu	menetmaró	agent claude-opus-5-5 2026-12-19	agent	
 252	dovetail	angled locating form used to grip the work	hu	fecskefark	agent claude-opus-5-5 2026-12-19	agent	
 260	surface speed	cutting speed at the tool edge, metres or feet per minute	hu	forgácsolási sebesség	agent claude-opus-5-5 2026-12-19	agent	also: vágósebesség
