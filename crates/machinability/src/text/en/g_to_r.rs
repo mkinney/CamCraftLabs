@@ -107,6 +107,13 @@ pub const ENTRIES: Entries = &[
     ("near.z.past.what", "Z: {used} of {travel} mm, {percent}%; the part on its workholding is already {past} mm past the Z travel, with no room for the {tool} mm tool and holder"),
     ("near.z.short.what", "Z: {used} of {travel} mm, {percent}%; {room} mm left above the part for the tool, {by} mm short of the {tool} mm tool and holder"),
     ("near.z.why", "Z used: part {part} mm + workholding {workholding} mm + tool and holder {tool} mm."),
+    // A part file with no faces to check.
+    ("part.no_mesh", "{file}: the part has no surface mesh"),
+    // What a picture shows, read aloud by a screen reader. `{view}` is a `view.*` text.
+    ("picture.closeup.one", "Close-up of finding {number}: {rule} ({n} face(s) marked, {view} view)"),
+    ("picture.closeup.other", "Close-up of finding {number}: {rule} ({n} face(s) marked, {view} view)"),
+    ("picture.part.one", "{file} seen from the {view} view, {n} finding(s) marked"),
+    ("picture.part.other", "{file} seen from the {view} view, {n} finding(s) marked"),
     // Where a finding is. `{at}` is a point: `(18.0, 26.0, 2.0)`.
     ("place.near", "{thing} near {at}"),
     ("place.slot", "floor face {face} and walls {walls}"),
@@ -132,6 +139,16 @@ pub const ENTRIES: Entries = &[
     ("problems.none", "no findings"),
     ("problems.place.one", "{n} place"),
     ("problems.place.other", "{n} places"),
+    // The program that reads a STEP file. `{error}` and `{line}` are the program's or the system's own
+    // words, in English; a file extension, a command and an environment variable stay as they are.
+    ("reader.error", "STEP reader: {error}"),
+    ("reader.failed", "STEP reader failed: {line}"),
+    ("reader.file_type", "{file}: unknown file type (use .step, .stp, .solidcraft, .sc or a reader .json)"),
+    ("reader.file_type_upload", "{file}: unknown file type (use .step, .stp, .solidcraft or .sc)"),
+    ("reader.no_message", "no message"),
+    ("reader.no_start", "cannot start the STEP reader ({error}); build it with `docker build -t {image} tools/step-reader`"),
+    ("reader.no_stdin", "STEP reader: no stdin"),
+    ("reader.output", "STEP reader output: {error}"),
     // Room for the tap below the thread of a blind hole. The tapered start of a tap is its lead.
     ("room.fits", "The deepest full thread this hole allows: {plug} mm with a plug tap, {bottoming} mm with a bottoming tap."),
     ("room.pitches.bottoming.limit", "5 pitches or more for a plug tap alone"),

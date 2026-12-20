@@ -17,5 +17,5 @@ mod g_to_r;
 mod s_to_z;
 
 const PARTS: &[Entries] = &[a_to_f::ENTRIES, g_to_r::ENTRIES, s_to_z::ENTRIES];
-const ALL: [(&str, &str); count(PARTS)] = join(PARTS);
+static ALL: [(&str, &str); count(PARTS)] = join(PARTS);
 pub const ENTRIES: Entries = &ALL;
