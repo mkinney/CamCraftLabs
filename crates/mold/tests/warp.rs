@@ -109,6 +109,27 @@ fn a_chunky_block_and_an_l_shaped_part_give_a_note() {
 }
 
 #[test]
+fn the_finding_shows_both_scale_factors_with_the_cited_share() {
+    // CamCraftLabs#645: the along-flow share is cited from Beaumont, PDF p. 42.
+    let f = warp("pa66-gf", PLATE, &[[0.0, 20.0, 0.0]]).expect("finding");
+    let t = &f.why.text;
+    assert!(
+        t.contains("(1 + s) across the flow and (1 + 0.2 s) along it"),
+        "{t}"
+    );
+    assert!(
+        t.contains("Beaumont, Runner and Gating Design Handbook (Hanser), PDF p. 42"),
+        "{t}"
+    );
+    let g = warp("pa6-gf", PLATE, &[[120.0, 20.0, 0.0]]).expect("finding");
+    assert!(
+        g.why.text.contains("(1 + 0.2 s) along it"),
+        "{}",
+        g.why.text
+    );
+}
+
+#[test]
 fn a_middle_gate_or_two_gates_give_a_note_and_a_short_part_nothing() {
     let middle = warp("pa66-gf", PLATE, &[[60.0, 0.0, 0.0]]).expect("finding");
     assert_eq!(middle.severity, Severity::Note);

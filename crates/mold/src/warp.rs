@@ -2,7 +2,8 @@
 //! across it, but the cavity takes one scale factor, so a long part with a one-way flow warps.
 //! The flow direction is an estimate from the part's long axis and the gates, not a fill study.
 //! Provenance: our own code; the rule and its sources (Beaumont, Malloy) are in
-//! data/mold/rules.json, the resin's shrinkage note (DARCOM-P 706-314) in materials.json.
+//! data/mold/rules.json, the resin's shrinkage note (DARCOM-P 706-314) and the along-flow share
+//! (Beaumont, PDF p. 42) in materials.json.
 
 use crate::hit::{Hit, HitSpec, face_list, hit};
 use crate::material::Material;
@@ -120,6 +121,21 @@ pub fn check(
     let Some(glass) = &mat.glass else {
         return Ok(None);
     };
+    // The along-flow share of the across-flow shrinkage, from the material's row
+    // (CamCraftLabs#645): the cavity takes (1 + s) across the flow and (1 + f s) along it.
+    let share = match mat.shrink_flow.as_ref().and_then(|c| c.value) {
+        Some(v) => v,
+        None => {
+            return Err(format!(
+                "material '{}': MOLD-SHRINK-ANISO needs the shrink_flow share",
+                mat.name
+            ));
+        }
+    };
+    let flow_cite = mat
+        .shrink_flow
+        .as_ref()
+        .map_or(String::new(), |c| c.cite(rules));
     let min_mm = rules.limit(RULE, "flow_mm")?;
     let end_share = rules.limit(RULE, "end_share")?;
     let axis = long_axis(brep, pull);
@@ -206,10 +222,13 @@ pub fn check(
                 format!("warp risk above {min_mm:.0} mm"),
             )),
             extra: format!(
-                "{gate}{}: {} ({}). No cited number for each direction is in the data yet (OPEN-RESIN-SHRINK).",
-                mat.name,
-                glass.text.as_deref().unwrap_or_default(),
-                glass.cite(rules)
+                "{gate}{name}: {note} ({gite}). The cavity takes (1 + s) across the flow and (1 + {share} s) along it, s the shrinkage across the flow; the share is from {fcite}. The table gives an average linear shrinkage per resin, not a number for each direction (OPEN-RESIN-SHRINK).",
+                gate = gate,
+                name = mat.name,
+                note = glass.text.as_deref().unwrap_or_default(),
+                gite = glass.cite(rules),
+                share = share,
+                fcite = flow_cite,
             ),
             first_fix: None,
             faces: vec![face],

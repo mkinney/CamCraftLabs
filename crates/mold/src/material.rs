@@ -4,9 +4,12 @@
 //! question instead of a wall range or a strip limit when no page gives one (CamCraftLabs#609);
 //! the check then says that the wall is not checked, and strips nothing. A row may also raise
 //! the draft limit (`draft_min`) and carry a note for tight inside bends (`bend`). Each plastic
-//! names its `family` (CamCraftLabs#649).
+//! names its `family` (CamCraftLabs#649). A glass-filled grade also names the share it takes
+//! along the flow and the note on the across-flow shrinkage (`shrink_flow`, `shrink_cross`,
+//! CamCraftLabs#645).
 //! Provenance: our own code; the numbers and their sources are in the data, from
-//! docs/decisions/226-mold-research.md, section 5.1, and the issue CamCraftLabs#609.
+//! docs/decisions/226-mold-research.md, section 5.1, and the issues CamCraftLabs#609 and
+//! CamCraftLabs#645.
 
 use crate::data::{Row, Table, Value, materials};
 use crate::rules::Rules;
@@ -108,6 +111,12 @@ pub struct Material {
     pub glass_filled: bool,
     /// How a fibre-filled grade shrinks (MOLD-SHRINK-ANISO); None for an unfilled resin.
     pub glass: Option<Cited>,
+    /// The shrinkage a fibre-filled grade takes along the flow, as a share of the across-flow
+    /// shrinkage (CamCraftLabs#645); None for an unfilled resin.
+    pub shrink_flow: Option<Cited>,
+    /// The note on the across-flow shrinkage of a fibre-filled grade (CamCraftLabs#645); None
+    /// for an unfilled resin.
+    pub shrink_cross: Option<Cited>,
 }
 
 /// A value the part check needs: known, or held by an open question of the row.
@@ -201,6 +210,24 @@ pub fn from_row(id: &str, row: &Row) -> Result<Material, String> {
     if glass.as_ref().is_some_and(|g| g.text.is_none()) {
         return Err(format!("material '{id}': shrink_glass needs a text"));
     }
+    let shrink_flow = optional(id, row, "shrink_flow", Some("ratio"))?;
+    let shrink_cross = optional(id, row, "shrink_cross", None)?;
+    if row.glass_filled {
+        // A fibre-filled grade carries its two shrinkage directions (CamCraftLabs#645).
+        match shrink_flow.as_ref().and_then(|c| c.value) {
+            Some(v) if v > 0.0 && v <= 1.0 => {}
+            _ => {
+                return Err(format!(
+                    "material '{id}': shrink_flow needs a share between 0 and 1"
+                ));
+            }
+        }
+        if shrink_cross.is_none() {
+            return Err(format!(
+                "material '{id}': a glass-filled grade needs shrink_cross"
+            ));
+        }
+    }
     Ok(Material {
         name: row.name.clone(),
         family: Some(Family::of(id, row)?),
@@ -214,6 +241,8 @@ pub fn from_row(id: &str, row: &Row) -> Result<Material, String> {
         rib_slight,
         glass_filled: row.glass_filled,
         glass,
+        shrink_flow,
+        shrink_cross,
     })
 }
 
