@@ -53,6 +53,11 @@
     {"check": "inverse-time-every-block", "severity": "error",
      "fact": {"subject": "G93", "qualifier": "", "predicate": "requires_word", "object": "F", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 420}},
 
+    {"check": "skip-feed", "severity": "error",
+     "fact": {"subject": "G31", "qualifier": "", "predicate": "requires_word", "object": "F", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 372}},
+    {"check": "skip-axis", "severity": "error",
+     "fact": {"subject": "G31", "qualifier": "", "predicate": "requires_word", "object": "at least one axis (X, Y, Z, A, B, or C)", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 372}},
+
     {"check": "arc-radius-endpoint", "severity": "error",
      "fact": {"subject": "G02 R", "qualifier": "", "predicate": "limit", "object": "cannot program a full 360-degree circle", "source": "Haas Mill Programming Workbook", "page": 39}},
     {"check": "arc-radius-and-centre", "severity": "error",

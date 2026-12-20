@@ -22,6 +22,7 @@ mod probe;
 pub mod report;
 mod rule;
 mod run;
+mod skip;
 pub mod state;
 mod steps;
 mod transform;

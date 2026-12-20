@@ -188,6 +188,9 @@ impl<'a> Ctx<'a> {
         }
         comp::check(self, b, &fx, &before);
         crate::cycle_words::code_in_cycle(self, b);
+        if fx.skip {
+            crate::skip::check(self, b);
+        }
         self.motion(b, &fx);
         if fx.end {
             self.state.end_program();
