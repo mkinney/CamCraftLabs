@@ -28,8 +28,11 @@ CATALOG_SOURCE = {'solidcraft': re.compile(r'^SolidCraft assets/locales/[a-zA-Z-
                   'camcraft': re.compile(r'^CamCraft assets/i18n/zh-CN\.toml@[0-9a-f]{7,12} '
                                          r'(line \d+|term list \(lines \d+-\d+\))$')}
 BOOK_FILE = re.compile(r'^([a-zA-Z]+(?:-CN)?)-books(?:-2)?\.tsv$')
-VENDOR_FILE = re.compile(r'^([a-zA-Z]+(?:-CN)?)-vendor\.tsv$')
-SECTION = re.compile(r'^§ \d+(\.\d+)*[;:]? ')  # a vendor row's note starts with the manual's section number
+VENDOR_FILE = re.compile(r'^([a-zA-Z]+(?:-CN)?)-vendor(-2)?\.tsv$')
+# a vendor row's note starts with the place in the manual: section number, Q parameter (HEIDENHAIN), contents entry
+# (Hypertherm) or, where no aligned place had the word, body text
+SECTION = re.compile(r'^(§ \d+(\.\d+)*|Q\d+|contents entry \d+|body text)[;:]? ')
+MAKER = re.compile(r'^(HAAS|HEIDENHAIN|SIEMENS|HYPERTHERM)-')
 BOOK_SOURCE = re.compile(r'^([A-Z0-9][A-Z0-9-]*) (p\. \d+|pp\. \d+-\d+|PDF p\. \d+|p\. L 165/\d+)$')
 PARTIAL = {'solidcraft': {'de', 'ko'}, 'camcraft': set()}  # partial catalogs: at most medium
 # languages whose book rows all came with the second pass; sv and ro also have older rows, not read again for this rule
@@ -282,9 +285,9 @@ class GlossaryFiles(unittest.TestCase):
         for change in ({'native_term': 'another word'}, {'term': 'another term'}, {'confidence': APP_UI}):
             self.assertEqual(offered_rejects(cells, [dict(back, **change)]), [], change)
 
-    def test_vendor_files_cite_a_manual_section_and_page_and_stay_low(self):
-        rank = {t['term']: t['rank'] for t in rows('terms.tsv')[1]}
-        kinds = {s['id']: s['kind'] for s in rows('book-sources.tsv')[1]}
+    def test_vendor_files_cite_a_manual_section_and_page(self):
+        rank = {t['term']: t['rank'] for name in ('terms.tsv', 'terms-more.tsv') for t in rows(name)[1]}
+        kinds = {s['id']: s['kind'] for name in ('book-sources.tsv', 'vendor-sources.tsv') for s in rows(name)[1]}
         names = [n for n in os.listdir(ROOT) if VENDOR_FILE.match(n)]
         self.assertTrue(names)
         for name in names:
@@ -297,8 +300,26 @@ class GlossaryFiles(unittest.TestCase):
                 self.assertTrue(c['native_term'] and len(c['native_term']) <= 60, name + ': a term, not a text')
                 m = BOOK_SOURCE.match(c['source'])
                 self.assertTrue(m and kinds.get(m.group(1)) == 'manual', name + ' ' + c['source'])
-                self.assertEqual(c['confidence'], 'low', name + ' ' + c['term'])
+                self.assertIn(c['confidence'], termbase.CONFIDENCE, name + ' ' + c['term'])
                 self.assertRegex(c['note'], SECTION, name + ' ' + c['term'])
+
+    def test_a_machine_made_translation_stays_low_and_high_needs_two_sources(self):
+        """Haas rows (machine-made) are always low. A pass-4 row is high only when a second, independent source
+        agrees: a row of another maker in the same file with the same word, or a source named in `agrees with`."""
+        for name in [n for n in os.listdir(ROOT) if VENDOR_FILE.match(n)]:
+            _, cells = rows(name)
+            for c in cells:
+                maker = MAKER.match(c['source'])
+                self.assertTrue(maker, name + ' ' + c['source'])
+                if maker.group(1) == 'HAAS':
+                    self.assertEqual(c['confidence'], 'low', name + ' ' + c['term'])
+                    continue
+                self.assertTrue(VENDOR_FILE.match(name).group(2), name + ': pass-4 makers go in <lang>-vendor-2.tsv')
+                if c['confidence'] != 'high':
+                    continue
+                others = {MAKER.match(o['source']).group(1) for o in cells if o['term'] == c['term']
+                          and o['native_term'].lower() == c['native_term'].lower() and o['confidence'] != 'low'}
+                self.assertTrue(len(others) >= 2 or 'agrees with ' in c['note'], name + ' ' + c['term'])
 
     def test_wikidata_files_cite_an_item_and_stay_low(self):
         _, terms = rows('terms.tsv')

@@ -28,7 +28,7 @@ language the rows are in the order to read them:
 
 1. native review;
 2. books, then termbases (`high` and `medium`);
-3. the CamCraft catalog, then the SolidCraft catalog (`high` and `medium`);
+3. the CamCraft catalog, then the SolidCraft catalog, then vendor manuals (`high` and `medium`);
 4. `low` rows: books, termbases, catalogs, then vendor manuals in a maker's translation, then Wikidata;
 5. `app UI string` rows.
 
@@ -53,6 +53,9 @@ the attribution lines, which need a check before the file is published elsewhere
 | `zh-CN-camcraft.tsv` | the same for CamCraft's `assets/i18n/zh-CN.toml` |
 | `<lang>-books.tsv` | the book pass: native terms read in technical dictionaries, native shop books, machine manuals and the EU Machinery Regulation, one row per native term and source, with the page; same columns as `<lang>.tsv` |
 | `<lang>-vendor.tsv` | a machine maker's own translation of its manual, aligned with the English edition by section, figure and table (pl, it: the 2025 Haas NGC mill and lathe manuals); same columns as `<lang>-books.tsv`, the note starts with the section (`§ 7.1.43`); always `low`, read after the books and before Wikidata |
+| `<lang>-vendor-2.tsv` | pass 4: the HEIDENHAIN TNC 640, SINUMERIK 840D sl/828D and Hypertherm Powermax SYNC manuals in the makers' own translations, aligned with the English edition by section, Q parameter or contents entry (see *Pass 4* below); same columns; `high` where two independent sources agree, `medium` for one, `low` for a nearby sense |
+| `rejected-senses-vendor-2.tsv` | pass-4 readings that are not offered, because the page uses the word in another sense: term, language, word, edition and page, actual sense. A record of the page, not a ban on the word; no script exports it |
+| `vendor-sources.tsv` | the manual editions that the `-vendor-2` files cite (same columns as `book-sources.tsv`) |
 | `<lang>-wikidata.tsv` | labels and aliases of Wikidata items (CC0) whose English description we read for the shop sense, for terms that no book filled; source `wikidata Q<id>`, always `low` (hi he id sv, and de fa fr ko no pt uk vi from the third pass) |
 | `rejected-senses.tsv` | words read on a page and not accepted, because the page uses them in another sense: term, sense wanted, language, word, source and page, actual sense. No script exports this file, and a test fails when any file but the app UI strings offers such a word for that term |
 | `book-sources.tsv` | the books, dictionaries, manuals and regulation that the book files cite: id, kind, language, citation |
@@ -324,6 +327,25 @@ peck and deep-hole drilling, work offset and tool length offset, climb and conve
   nor countersink, conventional milling, deburr, hub, shaft, datum, weld, pipe or fit in the glossary
   sense.
 
+## Pass 4: makers' manuals in many languages, 2026-12-19
+
+For each term and language whose best row was missing, `low` or `medium`, the word was read at the same
+place of the same edition in English and in the target language: HEIDENHAIN TNC 640 (34059x-18, cycles,
+Klartext and DIN/ISO; section and Q-parameter number), SINUMERIK 840D sl/828D 08/2018 (Fundamentals and
+Milling; section number; Portuguese is pt-BR) and the Hypertherm Powermax65/85/105 SYNC manual 810470
+(contents entry). Rows are in `<lang>-vendor-2.tsv`; the decision file
+`docs/decisions/593-glossary-pass4.md` gives the rules.
+
+- `high` needs a second independent source with the same word: another maker, a book, IATE or TERMIUM,
+  or a reviewed catalog. The note says `agrees with ...`. Two manuals of one maker count once.
+- A different word from another source stays beside it: the note says `conflict: <word> (<source>)`. Read
+  both; the translator chooses. `variant:` marks a longer or shorter form of the same word.
+- A word that the page uses in another sense is not a row, not even a `low` one: 278 such readings are in
+  `rejected-senses-vendor-2.tsv` (the gear tip diameter for *outside diameter*, a data table for *table*).
+  The same word may still be offered from a page that has the glossary sense.
+- Each cited page was checked against the PDF text. Pass-4 rows do not change the book files: where a
+  maker's word confirms a book row, the vendor row names that row.
+
 ## How it was built
 
 The scripts are in `scripts/glossary/` (Python 3, standard library only, run with `python3 -I`):
@@ -375,6 +397,6 @@ word, in any sense.
   native book or a native reviewer.
 - **CAM and CAD software words** (tab, link, stepover, rest machining, waterline, loft, dogbone,
   ...) are rare in books in any language; most of the `no source found` cells are these.
-- Terms ranked 301 and below.
+- Terms ranked 301 and below (pass 4 filled the ones its manuals use).
 - The `app UI string` rows have had no sense review by a native speaker; only the Romanian terms
   have a native review so far.
