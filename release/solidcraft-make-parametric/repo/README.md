@@ -69,8 +69,12 @@ installs only this way, from the `.zip`.
     named Block), and the radius and height of a cylinder or cone and the radius of a sphere the
     same way (`cylinder_radius`). A cone's top radius is always `cone_top_radius`, and a torus has
     `torus_major_radius` and `torus_minor_radius`, also when you gave the feature its own name;
-  - a sketch dimension the sketch's name plus `_length`, `_width`, `_dia`, `_radius`, `_angle` or
-    `_dim`.
+  - a diameter in a sketch that fits a screw clearance or tap drill gets the screw's name, as a hole
+    does: 6.6 mm is `m6_clearance`, also in a sketch named Plate. Any other sketch dimension gets
+    the sketch's name plus `_length`, `_width`, `_dia`, `_radius`, `_angle` or `_dim`
+    (`plate_length` in a sketch named Plate or PlateSketch). When equal dimensions of more than one
+    sketch make one row, the first of them gives the name;
+  - a name that is already used gets a number: `hole_dia_2`.
 - Rows used more than once, and the main sizes, are ticked. The main sizes are the length, width
   and height of a box, the radius and height of a cylinder or cone, the radius of a sphere, and an
   extrude distance named `plate_thickness` or after its extrude. A number used once that is not a
@@ -114,9 +118,11 @@ set it to the size of another screw, rename it, and check the hole size yourself
   plugin at once (over 1 MiB; one of SolidCraft's examples with about 5,200 feature numbers is
   over) cannot be scanned.
 - **Scan** reads the details of at most 105 sketches and extrudes together, the sketches first.
-  The dimensions of a sketch past that budget are left out (the scan says so). An extrude past it
-  is still listed, but its distance gets the plain name `extrude_distance` and is ticked only when
-  the same number is used more than once.
+  The dimensions of a sketch past that budget are left out, and the panel does not warn you: its
+  status line counts only what is listed. The reply that an agent or a script gets from the scan
+  does report them: at most 500 left-out items one by one, and a count for each reason. An extrude
+  past the budget is still listed, but its distance gets the plain name `extrude_distance` and is
+  ticked only when the same number is used more than once.
 - Your ticks and names are kept in SolidCraft's storage for a plugin, which holds 64 KiB. A tick
   or a new name that would take that record over 64 KiB is refused with a message, and nothing
   changes. Only the rows whose tick or name you changed count, so this needs many changed rows
