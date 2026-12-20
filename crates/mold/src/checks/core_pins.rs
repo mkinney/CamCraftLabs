@@ -5,7 +5,8 @@
 //! p. 33 (blind 3:1, through typically 6:1).
 //! Provenance: our own code; the numbers and their sources are in data/mold/rules.json.
 
-use crate::hit::{Hit, HitSpec, face_list, hit, p3};
+use crate::catalog::{f1, f2, faces_near, tr};
+use crate::hit::{Hit, HitSpec, face_list, hit};
 use crate::rules::Rules;
 use findings::Severity;
 use machinability::brep::Brep;
@@ -76,36 +77,44 @@ pub fn check(rules: &Rules, brep: &Brep, holes: &[CylGroup], pull: V) -> Result<
         let Some((severity, max)) = judge(&lim, d, ratio, blind) else {
             continue;
         };
-        let kind = if blind { "blind" } else { "through" };
         let size = if d < lim.small_dia - 1e-9 {
-            format!("under {} mm", lim.small_dia)
+            tr!("core_pin.under", d = lim.small_dia)
         } else {
-            format!("{} mm or more", lim.small_dia)
+            tr!("core_pin.from", d = lim.small_dia)
+        };
+        let (what, limit) = if blind {
+            ("core_pin.blind.what", "core_pin.blind.limit")
+        } else {
+            ("core_pin.through.what", "core_pin.through.limit")
         };
         let extra = if blind {
-            format!("A blind core of diameter {size} may be at most {max} x its diameter deep.")
+            tr!("core_pin.blind.why", size = size, max = max)
         } else if severity == Severity::Note {
-            format!(
-                "A through core under {} mm is held at both ends; past {max} x its diameter (our own note level, twice the small blind limit) it may bend, past {} x it costs.",
-                lim.small_dia, lim.through
+            tr!(
+                "core_pin.through.note",
+                d = lim.small_dia,
+                max = max,
+                through = lim.through
             )
         } else {
-            format!("A through core is held at both ends; up to {max} x its diameter.")
+            tr!("core_pin.through.why", max = max)
         };
         out.push(hit(
             rules,
             HitSpec {
                 rule: "MOLD-CORE-PIN",
                 severity: Some(severity),
-                what: format!(
-                    "{kind} hole D{d:.2} x {:.1} mm deep at faces {}: {ratio:.1} x its diameter",
-                    g.depth,
-                    face_list(&g.faces)
+                what: tr!(
+                    what,
+                    d = f2(d),
+                    depth = f1(g.depth),
+                    faces = face_list(&g.faces),
+                    ratio = f1(ratio)
                 ),
-                detail: format!("faces {} near {}", face_list(&g.faces), p3(g.centre)),
+                detail: faces_near(&g.faces, g.centre),
                 measure: Some((
-                    format!("depth {ratio:.1} x diameter"),
-                    format!("at most {max} x for a {kind} hole of diameter {size}"),
+                    tr!("core_pin.measure", ratio = f1(ratio)),
+                    tr!(limit, max = max, size = size),
                 )),
                 extra,
                 first_fix: None,

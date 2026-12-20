@@ -63,7 +63,7 @@ pub(crate) fn face_near(id: usize, at: &str) -> String {
 }
 
 /// The sentences that are there, with a space between them.
-pub(crate) fn sentences(all: &[String]) -> String {
+pub fn sentences(all: &[String]) -> String {
     let there: Vec<&str> = all
         .iter()
         .map(String::as_str)
@@ -73,16 +73,16 @@ pub(crate) fn sentences(all: &[String]) -> String {
 }
 
 /// A number with no decimals.
-pub(crate) fn f0(x: f64) -> String {
+pub fn f0(x: f64) -> String {
     format!("{x:.0}")
 }
 
 /// A number with one decimal.
-pub(crate) fn f1(x: f64) -> String {
+pub fn f1(x: f64) -> String {
     format!("{x:.1}")
 }
 
 /// A number with two decimals.
-pub(crate) fn f2(x: f64) -> String {
+pub fn f2(x: f64) -> String {
     format!("{x:.2}")
 }

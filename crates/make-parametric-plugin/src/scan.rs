@@ -28,6 +28,25 @@ impl Quantity {
             _ => Some(Quantity::Length),
         }
     }
+
+    /// Its name in a reply: `length`, `angle` or `count`.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Quantity::Length => "length",
+            Quantity::Angle => "angle",
+            Quantity::Unitless => "count",
+        }
+    }
+
+    /// The quantity [`Quantity::as_str`] names.
+    pub fn from_name(name: &str) -> Option<Quantity> {
+        match name {
+            "length" => Some(Quantity::Length),
+            "angle" => Some(Quantity::Angle),
+            "count" => Some(Quantity::Unitless),
+            _ => None,
+        }
+    }
 }
 
 /// Where a number is.
@@ -179,7 +198,7 @@ pub fn taken_names(list: &Value) -> Vec<String> {
         .collect()
 }
 
-fn rows(list: &Value) -> impl Iterator<Item = &Value> {
+pub(crate) fn rows(list: &Value) -> impl Iterator<Item = &Value> {
     list.get("parameters")
         .and_then(Value::as_array)
         .into_iter()

@@ -24,4 +24,5 @@ agent word must not look like a sourced one, and a sourced row that comes later 
   all of them and marks it for the first check.
 
 **Open.** No sourced pass for these terms yet. The molding sense of older terms (`undercut`, `parting`,
-`core`, `draft`) is not checked here. The other glossary languages have no agent file.
+`core`, `draft`) is not checked here. cs da fi hu ko no pl ro ru sv tr uk came
+second; of the target languages, hi ar bg have no agent file yet.

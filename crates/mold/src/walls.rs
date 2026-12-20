@@ -2,6 +2,7 @@
 //! from the wall measures and sections of `sample::Field`.
 //! Provenance: our own geometry; the limits are in data/mold/rules.json and materials.json.
 
+use crate::catalog::{f2, faces_near, tr};
 use crate::hit::{Hit, HitSpec, face_list, hit, p3};
 use crate::material::Material;
 use crate::rules::Rules;
@@ -56,8 +57,8 @@ pub fn wall(
         .collect();
     let (what, measured, severity, faces) = if nominal < lo - 1e-6 {
         (
-            format!("the nominal wall is {nominal:.2} mm, thinner than {id} fills"),
-            format!("nominal wall {nominal:.2} mm"),
+            tr!("wall.thin.what", t = f2(nominal), material = id),
+            tr!("wall.nominal.measure", t = f2(nominal)),
             Severity::WillFail,
             thin,
         )
@@ -70,8 +71,8 @@ pub fn wall(
             .map(|f| f.id)
             .collect();
         (
-            format!("the nominal wall is {nominal:.2} mm, thicker than {id} takes"),
-            format!("nominal wall {nominal:.2} mm"),
+            tr!("wall.thick.what", t = f2(nominal), material = id),
+            tr!("wall.nominal.measure", t = f2(nominal)),
             Severity::Costly,
             thick,
         )
@@ -81,11 +82,13 @@ pub fn wall(
             .filter_map(|f| face_wall(field, *f))
             .fold(f64::MAX, f64::min);
         (
-            format!(
-                "faces {} are {least:.2} mm thick, thinner than {id} fills",
-                face_list(&thin)
+            tr!(
+                "wall.faces.what",
+                faces = face_list(&thin),
+                t = f2(least),
+                material = id
             ),
-            format!("wall {least:.2} mm"),
+            tr!("wall.faces.measure", t = f2(least)),
             Severity::WillFail,
             thin,
         )
@@ -111,12 +114,15 @@ pub fn wall(
             severity: Some(severity),
             what,
             detail: if faces.is_empty() {
-                format!("whole part, centre {}", p3(at))
+                tr!("place.part", at = p3(at))
             } else {
-                format!("faces {} near {}", face_list(&faces), p3(at))
+                faces_near(&faces, at)
             },
-            measure: Some((measured, format!("{lo} to {hi} mm for {id}"))),
-            extra: format!("The range for {} is {lo} to {hi} mm.", m.name),
+            measure: Some((
+                measured,
+                tr!("wall.limit", min = lo, max = hi, material = id),
+            )),
+            extra: tr!("wall.why", material = m.name, min = lo, max = hi),
             first_fix: None,
             faces,
             at,
@@ -128,7 +134,7 @@ pub fn wall(
 /// range (CamCraftLabs#609): said, never left out in silence.
 fn not_checked(rules: &Rules, brep: &Brep, nominal: f64, mat: (&str, &Material)) -> Hit {
     let (id, m) = mat;
-    let open = m.wall_open.as_deref().unwrap_or("no source");
+    let source = m.wall_open.clone().unwrap_or_else(|| tr!("source.none"));
     let (a, b) = brep.bbox();
     let at = scale(machinability::geom::add(a, b), 0.5);
     hit(
@@ -136,16 +142,13 @@ fn not_checked(rules: &Rules, brep: &Brep, nominal: f64, mat: (&str, &Material))
         HitSpec {
             rule: "MOLD-WALL",
             severity: Some(Severity::Note),
-            what: format!("the wall is not checked: no wall range is known for {id}"),
-            detail: format!("whole part, centre {}", p3(at)),
+            what: tr!("wall.unknown.what", material = id),
+            detail: tr!("place.part", at = p3(at)),
             measure: Some((
-                format!("nominal wall {nominal:.2} mm"),
-                format!("not known for {id} ({open})"),
+                tr!("wall.nominal.measure", t = f2(nominal)),
+                tr!("wall.unknown.limit", material = id, source = source),
             )),
-            extra: format!(
-                "No checked source gives a wall range for {} ({open}); check the wall with the resin maker's data.",
-                m.name
-            ),
+            extra: tr!("wall.unknown.why", material = m.name, source = source),
             first_fix: None,
             faces: Vec::new(),
             at,
@@ -186,19 +189,18 @@ pub fn thick(rules: &Rules, brep: &Brep, field: &Field, nominal: f64) -> Result<
             HitSpec {
                 rule: "MOLD-THICK",
                 severity: None,
-                what: format!(
-                    "the section at faces {} is {most:.2} mm across",
-                    face_list(&group)
-                ),
-                detail: format!("faces {} near {}", face_list(&group), p3(at)),
+                what: tr!("thick.what", faces = face_list(&group), section = f2(most)),
+                detail: faces_near(&group, at),
                 measure: Some((
-                    format!("section {most:.2} mm"),
-                    format!(
-                        "at most {:.2} mm (nominal wall {nominal:.2} mm / {ratio})",
-                        nominal / ratio
+                    tr!("thick.measure", section = f2(most)),
+                    tr!(
+                        "thick.limit",
+                        max = f2(nominal / ratio),
+                        nominal = f2(nominal),
+                        ratio = ratio
                     ),
                 )),
-                extra: format!("The nominal wall of the part is {nominal:.2} mm."),
+                extra: tr!("thick.why", nominal = f2(nominal)),
                 first_fix: None,
                 faces: group,
                 at,
@@ -265,18 +267,16 @@ pub fn uniform(rules: &Rules, field: &Field, nominal: f64) -> Result<Vec<Hit>, S
             HitSpec {
                 rule: "MOLD-WALL-UNIFORM",
                 severity: None,
-                what: format!(
-                    "the wall goes from {:.2} to {:.2} mm within {d:.2} mm",
-                    ti.max(tj),
-                    ti.min(tj)
+                what: tr!(
+                    "uniform.what",
+                    thick = f2(ti.max(tj)),
+                    thin = f2(ti.min(tj)),
+                    d = f2(d)
                 ),
-                detail: format!("faces {} near {}", face_list(&faces), p3(at)),
+                detail: faces_near(&faces, at),
                 measure: Some((
-                    format!("change {change:.2} mm within {d:.2} mm"),
-                    format!(
-                        "taper over at least {:.2} mm ({taper} x the change)",
-                        taper * change
-                    ),
+                    tr!("uniform.measure", change = f2(change), d = f2(d)),
+                    tr!("uniform.limit", min = f2(taper * change), ratio = taper),
                 )),
                 extra: String::new(),
                 first_fix: None,

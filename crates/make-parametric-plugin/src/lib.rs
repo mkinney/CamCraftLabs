@@ -22,6 +22,7 @@ pub mod names;
 pub mod panel;
 pub mod plan;
 pub mod scan;
+pub mod skip;
 pub mod state;
 pub mod text;
 
@@ -92,8 +93,13 @@ pub fn scan_checked(
     Ok(groups)
 }
 
-/// The reply of a scan: the groups as agents read them.
-pub fn scan_reply(groups: &[group::Group]) -> Value {
+/// What the scan of a design leaves out and why, from the same replies as [`scan_replies`].
+pub fn skipped_replies(doc: &Value, details: &[Value], list: &Value) -> Vec<skip::Skip> {
+    skip::skipped(list, &scan::features(doc), &scan::sketch_dims(details))
+}
+
+/// The reply of a scan: the groups as agents read them, and what was left out and why.
+pub fn scan_reply(groups: &[group::Group], skipped: &[skip::Skip]) -> Value {
     json!({
         "groups": groups.iter().map(|g| {
             let mut v = g.to_json();
@@ -102,6 +108,7 @@ pub fn scan_reply(groups: &[group::Group]) -> Value {
         }).collect::<Vec<_>>(),
         "ticked": groups.iter().filter(|g| g.ticked).count(),
         "inputs": groups.iter().map(|g| g.members.len()).sum::<usize>(),
+        "skipped": skipped.iter().map(skip::Skip::to_json).collect::<Vec<_>>(),
         "status": panel::scanned(groups),
     })
 }

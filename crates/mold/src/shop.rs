@@ -3,6 +3,7 @@
 //! Provenance: our own code (the layout is the `findings` crate's).
 
 use crate::Check;
+use crate::catalog::without_step;
 use findings::ShopReport;
 
 /// The process of the check: the casting process, else injection.
@@ -59,8 +60,9 @@ pub fn report(c: &Check, faces: &[Vec<String>]) -> ShopReport {
 /// A draft fix ends with the SolidCraft step's JSON, which is for a script or an agent (the
 /// panel cuts it off too); a shop reads the sentence before it.
 fn for_people(fix: &str) -> String {
-    match fix.split_once("; SolidCraft step:") {
-        Some((sentence, _)) => format!("{}.", sentence.trim_end_matches('.')),
-        None => fix.to_string(),
+    let sentence = without_step(fix);
+    if sentence == fix {
+        return fix.to_string();
     }
+    format!("{}.", sentence.trim_end_matches('.'))
 }

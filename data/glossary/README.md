@@ -45,16 +45,20 @@ the attribution lines, which need a check before the file is published elsewhere
 | `terms.tsv` | the top 300 terms, ranked: term, risk, domain, meaning (our words), projects, string counts per project, an example UI string |
 | `terms-more.tsv` | ranks 301 and below (no termbase pass yet) |
 | `terms-products.tsv` | terms of Machinability, Moldability, Make Parametric and nc2sc that the two files above lack (CamCraftLabs#756): id (`rank`, continuing the numbering; not a ranking here), term, risk, domain, meaning, products, and for `high` risk the words it gets confused with (`confused_with`). English; the translations are in the next row |
-| `<lang>-products-agent.tsv` | an AI agent's translation of every term of `terms-products.tsv` (de es fr it ja nl pt zh-CN); same columns as `<lang>.tsv`. No source and no native check: see "Product terms" |
+| `<lang>-products-agent.tsv` | an AI agent's translation of every term of `terms-products.tsv`, for each language that has one; same columns as `<lang>.tsv`. No source and no native check: see "Product terms" |
 | `<lang>.tsv` | one file per target language (23 files): term, meaning, language, native term, source, confidence, note |
 | `reviewed-entries.tsv` | the IATE and TERMIUM entries we read and accepted as the shop sense of a term (ids, with the languages kept and, after the `# gap fill 2026-12-18` line, the native term chosen where an entry lists several) |
 | `<lang>-solidcraft.tsv` | the native term the SolidCraft catalog uses for a term, one row per term found; same columns as `<lang>.tsv`. ja, zh-CN, ar, de, ko: reviewed picks (`high`/`medium`). 31 catalogs (bg bs ca cs da es eu fi fr gl he hr hu id it ka lo lv ms nl no pl pt ro ru sr sv tr uk vi zh-CN): exact UI strings (`app UI string`, see below) |
 | `<lang>-review.tsv` | a native speaker's review of the terms (ro): the term shown, the verdict, the reviewer's term, a status and the reviewer's full note |
 | `zh-CN-camcraft.tsv` | the same for CamCraft's `assets/i18n/zh-CN.toml` |
 | `<lang>-books.tsv` | the book pass: native terms read in technical dictionaries, native shop books, machine manuals and the EU Machinery Regulation, one row per native term and source, with the page; same columns as `<lang>.tsv` |
+| `<lang>-wikidata.tsv` | labels and aliases of Wikidata items (CC0) whose English description we read for the shop sense, for terms that no book filled; source `wikidata Q<id>`, always `low` (hi he id sv) |
+| `rejected-senses.tsv` | words read on a page and not accepted, because the page uses them in another sense: term, sense wanted, language, word, source and page, actual sense. No script exports this file, and a test fails when any file but the app UI strings offers such a word for that term |
 | `book-sources.tsv` | the books, dictionaries, manuals and regulation that the book files cite: id, kind, language, citation |
 
 Target languages: de fr es ro sv da no nl hi ja zh-CN tr ar it pt pl cs ru uk ko fi hu bg.
+Book-only languages (no IATE or TERMIUM coverage, so no `<lang>.tsv`): he id th; they have
+`<lang>-books.tsv` and the catalog files only.
 
 All files are tab-separated, UTF-8. Lines that start with `#` are comments (the first line of each
 file says where it comes from).
@@ -97,8 +101,9 @@ exists (`<lang>-review.tsv`), read it before all of them.
 2. Open your language file and find the same rank. Also open the catalog files
    (`<lang>-solidcraft.tsv`, and `zh-CN-camcraft.tsv`) where your language has one: they list only
    the terms the catalog uses in the glossary sense, so a missing rank there means no catalog row. For de, fr, es,
-   ro, sv, nl, ja and zh-CN also open `<lang>-books.tsv` (and `<lang>-books-2.tsv` for ranks
-   151-300 where it exists): the words that books, dictionaries and manuals use, with the page.
+   ro, sv, nl, ja, zh-CN, hi, id, th, he, bg and tr also open `<lang>-books.tsv` (and
+   `<lang>-books-2.tsv` for ranks 151-300 where it exists): the words that books, dictionaries and
+   manuals use, with the page. hi, he, id and sv also have a few `low` rows in `<lang>-wikidata.tsv`.
    Use the `native_term` when its confidence is
    `high` or `medium` **and** it fits the string. The `note` column may give a second term
    (`also: ...`) from another entry; pick the one your shop uses and tell us.
@@ -136,7 +141,7 @@ whether a row confirms or contradicts the termbase cell or a catalog row (`confi
 |---|---|
 | `high` | a technical dictionary entry for the shop sense, or two independent native books (or a book and a machine manual) agree |
 | `medium` | one native book or one manual uses the word in the shop sense |
-| `low` | uncertain: an old dictionary only (1908-1921), a nearby sense only (named in the note), or a doubtful scan |
+| `low` | uncertain: an old dictionary only (1908-1921), a nearby sense only (named in the note), or a doubtful scan. A word whose page shows it is **not** the wanted sense gets no row: it goes to `rejected-senses.tsv` |
 
 In `<lang>.tsv`, a cell that no termbase, catalog or book fills after the book pass reads
 `no source found`, and its note says what was searched. Do not read it as "no word exists": the
@@ -241,8 +246,41 @@ the review importer retains these translations and their accepted ledger status.
 From all of them, only the native term is recorded. No definition, context, observation or note was
 copied.
 
-Wikidata labels were planned as a low-confidence fallback; the download was not complete during
-this pass, so none are used.
+- **Public web PDFs (second pass, 2026-12-19)**: for Hindi, where the library has no source, the
+  NIMI *Machinist* trade practical book (Hindi, 2022, for the Directorate General of Training) and
+  the Bureau of Indian Standards English-Hindi technical glossary, both public PDFs on the
+  publishers' sites. Their text layers are broken, so the cited pages were read as page images.
+  Term and page only, as for the books.
+- **Wikidata** (second pass, 2026-12-19): labels and aliases of items whose English description we
+  read for the shop sense, released under CC0. Source column `wikidata Q<id>`; always `low`, below
+  any book. Only where no book filled the term.
+
+## Second pass, 2026-12-19
+
+Weakest languages first (hi id th he bg sv tr), high-risk terms first within each (climb and
+conventional, feed and speed, stepover and stepdown, work and tool length offset, rapid, dwell,
+peck, spot drill). It added the reviewed first-pass book rows of id th he bg tr sv, new book rows
+(note `second pass 2026-12-19`), and the Wikidata rows. Some sense notes to read:
+
+- The bg, he, tr and th first-pass words for *spot drill* name a centre drill, and the bg, he and th
+  words for *peck* mean deep-hole drilling. They are in `rejected-senses.tsv`, not in the book files,
+  so `lookup` and `export` never offer them.
+- Eight more words are there for the same reason: tr *datum*, *lead-in*, *lead-out* and *stepover*
+  (words of drilling, boring and grooving cycles), he and id *helix* (the curve, not the entry move),
+  id *datum* (work zero) and hi *deburr* (the burr itself). The last was the only row of
+  `hi-wikidata.tsv`, so that file has no row now. For hi id th he bg and tr a test refuses a row whose
+  note says `not a ...`, `not an ...` or `not the ...`. Older rows of other languages still
+  carry such notes: read the note before you use the word.
+- `sense not confirmed`: the bg, th and tr words for *helix* may be the curve too, but nobody has read
+  those pages again for this question. They are `low` until someone does: then a word for the entry
+  move is raised, and a word for the curve goes to `rejected-senses.tsv`.
+- `reason for low not recorded`: the first pass marked the row `low` without saying why. Check the page.
+- `the book keeps the English term`: Indonesian and Thai books print the English CAM word
+  (stepover, lead in, countersink, climb/conventional); the row gives what the book prints.
+- `sense: tool length offset`, `sense: revolute joint`, ...: terms that have no rank of their own
+  are filed under the ranked term (`offset`, `joint`) with the sense in the note.
+- Romanian: no Romanian book keeps the English word for stepover, ramp or peck, so no
+  `keep-english` row was added from books (that status stays the native reviewer's).
 
 ## How it was built
 
@@ -282,9 +320,13 @@ word, in any sense.
 
 ## What waits
 
-- **Book pass, other languages**: da, no, hi, tr, ar, it, pt, pl, cs, ru, uk, ko, fi, hu and bg
-  have no book rows yet (the pass so far: de fr es ro sv nl ja zh-CN). The library holds books for
-  some of them (no, ru, hu, pt, it, uk) and Haas manuals for it, pt, pl and cs.
+- **Book pass, other languages**: da, no, ar, it, pt, pl, cs, ru, uk, ko, fi and hu have no book
+  rows yet (the pass so far: de fr es ro sv nl ja zh-CN, and hi id th he bg tr in the second pass).
+  The library holds books for some of them (no, ru, hu, pt, it, uk) and Haas manuals for it, pt,
+  pl and cs.
+- **Hindi and Bulgarian**: no Hindi or Bulgarian shop book in the library; the Hindi rows come from
+  two public PDFs, the Bulgarian rows from one 1972 dictionary. Hebrew rows come mostly from one
+  book. A native machinist's review would help most here.
 - **Thin sources**: sv and nl have no native shop book in the library (a Swedish Haas manual,
   multilingual dictionaries and the Machinery Regulation only), ja has dictionaries and control
   manuals only, ro has seven school and university books. Their `no source found` cells need a

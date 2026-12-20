@@ -70,7 +70,12 @@ fn the_cells_show_tick_name_value_and_users_of_each_group() {
 fn the_scan_reply_lists_the_groups_for_agents() {
     let groups =
         make_parametric_plugin::scan_replies(&common::doc(), &common::details(), &common::list());
-    let reply = make_parametric_plugin::scan_reply(&groups);
+    let skipped = make_parametric_plugin::skipped_replies(
+        &common::doc(),
+        &common::details(),
+        &common::list(),
+    );
+    let reply = make_parametric_plugin::scan_reply(&groups, &skipped);
     let holes = reply["groups"]
         .as_array()
         .expect("groups")
@@ -82,7 +87,28 @@ fn the_scan_reply_lists_the_groups_for_agents() {
         json!(["Hole1", "Hole2", "Hole3", "Hole4"])
     );
     assert_eq!(holes["members"][0]["param"], "d4");
+    assert_eq!(holes["quantity"], "length");
     assert_eq!(reply["inputs"], 19);
+    // The two expressions and the driven dimension, each with its reason.
+    let reasons: Vec<(&str, &str)> = reply["skipped"]
+        .as_array()
+        .expect("skipped")
+        .iter()
+        .map(|s| {
+            (
+                s["param"].as_str().unwrap_or(""),
+                s["reason"].as_str().unwrap_or(""),
+            )
+        })
+        .collect();
+    assert_eq!(
+        reasons,
+        [
+            ("d21", "expression"),
+            ("span", "driven"),
+            ("d34", "expression")
+        ]
+    );
 }
 
 #[test]

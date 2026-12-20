@@ -1,6 +1,6 @@
 //! Provenance: resin rib/boss limits from Bayer Part and Mold Design, pp. 25 and 28;
 //! face mapping and the 1 mm exemption are our interpretation for CamCraftLabs#648.
-use crate::{material::Material, rules::Rules, sample::Field, settings::Settings};
+use crate::{catalog::tr, material::Material, rules::Rules, sample::Field, settings::Settings};
 
 pub struct Limits<'a> {
     pub material: &'a Material,
@@ -30,22 +30,22 @@ impl Limits<'_> {
         match cited {
             Some(v) => (
                 v.value.unwrap_or(fallback),
-                format!(
-                    "{}: {} face limit, {}. The thin-wall exemption applies at nominal walls of 1 mm or less; between 1 and 1.5 mm this is conservative.",
-                    self.material.name,
+                tr!(
                     if cosmetic {
-                        "untextured cosmetic"
+                        "rib.resin.cosmetic"
                     } else {
-                        "hidden or textured"
+                        "rib.resin.hidden"
                     },
-                    v.cite(rules)
+                    material = self.material.name,
+                    source = v.cite(rules)
                 ),
             ),
             None => (
                 fallback,
-                format!(
-                    "{} has no resin-specific rib table value; using the existing {fallback} x wall fallback (including PP and PE).",
-                    self.material.name
+                tr!(
+                    "rib.resin.none",
+                    material = self.material.name,
+                    ratio = fallback
                 ),
             ),
         }

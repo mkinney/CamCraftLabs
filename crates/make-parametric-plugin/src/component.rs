@@ -42,9 +42,8 @@ fn document() -> Result<Option<String>, PluginError> {
         .map(String::from))
 }
 
-/// The design read now: its groups and every parameter name it has. Refused before any write
-/// when it is too large to list or to keep (CamCraftLabs#798).
-fn scan_design() -> Result<Scanned, PluginError> {
+/// The design's replies: `document.inspect`, the detail calls and `parameters.list`.
+fn read_design() -> Result<(Value, Vec<Value>, Value), PluginError> {
     let doc = run("document.inspect", &json!({"timeline": "summary"}))?;
     let features = scan::features(&doc);
     if features.len() > crate::MAX_FEATURES {
@@ -59,8 +58,20 @@ fn scan_design() -> Result<Scanned, PluginError> {
         .map(|(command, args)| run(command, args))
         .collect::<Result<Vec<_>, _>>()?;
     let list = run("parameters.list", &json!({}))?;
-    let groups = crate::scan_checked(&doc, &details, &list, document()?.as_deref())
-        .map_err(PluginError::Unsupported)?;
+    Ok((doc, details, list))
+}
+
+/// The groups of the design's replies. Refused before any write when the design is too large to
+/// list or to keep (CamCraftLabs#798).
+fn checked(doc: &Value, details: &[Value], list: &Value) -> Result<Vec<Group>, PluginError> {
+    crate::scan_checked(doc, details, list, document()?.as_deref())
+        .map_err(PluginError::Unsupported)
+}
+
+/// The design read now: its groups and every parameter name it has.
+fn scan_design() -> Result<Scanned, PluginError> {
+    let (doc, details, list) = read_design()?;
+    let groups = checked(&doc, &details, &list)?;
     Ok((groups, scan::taken_names(&list)))
 }
 
@@ -107,9 +118,11 @@ fn say(status: &str) -> Result<Value, PluginError> {
 }
 
 fn scan_entry() -> Result<Value, PluginError> {
-    let (groups, _) = scan_design()?;
+    let (doc, details, list) = read_design()?;
+    let groups = checked(&doc, &details, &list)?;
+    let skipped = crate::skipped_replies(&doc, &details, &list);
     keep(&groups)?;
-    let reply = crate::scan_reply(&groups);
+    let reply = crate::scan_reply(&groups, &skipped);
     draw(&groups, &panel::scanned(&groups))?;
     Ok(reply)
 }
