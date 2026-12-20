@@ -114,8 +114,10 @@ def is_count(group):
 
 
 def is_full_turn(group):
-    """An angle that 10% more takes past 360 degrees, which SolidCraft refuses for a revolve."""
-    return group.get("unit") == "deg" and abs(float(group["value"])) <= 360 < abs(float(group["value"])) * 1.1
+    """An angle that 10% more takes past 360 degrees, which SolidCraft refuses for a revolve. The
+    group's `display` has the unit; its `unit` is empty when the expression has its own."""
+    size = abs(float(group["value"]))
+    return group["display"].endswith(("deg", "°")) and size <= 360 < size * 1.1
 
 
 def raised(expression, group):
@@ -169,7 +171,7 @@ def verdict(base, mine, hand, sketch=False):
         return "fail", [f"taken, but refused when typed by hand: {refusal(hand)}"]
     wrong = other_faults(base, mine["up"], hand["up"])
     if wrong:
-        return "fail", wrong
+        return "fail", [f"not as typed by hand: {w}" for w in wrong]
     limits = [f"{n}: {e}" for n, e in new_failures(base, mine["up"]).items()]
     moved = place_differs(hand["up"], mine["up"])
     stuck = back_problems(base, mine)
@@ -178,7 +180,9 @@ def verdict(base, mine, hand, sketch=False):
             return "fail", [f"does not return, but does when typed by hand: {s}" for s in stuck]
         wrong, elsewhere = other_return(base, mine, hand)
         if wrong:
-            return "fail", [f"does not return, and not as typed by hand: {w}" for w in wrong]
+            return "fail", ([f"does not return, and not as typed by hand: {w}" for w in wrong]
+                            + [f"typed by hand it does not return either: {s}"
+                               for s in back_problems(base, hand)])
         limits += [f"does not return, also typed by hand: {s}" for s in stuck]
         moved += [f"set back: {m}" for m in elsewhere]
     if moved:
@@ -208,7 +212,7 @@ def other_faults(base, mine, hand):
     if set(a) != set(b):
         return ([f"{n}: {e}" for n, e in a.items() if n not in b]
                 + [f"only typed by hand: {n}: {e}" for n, e in b.items() if n not in a])
-    return [f"not as typed by hand: {d}" for d in shape_differs(hand, mine)]
+    return shape_differs(hand, mine)
 
 
 def other_return(base, mine, hand):

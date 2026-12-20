@@ -35,6 +35,18 @@
       "because": "groups not run",
       "why": "It has more groups than the 120 that one Apply makes, and each rebuild of its 3,378 features is slow.",
       "applied": 120
+    },
+    {
+      "design": "examples/regressions/hairline_slivers_between_picked_regions.json",
+      "result": "fail",
+      "because": "change: sketch_dim does not return, and not as typed by hand: Extrude1:",
+      "why": "10% more on this sketch dimension breaks Extrude1 with the parameter and with the typed number. Set back, neither gives the first part again, and the two end apart: Extrude1 still fails with the parameter only. The report has both ends."
+    },
+    {
+      "design": "examples/regressions/ring_rib_round_circular_pattern.json",
+      "result": "fail",
+      "because": "change: rib_dim does not return, and not as typed by hand: Rib:",
+      "why": "10% more on this sketch dimension breaks Rib with the parameter and with the typed number. Set back, neither gives the first part again, and the two end apart: Rib still fails with the parameter only. The report has both ends."
     }
   ]
 }

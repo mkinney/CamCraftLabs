@@ -79,7 +79,11 @@ class Verdict(unittest.TestCase):
     def test_both_not_returning_to_different_parts_fails(self):
         def stuck(back):
             return self.run_of(part(110.0), back)
-        self.assertEqual(self.result(stuck(part(900.0)), stuck(part(101.0))), "fail")
+        result, why = cmp.verdict(self.base, stuck(part(900.0)), stuck(part(101.0)))
+        self.assertEqual(result, "fail")
+        # The report has both ends.
+        self.assertIn("does not return, and not as typed by hand: volume 101.0 -> 900.0", why)
+        self.assertIn("typed by hand it does not return either: volume 100.0 -> 101.0", why)
         self.assertEqual(self.result(stuck(part(101.0, failing={"A": "x"})), stuck(part(101.0))), "fail")
         self.assertEqual(self.result(stuck(part(101.0, centre=(6, 5, 5))), stuck(part(101.0))), "fail")
         self.assertEqual(self.result({"up": part(110.0), "error": "x"}, stuck(part(101.0))), "fail")

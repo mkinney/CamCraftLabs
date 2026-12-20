@@ -105,9 +105,9 @@ class Changes(unittest.TestCase):
         self.assertFalse(cmp.is_count(group("f", "0.5", "", 0.5)))
 
     def test_a_full_turn_takes_ten_percent_less(self):
-        self.assertEqual(cmp.by_parameter(group("turn", "360 deg", "deg", 360.0), True),
+        self.assertEqual(cmp.by_parameter(group("turn", "360 deg", None, 360.0), True),
                          {"turn": "(360 deg) * 0.9"})
-        self.assertEqual(cmp.by_parameter(group("half", "180 deg", "deg", 180.0), True),
+        self.assertEqual(cmp.by_parameter(group("half", "180 deg", None, 180.0), True),
                          {"half": "(180 deg) * 1.1"})
         self.assertEqual(cmp.by_parameter(group("long", "360 mm", "mm", 360.0), True),
                          {"long": "(360 mm) * 1.1"})
