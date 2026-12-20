@@ -12,6 +12,33 @@ use std::fmt::Display;
 /// One language's texts, as `(id, text)`, sorted by id.
 pub type Entries = &'static [(&'static str, &'static str)];
 
+/// The number of texts in `parts`, for [`join`].
+pub const fn count(parts: &[Entries]) -> usize {
+    let (mut n, mut p) = (0, 0);
+    while p < parts.len() {
+        n += parts[p].len();
+        p += 1;
+    }
+    n
+}
+
+/// One table from the parts of a catalog that is kept in several files, joined when the crate is
+/// compiled. The ids must still be in order from part to part ([`Catalogs::problems`] says so).
+pub const fn join<const N: usize>(parts: &[Entries]) -> [(&'static str, &'static str); N] {
+    let mut out = [("", ""); N];
+    let (mut n, mut p) = (0, 0);
+    while p < parts.len() {
+        let mut i = 0;
+        while i < parts[p].len() {
+            out[n] = parts[p][i];
+            n += 1;
+            i += 1;
+        }
+        p += 1;
+    }
+    out
+}
+
 /// Gives the text of an id: how the layout's labels are looked up.
 pub type Lookup = fn(&'static str) -> &'static str;
 

@@ -66,12 +66,14 @@ fn a_wrong_pick_is_refused() {
     let wall = number_of(&a, "MACH-THIN-WALL");
     let e = targets(&b, &a, SHARP_CORNER, &Pick::Numbers(vec![wall])).unwrap_err();
     assert!(e.contains("MACH-THIN-WALL"), "{e}");
+    assert!(is_other_rule(&e), "{e}");
     let e = targets(&b, &a, SHARP_CORNER, &Pick::Like(wall)).unwrap_err();
     assert!(e.contains("not MACH-SHARP-CORNER"), "{e}");
     let e = targets(&b, &a, SHARP_CORNER, &Pick::Numbers(vec![0])).unwrap_err();
     assert!(e.contains("findings 1 to"), "{e}");
     let e = targets(&b, &a, SHARP_CORNER, &Pick::Numbers(vec![999])).unwrap_err();
     assert!(e.contains("findings 1 to"), "{e}");
+    assert!(!is_other_rule(&e), "{e}");
     let e = targets(&b, &a, "MACH-THIN-WALL", &Pick::All).unwrap_err();
     assert!(e.contains("only MACH-SHARP-CORNER"), "{e}");
     let (cb, ca) = part("clean");
@@ -150,15 +152,16 @@ fn compare_lists_the_findings_that_are_gone_and_accept_checks_them() {
     assert!(text(&o).contains("gone (72)"));
     // A change that left the corners, or added the wrong material, is refused.
     let same = compare(&before, &before, &t, r);
-    assert!(
-        accept(&same, &t, 0.01)
-            .unwrap_err()
-            .contains("still finds sharp corners")
-    );
+    let e = accept(&same, &t, 0.01).unwrap_err();
+    assert!(e.contains("still finds sharp corners"), "{e}");
+    // The plugin puts its own words in the place of these.
+    assert!(e.ends_with(nothing_written()), "{e}");
     let mut wrong = after.clone();
     wrong.volume += 5.0;
     let o = compare(&before, &wrong, &t, r);
-    assert!(accept(&o, &t, 0.01).unwrap_err().contains("volume grew"));
+    let e = accept(&o, &t, 0.01).unwrap_err();
+    assert!(e.contains("volume grew"), "{e}");
+    assert!(e.ends_with(nothing_written()), "{e}");
 }
 
 #[test]

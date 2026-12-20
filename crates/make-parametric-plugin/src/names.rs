@@ -23,6 +23,17 @@ pub const RESERVED: &[&str] = &[
     "pow", "trunc", "mod",
 ];
 
+/// True for `e`, `E` and a name that starts with either and a digit (`e1`, `E3x`)
+/// (CamCraftLabs#751). SolidCraft reads a name written after a number as a product (`2 x` and
+/// `2x` are 2 times x), but reads `e` or `E` after a number as an exponent when a digit or a sign
+/// and a digit follow: with a parameter `e` of 5, `2e+1` is 20 where `2x+1` is 11, and with `e1`,
+/// `2e1` is 20, not twice `e1` (its `crates/doc/src/expr.rs` number reader, v0.67.0, and the
+/// headless probe of CamCraftLabs#800). Such a name would not mean one thing in an expression.
+fn reads_as_exponent(name: &str) -> bool {
+    let mut c = name.chars();
+    matches!(c.next(), Some('e' | 'E')) && c.next().is_none_or(|d| d.is_ascii_digit())
+}
+
 /// What a number is, for grouping: its class (equal values of one class make one group) and the
 /// name proposed for it.
 #[derive(Debug, Clone, PartialEq)]
@@ -36,13 +47,14 @@ pub struct Stem {
 }
 
 /// True for a name SolidCraft takes: ASCII letters, digits and `_`, not starting with a digit,
-/// at most [`MAX_NAME`] bytes, and not reserved.
+/// at most [`MAX_NAME`] bytes, and not reserved; and one that cannot read as an exponent.
 pub fn is_valid(name: &str) -> bool {
     !name.is_empty()
         && name.len() <= MAX_NAME
         && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
         && !name.starts_with(|c: char| c.is_ascii_digit())
         && !RESERVED.contains(&name)
+        && !reads_as_exponent(name)
 }
 
 /// `text` as a name part: lowercase ASCII words joined by `_` (`PlateSketch 2` gives

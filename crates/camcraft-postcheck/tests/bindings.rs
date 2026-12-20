@@ -62,5 +62,9 @@ fn coverage_of_each_control() {
     assert!(not.contains(&Category::ModalGroups) && not.contains(&Category::SoftLimits));
     let r = camcraft_postcheck::check("G0 X1\n", &Binding::builtin("linuxcnc").expect("b"), None)
         .expect("check");
-    assert_eq!(r.not_covered().collect::<Vec<_>>(), [Category::SoftLimits]);
+    // LinuxCNC has no fact for G68.
+    assert_eq!(
+        r.not_covered().collect::<Vec<_>>(),
+        [Category::Rotation, Category::SoftLimits]
+    );
 }

@@ -46,6 +46,7 @@ the attribution lines, which need a check before the file is published elsewhere
 | `terms-more.tsv` | ranks 301 and below (no termbase pass yet) |
 | `terms-products.tsv` | terms of Machinability, Moldability, Make Parametric and nc2sc that the two files above lack (CamCraftLabs#756): id (`rank`, continuing the numbering; not a ranking here), term, risk, domain, meaning, products, and for `high` risk the words it gets confused with (`confused_with`). English; the translations are in the next row |
 | `<lang>-products-agent.tsv` | an AI agent's translation of every term of `terms-products.tsv`, for each language that has one; same columns as `<lang>.tsv`. No source and no native check: see "Product terms" |
+| `<lang>-gaps-agent.tsv` | the same for terms of `terms.tsv` and `terms-more.tsv` that our plugins use and no source fills, or fills in another sense (molding `undercut`) |
 | `<lang>.tsv` | one file per target language (23 files): term, meaning, language, native term, source, confidence, note |
 | `reviewed-entries.tsv` | the IATE and TERMIUM entries we read and accepted as the shop sense of a term (ids, with the languages kept and, after the `# gap fill 2026-12-18` line, the native term chosen where an entry lists several) |
 | `<lang>-solidcraft.tsv` | the native term the SolidCraft catalog uses for a term, one row per term found; same columns as `<lang>.tsv`. ja, zh-CN, ar, de, ko: reviewed picks (`high`/`medium`). 31 catalogs (bg bs ca cs da es eu fi fr gl he hr hu id it ka lo lv ms nl no pl pt ro ru sr sv tr uk vi zh-CN): exact UI strings (`app UI string`, see below) |
@@ -75,6 +76,7 @@ names the products whose text or planned-feature issue uses the word; a listed t
 yet carries the product the issue assigns it to. `high` means that a neighbouring shop word or the
 everyday meaning is a likely wrong translation; `confused_with` names it. A term that the other two
 files already have is not repeated, even where a product uses it in a second sense.
+`terms.tsv` also covers molding undercuts and part corners; existing native rows may cover narrower senses. Product/gap agent passes exist for 23 languages; sourced and native-checked product terms remain (CamCraftLabs#756).
 
 `<lang>-products-agent.tsv` gives one native term for each product term, translated by an AI model from the
 English meaning (pt is Brazilian usage, with the Portuguese word in the note where it differs). It is the last

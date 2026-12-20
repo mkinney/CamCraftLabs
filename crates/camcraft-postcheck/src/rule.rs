@@ -30,7 +30,10 @@ impl Rule {
             | Rule::CompPlane { codes, .. }
             | Rule::PlaneUnderComp { codes, .. }
             | Rule::CodeUnderComp { codes, .. }
-            | Rule::CompInArcMode { codes, .. } => codes,
+            | Rule::CompInArcMode { codes, .. }
+            | Rule::CodeInRotation { codes, .. }
+            | Rule::PlaneInRotation { codes, .. } => codes,
+            Rule::Word { word, .. } => &word.codes,
             _ => &[],
         }
     }
@@ -51,6 +54,7 @@ impl Rule {
             | Rule::CodeInCycle { fact, severity, .. }
             | Rule::AxisAfterCancel { fact, severity }
             | Rule::SetBeforeMotion { fact, severity, .. }
+            | Rule::OffsetNumber { fact, severity, .. }
             | Rule::ToolChangeNoTool { fact, severity }
             | Rule::ToolChangeUnderComp { fact, severity }
             | Rule::LengthAfterChange { fact, severity }
@@ -59,6 +63,7 @@ impl Rule {
             | Rule::FeedSet { fact, severity }
             | Rule::InverseTimeEveryBlock { fact, severity }
             | Rule::NewFeedAfterSwitch { fact, severity, .. }
+            | Rule::Word { fact, severity, .. }
             | Rule::ArcRadius { fact, severity, .. }
             | Rule::ArcRadiusEndpoint { fact, severity }
             | Rule::ArcNoSize { fact, severity }
@@ -66,6 +71,8 @@ impl Rule {
             | Rule::ArcOffPlaneCentre { fact, severity }
             | Rule::ProbeLength { fact, severity, .. }
             | Rule::ProbeInverseTime { fact, severity }
+            | Rule::ProbeRotary { fact, severity }
+            | Rule::ProbeLinearAxis { fact, severity }
             | Rule::SkipFeed { fact, severity }
             | Rule::SkipAxis { fact, severity }
             | Rule::MachineMoveMode { fact, severity }
@@ -77,7 +84,11 @@ impl Rule {
             | Rule::CodeUnderComp { fact, severity, .. }
             | Rule::CompInArcMode { fact, severity, .. }
             | Rule::CompArc { fact, severity, .. }
-            | Rule::CompChangeInArc { fact, severity } => (fact, *severity),
+            | Rule::CompChangeInArc { fact, severity }
+            | Rule::CodeInRotation { fact, severity, .. }
+            | Rule::PlaneInRotation { fact, severity, .. }
+            | Rule::RotationInScaledComp { fact, severity }
+            | Rule::AbsoluteAfterRotation { fact, severity } => (fact, *severity),
         }
     }
 
@@ -98,7 +109,7 @@ impl Rule {
             | Rule::CycleMixedAxes { .. }
             | Rule::CodeInCycle { .. }
             | Rule::AxisAfterCancel { .. } => C::CannedCycles,
-            Rule::SetBeforeMotion { .. } => C::SetupState,
+            Rule::SetBeforeMotion { .. } | Rule::OffsetNumber { .. } => C::SetupState,
             Rule::ToolChangeNoTool { .. }
             | Rule::ToolChangeUnderComp { .. }
             | Rule::LengthAfterChange { .. } => C::ToolChange,
@@ -106,6 +117,7 @@ impl Rule {
             Rule::FeedSet { .. }
             | Rule::InverseTimeEveryBlock { .. }
             | Rule::NewFeedAfterSwitch { .. } => C::Feed,
+            Rule::Word { .. } => C::Words,
             Rule::ArcRadius { .. }
             | Rule::ArcRadiusEndpoint { .. }
             | Rule::ArcNoSize { .. }
@@ -113,6 +125,8 @@ impl Rule {
             | Rule::ArcOffPlaneCentre { .. } => C::Arcs,
             Rule::ProbeLength { .. }
             | Rule::ProbeInverseTime { .. }
+            | Rule::ProbeRotary { .. }
+            | Rule::ProbeLinearAxis { .. }
             | Rule::SkipFeed { .. }
             | Rule::SkipAxis { .. } => C::ProbeMoves,
             Rule::MachineMoveMode { .. } | Rule::MachineMoveUnderComp { .. } => C::MachineMoves,
@@ -124,6 +138,10 @@ impl Rule {
             | Rule::CompInArcMode { .. }
             | Rule::CompArc { .. }
             | Rule::CompChangeInArc { .. } => C::CutterComp,
+            Rule::CodeInRotation { .. }
+            | Rule::PlaneInRotation { .. }
+            | Rule::RotationInScaledComp { .. }
+            | Rule::AbsoluteAfterRotation { .. } => C::Rotation,
         }
     }
 }

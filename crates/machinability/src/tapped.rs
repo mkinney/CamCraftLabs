@@ -18,6 +18,7 @@ use crate::rules::{Hit, Rules};
 use crate::settings::{Settings, ThreadSpec};
 use crate::tapdrills;
 use crate::taproom::{self, TapKind};
+use crate::text::{one_or, tr};
 use crate::threads::{self, Place};
 use serde::{Deserialize, Serialize};
 
@@ -84,19 +85,14 @@ pub fn key(thread: &str) -> String {
         .map_or_else(|| k.clone(), String::from)
 }
 
-fn holes_text(n: usize) -> String {
-    format!("{n} hole{}", if n == 1 { "" } else { "s" })
-}
-
 fn text(thread: &str, from: &str, confirmed: bool, n: usize) -> String {
-    let n = holes_text(n);
-    match (from, confirmed) {
-        (FROM_FEATURE, _) => {
-            format!("{thread} ({n}): named by the hole feature, checked as a thread")
-        }
-        (_, true) => format!("tap drill for {thread} ({n}): confirmed, checked as a thread"),
-        _ => format!("looks like a tap drill for {thread} ({n})"),
-    }
+    let holes = tr!(one_or(n, "tapped.holes.one", "tapped.holes.other"), n = n);
+    let id = match (from, confirmed) {
+        (FROM_FEATURE, _) => "tapped.feature",
+        (_, true) => "tapped.confirmed",
+        _ => "tapped.proposed",
+    };
+    tr!(id, thread = thread, holes = holes)
 }
 
 fn hole(t: &threads::Thread, g: &cyl::CylGroup, blind: bool) -> TapHole {
@@ -142,7 +138,7 @@ pub fn find(brep: &Brep, s: &Settings) -> Result<Vec<Tapped>, String> {
                 None => continue,
             },
         };
-        let t = threads::parse(&thread).map_err(|e| format!("hole feature: {e}"))?;
+        let t = threads::parse(&thread).map_err(|e| tr!("tapped.unread", error = e))?;
         let h = hole(&t, g, holes::is_blind(brep, g));
         match out
             .iter_mut()
@@ -180,11 +176,11 @@ fn allows(t: &threads::Thread, h: &TapHole) -> Length {
 pub fn check(rules: &Rules, tapped: &[Tapped], m: &Material) -> Result<Vec<Hit>, String> {
     let mut hits = Vec::new();
     for x in tapped.iter().filter(|x| x.confirmed) {
-        let from = if x.from == FROM_FEATURE {
-            "named by the hole feature"
+        let from = tr!(if x.from == FROM_FEATURE {
+            "tapped.from_feature"
         } else {
-            "a confirmed tap drill match"
-        };
+            "tapped.from_match"
+        });
         let t = threads::parse(&x.thread)?;
         for h in &x.holes {
             let spec = ThreadSpec {
@@ -195,7 +191,7 @@ pub fn check(rules: &Rules, tapped: &[Tapped], m: &Material) -> Result<Vec<Hit>,
             let place = Place {
                 at: h.at,
                 faces: &h.faces,
-                from,
+                from: &from,
             };
             hits.extend(threads::check_at(rules, &spec, allows(&t, h), m, place)?);
         }

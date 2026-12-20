@@ -76,10 +76,12 @@ impl Needs {
     pub fn of(rules: &Rules, s: &Settings, mat: &Material) -> Result<Needs, String> {
         let least = least(mat);
         let per_step = rules.limit("MOLD-DRAFT-TEXTURE", "deg_per_0_025_mm")?;
+        let outside = rules.limit("MOLD-DRAFT", "outside_deg")?.max(least);
+        let inside = rules.limit("MOLD-DRAFT", "inside_deg")?.max(least);
         Ok(Needs {
-            outside: rules.limit("MOLD-DRAFT", "outside_deg")?.max(least),
-            inside: rules.limit("MOLD-DRAFT", "inside_deg")?.max(least),
-            texture: s.texture_depth.unwrap_or(0.0) / TEXTURE_STEP_MM * per_step,
+            outside,
+            inside,
+            texture: s.texture_draft(outside.max(inside), per_step / TEXTURE_STEP_MM)?,
         })
     }
 

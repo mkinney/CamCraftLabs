@@ -1,3 +1,7 @@
+> **In Arbeit.** Dies ist eine Vorschau der Übersetzung, nicht die offizielle Dokumentation. Die offizielle Dokumentation finden Sie unter <https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/solidcraft-camcraft-mcp.md>.
+>
+> **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/solidcraft-camcraft-mcp.md>.
+
 # SolidCraft und CamCraft mit einem externen Agenten steuern
 
 > Diese Seite ist eine maschinelle Übersetzung. Ein Muttersprachler hat sie noch nicht geprüft. Weicht sie von der englischen Seite ab, gilt die englische Seite.
@@ -152,3 +156,7 @@ Geprüfte CamCraft-Verträge bei `034e91b8b78fa64989d18e1d5d17344531c4762c`:
 - [Nativer SolidCraft-Reader](../../crates/kernel/src/solidcraft/mod.rs), [Cache-Einschränkungen](../../crates/kernel/src/solidcraft/cache.rs) und [Verknüpfungswächter des Fensters](../../crates/ui/src/model_link_watch.rs).
 
 Die öffentliche MCP-Dokumentation und die Modellierungsreferenz von SolidCraft sind oben bei `69ac4646de58dc64befd804157e95120a1622803` verlinkt. Lesen Sie sie für Änderungen an installierten Versionen. Das sind Schnittstellenreferenzen, kein Nachweis, dass diese Anleitung auf beiden Anwendungen ausgeführt wurde.
+
+---
+
+**Änderung vorschlagen:** [die Übersetzung korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20solidcraft-camcraft-mcp.md%20%28de%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fsolidcraft-camcraft-mcp.md&language=de&commit=1a74f4d42a5a5ab6aa53d997ccf10b1f3e9b7f98) oder [den englischen Text korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20solidcraft-camcraft-mcp.md%20%28de%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fsolidcraft-camcraft-mcp.md&language=de&commit=1a74f4d42a5a5ab6aa53d997ccf10b1f3e9b7f98).

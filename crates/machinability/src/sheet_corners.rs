@@ -9,6 +9,7 @@ use crate::rules::{Hit, HitSpec, Rules, SHEET_CORNER, hit_with, p3};
 use crate::sheet::{cylinder, sweep};
 use crate::sheet_flat::{Border, Leg, Seg};
 use crate::sheet_holes::SLACK;
+use crate::text::{f2, one_or, tr};
 use findings::Severity;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -18,7 +19,6 @@ const CORNER: f64 = 0.5;
 const CORNER_MIN: f64 = 0.8;
 /// Two edges that turn less than this (in degrees) make no corner.
 const TURN: f64 = 30.0;
-const LASER: &str = "A sharp corner of the punch and die wears and chips first. A laser or a waterjet cuts a sharp corner without this cost.";
 
 fn limit(t: f64) -> f64 {
     (CORNER * t).max(CORNER_MIN)
@@ -72,28 +72,30 @@ impl Corners {
         let &(radius, at) = self.found.values().min_by(least)?;
         let n = self.found.len();
         let faces: BTreeSet<usize> = self.found.keys().flatten().copied().collect();
-        let (with, measured) = if radius > 0.0 {
+        let (what, measured) = if radius > 0.0 {
+            let id = one_or(n, "sheet.corner.what.one", "sheet.corner.what.other");
             (
-                format!("a radius down to {radius:.2} mm"),
-                format!("R{radius:.2} mm"),
+                tr!(id, n = n, r = f2(radius)),
+                tr!("sheet.corner.measure", r = f2(radius)),
             )
         } else {
-            ("no radius".to_string(), "sharp".to_string())
+            let id = one_or(
+                n,
+                "sheet.corner.sharp.what.one",
+                "sheet.corner.sharp.what.other",
+            );
+            (tr!(id, n = n), tr!("sheet.corner.sharp.measure"))
         };
-        let s = if n == 1 { "" } else { "s" };
-        let needs = format!(
-            "R{:.2} mm or more (0.5 x t, at least {CORNER_MIN} mm)",
-            limit(t)
-        );
+        let needs = tr!("sheet.corner.limit", r = f2(limit(t)), least = CORNER_MIN);
         Some(hit_with(
             rules,
             HitSpec {
                 rule: "MACH-SHEET-HOLE",
                 severity: Some(Severity::Note),
-                what: format!("{n} corner{s} of the blank with {with}"),
-                detail: format!("in {t:.2} mm sheet, one near {}", p3(at)),
+                what,
+                detail: tr!("sheet.corner.at", t = f2(t), at = p3(at)),
                 measure: Some((measured, needs)),
-                extra: LASER.into(),
+                extra: tr!("sheet.corner.why"),
                 faces: faces.into_iter().collect(),
                 at,
             },
@@ -101,3 +103,7 @@ impl Corners {
         ))
     }
 }
+
+#[cfg(test)]
+#[path = "sheet_corners_tests.rs"]
+mod tests;

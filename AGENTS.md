@@ -26,9 +26,9 @@ Commit no secrets, keys, hostnames, private paths, personal data or the maintain
 
 Work goes through issues and pull requests. Each PR gets a review by someone who did not write it. `main` stays green.
 
-A PR that completes an issue has `Fixes #N` in its body, so the merge closes the issue. A PR that does only part of an issue has `Refs #N`, and its body says what remains.
+Each new issue gets exactly one kind label (`bug`, `enhancement` or `documentation`), so agents pick it up.
 
-Each loop run and one-off job reports its final result to the pinned [Job results](https://github.com/mkinney/CamCraftLabs/issues/686) feed using [the reporting command](docs/job-results.md). Report once, with public output links and a `needs-owner` category when blocked. Keep local logs private.
+A PR that completes an issue has `Fixes #N` in its body, so the merge closes the issue. A PR that does only part of an issue has `Refs #N`, and its body says what remains.
 
 **Produce, then report.** A tool is done when a person can use it: a page on the evaluation site, a downloadable build, a Discord command that answers, or code folded into CamCraft. Work one tool through to usable before the next. A job reports the link to what it made, not an audit. No audit comments on issues; a PR body says what it adds and what remains.
 

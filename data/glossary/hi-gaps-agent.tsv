@@ -1,0 +1,101 @@
+# provenance: agent translation into hi of older glossary terms that no other file fills, or fills in another sense (CamCraftLabs#756), by claude-opus-5-5, chosen to fit the words of this glossary; no book or termbase was read for them and no native speaker has checked them. Any sourced row for the same term comes first.
+rank	term	meaning	language	native_term	source	confidence	note
+1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	hi	टूल	agent claude-opus-5-5 2026-12-19	agent	also: औज़ार
+2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	hi	फ़ेस	agent claude-opus-5-5 2026-12-19	agent	also: सतह
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	hi	सेटअप	agent claude-opus-5-5 2026-12-19	agent	
+4	stock	the raw block, bar or plate that the part is cut from	hi	स्टॉक	agent claude-opus-5-5 2026-12-19	agent	also: कच्चा माल
+5	body	one solid or surface object in a design (also the body of a tool holder)	hi	बॉडी	agent claude-opus-5-5 2026-12-19	agent	
+7	sheet	one page of an engineering drawing, or sheet metal stock	hi	शीट	agent claude-opus-5-5 2026-12-19	agent	the material; a drawing page is another word in some languages
+8	pass	one trip of the tool over the area at one depth or offset (also: to pass through)	hi	पास	agent claude-opus-5-5 2026-12-19	agent	one trip of the tool
+9	fixture	custom device that locates and clamps the work	hi	फिक्सचर	agent claude-opus-5-5 2026-12-19	agent	
+11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	hi	फिनिश पास	agent claude-opus-5-5 2026-12-19	agent	the final pass
+14	tab	CAM: small bridge of material left so a cut part stays attached (also UI: a page tab)	hi	टैब	agent claude-opus-5-5 2026-12-19	agent	the bridge that holds the part
+18	insert	tooling: replaceable carbide cutting tip; also insert a component or point	hi	इन्सर्ट	agent claude-opus-5-5 2026-12-19	agent	the cutting tip; a metal piece molded into a part is another word
+20	round	convex fillet on an outside edge; also round (circular) as an adjective	hi	राउंड	agent claude-opus-5-5 2026-12-19	agent	the convex fillet
+23	reach	usable length of a necked tool; also how far a tool or axis can get	hi	रीच	agent claude-opus-5-5 2026-12-19	agent-doubt	
+24	floor	flat bottom of a pocket or step	hi	तल	agent claude-opus-5-5 2026-12-19	agent	
+25	jaw	gripping part of a vise or chuck	hi	जॉ	agent claude-opus-5-5 2026-12-19	agent	also: जबड़ा
+26	clearance	safe height or gap for rapid moves above the work and clamps	hi	क्लीयरेंस	agent claude-opus-5-5 2026-12-19	agent	
+32	table	machine table the work is mounted on (also a data table or plasma table)	hi	मशीन टेबल	agent claude-opus-5-5 2026-12-19	agent	the machine table; a table of data is another word in some languages
+35	draft	small taper given to walls so a moulded or cast part releases from the mould	hi	ड्राफ्ट	agent claude-opus-5-5 2026-12-19	agent	
+43	travel	how far an axis can move	hi	ट्रैवल	agent claude-opus-5-5 2026-12-19	agent	
+44	pocket	closed recess cut down into a face; also the operation that clears it	hi	पॉकेट	agent claude-opus-5-5 2026-12-19	agent	
+47	taper	conical shape or spindle/holder cone; in wire EDM, the tilt of the wire	hi	टेपर	agent claude-opus-5-5 2026-12-19	agent	
+51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	hi	बॉस	agent claude-opus-5-5 2026-12-19	agent	
+60	chip	piece of material removed by the cutting edge	hi	चिप	agent claude-opus-5-5 2026-12-19	agent	also: छीलन
+66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	hi	फिलेट	agent claude-opus-5-5 2026-12-19	agent	
+72	tap	tool that cuts an internal thread in a drilled hole	hi	टैप	agent claude-opus-5-5 2026-12-19	agent	the threading tool
+75	scallop	ridge left between neighbouring ball-end passes	hi	स्कैलप	agent claude-opus-5-5 2026-12-19	agent-doubt	
+80	stepover	sideways distance between neighbouring passes	hi	स्टेपओवर	agent claude-opus-5-5 2026-12-19	agent	
+81	chip load	material thickness removed by each tooth per revolution	hi	चिप लोड	agent claude-opus-5-5 2026-12-19	agent	the word for feed per tooth
+83	part	one finished piece, modelled or machined	hi	पार्ट	agent claude-opus-5-5 2026-12-19	agent	also: पुर्ज़ा
+88	sketch	2D drawing on a plane that features are built from	hi	स्केच	agent claude-opus-5-5 2026-12-19	agent	
+89	axis	straight reference line, or a machine axis	hi	अक्ष	agent claude-opus-5-5 2026-12-19	agent	
+90	operation	one machining step with one tool and one strategy	hi	ऑपरेशन	agent claude-opus-5-5 2026-12-19	agent	
+91	cavity	mould half or recess that forms the part shape	hi	कैविटी	agent claude-opus-5-5 2026-12-19	agent	
+98	plane	flat infinite reference surface	hi	समतल	agent claude-opus-5-5 2026-12-19	agent	also: प्लेन
+110	rib	thin wall added to stiffen a part	hi	रिब	agent claude-opus-5-5 2026-12-19	agent	
+113	undercut	region a tool cannot reach from straight above; also a relief groove; in molding, geometry that traps the part during withdrawal in the chosen direction	hi	अंडरकट	agent claude-opus-5-5 2026-12-19	agent	the molding sense
+114	material	workpiece material (steel, aluminium)	hi	मटीरियल	agent claude-opus-5-5 2026-12-19	agent	also: सामग्री
+115	feature	one modelling step (extrude, hole, fillet)	hi	फ़ीचर	agent claude-opus-5-5 2026-12-19	agent	
+117	through	going all the way through the part	hi	आर-पार	agent claude-opus-5-5 2026-12-19	agent	said of a hole
+118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	hi	टूल होल्डर	agent claude-opus-5-5 2026-12-19	agent	
+129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	hi	स्पिंडल	agent claude-opus-5-5 2026-12-19	agent	
+130	wall	side surface of a part, pocket or boss	hi	दीवार	agent claude-opus-5-5 2026-12-19	agent	
+131	plate	flat stock or a flat part	hi	प्लेट	agent claude-opus-5-5 2026-12-19	agent	
+132	slot	narrow straight or curved groove as wide as (or a little wider than) the tool	hi	स्लॉट	agent claude-opus-5-5 2026-12-19	agent	
+138	dimension	measured size shown on a drawing	hi	डाइमेंशन	agent claude-opus-5-5 2026-12-19	agent	also: माप
+139	section	cut through a part shown on a drawing	hi	सेक्शन	agent claude-opus-5-5 2026-12-19	agent	
+142	boring	enlarging a hole with a single-point tool	hi	बोरिंग	agent claude-opus-5-5 2026-12-19	agent	
+144	core	mould half forming the inside shape	hi	कोर	agent claude-opus-5-5 2026-12-19	agent	the mold half; a sand core in casting is another word in some languages
+151	solid	closed volume body	hi	सॉलिड	agent claude-opus-5-5 2026-12-19	agent	
+157	vise	machine vise: two jaws that clamp the work on the table	hi	वाइस	agent claude-opus-5-5 2026-12-19	agent	
+160	drill	tool, or operation, that makes a round hole by plunging along its axis	hi	ड्रिल	agent claude-opus-5-5 2026-12-19	agent	the tool
+165	tilt	tilting a rotary axis or the tool	hi	टिल्ट	agent claude-opus-5-5 2026-12-19	agent	also: झुकाव
+168	bend	curved fold in sheet metal	hi	बेंड	agent claude-opus-5-5 2026-12-19	agent	also: मोड़
+184	engagement	how much of the cutter is in contact with the material	hi	कटर एंगेजमेंट	agent claude-opus-5-5 2026-12-19	agent	of the cutter; of a thread is another word
+190	clamp	device that presses the work down or together	hi	क्लैम्प	agent claude-opus-5-5 2026-12-19	agent	
+191	shank	cylindrical part of a cutter that is clamped in the holder	hi	शैंक	agent claude-opus-5-5 2026-12-19	agent	
+210	workholding	everything that holds the work on the machine	hi	वर्कहोल्डिंग	agent claude-opus-5-5 2026-12-19	agent	
+211	blind	hole or pocket that does not go through	hi	ब्लाइंड	agent claude-opus-5-5 2026-12-19	agent	said of a hole
+213	gusset	triangular stiffening plate in a corner	hi	गसेट	agent claude-opus-5-5 2026-12-19	agent	
+217	peck	drilling in steps, backing out to clear chips	hi	पेक ड्रिलिंग	agent claude-opus-5-5 2026-12-19	agent	
+220	soft jaws	machinable jaws cut to fit the part	hi	सॉफ्ट जॉ	agent claude-opus-5-5 2026-12-19	agent	
+222	spot drill	short stiff drill used to start a hole at an exact location before drilling	hi	स्पॉट ड्रिल	agent claude-opus-5-5 2026-12-19	agent	
+235	milling	cutting with a rotating multi-tooth cutter	hi	मिलिंग	agent claude-opus-5-5 2026-12-19	agent	
+237	tool axis	direction of the cutter centreline	hi	टूल अक्ष	agent claude-opus-5-5 2026-12-19	agent	
+240	thread mill	cutter that makes a thread by helical interpolation	hi	थ्रेड मिल	agent claude-opus-5-5 2026-12-19	agent	
+250	spindle speed	rotation speed of the spindle, in revolutions per minute	hi	स्पिंडल स्पीड	agent claude-opus-5-5 2026-12-19	agent	
+252	dovetail	angled locating form used to grip the work	hi	डवटेल	agent claude-opus-5-5 2026-12-19	agent	
+260	surface speed	cutting speed at the tool edge, metres or feet per minute	hi	सरफेस स्पीड	agent claude-opus-5-5 2026-12-19	agent	
+270	3+2	positional five-axis: tilt, lock, then three-axis cut	hi	3+2 मशीनिंग	agent claude-opus-5-5 2026-12-19	agent	
+271	chamfer mill	cutter with angled edges for edge breaks and chamfers	hi	चैम्फर मिल	agent claude-opus-5-5 2026-12-19	agent	
+274	fixture plate	plate with a grid of holes for mounting clamps and fixtures	hi	फिक्सचर प्लेट	agent claude-opus-5-5 2026-12-19	agent	
+278	subplate	plate mounted on the table to carry fixtures	hi	सबप्लेट	agent claude-opus-5-5 2026-12-19	agent	
+290	end mill	rotating cutter that cuts with its side and end	hi	एंड मिल	agent claude-opus-5-5 2026-12-19	agent	
+297	boring bar	single-point tool for enlarging and truing a hole	hi	बोरिंग बार	agent claude-opus-5-5 2026-12-19	agent	
+298	corner radius	radius at a rounded part corner, or the small radius ground on the corner of an end mill or insert; distinguish part geometry from tool geometry	hi	कॉर्नर रेडियस	agent claude-opus-5-5 2026-12-19	agent	existing tool-corner suggestion; part-corner sense not verified
+300	deburr	removing burrs and sharp edges	hi	डिबर करना	agent claude-opus-5-5 2026-12-19	agent	
+307	surface finish	roughness requirement of a surface	hi	सरफेस फिनिश	agent claude-opus-5-5 2026-12-19	agent	
+314	sharp corner	corner without a radius	hi	तीखा कोना	agent claude-opus-5-5 2026-12-19	agent	
+320	casting	part made by pouring metal into a mould	hi	कास्टिंग	agent claude-opus-5-5 2026-12-19	agent	the cast part; the process is another word in some languages
+323	edge	curve where two faces meet	hi	किनारा	agent claude-opus-5-5 2026-12-19	agent	
+324	machine	the machine tool	hi	मशीन	agent claude-opus-5-5 2026-12-19	agent	
+325	hole	round hole feature, plain or threaded	hi	छेद	agent claude-opus-5-5 2026-12-19	agent	
+339	angle	angle between lines or faces	hi	कोण	agent claude-opus-5-5 2026-12-19	agent	
+340	radius	half the diameter	hi	त्रिज्या	agent claude-opus-5-5 2026-12-19	agent	
+341	length	longest size	hi	लंबाई	agent claude-opus-5-5 2026-12-19	agent	
+342	height	vertical size	hi	ऊँचाई	agent claude-opus-5-5 2026-12-19	agent	
+343	depth	how deep a cut or feature goes	hi	गहराई	agent claude-opus-5-5 2026-12-19	agent	
+344	diameter	width of a circle through its centre	hi	व्यास	agent claude-opus-5-5 2026-12-19	agent	
+345	width	horizontal size across	hi	चौड़ाई	agent claude-opus-5-5 2026-12-19	agent	
+346	direction	cutting direction or move direction	hi	दिशा	agent claude-opus-5-5 2026-12-19	agent	
+347	arc	part of a circle	hi	चाप	agent claude-opus-5-5 2026-12-19	agent	
+348	burr	sharp ridge of material left at an edge after cutting	hi	बर	agent claude-opus-5-5 2026-12-19	agent	
+354	draft angle	angle of taper given to walls for mould release	hi	ड्राफ्ट कोण	agent claude-opus-5-5 2026-12-19	agent	
+370	stainless	corrosion-resistant steel	hi	स्टेनलेस स्टील	agent claude-opus-5-5 2026-12-19	agent	as a noun: stainless steel
+373	tapped hole	hole with an internal thread	hi	चूड़ीदार छेद	agent claude-opus-5-5 2026-12-19	agent	
+375	thickness	wall or sheet thickness	hi	मोटाई	agent claude-opus-5-5 2026-12-19	agent	
+384	steel	iron-carbon alloy	hi	स्टील	agent claude-opus-5-5 2026-12-19	agent	also: इस्पात
+387	machining	shaping by removing material with cutting tools	hi	मशीनिंग	agent claude-opus-5-5 2026-12-19	agent	
+389	5-axis	machining with five simultaneous axes	hi	5-अक्ष मशीनिंग	agent claude-opus-5-5 2026-12-19	agent	

@@ -7,6 +7,7 @@ use crate::groups::{self, Group};
 use crate::near::{self, Envelope};
 use crate::rules::{Hit, Rules, rules};
 use crate::settings::{Settings, label, setups_text};
+use crate::text::{sentences, t, tr};
 use crate::{
     angles, cbore, chamfers, checks, coolant, corners, edges, finish, freeform, harden, hold,
     hole_cross, hole_edge, hole_small, holes, material, plan, sheet, sheet_bend, small, specs,
@@ -100,7 +101,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     let rules = rules()?;
     let mesh = Mesh::from_brep(brep);
     if mesh.tris.is_empty() {
-        return Err(format!("{file}: the part has no surface mesh"));
+        return Err(tr!("part.no_mesh", file = file));
     }
     let (mat_id, mat) = material::lookup(&s.material)?;
     let (s, spec) = specs::settle(s)?;
@@ -177,7 +178,8 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     {
         if h.finding.rule_id == "MACH-ODD-ANGLE" {
             let note = freeform::odd_angle_note(brep, &acc, &set, s, &h.faces);
-            h.finding.why.text.push_str(&note);
+            let why = &mut h.finding.why.text;
+            *why = sentences(&[std::mem::take(why), note]);
         }
         hits.push(h);
     }
@@ -314,7 +316,7 @@ const MATERIAL: &str = "MACH-MATERIAL";
 fn verdict(impossible: bool, sheet: bool, score: f64) -> String {
     let v = plain_verdict(impossible, score);
     if sheet {
-        format!("{v}; better made another way: cut and bent from sheet")
+        tr!("verdict.sheet", verdict = v)
     } else {
         v
     }
@@ -339,15 +341,16 @@ pub fn sort_deductions(d: &mut [Deduction]) {
 }
 
 fn plain_verdict(impossible: bool, score: f64) -> String {
-    if impossible {
-        "impossible on 3-axis as designed".into()
+    let id = if impossible {
+        "verdict.impossible"
     } else if score >= 90.0 {
-        "easy".into()
+        "verdict.easy"
     } else if score >= 70.0 {
-        "moderate".into()
+        "verdict.moderate"
     } else {
-        "hard".into()
-    }
+        "verdict.hard"
+    };
+    t(id).into()
 }
 
 /// 100 minus the points of each rule (`groups::rule_points`): the first problem of a rule

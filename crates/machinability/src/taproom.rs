@@ -10,6 +10,7 @@
 //! start is 5 pitches long on a plug tap and 1.5 on a bottoming tap (plug taps have 3 to 5
 //! threads of taper, bottoming taps 1 to 1.5: general tapping practice), no table value.
 
+use crate::text::{f1, sentences, tr};
 use crate::threads::Thread;
 use findings::Severity;
 
@@ -80,79 +81,57 @@ pub fn check(t: &Thread, depth: f64, hole: f64) -> Option<Room> {
     if hole < depth - 1e-9 {
         return Some(Room {
             severity: Severity::Costly,
-            what: format!(
-                "the hole ({} mm) is shallower than the thread ({} mm)",
-                mm(hole),
-                mm(depth)
-            ),
+            what: tr!("room.shallow.what", hole = mm(hole), depth = mm(depth)),
             measure: None,
-            why: "The thread cannot be deeper than its hole.".into(),
+            why: tr!("room.shallow.why"),
         });
     }
     let plug = clearance(t, TapKind::Plug);
     let bottoming = clearance(t, TapKind::Bottoming);
     let room = hole - depth;
-    let fits = format!(
-        " The deepest full thread this hole allows: {:.1} mm with a plug tap, {:.1} mm with a bottoming tap.",
-        deepest(t, hole, TapKind::Plug),
-        deepest(t, hole, TapKind::Bottoming)
-    );
     let costly = room < bottoming - 1e-9;
     if !costly && room >= plug - 1e-9 {
         return None;
     }
-    let severity = if costly {
-        Severity::Costly
+    let (what, measure, limit, why) = if table_row(t).is_some() {
+        let (what, limit) = if costly {
+            ("room.table.none.what", "room.table.none.limit")
+        } else {
+            ("room.table.bottoming.what", "room.table.bottoming.limit")
+        };
+        (
+            tr!(what, room = f1(room)),
+            tr!("room.table.measure", room = f1(room)),
+            tr!(limit, plug = plug, bottoming = bottoming),
+            tr!("room.table.why", plug = plug, bottoming = bottoming),
+        )
     } else {
-        Severity::Note
+        let n = f1(room / t.pitch_mm);
+        let (limit, why) = if costly {
+            ("room.pitches.none.limit", "room.pitches.none.why")
+        } else {
+            ("room.pitches.bottoming.limit", "room.pitches.bottoming.why")
+        };
+        (
+            tr!("room.pitches.what", n = n),
+            tr!("room.pitches.measure", n = n),
+            tr!(limit),
+            tr!(why),
+        )
     };
-    let mut r = match table_row(t) {
-        Some(_) => {
-            let what = if costly {
-                "too little even for a bottoming tap"
-            } else {
-                "a bottoming tap only"
-            };
-            let (measure, limit) = if costly {
-                (
-                    format!("{room:.1} mm"),
-                    format!("{bottoming} mm or more (bottoming tap); {plug} mm for a plug tap"),
-                )
-            } else {
-                (
-                    format!("{room:.1} mm"),
-                    format!("{plug} mm or more for a plug tap"),
-                )
-            };
-            Room {
-                severity,
-                what: format!("blind hole with {room:.1} mm of room below the thread: {what}"),
-                measure: Some((measure, limit)),
-                why: format!(
-                    "The drill goes deeper than the full thread by the tap's tapered start: {plug} mm for a plug tap, the first choice, and {bottoming} mm for a bottoming tap, used only when a plug tap has no room (MIL-HDBK-727, p. 4-98)."
-                ),
-            }
-        }
-        None => {
-            let pitches = room / t.pitch_mm;
-            let what = format!("blind hole with {pitches:.1} threads of room below the thread");
-            if costly {
-                Room {
-                    severity,
-                    what,
-                    measure: Some((format!("{pitches:.1} pitches"), "1.5 pitches or more (bottoming tap); 5 for a plug tap alone".into())),
-                    why: "Every tap has a tapered start that cuts no full thread: 1 to 1.5 threads on a bottoming tap, 3 to 5 on a plug tap.".into(),
-                }
-            } else {
-                Room {
-                    severity,
-                    what,
-                    measure: Some((format!("{pitches:.1} pitches"), "5 pitches or more for a plug tap alone".into())),
-                    why: "A plug tap's tapered start is 3 to 5 threads long, so the last threads need a bottoming tap after it.".into(),
-                }
-            }
-        }
-    };
-    r.why.push_str(&fits);
-    Some(r)
+    let fits = tr!(
+        "room.fits",
+        plug = f1(deepest(t, hole, TapKind::Plug)),
+        bottoming = f1(deepest(t, hole, TapKind::Bottoming))
+    );
+    Some(Room {
+        severity: if costly {
+            Severity::Costly
+        } else {
+            Severity::Note
+        },
+        what,
+        measure: Some((measure, limit)),
+        why: sentences(&[why, fits]),
+    })
 }

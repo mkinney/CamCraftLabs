@@ -4,8 +4,9 @@
 //! Provenance: our own geometry; the limits are in data/mold/rules.json (ROTO-*), from AMCP
 //! 706-312, Engineering Design Handbook: Rotational Molding of Plastic Powders (1975).
 
+use crate::catalog::{f0, f1, f2, faces_near, tr};
 use crate::fit::MM_PER_IN;
-use crate::hit::{Hit, HitSpec, face_list, hit, p3};
+use crate::hit::{Hit, HitSpec, face_list, hit};
 use crate::rules::Rules;
 use crate::topo::{cluster, is_concave, is_sharp, middle, near, pair};
 use machinability::brep::{Brep, Face};
@@ -96,9 +97,9 @@ pub fn corners(
         .into_iter()
         .map(|(faces, r, at)| {
             let what = if r <= 0.0 {
-                format!("sharp edge(s) between faces {}", face_list(&faces))
+                tr!("roto.corner.sharp.what", faces = face_list(&faces))
             } else {
-                format!("corner R{r:.2} at faces {}", face_list(&faces))
+                tr!("roto.corner.what", r = f2(r), faces = face_list(&faces))
             };
             hit(
                 rules,
@@ -106,10 +107,10 @@ pub fn corners(
                     rule: "ROTO-CORNER",
                     severity: None,
                     what,
-                    detail: format!("faces {} near {}", face_list(&faces), p3(at)),
+                    detail: faces_near(&faces, at),
                     measure: Some((
-                        format!("corner radius {r:.2} mm"),
-                        format!("at least {limit:.2} mm"),
+                        tr!("roto.corner.measure", r = f2(r)),
+                        tr!("roto.corner.limit", min = f2(limit)),
                     )),
                     extra: String::new(),
                     first_fix: None,
@@ -160,11 +161,11 @@ pub fn angles(
                 HitSpec {
                     rule: "ROTO-ANGLE",
                     severity: None,
-                    what: format!("a {a:.0} deg outside corner at faces {}", face_list(&faces)),
-                    detail: format!("faces {} near {}", face_list(&faces), p3(at)),
+                    what: tr!("roto.angle.what", deg = f0(a), faces = face_list(&faces)),
+                    detail: faces_near(&faces, at),
                     measure: Some((
-                        format!("corner angle {a:.1} deg"),
-                        format!("at least {least:.0} deg"),
+                        tr!("roto.angle.measure", deg = f1(a)),
+                        tr!("roto.angle.limit", min = f0(least)),
                     )),
                     extra: String::new(),
                     first_fix: None,

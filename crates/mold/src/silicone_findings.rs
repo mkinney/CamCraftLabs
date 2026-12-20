@@ -3,6 +3,7 @@
 //! CAST-SHRINK) and for a metal CAST-DRY, each where the process row lists the rule.
 //! Provenance: our own code; the rule texts and numbers are in data/mold/.
 
+use crate::catalog::{f0, f1, tr};
 use crate::data::Row;
 use crate::fit::{Tables, cite, known};
 use crate::silicone::{
@@ -20,7 +21,7 @@ pub(crate) fn findings(
     given: bool,
 ) -> Result<(Report, Vec<String>), String> {
     let rules = &t.rules;
-    let detail = format!("{} in {}", mat.name, sil.name);
+    let detail = tr!("silicone.place", material = mat.name, silicone = sil.name);
     let applies = |id: &str| process.rules.iter().any(|r| r == id);
     let mut out = Vec::new();
     let mut notes = Vec::new();
@@ -32,27 +33,25 @@ pub(crate) fn findings(
         }
     };
 
-    let vents = plan
-        .cuts
-        .iter()
-        .filter(|c| c.piece.starts_with("Vent"))
-        .count();
+    let f3 = |x: f64| format!("{x:.3}");
     let wall = known(process, "mold_wall");
     // The gate is on the parting plane; that is the cavity's low point only when the plane is
     // at the part's lowest point (the default).
     let above = plan.parting - (plan.block_min[2] + plan.wall_mm);
     let gate = if above > 1e-3 {
-        format!("the gate is {above:.1} mm above the lowest point of the cavity")
+        tr!("silicone.box.gate_above", d = f1(above))
     } else {
-        "the fill starts at the low point of the cavity".to_string()
+        tr!("silicone.box.gate_low")
     };
     add(
         "RESIN-BOX",
-        format!(
-            "Silicone {:.1} mm round the part on every side, above and below; split at the parting plane (Z {:.3}). The pour spout in the -X wall runs down to a gate at the parting plane, so {gate}; {vents} vent(s) rise from the high points of the cavity to the top; {} keys on the lower half's parting face, at three corners, so the halves close one way only",
-            plan.wall_mm,
-            plan.parting,
-            plan.keys.len()
+        tr!(
+            "silicone.box.what",
+            wall = f1(plan.wall_mm),
+            z = f3(plan.parting),
+            gate = gate,
+            vents = plan.vents(),
+            keys = plan.keys.len()
         ),
         &wall.into_iter().collect::<Vec<_>>(),
     );
@@ -62,24 +61,20 @@ pub(crate) fn findings(
         .collect();
     add(
         "RESIN-DEGAS",
-        format!(
-            "Degas the {} before the pour{}",
-            sil.name,
+        tr!(
             if mat.kind == "resin" {
-                ", and cure the resin under pressure"
+                "silicone.degas.resin.what"
             } else {
-                ""
-            }
+                "silicone.degas.metal.what"
+            },
+            silicone = sil.name
         ),
         &degas,
     );
     let work = known(sil, "work_temp");
     add(
         "RESIN-INHIBIT",
-        format!(
-            "Keep the master, the box and the clay free of what stops {} from curing, and work warm and dry",
-            sil.name
-        ),
+        tr!("silicone.inhibit.what", silicone = sil.name),
         &work
             .into_iter()
             .chain(known(mat, "humidity"))
@@ -90,14 +85,13 @@ pub(crate) fn findings(
         .flatten()
         .collect();
     let what = if given {
-        format!(
-            "The cavity is scaled by the {:.3} % given, about the middle of the part's footprint on the parting plane. The master is the part scaled by this (--part-out)",
-            plan.shrink_pct
-        )
+        tr!("silicone.scale.given.what", percent = f3(plan.shrink_pct))
     } else {
-        format!(
-            "The cavity is scaled by {:.3} %: the shrinkage of {} plus that of {} (the middle of each range), about the middle of the part's footprint on the parting plane. The master is the part scaled by this (--part-out)",
-            plan.shrink_pct, mat.name, sil.name
+        tr!(
+            "silicone.scale.what",
+            percent = f3(plan.shrink_pct),
+            material = mat.name,
+            silicone = sil.name
         )
     };
     add("MOLD-SHRINK", what.clone(), &shrink);
@@ -106,30 +100,34 @@ pub(crate) fn findings(
         let post = known(sil, "post_cure");
         add(
             "CAST-DRY",
-            format!(
-                "Post-cure {} to drive out moisture, and dry the mold and the tools, before the metal is poured",
-                sil.name
-            ),
+            tr!("silicone.dry.what", silicone = sil.name),
             &post.into_iter().collect::<Vec<_>>(),
         );
-        notes.push(format!(
-            "The pour of {} is {gap:.1} C below the rating of {}. No source gives a safe margin between them (OPEN-PEWTER-MARGIN): the tool adds none",
-            mat.name, sil.name
+        notes.push(tr!(
+            "silicone.margin",
+            material = mat.name,
+            gap = f1(gap),
+            silicone = sil.name
         ));
     }
     // A rating that is not in C or F gives no note, rather than a made-up 0 C.
     if let Some(v) = known(sil, "service")
         && let Some(c) = v.max_celsius()
     {
-        notes.push(format!(
-            "{} is rated to {c:.0} C ({})",
-            sil.name,
-            cite(rules, v)
+        notes.push(tr!(
+            "silicone.rated",
+            silicone = sil.name,
+            c = f0(c),
+            source = cite(rules, v)
         ));
     }
-    notes.push(format!(
-        "Our own sizes, which no source gives: pour spout {SPOUT_MM} mm, gate {GATE_MM} mm, vents {VENT_MM} mm (a vent at a peak or dome starts {VENT_SINK_MM} mm below its top, so that it meets the cavity), keys of {:.0} % of the wall in radius. Change them by hand if the casting needs it",
-        KEY_WALL_SHARE * 100.0
+    notes.push(tr!(
+        "silicone.sizes",
+        spout = SPOUT_MM,
+        gate = GATE_MM,
+        vent = VENT_MM,
+        sink = VENT_SINK_MM,
+        key = f0(KEY_WALL_SHARE * 100.0)
     ));
     Ok((Report::new(out), notes))
 }

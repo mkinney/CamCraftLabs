@@ -7,7 +7,9 @@
 use crate::panel::{self, WIDTH};
 
 /// The list's headline when the rating found nothing.
-pub const NONE_FOUND: &str = machinability::summary::NO_PROBLEMS;
+pub fn none_found() -> &'static str {
+    machinability::summary::no_problems()
+}
 /// The row id of the closed list of the checks that ran: a click opens it, a second click closes
 /// it (`list::clicked`).
 pub const CHECKS_ROW: &str = "checks";
@@ -33,7 +35,7 @@ pub fn rows(checks: &[String], view: &crate::list::View, add: &mut dyn FnMut(&st
             info += 1;
         }
     };
-    sentence(add, NONE_FOUND, 0);
+    sentence(add, none_found(), 0);
     if !checks.is_empty() {
         add(
             CHECKS_ROW,

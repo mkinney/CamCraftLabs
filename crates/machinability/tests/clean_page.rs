@@ -6,7 +6,7 @@ mod common;
 
 use common::data;
 use machinability::page::html;
-use machinability::summary::{NO_PROBLEMS, checks_label};
+use machinability::summary::{checks_label, no_problems};
 use machinability::{Analysis, Settings, analyze_with_brep};
 
 const CLEAN: &str = "parts/clean.brep.json";
@@ -33,7 +33,8 @@ fn a_clean_page_has_a_one_line_headline_one_plain_picture_and_a_closed_checks_li
     // The headline is the one sentence, alone in its paragraph, right under "Findings".
     assert!(
         p.contains(&format!(
-            "<h2>Findings</h2>\n<p class=\"clean\"><strong>{NO_PROBLEMS}</strong></p>\n"
+            "<h2>Findings</h2>\n<p class=\"clean\"><strong>{}</strong></p>\n",
+            no_problems()
         )),
         "{p}"
     );
@@ -82,7 +83,7 @@ fn a_page_with_findings_is_unchanged() {
     assert!(p.contains(&format!("<h2>Findings: {}</h2>", a.problems)));
     assert!(p.contains("<ol class=\"flist\">"));
     assert!(p.contains("class=\"mv-num\""), "numbered dots");
-    assert!(!p.contains(NO_PROBLEMS));
+    assert!(!p.contains(no_problems()));
     assert!(!p.contains("<details class=\"checks\">"));
     assert!(!p.contains("<h2>The part</h2>"));
 }

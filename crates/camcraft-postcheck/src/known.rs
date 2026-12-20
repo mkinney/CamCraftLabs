@@ -191,6 +191,9 @@ impl State {
             self.start_motion(mc);
         }
         self.take_lead(b, &fx);
+        if has_geometry(b) {
+            self.transforms.doubt_cancelled();
+        }
         if fx.takes_motion(b) {
             self.forget_motion(&fx);
             return;

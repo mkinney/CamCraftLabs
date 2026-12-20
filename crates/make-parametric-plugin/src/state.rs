@@ -1,13 +1,15 @@
 //! What the panel keeps between clicks, in the plugin's user storage: one signature of all the
-//! groups, and the tick and name of each group that the user changed. A click re-reads the design
-//! and takes the kept ticks and names only when every group still has the same inputs with the same
-//! numbers and the same proposed name; otherwise the scan is out of date. The proposals are not
-//! kept, because a scan makes them again: SolidCraft gives a plugin 64 KiB of user storage, and a
-//! record of every group would be over it at about 800 groups.
+//! groups, the tick and name of each group that the user changed, and the id of the design it was
+//! made for. A click re-reads the design and takes the kept ticks and names only when every group
+//! still has the same inputs with the same numbers and the same proposed name; otherwise the scan
+//! is out of date. The proposals are not kept, because a scan makes them again: SolidCraft gives a
+//! plugin 64 KiB of user storage, and a record of every group would be over it at about 800 groups.
 //! Provenance: our own code (CamCraftLabs#742).
 
 use crate::group::{Group, Namer};
+use crate::plan::Refusal;
 use serde_json::{Value, json};
+use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
 
 /// The user-storage key of the record.
@@ -23,22 +25,37 @@ pub struct Kept {
 }
 
 /// A 64-bit FNV-1a hash of `parts`, as hex.
-fn hash<'a>(parts: impl Iterator<Item = &'a str>) -> String {
+fn hash<'a>(parts: impl Iterator<Item = Cow<'a, str>>) -> String {
     let mut h: u64 = 0xcbf2_9ce4_8422_2325;
-    for b in parts.flat_map(|s| s.bytes().chain([0u8])) {
-        h ^= u64::from(b);
-        h = h.wrapping_mul(0x0100_0000_01b3);
+    for part in parts {
+        for b in part.bytes().chain([0u8]) {
+            h ^= u64::from(b);
+            h = h.wrapping_mul(0x0100_0000_01b3);
+        }
     }
     format!("{h:016x}")
 }
 
-/// The group's kind and inputs: equal for the same inputs with the same expressions.
-fn parts(g: &Group) -> impl Iterator<Item = &str> {
+/// SolidCraft's user-storage limit for a plugin: the compact JSON of all its keys and values,
+/// 64 KiB (its `craft-plugin` crate, `MAX_USER_STORAGE_BYTES`, v0.67.0). The plugin keeps one key.
+pub const MAX_BYTES: usize = 64 * 1024;
+
+/// The group's kind, value, unit and inputs: equal for the same inputs with the same expressions
+/// and the same value in the same unit (CamCraftLabs#799: the same text in another unit is another
+/// number).
+fn parts(g: &Group) -> impl Iterator<Item = Cow<'_, str>> {
+    let kind = [
+        Cow::Borrowed(g.class.as_str()),
+        Cow::Owned(format!("{:016x}", g.value.to_bits())),
+        Cow::Borrowed(g.display.as_str()),
+        Cow::Borrowed(g.unit.as_deref().unwrap_or("\u{1}")),
+    ];
     let members = g
         .members
         .iter()
-        .flat_map(|m| [m.param.as_str(), m.expression.as_str()]);
-    std::iter::once(g.class.as_str()).chain(members)
+        .flat_map(|m| [m.param.as_str(), m.expression.as_str()])
+        .map(Cow::Borrowed);
+    kind.into_iter().chain(members)
 }
 
 /// The signature of one group.
@@ -46,12 +63,16 @@ pub fn sig(g: &Group) -> String {
     hash(parts(g))
 }
 
-/// The signature of a whole scan: each group's id, proposed name and inputs, in order.
+/// The signature of a whole scan: each group's id, proposed name, kind, value, unit and inputs,
+/// in order.
 pub fn list_sig(groups: &[Group]) -> String {
     hash(groups.iter().flat_map(|g| {
-        [g.id.as_str(), g.proposed.0.as_str()]
-            .into_iter()
-            .chain(parts(g))
+        [
+            Cow::Borrowed(g.id.as_str()),
+            Cow::Borrowed(g.proposed.0.as_str()),
+        ]
+        .into_iter()
+        .chain(parts(g))
     }))
 }
 
@@ -112,6 +133,41 @@ pub fn carry(after: &mut [Group], before: &[Group], taken: &[String]) {
         if given.contains(&g.name) {
             g.name = names.unique(&g.name);
         }
+    }
+}
+
+/// The record of `groups` for the design `document` (the `document_id` of SolidCraft's design
+/// token, CamCraftLabs#799).
+pub fn save_in(groups: &[Group], document: Option<&str>) -> Value {
+    let mut v = save(groups);
+    v["document"] = json!(document);
+    v
+}
+
+/// The kept state of a record made for the design `document`; none for a record of another
+/// design, so a copy of the part is not scanned yet. Without an id on either side nothing says
+/// that the record is this design's, so it is none too.
+pub fn load_in(v: &Value, document: Option<&str>) -> Option<Kept> {
+    if v.get("document").and_then(Value::as_str)? != document? {
+        return None;
+    }
+    load(v)
+}
+
+/// True when the record of `groups` fits in the plugin's user storage, as SolidCraft counts it:
+/// the small record of [`save`] (one signature and the groups whose tick or name the user changed)
+/// with the design's id, so a fresh scan of thousands of groups fits.
+pub fn fits(groups: &[Group], document: Option<&str>) -> bool {
+    json!({ KEY: save_in(groups, document) }).to_string().len() <= MAX_BYTES
+}
+
+/// The groups a direct Apply uses: `fresh` when nothing was kept, `fresh` with the kept ticks and
+/// names while the kept scan is current, and [`Refusal::Stale`] when it is not (CamCraftLabs#799:
+/// a fresh scan's default ticks would undo what the user unticked).
+pub fn for_direct(fresh: Vec<Group>, kept: Option<&Kept>) -> Result<Vec<Group>, Refusal> {
+    match kept {
+        None => Ok(fresh),
+        Some(k) => merge(fresh, k).ok_or(Refusal::Stale),
     }
 }
 

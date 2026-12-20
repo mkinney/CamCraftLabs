@@ -1,0 +1,1 @@
+- A hot spot at a wall junction of a casting (`CAST-JUNCTION`) no longer says "page not yet checked" after its source: the two cited pages were read against the rule (CamCraftLabs#646).

@@ -3,7 +3,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::Error;
+use crate::{Error, words::WordRule};
 
 /// The cited claim: the ncfacts key, its object, its source and page. Every field must match one
 /// fact of the control exactly ([`crate::verify`]), so a citation cannot drift from the data.
@@ -170,6 +170,12 @@ pub enum Rule {
         severity: Severity,
         fact: FactRef,
     },
+    /// A word that some codes need, or the values that the control takes for it.
+    Word {
+        word: WordRule,
+        severity: Severity,
+        fact: FactRef,
+    },
     /// Centre-format arc: start and end radius agree within the tolerance.
     ArcRadius {
         tolerance: ArcTolerance,
@@ -197,6 +203,10 @@ pub enum Rule {
     },
     /// No probe move in inverse-time feed mode (G93).
     ProbeInverseTime { severity: Severity, fact: FactRef },
+    /// A probe move does not turn a rotary axis (A, B, C).
+    ProbeRotary { severity: Severity, fact: FactRef },
+    /// A probe move names X, Y or Z.
+    ProbeLinearAxis { severity: Severity, fact: FactRef },
     /// A skip move (G31) has an F word in its own block.
     SkipFeed { severity: Severity, fact: FactRef },
     /// A skip move (G31) names at least one axis.
@@ -240,6 +250,15 @@ pub enum Rule {
         severity: Severity,
         fact: FactRef,
     },
+    /// A G10 block whose L word is one of these numbers (L2, L20: a work offset) has a P word that
+    /// is an integer from `min` to `max`.
+    OffsetNumber {
+        l: Vec<u32>,
+        min: u32,
+        max: u32,
+        severity: Severity,
+        fact: FactRef,
+    },
     /// These codes do not switch compensation while the motion mode is G2 or G3.
     CompInArcMode {
         codes: Vec<String>,
@@ -254,6 +273,22 @@ pub enum Rule {
     },
     /// While compensation stays on, an arc block does not change the D word or the side.
     CompChangeInArc { severity: Severity, fact: FactRef },
+    /// None of these codes while a G68 rotation is active (no G69 before them).
+    CodeInRotation {
+        codes: Vec<String>,
+        severity: Severity,
+        fact: FactRef,
+    },
+    /// These plane codes do not change the plane while a G68 rotation is active.
+    PlaneInRotation {
+        codes: Vec<String>,
+        severity: Severity,
+        fact: FactRef,
+    },
+    /// No G68 while scaling (G51) and cutter radius compensation are both on.
+    RotationInScaledComp { severity: Severity, fact: FactRef },
+    /// The first move after the G69 that ends a rotation is absolute (G90).
+    AbsoluteAfterRotation { severity: Severity, fact: FactRef },
 }
 
 /// Words of a canned cycle that the control keeps when a different cycle code follows.
