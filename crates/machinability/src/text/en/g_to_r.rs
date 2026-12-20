@@ -1,0 +1,97 @@
+//! The English texts whose ids start with g to r. The notes on ids and placeholders are in
+//! en.rs. Provenance: our own wording.
+
+use findings::catalog::Entries;
+
+#[rustfmt::skip]
+pub const ENTRIES: Entries = &[
+    // A part too thin to grip.
+    ("grip.limit", "{grip} mm or more to grip in a vise"),
+    ("grip.what", "the part is {t} mm thick along {axis}"),
+    ("grip.why", "A vise needs about {grip} mm of the part between its jaws, and the cut must stay above the jaws; this part is {t} mm thick in all."),
+    // Shapes that crack or warp when a steel part is hardened.
+    ("harden.blind.at", "first hole at {at}"),
+    ("harden.blind.what.one", "{n} blind hole"),
+    ("harden.blind.what.other", "{n} blind holes"),
+    ("harden.blind.why", "Make a hole through where the design allows it."),
+    ("harden.edge.at", "first edge at {at}"),
+    ("harden.edge.limit", "a radius on every inside edge"),
+    ("harden.edge.what.one", "{n} sharp inside edge, floor edges included"),
+    ("harden.edge.what.other", "{n} sharp inside edges, floor edges included"),
+    ("harden.edge.why", "A sharp inside edge is where the quench stress gathers and a crack starts."),
+    ("harden.section.limit", "{limit} or less"),
+    ("harden.section.measure", "ratio {ratio}"),
+    ("harden.section.what.one", "a {thin} mm section joins a {thick} mm section ({n} face)"),
+    ("harden.section.what.other", "a {thin} mm section joins a {thick} mm section ({n} faces)"),
+    ("harden.section.why", "The thin section cools first; the stress against the thick one cracks or bends it."),
+    // Drilled holes. `{thread}` is a thread such as `M6x1`.
+    ("hole.at", "hole D{d} at {at}"),
+    ("hole.at_tap", "hole D{d} (tap drill for {thread}) at {at}"),
+    ("hole.deep.measure", "depth {ratio} x diameter"),
+    ("hole.deep.what", "D{d} hole, {depth} mm deep"),
+    ("hole.name", "D{d} hole"),
+    ("hole.size.limit", "a common drill size"),
+    ("hole.size.measure", "D{d} mm"),
+    ("hole.slanted.limit", "square (0 degrees)"),
+    ("hole.slanted.measure", "{angle} degrees off square"),
+    ("hole.slanted.what", "D{d} hole meets face {face} at {angle} degrees to its axis"),
+    ("hole.small.deep", "the hole is deeper than {ratio} x its diameter"),
+    ("hole.small.limit", "D{d} mm or more"),
+    ("hole.small.tough", "{material} work-hardens or is tough"),
+    ("hole.small.why", "It is costly here because {reasons}."),
+    ("hole.through", "The material under the floor is {floor} mm (less than {ratio} x the diameter), and a drill would come out square on an outside face (face {face}), so a through hole is one of the fixes."),
+    // Limits that several rules use.
+    ("limit.mm", "{limit} mm or more"),
+    ("limit.ratio", "ratio {limit} or less"),
+    // The end of a list: `1, 2 or 3`, `this and that`.
+    ("list.and", "{list} and {last}"),
+    ("list.none", "none"),
+    ("list.or", "{list} or {last}"),
+    // Features narrower than the smallest tool.
+    ("narrow.limit", "{tool} mm or more (the smallest tool)"),
+    ("narrow.measure", "width {width} mm"),
+    ("narrow.what", "pocket, slot or engraving (floor face {face}) is {width} mm wide and {depth} mm deep"),
+    ("narrow.why", "The smallest tool in the set is {tool} mm in diameter; this feature is {width} mm wide."),
+    // Where a finding is. `{at}` is a point: `(18.0, 26.0, 2.0)`.
+    ("place.near", "{thing} near {at}"),
+    ("place.slot", "floor face {face} and walls {walls}"),
+    ("place.two", "{a} and {b}"),
+    ("place.wall", "face {face} (other side: face {other}) near {at}"),
+    ("place.whole", "whole part, centre {at}"),
+    // Deep narrow pockets and slots.
+    ("pocket.measure", "depth {ratio} x width"),
+    ("pocket.what", "pocket or slot floor (face {face}) is {depth} mm deep and {width} mm wide"),
+    ("pocket.why", "A tool narrower than {width} mm must reach {depth} mm."),
+    // Room for the tap below the thread of a blind hole. The tapered start of a tap is its lead.
+    ("room.fits", "The deepest full thread this hole allows: {plug} mm with a plug tap, {bottoming} mm with a bottoming tap."),
+    ("room.pitches.bottoming.limit", "5 pitches or more for a plug tap alone"),
+    ("room.pitches.bottoming.why", "A plug tap's tapered start is 3 to 5 threads long, so the last threads need a bottoming tap after it."),
+    ("room.pitches.measure", "{n} pitches"),
+    ("room.pitches.none.limit", "1.5 pitches or more (bottoming tap); 5 for a plug tap alone"),
+    ("room.pitches.none.why", "Every tap has a tapered start that cuts no full thread: 1 to 1.5 threads on a bottoming tap, 3 to 5 on a plug tap."),
+    ("room.pitches.what", "blind hole with {n} threads of room below the thread"),
+    ("room.shallow.what", "the hole ({hole} mm) is shallower than the thread ({depth} mm)"),
+    ("room.shallow.why", "The thread cannot be deeper than its hole."),
+    ("room.table.bottoming.limit", "{plug} mm or more for a plug tap"),
+    ("room.table.bottoming.what", "blind hole with {room} mm of room below the thread: a bottoming tap only"),
+    ("room.table.measure", "{room} mm"),
+    ("room.table.none.limit", "{bottoming} mm or more (bottoming tap); {plug} mm for a plug tap"),
+    ("room.table.none.what", "blind hole with {room} mm of room below the thread: too little even for a bottoming tap"),
+    ("room.table.why", "The drill goes deeper than the full thread by the tap's tapered start: {plug} mm for a plug tap, the first choice, and {bottoming} mm for a bottoming tap, used only when a plug tap has no room (MIL-HDBK-727, p. 4-98)."),
+    // Rounds on outside edges. `{radius}` is `R3.00` or `round.about`, `{inch}` a fraction (`1/8`).
+    ("round.about", "about R{r}"),
+    ("round.at_corner", "at a corner"),
+    ("round.limit", "a stock corner-rounding radius: {list} in"),
+    ("round.no_passes", "No pass count is given: the smallest tool radius (R{ball} mm) must be larger than the {scallop} mm scallop."),
+    ("round.odd.measure", "{radius} mm round, not a stock corner-rounding radius"),
+    ("round.odd.what", "{radius} mm round {place}, from the {side}: no stock corner-rounding cutter"),
+    ("round.odd.why", "No stock corner-rounding end mill has this radius, so it is finished in 3D with a ball or bull-nose end mill in many stepover passes."),
+    ("round.on_edge", "on an edge, {length} mm long"),
+    ("round.passes", "About {n} passes along the edge with an R{ball} ball end (the smallest tool radius) for a {scallop} mm scallop: a step of {step} mm across the {arc} deg arc."),
+    ("round.stock.measure", "{radius} mm round: {inch} in, a stock corner-rounding radius"),
+    ("round.stock.what", "{radius} mm ({inch} in) round {place}, from the {side}"),
+    ("round.stock.why", "Use a {inch} in corner-rounding end mill from the {side}, one pass per edge."),
+    ("round.too_large", "It is larger than the largest stock cutter ({inch} in)."),
+    ("round.turned_counted", "The part is turned for this side; the side is counted in the setups."),
+    ("round.turned_extra", "The part is turned for this side; it is one setup more than the setups of the rest of the part."),
+];

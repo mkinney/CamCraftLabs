@@ -115,3 +115,22 @@ fn json_round_trip_and_version_check() {
     let bad = json.replace("\"schema_version\": 1", "\"schema_version\": 9");
     assert!(Report::from_json(&bad).is_err());
 }
+
+#[test]
+fn a_catalog_in_parts_is_one_table() {
+    use crate::catalog::{Catalogs, Entries, count, join};
+    const PARTS: &[Entries] = &[&[("a.one", "A"), ("b.two", "B")], &[], &[("c.three", "C")]];
+    const ALL: [(&str, &str); count(PARTS)] = join(PARTS);
+    let catalogs = |english| Catalogs {
+        english,
+        others: &[],
+    };
+    let good = catalogs(&ALL);
+    assert_eq!(good.problems(), Vec::<String>::new());
+    for (id, text) in [("a.one", "A"), ("b.two", "B"), ("c.three", "C")] {
+        assert_eq!(good.text("en", id), text);
+    }
+    // Parts in the wrong order are a problem, not a text that is silently not found.
+    const WRONG: [(&str, &str); 2] = join(&[&[("b.two", "B")], &[("a.one", "A")]]);
+    assert_eq!(catalogs(&WRONG).problems().len(), 1);
+}
