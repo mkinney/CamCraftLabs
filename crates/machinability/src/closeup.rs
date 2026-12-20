@@ -7,6 +7,7 @@
 use crate::analysis::Analysis;
 use crate::geom::{Mesh, Tri, add, dot, scale, unit};
 use crate::render::{Camera, View, colour, esc, hex};
+use crate::text::{one_or, tr};
 use findings::Finding;
 use std::collections::BTreeSet;
 use std::fmt::Write;
@@ -137,12 +138,12 @@ pub fn of_faces(mesh: &Mesh, f: &Finding, faces: &BTreeSet<usize>, number: usize
         .collect();
     hit.sort_by(|p, q| depth(p).total_cmp(&depth(q)));
 
-    let label = esc(&format!(
-        "Close-up of finding {}: {} ({} face(s) marked, {:?} view)",
-        number,
-        f.rule_id,
-        faces.len(),
-        view
+    let label = esc(&tr!(
+        one_or(faces.len(), "picture.closeup.one", "picture.closeup.other"),
+        number = number,
+        rule = f.rule_id,
+        n = faces.len(),
+        view = view.name()
     ));
     let sw = 0.5 * vw / WIDTH;
     let mut s = String::new();

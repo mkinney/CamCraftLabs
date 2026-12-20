@@ -5,9 +5,23 @@ use findings::catalog::Entries;
 
 #[rustfmt::skip]
 pub const ENTRIES: Entries = &[
+    // Errors about a setting. `{text}` is what the user typed; SPEC:DEPTH, M6x1:12:16 and +x are forms to
+    // type, and `{what}` is the name of the setting.
+    ("set.direction.axis", "direction '{text}': axis must be x, y or z"),
+    ("set.direction.form", "direction '{text}': use +x, -y, +z ..."),
+    ("set.direction.none", "no directions given"),
+    ("set.direction.too_many", "at most {n} directions"),
+    ("set.length", "{what}: give a number from 0 to 10000 mm"),
+    ("set.size", "{what}: give X, Y and Z above 0 and at most 100000 mm"),
+    ("set.thread.depth", "thread '{text}': the thread depth must be a number above 0"),
+    ("set.thread.form", "thread '{text}': give SPEC:DEPTH or SPEC:DEPTH:HOLE_DEPTH, for example M6x1:12:16"),
+    ("set.thread.hole_depth", "thread '{text}': the hole depth must be a number above 0"),
     // The setups of the part (`{setups}` is `2 setups: top, front`).
     ("setups.limit", "1 setup"),
     ("setups.measure", "{n} setups"),
+    ("setups.sides.none", "0 setups: no tool direction reaches the part"),
+    ("setups.sides.one", "{n} setup: {sides}"),
+    ("setups.sides.other", "{n} setups: {sides}"),
     ("setups.what", "the part needs {setups}"),
     // A part of bent sheet metal, its holes, tabs and corners. `t` is the sheet thickness, and the
     // blank is the flat piece before it is bent.
@@ -55,10 +69,27 @@ pub const ENTRIES: Entries = &[
     ("shop.setups", "Setups"),
     ("shop.title", "Machinability"),
     ("shop.verdict", "Score {score} of 100 ({verdict}): {problems}."),
+    // The sides of the part: where the tool comes from. `side.between` is a direction at 45 degrees
+    // between two of them (`top-front`). They stand inside other texts as `{side}`.
+    ("side.back", "back"),
+    ("side.between", "{a}-{b}"),
+    ("side.bottom", "bottom"),
+    ("side.front", "front"),
+    ("side.left", "left"),
+    ("side.right", "right"),
+    ("side.top", "top"),
     // Slots cut at full width.
     ("slot.limit", "{limit} x width or less"),
     ("slot.what", "slot is {width} mm wide and {depth} mm deep in {material}"),
     ("slot.why", "The width matches a common end mill; full-width engagement is assumed. A smaller tool cutting in side passes may be suitable. The 1 x steel limit is extended conservatively to stainless, cast iron and ISO S alloys; other materials use the general pocket ratio."),
+    // SolidCraft run as a program: it exports a design as STEP and applies a fix. `{line}` is its own words.
+    ("solidcraft.failed", "SolidCraft failed (exit {code}); if the command is wrong, set MACHINABILITY_SOLIDCRAFT to its command. Last line: {line}"),
+    ("solidcraft.fix_folder", "fix temp folder: {error}"),
+    ("solidcraft.fix_script", "fix script: {error}"),
+    ("solidcraft.no_design", "SolidCraft saved no design: {error}"),
+    ("solidcraft.no_start", "cannot start SolidCraft ({error}); install SolidCraft so that solidcraft-cli is on PATH, or set MACHINABILITY_SOLIDCRAFT to its command"),
+    ("solidcraft.no_step", "SolidCraft wrote no STEP file: {error}"),
+    ("solidcraft.signal", "a signal"),
     // The smallest tool wants a faster spindle than the machine has. `sfm` is feet per minute at the
     // edge of the tool.
     ("speed.at", "whole part, the smallest tool (D {tool} mm)"),
@@ -79,6 +110,15 @@ pub const ENTRIES: Entries = &[
     ("summary.not_checked", "Not checked: see the notes below."),
     ("summary.setups.one", "{n} setup ({sides})"),
     ("summary.setups.other", "{n} setups ({sides})"),
+    // The score table: its headings and its last row.
+    ("table.capped", "(capped at {cap})"),
+    ("table.findings", "Findings"),
+    ("table.id", "Id"),
+    ("table.places", "Places"),
+    ("table.points_off", "Points off"),
+    ("table.problems", "Problems"),
+    ("table.rule", "Rule"),
+    ("table.total", "Total"),
     // Holes that look like tap drills. `{holes}` is `tapped.holes.*`.
     ("tapped.confirmed", "tap drill for {thread} ({holes}): confirmed, checked as a thread"),
     ("tapped.feature", "{thread} ({holes}): named by the hole feature, checked as a thread"),
@@ -142,6 +182,22 @@ pub const ENTRIES: Entries = &[
     ("undercut.none", "No allowed direction reaches it."),
     ("undercut.part", "Only {directions} reach part of it."),
     ("undercut.what", "{kind} face {face} ({area} mm2) is {percent}% unreachable"),
+    // The verdict of a score. It stands in brackets after the score, or before a full stop.
+    ("verdict.easy", "easy"),
+    ("verdict.hard", "hard"),
+    ("verdict.impossible", "impossible on 3-axis as designed"),
+    ("verdict.moderate", "moderate"),
+    ("verdict.sheet", "{verdict}; better made another way: cut and bent from sheet"),
+    // Where the viewer of a picture stands. The names in `view.unknown` are typed by the user.
+    ("view.back", "Back"),
+    ("view.bottom", "Bottom"),
+    ("view.front", "Front"),
+    ("view.iso", "Iso"),
+    ("view.iso_back", "IsoBack"),
+    ("view.left", "Left"),
+    ("view.right", "Right"),
+    ("view.top", "Top"),
+    ("view.unknown", "view '{view}': use iso, iso-back, top, bottom, front, back, left or right"),
     // Thin flat walls.
     ("wall.high.what", "face {face} is {t} mm thick and {height} mm high"),
     ("wall.tall.measure", "height {height} mm, thickness {t} mm: ratio {ratio}"),

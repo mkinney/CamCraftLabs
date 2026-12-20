@@ -12,22 +12,13 @@ use std::path::Path;
 
 /// The files whose texts are still in the code. Take a file out when its texts move to the
 /// catalog; a new file writes its texts there from the start.
-const NOT_YET: [&str; 16] = [
-    "analysis.rs",
-    "brep.rs",
-    "card.rs",
-    "cbore_table.rs",
-    "closeup.rs",
+const NOT_YET: [&str; 7] = [
     "main.rs",
     "material_list.rs",
     "mcp.rs",
     "mcp_fix.rs",
     "page.rs",
-    "reader.rs",
-    "render.rs",
     "rules.rs",
-    "settings.rs",
-    "table.rs",
     "textout.rs",
 ];
 
@@ -50,10 +41,56 @@ fn code() -> Vec<(String, usize, String)> {
     out
 }
 
-/// True for a text; a path in a serde attribute (`Option::is_none`) is none.
+/// True for a text; a path in a serde attribute (`Option::is_none`) is none, and neither is the
+/// markup of a page or a picture.
 fn is_text(literal: &str) -> bool {
     let path = literal.contains("::") && !literal.contains(' ');
-    !path && reads_as_text(literal)
+    !path && reads_as_text(&without_tags(literal))
+}
+
+/// `literal` with a space for each HTML or SVG tag, and the attributes that a reader sees or
+/// hears (`title`, `aria-label`, `alt`) kept as text.
+fn without_tags(literal: &str) -> String {
+    let plain = literal.replace("\\\"", "\"");
+    let (mut out, mut rest) = (String::new(), plain.as_str());
+    while let Some((before, after)) = rest.split_once('<') {
+        out.push_str(before);
+        let tag = after.starts_with(|c: char| c.is_ascii_alphabetic() || c == '/');
+        match after.split_once('>').filter(|_| tag) {
+            Some((inside, tail)) => {
+                for name in [" title=\"", " aria-label=\"", " alt=\""] {
+                    let value = inside.split_once(name).map(|(_, v)| v);
+                    out.push(' ');
+                    out.push_str(value.and_then(|v| v.split('"').next()).unwrap_or_default());
+                }
+                rest = tail;
+            }
+            None => {
+                out.push('<');
+                rest = after;
+            }
+        }
+    }
+    out + rest
+}
+
+#[test]
+fn markup_is_no_text_but_the_words_in_it_are() {
+    for markup in [
+        r#"<rect class="mv-bg" width="{W}"/>"#,
+        r#"<th class=\"num\">{}</th><td title=\"{}\">{}</td>"#,
+        "<details><summary>{places}</summary>",
+    ] {
+        assert!(!is_text(markup), "{markup}");
+    }
+    for text in [
+        "<tr><th>Total</th>",
+        r#"<td title=\"Points off\">{}</td>"#,
+        r#"<svg role="img" aria-label="Close-up of {n}">"#,
+        "less than {a} < {b}",
+    ] {
+        assert!(is_text(text), "{text}");
+    }
 }
 
 #[test]
