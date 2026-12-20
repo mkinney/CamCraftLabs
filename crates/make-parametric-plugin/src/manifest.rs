@@ -92,7 +92,8 @@ pub fn manifest(version: &str) -> Result<Value, String> {
         "description": t("plugin.description"),
         "min_host_version": MIN_HOST_VERSION,
         "updates": {"github": UPDATES_REPO},
-        "capabilities": ["commands@0.2", "ui@0.1", "user-storage@0.1", "forms@0.1"],
+        // `design` gives the open design's id, which the kept record names (CamCraftLabs#799).
+        "capabilities": ["commands@0.2", "ui@0.1", "user-storage@0.1", "design@0.1", "forms@0.1"],
         "runtime": {
             "module": format!("{ID}.wasm"),
             "commands": COMMANDS,

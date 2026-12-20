@@ -70,7 +70,14 @@ fn unique_ends_when_a_long_stem_and_its_999_numbered_names_are_taken() {
 fn a_long_named_sketch_with_1000_different_dimensions_scans_with_1000_unique_names() {
     // #797: one sketch with a long name and 1000 different dimensions never returned.
     let d = sketch_design(LONG, 1000, |k| 1.0 + k as f64);
-    let groups = within(20, move || scan(&d)).expect("a design of 1000 inputs scans");
+    let checked = d.clone();
+    let groups = within(20, move || {
+        let (doc, details, list) = d;
+        make_parametric_plugin::scan_replies(&doc, &details, &list)
+    });
+    // The entries' scan returns too: these 1000 long names would not fit the panel's record
+    // (#798), so it refuses with the reason.
+    assert!(within(20, move || scan(&checked)).is_err());
     assert_eq!(groups.len(), 1000);
     let mut names: Vec<&str> = groups.iter().map(|g| g.name.as_str()).collect();
     assert!(
@@ -120,16 +127,16 @@ fn a_scan_whose_record_would_not_fit_in_user_storage_is_refused_before_anything_
 #[test]
 fn a_name_that_would_change_what_an_expression_means_is_refused() {
     // The review's open point (CamCraftLabs#751): `e` and `E` were taken. SolidCraft reads a name
-    // written after a number as a product (`2 width`), but `2e-3` and `2e+1` as exponents, so a
-    // parameter `e` would not mean in `2e-3` what it means in `2 e`.
+    // written after a number as a product (`2x+1` is 11 with x = 5), but `2e+1` as an exponent
+    // (20, the PR's headless probe), and `2e1` too, so `e`, `E` and `e1` would not mean one thing.
     for n in [
-        "e", "E", "pi", "PI", "mm", "in", "deg", "sin", "atan2", "mod",
+        "e", "E", "e1", "E10", "e3x", "pi", "PI", "mm", "in", "deg", "sin", "atan2", "mod",
     ] {
         assert!(!names::is_valid(n), "{n} is refused");
     }
-    // No built-in meaning in SolidCraft 0.67.0's expressions (the PR's headless probe): taken.
+    // No built-in meaning in SolidCraft 0.67.0's expressions, and no exponent (the probe): taken.
     for n in [
-        "true", "false", "Pi", "inf", "nan", "NaN", "tau", "e1", "E_2",
+        "true", "false", "Pi", "inf", "nan", "NaN", "tau", "t", "ex", "e_x", "E_2", "x1",
     ] {
         assert!(names::is_valid(n), "{n} is a name");
     }

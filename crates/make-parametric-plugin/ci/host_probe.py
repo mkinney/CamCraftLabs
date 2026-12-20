@@ -27,8 +27,8 @@ sys.path.insert(0, HERE)
 import sequence_check as sq  # noqa: E402
 
 LONG = "PlateWithAVeryLongNameThatTheUserTypedForDocumentationPurposesOnly"
-NAMES = ["e", "E", "true", "false", "Pi", "PI", "pi", "inf", "Inf", "nan", "NaN", "tau", "t",
-         "degree", "none", "unitless"]
+NAMES = ["e", "E", "e1", "E3x", "ex", "e_x", "true", "false", "Pi", "PI", "pi", "inf", "Inf", "nan",
+         "NaN", "tau", "t", "degree", "none", "unitless"]
 
 
 class Session:
@@ -167,8 +167,8 @@ def probe_c(sc, scratch, design):
         s.close()
 
 
-def probe_d(sc_root, package, scratch, solidcraft, design):
-    print("d) scan, tick and rename declared read-only")
+def probe_d(sc, installed, approval, package, scratch, design):
+    print("d) scan, tick and rename declared read-only, after a real scan")
     copy = os.path.join(scratch, "read-package")
     shutil.copytree(package, copy, dirs_exist_ok=True)
     path = os.path.join(copy, "plugin.json")
@@ -180,15 +180,21 @@ def probe_d(sc_root, package, scratch, solidcraft, design):
     with open(path, "w", encoding="utf-8") as f:
         json.dump(m, f)
     z = sq.make_zip(copy, os.path.join(scratch, "read-dist"))
-    sc, installed, approval, fails = sq.install(z, solidcraft, os.path.join(scratch, "read-install"))
-    show("install", fails or "installed")
     s = Session(sc, design, scratch, "d")
-    for entry, params in [("scan", {}), ("tick", {"panel": "make-parametric", "event": "select", "path": "/groups",
-                                                  "row": "g1", "value": None}),
+    ok, _ = run(s, installed, approval, "scan", {})
+    show("scan, declared edit (keeps the panel's record)", ok)
+    _, review = s.call("plugin.install", {"path": z, "dry_run": True})
+    show("reinstall the same plugin with scan, tick and rename read", s.call("plugin.install", {
+        "path": z, "approval": review["approval"], "archive": review["archive"], "approve": {"command_groups": []}}))
+    approval = review["approval"]
+    for entry, params in [("tick", {"panel": "make-parametric", "event": "select", "path": "/groups",
+                                    "row": "g1", "value": None}),
                           ("rename", {"panel": "make-parametric", "event": "edit", "path": "/groups", "row": "g1",
-                                      "value": None})]:
+                                      "value": None}),
+                          ("rename", {"group": "g1", "name": "renamed_one"}),
+                          ("scan", {})]:
         ok, got = run(s, installed, approval, entry, params)
-        show(f"{entry} as read", {"ok": ok, "reply": got})
+        show(f"{entry} as read {json.dumps(params)[:60]}", {"ok": ok, "reply": got})
     s.close()
 
 
@@ -205,8 +211,9 @@ def main(argv):
         return 1
     for probe in (lambda: probe_c(sc, scratch, design),
                   lambda: probe_b(sc, installed, approval, design, scratch),
-                  lambda: probe_d(sc, package, scratch, f["--solidcraft"], design),
-                  lambda: probe_a(sc, installed, approval, scratch)):
+                  lambda: probe_a(sc, installed, approval, scratch),
+                  # Last: it installs a copy with read entries over the plugin.
+                  lambda: probe_d(sc, installed, approval, package, scratch, design)):
         try:
             probe()
         except Exception as e:  # a probe reports; it does not stop the others

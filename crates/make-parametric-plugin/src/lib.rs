@@ -61,19 +61,35 @@ pub fn scan_replies(doc: &Value, details: &[Value], list: &Value) -> Vec<group::
     group::groups(&inputs, &scan::taken_names(list))
 }
 
-/// The most plain-number inputs a scan groups (CamCraftLabs#798).
+/// The most plain-number inputs a scan groups (CamCraftLabs#798): five per feature of a design of
+/// [`MAX_FEATURES`], a bound on the plugin's own work. The grouping and the naming grow about
+/// linearly (tests/security.rs times 2000 groups of one kind); SolidCraft's own budget of an
+/// entry may stop a large scan sooner, with an error and nothing written.
 pub const MAX_INPUTS: usize = 10_000;
 
-/// [`scan_replies`] for the entries: refused, with the reason in the plugin's language, when the
-/// design is too large to list. `document` is the id of the open design.
+/// [`scan_replies`] for the entries, which every entry calls before it writes anything: refused,
+/// with the reason in the plugin's language, when the design has more than [`MAX_INPUTS`] plain
+/// numbers or when the panel's record of its groups would not fit in SolidCraft's user storage
+/// (CamCraftLabs#798). `document` is the id of the open design, which the record keeps.
 pub fn scan_checked(
     doc: &Value,
     details: &[Value],
     list: &Value,
     document: Option<&str>,
 ) -> Result<Vec<group::Group>, String> {
-    let _ = document;
-    Ok(scan_replies(doc, details, list))
+    let features = scan::features(doc);
+    let dims = scan::sketch_dims(details);
+    let ops = scan::operations(details);
+    let inputs = scan::inputs(list, &features, &dims, &ops);
+    let refused = || text::tf("error.too_large", &[("max", &MAX_INPUTS.to_string())]);
+    if inputs.len() > MAX_INPUTS {
+        return Err(refused());
+    }
+    let groups = group::groups(&inputs, &scan::taken_names(list));
+    if !state::fits(&groups, document) {
+        return Err(refused());
+    }
+    Ok(groups)
 }
 
 /// The reply of a scan: the groups as agents read them.

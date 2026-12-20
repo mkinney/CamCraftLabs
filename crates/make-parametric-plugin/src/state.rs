@@ -2,7 +2,7 @@
 //! and a signature of its inputs. A click re-reads the design and takes the kept ticks and names
 //! only when every group still has the same inputs with the same numbers; otherwise the scan is
 //! out of date. Only this small record is kept (SolidCraft gives a plugin 64 KiB of user
-//! storage), not the scan itself.
+//! storage), not the scan itself, with the id of the design it was made for.
 //! Provenance: our own code (CamCraftLabs#742).
 
 use crate::group::Group;
@@ -21,8 +21,9 @@ pub struct Kept {
     pub sig: String,
 }
 
-/// A 64-bit FNV-1a hash of the group's kind and inputs, as hex: equal for the same inputs with
-/// the same expressions.
+/// A 64-bit FNV-1a hash of the group's kind, value, unit and inputs, as hex: equal for the same
+/// inputs with the same expressions and the same value in the same unit (CamCraftLabs#799: the
+/// same text in another unit is another number).
 pub fn sig(g: &Group) -> String {
     let mut h: u64 = 0xcbf2_9ce4_8422_2325;
     let mut eat = |s: &str| {
@@ -32,12 +33,19 @@ pub fn sig(g: &Group) -> String {
         }
     };
     eat(&g.class);
+    eat(&format!("{:016x}", g.value.to_bits()));
+    eat(&g.display);
+    eat(g.unit.as_deref().unwrap_or("\u{1}"));
     for m in &g.members {
         eat(&m.param);
         eat(&m.expression);
     }
     format!("{h:016x}")
 }
+
+/// SolidCraft's user-storage limit for a plugin: the compact JSON of all its keys and values,
+/// 64 KiB (its `craft-plugin` crate, `MAX_USER_STORAGE_BYTES`, v0.67.0). The plugin keeps one key.
+pub const MAX_BYTES: usize = 64 * 1024;
 
 /// The record of `groups`.
 pub fn save(groups: &[Group]) -> Value {
@@ -63,27 +71,36 @@ pub fn load(v: &Value) -> Option<Vec<Kept>> {
         .collect()
 }
 
-/// The record of `groups` for the design `document`.
+/// The record of `groups` for the design `document` (the `document_id` of SolidCraft's design
+/// token, CamCraftLabs#799).
 pub fn save_in(groups: &[Group], document: Option<&str>) -> Value {
-    let _ = document;
-    save(groups)
+    let mut v = save(groups);
+    v["document"] = json!(document);
+    v
 }
 
-/// The kept groups of a record made for the design `document`.
+/// The kept groups of a record made for the design `document`; none for a record of another
+/// design, so a copy of the part is not scanned yet.
 pub fn load_in(v: &Value, document: Option<&str>) -> Option<Vec<Kept>> {
-    let _ = document;
+    if v.get("document").and_then(Value::as_str) != document {
+        return None;
+    }
     load(v)
 }
 
-/// True when the record of `groups` fits in the plugin's user storage.
+/// True when the record of `groups` fits in the plugin's user storage, as SolidCraft counts it.
 pub fn fits(groups: &[Group], document: Option<&str>) -> bool {
-    let _ = (groups, document);
-    true
+    json!({ KEY: save_in(groups, document) }).to_string().len() <= MAX_BYTES
 }
 
-/// The groups a direct Apply uses: `fresh` with the kept ticks and names.
+/// The groups a direct Apply uses: `fresh` when nothing was kept, `fresh` with the kept ticks and
+/// names while the kept scan is current, and [`Refusal::Stale`] when it is not (CamCraftLabs#799:
+/// a fresh scan's default ticks would undo what the user unticked).
 pub fn for_direct(fresh: Vec<Group>, kept: Option<&[Kept]>) -> Result<Vec<Group>, Refusal> {
-    Ok(kept.and_then(|k| merge(fresh.clone(), k)).unwrap_or(fresh))
+    match kept {
+        None => Ok(fresh),
+        Some(k) => merge(fresh, k).ok_or(Refusal::Stale),
+    }
 }
 
 /// `fresh` with the kept ticks and names, or `None` when the design no longer has the groups

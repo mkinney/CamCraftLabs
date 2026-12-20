@@ -153,7 +153,8 @@ fn bad_taken_and_unknown_names_are_refused_before_any_call() {
         assert_eq!(plan(&one(word), &gs, &taken), Err(bad()));
         assert_eq!(check_name(word, &holes, &gs, &taken), Err(bad()));
     }
-    for free in ["e", "x", "t", "oz", "kg_max"] {
+    // `e` and `E` are refused since CamCraftLabs#751 (tests/security.rs).
+    for free in ["x", "t", "oz", "kg_max"] {
         assert_eq!(check_name(free, &holes, &gs, &taken), Ok(()), "{free}");
     }
     // `wall` is a user parameter of the design, `d3` one of its inputs.

@@ -7,6 +7,7 @@
 use crate::names::{self, Stem};
 use crate::scan::{Input, Quantity, Source};
 use serde_json::{Value, json};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 /// One input of a group: what `parameters.change` sets, and where it is.
 #[derive(Debug, Clone, PartialEq)]
@@ -99,6 +100,12 @@ fn same(a: f64, b: f64) -> bool {
     (a - b).abs() <= 1e-9 * a.abs().max(b.abs()).max(1.0)
 }
 
+/// `x` as a key that sorts as the number does (a finite `f64`'s bits, the sign flipped).
+fn order(x: f64) -> u64 {
+    let b = x.to_bits();
+    if b >> 63 == 1 { !b } else { b | 1 << 63 }
+}
+
 /// A number as the panel writes it: no trailing zeros, at most six decimals.
 pub fn number(x: f64) -> String {
     let s = format!("{x:.6}");
@@ -124,51 +131,98 @@ fn expression_of(i: &Input) -> (String, Option<String>) {
     (i.expression.clone(), unit)
 }
 
+/// Gives each name once (CamCraftLabs#797, #798). It keeps the used names in a set and the next
+/// number of each stem, so many groups of one stem are named in one pass, not by searching the
+/// whole list from `_2` for each.
+pub struct Namer {
+    taken: HashSet<String>,
+    next: HashMap<String, usize>,
+}
+
+impl Namer {
+    /// A namer for which the names `taken` are used.
+    pub fn new(taken: impl IntoIterator<Item = String>) -> Namer {
+        Namer {
+            taken: taken.into_iter().collect(),
+            next: HashMap::new(),
+        }
+    }
+
+    /// `stem` made unique among the names used so far, and used from now on: `hole_dia`,
+    /// `hole_dia_2`, … The stem is cut so that its number always fits in [`names::MAX_NAME`]:
+    /// a 60-byte stem's 1000th name is 59 bytes and `_1000`. Two numbers never give the same name
+    /// (`_` and a digit differ where the shorter number starts), so the search ends within one
+    /// try more than there are used names; the bound is there all the same.
+    pub fn unique(&mut self, stem: &str) -> String {
+        let mut base = if names::is_valid(stem) {
+            stem.to_string()
+        } else {
+            format!("p_{}", names::snake(stem))
+        };
+        base.truncate(names::MAX_NAME - 4);
+        let start = self.next.get(&base).copied().unwrap_or(1);
+        let mut name = base.clone();
+        for k in start..=start + self.taken.len() + 1 {
+            name = if k == 1 {
+                base.clone()
+            } else {
+                let number = format!("_{k}");
+                let cut = base.len().min(names::MAX_NAME - number.len());
+                // The base is ASCII (a valid name or `p_` and snake case), so any cut is a boundary.
+                format!("{}{number}", base.get(..cut).unwrap_or(&base))
+            };
+            if names::is_valid(&name) && !self.taken.contains(&name) {
+                self.next.insert(base, k + 1);
+                break;
+            }
+        }
+        self.taken.insert(name.clone());
+        name
+    }
+}
+
 /// `stem` made unique among `taken` (the design's names and earlier groups'): `hole_dia`,
 /// `hole_dia_2`, …
 pub fn unique(stem: &str, taken: &[String]) -> String {
-    let mut base = if names::is_valid(stem) {
-        stem.to_string()
-    } else {
-        format!("p_{}", names::snake(stem))
-    };
-    base.truncate(names::MAX_NAME - 4);
-    let free = |n: &str| names::is_valid(n) && !taken.iter().any(|t| t == n);
-    if free(&base) {
-        return base;
-    }
-    (2..)
-        .map(|k| format!("{base}_{k}"))
-        .find(|n| free(n))
-        .unwrap_or(base)
+    Namer::new(taken.iter().cloned()).unique(stem)
 }
 
 /// The groups of `inputs`, proposed ones first, each named uniquely among `taken` (the names of
 /// every parameter of the design) and the earlier groups.
 pub fn groups(inputs: &[Input], taken: &[String]) -> Vec<Group> {
     let mut found: Vec<(Stem, Vec<&Input>)> = Vec::new();
+    // The groups of each kind and quantity by value (CamCraftLabs#798): an input is compared only
+    // with the groups of its kind whose value is within rounding of its own, and joins the first
+    // made of them, as a search of every group did.
+    let mut of_kind: HashMap<(String, Quantity), BTreeMap<u64, Vec<usize>>> = HashMap::new();
     for i in inputs {
         let s = names::stem_of(i);
-        match found.iter_mut().find(|(g, members)| {
-            g.class == s.class
-                && members[0].quantity == i.quantity
-                && same(members[0].value, i.value)
-        }) {
-            Some((_, members)) => members.push(i),
-            None => found.push((s, vec![i])),
+        let kind = of_kind.entry((s.class.clone(), i.quantity)).or_default();
+        let near = 2e-9 * i.value.abs().max(1.0);
+        let first = kind
+            .range(order(i.value - near)..=order(i.value + near))
+            .flat_map(|(_, ks)| ks)
+            .copied()
+            .filter(|&k| found[k].1.first().is_some_and(|m| same(m.value, i.value)))
+            .min();
+        match first {
+            Some(k) => found[k].1.push(i),
+            None => {
+                kind.entry(order(i.value)).or_default().push(found.len());
+                found.push((s, vec![i]));
+            }
         }
     }
     let ticked = |(s, m): &(Stem, Vec<&Input>)| m.len() > 1 || s.main;
     // Proposed groups first, each part in the order the design lists its inputs.
     found.sort_by_key(|g| !ticked(g));
-    let mut names: Vec<String> = taken.to_vec();
+    let mut names = Namer::new(taken.iter().cloned());
     found
         .iter()
         .enumerate()
         .map(|(k, g)| {
             let (stem, members) = g;
-            let name = unique(&stem.name, &names);
-            names.push(name.clone());
+            let name = names.unique(&stem.name);
             let first = members[0];
             let (expression, unit) = expression_of(first);
             let display = match first.unit.as_str() {

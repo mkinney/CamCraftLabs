@@ -13,7 +13,7 @@ use crate::plan::{self, Refusal};
 use crate::text::{t, tf};
 use crate::{scan, state};
 use craft::plugin::types::{Datum, FieldFailure, PluginError, Value as WitValue};
-use craft::plugin::{commands, forms, ui, user_storage};
+use craft::plugin::{commands, design_state, forms, ui, user_storage};
 use serde_json::{Value, json};
 
 struct Plugin;
@@ -33,7 +33,17 @@ fn run(command: &str, args: &Value) -> Result<Value, PluginError> {
 // `fn to_wit`: the panel's cells as `ui.set-data` takes them (shared, CamCraftLabs#575).
 plugin_panel::wit_data!();
 
-/// The design read now: its groups and every parameter name it has.
+/// The id of the open design (SolidCraft's design token), which the kept record names.
+fn document() -> Result<Option<String>, PluginError> {
+    let token: Value = serde_json::from_str(&design_state::get_token()?).unwrap_or(Value::Null);
+    Ok(token
+        .get("document_id")
+        .and_then(Value::as_str)
+        .map(String::from))
+}
+
+/// The design read now: its groups and every parameter name it has. Refused before any write
+/// when it is too large to list or to keep (CamCraftLabs#798).
 fn scan_design() -> Result<Scanned, PluginError> {
     let doc = run("document.inspect", &json!({"timeline": "summary"}))?;
     let features = scan::features(&doc);
@@ -49,19 +59,23 @@ fn scan_design() -> Result<Scanned, PluginError> {
         .map(|(command, args)| run(command, args))
         .collect::<Result<Vec<_>, _>>()?;
     let list = run("parameters.list", &json!({}))?;
-    let groups = crate::scan_replies(&doc, &details, &list);
+    let groups = crate::scan_checked(&doc, &details, &list, document()?.as_deref())
+        .map_err(PluginError::Unsupported)?;
     Ok((groups, scan::taken_names(&list)))
 }
 
-/// What the panel keeps, if it kept anything.
+/// What the panel keeps for the open design, if it kept anything (CamCraftLabs#799: a record of
+/// another design is none).
 fn kept() -> Result<Option<Vec<state::Kept>>, PluginError> {
+    let document = document()?;
     Ok(user_storage::get(state::KEY)?
         .and_then(|t| serde_json::from_str::<Value>(&t).ok())
-        .and_then(|v| state::load(&v)))
+        .and_then(|v| state::load_in(&v, document.as_deref())))
 }
 
 fn keep(groups: &[Group]) -> Result<(), PluginError> {
-    user_storage::set(state::KEY, &state::save(groups).to_string())
+    let record = state::save_in(groups, document()?.as_deref());
+    user_storage::set(state::KEY, &record.to_string())
 }
 
 /// The groups of the design and every parameter name it has.
@@ -174,10 +188,12 @@ fn apply(params: &Value) -> Result<Value, PluginError> {
             Err(r) => return say(&r.text()),
         }
     } else {
-        // A direct call keeps the panel's names while the panel's scan is current.
+        // A direct call keeps the panel's names while the panel's scan is current, and is
+        // refused when it is not (CamCraftLabs#799); with nothing kept it takes a fresh scan.
         let (fresh, taken) = scan_design()?;
-        let merged = kept()?.and_then(|k| state::merge(fresh.clone(), &k));
-        (merged.unwrap_or(fresh), taken)
+        let groups = state::for_direct(fresh, kept()?.as_deref())
+            .map_err(|r| invalid("groups", r.text()))?;
+        (groups, taken)
     };
     let refuse = |r: Refusal| -> Result<Value, PluginError> {
         if from_panel {
