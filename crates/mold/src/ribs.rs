@@ -4,7 +4,8 @@
 //! nominal wall; the spacing of neighbouring ribs is checked in `rib_spacing`.
 //! Provenance: our own geometry; the limits are in data/mold/rules.json.
 
-use crate::hit::{Hit, HitSpec, face_list, hit, p3};
+use crate::catalog::{f1, f2, rib_place, sentences, tr};
+use crate::hit::{Hit, HitSpec, face_list, hit};
 use crate::rules::Rules;
 use crate::sample::Field;
 use crate::topo::{adjacency, is_concave, is_sharp, middle, pair};
@@ -171,12 +172,7 @@ pub fn check(
     for r in &ribs {
         let (tr, source) = limits.ratio(&[r.base], tr, rules);
         let faces = vec![r.sides[0], r.sides[1]];
-        let place = format!(
-            "rib faces {} on face F{} near {}",
-            face_list(&faces),
-            r.base,
-            p3(r.at)
-        );
+        let place = rib_place(&faces, r.base, r.at);
         let mut add = |what: String, measured: String, limit: String| {
             out.push(hit(
                 rules,
@@ -186,10 +182,16 @@ pub fn check(
                     what,
                     detail: place.clone(),
                     measure: Some((measured, limit)),
-                    extra: format!(
-                        "The rib is {:.2} mm thick, {:.1} mm high and {:.1} mm long; the nominal wall is {nominal:.2} mm. {source}",
-                        r.thickness, r.height, r.length
-                    ),
+                    extra: sentences(&[
+                        tr!(
+                            "rib.why",
+                            t = f2(r.thickness),
+                            height = f1(r.height),
+                            length = f1(r.length),
+                            nominal = f2(nominal)
+                        ),
+                        source.clone(),
+                    ]),
                     first_fix: None,
                     faces: faces.clone(),
                     at: r.at,
@@ -198,16 +200,24 @@ pub fn check(
         };
         if nominal > 1.0 + 1e-6 && r.thickness > tr * nominal + 1e-6 {
             add(
-                format!("rib {} is {:.2} mm thick", face_list(&faces), r.thickness),
-                format!("thickness {:.2} mm", r.thickness),
-                format!("at most {:.2} mm ({tr} x the wall)", tr * nominal),
+                tr!(
+                    "rib.thick.what",
+                    faces = face_list(&faces),
+                    t = f2(r.thickness)
+                ),
+                tr!("rib.thick.measure", t = f2(r.thickness)),
+                tr!("rib.thick.limit", max = f2(tr * nominal), ratio = tr),
             );
         }
         if r.height > hr * nominal + 1e-6 {
             add(
-                format!("rib {} is {:.1} mm high", face_list(&faces), r.height),
-                format!("height {:.1} mm", r.height),
-                format!("at most {:.1} mm ({hr} x the wall)", hr * nominal),
+                tr!(
+                    "rib.tall.what",
+                    faces = face_list(&faces),
+                    height = f1(r.height)
+                ),
+                tr!("rib.tall.measure", height = f1(r.height)),
+                tr!("rib.tall.limit", max = f1(hr * nominal), ratio = hr),
             );
         }
     }

@@ -116,7 +116,7 @@ pub(crate) fn braced_by(
         } else {
             continue;
         };
-        let kind = if boss { "boss" } else { "wall or rib" };
+        let kind = if boss { "gusset.boss" } else { "gusset.wall" };
         out.push((top(brep, field, &faces, up) - level, kind, faces));
     }
     out

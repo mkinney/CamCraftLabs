@@ -3,6 +3,7 @@
 //! Provenance: our own code (the layout is the `findings` crate's).
 
 use crate::Analysis;
+use crate::text::{f0, f2, tr};
 use findings::ShopReport;
 
 /// The faces of each finding as `face <k>` (the analysis's own face numbers), for a caller that
@@ -16,7 +17,7 @@ pub fn face_numbers(a: &Analysis) -> Vec<Vec<String>> {
             a.marks
                 .get(n)
                 .filter(|m| m.rule_id == f.rule_id)
-                .map(|m| m.faces.iter().map(|k| format!("face {k}")).collect())
+                .map(|m| m.faces.iter().map(|k| tr!("shop.face", face = k)).collect())
                 .unwrap_or_default()
         })
         .collect()
@@ -25,21 +26,23 @@ pub fn face_numbers(a: &Analysis) -> Vec<Vec<String>> {
 /// The report of `a`; `faces[n]` names the faces of finding `n`. The part is the file name
 /// without its folder: a report goes to a shop, the folder does not.
 pub fn report(a: &Analysis, faces: &[Vec<String>]) -> ShopReport {
-    let verdict = format!(
-        "Score {:.0} of 100 ({}): {}.",
-        a.score, a.verdict, a.problems
+    let verdict = tr!(
+        "shop.verdict",
+        score = f0(a.score),
+        verdict = a.verdict,
+        problems = a.problems
     );
     let settings = vec![
-        ("Material".to_string(), a.material.clone()),
+        (tr!("shop.material"), a.material.clone()),
         (
-            "Smallest tool radius".to_string(),
-            format!("{:.2} mm", a.tool_min_radius),
+            tr!("shop.radius"),
+            tr!("shop.mm", radius = f2(a.tool_min_radius)),
         ),
-        ("Coolant".to_string(), a.coolant.label().to_string()),
-        ("Setups".to_string(), a.setups_text.clone()),
+        (tr!("shop.coolant"), a.coolant.label().to_string()),
+        (tr!("shop.setups"), a.setups_text.clone()),
     ];
     ShopReport::new(
-        "Machinability",
+        &tr!("shop.title"),
         &findings::part_name(&a.file),
         &verdict,
         settings,

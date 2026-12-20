@@ -107,6 +107,51 @@ class Changelog(Folder):
                     log.read_text())
                 self.assertEqual(list((plugin / "changelog.d").iterdir()), [])
 
+    def test_every_crate_with_a_changelog_is_found(self):
+        self.write("crates/old/CHANGELOG.md", "# Changelog\n\n## [Unreleased]\n")
+        self.write("crates/new/changelog.d/3-a.md", "- New plugin.\n")
+        self.write("crates/lib/src/lib.rs", "\n")
+        self.write("crates/stray.md", "\n")
+        got = [c.name for c in changelog.plugins(self.root)]
+        self.assertEqual(got, ["new", "old"])
+
+    def test_a_new_plugin_has_fragments_only_and_its_first_release_writes_the_changelog(self):
+        plugin = self.root / "crates/new"
+        self.write("crates/new/changelog.d/3-a.md", "- New plugin.\n")
+        self.write("crates/new/changelog.d/4-b.md", "- And a panel.\n")
+        found, problems = changelog.fragments(plugin)
+        self.assertEqual((len(found), problems), (2, []))
+        self.assertEqual(changelog.release(plugin, "0.1.0", "2026-12-20"), 2)
+        self.assertEqual(
+            (plugin / "CHANGELOG.md").read_text(encoding="utf-8"),
+            "# Changelog\n\n## [Unreleased]\n\n## [0.1.0] - 2026-12-20\n\n- And a panel.\n- New plugin.\n")
+        self.assertEqual(changelog.fragments(plugin), ([], []))
+
+    def test_a_changelog_written_by_hand_for_a_new_plugin_is_a_problem(self):
+        self.write("crates/new/CHANGELOG.md", "# Changelog\n\n## 0.1.0\n\n- New plugin.\n")
+        self.assertEqual(changelog.fragments(self.root / "crates/new")[1], [
+            "CHANGELOG.md: no [Unreleased] heading", "CHANGELOG.md: write the heading of 0.1.0 as ## [0.1.0]"])
+
+    def test_a_version_is_released_once_in_either_spelling(self):
+        for heading in ("## [0.1.0] - Unreleased", "## 0.1.0"):
+            with self.subTest(heading=heading):
+                original = self.LOG.replace("## [0.1.0] - 2026-01-01", heading)
+                log = self.write("p/CHANGELOG.md", original)
+                fragment = self.write("p/changelog.d/7-a.md", "- Seven.\n")
+                with self.assertRaisesRegex(ValueError, "0.1.0"):
+                    changelog.release(self.root / "p", "0.1.0", "2026-02-02")
+                self.assertEqual(log.read_text(), original)
+                self.assertTrue(fragment.is_file())
+
+    def test_a_folder_with_no_changelog_is_refused(self):
+        typo = str(self.root / "crates/typo-plugin")
+        for extra in ([], ["--release", "0.1.0", "--date", "2026-12-20"]):
+            with self.subTest(extra=extra):
+                run = subprocess.run(
+                    ["python3", str(HERE / "changelog.py"), typo, *extra], capture_output=True, text=True)
+                self.assertEqual(run.returncode, 2)
+                self.assertIn("no CHANGELOG.md and no changelog.d/", run.stderr)
+
     def test_what_breaks_the_rules_is_named(self):
         self.write("p/CHANGELOG.md", self.LOG.replace("[Unreleased]\n", "[Unreleased]\n\n- By hand.\n"))
         self.write("p/changelog.d/notes.md", "- x\n")
@@ -226,8 +271,10 @@ class Split(Folder):
 class ThisRepository(unittest.TestCase):
     def test_every_decision_gives_a_row_and_every_entry_is_a_fragment(self):
         self.assertEqual(decisions.rows()[1], [])
-        for name in changelog.PLUGINS:
-            self.assertEqual(changelog.fragments(ROOT / name)[1], [], name)
+        found = changelog.plugins()
+        self.assertIn(ROOT / "crates/moldability-plugin", found)
+        for crate in found:
+            self.assertEqual(changelog.fragments(crate)[1], [], crate.name)
 
 
 if __name__ == "__main__":

@@ -99,7 +99,10 @@ def main(review, out, langs):
 
 
 def mark_no_source(review, out, lg, book_terms):
-    """A cell with no termbase, catalog or book source becomes 'no source found', with what was searched."""
+    """A cell with no termbase, catalog or book source becomes 'no source found', with what was searched.
+    A book-only language (he, id, th: no IATE or TERMIUM coverage, so no <lang>.tsv) has no cells to mark."""
+    if not os.path.exists(os.path.join(out, lg + '.tsv')):
+        return
     path = os.path.join(review, lg + '-nosource.txt')
     searched = {}
     if os.path.exists(path):

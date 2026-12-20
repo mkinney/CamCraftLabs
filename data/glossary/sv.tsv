@@ -12,7 +12,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	sv			needs book source	no termbase entry in the shop sense
 11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	sv			needs book source	accepted entry has no term in this language
 12	link	CAM: non-cutting connection move between passes (also UI: hyperlink, file link)	sv			no source found	book pass: no source found (searched Haas SV mill manual, EU 2023/1230 SV, Alfa-Laval EN-RU-SV glossary, Schlomann 1916 SV vol. I; no Swedish word found in this sense)
-13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	sv			no source found	book pass: no source found (searched Haas SV mill manual, EU 2023/1230 SV, Alfa-Laval EN-RU-SV glossary, Schlomann 1916 SV vol. I; no Swedish word found in this sense)
+13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	sv			needs book source	no termbase entry; see sv-books.tsv
 14	tab	CAM: small bridge of material left so a cut part stays attached (also UI: a page tab)	sv			needs book source	no termbase entry in the shop sense
 15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	sv	ritning	IATE 1406148	medium	
 16	feed	the speed at which the tool moves through the material while cutting	sv	matningshastighet	IATE 1623514	high	also: matning per slag (IATE 1629322, medium)
@@ -222,7 +222,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 220	soft jaws	machinable jaws cut to fit the part	sv			needs book source	no termbase entry in the shop sense
 221	speeds and feeds	the spindle speed and feed rate chosen for a cut	sv			no source found	book pass: no source found (searched Haas SV mill manual, EU 2023/1230 SV, Alfa-Laval EN-RU-SV glossary, Schlomann 1916 SV vol. I; no Swedish word found in this sense)
 222	spot drill	short stiff drill used to start a hole at an exact location before drilling	sv			needs book source	no termbase entry in the shop sense
-223	stock to leave	material deliberately left on for a later finishing pass	sv			no source found	book pass: no source found (searched Haas SV mill manual, EU 2023/1230 SV, Alfa-Laval EN-RU-SV glossary, Schlomann 1916 SV vol. I; no Swedish word found in this sense)
+223	stock to leave	material deliberately left on for a later finishing pass	sv			needs book source	no termbase entry; see sv-books.tsv
 224	swarf	multi-axis cut with the side of the tool along a ruled wall	sv			no source found	book pass: no source found (searched Haas SV mill manual, EU 2023/1230 SV, Alfa-Laval EN-RU-SV glossary, Schlomann 1916 SV vol. I; no Swedish word found in this sense)
 225	weldment	frame or structure made of welded members	sv	svetskonstruktion	IATE 1432418	high	x-check 2026-12-19: spelling corrected from svetskontruktion (the termbase export spells it so)
 226	kerf	width of material removed by a saw, laser, plasma or wire	sv	skåra	IATE 1433339	high	
@@ -282,7 +282,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 280	cut-off	parting the part from the bar	sv	kapa	IATE 1421694	medium	
 281	engrave	cutting shallow text or lines with a pointed tool	sv			needs book source	no termbase entry in the shop sense
 282	mill-turn	machine that both mills and turns	sv			no source found	book pass: no source found (searched Haas SV mill manual, EU 2023/1230 SV, Alfa-Laval EN-RU-SV glossary, Schlomann 1916 SV vol. I; no Swedish word found in this sense)
-283	minor diameter	smallest diameter of a thread	sv			no source found	book pass: no source found (searched Haas SV mill manual, EU 2023/1230 SV, Alfa-Laval EN-RU-SV glossary, Schlomann 1916 SV vol. I; no Swedish word found in this sense)
+283	minor diameter	smallest diameter of a thread	sv			needs book source	no termbase entry; see sv-books.tsv
 284	nose radius	corner radius at the tip of a turning insert	sv	hörnradie	IATE 1626706	low	x-check 2026-12-19: corner radius; insert nose radius is nosradie; suggested: nosradie (needs a source and a native check); was high
 285	roughness	measure of fine surface texture (Ra)	sv	ytjämnhet	IATE 1145970	high	
 286	trochoidal	looping toolpath that keeps engagement low in slots	sv			no source found	book pass: no source found (searched Haas SV mill manual, EU 2023/1230 SV, Alfa-Laval EN-RU-SV glossary, Schlomann 1916 SV vol. I; no Swedish word found in this sense)

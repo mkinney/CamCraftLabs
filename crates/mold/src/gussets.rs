@@ -6,13 +6,14 @@
 //! feature (CamCraftLabs#624). The rib check leaves a gusset out (`ribs::find`).
 //! Provenance: our own geometry; the limits and the sources are in data/mold/rules.json.
 
+use crate::catalog::{f0, f1, f2, sure, tr};
 use crate::gusset_braced::{braced_by, reach};
 use crate::hit::{Hit, HitSpec, face_list, hit, p3};
 use crate::ribs::{inside_neighbours, opposite};
 use crate::rules::Rules;
 use crate::sample::Field;
 use crate::topo::{is_concave, is_sharp, middle, pair};
-use findings::{Confidence, Severity, Suggestion};
+use findings::{Severity, Suggestion};
 use machinability::brep::{Brep, Face};
 use machinability::geom::{V, cross, dot, sub, unit};
 use std::collections::BTreeSet;
@@ -150,14 +151,6 @@ pub fn find(brep: &Brep, field: &Field, pull: V) -> Vec<Gusset> {
     out
 }
 
-fn fix(text: String, trade_off: &str) -> Suggestion {
-    Suggestion {
-        fix: text,
-        trade_off: trade_off.into(),
-        confidence: Confidence::Sure,
-    }
-}
-
 /// The limits of MOLD-GUSSET.
 struct Limits {
     height: f64,
@@ -172,94 +165,92 @@ type Row = (Option<Severity>, String, (String, String), Suggestion);
 
 fn rows(g: &Gusset, l: &Limits) -> Vec<Row> {
     let (h, t) = (g.height / g.braced_height, g.thickness / l.nominal);
-    let (pc_h, pc_t) = (100.0 * h, 100.0 * t);
+    let (pc_h, pc_t) = (f0(100.0 * h), f0(100.0 * t));
+    let braced = tr!(g.braced_kind);
+    let (low, high) = (f2(l.note * l.nominal), f2(l.thick * l.nominal));
     let mut out: Vec<Row> = Vec::new();
     if h > l.height + 1e-6 {
-        let to = l.height * g.braced_height;
+        let to = f1(l.height * g.braced_height);
         out.push((
             None,
-            format!(
-                "{:.1} mm high, {pc_h:.0} % of the {}",
-                g.height, g.braced_kind
+            tr!(
+                "gusset.tall.what",
+                height = f1(g.height),
+                percent = pc_h,
+                braced = braced
             ),
             (
-                format!(
-                    "height {:.1} mm ({pc_h:.0} % of the {})",
-                    g.height, g.braced_kind
+                tr!(
+                    "gusset.tall.measure",
+                    height = f1(g.height),
+                    percent = pc_h,
+                    braced = braced
                 ),
-                format!(
-                    "at most {to:.1} mm ({:.0} % of {:.1} mm)",
-                    100.0 * l.height,
-                    g.braced_height
+                tr!(
+                    "gusset.tall.limit",
+                    max = to,
+                    percent = f0(100.0 * l.height),
+                    height = f1(g.braced_height)
                 ),
             ),
-            fix(
-                format!(
-                    "Lower the gusset to at most {to:.1} mm, under the top of the {} it braces.",
-                    g.braced_kind
-                ),
-                "The feature is braced over a little less of its height.",
+            sure(
+                tr!("gusset.tall.fix", max = to, braced = braced),
+                tr!("gusset.tall.cost"),
             ),
         ));
     }
-    let measured = format!("thickness {:.2} mm ({pc_t:.0} % of the wall)", g.thickness);
+    let thick = f2(g.thickness);
+    let measured = tr!("gusset.thick.measure", t = thick, percent = pc_t);
     if t > l.thick + 1e-6 {
-        let to = l.thick * l.nominal;
         out.push((
             None,
-            format!("{:.2} mm thick, {pc_t:.0} % of the wall", g.thickness),
+            tr!("gusset.thick.what", t = thick, percent = pc_t),
             (
                 measured,
-                format!("at most {to:.2} mm ({} x the wall)", l.thick),
+                tr!("gusset.thick.limit", max = high, ratio = l.thick),
             ),
-            fix(
-                format!(
-                    "Thin the gusset to {:.2} to {to:.2} mm ({} to {} x the wall).",
-                    l.note * l.nominal,
-                    l.note,
-                    l.thick
+            sure(
+                tr!(
+                    "gusset.thick.fix",
+                    min = low,
+                    max = high,
+                    low = l.note,
+                    high = l.thick
                 ),
-                "A thinner gusset braces less; add a gusset if it must.",
+                tr!("gusset.thick.cost"),
             ),
         ));
     } else if t >= l.note - 1e-6 {
         out.push((
             Some(Severity::Note),
-            format!(
-                "{:.2} mm thick, {pc_t:.0} % of the wall: a sink may show where it matters",
-                g.thickness
-            ),
+            tr!("gusset.thick.note.what", t = thick, percent = pc_t),
             (
                 measured,
-                format!(
-                    "{} to {} x the wall ({:.2} to {:.2} mm)",
-                    l.note,
-                    l.thick,
-                    l.note * l.nominal,
-                    l.thick * l.nominal
+                tr!(
+                    "gusset.thick.note.limit",
+                    low = l.note,
+                    high = l.thick,
+                    min = low,
+                    max = high
                 ),
             ),
-            fix(
-                format!(
-                    "Thin the gusset to {:.2} mm ({} x the wall) where a sink must not show.",
-                    l.note * l.nominal,
-                    l.note
-                ),
-                "A thinner gusset braces less.",
+            sure(
+                tr!("gusset.thick.note.fix", min = low, ratio = l.note),
+                tr!("gusset.thick.note.cost"),
             ),
         ));
     }
     if g.sharp {
         out.push((
             Some(Severity::Note),
-            format!("sharp inside corner where it meets the {}: air is trapped there", g.braced_kind),
+            tr!("gusset.sharp.what", braced = braced),
             (
-                "inside radius 0 mm".into(),
-                format!("inside radius at least {:.2} mm (the MOLD-CORNER limit)", l.radius),
+                tr!("corner.sharp.measure"),
+                tr!("gusset.sharp.limit", min = f2(l.radius)),
             ),
-            fix(
-                format!("Round the corner between the gusset and the {} with a radius of at least {:.2} mm.", g.braced_kind, l.radius),
-                "A little more material in the corner.",
+            sure(
+                tr!("gusset.sharp.fix", braced = braced, min = f2(l.radius)),
+                tr!("gusset.sharp.cost"),
             ),
         ));
     }
@@ -285,26 +276,34 @@ pub fn check(
         let (h, t) = (g.height / g.braced_height, g.thickness / nominal);
         let faces = vec![g.sides[0], g.sides[1]];
         let label = face_list(&faces);
-        let extra = format!(
-            "The gusset is {:.1} mm high, {:.0} % of the {:.1} mm {} it braces (height ratio {h:.2}), and {:.2} mm thick, {:.0} % of the nominal wall of {nominal:.2} mm (thickness ratio {t:.2}). Its base along the wall is {:.1} mm; about {TYPICAL_BASE} x the wall ({:.1} mm) is typical (a tip, not a limit).",
-            g.height,
-            100.0 * h,
-            g.braced_height,
-            g.braced_kind,
-            g.thickness,
-            100.0 * t,
-            g.length,
-            TYPICAL_BASE * nominal,
+        let extra = tr!(
+            "gusset.why",
+            height = f1(g.height),
+            h_percent = f0(100.0 * h),
+            braced_height = f1(g.braced_height),
+            braced = tr!(g.braced_kind),
+            h = f2(h),
+            thick = f2(g.thickness),
+            t_percent = f0(100.0 * t),
+            nominal = f2(nominal),
+            t = f2(t),
+            length = f1(g.length),
+            typical = TYPICAL_BASE,
+            typical_mm = f1(TYPICAL_BASE * nominal),
         );
-        let detail = format!("gusset faces {label} on face F{} near {}", g.base, p3(g.at));
+        let detail = tr!("gusset.place", faces = label, base = g.base, at = p3(g.at));
         for (severity, what, measure, first_fix) in rows(&g, &l) {
             out.push(hit(
                 rules,
                 HitSpec {
                     rule: "MOLD-GUSSET",
                     severity,
-                    what: format!(
-                        "gusset {label} (height ratio {h:.2}, thickness ratio {t:.2}): {what}"
+                    what: tr!(
+                        "gusset.what",
+                        faces = label,
+                        h = f2(h),
+                        t = f2(t),
+                        problem = what
                     ),
                     detail: detail.clone(),
                     measure: Some(measure),
