@@ -101,7 +101,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 497	overcut	material removed beyond the model surface (also over-cut)	bg	прекомерно снемане	agent claude-opus-5-5 2026-12-19	agent-doubt	below the model surface; not подрязване, which is the undercut
 498	material left	material still standing above the model surface after cutting	bg	остатъчен материал	agent claude-opus-5-5 2026-12-19	agent	
 499	flip	turn the part over to machine the other side in another setup	bg	обръщане на детайла	agent claude-opus-5-5 2026-12-19	agent	to the other side, in another setup
-500	re-clamp	release the part and clamp it again in a new position	bg	презатягам	agent claude-opus-5-5 2026-12-19	agent	the part in a new position; not with more force
+500	re-clamp	release the part and clamp it again in a new position	bg	закрепвам повторно	agent claude-opus-5-5 2026-12-19	agent	the part, in a new position; презатягам is to tighten again or too much
 501	ball end mill	end mill whose tip is a half sphere	bg	сферична фреза	agent claude-opus-5-5 2026-12-19	agent	
 502	lollipop cutter	cutter with a ball tip on a thinner neck, used to reach under overhangs	bg	сферична фреза с шийка	agent claude-opus-5-5 2026-12-19	agent-doubt	
 503	T-slot cutter	disc-shaped cutter on a narrow neck that widens the bottom of a slot	bg	фреза за Т-образни канали	agent claude-opus-5-5 2026-12-19	agent	

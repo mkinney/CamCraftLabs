@@ -82,8 +82,8 @@ rank	term	meaning	language	native_term	source	confidence	note
 478	thread depth	length of full thread measured into the hole	hi	चूड़ी की गहराई	agent claude-opus-5-5 2026-12-19	agent	measured into the hole; the radial height is चूड़ी की ऊँचाई
 479	full thread	thread cut to its complete form, not the partial lead at the end	hi	पूरी चूड़ी	agent claude-opus-5-5 2026-12-19	agent	
 480	taper tap	hand tap with a long lead chamfer, used to start a thread	hi	टेपर टैप	agent claude-opus-5-5 2026-12-19	agent	the first tap of a hand set
-481	plug tap	tap with a medium lead chamfer for general use	hi	प्लग टैप	agent claude-opus-5-5 2026-12-19	agent	ISO sets call it the second tap; in British usage plug tap is the last tap of the set
-482	bottoming tap	tap with a very short lead chamfer that threads close to the bottom of a blind hole	hi	बॉटमिंग टैप	agent claude-opus-5-5 2026-12-19	agent	the last tap of a hand set, for blind holes
+481	plug tap	tap with a medium lead chamfer for general use	hi	सेकंड टैप	agent claude-opus-5-5 2026-12-19	agent-doubt	the second tap of a hand set; also: इंटरमीडिएट टैप; प्लग टैप is the last tap in Indian and British usage
+482	bottoming tap	tap with a very short lead chamfer that threads close to the bottom of a blind hole	hi	बॉटमिंग टैप	agent claude-opus-5-5 2026-12-19	agent	the last tap of a hand set, for blind holes; also: प्लग टैप in Indian and British usage
 483	pipe thread	thread form for sealing pipe joints, often tapered	hi	पाइप थ्रेड	agent claude-opus-5-5 2026-12-19	agent	also: पाइप चूड़ी
 484	clearance hole	hole slightly larger than the screw so it passes through freely	hi	क्लीयरेंस होल	agent claude-opus-5-5 2026-12-19	agent	not आर-पार छेद, which is the through hole
 485	through hole	hole that goes completely through the material	hi	आर-पार छेद	agent claude-opus-5-5 2026-12-19	agent	also: थ्रू होल
