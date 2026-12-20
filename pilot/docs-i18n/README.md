@@ -1,58 +1,68 @@
 <!-- provenance: results of the docs translation pilot (CamCraftLabs#768); our own text. -->
-# Pilot: CamCraft's user guide in zh-CN, de and fr
+# Pilot: CamCraft's user guide in zh-CN, de, fr and ro
 
 **Machine translation, read by no native speaker.** It stays in Labs. Nothing of it is in CamCraft. Each page starts
 with a work-in-progress banner in its language and English, and ends with two "Suggest a change" links, which open an
 issue form in Labs. The pages are listed in [pages/index.md](pages/index.md).
 
 - Source: CamCraft `docs/user-guide` at `1a74f4d42a`, 8 pages, 11,677 words, 449 segments with words.
-- Translator: Claude Sonnet 5.5, one agent per language, through the job files of [tools/docs-i18n](../../tools/docs-i18n/README.md).
-- Glossary: `data/glossary` of PR #763 (the newest). The check gives the same result with the glossary of `main`.
+- Translators: Claude Sonnet 5.5, one agent per language, through the job files of [tools/docs-i18n](../../tools/docs-i18n/README.md). Romanian (#883) was added by the agent `labs-q883-qwen4`: one agent translated and checked with the tool's own checks; the four-pass review that #883 describes (Gemini draft, two local reviews, a Claude final pass) was **not** run.
+- Glossary: `data/glossary` of PR #763 (the newest) when the first three languages were made; the check below runs on the glossary of `main` today, which has grown since.
 - [pages/](pages) has the pages, [memory/](memory) the segments, [check.json](check.json) the check, [usage.json](usage.json) the tokens. Relative links in the pages point to CamCraft files, so they do not open here.
 
 `memory/de/guide--fundamentals--rigidity.jsonl` is a page of CamCraft's website (`site/content`) that #771 translated with Claude Opus 5.5. It is not one of the pilot's pages or numbers; a later run on the website uses it.
 
 The plan for all languages is in [PLAN.md](PLAN.md).
 
-## Why these three languages
+## Why these languages
 
-Terms with a word from a book, a termbase, a native review or a catalogue (PR #763 glossary, 300 ranked terms; the second number counts the terms that occur in the user guide):
+Terms with a word from a book, a termbase, a native review or a catalogue (the glossary of `main` today; the second number counts the terms that occur in the user guide):
 
 | Language | Terms | In the guide |
 |---|---:|---:|
-| **zh-CN** | 287 | 143 |
-| **de** | 265 | 134 |
-| **fr** | 232 | 119 |
-| ja | 229 | 113 |
-| es | 205 | 105 |
-| sv | 163 | 94 |
+| **zh-CN** | 322 | 139 |
+| **de** | 299 | 127 |
+| **fr** | 271 | 120 |
+| ja | 248 | 110 |
+| es | 246 | 106 |
+| **ro** | 207 | 100 |
+| sv | 202 | 96 |
 
 ## Check
 
-| | zh-CN | de | fr |
-|---|---:|---:|---:|
-| Changed code block, inline code, link, issue number, number or structure | 0 | 0 | 0 |
-| Segments left in English | 0 | 0 | 0 |
-| Glossary terms to check | 873 | 799 | 716 |
-| with a glossary word | 723 | 647 | 609 |
-| declared another sense by the translator | 148 | 147 | 105 |
-| **violations** | **2** | **5** | **2** |
+| | zh-CN | de | fr | ro |
+|---|---:|---:|---:|---:|
+| Changed code block, inline code, link, issue number, number or structure | 0 | 0 | 0 | 0 |
+| Segments left in English | 0 | 0 | 0 | 0 |
+| Glossary terms to check | 873 | 801 | 739 | 745 |
+| with a glossary word | 723 | 648 | 627 | 666 |
+| declared another sense by the translator | 148 | 147 | 105 | 56 |
+| **violations** | **2** | **6** | **7** | **23** |
 
-The table is the state after corrections. The de and fr translators ran the check themselves and corrected their answers. For zh-CN the check ran afterwards: it refused one segment for a wrong `other_sense` entry and later one for a doubled `2D`, and listed ten violations; the translator corrected all but two. Three more refusals were a fault of the tool (an issue number next to a Chinese character), now fixed with a test. A second German translation of the work origin page (#771) showed two wrong phrases in this one, now corrected: *im Luftschnitt* (an air cut) for "in the air", and *Nummern* for the WCS values. Reading the pages found six section references in fr and six in zh-CN that stayed in English; the build now translates them and the check looks for them.
+The table is the state after corrections, and [check.json](check.json) is this run. The de and fr numbers moved since the first pilot run (#768): the glossary grew with the passes of #756, #781 and #810, so a few terms that were hints then are enforced now, and the old de `compensation` violation is gone (the glossary now allows *Korrektur*, which the text has). The de and fr translators ran the check themselves and corrected their answers. For zh-CN the check ran afterwards: it refused one segment for a wrong `other_sense` entry and later one for a doubled `2D`, and listed ten violations; the translator corrected all but two. Three more refusals were a fault of the tool (an issue number next to a Chinese character), now fixed with a test. A second German translation of the work origin page (#771) showed two wrong phrases in this one, now corrected: *im Luftschnitt* (an air cut) for "in the air", and *Nummern* for the WCS values. Reading the pages found six section references in fr and six in zh-CN that stayed in English; the build now translates them and the check looks for them.
 
-The violations:
+The violations, each one a glossary gap, not a wrong word (the ro proposals are in [ro-proposals-883.md](../../data/glossary/ro-proposals-883.md), not applied):
 
 | Language | Term | Why it stands |
 |---|---|---|
 | de | `entry` (4) | the glossary has only *Eintauchen* (plunging); the wire enters at an *Einstieg* |
-| de | `compensation` (1) | the glossary has only *Fräserradiuskorrektur* (cutter radius); here it is the wire offset |
+| de | `boundary` (2) | the glossary has only *Begrenzung*; the text uses the *Grenz-* compounds *Grenzrollen* and *Datenschutzgrenzen* |
 | zh-CN | `blind` (1) | the glossary has only words for a blind hole; the text has a blind pocket |
 | zh-CN | `wire` (1) | inside the operation name Wire Contour |
+| fr | `air` (2) | the glossary has only the noun phrase *passe à vide*; the text needs the adjective (*queues à vide*, an air extension of 4 mm) |
+| fr | `exit` (2) | the glossary has only the noun *sortie*; the text has the verb *quitte* |
 | fr | `WCS` (2) | "page WCS", the name of a page |
+| ro | `face` (18) | the glossary has only the phrases *față a suprafeței*, *suprafață frontală*, *strunjire frontală*; the text needs *față* and *fețe* on their own (*fața de montare*, *fețele exterioare*) |
+| ro | `condition` (2) | the glossary's *regim de așchiere* is a cutting condition; here "these conditions apply" are rules |
+| ro | `blind` (1) | the glossary has only *gaură înfundată*; the text has a blind pocket (*buzunar înfundat*) |
+| ro | `air` (1) | the glossary has only *așchiere în gol*; the text has the adjective in *cozile din gol* (air tails) |
+| ro | `axis` (1) | the check wants the whole short word *axă*; the natural plural *axelor* can never contain it |
 
 `other_sense` is the translator's own word. We read samples of the most frequent ones (14 terms per language) and found them right: *threading* a wire, *zero* steps, `PATH`, a *square* shape, a *tab* of a window. The rest is unread.
 
 ## Cost and time
+
+The ro run has no token report (one agent, no saved usage), so it is not in these numbers; it is left out of the mean too.
 
 | | zh-CN | de | fr | mean |
 |---|---:|---:|---:|---:|
@@ -76,4 +86,5 @@ The violations:
 - "The HS-70A" is feminine and masculine on one French page.
 - German keeps *Work* and *Piece* in English for the Agie objects.
 - Missing in the glossary, all wire EDM or software words: trim (a skim pass), slug, threading a wire, wire entry, wire offset, offcut, joint, tool (MCP).
+- Romanian kept 56 `other_sense` declarations (56 of 745 uses): the term occurs in the guide in a sense the glossary row does not cover (a UI *control* widget, the verb *insert*, a library *entry*, *turning* as rotating, a data *table*, a file *path*, a *square* shape). The list and the proposals are in [ro-proposals-883.md](../../data/glossary/ro-proposals-883.md).
 - Ambiguous English that CamCraft could make clearer: "one millimetre plate, 40 by 30 by 10" (a plate in millimetres), "the contour stops there by name", "stale path", "the controller alternates travel".

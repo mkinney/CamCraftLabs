@@ -26,8 +26,8 @@
    "page_errors": [],
    "missing": 0,
    "glossary": {
-    "uses": 799,
-    "ok": 647,
+    "uses": 801,
+    "ok": 648,
     "other_sense": 147,
     "violations": [
      {
@@ -51,9 +51,14 @@
       "term": "entry"
      },
      {
-      "page": "agie-wire-edm.md",
-      "hash": "51cacb1080e91381",
-      "term": "compensation"
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "849f6610982eeb54",
+      "term": "boundary"
+     },
+     {
+      "page": "themes.md",
+      "hash": "1d654797e653283c",
+      "term": "boundary"
      }
     ]
    }
@@ -62,10 +67,35 @@
    "page_errors": [],
    "missing": 0,
    "glossary": {
-    "uses": 716,
-    "ok": 609,
+    "uses": 739,
+    "ok": 627,
     "other_sense": 105,
     "violations": [
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "dd74d35f1867fe1e",
+      "term": "air"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "2175b17b72b9872a",
+      "term": "air"
+     },
+     {
+      "page": "start-options.md",
+      "hash": "e0f66aec6e1f04d4",
+      "term": "exit"
+     },
+     {
+      "page": "start-options.md",
+      "hash": "4b9a4878130d0c4a",
+      "term": "exit"
+     },
+     {
+      "page": "work-origin.md",
+      "hash": "c7fade81899dc8ed",
+      "term": "air"
+     },
      {
       "page": "work-origin.md",
       "hash": "ad0fb9ef517178c7",
@@ -75,6 +105,132 @@
       "page": "work-origin.md",
       "hash": "bb36ee7ddf7b804a",
       "term": "WCS"
+     }
+    ]
+   }
+  },
+  "ro": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 745,
+    "ok": 666,
+    "other_sense": 56,
+    "violations": [
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "3573202677212b23",
+      "term": "face"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "14caa2c8990a059b",
+      "term": "face"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "187069b579a311ee",
+      "term": "blind"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "ab9f6b223548c52a",
+      "term": "face"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "e263c60921781f3c",
+      "term": "face"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "83a8dd307228ff65",
+      "term": "face"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "0e95d0d32a9a2801",
+      "term": "face"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "dd74d35f1867fe1e",
+      "term": "face"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "2175b17b72b9872a",
+      "term": "air"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "02431646c8990f66",
+      "term": "face"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "134a8cbfbb44e534",
+      "term": "condition"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "5a35deb0e96c5ddc",
+      "term": "condition"
+     },
+     {
+      "page": "contour-whole-model.md",
+      "hash": "dc95eb1fb4128c34",
+      "term": "face"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "85f157295d936a21",
+      "term": "face"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "ee913ef8fe3e08c9",
+      "term": "face"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "9bb4417fd14435ca",
+      "term": "face"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "7d7cf728d7193e8f",
+      "term": "face"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "d1a7359dd421a160",
+      "term": "face"
+     },
+     {
+      "page": "themes.md",
+      "hash": "8b46a37539fe3287",
+      "term": "face"
+     },
+     {
+      "page": "themes.md",
+      "hash": "cc2777d4ce3d7af0",
+      "term": "face"
+     },
+     {
+      "page": "vendor-fixtures.md",
+      "hash": "7be11b928849a88e",
+      "term": "face"
+     },
+     {
+      "page": "vendor-fixtures.md",
+      "hash": "06da20aef5f90b2e",
+      "term": "face"
+     },
+     {
+      "page": "work-origin.md",
+      "hash": "01c660d77a6e4e2a",
+      "term": "axis"
      }
     ]
    }
