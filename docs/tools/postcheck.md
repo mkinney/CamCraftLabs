@@ -180,8 +180,9 @@ active D or side is not known (after a call, or a D with an expression), the blo
 in [663-cutter-comp.md](../decisions/663-cutter-comp.md).
 
 A word that its code needs, and a value that the control refuses, are in
-[663-dwell-offset-speed-words.md](../decisions/663-dwell-offset-speed-words.md). Whether an H or a T is in
-the tool table is not checked: the table is not in the program.
+[663-dwell-offset-speed-words.md](../decisions/663-dwell-offset-speed-words.md). Haas G10 also warns when its own block
+omits the P entry selector (96-8210, PDF p. 367); selector values are not validated.
+Whether an H or a T is in the tool table is not checked: the table is not in the program.
 
 Each report also says what it checked (feed moves, arcs, radius pairs compared, cycle blocks,
 tool changes), so that a clean report shows its coverage.
