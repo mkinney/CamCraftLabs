@@ -4,7 +4,7 @@
 //! threaded holes of the hole-to-edge check.
 //! Provenance: our own choices; the limits are in data/mold/rules.json and materials.json.
 
-use crate::catalog::tr;
+use crate::catalog::{f0, tr};
 use machinability::geom::{V, dot, len, scale, unit};
 use serde::{Deserialize, Serialize};
 
@@ -155,10 +155,11 @@ impl Settings {
             return Ok(more);
         }
         let most = ((90.0 - base) / per_mm * 100.0).floor() / 100.0;
-        Err(format!(
-            "texture {depth} mm deep: it would need {:.0} deg of draft, which no wall can have; \
-             give the depth in mm, at most {most} for this material",
-            base + more
+        Err(tr!(
+            "settings.texture.steep",
+            depth = depth,
+            deg = f0(base + more),
+            most = most
         ))
     }
 
