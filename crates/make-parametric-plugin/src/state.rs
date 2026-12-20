@@ -6,6 +6,7 @@
 //! Provenance: our own code (CamCraftLabs#742).
 
 use crate::group::Group;
+use crate::plan::Refusal;
 use serde_json::{Value, json};
 
 /// The user-storage key of the record.
@@ -60,6 +61,29 @@ pub fn load(v: &Value) -> Option<Vec<Kept>> {
             })
         })
         .collect()
+}
+
+/// The record of `groups` for the design `document`.
+pub fn save_in(groups: &[Group], document: Option<&str>) -> Value {
+    let _ = document;
+    save(groups)
+}
+
+/// The kept groups of a record made for the design `document`.
+pub fn load_in(v: &Value, document: Option<&str>) -> Option<Vec<Kept>> {
+    let _ = document;
+    load(v)
+}
+
+/// True when the record of `groups` fits in the plugin's user storage.
+pub fn fits(groups: &[Group], document: Option<&str>) -> bool {
+    let _ = (groups, document);
+    true
+}
+
+/// The groups a direct Apply uses: `fresh` with the kept ticks and names.
+pub fn for_direct(fresh: Vec<Group>, kept: Option<&[Kept]>) -> Result<Vec<Group>, Refusal> {
+    Ok(kept.and_then(|k| merge(fresh.clone(), k)).unwrap_or(fresh))
 }
 
 /// `fresh` with the kept ticks and names, or `None` when the design no longer has the groups

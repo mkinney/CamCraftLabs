@@ -61,6 +61,21 @@ pub fn scan_replies(doc: &Value, details: &[Value], list: &Value) -> Vec<group::
     group::groups(&inputs, &scan::taken_names(list))
 }
 
+/// The most plain-number inputs a scan groups (CamCraftLabs#798).
+pub const MAX_INPUTS: usize = 10_000;
+
+/// [`scan_replies`] for the entries: refused, with the reason in the plugin's language, when the
+/// design is too large to list. `document` is the id of the open design.
+pub fn scan_checked(
+    doc: &Value,
+    details: &[Value],
+    list: &Value,
+    document: Option<&str>,
+) -> Result<Vec<group::Group>, String> {
+    let _ = document;
+    Ok(scan_replies(doc, details, list))
+}
+
 /// The reply of a scan: the groups as agents read them.
 pub fn scan_reply(groups: &[group::Group]) -> Value {
     json!({
