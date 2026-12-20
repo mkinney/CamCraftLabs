@@ -223,3 +223,6 @@ run it on a CamCraft checkout:
 CAMCRAFT_GOLDENS=<camcraft>/crates/app/tests/golden/nc \
   cargo test -p camcraft-postcheck --test goldens -- --nocapture
 ```
+
+Haas G70 bolt-circle I/L presence checks and their limits are described in
+[the bolt-circle guide](postcheck-haas-bolt-circle.md).
