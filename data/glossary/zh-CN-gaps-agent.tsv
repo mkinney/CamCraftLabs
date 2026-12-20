@@ -1,0 +1,13 @@
+# provenance: agent translation into zh-CN of older glossary terms that no other file fills, or fills in another sense (CamCraftLabs#756), by claude-opus-5-5, chosen to fit the words of this glossary; no book or termbase was read for them and no native speaker has checked them. Any sourced row for the same term comes first.
+rank	term	meaning	language	native_term	source	confidence	note
+75	scallop	ridge left between neighbouring ball-end passes	zh-CN	残脊	agent claude-opus-5-5 2026-12-19	agent-doubt	the height is 残留高度
+81	chip load	material thickness removed by each tooth per revolution	zh-CN	每齿进给量	agent claude-opus-5-5 2026-12-19	agent	the word for feed per tooth
+270	3+2	positional five-axis: tilt, lock, then three-axis cut	zh-CN	3+2定位加工	agent claude-opus-5-5 2026-12-19	agent	
+307	surface finish	roughness requirement of a surface	zh-CN	表面光洁度	agent claude-opus-5-5 2026-12-19	agent	
+314	sharp corner	corner without a radius	zh-CN	尖角	agent claude-opus-5-5 2026-12-19	agent	
+320	casting	part made by pouring metal into a mould	zh-CN	铸件	agent claude-opus-5-5 2026-12-19	agent	the cast part; the process is another word in some languages
+348	burr	sharp ridge of material left at an edge after cutting	zh-CN	毛刺	agent claude-opus-5-5 2026-12-19	agent	
+354	draft angle	angle of taper given to walls for mould release	zh-CN	拔模斜度	agent claude-opus-5-5 2026-12-19	agent	
+370	stainless	corrosion-resistant steel	zh-CN	不锈钢	agent claude-opus-5-5 2026-12-19	agent	as a noun: stainless steel
+373	tapped hole	hole with an internal thread	zh-CN	螺纹孔	agent claude-opus-5-5 2026-12-19	agent	
+389	5-axis	machining with five simultaneous axes	zh-CN	五轴加工	agent claude-opus-5-5 2026-12-19	agent	

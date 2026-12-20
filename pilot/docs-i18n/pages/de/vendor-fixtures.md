@@ -1,3 +1,7 @@
+> **In Arbeit.** Dies ist eine Vorschau der Übersetzung, nicht die offizielle Dokumentation. Die offizielle Dokumentation finden Sie unter <https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/vendor-fixtures.md>.
+>
+> **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/vendor-fixtures.md>.
+
 # Einen Hersteller-STEP einer Spannvorrichtung oder eines Maschinenschraubstocks verwenden
 
 > Diese Seite ist eine maschinelle Übersetzung. Ein Muttersprachler hat sie noch nicht geprüft. Weicht sie von der englischen Seite ab, gilt die englische Seite.
@@ -42,3 +46,7 @@ Das Modell muss mit der Montagefläche nach unten auf dem Maschinentisch liegen.
 - **Feste Backenöffnung.** Ein Modell eines Maschinenschraubstocks von einem Hersteller hat eine Backenöffnung. Modellieren Sie es mit der Öffnung, die Sie verwenden werden, oder verwenden Sie die eingebauten parametrischen Maschinenschraubstöcke (ausgeliefert in PR #802, #788).
 - **Lochraster der Aufspannplatte.** Eingebaute Aufspannplatten platzieren Spannvorrichtungen in einem Schritt auf einem Lochraster (ausgeliefert in PR #823, #819). Verwenden Sie **Locate part…**, um eine Spannvorrichtung zu platzieren, die nicht auf einem Plattenraster liegt.
 - **Sicherheitsabstände prüfen.** Das Modell ist nur so genau wie die Datei des Herstellers. Prüfen Sie den Sicherheitsabstand an der echten Hardware vor einem ersten Schnitt.
+
+---
+
+**Änderung vorschlagen:** [die Übersetzung korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28de%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=de&commit=1a74f4d42a5a5ab6aa53d997ccf10b1f3e9b7f98) oder [den englischen Text korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28de%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=de&commit=1a74f4d42a5a5ab6aa53d997ccf10b1f3e9b7f98).

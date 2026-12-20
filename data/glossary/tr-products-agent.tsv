@@ -13,7 +13,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 409	parting line	line on the part where the mold halves meet and leave a mark	tr	ayırma çizgisi	agent claude-opus-5-5 2026-12-19	agent	also: kalıp ayrım çizgisi
 410	parting plane	flat surface along which the mold halves separate	tr	ayırma düzlemi	agent claude-opus-5-5 2026-12-19	agent	also: kalıp ayrım yüzeyi
 411	pull direction	direction in which a mold half or slide moves away from the part	tr	kalıptan çıkma yönü	agent claude-opus-5-5 2026-12-19	agent	also: kalıp açılma yönü
-412	shut-off	place where the two mold halves touch each other to seal off a hole or opening in the part	tr	kapama yüzeyi	agent claude-opus-5-5 2026-12-19	agent-doubt	the contact face of the two halves; not the act of closing
+412	shut-off	place where the two mold halves touch each other to seal off a hole or opening in the part	tr	kapama yüzeyi	agent claude-opus-5-5 2026-12-19	agent-doubt	names the contact face of the two halves; the act of closing is another thing
 413	core pin	slender pin in the mold that forms a hole in the part	tr	maça pimi	agent claude-opus-5-5 2026-12-19	agent	
 414	side action	mold piece that moves sideways before opening, to free an undercut	tr	yan maça	agent claude-opus-5-5 2026-12-19	agent-doubt	the piece that moves sideways
 415	slider	block that slides across the pull direction to form and then release an undercut	tr	sürgü	agent claude-opus-5-5 2026-12-19	agent	also: kızak
@@ -125,7 +125,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 521	bend relief	small notch at the end of a bend that stops the material tearing	tr	büküm boşaltması	agent claude-opus-5-5 2026-12-19	agent-doubt	
 522	punch	tool that shears or forms sheet by pressing into a die; also to make a hole that way	tr	zımba	agent claude-opus-5-5 2026-12-19	agent	the tool; in a press brake: üst bıçak
 523	press brake	machine that bends sheet between a punch and a die	tr	abkant pres	agent claude-opus-5-5 2026-12-19	agent	
-524	bend allowance	length of sheet that a bend takes up, counted when the flat pattern is laid out	tr	büküm payı	agent claude-opus-5-5 2026-12-19	agent-doubt	not the bend deduction
+524	bend allowance	length of sheet that a bend takes up, counted when the flat pattern is laid out	tr	büküm payı	agent claude-opus-5-5 2026-12-19	agent-doubt	the bend deduction is another value
 525	parameter	named value that features and dimensions refer to	tr	parametre	agent claude-opus-5-5 2026-12-19	agent	
 526	expression	formula that gives a value from numbers and parameters	tr	ifade	agent claude-opus-5-5 2026-12-19	agent	
 527	formula	calculation typed into a value field	tr	formül	agent claude-opus-5-5 2026-12-19	agent	

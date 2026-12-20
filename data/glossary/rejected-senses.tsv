@@ -15,3 +15,113 @@ rank	term	sense_wanted	language	rejected_word	source	actual_sense
 80	stepover	stepover	tr	yana kayma	MEGEP-TR-TORNALAMA-CEVRIM p. 31	sideways step of the G75 grooving cycle in turning, not a milling stepover
 96	lead-out	lead-out	tr	uzaklaşma	MEGEP-TR-FREZE-CEVRIM p. 25	retract of a boring cycle (G86), not a lead-out move
 222	spot drill	spot drill	tr	punta matkabı	MEGEP-TR-TEMEL-TORNA-1 p. 75	centre drill or centring, not a spot drill
+68	datum	datum	ar	السطح المرجعي	AR-CNCMILL-EXAMPLES p. 255	retract (R) plane, not a datum
+71	lead-in	lead-in	ar	حركة الاقتراب	AR-CNCLATHE-U2-FANUC p. 157	approach move of a cycle, not a lead-in arc
+217	peck	peck drilling	ar	ثقب عميق	AR-CNCMILL-U3-2019 p. 8	deep-hole drilling, not the pecking cycle
+222	spot drill	spot drill	ar	بنطة المركز	AR-CNCMILL-U3-2019 p. 125	centre drill or centring, not a spot drill
+222	spot drill	spot drill	ar	ثقب المركز	AR-ADVTURN-U1 p. 39	centre drill or centring, not a spot drill
+44	pocket	pocket	cs	kapsa	CS-SHIGLEY p. 684	bearing lubrication pocket
+80	stepover	stepover	cs	šířka záběru	CS-HUMAR-2003 p. 26	width of the cutting edge in turning (ap), not a stepover
+96	lead-out	lead-out	cs	výběh	CS-SHIGLEY p. 724	thread run-out
+100	dwell	dwell	cs	prodleva	CS-LEINVEBER-TABULKY PDF p. 192	dwell in a mechanism's motion, not the G04 command
+107	balloon	balloon	cs	pozice	CS-SHIGLEY p. 98	position letter code of a table
+209	helix	helix	cs	šroubovice	CS-LEINVEBER-TABULKY PDF p. 11	the curve, not the CAM entry move
+217	peck	peck drilling	cs	vrtání hlubokých děr	CS-HUMAR-2003 p. 36	deep-hole drilling, not the pecking cycle
+222	spot drill	spot drill	cs	navrtávák	CS-LEINVEBER-TABULKY PDF p. 161	centre drill or centring, not a spot drill
+217	peck	peck drilling	da	dybdeboring	SIEMENS-SHOPTURN-DA-2008 p. 169	deep-hole drilling, not the pecking cycle
+217	peck	peck drilling	da	dybhulsboring	SIEMENS-840D-TURN-DA-2015 p. 300	deep-hole drilling, not the pecking cycle
+222	spot drill	spot drill	da	centrering	SIEMENS-SHOPTURN-DA-2008 p. 168	centre drill or centring, not a spot drill
+248	counterbore	counterbore	da	plansænkning	HAAS-DA-LATHE-96-DA8910 p. 357	facing cut, not a counterbore
+19	joint	rigid	de	starre Verbindung	DE-STANZTECHNIK2-1961 p. 11	fixed connection in structures
+3	setup	setup	el	πρόσδεση	EL-EPAL-MACHTECH1 p. 319	tool clamping
+4	stock	stock	el	ακατέργαστο	EL-EPAL-MACHTECH1 p. 15	unmachined surface
+19	joint	rigid	el	άκαμπτη σύνδεση	EL-EPAL-ELEMENTS p. 207	rigid coupling
+222	spot drill	spot drill	el	κεντράρισμα	EL-EPAL-MACHTECH1 p. 155	centre drill or centring, not a spot drill
+19	joint	rigid	es	unión rígida	ES-ALONSO-ND PDF p. 276	rigid connection in structures
+80	stepover	stepover	es	ancho de corte	ES-RUBIO-2011 PDF p. 48	grinding wheel width
+125	roughing	roughing	fa	خشن کاری	FA-KHORASANI-2013 p. 124	rough grinding
+126	title block	title block	fa	جدول مشخصات	FA-OERP-210203 p. 138	data table of a machine
+140	thread	thread	fa	پیچ	FA-KHORASANI-2013 p. 160	screw
+196	teeth	teeth	fa	دنده	FA-KHORASANI-2013 p. 17	gear
+217	peck	peck drilling	fa	سوراخکاری عمیق	FA-OERP-210421 p. 148	deep-hole drilling, not the pecking cycle
+222	spot drill	spot drill	fa	مته مرغک	FA-OERP-211419 p. 161	centre drill or centring, not a spot drill
+299	countersink	countersink	fa	خزینه	FA-KHORASANI-2013 p. 34	counterbore entry of the dictionary, not countersink
+10	offset	tool length offset	fi	pituuskorjaus	HEIDENHAIN-TNC640-CYC-FI p. 779	grinding wheel length compensation
+39	bore	bore	fi	avarrus	HEIDENHAIN-TNC640-CYC-FI p. 294	pocket rough-out (cycle 22), not boring
+177	plunge	plunge	fi	upotus	HEIDENHAIN-ITNC530-KT-FI p. 374	countersinking, not a plunge
+217	peck	peck drilling	fi	lastunpoisto	HEIDENHAIN-TNC7-CYC-FI p. 221	chip removal
+222	spot drill	spot drill	fi	keskiöporaus	HEIDENHAIN-ITNC530-ISO-FI PDF p. 684	centre drill or centring, not a spot drill
+71	lead-in	lead-in	fr	approche	SIEMENS-840D-TURN-FR p. 351	thread run-in
+96	lead-out	lead-out	fr	dégagement	HEIDENHAIN-TNC320-FR-2014 p. 495	retract mode
+19	joint	rigid	hu	merev befogás	HU-SZUNYOGH-2007 p. 364	fixed support of a beam
+217	peck	peck drilling	hu	mélyfúrás	HU-DUDAS-GEPGYARTAS3-2003 PDF p. 35	deep-hole drilling, not the pecking cycle
+222	spot drill	spot drill	hu	központfúró	HU-BOZA-CNC2-2007 p. 189	centre drill or centring, not a spot drill
+19	joint	rigid	it	incastro	IT-CHIRONE2 p. 536	fixed support of a beam
+44	pocket	pocket	it	cava	IT-CHIRONE2 p. 539	keyway
+71	lead-in	lead-in	it	accostamento	HEIDENHAIN-TNC128-IT-2014 p. 444	infeed
+71	lead-in	lead-in	it	entrata	HEIDENHAIN-TNC640-IT-2014 p. 663	axial plunge in turning
+96	lead-out	lead-out	it	uscita	IT-TORNINCASA-2007 p. 190	output shaft
+222	spot drill	spot drill	it	centrinatura	HEIDENHAIN-TNC128-IT-2014 p. 401	centre drill or centring, not a spot drill
+222	spot drill	spot drill	it	foratura di centraggio	HAAS-IT-MILL-2025 p. 135	centre drill or centring, not a spot drill
+80	stepover	stepover	ja	横送り	JA-EN-GLOSSARY PDF p. 59	cross-slide traverse
+96	lead-out	lead-out	ko	후퇴	HEIDENHAIN-ITNC530-CYC-KO p. 112	chip-breaking retract
+222	spot drill	spot drill	ko	센터 드릴	KO-NCS-CAM-08 p. 15	centre drill or centring, not a spot drill
+96	lead-out	lead-out	nl	uitloop	SIEMENS-840D-PGA-NL-2012 p. 798	thread undercut cycle
+217	peck	peck drilling	nl	diepgatboren	SIEMENS-840D-TURN-NL-2018 p. 365	deep-hole drilling, not the pecking cycle
+217	peck	peck drilling	nl	spaanbreken	HEIDENHAIN-ITNC530-KT-NL p. 368	chip breaking
+19	joint	rigid	no	fast forbindelse	NO-HAUGEN-1986 p. 72	fixed connection in structures
+51	boss	boss	no	knast	NO-BOELENS-1997 p. 38	cam
+68	datum	datum	no	referanse	NO-OLSEN-INSTR-1992 p. 295	control signal
+100	dwell	dwell	no	oppholdsperiode	NO-ANSTEINSSON-1994 p. 168	general dictionary entry dwell, not the G04 command
+217	peck	peck drilling	no	dyphullsboring	NO-OLSEN-DREIING-1997 p. 109	deep-hole drilling, not the pecking cycle
+222	spot drill	spot drill	no	senterbor	NO-HERO-1999 p. 146	centre drill or centring, not a spot drill
+217	peck	peck drilling	pl	wiercenie głębokich otworów	PL-KUCZMASZEWSKI p. 160	deep-hole drilling, not the pecking cycle
+217	peck	peck drilling	pl	wiercenie udarowe	HAAS-PL-MILL-2025 p. 369	percussion drilling; the maker's own translation of the G73 and G83 cycle names
+222	spot drill	spot drill	pl	nawiercanie	PL-CHOROSZY-2000 p. 343	centre drill or centring, not a spot drill
+222	spot drill	spot drill	pl	nawiertak	PL-CHOROSZY-2000 p. 287	centre drill or centring, not a spot drill
+3	setup	setup	pt	fixação	PT-COLLINS-2019 PDF p. 745	fastening with set screws
+19	joint	rigid	pt	engaste	PT-BUDYNAS-2011 p. 440	fixed support of a beam
+51	boss	boss	pt	ressalto	PT-BUDYNAS-2011 p. 386	shaft shoulder
+71	lead-in	lead-in	pt	aproximação	PT-BUDYNAS-2011 p. 1068	approach in general, not a lead-in
+96	lead-out	lead-out	pt	afastamento	PT-SHIGLEY-V2 PDF p. 81	distance in general, not a lead-out
+126	title block	title block	pt	rótulo	PT-SANTOS-SOLDADURA PDF p. 315	warning label
+217	peck	peck drilling	pt	furação profunda	PT-MACHADO-2009 PDF p. 11	deep-hole drilling, not the pecking cycle
+222	spot drill	spot drill	pt	broca de centro	PT-SILVA-2004 PDF p. 533	centre drill or centring, not a spot drill
+222	spot drill	spot drill	pt	furação de centro	PT-MACHADO-2009 PDF p. 11	centre drill or centring, not a spot drill
+248	counterbore	counterbore	pt	rebaixo	PT-APOSTILA-DESENHO PDF p. 249	step in a model
+222	spot drill	spot drill	ro	burghiu de centrat	RO-DICT-MECH-METAL p. 67	centre drill or centring, not a spot drill
+19	joint	rigid	ru	жесткое соединение	RU-BUSHUEV-T1-2023 p. 235	fixed connection in structures
+222	spot drill	spot drill	ru	центрование	RU-SAVELYEV-HEIDENHAIN-2018 p. 161	centre drill or centring, not a spot drill
+222	spot drill	spot drill	ru	центровочное сверло	RU-POLYAKOV-NX2 p. 43	centre drill or centring, not a spot drill
+299	countersink	countersink	ru	зенковка	RU-NX75-MILL-2011 p. 205	spot facing
+177	plunge	plunge	uk	врізання	UK-KARAZIN-2025 p. 168	thread infeed
+222	spot drill	spot drill	uk	центрувальне свердло	UK-NUOS-TURN p. 54	centre drill or centring, not a spot drill
+222	spot drill	spot drill	uk	центрування	UK-ZP-CAD-2024 p. 13	centre drill or centring, not a spot drill
+80	stepover	stepover	vi	chiều rộng phay	VI-HOVIETBINH p. 85	width along the tool axis
+96	lead-out	lead-out	vi	thoát dao	VI-DANANG-CNC p. 94	drill retract
+217	peck	peck drilling	vi	khoan lỗ sâu	VI-DANANG-CNC p. 94	deep-hole drilling, not the pecking cycle
+222	spot drill	spot drill	vi	khoan tâm	VI-DANANG-CNC p. 90	centre drill or centring, not a spot drill
+# Haas NGC 2025 alignment (en, pl, it mill and lathe manuals), 2026-12-19
+80	stepover	stepover	pl	przeskok	HAAS-PL-MILL-2025 p. 334	a jump or skip, the maker's word for the G12 stepover (Q)
+65	facing	facing	pl	łączenie czołowe	HAAS-PL-LATHE-2025 p. 387	joining, the maker's name of the G94 facing cycle
+3	setup	setup	pl	konfiguracja części	HAAS-PL-MILL-2025 p. 132	a software configuration, not a clamping (§ 4.38 Part Setup)
+39	bore	bore	pl	rozwiercanie	HAAS-PL-MILL-2025 p. 225	reaming, not boring (§ 5.42 heading)
+74	finishing	finishing pass	pl	zaliczenie końcowe	HAAS-PL-MILL-2025 p. 399	a final credit, the maker's word for the finishing pass amount (G150 K)
+223	stock to leave	stock to leave	pl	tolerancja wykończenia	HAAS-PL-LATHE-2025 p. 357	a tolerance, not an allowance (G71 U)
+135	climb	climb	pl	tnij pod górę	HAAS-PL-MILL-2025 p. 328	cut uphill, a literal word for climb cutting
+196	teeth	teeth	pl	frezy	HAAS-PL-MILL-2025 p. 135	milling cutters, the maker's word for the flutes column
+107	balloon	balloon	pl	balon	HAAS-PL-MILL-2025 p. 201	the help bubble of the control screen, not a drawing balloon
+19	joint	rigid	pl	gwintowanie sztywne	HAAS-PL-MILL-2025 p. 242	rigid tapping, not a rigid joint
+248	counterbore	counterbore	pl	rozwiercanie stożkowe	HAAS-PL-MILL-2025 p. 335	conical reaming, the maker's word for one-pass counter boring (G12)
+248	counterbore	counterbore	pl	rozwiercanie walcowe	HAAS-PL-MILL-2025 p. 336	cylindrical reaming, the maker's word for multi-pass counter boring (G13)
+3	setup	setup	it	impostazione della parte	HAAS-IT-MILL-2025 p. 132	a setting of the control, not a clamping (§ 4.38 Part Setup)
+80	stepover	stepover	it	passo	HAAS-IT-MILL-2025 p. 334	a step; the same word is the thread pitch (G12 Q)
+107	balloon	balloon	it	palloncini	HAAS-IT-MILL-2025 p. 201	the help bubble of the control screen, not a drawing balloon
+19	joint	rigid	it	maschio rigido	HAAS-IT-MILL-2025 p. 242	a rigid tap, not a rigid joint
+135	climb	climb	it	salire tagliando	HAAS-IT-MILL-2025 p. 328	to go up while cutting, a literal word for climb cutting
+222	spot drill	spot drill	it	trapano a punti	HAAS-IT-LATHE-2025 p. 291	a drilling machine word, in the tool type table
+223	stock to leave	stock to leave	it	tolleranza di finitura	HAAS-IT-LATHE-2025 p. 357	a tolerance, not an allowance (G71 U and W)
+248	counterbore	counterbore	it	alesatura	HAAS-IT-MILL-2025 p. 335	boring, the maker's word for counter boring (G12 and G13)
+248	counterbore	counterbore	it	svesatura	HAAS-IT-MILL-2025 p. 374	a misspelt countersinking word, for a back counterbore tool (G77)
+152	contour	contour	pl	kontur	HAAS-PL-MILL-2025 p. 215	the programmed contour of cutter compensation, not the operation (§ 5.32)
+67	ramp	ramp	it	rampa	HAAS-IT-MILL-2025 p. 329	the rise of the arc into a milled thread, not the ramp entry of a pocket (§ 7.1.3)

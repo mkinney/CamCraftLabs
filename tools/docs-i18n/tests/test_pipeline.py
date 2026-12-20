@@ -91,7 +91,7 @@ class Pipeline(GlossaryCheck):
         folder = os.path.join(self.tmp.name, 'jobs', 'de')
         with open(os.path.join(folder, '01.json'), encoding='utf-8') as fh:
             job = json.load(fh)
-        rows = [{'id': s['id'], 'text': words.get(s['text'], 'Hinweis')} for s in job['segments']]
+        rows = [{'id': s['id'], 'text': words.get(s['text'], s['text'] if '⟦' in s['text'] else 'Hinweis')} for s in job['segments']]
         with open(os.path.join(folder, '01.answer.json'), 'w', encoding='utf-8') as fh:
             json.dump(rows, fh)
         return job

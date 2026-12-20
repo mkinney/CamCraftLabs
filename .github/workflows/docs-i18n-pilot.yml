@@ -1,17 +1,20 @@
 name: docs-i18n-pilot
 # CamCraftLabs#768: the pilot pages are the ones that the pipeline builds from the memory, and they keep the code,
-# links and numbers of CamCraft's English pages (one commit, fetched read-only, no credentials).
+# links and numbers of CamCraft's English pages (one commit, fetched read-only, no credentials). The same for the
+# SolidCraft book pilot (pilot/scbook).
 on:
   pull_request:
     paths:
       - "tools/docs-i18n/**"
       - "pilot/docs-i18n/**"
+      - "pilot/scbook/**"
       - ".github/workflows/docs-i18n-pilot.yml"
   push:
     branches: [main]
     paths:
       - "tools/docs-i18n/**"
       - "pilot/docs-i18n/**"
+      - "pilot/scbook/**"
       - ".github/workflows/docs-i18n-pilot.yml"
 permissions:
   contents: read
@@ -20,6 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       CAMCRAFT: 1a74f4d42a5a5ab6aa53d997ccf10b1f3e9b7f98
+      SOLIDCRAFT: f04d12018cb3fda02edeb7afb546b40ea0396e3f
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -40,3 +44,25 @@ jobs:
           done
       - name: The committed pages are the built pages
         run: test -z "$(git status --porcelain pilot/docs-i18n)" || { git status --short; git diff --stat; exit 1; }
+      # The SolidCraft book pilot (pilot/scbook): the same pipeline, SolidCraft's catalogue and notice. Only the
+      # trees are fetched, then the app's catalogues in one request (about 600 small files; git would ask for them
+      # one by one, which takes minutes). Git fetches the few pages when the tool reads them.
+      - name: SolidCraft at the commit of the book pilot
+        run: |
+          git init -q "$RUNNER_TEMP/solidcraft"
+          git -C "$RUNNER_TEMP/solidcraft" remote add origin https://github.com/tangency-labs/solidcraft
+          git -C "$RUNNER_TEMP/solidcraft" fetch -q --depth 1 --filter=blob:none origin "$SOLIDCRAFT"
+          git -C "$RUNNER_TEMP/solidcraft" ls-tree -r --format="%(objectname)" "$SOLIDCRAFT" \
+            assets/locales/ crates/ui-text/locales/ > "$RUNNER_TEMP/catalogues"
+          git -C "$RUNNER_TEMP/solidcraft" fetch -q --depth 1 --no-tags --no-write-fetch-head \
+            --filter=blob:none --stdin origin < "$RUNNER_TEMP/catalogues"
+      - name: Build the book pilot again and check it (glossary violations are listed, not fatal)
+        run: |
+          for cmd in build check; do
+            python3 -I tools/docs-i18n/docs_i18n.py "$cmd" --repo "$RUNNER_TEMP/solidcraft" --ref "$SOLIDCRAFT" \
+              --path docs/book/src --project solidcraft --page introduction.md --page guide/getting-started.md \
+              --page guide/design-approach.md --page guide/parameters.md --lang zh-CN --lang de --lang fr \
+              --memory pilot/scbook/memory --out pilot/scbook
+          done
+      - name: The committed book pilot pages are the built pages
+        run: test -z "$(git status --porcelain pilot/scbook)" || { git status --short; git diff --stat; exit 1; }

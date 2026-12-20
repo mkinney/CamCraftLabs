@@ -1,0 +1,3 @@
+# provenance: shop-term glossary (CamCraftLabs#593), Wikidata pass for vi: labels and aliases (CC0) of Wikidata items whose English description was read for the shop sense, for terms that no book filled; one native term per row, always low confidence.
+rank	term	meaning	language	native_term	source	confidence	note
+242	pipe	tubular routed body	vi	ống	wikidata Q41551	low	third pass 2026-12-19; label of pipe (tubular section for fluids)

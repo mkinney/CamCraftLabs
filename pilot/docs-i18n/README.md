@@ -1,12 +1,16 @@
 <!-- provenance: results of the docs translation pilot (CamCraftLabs#768); our own text. -->
 # Pilot: CamCraft's user guide in zh-CN, de and fr
 
-**Machine translation, read by no native speaker.** It stays in Labs. Nothing of it is in CamCraft.
+**Machine translation, read by no native speaker.** It stays in Labs. Nothing of it is in CamCraft. Each page starts
+with a work-in-progress banner in its language and English, and ends with two "Suggest a change" links, which open an
+issue form in Labs. The pages are listed in [pages/index.md](pages/index.md).
 
 - Source: CamCraft `docs/user-guide` at `1a74f4d42a`, 8 pages, 11,677 words, 449 segments with words.
 - Translator: Claude Sonnet 5.5, one agent per language, through the job files of [tools/docs-i18n](../../tools/docs-i18n/README.md).
 - Glossary: `data/glossary` of PR #763 (the newest). The check gives the same result with the glossary of `main`.
 - [pages/](pages) has the pages, [memory/](memory) the segments, [check.json](check.json) the check, [usage.json](usage.json) the tokens. Relative links in the pages point to CamCraft files, so they do not open here.
+
+`memory/de/guide--fundamentals--rigidity.jsonl` is a page of CamCraft's website (`site/content`) that #771 translated with Claude Opus 5.5. It is not one of the pilot's pages or numbers; a later run on the website uses it.
 
 The plan for all languages is in [PLAN.md](PLAN.md).
 
@@ -30,11 +34,11 @@ Terms with a word from a book, a termbase, a native review or a catalogue (PR #7
 | Changed code block, inline code, link, issue number, number or structure | 0 | 0 | 0 |
 | Segments left in English | 0 | 0 | 0 |
 | Glossary terms to check | 873 | 799 | 716 |
-| with a glossary word | 723 | 648 | 609 |
-| declared another sense by the translator | 148 | 146 | 105 |
+| with a glossary word | 723 | 647 | 609 |
+| declared another sense by the translator | 148 | 147 | 105 |
 | **violations** | **2** | **5** | **2** |
 
-The table is the state after corrections. The de and fr translators ran the check themselves and corrected their answers. For zh-CN the check ran afterwards: it refused one segment for a wrong `other_sense` entry and later one for a doubled `2D`, and listed ten violations; the translator corrected all but two. Three more refusals were a fault of the tool (an issue number next to a Chinese character), now fixed with a test. Reading the pages found six section references in fr and six in zh-CN that stayed in English; the build now translates them and the check looks for them.
+The table is the state after corrections. The de and fr translators ran the check themselves and corrected their answers. For zh-CN the check ran afterwards: it refused one segment for a wrong `other_sense` entry and later one for a doubled `2D`, and listed ten violations; the translator corrected all but two. Three more refusals were a fault of the tool (an issue number next to a Chinese character), now fixed with a test. A second German translation of the work origin page (#771) showed two wrong phrases in this one, now corrected: *im Luftschnitt* (an air cut) for "in the air", and *Nummern* for the WCS values. Reading the pages found six section references in fr and six in zh-CN that stayed in English; the build now translates them and the check looks for them.
 
 The violations:
 

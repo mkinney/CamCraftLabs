@@ -1,0 +1,22 @@
+# provenance: agent translation into sv of older glossary terms that no other file fills, or fills in another sense (CamCraftLabs#756), by claude-opus-5-5, chosen to fit the words of this glossary; no book or termbase was read for them and no native speaker has checked them. Any sourced row for the same term comes first.
+rank	term	meaning	language	native_term	source	confidence	note
+23	reach	usable length of a necked tool; also how far a tool or axis can get	sv	räckvidd	agent claude-opus-5-5 2026-12-19	agent	
+43	travel	how far an axis can move	sv	rörelseområde	agent claude-opus-5-5 2026-12-19	agent	
+75	scallop	ridge left between neighbouring ball-end passes	sv	kam	agent claude-opus-5-5 2026-12-19	agent-doubt	
+80	stepover	sideways distance between neighbouring passes	sv	sidosteg	agent claude-opus-5-5 2026-12-19	agent-doubt	
+151	solid	closed volume body	sv	solid	agent claude-opus-5-5 2026-12-19	agent	
+211	blind	hole or pocket that does not go through	sv	ej genomgående	agent claude-opus-5-5 2026-12-19	agent	said of a hole; a blind hole is bottenhål
+213	gusset	triangular stiffening plate in a corner	sv	hörnförstyvning	agent claude-opus-5-5 2026-12-19	agent	
+270	3+2	positional five-axis: tilt, lock, then three-axis cut	sv	3+2-bearbetning	agent claude-opus-5-5 2026-12-19	agent	
+271	chamfer mill	cutter with angled edges for edge breaks and chamfers	sv	fasfräs	agent claude-opus-5-5 2026-12-19	agent	
+274	fixture plate	plate with a grid of holes for mounting clamps and fixtures	sv	fixturplatta	agent claude-opus-5-5 2026-12-19	agent	
+278	subplate	plate mounted on the table to carry fixtures	sv	grundplatta	agent claude-opus-5-5 2026-12-19	agent	
+297	boring bar	single-point tool for enlarging and truing a hole	sv	borrstång	agent claude-opus-5-5 2026-12-19	agent	
+307	surface finish	roughness requirement of a surface	sv	ytfinhet	agent claude-opus-5-5 2026-12-19	agent	
+314	sharp corner	corner without a radius	sv	skarpt hörn	agent claude-opus-5-5 2026-12-19	agent	
+320	casting	part made by pouring metal into a mould	sv	gjutgods	agent claude-opus-5-5 2026-12-19	agent	the cast part; the process is another word in some languages
+348	burr	sharp ridge of material left at an edge after cutting	sv	grad	agent claude-opus-5-5 2026-12-19	agent	
+354	draft angle	angle of taper given to walls for mould release	sv	släppvinkel	agent claude-opus-5-5 2026-12-19	agent	
+370	stainless	corrosion-resistant steel	sv	rostfritt stål	agent claude-opus-5-5 2026-12-19	agent	as a noun: stainless steel
+373	tapped hole	hole with an internal thread	sv	gängat hål	agent claude-opus-5-5 2026-12-19	agent	
+389	5-axis	machining with five simultaneous axes	sv	5-axlig bearbetning	agent claude-opus-5-5 2026-12-19	agent	

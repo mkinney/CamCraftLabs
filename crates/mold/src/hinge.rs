@@ -9,6 +9,7 @@
 //! limits and their source (EMME361 lecture slides, PDF pages 55 to 60) are in
 //! data/mold/rules.json.
 
+use crate::catalog::{t, tr};
 pub use crate::hinge_judge::{Fact, Facts, Reading, facts, judge};
 use crate::hit::{Hit, face_list};
 use crate::rect::{basis, rectangle, span};
@@ -91,14 +92,14 @@ fn opposite<'a>(brep: &'a Brep, c: &Face) -> Option<(&'a Face, f64)> {
 /// Measures one marked hinge. An error names what is wrong with the mark.
 pub fn measure(brep: &Brep, adj: &[Vec<usize>], marked: &[usize]) -> Result<Hinge, String> {
     if marked.is_empty() {
-        return Err("hinge: give the faces of the hinge (its web, best with its rounds)".into());
+        return Err(t("hinge.empty").into());
     }
     let mut ids: Vec<usize> = marked.to_vec();
     ids.sort_unstable();
     ids.dedup();
     let mut pair: Option<(&Face, &Face, f64)> = None;
     for id in &ids {
-        let f = face(brep, *id).ok_or(format!("hinge face F{id} is not a face of the part"))?;
+        let f = face(brep, *id).ok_or_else(|| tr!("hinge.no_face", face = id))?;
         if f.kind != "plane" || !finite(f) {
             continue;
         }
@@ -109,15 +110,12 @@ pub fn measure(brep: &Brep, adj: &[Vec<usize>], marked: &[usize]) -> Result<Hing
         }
     }
     let Some((a, b, web)) = pair else {
-        return Err(format!(
-            "hinge {}: no flat face of the web with a flat face opposite it; mark the web's flat face",
-            face_list(&ids)
-        ));
+        return Err(tr!("hinge.no_web", faces = face_list(&ids)));
     };
     let (small, other) = if a.area <= b.area { (a, b) } else { (b, a) };
     let (length, land, line) = rectangle(small);
     if !(web.is_finite() && land.is_finite() && land > EPS && web > EPS) {
-        return Err(format!("hinge {}: the web has no size", face_list(&ids)));
+        return Err(tr!("hinge.no_size", faces = face_list(&ids)));
     }
     let mut near: BTreeSet<usize> = ids.iter().copied().collect();
     for id in ids.iter().copied().chain([small.id]) {

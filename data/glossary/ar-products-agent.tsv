@@ -1,0 +1,172 @@
+# provenance: agent translation of the product terms (CamCraftLabs#756, step 2) into ar by claude-opus-5-5; no book, termbase or catalog was read and no native speaker has checked it. Any sourced row for the same term comes first.
+rank	term	meaning	language	native_term	source	confidence	note
+399	mold	hollow tool whose closed halves give a molded or cast part its shape	ar	قالب	agent claude-opus-5-5 2026-12-19	agent	
+400	injection molding	forming a part by forcing molten plastic into a closed mold	ar	قولبة بالحقن	agent claude-opus-5-5 2026-12-19	agent	also: حقن البلاستيك
+401	compression molding	forming a part by pressing a charge of material in a heated mold as it closes	ar	قولبة بالضغط	agent claude-opus-5-5 2026-12-19	agent	
+402	transfer molding	forming a part by pushing material from a pot through channels into an already closed mold	ar	قولبة بالنقل	agent claude-opus-5-5 2026-12-19	agent	
+403	rotational molding	making a hollow part by turning a heated mold that holds plastic powder or liquid	ar	قولبة دورانية	agent claude-opus-5-5 2026-12-19	agent	
+404	silicone mold	flexible mold cast in silicone rubber around a master	ar	قالب سيليكون	agent claude-opus-5-5 2026-12-19	agent	
+405	two-plate mold	mold that opens at one parting plane, with runner and part released together	ar	قالب ذو لوحين	agent claude-opus-5-5 2026-12-19	agent	
+406	three-plate mold	mold with an extra moving plate, so the runner and the part release at two separate openings	ar	قالب ذو ثلاثة ألواح	agent claude-opus-5-5 2026-12-19	agent	
+407	fixed half	side of the mold that stays still on the press, on the material inlet side	ar	نصف القالب الثابت	agent claude-opus-5-5 2026-12-19	agent	
+408	moving half	side of the mold that travels with the press and usually carries the ejectors	ar	نصف القالب المتحرك	agent claude-opus-5-5 2026-12-19	agent	
+409	parting line	line on the part where the mold halves meet and leave a mark	ar	خط الفصل	agent claude-opus-5-5 2026-12-19	agent	of the mold halves; also: خط الانفصال
+410	parting plane	flat surface along which the mold halves separate	ar	مستوى الفصل	agent claude-opus-5-5 2026-12-19	agent	also: مستوى الانفصال
+411	pull direction	direction in which a mold half or slide moves away from the part	ar	اتجاه السحب	agent claude-opus-5-5 2026-12-19	agent	of the part from the mold
+412	shut-off	place where the two mold halves touch each other to seal off a hole or opening in the part	ar	سطح الإطباق	agent claude-opus-5-5 2026-12-19	agent-doubt	the contact face of the two halves; not the act of closing
+413	core pin	slender pin in the mold that forms a hole in the part	ar	دبوس تشكيل الثقب	agent claude-opus-5-5 2026-12-19	agent-doubt	makes a hole in the part; not دبوس القذف, which pushes the part out
+414	side action	mold piece that moves sideways before opening, to free an undercut	ar	جزء جانبي متحرك	agent claude-opus-5-5 2026-12-19	agent-doubt	the piece that moves sideways
+415	slider	block that slides across the pull direction to form and then release an undercut	ar	منزلق القالب	agent claude-opus-5-5 2026-12-19	agent-doubt	منزلق alone is also a slider in a user interface
+416	lifter	angled piece that moves with the ejectors to release an inside undercut	ar	قاذف مائل	agent claude-opus-5-5 2026-12-19	agent-doubt	describes the angled piece
+417	ejector	mechanism that pushes the finished part out of the mold	ar	قاذف	agent claude-opus-5-5 2026-12-19	agent	the mechanism; one pin is دبوس القذف
+418	ejector pin	pin that pushes the part or runner out of the opened mold	ar	دبوس القذف	agent claude-opus-5-5 2026-12-19	agent	also: مسمار القذف
+419	gate	narrow opening where the material passes from the runner into the cavity	ar	بوابة الحقن	agent claude-opus-5-5 2026-12-19	agent	بوابة alone is also a door; not مجرى التوزيع, which is the runner
+420	edge gate	gate in the side of the part at the parting plane	ar	بوابة جانبية	agent claude-opus-5-5 2026-12-19	agent	
+421	fan gate	wide, thin gate that spreads out from the runner into the part	ar	بوابة مروحية	agent claude-opus-5-5 2026-12-19	agent	
+422	tunnel gate	gate drilled below the parting plane that shears off as the mold opens (also submarine gate)	ar	بوابة نفقية	agent claude-opus-5-5 2026-12-19	agent	
+423	tab gate	gate that feeds a small extra lug on the part, which is cut off afterwards	ar	بوابة لسانية	agent claude-opus-5-5 2026-12-19	agent-doubt	
+424	pin gate	very small round gate that enters a face of the part straight from a drop, typical of three-plate molds	ar	بوابة دبوسية	agent claude-opus-5-5 2026-12-19	agent	also: بوابة نقطية
+425	runner	channel that carries material from the sprue to the gates	ar	مجرى التوزيع	agent claude-opus-5-5 2026-12-19	agent	also: قناة التوزيع
+426	sprue plate	plate of a three-plate mold on the nozzle side, with the nozzle seat and the sprue	ar	لوح المصب	agent claude-opus-5-5 2026-12-19	agent-doubt	
+427	sprue	main channel from the nozzle or pouring point to the runners	ar	مصب رئيسي	agent claude-opus-5-5 2026-12-19	agent-doubt	the main channel from the nozzle; also: قناة الصب الرئيسية
+428	cold-slug well	short pocket at the end of a flow channel that catches the chilled first material	ar	جيب المادة الباردة	agent claude-opus-5-5 2026-12-19	agent-doubt	
+429	nozzle seat	shaped recess in the mold that the press nozzle seals against	ar	مقعد الفوهة	agent claude-opus-5-5 2026-12-19	agent	
+430	vent	very shallow gap that lets trapped air leave the cavity	ar	مجرى تنفيس	agent claude-opus-5-5 2026-12-19	agent	also: فتحة تنفيس
+431	flash	thin unwanted skin of material that leaks out between mold faces	ar	زوائد القالب	agent claude-opus-5-5 2026-12-19	agent-doubt	the thin skin at the parting line; رايش is the chips or burr from cutting
+432	ejection	pushing the finished part out of the mold	ar	قذف القطعة	agent claude-opus-5-5 2026-12-19	agent	
+433	sink mark	shallow dent on a surface, caused by a thick section shrinking as it cools	ar	علامة هبوط	agent claude-opus-5-5 2026-12-19	agent-doubt	a shallow dent from shrinking; also: علامة انكماش
+434	weld line	visible and often weaker seam where two flow fronts meet	ar	خط التحام	agent claude-opus-5-5 2026-12-19	agent-doubt	of two flow fronts; خط لحام is also a welded joint
+435	short shot	part that is incomplete because the material did not fill the whole cavity	ar	حقن ناقص	agent claude-opus-5-5 2026-12-19	agent	also: تعبئة ناقصة
+436	void	empty bubble trapped inside a wall or casting	ar	فراغ داخلي	agent claude-opus-5-5 2026-12-19	agent	one bubble; many fine pores are مسامية
+437	warpage	distortion of a part out of its intended shape as it cools or cures	ar	اعوجاج	agent claude-opus-5-5 2026-12-19	agent	also: التواء
+438	shrinkage	reduction in size as material cools or cures, which the mold must allow for	ar	انكماش	agent claude-opus-5-5 2026-12-19	agent	
+439	wall thickness	distance through a wall of the part	ar	سمك الجدار	agent claude-opus-5-5 2026-12-19	agent	
+440	nominal wall	the wall thickness a molded part is designed around	ar	السمك الاسمي للجدار	agent claude-opus-5-5 2026-12-19	agent	
+441	flow leader	locally thicker channel in a wall that helps material reach far areas	ar	مسار تدفق سميك	agent claude-opus-5-5 2026-12-19	agent-doubt	describes the thick channel in the wall
+442	flow path	route the material travels from the gate to a place in the cavity	ar	مسار التدفق	agent claude-opus-5-5 2026-12-19	agent	
+443	snap fit	joint where a flexible hook deflects and then catches to hold two parts	ar	تثبيت بمشبك مرن	agent claude-opus-5-5 2026-12-19	agent-doubt	describes the joint; not a press fit
+444	snap arm	flexible cantilever that carries the hook of a snap fit	ar	ذراع المشبك المرن	agent claude-opus-5-5 2026-12-19	agent-doubt	
+445	hook	raised catch at the free end of a snap arm	ar	خطاف المشبك	agent claude-opus-5-5 2026-12-19	agent-doubt	
+446	living hinge	thin flexible web of the same plastic that joins two sections and bends repeatedly	ar	مفصلة مرنة	agent claude-opus-5-5 2026-12-19	agent-doubt	one piece with the part; also: مفصلة حية
+447	hinge land	length of the thin web of a living hinge, measured across the fold line	ar	طول الجزء الرقيق من المفصلة	agent claude-opus-5-5 2026-12-19	agent-doubt	describes the size; no settled shop word known
+448	vent land	short shallow length of a vent, between the cavity and its deeper relief	ar	الجزء الضحل من مجرى التنفيس	agent claude-opus-5-5 2026-12-19	agent-doubt	
+449	texture	fine pattern on a mold face that transfers to the part surface	ar	نسيج السطح	agent claude-opus-5-5 2026-12-19	agent	the pattern on the surface; not خشونة, which is roughness
+450	master	original model around which a flexible mold is made	ar	نموذج أصلي	agent claude-opus-5-5 2026-12-19	agent	the model that the mold is made from
+451	demold	take the cured or cooled part out of the mold	ar	إخراج من القالب	agent claude-opus-5-5 2026-12-19	agent	
+452	draw	depth a part or mold core is pulled along the pull direction; also the taper that allows it	ar	عمق السحب	agent claude-opus-5-5 2026-12-19	agent-doubt	the depth; the taper is ميل السحب; deep drawing of sheet is سحب عميق
+453	cure	set into a solid by chemical reaction	ar	تصلب	agent claude-opus-5-5 2026-12-19	agent	by a chemical reaction; rubber: فلكنة; not تقسية, which hardens metal
+454	resin	liquid or raw polymer that is cured or molded into a part	ar	راتنج	agent claude-opus-5-5 2026-12-19	agent	
+455	elastomer	rubber-like material that returns to shape after stretching	ar	إيلاستومر	agent claude-opus-5-5 2026-12-19	agent	also: مادة مطاطية
+456	glass-filled	plastic reinforced with short glass fibres	ar	مقوى بالألياف الزجاجية	agent claude-opus-5-5 2026-12-19	agent	
+457	melt temperature	temperature of the molten plastic as it enters the mold	ar	درجة حرارة المصهور	agent claude-opus-5-5 2026-12-19	agent	
+458	mold temperature	temperature the mold surface is held at	ar	درجة حرارة القالب	agent claude-opus-5-5 2026-12-19	agent	
+459	service temperature	temperature the finished part must withstand in use	ar	درجة حرارة الخدمة	agent claude-opus-5-5 2026-12-19	agent	also: درجة حرارة التشغيل
+460	Shore hardness	hardness scale for rubber and soft plastics, read by an indenter	ar	صلادة شور	agent claude-opus-5-5 2026-12-19	agent	
+461	clamp force	force that holds the mold shut against the filling pressure	ar	قوة إغلاق القالب	agent claude-opus-5-5 2026-12-19	agent	
+462	gravity casting	pouring liquid metal into a mold so that it fills under its own weight	ar	صب بالجاذبية	agent claude-opus-5-5 2026-12-19	agent	
+463	gating system	the sprue, runners and ingates that lead metal into a casting mold	ar	نظام الصب	agent claude-opus-5-5 2026-12-19	agent	the sprue, runners and ingates; also: نظام البوابات
+464	ingate	opening where metal passes from the runner into the casting	ar	بوابة دخول المعدن	agent claude-opus-5-5 2026-12-19	agent-doubt	casting word: the opening into the part
+465	pouring basin	cup at the top of the sprue that receives the poured metal	ar	حوض الصب	agent claude-opus-5-5 2026-12-19	agent	
+466	pour spout	funnel-like opening where liquid is poured into a mold	ar	قمع الصب	agent claude-opus-5-5 2026-12-19	agent-doubt	
+467	crucible	vessel in which metal is melted and from which it is poured	ar	بوتقة	agent claude-opus-5-5 2026-12-19	agent	
+468	choke	narrowest section of the gating system, which limits the pour rate	ar	مقطع الخنق	agent claude-opus-5-5 2026-12-19	agent-doubt	describes the narrowest place in the gating system
+469	pour rate	amount of liquid entering the mold per second	ar	معدل الصب	agent claude-opus-5-5 2026-12-19	agent	
+470	riser	reservoir of extra metal that feeds a thick section while it freezes (also feeder)	ar	صاعد	agent claude-opus-5-5 2026-12-19	agent-doubt	a reservoir of metal; also: مغذي, which is used here for feeder
+471	feeder	reservoir or channel that supplies metal to a shrinking section of a casting	ar	مغذي	agent claude-opus-5-5 2026-12-19	agent	nearly the same part as the riser (صاعد)
+472	hot spot	thick place that freezes last and tends to form shrinkage defects	ar	بقعة ساخنة	agent claude-opus-5-5 2026-12-19	agent	
+473	junction	place where walls or ribs meet	ar	ملتقى الجدران	agent claude-opus-5-5 2026-12-19	agent	
+474	chill	metal insert that draws heat to make a spot freeze sooner; also over-hard metal from fast cooling	ar	قطعة تبريد	agent claude-opus-5-5 2026-12-19	agent-doubt	the metal insert only, not the over-hard metal
+475	porosity	many small holes left inside a casting by gas or shrinkage	ar	مسامية	agent claude-opus-5-5 2026-12-19	agent	
+476	tap drill	drill that makes the hole a tap then threads	ar	مثقاب ما قبل التسنين	agent claude-opus-5-5 2026-12-19	agent-doubt	makes the hole before the tap; not ذكر لولبة, which is the tap
+477	thread engagement	length or share of the thread that actually holds between screw and hole	ar	طول تعشيق السن	agent claude-opus-5-5 2026-12-19	agent	of screw and hole
+478	thread depth	length of full thread measured into the hole	ar	عمق السن	agent claude-opus-5-5 2026-12-19	agent	measured into the hole; the radial height is ارتفاع السن
+479	full thread	thread cut to its complete form, not the partial lead at the end	ar	سن كامل	agent claude-opus-5-5 2026-12-19	agent	
+480	taper tap	hand tap with a long lead chamfer, used to start a thread	ar	ذكر لولبة أول	agent claude-opus-5-5 2026-12-19	agent-doubt	the first tap of a hand set; the lead form differs by standard
+481	plug tap	tap with a medium lead chamfer for general use	ar	ذكر لولبة ثان	agent claude-opus-5-5 2026-12-19	agent-doubt	the second tap of a hand set
+482	bottoming tap	tap with a very short lead chamfer that threads close to the bottom of a blind hole	ar	ذكر لولبة نهائي	agent claude-opus-5-5 2026-12-19	agent-doubt	the last tap of a hand set, for blind holes
+483	pipe thread	thread form for sealing pipe joints, often tapered	ar	سن لولبي للأنابيب	agent claude-opus-5-5 2026-12-19	agent	
+484	clearance hole	hole slightly larger than the screw so it passes through freely	ar	ثقب خلوص	agent claude-opus-5-5 2026-12-19	agent	not ثقب نافذ, which is the through hole
+485	through hole	hole that goes completely through the material	ar	ثقب نافذ	agent claude-opus-5-5 2026-12-19	agent	
+486	blind hole	hole that ends inside the material	ar	ثقب غير نافذ	agent claude-opus-5-5 2026-12-19	agent	also: ثقب أعمى
+487	spot face	shallow flat machined around a hole so a screw head or washer seats squarely	ar	تسوية موضعية حول الثقب	agent claude-opus-5-5 2026-12-19	agent-doubt	a shallow seat; a deep one is توسيع أسطواني
+488	web	thin strip of material left between two holes, pockets or a hole and an edge	ar	فاصل رقيق	agent claude-opus-5-5 2026-12-19	agent-doubt	between two holes or pockets
+489	edge distance	distance from a hole centre to the nearest edge of the part	ar	المسافة إلى الحافة	agent claude-opus-5-5 2026-12-19	agent	
+490	cap screw	screw with a formed head, often with a hex socket	ar	برغي برأس أسطواني	agent claude-opus-5-5 2026-12-19	agent	
+491	deep pocket	pocket that is deep compared with its width or the tool diameter	ar	جيب عميق	agent claude-opus-5-5 2026-12-19	agent	
+492	deep hole	hole that is long compared with its diameter	ar	ثقب عميق	agent claude-opus-5-5 2026-12-19	agent	
+493	thin wall	wall so thin that it bends or vibrates when cut or does not fill when molded	ar	جدار رقيق	agent claude-opus-5-5 2026-12-19	agent	
+494	inside corner	concave corner, which a round cutter cannot leave sharp	ar	زاوية داخلية	agent claude-opus-5-5 2026-12-19	agent	
+495	outside corner	convex corner of a part	ar	زاوية خارجية	agent claude-opus-5-5 2026-12-19	agent	
+496	floor edge	edge where a pocket floor meets its wall	ar	حافة القاع	agent claude-opus-5-5 2026-12-19	agent-doubt	
+497	overcut	material removed beyond the model surface (also over-cut)	ar	قطع زائد	agent claude-opus-5-5 2026-12-19	agent	below the model surface
+498	material left	material still standing above the model surface after cutting	ar	مادة متبقية	agent claude-opus-5-5 2026-12-19	agent	
+499	flip	turn the part over to machine the other side in another setup	ar	قلب القطعة	agent claude-opus-5-5 2026-12-19	agent	to the other side, in another setup; قلب alone is also the core of a mold
+500	re-clamp	release the part and clamp it again in a new position	ar	إعادة التثبيت	agent claude-opus-5-5 2026-12-19	agent	of the part in a new position
+501	ball end mill	end mill whose tip is a half sphere	ar	فريزة كروية الرأس	agent claude-opus-5-5 2026-12-19	agent	
+502	lollipop cutter	cutter with a ball tip on a thinner neck, used to reach under overhangs	ar	فريزة كروية بعنق	agent claude-opus-5-5 2026-12-19	agent-doubt	
+503	T-slot cutter	disc-shaped cutter on a narrow neck that widens the bottom of a slot	ar	فريزة شق حرف T	agent claude-opus-5-5 2026-12-19	agent	
+504	T-slot	slot with a wider cross-section at the bottom, shaped like an inverted T	ar	شق على شكل حرف T	agent claude-opus-5-5 2026-12-19	agent	
+505	thread form	cross-section shape of a thread	ar	شكل السن	agent claude-opus-5-5 2026-12-19	agent	
+506	tool table	list of tools and their sizes that a program or control uses	ar	جدول الأدوات	agent claude-opus-5-5 2026-12-19	agent	
+507	sine plate	hinged plate set to an accurate angle with gauge blocks	ar	لوح جيبي	agent claude-opus-5-5 2026-12-19	agent-doubt	from the sine of an angle (جيب), which is also the word for a pocket
+508	sine vise	vise on a sine plate, for clamping at an accurate angle	ar	ملزمة جيبية	agent claude-opus-5-5 2026-12-19	agent-doubt	from the sine of an angle (جيب), which is also the word for a pocket
+509	angle plate	right-angled block that holds work square to the table	ar	زاوية تثبيت قائمة	agent claude-opus-5-5 2026-12-19	agent-doubt	the block that holds the work; not a measured angle
+510	tilting table	table that can be set or driven to an angle	ar	طاولة قابلة للإمالة	agent claude-opus-5-5 2026-12-19	agent	
+511	rotary table	table that turns the work about an axis, by hand or under control	ar	طاولة دوارة	agent claude-opus-5-5 2026-12-19	agent	
+512	flood coolant	generous stream of cutting fluid over the cut	ar	تبريد بالغمر	agent claude-opus-5-5 2026-12-19	agent	with a stream of cutting fluid
+513	mist coolant	fine spray of cutting fluid carried by air	ar	تبريد بالرذاذ	agent claude-opus-5-5 2026-12-19	agent	
+514	air blast	jet of compressed air that clears chips and cools	ar	نفث الهواء	agent claude-opus-5-5 2026-12-19	agent	
+515	chip room	space for chips to collect or escape as the tool cuts	ar	حيز الرايش	agent claude-opus-5-5 2026-12-19	agent-doubt	
+516	quench	cool hot steel quickly to harden it	ar	تسقية	agent claude-opus-5-5 2026-12-19	agent-doubt	the fast cooling step; also: تبريد سريع; the whole treatment is تقسية
+517	hardening	heat treatment that makes a metal harder	ar	تقسية	agent claude-opus-5-5 2026-12-19	agent	
+518	machining intent	what the user states about material, machine, directions and finish before a part is rated	ar	متطلبات التشغيل	agent claude-opus-5-5 2026-12-19	agent-doubt	product word: what the user states before the rating
+519	finding	one problem or note that a check reports about a part or program	ar	ملاحظة	agent claude-opus-5-5 2026-12-19	agent	product word: one reported problem
+520	verdict	overall judgement a check gives for a part	ar	تقييم عام	agent claude-opus-5-5 2026-12-19	agent	product word
+521	bend relief	small notch at the end of a bend that stops the material tearing	ar	تفريغ الثني	agent claude-opus-5-5 2026-12-19	agent	
+522	punch	tool that shears or forms sheet by pressing into a die; also to make a hole that way	ar	سنبك	agent claude-opus-5-5 2026-12-19	agent	the tool; to punch a hole is تخريم
+523	press brake	machine that bends sheet between a punch and a die	ar	مكبس ثني	agent claude-opus-5-5 2026-12-19	agent	
+524	bend allowance	length of sheet that a bend takes up, counted when the flat pattern is laid out	ar	سماح الثني	agent claude-opus-5-5 2026-12-19	agent-doubt	not the bend deduction
+525	parameter	named value that features and dimensions refer to	ar	معامل	agent claude-opus-5-5 2026-12-19	agent	also: بارامتر
+526	expression	formula that gives a value from numbers and parameters	ar	تعبير	agent claude-opus-5-5 2026-12-19	agent	
+527	formula	calculation typed into a value field	ar	صيغة	agent claude-opus-5-5 2026-12-19	agent	
+528	parameter table	list of a design's parameters with their values	ar	جدول المعاملات	agent claude-opus-5-5 2026-12-19	agent	
+529	relation	rule that links one value to others	ar	علاقة	agent claude-opus-5-5 2026-12-19	agent	
+530	driven dimension	reference dimension that only reports a size and cannot set it	ar	بُعد تابع	agent claude-opus-5-5 2026-12-19	agent-doubt	only reports a size; also: بُعد مرجعي
+531	sketch dimension	size or angle that controls sketch geometry	ar	بُعد الرسم التخطيطي	agent claude-opus-5-5 2026-12-19	agent	in a sketch; not a dimension on a drawing sheet (لوحة)
+532	feed move	move made at the programmed cutting speed of travel	ar	حركة التغذية	agent claude-opus-5-5 2026-12-19	agent	at the feed rate, not the rapid
+533	canned cycle	built-in control routine that runs a whole drilling or tapping sequence from one command	ar	دورة ثابتة	agent claude-opus-5-5 2026-12-19	agent	also: دورة جاهزة
+534	subprogram	separate block of program that the main program calls	ar	برنامج فرعي	agent claude-opus-5-5 2026-12-19	agent	
+535	macro	control program that uses variables, arithmetic and conditions	ar	ماكرو	agent claude-opus-5-5 2026-12-19	agent	
+536	control dialect	the particular variant of G-code that one maker's control accepts	ar	لهجة نظام التحكم	agent claude-opus-5-5 2026-12-19	agent-doubt	
+537	word	one letter and its number in an NC program	ar	كلمة	agent claude-opus-5-5 2026-12-19	agent	in an NC program: one letter and its number
+538	decimal point	the separator in a number, which some controls require to read a length in full units	ar	نقطة عشرية	agent claude-opus-5-5 2026-12-19	agent	the NC character is a point, so not فاصلة
+539	machine position	position measured from the machine's own zero	ar	موضع بإحداثيات الماكينة	agent claude-opus-5-5 2026-12-19	agent	position from the machine zero; not the place where the machine stands
+540	incremental	positions given as a distance from the previous position	ar	تزايدي	agent claude-opus-5-5 2026-12-19	agent	
+541	coordinate rotation	control function that turns the programmed coordinates about a point	ar	تدوير الإحداثيات	agent claude-opus-5-5 2026-12-19	agent	
+542	polar coordinates	positions given as a radius and an angle	ar	إحداثيات قطبية	agent claude-opus-5-5 2026-12-19	agent	
+543	air cut	trial run with the tool clear of the material	ar	تشغيل تجريبي في الهواء	agent claude-opus-5-5 2026-12-19	agent-doubt	the tool is clear of the material
+544	deviation	difference between the simulated part and the model	ar	انحراف	agent claude-opus-5-5 2026-12-19	agent	
+545	stock block	rectangular piece of raw material that a simulation starts from	ar	كتلة الخامة	agent claude-opus-5-5 2026-12-19	agent	
+546	colour map	part view coloured by how far each place differs from the model	ar	خريطة الألوان	agent claude-opus-5-5 2026-12-19	agent	
+547	laser cutting	cutting sheet with a focused laser beam	ar	قطع بالليزر	agent claude-opus-5-5 2026-12-19	agent	
+548	plasma cutting	cutting conductive metal with a jet of ionised gas	ar	قطع بالبلازما	agent claude-opus-5-5 2026-12-19	agent	
+549	waterjet cutting	cutting with a very fast jet of water, usually carrying abrasive	ar	قطع بنفث الماء	agent claude-opus-5-5 2026-12-19	agent	
+550	abrasive	hard grit added to a waterjet so that it can cut hard material	ar	مادة كاشطة	agent claude-opus-5-5 2026-12-19	agent	
+551	pierce height	height of the torch above the sheet while it starts the hole	ar	ارتفاع الاختراق	agent claude-opus-5-5 2026-12-19	agent	of the torch while it starts the hole
+552	pierce delay	wait after starting the arc or jet until it has gone through	ar	تأخير الاختراق	agent claude-opus-5-5 2026-12-19	agent-doubt	the wait until the jet or arc is through; also: زمن الاختراق
+553	cut height	height of the cutting head above the sheet while cutting	ar	ارتفاع القطع	agent claude-opus-5-5 2026-12-19	agent	
+554	torch height control	system that keeps the plasma torch at the set height by sensing the arc	ar	التحكم في ارتفاع الشعلة	agent claude-opus-5-5 2026-12-19	agent	
+555	assist gas	gas that blows molten material out of a laser cut and protects it	ar	غاز مساعد	agent claude-opus-5-5 2026-12-19	agent	
+556	overburn	extra travel past the start of a cut hole so that the slug falls free	ar	تجاوز نقطة البداية	agent claude-opus-5-5 2026-12-19	agent-doubt	describes the travel past the start of the cut
+557	jet lag	trailing of the lower part of a waterjet behind the upper part	ar	تخلف النفث	agent claude-opus-5-5 2026-12-19	agent-doubt	
+558	taper compensation	tilting or adjusting the head to counter the slant of the cut edge	ar	تعويض الاستدقاق	agent claude-opus-5-5 2026-12-19	agent-doubt	
+559	micro-joint	tiny uncut link that keeps a cut part in the sheet	ar	وصلة دقيقة	agent claude-opus-5-5 2026-12-19	agent	the tiny uncut link
+560	skeleton	leftover sheet after the parts are cut out	ar	بقايا الصفيحة المفرغة	agent claude-opus-5-5 2026-12-19	agent-doubt	the sheet left after the parts are out
+561	slug	piece that drops out when a closed contour is cut	ar	قطعة ساقطة	agent claude-opus-5-5 2026-12-19	agent-doubt	the piece that drops out
+562	marking	shallow scoring or engraving pass that does not cut through	ar	وسم	agent claude-opus-5-5 2026-12-19	agent	also: تعليم
+563	cut order	sequence in which the contours of a sheet are cut	ar	ترتيب عمليات القطع	agent claude-opus-5-5 2026-12-19	agent	
+564	wire offset	sideways shift of the path by the wire radius plus spark gap	ar	إزاحة السلك	agent claude-opus-5-5 2026-12-19	agent-doubt	
+565	wire guide	fitting that holds and positions the EDM wire above or below the work	ar	دليل السلك	agent claude-opus-5-5 2026-12-19	agent	
+566	threading point	place where the wire is threaded to start a cut	ar	نقطة إدخال السلك	agent claude-opus-5-5 2026-12-19	agent-doubt	
+567	ruled surface	surface made of straight lines joining two curves	ar	سطح مسطر	agent claude-opus-5-5 2026-12-19	agent	
+568	floating plate	middle plate of a three-plate mold: the fixed side of the cavity, which parts from the sprue plate to free the runner	ar	لوح عائم	agent claude-opus-5-5 2026-12-19	agent-doubt	describes the plate
