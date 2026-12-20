@@ -98,7 +98,7 @@ def run(s, installed, approval, entry, params):
     return s.call("plugin.run", {"path": installed, "approval": approval, "entry": entry, "params": params})
 
 
-RAISED = {"fuel": 100_000_000_000, "deadline_ms": 30_000}  # SolidCraft's user ceilings
+RAISED = {"fuel": 100_000_000_000, "memory_mib": 128, "deadline_ms": 30_000}  # the user ceilings
 
 
 def install_copy(solidcraft, package, scratch, tag, limits=None, read=()):
@@ -123,7 +123,7 @@ def install_copy(solidcraft, package, scratch, tag, limits=None, read=()):
         {"path": z, "dry_run": True})]))
     approve = {"command_groups": []}
     if limits:
-        approve["fuel"] = limits["fuel"]
+        approve["fuel"], approve["memory_mib"] = limits["fuel"], limits["memory_mib"]
     done = sq.plugin_ci.first_json(sq.plugin_ci.run(sc + ["exec", "plugin.install", json.dumps(
         {"path": z, "approval": review["approval"], "archive": review["archive"], "approve": approve})]))
     show(f"install {tag}", done.get("installed"))
