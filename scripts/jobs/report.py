@@ -15,6 +15,8 @@ WORKFLOWS = (
     'CI',
     'cl-check indexed lane',
     'cl-check multiaxis lane',
+    'docs-i18n',
+    'docs-i18n-pilot',
     'fold-in',
     'gcode-sim rebuild lane',
     'Hygiene scripts',

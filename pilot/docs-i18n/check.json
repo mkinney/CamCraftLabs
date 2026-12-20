@@ -1,0 +1,83 @@
+{
+ "commit": "1a74f4d42a5a5ab6aa53d997ccf10b1f3e9b7f98",
+ "languages": {
+  "zh-CN": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 873,
+    "ok": 723,
+    "other_sense": 148,
+    "violations": [
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "187069b579a311ee",
+      "term": "blind"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "334b29570a1aead2",
+      "term": "wire"
+     }
+    ]
+   }
+  },
+  "de": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 799,
+    "ok": 648,
+    "other_sense": 146,
+    "violations": [
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "456c9322df9052c4",
+      "term": "entry"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "8ba0b3ab03ab7293",
+      "term": "entry"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "342e0e9c1cc37236",
+      "term": "entry"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "c3a7830bf48d2110",
+      "term": "entry"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "51cacb1080e91381",
+      "term": "compensation"
+     }
+    ]
+   }
+  },
+  "fr": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 716,
+    "ok": 609,
+    "other_sense": 105,
+    "violations": [
+     {
+      "page": "work-origin.md",
+      "hash": "ad0fb9ef517178c7",
+      "term": "WCS"
+     },
+     {
+      "page": "work-origin.md",
+      "hash": "bb36ee7ddf7b804a",
+      "term": "WCS"
+     }
+    ]
+   }
+  }
+ }
+}
