@@ -17,7 +17,8 @@ impl Rule {
     /// The codes that the rule lists, if it lists any.
     pub(crate) fn codes(&self) -> &[String] {
         match self {
-            Rule::ModalGroup { codes, .. }
+            Rule::IoWords { codes, .. }
+            | Rule::ModalGroup { codes, .. }
             | Rule::CycleWords { codes, .. }
             | Rule::PeckPositive { codes, .. }
             | Rule::CycleDwellNegative { codes, .. }
@@ -39,7 +40,8 @@ impl Rule {
 
     fn parts(&self) -> (&FactRef, Severity) {
         match self {
-            Rule::ModalGroup { fact, severity, .. }
+            Rule::IoWords { fact, severity, .. }
+            | Rule::ModalGroup { fact, severity, .. }
             | Rule::CycleWords { fact, severity, .. }
             | Rule::PeckPositive { fact, severity, .. }
             | Rule::CycleRBelowZ { fact, severity }
@@ -91,6 +93,7 @@ impl Rule {
     pub fn category(&self) -> crate::Category {
         use crate::Category as C;
         match self {
+            Rule::IoWords { .. } => C::IoWords,
             Rule::ModalGroup { .. } => C::ModalGroups,
             Rule::CycleWords { .. }
             | Rule::PeckPositive { .. }

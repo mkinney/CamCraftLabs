@@ -128,6 +128,10 @@
     {"check": "comp-arc", "at": "start", "severity": "warning",
      "fact": {"subject": "G41", "qualifier": "", "predicate": "note", "object": "entry move must be G01 exceeding tool radius", "source": "Tormach Knowledge Base: PathPilot Post Processor Guidelines", "page": 1}},
     {"check": "comp-arc", "at": "cancel", "severity": "error",
-     "fact": {"subject": "G40", "qualifier": "", "predicate": "alarm_if", "object": "G02/G03 arc immediately follows G40", "source": "Tormach Knowledge Base: Programming - 1100MX", "page": 12}}
+     "fact": {"subject": "G40", "qualifier": "", "predicate": "alarm_if", "object": "G02/G03 arc immediately follows G40", "source": "Tormach Knowledge Base: Programming - 1100MX", "page": 12}},
+    {"check": "io-words", "codes": ["M64"], "words": "P", "severity": "error",
+     "fact": {"subject": "M64", "qualifier": "", "predicate": "requires_word", "object": "P", "source": "Tormach Knowledge Base: Programming - 1100MX", "page": 21}},
+    {"check": "io-words", "codes": ["M65"], "words": "P", "severity": "error",
+     "fact": {"subject": "M65", "qualifier": "", "predicate": "requires_word", "object": "P", "source": "Tormach Knowledge Base: Programming - 1100MX", "page": 21}}
   ]
 }

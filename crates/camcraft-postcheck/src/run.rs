@@ -189,6 +189,7 @@ impl<'a> Ctx<'a> {
             self.state.start_motion(mc);
         }
         comp::check(self, b, &fx, &before);
+        crate::io_words::check(self, b);
         rotation::check(self, b, &fx, &turned);
         crate::cycle_words::code_in_cycle(self, b);
         self.motion(b, &fx);
