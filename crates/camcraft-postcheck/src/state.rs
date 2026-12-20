@@ -98,6 +98,8 @@ pub struct CycleWords {
 pub struct State {
     pub units: Mode<Units>,
     pub plane: Mode<Plane>,
+    /// The last plane code, also one that the walk does not follow (G17.1, G18.1, G19.1).
+    pub(crate) plane_code: Mode<Code>,
     pub absolute: Mode<bool>,
     /// The work offset code, e.g. 540 for G54.
     pub offset: Mode<i64>,
@@ -282,6 +284,9 @@ impl State {
             if self.transforms.apply(c, block) {
                 // The same point has other coordinates now.
                 self.pos = [None; 3];
+            }
+            if matches!(c.1, 170 | 171 | 180 | 181 | 190 | 191) {
+                self.plane_code = Mode::Set(c);
             }
             match c.1 {
                 40 => fx.dwell = true,

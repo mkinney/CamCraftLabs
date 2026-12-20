@@ -6,9 +6,9 @@ use camcraft_nclint::token::{Block, Code};
 use serde::{Deserialize, Serialize};
 
 use crate::binding::Rule;
-use crate::known::{Mode, is_setting};
+use crate::known::{Mode, has_geometry, is_setting};
 use crate::run::{Ctx, fmt_num};
-use crate::state::{Effects, Plane, State, g, value};
+use crate::state::{Effects, State, g, value};
 
 /// What the words of a block must be. A string is a set of address letters.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -40,6 +40,8 @@ pub enum WordForm {
 const CUBIC: Code = g(50);
 /// The quadratic spline code: a motion that the walk knows, so it ends a series of G5.
 const QUADRATIC: Code = g(51);
+/// The added tool length offset: with no axis words it is not a motion (LinuxCNC, p. 953).
+const ADDED_LENGTH: Code = g(432);
 
 /// Checks one block against each `block-words` rule, after its modes are applied.
 pub(crate) fn check(cx: &mut Ctx<'_>, b: &Block, fx: &Effects) {
@@ -104,14 +106,12 @@ fn fault(form: &WordForm, b: &Block, s: &State) -> Option<String> {
             .then(|| format!("with {mode} other than zero needs a {word} other than zero")),
         WordForm::ZeroWith(word, with) => (b.has(*with) && not_zero(*word))
             .then(|| format!("with {with} and a {word} other than zero")),
-        WordForm::XyPlane => {
-            let plane = match s.plane {
-                Mode::Set(Plane::Zx) => "G18",
-                Mode::Set(Plane::Yz) => "G19",
-                _ => return None,
-            };
-            Some(format!("in {plane}: the plane must be G17"))
-        }
+        WordForm::XyPlane => match s.plane_code {
+            Mode::Set(c) if c != g(170) => {
+                Some(format!("in {}{}: the plane must be G17", c.0, fmt_num(c.1)))
+            }
+            _ => None,
+        },
     }
 }
 
@@ -128,13 +128,15 @@ fn list(letters: &[char], last: &str) -> String {
 impl State {
     /// Keeps whether the motion before the next block is a G5. After a code that the walk does not
     /// follow it is not known, so the next G5 is not called the first. A G5.1 is a known motion
-    /// that is not a G5, so it ends the series.
+    /// that is not a G5, so it ends the series. A G43.2 with no axis words is not a motion, so it
+    /// keeps what was known.
     pub(crate) fn note_spline(&mut self, b: &Block, fx: &Effects) {
+        let offset_only = |c: Code| c == ADDED_LENGTH && !has_geometry(b);
         if b.has_code(CUBIC) {
             self.spline = Mode::Set(true);
         } else if b.has_code(QUADRATIC) {
             self.spline = Mode::Set(false);
-        } else if fx.unread.is_some_and(|c| !is_setting(c)) {
+        } else if fx.unread.is_some_and(|c| !is_setting(c) && !offset_only(c)) {
             self.spline = Mode::Unknown;
         } else if fx.motion_code.is_some() {
             self.spline = Mode::Set(false);

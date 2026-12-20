@@ -64,6 +64,9 @@ fn the_first_g5_needs_i_and_j() {
     // A G5.1 is a known motion too, so the G5 after it is the first of a new series.
     let body = "G5.1 X1 Y1 I1\nG5 X2 Y2 P0 Q-1\n";
     assert_eq!(run("linuxcnc", body), [(2, first.into(), 938)]);
+    // A G43.2 with no axis words is not a motion: what was known before it stays.
+    let body = "G43.2 H1\nG5 X1 Y1 P0 Q-1\n";
+    assert_eq!(run("linuxcnc", body), [(2, first.into(), 938)]);
 }
 
 #[test]
@@ -93,6 +96,22 @@ fn a_spline_moves_x_and_y_in_g17_only() {
             "G5 in G18: the plane must be G17",
             "G5.1 in G19: the plane must be G17"
         ]
+    );
+    // The planes G17.1, G18.1 and G19.1 are not G17 either.
+    for plane in ["G17.1", "G18.1", "G19.1"] {
+        let body = format!("{plane}\nG5 X1 Y1 I0 J1 P0 Q-1\n{plane} G5.1 X1 Y1 I1\n");
+        assert_eq!(
+            messages(&body),
+            [
+                format!("G5 in {plane}: the plane must be G17"),
+                format!("G5.1 in {plane}: the plane must be G17")
+            ],
+            "{plane}"
+        );
+    }
+    assert_eq!(
+        messages("G17.1\nG17\nG5 X1 Y1 I0 J1 P0 Q-1\n"),
+        Vec::<String>::new()
     );
 }
 

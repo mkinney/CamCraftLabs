@@ -91,6 +91,7 @@ impl State {
     pub fn forget_all(&mut self) {
         self.units = Mode::Unknown;
         self.plane = Mode::Unknown;
+        self.plane_code = Mode::Unknown;
         self.absolute = Mode::Unknown;
         self.offset = Mode::Unknown;
         self.arc_absolute = Mode::Unknown;
@@ -237,6 +238,7 @@ impl State {
         State {
             units: self.units.merge(ran.units),
             plane: self.plane.merge(ran.plane),
+            plane_code: self.plane_code.merge(ran.plane_code),
             absolute: self.absolute.merge(ran.absolute),
             offset: self.offset.merge(ran.offset),
             arc_absolute: self.arc_absolute.merge(ran.arc_absolute),
