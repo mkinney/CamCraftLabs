@@ -11,7 +11,7 @@ import termbase  # noqa: E402
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'data', 'glossary')
 LANGS = 'de fr es ro sv da no nl hi ja zh-CN tr ar it pt pl cs ru uk ko fi hu bg'.split()
 # book-only languages: no IATE or TERMIUM coverage, so no <lang>.tsv; book and Wikidata rows only
-BOOK_LANGS = LANGS + ['he', 'id', 'th']
+BOOK_LANGS = LANGS + ['el', 'fa', 'he', 'id', 'th', 'vi']
 WIKIDATA_FILE = re.compile(r'^([a-zA-Z]+(?:-CN)?)-wikidata\.tsv$')
 WIKIDATA_SOURCE = re.compile(r'^wikidata Q\d+$')
 CONF = {'high', 'medium', 'low', 'needs book source', 'no source found', 'keep-english'}
@@ -32,6 +32,8 @@ BOOK_SOURCE = re.compile(r'^([A-Z0-9][A-Z0-9-]*) (p\. \d+|pp\. \d+-\d+|PDF p\. \
 PARTIAL = {'solidcraft': {'de', 'ko'}, 'camcraft': set()}  # partial catalogs: at most medium
 # languages whose book rows all came with the second pass; sv and ro also have older rows, not read again for this rule
 SECOND_PASS = 'hi id th he bg tr'.split()
+# languages whose book rows all came with the third pass; their older termbase rows were not read again for this rule
+THIRD_PASS = 'ar cs da el fa fi hu it ko no pl pt ru uk vi'.split()
 PRODUCTS = ['machinability', 'moldability', 'make-parametric', 'nc2sc']
 PRODUCT_DOMAINS = {'molding', 'casting', 'machining', 'tooling', 'workholding', 'sheet-metal', 'parameters',
                    'gcode', 'cam', 'cutting', 'edm'}
@@ -72,6 +74,13 @@ def offered_rejects(rejected, offered):
 def denies_sense(row):
     """The row's own note says that the word is not the wanted sense (`..., not a lead-in move`)."""
     return row['confidence'] != APP_UI and bool(re.search(r'\bnot (a|an|the) ', row['note']))
+
+
+def note_is_not_a_pass_note(row):
+    """Two kinds of row may say `not the ...`. An agent row (#756) tells its word from a neighbour's. A catalog row that
+    the cross-check marked keeps the app's word, because another word would misquote the app (593-glossary-xcheck.md)."""
+    return row['origin'] == 'agent' or (row['origin'] in ('solidcraft', 'camcraft')
+                                        and 'x-check 2026-12-19:' in row['note'])
 
 
 class GlossaryFiles(unittest.TestCase):
@@ -231,25 +240,33 @@ class GlossaryFiles(unittest.TestCase):
         offered = [r for lg in sorted({c['language'] for c in cells}) for r in termbase.language_rows(ROOT, lg)]
         self.assertEqual(offered_rejects(cells, offered), [])
 
-    def test_no_second_pass_row_denies_the_sense_it_is_offered_for(self):
+    def test_no_new_row_denies_the_sense_it_is_offered_for(self):
         """A note may name a near sense; one that says `not a ...` describes a word for rejected-senses.tsv."""
-        denied = [(r['language'], r['term'], r['native_term']) for lg in SECOND_PASS
-                  for r in termbase.language_rows(ROOT, lg) if denies_sense(r)]
+        denied = [(r['language'], r['term'], r['native_term']) for lg in SECOND_PASS + THIRD_PASS
+                  for r in termbase.language_rows(ROOT, lg)
+                  if denies_sense(r) and not note_is_not_a_pass_note(r)
+                  and not (lg in THIRD_PASS and r['origin'] == 'termbase')]
         self.assertEqual(denied, [])
+        xcheck = "x-check 2026-12-19: 'welds', not the welded frame"
+        for origin, note, skipped in (('agent', 'in a hole; not the height', True), ('solidcraft', xcheck, True),
+                                      ('solidcraft', 'burr, not the operation', False), ('books', xcheck, False),
+                                      ('wikidata', xcheck, False)):
+            self.assertEqual(note_is_not_a_pass_note({'origin': origin, 'note': note}), skipped, (origin, note))
         for note in ('sense: a drilling cycle, not a lead-in move', 'label of burr, not the operation'):
             self.assertTrue(denies_sense({'confidence': 'low', 'note': note}), note)
         for note, conf in (('sense: clamping', 'low'), ('CAD sense; not shop-reviewed', APP_UI), ('', 'low')):
             self.assertFalse(denies_sense({'confidence': conf, 'note': note}), note)
 
-    def test_a_low_second_pass_row_says_why_and_is_not_proposed(self):
+    def test_a_low_row_of_these_passes_says_why_and_is_not_proposed(self):
         """A bare pass note does not tell a reader why the row is low, and a doubted word never reaches a patch."""
-        low = [(lg, c) for lg in SECOND_PASS for c in rows(lg + '-books.tsv')[1] if c['confidence'] == 'low']
+        low = [(lg, c) for lg in SECOND_PASS + THIRD_PASS for c in rows(lg + '-books.tsv')[1]
+               if c['confidence'] == 'low']
         self.assertTrue(low)
         for lg, c in low:
-            why = re.sub(r'(first|second) pass 2026-12-19', '', c['note']).strip('; ')
+            why = re.sub(r'(first|second|third) pass 2026-12-19', '', c['note']).strip('; ')
             self.assertTrue(why, lg + ' ' + c['term'])
-        # the cited sources may name only the curve, the sense rejected for he and id
-        for lg in ('bg', 'th', 'tr'):
+        # the cited sources may name only the curve, the sense rejected for cs, he and id
+        for lg in 'bg th tr ar el fa hu no pl ru uk vi'.split():
             self.assertNotIn('helix', camcraft_terms.resolve(ROOT, lg), lg)
 
     def test_a_rejected_word_is_caught_in_any_file_with_any_note(self):

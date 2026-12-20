@@ -1,0 +1,59 @@
+# provenance: shop-term glossary (CamCraftLabs#593), book pass for pl: native terms read in technical dictionaries, native shop books, machine manuals and the EU Machinery Regulation (ids in book-sources.tsv) for the shop sense; one native term and a page per row, no book text copied.
+rank	term	meaning	language	native_term	source	confidence	note
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	pl	zamocowanie	PL-PAJOR-2014 p. 291	high	first pass 2026-12-19; sense: clamping; word read in 8 documents
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	pl	ustawienie	PL-CHOROSZY-2000 p. 443	high	first pass 2026-12-19; word read in 8 documents
+4	stock	the raw block, bar or plate that the part is cut from	pl	półfabrykat	PL-PORADNIK-SKRAW-T2 PDF p. 334	high	first pass 2026-12-19; word read in 8 documents
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	pl	przesunięcie długości narzędzia	HAAS-PL-MILL-2025 p. 137	low	sense: tool length offset; third pass 2026-12-19; maker's translation, reads as machine-made
+13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	pl	pasowanie	PL-PORADNIK-SKRAW-T2 PDF p. 10	high	first pass 2026-12-19; word read in 5 documents
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	pl	rysunek	PL-DOBRZANSKI p. 1204	high	first pass 2026-12-19; word read in 9 documents
+16	feed	the speed at which the tool moves through the material while cutting	pl	prędkość posuwu	PL-PAJOR-2014 p. 175	high	first pass 2026-12-19; word read in 7 documents
+16	feed	the speed at which the tool moves through the material while cutting	pl	posuw	PL-PORADNIK-SKRAW-T2 PDF p. 48	high	first pass 2026-12-19; word read in 11 documents
+19	joint	relation that places components and allows motion between them; also a weld joint	pl	połączenie	PL-CHOROSZY-2000 p. 489	high	first pass 2026-12-19; word read in 8 documents
+19	joint	relation that places components and allows motion between them; also a weld joint	pl	para obrotowa	PL-DIETRICH-T3 p. 548	medium	sense: revolute joint; first pass 2026-12-19
+31	pitch	distance between neighbouring thread crests or teeth	pl	skok gwintu	PL-PAJOR-2014 p. 341	high	first pass 2026-12-19; word read in 4 documents
+31	pitch	distance between neighbouring thread crests or teeth	pl	podziałka	PL-DIETRICH-T3 p. 239	high	first pass 2026-12-19; word read in 10 documents
+37	work offset	stored zero point of the work on the machine (G54 and others)	pl	przesunięcie robocze	HAAS-PL-MILL-2025 p. 139	low	third pass 2026-12-19; maker's translation, reads as machine-made
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	pl	otwór	PL-PORADNIK-SKRAW-T2 PDF p. 170	high	first pass 2026-12-19; word read in 8 documents
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	pl	wytaczanie	PL-PORADNIK-SKRAW-T2 PDF p. 370	high	first pass 2026-12-19; word read in 8 documents
+44	pocket	closed recess cut down into a face; also the operation that clears it	pl	kieszeń	PL-PAJOR-2014 p. 553	high	first pass 2026-12-19; word read in 5 documents
+48	rapid	fastest non-cutting move (G0)	pl	szybki ruch	PL-CICHOSZ-2007 p. 346	medium	third pass 2026-12-19; rapid return of the carriage
+51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	pl	nadlew	PL-PORADNIK-SKRAW-T2 PDF p. 10	high	first pass 2026-12-19; word read in 3 documents
+58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	pl	kołnierz	PL-PAJOR-2014 p. 330	high	first pass 2026-12-19; word read in 6 documents
+65	facing	cutting a flat surface across the end or top of the work	pl	toczenie poprzeczne	PL-JEMIELNIAK p. 5	high	first pass 2026-12-19; word read in 3 documents
+65	facing	cutting a flat surface across the end or top of the work	pl	toczenie czołowe	PL-DOBRZANSKI p. 915	medium	first pass 2026-12-19
+68	datum	reference feature or point that dimensions are measured from	pl	baza	PL-CHOROSZY-2000 p. 101	high	first pass 2026-12-19; word read in 7 documents
+71	lead-in	approach move that brings the tool onto the cut smoothly	pl	dobieg	PL-CHOROSZY-2000 p. 225	low	first pass 2026-12-19; sense: run-in or run-out of the tool
+74	finishing	final cutting to size with a light cut	pl	obróbka wykańczająca	PL-CHOROSZY-2000 p. 450	high	first pass 2026-12-19; word read in 7 documents
+80	stepover	sideways distance between neighbouring passes	pl	szerokość frezowania	PL-JEMIELNIAK p. 7	low	first pass 2026-12-19; sense: width of cut (radial engagement)
+89	axis	straight reference line, or a machine axis	pl	oś	PL-CHOROSZY-2000 p. 411	high	first pass 2026-12-19; word read in 11 documents
+96	lead-out	exit move that takes the tool off the cut smoothly	pl	wybieg	PL-CHOROSZY-2000 p. 225	low	first pass 2026-12-19; sense: run-in or run-out of the tool
+99	surface	zero-thickness face geometry	pl	powierzchnia	PL-PAJOR-2014 p. 465	high	first pass 2026-12-19; word read in 12 documents
+103	stepdown	depth cut in one pass (axial depth per layer)	pl	głębokość skrawania	PL-KUCZMASZEWSKI p. 58	high	first pass 2026-12-19; sense: depth of cut (ap); word read in 10 documents
+116	component	one part or subassembly placed in an assembly	pl	część składowa	PL-CHOROSZY-2000 p. 13	high	first pass 2026-12-19; word read in 8 documents
+125	roughing	fast bulk removal of material, leaving some for finishing	pl	obróbka zgrubna	PL-KUCZMASZEWSKI p. 113	high	first pass 2026-12-19; word read in 8 documents
+140	thread	helical ridge of a screw or the cut that makes it	pl	gwint	PL-PAJOR-2014 p. 341	high	first pass 2026-12-19; word read in 10 documents
+145	hatch	pattern of lines filling a cut area	pl	kreskowanie	PL-DIETRICH-T3 p. 275	low	first pass 2026-12-19; uncertain sense, one weak context
+152	contour	operation that follows a profile wall with the tool side	pl	zarys	PL-CHOROSZY-2000 p. 468	high	first pass 2026-12-19; word read in 9 documents
+158	chamfer	small angled cut that replaces a sharp edge	pl	fazowanie	PL-CHOROSZY-2000 p. 333	high	first pass 2026-12-19; word read in 4 documents
+159	weld	joint made by fusing metal, or weldment features	pl	spoina	PL-DOBRZANSKI p. 638	high	first pass 2026-12-19; word read in 3 documents
+177	plunge	straight axial move of the tool into the material	pl	zagłębianie	PL-KUCZMASZEWSKI p. 106	high	first pass 2026-12-19; word read in 5 documents
+177	plunge	straight axial move of the tool into the material	pl	frezowanie wgłębne	PL-KUCZMASZEWSKI p. 114	medium	first pass 2026-12-19
+177	plunge	straight axial move of the tool into the material	pl	posuw wgłębny	HAAS-PL-MILL-2025 p. 347	low	third pass 2026-12-19; sense: plunge feed; maker's translation, reads as machine-made
+183	climb milling	milling where the cutter rotation and the feed go the same way (down milling)	pl	frezowanie współbieżne	PL-PAJOR-2014 p. 285	high	first pass 2026-12-19; word read in 5 documents
+192	tolerance	allowed deviation of the computed path or of a dimension	pl	tolerancja	PL-PAJOR-2014 p. 290	medium	third pass 2026-12-19
+196	teeth	cutting edges of a tool, or the teeth of a gear	pl	zęby	PL-CHOROSZY-2000 p. 448	high	first pass 2026-12-19; word read in 10 documents
+198	shaft	rotating cylindrical machine element	pl	wał	PL-PORADNIK-SKRAW-T2 PDF p. 347	high	first pass 2026-12-19; word read in 9 documents
+198	shaft	rotating cylindrical machine element	pl	wałek	PL-CHOROSZY-2000 p. 266	high	first pass 2026-12-19; word read in 7 documents
+205	groove	narrow recess cut around or into a part	pl	rowek	PL-CICHOSZ-2007 p. 131	medium	third pass 2026-12-19
+209	helix	spiral entry path that ramps the tool down into the material	pl	linia śrubowa	PL-KUCZMASZEWSKI p. 177	low	sense not confirmed: the source may name only the curve; check the page before use; first pass 2026-12-19; word read in 8 documents
+222	spot drill	short stiff drill used to start a hole at an exact location before drilling	pl	wiertło punktowe	HAAS-PL-MILL-2025 p. 135	low	third pass 2026-12-19; maker's translation, reads as machine-made
+223	stock to leave	material deliberately left on for a later finishing pass	pl	naddatek	PL-PORADNIK-SKRAW-T2 PDF p. 342	low	first pass 2026-12-19; sense: machining allowance
+231	coolant	cutting fluid or air that cools and clears chips	pl	chłodziwo	PL-CICHOSZ-2007 p. 129	high	first pass 2026-12-19; word read in 7 documents
+231	coolant	cutting fluid or air that cools and clears chips	pl	ciecz chłodząco-smarująca	PL-PAJOR-2014 p. 404	high	first pass 2026-12-19; word read in 7 documents
+242	pipe	tubular routed body	pl	rura	PL-CHOROSZY-2000 p. 319	high	first pass 2026-12-19; word read in 7 documents
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	pl	pogłębianie	PL-CHOROSZY-2000 p. 343	high	first pass 2026-12-19; general word, also used for countersinking; word read in 5 documents
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	pl	pogłębianie walcowe	PL-PAJOR-2014 p. 357	medium	third pass 2026-12-19
+263	conventional	conventional (up) milling direction	pl	frezowanie przeciwbieżne	PL-PAJOR-2014 p. 554	high	first pass 2026-12-19; word read in 5 documents
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	pl	pogłębiacz stożkowy	PL-OBROBKA-NOTES PDF p. 39	medium	third pass 2026-12-19; sense: the tool
+300	deburr	removing burrs and sharp edges	pl	usuwanie zadziorów	PL-KUCZMASZEWSKI p. 279	high	first pass 2026-12-19; word read in 3 documents
+300	deburr	removing burrs and sharp edges	pl	gratowanie	PL-KUCZMASZEWSKI p. 288	medium	first pass 2026-12-19

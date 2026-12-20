@@ -3,25 +3,64 @@ id	sha8	kind	language	citation
 ADT-CNC4220-ZH	-	manual	zh-CN	ADT-CNC4220 操作说明书 (maker as printed: ADT)
 ADT-CNC4340-ZH	-	manual	zh-CN	ADT-CNC4340 铣床数控系统操作说明书 (maker as printed: ADT)
 ALFALAVAL-TG-EN-RU-SV	434cd537	dictionary	en-ru-sv	Alfa-Laval AB, Technical Glossary English — Russian — Swedish, First Edition, Tumba (no year printed)
+AR-ADVMILL-U1-2019	74708cf5	book	ar	Productivity and Vocational Training Department (Egypt), CNC milling trade, unit 1: Advanced conventional milling operations, training year 2019/2020 (Arabic)
+AR-ADVTURN-U1	2fab6ca1	book	ar	Advanced conventional turning operations, unit 1 (Arabic course book; year not recorded)
+AR-CNCLATHE-U2-FANUC	1ec358d3	book	ar	CNC lathe course, unit 2: Fanuc programming (Arabic; author and year not recorded)
+AR-CNCMILL-EXAMPLES	4106677e	book	ar	CNC milling programming basics with solved examples (Arabic; author and year not recorded)
+AR-CNCMILL-U3-2019	5482cca8	book	ar	Productivity and Vocational Training Department (Egypt), CNC milling trade, unit 3: Sinumerik CNC milling, training year 2019/2020 (Arabic)
+AR-DAMASCUS-SOLIDWORKS	77520fb1	book	ar	Damascus University, SolidWorks through plastic injection mold design (Arabic; year not recorded)
+AR-ELSHAFEI-GCODE	192d76d3	book	ar	El-Shafei Ahmed, Fanuc G-code list (Arabic; year not recorded)
+AR-HAJJABD-DICT	e78df095	dictionary	en-ar	Jalal Al-Hajj Abd, Illustrated dictionary of mechanical engineering, with English-Arabic and Arabic-English glossaries (year not recorded)
+AR-MILLSHOP-CH8	42506df1	book	ar	Milling workshop, chapter 8: milling (Arabic course chapter; author and year not recorded)
+AR-MOE-CNC3	617b3e54	book	ar	Ministry of Education (Egypt), CNC machines, third year textbook (Arabic; year not recorded)
+AR-PVTD-BASICS	66fda6bb	book	ar	Productivity and Vocational Training Department (Egypt), Mechanical machining basics (Arabic; year not recorded)
+AR-PVTD-DRAW1	e2dc6b20	book	ar	Productivity and Vocational Training Department (Egypt), Engineering drawing, year 1 (Arabic; year not recorded)
+AR-PVTD-FUNDMILL	de1836ad	book	ar	Productivity and Vocational Training Department (Egypt), Fundamental machining and milling process (Arabic; year not recorded)
+AR-PVTD-FUNDTURN	1053cb13	book	ar	Productivity and Vocational Training Department (Egypt), Fundamental machining and turning processes (Arabic; year not recorded)
+AR-PVTD-TURN3-2018	018e73a7	book	ar	Productivity and Vocational Training Department (Egypt), Turning technology and technical calculation, year 3, 2018 (Arabic)
+AR-TVTC-FORMING	e6591f05	book	ar	TVTC (Saudi Arabia), Machining and forming basics (Arabic; year not recorded)
+AR-TVTC-MILLFLAT	6e8ce7a6	book	ar	TVTC (Saudi Arabia), Milling flat surfaces, course 023 (Arabic; year not recorded)
+BEIJING-FANUC-0IMA-ZH	2df06922	manual	zh-CN	BEIJING-FANUC, 0i-MA 系统操作说明书, B-63514C/01
 BIS-GLOSSARY-HI	-	dictionary	en-hi	Bureau of Indian Standards, बीआईएस तकनीकी शब्दावली (BIS technical glossary, English-Hindi); public PDF on bis.gov.in, uploaded 2025-03
+CIMCO-CALC7-DA	b1c924d9	manual	da	CIMCO, CNC-Calc 7 user guide with tutorials (Danish edition)
+CS-HLUCHY-2	75a92e9c	book	cs	M. Hluchý, V. Haněk, Strojírenská technologie 2, 2. díl: Koroze, základy obrábění, výrobní postupy, Scientia (year not recorded)
+CS-HUMAR-2003	8a9274a4	book	cs	Humár, Technologie obrábění, 1. část, VUT Brno, study text, 2003
+CS-KALIS-FREZOVANI	db6a3cfe	book	cs	Václav Kališ, Frézování, hoblování, obrážení, protahování, Střední škola technická Žďár nad Sázavou (course text; year not recorded)
+CS-LEINVEBER-TABULKY	3ac466c8	book	cs	Leinveber, Vávra, Strojnické tabulky, 6th edition (Czech engineering handbook; year not recorded)
+CS-SHIGLEY	514d4b99	book	cs	Shigley et al., Konstruování strojních součástí (Czech edition; year not recorded)
 DE-BG-MASCHINENBAU-1972	57eeb391	dictionary	de-bg	Deutsch-Bulgarisches Wörterbuch für Maschinenbau, 1972 (German-Bulgarian dictionary of mechanical engineering; year as in the library record)
 DE-BRECHER-2017	90e89fe0	book	de	Christian Brecher, Manfred Weck, Werkzeugmaschinen Fertigungssysteme: Konstruktion, Berechnung und messtechnische Beurteilung, Band 2, 2017
 DE-DIETRICH-2020	eda4b94e	book	de	Jochen Dietrich, Arndt Richter, Praxis der Zerspantechnik: Verfahren, Prozesse, Werkzeuge, 13. überarbeitete und ergänzte Auflage, Springer Vieweg, 2020
 DE-FACHKUNDE-2014	4c0ef4ab	book	de	Fachkunde Metall (Autorenkollektiv), Verlag Europa-Lehrmittel, Nourney, Vollmer GmbH & Co. KG, 2014
 DE-FOERSTER-2018	1638f158	book	de	Ralf Förster, Anna Förster, Einführung in die Fertigungstechnik: Lehrbuch für Studenten ohne Vorpraktikum, Springer Vieweg, 2018
 DE-FRITZ-2018	8b648c5e	book	de	Alfred Herbert Fritz (Hrsg.), Fertigungstechnik, 12., neu bearbeitete und ergänzte Auflage, Springer Vieweg, 2018
+DE-GRUPE-1974	84cfd477	book	de	Ulrich Grupe, Programmiersprachen für die numerische Werkzeugmaschinensteuerung, Sammlung Göschen 8004, Walter de Gruyter, Berlin New York, 1974
 DE-HOISCHEN-2014	a55d2c3b	book	de	Hans Hoischen (begr.), Andreas Fritz (Hrsg.), Technisches Zeichnen: Grundlagen, Normen, Beispiele, Darstellende Geometrie, 34., überarbeitete und erweiterte Auflage, 2014
+DE-ISW-5ACHS-1992	a31ba5e1	book	de	Flächenorientierte Steuerdatenaufbereitung für das fünfachsige Fräsen, ISW Forschung und Praxis, Universität Stuttgart, 1992 (author not recorded)
 DE-JUNK-2022	27e458b0	book	de	Stefan Junk, Onshape – kurz und bündig: Einstieg in 3D-Druck und CNC-Biegen, 4., aktualisierte und erweiterte Auflage, Springer Vieweg, 2022
 DE-KIEF-2013	9a62dc99	book	de	Hans B. Kief, Helmut A. Roschiwal (Hrsg.), CNC-Handbuch 2013/2014, Carl Hanser Verlag München, 2013
+DE-KLEIN-2010	ce2f70b5	book	de	Bernd Klein, Toleranzmanagement im Maschinen- und Fahrzeugbau (catalog year 2010)
 DE-KURZ-2017	06240e8e	book	de	Ulrich Kurz, Herbert Wittel, Konstruktives Zeichnen Maschinenbau: Technisches Zeichnen, Normung, CAD-Projektaufgaben, 2017
 DE-LABISCH-2014	24246238	book	de	Susanna Labisch, Christian Weber, Technisches Zeichnen: Selbstständig lernen und effektiv üben, 4., überarbeitete und erweiterte Auflage, 2014
 DE-RATTAT-2020	6c1a5d68	book	de	Christian Rattat, CNC-Fräsen für Maker und Modellbauer: Grundlagen – Technik – Praxis, 2., aktualisierte Auflage, dpunkt.verlag, 2020
 DE-SCHOENHERR-2002	09099f10	book	de	Herbert Schönherr, Spanende Fertigung, Oldenbourg Wissenschaftsverlag, 2002
+DE-STANZTECHNIK2-1961	11bf78de	book	de	Stanztechnik, zweiter Teil: Die Bauteile des Schnittes, Werkstattbücher Heft 57, H. Haake (Hrsg.) (catalog year 1961)
+DE-TENBOSCH-1951	8b7a735a	book	de	M. ten Bosch, Berechnung der Maschinenelemente, dritte, ergänzte Auflage (catalog year 1951)
+DOOSAN-V380L-KO	c2882001	manual	ko	Doosan, Vision 380L-380i turning centre programming (Korean; year not recorded)
+DOOSAN-V640I-KO	7c30c7cb	manual	ko	Doosan, Fanuc Vision 640i machining centre programming (Korean; year not recorded)
 DPE-I-2019	9bff5779	dictionary	en-de-it	CIRP (Ed.), Dictionary of Production Engineering I – Metal Forming / Wörterbuch der Fertigungstechnik I – Umformtechnik / Dizionario di Ingegneria della Produzione I – Formatura dei Metalli, Trilingual Edition, Springer, 2019
 DPE-I1-2015	501f05e7	dictionary	de-en-fr	C.I.R.P. Office (Hrsg.), Wörterbuch der Fertigungstechnik / Dictionary of Production Engineering / Dictionnaire des Techniques de Production Mécanique Vol. I/1, Umformen 1 / Metal Forming 1 / Formage 1, 3rd edition, Springer Vieweg, Springer-Verlag Berlin Heidelberg, 2015
 DPE-I2-2015	b8d73018	dictionary	de-en-fr	C.I.R.P. Office (Hrsg.), Wörterbuch der Fertigungstechnik / Dictionary of Production Engineering / Dictionnaire des Techniques de Production Mécanique Vol. I/2, Umformen 2 / Metal Forming 2 / Formage 2, 3rd edition, Springer Vieweg, Springer-Verlag Berlin Heidelberg, 2015
 DPE-II-2020	67ba2e98	dictionary	en-de-it	CIRP (Ed.), Dictionary of Production Engineering II – Material Removal Processes / Wörterbuch der Fertigungstechnik II – Trennende Verfahren / Dizionario di Ingegneria della Produzione II, Trilingual Edition, Springer-Verlag GmbH Deutschland (Springer Vieweg), 2020
 DPE-IV-2020	e2ae4eb6	dictionary	en-de-it	CIRP (Ed.), Dictionary of Production Engineering IV – Assembly / Wörterbuch der Fertigungstechnik IV – Montage / Dizionario di Ingegneria della Produzione IV – Assemblaggio, Trilingual Edition, Springer, 2020
+EL-EPAL-CAD	85a5e8fd	book	el	EPAL textbook, Μηχανολογικό Σχέδιο με Υπολογιστή (Greek; year not recorded)
+EL-EPAL-CONSTR	0708f5f3	book	el	EPAL textbook, Τεχνολογία Μηχανολογικών Κατασκευών (Greek; year not recorded)
+EL-EPAL-DRAWING	49520040	book	el	EPAL textbook, Μηχανολογικό Σχέδιο (Greek; year not recorded)
+EL-EPAL-ELEMENTS	f4f64202	book	el	EPAL textbook, Στοιχεία Μηχανών - Σχέδιο (Greek; year not recorded)
+EL-EPAL-MACHTECH1	5dea1aa3	book	el	EPAL textbook, Μηχανουργική Τεχνολογία Ι (Κατεργασίες κοπής) (Greek; year not recorded)
+EL-EPAL-WELDING	38704dc7	book	el	EPAL textbook, Συγκολλήσεις (Greek; year not recorded)
+EL-HMU-TM155-L9	a67295cf	book	el	Hellenic Mediterranean University, TM155 CNC, lecture 9 (Greek; year not recorded)
+EL-NKUA-CORE233	f4cd2249	book	el	National and Kapodistrian University of Athens, CORE233 machine tool course notes (Greek; year not recorded)
 ES-ALONSO-ND	e7c1df12	book	es	José Manuel Alonso (name as printed on the cover page), Técnicas de Mecanizado, no publisher or year visible in the scan
 ES-APUNTES-1998	15e11f54	book	es	Academia de Dibujo Técnico, Apuntes de dibujo técnico I, Instituto Politécnico Nacional, México, 1998 (14th reprint 2007)
 ES-BESA-2016	8ec38126	book	es	Antonio J. Besa Gonzálvez, Francisco J. Valero Chuliá, Diseño de máquinas, primera edición, Editorial Universitat Politècnica de València, 2016
@@ -32,11 +71,13 @@ ES-HALL-1971	4a41bb20	book	es	Allen S. Hall, Alfred R. Holowenko et al., Teoría
 ES-ICONTEC-2012	484b3a35	book	es	ICONTEC, Compendio de dibujo técnico (Normas Técnicas Colombianas NTC), Bogotá, 2012
 ES-JEFFUS-2009	c973c30c	book	es	Jeffus (author per catalog), Soldadura: principios y aplicaciones, 5a edición, Ediciones Paraninfo, Madrid, 2009 (translation by Traducciones Vox Populi)
 ES-KRAR-2002	3bc902e5	book	es	Steve F. Krar, Albert F. Check, Tecnología de las Máquinas Herramienta, 5a edición, Alfaomega Grupo Editor, México, 2002 (Spanish translation of Technology of Machine Tools)
+ES-L6-LATHE-RU	f50edac8	manual	ru	ES-L6/ES-L8 (CE) lathe, operation and maintenance manual, TLJE11-U001-R1 (Russian edition; maker and year not recorded)
 ES-LENINA-2003	07db8e6f	book	es	Manual de Soldadura (no author on the first pages; catalog year 2003)
 ES-MARTEL-2009	ad97bd08	book	es	Colectivo de autores, Dibujo técnico para carreras de ingeniería, Editorial Félix Varela, La Habana, 2009
 ES-MOLERA-2014	73faa847	book	es	Pere Molerá Sola, Soldadura industrial: clases y aplicaciones (catalog year 2014)
 ES-MOTT-2006	d4231f65	book	es	Robert L. Mott, Diseño de elementos de máquinas, cuarta edición, Pearson Educación, México, 2006
 ES-NORTON-2011	c21589f5	book	es	Robert L. Norton, Diseño de máquinas: un enfoque integrado, cuarta edición, Pearson Educación, México, 2011
+ES-NORTON-2012	e4269ea9	book	es	Robert L. Norton, Diseño de máquinas: un enfoque integrado, cuarta edición (catalog year 2012; another file of the 2011 book)
 ES-RAMIREZ-1998	8f476928	book	es	Dibujo técnico y geométrico, McGraw-Hill Interamericana, México, 1998 (author per catalog: Ramírez)
 ES-RUBIO-2011	28c56736	book	es	Eva María Rubio Alvir, Miguel Ángel Sebastián Pérez, Ejercicios y problemas de mecanizado, Pearson Educación / UNED, Madrid, 2011
 ES-SALUENA-2000	cf9e6a38	book	es	Xavier Salueña Berna, Amelia Nápoles Alberro, Tecnología mecánica, primera edición, Edicions UPC, Barcelona, 2000
@@ -45,11 +86,20 @@ EURLEX-2023-1230-NL	-	regulation	nl	Regulation (EU) 2023/1230 of the European Pa
 EURLEX-2023-1230-RO	-	regulation	ro	Regulation (EU) 2023/1230 of the European Parliament and of the Council on machinery, OJ L 165, 29.6.2023, RO version
 EURLEX-2023-1230-SV	-	regulation	sv	Regulation (EU) 2023/1230 of the European Parliament and of the Council on machinery, OJ L 165, 29.6.2023, SV version
 EUROTRANS-WKE4-1987	6589e46b	dictionary	de,es,fr,en,it,nl,sv,fi	EUROTRANS (Europäisches Komitee der Fachverbände der Hersteller von Getrieben und Antriebselementen), Wörterbuch der Kraftübertragungselemente, Band 4: Zahnradfertigung und -kontrolle / Diccionario de elementos de transmisión, Tomo 4: Fabricación de engranajes y verificación, Springer, Berlin Heidelberg New York, 1987
+FA-KHORASANI-2013	f40edb00	dictionary	en-fa	AmirMahyar Khorasani, Mahsa Khorasani, Mohammad Reza Khavanin Zadeh, Dictionary of Manufacturing Engineering English-Persian, Psychology, Art and Technology Press, 2013
+FA-OERP-210203	072dedb0	book	fa	OERP (Iran), Computer technical drawing, mechanics group, textbook C210203 (Persian; year not recorded)
+FA-OERP-210421	a0a5378b	book	fa	OERP (Iran), Student data book, machine tools, C210421 (Persian; year not recorded)
+FA-OERP-210423	4b57f024	book	fa	OERP (Iran), Making parts with hand tools, textbook C210423 (Persian; year not recorded)
+FA-OERP-211419	cf2c2e9f	book	fa	OERP (Iran), Producing parts by turning, textbook C211419 (Persian; year not recorded)
+FA-OERP-211420	9bd8db8f	book	fa	OERP (Iran), Producing parts by milling and grinding, textbook C211420 (Persian; year not recorded)
+FA-OERP-212420	575f4b36	book	fa	OERP (Iran), Producing parts by turning and CNC, textbook C212420 (Persian; year not recorded)
+FA-OERP-212422	4e63e4f2	book	fa	OERP (Iran), Manufacturing project, textbook C212422 (Persian; year not recorded)
 FANUC-B-63524TR-01	c2522e82	manual	tr	FANUC, Series 16i/18i-TB Operator's Manual, B-63524TR/01 (Turkish edition)
 FANUC-B-63944JA	-	manual	ja	FANUC, FANUC Series 30i/300i/300is-MODEL A, 31i/310i/310is-MODEL A ユーザズマニュアル（旋盤系／マシニングセンタ系共通）, B-63944JA/02
 FANUC-B-63944JA-1	-	manual	ja	FANUC, FANUC Series 30i/300i/300is-MODEL A, 31i/310i/310is-MODEL A ユーザズマニュアル（旋盤系）, B-63944JA-1/02
 FANUC-B-63944JA-2	-	manual	ja	FANUC, FANUC Series 30i/300i/300is-MODEL A, 31i/310i/310is-MODEL A ユーザズマニュアル（マシニングセンタ系）, B-63944JA-2/02
 FANUC-B-64304CM-2-ZH	-	manual	zh-CN	FANUC, FANUC Series 0i-D / 0i Mate-D 用户手册 (加工中心系统), B-64304CM-2/01
+FI-SAKKY-KONEISTUS	cea36f4e	book	fi	Sakky, Manuaalikoneistus (Finnish vocational course book; year not recorded)
 FR-BAHR-1991	03b7226f	book	fr	Edouard Bahr, Le dessin technique de la tuyauterie industrielle, 3e édition, Éditions Technip, 1991
 FR-BARBEY-1979	d06db064	book	fr	Y. Barbey, Dessin technique, B.E.P. industriels, C.A.P. dessinateur, sujets corrigés et commentés (Feu vert), 1979
 FR-COL-2010	efba6cf3	book	fr	Alain Col, L'emboutissage des aciers, Dunod / L'Usine Nouvelle, 2010
@@ -58,19 +108,93 @@ FR-GOUSSET-2012	ff289a35	book	fr	Jean-Pierre Gousset, Dessin technique et lectur
 FR-GUICHARD-2013	c1f6edd2	book	fr	Jean-Claude Guichard, La soudure à l'arc électrique, des principes aux applications, 4e édition, Eyrolles, 2013
 GSK-218M-ZH	-	manual	zh-CN	广州数控设备有限公司, GSK218M 数控系统 编程及操作手册
 GSK-980TB-ZH	-	manual	zh-CN	广州数控设备有限公司, GSK980TB车床数控系统 使用手册
+HAAS-DA-BARFEEDER-96-8913	21483a77	manual	da	Haas Automation, Bar feeder operator's manual supplement, 96-8913 rev P (Danish, machine translated by the maker)
+HAAS-DA-LATHE-96-DA8900	4baf3d87	manual	da	Haas Automation, Lathe operator's manual, 96-DA8900 rev A, 2014 (Danish edition)
+HAAS-DA-LATHE-96-DA8910	1615ec20	manual	da	Haas Automation, Lathe operator's manual, 96-DA8910 (Danish edition)
 HAAS-DE-MILL-2023	-	manual	de	Haas Automation, Bedienerhandbuch Fräse, 2023
 HAAS-ES-LATHE-2023	-	manual	es	Haas Automation, Manual del operador del torno, 2023
 HAAS-ES-MILL-2023	-	manual	es	Haas Automation, Manual del operador de la fresadora, 2023
+HAAS-FI-LATHE-96-FI8910	cab22aee	manual	fi	Haas Automation, Lathe operator's manual, 96-FI8910 (Finnish edition)
+HAAS-FI-MILL-96-FI8210	02fb3d6d	manual	fi	Haas Automation, Mill operator's manual, 96-FI8210 (Finnish edition)
+HAAS-FI-UMC-96-FI8250	3190a02e	manual	fi	Haas Automation, UMC supplement, 96-FI8250 (Finnish edition)
 HAAS-FR-LATHE-2023	-	manual	fr	Haas Automation, Manuel de l'utilisateur de tour, 2023
 HAAS-FR-MILL-2023	-	manual	fr	Haas Automation, Manuel de l'opérateur de fraiseuse, 2023
+HAAS-IT-MILL-2025	dafe061d	manual	it	Haas Automation, Mill operator's manual, NGC 19" LCD, 96-8210 rev V, December 2025 (Italian edition, translated by the maker)
+HAAS-KO-LATHE-96-KO8910	8e5ab322	manual	ko	Haas Automation, Lathe operator's manual, 96-KO8910 (Korean edition)
+HAAS-KO-MILL-96-KO8210	3d44bfc8	manual	ko	Haas Automation, Mill operator's manual, 96-KO8210 (Korean edition)
+HAAS-NL-LATHE-96-NL8910	aeb0cb3c	manual	nl	Haas Automation, NGC lathe operator's manual, 96-NL8910 rev I (Dutch edition)
+HAAS-PL-MILL-2025	70fcd682	manual	pl	Haas Automation, Mill operator's manual, NGC 19" LCD, 96-8210 rev V, December 2025 (Polish edition, translated by the maker)
+HAAS-RU-ELECTRICAL-2009	660d6991	manual	ru	Haas Automation, Mill and lathe electrical service manual, 96-0304 rev G, June 2009 (Russian edition)
 HAAS-SV-MILL-2011	-	manual	sv	Haas Automation, Fräsoperatörshandbok 96-0127 rev AH, Mars 2011
+HAYNES-EN-DA	a4abcc84	dictionary	en-da	Haynes, Teknisk ordbog engelsk-dansk (automotive technical dictionary; year not recorded)
 HE-MACHPARTS-5	a8641736	book	he	Design of machine parts, unit 5 (Hebrew course unit, scanned; author and year not recorded)
 HE-MARKOVITZ-2	6d85abf7	book	he	Moti Markovitz, Theory of metal cutting 2 (Hebrew course book; no year recorded)
 HE-VODOVOZ-1	4f015464	book	he	Nir Vodovoz, Machine tools for metal cutting, booklet 1 (Hebrew course booklet; no year recorded)
+HEIDENHAIN-ITNC530-CYC-KO	ea65604b	manual	ko	HEIDENHAIN, iTNC 530 cycle programming user's manual, 60642x-04 SP8 (Korean edition)
+HEIDENHAIN-ITNC530-ISO-DA	28947b2d	manual	da	HEIDENHAIN, iTNC 530 ISO programming user's manual, 34049x (Danish edition)
+HEIDENHAIN-ITNC530-ISO-FI	5a77139f	manual	fi	HEIDENHAIN, iTNC 530 ISO programming user's manual, 34049x (Finnish edition)
+HEIDENHAIN-ITNC530-ISO-KO-2008	5e13a9cf	manual	ko	HEIDENHAIN, iTNC 530 DIN/ISO programming user's manual, 34049x-04, 2008 (Korean edition)
+HEIDENHAIN-ITNC530-KT-DA	3010666b	manual	da	HEIDENHAIN, iTNC 530 Klartext programming user's manual, 34049x (Danish edition)
+HEIDENHAIN-ITNC530-KT-FI	629e7b98	manual	fi	HEIDENHAIN, iTNC 530 Klartext programming user's manual, 34049x (Finnish edition)
+HEIDENHAIN-ITNC530-KT-NL	b589c89c	manual	nl	HEIDENHAIN, iTNC 530 Klartext programming user's manual, 34049x (Dutch edition)
+HEIDENHAIN-TNC124-IT-1999	eac69abd	manual	it	HEIDENHAIN, TNC 124 Manuale operativo, Maggio 1999
+HEIDENHAIN-TNC128-IT-2014	4b438f85	manual	it	HEIDENHAIN, TNC 128 Manuale utente, dialogo con testo in chiaro, 771841-02, 7/2014
+HEIDENHAIN-TNC320-CAT-IT-2012	cbf917df	manual	it	HEIDENHAIN, TNC 320, product catalogue, Settembre 2012 (Italian edition)
+HEIDENHAIN-TNC320-FR-2014	dbdf27e8	manual	fr	HEIDENHAIN, TNC 320 Manuel d'utilisation, dialogue texte clair, 771851-01, 7/2014
+HEIDENHAIN-TNC320-IT-2009	3cfad9f1	manual	it	HEIDENHAIN, TNC 320 Manuale utente, dialogo con testo in chiaro, 340 551-04, 9/2009
+HEIDENHAIN-TNC406-PT-1997	ec746c99	manual	pt	HEIDENHAIN, TNC 406 Manual do utilizador, texto claro, 280 620 xx, Novembro 1997 (European Portuguese)
+HEIDENHAIN-TNC620-CYC-KO	effb3830	manual	ko	HEIDENHAIN, TNC 620 machining cycles user's manual, 81760x-17 (Korean edition)
+HEIDENHAIN-TNC620-ISO-KO	7e5bdf8b	manual	ko	HEIDENHAIN, TNC 620 DIN/ISO programming user's manual, 81760x-17 (Korean edition)
+HEIDENHAIN-TNC620-KT-FI	594b7bc4	manual	fi	HEIDENHAIN, TNC 620 Klartext programming user's manual, 81760x-18 (Finnish edition)
+HEIDENHAIN-TNC640-CYC-DA	b7e1b1d3	manual	da	HEIDENHAIN, TNC 640 machining cycles user's manual, 34059x-18 (Danish edition)
+HEIDENHAIN-TNC640-CYC-FI	1e862d90	manual	fi	HEIDENHAIN, TNC 640 machining cycles user's manual, 34059x-18 (Finnish edition)
+HEIDENHAIN-TNC640-CYC-KO	b35f437e	manual	ko	HEIDENHAIN, TNC 640 machining cycles user's manual, 34059x-16 (Korean edition)
+HEIDENHAIN-TNC640-CYC-NL	58308b82	manual	nl	HEIDENHAIN, TNC 640 machining cycles user's manual, 34059x-18 (Dutch edition)
+HEIDENHAIN-TNC640-ISO-FI	068cfffb	manual	fi	HEIDENHAIN, TNC 640 ISO programming user's manual, 34059x-18 (Finnish edition)
+HEIDENHAIN-TNC640-IT-2014	33ebfe34	manual	it	HEIDENHAIN, TNC 640 Manuale utente, dialogo con testo in chiaro, 340590-04, 4/2014
 HEIDENHAIN-TNC640-RO	182d6f95	manual	ro	HEIDENHAIN, TNC 640 Klartext programming user's manual, 34059x-18 (Romanian edition, 892903)
+HEIDENHAIN-TNC640-SETUP-DA	17f80437	manual	da	HEIDENHAIN, TNC 640 setup and program run user's manual, 34059x-18 (Danish edition)
+HEIDENHAIN-TNC640-SETUP-FI	b65333b3	manual	fi	HEIDENHAIN, TNC 640 setup and program run user's manual, 34059x-18 (Finnish edition)
+HEIDENHAIN-TNC640-SETUP-KO	001dd669	manual	ko	HEIDENHAIN, TNC 640 setup, test and run NC programs user's manual, 34059x-16 (Korean edition)
+HEIDENHAIN-TNC640-SETUP-NL	d2c4202c	manual	nl	HEIDENHAIN, TNC 640 setup and program run user's manual, 34059x-18 (Dutch edition)
+HEIDENHAIN-TNC7-CYC-DA	ba03a479	manual	da	HEIDENHAIN, TNC7 machining cycles user's manual, 81762x-18 (Danish edition)
+HEIDENHAIN-TNC7-CYC-FI	a7ff6286	manual	fi	HEIDENHAIN, TNC7 machining cycles user's manual, 81762x-18 (Finnish edition)
+HEIDENHAIN-TNC7-PROG-DA	ed481127	manual	da	HEIDENHAIN, TNC7 programming and testing user's manual, 81762x-18 (Danish edition)
+HEIDENHAIN-TNC7-PROG-FI	1468061f	manual	fi	HEIDENHAIN, TNC7 programming and testing user's manual, 81762x-18 (Finnish edition)
+HEIDENHAIN-TNC7-PROG-KO	3216652f	manual	ko	HEIDENHAIN, TNC7 programming and testing user's manual, 81762x-18 (Korean edition)
+HEIDENHAIN-TNC7-PROG-NL	b7cdd6a0	manual	nl	HEIDENHAIN, TNC7 programming and testing user's manual, 81762x-18 (Dutch edition)
+HEIDENHAIN-TNC7-SETUP-FI	6a7cfbc7	manual	fi	HEIDENHAIN, TNC7 setup and program run user's manual, 81762x-18 (Finnish edition)
+HEIDENHAIN-TNC7-SETUP-KO	d9035cc4	manual	ko	HEIDENHAIN, TNC7 setup and program run user's manual, 81762x-18 (Korean edition)
+HEIDENHAIN-TNC7-SETUP-NL	93223537	manual	nl	HEIDENHAIN, TNC7 setup and program run user's manual, 81762x-18 (Dutch edition)
+HU-BOZA-CNC1-2007	f0d6991f	book	hu	Boza Pál, CNC technológia és programozás I. Programozás, NSZI, 2007
+HU-BOZA-CNC2-2007	18ede4d1	book	hu	Boza Pál, CNC technológia és programozás II. Gépkezelés, NSZI, 2007
+HU-CZEH-CNC-1999	a3b25c61	book	hu	Czéh Mihály, Hervay Péter, Nagy P. Sándor, CNC programozás alapjai, Műszaki Könyvkiadó, Budapest (catalog year 1999)
+HU-DUCSAI-2005	812d21b6	book	hu	Ducsai János, Alapmérések: Geometriai mérések, 2. kiadás, Tankönyvmester Kiadó, Budapest (catalog year 2005)
+HU-DUDAS-GEPGYARTAS2-2001	a1a8d097	book	hu	Dudás Illés, Gépgyártástechnológia II: Forgácsoláselmélet, technológiai tervezés alapjai (catalog year 2001)
+HU-DUDAS-GEPGYARTAS3-2003	7613c0a1	book	hu	Dudás Illés, Gépgyártástechnológia III (catalog year 2003)
+HU-FORIS-2007	2e55a40a	book	hu	Fóris Tibor, A műszaki rajz alapjai: Síkmértan (catalog year 2007)
+HU-IZSAK-MARAS-1974	ebf0668d	book	hu	Izsák Sándor, Molnár János, Szentkuti Károly, Marás, Műszaki Könyvkiadó (catalog year 1974)
+HU-KIRALY-1988	f97a98cf	book	hu	Király Ottó, Hossz- és szögmérő műszerek, mérések, 2. kiadás, Budapest, 1988
+HU-SZUNYOGH-2007	a99bcca0	book	hu	Szunyogh László (főszerk.), Hegesztés és rokon technológiák: Kézikönyv, Gépipari Tudományos Egyesület, Budapest, 2007
 ID-BRAWIJAYA-2019	c99d2a44	book	id	Universitas Brawijaya, Modul Praktikum NC-CNC 2019-2020 (laboratory module)
 ID-IMDIA-MOLD	9ee0a58f	book	id	IMDIA, mold basic design textbook (Indonesian, scanned; year not recorded)
 ID-MULYADI-2017	9bbc2047	book	id	Mulyadi, Buku Ajar Pemrograman CNC, UMSIDA Press, Sidoarjo, 2017
+IT-BUGINI-1969	285c08df	book	it	Antonio Bugini, Le lavorazioni fondamentali con asportazione di truciolo, Tamburini Editore, Milano, 1969
+IT-CHIRONE1-1996	d3e5af2c	book	it	Emilio Chirone, Stefano Tornincasa, Disegno tecnico industriale 1, Edizioni Il Capitello (catalog year 1996)
+IT-CHIRONE1-2022	73f54b24	book	it	Emilio Chirone, Stefano Tornincasa, Disegno tecnico industriale 1, Gruppo Editoriale Il Capitello (catalog year 2022)
+IT-CHIRONE2	8f0d9be8	book	it	Emilio Chirone, Stefano Tornincasa, Disegno tecnico industriale 2, Edizioni Il Capitello (year not recorded)
+IT-FORTUNATO-2020	709701e6	book	it	A. Fortunato, A. Ascari, E. Liverani, Tecnologia meccanica: introduzione alle macchine utensili, Società Editrice Esculapio (catalog year 2020)
+IT-SELCA-DISPENSA	a3659511	manual	it	Selca CNC, Dispensa di programmazione (Italian course handout; year not recorded)
+IT-TORNINCASA-2007	7a0e8410	book	it	Stefano Tornincasa, Antonio Zompì, Enrico Vezzetti, Sandro Moos, Quotatura funzionale degli organi di macchine (catalog year 2007)
+JA-EN-GLOSSARY	d79e59ae	dictionary	ja-en	Japanese-English technical glossary with readings (author and year not recorded)
+JA-M01-NCLATHE	d47908d0	book	ja	NC lathe setup, calculation and programming, practical task M-01 (Japanese; author and year not recorded)
+KO-FANUC-GLOSSARY	f5e17b62	dictionary	ko-en	FANUC-based CNC and FA glossary, version 1.0 (Korean; author and year not recorded)
+KO-GM-NOTES	0b66e044	book	ko	G and M code notes (Korean; author and year not recorded)
+KO-GM-SUMMARY	b7dab482	book	ko	CNC lathe and machining centre G and M code summary table (Korean; author and year not recorded)
+KO-MFGBASICS-2025	51952123	book	ko	Manufacturing technology basics: turning, drilling, milling, grinding, 2025 (Korean; author not recorded)
+KO-MFGINTRO	d238aa27	book	ko	Manufacturing engineering, introduction lecture (Korean; author and year not recorded)
+KO-NCLAB-5	7e9c116f	book	ko	NC programming and machining experiment, assignment 5 (Korean; author and year not recorded)
+KO-NCS-CAM-08	8140cc99	book	ko	NCS learning module 08, CNC milling (machining centre) CAM programming (Korean; year not recorded)
 LOC-ATD-1969	18eb7aa8	dictionary	zh-CN	Aerospace Technology Division, Library of Congress, Chinese-English Technical Dictionaries, Volume One: Aviation and Space, January 1969 (entries in pinyin; characters lost in the scan)
 MARKOV-1984	d7d3dd38	dictionary	en-de-fr-nl-ru	A. S. Markov, V. A. Romanov, V. I. Rydnik, E. G. Rys, V. M. Borsch, S. N. Korchemkin, N. S. Skorokhod, Yu. V. Fedirko, N. B. Shaykhon, Dictionary of Scientific and Technical Terminology: English, German, French, Dutch, Russian, Dordrecht: Springer Science+Business Media B.V., 1984
 MEGEP-TR-DUZ-KREMAYER	717349fb	book	tr	MEGEP (Turkish Ministry of National Education vocational modules), Düz ve Kremayer Dişli Açma
@@ -93,6 +217,41 @@ MEGEP-TR-TORNALAMA-CEVRIM	02a5e1bc	book	tr	MEGEP (Turkish Ministry of National E
 MEGEP-TR-TORNANIN-PROG	cd0ebe45	book	tr	MEGEP (Turkish Ministry of National Education vocational modules), Cnc Tornanın Programlanması
 MEGEP-TR-VIDA-ACMA-2	a39a5f8d	book	tr	MEGEP (Turkish Ministry of National Education vocational modules), Torna Tezgâhında Vida Açma-2
 NIMI-MACHINIST-TP1-HI-2022	-	book	hi	National Instructional Media Institute (NIMI), Chennai, for the Directorate General of Training, Government of India: Machinist, 1st Year, Trade Practical, NSQF Level 4, Hindi, revised syllabus July 2022; public PDF on bharatskills.gov.in (E_Books/CTS/37/Hindi/TP)
+NL-HSS-PROJECT	6d7aa339	book	nl	Project HSS tool bits and cutting edge geometry, teacher edition (Dutch; author and year not recorded)
+NL-INDPROD-5E	f0105b45	dictionary	nl-en	Woordenlijst Nederlands-Engels behorend bij Industrial Production, 5e druk (author and year not recorded)
+NO-ANSTEINSSON-1994	d908e310	dictionary	en-no	John Ansteinsson, Olav Reiersen, Engelsk-norsk teknisk ordbok, sjette reviderte utgave, Bruns Forlag, Trondheim, 1994
+NO-BOELENS-1997	65eff52f	book	no	Boelens, Hebels, Hollebrandse, Sprinkhuisen, Innføring i maskinfag: Maskinelementer, stålkonstruksjoner og tilvirkningsteknikk (catalog year 1997)
+NO-CORNELIUSSEN-1983	44c18f31	book	no	Rolf Garbo Corneliussen, Støperiteknikk, Universitetsforlaget (catalog year 1983)
+NO-HAUGEN-1986	6ca95e13	book	no	A. O. Haugen, Maskinelementer: Yrkeslære for mekanikere, automasjon/industri, Yrkesopplæring, 1986
+NO-HERO-1999	3869d535	book	no	Eyolf Herø, Sponfraskillende bearbeiding: Manuelle verktøymaskiner, Universitetsforlaget, 1996 (2. opplag 1999)
+NO-JOHANSSON-ARC-1991	54b16dbf	book	no	Hilding Johansson, Rørsveising: Metallbuesveising, Yrkesopplæring (catalog year 1991)
+NO-JOHANSSON-GAS-1990	f864a213	book	no	Hilding Johansson, Rørsveising: Gassveising, Yrkesopplæring (catalog year 1990)
+NO-LARSEN-1996	bef8870b	book	no	Bjørnar Larsen, Industriell måleteknikk for automatikerfaget, Vett og Viten, 1996
+NO-OLSEN-DREIING-1997	99c71cd8	book	no	Ragnar J. Olsen, Dreiing, fresing, honing og sliping, Yrkesopplæring, 1997
+NO-OLSEN-INSTR-1992	d9896e44	book	no	Odd Arild Olsen, Instrumenteringsteknikk med vekt på måleteknikk, Tapir, Trondheim, 1992
+NO-ROLSTADAS-1992	1377b36e	book	no	Asbjørn Rolstadås, Verkstedteknikk, 2. utgave, Tapir Forlag, 1992
+NO-SJOSTROM-1994	f46175e9	book	no	Sjöström, Petersson, Eklöf, Maskinelementer: Hovedbok, 3. utgave, Universitetsforlaget (catalog year 1994)
+NO-VERKSTEDTEKNIKK-1971	6fe56cc5	book	no	Verkstedteknikk: Produktutvikling, konstruksjonsteknikk, verkstedteknologi, Teknologisk Forlag, Oslo, 1971 (author not recorded)
+PL-CHOROSZY-2000	73e2cb97	book	pl	Bronisław Choroszy, Technologia maszyn, Oficyna Wydawnicza Politechniki Wrocławskiej, Wrocław, 2000
+PL-CICHOSZ-2007	71477628	book	pl	Piotr Cichosz (red.), Obróbka skrawaniem: Wysoka produktywność, Oficyna Wydawnicza Politechniki Wrocławskiej, Wrocław, 2007
+PL-DIETRICH-T3	4071ce8e	book	pl	Marek Dietrich (red.), Podstawy konstrukcji maszyn, tom 3, wydanie trzecie, Wydawnictwa Naukowo-Techniczne (year not recorded)
+PL-DOBRZANSKI	8cc3db2f	book	pl	Dobrzański (name as in the library record), Podstawy nauki o materiałach i metaloznawstwo (year not recorded)
+PL-JEMIELNIAK	f2d4f24e	book	pl	Krzysztof Jemielniak, Obróbka skrawaniem: pojęcia podstawowe, Warsaw University of Technology lecture (year not recorded)
+PL-KUCZMASZEWSKI	07d9d885	book	pl	Józef Kuczmaszewski, Kazimierz Zaleski (red.), Obróbka skrawaniem stopów aluminium i magnezu (year not recorded)
+PL-OBROBKA-NOTES	cfaab165	book	pl	Obróbka skrawaniem, course notes, 63 pages (Polish; author and year not recorded)
+PL-PAJOR-2014	83654b37	book	pl	Mirosław Pajor (red.), Obróbka skrawaniem 8: Synergia nauki z przemysłem, VIII Szkoła Obróbki Skrawaniem, Międzyzdroje - Szczecin, 2014
+PL-PORADNIK-SKRAW-T2	db922799	book	pl	Poradnik inżyniera: Obróbka skrawaniem, tom 2 (year not recorded)
+PT-APOSTILA-DESENHO	87963958	book	pt	Leitura e interpretação de desenho técnico mecânico, course book 3 (Portuguese; author and year not recorded)
+PT-BORGERSON	dbbe9801	book	pt	Borgerson (name as in the library record), Manual de Desenho Técnico para Engenharia: Desenho, Modelagem e Visualização (year not recorded)
+PT-BUDYNAS-2011	9ab0f588	book	pt	Richard G. Budynas, J. Keith Nisbett, Elementos de Máquinas de Shigley: Projeto de Engenharia Mecânica (catalog year 2011)
+PT-CHIAVERINI-V2	d0ddaffc	book	pt	Chiaverini (name as in the library record), Tecnologia Mecânica, volume II: Processos de Fabricação e Tratamento, 2a edição, McGraw-Hill (year not recorded)
+PT-COLLINS-2019	7e9e12e3	book	pt	Collins (name as in the library record), Projeto Mecânico de Elementos de Máquinas (catalog year 2019)
+PT-DAVIM-2008	3e5ddb17	book	pt	Davim (name as in the library record), Princípios da Maquinagem (catalog year 2008)
+PT-MACHADO-2009	95c458a5	book	pt	Machado (name as in the library record), Teoria da Usinagem dos Materiais (catalog year 2009)
+PT-SANTOS-SOLDADURA	43c3069d	book	pt	Santos, Processos de Soldadura (European Portuguese; year not recorded)
+PT-SHIGLEY-V2	0de1ab76	book	pt	Shigley, Elementos de Máquinas, volume 2, LTC (year not recorded)
+PT-SILVA-2004	484b83ff	book	pt	Silva (name as in the library record), Desenho Técnico Moderno (catalog year 2004)
+PT-SILVA-2006	bd5f7134	book	pt	Silva (name as in the library record), Desenho Técnico Moderno (another edition; catalog year 2006)
 RO-BELCIN-2011	4c3eb174	book	ro	Ovidiu Belcin, Corina Bîrleanu, Marius Pustan, Organe de mașini. Elemente constructive în proiectare, Risoprint, Cluj-Napoca, 2011
 RO-DICT-MECH-METAL	47420734	dictionary	en-ro	English-Romanian dictionary of mechanical and metallurgical engineering (author and year not recorded)
 RO-DROBOTA-1989	637c95e8	book	ro	Victor Drobotă, Mihail Atanasiu, Niculae Stere, Rezistența materialelor și organe de mașini, manual pentru clasele a X-a și a XI-a, Editura Didactică și Pedagogică, București (year 1989 from the library record)
@@ -103,15 +262,69 @@ RO-ORGANE-1973	9968d21c	book	ro	Organe de mașini, manual pentru licee de specia
 RO-VOICU-1989	d4be7308	book	ro	M. Voicu, P. Szel, R. Ghilezan, Utilajul și tehnologia prelucrărilor prin așchiere, manual pentru clasa a XII-a, licee industriale, Editura Didactică și Pedagogică, București, 1989 (reprint of the 1980 edition)
 ROUTLEDGE-EN-DE-2004	8299f7b2	dictionary	en-de	Langenscheidt Routledge German Technical Dictionary / Wörterbuch für Technik Englisch, 2nd Edition, Volume Two English-German, Routledge, 2004
 ROUTLEDGE-FTD-1994	20b9a8eb	dictionary	en-fr	Y. Arden (General Editor), Dictionnaire technique anglais / French Technical Dictionary, Vol. 2 Anglais-Français / English-French, Routledge, London and New York, 1994
+RU-ABBASOV-2010	7c601216	book	ru	И. Б. Аббасов, Черчение на компьютере в AutoCAD (catalog year 2010)
+RU-BALLA-2024	32516029	book	ru	О. М. Балла, Измерительные системы для многоцелевых станков с ЧПУ, Санкт-Петербург, 2024
+RU-BUSHUEV-T1-2023	13cacb7d	book	ru	В. В. Бушуев (ред.), Металлорежущие станки, Т. 1, 2-е изд., Инновационное машиностроение, Москва, 2023
+RU-BUSHUEV-T2	2f5544a8	book	ru	В. В. Бушуев и др., Металлорежущие станки, Т. 2 (catalog year 2023)
+RU-CIMCO-EDIT-2010	38170de9	book	ru	Программирование обработки на станках с ЧПУ с применением специализированного редактора, учебное пособие, 2010 (on CIMCO Edit; author not recorded)
+RU-DRAWING-8-9	ad1bef9f	book	ru	School technical drawing textbook for classes 8 and 9, Russian-language edition, Ukraine (author and year not recorded)
+RU-DVGTU-120100-2004	9db0b849	book	ru	Итоговый междисциплинарный экзамен по специальности 120100 «Технология машиностроения», ДВГТУ, Владивосток, 2004
+RU-FEDOTIKOV-1960	cff7e771	book	ru	А. П. Федотиков, Краткий справочник технолога-машиностроителя, издание 2-е, Оборонгиз, Москва, 1960
+RU-GZHIROV-1990	805b335f	book	ru	Р. И. Гжиров, П. П. Серебреницкий, Программирование обработки на станках с ЧПУ, Машиностроение, Ленинград, 1990
+RU-KAZANTSEVA-2017	d32d82cb	book	ru	Н. К. Казанцева, Взаимозаменяемость и нормирование точности, 2-е издание, Флинта / Издательство Уральского университета, 2017
+RU-KHAKIMOV-2001	11d60655	book	ru	Г. Ф. Хакимов, Ю. В. Поликарпов, И. И. Акмаева, К. Я. Валеев, Р. М. Фаткуллин, Черчение: Практическая графика (catalog year 2001)
+RU-KHOLMOGOROV-1930	fa9f3b4a	book	ru	Слесарное дело. Токарные станки, translation of the 7th American edition by Н. С. Ачеркан, ред. И. М. Холмогоров (catalog year 1930)
+RU-KLIMACHEVA-2008	53cdcf5a	book	ru	Т. Н. Климачёва, AutoCAD. Техническое черчение и 3D-моделирование, БХВ-Петербург, Санкт-Петербург, 2008
+RU-KOLTUNOV-EXAPT	ae0fd016	book	ru	И. И. Колтунов, А. С. Лобанов, Система автоматизированного программирования для устройств ЧПУ (EXAPT1), МГТУ «МАМИ», Москва (year not recorded)
+RU-LOVYGIN-2012	5fd2ab27	book	ru	А. А. Ловыгин, Л. В. Теверовский, Современный станок с ЧПУ и CAD/CAM-система, Москва, 2012
+RU-MAZEIN-FANUC-2009	3839ee16	book	ru	П. Г. Мазеин, А. А. Савельев, Наладка и программирование станков с устройством ЧПУ Fanuc, ЮУрГУ, Челябинск, 2009
+RU-MAZEIN-NT4200-2014	20d13460	book	ru	П. Г. Мазеин, А. А. Савельев, Токарно-фрезерный обрабатывающий центр модели NT4200 DCG, ЮУрГУ, Челябинск, 2014
+RU-MUSTAFIN-2002	29a8e48d	book	ru	Ф. М. Мустафин, Н. Г. Блехерова, О. П. Квятковский и др., Сварка трубопроводов, Недра, Москва, 2002
+RU-NX75-MILL-2011	f9eaa0c9	book	ru	Создание операции фрезерования в NX 7.5, 2011 (author not recorded)
+RU-PLAKSIN-2010	e146b215	book	ru	А. В. Плаксин, Проектирование горячештампованных поковок в системе Pro/Engineer, Челябинск, 2010
+RU-POLYAKOV-NX1	0dd19d91	book	ru	А. Н. Поляков, И. П. Никитина, И. О. Гончаров, Разработка управляющих программ для станков с ЧПУ. Система NX. Фрезерование, ОГУ, Оренбург (year not recorded)
+RU-POLYAKOV-NX2	fbfe4906	book	ru	А. Н. Поляков, И. П. Никитина, И. О. Гончаров, Разработка управляющих программ для станков с ЧПУ. Система NX. Часть II, ОГУ, Оренбург (year not recorded)
+RU-POLYAKOV-SINUMERIK-2014	d12f2a3f	book	ru	А. Н. Поляков, А. Н. Гончаров, А. И. Сердюк, А. Д. Припадчев, Основы программирования фрезерной обработки деталей на станках с ЧПУ в системе «Sinumerik», ОГУ, Оренбург, 2014
+RU-SAVELYEV-EMCOMILL-2012	ef50d62b	book	ru	А. А. Савельев, П. Г. Мазеин, С. Р. Сайфутдинов, Программирование и наладка фрезерного станка модели Emcomill 300 с устройством ЧПУ Sinumerik, ЮУрГУ, Челябинск, 2012
+RU-SAVELYEV-HEIDENHAIN-2018	f155eb90	book	ru	А. А. Савельев, П. Г. Мазеин, Основы программирования станков с системой ЧПУ Heidenhain, ЮУрГУ, Челябинск, 2018
+RU-SHESTERNINOV-2012	26d98124	book	ru	А. В. Шестернинов, В. А. Шестернинов (сост.), Металлорежущие станки: Методические указания к лабораторным работам, УлГТУ, Ульяновск, 2012
+RU-SKOIBEDA	43b2b71b	book	ru	А. Т. Скойбеда, А. В. Кузьмин, Н. Н. Макейчик, Детали машин и основы конструирования (year not recorded)
+RU-SOKOLOVA-2018	5e53a81f	book	ru	В. А. Соколова, В. А. Марков, Г. К. Парфенопуло, Л. Г. Черных, Взаимозаменяемость и нормирование точности, Санкт-Петербург, 2018
+RU-TERNOVSKAYA-2012	42580dce	book	ru	О. В. Терновская, Машиностроительное черчение, Воронежский ГАСУ (catalog year 2012)
+RU-TFLEX-2008	14d77c0f	manual	ru	АО «Топ Системы», T-FLEX CAD: Основы. 2D проектирование и черчение, Руководство пользователя, Москва, 2008
+RU-UVAROV-2010	2d00d74e	book	ru	А. С. Уваров, 2D-черчение в AutoCAD: Самоучитель, ДМК Пресс, Москва, 2010
+RU-VANIN-2007	90b7da3a	book	ru	В. А. Ванин, А. Н. Преображенский, В. Х. Фидаров, Приспособления для металлорежущих станков, ТГТУ (catalog year 2007)
+RU-VCP-60-1984	14edeec6	dictionary	en-ru	Тетради новых терминов № 60: Англо-русские термины по литейному производству, Всесоюзный центр переводов, Москва, 1984
+SANDVIK-TURNING-FI	e28539c5	manual	fi	Sandvik Coromant, turning handbook: general turning, parting, grooving, threading (Finnish edition; year not recorded)
 SCHLOMANN-I-1922	4efa52c4	dictionary	de-en-ru-fr-it-es	A. Schlomann (ed.), Illustrierte Technische Wörterbücher in sechs Sprachen, Band 1: Die Maschinenelemente und die gebräuchlichsten Werkzeuge, München und Berlin: R. Oldenbourg, 1922 (used only to read the English sense for the page.item keys of the Swedish volume)
 SCHLOMANN-I-NL-1921	b4614c46	dictionary	de-en-fr-ru-it-es+nl	A. Schlomann (series), P. Stülpnagel (ed.), Geïllustreerde technische woordenboeken: Machineonderdeelen en de gebruikelijkste gereedschappen, Duitsch/Engelsch/Fransch/Russisch/Italiaansch/Spaansch met Hollandsch supplement, voor Holland bewerkt door H. E. K. Ezerman, München en Berlijn: R. Oldenbourg; Deventer: Æ. E. Kluwer, 1921
 SCHLOMANN-I-SV-1916	cbcb1eb9	dictionary	sv	A. Schlomann (series), P. Stülpnagel (ed.), Illustrerade tekniska ordböcker, band I: Maskinelement och de vanligaste verktygen, svensk bearbetning av Torsten Jung, Stockholm: P. A. Norstedt & Söner, 1916
 SIEMENS-802D-MILL-ZH-2003	-	manual	zh-CN	Siemens, SINUMERIK 802D/802D base line 操作编程－铣床, 6FC5698-2AA10-0RP3, 2003.11
+SIEMENS-802D-TURN-RU-2002	13059b9f	manual	ru	Siemens, SINUMERIK 802D Токарная обработка, Управление и программирование, 10/2002, 6FC5698-2AA00-0PP2
 SIEMENS-802D-TURN-ZH-2003	-	manual	zh-CN	Siemens, SINUMERIK 802D/802D base line 操作编程－车床, 6FC5698-2AA00-0RP3, 2003.11
 SIEMENS-802DSL-FUNC-ZH-2005	-	manual	zh-CN	Siemens, SINUMERIK 802D sl 功能说明, 版本 2005年05月
 SIEMENS-802DSL-MILL-ZH-2006	-	manual	zh-CN	Siemens, SINUMERIK 802D sl 操作编程 铣削 (BP--F), 版本 10/2006
+SIEMENS-808D-ISO-PT-2012	28d24432	manual	pt	Siemens, SINUMERIK 808D Fresagem, Parte 3: Programming (ISO dialects), 12/2012, 6FC5398-4DP10-0KA0
+SIEMENS-828D-NC-DA-2025	c543e6cf	manual	da	Siemens, SINUMERIK 828D NC programming manual, 07/2025 (Danish edition)
+SIEMENS-828D-UNIV-NL-2025	d3c4673c	manual	nl	Siemens, SINUMERIK 828D Universal operating manual, 07/2025 (Dutch edition)
+SIEMENS-840D-MEAS-PT	2a40f141	manual	pt	Siemens, SINUMERIK 840D sl/828D Ciclos de medição (Portuguese edition; issue not recorded)
+SIEMENS-840D-MILL-DA-2015	37f85db9	manual	da	Siemens, SINUMERIK 840D sl/828D Milling operating manual, 10/2015 (Danish edition)
+SIEMENS-840D-MILL-NL-2021	e3da7e58	manual	nl	Siemens, SINUMERIK 840D sl Milling operating manual, 07/2021 (Dutch edition)
+SIEMENS-840D-PG-NL-2011	0bdae991	manual	nl	Siemens, SINUMERIK 840D sl/828D Programming manual Fundamentals, 09/2011 (Dutch edition)
+SIEMENS-840D-PGA-KO-2011	c1761978	manual	ko	Siemens, SINUMERIK 840D sl/828D Programming manual Job planning, 09/2011 (Korean edition)
+SIEMENS-840D-PGA-NL-2012	91f3bfec	manual	nl	Siemens, SINUMERIK 840D sl/828D Programming manual Job planning, 02/2012 (Dutch edition)
+SIEMENS-840D-TURN-DA-2015	9d2e9c97	manual	da	Siemens, SINUMERIK 840D sl/828D Turning operating manual, 10/2015 (Danish edition)
+SIEMENS-840D-TURN-FR	62567a50	manual	fr	Siemens, SINUMERIK 840D sl/828D Tournage, operating manual (French edition; issue not recorded)
+SIEMENS-840D-TURN-JA	4e8d995c	manual	ja	Siemens, SINUMERIK 840D sl/828D 旋削 操作マニュアル (Japanese edition; issue not recorded)
+SIEMENS-840D-TURN-NL-2018	efbc9ecc	manual	nl	Siemens, SINUMERIK 840D sl/828D Turning operating manual, 08/2018 (Dutch edition)
+SIEMENS-840D-TURN-RU	00a11f12	manual	ru	Siemens, SINUMERIK 840D sl/828D Токарная обработка, operating manual (Russian edition; issue not recorded)
+SIEMENS-840D-UNIV-PT	10bf01fd	manual	pt	Siemens, SINUMERIK 840D sl/828D Universal, operating manual (Portuguese edition; issue not recorded)
+SIEMENS-SHOPMILL-JA-2011	1b020fad	manual	ja	Siemens, SINUMERIK Operate ShopMill training manual, 09/2011 (Japanese edition)
 SIEMENS-SHOPMILL-TM-JA	-	manual	ja	Siemens, ShopMill トレーニングマニュアル (Japanese training manual)
+SIEMENS-SHOPTURN-DA-2008	f6943b50	manual	da	Siemens, SINUMERIK 840D sl ShopTurn operation and programming, 01/2008 (Danish edition)
 SIEMENS-SHOPTURN-JA	-	manual	ja	Siemens, SINUMERIK ShopTurn operating and programming manual, Japanese edition (title page not read; identified by its page headers)
+SIEMENS-SHOPTURN-PT	26bbefc3	manual	pt	Siemens, SINUMERIK Operate, Torneamento fácil com ShopTurn (Portuguese training manual; issue not recorded)
+TALENT-LATHE-RU	6100e4ea	manual	ru	Talent TM 6/45 and 8/52 lathes, programming manual for the Fanuc 0i-T control (Russian edition; year not recorded)
 TH-APPLICAD-SOLIDCAM2022	39c5a0f0	manual	th	AppliCAD, SolidCAM 2022 3D milling HSR/HSM introduction (Thai training manual)
 TH-BALANCING-CH9	96eef9e4	book	th	Chapter 9, balancing (Thai course chapter; author and year not recorded)
 TH-CHONBURI-CNC-20102-2110	c7d589b2	book	th	Chonburi Technical College, CNC Machining, course plan 20102-2110
@@ -123,6 +336,24 @@ TH-PSU-LATHE-LAB	0656c7f3	book	th	Prince of Songkla University, Manufacturing Pr
 TH-RMUTT-SOLIDWORKS	c4a64bba	manual	th	Rajamangala University of Technology Thanyaburi, SolidWorks basic user guide (Thai)
 TR-SINUMERIK-FREZE-2006	c5f5775e	book	tr	Sinumerik CNC Freze ve Programlama Kitabı, 2006 (Turkish)
 TW-DEJ-2002	69847cb1	dictionary	ja	Technisches Wörterbuch Deutsch-Englisch-Japanisch (trilingual smithery, tsgej5k ver. 1.0), CLCKIS-Tongermark, April 2002
+UK-BAZ-2020	6489e4cc	book	uk	Баз, Захаренко, Токарна справа, частина 1, Букрек, 2020
+UK-DNIPRO-CNC-2025	6a2a9127	book	uk	Dnipro University of Technology, Програмування для верстатів з ЧПК, 2025 (Ukrainian)
+UK-DRAWING-F	69145a8f	book	uk	Technical drawing workbook for vocational training of excavator and tractor operators, category F (Ukrainian; author and year not recorded)
+UK-DZHEMELINSKYI-2017	456645da	book	uk	Джемелінський, KPI (Kyiv), Основи професійної діяльності: laboratory and practical works, 2017 (Ukrainian)
+UK-KARAZIN-2025	8f1990a9	book	uk	Karazin University (Kharkiv), Основи обробки матеріалів: practical classes, 2025 (Ukrainian)
+UK-KPI-SERVO-2020	666e71ad	book	uk	KPI (Kyiv), programmed and servo motion control systems: laboratory practice, 2020 (Ukrainian)
+UK-NUBIP-MACH	37552f3e	book	uk	NUBiP (Kyiv), mechanical machining on lathes and milling machines (Ukrainian; year not recorded)
+UK-NUOS-TURN	87475bd5	book	uk	NUOS (Mykolaiv), professional basics of the specialty: machining on lathes (Ukrainian; year not recorded)
+UK-TNTU-MILL-2014	fb314c47	book	uk	Ternopil National Technical University, Оброблення деталей на фрезерних верстатах, 2014
+UK-ZP-CAD-2024	c9802403	book	uk	Zaporizhzhia Polytechnic, Основи систем автоматизованого проєктування: practical works, 2024 (Ukrainian)
+VI-ADVANCECAD	b2b07948	book	vi	Advance Cad, mô phỏng gia công tiện: Swansoft Fanuc 0i-T (Vietnamese; year not recorded)
+VI-BUITRUONGVY	40b24c3f	book	vi	Bùi Trương Vỹ, Công nghệ gia công CNC, lecture notes (year not recorded)
+VI-DANANG-CNC	d00f97d7	book	vi	Da Nang College, Giáo trình gia công trên máy CNC (year not recorded)
+VI-HOTHITHUNGA	9494349b	book	vi	Hồ Thị Thu Nga, Lập trình gia công trên máy tiện và phay CNC, chapters 3-4 (year not recorded)
+VI-HOVIETBINH	215f5279	book	vi	Hồ Viết Bình, Phan Minh Thanh, Hướng dẫn thiết kế đồ án công nghệ chế tạo máy (year not recorded)
+VI-ONTAP-CNC	0f493a44	book	vi	Ôn tập công nghệ gia công CNC, review notes (Vietnamese; author and year not recorded)
+VI-TIENCNC	4cebf34d	book	vi	Tiện CNC, lathe programming notes (Vietnamese; author and year not recorded)
+VI-TRANMINHTHEUYEN	b8436f9e	book	vi	Trần Minh Thế Uyên, Vận hành và lập trình máy tiện CNC Fanuc 0i-TB (year not recorded)
 WFT-2-2004	64feaf08	dictionary	de-en-fr	CIRP (Hrsg.), Wörterbuch der Fertigungstechnik Bd. 2 Trennende Verfahren / Dictionary of Production Engineering Vol. 2 Material Removal Processes / Dictionnaire des Techniques de Production Mécanique Vol. 2, 1. Auflage, Springer-Verlag Berlin Heidelberg, 2004
 WFT-3-2004	3e1e12ea	dictionary	de-en-fr	CIRP (Hrsg.), Wörterbuch der Fertigungstechnik Bd. 3 Produktionssysteme / Dictionary of Production Engineering Vol. 3 Manufacturing Systems / Dictionnaire des Techniques de Production Mécanique Vol. 3 Systèmes de Production, 1. Auflage, Springer-Verlag Berlin Heidelberg, 2004
 ZH-CHEN-2018	1c92e2d6	book	zh-CN	陈祝年, 陈茂爱 编著, 焊接工程师手册, 第3版, 机械工业出版社, 2018
@@ -132,6 +363,7 @@ ZH-CMES-2013-V3	e0a63aef	book	zh-CN	中国机械工程学会热处理学会 编,
 ZH-CUI-2019	061b2e6a	book	zh-CN	崔岩 编著, 钢的成分、组织与性能 第四分册 工模具钢, 第2版, 科学出版社, 2019
 ZH-HOU-2014	5f4f82be	book	zh-CN	侯洪生, 刘广武 主编, CATIA V5 机械设计案例教程, 人民邮电出版社, 2014
 ZH-HUO-2018	94b9e8be	book	zh-CN	霍览宇, 满莎 主编, 机床电气控制与 PLC, 电子工业出版社, 2018
+ZH-JI-CAXA-2008	ea9db903	book	zh-CN	Ji Yanqiao, CAD/CAM 应用技术: CAXA 2008 (Chinese, scanned; publisher not recorded)
 ZH-LEI-2003	28a36190	book	zh-CN	雷正保 编著, 汽车覆盖件冲压成形 CAE 技术, 国防科技大学出版社, 2003
 ZH-LI-2011	b67bc9e4	book	zh-CN	李颖晴 主编, UG NX 7.5 注塑模设计师基础与范例标准教程, 电子工业出版社, 2011
 ZH-LIN-2009	ce5533c0	book	zh-CN	林通 等编著, AutoForm 4.0 钣金冲压成形分析从入门到精通, 机械工业出版社, 2009 (printed 2010)

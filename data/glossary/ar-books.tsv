@@ -1,0 +1,65 @@
+# provenance: shop-term glossary (CamCraftLabs#593), book pass for ar: native terms read in technical dictionaries, native shop books, machine manuals and the EU Machinery Regulation (ids in book-sources.tsv) for the shop sense; one native term and a page per row, no book text copied.
+rank	term	meaning	language	native_term	source	confidence	note
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	ar	تثبيت الشغلة	AR-MILLSHOP-CH8 PDF p. 4	high	first pass 2026-12-19; sense: clamping; word read in 14 documents
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	ar	ربط الشغلة	AR-CNCMILL-U3-2019 p. 173	high	first pass 2026-12-19; sense: clamping; word read in 6 documents
+4	stock	the raw block, bar or plate that the part is cut from	ar	الخامة	AR-CNCMILL-U3-2019 p. 59	high	first pass 2026-12-19; word read in 12 documents
+4	stock	the raw block, bar or plate that the part is cut from	ar	خام	AR-MOE-CNC3 p. 56	high	first pass 2026-12-19; word read in 20 documents
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	ar	تعويض طول العدة	AR-CNCMILL-U3-2019 p. 7	medium	sense: tool length offset; first pass 2026-12-19
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	ar	تعويض طول الأداة	AR-CNCMILL-EXAMPLES p. 297	medium	sense: tool length offset; first pass 2026-12-19
+13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	ar	التوافقات	AR-PVTD-TURN3-2018 p. 63	medium	first pass 2026-12-19
+13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	ar	التوافق	AR-PVTD-TURN3-2018 p. 69	high	first pass 2026-12-19; word read in 4 documents
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	ar	رسم هندسي	AR-PVTD-DRAW1 p. 6	high	first pass 2026-12-19; word read in 4 documents
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	ar	رسم تنفيذي	AR-CNCMILL-U3-2019 p. 103	high	first pass 2026-12-19; word read in 11 documents
+16	feed	the speed at which the tool moves through the material while cutting	ar	معدل التغذية	AR-ELSHAFEI-GCODE PDF p. 12	high	first pass 2026-12-19; word read in 14 documents
+19	joint	relation that places components and allows motion between them; also a weld joint	ar	وصلة	AR-HAJJABD-DICT p. 43	high	first pass 2026-12-19; word read in 9 documents
+31	pitch	distance between neighbouring thread crests or teeth	ar	الخطوة	AR-ADVTURN-U1 p. 96	high	first pass 2026-12-19; word read in 16 documents
+31	pitch	distance between neighbouring thread crests or teeth	ar	خطوة السن	AR-ADVTURN-U1 p. 95	high	first pass 2026-12-19; word read in 6 documents
+37	work offset	stored zero point of the work on the machine (G54 and others)	ar	صفر الشغلة	AR-CNCMILL-U3-2019 p. 66	high	first pass 2026-12-19; word read in 5 documents
+37	work offset	stored zero point of the work on the machine (G54 and others)	ar	نقطة صفر الشغلة	AR-CNCMILL-U3-2019 p. 113	high	first pass 2026-12-19; word read in 4 documents
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	ar	توسيع الثقوب	AR-CNCMILL-EXAMPLES p. 323	high	first pass 2026-12-19; word read in 16 documents
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	ar	خراطة داخلية	AR-ADVTURN-U1 p. 85	high	first pass 2026-12-19; word read in 8 documents
+44	pocket	closed recess cut down into a face; also the operation that clears it	ar	جيب	AR-CNCMILL-U3-2019 p. 103	high	first pass 2026-12-19; word read in 14 documents
+48	rapid	fastest non-cutting move (G0)	ar	حركة انتقالية سريعة	AR-MOE-CNC3 p. 163	medium	third pass 2026-12-19; G00 moves
+51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	ar	بروز	AR-DAMASCUS-SOLIDWORKS p. 73	high	first pass 2026-12-19; word read in 16 documents
+58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	ar	فلنجة	AR-PVTD-FUNDMILL p. 102	high	first pass 2026-12-19; word read in 4 documents
+58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	ar	شفة	AR-PVTD-FUNDMILL p. 102	high	first pass 2026-12-19; word read in 7 documents
+65	facing	cutting a flat surface across the end or top of the work	ar	الخراطة الوجهية	AR-ADVTURN-U1 p. 2	high	first pass 2026-12-19; word read in 5 documents
+65	facing	cutting a flat surface across the end or top of the work	ar	تسوية الوجه	AR-ADVTURN-U1 p. 38	high	first pass 2026-12-19; word read in 3 documents
+74	finishing	final cutting to size with a light cut	ar	التشطيب	AR-ADVMILL-U1-2019 p. 24	high	first pass 2026-12-19; word read in 13 documents
+74	finishing	final cutting to size with a light cut	ar	الخراطة الناعمة	AR-CNCMILL-U3-2019 p. 173	high	first pass 2026-12-19; word read in 3 documents
+80	stepover	sideways distance between neighbouring passes	ar	عرض القطع	AR-ADVMILL-U1-2019 p. 22	low	first pass 2026-12-19; sense: width of cut (radial engagement)
+89	axis	straight reference line, or a machine axis	ar	محور	AR-CNCMILL-U3-2019 p. 9	high	first pass 2026-12-19; word read in 31 documents
+99	surface	zero-thickness face geometry	ar	سطح	AR-DAMASCUS-SOLIDWORKS p. 95	high	first pass 2026-12-19; word read in 38 documents
+100	dwell	pause of the tool at a position (G4)	ar	زمن التوقف	AR-MOE-CNC3 p. 65	medium	third pass 2026-12-19; dwell time in a cycle
+103	stepdown	depth cut in one pass (axial depth per layer)	ar	عمق القطع	AR-PVTD-TURN3-2018 p. 120	high	first pass 2026-12-19; sense: depth of cut (ap); word read in 24 documents
+116	component	one part or subassembly placed in an assembly	ar	جزء	AR-DAMASCUS-SOLIDWORKS p. 191	high	first pass 2026-12-19; word read in 40 documents
+116	component	one part or subassembly placed in an assembly	ar	مكون	AR-DAMASCUS-SOLIDWORKS p. 176	high	first pass 2026-12-19; word read in 26 documents
+121	flat pattern	unfolded flat shape of a sheet metal part	ar	إفراد	AR-PVTD-DRAW1 p. 3	high	first pass 2026-12-19; word read in 4 documents
+125	roughing	fast bulk removal of material, leaving some for finishing	ar	التخشين	AR-ADVMILL-U1-2019 p. 24	high	first pass 2026-12-19; word read in 11 documents
+125	roughing	fast bulk removal of material, leaving some for finishing	ar	الخراطة الخشنة	AR-CNCLATHE-U2-FANUC p. 38	high	first pass 2026-12-19; word read in 4 documents
+140	thread	helical ridge of a screw or the cut that makes it	ar	سن اللولب	AR-HAJJABD-DICT p. 34	high	first pass 2026-12-19; word read in 3 documents
+140	thread	helical ridge of a screw or the cut that makes it	ar	قلاووظ	AR-ELSHAFEI-GCODE PDF p. 13	medium	first pass 2026-12-19
+145	hatch	pattern of lines filling a cut area	ar	التهشير	AR-MOE-CNC3 p. 206	medium	first pass 2026-12-19
+152	contour	operation that follows a profile wall with the tool side	ar	كنتور	AR-CNCLATHE-U2-FANUC p. 108	high	first pass 2026-12-19; word read in 7 documents
+158	chamfer	small angled cut that replaces a sharp edge	ar	شطف	AR-CNCMILL-U3-2019 p. 104	high	first pass 2026-12-19; word read in 11 documents
+159	weld	joint made by fusing metal, or weldment features	ar	لحام	AR-HAJJABD-DICT p. 34	high	first pass 2026-12-19; word read in 19 documents
+183	climb milling	milling where the cutter rotation and the feed go the same way (down milling)	ar	التفريز الهابط	AR-MILLSHOP-CH8 PDF p. 4	medium	first pass 2026-12-19
+192	tolerance	allowed deviation of the computed path or of a dimension	ar	التفاوت	AR-PVTD-TURN3-2018 p. 66	high	first pass 2026-12-19; word read in 12 documents
+196	teeth	cutting edges of a tool, or the teeth of a gear	ar	أسنان	AR-ADVMILL-U1-2019 p. 18	high	first pass 2026-12-19; word read in 25 documents
+197	hub	central boss of a wheel or gear mounted on a shaft	ar	صرة	AR-PVTD-BASICS p. 45	low	first pass 2026-12-19; uncertain sense, one weak context
+198	shaft	rotating cylindrical machine element	ar	عمود	AR-DAMASCUS-SOLIDWORKS p. 175	high	first pass 2026-12-19; word read in 39 documents
+205	groove	narrow recess cut around or into a part	ar	مجرى	AR-ADVTURN-U1 p. 85	high	first pass 2026-12-19; word read in 18 documents
+209	helix	spiral entry path that ramps the tool down into the material	ar	حلزوني	AR-PVTD-BASICS p. 51	low	sense not confirmed: the source may name only the curve; check the page before use; first pass 2026-12-19; word read in 19 documents
+217	peck	drilling in steps, backing out to clear chips	ar	دورة الثقب للرايش المتفتت	AR-CNCLATHE-U2-FANUC p. 7	medium	first pass 2026-12-19
+217	peck	drilling in steps, backing out to clear chips	ar	النقر	AR-CNCLATHE-U2-FANUC p. 141	medium	third pass 2026-12-19; printed beside the English word Pecking
+223	stock to leave	material deliberately left on for a later finishing pass	ar	سماح التشغيل	AR-ADVMILL-U1-2019 p. 24	low	first pass 2026-12-19; sense: machining allowance
+223	stock to leave	material deliberately left on for a later finishing pass	ar	سماح التشطيب	AR-CNCLATHE-U2-FANUC p. 29	medium	first pass 2026-12-19
+231	coolant	cutting fluid or air that cools and clears chips	ar	سائل التبريد	AR-CNCMILL-U3-2019 p. 173	high	first pass 2026-12-19; word read in 19 documents
+242	pipe	tubular routed body	ar	أنبوب	AR-DAMASCUS-SOLIDWORKS p. 275	high	first pass 2026-12-19; word read in 8 documents
+242	pipe	tubular routed body	ar	ماسورة	AR-TVTC-FORMING p. 88	high	first pass 2026-12-19; word read in 6 documents
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	ar	تخويش أسطواني	AR-CNCMILL-EXAMPLES p. 370	medium	first pass 2026-12-19
+250	spindle speed	rotation speed of the spindle, in revolutions per minute	ar	سرعة الدوران	AR-PVTD-TURN3-2018 p. 118	high	first pass 2026-12-19; word read in 25 documents
+263	conventional	conventional (up) milling direction	ar	التفريز الصاعد	AR-TVTC-MILLFLAT p. 91	high	first pass 2026-12-19; word read in 6 documents
+283	minor diameter	smallest diameter of a thread	ar	القطر الداخلي	AR-ADVTURN-U1 p. 95	high	first pass 2026-12-19; word read in 6 documents
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	ar	التخويش	AR-PVTD-FUNDTURN p. 63	high	first pass 2026-12-19; general word for sinking; word read in 12 documents
+300	deburr	removing burrs and sharp edges	ar	إزالة الزوائد	AR-PVTD-FUNDTURN p. 17	low	first pass 2026-12-19; uncertain sense, one weak context

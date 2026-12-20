@@ -79,7 +79,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 77	nest	arrange parts on a sheet to save material	es			no source found	book pass: no source found (as rank 186 (anidado) only for the noun nesting)
 78	pierce	burning the first hole through sheet before a plasma/laser cut starts	es			no source found	book pass: no source found (perforación inicial, punzonado; no plasma/laser pierce)
 79	relief	clearance behind a cutting edge; also a recess	es			needs book source	accepted entry has no term in this language
-80	stepover	sideways distance between neighbouring passes	es			no source found	book pass: no source found (paso lateral, solape, solapamiento; only weld lap joints)
+80	stepover	sideways distance between neighbouring passes	es			needs book source	no termbase entry; see es-books.tsv
 81	chip load	material thickness removed by each tooth per revolution	es			needs book source	no termbase entry in the shop sense
 82	wear	small correction entered on the control for tool wear	es	desgaste	IATE 1420781	high	
 83	part	one finished piece, modelled or machined	es	pieza mecánica	IATE 1628630	medium	differs from book: pieza

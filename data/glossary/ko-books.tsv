@@ -1,0 +1,60 @@
+# provenance: shop-term glossary (CamCraftLabs#593), book pass for ko: native terms read in technical dictionaries, native shop books, machine manuals and the EU Machinery Regulation (ids in book-sources.tsv) for the shop sense; one native term and a page per row, no book text copied.
+rank	term	meaning	language	native_term	source	confidence	note
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	ko	공작물 설치	KO-NCS-CAM-08 p. 20	high	first pass 2026-12-19; sense: clamping; word read in 3 documents
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	ko	셋업	KO-NCS-CAM-08 p. 255	high	first pass 2026-12-19; word read in 6 documents
+4	stock	the raw block, bar or plate that the part is cut from	ko	소재	KO-NCS-CAM-08 p. 66	high	first pass 2026-12-19; word read in 39 documents
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	ko	공구 길이 보정	KO-GM-SUMMARY PDF p. 1	high	sense: tool length offset; first pass 2026-12-19; word read in 30 documents
+13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	ko	끼워 맞춤	KO-NCS-CAM-08 p. 49	medium	first pass 2026-12-19
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	ko	도면	KO-FANUC-GLOSSARY p. 11	high	first pass 2026-12-19; word read in 28 documents
+16	feed	the speed at which the tool moves through the material while cutting	ko	이송 속도	HEIDENHAIN-TNC640-CYC-KO p. 424	high	first pass 2026-12-19; word read in 39 documents
+19	joint	relation that places components and allows motion between them; also a weld joint	ko	이음	KO-MFGINTRO PDF p. 7	medium	first pass 2026-12-19
+19	joint	relation that places components and allows motion between them; also a weld joint	ko	조인트	SIEMENS-840D-PGA-KO-2011 p. 382	medium	first pass 2026-12-19
+31	pitch	distance between neighbouring thread crests or teeth	ko	피치	HEIDENHAIN-TNC640-CYC-KO p. 709	high	first pass 2026-12-19; word read in 34 documents
+37	work offset	stored zero point of the work on the machine (G54 and others)	ko	공작물 좌표계 오프셋	HAAS-KO-LATHE-96-KO8910 p. 310	high	first pass 2026-12-19; word read in 24 documents
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	ko	보링	KO-GM-SUMMARY PDF p. 2	high	first pass 2026-12-19; word read in 34 documents
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	ko	구멍	KO-NCS-CAM-08 p. 15	high	first pass 2026-12-19; word read in 35 documents
+44	pocket	closed recess cut down into a face; also the operation that clears it	ko	포켓	HEIDENHAIN-TNC620-CYC-KO p. 167	high	first pass 2026-12-19; word read in 26 documents
+48	rapid	fastest non-cutting move (G0)	ko	급속 이송	HEIDENHAIN-TNC620-CYC-KO p. 167	medium	third pass 2026-12-19
+51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	ko	보스	HEIDENHAIN-TNC620-ISO-KO p. 265	high	first pass 2026-12-19; word read in 18 documents
+58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	ko	플랜지	KO-MFGBASICS-2025 p. 40	high	first pass 2026-12-19; word read in 4 documents
+65	facing	cutting a flat surface across the end or top of the work	ko	단면 가공	HEIDENHAIN-TNC7-PROG-KO p. 474	high	first pass 2026-12-19; word read in 6 documents
+65	facing	cutting a flat surface across the end or top of the work	ko	페이싱	HEIDENHAIN-TNC7-PROG-KO p. 474	high	first pass 2026-12-19; word read in 7 documents
+67	ramp	sloped entry move that lets the tool reach depth gradually	ko	램프	KO-NCS-CAM-08 p. 176	high	first pass 2026-12-19; word read in 26 documents
+68	datum	reference feature or point that dimensions are measured from	ko	데이텀	HEIDENHAIN-ITNC530-CYC-KO p. 377	high	first pass 2026-12-19; word read in 20 documents
+68	datum	reference feature or point that dimensions are measured from	ko	기준면	KO-FANUC-GLOSSARY p. 7	high	first pass 2026-12-19; word read in 7 documents
+71	lead-in	approach move that brings the tool onto the cut smoothly	ko	리드 인	KO-NCS-CAM-08 p. 176	medium	first pass 2026-12-19
+74	finishing	final cutting to size with a light cut	ko	정삭	HEIDENHAIN-TNC620-CYC-KO p. 169	high	first pass 2026-12-19; word read in 32 documents
+80	stepover	sideways distance between neighbouring passes	ko	경로 간격	KO-NCS-CAM-08 p. 127	medium	first pass 2026-12-19
+80	stepover	sideways distance between neighbouring passes	ko	스텝 오버	HEIDENHAIN-TNC620-CYC-KO p. 184	high	first pass 2026-12-19; word read in 7 documents
+89	axis	straight reference line, or a machine axis	ko	축	KO-FANUC-GLOSSARY p. 31	high	first pass 2026-12-19; word read in 48 documents
+96	lead-out	exit move that takes the tool off the cut smoothly	ko	리드 아웃	KO-NCS-CAM-08 p. 203	medium	first pass 2026-12-19
+99	surface	zero-thickness face geometry	ko	표면	KO-NCLAB-5 PDF p. 2	high	first pass 2026-12-19; word read in 32 documents
+100	dwell	pause of the tool at a position (G4)	ko	정지 시간	HEIDENHAIN-TNC620-CYC-KO p. 66	medium	third pass 2026-12-19
+103	stepdown	depth cut in one pass (axial depth per layer)	ko	절입 깊이	HEIDENHAIN-ITNC530-CYC-KO p. 124	high	first pass 2026-12-19; sense: depth of cut (ap); word read in 19 documents
+116	component	one part or subassembly placed in an assembly	ko	부품	KO-FANUC-GLOSSARY p. 11	high	first pass 2026-12-19; word read in 32 documents
+125	roughing	fast bulk removal of material, leaving some for finishing	ko	황삭	HEIDENHAIN-TNC620-CYC-KO p. 302	high	first pass 2026-12-19; word read in 37 documents
+140	thread	helical ridge of a screw or the cut that makes it	ko	나사	HEIDENHAIN-TNC620-CYC-KO p. 137	high	first pass 2026-12-19; word read in 38 documents
+152	contour	operation that follows a profile wall with the tool side	ko	윤곽	HEIDENHAIN-ITNC530-CYC-KO p. 216	high	first pass 2026-12-19; word read in 30 documents
+158	chamfer	small angled cut that replaces a sharp edge	ko	모따기	HAAS-KO-LATHE-96-KO8910 p. 328	high	first pass 2026-12-19; word read in 23 documents
+159	weld	joint made by fusing metal, or weldment features	ko	용접	KO-MFGINTRO PDF p. 16	high	first pass 2026-12-19; word read in 6 documents
+177	plunge	straight axial move of the tool into the material	ko	플런지	KO-NCS-CAM-08 p. 122	high	first pass 2026-12-19; word read in 9 documents
+183	climb milling	milling where the cutter rotation and the feed go the same way (down milling)	ko	하향 절삭	KO-NCS-CAM-08 p. 250	high	first pass 2026-12-19; word read in 5 documents
+183	climb milling	milling where the cutter rotation and the feed go the same way (down milling)	ko	하향 밀링	HEIDENHAIN-ITNC530-CYC-KO p. 146	high	first pass 2026-12-19; word read in 4 documents
+192	tolerance	allowed deviation of the computed path or of a dimension	ko	공차	HEIDENHAIN-TNC640-SETUP-KO p. 81	high	first pass 2026-12-19; word read in 26 documents
+196	teeth	cutting edges of a tool, or the teeth of a gear	ko	날	HEIDENHAIN-TNC640-CYC-KO p. 455	high	first pass 2026-12-19; word read in 29 documents
+198	shaft	rotating cylindrical machine element	ko	축	DOOSAN-V380L-KO p. 17	high	first pass 2026-12-19; word read in 48 documents
+205	groove	narrow recess cut around or into a part	ko	홈	HAAS-KO-LATHE-96-KO8910 p. 326	high	first pass 2026-12-19; word read in 34 documents
+209	helix	spiral entry path that ramps the tool down into the material	ko	헬리컬	SIEMENS-840D-PGA-KO-2011 p. 754	high	first pass 2026-12-19; word read in 12 documents
+209	helix	spiral entry path that ramps the tool down into the material	ko	나선	HEIDENHAIN-ITNC530-ISO-KO-2008 p. 250	high	first pass 2026-12-19; word read in 26 documents
+217	peck	drilling in steps, backing out to clear chips	ko	펙 드릴	DOOSAN-V640I-KO p. 12	high	first pass 2026-12-19; word read in 12 documents
+222	spot drill	short stiff drill used to start a hole at an exact location before drilling	ko	스폿 드릴	HAAS-KO-LATHE-96-KO8910 p. 361	medium	first pass 2026-12-19
+223	stock to leave	material deliberately left on for a later finishing pass	ko	정삭 여유	HEIDENHAIN-TNC620-CYC-KO p. 169	high	first pass 2026-12-19; word read in 21 documents
+231	coolant	cutting fluid or air that cools and clears chips	ko	절삭유	HAAS-KO-MILL-96-KO8210 p. 409	high	first pass 2026-12-19; word read in 37 documents
+242	pipe	tubular routed body	ko	파이프	HAAS-KO-LATHE-96-KO8910 p. 328	high	first pass 2026-12-19; word read in 7 documents
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	ko	카운터 보링	KO-GM-SUMMARY PDF p. 2	high	first pass 2026-12-19; word read in 22 documents
+250	spindle speed	rotation speed of the spindle, in revolutions per minute	ko	주축 회전수	HAAS-KO-LATHE-96-KO8910 p. 380	high	first pass 2026-12-19; word read in 10 documents
+263	conventional	conventional (up) milling direction	ko	상향 절삭	HEIDENHAIN-ITNC530-CYC-KO p. 206	high	first pass 2026-12-19; word read in 4 documents
+263	conventional	conventional (up) milling direction	ko	상향 밀링	HEIDENHAIN-ITNC530-ISO-KO-2008 p. 414	high	first pass 2026-12-19; word read in 5 documents
+283	minor diameter	smallest diameter of a thread	ko	나사 골지름	KO-GM-NOTES PDF p. 2	medium	third pass 2026-12-19; G76 thread cycle
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	ko	카운터 싱킹	HEIDENHAIN-TNC620-CYC-KO p. 137	high	first pass 2026-12-19; word read in 11 documents
+300	deburr	removing burrs and sharp edges	ko	디버링	HEIDENHAIN-TNC7-SETUP-KO p. 179	medium	first pass 2026-12-19
