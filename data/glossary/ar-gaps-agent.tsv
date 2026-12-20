@@ -1,0 +1,62 @@
+# provenance: agent translation into ar of older glossary terms that no other file fills, or fills in another sense (CamCraftLabs#756), by claude-opus-5-5, chosen to fit the words of this glossary; no book or termbase was read for them and no native speaker has checked them. Any sourced row for the same term comes first.
+rank	term	meaning	language	native_term	source	confidence	note
+8	pass	one trip of the tool over the area at one depth or offset (also: to pass through)	ar	شوط	agent claude-opus-5-5 2026-12-19	agent-doubt	one trip of the tool
+9	fixture	custom device that locates and clamps the work	ar	تجهيزة تثبيت	agent claude-opus-5-5 2026-12-19	agent-doubt	
+14	tab	CAM: small bridge of material left so a cut part stays attached (also UI: a page tab)	ar	جسر تثبيت	agent claude-opus-5-5 2026-12-19	agent-doubt	the bridge that holds the part
+18	insert	tooling: replaceable carbide cutting tip; also insert a component or point	ar	لقمة قطع	agent claude-opus-5-5 2026-12-19	agent	the cutting tip; a metal piece molded into a part is another word
+24	floor	flat bottom of a pocket or step	ar	قاع	agent claude-opus-5-5 2026-12-19	agent	
+25	jaw	gripping part of a vise or chuck	ar	فك	agent claude-opus-5-5 2026-12-19	agent	
+32	table	machine table the work is mounted on (also a data table or plasma table)	ar	طاولة الماكينة	agent claude-opus-5-5 2026-12-19	agent	the machine table; a table of data is another word in some languages
+43	travel	how far an axis can move	ar	مشوار المحور	agent claude-opus-5-5 2026-12-19	agent	
+60	chip	piece of material removed by the cutting edge	ar	رايش	agent claude-opus-5-5 2026-12-19	agent	
+75	scallop	ridge left between neighbouring ball-end passes	ar	تموج متبقٍ	agent claude-opus-5-5 2026-12-19	agent-doubt	
+81	chip load	material thickness removed by each tooth per revolution	ar	التغذية لكل سن	agent claude-opus-5-5 2026-12-19	agent	the word for feed per tooth
+90	operation	one machining step with one tool and one strategy	ar	عملية	agent claude-opus-5-5 2026-12-19	agent	
+91	cavity	mould half or recess that forms the part shape	ar	تجويف القالب	agent claude-opus-5-5 2026-12-19	agent	
+113	undercut	region a tool cannot reach from straight above; also a relief groove	ar	تجويف معاكس	agent claude-opus-5-5 2026-12-19	agent-doubt	the molding sense
+118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	ar	حامل الأداة	agent claude-opus-5-5 2026-12-19	agent	
+129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	ar	عمود الدوران	agent claude-opus-5-5 2026-12-19	agent	
+142	boring	enlarging a hole with a single-point tool	ar	توسيع الثقوب	agent claude-opus-5-5 2026-12-19	agent	
+144	core	mould half forming the inside shape	ar	لب القالب	agent claude-opus-5-5 2026-12-19	agent	the mold half; a sand core in casting is another word in some languages
+157	vise	machine vise: two jaws that clamp the work on the table	ar	ملزمة	agent claude-opus-5-5 2026-12-19	agent	
+165	tilt	tilting a rotary axis or the tool	ar	إمالة	agent claude-opus-5-5 2026-12-19	agent	
+184	engagement	how much of the cutter is in contact with the material	ar	تعشيق القاطع	agent claude-opus-5-5 2026-12-19	agent-doubt	of the cutter; of a thread is another word
+190	clamp	device that presses the work down or together	ar	مربط	agent claude-opus-5-5 2026-12-19	agent-doubt	
+191	shank	cylindrical part of a cutter that is clamped in the holder	ar	ساق الأداة	agent claude-opus-5-5 2026-12-19	agent	
+210	workholding	everything that holds the work on the machine	ar	تثبيت الشغلة	agent claude-opus-5-5 2026-12-19	agent	the glossary has the same word for setup
+211	blind	hole or pocket that does not go through	ar	غير نافذ	agent claude-opus-5-5 2026-12-19	agent	said of a hole
+220	soft jaws	machinable jaws cut to fit the part	ar	فكوك لينة	agent claude-opus-5-5 2026-12-19	agent	
+235	milling	cutting with a rotating multi-tooth cutter	ar	تفريز	agent claude-opus-5-5 2026-12-19	agent	
+237	tool axis	direction of the cutter centreline	ar	محور الأداة	agent claude-opus-5-5 2026-12-19	agent	
+240	thread mill	cutter that makes a thread by helical interpolation	ar	فريزة لولبة	agent claude-opus-5-5 2026-12-19	agent-doubt	
+252	dovetail	angled locating form used to grip the work	ar	ذيل حمامة	agent claude-opus-5-5 2026-12-19	agent	
+260	surface speed	cutting speed at the tool edge, metres or feet per minute	ar	سرعة القطع	agent claude-opus-5-5 2026-12-19	agent	
+270	3+2	positional five-axis: tilt, lock, then three-axis cut	ar	تشغيل 3+2	agent claude-opus-5-5 2026-12-19	agent	
+271	chamfer mill	cutter with angled edges for edge breaks and chamfers	ar	فريزة شطف	agent claude-opus-5-5 2026-12-19	agent	
+274	fixture plate	plate with a grid of holes for mounting clamps and fixtures	ar	لوحة تثبيت	agent claude-opus-5-5 2026-12-19	agent-doubt	
+278	subplate	plate mounted on the table to carry fixtures	ar	لوحة قاعدة	agent claude-opus-5-5 2026-12-19	agent-doubt	
+290	end mill	rotating cutter that cuts with its side and end	ar	فريزة طرفية	agent claude-opus-5-5 2026-12-19	agent	
+297	boring bar	single-point tool for enlarging and truing a hole	ar	قضيب توسيع الثقوب	agent claude-opus-5-5 2026-12-19	agent-doubt	
+307	surface finish	roughness requirement of a surface	ar	جودة السطح	agent claude-opus-5-5 2026-12-19	agent	
+314	sharp corner	corner without a radius	ar	زاوية حادة	agent claude-opus-5-5 2026-12-19	agent	
+320	casting	part made by pouring metal into a mould	ar	مسبوكة	agent claude-opus-5-5 2026-12-19	agent	the cast part; the process is another word in some languages
+323	edge	curve where two faces meet	ar	حافة	agent claude-opus-5-5 2026-12-19	agent	
+324	machine	the machine tool	ar	ماكينة	agent claude-opus-5-5 2026-12-19	agent	
+325	hole	round hole feature, plain or threaded	ar	ثقب	agent claude-opus-5-5 2026-12-19	agent	
+339	angle	angle between lines or faces	ar	زاوية	agent claude-opus-5-5 2026-12-19	agent	
+340	radius	half the diameter	ar	نصف القطر	agent claude-opus-5-5 2026-12-19	agent	
+341	length	longest size	ar	طول	agent claude-opus-5-5 2026-12-19	agent	
+342	height	vertical size	ar	ارتفاع	agent claude-opus-5-5 2026-12-19	agent	
+343	depth	how deep a cut or feature goes	ar	عمق	agent claude-opus-5-5 2026-12-19	agent	
+344	diameter	width of a circle through its centre	ar	قطر	agent claude-opus-5-5 2026-12-19	agent	
+345	width	horizontal size across	ar	عرض	agent claude-opus-5-5 2026-12-19	agent	
+346	direction	cutting direction or move direction	ar	اتجاه	agent claude-opus-5-5 2026-12-19	agent	
+347	arc	part of a circle	ar	قوس	agent claude-opus-5-5 2026-12-19	agent	
+348	burr	sharp ridge of material left at an edge after cutting	ar	زائدة معدنية	agent claude-opus-5-5 2026-12-19	agent-doubt	
+354	draft angle	angle of taper given to walls for mould release	ar	زاوية السحب	agent claude-opus-5-5 2026-12-19	agent	
+370	stainless	corrosion-resistant steel	ar	فولاذ مقاوم للصدأ	agent claude-opus-5-5 2026-12-19	agent	as a noun: stainless steel
+373	tapped hole	hole with an internal thread	ar	ثقب ملولب	agent claude-opus-5-5 2026-12-19	agent	
+375	thickness	wall or sheet thickness	ar	سمك	agent claude-opus-5-5 2026-12-19	agent	
+384	steel	iron-carbon alloy	ar	فولاذ	agent claude-opus-5-5 2026-12-19	agent	
+387	machining	shaping by removing material with cutting tools	ar	تشغيل آلي	agent claude-opus-5-5 2026-12-19	agent	
+389	5-axis	machining with five simultaneous axes	ar	تشغيل خماسي المحاور	agent claude-opus-5-5 2026-12-19	agent	

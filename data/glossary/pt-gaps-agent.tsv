@@ -1,0 +1,32 @@
+# provenance: agent translation into pt of older glossary terms that no other file fills, or fills in another sense (CamCraftLabs#756), by claude-opus-5-5, chosen to fit the words of this glossary; no book or termbase was read for them and no native speaker has checked them. Any sourced row for the same term comes first.
+rank	term	meaning	language	native_term	source	confidence	note
+8	pass	one trip of the tool over the area at one depth or offset (also: to pass through)	pt	passe	agent claude-opus-5-5 2026-12-19	agent	one trip of the tool
+14	tab	CAM: small bridge of material left so a cut part stays attached (also UI: a page tab)	pt	ponte de fixação	agent claude-opus-5-5 2026-12-19	agent-doubt	the bridge that holds the part
+23	reach	usable length of a necked tool; also how far a tool or axis can get	pt	alcance	agent claude-opus-5-5 2026-12-19	agent	
+72	tap	tool that cuts an internal thread in a drilled hole	pt	macho de roscar	agent claude-opus-5-5 2026-12-19	agent	the threading tool
+75	scallop	ridge left between neighbouring ball-end passes	pt	crista	agent claude-opus-5-5 2026-12-19	agent	
+81	chip load	material thickness removed by each tooth per revolution	pt	avanço por dente	agent claude-opus-5-5 2026-12-19	agent	the word for feed per tooth
+90	operation	one machining step with one tool and one strategy	pt	operação	agent claude-opus-5-5 2026-12-19	agent	
+117	through	going all the way through the part	pt	passante	agent claude-opus-5-5 2026-12-19	agent	said of a hole
+118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	pt	porta-ferramenta	agent claude-opus-5-5 2026-12-19	agent	
+165	tilt	tilting a rotary axis or the tool	pt	inclinação	agent claude-opus-5-5 2026-12-19	agent	
+184	engagement	how much of the cutter is in contact with the material	pt	engajamento da fresa	agent claude-opus-5-5 2026-12-19	agent-doubt	of the cutter; of a thread is another word
+210	workholding	everything that holds the work on the machine	pt	fixação da peça	agent claude-opus-5-5 2026-12-19	agent	the glossary has the same word for setup
+211	blind	hole or pocket that does not go through	pt	cego	agent claude-opus-5-5 2026-12-19	agent	said of a hole
+213	gusset	triangular stiffening plate in a corner	pt	reforço de canto	agent claude-opus-5-5 2026-12-19	agent-doubt	
+220	soft jaws	machinable jaws cut to fit the part	pt	castanhas moles	agent claude-opus-5-5 2026-12-19	agent	
+222	spot drill	short stiff drill used to start a hole at an exact location before drilling	pt	broca de marcação	agent claude-opus-5-5 2026-12-19	agent-doubt	
+240	thread mill	cutter that makes a thread by helical interpolation	pt	fresa de roscar	agent claude-opus-5-5 2026-12-19	agent	
+260	surface speed	cutting speed at the tool edge, metres or feet per minute	pt	velocidade de corte	agent claude-opus-5-5 2026-12-19	agent	
+270	3+2	positional five-axis: tilt, lock, then three-axis cut	pt	usinagem 3+2	agent claude-opus-5-5 2026-12-19	agent	
+271	chamfer mill	cutter with angled edges for edge breaks and chamfers	pt	fresa de chanfrar	agent claude-opus-5-5 2026-12-19	agent	
+274	fixture plate	plate with a grid of holes for mounting clamps and fixtures	pt	placa de fixação	agent claude-opus-5-5 2026-12-19	agent	
+278	subplate	plate mounted on the table to carry fixtures	pt	placa base	agent claude-opus-5-5 2026-12-19	agent	
+307	surface finish	roughness requirement of a surface	pt	acabamento superficial	agent claude-opus-5-5 2026-12-19	agent	
+314	sharp corner	corner without a radius	pt	canto vivo	agent claude-opus-5-5 2026-12-19	agent	
+320	casting	part made by pouring metal into a mould	pt	peça fundida	agent claude-opus-5-5 2026-12-19	agent	the cast part; the process is another word in some languages
+348	burr	sharp ridge of material left at an edge after cutting	pt	rebarba	agent claude-opus-5-5 2026-12-19	agent	the same word as flash
+354	draft angle	angle of taper given to walls for mould release	pt	ângulo de saída	agent claude-opus-5-5 2026-12-19	agent	
+370	stainless	corrosion-resistant steel	pt	aço inoxidável	agent claude-opus-5-5 2026-12-19	agent	as a noun: stainless steel
+373	tapped hole	hole with an internal thread	pt	furo roscado	agent claude-opus-5-5 2026-12-19	agent	
+389	5-axis	machining with five simultaneous axes	pt	usinagem de 5 eixos	agent claude-opus-5-5 2026-12-19	agent	
