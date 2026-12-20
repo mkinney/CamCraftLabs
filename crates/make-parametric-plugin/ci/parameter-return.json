@@ -1,0 +1,10 @@
+{
+  "note": "CamCraftLabs#803: the cases of ci/parameter_return.py. `parameter` is the design's own name of the dimension and `sketch` the id of the sketch that has it. The checkout is the one of corpus.json; `own` designs are ours.",
+  "seconds_per_run": 300,
+  "seconds_per_case": 900,
+  "cases": [
+    { "design": "parameter-return-plate.json", "own": true, "sketch": 1, "parameter": "d1" },
+    { "design": "examples/regressions/hairline_slivers_between_picked_regions.json", "sketch": 2, "parameter": "d42" },
+    { "design": "examples/regressions/ring_rib_round_circular_pattern.json", "sketch": 18, "parameter": "d34" }
+  ]
+}
