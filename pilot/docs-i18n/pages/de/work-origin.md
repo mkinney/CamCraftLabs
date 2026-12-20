@@ -6,12 +6,12 @@
 
 > Diese Seite ist eine maschinelle Übersetzung. Ein Muttersprachler hat sie noch nicht geprüft. Weicht sie von der englischen Seite ab, gilt die englische Seite.
 
-Jede Aufspannung hat einen Werkstück-Nullpunkt (Werkstückkoordinatensystem). Das ist der Punkt, den das Programm X0 Y0 Z0 nennt, und der Punkt, den Sie an der Maschine antasten. Sind der Nullpunkt der Maschine und der Nullpunkt von CamCraft nicht derselbe Punkt, schneidet das Programm an der falschen Stelle, zum Beispiel im Luftschnitt über dem Bauteil. Prüfen Sie ihn vor dem ersten Schnitt.
+Jede Aufspannung hat einen Werkstück-Nullpunkt (Werkstückkoordinatensystem). Das ist der Punkt, den das Programm X0 Y0 Z0 nennt, und der Punkt, den Sie an der Maschine antasten. Sind der Nullpunkt der Maschine und der Nullpunkt von CamCraft nicht derselbe Punkt, schneidet das Programm an der falschen Stelle, zum Beispiel in der Luft über dem Bauteil. Prüfen Sie ihn vor dem ersten Schnitt.
 
 ## Wo CamCraft den Nullpunkt angibt
 
 - **Die Seite WCS** (klicken Sie im Browser auf die Zeile **WCS** der Aufspannung). Die Zeile unter der Überschrift nennt in Worten, wo der Nullpunkt liegt, zum Beispiel `G54 origin: top of stock, front-left corner - the program's zero point`.
-- **Der Aufspannplan** hat dieselben Worte in seiner Zeile `origin:`, unter den Nummern des Werkstückkoordinatensystems.
+- **Der Aufspannplan** hat dieselben Worte in seiner Zeile `origin:`, unter den Werten des Werkstückkoordinatensystems.
 - **Der Viewport** zeichnet den Nullpunkt als Achsentriade des Werkstückkoordinatensystems.
 
 Die Worte beziehen den Nullpunkt auf den Rohteilquader oder, wenn es kein Rohteil gibt, auf die Grenzen des Modells. Links und rechts verlaufen entlang X, vorne und hinten entlang Y (Sie stehen vorne, bei -Y), und unten und oben entlang Z. Ein Nullpunkt, der nicht auf einer Ecke, einer Kantenmitte oder der Mitte des Quaders liegt, wird stattdessen als Abstände von der linken Seite, der Vorderseite und der Oberseite des Quaders angegeben.

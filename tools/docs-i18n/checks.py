@@ -220,8 +220,13 @@ def heading_ids(parts: list) -> list[tuple[str, bool]]:
     return out
 
 
+def ids(text: str) -> set[str]:
+    """Every id of a built page that a link can name."""
+    found = set(re.findall(r'<a id="([^"]+)"></a>', text)) | set(re.findall(r'\{#([^}]+)\}', text))
+    return found | {name for name, _ in heading_ids(segment.parse(text))}
+
+
 def anchor_errors(text: str) -> list[str]:
     """Links to a heading of the same page that find no heading id."""
-    ids = set(re.findall(r'<a id="([^"]+)"></a>', text)) | set(re.findall(r'\{#([^}]+)\}', text))
-    ids |= {name for name, _ in heading_ids(segment.parse(text))}
-    return ['no heading for the link #' + a for a in re.findall(r'\]\(#([^)\s]+)\)', text) if a not in ids]
+    have = ids(text)
+    return ['no heading for the link #' + a for a in re.findall(r'\]\(#([^)\s]+)\)', text) if a not in have]

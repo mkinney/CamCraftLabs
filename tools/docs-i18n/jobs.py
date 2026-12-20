@@ -91,7 +91,8 @@ def write(folder: str, lang: str, todo: list[dict], glossary: Glossary, words: i
         job = {'language': lang, 'rules': rules, 'glossary': cards, 'segments': [
             {'id': s['id'], 'page': s['page'], 'under': s['under'], 'kind': ', '.join(s['kinds']), 'text': s['text'],
              'spans': {'⟦%d⟧' % (i + 1): v for i, v in enumerate(s['spans'])},
-             'terms': glossary.enforced(s['text'])} for s in batch]}
+             'terms': glossary.enforced(s['text']),
+             **({'before': s['before']} if 'before' in s else {})} for s in batch]}
         name = os.path.join(target, '%02d.json' % n)
         with open(name, 'w', encoding='utf-8', newline='\n') as fh:
             json.dump(job, fh, ensure_ascii=False, indent=1)

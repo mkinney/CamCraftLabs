@@ -15,6 +15,7 @@ import checks
 import segment
 from additions import INDEX, Additions, index_errors, index_page, target_path
 from glossary import Glossary
+from links import linked_ids
 from memory import Memory
 from protect import has_words, hide, labels, show_labels, ui_label
 
@@ -23,10 +24,6 @@ def _unreviewed(text: str, memory: Memory, ui: dict[str, str]) -> bool:
     """True when a segment of the page with words has no reviewed translation: the page needs the notice."""
     found = (memory.get(s.text) for s in segment.segments(text) if has_words(hide(s.text, ui)[0]))
     return any(r is None or r['reviewed'] != 'yes' for r in found)
-
-
-def linked_ids(pages: dict[str, str]) -> set[str]:
-    return {m for text in pages.values() for m in re.findall(r'\]\([^)\s]*#([^)\s]+)\)', text)}
 
 
 def section_names(text: str, memory: Memory, ui: dict[str, str]) -> dict[str, str]:
