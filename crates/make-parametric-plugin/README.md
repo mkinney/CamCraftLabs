@@ -82,11 +82,14 @@ other than thicken, and the other sheet-metal commands) is read the same way, th
 
 ## Languages
 
-The texts are in `locales/<language>.json`: English, German, French, Spanish, Italian, Japanese and
-Simplified Chinese. The translations are our own, with the shop terms of `data/glossary`. No native
-speaker has reviewed them; corrections are welcome. The plugin speaks English until SolidCraft's
-plugin API tells it the interface language (`LANGUAGE` in `src/text.rs`). Parameter names stay the
-same in every language, because they are part of expressions.
+The texts are in `locales/<language>.json`: English and 23 translations (Arabic, Bulgarian, Czech,
+Danish, Dutch, Finnish, French, German, Hindi, Hungarian, Italian, Japanese, Korean, Norwegian
+Bokmål, Polish, Portuguese, Romanian, Russian, Simplified Chinese, Spanish, Swedish, Turkish and
+Ukrainian).
+The translations are our own, with the shop terms of `data/glossary`. No native speaker has reviewed
+them; corrections are welcome. The plugin speaks English until SolidCraft's plugin API tells it the
+interface language (`LANGUAGE` in `src/text.rs`). Parameter names stay the same in every language,
+because they are part of expressions.
 
 A new English text needs its translation in each file; `tests/translations.rs` fails until it has
 one. A new language is a new file and its line in `CATALOGS`.

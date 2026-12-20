@@ -53,5 +53,6 @@
   "skip.unknown_dimension": "SolidCraft liste cette cote, mais aucune esquisse de la conception ne la contient ; Make Parametric ne peut donc pas savoir ce qu'elle mesure.",
   "skip.no_dimension": "Cette esquisse n'a pas de cote pilotante ; ses dimensions ne sont donc pas des nombres qu'un paramètre peut fixer. Ajoutez une cote et relancez l'analyse.",
   "skip.no_numeric_input": "Aucune entrée numérique : SolidCraft 0.67 définit cette fonction par des références (fonctions, plans, profils) ; il n'y a donc pas de nombre dont faire un paramètre.",
-  "error.too_many": "La conception a plus de {max} fonctions ; Make Parametric en lit au plus {max}."
+  "error.too_many": "La conception a plus de {max} fonctions ; Make Parametric en lit au plus {max}.",
+  "error.too_large": "La conception a trop de nombres fixes pour Make Parametric : il en affiche au plus {max}, et pas plus de groupes que son panneau ne peut en conserver. Rien n'a été changé."
 }

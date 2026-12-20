@@ -1,0 +1,1 @@
+- The plugin's texts are also translated into Arabic, Bulgarian, Czech, Danish, Dutch, Finnish, Hungarian, Korean, Norwegian, Polish, Portuguese, Romanian, Russian, Swedish, Turkish and Ukrainian. No native speaker has reviewed them; corrections are welcome. Like the other translations, they show once SolidCraft tells plugins which language you use.

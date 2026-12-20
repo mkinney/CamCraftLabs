@@ -53,5 +53,6 @@
   "skip.unknown_dimension": "SolidCraft 列出了此尺寸，但设计中没有任何草图包含它，因此 Make Parametric 无法判断它测量的是什么。",
   "skip.no_dimension": "此草图没有驱动尺寸，因此它的大小不是参数可以设置的数值。请添加一个尺寸，然后再次扫描。",
   "skip.no_numeric_input": "没有数值输入：SolidCraft 0.67 通过引用（特征、平面、轮廓）定义此特征，因此没有可以转换为参数的数值。",
-  "error.too_many": "设计中的特征超过 {max} 个；Make Parametric 最多读取 {max} 个。"
+  "error.too_many": "设计中的特征超过 {max} 个；Make Parametric 最多读取 {max} 个。",
+  "error.too_large": "设计中的固定数值过多，Make Parametric 无法处理：最多列出 {max} 个数值，组数也不能超过其面板可保存的数量。未做任何更改。"
 }
