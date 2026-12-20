@@ -7,6 +7,7 @@
 use crate::names::{self, Stem};
 use crate::scan::{Input, Quantity, Source};
 use serde_json::{Value, json};
+use std::collections::{HashMap, HashSet};
 
 /// One input of a group: what `parameters.change` sets, and where it is.
 #[derive(Debug, Clone, PartialEq)]
@@ -31,6 +32,8 @@ pub struct Group {
     /// The name it gets.
     pub name: String,
     pub ticked: bool,
+    /// The name and the tick that the scan proposed: what differs from them is the user's.
+    pub proposed: (String, bool),
     /// The value in mm or degrees.
     pub value: f64,
     /// The value as the panel shows it: `6.6 mm`.
@@ -83,12 +86,14 @@ impl Group {
                 })
             })
             .collect::<Option<Vec<_>>>()?;
+        let (name, ticked) = (text(v, "name")?, v.get("ticked")?.as_bool()?);
         Some(Group {
+            proposed: (name.clone(), ticked),
             id: text(v, "id")?,
             class: text(v, "class")?,
             quantity: Quantity::from_name(v.get("quantity")?.as_str()?)?,
-            name: text(v, "name")?,
-            ticked: v.get("ticked")?.as_bool()?,
+            name,
+            ticked,
             value: v.get("value")?.as_f64()?,
             display: text(v, "display")?,
             expression: text(v, "expression")?,
@@ -128,23 +133,50 @@ fn expression_of(i: &Input) -> (String, Option<String>) {
     (i.expression.clone(), unit)
 }
 
-/// `stem` made unique among `taken` (the design's names and earlier groups'): `hole_dia`,
-/// `hole_dia_2`, …
-pub fn unique(stem: &str, taken: &[String]) -> String {
-    let mut base = if names::is_valid(stem) {
-        stem.to_string()
-    } else {
-        format!("p_{}", names::snake(stem))
-    };
-    base.truncate(names::MAX_NAME - 4);
-    let free = |n: &str| names::is_valid(n) && !taken.iter().any(|t| t == n);
-    if free(&base) {
-        return base;
+/// Gives each name once. It remembers the number that each name has come to, so a design with
+/// thousands of fillet radii is named in one pass.
+pub struct Namer {
+    taken: HashSet<String>,
+    next: HashMap<String, usize>,
+}
+
+impl Namer {
+    /// A namer for which the names `taken` are used.
+    pub fn new(taken: impl IntoIterator<Item = String>) -> Namer {
+        Namer {
+            taken: taken.into_iter().collect(),
+            next: HashMap::new(),
+        }
     }
-    (2..)
-        .map(|k| format!("{base}_{k}"))
-        .find(|n| free(n))
-        .unwrap_or(base)
+
+    /// `stem` made unique among the names used so far, and used from now on: `hole_dia`,
+    /// `hole_dia_2`, …
+    pub fn unique(&mut self, stem: &str) -> String {
+        let mut base = if names::is_valid(stem) {
+            stem.to_string()
+        } else {
+            format!("p_{}", names::snake(stem))
+        };
+        base.truncate(names::MAX_NAME - 5);
+        let next = self.next.entry(base.clone()).or_insert(1);
+        let name = loop {
+            let name = match *next {
+                1 => base.clone(),
+                k => format!("{base}_{k}"),
+            };
+            *next += 1;
+            if names::is_valid(&name) && !self.taken.contains(&name) {
+                break name;
+            }
+        };
+        self.taken.insert(name.clone());
+        name
+    }
+}
+
+/// `stem` made unique among `taken` (the design's names).
+pub fn unique(stem: &str, taken: &[String]) -> String {
+    Namer::new(taken.iter().cloned()).unique(stem)
 }
 
 /// The groups of `inputs`, proposed ones first, each named uniquely among `taken` (the names of
@@ -165,14 +197,13 @@ pub fn groups(inputs: &[Input], taken: &[String]) -> Vec<Group> {
     let ticked = |(s, m): &(Stem, Vec<&Input>)| m.len() > 1 || s.main;
     // Proposed groups first, each part in the order the design lists its inputs.
     found.sort_by_key(|g| !ticked(g));
-    let mut names: Vec<String> = taken.to_vec();
+    let mut names = Namer::new(taken.iter().cloned());
     found
         .iter()
         .enumerate()
         .map(|(k, g)| {
             let (stem, members) = g;
-            let name = unique(&stem.name, &names);
-            names.push(name.clone());
+            let name = names.unique(&stem.name);
             let first = members[0];
             let (expression, unit) = expression_of(first);
             let display = match first.unit.as_str() {
@@ -183,6 +214,7 @@ pub fn groups(inputs: &[Input], taken: &[String]) -> Vec<Group> {
                 id: format!("g{}", k + 1),
                 class: stem.class.clone(),
                 quantity: first.quantity,
+                proposed: (name.clone(), ticked(g)),
                 name,
                 ticked: ticked(g),
                 value: first.value,

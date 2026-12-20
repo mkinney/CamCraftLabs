@@ -155,6 +155,8 @@ fn feature_stem(i: &Input) -> Stem {
         return match i.operation.as_str() {
             "cut" => stem("pocket_depth", "pocket_depth", false),
             "join" => stem("boss_height", "boss_height", false),
+            // Not read, in a large design: no guess whether it is a pocket or a plate.
+            crate::scan::UNREAD => generic(),
             _ => {
                 let n = format!("{}_thickness", base(&i.owner, &i.owner_type, "plate"));
                 stem(&n, n.clone(), true)

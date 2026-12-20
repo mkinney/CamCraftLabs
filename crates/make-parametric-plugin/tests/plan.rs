@@ -34,8 +34,10 @@ fn apply_adds_one_parameter_per_group_and_sets_every_input_in_one_change() {
         [json!({"name": "m6_clearance", "expression": "6.6", "unit": "mm"})]
     );
     assert_eq!(
-        p.change,
-        json!({"changes": {"d4": "m6_clearance", "d6": "m6_clearance", "d8": "m6_clearance", "d10": "m6_clearance"}})
+        p.changes,
+        [
+            json!({"changes": {"d4": "m6_clearance", "d6": "m6_clearance", "d8": "m6_clearance", "d10": "m6_clearance"}})
+        ]
     );
     assert_eq!(p.inputs(), 4);
     // A script may name the group by its proposed name instead of its id.
@@ -100,8 +102,8 @@ fn a_count_is_added_with_the_empty_unit() {
     let p = plan(&pick, &gs, &scan::taken_names(&list)).expect("plan");
     let add = json!({"name": name, "expression": "4", "unit": ""});
     assert!(p.adds.contains(&add), "{:?}", p.adds);
-    assert_eq!(p.change["changes"]["d50"], name);
-    assert_eq!(p.change["changes"]["d51"], name);
+    assert_eq!(p.changes[0]["changes"]["d50"], name);
+    assert_eq!(p.changes[0]["changes"]["d51"], name);
 }
 
 #[test]
