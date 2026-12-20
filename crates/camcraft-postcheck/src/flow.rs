@@ -8,7 +8,7 @@ use camcraft_nclint::token::{Block, Word};
 use crate::blocks::{open_comment, with_open_comment};
 use crate::known::is_probe;
 use crate::run::Ctx;
-use crate::state::m;
+use crate::state::{g, m};
 use crate::unread::repeated;
 
 /// The block numbers that a GOTO of the program can reach.
@@ -71,11 +71,18 @@ impl Ctx<'_> {
             }
             // An address given twice: which of the two the control takes is not known.
             Line::Words(words) if repeated(&words).is_some() => self.state.forget_all(),
-            Line::Words(words) => self.follow(&Block {
-                line: b.line,
-                words,
-                ..Block::default()
-            }),
+            Line::Words(words) => {
+                let words = Block {
+                    line: b.line,
+                    words,
+                    ..Block::default()
+                };
+                // The words of a skip move are there, also when their values are expressions.
+                if self.flow.is_empty() && words.has_code(g(310)) {
+                    crate::skip::check(self, &words);
+                }
+                self.follow(&words);
+            }
             Line::Other => self.state.forget_all(),
         }
         // The text after the `(` may be more words.

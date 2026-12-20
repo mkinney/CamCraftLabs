@@ -7,7 +7,9 @@
 //! four cavities (CamCraftLabs#579) also `solid.move`, to place the part at each cavity.
 //! Provenance: our own code; the parameters as SolidCraft 0.58.0 documents them.
 
+use crate::catalog::{t, tr};
 use crate::make::{Cut, Plan};
+use crate::make_gate::GateKind;
 use crate::shape::Shape;
 use serde_json::{Value, json};
 
@@ -51,7 +53,7 @@ fn part_steps(plan: &Plan, draft: Option<&Value>) -> Vec<Value> {
             "bodies": [plan.part_body],
             "factor": r4(plan.factor),
             "origin": plan.origin,
-            "name": format!("Shrinkage {} %", r4(plan.shrink_pct))
+            "name": tr!("make.step.shrink", percent = r4(plan.shrink_pct))
         }
     }));
     out
@@ -107,7 +109,7 @@ pub(crate) fn cut_steps(i: usize, c: &Cut) -> Vec<Value> {
             vec![
                 json!({ "command": "solid.cylinder", "params": {
                     "radius": radius, "height": 1.0, "base": start_base, "axis": start_axis,
-                    "body_name": tool, "name": format!("{} start", c.piece)
+                    "body_name": tool, "name": tr!("make.step.start", piece = c.piece)
                 }}),
                 json!({ "command": "solid.extrude", "params": {
                     "face": base, "face_body": tool, "distance": length,
@@ -116,7 +118,7 @@ pub(crate) fn cut_steps(i: usize, c: &Cut) -> Vec<Value> {
                 }}),
                 json!({ "command": "solid.combine", "params": {
                     "target": MOLD_BODY, "tools": [tool], "operation": "cut",
-                    "name": format!("{} cut", c.piece)
+                    "name": tr!("make.step.cut", piece = c.piece)
                 }}),
             ]
         }
@@ -160,7 +162,7 @@ fn one_half_steps(i: usize, c: &Cut) -> Vec<Value> {
                 json!({ "command": "solid.box", "params": {
                     "length": r4(hi[0] - lo[0]), "width": r4(hi[1] - lo[1]),
                     "height": r4(hi[2] - lo[2]), "corner": lo.map(r4), "operation": "cut",
-                    "targets": [tool], "name": format!("{} other half", c.piece)
+                    "targets": [tool], "name": tr!("make.step.other_half", piece = c.piece)
                 }}),
             ]
         }
@@ -178,7 +180,7 @@ fn one_half_steps(i: usize, c: &Cut) -> Vec<Value> {
                     "length": size[0], "width": size[1], "height": r4(flat),
                     "corner": [r4(base[0] - size[0] / 2.0), r4(base[1] - size[1] / 2.0),
                                base[2].min(face[2])],
-                    "body_name": tool, "name": format!("{} foot", c.piece)
+                    "body_name": tool, "name": tr!("make.step.foot", piece = c.piece)
                 }}),
                 json!({ "command": "solid.extrude", "params": {
                     "face": face, "face_body": tool, "distance": r4(length - flat),
@@ -191,7 +193,7 @@ fn one_half_steps(i: usize, c: &Cut) -> Vec<Value> {
     };
     out.push(json!({ "command": "solid.combine", "params": {
         "target": MOLD_BODY, "tools": [tool], "operation": "cut",
-        "name": format!("{} cut", c.piece)
+        "name": tr!("make.step.cut", piece = c.piece)
     }}));
     out
 }
@@ -205,11 +207,11 @@ fn cavity_steps(body: &str, offsets: &[[f64; 3]]) -> Vec<Value> {
         let step = [r4(o[0] - at[0]), r4(o[1] - at[1]), r4(o[2] - at[2])];
         at = *o;
         out.push(json!({ "command": "solid.move", "params": {
-            "bodies": [body], "translate": step, "name": format!("Place cavity {}", i + 1)
+            "bodies": [body], "translate": step, "name": tr!("make.step.place", n = i + 1)
         }}));
         out.push(json!({ "command": "solid.combine", "params": {
             "target": MOLD_BODY, "tools": [body], "operation": "cut",
-            "keep_tools": i + 1 < offsets.len(), "name": format!("Cavity {}", i + 1)
+            "keep_tools": i + 1 < offsets.len(), "name": tr!("make.step.cavity.number", n = i + 1)
         }}));
     }
     out
@@ -221,12 +223,12 @@ pub fn script(plan: &Plan, draft: Option<&Value>) -> Value {
     let mut cmds = part_steps(plan, draft);
     cmds.push(json!({ "command": "solid.box", "params": {
         "length": r4(hi[0] - lo[0]), "width": r4(hi[1] - lo[1]), "height": r4(hi[2] - lo[2]),
-        "corner": lo, "body_name": MOLD_BODY, "name": "Mold block"
+        "corner": lo, "body_name": MOLD_BODY, "name": t("make.step.block")
     }}));
     match plan.layout.as_ref().filter(|l| l.offsets.len() > 1) {
         Some(l) => cmds.extend(cavity_steps(&plan.part_body, &l.offsets)),
         None => cmds.push(json!({ "command": "solid.combine", "params": {
-            "target": MOLD_BODY, "tools": [plan.part_body], "operation": "cut", "name": "Cavity"
+            "target": MOLD_BODY, "tools": [plan.part_body], "operation": "cut", "name": t("make.step.cavity")
         }})),
     }
     for (i, c) in plan.cuts.iter().enumerate() {
@@ -234,66 +236,79 @@ pub fn script(plan: &Plan, draft: Option<&Value>) -> Value {
     }
     // A three-plate mold (CamCraftLabs#608): the sprue plate comes off first. The upper piece of a
     // split keeps the body's name, so the parting plane then splits the rest.
-    if let Some(t) = &plan.three_plate {
+    if let Some(three) = &plan.three_plate {
         cmds.push(json!({ "command": "solid.split_body", "params": {
             "body": MOLD_BODY,
-            "plane": { "origin": [0.0, 0.0, t.runner_plane], "normal": [0.0, 0.0, 1.0] },
-            "name": "Runner plane"
+            "plane": { "origin": [0.0, 0.0, three.runner_plane], "normal": [0.0, 0.0, 1.0] },
+            "name": t("make.step.runner_plane")
         }}));
     }
     cmds.push(json!({ "command": "solid.split_body", "params": {
         "body": MOLD_BODY,
         "plane": { "origin": [0.0, 0.0, plan.parting], "normal": [0.0, 0.0, 1.0] },
-        "name": "Parting plane"
+        "name": t("make.step.parting")
     }}));
-    let (p, m) = (&plan.part, &plan.material);
-    let plates = if plan.three_plate.is_some() {
-        "three-plate"
-    } else {
-        "two-plate"
-    };
-    let what = match (&plan.cast, &plan.mold_material) {
-        (Some(_), _) => format!(
-            "CamCraftLabs#235 permanent mold for gravity pouring for {p} ({m} by {}",
-            plan.process
-        ),
-        (None, Some(epoxy)) => format!(
-            "CamCraftLabs#236 {plates} injection mold cast in {epoxy} (epoxy tooling) for {p} ({m} on the {}",
-            plan.machine
-        ),
-        (None, None) => format!(
-            "CamCraftLabs#234 {plates} injection mold for {p} ({m} on the {}",
-            plan.machine
-        ),
-    };
-    // A gate other than the edge gate is named (CamCraftLabs#577); the edge gate's note is as before.
-    let what = match plan.gate_type {
-        Some(g) if g != crate::make_gate::GateKind::Edge => format!("{what}, {} gate", g.name()),
-        _ => what,
-    };
-    let what = match &plan.layout {
-        Some(l) => format!(
-            "{what}, CamCraftLabs#579 {} cavities in an {} layout",
-            l.cavities, l.kind
-        ),
-        None => what,
-    };
     json!({
-        "note": format!(
-            "{what}, shrinkage {} %, parting plane at Z {}). Written by mold make; run it on the part: solidcraft-cli run <this file> --in <part.step> --out <halves.step>. The part's body must be named '{}' in SolidCraft.",
-            r4(plan.shrink_pct), r4(plan.parting), plan.part_body
+        "note": tr!(
+            "make.script.mold",
+            mold = kind(plan),
+            details = details(plan).join(", "),
+            percent = r4(plan.shrink_pct),
+            z = r4(plan.parting),
+            body = plan.part_body
         ),
         "commands": cmds
     })
 }
 
+/// What mold the script makes, for its note.
+fn kind(plan: &Plan) -> String {
+    let part = &plan.part;
+    let three = plan.three_plate.is_some();
+    match (&plan.cast, &plan.mold_material) {
+        (Some(_), _) => tr!("make.script.gravity", part = part),
+        (None, Some(epoxy)) if three => {
+            tr!("make.script.three_plate.epoxy", epoxy = epoxy, part = part)
+        }
+        (None, Some(epoxy)) => tr!("make.script.two_plate.epoxy", epoxy = epoxy, part = part),
+        (None, None) if three => tr!("make.script.three_plate", part = part),
+        (None, None) => tr!("make.script.two_plate", part = part),
+    }
+}
+
+/// The material, and the gate and the cavities when they are not the plain ones: a gate other than
+/// the edge gate (CamCraftLabs#577), more than one cavity (CamCraftLabs#579).
+fn details(plan: &Plan) -> Vec<String> {
+    let material = &plan.material;
+    let mut out = vec![if plan.cast.is_some() {
+        tr!(
+            "make.script.by",
+            material = material,
+            process = plan.process
+        )
+    } else {
+        tr!(
+            "make.script.on",
+            material = material,
+            machine = plan.machine
+        )
+    }];
+    if let Some(g) = plan.gate_type.filter(|g| *g != GateKind::Edge) {
+        out.push(tr!("make.script.gate", gate = g.name()));
+    }
+    if let Some(l) = &plan.layout {
+        out.push(tr!("make.script.cavities", n = l.cavities, kind = l.kind));
+    }
+    out
+}
+
 /// The part as the cavity takes it (draft and shrinkage only), for the void check.
 pub fn part_script(plan: &Plan, draft: Option<&Value>) -> Value {
     json!({
-        "note": format!(
-            "CamCraftLabs#{}: the part {} drafted and scaled as the cavity of mold make takes it (the void check compares the halves with it).",
-            if plan.cast.is_some() { 235 } else { 234 },
-            plan.part
+        "note": tr!(
+            "make.script.part",
+            issue = if plan.cast.is_some() { 235 } else { 234 },
+            part = plan.part
         ),
         "commands": part_steps(plan, draft)
     })

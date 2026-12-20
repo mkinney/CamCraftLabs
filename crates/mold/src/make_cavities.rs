@@ -8,6 +8,7 @@
 //! Provenance: our own code; the rules and our own picks are in
 //! docs/decisions/579-multi-cavity.md.
 
+use crate::catalog::{t, tr};
 use crate::check::Check;
 use crate::fit::{self, Feed, Flow, Job, Tables};
 use crate::make_feed::{self, Sprue};
@@ -22,14 +23,10 @@ use machinability::geom::{V, add, scale, sub};
 /// (also cast in epoxy).
 pub fn valid(n: u32, process: &str) -> Result<(), String> {
     if ![1, 2, 4].contains(&n) {
-        return Err(format!(
-            "mold make: {n} cavities: use 1, 2 or 4 (an even count fills a balanced runner)"
-        ));
+        return Err(tr!("make.cavities.count", n = n));
     }
     if n != 1 && process != "injection" && process != crate::epoxy::PROCESS {
-        return Err(format!(
-            "mold make: several cavities are for an injection mold, not {process}"
-        ));
+        return Err(tr!("make.cavities.process", process = process));
     }
     Ok(())
 }
@@ -40,7 +37,7 @@ pub fn valid(n: u32, process: &str) -> Result<(), String> {
 pub fn gate_choice_fits(s: &MakeSettings) -> Result<(), String> {
     let pin = s.gate == crate::make_gate::GateKind::Pin;
     if s.cavities != 1 && !pin && (s.gate_at.is_some() || !s.cosmetic_faces.is_empty()) {
-        return Err("mold make: --gate-at and --cosmetic are for one cavity; a mold with several cavities gates each cavity on its side that faces the sprue".into());
+        return Err(t("make.cavities.gate_at").into());
     }
     Ok(())
 }
@@ -113,13 +110,13 @@ pub fn make(b: Base) -> Result<Made, String> {
         b.t.materials
             .rows
             .get(&b.check.material)
-            .ok_or(format!("mold make: no material {}", b.check.material))?;
+            .ok_or_else(|| tr!("make.no_material", id = b.check.material))?;
     let sc = |q: V| add(b.origin, scale(sub(q, b.origin), b.k));
     let steel = rules.limit("MOLD-BLOCK", "sprue_steel_mm")?;
     let ratio = rules.limit("MOLD-COLD-SLUG", "length_runner_diameters")?;
     let [gd0, _, land] = make_feed::gate(rules, mat, b.wall, 1.0)?;
     let part_tris = crate::make_checks::tris(b.brep);
-    let none = || "mold make: the part has no surface at the parting plane".to_string();
+    let none = || t("make.no_surface").to_string();
     let edge = |sign: f64| {
         crate::make_checks::edge_point(b.brep, &part_tris, p, p + gd0, sign).ok_or_else(none)
     };
@@ -127,11 +124,10 @@ pub fn make(b: Base) -> Result<Made, String> {
     let levels = if n == 4 { 2 } else { 1 };
     let r = |key: &str| rules.limit("MOLD-RUNNER", key);
     let d = make_runner::diameters(b.wall, r("last_over_wall_mm")?, r("last_min_mm")?, levels)?;
-    let d1 = d.first().copied().ok_or("mold make: no runner size")?;
+    let d1 = d.first().copied().ok_or(t("make.runner.none"))?;
     let gate = make_feed::gate(rules, mat, b.wall, d1)?;
     let [gd, gw, _] = gate;
-    let centre = make_runner::area_centre(&part_tris)
-        .ok_or("mold make: the part has no area on the parting plane")?;
+    let centre = make_runner::area_centre(&part_tris).ok_or(t("make.no_area"))?;
     let room = Room {
         lo: xy(clo),
         hi: xy(chi),
@@ -153,7 +149,7 @@ pub fn make(b: Base) -> Result<Made, String> {
     // The sprue's cold slug is caught in a well opposite the sprue, in the moving half.
     let sprue_well = (2.0 * r_foot, 2.0 * r_foot * ratio);
     cuts.push(cut(
-        "Cold-slug well over the sprue".into(),
+        t("make.piece.sprue.well").into(),
         "MOLD-RUNNER",
         Shape::Cylinder {
             base: r4v([s_xy[0], s_xy[1], p]),
@@ -184,7 +180,7 @@ pub fn make(b: Base) -> Result<Made, String> {
         let (g, v) = (add(g, *o), add(v, *o));
         let x = (end[0] + side * d1 / 2.0, g[0] - side * 0.5);
         cuts.push(flat(
-            format!("Gate {}", i + 1),
+            tr!("make.piece.gate.cavity", n = i + 1),
             "MOLD-GATE",
             x,
             g[1],
@@ -193,10 +189,10 @@ pub fn make(b: Base) -> Result<Made, String> {
             p,
         ));
         let x = (v[0] + side * 0.5, v[0] - side * vl);
-        let piece = format!("Cavity {} vent land", i + 1);
+        let piece = tr!("make.piece.vent.cavity.land", n = i + 1);
         cuts.push(flat(piece, "MOLD-VENT", x, v[1], vw, vent_c, p));
         reliefs.push((
-            format!("Cavity {} vent relief", i + 1),
+            tr!("make.piece.vent.cavity.relief", n = i + 1),
             v[0] - side * vl,
             -side,
             v[1],
@@ -206,7 +202,7 @@ pub fn make(b: Base) -> Result<Made, String> {
         let dir = (s.b[0] - s.a[0]).signum();
         let x = (s.b[0] - dir * s.d / 4.0, s.b[0] + dir * vl);
         cuts.push(flat(
-            "Runner vent land".into(),
+            t("make.piece.runner_vent.land").into(),
             "MOLD-VENT",
             x,
             s.b[1],
@@ -214,7 +210,8 @@ pub fn make(b: Base) -> Result<Made, String> {
             vent_r,
             p,
         ));
-        reliefs.push(("Runner vent relief".into(), s.b[0] + dir * vl, dir, s.b[1]));
+        let piece = t("make.piece.runner_vent.relief").to_string();
+        reliefs.push((piece, s.b[0] + dir * vl, dir, s.b[1]));
     }
     // The block: the side wall round each cavity, steel round the feed system.
     let (mut lo, mut hi) = ([f64::MAX; 2], [f64::MIN; 2]);
@@ -244,13 +241,13 @@ pub fn make(b: Base) -> Result<Made, String> {
     let pins = make_feed::ejectors(rules, b.brep, p)?;
     let mut notes = Vec::new();
     if pins.is_empty() {
-        notes.push("MOLD-EJECT: no flat face of the part that faces the moving half has room for a pin of the smallest size; the parts are taken out by hand".into());
+        notes.push(t("make.no_pin.cavities").into());
     }
     for (i, o) in lay.offsets.iter().enumerate() {
         for pin in &pins {
             let at = add(sc(pin.at), *o);
             cuts.push(cut(
-                format!("Ejector pin on F{}, cavity {}", pin.face, i + 1),
+                tr!("make.piece.pin.cavity", face = pin.face, n = i + 1),
                 "MOLD-EJECT",
                 Shape::Cylinder {
                     base: r4v(at),
@@ -270,7 +267,7 @@ pub fn make(b: Base) -> Result<Made, String> {
         let pin = (dia * 2.0).floor() / 2.0;
         if pin >= pin_min {
             cuts.push(cut(
-                "Ejector pin under a cold-slug well".into(),
+                t("make.piece.pin.any_well").into(),
                 "MOLD-COLD-SLUG",
                 Shape::Cylinder {
                     base: r4v([at[0], at[1], p]),
@@ -287,7 +284,7 @@ pub fn make(b: Base) -> Result<Made, String> {
         (bmin[0] + 2.0 * dowel_mm, bmin[1] + dowel_mm),
     ] {
         cuts.push(cut(
-            "Dowel hole".into(),
+            t("make.piece.dowel").into(),
             "MOLD-ALIGN",
             Shape::Cylinder {
                 base: r4v([x, y, z_b - 1.0]),
@@ -308,7 +305,7 @@ pub fn make(b: Base) -> Result<Made, String> {
     let feed_volume_mm3 = feed.iter().map(|c| c.shape.volume()).sum();
     let feed_area: f64 = feed
         .iter()
-        .filter(|c| c.piece != "Nozzle seat")
+        .filter(|c| !make_feed::is_seat(c))
         .map(|c| c.shape.shadow_z())
         .sum();
     // MOLD-FLOW for the cavity whose gate gives the longer path.
@@ -342,9 +339,11 @@ pub fn make(b: Base) -> Result<Made, String> {
     };
     let fitted = fit::check(&part_tris, &job, &b.t)?;
     if let Some(why) = fit::refusal(&fitted) {
-        return Err(format!(
-            "mold make: the {n}-cavity layout does not fit the {}: {why}; use fewer cavities",
-            b.s.machine
+        return Err(tr!(
+            "make.cavities.no_fit",
+            n = n,
+            machine = b.s.machine,
+            why = why
         ));
     }
     let part = std::path::Path::new(b.file)

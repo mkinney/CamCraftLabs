@@ -79,21 +79,29 @@ part of the [Labs site](../evaluation-site.md), which CI builds and deploys from
 |---|---|---|---|---|---|
 | modal groups | two codes of one group in a block | yes | yes (groups with facts) | yes | not covered: no fact (FANUC keeps the last code) |
 | canned cycles | required Z/R/Q kept through a cycle run, Q > 0, R not below Z, an axis word, no cycle under cutter comp or in G93, axis words after G80, a repeat count L that is a positive integer, no negative dwell P in G82, G86, G88, G89, no A, B or C word, no X, Y, Z with U, V, W | yes, except A, B, C and U, V, W | yes | Z required | Q present and not zero, no G27 to G30 while a cycle is active |
-| state before motion | units, plane, distance mode, work offset set before the first move; the P of G10 L2 and L20 present and an integer in the control's range | warning, all four; P of L2 from 0 to 500, of L20 from 0 to 9 | work offset (#5220 picks it); P of L2 and L20 from 0 to 9 | units (Setting 9 picks it) | plane, distance mode (P3402 picks them) |
+| state before motion | units, plane, distance mode, work offset set before the first move; the P of G10 L2 and L20 present and an integer in the control's range; an axis word on G92 | warning, all four; P of L2 from 0 to 500, of L20 from 0 to 9; G92 | work offset (#5220 picks it); P of L2 and L20 from 0 to 9; G92 | units (Setting 9 picks it) | plane, distance mode (P3402 picks them) |
 | tool change | M6 with no T, M6 under comp, G43 after M6 before the first cut | G43 after M6 (warning) | T before M6, no comp | T before M6, G43 after M6 (warning) | not covered |
 | spindle at cuts | G86 needs the spindle; G33 and G33.1 need the spindle; feed move in G96 with the spindle stopped | yes (G33, G33.1: own rule only) | yes | not covered | not covered |
 | arcs | centre format start and end radius, radius format end point, size given, R with I/J/K, centre words of the plane | radius (warning, 24R manual), end point | radius, end point, size | end point, R with I/J/K, plane words | size given |
 | feed | a feed move with F unset or zero, F on each block in G93, a new F after a switch to G94 or G95 | yes | yes | F set, G93 | F set and not zero |
 | dwell, offset, speed and tool words | G4 with no time or a negative one, an H of G43 that is negative or not a whole number, G43 with no H, G96 with no S, a negative S or T | yes, also T above 1000; G43 needs no H | yes; G43 needs no H | G4 with no P, G43 or G44 with no H (warnings) | G4 with no P or X (warning) |
-| probe moves | a G38.2 to G38.5 move that has a length, is not in G93, turns no rotary axis and names X, Y or Z | yes, at least 0.01 in (0.254 mm); a rotary turn in G91 only | length only | not covered | not covered |
+| probe moves | a G38.2 to G38.5 move that has a length, is not in G93, turns no rotary axis and names X, Y or Z; a G31 block with its own F and an axis word | yes, at least 0.01 in (0.254 mm); a rotary turn in G91 only | length only | G31: F and an axis word | not covered |
 | machine moves | a G53 move in a mode other than G0 and G1, or with cutter comp on | yes | yes | not covered | not covered |
 | cutter compensation | G41 or G42 while it is on, its plane, a change of plane, codes refused while it is on, an arc as the lead-in or lead-out move | yes | yes | yes, but not G41 while it is on (a change of D or side in an arc is checked) | change of plane, codes refused, arcs |
 | rotation (G68) | while a G68 rotation in the plane is active: no G27 to G30, no change of the coordinate system (G52 to G59, G54.1, G92), no change of plane, no scaling (G51) or mirror image (G51.1) that starts; no G68 with scaling and cutter comp both on; an absolute first move after the G69 | not covered | not covered | change of plane, scaling | yes |
 | soft limits | end points, arc extremes, hole depth and R plane against the travel; spindle and feed maximum | with `--limits` | with `--limits` | with `--limits` | with `--limits` |
+| I/O words (M62 to M68) | required words in the same block: P for M62–M65; P or E for M66; E and Q for M67/M68 | M64/M65 P only | yes | not covered | not covered |
 
 A category with no fact for the control is reported as "not covered" in every report, never
 checked by a guess. One own rule has no control fact and is only ever a warning: a feed move with
 the spindle stopped, once per tool, not for a tool that has probed (G38, G31).
+
+I/O findings use the check id `io-words` and cite each code's `requires_word` fact. LinuxCNC
+Documentation 2.9.7, pp. 982–984, supports all seven codes; the Tormach Programming 1100MX facts
+on p. 21 support M64/M65. A previous block's P, E or Q cannot supply the word. Zero is a value,
+so `M64 P0` and `M68 E0 Q0` meet the presence check. Channel ranges, HAL connections and whether
+a queued output actually executes are outside this check. M66 selector exclusivity and wait-time
+rules are separate from word presence. Expressions and malformed blocks remain listed as not checked.
 
 A block with a word that cannot be read is listed as not checked, with the word: an address with no
 number (`X`), two decimal points (`X1..2`), a number with no address (`X1 2`), an address other
@@ -193,6 +201,11 @@ and that only the checker found. rs274 is GPL: it runs as a separate program onl
 is linked or copied. The `postcheck_lane` job of `ci.yml` (CamCraftLabs#860 folded it from `postcheck-lane.yml`) runs it over CamCraft's public Tormach and
 LinuxCNC goldens; it reports and does not block.
 
+Choose a new `<out-dir>` for each run, for example `out/check-001`. The harness creates its
+parent directories, but refuses any existing output path (even an empty directory) before
+running either checker. A failed run keeps its partial evidence; retry with a new path.
+This prevents a later run from reusing or overwriting an earlier run's reports. Differences
+between the tools remain non-blocking; reusing an output path exits with status 2.
 Agreement requires the block text to identify exactly one source line. If the text is repeated
 or absent, the rs274 error is printed as **unlocated** and written to `rs274_unlocated` in
 `compare.json`, with a reason (`ambiguous-block` or `block-not-found`), the number of candidate

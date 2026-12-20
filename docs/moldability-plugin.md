@@ -102,17 +102,17 @@ when a text is written in the code, an id has no text, or a text has no use.
 - **Findings** come from the `mold` crate, for the command-line tool and the web page too. What the
   checks of walls, draft, undercuts, side actions, corners, ribs, bosses, gussets, holes, hinges,
   snaps, threads, lettering, warp and shut-offs say, the gate, weld-line and vent hints, the
-  findings of rotational molding, the silicone molds and the epoxy tool of Make mold, why it puts
-  its edge gate where it does, the MCP tool with its inputs and errors, the score, the shop report,
-  the page with its pictures, the errors of a setting, and the command line of `mold check` and
-  `mold render`, are in its own catalog, `crates/mold/src/catalog/en.rs` (and `en/`, by the first
-  letter of the id); the code asks with
+  findings of rotational molding, the silicone molds and the epoxy tool of Make mold, the pieces and
+  notes of its injection mold with one cavity, why it puts its gate where it does, the MCP tool with
+  its inputs and errors, the score, the shop report, the page with its pictures, the errors of a
+  setting, and the command line, are in its own catalog, `crates/mold/src/catalog/en.rs` (and `en/`,
+  by the first letter of the id); the code asks with
   `tr!("boss.wall.measure", t = f2(t))`. `crates/mold/tests/catalog.rs` lists the files whose texts
   are still in the code, and refuses a text in the code of any other file.
-- **Still English in the code:** the other findings (casting, rubber), the rest of the molds that
-  Make mold plans, the rule titles and reasons in
-  `data/mold/rules/`, the material and machine names, the command line of `mold make` and the
-  reader's errors.
+- **Still English in the code:** the other findings (casting, rubber, the fit of a mold to its
+  machine), the rest of the molds that Make mold plans (several cavities, three plates, gravity
+  casting), the steps of its SolidCraft script, the rule titles and reasons in `data/mold/rules/`, the
+  material and machine names, and the reader's errors.
 
 ## Tests
 
