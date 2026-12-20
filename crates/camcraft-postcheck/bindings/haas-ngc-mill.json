@@ -72,6 +72,8 @@
     {"check": "arc-off-plane-centre", "severity": "error",
      "fact": {"subject": "G02", "qualifier": "", "predicate": "same_block", "object": "only plane-specific I/J/K allowed (G17 IJ, G18 IK, G19 JK)", "source": "Haas Mill Programming Workbook", "page": 41}},
 
+    {"check": "word", "word": {"codes": ["G150"], "letters": "P", "needed": true}, "severity": "warning",
+     "fact": {"subject": "G150", "qualifier": "", "predicate": "requires_word", "object": "P", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 433}},
     {"check": "word", "word": {"codes": ["M109"], "letters": "P", "needed": true}, "severity": "warning",
      "fact": {"subject": "M109", "qualifier": "", "predicate": "requires_word", "object": "P", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 489}},
     {"check": "word", "word": {"codes": ["G4"], "letters": "P", "needed": true}, "severity": "warning",
