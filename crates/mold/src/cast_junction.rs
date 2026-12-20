@@ -3,9 +3,9 @@
 //! (`section`), and the largest circle that fits in the junction is compared with the walls that
 //! leave it. Two walls at an angle are an L, three a T, four or more an X. The same comparison is
 //! made where a riser or an ingate of `mold make` stands on a wall.
-//! Provenance: our own geometry; the method is the one CamCraftLabs#646 gives from the US Navy
-//! Foundry Manual and Campbell's Castings Practice (pages not yet read: CAST-JUNCTION in
-//! data/mold/rules.json), the limit is our own choice.
+//! Provenance: our own geometry; the method was read against the rule text in the US Navy
+//! Foundry Manual (1958), PDF p. 19 "Wall Junctions", and Campbell's Castings Practice (2004),
+//! pp. 132-133 (CamCraftLabs#646), the limit is our own choice.
 
 use crate::cast::Feeder;
 use crate::corner_out::bisector;

@@ -1,0 +1,42 @@
+> **尚未完成。** 这是翻译预览，不是官方文档。官方文档请见 <https://github.com/NeoTech/Camcraft>。
+>
+> **In Arbeit.** Dies ist eine Vorschau der Übersetzung, nicht die offizielle Dokumentation. Die offizielle Dokumentation finden Sie unter <https://github.com/NeoTech/Camcraft>.
+>
+> **Travail en cours.** Ceci est un aperçu de la traduction, pas la documentation officielle. Pour la documentation officielle, consultez <https://github.com/NeoTech/Camcraft>.
+>
+> **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://github.com/NeoTech/Camcraft>.
+
+# CamCraft docs: translation preview
+
+## zh-CN
+
+- [后处理 Agie Classic Cut 2S 任务](zh-CN/agie-wire-edm.md)
+- [测试 Brother HS-70A 后处理](zh-CN/brother-hs70a-first-test.md)
+- [整个模型上的 2D 轮廓](zh-CN/contour-whole-model.md)
+- [用一个外部智能体驱动 SolidCraft 和 CamCraft](zh-CN/solidcraft-camcraft-mcp.md)
+- [启动 CamCraft：选项和环境变量](zh-CN/start-options.md)
+- [制作主题](zh-CN/themes.md)
+- [使用供应商的夹具或虎钳 STEP](zh-CN/vendor-fixtures.md)
+- [工件原点在哪里，以及如何更改](zh-CN/work-origin.md)
+
+## de
+
+- [Einen Auftrag für die Agie Classic Cut 2S mit dem Postprozessor ausgeben](de/agie-wire-edm.md)
+- [Den Postprozessor für die Brother HS-70A testen](de/brother-hs70a-first-test.md)
+- [2D Contour an einem ganzen Modell](de/contour-whole-model.md)
+- [SolidCraft und CamCraft mit einem externen Agenten steuern](de/solidcraft-camcraft-mcp.md)
+- [CamCraft starten: Optionen und Umgebungsvariablen](de/start-options.md)
+- [Ein Theme erstellen](de/themes.md)
+- [Einen Hersteller-STEP einer Spannvorrichtung oder eines Maschinenschraubstocks verwenden](de/vendor-fixtures.md)
+- [Wo der Werkstück-Nullpunkt liegt und wie Sie ihn ändern](de/work-origin.md)
+
+## fr
+
+- [Poster un job Agie Classic Cut 2S](fr/agie-wire-edm.md)
+- [Tester le post Brother HS-70A](fr/brother-hs70a-first-test.md)
+- [Contournage 2D sur un modèle entier](fr/contour-whole-model.md)
+- [Piloter SolidCraft et CamCraft avec un seul agent externe](fr/solidcraft-camcraft-mcp.md)
+- [Démarrer CamCraft : options et variables d'environnement](fr/start-options.md)
+- [Créer un thème](fr/themes.md)
+- [Utiliser un STEP de montage ou d'étau d'un fournisseur](fr/vendor-fixtures.md)
+- [Où se trouve l'origine de travail et comment la changer](fr/work-origin.md)

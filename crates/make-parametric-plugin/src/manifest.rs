@@ -32,6 +32,16 @@ pub const COMMANDS: [&str; 6] = [
     "parameters.add",
     "parameters.change",
 ];
+/// The run's limits, each within SolidCraft 0.67.0's default ceilings (craft-plugin's
+/// `HostLimits`), so the install screen has none to approve. Its default fuel, 10,000,000, is used
+/// up by the replies of a design of about a hundred features (CamCraftLabs#742's corpus run), and
+/// by the scan of a design with about a thousand parameters (CamCraftLabs#797).
+pub const FUEL: u64 = 20_000_000_000;
+pub const MEMORY_MIB: u64 = 128;
+pub const DEADLINE_MS: u64 = 30_000;
+/// The most calls to SolidCraft that one run may make: SolidCraft's own default.
+/// [`crate::MAX_DETAILS`] and [`crate::MAX_APPLY`] keep every run below it.
+pub const HOST_CALLS: u64 = 256;
 /// The Design ribbon tab of the Scan button: Model puts it in the Model tab's Plugins group.
 pub const RIBBON_TAB: &str = "Model";
 /// Each entry and the catalog keys of its title and text, in manifest order.
@@ -92,10 +102,13 @@ pub fn manifest(version: &str) -> Result<Value, String> {
         "description": t("plugin.description"),
         "min_host_version": MIN_HOST_VERSION,
         "updates": {"github": UPDATES_REPO},
-        "capabilities": ["commands@0.2", "ui@0.1", "user-storage@0.1", "forms@0.1"],
+        // `design` gives the open design's id, which the kept record names (CamCraftLabs#799).
+        "capabilities": ["commands@0.2", "ui@0.1", "user-storage@0.1", "design@0.1", "forms@0.1"],
         "runtime": {
             "module": format!("{ID}.wasm"),
             "commands": COMMANDS,
+            "limits": {"fuel": FUEL, "memory_mib": MEMORY_MIB, "deadline_ms": DEADLINE_MS,
+                       "host_calls": HOST_CALLS},
             "entries": entries,
             "ui": panel::declarations(),
         }

@@ -11,32 +11,25 @@ mod arm;
 
 pub use arm::{Arm, measure};
 
-use crate::hit::{Hit, HitSpec, face_list, hit, p3};
+use crate::catalog::{f1, f2, faces_near, t, tr};
+use crate::hit::{Hit, HitSpec, face_list, hit};
 use crate::rules::Rules;
 use findings::Severity;
 use machinability::brep::Brep;
 
 const RULE: &str = "MOLD-SNAP";
 /// The strain limit of each plastic of data/mold/materials.json that has a row in Bayer Table
-/// 4-1 (p. 86): (material id, key in rules.json, the table row used). The table has one `PA` row
-/// (not PA6 against PA66) and one row for PA with 30 % glass; the glass share of the `-gf`
-/// plastics is not in materials.json, so they take that row, dry (the conditioned value is
-/// higher). PC/ABS has a row in the table and no plastic here yet.
+/// 4-1 (p. 86): (material id, key in rules.json, id of the text that names the table's row). The
+/// table has one `PA` row (not PA6 against PA66) and one row for PA with 30 % glass; the glass
+/// share of the `-gf` plastics is not in materials.json, so they take that row, dry (the
+/// conditioned value is higher). PC/ABS has a row in the table and no plastic here yet.
 pub const STRAIN_KEYS: [(&str, &str, &str); 6] = [
-    ("abs", "strain_abs_pct", "ABS"),
-    ("pc", "strain_pc_pct", "PC"),
-    ("pa6", "strain_pa_dry_pct", "PA, dry"),
-    ("pa66", "strain_pa_dry_pct", "PA, dry"),
-    (
-        "pa6-gf",
-        "strain_pa_gf30_dry_pct",
-        "PA with 30 % glass, dry",
-    ),
-    (
-        "pa66-gf",
-        "strain_pa_gf30_dry_pct",
-        "PA with 30 % glass, dry",
-    ),
+    ("abs", "strain_abs_pct", "snap.row.abs"),
+    ("pc", "strain_pc_pct", "snap.row.pc"),
+    ("pa6", "strain_pa_dry_pct", "snap.row.pa"),
+    ("pa66", "strain_pa_dry_pct", "snap.row.pa"),
+    ("pa6-gf", "strain_pa_gf30_dry_pct", "snap.row.pa_glass"),
+    ("pa66-gf", "strain_pa_gf30_dry_pct", "snap.row.pa_glass"),
 ];
 
 /// The strain limits of a plastic in per cent: (one assembly, repeated use), or None when the
@@ -55,21 +48,16 @@ fn row_of(material: &str) -> Option<&'static str> {
     STRAIN_KEYS
         .iter()
         .find(|(m, _, _)| *m == material)
-        .map(|(_, _, row)| *row)
+        .map(|(_, _, row)| t(row))
 }
 
 /// The severity and the words of one arm's strain against the limits.
 pub fn judge(strain: f64, lim: Option<(f64, f64)>) -> (Severity, &'static str) {
     match lim {
-        None => (Severity::Note, "no strain limit is known for this plastic"),
-        Some((once, _)) if strain > once + 1e-9 => {
-            (Severity::WillFail, "breaks at the first assembly")
-        }
-        Some((_, many)) if strain > many + 1e-9 => (
-            Severity::Note,
-            "for one assembly only, not for repeated use",
-        ),
-        Some(_) => (Severity::Note, "for one assembly and for repeated use"),
+        None => (Severity::Note, t("snap.verdict.unknown")),
+        Some((once, _)) if strain > once + 1e-9 => (Severity::WillFail, t("snap.verdict.breaks")),
+        Some((_, many)) if strain > many + 1e-9 => (Severity::Note, t("snap.verdict.once")),
+        Some(_) => (Severity::Note, t("snap.verdict.many")),
     }
 }
 
@@ -86,33 +74,60 @@ pub fn check(
         let arm = measure(brep, ids)?;
         let strain = arm.strain_pct();
         if !strain.is_finite() {
-            return Err(format!("snap arm {}: no strain", face_list(ids)));
+            return Err(tr!("snap.no_strain", faces = face_list(ids)));
         }
         let (severity, verdict) = judge(strain, lim);
-        let sizes = format!(
-            "L {:.1} mm, h {:.2} mm, Y {:.2} mm",
-            arm.length, arm.thickness, arm.overlap
+        let sizes = tr!(
+            "snap.sizes",
+            l = f1(arm.length),
+            h = f2(arm.thickness),
+            y = f2(arm.overlap)
         );
         let row = row_of(material).unwrap_or(material);
-        let limit = match lim {
-            Some((once, many)) => format!(
-                "at most {once} % for one assembly, {many:.2} % for repeated use ({material}, as {row})"
-            ),
-            None => format!("no cited limit for {material}"),
-        };
+        let faces = face_list(ids);
         // The limit is in `what` too: the plugin panel shows `what`, not `why.limit`.
-        let in_what = match lim {
-            Some((once, many)) => format!(
-                "; limit {once} % for one assembly, {many:.2} % for repeated use ({material}, as {row})"
+        let (what, limit, extra) = match lim {
+            Some((once, many)) => (
+                tr!(
+                    "snap.what",
+                    faces = faces,
+                    strain = f2(strain),
+                    sizes = sizes,
+                    once = once,
+                    many = f2(many),
+                    material = material,
+                    row = row,
+                    verdict = verdict
+                ),
+                tr!(
+                    "snap.limit",
+                    once = once,
+                    many = f2(many),
+                    material = material,
+                    row = row
+                ),
+                tr!(
+                    "snap.why",
+                    sizes = sizes,
+                    strain = f2(strain),
+                    verdict = verdict
+                ),
             ),
-            None => String::new(),
-        };
-        let extra = match lim {
-            Some(_) => {
-                format!("A straight arm ({sizes}) bends {strain:.2} % over its hook: {verdict}.")
-            }
-            None => format!(
-                "A straight arm ({sizes}) bends {strain:.2} % over its hook; {verdict}, so the check does not guess one."
+            None => (
+                tr!(
+                    "snap.unknown.what",
+                    faces = faces,
+                    strain = f2(strain),
+                    sizes = sizes,
+                    verdict = verdict
+                ),
+                tr!("snap.unknown.limit", material = material),
+                tr!(
+                    "snap.unknown.why",
+                    sizes = sizes,
+                    strain = f2(strain),
+                    verdict = verdict
+                ),
             ),
         };
         out.push(hit(
@@ -120,12 +135,12 @@ pub fn check(
             HitSpec {
                 rule: RULE,
                 severity: Some(severity),
-                what: format!(
-                    "arm at faces {}: strain {strain:.2} % ({sizes}{in_what}), {verdict}",
-                    face_list(ids)
-                ),
-                detail: format!("faces {} near {}", face_list(ids), p3(arm.at)),
-                measure: Some((format!("strain {strain:.2} % ({sizes})"), limit)),
+                what,
+                detail: faces_near(ids, arm.at),
+                measure: Some((
+                    tr!("snap.measure", strain = f2(strain), sizes = sizes),
+                    limit,
+                )),
                 extra,
                 first_fix: None,
                 faces: ids.clone(),

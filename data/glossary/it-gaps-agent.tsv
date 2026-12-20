@@ -1,0 +1,32 @@
+# provenance: agent translation into it of older glossary terms that no other file fills, or fills in another sense (CamCraftLabs#756), by claude-opus-5-5, chosen to fit the words of this glossary; no book or termbase was read for them and no native speaker has checked them. Any sourced row for the same term comes first.
+rank	term	meaning	language	native_term	source	confidence	note
+8	pass	one trip of the tool over the area at one depth or offset (also: to pass through)	it	passata	agent claude-opus-5-5 2026-12-19	agent	one trip of the tool
+14	tab	CAM: small bridge of material left so a cut part stays attached (also UI: a page tab)	it	ponticello	agent claude-opus-5-5 2026-12-19	agent	the bridge that holds the part
+23	reach	usable length of a necked tool; also how far a tool or axis can get	it	lunghezza utile	agent claude-opus-5-5 2026-12-19	agent-doubt	
+32	table	machine table the work is mounted on (also a data table or plasma table)	it	tavola della macchina	agent claude-opus-5-5 2026-12-19	agent	the machine table; a table of data is another word in some languages
+72	tap	tool that cuts an internal thread in a drilled hole	it	maschio per filettare	agent claude-opus-5-5 2026-12-19	agent	the threading tool
+75	scallop	ridge left between neighbouring ball-end passes	it	cresta	agent claude-opus-5-5 2026-12-19	agent	
+81	chip load	material thickness removed by each tooth per revolution	it	avanzamento per dente	agent claude-opus-5-5 2026-12-19	agent	the word for feed per tooth
+117	through	going all the way through the part	it	passante	agent claude-opus-5-5 2026-12-19	agent	said of a hole
+118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	it	portautensile	agent claude-opus-5-5 2026-12-19	agent	
+142	boring	enlarging a hole with a single-point tool	it	barenatura	agent claude-opus-5-5 2026-12-19	agent	
+165	tilt	tilting a rotary axis or the tool	it	inclinazione	agent claude-opus-5-5 2026-12-19	agent	
+184	engagement	how much of the cutter is in contact with the material	it	impegno della fresa	agent claude-opus-5-5 2026-12-19	agent-doubt	of the cutter; of a thread is another word
+210	workholding	everything that holds the work on the machine	it	bloccaggio del pezzo	agent claude-opus-5-5 2026-12-19	agent	
+211	blind	hole or pocket that does not go through	it	cieco	agent claude-opus-5-5 2026-12-19	agent	said of a hole
+213	gusset	triangular stiffening plate in a corner	it	fazzoletto	agent claude-opus-5-5 2026-12-19	agent	
+220	soft jaws	machinable jaws cut to fit the part	it	ganasce tenere	agent claude-opus-5-5 2026-12-19	agent	
+240	thread mill	cutter that makes a thread by helical interpolation	it	fresa per filettare	agent claude-opus-5-5 2026-12-19	agent	
+260	surface speed	cutting speed at the tool edge, metres or feet per minute	it	velocità di taglio	agent claude-opus-5-5 2026-12-19	agent	
+270	3+2	positional five-axis: tilt, lock, then three-axis cut	it	lavorazione 3+2	agent claude-opus-5-5 2026-12-19	agent	
+271	chamfer mill	cutter with angled edges for edge breaks and chamfers	it	fresa per smussi	agent claude-opus-5-5 2026-12-19	agent	
+274	fixture plate	plate with a grid of holes for mounting clamps and fixtures	it	piastra di fissaggio	agent claude-opus-5-5 2026-12-19	agent	
+278	subplate	plate mounted on the table to carry fixtures	it	piastra di base	agent claude-opus-5-5 2026-12-19	agent	
+307	surface finish	roughness requirement of a surface	it	finitura superficiale	agent claude-opus-5-5 2026-12-19	agent	
+314	sharp corner	corner without a radius	it	spigolo vivo	agent claude-opus-5-5 2026-12-19	agent	
+320	casting	part made by pouring metal into a mould	it	getto	agent claude-opus-5-5 2026-12-19	agent	the cast part; the process is another word in some languages
+348	burr	sharp ridge of material left at an edge after cutting	it	bava	agent claude-opus-5-5 2026-12-19	agent	the same word as flash
+354	draft angle	angle of taper given to walls for mould release	it	angolo di sformo	agent claude-opus-5-5 2026-12-19	agent	
+370	stainless	corrosion-resistant steel	it	acciaio inossidabile	agent claude-opus-5-5 2026-12-19	agent	as a noun: stainless steel
+373	tapped hole	hole with an internal thread	it	foro filettato	agent claude-opus-5-5 2026-12-19	agent	
+389	5-axis	machining with five simultaneous axes	it	lavorazione a 5 assi	agent claude-opus-5-5 2026-12-19	agent	

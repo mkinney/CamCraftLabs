@@ -101,6 +101,8 @@ impl State {
         self.tool_selected = Mode::Unknown;
         self.spindle = Spindle::Unknown;
         self.comp = Mode::Unknown;
+        self.comp_side = Mode::Unknown;
+        self.comp_d = Mode::Unknown;
         self.lead = Lead::None;
         self.feed_switched = false;
         self.length_pending = false;
@@ -189,6 +191,9 @@ impl State {
             self.start_motion(mc);
         }
         self.take_lead(b, &fx);
+        if has_geometry(b) {
+            self.transforms.doubt_cancelled();
+        }
         if fx.takes_motion(b) {
             self.forget_motion(&fx);
             return;
@@ -244,6 +249,8 @@ impl State {
                 Spindle::Unknown
             },
             comp: self.comp.merge(ran.comp),
+            comp_side: self.comp_side.merge(ran.comp_side),
+            comp_d: self.comp_d.merge(ran.comp_d),
             lead: if self.lead == ran.lead {
                 self.lead
             } else {
