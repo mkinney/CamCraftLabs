@@ -18,7 +18,7 @@ of the issue and of the rule holds on the page:
   join and cool more slowly; the method of inscribed circles (figure 23) predicts the hot spots;
   the circle at a T junction is larger than at an L; an X section tends more still toward hot
   spots, and the ways out it gives are a cored hole in the junction (figure 25b) or staggering the
-  sections into T junctions, which "can be more easily controlled with chills" (figure 25c); the
+  sections into T junctions, where chills have a better hold on the freezing (figure 25c); the
   treatments of a T are a cored hole, section thickness or chills (figure 26); radii should keep
   the junction the thickness of the adjoining walls, and a junction can be made thinner than them.
 - Campbell, printed p. 132 (Rule 6, "Avoid shrinkage damage"): placing a feeder on a casting
