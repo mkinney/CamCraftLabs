@@ -80,6 +80,17 @@ cannot see them and a change of a parameter does not move them. A kind that is i
 other than thicken, and the other sheet-metal commands) is read the same way, through
 `parameters.list`, but has no case yet.
 
+## Languages
+
+The texts are in `locales/<language>.json`: English, German, French, Spanish, Italian, Japanese and
+Simplified Chinese. The translations are our own, with the shop terms of `data/glossary`. No native
+speaker has reviewed them; corrections are welcome. The plugin speaks English until SolidCraft's
+plugin API tells it the interface language (`LANGUAGE` in `src/text.rs`). Parameter names stay the
+same in every language, because they are part of expressions.
+
+A new English text needs its translation in each file; `tests/translations.rs` fails until it has
+one. A new language is a new file and its line in `CATALOGS`.
+
 ## Running it
 
 ```sh
