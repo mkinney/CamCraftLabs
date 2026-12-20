@@ -87,6 +87,15 @@ pub struct ArcTolerance {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "check", rename_all = "kebab-case", deny_unknown_fields)]
 pub enum Rule {
+    /// These I/O codes require words in their own block. With `any`, one listed word suffices.
+    IoWords {
+        codes: Vec<String>,
+        words: String,
+        #[serde(default)]
+        any: bool,
+        severity: Severity,
+        fact: FactRef,
+    },
     /// At most one code of each listed modal group in one block.
     ModalGroup {
         /// The group as the fact names it, e.g. `Group 1 (Motion)`.
@@ -207,6 +216,10 @@ pub enum Rule {
     ProbeRotary { severity: Severity, fact: FactRef },
     /// A probe move names X, Y or Z.
     ProbeLinearAxis { severity: Severity, fact: FactRef },
+    /// A skip move (G31) has an F word in its own block.
+    SkipFeed { severity: Severity, fact: FactRef },
+    /// A skip move (G31) names at least one axis.
+    SkipAxis { severity: Severity, fact: FactRef },
     /// A G53 move needs G0 or G1 as the motion mode.
     MachineMoveMode { severity: Severity, fact: FactRef },
     /// No G53 move while cutter radius compensation is on.
@@ -243,6 +256,12 @@ pub enum Rule {
         codes: Vec<String>,
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         l: Vec<u32>,
+        severity: Severity,
+        fact: FactRef,
+    },
+    /// A block with one of these codes has at least one axis word (G92 sets the offset from them).
+    AxisWordRequired {
+        codes: Vec<String>,
         severity: Severity,
         fact: FactRef,
     },

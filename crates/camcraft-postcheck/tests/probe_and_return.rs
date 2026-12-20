@@ -114,11 +114,12 @@ fn a_probe_move_in_inverse_time_feed_is_refused_on_pathpilot() {
 }
 
 #[test]
-fn probe_moves_are_not_covered_on_haas_and_fanuc() {
+fn probe_moves_are_not_covered_on_fanuc() {
+    // Haas is covered by its G31 rules (tests/skip_words.rs).
     for (control, covered) in [
         (LINUXCNC, true),
         (PATHPILOT, true),
-        (HAAS, false),
+        (HAAS, true),
         (FANUC, false),
     ] {
         let r = after_head(control, "G0 X1\n");

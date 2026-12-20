@@ -10,6 +10,7 @@
 //! Provenance: our own geometry; the rules and our own picks are in
 //! docs/decisions/579-multi-cavity.md.
 
+use crate::catalog::{f1, f2, t, tr};
 use crate::fit::MM_PER_IN;
 use crate::mesh::Tri;
 use serde::Serialize;
@@ -44,17 +45,13 @@ pub const BALL_IN: [f64; 18] = [
 /// The smallest ball end mill of `BALL_IN` at or above `d_mm`, in mm.
 pub fn ball_up(d_mm: f64) -> Result<f64, String> {
     if !(d_mm.is_finite() && d_mm > 0.0) {
-        return Err(format!(
-            "mold make: a runner of {d_mm} mm is not a size above zero"
-        ));
+        return Err(tr!("make.runner.zero", d = d_mm));
     }
     BALL_IN
         .iter()
         .map(|i| i * MM_PER_IN)
         .find(|b| *b >= d_mm - 1e-9)
-        .ok_or(format!(
-            "mold make: a runner of {d_mm:.2} mm is larger than the largest ball end mill (3/4 in)"
-        ))
+        .ok_or_else(|| tr!("make.runner.too_large", d = f2(d_mm)))
 }
 
 /// The runner diameters, from the gate toward the sprue: the last runner (to one gate) is the
@@ -172,7 +169,7 @@ fn seg(piece: String, a: P, b: P, d: f64, ext: f64) -> Seg {
 
 /// The layout of `n` (2 or 4) cavities.
 pub fn tree(n: u32, r: &Room) -> Result<Tree, String> {
-    let d1 = r.d.first().copied().ok_or("mold make: no runner size")?;
+    let d1 = r.d.first().copied().ok_or(t("make.runner.none"))?;
     let (r1, k, c) = (d1 / 2.0, r.steel, r.centre);
     let (gm, gp) = (r.gate_minus, r.gate_plus);
     let (lx, ly) = (r.hi[0] - r.lo[0], r.hi[1] - r.lo[1]);
@@ -192,7 +189,7 @@ pub fn tree(n: u32, r: &Room) -> Result<Tree, String> {
             let ends = vec![at([-xg + r.land, 0.0]), at([xg - r.land, 0.0])];
             let segs = (0..2)
                 .filter_map(|i| Some((i, *ends.get(i)?)))
-                .map(|(i, e)| seg(format!("Runner to cavity {}", i + 1), c, e, d1, 0.0))
+                .map(|(i, e)| seg(tr!("make.piece.runner.cavity", n = i + 1), c, e, d1, 0.0))
                 .collect();
             (
                 "in-line",
@@ -205,7 +202,7 @@ pub fn tree(n: u32, r: &Room) -> Result<Tree, String> {
             )
         }
         4 => {
-            let d2 = r.d.get(1).copied().ok_or("mold make: no runner size")?;
+            let d2 = r.d.get(1).copied().ok_or(t("make.runner.none"))?;
             let (r2, w2) = (d2 / 2.0, d2 * r.well);
             // The two column runners at +-xp, with steel between them and the sprue.
             let xp = r.sprue_r + k + r1;
@@ -224,14 +221,14 @@ pub fn tree(n: u32, r: &Room) -> Result<Tree, String> {
             ];
             let mut segs = vec![
                 seg(
-                    "Runner to the left column".into(),
+                    t("make.piece.runner.left").into(),
                     c,
                     at([-xp, 0.0]),
                     d2,
                     0.0,
                 ),
                 seg(
-                    "Runner to the right column".into(),
+                    t("make.piece.runner.right").into(),
                     c,
                     at([xp, 0.0]),
                     d2,
@@ -245,9 +242,15 @@ pub fn tree(n: u32, r: &Room) -> Result<Tree, String> {
             {
                 let (j, turn) = (at([sx * xp, 0.0]), at([sx * xp, sy * yg]));
                 let end = at([sx * (xg - r.land), sy * yg]);
-                segs.push(seg(format!("Runner branch {}", i + 1), j, turn, d1, r1));
                 segs.push(seg(
-                    format!("Runner to cavity {}", i + 1),
+                    tr!("make.piece.runner.branch", n = i + 1),
+                    j,
+                    turn,
+                    d1,
+                    r1,
+                ));
+                segs.push(seg(
+                    tr!("make.piece.runner.cavity", n = i + 1),
                     turn,
                     end,
                     d1,
@@ -259,7 +262,7 @@ pub fn tree(n: u32, r: &Room) -> Result<Tree, String> {
                 .map(|sx| {
                     let j = at([sx * xp, 0.0]);
                     seg(
-                        "Cold-slug well".into(),
+                        t("make.piece.well").into(),
                         j,
                         at([sx * (xp + w2), 0.0]),
                         d2,
@@ -270,14 +273,14 @@ pub fn tree(n: u32, r: &Room) -> Result<Tree, String> {
             let sides = vec![1.0, 1.0, -1.0, -1.0];
             ("H", offs, sides, segs, wells, ends, vec![d1, d2])
         }
-        _ => return Err(format!("mold make: {n} cavities: use 1, 2 or 4")),
+        _ => return Err(tr!("make.cavities.count", n = n)),
     };
     // The flow length to each gate: the runner pieces from the sprue to its end.
     let flow_mm = ends
         .iter()
         .map(|e| path_len(&segs, c, *e))
         .collect::<Option<Vec<f64>>>()
-        .ok_or("mold make: the runner does not reach every gate")?;
+        .ok_or(t("make.runner.no_reach"))?;
     // The sprue stays at the part's own area centre; each cavity moves so that its gate sits
     // where the runner ends.
     let offsets: Vec<[f64; 3]> = offsets
@@ -329,29 +332,33 @@ fn path_len(segs: &[Seg], from: P, to: P) -> Option<f64> {
 
 /// The notes of the layout for the plan.
 pub fn notes(lay: &Layout, wall: f64, r_foot: f64, entry: f64) -> Vec<String> {
-    let sizes: Vec<String> = lay.runner_mm.iter().map(|d| format!("{d:.2}")).collect();
+    let sizes = lay.runner_mm.iter().map(|d| f2(*d));
+    let sizes = sizes.reduce(|a, b| tr!("make.cavities.then", first = a, second = b));
     let flow = lay.flow_mm.first().copied().unwrap_or(0.0);
     let mut out = vec![
-        format!(
-            "MOLD-RUNNER: {} cavities in an {} layout, the sprue in the middle; {flow:.1} mm of runner from the sprue to each gate (natural balance, Campo; Gastrow). Runner {} mm from the gate toward the sprue: the last runner is the {wall:.2} mm wall + 1.0 mm, at least 2.0 mm (Campo), x 2^(1/3) before each split (Jones), rounded up to a ball end mill.",
-            lay.cavities,
-            lay.kind,
-            sizes.join(" then ")
+        tr!(
+            "make.cavities.layout",
+            n = lay.cavities,
+            kind = lay.kind,
+            flow = f1(flow),
+            sizes = sizes.unwrap_or_default(),
+            wall = f2(wall)
         ),
-        "MOLD-RUNNER: a naturally balanced runner can still fill the cavities unevenly (Gastrow, Fig. 1.11): check with short shots, and balance by the runner sizes, not the gates (Jones).".into(),
-        "MOLD-GATE: each cavity has one edge gate at the parting plane on its side that faces the sprue; MOLD-VENT: one vent at its far side. Move them if the last place to fill is elsewhere.".into(),
+        t("make.cavities.balance").into(),
+        t("make.cavities.gates").into(),
     ];
     let e = (lay.force_centre[0] - lay.sprue[0]).hypot(lay.force_centre[1] - lay.sprue[1]);
     if e > 0.01 {
-        out.push(format!(
-            "MOLD-CLAMP: the centre of the cavity forces is {e:.1} mm from the sprue (the part is not symmetric about its gates); Menges puts the sprue at that centre, so the mold may open on one side first."
-        ));
+        out.push(tr!("make.cavities.off_centre", d = f1(e)));
     }
     let foot = 2.0 * r_foot;
     let need = lay.runner_mm.last().copied().unwrap_or(0.0) * 2f64.cbrt();
     if foot < need {
-        out.push(format!(
-            "MOLD-SPRUE: the sprue foot ({foot:.2} mm, entry {entry:.2} mm) is below the {need:.2} mm that two branches of the runner call for (Jones); a longer fixed half or a larger taper opens it"
+        out.push(tr!(
+            "make.sprue_foot.branches",
+            foot = f2(foot),
+            entry = f2(entry),
+            min = f2(need)
         ));
     }
     out

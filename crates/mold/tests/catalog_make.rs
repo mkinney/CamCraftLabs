@@ -76,3 +76,87 @@ fn every_placeholder_of_a_mold_and_its_command_line_is_filled() {
     }
     assert_filled(&texts);
 }
+
+/// Several cavities, three plates and an epoxy or a gravity mold, with the steps and the notes of
+/// their SolidCraft scripts.
+#[test]
+fn every_placeholder_of_a_layout_and_its_script_is_filled() {
+    use mold::make_gate::GateKind;
+    let mut texts = Vec::new();
+    let mut check = |m: &mold::make::Made, wants: &[&str]| {
+        let (mold, part) = make_common::scripts(m, false);
+        let text = format!("{:?} {:?} {mold} {part}", m.plan.notes, m.plan.cuts);
+        for want in wants {
+            assert!(text.contains(want), "{want}: {text}");
+        }
+        texts.push(text);
+    };
+    for (gate, n, wants) in [
+        (
+            GateKind::Edge,
+            2,
+            &[
+                "2 cavities in an in-line layout, the sprue in the middle",
+                "two-plate injection mold for clean.brep.json (pp on the tormach, CamCraftLabs#579 2 cavities in an in-line layout, shrinkage",
+                "Place cavity 2",
+            ][..],
+        ),
+        (
+            GateKind::Edge,
+            4,
+            &[
+                "4 cavities in an H layout",
+                "Runner 4.76 then 6.35 mm from",
+                "Runner branch 4",
+            ],
+        ),
+        (
+            GateKind::Pin,
+            1,
+            &[
+                "Open the parting plane first",
+                "Pin gate 1 and its drop cut",
+                "three-plate injection mold for clean.brep.json (pp on the tormach, pin gate, shrinkage",
+            ],
+        ),
+        (
+            GateKind::Pin,
+            4,
+            &["4 cavities in an X layout", "Cavity 1 -X vent relief"],
+        ),
+    ] {
+        let mut s = make_common::settings("clean", "tormach", "pp", false);
+        (s.gate, s.cavities) = (gate, n);
+        let m = mold::make::make("clean.brep.json", &make_common::part("clean"), &s);
+        check(&m.unwrap_or_else(|e| panic!("{gate:?} {n}: {e}")), wants);
+    }
+    check(
+        &make_common::made_epoxy("clean", "morgan-g100t", "pp", "sika-ec415"),
+        &["injection mold cast in sika-ec415 (epoxy tooling) for clean"],
+    );
+    check(
+        &make_common::made("thick", "gravity-permanent", "aluminium-a356", false),
+        &["for thick.brep.json (aluminium-a356 by gravity-permanent, shrinkage"],
+    );
+    let refused = |n: u32, change: fn(&mut mold::make::MakeSettings)| {
+        let mut s = make_common::settings("clean", "tormach", "pp", false);
+        s.cavities = n;
+        change(&mut s);
+        mold::make::make("clean", &make_common::part("clean"), &s).expect_err("refused")
+    };
+    for (text, want) in [
+        (refused(3, |_| ()), "3 cavities: use 1, 2 or 4"),
+        (
+            refused(2, |s| s.process = "resin-silicone".into()),
+            "not resin-silicone",
+        ),
+        (
+            refused(2, |s| s.cosmetic_faces = vec![1]),
+            "--cosmetic are for one cavity",
+        ),
+    ] {
+        assert!(text.contains(want), "{want}: {text}");
+        texts.push(text);
+    }
+    assert_filled(&texts);
+}
