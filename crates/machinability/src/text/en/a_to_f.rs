@@ -35,11 +35,23 @@ pub const ENTRIES: Entries = &[
     ("bore.long.why", "Conventional boring bars reach about 5 x D; solid carbide bars about 8 x D. Circular milling needs an end mill with enough reach instead. Only this diameter's wall length is measured, not the smaller bore below a step."),
     ("bore.not_a_hole", "bored_holes: face {face} is not the wall of a round hole"),
     ("bore.through", "A through hole would exit square on outside face {face} through {floor} mm of material."),
+    // The finding card in Markdown and on the static page; the reports use some of its labels too. The
+    // ids without a placeholder are labels in bold before their text.
+    ("card.fix", "Fix:"),
+    ("card.measure", "{measured}; limit {limit}"),
+    ("card.measured", "Measured:"),
+    ("card.no_fix", "no safe fix: {reason}"),
+    ("card.none", "No findings."),
+    ("card.sources", "Sources ({n}):"),
+    ("card.trade_off", "Trade-off: {text}"),
+    ("card.where", "Where:"),
+    ("card.why", "Why it matters:"),
     // Counterbores. `{screw}` is a cap screw (`M6`, `1/4`).
     ("cbore.at", "counterbore at {at}"),
     ("cbore.diameter.limit", "D{d} mm +/- {tolerance} for {screw}"),
     ("cbore.diameter.what", "D{d} counterbore over a D{hole} clearance hole"),
     ("cbore.diameter.why", "If this is for a cap screw ({screw}): its counterbore is D{d}, and a stock counterbore tool will not cut D{found}."),
+    ("cbore.screw_inch", "{size}-inch"),
     ("cbore.shallow.limit", "at least {head} mm ({screw} head)"),
     ("cbore.shallow.measure", "{depth} mm deep"),
     ("cbore.shallow.what", "D{d} counterbore over a D{hole} clearance hole, {depth} mm deep"),
@@ -57,6 +69,66 @@ pub const ENTRIES: Entries = &[
     ("clamp.limit", "two opposite flat faces that overlap by {grip} x {grip} mm or more"),
     ("clamp.measure", "no parallel pair"),
     ("clamp.what", "no two parallel faces to hold the finished part in a vise"),
+    // The command line. Words that start with `--`, the commands, the ids and the choices between `|` are
+    // typed by the user and stay as they are; words in capitals (MM, WORDS) stand for a value.
+    ("cli.argument", "unknown argument {argument}"),
+    ("cli.bored_hole", "bored-hole: give nonnegative wall face ids"),
+    ("cli.error", "machinability: {error}"),
+    ("cli.finding", "'{text}': a finding number"),
+    ("cli.finding_and_like", "--finding and --like do not go together"),
+    ("cli.fix.out", "--out is needed: the file for the changed STEP"),
+    ("cli.fix.rule", "--rule is needed ({rule})"),
+    ("cli.fix.wrote", "wrote {file}"),
+    ("cli.fix.wrote_two", "wrote {file} and {design}"),
+    ("cli.format.finishes", "finishes takes only --format text|json"),
+    ("cli.format.unknown", "unknown format {format}"),
+    ("cli.like", "--like: a finding number"),
+    ("cli.machine.none", "no machine matches '{query}'"),
+    ("cli.machine.specs", "[specs]"),
+    ("cli.material.none", "no material matches '{query}'"),
+    ("cli.needs_value", "{option} needs a value"),
+    ("cli.number", "{option}: a number"),
+    ("cli.number_mm", "{option}: a number in mm"),
+    ("cli.travel_twice", "give --machine or --travel once, not both"),
+    ("cli.triple", "'{text}': give X,Y,Z"),
+    ("cli.usage", "usage:
+  machinability analyze <part.step|part.solidcraft|part.json> [--format text|json|markdown|report]
+                        [--directions top|6|4axis|4axis-b|4axis-reclamp|3+2|+z,-x,..]
+                        [--tool-min-radius MM] [--stock X,Y,Z] [--travel X,Y,Z | --machine ID]
+                        [--workholding-height MM] [--tool-length MM] (Z room; default each 100 or a quarter of Z travel, the less)
+                        [--min-drill MM] (smallest practical drill, default 3; 0: no small hole check)
+                        [--bored-hole FACE_ID[,FACE_ID]..] [--material ID (machinability materials)] [--thread SPEC:DEPTH[:HOLE_DEPTH]]..
+                        [--coolant flood|mist|air|none]  the machine's coolant (default flood)
+                        [--finish standard|6.3|3.2|1.6|0.8|0.4|0.2|RAum|RAuin] (required finish Ra, default
+                        standard = 3.2 um / 125 uin; `machinability finishes` says what each means)
+                        [--hardened] (a steel part hardened after machining: MACH-HARDEN) [--all] [--sources]
+                        text and markdown: the score table, then one card per problem; --all lists
+                        every place of a problem, --sources prints the sources [n] in full; colour
+                        on a terminal only (not when piped or with NO_COLOR); json: everything;
+                        report: a short Markdown report to send to a shop (part, settings, score,
+                        each finding's faces and fix)
+  machinability finishes [--format text|json]
+                        the Ra choices of --finish in plain words, with their uin values and sources
+  machinability render <part> [--view iso|iso-back|top|bottom|front|back|left|right] [--page] [analyze options]
+                        SVG picture with the findings marked; --page writes the whole HTML page
+  machinability fix <part.step|part.sc|part.solidcraft> --rule MACH-SHARP-CORNER --out fixed.step [--save fixed.sc]
+                        [--radius MM] [--finding N[,N..]].. [--like N] [--format text|json] [analyze options]
+                        rounds the flagged inside corners with SolidCraft headless, checks the part again
+                        and writes it; findings are numbered from 1 as analyze lists them (default: all of
+                        the rule; --like N: all in the group of finding N); the radius defaults to 1.3 x
+                        --tool-min-radius; a design input also gets the changed design (default fixed.sc)
+  machinability machines [WORDS..] [--format text|json]
+                        the machines that --machine takes, with their X, Y, Z travel; WORDS filter them
+                        (\"770\" lists the Tormach 770s); --machine takes an id or words that match one machine
+                        a machine marked [specs] has its limits from its operator manual: the travel and
+                        spindle speed findings cite the manual page
+  machinability materials [WORDS..] [--format text|json]
+                        the materials that --material takes, by group, each group from the easiest to
+                        the hardest to cut; WORDS filter them (\"crs\" finds cold-rolled 1018, \"delrin\" acetal);
+                        no match is an error in text, and [] with exit 0 in json (for scripts)
+  machinability mcp         MCP server on stdin and stdout (tools analyze_part, render_findings, apply_fix,
+                        list_machines, list_materials)"),
+    ("cli.view_and_page", "--view does not apply with --page (the page has two views)"),
     // Coolant: material names, source notes and ids come from the material data.
     // `have` and `need` in measure/limit are CLI ids; the other uses are labels.
     ("coolant.deep", "Deep holes and pockets suffer first, because the chips must be carried out of them: {features}."),
@@ -103,9 +175,20 @@ pub const ENTRIES: Entries = &[
     ("cross.point_solid", "point in solid material"),
     ("cross.side.what", "{hole} breaks through its side at {faces}"),
     // A data file of the program that does not read. `{error}` is the reader's own, in English.
+    ("data.brep", "B-rep json: {error}"),
+    ("data.counterbores", "machinability counterbores.json: {error}"),
+    ("data.counterbores_unit", "machinability counterbores.json: {series}: unknown unit {unit}"),
+    ("data.file", "{table}: {id}.json: {error}"),
     ("data.finish", "machinability finish.json: {error}"),
     ("data.freeform", "machinability freeform.json: {error}"),
+    ("data.machine_file", "machine file {id}: {error}"),
+    ("data.machines", "machinability machines.json: {error}"),
+    ("data.machines_json", "machines json: {error}"),
+    ("data.materials", "machinability materials.json: {error}"),
+    ("data.own_file", "{table}: {id} belongs in its own file"),
     ("data.rule", "{rule}.json: {error}"),
+    ("data.rules", "machinability rules"),
+    ("data.rules_json", "machinability rules.json: {error}"),
     ("data.threads", "machinability threads.json: {error}"),
     // Drafted walls. `{sides}` and `{faces}` are the counts below.
     ("draft.faces.one", "{n} face"),

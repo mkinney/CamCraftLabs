@@ -2,6 +2,7 @@
 //! part cannot be made as designed, else 100 less the points of the costly rules.
 //! Provenance: our own method; the weights are in data/mold/score.json.
 
+use crate::catalog::{t, tr};
 use findings::{Finding, Severity};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -20,7 +21,7 @@ pub struct Weights {
 }
 
 pub fn weights() -> Result<Weights, String> {
-    serde_json::from_str(crate::SCORE_JSON).map_err(|e| format!("mold score.json: {e}"))
+    serde_json::from_str(crate::SCORE_JSON).map_err(|e| tr!("score.bad_file", error = e))
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -51,7 +52,7 @@ pub fn rate(findings: &[Finding], w: &Weights) -> Rating {
         return Rating {
             verdict: Verdict::CannotBeMade,
             score: None,
-            text: "No score: cannot be made as designed.".into(),
+            text: t("score.none").into(),
         };
     }
     let mut costly: BTreeMap<&str, usize> = BTreeMap::new();
@@ -66,14 +67,14 @@ pub fn rate(findings: &[Finding], w: &Weights) -> Rating {
         })
         .sum();
     let score = (100.0 - points).clamp(0.0, 100.0).round() as u32;
-    let (verdict, word) = if costly.is_empty() {
-        (Verdict::Ready, "ready")
+    let (verdict, text) = if costly.is_empty() {
+        (Verdict::Ready, "score.ready")
     } else {
-        (Verdict::Costly, "costly")
+        (Verdict::Costly, "score.costly")
     };
     Rating {
         verdict,
         score: Some(score),
-        text: format!("Score {score} of 100: {word}."),
+        text: tr!(text, score = score),
     }
 }

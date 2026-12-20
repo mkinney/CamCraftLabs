@@ -4,6 +4,7 @@
 //! threaded holes of the hole-to-edge check.
 //! Provenance: our own choices; the limits are in data/mold/rules.json and materials.json.
 
+use crate::catalog::tr;
 use machinability::geom::{V, dot, len, scale, unit};
 use serde::{Deserialize, Serialize};
 
@@ -131,10 +132,8 @@ pub fn process_and_material(
         let (id, _) = crate::rubber::material(m)?;
         return Ok((p, id));
     }
-    let m = material.ok_or(format!(
-        "process {p}: give the metal with --material (one of {})",
-        crate::cast::metals(&p)?.join(", ")
-    ))?;
+    let metals = crate::cast::metals(&p)?.join(", ");
+    let m = material.ok_or_else(|| tr!("settings.metal", process = p, list = metals))?;
     let (id, _) = crate::cast::metal(&p, m)?;
     Ok((p, id))
 }
@@ -144,6 +143,23 @@ impl Settings {
     pub fn textured(&self, id: usize) -> bool {
         self.texture_depth.is_some_and(|d| d > 0.0)
             && (self.texture_faces.is_empty() || self.texture_faces.contains(&id))
+    }
+
+    /// The draft in degrees that the texture adds to `base`, at `per_mm` degrees for each mm of its
+    /// depth. A depth whose draft comes to 90 degrees is refused: a face with that much draft lies
+    /// across the pull, so the depth is a slip, most often of the unit.
+    pub fn texture_draft(&self, base: f64, per_mm: f64) -> Result<f64, String> {
+        let depth = self.texture_depth.unwrap_or(0.0);
+        let more = depth * per_mm;
+        if base + more < 90.0 {
+            return Ok(more);
+        }
+        let most = ((90.0 - base) / per_mm * 100.0).floor() / 100.0;
+        Err(format!(
+            "texture {depth} mm deep: it would need {:.0} deg of draft, which no wall can have; \
+             give the depth in mm, at most {most} for this material",
+            base + more
+        ))
     }
 
     /// The parting height for a part whose extent along the pull starts at `low`.
@@ -174,14 +190,12 @@ pub fn parse_pull(text: &str) -> Result<V, String> {
         .split(',')
         .map(|x| x.trim().parse::<f64>())
         .collect::<Result<_, _>>()
-        .map_err(|_| format!("pull '{text}': use +z, -x, y or x,y,z"))?;
+        .map_err(|_| tr!("settings.direction", text = text))?;
     match n.as_slice() {
         [x, y, z] if len([*x, *y, *z]) > 1e-9 && [x, y, z].iter().all(|v| v.is_finite()) => {
             Ok(unit([*x, *y, *z]))
         }
-        _ => Err(format!(
-            "pull '{text}': give three numbers that are not all zero"
-        )),
+        _ => Err(tr!("settings.direction.zero", text = text)),
     }
 }
 
@@ -191,10 +205,10 @@ pub fn parse_point(text: &str) -> Result<V, String> {
         .split(',')
         .map(|x| x.trim().parse::<f64>())
         .collect::<Result<_, _>>()
-        .map_err(|_| format!("point '{text}': give X,Y,Z in mm"))?;
+        .map_err(|_| tr!("settings.point", text = text))?;
     match n.as_slice() {
         [x, y, z] if [x, y, z].iter().all(|v| v.is_finite()) => Ok([*x, *y, *z]),
-        _ => Err(format!("point '{text}': give three numbers X,Y,Z in mm")),
+        _ => Err(tr!("settings.point.three", text = text)),
     }
 }
 
@@ -203,7 +217,7 @@ pub fn parse_faces(text: &str) -> Result<Vec<usize>, String> {
     text.split(',')
         .map(|x| x.trim().trim_start_matches(['F', 'f']).parse::<usize>())
         .collect::<Result<_, _>>()
-        .map_err(|_| format!("faces '{text}': face ids are numbers, as F3,F7 or 3,7"))
+        .map_err(|_| tr!("settings.faces", text = text))
 }
 
 /// Reads side-action directions, each as `--pull` takes it, separated by `;`: `+y`, `+y;-x` or
@@ -212,7 +226,7 @@ pub fn parse_side_actions(text: &str) -> Result<Vec<V>, String> {
     text.split(';')
         .map(str::trim)
         .filter(|t| !t.is_empty())
-        .map(|t| parse_pull(t).map_err(|e| format!("side action: {e}")))
+        .map(|t| parse_pull(t).map_err(|e| tr!("settings.side_action", error = e)))
         .collect()
 }
 
@@ -222,7 +236,7 @@ pub fn parse_snap_arms(text: &str) -> Result<Vec<Vec<usize>>, String> {
     text.split(';')
         .map(str::trim)
         .filter(|t| !t.is_empty())
-        .map(|t| parse_faces(t).map_err(|e| format!("snap arm: {e}")))
+        .map(|t| parse_faces(t).map_err(|e| tr!("settings.snap_arm", error = e)))
         .collect()
 }
 
@@ -237,16 +251,14 @@ pub fn parse_texture(text: &str) -> Result<(f64, Vec<usize>), String> {
         .parse()
         .ok()
         .filter(|d: &f64| d.is_finite() && *d > 0.0)
-        .ok_or(format!(
-            "texture '{text}': the depth must be a number of mm above 0"
-        ))?;
+        .ok_or_else(|| tr!("settings.texture.depth", text = text))?;
     let faces = match faces {
         None => Vec::new(),
         Some(f) => f
             .split(',')
             .map(|x| x.trim().trim_start_matches(['F', 'f']).parse::<usize>())
             .collect::<Result<_, _>>()
-            .map_err(|_| format!("texture '{text}': faces are numbers, as F3,F7 or 3,7"))?,
+            .map_err(|_| tr!("settings.texture.faces", text = text))?,
     };
     Ok((depth, faces))
 }

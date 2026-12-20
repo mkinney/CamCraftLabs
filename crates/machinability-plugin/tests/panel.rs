@@ -4,7 +4,7 @@
 
 use machinability::Settings;
 use machinability::fix::Pick;
-use machinability_plugin::list::{self, Kind, NONE_FOUND, Saved, View};
+use machinability_plugin::list::{self, Kind, Saved, View, none_found};
 use machinability_plugin::panel::{self, STATUS_ROWS, WIDTH};
 use machinability_plugin::report::{Cell, screen};
 use machinability_plugin::text::severity;
@@ -327,7 +327,7 @@ fn a_clean_part_says_so() {
     assert_eq!(
         shown[..2],
         [
-            ("none0".to_string(), NONE_FOUND.to_string(), 0),
+            ("none0".to_string(), none_found().to_string(), 0),
             (list::CHECKS_ROW.to_string(), label.clone(), 0),
         ]
     );
@@ -342,7 +342,7 @@ fn a_clean_part_says_so() {
         text.join(" "),
         "Not checked: see docs/machinability.md, section Limits."
     );
-    assert_eq!(NONE_FOUND, "No problems found.");
+    assert_eq!(none_found(), "No problems found.");
     assert_eq!(r.reply["list"]["rows"], shown.len());
     assert_eq!(list::chosen(&r.model, None), ["Nothing to fix."]);
 
@@ -384,11 +384,9 @@ fn a_rating_with_findings_has_no_clean_rows() {
     let m = slot_plate();
     let shown = rows(&list::rows(&m, &View::default()));
     assert!(!shown.is_empty());
-    assert!(
-        shown.iter().all(|(id, t, _)| {
-            id != list::CHECKS_ROW && !list::is_info_row(id) && t != NONE_FOUND
-        })
-    );
+    assert!(shown.iter().all(|(id, t, _)| {
+        id != list::CHECKS_ROW && !list::is_info_row(id) && t != none_found()
+    }));
 }
 
 /// A click draws the whole panel again from what the work folder keeps.

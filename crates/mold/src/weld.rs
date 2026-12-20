@@ -4,9 +4,10 @@
 //! rule's angle, will fail on a load face, costly on a show face). Provenance: our own code; the
 //! rule and its sources are in data/mold/rules.json.
 
+use crate::catalog::{f0, f1, f2, faces_near, sentences, t, tr};
 use crate::flow::{self, Fill, Meet};
 use crate::hints::{Part, hint, nearest_sample};
-use crate::hit::{Hit, face_list, p3};
+use crate::hit::{Hit, face_list};
 use crate::rules::Rules;
 use crate::settings::Settings;
 use findings::Severity;
@@ -57,26 +58,19 @@ pub(crate) fn weld(
                 .bosses
                 .iter()
                 .any(|b| c.faces.iter().any(|x| b.hole_faces.contains(x)));
-            if in_boss {
-                format!(
-                    "in the boss round its D{:.2} core hole ({}): a screw can split it here",
-                    2.0 * c.radius,
-                    face_list(&c.faces)
-                )
+            let id = if in_boss {
+                "hint.weld.by_boss"
             } else {
-                format!(
-                    "behind the D{:.2} hole ({})",
-                    2.0 * c.radius,
-                    face_list(&c.faces)
-                )
-            }
+                "hint.weld.by_hole"
+            };
+            tr!(id, d = f2(2.0 * c.radius), faces = face_list(&c.faces))
         }
         None if line.iter().any(|m| m.gates) => {
             // The line is not by a hole, so a hole's wall reached by the group's far meetings
             // is not one of its faces: a click must not select it, and a load or show face
             // on it must not grade this line (CamCraftLabs#592 review).
             faces.retain(|x| !holes.iter().any(|c| c.faces.contains(x)));
-            "where the fronts of two gates meet".into()
+            t("hint.weld.by_gates").into()
         }
         // A meeting with no hole and no second gate is left out: on the test parts such
         // meetings came from the steps of the voxel grid at the corners of a box, not from the
@@ -103,36 +97,47 @@ pub(crate) fn weld(
     } else {
         Severity::Note
     };
-    let kind = if is_meld { "meld line" } else { "weld line" };
-    let mut what = format!(
-        "{kind} (estimate) {cause}, {from_gate:.1} mm of flow from the gate ({share:.0} % of the longest path), fronts meet at {:.0} deg",
-        worst.angle
+    let id = if is_meld {
+        "hint.weld.meld.what"
+    } else {
+        "hint.weld.what"
+    };
+    let angle = f0(worst.angle);
+    let mut what = tr!(
+        id,
+        cause = cause,
+        flow = f1(from_gate),
+        percent = f0(share),
+        angle = angle
     );
     if !on_load.is_empty() {
-        what.push_str(&format!(", on the load face {}", face_list(&on_load)));
+        what = tr!(
+            "hint.weld.on_load",
+            line = what,
+            faces = face_list(&on_load)
+        );
     } else if !on_show.is_empty() {
-        what.push_str(&format!(", on the show face {}", face_list(&on_show)));
+        what = tr!(
+            "hint.weld.on_show",
+            line = what,
+            faces = face_list(&on_show)
+        );
     }
-    let mut extra = format!(
-        "This line is {share:.0} % of the longest flow path from the gate: the farther, the colder the melt and the weaker the line."
-    );
+    let mut extra = vec![tr!("hint.weld.why", percent = f0(share))];
     if p.material == "pp" {
-        extra.push_str(&format!(
-            " Unfilled PP keeps about {:.0} % of its strength at a weld line (typical, one table, not a design value).",
-            100.0 * pp_share
-        ));
+        extra.push(tr!("hint.weld.pp", percent = f0(100.0 * pp_share)));
     }
     Some(hint(
         rules,
         "MOLD-WELD",
         severity,
         what,
-        format!("faces {} near {}", face_list(&faces), p3(point)),
+        faces_near(&faces, point),
         Some((
-            format!("meeting angle {:.0} deg", worst.angle),
-            format!("above {meld:.0} deg the fronts join as a meld line"),
+            tr!("hint.weld.measure", angle = angle),
+            tr!("hint.weld.limit", angle = f0(meld)),
         )),
-        extra,
+        sentences(&extra),
         faces,
         point,
     ))

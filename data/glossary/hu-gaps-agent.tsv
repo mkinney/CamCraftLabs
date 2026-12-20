@@ -14,7 +14,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 75	scallop	ridge left between neighbouring ball-end passes	hu	barázdacsúcs	agent claude-opus-5-5 2026-12-19	agent-doubt	
 81	chip load	material thickness removed by each tooth per revolution	hu	fogankénti előtolás	agent claude-opus-5-5 2026-12-19	agent	the word for feed per tooth
 91	cavity	mould half or recess that forms the part shape	hu	formaüreg	agent claude-opus-5-5 2026-12-19	agent	
-113	undercut	region a tool cannot reach from straight above; also a relief groove	hu	alámetszés	agent claude-opus-5-5 2026-12-19	agent	the molding sense; the sourced word is the turned relief groove
+113	undercut	region a tool cannot reach from straight above; also a relief groove; in molding, geometry that traps the part during withdrawal in the chosen direction	hu	alámetszés	agent claude-opus-5-5 2026-12-19	agent	the molding sense; the sourced word is the turned relief groove
 117	through	going all the way through the part	hu	átmenő	agent claude-opus-5-5 2026-12-19	agent	said of a hole
 118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	hu	szerszámtartó	agent claude-opus-5-5 2026-12-19	agent	
 131	plate	flat stock or a flat part	hu	lemez	agent claude-opus-5-5 2026-12-19	agent	the same word as sheet
@@ -37,7 +37,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 274	fixture plate	plate with a grid of holes for mounting clamps and fixtures	hu	felfogólap	agent claude-opus-5-5 2026-12-19	agent	
 278	subplate	plate mounted on the table to carry fixtures	hu	alaplap	agent claude-opus-5-5 2026-12-19	agent	
 297	boring bar	single-point tool for enlarging and truing a hole	hu	kiesztergáló rúd	agent claude-opus-5-5 2026-12-19	agent	
-298	corner radius	small radius ground on the corner of an end mill or insert	hu	sarokrádiusz	agent claude-opus-5-5 2026-12-19	agent	
+298	corner radius	radius at a rounded part corner, or the small radius ground on the corner of an end mill or insert; distinguish part geometry from tool geometry	hu	sarokrádiusz	agent claude-opus-5-5 2026-12-19	agent	existing tool-corner suggestion; part-corner sense not verified
 307	surface finish	roughness requirement of a surface	hu	felületi minőség	agent claude-opus-5-5 2026-12-19	agent	
 314	sharp corner	corner without a radius	hu	éles sarok	agent claude-opus-5-5 2026-12-19	agent	
 320	casting	part made by pouring metal into a mould	hu	öntvény	agent claude-opus-5-5 2026-12-19	agent	the cast part; the process is another word in some languages

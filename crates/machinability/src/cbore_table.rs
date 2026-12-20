@@ -3,6 +3,7 @@
 //! Provenance: Machinery's Handbook 31st ed., p. 1744 and p. 1815
 //! (data/machinability/counterbores.json, numbers only); the tolerances are our own.
 
+use crate::text::tr;
 use serde::Deserialize;
 
 const COUNTERBORES_JSON: &str = include_str!("../../../data/machinability/counterbores.json");
@@ -79,24 +80,21 @@ impl Screws {
 
 /// The screws of counterbores.json, both tables, in mm.
 pub fn screws() -> Result<Screws, String> {
-    let d: Data = serde_json::from_str(COUNTERBORES_JSON)
-        .map_err(|e| format!("machinability counterbores.json: {e}"))?;
+    let d: Data =
+        serde_json::from_str(COUNTERBORES_JSON).map_err(|e| tr!("data.counterbores", error = e))?;
     let mut screws = Vec::new();
     for t in &d.tables {
         let k = match t.unit.as_str() {
             "mm" => 1.0,
             "in" => MM_PER_INCH,
             u => {
-                return Err(format!(
-                    "machinability counterbores.json: {}: unknown unit {u}",
-                    t.series
-                ));
+                return Err(tr!("data.counterbores_unit", series = t.series, unit = u));
             }
         };
         for r in &t.screws {
             let name = match (k == 1.0, r.screw.starts_with('#')) {
                 (true, _) | (false, true) => r.screw.clone(),
-                (false, false) => format!("{}-inch", r.screw),
+                (false, false) => tr!("cbore.screw_inch", size = r.screw),
             };
             screws.push(Screw {
                 name,

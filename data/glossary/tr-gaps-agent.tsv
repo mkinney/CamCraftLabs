@@ -16,7 +16,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 81	chip load	material thickness removed by each tooth per revolution	tr	diş başına ilerleme	agent claude-opus-5-5 2026-12-19	agent	the word for feed per tooth
 90	operation	one machining step with one tool and one strategy	tr	operasyon	agent claude-opus-5-5 2026-12-19	agent	also: işlem
 91	cavity	mould half or recess that forms the part shape	tr	kalıp boşluğu	agent claude-opus-5-5 2026-12-19	agent	
-113	undercut	region a tool cannot reach from straight above; also a relief groove	tr	ters açı	agent claude-opus-5-5 2026-12-19	agent-doubt	the molding sense; the sourced word is the turned relief groove
+113	undercut	region a tool cannot reach from straight above; also a relief groove; in molding, geometry that traps the part during withdrawal in the chosen direction	tr	ters açı	agent claude-opus-5-5 2026-12-19	agent-doubt	the molding sense; the sourced word is the turned relief groove
 117	through	going all the way through the part	tr	boydan boya	agent claude-opus-5-5 2026-12-19	agent	said of a hole
 118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	tr	takım tutucu	agent claude-opus-5-5 2026-12-19	agent	
 142	boring	enlarging a hole with a single-point tool	tr	baralama	agent claude-opus-5-5 2026-12-19	agent	
@@ -39,7 +39,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 278	subplate	plate mounted on the table to carry fixtures	tr	alt plaka	agent claude-opus-5-5 2026-12-19	agent	
 290	end mill	rotating cutter that cuts with its side and end	tr	parmak freze	agent claude-opus-5-5 2026-12-19	agent	
 297	boring bar	single-point tool for enlarging and truing a hole	tr	delik kateri	agent claude-opus-5-5 2026-12-19	agent-doubt	
-298	corner radius	small radius ground on the corner of an end mill or insert	tr	köşe radyüsü	agent claude-opus-5-5 2026-12-19	agent	
+298	corner radius	radius at a rounded part corner, or the small radius ground on the corner of an end mill or insert; distinguish part geometry from tool geometry	tr	köşe radyüsü	agent claude-opus-5-5 2026-12-19	agent	existing tool-corner suggestion; part-corner sense not verified
 307	surface finish	roughness requirement of a surface	tr	yüzey kalitesi	agent claude-opus-5-5 2026-12-19	agent	
 314	sharp corner	corner without a radius	tr	keskin köşe	agent claude-opus-5-5 2026-12-19	agent	
 320	casting	part made by pouring metal into a mould	tr	döküm parça	agent claude-opus-5-5 2026-12-19	agent	the cast part; the process is another word in some languages

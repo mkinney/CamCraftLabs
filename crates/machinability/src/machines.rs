@@ -5,6 +5,7 @@
 //! docs/decisions/276-machine-travel.md.
 
 use crate::coolant::Coolant;
+use crate::text::tr;
 use serde::{Deserialize, Serialize};
 
 const MACHINES_JSON: &str = include_str!("../../../data/machinability/machines.json");
@@ -73,7 +74,7 @@ pub struct Table {
 
 /// The whole table of machines.json.
 pub fn table() -> Result<Table, String> {
-    serde_json::from_str(MACHINES_JSON).map_err(|e| format!("machinability machines.json: {e}"))
+    serde_json::from_str(MACHINES_JSON).map_err(|e| tr!("data.machines", error = e))
 }
 
 /// All machines, in the order of machines.json (by maker).
@@ -112,13 +113,13 @@ pub fn lookup(query: &str) -> Result<Machine, String> {
     let found: Vec<&Machine> = list.iter().filter(|m| matches(m, key)).collect();
     match found.as_slice() {
         [one] => Ok((*one).clone()),
-        [] => Err(format!(
-            "machine '{query}': not known; `machinability machines` lists them"
-        )),
-        many => Err(format!(
-            "machine '{query}': {} machines match, give one id: {}",
-            many.len(),
-            many.iter()
+        [] => Err(tr!("machine.unknown", query = query)),
+        many => Err(tr!(
+            "machine.many",
+            query = query,
+            n = many.len(),
+            ids = many
+                .iter()
                 .map(|m| m.id.as_str())
                 .collect::<Vec<_>>()
                 .join(", ")
@@ -136,7 +137,11 @@ pub fn short(x: f64) -> String {
 pub fn travel_text(m: &Machine) -> String {
     let mm: Vec<String> = m.travel_mm.iter().map(|x| short(*x)).collect();
     let inch: Vec<String> = m.travel_mm.iter().map(|x| short(x / MM_PER_INCH)).collect();
-    format!("{} mm ({} in)", mm.join(" x "), inch.join(" x "))
+    tr!(
+        "machine.travel",
+        mm = mm.join(" x "),
+        inch = inch.join(" x ")
+    )
 }
 
 /// One line of `machinability machines`.
@@ -152,46 +157,5 @@ pub fn line(m: &Machine) -> String {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn the_given_coolant_wins_then_the_machine_then_flood() {
-        assert_eq!(coolant_for(None, None), Coolant::Flood);
-        assert_eq!(coolant_for(Some(Coolant::Mist), None), Coolant::Mist);
-        assert_eq!(
-            coolant_for(Some(Coolant::Mist), Some(Coolant::Dry)),
-            Coolant::Dry
-        );
-        assert_eq!(coolant_for(None, Some(Coolant::Air)), Coolant::Air);
-    }
-
-    #[test]
-    fn a_machine_reads_its_coolant_when_the_data_gives_one() {
-        let j = r#"{"id":"x","maker":"M","model":"X","kind":"mill","travel_mm":[1,2,3],"units":"mm","published":"1 x 2 x 3 mm","source":"s","read":"2026-12-11","coolant":"mist","coolant_source":"the maker's page"}"#;
-        let m: Machine = serde_json::from_str(j).expect("machine");
-        assert_eq!(m.coolant, Some(Coolant::Mist));
-        let out = serde_json::to_value(&m).expect("json");
-        assert_eq!(out["coolant"], "mist");
-        let plain: Machine = serde_json::from_str(&j.replace(
-            r#","coolant":"mist","coolant_source":"the maker's page""#,
-            "",
-        ))
-        .expect("machine");
-        assert_eq!(plain.coolant, None);
-        assert!(
-            serde_json::to_value(&plain)
-                .expect("json")
-                .get("coolant")
-                .is_none()
-        );
-    }
-
-    #[test]
-    fn short_lengths() {
-        assert_eq!(short(14.0), "14");
-        assert_eq!(short(7.5), "7.5");
-        assert_eq!(short(13.25), "13.25");
-        assert_eq!(short(336.55), "336.55");
-    }
-}
+#[path = "machines_tests.rs"]
+mod tests;
