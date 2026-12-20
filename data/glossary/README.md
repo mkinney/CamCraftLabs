@@ -39,6 +39,7 @@ The joined file is not committed (it is far over 400 lines); make it when you ne
 the attribution lines, which need a check before the file is published elsewhere (see below).
 
 ## Files
+Plugin/nc2sc expansion: [English candidates](product-candidates.md) (#756); native-language passes pending.
 
 | File | What it holds |
 |---|---|
