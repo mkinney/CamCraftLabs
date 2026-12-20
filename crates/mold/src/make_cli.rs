@@ -5,50 +5,22 @@
 //! (CamCraftLabs#579).
 //! Provenance: our own CLI.
 
+use crate::catalog::{f1, f2, t, tr};
 use crate::gate_place::GateChoice;
 use crate::make::MakeSettings;
 use crate::make_gate::GateKind;
 use crate::make_script::{part_script, script};
+use crate::render_cli::{needs_value, unknown_argument};
 use crate::settings::{Settings, parse_pull, process_and_material};
 
-pub const USAGE: &str = "  mold make <part.step|part.solidcraft|part.sc|part.json> --machine morgan-g100t|tormach|pim-150a
-             --out MOLD.json [--part-out PART.json] [--material pp|hdpe|ldpe|ps|abs]
-             [--parting MM] [--pull +z] [--shrink PCT] [--add-draft] [--part-body NAME]
-             [--process injection|epoxy-tooling] [--mold-material EPOXY] [--format text|json]
-             [--gate edge|fan|tab|tunnel|pin] [--gate-at -x|+x|-y|+y|X,Y] [--cosmetic F1,F2]
-             [--cavities 1|2|4] [--runner full-round|trapezoid|half-round]
-             [--runner-half fixed|moving]
-      Writes a two-plate injection mold with a flat parting plane as a SolidCraft command
-      script: run it with solidcraft-cli run MOLD.json --in <part.step> --out halves.step.
-      The gate goes where the part says: into the thickest wall at the parting line, at an
-      end of the long axis, with the shortest flow path, never on a face named by --cosmetic;
-      --gate-at puts it on a side or at a point of the outline. The plan says where and why.
-      --runner trapezoid|half-round cuts the runner in one half only (--runner-half: fixed is
-      the sprue side, moving the ejector side), sized for the flow of the full-round runner.
-      --cavities 2 lays two cavities in line, 4 as an H, on a runner with the same length to
-      each gate and the sprue in the middle (default 1); a layout whose shot, clamp or block
-      does not fit the machine is refused.
-      --part-out writes the part as the cavity takes it (draft and shrinkage only).
-      --part-body is the part's body name in SolidCraft (default: the solid's name in a STEP).
-      --process epoxy-tooling casts the mold in an epoxy (sika-ec415 by default, or
-      --mold-material sika-ec433|sika-ec439|epoxacast655): the cavity takes the plastic's and
-      the epoxy's cure shrinkage, and the epoxy's limits are findings (EPOXY-LIMITS).
-      --gate picks the gate (CamCraftLabs#577): edge (the default), fan, tab or tunnel (submarine),
-      each sized by its rule (MOLD-GATE, MOLD-GATE-FAN, -TAB, -TUNNEL), or pin (pinpoint):
-      a three-plate mold (CamCraftLabs#608) with the runner between a sprue plate and a
-      floating plate and a pin gate under each cavity (MOLD-GATE-PIN); --gate-at X,Y places
-      it. The plan says how far each plane must open.
-  mold make <part> --process resin-silicone|pewter-silicone --out MOLD.json
-             [--material smooth-cast-300|pewter-low-melt|METAL] [--mold-material SILICONE]
-             [--part-out PART.json] [--parting MM] [--shrink PCT] [--part-body NAME] [--format ...]
-      Writes a silicone mold: a block with a 1/2 in wall (RESIN-BOX), split at the parting
-      plane, keys, a pour spout down to a gate on the parting plane, and vents at the high points.
-      A metal goes into silicone only below the silicone's rating: Zamak is refused.
-  mold make <part> --process gravity-permanent|zamak-gravity --material METAL --out MOLD.json
-             [--crucible no-20 | --crucible-cm3 N] [the injection options but --machine]
-      Writes a permanent mold for gravity pouring: basin, tapered sprue, well, runner, ingates,
-      runner extensions, risers and vents sized by the CAST-* rules and the metal's shrinkage,
-      and checks the melt against the crucible (CAST-MELT).";
+/// The text `id` with the usage of `mold make` after it.
+fn with_usage(id: &'static str) -> String {
+    format!("{}\n{}", t(id), t("cli.make.usage"))
+}
+
+fn f3(x: f64) -> String {
+    format!("{x:.3}")
+}
 
 fn write_json(path: &str, v: &serde_json::Value) -> Result<(), String> {
     let body = serde_json::to_string_pretty(v).map_err(|e| e.to_string())?;
@@ -60,14 +32,14 @@ fn faces(text: &str) -> Result<Vec<usize>, String> {
     text.split(',')
         .map(|x| x.trim().trim_start_matches(['F', 'f']).parse::<usize>())
         .collect::<Result<_, _>>()
-        .map_err(|_| format!("--cosmetic '{text}': faces are numbers, as F3,F7 or 3,7"))
+        .map_err(|_| tr!("cli.make.cosmetic", text = text))
 }
 
 fn number(a: &str, v: &str) -> Result<f64, String> {
     v.parse()
         .ok()
         .filter(|x: &f64| x.is_finite())
-        .ok_or(format!("{a}: a number"))
+        .ok_or_else(|| tr!("cli.make.number", option = a))
 }
 
 pub fn run(args: &[String]) -> Result<(), String> {
@@ -82,7 +54,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
     let mut cavities = 1;
     let mut it = args.iter();
     while let Some(a) = it.next() {
-        let mut val = |name: &str| it.next().cloned().ok_or(format!("{name} needs a value"));
+        let mut val = |name: &str| it.next().cloned().ok_or_else(|| needs_value(name));
         match a.as_str() {
             "--machine" => machine = Some(val("--machine")?),
             "--out" => out = Some(val("--out")?),
@@ -107,42 +79,46 @@ pub fn run(args: &[String]) -> Result<(), String> {
                 cavities = val(a)?
                     .trim()
                     .parse()
-                    .map_err(|_| "--cavities: 1, 2 or 4".to_string())?
+                    .map_err(|_| t("cli.make.cavities").to_string())?
             }
             f if !f.starts_with("--") && file.is_none() => file = Some(f.to_string()),
-            other => return Err(format!("unknown argument {other}\n{USAGE}")),
+            other => return Err(unknown_argument(other, "cli.make.usage")),
         }
     }
     let format = format.unwrap_or_else(|| "text".into());
     if format != "text" && format != "json" {
-        return Err(format!("unknown format {format}"));
+        return Err(tr!("cli.format.unknown", format = format));
     }
     let process = process.unwrap_or_else(|| "injection".into());
     crate::rotational::refuse_make(&process)?;
     crate::rubber::refuse_make(&process)?;
-    crate::make_cavities::valid(cavities, &process).map_err(|e| format!("--cavities: {e}"))?;
+    crate::make_cavities::valid(cavities, &process)
+        .map_err(|e| tr!("cli.make.cavities.error", error = e))?;
     let silicone = crate::silicone::is_silicone(&process);
     // A gravity casting process (CamCraftLabs#235): the part check runs its CAST-* rules.
     let gravity = crate::cast::is_casting(&process);
     if !silicone && !gravity && process != "injection" && process != crate::epoxy::PROCESS {
-        return Err(format!(
-            "--process {process}: use injection, epoxy-tooling, {}, {}",
-            crate::silicone::PROCESSES.join(", "),
-            crate::cast::MAKE.join(" or ")
+        let [gravity, zamak] = crate::cast::MAKE;
+        return Err(tr!(
+            "cli.make.process",
+            process = process,
+            silicone = crate::silicone::PROCESSES.join(", "),
+            gravity = gravity,
+            zamak = zamak
         ));
     }
     if !gravity && (crucible.is_some() || crucible_cm3.is_some()) {
-        return Err("--crucible and --crucible-cm3 are for a gravity mold (--process)".into());
+        return Err(t("cli.make.crucible").into());
     }
     if (silicone || gravity) && gate.is_some() {
-        return Err("--gate is for an injection mold (injection or epoxy-tooling)".into());
+        return Err(t("cli.make.gate").into());
     }
     if (silicone || gravity) && (runner.is_some() || runner_half.is_some()) {
-        return Err("--runner and --runner-half are for an injection mold".into());
+        return Err(t("cli.make.runner").into());
     }
     let run = crate::make_runner_shape::Runner::parse(runner.as_deref(), runner_half.as_deref())?;
     if gravity && mold_material.is_some() {
-        return Err("--mold-material is for an epoxy or silicone mold, not a gravity mold".into());
+        return Err(t("cli.make.mold_material").into());
     }
     s.material = match (silicone, material) {
         // A silicone mold takes a casting resin or a metal; empty: the process's first.
@@ -159,33 +135,24 @@ pub fn run(args: &[String]) -> Result<(), String> {
             id
         }
     };
-    let file = file.ok_or(USAGE)?;
+    let file = file.ok_or(t("cli.make.usage"))?;
     let machine = match (silicone || gravity, machine) {
         (false, Some(m)) => m,
-        (false, None) => {
-            return Err(format!(
-                "--machine is needed: machines.json has no default machine (the owner's choice)\n{USAGE}"
-            ));
-        }
-        (true, Some(_)) => {
-            let kind = if gravity { "gravity" } else { "silicone" };
-            return Err(format!(
-                "--machine is for an injection mold, not a {kind} mold"
-            ));
-        }
+        (false, None) => return Err(with_usage("cli.make.no_machine")),
+        (true, Some(_)) if gravity => return Err(t("cli.make.machine.gravity").into()),
+        (true, Some(_)) => return Err(t("cli.make.machine.silicone").into()),
         (true, None) => String::new(),
     };
-    let out = out.ok_or(format!("--out MOLD.json is needed\n{USAGE}"))?;
+    let out = out.ok_or_else(|| with_usage("cli.make.no_out"))?;
     let lower = file.to_ascii_lowercase();
     let part_body = match body {
         Some(b) if !b.trim().is_empty() => b,
-        Some(_) => return Err("--part-body: a name".into()),
+        Some(_) => return Err(t("cli.make.part_body").into()),
         None if lower.ends_with(".step") || lower.ends_with(".stp") => {
             let text = std::fs::read_to_string(&file).map_err(|e| format!("{file}: {e}"))?;
-            crate::step_body_name(&text)
-                .ok_or(format!("{file}: no named solid; give --part-body"))?
+            crate::step_body_name(&text).ok_or_else(|| tr!("cli.make.no_solid", file = file))?
         }
-        None => return Err("--part-body NAME is needed for a part that is not a STEP file".into()),
+        None => return Err(t("cli.make.no_body").into()),
     };
     let ms = MakeSettings {
         check: s,
@@ -203,7 +170,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
         cavities,
     };
     if (silicone || gravity) && (ms.gate_at.is_some() || !ms.cosmetic_faces.is_empty()) {
-        return Err("--gate-at and --cosmetic are for an injection or epoxy mold".into());
+        return Err(t("cli.make.gate_at").into());
     }
     if silicone {
         return run_silicone(&file, &ms, &out, part_out.as_deref(), &format);
@@ -211,7 +178,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
     let made = crate::make_file_with(&file, &ms, &run)?;
     let draft = match (add_draft, &made.check.draft_script) {
         (true, Some(d)) => Some(d),
-        (true, None) => return Err("--add-draft: the part check offers no draft".into()),
+        (true, None) => return Err(t("cli.make.no_draft").into()),
         (false, _) => None,
     };
     write_json(&out, &script(&made.plan, draft))?;
@@ -226,48 +193,64 @@ pub fn run(args: &[String]) -> Result<(), String> {
         _ => {
             let p = &made.plan;
             let size = |k: usize| p.block_max[k] - p.block_min[k];
-            let what = if p.machine.is_empty() {
-                format!("{} casting", p.process)
-            } else {
-                format!("the {}", p.machine)
+            let (material, machine) = (&p.material, &p.machine);
+            let mold = match &p.mold_material {
+                _ if machine.is_empty() => tr!(
+                    "cli.make.mold.gravity",
+                    process = p.process,
+                    material = material
+                ),
+                Some(epoxy) => tr!(
+                    "cli.make.mold.epoxy",
+                    machine = machine,
+                    material = material,
+                    epoxy = epoxy
+                ),
+                None => tr!("cli.make.mold", machine = machine, material = material),
             };
-            let cast = p
-                .mold_material
-                .as_ref()
-                .map_or(String::new(), |e| format!(", cast in {e}"));
             println!(
-                "{file}: mold for {what} in {}{cast}, shrinkage {:.2} %, block {:.1} x {:.1} x {:.1} mm, parting plane at Z {:.3}, {} cuts, {} finding(s)",
-                p.material,
-                p.shrink_pct,
-                size(0),
-                size(1),
-                size(2),
-                p.parting,
-                p.cuts.len(),
-                made.report.findings.len()
+                "{}",
+                tr!(
+                    "cli.make.summary",
+                    file = file,
+                    mold = mold,
+                    percent = f2(p.shrink_pct),
+                    x = f1(size(0)),
+                    y = f1(size(1)),
+                    z = f1(size(2)),
+                    height = f3(p.parting),
+                    cuts = p.cuts.len(),
+                    n = made.report.findings.len()
+                )
             );
-            if let Some(t) = &p.three_plate {
+            if let Some(three) = &p.three_plate {
                 println!(
-                    "three plates: sprue plate {:.1}, floating plate {:.1}, moving half {:.1} mm; open the parting plane {:.1} mm, then the runner plane (Z {:.3}) {:.1} mm",
-                    t.sprue_plate_mm,
-                    t.floating_plate_mm,
-                    t.moving_plate_mm,
-                    t.parting_stroke_mm,
-                    t.runner_plane,
-                    t.runner_stroke_mm
+                    "{}",
+                    tr!(
+                        "cli.make.three_plates",
+                        sprue = f1(three.sprue_plate_mm),
+                        floating = f1(three.floating_plate_mm),
+                        moving = f1(three.moving_plate_mm),
+                        parting_stroke = f1(three.parting_stroke_mm),
+                        height = f3(three.runner_plane),
+                        runner_stroke = f1(three.runner_stroke_mm)
+                    )
                 );
             }
             if let Some(l) = &p.layout {
                 let flow = l.flow_mm.iter().map(|f| format!("{f:.1}"));
                 let runner = l.runner_mm.iter().map(|d| format!("{d:.2}"));
                 println!(
-                    "cavities: {} ({}), sprue at ({:.1}, {:.1}), runner {} mm, flow to each gate {} mm",
-                    l.cavities,
-                    l.kind,
-                    l.sprue[0],
-                    l.sprue[1],
-                    runner.collect::<Vec<_>>().join(" / "),
-                    flow.collect::<Vec<_>>().join(" / ")
+                    "{}",
+                    tr!(
+                        "cli.make.layout",
+                        n = l.cavities,
+                        kind = l.kind,
+                        x = f1(l.sprue[0]),
+                        y = f1(l.sprue[1]),
+                        runner = runner.collect::<Vec<_>>().join(" / "),
+                        flow = flow.collect::<Vec<_>>().join(" / ")
+                    )
                 );
             }
             print_tail(&out, &p.notes, &made.report);
@@ -277,9 +260,9 @@ pub fn run(args: &[String]) -> Result<(), String> {
 }
 
 fn print_tail(out: &str, notes: &[String], report: &findings::Report) {
-    println!("script: {out}; run: solidcraft-cli run {out} --in <part.step> --out halves.step");
+    println!("{}", tr!("cli.make.script", out = out));
     for n in notes {
-        println!("note: {n}");
+        println!("{}", tr!("cli.make.note", note = n));
     }
     for f in &report.findings {
         println!("{}", findings::render_text(f));
@@ -308,18 +291,22 @@ fn run_silicone(
     let p = &made.plan;
     let size = |k: usize| p.block_max[k] - p.block_min[k];
     println!(
-        "{file}: {} mold for {} in {}, shrinkage {:.2} %, silicone block {:.1} x {:.1} x {:.1} mm, parting plane at Z {:.3}, {} keys, {} cuts, {} finding(s)",
-        p.process,
-        p.material,
-        p.mold_material,
-        p.shrink_pct,
-        size(0),
-        size(1),
-        size(2),
-        p.parting,
-        p.keys.len(),
-        p.cuts.len(),
-        made.report.findings.len()
+        "{}",
+        tr!(
+            "cli.make.summary.silicone",
+            file = file,
+            process = p.process,
+            material = p.material,
+            silicone = p.mold_material,
+            percent = f2(p.shrink_pct),
+            x = f1(size(0)),
+            y = f1(size(1)),
+            z = f1(size(2)),
+            height = f3(p.parting),
+            keys = p.keys.len(),
+            cuts = p.cuts.len(),
+            n = made.report.findings.len()
+        )
     );
     print_tail(out, &p.notes, &made.report);
     Ok(())

@@ -16,12 +16,32 @@ if [ $# -lt 4 ] || [ $# -gt 5 ]; then
   echo "usage: $0 <programs-root> <list-file> <fresh-out-dir> <control> [<ssh-host>|-]" >&2
   exit 2
 fi
-here=$(cd "$(dirname "$0")" && pwd)
-repo=$(cd "$here/../.." && pwd)
-root=$(cd "$1" && pwd)
-list=$(cd "$(dirname "$2")" && pwd)/$(basename "$2")
-mkdir -p "$3/postcheck"
-out=$(cd "$3" && pwd)
+# Physical paths throughout (cd -P, pwd -P): a logical `..` after a symlink would name a
+# different directory than the one the kernel created.
+here=$(cd -P "$(dirname "$0")" && pwd -P)
+repo=$(cd -P "$here/../.." && pwd -P)
+root=$(cd -P "$1" && pwd -P)
+list=$(cd -P "$(dirname "$2")" && pwd -P)/$(basename "$2")
+# Reserve a new run directory atomically. Reusing one can mix earlier interpreter
+# evidence with a failed or incomplete run; even an empty existing directory is refused.
+mkdir -p -- "$(dirname -- "$3")"
+# Use the syscall via Python (already needed for compare.py): some mkdir utilities
+# accept an existing directory when concurrent callers race to create it. Python prints
+# the physical path of the directory it created, as raw bytes, and every later write goes
+# there. A `/` after it keeps a path that ends in a line break whole: command substitution
+# strips trailing line breaks, and the `/` is removed after it.
+if ! out=$(python3 -I -c 'import os, sys
+try:
+    os.mkdir(sys.argv[1])
+except OSError:
+    sys.exit(1)
+sys.stdout.buffer.write(os.fsencode(os.path.realpath(sys.argv[1])) + b"/")
+' "$3"); then
+  echo "postcheck: output must be a new directory; choose a fresh output path" >&2
+  exit 2
+fi
+out=${out%/}
+mkdir -- "$out/postcheck"
 control=$4
 host=${5:--}
 

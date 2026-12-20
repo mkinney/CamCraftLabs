@@ -152,8 +152,8 @@
         "strip_undercut": { "max": 3, "unit": "%", "text": "not over, glass-filled nylon; one maker's grades (Zytel and Minlon)", "src": "dupont-zytel", "page": "12", "checked": true },
         "draft_min": { "min": 1, "unit": "deg", "text": "at least, on faces along the pull; glass-filled grades", "src": "darcom", "page": "6-2", "checked": true },
         "shrink_glass": { "text": "about a third to a half of the unfilled resin's shrinkage, less along the flow than across it", "src": "darcom", "page": "6-1", "checked": true },
-        "shrink_flow": { "open": "OPEN-RESIN-SHRINK", "checked": false },
-        "shrink_cross": { "open": "OPEN-RESIN-SHRINK", "checked": false },
+        "shrink_flow": { "text": "commonly about 0.2, and in some cases of strongly linear flow under 0.06", "src": "beaumont", "page": "PDF p. 42", "checked": true },
+        "shrink_cross": { "text": "across the flow is the direction that shrinks more; Table 3.1 lists PA66 with 30-35 % glass at an average linear shrinkage of 0.0070 in/in, not a number for each direction", "src": "beaumont", "page": "PDF p. 43 (Table 3.1)", "checked": true },
         "bend": { "text": "an L or U section closes inward at the bend, because the fibres turn at the inside corner; a generous inside radius or a brace reduces it", "src": "darcom", "page": "6-2", "checked": true },
         "wall": { "open": "OPEN-RESIN-WALL", "checked": false }
       }
@@ -183,8 +183,8 @@
         "strip_undercut": { "max": 2, "unit": "%", "text": "best avoided; at most this where the wall can flex", "src": "bayer-pmd", "page": "34", "checked": true },
         "draft_min": { "min": 1, "unit": "deg", "text": "at least, on faces along the pull; glass-filled grades", "src": "darcom", "page": "6-2", "checked": true },
         "shrink_glass": { "text": "about a third to a half of the unfilled resin's shrinkage, less along the flow than across it", "src": "darcom", "page": "6-1", "checked": true },
-        "shrink_flow": { "open": "OPEN-RESIN-SHRINK", "checked": false },
-        "shrink_cross": { "open": "OPEN-RESIN-SHRINK", "checked": false },
+        "shrink_flow": { "text": "commonly about 0.2, and in some cases of strongly linear flow under 0.06", "src": "beaumont", "page": "PDF p. 42", "checked": true },
+        "shrink_cross": { "text": "across the flow is the direction that shrinks more; the polyamides shrink more transverse to flow, and the table gives no glass-filled PA6 row nor a number for each direction", "src": "beaumont", "page": "PDF p. 44", "checked": true },
         "bend": { "text": "an L or U section closes inward at the bend, because the fibres turn at the inside corner; a generous inside radius or a brace reduces it", "src": "darcom", "page": "6-2", "checked": true },
         "wall": { "open": "OPEN-RESIN-WALL", "checked": false }
       }
