@@ -11,6 +11,7 @@ use crate::geom::{Mesh, V};
 use crate::material::Material;
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::Settings;
+use crate::text::{CATALOGS, f1, f2, language, one_or, tr};
 use findings::Severity;
 use serde::{Deserialize, Serialize};
 
@@ -50,10 +51,10 @@ impl Coolant {
     /// The name for people: `Flood`, `Mist`, `Air blast only`, `None (dry)`.
     pub fn label(self) -> &'static str {
         match self {
-            Coolant::Flood => "Flood",
-            Coolant::Mist => "Mist",
-            Coolant::Air => "Air blast only",
-            Coolant::Dry => "None (dry)",
+            Coolant::Flood => CATALOGS.text(language(), "coolant.label.flood"),
+            Coolant::Mist => CATALOGS.text(language(), "coolant.label.mist"),
+            Coolant::Air => CATALOGS.text(language(), "coolant.label.air"),
+            Coolant::Dry => CATALOGS.text(language(), "coolant.label.dry"),
         }
     }
 }
@@ -66,7 +67,7 @@ pub fn parse(text: &str) -> Result<Coolant, String> {
         "mist" | "mql" => Ok(Coolant::Mist),
         "air" | "air-blast" | "air-blast-only" => Ok(Coolant::Air),
         "none" | "dry" | "no" => Ok(Coolant::Dry),
-        _ => Err(format!("coolant '{text}': use flood, mist, air or none")),
+        _ => Err(tr!("coolant.parse", text = text)),
     }
 }
 
@@ -107,11 +108,12 @@ pub fn deep_features(brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Ve
         .filter(|g| g.is_hole() && g.depth > DEEP_HOLE_RATIO * 2.0 * g.radius)
         .map(|g| {
             let d = 2.0 * g.radius;
-            let text = format!(
-                "hole D{d:.2}, {:.1} mm deep ({:.1} x D) at {}",
-                g.depth,
-                g.depth / d,
-                p3(g.centre)
+            let text = tr!(
+                "coolant.hole",
+                d = f2(d),
+                depth = f1(g.depth),
+                ratio = f1(g.depth / d),
+                at = p3(g.centre)
             );
             (
                 g.depth,
@@ -127,12 +129,13 @@ pub fn deep_features(brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Ve
         .into_iter()
         .filter(|f| f.depth > DEEP_POCKET_RATIO * tool)
         .map(|f| {
-            let text = format!(
-                "pocket floor face {}, {:.1} mm deep ({:.1} x the {tool:.1} mm tool) near {}",
-                f.face,
-                f.depth,
-                f.depth / tool,
-                p3(f.at)
+            let text = tr!(
+                "coolant.pocket",
+                face = f.face,
+                depth = f1(f.depth),
+                ratio = f1(f.depth / tool),
+                tool = f1(tool),
+                at = p3(f.at)
             );
             let mut faces = vec![f.face];
             faces.extend(f.walls.iter().filter(|w| **w != f.face));
@@ -149,7 +152,7 @@ pub fn deep_features(brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Ve
 fn feature_list(list: &[Feature]) -> String {
     let mut parts: Vec<String> = list.iter().take(LISTED).map(|f| f.text.clone()).collect();
     if list.len() > LISTED {
-        parts.push(format!("and {} more", list.len() - LISTED));
+        parts.push(tr!("coolant.more", n = list.len() - LISTED));
     }
     parts.join("; ")
 }
@@ -173,35 +176,38 @@ pub fn check(
         Severity::Costly
     };
     let suffers = if features.is_empty() {
-        format!(
-            "The part has no hole deeper than {DEEP_HOLE_RATIO} x D and no pocket deeper than {DEEP_POCKET_RATIO} x the tool diameter, so the whole part pays in tool life and finish."
+        tr!(
+            "coolant.no_deep",
+            hole = DEEP_HOLE_RATIO,
+            pocket = DEEP_POCKET_RATIO
         )
     } else {
-        format!(
-            "Deep holes and pockets suffer first, because the chips must be carried out of them: {}.",
-            feature_list(features)
-        )
+        tr!("coolant.deep", features = feature_list(features))
     };
-    let extra = format!(
-        "{} wants {} ({}); the machine has {}. {} Source for this material: {}. {suffers}",
-        m.name,
-        need.need.label().to_lowercase(),
-        need.why,
-        have.label().to_lowercase(),
-        if need.tool_life_only {
-            "The source says that less coolant mainly shortens the tool life."
+    let extra = tr!(
+        "coolant.extra",
+        material = m.name,
+        need = need.need.label().to_lowercase(),
+        why = need.why,
+        have = have.label().to_lowercase(),
+        consequence = if need.tool_life_only {
+            tr!("coolant.tool_life")
         } else {
-            "With less, the cut runs hot and the chips stay in the cut."
+            tr!("coolant.hot")
         },
-        need.source
+        source = need.source,
+        suffers = suffers
     );
     let detail = if features.is_empty() {
-        "whole part (the work material and the machine's coolant)".to_string()
+        tr!("coolant.whole")
     } else {
-        format!(
-            "whole part; {} deep feature{}",
-            features.len(),
-            if features.len() == 1 { "" } else { "s" }
+        tr!(
+            one_or(
+                features.len(),
+                "coolant.features.one",
+                "coolant.features.other"
+            ),
+            n = features.len()
         )
     };
     Some(hit(
@@ -209,16 +215,17 @@ pub fn check(
         HitSpec {
             rule: "MACH-COOLANT",
             severity: Some(severity),
-            what: format!(
-                "{} ({id}) wants {}, the machine has {}",
-                m.name,
-                need.need.label().to_lowercase(),
-                have.label().to_lowercase()
+            what: tr!(
+                "coolant.what",
+                material = m.name,
+                id = id,
+                need = need.need.label().to_lowercase(),
+                have = have.label().to_lowercase()
             ),
             detail,
             measure: Some((
-                format!("machine coolant: {}", have.id()),
-                format!("{} or more", need.need.id()),
+                tr!("coolant.measure", have = have.id()),
+                tr!("coolant.limit", need = need.need.id()),
             )),
             extra,
             faces: features.iter().flat_map(|f| f.faces.clone()).collect(),
@@ -228,46 +235,5 @@ pub fn check(
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn the_choices_read_and_order() {
-        assert_eq!(parse("Flood"), Ok(Coolant::Flood));
-        assert_eq!(parse(" mist "), Ok(Coolant::Mist));
-        assert_eq!(parse("air blast"), Ok(Coolant::Air));
-        assert_eq!(parse("dry"), Ok(Coolant::Dry));
-        assert_eq!(parse("none"), Ok(Coolant::Dry));
-        assert!(parse("oil").is_err_and(|e| e.contains("flood, mist, air or none")));
-        assert!(Coolant::Dry < Coolant::Air && Coolant::Air < Coolant::Mist);
-        assert!(Coolant::Mist < Coolant::Flood);
-        assert_eq!(Coolant::default(), Coolant::Flood);
-        for c in ALL {
-            assert_eq!(parse(c.id()), Ok(c));
-        }
-    }
-
-    #[test]
-    fn the_ids_are_the_json_names() {
-        for c in ALL {
-            let j = serde_json::to_string(&c).expect("json");
-            assert_eq!(j, format!("\"{}\"", c.id()));
-            let back: Coolant = serde_json::from_str(&j).expect("back");
-            assert_eq!(back, c);
-        }
-        let dry: Coolant = serde_json::from_str("\"dry\"").expect("dry");
-        assert_eq!(dry, Coolant::Dry);
-    }
-
-    #[test]
-    fn a_long_list_is_cut_and_counted() {
-        let list: Vec<Feature> = (0..8)
-            .map(|i| Feature {
-                text: format!("f{i}"),
-                faces: vec![i],
-            })
-            .collect();
-        assert_eq!(feature_list(&list), "f0; f1; f2; f3; f4; f5; and 2 more");
-        assert_eq!(feature_list(&list[..2]), "f0; f1");
-    }
-}
+#[path = "coolant_tests.rs"]
+mod tests;
