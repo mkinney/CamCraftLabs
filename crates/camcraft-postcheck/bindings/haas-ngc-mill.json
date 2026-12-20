@@ -42,6 +42,8 @@
      "fact": {"subject": "G85", "qualifier": "", "predicate": "requires_word", "object": "Z", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 416}},
     {"check": "cycle-words", "codes": ["G86"], "words": "Z", "severity": "error",
      "fact": {"subject": "G86", "qualifier": "", "predicate": "requires_word", "object": "Z", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 417}},
+    {"check": "cycle-words", "codes": ["G89"], "words": "P", "severity": "warning",
+     "fact": {"subject": "G89", "qualifier": "", "predicate": "requires_word", "object": "P", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 418}},
     {"check": "cycle-words", "codes": ["G89"], "words": "Z", "severity": "error",
      "fact": {"subject": "G89", "qualifier": "", "predicate": "requires_word", "object": "Z", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 418}},
 
@@ -58,6 +60,11 @@
     {"check": "inverse-time-every-block", "severity": "error",
      "fact": {"subject": "G93", "qualifier": "", "predicate": "requires_word", "object": "F", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 420}},
 
+    {"check": "skip-feed", "severity": "error",
+     "fact": {"subject": "G31", "qualifier": "", "predicate": "requires_word", "object": "F", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 372}},
+    {"check": "skip-axis", "severity": "error",
+     "fact": {"subject": "G31", "qualifier": "", "predicate": "requires_word", "object": "at least one axis (X, Y, Z, A, B, or C)", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 372}},
+
     {"check": "arc-radius-endpoint", "severity": "error",
      "fact": {"subject": "G02 R", "qualifier": "", "predicate": "limit", "object": "cannot program a full 360-degree circle", "source": "Haas Mill Programming Workbook", "page": 39}},
     {"check": "arc-radius-and-centre", "severity": "error",
@@ -69,8 +76,12 @@
      "fact": {"subject": "G12", "qualifier": "", "predicate": "requires_word", "object": "I", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 368}},
     {"check": "word", "word": {"codes": ["G13"], "letters": "I", "needed": true}, "severity": "warning",
      "fact": {"subject": "G13", "qualifier": "", "predicate": "requires_word", "object": "I", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 368}},
+    {"check": "word", "word": {"codes": ["M109"], "letters": "P", "needed": true}, "severity": "warning",
+     "fact": {"subject": "M109", "qualifier": "", "predicate": "requires_word", "object": "P", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 489}},
     {"check": "word", "word": {"codes": ["G4"], "letters": "P", "needed": true}, "severity": "warning",
      "fact": {"subject": "G04", "qualifier": "", "predicate": "requires_word", "object": "P", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 366}},
+    {"check": "word", "word": {"codes": ["G10"], "letters": "P", "needed": true}, "severity": "warning",
+     "fact": {"subject": "G10", "qualifier": "", "predicate": "requires_word", "object": "P", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 367}},
     {"check": "word", "word": {"codes": ["G43"], "letters": "H", "needed": true}, "severity": "warning",
      "fact": {"subject": "G43", "qualifier": "", "predicate": "requires_word", "object": "H", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 380}},
     {"check": "word", "word": {"codes": ["G44"], "letters": "H", "needed": true}, "severity": "warning",

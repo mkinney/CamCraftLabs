@@ -22,7 +22,7 @@ use std::path::Path;
 
 /// The files whose texts are still in the code. Take a file out when its texts move to the
 /// catalog; a new file writes its texts there from the start.
-const NOT_YET: [&str; 23] = [
+const NOT_YET: [&str; 16] = [
     "cast.rs",
     "cast_feed.rs",
     "cast_findings.rs",
@@ -33,13 +33,6 @@ const NOT_YET: [&str; 23] = [
     "cast_part.rs",
     "check.rs",
     "data.rs",
-    "fit.rs",
-    "fit_checks.rs",
-    "make_cavities.rs",
-    "make_runner.rs",
-    "make_script.rs",
-    "make_three_parts.rs",
-    "make_three_plate.rs",
     "material.rs",
     "mesh.rs",
     "rubber.rs",
@@ -49,13 +42,16 @@ const NOT_YET: [&str; 23] = [
 ];
 
 /// What reads as words but is no text, as (file, literal): the angle of a SolidCraft step, a
-/// path in a serde attribute, the name that SolidCraft itself gives a body, and the commands that
-/// the page shows as code.
-const NOT_TEXT: [(&str, &str); 9] = [
+/// path in a serde attribute, the name of a body that a later step of the script asks for, and the
+/// commands that the page shows as code.
+const NOT_TEXT: [(&str, &str); 12] = [
     ("draft.rs", "{} deg"),
     ("make_plan.rs", "Option::is_none"),
     ("make_plan.rs", "String::is_empty"),
     ("make_runner_shape.rs", "Option::is_none"),
+    ("make_script.rs", "{} deg"),
+    ("make_script.rs", "Mold"),
+    ("make_script.rs", "Tool {i}"),
     ("page.rs", "<code>mold make</code>"),
     ("page.rs", "<code>mold make --process</code>"),
     ("page.rs", "<code>--machine</code>"),

@@ -13,7 +13,9 @@ mod arc;
 mod arc_checks;
 mod axis_word;
 pub mod binding;
+mod block_words;
 mod blocks;
+mod builtin;
 mod comp;
 mod cycle;
 mod cycle_words;
@@ -28,6 +30,7 @@ pub mod report;
 mod rotation;
 mod rule;
 mod run;
+mod skip;
 pub mod state;
 mod steps;
 mod transform;
@@ -36,6 +39,7 @@ mod unread;
 pub mod words;
 
 pub use binding::{Binding, FactRef, Item, Rule, Severity, Switch};
+pub use block_words::WordForm;
 pub use limits::Limits;
 pub use report::{Category, Checked, Cite, Coverage, Finding, Report};
 
