@@ -18,7 +18,8 @@ An addition to [663-post-checker.md](663-post-checker.md), whose rules hold here
 | change of plane while it is on | listed | listed | error: to G18, G19 | error |
 | a code refused while it is on | error: G54 to G59.3, G54.1, G28, G30, G47, G10 L1/L10/L11 | error: G54 to G59.3, G28, G30, G38.2 to G38.5, G10 L1/L10/L11 | error: M0, M1, M2, M30, M96, G31, G35, G36, G103, G136 | error: G45 to G48; warning: M2, M30 |
 | G40, G41 or G42 in G2 or G3 mode, as a start or a cancel | no fact | no fact | no fact | error |
-| G41 or G42 again in an arc | error: already on | error: already on | listed | listed |
+| G41 or G42 again in an arc | error: already on | error: already on | error: a change of side | listed |
+| a change of D in an arc | no fact | no fact | error | no fact |
 | the first move after G41 or G42 is an arc | warning | listed | error | error |
 | the first move after G40 is an arc | error | error | error | error |
 | G41.1, G42.1 with no D | no fact | error | no fact | not compensation |
@@ -73,10 +74,19 @@ An addition to [663-post-checker.md](663-post-checker.md), whose rules hold here
 
 **Cost to change.** One rule in the binding.
 
+### Haas: a change of D or side in an arc
+
+**Decided.** A rule `comp-change-in-arc` cites the Haas fact that the D offset and the side cannot change in a circular block (96-8210, PDF p. 252). While compensation stays on, an arc block with a D other than the active one, or with G42 while G41 is on (or the other way), is an error. The same D or side again is no change and stays quiet. The walk now keeps the last G40, G41 or G42 and the last D word; both are not known after a call, a branch or a D with an expression, and then the block is listed. A change in a straight move, or a D in a block of the arc mode with no move, is not this fault. The other three controls have no such fact: a G41 or G42 in an arc stays listed there, as before.
+
+**Why.** It was in the list of what the checker can miss: a post that writes the D of the next tool, or a side change, on the arc of a contour. The control stops in the middle of the pass.
+
+**Dropped.** Refusing every D or G41 and G42 in an arc: the fact speaks of a change, and the same offset again (D1 after D1.0) is none.
+
+**Cost to change.** One rule in the binding.
+
 ### What it can miss
 
 - A code that needs compensation off, after a call or a branch that may have left it on: only the call or the branch is listed.
-- On Haas, a change of side or of D in an arc: a block with G41 or G42 is listed, a D alone is not.
 - On FANUC, a G54 to G59 in the start-up block, which the operator's manual says not to command.
 - A category that a control covers in part: the table above shows the parts. The report says "not covered" only for a category with no rule at all.
 - On Haas, a G40 alone in its block waits for the next X or Y move. An M30 before that move is not reported.
