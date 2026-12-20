@@ -38,6 +38,8 @@ jobs:
           sparse-checkout: |
             crates/app/tests/golden/nc
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
+      - name: Comparison location regressions
+        run: python3 -I -m unittest discover -s harness/postcheck-rs274 -p 'test_*.py' -v
       - name: Goldens of all four controls, no errors
         env:
           CAMCRAFT_GOLDENS: ${{ github.workspace }}/camcraft/crates/app/tests/golden/nc

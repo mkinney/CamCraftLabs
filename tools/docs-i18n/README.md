@@ -70,8 +70,31 @@ The check cannot see a wrong meaning: a lost "not" passes. That needs a reader.
 
 `<memory>/<lang>/<page>.jsonl`, one JSON object per segment: `hash` (of the English text), `source`, `text`, `model`,
 `date`, `reviewed` (`yes` or `no`), `other_sense`. A new translation is `no`. A person who has read a segment changes
-it to `yes`; the tool never replaces such a segment. A page with an unreviewed segment has a "machine translation"
+it to `yes`; `apply` never replaces such a segment. A page with an unreviewed segment has a "machine translation"
 notice.
+
+## Feedback from a reader
+
+The "Suggest a change" footer of a preview opens an issue with the label `docs-feedback`. `feedback` takes it back into
+the memory:
+
+```sh
+gh issue view 900 --json number,body > 900.json     # the tool itself uses no network
+$tool feedback --repo ../Camcraft --ref COMMIT --path docs/user-guide --memory memory --issue 900.json
+```
+
+It finds the paragraph on the page (also when it was copied without its Markdown marks), prints the English text, the
+text of now and the new text, and runs the checks of `apply`. Nothing is stored. The issue can be from anybody and can
+hold a remark instead of a better text, which the checks do not see: **a person who knows the language reads the three
+texts** and then runs the command again with `--accept`. The segment is then `reviewed: yes`, with `feedback
+CamCraftLabs#900` after the old `model`. Build the pages again after that. `--ref` is the commit that the pages are
+built from.
+
+- `--text FILE` gives the whole new paragraph, as the page shows it and with its Markdown marks. It is needed when the
+  suggestion is a remark or has lost its code marks or links.
+- `--segment ID` names the paragraph when the text of the issue finds none or more than one; the command lists ids.
+- `--other-sense TERM` as `other_sense` in an answer.
+- An issue about the English text stores nothing: the command prints where the English page is.
 
 ## What the build adds to a page
 

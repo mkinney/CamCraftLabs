@@ -5,9 +5,10 @@
 use super::{Action, Edit, actions_for, plan, round};
 use crate::analysis::Analysis;
 use crate::brep::Brep;
-use crate::fix::{self, Outcome};
+use crate::fix::{self, Outcome, f3};
 use crate::geom::{Mesh, V, cross, len, sub};
 use crate::settings::Settings;
+use crate::text::{f2, tr};
 use serde::Serialize;
 
 /// Distance of `p` from the line through `at` along unit `axis`.
@@ -38,10 +39,7 @@ pub fn accept(
                 }
         });
     if still {
-        return Err(format!(
-            "after the fix the check still finds {} at finding {}; nothing was changed",
-            e.gone_rule, e.number
-        ));
+        return Err(tr!("fix.still_found", rule = e.gone_rule, n = e.number));
     }
     // A radius may grow, or a chamfer take away, more than the finding's own edges: the other
     // edges of the same feature. The change is then between the two.
@@ -53,9 +51,10 @@ pub fn accept(
         None => (grown - e.volume_change).abs() <= slack,
     };
     if !ok {
-        return Err(format!(
-            "the changed part's volume changed by {grown:.3} mm^3, not the {:.3} mm^3 of the fix; nothing was changed",
-            e.volume_change
+        return Err(tr!(
+            "fix.volume_changed",
+            grown = f3(grown),
+            want = f3(e.volume_change)
         ));
     }
     let mut o = fix::compare(before, after, &[], e.near);
@@ -94,18 +93,10 @@ pub fn offers(brep: &Brep, a: &Analysis, s: &Settings) -> Vec<Offer> {
         for action in actions_for(&f.rule_id) {
             let n = i + 1;
             let got = match action {
-                Action::GrowRadius => round(brep, a, n, s).map(|r| {
-                    format!(
-                        "inside radius R{:.2} grown to R{} by the Fillet feature that made it",
-                        r.radius, r.new_radius
-                    )
-                }),
-                Action::Chamfer => crate::chamferfix::bevel(brep, a, n, s).map(|b| {
-                    format!(
-                        "{}, in the Fillet feature that made it",
-                        crate::chamferfix::words(&b)
-                    )
-                }),
+                Action::GrowRadius => round(brep, a, n, s)
+                    .map(|r| tr!("fix.radius.offer", r = f2(r.radius), tool = r.new_radius)),
+                Action::Chamfer => crate::chamferfix::bevel(brep, a, n, s)
+                    .map(|b| tr!("fix.chamfer.offer", what = crate::chamferfix::words(&b))),
                 _ => plan(brep, a, &mesh, n, action, s).map(|e| e.text),
             };
             let (ok, text) = match got {

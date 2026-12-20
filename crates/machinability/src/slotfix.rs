@@ -13,6 +13,7 @@ use crate::brep::{Brep, Face, edge_len};
 use crate::geom::{Mesh, V, add, cross, dot, len, scale, sub, unit};
 use crate::holefix::{Action, DEEP_NARROW, Edit, finding};
 use crate::settings::Settings;
+use crate::text::{f1, f2, tr};
 use serde_json::json;
 
 /// Common end mill diameters, mm: metric.
@@ -56,9 +57,9 @@ pub fn cutters() -> Vec<Cutter> {
         .chain(INCH.iter().map(|&(n, k)| Cutter {
             d: 25.4 * f64::from(n) / f64::from(k),
             name: if k == 1 {
-                format!("{n} in")
+                tr!("fix.widen.inch", size = n)
             } else {
-                format!("{n}/{k} in")
+                tr!("fix.widen.inch", size = format!("{n}/{k}"))
             },
         }))
         .collect();
@@ -127,10 +128,6 @@ fn behind(mesh: &Mesh, f: &Face) -> Option<f64> {
         .min_by(|a, b| a.total_cmp(b))
 }
 
-fn f2(x: f64) -> String {
-    format!("{x:.2}")
-}
-
 /// The walls of the slot of `floor`: the faces beside it that stand along `d` and face the slot
 /// (`inside` is a point in the slot). A face beside the floor that stands along `d` but faces
 /// away is an open end and is left as it is.
@@ -144,16 +141,18 @@ fn walls(brep: &Brep, floor: usize, d: V, inside: V, number: usize) -> Result<Ve
             let f = brep
                 .faces
                 .get(k)
-                .ok_or_else(|| format!("finding {number}: face {k} is not in the part"))?;
+                .ok_or_else(|| tr!("fix.widen.no_face", n = number, face = k))?;
             let wall = match (f.kind.as_str(), f.axis, f.concave) {
                 ("plane", ..) if dot(f.normal, d).abs() < 1e-3 => {
                     dot(sub(inside, brep.centre(f)), f.normal) > 0.0
                 }
                 ("cylinder", Some(a), Some(true)) if dot(unit(a), d).abs() > 0.9999 => true,
                 _ => {
-                    return Err(format!(
-                        "finding {number}: face {k} beside the floor is not an upright wall or a round end ({}); widen the slot where it was made",
-                        f.kind
+                    return Err(tr!(
+                        "fix.widen.not_wall",
+                        n = number,
+                        face = k,
+                        kind = f.kind
                     ));
                 }
             };
@@ -215,51 +214,52 @@ pub fn widen(
     s: &Settings,
 ) -> Result<Edit, String> {
     finding(a, number, &[DEEP_NARROW])?;
-    let mark = a.marks.get(number - 1).ok_or("a finding without a mark")?;
-    let floor = *mark.faces.first().ok_or("a finding without faces")?;
+    let mark = a.marks.get(number - 1).ok_or_else(|| tr!("fix.no_mark"))?;
+    let floor = *mark.faces.first().ok_or_else(|| tr!("fix.no_faces"))?;
     let f = brep
         .faces
         .get(floor)
-        .ok_or_else(|| format!("finding {number}: its floor is not in the part"))?;
+        .ok_or_else(|| tr!("fix.widen.no_floor", n = number))?;
     let d = unit(f.normal);
     let (_, width, depth, probe) = crate::walls::across(mesh, mark.at, d)
-        .ok_or_else(|| format!("finding {number}: no wall found on both sides of the floor"))?;
+        .ok_or_else(|| tr!("fix.widen.no_walls", n = number))?;
     let c = cutter_for(width, depth, s.max_depth_ratio).ok_or_else(|| {
-        format!(
-            "finding {number}: no common cutter up to 25 mm (1 in) reaches {} mm within {} x its diameter",
-            f2(depth),
-            s.max_depth_ratio
+        tr!(
+            "fix.widen.no_cutter",
+            n = number,
+            depth = f2(depth),
+            ratio = s.max_depth_ratio
         )
     })?;
     let delta = (c.d - width) / 2.0;
     let walls = walls(brep, floor, d, add(mark.at, scale(d, 0.05)), number)?;
     if probe.iter().any(|w| !walls.contains(w)) {
-        return Err(format!(
-            "finding {number}: the walls across the slot are not beside its floor; widen it where it was made"
-        ));
+        return Err(tr!("fix.widen.walls_apart", n = number));
     }
     let mut points = Vec::new();
     for &k in &walls {
         let w = brep
             .faces
             .get(k)
-            .ok_or_else(|| format!("finding {number}: face {k} is not in the part"))?;
-        let t = behind(mesh, w)
-            .ok_or_else(|| format!("finding {number}: no material found behind face {k}"))?;
+            .ok_or_else(|| tr!("fix.widen.no_face", n = number, face = k))?;
+        let t =
+            behind(mesh, w).ok_or_else(|| tr!("fix.widen.nothing_behind", n = number, face = k))?;
         let left = t - delta;
         let h = brep.extent(w, d);
         if left < s.min_wall || h > s.max_wall_ratio * left {
-            return Err(format!(
-                "finding {number}: no room to widen: the wall behind face {k} is {} mm thick, and widening the slot to {} ({} mm) leaves {} mm, below the thin-wall limits ({} mm, height at most {} x the thickness)",
-                f2(t),
-                c.name,
-                f2(c.d),
-                f2(left),
-                s.min_wall,
-                s.max_wall_ratio
+            return Err(tr!(
+                "fix.widen.no_room",
+                n = number,
+                face = k,
+                t = f2(t),
+                cutter = c.name,
+                d = f2(c.d),
+                left = f2(left),
+                wall = s.min_wall,
+                ratio = s.max_wall_ratio
             ));
         }
-        points.push(point_on(w).ok_or_else(|| format!("finding {number}: face {k} has no mesh"))?);
+        points.push(point_on(w).ok_or_else(|| tr!("fix.widen.no_mesh", n = number, face = k))?);
     }
     let reach = f
         .vertices
@@ -280,13 +280,13 @@ pub fn widen(
             "faces": points, "distance": -delta}})],
         volume_change: -removed(brep, &walls, d, delta),
         volume_most: None,
-        text: format!(
-            "slot {} mm wide made {} mm wide for a {} end mill, {} mm deep: {:.1} x the cutter",
-            f2(width),
-            f2(c.d),
-            c.name,
-            f2(depth),
-            depth / c.d
+        text: tr!(
+            "fix.widen.done",
+            width = f2(width),
+            to = f2(c.d),
+            cutter = c.name,
+            depth = f2(depth),
+            ratio = f1(depth / c.d)
         ),
     })
 }

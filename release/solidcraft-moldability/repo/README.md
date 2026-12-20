@@ -21,7 +21,7 @@ it with SolidCraft headless and publishes it, plus this README, the changelog an
 code (`crates/moldability-plugin`, with the checks in `crates/mold`), its issues and its guide are in
 CamCraftLabs.
 
-![A part checked in SolidCraft: the count and the findings, most serious first](docs/images/05-checked-count-and-findings.png)
+![A part checked in SolidCraft: the count and the findings, most serious first](docs/cover.png)
 
 | | |
 |---|---|

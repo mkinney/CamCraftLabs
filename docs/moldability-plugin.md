@@ -195,13 +195,17 @@ text for the Workshop (`summary`, `category`, `tags`) is `META["moldability"]` i
 `release/solidcraft-machinability/workshop.py`, and its permissions come from `plugin.json`
 (`commands:file`, `files:read`, `files:write`; no clock).
 
-**Cover and gallery.** `release/solidcraft-moldability/repo/docs/cover.png` is the panel on the
-sample part below (the count and the first rows in view), 1200 x 900, cropped to the window below
-SolidCraft's top bar (no logo, no account name, no path); `workshop.COVER` is in
-`EXTRAS["moldability"]`. The gallery after it is `workshop.GALLERY["moldability"]`: the README's
-pictures 07, 06, 08 and 09, which are 1200 x 900 too. The release lists the cover first, then the
-gallery, each as an `image`; the tests refuse a listed picture of another size, a cover without its
-`EXTRAS` entry and a damaged PNG (`test_workshop.py`, `test_publish_plugins.py`).
+**Cover, gallery and page.** `release/solidcraft-moldability/repo/docs/cover.png` is the panel on
+the sample part below (the count and the first rows in view), 1200 x 900, cropped to the window
+below SolidCraft's top bar (no logo, no account name, no path); it is also the README's first
+picture (it was `05-checked-count-and-findings.png`, a byte-for-byte copy, until the Workshop page
+of the listing study). The gallery after it is `workshop.GALLERY["moldability"]`: the README's
+pictures 07, 06, 08 and 09, which are 1200 x 900 too. The Workshop's About tab is
+`repo/docs/workshop.md` (`workshop.DESCRIPTION`): the cover, then one section and one picture per
+feature, in the gallery's order. The release lists the cover first, then the gallery, each as an
+`image`; the tests refuse a listed picture that is not 4:3 and at least 1200 x 900, a picture of the
+page that is not listed or out of order, a relative link on the page, a cover without its `EXTRAS`
+entry and a damaged PNG (`test_workshop.py`, `test_publish_plugins.py`).
 SolidCraft is opened only from a desk session or with the owner's leave for the job (see below).
 
 ## README screenshots
@@ -218,7 +222,7 @@ the owner allowed to, never from another background job (it crashed SolidCraft t
 them in a build that offers **Install from URL…**: every build this plugin supports does, except the
 Mac App Store build (CamCraftLabs#307), and the picture `02` is that dialog.
 
-The sample part of 05, 06 and 07 is made in SolidCraft (mm) from `solid.box` 80 x 50 x 22 at
+The sample part of the cover, 06 and 07 is made in SolidCraft (mm) from `solid.box` 80 x 50 x 22 at
 (-40, -25, 0), a `cut` box 76 x 46 x 21 at (-38, -23, 2) (2 mm walls, open top), a `join` cylinder
 D12 x 15 at (22, 0, 1) with a `cut` D3 x 20 at (22, 0, -1) (a boss), a `join` box 36 x 2 x 15 at
 (-34, -1, 1) (a rib) and a `cut` box 12 x 4 x 6 at (-6, 22, 9) (a window in the +Y wall): 10
@@ -228,7 +232,7 @@ findings. 08 and 09 are `tools/mold-parts/wall.json` and `clean.json`.
 |---|---|---|
 | `02-install-from-github.png` | Type the repository in the install dialog | The dialog with `mkinney/solidcraft-moldability` |
 | `03-permission-screen.png` | **Review package** | The version, the `file` command group and the folder request; not the chosen folder's path |
-| `05-checked-count-and-findings.png` | The sample part, **Moldability** | The panel with the count (10 findings) and the first rows |
+| `../cover.png` (the README's first picture, the Workshop cover) | The sample part, **Moldability** | The panel with the count (10 findings) and the first rows |
 | `06-draft-marked-on-model.png` | The sample part, click the inside draft finding | Its faces selected |
 | `07-undercut-marked-on-model.png` | The sample part, click the undercut finding | Its faces selected (the sides of the window in the wall) |
 | `08-thin-wall-marked-on-model.png` | `wall.json`, click the wall finding | The finding's faces selected |
@@ -246,7 +250,7 @@ that the README does not show, and one without alt text.
 In the README, before `## Install`:
 
 ```markdown
-![A part checked in SolidCraft: the count and the findings, most serious first](docs/images/05-checked-count-and-findings.png)
+![A part checked in SolidCraft: the count and the findings, most serious first](docs/cover.png)
 
 | | |
 |---|---|

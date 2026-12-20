@@ -65,11 +65,12 @@ class Glossary:
             raise ValueError('the glossary has no language %s' % lang)
         self.lang, self._ct = lang, ct
         self._terms, _ = ct.compile_terms(folder)
+        canonical = termbase.meanings(folder)
         self.entries: dict[str, Entry] = {}
         for r in termbase.language_rows(folder, lang):
             if r['origin'] in skip:
                 continue
-            e = self.entries.setdefault(r['term'], Entry(r['term'], r['meaning']))
+            e = self.entries.setdefault(r['term'], Entry(r['term'], canonical.get(r['term'], r['meaning'])))
             found = words_of(r['native_term'])
             into = e.words if r['confidence'] in SOLID else e.hints
             into += [w for w in found if w not in into]

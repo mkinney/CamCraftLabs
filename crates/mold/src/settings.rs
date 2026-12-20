@@ -145,6 +145,23 @@ impl Settings {
             && (self.texture_faces.is_empty() || self.texture_faces.contains(&id))
     }
 
+    /// The draft in degrees that the texture adds to `base`, at `per_mm` degrees for each mm of its
+    /// depth. A depth whose draft comes to 90 degrees is refused: a face with that much draft lies
+    /// across the pull, so the depth is a slip, most often of the unit.
+    pub fn texture_draft(&self, base: f64, per_mm: f64) -> Result<f64, String> {
+        let depth = self.texture_depth.unwrap_or(0.0);
+        let more = depth * per_mm;
+        if base + more < 90.0 {
+            return Ok(more);
+        }
+        let most = ((90.0 - base) / per_mm * 100.0).floor() / 100.0;
+        Err(format!(
+            "texture {depth} mm deep: it would need {:.0} deg of draft, which no wall can have; \
+             give the depth in mm, at most {most} for this material",
+            base + more
+        ))
+    }
+
     /// The parting height for a part whose extent along the pull starts at `low`.
     pub fn parting_at(&self, low: f64) -> f64 {
         self.parting.unwrap_or(low)

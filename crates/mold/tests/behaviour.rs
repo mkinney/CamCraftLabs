@@ -111,6 +111,25 @@ fn only_the_named_faces_carry_the_texture() {
 }
 
 #[test]
+fn a_texture_too_deep_for_any_draft_is_refused_not_a_crash() {
+    // 1 + 1.5 x depth / 0.025 deg: 1.48 mm asks for 89.8 deg, 1.5 mm for 91.
+    let textured = |depth: f64| Settings {
+        texture_depth: Some(depth),
+        ..Settings::default()
+    };
+    // Its walls along the pull are measured by MOLD-WALL-VAR, where 91 deg stopped the program.
+    let name = "boss-pim";
+    let b = machinability::reader::load(&data("make/boss-pim.halves.brep.json")).expect("part");
+    assert!(check(name, &b, &textured(1.48)).is_ok());
+    for (depth, deg) in [(1.5, "91 deg"), (3.0, "181 deg"), (25.0, "1501 deg")] {
+        let e = check(name, &b, &textured(depth)).expect_err("refused");
+        assert!(e.contains(deg) && e.contains("at most 1.48"), "{e}");
+    }
+    // A depth so large that the draft is not a finite number.
+    assert!(check(name, &b, &textured(1e308)).is_err());
+}
+
+#[test]
 fn the_draft_finding_offers_a_solid_draft_step_on_its_faces() {
     let b = part("draft");
     let c = check("draft", &b, &Settings::default()).expect("check");
