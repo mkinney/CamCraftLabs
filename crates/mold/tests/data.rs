@@ -71,9 +71,9 @@ fn every_glass_filled_plastic_names_both_shrinkage_directions() {
         filled += 1;
         let mat = mold::material::from_row(id, row).expect("row");
         let share = mat.shrink_flow.and_then(|c| c.text).expect("share");
-        // Both shares of the source, and no number that would read as a limit.
+        // Both shares of the source, the lower one only for some cases, and no limit.
         assert!(
-            share.contains("0.2") && share.contains("0.06"),
+            share.contains("0.2") && share.contains("in some cases") && share.contains("0.06"),
             "{id}: {share}"
         );
         assert!(row.values["shrink_flow"].max.is_none(), "{id}: a limit");

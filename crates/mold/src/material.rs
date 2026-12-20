@@ -113,7 +113,7 @@ pub struct Material {
     pub glass: Option<Cited>,
     /// The shrinkage a fibre-filled grade takes along the flow, as a share of the across-flow
     /// shrinkage (CamCraftLabs#645); None for an unfilled resin. A text, because the source gives
-    /// a common share and a lower one for a strongly linear flow, and no limit.
+    /// a common share and a lower one for some cases of strongly linear flow, and no limit.
     pub shrink_flow: Option<Cited>,
     /// The note on the across-flow shrinkage of a fibre-filled grade (CamCraftLabs#645); None
     /// for an unfilled resin.

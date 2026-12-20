@@ -116,7 +116,7 @@ fn a_one_way_flow_shows_both_scale_factors_with_the_cited_shares() {
         let t = &f.why.text;
         for part in [
             "(1 + s) across the flow and (1 + f s) along it",
-            "commonly about 0.2, and under 0.06 in a strongly linear flow",
+            "commonly about 0.2, and in some cases of strongly linear flow under 0.06",
             "Beaumont, Runner and Gating Design Handbook (Hanser), PDF p. 42",
             "with the resin maker or a trial",
         ] {

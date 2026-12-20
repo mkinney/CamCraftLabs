@@ -2,7 +2,7 @@
   "severity": "note",
   "title": "Cavity scaled by the shrinkage",
   "why": "The plastic shrinks as it cools, so the cavity is made larger by the material's shrinkage.",
-  "numbers": "Cavity = part x (1 + s); example a 6 in part at 0.010 in/in makes a 6.060 in cavity. s per material in materials.json; an epoxy tool adds its own cure shrink. Glass-filled grades shrink about a third to a half of the unfilled resin (DARCOM-P 706-314) and, where the flow runs one way, take two scale factors: (1 + s) across the flow and (1 + f s) along it, with f commonly about 0.2 and under 0.06 in a strongly linear flow (Beaumont, PDF p. 42); the table of average linear shrinkages is Beaumont PDF p. 43, and a number for each direction in per cent is still open (OPEN-RESIN-SHRINK).",
+  "numbers": "Cavity = part x (1 + s); example a 6 in part at 0.010 in/in makes a 6.060 in cavity. s per material in materials.json; an epoxy tool adds its own cure shrink. Glass-filled grades shrink about a third to a half of the unfilled resin (DARCOM-P 706-314) and, where the flow runs one way, take two scale factors: (1 + s) across the flow and (1 + f s) along it, with f commonly about 0.2 and in some cases of strongly linear flow under 0.06 (Beaumont, PDF p. 42); the table of average linear shrinkages is Beaumont PDF p. 43, and a number for each direction in per cent is still open (OPEN-RESIN-SHRINK).",
   "open": [
     "OPEN-RESIN-SHRINK"
   ],
