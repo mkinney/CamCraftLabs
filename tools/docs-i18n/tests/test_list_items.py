@@ -37,6 +37,19 @@ class ListItems(unittest.TestCase):
             self.assertEqual(texts('Do this:\n%s Go\n' % mark), [('paragraph', 'Do this:'), ('item', 'Go')])
             self.assertEqual(texts('- Do this:\n  %s Go\n' % mark), [('item', 'Do this:'), ('item', 'Go')])
 
+    def test_a_list_that_opens_on_the_line_of_its_outer_item(self):
+        for page in ('- 1. One\n  2. Two\n  3. Three\n', '- - 4. One\n    5. Two\n  - Three\n', '- 1.\n  2. Two\n',
+                     '- 1.     code\n  2. Two\n', '-\t1. One\n\t2. Two\n', '> - 1. One\n>   2. Two\n'):
+            self.assertEqual(segment.render(segment.parse(page), lambda s: s.text), page)
+            self.assertEqual(len(texts(page)), page.count('\n'), page)
+        self.assertEqual(texts('- 1. In the year\n     1986. A good one.\n'), [('item', '1. In the year 1986. A good one.')])
+        self.assertEqual(texts('- 1. One\n\n     More.\n  2. Two\n'),
+                         [('item', '1. One'), ('paragraph', 'More.'), ('item', 'Two')])
+
+    def test_a_list_after_an_item_that_starts_with_a_heading_or_a_quote(self):
+        for first in ('## Title', '> Words'):
+            self.assertEqual(texts('- %s\n  2. Two\n' % first), [('item', first), ('item', 'Two')])
+
     def test_check_finds_a_page_that_joined_the_steps(self):
         joined = STEPS.replace('More on\n   step two.\n3. Three\n4. Four', 'More on step two. 3. Three 4. Four')
         self.assertTrue(any(e.startswith('structure') for e in checks.page_errors(STEPS, joined)))
