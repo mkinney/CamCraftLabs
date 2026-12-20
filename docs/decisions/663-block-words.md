@@ -11,9 +11,9 @@ summary: "Post checker: LinuxCNC refuses G5, G5.1, G43.2 and M66 blocks with wro
 
 **M66 with no Q.** A wait mode other than 0 with no Q is reported like Q0: the facts ask for a time other than zero, and there is none.
 
-**First G5 of a series.** The fact refuses a first G5 with no I and J. The walk keeps whether the last motion code was G5. After a line that it does not follow this is unknown, and the block is not reported: a missed fault, never a false one.
+**First G5 of a series.** The fact refuses a first G5 with no I and J. The walk keeps whether the last motion code was G5. After a line that it does not follow this is unknown, and the block is not reported: a missed fault, never a false one. A G5.1 is a known motion and ends the series. A G43.2 with no axis words is not a motion (its fact, p. 953) and keeps what was known; one with axis words is treated as a line that is not followed.
 
-**Plane.** A spline is an error when the program itself set G18 or G19. With no plane set, "state before motion" has the finding where the control has a fact for it.
+**Plane.** A spline is an error when the program itself set a plane other than G17: G18, G19, or the planes G17.1, G18.1 and G19.1 that the walk does not follow otherwise. With no plane set, "state before motion" has the finding where the control has a fact for it.
 
 **Dropped.** PathPilot has no facts for G5, G5.1 and G43.2, and for M66 only the one about Q; nothing is taken over from LinuxCNC. G43.2 with an H that is not in the tool table: the table is not in the program. Haas NGC and FANUC 0i-F: `data/ncfacts` has no fact for these codes, so the category is "not covered" there.
 
