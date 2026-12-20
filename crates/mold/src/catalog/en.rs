@@ -39,6 +39,7 @@ const S_TO_W: Entries = &[
     ("settings.snap_arm", "snap arm: {error}"),
     ("settings.texture.depth", "texture '{text}': the depth must be a number of mm above 0"),
     ("settings.texture.faces", "texture '{text}': faces are numbers, as F3,F7 or 3,7"),
+    ("settings.texture.steep", "texture {depth} mm deep: it would need {deg} deg of draft, which no wall can have; give the depth in mm, at most {most} for this material"),
     // Shut-offs: where core and cavity steel meet across a step of the parting line.
     ("shutoff.drag.why", "The steel drags on a shut-off under {least} deg. The two design notes give {wear} deg as the floor and about {design} deg as the angle to design to."),
     ("shutoff.limit", "at least {deg} deg"),
