@@ -140,7 +140,7 @@ fn haas_g10_needs_its_own_l_word() {
         assert_eq!(hits[0].2, want[0].2);
         assert_eq!(hits[0].0, if body.contains('\n') { 2 } else { 1 });
     }
-    for body in ["G10 L2 P1 X0", "G10 L20 P1 X0", "G10 L0", "G1 X0"] {
+    for body in ["G10 L2 P1 X0", "G10 L20 P1 X0", "G10 L0 P1", "G1 X0"] {
         assert_eq!(found(HAAS, body), [], "{body}");
     }
     for control in [LINUXCNC, PATHPILOT, FANUC] {
