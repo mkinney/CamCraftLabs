@@ -33,7 +33,7 @@ FENCE = re.compile(r'^\s*(`{3,}|~{3,})')
 HEADING = re.compile(r'^(#{1,6}[ \t]+)(.*?)((?:[ \t]+\{#[^}]*\})?(?:[ \t]+#+)?[ \t]*)$')
 MARKER = re.compile(r'^(\s*(?:[-*+]|\d{1,9}[.)]))([ \t]+)')
 ITEM = re.compile(r'^(\s*(?:[-*+]|\d{1,9}[.)])[ \t]+(?:\[[ xX]\][ \t]+)?)(\S.*)$')
-INTERRUPTS = re.compile(r'^\s*(?:[-*+]|1[.)])[ \t]+\S')  # a list item that may end a paragraph
+INTERRUPTS = re.compile(r'^\s*(?:[-*+]|1[.)])[ \t]+\S')  # a list item that may end a paragraph of its own block
 QUOTE = re.compile(r'^\s{0,3}> ?')
 TABLE_RULE = re.compile(r'^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$')
 # HTML that starts a block, also inside a paragraph (CommonMark 4.6): RAW ends with its closing tag, a comment with
@@ -65,14 +65,16 @@ def starts_copied(line: str) -> bool:
     return bool(LITERAL.match(line) or RAW.match(line) or BOX.match(line))
 
 
-def _starts_block(line: str, next_line: str, in_item: bool, code_at: int) -> bool:
+def _starts_block(line: str, next_line: str, code_at: int) -> bool:
+    """True when `line` ends the paragraph above it, whose text starts at column `code_at - 4` or after it."""
     if not line.strip() or FENCE.match(line):
         return True
     if indent(line) >= code_at:
         return False  # indented code cannot end a paragraph: the line goes on with the text
     if HEADING.match(line) or QUOTE.match(line) or starts_copied(line):
         return True
-    if (ITEM if in_item else INTERRUPTS).match(line):
+    # to the left of the text of the open list item, a marker starts the next item, with any number (CommonMark 5.2)
+    if (ITEM if indent(line) < code_at - 4 else INTERRUPTS).match(line):
         return True
     return '|' in line and bool(TABLE_RULE.match(next_line)) and '|' in next_line
 
@@ -98,8 +100,7 @@ def _front(lines: list[str], parts: list) -> int:
 def _text(prefix: str, kind: str, lines: list[str], i: int, first: str, parts: list, code_at: int) -> int:
     """One paragraph or item from line i (its first text is `first`); returns the line after it."""
     chunk, n, at = [first], i + 1, len(parts)
-    while n < len(lines) and not _starts_block(lines[n], lines[n + 1] if n + 1 < len(lines) else '', kind == 'item',
-                                               code_at):
+    while n < len(lines) and not _starts_block(lines[n], lines[n + 1] if n + 1 < len(lines) else '', code_at):
         if re.match(r'^\s*=+\s*$', lines[n]):
             raise SegmentError('line %d: an underlined heading is not supported; use #' % (n + 1))
         chunk.append(lines[n])
