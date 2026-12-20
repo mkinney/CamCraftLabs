@@ -1,3 +1,7 @@
+> **尚未完成。** 这是翻译预览，不是官方文档。官方文档请见 <https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/solidcraft-camcraft-mcp.md>。
+>
+> **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/solidcraft-camcraft-mcp.md>.
+
 # 用一个外部智能体驱动 SolidCraft 和 CamCraft
 
 > 此页面为机器翻译，尚无母语人士校对。如与英文页面不一致，以英文页面为准。
@@ -152,3 +156,7 @@ CamCraft 契约检查于`034e91b8b78fa64989d18e1d5d17344531c4762c`：
 - [原生 SolidCraft 读取器](../../crates/kernel/src/solidcraft/mod.rs)、[缓存限制](../../crates/kernel/src/solidcraft/cache.rs)和[窗口链接监视器](../../crates/ui/src/model_link_watch.rs)。
 
 SolidCraft 的公开 MCP 文档和建模参考链接在上文的`69ac4646de58dc64befd804157e95120a1622803`。请阅读它们以了解已安装版本的变化。这些是接口参考，而不是本演练已在两个应用上运行过的证据。
+
+---
+
+**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20solidcraft-camcraft-mcp.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fsolidcraft-camcraft-mcp.md&language=zh-CN&commit=1a74f4d42a5a5ab6aa53d997ccf10b1f3e9b7f98) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20solidcraft-camcraft-mcp.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fsolidcraft-camcraft-mcp.md&language=zh-CN&commit=1a74f4d42a5a5ab6aa53d997ccf10b1f3e9b7f98)。

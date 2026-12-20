@@ -1,3 +1,7 @@
+> **In Arbeit.** Dies ist eine Vorschau der Übersetzung, nicht die offizielle Dokumentation. Die offizielle Dokumentation finden Sie unter <https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/themes.md>.
+>
+> **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/themes.md>.
+
 # Ein Theme erstellen
 
 > Diese Seite ist eine maschinelle Übersetzung. Ein Muttersprachler hat sie noch nicht geprüft. Weicht sie von der englischen Seite ab, gilt die englische Seite.
@@ -125,3 +129,7 @@ Um die gesamte Oberfläche größer oder kleiner zu machen, ändern Sie diese Gr
 Die Schaltflächen und Gruppenbeschriftungen des Ribbons verwenden die Größen des Ribbons des SolidCraft-Kits (#5889). Die Einstellungen `cell_h`, `cell_w`, `glyph_px`, `font_label_min`, `ribbon_cell_top_gap`, `ribbon_caption_gap`, `ribbon_caption_row_h` und `ribbon_bottom_gap` werden weiterhin aus einer Theme-Datei geladen, aber das Ribbon verwendet sie nicht.
 
 Die Einstellungen des Reiters für Arbeitsgänge `op_tab_h`, `op_tab_pad_x`, `op_tab_gap`, `op_tab_bottom_gap`, `op_tab_icon_px`, `op_tab_icon_gap`, `op_tab_radius` und `font_op_tab` gibt es nicht mehr (#5962). Eine Theme-Datei, die sie enthält, wird weiterhin geladen. CamCraft ignoriert sie und vermerkt jede einzelne.
+
+---
+
+**Änderung vorschlagen:** [die Übersetzung korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20themes.md%20%28de%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fthemes.md&language=de&commit=1a74f4d42a5a5ab6aa53d997ccf10b1f3e9b7f98) oder [den englischen Text korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20themes.md%20%28de%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fthemes.md&language=de&commit=1a74f4d42a5a5ab6aa53d997ccf10b1f3e9b7f98).

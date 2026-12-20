@@ -1,3 +1,7 @@
+> **尚未完成。** 这是翻译预览，不是官方文档。官方文档请见 <https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/contour-whole-model.md>。
+>
+> **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/contour-whole-model.md>.
+
 # 整个模型上的 2D 轮廓
 
 > 此页面为机器翻译，尚无母语人士校对。如与英文页面不一致，以英文页面为准。
@@ -22,3 +26,7 @@
 - "the ring at (x, y) has no floor level between Z a and Z b"（(x, y) 处的环在 Z a 和 Z b 之间没有底面层）：同样的情形，针对切削其他外形的带中的某一个外形。
 - "stock stays near (x, y) between the sweeps of two outlines"（两个外形的扫过区域之间，(x, y) 附近留有毛坯）：轮廓不会清除围绕两个外形的走刀之间的毛坯。
 - "levels below skipped"（跳过下方层面）：外形终止于实心的零件材料上，且之后没有带切削其下方的层面。在零件无法剖切的地方，轮廓改为按名称在该处停止。向下变窄的内孔不会给出这样的提示：更窄的内孔在下一个带中切削。
+
+---
+
+**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20contour-whole-model.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fcontour-whole-model.md&language=zh-CN&commit=1a74f4d42a5a5ab6aa53d997ccf10b1f3e9b7f98) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20contour-whole-model.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fcontour-whole-model.md&language=zh-CN&commit=1a74f4d42a5a5ab6aa53d997ccf10b1f3e9b7f98)。

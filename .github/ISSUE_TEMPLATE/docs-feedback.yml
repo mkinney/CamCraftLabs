@@ -1,0 +1,50 @@
+# Feedback on a translated docs page (CamCraftLabs#768). The footer of each preview page opens this form with the first
+# four fields filled in: tools/docs-i18n/additions.py uses the ids below, and a test compares them.
+name: Docs feedback
+description: Suggest a better translation, or a fix of the English text, for a page of the translation preview
+title: "docs: "
+labels: ["docs-feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The translated pages are a preview in CamCraftLabs. They are not the official CamCraft or SolidCraft docs.
+        Write in any language. Do not write an e-mail address or other private data.
+  - type: input
+    id: what
+    attributes:
+      label: "What to fix"
+      description: "\"translation\" when only this language is wrong, \"English text\" when the English page is wrong too."
+    validations:
+      required: true
+  - type: input
+    id: page
+    attributes:
+      label: "Page"
+    validations:
+      required: true
+  - type: input
+    id: language
+    attributes:
+      label: "Language"
+    validations:
+      required: true
+  - type: input
+    id: commit
+    attributes:
+      label: "Source commit"
+      description: "The commit of the English page. The link on the page fills it in."
+  - type: textarea
+    id: paragraph
+    attributes:
+      label: "The paragraph, as it is now"
+      description: "Copy it from the page."
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: "Your suggestion"
+      description: "The better text, or what is wrong."
+    validations:
+      required: true

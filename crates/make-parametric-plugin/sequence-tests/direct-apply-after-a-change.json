@@ -1,0 +1,11 @@
+{
+  "description": "CamCraftLabs#799: a direct Apply (an agent, a script) after the design changed since the panel's scan is refused, as the panel's Apply is: it does not fall back to a fresh scan with the default ticks. Scan; untick the holes; change one hole's diameter outside the plugin; a direct Apply is refused and changes nothing.",
+  "design": "plate.sc",
+  "steps": [
+    {"entry": "scan"},
+    {"entry": "tick", "params": {"panel": "make-parametric", "event": "select", "path": "/groups",
+     "row": {"$group": {"step": 1, "name": "m6_clearance"}}, "value": null}, "expect": {"ticked": false}},
+    {"command": "parameters.change", "params": {"name": {"$param": {"step": 1, "name": "m6_clearance"}}, "expression": "7 mm"}},
+    {"entry": "apply", "params": {}, "expect_error": "The design has changed since the scan"}
+  ]
+}

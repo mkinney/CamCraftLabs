@@ -15,6 +15,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 9	fixture	custom device that locates and clamps the work	fr	dispositif de serrage	HAAS-FR-MILL-2023 p. 17	medium	work clamping device
 10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	fr	décalage	ROUTLEDGE-FTD-1994 p. 3682	medium	entry is offsetting (PROD ENG); sense: parallel shift
 10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	fr	correction	HAAS-FR-MILL-2023 p. 35	medium	sense: stored tool offset on the control (correction d'outil)
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	fr	correction de longueur	HEIDENHAIN-TNC320-FR-2014 p. 180	high	sense: tool length offset; first pass 2026-12-19; word read in 5 documents
 11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	fr	finition	ROUTLEDGE-FTD-1994 p. 2017	high	confirms termbase
 11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	fr	passe de finition	HAAS-FR-MILL-2023 p. 170	medium	sense: finishing pass
 12	link	CAM: non-cutting connection move between passes (also UI: hyperlink, file link)	fr	lien	ROUTLEDGE-FTD-1994 p. 3069	medium	sense: UI/computing link only; CAM linking-move sense not found
@@ -101,11 +102,13 @@ rank	term	meaning	language	native_term	source	confidence	note
 65	facing	cutting a flat surface across the end or top of the work	fr	dresser	ROUTLEDGE-FTD-1994 p. 1931	high	verb; also: dresser sur face
 66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	fr	congé de raccordement	DPE-I1-2015 p. 5	high	confirms termbase
 66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	fr	congé de raccordement	ROUTLEDGE-FTD-1994 p. 2003	high	confirms termbase; also: congé
+67	ramp	sloped entry move that lets the tool reach depth gradually	fr	rampe	SIEMENS-840D-TURN-FR p. 488	medium	first pass 2026-12-19
 68	datum	reference feature or point that dimensions are measured from	fr	face de référence	FR-GOUSSET-2012 p. 31	medium	differs from termbase: ligne de référence
 69	gauge	measuring tool or fixed size check	fr	calibre	ROUTLEDGE-FTD-1994 p. 2257	high	confirms termbase; also: jauge
 69	gauge	measuring tool or fixed size check	fr	jauge	HAAS-FR-MILL-2023 p. 6	medium	sense: gauge instrument (pressure)
 70	land	narrow flat behind a cutting edge	fr	listel	WFT-2-2004 p. 131	high	termbase empty
 70	land	narrow flat behind a cutting edge	fr	saillie	ROUTLEDGE-FTD-1994 p. 2961	high	of drill
+71	lead-in	approach move that brings the tool onto the cut smoothly	fr	approche du contour	HEIDENHAIN-TNC320-FR-2014 p. 192	medium	third pass 2026-12-19
 72	tap	tool that cuts an internal thread in a drilled hole	fr	taraud	ROUTLEDGE-FTD-1994 p. 5318	high	termbase empty
 72	tap	tool that cuts an internal thread in a drilled hole	fr	taraud	WFT-2-2004 p. 127	high	taraud à entrée hélicoïdale
 73	allowance	material left on a surface for a later operation	fr	surépaisseur	ROUTLEDGE-FTD-1994 p. 169	high	termbase empty
@@ -140,6 +143,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 93	profile	outline of a part or the operation that cuts along that outline	fr	contournage	HAAS-FR-MILL-2023 p. 159	medium	sense: contouring operation
 94	cut	one cutting action or the material removed by it	fr	coupe	HAAS-FR-LATHE-2023 p. 156	medium	profondeur de coupe; confirms termbase
 94	cut	one cutting action or the material removed by it	fr	couper	ROUTLEDGE-FTD-1994 p. 1296	high	verb, MECH tools; also: tailler
+96	lead-out	exit move that takes the tool off the cut smoothly	fr	sortie du contour	HEIDENHAIN-TNC320-FR-2014 p. 193	medium	third pass 2026-12-19
 97	neck	reduced diameter behind the cutting part of a tool	fr	gorge de dégagement	WFT-2-2004 p. 129	high	reduced-diameter part of a tool; termbase empty
 97	neck	reduced diameter behind the cutting part of a tool	fr	col	ROUTLEDGE-FTD-1994 p. 3529	medium	MECH; also: collet
 98	plane	flat infinite reference surface	fr	plan	ROUTLEDGE-FTD-1994 p. 4064	high	confirms termbase
@@ -178,6 +182,8 @@ rank	term	meaning	language	native_term	source	confidence	note
 120	collet	slotted sleeve that grips a tool or bar when tightened	fr	pince	HAAS-FR-LATHE-2023 p. 29	medium	confirms termbase
 120	collet	slotted sleeve that grips a tool or bar when tightened	fr	pince américaine	ROUTLEDGE-FTD-1994 p. 1041	high	machine tools; also: bague de serrage
 120	collet	slotted sleeve that grips a tool or bar when tightened	fr	mandrin à pince	WFT-2-2004 p. 61	high	collet chuck
+121	flat pattern	unfolded flat shape of a sheet metal part	fr	développement	FR-GOUSSET-2012 p. 51	high	first pass 2026-12-19; word read in 17 documents
+121	flat pattern	unfolded flat shape of a sheet metal part	fr	développé	FR-GOUSSET-2012 PDF p. 202	high	first pass 2026-12-19; word read in 21 documents
 124	parting	cutting off the part from the bar on a lathe	fr	tronçonnage	WFT-2-2004 p. 97	high	confirms termbase
 124	parting	cutting off the part from the bar on a lathe	fr	tronçonnage	ROUTLEDGE-FTD-1994 p. 1300	high	confirms termbase; also: décolletage
 125	roughing	fast bulk removal of material, leaving some for finishing	fr	dégrossissage	ROUTLEDGE-FTD-1994 p. 4602	high	confirms termbase; also: ébauchage
@@ -287,6 +293,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 214	leader	line from a note to the feature it describes	fr	ligne de repère	FR-GOUSSET-2012 p. 3	medium	differs from termbase: flèche d'annotation
 216	modal	a code that stays active until changed	fr	modal	HAAS-FR-MILL-2023 p. 164	medium	also
 217	peck	drilling in steps, backing out to clear chips	fr	débourrage	HAAS-FR-MILL-2023 p. 164	medium	perçage avec débourrage (G83)
+217	peck	drilling in steps, backing out to clear chips	fr	perçage profond universel	HEIDENHAIN-TNC320-FR-2014 p. 13	medium	third pass 2026-12-19; cycle 205, universal pecking in the English edition
 219	shop	machine shop	fr	atelier	ROUTLEDGE-FTD-1994 p. 4843	high	confirms termbase
 219	shop	machine shop	fr	atelier d'usinage	HAAS-FR-MILL-2023 p. 21	medium	confirms termbase
 221	speeds and feeds	the spindle speed and feed rate chosen for a cut	fr	vitesses et avances	HAAS-FR-MILL-2023 p. 21	medium	also

@@ -18,6 +18,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	de	Werkzeugkorrektur	WFT-3-2004 p. 112	high	sense: tool offset; differs from catalog: Versatz
 10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	de	Nullpunktverschiebung	DE-KIEF-2013 p. 66	medium	sense: work offset
 10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	de	Nullpunktverschiebung	HAAS-DE-MILL-2023 p. 35	medium	sense: work offset; Werkzeugkorrektur on same page
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	de	Werkzeuglängenkorrektur	DE-ISW-5ACHS-1992 p. 25	high	sense: tool length offset; first pass 2026-12-19; word read in 5 documents
 11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	de	Schlichten	DE-RATTAT-2020 PDF p. 44	medium	also: Schlichtfräser for finishing cutter (DPE-II-2020 p. 187)
 11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	de	Schlichten	DE-RATTAT-2020 PDF p. 395	medium	
 12	link	CAM: non-cutting connection move between passes (also UI: hyperlink, file link)	de	Leerweg	DE-SCHOENHERR-2002 p. 422	low	non-cutting travel; CAM link-move sense not certain
@@ -31,6 +32,8 @@ rank	term	meaning	language	native_term	source	confidence	note
 18	insert	tooling: replaceable carbide cutting tip; also insert a component or point	de	Wendeschneidplatte	DPE-II-2020 p. 106	high	indexable insert; differs from termbase: Schneidplatte (broader)
 18	insert	tooling: replaceable carbide cutting tip; also insert a component or point	de	Wendeschneidplatte	DE-RATTAT-2020 PDF p. 229	medium	
 19	joint	relation that places components and allows motion between them; also a weld joint	de	Gelenk	DE-KIEF-2013 p. 352	medium	sense: robot/mechanism joint; confirms termbase; confirms catalog
+19	joint	relation that places components and allows motion between them; also a weld joint	de	Drehgelenk	DE-TENBOSCH-1951 p. 448	high	sense: revolute joint; first pass 2026-12-19; word read in 15 documents
+19	joint	relation that places components and allows motion between them; also a weld joint	de	Schubgelenk	DE-TENBOSCH-1951 p. 447	high	sense: slider (prismatic) joint; first pass 2026-12-19; word read in 8 documents
 20	round	convex fillet on an outside edge; also round (circular) as an adjective	de	Rundung	DE-RATTAT-2020 PDF p. 389	medium	CAD rounding of edges; confirms catalog
 21	control	the CNC control unit of the machine (also UI: a control widget)	de	CNC-Steuerung	WFT-2-2004 p. 64	high	
 21	control	the CNC control unit of the machine (also UI: a control widget)	de	CNC-Steuerung	DE-RATTAT-2020 PDF p. 63	medium	
@@ -154,6 +157,8 @@ rank	term	meaning	language	native_term	source	confidence	note
 96	lead-out	exit move that takes the tool off the cut smoothly	de	Abfahrweg	DE-SCHOENHERR-2002 p. 211	medium	
 96	lead-out	exit move that takes the tool off the cut smoothly	de	Abfahrweg	DE-FACHKUNDE-2014 p. 590	medium	second book agrees
 98	plane	flat infinite reference surface	de	Arbeitsebene	DE-FRITZ-2018 p. 239	medium	near termbase/catalog: Ebene
+99	surface	zero-thickness face geometry	de	Oberfläche	DE-KLEIN-2010 p. 240	high	first pass 2026-12-19; word read in 266 documents
+99	surface	zero-thickness face geometry	de	Fläche	DE-GRUPE-1974 p. 142	high	first pass 2026-12-19; word read in 285 documents
 100	dwell	pause of the tool at a position (G4)	de	Verweilzeit	DE-KIEF-2013 p. 447	medium	G04; confirms termbase
 100	dwell	pause of the tool at a position (G4)	de	Verweilzeit	HAAS-DE-MILL-2023 p. 42	medium	confirms termbase
 101	rapids	rapid (G0) positioning moves	de	Eilgangbewegungen	DE-FACHKUNDE-2014 p. 413	medium	

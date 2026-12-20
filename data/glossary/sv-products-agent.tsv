@@ -20,7 +20,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 416	lifter	angled piece that moves with the ejectors to release an inside undercut	sv	snedutstötare	agent claude-opus-5-5 2026-12-19	agent-doubt	also: lyftare
 417	ejector	mechanism that pushes the finished part out of the mold	sv	utstötare	agent claude-opus-5-5 2026-12-19	agent	
 418	ejector pin	pin that pushes the part or runner out of the opened mold	sv	utstötarstift	agent claude-opus-5-5 2026-12-19	agent	
-419	gate	narrow opening where the material passes from the runner into the cavity	sv	intag	agent claude-opus-5-5 2026-12-19	agent	also: ingöt
+419	gate	narrow opening where the material passes from the runner into the cavity	sv	intag	agent claude-opus-5-5 2026-12-19	agent	not ingöt, which is the sprue
 420	edge gate	gate in the side of the part at the parting plane	sv	kantintag	agent claude-opus-5-5 2026-12-19	agent	
 421	fan gate	wide, thin gate that spreads out from the runner into the part	sv	filmintag	agent claude-opus-5-5 2026-12-19	agent	also: solfjädersintag
 422	tunnel gate	gate drilled below the parting plane that shears off as the mold opens (also submarine gate)	sv	tunnelintag	agent claude-opus-5-5 2026-12-19	agent	

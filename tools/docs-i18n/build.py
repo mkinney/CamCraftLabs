@@ -12,19 +12,19 @@ import re
 from collections import Counter
 
 import checks
+import mdbook
 import segment
+from additions import INDEX, Additions, index_errors, index_page, target_path
 from glossary import Glossary
+from links import linked_ids
 from memory import Memory
-from pages import NOTICE
 from protect import has_words, hide, labels, show_labels, ui_label
 
 
-def target_path(path: str, lang: str, layout: str) -> str:
-    return os.path.join(lang, path) if layout == 'folder' else '%s.%s.md' % (path.removesuffix('.md'), lang)
-
-
-def linked_ids(pages: dict[str, str]) -> set[str]:
-    return {m for text in pages.values() for m in re.findall(r'\]\([^)\s]*#([^)\s]+)\)', text)}
+def _unreviewed(text: str, memory: Memory, ui: dict[str, str]) -> bool:
+    """True when a segment of the page with words has no reviewed translation: the page needs the notice."""
+    found = (memory.get(s.text) for s in segment.segments(text) if has_words(hide(s.text, ui)[0]))
+    return any(r is None or r['reviewed'] != 'yes' for r in found)
 
 
 def section_names(text: str, memory: Memory, ui: dict[str, str]) -> dict[str, str]:
@@ -56,8 +56,11 @@ def label_errors(text: str, built: str, ui: dict[str, str]) -> list[str]:
             for label, n in shown.items() if label and built.count('**%s**' % label) < n]
 
 
-def translate_page(text: str, memory: Memory, ui: dict[str, str], layout: str, linked: set[str]) -> tuple[str, dict]:
+def translate_page(text: str, memory: Memory, ui: dict[str, str], layout: str, linked: set[str],
+                   path: str, adds: Additions) -> tuple[str, dict]:
     """(translated page, counts). A segment with no record stays English and is counted as missing."""
+    if isinstance(text, segment.Summary):
+        return mdbook.translate_summary(text, memory, ui)
     count = {'segments': 0, 'missing': 0, 'reviewed': 0}
     names = section_names(text, memory, ui)
 
@@ -72,12 +75,12 @@ def translate_page(text: str, memory: Memory, ui: dict[str, str], layout: str, l
             count['missing'] += 1
             return show_labels(s.text, ui)
         count['reviewed'] += r['reviewed'] == 'yes'
-        return show_labels(r['text'], ui, names)
+        # Only the labels of the English text: a translated word can be spelled like another English label
+        shown = {label: ui_label(label, ui) for label in labels(s.text)}
+        return show_labels(r['text'], {k: v for k, v in shown.items() if v is not None}, names)
 
     page = _with_ids(text, one, layout, linked)
-    if count['reviewed'] < count['segments']:
-        page = _with_notice(page, memory)
-    return page, count
+    return adds.add(page, path, _unreviewed(text, memory, ui)), count
 
 
 def _with_ids(text: str, translate, layout: str, linked: set[str]) -> str:
@@ -100,19 +103,29 @@ def _with_ids(text: str, translate, layout: str, linked: set[str]) -> str:
     return ''.join(out)
 
 
-def _with_notice(page: str, memory: Memory) -> str:
-    """The notice as a quote: after the front matter, else after the first heading."""
-    r = memory.get(NOTICE)
-    quote = '> ' + (r['text'] if r else NOTICE) + '\n\n'
-    front = re.match(r'\+\+\+\n.*?\n\+\+\+\n\n?', page, re.DOTALL)
-    first = front or re.match(r'#[^\n]*\n\n?', page)
-    at = first.end() if first else 0
-    return page[:at] + quote + page[at:]
+def shown(pages: dict[str, str]) -> dict[str, str]:
+    """The pages that a reader opens: all but the menu of a book."""
+    return {p: t for p, t in pages.items() if not isinstance(t, segment.Summary)}
 
 
-def without_notice(page: str, memory: Memory) -> str:
-    r = memory.get(NOTICE)
-    return page.replace('> ' + (r['text'] if r else NOTICE) + '\n\n', '', 1)
+def write_index(folder: str, pages: dict[str, str], all_adds: list[Additions]) -> None:
+    """The first page of a preview, with the translated title of each page."""
+    titles: dict[str, dict[str, str]] = {}
+    for a in all_adds:
+        for path, text in shown(pages).items():
+            title = next((s.text for s in segment.segments(text) if s.kind in ('front', 'heading')), path)
+            r = a.memory.get(title)
+            titles.setdefault(a.lang, {})[path] = r['text'] if r else title
+    with open(os.path.join(folder, INDEX), 'w', encoding='utf-8', newline='\n') as fh:
+        fh.write(index_page(all_adds, titles))
+
+
+def check_index(folder: str, pages: dict[str, str], adds: Additions) -> list[str]:
+    try:
+        with open(os.path.join(folder, INDEX), encoding='utf-8') as fh:
+            return index_errors(fh.read(), adds, list(shown(pages)))
+    except FileNotFoundError:
+        return ['%s: the index is not there' % INDEX]
 
 
 def glossary_report(pages: dict[str, str], memory: Memory, ui: dict[str, str], glossary: Glossary) -> dict:
@@ -138,7 +151,7 @@ def glossary_report(pages: dict[str, str], memory: Memory, ui: dict[str, str], g
 
 
 def check_pages(pages: dict[str, str], folder: str, lang: str, layout: str, memory: Memory,
-                ui: dict[str, str]) -> list[str]:
+                ui: dict[str, str], adds: Additions) -> list[str]:
     """Reads the built files again and compares each with its English page."""
     errors, linked = [], linked_ids(pages)
     for path, text in pages.items():
@@ -149,13 +162,17 @@ def check_pages(pages: dict[str, str], folder: str, lang: str, layout: str, memo
         except FileNotFoundError:
             errors.append('%s: the page is not there' % name)
             continue
+        if isinstance(text, segment.Summary):
+            errors += ['%s: %s' % (name, e) for e in mdbook.summary_errors(text, built, ui)]
+            continue
         try:
             segment.parse(built)
         except segment.SegmentError as e:
             errors.append('%s: %s' % (name, e))
             continue
         english = _with_ids(text, lambda s: show_labels(s.text, ui), layout, linked)
-        found = checks.page_errors(english, without_notice(built, memory)) + checks.anchor_errors(built)
+        bare, found = adds.take_off(built, path, _unreviewed(text, memory, ui))
+        found += checks.page_errors(english, bare) + checks.anchor_errors(built)
         found += reference_errors(text, built, memory, ui) + label_errors(text, built, ui)
         errors += ['%s: %s' % (name, e) for e in found]
-    return errors
+    return errors + (check_index(folder, pages, adds) if adds.target == 'labs' else [])

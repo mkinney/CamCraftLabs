@@ -30,8 +30,8 @@ CamCraftLabs.
 | ![Wall finding: the thin wall marked on the model](docs/images/08-thin-wall-marked-on-model.png) | ![A clean part: no problems found](docs/images/09-clean-part-no-problems.png) |
 | A wall thinner than the material's range. | A part with nothing to fix. |
 
-The pictures are from SolidCraft 0.65.0 (macOS) with the plugin at v0.1.0, on sample parts checked
-with the dialog's defaults (injection, PP, pull +Z). Newer checks are not in them.
+The pictures are from SolidCraft 0.68.0 (macOS) with the plugin at v0.3.0, on sample parts checked
+with the dialog's defaults (injection, PP, pull +Z). The install dialog is from an earlier version.
 
 ## Install
 
