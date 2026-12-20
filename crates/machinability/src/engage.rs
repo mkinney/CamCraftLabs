@@ -9,6 +9,7 @@
 use crate::material::Material;
 use crate::rules::{Hit, HitSpec, Rules, hit};
 use crate::settings::ThreadSpec;
+use crate::text::{f1, tr};
 use crate::threads::{Place, Thread};
 use findings::Severity;
 use serde::{Deserialize, Serialize};
@@ -38,12 +39,12 @@ impl Engage {
         }
     }
 
-    /// How the length is found, for the limit of the finding.
-    fn rule(self) -> &'static str {
+    /// The text of the limit of the finding: how the length is found.
+    fn limit(self) -> &'static str {
         match self {
-            Engage::Hard => "1 x D in a hard material",
-            Engage::Steel => "1.5 x D in steel or iron",
-            Engage::Light => "1.5 x D + 1.6 mm in a light alloy",
+            Engage::Hard => "engage.limit.hard",
+            Engage::Steel => "engage.limit.steel",
+            Engage::Light => "engage.limit.light",
         }
     }
 }
@@ -66,17 +67,11 @@ impl Length {
         }
     }
 
-    fn text(self) -> String {
+    /// The texts of the finding and of its measure.
+    fn texts(self) -> (&'static str, &'static str) {
         match self {
-            Length::Given(x) => format!("{x:.1} mm is given"),
-            Length::Allowed(x) => format!("the hole allows {x:.1} mm"),
-        }
-    }
-
-    fn measured(self) -> String {
-        match self {
-            Length::Given(x) => format!("{x:.1} mm of thread"),
-            Length::Allowed(x) => format!("{x:.1} mm of thread the hole allows"),
+            Length::Given(_) => ("engage.given.what", "engage.given.measure"),
+            Length::Allowed(_) => ("engage.allowed.what", "engage.allowed.measure"),
         }
     }
 }
@@ -100,24 +95,26 @@ pub fn check(
     if have.mm() + 1e-9 >= needed {
         return None;
     }
+    let (what, measure) = have.texts();
+    let length = f1(have.mm());
     Some(hit(
         rules,
         HitSpec {
             rule: "MACH-THREAD-ENGAGE",
             severity: Some(Severity::Costly),
-            what: format!(
-                "{} in {} needs about {needed:.1} mm of thread; {}",
-                spec.spec,
-                m.name,
-                have.text()
+            what: tr!(
+                what,
+                thread = spec.spec,
+                material = m.name,
+                needed = f1(needed),
+                length = length
             ),
-            detail: format!("thread {} ({})", spec.spec, place.from),
+            detail: place.text(spec),
             measure: Some((
-                have.measured(),
-                format!("{needed:.1} mm ({})", class.rule()),
+                tr!(measure, length = length),
+                tr!(class.limit(), needed = f1(needed)),
             )),
-            extra: "This holds if the screw carries load; a cover or set screw can be shorter."
-                .into(),
+            extra: tr!("engage.why"),
             faces: place.faces.to_vec(),
             at: place.at,
         },
