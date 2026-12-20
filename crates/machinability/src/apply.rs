@@ -7,6 +7,7 @@
 use crate::analysis::{Analysis, analyze};
 use crate::fix::{self, Outcome, Pick, Target};
 use crate::settings::Settings;
+use crate::text::tr;
 use crate::{analyze_with_brep, reader};
 use serde_json::Value;
 use std::path::Path;
@@ -43,21 +44,18 @@ pub fn apply_file(
 ) -> Result<Applied, String> {
     let lower = path.to_ascii_lowercase();
     if !(lower.ends_with(".step") || lower.ends_with(".stp") || is_design(path)) {
-        return Err(format!(
-            "{path}: the fix changes a STEP file or a SolidCraft design (.step, .stp, .sc, .solidcraft)"
-        ));
+        return Err(tr!("fix.bad_file", path = path));
     }
     let r = radius.unwrap_or_else(|| fix::default_radius(s));
     if !(r.is_finite() && r > 0.0 && r <= 100.0) {
-        return Err("the radius must be above 0 and at most 100 mm".into());
+        return Err(tr!("fix.bad_radius"));
     }
     let (b, before) = analyze_with_brep(path, s)?;
     let targets = fix::targets(&b, &before, rule, pick)?;
     let script = fix::solidcraft_script(&targets, r);
-    let text = serde_json::to_vec_pretty(&script).map_err(|e| format!("fix script: {e}"))?;
+    let text = serde_json::to_vec_pretty(&script).map_err(|e| tr!("fix.script", error = e))?;
     let (step, sc) = reader::solidcraft_apply(Path::new(path), &text, design)?;
-    let changed = reader::read_step(&step)
-        .map_err(|e| format!("the changed part does not read back: {e}"))?;
+    let changed = reader::read_step(&step).map_err(|e| tr!("fix.unreadable", error = e))?;
     let after = analyze(path, &changed, s)?;
     let outcome = fix::compare(&before, &after, &targets, r);
     // The reader gives the exact volume of the B-rep; the slack covers its rounding.

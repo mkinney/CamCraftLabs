@@ -2,6 +2,7 @@
 //! mold rule table (data/mold/rules.json) and the numbers of one case (CamCraftLabs#232).
 //! Provenance: our own code; the rule texts and sources are in the data.
 
+use crate::catalog::t;
 use crate::rules::Rules;
 use findings::{Confidence, Finding, Location, Severity, Source, Suggestion, Why};
 use machinability::geom::V;
@@ -50,7 +51,14 @@ pub fn hit(rules: &Rules, s: HitSpec) -> Hit {
                 })
                 .collect::<Vec<_>>(),
         ),
-        None => ("unknown rule", "", None, None, Severity::Note, Vec::new()),
+        None => (
+            t("rule.unknown"),
+            "",
+            None,
+            None,
+            Severity::Note,
+            Vec::new(),
+        ),
     };
     if let Some(f) = s.first_fix {
         sugg.insert(0, f);
@@ -83,9 +91,7 @@ pub fn hit(rules: &Rules, s: HitSpec) -> Hit {
                 ncfact: None,
             },
         },
-        no_safe_suggestion: sugg
-            .is_empty()
-            .then(|| "no suggestion in the rule table".to_string()),
+        no_safe_suggestion: sugg.is_empty().then(|| t("rule.no_fix").to_string()),
         suggestions: sugg,
     };
     Hit {

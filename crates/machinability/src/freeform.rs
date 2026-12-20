@@ -14,6 +14,7 @@ use crate::edgegeo;
 use crate::geom::{V, cross, dot, len, sub, unit};
 use crate::rules::Rules;
 use crate::settings::Settings;
+use crate::text::tr;
 use serde::Deserialize;
 
 pub const RULE: &str = "MACH-FREEFORM-FINISH";
@@ -85,7 +86,7 @@ impl Table {
 }
 
 pub fn table() -> Result<Table, String> {
-    serde_json::from_str(DATA).map_err(|e| format!("machinability freeform.json: {e}"))
+    serde_json::from_str(DATA).map_err(|e| tr!("data.freeform", error = e))
 }
 
 /// The step between two ball passes along the surface for a scallop `h` and a ball radius `r`:

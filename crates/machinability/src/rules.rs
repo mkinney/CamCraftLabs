@@ -2,6 +2,7 @@
 //! CamCraftLabs#695) and the builder of findings in the shared form (CamCraftLabs#34). Provenance: our own rule texts; sources are named in the data.
 
 use crate::geom::V;
+use crate::text::{t, tr};
 use findings::{Confidence, Finding, Location, Severity, Source, Suggestion, Why};
 use serde::Deserialize;
 use std::collections::BTreeMap;
@@ -112,7 +113,7 @@ pub struct Rule {
     pub pages_open: Option<String>,
 }
 
-/// A source of this form is our own rule and cites no book.
+/// A source of this form is our own rule and cites no book (a word of the data, not a text).
 const OWN_RULE: &str = "Own rule";
 
 /// A web source names its URL; its `pages` entry is the section heading and the date it was read.
@@ -133,7 +134,7 @@ impl Rule {
     /// else the books with "(page not yet checked)".
     pub fn document(&self) -> String {
         if !self.source_checked {
-            return format!("{} (page not yet checked)", self.source);
+            return tr!("source.unchecked", source = self.source);
         }
         if self.is_own() || self.pages.len() != self.books().len() {
             return self.source.clone();
@@ -147,12 +148,12 @@ impl Rule {
                     // a web page has no printed page: its entry is the section heading and the date read
                     return format!("{book}, {page}");
                 }
-                let pp = if page.contains(['-', ',']) {
-                    "pp."
+                let id = if page.contains(['-', ',']) {
+                    "source.pages"
                 } else {
-                    "p."
+                    "source.page"
                 };
-                format!("{book}, {pp} {page}")
+                tr!(id, book = book, page = page)
             })
             .collect::<Vec<_>>()
             .join("; ")
@@ -177,7 +178,7 @@ pub struct Rules {
 
 pub fn rules() -> Result<Rules, String> {
     let mut r = parse_rules(RULES_JSON)?;
-    fill("machinability rules", &mut r.rules, crate::collected::RULES)?;
+    fill(t("data.rules"), &mut r.rules, crate::collected::RULES)?;
     Ok(r)
 }
 
@@ -189,17 +190,18 @@ pub fn fill<T: serde::de::DeserializeOwned>(
     files: &[(&str, &str)],
 ) -> Result<(), String> {
     if let Some(id) = table.keys().next() {
-        return Err(format!("{what}: {id} belongs in its own file"));
+        return Err(tr!("data.own_file", table = what, id = id));
     }
     for (id, json) in files {
-        let entry = serde_json::from_str(json).map_err(|e| format!("{what}: {id}.json: {e}"))?;
+        let entry = serde_json::from_str(json)
+            .map_err(|e| tr!("data.file", table = what, id = id, error = e))?;
         table.insert((*id).to_string(), entry);
     }
     Ok(())
 }
 
 pub fn parse_rules(json: &str) -> Result<Rules, String> {
-    serde_json::from_str(json).map_err(|e| format!("machinability rules.json: {e}"))
+    serde_json::from_str(json).map_err(|e| tr!("data.rules_json", error = e))
 }
 
 /// Problems with the sources of a rule table (CamCraftLabs#97 item 5): a rule marked
@@ -211,28 +213,32 @@ pub fn check_sources(rules: &Rules) -> Vec<String> {
         // First, so an own rule's fixes are checked too: a typo in `when` would hide the fix.
         out.extend(check_fixes(id, r));
         if r.source.trim().is_empty() {
-            out.push(format!("{id}: no source"));
+            out.push(tr!("rule.check.no_source", id = id));
             continue;
         }
         if r.is_own() {
             if !r.pages.is_empty() {
-                out.push(format!("{id}: own rule with pages"));
+                out.push(tr!("rule.check.own_pages", id = id));
             }
             continue;
         }
         let books = r.books().len();
         if r.pages.iter().any(|p| p.trim().is_empty()) {
-            out.push(format!("{id}: empty page"));
+            out.push(tr!("rule.check.empty_page", id = id));
         }
         if r.source_checked && r.pages.len() != books {
-            out.push(format!(
-                "{id}: source_checked is true but it gives {} page(s) for {books} book(s)",
-                r.pages.len()
+            out.push(tr!(
+                "rule.check.checked_pages",
+                id = id,
+                pages = r.pages.len(),
+                books = books,
             ));
         } else if !r.pages.is_empty() && r.pages.len() != books {
-            out.push(format!(
-                "{id}: {} page(s) for {books} book(s)",
-                r.pages.len()
+            out.push(tr!(
+                "rule.check.pages",
+                id = id,
+                pages = r.pages.len(),
+                books = books,
             ));
         }
     }
@@ -252,17 +258,19 @@ fn check_fixes(id: &str, r: &Rule) -> Vec<String> {
                 .filter(|b| !c.trim().is_empty() && b.starts_with(c.as_str()))
                 .count();
             if matches != 1 {
-                out.push(format!(
-                    "{id}: fix {n} cites '{c}', which names {matches} of the rule's sources (it must name one)"
+                out.push(tr!(
+                    "rule.check.cites",
+                    id = id,
+                    n = n,
+                    cited = c,
+                    matches = matches,
                 ));
             }
         }
         if let Some(w) = &g.when
             && !CONDITIONS.contains(&w.as_str())
         {
-            out.push(format!(
-                "{id}: fix {n} waits for an unknown condition '{w}'"
-            ));
+            out.push(tr!("rule.check.when", id = id, n = n, condition = w));
         }
     }
     out
@@ -309,7 +317,7 @@ pub fn hit(rules: &Rules, s: HitSpec) -> Hit {
 /// A finding whose check found the conditions in `met`: a fix with a `when` is offered only
 /// when its condition is among them.
 pub fn hit_with(rules: &Rules, s: HitSpec, met: &[&str]) -> Hit {
-    let rule = rules.rules.get(s.rule);
+    let (rule, unknown) = (rules.rules.get(s.rule), t("rule.unknown"));
     let (title, why, document, page, sev, sugg) = match rule {
         Some(r) => (
             r.title.as_str(),
@@ -327,7 +335,7 @@ pub fn hit_with(rules: &Rules, s: HitSpec, met: &[&str]) -> Hit {
                 })
                 .collect::<Vec<_>>(),
         ),
-        None => ("unknown rule", "", None, None, Severity::Note, Vec::new()),
+        None => (unknown, "", None, None, Severity::Note, Vec::new()),
     };
     let (measured, limit) = match s.measure {
         Some((m, l)) => (Some(m), Some(l)),
@@ -357,9 +365,7 @@ pub fn hit_with(rules: &Rules, s: HitSpec, met: &[&str]) -> Hit {
                 ncfact: None,
             },
         },
-        no_safe_suggestion: sugg
-            .is_empty()
-            .then(|| "no suggestion in the rule table".to_string()),
+        no_safe_suggestion: sugg.is_empty().then(|| t("rule.no_fix").to_string()),
         suggestions: sugg,
     };
     Hit {

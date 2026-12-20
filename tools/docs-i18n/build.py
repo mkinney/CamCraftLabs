@@ -56,6 +56,13 @@ def label_errors(text: str, built: str, ui: dict[str, str]) -> list[str]:
             for label, n in shown.items() if label and built.count('**%s**' % label) < n]
 
 
+def shown_text(source: str, text: str, ui: dict[str, str], names: dict[str, str]) -> str:
+    """The translation `text` of `source` as the page shows it: app labels and names of sections in the language."""
+    # Only the labels of the English text: a translated word can be spelled like another English label
+    shown = {label: ui_label(label, ui) for label in labels(source)}
+    return show_labels(text, {k: v for k, v in shown.items() if v is not None}, names)
+
+
 def translate_page(text: str, memory: Memory, ui: dict[str, str], layout: str, linked: set[str],
                    path: str, adds: Additions) -> tuple[str, dict]:
     """(translated page, counts). A segment with no record stays English and is counted as missing."""
@@ -75,9 +82,7 @@ def translate_page(text: str, memory: Memory, ui: dict[str, str], layout: str, l
             count['missing'] += 1
             return show_labels(s.text, ui)
         count['reviewed'] += r['reviewed'] == 'yes'
-        # Only the labels of the English text: a translated word can be spelled like another English label
-        shown = {label: ui_label(label, ui) for label in labels(s.text)}
-        return show_labels(r['text'], {k: v for k, v in shown.items() if v is not None}, names)
+        return shown_text(s.text, r['text'], ui, names)
 
     page = _with_ids(text, one, layout, linked)
     return adds.add(page, path, _unreviewed(text, memory, ui)), count

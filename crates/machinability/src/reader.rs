@@ -4,6 +4,7 @@
 //! separate program; both are run as external programs, never linked in.
 
 use crate::brep::Brep;
+use crate::text::{t, tr};
 use std::io::Write;
 use std::path::Path;
 use std::process::{Command, Stdio};
@@ -37,9 +38,7 @@ pub fn load(path: &str) -> Result<Brep, String> {
     } else if is_design(&lower) {
         Brep::from_json(&run_reader(&design_to_step(path)?)?)
     } else {
-        Err(format!(
-            "{path}: unknown file type (use .step, .stp, .solidcraft, .sc or a reader .json)"
-        ))
+        Err(tr!("reader.file_type", file = path))
     }
 }
 
@@ -55,9 +54,7 @@ pub fn load_upload(name: &str, bytes: &[u8]) -> Result<Brep, String> {
     } else if is_design(&lower) {
         Brep::from_json(&run_reader(&solidcraft_to_step(name, bytes)?)?)
     } else {
-        Err(format!(
-            "{name}: unknown file type (use .step, .stp, .solidcraft or .sc)"
-        ))
+        Err(tr!("reader.file_type_upload", file = name))
     }
 }
 
@@ -96,7 +93,7 @@ pub fn solidcraft_to_step(name: &str, script: &[u8]) -> Result<Vec<u8>, String> 
     })?;
     drop(file);
     let result = run_solidcraft(&input).and_then(|out| {
-        let step = std::fs::read(&out).map_err(|e| format!("SolidCraft wrote no STEP file: {e}"));
+        let step = std::fs::read(&out).map_err(|e| tr!("solidcraft.no_step", error = e));
         let _ = std::fs::remove_file(&out);
         step
     });
@@ -107,7 +104,7 @@ pub fn solidcraft_to_step(name: &str, script: &[u8]) -> Result<Vec<u8>, String> 
 /// Exports the SolidCraft design at `path` to STEP bytes, the same way as [`solidcraft_to_step`].
 fn design_to_step(path: &str) -> Result<Vec<u8>, String> {
     run_solidcraft(Path::new(path)).and_then(|out| {
-        let step = std::fs::read(&out).map_err(|e| format!("SolidCraft wrote no STEP file: {e}"));
+        let step = std::fs::read(&out).map_err(|e| tr!("solidcraft.no_step", error = e));
         let _ = std::fs::remove_file(&out);
         step
     })
@@ -126,7 +123,7 @@ pub fn solidcraft_apply(
 ) -> Result<(Vec<u8>, Option<Vec<u8>>), String> {
     // create_dir fails rather than use a folder that already sits at the temp name.
     let dir = temp_file("fix");
-    std::fs::create_dir(&dir).map_err(|e| format!("fix temp folder: {e}"))?;
+    std::fs::create_dir(&dir).map_err(|e| tr!("solidcraft.fix_folder", error = e))?;
     let result = apply_in(&dir, base, script, design);
     let _ = std::fs::remove_dir_all(&dir);
     result
@@ -139,7 +136,7 @@ fn apply_in(
     design: bool,
 ) -> Result<(Vec<u8>, Option<Vec<u8>>), String> {
     let input = dir.join("fix.json");
-    std::fs::write(&input, script).map_err(|e| format!("fix script: {e}"))?;
+    std::fs::write(&input, script).map_err(|e| tr!("solidcraft.fix_script", error = e))?;
     let stem: String = base
         .file_stem()
         .map(|s| s.to_string_lossy().into_owned())
@@ -159,9 +156,9 @@ fn apply_in(
         extra.push(s.as_os_str().to_owned());
     }
     let out = run_solidcraft_into(&input, &extra, dir.join(format!("{stem}.step")))?;
-    let step = std::fs::read(&out).map_err(|e| format!("SolidCraft wrote no STEP file: {e}"))?;
+    let step = std::fs::read(&out).map_err(|e| tr!("solidcraft.no_step", error = e))?;
     let sc = match &saved {
-        Some(s) => Some(std::fs::read(s).map_err(|e| format!("SolidCraft saved no design: {e}"))?),
+        Some(s) => Some(std::fs::read(s).map_err(|e| tr!("solidcraft.no_design", error = e))?),
         None => None,
     };
     Ok((step, sc))
@@ -209,12 +206,9 @@ fn run_solidcraft_into(
         .arg(&output)
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
-    let out = cmd.output().map_err(|e| {
-        format!(
-            "cannot start SolidCraft ({e}); install SolidCraft so that solidcraft-cli is on PATH, \
-             or set MACHINABILITY_SOLIDCRAFT to its command"
-        )
-    })?;
+    let out = cmd
+        .output()
+        .map_err(|e| tr!("solidcraft.no_start", error = e))?;
     if out.status.success() {
         Ok(output)
     } else {
@@ -225,7 +219,7 @@ fn run_solidcraft_into(
         let tail = String::from_utf8_lossy(&out.stderr)
             .lines()
             .last()
-            .unwrap_or("no message")
+            .unwrap_or(t("reader.no_message"))
             .to_string();
         let tail = tail
             .replace(&input.display().to_string(), "[input]")
@@ -235,11 +229,8 @@ fn run_solidcraft_into(
             .status
             .code()
             .map(|c| c.to_string())
-            .unwrap_or_else(|| "a signal".to_string());
-        Err(format!(
-            "SolidCraft failed (exit {code}); if the command is wrong, set \
-             MACHINABILITY_SOLIDCRAFT to its command. Last line: {tail}"
-        ))
+            .unwrap_or_else(|| t("solidcraft.signal").to_string());
+        Err(tr!("solidcraft.failed", code = code, line = tail))
     }
 }
 
@@ -289,22 +280,25 @@ fn run_reader(step: &[u8]) -> Result<String, String> {
         .stderr(Stdio::piped());
     let mut child = cmd
         .spawn()
-        .map_err(|e| format!("cannot start the STEP reader ({e}); build it with `docker build -t {DEFAULT_IMAGE} tools/step-reader`"))?;
-    let mut stdin = child.stdin.take().ok_or("STEP reader: no stdin")?;
+        .map_err(|e| tr!("reader.no_start", error = e, image = DEFAULT_IMAGE))?;
+    let mut stdin = child
+        .stdin
+        .take()
+        .ok_or_else(|| t("reader.no_stdin").to_string())?;
     let data = step.to_vec();
     let writer = std::thread::spawn(move || stdin.write_all(&data));
     let out = child
         .wait_with_output()
-        .map_err(|e| format!("STEP reader: {e}"))?;
+        .map_err(|e| tr!("reader.error", error = e))?;
     let _ = writer.join();
     if !out.status.success() && out.stdout.is_empty() {
-        return Err(format!(
-            "STEP reader failed: {}",
-            String::from_utf8_lossy(&out.stderr)
+        return Err(tr!(
+            "reader.failed",
+            line = String::from_utf8_lossy(&out.stderr)
                 .lines()
                 .last()
-                .unwrap_or("no message")
+                .unwrap_or(t("reader.no_message"))
         ));
     }
-    String::from_utf8(out.stdout).map_err(|e| format!("STEP reader output: {e}"))
+    String::from_utf8(out.stdout).map_err(|e| tr!("reader.output", error = e))
 }

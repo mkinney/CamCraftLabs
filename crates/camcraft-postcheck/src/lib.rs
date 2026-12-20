@@ -1,7 +1,8 @@
 //! camcraft-postcheck: checks a posted G-code program against cited facts of its control
 //! (ncfacts data): modal groups, canned cycles, state before motion, tool change, spindle, arcs,
-//! feed, probe moves, G53 moves, cutter compensation, codes in a G68 rotation, and soft limits from the user's machine limits. Original
-//! design over RS-274/NGC (NIST IR 6556), ISO 6983 and the controls' manuals as cited in ncfacts; no third-party code.
+//! feed, dwell and offset words, probe moves, G53 moves, cutter compensation, codes in a G68
+//! rotation, and soft limits from the user's machine limits. Original design over RS-274/NGC (NIST
+//! IR 6556), ISO 6983 and the controls' manuals as cited in ncfacts; no third-party code.
 //!
 //! API: [`Binding::builtin`] (or [`Binding::from_json`]), optional [`Limits`], then [`check`],
 //! which returns a [`Report`]. [`verify`] confirms that every fact a binding cites is in an
@@ -19,6 +20,7 @@ mod flow;
 pub mod known;
 pub mod limits;
 mod machine_move;
+mod offset_number;
 mod probe;
 pub mod report;
 mod rotation;
@@ -29,6 +31,7 @@ mod steps;
 mod transform;
 mod travel;
 mod unread;
+pub mod words;
 
 pub use binding::{Binding, FactRef, Item, Rule, Severity, Switch};
 pub use block_words::WordForm;
@@ -51,6 +54,9 @@ pub enum Error {
 /// Checks `program` (the text of a posted program) with the rules of `binding` and, when given,
 /// the machine `limits`.
 pub fn check(program: &str, binding: &Binding, limits: Option<&Limits>) -> Result<Report, Error> {
+    if let Some(limits) = limits {
+        limits.validate()?;
+    }
     let blocks = blocks::read(program, binding.semicolon_ends_block.is_some());
     let mut cx = run::Ctx::new(binding, limits, flow::Jumps::of(&blocks))?;
     cx.state.transforms = transform::Transforms::of(&blocks);

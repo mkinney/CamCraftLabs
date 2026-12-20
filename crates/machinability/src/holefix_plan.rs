@@ -10,6 +10,7 @@ use crate::analysis::Analysis;
 use crate::brep::Brep;
 use crate::geom::{Mesh, V, add, scale, sub};
 use crate::settings::Settings;
+use crate::text::{f2, tr};
 use serde::Serialize;
 use serde_json::{Value, json};
 use std::f64::consts::PI;
@@ -54,10 +55,6 @@ fn hole_edit(h: &Hole, action: Action, rule: &str) -> Edit {
     }
 }
 
-fn f2(x: f64) -> String {
-    format!("{x:.2}")
-}
-
 /// The fix `action` of finding `number`, or why it cannot be done here.
 pub fn plan(
     brep: &Brep,
@@ -70,15 +67,10 @@ pub fn plan(
     let rule = finding(a, number, action.rules())?.to_string();
     match action {
         Action::GrowRadius => {
-            return Err(
-                "a radius is grown by editing its Fillet feature; see holefix::round".into(),
-            );
+            return Err(tr!("fix.radius.by_feature"));
         }
         Action::Chamfer => {
-            return Err(
-                "a round is made a chamfer by redefining its Fillet feature; see chamferfix::bevel"
-                    .into(),
-            );
+            return Err(tr!("fix.chamfer.by_feature"));
         }
         Action::Widen => return crate::slotfix::widen(brep, a, mesh, number, s),
         _ => {}
@@ -88,35 +80,28 @@ pub fn plan(
     let flat = || -> Result<(), String> {
         match h.end {
             End::Flat => Ok(()),
-            End::Cone => Err(format!(
-                "finding {number}: the hole has a drill-point bottom, not a flat one"
-            )),
-            End::Open => Err(format!(
-                "finding {number}: the hole goes through; it has no bottom"
-            )),
+            End::Cone => Err(tr!("fix.hole.drill_point", n = number)),
+            End::Open => Err(tr!("fix.hole.no_bottom", n = number)),
         }
     };
     let mut e = hole_edit(&h, action, &rule);
     match action {
         Action::Through => {
-            if rule == crate::bore::RULE {
-                let f = &a.report.findings[number - 1];
-                if !f
-                    .suggestions
-                    .iter()
-                    .any(|s| s.fix.starts_with("Make it a through hole"))
-                {
-                    return Err("a through hole does not shorten the bored wall and requires a verified square exit on an outside face".into());
-                }
+            if rule == crate::bore::RULE
+                && !crate::bore::offers_through(&a.report.findings[number - 1])?
+            {
+                return Err(tr!("fix.through.bore"));
             }
             flat()?;
             let below = h
                 .below
-                .ok_or_else(|| format!("finding {number}: nothing found below the floor"))?;
+                .ok_or_else(|| tr!("fix.through.nothing_below", n = number))?;
             if below > THROUGH_NEAR {
-                return Err(format!(
-                    "finding {number}: the floor is {} mm from the other side; a through hole is offered within {THROUGH_NEAR} mm",
-                    f2(below)
+                return Err(tr!(
+                    "fix.through.far",
+                    n = number,
+                    floor = f2(below),
+                    limit = THROUGH_NEAR
                 ));
             }
             let base = sub(h.bottom, scale(h.axis, FILL));
@@ -128,50 +113,47 @@ pub fn plan(
             } else {
                 FLAT_BOTTOM.into()
             };
-            e.text = format!(
-                "D{} hole made a through hole ({} mm of floor cut away)",
-                f2(h.d),
-                f2(below)
-            );
+            e.text = tr!("fix.through.done", d = f2(h.d), floor = f2(below));
         }
         Action::Shorten => {
             flat()?;
             let new_depth = s.max_hole_ratio * h.d - FILL;
             let fill = h.depth - new_depth;
             if fill <= 0.0 {
-                return Err(format!(
-                    "finding {number}: the hole is not deeper than {} x D",
-                    s.max_hole_ratio
+                return Err(tr!(
+                    "fix.shorten.not_deep",
+                    n = number,
+                    ratio = s.max_hole_ratio
                 ));
             }
             let base = add(h.bottom, scale(h.axis, FILL));
             e.commands = vec![json!({"command": "solid.cylinder", "params": {
                 "radius": r + FILL, "height": fill + FILL, "base": base, "axis": scale(h.axis, -1.0), "operation": "join"}})];
             e.volume_change = PI * r * r * fill;
-            e.text = format!(
-                "D{} hole shortened from {} to {} mm ({} x D)",
-                f2(h.d),
-                f2(h.depth),
-                f2(new_depth),
-                s.max_hole_ratio
+            e.text = tr!(
+                "fix.shorten.done",
+                d = f2(h.d),
+                from = f2(h.depth),
+                to = f2(new_depth),
+                ratio = s.max_hole_ratio
             );
         }
         Action::Smaller | Action::Larger => {
             if h.end == End::Cone {
-                return Err(format!(
-                    "finding {number}: the hole has a drill-point bottom; change its diameter in the feature that made it"
-                ));
+                return Err(tr!("fix.size.drill_point", n = number));
             }
             let smaller = action == Action::Smaller;
             let (below, above) = crate::holes::common_sizes(h.d);
             let new_d = if smaller { below } else { above }.ok_or_else(|| {
-                let side = if smaller { "below" } else { "above" };
-                format!("finding {number}: no common drill size {side} D{}", f2(h.d))
+                let id = if smaller {
+                    "fix.size.none_below"
+                } else {
+                    "fix.size.none_above"
+                };
+                tr!(id, n = number, d = f2(h.d))
             })?;
             if h.wall.is_empty() {
-                return Err(format!(
-                    "finding {number}: no point found on the hole's wall"
-                ));
+                return Err(tr!("fix.size.no_wall", n = number));
             }
             let new_r = new_d / 2.0;
             // A positive offset moves a face outward from the material: into the hole, so the
@@ -180,11 +162,7 @@ pub fn plan(
                 "faces": h.wall, "distance": r - new_r}})];
             e.volume_change = PI * (r * r - new_r * new_r) * h.depth;
             e.near = r.max(new_r) + 0.5;
-            e.text = format!(
-                "D{} hole made D{} (a common drill size)",
-                f2(h.d),
-                f2(new_d)
-            );
+            e.text = tr!("fix.size.done", d = f2(h.d), to = f2(new_d));
         }
         Action::GrowRadius | Action::Chamfer | Action::Widen => {}
     }
@@ -205,10 +183,11 @@ pub fn round_edit(r: &Round, feature: &Value, name: &str) -> Edit {
             "feature": feature, "set": {"radius": r.new_radius}}})],
         volume_change: r.added,
         volume_most: Some(r.added_most),
-        text: format!(
-            "inside radius R{} grown to R{} (Fillet feature {name})",
-            f2(r.radius),
-            r.new_radius
+        text: tr!(
+            "fix.radius.done",
+            r = f2(r.radius),
+            tool = r.new_radius,
+            feature = name
         ),
     }
 }

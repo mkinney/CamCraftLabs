@@ -18,6 +18,16 @@ def row(origin, confidence):
 
 
 class Termbase(unittest.TestCase):
+    def test_lookup_displays_canonical_sense_without_widening_sourced_rows(self):
+        rows = self.rows('ru', 'undercut')
+        original = rows[0]['meaning']
+        canonical = tb.meanings(tb.GLOSSARY)['undercut']
+        self.assertNotEqual(original, canonical)
+        self.assertEqual(tb.show('undercut', rows).splitlines()[0], 'undercut: ' + canonical)
+        self.assertEqual(rows[0]['meaning'], original)
+        self.assertIn(original, tb.to_tsv(rows))
+
+
     def rows(self, lang, term=None):
         return [r for r in tb.language_rows(tb.GLOSSARY, lang) if term in (None, r['term'])]
 

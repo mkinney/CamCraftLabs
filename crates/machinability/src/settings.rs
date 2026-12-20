@@ -2,6 +2,7 @@
 //! Provenance: our own choices; the limits are rules of thumb, see data/machinability/rules.json.
 
 use crate::geom::{V, unit};
+use crate::text::{f2, one_or, t, tr};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -122,7 +123,7 @@ pub fn length(what: &str, x: f64) -> Result<f64, String> {
     if x.is_finite() && (0.0..=10_000.0).contains(&x) {
         Ok(x)
     } else {
-        Err(format!("{what}: give a number from 0 to 10000 mm"))
+        Err(tr!("set.length", what = what))
     }
 }
 
@@ -134,9 +135,7 @@ pub fn size(what: &str, v: V) -> Result<V, String> {
     {
         Ok(v)
     } else {
-        Err(format!(
-            "{what}: give X, Y and Z above 0 and at most 100000 mm"
-        ))
+        Err(tr!("set.size", what = what))
     }
 }
 
@@ -153,26 +152,25 @@ pub struct ThreadSpec {
 /// Reads `SPEC:DEPTH` (a through hole) or `SPEC:DEPTH:HOLE_DEPTH` (a blind hole), depths in mm.
 pub fn parse_thread(text: &str) -> Result<ThreadSpec, String> {
     let parts: Vec<&str> = text.split(':').map(str::trim).collect();
-    let num = |t: &str, what: &str| -> Result<f64, String> {
-        t.parse::<f64>()
+    let num = |number: &str, id: &'static str| -> Result<f64, String> {
+        number
+            .parse::<f64>()
             .ok()
             .filter(|x| x.is_finite() && *x > 0.0)
-            .ok_or(format!("thread '{text}': {what} must be a number above 0"))
+            .ok_or_else(|| tr!(id, text = text))
     };
     match parts.as_slice() {
         [spec, depth] if !spec.is_empty() => Ok(ThreadSpec {
             spec: spec.to_string(),
-            depth: num(depth, "the thread depth")?,
+            depth: num(depth, "set.thread.depth")?,
             hole_depth: None,
         }),
         [spec, depth, hole] if !spec.is_empty() => Ok(ThreadSpec {
             spec: spec.to_string(),
-            depth: num(depth, "the thread depth")?,
-            hole_depth: Some(num(hole, "the hole depth")?),
+            depth: num(depth, "set.thread.depth")?,
+            hole_depth: Some(num(hole, "set.thread.hole_depth")?),
         }),
-        _ => Err(format!(
-            "thread '{text}': give SPEC:DEPTH or SPEC:DEPTH:HOLE_DEPTH, for example M6x1:12:16"
-        )),
+        _ => Err(tr!("set.thread.form", text = text)),
     }
 }
 
@@ -297,14 +295,17 @@ pub fn four_axis(axis: Rotary, reclamp: bool) -> Vec<V> {
     v
 }
 
+/// The most tool directions of one rating.
+const MAX_DIRECTIONS: usize = 18;
+
 /// Reads a choice of tool directions:
 /// `top` (also `3axis`, the default: +Z only), `6` (also `flip`: the six sides, several setups),
 /// `4axis` (also `4axis-a`; `4axis-b` for a B axis around Y; a `-reclamp` suffix adds the ends of
 /// the rotary axis), `3+2` (the six sides and the twelve 45 degree directions between them),
 /// or a list such as `+z,-x,+y`.
 pub fn parse_directions(text: &str) -> Result<Vec<V>, String> {
-    let t = text.trim().to_ascii_lowercase();
-    match t.as_str() {
+    let choice = text.trim().to_ascii_lowercase();
+    match choice.as_str() {
         "" | "default" | "top" | "3axis" | "3-axis" => return Ok(top_only()),
         "6" | "flip" | "6sides" => return Ok(six_axes()),
         "4axis" | "4axis-a" => return Ok(four_axis(Rotary::A, false)),
@@ -328,19 +329,19 @@ pub fn parse_directions(text: &str) -> Result<Vec<V>, String> {
         _ => {}
     }
     let mut out = Vec::new();
-    for w in t.split(',') {
+    for w in choice.split(',') {
         let w = w.trim();
         let (sign, axis) = match w.as_bytes() {
             [b'+', a] => (1.0, *a),
             [b'-', a] => (-1.0, *a),
             [a] => (1.0, *a),
-            _ => return Err(format!("direction '{w}': use +x, -y, +z ...")),
+            _ => return Err(tr!("set.direction.form", text = w)),
         };
         let k = match axis {
             b'x' => 0,
             b'y' => 1,
             b'z' => 2,
-            _ => return Err(format!("direction '{w}': axis must be x, y or z")),
+            _ => return Err(tr!("set.direction.axis", text = w)),
         };
         let mut d = [0.0; 3];
         d[k] = sign;
@@ -349,10 +350,10 @@ pub fn parse_directions(text: &str) -> Result<Vec<V>, String> {
         }
     }
     if out.is_empty() {
-        return Err("no directions given".into());
+        return Err(t("set.direction.none").into());
     }
-    if out.len() > 18 {
-        return Err("at most 18 directions".into());
+    if out.len() > MAX_DIRECTIONS {
+        return Err(tr!("set.direction.too_many", n = MAX_DIRECTIONS));
     }
     Ok(out)
 }
@@ -363,9 +364,9 @@ pub fn parse_directions(text: &str) -> Result<Vec<V>, String> {
 pub fn label(d: V) -> String {
     // Checked in the order Z, Y, X, so that `top-front` reads as people say it.
     let sides = [
-        (2, "top", "bottom"),
-        (1, "back", "front"),
-        (0, "right", "left"),
+        (2, "side.top", "side.bottom"),
+        (1, "side.back", "side.front"),
+        (0, "side.right", "side.left"),
     ];
     let mut words = Vec::new();
     let mut size = None;
@@ -380,17 +381,19 @@ pub fn label(d: V) -> String {
         size = Some(d[k].abs());
         words.push(if d[k] > 0.0 { plus } else { minus });
     }
-    if (1..=2).contains(&words.len()) {
-        return words.join("-");
+    match words.as_slice() {
+        [one] => t(one).into(),
+        [a, b] => tr!("side.between", a = t(a), b = t(b)),
+        _ => format!("({}, {}, {})", f2(d[0]), f2(d[1]), f2(d[2])),
     }
-    format!("({:.2}, {:.2}, {:.2})", d[0], d[1], d[2])
 }
 
 /// The score line's setups text: `1 setup: top`, `2 setups: top, bottom`.
 pub fn setups_text(names: &[String]) -> String {
-    match names.len() {
-        0 => "0 setups: no tool direction reaches the part".into(),
-        1 => format!("1 setup: {}", names[0]),
-        n => format!("{n} setups: {}", names.join(", ")),
-    }
+    let n = names.len();
+    let id = match n {
+        0 => "setups.sides.none",
+        _ => one_or(n, "setups.sides.one", "setups.sides.other"),
+    };
+    tr!(id, n = n, sides = names.join(", "))
 }

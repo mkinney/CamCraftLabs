@@ -3,8 +3,7 @@
 //! so far; a new language is one more file like it and one more line in [`CATALOGS`], and a text
 //! that it does not have yet stays English.
 //!
-//! The texts of the checks move here a file at a time: tests/text.rs lists the files whose texts
-//! are still in the code, and refuses a text in the code of every other file.
+//! tests/text.rs refuses a text in the code of this crate.
 //! Provenance: our own code.
 
 use findings::catalog::{Catalogs, fill};
@@ -26,6 +25,11 @@ pub fn language() -> &'static str {
 /// The text `id` with its `{name}` placeholders filled from `args`; [`tr`] is the short form.
 pub fn tf(id: &'static str, args: &[(&str, &dyn Display)]) -> String {
     fill(CATALOGS.text(language(), id), args)
+}
+
+/// The text `id` as it is, for one without placeholders that must be `'static`.
+pub fn t(id: &'static str) -> &'static str {
+    CATALOGS.text(language(), id)
 }
 
 /// `tr!("wall.what", face = id, t = f2(t))`: the text with its placeholders filled.

@@ -8,6 +8,7 @@
 //! Catoen, Campo) are in data/mold/rules.json, after the research notes of CamCraftLabs#571.
 
 use crate::bosses::Boss;
+use crate::catalog::{f0, f1, f2, sentences, t, tr};
 use crate::flow::{self, Grid};
 use crate::hinge::Hinge;
 use crate::hit::{Hit, HitSpec, hit, p3};
@@ -41,28 +42,24 @@ pub struct Part<'a> {
 
 /// The faces a setting names must be faces of the part; a gate must lie on the part.
 pub fn validate(p: &Part, s: &Settings) -> Result<(), String> {
-    for (name, list) in [
-        ("cosmetic", &s.cosmetic_faces),
-        ("load", &s.load_faces),
-        ("shut-off", &s.shutoff_faces),
-        ("flow-leader", &s.flow_leaders),
+    for (no_face, list) in [
+        ("hint.no_face.cosmetic", &s.cosmetic_faces),
+        ("hint.no_face.load", &s.load_faces),
+        ("shutoff.no_face", &s.shutoff_faces),
+        ("hint.no_face.flow_leader", &s.flow_leaders),
     ] {
         if let Some(f) = list
             .iter()
             .find(|f| !p.brep.faces.iter().any(|x| x.id == **f))
         {
-            return Err(format!("{name} face F{f} is not a face of the part"));
+            return Err(tr!(no_face, face = f));
         }
     }
     let near = 2.0 * p.field.spacing + p.nominal.unwrap_or(1.0);
     for g in &s.gates {
         let d = nearest_sample(p.field, *g).map_or(f64::MAX, |(_, d)| d);
         if d > near {
-            return Err(format!(
-                "gate {} is {:.1} mm from the part; put it on the part's surface",
-                p3(*g),
-                d.min(1e9)
-            ));
+            return Err(tr!("hint.gate.off_part", at = p3(*g), d = f1(d.min(1e9))));
         }
     }
     Ok(())
@@ -105,42 +102,39 @@ pub fn hints(
     }
     let grid = Grid::build(p.mesh, Grid::size_for(p.mesh, h.max(0.05)));
     let Some((gate, section_at, thickest)) = suggest_gate(&grid, p.field, &skip) else {
-        out.push(not_made(
-            rules,
-            "the part has no voxel inside it at this size, or no point is left for a gate",
-        ));
+        out.push(not_made(rules, t("hint.none.no_gate")));
         return Ok(out);
     };
     let g = &p.field.samples[gate];
     *suggested = Some(g.p);
-    let wall = p
-        .nominal
-        .map_or("not measured".into(), |t| format!("{t:.2} mm"));
-    let mut left_out = if s.cosmetic_faces.is_empty() && s.texture_depth.is_none() {
-        String::new()
-    } else {
-        " Show and textured faces are left out.".to_string()
-    };
-    if !p.hinges.is_empty() {
-        left_out.push_str(" Points too near a marked living hinge are left out.");
+    let wall = p.nominal.map_or_else(
+        || t("hint.gate.wall.none").into(),
+        |x| tr!("hint.gate.wall", t = f2(x)),
+    );
+    let mut extra = vec![t("hint.gate.why").to_string()];
+    if !s.cosmetic_faces.is_empty() || s.texture_depth.is_some() {
+        extra.push(t("hint.gate.left_out.show").into());
     }
+    if !p.hinges.is_empty() {
+        extra.push(t("hint.gate.left_out.hinge").into());
+    }
+    let place = |face: usize, at: V| tr!("place.face", face = face, at = p3(at));
     out.push(hint(
         rules,
         "MOLD-GATE",
         Severity::Note,
-        format!(
-            "suggested gate (advice) on F{} near {}: the thickest section, about {section_at:.1} mm (nominal wall {wall})",
-            g.face,
-            p3(g.p)
+        tr!(
+            "hint.gate.what",
+            place = place(g.face, g.p),
+            section = f1(section_at),
+            wall = wall
         ),
-        format!("F{} near {}", g.face, p3(g.p)),
+        place(g.face, g.p),
         Some((
-            format!("section {section_at:.2} mm"),
-            format!("the thickest section of the part, {thickest:.2} mm"),
+            tr!("hint.gate.measure", section = f2(section_at)),
+            tr!("hint.gate.limit", max = f2(thickest)),
         )),
-        format!(
-            "Of the points in the thickest section (measured on voxels, so about one voxel coarse; a sharp inside corner reads as thick), the one nearest the middle of the part.{left_out}"
-        ),
+        sentences(&extra),
         vec![g.face],
         g.p,
     ));
@@ -157,19 +151,21 @@ pub fn hints(
                 } else {
                     Severity::Note
                 },
-                format!(
-                    "gate {} as set, on F{face}: a {sec:.2} mm section{}",
-                    k + 1,
+                tr!(
                     if thin {
-                        format!(", thinner than the thickest, {thickest:.2} mm")
+                        "hint.gate.set.thin.what"
                     } else {
-                        ", in the thickest section".into()
-                    }
+                        "hint.gate.set.what"
+                    },
+                    n = k + 1,
+                    face = face,
+                    section = f2(sec),
+                    max = f2(thickest)
                 ),
-                format!("F{face} near {}", p3(*gp)),
+                place(face, *gp),
                 Some((
-                    format!("section {sec:.2} mm"),
-                    format!("the thickest section, {thickest:.2} mm"),
+                    tr!("hint.gate.measure", section = f2(sec)),
+                    tr!("hint.gate.set.limit", max = f2(thickest)),
                 )),
                 String::new(),
                 vec![face],
@@ -187,10 +183,7 @@ pub fn hints(
         .filter_map(|q| grid.nearest(*q).map(|(i, _)| i))
         .collect();
     if sources.is_empty() {
-        out.push(not_made(
-            rules,
-            "the part has no voxel inside it at this size",
-        ));
+        out.push(not_made(rules, t("hint.none.no_voxel")));
         return Ok(sorted(out));
     }
     let f = flow::fill(grid, &sources, p.nominal.unwrap_or(1.0));
@@ -198,10 +191,10 @@ pub fn hints(
     if reach < MIN_REACH {
         out.push(not_made(
             rules,
-            &format!(
-                "the fronts reach only {:.0} % of the part (a wall thinner than the voxels of {:.2} mm, or more than one body)",
-                100.0 * reach,
-                f.grid.h
+            &tr!(
+                "hint.none.reach",
+                percent = f0(100.0 * reach),
+                voxel = f2(f.grid.h)
             ),
         ));
         return Ok(sorted(out));
@@ -228,15 +221,14 @@ pub fn hints(
                 rules,
                 "MOLD-VENT",
                 Severity::Note,
-                format!(
-                    "last place to fill (estimate) on F{} near {}, {:.1} mm of flow from the gate: the air is trapped here",
-                    sm.face,
-                    p3(sm.p),
-                    f.length[last]
+                tr!(
+                    "hint.vent.what",
+                    place = place(sm.face, sm.p),
+                    flow = f1(f.length[last])
                 ),
-                format!("F{} near {}", sm.face, p3(sm.p)),
+                place(sm.face, sm.p),
                 None,
-                "The fill estimate draws the fronts from the gate; the place they reach last is where the air has to leave.".into(),
+                t("hint.vent.why").into(),
                 vec![sm.face],
                 sm.p,
             ));
@@ -308,8 +300,8 @@ fn not_made(rules: &Rules, why: &str) -> Hit {
         rules,
         "MOLD-WELD",
         Severity::Note,
-        format!("no weld-line estimate: {why}"),
-        "the whole part".into(),
+        tr!("hint.none.what", why = why),
+        t("hint.none.place").into(),
         None,
         String::new(),
         Vec::new(),
@@ -329,11 +321,11 @@ pub(crate) fn hint(
     faces: Vec<usize>,
     at: V,
 ) -> Hit {
-    let label = match rule {
-        "MOLD-GATE" => "Gate hint",
-        "MOLD-VENT" => "Vent hint",
-        _ => "Weld-line hint",
-    };
+    let label = t(match rule {
+        "MOLD-GATE" => "hint.gate.label",
+        "MOLD-VENT" => "hint.vent.label",
+        _ => "hint.weld.label",
+    });
     let mut h = hit(
         rules,
         HitSpec {

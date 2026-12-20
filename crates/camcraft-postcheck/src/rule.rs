@@ -34,6 +34,7 @@ impl Rule {
             | Rule::BlockWords { codes, .. }
             | Rule::CodeInRotation { codes, .. }
             | Rule::PlaneInRotation { codes, .. } => codes,
+            Rule::Word { word, .. } => &word.codes,
             _ => &[],
         }
     }
@@ -54,6 +55,7 @@ impl Rule {
             | Rule::CodeInCycle { fact, severity, .. }
             | Rule::AxisAfterCancel { fact, severity }
             | Rule::SetBeforeMotion { fact, severity, .. }
+            | Rule::OffsetNumber { fact, severity, .. }
             | Rule::ToolChangeNoTool { fact, severity }
             | Rule::ToolChangeUnderComp { fact, severity }
             | Rule::LengthAfterChange { fact, severity }
@@ -62,6 +64,7 @@ impl Rule {
             | Rule::FeedSet { fact, severity }
             | Rule::InverseTimeEveryBlock { fact, severity }
             | Rule::NewFeedAfterSwitch { fact, severity, .. }
+            | Rule::Word { fact, severity, .. }
             | Rule::ArcRadius { fact, severity, .. }
             | Rule::ArcRadiusEndpoint { fact, severity }
             | Rule::ArcNoSize { fact, severity }
@@ -106,7 +109,7 @@ impl Rule {
             | Rule::CycleMixedAxes { .. }
             | Rule::CodeInCycle { .. }
             | Rule::AxisAfterCancel { .. } => C::CannedCycles,
-            Rule::SetBeforeMotion { .. } => C::SetupState,
+            Rule::SetBeforeMotion { .. } | Rule::OffsetNumber { .. } => C::SetupState,
             Rule::ToolChangeNoTool { .. }
             | Rule::ToolChangeUnderComp { .. }
             | Rule::LengthAfterChange { .. } => C::ToolChange,
@@ -114,6 +117,7 @@ impl Rule {
             Rule::FeedSet { .. }
             | Rule::InverseTimeEveryBlock { .. }
             | Rule::NewFeedAfterSwitch { .. } => C::Feed,
+            Rule::Word { .. } => C::Words,
             Rule::ArcRadius { .. }
             | Rule::ArcRadiusEndpoint { .. }
             | Rule::ArcNoSize { .. }

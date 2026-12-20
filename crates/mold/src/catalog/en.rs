@@ -6,205 +6,39 @@
 //! The ids end alike: `.what` is the problem (it follows the rule's title and a colon, so it starts
 //! with a small letter), `.measure` the measured value, `.limit` what it is compared with, `.why` a
 //! sentence after the rule's reason, `.fix` what to do and `.cost` what that fix costs.
+//!
+//! The texts are in three files by the first letter of their id, to keep each file short: a to g in
+//! en/a_to_g.rs, h to r in en/h_to_r.rs, s to w here.
 //! Provenance: our own wording; the sources that a text names are in data/mold/.
 
-use findings::catalog::Entries;
+use findings::catalog::{Entries, count, join};
+
+mod a_to_g;
+mod h_to_r;
+
+const PARTS: &[Entries] = &[a_to_g::ENTRIES, h_to_r::ENTRIES, S_TO_W];
+static ALL: [(&str, &str); count(PARTS)] = join(PARTS);
+pub const ENTRIES: Entries = &ALL;
 
 #[rustfmt::skip]
-pub const ENTRIES: Entries = &[
-    // Bosses. `{boss}` is `boss.solid` or `boss.cored`.
-    ("boss.cored", "D{d} boss with a D{hole} hole"),
-    ("boss.joint.cost", "A thin rib and a strip of mold steel between boss and wall."),
-    ("boss.joint.fix", "Stand the boss free of the wall and join the two with a rib about {t} mm thick ({ratio} x the wall, the MOLD-RIB thickness limit)."),
-    ("boss.joint.limit", "at most {max} mm (nominal wall {nominal} mm / {ratio})"),
-    ("boss.joint.measure", "joint section {section} mm"),
-    ("boss.joint.what", "{boss} merges into faces {faces} as a section {section} mm across"),
-    ("boss.joint.why", "The boss is joined to the wall or rib as one thick lump. The joint is our own measure: the thickest section within {reach} mm of the boss axis. The nominal wall of the part is {nominal} mm."),
-    ("boss.solid", "solid D{d} boss"),
-    ("boss.wall.limit", "at most {max} mm ({ratio} x the nominal wall {nominal} mm)"),
-    ("boss.wall.measure", "boss wall {t} mm"),
-    ("boss.wall.what", "{boss}, {height} mm high, has a {t} mm wall"),
-    // The gap beside a boss. `{boss}` and `{other}` are `boss_gap.boss`.
-    ("boss_gap.boss", "D{d} boss"),
-    ("boss_gap.bosses.cost", "One larger boss needs a thin core and ribs to stay thin."),
-    ("boss_gap.bosses.fix", "Join the two bosses into one cored boss, or move them apart to a gap of {min} mm or more."),
-    ("boss_gap.bosses.limit", "at least {min} mm ({ratio} x the nominal wall {nominal} mm)"),
-    ("boss_gap.bosses.measure", "boss to boss gap {gap} mm"),
-    ("boss_gap.bosses.what", "{boss} and {other} stand {gap} mm apart"),
-    ("boss_gap.bosses.why", "The gap is clear, from outside to outside. The blade of steel between the bosses is hard to cool and the plastic round it sinks. The nominal wall of the part is {nominal} mm."),
-    ("boss_gap.wall.cost", "A rib adds a thin strip of steel and a little plastic."),
-    ("boss_gap.wall.fix", "Join the boss to the wall with a rib about {t} mm thick ({ratio} x the wall), or move it out to a gap of {min} mm or more."),
-    ("boss_gap.wall.limit", "at least {min} mm, or joined to the wall by a rib"),
-    ("boss_gap.wall.measure", "boss to wall gap {gap} mm"),
-    ("boss_gap.wall.what", "{boss} stands {gap} mm from the wall F{face}, without touching it"),
-    ("boss_gap.wall.why", "The gap is clear, from the outside of the boss to the inside face of the wall (as both sources measure it). The steel between boss and wall is hard to cool. The nominal wall of the part is {nominal} mm."),
-    // Long cores. `{size}` is `core_pin.under` or `core_pin.from`; a ratio is depth / diameter.
-    ("core_pin.blind.limit", "at most {max} x for a blind hole of diameter {size}"),
-    ("core_pin.blind.what", "blind hole D{d} x {depth} mm deep at faces {faces}: {ratio} x its diameter"),
-    ("core_pin.blind.why", "A blind core of diameter {size} may be at most {max} x its diameter deep."),
-    ("core_pin.from", "{d} mm or more"),
-    ("core_pin.measure", "depth {ratio} x diameter"),
-    ("core_pin.through.limit", "at most {max} x for a through hole of diameter {size}"),
-    ("core_pin.through.note", "A through core under {d} mm is held at both ends; past {max} x its diameter (our own note level, twice the small blind limit) it may bend, past {through} x it costs."),
-    ("core_pin.through.what", "through hole D{d} x {depth} mm deep at faces {faces}: {ratio} x its diameter"),
-    ("core_pin.through.why", "A through core is held at both ends; up to {max} x its diameter."),
-    ("core_pin.under", "under {d} mm"),
-    // Inside corners, and the outside corner behind a rounded one (its section is the plastic
-    // across the corner).
-    ("corner.limit", "inside radius at least {min} mm"),
-    ("corner.outside.limit", "section at most {max} mm ({ratio} x wall); outside radius R{outside} (inside R{inside} + wall)"),
-    ("corner.outside.measure", "section across the corner {section} mm ({times} x wall {t} mm), outside radius {outside} mm"),
-    ("corner.outside.place", "outside corners at faces {faces} near {at}"),
-    ("corner.outside.what", "{n} thick outside corner(s) behind inside radius R{inside} at faces {faces}: {section} mm across the corner, {times} x the wall"),
-    ("corner.outside.why", "The outside radius should be the inside radius plus the wall, so the wall stays {t} mm through the corner. The {ratio} x the wall that makes this a finding is our own choice: no cited page gives a limit."),
-    ("corner.round.measure", "inside radius {r} mm"),
-    ("corner.round.what", "inside radius R{r} at faces {faces}"),
-    ("corner.sharp.measure", "inside radius 0 mm"),
-    ("corner.sharp.place", "edges between faces {faces} near {at}"),
-    ("corner.sharp.what", "{n} sharp inside edge(s) between faces {faces}"),
-    // Draft. A core face is inside the part, a cavity face outside. `{pull}` is `+Z`, `-X` ...;
-    // `{step}` is a SolidCraft command.
-    ("draft.cavity.texture.why", "These are outside (cavity) faces with a texture {depth} mm deep: {base} deg plus {deg} deg for each {step} mm of texture."),
-    ("draft.cavity.what", "outside (cavity) faces {faces} have {deg} deg of draft along {pull}"),
-    ("draft.cavity.why", "These are outside (cavity) faces; the limit is {base} deg."),
-    ("draft.core.texture.why", "These are inside (core) faces with a texture {depth} mm deep: {base} deg plus {deg} deg for each {step} mm of texture."),
-    ("draft.core.what", "inside (core) faces {faces} have {deg} deg of draft along {pull}"),
-    ("draft.core.why", "These are inside (core) faces; the limit is {base} deg."),
-    ("draft.cost", "The faces lean by the draft angle; a face that must stay square to mate with another part needs a design change instead."),
-    ("draft.fix", "Add draft to {deg} deg about the parting plane"),
-    ("draft.limit", "at least {deg} deg"),
-    ("draft.material", "{material} needs at least {deg} deg on every face along the pull ({source})."),
-    ("draft.measure", "{deg} deg"),
-    // Follows `draft.fix`, for a script or an agent: a person's report leaves it out.
-    ("draft.step", "; SolidCraft step: {step}"),
-    // The families of a plastic, as they stand in `wall_var.why`.
-    ("family.amorphous", "an amorphous resin, which shrinks little"),
-    ("family.filled", "a filled resin, which shrinks little"),
-    ("family.semicrystalline", "an unfilled semicrystalline resin, which shrinks much"),
-    // The floor of a blind hole. `{limit}` is one of the three `.limit` texts.
-    ("floor.cost", "A through hole changes function; coring the other side changes its surface."),
-    ("floor.diameter.limit", "at least {min} mm ({ratio} x diameter)"),
-    ("floor.fix", "Make the hole shallower, use a through hole, or core the opposite face to leave a uniform floor."),
-    ("floor.measure", "floor {t} mm ({percent}% of diameter)"),
-    ("floor.nominal.limit", "nominal wall {nominal} mm; diameter minimum {min} mm"),
-    ("floor.wall.limit", "at least {min} mm for {material}"),
-    ("floor.what", "D{d} blind hole has a {t} mm floor; {limit}"),
-    ("floor.why", "Thickness is sampled along the pull through the floor. The nominal-wall note is our screening choice. A thin floor may mark the opposite surface; keep a uniform wall and round the inside floor corner (MOLD-CORNER)."),
-    // Gussets. `{braced}` is `gusset.boss` or `gusset.wall`, what the gusset holds up.
-    ("gusset.boss", "boss"),
-    ("gusset.place", "gusset faces {faces} on face F{base} near {at}"),
-    ("gusset.sharp.cost", "A little more material in the corner."),
-    ("gusset.sharp.fix", "Round the corner between the gusset and the {braced} with a radius of at least {min} mm."),
-    ("gusset.sharp.limit", "inside radius at least {min} mm (the MOLD-CORNER limit)"),
-    ("gusset.sharp.what", "sharp inside corner where it meets the {braced}: air is trapped there"),
-    ("gusset.tall.cost", "The feature is braced over a little less of its height."),
-    ("gusset.tall.fix", "Lower the gusset to at most {max} mm, under the top of the {braced} it braces."),
-    ("gusset.tall.limit", "at most {max} mm ({percent} % of {height} mm)"),
-    ("gusset.tall.measure", "height {height} mm ({percent} % of the {braced})"),
-    ("gusset.tall.what", "{height} mm high, {percent} % of the {braced}"),
-    ("gusset.thick.cost", "A thinner gusset braces less; add a gusset if it must."),
-    ("gusset.thick.fix", "Thin the gusset to {min} to {max} mm ({low} to {high} x the wall)."),
-    ("gusset.thick.limit", "at most {max} mm ({ratio} x the wall)"),
-    ("gusset.thick.measure", "thickness {t} mm ({percent} % of the wall)"),
-    ("gusset.thick.note.cost", "A thinner gusset braces less."),
-    ("gusset.thick.note.fix", "Thin the gusset to {min} mm ({ratio} x the wall) where a sink must not show."),
-    ("gusset.thick.note.limit", "{low} to {high} x the wall ({min} to {max} mm)"),
-    ("gusset.thick.note.what", "{t} mm thick, {percent} % of the wall: a sink may show where it matters"),
-    ("gusset.thick.what", "{t} mm thick, {percent} % of the wall"),
-    ("gusset.wall", "wall or rib"),
-    // `{problem}` is one of the `.what` texts above.
-    ("gusset.what", "gusset {faces} (height ratio {h}, thickness ratio {t}): {problem}"),
-    ("gusset.why", "The gusset is {height} mm high, {h_percent} % of the {braced_height} mm {braced} it braces (height ratio {h}), and {thick} mm thick, {t_percent} % of the nominal wall of {nominal} mm (thickness ratio {t}). Its base along the wall is {length} mm; about {typical} x the wall ({typical_mm} mm) is typical (a tip, not a limit)."),
-    // Living hinges: a thin web that joins two bodies and bends. The land is the length of the
-    // web across the line of the hinge, a shoulder the corner at its end. `{radius}` and `{gate}`
-    // in `hinge.why` are `hinge.mm` or one of the texts `hinge.no_...`.
-    ("hinge.bad_numbers", "hinge: the web and the land must be numbers above 0"),
-    ("hinge.empty", "hinge: give the faces of the hinge (its web, best with its rounds)"),
-    ("hinge.fact.gate", "gate distance"),
-    ("hinge.fact.land", "land"),
-    ("hinge.fact.radius", "shoulder radius"),
-    ("hinge.fact.range", "{min} to {max} mm"),
-    ("hinge.fact.web", "web"),
-    ("hinge.gate.cost", "The gate may move to a worse place for the rest of the part."),
-    ("hinge.gate.fix", "Gate the big cavity and let the melt cross the hinge at right angles to the hinge line; keep gates away from the hinge on both sides."),
-    ("hinge.gate.limit", "at least {min} mm ({ratio} x the land; our own choice)"),
-    ("hinge.gate.measure", "gate distance {gate} mm"),
-    ("hinge.gate.what", "a gate stands {gate} mm from the hinge, within one land length ({min} mm)"),
-    ("hinge.land.cost", "A wider groove in the mold; a longer thin strip to fill."),
-    ("hinge.land.fix", "Lengthen the land to {min} mm or more (typically 0.76 to 1.52 mm; more for a larger swing)."),
-    ("hinge.land.limit", "at least {min} mm ({ratio} x the web {web} mm)"),
-    ("hinge.land.measure", "land {land} mm ({times} x web)"),
-    ("hinge.land.what", "the land is {land} mm, {times} x the web of {web} mm, under {ratio} x"),
-    ("hinge.least", "at least {min} mm"),
-    ("hinge.material.limit", "PP (the source's examples; our own note)"),
-    ("hinge.material.measure", "material {material}"),
-    ("hinge.material.what", "the material is {material}; the source shows living hinges in PP only"),
-    ("hinge.mm", "{x} mm"),
-    ("hinge.no_face", "hinge face F{face} is not a face of the part"),
-    ("hinge.no_gate", "no gate set"),
-    ("hinge.no_round", "none found"),
-    ("hinge.no_round.sharp", "none found (a sharp shoulder)"),
-    ("hinge.no_size", "hinge {faces}: the web has no size"),
-    ("hinge.no_web", "hinge {faces}: no flat face of the web with a flat face opposite it; mark the web's flat face"),
-    ("hinge.radius.cost", "A larger round takes a little more of the land."),
-    ("hinge.radius.fix", "Round every corner of the hinge with a radius of {min} mm or more."),
-    ("hinge.radius.measure", "shoulder radius {r} mm"),
-    ("hinge.radius.none.what", "the shoulders have no round found, under {min} mm"),
-    ("hinge.radius.what", "the shoulder radius is {r} mm, under {min} mm"),
-    ("hinge.web.limit", "{min} to {max} mm (light duty; our own choice to read it as a note)"),
-    ("hinge.web.measure", "web {web} mm"),
-    ("hinge.web.what", "the web is {web} mm, outside the light-duty range {min} to {max} mm"),
-    // `{weld}` is the whole problem text of the weld line.
-    ("hinge.weld.cost", "The weld line moves to another part of the shape."),
-    ("hinge.weld.fix", "Move the gate so that the melt fills the big cavity first and crosses the hinge once, square to its line."),
-    ("hinge.weld.limit", "no weld line in the hinge"),
-    ("hinge.weld.measure", "a weld line at the hinge"),
-    ("hinge.weld.what", "a weld line crosses the hinge: {weld}"),
-    ("hinge.why", "This hinge: web {web} mm (light duty {web_min} to {web_max} mm), land {land} mm ({times} x the web, at least {ratio} x), shoulder radius {radius} (at least {radius_min} mm), gate distance {gate} (at least {gate_min} mm, {gate_ratio} x the land)."),
-    // The web beside a hole, or between two.
-    ("hole_edge.limit", "{min} mm or more ({ratio} x D)"),
-    ("hole_edge.measure", "web {web} mm ({times} x D)"),
-    ("hole_edge.not_a_hole", "threaded face F{face} is not the wall of a hole of the part"),
-    ("hole_edge.pair.limit", "{min} mm or more ({ratio} x D{d})"),
-    ("hole_edge.pair.measure", "web {web} mm ({times} x the larger D)"),
-    ("hole_edge.pair.what", "holes D{da} ({a}) at {at} and D{db} ({b}) at {bt} leave a web of {web} mm between them"),
-    ("hole_edge.rim", "A thickened rim round the hole stays within MOLD-THICK up to {max} mm."),
-    ("hole_edge.threaded", "A hole is named as threaded, so the web must be {ratio} x the diameter."),
-    ("hole_edge.unfilled", "The source covers glass-filled plastics; in an unfilled plastic this is a note (our own choice)."),
-    ("hole_edge.what", "hole D{d} ({faces}) at {at} leaves a web of {web} mm to the edge F{edge}"),
-    // Where a finding is.
-    ("place.face", "F{face} near {at}"),
-    ("place.faces", "faces {faces} near {at}"),
-    ("place.part", "whole part, centre {at}"),
-    ("place.rib", "rib faces {faces} on face F{base} near {at}"),
-    // Ribs, and the resin's limit for ribs and bosses (`rib.resin`). `{source}` is a book and page.
-    ("rib.resin.cosmetic", "{material}: untextured cosmetic face limit, {source}. The thin-wall exemption applies at nominal walls of 1 mm or less; between 1 and 1.5 mm this is conservative."),
-    ("rib.resin.hidden", "{material}: hidden or textured face limit, {source}. The thin-wall exemption applies at nominal walls of 1 mm or less; between 1 and 1.5 mm this is conservative."),
-    ("rib.resin.none", "{material} has no resin-specific rib table value; using the existing {ratio} x wall fallback (including PP and PE)."),
-    ("rib.spacing.cost", "Fewer or wider-spaced ribs stiffen the part less."),
-    ("rib.spacing.fix", "Space the ribs at least {min} mm apart centre to centre ({ratio} x the wall), or use fewer ribs."),
-    ("rib.spacing.limit", "at least {min} mm ({ratio} x the wall)"),
-    ("rib.spacing.measure", "centre distance {d} mm"),
-    ("rib.spacing.what", "ribs {a} and {b} are {d} mm apart, centre to centre"),
-    ("rib.spacing.why", "Malloy puts parallel ribs 2 to 3 x the nominal wall apart, centre to centre (Figure 4.33). Under {least} x is reported as costly and from {least} to {note} x as a note: that split is our own choice. The ribs are {ta} and {tb} mm thick; the nominal wall is {nominal} mm."),
-    ("rib.tall.limit", "at most {max} mm ({ratio} x the wall)"),
-    ("rib.tall.measure", "height {height} mm"),
-    ("rib.tall.what", "rib {faces} is {height} mm high"),
-    ("rib.thick.limit", "at most {max} mm ({ratio} x the wall)"),
-    ("rib.thick.measure", "thickness {t} mm"),
-    ("rib.thick.what", "rib {faces} is {t} mm thick"),
-    ("rib.why", "The rib is {t} mm thick, {height} mm high and {length} mm long; the nominal wall is {nominal} mm."),
-    // The thin edge of a drafted rib.
-    ("rib_tip.no_range", "Its thin edge is not checked: no wall range is known for {material}."),
-    ("rib_tip.own_choice", "No source gives a least tip; taking the material's least wall is our own choice."),
-    ("rib_tip.tall.limit", "at most {max} mm ({ratio} x the base)"),
-    ("rib_tip.tall.measure", "height {height} mm"),
-    ("rib_tip.tall.what", "rib {faces} is {times} x its base thickness high"),
-    ("rib_tip.tall.why", "It is {times} x its base thickness high (rule of thumb: at most {ratio} x): consider two shorter ribs."),
-    ("rib_tip.thin.limit", "at least {min} mm, the least wall of {material}"),
-    ("rib_tip.thin.measure", "thin edge {t} mm"),
-    ("rib_tip.thin.what", "rib {faces} thins to {t} mm"),
-    ("rib_tip.why", "The rib is {base} mm thick at its base, {tip} mm at its thin edge and {height} mm high, with {deg} deg of draft per side."),
+const S_TO_W: Entries = &[
+    // The score of a check. The two with a number end with the verdict.
+    ("score.bad_file", "mold score.json: {error}"),
+    ("score.costly", "Score {score} of 100: costly."),
+    ("score.none", "No score: cannot be made as designed."),
+    ("score.ready", "Score {score} of 100: ready."),
+    // What is wrong with a setting. `{text}` is what the user typed; axes, options and face ids stay
+    // as they are. `{error}` is another of these texts.
+    ("settings.direction", "pull '{text}': use +z, -x, y or x,y,z"),
+    ("settings.direction.zero", "pull '{text}': give three numbers that are not all zero"),
+    ("settings.faces", "faces '{text}': face ids are numbers, as F3,F7 or 3,7"),
+    ("settings.metal", "process {process}: give the metal with --material (one of {list})"),
+    ("settings.point", "point '{text}': give X,Y,Z in mm"),
+    ("settings.point.three", "point '{text}': give three numbers X,Y,Z in mm"),
+    ("settings.side_action", "side action: {error}"),
+    ("settings.snap_arm", "snap arm: {error}"),
+    ("settings.texture.depth", "texture '{text}': the depth must be a number of mm above 0"),
+    ("settings.texture.faces", "texture '{text}': faces are numbers, as F3,F7 or 3,7"),
     // Shut-offs: where core and cavity steel meet across a step of the parting line.
     ("shutoff.drag.why", "The steel drags on a shut-off under {least} deg. The two design notes give {wear} deg as the floor and about {design} deg as the angle to design to."),
     ("shutoff.limit", "at least {deg} deg"),
@@ -222,6 +56,52 @@ pub const ENTRIES: Entries = &[
     ("side.what", "faces {faces} are formed by a side action that leaves along {way}"),
     ("side.why", "An angle pin at {angle} deg needs {pin} mm of working length along the pin (travel / sin {angle} deg); the heel block at {heel} deg locks the slide. Along the pull alone: {held}."),
     ("side.zero", "a side action must be a direction, not zero"),
+    // Silicone molds: a block of silicone poured round a master (the part, scaled for shrinkage), for
+    // a casting resin or a low-melting metal. `{silicone}` and `{material}` are names of materials,
+    // `{process}`, `{id}` and `{list}` ids that the user types. `{gate}` in `silicone.box.what` is one
+    // of the two texts `silicone.box.gate_...`. The `.what` texts here start with a capital: they are
+    // sentences of a report.
+    ("silicone.box.gate_above", "the gate is {d} mm above the lowest point of the cavity"),
+    ("silicone.box.gate_low", "the fill starts at the low point of the cavity"),
+    ("silicone.box.what", "Silicone {wall} mm round the part on every side, above and below; split at the parting plane (Z {z}). The pour spout in the -X wall runs down to a gate at the parting plane, so {gate}; {vents} vent(s) rise from the high points of the cavity to the top; {keys} keys on the lower half's parting face, at three corners, so the halves close one way only"),
+    ("silicone.covered", "A high point of the cavity at {at} has part above it, so no vent rises from it: air can be trapped there. Vent it by hand, or turn the part"),
+    ("silicone.degas.metal.what", "Degas the {silicone} before the pour"),
+    ("silicone.degas.resin.what", "Degas the {silicone} before the pour, and cure the resin under pressure"),
+    ("silicone.dry.what", "Post-cure {silicone} to drive out moisture, and dry the mold and the tools, before the metal is poured"),
+    ("silicone.inhibit.what", "Keep the master, the box and the clay free of what stops {silicone} from curing, and work warm and dry"),
+    ("silicone.key_meets", "mold make: a key at ({x}, {y}) meets the cavity, the spout or a vent"),
+    ("silicone.kind", "mold make: a silicone mold takes a casting resin or a metal; {id} is a {kind}"),
+    ("silicone.margin", "The pour of {material} is {gap} C below the rating of {silicone}. No source gives a safe margin between them (OPEN-PEWTER-MARGIN): the tool adds none"),
+    ("silicone.no_draft", "mold make: --add-draft is for a rigid mold; silicone flexes"),
+    ("silicone.no_machine", "mold make: --machine is for an injection mold, not a silicone mold"),
+    ("silicone.no_material", "mold make: no material {id} in materials.json"),
+    ("silicone.no_row", "mold make: materials.json has no silicone {id}"),
+    ("silicone.no_shrink", "mold make: materials.json gives no shrinkage for {id}; give --shrink PCT"),
+    ("silicone.no_silicone", "mold make: {process} has no silicone in processes.json"),
+    ("silicone.no_surface", "mold make: the part has no surface at the parting plane; move --parting"),
+    ("silicone.no_vertices", "mold make: the part has no vertices"),
+    ("silicone.not_silicone", "mold make: {process} is not a silicone process"),
+    ("silicone.parting_outside", "mold make: the parting plane at Z {z} is outside the part (Z {low} to {high})"),
+    // The cuts of the mold, also the names of their steps in SolidCraft (as `silicone.step.*`).
+    ("silicone.piece.gate", "Gate"),
+    ("silicone.piece.spout", "Pour spout"),
+    ("silicone.piece.vent", "Vent {n}"),
+    ("silicone.place", "{material} in {silicone}"),
+    ("silicone.rated", "{silicone} is rated to {c} C ({source})"),
+    ("silicone.scale.given.what", "The cavity is scaled by the {percent} % given, about the middle of the part's footprint on the parting plane. The master is the part scaled by this (--part-out)"),
+    ("silicone.scale.what", "The cavity is scaled by {percent} %: the shrinkage of {material} plus that of {silicone} (the middle of each range), about the middle of the part's footprint on the parting plane. The master is the part scaled by this (--part-out)"),
+    // The note at the top of a SolidCraft command script; `{body}`, `{upper}` and `{lower}` are names
+    // of bodies in SolidCraft, and the `solidcraft-cli` command stays as it is.
+    ("silicone.script.mold", "CamCraftLabs#236 silicone mold for {part} ({material} in {silicone}, {process}, shrinkage {percent} %, silicone wall {wall} mm, parting plane at Z {z}). Written by mold make; run it on the part: solidcraft-cli run <this file> --in <part.step> --out <halves.step>. The part's body must be named '{body}' in SolidCraft. The upper half is '{upper}', the lower half with the keys '{lower}'."),
+    ("silicone.script.part", "CamCraftLabs#236: the part {part} scaled as the cavity of the silicone mold takes it (the master; the void check compares the halves with it)."),
+    ("silicone.sizes", "Our own sizes, which no source gives: pour spout {spout} mm, gate {gate} mm, vents {vent} mm (a vent at a peak or dome starts {sink} mm below its top, so that it meets the cavity), keys of {key} % of the wall in radius. Change them by hand if the casting needs it"),
+    ("silicone.step.block", "Silicone block"),
+    ("silicone.step.cavity", "Cavity"),
+    ("silicone.step.key", "Key {n}"),
+    ("silicone.step.parting", "Parting plane"),
+    ("silicone.step.seat", "Key {n} seat"),
+    ("silicone.step.shrink", "Shrinkage {percent} %"),
+    ("silicone.takes_none", "mold make: {process} takes no material"),
     // Snap-fit arms. `L`, `h` and `Y` are the length, the thickness and the overlap of the hook, as
     // in the source's figure. `{sizes}` is `snap.sizes`, `{verdict}` one of `snap.verdict`, and
     // `{row}` the row of the source's table that the plastic takes its limit from.

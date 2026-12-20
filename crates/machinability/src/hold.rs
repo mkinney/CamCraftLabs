@@ -8,9 +8,11 @@ use crate::access::Access;
 use crate::approach::MIN_APPROACH;
 use crate::brep::Brep;
 use crate::geom::{add, scale};
+use crate::groups::capital;
 use crate::plan::{self, Hold, Setup};
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::Settings;
+use crate::text::{sentences, t, tr};
 use findings::Severity;
 
 /// One finding for each setup that has no way to hold the part. It is costly while another setup
@@ -26,15 +28,13 @@ pub fn check(rules: &Rules, brep: &Brep, setups: &[Setup], s: &Settings) -> Vec<
     let at = scale(add(lo, hi), 0.5);
     let g = s.min_grip;
     let others = if held.is_empty() {
-        "No setup of the plan can be held.".to_string()
+        t("hold.others.none").to_string()
     } else {
-        format!(
-            "The other setups can be held: {}.",
-            held.iter()
-                .map(|p| format!("{} ({})", p.side, plan::hold_text(&p.hold)))
-                .collect::<Vec<_>>()
-                .join("; ")
-        )
+        let list: Vec<String> = held
+            .iter()
+            .map(|p| format!("{} ({})", p.side, plan::hold_text(&p.hold)))
+            .collect();
+        tr!("hold.others.held", list = list.join("; "))
     };
     setups
         .iter()
@@ -45,22 +45,18 @@ pub fn check(rules: &Rules, brep: &Brep, setups: &[Setup], s: &Settings) -> Vec<
                 HitSpec {
                     rule: "MACH-HOLD",
                     severity: Some(sev),
-                    what: format!(
-                        "the {} setup: no clamp pair and no flat face to sit on",
-                        p.side
-                    ),
-                    detail: format!("{} setup, part centre {}", p.side, p3(at)),
-                    measure: Some((
-                        "no clamp pair, no flat face to sit on".into(),
-                        format!(
-                            "two opposite flat faces sharing {g} x {g} mm, or a flat face under the whole part"
+                    what: tr!("hold.what", side = p.side),
+                    detail: tr!("hold.at", side = p.side, at = p3(at)),
+                    measure: Some((t("hold.measure").into(), tr!("hold.limit", grip = g))),
+                    extra: sentences(&[
+                        tr!(
+                            "hold.why",
+                            side = p.side,
+                            faces = plan::faces_text(&p.faces),
+                            grip = g
                         ),
-                    )),
-                    extra: format!(
-                        "In this setup the part lies with its {} side up and the setup cuts {}. A vise needs two opposite flat faces that this setup does not cut, sharing at least {g} mm of height and {g} mm of length, with nothing of the part sticking out past the jaws in that band; a plate, tape or a vacuum table needs a flat face under the whole part. {others}",
-                        p.side,
-                        plan::faces_text(&p.faces)
-                    ),
+                        others.clone(),
+                    ]),
                     faces: p.faces.clone(),
                     at,
                 },
@@ -93,20 +89,10 @@ pub fn overhangs(acc: &Access, setups: &[Setup]) -> Vec<usize> {
 /// The text the setups finding adds: the plan, and for walls that lean out the advice to try a
 /// lollipop cutter from the top or a 4th axis or 3+2 before more side setups.
 pub fn setups_extra(setups: &[Setup], overhang: &[usize]) -> String {
-    let mut t = format!("The plan: {}.", plan::text(setups));
+    let mut all = vec![tr!("plan.all", plan = plan::text(setups))];
     if !overhang.is_empty() {
-        t.push_str(&format!(
-            " {} lean out over the part (an overhang) and only a side setup reaches them. Before more side setups, try cutting them from the top with a lollipop (undercut) end mill, or a 4th axis or 3+2 machine that reaches them in one clamping.",
-            capital(&plan::faces_text(overhang))
-        ));
+        let faces = capital(&plan::faces_text(overhang));
+        all.push(tr!("hold.overhang", faces = faces));
     }
-    t
-}
-
-fn capital(t: &str) -> String {
-    let mut c = t.chars();
-    match c.next() {
-        Some(f) => f.to_uppercase().chain(c).collect(),
-        None => String::new(),
-    }
+    sentences(&all)
 }

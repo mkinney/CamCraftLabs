@@ -95,6 +95,16 @@
     {"check": "arc-no-size", "severity": "error",
      "fact": {"subject": "G2", "qualifier": "center-format", "predicate": "alarm_if", "object": "no center offsets are programmed", "source": "LinuxCNC Documentation (PDF)", "page": 934}},
 
+    {"check": "word", "word": {"codes": ["G4"], "letters": "P", "needed": true, "min": 0}, "severity": "error",
+     "fact": {"subject": "G4", "qualifier": "", "predicate": "alarm_if", "object": "P is negative or omitted", "source": "LinuxCNC Documentation (PDF)", "page": 937}},
+    {"check": "word", "word": {"codes": ["G43"], "letters": "H", "min": 0, "integer": true}, "severity": "error",
+     "fact": {"subject": "G43", "qualifier": "", "predicate": "alarm_if", "object": "H is negative, non-integer, or invalid tool number", "source": "LinuxCNC Documentation (PDF)", "page": 952}},
+    {"check": "word", "word": {"codes": ["G96"], "letters": "S", "needed": true}, "severity": "error",
+     "fact": {"subject": "G96", "qualifier": "", "predicate": "alarm_if", "object": "S word is omitted", "source": "LinuxCNC Documentation (PDF)", "page": 976}},
+    {"check": "word", "word": {"letters": "S", "min": 0}, "severity": "error",
+     "fact": {"subject": "S", "qualifier": "", "predicate": "alarm_if", "object": "S value is negative", "source": "LinuxCNC Documentation (PDF)", "page": 996}},
+    {"check": "word", "word": {"letters": "T", "min": 0}, "severity": "error",
+     "fact": {"subject": "T", "qualifier": "", "predicate": "alarm_if", "object": "T number is negative", "source": "LinuxCNC Documentation (PDF)", "page": 996}},
     {"check": "comp-already-on", "codes": ["G41"], "severity": "error",
      "fact": {"subject": "G41", "qualifier": "", "predicate": "alarm_if", "object": "cutter compensation is already active", "source": "LinuxCNC Documentation (PDF)", "page": 951}},
     {"check": "comp-already-on", "codes": ["G41.1"], "severity": "error",
@@ -169,6 +179,10 @@
      "fact": {"subject": "M66", "qualifier": "", "predicate": "alarm_if", "object": "Q is zero when L is non-zero", "source": "LinuxCNC Documentation (PDF)", "page": 983}},
     {"check": "block-words", "codes": ["M66"], "form": {"zero_with": ["L", "E"]}, "severity": "error",
      "fact": {"subject": "M66", "qualifier": "", "predicate": "conflicts_with", "object": "analog input E with non-zero L wait mode", "source": "LinuxCNC Documentation (PDF)", "page": 983}},
+    {"check": "offset-number", "l": [2], "min": 0, "max": 9, "severity": "error",
+     "fact": {"subject": "G10 L2", "qualifier": "", "predicate": "alarm_if", "object": "P is not an integer from 0 to 9", "source": "LinuxCNC Documentation (PDF)", "page": 942}},
+    {"check": "offset-number", "l": [20], "min": 0, "max": 9, "severity": "error",
+     "fact": {"subject": "G10 L20", "qualifier": "", "predicate": "alarm_if", "object": "P is not an integer from 0 to 9", "source": "LinuxCNC Documentation (PDF)", "page": 944}},
     {"check": "comp-arc", "at": "cancel", "severity": "error",
      "fact": {"subject": "G40", "qualifier": "", "predicate": "alarm_if", "object": "G2 or G3 arc follows G40", "source": "LinuxCNC Documentation (PDF)", "page": 950}}
   ]

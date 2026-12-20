@@ -7,6 +7,7 @@
 //! Guide, pp. 355-364), Rees and Catoen (Selecting Injection Molds, pp. 46-47) and Dangel
 //! (Injection Molds for Beginners, pp. 92-100), in our own words; the weights are our own.
 
+use crate::catalog::{f2, t, tr};
 use crate::gate_side::{Line, Side, first_hit, line, mid};
 use crate::make_checks::inside;
 use crate::mesh::Tri;
@@ -29,16 +30,15 @@ impl GateChoice {
         if let Some(s) = Side::parse(text) {
             return Ok(GateChoice::Side(s));
         }
+        let bad = || tr!("gate.bad_at", text = text);
         let n: Vec<f64> = text
             .split(',')
             .map(|x| x.trim().parse::<f64>())
             .collect::<Result<_, _>>()
-            .map_err(|_| format!("--gate-at '{text}': use -x, +x, -y, +y or X,Y in mm"))?;
+            .map_err(|_| bad())?;
         match n.as_slice() {
             [x, y] if x.is_finite() && y.is_finite() => Ok(GateChoice::Near([*x, *y])),
-            _ => Err(format!(
-                "--gate-at '{text}': use -x, +x, -y, +y or X,Y in mm"
-            )),
+            _ => Err(bad()),
         }
     }
 }
@@ -172,17 +172,13 @@ fn near(i: &Input, ls: &[Line], xy: [f64; 2]) -> Result<Candidate, String> {
             best = Some((d, l, q[1].clamp(l.y0, l.y1)));
         }
     }
-    let (d, l, y) = best.ok_or("mold make: the part has no side at the parting plane")?;
+    let at = format!("{:.3},{:.3}", xy[0], xy[1]);
+    let (d, l, y) = best.ok_or_else(|| t("gate.no_side"))?;
     if d > 1.0 {
-        return Err(format!(
-            "--gate-at {:.3},{:.3}: the point is {d:.2} mm off the outermost edge of a side at the parting plane; give a point on that edge, or a side (-x, +x, -y, +y)",
-            xy[0], xy[1]
-        ));
+        return Err(tr!("gate.off_edge", at = at, d = f2(d)));
     }
-    candidate(i, l, l.side.world([l.first[0], y, i.parting])).ok_or(format!(
-        "--gate-at {:.3},{:.3}: there is no wall of the part behind that point",
-        xy[0], xy[1]
-    ))
+    candidate(i, l, l.side.world([l.first[0], y, i.parting]))
+        .ok_or_else(|| tr!("gate.no_wall_behind", at = at))
 }
 
 /// The ranking key: within the flow limit, thick (within 5 % of the thickest), on an end of the
@@ -207,16 +203,14 @@ fn key(
 /// Chooses the gate.
 pub fn choose(i: &Input) -> Result<GatePlace, String> {
     if i.tris.is_empty() {
-        return Err("mold make: the part has no triangles, so no gate can be placed".into());
+        return Err(t("gate.no_triangles").into());
     }
     if !(i.wall.is_finite() && i.wall > 0.0) {
-        return Err(
-            "mold make: the part's wall is not above zero, so no gate can be placed".into(),
-        );
+        return Err(t("gate.no_thickness").into());
     }
     for f in i.cosmetic {
         if !i.brep.faces.iter().any(|x| x.id == *f) {
-            return Err(format!("--cosmetic F{f}: the part has no face {f}"));
+            return Err(tr!("gate.no_cosmetic_face", face = f));
         }
     }
     let ls = lines(i);
@@ -243,11 +237,11 @@ pub fn choose(i: &Input) -> Result<GatePlace, String> {
         None => {
             let open: Vec<Candidate> = all.iter().filter(|c| !c.cosmetic).cloned().collect();
             if open.is_empty() {
-                return Err(if all.is_empty() {
-                    "mold make: no side of the part at the parting plane has a wall to gate into"
+                return Err(t(if all.is_empty() {
+                    "gate.no_wall"
                 } else {
-                    "mold make: every gate candidate is on a face marked cosmetic; unmark one or give --gate-at"
-                }
+                    "gate.all_cosmetic"
+                })
                 .into());
             }
             (rank(open), false)
@@ -255,26 +249,21 @@ pub fn choose(i: &Input) -> Result<GatePlace, String> {
         Some(GateChoice::Side(s)) => {
             let on: Vec<Candidate> = all.iter().filter(|c| c.side == *s).cloned().collect();
             if on.is_empty() {
-                return Err(format!(
-                    "--gate-at {}: the part has no wall to gate into on that side",
-                    s.label()
-                ));
+                return Err(tr!("gate.no_wall_on_side", side = s.label()));
             }
             (rank(on), true)
         }
         Some(GateChoice::Near(xy)) => (vec![near(i, &ls, *xy)?], true),
     };
     let mut ranked = ranked.into_iter();
-    let chosen = ranked.next().ok_or("mold make: no gate candidate")?;
+    let chosen = ranked.next().ok_or_else(|| t("gate.none"))?;
     let others: Vec<Candidate> = ranked.take(2).collect();
     let mut reason = crate::gate_weld::reason(i, &chosen, &all, by_user, long);
     let weld_lines =
         crate::gate_weld::weld_lines(i.tris, i.parting + i.wall / 2.0, chosen.at, i.wall);
     if !weld_lines.is_empty() {
-        reason.push_str(&format!(
-            "; the flow splits round {} hole(s): weld-line risk behind each",
-            weld_lines.len()
-        ));
+        reason.push_str("; ");
+        reason.push_str(&tr!("gate.reason.splits", n = weld_lines.len()));
     }
     Ok(GatePlace {
         chosen,

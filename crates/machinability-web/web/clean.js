@@ -1,7 +1,7 @@
 // The findings list of a part with no findings (CamCraftLabs#337): the one-line headline, the
 // checks that ran in a closed "What was checked (17 checks)" list, one per line, and "Not checked"
 // as a link to the notes. The same words as the static page (crates/machinability/src/page.rs,
-// summary::NO_PROBLEMS and summary::checks_label). Original code.
+// summary::no_problems and summary::checks_label). Original code.
 
 export const NO_PROBLEMS = "No problems found.";
 

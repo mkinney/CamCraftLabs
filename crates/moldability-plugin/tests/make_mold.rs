@@ -340,7 +340,7 @@ fn make_mold_refuses_rotational_molding_and_rubber_with_the_reason() {
     // panel, with or without a machine.
     let step = read("solidcraft/clean.step");
     for (process, reason) in [
-        ("rotational", mold::rotational::MAKE_REFUSED),
+        ("rotational", mold::rotational::make_refused()),
         ("rubber", mold::rubber::MAKE_REFUSED),
     ] {
         let s = moldability_plugin::options::settings(&json!({ "process": process })).unwrap();
