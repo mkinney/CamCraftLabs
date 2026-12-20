@@ -277,13 +277,16 @@ impl<'a> Ctx<'a> {
             );
             return;
         }
+        if crate::probe::is_probe_mode(mode) {
+            crate::probe::check_words(self, b, mode, fx.motion_code.is_some());
+        }
         if !moves {
             return;
         }
         self.first_motion(b.line, false);
         let transformed = self.list_transform(b.line);
         let feed_move = mode == g(10) || mode == g(20) || mode == g(30) || is_cycle(mode);
-        let probe = (382..=385).contains(&mode.1) && mode.0 == 'G';
+        let probe = crate::probe::is_probe_mode(mode);
         if feed_move || probe {
             self.feed(b, mode, fx);
         }
