@@ -12,7 +12,7 @@ use std::path::Path;
 
 /// The files whose texts are still in the code. Take a file out when its texts move to the
 /// catalog; a new file writes its texts there from the start.
-const NOT_YET: [&str; 46] = [
+const NOT_YET: [&str; 44] = [
     "analysis.rs",
     "apply.rs",
     "brep.rs",
@@ -20,7 +20,6 @@ const NOT_YET: [&str; 46] = [
     "cbore_table.rs",
     "chamferfix.rs",
     "closeup.rs",
-    "coolant.rs",
     "engage.rs",
     "finish.rs",
     "fix.rs",
@@ -49,7 +48,6 @@ const NOT_YET: [&str; 46] = [
     "sheet_bend.rs",
     "sheet_corners.rs",
     "sheet_holes.rs",
-    "shop.rs",
     "slotfix.rs",
     "specs.rs",
     "stock.rs",
@@ -129,6 +127,8 @@ fn the_catalogs_are_well_formed() {
 fn every_placeholder_of_a_finding_is_filled() {
     let parts = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/machinability/parts");
     let settings = machinability::Settings {
+        // Exercise coolant text too: flood satisfies every material and yields no finding.
+        coolant: machinability::coolant::Coolant::Dry,
         directions: machinability::settings::parse_directions("6").expect("directions"),
         ..Default::default()
     };

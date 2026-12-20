@@ -7,6 +7,7 @@
 //! data/mold/rules.json, the resin families in data/mold/materials.json.
 
 use crate::bosses::Boss;
+use crate::catalog::{f0, f1, f2, sentences, tr};
 use crate::draft::{Needs, is_inside};
 use crate::hit::{Hit, HitSpec, face_list, hit, p3};
 use crate::material::{Family, Material};
@@ -187,13 +188,13 @@ pub fn gates(s: &Settings, hints: &[Hit]) -> Vec<(String, V)> {
         return hints
             .iter()
             .filter(|h| h.finding.rule_id == "MOLD-GATE")
-            .map(|h| ("The suggested gate".to_string(), h.at))
+            .map(|h| (tr!("wall_var.gate_suggested"), h.at))
             .collect();
     }
     s.gates
         .iter()
         .enumerate()
-        .map(|(k, g)| (format!("Gate {} as set", k + 1), *g))
+        .map(|(k, g)| (tr!("wall_var.gate_set", n = k + 1), *g))
         .collect()
 }
 
@@ -218,7 +219,7 @@ pub fn check(
 ) -> Result<Vec<Hit>, String> {
     let family = mat
         .family
-        .ok_or(format!("material '{id}': no resin family"))?;
+        .ok_or_else(|| tr!("wall_var.no_family", material = id))?;
     let mut out = leader_notes(rules, p, (id, family), leaders)?;
     let limit = rules.limit(
         RULE,
@@ -260,24 +261,19 @@ pub fn check(
         .map(|&i| p.field.samples[i].p)
         .min_by(|a, b| dist(*a, mid).total_cmp(&dist(*b, mid)))
         .unwrap_or(mid);
-    let mut extra = format!(
-        "{} is {}. The main walls are measured without ribs, bosses, thick sections, marked flow leaders and regions under {:.0} % of the wall area (our own choice). The taper that the required draft gives a wall along the pull does not count.",
-        mat.name,
-        family.words(),
-        100.0 * rules.limit(RULE, "pad_area_share")?
-    );
+    let mut extra = vec![tr!(
+        "wall_var.why",
+        material = mat.name,
+        family = family.words(),
+        percent = f0(100.0 * rules.limit(RULE, "pad_area_share")?)
+    )];
     if family == Family::Semicrystalline {
-        extra.push_str(
-            " Such a resin takes about half the variation of a low-shrink one (Bayer p. 21).",
-        );
+        extra.push(tr!("wall_var.crystalline"));
     }
     for (name, g) in gates {
         let wall = wall_at(p.field, &regions, *g).filter(|w| w.hi < half);
         if let Some(t) = wall.and_then(|w| p.field.wall(w.sample)) {
-            extra.push_str(&format!(
-                " {name}, near {}, is in the thinner wall ({t:.2} mm): fill from the thick wall to the thin one, not the other way.",
-                p3(*g)
-            ));
+            extra.push(tr!("wall_var.gate", gate = name, at = p3(*g), t = f2(t)));
         }
     }
     out.push(hit(
@@ -285,25 +281,32 @@ pub fn check(
         HitSpec {
             rule: RULE,
             severity: None,
-            what: format!(
-                "the main walls go from {lo:.2} to {hi:.2} mm, {:.0} % of the nominal wall",
-                100.0 * ratio
+            what: tr!(
+                "wall_var.what",
+                thin = f2(lo),
+                thick = f2(hi),
+                percent = f0(100.0 * ratio)
             ),
-            detail: format!(
-                "the {} walls, faces {} near {}",
-                if thicker { "thicker" } else { "thinner" },
-                face_list(&faces),
-                p3(at)
+            detail: tr!(
+                if thicker {
+                    "wall_var.place.thicker"
+                } else {
+                    "wall_var.place.thinner"
+                },
+                faces = face_list(&faces),
+                at = p3(at)
             ),
             measure: Some((
-                format!(
-                    "variation {:.1} % ({lo:.2} to {hi:.2} mm, nominal wall {:.2} mm)",
-                    100.0 * ratio,
-                    p.nominal
+                tr!(
+                    "wall_var.measure",
+                    percent = f1(100.0 * ratio),
+                    thin = f2(lo),
+                    thick = f2(hi),
+                    nominal = f2(p.nominal)
                 ),
-                format!("at most {} % for {id}", 100.0 * limit),
+                tr!("wall_var.limit", percent = 100.0 * limit, material = id),
             )),
-            extra,
+            extra: sentences(&extra),
             first_fix: None,
             faces,
             at,
@@ -323,9 +326,7 @@ fn leader_notes(
     let most = rules.limit(RULE, "leader_ratio")?;
     let mut out = Vec::new();
     for &f in leaders {
-        let t = crate::walls::face_wall(p.field, f).ok_or(format!(
-            "flow-leader face F{f} measures no wall; mark a flat face of the thicker channel"
-        ))?;
+        let t = crate::walls::face_wall(p.field, f).ok_or_else(|| tr!("wall.no_face", face = f))?;
         let over = t / p.nominal - 1.0;
         if over <= most + 1e-6 {
             continue;
@@ -342,22 +343,24 @@ fn leader_notes(
             HitSpec {
                 rule: RULE,
                 severity: Some(Severity::Note),
-                what: format!(
-                    "the flow leader on F{f} is {t:.2} mm, {:.0} % thicker than the nominal wall",
-                    100.0 * over
+                what: tr!(
+                    "wall_var.leader.what",
+                    face = f,
+                    t = f2(t),
+                    percent = f0(100.0 * over)
                 ),
-                detail: format!("F{f} near {}", p3(at)),
+                detail: tr!("place.face", face = f, at = p3(at)),
                 measure: Some((
-                    format!("flow leader {t:.2} mm"),
-                    format!(
-                        "at most {:.2} mm (nominal wall {:.2} mm + {} %)",
-                        p.nominal * (1.0 + most),
-                        p.nominal,
-                        100.0 * most
+                    tr!("wall_var.leader.measure", t = f2(t)),
+                    tr!(
+                        "wall_var.leader.limit",
+                        max = f2(p.nominal * (1.0 + most)),
+                        nominal = f2(p.nominal),
+                        percent = 100.0 * most
                     ),
                 )),
                 extra: if family == Family::Semicrystalline {
-                    format!("The source gives this limit for low-shrink resins; {id} shrinks more, so keep the leader thinner still.")
+                    tr!("wall_var.leader.why", material = id)
                 } else {
                     String::new()
                 },

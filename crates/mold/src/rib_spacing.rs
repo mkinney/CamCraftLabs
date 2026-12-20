@@ -3,11 +3,12 @@
 //! Provenance: our own geometry; the limits are in data/mold/rules.json (MOLD-RIB, Malloy
 //! Figure 4.33: ribs 2-3 x the wall apart).
 
-use crate::hit::{Hit, HitSpec, face_list, hit, p3};
+use crate::catalog::{f2, faces_near, sure, tr};
+use crate::hit::{Hit, HitSpec, face_list, hit};
 use crate::ribs::Rib;
 use crate::rules::Rules;
 use crate::topo::middle;
-use findings::{Confidence, Severity, Suggestion};
+use findings::Severity;
 use machinability::brep::Brep;
 use machinability::geom::{V, dot, sub};
 
@@ -104,28 +105,33 @@ pub fn check(rules: &Rules, brep: &Brep, ribs: &[Rib], nominal: f64) -> Result<V
                 HitSpec {
                     rule: "MOLD-RIB",
                     severity,
-                    what: format!(
-                        "ribs {} and {} are {d:.2} mm apart, centre to centre",
-                        face_list(&r.sides),
-                        face_list(&o.sides)
+                    what: tr!(
+                        "rib.spacing.what",
+                        a = face_list(&r.sides),
+                        b = face_list(&o.sides),
+                        d = f2(d)
                     ),
-                    detail: format!("faces {} near {}", face_list(&faces), p3(at)),
+                    detail: faces_near(&faces, at),
                     measure: Some((
-                        format!("centre distance {d:.2} mm"),
-                        format!("at least {:.2} mm ({ratio} x the wall)", ratio * nominal),
-                    )),
-                    extra: format!(
-                        "Malloy puts parallel ribs 2 to 3 x the nominal wall apart, centre to centre (Figure 4.33). Under {least} x is reported as costly and from {least} to {note} x as a note: that split is our own choice. The ribs are {:.2} and {:.2} mm thick; the nominal wall is {nominal:.2} mm.",
-                        r.thickness, o.thickness
-                    ),
-                    first_fix: Some(Suggestion {
-                        fix: format!(
-                            "Space the ribs at least {:.2} mm apart centre to centre ({note} x the wall), or use fewer ribs.",
-                            note * nominal
+                        tr!("rib.spacing.measure", d = f2(d)),
+                        tr!(
+                            "rib.spacing.limit",
+                            min = f2(ratio * nominal),
+                            ratio = ratio
                         ),
-                        trade_off: "Fewer or wider-spaced ribs stiffen the part less.".into(),
-                        confidence: Confidence::Sure,
-                    }),
+                    )),
+                    extra: tr!(
+                        "rib.spacing.why",
+                        least = least,
+                        note = note,
+                        ta = f2(r.thickness),
+                        tb = f2(o.thickness),
+                        nominal = f2(nominal)
+                    ),
+                    first_fix: Some(sure(
+                        tr!("rib.spacing.fix", min = f2(note * nominal), ratio = note),
+                        tr!("rib.spacing.cost"),
+                    )),
                     faces,
                     at,
                 },
