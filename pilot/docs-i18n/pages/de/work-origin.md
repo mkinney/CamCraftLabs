@@ -1,3 +1,7 @@
+> **In Arbeit.** Dies ist eine Vorschau der Übersetzung, nicht die offizielle Dokumentation. Die offizielle Dokumentation finden Sie unter <https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/work-origin.md>.
+>
+> **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/work-origin.md>.
+
 # Wo der Werkstück-Nullpunkt liegt und wie Sie ihn ändern
 
 > Diese Seite ist eine maschinelle Übersetzung. Ein Muttersprachler hat sie noch nicht geprüft. Weicht sie von der englischen Seite ab, gilt die englische Seite.
@@ -26,3 +30,7 @@ Auf der Seite WCS entweder:
 Solange eingegebene Werte noch nicht angewendet sind, zeigt die Fußzeile **Origin not applied**. Das Schließen der Seite wendet sie nicht an. Die Vierteldrehungen und **Level** wirken sofort.
 
 Das Dropdown für den Werkstücknullpunkt (G54-G59) unter der Seite wählt nur das Wort, das der Postprozessor schreibt. Es verschiebt den Nullpunkt nicht.
+
+---
+
+**Änderung vorschlagen:** [die Übersetzung korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20work-origin.md%20%28de%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fwork-origin.md&language=de&commit=1a74f4d42a5a5ab6aa53d997ccf10b1f3e9b7f98) oder [den englischen Text korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20work-origin.md%20%28de%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fwork-origin.md&language=de&commit=1a74f4d42a5a5ab6aa53d997ccf10b1f3e9b7f98).

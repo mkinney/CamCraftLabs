@@ -58,7 +58,8 @@ def uses(text: str, word: str, lang: str) -> bool:
 
 
 class Glossary:
-    def __init__(self, folder: str, lang: str):
+    def __init__(self, folder: str, lang: str, skip: frozenset[str] = frozenset()):
+        """`skip`: origins of rows to leave out (`camcraft` for another project's docs)."""
         termbase, ct = _tools()
         if lang not in termbase.languages(folder):
             raise ValueError('the glossary has no language %s' % lang)
@@ -66,6 +67,8 @@ class Glossary:
         self._terms, _ = ct.compile_terms(folder)
         self.entries: dict[str, Entry] = {}
         for r in termbase.language_rows(folder, lang):
+            if r['origin'] in skip:
+                continue
             e = self.entries.setdefault(r['term'], Entry(r['term'], r['meaning']))
             found = words_of(r['native_term'])
             into = e.words if r['confidence'] in SOLID else e.hints

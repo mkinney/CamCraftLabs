@@ -1,5 +1,5 @@
 <!-- provenance: user guide of the docs translation pipeline (CamCraftLabs#768); our own text. -->
-# docs-i18n: translate CamCraft's Markdown docs
+# docs-i18n: translate CamCraft's (and SolidCraft's) Markdown docs
 
 Splits English Markdown pages into segments, keeps a translation memory, checks each translation against the English
 text and the shop-term glossary (`data/glossary`), and writes the translated pages. Python 3 standard library and git.
@@ -64,7 +64,26 @@ The check cannot see a wrong meaning: a lost "not" passes. That needs a reader.
 `<memory>/<lang>/<page>.jsonl`, one JSON object per segment: `hash` (of the English text), `source`, `text`, `model`,
 `date`, `reviewed` (`yes` or `no`), `other_sense`. A new translation is `no`. A person who has read a segment changes
 it to `yes`; the tool never replaces such a segment. A page with an unreviewed segment has a "machine translation"
-notice under its first heading.
+notice.
+
+## What the build adds to a page
+
+The texts are in [additions.py](additions.py) and [projects.py](projects.py). They are translated like a segment, and the
+addresses in them are tokens. `--target` says where the pages go:
+
+| | `labs` (default): a preview | `project`: the project's own repository |
+|---|---|---|
+| work-in-progress banner, in the page's language and English, with a link to the official page | first on each page and on `index.md` | none |
+| machine translation notice, while a segment is unreviewed | yes | yes |
+| "Suggest a change" footer: fix the translation, fix the English text | both open the [docs feedback form](../../.github/ISSUE_TEMPLATE/docs-feedback.yml) of Labs with page, language and source commit filled in | the GitHub editor on the translated file and on the English file |
+| `index.md`, with a link to each page of each language | yes | no |
+
+`build` ends with 1 when one of these texts has no translation. `check` fails a page whose banner is not first, or whose
+notice or footer is missing or names another page or commit. Use the same `--target` for all commands of a run.
+
+`project` expects the translated files below `--path`, in the form of `--layout`. The project decides where they go; if
+it is elsewhere, change `links` in additions.py. SolidCraft's notice says that the pages are an unofficial pilot, so it
+needs a new text before `--project solidcraft --target project` is used.
 
 ## Glossary check
 
@@ -72,6 +91,19 @@ A term is enforced when the glossary has a `high` or `medium` word for it (nativ
 catalogue of the two projects). One of these words, or an inflection, must be in the translation. The translator can
 name a term in `other_sense` when the English word means something else there; the report counts these apart. The check
 compares words, not senses, so read both lists.
+
+## Projects and pages
+
+`--project camcraft` (default) or `--project solidcraft` ([projects.py](projects.py)) sets these things:
+
+| | camcraft | solidcraft |
+|---|---|---|
+| app labels | `assets/i18n/<lang>.toml` | `assets/locales/<lang>.json`, the files of `assets/locales/pending` and `crates/ui-text/locales/<lang>.json`, by message id through the English ones; when several ids have the same English text, the one that SolidCraft takes. Key names (**Enter**, **Shift**) are not labels |
+| notice | under the first heading | before the first heading, with a link to the English page |
+| official page | the file on GitHub | the page on docs.solidcraft.io |
+| glossary rows | all | without CamCraft's catalogue rows (`*-camcraft.tsv`) |
+
+`--page guide/a.md` (repeatable) takes only these pages below `--path`; a page that is not there is an error.
 
 ## Layouts
 

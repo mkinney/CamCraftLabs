@@ -1,3 +1,7 @@
+> **尚未完成。** 这是翻译预览，不是官方文档。官方文档请见 <https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/agie-wire-edm.md>。
+>
+> **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/agie-wire-edm.md>.
+
 # 后处理 Agie Classic Cut 2S 任务
 
 > 此页面为机器翻译，尚无母语人士校对。如与英文页面不一致，以英文页面为准。
@@ -204,3 +208,7 @@ cargo run -p camcraft-app --bin camcraft-cli -- script examples/agie/reentrant-d
 2. 如果有任何可见值不同，请在此工作项上使用 **Quality → Define** 选择所请求的值。继续之前确认实际生效的设置。
 3. 打开 **Technology**，选择 **TECCUT**，在匹配的行上选择 **Assign**。检查生成的步骤。粗加工偏移和修刀偏移必须按此顺序与[按毛坯厚度列出的 QN2 偏移](#qn2-offsets-by-stock-thickness)中所选毛坯厚度的行一致。后处理审阅列出同样的四个偏移。对于 **CCB035**，请改为检查 **为一个 20 mm 凸模请求 Ra 0.35 µm** 下的工艺名称和五个偏移。凹模钢板和开口切断始终为 20 mm 厚，因此使用 20 mm 行。对于 20 mm 毛坯，偏移为 **0.245、0.155、0.140 和 0.134 mm**。
 4. 运行 **FORMALCHECK**。检查错误和警告。保存工件并运行 **GRAFICHECK**。检查已安装的 XY 基准和行程、从孔处的接近，以及补偿：凸模在外侧，凹模开口在内侧。校验 1 mm 分离段、修刀顺序以及对凸模或落料释放的支撑。CamCraft 不会在分离段切削之前命令手动暂停。
+
+---
+
+**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20agie-wire-edm.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fagie-wire-edm.md&language=zh-CN&commit=1a74f4d42a5a5ab6aa53d997ccf10b1f3e9b7f98) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20agie-wire-edm.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fagie-wire-edm.md&language=zh-CN&commit=1a74f4d42a5a5ab6aa53d997ccf10b1f3e9b7f98)。

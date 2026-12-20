@@ -23,7 +23,13 @@ UNIT = re.compile(r'[ \u00a0\u202f-]{0,2}((?:mm|cm|[µμ]m|m|in|ft|deg|°)[²³]
 # a name with a letter and a digit or an underscore: G92, AGIE_QN2, PUNCH40
 NAME = re.compile(r'(?<![A-Za-z0-9_])(?=[A-Za-z0-9_]*[A-Z])(?=[A-Za-z0-9_]*[0-9_])[A-Za-z0-9_]{2,}(?![A-Za-z0-9_])')
 BLOCK_START = re.compile(r'^\s*(?:#{1,6}\s|[-*+]\s|\d{1,9}[.)]\s|>|\||`{3}|~{3}|\+\+\+)')
-LINK = re.compile(r'(?<=\])\((?:[^()\s]|\([^()]*\))*(?:\s+"[^"]*")?\)|https?://[^\s)\]>]*[^\s)\]>.,;:]')
+# An address in <> is taken whole. A bare one ends at a space, a bracket, a backtick or a Chinese, Japanese or Korean
+# character: such text follows an address with no space (`http://localhost:8080/`。在…). Other letters (`/über`) belong
+# to the address.
+CJK = r'\u1100-\u11ff\u3000-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef\U00020000-\U0003ffff'
+LINK = re.compile(r'(?<=\])\((?:[^()\s]|\([^()]*\))*(?:\s+"[^"]*")?\)'
+                  r'|(?<=<)https?://[^\s<>]+(?=>)'
+                  r'|https?://[^\s)\]>`' + CJK + r']*[^\s)\]>`.,;:' + CJK + ']')
 
 # an end of a comment, a tag, a template call or inline code that is left over outside a whole one
 LOOSE = re.compile(r'<!--|-->|<(?=[A-Za-z/!?])|\{\{|\}\}|\{[%#]|%\}|`')
