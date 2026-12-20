@@ -143,8 +143,8 @@ fn the_repository_holds_only_the_release_files() {
                 "docs/images/09-clean-part-no-problems.png",
             ]);
         }
-        // Its Workshop cover, when taken (test_workshop.py: in EXTRAS only if it ships).
-        if id == "moldability" && list.iter().any(|f| f == "docs/cover.png") {
+        // Its Workshop cover, which the README and docs/workshop.md show.
+        if id == "moldability" {
             expected.push("docs/cover.png");
         }
         expected.sort();
@@ -157,14 +157,15 @@ fn the_repository_holds_only_the_release_files() {
 }
 
 #[test]
-fn the_workshop_page_is_short_and_links_only_absolute_addresses() {
+fn the_workshop_page_is_short_and_links_the_manual() {
     each(|repo, id| {
         let page = read("repo/docs/workshop.md");
         assert!(page.starts_with("# "), "{repo}");
         assert!(page.lines().count() < 100, "{repo}");
         assert!(page.contains("\n## Install\n"), "{repo}");
         // The full manual and the issues, by absolute address: the Workshop
-        // resolves no relative link (workshop.py checks every link and picture).
+        // resolves no relative link (workshop.py's check_page checks every
+        // link and picture; this only catches the obvious ones).
         assert!(
             page.contains(&format!("https://github.com/{repo}#readme")),
             "{repo}"

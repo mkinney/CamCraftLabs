@@ -9,8 +9,8 @@ parameter. Once installed, it is the **Make Parametric** button on the ribbon's 
 
 ## Scan
 
-**Scan** reads every feature and the dimensions of the sketches, and lists the numbers that are
-typed in. Equal numbers of the same kind make one row: four 6.6 mm holes are one row. Each row
+**Scan** reads every feature and the dimensions of up to 105 sketches, and lists the numbers that
+are typed in. Equal numbers of the same kind make one row: four 6.6 mm holes are one row. Each row
 gets a name from what it is: `m6_clearance` for a hole that fits an M6 screw, `fillet_radius`,
 `plate_thickness`, `plate_length` for a length in a sketch named Plate.
 

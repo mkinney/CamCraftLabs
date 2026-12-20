@@ -291,16 +291,17 @@ def card_sized(size):
     return size is not None and size[0] >= COVER_SIZE[0] and size[0] * 3 == size[1] * 4
 
 
-# A Markdown picture or link, `![alt](target)` or `[text](target)`, and a link definition `[name]: target`.
+# `![alt](target)` or `[text](target)`; `[name]: target`; and what cannot be matched to a listed file:
+# a reference picture `![alt][name]`, an HTML picture, an autolink that is not https.
 LINK = re.compile(r"(!?)\[[^\]]*\]\(\s*<?([^)\s>]*)")
-LINK_DEFINITION = re.compile(r"(?m)^ {0,3}\[[^\]]+\]:\s*<?(\S*?)>?(?:\s|$)")
+LINK_DEFINITION = re.compile(r"(?m)^ {0,3}\[[^\]^][^\]]*\]:\s*<?(\S*?)>?(?:\s|$)")
+UNCHECKED = re.compile(r"!\[[^\]]*\]\[|<img\b|<http://", re.IGNORECASE)
 
 
 def check_page(repo, page, images):
-    """The description page as the Workshop shows it: a Markdown file of the repository, at most
-    DESCRIPTION_MAX_BYTES; it shows the listed pictures (`images`, in their order) and no other, as
-    the Workshop shows only listed ones and its gallery should read like the page; every other link
-    is an absolute https:// address, as the Workshop does not resolve a relative one."""
+    """The description page: a Markdown file of the repository of at most DESCRIPTION_MAX_BYTES that
+    shows the listed pictures (`images`), in order, and no other (the Workshop shows only listed ones);
+    every other link is absolute https:// (the Workshop resolves no relative one)."""
     path = os.path.join(repo, page)
     if page.startswith("/") or ".." in page.split("/") or not page.endswith(".md"):
         return [f"description {page!r} is not a Markdown file of the repository"]
@@ -313,18 +314,17 @@ def check_page(repo, page, images):
             text = f.read()
     except UnicodeDecodeError:
         return [f"description {page} is not UTF-8 text"]
-    bad, shown = [], []
-    for bang, target in LINK.findall(text):
-        if bang:
-            shown.append(target)
-            if target not in images:
-                bad.append(f"{page} shows {target or 'an empty picture'}, which {FILE} does not list "
-                           "(the Workshop shows only listed pictures)")
-        elif not target.startswith("https://"):
-            bad.append(f"{page} links {target or 'nothing'}: the Workshop needs an absolute https:// link")
-    for target in LINK_DEFINITION.findall(text):
+    found = LINK.findall(text)
+    bad, shown = [], [target for bang, target in found if bang]
+    for target in shown:
+        if target not in images:
+            bad.append(f"{page} shows {target or 'an empty picture'}, which {FILE} does not list "
+                       "(the Workshop shows only listed pictures)")
+    for target in [target for bang, target in found if not bang] + LINK_DEFINITION.findall(text):
         if not target.startswith("https://"):
             bad.append(f"{page} links {target or 'nothing'}: the Workshop needs an absolute https:// link")
+    bad += [f"{page} has {m!r}: write a picture as ![caption](listed file) and a link as [text](https://...)"
+            for m in UNCHECKED.findall(text)]
     if not bad and shown != images:
         bad.append(f"{page} shows the pictures {shown}; {FILE} lists {images}: show each listed picture "
                    "once, in the listed order (the cover first)")

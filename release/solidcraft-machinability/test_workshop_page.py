@@ -63,6 +63,16 @@ class Page(unittest.TestCase):
         self.assertEqual(self.problems(extra="\n[web][w]\n\n[w]: https://example.com/a\n"), [])
         self.assertEqual(self.problems(extra="\n[web](<https://example.com/a>)\n"), [])
 
+    def test_a_picture_or_link_the_check_cannot_match_is_refused(self):
+        # A reference picture, an HTML picture and a plain-http autolink could show or link what the
+        # check does not see; a footnote is not a link.
+        for extra in ("![x][r]\n\n[r]: https://example.com/other.png", '<img src="docs/images/b.png">',
+                      "<IMG SRC=x>", "<http://example.com/>"):
+            with self.subTest(extra=extra):
+                self.assertTrue(any("write a picture as" in p for p in self.problems(extra=f"\n{extra}\n")))
+        self.assertEqual(self.problems(extra="\nA note.[^1]\n\n[^1]: Some text.\n"), [])
+        self.assertEqual(self.problems(extra="\n<https://example.com/>\n"), [])
+
     def test_the_page_is_a_small_utf8_markdown_file_of_the_repository(self):
         self.assertEqual(workshop.check_page(self.repo, "docs/none.md", []),
                          ["description docs/none.md is not in the repository"])
