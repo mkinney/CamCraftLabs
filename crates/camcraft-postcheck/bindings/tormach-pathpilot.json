@@ -57,6 +57,11 @@
     {"check": "axis-after-cancel", "severity": "error",
      "fact": {"subject": "G80", "qualifier": "", "predicate": "alarm_if", "object": "axis words used after G80 without new motion mode", "source": "Tormach Knowledge Base: Programming - 1100MX", "page": 17}},
 
+    {"check": "probe-length", "codes": ["G38.2", "G38.3", "G38.4", "G38.5"], "min_in": 0.01, "min_mm": 0.254, "severity": "error",
+     "fact": {"subject": "G38.x", "qualifier": "", "predicate": "alarm_if", "object": "probe move under 0.254 mm (0.01 in)", "source": "Tormach Knowledge Base: Programming - 1100MX", "page": 11}},
+    {"check": "probe-inverse-time", "severity": "error",
+     "fact": {"subject": "G38.x", "qualifier": "", "predicate": "alarm_if", "object": "G93 inverse time feed rate mode is active", "source": "Tormach Knowledge Base: Programming - 1100MX", "page": 11}},
+
     {"check": "machine-move-mode", "severity": "error",
      "fact": {"subject": "G53", "qualifier": "", "predicate": "alarm_if", "object": "G00 or G01 is not active", "source": "Tormach Knowledge Base: Programming - 1100MX", "page": 13}},
     {"check": "machine-move-under-comp", "severity": "error",
