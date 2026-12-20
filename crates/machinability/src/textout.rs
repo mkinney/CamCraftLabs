@@ -6,13 +6,12 @@
 //! Provenance: our own layout, after the owner's mockup in CamCraftLabs#282.
 
 use crate::analysis::Analysis;
+use crate::card;
 use crate::groups;
 use crate::table::{self, Paint, points, wrap};
+use crate::text::{f0, f1, one_or, t, tr};
 use findings::{Finding, Severity};
 use std::fmt::Write;
-
-/// The notes that the summary's "Not checked: see the notes below" points to, for the CLI.
-pub const NOTES: &str = "Notes: the checks are a screen by point probes on a mesh, not a proof, and the limits are rules of thumb that are settings. What is not checked: docs/machinability.md, section Limits.";
 
 /// The width of a card heading before its number, and of a wrapped text line.
 const HEAD_WIDTH: usize = 70;
@@ -57,17 +56,12 @@ pub fn problems(a: &Analysis) -> Vec<Problem<'_>> {
 
 /// The heading word of a severity, as in the mockup.
 pub fn heading(s: Severity) -> &'static str {
-    match s {
-        Severity::Unsafe => "UNSAFE",
-        Severity::WillFail => "CANNOT BE MADE",
-        Severity::Costly => "COSTLY",
-        Severity::Note => "NOTE",
-    }
-}
-
-/// The rule title and the rest of a finding's `what` ("Deep hole: D3.00, 15.0 mm deep").
-fn title_rest(f: &Finding) -> (&str, &str) {
-    f.what.split_once(": ").unwrap_or((f.what.as_str(), ""))
+    t(match s {
+        Severity::Unsafe => "report.heading.unsafe",
+        Severity::WillFail => "report.heading.will_fail",
+        Severity::Costly => "report.heading.costly",
+        Severity::Note => "report.heading.note",
+    })
 }
 
 /// The sources of the report, numbered from 1 in the order they first appear.
@@ -101,36 +95,56 @@ fn refs(n: &[usize]) -> String {
         .join(" ")
 }
 
-fn plural(n: usize, one: &str) -> String {
-    format!("{n} {one}{}", if n == 1 { "" } else { "s" })
+/// What follows the title of a problem in several places: `(3 places)`.
+fn places_count(n: usize) -> String {
+    let id = one_or(n, "problems.place.one", "problems.place.other");
+    format!("({})", tr!(id, n = n))
+}
+
+/// The first places of a problem in one line, with the option that lists the others.
+fn first_places(places: &[String]) -> String {
+    let list = places[..places.len().min(PLACES)].join("; ");
+    if places.len() > PLACES {
+        tr!("report.places.more", list = list)
+    } else {
+        list
+    }
+}
+
+/// The head line: the file, its score and the verdict.
+fn head_line(a: &Analysis, file: &str) -> String {
+    let (score, verdict) = (f0(a.score), &a.verdict);
+    tr!("report.head", file = file, score = score, verdict = verdict)
 }
 
 /// "1 setup (from +Z) | 120.0 x 80.0 x 40.0 mm | 56 faces | aluminum-6061 | tool radius 3 mm"
 fn facts(a: &Analysis) -> String {
-    let dirs = a.setup_directions.join(", ");
-    format!(
-        "{}{} | {:.1} x {:.1} x {:.1} mm | {} | {} | tool radius {} mm",
-        plural(a.setups, "setup"),
-        if dirs.is_empty() {
-            String::new()
-        } else {
-            format!(" (from {dirs})")
-        },
-        a.bbox_size[0],
-        a.bbox_size[1],
-        a.bbox_size[2],
-        plural(a.faces, "face"),
-        a.material,
-        points(a.tool_min_radius)
+    let sides = a.setup_directions.join(", ");
+    let setups = if sides.is_empty() {
+        tr!("setups.measure", n = a.setups)
+    } else {
+        let id = one_or(a.setups, "report.setups.one", "report.setups.other");
+        tr!(id, n = a.setups, sides = sides)
+    };
+    let faces = one_or(a.faces, "report.faces.one", "report.faces.other");
+    tr!(
+        "report.facts",
+        setups = setups,
+        x = f1(a.bbox_size[0]),
+        y = f1(a.bbox_size[1]),
+        z = f1(a.bbox_size[2]),
+        faces = tr!(faces, n = a.faces),
+        material = a.material,
+        radius = points(a.tool_min_radius),
     )
 }
 
-/// The setup plan, one line per setup (CamCraftLabs#336): `  setup top: cuts face 0; held in a
+/// The setup plan, one line per setup (CamCraftLabs#336): `setup top: cuts face 0; held in a
 /// vise on faces 1 and 3`.
 fn plan_lines(a: &Analysis) -> Vec<String> {
     a.setup_plan
         .iter()
-        .map(|p| format!("  setup {}", crate::plan::setup_text(p)))
+        .map(|p| tr!("report.setup", setup = crate::plan::setup_text(p)))
         .collect()
 }
 
@@ -141,11 +155,16 @@ fn file_name(a: &Analysis) -> &str {
         .unwrap_or(&a.file)
 }
 
+/// `label` at the start of a line, with spaces up to INDENT and at least one.
+fn lead(label: &str) -> String {
+    format!("  {label:<w$} ", w = INDENT - 3)
+}
+
 /// `text` wrapped after a label of INDENT characters; the first line goes after the label.
 fn labelled(s: &mut String, label: &str, text: &str) {
     for (i, l) in wrap(text, TEXT_WIDTH - INDENT).iter().enumerate() {
         if i == 0 {
-            let _ = writeln!(s, "  {:<w$}{l}", label, w = INDENT - 2);
+            let _ = writeln!(s, "{}{l}", lead(label));
         } else {
             let _ = writeln!(s, "{:INDENT$}{l}", "");
         }
@@ -158,7 +177,7 @@ fn item(s: &mut String, label: &str, n: usize, text: &str) {
     let hang = INDENT + mark.len();
     for (i, l) in wrap(text, TEXT_WIDTH - hang).iter().enumerate() {
         if i == 0 {
-            let _ = writeln!(s, "  {:<w$}{mark}{l}", label, w = INDENT - 2);
+            let _ = writeln!(s, "{}{mark}{l}", lead(label));
         } else {
             let _ = writeln!(s, "{:hang$}{l}", "");
         }
@@ -169,7 +188,7 @@ fn item(s: &mut String, label: &str, n: usize, text: &str) {
 fn place(f: &Finding, i: usize) -> String {
     let p = groups::place(f);
     if p.is_empty() {
-        format!("place {}", i + 1)
+        tr!("report.place", n = i + 1)
     } else {
         p
     }
@@ -179,34 +198,28 @@ fn place(f: &Finding, i: usize) -> String {
 pub fn text(a: &Analysis, o: Options) -> String {
     let p = o.paint;
     let mut s = String::new();
-    let _ = writeln!(
-        s,
-        "{}  -  score {:.0} of 100 ({})",
-        p.bold(file_name(a)),
-        a.score,
-        a.verdict
-    );
+    let _ = writeln!(s, "{}", head_line(a, &p.bold(file_name(a))));
     let _ = writeln!(s, "{}", facts(a));
     for line in plan_lines(a) {
-        let _ = writeln!(s, "{line}");
+        let _ = writeln!(s, "  {line}");
     }
     let tools = a.tools.iter().map(|t| t.line());
-    tools.for_each(|l| labelled(&mut s, "Tool:", &l));
+    tools.for_each(|l| labelled(&mut s, t("report.tool"), &l));
     let _ = writeln!(s);
-    let t = table::text(&a.deductions, p);
-    if !t.is_empty() {
-        let _ = writeln!(s, "{t}");
+    let score = table::text(&a.deductions, p);
+    if !score.is_empty() {
+        let _ = writeln!(s, "{score}");
     }
     let list = problems(a);
     if list.is_empty() {
-        let _ = writeln!(s, "{}\n{NOTES}", a.summary);
+        let _ = writeln!(s, "{}\n{}", a.summary, t("report.notes"));
     }
     let mut src = Sources::default();
     for (n, pr) in list.iter().enumerate() {
         let f = pr.first;
-        let (title, rest) = title_rest(f);
+        let (title, rest) = card::title(f);
         let what = if pr.places.len() > 1 {
-            format!("({} places)", pr.places.len())
+            places_count(pr.places.len())
         } else {
             rest.to_string()
         };
@@ -224,37 +237,29 @@ pub fn text(a: &Analysis, o: Options) -> String {
         if let Some(m) = &f.why.measured {
             let _ = writeln!(
                 s,
-                "  Measured: {m}   Limit: {}",
+                "{}{m}   {} {}",
+                lead(t("card.measured")),
+                t("report.limit"),
                 f.why.limit.as_deref().unwrap_or("-")
             );
         }
         if pr.places.len() == 1 {
             if let Some(d) = &f.location.detail {
-                labelled(&mut s, "Where:", d);
+                labelled(&mut s, t("card.where"), d);
             }
         } else if o.all {
             for (i, g) in pr.places.iter().enumerate() {
-                let label = if i == 0 { "Where:" } else { "" };
+                let label = if i == 0 { t("card.where") } else { "" };
                 item(&mut s, label, i + 1, &place(g, i));
             }
         } else {
-            let shown: Vec<String> = pr
-                .places
-                .iter()
-                .take(PLACES)
-                .enumerate()
-                .map(|(i, g)| place(g, i))
-                .collect();
-            let more = if pr.places.len() > PLACES {
-                "; ... (--all to list)"
-            } else {
-                ""
-            };
-            labelled(&mut s, "Where:", &format!("{}{more}", shown.join("; ")));
+            let places = pr.places.iter().enumerate();
+            let places: Vec<String> = places.map(|(i, g)| place(g, i)).collect();
+            labelled(&mut s, t("card.where"), &first_places(&places));
         }
-        labelled(&mut s, "Why:", &f.why.text);
+        labelled(&mut s, t("report.why"), &f.why.text);
         for (i, g) in f.suggestions.iter().enumerate() {
-            let label = if i == 0 { "Fix:" } else { "" };
+            let label = if i == 0 { t("card.fix") } else { "" };
             item(&mut s, label, i + 1, &g.fix);
             // The trade-off under its fix, as in the mockup: "- " three places in.
             for (k, l) in wrap(&g.trade_off, TEXT_WIDTH - INDENT - 5)
@@ -268,21 +273,22 @@ pub fn text(a: &Analysis, o: Options) -> String {
         if f.suggestions.is_empty()
             && let Some(no) = &f.no_safe_suggestion
         {
-            labelled(&mut s, "Fix:", &format!("none safe: {no}"));
+            labelled(&mut s, t("card.fix"), &tr!("report.no_fix", reason = no));
         }
         let ns = src.numbers(f);
         if !ns.is_empty() {
             let hint = if o.sources {
                 ""
             } else {
-                "   (--sources to print them)"
+                t("report.sources.hint")
             };
-            let _ = writeln!(s, "  Sources:  {}{hint}", refs(&ns));
+            let line = format!("{}{}   {hint}", lead(t("report.sources.label")), refs(&ns));
+            let _ = writeln!(s, "{}", line.trim_end());
         }
         s.push('\n');
     }
     if o.sources && !src.0.is_empty() {
-        let _ = writeln!(s, "{}", p.bold("Sources"));
+        let _ = writeln!(s, "{}", p.bold(t("report.sources")));
         for (i, x) in src.0.iter().enumerate() {
             let _ = writeln!(s, "  [{}] {x}", i + 1);
         }
@@ -296,33 +302,31 @@ pub fn markdown(a: &Analysis, o: Options) -> String {
     let mut s = String::new();
     let _ = writeln!(
         s,
-        "## {}  -  score {:.0} of 100 ({})\n\n{}\n",
-        md(file_name(a)),
-        a.score,
-        a.verdict,
+        "## {}\n\n{}\n",
+        head_line(a, &md(file_name(a))),
         md(&facts(a))
     );
     for line in plan_lines(a) {
-        let _ = writeln!(s, "- {}", md(line.trim_start()));
+        let _ = writeln!(s, "- {}", md(&line));
     }
-    s += &crate::chamfers::tool_lines(&a.tools, "- Tool: ", &md);
+    s += &crate::chamfers::tool_lines(&a.tools, &format!("- {} ", t("report.tool")), &md);
     if !a.setup_plan.is_empty() || !a.tools.is_empty() {
         let _ = writeln!(s);
     }
-    let t = table::markdown(&a.deductions);
-    if !t.is_empty() {
-        let _ = writeln!(s, "{t}");
+    let score = table::markdown(&a.deductions);
+    if !score.is_empty() {
+        let _ = writeln!(s, "{score}");
     }
     let list = problems(a);
     if list.is_empty() {
-        let _ = writeln!(s, "{}\n\n{}", md(&a.summary), md(NOTES));
+        let _ = writeln!(s, "{}\n\n{}", md(&a.summary), md(t("report.notes")));
     }
     let mut src = Sources::default();
     for (n, pr) in list.iter().enumerate() {
         let f = pr.first;
-        let (title, rest) = title_rest(f);
+        let (title, rest) = card::title(f);
         let what = if pr.places.len() > 1 {
-            format!("({} places)", pr.places.len())
+            places_count(pr.places.len())
         } else {
             md(rest)
         };
@@ -336,8 +340,10 @@ pub fn markdown(a: &Analysis, o: Options) -> String {
         if let Some(m) = &f.why.measured {
             let _ = writeln!(
                 s,
-                "- **Measured:** {}   **Limit:** {}",
+                "- **{}** {}   **{}** {}",
+                t("card.measured"),
                 md(m),
+                t("report.limit"),
                 md(f.why.limit.as_deref().unwrap_or("-"))
             );
         }
@@ -349,28 +355,19 @@ pub fn markdown(a: &Analysis, o: Options) -> String {
             .collect();
         if pr.places.len() == 1 {
             if f.location.detail.is_some() {
-                let _ = writeln!(s, "- **Where:** {}", places[0]);
+                let _ = writeln!(s, "- **{}** {}", t("card.where"), places[0]);
             }
         } else if o.all {
-            s.push_str("- **Where:**\n");
+            let _ = writeln!(s, "- **{}**", t("card.where"));
             for (i, x) in places.iter().enumerate() {
                 let _ = writeln!(s, "  {}. {x}", i + 1);
             }
         } else {
-            let more = if places.len() > PLACES {
-                "; ... (--all to list)"
-            } else {
-                ""
-            };
-            let _ = writeln!(
-                s,
-                "- **Where:** {}{more}",
-                places[..places.len().min(PLACES)].join("; ")
-            );
+            let _ = writeln!(s, "- **{}** {}", t("card.where"), first_places(&places));
         }
-        let _ = writeln!(s, "- **Why:** {}", md(&f.why.text));
+        let _ = writeln!(s, "- **{}** {}", t("report.why"), md(&f.why.text));
         if !f.suggestions.is_empty() {
-            s.push_str("- **Fix:**\n");
+            let _ = writeln!(s, "- **{}**", t("card.fix"));
             for (i, g) in f.suggestions.iter().enumerate() {
                 let _ = writeln!(
                     s,
@@ -381,16 +378,17 @@ pub fn markdown(a: &Analysis, o: Options) -> String {
                 );
             }
         } else if let Some(no) = &f.no_safe_suggestion {
-            let _ = writeln!(s, "- **Fix:** none safe: {}", md(no));
+            let none = tr!("report.no_fix", reason = md(no));
+            let _ = writeln!(s, "- **{}** {none}", t("card.fix"));
         }
         let ns = src.numbers(f);
         if !ns.is_empty() {
-            let _ = writeln!(s, "- **Sources:** {}", refs(&ns));
+            let _ = writeln!(s, "- **{}** {}", t("report.sources.label"), refs(&ns));
         }
         s.push('\n');
     }
     if o.sources && !src.0.is_empty() {
-        s.push_str("### Sources\n\n");
+        let _ = writeln!(s, "### {}\n", t("report.sources"));
         for (i, x) in src.0.iter().enumerate() {
             let _ = writeln!(s, "{}. {}", i + 1, md(x));
         }

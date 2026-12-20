@@ -5,9 +5,11 @@
 
 use crate::material::{Material, Table};
 use crate::rules::Rules;
+use crate::text::{f0, t, tr};
 use serde::Serialize;
 
-/// The list groups, in the order the list shows them (CamCraftLabs#289).
+/// The list groups, in the order the list shows them (CamCraftLabs#289): the words of
+/// materials.json, so no texts of the catalog.
 pub const GROUPS: [&str; 8] = [
     "Aluminium",
     "Copper alloys",
@@ -34,18 +36,18 @@ pub struct Entry {
 /// Every material, group by group in the order of [`GROUPS`], each group from the easiest to
 /// the hardest to cut.
 pub fn list() -> Result<Vec<Entry>, String> {
-    let t = crate::material::table()?;
+    let table = crate::material::table()?;
     let mut out = Vec::new();
-    for g in &t.list {
+    for g in &table.list {
         for id in &g.ids {
-            let m = t.materials.get(id).ok_or(format!(
-                "materials.json: list group {} names {id}, which is not a material",
-                g.group
-            ))?;
+            let m = table
+                .materials
+                .get(id)
+                .ok_or_else(|| tr!("material.list.unknown", group = g.group, id = id))?;
             out.push(Entry {
                 id: id.clone(),
                 group: g.group.clone(),
-                default: *id == t.default,
+                default: *id == table.default,
                 material: m.clone(),
             });
         }
@@ -83,15 +85,15 @@ pub fn search(query: &str) -> Result<Vec<Entry>, String> {
 /// One line of `machinability materials`.
 pub fn line(e: &Entry) -> String {
     let rating = match e.material.rating {
-        Some(r) => format!("rating {r:.0} % of B1112"),
-        None => "no B1112 rating".to_string(),
+        Some(r) => tr!("material.slow.measure", rating = f0(r)),
+        None => t("material.list.no_rating").to_string(),
     };
-    format!(
-        "  {:<22} {}{}: {rating}",
-        e.id,
-        e.material.name,
-        if e.default { " (default)" } else { "" }
-    )
+    let name = if e.default {
+        tr!("material.list.default", material = e.material.name)
+    } else {
+        e.material.name.clone()
+    };
+    format!("  {:<22} {name}: {rating}", e.id)
 }
 
 /// The text of `machinability materials`: each group as a heading with its materials under it.
@@ -126,26 +128,31 @@ pub fn check(t: &Table, rules: &Rules) -> Vec<String> {
     let mut problems = Vec::new();
     let names: Vec<&str> = t.list.iter().map(|g| g.group.as_str()).collect();
     if names != GROUPS {
-        problems.push(format!("list groups {names:?}, want {GROUPS:?}"));
+        let (found, want) = (format!("{names:?}"), format!("{GROUPS:?}"));
+        problems.push(tr!("material.check.groups", found = found, want = want));
     }
     let mut seen: Vec<&str> = Vec::new();
     for g in &t.list {
         let mut last: Option<(f64, &str)> = None;
         for id in &g.ids {
             if seen.contains(&id.as_str()) {
-                problems.push(format!("{id} is listed twice"));
+                problems.push(tr!("material.check.twice", id = id));
             }
             seen.push(id);
             let Some(m) = t.materials.get(id) else {
-                problems.push(format!("{id} (group {}) is not a material", g.group));
+                problems.push(tr!("material.check.unknown", id = id, group = g.group));
                 continue;
             };
             if let (Some(r), Some((before, prev))) = (m.rating, last)
                 && r > before
             {
-                problems.push(format!(
-                    "{}: {id} (rating {r}) comes after {prev} (rating {before}); a group goes from the easiest to the hardest",
-                    g.group
+                problems.push(tr!(
+                    "material.check.order",
+                    group = g.group,
+                    id = id,
+                    rating = r,
+                    before = prev,
+                    before_rating = before,
                 ));
             }
             if let Some(r) = m.rating {
@@ -155,11 +162,11 @@ pub fn check(t: &Table, rules: &Rules) -> Vec<String> {
     }
     for id in t.materials.keys() {
         if !seen.contains(&id.as_str()) {
-            problems.push(format!("{id} is in no list group"));
+            problems.push(tr!("material.check.no_group", id = id));
         }
     }
     if !t.materials.contains_key(&t.default) {
-        problems.push(format!("the default {} is not a material", t.default));
+        problems.push(tr!("material.check.default", id = t.default));
     }
     for (id, m) in &t.materials {
         problems.extend(source_problems(
@@ -184,7 +191,7 @@ fn bend_problems(rules: &Rules, id: &str, m: &Material) -> Vec<String> {
     let ok = |k: f64| k.is_finite() && k >= 0.0;
     for (i, k) in m.bend_k.iter().enumerate() {
         if !ok(k.across) || k.along.is_some_and(|a| !ok(a) || a < k.across) {
-            out.push(format!("{id} bend_k row {}: bad factors", i + 1));
+            out.push(tr!("material.check.bend_factors", id = id, row = i + 1));
         }
         let rises = match (i.checked_sub(1).and_then(|p| m.bend_k.get(p)), k.up_to) {
             (Some(p), Some(u)) => p.up_to.is_some_and(|before| u > before),
@@ -192,19 +199,17 @@ fn bend_problems(rules: &Rules, id: &str, m: &Material) -> Vec<String> {
             (None, u) => u.is_none_or(|u| u > 0.0),
         };
         if !rises {
-            out.push(format!("{id} bend_k row {}: thickness not rising", i + 1));
+            out.push(tr!("material.check.bend_rising", id = id, row = i + 1));
         }
     }
     match &m.bend_source {
         Some(s) => {
             let known = sources_of(rules, "MACH-SHEET-BEND");
             if !s.contains("p. ") || !known.iter().any(|(n, _)| s.starts_with(n.as_str())) {
-                out.push(format!(
-                    "{id} bend_source: '{s}' is not a source of MACH-SHEET-BEND with its page"
-                ));
+                out.push(tr!("material.check.bend_source", id = id, source = s));
             }
         }
-        None if !m.bend_k.is_empty() => out.push(format!("{id}: bend_k without bend_source")),
+        None if !m.bend_k.is_empty() => out.push(tr!("material.check.bend_no_source", id = id)),
         None => {}
     }
     out
@@ -240,16 +245,22 @@ fn source_problems(rules: &Rules, id: &str, field: &str, text: &str) -> Vec<Stri
             .iter()
             .find(|(name, _)| part.starts_with(name.as_str()))
         {
-            None => out.push(format!(
-                "{id} {field}: '{part}' does not start with a source of MACH-MATERIAL ({})",
-                known
-                    .iter()
-                    .map(|(n, _)| n.as_str())
-                    .collect::<Vec<_>>()
-                    .join(", ")
-            )),
-            Some((name, true)) if !part.contains("p. ") => out.push(format!(
-                "{id} {field}: '{part}' cites the book {name} without its printed page (p. or pp.)"
+            None => {
+                let names: Vec<&str> = known.iter().map(|(n, _)| n.as_str()).collect();
+                out.push(tr!(
+                    "material.check.source",
+                    id = id,
+                    field = field,
+                    part = part,
+                    sources = names.join(", "),
+                ));
+            }
+            Some((name, true)) if !part.contains("p. ") => out.push(tr!(
+                "material.check.book_page",
+                id = id,
+                field = field,
+                part = part,
+                book = name,
             )),
             Some(_) => {}
         }
