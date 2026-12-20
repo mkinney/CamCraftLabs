@@ -1,0 +1,172 @@
+# provenance: agent translation of the product terms (CamCraftLabs#756, step 2) into no by claude-opus-5-5; no book, termbase or catalog was read and no native speaker has checked it. Any sourced row for the same term comes first.
+rank	term	meaning	language	native_term	source	confidence	note
+399	mold	hollow tool whose closed halves give a molded or cast part its shape	no	form	agent claude-opus-5-5 2026-12-19	agent	injection mold also: støpeform, formverktøy
+400	injection molding	forming a part by forcing molten plastic into a closed mold	no	sprøytestøping	agent claude-opus-5-5 2026-12-19	agent	
+401	compression molding	forming a part by pressing a charge of material in a heated mold as it closes	no	kompresjonsstøping	agent claude-opus-5-5 2026-12-19	agent	also: formpressing
+402	transfer molding	forming a part by pushing material from a pot through channels into an already closed mold	no	transferstøping	agent claude-opus-5-5 2026-12-19	agent-doubt	also: transferpressing
+403	rotational molding	making a hollow part by turning a heated mold that holds plastic powder or liquid	no	rotasjonsstøping	agent claude-opus-5-5 2026-12-19	agent	
+404	silicone mold	flexible mold cast in silicone rubber around a master	no	silikonform	agent claude-opus-5-5 2026-12-19	agent	
+405	two-plate mold	mold that opens at one parting plane, with runner and part released together	no	toplateverktøy	agent claude-opus-5-5 2026-12-19	agent	
+406	three-plate mold	mold with an extra moving plate, so the runner and the part release at two separate openings	no	treplateverktøy	agent claude-opus-5-5 2026-12-19	agent	
+407	fixed half	side of the mold that stays still on the press, on the material inlet side	no	fast formhalvdel	agent claude-opus-5-5 2026-12-19	agent	
+408	moving half	side of the mold that travels with the press and usually carries the ejectors	no	bevegelig formhalvdel	agent claude-opus-5-5 2026-12-19	agent	
+409	parting line	line on the part where the mold halves meet and leave a mark	no	delelinje	agent claude-opus-5-5 2026-12-19	agent	
+410	parting plane	flat surface along which the mold halves separate	no	deleplan	agent claude-opus-5-5 2026-12-19	agent	
+411	pull direction	direction in which a mold half or slide moves away from the part	no	avformingsretning	agent claude-opus-5-5 2026-12-19	agent	
+412	shut-off	place where the two mold halves touch each other to seal off a hole or opening in the part	no	tetningsflate	agent claude-opus-5-5 2026-12-19	agent-doubt	the contact face of the two halves; not the act of closing
+413	core pin	slender pin in the mold that forms a hole in the part	no	kjernestift	agent claude-opus-5-5 2026-12-19	agent	also: kjernepinne
+414	side action	mold piece that moves sideways before opening, to free an undercut	no	sidekjerne	agent claude-opus-5-5 2026-12-19	agent-doubt	the piece that moves sideways
+415	slider	block that slides across the pull direction to form and then release an undercut	no	sleide	agent claude-opus-5-5 2026-12-19	agent	also: glidebakke
+416	lifter	angled piece that moves with the ejectors to release an inside undercut	no	skrå utstøter	agent claude-opus-5-5 2026-12-19	agent-doubt	
+417	ejector	mechanism that pushes the finished part out of the mold	no	utstøter	agent claude-opus-5-5 2026-12-19	agent	
+418	ejector pin	pin that pushes the part or runner out of the opened mold	no	utstøterstift	agent claude-opus-5-5 2026-12-19	agent	also: utstøterpinne
+419	gate	narrow opening where the material passes from the runner into the cavity	no	innløp	agent claude-opus-5-5 2026-12-19	agent	
+420	edge gate	gate in the side of the part at the parting plane	no	kantinnløp	agent claude-opus-5-5 2026-12-19	agent	
+421	fan gate	wide, thin gate that spreads out from the runner into the part	no	vifteinnløp	agent claude-opus-5-5 2026-12-19	agent	also: filminnløp (a wide thin one)
+422	tunnel gate	gate drilled below the parting plane that shears off as the mold opens (also submarine gate)	no	tunnelinnløp	agent claude-opus-5-5 2026-12-19	agent	
+423	tab gate	gate that feeds a small extra lug on the part, which is cut off afterwards	no	flikinnløp	agent claude-opus-5-5 2026-12-19	agent-doubt	
+424	pin gate	very small round gate that enters a face of the part straight from a drop, typical of three-plate molds	no	punktinnløp	agent claude-opus-5-5 2026-12-19	agent	
+425	runner	channel that carries material from the sprue to the gates	no	fordelingskanal	agent claude-opus-5-5 2026-12-19	agent	also: løpekanal
+426	sprue plate	plate of a three-plate mold on the nozzle side, with the nozzle seat and the sprue	no	innløpsplate	agent claude-opus-5-5 2026-12-19	agent-doubt	
+427	sprue	main channel from the nozzle or pouring point to the runners	no	innløpstapp	agent claude-opus-5-5 2026-12-19	agent-doubt	the solid piece; in casting: nedløp
+428	cold-slug well	short pocket at the end of a flow channel that catches the chilled first material	no	kaldproppfanger	agent claude-opus-5-5 2026-12-19	agent-doubt	
+429	nozzle seat	shaped recess in the mold that the press nozzle seals against	no	dysesete	agent claude-opus-5-5 2026-12-19	agent-doubt	
+430	vent	very shallow gap that lets trapped air leave the cavity	no	utlufting	agent claude-opus-5-5 2026-12-19	agent	
+431	flash	thin unwanted skin of material that leaks out between mold faces	no	skjegg	agent claude-opus-5-5 2026-12-19	agent	also: støpeskjegg; a burr from cutting is grad
+432	ejection	pushing the finished part out of the mold	no	utstøting	agent claude-opus-5-5 2026-12-19	agent	
+433	sink mark	shallow dent on a surface, caused by a thick section shrinking as it cools	no	synkemerke	agent claude-opus-5-5 2026-12-19	agent	
+434	weld line	visible and often weaker seam where two flow fronts meet	no	sammenflytningslinje	agent claude-opus-5-5 2026-12-19	agent	also: sveiselinje
+435	short shot	part that is incomplete because the material did not fill the whole cavity	no	ufullstendig fylling	agent claude-opus-5-5 2026-12-19	agent	
+436	void	empty bubble trapped inside a wall or casting	no	hulrom i materialet	agent claude-opus-5-5 2026-12-19	agent	in a casting: sugehull; hulrom alone is also the cavity of a mold
+437	warpage	distortion of a part out of its intended shape as it cools or cures	no	vridning	agent claude-opus-5-5 2026-12-19	agent	also: kast
+438	shrinkage	reduction in size as material cools or cures, which the mold must allow for	no	krymping	agent claude-opus-5-5 2026-12-19	agent	also: svinn
+439	wall thickness	distance through a wall of the part	no	veggtykkelse	agent claude-opus-5-5 2026-12-19	agent	also: godstykkelse
+440	nominal wall	the wall thickness a molded part is designed around	no	nominell veggtykkelse	agent claude-opus-5-5 2026-12-19	agent	
+441	flow leader	locally thicker channel in a wall that helps material reach far areas	no	flyteleder	agent claude-opus-5-5 2026-12-19	agent-doubt	
+442	flow path	route the material travels from the gate to a place in the cavity	no	flytevei	agent claude-opus-5-5 2026-12-19	agent	
+443	snap fit	joint where a flexible hook deflects and then catches to hold two parts	no	snepplås	agent claude-opus-5-5 2026-12-19	agent	also: smekklås
+444	snap arm	flexible cantilever that carries the hook of a snap fit	no	sneppearm	agent claude-opus-5-5 2026-12-19	agent-doubt	
+445	hook	raised catch at the free end of a snap arm	no	mothake	agent claude-opus-5-5 2026-12-19	agent-doubt	
+446	living hinge	thin flexible web of the same plastic that joins two sections and bends repeatedly	no	filmhengsel	agent claude-opus-5-5 2026-12-19	agent	
+447	hinge land	length of the thin web of a living hinge, measured across the fold line	no	filmhengselets lengde	agent claude-opus-5-5 2026-12-19	agent-doubt	describes the size; no settled shop word known
+448	vent land	short shallow length of a vent, between the cavity and its deeper relief	no	utluftingsspaltens lengde	agent claude-opus-5-5 2026-12-19	agent-doubt	
+449	texture	fine pattern on a mold face that transfers to the part surface	no	tekstur	agent claude-opus-5-5 2026-12-19	agent	
+450	master	original model around which a flexible mold is made	no	mastermodell	agent claude-opus-5-5 2026-12-19	agent	also: urmodell
+451	demold	take the cured or cooled part out of the mold	no	avforme	agent claude-opus-5-5 2026-12-19	agent	
+452	draw	depth a part or mold core is pulled along the pull direction; also the taper that allows it	no	avformingsdybde	agent claude-opus-5-5 2026-12-19	agent-doubt	the depth; the taper is slipp
+453	cure	set into a solid by chemical reaction	no	herde	agent claude-opus-5-5 2026-12-19	agent	the same verb is used for steel
+454	resin	liquid or raw polymer that is cured or molded into a part	no	harpiks	agent claude-opus-5-5 2026-12-19	agent	
+455	elastomer	rubber-like material that returns to shape after stretching	no	elastomer	agent claude-opus-5-5 2026-12-19	agent	
+456	glass-filled	plastic reinforced with short glass fibres	no	glassfiberforsterket	agent claude-opus-5-5 2026-12-19	agent	
+457	melt temperature	temperature of the molten plastic as it enters the mold	no	smeltetemperatur	agent claude-opus-5-5 2026-12-19	agent	also the melting point: smeltens temperatur is clear
+458	mold temperature	temperature the mold surface is held at	no	formtemperatur	agent claude-opus-5-5 2026-12-19	agent	
+459	service temperature	temperature the finished part must withstand in use	no	driftstemperatur	agent claude-opus-5-5 2026-12-19	agent	also: brukstemperatur
+460	Shore hardness	hardness scale for rubber and soft plastics, read by an indenter	no	Shore-hardhet	agent claude-opus-5-5 2026-12-19	agent	
+461	clamp force	force that holds the mold shut against the filling pressure	no	lukkekraft	agent claude-opus-5-5 2026-12-19	agent	also: låsekraft
+462	gravity casting	pouring liquid metal into a mold so that it fills under its own weight	no	gravitasjonsstøping	agent claude-opus-5-5 2026-12-19	agent	
+463	gating system	the sprue, runners and ingates that lead metal into a casting mold	no	innløpssystem	agent claude-opus-5-5 2026-12-19	agent	
+464	ingate	opening where metal passes from the runner into the casting	no	anskjæring	agent claude-opus-5-5 2026-12-19	agent-doubt	casting word; injection molding: innløp
+465	pouring basin	cup at the top of the sprue that receives the poured metal	no	støpekopp	agent claude-opus-5-5 2026-12-19	agent-doubt	
+466	pour spout	funnel-like opening where liquid is poured into a mold	no	helletrakt	agent claude-opus-5-5 2026-12-19	agent-doubt	
+467	crucible	vessel in which metal is melted and from which it is poured	no	digel	agent claude-opus-5-5 2026-12-19	agent	
+468	choke	narrowest section of the gating system, which limits the pour rate	no	trangeste tverrsnitt	agent claude-opus-5-5 2026-12-19	agent-doubt	describes the place in the gating system
+469	pour rate	amount of liquid entering the mold per second	no	støpestrøm	agent claude-opus-5-5 2026-12-19	agent-doubt	by volume per second; støpehastighet is the speed of the stream
+470	riser	reservoir of extra metal that feeds a thick section while it freezes (also feeder)	no	mater	agent claude-opus-5-5 2026-12-19	agent	also: stigekanal
+471	feeder	reservoir or channel that supplies metal to a shrinking section of a casting	no	ettermater	agent claude-opus-5-5 2026-12-19	agent-doubt	nearly the same word as riser (mater)
+472	hot spot	thick place that freezes last and tends to form shrinkage defects	no	varmesenter	agent claude-opus-5-5 2026-12-19	agent-doubt	also: hotspot
+473	junction	place where walls or ribs meet	no	veggmøte	agent claude-opus-5-5 2026-12-19	agent-doubt	describes the place
+474	chill	metal insert that draws heat to make a spot freeze sooner; also over-hard metal from fast cooling	no	kjølejern	agent claude-opus-5-5 2026-12-19	agent	the insert only; the over-hard metal is hvit størkning
+475	porosity	many small holes left inside a casting by gas or shrinkage	no	porøsitet	agent claude-opus-5-5 2026-12-19	agent	
+476	tap drill	drill that makes the hole a tap then threads	no	kjernehullsbor	agent claude-opus-5-5 2026-12-19	agent	not gjengebor, which is also the tap itself
+477	thread engagement	length or share of the thread that actually holds between screw and hole	no	gjengeinngrep	agent claude-opus-5-5 2026-12-19	agent	the length: innskruingslengde
+478	thread depth	length of full thread measured into the hole	no	gjengedybde	agent claude-opus-5-5 2026-12-19	agent	check against the profile height, which is also called gjengedybde
+479	full thread	thread cut to its complete form, not the partial lead at the end	no	full gjenge	agent claude-opus-5-5 2026-12-19	agent	
+480	taper tap	hand tap with a long lead chamfer, used to start a thread	no	forskjærer	agent claude-opus-5-5 2026-12-19	agent-doubt	the first tap of a hand set; the lead form differs by standard
+481	plug tap	tap with a medium lead chamfer for general use	no	mellomtapp	agent claude-opus-5-5 2026-12-19	agent-doubt	the second tap of a hand set
+482	bottoming tap	tap with a very short lead chamfer that threads close to the bottom of a blind hole	no	bunntapp	agent claude-opus-5-5 2026-12-19	agent	
+483	pipe thread	thread form for sealing pipe joints, often tapered	no	rørgjenge	agent claude-opus-5-5 2026-12-19	agent	
+484	clearance hole	hole slightly larger than the screw so it passes through freely	no	klaringshull	agent claude-opus-5-5 2026-12-19	agent	for a screw
+485	through hole	hole that goes completely through the material	no	gjennomgående hull	agent claude-opus-5-5 2026-12-19	agent	
+486	blind hole	hole that ends inside the material	no	blindhull	agent claude-opus-5-5 2026-12-19	agent	also: bunnhull
+487	spot face	shallow flat machined around a hole so a screw head or washer seats squarely	no	planforsenkning	agent claude-opus-5-5 2026-12-19	agent	around a hole; a deep one is sylindrisk forsenkning
+488	web	thin strip of material left between two holes, pockets or a hole and an edge	no	materialbro	agent claude-opus-5-5 2026-12-19	agent-doubt	between two holes or pockets
+489	edge distance	distance from a hole centre to the nearest edge of the part	no	kantavstand	agent claude-opus-5-5 2026-12-19	agent	
+490	cap screw	screw with a formed head, often with a hex socket	no	sylinderskrue	agent claude-opus-5-5 2026-12-19	agent	also: unbrakoskrue
+491	deep pocket	pocket that is deep compared with its width or the tool diameter	no	dyp lomme	agent claude-opus-5-5 2026-12-19	agent	
+492	deep hole	hole that is long compared with its diameter	no	dypt hull	agent claude-opus-5-5 2026-12-19	agent	
+493	thin wall	wall so thin that it bends or vibrates when cut or does not fill when molded	no	tynn vegg	agent claude-opus-5-5 2026-12-19	agent	
+494	inside corner	concave corner, which a round cutter cannot leave sharp	no	innvendig hjørne	agent claude-opus-5-5 2026-12-19	agent	
+495	outside corner	convex corner of a part	no	utvendig hjørne	agent claude-opus-5-5 2026-12-19	agent	
+496	floor edge	edge where a pocket floor meets its wall	no	bunnkant	agent claude-opus-5-5 2026-12-19	agent	
+497	overcut	material removed beyond the model surface (also over-cut)	no	overfresing	agent claude-opus-5-5 2026-12-19	agent-doubt	too much removed below the model
+498	material left	material still standing above the model surface after cutting	no	restmateriale	agent claude-opus-5-5 2026-12-19	agent	
+499	flip	turn the part over to machine the other side in another setup	no	snuing	agent claude-opus-5-5 2026-12-19	agent	of the part to the other side
+500	re-clamp	release the part and clamp it again in a new position	no	spenne om	agent claude-opus-5-5 2026-12-19	agent	also: omspenning (the act)
+501	ball end mill	end mill whose tip is a half sphere	no	kulefres	agent claude-opus-5-5 2026-12-19	agent	also: radiusfres
+502	lollipop cutter	cutter with a ball tip on a thinner neck, used to reach under overhangs	no	kulefres med smal hals	agent claude-opus-5-5 2026-12-19	agent-doubt	shops also say: lollipopfres
+503	T-slot cutter	disc-shaped cutter on a narrow neck that widens the bottom of a slot	no	T-sporfres	agent claude-opus-5-5 2026-12-19	agent	
+504	T-slot	slot with a wider cross-section at the bottom, shaped like an inverted T	no	T-spor	agent claude-opus-5-5 2026-12-19	agent	
+505	thread form	cross-section shape of a thread	no	gjengeprofil	agent claude-opus-5-5 2026-12-19	agent	
+506	tool table	list of tools and their sizes that a program or control uses	no	verktøytabell	agent claude-opus-5-5 2026-12-19	agent	
+507	sine plate	hinged plate set to an accurate angle with gauge blocks	no	sinusplate	agent claude-opus-5-5 2026-12-19	agent	the bar: sinuslinjal
+508	sine vise	vise on a sine plate, for clamping at an accurate angle	no	sinusskrustikke	agent claude-opus-5-5 2026-12-19	agent	
+509	angle plate	right-angled block that holds work square to the table	no	oppspenningsvinkel	agent claude-opus-5-5 2026-12-19	agent	
+510	tilting table	table that can be set or driven to an angle	no	tiltbord	agent claude-opus-5-5 2026-12-19	agent	also: vippebord
+511	rotary table	table that turns the work about an axis, by hand or under control	no	rundbord	agent claude-opus-5-5 2026-12-19	agent	also: dreiebord
+512	flood coolant	generous stream of cutting fluid over the cut	no	utvendig kjøling	agent claude-opus-5-5 2026-12-19	agent-doubt	describes it; the generous stream has no settled word known
+513	mist coolant	fine spray of cutting fluid carried by air	no	tåkekjøling	agent claude-opus-5-5 2026-12-19	agent	also: tåkesmøring
+514	air blast	jet of compressed air that clears chips and cools	no	trykkluftblåsing	agent claude-opus-5-5 2026-12-19	agent	also: blåseluft
+515	chip room	space for chips to collect or escape as the tool cuts	no	sponplass	agent claude-opus-5-5 2026-12-19	agent	also: sponrom
+516	quench	cool hot steel quickly to harden it	no	bråkjøle	agent claude-opus-5-5 2026-12-19	agent	
+517	hardening	heat treatment that makes a metal harder	no	herding	agent claude-opus-5-5 2026-12-19	agent	also the cure of a resin, so name the steel
+518	machining intent	what the user states about material, machine, directions and finish before a part is rated	no	bearbeidingsforutsetninger	agent claude-opus-5-5 2026-12-19	agent-doubt	product word: what the user states before the rating
+519	finding	one problem or note that a check reports about a part or program	no	merknad	agent claude-opus-5-5 2026-12-19	agent	product word: one reported problem
+520	verdict	overall judgement a check gives for a part	no	samlet vurdering	agent claude-opus-5-5 2026-12-19	agent	product word
+521	bend relief	small notch at the end of a bend that stops the material tearing	no	bøyeavlastning	agent claude-opus-5-5 2026-12-19	agent-doubt	
+522	punch	tool that shears or forms sheet by pressing into a die; also to make a hole that way	no	stempel	agent claude-opus-5-5 2026-12-19	agent	the tool; to punch a hole is stanse
+523	press brake	machine that bends sheet between a punch and a die	no	kantpresse	agent claude-opus-5-5 2026-12-19	agent	also: knekkepresse
+524	bend allowance	length of sheet that a bend takes up, counted when the flat pattern is laid out	no	bøyetillegg	agent claude-opus-5-5 2026-12-19	agent-doubt	not bøyefradrag (bend deduction)
+525	parameter	named value that features and dimensions refer to	no	parameter	agent claude-opus-5-5 2026-12-19	agent	
+526	expression	formula that gives a value from numbers and parameters	no	uttrykk	agent claude-opus-5-5 2026-12-19	agent	
+527	formula	calculation typed into a value field	no	formel	agent claude-opus-5-5 2026-12-19	agent	
+528	parameter table	list of a design's parameters with their values	no	parametertabell	agent claude-opus-5-5 2026-12-19	agent	
+529	relation	rule that links one value to others	no	relasjon	agent claude-opus-5-5 2026-12-19	agent	
+530	driven dimension	reference dimension that only reports a size and cannot set it	no	drevet mål	agent claude-opus-5-5 2026-12-19	agent	also: referansemål
+531	sketch dimension	size or angle that controls sketch geometry	no	skissemål	agent claude-opus-5-5 2026-12-19	agent	
+532	feed move	move made at the programmed cutting speed of travel	no	matebevegelse	agent claude-opus-5-5 2026-12-19	agent	
+533	canned cycle	built-in control routine that runs a whole drilling or tapping sequence from one command	no	fast syklus	agent claude-opus-5-5 2026-12-19	agent	also: boresyklus
+534	subprogram	separate block of program that the main program calls	no	underprogram	agent claude-opus-5-5 2026-12-19	agent	
+535	macro	control program that uses variables, arithmetic and conditions	no	makro	agent claude-opus-5-5 2026-12-19	agent	
+536	control dialect	the particular variant of G-code that one maker's control accepts	no	styringsdialekt	agent claude-opus-5-5 2026-12-19	agent	
+537	word	one letter and its number in an NC program	no	ord	agent claude-opus-5-5 2026-12-19	agent	in an NC program
+538	decimal point	the separator in a number, which some controls require to read a length in full units	no	desimalpunkt	agent claude-opus-5-5 2026-12-19	agent	the NC character is a point, so not desimalkomma
+539	machine position	position measured from the machine's own zero	no	maskinposisjon	agent claude-opus-5-5 2026-12-19	agent	
+540	incremental	positions given as a distance from the previous position	no	inkrementell	agent claude-opus-5-5 2026-12-19	agent	
+541	coordinate rotation	control function that turns the programmed coordinates about a point	no	koordinatrotasjon	agent claude-opus-5-5 2026-12-19	agent	
+542	polar coordinates	positions given as a radius and an angle	no	polarkoordinater	agent claude-opus-5-5 2026-12-19	agent	
+543	air cut	trial run with the tool clear of the material	no	tørrkjøring	agent claude-opus-5-5 2026-12-19	agent-doubt	the tool is clear of the material
+544	deviation	difference between the simulated part and the model	no	avvik	agent claude-opus-5-5 2026-12-19	agent	
+545	stock block	rectangular piece of raw material that a simulation starts from	no	emneblokk	agent claude-opus-5-5 2026-12-19	agent-doubt	
+546	colour map	part view coloured by how far each place differs from the model	no	fargekart	agent claude-opus-5-5 2026-12-19	agent	
+547	laser cutting	cutting sheet with a focused laser beam	no	laserskjæring	agent claude-opus-5-5 2026-12-19	agent	
+548	plasma cutting	cutting conductive metal with a jet of ionised gas	no	plasmaskjæring	agent claude-opus-5-5 2026-12-19	agent	
+549	waterjet cutting	cutting with a very fast jet of water, usually carrying abrasive	no	vannskjæring	agent claude-opus-5-5 2026-12-19	agent	
+550	abrasive	hard grit added to a waterjet so that it can cut hard material	no	abrasiv	agent claude-opus-5-5 2026-12-19	agent	the grit: slipemiddel
+551	pierce height	height of the torch above the sheet while it starts the hole	no	gjennombrenningshøyde	agent claude-opus-5-5 2026-12-19	agent	waterjet: gjennomhullingshøyde
+552	pierce delay	wait after starting the arc or jet until it has gone through	no	gjennombrenningstid	agent claude-opus-5-5 2026-12-19	agent	waterjet: gjennomhullingstid
+553	cut height	height of the cutting head above the sheet while cutting	no	skjærehøyde	agent claude-opus-5-5 2026-12-19	agent	
+554	torch height control	system that keeps the plasma torch at the set height by sensing the arc	no	høydestyring av brenner	agent claude-opus-5-5 2026-12-19	agent	
+555	assist gas	gas that blows molten material out of a laser cut and protects it	no	skjæregass	agent claude-opus-5-5 2026-12-19	agent	also: assistgass
+556	overburn	extra travel past the start of a cut hole so that the slug falls free	no	overbrenning	agent claude-opus-5-5 2026-12-19	agent-doubt	the travel past the start point
+557	jet lag	trailing of the lower part of a waterjet behind the upper part	no	stråleforsinkelse	agent claude-opus-5-5 2026-12-19	agent-doubt	
+558	taper compensation	tilting or adjusting the head to counter the slant of the cut edge	no	konisitetskompensering	agent claude-opus-5-5 2026-12-19	agent-doubt	
+559	micro-joint	tiny uncut link that keeps a cut part in the sheet	no	mikrobro	agent claude-opus-5-5 2026-12-19	agent	also: mikrofeste
+560	skeleton	leftover sheet after the parts are cut out	no	restgitter	agent claude-opus-5-5 2026-12-19	agent-doubt	
+561	slug	piece that drops out when a closed contour is cut	no	utfallsstykke	agent claude-opus-5-5 2026-12-19	agent-doubt	the piece that drops out
+562	marking	shallow scoring or engraving pass that does not cut through	no	merking	agent claude-opus-5-5 2026-12-19	agent	
+563	cut order	sequence in which the contours of a sheet are cut	no	skjærerekkefølge	agent claude-opus-5-5 2026-12-19	agent	
+564	wire offset	sideways shift of the path by the wire radius plus spark gap	no	trådoffset	agent claude-opus-5-5 2026-12-19	agent-doubt	also: trådkompensering
+565	wire guide	fitting that holds and positions the EDM wire above or below the work	no	trådføring	agent claude-opus-5-5 2026-12-19	agent	
+566	threading point	place where the wire is threaded to start a cut	no	tredepunkt for tråden	agent claude-opus-5-5 2026-12-19	agent-doubt	
+567	ruled surface	surface made of straight lines joining two curves	no	linjalflate	agent claude-opus-5-5 2026-12-19	agent-doubt	
+568	floating plate	middle plate of a three-plate mold: the fixed side of the cavity, which parts from the sprue plate to free the runner	no	flytende plate	agent claude-opus-5-5 2026-12-19	agent-doubt	describes the plate; also: mellomplate
