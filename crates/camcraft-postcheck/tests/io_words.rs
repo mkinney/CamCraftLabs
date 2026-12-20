@@ -89,6 +89,14 @@ fn comments_do_not_supply_words_and_numeric_code_spellings_are_recognized() {
     for body in ["m64p0", "M064.0 P 0", "(M64)", "; M64", "M640", "M64.1"] {
         assert!(!run("linuxcnc", body).fails(), "{body}");
     }
+    // A code is matched as written, not rounded to tenths: M66.99 is not M67.
+    for body in ["M66.99 E0", "M63.95"] {
+        let r = run("linuxcnc", body);
+        assert!(
+            r.findings.iter().all(|f| f.check != "io-words"),
+            "{body}: {r:?}"
+        );
+    }
 }
 
 #[test]
