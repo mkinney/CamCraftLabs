@@ -244,4 +244,10 @@ pub const ENTRIES: Entries = &[
     ("mcp.stdin", "stdin: {error}"),
     ("mcp.stdout", "stdout: {error}"),
     ("mcp.threads", "threads: text such as \"F8:1.5\""),
+    // Mesh input errors. JSON diagnostics and vertex indices retain their original values.
+    ("mesh.empty", "mold fit: the mesh has no triangles"),
+    ("mesh.pull.zero", "mold fit: the pull direction is zero"),
+    ("mesh.reader.empty", "mold fit: reader json has no triangles"),
+    ("mesh.reader.json", "mold fit: reader json: {error}"),
+    ("mesh.reader.vertex", "mold fit: reader json: vertex {index} out of range"),
 ];
