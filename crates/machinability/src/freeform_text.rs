@@ -10,29 +10,29 @@ use crate::geom::V;
 use crate::material::Material;
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::Settings;
+use crate::text::{f0, f1, f2, faces_near, sentences, tr};
 use findings::Severity;
 
 /// `about 12 min at 3726 mm/min (24446 rpm, ...)`, or why no time is given.
 fn time_words(t: &Table, (id, m): (&str, &Material), ball: f64, path: f64) -> String {
     let Some(feed) = t.feed(id, &m.group) else {
-        return format!(
-            " The feed table has no ball end mill feed for {}, so no time is given.",
-            m.name
-        );
+        return tr!("freeform.feed.none", material = m.name);
     };
     let Some((rpm, mm_min)) = feed.rate(2.0 * ball) else {
-        return format!(
-            " The catalogue lists no {} feed for a ball as small as {:.1} mm, so no time is given.",
-            feed.material,
-            2.0 * ball
+        return tr!(
+            "freeform.feed.small",
+            material = feed.material,
+            d = f1(2.0 * ball)
         );
     };
-    format!(
-        " At the catalogue's starting feed for a {:.1} mm ball in {} ({rpm:.0} rpm, {mm_min:.0} mm/min; {}) that is about {:.0} min of cutting, without the moves between passes; a slower spindle takes longer in the same proportion.",
-        2.0 * ball,
-        feed.material,
-        feed.source,
-        (path / mm_min).ceil()
+    tr!(
+        "freeform.time",
+        d = f1(2.0 * ball),
+        material = feed.material,
+        rpm = f0(rpm),
+        feed = f0(mm_min),
+        source = feed.source,
+        minutes = f0((path / mm_min).ceil())
     )
 }
 
@@ -82,38 +82,44 @@ pub fn check(
     ids.sort_unstable();
     let at = edgegeo::middle(brep, &ids);
     let names: Vec<String> = ids.iter().map(|i| format!("F{i}")).collect();
-    let um = h * 1000.0;
-    let extra = format!(
-        "Here {:.0} mm² of faces over {:.1} mm of height need about {} passes with an R{ball} ball (the smallest tool radius) for a {um:.1} µm scallop, {:.2} mm apart along the face: about {:.0} mm of cut, {ratio:.1} times one facing pass over the whole part with the same tool ({:.0} mm² at one tool diameter a pass). The scallop is the Rz of the required finish, about {} times its Ra of {} µm ({}).{}",
-        e.area,
-        e.height,
-        e.passes,
-        step,
-        e.path,
-        plan_area(brep, main),
-        t.rz_per_ra,
-        s.finish_ra,
-        t.rz_source,
-        time_words(&t, mat, ball, e.path)
-    );
+    let extra = [
+        tr!(
+            "freeform.why",
+            area = f0(e.area),
+            height = f1(e.height),
+            passes = e.passes,
+            ball = ball,
+            scallop = f1(h * 1000.0),
+            step = f2(step),
+            path = f0(e.path),
+            ratio = f1(ratio),
+            plan = f0(plan_area(brep, main))
+        ),
+        tr!(
+            "freeform.scallop",
+            ratio = t.rz_per_ra,
+            ra = s.finish_ra,
+            source = t.rz_source
+        ),
+        time_words(&t, mat, ball, e.path),
+    ];
     let mut out = hit(
         rules,
         HitSpec {
             rule: RULE,
             severity: Some(severity),
-            what: format!(
-                "about {} passes over {:.0} mm² of 3D faces, {ratio:.1} times a facing pass",
-                e.passes, e.area
+            what: tr!(
+                "freeform.what",
+                passes = e.passes,
+                area = f0(e.area),
+                ratio = f1(ratio)
             ),
-            detail: format!("faces {} near {}", names.join(", "), p3(at)),
+            detail: faces_near(&names.join(", "), &p3(at)),
             measure: Some((
-                format!(
-                    "{:.0} mm² of sloped or freeform faces, about {} passes",
-                    e.area, e.passes
-                ),
-                "flat floors, walls along a tool direction, and rounds or fillets that a stock tool cuts in one pass".into(),
+                tr!("freeform.measure", area = f0(e.area), passes = e.passes),
+                tr!("freeform.limit"),
             )),
-            extra,
+            extra: sentences(&extra),
             faces: ids,
             at,
         },
@@ -147,11 +153,12 @@ pub fn odd_angle_note(
     if e.area <= 0.0 {
         return String::new();
     }
-    format!(
-        " Finished in 3D instead of tilted: about {} passes over {:.0} mm² with an R{ball} ball for a {:.1} µm scallop, about {:.0} mm of cut (MACH-FREEFORM-FINISH's estimate).",
-        e.passes,
-        e.area,
-        h * 1000.0,
-        e.path
+    tr!(
+        "freeform.odd_angle",
+        passes = e.passes,
+        area = f0(e.area),
+        ball = ball,
+        scallop = f1(h * 1000.0),
+        path = f0(e.path)
     )
 }
