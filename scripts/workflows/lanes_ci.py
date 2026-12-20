@@ -75,6 +75,7 @@ LANES: dict[str, Lane] = {
         pull_request=[
             ".github/workflows/ci.yml",
             "crates/gcode-sim/**",
+            "crates/machinability-web/src/**",  # reads the STEP files
             "tools/gcode-rebuild/**",
             "tools/mold-make/install-solidcraft.sh",
         ],
@@ -105,6 +106,7 @@ LANES: dict[str, Lane] = {
             "crates/machinability-plugin/**",
             "crates/machinability-web/**",
             "crates/machinability/**",
+            "crates/findings/**",  # the text catalogs (CamCraftLabs#711)
             "crates/plugin-panel/**",
             "data/machinability/**",
             "build-support/**",
@@ -117,6 +119,7 @@ LANES: dict[str, Lane] = {
             "crates/machinability-plugin/**",
             "crates/machinability-web/**",
             "crates/machinability/**",
+            "crates/findings/**",  # the text catalogs (CamCraftLabs#711)
             "crates/plugin-panel/**",
             "data/machinability/**",
             "build-support/**",

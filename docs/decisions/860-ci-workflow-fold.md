@@ -28,6 +28,19 @@ must be an output of its workflow's `changes` job, and every job of a lane must
 carry its gate. A lane's reference to its own old workflow file now names the
 workflow that holds it, so editing the defining file re-runs what it defines.
 
+Those tests compare the new workflows with the new registry, so a path lost
+from both could not show (review of PR #875: `gcode-rebuild-lane.yml` had lost
+`crates/machinability-web/src/**` on pull requests, and `machinability-plugin.yml`
+had lost `crates/findings/**` on pull requests and pushes; both are restored).
+`scripts/workflows/test_old_contracts.py` therefore holds the registry to the
+ORIGINAL contracts: a fixture of the `on:` block of every workflow file before
+the fold (copied from the parent of the fold commit). For each old path glob of
+each event, a change of one matching file must start the lane in `decide()`
+and pass the `paths:` filter of the workflow that holds it; every old push
+branch, tag, schedule and dispatch must still reach the lane; and every old file
+must be a lane or a file kept whole. An audit of all 29 old files with that
+fixture found no other omission.
+
 One shared cache key for the Rust builds: `.github/actions/rust-cache` caches
 the cargo registry, the git dependencies and the workspace `target` under
 `rust-<os>-<hash of Cargo.lock>`, and every Rust job of the workspace uses it,
@@ -88,6 +101,27 @@ on the triggers and paths it had, and the shared cache removes the cold rebuilds
   the same remapped paths, staged the same way. The `pages` job builds the site
   itself now (it deployed the artifact of the `site` job of `ci.yml` before);
   the `site` job stays the build-only check of every pull request and push.
+- Every site update is still deployed (review of PR #875). Before the fold the
+  `pages` job ran on every push to `main`, so a newer push always brought a
+  run that deployed. Now a push A that changes the site, followed by a push B
+  that changes no site path (for example only `docs/fold-in.md`), leaves B
+  without a run of `labs-site.yml`, and A's "only the newest commit" check
+  would have skipped too. The check now asks GitHub for the comparison of
+  A with the head (`gh api .../compare/A...head`) and `scripts/site/site_newer.py`
+  matches its files against the push `paths:` of `labs-site.yml`: a match
+  means a newer run exists, so A skips (as in #540); no match means the head
+  builds the same site, so A deploys. An answer it cannot be sure of (an API
+  error, a head that is not ahead of A, a file list that GitHub cut at 300)
+  stops the job red: nothing is deployed on a guess, and a run by hand
+  deploys. `scripts/site/test_pages_order.py` runs the step with both pushes;
+  `scripts/site/test_site_newer.py` tests the matcher.
+  Dropped for this: removing the `paths:` filter of the push trigger (simplest,
+  but it starts the 120-minute DreamHost `deploy` job on every push to `main`,
+  and the workflow-level concurrency group replaces a waiting run with the
+  next one, so a waiting site run could be replaced by a run whose own gate
+  would then have to know the earlier change: the same question again); a
+  `git diff` in the job (it needs the history up to the head, which a
+  checkout without credentials cannot fetch later).
 - The nc-lint release keeps its tag `nc-lint-v*`, its guard, its `release`
   environment and its archives; the jobs moved into `plugin-release.yml` and
   `release/release_rules.py` points at the new file. The plugin release

@@ -274,6 +274,10 @@ jobs:
       # group, so it reads the head when the run holds the group (a job before this one would check
       # before the wait). A skipped run still records a deployment of the environment, with no URL
       # (review of PR #541), so its job summary says that it deployed nothing.
+      # Review of PR #875: this workflow starts only on a push that changes one of its paths. When
+      # the commits after this one change none of them, no newer run exists, so this run deploys
+      # (the head builds the same site). scripts/site/site_newer.py reads GitHub's comparison of
+      # this commit with the head; an answer it cannot be sure of stops the job.
       - name: Only the newest commit is deployed
         id: newest
         env:
@@ -286,8 +290,19 @@ jobs:
             echo "no commit for $REF: $head" >&2
             exit 1
           fi
-          if [ "$head" = "$COMMIT" ]; then
+          newer=same
+          if [ "$head" != "$COMMIT" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/compare/$COMMIT...$head" > "$RUNNER_TEMP/compare.json"
+            newer=$(python3 -I scripts/site/site_newer.py .github/workflows/labs-site.yml "$RUNNER_TEMP/compare.json")
+          fi
+          if [ "$newer" = same ]; then
+            if [ "$head" != "$COMMIT" ]; then
+              echo "::notice::$REF is at $head, but no commit after $COMMIT changes a site input, so no newer run deploys: this run deploys"
+            fi
             echo "deploy=true" >> "$GITHUB_OUTPUT"
+          elif [ "$newer" != newer ]; then
+            echo "site_newer.py gave no answer: $newer" >&2
+            exit 1
           else
             echo "::notice::not deployed: $REF is at $head, this run is for $COMMIT (the run of the newer commit deploys)"
             echo "deploy=false" >> "$GITHUB_OUTPUT"
