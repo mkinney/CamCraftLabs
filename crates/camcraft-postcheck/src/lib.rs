@@ -52,6 +52,9 @@ pub enum Error {
 /// Checks `program` (the text of a posted program) with the rules of `binding` and, when given,
 /// the machine `limits`.
 pub fn check(program: &str, binding: &Binding, limits: Option<&Limits>) -> Result<Report, Error> {
+    if let Some(limits) = limits {
+        limits.validate()?;
+    }
     let blocks = blocks::read(program, binding.semicolon_ends_block.is_some());
     let mut cx = run::Ctx::new(binding, limits, flow::Jumps::of(&blocks))?;
     cx.state.transforms = transform::Transforms::of(&blocks);

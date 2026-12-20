@@ -28,6 +28,12 @@ program has an error finding, 2 on a usage or input error.
 The travel is in the work coordinates of the job (machine travel minus the work offset). The
 numbers come from you; the checker has none of its own.
 
+Travel endpoints must be finite and ordered from minimum to maximum. Spindle and feed maxima
+must be finite and nonnegative. Equal travel endpoints and zero maxima are allowed and enforced;
+an omitted limit is not checked. Invalid limits are an input error, so no check report is produced.
+This also applies to `Limits` constructed or deserialized directly by Rust callers: `check`
+validates them before reading the program.
+
 Library:
 
 ```rust
