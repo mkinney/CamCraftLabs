@@ -28,6 +28,11 @@ pub fn tf(id: &'static str, args: &[(&str, &dyn Display)]) -> String {
     fill(CATALOGS.text(language(), id), args)
 }
 
+/// The text `id` as it is, for one without placeholders that must be `'static`.
+pub fn t(id: &'static str) -> &'static str {
+    CATALOGS.text(language(), id)
+}
+
 /// `tr!("wall.what", face = id, t = f2(t))`: the text with its placeholders filled.
 macro_rules! tr {
     ($id:expr $(, $name:ident = $value:expr)* $(,)?) => {

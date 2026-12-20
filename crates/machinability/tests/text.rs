@@ -12,20 +12,14 @@ use std::path::Path;
 
 /// The files whose texts are still in the code. Take a file out when its texts move to the
 /// catalog; a new file writes its texts there from the start.
-const NOT_YET: [&str; 32] = [
+const NOT_YET: [&str; 25] = [
     "analysis.rs",
-    "apply.rs",
     "brep.rs",
     "card.rs",
     "cbore_table.rs",
-    "chamferfix.rs",
     "closeup.rs",
-    "fix.rs",
     "groups.rs",
     "hold.rs",
-    "holefix.rs",
-    "holefix_check.rs",
-    "holefix_plan.rs",
     "machines.rs",
     "main.rs",
     "material.rs",
@@ -39,7 +33,6 @@ const NOT_YET: [&str; 32] = [
     "render.rs",
     "rules.rs",
     "settings.rs",
-    "slotfix.rs",
     "specs.rs",
     "stock.rs",
     "summary.rs",
@@ -99,7 +92,9 @@ fn every_id_in_the_code_has_a_text_and_every_text_is_used() {
     let code = code();
     let used: BTreeSet<&str> = code.iter().map(|(_, _, s)| s.as_str()).collect();
     for (file, line, s) in &code {
+        // `fix.json` is a file, not an id of the group `fix`.
         let shaped = s.contains('.')
+            && !s.ends_with(".json")
             && s.chars()
                 .all(|c| c.is_ascii_lowercase() || "._".contains(c));
         if shaped && groups.contains(&group(s)) {

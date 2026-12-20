@@ -16,6 +16,7 @@ use crate::brep::Brep;
 use crate::cyl::{self, CylGroup};
 use crate::geom::{Mesh, V, add, dot, len, scale, sub, unit};
 use crate::settings::Settings;
+use crate::text::{f2, t, tr};
 use serde::Serialize;
 use std::f64::consts::PI;
 
@@ -81,15 +82,15 @@ impl Action {
 
     /// The button text.
     pub fn title(self) -> &'static str {
-        match self {
-            Action::Through => "Make it a through hole",
-            Action::Shorten => "Shorten the hole",
-            Action::Smaller => "Smaller common drill",
-            Action::Larger => "Larger common drill",
-            Action::GrowRadius => "Grow the radius to the tool",
-            Action::Chamfer => "Chamfer instead of the round",
-            Action::Widen => "Widen to a common cutter",
-        }
+        t(match self {
+            Action::Through => "fix.action.through",
+            Action::Shorten => "fix.action.shorten",
+            Action::Smaller => "fix.action.smaller",
+            Action::Larger => "fix.action.larger",
+            Action::GrowRadius => "fix.action.grow",
+            Action::Chamfer => "fix.action.chamfer",
+            Action::Widen => "fix.action.widen",
+        })
     }
 
     /// The rules whose findings the action fixes; it refuses every other row.
@@ -145,29 +146,30 @@ pub fn finding<'a>(a: &'a Analysis, number: usize, rules: &[&str]) -> Result<&'a
     let f = number
         .checked_sub(1)
         .and_then(|i| list.get(i))
-        .ok_or_else(|| {
-            format!(
-                "finding {number}: the part has findings 1 to {}",
-                list.len()
-            )
-        })?;
+        .ok_or_else(|| tr!("fix.no_finding", n = number, last = list.len()))?;
     if !rules.contains(&f.rule_id.as_str()) {
-        return Err(format!(
-            "finding {number} is {}; this fix is for {} only",
-            f.rule_id,
-            rules.join(" and ")
+        let list = rules
+            .iter()
+            .map(|r| r.to_string())
+            .reduce(|list, last| tr!("list.and", list = list, last = last))
+            .unwrap_or_default();
+        return Err(tr!(
+            "fix.wrong_rule",
+            n = number,
+            found = f.rule_id,
+            rules = list
         ));
     }
     Ok(&f.rule_id)
 }
 
 fn group_of(brep: &Brep, a: &Analysis, number: usize) -> Result<CylGroup, String> {
-    let mark = a.marks.get(number - 1).ok_or("a finding without a mark")?;
-    let first = *mark.faces.first().ok_or("a finding without faces")?;
+    let mark = a.marks.get(number - 1).ok_or_else(|| tr!("fix.no_mark"))?;
+    let first = *mark.faces.first().ok_or_else(|| tr!("fix.no_faces"))?;
     cyl::groups(brep)
         .into_iter()
         .find(|g| g.faces.contains(&first))
-        .ok_or_else(|| format!("finding {number}: its round faces are not in the part"))
+        .ok_or_else(|| tr!("fix.no_round", n = number))
 }
 
 /// The point on each face's wall at its largest triangle, on the cylinder of radius `r`.
@@ -207,7 +209,7 @@ fn wall_points(brep: &Brep, g: &CylGroup, r: f64) -> Vec<V> {
 pub fn hole(brep: &Brep, a: &Analysis, mesh: &Mesh, number: usize) -> Result<Hole, String> {
     let g = group_of(brep, a, number)?;
     if !g.is_hole() {
-        return Err(format!("finding {number} is not a round hole"));
+        return Err(tr!("fix.hole.not_round", n = number));
     }
     let r = g.radius;
     let disc = PI * r * r;
@@ -246,7 +248,7 @@ pub fn hole(brep: &Brep, a: &Analysis, mesh: &Mesh, number: usize) -> Result<Hol
         [End::Open, End::Open] => (hi, lo, End::Open),
         [closed, End::Open] => (hi, lo, closed),
         [End::Open, closed] => (lo, hi, closed),
-        _ => return Err(format!("finding {number}: the hole is closed at both ends")),
+        _ => return Err(tr!("fix.hole.closed", n = number)),
     };
     let axis = unit(sub(bottom, top));
     let below = (end == End::Flat)
@@ -292,7 +294,7 @@ fn arc_gain(g: &CylGroup, r: f64, new_r: f64) -> f64 {
 
 pub fn round(brep: &Brep, a: &Analysis, number: usize, s: &Settings) -> Result<Round, String> {
     finding(a, number, &[SMALL_RADIUS])?;
-    let mark = a.marks.get(number - 1).ok_or("a finding without a mark")?;
+    let mark = a.marks.get(number - 1).ok_or_else(|| tr!("fix.no_mark"))?;
     let all = cyl::groups(brep);
     let mine: Vec<&CylGroup> = all
         .iter()
@@ -300,11 +302,14 @@ pub fn round(brep: &Brep, a: &Analysis, number: usize, s: &Settings) -> Result<R
         .collect();
     let first = mine
         .first()
-        .ok_or_else(|| format!("finding {number}: its round faces are not in the part"))?;
+        .ok_or_else(|| tr!("fix.no_round", n = number))?;
     let (r, new_r) = (first.radius, s.tool_min_radius);
     if new_r <= r {
-        return Err(format!(
-            "finding {number}: R{r:.2} is not below the tool radius R{new_r}"
+        return Err(tr!(
+            "fix.radius.not_small",
+            n = number,
+            r = f2(r),
+            tool = new_r
         ));
     }
     let same: Vec<&CylGroup> = all
