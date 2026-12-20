@@ -7,13 +7,15 @@ mod code_text;
 mod common;
 
 use code_text::{literals, reads_as_text, sources};
+use mold::Settings;
 use mold::catalog::{CATALOGS, tf, without_step};
+use mold::thread::parse_threads;
 use std::collections::BTreeSet;
 use std::path::Path;
 
 /// The files whose texts are still in the code. Take a file out when its texts move to the
 /// catalog; a new file writes its texts there from the start.
-const NOT_YET: [&str; 63] = [
+const NOT_YET: [&str; 54] = [
     "cast.rs",
     "cast_feed.rs",
     "cast_findings.rs",
@@ -29,8 +31,6 @@ const NOT_YET: [&str; 63] = [
     "fit_checks.rs",
     "gate_place.rs",
     "gate_weld.rs",
-    "hinge.rs",
-    "hinge_judge.rs",
     "hints.rs",
     "hit.rs",
     "main.rs",
@@ -65,17 +65,10 @@ const NOT_YET: [&str; 63] = [
     "score.rs",
     "settings.rs",
     "shop.rs",
-    "shutoff.rs",
     "silicone.rs",
     "silicone_findings.rs",
     "silicone_script.rs",
     "silicone_vents.rs",
-    "snap.rs",
-    "snap_arm.rs",
-    "snap_root.rs",
-    "text.rs",
-    "thread.rs",
-    "warp.rs",
     "weld.rs",
 ];
 
@@ -157,8 +150,15 @@ fn every_placeholder_of_a_finding_is_filled() {
         .iter()
         .flat_map(|(_, t)| findings::catalog::placeholders(t))
         .collect();
-    let mut seen = 0;
-    for part in [
+    let pa66 = |part: &'static str| {
+        let s = Settings {
+            material: "pa66-gf".into(),
+            texture_depth: Some(0.025),
+            ..Default::default()
+        };
+        (part, s)
+    };
+    let mut cases = [
         "parts/boss",
         "parts/draft",
         "parts/hole_edge",
@@ -170,21 +170,39 @@ fn every_placeholder_of_a_finding_is_filled() {
         "test-parts/gusset_sharp",
         "test-parts/gusset_tall",
         "test-parts/pin_blind_deep",
-    ] {
+        "test-parts/hinge_short",
+        "test-parts/snap_root_thick",
+        "test-parts/snap_root_tight",
+    ]
+    .map(pa66);
+    // What the user marks: shut-off faces, threads, a hinge and two snap-fit arms.
+    cases[0].1.shutoff_faces = vec![0, 1, 2, 3];
+    cases[0].1.threads = parse_threads("F6:0.5;F8:0.5").expect("threads");
+    cases[11].1.hinges = vec![vec![6, 12, 13]];
+    cases[12].1.snap_arms = vec![(0..7).collect()];
+    cases[13].1.snap_arms = vec![(0..7).collect()];
+    let mut seen = 0;
+    let mut rules = BTreeSet::new();
+    for (part, s) in cases {
         let path = common::data(&format!("{part}.brep.json"));
-        let s = mold::Settings {
-            material: "pa66-gf".into(),
-            texture_depth: Some(0.025),
-            ..Default::default()
-        };
         let c = mold::check_file(&path, &s).expect("check");
         for f in &c.report.findings {
-            let text = format!("{f:?}");
+            let text = format!("{f:?} {:?}", c.hinges);
             for name in &names {
                 assert!(!text.contains(&format!("{{{name}}}")), "{path}: {text}");
             }
+            rules.insert(f.rule_id.clone());
             seen += 1;
         }
+    }
+    for rule in [
+        "MOLD-DRAFT-SHUTOFF",
+        "MOLD-HINGE",
+        "MOLD-SNAP",
+        "MOLD-SNAP-ROOT",
+        "MOLD-THREAD",
+    ] {
+        assert!(rules.contains(rule), "no finding of {rule}: {rules:?}");
     }
     assert!(seen > 30, "only {seen} findings");
 }
