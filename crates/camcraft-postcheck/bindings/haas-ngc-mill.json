@@ -42,6 +42,8 @@
      "fact": {"subject": "G85", "qualifier": "", "predicate": "requires_word", "object": "Z", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 416}},
     {"check": "cycle-words", "codes": ["G86"], "words": "Z", "severity": "error",
      "fact": {"subject": "G86", "qualifier": "", "predicate": "requires_word", "object": "Z", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 417}},
+    {"check": "cycle-words", "codes": ["G89"], "words": "P", "severity": "warning",
+     "fact": {"subject": "G89", "qualifier": "", "predicate": "requires_word", "object": "P", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 418}},
     {"check": "cycle-words", "codes": ["G89"], "words": "Z", "severity": "error",
      "fact": {"subject": "G89", "qualifier": "", "predicate": "requires_word", "object": "Z", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 418}},
 
