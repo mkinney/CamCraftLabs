@@ -44,7 +44,8 @@ COVER_SIZE = (1200, 900)
 # The gallery after the cover, in the order the Workshop shows it: 1200 x 900 PNGs of the reviewed
 # template, each listed when the template ships it. Machinability's are crops of its README pictures
 # below SolidCraft's top bar (no logo); moldability's are its README pictures of the panel;
-# make-parametric's are headless renders of its sample plate (CamCraftLabs#742).
+# make-parametric's are its panel on the sample plate, taken at a desk (CamCraftLabs#708), then the
+# headless renders of that plate (CamCraftLabs#742).
 GALLERY = {
     "machinability": ("docs/images/workshop-05-rated-score-and-findings.png",
                       "docs/images/workshop-07-apply-fix-result.png",
@@ -53,7 +54,10 @@ GALLERY = {
                     "docs/images/06-draft-marked-on-model.png",
                     "docs/images/08-thin-wall-marked-on-model.png",
                     "docs/images/09-clean-part-no-problems.png"),
-    "make-parametric": ("docs/images/01-plate-as-drawn.png",
+    "make-parametric": ("docs/images/03-scanned-rows.png",
+                        "docs/images/04-rename-a-row.png",
+                        "docs/images/05-applied.png",
+                        "docs/images/01-plate-as-drawn.png",
                         "docs/images/02-plate-after-the-change.png"),
 }
 

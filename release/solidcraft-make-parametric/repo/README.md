@@ -14,8 +14,8 @@ nothing over the network.
 | ![The sample plate as drawn, 100 mm long with 3 mm rounded edges](docs/images/01-plate-as-drawn.png) | ![The same plate after two parameters were changed: 140 mm long with 10 mm rounded edges](docs/images/02-plate-after-the-change.png) |
 | The plate as drawn. | The same plate after Apply, with `plate_length` and `fillet_radius` changed. |
 
-The pictures are drawn by SolidCraft 0.67.0 without its window, from the plugin's own sample plate.
-They show the part, not the plugin's panel.
+These two are drawn by SolidCraft 0.67.0 without its window, from the plugin's own sample plate.
+They show the part; the pictures of the panel are under [Three steps](#three-steps).
 
 This repository holds only the release: the workflow that builds the plugin from
 [CamCraftLabs](https://github.com/mkinney/CamCraftLabs) at the commit named in `source.toml`, tests
@@ -33,6 +33,21 @@ code (`crates/make-parametric-plugin`), its issues and its guide are in CamCraft
    Change the parameter in SolidCraft's parameter table and the part changes with it.
 
 The part does not change shape when you press **Apply**, and one **Undo** takes all of it back.
+
+![The panel after Scan on the sample plate: eight rows, the four repeated ones ticked](docs/images/03-scanned-rows.png)
+
+After **Scan**: eight rows, and the four that are used more than once are ticked.
+
+![The small form that gives the row plate_length its name](docs/images/04-rename-a-row.png)
+
+A double-click on a row opens the small form for its name.
+
+![After Apply: five new parameters in SolidCraft's parameter table, plate_length set to 140 mm and the plate longer](docs/images/05-applied.png)
+
+After **Apply**, with `plate_length` set to 140 mm in SolidCraft's parameter table: the panel says
+"Made 5 parameters; 12 inputs now follow them", and the plate is longer.
+
+These three are taken in SolidCraft 0.68.0's window, on the sample plate.
 
 ## Install
 

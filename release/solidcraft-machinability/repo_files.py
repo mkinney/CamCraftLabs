@@ -58,9 +58,13 @@ EXTRAS = {
         "docs/images/09-clean-part-no-problems.png",
     },
     # CamCraftLabs#742: the headless pictures of the sample plate, and the issue forms.
+    # CamCraftLabs#708: the desk pictures of the panel; all are in the Workshop gallery too.
     "make-parametric": {
         workshop.COVER,
         *workshop.GALLERY["make-parametric"],
+        "docs/images/03-scanned-rows.png",
+        "docs/images/04-rename-a-row.png",
+        "docs/images/05-applied.png",
         ".github/ISSUE_TEMPLATE/bug.yml",
         ".github/ISSUE_TEMPLATE/config.yml",
         ".github/ISSUE_TEMPLATE/idea.yml",
