@@ -1,0 +1,10 @@
+{
+  "note": "CamCraftLabs#742 reference design 'rows-5': rows.json drawn with 5 holes in each row. The parametrised part with its quantity set to 5 must measure the same.",
+  "commands": [
+    { "command": "solid.box", "params": { "length": 60, "width": 40, "height": 5, "corner": [0, 0, 0] } },
+    { "command": "solid.hole", "params": { "position": [10, 10, 5], "diameter": 4, "depth": 3 } },
+    { "command": "solid.hole", "params": { "position": [10, 30, 5], "diameter": 4, "depth": 3 } },
+    { "command": "solid.pattern.rectangular", "params": { "features": ["Hole1"], "dir1": [1, 0, 0], "count1": 5, "spacing1": 10 } },
+    { "command": "solid.pattern.rectangular", "params": { "features": ["Hole2"], "dir1": [1, 0, 0], "count1": 5, "spacing1": 10 } }
+  ]
+}

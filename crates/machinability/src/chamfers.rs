@@ -11,6 +11,7 @@ use crate::edges::{reaching, side};
 use crate::geom::{V, cross, dot, len, sub};
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::Settings;
+use crate::text::{f0, f1, face_near, sentences, tr};
 use findings::Severity;
 use serde::Serialize;
 
@@ -131,14 +132,20 @@ fn cut(
         .find(|(_, t)| stock_angle(*t).is_some())
         .or_else(|| tilts.first().copied())?;
     let (from, flipped) = side(s, set, k);
-    let size = format!("{:.1} mm wide, {:.1} mm long", c.width, c.length);
+    let size = tr!("chamfer.size", width = f1(c.width), length = f1(c.length));
     if let Some(a) = stock_angle(deg) {
         return Some(Cut::Tool(ToolLine {
             rule_id: RULE.to_string(),
-            text: format!(
-                "{a:.0} deg chamfer mill from the {from}, 1 pass per edge: the chamfer on face {}, {size}.{flipped}",
-                c.face
-            ),
+            text: sentences(&[
+                tr!(
+                    "chamfer.tool",
+                    angle = f0(a),
+                    side = from,
+                    face = c.face,
+                    size = size
+                ),
+                flipped,
+            ]),
             faces: vec![c.face],
         }));
     }
@@ -148,22 +155,17 @@ fn cut(
     let spec = HitSpec {
         rule: RULE,
         severity: Some(Severity::Costly),
-        what: format!(
-            "chamfer on an edge, {size}, {deg:.1} deg to the face square to the tool, from the {from}: no stock chamfer tool"
-        ),
-        detail: format!("face {} near {}", c.face, p3(at)),
+        what: tr!("chamfer.odd.what", size = size, deg = f1(deg), side = from),
+        detail: face_near(c.face, &p3(at)),
         measure: Some((
-            format!(
-                "chamfer face {deg:.1} deg to the face square to the tool: a {included:.0} deg included tool"
+            tr!(
+                "chamfer.odd.measure",
+                deg = f1(deg),
+                included = f0(included)
             ),
-            format!(
-                "a stock chamfer-tool angle: {} deg included",
-                angles.join(", ")
-            ),
+            tr!("chamfer.odd.limit", list = angles.join(", ")),
         )),
-        extra: format!(
-            "No stock chamfer tool has a {included:.0} deg included angle, so the chamfer is cut flat with the part tilted to its angle (a sine vise or a tilting table: one more setup), or in many 3D passes with a ball end mill.{flipped}"
-        ),
+        extra: sentences(&[tr!("chamfer.odd.why", included = f0(included)), flipped]),
         faces: vec![c.face],
         at,
     };

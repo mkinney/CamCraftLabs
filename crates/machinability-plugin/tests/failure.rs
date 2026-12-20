@@ -76,7 +76,7 @@ fn every_failure_says_what_to_do() {
     assert!(plain(&all[5]).todo.contains("click the finding"));
     assert!(plain(&all[8]).todo.contains("solid body"));
     assert_eq!(plain(&all[3]).todo, USE_THE_CLI);
-    let triangles = tf("error.too_large", &[("count", &90), ("most", &80)]);
+    let triangles = tf("error.too_large", &[("most", &80)]);
     assert_eq!(plain(&Failure::Unsupported(triangles)).todo, USE_THE_CLI);
 }
 

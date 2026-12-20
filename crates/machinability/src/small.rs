@@ -6,6 +6,7 @@ use crate::brep::Brep;
 use crate::geom::Mesh;
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::Settings;
+use crate::text::{f2, face_near, tr};
 use crate::walls::pocket_floors;
 
 /// One finding for each floor whose width is under the diameter of the smallest tool.
@@ -26,19 +27,18 @@ pub fn check(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings
                 HitSpec {
                     rule: "MACH-SMALL-FEATURE",
                     severity: None,
-                    what: format!(
-                        "pocket, slot or engraving (floor face {}) is {:.2} mm wide and {:.2} mm deep",
-                        f.face, f.width, f.depth
+                    what: tr!(
+                        "narrow.what",
+                        face = f.face,
+                        width = f2(f.width),
+                        depth = f2(f.depth)
                     ),
-                    detail: format!("face {} near {}", f.face, p3(f.at)),
+                    detail: face_near(f.face, &p3(f.at)),
                     measure: Some((
-                        format!("width {:.2} mm", f.width),
-                        format!("{tool} mm or more (the smallest tool)"),
+                        tr!("narrow.measure", width = f2(f.width)),
+                        tr!("narrow.limit", tool = tool),
                     )),
-                    extra: format!(
-                        "The smallest tool in the set is {tool} mm in diameter; this feature is {:.2} mm wide.",
-                        f.width
-                    ),
+                    extra: tr!("narrow.why", tool = tool, width = f2(f.width)),
                     faces,
                     at: f.at,
                 },

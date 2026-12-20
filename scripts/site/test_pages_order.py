@@ -1,5 +1,5 @@
 """Tests of the deploy order of ci.yml's `pages` job (CamCraftLabs#540): every waiting run is kept,
-and only the commit at the head of main (or of the pull request) is deployed.
+and only the commit at the head of main is deployed.
 
     python3 -I -m unittest discover -s scripts/site -p 'test_*.py'
 
@@ -63,11 +63,10 @@ class OrderRuleTests(unittest.TestCase):
         self.assertIn("id: newest", self.job)
         self.assertEqual(CI.read_text(encoding="utf-8").count("git/ref/$REF"), 1, "only the pages job reads the head")
 
-    def test_the_check_asks_for_main_or_the_pull_request_head(self):
+    def test_the_check_asks_for_the_head_of_main(self):
         step = order_step()
-        self.assertIn("github.event_name == 'push' && 'heads/main' || format('pull/{0}/head'", step)
-        # A pull request run's github.sha is the merge commit, so its head commit is compared.
-        self.assertIn("COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}", step)
+        self.assertIn("REF: heads/main\n", step)
+        self.assertIn("COMMIT: ${{ github.sha }}\n", step)
 
 
 @unittest.skipUnless(shutil.which("bash"), "needs bash (as on the runner)")
@@ -101,11 +100,9 @@ class OrderRunTests(unittest.TestCase):
             return r.returncode, output, r.stdout + r.stderr
 
     def test_the_head_of_the_branch_is_deployed(self):
-        for ref in ("heads/main", "pull/7/head"):
-            with self.subTest(ref):
-                code, output, log = self.run_step(NEWER, NEWER, ref)
-                self.assertEqual((code, output), (0, "deploy=true\n"), log)
-                self.assertEqual(self.summary, "")
+        code, output, log = self.run_step(NEWER, NEWER)
+        self.assertEqual((code, output), (0, "deploy=true\n"), log)
+        self.assertEqual(self.summary, "")
 
     def test_an_older_commit_is_skipped_and_the_job_stays_green(self):
         code, output, log = self.run_step(OLDER, NEWER)

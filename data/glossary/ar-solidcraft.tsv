@@ -33,9 +33,9 @@ rank	term	meaning	language	native_term	source	confidence	note
 57	shell	feature that hollows a solid, leaving walls of a set thickness	ar	قشرة	SolidCraft assets/locales/ar.json@080669c39 ui.shell	medium	catalog varies; also: مفرّغ (3) / مجوّف (1)
 58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	ar	حافة مثنية	SolidCraft assets/locales/ar.json@080669c39 cmd.sheet_flange	medium	catalog varies; also: شفة (12)
 61	blank	pre-cut piece of stock ready for machining	ar	الشريحة الخام	SolidCraft assets/locales/ar.json@080669c39 help.sheet.flat_pattern	medium	one message; catalog varies; also: خامات (1)
-66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	ar	تقويس	SolidCraft assets/locales/ar.json@080669c39 ui.fillet	high	
+66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	ar	تقويس	SolidCraft assets/locales/ar.json@080669c39 ui.fillet	high	x-check 2026-12-19: تقويس is arching/bowing; edge rounding is تدوير; suggested: تدوير
 68	datum	reference feature or point that dimensions are measured from	ar	مرجع	SolidCraft assets/locales/ar.json@080669c39 Datum	high	
-72	tap	tool that cuts an internal thread in a drilled hole	ar	تسنين	SolidCraft assets/locales/ar.json@080669c39 Tap drill diameter	medium	catalog varies; also: لولبة (1)
+72	tap	tool that cuts an internal thread in a drilled hole	ar	تسنين	SolidCraft assets/locales/ar.json@080669c39 Tap drill diameter	medium	catalog varies; also: لولبة (1); x-check 2026-12-19: تسنين is the threading operation; the cited message is 'tap drill', not the tap itself; suggested: ذكر لولبة
 79	relief	clearance behind a cutting edge; also a recess	ar	تفريغ	SolidCraft assets/locales/ar.json@080669c39 Relief Depth	medium	catalog varies; also: خلوص (1)
 83	part	one finished piece, modelled or machined	ar	قطعة	SolidCraft assets/locales/ar.json@080669c39 cmd.parts_insert	medium	catalog varies; also: جزء (100)
 84	frame member	one structural profile in a weldment frame	ar	عضو إطار	SolidCraft assets/locales/ar.json@080669c39 Select a face of a frame member	medium	catalog varies; also: عنصر هيكلي (4) / عنصر إطار (1)
@@ -81,7 +81,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 178	constraint	rule that fixes a sketch relation (parallel, tangent, equal)	ar	قيد	SolidCraft assets/locales/ar.json@080669c39 ui.combine_placement_add	high	
 181	projection	method of placing views (first or third angle)	ar	إسقاط	SolidCraft assets/locales/ar.json@080669c39 ui.projection_of_new_drawings	high	
 192	tolerance	allowed deviation of the computed path or of a dimension	ar	تفاوت	SolidCraft assets/locales/ar.json@080669c39 Tolerance	medium	catalog varies; also: سماحية (3) / تسامح (2)
-193	sweep	move a profile along a path to make a solid	ar	كنس	SolidCraft assets/locales/ar.json@080669c39 ui.sweep	medium	catalog varies; also: مسح (1)
+193	sweep	move a profile along a path to make a solid	ar	كنس	SolidCraft assets/locales/ar.json@080669c39 ui.sweep	medium	catalog varies; also: مسح (1); x-check 2026-12-19: كنس is sweeping with a broom; suggested: سحب على مسار
 194	extrude	sweep a sketch profile straight to make a solid	ar	بثق	SolidCraft assets/locales/ar.json@080669c39 ui.extrude	high	
 196	teeth	cutting edges of a tool, or the teeth of a gear	ar	أسنان	SolidCraft assets/locales/ar.json@080669c39 shaft_spline.teeth	high	
 197	hub	central boss of a wheel or gear mounted on a shaft	ar	صرة	SolidCraft assets/locales/ar.json@080669c39 shaft_spline.hub	medium	catalog varies; also: محور (1)
@@ -98,7 +98,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 213	gusset	triangular stiffening plate in a corner	ar	صفيحة تقوية	SolidCraft assets/locales/ar.json@080669c39 cmd.frame.gusset	high	
 214	leader	line from a note to the feature it describes	ar	خط إشارة	SolidCraft assets/locales/ar.json@080669c39 Leader	high	
 219	shop	machine shop	ar	ورشة	SolidCraft assets/locales/ar.json@080669c39 sheet.dxf_profile.hint	medium	one message
-225	weldment	frame or structure made of welded members	ar	لحامات	SolidCraft assets/locales/ar.json@080669c39 ui.tab_weldments	high	
+225	weldment	frame or structure made of welded members	ar	لحامات	SolidCraft assets/locales/ar.json@080669c39 ui.tab_weldments	high	x-check 2026-12-19: لحامات is 'welds', not the welded frame; suggested: هيكل ملحوم
 228	dowel	precision pin for locating parts	ar	مسمار توجيه	SolidCraft assets/locales/ar.json@080669c39 parts.family.dowel_pin	medium	one message; catalog varies; also: دبابيس التمركز (1)
 230	centerline	chain line marking an axis of symmetry	ar	خط المركز	SolidCraft assets/locales/ar.json@080669c39 ui.centerline	high	
 239	constrain	add a fixed relation to sketch geometry	ar	تقييد	SolidCraft assets/locales/ar.json@080669c39 cmd.assembly_constraint_create	high	
@@ -115,7 +115,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 276	fully constrained	sketch whose geometry has no freedom left	ar	مقيد بالكامل	SolidCraft assets/locales/ar.json@080669c39 constrain.fixed	high	
 281	engrave	cutting shallow text or lines with a pointed tool	ar	محفورة	SolidCraft assets/locales/ar.json@080669c39 Engrave Faces	medium	one message
 283	minor diameter	smallest diameter of a thread	ar	القطر الأصغر	SolidCraft assets/locales/ar.json@080669c39 shaft_spline.minor_diameter	high	
-285	roughness	measure of fine surface texture (Ra)	ar	خشونة	SolidCraft assets/locales/ar.json@080669c39 appearance.roughness	high	
+285	roughness	measure of fine surface texture (Ra)	ar	خشونة	SolidCraft assets/locales/ar.json@080669c39 appearance.roughness	high	x-check 2026-12-19: the cited message is render roughness (appearance), not Ra; the word itself is fine; suggested: خشونة السطح
 292	pinion	the smaller gear of a pair	ar	ترس	SolidCraft assets/locales/ar.json@080669c39 coupling.pinion	high	
 293	section view	view of the part cut by a plane	ar	مسقط مقطعي	SolidCraft assets/locales/ar.json@080669c39 Section View	medium	catalog varies; also: عرض المقطع (5)
 294	unfold	lay a bent sheet metal part flat	ar	فرد	SolidCraft assets/locales/ar.json@080669c39 cmd.sheet_unfold	high	

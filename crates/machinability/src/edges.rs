@@ -11,6 +11,7 @@ use crate::edgegeo::{self, Round};
 use crate::geom::{V, dot};
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::{Settings, label};
+use crate::text::{f0, f1, f2, faces_near, sentences, tr};
 use findings::Severity;
 
 pub const RULE: &str = "MACH-EDGE-ROUND";
@@ -59,7 +60,7 @@ fn stock_words() -> String {
         .iter()
         .map(|(n, d)| format!("{n}/{d}"))
         .collect();
-    format!("a stock corner-rounding radius: {} in", list.join(", "))
+    tr!("round.limit", list = list.join(", "))
 }
 
 /// The directions that reach a face over at least half its area: those of the setups first.
@@ -147,15 +148,15 @@ fn chains(brep: &Brep, rounds: Vec<Round>) -> Vec<Vec<Round>> {
 /// The side a direction faces, and the note for a side other than the top: the part is turned
 /// for it, and that side is one of the setups (MACH-SETUPS), or, when the setups chosen for the
 /// rest of the part do not include it, one setup more.
-pub(crate) fn side(s: &Settings, set: &[usize], k: usize) -> (String, &'static str) {
+pub(crate) fn side(s: &Settings, set: &[usize], k: usize) -> (String, String) {
     let d: V = s.directions[k];
     let name = label(d);
     let flipped = if dot(d, [0.0, 0.0, 1.0]) > 0.9999 {
-        ""
+        String::new()
     } else if set.contains(&k) {
-        " The part is turned for this side; the side is counted in the setups."
+        tr!("round.turned_counted")
     } else {
-        " The part is turned for this side; it is one setup more than the setups of the rest of the part."
+        tr!("round.turned_extra")
     };
     (name, flipped)
 }
@@ -176,66 +177,76 @@ fn round_hit(
     let length: f64 = chain.iter().map(|r| r.length).sum();
     let angle = chain.iter().map(|r| r.angle).fold(0.0, f64::max);
     let r = first.radius;
-    let about = if first.exact { "" } else { "about " };
+    let radius = if first.exact {
+        format!("R{r:.2}")
+    } else {
+        tr!("round.about", r = f2(r))
+    };
     // A sphere corner alone has no length along an edge.
     let place = if length > 0.05 {
-        format!("on an edge, {length:.1} mm long")
+        tr!("round.on_edge", length = f1(length))
     } else {
-        "at a corner".to_string()
+        tr!("round.at_corner")
     };
     let at = edgegeo::middle(brep, &faces);
     let ids: Vec<String> = faces.iter().map(usize::to_string).collect();
-    let detail = format!("faces {} near {}", ids.join(", "), p3(at));
+    let detail = faces_near(&ids.join(", "), &p3(at));
     let limit = stock_words();
     let spec = match stock_radius(r, first.exact) {
-        Some((n, d)) => HitSpec {
-            rule: RULE,
-            severity: Some(Severity::Note),
-            what: format!("{about}R{r:.2} mm ({n}/{d} in) round {place}, from the {from}"),
-            detail,
-            measure: Some((
-                format!("{about}R{r:.2} mm round: {n}/{d} in, a stock corner-rounding radius"),
-                limit,
-            )),
-            extra: format!(
-                "Use a {n}/{d} in corner-rounding end mill from the {from}, one pass per edge.{flipped}"
-            ),
-            faces,
-            at,
-        },
+        Some((n, d)) => {
+            let inch = format!("{n}/{d}");
+            HitSpec {
+                rule: RULE,
+                severity: Some(Severity::Note),
+                what: tr!(
+                    "round.stock.what",
+                    radius = radius,
+                    inch = inch,
+                    place = place,
+                    side = from
+                ),
+                detail,
+                measure: Some((
+                    tr!("round.stock.measure", radius = radius, inch = inch),
+                    limit,
+                )),
+                extra: sentences(&[tr!("round.stock.why", inch = inch, side = from), flipped]),
+                faces,
+                at,
+            }
+        }
         None => {
             let ball = s.tool_min_radius;
             let size = match STOCK_RADII_IN.last() {
                 Some(&(n, d)) if r > radius_mm((n, d)) + 0.01 => {
-                    format!(" It is larger than the largest stock cutter ({n}/{d} in).")
+                    tr!("round.too_large", inch = format!("{n}/{d}"))
                 }
                 _ => String::new(),
             };
             let est = match edgegeo::passes(r, angle, ball, SCALLOP) {
-                Some((step, n)) => format!(
-                    " About {n} passes along the edge with an R{ball} ball end (the smallest tool radius) for a {SCALLOP} mm scallop: a step of {:.2} mm across the {:.0} deg arc.",
-                    step * r,
-                    angle.to_degrees()
+                Some((step, n)) => tr!(
+                    "round.passes",
+                    n = n,
+                    ball = ball,
+                    scallop = SCALLOP,
+                    step = f2(step * r),
+                    arc = f0(angle.to_degrees())
                 ),
-                None if ball <= SCALLOP => format!(
-                    " No pass count is given: the smallest tool radius (R{ball} mm) must be larger than the {SCALLOP} mm scallop."
-                ),
+                None if ball <= SCALLOP => tr!("round.no_passes", ball = ball, scallop = SCALLOP),
                 None => String::new(),
             };
             HitSpec {
                 rule: RULE,
                 severity: Some(Severity::Costly),
-                what: format!(
-                    "{about}R{r:.2} mm round {place}, from the {from}: no stock corner-rounding cutter"
+                what: tr!(
+                    "round.odd.what",
+                    radius = radius,
+                    place = place,
+                    side = from
                 ),
                 detail,
-                measure: Some((
-                    format!("{about}R{r:.2} mm round, not a stock corner-rounding radius"),
-                    limit,
-                )),
-                extra: format!(
-                    "No stock corner-rounding end mill has this radius, so it is finished in 3D with a ball or bull-nose end mill in many stepover passes.{size}{est}{flipped}"
-                ),
+                measure: Some((tr!("round.odd.measure", radius = radius), limit)),
+                extra: sentences(&[tr!("round.odd.why"), size, est, flipped]),
                 faces,
                 at,
             }

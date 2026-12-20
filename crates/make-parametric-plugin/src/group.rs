@@ -33,9 +33,10 @@ pub struct Group {
     pub value: f64,
     /// The value as the panel shows it: `6.6 mm`.
     pub display: String,
-    /// The expression and unit of the parameter to make.
+    /// The expression of the parameter to make.
     pub expression: String,
-    pub unit: String,
+    /// Its unit: empty for a count or a factor, `None` when the expression has its own.
+    pub unit: Option<String>,
     pub members: Vec<Member>,
 }
 
@@ -87,7 +88,7 @@ impl Group {
             value: v.get("value")?.as_f64()?,
             display: text(v, "display")?,
             expression: text(v, "expression")?,
-            unit: text(v, "unit")?,
+            unit: text(v, "unit"),
             members,
         })
     }
@@ -106,16 +107,19 @@ pub fn number(x: f64) -> String {
 }
 
 /// The parameter's expression and unit from its first input: the number as written, with the
-/// input's unit unless the expression has its own.
-fn expression_of(i: &Input) -> (String, String) {
+/// input's unit unless the expression has its own. A count gets the empty unit: SolidCraft makes
+/// a bare number given no unit a length, and a count input refuses a length.
+fn expression_of(i: &Input) -> (String, Option<String>) {
     let has_unit = i
         .expression
         .trim_end()
         .ends_with(|c: char| c.is_ascii_alphabetic() || c == '°');
-    let unit = if has_unit || i.quantity == Quantity::Unitless {
-        String::new()
+    let unit = if i.quantity == Quantity::Unitless {
+        Some(String::new())
+    } else if has_unit {
+        None
     } else {
-        i.unit.clone()
+        Some(i.unit.clone())
     };
     (i.expression.clone(), unit)
 }

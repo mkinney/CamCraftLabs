@@ -13,11 +13,14 @@ use crate::scan::{Input, Source};
 /// The longest name SolidCraft takes, in bytes.
 pub const MAX_NAME: usize = 64;
 
-/// Names a parameter may not take: SolidCraft's units, functions and constants that a proposal
-/// could spell (its parameters guide reserves them).
-pub const RESERVED: [&str; 24] = [
-    "mm", "cm", "m", "in", "inch", "ft", "deg", "rad", "pi", "e", "sin", "cos", "tan", "asin",
-    "acos", "atan", "sqrt", "abs", "min", "max", "round", "floor", "ceil", "x",
+/// Names a parameter may not take: each unit, constant and function of SolidCraft's expressions
+/// that is otherwise a valid name (listed in its parameters guide; names are case-sensitive).
+pub const RESERVED: &[&str] = &[
+    "mm", "cm", "m", "um", "in", "inch", "ft", "yd", "km", "mil", "nm", "deg", "rad", "g", "kg",
+    "lb", "ml", "pi", "PI", "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "sqrt", "abs",
+    "min", "max", "floor", "ceil", "round", "if", "lt", "le", "gt", "ge", "eq", "ne", "exp",
+    "sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "ln", "log", "log10", "sign", "hypot",
+    "pow", "trunc", "mod",
 ];
 
 /// What a number is, for grouping: its class (equal values of one class make one group) and the

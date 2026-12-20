@@ -3,7 +3,7 @@
 //! gives the changed STEP with the findings that are gone. Nothing is given unless the changed
 //! part passes the checks. Provenance: our own code on the machinability crate's fix module.
 
-use crate::report::{answer, check_size, error, settings};
+use crate::report::{answer, error, settings};
 use crate::{fillet, step};
 use machinability::fix::{self, Pick};
 use serde::Deserialize;
@@ -46,7 +46,6 @@ fn run(name: &str, text: &str, request: &str) -> Result<Value, String> {
         return Err("the radius must be above 0 and at most 100 mm".into());
     }
     let before_brep = step::read(text)?;
-    check_size(&before_brep)?;
     let before = machinability::analyze(name, &before_brep, &s)?;
     let targets = fix::targets(&before_brep, &before, &r.rule, &pick)?;
     let corners: Vec<_> = targets.iter().map(|t| t.at).collect();
@@ -55,7 +54,6 @@ fn run(name: &str, text: &str, request: &str) -> Result<Value, String> {
         Ok(done) => done,
         Err(e) => return Ok(refused(&e, text, &before_brep, &corners, radius)),
     };
-    check_size(&done.brep)?;
     let after = machinability::analyze(name, &done.brep, &s)?;
     let outcome = fix::compare(&before, &after, &targets, radius);
     fix::accept(&outcome, &targets, done.slack)?;

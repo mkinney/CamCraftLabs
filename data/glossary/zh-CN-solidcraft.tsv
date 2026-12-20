@@ -141,7 +141,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 346	direction	cutting direction or move direction	zh-CN	方向	SolidCraft assets/locales/zh.json@cd69142937 Direction	app UI string	CAD sense; not shop-reviewed
 347	arc	part of a circle	zh-CN	圆弧	SolidCraft assets/locales/zh.json@cd69142937 ui.arc	app UI string	CAD sense; not shop-reviewed
 353	detail view	enlarged view of a small area	zh-CN	局部放大视图	SolidCraft assets/locales/zh.json@cd69142937 Detail View	app UI string	CAD sense; not shop-reviewed; catalog varies; also: 局部视图
-356	feature control frame	box holding a geometric tolerance	zh-CN	几何尺寸与公差	SolidCraft assets/locales/zh.json@cd69142937 cmd.drawing.gdt	app UI string	CAD sense; not shop-reviewed
+356	feature control frame	box holding a geometric tolerance	zh-CN	几何尺寸与公差	SolidCraft assets/locales/zh.json@cd69142937 cmd.drawing.gdt	app UI string	CAD sense; not shop-reviewed; x-check 2026-12-19: names GD&T generally, not the frame; suggested: 形位公差框格
 359	first angle	projection method used mainly in Europe	zh-CN	第一角投影	SolidCraft assets/locales/zh.json@cd69142937 ui.first_angle	app UI string	CAD sense; not shop-reviewed
 365	outside diameter	outer diameter of a turned part	zh-CN	外径	SolidCraft assets/locales/zh.json@cd69142937 shaft_spline.hub_diameter	app UI string	CAD sense; not shop-reviewed
 375	thickness	wall or sheet thickness	zh-CN	厚度	SolidCraft assets/locales/zh.json@cd69142937 forms.prototype.thickness	app UI string	CAD sense; not shop-reviewed

@@ -1,0 +1,7 @@
+{
+  "entry": "scan",
+  "description": "Scan lists the plain numbers of the plate (plate.sc) and changes nothing in it. The sequences (sequence-tests/) check its groups: apply-holes and follow-the-parameter use the four holes' group m6_clearance.",
+  "design": "plate.sc",
+  "params": {},
+  "expect": {"model": {"body_count": 1}}
+}

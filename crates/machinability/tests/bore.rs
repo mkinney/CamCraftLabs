@@ -201,7 +201,7 @@ fn mcp_rejects_invalid_bore_face_lists() {
 }
 
 #[test]
-fn cli_and_mcp_report_the_marked_example_with_unchecked_source_and_through_fix() {
+fn cli_and_mcp_report_the_marked_example_with_its_pages_and_through_fix() {
     let b = part(30.0, 40.0, 0.0, false, false);
     let path = std::env::temp_dir().join(format!("bore-{}.brep.json", std::process::id()));
     std::fs::write(&path, serde_json::to_vec(&b).expect("json")).expect("write");
@@ -232,7 +232,7 @@ fn cli_and_mcp_report_the_marked_example_with_unchecked_source_and_through_fix()
         f["why"]["source"]["document"]
             .as_str()
             .expect("source")
-            .contains("page not yet checked")
+            .ends_with("pp. 4.47, 4.52-4.53")
     );
     let analysis = analyze("test", &b, &settings()).expect("analyze");
     let n = analysis

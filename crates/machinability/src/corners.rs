@@ -8,17 +8,18 @@ use crate::cyl::{self, CylGroup};
 use crate::geom::{Mesh, V, add, cross, dot, len, scale, sub, unit};
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::{Settings, label};
+use crate::text::{f1, f2, faces_near, tr};
 
 /// Sharp inside corners: a concave edge between two planes that runs along a tool axis,
 /// with the void closed on at least three sides across that axis.
 pub fn sharp(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Vec<Hit> {
     let mut out = Vec::new();
     for e in &brep.edges {
-        let [f1, f2] = match e.faces.as_slice() {
+        let [fa, fb] = match e.faces.as_slice() {
             [a, b] => [*a, *b],
             _ => continue,
         };
-        let (Some(a), Some(b)) = (brep.faces.get(f1), brep.faces.get(f2)) else {
+        let (Some(a), Some(b)) = (brep.faces.get(fa), brep.faces.get(fb)) else {
             continue;
         };
         if !e.line || a.kind != "plane" || b.kind != "plane" || edge_len(e) < 0.5 {
@@ -31,8 +32,8 @@ pub fn sharp(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings
         let d = edge_dir(e);
         let Some((_, axis)) = s.directions.iter().enumerate().find(|(k, t)| {
             dot(**t, d).abs() > 0.9999
-                && acc.face_reach(f1, *k) >= 0.5
-                && acc.face_reach(f2, *k) >= 0.5
+                && acc.face_reach(fa, *k) >= 0.5
+                && acc.face_reach(fb, *k) >= 0.5
         }) else {
             continue;
         };
@@ -44,21 +45,20 @@ pub fn sharp(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings
             HitSpec {
                 rule: "MACH-SHARP-CORNER",
                 severity: None,
-                what: format!(
-                    "inside corner of faces {f1} and {f2}, {:.1} mm long, along {}",
-                    edge_len(e),
-                    label(*axis)
+                what: tr!(
+                    "corner.sharp.what",
+                    a = fa,
+                    b = fb,
+                    length = f1(edge_len(e)),
+                    axis = label(*axis)
                 ),
-                detail: format!("edge between face {f1} and face {f2} at {}", p3(e.mid)),
+                detail: tr!("corner.sharp.at", a = fa, b = fb, at = p3(e.mid)),
                 measure: Some((
-                    "inside radius 0 mm".into(),
-                    format!("at least {} mm", s.tool_min_radius),
+                    tr!("corner.sharp.measure"),
+                    tr!("corner.sharp.limit", r = s.tool_min_radius),
                 )),
-                extra: format!(
-                    "The corner will have the radius of the tool, at least {} mm.",
-                    s.tool_min_radius
-                ),
-                faces: vec![f1, f2],
+                extra: tr!("corner.sharp.why", r = s.tool_min_radius),
+                faces: vec![fa, fb],
                 at: e.mid,
             },
         ));
@@ -130,7 +130,7 @@ pub fn radii(rules: &Rules, brep: &Brep, s: &Settings) -> Vec<Hit> {
         let at = g.centre;
         let ids: Vec<usize> = c.iter().flat_map(|g| g.faces.clone()).collect();
         let list: Vec<String> = ids.iter().map(usize::to_string).collect();
-        let place = format!("faces {} near {}", list.join(", "), p3(at));
+        let place = faces_near(&list.join(", "), &p3(at));
         let depth = c.iter().map(|g| g.depth).fold(0.0, f64::max);
         if g.radius < s.tool_min_radius - 1e-6 {
             out.push(hit(
@@ -138,11 +138,11 @@ pub fn radii(rules: &Rules, brep: &Brep, s: &Settings) -> Vec<Hit> {
                 HitSpec {
                     rule: "MACH-SMALL-RADIUS",
                     severity: None,
-                    what: format!("inside radius R{:.2}", g.radius),
+                    what: tr!("corner.small.what", r = f2(g.radius)),
                     detail: place.clone(),
                     measure: Some((
-                        format!("R{:.2} mm", g.radius),
-                        format!("R{} mm or more", s.tool_min_radius),
+                        tr!("corner.small.measure", r = f2(g.radius)),
+                        tr!("corner.small.limit", r = s.tool_min_radius),
                     )),
                     extra: String::new(),
                     faces: ids.clone(),
@@ -157,16 +157,13 @@ pub fn radii(rules: &Rules, brep: &Brep, s: &Settings) -> Vec<Hit> {
                 HitSpec {
                     rule: "MACH-DEEP-RADIUS",
                     severity: None,
-                    what: format!("inside radius R{:.2} is {depth:.1} mm deep", g.radius),
+                    what: tr!("corner.deep.what", r = f2(g.radius), depth = f1(depth)),
                     detail: place,
                     measure: Some((
-                        format!("depth {ratio:.1} x tool diameter"),
+                        tr!("corner.deep.measure", ratio = f1(ratio)),
                         format!("{} x", s.max_depth_ratio),
                     )),
-                    extra: format!(
-                        "The tool is {:.1} mm in diameter and must reach {depth:.1} mm.",
-                        2.0 * g.radius
-                    ),
+                    extra: tr!("corner.deep.why", d = f1(2.0 * g.radius), depth = f1(depth)),
                     faces: ids,
                     at,
                 },

@@ -29,7 +29,9 @@ The rejected words of the second pass are in the same file.
 is `low`, and its note names the sense. A note may not deny the wanted sense: four such words (ar
 *lead-in*, cs *dwell* and *helix*, no *dwell*) are in `rejected-senses.tsv`, and the second pass's test
 now also holds for the 15 languages that got their first book rows in this pass. Their older termbase
-rows, and the languages that had book rows before, are not changed here.
+rows, and the languages that had book rows before, are not changed here. The test skips two kinds of
+row: agent rows (CamCraftLabs#756), whose notes tell a word from its neighbour, and catalog rows that the
+cross-check marked `x-check 2026-12-19` (today ar *tap* and *weldment*), which keep the app's word.
 
 **A doubted *helix* is `low`, not settled.** The cs, he and id words are rejected because their pages
 name only the curve. The ar el fa hu no pl ru uk and vi words may be the same case, but their pages were

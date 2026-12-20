@@ -1,0 +1,6 @@
+{
+  "entry": "apply",
+  "description": "On an empty design nothing is ticked: Apply refuses and says what to do.",
+  "params": {},
+  "expect": {"error": "invalid_input", "message": "No group is ticked"}
+}

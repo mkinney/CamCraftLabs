@@ -1,13 +1,14 @@
 //! Holes that cross another hole, break into a pocket, or start or end on a curved face
 //! (MACH-HOLE-CROSS, CamCraftLabs#636).
 //! Provenance: our own geometry (shared mesh points of neighbour faces, rays from the hole axis);
-//! the guideline is Bralla, Design for Manufacturability Handbook, 2nd ed., named in rules.json.
+//! the guideline is Bralla, Design for Manufacturability Handbook, 2nd ed., pp. 4.49-4.50, 4.52.
 
 use crate::brep::{Brep, Face};
 use crate::cyl::{self, CylGroup};
 use crate::geom::{Mesh, V, add, dot, scale, sub};
 use crate::hole_open::{depths, frame, neighbours, off_axis, parallel, rim, side};
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
+use crate::text::{f2, faces, tr};
 
 const RULE: &str = "MACH-HOLE-CROSS";
 /// A wider hole is bored or milled, not drilled (the widest common drill of holes.rs), mm.
@@ -197,20 +198,19 @@ fn one_sided(mesh: &Mesh, g: &CylGroup, edge: &[V]) -> bool {
 }
 
 fn name(g: &CylGroup) -> String {
-    format!("D{:.2} hole", 2.0 * g.radius)
+    tr!("hole.name", d = f2(2.0 * g.radius))
 }
 
 fn place(g: &CylGroup) -> String {
-    format!("hole D{:.2} at {}", 2.0 * g.radius, p3(g.centre))
+    tr!("hole.at", d = f2(2.0 * g.radius), at = p3(g.centre))
 }
 
-const POINT_IN_OPEN: &str = "point in the open";
-const POINT_IN_SOLID: &str = "point in solid material";
-const ONE_SIDE_TEXT: &str = "Bad case: over part of the depth the axis of the hole lies outside the material, so the drill has metal on one side only and nothing holds its point.";
+const POINT_IN_OPEN: &str = "cross.point_open";
+const POINT_IN_SOLID: &str = "cross.point_solid";
 
 fn point(bad: bool) -> Option<(String, String)> {
     let got = if bad { POINT_IN_OPEN } else { POINT_IN_SOLID };
-    Some((got.into(), "a wall with no break".into()))
+    Some((tr!(got), tr!("cross.limit")))
 }
 
 /// Two holes that meet. Drilled in the right order, the second drill keeps its point in solid
@@ -218,15 +218,10 @@ fn point(bad: bool) -> Option<(String, String)> {
 fn crossing(rules: &Rules, brep: &Brep, mesh: &Mesh, a: &CylGroup, b: &CylGroup) -> Hit {
     let edge = rim(brep, &a.faces, &b.faces);
     let (bad_a, bad_b) = (one_sided(mesh, a, &edge), one_sided(mesh, b, &edge));
-    let first = |x: &CylGroup, y: &CylGroup| {
-        format!(
-            "Drill the {} first: the {} then keeps its point in solid material.",
-            place(x),
-            place(y)
-        )
-    };
+    let first =
+        |x: &CylGroup, y: &CylGroup| tr!("cross.first", first = place(x), second = place(y));
     let extra = match (bad_a, bad_b) {
-        (true, true) => ONE_SIDE_TEXT.to_string(),
+        (true, true) => tr!("cross.one_side"),
         (true, false) => first(a, b),
         (false, true) => first(b, a),
         (false, false) => String::new(),
@@ -238,8 +233,8 @@ fn crossing(rules: &Rules, brep: &Brep, mesh: &Mesh, a: &CylGroup, b: &CylGroup)
         HitSpec {
             rule: RULE,
             severity: None,
-            what: format!("{} and {} meet", name(a), name(b)),
-            detail: format!("{} and {}", place(a), place(b)),
+            what: tr!("cross.meet.what", a = name(a), b = name(b)),
+            detail: tr!("place.two", a = place(a), b = place(b)),
             measure: point(bad_a && bad_b),
             extra,
             faces: a.faces.iter().chain(&b.faces).copied().collect(),
@@ -250,8 +245,7 @@ fn crossing(rules: &Rules, brep: &Brep, mesh: &Mesh, a: &CylGroup, b: &CylGroup)
 
 fn face_list(ids: &[usize]) -> String {
     let n: Vec<String> = ids.iter().map(usize::to_string).collect();
-    let noun = if n.len() == 1 { "face" } else { "faces" };
-    format!("{noun} {}", n.join(", "))
+    faces(&n)
 }
 
 /// A hole whose side is open to a pocket, a step or the outside of the part.
@@ -262,10 +256,14 @@ fn pocket(rules: &Rules, mesh: &Mesh, g: &CylGroup, open: &[usize], edge: &[V]) 
         HitSpec {
             rule: RULE,
             severity: None,
-            what: format!("{} breaks through its side at {}", name(g), face_list(open)),
+            what: tr!("cross.side.what", hole = name(g), faces = face_list(open)),
             detail: place(g),
             measure: point(bad),
-            extra: if bad { ONE_SIDE_TEXT } else { "" }.into(),
+            extra: if bad {
+                tr!("cross.one_side")
+            } else {
+                String::new()
+            },
             faces: g.faces.iter().chain(open).copied().collect(),
             at: g.centre,
         },
@@ -279,12 +277,9 @@ fn curved(rules: &Rules, g: &CylGroup, ends: &[usize]) -> Hit {
         HitSpec {
             rule: RULE,
             severity: None,
-            what: format!("{} starts or ends on curved {}", name(g), face_list(ends)),
+            what: tr!("cross.curved.what", hole = name(g), faces = face_list(ends)),
             detail: place(g),
-            measure: Some((
-                "a curved end".into(),
-                "a flat end square to the hole".into(),
-            )),
+            measure: Some((tr!("cross.curved.measure"), tr!("cross.curved.limit"))),
             extra: String::new(),
             faces: g.faces.iter().chain(ends).copied().collect(),
             at: g.centre,
