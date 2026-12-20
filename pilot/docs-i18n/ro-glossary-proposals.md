@@ -19,3 +19,4 @@ each one; until then, the pages work around them as the "Now" column says.
 
 Also for the tool, not the glossary: the number check keeps `2,048` (a count) as written. A Romanian reader takes the
 comma for a decimal sign (2.048). The check could accept `2048` or `2.048` for a count with a thousands comma.
+Until then the page writes the count in words after the number: "2,048 (două mii patruzeci și opt) de vârfuri".

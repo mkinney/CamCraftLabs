@@ -167,7 +167,7 @@ Un chain DXF închis din entități `LINE` și `ARC` care nu este un cerc sau un
 - Toate îmbinările și centrele arcelor trebuie să se afle pe grila ISO cu cinci zecimale. Post-procesorul verifică exact pătratul razei la ambele capete ale fiecărui arc și direcția tangentei la fiecare îmbinare, în unități ale grilei.
 - Semifabricatul trebuie să aibă cel puțin 0.4 mm dincolo de fiecare extrem al buclei, iar gaura completă trebuie să fie în interiorul semifabricatului. Restul desenului tehnic trebuie să rămână în afara aceleiași zone.
 
-Generatorul și legile pentru sârmă folosesc un poligon cu până la 2,048 de vârfuri care încadrează fiecare arc real la cel mult 0.000025 mm. Obiectul ISO AgieVision păstrează fiecare punct final nominal și centru al arcului. Sistemul de control aplică propriul offset al sârmei fiecărui arc și fiecărui segment drept.
+Generatorul și legile pentru sârmă folosesc un poligon cu până la 2,048 (două mii patruzeci și opt) de vârfuri care încadrează fiecare arc real la cel mult 0.000025 mm. Obiectul ISO AgieVision păstrează fiecare punct final nominal și centru al arcului. Sistemul de control aplică propriul offset al sârmei fiecărui arc și fiecărui segment drept.
 
 Rulați exemplele originale din rădăcina repository-ului, fiecare cu o destinație nouă:
 

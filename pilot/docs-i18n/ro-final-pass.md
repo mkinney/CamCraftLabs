@@ -107,7 +107,7 @@ Decision per segment (a segment can have flags of both passes); "partly": some o
 | 16 | agie-wire-edm | `26e68809d98b3139` | meaning/meaning | agree | a joint is not a point |
 | 17 | agie-wire-edm | `294b0ef024ecd0a0` | meaning/term | disagree | wire EDM: the threading hole is the start hole the wire is threaded through, not a tapped hole; "a înfila" is to thread (a needle, a wire) |
 | 18 | agie-wire-edm | `2983be527c323159` | meaning/added | agree | as row 16 |
-| 19 | agie-wire-edm | `b932145603bfeca5` | meaning/number, page/number | partly | "în limita a" fixed; the number check keeps "2,048" as written, so the thousands comma stays (reported as a tool question) |
+| 19 | agie-wire-edm | `b932145603bfeca5` | meaning/number, page/number | partly | "în limita a" fixed; the number check keeps "2,048" as written, so the thousands comma stays (reported as a tool question); the count is also written in words, "2,048 (două mii patruzeci și opt)", so that a reader does not take it for 2.048 |
 | 20 | agie-wire-edm | `8f0ce782ccb99d58` | meaning/term | disagree | wire EDM: the threading hole is the start hole the wire is threaded through, not a tapped hole; "a înfila" is to thread (a needle, a wire) |
 | 21 | agie-wire-edm | `85791cf4a8324cc6` | meaning/term, page/term | partly | bold reference and link text now match their headings; wire EDM: a trim is a finishing (skim) cut after the main cut, so "tăiere de finisare" says what it is; the glossary has trim only as a hint (the CAD sense) |
 | 22 | agie-wire-edm | `3573202677212b23` | page/term | partly | reference matches the heading (heading now "Grupați poansoanele capturate"); "fețe ale suprafeței" kept: the reviewer's glossary word; "filele" kept: tabs was declared another sense |

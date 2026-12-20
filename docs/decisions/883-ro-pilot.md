@@ -27,6 +27,9 @@ like the rest of `/docs/` (the `pages` job deploys `main`).
 - **Offset stays *offset*.** The same glossary note asks for the reviewer's *compensa* for offset. This pass did not
   apply it: *compensa* is a verb, and the pages already use *compensarea* for compensation next to the offsets. The
   question is first on the reviewer sheet; *offset* is also the word of the Romanian HEIDENHAIN cycle manual.
+- **A count with a thousands comma gets words.** The number check keeps `2,048` as written, and a Romanian reader
+  takes the comma for a decimal sign. The segment (answered again through `apply`) adds the count in words after the
+  number: "2,048 (două mii patruzeci și opt) de vârfuri". Dropped: `2048` or `2.048`, which the check refuses.
 
 **Why.** The pilot pages are where a Romanian machinist can read the translation and send corrections through the
 "Suggest a change" form, before whole books are translated with the same glossary. Building at the pilot's commit
