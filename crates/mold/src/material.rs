@@ -112,7 +112,8 @@ pub struct Material {
     /// How a fibre-filled grade shrinks (MOLD-SHRINK-ANISO); None for an unfilled resin.
     pub glass: Option<Cited>,
     /// The shrinkage a fibre-filled grade takes along the flow, as a share of the across-flow
-    /// shrinkage (CamCraftLabs#645); None for an unfilled resin.
+    /// shrinkage (CamCraftLabs#645); None for an unfilled resin. A text, because the source gives
+    /// a common share and a lower one for a strongly linear flow, and no limit.
     pub shrink_flow: Option<Cited>,
     /// The note on the across-flow shrinkage of a fibre-filled grade (CamCraftLabs#645); None
     /// for an unfilled resin.
@@ -210,22 +211,19 @@ pub fn from_row(id: &str, row: &Row) -> Result<Material, String> {
     if glass.as_ref().is_some_and(|g| g.text.is_none()) {
         return Err(format!("material '{id}': shrink_glass needs a text"));
     }
-    let shrink_flow = optional(id, row, "shrink_flow", Some("ratio"))?;
+    let shrink_flow = optional(id, row, "shrink_flow", None)?;
     let shrink_cross = optional(id, row, "shrink_cross", None)?;
     if row.glass_filled {
         // A fibre-filled grade carries its two shrinkage directions (CamCraftLabs#645).
-        match shrink_flow.as_ref().and_then(|c| c.value) {
-            Some(v) if v > 0.0 && v <= 1.0 => {}
-            _ => {
+        for (key, cited) in [
+            ("shrink_flow", &shrink_flow),
+            ("shrink_cross", &shrink_cross),
+        ] {
+            if cited.as_ref().is_none_or(|c| c.text.is_none()) {
                 return Err(format!(
-                    "material '{id}': shrink_flow needs a share between 0 and 1"
+                    "material '{id}': a glass-filled grade needs a {key} text"
                 ));
             }
-        }
-        if shrink_cross.is_none() {
-            return Err(format!(
-                "material '{id}': a glass-filled grade needs shrink_cross"
-            ));
         }
     }
     Ok(Material {

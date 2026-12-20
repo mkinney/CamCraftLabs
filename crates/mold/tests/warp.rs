@@ -109,24 +109,34 @@ fn a_chunky_block_and_an_l_shaped_part_give_a_note() {
 }
 
 #[test]
-fn the_finding_shows_both_scale_factors_with_the_cited_share() {
-    // CamCraftLabs#645: the along-flow share is cited from Beaumont, PDF p. 42.
-    let f = warp("pa66-gf", PLATE, &[[0.0, 20.0, 0.0]]).expect("finding");
-    let t = &f.why.text;
-    assert!(
-        t.contains("(1 + s) across the flow and (1 + 0.2 s) along it"),
-        "{t}"
-    );
-    assert!(
-        t.contains("Beaumont, Runner and Gating Design Handbook (Hanser), PDF p. 42"),
-        "{t}"
-    );
-    let g = warp("pa6-gf", PLATE, &[[120.0, 20.0, 0.0]]).expect("finding");
-    assert!(
-        g.why.text.contains("(1 + 0.2 s) along it"),
-        "{}",
-        g.why.text
-    );
+fn a_one_way_flow_shows_both_scale_factors_with_the_cited_shares() {
+    // CamCraftLabs#645: the shares along the flow are cited from Beaumont, PDF p. 42.
+    for (material, gate) in [("pa66-gf", 0.0), ("pa6-gf", 120.0)] {
+        let f = warp(material, PLATE, &[[gate, 20.0, 0.0]]).expect("finding");
+        let t = &f.why.text;
+        for part in [
+            "(1 + s) across the flow and (1 + f s) along it",
+            "commonly about 0.2, and under 0.06 in a strongly linear flow",
+            "Beaumont, Runner and Gating Design Handbook (Hanser), PDF p. 42",
+            "with the resin maker or a trial",
+        ] {
+            assert!(t.contains(part), "{material}: no '{part}' in {t}");
+        }
+    }
+}
+
+#[test]
+fn no_scale_factor_is_given_where_the_flow_is_not_one_way() {
+    let middle = warp("pa66-gf", PLATE, &[[60.0, 0.0, 0.0]]);
+    let two = warp("pa66-gf", PLATE, &[[0.0, 20.0, 0.0], [120.0, 20.0, 0.0]]);
+    let suggested = warp("pa66-gf", PLATE, &[]);
+    let chunky = warp("pa66-gf", [60.0, 40.0, 30.0], &[[0.0, 20.0, 0.0]]);
+    for f in [middle, two, suggested, chunky] {
+        let f = f.expect("finding");
+        assert_eq!(f.severity, Severity::Note);
+        assert!(!f.why.text.contains("(1 + "), "{}", f.why.text);
+        assert!(f.why.text.contains("OPEN-RESIN-SHRINK"), "{}", f.why.text);
+    }
 }
 
 #[test]

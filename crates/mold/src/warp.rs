@@ -121,21 +121,6 @@ pub fn check(
     let Some(glass) = &mat.glass else {
         return Ok(None);
     };
-    // The along-flow share of the across-flow shrinkage, from the material's row
-    // (CamCraftLabs#645): the cavity takes (1 + s) across the flow and (1 + f s) along it.
-    let share = match mat.shrink_flow.as_ref().and_then(|c| c.value) {
-        Some(v) => v,
-        None => {
-            return Err(format!(
-                "material '{}': MOLD-SHRINK-ANISO needs the shrink_flow share",
-                mat.name
-            ));
-        }
-    };
-    let flow_cite = mat
-        .shrink_flow
-        .as_ref()
-        .map_or(String::new(), |c| c.cite(rules));
     let min_mm = rules.limit(RULE, "flow_mm")?;
     let end_share = rules.limit(RULE, "end_share")?;
     let axis = long_axis(brep, pull);
@@ -205,6 +190,16 @@ pub fn check(
             ),
         ),
     };
+    // The two scale factors of the cavity (CamCraftLabs#645). They hold only where the flow runs
+    // one way; on the other parts no direction is "along the flow", so they are not printed.
+    let factors = match (&mat.shrink_flow, one_way) {
+        (Some(share), Some(_)) if flat => format!(
+            " The cavity takes (1 + s) across the flow and (1 + f s) along it: s is the shrinkage across the flow, f is {} ({}). Confirm s and f with the resin maker or a trial.",
+            share.text.as_deref().unwrap_or_default(),
+            share.cite(rules)
+        ),
+        _ => String::new(),
+    };
     let gate = if gating.set.is_empty() {
         "No gate is set: the suggested gate (MOLD-GATE) is used. "
     } else {
@@ -222,13 +217,10 @@ pub fn check(
                 format!("warp risk above {min_mm:.0} mm"),
             )),
             extra: format!(
-                "{gate}{name}: {note} ({gite}). The cavity takes (1 + s) across the flow and (1 + {share} s) along it, s the shrinkage across the flow; the share is from {fcite}. The table gives an average linear shrinkage per resin, not a number for each direction (OPEN-RESIN-SHRINK).",
-                gate = gate,
-                name = mat.name,
-                note = glass.text.as_deref().unwrap_or_default(),
-                gite = glass.cite(rules),
-                share = share,
-                fcite = flow_cite,
+                "{gate}{}: {} ({}).{factors} No checked source gives a shrinkage in per cent for each direction (OPEN-RESIN-SHRINK).",
+                mat.name,
+                glass.text.as_deref().unwrap_or_default(),
+                glass.cite(rules)
             ),
             first_fix: None,
             faces: vec![face],

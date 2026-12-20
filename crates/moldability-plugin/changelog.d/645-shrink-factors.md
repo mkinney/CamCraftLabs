@@ -1,1 +1,1 @@
-- The MOLD-SHRINK card and the MOLD-SHRINK-ANISO finding now show both cavity scale factors of a glass-filled resin, (1 + s) across the flow and (1 + f s) along it, with the along-flow share cited from Beaumont's handbook (PDF p. 42) (CamCraftLabs#645).
+- The MOLD-SHRINK card and the MOLD-SHRINK-ANISO finding now show both cavity scale factors of a glass-filled resin where the flow runs one way: (1 + s) across the flow and (1 + f s) along it, with f commonly about 0.2 and under 0.06 in a strongly linear flow (Beaumont's handbook, PDF p. 42) (CamCraftLabs#645).

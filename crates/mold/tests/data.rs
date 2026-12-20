@@ -70,13 +70,17 @@ fn every_glass_filled_plastic_names_both_shrinkage_directions() {
     for (id, row) in m.rows.iter().filter(|(_, r)| r.glass_filled) {
         filled += 1;
         let mat = mold::material::from_row(id, row).expect("row");
-        let share = mat
-            .shrink_flow
-            .as_ref()
-            .and_then(|c| c.value)
-            .expect("share");
-        assert!((0.0..=1.0).contains(&share), "{id}: share {share}");
-        assert!(mat.shrink_cross.is_some(), "{id}: no shrink_cross");
+        let share = mat.shrink_flow.and_then(|c| c.text).expect("share");
+        // Both shares of the source, and no number that would read as a limit.
+        assert!(
+            share.contains("0.2") && share.contains("0.06"),
+            "{id}: {share}"
+        );
+        assert!(row.values["shrink_flow"].max.is_none(), "{id}: a limit");
+        assert!(
+            mat.shrink_cross.and_then(|c| c.text).is_some(),
+            "{id}: no shrink_cross"
+        );
     }
     assert!(
         filled >= 2,
