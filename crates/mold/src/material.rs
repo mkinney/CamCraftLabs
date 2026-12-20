@@ -73,12 +73,12 @@ impl Family {
         }
     }
 
-    pub fn words(self) -> &'static str {
-        match self {
-            Family::Amorphous => "an amorphous resin, which shrinks little",
-            Family::Semicrystalline => "an unfilled semicrystalline resin, which shrinks much",
-            Family::Filled => "a filled resin, which shrinks little",
-        }
+    pub fn words(self) -> String {
+        crate::catalog::tr!(match self {
+            Family::Amorphous => "family.amorphous",
+            Family::Semicrystalline => "family.semicrystalline",
+            Family::Filled => "family.filled",
+        })
     }
 }
 
