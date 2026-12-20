@@ -28,7 +28,7 @@ pub const RESERVED: &[&str] = &[
 /// `2x` are 2 times x), but reads `e` or `E` after a number as an exponent when a digit or a sign
 /// and a digit follow: with a parameter `e` of 5, `2e+1` is 20 where `2x+1` is 11, and with `e1`,
 /// `2e1` is 20, not twice `e1` (its `crates/doc/src/expr.rs` number reader, v0.67.0, and the
-/// headless probe of the PR). Such a name would not mean one thing in an expression.
+/// headless probe of CamCraftLabs#800). Such a name would not mean one thing in an expression.
 fn reads_as_exponent(name: &str) -> bool {
     let mut c = name.chars();
     matches!(c.next(), Some('e' | 'E')) && c.next().is_none_or(|d| d.is_ascii_digit())

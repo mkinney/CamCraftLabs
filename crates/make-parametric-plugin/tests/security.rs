@@ -128,7 +128,8 @@ fn a_scan_whose_record_would_not_fit_in_user_storage_is_refused_before_anything_
 fn a_name_that_would_change_what_an_expression_means_is_refused() {
     // The review's open point (CamCraftLabs#751): `e` and `E` were taken. SolidCraft reads a name
     // written after a number as a product (`2x+1` is 11 with x = 5), but `2e+1` as an exponent
-    // (20, the PR's headless probe), and `2e1` too, so `e`, `E` and `e1` would not mean one thing.
+    // (20, CamCraftLabs#800's headless probe), and `2e1` too, so `e`, `E` and `e1` would not mean
+    // one thing.
     for n in [
         "e", "E", "e1", "E10", "e3x", "pi", "PI", "mm", "in", "deg", "sin", "atan2", "mod",
     ] {
