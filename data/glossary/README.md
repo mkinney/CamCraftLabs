@@ -39,7 +39,6 @@ The joined file is not committed (it is far over 400 lines); make it when you ne
 the attribution lines, which need a check before the file is published elsewhere (see below).
 
 ## Files
-Plugin/nc2sc expansion: [English candidates](product-candidates.md) (#756); native-language passes pending.
 
 | File | What it holds |
 |---|---|
@@ -77,6 +76,7 @@ names the products whose text or planned-feature issue uses the word; a listed t
 yet carries the product the issue assigns it to. `high` means that a neighbouring shop word or the
 everyday meaning is a likely wrong translation; `confused_with` names it. A term that the other two
 files already have is not repeated, even where a product uses it in a second sense.
+`terms.tsv` also covers molding undercuts and part corners; existing native rows may cover narrower senses. Product/gap agent passes exist for 23 languages; sourced and native-checked product terms remain (CamCraftLabs#756).
 
 `<lang>-products-agent.tsv` gives one native term for each product term, translated by an AI model from the
 English meaning (pt is Brazilian usage, with the Portuguese word in the note where it differs). It is the last
