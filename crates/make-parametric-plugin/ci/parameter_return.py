@@ -13,6 +13,9 @@ larger and set back in three ways, each on a fresh copy of the design:
 After each step the bodies, the failing features and every point of the sketch are read. Exits 1 when
 "plugin" and "by hand" are not the same after every step, for that is the plugin's fault, or when a
 case does not run. Where "typed" and "by hand" differ, SolidCraft does it; that is only reported.
+SolidCraft 0.67.0 does: a dimension whose own number is typed keeps its first point, and one that
+names a parameter is left to the solver, which may move both ends (its
+crates/engine/src/cmd/parameters.rs, `keep_dimension_start`; Apache-2.0).
 A design of the config is a path in the checkout of SolidCraft (--solidcraft-repo, only read), or,
 with "own": true, beside the config. Commands run as argument lists, never through a shell.
 Original code, against SolidCraft 0.67.0's `sketch.inspect`, `parameters.add` and `parameters.change`.
