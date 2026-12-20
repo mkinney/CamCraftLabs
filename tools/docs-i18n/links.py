@@ -13,26 +13,13 @@ from urllib.parse import unquote
 import checks
 import segment
 from additions import target_path
-from protect import fixed_spans
 
-DEFINITION = re.compile(r'^\s*(?:> ?)*\s{0,3}\[[^\]]+\]:\s+<?([^\s>]+)', re.MULTILINE)  # [name]: target
 ZOLA_ROOT = 'site/content'  # `@/a.md` in CamCraft's site is this folder's a.md
-
-
-def targets(text: str) -> list[str]:
-    """The target of each Markdown link of a page, outside code and without its title."""
-    out = []
-    for p in segment.parse(text):
-        if isinstance(p, segment.Seg):
-            out += [s[1:-1].split()[0] for s in fixed_spans(p.text) if s[0] == '(' and s[1:-1].strip()]
-        elif not isinstance(p, segment.Code):
-            out += DEFINITION.findall(p)
-    return out
 
 
 def linked_ids(pages: dict[str, str]) -> set[str]:
     """The heading ids that a link of one of the pages names."""
-    return {unquote(t.split('#', 1)[1]) for text in pages.values() for t in targets(text) if '#' in t} - {''}
+    return {unquote(t.split('#', 1)[1]) for text in pages.values() for t in checks.targets(text) if '#' in t} - {''}
 
 
 def page_of(page: str, target: str, root: str) -> tuple[str, str] | None:
@@ -69,7 +56,7 @@ def check(pages: dict[str, str], folder: str, lang: str, layout: str, root: str)
         name = target_path(path, lang, layout)
         text = _read(os.path.join(folder, name))
         try:
-            links = targets(text) if text is not None else []
+            links = checks.targets(text) if text is not None else []
         except segment.SegmentError:
             continue  # check_pages names this page
         for found in filter(None, (page_of(path, t, root) for t in links)):

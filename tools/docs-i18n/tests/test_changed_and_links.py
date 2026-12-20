@@ -6,6 +6,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import test_pipeline  # noqa: E402  (its folder is on the path now; it adds the folder of the tool)
+import checks  # noqa: E402
 import links  # noqa: E402
 from memory import Memory, key  # noqa: E402
 
@@ -111,6 +112,31 @@ class Links(Tool):
         self.assertEqual(code, 1)
         self.assertIn('de/a.md: no heading for the link to de/b.md#nothing', out)
 
+    def test_each_form_of_a_link_is_followed(self):
+        for link in ('(<b c.md#nothing>)', '(<b%20c.md#nothing> "Title")', "(b%20c.md#nothing 'Title')", '( b%20c.md#nothing )'):
+            for target, ok in ((link, False), (link.replace('nothing', 'the-zero'), True)):
+                pages = {'a.md': 'See [it]%s.\n' % target, 'b c.md': ZERO}
+                self.assertEqual(links.linked_ids(pages), {'the-zero' if ok else 'nothing'}, target)
+                out = os.path.join(self.tmp.name, 'forms')
+                os.makedirs(os.path.join(out, 'de'), exist_ok=True)
+                for name, text in pages.items():
+                    with open(os.path.join(out, 'de', name), 'w', encoding='utf-8') as fh:
+                        fh.write(text)
+                want = [] if ok else ['de/a.md: no heading for the link to de/b c.md#nothing']
+                self.assertEqual(links.check(pages, out, 'de', 'folder', 'docs'), (want, int(ok), 0), target)
+
+    def test_a_dead_anchor_in_angle_brackets_fails_the_check(self):
+        self.pages(a='See [it](<b.md#nothing> "Title").\n', b=ZERO)
+        self.all_translated()
+        code, out = self.errors('folder')
+        self.assertEqual(code, 1, out)
+        self.assertIn('de/a.md: no heading for the link to de/b.md#nothing', out)
+
+    def test_a_link_to_the_same_page_in_each_form(self):
+        for link in ('(#no)', '(<#no>)', '(#no "T")'):
+            self.assertEqual(checks.anchor_errors('# Yes\n\n[a]%s and `[b](#code)`\n' % link), ['no heading for the link #no'])
+            self.assertEqual(checks.anchor_errors('# Yes\n\n[a]%s\n' % link.replace('no', 'yes')), [])
+
     def test_pages_of_two_runs_are_checked_together(self):
         self.pages(a='See [it](b.md#the-zero).\n', b=ZERO)
         self.all_translated()
@@ -129,7 +155,7 @@ class Links(Tool):
         self.assertEqual(links.page_of('a.md', '@/guide/b.md', 'site/content/guide'), ('b.md', ''))
 
     def test_links_in_code_are_text(self):
-        self.assertEqual(links.targets('`[a](b.md)` and [c](d.md)\n\n```\n[e](f.md)\n```\n\n> [g]: h.md\n'), ['d.md', 'h.md'])
+        self.assertEqual(checks.targets('`[a](b.md)` <!-- [x](y.md) --> and [c](d.md)\n\n```\n[e](f.md)\n```\n\n> [g]: h.md\n'), ['d.md', 'h.md'])
 
 
 def load_tests(loader, _tests, _pattern):
