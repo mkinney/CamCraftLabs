@@ -193,7 +193,7 @@ fn a_transform_with_an_expression_counts() {
 #[test]
 fn a_cycle_code_alone_in_its_block_takes_the_motion_mode() {
     for c in ALL {
-        for code in ["G76", "G74", "G5", "G5.1 Q1", "G84.2", "G12"] {
+        for code in ["G76", "G74", "G5", "G5.1 Q1", "G84.2", "G12 I1"] {
             let text = format!("G0 X0 Y0\nG0 Z0.5\n{code}\nX1 Y1 Z-0.5 R0.1 Q0.01 F5\nX2");
             let r = run(c, &text);
             assert!(r.findings.is_empty(), "{c} {code}: {:?}", r.findings);
