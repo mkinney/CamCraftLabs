@@ -5,6 +5,7 @@
 //! Provenance: our own code. Volume by the divergence theorem (a sum of signed tetrahedra);
 //! the shadow is the union of the projected triangles, integrated slab by slab.
 
+use crate::catalog::{t, tr};
 use serde::Deserialize;
 
 pub type V = [f64; 3];
@@ -28,7 +29,7 @@ fn norm(a: V) -> f64 {
 pub fn frame(pull: V) -> Result<(V, V, V), String> {
     let l = norm(pull);
     if !(l.is_finite() && l > 1e-12) {
-        return Err("mold fit: the pull direction is zero".into());
+        return Err(t("mesh.pull.zero").into());
     }
     let w = [pull[0] / l, pull[1] / l, pull[2] / l];
     // The world axis least along the pull starts the plane's first axis.
@@ -57,7 +58,7 @@ pub fn volume(tris: &[Tri]) -> f64 {
 pub fn extents(tris: &[Tri], pull: V) -> Result<[f64; 3], String> {
     let (u, v, w) = frame(pull)?;
     if tris.is_empty() {
-        return Err("mold fit: the mesh has no triangles".into());
+        return Err(t("mesh.empty").into());
     }
     let mut lo = [f64::MAX; 3];
     let mut hi = [f64::MIN; 3];
@@ -200,7 +201,7 @@ struct ReaderPart {
 /// volume that the reader gives for the solid.
 pub fn from_reader_json(text: &str) -> Result<(Vec<Tri>, f64), String> {
     let part: ReaderPart =
-        serde_json::from_str(text).map_err(|e| format!("mold fit: reader json: {e}"))?;
+        serde_json::from_str(text).map_err(|e| tr!("mesh.reader.json", error = e))?;
     let mut tris = Vec::new();
     for f in &part.faces {
         for t in &f.triangles {
@@ -208,13 +209,13 @@ pub fn from_reader_json(text: &str) -> Result<(Vec<Tri>, f64), String> {
                 f.vertices
                     .get(i)
                     .copied()
-                    .ok_or_else(|| format!("mold fit: reader json: vertex {i} out of range"))
+                    .ok_or_else(|| tr!("mesh.reader.vertex", index = i))
             };
             tris.push([p(t[0])?, p(t[1])?, p(t[2])?]);
         }
     }
     if tris.is_empty() {
-        return Err("mold fit: reader json has no triangles".into());
+        return Err(t("mesh.reader.empty").into());
     }
     Ok((tris, part.volume))
 }
