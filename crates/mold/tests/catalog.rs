@@ -5,11 +5,13 @@
 #[path = "../../plugin-panel/tests/code_text/mod.rs"]
 mod code_text;
 mod common;
+mod filled;
 mod make_common;
 mod markup;
 mod roto_shapes;
 
 use code_text::{literals, sources};
+use filled::assert_filled;
 use markup::is_text;
 use mold::Settings;
 use mold::catalog::{CATALOGS, tf, without_step};
@@ -20,7 +22,7 @@ use std::path::Path;
 
 /// The files whose texts are still in the code. Take a file out when its texts move to the
 /// catalog; a new file writes its texts there from the start.
-const NOT_YET: [&str; 32] = [
+const NOT_YET: [&str; 16] = [
     "cast.rs",
     "cast_feed.rs",
     "cast_findings.rs",
@@ -31,22 +33,6 @@ const NOT_YET: [&str; 32] = [
     "cast_part.rs",
     "check.rs",
     "data.rs",
-    "fit.rs",
-    "fit_checks.rs",
-    "make.rs",
-    "make_cavities.rs",
-    "make_checks.rs",
-    "make_cli.rs",
-    "make_feed.rs",
-    "make_gate.rs",
-    "make_gate_tunnel.rs",
-    "make_pin.rs",
-    "make_plan.rs",
-    "make_runner.rs",
-    "make_runner_shape.rs",
-    "make_script.rs",
-    "make_three_parts.rs",
-    "make_three_plate.rs",
     "material.rs",
     "mesh.rs",
     "rubber.rs",
@@ -56,10 +42,16 @@ const NOT_YET: [&str; 32] = [
 ];
 
 /// What reads as words but is no text, as (file, literal): the angle of a SolidCraft step, a
-/// path in a serde attribute, the name that SolidCraft itself gives a body, and the commands that
-/// the page shows as code.
-const NOT_TEXT: [(&str, &str); 6] = [
+/// path in a serde attribute, the name of a body that a later step of the script asks for, and the
+/// commands that the page shows as code.
+const NOT_TEXT: [(&str, &str); 12] = [
     ("draft.rs", "{} deg"),
+    ("make_plan.rs", "Option::is_none"),
+    ("make_plan.rs", "String::is_empty"),
+    ("make_runner_shape.rs", "Option::is_none"),
+    ("make_script.rs", "{} deg"),
+    ("make_script.rs", "Mold"),
+    ("make_script.rs", "Tool {i}"),
     ("page.rs", "<code>mold make</code>"),
     ("page.rs", "<code>mold make --process</code>"),
     ("page.rs", "<code>--machine</code>"),
@@ -332,17 +324,6 @@ fn every_placeholder_of_the_page_the_report_and_the_command_line_is_filled() {
     let report = mold::shop::report(&c, &mold::shop::face_numbers(&c));
     texts.push(report.to_markdown());
     assert_filled(&texts);
-}
-
-/// No placeholder of any text of the catalog stands in `texts`.
-fn assert_filled(texts: &[String]) {
-    for (_, english) in CATALOGS.english {
-        for name in findings::catalog::placeholders(english) {
-            for text in texts {
-                assert!(!text.contains(&format!("{{{name}}}")), "{name}: {text}");
-            }
-        }
-    }
 }
 
 /// The panel and the shop report leave out the step that a draft fix carries for a script.

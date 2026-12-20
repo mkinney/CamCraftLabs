@@ -2,6 +2,7 @@
 //! a point-in-part test, where the gate and the vent meet the part, and the dowel clearance
 //! check, and which settings go together. Provenance: our own code.
 
+use crate::catalog::{f1, t, tr};
 use crate::data::Row;
 use crate::fit::known;
 use crate::make::{Cut, MakeSettings};
@@ -18,41 +19,33 @@ pub fn choices_fit(s: &MakeSettings, run: &Runner) -> Result<(), String> {
     crate::rotational::refuse_make(&s.check.process)?;
     let pull = s.check.pull;
     if !s.check.side_actions.is_empty() {
-        return Err("mold make draws no slide: a mold for a part with a side action (MOLD-SIDE-ACTION) is not planned".into());
+        return Err(t("make.no_slide").into());
     }
     if !s.check.shutoff_faces.is_empty() {
-        return Err("mold make splits the mold at one flat plane: a mold for a stepped parting line (shut-off faces, MOLD-DRAFT-SHUTOFF) is not planned".into());
+        return Err(t("make.no_step").into());
     }
     if len(sub(machinability::geom::unit(pull), [0.0, 0.0, 1.0])) > 1e-9 {
-        return Err(
-            "mold make: the mold opens along +Z only; turn the part so that it does".into(),
-        );
+        return Err(t("make.opens_z").into());
     }
     crate::make_cavities::valid(s.cavities, &s.process)?;
     crate::make_cavities::gate_choice_fits(s)?;
     // The balanced layout of CamCraftLabs#579 is built for the edge gate, the three-plate layout
     // of CamCraftLabs#608 for the pin gate.
     if s.cavities != 1 && ![GateKind::Edge, GateKind::Pin].contains(&s.gate) {
-        return Err(format!(
-            "mold make: --cavities {} takes the edge or the pin gate; --gate {} is for one cavity",
-            s.cavities,
-            s.gate.name()
+        return Err(tr!(
+            "make.cavities_gate",
+            n = s.cavities,
+            gate = s.gate.name()
         ));
     }
     // The multi-cavity layout (CamCraftLabs#579) cuts a full-round runner in both halves only.
     if s.cavities != 1 && *run != Runner::default() {
-        return Err(format!(
-            "mold make: --runner trapezoid|half-round is for one cavity (--cavities 1); --cavities {} has a full-round runner",
-            s.cavities
-        ));
+        return Err(tr!("make.cavities_runner", n = s.cavities));
     }
     // A runner in one half (CamCraftLabs#580) meets the edge gate only: the fan, tab and tunnel
     // cuts of CamCraftLabs#577 lie in the moving half.
     if *run != Runner::default() && s.gate != GateKind::Edge {
-        return Err(format!(
-            "mold make: --runner trapezoid|half-round takes the edge gate only; --gate {} has a full-round runner",
-            s.gate.name()
-        ));
+        return Err(tr!("make.gate_runner", gate = s.gate.name()));
     }
     Ok(())
 }
@@ -75,11 +68,9 @@ pub fn shrinkage(
         });
     match s.shrink_pct {
         Some(x) if x.is_finite() && (0.0..10.0).contains(&x) => Ok((plastic, x)),
-        Some(x) => Err(format!(
-            "mold make: shrinkage {x} % is not between 0 and 10"
-        )),
+        Some(x) => Err(tr!("make.shrink_range", percent = x)),
         None => {
-            let x = plastic.ok_or(format!("mold make: no shrinkage for {id}"))?;
+            let x = plastic.ok_or_else(|| tr!("make.no_shrink", id = id))?;
             Ok((plastic, x + cure))
         }
     }
@@ -172,10 +163,10 @@ pub fn dowels_clear(cuts: &[Cut], cavity: (V, V)) -> Result<(), String> {
                 .filter(|c| c.rule != "MOLD-ALIGN")
                 .any(|c| overlap_xy(db, c.shape.bounds()));
         if hits {
-            return Err(format!(
-                "mold make: a dowel hole at ({:.1}, {:.1}) meets the cavity or the feed system; the part is too close to the block's corner",
-                (db.0[0] + db.1[0]) / 2.0,
-                (db.0[1] + db.1[1]) / 2.0
+            return Err(tr!(
+                "make.dowel_meets",
+                x = f1((db.0[0] + db.1[0]) / 2.0),
+                y = f1((db.0[1] + db.1[1]) / 2.0)
             ));
         }
     }

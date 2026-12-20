@@ -17,7 +17,8 @@ impl Rule {
     /// The codes that the rule lists, if it lists any.
     pub(crate) fn codes(&self) -> &[String] {
         match self {
-            Rule::ModalGroup { codes, .. }
+            Rule::IoWords { codes, .. }
+            | Rule::ModalGroup { codes, .. }
             | Rule::CycleWords { codes, .. }
             | Rule::PeckPositive { codes, .. }
             | Rule::CycleDwellNegative { codes, .. }
@@ -31,8 +32,10 @@ impl Rule {
             | Rule::PlaneUnderComp { codes, .. }
             | Rule::CodeUnderComp { codes, .. }
             | Rule::CompInArcMode { codes, .. }
+            | Rule::BlockWords { codes, .. }
             | Rule::CodeInRotation { codes, .. }
-            | Rule::PlaneInRotation { codes, .. } => codes,
+            | Rule::PlaneInRotation { codes, .. }
+            | Rule::AxisWordRequired { codes, .. } => codes,
             Rule::Word { word, .. } => &word.codes,
             _ => &[],
         }
@@ -40,7 +43,8 @@ impl Rule {
 
     fn parts(&self) -> (&FactRef, Severity) {
         match self {
-            Rule::ModalGroup { fact, severity, .. }
+            Rule::IoWords { fact, severity, .. }
+            | Rule::ModalGroup { fact, severity, .. }
             | Rule::CycleWords { fact, severity, .. }
             | Rule::PeckPositive { fact, severity, .. }
             | Rule::CycleRBelowZ { fact, severity }
@@ -54,6 +58,7 @@ impl Rule {
             | Rule::CodeInCycle { fact, severity, .. }
             | Rule::AxisAfterCancel { fact, severity }
             | Rule::SetBeforeMotion { fact, severity, .. }
+            | Rule::AxisWordRequired { fact, severity, .. }
             | Rule::OffsetNumber { fact, severity, .. }
             | Rule::ToolChangeNoTool { fact, severity }
             | Rule::ToolChangeUnderComp { fact, severity }
@@ -73,6 +78,8 @@ impl Rule {
             | Rule::ProbeInverseTime { fact, severity }
             | Rule::ProbeRotary { fact, severity }
             | Rule::ProbeLinearAxis { fact, severity }
+            | Rule::SkipFeed { fact, severity }
+            | Rule::SkipAxis { fact, severity }
             | Rule::MachineMoveMode { fact, severity }
             | Rule::MachineMoveUnderComp { fact, severity }
             | Rule::CompAlreadyOn { fact, severity, .. }
@@ -81,6 +88,7 @@ impl Rule {
             | Rule::PlaneUnderComp { fact, severity, .. }
             | Rule::CodeUnderComp { fact, severity, .. }
             | Rule::CompInArcMode { fact, severity, .. }
+            | Rule::BlockWords { fact, severity, .. }
             | Rule::CompArc { fact, severity, .. }
             | Rule::CompChangeInArc { fact, severity }
             | Rule::CodeInRotation { fact, severity, .. }
@@ -94,6 +102,7 @@ impl Rule {
     pub fn category(&self) -> crate::Category {
         use crate::Category as C;
         match self {
+            Rule::IoWords { .. } => C::IoWords,
             Rule::ModalGroup { .. } => C::ModalGroups,
             Rule::CycleWords { .. }
             | Rule::PeckPositive { .. }
@@ -107,7 +116,9 @@ impl Rule {
             | Rule::CycleMixedAxes { .. }
             | Rule::CodeInCycle { .. }
             | Rule::AxisAfterCancel { .. } => C::CannedCycles,
-            Rule::SetBeforeMotion { .. } | Rule::OffsetNumber { .. } => C::SetupState,
+            Rule::SetBeforeMotion { .. }
+            | Rule::AxisWordRequired { .. }
+            | Rule::OffsetNumber { .. } => C::SetupState,
             Rule::ToolChangeNoTool { .. }
             | Rule::ToolChangeUnderComp { .. }
             | Rule::LengthAfterChange { .. } => C::ToolChange,
@@ -124,7 +135,9 @@ impl Rule {
             Rule::ProbeLength { .. }
             | Rule::ProbeInverseTime { .. }
             | Rule::ProbeRotary { .. }
-            | Rule::ProbeLinearAxis { .. } => C::ProbeMoves,
+            | Rule::ProbeLinearAxis { .. }
+            | Rule::SkipFeed { .. }
+            | Rule::SkipAxis { .. } => C::ProbeMoves,
             Rule::MachineMoveMode { .. } | Rule::MachineMoveUnderComp { .. } => C::MachineMoves,
             Rule::CompAlreadyOn { .. }
             | Rule::CompWords { .. }
@@ -134,6 +147,7 @@ impl Rule {
             | Rule::CompInArcMode { .. }
             | Rule::CompArc { .. }
             | Rule::CompChangeInArc { .. } => C::CutterComp,
+            Rule::BlockWords { .. } => C::BlockWords,
             Rule::CodeInRotation { .. }
             | Rule::PlaneInRotation { .. }
             | Rule::RotationInScaledComp { .. }

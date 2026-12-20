@@ -89,6 +89,76 @@ pub const ENTRIES: Entries = &[
     ("cli.hints.heading", "Hints (advice only, from a fill estimate)"),
     ("cli.machine_and_process", "--machine draws the injection mold; it does not apply with --process"),
     ("cli.machine_no_page", "--machine and --shrink apply with --page (the mold is drawn on the page)"),
+    // The command line of `mold make`. `{option}` is an option such as `--shrink`; the first line of a
+    // result is `cli.make.summary`, with one of the `cli.make.mold` texts as `{mold}`. `{epoxy}`,
+    // `{silicone}`, `{material}`, `{machine}` and `{process}` are ids that the user types.
+    ("cli.make.cavities", "--cavities: 1, 2 or 4"),
+    ("cli.make.cavities.error", "--cavities: {error}"),
+    ("cli.make.cosmetic", "--cosmetic '{text}': faces are numbers, as F3,F7 or 3,7"),
+    ("cli.make.crucible", "--crucible and --crucible-cm3 are for a gravity mold (--process)"),
+    ("cli.make.gate", "--gate is for an injection mold (injection or epoxy-tooling)"),
+    ("cli.make.gate_at", "--gate-at and --cosmetic are for an injection or epoxy mold"),
+    // `{kind}` is the name of the layout in the code (`in-line` or `H`).
+    ("cli.make.layout", "cavities: {n} ({kind}), sprue at ({x}, {y}), runner {runner} mm, flow to each gate {flow} mm"),
+    ("cli.make.machine.gravity", "--machine is for an injection mold, not a gravity mold"),
+    ("cli.make.machine.silicone", "--machine is for an injection mold, not a silicone mold"),
+    ("cli.make.mold", "mold for the {machine} in {material}"),
+    ("cli.make.mold.epoxy", "mold for the {machine} in {material}, cast in {epoxy}"),
+    ("cli.make.mold.gravity", "mold for {process} casting in {material}"),
+    ("cli.make.mold_material", "--mold-material is for an epoxy or silicone mold, not a gravity mold"),
+    ("cli.make.no_body", "--part-body NAME is needed for a part that is not a STEP file"),
+    ("cli.make.no_draft", "--add-draft: the part check offers no draft"),
+    ("cli.make.no_machine", "--machine is needed: machines.json has no default machine (the owner's choice)"),
+    ("cli.make.no_out", "--out MOLD.json is needed"),
+    ("cli.make.no_solid", "{file}: no named solid; give --part-body"),
+    ("cli.make.note", "note: {note}"),
+    ("cli.make.number", "{option}: a number"),
+    ("cli.make.part_body", "--part-body: a name"),
+    // `{gravity}` and `{zamak}` are the two gravity processes, `{silicone}` a list of ids.
+    ("cli.make.process", "--process {process}: use injection, epoxy-tooling, {silicone}, {gravity} or {zamak}"),
+    ("cli.make.runner", "--runner and --runner-half are for an injection mold"),
+    ("cli.make.script", "script: {out}; run: solidcraft-cli run {out} --in <part.step> --out halves.step"),
+    ("cli.make.summary", "{file}: {mold}, shrinkage {percent} %, block {x} x {y} x {z} mm, parting plane at Z {height}, {cuts} cuts, {n} finding(s)"),
+    ("cli.make.summary.silicone", "{file}: {process} mold for {material} in {silicone}, shrinkage {percent} %, silicone block {x} x {y} x {z} mm, parting plane at Z {height}, {keys} keys, {cuts} cuts, {n} finding(s)"),
+    ("cli.make.three_plates", "three plates: sprue plate {sprue}, floating plate {floating}, moving half {moving} mm; open the parting plane {parting_stroke} mm, then the runner plane (Z {height}) {runner_stroke} mm"),
+    ("cli.make.usage", "  mold make <part.step|part.solidcraft|part.sc|part.json> --machine morgan-g100t|tormach|pim-150a
+             --out MOLD.json [--part-out PART.json] [--material pp|hdpe|ldpe|ps|abs]
+             [--parting MM] [--pull +z] [--shrink PCT] [--add-draft] [--part-body NAME]
+             [--process injection|epoxy-tooling] [--mold-material EPOXY] [--format text|json]
+             [--gate edge|fan|tab|tunnel|pin] [--gate-at -x|+x|-y|+y|X,Y] [--cosmetic F1,F2]
+             [--cavities 1|2|4] [--runner full-round|trapezoid|half-round]
+             [--runner-half fixed|moving]
+      Writes a two-plate injection mold with a flat parting plane as a SolidCraft command
+      script: run it with solidcraft-cli run MOLD.json --in <part.step> --out halves.step.
+      The gate goes where the part says: into the thickest wall at the parting line, at an
+      end of the long axis, with the shortest flow path, never on a face named by --cosmetic;
+      --gate-at puts it on a side or at a point of the outline. The plan says where and why.
+      --runner trapezoid|half-round cuts the runner in one half only (--runner-half: fixed is
+      the sprue side, moving the ejector side), sized for the flow of the full-round runner.
+      --cavities 2 lays two cavities in line, 4 as an H, on a runner with the same length to
+      each gate and the sprue in the middle (default 1); a layout whose shot, clamp or block
+      does not fit the machine is refused.
+      --part-out writes the part as the cavity takes it (draft and shrinkage only).
+      --part-body is the part's body name in SolidCraft (default: the solid's name in a STEP).
+      --process epoxy-tooling casts the mold in an epoxy (sika-ec415 by default, or
+      --mold-material sika-ec433|sika-ec439|epoxacast655): the cavity takes the plastic's and
+      the epoxy's cure shrinkage, and the epoxy's limits are findings (EPOXY-LIMITS).
+      --gate picks the gate (CamCraftLabs#577): edge (the default), fan, tab or tunnel (submarine),
+      each sized by its rule (MOLD-GATE, MOLD-GATE-FAN, -TAB, -TUNNEL), or pin (pinpoint):
+      a three-plate mold (CamCraftLabs#608) with the runner between a sprue plate and a
+      floating plate and a pin gate under each cavity (MOLD-GATE-PIN); --gate-at X,Y places
+      it. The plan says how far each plane must open.
+  mold make <part> --process resin-silicone|pewter-silicone --out MOLD.json
+             [--material smooth-cast-300|pewter-low-melt|METAL] [--mold-material SILICONE]
+             [--part-out PART.json] [--parting MM] [--shrink PCT] [--part-body NAME] [--format ...]
+      Writes a silicone mold: a block with a 1/2 in wall (RESIN-BOX), split at the parting
+      plane, keys, a pour spout down to a gate on the parting plane, and vents at the high points.
+      A metal goes into silicone only below the silicone's rating: Zamak is refused.
+  mold make <part> --process gravity-permanent|zamak-gravity --material METAL --out MOLD.json
+             [--crucible no-20 | --crucible-cm3 N] [the injection options but --machine]
+      Writes a permanent mold for gravity pouring: basin, tapered sprue, well, runner, ingates,
+      runner extensions, risers and vents sized by the CAST-* rules and the metal's shrinkage,
+      and checks the melt against the crucible (CAST-MELT)."),
     ("cli.needs_value", "{option} needs a value"),
     ("cli.no_draft", "no draft finding, so there is no draft script to write"),
     ("cli.parting", "--parting: a number of mm"),
@@ -187,6 +257,56 @@ pub const ENTRIES: Entries = &[
     ("family.amorphous", "an amorphous resin, which shrinks little"),
     ("family.filled", "a filled resin, which shrinks little"),
     ("family.semicrystalline", "an unfilled semicrystalline resin, which shrinks much"),
+    // The machine fit of an injection mold: shot, clamp, flow and size (fit.rs, fit_checks.rs). `{n}`
+    // is the number of cavities; `{pull}` the direction in which the mold opens. `{note}` of
+    // `fit.shot.mass` is empty or a comma and the machine table's own words. `fit.cite.*` name a source.
+    ("fit.cavities", "mold fit: at least one cavity"),
+    ("fit.cite.none", "no source"),
+    ("fit.cite.page", "{cite}, p. {page}"),
+    ("fit.cite.pages", "{cite}, pp. {page}"),
+    ("fit.cite.web", "{cite}, {page}"),
+    ("fit.clamp.area", "The projected area of {area} in2 is above the {machine}'s {max} in2"),
+    ("fit.clamp.force", "{material} on {area} in2 needs up to {need} t of clamp; the {machine} gives {max} t"),
+    ("fit.clamp.needed", "{lo}-{hi} t needed"),
+    ("fit.clamp.no_tonnage", "mold fit: {material} has no clamp in t/in2"),
+    ("fit.clamp.not_given", "not given"),
+    ("fit.clamp.tonnage_number", "mold fit: the clamp tonnage has no number"),
+    ("fit.clamp.unknown", "No source gives the clamp force of the {machine} ({how}); {material} on {area} in2 needs {lo}-{hi} t, so check that the clamp holds it"),
+    ("fit.feed", "mold fit: the feed volume and area are numbers of zero or more"),
+    ("fit.flow.above", "{path}, above the {lim}:1 that {material} reaches at production pressure (ratio at 1 mm wall)"),
+    ("fit.flow.no_gate", "MOLD-FLOW: not run, no gate and wall given"),
+    ("fit.flow.no_ratio", "MOLD-FLOW: {material} has no flow ratio from a source"),
+    ("fit.flow.path", "The flow path is at least {len} mm (straight from the gate) on a {wall} mm wall, {ratio}:1"),
+    ("fit.flow.ratio_text", "MOLD-FLOW: the flow ratio of {material} is a text with no number, so the path is not compared"),
+    ("fit.flow.wall", "mold fit: the wall is a number above zero"),
+    ("fit.flow.within", "{path}, within the production limit of {lim}:1; no source gives the ratio for the {machine} ({open}), so a fill test decides"),
+    ("fit.in2", "{area} in2"),
+    ("fit.no_injection", "mold fit: machines.json holds injection machines; process {process} has none (gravity uses CAST-MELT)"),
+    ("fit.no_machine", "mold fit: no machine {id} in machines.json"),
+    ("fit.no_material", "mold fit: no material {id} in materials.json"),
+    ("fit.no_process", "mold fit: no process {id} in processes.json"),
+    ("fit.no_volume", "mold fit: the mesh encloses no volume"),
+    ("fit.not_machine", "mold fit: {id} is not a machine"),
+    ("fit.process_material", "mold fit: process {process} does not take {material}"),
+    ("fit.shot.above", "The shot of {shot} cm3 is {share} % of the {machine}'s {capacity} cm3, above the {lo}-{hi} % range"),
+    ("fit.shot.below", "The shot of {shot} cm3 is {share} % of the {machine}'s {capacity} cm3, below the {lo}-{hi} % range"),
+    ("fit.shot.fraction_number", "mold fit: the shot fraction has no number"),
+    ("fit.shot.mass", "The {machine} gives its shot as a mass ({size}{note}); materials.json has no density for {material}, so the shot of {shot} cm3 is not compared with it"),
+    ("fit.shot.measure", "{share} % of the shot capacity"),
+    ("fit.shot.no_fraction", "mold fit: no shot fraction from a source in processes.json"),
+    ("fit.shot.no_size", "MOLD-SHOT: the {machine} has no shot size from a source"),
+    ("fit.size.box", "{a} x {b} x {c} mm"),
+    ("fit.size.box_fits", "MOLD-SIZE: the source does not say which of the {machine}'s sizes lies along the pull; the block fits in at least one orientation"),
+    ("fit.size.no_block", "MOLD-SIZE: no block given, so the part's own extents are checked (the steel of MOLD-BLOCK is not added)"),
+    ("fit.size.no_box", "The block of {block} does not fit the {machine}'s {room} in any orientation"),
+    ("fit.size.no_stack", "MOLD-SIZE: no source gives the {machine}'s height along the pull; only the plan is checked"),
+    ("fit.size.plan", "The block's plan of {a} x {b} mm does not fit the {machine}'s {room_a} x {room_b} mm"),
+    ("fit.size.plan.limit", "{a} x {b} mm plan"),
+    ("fit.size.stack", "The block is {height} mm along the pull; the {machine} takes {max} mm"),
+    ("fit.size.stack.limit", "{max} mm stack"),
+    ("fit.size.unknown", "No source gives the {machine}'s mold size as numbers; check the block of {block} by hand"),
+    ("fit.where.many", "{material} on the {machine}, {n} cavities, pull {pull}"),
+    ("fit.where.one", "{material} on the {machine}, {n} cavity, pull {pull}"),
     // The floor of a blind hole. `{limit}` is one of the three `.limit` texts.
     ("floor.cost", "A through hole changes function; coring the other side changes its surface."),
     ("floor.diameter.limit", "at least {min} mm ({ratio} x diameter)"),

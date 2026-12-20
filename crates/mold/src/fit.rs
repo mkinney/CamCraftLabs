@@ -3,6 +3,7 @@
 //! MOLD-CLAMP, MOLD-FLOW and MOLD-SIZE of data/mold/rules.json in the shared findings form.
 //! Provenance: our own code; every limit is read from data/mold/*.json with its source and page.
 
+use crate::catalog::{t, tr};
 use crate::data::{Row, Table, Value, machines, materials, processes};
 use crate::mesh::{Tri, V, extents, projected_area, volume};
 use crate::rules::{Rule, Rules, is_web, rules};
@@ -103,14 +104,18 @@ impl Ctx<'_> {
     }
 
     pub fn where_(&self) -> Location {
+        let id = if self.job.cavities == 1 {
+            "fit.where.one"
+        } else {
+            "fit.where.many"
+        };
         Location {
-            detail: Some(format!(
-                "{} on the {}, {} cavit{}, pull {:?}",
-                self.material.name,
-                self.machine.name,
-                self.job.cavities,
-                if self.job.cavities == 1 { "y" } else { "ies" },
-                self.job.pull
+            detail: Some(tr!(
+                id,
+                material = self.material.name,
+                machine = self.machine.name,
+                n = self.job.cavities,
+                pull = format!("{:?}", self.job.pull)
             )),
             ..Location::default()
         }
@@ -128,15 +133,16 @@ pub(crate) fn cite(rules: &Rules, v: &Value) -> String {
         .src
         .as_ref()
         .and_then(|s| rules.sources.get(s))
-        .map_or("no source", |s| s.cite.as_str());
+        .map_or(t("fit.cite.none"), |s| s.cite.as_str());
     let page = v.page.as_deref().unwrap_or("").trim();
-    if is_web(cite) || page.starts_with("PDF") {
-        format!("{cite}, {page}")
+    let id = if is_web(cite) || page.starts_with("PDF") {
+        "fit.cite.web"
     } else if page.contains(['-', ',']) {
-        format!("{cite}, pp. {page}")
+        "fit.cite.pages"
     } else {
-        format!("{cite}, p. {page}")
-    }
+        "fit.cite.page"
+    };
+    tr!(id, cite = cite, page = page)
 }
 
 /// A sourced number of a row: the value when a checked source gives it.
@@ -234,43 +240,40 @@ pub(crate) fn sourced(
     }
 }
 
-fn row<'a>(t: &'a Table, name: &str, id: &str) -> Result<&'a Row, String> {
-    t.rows
-        .get(id)
-        .ok_or_else(|| format!("mold fit: no {name} {id} in {name}s"))
+/// The row `id` of a table, or the text `missing` with the id.
+fn row<'a>(table: &'a Table, missing: &'static str, id: &str) -> Result<&'a Row, String> {
+    table.rows.get(id).ok_or_else(|| tr!(missing, id = id))
 }
 
 /// Shot, clamp, flow and size of one part on one machine.
-pub fn check(tris: &[Tri], job: &Job, t: &Tables) -> Result<Fit, String> {
-    let process = row(&t.processes, "process", &job.process)?;
-    let material = row(&t.materials, "material", &job.material)?;
-    let machine = row(&t.machines, "machine", &job.machine)?;
+pub fn check(tris: &[Tri], job: &Job, tables: &Tables) -> Result<Fit, String> {
+    let process = row(&tables.processes, "fit.no_process", &job.process)?;
+    let material = row(&tables.materials, "fit.no_material", &job.material)?;
+    let machine = row(&tables.machines, "fit.no_machine", &job.machine)?;
     if machine.kind != "machine" {
-        return Err(format!("mold fit: {} is not a machine", job.machine));
+        return Err(tr!("fit.not_machine", id = job.machine));
     }
     if !["injection", "epoxy-tooling"].contains(&job.process.as_str()) {
-        return Err(format!(
-            "mold fit: machines.json holds injection machines; process {} has none (gravity uses CAST-MELT)",
-            job.process
-        ));
+        return Err(tr!("fit.no_injection", process = job.process));
     }
     if !process.materials.contains(&job.material) {
-        return Err(format!(
-            "mold fit: process {} does not take {}",
-            job.process, job.material
+        return Err(tr!(
+            "fit.process_material",
+            process = job.process,
+            material = job.material
         ));
     }
     if job.cavities == 0 {
-        return Err("mold fit: at least one cavity".into());
+        return Err(t("fit.cavities").into());
     }
     let feed_ok = |x: f64| x.is_finite() && x >= 0.0;
     if !feed_ok(job.feed.volume_mm3) || !feed_ok(job.feed.projected_mm2) {
-        return Err("mold fit: the feed volume and area are numbers of zero or more".into());
+        return Err(t("fit.feed").into());
     }
     let part_volume_mm3 = volume(tris);
     let part_projected_mm2 = projected_area(tris, job.pull)?;
     if part_volume_mm3 <= 0.0 || part_projected_mm2 <= 0.0 {
-        return Err("mold fit: the mesh encloses no volume".into());
+        return Err(t("fit.no_volume").into());
     }
     let n = f64::from(job.cavities);
     let mut fit = Fit {
@@ -281,7 +284,7 @@ pub fn check(tris: &[Tri], job: &Job, t: &Tables) -> Result<Fit, String> {
         ..Fit::default()
     };
     let c = Ctx {
-        t,
+        t: tables,
         job,
         process,
         material,
@@ -293,9 +296,7 @@ pub fn check(tris: &[Tri], job: &Job, t: &Tables) -> Result<Fit, String> {
     let block = match job.block_mm {
         Some(b) => b,
         None => {
-            fit.notes.push(
-                "MOLD-SIZE: no block given, so the part's own extents are checked (the steel of MOLD-BLOCK is not added)".into(),
-            );
+            fit.notes.push(t("fit.size.no_block").into());
             extents(tris, job.pull)?
         }
     };
