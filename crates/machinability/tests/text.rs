@@ -12,7 +12,7 @@ use std::path::Path;
 
 /// The files whose texts are still in the code. Take a file out when its texts move to the
 /// catalog; a new file writes its texts there from the start.
-const NOT_YET: [&str; 44] = [
+const NOT_YET: [&str; 38] = [
     "analysis.rs",
     "apply.rs",
     "brep.rs",
@@ -20,13 +20,10 @@ const NOT_YET: [&str; 44] = [
     "cbore_table.rs",
     "chamferfix.rs",
     "closeup.rs",
-    "engage.rs",
-    "finish.rs",
     "fix.rs",
     "freeform.rs",
     "freeform_text.rs",
     "groups.rs",
-    "harden.rs",
     "hold.rs",
     "holefix.rs",
     "holefix_check.rs",
@@ -53,10 +50,7 @@ const NOT_YET: [&str; 44] = [
     "stock.rs",
     "summary.rs",
     "table.rs",
-    "tapped.rs",
-    "taproom.rs",
     "textout.rs",
-    "threads.rs",
 ];
 
 /// Every literal of the crate's code as (file, line, literal), without its unit tests.
@@ -78,12 +72,18 @@ fn code() -> Vec<(String, usize, String)> {
     out
 }
 
+/// True for a text; a path in a serde attribute (`Option::is_none`) is none.
+fn is_text(literal: &str) -> bool {
+    let path = literal.contains("::") && !literal.contains(' ');
+    !path && reads_as_text(literal)
+}
+
 #[test]
 fn no_text_is_written_in_the_code_of_a_moved_file() {
     let code = code();
     let wrong: Vec<String> = code
         .iter()
-        .filter(|(file, _, s)| reads_as_text(s) && !NOT_YET.contains(&file.as_str()))
+        .filter(|(file, _, s)| is_text(s) && !NOT_YET.contains(&file.as_str()))
         .map(|(file, line, s)| format!("{file}:{line}: \"{s}\""))
         .collect();
     assert!(
@@ -92,7 +92,7 @@ fn no_text_is_written_in_the_code_of_a_moved_file() {
         wrong.join("\n")
     );
     for known in NOT_YET {
-        let still = code.iter().any(|(f, _, s)| f == known && reads_as_text(s));
+        let still = code.iter().any(|(f, _, s)| f == known && is_text(s));
         assert!(still, "{known} has no text in its code: take it out");
     }
 }

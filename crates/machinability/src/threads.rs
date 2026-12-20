@@ -9,6 +9,7 @@ use crate::material::Material;
 use crate::rules::{Hit, HitSpec, Rules, hit};
 use crate::settings::ThreadSpec;
 use crate::taproom;
+use crate::text::{f1, f2, tr};
 use findings::Severity;
 use serde::Deserialize;
 
@@ -82,7 +83,7 @@ impl Thread {
 }
 
 fn table() -> Result<Table, String> {
-    serde_json::from_str(THREADS_JSON).map_err(|e| format!("machinability threads.json: {e}"))
+    serde_json::from_str(THREADS_JSON).map_err(|e| tr!("data.threads", error = e))
 }
 
 fn near(a: f64, b: f64) -> bool {
@@ -114,7 +115,7 @@ pub fn parse(spec: &str) -> Result<Thread, String> {
             .trim_end_matches(['-', ' '])
             .to_string();
     }
-    let bad = || format!("thread '{spec}': write it as M6x1, 1/4-20 UNC, #10-32 or G 1/4");
+    let bad = || tr!("thread.parse", spec = spec);
     let words: Vec<&str> = s.split_whitespace().collect();
     let pipe_kind = words.iter().find_map(|w| match *w {
         "NPT" | "NPTF" => Some("NPT"),
@@ -137,21 +138,24 @@ pub fn parse(spec: &str) -> Result<Thread, String> {
         let (pitch, tap) = match (row, tpi) {
             (Some(p), Some(n)) if !near(p.tpi, n) => (
                 INCH / n,
-                Tap::Special(format!(
-                    "{size} {kind} has {} threads per inch, not {n}",
-                    p.tpi
+                Tap::Special(tr!(
+                    "thread.pipe.pitch",
+                    size = size,
+                    kind = kind,
+                    tpi = p.tpi,
+                    given = n
                 )),
             ),
             (Some(p), _) => (
                 INCH / p.tpi,
                 Tap::Less(
-                    format!("{size}-{} {kind} pipe tap", p.tpi),
-                    "a pipe tap; a taper pipe thread (NPT, R, Rc) also needs a tapered hole".into(),
+                    tr!("thread.tap.pipe", size = size, tpi = p.tpi, kind = kind),
+                    tr!("thread.pipe.less"),
                 ),
             ),
             (None, n) => (
                 INCH / n.unwrap_or(1.0),
-                Tap::Special(format!("{size} is not a {kind} size in the table")),
+                Tap::Special(tr!("thread.pipe.size", size = size, kind = kind)),
             ),
         };
         return Ok(Thread::new(dia, pitch, tap, true, left_hand));
@@ -175,41 +179,35 @@ pub fn parse(spec: &str) -> Result<Thread, String> {
             None => (rest.parse::<f64>().map_err(|_| bad())?, None),
         };
         let row = t.metric.iter().find(|m| near(m.d, d));
-        let label = |p: f64| format!("M{d}x{p}");
         let (pitch, tap) = match row {
             None => (
                 p.unwrap_or(0.0),
-                Tap::Special(format!("M{d} is not an ISO metric diameter")),
+                Tap::Special(tr!("thread.metric.diameter", d = d)),
             ),
             Some(m) => {
                 let pitch = p.or(m.coarse).unwrap_or(0.0);
-                let third = if m.choice == 3 {
-                    " (a third-choice diameter, to be avoided)"
-                } else {
-                    ""
+                let less = |why, third_choice| {
+                    Tap::Less(
+                        tr!("thread.tap.metric", d = d, pitch = pitch),
+                        tr!(if m.choice == 3 { third_choice } else { why }),
+                    )
                 };
                 let tap = if m.coarse.is_some_and(|c| near(c, pitch)) && m.choice < 3 {
-                    Tap::Common(format!("{} coarse tap", label(pitch)))
+                    Tap::Common(tr!("thread.tap.coarse", d = d, pitch = pitch))
                 } else if m.coarse.is_some_and(|c| near(c, pitch))
                     || m.fine.iter().any(|f| near(*f, pitch))
                 {
-                    Tap::Less(
-                        format!("{} tap", label(pitch)),
-                        format!("an ISO fine or third-choice size{third}"),
-                    )
+                    less("thread.metric.fine", "thread.metric.fine_third")
                 } else if m.constant.iter().any(|c| near(*c, pitch)) {
-                    Tap::Less(
-                        format!("{} tap", label(pitch)),
-                        format!("an ISO constant-pitch size, seldom stocked{third}"),
-                    )
+                    less("thread.metric.constant", "thread.metric.constant_third")
                 } else {
-                    Tap::Special(format!("pitch {pitch} mm is not an ISO pitch for M{d}"))
+                    Tap::Special(tr!("thread.metric.pitch", pitch = pitch, d = d))
                 };
                 (pitch, tap)
             }
         };
         if pitch <= 0.0 {
-            return Err(format!("thread '{spec}': give the pitch, as M{d}x1"));
+            return Err(tr!("thread.no_pitch", spec = spec, d = d));
         }
         return Ok(Thread::new(d, pitch, tap, false, left_hand));
     }
@@ -226,8 +224,8 @@ pub fn parse(spec: &str) -> Result<Thread, String> {
             t.unified.iter().find(|u| near(u.dia_in, d))
         }
     };
-    let row = row.ok_or_else(|| format!("thread '{spec}': {size} is not a Unified (UN) size"))?;
-    let name = |s: &str| format!("{}-{tpi} {s} tap", row.size);
+    let row = row.ok_or_else(|| tr!("thread.unified.size", spec = spec, size = size))?;
+    let name = |s: &str| tr!("thread.tap.unified", size = row.size, tpi = tpi, series = s);
     let is = |x: Option<f64>| x.is_some_and(|x| near(x, tpi));
     let tap = if is(row.unc) && !row.secondary {
         Tap::Common(name("UNC"))
@@ -236,18 +234,12 @@ pub fn parse(spec: &str) -> Result<Thread, String> {
     } else if is(row.unc) || is(row.unf) {
         Tap::Less(
             name(if is(row.unc) { "UNC" } else { "UNF" }),
-            "a secondary Unified size".into(),
+            tr!("thread.unified.secondary"),
         )
     } else if is(row.unef) {
-        Tap::Less(
-            name("UNEF"),
-            "an extra-fine (UNEF) thread, seldom stocked".into(),
-        )
+        Tap::Less(name("UNEF"), tr!("thread.unified.extra_fine"))
     } else {
-        Tap::Special(format!(
-            "{tpi} threads per inch is not a UNC, UNF or UNEF pitch for {}",
-            row.size
-        ))
+        Tap::Special(tr!("thread.unified.pitch", tpi = tpi, size = row.size))
     };
     Ok(Thread::new(
         row.dia_in * INCH,
@@ -265,6 +257,13 @@ pub struct Place<'a> {
     pub from: &'a str,
 }
 
+impl Place<'_> {
+    /// `thread M6x1 (named in the settings)`.
+    pub(crate) fn text(&self, spec: &ThreadSpec) -> String {
+        tr!("thread.at", thread = spec.spec, from = self.from)
+    }
+}
+
 struct Out<'a> {
     rules: &'a Rules,
     spec: &'a ThreadSpec,
@@ -279,7 +278,7 @@ impl Out<'_> {
         severity: Severity,
         what: String,
         measure: Option<(String, String)>,
-        why: &str,
+        why: String,
     ) {
         self.hits.push(hit(
             self.rules,
@@ -287,9 +286,9 @@ impl Out<'_> {
                 rule: "MACH-THREAD",
                 severity: Some(severity),
                 what: format!("{}: {what}", self.spec.spec),
-                detail: format!("thread {} ({})", self.spec.spec, self.place.from),
+                detail: self.place.text(self.spec),
                 measure,
-                extra: format!("{why} Tool: {}.", self.tool),
+                extra: tr!("thread.extra", why = why, tool = self.tool),
                 faces: self.place.faces.to_vec(),
                 at: self.place.at,
             },
@@ -302,7 +301,7 @@ pub fn check(rules: &Rules, spec: &ThreadSpec, m: &Material, at: V) -> Result<Ve
     let place = Place {
         at,
         faces: &[],
-        from: "named in the settings",
+        from: &tr!("thread.from_settings"),
     };
     check_at(rules, spec, Length::Given(spec.depth), m, place)
 }
@@ -317,11 +316,9 @@ pub fn check_at(
 ) -> Result<Vec<Hit>, String> {
     let t = parse(&spec.spec)?;
     let tool = match &t.tap {
-        Tap::Common(l) => format!("a {l} (standard)"),
-        Tap::Less(l, _) => format!("a {l}"),
-        Tap::Special(_) => {
-            "no standard tap: a thread mill, a single-point thread, or a special tap".into()
-        }
+        Tap::Common(l) => tr!("thread.tool.standard", tap = l),
+        Tap::Less(l, _) => tr!("thread.tool.other", tap = l),
+        Tap::Special(_) => tr!("thread.tool.none"),
     };
     let mut o = Out {
         rules,
@@ -332,65 +329,66 @@ pub fn check_at(
     };
     match &t.tap {
         Tap::Common(_) => {}
-        Tap::Less(_, why) => o.add(
-            Severity::Note,
-            why.clone(),
-            None,
-            "The tap may have to be bought for this part.",
-        ),
+        Tap::Less(_, why) => o.add(Severity::Note, why.clone(), None, tr!("thread.less.why")),
         Tap::Special(why) => o.add(
             Severity::Costly,
-            format!("not a standard thread: {why}"),
+            tr!("thread.special.what", why = why),
             None,
-            "A special tap costs more and takes time to get; a thread mill can cut most pitches.",
+            tr!("thread.special.why"),
         ),
     }
     if t.left_hand {
         o.add(
             Severity::Note,
-            "left-hand thread".into(),
+            tr!("thread.left.what"),
             None,
-            "Left-hand taps are made, but shops seldom keep them.",
+            tr!("thread.left.why"),
         );
     }
     if !t.pipe && t.dia_mm < 2.0 - 1e-9 {
         o.add(
             Severity::Costly,
-            format!("small thread, {:.2} mm across", t.dia_mm),
+            tr!("thread.small.what", d = f2(t.dia_mm)),
             Some((
-                format!("{:.2} mm", t.dia_mm),
-                "2 mm (M2 or #2) or more".into(),
+                tr!("thread.small.measure", d = f2(t.dia_mm)),
+                tr!("thread.small.limit"),
             )),
-            "Taps under M2 or #2 break easily and are seldom offered.",
+            tr!("thread.small.why"),
         );
     }
     let ratio = spec.depth / t.dia_mm;
     let hard = m.is_tough();
     if !t.pipe && ratio > 2.0 {
+        let times = f1(ratio);
         let blind_hard = hard && spec.hole_depth.is_some();
         let severity = if ratio > 3.0 || blind_hard {
             Severity::Costly
         } else {
             Severity::Note
         };
+        let limit = if blind_hard {
+            "thread.deep.limit_blind"
+        } else {
+            "thread.deep.limit"
+        };
         o.add(
             severity,
-            format!("thread {:.1} mm deep, {ratio:.1} x its diameter", spec.depth),
-            Some((format!("{ratio:.1} x diameter"), if blind_hard { "2 x in a blind hole in this material".into() } else { "2 x (note), 3 x (costly)".into() })),
-            "Thread engagement beyond about 1.5 to 2 diameters adds little strength, and a deep thread needs a slower tap and more care with chips.",
+            tr!("thread.deep.what", depth = f1(spec.depth), ratio = times),
+            Some((tr!("thread.deep.measure", ratio = times), tr!(limit))),
+            tr!("thread.deep.why"),
         );
     }
     if let Some(hole) = spec.hole_depth
         && let Some(r) = taproom::check(&t, spec.depth, hole)
     {
-        o.add(r.severity, r.what, r.measure, &r.why);
+        o.add(r.severity, r.what, r.measure, r.why);
     }
     if hard {
         o.add(
             Severity::Note,
-            format!("tapped in {}", m.name),
+            tr!("thread.tough.what", material = m.name),
             None,
-            "This material work-hardens or is tough, so taps wear and break more easily: use a plug or spiral-point tap, not a taper tap, plenty of coolant, or a thread mill.",
+            tr!("thread.tough.why"),
         );
     }
     o.hits
