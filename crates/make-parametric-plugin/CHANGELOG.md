@@ -14,6 +14,10 @@ The first release.
   including the dimensions of 3D sketches, grouped by kind and value, with a proposed parameter
   name (`m6_clearance`, `hole_depth`, `fillet_radius`, `pocket_depth`, `plate_length`). Repeated
   numbers and the main sizes of the part are ticked.
+- One scan reads the details of at most 105 sketches and extrudes together, the sketches first.
+  An extrude past that budget is not read: its distance gets the plain name `extrude_distance`
+  instead of `pocket_depth`, `boss_height` or `plate_thickness`, and is ticked only when the same
+  number is used more than once.
 - New: click a row to tick or untick it; double-click it (or press **Rename**) to change its name.
 - New: **Apply** makes a parameter for each ticked group and sets every number of the group to it.
   One Undo takes it all back.
@@ -27,7 +31,8 @@ The first release.
   The ticks and names that you changed are kept for the open design only: after you close and open
   it again, press **Scan** again (CamCraftLabs#799).
 - A name has the letters `a` to `z` and `A` to `Z`, digits and `_`, does not start with a digit, has
-  at most 64 characters, and is not a unit, function or constant of SolidCraft (`mm`, `sin`, `pi`).
+  at most 64 characters, is not a unit, function or constant of SolidCraft (`mm`, `sin`, `pi`), and
+  is not the name of another row or of a parameter that the design already has.
 - The names `e` and `E`, and names that start with either and a digit (`e1`), are refused:
   SolidCraft reads `2e+1` and `2e1` as exponents, so such a parameter would not mean one thing
   (CamCraftLabs#751).
@@ -44,9 +49,12 @@ The first release.
 - Needs SolidCraft 0.67.0 or later. Asks for no permission: no files, no network. It reads
   SolidCraft's design token (`design@0.1`) only to know which design is open, and runs within
   SolidCraft's own limits for a plugin, so the install screen has nothing to approve.
-- The plugin's texts are translated into German, French, Spanish, Italian, Japanese and Simplified
-  Chinese. No native speaker has reviewed them; corrections are welcome. The plugin still speaks
-  English: it changes to your language once SolidCraft tells plugins which one you use.
+- The plugin's texts are translated into 23 languages: Arabic, Bulgarian, Czech, Danish, Dutch,
+  Finnish, French, German, Hindi, Hungarian, Italian, Japanese, Korean, Norwegian (Bokmål), Polish,
+  Portuguese, Romanian, Russian, Simplified Chinese, Spanish, Swedish, Turkish and Ukrainian. No
+  native speaker has reviewed any of them; corrections are welcome. This release always shows
+  English: SolidCraft does not yet tell a plugin which language you use. The translations show only
+  in a later release of the plugin, made once SolidCraft's plugin API names your language.
 - Known limit, from SolidCraft (CamCraftLabs#803): a sketch dimension that follows a parameter may
   move at both ends when the parameter changes, where a number typed into the dimension keeps its
   first point. So after Apply, a change can place a sketch a little differently than typing the

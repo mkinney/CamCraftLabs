@@ -61,19 +61,23 @@ installs only this way, from the `.zip`.
   - a hole that fits an ISO metric screw clearance or tap drill: `m6_clearance`, `m5_tap`;
     other holes `hole_dia`, and their depth `hole_depth`;
   - a fillet `fillet_radius`, a chamfer `chamfer`, a shell `wall`;
-  - a cut extrude `pocket_depth`, a joined one `boss_height`, one that makes a new body
-    `plate_thickness` (or its own name, `base_thickness` for an extrude named Base);
+  - a cut extrude `pocket_depth`, a joined one `boss_height`, any other one (such as one that
+    makes a new body) `plate_thickness` (or its own name, `base_thickness` for an extrude named
+    Base). This needs the extrude to be read: in a design with many sketches it may not be (see
+    Limits), and then its distance is called `extrude_distance`;
   - a box `box_length`, `box_width`, `box_height` (or its own name: `block_length` for a box
-    named Block);
+    named Block), and a cylinder, cone, sphere or torus the same way (`cylinder_radius`);
   - a sketch dimension the sketch's name plus `_length`, `_width`, `_dia`, `_radius`, `_angle` or
     `_dim`.
-- Rows used more than once, and the main sizes (a box's length, width and height, the thickness of
-  the extrude that makes the body), are ticked. A number used once that is not a main size is
-  shown but not ticked; tick it yourself if you want it.
+- Rows used more than once, and the main sizes (the sizes of a box, cylinder, cone, sphere or
+  torus, and an extrude distance named `plate_thickness` or after its extrude), are ticked. A number used
+  once that is not a main size is shown but not ticked; tick it yourself if you want it. An
+  extrude that was not read (`extrude_distance`) is not a main size.
 - **Rename** does the same as a double-click on a row. A name has the letters `a` to `z`
   and `A` to `Z` (no accents), digits and `_`, does not start with a digit, has at most 64
-  characters, and is not a unit, function or constant (`mm`, `sin`, `pi`). `e`, `E` and names such
-  as `e1` are refused too, because SolidCraft reads `2e1` as 20.
+  characters, is not a unit, function or constant (`mm`, `sin`, `pi`), and is not the name of
+  another row or of a parameter that the design has. `e`, `E` and names such as `e1` are refused
+  too, because SolidCraft reads `2e1` as 20.
 - If the list is out of date when you press **Apply** (a number is new, gone, or has another value
   or proposed name), **Apply** refuses and asks you to scan again. A change that leaves the list the
   same, such as a new mirror, does not stop it.
@@ -104,8 +108,22 @@ set it to the size of another screw, rename it, and check the hole size yourself
 - Very large designs are refused with a message, before anything is changed: more than 10,000
   plain numbers or more than 20,000 features. A design whose numbers SolidCraft cannot hand to a
   plugin at once (over 1 MiB; one of SolidCraft's examples with about 5,200 feature numbers is
-  over) cannot be scanned. **Scan** reads the dimensions of at most 105 sketches.
-- The panel is in English only for now.
+  over) cannot be scanned.
+- **Scan** reads the details of at most 105 sketches and extrudes together, the sketches first.
+  The dimensions of a sketch past that budget are left out (the scan says so). An extrude past it
+  is still listed, but its distance gets the plain name `extrude_distance` and is ticked only when
+  the same number is used more than once.
+- Your ticks and names are kept in SolidCraft's storage for a plugin, which holds 64 KiB. A tick
+  or a new name that would take that record over 64 KiB is refused with a message, and nothing
+  changes. Only the rows whose tick or name you changed count, so this needs many changed rows
+  with long names. The rows that an **Apply** makes into parameters no longer count.
+- The panel is in English only in this release. Its texts are translated into 23 languages
+  (Arabic, Bulgarian, Czech, Danish, Dutch, Finnish, French, German, Hindi, Hungarian, Italian,
+  Japanese, Korean, Norwegian (Bokmål), Polish, Portuguese, Romanian, Russian, Simplified Chinese,
+  Spanish, Swedish, Turkish and Ukrainian), but SolidCraft does not yet tell a plugin which
+  language you use. They show only in a later release of the plugin, made once SolidCraft's
+  plugin API names your language. No native speaker has reviewed any of the translations;
+  corrections are welcome as an issue in CamCraftLabs.
 
 ## Updates
 
