@@ -190,7 +190,7 @@ are offset values.
 checker and LinuxCNC `rs274` (in its own throwaway container, through `lane/nc-sim-rs274.sh`) on
 the same programs and prints, per program, the errors that both found, that only rs274 found,
 and that only the checker found. rs274 is GPL: it runs as a separate program only, nothing of it
-is linked or copied. The workflow `postcheck-lane.yml` runs it over CamCraft's public Tormach and
+is linked or copied. The `postcheck_lane` job of `ci.yml` (CamCraftLabs#860 folded it from `postcheck-lane.yml`) runs it over CamCraft's public Tormach and
 LinuxCNC goldens; it reports and does not block.
 
 Agreement requires the block text to identify exactly one source line. If the text is repeated

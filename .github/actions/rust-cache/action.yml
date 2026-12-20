@@ -1,0 +1,21 @@
+# One shared cache for the Rust builds (CamCraftLabs#860): every job that builds
+# the workspace uses this action, so the tool jobs and the lanes do not rebuild
+# the dependencies from cold on a runner whose cache the `rust` job did not fill.
+# The key is the workspace lock file; the target directory is cached too, and
+# cargo rebuilds what a different toolchain or RUSTFLAGS invalidates.
+# Provenance: our own action; the layout follows GitHub's published caching
+# documentation for Actions.
+name: Rust cache
+description: Caches the cargo registry, the git dependencies and the workspace target directory under one shared key.
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ~/.cargo/registry
+          ~/.cargo/git
+          target
+        key: rust-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+        restore-keys: |
+          rust-${{ runner.os }}-

@@ -1,4 +1,4 @@
-"""Tests of the deploy order of ci.yml's `pages` job (CamCraftLabs#540): every waiting run is kept,
+"""Tests of the deploy order of the `pages` job (labs-site.yml since CamCraftLabs#860; CamCraftLabs#540): every waiting run is kept,
 and only the commit at the head of main is deployed.
 
     python3 -I -m unittest discover -s scripts/site -p 'test_*.py'
