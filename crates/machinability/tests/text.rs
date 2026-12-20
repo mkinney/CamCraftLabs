@@ -1,5 +1,5 @@
-//! The catalog of the finding texts (CamCraftLabs#711): a file whose texts are in the catalog has
-//! none in its code, every id in the code has a text, and every text of the catalog is used.
+//! The text catalog of the crate (CamCraftLabs#711): no text is written in the code, every id in
+//! the code has a text, and every text of the catalog is used.
 //! Provenance: our own tests.
 
 #[path = "../../plugin-panel/tests/code_text/mod.rs"]
@@ -9,10 +9,6 @@ use code_text::{literals, reads_as_text, sources};
 use machinability::text::{CATALOGS, language, tf};
 use std::collections::BTreeSet;
 use std::path::Path;
-
-/// The files whose texts are still in the code. Take a file out when its texts move to the
-/// catalog; a new file writes its texts there from the start.
-const NOT_YET: [&str; 2] = ["mcp.rs", "mcp_fix.rs"];
 
 /// Words in the code that no user reads there. They are compared with the words of a data file (the
 /// start of a source that is our own rule in rules/*.json, the list groups of materials.json), or
@@ -106,11 +102,11 @@ fn markup_is_no_text_but_the_words_in_it_are() {
 }
 
 #[test]
-fn no_text_is_written_in_the_code_of_a_moved_file() {
+fn no_text_is_written_in_the_code() {
     let code = code();
     let wrong: Vec<String> = code
         .iter()
-        .filter(|(file, _, s)| is_text(s) && !NOT_YET.contains(&file.as_str()))
+        .filter(|(_, _, s)| is_text(s))
         .filter(|(file, _, s)| !NO_TEXTS.contains(&(file.as_str(), s.as_str())))
         .map(|(file, line, s)| format!("{file}:{line}: \"{s}\""))
         .collect();
@@ -119,10 +115,6 @@ fn no_text_is_written_in_the_code_of_a_moved_file() {
         "move these texts to src/text/en/:\n{}",
         wrong.join("\n")
     );
-    for known in NOT_YET {
-        let still = code.iter().any(|(f, _, s)| f == known && is_text(s));
-        assert!(still, "{known} has no text in its code: take it out");
-    }
     for (file, word) in NO_TEXTS {
         let still = code.iter().any(|(f, _, s)| f == file && s == word);
         assert!(still, "{file} has no \"{word}\" in its code: take it out");
