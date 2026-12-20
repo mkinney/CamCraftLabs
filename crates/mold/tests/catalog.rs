@@ -317,6 +317,7 @@ fn every_placeholder_of_the_page_the_report_and_the_command_line_is_filled() {
         (&["--snap", "q"], "snap arm: faces 'q'"),
         (&["--texture", "q"], "texture 'q': the depth"),
         (&["--texture", "1:q"], "texture '1:q': faces"),
+        (&["--texture", "25"], "deg of draft, which no wall can have"),
     ] {
         let text = run(&[&[part.as_str()], options].concat());
         assert!(text.contains(want), "{options:?}: {text}");
