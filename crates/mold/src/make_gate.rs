@@ -6,6 +6,7 @@
 //! Provenance: our own code; the numbers and their book pages are in data/mold/rules.json and
 //! docs/decisions/577-gate-types.md (Menges, Gastrow, Campo, Bryce, ERIC ED422492).
 
+use crate::catalog::{f2, t, tr};
 use crate::make_plan::{Cut, r4v};
 use crate::rules::Rules;
 use crate::shape::Shape;
@@ -43,9 +44,7 @@ impl GateKind {
             "tunnel" | "submarine" => GateKind::Tunnel,
             "pin" | "pinpoint" => GateKind::Pin,
             other => {
-                return Err(format!(
-                    "gate '{other}': use edge, fan, tab, tunnel (submarine) or pin (pinpoint)"
-                ));
+                return Err(tr!("make.gate.unknown", name = other));
             }
         })
     }
@@ -76,10 +75,7 @@ impl GateKind {
 pub fn refuse_gravity(kind: GateKind) -> Result<(), String> {
     match kind {
         GateKind::Edge => Ok(()),
-        _ => Err(format!(
-            "mold make: the {} gate is for an injection mold; a gravity mold has its own ingates (CAST-*)",
-            kind.name()
-        )),
+        _ => Err(tr!("make.gate.gravity", gate = kind.name())),
     }
 }
 
@@ -149,9 +145,6 @@ pub struct Layout {
     pub note: String,
 }
 
-/// The note of the edge gate (the text of CamCraftLabs#234).
-const EDGE_NOTE: &str = "MOLD-GATE: one edge gate at the part's -X side at the parting plane; MOLD-VENT: one cavity vent at the +X side and one at the runner end. Move them if the last place to fill is elsewhere.";
-
 /// Steps of a fan's flare: the fan is cut as boxes inside its outline (our own choice: the
 /// script has no wedge, and a step inside the outline never widens the fan past its rule).
 const FAN_STEPS: usize = 4;
@@ -178,7 +171,7 @@ pub fn layout(kind: GateKind, rules: &Rules, at: &GateIn) -> Result<Layout, Stri
     let [gd, gw, land] = at.edge;
     let lay = match kind {
         GateKind::Pin => {
-            return Err("mold make: a pin gate is laid out with its three-plate mold (make_three_plate), not on a two-plate mold".into());
+            return Err(t("make.gate.pin_two_plate").into());
         }
         // The gate reaches 0.5 mm into the cavity so that it meets it (our own choice).
         GateKind::Edge => Layout {
@@ -190,11 +183,11 @@ pub fn layout(kind: GateKind, rules: &Rules, at: &GateIn) -> Result<Layout, Stri
             channel: at.edge,
             reach: land,
             cuts: vec![cut(
-                "Gate",
+                t("make.piece.gate"),
                 "MOLD-GATE",
                 boxed(g[0] - land - d_r / 2.0, g[0] + 0.5, g[1], gw, p, p + gd),
             )],
-            note: EDGE_NOTE.into(),
+            note: t("make.gate.edge").into(),
         },
         GateKind::Fan => fan(rules, at)?,
         GateKind::Tab => tab(rules, at)?,
@@ -241,7 +234,7 @@ fn fan(rules: &Rules, at: &GateIn) -> Result<Layout, String> {
             };
             let w = gw + (wide - gw) * t(i);
             cuts.push(cut(
-                &format!("Fan gate step {}", i + 1),
+                &tr!("make.piece.fan.step", n = i + 1),
                 "MOLD-GATE-FAN",
                 boxed(x0, x_re + flare * t(i + 1), g[1], w, p, p + depth),
             ));
@@ -253,7 +246,7 @@ fn fan(rules: &Rules, at: &GateIn) -> Result<Layout, String> {
         g[0] - land
     };
     cuts.push(cut(
-        "Fan gate land",
+        t("make.piece.fan.land"),
         "MOLD-GATE-FAN",
         boxed(x_land, g[0] + 0.5, g[1], wide, p, p + depth),
     ));
@@ -268,9 +261,12 @@ fn fan(rules: &Rules, at: &GateIn) -> Result<Layout, String> {
         channel: [depth, wide, land],
         reach: land + flare,
         cuts,
-        note: format!(
-            "MOLD-GATE-FAN: a fan gate at the part's -X side, {:.2} mm deep, {:.2} mm wide at the runner and {:.2} mm at the part, cut as {} steps inside its outline; trim it by hand. MOLD-VENT: one cavity vent at the +X side and one at the runner end.",
-            depth, gw, wide, FAN_STEPS
+        note: tr!(
+            "make.gate.fan",
+            depth = f2(depth),
+            narrow = f2(gw),
+            wide = f2(wide),
+            n = FAN_STEPS
         ),
     })
 }
@@ -278,23 +274,23 @@ fn fan(rules: &Rules, at: &GateIn) -> Result<Layout, String> {
 /// A tab gate (MOLD-GATE-TAB): a tab as deep as the wall's share of the rule, beside the part,
 /// fed by an edge gate of MOLD-GATE's sizes.
 fn tab(rules: &Rules, at: &GateIn) -> Result<Layout, String> {
-    let t = |k: &str| rules.limit("MOLD-GATE-TAB", k);
+    let u = |k: &str| rules.limit("MOLD-GATE-TAB", k);
     let (g, p, d_r) = (at.g, at.parting, at.runner);
     let [gd, gw, land] = at.edge;
-    let tab_depth = at.wall * t("depth_wall_ratio")?;
-    let tab_width = t("width_min_mm")?.max(t("width_gate_widths")? * gw);
+    let tab_depth = at.wall * u("depth_wall_ratio")?;
+    let tab_width = u("width_min_mm")?.max(u("width_gate_widths")? * gw);
     // A square tab (our own choice: no source gives its length).
     let tab_length = tab_width;
     let x_tab = g[0] - tab_length;
     let x_re = x_tab - land;
     let cuts = vec![
         cut(
-            "Tab",
+            t("make.piece.tab"),
             "MOLD-GATE-TAB",
             boxed(x_tab, g[0] + 0.5, g[1], tab_width, p, p + tab_depth),
         ),
         cut(
-            "Tab gate",
+            t("make.piece.tab.gate"),
             "MOLD-GATE-TAB",
             boxed(x_re - d_r / 2.0, x_tab + 0.5, g[1], gw, p, p + gd),
         ),
@@ -311,9 +307,11 @@ fn tab(rules: &Rules, at: &GateIn) -> Result<Layout, String> {
         channel: at.edge,
         reach: tab_length + land,
         cuts,
-        note: format!(
-            "MOLD-GATE-TAB: a gate into a {:.2} x {:.2} mm tab, {:.2} mm deep, at the part's -X side; cut the tab off the part. The tab's sizes are our own picks until a book gives them (OPEN-TAB-GATE-SIZE). MOLD-VENT: one cavity vent at the +X side and one at the runner end.",
-            tab_length, tab_width, tab_depth
+        note: tr!(
+            "make.gate.tab",
+            length = f2(tab_length),
+            width = f2(tab_width),
+            depth = f2(tab_depth)
         ),
     })
 }
@@ -330,13 +328,13 @@ fn clear_of_part(cuts: &[Cut], x_gate: f64, in_part: &dyn Fn(V) -> bool) -> Resu
                     let f = |a: usize, m: usize| a as f64 / N as f64 * (hi[m] - lo[m]) + lo[m];
                     let q = [f(i, 0), f(j, 1), f(k, 2)];
                     if q[0] < x_gate - 0.05 && c.shape.contains(q) && in_part(q) {
-                        return Err(format!(
-                            "mold make: the {} ({}) would cut into the part at ({:.2}, {:.2}, {:.2}); use another gate type",
-                            c.piece.to_lowercase(),
-                            c.rule,
-                            q[0],
-                            q[1],
-                            q[2]
+                        return Err(tr!(
+                            "make.gate.meets_part",
+                            piece = c.piece.to_lowercase(),
+                            rule = c.rule,
+                            x = f2(q[0]),
+                            y = f2(q[1]),
+                            z = f2(q[2])
                         ));
                     }
                 }

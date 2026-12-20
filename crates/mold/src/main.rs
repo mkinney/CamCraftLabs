@@ -109,7 +109,7 @@ fn run(args: &[String]) -> Result<(), String> {
         _ => Err(format!(
             "{}{}\n{}",
             t("cli.check.usage"),
-            mold::make_cli::USAGE,
+            t("cli.make.usage"),
             t("cli.render.usage")
         )),
     }

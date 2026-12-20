@@ -6,6 +6,7 @@
 //! pp. 2-6) as data/mold/rules.json holds them; our own picks are in
 //! docs/decisions/608-three-plate.md.
 
+use crate::catalog::{f1, f2, t, tr};
 use crate::gate_place::GateChoice;
 use crate::gate_side::first_hit;
 use crate::mesh::Tri;
@@ -126,14 +127,11 @@ fn blocked(i: &Input, at: V) -> Option<String> {
     let g = (i.sc)(at);
     let r = i.drop.orifice / 2.0;
     if !ring(i, [g[0], g[1], g[2] + 0.02], r + EDGE_MM, true) {
-        return Some(format!(
-            "the face has no room for a {:.2} mm orifice",
-            2.0 * r
-        ));
+        return Some(tr!("make.pin.no_room", d = f2(2.0 * r)));
     }
     let top = START_MM - i.drop.land + 0.05;
     if !ring(i, [g[0], g[1], g[2] + top], r, true) {
-        return Some(format!("the part is thinner than {top:.2} mm there"));
+        return Some(tr!("make.pin.thin_part", min = f2(top)));
     }
     let mut depth = 0.05;
     while g[2] - depth > i.low {
@@ -143,10 +141,7 @@ fn blocked(i: &Input, at: V) -> Option<String> {
             .iter()
             .all(|m| ring(i, c, r + m * i.drop.margin, false))
         {
-            return Some(format!(
-                "the drop would come within {:.1} mm of the cavity beside it",
-                i.drop.margin
-            ));
+            return Some(tr!("make.pin.near_cavity", margin = f1(i.drop.margin)));
         }
         depth += 0.5;
     }
@@ -174,7 +169,7 @@ fn place(i: &Input, at: V, face: usize) -> Option<PinPlace> {
 
 /// The user's point: on the lowest flat face under it that takes the gate.
 fn named(i: &Input, xy: [f64; 2]) -> Result<PinPlace, String> {
-    let mut why = "no flat face that faces the floating plate is there".to_string();
+    let mut why = t("make.pin.no_face").to_string();
     for (id, z) in faces(i) {
         if !flat(i.brep, id)
             .iter()
@@ -186,16 +181,17 @@ fn named(i: &Input, xy: [f64; 2]) -> Result<PinPlace, String> {
         match (blocked(i, at), place(i, at, id)) {
             (None, Some(mut g)) => {
                 g.by_user = true;
-                g.reason = "the place given by --gate-at".into();
+                g.reason = t("make.pin.reason.by_user").into();
                 return Ok(g);
             }
             (Some(w), _) => why = w,
             (None, None) => {}
         }
     }
-    Err(format!(
-        "--gate-at {:.3},{:.3}: a pin gate cannot go there: {why}",
-        xy[0], xy[1]
+    Err(tr!(
+        "make.pin.refused",
+        at = format!("{:.3},{:.3}", xy[0], xy[1]),
+        why = why
     ))
 }
 
@@ -204,10 +200,7 @@ pub fn choose(i: &Input) -> Result<PinPlace, String> {
     match i.choice {
         Some(GateChoice::Near(xy)) => return named(i, *xy),
         Some(GateChoice::Side(s)) => {
-            return Err(format!(
-                "--gate-at {}: a pin gate goes on a flat face under the part, not on a side; give a point X,Y",
-                s.label()
-            ));
+            return Err(tr!("make.pin.side", side = s.label()));
         }
         None => {}
     }
@@ -239,19 +232,14 @@ pub fn choose(i: &Input) -> Result<PinPlace, String> {
     });
     let thick = |g: &&PinPlace| g.thickness_mm >= WALL_SHARE * i.wall;
     let free = |g: &&PinPlace| blocked(i, g.at).is_none();
-    let (g, thin) = match all.iter().filter(thick).find(free) {
-        Some(g) => (g, ""),
+    let (g, reason) = match all.iter().filter(thick).find(free) {
+        Some(g) => (g, "make.pin.reason"),
         None => (
-            all.iter().find(free).ok_or(
-                "mold make: a pin gate needs a flat face of the part that faces the floating plate (-Z, at or below the parting plane), not cosmetic, with room for the orifice and steel round the drop (MOLD-GATE-PIN); the part has none, so use --gate edge, fan, tab or tunnel",
-            )?,
-            "; the section over it is thinner than the part's wall, so the rest of the part packs badly",
+            all.iter().find(free).ok_or(t("make.pin.none"))?,
+            "make.pin.reason.thin",
         ),
     };
     let mut g = g.clone();
-    g.reason = format!(
-        "the shortest longest flow path ({:.1} mm) on a flat face that faces the floating plate{thin}",
-        g.flow_mm
-    );
+    g.reason = tr!(reason, flow = f1(g.flow_mm));
     Ok(g)
 }
