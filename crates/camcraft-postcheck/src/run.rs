@@ -170,6 +170,8 @@ impl<'a> Ctx<'a> {
         let before = Before {
             comp: self.state.comp,
             plane: self.state.plane,
+            side: self.state.comp_side,
+            d: self.state.comp_d,
         };
         let fx = self.state.apply_modes(b);
         if fx.tool_change {

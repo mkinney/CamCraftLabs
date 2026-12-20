@@ -64,7 +64,8 @@ impl Rule {
             | Rule::PlaneUnderComp { fact, severity, .. }
             | Rule::CodeUnderComp { fact, severity, .. }
             | Rule::CompInArcMode { fact, severity, .. }
-            | Rule::CompArc { fact, severity, .. } => (fact, *severity),
+            | Rule::CompArc { fact, severity, .. }
+            | Rule::CompChangeInArc { fact, severity } => (fact, *severity),
         }
     }
 
@@ -100,7 +101,8 @@ impl Rule {
             | Rule::PlaneUnderComp { .. }
             | Rule::CodeUnderComp { .. }
             | Rule::CompInArcMode { .. }
-            | Rule::CompArc { .. } => C::CutterComp,
+            | Rule::CompArc { .. }
+            | Rule::CompChangeInArc { .. } => C::CutterComp,
         }
     }
 }
