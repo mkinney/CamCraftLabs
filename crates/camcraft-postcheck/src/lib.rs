@@ -13,6 +13,7 @@ pub mod binding;
 mod blocks;
 mod comp;
 mod cycle;
+mod cycle_words;
 mod flow;
 pub mod known;
 pub mod limits;

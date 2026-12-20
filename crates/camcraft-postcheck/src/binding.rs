@@ -120,6 +120,18 @@ pub enum Rule {
     CycleUnderComp { severity: Severity, fact: FactRef },
     /// No canned cycle in inverse-time feed mode (G93).
     CycleInverseTime { severity: Severity, fact: FactRef },
+    /// The repeat count L of a cycle block is a positive integer.
+    CycleRepeatCount { severity: Severity, fact: FactRef },
+    /// The dwell P of these cycles is not negative.
+    CycleDwellNegative {
+        codes: Vec<String>,
+        severity: Severity,
+        fact: FactRef,
+    },
+    /// A cycle block has no rotary axis word (A, B, C).
+    CycleRotaryAxis { severity: Severity, fact: FactRef },
+    /// A cycle block does not mix X, Y, Z words with U, V, W words.
+    CycleMixedAxes { severity: Severity, fact: FactRef },
     /// Axis words after G80 with no new motion code.
     AxisAfterCancel { severity: Severity, fact: FactRef },
     /// The program sets this state before its first motion.
