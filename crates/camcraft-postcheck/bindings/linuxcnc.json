@@ -179,11 +179,27 @@
      "fact": {"subject": "M66", "qualifier": "", "predicate": "alarm_if", "object": "Q is zero when L is non-zero", "source": "LinuxCNC Documentation (PDF)", "page": 983}},
     {"check": "block-words", "codes": ["M66"], "form": {"zero_with": ["L", "E"]}, "severity": "error",
      "fact": {"subject": "M66", "qualifier": "", "predicate": "conflicts_with", "object": "analog input E with non-zero L wait mode", "source": "LinuxCNC Documentation (PDF)", "page": 983}},
+    {"check": "axis-word-required", "codes": ["G92"], "severity": "error",
+     "fact": {"subject": "G92", "qualifier": "", "predicate": "alarm_if", "object": "all axis words are omitted", "source": "LinuxCNC Documentation (PDF)", "page": 974}},
     {"check": "offset-number", "l": [2], "min": 0, "max": 9, "severity": "error",
      "fact": {"subject": "G10 L2", "qualifier": "", "predicate": "alarm_if", "object": "P is not an integer from 0 to 9", "source": "LinuxCNC Documentation (PDF)", "page": 942}},
     {"check": "offset-number", "l": [20], "min": 0, "max": 9, "severity": "error",
      "fact": {"subject": "G10 L20", "qualifier": "", "predicate": "alarm_if", "object": "P is not an integer from 0 to 9", "source": "LinuxCNC Documentation (PDF)", "page": 944}},
     {"check": "comp-arc", "at": "cancel", "severity": "error",
-     "fact": {"subject": "G40", "qualifier": "", "predicate": "alarm_if", "object": "G2 or G3 arc follows G40", "source": "LinuxCNC Documentation (PDF)", "page": 950}}
+     "fact": {"subject": "G40", "qualifier": "", "predicate": "alarm_if", "object": "G2 or G3 arc follows G40", "source": "LinuxCNC Documentation (PDF)", "page": 950}},
+    {"check": "io-words", "codes": ["M62"], "words": "P", "severity": "error",
+     "fact": {"subject": "M62", "qualifier": "", "predicate": "requires_word", "object": "P", "source": "LinuxCNC Documentation (PDF)", "page": 982}},
+    {"check": "io-words", "codes": ["M63"], "words": "P", "severity": "error",
+     "fact": {"subject": "M63", "qualifier": "", "predicate": "requires_word", "object": "P", "source": "LinuxCNC Documentation (PDF)", "page": 982}},
+    {"check": "io-words", "codes": ["M64"], "words": "P", "severity": "error",
+     "fact": {"subject": "M64", "qualifier": "", "predicate": "requires_word", "object": "P", "source": "LinuxCNC Documentation (PDF)", "page": 982}},
+    {"check": "io-words", "codes": ["M65"], "words": "P", "severity": "error",
+     "fact": {"subject": "M65", "qualifier": "", "predicate": "requires_word", "object": "P", "source": "LinuxCNC Documentation (PDF)", "page": 982}},
+    {"check": "io-words", "codes": ["M66"], "words": "PE", "any": true, "severity": "error",
+     "fact": {"subject": "M66", "qualifier": "", "predicate": "requires_word", "object": "P or E", "source": "LinuxCNC Documentation (PDF)", "page": 982}},
+    {"check": "io-words", "codes": ["M67"], "words": "EQ", "severity": "error",
+     "fact": {"subject": "M67", "qualifier": "", "predicate": "requires_word", "object": "E, Q", "source": "LinuxCNC Documentation (PDF)", "page": 983}},
+    {"check": "io-words", "codes": ["M68"], "words": "EQ", "severity": "error",
+     "fact": {"subject": "M68", "qualifier": "", "predicate": "requires_word", "object": "E, Q", "source": "LinuxCNC Documentation (PDF)", "page": 984}}
   ]
 }

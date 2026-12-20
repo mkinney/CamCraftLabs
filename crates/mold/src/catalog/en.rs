@@ -239,13 +239,16 @@ const S_TO_W: Entries = &[
     ("wall_var.place.thinner", "the thinner walls, faces {faces} near {at}"),
     ("wall_var.what", "the main walls go from {thin} to {thick} mm, {percent} % of the nominal wall"),
     ("wall_var.why", "{material} is {family}. The main walls are measured without ribs, bosses, thick sections, marked flow leaders and regions under {percent} % of the wall area (our own choice). The taper that the required draft gives a wall along the pull does not count."),
-    // Warp of a glass-filled resin. `{glass}` is the resin's own note in data/mold/materials.json.
+    // Warp of a glass-filled resin. `{glass}` and `{share}` are the resin's own notes in
+    // data/mold/materials.json. `s` and `f` are symbols and stay as they are.
+    ("warp.factors", "The cavity takes (1 + s) across the flow and (1 + f s) along it: s is the shrinkage across the flow, f is {share} ({source}). Confirm s and f with the resin maker or a trial."),
     ("warp.gate.what", "{material} shrinks less along the flow than across it, and with this gate place the flow is not one direction: check the warp with a fill study"),
     ("warp.limit", "warp risk above {min} mm"),
     ("warp.measure", "flow {flow} mm"),
+    ("warp.no_source", "No checked source gives a shrinkage in per cent for each direction (OPEN-RESIN-SHRINK)."),
     ("warp.one_way.what", "one scale factor cannot fit {material}: it shrinks less along the flow than across it, and the flow runs about {flow} mm one way, so expect warp"),
     ("warp.place", "far end of the flow, F{face}"),
     ("warp.shape.what", "{material} shrinks less along the flow than across it, and this is not a thin flat or box-like part, so the flow may not be one direction: check the warp with a fill study"),
     ("warp.suggested", "No gate is set: the suggested gate (MOLD-GATE) is used."),
-    ("warp.why", "{material}: {glass} ({source}). No cited number for each direction is in the data yet (OPEN-RESIN-SHRINK)."),
+    ("warp.why", "{material}: {glass} ({source})."),
 ];

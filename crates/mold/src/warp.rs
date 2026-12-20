@@ -2,7 +2,8 @@
 //! across it, but the cavity takes one scale factor, so a long part with a one-way flow warps.
 //! The flow direction is an estimate from the part's long axis and the gates, not a fill study.
 //! Provenance: our own code; the rule and its sources (Beaumont, Malloy) are in
-//! data/mold/rules.json, the resin's shrinkage note (DARCOM-P 706-314) in materials.json.
+//! data/mold/rules.json, the resin's shrinkage note (DARCOM-P 706-314) and the along-flow share
+//! (Beaumont, PDF p. 42) in materials.json.
 
 use crate::catalog::{f0, f1, sentences, tr};
 use crate::hit::{Hit, HitSpec, hit};
@@ -181,6 +182,16 @@ pub fn check(
             tr!("warp.gate.what", material = mat.name),
         ),
     };
+    // The two scale factors of the cavity (CamCraftLabs#645). They hold only where the flow runs
+    // one way; on the other parts no direction is "along the flow", so they are not printed.
+    let factors = match (&mat.shrink_flow, one_way) {
+        (Some(share), Some(_)) if flat => tr!(
+            "warp.factors",
+            share = share.text.as_deref().unwrap_or_default(),
+            source = share.cite(rules)
+        ),
+        _ => String::new(),
+    };
     let gate = if gating.set.is_empty() {
         tr!("warp.suggested")
     } else {
@@ -205,6 +216,8 @@ pub fn check(
                     glass = glass.text.as_deref().unwrap_or_default(),
                     source = glass.cite(rules)
                 ),
+                factors,
+                tr!("warp.no_source"),
             ]),
             first_fix: None,
             faces: vec![face],

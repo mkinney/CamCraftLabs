@@ -89,6 +89,15 @@ pub struct ArcTolerance {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "check", rename_all = "kebab-case", deny_unknown_fields)]
 pub enum Rule {
+    /// These I/O codes require words in their own block. With `any`, one listed word suffices.
+    IoWords {
+        codes: Vec<String>,
+        words: String,
+        #[serde(default)]
+        any: bool,
+        severity: Severity,
+        fact: FactRef,
+    },
     /// At most one code of each listed modal group in one block.
     ModalGroup {
         /// The group as the fact names it, e.g. `Group 1 (Motion)`.
@@ -252,6 +261,12 @@ pub enum Rule {
     BlockWords {
         codes: Vec<String>,
         form: WordForm,
+        severity: Severity,
+        fact: FactRef,
+    },
+    /// A block with one of these codes has at least one axis word (G92 sets the offset from them).
+    AxisWordRequired {
+        codes: Vec<String>,
         severity: Severity,
         fact: FactRef,
     },
