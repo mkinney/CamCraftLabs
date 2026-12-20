@@ -14,9 +14,12 @@ from camcraft_terms import tsv  # noqa: E402
 GLOSSARY = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'data', 'glossary')
 COLUMNS = ['rank', 'term', 'meaning', 'language', 'native_term', 'source', 'confidence', 'origin', 'note']
 # file name -> (language, kind); the kind of a plain <lang>.tsv is None
-LANG_FILE = re.compile(r'^([a-z]{2}(?:-CN)?)(?:-(review|books|books-2|camcraft|solidcraft|wikidata))?\.tsv$')
-ORIGIN = {None: 'termbase', 'books-2': 'books'}
-ORIGINS = ['native-review', 'books', 'termbase', 'camcraft', 'solidcraft', 'wikidata']
+LANG_FILE = re.compile(
+    r'^([a-z]{2}(?:-CN)?)(?:-(review|books|books-2|camcraft|solidcraft|vendor|vendor-2|wikidata))?\.tsv$')
+# vendor: the Haas manuals (always low); vendor-2: pass 4, HEIDENHAIN, SINUMERIK and Hypertherm (high when two agree)
+ORIGIN = {None: 'termbase', 'books-2': 'books', 'vendor': 'vendor-manual', 'vendor-2': 'vendor-manual'}
+# a vendor manual in a maker's translation reads below a technical book and above Wikidata
+ORIGINS = ['native-review', 'books', 'termbase', 'camcraft', 'solidcraft', 'vendor-manual', 'wikidata']
 CONFIDENCE = ['high', 'medium', 'low']
 HEADER = [
     '# provenance: shop-term glossary (CamCraftLabs#593), joined from data/glossary by scripts/glossary/termbase.py.',
@@ -26,6 +29,8 @@ HEADER = [
     '# Contains information licensed under the Open Government Licence – Canada (TERMIUM Plus).',
     '# UI terms from SolidCraft, © SolidCraft contributors, MIT OR Apache-2.0. Book ids: data/glossary/book-sources.tsv.',
     '# Labels from Wikidata (CC0), cited by item id (wikidata Q...); always low confidence.',
+    '# Vendor-manual rows (origin vendor-manual): maker translations, term and page only; Haas rows always low, other',
+    '#   makers high where two independent sources agree (ids: data/glossary/vendor-sources.tsv).',
     '# Check the attribution wording (data/glossary/README.md) before this file is published elsewhere.',
 ]
 
