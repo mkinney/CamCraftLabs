@@ -92,6 +92,9 @@ private design in view:
 the other two plugins show theirs), in `template.rs` and in the README. 06 and 07 need the published
 repository, so they are taken after the release.
 
-Add each file to `EXTRAS` in `repo_files.py`, the 1200 x 900 ones to `GALLERY` in `workshop.py`, all
-of them to `crates/plugin-release/tests/template.rs` and to the README. `05-applied.png` is then the
+Add each file to `EXTRAS` in `repo_files.py`, the 4:3 ones (1200 x 900 or larger) to `GALLERY` in
+`workshop.py`, all of them to `crates/plugin-release/tests/template.rs` and to the README. A gallery
+picture also gets its section on the Workshop's page, `repo/docs/workshop.md`, in the gallery's
+order, with a one-sentence caption as its alt text
+([machinability-plugin-release.md](machinability-plugin-release.md), "Page"). `05-applied.png` is then the
 better cover: the other two plugins' covers show their panel.
