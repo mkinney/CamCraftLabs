@@ -225,7 +225,6 @@ the review importer retains these translations and their accepted ledger status.
   note says `same as book` or `differs from book: ...`. Where we found that an entry covers only
   part of the meaning, the cell is at most `medium` and its note starts with the sense it covers (for
   example `sheet metal only; not a drawing sheet`): do not use it for the other sense.
-
 - **SolidCraft's catalogs** `assets/locales/{ja,zh,ar,de,ko}.json` (`zh` is filed here as zh-CN),
   read at `upstream/main`. SolidCraft's i18n check calls ja, zh and ar complete and de and ko
   partial. Source column: `SolidCraft <catalog file>@<short sha> <message id>`, the id being the
@@ -238,7 +237,6 @@ the review importer retains these translations and their accepted ledger status.
 - **CamCraft's catalog** `assets/i18n/zh-CN.toml` at `upstream/main`, its entries and the
   translator's term list in the header. Source column: `CamCraft assets/i18n/zh-CN.toml@<short sha>
   line <n>` or `term list (lines 8-9)`.
-
 - **Books, dictionaries and manuals** (book pass): listed with their citations in
   `book-sources.tsv`, read in a private library. Only the native term and the page are recorded,
   never a definition, an example or a sentence. Haas operator manuals are cited the same way (term
@@ -304,8 +302,7 @@ first-pass rows were read again for the high-risk senses before they came in (no
   bg th and tr above: the word may be the curve only, and the pages were not read again. The ko rows cite
   control makers' programming manuals and were left as they were.
 - `maker's translation, reads as machine-made`: the December 2025 Haas manuals in Polish and
-  Italian. Such a row is always `low`. Its rows are now in `pl-vendor.tsv` and `it-vendor.tsv` (see
-  below).
+  Italian. Such a row is always `low`, and is now in `pl-vendor.tsv` or `it-vendor.tsv` (see below).
 - *Spot drill* is still blank in most languages: the books name the centre drill only.
 
 ## Haas NGC manuals in three languages, 2026-12-19
@@ -379,8 +376,7 @@ The scripts are in `scripts/glossary/` (Python 3, standard library only, run wit
     entries after the `# gap fill 2026-12-18` line of `reviewed-entries.tsv`, read from the two shop
     subsets; it never changes a cell that has a native term or a Romanian term with a native review.
 
-The counts are a guide, not an exact measure: a term is counted in every string that contains the
-word, in any sense.
+The counts are a guide: a term is counted in every string that contains the word, in any sense.
 
 ## What waits
 
@@ -398,5 +394,4 @@ word, in any sense.
 - **CAM and CAD software words** (tab, link, stepover, rest machining, waterline, loft, dogbone,
   ...) are rare in books in any language; most of the `no source found` cells are these.
 - Terms ranked 301 and below (pass 4 filled the ones its manuals use).
-- The `app UI string` rows have had no sense review by a native speaker; only the Romanian terms
-  have a native review so far.
+- No native speaker has reviewed the sense of the `app UI string` rows; only Romanian has a review.
