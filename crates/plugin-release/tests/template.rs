@@ -131,6 +131,14 @@ fn the_repository_holds_only_the_release_files() {
                 "docs/images/05-applied.png",
             ]);
         }
+        // Moldability: the issue forms (#834).
+        if id == "moldability" {
+            expected.extend_from_slice(&[
+                ".github/ISSUE_TEMPLATE/bug.yml",
+                ".github/ISSUE_TEMPLATE/config.yml",
+                ".github/ISSUE_TEMPLATE/idea.yml",
+            ]);
+        }
         // CamCraftLabs#431: the moldability README's screenshots, all or none
         // (they are taken on a desktop, docs/moldability-plugin.md).
         if id == "moldability" && list.iter().any(|f| f.starts_with("docs/images/")) {

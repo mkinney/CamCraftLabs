@@ -50,6 +50,10 @@ EXTRAS = {
         workshop.COVER,
         workshop.DESCRIPTION,
         *workshop.GALLERY["moldability"],
+        # CamCraftLabs#834: the issue forms.
+        ".github/ISSUE_TEMPLATE/bug.yml",
+        ".github/ISSUE_TEMPLATE/config.yml",
+        ".github/ISSUE_TEMPLATE/idea.yml",
         "docs/images/02-install-from-github.png",
         "docs/images/03-permission-screen.png",
     },
