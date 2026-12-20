@@ -13,6 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python3 -I lea
 import additions  # noqa: E402
 import build  # noqa: E402
 import changed  # noqa: E402
+import checks  # noqa: E402
 import feedback  # noqa: E402
 import jobs  # noqa: E402
 import links  # noqa: E402
@@ -225,8 +226,20 @@ def main(argv=None) -> int:
         if name == 'check':
             p.add_argument('--strict-glossary', action='store_true', help='fail on a glossary violation too')
             p.add_argument('--report', help='write the result as JSON')
+    pair = sub.add_parser('check-pair', help='compare two local Markdown pages without a memory')
+    pair.add_argument('source', help='English Markdown file')
+    pair.add_argument('translation', help='translated Markdown file')
     a = ap.parse_args(argv)
     try:
+        if a.cmd == 'check-pair':
+            with open(a.source, encoding='utf-8', newline='') as fh:
+                source = fh.read()
+            with open(a.translation, encoding='utf-8', newline='') as fh:
+                target = fh.read()
+            errors = checks.page_errors(source, target)
+            for error in errors:
+                print(error)
+            return 1 if errors else 0
         src = Source(a.repo, a.ref, a.path, PROJECTS[a.project], getattr(a, 'page', []))
         if src.project.mdbook and getattr(a, 'layout', 'folder') != 'folder':
             raise ValueError('an mdBook has one folder for each language: use --layout folder')
