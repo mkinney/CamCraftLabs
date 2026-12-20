@@ -3,6 +3,7 @@
 //! places. Every finding stays in the report; a group only names its findings.
 //! Provenance: our own code.
 
+use crate::text::{one_or, t, tr};
 use findings::{Finding, Severity};
 use serde::Serialize;
 
@@ -79,20 +80,25 @@ pub fn group(findings: &[Finding]) -> (Vec<Group>, Vec<usize>) {
     (groups, of)
 }
 
-fn plural(n: usize, one: &str, many: &str) -> String {
-    format!("{n} {}", if n == 1 { one } else { many })
+/// `1 place`, `72 places`.
+fn places_text(n: usize) -> String {
+    tr!(
+        one_or(n, "problems.place.one", "problems.place.other"),
+        n = n
+    )
 }
 
 /// The summary line: "1 problem in 72 places", or "no findings".
 pub fn summary(groups: &[Group]) -> String {
     if groups.is_empty() {
-        return "no findings".into();
+        return t("problems.none").into();
     }
     let places: usize = groups.iter().map(|g| g.count).sum();
-    format!(
-        "{} in {}",
-        plural(groups.len(), "problem", "problems"),
-        plural(places, "place", "places")
+    let n = groups.len();
+    tr!(
+        one_or(n, "problems.in.one", "problems.in.other"),
+        n = n,
+        places = places_text(places)
     )
 }
 
@@ -125,11 +131,11 @@ pub fn render_text(findings: &[Finding], groups: &[Group]) -> String {
             g.severity.label(),
             g.rule_id,
             g.title,
-            plural(g.count, "place", "places")
+            places_text(g.count)
         ));
         // The body of the shared form (reason, measure, source, fixes) once.
         s.push_str(one.split_once('\n').map_or("", |(_, body)| body));
-        s.push_str(&format!("    places ({}):\n", g.count));
+        s.push_str(&format!("    {}\n", tr!("problems.list", n = g.count)));
         for (k, p) in places(findings, g).enumerate() {
             s.push_str(&format!("      {}. {}\n", k + 1, place(p)));
         }

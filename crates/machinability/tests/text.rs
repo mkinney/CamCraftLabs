@@ -12,30 +12,21 @@ use std::path::Path;
 
 /// The files whose texts are still in the code. Take a file out when its texts move to the
 /// catalog; a new file writes its texts there from the start.
-const NOT_YET: [&str; 25] = [
+const NOT_YET: [&str; 16] = [
     "analysis.rs",
     "brep.rs",
     "card.rs",
     "cbore_table.rs",
     "closeup.rs",
-    "groups.rs",
-    "hold.rs",
-    "machines.rs",
     "main.rs",
-    "material.rs",
     "material_list.rs",
     "mcp.rs",
     "mcp_fix.rs",
-    "near.rs",
     "page.rs",
-    "plan.rs",
     "reader.rs",
     "render.rs",
     "rules.rs",
     "settings.rs",
-    "specs.rs",
-    "stock.rs",
-    "summary.rs",
     "table.rs",
     "textout.rs",
 ];

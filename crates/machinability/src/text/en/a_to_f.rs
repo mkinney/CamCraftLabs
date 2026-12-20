@@ -105,6 +105,10 @@ pub const ENTRIES: Entries = &[
     // A data file of the program that does not read. `{error}` is the reader's own, in English.
     ("data.finish", "machinability finish.json: {error}"),
     ("data.freeform", "machinability freeform.json: {error}"),
+    ("data.machine_file", "machine file {id}: {error}"),
+    ("data.machines", "machinability machines.json: {error}"),
+    ("data.machines_json", "machines json: {error}"),
+    ("data.materials", "machinability materials.json: {error}"),
     ("data.rule", "{rule}.json: {error}"),
     ("data.threads", "machinability threads.json: {error}"),
     // Drafted walls. `{sides}` and `{faces}` are the counts below.

@@ -15,7 +15,7 @@ use serde::{Deserialize, Serialize};
 
 /// The rule the panel's fix buttons can round (CamCraftLabs#264).
 pub const FIXABLE: &str = machinability::fix::SHARP_CORNER;
-pub use crate::clean::{CHECKS_ROW, INFO_ROW, NONE_FOUND, is_info_row};
+pub use crate::clean::{CHECKS_ROW, INFO_ROW, is_info_row, none_found};
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Place {

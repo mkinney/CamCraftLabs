@@ -59,6 +59,26 @@ pub const ENTRIES: Entries = &[
     ("slot.limit", "{limit} x width or less"),
     ("slot.what", "slot is {width} mm wide and {depth} mm deep in {material}"),
     ("slot.why", "The width matches a common end mill; full-width engagement is assumed. A smaller tool cutting in side passes may be suitable. The 1 x steel limit is extended conservatively to stainless, cast iron and ISO S alloys; other materials use the general pocket ratio."),
+    // The smallest tool wants a faster spindle than the machine has. `sfm` is feet per minute at the
+    // edge of the tool.
+    ("speed.at", "whole part, the smallest tool (D {tool} mm)"),
+    ("speed.rpm", "{rpm} rpm"),
+    ("speed.what", "the smallest tool ({tool} mm) wants {rpm} rpm in {material}; the {machine} spindle tops out at {top} rpm"),
+    ("speed.why", "At the top speed the tool cuts at {percent} % of the catalogue's starting surface speed ({sfm} sfm; {source})."),
+    // A part larger than its stock or than the machine travel. The sizes are `(x, y, z)`.
+    ("stock.travel.what", "part {part} mm does not fit the machine travel {limit} mm"),
+    ("stock.what", "part {part} mm does not fit the stock {limit} mm"),
+    // The summary of a rating. `{checks}` are rule titles, `{sides}` sides of the part; the page
+    // has its notes below `summary.not_checked`.
+    ("summary.checked", "Checked: {checks}."),
+    ("summary.checks.one", "What was checked ({n} check)"),
+    ("summary.checks.other", "What was checked ({n} checks)"),
+    ("summary.clean", "No problems found: all faces reachable in {setups}."),
+    ("summary.clean_no_face", "No problems found: no face needs a tool."),
+    ("summary.no_problems", "No problems found."),
+    ("summary.not_checked", "Not checked: see the notes below."),
+    ("summary.setups.one", "{n} setup ({sides})"),
+    ("summary.setups.other", "{n} setups ({sides})"),
     // Holes that look like tap drills. `{holes}` is `tapped.holes.*`.
     ("tapped.confirmed", "tap drill for {thread} ({holes}): confirmed, checked as a thread"),
     ("tapped.feature", "{thread} ({holes}): named by the hole feature, checked as a thread"),
