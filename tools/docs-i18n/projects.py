@@ -18,6 +18,7 @@ class Project:
     page_url: str        # an official page: `{root}` its folder in the repository, `{page}` its path without `.md`
     notice_first: bool   # the very first lines of the page, else under the first heading (or front matter)
     skip_origins: frozenset[str] = frozenset()  # glossary rows that do not apply (another project's catalogue)
+    mdbook: bool = False  # the pages are the source of an mdBook: includes, and SUMMARY.md is the menu (mdbook.py)
 
     def official(self, root: str, path: str) -> str:
         """The address of the official English page."""
@@ -37,7 +38,7 @@ SOLIDCRAFT = Project(
     'Unofficial machine-translated PILOT of the SolidCraft book, for evaluation only. Not reviewed by a native '
     'speaker; not endorsed by SolidCraft. The English original is authoritative: <{{url}}>.',
     'SolidCraft', 'tangency-labs/solidcraft', 'https://docs.solidcraft.io/', 'https://docs.solidcraft.io/{page}.html', True,
-    frozenset({'camcraft'}))
+    frozenset({'camcraft'}), True)
 
 PROJECTS = {p.name: p for p in (CAMCRAFT, SOLIDCRAFT)}
 

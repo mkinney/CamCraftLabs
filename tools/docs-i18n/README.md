@@ -112,10 +112,27 @@ compares words, not senses, so read both lists.
 
 `--page guide/a.md` (repeatable) takes only these pages below `--path`; a page that is not there is an error.
 
+## A book (mdBook)
+
+SolidCraft's docs are an mdBook. With `--project solidcraft` ([mdbook.py](mdbook.py)):
+
+- **Includes.** `{{#include file}}` (also with `:5`, `:5:10`, `:5:`, `::10` or `:anchor`) is replaced by the text of the
+  file at the same commit, also inside a code block. So the included text is translated, counted and checked, and a change
+  in the file opens its segments again. A translated page has no include left. A file or an anchor that is not there is
+  an error that names the page. The links of an included file stay as they are and start from the page, as in mdBook;
+  `check` fails for one that finds no heading there, also when the English book has the same fault.
+- **The menu.** In `SUMMARY.md` only the titles are translated. A title with the same words as a heading has the same
+  record, so the two are equal. The menu gets no banner, notice or footer, because mdBook takes a link in it for a
+  chapter; the pages have them. `check` compares the chapters, their order and their levels with the English menu, and
+  lists the chapters that have no file in the language's folder: mdBook stops at one, or writes an empty page.
+- `<out>/<lang>` is then the `src` folder of a book in that language. Copy the pictures and films (`media`) and the pages
+  that SolidCraft generates (`reference/commands.md`) into it yourself, and give the book its own `book.toml`.
+- `{{#title}}`, `{{#playground}}` and `{{#rustdoc_include}}` are an error; SolidCraft's book has none.
+
 ## Layouts
 
 `folder` (default): `de/guide/a.md`, links and paths as in the issue. `suffix`: `guide/a.de.md`, with `{#id}` on each
-heading, for the Zola site. See the plan in the pilot folder before the first use on the site.
+heading, for the Zola site; not for a book. See the plan in the pilot folder before the first use on the site.
 
 ## Not supported
 
