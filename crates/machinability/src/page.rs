@@ -18,8 +18,10 @@ use crate::pictures;
 use crate::render::{View, colour, esc, hex, number_colour, svg};
 use crate::summary;
 use crate::table;
+use crate::text::{f0, f1, language, one_or, t, tr};
+use findings::catalog::fill;
 use findings::{Finding, Severity};
-use std::fmt::Write;
+use std::fmt::{Display, Write};
 
 /// The page colours. Text pairs keep at least 4.5:1 (WCAG AA, CamCraftLabs#270), in both sets.
 const CSS: &str = ":root{color-scheme:light dark;--bg:#ffffff;--text:#222222;--muted:#555555;--link:#1a4fc4;--border:#cccccc;--pic-bg:#ffffff;--panel:#f8f8f8}\
@@ -82,41 +84,62 @@ pub fn css() -> String {
     s
 }
 
+/// The text `id` for the page.
+fn te(id: &'static str) -> String {
+    esc(t(id))
+}
+
+/// The text `id` with its placeholders filled by markup, which the caller has made safe.
+fn with_markup(id: &'static str, args: &[(&str, &dyn Display)]) -> String {
+    fill(&te(id), args)
+}
+
+/// `3 places`.
+fn places(n: usize) -> String {
+    tr!(
+        one_or(n, "problems.place.one", "problems.place.other"),
+        n = n
+    )
+}
+
 pub fn html(brep: &Brep, a: &Analysis) -> String {
     let mut s = String::new();
-    let title = esc(&a.file);
     let _ = write!(
         s,
-        "<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">\
+        "<!DOCTYPE html>\n<html lang=\"{}\"><head><meta charset=\"utf-8\">\
 <meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\">\
 <meta name=\"color-scheme\" content=\"light dark\">\
-<title>machinability: {title}</title><style>{}</style></head><body>\n",
+<title>{}</title><style>{}</style></head><body>\n",
+        language(),
+        esc(&tr!("page.title", file = a.file)),
         css()
     );
-    let _ = writeln!(s, "<h1>Machinability of {title}</h1>");
-    let _ = writeln!(
-        s,
-        "<p><span class=\"score\">{:.0}</span> / 100 &mdash; <strong>{}</strong>. {}. Part size {:.1} x {:.1} x {:.1} mm.</p>",
-        a.score,
-        esc(&a.verdict),
-        esc(&a.setups_text),
-        a.bbox_size[0],
-        a.bbox_size[1],
-        a.bbox_size[2]
-    );
+    let _ = writeln!(s, "<h1>{}</h1>", esc(&tr!("page.heading", file = a.file)));
+    let score = format!("<span class=\"score\">{}</span>", f0(a.score));
+    let verdict = format!("<strong>{}</strong>", esc(&a.verdict));
+    let args: [(&str, &dyn Display); 6] = [
+        ("score", &score),
+        ("verdict", &verdict),
+        ("setups", &esc(&a.setups_text)),
+        ("x", &f1(a.bbox_size[0])),
+        ("y", &f1(a.bbox_size[1])),
+        ("z", &f1(a.bbox_size[2])),
+    ];
+    let _ = writeln!(s, "<p>{}</p>", with_markup("page.score", &args));
     // The setup plan (CamCraftLabs#336): the faces each setup cuts and how it is held.
     if !a.setup_plan.is_empty() {
         s.push_str("<ul class=\"plan\">");
         for p in &a.setup_plan {
-            let _ = write!(s, "<li>Setup {}</li>", esc(&crate::plan::setup_text(p)));
+            let setup = tr!("page.setup", setup = crate::plan::setup_text(p));
+            let _ = write!(s, "<li>{}</li>", esc(&setup));
         }
         s.push_str("</ul>\n");
     }
     // The tools that are no finding (CamCraftLabs#425): a stock chamfer tool for each chamfer.
     if !a.tools.is_empty() {
-        s.push_str("<p>Tools, no finding:</p><ul class=\"tools\">\n");
-        for t in &a.tools {
-            let _ = writeln!(s, "<li>{}: {}</li>", esc(&t.rule_id), esc(&t.text));
+        let _ = writeln!(s, "<p>{}</p><ul class=\"tools\">", te("page.tools"));
+        for tool in &a.tools {
+            let _ = writeln!(s, "<li>{}</li>", esc(&tool.line()));
         }
         s.push_str("</ul>\n");
     }
@@ -131,13 +154,15 @@ pub fn html(brep: &Brep, a: &Analysis) -> String {
     if a.report.findings.is_empty() {
         clean(&mut s, brep, a);
     } else {
-        s.push_str("<h2>Pictures</h2><div class=\"pics\">\n");
+        let _ = writeln!(s, "<h2>{}</h2><div class=\"pics\">", te("page.pictures"));
         for v in [View::Iso, View::IsoBack] {
             s.push_str(&svg(brep, a, v));
         }
-        s.push_str("</div>\n<p class=\"dim\">A numbered dot is a place of the problem below with that number; the marked faces are coloured by severity. The second picture is the other corner, for faces the first one hides.</p>\n");
+        let legend = te("page.pictures.legend");
+        let _ = writeln!(s, "</div>\n<p class=\"dim\">{legend}</p>");
         // The problems and their places (CamCraftLabs#263).
-        let _ = writeln!(s, "<h2>Findings: {}</h2>", esc(&a.problems));
+        let count = tr!("page.findings.count", problems = a.problems);
+        let _ = writeln!(s, "<h2>{}</h2>", esc(&count));
         s.push_str("<ol class=\"flist\">\n");
         let cards = card::cards(brep, a);
         for g in &a.groups {
@@ -151,7 +176,8 @@ pub fn html(brep: &Brep, a: &Analysis) -> String {
         }
         s.push_str("</ol>\n");
     }
-    s.push_str("<p class=\"dim\" id=\"notes\">Notes: screen by point probes on a mesh, not a proof. Limits are rules of thumb that are settings. What is not checked: docs/machinability.md, section Limits.</p></body></html>\n");
+    let notes = te("page.notes");
+    let _ = writeln!(s, "<p class=\"dim\" id=\"notes\">{notes}</p></body></html>");
     s
 }
 
@@ -160,20 +186,21 @@ pub fn html(brep: &Brep, a: &Analysis) -> String {
 /// one-line headline, the checks that ran in a closed list, one per line, and "Not checked" as a
 /// link to the notes at the end of the page.
 fn clean(s: &mut String, brep: &Brep, a: &Analysis) {
-    s.push_str("<h2>The part</h2><div class=\"pics\">\n");
+    let _ = writeln!(s, "<h2>{}</h2><div class=\"pics\">", te("page.part"));
     s.push_str(&svg(brep, a, View::Iso));
     let _ = write!(
         s,
-        "</div>\n<h2>Findings</h2>\n<p class=\"clean\"><strong>{}</strong></p>\n<details class=\"checks\"><summary>{}</summary><ul>",
+        "</div>\n<h2>{}</h2>\n<p class=\"clean\"><strong>{}</strong></p>\n<details class=\"checks\"><summary>{}</summary><ul>",
+        te("page.findings"),
         summary::no_problems(),
         esc(&summary::checks_label(a.checks.len()))
     );
     for c in &a.checks {
         let _ = write!(s, "<li>{}</li>", esc(&groups::capital(c)));
     }
-    s.push_str(
-        "</ul></details>\n<p>Not checked: see the <a href=\"#notes\">notes below</a>.</p>\n",
-    );
+    let link = format!("<a href=\"#notes\">{}</a>", te("page.not_checked.link"));
+    let see = with_markup("page.not_checked", &[("notes", &link)]);
+    let _ = writeln!(s, "</ul></details>\n<p>{see}</p>");
 }
 
 /// One finding card: the title, the two pictures, Where, Measured, Why it matters, the fixes,
@@ -184,7 +211,7 @@ fn clean(s: &mut String, brep: &Brep, a: &Analysis) {
 pub fn finding(s: &mut String, g: &Group, f: &Finding, k: &Card, all: &[Finding]) {
     let c = class(f.severity);
     let rest = if g.count > 1 {
-        format!(": {} places", g.count)
+        format!(": {}", esc(&places(g.count)))
     } else if k.rest.is_empty() {
         String::new()
     } else {
@@ -205,33 +232,39 @@ pub fn finding(s: &mut String, g: &Group, f: &Finding, k: &Card, all: &[Finding]
     if g.count == 1
         && let Some(d) = &f.location.detail
     {
-        let _ = write!(s, "<p><strong>Where:</strong> {}</p>", esc(d));
+        let _ = write!(s, "<p><strong>{}</strong> {}</p>", te("card.where"), esc(d));
     }
     if let (Some(m), Some(l)) = (&f.why.measured, &f.why.limit) {
         let _ = write!(
             s,
-            "<p><strong>Measured:</strong> {}; limit {}</p>",
-            esc(m),
-            esc(l)
+            "<p><strong>{}</strong> {}</p>",
+            te("card.measured"),
+            esc(&tr!("card.measure", measured = m, limit = l))
         );
     }
     let _ = write!(
         s,
-        "<p><strong>Why it matters:</strong> {}</p>",
+        "<p><strong>{}</strong> {}</p>",
+        te("card.why"),
         esc(&f.why.text)
     );
     if f.suggestions.is_empty() {
         if let Some(r) = &f.no_safe_suggestion {
-            let _ = write!(s, "<p><strong>Fix:</strong> no safe fix: {}</p>", esc(r));
+            let none = esc(&tr!("card.no_fix", reason = r));
+            let _ = write!(s, "<p><strong>{}</strong> {none}</p>", te("card.fix"));
         }
     } else {
-        s.push_str("<p class=\"lbl\"><strong>Fix:</strong></p><ul class=\"fix\">");
+        let label = te("card.fix");
+        let _ = write!(
+            s,
+            "<p class=\"lbl\"><strong>{label}</strong></p><ul class=\"fix\">"
+        );
         for g in &f.suggestions {
             let _ = write!(
                 s,
-                "<li>{}<span class=\"to\">Trade-off: {}</span></li>",
+                "<li>{}<span class=\"to\">{}</span></li>",
                 esc(&g.fix),
-                esc(&g.trade_off)
+                esc(&tr!("card.trade_off", text = g.trade_off))
             );
         }
         s.push_str("</ul>");
@@ -239,8 +272,8 @@ pub fn finding(s: &mut String, g: &Group, f: &Finding, k: &Card, all: &[Finding]
     if g.count > 1 {
         let _ = write!(
             s,
-            "<details><summary>{} places</summary><ol class=\"places\">",
-            g.count
+            "<details><summary>{}</summary><ol class=\"places\">",
+            esc(&places(g.count))
         );
         for p in g.findings.iter().filter_map(|&i| all.get(i)) {
             let _ = write!(s, "<li class=\"p\">{}</li>", esc(&groups::place(p)));
@@ -249,7 +282,8 @@ pub fn finding(s: &mut String, g: &Group, f: &Finding, k: &Card, all: &[Finding]
     }
     let _ = write!(
         s,
-        "<details class=\"src\"><summary><strong>Sources</strong> ({})</summary><ol>",
+        "<details class=\"src\"><summary><strong>{}</strong> ({})</summary><ol>",
+        te("report.sources"),
         k.sources.len()
     );
     for x in &k.sources {

@@ -90,6 +90,10 @@ pub const ENTRIES: Entries = &[
     ("solidcraft.no_start", "cannot start SolidCraft ({error}); install SolidCraft so that solidcraft-cli is on PATH, or set MACHINABILITY_SOLIDCRAFT to its command"),
     ("solidcraft.no_step", "SolidCraft wrote no STEP file: {error}"),
     ("solidcraft.signal", "a signal"),
+    // The source of a rule, as a finding shows it: a book with its printed page or pages.
+    ("source.page", "{book}, p. {page}"),
+    ("source.pages", "{book}, pp. {page}"),
+    ("source.unchecked", "{source} (page not yet checked)"),
     // The smallest tool wants a faster spindle than the machine has. `sfm` is feet per minute at the
     // edge of the tool.
     ("speed.at", "whole part, the smallest tool (D {tool} mm)"),

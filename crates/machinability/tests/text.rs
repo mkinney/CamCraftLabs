@@ -12,14 +12,22 @@ use std::path::Path;
 
 /// The files whose texts are still in the code. Take a file out when its texts move to the
 /// catalog; a new file writes its texts there from the start.
-const NOT_YET: [&str; 7] = [
-    "main.rs",
-    "material_list.rs",
-    "mcp.rs",
-    "mcp_fix.rs",
-    "page.rs",
-    "rules.rs",
-    "textout.rs",
+const NOT_YET: [&str; 2] = ["mcp.rs", "mcp_fix.rs"];
+
+/// Words in the code that no user reads there. They are compared with the words of a data file (the
+/// start of a source that is our own rule in rules/*.json, the list groups of materials.json), or
+/// they are a selector of the page's style.
+const NO_TEXTS: [(&str, &str); 10] = [
+    ("page.rs", ".cp svg"),
+    ("rules.rs", "Own rule"),
+    ("material_list.rs", "Aluminium"),
+    ("material_list.rs", "Copper alloys"),
+    ("material_list.rs", "Steel"),
+    ("material_list.rs", "Stainless"),
+    ("material_list.rs", "Cast iron"),
+    ("material_list.rs", "Titanium and nickel alloys"),
+    ("material_list.rs", "Plastics"),
+    ("material_list.rs", "Wood and composites"),
 ];
 
 /// Every literal of the crate's code as (file, line, literal), without its unit tests.
@@ -42,10 +50,11 @@ fn code() -> Vec<(String, usize, String)> {
 }
 
 /// True for a text; a path in a serde attribute (`Option::is_none`) is none, and neither is the
-/// markup of a page or a picture.
+/// markup or the style of a page or a picture.
 fn is_text(literal: &str) -> bool {
     let path = literal.contains("::") && !literal.contains(' ');
-    !path && reads_as_text(&without_tags(literal))
+    let style = literal.starts_with(":root{");
+    !path && !style && reads_as_text(&without_tags(literal))
 }
 
 /// `literal` with a space for each HTML or SVG tag, and the attributes that a reader sees or
@@ -55,7 +64,7 @@ fn without_tags(literal: &str) -> String {
     let (mut out, mut rest) = (String::new(), plain.as_str());
     while let Some((before, after)) = rest.split_once('<') {
         out.push_str(before);
-        let tag = after.starts_with(|c: char| c.is_ascii_alphabetic() || c == '/');
+        let tag = after.starts_with(|c: char| c.is_ascii_alphabetic() || "/!".contains(c));
         match after.split_once('>').filter(|_| tag) {
             Some((inside, tail)) => {
                 for name in [" title=\"", " aria-label=\"", " alt=\""] {
@@ -80,11 +89,14 @@ fn markup_is_no_text_but_the_words_in_it_are() {
         r#"<rect class="mv-bg" width="{W}"/>"#,
         r#"<th class=\"num\">{}</th><td title=\"{}\">{}</td>"#,
         "<details><summary>{places}</summary>",
+        "<!DOCTYPE html>\n<html lang=\"{}\"><title>{}</title>",
+        ":root{color-scheme:light dark;--bg:#ffffff} body{margin:1.5em auto}",
     ] {
         assert!(!is_text(markup), "{markup}");
     }
     for text in [
         "<tr><th>Total</th>",
+        "<!DOCTYPE html><title>The part</title>",
         r#"<td title=\"Points off\">{}</td>"#,
         r#"<svg role="img" aria-label="Close-up of {n}">"#,
         "less than {a} < {b}",
@@ -99,6 +111,7 @@ fn no_text_is_written_in_the_code_of_a_moved_file() {
     let wrong: Vec<String> = code
         .iter()
         .filter(|(file, _, s)| is_text(s) && !NOT_YET.contains(&file.as_str()))
+        .filter(|(file, _, s)| !NO_TEXTS.contains(&(file.as_str(), s.as_str())))
         .map(|(file, line, s)| format!("{file}:{line}: \"{s}\""))
         .collect();
     assert!(
@@ -109,6 +122,10 @@ fn no_text_is_written_in_the_code_of_a_moved_file() {
     for known in NOT_YET {
         let still = code.iter().any(|(f, _, s)| f == known && is_text(s));
         assert!(still, "{known} has no text in its code: take it out");
+    }
+    for (file, word) in NO_TEXTS {
+        let still = code.iter().any(|(f, _, s)| f == file && s == word);
+        assert!(still, "{file} has no \"{word}\" in its code: take it out");
     }
 }
 
