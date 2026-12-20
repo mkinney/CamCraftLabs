@@ -3,7 +3,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::Error;
+use crate::{Error, words::WordRule};
 
 /// The cited claim: the ncfacts key, its object, its source and page. Every field must match one
 /// fact of the control exactly ([`crate::verify`]), so a citation cannot drift from the data.
@@ -167,6 +167,12 @@ pub enum Rule {
     /// After a switch to one of these feed modes a new F comes before the next feed move.
     NewFeedAfterSwitch {
         codes: Vec<String>,
+        severity: Severity,
+        fact: FactRef,
+    },
+    /// A word that some codes need, or the values that the control takes for it.
+    Word {
+        word: WordRule,
         severity: Severity,
         fact: FactRef,
     },
