@@ -8,7 +8,7 @@
 name: Support report
 description: Tell us what happened when you used one CamCraft post on a control or machine
 title: "support: <post> on <machine or control>"
-labels: ["support-report"]
+labels: ["support-report", "enhancement"]
 body:
   - type: markdown
     attributes:

@@ -17,7 +17,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 88	sketch	2D drawing on a plane that features are built from	pl	szkic	agent claude-opus-5-5 2026-12-19	agent	
 90	operation	one machining step with one tool and one strategy	pl	operacja	agent claude-opus-5-5 2026-12-19	agent	the same word as feature
 91	cavity	mould half or recess that forms the part shape	pl	gniazdo formujące	agent claude-opus-5-5 2026-12-19	agent	
-113	undercut	region a tool cannot reach from straight above; also a relief groove	pl	podcięcie	agent claude-opus-5-5 2026-12-19	agent	the molding sense
+113	undercut	region a tool cannot reach from straight above; also a relief groove; in molding, geometry that traps the part during withdrawal in the chosen direction	pl	podcięcie	agent claude-opus-5-5 2026-12-19	agent	the molding sense
 115	feature	one modelling step (extrude, hole, fillet)	pl	operacja	agent claude-opus-5-5 2026-12-19	agent	the same word as operation
 117	through	going all the way through the part	pl	przelotowy	agent claude-opus-5-5 2026-12-19	agent	said of a hole
 118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	pl	oprawka narzędziowa	agent claude-opus-5-5 2026-12-19	agent	

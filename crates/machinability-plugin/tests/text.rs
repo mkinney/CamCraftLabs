@@ -15,7 +15,7 @@ use std::path::Path;
 const LOG: &str = "machinability: ";
 
 /// Literals that read as words and that no user of the panel sees as a text to translate.
-const NOT_SHOWN: [(&str, &str); 22] = [
+const NOT_SHOWN: [(&str, &str); 20] = [
     (
         "Machinability",
         "the plugin's name, the same in every language",
@@ -34,11 +34,6 @@ const NOT_SHOWN: [(&str, &str); 22] = [
         "the name of a feature that the same run deletes",
     ),
     ("no such file", "SolidCraft's error, to know it"),
-    (", not {}", "the machinability crate's error, to know it"),
-    (
-        "nothing was written",
-        "the machinability crate's error, to replace it",
-    ),
     (
         "edge between face ",
         "the machinability crate's place, to shorten it",

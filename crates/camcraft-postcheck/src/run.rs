@@ -168,6 +168,7 @@ impl<'a> Ctx<'a> {
             self.state.forget_all();
             return;
         }
+        crate::words::check(self, b);
         let before = Before {
             comp: self.state.comp,
             plane: self.state.plane,
@@ -192,6 +193,7 @@ impl<'a> Ctx<'a> {
         rotation::check(self, b, &fx, &turned);
         crate::cycle_words::code_in_cycle(self, b);
         crate::axis_word::check(self, b);
+        crate::offset_number::check(self, b);
         self.motion(b, &fx);
         if fx.end {
             self.state.end_program();

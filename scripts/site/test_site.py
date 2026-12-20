@@ -177,7 +177,7 @@ def write_site(out: Path, commit="abc1234", extra_index=""):
     and versioned links as build.sh makes them (CamCraftLabs#329)."""
     (out / "site.css").write_text(sl.SITE_CSS)
     shutil.copyfile(HERE / "htaccess", out / ".htaccess")
-    ids = ["nclint-web", "r1"]
+    ids = ["nclint-web", "r1", "docs"]  # docs: the translated docs that the index links (CamCraftLabs#768)
     links = "".join(f'<a href="{i}/">{i}</a>' for i in ids)
     (out / "index.html").write_text(sl.page("Index", links + extra_index, commit, depth=0))
     for i in ids:

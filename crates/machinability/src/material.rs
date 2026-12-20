@@ -7,6 +7,7 @@
 
 use crate::rules::{Hit, HitSpec, Rules, hit};
 use crate::settings::Settings;
+use crate::text::{f0, f2, sentences, t, tr};
 use findings::Severity;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -98,7 +99,7 @@ pub fn table() -> Result<Table, String> {
 
 /// A material table in the form of materials.json.
 pub fn parse_table(json: &str) -> Result<Table, String> {
-    serde_json::from_str(json).map_err(|e| format!("machinability materials.json: {e}"))
+    serde_json::from_str(json).map_err(|e| tr!("data.materials", error = e))
 }
 
 /// The ids of the materials, for a list of choices, in the order of the list (CamCraftLabs#289).
@@ -112,13 +113,9 @@ pub fn ids() -> Result<Vec<String>, String> {
 /// The material with this id (case and spaces ignored).
 pub fn lookup(id: &str) -> Result<(String, Material), String> {
     let key = id.trim().to_ascii_lowercase().replace([' ', '_'], "-");
-    let t = table()?;
-    match t.materials.get(&key) {
+    match table()?.materials.get(&key) {
         Some(m) => Ok((key, m.clone())),
-        None => Err(format!(
-            "material '{id}': use one of {} (`machinability materials` lists them with their names)",
-            ids()?.join(", ")
-        )),
+        None => Err(tr!("material.unknown", id = id, ids = ids()?.join(", "))),
     }
 }
 
@@ -148,51 +145,48 @@ pub fn check(rules: &Rules, id: &str, m: &Material, f: f64, at: crate::geom::V) 
     if slow.is_none() && m.note.is_none() {
         return None;
     }
-    let mut extra = String::new();
+    let mut extra = Vec::new();
     let (severity, what, measure) = match slow {
         Some(r) => {
-            extra = format!(
-                "{} is rated about {r:.0} % of free-cutting B1112 steel ({}); it is {}. The score is multiplied by {f:.2}.",
-                m.name,
-                m.rating_source,
-                group_text(&m.group)
-            );
+            extra.push(tr!(
+                "material.slow.why",
+                material = m.name,
+                rating = f0(r),
+                source = m.rating_source,
+                group = group_text(&m.group),
+                factor = f2(f)
+            ));
             (
                 if r < 50.0 {
                     Severity::Costly
                 } else {
                     Severity::Note
                 },
-                format!("{} ({id}) is slower to cut than free-cutting steel", m.name),
+                tr!("material.slow.what", material = m.name, id = id),
                 Some((
-                    format!("rating {r:.0} % of B1112"),
-                    "100 % or more for no reduction".into(),
+                    tr!("material.slow.measure", rating = f0(r)),
+                    t("material.slow.limit").into(),
                 )),
             )
         }
         None => (
             Severity::Note,
-            format!("{} ({id}) needs care when it is cut", m.name),
+            tr!("material.care.what", material = m.name, id = id),
             None,
         ),
     };
     if let Some(n) = &m.note {
-        if !extra.is_empty() {
-            extra.push(' ');
-        }
-        extra.push_str(n);
-        if let Some(s) = &m.note_source {
-            extra.push_str(&format!(" ({s})"));
-        }
+        extra.push(match &m.note_source {
+            Some(s) => format!("{n} ({s})"),
+            None => n.clone(),
+        });
         if slow.is_none() {
-            extra.push_str(" The score does not change for it.");
+            extra.push(t("material.care.score").into());
         }
     }
     if m.wall_factor > 1.0 {
-        extra.push_str(&format!(
-            " The thinnest wall for this material is {} times the default.",
-            crate::machines::short(m.wall_factor)
-        ));
+        let factor = crate::machines::short(m.wall_factor);
+        extra.push(tr!("material.wall", factor = factor));
     }
     Some(hit(
         rules,
@@ -200,9 +194,9 @@ pub fn check(rules: &Rules, id: &str, m: &Material, f: f64, at: crate::geom::V) 
             rule: "MACH-MATERIAL",
             severity: Some(severity),
             what,
-            detail: "whole part (the work material)".into(),
+            detail: t("material.at").into(),
             measure,
-            extra,
+            extra: sentences(&extra),
             faces: Vec::new(),
             at,
         },
@@ -210,16 +204,12 @@ pub fn check(rules: &Rules, id: &str, m: &Material, f: f64, at: crate::geom::V) 
 }
 
 fn group_text(group: &str) -> &'static str {
-    match group {
-        "P" => "steel (ISO P)",
-        "M" => {
-            "stainless steel (ISO M): it work-hardens, so the tool must keep cutting under the hardened skin"
-        }
-        "K" => "cast iron (ISO K): short chips and abrasive dust",
-        "S" => {
-            "titanium or heat-resistant alloy (ISO S): heat stays at the cutting edge, and the cutting speed is low"
-        }
-        "N" => "a non-ferrous metal (ISO N)",
-        _ => "metal",
-    }
+    t(match group {
+        "P" => "material.group.p",
+        "M" => "material.group.m",
+        "K" => "material.group.k",
+        "S" => "material.group.s",
+        "N" => "material.group.n",
+        _ => "material.group.other",
+    })
 }

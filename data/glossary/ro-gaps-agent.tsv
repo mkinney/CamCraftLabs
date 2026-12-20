@@ -3,7 +3,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 75	scallop	ridge left between neighbouring ball-end passes	ro	creastă	agent claude-opus-5-5 2026-12-19	agent	
 80	stepover	sideways distance between neighbouring passes	ro	pas lateral	agent claude-opus-5-5 2026-12-19	agent	
 81	chip load	material thickness removed by each tooth per revolution	ro	avans pe dinte	agent claude-opus-5-5 2026-12-19	agent	the word for feed per tooth
-113	undercut	region a tool cannot reach from straight above; also a relief groove	ro	contraînclinare	agent claude-opus-5-5 2026-12-19	agent-doubt	the molding sense; the sourced word is the turned relief groove
+113	undercut	region a tool cannot reach from straight above; also a relief groove; in molding, geometry that traps the part during withdrawal in the chosen direction	ro	contraînclinare	agent claude-opus-5-5 2026-12-19	agent-doubt	the molding sense; the sourced word is the turned relief groove
 144	core	mould half forming the inside shape	ro	miez	agent claude-opus-5-5 2026-12-19	agent	the mold half; a sand core in casting is another word in some languages
 151	solid	closed volume body	ro	corp solid	agent claude-opus-5-5 2026-12-19	agent	
 165	tilt	tilting a rotary axis or the tool	ro	înclinare	agent claude-opus-5-5 2026-12-19	agent	
@@ -17,7 +17,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 271	chamfer mill	cutter with angled edges for edge breaks and chamfers	ro	freză de teșit	agent claude-opus-5-5 2026-12-19	agent	
 274	fixture plate	plate with a grid of holes for mounting clamps and fixtures	ro	placă de prindere	agent claude-opus-5-5 2026-12-19	agent	
 278	subplate	plate mounted on the table to carry fixtures	ro	placă de bază	agent claude-opus-5-5 2026-12-19	agent	
-298	corner radius	small radius ground on the corner of an end mill or insert	ro	rază la colț	agent claude-opus-5-5 2026-12-19	agent	
+298	corner radius	radius at a rounded part corner, or the small radius ground on the corner of an end mill or insert; distinguish part geometry from tool geometry	ro	rază la colț	agent claude-opus-5-5 2026-12-19	agent	existing tool-corner suggestion; part-corner sense not verified
 307	surface finish	roughness requirement of a surface	ro	calitatea suprafeței	agent claude-opus-5-5 2026-12-19	agent	
 314	sharp corner	corner without a radius	ro	colț ascuțit	agent claude-opus-5-5 2026-12-19	agent	
 320	casting	part made by pouring metal into a mould	ro	piesă turnată	agent claude-opus-5-5 2026-12-19	agent	the cast part; the process is another word in some languages

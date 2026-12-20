@@ -6,7 +6,7 @@ mod common;
 
 use common::data;
 use machinability::mcp::handle;
-use machinability::summary::NOT_CHECKED;
+use machinability::summary::not_checked;
 use machinability::{Settings, analyze_file};
 use serde_json::{Value, json};
 
@@ -29,7 +29,7 @@ fn a_part_with_no_findings_gets_a_plain_summary() {
     assert!(a.report.findings.is_empty());
     let want_head = "No problems found: all faces reachable in 1 setup (top). Checked: ";
     assert!(a.summary.starts_with(want_head), "{}", a.summary);
-    assert!(a.summary.ends_with(NOT_CHECKED), "{}", a.summary);
+    assert!(a.summary.ends_with(not_checked()), "{}", a.summary);
     // The checks are the rule titles of the table that ran; stock, travel and thread need a setting.
     assert!(a.checks.contains(&"sharp inside corner".to_string()));
     assert!(

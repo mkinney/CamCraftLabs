@@ -148,7 +148,12 @@ def remains_html(e: dict, repo: str) -> str:
 
 def index_html(entries: list[dict], repo: str, commit: str) -> str:
     """The index: the web tools only, in the three groups of the live hand-made index."""
-    head = "<p>The CamCraft Labs tools that run in the browser.</p>"
+    head = (
+        "<p>The CamCraft Labs tools that run in the browser.</p>\n"
+        '<p class="docs-link"><a href="docs/">Translated docs (unofficial preview)</a>: some pages of the CamCraft '
+        "user guide and the SolidCraft book in Chinese (zh-CN), German and French, machine translated and not "
+        "reviewed (CamCraftLabs#768).</p>"
+    )
     sections = []
     for key, title in GROUPS:
         rows = []
