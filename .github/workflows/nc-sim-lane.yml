@@ -14,6 +14,8 @@ on:
         default: main
   pull_request:
     paths:
+      - "lane/interpreter-container.sh"
+      - "lane/extract-interpreter.py"
       - ".github/workflows/nc-sim-lane.yml"
       - "Cargo.*"
       - "crates/nc-sim/**"

@@ -1,7 +1,8 @@
 //! Blind-hole floors along the pull; provenance: own mesh geometry, DSM Design Guide,
 //! Performance and Value with Engineering Plastics, printed p. 18, figure 38.
 
-use crate::hit::{Hit, HitSpec, face_list, hit, p3};
+use crate::catalog::{f1, f2, faces_near, sure, tr};
+use crate::hit::{Hit, HitSpec, hit};
 use crate::material::Material;
 use crate::rules::Rules;
 use findings::Severity;
@@ -147,31 +148,37 @@ pub fn check(
                 (
                     "MOLD-WALL",
                     Severity::WillFail,
-                    format!("at least {lo:.2} mm for {}", context.material.name),
+                    tr!(
+                        "floor.wall.limit",
+                        min = f2(lo),
+                        material = context.material.name
+                    ),
                 )
             } else if floor.thickness < minimum - 1e-6 {
                 (
                     "MOLD-HOLE-FLOOR",
                     Severity::Costly,
-                    format!("at least {minimum:.2} mm ({ratio} x diameter)"),
+                    tr!("floor.diameter.limit", min = f2(minimum), ratio = ratio),
                 )
             } else if let Some(wall) = context.nominal.filter(|t| floor.thickness < t - 1e-6) {
                 (
                     "MOLD-HOLE-FLOOR",
                     Severity::Note,
-                    format!("nominal wall {wall:.2} mm; diameter minimum {minimum:.2} mm"),
+                    tr!("floor.nominal.limit", nominal = f2(wall), min = f2(minimum)),
                 )
             } else {
                 continue;
             };
-            let what = format!(
-                "D{diameter:.2} blind hole has a {:.2} mm floor; {limit}",
-                floor.thickness
+            let what = tr!(
+                "floor.what",
+                d = f2(diameter),
+                t = f2(floor.thickness),
+                limit = limit
             );
-            let measured = format!(
-                "floor {:.2} mm ({:.1}% of diameter)",
-                floor.thickness,
-                100.0 * floor.thickness / diameter
+            let measured = tr!(
+                "floor.measure",
+                t = f2(floor.thickness),
+                percent = f1(100.0 * floor.thickness / diameter)
             );
             if thin
                 && let Some(wall) = hits.iter_mut().find(|h| {
@@ -188,21 +195,20 @@ pub fn check(
                 wall.faces.dedup();
                 continue;
             }
-            hits.push(hit(rules, HitSpec {
-                rule,
-                severity: Some(severity),
-                what,
-                detail: format!("faces {} near {}", face_list(&floor.faces), p3(floor.at)),
-                measure: Some((measured, limit)),
-                extra: "Thickness is sampled along the pull through the floor. The nominal-wall note is our screening choice. A thin floor may mark the opposite surface; keep a uniform wall and round the inside floor corner (MOLD-CORNER).".into(),
-                first_fix: thin.then(|| findings::Suggestion {
-                    fix: "Make the hole shallower, use a through hole, or core the opposite face to leave a uniform floor.".into(),
-                    trade_off: "A through hole changes function; coring the other side changes its surface.".into(),
-                    confidence: findings::Confidence::Sure,
-                }),
-                faces: floor.faces,
-                at: floor.at,
-            }));
+            hits.push(hit(
+                rules,
+                HitSpec {
+                    rule,
+                    severity: Some(severity),
+                    what,
+                    detail: faces_near(&floor.faces, floor.at),
+                    measure: Some((measured, limit)),
+                    extra: tr!("floor.why"),
+                    first_fix: thin.then(|| sure(tr!("floor.fix"), tr!("floor.cost"))),
+                    faces: floor.faces,
+                    at: floor.at,
+                },
+            ));
         }
     }
     Ok(())

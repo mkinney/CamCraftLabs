@@ -79,6 +79,7 @@ part of the [Labs site](../evaluation-site.md), which CI builds and deploys from
 | arcs | centre format start and end radius, radius format end point, size given, R with I/J/K, centre words of the plane | radius (warning, 24R manual), end point | radius, end point, size | end point, R with I/J/K, plane words | size given |
 | feed | a feed move with F unset or zero, F on each block in G93, a new F after a switch to G94 or G95 | yes | yes | F set, G93 | F set and not zero |
 | machine moves | a G53 move in a mode other than G0 and G1, or with cutter comp on | yes | yes | not covered | not covered |
+| cutter compensation | G41 or G42 while it is on, its plane, a change of plane, codes refused while it is on, an arc as the lead-in or lead-out move | yes | yes | yes, but not G41 while it is on | change of plane, codes refused, arcs |
 | soft limits | end points, arc extremes, hole depth and R plane against the travel; spindle and feed maximum | with `--limits` | with `--limits` | with `--limits` | with `--limits` |
 
 A category with no fact for the control is reported as "not covered" in every report, never
@@ -108,8 +109,9 @@ the checker does not know (for example G5, G12, G74, G76) is listed as not check
 position and the motion mode are unknown after it: it is never read as a move of the mode before
 it. The same holds when such a code stands alone and its words come in the next block. While a
 coordinate transform is active (rotation G68, scaling G51, mirror image G51.1 or G101, polar
-coordinates G16, and the others in the decision file), each move is listed as not checked, until
-the code that cancels it; feed, spindle and cycle words are still checked. The same holds while a
+coordinates G16, tool centre point control G43.4, G43.5 or G234, and the others in the
+[decision](../decisions/663-post-checker.md) [files](../decisions/663-tool-centre-point.md)), each
+move is listed as not checked, until the code that cancels it; feed, spindle and cycle words are still checked. The same holds while a
 work offset has a rotation (G10 L2 with R, or a write to #5230, #5250 ... #5390), until G10 L2 R0
 for that offset. A rotation that the control already has before the program starts is not seen. A
 subprogram in another file that leaves a transform on is not seen: the call is listed. G43.1 with axis words is an offset on LinuxCNC; on the other controls (no fact) it is listed.
@@ -128,6 +130,16 @@ when the program has set no motion mode, or a line before it (a call, a branch) 
 it. A G53, G28 or G30 move is in machine coordinates and is not compared with the travel, which is
 in work coordinates; the report does not list these.
 
+The codes refused while cutter compensation is on are the work offsets, G28 and G30 on PathPilot and
+LinuxCNC, also G47 on PathPilot and G38.2 to G38.5 on LinuxCNC; M0, M1, M2, M30, M96, G31, G35,
+G36, G103 and G136 on Haas; and G45 to G48 on FANUC. A FANUC program that ends (M2, M30) with
+compensation on gets a warning. G41.1 and G42.1 count as compensation on PathPilot and LinuxCNC
+only: on FANUC they are normal direction control. The first move in the plane after G41, G42 or G40
+must not be an arc; where the control has no fact for it (a lead-in arc on LinuxCNC), or where it is
+not known which move carries out the switch, the arc is listed as not checked. The length of the
+lead-in and lead-out is not checked: the tool radius is not in the program. Each control's checks are
+in [663-cutter-comp.md](../decisions/663-cutter-comp.md).
+
 Each report also says what it checked (feed moves, arcs, radius pairs compared, cycle blocks,
 tool changes), so that a clean report shows its coverage.
 
@@ -139,7 +151,8 @@ object, document and page it cites, and the numbers it uses (the arc tolerance).
 modal-group code against an `in_modal_group` fact of that group. A wrong page fails the test.
 A binding also cites what the control does between the rules: whether M6 stops the spindle, which
 cycle words stay when the cycle code changes, whether a cycle drills along the axis perpendicular
-to the active plane, whether the X of a G4 block is a time, and whether the axis words of G43.1
+to the active plane, whether the X of a G4 block is a time, whether G41.1 and
+G42.1 are cutter compensation, and whether the axis words of G43.1
 are offset values.
 
 ## rs274 cross-check
@@ -150,3 +163,12 @@ the same programs and prints, per program, the errors that both found, that only
 and that only the checker found. rs274 is GPL: it runs as a separate program only, nothing of it
 is linked or copied. The workflow `postcheck-lane.yml` runs it over CamCraft's public Tormach and
 LinuxCNC goldens; it reports and does not block.
+
+rs274 does not read Haas or FANUC programs. For these the lane runs the checker alone: the test
+`tests/goldens.rs` checks CamCraft's goldens of all four controls, and an error fails the lane. To
+run it on a CamCraft checkout:
+
+```sh
+CAMCRAFT_GOLDENS=<camcraft>/crates/app/tests/golden/nc \
+  cargo test -p camcraft-postcheck --test goldens -- --nocapture
+```

@@ -1,0 +1,46 @@
+{
+ "kind": "solid.torus",
+ "description": "solid.torus: every size is a parameter; one changed, the part is the solid.torus drawn with the new number.",
+ "design": [
+  {
+   "command": "solid.torus",
+   "params": {
+    "name": "Ring",
+    "body_name": "Part",
+    "major": 20,
+    "minor": 4
+   }
+  }
+ ],
+ "inputs": {
+  "Ring": [
+   {
+    "field": "Major radius",
+    "quantity": "length"
+   },
+   {
+    "field": "Minor radius",
+    "quantity": "length"
+   }
+  ]
+ },
+ "parameters": [
+  {
+   "name": "cov_minor",
+   "owner": "Ring",
+   "field": "Minor radius",
+   "to": "5 mm"
+  }
+ ],
+ "reference": [
+  {
+   "command": "solid.torus",
+   "params": {
+    "name": "Ring",
+    "body_name": "Part",
+    "major": 20,
+    "minor": 5
+   }
+  }
+ ]
+}

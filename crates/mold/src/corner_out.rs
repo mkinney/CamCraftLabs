@@ -2,6 +2,7 @@
 //! Provenance: our own geometry; the rule (outside radius = inside radius + wall) and its sources are in data/mold/rules.json.
 
 use crate::bosses::Boss;
+use crate::catalog::{f2, tr};
 use crate::hit::{Hit, HitSpec, face_list, hit, p3};
 use crate::ribs;
 use crate::rules::Rules;
@@ -272,26 +273,36 @@ pub fn check(
             HitSpec {
                 rule: "MOLD-CORNER",
                 severity: None,
-                what: format!(
-                    "{} thick outside corner(s) behind inside radius R{ri:.2} at faces {}: {s:.2} mm across the corner, {:.2} x the wall",
-                    group.len(),
-                    face_list(&inside),
-                    s / t
+                what: tr!(
+                    "corner.outside.what",
+                    n = group.len(),
+                    inside = f2(ri),
+                    faces = face_list(&inside),
+                    section = f2(s),
+                    times = f2(s / t)
                 ),
-                detail: format!("outside corners at faces {} near {}", face_list(&faces), p3(at)),
+                detail: tr!(
+                    "corner.outside.place",
+                    faces = face_list(&faces),
+                    at = p3(at)
+                ),
                 measure: Some((
-                    format!(
-                        "section across the corner {s:.2} mm ({:.2} x wall {t:.2} mm), outside radius {ro:.2} mm",
-                        s / t
+                    tr!(
+                        "corner.outside.measure",
+                        section = f2(s),
+                        times = f2(s / t),
+                        t = f2(t),
+                        outside = f2(ro)
                     ),
-                    format!(
-                        "section at most {limit:.2} mm ({ratio} x wall); outside radius R{:.2} (inside R{ri:.2} + wall)",
-                        ri + t
+                    tr!(
+                        "corner.outside.limit",
+                        max = f2(limit),
+                        ratio = ratio,
+                        outside = f2(ri + t),
+                        inside = f2(ri)
                     ),
                 )),
-                extra: format!(
-                    "The outside radius should be the inside radius plus the wall, so the wall stays {t:.2} mm through the corner. The {ratio} x the wall that makes this a finding is our own choice: no cited page gives a limit."
-                ),
+                extra: tr!("corner.outside.why", t = f2(t), ratio = ratio),
                 first_fix: None,
                 faces,
                 at,

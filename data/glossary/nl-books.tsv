@@ -26,7 +26,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 47	taper	conical shape or spindle/holder cone; in wire EDM, the tilt of the wire	nl	kegel	MARKOV-1984 p. 69	medium	entry C515 cone; also: conus; differs from termbase: coniciteit
 49	flute	helical groove on a cutter that forms a cutting edge and carries chips out	nl	groef	MARKOV-1984 p. 130	medium	entry F242 sense 1; termbase has spaangroef
 55	flank	side surface of a cutting edge or tooth	nl	tandflank	MARKOV-1984 p. 128	high	entry F187 sense 1; sense 2 (tool) = hulpvrijloopvlak; termbase vrijloopvlak
-56	rough	the roughing (bulk removal) stage or operation	nl	grove verwerking	MARKOV-1984 p. 282	high	entry R508 roughing-out
+56	rough	the roughing (bulk removal) stage or operation	nl	grove verwerking	MARKOV-1984 p. 282	high	entry R508 roughing-out; x-check 2026-12-19: literal 'coarse processing'; suggested: voorbewerken
 58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	nl	flens	MARKOV-1984 p. 128	high	confirms termbase; also SCHLOMANN-I-NL-1921 PDF p. 21
 59	jaws	the gripping parts of a vise or chuck	nl	bekken	SCHLOMANN-I-NL-1921 PDF p. 26	low	old; differs from termbase: klauw
 60	chip	piece of material removed by the cutting edge	nl	spaan	MARKOV-1984 p. 59	high	entry C239; termbase has spaander; also: spaanbreker = chip breaker
@@ -48,7 +48,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	nl	beitelhouder	MARKOV-1984 p. 327	high	tool post / tool holder (entry T276, T267)
 119	program	the NC program the machine runs	nl	programma	MARKOV-1984 p. 256	high	confirms termbase; entry P604
 120	collet	slotted sleeve that grips a tool or bar when tightened	nl	tangvormige klauwplaat	MARKOV-1984 p. 64	medium	collet chuck (entry C370); termbase spantang
-125	roughing	fast bulk removal of material, leaving some for finishing	nl	grove verwerking	MARKOV-1984 p. 282	high	entry R508; also: voorschaafdraaibank = roughing lathe (R507)
+125	roughing	fast bulk removal of material, leaving some for finishing	nl	grove verwerking	MARKOV-1984 p. 282	high	entry R508; also: voorschaafdraaibank = roughing lathe (R507); x-check 2026-12-19: literal 'coarse processing'; suggested: voorbewerken
 127	trunnion	tilting rotary table supported on both sides	nl	tap	MARKOV-1984 p. 334	medium	entry T452; also: taats; pivot sense, not tilting table
 129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	nl	spil	EURLEX-2023-1230-NL p. 41	medium	spillen; termbase has hoofdspil
 129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	nl	spindel	MARKOV-1984 p. 290	medium	under shaft (entry S188: as, spindel)
@@ -97,7 +97,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 238	workpiece	the part being machined	nl	werkstuk	MARKOV-1984 p. 350	high	entry W98; also EURLEX-2023-1230-NL p. 40
 241	ID	inside diameter	nl	binnendiameter	MARKOV-1984 p. 207	medium	from minor diameter entry (M370)
 242	pipe	tubular routed body	nl	buis	MARKOV-1984 p. 244	high	confirms termbase; entry P279; also: pijp
-248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	nl	verzinkboor	MARKOV-1984 p. 78	high	entry C730
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	nl	verzinkboor	MARKOV-1984 p. 78	high	entry C730; x-check 2026-12-19: the tool, not the feature; suggested: cilindrische verzinking
 252	dovetail	angled locating form used to grip the work	nl	zwaluwstaart	MARKOV-1984 p. 101	high	confirms termbase; entry D408
 259	spiral	path winding out from or into a centre	nl	spiraal	MARKOV-1984 p. 302	medium	entry S512 (adjective spiral)
 260	surface speed	cutting speed at the tool edge, metres or feet per minute	nl	snijsnelheid	MARKOV-1984 p. 84	high	cutting speed (entry C893)

@@ -1,0 +1,13 @@
+{
+  "description": "CamCraftLabs#742: a scan goes out of date. Scan; change one hole's diameter outside the plugin; a click on a row or Apply in the panel then says to scan again and changes nothing.",
+  "design": "plate.sc",
+  "steps": [
+    {"entry": "scan"},
+    {"command": "parameters.change", "params": {"name": {"$param": {"step": 1, "name": "m6_clearance"}}, "expression": "7 mm"}},
+    {"entry": "tick", "params": {"panel": "make-parametric", "event": "select", "path": "/groups", "row": "g1", "value": null},
+     "expect": {"done": false, "status": "The design has changed since the scan. Press Scan again."}},
+    {"entry": "apply", "params": {"panel": "make-parametric", "event": "press", "path": "apply", "row": null, "value": null},
+     "expect": {"done": false, "status": "The design has changed since the scan. Press Scan again."}},
+    {"command": "parameters.list", "params": {"filter": "user"}, "expect": {"count": 0}}
+  ]
+}

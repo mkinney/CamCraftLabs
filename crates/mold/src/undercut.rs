@@ -8,7 +8,8 @@
 //! Provenance: our own ray casting (as MACH-UNDERCUT); the per cent formula and the limits per
 //! material are named in data/mold/rules.json and materials.json.
 
-use crate::hit::{Hit, HitSpec, face_list, hit, p3};
+use crate::catalog::{f2, faces_near, tr};
+use crate::hit::{Hit, HitSpec, face_list, hit};
 use crate::material::Material;
 use crate::rules::Rules;
 use crate::sample::Field;
@@ -202,19 +203,17 @@ pub fn check(
         let at = middle(&points);
         let (id, m) = mat;
         // No strip limit from a source: nothing is stripped (the stricter reading).
-        let limit = match (m.strip_pct, &m.strip_open) {
-            (Some(p), _) => format!("under {p} % for {id} to strip off"),
-            (None, q) => format!(
-                "no strippable undercut known for {id} ({})",
-                q.as_deref().unwrap_or("no source")
-            ),
+        let source = m.strip_open.clone().unwrap_or_else(|| tr!("source.none"));
+        let limit = match m.strip_pct {
+            Some(p) => tr!("undercut.limit", percent = p, material = id),
+            None => tr!("undercut.no_limit", material = id, source = source),
         };
         let strippable = m.strip_pct.is_some_and(|p| worst.is_some_and(|w| w < p));
         let measured = match worst {
-            Some(w) => format!("{w:.2} % undercut"),
-            None => "no sideways move frees it".to_string(),
+            Some(w) => tr!("undercut.measure", percent = f2(w)),
+            None => tr!("undercut.no_way"),
         };
-        let place = format!("faces {} near {}", face_list(&group), p3(at));
+        let place = faces_near(&group, at);
         let slide = if strippable {
             None
         } else {
@@ -226,13 +225,17 @@ pub fn check(
             HitSpec {
                 rule: "MOLD-STRIP",
                 severity: None,
-                what: format!("faces {} hold the part by {measured}", face_list(&group)),
+                what: tr!(
+                    "undercut.strip.what",
+                    faces = face_list(&group),
+                    held = measured
+                ),
                 detail: place,
                 measure: Some((measured, limit)),
-                extra: format!(
-                    "{} takes up to {} % (A - B) / B.",
-                    m.name,
-                    m.strip_pct.unwrap_or(0.0)
+                extra: tr!(
+                    "undercut.strip.why",
+                    material = m.name,
+                    percent = m.strip_pct.unwrap_or(0.0)
                 ),
                 first_fix: None,
                 faces: group,
@@ -242,21 +245,12 @@ pub fn check(
             HitSpec {
                 rule: "MOLD-UNDERCUT",
                 severity: Some(Severity::WillFail),
-                what: format!(
-                    "faces {} cannot leave the mold along the pull",
-                    face_list(&group)
-                ),
+                what: tr!("undercut.held.what", faces = face_list(&group)),
                 detail: place,
                 measure: Some((measured, limit)),
                 extra: match m.strip_pct {
-                    Some(p) => {
-                        format!("This is more than {} can be stripped over ({p} %).", m.name)
-                    }
-                    None => format!(
-                        "No checked source gives a strippable undercut for {} ({}), so the check strips nothing.",
-                        m.name,
-                        m.strip_open.as_deref().unwrap_or("no source")
-                    ),
+                    Some(p) => tr!("undercut.held.why", material = m.name, percent = p),
+                    None => tr!("undercut.no_source.why", material = m.name, source = source),
                 },
                 first_fix: None,
                 faces: group,

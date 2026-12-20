@@ -11,7 +11,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 27	bar	turning: long round or hex stock fed through a lathe (also UI: toolbar)	nl	Staaf	SolidCraft assets/locales/nl.json@cd69142937 Bar	app UI string	CAD sense; not shop-reviewed; same as book
 30	construction	helper geometry not used to build the part (construction line, plane, axis)	nl	Constructie	SolidCraft assets/locales/nl.json@cd69142937 ui.construction	app UI string	CAD sense; not shop-reviewed
 31	pitch	distance between neighbouring thread crests or teeth	nl	Steek	SolidCraft assets/locales/nl.json@cd69142937 parts.dimension.pitch	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Spoed; differs from book: spoed; tandsteek
-35	draft	small taper given to walls so a moulded or cast part releases from the mould	nl	AANZET	SolidCraft assets/locales/nl.json@cd69142937 ui.heading_draft	app UI string	CAD sense; not shop-reviewed
+35	draft	small taper given to walls so a moulded or cast part releases from the mould	nl	AANZET	SolidCraft assets/locales/nl.json@cd69142937 ui.heading_draft	app UI string	CAD sense; not shop-reviewed; x-check 2026-12-19: aanzet is feed; suggested: Lossingshoek
 39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	nl	Boring	SolidCraft assets/locales/nl.json@cd69142937 parts.dimension.bore	app UI string	CAD sense; not shop-reviewed; same as book
 51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	nl	Nok	SolidCraft assets/locales/nl.json@cd69142937 cmd.plastic_boss	app UI string	CAD sense; not shop-reviewed
 57	shell	feature that hollows a solid, leaving walls of a set thickness	nl	SCHAAL	SolidCraft assets/locales/nl.json@cd69142937 ui.heading_shell	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Schalen
@@ -58,7 +58,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 301	interference	two parts occupying the same space	nl	Interferentie	SolidCraft assets/locales/nl.json@cd69142937 cmd.inspect_interference	app UI string	CAD sense; not shop-reviewed
 304	overall length	total length of a tool	nl	Totale lengte	SolidCraft assets/locales/nl.json@cd69142937 Overall length	app UI string	CAD sense; not shop-reviewed
 316	thicken	give a surface a thickness to make a solid	nl	Verdikken	SolidCraft assets/locales/nl.json@cd69142937 cmd.surface_thicken	app UI string	CAD sense; not shop-reviewed
-319	bounding box	smallest box around the part	nl	Omsluitende kubus	SolidCraft assets/locales/nl.json@cd69142937 Bounding box	app UI string	CAD sense; not shop-reviewed
+319	bounding box	smallest box around the part	nl	Omsluitende kubus	SolidCraft assets/locales/nl.json@cd69142937 Bounding box	app UI string	CAD sense; not shop-reviewed; x-check 2026-12-19: a bounding box need not be a cube; suggested: Omsluitende balk
 322	tip angle	angle of a drill or engraving point	nl	Puntshoek	SolidCraft assets/locales/nl.json@cd69142937 ui.tip_angle	app UI string	CAD sense; not shop-reviewed
 323	edge	curve where two faces meet	nl	Rand	SolidCraft assets/locales/nl.json@cd69142937 Edge	app UI string	CAD sense; not shop-reviewed
 325	hole	round hole feature, plain or threaded	nl	Gat	SolidCraft assets/locales/nl.json@cd69142937 ui.hole	app UI string	CAD sense; not shop-reviewed

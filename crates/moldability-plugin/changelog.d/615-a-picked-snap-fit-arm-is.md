@@ -1,1 +1,0 @@
-- A picked snap-fit arm is checked where it joins its wall too (MOLD-SNAP-ROOT): an arm thicker than 2/3 of the wall it stands on is costly, from 1/2 to 2/3 a note says that a sink may show, and an inside corner at its root that is sharp or under 0.38 mm gets a note. Use the **Snap-fit arms** field as before (CamCraftLabs#615).

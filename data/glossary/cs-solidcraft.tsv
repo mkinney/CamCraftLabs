@@ -1,7 +1,7 @@
 # provenance: shop-term glossary (CamCraftLabs#593), cs terms from the SolidCraft UI catalog assets/locales/cs.json at SolidCraft commit cd69142937 (SolidCraft, MIT OR Apache-2.0, https://github.com/bherbruck/solidcraft): messages whose English string is exactly the term, read for the sense; native term and message id only; app UI strings in the CAD sense, not shop-reviewed.
 rank	term	meaning	language	native_term	source	confidence	note
 2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	cs	Plocha	SolidCraft assets/locales/cs.json@cd69142937 Face	app UI string	CAD sense; not shop-reviewed
-3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	cs	NASTAVENÍ	SolidCraft assets/locales/cs.json@cd69142937 ui.heading_setup	app UI string	CAD sense; not shop-reviewed
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	cs	NASTAVENÍ	SolidCraft assets/locales/cs.json@cd69142937 ui.heading_setup	app UI string	CAD sense; not shop-reviewed; x-check 2026-12-19: nastavení is settings; a clamping setup is upnutí; suggested: upnutí
 4	stock	the raw block, bar or plate that the part is cut from	cs	POLOTOVAR	SolidCraft assets/locales/cs.json@cd69142937 STOCK	app UI string	CAD sense; not shop-reviewed
 5	body	one solid or surface object in a design (also the body of a tool holder)	cs	Těleso	SolidCraft assets/locales/cs.json@cd69142937 Body	app UI string	CAD sense; not shop-reviewed
 7	sheet	one page of an engineering drawing, or sheet metal stock	cs	List	SolidCraft assets/locales/cs.json@cd69142937 Sheet	app UI string	CAD sense; not shop-reviewed
@@ -24,7 +24,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	cs	Zaoblení	SolidCraft assets/locales/cs.json@cd69142937 ui.fillet	app UI string	CAD sense; not shop-reviewed
 68	datum	reference feature or point that dimensions are measured from	cs	Základna	SolidCraft assets/locales/cs.json@cd69142937 Datum	app UI string	CAD sense; not shop-reviewed
 84	frame member	one structural profile in a weldment frame	cs	Prvek rámu	SolidCraft assets/locales/cs.json@cd69142937 cmd.frame_member	app UI string	CAD sense; not shop-reviewed
-86	view	one projection of the part on a drawing	cs	Zobrazit	SolidCraft assets/locales/cs.json@cd69142937 View	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Pohled
+86	view	one projection of the part on a drawing	cs	Zobrazit	SolidCraft assets/locales/cs.json@cd69142937 View	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Pohled; x-check 2026-12-19: the cited message is the View menu verb; a drawing view is pohled (catalog also has it); suggested: Pohled
 88	sketch	2D drawing on a plane that features are built from	cs	Náčrt	SolidCraft assets/locales/cs.json@cd69142937 Sketch	app UI string	CAD sense; not shop-reviewed
 89	axis	straight reference line, or a machine axis	cs	Osa	SolidCraft assets/locales/cs.json@cd69142937 cmd.construct.axis	app UI string	CAD sense; not shop-reviewed
 93	profile	outline of a part or the operation that cuts along that outline	cs	Profil	SolidCraft assets/locales/cs.json@cd69142937 ui.profile	app UI string	CAD sense; not shop-reviewed
@@ -114,5 +114,5 @@ rank	term	meaning	language	native_term	source	confidence	note
 385	inch	inch units (G20)	cs	Palcová	SolidCraft assets/locales/cs.json@cd69142937 parts.system.inch	app UI string	CAD sense; not shop-reviewed
 386	clockwise	rotation direction CW (G2, M3)	cs	Ve směru hodinových ručiček	SolidCraft assets/locales/cs.json@cd69142937 Clockwise	app UI string	CAD sense; not shop-reviewed
 388	simulation	replay of the machining to check for errors	cs	Simulace	SolidCraft assets/locales/cs.json@cd69142937 ui.simulation	app UI string	CAD sense; not shop-reviewed
-390	gear	toothed wheel	cs	Ozubený převod	SolidCraft assets/locales/cs.json@cd69142937 cmd.joint_gear	app UI string	CAD sense; not shop-reviewed
+390	gear	toothed wheel	cs	Ozubený převod	SolidCraft assets/locales/cs.json@cd69142937 cmd.joint_gear	app UI string	CAD sense; not shop-reviewed; x-check 2026-12-19: the message is a gear joint (transmission); the glossary term is one toothed wheel; suggested: Ozubené kolo
 393	metric	millimetre units (G21)	cs	Metrická	SolidCraft assets/locales/cs.json@cd69142937 parts.system.metric	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Metrické

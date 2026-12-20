@@ -71,6 +71,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 94	cut	one cutting action or the material removed by it	ro	așchiere	RO-BELCIN-2011 p. 5	medium	sense: cutting as a process (prelucrare prin așchiere); also: tăiere
 98	plane	flat infinite reference surface	ro	plan	RO-BELCIN-2011 p. 26	medium	sense: plan de proiecție
 99	surface	zero-thickness face geometry	ro	suprafață	RO-BELCIN-2011 p. 16	high	also RO-VOICU-1989 pp. 6-7
+100	dwell	pause of the tool at a position (G4)	ro	durată de temporizare	HEIDENHAIN-TNC640-RO PDF p. 465	medium	second pass 2026-12-19; FUNCTION FEED DWELL; Romanian edition of the TNC 640 manual
 101	rapids	rapid (G0) positioning moves	ro	deplasări rapide	RO-VOICU-1989 pp. 150-151	medium	same source as rapid
 103	stepdown	depth cut in one pass (axial depth per layer)	ro	adâncime de așchiere	RO-VOICU-1989 pp. 52-53	medium	old spelling adîncime
 106	origin	zero point of a coordinate system	ro	origine	RO-DROBOTA-1989 pp. 36-37	medium	sense: origin of the coordinate axes
@@ -119,6 +120,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 205	groove	narrow recess cut around or into a part	ro	canal	RO-BELCIN-2011 p. 14	high	also RO-VOICU-1989 pp. 2-4
 208	tooth	cutting edge of a multi-edge tool; also gear tooth	ro	dinte	RO-DROBOTA-1989 pp. 90-91	medium	
 211	blind	hole or pocket that does not go through	ro	gaură înfundată	RO-BELCIN-2011 p. 133	high	also RO-VOICU-1989 pp. 44-45
+217	peck	drilling in steps, backing out to clear chips	ro	găurire în trepte	RO-DICT-MECH-METAL p. 487	medium	second pass 2026-12-19; dictionary: step-by-step drilling
 219	shop	machine shop	ro	atelier	RO-DROBOTA-1989 pp. 98-99	medium	
 226	kerf	width of material removed by a saw, laser, plasma or wire	ro	tăietură	RO-VOICU-1989 pp. 200-201	low	sense: the cut made by a jet; the kerf width is not named
 227	workshop	the machine shop	ro	atelier	RO-DROBOTA-1989 pp. 98-99	medium	

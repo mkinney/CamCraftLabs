@@ -12,6 +12,7 @@ on:
       - "crates/machinability-plugin/**"
       - "crates/machinability-web/**"
       - "crates/machinability/**"
+      - "crates/findings/**" # the text catalogs (CamCraftLabs#711)
       - "crates/plugin-panel/**"
       - "data/machinability/**"
       - "build-support/**"
@@ -25,6 +26,7 @@ on:
       - "crates/machinability-plugin/**"
       - "crates/machinability-web/**"
       - "crates/machinability/**"
+      - "crates/findings/**" # the text catalogs (CamCraftLabs#711)
       - "crates/plugin-panel/**"
       - "data/machinability/**"
       - "build-support/**"

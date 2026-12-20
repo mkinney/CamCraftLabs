@@ -131,7 +131,7 @@ pub const ENTRIES: Entries = &[
     ("error.text", "give text"),
     ("error.threads.text", "give the threads as text, for example M5x0.8, 1/4-20"),
     ("error.threads.unreadable", "the design's confirmed threads do not read ({stored}); take them out with Confirm threads, remove \"{all}\""),
-    ("error.too_large", "the design has {count} mesh triangles; the plugin takes at most {most}. Export it to STEP and use the command-line tool"),
+    ("error.too_large", "the design has more than {most} mesh triangles, the most that the plugin takes. Export it to STEP and use the command-line tool"),
     ("error.true_false", "give true or false"),
     ("error.which", "give finding (a number) or near ([x, y, z] in mm)"),
     ("error.yes_no", "give yes or no, not `{value}`"),

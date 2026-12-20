@@ -6,14 +6,14 @@
 //! Provenance: our own geometry; the limits are in data/mold/rules.json; the step uses the
 //! parameters of SolidCraft's `solid.draft` command (faces as points, angle, neutral, pull).
 
-use crate::hit::{Hit, HitSpec, face_list, hit, p3};
+use crate::catalog::{draft_fix, f2, faces_near, sentences, sure, tr};
+use crate::hit::{Hit, HitSpec, face_list, hit};
 use crate::material::Material;
 use crate::rules::Rules;
 use crate::sample::Field;
 use crate::settings::{Settings, label, plane_origin};
 use crate::topo::{face_point, middle};
 use crate::undercut::way_out;
-use findings::{Confidence, Suggestion};
 use machinability::brep::Brep;
 use machinability::geom::{Mesh, V, add, dot, len, scale, sub, unit};
 use serde_json::{Value, json};
@@ -139,10 +139,11 @@ pub fn check(
         .draft_min
         .as_ref()
         .map(|d| {
-            format!(
-                " {} needs at least {least} deg on every face along the pull ({}).",
-                mat.name,
-                d.cite(rules)
+            tr!(
+                "draft.material",
+                material = mat.name,
+                deg = least,
+                source = d.cite(rules)
             )
         })
         .unwrap_or_default();
@@ -179,44 +180,52 @@ pub fn check(
         let base = needs.face(core, false);
         let need = needs.face(core, rule != "MOLD-DRAFT");
         let step = draft_step(brep, &faces, need, s.pull, parting);
-        let side = if core {
-            "inside (core)"
-        } else {
-            "outside (cavity)"
-        };
         let at = middle(&points);
-        let extra = if rule == "MOLD-DRAFT" {
-            format!("These are {side} faces; the limit is {base} deg.{raised}")
+        let why = if rule == "MOLD-DRAFT" {
+            let id = if core {
+                "draft.core.why"
+            } else {
+                "draft.cavity.why"
+            };
+            tr!(id, base = base)
         } else {
-            format!(
-                "These are {side} faces with a texture {} mm deep: {base} deg plus {per_step} deg for each {TEXTURE_STEP_MM} mm of texture.{raised}",
-                s.texture_depth.unwrap_or(0.0)
+            let id = if core {
+                "draft.core.texture.why"
+            } else {
+                "draft.cavity.texture.why"
+            };
+            tr!(
+                id,
+                depth = s.texture_depth.unwrap_or(0.0),
+                base = base,
+                deg = per_step,
+                step = TEXTURE_STEP_MM
             )
         };
+        let what = if core {
+            "draft.core.what"
+        } else {
+            "draft.cavity.what"
+        };
+        let need = round3(need);
         hits.push(hit(
             rules,
             HitSpec {
                 rule,
                 severity: None,
-                what: format!(
-                    "{side} faces {} have {least:.2} deg of draft along {}",
-                    face_list(&faces),
-                    label(s.pull)
+                what: tr!(
+                    what,
+                    faces = face_list(&faces),
+                    deg = f2(least),
+                    pull = label(s.pull)
                 ),
-                detail: format!("faces {} near {}", face_list(&faces), p3(at)),
+                detail: faces_near(&faces, at),
                 measure: Some((
-                    format!("{least:.2} deg"),
-                    format!("at least {} deg", round3(need)),
+                    tr!("draft.measure", deg = f2(least)),
+                    tr!("draft.limit", deg = need),
                 )),
-                extra,
-                first_fix: Some(Suggestion {
-                    fix: format!(
-                        "Add draft to {} deg about the parting plane; SolidCraft step: {step}",
-                        round3(need)
-                    ),
-                    trade_off: "The faces lean by the draft angle; a face that must stay square to mate with another part needs a design change instead.".into(),
-                    confidence: Confidence::Sure,
-                }),
+                extra: sentences(&[why, raised.clone()]),
+                first_fix: Some(sure(draft_fix(need, &step), tr!("draft.cost"))),
                 faces,
                 at,
             },

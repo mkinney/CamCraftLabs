@@ -1,0 +1,40 @@
+{
+ "kind": "solid.sphere",
+ "description": "solid.sphere: every size is a parameter; one changed, the part is the solid.sphere drawn with the new number.",
+ "design": [
+  {
+   "command": "solid.sphere",
+   "params": {
+    "name": "Ball",
+    "body_name": "Part",
+    "radius": 10
+   }
+  }
+ ],
+ "inputs": {
+  "Ball": [
+   {
+    "field": "Radius",
+    "quantity": "length"
+   }
+  ]
+ },
+ "parameters": [
+  {
+   "name": "cov_radius",
+   "owner": "Ball",
+   "field": "Radius",
+   "to": "14 mm"
+  }
+ ],
+ "reference": [
+  {
+   "command": "solid.sphere",
+   "params": {
+    "name": "Ball",
+    "body_name": "Part",
+    "radius": 14
+   }
+  }
+ ]
+}

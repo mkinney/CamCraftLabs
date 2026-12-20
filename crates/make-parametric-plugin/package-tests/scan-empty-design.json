@@ -1,0 +1,8 @@
+{
+  "entry": "scan",
+  "description": "An empty design has no plain number: nothing is listed and the status says so.",
+  "params": {},
+  "expect": {
+    "reply": {"result": {"ticked": 0, "inputs": 0, "status": "No plain numbers found: every input of this design is already an expression or a parameter."}}
+  }
+}

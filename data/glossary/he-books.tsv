@@ -1,0 +1,47 @@
+# provenance: shop-term glossary (CamCraftLabs#593), book pass for he: native terms read in technical dictionaries, native shop books, machine manuals and the EU Machinery Regulation (ids in book-sources.tsv) for the shop sense; one native term and a page per row, no book text copied.
+rank	term	meaning	language	native_term	source	confidence	note
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	he	דפינה	HE-MARKOVITZ-2 p. 200	low	sense: clamping; first pass 2026-12-19
+4	stock	the raw block, bar or plate that the part is cut from	he	חומר גלם	HE-MARKOVITZ-2 p. 232	high	first pass 2026-12-19
+13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	he	אפיצות	HE-MARKOVITZ-2 p. 154	medium	first pass 2026-12-19
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	he	שרטוט	HE-MARKOVITZ-2 p. 196	medium	first pass 2026-12-19
+16	feed	the speed at which the tool moves through the material while cutting	he	קידמה	HE-VODOVOZ-1 p. 5	high	first pass 2026-12-19
+16	feed	the speed at which the tool moves through the material while cutting	he	מהירות קידמה	HE-MARKOVITZ-2 p. 39	medium	first pass 2026-12-19
+31	pitch	distance between neighbouring thread crests or teeth	he	פסיעה	HE-MACHPARTS-5 p. 72	high	first pass 2026-12-19
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	he	קדח	HE-MARKOVITZ-2 p. 195	high	first pass 2026-12-19
+44	pocket	closed recess cut down into a face; also the operation that clears it	he	כיס	HE-MARKOVITZ-2 p. 42	medium	first pass 2026-12-19
+48	rapid	fastest non-cutting move (G0)	he	תנועה מהירה	HE-MARKOVITZ-2 p. 145	medium	second pass 2026-12-19; G00
+65	facing	cutting a flat surface across the end or top of the work	he	חריטת מצח	HE-MARKOVITZ-2 p. 245	medium	first pass 2026-12-19
+68	datum	reference feature or point that dimensions are measured from	he	בסיס	HE-MARKOVITZ-2 p. 173	low	sense: locating base of the work in a fixture; first pass 2026-12-19
+74	finishing	final cutting to size with a light cut	he	עיבוד גמר	HE-MARKOVITZ-2 p. 205	medium	first pass 2026-12-19
+74	finishing	final cutting to size with a light cut	he	עיבוד סופי	HE-MARKOVITZ-2 p. 196	medium	first pass 2026-12-19
+80	stepover	sideways distance between neighbouring passes	he	רוחב העיבוד	HE-MARKOVITZ-2 p. 82	medium	first pass 2026-12-19
+89	axis	straight reference line, or a machine axis	he	ציר	HE-VODOVOZ-1 p. 5	high	first pass 2026-12-19
+99	surface	zero-thickness face geometry	he	משטח	HE-MARKOVITZ-2 p. 97	high	first pass 2026-12-19
+99	surface	zero-thickness face geometry	he	פני שטח	HE-MARKOVITZ-2 p. 44	high	first pass 2026-12-19
+103	stepdown	depth cut in one pass (axial depth per layer)	he	עומק שבב	HE-MARKOVITZ-2 p. 146	medium	first pass 2026-12-19
+116	component	one part or subassembly placed in an assembly	he	רכיב	HE-MARKOVITZ-2 p. 172	high	first pass 2026-12-19
+116	component	one part or subassembly placed in an assembly	he	חלק	HE-MARKOVITZ-2 p. 154	high	first pass 2026-12-19
+125	roughing	fast bulk removal of material, leaving some for finishing	he	עיבוד גס	HE-MARKOVITZ-2 p. 205	high	first pass 2026-12-19
+140	thread	helical ridge of a screw or the cut that makes it	he	תבריג	HE-MARKOVITZ-2 p. 149	high	first pass 2026-12-19
+140	thread	helical ridge of a screw or the cut that makes it	he	הברגה	HE-MARKOVITZ-2 p. 125	medium	first pass 2026-12-19
+152	contour	operation that follows a profile wall with the tool side	he	מתאר	HE-MARKOVITZ-2 p. 200	high	first pass 2026-12-19
+152	contour	operation that follows a profile wall with the tool side	he	קונטור	HE-MARKOVITZ-2 p. 200	medium	first pass 2026-12-19
+158	chamfer	small angled cut that replaces a sharp edge	he	מדר	HE-MARKOVITZ-2 p. 101	medium	first pass 2026-12-19
+158	chamfer	small angled cut that replaces a sharp edge	he	פאזה	HE-MARKOVITZ-2 p. 101	medium	first pass 2026-12-19
+159	weld	joint made by fusing metal, or weldment features	he	ריתוך	HE-MARKOVITZ-2 p. 179	medium	first pass 2026-12-19
+183	climb milling	milling where the cutter rotation and the feed go the same way (down milling)	he	כרסום מתלווה	HE-MARKOVITZ-2 p. 47	medium	first pass 2026-12-19
+192	tolerance	allowed deviation of the computed path or of a dimension	he	סיבולת	HE-MARKOVITZ-2 p. 152	medium	first pass 2026-12-19
+196	teeth	cutting edges of a tool, or the teeth of a gear	he	שיניים	HE-MACHPARTS-5 p. 72	high	first pass 2026-12-19
+198	shaft	rotating cylindrical machine element	he	גל	HE-MARKOVITZ-2 p. 155	high	first pass 2026-12-19
+198	shaft	rotating cylindrical machine element	he	ציר	HE-VODOVOZ-1 p. 5	high	first pass 2026-12-19
+205	groove	narrow recess cut around or into a part	he	חריץ	HE-MARKOVITZ-2 p. 200	high	first pass 2026-12-19
+223	stock to leave	material deliberately left on for a later finishing pass	he	תוספת עיבוד	HE-VODOVOZ-1 p. 1	high	second pass 2026-12-19; also HE-MARKOVITZ-2 p. 10
+231	coolant	cutting fluid or air that cools and clears chips	he	נוזל קירור	HE-VODOVOZ-1 p. 6	medium	first pass 2026-12-19
+231	coolant	cutting fluid or air that cools and clears chips	he	נוזל חיתוך	HE-MARKOVITZ-2 p. 102	medium	first pass 2026-12-19
+242	pipe	tubular routed body	he	צינור	HE-MARKOVITZ-2 p. 125	medium	first pass 2026-12-19
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	he	שיקוע גלילי	HE-MARKOVITZ-2 p. 108	medium	first pass 2026-12-19
+250	spindle speed	rotation speed of the spindle, in revolutions per minute	he	מהירות סיבוב	HE-MARKOVITZ-2 p. 24	high	first pass 2026-12-19
+263	conventional	conventional (up) milling direction	he	כרסום נגדי	HE-MARKOVITZ-2 p. 54	medium	first pass 2026-12-19
+283	minor diameter	smallest diameter of a thread	he	קוטר פנימי	HE-MARKOVITZ-2 p. 138	medium	second pass 2026-12-19; thread d1
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	he	שיקוע	HE-MARKOVITZ-2 p. 106	medium	first pass 2026-12-19
+300	deburr	removing burrs and sharp edges	he	הסרת גרדים	HE-MARKOVITZ-2 p. 108	medium	first pass 2026-12-19

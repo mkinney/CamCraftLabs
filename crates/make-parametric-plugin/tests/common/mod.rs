@@ -9,17 +9,17 @@ use serde_json::{Value, json};
 pub fn doc() -> Value {
     json!({"name": "plate", "units": "mm", "timeline": [
         {"id": 1, "name": "Sketch1", "type": "Sketch"},
-        {"id": 2, "name": "Extrude1", "type": "Extrude"},
-        {"id": 3, "name": "Hole1", "type": "Hole"},
-        {"id": 4, "name": "Hole2", "type": "Hole"},
-        {"id": 5, "name": "Hole3", "type": "Hole"},
-        {"id": 6, "name": "Hole4", "type": "Hole"},
-        {"id": 7, "name": "Fillet1", "type": "Fillet"},
-        {"id": 8, "name": "Fillet2", "type": "Fillet"},
+        {"id": 2, "name": "Extrude1", "type": "ExtrudeFeature"},
+        {"id": 3, "name": "Hole1", "type": "HoleFeature"},
+        {"id": 4, "name": "Hole2", "type": "HoleFeature"},
+        {"id": 5, "name": "Hole3", "type": "HoleFeature"},
+        {"id": 6, "name": "Hole4", "type": "HoleFeature"},
+        {"id": 7, "name": "Fillet1", "type": "FilletFeature"},
+        {"id": 8, "name": "Fillet2", "type": "FilletFeature"},
         {"id": 9, "name": "Sketch2", "type": "Sketch"},
-        {"id": 10, "name": "Pocket", "type": "Extrude"},
-        {"id": 11, "name": "Block", "type": "Box"},
-        {"id": 12, "name": "Chamfer1", "type": "Chamfer"}
+        {"id": 10, "name": "Pocket", "type": "ExtrudeFeature"},
+        {"id": 11, "name": "Block", "type": "BoxFeature"},
+        {"id": 12, "name": "Chamfer1", "type": "ChamferFeature"}
     ]})
 }
 
