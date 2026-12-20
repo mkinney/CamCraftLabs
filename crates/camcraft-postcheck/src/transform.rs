@@ -19,6 +19,7 @@ use crate::unread::{repeated, unread_g};
 /// image of X, Y and Z, because a cancel can name one axis only.
 const KINDS: usize = 12;
 const MIRROR: usize = 0;
+const SCALING: usize = 4;
 const ROTATION: usize = 5;
 
 /// Every work offset may be rotated: bits 0 to 9 of `Transforms::rotated`.
@@ -37,6 +38,8 @@ pub(crate) struct Transforms {
     rotates: bool,
     /// The last G68 had an I, J or K word: on FANUC a conversion in space, not in the plane.
     in_space: bool,
+    /// A G69 has ended a rotation in the plane, and no absolute move has followed.
+    pub(crate) cancelled: Mode<()>,
 }
 
 /// The transform that a code starts (`true`) or cancels (`false`). A code that has this meaning
@@ -50,8 +53,8 @@ fn switch(c: Code) -> Option<(usize, bool)> {
         501 | 1000 => (MIRROR, false),
         160 => (3, true),
         150 => (3, false),
-        510 => (4, true),
-        500 => (4, false),
+        510 => (SCALING, true),
+        500 => (SCALING, false),
         680..=684 => (ROTATION, true),
         690 => (ROTATION, false),
         2680 => (6, true),
@@ -146,6 +149,14 @@ impl Transforms {
             return false;
         };
         let before = self.active;
+        if kind == ROTATION {
+            self.cancelled = match self.plane_rotation() {
+                _ if on => Mode::Unset,
+                Mode::Set(true) => Mode::Set(()),
+                Mode::Unknown => Mode::Unknown,
+                _ => self.cancelled,
+            };
+        }
         let to = if on { Mode::Set(c) } else { Mode::Unset };
         if kind == MIRROR {
             // The axes that the block names; with no axis word, all of them.
@@ -227,6 +238,14 @@ impl Transforms {
         if self.rotates || self.rotated != 0 {
             self.rotated = ANY_OFFSET;
         }
+        self.doubt_cancelled();
+    }
+
+    /// After a block that may have made the absolute move that a G69 needs.
+    pub fn doubt_cancelled(&mut self) {
+        if !self.cancelled.is_unset() {
+            self.cancelled = Mode::Unknown;
+        }
     }
 
     /// The state after lines that may or may not have run.
@@ -236,6 +255,7 @@ impl Transforms {
         }
         self.rotated |= ran.rotated;
         self.in_space |= ran.in_space;
+        self.cancelled = self.cancelled.merge(ran.cancelled);
         self
     }
 
@@ -247,6 +267,15 @@ impl Transforms {
             Mode::Set(c) if c == g(680) => Mode::Unknown,
             Mode::Unknown => Mode::Unknown,
             Mode::Set(_) | Mode::Unset => Mode::Set(false),
+        }
+    }
+
+    /// Whether scaling (G51) is active.
+    pub fn scaling(&self) -> Mode<bool> {
+        match self.active[SCALING] {
+            Mode::Set(_) => Mode::Set(true),
+            Mode::Unknown => Mode::Unknown,
+            Mode::Unset => Mode::Set(false),
         }
     }
 

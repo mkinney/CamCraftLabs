@@ -81,7 +81,9 @@ impl Rule {
             | Rule::CompArc { fact, severity, .. }
             | Rule::CompChangeInArc { fact, severity }
             | Rule::CodeInRotation { fact, severity, .. }
-            | Rule::PlaneInRotation { fact, severity, .. } => (fact, *severity),
+            | Rule::PlaneInRotation { fact, severity, .. }
+            | Rule::RotationInScaledComp { fact, severity }
+            | Rule::AbsoluteAfterRotation { fact, severity } => (fact, *severity),
         }
     }
 
@@ -128,7 +130,10 @@ impl Rule {
             | Rule::CompInArcMode { .. }
             | Rule::CompArc { .. }
             | Rule::CompChangeInArc { .. } => C::CutterComp,
-            Rule::CodeInRotation { .. } | Rule::PlaneInRotation { .. } => C::Rotation,
+            Rule::CodeInRotation { .. }
+            | Rule::PlaneInRotation { .. }
+            | Rule::RotationInScaledComp { .. }
+            | Rule::AbsoluteAfterRotation { .. } => C::Rotation,
         }
     }
 }
