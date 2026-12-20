@@ -53,8 +53,10 @@ def order(row):
 
 
 def agent_rows(gdir, lang):
-    """The agent translations of the product terms (CamCraftLabs#756): no source, so they only fill what is left."""
-    return [dict(r, origin='agent') for r in tsv(os.path.join(gdir, lang + '-products-agent.tsv'))]
+    """The agent translations (CamCraftLabs#756) of the product terms, and of older terms that no source fills or
+    that a source has in another sense only: no source, so they come last."""
+    return [dict(r, origin='agent') for kind in ('products', 'gaps')
+            for r in tsv(os.path.join(gdir, '%s-%s-agent.tsv' % (lang, kind)))]
 
 
 def languages(gdir):

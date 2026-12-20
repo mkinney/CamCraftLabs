@@ -1,0 +1,51 @@
+# provenance: agent translation into tr of older glossary terms that no other file fills, or fills in another sense (CamCraftLabs#756), by claude-opus-5-5, chosen to fit the words of this glossary; no book or termbase was read for them and no native speaker has checked them. Any sourced row for the same term comes first.
+rank	term	meaning	language	native_term	source	confidence	note
+8	pass	one trip of the tool over the area at one depth or offset (also: to pass through)	tr	paso	agent claude-opus-5-5 2026-12-19	agent	one trip of the tool
+9	fixture	custom device that locates and clamps the work	tr	bağlama aparatı	agent claude-opus-5-5 2026-12-19	agent	also: fikstür
+11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	tr	finiş paso	agent claude-opus-5-5 2026-12-19	agent	the final pass
+14	tab	CAM: small bridge of material left so a cut part stays attached (also UI: a page tab)	tr	tutma köprüsü	agent claude-opus-5-5 2026-12-19	agent-doubt	the bridge that holds the part
+18	insert	tooling: replaceable carbide cutting tip; also insert a component or point	tr	kesici uç	agent claude-opus-5-5 2026-12-19	agent	the cutting tip; a metal piece molded into a part is another word
+23	reach	usable length of a necked tool; also how far a tool or axis can get	tr	erişim	agent claude-opus-5-5 2026-12-19	agent-doubt	
+24	floor	flat bottom of a pocket or step	tr	taban	agent claude-opus-5-5 2026-12-19	agent	
+25	jaw	gripping part of a vise or chuck	tr	çene	agent claude-opus-5-5 2026-12-19	agent	
+32	table	machine table the work is mounted on (also a data table or plasma table)	tr	tezgah tablası	agent claude-opus-5-5 2026-12-19	agent	the machine table; a table of data is another word in some languages
+43	travel	how far an axis can move	tr	eksen hareket mesafesi	agent claude-opus-5-5 2026-12-19	agent	
+72	tap	tool that cuts an internal thread in a drilled hole	tr	kılavuz	agent claude-opus-5-5 2026-12-19	agent	the threading tool
+75	scallop	ridge left between neighbouring ball-end passes	tr	tepecik	agent claude-opus-5-5 2026-12-19	agent-doubt	
+80	stepover	sideways distance between neighbouring passes	tr	yanal adım	agent claude-opus-5-5 2026-12-19	agent-doubt	
+81	chip load	material thickness removed by each tooth per revolution	tr	diş başına ilerleme	agent claude-opus-5-5 2026-12-19	agent	the word for feed per tooth
+90	operation	one machining step with one tool and one strategy	tr	operasyon	agent claude-opus-5-5 2026-12-19	agent	also: işlem
+91	cavity	mould half or recess that forms the part shape	tr	kalıp boşluğu	agent claude-opus-5-5 2026-12-19	agent	
+113	undercut	region a tool cannot reach from straight above; also a relief groove	tr	ters açı	agent claude-opus-5-5 2026-12-19	agent-doubt	the molding sense; the sourced word is the turned relief groove
+117	through	going all the way through the part	tr	boydan boya	agent claude-opus-5-5 2026-12-19	agent	said of a hole
+118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	tr	takım tutucu	agent claude-opus-5-5 2026-12-19	agent	
+142	boring	enlarging a hole with a single-point tool	tr	baralama	agent claude-opus-5-5 2026-12-19	agent	
+144	core	mould half forming the inside shape	tr	maça	agent claude-opus-5-5 2026-12-19	agent-doubt	the mold half; a sand core in casting is another word in some languages; also: erkek kalıp
+157	vise	machine vise: two jaws that clamp the work on the table	tr	mengene	agent claude-opus-5-5 2026-12-19	agent	
+160	drill	tool, or operation, that makes a round hole by plunging along its axis	tr	matkap	agent claude-opus-5-5 2026-12-19	agent	the tool
+165	tilt	tilting a rotary axis or the tool	tr	eğme	agent claude-opus-5-5 2026-12-19	agent	
+184	engagement	how much of the cutter is in contact with the material	tr	takım kavraması	agent claude-opus-5-5 2026-12-19	agent-doubt	of the cutter; of a thread is another word
+190	clamp	device that presses the work down or together	tr	bağlama pabucu	agent claude-opus-5-5 2026-12-19	agent	
+191	shank	cylindrical part of a cutter that is clamped in the holder	tr	sap	agent claude-opus-5-5 2026-12-19	agent	
+210	workholding	everything that holds the work on the machine	tr	iş parçası bağlama	agent claude-opus-5-5 2026-12-19	agent	
+211	blind	hole or pocket that does not go through	tr	kör	agent claude-opus-5-5 2026-12-19	agent	said of a hole
+220	soft jaws	machinable jaws cut to fit the part	tr	yumuşak çeneler	agent claude-opus-5-5 2026-12-19	agent	
+222	spot drill	short stiff drill used to start a hole at an exact location before drilling	tr	puntalama matkabı	agent claude-opus-5-5 2026-12-19	agent-doubt	some shops say this for the center drill
+240	thread mill	cutter that makes a thread by helical interpolation	tr	diş açma frezesi	agent claude-opus-5-5 2026-12-19	agent	
+252	dovetail	angled locating form used to grip the work	tr	kırlangıç kuyruğu	agent claude-opus-5-5 2026-12-19	agent	
+260	surface speed	cutting speed at the tool edge, metres or feet per minute	tr	kesme hızı	agent claude-opus-5-5 2026-12-19	agent	
+270	3+2	positional five-axis: tilt, lock, then three-axis cut	tr	3+2 işleme	agent claude-opus-5-5 2026-12-19	agent	
+271	chamfer mill	cutter with angled edges for edge breaks and chamfers	tr	pah frezesi	agent claude-opus-5-5 2026-12-19	agent	
+274	fixture plate	plate with a grid of holes for mounting clamps and fixtures	tr	bağlama plakası	agent claude-opus-5-5 2026-12-19	agent	
+278	subplate	plate mounted on the table to carry fixtures	tr	alt plaka	agent claude-opus-5-5 2026-12-19	agent	
+290	end mill	rotating cutter that cuts with its side and end	tr	parmak freze	agent claude-opus-5-5 2026-12-19	agent	
+297	boring bar	single-point tool for enlarging and truing a hole	tr	delik kateri	agent claude-opus-5-5 2026-12-19	agent-doubt	
+298	corner radius	small radius ground on the corner of an end mill or insert	tr	köşe radyüsü	agent claude-opus-5-5 2026-12-19	agent	
+307	surface finish	roughness requirement of a surface	tr	yüzey kalitesi	agent claude-opus-5-5 2026-12-19	agent	
+314	sharp corner	corner without a radius	tr	keskin köşe	agent claude-opus-5-5 2026-12-19	agent	
+320	casting	part made by pouring metal into a mould	tr	döküm parça	agent claude-opus-5-5 2026-12-19	agent	the cast part; the process is another word in some languages
+348	burr	sharp ridge of material left at an edge after cutting	tr	çapak	agent claude-opus-5-5 2026-12-19	agent	the same word as flash
+354	draft angle	angle of taper given to walls for mould release	tr	kalıptan çıkma açısı	agent claude-opus-5-5 2026-12-19	agent	
+370	stainless	corrosion-resistant steel	tr	paslanmaz çelik	agent claude-opus-5-5 2026-12-19	agent	as a noun: stainless steel
+373	tapped hole	hole with an internal thread	tr	dişli delik	agent claude-opus-5-5 2026-12-19	agent	
+389	5-axis	machining with five simultaneous axes	tr	5 eksenli işleme	agent claude-opus-5-5 2026-12-19	agent	
