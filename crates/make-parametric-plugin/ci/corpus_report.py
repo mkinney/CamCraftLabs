@@ -1,5 +1,6 @@
 """The report of Make Parametric's corpus run (CamCraftLabs#742): corpus.json with every row, and
-corpus.md, the table that the crate's README shows. Original code.
+corpus.md, the table that the CI run shows in its summary. Original code.
+`follows` counts of the parameters tried; `returns` of those that SolidCraft changed (not refused).
 """
 import json
 import os
@@ -12,10 +13,11 @@ def totals(rows):
     """How many designs have each result, and the sums over the designs."""
     out = {r: sum(1 for x in rows if x["result"] == r) for r in RESULTS}
     out["designs"] = len(rows)
-    for key in ("inputs", "groups", "applied", "returns", "not_run"):
+    for key in ("inputs", "groups", "applied", "refused", "returns", "not_run"):
         out[key] = sum(x.get(key) or 0 for x in rows)
     for key in ("ok", "no effect", "limit", "moves", "fail"):
         out[f"changed: {key}"] = sum(x.get("changed", {}).get(key, 0) for x in rows)
+    out["tried"] = sum(sum(x.get("changed", {}).values()) for x in rows)
     return out
 
 
@@ -46,7 +48,7 @@ def line(label, r):
     rebuilt = not any(f["step"].startswith("apply") for f in r["failures"] + r.get("limits", []))
     return [label, r["inputs"], f"{r['groups']} ({r['ticked']})", r.get("applied", 0),
             "yes" if rebuilt else "no",
-            f"{follows}/{tried}", f"{r.get('returns', 0)}/{tried}",
+            f"{follows}/{tried}", f"{r.get('returns', 0)}/{tried - r.get('refused', 0)}",
             r["result"]]
 
 

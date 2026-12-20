@@ -51,9 +51,10 @@ def main(argv):
     with open(args["--out"], "w", encoding="utf-8") as f:
         json.dump(report, f, indent=1)
         f.write("\n")
-    print(f"{os.path.basename(args['--out'])}: {report['kinds']}, licences {report['licences']}")
+    print(f"{os.path.basename(args['--out'])}: {json.dumps(report['kinds'])}, licences {json.dumps(report['licences'])}")
     for m in listed:
-        print(f"  {m['id']}: {m['licence']}")
+        # As JSON: an id of the index cannot start a line of its own in the job's log.
+        print(f"  {json.dumps([m['id'], m['licence']])}")
     return 0
 
 

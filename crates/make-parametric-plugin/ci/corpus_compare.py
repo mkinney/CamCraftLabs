@@ -3,6 +3,8 @@ bodies' measure and its failing features) and the change that each new parameter
 No calls to SolidCraft here; corpus_check.py makes them. Original code, against the replies of
 SolidCraft 0.67.0's `document.inspect` and `inspect.measure`.
 """
+import json
+
 TOLERANCE = 1e-6
 
 
@@ -111,21 +113,27 @@ def is_count(group):
     return group.get("unit") == "" and float(group["value"]).is_integer()
 
 
-def raised(expression, count):
-    """`expression` changed: 10% more, or one more for a count."""
-    return f"({expression}) + 1" if count else f"({expression}) * 1.1"
+def is_full_turn(group):
+    """An angle that 10% more takes past 360 degrees, which SolidCraft refuses for a revolve."""
+    return group.get("unit") == "deg" and abs(float(group["value"])) <= 360 < abs(float(group["value"])) * 1.1
+
+
+def raised(expression, group):
+    """`expression` changed: 10% more, one more for a count, or 10% less for a full turn."""
+    if is_count(group):
+        return f"({expression}) + 1"
+    return f"({expression}) * {0.9 if is_full_turn(group) else 1.1}"
 
 
 def by_parameter(group, up):
     """The changes that move `group`'s new parameter up, or back to its first value."""
     e = group["expression"]
-    return {group["name"]: raised(e, is_count(group)) if up else e}
+    return {group["name"]: raised(e, group) if up else e}
 
 
 def by_hand(group, up):
     """The same change typed into each input of `group`, as a person without the plugin would."""
-    count = is_count(group)
-    return {m["param"]: raised(m["expression"], count) if up else m["expression"]
+    return {m["param"]: raised(m["expression"], group) if up else m["expression"]
             for m in group["members"]}
 
 
@@ -141,8 +149,9 @@ def verdict(base, mine, hand, sketch=False):
     "error": text} as far as it came. Returns (result, reasons):
     - "ok": the part follows the parameter as it follows the typed numbers, and returns;
     - "no effect": the same, and the number moves nothing that can be measured;
-    - "limit": the parameter does what the typed numbers do, and both break the design, or
-      both do not return: SolidCraft or the design, not the plugin;
+    - "limit": the typed numbers do exactly the same, and that is a fault: both are refused for the
+      same reason, both break the same features, or both do not return, and each time the two
+      designs have the same bodies in the same place. SolidCraft or the design, not the plugin;
     - "moves": a sketch dimension (`sketch`) that gives the part the size that the typed number
       gives, in another place. SolidCraft does that, also without the plugin: a typed dimension
       keeps its first point, and one that names a parameter may move both ends (its
@@ -150,37 +159,74 @@ def verdict(base, mine, hand, sketch=False):
     - "fail": the parameter does something else than the typed numbers, or nothing when they do
       something."""
     if "up" not in mine:
-        why = mine.get("error") or "not run"
-        if "up" not in hand:
-            return "limit", [f"refused, also typed by hand: {why}"]
-        return "fail", [f"refused, but not when typed by hand: {why}"]
+        why = refusal(mine)
+        if "up" in hand:
+            return "fail", [f"refused, but not when typed by hand: {why}"]
+        if refusal(hand) != why:
+            return "fail", [f"refused: {why}; typed by hand, for another reason: {refusal(hand)}"]
+        return "limit", [f"refused, also typed by hand: {why}"]
     if "up" not in hand:
-        return "fail", [f"taken, but refused when typed by hand: {hand.get('error')}"]
-    broke, hand_broke = new_failures(base, mine["up"]), new_failures(base, hand["up"])
-    if set(broke) != set(hand_broke):
-        return "fail", [f"{n}: {e}" for n, e in {**broke, **hand_broke}.items()
-                        if (n in broke) != (n in hand_broke)]
-    if not broke and shape_differs(hand["up"], mine["up"]):
-        return "fail", [f"not as typed by hand: {d}" for d in differs(hand["up"], mine["up"])]
-    limits = [f"{n}: {e}" for n, e in broke.items()]
+        return "fail", [f"taken, but refused when typed by hand: {refusal(hand)}"]
+    wrong = other_faults(base, mine["up"], hand["up"])
+    if wrong:
+        return "fail", wrong
+    limits = [f"{n}: {e}" for n, e in new_failures(base, mine["up"]).items()]
+    moved = place_differs(hand["up"], mine["up"])
     stuck = back_problems(base, mine)
     if stuck:
         if not back_problems(base, hand):
             return "fail", [f"does not return, but does when typed by hand: {s}" for s in stuck]
+        wrong, elsewhere = other_return(base, mine, hand)
+        if wrong:
+            return "fail", [f"does not return, and not as typed by hand: {w}" for w in wrong]
         limits += [f"does not return, also typed by hand: {s}" for s in stuck]
-    if limits:
-        return "limit", limits
-    moved = place_differs(hand["up"], mine["up"])
+        moved += [f"set back: {m}" for m in elsewhere]
     if moved:
         follows = sketch and differs(base, mine["up"])
-        return "moves" if follows else "fail", [f"not where the typed numbers put it: {m}" for m in moved]
+        return ("moves" if follows else "fail",
+                [f"not where the typed numbers put it: {m}" for m in moved] + limits)
+    if limits:
+        return "limit", limits
     return ("ok" if differs(base, mine["up"]) else "no effect"), []
+
+
+def refusal(run):
+    """Why SolidCraft refused a change: its own words, without the number of the step in the script,
+    which depends on the groups that were changed before this one."""
+    why = run.get("error") or "not run"
+    try:
+        reply = json.loads(why)
+    except ValueError:
+        return why
+    return str(reply["error"]) if isinstance(reply, dict) and reply.get("error") else why
+
+
+def other_faults(base, mine, hand):
+    """What is wrong in `mine` and not in `hand`, or the other way round: features that fail in only
+    one of them, else another size."""
+    a, b = new_failures(base, mine), new_failures(base, hand)
+    if set(a) != set(b):
+        return ([f"{n}: {e}" for n, e in a.items() if n not in b]
+                + [f"only typed by hand: {n}: {e}" for n, e in b.items() if n not in a])
+    return [f"not as typed by hand: {d}" for d in shape_differs(hand, mine)]
+
+
+def other_return(base, mine, hand):
+    """Two changes that both did not come back: (what differs between their ends, what is only in
+    another place)."""
+    if "back" in mine and "back" in hand:
+        return (other_faults(base, mine["back"], hand["back"]),
+                place_differs(hand["back"], mine["back"]))
+    if "back" not in mine and "back" not in hand and refusal(mine) == refusal(hand):
+        return [], []
+    ends = ["it came to an end" if "back" in r else refusal(r) for r in (mine, hand)]
+    return [f"{ends[0]}; typed by hand: {ends[1]}"], []
 
 
 def back_problems(base, run):
     """What is not as it was once the number is set back."""
     if "back" not in run:
-        return [run.get("error") or "not run"]
+        return [refusal(run)]
     return ([f"{n}: {e}" for n, e in new_failures(base, run["back"]).items()]
             + differs(base, run["back"]))
 

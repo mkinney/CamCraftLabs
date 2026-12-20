@@ -13,13 +13,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import corpus_check as cc  # noqa: E402
 import corpus_compare as cmp  # noqa: E402
 import corpus_report  # noqa: E402
+from test_corpus_verdict import part  # noqa: E402
 import workshop_models  # noqa: E402
-
-
-def part(volume, x=10.0, failing=None, centre=(5, 5, 5)):
-    return {"features": 1, "failing": failing or {}, "unmeasured": [], "body_count": 1,
-            "volume": volume, "area": volume, "box": [0, 0, 0, x, 10, 10],
-            "centres": [list(centre)]}
 
 
 def group(name="wall", expression="2", unit="mm", value=2.0, params=("d1", "d2")):
@@ -109,49 +104,13 @@ class Changes(unittest.TestCase):
     def test_a_factor_is_no_count(self):
         self.assertFalse(cmp.is_count(group("f", "0.5", "", 0.5)))
 
-
-class Verdict(unittest.TestCase):
-    base = part(100.0)
-
-    def run_of(self, up, back=None):
-        return {"up": up, "back": back or self.base}
-
-    def result(self, mine, hand):
-        return cmp.verdict(self.base, mine, hand)[0]
-
-    def test_follows_and_returns(self):
-        self.assertEqual(self.result(self.run_of(part(110.0)), self.run_of(part(110.0))), "ok")
-        same = self.run_of(self.base)
-        self.assertEqual(self.result(same, same), "no effect")
-
-    def test_another_size_than_by_hand_fails(self):
-        self.assertEqual(self.result(self.run_of(part(105.0)), self.run_of(part(110.0))), "fail")
-
-    def test_the_same_size_in_another_place_is_listed_for_a_sketch_and_else_fails(self):
-        mine, hand = self.run_of(part(110.0, centre=(6, 5, 5))), self.run_of(part(110.0))
-        self.assertEqual(cmp.verdict(self.base, mine, hand, sketch=True)[0], "moves")
-        self.assertEqual(self.result(mine, hand), "fail")
-
-    def test_a_parameter_that_does_nothing_when_the_typed_number_moves_a_hole_fails(self):
-        nothing, hand = self.run_of(self.base), self.run_of(part(100.0, centre=(6, 5, 5)))
-        for sketch in (False, True):
-            self.assertEqual(cmp.verdict(self.base, nothing, hand, sketch)[0], "fail")
-
-    def test_a_feature_that_breaks_both_ways_is_a_limit(self):
-        broken = self.run_of(part(90.0, failing={"Fillet1": "too big"}))
-        self.assertEqual(self.result(broken, broken), "limit")
-        self.assertEqual(self.result(broken, self.run_of(part(110.0))), "fail")
-
-    def test_not_returning_fails_only_when_the_hand_edit_returns(self):
-        stuck = self.run_of(part(110.0), part(101.0))
-        self.assertEqual(self.result(stuck, self.run_of(part(110.0))), "fail")
-        self.assertEqual(self.result(stuck, stuck), "limit")
-
-    def test_a_refused_change(self):
-        no = {"error": "refused"}
-        self.assertEqual(self.result(no, no), "limit")
-        self.assertEqual(self.result(no, self.run_of(part(110.0))), "fail")
-        self.assertEqual(self.result(self.run_of(part(110.0)), no), "fail")
+    def test_a_full_turn_takes_ten_percent_less(self):
+        self.assertEqual(cmp.by_parameter(group("turn", "360 deg", "deg", 360.0), True),
+                         {"turn": "(360 deg) * 0.9"})
+        self.assertEqual(cmp.by_parameter(group("half", "180 deg", "deg", 180.0), True),
+                         {"half": "(180 deg) * 1.1"})
+        self.assertEqual(cmp.by_parameter(group("long", "360 mm", "mm", 360.0), True),
+                         {"long": "(360 mm) * 1.1"})
 
 
 class Moves(unittest.TestCase):
@@ -355,7 +314,7 @@ class Report(unittest.TestCase):
 
     def test_results_and_table(self):
         rows = [{"design": "a/plate.sc", "inputs": 3, "groups": 2, "ticked": 1, "applied": 2,
-                 "returns": 2, "changed": {"ok": 1, "no effect": 1}, "failures": []},
+                 "returns": 1, "refused": 1, "changed": {"ok": 1, "limit": 1}, "failures": []},
                 {"design": "b/plate.sc", "not_opened": "bad | file", "failures": []},
                 {"design": "c.sc", "inputs": 0, "groups": 0, "ticked": 0, "failures": []},
                 {"design": "d.sc", "inputs": 1, "groups": 1, "ticked": 0, "not_run": 1, "failures": [],
@@ -365,7 +324,7 @@ class Report(unittest.TestCase):
         self.assertEqual([r["result"] for r in rows], ["pass", "not opened", "nothing", "incomplete"])
         text = corpus_report.markdown({"repository": "r", "commit": "0123456789", "designs": rows,
                                        "solidcraft_cli": "cli", "totals": corpus_report.totals(rows)})
-        self.assertIn("| a/plate | 3 | 2 (1) | 2 | yes | 2/2 | 2/2 | pass |", text)
+        self.assertIn("| a/plate | 3 | 2 (1) | 2 | yes | 1/2 | 1/1 | pass |", text)
         self.assertIn("bad \\| file", text)
         self.assertIn("| d | Fillet1 | lost |", text)
 
@@ -378,6 +337,15 @@ class Workshop(unittest.TestCase):
         self.assertEqual(workshop_models.models(index),
                          [{"id": "a", "licence": "CC-BY-4.0", "open": True},
                           {"id": "b", "licence": "CC-BY-NC-4.0", "open": False}])
+
+    def test_an_id_cannot_start_a_line_of_the_log(self):
+        with tempfile.TemporaryDirectory() as d:
+            index, out = os.path.join(d, "index.json"), io.StringIO()
+            with open(index, "w", encoding="utf-8") as f:
+                json.dump([{"kind": "model", "id": "a\n::error::x", "licence": "MIT\n::error::y"}], f)
+            with contextlib.redirect_stdout(out):
+                workshop_models.main(["x", "--index", index, "--out", os.path.join(d, "out.json")])
+        self.assertFalse([s for s in out.getvalue().splitlines() if s.startswith("::")])
 
 
 if __name__ == "__main__":

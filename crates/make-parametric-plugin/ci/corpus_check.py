@@ -14,7 +14,7 @@ read: each design is saved as a copy in the scratch folder first, and only resul
    changes the part in the same way, it is a limit of SolidCraft or the design, not a failure.
    Else the groups are added one at a time, so that the report names each one at fault, and the
    others go on;
-5. for each new parameter: 10% more (a count: one more), rebuild, measure, set it back, measure.
+5. for each new parameter: 10% more (a count: one more; a full turn: 10% less), rebuild, measure, set it back, measure.
    The same change is typed into the original design's inputs, without the plugin. The part must
    follow the parameter as it follows the typed numbers (corpus_compare.py `verdict`).
 Exits 1 when the plugin fails on a design, when a design is not opened or not run to its end, except
@@ -288,7 +288,7 @@ def check(run, source, row):
         mine.update(moves(run, parametric, base, some, cmp.by_parameter))
         hand.update(moves(run, design, base, some, cmp.by_hand))
     tally = {"ok": 0, "no effect": 0, "limit": 0, "moves": 0, "fail": 0}
-    row["returns"] = 0
+    row["returns"] = row["refused"] = 0
     for g in a["good"]:
         if g["id"] not in mine or g["id"] not in hand:
             row["not_run"] += 1
@@ -296,6 +296,7 @@ def check(run, source, row):
         sketch = any(m["sketch"] for m in g["members"])
         result, why = cmp.verdict(base, mine[g["id"]], hand[g["id"]], sketch)
         tally[result] += 1
+        row["refused"] += "up" not in mine[g["id"]]
         row["returns"] += not cmp.back_problems(base, mine[g["id"]])
         key = {"fail": "failures", "limit": "limits", "moves": "moves"}.get(result)
         if key:
