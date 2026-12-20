@@ -31,6 +31,7 @@ BANNER_P = re.compile(r'<p lang="([^"]+)"><strong>[^<]+</strong>([^<]+)<a href="
 MAIN = re.compile(r'<main class="docs">\n(.*)\n</main>', re.S)
 WIP = re.compile(r'\A<div class="docs-wip" role="note">(.*?)</div>', re.S)
 FOOT = re.compile(r'<footer class="docs-suggest"><p>(.*?)</p></footer>\Z', re.S)
+LABEL = re.compile(r"<a\b[^>]*>(.*?)</a>", re.S)
 HREF = re.compile(r'\bhref="([^"]*)"')
 ID = re.compile(r'\bid="([^"]*)"')
 FORBIDDEN = re.compile(r"<(img|video|audio|iframe|object|embed|form|input|style|svg|picture|source)\b"
@@ -94,6 +95,9 @@ def check_page(out: Path, page: Path, cache: dict) -> list[str]:
     links = [unescape_attr(u) for u in HREF.findall(foot.group(1))] if foot else []
     if len(links) != 2 or not all(u.startswith(LABS_FORM) for u in links):
         errs.append(f'{rel}: the page does not end with "Suggest a change" and two links to the Labs form')
+    labels = [html.unescape(re.sub(r"<[^>]*>", "", a)) for a in LABEL.findall(foot.group(1))] if foot else []
+    if not all(re.search(r"\w", label) for label in labels):
+        errs.append(f'{rel}: a "Suggest a change" link without words to click')
     errs += check_translated(rel, wip.group(1) if wip else "", links, canon)
     for m in FORBIDDEN.finditer(body):  # the top bar outside <main> has its own icons
         errs.append(f"{rel}: not allowed in a docs page: {m.group(0).strip()!r}")

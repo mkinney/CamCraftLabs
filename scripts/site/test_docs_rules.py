@@ -20,15 +20,14 @@ sys.path.insert(0, str(HERE))
 import docs_check as dc  # noqa: E402
 import docs_lib as dl  # noqa: E402
 import docs_site as ds  # noqa: E402
-from test_docs_site import COMMIT, DE_BANNER, form, pilot  # noqa: E402
+from test_docs_site import COMMIT, DE_BANNER, DE_FOOTER, form, pilot  # noqa: E402
 
 URL = dl.CAMCRAFT.official("a.md")
 
 
-def german_page(banner: str = "", translation: str = "", english: str = "") -> str:
+def german_page(banner: str = "", translation: str = "", english: str = "", footer: str = DE_FOOTER) -> str:
     return (f"> {banner or DE_BANNER.format(url=URL)}\n>\n> {dl.BANNER_EN.format(url=URL)}\n\n# Titel\n\nText.\n\n"
-            f"---\n\n**Vorschlag:** [a]({translation or form('translation')}) oder "
-            f"[b]({english or form('English text')}).\n")
+            f"---\n\n{footer.format(t=translation or form('translation'), c=english or form('English text'))}\n")
 
 
 class RefusesTests(unittest.TestCase):
@@ -75,6 +74,25 @@ class RefusesTests(unittest.TestCase):
         with self.assertRaisesRegex(dl.DocsError, "does not have two links to the Labs"):
             self.build(german_page(english=form("English text").replace("a.md&language", "a.md.bak&language")))
 
+    def test_a_footer_with_another_text_stops_the_build(self):
+        for footer in ("**Vorschlag:** []({t}) oder []({c}).", DE_FOOTER.replace("die Übersetzung", ""),
+                       DE_FOOTER.replace("den englischen Text", "** **"), "[x]({t}) [y]({c})"):
+            with self.subTest(footer=footer), self.assertRaisesRegex(dl.DocsError, "text of the .* footer is not"):
+                self.build(german_page(footer=footer))
+
+    def test_a_memory_with_an_empty_label_stops_the_build(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            footer = DE_FOOTER.replace("die Übersetzung", " ")
+            pilot(root, page=german_page(footer=footer))
+            memory = root / dl.CAMCRAFT.memory / "de" / "a.jsonl"
+            record = memory.read_text(encoding="utf-8")
+            changed = record.replace("[die \\u00dcbersetzung]", "[ ]")
+            self.assertNotEqual(changed, record)
+            memory.write_text(changed, encoding="utf-8")
+            with self.assertRaisesRegex(dl.DocsError, "has no de footer"):
+                ds.build(root / "out", COMMIT, root, (dl.CAMCRAFT,))
+
     def test_the_output_check_finds_them_too(self):
         with tempfile.TemporaryDirectory() as t:
             root = Path(t)
@@ -91,6 +109,8 @@ class RefusesTests(unittest.TestCase):
                                  good.replace(line, line.replace("a.md", "b.md"))],
                 "not for this page and language": [good.replace("a.md&amp;language", "a.md.bak&amp;language"),
                                                    good.replace("language=de", "language=fr")],
+                "without words to click": [good.replace(">die Übersetzung</a>", "></a>"),
+                                           good.replace(">den englischen Text</a>", "><strong> </strong></a>")],
             }
             for what, pages in cases.items():
                 for html in pages:

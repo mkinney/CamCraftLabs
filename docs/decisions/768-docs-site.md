@@ -23,8 +23,8 @@ The owner's rules, and how each is held:
   `docs_check.py` checks the HTML again.
 - "Suggest a change" last, both links to Labs ([comment](https://github.com/mkinney/CamCraftLabs/issues/768#issuecomment-7871602564)):
   the pilot page's footer; the build stops when it is missing or names another page, language or source commit
-  (the pilot's `check.json`). The pages that the site adds (indexes, licences) get the same two links to the Labs
-  form, in English.
+  (the pilot's `check.json`), or when its text is not the one of the translation memory. The pages
+  that the site adds (indexes, licences) get the same two links to the Labs form, in English.
 - Unofficial, machine translated, not reviewed, not endorsed, licence notice kept, LICENSE-BRAND followed
   ([comment](https://github.com/mkinney/CamCraftLabs/issues/768#issuecomment-7871563322)): a notice in English under the
   banner of every page; for SolidCraft also "not affiliated with Tangency Labs" and a link to the licences and NOTICE.

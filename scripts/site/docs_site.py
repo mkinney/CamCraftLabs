@@ -193,15 +193,16 @@ def build(out: Path, commit: str, root: Path = dl.ROOT, projects=dl.PROJECTS) ->
     """Write OUT/docs/. Returns the site folders written."""
     pages = dl.collect(root, projects)
     by_key = {(pg.project.name, pg.lang, pg.path): pg for pg in pages}
-    natives = {p.name: dl.native_banners(root, p, sorted({pg.lang for pg in pages if pg.project is p}))
-               for p in projects}
+    langs_of = {p.name: sorted({pg.lang for pg in pages if pg.project is p}) for p in projects}
+    natives = {p.name: dl.native_banners(root, p, langs_of[p.name]) for p in projects}
+    footers = {p.name: dl.native_footers(root, p, langs_of[p.name]) for p in projects}
     parsed, sources = {}, {}
     commits = {p.name: dl.source_commit(root, p) for p in projects}
     for pg in pages:  # first the banners, footers, titles and ids of all pages: the links need them
         where = f"{pg.project.pages}/{pg.lang}/{pg.path}"
         paras, rest = dl.split_banner(pg.text, where)
         dl.check_banner(paras, pg.project.official(pg.path), [pg.lang], natives[pg.project.name], where)
-        body, foot = dl.split_footer(rest, pg, commits[pg.project.name], where)
+        body, foot = dl.split_footer(rest, pg, commits[pg.project.name], footers[pg.project.name], where)
         _, r = dl.render(pg, body, {}, pg.site)
         pg.ids, pg.title = frozenset(r.ids), r.title or pg.path
         parsed[id(pg)] = (paras, body, foot)

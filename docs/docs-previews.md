@@ -46,7 +46,8 @@ python3 -I -m unittest discover -s scripts/site -p 'test_docs_*.py'
 - **Last**, "Suggest a change": the pilot page's two links to the Labs issue form (`docs-feedback`). The build stops
   when a page has none, or when a field of a link (form, title, page, language) is not the one that tools/docs-i18n
   writes for that page, or its commit is not the one of the English pages that the pilot translated (`commit` of the
-  pilot's `check.json`). Index and licence pages get the same two links, in English.
+  pilot's `check.json`), or when its text is not the one of the translation memory. Index and licence pages
+  get the same two links, in English.
 - `<meta name="robots" content="noindex">`, and `X-Robots-Tag: noindex` for `/docs/*` (`scripts/site/pages_headers`).
 - A canonical link to the official page (CamCraft: the file on GitHub; SolidCraft: docs.solidcraft.io). `/docs/` has
   none: it stands for two projects.

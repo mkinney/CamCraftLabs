@@ -118,10 +118,11 @@ def split_banner(text: str, where: str) -> tuple[list[str], str]:
     return [p.strip() for p in body.split("\n\n") if p.strip()], "\n".join(lines[n:])
 
 
-def native_banners(root: Path, p: Project, langs: list[str]) -> dict[str, str]:
-    """Language -> its banner with `{{url}}` for the address: the text that tools/docs-i18n put on the pages, from
-    the translation memory of the pilot. A language without one is left out; check_banner refuses its pages."""
-    source, out = BANNER_EN.replace("{url}", "{{url}}"), {}
+def native_texts(root: Path, p: Project, langs: list[str], source: str, parts: tuple[str, ...]) -> dict[str, str]:
+    """Language -> its translation of SOURCE, an English text that tools/docs-i18n adds to the pages, from the
+    translation memory of the pilot. Left out: a language without one, or with one that is English or does not match
+    each pattern of PARTS; check_banner and split_footer refuse its pages."""
+    out = {}
     for lang in langs:
         for f in sorted((root / p.memory / lang).glob("*.jsonl")):
             for n, line in enumerate(f.read_text(encoding="utf-8").split("\n"), 1):
@@ -133,7 +134,20 @@ def native_banners(root: Path, p: Project, langs: list[str]) -> dict[str, str]:
                         out[lang] = record["text"]
                 except (ValueError, KeyError, TypeError) as e:
                     raise DocsError(f"{p.memory}/{lang}/{f.name} line {n}: not a memory record") from e
-    return {lang: text for lang, text in out.items() if "<{{url}}>" in text and text != source}
+    return {lang: text for lang, text in out.items() if text != source and all(re.search(x, text) for x in parts)}
+
+
+def native_banners(root: Path, p: Project, langs: list[str]) -> dict[str, str]:
+    """Language -> its banner, with `{{url}}` for the address."""
+    return native_texts(root, p, langs, BANNER_EN.replace("{url}", "{{url}}"), (r"<\{\{url\}\}>",))
+
+
+def native_footers(root: Path, p: Project, langs: list[str]) -> dict[str, str]:
+    """Language -> its "Suggest a change" footer, with `{{translation}}` and `{{content}}` for the two links, each
+    with a word in its label."""
+    source = FOOTER_EN.replace("{t}", "{{translation}}").replace("{c}", "{{content}}")
+    return native_texts(root, p, langs, source, tuple(
+        r"\[[^\[\]]*\w[^\[\]]*\]\(\{\{%s\}\}\)" % name for name in ("translation", "content")))
 
 
 def check_banner(paras: list[str], url: str, langs: list[str], natives: dict[str, str], where: str) -> None:
@@ -176,9 +190,9 @@ def page_fields(page: Page, what: str, source: str) -> dict[str, str]:
             "what": what, "page": f"{p.name}: {p.root}/{page.path}", "language": page.lang, "commit": source}
 
 
-def split_footer(text: str, page: Page, source: str, where: str) -> tuple[str, str]:
+def split_footer(text: str, page: Page, source: str, natives: dict[str, str], where: str) -> tuple[str, str]:
     """The page without its "Suggest a change" footer, and the footer's paragraph. SOURCE: the commit of the
-    English pages (source_commit)."""
+    English pages (source_commit). NATIVES: native_footers; the paragraph must be the one of the page's language."""
     m = re.search(r"\n---\n\n([^\n]+)\n*\Z", text)
     if not m:
         raise DocsError(f'{where}: the page does not end with its "Suggest a change" footer')
@@ -186,6 +200,10 @@ def split_footer(text: str, page: Page, source: str, where: str) -> tuple[str, s
     if [form_fields(u) for u in links] != [page_fields(page, w, source) for w in ("translation", "English text")]:
         raise DocsError(f'{where}: the "Suggest a change" footer does not have two links to the Labs form '
                         f"for this page and language, at the source commit {source}")
+    if page.lang not in natives:
+        raise DocsError(f"{where}: the translation memory has no {page.lang} footer to compare with")
+    if m.group(1) != natives[page.lang].replace("{{translation}}", links[0]).replace("{{content}}", links[1]):
+        raise DocsError(f'{where}: the text of the "Suggest a change" footer is not the one of the translation memory')
     return text[: m.start()], m.group(1)
 
 

@@ -172,6 +172,7 @@ class PilotSiteTests(unittest.TestCase):
 DE_BANNER = "**In Arbeit.** Die offizielle Dokumentation finden Sie unter <{url}>."
 
 
+DE_FOOTER = "**Vorschlag:** [die Übersetzung]({t}) oder [den englischen Text]({c})."
 SRC = "fedcba9876543210fedcba9876543210fedcba98"  # the commit of the English pages of the test pilot (check.json)
 
 
@@ -190,14 +191,15 @@ def pilot(root: Path, page: str = "", index: str = "") -> None:
     url, home = dl.CAMCRAFT.official("a.md"), dl.CAMCRAFT.home
     memory = root / dl.CAMCRAFT.memory / "de"
     memory.mkdir(parents=True)
-    (memory / "a.jsonl").write_text(json.dumps({"source": dl.BANNER_EN.format(url="{{url}}"),
-                                                "text": DE_BANNER.format(url="{{url}}")}) + "\n")
+    marks = {"t": "{{translation}}", "c": "{{content}}"}
+    (memory / "a.jsonl").write_text("".join(json.dumps({"source": s, "text": t}) + "\n" for s, t in (
+        (dl.BANNER_EN.format(url="{{url}}"), DE_BANNER.format(url="{{url}}")),
+        (dl.FOOTER_EN.format(**marks), DE_FOOTER.format(**marks)))))
     (folder / "de" / "a.md").write_text(page or (
         f"> {DE_BANNER.format(url=url)}\n>\n> "
         f"{dl.BANNER_EN.format(url=url)}\n\n"
         "# Titel\n\nText.\n\n---\n\n"
-        f"**Änderung vorschlagen:** [die Übersetzung korrigieren]({form('translation')}) oder "
-        f"[den englischen Text]({form('English text')}).\n"))
+        f"{DE_FOOTER.format(t=form('translation'), c=form('English text'))}\n"))
     (folder / "index.md").write_text(index or (
         f"> {DE_BANNER.format(url=home)}\n>\n> "
         f"{dl.BANNER_EN.format(url=home)}\n\n# CamCraft docs: translation preview\n\n## de\n\n- [Titel](de/a.md)\n"))
@@ -220,7 +222,7 @@ class BuildRefusesTests(unittest.TestCase):
         url = dl.CAMCRAFT.official("a.md")
         parts = {"banner": f"> {DE_BANNER.format(url=url)}\n>\n> {dl.BANNER_EN.format(url=url)}\n\n",
                  "body": "# Titel\n\nText.\n",
-                 "footer": f"\n---\n\n**Vorschlag:** [a]({form('translation')}) oder [b]({form('English text')}).\n"}
+                 "footer": f"\n---\n\n{DE_FOOTER.format(t=form('translation'), c=form('English text'))}\n"}
         parts.update(change)
         return "".join(parts.values())
 
