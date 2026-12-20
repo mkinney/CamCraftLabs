@@ -309,7 +309,7 @@ pub fn finding_rows(c: &mold::Check, rows: &[Row]) -> Vec<(String, String)> {
         if let Some(s) = f.suggestions.first() {
             // A draft fix ends with the step's JSON, which is for a script or an agent: the
             // reply has it.
-            let fix = s.fix.split("; SolidCraft step:").next().unwrap_or(&s.fix);
+            let fix = mold::catalog::without_step(&s.fix);
             lines.extend(sentence(&tf("finding.fix", &[("fix", &fix)])));
         }
         for (k, t) in lines.into_iter().enumerate() {

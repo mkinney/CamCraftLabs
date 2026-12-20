@@ -165,9 +165,7 @@ pub fn draft(
                     format!("For a draw of {draw:.1} mm the table gives {need} deg, at least the 3 deg that ASM 15 calls workable; the larger figure is taken for inside and outside faces alike.")
                 },
                 first_fix: Some(Suggestion {
-                    fix: format!(
-                        "Add draft to {need} deg about the parting plane; SolidCraft step: {step}"
-                    ),
+                    fix: crate::catalog::draft_fix(need, &step),
                     trade_off: "The faces lean by the draft angle; a face that must stay square is machined after casting.".into(),
                     confidence: Confidence::Sure,
                 }),

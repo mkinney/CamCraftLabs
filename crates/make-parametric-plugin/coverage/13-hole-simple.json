@@ -1,0 +1,85 @@
+{
+ "kind": "solid.hole (simple)",
+ "description": "A simple hole: diameter and depth.",
+ "design": [
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 40,
+    "width": 30,
+    "height": 10,
+    "corner": [
+     0,
+     0,
+     0
+    ],
+    "name": "Base",
+    "body_name": "Part"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     20,
+     15,
+     10
+    ],
+    "name": "H",
+    "diameter": 6.6,
+    "depth": 8
+   }
+  }
+ ],
+ "inputs": {
+  "H": [
+   {
+    "field": "Diameter",
+    "quantity": "length"
+   },
+   {
+    "field": "Depth",
+    "quantity": "length"
+   }
+  ]
+ },
+ "parameters": [
+  {
+   "name": "cov_dia",
+   "owner": "H",
+   "field": "Diameter",
+   "to": "8 mm"
+  }
+ ],
+ "reference": [
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 40,
+    "width": 30,
+    "height": 10,
+    "corner": [
+     0,
+     0,
+     0
+    ],
+    "name": "Base",
+    "body_name": "Part"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     20,
+     15,
+     10
+    ],
+    "name": "H",
+    "diameter": 8,
+    "depth": 8
+   }
+  }
+ ],
+ "radii": "Part"
+}

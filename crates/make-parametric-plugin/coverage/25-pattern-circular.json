@@ -1,0 +1,78 @@
+{
+ "kind": "solid.pattern.circular",
+ "description": "solid.pattern.circular: the quantity and the total angle.",
+ "design": [
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 3,
+    "height": 5,
+    "base": [
+     20,
+     0,
+     0
+    ],
+    "name": "Peg",
+    "body_name": "Disc"
+   }
+  },
+  {
+   "command": "solid.pattern.circular",
+   "params": {
+    "bodies": [
+     "Disc"
+    ],
+    "axis": "Z",
+    "count": 6,
+    "name": "Ring"
+   }
+  }
+ ],
+ "inputs": {
+  "Ring": [
+   {
+    "field": "Quantity",
+    "quantity": "count"
+   },
+   {
+    "field": "Total angle",
+    "quantity": "angle"
+   }
+  ]
+ },
+ "parameters": [
+  {
+   "name": "cov_count",
+   "owner": "Ring",
+   "field": "Quantity",
+   "to": "8"
+  }
+ ],
+ "reference": [
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 3,
+    "height": 5,
+    "base": [
+     20,
+     0,
+     0
+    ],
+    "name": "Peg",
+    "body_name": "Disc"
+   }
+  },
+  {
+   "command": "solid.pattern.circular",
+   "params": {
+    "bodies": [
+     "Disc"
+    ],
+    "axis": "Z",
+    "count": 8,
+    "name": "Ring"
+   }
+  }
+ ]
+}

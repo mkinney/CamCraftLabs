@@ -1,0 +1,72 @@
+{
+ "kind": "solid.draft",
+ "description": "solid.draft: the angle.",
+ "design": [
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 10,
+    "height": 20,
+    "name": "Rod",
+    "body_name": "Part"
+   }
+  },
+  {
+   "command": "solid.draft",
+   "params": {
+    "faces": [
+     [
+      10,
+      0,
+      10
+     ]
+    ],
+    "angle": "5 deg",
+    "neutral": "XY",
+    "name": "Taper"
+   }
+  }
+ ],
+ "inputs": {
+  "Taper": [
+   {
+    "field": "Angle",
+    "quantity": "angle"
+   }
+  ]
+ },
+ "parameters": [
+  {
+   "name": "cov_draft",
+   "owner": "Taper",
+   "field": "Angle",
+   "to": "8 deg"
+  }
+ ],
+ "reference": [
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 10,
+    "height": 20,
+    "name": "Rod",
+    "body_name": "Part"
+   }
+  },
+  {
+   "command": "solid.draft",
+   "params": {
+    "faces": [
+     [
+      10,
+      0,
+      10
+     ]
+    ],
+    "angle": "8 deg",
+    "neutral": "XY",
+    "name": "Taper"
+   }
+  }
+ ]
+}

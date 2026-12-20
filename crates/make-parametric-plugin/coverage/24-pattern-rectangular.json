@@ -1,0 +1,123 @@
+{
+ "kind": "solid.pattern.rectangular",
+ "description": "solid.pattern.rectangular: the quantity (a count, no unit) and the spacing.",
+ "design": [
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 60,
+    "width": 40,
+    "height": 5,
+    "corner": [
+     0,
+     0,
+     0
+    ],
+    "name": "Base",
+    "body_name": "Part"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     10,
+     20,
+     5
+    ],
+    "diameter": 4,
+    "depth": 3,
+    "name": "H"
+   }
+  },
+  {
+   "command": "solid.pattern.rectangular",
+   "params": {
+    "features": [
+     "H"
+    ],
+    "dir1": [
+     1,
+     0,
+     0
+    ],
+    "count1": 4,
+    "spacing1": 10,
+    "name": "Row"
+   }
+  }
+ ],
+ "inputs": {
+  "Row": [
+   {
+    "field": "Quantity",
+    "quantity": "count"
+   },
+   {
+    "field": "Spacing",
+    "quantity": "length"
+   }
+  ]
+ },
+ "parameters": [
+  {
+   "name": "cov_count",
+   "owner": "Row",
+   "field": "Quantity",
+   "to": "5"
+  },
+  {
+   "name": "cov_pitch",
+   "owner": "Row",
+   "field": "Spacing",
+   "to": "12 mm"
+  }
+ ],
+ "reference": [
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 60,
+    "width": 40,
+    "height": 5,
+    "corner": [
+     0,
+     0,
+     0
+    ],
+    "name": "Base",
+    "body_name": "Part"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     10,
+     20,
+     5
+    ],
+    "diameter": 4,
+    "depth": 3,
+    "name": "H"
+   }
+  },
+  {
+   "command": "solid.pattern.rectangular",
+   "params": {
+    "features": [
+     "H"
+    ],
+    "dir1": [
+     1,
+     0,
+     0
+    ],
+    "count1": 5,
+    "spacing1": 12,
+    "name": "Row"
+   }
+  }
+ ],
+ "radii": "Part"
+}
