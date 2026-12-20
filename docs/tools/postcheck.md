@@ -182,6 +182,20 @@ and that only the checker found. rs274 is GPL: it runs as a separate program onl
 is linked or copied. The workflow `postcheck-lane.yml` runs it over CamCraft's public Tormach and
 LinuxCNC goldens; it reports and does not block.
 
+Agreement requires the block text to identify exactly one source line. If the text is repeated
+or absent, the rs274 error is printed as **unlocated** and written to `rs274_unlocated` in
+`compare.json`, with a reason (`ambiguous-block` or `block-not-found`), the number of candidate
+lines and a preview of the first five. These errors do not suppress any checker findings.
+Those findings remain in `postcheck_only`, meaning that no line agreement was established,
+including when an unlocated interpreter error might refer to the same line.
+`rs274_errors` counts `both`, `rs274_only` and `rs274_unlocated` together. Agreement means that
+both tools report an error on that line; it does not establish that they found the same fault.
+The location regressions run without Docker:
+
+```sh
+python3 -I -m unittest discover -s harness/postcheck-rs274 -p 'test_*.py' -v
+```
+
 rs274 does not read Haas or FANUC programs. For these the lane runs the checker alone: the test
 `tests/goldens.rs` checks CamCraft's goldens of all four controls, and an error fails the lane. To
 run it on a CamCraft checkout:
