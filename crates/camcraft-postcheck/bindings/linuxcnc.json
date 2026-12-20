@@ -95,6 +95,10 @@
     {"check": "arc-no-size", "severity": "error",
      "fact": {"subject": "G2", "qualifier": "center-format", "predicate": "alarm_if", "object": "no center offsets are programmed", "source": "LinuxCNC Documentation (PDF)", "page": 934}},
 
+    {"check": "word", "word": {"codes": ["M19"], "letters": "R", "needed": true}, "severity": "warning",
+     "fact": {"subject": "M19", "qualifier": "", "predicate": "requires_word", "object": "R, Q", "source": "LinuxCNC Documentation (PDF)", "page": 980}},
+    {"check": "word", "word": {"codes": ["M19"], "letters": "Q", "needed": true}, "severity": "warning",
+     "fact": {"subject": "M19", "qualifier": "", "predicate": "requires_word", "object": "R, Q", "source": "LinuxCNC Documentation (PDF)", "page": 980}},
     {"check": "word", "word": {"codes": ["G4"], "letters": "P", "needed": true, "min": 0}, "severity": "error",
      "fact": {"subject": "G4", "qualifier": "", "predicate": "alarm_if", "object": "P is negative or omitted", "source": "LinuxCNC Documentation (PDF)", "page": 937}},
     {"check": "word", "word": {"codes": ["G43"], "letters": "H", "min": 0, "integer": true}, "severity": "error",
