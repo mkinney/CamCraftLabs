@@ -106,9 +106,7 @@ pub fn row_pick(row: &str, like: bool, list: Option<&crate::list::Model>) -> Res
 /// The status when the chosen row is a finding with no automatic fix: the fix area above the
 /// list shows the rule's suggested changes instead (CamCraftLabs#309).
 pub fn no_fix_status(plan_error: &str) -> Option<String> {
-    plan_error
-        .contains(&format!(", not {}", fix::SHARP_CORNER))
-        .then(|| tf("status.no_fix", &[("reason", &plan_error)]))
+    fix::is_other_rule(plan_error).then(|| tf("status.no_fix", &[("reason", &plan_error)]))
 }
 
 /// Reads the exported design, rates it and finds the corners the pick takes.
@@ -146,7 +144,7 @@ pub fn check(p: &Plan, after_text: &str, s: &Settings) -> Result<Outcome, String
     let after = machinability::analyze("design", &after_brep, s)?;
     let o = fix::compare(&p.before, &after, &p.targets, p.radius);
     fix::accept(&o, &p.targets, slack(&p.brep, &after_brep))
-        .map_err(|e| e.replace("nothing was written", t("fix.nothing_changed")))?;
+        .map_err(|e| e.replace(fix::nothing_written(), t("fix.nothing_changed")))?;
     Ok(o)
 }
 

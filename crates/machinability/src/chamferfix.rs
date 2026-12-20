@@ -12,6 +12,7 @@ use crate::edgegeo::{self, Round};
 use crate::geom::{V, add, dot, scale, sub, unit};
 use crate::holefix::{Action, EDGE_ROUND, Edit, finding};
 use crate::settings::{Settings, label};
+use crate::text::{f0, f1, f2, tr};
 use serde::Serialize;
 use serde_json::{Value, json};
 use std::f64::consts::FRAC_PI_2;
@@ -59,7 +60,7 @@ fn outward(brep: &Brep, r: &Round) -> Option<V> {
 /// The chamfer of finding `number`, or why the round cannot be made one.
 pub fn bevel(brep: &Brep, a: &Analysis, number: usize, s: &Settings) -> Result<Bevel, String> {
     finding(a, number, &[EDGE_ROUND])?;
-    let mark = a.marks.get(number - 1).ok_or("a finding without a mark")?;
+    let mark = a.marks.get(number - 1).ok_or_else(|| tr!("fix.no_mark"))?;
     let all = edgegeo::rounds(brep);
     let mine: Vec<&Round> = all
         .iter()
@@ -67,23 +68,21 @@ pub fn bevel(brep: &Brep, a: &Analysis, number: usize, s: &Settings) -> Result<B
         .collect();
     let first = *mine
         .first()
-        .ok_or_else(|| format!("finding {number}: its round faces are not in the part"))?;
+        .ok_or_else(|| tr!("fix.no_round", n = number))?;
     if mine.iter().any(|r| !r.exact || r.axis.is_none()) {
-        return Err(format!(
-            "finding {number}: the round turns a corner (a torus or sphere face); only a straight round edge is made a chamfer here"
-        ));
+        return Err(tr!("fix.chamfer.corner", n = number));
     }
     let r = first.radius;
     for x in &mine {
         if (x.angle - FRAC_PI_2).abs() > SQUARE_TOL {
-            return Err(format!(
-                "finding {number}: its faces meet at {:.1} deg, not 90; a 45 degree chamfer of the round's width fits a square edge only",
-                180.0 - x.angle.to_degrees()
+            return Err(tr!(
+                "fix.chamfer.not_square",
+                n = number,
+                deg = f1(180.0 - x.angle.to_degrees())
             ));
         }
     }
-    let n = outward(brep, first)
-        .ok_or_else(|| format!("finding {number}: the round's direction cannot be found"))?;
+    let n = outward(brep, first).ok_or_else(|| tr!("fix.chamfer.no_direction", n = number))?;
     let (tool, from) = s
         .directions
         .iter()
@@ -94,9 +93,7 @@ pub fn bevel(brep: &Brep, a: &Analysis, number: usize, s: &Settings) -> Result<B
                 .flatten()
         })
         .next()
-        .ok_or_else(|| {
-            format!("finding {number}: no tool direction meets the chamfer at a stock chamfer-tool angle")
-        })?;
+        .ok_or_else(|| tr!("fix.chamfer.no_tool", n = number))?;
     let gain = |x: &Round| x.length * extra_area(r, x.angle);
     let same = all
         .iter()
@@ -115,9 +112,11 @@ pub fn bevel(brep: &Brep, a: &Analysis, number: usize, s: &Settings) -> Result<B
 
 /// What the chamfer does, in words (the fix area and the status line).
 pub fn words(b: &Bevel) -> String {
-    format!(
-        "R{:.2} round made a 45 deg chamfer, {:.2} mm each way: one pass of a {:.0} deg chamfer mill from the {}",
-        b.radius, b.radius, b.tool, b.from
+    tr!(
+        "fix.chamfer.what",
+        r = f2(b.radius),
+        deg = f0(b.tool),
+        side = b.from
     )
 }
 
@@ -141,6 +140,6 @@ pub fn bevel_edit(b: &Bevel, feature: &Value, name: &str, chamfer: &Value) -> Ed
             "feature": feature, "command": "solid.chamfer", "params": params}})],
         volume_change: -b.removed,
         volume_most: Some(-b.removed_most),
-        text: format!("{} (Fillet feature {name} made a Chamfer)", words(b)),
+        text: tr!("fix.chamfer.done", what = words(b), feature = name),
     }
 }
