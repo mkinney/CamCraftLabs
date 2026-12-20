@@ -19,6 +19,7 @@ use crate::unread::{repeated, unread_g};
 /// image of X, Y and Z, because a cancel can name one axis only.
 const KINDS: usize = 12;
 const MIRROR: usize = 0;
+const ROTATION: usize = 5;
 
 /// Every work offset may be rotated: bits 0 to 9 of `Transforms::rotated`.
 const ANY_OFFSET: u16 = 0x3FF;
@@ -34,6 +35,8 @@ pub(crate) struct Transforms {
     rotated: u16,
     /// The program has a line that rotates a work offset.
     rotates: bool,
+    /// The last G68 had an I, J or K word: on FANUC a conversion in space, not in the plane.
+    in_space: bool,
 }
 
 /// The transform that a code starts (`true`) or cancels (`false`). A code that has this meaning
@@ -49,8 +52,8 @@ fn switch(c: Code) -> Option<(usize, bool)> {
         150 => (3, false),
         510 => (4, true),
         500 => (4, false),
-        680..=684 => (5, true),
-        690 => (5, false),
+        680..=684 => (ROTATION, true),
+        690 => (ROTATION, false),
         2680 => (6, true),
         2690 => (6, false),
         2540 => (7, true),
@@ -155,6 +158,9 @@ impl Transforms {
         } else {
             self.active[kind] = to;
         }
+        if c == g(680) {
+            self.in_space = ['I', 'J', 'K'].iter().any(|l| b.has(*l));
+        }
         on || self.active != before
     }
 
@@ -229,7 +235,19 @@ impl Transforms {
             *slot = slot.merge(other);
         }
         self.rotated |= ran.rotated;
+        self.in_space |= ran.in_space;
         self
+    }
+
+    /// Whether a G68 rotation in the plane is active. A G68 in space is not known to be one, and
+    /// G68.1 to G68.4 are other functions.
+    pub fn plane_rotation(&self) -> Mode<bool> {
+        match self.active[ROTATION] {
+            Mode::Set(c) if c == g(680) && !self.in_space => Mode::Set(true),
+            Mode::Set(c) if c == g(680) => Mode::Unknown,
+            Mode::Unknown => Mode::Unknown,
+            Mode::Set(_) | Mode::Unset => Mode::Set(false),
+        }
     }
 
     /// Whether a transform is active or may be.
