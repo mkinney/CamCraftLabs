@@ -6,6 +6,11 @@ publishes as the release notes.
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-20
+
+- The Workshop listing gets its own page: what the plugin does, one captioned picture per step, and
+  what it does not ask for. The plugin itself is unchanged.
+
 ## [0.1.1] - 2026-12-20
 
 - The Workshop listing and the README now show the plugin's panel (Scan, rename, Apply).
