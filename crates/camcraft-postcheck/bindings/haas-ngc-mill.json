@@ -9,6 +9,8 @@
      "fact": {"subject": "canned-cycle", "qualifier": "", "predicate": "note", "object": "modal P dwell persists until G00, G01, G80, or Reset", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 463}}
   ],
   "rules": [
+    {"check": "word", "word": {"codes": ["M96"], "letters": "P", "needed": true}, "severity": "warning",
+     "fact": {"subject": "M96", "qualifier": "", "predicate": "requires_word", "object": "P", "source": "Haas Mill Programming Workbook", "page": 131}},
     {"check": "modal-group", "group": "01", "codes": ["G00", "G01", "G02", "G03"], "severity": "error",
      "fact": {"subject": "G-code", "qualifier": "", "predicate": "same_block", "object": "maximum one G-code per modal group per block", "source": "Haas Mill Programming Workbook", "page": 20}},
     {"check": "modal-group", "group": "02", "codes": ["G17", "G18", "G19"], "severity": "error",
