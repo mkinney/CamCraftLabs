@@ -11,6 +11,7 @@ use crate::flow::Jumps;
 use crate::known::{Mode, has_geometry, is_call};
 use crate::limits::Limits;
 use crate::report::{Category, Cite, Coverage, Finding, Report};
+use crate::rotation;
 use crate::state::{AXES, Effects, State, g, has_axis, is_cycle, is_sync};
 
 /// The running check of one program.
@@ -170,7 +171,10 @@ impl<'a> Ctx<'a> {
         let before = Before {
             comp: self.state.comp,
             plane: self.state.plane,
+            side: self.state.comp_side,
+            d: self.state.comp_d,
         };
+        let turned = rotation::Before::of(&self.state);
         let fx = self.state.apply_modes(b);
         if fx.tool_change {
             self.tool_change(b, before.comp == Mode::Set(true));
@@ -185,6 +189,8 @@ impl<'a> Ctx<'a> {
             self.state.start_motion(mc);
         }
         comp::check(self, b, &fx, &before);
+        rotation::check(self, b, &fx, &turned);
+        crate::cycle_words::code_in_cycle(self, b);
         self.motion(b, &fx);
         if fx.end {
             self.state.end_program();
@@ -257,6 +263,9 @@ impl<'a> Ctx<'a> {
             }
             return;
         }
+        if is_cycle(mode) {
+            crate::cycle_words::check(self, b, mode, fx);
+        }
         if is_cycle(mode) && fx.motion_code.is_some() && !has_axis(b) {
             self.with_rules(
                 |r| matches!(r, Rule::CycleAxisWord { .. }),
@@ -271,18 +280,22 @@ impl<'a> Ctx<'a> {
             );
             return;
         }
+        if crate::probe::is_probe_mode(mode) {
+            crate::probe::check_words(self, b, mode, fx.motion_code.is_some());
+        }
         if !moves {
             return;
         }
         self.first_motion(b.line, false);
         let transformed = self.list_transform(b.line);
         let feed_move = mode == g(10) || mode == g(20) || mode == g(30) || is_cycle(mode);
-        let probe = (382..=385).contains(&mode.1) && mode.0 == 'G';
+        let probe = crate::probe::is_probe_mode(mode);
         if feed_move || probe {
             self.feed(b, mode, fx);
         }
         if probe {
             self.tool_probed = true;
+            crate::probe::check(self, b, mode, transformed);
             // A probe move stops where it touches: the end position is not known.
             crate::travel::point(self, b.line, self.state.target(b));
             self.state.pos = [None; 3];

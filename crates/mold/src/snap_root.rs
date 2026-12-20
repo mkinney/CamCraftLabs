@@ -4,10 +4,12 @@
 //! Provenance: our own code and our own measure of the wall and the corners; the limits and
 //! their source are in data/mold/rules.json; the method is in docs/decisions/615-snap-fit.md.
 
+use crate::catalog::{f2, t, tr};
 use crate::hit::{Hit, HitSpec, face_list, hit, p3};
 use crate::rules::Rules;
 use crate::snap::{Arm, measure};
 use crate::topo::{is_concave, is_sharp, pair};
+use findings::catalog::is_filled;
 use findings::{Finding, Severity};
 use machinability::brep::{Brep, edge_dir};
 use machinability::geom::{Mesh, V, add, cross, dot, scale, sub, unit};
@@ -93,7 +95,7 @@ fn counted_as_rib(found: &[Hit], ids: &[usize]) -> bool {
             && f.why
                 .measured
                 .as_deref()
-                .is_some_and(|m| m.starts_with("thickness"))
+                .is_some_and(|m| is_filled(t("rib.thick.measure"), m))
             && h.faces.iter().all(|x| ids.contains(x))
     })
 }
@@ -120,8 +122,8 @@ pub fn check(
                 HitSpec {
                     rule: RULE,
                     severity: Some(severity),
-                    what: format!("arm at faces {label}: {what}"),
-                    detail: format!("root of the arm at faces {label} near {}", p3(arm.root)),
+                    what: tr!("snap_root.what", faces = label, problem = what),
+                    detail: tr!("snap_root.place", faces = label, at = p3(arm.root)),
                     measure: Some((measured, limit)),
                     extra,
                     first_fix: None,
@@ -132,7 +134,8 @@ pub fn check(
         };
         if let Some(wall) = wall_behind(mesh, &arm) {
             let (h, ratio) = (arm.thickness, arm.thickness / wall);
-            let measured = format!("thickness {h:.2} mm ({ratio:.2} x the wall of {wall:.2} mm)");
+            let of = |id| tr!(id, h = f2(h), wall = f2(wall), ratio = f2(ratio));
+            let measured = of("snap_root.measure");
             if ratio > most + 1e-6 {
                 let rib = counted_as_rib(found, ids);
                 add(
@@ -141,13 +144,11 @@ pub fn check(
                     } else {
                         Severity::Costly
                     },
-                    format!(
-                        "{h:.2} mm thick on a wall of {wall:.2} mm ({ratio:.2} x), more than 2/3 of it"
-                    ),
+                    of("snap_root.thick.what"),
                     measured,
-                    format!("at most {:.2} mm (2/3 of the wall)", most * wall),
+                    tr!("snap_root.thick.limit", max = f2(most * wall)),
                     if rib {
-                        "MOLD-RIB reports the same arm as too thick, so this is a note and the score counts it once.".into()
+                        tr!("snap_root.thick.rib")
                     } else {
                         String::new()
                     },
@@ -155,14 +156,12 @@ pub fn check(
             } else if ratio > show + 1e-6 {
                 add(
                     Severity::Note,
-                    format!(
-                        "{h:.2} mm thick on a wall of {wall:.2} mm ({ratio:.2} x): a sink may show on the other side"
-                    ),
+                    of("snap_root.sink.what"),
                     measured,
-                    format!(
-                        "{:.2} to {:.2} mm (1/2 to 2/3 of the wall)",
-                        show * wall,
-                        most * wall
+                    tr!(
+                        "snap_root.sink.limit",
+                        min = f2(show * wall),
+                        max = f2(most * wall)
                     ),
                     String::new(),
                 );
@@ -175,20 +174,16 @@ pub fn check(
             .filter(|r| *r < least - 1e-6);
         if let Some(r) = tight {
             let what = if r > 0.0 {
-                format!(
-                    "the inside corner at its root has a radius of {r:.2} mm; it needs at least {least} mm"
-                )
+                tr!("snap_root.tight.what", r = f2(r), min = least)
             } else {
-                format!(
-                    "the inside corner at its root is sharp; it needs a radius of at least {least} mm"
-                )
+                tr!("snap_root.sharp.what", min = least)
             };
             add(
                 Severity::Note,
                 what,
-                format!("inside radius {r:.2} mm at the root"),
-                format!("inside radius at least {least} mm"),
-                "The arm bends most at its root, and the strain of MOLD-SNAP does not count the extra stress of a tight corner there. MOLD-CORNER reports the corner too, with its larger limit, and the score counts it there.".into(),
+                tr!("snap_root.corner.measure", r = f2(r)),
+                tr!("snap_root.corner.limit", min = least),
+                tr!("snap_root.corner.why"),
             );
         }
     }

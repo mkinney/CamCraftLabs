@@ -18,6 +18,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 9	fixture	custom device that locates and clamps the work	es	utillaje	ES-GONZALEZ-2015 p. 5	high	also ES-RUBIO-2011 p. 65, ES-SALUENA-2000 p. 75, HAAS-ES-MILL-2023 p. 21; differs from termbase: dispositivo de sujeción de la pieza
 9	fixture	custom device that locates and clamps the work	es	dispositivo de sujeción	ES-GERLING-1984 p. 68	high	also ES-KRAR-2002 p. 102; close to termbase
 10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	es	corrector	HAAS-ES-MILL-2023 p. 43	medium	sense: control offset (correctores de herramientas)
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	es	compensación de longitud	ES-KRAR-2002 p. 597	medium	sense: tool length offset; first pass 2026-12-19
 11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	es	acabado	ES-RUBIO-2011 p. 72	high	pasada de acabado; also ES-GERLING-1984 p. 22, ES-GONZALEZ-2015 p. 132
 11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	es	terminado	EUROTRANS-WKE4-1987 p. 133	high	entry 8080.2 finish cutting
 13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	es	ajuste	EUROTRANS-WKE4-1987 p. 189	high	entry 8360; also ajuste con apriete (interference fit) p. 190
@@ -29,6 +30,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 18	insert	tooling: replaceable carbide cutting tip; also insert a component or point	es	inserto	ES-KRAR-2002 p. 14	high	also HAAS-ES-LATHE-2023 p. 77; Krar is a Mexican edition
 19	joint	relation that places components and allows motion between them; also a weld joint	es	junta	ES-JEFFUS-2009 PDF p. 3	high	sense: weld joint (junta de esquina); also junta a tope ES-NORTON-2011 p. 793, ES-GIESECKE-2012 p. 435; differs from termbase: articulación
 19	joint	relation that places components and allows motion between them; also a weld joint	es	unión soldada	ES-MOTT-2006 PDF p. 1	medium	sense: welded joint; also ES-HALL-1971 p. 303
+19	joint	relation that places components and allows motion between them; also a weld joint	es	junta deslizante	ES-NORTON-2012 p. 363	low	sense: slider (prismatic) joint; first pass 2026-12-19; uncertain sense, one weak context
 20	round	convex fillet on an outside edge; also round (circular) as an adjective	es	redondeo	ES-SALUENA-2000 p. 119	high	sense: rounding of an edge; also ES-ALONSO-ND PDF p. 160
 21	control	the CNC control unit of the machine (also UI: a control widget)	es	control numérico	ES-GERLING-1984 p. 270	high	also ES-SALUENA-2000 p. 138
 24	floor	flat bottom of a pocket or step	es	fondo	ES-KRAR-2002 p. 85	medium	fondo plano; also ES-MOTT-2006 p. 541
@@ -105,6 +107,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 76	chuck	rotating jawed clamp on a lathe spindle (or drill) that grips the work or tool	es	mandril	ES-MOTT-2006 p. 687	low	sense not certain on the page
 79	relief	clearance behind a cutting edge; also a recess	es	ángulo de incidencia	ES-RUBIO-2011 p. 2	high	also ES-GERLING-1984 p. 23, ES-SALUENA-2000 p. 35
 79	relief	clearance behind a cutting edge; also a recess	es	ángulo de alivio	ES-KRAR-2002 p. 204	medium	Krar is a Mexican edition
+80	stepover	sideways distance between neighbouring passes	es	anchura de fresado	ES-GERLING-1984 p. 154	low	third pass 2026-12-19; sense: milling width (radial engagement)
 81	chip load	material thickness removed by each tooth per revolution	es	avance por diente	ES-RUBIO-2011 p. 24	high	also ES-KRAR-2002 p. 462, ES-GERLING-1984 p. 153
 82	wear	small correction entered on the control for tool wear	es	desgaste	ES-RUBIO-2011 p. 68	high	desgaste de la herramienta; also ES-KRAR-2002 p. 199; confirms termbase
 83	part	one finished piece, modelled or machined	es	pieza	ES-SALUENA-2000 p. 12	high	also ES-GONZALEZ-2015 p. 25

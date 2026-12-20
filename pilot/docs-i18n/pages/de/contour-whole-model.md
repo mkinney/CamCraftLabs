@@ -1,3 +1,7 @@
+> **In Arbeit.** Dies ist eine Vorschau der Übersetzung, nicht die offizielle Dokumentation. Die offizielle Dokumentation finden Sie unter <https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/contour-whole-model.md>.
+>
+> **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/contour-whole-model.md>.
+
 # 2D Contour an einem ganzen Modell
 
 > Diese Seite ist eine maschinelle Übersetzung. Ein Muttersprachler hat sie noch nicht geprüft. Weicht sie von der englischen Seite ab, gilt die englische Seite.
@@ -22,3 +26,7 @@ Der radiale Eingriff eines solchen Schnitts ist kleiner als 0.05 mm, wie bei ein
 - "the ring at (x, y) has no floor level between Z a and Z b" (der Ring bei (x, y) hat zwischen Z a und Z b keine Bodenfläche): dasselbe gilt für einen Umriss eines Bandes, dessen Schnitt andere Umrisse erfasst.
 - "stock stays near (x, y) between the sweeps of two outlines" (Rohteil bleibt bei (x, y) zwischen den Überstreichungen zweier Umrisse stehen): Die Kontur räumt das Rohteil zwischen den Durchgängen um zwei Umrisse nicht ab.
 - "levels below skipped" (darunterliegende Ebenen übersprungen): Ein Umriss endet auf massivem Bauteilmaterial, und kein späteres Band erzeugt Schnitte auf den Ebenen darunter. Wo das Bauteil nicht in Schnitte zerlegt werden kann, bleibt die Kontur dort stattdessen mit Namensangabe stehen. Eine Bohrung, die sich nach unten verengt, gibt keinen solchen Hinweis: Die engere Bohrung wird im nächsten Band geschnitten.
+
+---
+
+**Änderung vorschlagen:** [die Übersetzung korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20contour-whole-model.md%20%28de%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fcontour-whole-model.md&language=de&commit=1a74f4d42a5a5ab6aa53d997ccf10b1f3e9b7f98) oder [den englischen Text korrigieren](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20contour-whole-model.md%20%28de%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fcontour-whole-model.md&language=de&commit=1a74f4d42a5a5ab6aa53d997ccf10b1f3e9b7f98).

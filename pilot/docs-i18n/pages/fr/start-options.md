@@ -1,3 +1,7 @@
+> **Travail en cours.** Ceci est un aperçu de la traduction, pas la documentation officielle. Pour la documentation officielle, consultez <https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/start-options.md>.
+>
+> **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/start-options.md>.
+
 # Démarrer CamCraft : options et variables d'environnement
 
 > Cette page est une traduction automatique. Aucun locuteur natif ne l'a encore relue. En cas de différence avec la page anglaise, la page anglaise fait foi.
@@ -33,3 +37,7 @@ Une option peut suivre sous la forme `--option value` ou `--option=value`. Une o
 | `CAMCRAFT_THEMES` | `assets/themes` à côté du programme | Dossier qui contient les fichiers de thème. |
 
 Le tableau des options se trouve dans `crates/ui/src/cli_options.rs`. Le texte d'aide et la vérification des options lisent tous deux ce tableau.
+
+---
+
+**Proposer une modification :** [corriger la traduction](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20start-options.md%20%28fr%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fstart-options.md&language=fr&commit=1a74f4d42a5a5ab6aa53d997ccf10b1f3e9b7f98) ou [corriger le texte anglais](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20start-options.md%20%28fr%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fstart-options.md&language=fr&commit=1a74f4d42a5a5ab6aa53d997ccf10b1f3e9b7f98).

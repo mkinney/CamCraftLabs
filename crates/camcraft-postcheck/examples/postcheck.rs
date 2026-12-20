@@ -74,7 +74,15 @@ fn print(path: &str, r: &Report, max: usize) {
         for f in fs.iter().take(max) {
             println!("    line {}: {}", f.line, f.message);
         }
-        println!("    cites {}", fs[0].cite);
+        // Rules with one check name can rest on different facts.
+        let mut cites: Vec<String> = Vec::new();
+        for f in &fs {
+            let cite = f.cite.to_string();
+            if !cites.contains(&cite) {
+                println!("    cites {cite}");
+                cites.push(cite);
+            }
+        }
     }
     let mut reasons: BTreeMap<&str, usize> = BTreeMap::new();
     for s in &r.skipped {

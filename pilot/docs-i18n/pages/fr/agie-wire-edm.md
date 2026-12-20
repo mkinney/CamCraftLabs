@@ -1,3 +1,7 @@
+> **Travail en cours.** Ceci est un aperçu de la traduction, pas la documentation officielle. Pour la documentation officielle, consultez <https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/agie-wire-edm.md>.
+>
+> **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/agie-wire-edm.md>.
+
 # Poster un job Agie Classic Cut 2S
 
 > Cette page est une traduction automatique. Aucun locuteur natif ne l'a encore relue. En cas de différence avec la page anglaise, la page anglaise fait foi.
@@ -204,3 +208,7 @@ Sélectionnez la pièce nouvellement créée. Après un nouvel import, une pièc
 2. Si une valeur visible diffère, utilisez **Quality → Define** sur ce travail pour sélectionner les valeurs demandées. Confirmez les réglages effectifs avant de continuer.
 3. Ouvrez **Technology**, sélectionnez **TECCUT** et choisissez **Assign** sur la ligne correspondante. Examinez les étapes générées. Les décalages d'ébauche et de reprise doivent correspondre à la ligne de l'épaisseur de brut choisie dans [Décalages QN2 selon l'épaisseur du brut](#qn2-offsets-by-stock-thickness), dans cet ordre. La revue du post nomme les quatre mêmes décalages. Pour **CCB035**, vérifiez à la place le nom de la technologie et les cinq décalages sous **Demander Ra 0.35 µm pour un poinçon de 20 mm**. Une plaque de matrice et une coupe ouverte ont toujours 20 mm d'épaisseur, elles utilisent donc la ligne de 20 mm. Pour un brut de 20 mm, les décalages sont **0.245, 0.155, 0.140 et 0.134 mm**.
 4. Lancez **FORMALCHECK**. Examinez les erreurs et les avertissements. Enregistrez la pièce et lancez **GRAFICHECK**. Contrôlez la ligne de référence XY installée et la course, l'approche depuis le trou et la compensation du rayon de l'outil : à l'extérieur d'un poinçon, à l'intérieur d'une ouverture de matrice. Contrôlez le tronçon de séparation de 1 mm, la séquence de reprises et le soutien pour la libération du poinçon ou de la débouchure. CamCraft ne commande pas de pause manuelle avant la coupe du tronçon.
+
+---
+
+**Proposer une modification :** [corriger la traduction](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20agie-wire-edm.md%20%28fr%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fagie-wire-edm.md&language=fr&commit=1a74f4d42a5a5ab6aa53d997ccf10b1f3e9b7f98) ou [corriger le texte anglais](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20agie-wire-edm.md%20%28fr%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fagie-wire-edm.md&language=fr&commit=1a74f4d42a5a5ab6aa53d997ccf10b1f3e9b7f98).

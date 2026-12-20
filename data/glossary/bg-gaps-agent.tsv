@@ -1,0 +1,67 @@
+# provenance: agent translation into bg of older glossary terms that no other file fills, or fills in another sense (CamCraftLabs#756), by claude-opus-5-5, chosen to fit the words of this glossary; no book or termbase was read for them and no native speaker has checked them. Any sourced row for the same term comes first.
+rank	term	meaning	language	native_term	source	confidence	note
+1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	bg	инструмент	agent claude-opus-5-5 2026-12-19	agent	
+7	sheet	one page of an engineering drawing, or sheet metal stock	bg	лист	agent claude-opus-5-5 2026-12-19	agent	the material; a drawing page is another word in some languages
+8	pass	one trip of the tool over the area at one depth or offset (also: to pass through)	bg	проход	agent claude-opus-5-5 2026-12-19	agent	one trip of the tool
+9	fixture	custom device that locates and clamps the work	bg	приспособление	agent claude-opus-5-5 2026-12-19	agent	
+11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	bg	чист проход	agent claude-opus-5-5 2026-12-19	agent-doubt	the final pass
+14	tab	CAM: small bridge of material left so a cut part stays attached (also UI: a page tab)	bg	задържащ мост	agent claude-opus-5-5 2026-12-19	agent-doubt	the bridge that holds the part
+18	insert	tooling: replaceable carbide cutting tip; also insert a component or point	bg	сменяема режеща пластина	agent claude-opus-5-5 2026-12-19	agent	the cutting tip; a metal piece molded into a part is another word
+23	reach	usable length of a necked tool; also how far a tool or axis can get	bg	работен обсег	agent claude-opus-5-5 2026-12-19	agent-doubt	
+24	floor	flat bottom of a pocket or step	bg	дъно	agent claude-opus-5-5 2026-12-19	agent	
+25	jaw	gripping part of a vise or chuck	bg	челюст	agent claude-opus-5-5 2026-12-19	agent	
+26	clearance	safe height or gap for rapid moves above the work and clamps	bg	безопасно разстояние	agent claude-opus-5-5 2026-12-19	agent	
+32	table	machine table the work is mounted on (also a data table or plasma table)	bg	работна маса	agent claude-opus-5-5 2026-12-19	agent	the machine table; a table of data is another word in some languages
+43	travel	how far an axis can move	bg	ход на оста	agent claude-opus-5-5 2026-12-19	agent	
+44	pocket	closed recess cut down into a face; also the operation that clears it	bg	джоб	agent claude-opus-5-5 2026-12-19	agent	
+47	taper	conical shape or spindle/holder cone; in wire EDM, the tilt of the wire	bg	конус	agent claude-opus-5-5 2026-12-19	agent	
+60	chip	piece of material removed by the cutting edge	bg	стружка	agent claude-opus-5-5 2026-12-19	agent	
+72	tap	tool that cuts an internal thread in a drilled hole	bg	метчик	agent claude-opus-5-5 2026-12-19	agent	the threading tool
+75	scallop	ridge left between neighbouring ball-end passes	bg	гребен между проходите	agent claude-opus-5-5 2026-12-19	agent-doubt	
+80	stepover	sideways distance between neighbouring passes	bg	странична стъпка	agent claude-opus-5-5 2026-12-19	agent	
+81	chip load	material thickness removed by each tooth per revolution	bg	подаване на зъб	agent claude-opus-5-5 2026-12-19	agent	the word for feed per tooth
+83	part	one finished piece, modelled or machined	bg	детайл	agent claude-opus-5-5 2026-12-19	agent	
+90	operation	one machining step with one tool and one strategy	bg	операция	agent claude-opus-5-5 2026-12-19	agent	
+91	cavity	mould half or recess that forms the part shape	bg	формовъчна кухина	agent claude-opus-5-5 2026-12-19	agent	
+113	undercut	region a tool cannot reach from straight above; also a relief groove	bg	подсичане	agent claude-opus-5-5 2026-12-19	agent-doubt	the molding sense
+117	through	going all the way through the part	bg	проходен	agent claude-opus-5-5 2026-12-19	agent	said of a hole
+118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	bg	държач на инструмента	agent claude-opus-5-5 2026-12-19	agent	
+129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	bg	шпиндел	agent claude-opus-5-5 2026-12-19	agent	
+131	plate	flat stock or a flat part	bg	плоча	agent claude-opus-5-5 2026-12-19	agent	
+142	boring	enlarging a hole with a single-point tool	bg	разстъргване	agent claude-opus-5-5 2026-12-19	agent	
+144	core	mould half forming the inside shape	bg	сърцевина	agent claude-opus-5-5 2026-12-19	agent-doubt	the mold half; a sand core in casting is another word in some languages
+157	vise	machine vise: two jaws that clamp the work on the table	bg	менгеме	agent claude-opus-5-5 2026-12-19	agent	
+160	drill	tool, or operation, that makes a round hole by plunging along its axis	bg	свредло	agent claude-opus-5-5 2026-12-19	agent	the tool
+165	tilt	tilting a rotary axis or the tool	bg	наклоняване	agent claude-opus-5-5 2026-12-19	agent	
+184	engagement	how much of the cutter is in contact with the material	bg	обхват на фрезата	agent claude-opus-5-5 2026-12-19	agent-doubt	of the cutter; of a thread is another word
+190	clamp	device that presses the work down or together	bg	притискач	agent claude-opus-5-5 2026-12-19	agent	
+191	shank	cylindrical part of a cutter that is clamped in the holder	bg	опашка	agent claude-opus-5-5 2026-12-19	agent	
+210	workholding	everything that holds the work on the machine	bg	закрепване на детайла	agent claude-opus-5-5 2026-12-19	agent	
+211	blind	hole or pocket that does not go through	bg	глух	agent claude-opus-5-5 2026-12-19	agent	said of a hole
+213	gusset	triangular stiffening plate in a corner	bg	укрепващо ребро	agent claude-opus-5-5 2026-12-19	agent-doubt	
+217	peck	drilling in steps, backing out to clear chips	bg	пробиване с извеждане	agent claude-opus-5-5 2026-12-19	agent-doubt	
+220	soft jaws	machinable jaws cut to fit the part	bg	меки челюсти	agent claude-opus-5-5 2026-12-19	agent	
+235	milling	cutting with a rotating multi-tooth cutter	bg	фрезоване	agent claude-opus-5-5 2026-12-19	agent	
+237	tool axis	direction of the cutter centreline	bg	ос на инструмента	agent claude-opus-5-5 2026-12-19	agent	
+240	thread mill	cutter that makes a thread by helical interpolation	bg	резбофреза	agent claude-opus-5-5 2026-12-19	agent	
+252	dovetail	angled locating form used to grip the work	bg	лястовича опашка	agent claude-opus-5-5 2026-12-19	agent	
+260	surface speed	cutting speed at the tool edge, metres or feet per minute	bg	скорост на рязане	agent claude-opus-5-5 2026-12-19	agent	
+270	3+2	positional five-axis: tilt, lock, then three-axis cut	bg	3+2 обработване	agent claude-opus-5-5 2026-12-19	agent	
+271	chamfer mill	cutter with angled edges for edge breaks and chamfers	bg	фреза за фаски	agent claude-opus-5-5 2026-12-19	agent	
+274	fixture plate	plate with a grid of holes for mounting clamps and fixtures	bg	плоча за закрепване	agent claude-opus-5-5 2026-12-19	agent	
+278	subplate	plate mounted on the table to carry fixtures	bg	основна плоча	agent claude-opus-5-5 2026-12-19	agent	
+290	end mill	rotating cutter that cuts with its side and end	bg	палцева фреза	agent claude-opus-5-5 2026-12-19	agent	
+297	boring bar	single-point tool for enlarging and truing a hole	bg	борщанга	agent claude-opus-5-5 2026-12-19	agent-doubt	
+298	corner radius	small radius ground on the corner of an end mill or insert	bg	радиус на ъгъла	agent claude-opus-5-5 2026-12-19	agent	
+307	surface finish	roughness requirement of a surface	bg	качество на повърхнината	agent claude-opus-5-5 2026-12-19	agent	
+314	sharp corner	corner without a radius	bg	остър ъгъл	agent claude-opus-5-5 2026-12-19	agent	
+320	casting	part made by pouring metal into a mould	bg	отливка	agent claude-opus-5-5 2026-12-19	agent	the cast part; the process is another word in some languages
+323	edge	curve where two faces meet	bg	ръб	agent claude-opus-5-5 2026-12-19	agent	
+324	machine	the machine tool	bg	машина	agent claude-opus-5-5 2026-12-19	agent	
+348	burr	sharp ridge of material left at an edge after cutting	bg	мустак	agent claude-opus-5-5 2026-12-19	agent	
+354	draft angle	angle of taper given to walls for mould release	bg	формовъчен наклон	agent claude-opus-5-5 2026-12-19	agent	
+370	stainless	corrosion-resistant steel	bg	неръждаема стомана	agent claude-opus-5-5 2026-12-19	agent	as a noun: stainless steel
+373	tapped hole	hole with an internal thread	bg	резбови отвор	agent claude-opus-5-5 2026-12-19	agent	
+384	steel	iron-carbon alloy	bg	стомана	agent claude-opus-5-5 2026-12-19	agent	
+387	machining	shaping by removing material with cutting tools	bg	механично обработване	agent claude-opus-5-5 2026-12-19	agent	
+389	5-axis	machining with five simultaneous axes	bg	петосно обработване	agent claude-opus-5-5 2026-12-19	agent	
