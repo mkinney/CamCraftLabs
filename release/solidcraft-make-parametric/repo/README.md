@@ -54,22 +54,47 @@ installs only this way, from the `.zip`.
 
 ## What you see in the panel
 
-- **Scan** reads every feature and every sketch dimension. Values that are already a formula or a
-  parameter are left alone, and so are driven (reference) dimensions and zeros.
+- **Scan** reads every feature, and the dimensions of up to 105 sketches (see Limits). Values that
+  are already a formula or a parameter are left alone, and so are driven (reference) dimensions
+  and zeros.
 - Each row gets a name from what it is:
   - a hole that fits an ISO metric screw clearance or tap drill: `m6_clearance`, `m5_tap`;
     other holes `hole_dia`, and their depth `hole_depth`;
   - a fillet `fillet_radius`, a chamfer `chamfer`, a shell `wall`;
-  - a cut extrude `pocket_depth`, a joined one `boss_height`, one that makes a new body
-    `plate_thickness` (or its own name, `base_thickness` for an extrude named Base);
-  - a box `block_length`, `block_width`, `block_height` (from the box's name);
-  - a sketch dimension the sketch's name plus `_length`, `_width`, `_dia`, `_radius` or `_angle`.
-- Rows used more than once, and the main sizes (a box's length, width and height, the thickness of
-  the extrude that makes the body), are ticked. A number used once that is not a main size is
-  shown but not ticked; tick it yourself if you want it.
-- **Rename** does the same as a double-click on a row.
-- If you change the design after **Scan**, **Apply** refuses and asks you to scan again, so it
-  never writes a parameter into a feature that has changed.
+  - a cut extrude `pocket_depth`, a joined one `boss_height`, any other one (such as one that
+    makes a new body) `plate_thickness` (or its own name, `base_thickness` for an extrude named
+    Base). This needs the extrude to be read: in a design with many sketches it may not be (see
+    Limits), and then its distance is called `extrude_distance`;
+  - a box `box_length`, `box_width`, `box_height` (or its own name: `block_length` for a box
+    named Block), and the radius and height of a cylinder or cone and the radius of a sphere the
+    same way (`cylinder_radius`). A cone's top radius is always `cone_top_radius`, and a torus has
+    `torus_major_radius` and `torus_minor_radius`, also when you gave the feature its own name;
+  - a diameter in a sketch that fits a screw clearance or tap drill gets the screw's name, as a hole
+    does: 6.6 mm is `m6_clearance`, also in a sketch named Plate. Any other sketch dimension gets
+    the sketch's name plus `_length`, `_width`, `_dia`, `_radius`, `_angle` or `_dim`
+    (`plate_length` in a sketch named Plate or PlateSketch). When equal dimensions of more than one
+    sketch make one row, the first of them gives the name;
+  - a name that is already used gets a number: `hole_dia_2`.
+- Rows used more than once, and the main sizes, are ticked. The main sizes are the length, width
+  and height of a box, the radius and height of a cylinder or cone, the radius of a sphere, and an
+  extrude distance named `plate_thickness` or after its extrude. A number used once that is not a
+  main size is shown but not ticked; tick it yourself if you want it. A cone's top radius, the two
+  radii of a torus and the distance of an extrude that was not read (`extrude_distance`) are not
+  main sizes.
+- **Rename** does the same as a double-click on a row. A name has the letters `a` to `z`
+  and `A` to `Z` (no accents), digits and `_`, does not start with a digit, has at most 64
+  characters, is not a unit, function or constant (`mm`, `sin`, `pi`), and is not the name of
+  another row or of a parameter that the design has. `e`, `E` and names such as `e1` are refused
+  too, because SolidCraft reads `2e1` as 20.
+- If the list is out of date when you press **Apply** (a number is new, gone, or has another value
+  or proposed name), **Apply** refuses and asks you to scan again. A change that leaves the list the
+  same, such as a new mirror, does not stop it.
+- Your ticks and names are kept for the open design only. After you close the design and open it
+  again, press **Scan** again.
+- One **Apply** makes at most 120 parameters, and fewer when their rows have more than 6,000
+  numbers together. A row is never split, so a first row with more than 6,000 is made alone. If
+  ticked rows are left, it says how many; they keep their ticks and names, and you press **Apply**
+  again for them.
 
 A name is only a name. `m6_clearance` says what the number looked like when you scanned. If you
 set it to the size of another screw, rename it, and check the hole size yourself.
@@ -82,8 +107,33 @@ set it to the size of another screw, rename it, and check the hole size yourself
 - It needs a design with features. An imported STEP part or a mesh has no typed-in numbers to find.
 - Two numbers that are equal by chance and of the same kind land in one row. Look at **Used by**
   before you press **Apply**.
-- A design with a very large number of features is refused with a message.
-- The panel is in English only for now.
+- After **Apply**, a sketch dimension follows its parameter, and SolidCraft may then move both
+  ends of the dimension when you change it; a number typed into the dimension keeps its first
+  point. So a change can place a sketch a little differently than typing the number would. In two
+  of SolidCraft's own example designs, a feature that broke at a larger size kept failing when the
+  parameter was set back, where typing the first number back repaired it. This is SolidCraft's
+  behaviour, not the plugin's: a parameter made by hand does the same.
+- Very large designs are refused with a message, before anything is changed: more than 10,000
+  plain numbers or more than 20,000 features. A design whose numbers SolidCraft cannot hand to a
+  plugin at once (over 1 MiB; one of SolidCraft's examples with about 5,200 feature numbers is
+  over) cannot be scanned.
+- **Scan** reads the details of at most 105 sketches and extrudes together, the sketches first.
+  The dimensions of a sketch past that budget are left out, and the panel does not warn you: its
+  status line counts only what is listed. The reply that an agent or a script gets from the scan
+  does report them: at most 500 left-out items one by one, and a count for each reason. An extrude
+  past the budget is still listed, but its distance gets the plain name `extrude_distance` and is
+  ticked only when the same number is used more than once.
+- Your ticks and names are kept in SolidCraft's storage for a plugin, which holds 64 KiB. A tick
+  or a new name that would take that record over 64 KiB is refused with a message, and nothing
+  changes. Only the rows whose tick or name you changed count, so this needs many changed rows
+  with long names. The rows that an **Apply** makes into parameters no longer count.
+- The panel is in English only in this release. Its texts are translated into 23 languages
+  (Arabic, Bulgarian, Czech, Danish, Dutch, Finnish, French, German, Hindi, Hungarian, Italian,
+  Japanese, Korean, Norwegian (Bokmål), Polish, Portuguese, Romanian, Russian, Simplified Chinese,
+  Spanish, Swedish, Turkish and Ukrainian), but SolidCraft does not yet tell a plugin which
+  language you use. They show only in a later release of the plugin, made once SolidCraft's
+  plugin API names your language. No native speaker has reviewed any of the translations;
+  corrections are welcome as an issue in CamCraftLabs.
 
 ## Updates
 

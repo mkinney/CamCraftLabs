@@ -4,8 +4,11 @@
 from __future__ import annotations
 
 import os
+import posixpath
 import subprocess
 
+import mdbook
+import segment
 from glossary import _tools
 from projects import CAMCRAFT, SOLIDCRAFT_LOCALE, Project, solidcraft_catalogue, solidcraft_labels
 
@@ -43,7 +46,14 @@ class Source:
             if lost:
                 raise ValueError('no page %s under %s at %s' % (', '.join(lost), self.path, self.commit[:10]))
             out = {p: out[p] for p in self.only}
-        return out
+        return {p: self._book_page(p, t) for p, t in out.items()} if self.project.mdbook else out
+
+    def _book_page(self, path: str, text: str) -> str:
+        """The page as mdBook reads it: the menu, or the text with its includes in place."""
+        if path == mdbook.SUMMARY:
+            return segment.Summary(text)
+        return mdbook.expand(text, posixpath.join(self.path, path),
+                             lambda name: self._git('show', '%s:%s' % (self.commit, name)))
 
     def _has(self, name: str) -> bool:
         return bool(self._git('ls-tree', '--name-only', self.commit, name).strip())

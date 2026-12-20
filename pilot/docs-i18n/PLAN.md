@@ -44,7 +44,7 @@ Needed in CamCraft, as one PR of its own before any text:
 1. A `[languages.<tag>]` table per language. As we know Zola, it expects `page.<tag>.md` next to `page.md`, not the `content/<lang>/` folder of the issue. `build --layout suffix` writes that form. **Not tested: we have not built the site with a second language.** Do that first.
 2. A language switch in the header, from the translations that Zola knows for the page. A page with no translation links to the English one.
 3. `lang` from the page, and menu, footer and search texts per language.
-4. `@/` links to the translated page. The pipeline keeps links unchanged, so this is a step after `build`, with its own check.
+4. `@/` links to the translated page. The pipeline keeps links unchanged, so this is a step after `build`. `check` already finds an anchor that the translated page does not have.
 5. Fonts and right-to-left layout for ar, fa and he: not looked at.
 
 **The notice.** The pipeline puts a quote at the top of each page with an unreviewed segment: this is a machine translation, no native speaker has checked it, the English page is right if they differ. It is translated with the page and disappears when all segments are reviewed. On the site it can become a template element. `--target project` leaves out the work-in-progress banner of the preview and points the "Suggest a change" links to CamCraft's own files.

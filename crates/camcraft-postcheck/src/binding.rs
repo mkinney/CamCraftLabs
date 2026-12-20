@@ -203,6 +203,10 @@ pub enum Rule {
     },
     /// No probe move in inverse-time feed mode (G93).
     ProbeInverseTime { severity: Severity, fact: FactRef },
+    /// A probe move does not turn a rotary axis (A, B, C).
+    ProbeRotary { severity: Severity, fact: FactRef },
+    /// A probe move names X, Y or Z.
+    ProbeLinearAxis { severity: Severity, fact: FactRef },
     /// A G53 move needs G0 or G1 as the motion mode.
     MachineMoveMode { severity: Severity, fact: FactRef },
     /// No G53 move while cutter radius compensation is on.
@@ -256,6 +260,22 @@ pub enum Rule {
     },
     /// While compensation stays on, an arc block does not change the D word or the side.
     CompChangeInArc { severity: Severity, fact: FactRef },
+    /// None of these codes while a G68 rotation is active (no G69 before them).
+    CodeInRotation {
+        codes: Vec<String>,
+        severity: Severity,
+        fact: FactRef,
+    },
+    /// These plane codes do not change the plane while a G68 rotation is active.
+    PlaneInRotation {
+        codes: Vec<String>,
+        severity: Severity,
+        fact: FactRef,
+    },
+    /// No G68 while scaling (G51) and cutter radius compensation are both on.
+    RotationInScaledComp { severity: Severity, fact: FactRef },
+    /// The first move after the G69 that ends a rotation is absolute (G90).
+    AbsoluteAfterRotation { severity: Severity, fact: FactRef },
 }
 
 /// Words of a canned cycle that the control keeps when a different cycle code follows.

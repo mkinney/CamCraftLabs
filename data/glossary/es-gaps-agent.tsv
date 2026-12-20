@@ -1,0 +1,16 @@
+# provenance: agent translation into es of older glossary terms that no other file fills, or fills in another sense (CamCraftLabs#756), by claude-opus-5-5, chosen to fit the words of this glossary; no book or termbase was read for them and no native speaker has checked them. Any sourced row for the same term comes first.
+rank	term	meaning	language	native_term	source	confidence	note
+14	tab	CAM: small bridge of material left so a cut part stays attached (also UI: a page tab)	es	puente de sujeción	agent claude-opus-5-5 2026-12-19	agent-doubt	the bridge that holds the part
+23	reach	usable length of a necked tool; also how far a tool or axis can get	es	alcance	agent claude-opus-5-5 2026-12-19	agent	
+184	engagement	how much of the cutter is in contact with the material	es	inmersión de la fresa	agent claude-opus-5-5 2026-12-19	agent-doubt	of the cutter; of a thread is another word
+240	thread mill	cutter that makes a thread by helical interpolation	es	fresa de roscar	agent claude-opus-5-5 2026-12-19	agent	
+270	3+2	positional five-axis: tilt, lock, then three-axis cut	es	mecanizado 3+2	agent claude-opus-5-5 2026-12-19	agent	
+278	subplate	plate mounted on the table to carry fixtures	es	placa base	agent claude-opus-5-5 2026-12-19	agent	
+307	surface finish	roughness requirement of a surface	es	acabado superficial	agent claude-opus-5-5 2026-12-19	agent	
+314	sharp corner	corner without a radius	es	esquina viva	agent claude-opus-5-5 2026-12-19	agent	
+320	casting	part made by pouring metal into a mould	es	pieza fundida	agent claude-opus-5-5 2026-12-19	agent	the cast part; the process is another word in some languages
+348	burr	sharp ridge of material left at an edge after cutting	es	rebaba	agent claude-opus-5-5 2026-12-19	agent	the same word as flash
+354	draft angle	angle of taper given to walls for mould release	es	ángulo de desmoldeo	agent claude-opus-5-5 2026-12-19	agent	
+370	stainless	corrosion-resistant steel	es	acero inoxidable	agent claude-opus-5-5 2026-12-19	agent	as a noun: stainless steel
+373	tapped hole	hole with an internal thread	es	agujero roscado	agent claude-opus-5-5 2026-12-19	agent	
+389	5-axis	machining with five simultaneous axes	es	mecanizado de 5 ejes	agent claude-opus-5-5 2026-12-19	agent	

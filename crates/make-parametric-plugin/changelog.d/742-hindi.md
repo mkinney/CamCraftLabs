@@ -1,1 +1,0 @@
-- The plugin's texts are also translated into Hindi. No native speaker has reviewed them; corrections are welcome. Like the other translations, they show once SolidCraft tells plugins which language you use.

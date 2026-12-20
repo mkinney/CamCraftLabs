@@ -3,7 +3,8 @@
 //! Part and Mold Design: Thermoplastics p. 40), and at least 0.5 mm wide (the service guides).
 //! Provenance: our own code; the numbers and their sources are in data/mold/rules.json.
 
-use crate::hit::{Hit, HitSpec, face_list, hit, p3};
+use crate::catalog::{f1, f2, faces_near, tr};
+use crate::hit::{Hit, HitSpec, hit};
 use crate::rules::Rules;
 use crate::text_find::Lettering;
 
@@ -33,25 +34,25 @@ pub fn limits(rules: &Rules) -> Result<Limits, String> {
 pub fn judge(lim: &Limits, height: f64, stroke: f64, wall_deg: f64) -> Vec<String> {
     let mut out = Vec::new();
     if height > lim.max_height + 1e-6 {
-        out.push(format!("{height:.2} mm high, over {} mm", lim.max_height));
+        out.push(tr!("text.high", height = f2(height), max = lim.max_height));
     }
     let need = lim.stroke_per_height * height;
     if stroke < need - 1e-6 {
-        out.push(format!(
-            "stroke {stroke:.2} mm, under {} x the height ({need:.2} mm)",
-            lim.stroke_per_height
+        out.push(tr!(
+            "text.narrow",
+            stroke = f2(stroke),
+            ratio = lim.stroke_per_height,
+            min = f2(need)
         ));
     }
     if stroke < lim.min_stroke - 1e-6 {
-        out.push(format!(
-            "stroke {stroke:.2} mm, under {} mm",
-            lim.min_stroke
-        ));
+        out.push(tr!("text.fine", stroke = f2(stroke), min = lim.min_stroke));
     }
     if wall_deg < lim.min_wall_deg - 0.05 {
-        out.push(format!(
-            "side walls {wall_deg:.1} deg, steeper than {} deg of draft",
-            lim.min_wall_deg
+        out.push(tr!(
+            "text.steep",
+            deg = f1(wall_deg),
+            min = lim.min_wall_deg
         ));
     }
     out
@@ -77,7 +78,11 @@ pub fn fold(note: &mut Hit, hidden: &[Hit]) {
             None => counts.push((rule, 1)),
         }
     }
-    let counted: Vec<String> = counts.iter().map(|(r, n)| format!("{n} {r}")).collect();
+    let counted = counts
+        .iter()
+        .map(|(r, n)| format!("{n} {r}"))
+        .reduce(|a, b| tr!("text.and", a = a, b = b))
+        .unwrap_or_default();
     let each: Vec<String> = hidden
         .iter()
         .map(|h| match &h.finding.why.measured {
@@ -85,11 +90,12 @@ pub fn fold(note: &mut Hit, hidden: &[Hit]) {
             None => h.finding.what.clone(),
         })
         .collect();
-    note.finding.why.text.push_str(&format!(
-        " It stands for {} finding(s) on these faces, worst {}: {}.",
-        counted.join(" and "),
-        worst.label(),
-        each.join("; ")
+    note.finding.why.text.push(' ');
+    note.finding.why.text.push_str(&tr!(
+        "text.folded",
+        counted = counted,
+        worst = worst.label(),
+        each = each.join("; ")
     ));
 }
 
@@ -104,34 +110,37 @@ pub fn check(rules: &Rules, found: &[Lettering]) -> Result<Vec<(Hit, Vec<usize>)
             continue;
         }
         let faces = g.faces();
-        let kind = if g.raised { "raised" } else { "sunk" };
-        let extra = format!(
-            "This note stands for the lettering's side walls and inside corners: {} do not list its faces again, and the score still counts them.",
-            COVERS.join(" and ")
-        );
+        let (what, measure) = if g.raised {
+            ("text.raised.what", "text.raised.measure")
+        } else {
+            ("text.sunk.what", "text.sunk.measure")
+        };
+        let extra = tr!("text.why", draft = COVERS[0], corner = COVERS[1]);
         let note = hit(
             rules,
             HitSpec {
                 rule: "MOLD-TEXT",
                 severity: None,
-                what: format!(
-                    "{kind} lettering of {} strokes on face F{}: {}",
-                    g.islands.len(),
-                    g.base,
-                    broken.join("; ")
+                what: tr!(
+                    what,
+                    n = g.islands.len(),
+                    base = g.base,
+                    broken = broken.join("; ")
                 ),
-                detail: format!("faces {} near {}", face_list(&faces), p3(g.at)),
+                detail: faces_near(&faces, g.at),
                 measure: Some((
-                    format!(
-                        "{:.2} mm {}, stroke {:.2} mm, side walls {:.1} deg",
-                        g.height,
-                        if g.raised { "high" } else { "deep" },
-                        g.stroke,
-                        g.wall_deg
+                    tr!(
+                        measure,
+                        height = f2(g.height),
+                        stroke = f2(g.stroke),
+                        deg = f1(g.wall_deg)
                     ),
-                    format!(
-                        "at most {} mm; stroke at least {} x the height and at least {} mm; side walls at least {} deg",
-                        lim.max_height, lim.stroke_per_height, lim.min_stroke, lim.min_wall_deg
+                    tr!(
+                        "text.limit",
+                        max = lim.max_height,
+                        ratio = lim.stroke_per_height,
+                        stroke = lim.min_stroke,
+                        deg = lim.min_wall_deg
                     ),
                 )),
                 extra,

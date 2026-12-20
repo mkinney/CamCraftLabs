@@ -9,6 +9,7 @@ use crate::brep::Brep;
 use crate::geom::V;
 use crate::material::Material;
 use crate::rules::{Hit, HitSpec, Rules, hit};
+use crate::text::{f0, one_or, sentences, tr};
 use findings::Severity;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -83,7 +84,7 @@ pub struct Table {
 }
 
 pub fn table() -> Result<Table, String> {
-    serde_json::from_str(FINISH_JSON).map_err(|e| format!("machinability finish.json: {e}"))
+    serde_json::from_str(FINISH_JSON).map_err(|e| tr!("data.finish", error = e))
 }
 
 /// The Ra choices of the setting, from the roughest to the finest.
@@ -96,9 +97,7 @@ fn number(t: &str, what: &str) -> Result<f64, String> {
         .parse::<f64>()
         .ok()
         .filter(|x| x.is_finite() && *x > 0.0)
-        .ok_or(format!(
-            "finish '{what}': give \"standard\", an Ra in micrometres such as 1.6, or 63uin"
-        ))
+        .ok_or_else(|| tr!("finish.parse", text = what))
 }
 
 /// Reads a finish setting: `standard` (Ra 3.2 µm), an Ra in micrometres (`1.6`, `1.6um`,
@@ -123,15 +122,16 @@ pub fn parse(text: &str) -> Result<f64, String> {
             .unwrap_or(t);
         let x = number(x, text)?;
         if x > HIGHEST_UM && !t.ends_with('m') && !t.ends_with('n') {
-            return Err(format!(
-                "finish '{text}': Ra {x} um is rougher than any milled face; for microinches write {x}uin"
-            ));
+            return Err(tr!("finish.too_rough", text = text, x = x));
         }
         x
     };
     if !(LOWEST_UM..=HIGHEST_UM).contains(&um) {
-        return Err(format!(
-            "finish '{text}': give an Ra from {LOWEST_UM} to {HIGHEST_UM} um (0.4 to 2000 uin)"
+        return Err(tr!(
+            "finish.range",
+            text = text,
+            low = LOWEST_UM,
+            high = HIGHEST_UM
         ));
     }
     Ok(um)
@@ -147,11 +147,11 @@ pub fn grade_of(grades: &[Grade], ra_um: f64) -> Option<&Grade> {
 /// `Ra 1.6 µm (63 µin)`; a value that is no choice shows its own µin.
 pub fn label(grades: &[Grade], ra_um: f64) -> String {
     match grade_of(grades, ra_um) {
-        Some(g) => format!("Ra {} µm ({} µin)", g.ra_um, g.ra_uin),
-        None => format!(
-            "Ra {} µm ({:.0} µin)",
-            (ra_um * 1000.0).round() / 1000.0,
-            ra_um / UM_PER_UIN
+        Some(g) => tr!("finish.label", um = g.ra_um, uin = g.ra_uin),
+        None => tr!(
+            "finish.label",
+            um = (ra_um * 1000.0).round() / 1000.0,
+            uin = f0(ra_um / UM_PER_UIN)
         ),
     }
 }
@@ -168,40 +168,44 @@ pub fn band(t: &Table, ra_um: f64) -> Option<&Band> {
 /// The help of `--finish`: Ra in one line, then each choice with what it means.
 pub fn help() -> Result<String, String> {
     let t = table()?;
-    let mut out = format!(
-        "Required finish (--finish), Ra. {} ({})\n",
-        t.ra, t.ra_source
-    );
+    let mut lines = vec![tr!("finish.help.head", ra = t.ra, source = t.ra_source)];
     for g in &t.grades {
-        let default = if (g.ra_um - STANDARD_UM).abs() < 1e-9 {
-            ", standard (the default)"
+        let id = if (g.ra_um - STANDARD_UM).abs() < 1e-9 {
+            "finish.help.standard"
         } else {
-            ""
+            "finish.help.grade"
         };
-        out.push_str(&format!(
-            "  {} µm ({} µin){default}: {}. Typical use: {}.\n",
-            g.ra_um, g.ra_uin, g.like, g.use_
-        ));
+        let line = tr!(
+            id,
+            um = g.ra_um,
+            uin = g.ra_uin,
+            like = g.like,
+            used = g.use_
+        );
+        lines.push(format!("  {line}"));
     }
-    out.push_str(&format!("Source of the descriptions: {}", t.grades_source));
-    Ok(out)
+    lines.push(tr!("finish.help.source", source = t.grades_source));
+    Ok(lines.join("\n"))
 }
 
 /// The description of the MCP input `finish`, with each choice in plain words.
 pub fn mcp_description() -> String {
     let Ok(t) = table() else {
-        return "Required surface finish Ra: \"standard\" (Ra 3.2 µm) or an Ra in µm".into();
+        return tr!("finish.mcp.short");
     };
     let choices: Vec<String> = t
         .grades
         .iter()
-        .map(|g| format!("{} µm ({} µin): {}", g.ra_um, g.ra_uin, g.like))
+        .map(|g| {
+            tr!(
+                "finish.mcp.choice",
+                um = g.ra_um,
+                uin = g.ra_uin,
+                like = g.like
+            )
+        })
         .collect();
-    format!(
-        "Required surface finish of the whole part, Ra (a STEP file carries no finish callouts): \"standard\" (the default, Ra 3.2 µm / 125 µin), a number in µm such as 1.6, or a string such as \"63uin\". {} Choices: {}.",
-        t.ra,
-        choices.join("; ")
-    )
+    tr!("finish.mcp.full", ra = t.ra, choices = choices.join("; "))
 }
 
 /// The kinds of face a second process is chosen by: `bore` (a full round hole), `flat` (a
@@ -232,27 +236,21 @@ pub fn face_kinds(brep: &Brep) -> Vec<(&'static str, Vec<usize>)> {
 
 /// `1 bore`, `7 flat faces`: the place of a finding.
 fn kind_count(kind: &str, n: usize) -> String {
-    let one = match kind {
-        "bore" => "bore",
-        "flat" => "flat face",
-        _ => "3D face",
+    let id = match kind {
+        "bore" => one_or(n, "finish.bores.one", "finish.bores.other"),
+        "flat" => one_or(n, "finish.flats.one", "finish.flats.other"),
+        _ => one_or(n, "finish.shaped.one", "finish.shaped.other"),
     };
-    if n == 1 {
-        format!("1 {one}")
-    } else if kind == "bore" {
-        format!("{n} bores")
-    } else {
-        format!("{n} {one}s")
-    }
+    tr!(id, n = n)
 }
 
 /// The words of a face kind in a finding.
-fn kind_words(kind: &str) -> &'static str {
-    match kind {
-        "bore" => "bores",
-        "flat" => "flat faces",
-        _ => "3D faces (outside rounds, fillets, freeform)",
-    }
+fn kind_words(kind: &str) -> String {
+    tr!(match kind {
+        "bore" => "finish.kind.bore",
+        "flat" => "finish.kind.flat",
+        _ => "finish.kind.shaped",
+    })
 }
 
 /// The second processes for a face kind in a material (`id`, `group`) at a finish: those that
@@ -272,11 +270,12 @@ pub fn processes_for<'a>(
     {
         match p.best(id, group) {
             Some(best) if ra_um >= best * (1.0 - SAME) => fit.push(p),
-            Some(best) => out.push(format!(
-                "{} reaches only about Ra {best} µm ({:.0} µin) in this material ({})",
-                p.name,
-                best / UM_PER_UIN,
-                p.source
+            Some(best) => out.push(tr!(
+                "finish.out_of_reach",
+                process = p.name,
+                um = best,
+                uin = f0(best / UM_PER_UIN),
+                source = p.source
             )),
             None => out.push(format!("{}: {}", p.name, p.not_for)),
         }
@@ -299,13 +298,16 @@ pub fn check(
         return Ok(Vec::new());
     };
     let label = label(&t.grades, ra_um);
-    let meaning = grade_of(&t.grades, ra_um)
-        .map(|g| format!(" ({}; typical use: {})", g.like, g.use_))
-        .unwrap_or_default();
-    let measure = Some((
-        label.clone(),
-        format!("Ra {STANDARD_UM} µm (125 µin) or rougher for the standard milled finish"),
-    ));
+    let required = match grade_of(&t.grades, ra_um) {
+        Some(g) => tr!(
+            "finish.required.known",
+            label = label,
+            like = g.like,
+            used = g.use_
+        ),
+        None => tr!("finish.required.other", label = label),
+    };
+    let measure = Some((label.clone(), tr!("finish.limit", um = STANDARD_UM)));
     let spec = |what: String, detail: String, extra: String, faces: Vec<usize>, at: V| HitSpec {
         rule: "MACH-FINISH",
         severity: Some(b.severity),
@@ -316,16 +318,13 @@ pub fn check(
         faces,
         at,
     };
-    let head = format!(
-        "The required finish is {label}{meaning}. {} ({})",
-        b.work, b.source
-    );
+    let head = format!("{required} {} ({})", b.work, b.source);
     if !b.second_process {
         return Ok(vec![hit(
             rules,
             spec(
-                format!("{label} needs more than the standard milled finish"),
-                "whole part (the required finish setting)".into(),
+                tr!("finish.care.what", label = label),
+                tr!("finish.care.at"),
                 head,
                 Vec::new(),
                 at,
@@ -336,29 +335,37 @@ pub fn check(
     for (kind, faces) in face_kinds(brep) {
         let (fit, left_out) = processes_for(&t, kind, id, &m.group, ra_um);
         let words = kind_words(kind);
-        let mut how = if fit.is_empty() {
-            format!(
-                " No second process of the table fits {words} in {} at this finish: relax the finish on them where the function allows, or ask a finishing shop.",
-                m.name
-            )
+        let how = if fit.is_empty() {
+            tr!("finish.none.why", faces = words, material = m.name)
         } else {
             let list: Vec<String> = fit
                 .iter()
                 .map(|p| format!("{}: {} ({})", p.name, p.does, p.source))
                 .collect();
-            format!(" For {words} in {}: {}.", m.name, list.join("; "))
-        };
-        if !left_out.is_empty() {
-            how.push_str(&format!(" Left out: {}.", left_out.join("; ")));
-        }
-        let names: Vec<&str> = fit.iter().map(|p| p.name.as_str()).collect();
-        let what = if names.is_empty() {
-            format!("{label} on {words}: no listed second process fits this material")
-        } else {
-            format!(
-                "{label} on {words}: needs {} after milling",
-                names.join(" or ")
+            tr!(
+                "finish.second.why",
+                faces = words,
+                material = m.name,
+                list = list.join("; ")
             )
+        };
+        let left_out = if left_out.is_empty() {
+            String::new()
+        } else {
+            tr!("finish.left_out", list = left_out.join("; "))
+        };
+        let names = fit
+            .iter()
+            .map(|p| p.name.clone())
+            .reduce(|list, last| tr!("list.or", list = list, last = last));
+        let what = match names {
+            None => tr!("finish.none.what", label = label, faces = words),
+            Some(p) => tr!(
+                "finish.second.what",
+                label = label,
+                faces = words,
+                processes = p
+            ),
         };
         let at = faces
             .first()
@@ -369,11 +376,8 @@ pub fn check(
             rules,
             spec(
                 what,
-                format!(
-                    "{} (the required finish setting)",
-                    kind_count(kind, faces.len())
-                ),
-                format!("{head}{how}"),
+                tr!("finish.second.at", faces = kind_count(kind, faces.len())),
+                sentences(&[head.clone(), how, left_out]),
                 faces,
                 at,
             ),

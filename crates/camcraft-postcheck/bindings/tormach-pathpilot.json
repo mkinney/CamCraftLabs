@@ -61,6 +61,10 @@
      "fact": {"subject": "G38.x", "qualifier": "", "predicate": "alarm_if", "object": "probe move under 0.254 mm (0.01 in)", "source": "Tormach Knowledge Base: Programming - 1100MX", "page": 11}},
     {"check": "probe-inverse-time", "severity": "error",
      "fact": {"subject": "G38.x", "qualifier": "", "predicate": "alarm_if", "object": "G93 inverse time feed rate mode is active", "source": "Tormach Knowledge Base: Programming - 1100MX", "page": 11}},
+    {"check": "probe-rotary", "severity": "error",
+     "fact": {"subject": "G38.x", "qualifier": "", "predicate": "alarm_if", "object": "rotational axis commanded to move", "source": "Tormach Knowledge Base: Programming - 1100MX", "page": 11}},
+    {"check": "probe-linear-axis", "severity": "error",
+     "fact": {"subject": "G38.x", "qualifier": "", "predicate": "alarm_if", "object": "no X, Y, or Z word specified", "source": "Tormach Knowledge Base: Programming - 1100MX", "page": 11}},
 
     {"check": "machine-move-mode", "severity": "error",
      "fact": {"subject": "G53", "qualifier": "", "predicate": "alarm_if", "object": "G00 or G01 is not active", "source": "Tormach Knowledge Base: Programming - 1100MX", "page": 13}},

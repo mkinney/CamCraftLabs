@@ -2,9 +2,10 @@
 //! hinge against the limits of the rule, as findings. Provenance: our own code; the limits and
 //! their source (EMME361 lecture slides, PDF pages 55 to 60) are in data/mold/rules.json.
 
-use crate::hit::{Hit, HitSpec, face_list, hit, p3};
+use crate::catalog::{f2, faces_near, sure, t, tr};
+use crate::hit::{Hit, HitSpec, hit};
 use crate::rules::Rules;
-use findings::{Confidence, Severity, Suggestion};
+use findings::{Severity, Suggestion};
 use machinability::geom::V;
 use serde::Serialize;
 
@@ -46,51 +47,56 @@ pub struct Facts {
 /// The measurements of one hinge against the limits of MOLD-HINGE.
 pub fn facts(rules: &Rules, r: &Reading) -> Result<Facts, String> {
     let limit = |key: &str| rules.limit("MOLD-HINGE", key);
-    let fact = |what: &str, measured: String, limit: String| Fact {
-        what: what.into(),
+    let fact = |what: &'static str, measured: String, limit: String| Fact {
+        what: t(what).into(),
         measured,
         limit,
     };
-    let or = |x: Option<f64>, none: &str| x.map_or(none.to_string(), |x| format!("{x:.2} mm"));
+    let least = |x: f64| tr!("hinge.least", min = f2(x));
     Ok(Facts {
         faces: r.faces.clone(),
         readings: vec![
             fact(
-                "web",
-                format!("{:.2} mm", r.web),
-                format!("{} to {} mm", limit("web_min")?, limit("web_max")?),
+                "hinge.fact.web",
+                mm(r.web),
+                tr!(
+                    "hinge.fact.range",
+                    min = limit("web_min")?,
+                    max = limit("web_max")?
+                ),
             ),
             fact(
-                "land",
-                format!("{:.2} mm", r.land),
-                format!("at least {:.2} mm", limit("land_ratio")? * r.web),
+                "hinge.fact.land",
+                mm(r.land),
+                least(limit("land_ratio")? * r.web),
             ),
             fact(
-                "shoulder radius",
-                or(r.radius, "none found"),
-                format!("at least {} mm", limit("radius_min")?),
+                "hinge.fact.radius",
+                mm_or(r.radius, "hinge.no_round"),
+                tr!("hinge.least", min = limit("radius_min")?),
             ),
             fact(
-                "gate distance",
-                or(r.gate, "no gate set"),
-                format!("at least {:.2} mm", limit("gate_land_ratio")? * r.land),
+                "hinge.fact.gate",
+                mm_or(r.gate, "hinge.no_gate"),
+                least(limit("gate_land_ratio")? * r.land),
             ),
         ],
     })
 }
 
-fn fix(text: String, trade_off: &str) -> Option<Suggestion> {
-    Some(Suggestion {
-        fix: text,
-        trade_off: trade_off.into(),
-        confidence: Confidence::Sure,
-    })
+fn mm(x: f64) -> String {
+    tr!("hinge.mm", x = f2(x))
+}
+
+/// The length in mm, or the text `none` when there is none.
+fn mm_or(x: Option<f64>, none: &'static str) -> String {
+    x.map_or(t(none).to_string(), mm)
 }
 
 /// Judges one hinge against the limits of MOLD-HINGE.
 pub fn judge(rules: &Rules, r: &Reading) -> Result<Vec<Hit>, String> {
     if ![r.web, r.land].iter().all(|x| x.is_finite() && *x > 0.0) {
-        return Err("hinge: the web and the land must be numbers above 0".into());
+        return Err(t("hinge.bad_numbers").into());
     }
     let ratio = rules.limit("MOLD-HINGE", "land_ratio")?;
     let r_min = rules.limit("MOLD-HINGE", "radius_min")?;
@@ -100,19 +106,21 @@ pub fn judge(rules: &Rules, r: &Reading) -> Result<Vec<Hit>, String> {
     );
     let gate_ratio = rules.limit("MOLD-HINGE", "gate_land_ratio")?;
     let radius = r.radius.unwrap_or(0.0);
-    let gate = r
-        .gate
-        .map_or("no gate set".to_string(), |g| format!("{g:.2} mm"));
-    let sum = format!(
-        "This hinge: web {:.2} mm (light duty {w_min} to {w_max} mm), land {:.2} mm ({:.2} x the web, at least {ratio} x), shoulder radius {} (at least {r_min} mm), gate distance {gate} (at least {:.2} mm, {gate_ratio} x the land).",
-        r.web,
-        r.land,
-        r.land / r.web,
-        r.radius
-            .map_or("none found (a sharp shoulder)".to_string(), |x| format!(
-                "{x:.2} mm"
-            )),
-        gate_ratio * r.land
+    let gate_min = gate_ratio * r.land;
+    let times = r.land / r.web;
+    let sum = tr!(
+        "hinge.why",
+        web = f2(r.web),
+        web_min = w_min,
+        web_max = w_max,
+        land = f2(r.land),
+        times = f2(times),
+        ratio = ratio,
+        radius = mm_or(r.radius, "hinge.no_round.sharp"),
+        radius_min = r_min,
+        gate = mm_or(r.gate, "hinge.no_gate"),
+        gate_min = f2(gate_min),
+        gate_ratio = gate_ratio
     );
     let say = |sev: Option<Severity>,
                what: String,
@@ -124,7 +132,7 @@ pub fn judge(rules: &Rules, r: &Reading) -> Result<Vec<Hit>, String> {
                 rule: "MOLD-HINGE",
                 severity: sev,
                 what,
-                detail: format!("faces {} near {}", face_list(&r.faces), p3(r.at)),
+                detail: faces_near(&r.faces, r.at),
                 measure: Some(measure),
                 extra: sum.clone(),
                 first_fix,
@@ -138,98 +146,83 @@ pub fn judge(rules: &Rules, r: &Reading) -> Result<Vec<Hit>, String> {
     if r.land < need - EPS {
         out.push(say(
             None,
-            format!(
-                "the land is {:.2} mm, {:.2} x the web of {:.2} mm, under {ratio} x",
-                r.land,
-                r.land / r.web,
-                r.web
+            tr!(
+                "hinge.land.what",
+                land = f2(r.land),
+                times = f2(times),
+                web = f2(r.web),
+                ratio = ratio
             ),
             (
-                format!("land {:.2} mm ({:.2} x web)", r.land, r.land / r.web),
-                format!("at least {need:.2} mm ({ratio} x the web {:.2} mm)", r.web),
+                tr!("hinge.land.measure", land = f2(r.land), times = f2(times)),
+                tr!(
+                    "hinge.land.limit",
+                    min = f2(need),
+                    ratio = ratio,
+                    web = f2(r.web)
+                ),
             ),
-            fix(
-                format!("Lengthen the land to {need:.2} mm or more (typically 0.76 to 1.52 mm; more for a larger swing)."),
-                "A wider groove in the mold; a longer thin strip to fill.",
-            ),
+            Some(sure(
+                tr!("hinge.land.fix", min = f2(need)),
+                tr!("hinge.land.cost"),
+            )),
         ));
     }
     if radius < r_min - EPS {
         let what = match r.radius {
-            Some(x) => format!("the shoulder radius is {x:.2} mm, under {r_min} mm"),
-            None => format!("the shoulders have no round found, under {r_min} mm"),
+            Some(x) => tr!("hinge.radius.what", r = f2(x), min = r_min),
+            None => tr!("hinge.radius.none.what", min = r_min),
         };
         out.push(say(
             None,
             what,
             (
-                format!("shoulder radius {radius:.2} mm"),
-                format!("at least {r_min} mm"),
+                tr!("hinge.radius.measure", r = f2(radius)),
+                tr!("hinge.least", min = r_min),
             ),
-            fix(
-                format!("Round every corner of the hinge with a radius of {r_min} mm or more."),
-                "A larger round takes a little more of the land.",
-            ),
+            Some(sure(
+                tr!("hinge.radius.fix", min = r_min),
+                tr!("hinge.radius.cost"),
+            )),
         ));
     }
     if r.web < w_min - EPS || r.web > w_max + EPS {
         out.push(say(
             Some(Severity::Note),
-            format!(
-                "the web is {:.2} mm, outside the light-duty range {w_min} to {w_max} mm",
-                r.web
-            ),
+            tr!("hinge.web.what", web = f2(r.web), min = w_min, max = w_max),
             (
-                format!("web {:.2} mm", r.web),
-                format!("{w_min} to {w_max} mm (light duty; our own choice to read it as a note)"),
+                tr!("hinge.web.measure", web = f2(r.web)),
+                tr!("hinge.web.limit", min = w_min, max = w_max),
             ),
             None,
         ));
     }
-    if let Some(g) = r.gate.filter(|g| *g < gate_ratio * r.land - EPS) {
+    if let Some(g) = r.gate.filter(|g| *g < gate_min - EPS) {
         out.push(say(
             None,
-            format!(
-                "a gate stands {g:.2} mm from the hinge, within one land length ({:.2} mm)",
-                gate_ratio * r.land
-            ),
+            tr!("hinge.gate.what", gate = f2(g), min = f2(gate_min)),
             (
-                format!("gate distance {g:.2} mm"),
-                format!(
-                    "at least {:.2} mm ({gate_ratio} x the land; our own choice)",
-                    gate_ratio * r.land
-                ),
+                tr!("hinge.gate.measure", gate = f2(g)),
+                tr!("hinge.gate.limit", min = f2(gate_min), ratio = gate_ratio),
             ),
-            fix(
-                "Gate the big cavity and let the melt cross the hinge at right angles to the hinge line; keep gates away from the hinge on both sides.".into(),
-                "The gate may move to a worse place for the rest of the part.",
-            ),
+            Some(sure(tr!("hinge.gate.fix"), tr!("hinge.gate.cost"))),
         ));
     }
     if let Some(w) = &r.weld {
         out.push(say(
             None,
-            format!("a weld line crosses the hinge: {w}"),
-            (
-                "a weld line at the hinge".to_string(),
-                "no weld line in the hinge".to_string(),
-            ),
-            fix(
-                "Move the gate so that the melt fills the big cavity first and crosses the hinge once, square to its line.".into(),
-                "The weld line moves to another part of the shape.",
-            ),
+            tr!("hinge.weld.what", weld = w),
+            (tr!("hinge.weld.measure"), tr!("hinge.weld.limit")),
+            Some(sure(tr!("hinge.weld.fix"), tr!("hinge.weld.cost"))),
         ));
     }
     if r.material != "pp" {
         out.push(say(
             Some(Severity::Note),
-            format!(
-                "the material is {}; the source shows living hinges in PP only",
-                r.material
-            ),
+            tr!("hinge.material.what", material = r.material),
             (
-                format!("material {}", r.material),
-                "PP (the source's examples; our own note)".to_string(),
+                tr!("hinge.material.measure", material = r.material),
+                tr!("hinge.material.limit"),
             ),
             None,
         ));
