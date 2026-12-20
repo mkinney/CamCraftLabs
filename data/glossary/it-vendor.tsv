@@ -1,0 +1,28 @@
+# provenance: shop-term glossary (CamCraftLabs#593), vendor-manual rows for it: the 2025 Haas NGC mill and lathe operator's manuals in the maker's Italian translation, aligned with the English edition by section, figure and table; one native term, the section and the printed page per row, no manual text copied; always low.
+rank	term	meaning	language	native_term	source	confidence	note
+4	stock	the raw block, bar or plate that the part is cut from	it	barra	HAAS-IT-LATHE-2025 p. 120	low	§ 4.27; sense: bar stock only; maker's translation, reads as machine-made
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	it	offset lunghezza utensile	HAAS-IT-LATHE-2025 p. 290	low	§ 6.85; sense: tool length offset; also MILL § 2.8 p. 40; maker's translation, reads as machine-made
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	it	disegno	HAAS-IT-MILL-2025 p. 205	low	§ 5.20; also p. 431; maker's translation, reads as machine-made
+16	feed	the speed at which the tool moves through the material while cutting	it	velocità di avanzamento	HAAS-IT-MILL-2025 p. 475	low	§ 9.1.12; maker's translation, reads as machine-made
+31	pitch	distance between neighbouring thread crests or teeth	it	passo	HAAS-IT-LATHE-2025 p. 372	low	§ 7.1.36; same as termbase; maker's translation, reads as machine-made
+37	work offset	stored zero point of the work on the machine (G54 and others)	it	offset di lavoro	HAAS-IT-MILL-2025 p. 140	low	§ 4.43; also § 5.22 p. 209; the § 4.42 heading says compensazioni di lavoro, and compensazione is the cutter compensation word (§ 7.1.17); maker's translation, reads as machine-made
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	it	alesatura	HAAS-IT-MILL-2025 p. 225	low	§ 5.42; sense: boring; maker's translation, reads as machine-made
+44	pocket	closed recess cut down into a face; also the operation that clears it	it	tasca	HAAS-IT-MILL-2025 p. 226	low	§ 5.46; same as book; maker's translation, reads as machine-made
+58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	it	flangia	HAAS-IT-MILL-2025 p. 431	low	§ 7.7; sense: a rim on a block; also the toolholder V-flange (§ 1.16 p. 19); maker's translation, reads as machine-made
+65	facing	cutting a flat surface across the end or top of the work	it	tornitura frontale	HAAS-IT-LATHE-2025 p. 387	low	§ 7.1.47; G94; also taglio frontale (§ 5.22 p. 181); maker's translation, reads as machine-made
+74	finishing	final cutting to size with a light cut	it	passata di finitura	HAAS-IT-MILL-2025 p. 399	low	§ 7.1.62; sense: finishing pass (G150 K); maker's translation, reads as machine-made
+89	axis	straight reference line, or a machine axis	it	asse	HAAS-IT-MILL-2025 p. 261	low	§ 6.25; same as termbase; maker's translation, reads as machine-made
+103	stepdown	depth cut in one pass (axial depth per layer)	it	profondità di taglio	HAAS-IT-MILL-2025 p. 334	low	§ 7.1.7; sense: depth of cut (G12/G13 Z); maker's translation, reads as machine-made
+125	roughing	fast bulk removal of material, leaving some for finishing	it	sgrossatura	HAAS-IT-LATHE-2025 p. 199	low	§ 5.47; G71; same as termbase; maker's translation, reads as machine-made
+140	thread	helical ridge of a screw or the cut that makes it	it	filettatura	HAAS-IT-LATHE-2025 p. 371	low	§ 7.1.36; same as termbase; maker's translation, reads as machine-made
+158	chamfer	small angled cut that replaces a sharp edge	it	smusso	HAAS-IT-LATHE-2025 p. 438	low	§ 8.1.12; same as book; also smussatura (MILL § 5.29 p. 212); maker's translation, reads as machine-made
+177	plunge	straight axial move of the tool into the material	it	avanzamento in tuffo	HAAS-IT-MILL-2025 p. 347	low	§ 7.1.19; sense: plunge feed (engraving E); maker's translation, reads as machine-made
+192	tolerance	allowed deviation of the computed path or of a dimension	it	tolleranza	HAAS-IT-MILL-2025 p. 137	low	§ 4.40; sense: the tool tolerance that the probe checks; maker's translation, reads as machine-made
+205	groove	narrow recess cut around or into a part	it	scanalatura	HAAS-IT-LATHE-2025 p. 368	low	§ 7.1.35; same as termbase; maker's translation, reads as machine-made
+209	helix	spiral entry path that ramps the tool down into the material	it	interpolazione elicoidale	HAAS-IT-MILL-2025 p. 328	low	§ 7.1.3; sense: helical interpolation; also moto elicoidale p. 332; maker's translation, reads as machine-made
+217	peck	drilling in steps, backing out to clear chips	it	foratura a intermittenza	HAAS-IT-MILL-2025 p. 378	low	§ 7.1.43; G83; also G73 (§ 7.1.36 p. 369); maker's translation, reads as machine-made
+222	spot drill	short stiff drill used to start a hole at an exact location before drilling	it	foratura a punti	HAAS-IT-MILL-2025 p. 377	low	§ 7.1.42; sense: the G82 cycle; the tool type in § 4.40 is foratura di centraggio (rejected); maker's translation, reads as machine-made
+223	stock to leave	material deliberately left on for a later finishing pass	it	sovrametallo di finitura	HAAS-IT-LATHE-2025 p. 357	low	§ 7.1.31; G71 figure; same as book (sovrametallo); the U and W parameters on the page say tolleranza di finitura (rejected); maker's translation, reads as machine-made
+231	coolant	cutting fluid or air that cools and clears chips	it	liquido di raffreddamento	HAAS-IT-MILL-2025 p. 27	low	§ 2.1; maker's translation, reads as machine-made
+250	spindle speed	rotation speed of the spindle, in revolutions per minute	it	velocità del mandrino	HAAS-IT-MILL-2025 p. 249	low	§ 6.13; maker's translation, reads as machine-made
+283	minor diameter	smallest diameter of a thread	it	diametro minore	HAAS-IT-LATHE-2025 p. 371	low	§ 7.1.36; F7.35 (G76); maker's translation, reads as machine-made

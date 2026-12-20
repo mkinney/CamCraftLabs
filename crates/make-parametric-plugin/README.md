@@ -80,12 +80,26 @@ cannot see them and a change of a parameter does not move them. A kind that is i
 other than thicken, and the other sheet-metal commands) is read the same way, through
 `parameters.list`, but has no case yet.
 
+## Languages
+
+The texts are in `locales/<language>.json`: English and 23 translations (Arabic, Bulgarian, Czech,
+Danish, Dutch, Finnish, French, German, Hindi, Hungarian, Italian, Japanese, Korean, Norwegian
+Bokmål, Polish, Portuguese, Romanian, Russian, Simplified Chinese, Spanish, Swedish, Turkish and
+Ukrainian).
+The translations are our own, with the shop terms of `data/glossary`. No native speaker has reviewed
+them; corrections are welcome. The plugin speaks English until SolidCraft's plugin API tells it the
+interface language (`LANGUAGE` in `src/text.rs`). Parameter names stay the same in every language,
+because they are part of expressions.
+
+A new English text needs its translation in each file; `tests/translations.rs` fails until it has
+one. A new language is a new file and its line in `CATALOGS`.
+
 ## Running it
 
 ```sh
 cargo test -p make-parametric-plugin
 python3 -I -m unittest discover -s crates/make-parametric-plugin/ci -p 'test_*.py'
-# with solidcraft-cli 0.67.0 and wasm-tools on PATH (ci/install-tools.sh):
+# with solidcraft-cli 0.67.0 and wasm-tools on PATH (release/solidcraft-make-parametric/repo/ci/install-tools.sh):
 sh crates/make-parametric-plugin/package.sh target/make-parametric-plugin/make-parametric
 python3 -I crates/make-parametric-plugin/ci/coverage_check.py \
   --package target/make-parametric-plugin/make-parametric \

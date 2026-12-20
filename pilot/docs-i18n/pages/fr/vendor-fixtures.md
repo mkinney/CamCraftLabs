@@ -1,3 +1,7 @@
+> **Travail en cours.** Ceci est un aperçu de la traduction, pas la documentation officielle. Pour la documentation officielle, consultez <https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/vendor-fixtures.md>.
+>
+> **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/vendor-fixtures.md>.
+
 # Utiliser un STEP de montage ou d'étau d'un fournisseur
 
 > Cette page est une traduction automatique. Aucun locuteur natif ne l'a encore relue. En cas de différence avec la page anglaise, la page anglaise fait foi.
@@ -42,3 +46,7 @@ Le modèle doit reposer avec sa face de montage vers le bas, sur la table de la 
 - **Ouverture du mors fixe.** Un modèle d'étau d'un fournisseur a une seule ouverture de mors. Modélisez-le à l'ouverture que vous utiliserez, ou utilisez les étaux paramétriques intégrés (livrés dans les PR #802, #788).
 - **Grille de trous de la plaque de montage.** Les plaques de montage intégrées placent les montages sur une grille de trous en une seule étape (livrées dans les PR #823, #819). Utilisez **Locate part…** pour placer un montage qui n'est pas sur une grille de plaque.
 - **Vérifiez les dégagements.** Le modèle n'est exact que dans la mesure du fichier du fournisseur. Vérifiez le dégagement par rapport au matériel réel avant une première coupe.
+
+---
+
+**Proposer une modification :** [corriger la traduction](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28fr%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=fr&commit=1a74f4d42a5a5ab6aa53d997ccf10b1f3e9b7f98) ou [corriger le texte anglais](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28fr%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=fr&commit=1a74f4d42a5a5ab6aa53d997ccf10b1f3e9b7f98).

@@ -1,0 +1,12 @@
+# provenance: shop-term glossary (CamCraftLabs#593, #756), pass-4 vendor-manual rows for vi: makers' own translations of their manuals (HEIDENHAIN TNC 640, SINUMERIK 840D sl/828D, Hypertherm Powermax SYNC; ids in vendor-sources.tsv), aligned with the English edition by section number, Q parameter or contents entry; one native term and the printed page per row, no manual text copied. high = two independent sources agree, medium = one, low = a nearby sense only.
+rank	term	meaning	language	native_term	source	confidence	note
+78	pierce	burning the first hole through sheet before a plasma/laser cut starts	vi	Xuyên	HYPERTHERM-PMX-VI p. 99	medium	contents entry 110; pass 4 2026-12-19; plasma pierce; also in: Khả năng xuyên (pierce capacity) p.33
+94	cut	one cutting action or the material removed by it	vi	Cắt	HYPERTHERM-PMX-VI p. 76	medium	contents entry 85; pass 4 2026-12-19; plasma cut (verb/noun); also in: Tốc độ cắt p.33
+114	material	workpiece material (steel, aluminium)	vi	Vật liệu	HYPERTHERM-PMX-VI p. 29	medium	contents entry 14; pass 4 2026-12-19; same as SolidCraft vi.json; anchor is raw-material sense; workpiece sense in: Độ dày vật liệu p.33
+138	dimension	measured size shown on a drawing	vi	Kích thước	HYPERTHERM-PMX-VI p. 108	medium	contents entry 117; pass 4 2026-12-19; same as SolidCraft vi.json; dimensioned torch drawing
+238	workpiece	the part being machined	vi	phôi	HYPERTHERM-PMX-VI p. 14	medium	body text; pass 4 2026-12-19; workpiece in grounding section; anchors give tấm vật liệu (sheet of material) p.99
+251	torch	the plasma or flame cutting head	vi	Mỏ cắt	HYPERTHERM-PMX-VI p. 108	medium	contents entry 118; pass 4 2026-12-19; plasma torch; also mỏ cắt cầm tay (hand torch) p.93
+324	machine	the machine tool	vi	máy	HYPERTHERM-PMX-VI p. 73	medium	contents entry 78; pass 4 2026-12-19; in: mỏ cắt máy (machine torch); mechanized cutting machine
+383	plasma	plasma arc cutting of sheet metal	vi	plasma	HYPERTHERM-PMX-VI p. 34	medium	contents entry 24; pass 4 2026-12-19; in: nguồn cấp điện plasma
+384	steel	iron-carbon alloy	vi	Thép	HYPERTHERM-PMX-VI p. 33	medium	contents entry 22; pass 4 2026-12-19; same as SolidCraft vi.json; in: thép non (mild steel)
+395	CNC	computer numerical control	vi	CNC	HYPERTHERM-PMX-VI p. 168	medium	contents entry 163; pass 4 2026-12-19; in: Giao tiếp CNC (CNC interface)

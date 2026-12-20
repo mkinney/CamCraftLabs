@@ -194,18 +194,17 @@ guide's example, so the text of the first two hand-made files comes out byte for
 no cover. The cover is the template's `docs/cover.png`: 1200 x 900, from a SolidCraft screenshot of
 the plugin's panel on a sample part (the repository's own demo part), with no private part and no
 SolidCraft logo (the top bar is cropped away). Machinability's is made from
-`docs/images/06-findings-marked-on-model.png`: the picture below the ribbon, scaled to 1200 wide,
-on the window's own dark background. The README need not show it. Replace it with a new screenshot
-of the same size when the panel changes.
+`docs/images/06-findings-marked-on-model.png`, which is 1200 x 900 already: a copy of it. The README
+need not show the cover. Replace it with a new screenshot of the same size when the panel changes.
 
 **Gallery.** The Workshop shows the other `image` entries, in the order listed, as the plugin page's
 gallery. Each is a 1200 x 900 PNG of the template (the Workshop takes 1200 x 900 or larger and crops
 cards to 4:3), with no SolidCraft logo, private part, path or name in view. Machinability's are
 `docs/images/workshop-05-rated-score-and-findings.png`, `workshop-07-apply-fix-result.png` and
-`workshop-08-clean-part-no-problems.png`: the README pictures 05, 07 and 08 from below the top bar
-and ribbon (the 1549 x 1162 pixels from (41, 150)), scaled to 1200 x 900; the README keeps its own
-pictures and need not show these. Moldability's gallery is four of its README pictures, which are
-1200 x 900 already ([moldability-plugin.md](moldability-plugin.md)). A new picture is a file in the
+`workshop-08-clean-part-no-problems.png`: copies of the README pictures 05, 07 and 08, which are the
+window below the top bar and ribbon, scaled to 1200 x 900 (SolidCraft 0.68.0, plugin v0.4.0,
+CamCraftLabs#708). Replace both copies in a retake. Moldability's gallery is four of its README
+pictures, which are 1200 x 900 already ([moldability-plugin.md](moldability-plugin.md)). A new picture is a file in the
 template, its name in `GALLERY` and in `EXTRAS` (`repo_files.py`), and in the list of
 `crates/plugin-release/tests/template.rs`.
 

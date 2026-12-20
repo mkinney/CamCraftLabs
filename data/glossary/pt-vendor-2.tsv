@@ -1,0 +1,119 @@
+# provenance: shop-term glossary (CamCraftLabs#593, #756), pass-4 vendor-manual rows for pt: makers' own translations of their manuals (HEIDENHAIN TNC 640, SINUMERIK 840D sl/828D, Hypertherm Powermax SYNC; ids in vendor-sources.tsv), aligned with the English edition by section number, Q parameter or contents entry; one native term and the printed page per row, no manual text copied. high = two independent sources agree, medium = one, low = a nearby sense only.
+rank	term	meaning	language	native_term	source	confidence	note
+2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	pt	faceamento	SIEMENS-840D-MILL-PT-BR-2018 p. 428	medium	§ 10.2.1; pass 4 2026-12-19; pt-BR; facing operation sense; HEIDENHAIN pt says fresagem transversal (cyc 6.9)
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	pt	preparação	SIEMENS-840D-MILL-PT-BR-2018 p. 810	medium	§ 14.17; pass 4 2026-12-19; pt-BR; in: dados de preparação (machine setup data); differs from fixação da peça (SIEMENS-SHOPTURN-PT); conflict: fixação da peça (SIEMENS-SHOPTURN-PT p. 213)
+21	control	the CNC control unit of the machine (also UI: a control widget)	pt	comando	HEIDENHAIN-TNC640-ISO-PT p. 478	medium	contents entry 461; pass 4 2026-12-19; HEIDENHAIN pt calls the control unit o comando throughout; anchor heading misaligned but word is in control sense
+24	floor	flat bottom of a pocket or step	pt	fundo	HEIDENHAIN-TNC640-CYC-PT p. 292	medium	Q4; pass 4 2026-12-19; in: sobre-metal para o fundo; pocket floor
+26	clearance	safe height or gap for rapid moves above the work and clamps	pt	distância de segurança	HEIDENHAIN-TNC640-CYC-PT p. 60	medium	Q6; pass 4 2026-12-19; set-up clearance; prompt is ASCII, body spelling distância de segurança same page range
+29	block	one line of an NC program; also a jaw block, title block or solid block	pt	bloco	HEIDENHAIN-TNC640-ISO-PT p. 203	high	§ 6.5; pass 4 2026-12-19; in: blocos NC; HEIDENHAIN pt
+29	block	one line of an NC program; also a jaw block, title block or solid block	pt	bloco	SIEMENS-840D-MILL-PT-BR-2018 p. 931	high	§ 23.5.7; pass 4 2026-12-19; pt-BR; NC program block
+36	lead	lead-in or lead-out move; in threading, axial advance per revolution	pt	passo	SIEMENS-840D-PGF-PT-BR-2018 p. 231	medium	§ 10.10.1; pass 4 2026-12-19; pt-BR; thread lead sense (passo constante); differs from passo helicoidal (termbase); variant: passo helicoidal
+37	work offset	stored zero point of the work on the machine (G54 and others)	pt	deslocamento de ponto zero	SIEMENS-840D-MILL-PT-BR-2018 p. 343	medium	§ 9.10; pass 4 2026-12-19; pt-BR; same as SIEMENS-840D-UNIV-PT; HEIDENHAIN kt says deslocação do ponto zero; conflict: deslocação do zero peça (HEIDENHAIN-TNC406-PT-1997 p. 12)
+38	turning	lathe work, where the part spins and a fixed tool cuts it	pt	torneamento	HEIDENHAIN-TNC640-CYC-PT p. 535	high	§ 14; pass 4 2026-12-19; in: Ciclos: Torneamento; differs from operação de tornear (termbase); conflict: operação de tornear (IATE 1212011)
+38	turning	lathe work, where the part spins and a fixed tool cuts it	pt	torneamento	SIEMENS-840D-MILL-PT-BR-2018 p. 288	high	§ 7.5.4; pass 4 2026-12-19; pt-BR; in: vista de torneamento; conflict: see the other row of this word
+44	pocket	closed recess cut down into a face; also the operation that clears it	pt	bolsão	SIEMENS-840D-MILL-PT-BR-2018 p. 437	medium	§ 10.2.3; pass 4 2026-12-19; pt-BR; same as SIEMENS-840D-MEAS-PT; HEIDENHAIN pt says caixa (cyc 6.3)
+46	spline	smooth curve through control points; also a toothed shaft	pt	spline	SIEMENS-840D-MILL-PT-BR-2018 p. 873	medium	§ 17.4.5; pass 4 2026-12-19; pt-BR; curve sense, loanword in: A-Spline
+47	taper	conical shape or spindle/holder cone; in wire EDM, the tilt of the wire	pt	cone	HEIDENHAIN-TNC640-CYC-PT p. 698	medium	Q464; pass 4 2026-12-19; in: tipo dimensão cone; also ângulo cónico (Q469); differs from conicidade (termbase); conflict: conicidade (IATE 1629251)
+48	rapid	fastest non-cutting move (G0)	pt	avanço rápido	SIEMENS-840D-PGF-PT-BR-2018 p. 189	medium	§ 10.4; pass 4 2026-12-19; pt-BR; same as SIEMENS-840D-UNIV-PT; HEIDENHAIN pt says marcha rápida
+60	chip	piece of material removed by the cutting edge	pt	apara	HEIDENHAIN-TNC640-CYC-PT p. 58	high	Q256; pass 4 2026-12-19; in: rotura apara; same as termbase IATE 1629490; agrees with IATE 1629490 (medium)
+62	air	tool moving at feed in empty space	pt	corte em vazio	HEIDENHAIN-TNC640-CYC-PT p. 694	medium	Q476; pass 4 2026-12-19; air cut; fixed phrase, in: número de cortes em vazio
+68	datum	reference feature or point that dimensions are measured from	pt	ponto zero	HEIDENHAIN-TNC640-CYC-PT p. 243	medium	§ 7.2; pass 4 2026-12-19; HEIDENHAIN datum = ponto zero (also tabela de pontos zero); differs from linha de referência (termbase); conflict: linha de referência (IATE 1416590)
+73	allowance	material left on a surface for a later operation	pt	sobre-metal	HEIDENHAIN-TNC640-CYC-PT p. 292	medium	Q3; pass 4 2026-12-19; finishing allowance; HEIDENHAIN also uses medida excedente (Q566)
+78	pierce	burning the first hole through sheet before a plasma/laser cut starts	pt	perfuração	HYPERTHERM-PMX-PT p. 99	medium	contents entry 110; pass 4 2026-12-19; plasma pierce
+85	infeed	how the tool steps into a thread or groove pass by pass	pt	passo	HEIDENHAIN-TNC640-CYC-PT p. 509	medium	Q587; pass 4 2026-12-19; infeed per cut (passo no último corte); differs from avanço de penetração (termbase); conflict: avanço de penetração (IATE 1629328)
+86	view	one projection of the part on a drawing	pt	vista	SIEMENS-840D-MILL-PT-BR-2018 p. 286	medium	§ 7.5.1; pass 4 2026-12-19; pt-BR; in: vista de planta (simulation views); same as SolidCraft app UI Vista
+93	profile	outline of a part or the operation that cuts along that outline	pt	perfil	HEIDENHAIN-TNC640-CYC-PT p. 753	medium	Q1000; pass 4 2026-12-19; outline (dressing profile program); same as SolidCraft app UI Perfil
+94	cut	one cutting action or the material removed by it	pt	corte	HEIDENHAIN-TNC640-CYC-PT p. 507	high	Q240; pass 4 2026-12-19; number of cuts; same as termbase IATE 1629481; agrees with IATE 1629481 (medium)
+94	cut	one cutting action or the material removed by it	pt	corte	HYPERTHERM-PMX-PT p. 76	high	contents entry 85; pass 4 2026-12-19; cutting action; same as termbase IATE 1629481; agrees with IATE 1629481 (medium)
+98	plane	flat infinite reference surface	pt	plano	HEIDENHAIN-TNC640-ISO-PT p. 186	high	contents entry 151; pass 4 2026-12-19; in: plano de maquinagem; same as SolidCraft app UI Plano
+98	plane	flat infinite reference surface	pt	plano	SIEMENS-840D-PGF-PT-BR-2018 p. 25	high	§ 2.2; pass 4 2026-12-19; pt-BR; in: planos de trabalho; same as SolidCraft app UI Plano
+100	dwell	pause of the tool at a position (G4)	pt	tempo de espera	HEIDENHAIN-TNC640-CYC-PT p. 95	high	Q255; pass 4 2026-12-19; same as SIEMENS-808D-ISO-PT-2012; HEIDENHAIN Cycle 9 also TEMPO DE ESPERA; conflict: see the other row of this word
+100	dwell	pause of the tool at a position (G4)	pt	tempo de espera	SIEMENS-840D-PGF-PT-BR-2018 p. 397	high	§ 15.7; pass 4 2026-12-19; pt-BR; G4; same as SIEMENS-808D-ISO-PT-2012; conflict: temporização (IATE 1756191)
+105	path	the toolpath of an operation	pt	trajetória	HEIDENHAIN-TNC640-ISO-PT p. 148	medium	contents entry 106; pass 4 2026-12-19; in: funções de trajetória (tool path moves); Siemens says percurso
+114	material	workpiece material (steel, aluminium)	pt	material	HEIDENHAIN-TNC640-CYC-PT p. 312	high	Q446; pass 4 2026-12-19; in: material residual; differs from matéria-prima (termbase), matches its also-listed material; conflict: matéria-prima (IATE 1629528)
+114	material	workpiece material (steel, aluminium)	pt	material	SIEMENS-840D-MILL-PT-BR-2018 p. 627	high	§ 10.5.10; pass 4 2026-12-19; pt-BR; in: material residual; conflict: see the other row of this word
+116	component	one part or subassembly placed in an assembly	pt	componente	HYPERTHERM-PMX-PT p. 108	high	contents entry 116; pass 4 2026-12-19; system/torch component; same as termbase IATE 1628630; agrees with IATE 1628630 (medium)
+119	program	the NC program the machine runs	pt	programa	HEIDENHAIN-TNC640-ISO-PT p. 55	high	contents entry 32; pass 4 2026-12-19; in: estrutura dos programas; same as termbase IATE 1757054; agrees with IATE 1757054 (medium)
+119	program	the NC program the machine runs	pt	programa	SIEMENS-840D-PGF-PT-BR-2018 p. 51	high	§ 4.3; pass 4 2026-12-19; pt-BR; same as termbase IATE 1757054; agrees with IATE 1757054 (medium)
+125	roughing	fast bulk removal of material, leaving some for finishing	pt	desbaste	HEIDENHAIN-TNC640-CYC-PT p. 299	high	Q12; pass 4 2026-12-19; in: avanço de desbaste; differs from torneamento de desbaste (termbase)
+125	roughing	fast bulk removal of material, leaving some for finishing	pt	desbaste	SIEMENS-840D-MILL-PT-BR-2018 p. 524	high	§ 10.4.2; pass 4 2026-12-19; pt-BR; stock removal cycle = desbaste
+129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	pt	fuso	SIEMENS-840D-PGF-PT-BR-2018 p. 91	high	§ 7; pass 4 2026-12-19; pt-BR; same as termbase IATE 1628672; HEIDENHAIN pt says mandril (Q576); agrees with IATE 1628672 (medium)
+132	slot	narrow straight or curved groove as wide as (or a little wider than) the tool	pt	ranhura	HEIDENHAIN-TNC640-CYC-PT p. 421	medium	Q20; pass 4 2026-12-19; differs from Rasgo (SolidCraft app UI); HEIDENHAIN also canal (cyc 6.4)
+133	boundary	limit curve that restricts where a toolpath cuts	pt	limite	HEIDENHAIN-TNC640-CYC-PT p. 344	medium	Q569; pass 4 2026-12-19; pocket used as limit; also limitação (cyc 10.14 heading)
+139	section	cut through a part shown on a drawing	pt	corte	SIEMENS-840D-MILL-PT-BR-2018 p. 288	medium	§ 7.5.5; pass 4 2026-12-19; pt-BR; in: meio-corte (half section view); differs from Seção (SolidCraft app UI)
+140	thread	helical ridge of a screw or the cut that makes it	pt	rosca	HEIDENHAIN-TNC640-CYC-PT p. 698	high	Q473; pass 4 2026-12-19; same as termbase IATE 1628893; agrees with IATE 1628893 (medium)
+140	thread	helical ridge of a screw or the cut that makes it	pt	rosca	SIEMENS-840D-MILL-PT-BR-2018 p. 573	high	§ 10.4.7; pass 4 2026-12-19; pt-BR; in: sequência de roscas; same as termbase IATE 1628893; agrees with IATE 1628893 (medium)
+153	mesh	surface made of triangles (STL)	pt	grelha	HEIDENHAIN-TNC640-ISO-PT p. 504	medium	§ 12.3; pass 4 2026-12-19; in: grelha 3D (STL mesh); differs from Malha (SolidCraft app UI)
+154	entry	how the tool enters the material	pt	entrar	HEIDENHAIN-TNC640-CYC-PT p. 114	low	Q427; pass 4 2026-12-19; verb form; tool entering the hole (entrar/sair); noun entrada not seen; pass-4 review: near sense
+156	pattern	copies of a feature placed in a row or circle	pt	padrão	HEIDENHAIN-TNC640-CYC-PT p. 263	medium	§ 8; pass 4 2026-12-19; in: definições de padrões; same as SolidCraft app UI Padrão; heads also máscara
+163	WCS	work coordinate system: the part zero used by the program	pt	sistema de coordenadas da peça	SIEMENS-840D-PGF-PT-BR-2018 p. 34	medium	§ 2.4.5; pass 4 2026-12-19; pt-BR; abbreviation WCS kept
+164	zero	reference point the program measures from	pt	ponto zero	HEIDENHAIN-TNC640-CYC-PT p. 243	high	§ 7.2; pass 4 2026-12-19; heading in capitals PONTO ZERO
+164	zero	reference point the program measures from	pt	ponto zero	SIEMENS-840D-PGF-PT-BR-2018 p. 26	high	§ 2.3; pass 4 2026-12-19; pt-BR; in: pontos zero
+171	rotary	rotary axis or table that turns the work	pt	rotativo	HEIDENHAIN-TNC640-ISO-PT p. 452	high	§ 11.4; pass 4 2026-12-19; in: eixos rotativos
+171	rotary	rotary axis or table that turns the work	pt	rotativo	SIEMENS-840D-PGF-PT-BR-2018 p. 164	high	§ 9.3.4; pass 4 2026-12-19; pt-BR; in: eixos rotativos
+174	exit	how the tool leaves the material	pt	sair	HEIDENHAIN-TNC640-CYC-PT p. 114	low	Q427; pass 4 2026-12-19; verb form; tool leaving the hole (entrar/sair); noun saída not seen; pass-4 review: near sense
+177	plunge	straight axial move of the tool into the material	pt	afundar	HEIDENHAIN-TNC640-CYC-PT p. 608	low	§ 14.15; pass 4 2026-12-19; plunge turning; heading in capitals TORNEAR AFUNDAR; Siemens says torneamento de canais
+192	tolerance	allowed deviation of the computed path or of a dimension	pt	tolerância	HEIDENHAIN-TNC640-CYC-PT p. 422	high	Q21; pass 4 2026-12-19; same as SolidCraft app UI Tolerância; differs from tolerância dimensional; agrees with IATE 1624583
+192	tolerance	allowed deviation of the computed path or of a dimension	pt	tolerância	SIEMENS-840D-MILL-PT-BR-2018 p. 235	high	§ 6.11.3.4; pass 4 2026-12-19; pt-BR; same as SolidCraft app UI Tolerância; agrees with IATE 1624583
+195	probe	touch sensor that measures the work or tool	pt	apalpador	HEIDENHAIN-TNC640-ISO-PT p. 248	high	contents entry 229; pass 4 2026-12-19; touch probe; differs from sonda (termbase); conflict: sonda (IATE 1085395)
+195	probe	touch sensor that measures the work or tool	pt	apalpador	SIEMENS-840D-MILL-PT-BR-2018 p. 107	high	§ 4.5.8; pass 4 2026-12-19; pt-BR; differs from sonda (termbase); conflict: see the other row of this word
+203	retract	moving the tool away (usually up) after a cut	pt	retirada	HEIDENHAIN-TNC640-CYC-PT p. 58	medium	Q256; pass 4 2026-12-19; in: distância de retirada
+207	collision	the tool, holder or machine hitting the part, clamps or itself	pt	colisão	HEIDENHAIN-TNC640-ISO-PT p. 355	high	§ 10.3; pass 4 2026-12-19; in: supervisão dinâmica de colisão
+207	collision	the tool, holder or machine hitting the part, clamps or itself	pt	colisão	SIEMENS-840D-MILL-PT-BR-2018 p. 695	high	§ 12; pass 4 2026-12-19; pt-BR; in: prevenção de colisão
+231	coolant	cutting fluid or air that cools and clears chips	pt	refrigerante	HEIDENHAIN-TNC640-CYC-PT p. 114	medium	Q429; pass 4 2026-12-19; in: funções M refrigerante; differs from fluido de corte (termbase); conflict: fluido de corte (IATE 1629392)
+234	cycle	a built-in control routine such as a drilling cycle	pt	ciclo	HEIDENHAIN-TNC640-CYC-PT p. 49	medium	contents entry 32; pass 4 2026-12-19; in: chamar ciclos
+237	tool axis	direction of the cutter centreline	pt	eixo da ferramenta	HEIDENHAIN-TNC640-ISO-PT p. 333	medium	contents entry 320; pass 4 2026-12-19; tool axis
+238	workpiece	the part being machined	pt	peça de trabalho	HYPERTHERM-PMX-PT p. 99	high	contents entry 110; pass 4 2026-12-19; differs from peça (termbase); agrees with IATE 1353509; variant: peça
+238	workpiece	the part being machined	pt	peça de trabalho	SIEMENS-840D-MILL-PT-BR-2018 p. 360	high	§ 9.18.1; pass 4 2026-12-19; pt-BR; differs from peça (termbase); Siemens also short peça; agrees with IATE 1353509; variant: peça
+243	cutting data	recommended speeds and feeds for a tool and material	pt	dados de corte	HEIDENHAIN-TNC640-ISO-PT p. 209	medium	§ 6.8; pass 4 2026-12-19; in: calculadora de dados de corte
+246	ball-nose	end mill with a hemispherical tip, for 3D surfaces	pt	fresa esférica	HEIDENHAIN-TNC640-ISO-PT p. 344	medium	contents entry 334; pass 4 2026-12-19; ball-nose cutter
+247	compensation	control-side adjustment for tool radius or length	pt	correção	HEIDENHAIN-TNC640-ISO-PT p. 142	high	§ 4.3; pass 4 2026-12-19; tool compensation
+247	compensation	control-side adjustment for tool radius or length	pt	correção	SIEMENS-840D-PGF-PT-BR-2018 p. 72	high	§ 6.4; pass 4 2026-12-19; pt-BR; in: memória de correções de ferramentas
+250	spindle speed	rotation speed of the spindle, in revolutions per minute	pt	velocidade do mandril	HEIDENHAIN-TNC640-CYC-PT p. 350	medium	Q576; pass 4 2026-12-19; differs from velocidade de rotação (termbase); HEIDENHAIN also rotações; conflict: velocidade de rotação (IATE 1154506)
+251	torch	the plasma or flame cutting head	pt	tocha	HYPERTHERM-PMX-PT p. 71	medium	contents entry 75; pass 4 2026-12-19; plasma torch
+272	multi-axis	machining with more than three axes moving or indexed	pt	eixos múltiplos	HEIDENHAIN-TNC640-ISO-PT p. 418	medium	§ 11.1; pass 4 2026-12-19; in: maquinagem com eixos múltiplos
+280	cut-off	parting the part from the bar	pt	separação	SIEMENS-840D-MILL-PT-BR-2018 p. 582	medium	§ 10.4.8; pass 4 2026-12-19; pt-BR; parting cycle; differs from cortar (termbase); conflict: cortar (IATE 1421694)
+286	trochoidal	looping toolpath that keeps engagement low in slots	pt	trocoidal	HEIDENHAIN-TNC640-CYC-PT p. 314	medium	§ 9.11; pass 4 2026-12-19; heading abbreviated TROCOID; body says fresagem trocoidal
+295	absolute	positions measured from the zero (G90)	pt	absoluto	HEIDENHAIN-TNC640-ISO-PT p. 94	high	contents entry 56; pass 4 2026-12-19; in: posições absolutas
+295	absolute	positions measured from the zero (G90)	pt	absoluto	SIEMENS-840D-PGF-PT-BR-2018 p. 21	high	§ 2.1.4; pass 4 2026-12-19; pt-BR; in: dimensão absoluta
+311	helical	following a helix (spiral) path	pt	helicoidal	SIEMENS-840D-PGF-PT-BR-2018 p. 213	high	§ 10.7; pass 4 2026-12-19; pt-BR; in: interpolação helicoidal; agrees with IATE 1598545
+315	smoothing	rounding a toolpath to reduce sharp direction changes	pt	alisamento	HEIDENHAIN-TNC640-CYC-PT p. 574	medium	Q506; pass 4 2026-12-19; contour smoothing
+317	tool change	swapping the tool in the spindle (M6)	pt	troca de ferramenta	HEIDENHAIN-TNC640-ISO-PT p. 139	high	contents entry 99; pass 4 2026-12-19; tool change
+317	tool change	swapping the tool in the spindle (M6)	pt	troca de ferramenta	SIEMENS-840D-PGF-PT-BR-2018 p. 61	high	§ 5.1.2; pass 4 2026-12-19; pt-BR
+323	edge	curve where two faces meet	pt	aresta	HEIDENHAIN-TNC640-CYC-PT p. 793	high	Q1006; pass 4 2026-12-19; wheel edge; same as SolidCraft app UI Aresta
+323	edge	curve where two faces meet	pt	aresta	SIEMENS-840D-MILL-PT-BR-2018 p. 120	high	§ 4.6.4; pass 4 2026-12-19; pt-BR; workpiece edge; same as SolidCraft app UI Aresta
+324	machine	the machine tool	pt	máquina	HEIDENHAIN-TNC640-ISO-PT p. 51	high	§ 2.2; pass 4 2026-12-19; in: ligar a máquina
+324	machine	the machine tool	pt	máquina	SIEMENS-840D-MILL-PT-BR-2018 p. 89	high	§ 4; pass 4 2026-12-19; pt-BR; in: configurações da máquina
+325	hole	round hole feature, plain or threaded	pt	furo	HEIDENHAIN-TNC640-ISO-PT p. 270	high	contents entry 266; pass 4 2026-12-19; in: grupos de furos; same as SolidCraft app UI Furo
+325	hole	round hole feature, plain or threaded	pt	furo	SIEMENS-840D-MILL-PT-BR-2018 p. 127	high	§ 4.6.7; pass 4 2026-12-19; pt-BR; same as SolidCraft app UI Furo
+332	kinematics	how the machine axes are arranged and move	pt	cinemática	HEIDENHAIN-TNC640-ISO-PT p. 365	medium	§ 10.5; pass 4 2026-12-19; in: cinemática polar
+339	angle	angle between lines or faces	pt	ângulo	HEIDENHAIN-TNC640-CYC-PT p. 308	medium	Q393; pass 4 2026-12-19; same as SolidCraft app UI Ângulo
+340	radius	half the diameter	pt	raio	HEIDENHAIN-TNC640-CYC-PT p. 415	medium	Q16; pass 4 2026-12-19; same as SolidCraft app UI Raio
+341	length	longest size	pt	comprimento	HEIDENHAIN-TNC640-CYC-PT p. 182	high	Q218; pass 4 2026-12-19; same as SolidCraft app UI Comprimento; agrees with IATE 1486583
+342	height	vertical size	pt	altura	HEIDENHAIN-TNC640-CYC-PT p. 60	medium	Q7; pass 4 2026-12-19; in: altura de segurança; same as SolidCraft app UI Altura
+343	depth	how deep a cut or feature goes	pt	profundidade	HEIDENHAIN-TNC640-CYC-PT p. 79	medium	Q201; pass 4 2026-12-19; same as SolidCraft app UI Profundidade
+344	diameter	width of a circle through its centre	pt	diâmetro	HEIDENHAIN-TNC640-CYC-PT p. 494	medium	Q542; pass 4 2026-12-19; same as SolidCraft app UI Diâmetro
+345	width	horizontal size across	pt	largura	HEIDENHAIN-TNC640-CYC-PT p. 421	high	Q20; pass 4 2026-12-19; same as SolidCraft app UI Largura; agrees with IATE 1486582
+346	direction	cutting direction or move direction	pt	direção	HEIDENHAIN-TNC640-CYC-PT p. 233	medium	Q350; pass 4 2026-12-19; milling direction; same as SolidCraft app UI Direção
+347	arc	part of a circle	pt	trajetória circular	HEIDENHAIN-TNC640-KT-PT p. 173	low	contents entry 132; pass 4 2026-12-19; circular arc move; Hypertherm arco is the plasma arc; differs from Arco
+349	clearance height	height at which the tool moves fast between areas	pt	altura de segurança	HEIDENHAIN-TNC640-CYC-PT p. 60	medium	Q7; pass 4 2026-12-19; prompt ASCII seguranca; body spelling altura de segurança
+368	probing	measuring the work or tool with a touch probe	pt	apalpação	HEIDENHAIN-TNC640-CYC-PT p. 61	medium	contents entry 43; pass 4 2026-12-19; in: funções de apalpação
+369	reference point	fixed machine position used to set up axes	pt	ponto de referência	SIEMENS-840D-PGF-PT-BR-2018 p. 387	medium	§ 15.4; pass 4 2026-12-19; pt-BR; G74 reference point approach
+375	thickness	wall or sheet thickness	pt	espessura	HEIDENHAIN-TNC640-CYC-PT p. 95	high	Q250; pass 4 2026-12-19; same as SolidCraft app UI Espessura; agrees with IATE 1486601
+377	rpm	revolutions per minute	pt	rotações	HEIDENHAIN-TNC640-CYC-PT p. 114	medium	Q428; pass 4 2026-12-19; revs as spindle speed (rotações ferr.ta); Q403 has abbreviated revoluç.
+378	cutting	removing material with a tool edge	pt	corte	HEIDENHAIN-TNC640-CYC-PT p. 501	medium	Q463; pass 4 2026-12-19; in: profundidade de corte
+380	linear	straight-line move (G1)	pt	linear	HEIDENHAIN-TNC640-ISO-PT p. 183	high	contents entry 147; pass 4 2026-12-19; in: movimento linear
+380	linear	straight-line move (G1)	pt	linear	SIEMENS-840D-PGF-PT-BR-2018 p. 194	high	§ 10.5; pass 4 2026-12-19; pt-BR; in: interpolação linear
+381	mirror	copy reflected about a plane	pt	espelhamento	HEIDENHAIN-TNC640-KT-PT p. 417	high	contents entry 386; pass 4 2026-12-19; noun; differs from Espelhar (SolidCraft app UI, verb)
+381	mirror	copy reflected about a plane	pt	espelhamento	SIEMENS-840D-PGF-PT-BR-2018 p. 353	high	§ 13.8; pass 4 2026-12-19; pt-BR; noun; differs from Espelhar (SolidCraft app UI, verb)
+383	plasma	plasma arc cutting of sheet metal	pt	plasma	HYPERTHERM-PMX-PT p. 61	medium	§ 3; pass 4 2026-12-19; in: sistema a plasma
+384	steel	iron-carbon alloy	pt	aço	HYPERTHERM-PMX-PT p. 33	high	contents entry 22; pass 4 2026-12-19; in: aço-carbono; same as SolidCraft app UI Aço; agrees with IATE 1145607
+385	inch	inch units (G20)	pt	polegada	SIEMENS-840D-PGF-PT-BR-2018 p. 166	high	§ 9.3.5; pass 4 2026-12-19; pt-BR; same as SolidCraft app UI Polegada; agrees with IATE 1085102
+387	machining	shaping by removing material with cutting tools	pt	maquinagem	HEIDENHAIN-TNC640-CYC-PT p. 804	high	contents entry 447; pass 4 2026-12-19; European pt; Siemens pt-BR says usinagem (smill 8.4.1); agrees with IATE 1696796
+388	simulation	replay of the machining to check for errors	pt	simulação	SIEMENS-840D-MILL-PT-BR-2018 p. 289	medium	§ 7.6; pass 4 2026-12-19; pt-BR; same as SolidCraft app UI Simulação
+390	gear	toothed wheel	pt	engrenagem	HEIDENHAIN-TNC640-CYC-PT p. 493	high	§ 13.11; pass 4 2026-12-19; same as SolidCraft app UI Engrenagem; agrees with IATE 1213481
+391	G-code	the numeric control program language (ISO 6983 / RS-274)	pt	código G	SIEMENS-840D-MILL-PT-BR-2018 p. 297	medium	§ 8; pass 4 2026-12-19; pt-BR
+393	metric	millimetre units (G21)	pt	métrico	SIEMENS-840D-PGF-PT-BR-2018 p. 166	medium	§ 9.3.5; pass 4 2026-12-19; pt-BR; same as SolidCraft app UI Métrico
+394	NC	numerical control	pt	NC	HEIDENHAIN-TNC640-ISO-PT p. 106	high	contents entry 64; pass 4 2026-12-19; in: programa NC
+394	NC	numerical control	pt	NC	SIEMENS-840D-MILL-PT-BR-2018 p. 766	high	§ 14.1.1; pass 4 2026-12-19; pt-BR; in: memória do NC
+395	CNC	computer numerical control	pt	CNC	HYPERTHERM-PMX-PT p. 172	medium	contents entry 163; pass 4 2026-12-19; in: interface do CNC

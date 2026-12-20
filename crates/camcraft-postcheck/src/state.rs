@@ -107,6 +107,10 @@ pub struct State {
     pub comp: Mode<bool>,
     /// The switch of the compensation that no move has carried out yet.
     pub(crate) lead: Lead,
+    /// The last of G40, G41 and G42 (and G41.1, G42.1 where they are compensation).
+    pub comp_side: Mode<Code>,
+    /// The last D word: the offset of the cutter radius.
+    pub comp_d: Mode<f64>,
     pub feed_mode: Mode<FeedMode>,
     pub css: Mode<bool>,
     /// A switch of the feed mode (G93, G94, G95) happened and no F has followed it.
@@ -245,6 +249,9 @@ impl State {
             self.feed_switched = false;
             fx.has_f = true;
         }
+        if block.has('D') {
+            self.comp_d = value(block, 'D').map_or(Mode::Unknown, Mode::Set);
+        }
         if block.has('T') {
             let t = value(block, 'T').map(|t| t.round() as i64);
             self.tool_selected = t.map_or(Mode::Unknown, Mode::Set);
@@ -281,9 +288,8 @@ impl State {
                 190 => self.plane = Mode::Set(Plane::Yz),
                 200 => self.set_units(Units::Inch),
                 210 => self.set_units(Units::Mm),
-                400 => self.set_comp(false),
-                410 | 420 => self.set_comp(true),
-                411 | 421 if self.dynamic_comp => self.set_comp(true),
+                400 | 410 | 420 => self.set_comp(c),
+                411 | 421 if self.dynamic_comp => self.set_comp(c),
                 411 | 421 => fx.note_unread(c),
                 430 | 431 | 434 => {
                     self.length_pending = false;

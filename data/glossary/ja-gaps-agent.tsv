@@ -1,0 +1,30 @@
+# provenance: agent translation into ja of older glossary terms that no other file fills, or fills in another sense (CamCraftLabs#756), by claude-opus-5-5, chosen to fit the words of this glossary; no book or termbase was read for them and no native speaker has checked them. Any sourced row for the same term comes first.
+rank	term	meaning	language	native_term	source	confidence	note
+8	pass	one trip of the tool over the area at one depth or offset (also: to pass through)	ja	パス	agent claude-opus-5-5 2026-12-19	agent	one trip of the tool
+14	tab	CAM: small bridge of material left so a cut part stays attached (also UI: a page tab)	ja	タブ	agent claude-opus-5-5 2026-12-19	agent	the bridge that holds the part
+23	reach	usable length of a necked tool; also how far a tool or axis can get	ja	首下長さ	agent claude-opus-5-5 2026-12-19	agent-doubt	the usable length below the neck
+75	scallop	ridge left between neighbouring ball-end passes	ja	カスプ	agent claude-opus-5-5 2026-12-19	agent	also: スカラップ
+80	stepover	sideways distance between neighbouring passes	ja	ピックフィード	agent claude-opus-5-5 2026-12-19	agent	also: ステップオーバー
+91	cavity	mould half or recess that forms the part shape	ja	キャビティ	agent claude-opus-5-5 2026-12-19	agent	
+210	workholding	everything that holds the work on the machine	ja	ワーク固定	agent claude-opus-5-5 2026-12-19	agent	
+220	soft jaws	machinable jaws cut to fit the part	ja	生爪	agent claude-opus-5-5 2026-12-19	agent	
+270	3+2	positional five-axis: tilt, lock, then three-axis cut	ja	3+2軸加工	agent claude-opus-5-5 2026-12-19	agent	
+271	chamfer mill	cutter with angled edges for edge breaks and chamfers	ja	面取りカッター	agent claude-opus-5-5 2026-12-19	agent	
+278	subplate	plate mounted on the table to carry fixtures	ja	サブプレート	agent claude-opus-5-5 2026-12-19	agent	
+307	surface finish	roughness requirement of a surface	ja	表面仕上げ	agent claude-opus-5-5 2026-12-19	agent	
+314	sharp corner	corner without a radius	ja	ピン角	agent claude-opus-5-5 2026-12-19	agent	
+320	casting	part made by pouring metal into a mould	ja	鋳物	agent claude-opus-5-5 2026-12-19	agent	the cast part; the process is another word in some languages
+323	edge	curve where two faces meet	ja	エッジ	agent claude-opus-5-5 2026-12-19	agent	also: 稜線
+325	hole	round hole feature, plain or threaded	ja	穴	agent claude-opus-5-5 2026-12-19	agent	
+342	height	vertical size	ja	高さ	agent claude-opus-5-5 2026-12-19	agent	
+343	depth	how deep a cut or feature goes	ja	深さ	agent claude-opus-5-5 2026-12-19	agent	
+344	diameter	width of a circle through its centre	ja	直径	agent claude-opus-5-5 2026-12-19	agent	
+345	width	horizontal size across	ja	幅	agent claude-opus-5-5 2026-12-19	agent	
+347	arc	part of a circle	ja	円弧	agent claude-opus-5-5 2026-12-19	agent	
+348	burr	sharp ridge of material left at an edge after cutting	ja	バリ	agent claude-opus-5-5 2026-12-19	agent	the same word as flash
+354	draft angle	angle of taper given to walls for mould release	ja	抜き勾配	agent claude-opus-5-5 2026-12-19	agent	
+370	stainless	corrosion-resistant steel	ja	ステンレス鋼	agent claude-opus-5-5 2026-12-19	agent	as a noun: stainless steel
+373	tapped hole	hole with an internal thread	ja	ねじ穴	agent claude-opus-5-5 2026-12-19	agent	
+375	thickness	wall or sheet thickness	ja	厚さ	agent claude-opus-5-5 2026-12-19	agent	
+387	machining	shaping by removing material with cutting tools	ja	機械加工	agent claude-opus-5-5 2026-12-19	agent	
+389	5-axis	machining with five simultaneous axes	ja	5軸加工	agent claude-opus-5-5 2026-12-19	agent	

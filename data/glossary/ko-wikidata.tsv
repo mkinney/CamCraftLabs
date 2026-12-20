@@ -1,0 +1,3 @@
+# provenance: shop-term glossary (CamCraftLabs#593), Wikidata pass for ko: labels and aliases (CC0) of Wikidata items whose English description was read for the shop sense, for terms that no book filled; one native term per row, always low confidence.
+rank	term	meaning	language	native_term	source	confidence	note
+145	hatch	pattern of lines filling a cut area	ko	해칭	wikidata Q2734755	low	third pass 2026-12-19; label of hatching (drawing technique)

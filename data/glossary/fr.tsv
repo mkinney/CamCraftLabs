@@ -66,11 +66,11 @@ rank	term	meaning	language	native_term	source	confidence	note
 64	true	running without wobble; to make concentric	fr			needs book source	no termbase entry in the shop sense
 65	facing	cutting a flat surface across the end or top of the work	fr	dressage	TERMIUM OH-000004	high	same as book
 66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	fr	congé de raccordement	TERMIUM OH-2255	high	also: congé (TERMIUM JU-3460, medium)
-67	ramp	sloped entry move that lets the tool reach depth gradually	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+67	ramp	sloped entry move that lets the tool reach depth gradually	fr			needs book source	no termbase entry; see fr-books.tsv
 68	datum	reference feature or point that dimensions are measured from	fr	ligne de référence	IATE 1416590	medium	
 69	gauge	measuring tool or fixed size check	fr	calibre	IATE 1215539	high	
 70	land	narrow flat behind a cutting edge	fr	listel	IATE 1627265	high	same as book
-71	lead-in	approach move that brings the tool onto the cut smoothly	fr			no source found	book pass: no source found (same sources; only a tap entry with entrée hélicoïdale (other sense); no lead-in move term)
+71	lead-in	approach move that brings the tool onto the cut smoothly	fr			needs book source	no termbase entry; see fr-books.tsv
 72	tap	tool that cuts an internal thread in a drilled hole	fr	taraud	TERMIUM OH-001715	high	same as book
 73	allowance	material left on a surface for a later operation	fr			needs book source	accepted entry has no term in this language
 74	finishing	final cutting to size with a light cut	fr	finissage	IATE 1598113	low	x-check 2026-12-19: finissage is glass/paper/textile finishing (book note); suggested: finition (needs a source and a native check); was high
@@ -95,7 +95,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 93	profile	outline of a part or the operation that cuts along that outline	fr	profil	TERMIUM OH-000129	high	same as book
 94	cut	one cutting action or the material removed by it	fr	coupe	IATE 1629481	medium	
 95	gouge	the tool cutting into the part where it should not	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
-96	lead-out	exit move that takes the tool off the cut smoothly	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+96	lead-out	exit move that takes the tool off the cut smoothly	fr			needs book source	no termbase entry; see fr-books.tsv
 97	neck	reduced diameter behind the cutting part of a tool	fr	collet	IATE 1627267	high	differs from book: col; gorge de dégagement
 98	plane	flat infinite reference surface	fr	plan	IATE 1406027	medium	
 99	surface	zero-thickness face geometry	fr	surface	TERMIUM KB-35209	medium	
@@ -120,7 +120,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	fr			needs book source	no termbase entry in the shop sense
 119	program	the NC program the machine runs	fr	programme	IATE 1757054	medium	
 120	collet	slotted sleeve that grips a tool or bar when tightened	fr	pince	IATE 1629200	medium	
-121	flat pattern	unfolded flat shape of a sheet metal part	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
+121	flat pattern	unfolded flat shape of a sheet metal part	fr			needs book source	no termbase entry; see fr-books.tsv
 122	island	raised area inside a pocket that must not be cut	fr	îlot	TERMIUM KB-34225	medium	
 123	loft	solid blending through several profiles	fr			no source found	book pass: no source found (searched Routledge headword, DPE vol. 2 and 3, Haas FR mill and lathe manuals, French books: no French term found in this sense)
 124	parting	cutting off the part from the bar on a lathe	fr	tronçonnage	TERMIUM OH-233	high	

@@ -20,15 +20,15 @@ rank	term	meaning	language	native_term	source	confidence	note
 416	lifter	angled piece that moves with the ejectors to release an inside undercut	ro	aruncător înclinat	agent claude-opus-5-5 2026-12-19	agent-doubt	
 417	ejector	mechanism that pushes the finished part out of the mold	ro	sistem de aruncare	agent claude-opus-5-5 2026-12-19	agent-doubt	the mechanism; one pin is știft aruncător
 418	ejector pin	pin that pushes the part or runner out of the opened mold	ro	știft aruncător	agent claude-opus-5-5 2026-12-19	agent	also: aruncător
-419	gate	narrow opening where the material passes from the runner into the cavity	ro	dig	agent claude-opus-5-5 2026-12-19	agent	also: punct de injectare (the place)
-420	edge gate	gate in the side of the part at the parting plane	ro	dig lateral	agent claude-opus-5-5 2026-12-19	agent	
-421	fan gate	wide, thin gate that spreads out from the runner into the part	ro	dig în evantai	agent claude-opus-5-5 2026-12-19	agent	also: dig peliculă (a wide thin one)
-422	tunnel gate	gate drilled below the parting plane that shears off as the mold opens (also submarine gate)	ro	dig tunel	agent claude-opus-5-5 2026-12-19	agent	
+419	gate	narrow opening where the material passes from the runner into the cavity	ro	dig	agent claude-opus-5-5 2026-12-19	agent-doubt	the everyday word for a dam; also: punct de injectare (the place)
+420	edge gate	gate in the side of the part at the parting plane	ro	dig lateral	agent claude-opus-5-5 2026-12-19	agent-doubt	
+421	fan gate	wide, thin gate that spreads out from the runner into the part	ro	dig în evantai	agent claude-opus-5-5 2026-12-19	agent-doubt	also: dig peliculă (a wide thin one)
+422	tunnel gate	gate drilled below the parting plane that shears off as the mold opens (also submarine gate)	ro	dig tunel	agent claude-opus-5-5 2026-12-19	agent-doubt	
 423	tab gate	gate that feeds a small extra lug on the part, which is cut off afterwards	ro	dig cu limbă	agent claude-opus-5-5 2026-12-19	agent-doubt	
-424	pin gate	very small round gate that enters a face of the part straight from a drop, typical of three-plate molds	ro	dig punctiform	agent claude-opus-5-5 2026-12-19	agent	
+424	pin gate	very small round gate that enters a face of the part straight from a drop, typical of three-plate molds	ro	dig punctiform	agent claude-opus-5-5 2026-12-19	agent-doubt	
 425	runner	channel that carries material from the sprue to the gates	ro	canal de distribuție	agent claude-opus-5-5 2026-12-19	agent	also: canal de alimentare
 426	sprue plate	plate of a three-plate mold on the nozzle side, with the nozzle seat and the sprue	ro	placa rețelei de injectare	agent claude-opus-5-5 2026-12-19	agent-doubt	
-427	sprue	main channel from the nozzle or pouring point to the runners	ro	culee	agent claude-opus-5-5 2026-12-19	agent	in casting: picior de turnare
+427	sprue	main channel from the nozzle or pouring point to the runners	ro	culee	agent claude-opus-5-5 2026-12-19	agent-doubt	also a bridge abutment; in casting: picior de turnare
 428	cold-slug well	short pocket at the end of a flow channel that catches the chilled first material	ro	buzunar pentru dopul rece	agent claude-opus-5-5 2026-12-19	agent-doubt	
 429	nozzle seat	shaped recess in the mold that the press nozzle seals against	ro	locaș pentru duză	agent claude-opus-5-5 2026-12-19	agent-doubt	
 430	vent	very shallow gap that lets trapped air leave the cavity	ro	canal de aerisire	agent claude-opus-5-5 2026-12-19	agent	also: aerisire
