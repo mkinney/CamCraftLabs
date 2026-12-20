@@ -1,0 +1,47 @@
+# provenance: agent translation into ru of older glossary terms that no other file fills, or fills in another sense (CamCraftLabs#756), by claude-opus-5-5, chosen to fit the words of this glossary; no book or termbase was read for them and no native speaker has checked them. Any sourced row for the same term comes first.
+rank	term	meaning	language	native_term	source	confidence	note
+8	pass	one trip of the tool over the area at one depth or offset (also: to pass through)	ru	проход	agent claude-opus-5-5 2026-12-19	agent	one trip of the tool
+9	fixture	custom device that locates and clamps the work	ru	приспособление	agent claude-opus-5-5 2026-12-19	agent	
+11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	ru	чистовой проход	agent claude-opus-5-5 2026-12-19	agent	the final pass
+14	tab	CAM: small bridge of material left so a cut part stays attached (also UI: a page tab)	ru	удерживающая перемычка	agent claude-opus-5-5 2026-12-19	agent	the bridge that holds the part
+18	insert	tooling: replaceable carbide cutting tip; also insert a component or point	ru	сменная режущая пластина	agent claude-opus-5-5 2026-12-19	agent	the cutting tip; a metal piece molded into a part is another word
+23	reach	usable length of a necked tool; also how far a tool or axis can get	ru	досягаемость	agent claude-opus-5-5 2026-12-19	agent-doubt	
+25	jaw	gripping part of a vise or chuck	ru	губка	agent claude-opus-5-5 2026-12-19	agent	of a vise; of a chuck: кулачок
+32	table	machine table the work is mounted on (also a data table or plasma table)	ru	стол станка	agent claude-opus-5-5 2026-12-19	agent	the machine table; a table of data is another word in some languages
+43	travel	how far an axis can move	ru	ход оси	agent claude-opus-5-5 2026-12-19	agent	
+72	tap	tool that cuts an internal thread in a drilled hole	ru	метчик	agent claude-opus-5-5 2026-12-19	agent	the threading tool
+75	scallop	ridge left between neighbouring ball-end passes	ru	гребешок	agent claude-opus-5-5 2026-12-19	agent	
+81	chip load	material thickness removed by each tooth per revolution	ru	подача на зуб	agent claude-opus-5-5 2026-12-19	agent	the word for feed per tooth
+90	operation	one machining step with one tool and one strategy	ru	операция	agent claude-opus-5-5 2026-12-19	agent	
+91	cavity	mould half or recess that forms the part shape	ru	формующая полость	agent claude-opus-5-5 2026-12-19	agent	
+113	undercut	region a tool cannot reach from straight above; also a relief groove	ru	поднутрение	agent claude-opus-5-5 2026-12-19	agent	the molding sense; the sourced word is the turned relief groove
+117	through	going all the way through the part	ru	сквозной	agent claude-opus-5-5 2026-12-19	agent	said of a hole
+118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	ru	держатель инструмента	agent claude-opus-5-5 2026-12-19	agent	
+142	boring	enlarging a hole with a single-point tool	ru	растачивание	agent claude-opus-5-5 2026-12-19	agent	
+144	core	mould half forming the inside shape	ru	пуансон	agent claude-opus-5-5 2026-12-19	agent	the mold half; a sand core in casting is another word in some languages; a casting core is стержень; the same word as punch
+157	vise	machine vise: two jaws that clamp the work on the table	ru	тиски	agent claude-opus-5-5 2026-12-19	agent	
+165	tilt	tilting a rotary axis or the tool	ru	наклон	agent claude-opus-5-5 2026-12-19	agent	
+184	engagement	how much of the cutter is in contact with the material	ru	охват фрезы	agent claude-opus-5-5 2026-12-19	agent-doubt	of the cutter; of a thread is another word
+190	clamp	device that presses the work down or together	ru	прихват	agent claude-opus-5-5 2026-12-19	agent	
+191	shank	cylindrical part of a cutter that is clamped in the holder	ru	хвостовик	agent claude-opus-5-5 2026-12-19	agent	
+210	workholding	everything that holds the work on the machine	ru	закрепление заготовки	agent claude-opus-5-5 2026-12-19	agent	
+211	blind	hole or pocket that does not go through	ru	глухой	agent claude-opus-5-5 2026-12-19	agent	said of a hole
+220	soft jaws	machinable jaws cut to fit the part	ru	сырые кулачки	agent claude-opus-5-5 2026-12-19	agent	of a chuck; of a vise: мягкие губки
+240	thread mill	cutter that makes a thread by helical interpolation	ru	резьбофреза	agent claude-opus-5-5 2026-12-19	agent	
+252	dovetail	angled locating form used to grip the work	ru	ласточкин хвост	agent claude-opus-5-5 2026-12-19	agent	
+260	surface speed	cutting speed at the tool edge, metres or feet per minute	ru	скорость резания	agent claude-opus-5-5 2026-12-19	agent	
+270	3+2	positional five-axis: tilt, lock, then three-axis cut	ru	обработка 3+2	agent claude-opus-5-5 2026-12-19	agent	
+271	chamfer mill	cutter with angled edges for edge breaks and chamfers	ru	фасочная фреза	agent claude-opus-5-5 2026-12-19	agent	
+274	fixture plate	plate with a grid of holes for mounting clamps and fixtures	ru	крепёжная плита	agent claude-opus-5-5 2026-12-19	agent	
+278	subplate	plate mounted on the table to carry fixtures	ru	базовая плита	agent claude-opus-5-5 2026-12-19	agent	
+290	end mill	rotating cutter that cuts with its side and end	ru	концевая фреза	agent claude-opus-5-5 2026-12-19	agent	
+297	boring bar	single-point tool for enlarging and truing a hole	ru	борштанга	agent claude-opus-5-5 2026-12-19	agent	
+298	corner radius	small radius ground on the corner of an end mill or insert	ru	радиус при вершине	agent claude-opus-5-5 2026-12-19	agent	
+307	surface finish	roughness requirement of a surface	ru	качество поверхности	agent claude-opus-5-5 2026-12-19	agent	
+314	sharp corner	corner without a radius	ru	острый угол	agent claude-opus-5-5 2026-12-19	agent	also an acute angle
+320	casting	part made by pouring metal into a mould	ru	отливка	agent claude-opus-5-5 2026-12-19	agent	the cast part; the process is another word in some languages
+348	burr	sharp ridge of material left at an edge after cutting	ru	заусенец	agent claude-opus-5-5 2026-12-19	agent	
+354	draft angle	angle of taper given to walls for mould release	ru	литейный уклон	agent claude-opus-5-5 2026-12-19	agent	
+370	stainless	corrosion-resistant steel	ru	нержавеющая сталь	agent claude-opus-5-5 2026-12-19	agent	as a noun: stainless steel
+373	tapped hole	hole with an internal thread	ru	резьбовое отверстие	agent claude-opus-5-5 2026-12-19	agent	
+389	5-axis	machining with five simultaneous axes	ru	пятиосевая обработка	agent claude-opus-5-5 2026-12-19	agent	
