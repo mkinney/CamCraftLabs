@@ -53,5 +53,6 @@
   "skip.unknown_dimension": "SolidCraft muestra esta cota, pero ningún croquis del diseño la contiene, así que Make Parametric no puede saber qué mide.",
   "skip.no_dimension": "Este croquis no tiene ninguna cota conductora, así que sus medidas no son números que un parámetro pueda fijar. Añada una cota y analice otra vez.",
   "skip.no_numeric_input": "Sin entrada numérica: SolidCraft 0.67 define esta operación mediante referencias (operaciones, planos, perfiles), así que no hay ningún número que convertir en parámetro.",
-  "error.too_many": "El diseño tiene más de {max} operaciones; Make Parametric lee {max} como máximo."
+  "error.too_many": "El diseño tiene más de {max} operaciones; Make Parametric lee {max} como máximo.",
+  "error.too_large": "El diseño tiene demasiados números fijos para Make Parametric: muestra {max} como máximo, y no más grupos de los que su panel puede guardar. No se ha cambiado nada."
 }
