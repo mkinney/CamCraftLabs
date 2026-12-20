@@ -67,15 +67,19 @@ installs only this way, from the `.zip`.
 - Rows used more than once, and the main sizes (a box's length, width and height, the thickness of
   the extrude that makes the body), are ticked. A number used once that is not a main size is
   shown but not ticked; tick it yourself if you want it.
-- **Rename** does the same as a double-click on a row. A name has letters, digits and `_`, and is
-  not a unit, function or constant (`mm`, `sin`, `pi`). `e`, `E` and names such as `e1` are
-  refused too, because SolidCraft reads `2e1` as 20.
-- If you change the design after **Scan**, **Apply** refuses and asks you to scan again, so it
-  never writes a parameter into a feature that has changed.
+- **Rename** does the same as a double-click on a row. A name has the letters `a` to `z`
+  and `A` to `Z` (no accents), digits and `_`, does not start with a digit, has at most 64
+  characters, and is not a unit, function or constant (`mm`, `sin`, `pi`). `e`, `E` and names such
+  as `e1` are refused too, because SolidCraft reads `2e1` as 20.
+- If the list is out of date when you press **Apply** (a number is new, gone, or has another value
+  or proposed name), **Apply** refuses and asks you to scan again. A change that leaves the list the
+  same, such as a new mirror, does not stop it.
 - Your ticks and names are kept for the open design only. After you close the design and open it
   again, press **Scan** again.
-- One **Apply** makes at most 120 parameters. If more rows are ticked, it says how many are left;
-  they keep their ticks and names, and you press **Apply** again for them.
+- One **Apply** makes at most 120 parameters, and fewer when their rows have more than 6,000
+  numbers together. A row is never split, so a first row with more than 6,000 is made alone. If
+  ticked rows are left, it says how many; they keep their ticks and names, and you press **Apply**
+  again for them.
 
 A name is only a name. `m6_clearance` says what the number looked like when you scanned. If you
 set it to the size of another screw, rename it, and check the hole size yourself.

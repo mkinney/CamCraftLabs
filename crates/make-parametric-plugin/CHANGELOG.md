@@ -17,12 +17,17 @@ The first release.
 - New: click a row to tick or untick it; double-click it (or press **Rename**) to change its name.
 - New: **Apply** makes a parameter for each ticked group and sets every number of the group to it.
   One Undo takes it all back.
-- One Apply makes at most 120 parameters and sets at most 6,000 numbers. When more groups are
-  ticked, it says how many are left; they keep their ticks and the names that you gave them, and
-  the next Apply makes them.
-- If the design changed after **Scan**, Apply refuses and asks you to scan again. This holds for a
-  direct Apply too (an agent, a script). The ticks and names that you changed are kept for the open
-  design only: after you close and open it again, press **Scan** again (CamCraftLabs#799).
+- One Apply makes at most 120 parameters, and stops before the group that would take it over 6,000
+  numbers. A group is never split: when the first ticked group alone has more than 6,000 numbers,
+  that Apply sets all of them and makes only that parameter. When groups are left, it says how
+  many; they keep their ticks and the names that you gave them, and the next Apply makes them.
+- If the list that **Scan** made is out of date (a number is new, gone, or has another value or
+  proposed name), Apply refuses and asks you to scan again. This holds for a direct Apply too (an
+  agent, a script). A change that leaves the list the same, such as a new mirror, does not stop it.
+  The ticks and names that you changed are kept for the open design only: after you close and open
+  it again, press **Scan** again (CamCraftLabs#799).
+- A name has the letters `a` to `z` and `A` to `Z`, digits and `_`, does not start with a digit, has
+  at most 64 characters, and is not a unit, function or constant of SolidCraft (`mm`, `sin`, `pi`).
 - The names `e` and `E`, and names that start with either and a digit (`e1`), are refused:
   SolidCraft reads `2e+1` and `2e1` as exponents, so such a parameter would not mean one thing
   (CamCraftLabs#751).
