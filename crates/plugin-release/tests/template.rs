@@ -117,7 +117,8 @@ fn the_repository_holds_only_the_release_files() {
                 "docs/images/workshop-08-clean-part-no-problems.png",
             ]);
         }
-        // Make Parametric: the issue forms, the cover and the two headless pictures (#742).
+        // Make Parametric: the issue forms, the cover, the two headless pictures (#742) and
+        // the three desk pictures of the panel (#708).
         if id == "make-parametric" {
             expected.extend_from_slice(&[
                 ".github/ISSUE_TEMPLATE/bug.yml",
@@ -126,6 +127,9 @@ fn the_repository_holds_only_the_release_files() {
                 "docs/cover.png",
                 "docs/images/01-plate-as-drawn.png",
                 "docs/images/02-plate-after-the-change.png",
+                "docs/images/03-scanned-rows.png",
+                "docs/images/04-rename-a-row.png",
+                "docs/images/05-applied.png",
             ]);
         }
         // CamCraftLabs#431: the moldability README's screenshots, all or none

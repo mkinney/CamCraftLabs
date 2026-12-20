@@ -80,13 +80,17 @@ They show the part, not the panel. The panel is drawn only in SolidCraft's real 
 pictures need a desk session (CamCraftLabs#708), on the sample plate, with no account name, path or
 private design in view:
 
-| File (1200 x 900, below SolidCraft's top bar) | What to do | What it must show |
-|---|---|---|
-| `docs/images/03-scanned-rows.png` | Open the plate, **Make Parametric**, **Scan** | The panel with its rows, the repeated ones ticked |
-| `docs/images/04-rename-a-row.png` | Double-click `plate_length` | The small name form |
-| `docs/images/05-applied.png` | Tick `plate_length`, **Apply**, set it to 140 mm in the parameter table | The longer plate, the panel's status line and the new parameters |
-| `docs/images/06-install-from-github.png` (the dialog only) | Type the repository in the install dialog | The dialog with `mkinney/solidcraft-make-parametric` |
-| `docs/images/07-nothing-to-approve.png` (the dialog only) | **Review package** | That the plugin asks for nothing |
+| File (1200 x 900, below SolidCraft's top bar) | What to do | What it must show | Done |
+|---|---|---|---|
+| `docs/images/03-scanned-rows.png` | Open the plate, **Make Parametric**, **Scan** | The panel with its rows, the repeated ones ticked | Yes (SolidCraft 0.68.0) |
+| `docs/images/04-rename-a-row.png` | Double-click `plate_length` | The small name form | Yes (SolidCraft 0.68.0) |
+| `docs/images/05-applied.png` | Tick `plate_length`, **Apply**, set it to 140 mm in the parameter table | The longer plate, the panel's status line and the new parameters | Yes (SolidCraft 0.68.0) |
+| `docs/images/06-install-from-github.png` (the dialog only) | Type the repository in the install dialog | The dialog with `mkinney/solidcraft-make-parametric` | After the release |
+| `docs/images/07-nothing-to-approve.png` (the dialog only) | **Review package** | That the plugin asks for nothing | After the release |
+
+03, 04 and 05 are in the template, in `EXTRAS`, first in `GALLERY` (the panel before the part, as
+the other two plugins show theirs), in `template.rs` and in the README. 06 and 07 need the published
+repository, so they are taken after the release.
 
 Add each file to `EXTRAS` in `repo_files.py`, the 1200 x 900 ones to `GALLERY` in `workshop.py`, all
 of them to `crates/plugin-release/tests/template.rs` and to the README. `05-applied.png` is then the
