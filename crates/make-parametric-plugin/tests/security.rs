@@ -187,6 +187,10 @@ fn a_record_kept_for_one_design_is_not_used_for_another() {
     assert_eq!(state::load_in(&record, Some("doc-b")), None);
     assert_eq!(state::load_in(&record, None), None);
     assert!(state::load_in(&record, Some("doc-a")).is_some());
+    // Two designs without an id are not known to be one design.
+    let unnamed = state::save_in(&plate(), None);
+    assert_eq!(state::load_in(&unnamed, None), None);
+    assert_eq!(state::load_in(&unnamed, Some("doc-a")), None);
 }
 
 #[test]

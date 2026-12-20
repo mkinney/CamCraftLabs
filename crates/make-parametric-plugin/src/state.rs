@@ -80,9 +80,10 @@ pub fn save_in(groups: &[Group], document: Option<&str>) -> Value {
 }
 
 /// The kept groups of a record made for the design `document`; none for a record of another
-/// design, so a copy of the part is not scanned yet.
+/// design, so a copy of the part is not scanned yet. Without an id on either side nothing says
+/// that the record is this design's, so it is none too.
 pub fn load_in(v: &Value, document: Option<&str>) -> Option<Vec<Kept>> {
-    if v.get("document").and_then(Value::as_str) != document {
+    if v.get("document").and_then(Value::as_str)? != document? {
         return None;
     }
     load(v)

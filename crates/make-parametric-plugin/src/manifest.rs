@@ -32,6 +32,14 @@ pub const COMMANDS: [&str; 6] = [
     "parameters.add",
     "parameters.change",
 ];
+/// The run's limits, each within SolidCraft 0.67.0's default ceilings (craft-plugin's
+/// `HostLimits`), so the install screen has none to approve. Its default fuel, 10,000,000, is used
+/// up by the scan of a design with about a thousand parameters (CamCraftLabs#797).
+pub const FUEL: u64 = 20_000_000_000;
+pub const MEMORY_MIB: u64 = 128;
+pub const DEADLINE_MS: u64 = 30_000;
+/// The most calls to SolidCraft that one run may make: SolidCraft's own default.
+pub const HOST_CALLS: u64 = 256;
 /// The Design ribbon tab of the Scan button: Model puts it in the Model tab's Plugins group.
 pub const RIBBON_TAB: &str = "Model";
 /// Each entry and the catalog keys of its title and text, in manifest order.
@@ -97,6 +105,8 @@ pub fn manifest(version: &str) -> Result<Value, String> {
         "runtime": {
             "module": format!("{ID}.wasm"),
             "commands": COMMANDS,
+            "limits": {"fuel": FUEL, "memory_mib": MEMORY_MIB, "deadline_ms": DEADLINE_MS,
+                       "host_calls": HOST_CALLS},
             "entries": entries,
             "ui": panel::declarations(),
         }

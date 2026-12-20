@@ -1,6 +1,6 @@
 ---
 issue: 797
-summary: "Make Parametric security fixes before 0.1.0: finite name search, an input cap and a record-size check before any write, a direct Apply refuses a stale record, the record names its design (new capability design@0.1), unit and value in the signature, and the names e, E and e<digit> refused; scan, tick and rename stay `edit`"
+summary: "Make Parametric security fixes before 0.1.0: finite name search, an input cap and a record-size check before any write, a direct Apply refuses a stale record, the record names its design (new capability design@0.1), unit and value in the signature, the names e, E and e<digit> refused, and runtime limits within the host ceilings; scan, tick and rename stay `edit`"
 ---
 
 ## CamCraftLabs#797 - Make Parametric: the security review's findings (#797, #798, #799)
@@ -14,14 +14,19 @@ uses a fresh scan only when nothing was kept, and refuses a kept record that no 
 (#799). The record names the open design's `document_id` from SolidCraft's design token, so the
 manifest asks for `design@0.1` too; the signature takes in each group's value, display and unit
 (#799). The names `e`, `E` and those that start with either and a digit are refused (the review's
-open question on reserved names). `scan`, `tick` and `rename` stay `"effect": "edit"`.
+open question on reserved names). The manifest sets `runtime.limits` (20,000,000,000 fuel, 128 MiB,
+30 s, 256 host calls), the values of CamCraftLabs#780, so the #797 design's scan finishes with the
+shipped package; ci/large_scan_check.py requires that in CI. A record without a design id, or read
+in a design without one, is no record (#799). `scan`, `tick` and `rename` stay `"effect": "edit"`.
 
 **Why.** Each finding has a test that failed before its fix (tests/security.rs). SolidCraft 0.67.0,
 run headless in CI (a temporary probe job of CamCraftLabs#800; its logs are linked there): an entry
 without `runtime.limits` gets 10,000,000 fuel and 5000 ms, and stopped the endless scan of main's
 build after 0.11 s with "used all 10,000,000 fuel", and after 12.59 s at the user ceiling of
-100,000,000,000; so #797 was a failed call, not a hang. The fixed build returns at that ceiling
-in 0.17 s. A failed Apply (one `parameters.add` worked, the next was refused) left
+100,000,000,000; so #797 was a failed call, not a hang. The fixed build returned at that ceiling
+in 0.17 s with 49,664,324 fuel, five times the default, so the search fix alone did not make the
+scan work in SolidCraft. The limits are within the host's default ceilings (`HostLimits`), so the
+install screen has nothing to approve. A failed Apply (one `parameters.add` worked, the next was refused) left
 every parameter, the revision and the undo history as they were. With a parameter `e` of 5,
 `2e+1` evaluated to 20 and `2e-3` to 0.002, where `2true+1` gave 11; `true`, `false`, `Pi`, `inf`,
 `nan` and `tau` have no meaning of their own, and `pi` and `PI` are refused by SolidCraft itself.
@@ -32,10 +37,8 @@ v0.67.0): a new one after a reopen, so a reopened design asks for a new scan.
 
 **Dropped.** A cap on groups by count (the record's size is what SolidCraft limits, and names vary in
 length). Checking SolidCraft's parameter namespaces before Apply: SolidCraft refuses such a name and
-rolls the whole call back, which the probe showed. Raising `runtime.limits`: an install-time
-request that the owner decides (a tick on the test plate used 3,446,809 of the 10,000,000 fuel;
-the endless-scan design of 1000 parameters needs 49,664,324 after the fix; CamCraftLabs#780 works
-on larger designs).
+rolls the whole call back, which the probe showed. Leaving the default limits until CamCraftLabs#780
+merges: #797's own design would still fail in the first release if #780 came later.
 
 **Cost to change.** The cap and the record check are `scan_checked` in lib.rs and `state::fits`;
 the name rule is `names::is_valid`; the document tie is `state::save_in` and `load_in`.
