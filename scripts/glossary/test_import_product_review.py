@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import import_product_review as imp  # noqa: E402
@@ -189,6 +190,16 @@ class ProductReviewImport(unittest.TestCase):
                 output = self.gdir / name
                 self.assertEqual(self.run_import('--out', str(output))[0], 1)
                 self.assertFalse(output.exists())
+
+    def test_the_default_glossary_is_guarded_when_another_glossary_is_named(self):
+        default = self.root / 'default-glossary'
+        default.mkdir()
+        with mock.patch.object(tb, 'GLOSSARY', str(default)):
+            for name in ['de-review.tsv', 'de-products-review.tsv']:
+                with self.subTest(name=name):
+                    output = default / name
+                    self.assertEqual(self.run_import('--out', str(output))[0], 1)
+                    self.assertFalse(output.exists())
 
 
 if __name__ == '__main__':

@@ -99,9 +99,12 @@ def main(argv=None):
                        args.lang, args.date)
         if args.out:
             output = Path(args.out)
-            if (output.parent.resolve() == Path(args.glossary).resolve()
-                    and output.name != args.lang + '-products-review.tsv'):
-                raise ValueError('inside the glossary, output must be <lang>-products-review.tsv')
+            folder, chosen = output.parent.resolve(), Path(args.glossary).resolve()
+            # The default glossary is guarded too: a review validated against a copy must not land there.
+            if (folder in (chosen, Path(tb.GLOSSARY).resolve())
+                    and (folder != chosen or output.name != args.lang + '-products-review.tsv')):
+                raise ValueError('inside a glossary, output must be <lang>-products-review.tsv '
+                                 'of the --glossary folder')
             with output.open('x', encoding='utf-8', newline='') as stream:
                 stream.write(render(rows))
     except (OSError, UnicodeError, ValueError, KeyError, csv.Error) as error:

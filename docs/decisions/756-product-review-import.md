@@ -15,7 +15,10 @@ Blank rows are omitted, never approved. An original with filled reviewer cells
 is refused. A preview writes nothing; `--out` creates a new file only after
 validation and never replaces an existing file or symlink.
 Within the glossary directory, the output name must be
-`<lang>-products-review.tsv`, keeping it out of legacy consumers.
+`<lang>-products-review.tsv`, keeping it out of legacy consumers. The default
+glossary directory is guarded as well: when `--glossary` names a copy, no
+output may be written into the default directory, because that review was
+validated against a different `terms-products.tsv`.
 
 The caller is responsible for establishing that a human supplied the review
 and reading it before writing. The tool authenticates no reviewer and claims
