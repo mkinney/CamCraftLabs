@@ -13,7 +13,8 @@ REPO = Path(__file__).resolve().parents[1]
 class PostcheckListTests(unittest.TestCase):
     def test_all_consumers_receive_only_programs(self):
         with tempfile.TemporaryDirectory() as folder:
-            repo = Path(folder)
+            # The harness resolves physical paths (macOS temp folders are symlinked).
+            repo = Path(folder).resolve()
             harness = repo / 'harness/postcheck-rs274'
             harness.mkdir(parents=True)
             shutil.copy(REPO / 'harness/postcheck-rs274/run.sh', harness)

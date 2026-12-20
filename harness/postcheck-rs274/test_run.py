@@ -147,6 +147,22 @@ class FreshOutputTests(unittest.TestCase):
         self.assertTrue(output.is_symlink())
         self.assertEqual(list(target.iterdir()), [])
 
+    def test_dot_dot_after_a_symlink_writes_where_it_reserved(self):
+        # `link/../run` is `real/run` to the kernel but `run` to a logical `cd`. The run
+        # must write into the directory it reserved and leave the other one alone.
+        (self.root / "real" / "sub").mkdir(parents=True)
+        earlier = self.root / "run" / "postcheck"
+        earlier.mkdir(parents=True)
+        (earlier / "compare.json").write_text("earlier evidence\n")
+        (self.root / "link").symlink_to(self.root / "real" / "sub", target_is_directory=True)
+        result = self.run_harness(self.root / "link" / ".." / "run")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((earlier / "compare.json").read_text(), "earlier evidence\n")
+        self.assertEqual(sorted(p.name for p in (self.root / "run").iterdir()), ["postcheck"])
+        report = json.loads((self.root / "real" / "run" / "postcheck" / "compare.json").read_text())
+        self.assertEqual(report["results"][0]["program"], "part.nc")
+        self.assertEqual((self.root / "real" / "run" / "programs.txt").read_text(), "part.nc\n")
+
     def test_dangling_symlink_is_refused(self):
         target = self.root / "missing"
         output = self.root / "link"
