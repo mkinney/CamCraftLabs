@@ -201,6 +201,11 @@ and that only the checker found. rs274 is GPL: it runs as a separate program onl
 is linked or copied. The workflow `postcheck-lane.yml` runs it over CamCraft's public Tormach and
 LinuxCNC goldens; it reports and does not block.
 
+Choose a new `<out-dir>` for each run, for example `out/check-001`. The harness creates its
+parent directories, but refuses any existing output path (even an empty directory) before
+running either checker. A failed run keeps its partial evidence; retry with a new path.
+This prevents a later run from reusing or overwriting an earlier run's reports. Differences
+between the tools remain non-blocking; reusing an output path exits with status 2.
 Agreement requires the block text to identify exactly one source line. If the text is repeated
 or absent, the rs274 error is printed as **unlocated** and written to `rs274_unlocated` in
 `compare.json`, with a reason (`ambiguous-block` or `block-not-found`), the number of candidate
