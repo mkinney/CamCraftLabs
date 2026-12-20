@@ -63,6 +63,15 @@ fn a_skip_move_with_f_and_an_axis_is_clean() {
 }
 
 #[test]
+fn a_word_with_an_expression_counts_but_a_missing_word_is_still_refused() {
+    assert_eq!(found(HAAS, "G31 F#101\n"), [(1, "skip-axis")]);
+    assert_eq!(found(HAAS, "G31 Z#100\n"), [(1, "skip-feed")]);
+    assert_eq!(found(HAAS, "G31 Z[#100-1]\n"), [(1, "skip-feed")]);
+    // After a line that sets a parameter, the next G31 is checked the same way.
+    assert_eq!(found(HAAS, "#100 = -10\nG31 Z#100\n"), [(2, "skip-feed")]);
+}
+
+#[test]
 fn the_other_controls_have_no_skip_word_rules() {
     for control in BUILTIN.into_iter().filter(|c| *c != HAAS) {
         assert_eq!(found(control, "G31\nG31 Z-10\n"), [], "{control}");
