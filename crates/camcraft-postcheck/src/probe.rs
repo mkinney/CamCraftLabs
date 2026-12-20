@@ -1,5 +1,5 @@
 //! Straight probe moves (G38.2 to G38.5): a move that is too short for the control, or that has no
-//! length, and one in inverse-time feed. The rules and their facts come from the binding; the
+//! length, one in inverse-time feed, one that turns a rotary axis, and one with no X, Y or Z word. The rules and their facts come from the binding; the
 //! distance modes are those of RS-274/NGC (NIST IR 6556). Our own code (CamCraftLabs#663).
 
 use camcraft_nclint::token::{Block, Code};
@@ -7,7 +7,7 @@ use camcraft_nclint::token::{Block, Code};
 use crate::binding::Rule;
 use crate::known::{FeedMode, Mode};
 use crate::run::{Ctx, fmt_num};
-use crate::state::{AXES, State, Units, value};
+use crate::state::{AXES, State, Units, has_axis, value};
 
 /// Axes that the walk keeps no position for.
 const OTHER_AXES: [char; 6] = ['A', 'B', 'C', 'U', 'V', 'W'];
@@ -83,6 +83,63 @@ pub(crate) fn check(cx: &mut Ctx<'_>, b: &Block, mode: Code, transformed: bool) 
             );
             cx.emit(r, "probe-length", b.line, msg);
         }
+    }
+}
+
+/// The rotary axes that a probe move may not turn.
+const ROTARY: [char; 3] = ['A', 'B', 'C'];
+
+/// Whether `mode` is a straight probe move, G38.2 to G38.5.
+pub(crate) fn is_probe_mode(mode: Code) -> bool {
+    mode.0 == 'G' && (382..=385).contains(&mode.1)
+}
+
+/// Checks the axis words of a block in probe mode `mode`, also one with no X, Y or Z word.
+/// `named`: the block has the probe code itself. A rotary word in G91 is the turn, so a word
+/// other than zero is refused; in G90 it is refused only when it differs from the position of the
+/// axis, which the walk does not follow, so the line is listed.
+pub(crate) fn check_words(cx: &mut Ctx<'_>, b: &Block, mode: Code, named: bool) {
+    let rotary: Vec<char> = ROTARY.into_iter().filter(|l| b.has(*l)).collect();
+    if !named && rotary.is_empty() && !has_axis(b) {
+        return;
+    }
+    let name = format!("G{}", fmt_num(mode.1));
+    if !has_axis(b) {
+        cx.with_rules(
+            |r| matches!(r, Rule::ProbeLinearAxis { .. }),
+            |cx, r| {
+                let msg = format!("{name} with no X, Y or Z word");
+                cx.emit(r, "probe-linear-axis", b.line, msg);
+            },
+        );
+    }
+    let has_rule = cx
+        .rules()
+        .any(|(r, _)| matches!(r, Rule::ProbeRotary { .. }));
+    if !has_rule {
+        return;
+    }
+    for letter in rotary {
+        let turn = match (cx.state.absolute, value(b, letter)) {
+            (Mode::Set(false), Some(v)) => v,
+            _ => {
+                let why = format!(
+                    "{letter} word of the {name} move not checked: the position of {letter} is not followed"
+                );
+                cx.report.skip(b.line, why);
+                continue;
+            }
+        };
+        if turn.abs() <= EPS {
+            continue;
+        }
+        cx.with_rules(
+            |r| matches!(r, Rule::ProbeRotary { .. }),
+            |cx, r| {
+                let msg = format!("{name} turns the rotary axis {letter} by {turn} in G91");
+                cx.emit(r, "probe-rotary", b.line, msg);
+            },
+        );
     }
 }
 

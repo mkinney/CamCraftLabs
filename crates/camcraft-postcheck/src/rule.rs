@@ -66,6 +66,8 @@ impl Rule {
             | Rule::ArcOffPlaneCentre { fact, severity }
             | Rule::ProbeLength { fact, severity, .. }
             | Rule::ProbeInverseTime { fact, severity }
+            | Rule::ProbeRotary { fact, severity }
+            | Rule::ProbeLinearAxis { fact, severity }
             | Rule::MachineMoveMode { fact, severity }
             | Rule::MachineMoveUnderComp { fact, severity }
             | Rule::CompAlreadyOn { fact, severity, .. }
@@ -109,7 +111,10 @@ impl Rule {
             | Rule::ArcNoSize { .. }
             | Rule::ArcRadiusAndCentre { .. }
             | Rule::ArcOffPlaneCentre { .. } => C::Arcs,
-            Rule::ProbeLength { .. } | Rule::ProbeInverseTime { .. } => C::ProbeMoves,
+            Rule::ProbeLength { .. }
+            | Rule::ProbeInverseTime { .. }
+            | Rule::ProbeRotary { .. }
+            | Rule::ProbeLinearAxis { .. } => C::ProbeMoves,
             Rule::MachineMoveMode { .. } | Rule::MachineMoveUnderComp { .. } => C::MachineMoves,
             Rule::CompAlreadyOn { .. }
             | Rule::CompWords { .. }
