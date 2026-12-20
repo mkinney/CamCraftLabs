@@ -1,0 +1,138 @@
+//! Codes whose block must have, or must not have, certain words: the splines G5 and G5.1, the added
+//! tool length offset G43.2 and the wait on an input M66. Each rule cites its control's fact; the
+//! block format is that of RS-274/NGC (NIST IR 6556). Our own code (CamCraftLabs#663).
+
+use camcraft_nclint::token::{Block, Code};
+use serde::{Deserialize, Serialize};
+
+use crate::binding::Rule;
+use crate::known::{Mode, is_setting};
+use crate::run::{Ctx, fmt_num};
+use crate::state::{Effects, Plane, State, g, value};
+
+/// What the words of a block must be. A string is a set of address letters.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum WordForm {
+    /// Each of these words.
+    All(String),
+    /// At least one of these words.
+    Any(String),
+    /// None of these words.
+    None(String),
+    /// Each of these words, or none of them.
+    Together(String),
+    /// Each of these words, in the first block of a series of the code.
+    AllOnFirst(String),
+    /// At least one of these words with a value other than zero.
+    AnyNonZero(String),
+    /// No word of the first set together with a word of the second.
+    NotBoth(String, String),
+    /// When the second word is not zero, the first is there and is not zero.
+    NonZeroWith(char, char),
+    /// When the second word is there, the first is not there or is zero.
+    ZeroWith(char, char),
+    /// The active plane is XY (G17).
+    XyPlane,
+}
+
+/// The cubic spline code, the only one that the walk keeps a series of.
+const CUBIC: Code = g(50);
+
+/// Checks one block against each `block-words` rule, after its modes are applied.
+pub(crate) fn check(cx: &mut Ctx<'_>, b: &Block, fx: &Effects) {
+    let hits: Vec<(&Rule, String)> = cx
+        .rules()
+        .filter_map(|(r, codes)| {
+            let Rule::BlockWords { form, .. } = r else {
+                return None;
+            };
+            let code = codes.iter().find(|c| b.has_code(**c))?;
+            let fault = fault(form, b, &cx.state)?;
+            Some((r, format!("{}{} {fault}", code.0, fmt_num(code.1))))
+        })
+        .collect();
+    for (r, msg) in hits {
+        cx.emit(r, "block-words", b.line, msg);
+    }
+    cx.state.note_spline(b, fx);
+}
+
+/// What is wrong with the words of `b`, if anything. A word with no known value is never a fault
+/// of its value.
+fn fault(form: &WordForm, b: &Block, s: &State) -> Option<String> {
+    let here = |set: &str| -> Vec<char> { set.chars().filter(|l| b.has(*l)).collect() };
+    let missing = |set: &str| -> Vec<char> { set.chars().filter(|l| !b.has(*l)).collect() };
+    let zero = |l: char| value(b, l) == Some(0.0);
+    let not_zero = |l: char| value(b, l).is_some_and(|v| v != 0.0);
+    match form {
+        WordForm::All(set) => {
+            let m = missing(set);
+            (!m.is_empty()).then(|| format!("with no {} word", list(&m, "and")))
+        }
+        WordForm::Any(set) => here(set).is_empty().then(|| {
+            let all: Vec<char> = set.chars().collect();
+            format!("with no {} word", list(&all, "or"))
+        }),
+        WordForm::None(set) => {
+            let h = here(set);
+            (!h.is_empty()).then(|| format!("with a word for {}", list(&h, "and")))
+        }
+        WordForm::Together(set) => {
+            let (h, m) = (here(set), missing(set));
+            (!h.is_empty() && !m.is_empty())
+                .then(|| format!("with {} but no {}", list(&h, "and"), list(&m, "and")))
+        }
+        WordForm::AllOnFirst(set) => {
+            let m = missing(set);
+            let first = matches!(s.spline, Mode::Unset | Mode::Set(false));
+            (first && !m.is_empty())
+                .then(|| format!("is the first of a series, with no {}", list(&m, "and")))
+        }
+        WordForm::AnyNonZero(set) => set.chars().all(|l| !b.has(l) || zero(l)).then(|| {
+            let all: Vec<char> = set.chars().collect();
+            format!("with no {} other than zero", list(&all, "or"))
+        }),
+        WordForm::NotBoth(one, other) => {
+            let (x, y) = (here(one), here(other));
+            (!x.is_empty() && !y.is_empty())
+                .then(|| format!("with both {} and {}", list(&x, "and"), list(&y, "and")))
+        }
+        WordForm::NonZeroWith(word, mode) => (not_zero(*mode) && (!b.has(*word) || zero(*word)))
+            .then(|| format!("with {mode} other than zero needs a {word} other than zero")),
+        WordForm::ZeroWith(word, with) => (b.has(*with) && not_zero(*word))
+            .then(|| format!("with {with} and a {word} other than zero")),
+        WordForm::XyPlane => {
+            let plane = match s.plane {
+                Mode::Set(Plane::Zx) => "G18",
+                Mode::Set(Plane::Yz) => "G19",
+                _ => return None,
+            };
+            Some(format!("in {plane}: the plane must be G17"))
+        }
+    }
+}
+
+/// `P`, `P and Q`, `H, X or Y`.
+fn list(letters: &[char], last: &str) -> String {
+    let names: Vec<String> = letters.iter().map(char::to_string).collect();
+    match names.split_last() {
+        Some((end, rest)) if !rest.is_empty() => format!("{} {last} {end}", rest.join(", ")),
+        Some((end, _)) => end.clone(),
+        None => String::new(),
+    }
+}
+
+impl State {
+    /// Keeps whether the motion before the next block is a G5. After a code that the walk does not
+    /// follow it is not known, so the next G5 is not called the first.
+    pub(crate) fn note_spline(&mut self, b: &Block, fx: &Effects) {
+        if b.has_code(CUBIC) {
+            self.spline = Mode::Set(true);
+        } else if fx.unread.is_some_and(|c| !is_setting(c)) {
+            self.spline = Mode::Unknown;
+        } else if fx.motion_code.is_some() {
+            self.spline = Mode::Set(false);
+        }
+    }
+}

@@ -127,6 +127,8 @@
      "fact": {"subject": "G10 L11", "qualifier": "mill", "predicate": "alarm_if", "object": "cutter compensation is active or P unspecified", "source": "Tormach Knowledge Base: Programming - 1100MX", "page": 8}},
     {"check": "comp-arc", "at": "start", "severity": "warning",
      "fact": {"subject": "G41", "qualifier": "", "predicate": "note", "object": "entry move must be G01 exceeding tool radius", "source": "Tormach Knowledge Base: PathPilot Post Processor Guidelines", "page": 1}},
+    {"check": "block-words", "codes": ["M66"], "form": {"non_zero_with": ["Q", "L"]}, "severity": "error",
+     "fact": {"subject": "M66", "qualifier": "", "predicate": "alarm_if", "object": "Q is zero when L is non-zero", "source": "Tormach Knowledge Base: Programming - 1100MX", "page": 21}},
     {"check": "comp-arc", "at": "cancel", "severity": "error",
      "fact": {"subject": "G40", "qualifier": "", "predicate": "alarm_if", "object": "G02/G03 arc immediately follows G40", "source": "Tormach Knowledge Base: Programming - 1100MX", "page": 12}}
   ]

@@ -10,6 +10,7 @@
 mod arc;
 mod arc_checks;
 pub mod binding;
+mod block_words;
 mod blocks;
 mod comp;
 mod cycle;
@@ -30,6 +31,7 @@ mod travel;
 mod unread;
 
 pub use binding::{Binding, FactRef, Item, Rule, Severity, Switch};
+pub use block_words::WordForm;
 pub use limits::Limits;
 pub use report::{Category, Checked, Cite, Coverage, Finding, Report};
 

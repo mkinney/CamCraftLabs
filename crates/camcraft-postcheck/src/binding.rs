@@ -4,6 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::Error;
+use crate::block_words::WordForm;
 
 /// The cited claim: the ncfacts key, its object, its source and page. Every field must match one
 /// fact of the control exactly ([`crate::verify`]), so a citation cannot drift from the data.
@@ -237,6 +238,13 @@ pub enum Rule {
         codes: Vec<String>,
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         l: Vec<u32>,
+        severity: Severity,
+        fact: FactRef,
+    },
+    /// The words of a block with one of these codes have this form.
+    BlockWords {
+        codes: Vec<String>,
+        form: WordForm,
         severity: Severity,
         fact: FactRef,
     },

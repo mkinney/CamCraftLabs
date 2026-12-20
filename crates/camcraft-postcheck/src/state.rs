@@ -103,6 +103,8 @@ pub struct State {
     pub offset: Mode<i64>,
     pub arc_absolute: Mode<bool>,
     pub motion: Mode<Code>,
+    /// The last motion code is G5: the next G5 goes on with its series.
+    pub(crate) spline: Mode<bool>,
     /// Cutter radius compensation is on.
     pub comp: Mode<bool>,
     /// The switch of the compensation that no move has carried out yet.
@@ -339,6 +341,7 @@ impl State {
         self.lead = Lead::None;
         self.spindle = Spindle::Off;
         self.motion = Mode::Unset;
+        self.spline = Mode::Unset;
     }
 
     fn set_units(&mut self, u: Units) {
