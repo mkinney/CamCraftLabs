@@ -7,11 +7,12 @@
 //! Sources (in data/mold/rules.json): LANXESS, Part and Mold Design Guide, p. 35; Malloy,
 //! Plastic Part Design for Injection Molding, pp. 102 and 105. Our own geometry.
 
-use crate::hit::{Hit, HitSpec, face_list, hit, p3};
+use crate::catalog::{f2, faces_near, sure, t as text, tr};
+use crate::hit::{Hit, HitSpec, face_list, hit};
 use crate::rules::Rules;
 use crate::settings::label;
 use crate::topo::adjacency;
-use findings::{Confidence, Severity, Suggestion};
+use findings::Severity;
 use machinability::brep::{Brep, Face};
 use machinability::geom::{V, add, dot, len, scale, sub, unit};
 use serde::{Deserialize, Serialize};
@@ -38,7 +39,7 @@ pub fn parse_threads(text: &str) -> Result<Vec<Thread>, String> {
         .map(str::trim)
         .filter(|t| !t.is_empty())
         .map(|t| {
-            let bad = || format!("thread '{t}': give the faces and the pitch in mm, as F3:1.5");
+            let bad = || tr!("thread.bad_mark", mark = t);
             let (faces, pitch) = t.split_once(':').ok_or_else(bad)?;
             let faces = crate::settings::parse_faces(faces)?;
             let pitch: f64 = pitch.trim().parse().map_err(|_| bad())?;
@@ -129,16 +130,12 @@ pub fn find(brep: &Brep, marks: &[Thread]) -> Result<Vec<Found>, String> {
     for t in marks {
         let name = face_list(&t.faces);
         if !(t.pitch.is_finite() && t.pitch > 0.0) {
-            return Err(format!("thread {name}: the pitch must be above 0 mm"));
+            return Err(tr!("thread.no_pitch", faces = name));
         }
         if let Some(f) = t.faces.iter().find(|f| **f >= brep.faces.len()) {
-            return Err(format!("thread {name}: the part has no face F{f}"));
+            return Err(tr!("thread.no_face", faces = name, face = f));
         }
-        let not_one = || {
-            format!(
-                "thread {name}: mark faces of one cylinder only (the same radius and side, joined); give each thread its own mark"
-            )
-        };
+        let not_one = || tr!("thread.not_one", faces = name);
         let start = *t.faces.first().ok_or_else(not_one)?;
         let first = cylinder(&brep.faces[start]).ok_or_else(not_one)?;
         let same = |n: usize| cylinder(&brep.faces[n]).is_some_and(|c| same_surface(&first, &c));
@@ -164,10 +161,10 @@ pub fn find(brep: &Brep, marks: &[Thread]) -> Result<Vec<Found>, String> {
                 (lo.min(a), hi.max(b))
             });
         if lo > hi {
-            return Err(format!("thread {name}: the faces have no mesh"));
+            return Err(tr!("thread.no_mesh", faces = name));
         }
         if faces.iter().any(|f| taken.contains(f)) {
-            return Err(format!("thread {name}: a face is in two threads"));
+            return Err(tr!("thread.twice", faces = name));
         }
         taken.extend(&faces);
         out.push(Found {
@@ -238,18 +235,10 @@ pub fn refuse_make(brep: &Brep, marks: &[Thread], pull: V, parting: f64) -> Resu
     let rules = crate::rules::rules()?;
     for t in find(brep, marks)? {
         if !t.formed_by_halves(&rules, pull, parting)? {
-            return Err("mold make draws no slide or unscrewing core: a mold for a thread that needs one (MOLD-THREAD) is not planned".into());
+            return Err(text("thread.no_make").into());
         }
     }
     Ok(())
-}
-
-fn fix(text: &str, trade_off: &str) -> Option<Suggestion> {
-    Some(Suggestion {
-        fix: text.into(),
-        trade_off: trade_off.into(),
-        confidence: Confidence::Sure,
-    })
 }
 
 /// MOLD-THREAD for each fault of each thread.
@@ -264,7 +253,7 @@ pub fn check(
     let mut out = Vec::new();
     for t in threads {
         let faces = face_list(&t.faces);
-        let detail = format!("faces {faces} near {}", p3(t.middle()));
+        let detail = faces_near(&t.faces, t.middle());
         let mut add = |severity, what: String, measure, extra: String, first_fix| {
             out.push(hit(
                 rules,
@@ -284,65 +273,53 @@ pub fn check(
         if t.internal {
             add(
                 Severity::Costly,
-                format!("internal thread at faces {faces} needs an unscrewing or collapsible core"),
+                tr!("thread.internal.what", faces = faces),
                 None,
                 String::new(),
-                fix(
-                    "Consider a thread-forming screw into a plain boss instead of a molded thread.",
-                    "The mating part must be that screw.",
-                ),
+                Some(sure(
+                    tr!("thread.internal.fix"),
+                    tr!("thread.internal.cost"),
+                )),
             );
         } else if !t.formed_by_halves(rules, pull, parting)? {
             let height = t.farthest(pull, parting);
             let how = if dot(t.axis, pull).abs() < IN_PLANE {
-                format!(
-                    "its axis is at height {height:.2} mm, the parting plane at {parting:.2} mm"
+                tr!(
+                    "thread.slides.height.why",
+                    height = f2(height),
+                    parting = f2(parting)
                 )
             } else {
-                format!("its axis does not lie across the pull {}", label(pull))
+                tr!("thread.slides.across.why", pull = label(pull))
             };
             add(
                 Severity::Costly,
-                format!(
-                    "external thread at faces {faces} is off the parting line and needs slides"
-                ),
+                tr!("thread.slides.what", faces = faces),
                 None,
-                format!("Here {how}."),
-                fix(
-                    "Move the thread to the parting line: put its axis in the parting plane.",
-                    "The parting line mark runs along the thread.",
-                ),
+                how,
+                Some(sure(tr!("thread.slides.fix"), tr!("thread.slides.cost"))),
             );
         }
         if t.pitch < least - 1e-9 {
             add(
                 Severity::Costly,
-                format!("thread at faces {faces} has a pitch of {} mm", t.pitch),
+                tr!("thread.pitch.what", faces = faces, pitch = t.pitch),
                 Some((
-                    format!("pitch {} mm", t.pitch),
-                    format!("at least {least} mm (32 threads per inch)"),
+                    tr!("thread.pitch.measure", pitch = t.pitch),
+                    tr!("thread.pitch.limit", min = least),
                 )),
                 String::new(),
-                fix(
-                    "Use a coarser thread with rounded crests and roots, or an Acme or buttress form.",
-                    "The mating thread changes too.",
-                ),
+                Some(sure(tr!("thread.pitch.fix"), tr!("thread.pitch.cost"))),
             );
         }
         let ends = t.runs_into(brep);
         if !ends.is_empty() {
             add(
                 Severity::Note,
-                format!(
-                    "thread at faces {faces} runs into flat faces {} with no plain stop",
-                    face_list(&ends)
-                ),
+                tr!("thread.stop.what", faces = faces, ends = face_list(&ends)),
                 None,
-                "A marked face is taken as threaded over its whole length.".into(),
-                fix(
-                    "Stop the thread short of the end: leave a plain length of cylinder, and mark the threaded length only.",
-                    "The thread engages over a shorter length.",
-                ),
+                tr!("thread.stop.why"),
+                Some(sure(tr!("thread.stop.fix"), tr!("thread.stop.cost"))),
             );
         }
     }

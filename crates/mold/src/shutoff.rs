@@ -6,7 +6,8 @@
 //! Provenance: our own geometry; the limits and their sources (Protolabs, Xometry and two
 //! design notes) are in data/mold/rules.json.
 
-use crate::hit::{Hit, HitSpec, hit};
+use crate::catalog::{f1, tr};
+use crate::hit::{Hit, HitSpec, hit, p3};
 use crate::rules::Rules;
 use crate::settings::label;
 use findings::Severity;
@@ -77,9 +78,9 @@ pub fn check(rules: &Rules, brep: &Brep, faces: &[usize], pull: V) -> Result<Vec
             .faces
             .iter()
             .find(|f| f.id == *id)
-            .ok_or(format!("shut-off face F{id} is not a face of the part"))?;
+            .ok_or_else(|| tr!("shutoff.no_face", face = id))?;
         let Some(a) = angle_to_pull(face, pull) else {
-            return Err(format!("shut-off face F{id} has no surface to measure"));
+            return Err(tr!("shutoff.no_surface", face = id));
         };
         let tol = tolerance(face);
         if a >= wear - tol {
@@ -89,17 +90,23 @@ pub fn check(rules: &Rules, brep: &Brep, faces: &[usize], pull: V) -> Result<Vec
         let (severity, limit, extra) = if costly {
             (
                 None,
-                format!("at least {least} deg"),
-                format!(
-                    "The steel drags on a shut-off under {least} deg. The two design notes give {wear} deg as the floor and about {design} deg as the angle to design to."
+                tr!("shutoff.limit", deg = least),
+                tr!(
+                    "shutoff.drag.why",
+                    least = least,
+                    wear = wear,
+                    design = design
                 ),
             )
         } else {
             (
                 Some(Severity::Note),
-                format!("at least {wear} deg"),
-                format!(
-                    "It molds, but from {least} to {wear} deg the shut-off wears and starts to flash; the two design notes give {wear} deg as the floor and about {design} deg as the angle to design to. That this is a note and not costly is our own choice."
+                tr!("shutoff.limit", deg = wear),
+                tr!(
+                    "shutoff.wear.why",
+                    least = least,
+                    wear = wear,
+                    design = design
                 ),
             )
         };
@@ -109,12 +116,9 @@ pub fn check(rules: &Rules, brep: &Brep, faces: &[usize], pull: V) -> Result<Vec
             HitSpec {
                 rule: RULE,
                 severity,
-                what: format!(
-                    "shut-off face F{id} is at {a:.1} deg to the pull {}",
-                    label(pull)
-                ),
-                detail: format!("face F{id} near {}", crate::hit::p3(at)),
-                measure: Some((format!("{a:.1} deg"), limit)),
+                what: tr!("shutoff.what", face = id, deg = f1(a), pull = label(pull)),
+                detail: tr!("shutoff.place", face = id, at = p3(at)),
+                measure: Some((tr!("shutoff.measure", deg = f1(a)), limit)),
                 extra,
                 first_fix: None,
                 faces: vec![*id],
