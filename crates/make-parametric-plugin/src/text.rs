@@ -16,13 +16,30 @@ pub const LANGUAGE: &str = "en";
 pub const NOTE: &str = "_note";
 
 /// Each catalog: (language, its JSON text). English is the first.
-pub const CATALOGS: [(&str, &str); 7] = [
+pub const CATALOGS: [(&str, &str); 24] = [
     ("en", include_str!("../locales/en.json")),
+    ("ar", include_str!("../locales/ar.json")),
+    ("bg", include_str!("../locales/bg.json")),
+    ("cs", include_str!("../locales/cs.json")),
+    ("da", include_str!("../locales/da.json")),
     ("de", include_str!("../locales/de.json")),
     ("es", include_str!("../locales/es.json")),
+    ("fi", include_str!("../locales/fi.json")),
     ("fr", include_str!("../locales/fr.json")),
+    ("hi", include_str!("../locales/hi.json")),
+    ("hu", include_str!("../locales/hu.json")),
     ("it", include_str!("../locales/it.json")),
     ("ja", include_str!("../locales/ja.json")),
+    ("ko", include_str!("../locales/ko.json")),
+    ("nl", include_str!("../locales/nl.json")),
+    ("no", include_str!("../locales/no.json")),
+    ("pl", include_str!("../locales/pl.json")),
+    ("pt", include_str!("../locales/pt.json")),
+    ("ro", include_str!("../locales/ro.json")),
+    ("ru", include_str!("../locales/ru.json")),
+    ("sv", include_str!("../locales/sv.json")),
+    ("tr", include_str!("../locales/tr.json")),
+    ("uk", include_str!("../locales/uk.json")),
     ("zh-CN", include_str!("../locales/zh-CN.json")),
 ];
 
@@ -43,6 +60,8 @@ fn index_of(lang: &str) -> usize {
     let wanted = match primary {
         "zh" if traditional && !tag.contains("-hans") => "en",
         "zh" => "zh-CN",
+        // The Norwegian catalog is Bokmål; a Nynorsk reader gets it too, instead of English.
+        "nb" | "nn" => "no",
         other => other,
     };
     CATALOGS.iter().position(|(l, _)| *l == wanted).unwrap_or(0)
