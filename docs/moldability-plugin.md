@@ -202,9 +202,10 @@ SolidCraft is opened only from a desk session or with the owner's leave for the 
 ## README screenshots
 
 Seven pictures of the plugin in SolidCraft, the set of the machinability README (CamCraftLabs#431).
-They were taken on 2026-12-16 in SolidCraft 0.65.0 (macOS) with the plugin installed from its
-`v0.1.0` release through **Install from URL…**, a work folder with a neutral name, and the dialog's
-defaults (injection, PP, pull +Z). The window was 1392 x 1200 points with the Browser folded and
+Picture 02 was taken on 2026-12-16 in SolidCraft 0.65.0. The other six were taken again on
+2026-12-19 in SolidCraft 0.68.0 (macOS) with the plugin's `v0.3.0` release (CamCraftLabs#708), an
+empty work folder, and the dialog's defaults (injection, PP, pull +Z). The window was 1600 x 1366
+points with the Browser folded, the origin hidden, the plugin's panel floating at 600 x 1184 points and
 the machinability panel off, so the panel header names Moldability; the five model pictures are the
 window below the top bar and ribbon, scaled to 1200 x 900, and the two install pictures are cropped
 to their dialog. Open the SolidCraft window only from a desk session with a screen, or from a job
@@ -215,21 +216,20 @@ Mac App Store build (CamCraftLabs#307), and the picture `02` is that dialog.
 The sample part of 05, 06 and 07 is made in SolidCraft (mm) from `solid.box` 80 x 50 x 22 at
 (-40, -25, 0), a `cut` box 76 x 46 x 21 at (-38, -23, 2) (2 mm walls, open top), a `join` cylinder
 D12 x 15 at (22, 0, 1) with a `cut` D3 x 20 at (22, 0, -1) (a boss), a `join` box 36 x 2 x 15 at
-(-34, -1, 1) (a rib) and a `cut` box 12 x 4 x 6 at (-6, 22, 9) (a window in the +Y wall): 8
+(-34, -1, 1) (a rib) and a `cut` box 12 x 4 x 6 at (-6, 22, 9) (a window in the +Y wall): 10
 findings. 08 and 09 are `tools/mold-parts/wall.json` and `clean.json`.
 
 | File in `release/solidcraft-moldability/repo/docs/images/` | What to do | What it must show |
 |---|---|---|
 | `02-install-from-github.png` | Type the repository in the install dialog | The dialog with `mkinney/solidcraft-moldability` |
 | `03-permission-screen.png` | **Review package** | The version, the `file` command group and the folder request; not the chosen folder's path |
-| `05-checked-count-and-findings.png` | The sample part, **Moldability** | The panel with the count (8 findings) and the first rows |
+| `05-checked-count-and-findings.png` | The sample part, **Moldability** | The panel with the count (10 findings) and the first rows |
 | `06-draft-marked-on-model.png` | The sample part, click the inside draft finding | Its faces selected |
 | `07-undercut-marked-on-model.png` | The sample part, click the undercut finding | Its faces selected (the sides of the window in the wall) |
 | `08-thin-wall-marked-on-model.png` | `wall.json`, click the wall finding | The finding's faces selected |
 | `09-clean-part-no-problems.png` | `clean.json` | "No problems found for this process, material and pull." |
 
-The panel gives a count of findings and no score, so there is no score picture to take; the list
-has no "fix applied" picture yet. Save PNGs at most 1600 pixels wide (the machinability
+The list has no "fix applied" picture yet. Save PNGs at most 1600 pixels wide (the machinability
 set is 1400 wide), with no account name, private file or path in view; crop the install pictures to
 their dialog.
 
