@@ -7,6 +7,8 @@
     {"subject": "canned-cycle R", "qualifier": "", "predicate": "word_meaning", "object": "retract position along axis perpendicular to active plane", "source": "LinuxCNC Documentation (PDF)", "page": 962},
   "length_offset_takes_axes":
     {"subject": "G43.1", "qualifier": "", "predicate": "requires_word", "object": "axis words", "source": "LinuxCNC Documentation (PDF)", "page": 952},
+  "dynamic_comp":
+    {"subject": "G41.1", "qualifier": "", "predicate": "is_a", "object": "dynamic cutter compensation left of path", "source": "LinuxCNC Documentation (PDF)", "page": 951},
   "rules": [
     {"check": "modal-group", "group": "G3 (distance mode)", "codes": ["G90", "G91"], "severity": "error",
      "fact": {"subject": "G", "qualifier": "", "predicate": "same_block", "object": "unlimited count, maximum one per modal group", "source": "LinuxCNC Documentation (PDF)", "page": 920}},
@@ -83,6 +85,43 @@
     {"check": "arc-radius-endpoint", "severity": "error",
      "fact": {"subject": "G2", "qualifier": "radius-format", "predicate": "alarm_if", "object": "endpoint equals current position", "source": "LinuxCNC Documentation (PDF)", "page": 937}},
     {"check": "arc-no-size", "severity": "error",
-     "fact": {"subject": "G2", "qualifier": "center-format", "predicate": "alarm_if", "object": "no center offsets are programmed", "source": "LinuxCNC Documentation (PDF)", "page": 934}}
+     "fact": {"subject": "G2", "qualifier": "center-format", "predicate": "alarm_if", "object": "no center offsets are programmed", "source": "LinuxCNC Documentation (PDF)", "page": 934}},
+
+    {"check": "comp-already-on", "codes": ["G41"], "severity": "error",
+     "fact": {"subject": "G41", "qualifier": "", "predicate": "alarm_if", "object": "cutter compensation is already active", "source": "LinuxCNC Documentation (PDF)", "page": 951}},
+    {"check": "comp-already-on", "codes": ["G41.1"], "severity": "error",
+     "fact": {"subject": "G41.1", "qualifier": "", "predicate": "alarm_if", "object": "cutter compensation is already active", "source": "LinuxCNC Documentation (PDF)", "page": 951}},
+    {"check": "comp-already-on", "codes": ["G42"], "severity": "error",
+     "fact": {"subject": "G42", "qualifier": "", "predicate": "alarm_if", "object": "cutter compensation is already active", "source": "LinuxCNC Documentation (PDF)", "page": 951}},
+    {"check": "comp-already-on", "codes": ["G42.1"], "severity": "error",
+     "fact": {"subject": "G42.1", "qualifier": "", "predicate": "alarm_if", "object": "cutter compensation is already active", "source": "LinuxCNC Documentation (PDF)", "page": 951}},
+    {"check": "comp-plane", "codes": ["G41"], "planes": ["G19"], "severity": "error",
+     "fact": {"subject": "G41", "qualifier": "", "predicate": "alarm_if", "object": "YZ plane (G19) is active", "source": "LinuxCNC Documentation (PDF)", "page": 951}},
+    {"check": "comp-plane", "codes": ["G41.1"], "planes": ["G19"], "severity": "error",
+     "fact": {"subject": "G41.1", "qualifier": "", "predicate": "alarm_if", "object": "YZ plane (G19) is active", "source": "LinuxCNC Documentation (PDF)", "page": 951}},
+    {"check": "comp-plane", "codes": ["G42"], "planes": ["G19"], "severity": "error",
+     "fact": {"subject": "G42", "qualifier": "", "predicate": "alarm_if", "object": "YZ plane (G19) is active", "source": "LinuxCNC Documentation (PDF)", "page": 951}},
+    {"check": "comp-plane", "codes": ["G42.1"], "planes": ["G19"], "severity": "error",
+     "fact": {"subject": "G42.1", "qualifier": "", "predicate": "alarm_if", "object": "YZ plane (G19) is active", "source": "LinuxCNC Documentation (PDF)", "page": 951}},
+    {"check": "comp-words", "codes": ["G41.1"], "words": "D", "severity": "error",
+     "fact": {"subject": "G41.1", "qualifier": "", "predicate": "requires_word", "object": "D", "source": "LinuxCNC Documentation (PDF)", "page": 951}},
+    {"check": "comp-words", "codes": ["G42.1"], "words": "D", "severity": "error",
+     "fact": {"subject": "G42.1", "qualifier": "", "predicate": "requires_word", "object": "D", "source": "LinuxCNC Documentation (PDF)", "page": 951}},
+    {"check": "code-under-comp", "codes": ["G54", "G55", "G56", "G57", "G58", "G59", "G59.1", "G59.2", "G59.3"], "severity": "error",
+     "fact": {"subject": "G54", "qualifier": "", "predicate": "alarm_if", "object": "cutter compensation is active", "source": "LinuxCNC Documentation (PDF)", "page": 955}},
+    {"check": "code-under-comp", "codes": ["G28"], "severity": "error",
+     "fact": {"subject": "G28", "qualifier": "", "predicate": "alarm_if", "object": "cutter compensation is active", "source": "LinuxCNC Documentation (PDF)", "page": 945}},
+    {"check": "code-under-comp", "codes": ["G38.2"], "severity": "error",
+     "fact": {"subject": "G38.2", "qualifier": "", "predicate": "alarm_if", "object": "cutter compensation is active", "source": "LinuxCNC Documentation (PDF)", "page": 950}},
+    {"check": "code-under-comp", "codes": ["G38.3"], "severity": "error",
+     "fact": {"subject": "G38.3", "qualifier": "", "predicate": "alarm_if", "object": "cutter compensation is active", "source": "LinuxCNC Documentation (PDF)", "page": 950}},
+    {"check": "code-under-comp", "codes": ["G38.4"], "severity": "error",
+     "fact": {"subject": "G38.4", "qualifier": "", "predicate": "alarm_if", "object": "cutter compensation is active", "source": "LinuxCNC Documentation (PDF)", "page": 950}},
+    {"check": "code-under-comp", "codes": ["G38.5"], "severity": "error",
+     "fact": {"subject": "G38.5", "qualifier": "", "predicate": "alarm_if", "object": "cutter compensation is active", "source": "LinuxCNC Documentation (PDF)", "page": 950}},
+    {"check": "code-under-comp", "codes": ["G30"], "severity": "error",
+     "fact": {"subject": "G30", "qualifier": "", "predicate": "alarm_if", "object": "cutter compensation is active", "source": "LinuxCNC Documentation (PDF)", "page": 946}},
+    {"check": "comp-arc", "at": "cancel", "severity": "error",
+     "fact": {"subject": "G40", "qualifier": "", "predicate": "alarm_if", "object": "G2 or G3 arc follows G40", "source": "LinuxCNC Documentation (PDF)", "page": 950}}
   ]
 }

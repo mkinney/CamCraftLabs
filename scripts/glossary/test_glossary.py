@@ -34,6 +34,15 @@ PARTIAL = {'solidcraft': {'de', 'ko'}, 'camcraft': set()}  # partial catalogs: a
 SECOND_PASS = 'hi id th he bg tr'.split()
 # languages whose book rows all came with the third pass; their older termbase rows were not read again for this rule
 THIRD_PASS = 'ar cs da el fa fi hu it ko no pl pt ru uk vi'.split()
+PRODUCTS = ['machinability', 'moldability', 'make-parametric', 'nc2sc']
+PRODUCT_DOMAINS = {'molding', 'casting', 'machining', 'tooling', 'workholding', 'sheet-metal', 'parameters',
+                   'gcode', 'cam', 'cutting', 'edm'}
+PRODUCT_COLUMNS = 'rank term risk domain meaning projects confused_with'.split()
+
+
+def term_key(term):
+    """Spaces, hyphens, case and a plural s do not make a new term."""
+    return re.sub(r'[- ]', '', term.lower()).rstrip('s')
 
 
 def rows(name):
@@ -67,6 +76,13 @@ def denies_sense(row):
     return row['confidence'] != APP_UI and bool(re.search(r'\bnot (a|an|the) ', row['note']))
 
 
+def note_is_not_a_pass_note(row):
+    """Two kinds of row may say `not the ...`. An agent row (#756) tells its word from a neighbour's. A catalog row that
+    the cross-check marked keeps the app's word, because another word would misquote the app (593-glossary-xcheck.md)."""
+    return row['origin'] == 'agent' or (row['origin'] in ('solidcraft', 'camcraft')
+                                        and 'x-check 2026-12-19:' in row['note'])
+
+
 class GlossaryFiles(unittest.TestCase):
     def test_files_stay_under_400_lines(self):
         for name in os.listdir(ROOT):
@@ -82,6 +98,27 @@ class GlossaryFiles(unittest.TestCase):
             self.assertIn(t['risk'], {'high', 'medium', 'low'})
             self.assertTrue(t['meaning'])
             self.assertEqual(int(t['total_strings']), int(t['camcraft_strings']) + int(t['solidcraft_strings']))
+
+    def test_product_terms_have_the_fields_and_add_no_duplicate(self):
+        lines, terms = rows('terms-products.tsv')
+        body = [l.split('\t') for l in lines if not l.startswith('#')]
+        self.assertEqual(body[0], PRODUCT_COLUMNS)
+        for cells in body[1:]:
+            self.assertEqual(len(cells), len(PRODUCT_COLUMNS), cells)
+        old = rows('terms.tsv')[1] + rows('terms-more.tsv')[1]
+        first = int(old[-1]['rank']) + 1
+        self.assertEqual([int(t['rank']) for t in terms], list(range(first, first + len(terms))))
+        keys = [term_key(t['term']) for t in terms]
+        taken = {term_key(t['term']) for t in old}  # the old files have their own plural pairs (jaw, jaws)
+        self.assertEqual(sorted({k for k in keys if keys.count(k) > 1 or k in taken}), [])
+        for t in terms:
+            self.assertTrue(t['meaning'], t['term'])
+            self.assertIn(t['domain'], PRODUCT_DOMAINS, t['term'])
+            used = t['projects'].split('+')
+            self.assertEqual(used, [p for p in PRODUCTS if p in used], t['term'] + ': known products, in order')
+            self.assertIn(t['risk'], {'high', 'medium'}, t['term'])
+            self.assertEqual(t['risk'] == 'high', bool(t['confused_with']),
+                             t['term'] + ': high risk names what it is confused with')
 
     def test_each_language_has_every_term_with_a_source_or_a_reason(self):
         _, terms = rows('terms.tsv')
@@ -207,8 +244,14 @@ class GlossaryFiles(unittest.TestCase):
         """A note may name a near sense; one that says `not a ...` describes a word for rejected-senses.tsv."""
         denied = [(r['language'], r['term'], r['native_term']) for lg in SECOND_PASS + THIRD_PASS
                   for r in termbase.language_rows(ROOT, lg)
-                  if denies_sense(r) and not (lg in THIRD_PASS and r['origin'] == 'termbase')]
+                  if denies_sense(r) and not note_is_not_a_pass_note(r)
+                  and not (lg in THIRD_PASS and r['origin'] == 'termbase')]
         self.assertEqual(denied, [])
+        xcheck = "x-check 2026-12-19: 'welds', not the welded frame"
+        for origin, note, skipped in (('agent', 'in a hole; not the height', True), ('solidcraft', xcheck, True),
+                                      ('solidcraft', 'burr, not the operation', False), ('books', xcheck, False),
+                                      ('wikidata', xcheck, False)):
+            self.assertEqual(note_is_not_a_pass_note({'origin': origin, 'note': note}), skipped, (origin, note))
         for note in ('sense: a drilling cycle, not a lead-in move', 'label of burr, not the operation'):
             self.assertTrue(denies_sense({'confidence': 'low', 'note': note}), note)
         for note, conf in (('sense: clamping', 'low'), ('CAD sense; not shop-reviewed', APP_UI), ('', 'low')):

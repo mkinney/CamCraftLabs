@@ -106,7 +106,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 346	direction	cutting direction or move direction	es	Dirección	SolidCraft assets/locales/es.json@cd69142937 Direction	app UI string	CAD sense; not shop-reviewed
 347	arc	part of a circle	es	Arco	SolidCraft assets/locales/es.json@cd69142937 ui.arc	app UI string	CAD sense; not shop-reviewed
 353	detail view	enlarged view of a small area	es	Vista de detalle	SolidCraft assets/locales/es.json@cd69142937 Detail View	app UI string	CAD sense; not shop-reviewed
-356	feature control frame	box holding a geometric tolerance	es	GD&T	SolidCraft assets/locales/es.json@cd69142937 cmd.drawing.gdt	app UI string	CAD sense; not shop-reviewed
+356	feature control frame	box holding a geometric tolerance	es	GD&T	SolidCraft assets/locales/es.json@cd69142937 cmd.drawing.gdt	app UI string	CAD sense; not shop-reviewed; x-check 2026-12-19: names the discipline, not the frame; suggested: Marco de tolerancia geométrica
 359	first angle	projection method used mainly in Europe	es	Primer diedro	SolidCraft assets/locales/es.json@cd69142937 ui.first_angle	app UI string	CAD sense; not shop-reviewed
 365	outside diameter	outer diameter of a turned part	es	Diámetro exterior	SolidCraft assets/locales/es.json@cd69142937 shaft_spline.hub_diameter	app UI string	CAD sense; not shop-reviewed
 375	thickness	wall or sheet thickness	es	Espesor	SolidCraft assets/locales/es.json@cd69142937 parts.dimension.thickness	app UI string	CAD sense; not shop-reviewed; catalog varies; also: Grosor

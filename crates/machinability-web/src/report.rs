@@ -95,18 +95,6 @@ pub fn error(e: &str) -> String {
     json!({ "ok": false, "error": e }).to_string()
 }
 
-/// Refuses a part too large for the browser.
-pub fn check_size(brep: &machinability::brep::Brep) -> Result<(), String> {
-    let tris = step::triangle_count(brep);
-    if tris > step::MAX_TRIANGLES {
-        return Err(format!(
-            "the part has {tris} mesh triangles; the browser analysis takes at most {}. Use the command-line tool",
-            step::MAX_TRIANGLES
-        ));
-    }
-    Ok(())
-}
-
 /// Rounds to 1 micrometre, which keeps the JSON short and is far below the mesh deflection.
 fn r3(x: f64) -> f64 {
     (x * 1000.0).round() / 1000.0
@@ -117,7 +105,6 @@ pub fn analyze_json(name: &str, step_text: &str, options: &str) -> String {
     let run = || -> Result<Value, String> {
         let s = settings(options)?;
         let brep = step::read(step_text)?;
-        check_size(&brep)?;
         let a = machinability::analyze(name, &brep, &s)?;
         let fixes = machinability::holefix::offers(&brep, &a, &s);
         let mut out = answer(&brep, step_text, a);

@@ -7,6 +7,7 @@ use crate::cyl;
 use crate::geom::{Mesh, add, dot, scale};
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::Settings;
+use crate::text::{f1, f2, faces_near, tr};
 use crate::walls::samples_of;
 
 /// A probe must find the round outside on at least this share of the bore wall probes.
@@ -59,16 +60,18 @@ pub fn thin(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings)
         }
         let (measure, limit) = if t < s.min_wall - 1e-6 {
             (
-                format!("wall {t:.2} mm"),
-                format!("{} mm or more", s.min_wall),
+                tr!("tube.thin.measure", t = f2(t)),
+                tr!("limit.mm", limit = s.min_wall),
             )
         } else {
             (
-                format!(
-                    "height {height:.1} mm, wall {t:.2} mm: ratio {:.1}",
-                    height / t
+                tr!(
+                    "tube.tall.measure",
+                    height = f1(height),
+                    t = f2(t),
+                    ratio = f1(height / t)
                 ),
-                format!("ratio {} or less", s.max_wall_ratio),
+                tr!("limit.ratio", limit = s.max_wall_ratio),
             )
         };
         let faces: Vec<usize> = g.faces.iter().copied().chain(outside).collect();
@@ -77,11 +80,13 @@ pub fn thin(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings)
             HitSpec {
                 rule: "MACH-THIN-CYL-WALL",
                 severity: None,
-                what: format!(
-                    "round wall of a bore D{:.1} is {t:.2} mm thick and {height:.1} mm high",
-                    2.0 * g.radius
+                what: tr!(
+                    "tube.what",
+                    d = f1(2.0 * g.radius),
+                    t = f2(t),
+                    height = f1(height)
                 ),
-                detail: format!("faces {faces:?} near {}", p3(g.centre)),
+                detail: faces_near(&format!("{faces:?}"), &p3(g.centre)),
                 measure: Some((measure, limit)),
                 extra: String::new(),
                 faces,

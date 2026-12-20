@@ -1,0 +1,172 @@
+# provenance: agent translation of the product terms (CamCraftLabs#756, step 2) into zh-CN by claude-opus-5-5; no book, termbase or catalog was read and no native speaker has checked it. Any sourced row for the same term comes first.
+rank	term	meaning	language	native_term	source	confidence	note
+399	mold	hollow tool whose closed halves give a molded or cast part its shape	zh-CN	模具	agent claude-opus-5-5 2026-12-19	agent	a casting mold is 铸型
+400	injection molding	forming a part by forcing molten plastic into a closed mold	zh-CN	注塑成型	agent claude-opus-5-5 2026-12-19	agent	also: 注射成型
+401	compression molding	forming a part by pressing a charge of material in a heated mold as it closes	zh-CN	压缩成型	agent claude-opus-5-5 2026-12-19	agent	also: 模压成型
+402	transfer molding	forming a part by pushing material from a pot through channels into an already closed mold	zh-CN	传递成型	agent claude-opus-5-5 2026-12-19	agent	also: 压注成型
+403	rotational molding	making a hollow part by turning a heated mold that holds plastic powder or liquid	zh-CN	滚塑成型	agent claude-opus-5-5 2026-12-19	agent	also: 旋转成型
+404	silicone mold	flexible mold cast in silicone rubber around a master	zh-CN	硅胶模具	agent claude-opus-5-5 2026-12-19	agent	
+405	two-plate mold	mold that opens at one parting plane, with runner and part released together	zh-CN	两板模	agent claude-opus-5-5 2026-12-19	agent	
+406	three-plate mold	mold with an extra moving plate, so the runner and the part release at two separate openings	zh-CN	三板模	agent claude-opus-5-5 2026-12-19	agent	
+407	fixed half	side of the mold that stays still on the press, on the material inlet side	zh-CN	定模	agent claude-opus-5-5 2026-12-19	agent	also: 前模
+408	moving half	side of the mold that travels with the press and usually carries the ejectors	zh-CN	动模	agent claude-opus-5-5 2026-12-19	agent	also: 后模
+409	parting line	line on the part where the mold halves meet and leave a mark	zh-CN	分型线	agent claude-opus-5-5 2026-12-19	agent	
+410	parting plane	flat surface along which the mold halves separate	zh-CN	分型面	agent claude-opus-5-5 2026-12-19	agent	
+411	pull direction	direction in which a mold half or slide moves away from the part	zh-CN	脱模方向	agent claude-opus-5-5 2026-12-19	agent	also: 开模方向
+412	shut-off	place where the two mold halves touch each other to seal off a hole or opening in the part	zh-CN	碰穿面	agent claude-opus-5-5 2026-12-19	agent-doubt	flat contact; sloped contact is 插穿面, the general word is 封胶面
+413	core pin	slender pin in the mold that forms a hole in the part	zh-CN	型芯销	agent claude-opus-5-5 2026-12-19	agent	also: 镶针
+414	side action	mold piece that moves sideways before opening, to free an undercut	zh-CN	侧向抽芯	agent claude-opus-5-5 2026-12-19	agent	
+415	slider	block that slides across the pull direction to form and then release an undercut	zh-CN	滑块	agent claude-opus-5-5 2026-12-19	agent	
+416	lifter	angled piece that moves with the ejectors to release an inside undercut	zh-CN	斜顶	agent claude-opus-5-5 2026-12-19	agent	
+417	ejector	mechanism that pushes the finished part out of the mold	zh-CN	顶出机构	agent claude-opus-5-5 2026-12-19	agent	also: 推出机构
+418	ejector pin	pin that pushes the part or runner out of the opened mold	zh-CN	顶针	agent claude-opus-5-5 2026-12-19	agent	also: 推杆
+419	gate	narrow opening where the material passes from the runner into the cavity	zh-CN	浇口	agent claude-opus-5-5 2026-12-19	agent	
+420	edge gate	gate in the side of the part at the parting plane	zh-CN	侧浇口	agent claude-opus-5-5 2026-12-19	agent	
+421	fan gate	wide, thin gate that spreads out from the runner into the part	zh-CN	扇形浇口	agent claude-opus-5-5 2026-12-19	agent	
+422	tunnel gate	gate drilled below the parting plane that shears off as the mold opens (also submarine gate)	zh-CN	潜伏式浇口	agent claude-opus-5-5 2026-12-19	agent	also: 隧道式浇口
+423	tab gate	gate that feeds a small extra lug on the part, which is cut off afterwards	zh-CN	护耳浇口	agent claude-opus-5-5 2026-12-19	agent-doubt	
+424	pin gate	very small round gate that enters a face of the part straight from a drop, typical of three-plate molds	zh-CN	点浇口	agent claude-opus-5-5 2026-12-19	agent	
+425	runner	channel that carries material from the sprue to the gates	zh-CN	分流道	agent claude-opus-5-5 2026-12-19	agent	in a casting mold: 横浇道
+426	sprue plate	plate of a three-plate mold on the nozzle side, with the nozzle seat and the sprue	zh-CN	浇口板	agent claude-opus-5-5 2026-12-19	agent-doubt	check which plate of the mold the text means
+427	sprue	main channel from the nozzle or pouring point to the runners	zh-CN	主流道	agent claude-opus-5-5 2026-12-19	agent	in a casting mold: 直浇道
+428	cold-slug well	short pocket at the end of a flow channel that catches the chilled first material	zh-CN	冷料井	agent claude-opus-5-5 2026-12-19	agent	also: 冷料穴
+429	nozzle seat	shaped recess in the mold that the press nozzle seals against	zh-CN	喷嘴座	agent claude-opus-5-5 2026-12-19	agent-doubt	
+430	vent	very shallow gap that lets trapped air leave the cavity	zh-CN	排气槽	agent claude-opus-5-5 2026-12-19	agent	
+431	flash	thin unwanted skin of material that leaks out between mold faces	zh-CN	飞边	agent claude-opus-5-5 2026-12-19	agent	also: 披锋
+432	ejection	pushing the finished part out of the mold	zh-CN	顶出	agent claude-opus-5-5 2026-12-19	agent	also: 推出
+433	sink mark	shallow dent on a surface, caused by a thick section shrinking as it cools	zh-CN	缩痕	agent claude-opus-5-5 2026-12-19	agent	also: 缩水
+434	weld line	visible and often weaker seam where two flow fronts meet	zh-CN	熔接痕	agent claude-opus-5-5 2026-12-19	agent	also: 熔接线
+435	short shot	part that is incomplete because the material did not fill the whole cavity	zh-CN	短射	agent claude-opus-5-5 2026-12-19	agent	also: 欠注
+436	void	empty bubble trapped inside a wall or casting	zh-CN	气泡	agent claude-opus-5-5 2026-12-19	agent	also: 空洞; in a casting 缩孔 or 气孔 by cause
+437	warpage	distortion of a part out of its intended shape as it cools or cures	zh-CN	翘曲	agent claude-opus-5-5 2026-12-19	agent	
+438	shrinkage	reduction in size as material cools or cures, which the mold must allow for	zh-CN	收缩	agent claude-opus-5-5 2026-12-19	agent	the rate: 收缩率
+439	wall thickness	distance through a wall of the part	zh-CN	壁厚	agent claude-opus-5-5 2026-12-19	agent	
+440	nominal wall	the wall thickness a molded part is designed around	zh-CN	公称壁厚	agent claude-opus-5-5 2026-12-19	agent	also: 基本壁厚
+441	flow leader	locally thicker channel in a wall that helps material reach far areas	zh-CN	导流筋	agent claude-opus-5-5 2026-12-19	agent-doubt	
+442	flow path	route the material travels from the gate to a place in the cavity	zh-CN	流动路径	agent claude-opus-5-5 2026-12-19	agent	the length: 流程
+443	snap fit	joint where a flexible hook deflects and then catches to hold two parts	zh-CN	卡扣连接	agent claude-opus-5-5 2026-12-19	agent	also: 卡扣
+444	snap arm	flexible cantilever that carries the hook of a snap fit	zh-CN	卡扣臂	agent claude-opus-5-5 2026-12-19	agent-doubt	
+445	hook	raised catch at the free end of a snap arm	zh-CN	卡钩	agent claude-opus-5-5 2026-12-19	agent	also: 倒钩
+446	living hinge	thin flexible web of the same plastic that joins two sections and bends repeatedly	zh-CN	活动铰链	agent claude-opus-5-5 2026-12-19	agent	one piece with the part; also: 一体式铰链
+447	hinge land	length of the thin web of a living hinge, measured across the fold line	zh-CN	铰链薄片宽度	agent claude-opus-5-5 2026-12-19	agent-doubt	describes the size; no settled shop word known
+448	vent land	short shallow length of a vent, between the cavity and its deeper relief	zh-CN	排气槽封胶段	agent claude-opus-5-5 2026-12-19	agent-doubt	
+449	texture	fine pattern on a mold face that transfers to the part surface	zh-CN	纹理	agent claude-opus-5-5 2026-12-19	agent	on a mold also: 咬花, 晒纹
+450	master	original model around which a flexible mold is made	zh-CN	原型	agent claude-opus-5-5 2026-12-19	agent	the model a silicone mold is made around; also 母模, which is the cavity side of a mold too
+451	demold	take the cured or cooled part out of the mold	zh-CN	脱模	agent claude-opus-5-5 2026-12-19	agent	
+452	draw	depth a part or mold core is pulled along the pull direction; also the taper that allows it	zh-CN	拔模深度	agent claude-opus-5-5 2026-12-19	agent-doubt	the depth; the taper is 拔模斜度
+453	cure	set into a solid by chemical reaction	zh-CN	固化	agent claude-opus-5-5 2026-12-19	agent	
+454	resin	liquid or raw polymer that is cured or molded into a part	zh-CN	树脂	agent claude-opus-5-5 2026-12-19	agent	
+455	elastomer	rubber-like material that returns to shape after stretching	zh-CN	弹性体	agent claude-opus-5-5 2026-12-19	agent	
+456	glass-filled	plastic reinforced with short glass fibres	zh-CN	玻纤增强	agent claude-opus-5-5 2026-12-19	agent	also: 加玻纤
+457	melt temperature	temperature of the molten plastic as it enters the mold	zh-CN	熔体温度	agent claude-opus-5-5 2026-12-19	agent	also: 料温
+458	mold temperature	temperature the mold surface is held at	zh-CN	模具温度	agent claude-opus-5-5 2026-12-19	agent	also: 模温
+459	service temperature	temperature the finished part must withstand in use	zh-CN	使用温度	agent claude-opus-5-5 2026-12-19	agent	
+460	Shore hardness	hardness scale for rubber and soft plastics, read by an indenter	zh-CN	邵氏硬度	agent claude-opus-5-5 2026-12-19	agent	
+461	clamp force	force that holds the mold shut against the filling pressure	zh-CN	锁模力	agent claude-opus-5-5 2026-12-19	agent	also: 合模力
+462	gravity casting	pouring liquid metal into a mold so that it fills under its own weight	zh-CN	重力铸造	agent claude-opus-5-5 2026-12-19	agent	
+463	gating system	the sprue, runners and ingates that lead metal into a casting mold	zh-CN	浇注系统	agent claude-opus-5-5 2026-12-19	agent	
+464	ingate	opening where metal passes from the runner into the casting	zh-CN	内浇道	agent claude-opus-5-5 2026-12-19	agent	also: 内浇口
+465	pouring basin	cup at the top of the sprue that receives the poured metal	zh-CN	浇口盆	agent claude-opus-5-5 2026-12-19	agent	also: 外浇口
+466	pour spout	funnel-like opening where liquid is poured into a mold	zh-CN	浇注口	agent claude-opus-5-5 2026-12-19	agent-doubt	
+467	crucible	vessel in which metal is melted and from which it is poured	zh-CN	坩埚	agent claude-opus-5-5 2026-12-19	agent	
+468	choke	narrowest section of the gating system, which limits the pour rate	zh-CN	阻流截面	agent claude-opus-5-5 2026-12-19	agent-doubt	the narrowest section of the gating system
+469	pour rate	amount of liquid entering the mold per second	zh-CN	浇注速度	agent claude-opus-5-5 2026-12-19	agent	by volume per second: 浇注流量
+470	riser	reservoir of extra metal that feeds a thick section while it freezes (also feeder)	zh-CN	冒口	agent claude-opus-5-5 2026-12-19	agent	
+471	feeder	reservoir or channel that supplies metal to a shrinking section of a casting	zh-CN	补缩冒口	agent claude-opus-5-5 2026-12-19	agent	also: 冒口
+472	hot spot	thick place that freezes last and tends to form shrinkage defects	zh-CN	热节	agent claude-opus-5-5 2026-12-19	agent	
+473	junction	place where walls or ribs meet	zh-CN	壁连接处	agent claude-opus-5-5 2026-12-19	agent	also: 接头
+474	chill	metal insert that draws heat to make a spot freeze sooner; also over-hard metal from fast cooling	zh-CN	冷铁	agent claude-opus-5-5 2026-12-19	agent	the insert only; the over-hard metal is 白口
+475	porosity	many small holes left inside a casting by gas or shrinkage	zh-CN	气孔	agent claude-opus-5-5 2026-12-19	agent	gas pores; shrinkage pores are 缩松, the general word is 孔隙
+476	tap drill	drill that makes the hole a tap then threads	zh-CN	螺纹底孔钻头	agent claude-opus-5-5 2026-12-19	agent	also: 底孔钻
+477	thread engagement	length or share of the thread that actually holds between screw and hole	zh-CN	螺纹旋合长度	agent claude-opus-5-5 2026-12-19	agent	
+478	thread depth	length of full thread measured into the hole	zh-CN	螺纹深度	agent claude-opus-5-5 2026-12-19	agent	in a hole; not the height of the thread profile (牙型高度)
+479	full thread	thread cut to its complete form, not the partial lead at the end	zh-CN	完整螺纹	agent claude-opus-5-5 2026-12-19	agent	
+480	taper tap	hand tap with a long lead chamfer, used to start a thread	zh-CN	头锥	agent claude-opus-5-5 2026-12-19	agent	the first tap of a hand set; not a taper-thread tap (锥螺纹丝锥)
+481	plug tap	tap with a medium lead chamfer for general use	zh-CN	二锥	agent claude-opus-5-5 2026-12-19	agent	the second tap of a hand set
+482	bottoming tap	tap with a very short lead chamfer that threads close to the bottom of a blind hole	zh-CN	三锥	agent claude-opus-5-5 2026-12-19	agent-doubt	the third tap of a hand set; cuts close to the bottom; also: 平底丝锥
+483	pipe thread	thread form for sealing pipe joints, often tapered	zh-CN	管螺纹	agent claude-opus-5-5 2026-12-19	agent	
+484	clearance hole	hole slightly larger than the screw so it passes through freely	zh-CN	螺钉过孔	agent claude-opus-5-5 2026-12-19	agent	also: 间隙孔
+485	through hole	hole that goes completely through the material	zh-CN	通孔	agent claude-opus-5-5 2026-12-19	agent	
+486	blind hole	hole that ends inside the material	zh-CN	盲孔	agent claude-opus-5-5 2026-12-19	agent	
+487	spot face	shallow flat machined around a hole so a screw head or washer seats squarely	zh-CN	锪平面	agent claude-opus-5-5 2026-12-19	agent	around a hole; the operation is 锪平
+488	web	thin strip of material left between two holes, pockets or a hole and an edge	zh-CN	间壁	agent claude-opus-5-5 2026-12-19	agent-doubt	the strip between two holes; 腹板 is the web of a beam
+489	edge distance	distance from a hole centre to the nearest edge of the part	zh-CN	边距	agent claude-opus-5-5 2026-12-19	agent	
+490	cap screw	screw with a formed head, often with a hex socket	zh-CN	圆柱头螺钉	agent claude-opus-5-5 2026-12-19	agent	with a hex socket: 内六角圆柱头螺钉
+491	deep pocket	pocket that is deep compared with its width or the tool diameter	zh-CN	深型腔	agent claude-opus-5-5 2026-12-19	agent	also: 深槽
+492	deep hole	hole that is long compared with its diameter	zh-CN	深孔	agent claude-opus-5-5 2026-12-19	agent	
+493	thin wall	wall so thin that it bends or vibrates when cut or does not fill when molded	zh-CN	薄壁	agent claude-opus-5-5 2026-12-19	agent	
+494	inside corner	concave corner, which a round cutter cannot leave sharp	zh-CN	内角	agent claude-opus-5-5 2026-12-19	agent	
+495	outside corner	convex corner of a part	zh-CN	外角	agent claude-opus-5-5 2026-12-19	agent	
+496	floor edge	edge where a pocket floor meets its wall	zh-CN	底边	agent claude-opus-5-5 2026-12-19	agent	where the pocket floor meets its wall
+497	overcut	material removed beyond the model surface (also over-cut)	zh-CN	过切	agent claude-opus-5-5 2026-12-19	agent	
+498	material left	material still standing above the model surface after cutting	zh-CN	残料	agent claude-opus-5-5 2026-12-19	agent	also: 欠切
+499	flip	turn the part over to machine the other side in another setup	zh-CN	翻面	agent claude-opus-5-5 2026-12-19	agent	
+500	re-clamp	release the part and clamp it again in a new position	zh-CN	重新装夹	agent claude-opus-5-5 2026-12-19	agent	also: 二次装夹
+501	ball end mill	end mill whose tip is a half sphere	zh-CN	球头立铣刀	agent claude-opus-5-5 2026-12-19	agent	also: 球刀
+502	lollipop cutter	cutter with a ball tip on a thinner neck, used to reach under overhangs	zh-CN	棒棒糖铣刀	agent claude-opus-5-5 2026-12-19	agent	also: 球形颈铣刀
+503	T-slot cutter	disc-shaped cutter on a narrow neck that widens the bottom of a slot	zh-CN	T型槽铣刀	agent claude-opus-5-5 2026-12-19	agent	
+504	T-slot	slot with a wider cross-section at the bottom, shaped like an inverted T	zh-CN	T型槽	agent claude-opus-5-5 2026-12-19	agent	
+505	thread form	cross-section shape of a thread	zh-CN	牙型	agent claude-opus-5-5 2026-12-19	agent	also: 螺纹牙型
+506	tool table	list of tools and their sizes that a program or control uses	zh-CN	刀具表	agent claude-opus-5-5 2026-12-19	agent	also: 刀具列表
+507	sine plate	hinged plate set to an accurate angle with gauge blocks	zh-CN	正弦台	agent claude-opus-5-5 2026-12-19	agent	also: 正弦规平台
+508	sine vise	vise on a sine plate, for clamping at an accurate angle	zh-CN	正弦虎钳	agent claude-opus-5-5 2026-12-19	agent	
+509	angle plate	right-angled block that holds work square to the table	zh-CN	角铁	agent claude-opus-5-5 2026-12-19	agent	also: 弯板
+510	tilting table	table that can be set or driven to an angle	zh-CN	可倾工作台	agent claude-opus-5-5 2026-12-19	agent	also: 倾斜工作台
+511	rotary table	table that turns the work about an axis, by hand or under control	zh-CN	回转工作台	agent claude-opus-5-5 2026-12-19	agent	also: 转台
+512	flood coolant	generous stream of cutting fluid over the cut	zh-CN	浇注式冷却	agent claude-opus-5-5 2026-12-19	agent	also: 大流量冷却
+513	mist coolant	fine spray of cutting fluid carried by air	zh-CN	喷雾冷却	agent claude-opus-5-5 2026-12-19	agent	
+514	air blast	jet of compressed air that clears chips and cools	zh-CN	吹气	agent claude-opus-5-5 2026-12-19	agent	also: 气冷
+515	chip room	space for chips to collect or escape as the tool cuts	zh-CN	容屑空间	agent claude-opus-5-5 2026-12-19	agent	
+516	quench	cool hot steel quickly to harden it	zh-CN	淬火	agent claude-opus-5-5 2026-12-19	agent	
+517	hardening	heat treatment that makes a metal harder	zh-CN	硬化处理	agent claude-opus-5-5 2026-12-19	agent	by quenching: 淬火
+518	machining intent	what the user states about material, machine, directions and finish before a part is rated	zh-CN	加工要求	agent claude-opus-5-5 2026-12-19	agent-doubt	product word: what the user states before the rating
+519	finding	one problem or note that a check reports about a part or program	zh-CN	检查发现	agent claude-opus-5-5 2026-12-19	agent	product word; also: 问题项
+520	verdict	overall judgement a check gives for a part	zh-CN	结论	agent claude-opus-5-5 2026-12-19	agent	product word
+521	bend relief	small notch at the end of a bend that stops the material tearing	zh-CN	折弯释放槽	agent claude-opus-5-5 2026-12-19	agent	also: 止裂槽
+522	punch	tool that shears or forms sheet by pressing into a die; also to make a hole that way	zh-CN	冲头	agent claude-opus-5-5 2026-12-19	agent	also: 凸模; to punch a hole is 冲孔
+523	press brake	machine that bends sheet between a punch and a die	zh-CN	折弯机	agent claude-opus-5-5 2026-12-19	agent	
+524	bend allowance	length of sheet that a bend takes up, counted when the flat pattern is laid out	zh-CN	折弯余量	agent claude-opus-5-5 2026-12-19	agent-doubt	also: 折弯补偿; 折弯扣除 is bend deduction
+525	parameter	named value that features and dimensions refer to	zh-CN	参数	agent claude-opus-5-5 2026-12-19	agent	
+526	expression	formula that gives a value from numbers and parameters	zh-CN	表达式	agent claude-opus-5-5 2026-12-19	agent	
+527	formula	calculation typed into a value field	zh-CN	公式	agent claude-opus-5-5 2026-12-19	agent	
+528	parameter table	list of a design's parameters with their values	zh-CN	参数表	agent claude-opus-5-5 2026-12-19	agent	
+529	relation	rule that links one value to others	zh-CN	关系式	agent claude-opus-5-5 2026-12-19	agent	also: 关系
+530	driven dimension	reference dimension that only reports a size and cannot set it	zh-CN	从动尺寸	agent claude-opus-5-5 2026-12-19	agent	also: 参考尺寸
+531	sketch dimension	size or angle that controls sketch geometry	zh-CN	草图尺寸	agent claude-opus-5-5 2026-12-19	agent	
+532	feed move	move made at the programmed cutting speed of travel	zh-CN	进给移动	agent claude-opus-5-5 2026-12-19	agent	also: 切削进给
+533	canned cycle	built-in control routine that runs a whole drilling or tapping sequence from one command	zh-CN	固定循环	agent claude-opus-5-5 2026-12-19	agent	
+534	subprogram	separate block of program that the main program calls	zh-CN	子程序	agent claude-opus-5-5 2026-12-19	agent	
+535	macro	control program that uses variables, arithmetic and conditions	zh-CN	宏程序	agent claude-opus-5-5 2026-12-19	agent	also: 宏
+536	control dialect	the particular variant of G-code that one maker's control accepts	zh-CN	控制系统方言	agent claude-opus-5-5 2026-12-19	agent	describes it; say G代码方言 in a text
+537	word	one letter and its number in an NC program	zh-CN	字	agent claude-opus-5-5 2026-12-19	agent	in an NC program: 程序字
+538	decimal point	the separator in a number, which some controls require to read a length in full units	zh-CN	小数点	agent claude-opus-5-5 2026-12-19	agent	
+539	machine position	position measured from the machine's own zero	zh-CN	机床坐标位置	agent claude-opus-5-5 2026-12-19	agent	also: 机械坐标
+540	incremental	positions given as a distance from the previous position	zh-CN	增量	agent claude-opus-5-5 2026-12-19	agent	also: 相对
+541	coordinate rotation	control function that turns the programmed coordinates about a point	zh-CN	坐标旋转	agent claude-opus-5-5 2026-12-19	agent	
+542	polar coordinates	positions given as a radius and an angle	zh-CN	极坐标	agent claude-opus-5-5 2026-12-19	agent	
+543	air cut	trial run with the tool clear of the material	zh-CN	空切	agent claude-opus-5-5 2026-12-19	agent	the trial run: 空运行
+544	deviation	difference between the simulated part and the model	zh-CN	偏差	agent claude-opus-5-5 2026-12-19	agent	
+545	stock block	rectangular piece of raw material that a simulation starts from	zh-CN	毛坯块	agent claude-opus-5-5 2026-12-19	agent	
+546	colour map	part view coloured by how far each place differs from the model	zh-CN	色差图	agent claude-opus-5-5 2026-12-19	agent	also: 偏差云图
+547	laser cutting	cutting sheet with a focused laser beam	zh-CN	激光切割	agent claude-opus-5-5 2026-12-19	agent	
+548	plasma cutting	cutting conductive metal with a jet of ionised gas	zh-CN	等离子切割	agent claude-opus-5-5 2026-12-19	agent	
+549	waterjet cutting	cutting with a very fast jet of water, usually carrying abrasive	zh-CN	水刀切割	agent claude-opus-5-5 2026-12-19	agent	also: 水射流切割
+550	abrasive	hard grit added to a waterjet so that it can cut hard material	zh-CN	磨料	agent claude-opus-5-5 2026-12-19	agent	waterjet shops also: 砂
+551	pierce height	height of the torch above the sheet while it starts the hole	zh-CN	穿孔高度	agent claude-opus-5-5 2026-12-19	agent	
+552	pierce delay	wait after starting the arc or jet until it has gone through	zh-CN	穿孔延时	agent claude-opus-5-5 2026-12-19	agent	
+553	cut height	height of the cutting head above the sheet while cutting	zh-CN	切割高度	agent claude-opus-5-5 2026-12-19	agent	
+554	torch height control	system that keeps the plasma torch at the set height by sensing the arc	zh-CN	割炬高度控制	agent claude-opus-5-5 2026-12-19	agent	also: 弧压调高
+555	assist gas	gas that blows molten material out of a laser cut and protects it	zh-CN	辅助气体	agent claude-opus-5-5 2026-12-19	agent	
+556	overburn	extra travel past the start of a cut hole so that the slug falls free	zh-CN	过烧切割	agent claude-opus-5-5 2026-12-19	agent-doubt	the travel past the start point; 过烧 alone means burnt metal
+557	jet lag	trailing of the lower part of a waterjet behind the upper part	zh-CN	射流滞后	agent claude-opus-5-5 2026-12-19	agent-doubt	
+558	taper compensation	tilting or adjusting the head to counter the slant of the cut edge	zh-CN	锥度补偿	agent claude-opus-5-5 2026-12-19	agent	
+559	micro-joint	tiny uncut link that keeps a cut part in the sheet	zh-CN	微连接	agent claude-opus-5-5 2026-12-19	agent	
+560	skeleton	leftover sheet after the parts are cut out	zh-CN	骨架废料	agent claude-opus-5-5 2026-12-19	agent	also: 废料骨架
+561	slug	piece that drops out when a closed contour is cut	zh-CN	落料废芯	agent claude-opus-5-5 2026-12-19	agent-doubt	the piece that drops out; also: 废芯
+562	marking	shallow scoring or engraving pass that does not cut through	zh-CN	打标	agent claude-opus-5-5 2026-12-19	agent	also: 划线
+563	cut order	sequence in which the contours of a sheet are cut	zh-CN	切割顺序	agent claude-opus-5-5 2026-12-19	agent	
+564	wire offset	sideways shift of the path by the wire radius plus spark gap	zh-CN	电极丝偏移	agent claude-opus-5-5 2026-12-19	agent	also: 丝径补偿
+565	wire guide	fitting that holds and positions the EDM wire above or below the work	zh-CN	导丝器	agent claude-opus-5-5 2026-12-19	agent	also: 导丝嘴
+566	threading point	place where the wire is threaded to start a cut	zh-CN	穿丝点	agent claude-opus-5-5 2026-12-19	agent	
+567	ruled surface	surface made of straight lines joining two curves	zh-CN	直纹面	agent claude-opus-5-5 2026-12-19	agent	
+568	floating plate	middle plate of a three-plate mold: the fixed side of the cavity, which parts from the sprue plate to free the runner	zh-CN	浮动板	agent claude-opus-5-5 2026-12-19	agent-doubt	also: 中间板

@@ -34,7 +34,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 32	table	machine table the work is mounted on (also a data table or plasma table)	de	Maschinentisch	IATE 1627345	high	
 33	nose	tip of a turning insert or of a ball/bull cutter	de			needs book source	no termbase entry in the shop sense
 34	condition	EDM: stored set of generator settings for a cut (also: a rule condition)	de			no source found	book pass: no source found (CIRP EDM sections and lang-de for Erodierparameter, Generatorparameter; nothing)
-35	draft	small taper given to walls so a moulded or cast part releases from the mould	de	Formschraege	IATE 1426819	high	also: Aushebeschraege (IATE 1397709, high)
+35	draft	small taper given to walls so a moulded or cast part releases from the mould	de	Formschräge	IATE 1426819	high	also: Aushebeschräge (IATE 1397709, high); x-check 2026-12-19: spelling corrected from Formschraege (the termbase export spells it so)
 36	lead	lead-in or lead-out move; in threading, axial advance per revolution	de	Steigung	IATE 1627504	medium	thread lead only; not lead-in or lead-out; differs from book: Anfahrweg
 37	work offset	stored zero point of the work on the machine (G54 and others)	de			needs book source	no termbase entry in the shop sense
 38	turning	lathe work, where the part spins and a fixed tool cuts it	de	Drehen	IATE 1212011	medium	
@@ -90,7 +90,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 88	sketch	2D drawing on a plane that features are built from	de	Skizze	IATE 1406164	medium	
 89	axis	straight reference line, or a machine axis	de	Achse	IATE 1401245	medium	
 90	operation	one machining step with one tool and one strategy	de			needs book source	no termbase entry in the shop sense
-91	cavity	mould half or recess that forms the part shape	de	Gesenkhohlraum	IATE 1490349	medium	
+91	cavity	mould half or recess that forms the part shape	de	Gesenkhohlraum	IATE 1490349	low	x-check 2026-12-19: a forging-die cavity; books give Kavität for the mould cavity; suggested: Kavität (needs a source and a native check); was medium
 92	skim	light finishing pass in wire EDM	de			needs book source	no termbase entry in the shop sense
 93	profile	outline of a part or the operation that cuts along that outline	de			needs book source	no termbase entry in the shop sense
 94	cut	one cutting action or the material removed by it	de	Schnitt	IATE 1629481	medium	
@@ -158,7 +158,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 156	pattern	copies of a feature placed in a row or circle	de			needs book source	no termbase entry in the shop sense
 157	vise	machine vise: two jaws that clamp the work on the table	de	Maschinenschraubstock	IATE 1629183	medium	same as book
 158	chamfer	small angled cut that replaces a sharp edge	de	abfasen	IATE 1564991	low	verb form; the feature needs the noun; differs from book: Anfasen; Fase
-159	weld	joint made by fusing metal, or weldment features	de	Schweisse	IATE 1432413	high	
+159	weld	joint made by fusing metal, or weldment features	de	Schweisse	IATE 1432413	low	x-check 2026-12-19: not a standard noun; book and catalog give Schweißnaht; suggested: Schweißnaht (needs a source and a native check); was high
 160	drill	tool, or operation, that makes a round hole by plunging along its axis	de	Bohrer	IATE 1211975	high	
 161	tangent	touching smoothly without a corner	de			needs book source	no termbase entry in the shop sense
 162	spoilboard	sacrificial board on a router table that the tool may cut into	de			needs book source	no termbase entry in the shop sense
@@ -224,17 +224,17 @@ rank	term	meaning	language	native_term	source	confidence	note
 222	spot drill	short stiff drill used to start a hole at an exact location before drilling	de			needs book source	no termbase entry in the shop sense
 223	stock to leave	material deliberately left on for a later finishing pass	de			needs book source	no termbase entry in the shop sense
 224	swarf	multi-axis cut with the side of the tool along a ruled wall	de			no source found	book pass: no source found (core books for Flankenfräsen, Mantelfräsen; only Wälzfräsen (gear hobbing, different))
-225	weldment	frame or structure made of welded members	de	geschweisstes werkstueck	IATE 1432418	high	
+225	weldment	frame or structure made of welded members	de	geschweißtes Werkstück	IATE 1432418	high	x-check 2026-12-19: spelling corrected from geschweisstes werkstueck (the termbase export spells it so)
 226	kerf	width of material removed by a saw, laser, plasma or wire	de	Schneidfuge	IATE 1433339	high	
 227	workshop	the machine shop	de	Werkstatt	IATE 56338	medium	
 228	dowel	precision pin for locating parts	de	Passstift	IATE 1594128	high	also: Aufnahmestift (IATE 1629021, medium)
 229	tool number	pocket/station number of a tool in the changer or turret	de			needs book source	no termbase entry in the shop sense
 230	centerline	chain line marking an axis of symmetry	de	Mittellinie	IATE 776070	low	
 231	coolant	cutting fluid or air that cools and clears chips	de	Schneidflüssigkeit	IATE 1629392	medium	differs from book: Kühlmittel; Kühlschmierstoff
-232	overlap	how far a closed cut continues past its start	de	Ueberlappung	IATE 1405353	high	
+232	overlap	how far a closed cut continues past its start	de	Überlappung	IATE 1405353	high	x-check 2026-12-19: spelling corrected from Ueberlappung (the termbase export spells it so)
 233	adaptive	roughing strategy that keeps the tool engagement constant	de			no source found	book pass: no source found (Kief only for Adaptive Control (machine control), not the roughing strategy)
 234	cycle	a built-in control routine such as a drilling cycle	de			needs book source	no termbase entry in the shop sense
-235	milling	cutting with a rotating multi-tooth cutter	de	Fraesen	IATE 1212008	high	
+235	milling	cutting with a rotating multi-tooth cutter	de	Fräsen	IATE 1212008	high	x-check 2026-12-19: spelling corrected from Fraesen (the termbase export spells it so)
 236	threading	cutting a screw thread	de	Gewindeschneiden	IATE 1218084	medium	differs from book: Gewindedrehen
 237	tool axis	direction of the cutter centreline	de			needs book source	accepted entry has no term in this language
 238	workpiece	the part being machined	de	Werkstück	IATE 1618187	high	
@@ -298,5 +298,5 @@ rank	term	meaning	language	native_term	source	confidence	note
 296	bend radius	inside radius of a sheet metal bend	de	Biegeradius	IATE 1567180	medium	
 297	boring bar	single-point tool for enlarging and truing a hole	de	Bohrstange	IATE 1218069	high	
 298	corner radius	small radius ground on the corner of an end mill or insert	de	Eckenradius	IATE 1628322	medium	
-299	countersink	conical enlargement at a hole mouth for a flat-head screw	de	versenken	IATE 1629512	low	verb form; the feature needs the noun; differs from book: Kegelsenker
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	de	versenken	IATE 1629512	low	verb form; the feature needs the noun; differs from book: Kegelsenker; x-check 2026-12-19: verb; catalog noun Senkung; suggested: Senkung (needs a source and a native check)
 300	deburr	removing burrs and sharp edges	de			needs book source	accepted entry has no term in this language

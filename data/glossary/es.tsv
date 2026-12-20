@@ -15,7 +15,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	es			needs book source	accepted entry has no term in this language
 14	tab	CAM: small bridge of material left so a cut part stays attached (also UI: a page tab)	es			no source found	book pass: no source found (puente, micro-unión in shop books; only puente de unión as a machine frame part (Gerling))
 15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	es	dibujo	IATE 1406148	medium	
-16	feed	the speed at which the tool moves through the material while cutting	es	velocidad de alimentación	IATE 1623514	high	also: avance por carrera (IATE 1629322, medium)
+16	feed	the speed at which the tool moves through the material while cutting	es	velocidad de alimentación	IATE 1623514	low	also: avance por carrera (IATE 1629322, medium); x-check 2026-12-19: alimentación is supply; books give avance; suggested: avance (needs a source and a native check); was high
 17	chain	connected sequence of edges or curves picked as one path	es			no source found	book pass: no source found (cadena / encadenar in shop and drawing books; no curve-chain sense)
 18	insert	tooling: replaceable carbide cutting tip; also insert a component or point	es	inserto	IATE 1397759	low	same as book
 19	joint	relation that places components and allows motion between them; also a weld joint	es	articulación	IATE 1628710	medium	
@@ -65,7 +65,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 63	cusp	ridge height left between passes	es			needs book source	no termbase entry in the shop sense
 64	true	running without wobble; to make concentric	es			needs book source	no termbase entry in the shop sense
 65	facing	cutting a flat surface across the end or top of the work	es			needs book source	no termbase entry in the shop sense
-66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	es	filete	TERMIUM JU-3460	medium	
+66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	es	filete	TERMIUM JU-3460	low	x-check 2026-12-19: filete is a thread or a fillet weld bead; CAD fillet is redondeo (catalog); suggested: redondeo (needs a source and a native check); was medium
 67	ramp	sloped entry move that lets the tool reach depth gradually	es			no source found	book pass: no source found (rampa in all ES books; only non-machining uses)
 68	datum	reference feature or point that dimensions are measured from	es			needs book source	accepted entry has no term in this language
 69	gauge	measuring tool or fixed size check	es	calibre	IATE 1215539	high	
@@ -75,7 +75,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 73	allowance	material left on a surface for a later operation	es			needs book source	accepted entry has no term in this language
 74	finishing	final cutting to size with a light cut	es	acabado	IATE 1598113	high	
 75	scallop	ridge left between neighbouring ball-end passes	es			needs book source	no termbase entry in the shop sense
-76	chuck	rotating jawed clamp on a lathe spindle (or drill) that grips the work or tool	es	mandril de sujeción	IATE 1629196	medium	
+76	chuck	rotating jawed clamp on a lathe spindle (or drill) that grips the work or tool	es	mandril de sujeción	IATE 1629196	low	x-check 2026-12-19: mandril is a mandrel or drill chuck; books give plato de garras; suggested: plato de garras (needs a source and a native check); was medium
 77	nest	arrange parts on a sheet to save material	es			no source found	book pass: no source found (as rank 186 (anidado) only for the noun nesting)
 78	pierce	burning the first hole through sheet before a plasma/laser cut starts	es			no source found	book pass: no source found (perforación inicial, punzonado; no plasma/laser pierce)
 79	relief	clearance behind a cutting edge; also a recess	es			needs book source	accepted entry has no term in this language
@@ -87,7 +87,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 85	infeed	how the tool steps into a thread or groove pass by pass	es	avance en profundidad	IATE 1629328	medium	differs from book: movimiento de penetración
 86	view	one projection of the part on a drawing	es			needs book source	accepted entry has no term in this language
 87	envelope	working volume of the machine	es			no source found	book pass: no source found (volumen/espacio/zona de trabajo; only generic hits)
-88	sketch	2D drawing on a plane that features are built from	es	bosquejo	TERMIUM KB-35806	medium	
+88	sketch	2D drawing on a plane that features are built from	es	bosquejo	TERMIUM KB-35806	low	x-check 2026-12-19: books give croquis; suggested: croquis (needs a source and a native check); was medium
 89	axis	straight reference line, or a machine axis	es	eje	TERMIUM KF-2478	medium	
 90	operation	one machining step with one tool and one strategy	es			needs book source	no termbase entry in the shop sense
 91	cavity	mould half or recess that forms the part shape	es	cavidad de un molde	IATE 1490349	medium	
@@ -159,7 +159,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 157	vise	machine vise: two jaws that clamp the work on the table	es	tornillo de banco	IATE 1629183	medium	same as book
 158	chamfer	small angled cut that replaces a sharp edge	es	chaflán	TERMIUM OH-2222	high	
 159	weld	joint made by fusing metal, or weldment features	es	soldadura	IATE 1703211	high	same as book
-160	drill	tool, or operation, that makes a round hole by plunging along its axis	es	taladro	IATE 1211975	high	
+160	drill	tool, or operation, that makes a round hole by plunging along its axis	es	taladro	IATE 1211975	low	x-check 2026-12-19: taladro is the drill press or the hole; the tool is broca (books); suggested: broca (needs a source and a native check); was high
 161	tangent	touching smoothly without a corner	es			needs book source	no termbase entry in the shop sense
 162	spoilboard	sacrificial board on a router table that the tool may cut into	es			no source found	book pass: no source found (tablero de sacrificio; not searched beyond shop books, nothing found)
 163	WCS	work coordinate system: the part zero used by the program	es			no source found	book pass: no source found (sistema de coordenadas de la pieza; nothing found)
@@ -189,14 +189,14 @@ rank	term	meaning	language	native_term	source	confidence	note
 187	overhang	length a tool sticks out of the holder	es			needs book source	no termbase entry in the shop sense
 188	turret	indexing tool carrier on a lathe	es	torreta portaútiles	IATE 1218070	high	differs from book: revólver; torreta
 189	electrode	the tool that sparks the shape in EDM	es	electrodo	IATE 1369743	medium	
-190	clamp	device that presses the work down or together	es	palanca de sujeción	IATE 1629174	medium	
+190	clamp	device that presses the work down or together	es	palanca de sujeción	IATE 1629174	low	x-check 2026-12-19: a clamping lever; books give brida; suggested: brida (needs a source and a native check); was medium
 191	shank	cylindrical part of a cutter that is clamped in the holder	es	vástago	IATE 1211756	high	differs from book: mango; zanco
 192	tolerance	allowed deviation of the computed path or of a dimension	es	tolerancia dimensional	IATE 1628602	low	
 193	sweep	move a profile along a path to make a solid	es			no source found	book pass: no source found (barrido; only non-CAD uses)
 194	extrude	sweep a sketch profile straight to make a solid	es	extruir	IATE 1426852	low	differs from book: extrusión
 195	probe	touch sensor that measures the work or tool	es	sonda	IATE 1085395	medium	
 196	teeth	cutting edges of a tool, or the teeth of a gear	es	dentado	IATE 1136375	high	
-197	hub	central boss of a wheel or gear mounted on a shaft	es	buje	IATE 1154379	high	
+197	hub	central boss of a wheel or gear mounted on a shaft	es	buje	IATE 1154379	low	x-check 2026-12-19: buje is a bushing; books give cubo; suggested: cubo (needs a source and a native check); was high
 198	shaft	rotating cylindrical machine element	es	árbol	IATE 1374260	high	same as book
 199	tool library	stored list of available tools with their data	es			no source found	book pass: no source found (biblioteca/tabla de herramientas; Haas has a tool table page only)
 200	trim	cut curves or surfaces back to an intersection	es			needs book source	no termbase entry in the shop sense
@@ -227,7 +227,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 225	weldment	frame or structure made of welded members	es			needs book source	accepted entry has no term in this language
 226	kerf	width of material removed by a saw, laser, plasma or wire	es			needs book source	accepted entry has no term in this language
 227	workshop	the machine shop	es	taller	IATE 56338	medium	
-228	dowel	precision pin for locating parts	es	bulón de centraje	IATE 1626271	high	differs from book: clavija; pasador cilíndrico
+228	dowel	precision pin for locating parts	es	bulón de centraje	IATE 1626271	low	differs from book: clavija; pasador cilíndrico; x-check 2026-12-19: bulón is a bolt or large pin; a dowel is a pasador; suggested: pasador (needs a source and a native check); was high
 229	tool number	pocket/station number of a tool in the changer or turret	es			needs book source	no termbase entry in the shop sense
 230	centerline	chain line marking an axis of symmetry	es			needs book source	accepted entry has no term in this language
 231	coolant	cutting fluid or air that cools and clears chips	es	líquido de corte	IATE 1629392	medium	differs from book: refrigerante

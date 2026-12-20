@@ -21,8 +21,8 @@ rank	term	meaning	language	native_term	source	confidence	note
 164	zero	reference point the program measures from	de	Nullpunkt	DE-RATTAT-2020 PDF p. 205	medium	
 165	tilt	tilting a rotary axis or the tool	de	Schwenken	DPE-IV-2020 p. 166	medium	rotation about a fixed axis (assembly sense)
 166	radial	across the cutter axis (radial depth, stepover)	de	radial	DE-SCHOENHERR-2002 p. 71	medium	radial infeed
-167	limits	maximum travel of the machine axes	de	Endschalter	DPE-I-2019 p. 44	high	limit switch; differs from catalog: Grenze
-167	limits	maximum travel of the machine axes	de	Endschalter	DE-FACHKUNDE-2014 p. 457	medium	
+167	limits	maximum travel of the machine axes	de	Endschalter	DPE-I-2019 p. 44	high	limit switch; differs from catalog: Grenze; x-check 2026-12-19: a limit switch, not the travel limits; suggested: Verfahrgrenzen
+167	limits	maximum travel of the machine axes	de	Endschalter	DE-FACHKUNDE-2014 p. 457	medium	x-check 2026-12-19: a limit switch, not the travel limits; suggested: Verfahrgrenzen
 168	bend	curved fold in sheet metal	de	Biegen	DPE-I-2019 p. 446	high	near catalog: Biegung
 168	bend	curved fold in sheet metal	de	Biegekante	DE-JUNK-2022 p. 160	medium	sheet metal bend line
 169	toolpath	the computed path the tool centre or tip follows	de	Werkzeugbahn	DE-FACHKUNDE-2014 p. 567	medium	confirms catalog
@@ -113,8 +113,8 @@ rank	term	meaning	language	native_term	source	confidence	note
 246	ball-nose	end mill with a hemispherical tip, for 3D surfaces	de	Kugelkopffräser	WFT-2-2004 p. 188	high	
 246	ball-nose	end mill with a hemispherical tip, for 3D surfaces	de	Kugelkopffräser	DE-SCHOENHERR-2002 p. 299	medium	
 247	compensation	control-side adjustment for tool radius or length	de	Fräserradiuskorrektur	DE-FACHKUNDE-2014 p. 590	medium	also: Radiuskorrektur (p. 587), Schneidenradiuskompensation (p. 580)
-248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	de	Flachsenker	DE-SCHOENHERR-2002 p. 176	medium	tool; differs from catalog: Zylindersenkung
-248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	de	Flachsenker	DE-FACHKUNDE-2014 p. 672	medium	index with English piloted countersink
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	de	Flachsenker	DE-SCHOENHERR-2002 p. 176	medium	tool; differs from catalog: Zylindersenkung; x-check 2026-12-19: the book word names the tool; the feature is Zylindersenkung (catalog); suggested: Zylindersenkung
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	de	Flachsenker	DE-FACHKUNDE-2014 p. 672	medium	index with English piloted countersink; x-check 2026-12-19: the book word names the tool; the feature is Zylindersenkung (catalog); suggested: Zylindersenkung
 250	spindle speed	rotation speed of the spindle, in revolutions per minute	de	Drehzahl	DE-SCHOENHERR-2002 p. 105	medium	
 250	spindle speed	rotation speed of the spindle, in revolutions per minute	de	Spindeldrehzahl	HAAS-DE-MILL-2023 p. 21	medium	confirms termbase
 251	torch	the plasma or flame cutting head	de	Brenner	DE-FACHKUNDE-2014 p. 122	medium	flame cutting torch
