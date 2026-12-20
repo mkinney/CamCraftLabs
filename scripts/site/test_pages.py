@@ -105,7 +105,7 @@ class HeadersFileTests(unittest.TestCase):
     def test_each_versioned_kind_gets_a_year_after_the_broad_rule(self):
         # Rules apply in file order and a repeated header is joined: each narrow rule must detach
         # the no-cache of /* before it sets its own (Cloudflare Pages documentation, headers).
-        kinds = {pattern[2:]: lines for pattern, lines in self.rules[1:]}
+        kinds = {pattern[2:]: lines for pattern, lines in self.rules[1:] if pattern.startswith("/*.")}
         self.assertEqual(set(kinds), versions.ASSETS, "every suffix that versions.py versions")
         self.assertEqual(pages_check.ASSETS, versions.ASSETS, "and pages_check.py asks for each")
         for suffix, lines in kinds.items():
@@ -113,6 +113,11 @@ class HeadersFileTests(unittest.TestCase):
                 self.assertEqual(lines[0], "! Cache-Control")
                 self.assertIn("Cache-Control: public, max-age=31536000, immutable", lines)
         self.assertIn("Content-Type: application/wasm", kinds[".wasm"])
+
+    def test_the_docs_previews_are_noindex(self):
+        # CamCraftLabs#768: search engines must not show the translations in place of the official docs.
+        self.assertIn(("/docs/*", ["X-Robots-Tag: noindex"]), self.rules)
+        self.assertEqual([p for p, _ in self.rules if not p.startswith("/*.")], ["/*", "/docs/*"])
 
     def test_within_the_limits_of_pages(self):
         self.assertLessEqual(len(self.rules), 100)
