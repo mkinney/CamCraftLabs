@@ -246,6 +246,15 @@ pub enum Rule {
         severity: Severity,
         fact: FactRef,
     },
+    /// A G10 block whose L word is one of these numbers (L2, L20: a work offset) has a P word that
+    /// is an integer from `min` to `max`.
+    OffsetNumber {
+        l: Vec<u32>,
+        min: u32,
+        max: u32,
+        severity: Severity,
+        fact: FactRef,
+    },
     /// These codes do not switch compensation while the motion mode is G2 or G3.
     CompInArcMode {
         codes: Vec<String>,
