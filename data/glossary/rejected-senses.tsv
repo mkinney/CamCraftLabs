@@ -101,3 +101,27 @@ rank	term	sense_wanted	language	rejected_word	source	actual_sense
 96	lead-out	lead-out	vi	thoát dao	VI-DANANG-CNC p. 94	drill retract
 217	peck	peck drilling	vi	khoan lỗ sâu	VI-DANANG-CNC p. 94	deep-hole drilling, not the pecking cycle
 222	spot drill	spot drill	vi	khoan tâm	VI-DANANG-CNC p. 90	centre drill or centring, not a spot drill
+# Haas NGC 2025 alignment (en, pl, it mill and lathe manuals), 2026-12-19
+80	stepover	stepover	pl	przeskok	HAAS-PL-MILL-2025 p. 334	a jump or skip, the maker's word for the G12 stepover (Q)
+65	facing	facing	pl	łączenie czołowe	HAAS-PL-LATHE-2025 p. 387	joining, the maker's name of the G94 facing cycle
+3	setup	setup	pl	konfiguracja części	HAAS-PL-MILL-2025 p. 132	a software configuration, not a clamping (§ 4.38 Part Setup)
+39	bore	bore	pl	rozwiercanie	HAAS-PL-MILL-2025 p. 225	reaming, not boring (§ 5.42 heading)
+74	finishing	finishing pass	pl	zaliczenie końcowe	HAAS-PL-MILL-2025 p. 399	a final credit, the maker's word for the finishing pass amount (G150 K)
+223	stock to leave	stock to leave	pl	tolerancja wykończenia	HAAS-PL-LATHE-2025 p. 357	a tolerance, not an allowance (G71 U)
+135	climb	climb	pl	tnij pod górę	HAAS-PL-MILL-2025 p. 328	cut uphill, a literal word for climb cutting
+196	teeth	teeth	pl	frezy	HAAS-PL-MILL-2025 p. 135	milling cutters, the maker's word for the flutes column
+107	balloon	balloon	pl	balon	HAAS-PL-MILL-2025 p. 201	the help bubble of the control screen, not a drawing balloon
+19	joint	rigid	pl	gwintowanie sztywne	HAAS-PL-MILL-2025 p. 242	rigid tapping, not a rigid joint
+248	counterbore	counterbore	pl	rozwiercanie stożkowe	HAAS-PL-MILL-2025 p. 335	conical reaming, the maker's word for one-pass counter boring (G12)
+248	counterbore	counterbore	pl	rozwiercanie walcowe	HAAS-PL-MILL-2025 p. 336	cylindrical reaming, the maker's word for multi-pass counter boring (G13)
+3	setup	setup	it	impostazione della parte	HAAS-IT-MILL-2025 p. 132	a setting of the control, not a clamping (§ 4.38 Part Setup)
+80	stepover	stepover	it	passo	HAAS-IT-MILL-2025 p. 334	a step; the same word is the thread pitch (G12 Q)
+107	balloon	balloon	it	palloncini	HAAS-IT-MILL-2025 p. 201	the help bubble of the control screen, not a drawing balloon
+19	joint	rigid	it	maschio rigido	HAAS-IT-MILL-2025 p. 242	a rigid tap, not a rigid joint
+135	climb	climb	it	salire tagliando	HAAS-IT-MILL-2025 p. 328	to go up while cutting, a literal word for climb cutting
+222	spot drill	spot drill	it	trapano a punti	HAAS-IT-LATHE-2025 p. 291	a drilling machine word, in the tool type table
+223	stock to leave	stock to leave	it	tolleranza di finitura	HAAS-IT-LATHE-2025 p. 357	a tolerance, not an allowance (G71 U and W)
+248	counterbore	counterbore	it	alesatura	HAAS-IT-MILL-2025 p. 335	boring, the maker's word for counter boring (G12 and G13)
+248	counterbore	counterbore	it	svesatura	HAAS-IT-MILL-2025 p. 374	a misspelt countersinking word, for a back counterbore tool (G77)
+152	contour	contour	pl	kontur	HAAS-PL-MILL-2025 p. 215	the programmed contour of cutter compensation, not the operation (§ 5.32)
+67	ramp	ramp	it	rampa	HAAS-IT-MILL-2025 p. 329	the rise of the arc into a milled thread, not the ramp entry of a pocket (§ 7.1.3)

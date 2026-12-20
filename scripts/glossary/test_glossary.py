@@ -28,6 +28,8 @@ CATALOG_SOURCE = {'solidcraft': re.compile(r'^SolidCraft assets/locales/[a-zA-Z-
                   'camcraft': re.compile(r'^CamCraft assets/i18n/zh-CN\.toml@[0-9a-f]{7,12} '
                                          r'(line \d+|term list \(lines \d+-\d+\))$')}
 BOOK_FILE = re.compile(r'^([a-zA-Z]+(?:-CN)?)-books(?:-2)?\.tsv$')
+VENDOR_FILE = re.compile(r'^([a-zA-Z]+(?:-CN)?)-vendor\.tsv$')
+SECTION = re.compile(r'^§ \d+(\.\d+)*[;:]? ')  # a vendor row's note starts with the manual's section number
 BOOK_SOURCE = re.compile(r'^([A-Z0-9][A-Z0-9-]*) (p\. \d+|pp\. \d+-\d+|PDF p\. \d+|p\. L 165/\d+)$')
 PARTIAL = {'solidcraft': {'de', 'ko'}, 'camcraft': set()}  # partial catalogs: at most medium
 # languages whose book rows all came with the second pass; sv and ro also have older rows, not read again for this rule
@@ -279,6 +281,24 @@ class GlossaryFiles(unittest.TestCase):
             self.assertEqual(len(offered_rejects(cells, [dict(back, **change)])), 1, change)
         for change in ({'native_term': 'another word'}, {'term': 'another term'}, {'confidence': APP_UI}):
             self.assertEqual(offered_rejects(cells, [dict(back, **change)]), [], change)
+
+    def test_vendor_files_cite_a_manual_section_and_page_and_stay_low(self):
+        rank = {t['term']: t['rank'] for t in rows('terms.tsv')[1]}
+        kinds = {s['id']: s['kind'] for s in rows('book-sources.tsv')[1]}
+        names = [n for n in os.listdir(ROOT) if VENDOR_FILE.match(n)]
+        self.assertTrue(names)
+        for name in names:
+            lg = VENDOR_FILE.match(name).group(1)
+            self.assertIn(lg, BOOK_LANGS, name)
+            _, cells = rows(name)
+            self.assertEqual([int(c['rank']) for c in cells], sorted(int(c['rank']) for c in cells), name)
+            for c in cells:
+                self.assertEqual((c['language'], c['rank']), (lg, rank[c['term']]), name)
+                self.assertTrue(c['native_term'] and len(c['native_term']) <= 60, name + ': a term, not a text')
+                m = BOOK_SOURCE.match(c['source'])
+                self.assertTrue(m and kinds.get(m.group(1)) == 'manual', name + ' ' + c['source'])
+                self.assertEqual(c['confidence'], 'low', name + ' ' + c['term'])
+                self.assertRegex(c['note'], SECTION, name + ' ' + c['term'])
 
     def test_wikidata_files_cite_an_item_and_stay_low(self):
         _, terms = rows('terms.tsv')

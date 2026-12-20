@@ -112,6 +112,8 @@ HAAS-DA-BARFEEDER-96-8913	21483a77	manual	da	Haas Automation, Bar feeder operato
 HAAS-DA-LATHE-96-DA8900	4baf3d87	manual	da	Haas Automation, Lathe operator's manual, 96-DA8900 rev A, 2014 (Danish edition)
 HAAS-DA-LATHE-96-DA8910	1615ec20	manual	da	Haas Automation, Lathe operator's manual, 96-DA8910 (Danish edition)
 HAAS-DE-MILL-2023	-	manual	de	Haas Automation, Bedienerhandbuch Fräse, 2023
+HAAS-EN-LATHE-2025	42618f58	manual	en	Haas Automation, Lathe operator's manual, NGC, 96-8910 rev V, December 2025 (English; the base of the pl and it alignment)
+HAAS-EN-MILL-2025	910c22ed	manual	en	Haas Automation, Mill operator's manual, NGC 19" LCD, 96-8210 rev V, December 2025 (English; the base of the pl and it alignment)
 HAAS-ES-LATHE-2023	-	manual	es	Haas Automation, Manual del operador del torno, 2023
 HAAS-ES-MILL-2023	-	manual	es	Haas Automation, Manual del operador de la fresadora, 2023
 HAAS-FI-LATHE-96-FI8910	cab22aee	manual	fi	Haas Automation, Lathe operator's manual, 96-FI8910 (Finnish edition)
@@ -119,10 +121,12 @@ HAAS-FI-MILL-96-FI8210	02fb3d6d	manual	fi	Haas Automation, Mill operator's manua
 HAAS-FI-UMC-96-FI8250	3190a02e	manual	fi	Haas Automation, UMC supplement, 96-FI8250 (Finnish edition)
 HAAS-FR-LATHE-2023	-	manual	fr	Haas Automation, Manuel de l'utilisateur de tour, 2023
 HAAS-FR-MILL-2023	-	manual	fr	Haas Automation, Manuel de l'opérateur de fraiseuse, 2023
+HAAS-IT-LATHE-2025	ffd2675c	manual	it	Haas Automation, Lathe operator's manual, NGC, 96-8910 rev V, December 2025 (Italian edition, translated by the maker)
 HAAS-IT-MILL-2025	dafe061d	manual	it	Haas Automation, Mill operator's manual, NGC 19" LCD, 96-8210 rev V, December 2025 (Italian edition, translated by the maker)
 HAAS-KO-LATHE-96-KO8910	8e5ab322	manual	ko	Haas Automation, Lathe operator's manual, 96-KO8910 (Korean edition)
 HAAS-KO-MILL-96-KO8210	3d44bfc8	manual	ko	Haas Automation, Mill operator's manual, 96-KO8210 (Korean edition)
 HAAS-NL-LATHE-96-NL8910	aeb0cb3c	manual	nl	Haas Automation, NGC lathe operator's manual, 96-NL8910 rev I (Dutch edition)
+HAAS-PL-LATHE-2025	c8bc2c29	manual	pl	Haas Automation, Lathe operator's manual, NGC, 96-8910 rev V, December 2025 (Polish edition, translated by the maker)
 HAAS-PL-MILL-2025	70fcd682	manual	pl	Haas Automation, Mill operator's manual, NGC 19" LCD, 96-8210 rev V, December 2025 (Polish edition, translated by the maker)
 HAAS-RU-ELECTRICAL-2009	660d6991	manual	ru	Haas Automation, Mill and lathe electrical service manual, 96-0304 rev G, June 2009 (Russian edition)
 HAAS-SV-MILL-2011	-	manual	sv	Haas Automation, Fräsoperatörshandbok 96-0127 rev AH, Mars 2011
