@@ -165,7 +165,7 @@ fn clean(s: &mut String, brep: &Brep, a: &Analysis) {
     let _ = write!(
         s,
         "</div>\n<h2>Findings</h2>\n<p class=\"clean\"><strong>{}</strong></p>\n<details class=\"checks\"><summary>{}</summary><ul>",
-        summary::NO_PROBLEMS,
+        summary::no_problems(),
         esc(&summary::checks_label(a.checks.len()))
     );
     for c in &a.checks {

@@ -5,6 +5,7 @@ use crate::brep::Brep;
 use crate::geom::{V, add, scale, sub};
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::Settings;
+use crate::text::tr;
 
 /// True when the sorted sizes of the part each fit the sorted sizes of the box.
 fn fits(part: V, boxed: V) -> bool {
@@ -19,9 +20,9 @@ pub fn check(rules: &Rules, brep: &Brep, s: &Settings) -> Vec<Hit> {
     let size = sub(hi, lo);
     let at = scale(add(lo, hi), 0.5);
     let mut out = Vec::new();
-    for (rule, limit, name) in [
-        ("MACH-STOCK", s.stock, "stock"),
-        ("MACH-TRAVEL", s.travel, "machine travel"),
+    for (rule, limit, what) in [
+        ("MACH-STOCK", s.stock, "stock.what"),
+        ("MACH-TRAVEL", s.travel, "stock.travel.what"),
     ] {
         let Some(l) = limit else { continue };
         if !fits(size, l) {
@@ -30,8 +31,8 @@ pub fn check(rules: &Rules, brep: &Brep, s: &Settings) -> Vec<Hit> {
                 HitSpec {
                     rule,
                     severity: None,
-                    what: format!("part {} mm does not fit the {name} {} mm", p3(size), p3(l)),
-                    detail: format!("whole part, centre {}", p3(at)),
+                    what: tr!(what, part = p3(size), limit = p3(l)),
+                    detail: tr!("place.whole", at = p3(at)),
                     measure: Some((p3(size), p3(l))),
                     extra: String::new(),
                     faces: Vec::new(),
