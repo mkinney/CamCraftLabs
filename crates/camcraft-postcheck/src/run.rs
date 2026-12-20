@@ -168,6 +168,7 @@ impl<'a> Ctx<'a> {
             self.state.forget_all();
             return;
         }
+        crate::words::check(self, b);
         let before = Before {
             comp: self.state.comp,
             plane: self.state.plane,

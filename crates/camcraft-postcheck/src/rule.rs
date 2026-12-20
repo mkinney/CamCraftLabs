@@ -33,6 +33,7 @@ impl Rule {
             | Rule::CompInArcMode { codes, .. }
             | Rule::CodeInRotation { codes, .. }
             | Rule::PlaneInRotation { codes, .. } => codes,
+            Rule::Word { word, .. } => &word.codes,
             _ => &[],
         }
     }
@@ -61,6 +62,7 @@ impl Rule {
             | Rule::FeedSet { fact, severity }
             | Rule::InverseTimeEveryBlock { fact, severity }
             | Rule::NewFeedAfterSwitch { fact, severity, .. }
+            | Rule::Word { fact, severity, .. }
             | Rule::ArcRadius { fact, severity, .. }
             | Rule::ArcRadiusEndpoint { fact, severity }
             | Rule::ArcNoSize { fact, severity }
@@ -112,6 +114,7 @@ impl Rule {
             Rule::FeedSet { .. }
             | Rule::InverseTimeEveryBlock { .. }
             | Rule::NewFeedAfterSwitch { .. } => C::Feed,
+            Rule::Word { .. } => C::Words,
             Rule::ArcRadius { .. }
             | Rule::ArcRadiusEndpoint { .. }
             | Rule::ArcNoSize { .. }
