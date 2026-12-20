@@ -24,7 +24,12 @@ pub const CATALOGS: Catalogs = Catalogs {
 /// The text `id` with its `{name}` placeholders filled from `args`; [`tr`] is the short form. The
 /// language is the one of the machinability texts, so that a report is in one language.
 pub fn tf(id: &'static str, args: &[(&str, &dyn Display)]) -> String {
-    fill(CATALOGS.text(machinability::text::language(), id), args)
+    fill(t(id), args)
+}
+
+/// The text `id`, which has no placeholder.
+pub(crate) fn t(id: &'static str) -> &'static str {
+    CATALOGS.text(machinability::text::language(), id)
 }
 
 /// `tr!("boss.wall.measure", t = f2(t))`: the text with its placeholders filled.
