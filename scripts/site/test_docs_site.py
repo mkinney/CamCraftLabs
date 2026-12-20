@@ -4,6 +4,7 @@ Provenance: our own tests. The owner's rules: a work-in-progress banner first on
 footer last, robots noindex, a canonical link to the official page, no broken internal link, everything escaped.
 """
 
+import json
 import re
 import sys
 import tempfile
@@ -168,20 +169,33 @@ class PilotSiteTests(unittest.TestCase):
         self.assertIn('<a href="docs/">Translated docs (unofficial preview)</a>', html)
 
 
+DE_BANNER = "**In Arbeit.** Die offizielle Dokumentation finden Sie unter <{url}>."
+
+
+def form(what: str, page: str = "a.md") -> str:
+    """The link that tools/docs-i18n writes for the German page."""
+    fields = {"template": "docs-feedback.yml", "title": f"docs {what}: camcraft {page} (de)", "what": what,
+              "page": f"camcraft: docs/user-guide/{page}", "language": "de", "commit": COMMIT}
+    return dl.FORM + "&".join(f"{k}={quote(v, safe='')}" for k, v in fields.items())
+
+
 def pilot(root: Path, page: str = "", index: str = "") -> None:
-    """A CamCraft pilot with one German page `a.md` (PAGE replaces it) and its index.md."""
+    """A CamCraft pilot with one German page `a.md` (PAGE replaces it), its index.md and its memory."""
     folder = root / dl.CAMCRAFT.pages
     (folder / "de").mkdir(parents=True)
     url, home = dl.CAMCRAFT.official("a.md"), dl.CAMCRAFT.home
-    form = dl.FORM + "template=docs-feedback.yml&title=t&page=" + quote("camcraft: docs/user-guide/a.md", safe="")
-    form += "&language=de&commit=abc"
+    memory = root / dl.CAMCRAFT.memory / "de"
+    memory.mkdir(parents=True)
+    (memory / "a.jsonl").write_text(json.dumps({"source": dl.BANNER_EN.format(url="{{url}}"),
+                                                "text": DE_BANNER.format(url="{{url}}")}) + "\n")
     (folder / "de" / "a.md").write_text(page or (
-        f"> **In Arbeit.** Die offizielle Dokumentation finden Sie unter <{url}>.\n>\n> "
+        f"> {DE_BANNER.format(url=url)}\n>\n> "
         f"{dl.BANNER_EN.format(url=url)}\n\n"
         "# Titel\n\nText.\n\n---\n\n"
-        f"**Änderung vorschlagen:** [die Übersetzung korrigieren]({form}) oder [den englischen Text]({form}).\n"))
+        f"**Änderung vorschlagen:** [die Übersetzung korrigieren]({form('translation')}) oder "
+        f"[den englischen Text]({form('English text')}).\n"))
     (folder / "index.md").write_text(index or (
-        f"> **In Arbeit.** Die offizielle Dokumentation finden Sie unter <{home}>.\n>\n> "
+        f"> {DE_BANNER.format(url=home)}\n>\n> "
         f"{dl.BANNER_EN.format(url=home)}\n\n# CamCraft docs: translation preview\n\n## de\n\n- [Titel](de/a.md)\n"))
 
 
@@ -200,11 +214,9 @@ class BuildRefusesTests(unittest.TestCase):
 
     def page(self, **change) -> str:
         url = dl.CAMCRAFT.official("a.md")
-        form = dl.FORM + "template=docs-feedback.yml&page=" + quote("camcraft: docs/user-guide/a.md", safe="")
-        parts = {"banner": f"> **In Arbeit.** <{url}>.\n>\n> {dl.BANNER_EN.format(url=url)}\n\n",
+        parts = {"banner": f"> {DE_BANNER.format(url=url)}\n>\n> {dl.BANNER_EN.format(url=url)}\n\n",
                  "body": "# Titel\n\nText.\n",
-                 "footer": f"\n---\n\n**Vorschlag:** [a]({form}&language=de&commit=abc) oder "
-                           f"[b]({form}&language=de&commit=abc).\n"}
+                 "footer": f"\n---\n\n**Vorschlag:** [a]({form('translation')}) oder [b]({form('English text')}).\n"}
         parts.update(change)
         return "".join(parts.values())
 
@@ -214,17 +226,23 @@ class BuildRefusesTests(unittest.TestCase):
 
     def test_a_banner_to_another_page_or_without_english_fails_the_build(self):
         other = dl.CAMCRAFT.official("b.md")
-        with self.assertRaisesRegex(dl.DocsError, "banner"):
-            self.build(page=self.page(banner=f"> **In Arbeit.** <{other}>.\n>\n> {dl.BANNER_EN.format(url=other)}\n\n"))
-        with self.assertRaisesRegex(dl.DocsError, "banner"):
-            self.build(page=self.page(banner=f"> **In Arbeit.** <{dl.CAMCRAFT.official('a.md')}>.\n\n"))
+        native, english = DE_BANNER.format(url=other), dl.BANNER_EN.format(url=other)
+        with self.assertRaisesRegex(dl.DocsError, "its English line does not send the reader to"):
+            self.build(page=self.page(banner=f"> {native}\n>\n> {english}\n\n"))
+        right = dl.CAMCRAFT.official("a.md")
+        with self.assertRaisesRegex(dl.DocsError, "the de line of the banner is not"):
+            self.build(page=self.page(banner=f"> {native}\n>\n> {dl.BANNER_EN.format(url=right)}\n\n"))
+        with self.assertRaisesRegex(dl.DocsError, "is not in de, en"):
+            self.build(page=self.page(banner=f"> {DE_BANNER.format(url=right)}\n\n"))
 
     def test_a_page_without_footer_or_with_another_page_in_it_fails_the_build(self):
-        with self.assertRaisesRegex(dl.DocsError, "Suggest a change"):
+        with self.assertRaisesRegex(dl.DocsError, "does not end with its"):
             self.build(page=self.page(footer=""))
-        with self.assertRaisesRegex(dl.DocsError, "Suggest a change"):
-            self.build(page=self.page(footer=self.page()[-200:].replace("a.md", "b.md")))
-        with self.assertRaisesRegex(dl.DocsError, "Suggest a change"):
+        other = (f"\n---\n\n**Vorschlag:** [a]({form('translation', 'b.md')}) oder "
+                 f"[b]({form('English text', 'b.md')}).\n")
+        with self.assertRaisesRegex(dl.DocsError, "does not have two links to the Labs form"):
+            self.build(page=self.page(footer=other))
+        with self.assertRaisesRegex(dl.DocsError, "does not have two links to the Labs form"):
             self.build(page=self.page(footer="\n---\n\n**Vorschlag:** [a](https://example.org/) oder [b](x).\n"))
 
     def test_an_index_without_banner_fails_the_build(self):

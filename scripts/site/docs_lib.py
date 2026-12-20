@@ -6,13 +6,14 @@ Provenance: our own code. The pages are the committed pages of the two translati
 
 from __future__ import annotations
 
+import json
 import posixpath
 import re
 import sys
 from dataclasses import dataclass
 from html import escape
 from pathlib import Path
-from urllib.parse import quote, unquote, urlsplit
+from urllib.parse import parse_qsl, quote, unquote, urlsplit
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))  # `python3 -I` drops the script folder from the path
@@ -43,6 +44,7 @@ class Project:
     root: str       # the folder of the English pages in the project's repository
     repo: str       # on GitHub
     home: str       # the start of the official docs
+    memory: str     # the pilot folder with the translation memory, one folder per language
     book: str = ""  # the published book, when the official pages are not GitHub files
     notice: str = ""  # the pilot folder with NOTICE and the licences, when the text needs them
 
@@ -60,9 +62,10 @@ class Project:
 
 
 CAMCRAFT = Project("camcraft", "CamCraft", "pilot/docs-i18n/pages", "docs/user-guide", "NeoTech/Camcraft",
-                   "https://github.com/NeoTech/Camcraft")
+                   "https://github.com/NeoTech/Camcraft", "pilot/docs-i18n/memory")
 SOLIDCRAFT = Project("solidcraft", "SolidCraft", "pilot/scbook", "docs/book/src", "tangency-labs/solidcraft",
-                     "https://docs.solidcraft.io/", book="https://docs.solidcraft.io/", notice="pilot/scbook")
+                     "https://docs.solidcraft.io/", "pilot/scbook/memory", book="https://docs.solidcraft.io/",
+                     notice="pilot/scbook")
 PROJECTS = (CAMCRAFT, SOLIDCRAFT)
 LICENCE_FILES = ("NOTICE", "LICENSE-MIT", "LICENSE-APACHE", "LICENSE-BRAND")
 
@@ -113,14 +116,54 @@ def split_banner(text: str, where: str) -> tuple[list[str], str]:
     return [p.strip() for p in body.split("\n\n") if p.strip()], "\n".join(lines[n:])
 
 
-def check_banner(paras: list[str], url: str, langs: list[str], where: str) -> None:
-    """Each language's line names URL, and the last line is the English banner for URL."""
+def native_banners(root: Path, p: Project, langs: list[str]) -> dict[str, str]:
+    """Language -> its banner with `{{url}}` for the address: the text that tools/docs-i18n put on the pages, from
+    the translation memory of the pilot. A language without one is left out; check_banner refuses its pages."""
+    source, out = BANNER_EN.replace("{url}", "{{url}}"), {}
+    for lang in langs:
+        for f in sorted((root / p.memory / lang).glob("*.jsonl")):
+            for n, line in enumerate(f.read_text(encoding="utf-8").split("\n"), 1):
+                if not line:
+                    continue
+                try:
+                    record = json.loads(line)
+                    if record["source"] == source:
+                        out[lang] = record["text"]
+                except (ValueError, KeyError, TypeError) as e:
+                    raise DocsError(f"{p.memory}/{lang}/{f.name} line {n}: not a memory record") from e
+    return {lang: text for lang, text in out.items() if "<{{url}}>" in text and text != source}
+
+
+def check_banner(paras: list[str], url: str, langs: list[str], natives: dict[str, str], where: str) -> None:
+    """Each language's line is its banner of NATIVES for URL, and the last line is the English banner for URL."""
     if len(paras) != len(langs) + 1 or paras[-1] != BANNER_EN.format(url=url):
         raise DocsError(f"{where}: the work-in-progress banner is not in {', '.join(langs + ['en'])}, "
                         f"or its English line does not send the reader to {url}")
     for para, lang in zip(paras, langs):
-        if f"<{url}>" not in para or para == paras[-1]:
-            raise DocsError(f"{where}: the {lang} line of the banner does not send the reader to {url}")
+        if lang not in natives:
+            raise DocsError(f"{where}: the translation memory has no {lang} banner to compare with")
+        if para != natives[lang].replace("{{url}}", url):
+            raise DocsError(f"{where}: the {lang} line of the banner is not the one of the translation memory "
+                            f"with a link to {url}")
+
+
+def form_fields(url: str) -> dict[str, str] | None:
+    """The fields that a link to the Labs form fills in, without the commit; None when it is no such link, or when
+    it names a field twice or has no commit."""
+    if not url.startswith(FORM):
+        return None
+    pairs = parse_qsl(url[len(FORM):], keep_blank_values=True)
+    fields = dict(pairs)
+    if len(fields) != len(pairs) or not re.fullmatch(r"[0-9a-f]{7,40}", fields.pop("commit", "")):
+        return None
+    return fields
+
+
+def page_fields(page: Page, what: str) -> dict[str, str]:
+    """What tools/docs-i18n (additions.py `_form`) fills in for PAGE."""
+    p = page.project
+    return {"template": "docs-feedback.yml", "title": f"docs {what}: {p.name} {page.path} ({page.lang})",
+            "what": what, "page": f"{p.name}: {p.root}/{page.path}", "language": page.lang}
 
 
 def split_footer(text: str, page: Page, where: str) -> tuple[str, str]:
@@ -128,10 +171,8 @@ def split_footer(text: str, page: Page, where: str) -> tuple[str, str]:
     m = re.search(r"\n---\n\n([^\n]+)\n*\Z", text)
     if not m:
         raise DocsError(f'{where}: the page does not end with its "Suggest a change" footer')
-    links = re.findall(r"\]\((https://[^)\s]+)\)", m.group(1))
-    want = [f"page={quote(f'{page.project.name}: {page.project.root}/{page.path}', safe='')}",
-            f"language={quote(page.lang, safe='')}", "template=docs-feedback.yml", "&commit="]
-    if len(links) != 2 or not all(u.startswith(FORM) and all(w in u for w in want) for u in links):
+    links = re.findall(r"\]\(([^)\s]+)\)", m.group(1))
+    if [form_fields(u) for u in links] != [page_fields(page, what) for what in ("translation", "English text")]:
         raise DocsError(f'{where}: the "Suggest a change" footer does not have two links to the Labs form '
                         "for this page and language")
     return text[: m.start()], m.group(1)

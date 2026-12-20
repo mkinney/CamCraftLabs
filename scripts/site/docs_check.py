@@ -6,10 +6,11 @@ Provenance: our own code; the owner's rules for the previews in CamCraftLabs#768
 
 For each page under OUT/docs/: a lang attribute; robots noindex; a canonical link to an official page
 (all but /docs/ itself); the work-in-progress banner first in <main>, with an English line and a link
-to the official docs; the "Suggest a change" footer last in <main>, with two links to the Labs issue
-form; in <main> no picture, video, frame, form, inline style or event handler, and no script but the
-shared top bar's;
-and every link inside the site goes to a page that exists, and to an id on it when it has a #part.
+to the official docs (a translated page: also a line in its language, both with its canonical page);
+the "Suggest a change" footer last in <main>, with two links to the Labs issue form (a translated page:
+for that page and language); in <main> no picture, video, frame, form, inline style or event handler,
+and no script but the shared top bar's; and every link inside the site goes to a page that exists, and
+to an id on it when it has a #part.
 Exit 0 when all pass, 1 otherwise, 2 for bad arguments.
 """
 
@@ -19,11 +20,14 @@ import html
 import re
 import sys
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 LABS_FORM = "https://github.com/mkinney/CamCraftLabs/issues/new?"
 OFFICIAL = ("https://github.com/NeoTech/Camcraft", "https://docs.solidcraft.io/")
 LANGS = {"en", "zh-CN", "de", "fr"}
+ROOTS = {"camcraft": "docs/user-guide", "solidcraft": "docs/book/src"}  # the folder of each project's English pages
+TRANSLATED = re.compile(r"docs/([^/]+)/([^/]+)/(.+)/index\.html")
+BANNER_P = re.compile(r'<p lang="([^"]+)"><strong>[^<]+</strong>([^<]+)<a href="([^"]*)">')  # bold start, words, link
 MAIN = re.compile(r'<main class="docs">\n(.*)\n</main>', re.S)
 WIP = re.compile(r'\A<div class="docs-wip" role="note">(.*?)</div>', re.S)
 FOOT = re.compile(r'<footer class="docs-suggest"><p>(.*?)</p></footer>\Z', re.S)
@@ -43,6 +47,26 @@ def _ids(page: Path, cache: dict) -> set[str]:
 
 def unescape_attr(value: str) -> str:
     return html.unescape(value)
+
+
+def check_translated(rel: str, banner: str, links: list[str], canonical: list[str]) -> list[str]:
+    """A translated page: its banner has a line with words in its language and one in English, each with a link to
+    the canonical page, and both form links are for this page and language."""
+    m = TRANSLATED.fullmatch(rel)
+    if not m or m.group(1) not in ROOTS:
+        return []
+    project, lang, path = m.groups()
+    errs = []
+    found = [(tag, href) for tag, words, href in BANNER_P.findall(banner) if words.strip()]
+    if len(canonical) != 1 or found != [(lang, canonical[0]), ("en", canonical[0])]:
+        errs.append(f"{rel}: the banner does not have a line in {lang} and one in English, each with a link to the "
+                    "official page")
+    want = {"template": ["docs-feedback.yml"], "page": [f"{project}: {ROOTS[project]}/{path}.md"], "language": [lang]}
+    for link in links:
+        got = parse_qs(urlsplit(link).query)
+        if {k: got.get(k) for k in want} != want:
+            errs.append(f'{rel}: a "Suggest a change" link that is not for this page and language: {link}')
+    return errs
 
 
 def check_page(out: Path, page: Path, cache: dict) -> list[str]:
@@ -70,6 +94,7 @@ def check_page(out: Path, page: Path, cache: dict) -> list[str]:
     links = [unescape_attr(u) for u in HREF.findall(foot.group(1))] if foot else []
     if len(links) != 2 or not all(u.startswith(LABS_FORM) for u in links):
         errs.append(f'{rel}: the page does not end with "Suggest a change" and two links to the Labs form')
+    errs += check_translated(rel, wip.group(1) if wip else "", links, canon)
     for m in FORBIDDEN.finditer(body):  # the top bar outside <main> has its own icons
         errs.append(f"{rel}: not allowed in a docs page: {m.group(0).strip()!r}")
     for attrs in SCRIPT.findall(text):

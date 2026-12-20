@@ -19,7 +19,8 @@ The owner's rules, and how each is held:
 - Banner first, in the page's language and English, to the same official page ([comment](https://github.com/mkinney/CamCraftLabs/issues/768#issuecomment-7871710587)):
   the banner is the one that tools/docs-i18n wrote into the pilot page. The site build checks that it is the first
   thing of the page, that its English line is the tool's text with the official address of that very page, and that
-  the other line names the same address; else the build stops. `docs_check.py` checks the HTML again.
+  the other line is the banner of the pilot's translation memory with the same address; else the build stops.
+  `docs_check.py` checks the HTML again.
 - "Suggest a change" last, both links to Labs ([comment](https://github.com/mkinney/CamCraftLabs/issues/768#issuecomment-7871602564)):
   the pilot page's footer; the build stops when it is missing or names another page or language. The pages that the
   site adds (indexes, licences) get the same two links to the Labs form, in English.

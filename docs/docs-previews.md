@@ -25,7 +25,7 @@ the top bar, and `python3 -I scripts/site/docs_check.py OUT` at the end. Alone:
 
 ```sh
 python3 -I scripts/site/docs_site.py target/docs-only --commit "$(git rev-parse HEAD)"
-python3 -I -m unittest discover -s scripts/site -p test_docs_site.py
+python3 -I -m unittest discover -s scripts/site -p 'test_docs_*.py'
 ```
 
 | File | Does |
@@ -38,13 +38,14 @@ python3 -I -m unittest discover -s scripts/site -p test_docs_site.py
 ## What each page has
 
 - **First**, the work-in-progress banner of the pilot page, in the page's language and English, with a link to the same
-  page of the official docs (the index: to both projects' docs). The build stops when a pilot page has no banner, or
-  one that names another page or has no English line.
+  page of the official docs (the index: to both projects' docs). The build stops when a pilot page has no banner, one
+  that names another page or has no English line, or one whose other line is not the text of the pilot's translation
+  memory (`memory/<lang>/*.jsonl`): so the warning cannot get lost and leave only the link.
 - Under it, in English: unofficial, a machine translation, not reviewed, the English page is right; for SolidCraft
   "not affiliated with Tangency Labs", the licence (MIT OR Apache-2.0) and a link to the licences and notices.
 - **Last**, "Suggest a change": the pilot page's two links to the Labs issue form (`docs-feedback`). The build stops
-  when a page has none, or one that names another page or language. Index and licence pages get the same two links,
-  in English.
+  when a page has none, or when a field of a link (form, title, page, language) is not the one that tools/docs-i18n
+  writes for that page, or there is no commit. Index and licence pages get the same two links, in English.
 - `<meta name="robots" content="noindex">`, and `X-Robots-Tag: noindex` for `/docs/*` (`scripts/site/pages_headers`).
 - A canonical link to the official page (CamCraft: the file on GitHub; SolidCraft: docs.solidcraft.io). `/docs/` has
   none: it stands for two projects.
@@ -64,9 +65,10 @@ python3 -I -m unittest discover -s scripts/site -p test_docs_site.py
 
 ## Checks
 
-`docs_check.py`: on every page under `docs/`, the banner first and the footer last, noindex, canonical (but `/docs/`),
-`lang`, no `<img>`, `<video>`, frame, form, inline style or event handler in the page, no script but the top bar's, and
-every link inside the site goes to a page that exists and to an id on it. `check_site.py` keeps its privacy check
+`docs_check.py`: on every page under `docs/`, the banner first and the footer last (on a translated page also: the
+banner has words in both languages and the canonical link, and the footer names this page and language), noindex,
+canonical (but `/docs/`), `lang`, no `<img>`, `<video>`, frame, form, inline style or event handler in the page, no
+script but the top bar's, and every link inside the site goes to a page that exists and to an id on it. `check_site.py` keeps its privacy check
 on `docs/` with three lists of its own: the hosts that links may go to (`DOCS_LINK_HOSTS`), the hosts that the text
 may name (`DOCS_TEXT_HOSTS`, the hosts in the upstream text and the licences) and the placeholder home folders of the
 install steps (`/home/USER`, `~/.`). A new host in a later pilot fails the build until a person adds it there.

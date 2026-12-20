@@ -15,7 +15,7 @@ writes OUT/docs/:
 
 Each page starts with the work-in-progress banner in its language and English with a link to the
 official page, and ends with "Suggest a change" (both links open the Labs issue form). Exit 1 when a
-pilot page has no banner or footer, or one that names another page; docs_check.py checks the output.
+pilot page has no banner or footer, or one with another text or page; docs_check.py checks the output.
 Exit 2: bad arguments.
 """
 
@@ -36,7 +36,9 @@ SITE = dl.SITE
 CSS = """/* The translated docs previews (CamCraftLabs#768): scripts/site/docs_site.py. System fonts only. */
 .docs{overflow-wrap:break-word}
 .docs-wip{border:2px solid #7a4b00;background:#fff4dc;color:#1b1b1b;padding:.4rem .8rem;margin:0 0 .8rem}
-.docs-wip p{margin:.35rem 0}.docs-wip a{color:#0b4a8b}
+.docs-wip p{margin:.35rem 0}
+html[data-labs-page] .docs-wip{border-color:var(--labs-note-border);background:var(--labs-note-bg);
+color:var(--labs-text)}
 .docs-unofficial{border-left:4px solid #888;padding:.1rem .8rem;margin:0 0 1rem;font-size:14px}
 .docs-unofficial .labs-banner{margin:.4rem 0}
 .docs-nav{font-size:14px;margin:0 0 1rem}.docs-nav a{white-space:nowrap}
@@ -89,13 +91,14 @@ def index_langs(text: str) -> list[str]:
     return [lang for lang in re.findall(r"(?m)^## (\S+)$", text) if lang in dl.LANGS]
 
 
-def project_index(root: Path, p: dl.Project, pages: dict, commit: str) -> tuple[str, list[str], list[str]]:
+def project_index(root: Path, p: dl.Project, pages: dict, natives: dict[str, str],
+                  commit: str) -> tuple[str, list[str], list[str]]:
     """(html, banner paragraphs, languages) of /docs/<project>/ from the pilot's index.md."""
     where = f"{p.pages}/index.md"
     text = (root / where).read_text(encoding="utf-8")
     langs = index_langs(text)
     paras, rest = dl.split_banner(text, where)
-    dl.check_banner(paras, p.home, langs, where)
+    dl.check_banner(paras, p.home, langs, natives, where)
     here = f"{SITE}/{p.name}"
     page = dl.Page(p, "", "", here)
     article, r = dl.render(page, rest, pages, here)
@@ -190,11 +193,13 @@ def build(out: Path, commit: str, root: Path = dl.ROOT, projects=dl.PROJECTS) ->
     """Write OUT/docs/. Returns the site folders written."""
     pages = dl.collect(root, projects)
     by_key = {(pg.project.name, pg.lang, pg.path): pg for pg in pages}
+    natives = {p.name: dl.native_banners(root, p, sorted({pg.lang for pg in pages if pg.project is p}))
+               for p in projects}
     parsed, sources = {}, {}
     for pg in pages:  # first the banners, footers, titles and ids of all pages: the links need them
         where = f"{pg.project.pages}/{pg.lang}/{pg.path}"
         paras, rest = dl.split_banner(pg.text, where)
-        dl.check_banner(paras, pg.project.official(pg.path), [pg.lang], where)
+        dl.check_banner(paras, pg.project.official(pg.path), [pg.lang], natives[pg.project.name], where)
         body, foot = dl.split_footer(rest, pg, where)
         _, r = dl.render(pg, body, {}, pg.site)
         pg.ids, pg.title = frozenset(r.ids), r.title or pg.path
@@ -206,7 +211,7 @@ def build(out: Path, commit: str, root: Path = dl.ROOT, projects=dl.PROJECTS) ->
         written.append(pg.site)
     banners = {}
     for p in projects:
-        html, paras, langs = project_index(root, p, by_key, commit)
+        html, paras, langs = project_index(root, p, by_key, natives[p.name], commit)
         dl.write(out, f"{SITE}/{p.name}", html)
         banners[p.name] = (paras, langs)
         written.append(f"{SITE}/{p.name}")

@@ -195,9 +195,9 @@ class Renderer(Inline):
 
         def row(cells, tag):
             cells = (cells + [""] * len(aligns))[: len(aligns)]
-            return "<tr>" + "".join(
-                f'<{tag}{f" class=\"al-{a}\"" if a else ""}>{self.inline(c.strip())}</{tag}>'
-                for c, a in zip(cells, aligns)) + "</tr>"
+            starts = [f'<{tag} class="al-{a}">' if a else f"<{tag}>" for a in aligns]
+            return "<tr>" + "".join(f"{start}{self.inline(c.strip())}</{tag}>"
+                                    for c, start in zip(cells, starts)) + "</tr>"
 
         body = "\n".join(row(r, "td") for r in rows)
         return (f'<div class="docs-table"><table><thead>{row(head, "th")}</thead>\n<tbody>\n{body}\n'
