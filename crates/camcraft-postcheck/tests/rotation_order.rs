@@ -157,6 +157,43 @@ fn the_first_move_after_a_rotation_is_absolute_on_fanuc() {
 }
 
 #[test]
+fn a_full_circle_with_no_end_point_is_a_move_in_the_plane() {
+    for (plane, centre, off) in [
+        ("G17", "I1 J0", "K1"),
+        ("G18", "I1 K0", "J1"),
+        ("G19", "J1 K0", "I1"),
+        ("G17", "J1", "K1"),
+    ] {
+        for arc in ["G2", "G3"] {
+            let start = format!("{plane}\n{ON}\nG1 X5 Y5 Z5\nG69");
+            // Incremental: it is the first move, and it is found once.
+            let wrong = format!("{start}\nG91 {arc} {centre}\n{centre}\nG1 X1 Y1 Z1");
+            assert_eq!(found(FANUC, &wrong), [(5, MOVE)], "{wrong}");
+            assert_eq!(found(HAAS, &wrong), [], "{wrong}");
+            // Absolute: it settles the rule.
+            let right = format!("{start}\nG90 {arc} {centre}\nG91 G1 X1 Y1 Z1");
+            assert_eq!(found(FANUC, &right), [], "{right}");
+            assert!(listed(FANUC, &right, "the first after").is_empty());
+            // A centre word of another plane, or only R, moves nothing in this one.
+            for words in [off, "R1"] {
+                let none = format!("{start}\nG90 {arc} {words}\nG91 G1 X1 Y1 Z1");
+                assert_eq!(found(FANUC, &none), [(6, MOVE)], "{none}");
+            }
+        }
+    }
+    // A helix that names only the tool axis and the centre moves in the plane too.
+    let helix = format!("{ON}\nG1 X5\nG69\nG91 G2 Z-1 I1");
+    assert_eq!(found(FANUC, &helix), [(4, MOVE)]);
+    // In the block of the G69 it is listed.
+    let same = format!("{ON}\nG1 X5\nG69 G91 G2 I1");
+    assert_eq!(found(FANUC, &same), []);
+    assert_eq!(listed(FANUC, &same, "in the block of the G69"), [3]);
+    // I with no arc mode is not an arc.
+    let line = format!("{ON}\nG1 X5\nG69\nG90 G1 I1\nG91 X1");
+    assert_eq!(found(FANUC, &line), [(5, MOVE)]);
+}
+
+#[test]
 fn a_first_move_that_is_not_certain_is_listed() {
     for (end, part) in [
         ("G69 G91 G0 X5", "in the block of the G69"),

@@ -23,7 +23,7 @@ summary: "Post checker: in a G68 rotation, scaling that starts (G51 on FANUC and
 
 ### The first move after the G69 is absolute (FANUC)
 
-**Decided.** After a G69 that ended a rotation in the plane, an incremental move of an axis of the plane, with no absolute move before it, is an error (`absolute-after-rotation`; B-64694EN-2, p. 201). It is found once, at the first such move.
+**Decided.** After a G69 that ended a rotation in the plane, an incremental move of an axis of the plane, with no absolute move before it, is an error (`absolute-after-rotation`; B-64694EN-2, p. 201). It is found once, at the first such move. An arc with a centre word of the plane is such a move also with no end point (a full circle): incremental it is the error, absolute it settles the rule.
 
 **Why an error.** The control runs the program, but the fact says that the motion can be wrong. That is a worse result than a program that is refused.
 

@@ -9,7 +9,7 @@ use crate::binding::Rule;
 use crate::comp::words_owned;
 use crate::known::{Mode, has_geometry};
 use crate::run::{Ctx, fmt_num};
-use crate::state::{AXES, Effects, Plane, State, g, has_axis};
+use crate::state::{AXES, CENTRE, Effects, Plane, State, g, has_axis};
 
 /// The state before the codes of a block.
 pub(crate) struct Before {
@@ -119,6 +119,20 @@ fn start_in_scaled_comp(cx: &mut Ctx<'_>, b: &Block, before: &Before) {
     );
 }
 
+/// The block is an arc with a centre word of the plane: it moves both axes of the plane, also with
+/// no end point (a full circle). An arc with only R and no end point has no length.
+fn centre_arc(b: &Block, motion: Option<Code>, plane: Option<Plane>) -> bool {
+    let arc = motion == Some(g(20)) || motion == Some(g(30));
+    let centre = match plane {
+        Some(p) => {
+            let (i, j) = p.axes();
+            b.has(CENTRE[i]) || b.has(CENTRE[j])
+        }
+        None => CENTRE.iter().any(|c| b.has(*c)),
+    };
+    arc && centre
+}
+
 /// The first move in the plane after the G69 that ended a rotation is absolute.
 fn move_after_cancel(cx: &mut Ctx<'_>, b: &Block, fx: &Effects) {
     let pending = cx.state.transforms.cancelled;
@@ -137,18 +151,20 @@ fn move_after_cancel(cx: &mut Ctx<'_>, b: &Block, fx: &Effects) {
         cx.state.transforms.doubt_cancelled();
         return;
     }
-    if !has_axis(b) || (motion == Some(g(800)) && !owned) {
-        return;
-    }
-    let absolute = cx.state.absolute == Mode::Set(true);
     let plane = match cx.state.plane {
         Mode::Unset => Some(Plane::Xy),
         p => p.get(),
     };
-    let in_plane = plane.is_none_or(|p| {
-        let (i, j) = p.axes();
-        b.has(AXES[i]) || b.has(AXES[j])
-    });
+    let arc = !owned && centre_arc(b, motion, plane);
+    if !(has_axis(b) || arc) || (motion == Some(g(800)) && !owned) {
+        return;
+    }
+    let absolute = cx.state.absolute == Mode::Set(true);
+    let in_plane = arc
+        || plane.is_none_or(|p| {
+            let (i, j) = p.axes();
+            b.has(AXES[i]) || b.has(AXES[j])
+        });
     let unsure = if !in_plane {
         // The axes that the rotation turned have not moved yet.
         if absolute {
