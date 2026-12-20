@@ -53,5 +53,6 @@
   "skip.unknown_dimension": "SolidCraft lister opp dette målet, men ingen av skissene i konstruksjonen gjør det, så Make Parametric kan ikke vite hva det måler.",
   "skip.no_dimension": "Denne skissen har ingen styrende mål, så størrelsene er ikke tall som en parameter kan bestemme. Legg til et mål og søk igjen.",
   "skip.no_numeric_input": "Ingen tallverdi å sette: SolidCraft 0.67 definerer denne funksjonen med referanser (funksjoner, plan, profiler), så det finnes ikke noe tall å lage en parameter av.",
-  "error.too_many": "Konstruksjonen har mer enn {max} funksjoner; Make Parametric leser høyst {max}."
+  "error.too_many": "Konstruksjonen har mer enn {max} funksjoner; Make Parametric leser høyst {max}.",
+  "error.too_large": "Konstruksjonen har for mange faste tall for Make Parametric: det vises høyst {max}, og ikke flere grupper enn panelet kan lagre. Ingenting ble endret."
 }

@@ -53,5 +53,6 @@
   "skip.unknown_dimension": "SolidCraft lista esta cota, mas nenhum esboço do projeto a contém, por isso Make Parametric não sabe o que ela mede.",
   "skip.no_dimension": "Este esboço não tem nenhuma cota condutora, por isso as suas medidas não são números que um parâmetro possa definir. Adicione uma cota e analise de novo.",
   "skip.no_numeric_input": "Nenhuma entrada numérica: SolidCraft 0.67 define este recurso por referências (recursos, planos, perfis), por isso não há número que possa virar parâmetro.",
-  "error.too_many": "O projeto tem mais de {max} recursos; Make Parametric lê no máximo {max}."
+  "error.too_many": "O projeto tem mais de {max} recursos; Make Parametric lê no máximo {max}.",
+  "error.too_large": "O projeto tem números fixos demais para o Make Parametric: ele lista no máximo {max}, e não mais grupos do que o seu painel consegue guardar. Nada foi alterado."
 }

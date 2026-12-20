@@ -155,8 +155,13 @@ fn glossary(lang: &str, term: &str) -> Vec<String> {
 }
 
 /// The terms that data/glossary has no word for yet. Once it has one, the test below asks for it.
-const NO_WORD_YET: [(&str, &str); 5] = [
+const NO_WORD_YET: [(&str, &str); 10] = [
     ("da", "feature"),
+    ("hi", "dimension"),
+    ("hi", "feature"),
+    ("hi", "plane"),
+    ("hi", "sketch"),
+    ("hi", "thread"),
     ("pl", "dimension"),
     ("pl", "feature"),
     ("pl", "sketch"),
@@ -202,8 +207,9 @@ fn a_language_tag_finds_its_catalog() {
         ("nn", "Søk"),
         ("pt-BR", "Analisar"),
         ("ru", "Сканировать"),
+        ("hi-IN", "स्कैन करें"),
         // No catalog: English, also for Traditional Chinese.
-        ("hi", "Scan"),
+        ("el", "Scan"),
         ("zh-TW", "Scan"),
         ("zh-Hant", "Scan"),
         ("den", "Scan"),

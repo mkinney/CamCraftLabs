@@ -53,5 +53,6 @@
   "skip.unknown_dimension": "A SolidCraft felsorolja ezt a méretet, de a terv egyik vázlata sem tartalmazza, ezért a Make Parametric nem tudja megállapítani, mit mér.",
   "skip.no_dimension": "Ennek a vázlatnak nincs vezérlő mérete, ezért a nagyságai nem olyan számok, amelyeket paraméter határozhat meg. Adjon hozzá egy méretet, és keressen újra.",
   "skip.no_numeric_input": "Nincs számbemenet: a SolidCraft 0.67 ezt az elemet hivatkozásokkal (elemek, síkok, profilok) határozza meg, ezért nincs szám, amelyből paraméter készülhetne.",
-  "error.too_many": "A tervben több mint {max} elem van; a Make Parametric legfeljebb {max} elemet olvas be."
+  "error.too_many": "A tervben több mint {max} elem van; a Make Parametric legfeljebb {max} elemet olvas be.",
+  "error.too_large": "A tervben túl sok a rögzített szám a Make Parametric számára: legfeljebb {max} számot sorol fel, és nem több csoportot, mint amennyit a panelje tárolni tud. Semmi sem változott."
 }

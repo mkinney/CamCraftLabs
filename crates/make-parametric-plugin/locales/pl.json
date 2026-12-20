@@ -53,5 +53,6 @@
   "skip.unknown_dimension": "SolidCraft podaje ten wymiar, ale nie ma go w żadnym szkicu projektu, więc Make Parametric nie może ustalić, co on mierzy.",
   "skip.no_dimension": "Ten szkic nie ma wymiaru sterującego, więc jego wielkości nie są liczbami, które może ustalać parametr. Dodaj wymiar i skanuj ponownie.",
   "skip.no_numeric_input": "Brak pola liczbowego: SolidCraft 0.67 określa tę operację przez odniesienia (operacje, płaszczyzny, profile), więc nie ma liczby, z której można zrobić parametr.",
-  "error.too_many": "Projekt ma więcej niż {max} operacji; Make Parametric odczytuje najwyżej {max}."
+  "error.too_many": "Projekt ma więcej niż {max} operacji; Make Parametric odczytuje najwyżej {max}.",
+  "error.too_large": "Projekt ma zbyt wiele stałych liczb dla Make Parametric: wtyczka pokazuje ich najwyżej {max} i nie więcej grup, niż może zapisać jej panel. Nic nie zostało zmienione."
 }

@@ -53,5 +53,6 @@
   "skip.unknown_dimension": "SolidCraft vermeldt deze maat, maar geen enkele schets van het ontwerp doet dat, dus kan Make Parametric niet bepalen wat ze meet.",
   "skip.no_dimension": "Deze schets heeft geen sturende maat, dus haar afmetingen zijn geen getallen die een parameter kan bepalen. Voeg een maat toe en zoek opnieuw.",
   "skip.no_numeric_input": "Geen getalinvoer: SolidCraft 0.67 definieert dit kenmerk met verwijzingen (kenmerken, vlakken, profielen), dus er is geen getal om een parameter van te maken.",
-  "error.too_many": "Het ontwerp heeft meer dan {max} kenmerken; Make Parametric leest er hoogstens {max}."
+  "error.too_many": "Het ontwerp heeft meer dan {max} kenmerken; Make Parametric leest er hoogstens {max}.",
+  "error.too_large": "Het ontwerp heeft te veel vaste getallen voor Make Parametric: het toont er hoogstens {max}, en niet meer groepen dan het paneel kan bewaren. Er is niets gewijzigd."
 }

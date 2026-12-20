@@ -53,5 +53,6 @@
   "skip.unknown_dimension": "SolidCraft listează această cotă, dar nicio schiță a proiectului nu o conține, așa că Make Parametric nu poate afla ce măsoară.",
   "skip.no_dimension": "Această schiță nu are nicio cotă conducătoare, deci mărimile ei nu sunt numere pe care le poate stabili un parametru. Adăugați o cotă și scanați din nou.",
   "skip.no_numeric_input": "Nicio intrare numerică: SolidCraft 0.67 definește această operație prin referințe (operații, plane, profiluri), deci nu există un număr din care să se facă un parametru.",
-  "error.too_many": "Proiectul are mai mult de {max} operații; Make Parametric citește cel mult {max}."
+  "error.too_many": "Proiectul are mai mult de {max} operații; Make Parametric citește cel mult {max}.",
+  "error.too_large": "Proiectul are prea multe numere fixe pentru Make Parametric: acesta afișează cel mult {max} și nu mai multe grupuri decât poate păstra panoul său. Nu s-a modificat nimic."
 }

@@ -53,5 +53,6 @@
   "skip.unknown_dimension": "SolidCraft luettelee tämän mitan, mutta sitä ei ole missään mallin luonnoksessa, joten Make Parametric ei voi päätellä, mitä se mittaa.",
   "skip.no_dimension": "Tässä luonnoksessa ei ole ohjaavaa mittaa, joten sen koot eivät ole lukuja, jotka parametri voi määrätä. Lisää mitta ja etsi uudelleen.",
   "skip.no_numeric_input": "Ei lukusyötettä: SolidCraft 0.67 määrittelee tämän piirteen viittauksilla (piirteet, tasot, profiilit), joten ei ole lukua, josta voisi tehdä parametrin.",
-  "error.too_many": "Mallissa on yli {max} piirrettä; Make Parametric lukee enintään {max}."
+  "error.too_many": "Mallissa on yli {max} piirrettä; Make Parametric lukee enintään {max}.",
+  "error.too_large": "Mallissa on liikaa kiinteitä lukuja Make Parametric -lisäosalle: se luettelee enintään {max} lukua eikä enempää ryhmiä kuin sen paneeli voi tallentaa. Mitään ei muutettu."
 }

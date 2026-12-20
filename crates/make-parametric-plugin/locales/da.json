@@ -53,5 +53,6 @@
   "skip.unknown_dimension": "SolidCraft viser denne målsætning, men ingen af designets skitser gør det, så Make Parametric kan ikke se, hvad den måler.",
   "skip.no_dimension": "Denne skitse har ingen styrende målsætning, så dens størrelser er ikke tal, som en parameter kan bestemme. Tilføj en målsætning, og søg igen.",
   "skip.no_numeric_input": "Intet talinput: SolidCraft 0.67 definerer denne feature med referencer (features, planer, profiler), så der er intet tal at lave en parameter af.",
-  "error.too_many": "Designet har mere end {max} features; Make Parametric læser højst {max}."
+  "error.too_many": "Designet har mere end {max} features; Make Parametric læser højst {max}.",
+  "error.too_large": "Designet har for mange faste tal til Make Parametric: der vises højst {max}, og ikke flere grupper end panelet kan gemme. Intet blev ændret."
 }

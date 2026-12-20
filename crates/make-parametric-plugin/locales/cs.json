@@ -53,5 +53,6 @@
   "skip.unknown_dimension": "SolidCraft tuto kótu uvádí, ale žádný náčrt návrhu ji neobsahuje, takže Make Parametric nemůže zjistit, co měří.",
   "skip.no_dimension": "Tento náčrt nemá žádnou řídicí kótu, takže jeho velikosti nejsou čísla, která může určovat parametr. Přidejte kótu a prohledejte návrh znovu.",
   "skip.no_numeric_input": "Žádný číselný vstup: SolidCraft 0.67 určuje tento prvek odkazy (prvky, roviny, profily), takže tu není číslo, ze kterého by šel udělat parametr.",
-  "error.too_many": "Návrh má víc než {max} prvků; Make Parametric jich čte nejvýše {max}."
+  "error.too_many": "Návrh má víc než {max} prvků; Make Parametric jich čte nejvýše {max}.",
+  "error.too_large": "Návrh má pro Make Parametric příliš mnoho pevných čísel: vypíše jich nejvýše {max} a jen tolik skupin, kolik jeho panel dokáže uložit. Nic se nezměnilo."
 }

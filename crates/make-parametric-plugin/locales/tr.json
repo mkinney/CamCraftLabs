@@ -53,5 +53,6 @@
   "skip.unknown_dimension": "SolidCraft bu ölçüyü listeliyor, ancak tasarımın hiçbir eskizinde yok; bu yüzden Make Parametric neyi ölçtüğünü belirleyemiyor.",
   "skip.no_dimension": "Bu eskizde süren bir ölçü yok, bu yüzden büyüklükleri bir parametrenin belirleyebileceği sayılar değil. Bir ölçü ekleyip yeniden tarayın.",
   "skip.no_numeric_input": "Sayısal girdi yok: SolidCraft 0.67 bu özelliği başvurularla (özellikler, düzlemler, profiller) tanımlar, bu yüzden parametre yapılacak bir sayı yok.",
-  "error.too_many": "Tasarımda {max} sayısından fazla özellik var; Make Parametric en çok {max} özellik okur."
+  "error.too_many": "Tasarımda {max} sayısından fazla özellik var; Make Parametric en çok {max} özellik okur.",
+  "error.too_large": "Tasarımda Make Parametric için çok fazla sabit sayı var: en çok {max} sayı ve panelinin saklayabileceği kadar grup listeler. Hiçbir şey değiştirilmedi."
 }

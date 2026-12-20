@@ -16,7 +16,7 @@ pub const LANGUAGE: &str = "en";
 pub const NOTE: &str = "_note";
 
 /// Each catalog: (language, its JSON text). English is the first.
-pub const CATALOGS: [(&str, &str); 23] = [
+pub const CATALOGS: [(&str, &str); 24] = [
     ("en", include_str!("../locales/en.json")),
     ("ar", include_str!("../locales/ar.json")),
     ("bg", include_str!("../locales/bg.json")),
@@ -26,6 +26,7 @@ pub const CATALOGS: [(&str, &str); 23] = [
     ("es", include_str!("../locales/es.json")),
     ("fi", include_str!("../locales/fi.json")),
     ("fr", include_str!("../locales/fr.json")),
+    ("hi", include_str!("../locales/hi.json")),
     ("hu", include_str!("../locales/hu.json")),
     ("it", include_str!("../locales/it.json")),
     ("ja", include_str!("../locales/ja.json")),
