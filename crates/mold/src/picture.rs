@@ -7,6 +7,7 @@
 //! Provenance: our own code; flat shading and the painter's algorithm are textbook methods, and
 //! the colours are the Okabe-Ito set (Okabe and Ito 2008, colour-blind safe), as machinability's.
 
+use crate::catalog::{t, tr};
 use crate::check::Check;
 use crate::make::Plan;
 use crate::make_runner_shape as one_half;
@@ -17,13 +18,20 @@ use machinability::geom::{Mesh, Tri, V, add, cross, dot, len, scale, sub, unit};
 use machinability::render::{Dot, Scene, View, colour, picture};
 use std::collections::BTreeMap;
 
-/// One kind of mold piece: its key (a class in the page), its name in the legend and its colour
-/// in the pictures. The cavity has no colour: it is drawn grey, as an unmarked part.
+/// One kind of mold piece: its key (a class in the page), the id of its name in the legend and
+/// its colour in the pictures. The cavity has no colour: it is drawn grey, as an unmarked part.
 #[derive(Debug, Clone, Copy)]
 pub struct Kind {
     pub key: &'static str,
-    pub name: &'static str,
+    pub text: &'static str,
     pub colour: Option<(u8, u8, u8)>,
+}
+
+impl Kind {
+    /// The name of the kind in the legend.
+    pub fn name(&self) -> &'static str {
+        t(self.text)
+    }
 }
 
 /// The kinds, by index (the `face` of a triangle of the mold picture). The grey of the cavity in
@@ -31,27 +39,27 @@ pub struct Kind {
 pub const KINDS: [Kind; 5] = [
     Kind {
         key: "cavity",
-        name: "Cavity: the part, scaled by the plastic's shrinkage",
+        text: "picture.kind.cavity",
         colour: None,
     },
     Kind {
         key: "feed",
-        name: "Feed: sprue, nozzle seat, runner, cold-slug well and gate",
+        text: "picture.kind.feed",
         colour: Some((230, 159, 0)),
     },
     Kind {
         key: "vent",
-        name: "Vents and their reliefs",
+        text: "picture.kind.vent",
         colour: Some((86, 180, 233)),
     },
     Kind {
         key: "eject",
-        name: "Ejector pin holes",
+        text: "picture.kind.eject",
         colour: Some((204, 121, 167)),
     },
     Kind {
         key: "dowel",
-        name: "Dowel holes",
+        text: "picture.kind.dowel",
         colour: Some((0, 158, 115)),
     },
 ];
@@ -98,9 +106,11 @@ pub fn part_svg(brep: &Brep, c: &Check, numbers: &[usize], view: View, name: &st
         colours: sev.into_iter().map(|(k, s)| (k, colour(s))).collect(),
         dots,
         lines: Vec::new(),
-        label: format!(
-            "{name} seen from the {view:?} view, {} finding(s) marked",
-            c.report.findings.len()
+        label: tr!(
+            "picture.part",
+            file = name,
+            view = format!("{view:?}"),
+            n = c.report.findings.len()
         ),
     };
     picture(&scene, view)
@@ -182,20 +192,21 @@ pub fn pieces_svg(brep: &Brep, plan: &Plan, view: View, lift: f64) -> String {
         .enumerate()
         .filter_map(|(i, k)| k.colour.map(|c| (i, c)))
         .collect();
-    let open = if lift > 0.0 {
-        ", the moving half lifted off"
+    let label = if lift > 0.0 {
+        "picture.mold.open"
     } else {
-        ""
+        "picture.mold"
     };
     let scene = Scene {
         mesh: &mesh,
         colours,
         dots: Vec::new(),
         lines,
-        label: format!(
-            "The mold for {} seen from the {view:?} view{open}: {} cuts in two block halves",
-            plan.part,
-            plan.cuts.len()
+        label: tr!(
+            label,
+            part = plan.part,
+            view = format!("{view:?}"),
+            n = plan.cuts.len()
         ),
     };
     picture(&scene, view)

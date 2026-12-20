@@ -179,34 +179,49 @@ there by hand would be deleted by the next release and the Workshop would stop u
 | `min_app_version` | `plugin.json`'s `min_host_version` |
 | `licence` | `Apache-2.0` (this repository's LICENSE) |
 | `permissions` | `runtime.permissions`: each `command_groups` entry as `commands:<group>`, a file grant that reads as `files:read` and one that writes as `files:write`, then `clock`, `settings`, `input_folder` when set. A network permission is refused, and so is one with no Workshop name (add its mapping to `workshop.py` first) |
-| `summary`, `category`, `tags` | `META` in `workshop.py`, per plugin: they began as the first listings (commits 4a66fe4 and 3ea625e in the plugin repositories) and name the current kinds of check since CamCraftLabs#708. A change of text is a change of that file here |
+| `summary`, `category`, `tags` | `META` in `workshop.py`, per plugin: they began as the first listings (commits 4a66fe4 and 3ea625e in the plugin repositories) and name the current kinds of check since CamCraftLabs#708; each plugin has all 10 tags. A change of text is a change of that file here |
+| `description` | `META` in `workshop.py`: `docs/workshop.md`, the Workshop's own page (below) |
 | `files` | the release zip as `package` (`"asset"`: the file the release has, so no path), then the cover as `image` when the template ships `docs/cover.png`, then each gallery picture of `GALLERY` in `workshop.py` that the template ships, as `image`, in that order |
 
 The file is in the allowed-file set (`CORE`) and `only_allowed` checks it before anything is
 committed: no key the Workshop does not know (it answers `Unrecognized key`), `tags` up to 10 of
 lowercase letters, digits and dashes (30 characters at most), `summary` one line of 4 to 160
 characters, the version equal to the tag, known permissions and no network, one `package`, every
-listed `path` in the repository, and each listed picture a 1200 x 900 PNG. It is written in the layout of the
+listed `path` in the repository, at most 20 `files`, each listed picture a 4:3 PNG of 1200 x 900 or
+larger, and the description page as below. It is written in the layout of the
 guide's example, so the text of the first two hand-made files comes out byte for byte (test:
 `test_workshop.py`).
 
 **Cover.** The Workshop shows the first `image` as the card's picture, and a plugin without one has
 no cover. The cover is the template's `docs/cover.png`: 1200 x 900, from a SolidCraft screenshot of
 the plugin's panel on a sample part (the repository's own demo part), with no private part and no
-SolidCraft logo (the top bar is cropped away). Machinability's is made from
-`docs/images/06-findings-marked-on-model.png`, which is 1200 x 900 already: a copy of it. The README
-need not show the cover. Replace it with a new screenshot of the same size when the panel changes.
+SolidCraft logo (the top bar is cropped away). Machinability's is its panel with the sharp-corner
+finding marked on the demo part; the README shows it too, as its findings picture (it was
+`docs/images/06-findings-marked-on-model.png`, a byte-for-byte copy, until the Workshop page below).
+Replace it with a new 4:3 screenshot when the panel changes.
 
 **Gallery.** The Workshop shows the other `image` entries, in the order listed, as the plugin page's
-gallery. Each is a 1200 x 900 PNG of the template (the Workshop takes 1200 x 900 or larger and crops
-cards to 4:3), with no SolidCraft logo, private part, path or name in view. Machinability's are
-`docs/images/workshop-05-rated-score-and-findings.png`, `workshop-07-apply-fix-result.png` and
-`workshop-08-clean-part-no-problems.png`: copies of the README pictures 05, 07 and 08, which are the
-window below the top bar and ribbon, scaled to 1200 x 900 (SolidCraft 0.68.0, plugin v0.4.0,
-CamCraftLabs#708). Replace both copies in a retake. Moldability's gallery is four of its README
-pictures, which are 1200 x 900 already ([moldability-plugin.md](moldability-plugin.md)). A new picture is a file in the
-template, its name in `GALLERY` and in `EXTRAS` (`repo_files.py`), and in the list of
-`crates/plugin-release/tests/template.rs`.
+gallery. Each is a 4:3 PNG of the template, 1200 x 900 or larger (the Workshop crops cards to 4:3),
+with no SolidCraft logo, private part, path or name in view. Machinability's are its README
+pictures `docs/images/05-rated-score-and-findings.png`, `07-apply-fix-result.png` and
+`08-clean-part-no-problems.png`: the window below the top bar and ribbon, scaled to 1200 x 900
+(SolidCraft 0.68.0, plugin v0.4.0, CamCraftLabs#708). The `workshop-05`, `-07` and `-08` copies are
+gone: they were the same bytes, and the README's names were not listed, so the Workshop showed no
+picture of a README page. Moldability's gallery is four of its README pictures, which are 1200 x
+900 already ([moldability-plugin.md](moldability-plugin.md)). A new picture is a file in the
+template, its name in `GALLERY` and in `EXTRAS` (`repo_files.py`), a section of the page below, and
+in the list of `crates/plugin-release/tests/template.rs`.
+
+**Page.** The About tab of the listing is `description`: `docs/workshop.md` of each template
+(`workshop.DESCRIPTION`), a short page written for the Workshop, while the README stays the full
+manual. It has one opening paragraph (what the plugin does and where its button is), the cover,
+then one `##` section per feature with exactly one picture each, whose alt text is a one-sentence
+caption of what is in the frame, an `## Install` section (what the plugin asks for and what it
+does not), and absolute links to the README, the sibling plugins and the issues. `check_repo`
+refuses a page that shows a picture `files` does not list, does not show a listed one, shows them
+in another order, or has a link that is not an absolute `https://` address (the Workshop does not
+resolve relative links), and a page over 200 KB. It claims no translation: SolidCraft does not yet
+tell a plugin the interface language.
 
 The file is read at the tag, so it ships in the release commit. The Workshop then lists the new
 version by itself (about every 30 minutes, from the latest release); `version` in the file on `main`

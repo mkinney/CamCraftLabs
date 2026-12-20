@@ -3,7 +3,7 @@
 name: Docs feedback
 description: Suggest a better translation, or a fix of the English text, for a page of the translation preview
 title: "docs: "
-labels: ["docs-feedback"]
+labels: ["docs-feedback", "documentation"]
 body:
   - type: markdown
     attributes:

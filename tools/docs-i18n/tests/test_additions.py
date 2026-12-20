@@ -69,7 +69,7 @@ class Additional(unittest.TestCase):
     def test_labs_links_open_the_form_with_its_fields_filled_in(self):
         with open(os.path.join(ROOT, '.github', 'ISSUE_TEMPLATE', 'docs-feedback.yml'), encoding='utf-8') as fh:
             form = fh.read()
-        self.assertIn('labels: ["docs-feedback"]', form)
+        self.assertIn('labels: ["docs-feedback", "documentation"]', form)
         ids = set(re.findall(r'(?m)^    id: (\w+)$', form))
         for link, what in zip(self.adds().links('guide/a (b).md'), ('translation', 'English text')):
             self.assertNotRegex(link, r'[ ()]')  # it would end the Markdown link

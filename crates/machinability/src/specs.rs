@@ -13,6 +13,7 @@ use crate::machines::{MM_PER_INCH, short};
 use crate::material::Material;
 use crate::rules::{Hit, HitSpec, Rules, hit};
 use crate::settings::Settings;
+use crate::text::{f0, sentences, t, tr};
 use findings::Source;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -33,8 +34,13 @@ const FILES: &[(&str, &str)] = &[
     ),
 ];
 
-/// Limits that CamCraftLabs#572 names and that no machine file carries yet: not checked.
-pub const NOT_IN_FILES: [&str; 3] = ["spindle taper", "longest tool", "largest tool diameter"];
+/// Limits that CamCraftLabs#572 names and that no machine file carries yet: not checked. These
+/// are the ids of their names (text/en/).
+pub const NOT_IN_FILES: [&str; 3] = [
+    "machine.missing.taper",
+    "machine.missing.longest_tool",
+    "machine.missing.largest_tool",
+];
 
 #[derive(Deserialize)]
 struct File {
@@ -130,11 +136,11 @@ fn fact(f: &File, key: &str, value: f64, unit: &str, scale: f64) -> Option<Fact>
 
 /// The spec of one machine file, or None when its travel is not printed in a manual.
 fn read(id: &str, text: &str) -> Result<Option<Spec>, String> {
-    let f: File = toml::from_str(text).map_err(|e| format!("machine file {id}: {e}"))?;
+    let f: File = toml::from_str(text).map_err(|e| tr!("data.machine_file", id = id, error = e))?;
     let scale = match f.units.as_str() {
         "inch" => MM_PER_INCH,
         "mm" => 1.0,
-        u => return Err(format!("machine file {id}: units '{u}', not inch or mm")),
+        u => return Err(tr!("machine.file.units", id = id, units = u)),
     };
     let axes = [
         ("travel.x", f.travel.x),
@@ -155,16 +161,14 @@ fn read(id: &str, text: &str) -> Result<Option<Spec>, String> {
     if let (Some(lo), Some(hi)) = (&min_rpm, &max_rpm)
         && lo.value > hi.value
     {
-        return Err(format!(
-            "machine file {id}: lowest spindle speed above the top one"
-        ));
+        return Err(tr!("machine.file.speeds", id = id));
     }
-    let mut missing: Vec<String> = NOT_IN_FILES.iter().map(|s| s.to_string()).collect();
+    let mut missing: Vec<String> = NOT_IN_FILES.map(|id| t(id).to_string()).to_vec();
     if min_rpm.is_none() {
-        missing.push("lowest spindle speed".into());
+        missing.push(t("machine.missing.lowest_speed").into());
     }
     if max_rpm.is_none() {
-        missing.push("top spindle speed".into());
+        missing.push(t("machine.missing.top_speed").into());
     }
     Ok(Some(Spec {
         id: id.to_string(),
@@ -197,13 +201,14 @@ pub fn find(id: &str) -> Result<Option<Spec>, String> {
 /// machine as machines.json gives it, and a machine with specs also with `has_specs: true` and its
 /// `specs` (the limits with their manual pages).
 pub fn listed(list: &[crate::machines::Machine]) -> Result<serde_json::Value, String> {
+    let bad = |e: serde_json::Error| tr!("data.machines_json", error = e);
     let specs = all()?;
     let mut out = Vec::new();
     for m in list {
-        let mut v = serde_json::to_value(m).map_err(|e| format!("machines json: {e}"))?;
+        let mut v = serde_json::to_value(m).map_err(bad)?;
         if let (Some(o), Some(s)) = (v.as_object_mut(), specs.iter().find(|s| s.id == m.id)) {
             o.insert("has_specs".into(), true.into());
-            let s = serde_json::to_value(s).map_err(|e| format!("machines json: {e}"))?;
+            let s = serde_json::to_value(s).map_err(bad)?;
             o.insert("specs".into(), s);
         }
         out.push(v);
@@ -234,14 +239,10 @@ pub fn settle(s: &Settings) -> Result<(Settings, Option<Spec>), String> {
     let Some(id) = s.machine.as_deref() else {
         return Ok((s.clone(), None));
     };
-    let m = find(id)?.ok_or(format!(
-        "machine '{id}': no machine specs; the machines with specs are {}",
-        all()?
-            .iter()
-            .map(|m| m.id.as_str())
-            .collect::<Vec<_>>()
-            .join(", ")
-    ))?;
+    let Some(m) = find(id)? else {
+        let ids: Vec<String> = all()?.into_iter().map(|m| m.id).collect();
+        return Err(tr!("machine.no_specs", id = id, ids = ids.join(", ")));
+    };
     let mut out = s.clone();
     out.travel = Some(m.travel_mm());
     Ok((out, Some(m)))
@@ -249,35 +250,30 @@ pub fn settle(s: &Settings) -> Result<(Settings, Option<Spec>), String> {
 
 /// `Tormach 770MX travel.x 355.6 mm (machines/tormach-770mx.toml: 14 in in UM10587 ... p. 33)`.
 pub fn cited(m: &Spec, f: &Fact) -> String {
-    format!(
-        "{} {} {} {} (machines/{}.toml: {})",
-        m.name,
-        f.key,
-        short(f.value),
-        f.unit,
-        m.id,
-        f.source
+    tr!(
+        "machine.fact.cited",
+        machine = m.name,
+        key = f.key,
+        value = short(f.value),
+        unit = f.unit,
+        id = m.id,
+        source = f.source
     )
 }
 
 /// The finding's source: the machine fact and its manual page.
 pub fn source(m: &Spec, f: &Fact) -> Source {
     Source {
-        document: Some(format!(
-            "{} machine facts, machines/{}.toml {}: {}",
-            m.name, m.id, f.key, f.source
+        document: Some(tr!(
+            "machine.fact.document",
+            machine = m.name,
+            id = m.id,
+            key = f.key,
+            source = f.source
         )),
         page: Some(f.page),
         ncfact: None,
     }
-}
-
-/// The axis of a MACH-NEAR-TRAVEL finding, from its location (`whole part, Z axis`).
-fn axis_of(detail: Option<&str>) -> Option<usize> {
-    let d = detail?;
-    ["X", "Y", "Z"]
-        .iter()
-        .position(|a| d.contains(&format!(", {a} axis")))
 }
 
 /// Adds the machine facts to the travel findings: the reason names each travel it rests on with
@@ -287,7 +283,7 @@ pub fn cite(hits: &mut [Hit], m: &Spec) {
     for h in hits {
         let axes: Vec<usize> = match h.finding.rule_id.as_str() {
             "MACH-TRAVEL" => vec![0, 1, 2],
-            "MACH-NEAR-TRAVEL" => axis_of(h.finding.location.detail.as_deref())
+            "MACH-NEAR-TRAVEL" => crate::near::axis_of(h.finding.location.detail.as_deref())
                 .into_iter()
                 .collect(),
             _ => continue,
@@ -298,10 +294,9 @@ pub fn cite(hits: &mut [Hit], m: &Spec) {
             h.finding.why.source = source(m, first);
         }
         let text: Vec<String> = facts.iter().map(|f| cited(m, f)).collect();
-        h.finding
-            .why
-            .text
-            .push_str(&format!(" Machine limit: {}.", text.join("; ")));
+        let why = std::mem::take(&mut h.finding.why.text);
+        let limit = tr!("machine.fact.why", facts = text.join("; "));
+        h.finding.why.text = sentences(&[why, limit]);
     }
 }
 
@@ -336,22 +331,28 @@ pub fn spindle(
         HitSpec {
             rule: SPINDLE_RULE,
             severity: None,
-            what: format!(
-                "the smallest tool ({} mm) wants {want:.0} rpm in {}; the {} spindle tops out at {:.0} rpm",
-                short(d_mm),
-                feed.material,
-                m.name,
-                top.value
+            what: tr!(
+                "speed.what",
+                tool = short(d_mm),
+                rpm = f0(want),
+                material = feed.material,
+                machine = m.name,
+                top = f0(top.value)
             ),
-            detail: format!("whole part, the smallest tool (D {} mm)", short(d_mm)),
-            measure: Some((format!("{want:.0} rpm"), format!("{:.0} rpm", top.value))),
-            extra: format!(
-                "At the top speed the tool cuts at {:.0} % of the catalogue's starting surface speed ({:.0} sfm; {}). Machine limit: {}.",
-                100.0 * top.value / want,
-                feed.sfm,
-                feed.source,
-                cited(m, top)
-            ),
+            detail: tr!("speed.at", tool = short(d_mm)),
+            measure: Some((
+                tr!("speed.rpm", rpm = f0(want)),
+                tr!("speed.rpm", rpm = f0(top.value)),
+            )),
+            extra: sentences(&[
+                tr!(
+                    "speed.why",
+                    percent = f0(100.0 * top.value / want),
+                    sfm = f0(feed.sfm),
+                    source = feed.source
+                ),
+                tr!("machine.fact.why", facts = cited(m, top)),
+            ]),
             faces: Vec::new(),
             at,
         },
@@ -361,38 +362,5 @@ pub fn spindle(
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn the_axis_of_a_near_travel_finding() {
-        assert_eq!(axis_of(Some("whole part, X axis")), Some(0));
-        assert_eq!(
-            axis_of(Some("whole part, Z axis, part turned a quarter turn")),
-            Some(2)
-        );
-        assert_eq!(axis_of(Some("whole part")), None);
-        assert_eq!(axis_of(None), None);
-    }
-
-    #[test]
-    fn a_file_without_manual_pages_has_no_spec() {
-        let text = "name = \"M\"\nunits = \"mm\"\n[travel]\nx = 1.0\ny = 2.0\nz = 3.0\n[sources]\n\"travel.x\" = \"a text alone\"\n";
-        assert_eq!(read("m", text), Ok(None));
-    }
-
-    #[test]
-    fn a_bad_unit_or_speed_range_is_an_error() {
-        let base = "name = \"M\"\n[travel]\nx = 1.0\ny = 2.0\nz = 3.0\n[sources]\n\"travel.x\" = { basis = \"manual\", page = 1, source = \"s\" }\n\"travel.y\" = { basis = \"manual\", page = 1, source = \"s\" }\n\"travel.z\" = { basis = \"manual\", page = 1, source = \"s\" }\n\"spindle.min_rpm\" = { basis = \"manual\", page = 2, source = \"s\" }\n\"spindle.max_rpm\" = { basis = \"manual\", page = 2, source = \"s\" }\n";
-        assert!(read("m", &format!("units = \"ft\"\n{base}")).is_err());
-        let swapped =
-            format!("units = \"mm\"\n{base}[spindle]\nmin_rpm = 900.0\nmax_rpm = 100.0\n");
-        assert!(read("m", &swapped).is_err());
-        let ok = format!("units = \"mm\"\n{base}[spindle]\nmin_rpm = 100.0\nmax_rpm = 900.0\n");
-        let Ok(Some(m)) = read("m", &ok) else {
-            panic!("a spec")
-        };
-        assert_eq!(m.travel_mm(), [1.0, 2.0, 3.0]);
-        assert_eq!(m.max_rpm.map(|f| (f.value, f.page)), Some((900.0, 2)));
-    }
-}
+#[path = "specs_tests.rs"]
+mod tests;

@@ -9,6 +9,7 @@
 use crate::analysis::Analysis;
 use crate::brep::Brep;
 use crate::geom::{Mesh, V, add, cross, dot, scale, unit};
+use crate::text::{one_or, t, tr};
 use findings::Severity;
 use std::collections::BTreeMap;
 use std::fmt::Write;
@@ -44,10 +45,22 @@ impl View {
             "left" => View::Left,
             "right" => View::Right,
             other => {
-                return Err(format!(
-                    "view '{other}': use iso, iso-back, top, bottom, front, back, left or right"
-                ));
+                return Err(tr!("view.unknown", view = other));
             }
+        })
+    }
+
+    /// The name of the view in the description of a picture.
+    pub fn name(self) -> &'static str {
+        t(match self {
+            View::Iso => "view.iso",
+            View::IsoBack => "view.iso_back",
+            View::Top => "view.top",
+            View::Bottom => "view.bottom",
+            View::Front => "view.front",
+            View::Back => "view.back",
+            View::Left => "view.left",
+            View::Right => "view.right",
         })
     }
 
@@ -162,11 +175,12 @@ pub fn svg(brep: &Brep, a: &Analysis, view: View) -> String {
             title: format!("{} {}: {}", m.group + 1, f.rule_id, f.what),
         })
         .collect();
-    let label = format!(
-        "{} seen from the {:?} view, {} finding(s) marked",
-        a.file,
-        view,
-        a.report.findings.len()
+    let n = a.report.findings.len();
+    let label = tr!(
+        one_or(n, "picture.part.one", "picture.part.other"),
+        file = a.file,
+        view = view.name(),
+        n = n
     );
     picture(
         &Scene {

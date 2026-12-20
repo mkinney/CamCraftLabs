@@ -213,12 +213,13 @@ class Screenshots(unittest.TestCase):
                 with self.assertRaisesRegex(SystemExit, why):
                     repo_files.only_allowed(self.repo)
         self.add(rel, good, link=False)
+        # A shipped picture that solidcraft-workshop.json does not list must be shown by the README.
         page = os.path.join(self.repo, "README.md")
         with open(page, encoding="utf-8") as f:
             text = f.read()
         with open(page, "w", encoding="utf-8") as f:
-            f.write(text.replace(rel, "docs/images/08-clean-part-no-problems.png"))
-        with self.assertRaisesRegex(SystemExit, "does not show: .*05-rated-score"):
+            f.write(text.replace("docs/images/03-permission-screen.png", "docs/images/02-install-from-github.png"))
+        with self.assertRaisesRegex(SystemExit, "does not show: .*03-permission-screen"):
             repo_files.only_allowed(self.repo)
 
     def test_refresh_copies_the_screenshots_and_does_not_call_them_dropped(self):
