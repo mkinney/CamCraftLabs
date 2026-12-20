@@ -1,0 +1,50 @@
+# provenance: shop-term glossary (CamCraftLabs#593), book pass for hu: native terms read in technical dictionaries, native shop books, machine manuals and the EU Machinery Regulation (ids in book-sources.tsv) for the shop sense; one native term and a page per row, no book text copied.
+rank	term	meaning	language	native_term	source	confidence	note
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	hu	felfogás	HU-IZSAK-MARAS-1974 PDF p. 57	high	first pass 2026-12-19; sense: clamping; word read in 12 documents
+4	stock	the raw block, bar or plate that the part is cut from	hu	előgyártmány	HU-BOZA-CNC2-2007 p. 131	high	first pass 2026-12-19; word read in 7 documents
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	hu	szerszám hosszkorrekció	HU-BOZA-CNC2-2007 p. 48	medium	sense: tool length offset; first pass 2026-12-19
+13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	hu	illesztés	HU-IZSAK-MARAS-1974 PDF p. 101	high	first pass 2026-12-19; word read in 18 documents
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	hu	műszaki rajz	HU-FORIS-2007 p. 8	high	first pass 2026-12-19; word read in 5 documents
+16	feed	the speed at which the tool moves through the material while cutting	hu	előtolás	HU-IZSAK-MARAS-1974 PDF p. 166	medium	third pass 2026-12-19
+19	joint	relation that places components and allows motion between them; also a weld joint	hu	kötés	HU-SZUNYOGH-2007 p. 203	high	first pass 2026-12-19; word read in 7 documents
+31	pitch	distance between neighbouring thread crests or teeth	hu	menetemelkedés	HU-DUCSAI-2005 p. 185	high	first pass 2026-12-19; word read in 11 documents
+31	pitch	distance between neighbouring thread crests or teeth	hu	osztás	HU-DUDAS-GEPGYARTAS3-2003 PDF p. 170	high	first pass 2026-12-19; word read in 17 documents
+37	work offset	stored zero point of the work on the machine (G54 and others)	hu	nullponteltolás	HU-BOZA-CNC2-2007 p. 48	medium	first pass 2026-12-19
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	hu	furat	HU-CZEH-CNC-1999 PDF p. 32	high	first pass 2026-12-19; word read in 15 documents
+44	pocket	closed recess cut down into a face; also the operation that clears it	hu	zseb	HU-CZEH-CNC-1999 PDF p. 27	medium	third pass 2026-12-19
+48	rapid	fastest non-cutting move (G0)	hu	gyorsmenet	HU-CZEH-CNC-1999 PDF p. 33	medium	third pass 2026-12-19
+65	facing	cutting a flat surface across the end or top of the work	hu	oldalazás	HU-BOZA-CNC1-2007 PDF p. 108	high	first pass 2026-12-19; word read in 4 documents
+68	datum	reference feature or point that dimensions are measured from	hu	bázis	HU-DUCSAI-2005 p. 32	high	first pass 2026-12-19; word read in 12 documents
+71	lead-in	approach move that brings the tool onto the cut smoothly	hu	ráállás	HU-BOZA-CNC1-2007 PDF p. 215	medium	first pass 2026-12-19
+74	finishing	final cutting to size with a light cut	hu	simítás	HU-BOZA-CNC1-2007 PDF p. 118	high	first pass 2026-12-19; word read in 9 documents
+80	stepover	sideways distance between neighbouring passes	hu	marási szélesség	HU-IZSAK-MARAS-1974 PDF p. 84	low	first pass 2026-12-19; sense: width of cut (radial engagement)
+89	axis	straight reference line, or a machine axis	hu	tengely	HU-BOZA-CNC1-2007 PDF p. 217	high	first pass 2026-12-19; word read in 18 documents
+96	lead-out	exit move that takes the tool off the cut smoothly	hu	leállás	HU-BOZA-CNC1-2007 PDF p. 102	medium	first pass 2026-12-19
+99	surface	zero-thickness face geometry	hu	felület	HU-IZSAK-MARAS-1974 PDF p. 101	high	first pass 2026-12-19; word read in 17 documents
+100	dwell	pause of the tool at a position (G4)	hu	várakozási idő	HU-CZEH-CNC-1999 PDF p. 29	medium	third pass 2026-12-19
+103	stepdown	depth cut in one pass (axial depth per layer)	hu	fogásmélység	HU-IZSAK-MARAS-1974 PDF p. 155	high	first pass 2026-12-19; sense: depth of cut (ap); word read in 8 documents
+107	balloon	circled item number pointing to a part	hu	tételszám	HU-FORIS-2007 p. 29	medium	first pass 2026-12-19
+116	component	one part or subassembly placed in an assembly	hu	alkatrész	HU-SZUNYOGH-2007 p. 311	high	first pass 2026-12-19; word read in 15 documents
+121	flat pattern	unfolded flat shape of a sheet metal part	hu	kiterített	HU-IZSAK-MARAS-1974 PDF p. 78	low	first pass 2026-12-19; sense: unfolded
+125	roughing	fast bulk removal of material, leaving some for finishing	hu	nagyolás	HU-DUDAS-GEPGYARTAS2-2001 PDF p. 140	high	first pass 2026-12-19; word read in 9 documents
+126	title block	box on a drawing with part name, scale, author	hu	feliratmező	HU-FORIS-2007 p. 28	medium	first pass 2026-12-19
+140	thread	helical ridge of a screw or the cut that makes it	hu	menet	HU-CZEH-CNC-1999 PDF p. 31	high	first pass 2026-12-19; word read in 19 documents
+145	hatch	pattern of lines filling a cut area	hu	vonalkázás	HU-SZUNYOGH-2007 p. 560	high	first pass 2026-12-19; word read in 4 documents
+152	contour	operation that follows a profile wall with the tool side	hu	kontúr	HU-BOZA-CNC1-2007 PDF p. 119	high	first pass 2026-12-19; word read in 7 documents
+158	chamfer	small angled cut that replaces a sharp edge	hu	letörés	HU-BOZA-CNC1-2007 PDF p. 66	high	first pass 2026-12-19; word read in 8 documents
+159	weld	joint made by fusing metal, or weldment features	hu	varrat	HU-SZUNYOGH-2007 p. 523	high	first pass 2026-12-19; word read in 3 documents
+183	climb milling	milling where the cutter rotation and the feed go the same way (down milling)	hu	egyenirányú marás	HU-IZSAK-MARAS-1974 PDF p. 62	high	first pass 2026-12-19; word read in 3 documents
+192	tolerance	allowed deviation of the computed path or of a dimension	hu	tűrés	HU-SZUNYOGH-2007 p. 312	high	first pass 2026-12-19; word read in 11 documents
+196	teeth	cutting edges of a tool, or the teeth of a gear	hu	fogak	HU-IZSAK-MARAS-1974 PDF p. 84	high	first pass 2026-12-19; word read in 7 documents
+198	shaft	rotating cylindrical machine element	hu	tengely	HU-DUCSAI-2005 p. 174	high	first pass 2026-12-19; word read in 18 documents
+205	groove	narrow recess cut around or into a part	hu	horony	HU-IZSAK-MARAS-1974 PDF p. 101	high	first pass 2026-12-19; word read in 8 documents
+209	helix	spiral entry path that ramps the tool down into the material	hu	csavarvonal	HU-IZSAK-MARAS-1974 PDF p. 61	low	sense not confirmed: the source may name only the curve; check the page before use; first pass 2026-12-19; word read in 3 documents
+217	peck	drilling in steps, backing out to clear chips	hu	mélyfúró ciklus	HU-BOZA-CNC1-2007 PDF p. 56	low	third pass 2026-12-19; names the G83 cycle; the word means deep drilling
+223	stock to leave	material deliberately left on for a later finishing pass	hu	ráhagyás	HU-IZSAK-MARAS-1974 PDF p. 111	low	first pass 2026-12-19; sense: machining allowance
+231	coolant	cutting fluid or air that cools and clears chips	hu	hűtő-kenő folyadék	HU-DUDAS-GEPGYARTAS2-2001 PDF p. 87	high	first pass 2026-12-19; word read in 3 documents
+242	pipe	tubular routed body	hu	cső	HU-SZUNYOGH-2007 p. 297	high	first pass 2026-12-19; word read in 13 documents
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	hu	homloksüllyesztés	HU-CZEH-CNC-1999 PDF p. 30	medium	third pass 2026-12-19
+263	conventional	conventional (up) milling direction	hu	ellenirányú marás	HU-DUDAS-GEPGYARTAS3-2003 PDF p. 184	high	first pass 2026-12-19; word read in 3 documents
+283	minor diameter	smallest diameter of a thread	hu	magátmérő	HU-KIRALY-1988 p. 73	high	first pass 2026-12-19; word read in 5 documents
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	hu	süllyesztés	HU-DUDAS-GEPGYARTAS3-2003 PDF p. 39	high	first pass 2026-12-19; general word for sinking; word read in 12 documents
+300	deburr	removing burrs and sharp edges	hu	sorjázás	HU-DUDAS-GEPGYARTAS2-2001 PDF p. 147	high	first pass 2026-12-19; word read in 5 documents

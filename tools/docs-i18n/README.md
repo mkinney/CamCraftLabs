@@ -1,5 +1,5 @@
 <!-- provenance: user guide of the docs translation pipeline (CamCraftLabs#768); our own text. -->
-# docs-i18n: translate CamCraft's Markdown docs
+# docs-i18n: translate CamCraft's (and SolidCraft's) Markdown docs
 
 Splits English Markdown pages into segments, keeps a translation memory, checks each translation against the English
 text and the shop-term glossary (`data/glossary`), and writes the translated pages. Python 3 standard library and git.
@@ -23,7 +23,9 @@ $tool check  $src --out pages --report report.json  # compares the pages with th
 ```
 
 When the English pages change, run the same commands again with a new jobs folder (`--jobs jobs/2`): only segments whose
-text changed are in the new jobs. `plan` refuses a folder that has jobs of the language, so it overwrites no answer.
+text changed are in the new jobs. Such a segment has `before`: the old English text, its translation and whether that
+was reviewed. It is the most similar text that the memory has for these pages and that no page has now; a short or
+much changed text has none. `plan` refuses a folder that has jobs of the language, so it overwrites no answer.
 `apply` stores the good answers in the memory and leaves the job files where they are; keep or delete them. When it
 refused some answers, `plan` into a new folder too: it has only the segments that are still open.
 
@@ -47,6 +49,11 @@ failure, unless `check` has `--strict-glossary`.
 page that find no heading: translated headings keep the id of the English heading. Headings with the same text get the
 ids that GitHub and Zola give them: `part`, `part-1`, `part-2`.
 
+`check` also follows each link to another translated page in `--out`, also one of an earlier run, and fails when the page
+does not have the anchor. In the `folder` layout a heading gets the English id only when a page of the same run links to
+it, so build pages that link to each other in one run. A link to a page with no translation is counted, not an error.
+In the `suffix` layout links still name the English file; the check looks at the translated page next to it.
+
 A text that is in two kinds of place (a paragraph and a front matter title) has one record, and its translation must fit
 both. When a page later has the text in a place where the stored translation cannot stand, the segment is open again. A
 reviewed one is not: `check` reports its page.
@@ -64,7 +71,26 @@ The check cannot see a wrong meaning: a lost "not" passes. That needs a reader.
 `<memory>/<lang>/<page>.jsonl`, one JSON object per segment: `hash` (of the English text), `source`, `text`, `model`,
 `date`, `reviewed` (`yes` or `no`), `other_sense`. A new translation is `no`. A person who has read a segment changes
 it to `yes`; the tool never replaces such a segment. A page with an unreviewed segment has a "machine translation"
-notice under its first heading.
+notice.
+
+## What the build adds to a page
+
+The texts are in [additions.py](additions.py) and [projects.py](projects.py). They are translated like a segment, and the
+addresses in them are tokens. `--target` says where the pages go:
+
+| | `labs` (default): a preview | `project`: the project's own repository |
+|---|---|---|
+| work-in-progress banner, in the page's language and English, with a link to the official page | first on each page and on `index.md` | none |
+| machine translation notice, while a segment is unreviewed | yes | yes |
+| "Suggest a change" footer: fix the translation, fix the English text | both open the [docs feedback form](../../.github/ISSUE_TEMPLATE/docs-feedback.yml) of Labs with page, language and source commit filled in | the GitHub editor on the translated file and on the English file |
+| `index.md`, with a link to each page of each language | yes | no |
+
+`build` ends with 1 when one of these texts has no translation. `check` fails a page whose banner is not first, or whose
+notice or footer is missing or names another page or commit. Use the same `--target` for all commands of a run.
+
+`project` expects the translated files below `--path`, in the form of `--layout`. The project decides where they go; if
+it is elsewhere, change `links` in additions.py. SolidCraft's notice says that the pages are an unofficial pilot, so it
+needs a new text before `--project solidcraft --target project` is used.
 
 ## Glossary check
 
@@ -73,10 +99,40 @@ catalogue of the two projects). One of these words, or an inflection, must be in
 name a term in `other_sense` when the English word means something else there; the report counts these apart. The check
 compares words, not senses, so read both lists.
 
+## Projects and pages
+
+`--project camcraft` (default) or `--project solidcraft` ([projects.py](projects.py)) sets these things:
+
+| | camcraft | solidcraft |
+|---|---|---|
+| app labels | `assets/i18n/<lang>.toml` | `assets/locales/<lang>.json`, the files of `assets/locales/pending` and `crates/ui-text/locales/<lang>.json`, by message id through the English ones; when several ids have the same English text, the one that SolidCraft takes. Key names (**Enter**, **Shift**) are not labels |
+| notice | under the first heading | before the first heading, with a link to the English page |
+| official page | the file on GitHub | the page on docs.solidcraft.io |
+| glossary rows | all | without CamCraft's catalogue rows (`*-camcraft.tsv`) |
+
+`--page guide/a.md` (repeatable) takes only these pages below `--path`; a page that is not there is an error.
+
+## A book (mdBook)
+
+SolidCraft's docs are an mdBook. With `--project solidcraft` ([mdbook.py](mdbook.py)):
+
+- **Includes.** `{{#include file}}` (also with `:5`, `:5:10`, `:5:`, `::10` or `:anchor`) is replaced by the text of the
+  file at the same commit, also inside a code block. So the included text is translated, counted and checked, and a change
+  in the file opens its segments again. A translated page has no include left. A file or an anchor that is not there is
+  an error that names the page. The links of an included file stay as they are and start from the page, as in mdBook;
+  `check` fails for one that finds no heading there, also when the English book has the same fault.
+- **The menu.** In `SUMMARY.md` only the titles are translated. A title with the same words as a heading has the same
+  record, so the two are equal. The menu gets no banner, notice or footer, because mdBook takes a link in it for a
+  chapter; the pages have them. `check` compares the chapters, their order and their levels with the English menu, and
+  lists the chapters that have no file in the language's folder: mdBook stops at one, or writes an empty page.
+- `<out>/<lang>` is then the `src` folder of a book in that language. Copy the pictures and films (`media`) and the pages
+  that SolidCraft generates (`reference/commands.md`) into it yourself, and give the book its own `book.toml`.
+- `{{#title}}`, `{{#playground}}` and `{{#rustdoc_include}}` are an error; SolidCraft's book has none.
+
 ## Layouts
 
 `folder` (default): `de/guide/a.md`, links and paths as in the issue. `suffix`: `guide/a.de.md`, with `{#id}` on each
-heading, for the Zola site. See the plan in the pilot folder before the first use on the site.
+heading, for the Zola site; not for a book. See the plan in the pilot folder before the first use on the site.
 
 ## Not supported
 

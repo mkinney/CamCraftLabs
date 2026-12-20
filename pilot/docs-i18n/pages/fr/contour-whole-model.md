@@ -1,3 +1,7 @@
+> **Travail en cours.** Ceci est un aperçu de la traduction, pas la documentation officielle. Pour la documentation officielle, consultez <https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/contour-whole-model.md>.
+>
+> **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/contour-whole-model.md>.
+
 # Contournage 2D sur un modèle entier
 
 > Cette page est une traduction automatique. Aucun locuteur natif ne l'a encore relue. En cas de différence avec la page anglaise, la page anglaise fait foi.
@@ -22,3 +26,7 @@ L'engagement radial d'une telle coupe est inférieur à 0.05 mm, comme sur une p
 - "the ring at (x, y) has no floor level between Z a and Z b" (l'anneau en (x, y) n'a pas de niveau de fond entre Z a et Z b) : même chose pour un contour d'une bande qui coupe d'autres contours.
 - "stock stays near (x, y) between the sweeps of two outlines" (du brut reste près de (x, y) entre les balayages de deux contours) : le contournage ne dégage pas le brut entre les passes autour de deux contours.
 - "levels below skipped" (niveaux inférieurs ignorés) : un contour se termine sur de la matière solide de la pièce, et aucune bande suivante ne coupe les niveaux en dessous. Là où la pièce ne peut pas être sectionnée, le contournage s'arrête à cet endroit en le nommant à la place. Un alésage qui se rétrécit vers le bas ne donne pas une telle remarque : l'alésage plus étroit est coupé dans la bande suivante.
+
+---
+
+**Proposer une modification :** [corriger la traduction](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20contour-whole-model.md%20%28fr%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fcontour-whole-model.md&language=fr&commit=1a74f4d42a5a5ab6aa53d997ccf10b1f3e9b7f98) ou [corriger le texte anglais](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20contour-whole-model.md%20%28fr%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fcontour-whole-model.md&language=fr&commit=1a74f4d42a5a5ab6aa53d997ccf10b1f3e9b7f98).

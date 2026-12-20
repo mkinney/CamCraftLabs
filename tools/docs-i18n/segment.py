@@ -17,7 +17,7 @@ class SegmentError(ValueError):
 
 @dataclass(frozen=True)
 class Seg:
-    kind: str  # heading, paragraph, item, cell, front
+    kind: str  # heading, paragraph, item, cell, front, entry (a title in an mdBook menu)
     text: str
 
 
@@ -25,11 +25,16 @@ class Code(str):
     """A whole code block, fenced or indented: copied as it is, and compared line by line on the built page."""
 
 
+class Summary(str):
+    """The text of an mdBook SUMMARY.md, the menu of a book: only its titles are text (see mdbook.py)."""
+
+
 FENCE = re.compile(r'^\s*(`{3,}|~{3,})')
 HEADING = re.compile(r'^(#{1,6}[ \t]+)(.*?)((?:[ \t]+\{#[^}]*\})?(?:[ \t]+#+)?[ \t]*)$')
 MARKER = re.compile(r'^(\s*(?:[-*+]|\d{1,9}[.)]))([ \t]+)')
 ITEM = re.compile(r'^(\s*(?:[-*+]|\d{1,9}[.)])[ \t]+(?:\[[ xX]\][ \t]+)?)(\S.*)$')
-INTERRUPTS = re.compile(r'^\s*(?:[-*+]|1[.)])[ \t]+\S')  # a list item that may end a paragraph
+INTERRUPTS = re.compile(r'^\s*(?:[-*+]|1[.)])[ \t]+\S')  # a list item that may end a paragraph of its own block
+INNER = re.compile(r'^([-*+]|\d{1,9}[.)])([ \t]+|$)')  # a list that opens on the line of its outer item: `- 1. One`
 QUOTE = re.compile(r'^\s{0,3}> ?')
 TABLE_RULE = re.compile(r'^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$')
 # HTML that starts a block, also inside a paragraph (CommonMark 4.6): RAW ends with its closing tag, a comment with
@@ -41,6 +46,7 @@ BOX = re.compile(r'^\s*</?(?:address|article|aside|base|basefont|blockquote|body
                  r'summary|table|tbody|td|tfoot|th|thead|title|tr|track|ul)(?=\s|/?>|$)', re.IGNORECASE)
 TAG_LINE = re.compile(r'^\s*(?:<[A-Za-z][A-Za-z0-9-]*(?:\s[^<>]*)?/?>|</[A-Za-z][A-Za-z0-9-]*\s*>)\s*$')
 LITERAL = re.compile(r'^\s*(?:<!|\{%|\{\{.*\}\}\s*$|\[[^\]]+\]:\s|\[![A-Z]+\]\s*$|(?:[-*_]\s*){3,}$)')
+ENTRY = re.compile(r'^(\s*(?:(?:[-*+]|\d{1,9}[.)])[ \t]+)?\[)(.*)(\]\([^()]*(?:\([^()]*\)[^()]*)*\)\s*)$')  # of SUMMARY.md
 FRONT = re.compile(r'^((?:title|description)\s*=\s*")((?:[^"\\]|\\.)*)("\s*)$')
 
 
@@ -60,14 +66,19 @@ def starts_copied(line: str) -> bool:
     return bool(LITERAL.match(line) or RAW.match(line) or BOX.match(line))
 
 
-def _starts_block(line: str, next_line: str, in_item: bool, code_at: int) -> bool:
+def _starts_block(line: str, next_line: str, code_at: int, closed: bool) -> bool:
+    """True when `line` ends the text above it, which starts at column `code_at - 4` or after it.
+
+    `closed`: that text is no paragraph (a heading, a quote), so a list with any number may follow it.
+    """
     if not line.strip() or FENCE.match(line):
         return True
     if indent(line) >= code_at:
         return False  # indented code cannot end a paragraph: the line goes on with the text
     if HEADING.match(line) or QUOTE.match(line) or starts_copied(line):
         return True
-    if (ITEM if in_item else INTERRUPTS).match(line):
+    # to the left of the text of the open list item, a marker starts the next item, with any number (CommonMark 5.2)
+    if (ITEM if closed or indent(line) < code_at - 4 else INTERRUPTS).match(line):
         return True
     return '|' in line and bool(TABLE_RULE.match(next_line)) and '|' in next_line
 
@@ -90,11 +101,23 @@ def _front(lines: list[str], parts: list) -> int:
     raise SegmentError('front matter has no end')
 
 
-def _text(prefix: str, kind: str, lines: list[str], i: int, first: str, parts: list, code_at: int) -> int:
+def _inner_lists(text: str, column: int, items: list[int]) -> str:
+    """Adds the text column of each list that opens inside an item's first line; returns the text after the markers."""
+    while not starts_copied(text) and (m := INNER.match(text)):
+        gap = len((' ' * (column + m.end(1)) + m.group(2)).expandtabs(4)) - column - m.end(1)
+        code = gap > 4  # the inner item starts with indented code
+        column += m.end(1) + (1 if code or not gap else gap)
+        items.append(column)
+        text = '' if code else text[m.end():]
+    return text
+
+
+def _text(prefix: str, kind: str, lines: list[str], i: int, first: str, parts: list, code_at: int,
+          closed: bool = False) -> int:
     """One paragraph or item from line i (its first text is `first`); returns the line after it."""
     chunk, n, at = [first], i + 1, len(parts)
-    while n < len(lines) and not _starts_block(lines[n], lines[n + 1] if n + 1 < len(lines) else '', kind == 'item',
-                                               code_at):
+    while n < len(lines) and not _starts_block(lines[n], lines[n + 1] if n + 1 < len(lines) else '', code_at,
+                                               closed):
         if re.match(r'^\s*=+\s*$', lines[n]):
             raise SegmentError('line %d: an underlined heading is not supported; use #' % (n + 1))
         chunk.append(lines[n])
@@ -220,9 +243,25 @@ def _blocks(lines: list[str]) -> list:
                 continue
             items.append(text_at)
             m = ITEM.match(line)
-            i = _text(m.group(1), 'item', lines, i, m.group(2), parts, text_at + 4)
+            text = m.group(2) if len(m.group(1)) > marker.end() else _inner_lists(m.group(2), text_at, items)
+            closed = not text or any(r.match(text) for r in (HEADING, QUOTE, FENCE, TAG_LINE)) or starts_copied(text)
+            i = _text(m.group(1), 'item', lines, i, m.group(2), parts, items[-1] + 4, closed)
         else:
             i = _text(re.match(r'^\s*', line).group(0), 'paragraph', lines, i, line, parts, code_at)
+    return parts
+
+
+def _summary(lines: list[str]) -> list:
+    """The titles of the chapters and of the parts. The first heading is not shown in the book, so it is copied."""
+    parts: list = []
+    for line in lines:
+        entry, part = ENTRY.match(line), HEADING.match(line)
+        if entry and entry.group(2).strip():
+            parts += [entry.group(1), Seg('entry', entry.group(2)), entry.group(3) + '\n']
+        elif part and part.group(2) and any(p.strip() for p in parts):
+            parts += [part.group(1), Seg('heading', part.group(2)), part.group(3) + '\n']
+        else:
+            parts.append(line + '\n')
     return parts
 
 
@@ -231,6 +270,8 @@ def parse(text: str) -> list:
     lines = text.replace('\r\n', '\n').split('\n')
     if lines and lines[-1] == '':
         lines.pop()
+    if isinstance(text, Summary):
+        return _summary(lines)
     parts: list = []
     start = _front(lines, parts)
     return parts + _blocks(lines[start:])

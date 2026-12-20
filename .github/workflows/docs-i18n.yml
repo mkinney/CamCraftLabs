@@ -6,6 +6,7 @@ on:
       - "tools/docs-i18n/**"
       - "scripts/glossary/**"
       - "data/glossary/**"
+      - ".github/ISSUE_TEMPLATE/docs-feedback.yml"
       - ".github/workflows/docs-i18n.yml"
   push:
     branches: [main]
@@ -13,6 +14,7 @@ on:
       - "tools/docs-i18n/**"
       - "scripts/glossary/**"
       - "data/glossary/**"
+      - ".github/ISSUE_TEMPLATE/docs-feedback.yml"
       - ".github/workflows/docs-i18n.yml"
 permissions:
   contents: read
