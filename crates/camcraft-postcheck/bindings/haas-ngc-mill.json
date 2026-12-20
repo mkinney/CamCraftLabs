@@ -84,6 +84,8 @@
      "fact": {"subject": "cutter-comp", "qualifier": "", "predicate": "conflicts_with", "object": "changing D value or side during circular block", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 252}},
 
     {"check": "plane-in-rotation", "codes": ["G17", "G18", "G19"], "severity": "error",
-     "fact": {"subject": "G68", "qualifier": "", "predicate": "conflicts_with", "object": "changing plane selection while G68 is active", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 400}}
+     "fact": {"subject": "G68", "qualifier": "", "predicate": "conflicts_with", "object": "changing plane selection while G68 is active", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 400}},
+    {"check": "code-in-rotation", "codes": ["G51"], "severity": "error",
+     "fact": {"subject": "G51", "qualifier": "", "predicate": "note", "object": "must be commanded before G68 rotation", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 260}}
   ]
 }

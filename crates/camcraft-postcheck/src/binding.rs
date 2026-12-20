@@ -266,6 +266,10 @@ pub enum Rule {
         severity: Severity,
         fact: FactRef,
     },
+    /// No G68 while scaling (G51) and cutter radius compensation are both on.
+    RotationInScaledComp { severity: Severity, fact: FactRef },
+    /// The first move after the G69 that ends a rotation is absolute (G90).
+    AbsoluteAfterRotation { severity: Severity, fact: FactRef },
 }
 
 /// Words of a canned cycle that the control keeps when a different cycle code follows.
