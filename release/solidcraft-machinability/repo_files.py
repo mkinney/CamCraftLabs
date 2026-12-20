@@ -57,7 +57,8 @@ EXTRAS = {
         "docs/images/08-thin-wall-marked-on-model.png",
         "docs/images/09-clean-part-no-problems.png",
     },
-    # CamCraftLabs#742: the headless pictures of the sample plate, and the issue forms.
+    # CamCraftLabs#742: the headless pictures of the sample plate, and the issue forms. The cover is
+    # a copy of the panel picture 05-applied.
     # CamCraftLabs#708: the desk pictures of the panel; all are in the Workshop gallery too.
     "make-parametric": {
         workshop.COVER,

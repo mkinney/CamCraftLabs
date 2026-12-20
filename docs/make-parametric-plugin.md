@@ -70,7 +70,7 @@ The Workshop has no icon field and takes no SVG (tangency-labs/workshop-docs `do
 
 ## Pictures
 
-`docs/cover.png`, `docs/images/01-plate-as-drawn.png` and `02-plate-after-the-change.png` are drawn
+`docs/images/01-plate-as-drawn.png` and `02-plate-after-the-change.png` are drawn
 without SolidCraft's window. CI installs the package, runs Scan and Apply on the sample plate
 (`designs/plate.json`), changes `plate_length` and `fillet_radius`, and has `solidcraft-cli
 snapshot` draw both plates with one camera. The artifact `make-parametric-plugin` has them under
@@ -92,6 +92,8 @@ private design in view:
 the other two plugins show theirs), in `template.rs` and in the README. 06 and 07 need the published
 repository, so they are taken after the release.
 
+`docs/cover.png`, the Workshop card's picture, is a copy of `05-applied.png`, so that the card shows
+the panel as the other two plugins' cards do. When 05 is taken again, copy it over the cover.
+
 Add each file to `EXTRAS` in `repo_files.py`, the 1200 x 900 ones to `GALLERY` in `workshop.py`, all
-of them to `crates/plugin-release/tests/template.rs` and to the README. `05-applied.png` is then the
-better cover: the other two plugins' covers show their panel.
+of them to `crates/plugin-release/tests/template.rs` and to the README.
