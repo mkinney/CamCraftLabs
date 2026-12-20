@@ -98,32 +98,75 @@ def run(s, installed, approval, entry, params):
     return s.call("plugin.run", {"path": installed, "approval": approval, "entry": entry, "params": params})
 
 
-def probe_a(sc, installed, approval, scratch):
-    print("a) a plugin call that never returns (#797's search, before its fix)")
-    s = Session(sc, None, scratch, "a")
-    show("solid.box", s.call("solid.box", {"length": 20, "width": 30, "height": 40, "corner": [0, 0, 0]}))
+RAISED = {"fuel": 100_000_000_000, "deadline_ms": 30_000}  # SolidCraft's user ceilings
+
+
+def install_copy(solidcraft, package, scratch, tag, limits=None, read=()):
+    """A copy of `package` with `runtime.limits` and the entries `read` declared read, installed
+    into its own plugins folder: (command prefix, installed folder, approval)."""
+    copy = os.path.join(scratch, f"pkg-{tag}")
+    shutil.copytree(package, copy, dirs_exist_ok=True)
+    path = os.path.join(copy, "plugin.json")
+    with open(path, encoding="utf-8") as f:
+        m = json.load(f)
+    if limits:
+        m["runtime"]["limits"] = dict(limits)
+    for e in m["runtime"]["entries"]:
+        if e["name"] in read:
+            e["effect"] = "read"
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(m, f)
+    z = sq.make_zip(copy, os.path.join(scratch, f"zip-{tag}"))
+    plugins = os.path.join(scratch, f"plugins-{tag}")
+    sc = [solidcraft, "--plugins-dir", plugins, "--keep-plugin-approvals"]
+    review = sq.plugin_ci.first_json(sq.plugin_ci.run(sc + ["exec", "plugin.install", json.dumps(
+        {"path": z, "dry_run": True})]))
+    approve = {"command_groups": []}
+    if limits:
+        approve["fuel"] = limits["fuel"]
+    done = sq.plugin_ci.first_json(sq.plugin_ci.run(sc + ["exec", "plugin.install", json.dumps(
+        {"path": z, "approval": review["approval"], "archive": review["archive"], "approve": approve})]))
+    show(f"install {tag}", done.get("installed"))
+    return sc, os.path.join(plugins, sq.PLUGIN_ID), review["approval"], z
+
+
+def endless_design(sc, installed, approval, scratch):
+    """A box with a long name, whose length group's 60-byte name and its numbers _2 .. _999 are
+    all user parameters: the design of #797's endless search. Saved; its path."""
+    s = Session(sc, None, scratch, "a-design")
+    s.call("solid.box", {"length": 20, "width": 30, "height": 40, "corner": [0, 0, 0]})
     show("timeline.rename", s.call("timeline.rename", {"feature": "Box1", "name": LONG}))
     ok, got = run(s, installed, approval, "scan", {})
-    show("scan of the box alone (usage: the limits of an entry)", got.get("usage") if ok else got)
     groups = (got.get("result") or {}).get("groups", []) if ok else []
-    show("groups", [(g["name"], g["members"][0]["field"]) for g in groups])
     base = next((g["name"] for g in groups if g["members"][0]["field"] == "Length"), None)
     print(f"  the length group's name: {base!r} ({len(base or '')} bytes)")
-    if base is None:
-        s.close()
-        return
     added = sum(s.call("parameters.add", {"name": n, "expression": "1", "unit": ""})[0]
                 for n in [base] + [f"{base}_{k}" for k in range(2, 1000)])
     print(f"  user parameters added: {added} (the name and _2 .. _999)")
-    _, rev = s.call("document.revision")
-    t = time.monotonic()
-    ok, got = run(s, installed, approval, "scan", {})
-    print(f"  Scan returned after {time.monotonic() - t:.2f} s, ok={ok}")
-    show("its reply", got if not ok else {"groups": len((got.get("result") or {}).get("groups", [])),
-                                          "usage": got.get("usage")})
-    show("revision unchanged", s.call("document.revision")[1] == rev)
-    show("plugin.last_failure", s.call("plugin.last_failure"))
+    path = os.path.join(scratch, "endless.sc")
+    show("file.save_as", s.call("file.save_as", {"path": path})[0])
     s.close()
+    return path
+
+
+def probe_a(solidcraft, packages, scratch):
+    print("a) a plugin call that never returns (#797's search): does SolidCraft stop it?")
+    design = None
+    for label, package in packages:
+        for limits in (None, RAISED):
+            tag = f"a-{label}-{'raised' if limits else 'default'}"
+            sc, installed, approval, _ = install_copy(solidcraft, package, scratch, tag, limits)
+            design = design or endless_design(sc, installed, approval, scratch)
+            s = Session(sc, design, scratch, tag)
+            _, rev = s.call("document.revision")
+            t = time.monotonic()
+            ok, got = run(s, installed, approval, "scan", {})
+            took = time.monotonic() - t
+            reply = {"groups": len((got.get("result") or {}).get("groups", [])), "usage": got.get("usage")} \
+                if ok else got
+            show(f"{label} build, limits {limits or 'default'}: Scan after {took:.2f} s, ok={ok}", reply)
+            show("  revision unchanged", s.call("document.revision")[1] == rev)
+            s.close()
 
 
 def probe_b(sc, installed, approval, design, scratch):
@@ -167,25 +210,17 @@ def probe_c(sc, scratch, design):
         s.close()
 
 
-def probe_d(sc, installed, approval, package, scratch, design):
+def probe_d(solidcraft, package, scratch, design):
     print("d) scan, tick and rename declared read-only, after a real scan")
-    copy = os.path.join(scratch, "read-package")
-    shutil.copytree(package, copy, dirs_exist_ok=True)
-    path = os.path.join(copy, "plugin.json")
-    with open(path, encoding="utf-8") as f:
-        m = json.load(f)
-    for e in m["runtime"]["entries"]:
-        if e["name"] in ("scan", "tick", "rename"):
-            e["effect"] = "read"
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(m, f)
-    z = sq.make_zip(copy, os.path.join(scratch, "read-dist"))
+    sc, installed, approval, _ = install_copy(solidcraft, package, scratch, "d-edit")
+    _, _, _, z = install_copy(solidcraft, package, scratch, "d-read", read=("scan", "tick", "rename"))
     s = Session(sc, design, scratch, "d")
     ok, _ = run(s, installed, approval, "scan", {})
     show("scan, declared edit (keeps the panel's record)", ok)
     _, review = s.call("plugin.install", {"path": z, "dry_run": True})
-    show("reinstall the same plugin with scan, tick and rename read", s.call("plugin.install", {
-        "path": z, "approval": review["approval"], "archive": review["archive"], "approve": {"command_groups": []}}))
+    show("replace it in this session with scan, tick and rename read", s.call("plugin.install", {
+        "path": z, "approval": review["approval"], "archive": review["archive"], "replace": True,
+        "approve": {"command_groups": []}}))
     approval = review["approval"]
     for entry, params in [("tick", {"panel": "make-parametric", "event": "select", "path": "/groups",
                                     "row": "g1", "value": None}),
@@ -199,9 +234,10 @@ def probe_d(sc, installed, approval, package, scratch, design):
 
 
 def main(argv):
-    f = sq.plugin_ci.flags(argv[1:], ["--package", "--solidcraft", "--scratch"])
+    f = sq.plugin_ci.flags(argv[1:], ["--package", "--base-package", "--solidcraft", "--scratch"])
     scratch = os.path.abspath(f["--scratch"])
     package = os.path.abspath(f["--package"])
+    base = os.path.abspath(f["--base-package"])
     design = os.path.join(package, "tests", "plate.sc")
     print(subprocess.run([f["--solidcraft"], "--version"], capture_output=True, text=True).stdout.strip())
     z = sq.make_zip(package, os.path.join(scratch, "dist"))
@@ -211,9 +247,8 @@ def main(argv):
         return 1
     for probe in (lambda: probe_c(sc, scratch, design),
                   lambda: probe_b(sc, installed, approval, design, scratch),
-                  lambda: probe_a(sc, installed, approval, scratch),
-                  # Last: it installs a copy with read entries over the plugin.
-                  lambda: probe_d(sc, installed, approval, package, scratch, design)):
+                  lambda: probe_d(f["--solidcraft"], package, scratch, design),
+                  lambda: probe_a(f["--solidcraft"], [("main", base), ("fixed", package)], scratch)):
         try:
             probe()
         except Exception as e:  # a probe reports; it does not stop the others

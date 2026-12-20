@@ -121,9 +121,17 @@ jobs:
           python-version: "3.12"
       - run: sh release/solidcraft-make-parametric/repo/ci/install-tools.sh "$RUNNER_TEMP/tools"
       - run: sh release/solidcraft-make-parametric/build-package.sh "$PKG"
+      - name: Check out main as reviewed (d8fc85ed), for the build before the fixes
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: d8fc85edea390fe93db5eeb27b24995c1665186e
+          path: base
+          persist-credentials: false
+      - run: sh base/release/solidcraft-make-parametric/build-package.sh "$RUNNER_TEMP/base-pkg"
       - name: Probe SolidCraft headless (a-d)
         run: >-
           python3 -I crates/make-parametric-plugin/ci/host_probe.py --package "$PKG"
+          --base-package "$RUNNER_TEMP/base-pkg"
           --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/probe"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
