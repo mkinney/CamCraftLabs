@@ -8,6 +8,7 @@
 //! is cited for it); using it to match a one-half runner to the round one is our own method, not
 //! a rule of the mold books.
 
+use crate::catalog::{f2, t, tr};
 use crate::make_plan::{r4, r4v};
 use crate::shape::Shape;
 use machinability::geom::{V, add, cross, scale, unit};
@@ -71,16 +72,14 @@ impl Runner {
             Some("trapezoid") => RunnerShape::Trapezoid,
             Some("half-round") => RunnerShape::HalfRound,
             Some(other) => {
-                return Err(format!(
-                    "--runner {other}: use full-round, trapezoid or half-round"
-                ));
+                return Err(tr!("make.runner.unknown", name = other));
             }
         };
         let half = match half.map(|s| s.trim().to_ascii_lowercase()).as_deref() {
             None => None,
             Some("fixed") => Some(Half::Fixed),
             Some("moving") => Some(Half::Moving),
-            Some(other) => return Err(format!("--runner-half {other}: use fixed or moving")),
+            Some(other) => return Err(tr!("make.runner.half.unknown", name = other)),
         };
         Runner::new(shape, half)
     }
@@ -88,13 +87,10 @@ impl Runner {
     /// The runner, checked: a one-half section has its half, a full-round one has none.
     pub fn new(shape: RunnerShape, half: Option<Half>) -> Result<Runner, String> {
         match (shape, half) {
-            (RunnerShape::FullRound, Some(_)) => Err(
-                "--runner-half is for a trapezoid or half-round runner: a full-round runner is cut in both halves".into(),
-            ),
-            (RunnerShape::Trapezoid | RunnerShape::HalfRound, None) => Err(format!(
-                "--runner {}: it is cut in one half; give --runner-half fixed|moving",
-                name(shape)
-            )),
+            (RunnerShape::FullRound, Some(_)) => Err(t("make.runner.full_round").into()),
+            (RunnerShape::Trapezoid | RunnerShape::HalfRound, None) => {
+                Err(tr!("make.runner.no_half", name = name(shape)))
+            }
             _ => Ok(Runner { shape, half }),
         }
     }
@@ -134,7 +130,7 @@ pub struct RunnerSection {
 /// The one-half section for a round runner of diameter `d` (None for full round).
 pub fn section(r: &Runner, d: f64) -> Result<Option<RunnerSection>, String> {
     if !(d.is_finite() && d > 0.0) {
-        return Err(format!("mold make: runner diameter {d} mm is not above 0"));
+        return Err(tr!("make.runner.no_size", d = d));
     }
     let half = match (r.shape, r.half) {
         (RunnerShape::FullRound, _) => return Ok(None),
@@ -146,9 +142,9 @@ pub fn section(r: &Runner, d: f64) -> Result<Option<RunnerSection>, String> {
             // Depth = width W (Jones), floor b = W - 2 W tan a; A = W^2 (1 - tan a),
             // P = W + b + 2 W / cos a, so Dh = 2 W (1 - tan a) / (1 - tan a + 1 / cos a).
             let a = TRAPEZOID_SIDE_DEG.to_radians();
-            let (t, c) = (a.tan(), a.cos());
-            let w = d * (1.0 - t + 1.0 / c) / (2.0 * (1.0 - t));
-            let b = w * (1.0 - 2.0 * t);
+            let (tan, c) = (a.tan(), a.cos());
+            let w = d * (1.0 - tan + 1.0 / c) / (2.0 * (1.0 - tan));
+            let b = w * (1.0 - 2.0 * tan);
             let area = w * (w + b) / 2.0;
             (
                 w,
@@ -213,10 +209,10 @@ pub fn cut(
             let g = 2.0 * (h - f) * TRAPEZOID_SIDE_DEG.to_radians().tan();
             let size = [x1 - x0 - g, s.width_mm - g];
             if size[0] <= 0.0 {
-                return Err(format!(
-                    "mold make: the runner ({:.2} mm) is too short for a trapezoid {:.2} mm deep",
-                    x1 - x0,
-                    h
+                return Err(tr!(
+                    "make.runner.short",
+                    length = f2(x1 - x0),
+                    depth = f2(h)
                 ));
             }
             Ok(Shape::TaperedBox {
@@ -241,22 +237,26 @@ pub fn cut(
 /// What the plan says of a one-half runner.
 pub fn notes(sec: &RunnerSection) -> Vec<String> {
     let half = match sec.half {
-        Half::Fixed => "the fixed half (the sprue side)",
-        Half::Moving => "the moving half",
+        Half::Fixed => t("make.runner.half.fixed"),
+        Half::Moving => t("make.runner.half.moving"),
     };
-    let mut out = vec![format!(
-        "MOLD-RUNNER: a {} runner {:.2} mm wide and {:.2} mm deep, cut in {half} only, sized so that its hydraulic diameter 4A/P ({:.2} mm) is the {:.2} mm of the full-round runner (our own method). One half is one machining set-up instead of two matched ones (Menges pp. 97-98).",
-        name(sec.shape),
-        sec.width_mm,
-        sec.depth_mm,
-        sec.hydraulic_mm,
-        sec.round_mm
+    let note = match sec.shape {
+        RunnerShape::HalfRound => "make.runner.half_round",
+        _ => "make.runner.trapezoid",
+    };
+    let mut out = vec![tr!(
+        note,
+        width = f2(sec.width_mm),
+        depth = f2(sec.depth_mm),
+        half = half,
+        hydraulic = f2(sec.hydraulic_mm),
+        d = f2(sec.round_mm)
     )];
     if sec.shape == RunnerShape::HalfRound {
-        out.push("MOLD-RUNNER: a half-round runner has the most pressure loss for its volume (Campo Fig. 10-77) and Jones advises against it; use it only when the mold leaves no other choice.".into());
+        out.push(t("make.runner.half_round.loss").into());
     }
     if sec.half == Half::Fixed {
-        out.push("MOLD-RUNNER: Menges (Fig. 5.14) cuts a one-half runner in the moving half, where the ejectors push it out; in the fixed half the ejector under the cold-slug well does not reach it.".into());
+        out.push(t("make.runner.fixed").into());
     }
     out
 }
@@ -327,10 +327,10 @@ pub fn triangles(shape: &Shape) -> Option<Vec<[V; 3]>> {
 /// The size of a half cylinder or a tapered box in words, mm (None for any other solid).
 pub fn size(shape: &Shape) -> Option<String> {
     match *shape {
-        Shape::HalfCylinder { radius, height, .. } => Some(format!(
-            "half-round dia. {:.2}, length {:.2}",
-            2.0 * radius,
-            height
+        Shape::HalfCylinder { radius, height, .. } => Some(tr!(
+            "picture.size.half_round",
+            d = f2(2.0 * radius),
+            length = f2(height)
         )),
         Shape::TaperedBox {
             size,
@@ -340,12 +340,12 @@ pub fn size(shape: &Shape) -> Option<String> {
             ..
         } => {
             let g = 2.0 * (length - flat).max(0.0) * taper_deg.to_radians().tan();
-            Some(format!(
-                "trapezoid {:.2} to {:.2} wide, {:.2} deep, length {:.2}",
-                size[1],
-                size[1] + g,
-                length,
-                size[0] + g
+            Some(tr!(
+                "picture.size.trapezoid",
+                width = f2(size[1]),
+                end = f2(size[1] + g),
+                depth = f2(length),
+                length = f2(size[0] + g)
             ))
         }
         _ => None,
