@@ -74,10 +74,14 @@ test("Not checked links to the notes", () => {
   assert.equal(not.find("a").href, "#notes");
 });
 
+// The static page takes its words from the English catalog (CamCraftLabs#711).
 test("the live page uses the same words as the static page", () => {
-  const rust = readFileSync(new URL("../../machinability/src/summary.rs", import.meta.url), "utf8");
-  assert.ok(rust.includes(`pub const NO_PROBLEMS: &str = "${NO_PROBLEMS}";`));
-  assert.ok(rust.includes('"What was checked ({n} check{})"'));
+  const catalog = readFileSync(new URL("../../machinability/src/text/en/s_to_z.rs", import.meta.url), "utf8");
+  const has = (id, text) => assert.ok(catalog.includes(`("${id}", "${text}"),`), `${id}: ${text}`);
+  has("summary.no_problems", NO_PROBLEMS);
+  has("summary.checks.one", checksLabel(1).replace("1", "{n}"));
+  has("summary.checks.other", checksLabel(17).replace("17", "{n}"));
+  has("summary.not_checked", cleanItem(doc, CHECKS).children[2].textContent);
 });
 
 test("app.js shows the clean list and hides the finding filters, help and key lines only then", () => {
