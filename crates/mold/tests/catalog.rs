@@ -15,7 +15,7 @@ use std::path::Path;
 
 /// The files whose texts are still in the code. Take a file out when its texts move to the
 /// catalog; a new file writes its texts there from the start.
-const NOT_YET: [&str; 54] = [
+const NOT_YET: [&str; 49] = [
     "cast.rs",
     "cast_feed.rs",
     "cast_findings.rs",
@@ -29,10 +29,6 @@ const NOT_YET: [&str; 54] = [
     "epoxy.rs",
     "fit.rs",
     "fit_checks.rs",
-    "gate_place.rs",
-    "gate_weld.rs",
-    "hints.rs",
-    "hit.rs",
     "main.rs",
     "make.rs",
     "make_cavities.rs",
@@ -69,7 +65,6 @@ const NOT_YET: [&str; 54] = [
     "silicone_findings.rs",
     "silicone_script.rs",
     "silicone_vents.rs",
-    "weld.rs",
 ];
 
 /// What reads as words but is no text, as (file, literal): the angle of a SolidCraft step.

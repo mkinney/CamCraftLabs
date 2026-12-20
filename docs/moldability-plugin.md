@@ -101,12 +101,13 @@ when a text is written in the code, an id has no text, or a text has no use.
   `src/text.rs` is the one place to read it.
 - **Findings** come from the `mold` crate, for the command-line tool and the web page too. What the
   checks of walls, draft, undercuts, side actions, corners, ribs, bosses, gussets, holes, hinges,
-  snaps, threads, lettering, warp and shut-offs say is in its own catalog,
-  `crates/mold/src/catalog/en.rs`; the code asks with `tr!("boss.wall.measure", t = f2(t))`.
+  snaps, threads, lettering, warp and shut-offs say, the gate, weld-line and vent hints, and why
+  Make mold puts its edge gate where it does, are in its own catalog, `crates/mold/src/catalog/en.rs`
+  and `en/a_to_r.rs`; the code asks with `tr!("boss.wall.measure", t = f2(t))`.
   `crates/mold/tests/catalog.rs` lists the files whose texts are still in the code, and refuses a
   text in the code of any other file.
-- **Still English in the code:** the other findings (casting, rubber, rotational molding), the hints,
-  the mold that Make mold plans, the rule titles and reasons in
+- **Still English in the code:** the other findings (casting, rubber, rotational molding),
+  the rest of the mold that Make mold plans, the rule titles and reasons in
   `data/mold/rules/`, the material and machine names, the shop report and the reader's errors.
 
 ## Tests
