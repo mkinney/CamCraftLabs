@@ -1,0 +1,1 @@
+- The plugin's texts are translated into German, French, Spanish, Italian, Japanese and Simplified Chinese. No native speaker has reviewed them; corrections are welcome. The plugin still speaks English: it changes to your language once SolidCraft tells plugins which one you use.

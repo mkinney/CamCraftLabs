@@ -66,7 +66,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 64	true	running without wobble; to make concentric	ja			needs book source	not covered by IATE or TERMIUM
 65	facing	cutting a flat surface across the end or top of the work	ja			needs book source	not covered by IATE or TERMIUM
 66	fillet	rounded concave or convex blend that replaces a sharp edge with a radius	ja			needs book source	not covered by IATE or TERMIUM
-67	ramp	sloped entry move that lets the tool reach depth gradually	ja			no source found	book pass: no source found (DEJ for ramp; nothing)
+67	ramp	sloped entry move that lets the tool reach depth gradually	ja			needs book source	no termbase entry; see ja-books.tsv
 68	datum	reference feature or point that dimensions are measured from	ja			needs book source	not covered by IATE or TERMIUM
 69	gauge	measuring tool or fixed size check	ja			needs book source	not covered by IATE or TERMIUM
 70	land	narrow flat behind a cutting edge	ja			needs book source	not covered by IATE or TERMIUM
@@ -176,7 +176,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 174	exit	how the tool leaves the material	ja			needs book source	not covered by IATE or TERMIUM
 175	scale	ratio of drawing size to real size	ja			needs book source	not covered by IATE or TERMIUM
 176	machine file	file describing the machine kinematics and limits	ja			no source found	book pass: no source found (DEJ and manuals; nothing)
-177	plunge	straight axial move of the tool into the material	ja			no source found	book pass: no source found (DEJ for plunge; only プランジャ (plunger))
+177	plunge	straight axial move of the tool into the material	ja			needs book source	no termbase entry; see ja-books.tsv
 178	constraint	rule that fixes a sketch relation (parallel, tangent, equal)	ja			needs book source	not covered by IATE or TERMIUM
 179	order	sequence in which cuts are made	ja			needs book source	not covered by IATE or TERMIUM
 180	parallel	toolpath of straight parallel passes (raster)	ja			needs book source	not covered by IATE or TERMIUM

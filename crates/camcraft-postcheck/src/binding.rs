@@ -120,6 +120,24 @@ pub enum Rule {
     CycleUnderComp { severity: Severity, fact: FactRef },
     /// No canned cycle in inverse-time feed mode (G93).
     CycleInverseTime { severity: Severity, fact: FactRef },
+    /// The repeat count L of a cycle block is a positive integer.
+    CycleRepeatCount { severity: Severity, fact: FactRef },
+    /// The dwell P of these cycles is not negative.
+    CycleDwellNegative {
+        codes: Vec<String>,
+        severity: Severity,
+        fact: FactRef,
+    },
+    /// A cycle block has no rotary axis word (A, B, C).
+    CycleRotaryAxis { severity: Severity, fact: FactRef },
+    /// A cycle block does not mix X, Y, Z words with U, V, W words.
+    CycleMixedAxes { severity: Severity, fact: FactRef },
+    /// None of these codes while a drilling cycle is active (no G80 before them).
+    CodeInCycle {
+        codes: Vec<String>,
+        severity: Severity,
+        fact: FactRef,
+    },
     /// Axis words after G80 with no new motion code.
     AxisAfterCancel { severity: Severity, fact: FactRef },
     /// The program sets this state before its first motion.
@@ -166,6 +184,19 @@ pub enum Rule {
     ArcRadiusAndCentre { severity: Severity, fact: FactRef },
     /// An arc gives only the centre offsets of its plane.
     ArcOffPlaneCentre { severity: Severity, fact: FactRef },
+    /// A probe move with one of these codes is at least this long. With both numbers zero, it
+    /// must not end where it starts.
+    ProbeLength {
+        codes: Vec<String>,
+        #[serde(default)]
+        min_in: f64,
+        #[serde(default)]
+        min_mm: f64,
+        severity: Severity,
+        fact: FactRef,
+    },
+    /// No probe move in inverse-time feed mode (G93).
+    ProbeInverseTime { severity: Severity, fact: FactRef },
     /// A G53 move needs G0 or G1 as the motion mode.
     MachineMoveMode { severity: Severity, fact: FactRef },
     /// No G53 move while cutter radius compensation is on.
@@ -196,9 +227,12 @@ pub enum Rule {
         severity: Severity,
         fact: FactRef,
     },
-    /// None of these codes while compensation is on.
+    /// None of these codes while compensation is on. With `l`, only a block whose L word is one
+    /// of these numbers (G10 L1, L10 and L11 change the tool table; G10 L2 does not).
     CodeUnderComp {
         codes: Vec<String>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        l: Vec<u32>,
         severity: Severity,
         fact: FactRef,
     },
@@ -214,6 +248,8 @@ pub enum Rule {
         severity: Severity,
         fact: FactRef,
     },
+    /// While compensation stays on, an arc block does not change the D word or the side.
+    CompChangeInArc { severity: Severity, fact: FactRef },
 }
 
 /// Words of a canned cycle that the control keeps when a different cycle code follows.

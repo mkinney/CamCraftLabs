@@ -44,9 +44,16 @@ class Termbase(unittest.TestCase):
     def test_the_order_is_review_then_sources_then_low_then_app_strings(self):
         want = [row('native-review', 'unsure'), row('books', 'high'), row('books', 'medium'),
                 row('termbase', 'high'), row('camcraft', 'medium'), row('solidcraft', 'high'),
-                row('books', 'low'), row('termbase', 'low'), row('wikidata', 'low'),
+                row('books', 'low'), row('termbase', 'low'), row('vendor-manual', 'low'), row('wikidata', 'low'),
                 row('solidcraft', 'app UI string')]
         self.assertEqual(sorted(reversed(want), key=tb.order), want)
+
+    def test_a_maker_translation_reads_below_a_book_and_above_wikidata(self):
+        peck = [r['origin'] for r in self.rows('it', 'peck')]
+        self.assertIn('vendor-manual', peck)
+        self.assertLess(peck.index('books'), peck.index('vendor-manual'))
+        rows = sorted([row('wikidata', 'low'), row('vendor-manual', 'low'), row('books', 'low')], key=tb.order)
+        self.assertEqual([r['origin'] for r in rows], ['books', 'vendor-manual', 'wikidata'])
 
     def test_a_filled_term_has_no_empty_termbase_row(self):
         setup = self.rows('de', 'setup')  # de.tsv has no term; the books and the catalog do

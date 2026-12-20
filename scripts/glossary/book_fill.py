@@ -100,7 +100,7 @@ def main(review, out, langs):
 
 def mark_no_source(review, out, lg, book_terms):
     """A cell with no termbase, catalog or book source becomes 'no source found', with what was searched.
-    A book-only language (he, id, th: no IATE or TERMIUM coverage, so no <lang>.tsv) has no cells to mark."""
+    A book-only language (el, fa, he, id, th, vi: no IATE or TERMIUM coverage, so no <lang>.tsv) has no cells to mark."""
     if not os.path.exists(os.path.join(out, lg + '.tsv')):
         return
     path = os.path.join(review, lg + '-nosource.txt')
@@ -117,7 +117,7 @@ def mark_no_source(review, out, lg, book_terms):
             catalog |= {c['term'] for c in glossary(os.path.join(out, name))[2]}
     prov, head, cells = glossary(os.path.join(out, lg + '.tsv'))
     for c in cells:
-        if c['confidence'] == 'no source found' and (c['term'] in book_terms or c['term'] in catalog):
+        if c['confidence'] == 'no source found' and c['term'] in book_terms:  # a catalog row keeps the searched note
             c['confidence'], c['note'] = 'needs book source', f'no termbase entry; see {lg}-books.tsv'
         if c['native_term'] or c['term'] in book_terms or c['term'] in catalog or c['term'] not in searched:
             continue

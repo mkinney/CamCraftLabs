@@ -1,0 +1,47 @@
+# provenance: shop-term glossary (CamCraftLabs#593), book pass for cs: native terms read in technical dictionaries, native shop books, machine manuals and the EU Machinery Regulation (ids in book-sources.tsv) for the shop sense; one native term and a page per row, no book text copied.
+rank	term	meaning	language	native_term	source	confidence	note
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	cs	upnutí	CS-HUMAR-2003 p. 117	high	first pass 2026-12-19; sense: clamping; word read in 9 documents
+4	stock	the raw block, bar or plate that the part is cut from	cs	polotovar	CS-HUMAR-2003 p. 64	high	first pass 2026-12-19; word read in 7 documents
+13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	cs	uložení	CS-SHIGLEY p. 45	high	first pass 2026-12-19; word read in 7 documents
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	cs	výkres	CS-LEINVEBER-TABULKY PDF p. 95	high	first pass 2026-12-19; word read in 7 documents
+16	feed	the speed at which the tool moves through the material while cutting	cs	posuvová rychlost	CS-HUMAR-2003 p. 58	high	first pass 2026-12-19; word read in 4 documents
+19	joint	relation that places components and allows motion between them; also a weld joint	cs	spoj	CS-SHIGLEY p. 1157	high	first pass 2026-12-19; word read in 6 documents
+19	joint	relation that places components and allows motion between them; also a weld joint	cs	rotační dvojice	CS-LEINVEBER-TABULKY PDF p. 192	medium	sense: revolute joint; first pass 2026-12-19
+19	joint	relation that places components and allows motion between them; also a weld joint	cs	posuvná dvojice	CS-LEINVEBER-TABULKY PDF p. 192	medium	sense: slider (prismatic) joint; first pass 2026-12-19
+19	joint	relation that places components and allows motion between them; also a weld joint	cs	válcová dvojice	CS-LEINVEBER-TABULKY PDF p. 193	medium	sense: cylindrical joint; first pass 2026-12-19
+31	pitch	distance between neighbouring thread crests or teeth	cs	stoupání	CS-SHIGLEY p. 763	high	first pass 2026-12-19; word read in 4 documents
+31	pitch	distance between neighbouring thread crests or teeth	cs	rozteč	CS-SHIGLEY p. 719	high	first pass 2026-12-19; word read in 5 documents
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	cs	otvor	CS-SHIGLEY p. 160	high	first pass 2026-12-19; word read in 7 documents
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	cs	díra	CS-SHIGLEY p. 194	high	first pass 2026-12-19; word read in 4 documents
+48	rapid	fastest non-cutting move (G0)	cs	rychloposuv	CS-HUMAR-2003 p. 92	medium	third pass 2026-12-19
+58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	cs	příruba	CS-SHIGLEY p. 457	medium	first pass 2026-12-19
+65	facing	cutting a flat surface across the end or top of the work	cs	čelní soustružení	CS-HUMAR-2003 p. 106	medium	first pass 2026-12-19
+68	datum	reference feature or point that dimensions are measured from	cs	základna	CS-HLUCHY-2 p. 127	medium	third pass 2026-12-19; sense: locating datum of the workpiece
+71	lead-in	approach move that brings the tool onto the cut smoothly	cs	náběh	CS-HUMAR-2003 p. 50	low	first pass 2026-12-19; sense: run-in or run-out of the tool
+74	finishing	final cutting to size with a light cut	cs	dokončování	CS-HLUCHY-2 p. 132	high	first pass 2026-12-19; word read in 3 documents
+89	axis	straight reference line, or a machine axis	cs	osa	CS-SHIGLEY p. 85	high	first pass 2026-12-19; word read in 6 documents
+99	surface	zero-thickness face geometry	cs	povrch	CS-LEINVEBER-TABULKY PDF p. 157	high	first pass 2026-12-19; word read in 11 documents
+99	surface	zero-thickness face geometry	cs	plocha	CS-HUMAR-2003 p. 131	high	first pass 2026-12-19; word read in 11 documents
+103	stepdown	depth cut in one pass (axial depth per layer)	cs	hloubka řezu	CS-HLUCHY-2 p. 165	high	first pass 2026-12-19; sense: depth of cut (ap); word read in 7 documents
+116	component	one part or subassembly placed in an assembly	cs	součást	CS-SHIGLEY p. 50	high	first pass 2026-12-19; word read in 8 documents
+125	roughing	fast bulk removal of material, leaving some for finishing	cs	hrubování	CS-LEINVEBER-TABULKY PDF p. 777	high	first pass 2026-12-19; word read in 8 documents
+126	title block	box on a drawing with part name, scale, author	cs	popisové pole	CS-LEINVEBER-TABULKY PDF p. 87	medium	first pass 2026-12-19
+140	thread	helical ridge of a screw or the cut that makes it	cs	závit	CS-LEINVEBER-TABULKY PDF p. 7	high	first pass 2026-12-19; word read in 11 documents
+145	hatch	pattern of lines filling a cut area	cs	šrafování	CS-LEINVEBER-TABULKY PDF p. 195	medium	first pass 2026-12-19
+152	contour	operation that follows a profile wall with the tool side	cs	obrys	CS-LEINVEBER-TABULKY PDF p. 97	high	first pass 2026-12-19; word read in 4 documents
+158	chamfer	small angled cut that replaces a sharp edge	cs	zkosení	CS-LEINVEBER-TABULKY PDF p. 164	high	first pass 2026-12-19; word read in 6 documents
+159	weld	joint made by fusing metal, or weldment features	cs	svar	CS-SHIGLEY p. 502	high	first pass 2026-12-19; word read in 3 documents
+183	climb milling	milling where the cutter rotation and the feed go the same way (down milling)	cs	sousledné frézování	CS-HUMAR-2003 p. 121	high	first pass 2026-12-19; word read in 3 documents
+192	tolerance	allowed deviation of the computed path or of a dimension	cs	tolerance	CS-LEINVEBER-TABULKY PDF p. 5	high	first pass 2026-12-19; word read in 7 documents
+196	teeth	cutting edges of a tool, or the teeth of a gear	cs	zuby	CS-SHIGLEY p. 1157	high	first pass 2026-12-19; word read in 8 documents
+198	shaft	rotating cylindrical machine element	cs	hřídel	CS-LEINVEBER-TABULKY PDF p. 5	high	first pass 2026-12-19; word read in 5 documents
+205	groove	narrow recess cut around or into a part	cs	drážka	CS-LEINVEBER-TABULKY PDF p. 7	high	first pass 2026-12-19; word read in 7 documents
+223	stock to leave	material deliberately left on for a later finishing pass	cs	přídavek	CS-LEINVEBER-TABULKY PDF p. 695	low	first pass 2026-12-19; sense: machining allowance
+231	coolant	cutting fluid or air that cools and clears chips	cs	řezná kapalina	CS-HUMAR-2003 p. 39	high	first pass 2026-12-19; word read in 7 documents
+231	coolant	cutting fluid or air that cools and clears chips	cs	chladicí kapalina	CS-KALIS-FREZOVANI p. 79	high	first pass 2026-12-19; word read in 3 documents
+242	pipe	tubular routed body	cs	trubka	CS-LEINVEBER-TABULKY PDF p. 375	high	first pass 2026-12-19; word read in 3 documents
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	cs	válcové zahloubení	CS-LEINVEBER-TABULKY PDF p. 7	medium	first pass 2026-12-19
+263	conventional	conventional (up) milling direction	cs	nesousledné frézování	CS-HUMAR-2003 p. 121	high	first pass 2026-12-19; word read in 3 documents
+283	minor diameter	smallest diameter of a thread	cs	malý průměr závitu	CS-LEINVEBER-TABULKY PDF p. 844	medium	first pass 2026-12-19
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	cs	kuželové zahloubení	CS-LEINVEBER-TABULKY PDF p. 7	medium	first pass 2026-12-19
+300	deburr	removing burrs and sharp edges	cs	otřep	CS-SHIGLEY p. 323	low	third pass 2026-12-19; sense: burr
