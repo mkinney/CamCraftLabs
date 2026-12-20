@@ -5,7 +5,7 @@
 name: I can help
 description: Offer to test or help for one machine or control, for the asks on the support page
 title: "help: <machine or control>"
-labels: ["support-help"]
+labels: ["support-help", "enhancement"]
 body:
   - type: markdown
     attributes:
