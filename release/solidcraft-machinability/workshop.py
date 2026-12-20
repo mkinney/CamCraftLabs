@@ -292,10 +292,10 @@ def card_sized(size):
 
 
 # `![alt](target)` or `[text](target)`; `[name]: target`; and what cannot be matched to a listed file:
-# a reference picture `![alt][name]`, an HTML picture, an autolink that is not https.
+# a reference picture (`![alt][name]`, `![alt][]`, `![alt]`), HTML pictures and links, a non-https autolink.
 LINK = re.compile(r"(!?)\[[^\]]*\]\(\s*<?([^)\s>]*)")
 LINK_DEFINITION = re.compile(r"(?m)^ {0,3}\[[^\]^][^\]]*\]:\s*<?(\S*?)>?(?:\s|$)")
-UNCHECKED = re.compile(r"!\[[^\]]*\]\[|<img\b|<http://", re.IGNORECASE)
+UNCHECKED = re.compile(r"!\[[^\]]*\](?!\()|<img\b|<a\b|<http://", re.IGNORECASE)
 
 
 def check_page(repo, page, images):
