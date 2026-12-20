@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-19",
+ "model": "claude-sonnet-5-5",
+ "source": {"repository": "tangency-labs/solidcraft", "path": "docs/book/src", "commit": "f04d12018cb3fda02edeb7afb546b40ea0396e3f", "pages": ["introduction.md", "guide/getting-started.md", "guide/design-approach.md", "guide/parameters.md"], "words": 9678, "segments_translated": 231, "book_words": 126601},
+ "rates_usd_per_million_tokens": {"input": 2, "output": 10, "cache_read": 0.1, "cache_write_5m": "not recorded; taken as 2 (low) to 4 (high)", "from": "pilot/docs-i18n/usage.json (PR #773)"},
+ "languages": {
+  "de": {"input": 38, "output": 70455, "cache_read": 1689151, "cache_write_5m": 143082, "model_calls": 19, "seconds": 413, "usd_low": 1.16, "usd_high": 1.45},
+  "fr": {"input": 28, "output": 74368, "cache_read": 1166864, "cache_write_5m": 169294, "model_calls": 14, "seconds": 403, "usd_low": 1.20, "usd_high": 1.54},
+  "zh-CN": {"input": 24, "output": 56313, "cache_read": 950785, "cache_write_5m": 145299, "model_calls": 12, "seconds": 336, "usd_low": 0.95, "usd_high": 1.24}
+ }
+}

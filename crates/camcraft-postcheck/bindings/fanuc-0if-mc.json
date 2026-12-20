@@ -15,6 +15,14 @@
      "fact": {"subject": "G73", "qualifier": "0i-F Plus", "predicate": "alarm_if", "object": "peck depth Q is missing or zero", "source": "FANUC Series 0i-MODEL F Plus Operation and Maintenance Handbook B-64697EN/01", "page": 412}},
     {"check": "peck-positive", "codes": ["G83"], "zero_only": true, "severity": "error",
      "fact": {"subject": "G83", "qualifier": "0i-F Plus", "predicate": "alarm_if", "object": "peck depth Q is missing or zero", "source": "FANUC Series 0i-MODEL F Plus Operation and Maintenance Handbook B-64697EN/01", "page": 412}},
+    {"check": "code-in-cycle", "codes": ["G27"], "severity": "error",
+     "fact": {"subject": "G27", "qualifier": "0i-F Plus", "predicate": "alarm_if", "object": "commanded while a drilling canned cycle is active", "source": "FANUC Series 0i-MODEL F Plus Operation and Maintenance Handbook B-64697EN/01", "page": 412}},
+    {"check": "code-in-cycle", "codes": ["G28"], "severity": "error",
+     "fact": {"subject": "G28", "qualifier": "0i-F Plus", "predicate": "alarm_if", "object": "commanded while a drilling canned cycle is active", "source": "FANUC Series 0i-MODEL F Plus Operation and Maintenance Handbook B-64697EN/01", "page": 412}},
+    {"check": "code-in-cycle", "codes": ["G29"], "severity": "error",
+     "fact": {"subject": "G29", "qualifier": "0i-F Plus", "predicate": "alarm_if", "object": "commanded while a drilling canned cycle is active", "source": "FANUC Series 0i-MODEL F Plus Operation and Maintenance Handbook B-64697EN/01", "page": 412}},
+    {"check": "code-in-cycle", "codes": ["G30"], "severity": "error",
+     "fact": {"subject": "G30", "qualifier": "0i-F Plus", "predicate": "alarm_if", "object": "commanded while a drilling canned cycle is active", "source": "FANUC Series 0i-MODEL F Plus Operation and Maintenance Handbook B-64697EN/01", "page": 412}},
 
     {"check": "set-before-motion", "item": "plane", "severity": "error",
      "fact": {"subject": "P3402#1", "qualifier": "0i-F Plus-M series", "predicate": "parameter_controls", "object": "initial G17 or G18 plane at power-on/clear", "source": "FANUC Series 0i-MODEL F Plus Operation and Maintenance Handbook B-64697EN/01", "page": 256}},
@@ -46,6 +54,21 @@
     {"check": "comp-arc", "at": "start", "severity": "error",
      "fact": {"subject": "G02", "qualifier": "", "predicate": "conflicts_with", "object": "cutter-comp start-up", "source": "FANUC Series 0i-MODEL F Plus For Machining Center System Operator's Manual, B-64694EN-2/01", "page": 129}},
     {"check": "comp-arc", "at": "cancel", "severity": "error",
-     "fact": {"subject": "G02", "qualifier": "", "predicate": "conflicts_with", "object": "cutter-comp cancel move", "source": "FANUC Series 0i-MODEL F Plus For Machining Center System Operator's Manual, B-64694EN-2/01", "page": 129}}
+     "fact": {"subject": "G02", "qualifier": "", "predicate": "conflicts_with", "object": "cutter-comp cancel move", "source": "FANUC Series 0i-MODEL F Plus For Machining Center System Operator's Manual, B-64694EN-2/01", "page": 129}},
+
+    {"check": "code-in-rotation", "codes": ["G27", "G28", "G29", "G30"], "severity": "error",
+     "fact": {"subject": "G68", "qualifier": "2d-rotation", "predicate": "conflicts_with", "object": "reference-position-return G codes", "source": "FANUC Series 0i-MODEL F Plus For Machining Center System Operator's Manual, B-64694EN-2/01", "page": 201}},
+    {"check": "code-in-rotation", "codes": ["G52", "G53", "G54", "G54.1", "G55", "G56", "G57", "G58", "G59", "G92"], "severity": "error",
+     "fact": {"subject": "G68", "qualifier": "2d-rotation", "predicate": "conflicts_with", "object": "coordinate-system change G codes", "source": "FANUC Series 0i-MODEL F Plus For Machining Center System Operator's Manual, B-64694EN-2/01", "page": 201}},
+    {"check": "plane-in-rotation", "codes": ["G17", "G18", "G19"], "severity": "error",
+     "fact": {"subject": "G68", "qualifier": "2d-rotation", "predicate": "same_block", "object": "G17, G18, or G19 plane", "source": "FANUC Series 0i-MODEL F Plus For Machining Center System Operator's Manual, B-64694EN-2/01", "page": 200}},
+    {"check": "code-in-rotation", "codes": ["G51"], "severity": "error",
+     "fact": {"subject": "G68", "qualifier": "coordinate-rotation", "predicate": "note", "object": "correct order without cutter comp: G51 then G68 then G69 then G50", "source": "FANUC Series 0i-MODEL F Plus For Machining Center System Operator's Manual, B-64694EN-2/01", "page": 204}},
+    {"check": "code-in-rotation", "codes": ["G51.1"], "severity": "error",
+     "fact": {"subject": "G51.1", "qualifier": "FANUC America training-option", "predicate": "note", "object": "must be commanded in order G51.1, G51, then G68", "source": "FANUC America Setup, Programming and Machining D74F-0210-PB11/02.1", "page": 161}},
+    {"check": "rotation-in-scaled-comp", "severity": "error",
+     "fact": {"subject": "G68", "qualifier": "coordinate-rotation", "predicate": "conflicts_with", "object": "G51 scaling mode with G41/G42 active", "source": "FANUC Series 0i-MODEL F Plus For Machining Center System Operator's Manual, B-64694EN-2/01", "page": 204}},
+    {"check": "absolute-after-rotation", "severity": "error",
+     "fact": {"subject": "G69", "qualifier": "2d-rotation", "predicate": "note", "object": "first move after cancel must be absolute", "source": "FANUC Series 0i-MODEL F Plus For Machining Center System Operator's Manual, B-64694EN-2/01", "page": 201}}
   ]
 }

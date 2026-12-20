@@ -5,7 +5,8 @@
 //! data/mold/rules.json, the resin's shrinkage note (DARCOM-P 706-314) and the along-flow share
 //! (Beaumont, PDF p. 42) in materials.json.
 
-use crate::hit::{Hit, HitSpec, face_list, hit};
+use crate::catalog::{f0, f1, sentences, tr};
+use crate::hit::{Hit, HitSpec, hit};
 use crate::material::Material;
 use crate::rules::Rules;
 use findings::Severity;
@@ -170,40 +171,31 @@ pub fn check(
     let (severity, what) = match one_way {
         _ if !flat => (
             Some(Severity::Note),
-            format!(
-                "{} shrinks less along the flow than across it, and this is not a thin flat or box-like part, so the flow may not be one direction: check the warp with a fill study",
-                mat.name
-            ),
+            tr!("warp.shape.what", material = mat.name),
         ),
         Some(_) => (
             None,
-            format!(
-                "one scale factor cannot fit {}: it shrinks less along the flow than across it, and the flow runs about {flow:.0} mm one way, so expect warp",
-                mat.name
-            ),
+            tr!("warp.one_way.what", material = mat.name, flow = f0(flow)),
         ),
         None => (
             Some(Severity::Note),
-            format!(
-                "{} shrinks less along the flow than across it, and with this gate place the flow is not one direction: check the warp with a fill study",
-                mat.name
-            ),
+            tr!("warp.gate.what", material = mat.name),
         ),
     };
     // The two scale factors of the cavity (CamCraftLabs#645). They hold only where the flow runs
     // one way; on the other parts no direction is "along the flow", so they are not printed.
     let factors = match (&mat.shrink_flow, one_way) {
-        (Some(share), Some(_)) if flat => format!(
-            " The cavity takes (1 + s) across the flow and (1 + f s) along it: s is the shrinkage across the flow, f is {} ({}). Confirm s and f with the resin maker or a trial.",
-            share.text.as_deref().unwrap_or_default(),
-            share.cite(rules)
+        (Some(share), Some(_)) if flat => tr!(
+            "warp.factors",
+            share = share.text.as_deref().unwrap_or_default(),
+            source = share.cite(rules)
         ),
         _ => String::new(),
     };
     let gate = if gating.set.is_empty() {
-        "No gate is set: the suggested gate (MOLD-GATE) is used. "
+        tr!("warp.suggested")
     } else {
-        ""
+        String::new()
     };
     Ok(Some(hit(
         rules,
@@ -211,17 +203,22 @@ pub fn check(
             rule: RULE,
             severity,
             what,
-            detail: format!("far end of the flow, {}", face_list(&[face])),
+            detail: tr!("warp.place", face = face),
             measure: Some((
-                format!("flow {flow:.1} mm"),
-                format!("warp risk above {min_mm:.0} mm"),
+                tr!("warp.measure", flow = f1(flow)),
+                tr!("warp.limit", min = f0(min_mm)),
             )),
-            extra: format!(
-                "{gate}{}: {} ({}).{factors} No checked source gives a shrinkage in per cent for each direction (OPEN-RESIN-SHRINK).",
-                mat.name,
-                glass.text.as_deref().unwrap_or_default(),
-                glass.cite(rules)
-            ),
+            extra: sentences(&[
+                gate,
+                tr!(
+                    "warp.why",
+                    material = mat.name,
+                    glass = glass.text.as_deref().unwrap_or_default(),
+                    source = glass.cite(rules)
+                ),
+                factors,
+                tr!("warp.no_source"),
+            ]),
             first_fix: None,
             faces: vec![face],
             at,

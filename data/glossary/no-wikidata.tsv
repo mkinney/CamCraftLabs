@@ -1,0 +1,5 @@
+# provenance: shop-term glossary (CamCraftLabs#593), Wikidata pass for no: labels and aliases (CC0) of Wikidata items whose English description was read for the shop sense, for terms that no book filled; one native term per row, always low confidence.
+rank	term	meaning	language	native_term	source	confidence	note
+19	joint	relation that places components and allows motion between them; also a weld joint	no	dreieledd	wikidata Q3819341	low	sense: revolute joint; third pass 2026-12-19; label of revolute joint (kinematic pair with one degree of freedom)
+19	joint	relation that places components and allows motion between them; also a weld joint	no	skyveledd	wikidata Q7245701	low	sense: slider (prismatic) joint; third pass 2026-12-19; label of prismatic joint
+19	joint	relation that places components and allows motion between them; also a weld joint	no	sylindrisk ledd	wikidata Q5199283	low	sense: cylindrical joint; third pass 2026-12-19; label of cylindrical joint (kinematic pair)

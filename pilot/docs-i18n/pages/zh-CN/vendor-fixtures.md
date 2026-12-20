@@ -1,3 +1,7 @@
+> **尚未完成。** 这是翻译预览，不是官方文档。官方文档请见 <https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/vendor-fixtures.md>。
+>
+> **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/vendor-fixtures.md>.
+
 # 使用供应商的夹具或虎钳 STEP
 
 > 此页面为机器翻译，尚无母语人士校对。如与英文页面不一致，以英文页面为准。
@@ -42,3 +46,7 @@
 - **固定钳口开度。** 供应商的虎钳模型只有一个钳口开度。请按将要使用的开度建模，或使用内置的参数化虎钳（已在 PR #802、#788中发布）。
 - **夹具底板孔阵列。** 内置夹具底板一步就把夹具放在孔阵列上（已在 PR #823、#819中发布）。对于不在底板阵列上的夹具，请使用 **Locate part…** 放置。
 - **检查安全间隙。** 模型的精度只与供应商的文件一样。首次切削之前，对照实际硬件检查安全间隙。
+
+---
+
+**建议修改：** [修正译文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20vendor-fixtures.md%20%28zh-CN%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=zh-CN&commit=1a74f4d42a5a5ab6aa53d997ccf10b1f3e9b7f98) 或 [修正英文原文](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20vendor-fixtures.md%20%28zh-CN%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fvendor-fixtures.md&language=zh-CN&commit=1a74f4d42a5a5ab6aa53d997ccf10b1f3e9b7f98)。

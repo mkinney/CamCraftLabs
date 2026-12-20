@@ -122,10 +122,9 @@ fn on_again_in_the_arc_mode() {
         assert_eq!(found(FANUC, &alone), [], "{again}");
         assert_eq!(listed(FANUC, &alone), [3], "{again}");
         let moving = format!("G41 D1 G1 X10\n{again} G3 X20 Y10 I0 J10\nG40 G1 X0\n");
-        for control in [FANUC, HAAS] {
-            assert_eq!(found(control, &moving), [], "{control} {again}");
-            assert_eq!(listed(control, &moving), [2], "{control} {again}");
-        }
+        assert_eq!(found(FANUC, &moving), [], "{again}");
+        assert_eq!(listed(FANUC, &moving), [2], "{again}");
+        // Haas has a fact for a change of side or D in an arc: tests/comp_arc_change.rs.
     }
     // After a call it is not known whether it was on.
     let call = "M98 P10\nG2 X2 Y0 I1 J0\nG41 D1\nG1 X10\n";
@@ -245,6 +244,38 @@ fn codes_that_need_it_off() {
             assert_eq!(off, [], "{control} {code}");
         }
     }
+}
+
+#[test]
+fn a_tool_table_change_is_refused_under_compensation() {
+    for l in ["L1", "L10", "L11", "L1.0"] {
+        let body = format!("G41 D1 G1 X10\nG10 {l} P1 R0.5\n");
+        for control in BUILTIN {
+            let want = if [LINUXCNC, PATHPILOT].contains(&control) {
+                vec![(2, "code-under-comp")]
+            } else {
+                vec![]
+            };
+            assert_eq!(found(control, &body), want, "{control} {l}");
+            clean(
+                control,
+                &format!("G41 D1 G1 X10\nG40 G1 X0\nG10 {l} P1 R0.5\n"),
+            );
+        }
+    }
+    let r = after_head(LINUXCNC, "G41 D1 G1 X10\nG10 L10 P1 Z0\n");
+    let f = r.findings.first().expect("a finding");
+    assert_eq!(f.message, "G10 L10 while cutter radius compensation is on");
+    // G10 L2 and L20 set a work offset, which these facts do not refuse.
+    for l in ["L2 P1", "L20 P1"] {
+        let body = format!("G41 D1 G1 X10\nG10 {l} X0\n");
+        let got = found(LINUXCNC, &body);
+        assert!(got.iter().all(|f| f.1 != "code-under-comp"), "{l} {got:?}");
+    }
+    // An L word that is not a number is listed, not guessed.
+    let body = "G41 D1 G1 X10\nG10 L#1 P1 R0.5\n";
+    assert_eq!(found(LINUXCNC, body), []);
+    assert!(listed(LINUXCNC, body).contains(&2));
 }
 
 #[test]

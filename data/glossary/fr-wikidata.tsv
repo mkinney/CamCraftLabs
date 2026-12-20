@@ -1,0 +1,3 @@
+# provenance: shop-term glossary (CamCraftLabs#593), Wikidata pass for fr: labels and aliases (CC0) of Wikidata items whose English description was read for the shop sense, for terms that no book filled; one native term per row, always low confidence.
+rank	term	meaning	language	native_term	source	confidence	note
+19	joint	relation that places components and allows motion between them; also a weld joint	fr	liaison pivot	wikidata Q3819341	low	sense: revolute joint; third pass 2026-12-19; label of revolute joint (kinematic pair with one degree of freedom)

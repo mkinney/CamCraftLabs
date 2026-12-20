@@ -48,6 +48,11 @@
     {"check": "set-before-motion", "item": "units", "severity": "error",
      "fact": {"subject": "G20", "qualifier": "", "predicate": "power_on_default", "object": "yes when Setting 9 is INCH", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 508}},
 
+    {"check": "tool-change-no-tool", "severity": "error",
+     "fact": {"subject": "M06", "qualifier": "", "predicate": "same_block", "object": "requires Tnn in same block or previous block", "source": "Haas Mill Programming Workbook", "page": 125}},
+    {"check": "length-after-change", "severity": "warning",
+     "fact": {"subject": "G43", "qualifier": "", "predicate": "note", "object": "adjusts Z position for tool length after tool change", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 243}},
+
     {"check": "feed-set", "severity": "error",
      "fact": {"subject": "G01", "qualifier": "", "predicate": "requires_word", "object": "F", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 238}},
     {"check": "inverse-time-every-block", "severity": "error",
@@ -79,6 +84,13 @@
     {"check": "comp-arc", "at": "start", "severity": "error",
      "fact": {"subject": "cutter-comp", "qualifier": "", "predicate": "conflicts_with", "object": "arc moves when turning compensation on or off", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 362}},
     {"check": "comp-arc", "at": "cancel", "severity": "error",
-     "fact": {"subject": "cutter-comp", "qualifier": "", "predicate": "conflicts_with", "object": "arc moves when turning compensation on or off", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 362}}
+     "fact": {"subject": "cutter-comp", "qualifier": "", "predicate": "conflicts_with", "object": "arc moves when turning compensation on or off", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 362}},
+    {"check": "comp-change-in-arc", "severity": "error",
+     "fact": {"subject": "cutter-comp", "qualifier": "", "predicate": "conflicts_with", "object": "changing D value or side during circular block", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 252}},
+
+    {"check": "plane-in-rotation", "codes": ["G17", "G18", "G19"], "severity": "error",
+     "fact": {"subject": "G68", "qualifier": "", "predicate": "conflicts_with", "object": "changing plane selection while G68 is active", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 400}},
+    {"check": "code-in-rotation", "codes": ["G51"], "severity": "error",
+     "fact": {"subject": "G51", "qualifier": "", "predicate": "note", "object": "must be commanded before G68 rotation", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 260}}
   ]
 }

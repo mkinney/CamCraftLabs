@@ -1,3 +1,7 @@
+> **Travail en cours.** Ceci est un aperçu de la traduction, pas la documentation officielle. Pour la documentation officielle, consultez <https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/themes.md>.
+>
+> **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/themes.md>.
+
 # Créer un thème
 
 > Cette page est une traduction automatique. Aucun locuteur natif ne l'a encore relue. En cas de différence avec la page anglaise, la page anglaise fait foi.
@@ -125,3 +129,7 @@ Pour agrandir ou réduire toute l'interface, ne changez pas ces tailles. Utilise
 Les boutons et les libellés de groupe du ruban utilisent les tailles du ruban du kit SolidCraft (#5889). Les réglages `cell_h`, `cell_w`, `glyph_px`, `font_label_min`, `ribbon_cell_top_gap`, `ribbon_caption_gap`, `ribbon_caption_row_h` et `ribbon_bottom_gap` se chargent toujours depuis un fichier de thème, mais le ruban ne les utilise pas.
 
 Les réglages d'onglet d'opération `op_tab_h`, `op_tab_pad_x`, `op_tab_gap`, `op_tab_bottom_gap`, `op_tab_icon_px`, `op_tab_icon_gap`, `op_tab_radius` et `font_op_tab` n'existent plus (#5962). Un fichier de thème qui les contient se charge toujours. CamCraft les ignore et signale chacun d'eux.
+
+---
+
+**Proposer une modification :** [corriger la traduction](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20translation%3A%20camcraft%20themes.md%20%28fr%29&what=translation&page=camcraft%3A%20docs%2Fuser-guide%2Fthemes.md&language=fr&commit=1a74f4d42a5a5ab6aa53d997ccf10b1f3e9b7f98) ou [corriger le texte anglais](https://github.com/mkinney/CamCraftLabs/issues/new?template=docs-feedback.yml&title=docs%20English%20text%3A%20camcraft%20themes.md%20%28fr%29&what=English%20text&page=camcraft%3A%20docs%2Fuser-guide%2Fthemes.md&language=fr&commit=1a74f4d42a5a5ab6aa53d997ccf10b1f3e9b7f98).

@@ -22,6 +22,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	zh-CN	偏置	ZH-ZHAN-2017 p. 47	high	sense: geometric offset command; confirms catalog (CamCraft)
 10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	zh-CN	偏置	GSK-218M-ZH PDF p. 172	high	sense: stored offset page on the control
 10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	zh-CN	偏移	ZH-ZHAN-2019 p. 127	medium	sense: offset distance; confirms catalog (SolidCraft)
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	zh-CN	刀具长度偏置	BEIJING-FANUC-0IMA-ZH p. 197	medium	sense: tool length offset; third pass 2026-12-19
 11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	zh-CN	精加工	ZH-CMES-2013-V2 p. 13	high	confirms catalog
 11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	zh-CN	精加工	SIEMENS-802D-MILL-ZH-2003 PDF p. 254	high	confirms catalog
 13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	zh-CN	配合	ZH-WANG-2015 p. 23	high	sense: mechanical fit (key and keyway); confirms catalog (SolidCraft)
@@ -35,6 +36,12 @@ rank	term	meaning	language	native_term	source	confidence	note
 18	insert	tooling: replaceable carbide cutting tip; also insert a component or point	zh-CN	刀片	ZH-CMES-2013-V1 p. 250	medium	sense: cutting insert (切削刀片); confirms catalog
 19	joint	relation that places components and allows motion between them; also a weld joint	zh-CN	焊接接头	ZH-CHEN-2018 p. 155	high	sense: weld joint; differs from catalog: 接头 (short form)
 19	joint	relation that places components and allows motion between them; also a weld joint	zh-CN	焊接接头	ZH-HOU-2014 PDF p. 261	high	sense: weld joint
+19	joint	relation that places components and allows motion between them; also a weld joint	zh-CN	转动副	ZH-WANG-2015 p. 70	medium	sense: revolute joint; first pass 2026-12-19
+19	joint	relation that places components and allows motion between them; also a weld joint	zh-CN	旋转副	ZH-WANGYL-2011 p. 174	medium	sense: revolute joint; first pass 2026-12-19
+19	joint	relation that places components and allows motion between them; also a weld joint	zh-CN	移动副	ZH-WANG-2015 p. 60	medium	sense: slider (prismatic) joint; first pass 2026-12-19
+19	joint	relation that places components and allows motion between them; also a weld joint	zh-CN	滑动副	ZH-WANGYL-2011 p. 176	medium	sense: slider (prismatic) joint; first pass 2026-12-19
+19	joint	relation that places components and allows motion between them; also a weld joint	zh-CN	固定副	ZH-WANGYL-2011 p. 174	medium	sense: rigid joint; first pass 2026-12-19
+19	joint	relation that places components and allows motion between them; also a weld joint	zh-CN	柱面副	ZH-WANGYL-2011 p. 174	medium	sense: cylindrical joint; third pass 2026-12-19
 20	round	convex fillet on an outside edge; also round (circular) as an adjective	zh-CN	圆角	ZH-HOU-2014 PDF p. 35	high	confirms catalog (SolidCraft)
 20	round	convex fillet on an outside edge; also round (circular) as an adjective	zh-CN	圆角	ZH-ZHAN-2017 p. 118	high	confirms catalog
 21	control	the CNC control unit of the machine (also UI: a control widget)	zh-CN	数控系统	GSK-218M-ZH PDF p. 12	high	differs from catalog: 控制器
@@ -134,6 +141,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 68	datum	reference feature or point that dimensions are measured from	zh-CN	基准	LOC-ATD-1969 p. 273	low	pinyin jizhun (datum); confirms catalog; source prints pinyin only, characters are ours
 69	gauge	measuring tool or fixed size check	zh-CN	量规	ZH-CUI-2019 PDF p. 25	high	sense: fixed-size gauge
 69	gauge	measuring tool or fixed size check	zh-CN	量规	ZH-WANG-2015 p. 17	high	sense: fixed-size gauge
+71	lead-in	approach move that brings the tool onto the cut smoothly	zh-CN	进刀	ZH-JI-CAXA-2008 p. 227	high	first pass 2026-12-19; word read in 3 documents
 72	tap	tool that cuts an internal thread in a drilled hole	zh-CN	丝锥	ZH-HOU-2014 PDF p. 98	high	confirms catalog
 72	tap	tool that cuts an internal thread in a drilled hole	zh-CN	丝锥	ZH-CUI-2019 PDF p. 24	high	confirms catalog
 73	allowance	material left on a surface for a later operation	zh-CN	加工余量	ZH-CHEN-2018 p. 14	high	confirms catalog 余量
@@ -149,6 +157,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 78	pierce	burning the first hole through sheet before a plasma/laser cut starts	zh-CN	穿孔	ZH-CHEN-2018 p. 341	medium	sense: keyhole (piercing) plasma process; confirms catalog
 79	relief	clearance behind a cutting edge; also a recess	zh-CN	退刀槽	ZH-WANG-2015 p. 163	high	sense: relief groove; differs from catalog: 避让 (CamCraft), 止裂槽 (SolidCraft)
 79	relief	clearance behind a cutting edge; also a recess	zh-CN	退刀槽	ZH-WANGB-2012 p. 153	high	sense: relief groove
+80	stepover	sideways distance between neighbouring passes	zh-CN	行距	ZH-JI-CAXA-2008 p. 149	high	first pass 2026-12-19; word read in 5 documents
 82	wear	small correction entered on the control for tool wear	zh-CN	磨损	ZH-ZHAN-2019 p. 86	high	sense: edge wear; confirms catalog
 82	wear	small correction entered on the control for tool wear	zh-CN	磨损补偿	GSK-218M-ZH PDF p. 123	high	sense: wear offset on the control
 83	part	one finished piece, modelled or machined	zh-CN	零件	ZH-HOU-2014 PDF p. 4	high	confirms catalog

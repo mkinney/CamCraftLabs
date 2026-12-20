@@ -195,6 +195,25 @@ fn a_named_sketch_names_its_dimensions() {
 }
 
 #[test]
+fn a_sketch_diameter_that_fits_a_screw_is_named_for_the_screw_not_the_sketch() {
+    let details = common::details();
+    let inputs = scan::inputs(
+        &common::list(),
+        &scan::features(&common::doc()),
+        &scan::sketch_dims(&details),
+        &scan::operations(&details),
+    );
+    let mut dim = inputs.into_iter().find(|i| i.param == "d1").expect("d1");
+    dim.owner = "Plate".into();
+    dim.field = "DiameterDimension".into();
+    for (dia, name) in [(6.6, "m6_clearance"), (47.0, "plate_dia")] {
+        dim.value = dia;
+        let stem = make_parametric_plugin::names::stem_of(&dim);
+        assert_eq!((stem.name.as_str(), stem.main), (name, false), "{dia} mm");
+    }
+}
+
+#[test]
 fn a_name_of_the_design_is_never_proposed() {
     let taken = vec!["hole_dia".to_string(), "hole_dia_2".to_string()];
     assert_eq!(unique("hole_dia", &taken), "hole_dia_3");

@@ -1,0 +1,52 @@
+{
+  "note": "CamCraftLabs#742: the designs of SolidCraft's own repository that Make Parametric is run against (ci/corpus_check.py). CI checks the repository out at `commit` and only reads it; none of its files is copied here. To move to a newer SolidCraft, change `commit`.",
+  "repository": "tangency-labs/solidcraft",
+  "commit": "f04d12018cb3fda02edeb7afb546b40ea0396e3f",
+  "designs": [
+    "apps/solidcraft-cli/tests/corpus/*.solidcraft",
+    "assets/render/selene/models/*.solidcraft",
+    "assets/render/selene/source/*.solidcraft",
+    "docs/screenshots/7452/*.solidcraft",
+    "tests/kernel-cases/assemblies/*/plate.solidcraft",
+    "examples/acceptance/*.json",
+    "examples/regressions/*.json"
+  ],
+  "expected_count": 66,
+  "seconds_per_run": 600,
+  "seconds_per_design": 2400,
+  "seconds_total": 9000,
+  "expected_note": "Designs that may have another result than `pass` or `nothing`, each for one reason: its result must be `result`, and each reason in its row must have the text `because` in it. Any other such design fails the run. `applied` is the least number of groups that must still be applied.",
+  "expected": [
+    {
+      "design": "examples/regressions/fuzz_seed_158_shell.json",
+      "result": "not opened",
+      "because": "solid.shell",
+      "why": "SolidCraft 0.67.0 refuses this script's own shell step, before the plugin runs."
+    },
+    {
+      "design": "assets/render/selene/models/SELENE-functional.solidcraft",
+      "result": "fail",
+      "because": "command result size (1048576 bytes): parameters.list returned",
+      "why": "Its 5,233 feature inputs make a parameters.list reply of about 1.13 MB, over the 1 MiB that SolidCraft gives a plugin. The plugin reads the list by source, but these are all of one source (`feature`), and the command has no pages: no plugin can list them."
+    },
+    {
+      "design": "assets/render/selene/source/SELENE-showcase.solidcraft",
+      "result": "incomplete",
+      "because": "groups not run",
+      "why": "It has more groups than the 120 that one Apply makes, and each rebuild of its 3,378 features is slow.",
+      "applied": 120
+    },
+    {
+      "design": "examples/regressions/hairline_slivers_between_picked_regions.json",
+      "result": "fail",
+      "because": "change: sketch_dim does not return, and not as typed by hand: Extrude1:",
+      "why": "10% more on this sketch dimension breaks Extrude1 with the parameter and with the typed number. Set back, neither gives the first part again, and the two end apart: Extrude1 still fails with the parameter only. SolidCraft does this, not the plugin: a parameter made by hand ends the same (CamCraftLabs#803, ci/parameter_return.py)."
+    },
+    {
+      "design": "examples/regressions/ring_rib_round_circular_pattern.json",
+      "result": "fail",
+      "because": "change: rib_dim does not return, and not as typed by hand: Rib:",
+      "why": "10% more on this sketch dimension breaks Rib with the parameter and with the typed number. Set back, neither gives the first part again, and the two end apart: Rib still fails with the parameter only. SolidCraft does this, not the plugin: a parameter made by hand ends the same (CamCraftLabs#803, ci/parameter_return.py)."
+    }
+  ]
+}
