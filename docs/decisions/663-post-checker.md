@@ -152,6 +152,18 @@ The codes are from the ncfacts of the four controls, except G68.1, G68.3 and G68
 
 **Cost to change.** One rule in the binding.
 
+### The words of every block in a cycle run
+
+**Decided.** `cycle_words.rs` checks each block while the motion mode is a canned cycle and the block has a cycle code or an axis word (X, Y, Z, A, B, C, U, V, W); a dwell block (G4) is not a cycle block. Four rules cite an alarm of the canned-cycle facts: a repeat count L that is not a positive integer (`cycle-repeat-count`: LinuxCNC p. 963, PathPilot Programming - 1100MX p. 16), a negative dwell P in G82, G86, G88 or G89 (`cycle-dwell-negative`: the same pages), an A, B or C word (`cycle-rotary-axis`: LinuxCNC p. 963) and X, Y or Z words with U, V or W words in one block (`cycle-mixed-axes`: LinuxCNC p. 963). A block that has only a rotary word in the run counts: it would move that axis in a cycle.
+
+**Why.** These facts were in `data/ncfacts` and no rule used them. `L0` from a post that writes a repeat count of zero, or a dwell computed below zero, passed with an empty report.
+
+**Dropped.** The rotary rule for PathPilot: its own facts list A among the words of the cycles (p. 15, p. 18) and also say that rotary motion in a cycle is an alarm (p. 16). With two facts that disagree, the check does not run there. A dwell rule for every cycle: the fact speaks of the P that a cycle needs, and G81, G73 and G83 take none (G84 takes it as an option).
+
+**What it can miss.** A negative P in G84. Haas and FANUC: their facts have no alarm for L (FANUC repeats with K) or for P, so nothing is reported there.
+
+**Cost to change.** One rule in the binding.
+
 ### What the walk does not follow
 
 **Decided.** Macro statements and the blocks inside O-word `if`, `while`, `do` and `repeat` are skipped and listed as "not checked" (a conditional `M2` inside a probing branch must not end the program for the rest of the walk). What such a line can change is *unknown* after it, which is not the same as *not set*. No finding rests on an unknown value.

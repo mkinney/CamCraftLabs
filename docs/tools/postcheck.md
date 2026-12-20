@@ -72,7 +72,7 @@ part of the [Labs site](../evaluation-site.md), which CI builds and deploys from
 | Category | Checks | PathPilot | LinuxCNC | Haas NGC | FANUC 0i-F |
 |---|---|---|---|---|---|
 | modal groups | two codes of one group in a block | yes | yes (groups with facts) | yes | not covered: no fact (FANUC keeps the last code) |
-| canned cycles | required Z/R/Q kept through a cycle run, Q > 0, R not below Z, an axis word, no cycle under cutter comp or in G93, axis words after G80 | yes | yes | Z required | Q present and not zero |
+| canned cycles | required Z/R/Q kept through a cycle run, Q > 0, R not below Z, an axis word, no cycle under cutter comp or in G93, axis words after G80, a repeat count L that is a positive integer, no negative dwell P in G82, G86, G88, G89, no A, B or C word, no X, Y, Z with U, V, W | yes, except A, B, C and U, V, W | yes | Z required | Q present and not zero |
 | state before motion | units, plane, distance mode, work offset set before the first move | warning, all four | work offset (#5220 picks it) | units (Setting 9 picks it) | plane, distance mode (P3402 picks them) |
 | tool change | M6 with no T, M6 under comp, G43 after M6 before the first cut | G43 after M6 (warning) | T before M6, no comp | not covered | not covered |
 | spindle at cuts | G86 needs the spindle; G33 and G33.1 need the spindle; feed move in G96 with the spindle stopped | yes (G33, G33.1: own rule only) | yes | not covered | not covered |
