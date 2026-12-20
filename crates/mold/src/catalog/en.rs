@@ -38,6 +38,54 @@ const S_TO_W: Entries = &[
     ("side.what", "faces {faces} are formed by a side action that leaves along {way}"),
     ("side.why", "An angle pin at {angle} deg needs {pin} mm of working length along the pin (travel / sin {angle} deg); the heel block at {heel} deg locks the slide. Along the pull alone: {held}."),
     ("side.zero", "a side action must be a direction, not zero"),
+    // Silicone molds: a block of silicone poured round a master (the part, scaled for shrinkage), for
+    // a casting resin or a low-melting metal. `{silicone}` and `{material}` are names of materials,
+    // `{process}`, `{id}` and `{list}` ids that the user types. `{gate}` in `silicone.box.what` is one
+    // of the two texts `silicone.box.gate_...`. The `.what` texts here start with a capital: they are
+    // sentences of a report.
+    ("silicone.box.gate_above", "the gate is {d} mm above the lowest point of the cavity"),
+    ("silicone.box.gate_low", "the fill starts at the low point of the cavity"),
+    ("silicone.box.what", "Silicone {wall} mm round the part on every side, above and below; split at the parting plane (Z {z}). The pour spout in the -X wall runs down to a gate at the parting plane, so {gate}; {vents} vent(s) rise from the high points of the cavity to the top; {keys} keys on the lower half's parting face, at three corners, so the halves close one way only"),
+    ("silicone.covered", "A high point of the cavity at {at} has part above it, so no vent rises from it: air can be trapped there. Vent it by hand, or turn the part"),
+    ("silicone.degas.metal.what", "Degas the {silicone} before the pour"),
+    ("silicone.degas.resin.what", "Degas the {silicone} before the pour, and cure the resin under pressure"),
+    ("silicone.dry.what", "Post-cure {silicone} to drive out moisture, and dry the mold and the tools, before the metal is poured"),
+    ("silicone.inhibit.what", "Keep the master, the box and the clay free of what stops {silicone} from curing, and work warm and dry"),
+    ("silicone.key_meets", "mold make: a key at ({x}, {y}) meets the cavity, the spout or a vent"),
+    ("silicone.kind", "mold make: a silicone mold takes a casting resin or a metal; {id} is a {kind}"),
+    ("silicone.margin", "The pour of {material} is {gap} C below the rating of {silicone}. No source gives a safe margin between them (OPEN-PEWTER-MARGIN): the tool adds none"),
+    ("silicone.mold_takes", "mold make: --mold-material {id}: {process} takes {list}"),
+    ("silicone.no_draft", "mold make: --add-draft is for a rigid mold; silicone flexes"),
+    ("silicone.no_machine", "mold make: --machine is for an injection mold, not a silicone mold"),
+    ("silicone.no_material", "mold make: no material {id} in materials.json"),
+    ("silicone.no_row", "mold make: materials.json has no silicone {id}"),
+    ("silicone.no_shrink", "mold make: materials.json gives no shrinkage for {id}; give --shrink PCT"),
+    ("silicone.no_silicone", "mold make: {process} has no silicone in processes.json"),
+    ("silicone.no_surface", "mold make: the part has no surface at the parting plane; move --parting"),
+    ("silicone.no_vertices", "mold make: the part has no vertices"),
+    ("silicone.not_silicone", "mold make: {process} is not a silicone process"),
+    ("silicone.parting_outside", "mold make: the parting plane at Z {z} is outside the part (Z {low} to {high})"),
+    // The cuts of the mold, also the names of their steps in SolidCraft (as `silicone.step.*`).
+    ("silicone.piece.gate", "Gate"),
+    ("silicone.piece.spout", "Pour spout"),
+    ("silicone.piece.vent", "Vent {n}"),
+    ("silicone.place", "{material} in {silicone}"),
+    ("silicone.rated", "{silicone} is rated to {c} C ({source})"),
+    ("silicone.scale.given.what", "The cavity is scaled by the {percent} % given, about the middle of the part's footprint on the parting plane. The master is the part scaled by this (--part-out)"),
+    ("silicone.scale.what", "The cavity is scaled by {percent} %: the shrinkage of {material} plus that of {silicone} (the middle of each range), about the middle of the part's footprint on the parting plane. The master is the part scaled by this (--part-out)"),
+    // The note at the top of a SolidCraft command script; `{body}`, `{upper}` and `{lower}` are names
+    // of bodies in SolidCraft, and the `solidcraft-cli` command stays as it is.
+    ("silicone.script.mold", "CamCraftLabs#236 silicone mold for {part} ({material} in {silicone}, {process}, shrinkage {percent} %, silicone wall {wall} mm, parting plane at Z {z}). Written by mold make; run it on the part: solidcraft-cli run <this file> --in <part.step> --out <halves.step>. The part's body must be named '{body}' in SolidCraft. The upper half is '{upper}', the lower half with the keys '{lower}'."),
+    ("silicone.script.part", "CamCraftLabs#236: the part {part} scaled as the cavity of the silicone mold takes it (the master; the void check compares the halves with it)."),
+    ("silicone.sizes", "Our own sizes, which no source gives: pour spout {spout} mm, gate {gate} mm, vents {vent} mm (a vent at a peak or dome starts {sink} mm below its top, so that it meets the cavity), keys of {key} % of the wall in radius. Change them by hand if the casting needs it"),
+    ("silicone.step.block", "Silicone block"),
+    ("silicone.step.cavity", "Cavity"),
+    ("silicone.step.key", "Key {n}"),
+    ("silicone.step.parting", "Parting plane"),
+    ("silicone.step.seat", "Key {n} seat"),
+    ("silicone.step.shrink", "Shrinkage {percent} %"),
+    ("silicone.takes", "mold make: {process} takes {list}, not {id}"),
+    ("silicone.takes_none", "mold make: {process} takes no material"),
     // Snap-fit arms. `L`, `h` and `Y` are the length, the thickness and the overlap of the hook, as
     // in the source's figure. `{sizes}` is `snap.sizes`, `{verdict}` one of `snap.verdict`, and
     // `{row}` the row of the source's table that the plastic takes its limit from.

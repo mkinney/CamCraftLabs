@@ -8,6 +8,7 @@
 //! Engineering Design Handbook: Rotational Molding of Plastic Powders, 1975) and
 //! docs/decisions/618-rotational-molding.md.
 
+use crate::catalog::{t, tr};
 use crate::check::{Check, Mark};
 use crate::data::{Row, processes};
 use crate::hit::Hit;
@@ -41,7 +42,9 @@ pub const PART_RULES: [&str; 8] = [
 ];
 
 /// Why `mold make` makes no mold for this process.
-pub const MAKE_REFUSED: &str = "process rotational: mold make does not make a rotational mold. Rotational molding turns a closed hollow mold charged with powder; it has no gate, runner, shot or clamp, so the injection, casting and silicone molds of mold make do not apply. Run mold check with --process rotational for the part rules.";
+pub fn make_refused() -> &'static str {
+    t("roto.make_refused")
+}
 
 pub fn is_rotational(process: &str) -> bool {
     process == PROCESS
@@ -50,7 +53,7 @@ pub fn is_rotational(process: &str) -> bool {
 /// `mold make` refuses rotational molding with the reason.
 pub fn refuse_make(process: &str) -> Result<(), String> {
     if is_rotational(process) {
-        return Err(MAKE_REFUSED.into());
+        return Err(make_refused().into());
     }
     Ok(())
 }
@@ -60,7 +63,7 @@ pub fn row() -> Result<Row, String> {
     processes()?
         .rows
         .remove(PROCESS)
-        .ok_or(format!("processes.json has no row {PROCESS}"))
+        .ok_or_else(|| tr!("roto.no_row", process = PROCESS))
 }
 
 /// The plastics that the process takes.
@@ -73,9 +76,11 @@ pub fn material(id: &str) -> Result<(String, Material), String> {
     let ids = materials()?;
     let key = id.trim().to_ascii_lowercase();
     if !ids.contains(&key) {
-        return Err(format!(
-            "material '{id}': process {PROCESS} takes {}",
-            ids.join(", ")
+        return Err(tr!(
+            "roto.takes",
+            id = id,
+            process = PROCESS,
+            list = ids.join(", ")
         ));
     }
     crate::material::lookup(&key)
@@ -85,17 +90,17 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     let rules = rules()?;
     let (mat_id, mat) = material(&s.material)?;
     if len(s.pull) < 1e-9 || s.pull.iter().any(|x| !x.is_finite()) {
-        return Err("the pull direction must not be zero".into());
+        return Err(t("check.no_pull").into());
     }
     if !(s.spacing.is_finite() && s.spacing > 0.0) {
-        return Err("the sample spacing must be above 0".into());
+        return Err(t("check.no_spacing").into());
     }
     let mut s = s.clone();
     s.pull = unit(s.pull);
     s.side_actions = crate::side_action::checked(&s.side_actions, s.pull)?;
     let mesh = Mesh::from_brep(brep);
     if mesh.tris.is_empty() {
-        return Err(format!("{file}: the part has no surface mesh"));
+        return Err(tr!("check.no_mesh", file = file));
     }
     let low = brep
         .faces
@@ -154,7 +159,12 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         .collect();
     let draft_script = (!steps.is_empty()).then(|| {
         json!({
-            "note": format!("Draft offered by mold check for {file} (rotational molding, pull {}, parting plane at {parting:.3} mm). Run these steps on the part's design, or add them to the part's command script.", label(s.pull)),
+            "note": tr!(
+                "roto.draft_note",
+                file = file,
+                pull = label(s.pull),
+                parting = format!("{parting:.3}")
+            ),
             "commands": steps
         })
     });

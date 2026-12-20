@@ -5,6 +5,7 @@
 //! 706-312, Engineering Design Handbook: Rotational Molding of Plastic Powders (1975).
 
 use crate::bosses::Boss;
+use crate::catalog::{f0, f1, f2, faces_near, tr};
 use crate::fit::MM_PER_IN;
 use crate::hit::{Hit, HitSpec, face_list, hit, p3};
 use crate::rules::Rules;
@@ -105,15 +106,17 @@ pub fn passages(
             HitSpec {
                 rule: "ROTO-PASSAGE",
                 severity: None,
-                what: format!(
-                    "the mold is {least:.1} mm across at faces {} ({:.1} x the {nominal:.2} mm wall)",
-                    face_list(&group),
-                    least / nominal
+                what: tr!(
+                    "roto.passage.what",
+                    width = f1(least),
+                    faces = face_list(&group),
+                    times = f1(least / nominal),
+                    nominal = f2(nominal)
                 ),
-                detail: format!("faces {} near {}", face_list(&group), p3(at)),
+                detail: faces_near(&group, at),
                 measure: Some((
-                    format!("{least:.2} mm across"),
-                    format!("at least {need:.2} mm ({ratio} x the wall)"),
+                    tr!("roto.passage.measure", width = f2(least)),
+                    tr!("roto.passage.limit", min = f2(need), ratio = ratio),
                 )),
                 extra: String::new(),
                 first_fix: None,
@@ -145,9 +148,12 @@ pub fn wall(rules: &Rules, brep: &Brep, field: &Field) -> Result<Vec<Hit>, Strin
         HitSpec {
             rule: "ROTO-WALL",
             severity: None,
-            what: format!("a {t:.2} mm wall at faces {}", face_list(&faces)),
-            detail: format!("faces {} near {}", face_list(&faces), p3(at)),
-            measure: Some((format!("wall {t:.2} mm"), format!("at least {least:.2} mm"))),
+            what: tr!("roto.wall.what", t = f2(t), faces = face_list(&faces)),
+            detail: faces_near(&faces, at),
+            measure: Some((
+                tr!("roto.wall.measure", t = f2(t)),
+                tr!("roto.wall.limit", min = f2(least)),
+            )),
             extra: String::new(),
             first_fix: None,
             faces,
@@ -175,16 +181,16 @@ pub fn bosses(
                 HitSpec {
                     rule: "ROTO-BOSS",
                     severity: None,
-                    what: format!(
-                        "a solid boss R{:.2} at faces {}: its wall is {:.2} mm",
-                        b.radius,
-                        face_list(&b.faces),
-                        b.wall()
+                    what: tr!(
+                        "roto.boss.what",
+                        r = f2(b.radius),
+                        faces = face_list(&b.faces),
+                        t = f2(b.wall())
                     ),
-                    detail: format!("faces {} near {}", face_list(&b.faces), p3(b.at)),
+                    detail: faces_near(&b.faces, b.at),
                     measure: Some((
-                        format!("boss wall {:.2} mm", b.wall()),
-                        format!("at most {:.2} mm ({ratio} x the wall)", ratio * nominal),
+                        tr!("roto.boss.measure", t = f2(b.wall())),
+                        tr!("roto.boss.limit", max = f2(ratio * nominal), ratio = ratio),
                     )),
                     extra: String::new(),
                     first_fix: None,
@@ -243,11 +249,16 @@ pub fn panels(rules: &Rules, brep: &Brep, out: &BTreeSet<usize>) -> Result<Vec<H
             HitSpec {
                 rule: "ROTO-PANEL",
                 severity: None,
-                what: format!("flat face F{} is {l:.0} x {w:.0} mm", f.id),
-                detail: format!("face F{} near {}", f.id, p3(at)),
+                what: tr!(
+                    "roto.panel.what",
+                    face = f.id,
+                    length = f0(l),
+                    width = f0(w)
+                ),
+                detail: tr!("roto.panel.place", face = f.id, at = p3(at)),
                 measure: Some((
-                    format!("{w:.0} mm across at its narrowest"),
-                    format!("at most {limit:.0} mm (our own limit)"),
+                    tr!("roto.panel.measure", width = f0(w)),
+                    tr!("roto.panel.limit", max = f0(limit)),
                 )),
                 extra: String::new(),
                 first_fix: None,

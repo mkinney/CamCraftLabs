@@ -31,6 +31,10 @@ pub const ENTRIES: Entries = &[
     ("boss_gap.wall.measure", "boss to wall gap {gap} mm"),
     ("boss_gap.wall.what", "{boss} stands {gap} mm from the wall F{face}, without touching it"),
     ("boss_gap.wall.why", "The gap is clear, from the outside of the boss to the inside face of the wall (as both sources measure it). The steel between boss and wall is hard to cool. The nominal wall of the part is {nominal} mm."),
+    // Why a part cannot be checked at all.
+    ("check.no_mesh", "{file}: the part has no surface mesh"),
+    ("check.no_pull", "the pull direction must not be zero"),
+    ("check.no_spacing", "the sample spacing must be above 0"),
     // Long cores. `{size}` is `core_pin.under` or `core_pin.from`; a ratio is depth / diameter.
     ("core_pin.blind.limit", "at most {max} x for a blind hole of diameter {size}"),
     ("core_pin.blind.what", "blind hole D{d} x {depth} mm deep at faces {faces}: {ratio} x its diameter"),
@@ -247,6 +251,11 @@ pub const ENTRIES: Entries = &[
     ("hole_edge.threaded", "A hole is named as threaded, so the web must be {ratio} x the diameter."),
     ("hole_edge.unfilled", "The source covers glass-filled plastics; in an unfilled plastic this is a note (our own choice)."),
     ("hole_edge.what", "hole D{d} ({faces}) at {at} leaves a web of {web} mm to the edge F{edge}"),
+    // Why `mold make` makes no mold, for more than one process. `mold make` is a command and stays
+    // as it is, as do the options (`--shrink`), file names and process ids in such a text.
+    ("make.no_process", "mold make: no process {process}"),
+    ("make.opens_z", "mold make: the mold opens along +Z only; turn the part so that it does"),
+    ("make.shrink_range", "mold make: shrinkage {percent} % is not between 0 and 10"),
     // Where a finding is.
     ("place.face", "F{face} near {at}"),
     ("place.faces", "faces {faces} near {at}"),
@@ -280,6 +289,33 @@ pub const ENTRIES: Entries = &[
     ("rib_tip.thin.measure", "thin edge {t} mm"),
     ("rib_tip.thin.what", "rib {faces} thins to {t} mm"),
     ("rib_tip.why", "The rib is {base} mm thick at its base, {tip} mm at its thin edge and {height} mm high, with {deg} deg of draft per side."),
+    // Rotational molding: a closed hollow mold, charged with plastic powder, turns in an oven. A
+    // passage is a hollow rib or neck, measured across the mold from outside to outside. `{process}`
+    // and `{id}` are ids that the user types.
+    ("roto.angle.limit", "at least {min} deg"),
+    ("roto.angle.measure", "corner angle {deg} deg"),
+    ("roto.angle.what", "a {deg} deg outside corner at faces {faces}"),
+    ("roto.boss.limit", "at most {max} mm ({ratio} x the wall)"),
+    ("roto.boss.measure", "boss wall {t} mm"),
+    ("roto.boss.what", "a solid boss R{r} at faces {faces}: its wall is {t} mm"),
+    ("roto.corner.limit", "at least {min} mm"),
+    ("roto.corner.measure", "corner radius {r} mm"),
+    ("roto.corner.sharp.what", "sharp edge(s) between faces {faces}"),
+    ("roto.corner.what", "corner R{r} at faces {faces}"),
+    ("roto.draft_note", "Draft offered by mold check for {file} (rotational molding, pull {pull}, parting plane at {parting} mm). Run these steps on the part's design, or add them to the part's command script."),
+    ("roto.make_refused", "process rotational: mold make does not make a rotational mold. Rotational molding turns a closed hollow mold charged with powder; it has no gate, runner, shot or clamp, so the injection, casting and silicone molds of mold make do not apply. Run mold check with --process rotational for the part rules."),
+    ("roto.no_row", "processes.json has no row {process}"),
+    ("roto.panel.limit", "at most {max} mm (our own limit)"),
+    ("roto.panel.measure", "{width} mm across at its narrowest"),
+    ("roto.panel.place", "face F{face} near {at}"),
+    ("roto.panel.what", "flat face F{face} is {length} x {width} mm"),
+    ("roto.passage.limit", "at least {min} mm ({ratio} x the wall)"),
+    ("roto.passage.measure", "{width} mm across"),
+    ("roto.passage.what", "the mold is {width} mm across at faces {faces} ({times} x the {nominal} mm wall)"),
+    ("roto.takes", "material '{id}': process {process} takes {list}"),
+    ("roto.wall.limit", "at least {min} mm"),
+    ("roto.wall.measure", "wall {t} mm"),
+    ("roto.wall.what", "a {t} mm wall at faces {faces}"),
     // A finding whose rule the rule table does not have, or has without a fix.
     ("rule.no_fix", "no suggestion in the rule table"),
     ("rule.unknown", "unknown rule"),

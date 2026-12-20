@@ -8,7 +8,7 @@ mod common;
 mod roto_shapes;
 
 use mold::check::Check;
-use mold::rotational::{self, MAKE_REFUSED, PART_RULES};
+use mold::rotational::{self, PART_RULES, make_refused};
 use mold::settings::{Settings, process_and_material};
 use roto_shapes::hollow_box;
 use std::collections::BTreeSet;
@@ -191,6 +191,6 @@ fn mold_make_refuses_rotational_molding() {
         gate: Default::default(),
     };
     let e = mold::make::make("pass-box", &b, &s).expect_err("refused");
-    assert_eq!(e, MAKE_REFUSED);
+    assert_eq!(e, make_refused());
     assert!(e.contains("does not make a rotational mold") && e.contains("no gate, runner"));
 }
