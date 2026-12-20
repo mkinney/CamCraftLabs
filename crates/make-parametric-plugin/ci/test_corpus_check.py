@@ -262,6 +262,24 @@ class Run(unittest.TestCase):
         self.assertEqual(self.go({"a.sc": self.left}, [{**many, "applied": 3}])[0], 0)
         self.assertEqual(self.go({"a.sc": self.left}, [{**many, "applied": 4}])[0], 1)
 
+    def test_an_expected_failure_does_not_hide_groups_that_were_not_run(self):
+        def failed(**more):
+            def check(row):
+                row.update(inputs=8, groups=8, ticked=0, applied=8, **more)
+                row["failures"].append({"parameter": "rib_dim", "inputs": [], "step": "change",
+                                        "why": "does not return"})
+            return check
+
+        def late(row):
+            failed()(row)
+            raise cc.OutOfTime
+
+        rib = {"design": "a.sc", "result": "fail", "because": "rib_dim does not return"}
+        self.assertEqual(self.go({"a.sc": failed()}, [rib])[0], 0)
+        self.assertEqual(self.go({"a.sc": failed(not_run=3)}, [rib])[0], 1)
+        code, report = self.go({"a.sc": late}, [rib])
+        self.assertEqual((code, report["designs"][0]["result"]), (1, "fail"))
+
     def test_a_reply_of_another_shape_fails_its_design_and_the_others_are_reported(self):
         code, report = self.go({"a.sc": lambda row: [].get("x"), "b.sc": self.good})
         self.assertEqual(code, 1)

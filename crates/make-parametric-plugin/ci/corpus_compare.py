@@ -251,15 +251,16 @@ def design_result(row):
 def unexpected(row, expected):
     """Why a design's row fails the run, as lines; none for "pass" and "nothing". `expected` is the
     config's list of reviewed exclusions, {"design", "result", "because", "why"}: such a design may
-    have that one result, and each reason in its row must have the text `because` in it. With
-    "applied", the design must also have that many groups applied."""
+    have that one result, and each reason in its row must have the text `because` in it; groups
+    that were not run are such a reason, also in a design that is expected to fail. With "applied",
+    the design must also have that many groups applied."""
     result = row["result"]
     if result in ("pass", "nothing"):
         return []
     reasons = [f"{x['step']}: {x['parameter'] or ''} {x['why']}" for x in row.get("failures") or []]
     if row.get("not_opened"):
         reasons.append(row["not_opened"])
-    if result == "incomplete":
+    if row.get("not_run") or row.get("out_of_time"):  # Also beside a failure, which names the result.
         reasons.append(f"{row.get('not_run', 0)} groups not run"
                        + (", out of time" if row.get("out_of_time") else ""))
     e = next((e for e in expected if e["design"] == row["design"]), None)
