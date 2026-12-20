@@ -1,0 +1,81 @@
+//! Word checks outside the canned cycles: a word that a code needs in its block (the P of a G4, the
+//! H of a G43), and a value that the control refuses (a negative S or T, an H that is not a tool
+//! number). Each rule cites its control's fact; the words are those of RS-274/NGC (NIST IR 6556).
+//! Our own code (CamCraftLabs#663).
+
+use camcraft_nclint::token::{Block, Code, Word};
+use serde::{Deserialize, Serialize};
+
+use crate::binding::Rule;
+use crate::run::{Ctx, fmt_num};
+
+/// What a control asks of a word. The limits hold for each of the `letters` in the block.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct WordRule {
+    /// The rule holds for a block with one of these codes; with none listed, for every block.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub codes: Vec<String>,
+    /// The letters of the word. More than one: the control takes any of them.
+    pub letters: String,
+    /// The block must have one of the letters. It needs `codes`.
+    #[serde(default)]
+    pub needed: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub min: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max: Option<f64>,
+    /// The value is a whole number.
+    #[serde(default)]
+    pub integer: bool,
+}
+
+/// The id of the check and the message of a finding.
+type Fault = (&'static str, String);
+
+impl WordRule {
+    /// What the rule says about a block; `codes` are its own codes, parsed.
+    fn fault(&self, b: &Block, codes: &[Code]) -> Option<Fault> {
+        let code = codes.iter().find(|c| b.has_code(**c));
+        if code.is_none() && !codes.is_empty() {
+            return None;
+        }
+        let name = code.map(|c| format!("{}{}", c.0, fmt_num(c.1)));
+        let words: Vec<&Word> = self.letters.chars().filter_map(|l| b.word(l)).collect();
+        if words.is_empty() {
+            let name = name.filter(|_| self.needed)?;
+            let letters: Vec<String> = self.letters.chars().map(String::from).collect();
+            let msg = format!("{name} with no {} word", letters.join(" or "));
+            return Some(("word-needed", msg));
+        }
+        let lead = name.map_or_else(String::new, |n| format!("{n} "));
+        words.into_iter().find_map(|w| self.limit(w, &lead))
+    }
+
+    /// What the limits say about one word. A word with an expression has no value: the walk lists
+    /// its whole block as not evaluated.
+    fn limit(&self, w: &Word, lead: &str) -> Option<Fault> {
+        let v = w.value?;
+        let what = match (self.min, self.max) {
+            (Some(min), _) if v < min => format!("is below {min}"),
+            (_, Some(max)) if v > max => format!("is above {max}"),
+            _ if self.integer && v.fract() != 0.0 => "is not a whole number".into(),
+            _ => return None,
+        };
+        Some(("word-value", format!("{lead}{} {what}", w.raw)))
+    }
+}
+
+/// Checks the words of one block that is not a call.
+pub(crate) fn check(cx: &mut Ctx<'_>, b: &Block) {
+    let hits: Vec<(&Rule, Fault)> = cx
+        .rules()
+        .filter_map(|(r, codes)| match r {
+            Rule::Word { word, .. } => Some((r, word.fault(b, codes)?)),
+            _ => None,
+        })
+        .collect();
+    for (r, (id, msg)) in hits {
+        cx.emit(r, id, b.line, msg);
+    }
+}

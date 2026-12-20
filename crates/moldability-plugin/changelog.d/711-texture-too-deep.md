@@ -1,0 +1,1 @@
+- A texture depth that no draft can allow, such as 25 for 0.025 mm, is refused with a message that names the largest depth. Before, it could crash the check (CamCraftLabs#711).

@@ -13,7 +13,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 81	chip load	material thickness removed by each tooth per revolution	ar	التغذية لكل سن	agent claude-opus-5-5 2026-12-19	agent	the word for feed per tooth
 90	operation	one machining step with one tool and one strategy	ar	عملية	agent claude-opus-5-5 2026-12-19	agent	
 91	cavity	mould half or recess that forms the part shape	ar	تجويف القالب	agent claude-opus-5-5 2026-12-19	agent	
-113	undercut	region a tool cannot reach from straight above; also a relief groove	ar	تجويف معاكس	agent claude-opus-5-5 2026-12-19	agent-doubt	the molding sense
+113	undercut	region a tool cannot reach from straight above; also a relief groove; in molding, geometry that traps the part during withdrawal in the chosen direction	ar	تجويف معاكس	agent claude-opus-5-5 2026-12-19	agent-doubt	the molding sense
 118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	ar	حامل الأداة	agent claude-opus-5-5 2026-12-19	agent	
 129	spindle	rotating shaft of the machine that holds the tool (mill) or the work (lathe)	ar	عمود الدوران	agent claude-opus-5-5 2026-12-19	agent	
 142	boring	enlarging a hole with a single-point tool	ar	توسيع الثقوب	agent claude-opus-5-5 2026-12-19	agent	

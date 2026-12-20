@@ -30,7 +30,13 @@ fn rotated(control: &str, text: &str) -> bool {
         .skipped
         .iter()
         .any(|s| s.line == line && s.reason.starts_with("a work offset is or may be rotated"));
-    let ids: Vec<&str> = r.findings.iter().map(|f| f.check).collect();
+    // A P out of the control's range (P12 on LinuxCNC) is its own finding (tests/offset_number.rs).
+    let ids: Vec<&str> = r
+        .findings
+        .iter()
+        .map(|f| f.check)
+        .filter(|c| *c != "offset-number")
+        .collect();
     let want: &[&str] = if listed { &[] } else { &["soft-limit"] };
     assert_eq!(ids, want, "{control} {text}: {:?}", r.skipped);
     listed

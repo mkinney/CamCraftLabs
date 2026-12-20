@@ -8,6 +8,7 @@ use crate::analysis::Analysis;
 use crate::brep::Brep;
 use crate::geom::Mesh;
 use crate::groups::{self, Group};
+use crate::text::{one_or, t, tr};
 use crate::{closeup, pictures};
 use findings::Finding;
 use serde::Serialize;
@@ -120,9 +121,9 @@ pub fn cards(brep: &Brep, a: &Analysis) -> Vec<Card> {
 
 /// The card of a finding with its two pictures (the mold check gives its own, CamCraftLabs#428).
 pub fn card(f: &Finding, closeup: String, sketch: &str) -> Card {
-    let (t, rest) = title(f);
+    let (name, rest) = title(f);
     Card {
-        title: t.to_string(),
+        title: name.to_string(),
         rest: rest.to_string(),
         sources: sources(f),
         closeup,
@@ -137,60 +138,61 @@ pub fn markdown(findings: &[Finding], groups: &[Group]) -> String {
     let mut sorted: Vec<&Group> = groups.iter().collect();
     sorted.sort_by_key(|g| g.severity);
     if sorted.is_empty() {
-        return "No findings.\n".to_string();
+        return format!("{}\n", t("card.none"));
     }
     let mut s = format!("{}.\n\n", groups::capital(&groups::summary(groups)));
     for g in sorted {
         let Some(f) = g.findings.first().and_then(|&i| findings.get(i)) else {
             continue;
         };
-        let (t, rest) = title(f);
+        let (name, rest) = title(f);
+        let places = tr!(
+            one_or(g.count, "problems.place.one", "problems.place.other"),
+            n = g.count
+        );
         let rest = if g.count > 1 {
-            format!(": {} places", g.count)
+            format!(": {places}")
         } else if rest.is_empty() {
             String::new()
         } else {
             format!(": {rest}")
         };
         s.push_str(&format!(
-            "- **{t}**{rest} _({}, `{}`)_\n",
+            "- **{name}**{rest} _({}, `{}`)_\n",
             f.severity.label(),
             f.rule_id
         ));
         if g.count == 1
             && let Some(d) = &f.location.detail
         {
-            s.push_str(&format!("  - **Where:** {d}\n"));
+            s.push_str(&format!("  - **{}** {d}\n", t("card.where")));
         }
         if let (Some(m), Some(l)) = (&f.why.measured, &f.why.limit) {
-            s.push_str(&format!("  - **Measured:** {m}; limit {l}\n"));
+            let measure = tr!("card.measure", measured = m, limit = l);
+            s.push_str(&format!("  - **{}** {measure}\n", t("card.measured")));
         }
-        s.push_str(&format!("  - **Why it matters:** {}\n", f.why.text));
+        s.push_str(&format!("  - **{}** {}\n", t("card.why"), f.why.text));
         if f.suggestions.is_empty() {
             if let Some(r) = &f.no_safe_suggestion {
-                s.push_str(&format!("  - **Fix:** no safe fix: {r}\n"));
+                let none = tr!("card.no_fix", reason = r);
+                s.push_str(&format!("  - **{}** {none}\n", t("card.fix")));
             }
         } else {
-            s.push_str("  - **Fix:**\n");
+            s.push_str(&format!("  - **{}**\n", t("card.fix")));
             for g in &f.suggestions {
-                s.push_str(&format!(
-                    "    - {}  \n      _Trade-off: {}_\n",
-                    g.fix, g.trade_off
-                ));
+                let cost = tr!("card.trade_off", text = g.trade_off);
+                s.push_str(&format!("    - {}  \n      _{cost}_\n", g.fix));
             }
         }
         if g.count > 1 {
-            s.push_str(&format!(
-                "  - <details><summary>{} places</summary>\n\n",
-                g.count
-            ));
+            s.push_str(&format!("  - <details><summary>{places}</summary>\n\n"));
             for p in g.findings.iter().filter_map(|&i| findings.get(i)) {
                 s.push_str(&format!("    - {}\n", groups::place(p)));
             }
             s.push_str("\n    </details>\n");
         }
         let src = sources(f);
-        s.push_str(&format!("  - **Sources ({}):**\n", src.len()));
+        s.push_str(&format!("  - **{}**\n", tr!("card.sources", n = src.len())));
         for x in &src {
             let link = x
                 .url

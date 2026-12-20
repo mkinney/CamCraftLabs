@@ -111,8 +111,15 @@ def to_tsv(rows):
     return '\n'.join(HEADER + ['\t'.join(COLUMNS)] + body) + '\n'
 
 
-def show(term, rows):
-    lines = ['%s: %s' % (term, rows[0]['meaning'])]
+def meanings(gdir):
+    """Canonical senses for display; sourced rows retain the sense their source checked."""
+    return {r['term']: r['meaning'] for name in ('terms.tsv', 'terms-more.tsv', 'terms-products.tsv')
+            for r in tsv(os.path.join(gdir, name))}
+
+
+def show(term, rows, gdir=GLOSSARY):
+    meaning = meanings(gdir).get(term, rows[0]['meaning'])
+    lines = ['%s: %s' % (term, meaning)]
     for r in rows:
         line = '  %-6s %s  [%s, %s]' % (r['language'], r['native_term'] or '-', r['confidence'], r['source'] or 'none')
         lines.append(line + (' ' + r['note'] if r['note'] else ''))
@@ -146,7 +153,7 @@ def main(argv=None):
                   'terms only in the languages with a <lang>-products-agent.tsv' % args.term, file=sys.stderr)
             return 1
         sys.stdout.reconfigure(encoding='utf-8')
-        print(show(rows[0]['term'], rows))
+        print(show(rows[0]['term'], rows, args.glossary))
         return 0
     rows = []
     for lang in langs:

@@ -75,6 +75,21 @@ fn bottoms(b: &Brep, g: &CylGroup) -> Vec<(usize, f64)> {
     out
 }
 
+/// True when the finding offers the rule's through-hole fix: the check found a square exit for it.
+/// The fix is known by its condition, not by its words, which a language may change.
+pub fn offers_through(f: &findings::Finding) -> Result<bool, String> {
+    let Some((_, json)) = crate::collected::RULES.iter().find(|(id, _)| *id == RULE) else {
+        return Ok(false);
+    };
+    let rule: crate::rules::Rule =
+        serde_json::from_str(json).map_err(|e| tr!("data.rule", rule = RULE, error = e))?;
+    Ok(rule
+        .suggestions
+        .iter()
+        .filter(|g| g.when.as_deref() == Some(THROUGH_HOLE))
+        .any(|g| f.suggestions.iter().any(|s| s.fix == g.fix)))
+}
+
 pub fn check(r: &Rules, b: &Brep, mesh: &Mesh, g: &CylGroup, s: &Settings) -> Vec<Hit> {
     let d = 2.0 * g.radius;
     if !applies(g, s) {

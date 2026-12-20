@@ -5,6 +5,7 @@ use machinability::coolant::Coolant;
 use machinability::fix::{Pick, SHARP_CORNER};
 use machinability::settings::{length, parse_directions, parse_thread, size};
 use machinability::table::Paint;
+use machinability::text::{t, tf};
 use machinability::{
     Settings, analyze_file, analyze_with_brep, apply, finish, fix, machines, material_list, mcp,
     page, render, shop, textout,
@@ -12,43 +13,25 @@ use machinability::{
 use std::io::IsTerminal;
 use std::process::ExitCode;
 
-const USAGE: &str = "usage:
-  machinability analyze <part.step|part.solidcraft|part.json> [--format text|json|markdown|report]
-                        [--directions top|6|4axis|4axis-b|4axis-reclamp|3+2|+z,-x,..]
-                        [--tool-min-radius MM] [--stock X,Y,Z] [--travel X,Y,Z | --machine ID]
-                        [--workholding-height MM] [--tool-length MM] (Z room; default each 100 or a quarter of Z travel, the less)
-                        [--min-drill MM] (smallest practical drill, default 3; 0: no small hole check)
-                        [--bored-hole FACE_ID[,FACE_ID]..] [--material ID (machinability materials)] [--thread SPEC:DEPTH[:HOLE_DEPTH]]..
-                        [--coolant flood|mist|air|none]  the machine's coolant (default flood)
-                        [--finish standard|6.3|3.2|1.6|0.8|0.4|0.2|RAum|RAuin] (required finish Ra, default
-                        standard = 3.2 um / 125 uin; `machinability finishes` says what each means)
-                        [--hardened] (a steel part hardened after machining: MACH-HARDEN) [--all] [--sources]
-                        text and markdown: the score table, then one card per problem; --all lists
-                        every place of a problem, --sources prints the sources [n] in full; colour
-                        on a terminal only (not when piped or with NO_COLOR); json: everything;
-                        report: a short Markdown report to send to a shop (part, settings, score,
-                        each finding's faces and fix)
-  machinability finishes [--format text|json]
-                        the Ra choices of --finish in plain words, with their uin values and sources
-  machinability render <part> [--view iso|iso-back|top|bottom|front|back|left|right] [--page] [analyze options]
-                        SVG picture with the findings marked; --page writes the whole HTML page
-  machinability fix <part.step|part.sc|part.solidcraft> --rule MACH-SHARP-CORNER --out fixed.step [--save fixed.sc]
-                        [--radius MM] [--finding N[,N..]].. [--like N] [--format text|json] [analyze options]
-                        rounds the flagged inside corners with SolidCraft headless, checks the part again
-                        and writes it; findings are numbered from 1 as analyze lists them (default: all of
-                        the rule; --like N: all in the group of finding N); the radius defaults to 1.3 x
-                        --tool-min-radius; a design input also gets the changed design (default fixed.sc)
-  machinability machines [WORDS..] [--format text|json]
-                        the machines that --machine takes, with their X, Y, Z travel; WORDS filter them
-                        (\"770\" lists the Tormach 770s); --machine takes an id or words that match one machine
-                        a machine marked [specs] has its limits from its operator manual: the travel and
-                        spindle speed findings cite the manual page
-  machinability materials [WORDS..] [--format text|json]
-                        the materials that --material takes, by group, each group from the easiest to
-                        the hardest to cut; WORDS filter them (\"crs\" finds cold-rolled 1018, \"delrin\" acetal);
-                        no match is an error in text, and [] with exit 0 in json (for scripts)
-  machinability mcp         MCP server on stdin and stdout (tools analyze_part, render_findings, apply_fix,
-                        list_machines, list_materials)";
+/// `what`, with the usage text after it.
+fn with_usage(what: String) -> String {
+    format!("{what}\n{}", t("cli.usage"))
+}
+
+/// The error for an argument that the command does not take.
+fn unknown_argument(argument: &str) -> String {
+    with_usage(tf("cli.argument", &[("argument", &argument)]))
+}
+
+/// The error for an option at the end of the line.
+fn needs_value(option: &str) -> String {
+    tf("cli.needs_value", &[("option", &option)])
+}
+
+/// The error for a `--format` that the command does not have.
+fn unknown_format(format: &str) -> String {
+    tf("cli.format.unknown", &[("format", &format)])
+}
 
 /// `machinability materials [WORDS..] [--format text|json]` (CamCraftLabs#289).
 fn run_materials(args: &[String]) -> Result<(), String> {
@@ -56,8 +39,8 @@ fn run_materials(args: &[String]) -> Result<(), String> {
     let mut it = args.iter();
     while let Some(a) = it.next() {
         match a.as_str() {
-            "--format" => format = it.next().cloned().ok_or("--format needs a value")?,
-            f if f.starts_with("--") => return Err(format!("unknown argument {f}\n{USAGE}")),
+            "--format" => format = it.next().cloned().ok_or_else(|| needs_value("--format"))?,
+            f if f.starts_with("--") => return Err(unknown_argument(f)),
             w => query.push(w.to_string()),
         }
     }
@@ -68,10 +51,10 @@ fn run_materials(args: &[String]) -> Result<(), String> {
             serde_json::to_string_pretty(&list).map_err(|e| e.to_string())?
         ),
         "text" if list.is_empty() => {
-            return Err(format!("no material matches '{}'", query.join(" ")));
+            return Err(tf("cli.material.none", &[("query", &query.join(" "))]));
         }
         "text" => print!("{}", material_list::text(&list)),
-        other => return Err(format!("unknown format {other}")),
+        other => return Err(unknown_format(other)),
     }
     Ok(())
 }
@@ -82,8 +65,8 @@ fn run_machines(args: &[String]) -> Result<(), String> {
     let mut it = args.iter();
     while let Some(a) = it.next() {
         match a.as_str() {
-            "--format" => format = it.next().cloned().ok_or("--format needs a value")?,
-            f if f.starts_with("--") => return Err(format!("unknown argument {f}\n{USAGE}")),
+            "--format" => format = it.next().cloned().ok_or_else(|| needs_value("--format"))?,
+            f if f.starts_with("--") => return Err(unknown_argument(f)),
             w => query.push(w.to_string()),
         }
     }
@@ -96,19 +79,19 @@ fn run_machines(args: &[String]) -> Result<(), String> {
         ),
         "text" => {
             if list.is_empty() {
-                return Err(format!("no machine matches '{}'", query.join(" ")));
+                return Err(tf("cli.machine.none", &[("query", &query.join(" "))]));
             }
             let specs = machinability::specs::all()?;
             for m in &list {
-                let mark = if specs.iter().any(|s| s.id == m.id) {
-                    " [specs]"
+                let line = machines::line(m);
+                if specs.iter().any(|s| s.id == m.id) {
+                    println!("{line} {}", t("cli.machine.specs"));
                 } else {
-                    ""
-                };
-                println!("{}{mark}", machines::line(m));
+                    println!("{line}");
+                }
             }
         }
-        other => return Err(format!("unknown format {other}")),
+        other => return Err(unknown_format(other)),
     }
     Ok(())
 }
@@ -118,7 +101,7 @@ fn run_finishes(args: &[String]) -> Result<(), String> {
     let format = match args {
         [] => "text",
         [f, v] if f == "--format" => v.as_str(),
-        _ => return Err(format!("finishes takes only --format text|json\n{USAGE}")),
+        _ => return Err(with_usage(t("cli.format.finishes").to_string())),
     };
     match format {
         "json" => println!(
@@ -126,16 +109,19 @@ fn run_finishes(args: &[String]) -> Result<(), String> {
             serde_json::to_string_pretty(&finish::grades()?).map_err(|e| e.to_string())?
         ),
         "text" => println!("{}", finish::help()?),
-        other => return Err(format!("unknown format {other}")),
+        other => return Err(unknown_format(other)),
     }
     Ok(())
 }
 
-fn triple(t: &str) -> Result<[f64; 3], String> {
-    let n: Vec<f64> = t.split(',').filter_map(|x| x.trim().parse().ok()).collect();
+fn triple(text: &str) -> Result<[f64; 3], String> {
+    let n: Vec<f64> = text
+        .split(',')
+        .filter_map(|x| x.trim().parse().ok())
+        .collect();
     match n.as_slice() {
         [x, y, z] => Ok([*x, *y, *z]),
-        _ => Err(format!("'{t}': give X,Y,Z")),
+        _ => Err(tf("cli.triple", &[("text", &text)])),
     }
 }
 
@@ -166,17 +152,17 @@ fn setting(
         "--tool-min-radius" => {
             s.tool_min_radius = value(a)?
                 .parse()
-                .map_err(|_| "--tool-min-radius: a number")?
+                .map_err(|_| tf("cli.number", &[("option", &a)]))?
         }
         "--stock" => s.stock = Some(size("--stock", triple(&value(a)?)?)?),
         "--travel" | "--machine" if s.travel.is_some() => {
-            return Err("give --machine or --travel once, not both".into());
+            return Err(t("cli.travel_twice").into());
         }
         "--travel" => s.travel = Some(size("--travel", triple(&value(a)?)?)?),
         "--workholding-height" | "--tool-length" | "--min-drill" => {
             let x = value(a)?
                 .parse::<f64>()
-                .map_err(|_| format!("{a}: a number in mm"))?;
+                .map_err(|_| tf("cli.number_mm", &[("option", &a)]))?;
             let x = length(a, x)?;
             match a {
                 "--tool-length" => s.tool_length = Some(x),
@@ -200,7 +186,7 @@ fn setting(
         "--thread" => s.threads.push(parse_thread(&value(a)?)?),
         "--bored-hole" => s
             .bored_holes
-            .extend(numbers(&value(a)?).map_err(|_| "bored-hole: give nonnegative wall face ids")?),
+            .extend(numbers(&value(a)?).map_err(|_| t("cli.bored_hole"))?),
         "--finish" => s.finish_ra = finish::parse(&value(a)?)?,
         "--hardened" => s.hardened = true,
         _ => return Ok(false),
@@ -208,12 +194,12 @@ fn setting(
     Ok(true)
 }
 
-fn numbers(t: &str) -> Result<Vec<usize>, String> {
-    t.split(',')
+fn numbers(text: &str) -> Result<Vec<usize>, String> {
+    text.split(',')
         .map(|x| {
             x.trim()
                 .parse::<usize>()
-                .map_err(|_| format!("'{x}': a finding number"))
+                .map_err(|_| tf("cli.finding", &[("text", &x)]))
         })
         .collect()
 }
@@ -226,7 +212,7 @@ fn run_fix(args: &[String]) -> Result<(), String> {
     let mut coolants = Coolants::default();
     let mut it = args.iter();
     while let Some(a) = it.next() {
-        let mut val = |name: &str| it.next().cloned().ok_or(format!("{name} needs a value"));
+        let mut val = |name: &str| it.next().cloned().ok_or_else(|| needs_value(name));
         if setting(a, &mut val, &mut s, &mut coolants)? {
             continue;
         }
@@ -239,39 +225,35 @@ fn run_fix(args: &[String]) -> Result<(), String> {
                 radius = Some(
                     val("--radius")?
                         .parse::<f64>()
-                        .map_err(|_| "--radius: a number")?,
+                        .map_err(|_| tf("cli.number", &[("option", a)]))?,
                 )
             }
             "--finding" => {
                 let mut ns = match pick {
                     Pick::Numbers(ns) => ns,
                     Pick::All => Vec::new(),
-                    Pick::Like(_) => return Err("--finding and --like do not go together".into()),
+                    Pick::Like(_) => return Err(t("cli.finding_and_like").into()),
                 };
                 ns.extend(numbers(&val("--finding")?)?);
                 pick = Pick::Numbers(ns);
             }
             "--like" => {
                 if pick != Pick::All {
-                    return Err("--finding and --like do not go together".into());
+                    return Err(t("cli.finding_and_like").into());
                 }
-                pick = Pick::Like(
-                    val("--like")?
-                        .parse()
-                        .map_err(|_| "--like: a finding number")?,
-                );
+                pick = Pick::Like(val("--like")?.parse().map_err(|_| t("cli.like"))?);
             }
             f if !f.starts_with("--") && file.is_none() => file = Some(f.to_string()),
-            other => return Err(format!("unknown argument {other}\n{USAGE}")),
+            other => return Err(unknown_argument(other)),
         }
     }
     coolants.apply(&mut s);
-    let file = file.ok_or(USAGE)?;
-    let rule = rule.ok_or(format!("--rule is needed ({SHARP_CORNER})"))?;
-    let out = out.ok_or("--out is needed: the file for the changed STEP")?;
+    let file = file.ok_or(t("cli.usage"))?;
+    let rule = rule.ok_or_else(|| tf("cli.fix.rule", &[("rule", &SHARP_CORNER)]))?;
+    let out = out.ok_or(t("cli.fix.out"))?;
     let format = format.unwrap_or_else(|| "text".into());
     if format != "text" && format != "json" {
-        return Err(format!("unknown format {format}"));
+        return Err(unknown_format(&format));
     }
     let save = save.or_else(|| {
         apply::is_design(&file).then(|| {
@@ -295,10 +277,11 @@ fn run_fix(args: &[String]) -> Result<(), String> {
         );
     } else {
         print!("{}", fix::text(&done.outcome));
-        println!(
-            "wrote {out}{}",
-            save.map(|p| format!(" and {p}")).unwrap_or_default()
-        );
+        let wrote = match &save {
+            Some(design) => tf("cli.fix.wrote_two", &[("file", &out), ("design", design)]),
+            None => tf("cli.fix.wrote", &[("file", &out)]),
+        };
+        println!("{wrote}");
     }
     Ok(())
 }
@@ -311,7 +294,7 @@ fn run(args: &[String]) -> Result<(), String> {
         Some("materials") => run_materials(&args[1..]),
         Some("finishes") => run_finishes(&args[1..]),
         Some("--help" | "-h" | "help") => {
-            println!("{USAGE}\n\n{}", finish::help()?);
+            println!("{}\n\n{}", t("cli.usage"), finish::help()?);
             Ok(())
         }
         Some("analyze" | "render") => {
@@ -323,8 +306,7 @@ fn run(args: &[String]) -> Result<(), String> {
             let mut coolants = Coolants::default();
             let mut it = args[1..].iter();
             while let Some(a) = it.next() {
-                let mut val =
-                    |name: &str| it.next().cloned().ok_or(format!("{name} needs a value"));
+                let mut val = |name: &str| it.next().cloned().ok_or_else(|| needs_value(name));
                 if setting(a, &mut val, &mut s, &mut coolants)? {
                     continue;
                 }
@@ -335,14 +317,14 @@ fn run(args: &[String]) -> Result<(), String> {
                     "--all" if !render_cmd => out.all = true,
                     "--sources" if !render_cmd => out.sources = true,
                     f if !f.starts_with("--") && file.is_none() => file = Some(f.to_string()),
-                    other => return Err(format!("unknown argument {other}\n{USAGE}")),
+                    other => return Err(unknown_argument(other)),
                 }
             }
             coolants.apply(&mut s);
-            let file = file.ok_or(USAGE)?;
+            let file = file.ok_or(t("cli.usage"))?;
             if render_cmd {
                 if as_page && view.is_some() {
-                    return Err("--view does not apply with --page (the page has two views)".into());
+                    return Err(t("cli.view_and_page").into());
                 }
                 let view = render::View::parse(view.as_deref().unwrap_or("iso"))?;
                 let (b, a) = analyze_with_brep(&file, &s)?;
@@ -372,11 +354,11 @@ fn run(args: &[String]) -> Result<(), String> {
                     ));
                     print!("{}", textout::text(&a, out));
                 }
-                other => return Err(format!("unknown format {other}")),
+                other => return Err(unknown_format(other)),
             }
             Ok(())
         }
-        _ => Err(USAGE.to_string()),
+        _ => Err(t("cli.usage").to_string()),
     }
 }
 
@@ -385,7 +367,7 @@ fn main() -> ExitCode {
     match run(&args) {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
-            eprintln!("machinability: {e}");
+            eprintln!("{}", tf("cli.error", &[("error", &e)]));
             ExitCode::from(2)
         }
     }

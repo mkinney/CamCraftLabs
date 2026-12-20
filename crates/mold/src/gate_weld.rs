@@ -5,6 +5,7 @@
 //! Provenance: our own code; weld lines behind holes after Jones (The Mould Design Guide,
 //! pp. 355-364) and Menges (How to Make Injection Molds, 3rd ed., 5.9 pp. 164-167), in our words.
 
+use crate::catalog::{f0, f1, f2, t, tr};
 use crate::gate_place::{Candidate, GatePlace, Input, WeldLine};
 use crate::mesh::Tri;
 use crate::rules::Rules;
@@ -153,59 +154,46 @@ pub fn reason(
     by_user: bool,
     long: Option<bool>,
 ) -> String {
-    let face = c.face.map_or(String::new(), |f| format!(" (F{f})"));
-    let head = format!(
-        "edge gate at the {} side{face}, at ({:.2}, {:.2}) on the parting line",
-        c.side.label(),
-        c.at[0],
-        c.at[1]
-    );
+    let (side, at) = (c.side.label(), format!("({:.2}, {:.2})", c.at[0], c.at[1]));
+    let head = match c.face {
+        Some(f) => tr!("gate.reason.place", side = side, face = f, at = at),
+        None => tr!("gate.reason.place.no_face", side = side, at = at),
+    };
     let open: Vec<&Candidate> = all.iter().filter(|x| !x.cosmetic).collect();
     let tmax = open.iter().map(|x| x.thickness_mm).fold(0.0, f64::max);
     let tmin = open.iter().map(|x| x.thickness_mm).fold(f64::MAX, f64::min);
+    let wall = f2(c.thickness_mm);
     let mut why = Vec::new();
     if by_user {
-        why.push(format!(
-            "placed where the user asked (--gate-at); wall {:.2} mm there, the thickest candidate has {tmax:.2} mm",
-            c.thickness_mm
-        ));
+        why.push(tr!("gate.reason.by_user", t = wall, max = f2(tmax)));
     } else if c.thickness_mm < tmax - (0.05 * tmax).max(0.01) {
-        why.push(format!(
-            "wall {:.2} mm: the thicker candidates (up to {tmax:.2} mm) have a flow path above the material's ratio",
-            c.thickness_mm
-        ));
+        why.push(tr!("gate.reason.thicker_too_far", t = wall, max = f2(tmax)));
     } else if tmax - tmin > (0.05 * tmax).max(0.01) {
-        why.push(format!(
-            "into the thickest wall at the parting line, {:.2} mm (the thinnest candidate has {tmin:.2} mm)",
-            c.thickness_mm
-        ));
+        why.push(tr!("gate.reason.thickest", t = wall, min = f2(tmin)));
     } else {
-        why.push(format!(
-            "every candidate has about the same wall at the parting line, {:.2} mm",
-            c.thickness_mm
-        ));
+        why.push(tr!("gate.reason.same_wall", t = wall));
     }
     if !by_user && long.is_some_and(|x| x == c.side.along_x()) {
-        why.push("at an end of the part's long axis, so the melt fills one way along it".into());
+        why.push(t("gate.reason.long_axis").into());
     }
-    let flow = format!(
-        "longest flow path {:.1} mm, {:.0}:1 on the {:.2} mm wall",
-        c.flow_mm, c.flow_ratio, i.wall
+    let flow = tr!(
+        "gate.reason.flow",
+        flow = f1(c.flow_mm),
+        ratio = f0(c.flow_ratio),
+        t = f2(i.wall)
     );
     why.push(match i.flow_limit {
         Some(l) if c.flow_ratio > l => {
-            format!("{flow}, above the material's {l}:1 (see MOLD-FLOW)")
+            tr!("gate.reason.flow.over", flow = flow, max = l)
         }
-        Some(l) => format!("{flow}, within the material's {l}:1"),
-        None => format!("{flow}; no source gives the material's flow ratio"),
+        Some(l) => tr!("gate.reason.flow.within", flow = flow, max = l),
+        None => tr!("gate.reason.flow.no_limit", flow = flow),
     });
     let skipped = all.iter().filter(|x| x.cosmetic).count();
     if c.cosmetic {
-        why.push("its face is marked cosmetic, so the gate mark stays on it".into());
+        why.push(t("gate.reason.cosmetic").into());
     } else if skipped > 0 {
-        why.push(format!(
-            "{skipped} candidate(s) on faces marked cosmetic left out"
-        ));
+        why.push(tr!("gate.reason.left_out", n = skipped));
     }
     format!("{head}: {}", why.join("; "))
 }
@@ -215,51 +203,51 @@ pub fn findings(rules: &Rules, g: &GatePlace) -> Result<Vec<Finding>, String> {
     let rule = rules
         .rules
         .get("MOLD-GATE")
-        .ok_or("mold make: rules.json has no MOLD-GATE")?;
+        .ok_or_else(|| t("gate.no_rule"))?;
     let c = &g.chosen;
     let mut f = crate::fit::sourced(
         rules,
         "MOLD-GATE",
         rule,
         Severity::Note,
-        format!("Gate: {}", g.reason),
+        tr!("gate.what", reason = g.reason),
         &[],
         false,
     );
-    f.location.detail = Some(format!(
-        "{} side, ({:.2}, {:.2}, {:.2}) mm",
-        c.side.label(),
-        c.at[0],
-        c.at[1],
-        c.at[2]
+    f.location.detail = Some(tr!(
+        "gate.place",
+        side = c.side.label(),
+        at = format!("({:.2}, {:.2}, {:.2})", c.at[0], c.at[1], c.at[2])
     ));
-    f.why.measured = Some(format!(
-        "wall {:.2} mm; flow {:.0}:1",
-        c.thickness_mm, c.flow_ratio
+    f.why.measured = Some(tr!(
+        "gate.measure",
+        t = f2(c.thickness_mm),
+        ratio = f0(c.flow_ratio)
     ));
     f.why.limit = g.flow_limit.map(|l| format!("{l}:1"));
     let mut out = vec![f];
+    let xy = |p: P| format!("({:.1}, {:.1})", p[0], p[1]);
     for w in &g.weld_lines {
         let mut f = crate::fit::sourced(
             rules,
             "MOLD-GATE",
             rule,
             Severity::Note,
-            format!(
-                "Weld-line risk: the melt splits round the hole at ({:.1}, {:.1}), about {:.1} mm across, and meets again behind it from ({:.1}, {:.1}) to ({:.1}, {:.1}); an estimate from straight flow paths, not a fill simulation",
-                w.hole[0], w.hole[1], w.hole_mm, w.from[0], w.from[1], w.to[0], w.to[1]
+            tr!(
+                "gate.weld.what",
+                hole = xy(w.hole),
+                d = f1(w.hole_mm),
+                from = xy(w.from),
+                to = xy(w.to)
             ),
             &[],
             false,
         );
-        f.why.text = "Where two flow fronts meet they bond less well than the melt elsewhere and can leave a visible line; each split of the flow adds one (Jones, The Mould Design Guide, pp. 355-364).".into();
-        f.location.detail = Some(format!(
-            "behind the hole at ({:.1}, {:.1}) mm",
-            w.hole[0], w.hole[1]
-        ));
+        f.why.text = t("gate.weld.why").into();
+        f.location.detail = Some(tr!("gate.weld.place", hole = xy(w.hole)));
         f.suggestions = vec![Suggestion {
-            fix: "Move the gate (mold make --gate-at) so that the line falls away from a load-bearing, hinge or cosmetic area.".into(),
-            trade_off: "The gate mark and the flow path move.".into(),
+            fix: t("gate.weld.fix").into(),
+            trade_off: t("gate.weld.cost").into(),
             confidence: Confidence::Unsure,
         }];
         out.push(f);

@@ -16,6 +16,7 @@ pub enum Category {
     Spindle,
     Arcs,
     Feed,
+    Words,
     ProbeMoves,
     MachineMoves,
     CutterComp,
@@ -24,7 +25,7 @@ pub enum Category {
 }
 
 impl Category {
-    pub const ALL: [Category; 12] = [
+    pub const ALL: [Category; 13] = [
         Category::ModalGroups,
         Category::CannedCycles,
         Category::SetupState,
@@ -32,6 +33,7 @@ impl Category {
         Category::Spindle,
         Category::Arcs,
         Category::Feed,
+        Category::Words,
         Category::ProbeMoves,
         Category::MachineMoves,
         Category::CutterComp,
@@ -48,6 +50,7 @@ impl Category {
             Category::Spindle => "spindle at cuts",
             Category::Arcs => "arcs",
             Category::Feed => "feed",
+            Category::Words => "dwell, offset, speed and tool words",
             Category::ProbeMoves => "probe moves",
             Category::MachineMoves => "machine moves (G53)",
             Category::CutterComp => "cutter compensation",

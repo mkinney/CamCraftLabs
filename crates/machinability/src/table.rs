@@ -6,6 +6,7 @@
 
 use crate::analysis::Deduction;
 use crate::render::esc;
+use crate::text::{t, tr};
 use findings::Severity;
 use std::ffi::OsStr;
 use std::fmt::Write;
@@ -58,11 +59,16 @@ impl Total {
     /// "147 (capped at 100)", or "42".
     pub fn points_text(&self) -> String {
         if self.capped() {
-            format!("{} (capped at {})", points(self.points), points(CAP))
+            format!("{} {}", points(self.points), capped_at())
         } else {
             points(self.points)
         }
     }
+}
+
+/// `(capped at 100)`.
+fn capped_at() -> String {
+    tr!("table.capped", cap = points(CAP))
 }
 
 /// Terminal colour: on for a terminal only, never when piped or when `NO_COLOR` is set
@@ -148,16 +154,15 @@ pub fn text(d: &[Deduction], paint: Paint) -> String {
     // The dot and its space, the title, a space and the id.
     let rw = 2 + tw + 1 + iw;
     let mut s = String::new();
-    let _ = writeln!(
-        s,
-        "  {:<rw$}  {:>8}  {:>10}",
-        "Rule", "Findings", "Points off"
-    );
+    // The number columns are as wide as their headings.
+    let (findings, off) = (t("table.findings"), t("table.points_off"));
+    let (fw, pw) = (findings.chars().count(), off.chars().count());
+    let _ = writeln!(s, "  {:<rw$}  {findings:>fw$}  {off:>pw$}", t("table.rule"));
     for x in d {
         let lines = wrap(&x.title, tw);
         let _ = writeln!(
             s,
-            "  {} {:<tw$} {:<iw$}  {:>8}  {:>10}",
+            "  {} {:<tw$} {:<iw$}  {:>fw$}  {:>pw$}",
             paint.sev(x.severity, DOT),
             lines[0],
             short_id(&x.rule_id),
@@ -168,24 +173,19 @@ pub fn text(d: &[Deduction], paint: Paint) -> String {
             let _ = writeln!(s, "    {l}");
         }
     }
-    let t = Total::of(d);
-    let _ = writeln!(
-        s,
-        "  {:<rw$}  {:>8}  {:>10}",
-        "",
-        LINE.repeat(8),
-        LINE.repeat(10)
-    );
+    let total = Total::of(d);
+    let _ = writeln!(s, "  {:<rw$}  {}  {}", "", LINE.repeat(fw), LINE.repeat(pw));
     // The padding is counted on the plain word: colour codes take no room on the screen.
+    let word = t("table.total");
     let _ = writeln!(
         s,
-        "  {}{}  {:>8}  {:>10}{}",
-        paint.bold("Total"),
-        " ".repeat(rw.saturating_sub(5)),
-        t.findings,
-        points(t.points),
-        if t.capped() {
-            format!(" (capped at {})", points(CAP))
+        "  {}{}  {:>fw$}  {:>pw$}{}",
+        paint.bold(word),
+        " ".repeat(rw.saturating_sub(word.chars().count())),
+        total.findings,
+        points(total.points),
+        if total.capped() {
+            format!(" {}", capped_at())
         } else {
             String::new()
         }
@@ -199,7 +199,13 @@ pub fn markdown(d: &[Deduction]) -> String {
         return String::new();
     }
     let cell = |t: &str| t.replace('|', "\\|");
-    let mut s = String::from("| Rule | Id | Findings | Points off |\n|:--|:--|--:|--:|\n");
+    let mut s = format!(
+        "| {} | {} | {} | {} |\n|:--|:--|--:|--:|\n",
+        t("table.rule"),
+        t("table.id"),
+        t("table.findings"),
+        t("table.points_off")
+    );
     for x in d {
         let _ = writeln!(
             s,
@@ -210,12 +216,13 @@ pub fn markdown(d: &[Deduction]) -> String {
             points(x.points)
         );
     }
-    let t = Total::of(d);
+    let total = Total::of(d);
     let _ = writeln!(
         s,
-        "| **Total** | | **{}** | **{}** |",
-        t.findings,
-        t.points_text()
+        "| **{}** | | **{}** | **{}** |",
+        t("table.total"),
+        total.findings,
+        total.points_text()
     );
     s
 }
@@ -226,8 +233,12 @@ pub fn html(d: &[Deduction], link: impl Fn(&str) -> Option<String>) -> String {
     if d.is_empty() {
         return String::new();
     }
-    let mut s = String::from(
-        "<table class=\"deductions\"><thead><tr><th>Rule</th><th class=\"num\">Problems</th><th class=\"num\">Places</th><th class=\"num\">Points off</th></tr></thead><tbody>",
+    let mut s = format!(
+        "<table class=\"deductions\"><thead><tr><th>{}</th><th class=\"num\">{}</th><th class=\"num\">{}</th><th class=\"num\">{}</th></tr></thead><tbody>",
+        esc(t("table.rule")),
+        esc(t("table.problems")),
+        esc(t("table.places")),
+        esc(t("table.points_off"))
     );
     for x in d {
         let title = esc(&x.title);
@@ -246,13 +257,14 @@ pub fn html(d: &[Deduction], link: impl Fn(&str) -> Option<String>) -> String {
             points(x.points)
         );
     }
-    let t = Total::of(d);
+    let total = Total::of(d);
     let _ = writeln!(
         s,
-        "</tbody><tfoot><tr><th>Total</th><td class=\"num\">{}</td><td class=\"num\">{}</td><td class=\"num\">{}</td></tr></tfoot></table>",
-        t.problems,
-        t.findings,
-        esc(&t.points_text())
+        "</tbody><tfoot><tr><th>{}</th><td class=\"num\">{}</td><td class=\"num\">{}</td><td class=\"num\">{}</td></tr></tfoot></table>",
+        esc(t("table.total")),
+        total.problems,
+        total.findings,
+        esc(&total.points_text())
     );
     s
 }

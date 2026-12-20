@@ -10,8 +10,10 @@
 //! is cited. Provenance: our own code; the numbers and their sources are in data/mold/ and
 //! docs/decisions/236-mold-silicone-epoxy.md; the sizes no source gives are named below.
 
+use crate::catalog::{f1, tr};
 use crate::data::{Row, Value, pour_check, silicone_for_metal};
 use crate::fit::{MM_PER_IN, Tables, known, sourced};
+use crate::hit::p3;
 use crate::make::{Cut, MakeSettings, r4, r4v};
 use crate::rules::Rules;
 use crate::shape::Shape;
@@ -54,7 +56,7 @@ pub struct SiliconePlan {
     pub wall_mm: f64,
     pub block_min: V,
     pub block_max: V,
-    /// Pour spout, gate and vents.
+    /// Pour spout, gate, then the vents ([`SiliconePlan::vents`] counts on this order).
     pub cuts: Vec<Cut>,
     /// Spheres centred on the parting plane: joined to the lower half, cut from the upper.
     pub keys: Vec<Shape>,
@@ -62,6 +64,13 @@ pub struct SiliconePlan {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pour_gap_c: Option<f64>,
     pub notes: Vec<String>,
+}
+
+impl SiliconePlan {
+    /// How many vents the mold has: the cuts after the spout and the gate.
+    pub fn vents(&self) -> usize {
+        self.cuts.len().saturating_sub(2)
+    }
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -101,37 +110,35 @@ pub fn make_with(
     let pid = s.process.as_str();
     crate::make_cavities::valid(s.cavities, pid)?;
     if !is_silicone(pid) {
-        return Err(format!("mold make: {pid} is not a silicone process"));
+        return Err(tr!("silicone.not_silicone", process = pid));
     }
     if s.check.pull != [0.0, 0.0, 1.0] {
-        return Err(
-            "mold make: the mold opens along +Z only; turn the part so that it does".into(),
-        );
+        return Err(tr!("make.opens_z"));
     }
     if s.add_draft {
-        return Err("mold make: --add-draft is for a rigid mold; silicone flexes".into());
+        return Err(tr!("silicone.no_draft"));
     }
     if !s.machine.is_empty() {
-        return Err("mold make: --machine is for an injection mold, not a silicone mold".into());
+        return Err(tr!("silicone.no_machine"));
     }
     let process = t
         .processes
         .rows
         .get(pid)
-        .ok_or(format!("mold make: no process {pid}"))?;
+        .ok_or_else(|| tr!("make.no_process", process = pid))?;
     let mat_id = match s.check.material.trim() {
         "" => process
             .materials
             .first()
             .cloned()
-            .ok_or(format!("mold make: {pid} takes no material"))?,
+            .ok_or_else(|| tr!("silicone.takes_none", process = pid))?,
         m => m.to_ascii_lowercase(),
     };
     let mat = t
         .materials
         .rows
         .get(&mat_id)
-        .ok_or(format!("mold make: no material {mat_id} in materials.json"))?;
+        .ok_or_else(|| tr!("silicone.no_material", id = mat_id))?;
     let (sil_id, pour_gap_c) = match mat.kind.as_str() {
         "metal" => {
             let (first, gap) = silicone_for_metal(process, &mat_id, mat, &t.materials)?;
@@ -147,22 +154,24 @@ pub fn make_with(
         "resin" => {
             let id = match &s.mold_material {
                 Some(a) => a.trim().to_ascii_lowercase(),
-                None => process.mold_materials.first().cloned().ok_or(format!(
-                    "mold make: {pid} has no silicone in processes.json"
-                ))?,
+                None => process
+                    .mold_materials
+                    .first()
+                    .cloned()
+                    .ok_or_else(|| tr!("silicone.no_silicone", process = pid))?,
             };
             (id, None)
         }
         k => {
-            return Err(format!(
-                "mold make: a silicone mold takes a casting resin or a metal; {mat_id} is a {k}"
-            ));
+            return Err(tr!("silicone.kind", id = mat_id, kind = k));
         }
     };
     if !process.materials.contains(&mat_id) {
-        return Err(format!(
-            "mold make: {pid} takes {}, not {mat_id}",
-            process.materials.join(", ")
+        return Err(tr!(
+            "make.takes",
+            process = pid,
+            list = process.materials.join(", "),
+            id = mat_id
         ));
     }
     let sil = silicone(process, t, &sil_id)?;
@@ -171,14 +180,12 @@ pub fn make_with(
     let shrink_pct = match s.shrink_pct {
         Some(x) if x.is_finite() && (0.0..10.0).contains(&x) => x,
         Some(x) => {
-            return Err(format!(
-                "mold make: shrinkage {x} % is not between 0 and 10"
-            ));
+            return Err(tr!("make.shrink_range", percent = x));
         }
         None => {
-            let m = mat_shrink.and_then(pct).ok_or(format!(
-                "mold make: materials.json gives no shrinkage for {mat_id}; give --shrink PCT"
-            ))?;
+            let m = mat_shrink
+                .and_then(pct)
+                .ok_or_else(|| tr!("silicone.no_shrink", id = mat_id))?;
             m + sil_shrink.and_then(pct).unwrap_or(0.0)
         }
     };
@@ -186,9 +193,11 @@ pub fn make_with(
     let (lo, hi) = brep.bbox();
     let p = s.check.parting.unwrap_or(lo[2]);
     if !(p >= lo[2] - 1e-9 && p <= hi[2] + 1e-9) {
-        return Err(format!(
-            "mold make: the parting plane at Z {p} is outside the part (Z {:.3} to {:.3})",
-            lo[2], hi[2]
+        return Err(tr!(
+            "silicone.parting_outside",
+            z = p,
+            low = format!("{:.3}", lo[2]),
+            high = format!("{:.3}", hi[2])
         ));
     }
     let origin = r4v([(lo[0] + hi[0]) / 2.0, (lo[1] + hi[1]) / 2.0, p]);
@@ -206,11 +215,11 @@ pub fn make_with(
     let band = p + (hi[2] - p).min(GATE_MM);
     let g = crate::make_checks::edge_point(brep, &tris, p, band, -1.0)
         .map(sc)
-        .ok_or("mold make: the part has no surface at the parting plane; move --parting")?;
+        .ok_or_else(|| tr!("silicone.no_surface"))?;
     let x_s = clo[0] - w / 2.0;
     let (rs, rg) = (SPOUT_MM / 2.0, GATE_MM / 2.0);
     cuts.push(Cut {
-        piece: "Pour spout".into(),
+        piece: tr!("silicone.piece.spout"),
         rule: "RESIN-BOX".into(),
         shape: Shape::Cylinder {
             base: r4v([x_s, g[1], p - rg]),
@@ -221,7 +230,7 @@ pub fn make_with(
         start: None,
     });
     cuts.push(Cut {
-        piece: "Gate".into(),
+        piece: tr!("silicone.piece.gate"),
         rule: "RESIN-BOX".into(),
         shape: Shape::Cylinder {
             base: r4v([x_s, g[1], p]),
@@ -244,7 +253,7 @@ pub fn make_with(
             at[2] = r4(at[2] - VENT_SINK_MM);
         }
         cuts.push(Cut {
-            piece: format!("Vent {}", i + 1),
+            piece: tr!("silicone.piece.vent", n = i + 1),
             rule: "RESIN-BOX".into(),
             shape: Shape::Cylinder {
                 base: at,
@@ -300,10 +309,7 @@ pub fn make_with(
     plan.notes = notes;
     for c in &highs.covered {
         let at = sc(*c);
-        plan.notes.push(format!(
-            "A high point of the cavity at ({:.1}, {:.1}, {:.1}) has part above it, so no vent rises from it: air can be trapped there. Vent it by hand, or turn the part",
-            at[0], at[1], at[2]
-        ));
+        plan.notes.push(tr!("silicone.covered", at = p3(at)));
     }
     Ok(SiliconeMade { plan, report })
 }
@@ -311,17 +317,18 @@ pub fn make_with(
 /// The silicone `id` of the process.
 fn silicone<'a>(process: &Row, t: &'a Tables, id: &str) -> Result<&'a Row, String> {
     if !process.mold_materials.iter().any(|m| m == id) {
-        return Err(format!(
-            "mold make: --mold-material {id}: {} takes {}",
-            process.name,
-            process.mold_materials.join(", ")
+        return Err(tr!(
+            "make.mold_takes",
+            id = id,
+            process = process.name,
+            list = process.mold_materials.join(", ")
         ));
     }
     t.materials
         .rows
         .get(id)
         .filter(|r| r.kind == "silicone")
-        .ok_or(format!("mold make: materials.json has no silicone {id}"))
+        .ok_or_else(|| tr!("silicone.no_row", id = id))
 }
 
 fn overlap_xy(a: (V, V), b: (V, V)) -> bool {
@@ -333,10 +340,10 @@ fn keys_clear(keys: &[Shape], cuts: &[Cut], cavity: (V, V)) -> Result<(), String
     for key in keys {
         let kb = key.bounds();
         if overlap_xy(kb, cavity) || cuts.iter().any(|c| overlap_xy(kb, c.shape.bounds())) {
-            return Err(format!(
-                "mold make: a key at ({:.1}, {:.1}) meets the cavity, the spout or a vent",
-                (kb.0[0] + kb.1[0]) / 2.0,
-                (kb.0[1] + kb.1[1]) / 2.0
+            return Err(tr!(
+                "silicone.key_meets",
+                x = f1((kb.0[0] + kb.1[0]) / 2.0),
+                y = f1((kb.0[1] + kb.1[1]) / 2.0)
             ));
         }
     }

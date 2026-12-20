@@ -5,17 +5,22 @@
 #[path = "../../plugin-panel/tests/code_text/mod.rs"]
 mod code_text;
 mod common;
+mod make_common;
+mod markup;
+mod roto_shapes;
 
-use code_text::{literals, reads_as_text, sources};
+use code_text::{literals, sources};
+use markup::is_text;
 use mold::Settings;
 use mold::catalog::{CATALOGS, tf, without_step};
 use mold::thread::parse_threads;
+use serde_json::json;
 use std::collections::BTreeSet;
 use std::path::Path;
 
 /// The files whose texts are still in the code. Take a file out when its texts move to the
 /// catalog; a new file writes its texts there from the start.
-const NOT_YET: [&str; 54] = [
+const NOT_YET: [&str; 32] = [
     "cast.rs",
     "cast_feed.rs",
     "cast_findings.rs",
@@ -26,14 +31,8 @@ const NOT_YET: [&str; 54] = [
     "cast_part.rs",
     "check.rs",
     "data.rs",
-    "epoxy.rs",
     "fit.rs",
     "fit_checks.rs",
-    "gate_place.rs",
-    "gate_weld.rs",
-    "hints.rs",
-    "hit.rs",
-    "main.rs",
     "make.rs",
     "make_cavities.rs",
     "make_checks.rs",
@@ -49,31 +48,24 @@ const NOT_YET: [&str; 54] = [
     "make_three_parts.rs",
     "make_three_plate.rs",
     "material.rs",
-    "mcp.rs",
     "mesh.rs",
-    "page.rs",
-    "picture.rs",
-    "picture_size.rs",
-    "render_cli.rs",
-    "rotational.rs",
-    "rotational_part.rs",
-    "rotational_size.rs",
     "rubber.rs",
     "rubber_knife.rs",
     "rubber_part.rs",
     "rules.rs",
-    "score.rs",
-    "settings.rs",
-    "shop.rs",
-    "silicone.rs",
-    "silicone_findings.rs",
-    "silicone_script.rs",
-    "silicone_vents.rs",
-    "weld.rs",
 ];
 
-/// What reads as words but is no text, as (file, literal): the angle of a SolidCraft step.
-const NOT_TEXT: [(&str, &str); 1] = [("draft.rs", "{} deg")];
+/// What reads as words but is no text, as (file, literal): the angle of a SolidCraft step, a
+/// path in a serde attribute, the name that SolidCraft itself gives a body, and the commands that
+/// the page shows as code.
+const NOT_TEXT: [(&str, &str); 6] = [
+    ("draft.rs", "{} deg"),
+    ("page.rs", "<code>mold make</code>"),
+    ("page.rs", "<code>mold make --process</code>"),
+    ("page.rs", "<code>--machine</code>"),
+    ("silicone.rs", "Option::is_none"),
+    ("silicone_script.rs", "Mold (1)"),
+];
 
 /// Every literal of the crate's code as (file, line, literal), without its unit tests and the
 /// catalogs themselves.
@@ -103,7 +95,7 @@ fn no_text_is_written_in_the_code_of_a_moved_file() {
     let code = code();
     let wrong: Vec<String> = code
         .iter()
-        .filter(|(file, _, s)| reads_as_text(s) && !NOT_YET.contains(&file.as_str()))
+        .filter(|(file, _, s)| is_text(s) && !NOT_YET.contains(&file.as_str()))
         .map(|(file, line, s)| format!("{file}:{line}: \"{s}\""))
         .collect();
     assert!(
@@ -112,7 +104,7 @@ fn no_text_is_written_in_the_code_of_a_moved_file() {
         wrong.join("\n")
     );
     for known in NOT_YET {
-        let still = code.iter().any(|(f, _, s)| f == known && reads_as_text(s));
+        let still = code.iter().any(|(f, _, s)| f == known && is_text(s));
         assert!(still, "{known} has no text in its code: take it out");
     }
 }
@@ -205,6 +197,152 @@ fn every_placeholder_of_a_finding_is_filled() {
         assert!(rules.contains(rule), "no finding of {rule}: {rules:?}");
     }
     assert!(seen > 30, "only {seen} findings");
+}
+
+/// The same for rotational molding (tight corners, a narrow rib, a large flat top) and for the
+/// silicone molds, with the notes and the command scripts that a mold has.
+#[test]
+fn every_placeholder_of_rotational_molding_and_a_silicone_mold_is_filled() {
+    let s = Settings {
+        process: mold::rotational::PROCESS.into(),
+        material: "hdpe".into(),
+        parting: Some(100.0),
+        ..Default::default()
+    };
+    let box_ = roto_shapes::hollow_box(2.0, 10.0, 0.0);
+    let c = mold::check("box", &box_, &s).expect("check");
+    let rules: BTreeSet<&str> = c.report.findings.iter().map(|f| &*f.rule_id).collect();
+    for rule in ["ROTO-CORNER", "ROTO-PASSAGE", "ROTO-PANEL"] {
+        assert!(rules.contains(rule), "no finding of {rule}: {rules:?}");
+    }
+    let mut texts = vec![format!("{:?} {:?}", c.report.findings, c.draft_script)];
+    // No source gives the shrinkage of the metal, so the user does.
+    for (process, material, silicone, shrink) in [
+        ("resin-silicone", "smooth-cast-300", "mold-star", None),
+        (
+            "pewter-silicone",
+            "pewter-low-melt",
+            "mold-max-60",
+            Some(0.5),
+        ),
+    ] {
+        let mut s = make_common::silicone_settings("boss", process, material, silicone);
+        s.shrink_pct = shrink;
+        let m = mold::silicone::make("boss", &make_common::part("boss"), &s).expect("make");
+        let (mold, part) = (
+            mold::silicone_script::script(&m.plan),
+            mold::silicone_script::part_script(&m.plan),
+        );
+        texts.push(format!("{m:?} {mold} {part}"));
+    }
+    assert_filled(&texts);
+}
+
+/// The same for the mold in each epoxy, with the shrinkage of the data and one that the user
+/// gives, and for the tool and the errors of the MCP server.
+#[test]
+fn every_placeholder_of_an_epoxy_mold_and_the_mcp_server_is_filled() {
+    let mut texts = Vec::new();
+    for epoxy in ["sika-ec415", "sika-ec433", "sika-ec439", "epoxacast655"] {
+        for shrink in [None, Some(2.0)] {
+            let mut s = make_common::epoxy_settings("clean", "morgan-g100t", "pp", epoxy);
+            s.shrink_pct = shrink;
+            let m = mold::make::make("clean", &make_common::part("clean"), &s).expect("make");
+            let rules: BTreeSet<&str> = m.report.findings.iter().map(|f| &*f.rule_id).collect();
+            assert!(rules.contains("EPOXY-LIMITS"), "{epoxy}: {rules:?}");
+            texts.push(format!("{m:?}"));
+        }
+    }
+    let tool = "tools/call";
+    for (method, params) in [
+        ("tools/list", json!({})),
+        ("nope", json!({})),
+        (tool, json!({ "name": "nope" })),
+        (tool, json!({ "name": "check_part" })),
+        (
+            tool,
+            json!({ "name": "check_part", "arguments": { "path": "p", "parting": "x" } }),
+        ),
+        (
+            tool,
+            json!({ "name": "check_part", "arguments": { "path": "p", "load_faces": 1 } }),
+        ),
+        (
+            tool,
+            json!({ "name": "check_part", "arguments": { "path": "p", "load_faces": ["x"] } }),
+        ),
+    ] {
+        let line = json!({ "jsonrpc": "2.0", "id": 1, "method": method, "params": params });
+        texts.push(mold::mcp::handle(&line.to_string()).expect("a reply"));
+    }
+    texts.push(mold::mcp::handle("{bad").expect("a reply"));
+    assert_filled(&texts);
+}
+
+/// The same for the page (with a mold, without a machine, of a casting), the shop report and the
+/// errors of the command line.
+#[test]
+fn every_placeholder_of_the_page_the_report_and_the_command_line_is_filled() {
+    let run = |args: &[&str]| {
+        let args: Vec<String> = args.iter().map(|a| a.to_string()).collect();
+        mold::render_cli::run(&args).unwrap_or_else(|e| e)
+    };
+    let part = common::data("parts/clean.brep.json");
+    let mut texts = Vec::new();
+    for (options, want) in [
+        (
+            &["--page", "--machine", "morgan-g100t"][..],
+            "A two-plate mold",
+        ),
+        (&["--page"], "No machine was given"),
+        (
+            &[
+                "--page",
+                "--process",
+                "gravity-sand",
+                "--material",
+                "aluminium-a356",
+            ],
+            "This page checks the part only",
+        ),
+        (&["--view", "top"], "seen from the Top view"),
+        (&["--view"], "--view needs a value"),
+        (&["--nope"], "unknown argument --nope"),
+        (
+            &["--process", "gravity-sand"],
+            "give the metal with --material",
+        ),
+        (&["--pull", "q"], "pull 'q'"),
+        (&["--pull", "0,0,0"], "not all zero"),
+        (&["--gate", "q"], "point 'q'"),
+        (&["--gate", "1,2"], "three numbers"),
+        (&["--load", "q"], "faces 'q'"),
+        (&["--side-action", "q"], "side action: pull 'q'"),
+        (&["--snap", "q"], "snap arm: faces 'q'"),
+        (&["--texture", "q"], "texture 'q': the depth"),
+        (&["--texture", "1:q"], "texture '1:q': faces"),
+        (&["--texture", "25"], "deg of draft, which no wall can have"),
+    ] {
+        let text = run(&[&[part.as_str()], options].concat());
+        assert!(text.contains(want), "{options:?}: {text}");
+        texts.push(text);
+    }
+    let c = mold::check_file(&common::data("parts/draft.brep.json"), &Default::default());
+    let c = c.expect("check");
+    let report = mold::shop::report(&c, &mold::shop::face_numbers(&c));
+    texts.push(report.to_markdown());
+    assert_filled(&texts);
+}
+
+/// No placeholder of any text of the catalog stands in `texts`.
+fn assert_filled(texts: &[String]) {
+    for (_, english) in CATALOGS.english {
+        for name in findings::catalog::placeholders(english) {
+            for text in texts {
+                assert!(!text.contains(&format!("{{{name}}}")), "{name}: {text}");
+            }
+        }
+    }
 }
 
 /// The panel and the shop report leave out the step that a draft fix carries for a script.

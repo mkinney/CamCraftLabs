@@ -28,7 +28,7 @@ pub fn tf(id: &'static str, args: &[(&str, &dyn Display)]) -> String {
 }
 
 /// The text `id`, which has no placeholder.
-pub(crate) fn t(id: &'static str) -> &'static str {
+pub fn t(id: &'static str) -> &'static str {
     CATALOGS.text(machinability::text::language(), id)
 }
 

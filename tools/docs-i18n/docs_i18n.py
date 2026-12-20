@@ -1,4 +1,4 @@
-# Provenance: command line of the docs translation pipeline: plan, apply, build, check, status; our own code (CamCraftLabs#768).
+# Provenance: command line of the docs translation pipeline: plan, apply, build, check, status, feedback; our own code (CamCraftLabs#768).
 # Standard library and git only; run with python3 -I. See README.md.
 from __future__ import annotations
 
@@ -6,12 +6,14 @@ import argparse
 import datetime
 import json
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python3 -I leaves the script's folder off the path
 import additions  # noqa: E402
 import build  # noqa: E402
 import changed  # noqa: E402
+import feedback  # noqa: E402
 import jobs  # noqa: E402
 import links  # noqa: E402
 import mdbook  # noqa: E402
@@ -120,24 +122,85 @@ def cmd_check(a, src, pages) -> int:
     return 1 if failed else 0
 
 
+def cmd_feedback(a, src, pages) -> int:
+    number, f = feedback.read_issue(a.issue)
+    lang, what, show = f['language'], f['what'].casefold(), feedback.printable
+    path = feedback.page_of(f['page'], src.project.name, src.path, pages)
+    if what not in ('translation', 'english text'):
+        raise ValueError('the issue does not say if it is about the translation or the English text: "%s"' % show(f['what']))
+    if not re.fullmatch(r'[A-Za-z]+(-[A-Za-z]+)*', lang):  # it becomes the name of a folder
+        raise ValueError('the issue names no language: "%s"' % show(lang))
+    glossary = Glossary(a.glossary, lang, src.project.skip_origins)
+    memory, ui, url = Memory(a.memory, lang), src.ui(lang), src.project.official(src.path, path)
+    found = feedback.places(path, pages, memory, ui, _extra(a, src), url)
+    if a.segment:
+        hits = [p for p in found if p.record['hash'] == a.segment]
+    else:
+        hits = feedback.find(f['paragraph'], found)
+    if len(hits) != 1:
+        near = feedback.nearest(f['paragraph'], found)
+        for p in hits[:10] or ([near] if near else []):
+            print('%s  %s' % (p.record['hash'], show(p.text)))
+        raise ValueError('%d paragraphs of %s (%s) have the text of the issue%s; name one with --segment. The page of '
+                         'the issue is from commit %s, --ref is %s' % (
+                             len(hits), path, lang, '' if hits else ' (the most similar one is above)' if near else '',
+                             show(f['commit']) or '(not given)', src.commit))
+    place = hits[0]
+    h, old = place.record['hash'], place.record
+    on, kinds = feedback.uses(h, pages, _extra(a, src))
+    print('issue %s: %s (%s), segment %s, reviewed: %s, on %d page%s' % (
+        number, path, lang, h, old['reviewed'], len(on), '' if len(on) == 1 else 's: ' + ', '.join(on)))
+    print('English  %s\nnow      %s' % (show(place.seg.text), show(place.text)))
+    if what == 'english text':
+        print('wanted   %s\nThis is about the English text: change it at %s. Nothing is stored here.' % (
+            show(f['suggestion']), url))
+        return 2 if a.accept else 0
+    if a.text:
+        with open(a.text, encoding='utf-8') as fh:
+            text = fh.read().strip()
+    else:
+        text = feedback.whole(f['paragraph'], f['suggestion'], place)
+    print('new      %s' % show(text))
+    new, terms = feedback.stored(text, place, url), glossary.enforced(feedback.hide(place.seg.text, ui)[0])
+    other = sorted(set(old['other_sense']) | set(a.other_sense))
+    bad = feedback.errors(place, new, kinds, ui)
+    bad += ['--other-sense: the segment does not have the term %s' % t for t in a.other_sense if t not in terms]
+    for e in bad:
+        print('refused  %s' % show(e))
+    for t in feedback.violations(place, new, other, ui, glossary):
+        print('glossary "%s" needs one of %s' % (t, glossary.entries[t].words))
+    if bad:
+        print('Nothing is stored. Write the whole paragraph with its Markdown to a file and give it with --text.')
+        return 1
+    if not a.accept:
+        print('Nothing is stored. If the new text is right, run this again with --accept.')
+        return 0
+    memory.review(h, new, 'feedback CamCraftLabs#%s' % number, a.date, other)
+    memory.save([])  # no order: the records stay where they are in the files
+    print('stored as reviewed; build the pages again')
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description='Translate Markdown docs with a memory, a glossary and checks.')
     sub = ap.add_subparsers(dest='cmd', required=True)
     for name, text in (('status', 'count what is left to translate'), ('plan', 'write the job files'),
                        ('apply', 'check the answers and store them'), ('build', 'write the translated pages'),
-                       ('check', 'compare the built pages with the English pages')):
+                       ('check', 'compare the built pages with the English pages'),
+                       ('feedback', 'take a "Suggest a change" issue into the memory')):
         p = sub.add_parser(name, help=text)
         p.add_argument('--repo', required=True, help='a CamCraft or SolidCraft checkout (read with git only)')
         p.add_argument('--ref', required=True, help='the commit or branch to translate')
         p.add_argument('--path', required=True, help='the folder of pages, for example docs/user-guide')
-        p.add_argument('--lang', action='append', required=True, help='a glossary language; repeat for more')
+        if name != 'feedback':  # the issue names its language and page
+            p.add_argument('--lang', action='append', required=True, help='a glossary language; repeat for more')
+            p.add_argument('--page', action='append', default=[], help='a page below --path to take; repeat (default: all)')
         p.add_argument('--memory', required=True, help='the folder of the translation memory')
         p.add_argument('--project', choices=sorted(PROJECTS), default='camcraft',
                        help='whose docs: the notice and the app label catalogue')
         p.add_argument('--target', choices=additions.TARGETS, default='labs',
                        help='labs: a preview with the banner, feedback to Labs; project: for the project\'s own repository')
-        p.add_argument('--page', action='append', default=[], help='a page below --path to take; repeat (default: all)')
-        if name in ('plan', 'apply', 'check'):
+        if name in ('plan', 'apply', 'check', 'feedback'):
             p.add_argument('--glossary', default=os.path.join(REPO, 'data', 'glossary'))
         if name in ('plan', 'apply'):
             p.add_argument('--jobs', required=True, help='the folder of the job files')
@@ -148,18 +211,27 @@ def main(argv=None) -> int:
             p.add_argument('--words', type=int, default=1500, help='words of English text per job')
         if name == 'apply':
             p.add_argument('--model', required=True, help='who translated, written into each record')
-            p.add_argument('--date', default=datetime.date.today().isoformat())
             p.add_argument('--dry-run', action='store_true', help='check the answers only')
+        if name in ('apply', 'feedback'):
+            p.add_argument('--date', default=datetime.date.today().isoformat())
+        if name == 'feedback':
+            p.add_argument('--issue', required=True, help='the file of `gh issue view N --json number,body`')
+            p.add_argument('--segment', help='the id of the segment, when the text of the issue does not find it')
+            p.add_argument('--text', help='a file with the whole new paragraph, instead of the suggestion of the issue')
+            p.add_argument('--other-sense', action='append', default=[], metavar='TERM',
+                           help='a glossary term that has another meaning in this segment; repeat for more')
+            p.add_argument('--accept', action='store_true',
+                           help='store the new text as reviewed; for a person who read it and knows the language')
         if name == 'check':
             p.add_argument('--strict-glossary', action='store_true', help='fail on a glossary violation too')
             p.add_argument('--report', help='write the result as JSON')
     a = ap.parse_args(argv)
     try:
-        src = Source(a.repo, a.ref, a.path, PROJECTS[a.project], a.page)
+        src = Source(a.repo, a.ref, a.path, PROJECTS[a.project], getattr(a, 'page', []))
         if src.project.mdbook and getattr(a, 'layout', 'folder') != 'folder':
             raise ValueError('an mdBook has one folder for each language: use --layout folder')
         return {'status': cmd_status, 'plan': cmd_plan, 'apply': cmd_apply, 'build': cmd_build,
-                'check': cmd_check}[a.cmd](a, src, src.pages())
+                'check': cmd_check, 'feedback': cmd_feedback}[a.cmd](a, src, src.pages())
     except (ValueError, OSError) as e:
         print('error: %s' % e, file=sys.stderr)
         return 2

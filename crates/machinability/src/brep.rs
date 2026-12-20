@@ -2,6 +2,7 @@
 //! Provenance: our own JSON form; the reader is OpenCascade run as a separate program.
 
 use crate::geom::{V, add, dot, len, scale, sub, unit};
+use crate::text::tr;
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -41,9 +42,9 @@ impl Brep {
         if let Ok(v) = serde_json::from_str::<serde_json::Value>(text)
             && let Some(e) = v.get("error").and_then(|e| e.as_str())
         {
-            return Err(format!("STEP reader: {e}"));
+            return Err(tr!("reader.error", error = e));
         }
-        serde_json::from_str(text).map_err(|e| format!("B-rep json: {e}"))
+        serde_json::from_str(text).map_err(|e| tr!("data.brep", error = e))
     }
 
     /// Part size from the mesh vertices (the reader's own box is padded).

@@ -3,7 +3,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::Error;
+use crate::{Error, words::WordRule};
 
 /// The cited claim: the ncfacts key, its object, its source and page. Every field must match one
 /// fact of the control exactly ([`crate::verify`]), so a citation cannot drift from the data.
@@ -170,6 +170,12 @@ pub enum Rule {
         severity: Severity,
         fact: FactRef,
     },
+    /// A word that some codes need, or the values that the control takes for it.
+    Word {
+        word: WordRule,
+        severity: Severity,
+        fact: FactRef,
+    },
     /// Centre-format arc: start and end radius agree within the tolerance.
     ArcRadius {
         tolerance: ArcTolerance,
@@ -237,6 +243,15 @@ pub enum Rule {
         codes: Vec<String>,
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         l: Vec<u32>,
+        severity: Severity,
+        fact: FactRef,
+    },
+    /// A G10 block whose L word is one of these numbers (L2, L20: a work offset) has a P word that
+    /// is an integer from `min` to `max`.
+    OffsetNumber {
+        l: Vec<u32>,
+        min: u32,
+        max: u32,
         severity: Severity,
         fact: FactRef,
     },

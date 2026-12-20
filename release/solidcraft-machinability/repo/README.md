@@ -22,7 +22,7 @@ Include the plugin version (Preferences > Plugins) and, if you can, the part (a 
 
 | | |
 |---|---|
-| ![Findings marked on the model](docs/images/06-findings-marked-on-model.png) | ![Fix chosen: 8 of the 11 sharp corners rounded](docs/images/07-apply-fix-result.png) |
+| ![Findings marked on the model](docs/cover.png) | ![Fix chosen: 8 of the 11 sharp corners rounded](docs/images/07-apply-fix-result.png) |
 | Click a finding: its faces are marked on the model. | **Fix chosen** rounds the finding's corners as a normal undoable step: 8 of 11 here, and it says why 3 stay. The score stays 0: the part's other findings remain. |
 | ![A clean part: no problems found](docs/images/08-clean-part-no-problems.png) | ![Install from URL](docs/images/02-install-from-github.png) |
 | A part with nothing to fix. | Install from URL with `mkinney/solidcraft-machinability`. |
