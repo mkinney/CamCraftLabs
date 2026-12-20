@@ -30,7 +30,9 @@ impl Rule {
             | Rule::CompPlane { codes, .. }
             | Rule::PlaneUnderComp { codes, .. }
             | Rule::CodeUnderComp { codes, .. }
-            | Rule::CompInArcMode { codes, .. } => codes,
+            | Rule::CompInArcMode { codes, .. }
+            | Rule::CodeInRotation { codes, .. }
+            | Rule::PlaneInRotation { codes, .. } => codes,
             _ => &[],
         }
     }
@@ -66,6 +68,8 @@ impl Rule {
             | Rule::ArcOffPlaneCentre { fact, severity }
             | Rule::ProbeLength { fact, severity, .. }
             | Rule::ProbeInverseTime { fact, severity }
+            | Rule::ProbeRotary { fact, severity }
+            | Rule::ProbeLinearAxis { fact, severity }
             | Rule::MachineMoveMode { fact, severity }
             | Rule::MachineMoveUnderComp { fact, severity }
             | Rule::CompAlreadyOn { fact, severity, .. }
@@ -75,7 +79,11 @@ impl Rule {
             | Rule::CodeUnderComp { fact, severity, .. }
             | Rule::CompInArcMode { fact, severity, .. }
             | Rule::CompArc { fact, severity, .. }
-            | Rule::CompChangeInArc { fact, severity } => (fact, *severity),
+            | Rule::CompChangeInArc { fact, severity }
+            | Rule::CodeInRotation { fact, severity, .. }
+            | Rule::PlaneInRotation { fact, severity, .. }
+            | Rule::RotationInScaledComp { fact, severity }
+            | Rule::AbsoluteAfterRotation { fact, severity } => (fact, *severity),
         }
     }
 
@@ -109,7 +117,10 @@ impl Rule {
             | Rule::ArcNoSize { .. }
             | Rule::ArcRadiusAndCentre { .. }
             | Rule::ArcOffPlaneCentre { .. } => C::Arcs,
-            Rule::ProbeLength { .. } | Rule::ProbeInverseTime { .. } => C::ProbeMoves,
+            Rule::ProbeLength { .. }
+            | Rule::ProbeInverseTime { .. }
+            | Rule::ProbeRotary { .. }
+            | Rule::ProbeLinearAxis { .. } => C::ProbeMoves,
             Rule::MachineMoveMode { .. } | Rule::MachineMoveUnderComp { .. } => C::MachineMoves,
             Rule::CompAlreadyOn { .. }
             | Rule::CompWords { .. }
@@ -119,6 +130,10 @@ impl Rule {
             | Rule::CompInArcMode { .. }
             | Rule::CompArc { .. }
             | Rule::CompChangeInArc { .. } => C::CutterComp,
+            Rule::CodeInRotation { .. }
+            | Rule::PlaneInRotation { .. }
+            | Rule::RotationInScaledComp { .. }
+            | Rule::AbsoluteAfterRotation { .. } => C::Rotation,
         }
     }
 }

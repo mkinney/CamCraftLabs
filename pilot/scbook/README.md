@@ -32,8 +32,8 @@ pilot is unofficial and not endorsed.
 | **Total** | **9,678** | **231** |
 
 The first pages of the user guide, chosen to come close to 10,000 words. `guide/ui-tour.md` (8,202 words) would have
-made 17,880. Words are `wc -w` of the whole files, code included, as for the CamCraft pilot and for the whole book
-(126,601 words).
+made 17,880. Words are `wc -w` of the whole files, code included, as for the CamCraft pilot. These pages have no
+`{{#include}}`.
 
 ## Check
 
@@ -82,8 +82,11 @@ with a test.
   coordinator's review and build. The three languages ran at the same time.
 - It is a list price. A run on a subscription uses its quota instead.
 
-**Whole book** (126,601 words, 13.1 x this pilot): USD 14-18 and about 1.4 translator hours per language. For N
-languages: USD 14-18 x N; 3 languages USD 43-55, 30 languages USD 433-552. Native review is not included. The
+**Whole book** (234,945 words, 24.3 x this pilot): USD 27-34 and about 2.6 translator hours per language. For N
+languages: USD 27-34 x N; 3 languages USD 80-102, 30 languages USD 803-1,022. An earlier version of this page said
+126,601 words: that counted the files of the book, but 11 of the 41 are, in whole or in part, an `{{#include}}` of a file
+outside it, which holds nearly half of the text that a reader sees (counted by `status` of the tool, at the same
+commit). The generated command reference is in neither number. Native review is not included. The
 developer guide and the reference have more code per word than these pages, so this estimate is high rather than
 low for them, but they also have more terms that the glossary lacks.
 

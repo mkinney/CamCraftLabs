@@ -170,7 +170,7 @@ pub(crate) fn check(cx: &mut Ctx<'_>, b: &Block, fx: &Effects, before: &Before) 
 }
 
 /// True when the axis words of the block belong to an operation other than the modal motion.
-fn words_owned(fx: &Effects) -> bool {
+pub(crate) fn words_owned(fx: &Effects) -> bool {
     fx.dwell || fx.skip || fx.machine || fx.unread.is_some() || fx.axis_user.is_some()
 }
 

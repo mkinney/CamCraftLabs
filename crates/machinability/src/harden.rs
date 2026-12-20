@@ -11,6 +11,7 @@ use crate::holes;
 use crate::material::Material;
 use crate::rules::{HARD_BLIND, HARD_EDGE, HARD_SECTION, Hit, HitSpec, Rules, hit_with, p3};
 use crate::settings::Settings;
+use crate::text::{f1, face_near, one_or, tr};
 use crate::walls::samples_of;
 use findings::Severity;
 use std::collections::BTreeMap;
@@ -92,17 +93,13 @@ fn sharp_edges(rules: &Rules, brep: &Brep) -> Option<Hit> {
         HitSpec {
             rule: RULE,
             severity: None,
-            what: format!(
-                "{n} sharp inside edge{}, floor edges included",
-                if n == 1 { "" } else { "s" }
+            what: tr!(
+                one_or(n, "harden.edge.what.one", "harden.edge.what.other"),
+                n = n
             ),
-            detail: format!("first edge at {}", p3(first)),
-            measure: Some((
-                "inside radius 0 mm".into(),
-                "a radius on every inside edge".into(),
-            )),
-            extra: "A sharp inside edge is where the quench stress gathers and a crack starts."
-                .into(),
+            detail: tr!("harden.edge.at", at = p3(first)),
+            measure: Some((tr!("corner.sharp.measure"), tr!("harden.edge.limit"))),
+            extra: tr!("harden.edge.why"),
             faces,
             at: first,
         },
@@ -123,10 +120,13 @@ fn blind_holes(rules: &Rules, brep: &Brep) -> Option<Hit> {
         HitSpec {
             rule: RULE,
             severity: Some(Severity::Note),
-            what: format!("{n} blind hole{}", if n == 1 { "" } else { "s" }),
-            detail: format!("first hole at {}", p3(first)),
+            what: tr!(
+                one_or(n, "harden.blind.what.one", "harden.blind.what.other"),
+                n = n
+            ),
+            detail: tr!("harden.blind.at", at = p3(first)),
             measure: None,
-            extra: "Make a hole through where the design allows it.".into(),
+            extra: tr!("harden.blind.why"),
             faces: blind.iter().flat_map(|g| g.faces.clone()).collect(),
             at: first,
         },
@@ -201,25 +201,25 @@ fn sections(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access) -> Option<Hit
         }
     }
     let (&first, &(t, thick)) = thin.iter().min_by(|x, y| x.1.0.total_cmp(&y.1.0))?;
+    let n = thin.len();
     let at = brep.faces.get(first).map_or([0.0; 3], |f| brep.centre(f));
     Some(hit_with(
         rules,
         HitSpec {
             rule: RULE,
             severity: None,
-            what: format!(
-                "a {t:.1} mm section joins a {thick:.1} mm section ({} face{})",
-                thin.len(),
-                if thin.len() == 1 { "" } else { "s" }
+            what: tr!(
+                one_or(n, "harden.section.what.one", "harden.section.what.other"),
+                thin = f1(t),
+                thick = f1(thick),
+                n = n
             ),
-            detail: format!("face {first} near {}", p3(at)),
+            detail: face_near(first, &p3(at)),
             measure: Some((
-                format!("ratio {:.1}", thick / t),
-                format!("{SECTION_RATIO} or less"),
+                tr!("harden.section.measure", ratio = f1(thick / t)),
+                tr!("harden.section.limit", limit = SECTION_RATIO),
             )),
-            extra:
-                "The thin section cools first; the stress against the thick one cracks or bends it."
-                    .into(),
+            extra: tr!("harden.section.why"),
             faces: thin.keys().copied().collect(),
             at,
         },

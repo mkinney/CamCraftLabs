@@ -11,7 +11,10 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python3 -I leaves the script's folder off the path
 import additions  # noqa: E402
 import build  # noqa: E402
+import changed  # noqa: E402
 import jobs  # noqa: E402
+import links  # noqa: E402
+import mdbook  # noqa: E402
 import segment  # noqa: E402
 from glossary import REPO, Glossary  # noqa: E402
 from memory import Memory  # noqa: E402
@@ -39,7 +42,9 @@ def cmd_status(a, src, pages) -> int:
 
 def cmd_plan(a, src, pages) -> int:
     for lang in a.lang:
-        todo = jobs.pending(pages, Memory(a.memory, lang), src.ui(lang), _extra(a, src))
+        memory = Memory(a.memory, lang)
+        todo = jobs.pending(pages, memory, src.ui(lang), _extra(a, src))
+        changed.add_before(todo, pages, memory, _extra(a, src))
         for name in jobs.write(a.jobs, lang, todo, Glossary(a.glossary, lang, src.project.skip_origins), a.words):
             print(name)
     return 0
@@ -91,6 +96,8 @@ def cmd_check(a, src, pages) -> int:
     for lang in a.lang:
         memory, ui = Memory(a.memory, lang), src.ui(lang)
         errors = build.check_pages(pages, a.out, lang, a.layout, memory, ui, _additions(a, src, lang, memory))
+        lost, good, without = links.check(pages, a.out, lang, a.layout, src.path)
+        errors += lost
         missing = len(jobs.pending(pages, memory, ui, _extra(a, src)))
         terms = build.glossary_report(pages, memory, ui, Glossary(a.glossary, lang, src.project.skip_origins))
         report[lang] = {'page_errors': errors, 'missing': missing, 'glossary': terms}
@@ -101,6 +108,10 @@ def cmd_check(a, src, pages) -> int:
         print('%s: %d page errors, %d segments missing; glossary: %d uses, %d ok, %d declared another sense, '
               '%d violations' % (lang, len(errors), missing, terms['uses'], terms['ok'], terms['other_sense'],
                                  len(terms['violations'])))
+        print('%s: %d links lead to a translated page, %d to a page with no translation' % (lang, good, without))
+        if mdbook.SUMMARY in pages and src.project.mdbook:
+            for c in mdbook.not_there(pages[mdbook.SUMMARY], os.path.join(a.out, lang)):
+                print('%s: the menu names %s, which is not in the folder: mdBook stops or writes an empty page' % (lang, c))
         failed = failed or bool(errors or missing or (a.strict_glossary and terms['violations']))
     if a.report:
         with open(a.report, 'w', encoding='utf-8', newline='\n') as fh:
@@ -145,6 +156,8 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     try:
         src = Source(a.repo, a.ref, a.path, PROJECTS[a.project], a.page)
+        if src.project.mdbook and getattr(a, 'layout', 'folder') != 'folder':
+            raise ValueError('an mdBook has one folder for each language: use --layout folder')
         return {'status': cmd_status, 'plan': cmd_plan, 'apply': cmd_apply, 'build': cmd_build,
                 'check': cmd_check}[a.cmd](a, src, src.pages())
     except (ValueError, OSError) as e:

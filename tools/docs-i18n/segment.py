@@ -17,12 +17,16 @@ class SegmentError(ValueError):
 
 @dataclass(frozen=True)
 class Seg:
-    kind: str  # heading, paragraph, item, cell, front
+    kind: str  # heading, paragraph, item, cell, front, entry (a title in an mdBook menu)
     text: str
 
 
 class Code(str):
     """A whole code block, fenced or indented: copied as it is, and compared line by line on the built page."""
+
+
+class Summary(str):
+    """The text of an mdBook SUMMARY.md, the menu of a book: only its titles are text (see mdbook.py)."""
 
 
 FENCE = re.compile(r'^\s*(`{3,}|~{3,})')
@@ -41,6 +45,7 @@ BOX = re.compile(r'^\s*</?(?:address|article|aside|base|basefont|blockquote|body
                  r'summary|table|tbody|td|tfoot|th|thead|title|tr|track|ul)(?=\s|/?>|$)', re.IGNORECASE)
 TAG_LINE = re.compile(r'^\s*(?:<[A-Za-z][A-Za-z0-9-]*(?:\s[^<>]*)?/?>|</[A-Za-z][A-Za-z0-9-]*\s*>)\s*$')
 LITERAL = re.compile(r'^\s*(?:<!|\{%|\{\{.*\}\}\s*$|\[[^\]]+\]:\s|\[![A-Z]+\]\s*$|(?:[-*_]\s*){3,}$)')
+ENTRY = re.compile(r'^(\s*(?:(?:[-*+]|\d{1,9}[.)])[ \t]+)?\[)(.*)(\]\([^()]*(?:\([^()]*\)[^()]*)*\)\s*)$')  # of SUMMARY.md
 FRONT = re.compile(r'^((?:title|description)\s*=\s*")((?:[^"\\]|\\.)*)("\s*)$')
 
 
@@ -226,11 +231,27 @@ def _blocks(lines: list[str]) -> list:
     return parts
 
 
+def _summary(lines: list[str]) -> list:
+    """The titles of the chapters and of the parts. The first heading is not shown in the book, so it is copied."""
+    parts: list = []
+    for line in lines:
+        entry, part = ENTRY.match(line), HEADING.match(line)
+        if entry and entry.group(2).strip():
+            parts += [entry.group(1), Seg('entry', entry.group(2)), entry.group(3) + '\n']
+        elif part and part.group(2) and any(p.strip() for p in parts):
+            parts += [part.group(1), Seg('heading', part.group(2)), part.group(3) + '\n']
+        else:
+            parts.append(line + '\n')
+    return parts
+
+
 def parse(text: str) -> list:
     """The parts of a page. `render(parse(t), lambda s: s.text)` is `t` with its paragraphs unwrapped."""
     lines = text.replace('\r\n', '\n').split('\n')
     if lines and lines[-1] == '':
         lines.pop()
+    if isinstance(text, Summary):
+        return _summary(lines)
     parts: list = []
     start = _front(lines, parts)
     return parts + _blocks(lines[start:])

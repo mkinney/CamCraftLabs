@@ -10,9 +10,10 @@ from __future__ import annotations
 import re
 from collections import Counter
 from itertools import zip_longest
+from urllib.parse import unquote
 
 import segment
-from protect import SPANS, files, fixed_spans
+from protect import CODE, SPANS, files, fixed_spans
 
 NUMBER = re.compile(r'\d+(?:[.,]\d+)*')
 # The whole unit with its denominator: 0.1 mm/rev and 0.1 mm/min are different feeds. `in` alone is left out, because
@@ -30,6 +31,12 @@ CJK = r'\u1100-\u11ff\u3000-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef\U00020
 LINK = re.compile(r'(?<=\])\((?:[^()\s]|\([^()]*\))*(?:\s+"[^"]*")?\)'
                   r'|(?<=<)https?://[^\s<>]+(?=>)'
                   r'|https?://[^\s)\]>`' + CJK + r']*[^\s)\]>`.,;:' + CJK + ']')
+
+# where a link leads, `<b c.md>` or `b.md`: in the text, and in a line `[name]: target`
+TARGET = r'(?:<([^<>\n]*)>|((?:[^()<\s]|\([^()\s]*\))(?:[^()\s]|\([^()\s]*\))*))'
+INLINE_TARGET = re.compile(r'(?<=\])\(\s*' + TARGET)
+DEFINED_TARGET = re.compile(r'^\s*(?:> ?)*\s{0,3}\[[^\]]+\]:\s+' + TARGET, re.MULTILINE)
+NOT_TEXT = re.compile(CODE + r'|<!--.*?-->')
 
 # an end of a comment, a tag, a template call or inline code that is left over outside a whole one
 LOOSE = re.compile(r'<!--|-->|<(?=[A-Za-z/!?])|\{\{|\}\}|\{[%#]|%\}|`')
@@ -114,6 +121,15 @@ def diff(what: str, source: Counter, target: Counter) -> list[str]:
         (['new ' + ', '.join(sorted(extra.elements()))] if extra else []))]
 
 
+def _brackets_close(text: str) -> bool:
+    depth = 0
+    for c in re.findall(r'(?<!\\)[\[\]]', re.sub(CODE, '', text)):
+        depth += 1 if c == '[' else -1
+        if depth < 0:
+            return False
+    return depth == 0
+
+
 def kind_errors(target: str, kinds) -> list[str]:
     """What a translation cannot have in a place of one of these kinds."""
     errors = []
@@ -121,6 +137,8 @@ def kind_errors(target: str, kinds) -> list[str]:
         errors.append('a | inside a table cell')
     if 'front' in kinds and re.search(r'(?<!\\)"', target):
         errors.append('a " inside a front matter value')
+    if 'entry' in kinds and not _brackets_close(target):
+        errors.append('a [ or ] with no partner inside a title of the menu')
     return errors
 
 
@@ -155,17 +173,28 @@ def outline(text: str) -> dict:
     frame = segment.render(['\x01' if isinstance(p, segment.Code) else p for p in parts], lambda s: '\x00')
     texts = [s.text for s in parts if isinstance(s, segment.Seg)]
     body = '\n'.join(texts)
-    spans = [m.group(0) for m in SPANS.finditer(body)] + [
-        m.group(0) for b in re.findall(r'\*\*([^*]+)\*\*', body) for m in SPANS.finditer(b)]
+
+    def each(found) -> Counter:
+        # text by text: `<all` in one table cell and `rejected>` in another are not a tag
+        out: Counter = Counter()
+        for t in texts:
+            out.update(found(t))
+        return out
+
+    def inline(t: str) -> list[str]:
+        spans = [m.group(0) for m in SPANS.finditer(t)] + [
+            m.group(0) for b in re.findall(r'\*\*([^*]+)\*\*', t) for m in SPANS.finditer(b)]
+        return [s for s in spans if s.startswith('`')]
+
     return {
         'code': code,
-        'inline': Counter(s for s in spans if s.startswith('`')),
-        'files': Counter(files(body)),
+        'inline': each(inline),
+        'files': each(files),
         'links': Counter(LINK.findall(body)),
         'issues': Counter(re.findall(r'(?<![A-Za-z0-9_&])#\d+(?![A-Za-z0-9_])', re.sub(r'`[^`]*`', ' ', body))),
-        'numbers': numbers(drop_spans(body)),
-        'markup': markup(body),
-        'escapes': sum(map(escapes, texts), Counter()),
+        'numbers': each(lambda t: numbers(drop_spans(t))),
+        'markup': each(markup),
+        'escapes': each(escapes),
         'crossed': sum(not nested(t) for t in texts),
         'frame': frame.split('\n'),
     }
@@ -220,8 +249,24 @@ def heading_ids(parts: list) -> list[tuple[str, bool]]:
     return out
 
 
+def ids(text: str) -> set[str]:
+    """Every id of a built page that a link can name."""
+    found = set(re.findall(r'<a id="([^"]+)"></a>', text)) | set(re.findall(r'\{#([^}]+)\}', text))
+    return found | {name for name, _ in heading_ids(segment.parse(text))}
+
+
+def targets(text: str) -> list[str]:
+    """Where each Markdown link of a page leads, outside code, without its title and its `<>`."""
+    out = []
+    for p in segment.parse(text):
+        if isinstance(p, segment.Seg):
+            out += INLINE_TARGET.findall(NOT_TEXT.sub('', p.text))
+        elif not isinstance(p, segment.Code):
+            out += DEFINED_TARGET.findall(p)
+    return [a or b for a, b in out if a or b]
+
+
 def anchor_errors(text: str) -> list[str]:
     """Links to a heading of the same page that find no heading id."""
-    ids = set(re.findall(r'<a id="([^"]+)"></a>', text)) | set(re.findall(r'\{#([^}]+)\}', text))
-    ids |= {name for name, _ in heading_ids(segment.parse(text))}
-    return ['no heading for the link #' + a for a in re.findall(r'\]\(#([^)\s]+)\)', text) if a not in ids]
+    have = ids(text)
+    return ['no heading for the link ' + t for t in targets(text) if t[0] == '#' and unquote(t[1:]) not in have | {''}]
