@@ -124,6 +124,8 @@ pub fn metal(process: &str, id: &str) -> Result<(String, Material), String> {
             rib_slight: None,
             glass_filled: false,
             glass: None,
+            shrink_flow: None,
+            shrink_cross: None,
         },
     ))
 }
