@@ -7,16 +7,24 @@
 //! with a small letter), `.measure` the measured value, `.limit` what it is compared with, `.why` a
 //! sentence after the rule's reason, `.fix` what to do and `.cost` what that fix costs.
 //!
-//! The texts are in three files by the first letter of their id, to keep each file short: a to g in
-//! en/a_to_g.rs, h to r in en/h_to_r.rs, s to w here.
+//! The texts are in files by the first letter of their id, to keep each file short: a to g in
+//! en/a_to_g.rs, h to l in en/h_to_l.rs, m in en/m.rs, n to r in en/n_to_r.rs, s to w here.
 //! Provenance: our own wording; the sources that a text names are in data/mold/.
 
 use findings::catalog::{Entries, count, join};
 
 mod a_to_g;
-mod h_to_r;
+mod h_to_l;
+mod m;
+mod n_to_r;
 
-const PARTS: &[Entries] = &[a_to_g::ENTRIES, h_to_r::ENTRIES, S_TO_W];
+const PARTS: &[Entries] = &[
+    a_to_g::ENTRIES,
+    h_to_l::ENTRIES,
+    m::ENTRIES,
+    n_to_r::ENTRIES,
+    S_TO_W,
+];
 static ALL: [(&str, &str); count(PARTS)] = join(PARTS);
 pub const ENTRIES: Entries = &ALL;
 
@@ -83,7 +91,7 @@ const S_TO_W: Entries = &[
     ("silicone.no_vertices", "mold make: the part has no vertices"),
     ("silicone.not_silicone", "mold make: {process} is not a silicone process"),
     ("silicone.parting_outside", "mold make: the parting plane at Z {z} is outside the part (Z {low} to {high})"),
-    // The cuts of the mold, also the names of their steps in SolidCraft (as `silicone.step.*`).
+    // The cuts of the mold, also the names of their steps in SolidCraft (as `silicone.step.*` and `make.step.*`).
     ("silicone.piece.gate", "Gate"),
     ("silicone.piece.spout", "Pour spout"),
     ("silicone.piece.vent", "Vent {n}"),
@@ -97,11 +105,8 @@ const S_TO_W: Entries = &[
     ("silicone.script.part", "CamCraftLabs#236: the part {part} scaled as the cavity of the silicone mold takes it (the master; the void check compares the halves with it)."),
     ("silicone.sizes", "Our own sizes, which no source gives: pour spout {spout} mm, gate {gate} mm, vents {vent} mm (a vent at a peak or dome starts {sink} mm below its top, so that it meets the cavity), keys of {key} % of the wall in radius. Change them by hand if the casting needs it"),
     ("silicone.step.block", "Silicone block"),
-    ("silicone.step.cavity", "Cavity"),
     ("silicone.step.key", "Key {n}"),
-    ("silicone.step.parting", "Parting plane"),
     ("silicone.step.seat", "Key {n} seat"),
-    ("silicone.step.shrink", "Shrinkage {percent} %"),
     ("silicone.takes_none", "mold make: {process} takes no material"),
     // Snap-fit arms. `L`, `h` and `Y` are the length, the thickness and the overlap of the hook, as
     // in the source's figure. `{sizes}` is `snap.sizes`, `{verdict}` one of `snap.verdict`, and

@@ -23,7 +23,7 @@ fn scale(plan: &SiliconePlan) -> Value {
             "bodies": [plan.part_body],
             "factor": r4(plan.factor),
             "origin": plan.origin,
-            "name": tr!("silicone.step.shrink", percent = r4(plan.shrink_pct))
+            "name": tr!("make.step.shrink", percent = r4(plan.shrink_pct))
         }
     })
 }
@@ -37,7 +37,7 @@ pub fn script(plan: &SiliconePlan) -> Value {
         "corner": lo, "body_name": MOLD_BODY, "name": tr!("silicone.step.block")
     }}));
     cmds.push(json!({ "command": "solid.combine", "params": {
-        "target": MOLD_BODY, "tools": [plan.part_body], "operation": "cut", "name": tr!("silicone.step.cavity")
+        "target": MOLD_BODY, "tools": [plan.part_body], "operation": "cut", "name": tr!("make.step.cavity")
     }}));
     for (i, c) in plan.cuts.iter().enumerate() {
         cmds.extend(cut_steps(i, c));
@@ -45,7 +45,7 @@ pub fn script(plan: &SiliconePlan) -> Value {
     cmds.push(json!({ "command": "solid.split_body", "params": {
         "body": MOLD_BODY,
         "plane": { "origin": [0.0, 0.0, plan.parting], "normal": [0.0, 0.0, 1.0] },
-        "name": tr!("silicone.step.parting")
+        "name": tr!("make.step.parting")
     }}));
     for (i, k) in plan.keys.iter().enumerate() {
         let Shape::Sphere { center, radius } = k else {
