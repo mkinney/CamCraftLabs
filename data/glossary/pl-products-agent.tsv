@@ -1,0 +1,172 @@
+# provenance: agent translation of the product terms (CamCraftLabs#756, step 2) into pl by claude-opus-5-5; no book, termbase or catalog was read and no native speaker has checked it. Any sourced row for the same term comes first.
+rank	term	meaning	language	native_term	source	confidence	note
+399	mold	hollow tool whose closed halves give a molded or cast part its shape	pl	forma	agent claude-opus-5-5 2026-12-19	agent	injection mold also: forma wtryskowa
+400	injection molding	forming a part by forcing molten plastic into a closed mold	pl	formowanie wtryskowe	agent claude-opus-5-5 2026-12-19	agent	also: wtryskiwanie
+401	compression molding	forming a part by pressing a charge of material in a heated mold as it closes	pl	prasowanie tłoczne	agent claude-opus-5-5 2026-12-19	agent	
+402	transfer molding	forming a part by pushing material from a pot through channels into an already closed mold	pl	prasowanie przetłoczne	agent claude-opus-5-5 2026-12-19	agent	
+403	rotational molding	making a hollow part by turning a heated mold that holds plastic powder or liquid	pl	formowanie rotacyjne	agent claude-opus-5-5 2026-12-19	agent	also: odlewanie rotacyjne
+404	silicone mold	flexible mold cast in silicone rubber around a master	pl	forma silikonowa	agent claude-opus-5-5 2026-12-19	agent	
+405	two-plate mold	mold that opens at one parting plane, with runner and part released together	pl	forma dwupłytowa	agent claude-opus-5-5 2026-12-19	agent	
+406	three-plate mold	mold with an extra moving plate, so the runner and the part release at two separate openings	pl	forma trójpłytowa	agent claude-opus-5-5 2026-12-19	agent	
+407	fixed half	side of the mold that stays still on the press, on the material inlet side	pl	nieruchoma połowa formy	agent claude-opus-5-5 2026-12-19	agent	also: strona wtrysku
+408	moving half	side of the mold that travels with the press and usually carries the ejectors	pl	ruchoma połowa formy	agent claude-opus-5-5 2026-12-19	agent	also: strona wypychaczy
+409	parting line	line on the part where the mold halves meet and leave a mark	pl	linia podziału	agent claude-opus-5-5 2026-12-19	agent	
+410	parting plane	flat surface along which the mold halves separate	pl	płaszczyzna podziału	agent claude-opus-5-5 2026-12-19	agent	
+411	pull direction	direction in which a mold half or slide moves away from the part	pl	kierunek rozformowania	agent claude-opus-5-5 2026-12-19	agent	also: kierunek wyjmowania
+412	shut-off	place where the two mold halves touch each other to seal off a hole or opening in the part	pl	powierzchnia zamknięcia	agent claude-opus-5-5 2026-12-19	agent-doubt	the contact face of the two halves; not the act of closing
+413	core pin	slender pin in the mold that forms a hole in the part	pl	trzpień rdzeniowy	agent claude-opus-5-5 2026-12-19	agent-doubt	also: kołek rdzeniowy
+414	side action	mold piece that moves sideways before opening, to free an undercut	pl	rdzeń boczny	agent claude-opus-5-5 2026-12-19	agent-doubt	the piece; also: suwak boczny
+415	slider	block that slides across the pull direction to form and then release an undercut	pl	suwak	agent claude-opus-5-5 2026-12-19	agent	
+416	lifter	angled piece that moves with the ejectors to release an inside undercut	pl	wypychacz skośny	agent claude-opus-5-5 2026-12-19	agent-doubt	
+417	ejector	mechanism that pushes the finished part out of the mold	pl	układ wypychania	agent claude-opus-5-5 2026-12-19	agent-doubt	the mechanism; one pin is wypychacz
+418	ejector pin	pin that pushes the part or runner out of the opened mold	pl	wypychacz	agent claude-opus-5-5 2026-12-19	agent	also: kołek wypychający
+419	gate	narrow opening where the material passes from the runner into the cavity	pl	przewężka	agent claude-opus-5-5 2026-12-19	agent	also: punkt wtrysku (the place)
+420	edge gate	gate in the side of the part at the parting plane	pl	przewężka boczna	agent claude-opus-5-5 2026-12-19	agent	
+421	fan gate	wide, thin gate that spreads out from the runner into the part	pl	przewężka wachlarzowa	agent claude-opus-5-5 2026-12-19	agent	
+422	tunnel gate	gate drilled below the parting plane that shears off as the mold opens (also submarine gate)	pl	przewężka tunelowa	agent claude-opus-5-5 2026-12-19	agent	
+423	tab gate	gate that feeds a small extra lug on the part, which is cut off afterwards	pl	przewężka języczkowa	agent claude-opus-5-5 2026-12-19	agent-doubt	
+424	pin gate	very small round gate that enters a face of the part straight from a drop, typical of three-plate molds	pl	przewężka punktowa	agent claude-opus-5-5 2026-12-19	agent	
+425	runner	channel that carries material from the sprue to the gates	pl	kanał doprowadzający	agent claude-opus-5-5 2026-12-19	agent	also: kanał wlewowy
+426	sprue plate	plate of a three-plate mold on the nozzle side, with the nozzle seat and the sprue	pl	płyta wlewowa	agent claude-opus-5-5 2026-12-19	agent-doubt	
+427	sprue	main channel from the nozzle or pouring point to the runners	pl	wlew główny	agent claude-opus-5-5 2026-12-19	agent	injection molds: also tuleja wlewowa (the bushing)
+428	cold-slug well	short pocket at the end of a flow channel that catches the chilled first material	pl	studzienka zimnego wlewka	agent claude-opus-5-5 2026-12-19	agent-doubt	
+429	nozzle seat	shaped recess in the mold that the press nozzle seals against	pl	gniazdo dyszy	agent claude-opus-5-5 2026-12-19	agent-doubt	
+430	vent	very shallow gap that lets trapped air leave the cavity	pl	odpowietrzenie	agent claude-opus-5-5 2026-12-19	agent	also: kanał odpowietrzający
+431	flash	thin unwanted skin of material that leaks out between mold faces	pl	wypływka	agent claude-opus-5-5 2026-12-19	agent	on a casting: zalewka
+432	ejection	pushing the finished part out of the mold	pl	wypychanie	agent claude-opus-5-5 2026-12-19	agent	
+433	sink mark	shallow dent on a surface, caused by a thick section shrinking as it cools	pl	zapadnięcie	agent claude-opus-5-5 2026-12-19	agent	also: wciąg
+434	weld line	visible and often weaker seam where two flow fronts meet	pl	linia łączenia	agent claude-opus-5-5 2026-12-19	agent	also: linia zgrzewania
+435	short shot	part that is incomplete because the material did not fill the whole cavity	pl	niedolew	agent claude-opus-5-5 2026-12-19	agent	the same word is used in casting
+436	void	empty bubble trapped inside a wall or casting	pl	pustka	agent claude-opus-5-5 2026-12-19	agent	also: jama; in a casting: jama skurczowa
+437	warpage	distortion of a part out of its intended shape as it cools or cures	pl	wypaczenie	agent claude-opus-5-5 2026-12-19	agent	also: paczenie się
+438	shrinkage	reduction in size as material cools or cures, which the mold must allow for	pl	skurcz	agent claude-opus-5-5 2026-12-19	agent	
+439	wall thickness	distance through a wall of the part	pl	grubość ścianki	agent claude-opus-5-5 2026-12-19	agent	
+440	nominal wall	the wall thickness a molded part is designed around	pl	nominalna grubość ścianki	agent claude-opus-5-5 2026-12-19	agent	
+441	flow leader	locally thicker channel in a wall that helps material reach far areas	pl	kanał wspomagający płynięcie	agent claude-opus-5-5 2026-12-19	agent-doubt	describes the thick channel in the wall
+442	flow path	route the material travels from the gate to a place in the cavity	pl	droga płynięcia	agent claude-opus-5-5 2026-12-19	agent	
+443	snap fit	joint where a flexible hook deflects and then catches to hold two parts	pl	połączenie zatrzaskowe	agent claude-opus-5-5 2026-12-19	agent	also: zatrzask
+444	snap arm	flexible cantilever that carries the hook of a snap fit	pl	ramię zatrzasku	agent claude-opus-5-5 2026-12-19	agent-doubt	
+445	hook	raised catch at the free end of a snap arm	pl	zaczep	agent claude-opus-5-5 2026-12-19	agent-doubt	
+446	living hinge	thin flexible web of the same plastic that joins two sections and bends repeatedly	pl	zawias filmowy	agent claude-opus-5-5 2026-12-19	agent	also: zawias elastyczny
+447	hinge land	length of the thin web of a living hinge, measured across the fold line	pl	długość przewężenia zawiasu	agent claude-opus-5-5 2026-12-19	agent-doubt	describes the size; no settled shop word known
+448	vent land	short shallow length of a vent, between the cavity and its deeper relief	pl	próg odpowietrzenia	agent claude-opus-5-5 2026-12-19	agent-doubt	
+449	texture	fine pattern on a mold face that transfers to the part surface	pl	tekstura	agent claude-opus-5-5 2026-12-19	agent	also: faktura
+450	master	original model around which a flexible mold is made	pl	model wzorcowy	agent claude-opus-5-5 2026-12-19	agent	also: wzorzec
+451	demold	take the cured or cooled part out of the mold	pl	rozformować	agent claude-opus-5-5 2026-12-19	agent	
+452	draw	depth a part or mold core is pulled along the pull direction; also the taper that allows it	pl	głębokość rozformowania	agent claude-opus-5-5 2026-12-19	agent-doubt	the depth; the taper is pochylenie
+453	cure	set into a solid by chemical reaction	pl	utwardzać	agent claude-opus-5-5 2026-12-19	agent	also: sieciować (elastomers)
+454	resin	liquid or raw polymer that is cured or molded into a part	pl	żywica	agent claude-opus-5-5 2026-12-19	agent	
+455	elastomer	rubber-like material that returns to shape after stretching	pl	elastomer	agent claude-opus-5-5 2026-12-19	agent	
+456	glass-filled	plastic reinforced with short glass fibres	pl	wzmocniony włóknem szklanym	agent claude-opus-5-5 2026-12-19	agent	
+457	melt temperature	temperature of the molten plastic as it enters the mold	pl	temperatura tworzywa	agent claude-opus-5-5 2026-12-19	agent	also: temperatura stopu, which is also the temperature of an alloy
+458	mold temperature	temperature the mold surface is held at	pl	temperatura formy	agent claude-opus-5-5 2026-12-19	agent	
+459	service temperature	temperature the finished part must withstand in use	pl	temperatura pracy	agent claude-opus-5-5 2026-12-19	agent	also: temperatura użytkowania
+460	Shore hardness	hardness scale for rubber and soft plastics, read by an indenter	pl	twardość Shore'a	agent claude-opus-5-5 2026-12-19	agent	
+461	clamp force	force that holds the mold shut against the filling pressure	pl	siła zamykania	agent claude-opus-5-5 2026-12-19	agent	also: siła zwarcia
+462	gravity casting	pouring liquid metal into a mold so that it fills under its own weight	pl	odlewanie grawitacyjne	agent claude-opus-5-5 2026-12-19	agent	
+463	gating system	the sprue, runners and ingates that lead metal into a casting mold	pl	układ wlewowy	agent claude-opus-5-5 2026-12-19	agent	
+464	ingate	opening where metal passes from the runner into the casting	pl	wlew doprowadzający	agent claude-opus-5-5 2026-12-19	agent	
+465	pouring basin	cup at the top of the sprue that receives the poured metal	pl	zbiornik wlewowy	agent claude-opus-5-5 2026-12-19	agent	
+466	pour spout	funnel-like opening where liquid is poured into a mold	pl	lejek wlewowy	agent claude-opus-5-5 2026-12-19	agent-doubt	
+467	crucible	vessel in which metal is melted and from which it is poured	pl	tygiel	agent claude-opus-5-5 2026-12-19	agent	
+468	choke	narrowest section of the gating system, which limits the pour rate	pl	przekrój dławiący	agent claude-opus-5-5 2026-12-19	agent-doubt	describes the place in the gating system
+469	pour rate	amount of liquid entering the mold per second	pl	natężenie zalewania	agent claude-opus-5-5 2026-12-19	agent-doubt	by volume per second: prędkość zalewania is the speed of the stream
+470	riser	reservoir of extra metal that feeds a thick section while it freezes (also feeder)	pl	nadlew	agent claude-opus-5-5 2026-12-19	agent	
+471	feeder	reservoir or channel that supplies metal to a shrinking section of a casting	pl	zasilacz	agent claude-opus-5-5 2026-12-19	agent-doubt	the reservoir is also: nadlew
+472	hot spot	thick place that freezes last and tends to form shrinkage defects	pl	węzeł cieplny	agent claude-opus-5-5 2026-12-19	agent	
+473	junction	place where walls or ribs meet	pl	połączenie ścian	agent claude-opus-5-5 2026-12-19	agent-doubt	describes the place; węzeł alone is also a hot spot
+474	chill	metal insert that draws heat to make a spot freeze sooner; also over-hard metal from fast cooling	pl	ochładzalnik	agent claude-opus-5-5 2026-12-19	agent	the insert only; the over-hard metal is zabielenie
+475	porosity	many small holes left inside a casting by gas or shrinkage	pl	porowatość	agent claude-opus-5-5 2026-12-19	agent	
+476	tap drill	drill that makes the hole a tap then threads	pl	wiertło pod gwint	agent claude-opus-5-5 2026-12-19	agent	
+477	thread engagement	length or share of the thread that actually holds between screw and hole	pl	długość skręcenia	agent claude-opus-5-5 2026-12-19	agent	also: głębokość wkręcenia
+478	thread depth	length of full thread measured into the hole	pl	głębokość gwintu	agent claude-opus-5-5 2026-12-19	agent	check against the profile height, which is also called głębokość gwintu
+479	full thread	thread cut to its complete form, not the partial lead at the end	pl	gwint pełny	agent claude-opus-5-5 2026-12-19	agent	
+480	taper tap	hand tap with a long lead chamfer, used to start a thread	pl	gwintownik wstępny	agent claude-opus-5-5 2026-12-19	agent-doubt	the first tap of a hand set; the lead form differs by standard
+481	plug tap	tap with a medium lead chamfer for general use	pl	gwintownik zdzierak	agent claude-opus-5-5 2026-12-19	agent-doubt	the second tap of a hand set
+482	bottoming tap	tap with a very short lead chamfer that threads close to the bottom of a blind hole	pl	gwintownik wykańczak	agent claude-opus-5-5 2026-12-19	agent	the last tap of a hand set; also: gwintownik do otworów nieprzelotowych
+483	pipe thread	thread form for sealing pipe joints, often tapered	pl	gwint rurowy	agent claude-opus-5-5 2026-12-19	agent	
+484	clearance hole	hole slightly larger than the screw so it passes through freely	pl	otwór przejściowy	agent claude-opus-5-5 2026-12-19	agent	for a screw; not otwór przelotowy, which is a through hole
+485	through hole	hole that goes completely through the material	pl	otwór przelotowy	agent claude-opus-5-5 2026-12-19	agent	
+486	blind hole	hole that ends inside the material	pl	otwór nieprzelotowy	agent claude-opus-5-5 2026-12-19	agent	also: otwór ślepy
+487	spot face	shallow flat machined around a hole so a screw head or washer seats squarely	pl	planowanie pod łeb śruby	agent claude-opus-5-5 2026-12-19	agent-doubt	around a hole; a deep one is pogłębienie walcowe
+488	web	thin strip of material left between two holes, pockets or a hole and an edge	pl	mostek materiału	agent claude-opus-5-5 2026-12-19	agent-doubt	between two holes or pockets
+489	edge distance	distance from a hole centre to the nearest edge of the part	pl	odległość od krawędzi	agent claude-opus-5-5 2026-12-19	agent	
+490	cap screw	screw with a formed head, often with a hex socket	pl	śruba z łbem walcowym	agent claude-opus-5-5 2026-12-19	agent	
+491	deep pocket	pocket that is deep compared with its width or the tool diameter	pl	głęboka kieszeń	agent claude-opus-5-5 2026-12-19	agent	
+492	deep hole	hole that is long compared with its diameter	pl	głęboki otwór	agent claude-opus-5-5 2026-12-19	agent	
+493	thin wall	wall so thin that it bends or vibrates when cut or does not fill when molded	pl	cienka ścianka	agent claude-opus-5-5 2026-12-19	agent	
+494	inside corner	concave corner, which a round cutter cannot leave sharp	pl	naroże wewnętrzne	agent claude-opus-5-5 2026-12-19	agent	
+495	outside corner	convex corner of a part	pl	naroże zewnętrzne	agent claude-opus-5-5 2026-12-19	agent	
+496	floor edge	edge where a pocket floor meets its wall	pl	krawędź dna	agent claude-opus-5-5 2026-12-19	agent	
+497	overcut	material removed beyond the model surface (also over-cut)	pl	podcięcie materiału	agent claude-opus-5-5 2026-12-19	agent-doubt	too much removed; podcięcie alone is also the undercut
+498	material left	material still standing above the model surface after cutting	pl	materiał resztkowy	agent claude-opus-5-5 2026-12-19	agent	also: naddatek, which is the stock left on purpose
+499	flip	turn the part over to machine the other side in another setup	pl	obrócenie detalu	agent claude-opus-5-5 2026-12-19	agent	to the other side, in another setup
+500	re-clamp	release the part and clamp it again in a new position	pl	przemocować	agent claude-opus-5-5 2026-12-19	agent	
+501	ball end mill	end mill whose tip is a half sphere	pl	frez kulisty	agent claude-opus-5-5 2026-12-19	agent	
+502	lollipop cutter	cutter with a ball tip on a thinner neck, used to reach under overhangs	pl	frez kulisty z szyjką	agent claude-opus-5-5 2026-12-19	agent-doubt	shops also say: frez lollipop
+503	T-slot cutter	disc-shaped cutter on a narrow neck that widens the bottom of a slot	pl	frez do rowków teowych	agent claude-opus-5-5 2026-12-19	agent	
+504	T-slot	slot with a wider cross-section at the bottom, shaped like an inverted T	pl	rowek teowy	agent claude-opus-5-5 2026-12-19	agent	
+505	thread form	cross-section shape of a thread	pl	zarys gwintu	agent claude-opus-5-5 2026-12-19	agent	
+506	tool table	list of tools and their sizes that a program or control uses	pl	tabela narzędzi	agent claude-opus-5-5 2026-12-19	agent	
+507	sine plate	hinged plate set to an accurate angle with gauge blocks	pl	płyta sinusowa	agent claude-opus-5-5 2026-12-19	agent	also: liniał sinusowy (the bar)
+508	sine vise	vise on a sine plate, for clamping at an accurate angle	pl	imadło sinusowe	agent claude-opus-5-5 2026-12-19	agent	
+509	angle plate	right-angled block that holds work square to the table	pl	kątownik mocujący	agent claude-opus-5-5 2026-12-19	agent	
+510	tilting table	table that can be set or driven to an angle	pl	stół uchylny	agent claude-opus-5-5 2026-12-19	agent	
+511	rotary table	table that turns the work about an axis, by hand or under control	pl	stół obrotowy	agent claude-opus-5-5 2026-12-19	agent	
+512	flood coolant	generous stream of cutting fluid over the cut	pl	chłodzenie zalewowe	agent claude-opus-5-5 2026-12-19	agent	
+513	mist coolant	fine spray of cutting fluid carried by air	pl	chłodzenie mgłą olejową	agent claude-opus-5-5 2026-12-19	agent	also: mgła chłodząca
+514	air blast	jet of compressed air that clears chips and cools	pl	nadmuch powietrza	agent claude-opus-5-5 2026-12-19	agent	
+515	chip room	space for chips to collect or escape as the tool cuts	pl	przestrzeń na wióry	agent claude-opus-5-5 2026-12-19	agent-doubt	
+516	quench	cool hot steel quickly to harden it	pl	hartować	agent claude-opus-5-5 2026-12-19	agent	the fast cooling step itself: chłodzić szybko; hardening as a whole has the same word family
+517	hardening	heat treatment that makes a metal harder	pl	hartowanie	agent claude-opus-5-5 2026-12-19	agent	by heating and fast cooling; utwardzanie is any hardening, also of resin
+518	machining intent	what the user states about material, machine, directions and finish before a part is rated	pl	założenia obróbki	agent claude-opus-5-5 2026-12-19	agent-doubt	product word: what the user states before the rating
+519	finding	one problem or note that a check reports about a part or program	pl	uwaga	agent claude-opus-5-5 2026-12-19	agent	product word: one reported problem
+520	verdict	overall judgement a check gives for a part	pl	ocena ogólna	agent claude-opus-5-5 2026-12-19	agent	product word
+521	bend relief	small notch at the end of a bend that stops the material tearing	pl	podcięcie odciążające gięcia	agent claude-opus-5-5 2026-12-19	agent-doubt	also: wycięcie odciążające
+522	punch	tool that shears or forms sheet by pressing into a die; also to make a hole that way	pl	stempel	agent claude-opus-5-5 2026-12-19	agent	the tool; to punch a hole is wykrawać
+523	press brake	machine that bends sheet between a punch and a die	pl	prasa krawędziowa	agent claude-opus-5-5 2026-12-19	agent	
+524	bend allowance	length of sheet that a bend takes up, counted when the flat pattern is laid out	pl	naddatek na gięcie	agent claude-opus-5-5 2026-12-19	agent	not the bend deduction
+525	parameter	named value that features and dimensions refer to	pl	parametr	agent claude-opus-5-5 2026-12-19	agent	
+526	expression	formula that gives a value from numbers and parameters	pl	wyrażenie	agent claude-opus-5-5 2026-12-19	agent	
+527	formula	calculation typed into a value field	pl	formuła	agent claude-opus-5-5 2026-12-19	agent	also: wzór
+528	parameter table	list of a design's parameters with their values	pl	tabela parametrów	agent claude-opus-5-5 2026-12-19	agent	
+529	relation	rule that links one value to others	pl	relacja	agent claude-opus-5-5 2026-12-19	agent	also: zależność
+530	driven dimension	reference dimension that only reports a size and cannot set it	pl	wymiar sterowany	agent claude-opus-5-5 2026-12-19	agent	also: wymiar referencyjny
+531	sketch dimension	size or angle that controls sketch geometry	pl	wymiar szkicu	agent claude-opus-5-5 2026-12-19	agent	
+532	feed move	move made at the programmed cutting speed of travel	pl	ruch roboczy	agent claude-opus-5-5 2026-12-19	agent	
+533	canned cycle	built-in control routine that runs a whole drilling or tapping sequence from one command	pl	cykl stały	agent claude-opus-5-5 2026-12-19	agent	also: cykl obróbkowy
+534	subprogram	separate block of program that the main program calls	pl	podprogram	agent claude-opus-5-5 2026-12-19	agent	
+535	macro	control program that uses variables, arithmetic and conditions	pl	makro	agent claude-opus-5-5 2026-12-19	agent	
+536	control dialect	the particular variant of G-code that one maker's control accepts	pl	dialekt sterowania	agent claude-opus-5-5 2026-12-19	agent	
+537	word	one letter and its number in an NC program	pl	słowo	agent claude-opus-5-5 2026-12-19	agent	in an NC program
+538	decimal point	the separator in a number, which some controls require to read a length in full units	pl	kropka dziesiętna	agent claude-opus-5-5 2026-12-19	agent	the NC character is a point, so not przecinek
+539	machine position	position measured from the machine's own zero	pl	pozycja maszynowa	agent claude-opus-5-5 2026-12-19	agent	
+540	incremental	positions given as a distance from the previous position	pl	przyrostowo	agent claude-opus-5-5 2026-12-19	agent	adjective: przyrostowy
+541	coordinate rotation	control function that turns the programmed coordinates about a point	pl	obrót układu współrzędnych	agent claude-opus-5-5 2026-12-19	agent	
+542	polar coordinates	positions given as a radius and an angle	pl	współrzędne biegunowe	agent claude-opus-5-5 2026-12-19	agent	
+543	air cut	trial run with the tool clear of the material	pl	przejazd na sucho	agent claude-opus-5-5 2026-12-19	agent	the tool is clear of the material
+544	deviation	difference between the simulated part and the model	pl	odchyłka	agent claude-opus-5-5 2026-12-19	agent	
+545	stock block	rectangular piece of raw material that a simulation starts from	pl	blok półfabrykatu	agent claude-opus-5-5 2026-12-19	agent-doubt	
+546	colour map	part view coloured by how far each place differs from the model	pl	mapa kolorów	agent claude-opus-5-5 2026-12-19	agent	
+547	laser cutting	cutting sheet with a focused laser beam	pl	cięcie laserowe	agent claude-opus-5-5 2026-12-19	agent	
+548	plasma cutting	cutting conductive metal with a jet of ionised gas	pl	cięcie plazmowe	agent claude-opus-5-5 2026-12-19	agent	
+549	waterjet cutting	cutting with a very fast jet of water, usually carrying abrasive	pl	cięcie wodą	agent claude-opus-5-5 2026-12-19	agent	also: cięcie strumieniem wody
+550	abrasive	hard grit added to a waterjet so that it can cut hard material	pl	ścierniwo	agent claude-opus-5-5 2026-12-19	agent	
+551	pierce height	height of the torch above the sheet while it starts the hole	pl	wysokość przebijania	agent claude-opus-5-5 2026-12-19	agent	
+552	pierce delay	wait after starting the arc or jet until it has gone through	pl	opóźnienie przebijania	agent claude-opus-5-5 2026-12-19	agent	also: czas przebijania
+553	cut height	height of the cutting head above the sheet while cutting	pl	wysokość cięcia	agent claude-opus-5-5 2026-12-19	agent	
+554	torch height control	system that keeps the plasma torch at the set height by sensing the arc	pl	regulacja wysokości palnika	agent claude-opus-5-5 2026-12-19	agent	
+555	assist gas	gas that blows molten material out of a laser cut and protects it	pl	gaz pomocniczy	agent claude-opus-5-5 2026-12-19	agent	also: gaz tnący
+556	overburn	extra travel past the start of a cut hole so that the slug falls free	pl	przejazd poza punkt początkowy	agent claude-opus-5-5 2026-12-19	agent-doubt	describes the extra travel
+557	jet lag	trailing of the lower part of a waterjet behind the upper part	pl	opóźnienie strumienia	agent claude-opus-5-5 2026-12-19	agent-doubt	
+558	taper compensation	tilting or adjusting the head to counter the slant of the cut edge	pl	kompensacja stożkowości	agent claude-opus-5-5 2026-12-19	agent-doubt	
+559	micro-joint	tiny uncut link that keeps a cut part in the sheet	pl	mikrozłącze	agent claude-opus-5-5 2026-12-19	agent	also: mikromostek
+560	skeleton	leftover sheet after the parts are cut out	pl	ażur	agent claude-opus-5-5 2026-12-19	agent	
+561	slug	piece that drops out when a closed contour is cut	pl	wypadek	agent claude-opus-5-5 2026-12-19	agent-doubt	the piece that drops out
+562	marking	shallow scoring or engraving pass that does not cut through	pl	znakowanie	agent claude-opus-5-5 2026-12-19	agent	also: trasowanie (layout lines)
+563	cut order	sequence in which the contours of a sheet are cut	pl	kolejność cięcia	agent claude-opus-5-5 2026-12-19	agent	
+564	wire offset	sideways shift of the path by the wire radius plus spark gap	pl	przesunięcie drutu	agent claude-opus-5-5 2026-12-19	agent-doubt	also: korekcja promienia drutu
+565	wire guide	fitting that holds and positions the EDM wire above or below the work	pl	prowadnik drutu	agent claude-opus-5-5 2026-12-19	agent	
+566	threading point	place where the wire is threaded to start a cut	pl	punkt nawlekania drutu	agent claude-opus-5-5 2026-12-19	agent-doubt	
+567	ruled surface	surface made of straight lines joining two curves	pl	powierzchnia prostokreślna	agent claude-opus-5-5 2026-12-19	agent	
+568	floating plate	middle plate of a three-plate mold: the fixed side of the cavity, which parts from the sprue plate to free the runner	pl	płyta pływająca	agent claude-opus-5-5 2026-12-19	agent-doubt	describes the plate; also: płyta pośrednia

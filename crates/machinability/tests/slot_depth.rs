@@ -146,13 +146,13 @@ fn material_groups_and_general_ratio() {
 }
 
 #[test]
-fn material_ratios_and_pending_source_are_explicit() {
+fn material_ratios_and_checked_source_are_explicit() {
     let table = machinability::material::table().expect("materials");
     for m in table.materials.values() {
         let expected = matches!(m.group.as_str(), "P" | "M" | "K" | "S").then_some(1.0);
         assert_eq!(m.slot_depth_ratio, expected, "{}", m.name);
     }
     let r = machinability::rules::rules().expect("rules");
-    assert!(!r.rules["MACH-SLOT-DEPTH"].source_checked);
+    assert!(r.rules["MACH-SLOT-DEPTH"].source_checked);
     assert_eq!(r.rules["MACH-SLOT-DEPTH"].pages, vec!["4.69"]);
 }

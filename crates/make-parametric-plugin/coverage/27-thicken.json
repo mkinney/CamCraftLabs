@@ -1,0 +1,126 @@
+{
+ "kind": "surface.thicken",
+ "description": "surface.thicken: the thickness.",
+ "design": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "name": "S"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      0
+     ],
+     [
+      20,
+      0
+     ]
+    ],
+    "ids": [
+     "l1"
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "surface.extrude",
+   "params": {
+    "sketch": "S",
+    "curves": [
+     "l1"
+    ],
+    "distance": 10,
+    "body_name": "Sheet"
+   }
+  },
+  {
+   "command": "surface.thicken",
+   "params": {
+    "bodies": [
+     "Sheet"
+    ],
+    "thickness": 2,
+    "name": "Thick",
+    "body_name": "Part"
+   }
+  }
+ ],
+ "inputs": {
+  "Thick": [
+   {
+    "field": "Thickness",
+    "quantity": "length"
+   }
+  ]
+ },
+ "parameters": [
+  {
+   "name": "cov_thickness",
+   "owner": "Thick",
+   "field": "Thickness",
+   "to": "3 mm"
+  }
+ ],
+ "reference": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "name": "S"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      0
+     ],
+     [
+      20,
+      0
+     ]
+    ],
+    "ids": [
+     "l1"
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "surface.extrude",
+   "params": {
+    "sketch": "S",
+    "curves": [
+     "l1"
+    ],
+    "distance": 10,
+    "body_name": "Sheet"
+   }
+  },
+  {
+   "command": "surface.thicken",
+   "params": {
+    "bodies": [
+     "Sheet"
+    ],
+    "thickness": 3,
+    "name": "Thick",
+    "body_name": "Part"
+   }
+  }
+ ]
+}

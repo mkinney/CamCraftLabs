@@ -6,6 +6,7 @@ use crate::brep::Brep;
 use crate::geom::{Mesh, V, add, cross, dot, scale, unit};
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::Settings;
+use crate::text::{f1, f2, face_near, tr};
 use std::collections::BTreeMap;
 
 /// At most this many samples of a face are probed.
@@ -70,13 +71,18 @@ pub fn thin(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings)
         let tall = h > 0.0 && h / t > s.max_wall_ratio;
         let (measure, limit) = if tall {
             (
-                format!("height {h:.1} mm, thickness {t:.2} mm: ratio {:.1}", h / t),
-                format!("ratio {} or less", s.max_wall_ratio),
+                tr!(
+                    "wall.tall.measure",
+                    height = f1(h),
+                    t = f2(t),
+                    ratio = f1(h / t)
+                ),
+                tr!("limit.ratio", limit = s.max_wall_ratio),
             )
         } else {
             (
-                format!("thickness {t:.2} mm"),
-                format!("{} mm or more", s.min_wall),
+                tr!("wall.thin.measure", t = f2(t)),
+                tr!("limit.mm", limit = s.min_wall),
             )
         };
         out.push(hit(
@@ -84,20 +90,15 @@ pub fn thin(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings)
             HitSpec {
                 rule: "MACH-THIN-WALL",
                 severity: None,
-                what: format!(
-                    "face {id} is {t:.2} mm thick{}",
-                    if h > 0.0 {
-                        format!(" and {h:.1} mm high")
-                    } else {
-                        String::new()
-                    }
-                ),
-                detail: format!(
-                    "face {id}{} near {}",
-                    opp.map(|o| format!(" (other side: face {o})"))
-                        .unwrap_or_default(),
-                    p3(at)
-                ),
+                what: if h > 0.0 {
+                    tr!("wall.high.what", face = id, t = f2(t), height = f1(h))
+                } else {
+                    tr!("wall.what", face = id, t = f2(t))
+                },
+                detail: match opp {
+                    Some(o) => tr!("place.wall", face = id, other = o, at = p3(at)),
+                    None => face_near(id, &p3(at)),
+                },
                 measure: Some((measure, limit)),
                 extra: String::new(),
                 faces: [Some(id), opp].into_iter().flatten().collect(),
@@ -161,10 +162,18 @@ pub fn deep(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings)
                 HitSpec {
                     rule: "MACH-DEEP-NARROW",
                     severity: None,
-                    what: format!("pocket or slot floor (face {face}) is {depth:.1} mm deep and {width:.1} mm wide"),
-                    detail: format!("face {face} near {}", p3(at)),
-                    measure: Some((format!("depth {ratio:.1} x width"), format!("{} x", s.max_depth_ratio))),
-                    extra: format!("A tool narrower than {width:.1} mm must reach {depth:.1} mm."),
+                    what: tr!(
+                        "pocket.what",
+                        face = face,
+                        depth = f1(depth),
+                        width = f1(width)
+                    ),
+                    detail: face_near(face, &p3(at)),
+                    measure: Some((
+                        tr!("pocket.measure", ratio = f1(ratio)),
+                        format!("{} x", s.max_depth_ratio),
+                    )),
+                    extra: tr!("pocket.why", width = f1(width), depth = f1(depth)),
                     faces: vec![face],
                     at,
                 },

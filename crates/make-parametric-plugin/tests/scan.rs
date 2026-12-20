@@ -93,8 +93,8 @@ fn four_equal_holes_make_one_ticked_group_named_for_the_m6_clearance_drill() {
     assert_eq!(holes.display, "6.6 mm");
     // The parameter keeps the number as written, with the input's unit.
     assert_eq!(
-        (holes.expression.as_str(), holes.unit.as_str()),
-        ("6.6", "mm")
+        (holes.expression.as_str(), holes.unit.as_deref()),
+        ("6.6", Some("mm"))
     );
     let depth = by_name(&groups, "hole_depth");
     assert!(depth.ticked);
@@ -139,6 +139,23 @@ fn a_value_used_once_is_unticked_unless_it_is_a_main_size() {
     assert!(groups[first_unticked..].iter().all(|g| !g.ticked));
     let ids: Vec<String> = (1..=groups.len()).map(|k| format!("g{k}")).collect();
     assert_eq!(groups.iter().map(|g| g.id.clone()).collect::<Vec<_>>(), ids);
+}
+
+/// `Extrude1` and `Box1` are SolidCraft's own names, not names the user gave.
+#[test]
+fn a_feature_the_user_did_not_name_is_named_by_its_type() {
+    let mut doc = common::doc();
+    doc["timeline"][10]["name"] = "Box1".into();
+    let mut list = common::list();
+    for r in list["parameters"].as_array_mut().expect("rows") {
+        if r["feature"] == "Block" {
+            r["feature"] = "Box1".into();
+        }
+    }
+    let groups = make_parametric_plugin::scan_replies(&doc, &common::details(), &list);
+    for main in ["plate_thickness", "box_length", "box_width", "box_height"] {
+        assert!(by_name(&groups, main).ticked, "{main} is a main size");
+    }
 }
 
 #[test]

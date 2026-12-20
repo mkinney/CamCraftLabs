@@ -5,6 +5,7 @@
 //! Provenance: our own geometry (the side faces in `hole_side`, axis-to-axis distances for two
 //! holes, rays to confirm the material); the ratios and their source are in data/mold/rules.json.
 
+use crate::catalog::{f2, faces_near, sentences, tr};
 use crate::hit::{Hit, HitSpec, face_list, hit, p3};
 use crate::hole_side::{Side, nearest_side};
 use crate::rules::Rules;
@@ -47,9 +48,7 @@ pub fn validate(brep: &Brep, s: &Settings) -> Result<(), String> {
     let holes = holes(brep, &[]);
     for f in &s.threaded_faces {
         if !holes.iter().any(|g| g.faces.contains(f)) {
-            return Err(format!(
-                "threaded face F{f} is not the wall of a hole of the part"
-            ));
+            return Err(tr!("hole_edge.not_a_hole", face = f));
         }
     }
     Ok(())
@@ -158,22 +157,17 @@ fn severity(s: &Settings) -> Severity {
 }
 
 fn extra(s: &Settings, lim: &Limits, threaded: bool) -> String {
-    let mut t = String::new();
+    let mut all = Vec::new();
     if threaded {
-        t.push_str(&format!(
-            "A hole is named as threaded, so the web must be {} x the diameter. ",
-            lim.thread
-        ));
+        all.push(tr!("hole_edge.threaded", ratio = lim.thread));
     }
     if !s.glass_filled {
-        t.push_str("The source covers glass-filled plastics; in an unfilled plastic this is a note (our own choice). ");
+        all.push(tr!("hole_edge.unfilled"));
     }
     if let Some(rim) = lim.thick_rim {
-        t.push_str(&format!(
-            "A thickened rim round the hole stays within MOLD-THICK up to {rim:.2} mm."
-        ));
+        all.push(tr!("hole_edge.rim", max = f2(rim)));
     }
-    t.trim_end().to_string()
+    sentences(&all)
 }
 
 fn side_hit(rules: &Rules, s: &Settings, lim: &Limits, g: &CylGroup, side: Side, need: f64) -> Hit {
@@ -185,17 +179,22 @@ fn side_hit(rules: &Rules, s: &Settings, lim: &Limits, g: &CylGroup, side: Side,
         HitSpec {
             rule: RULE,
             severity: Some(severity(s)),
-            what: format!(
-                "hole D{d:.2} ({}) at {} leaves a web of {:.2} mm to the edge F{}",
-                face_list(&g.faces),
-                p3(g.centre),
-                side.web,
-                side.face
+            what: tr!(
+                "hole_edge.what",
+                d = f2(d),
+                faces = face_list(&g.faces),
+                at = p3(g.centre),
+                web = f2(side.web),
+                edge = side.face
             ),
-            detail: format!("faces {} near {}", face_list(&faces), p3(g.centre)),
+            detail: faces_near(&faces, g.centre),
             measure: Some((
-                format!("web {:.2} mm ({:.2} x D)", side.web, side.web / d),
-                format!("{:.2} mm or more ({} x D)", need, need / d),
+                tr!(
+                    "hole_edge.measure",
+                    web = f2(side.web),
+                    times = f2(side.web / d)
+                ),
+                tr!("hole_edge.limit", min = f2(need), ratio = need / d),
             )),
             extra: extra(s, lim, threaded),
             first_fix: None,
@@ -226,19 +225,25 @@ fn pair_hit(
         HitSpec {
             rule: RULE,
             severity: Some(severity(s)),
-            what: format!(
-                "holes D{:.2} ({}) at {} and D{:.2} ({}) at {} leave a web of {web:.2} mm between them",
-                2.0 * a.radius,
-                face_list(&a.faces),
-                p3(a.centre),
-                2.0 * b.radius,
-                face_list(&b.faces),
-                p3(b.centre)
+            what: tr!(
+                "hole_edge.pair.what",
+                da = f2(2.0 * a.radius),
+                a = face_list(&a.faces),
+                at = p3(a.centre),
+                db = f2(2.0 * b.radius),
+                b = face_list(&b.faces),
+                bt = p3(b.centre),
+                web = f2(web)
             ),
-            detail: format!("faces {} near {}", face_list(&faces), p3(at)),
+            detail: faces_near(&faces, at),
             measure: Some((
-                format!("web {web:.2} mm ({:.2} x the larger D)", web / d),
-                format!("{need:.2} mm or more ({} x D{d:.2})", need / d),
+                tr!("hole_edge.pair.measure", web = f2(web), times = f2(web / d)),
+                tr!(
+                    "hole_edge.pair.limit",
+                    min = f2(need),
+                    ratio = need / d,
+                    d = f2(d)
+                ),
             )),
             extra: extra(s, lim, threaded),
             first_fix: None,

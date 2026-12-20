@@ -1,8 +1,8 @@
 //! The bend radius of a bent sheet part against the least one its material takes (MACH-SHEET-BEND,
 //! CamCraftLabs#642), and the bends with no inside radius, which have no inside cylinder face.
 //! Provenance: our own geometry on the reader's faces; the least radius is k x the thickness, with
-//! k from Bralla, Design for Manufacturability Handbook, and Bowman, Sheet Metal Work
-//! (data/machinability/materials.json, `bend_k`).
+//! k from Bralla, Design for Manufacturability Handbook, 2nd ed., Table 3.4.1, p. 3.62, and Bowman,
+//! Sheet Metal Work, Table 10 (data/machinability/materials.json, `bend_k`).
 
 use crate::brep::{Brep, Edge, Face, edge_dir};
 use crate::corners::is_concave;

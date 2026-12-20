@@ -2,8 +2,8 @@
   "severity": "costly",
   "title": "Bored hole reach and chip room",
   "why": "A long boring bar deflects. A blind bored hole also needs room below the finished wall for chips and tool clearance. Geometry alone does not say whether a hole is bored or circular-milled.",
-  "source": "Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), boring guidelines as given in CamCraftLabs#638",
-  "source_checked": false,
+  "source": "Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.5 machined round holes: reach of conventional and solid carbide boring bars, stepped diameters to shorten the bored length, a blind bored hole roughed deeper for chip room",
+  "source_checked": true,
   "pages": [
     "4.47, 4.52-4.53"
   ],
@@ -25,6 +25,5 @@
       "trade_off": "The part no longer seals; allow clearance under the part for the tool to break through.",
       "when": "through_hole"
     }
-  ],
-  "pages_open": "The pages are those CamCraftLabs#638 gives; its author could not open the book."
+  ]
 }

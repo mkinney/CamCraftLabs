@@ -249,7 +249,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 247	compensation	control-side adjustment for tool radius or length	cs			needs book source	no termbase entry in the shop sense
 248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	cs			needs book source	accepted entry has no term in this language
 249	fixed jaw	the jaw of a vise that does not move	cs			needs book source	accepted entry has no term in this language
-250	spindle speed	rotation speed of the spindle, in revolutions per minute	cs	rotační rychlost	IATE 1154506	medium	
+250	spindle speed	rotation speed of the spindle, in revolutions per minute	cs	rotační rychlost	IATE 1154506	low	x-check 2026-12-19: shops give spindle speed as otáčky; suggested: otáčky vřetena (needs a source and a native check); was medium
 251	torch	the plasma or flame cutting head	cs			needs book source	no termbase entry in the shop sense
 252	dovetail	angled locating form used to grip the work	cs			needs book source	accepted entry has no term in this language
 253	silhouette	outline of the part seen from the tool axis	cs			needs book source	no termbase entry in the shop sense

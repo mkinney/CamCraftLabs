@@ -1,0 +1,305 @@
+{
+ "kind": "example: bracket",
+ "description": "An angle bracket: a plate 80 x 50 x 8 with an upright 80 x 8 x 40, two rows of through holes D6.6 (each a rectangular pattern of 4 at 20 mm), and the two free corners rounded R5. Make Parametric groups the two hole diameters, the two quantities and the two spacings; five parameters are made and changed together, and the bracket rebuilds like the one drawn with the new numbers.",
+ "design": [
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 80,
+    "width": 50,
+    "height": 8,
+    "corner": [
+     0,
+     0,
+     0
+    ],
+    "name": "Plate",
+    "body_name": "Bracket"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 80,
+    "width": 8,
+    "height": 40,
+    "corner": [
+     0,
+     0,
+     8
+    ],
+    "operation": "join",
+    "name": "Upright"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     10,
+     22,
+     8
+    ],
+    "diameter": 6.6,
+    "name": "Hole1"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     10,
+     40,
+     8
+    ],
+    "diameter": 6.6,
+    "name": "Hole2"
+   }
+  },
+  {
+   "command": "solid.pattern.rectangular",
+   "params": {
+    "features": [
+     "Hole1"
+    ],
+    "dir1": [
+     1,
+     0,
+     0
+    ],
+    "count1": 4,
+    "spacing1": 20,
+    "name": "Row1"
+   }
+  },
+  {
+   "command": "solid.pattern.rectangular",
+   "params": {
+    "features": [
+     "Hole2"
+    ],
+    "dir1": [
+     1,
+     0,
+     0
+    ],
+    "count1": 4,
+    "spacing1": 20,
+    "name": "Row2"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      0,
+      50,
+      4
+     ],
+     [
+      80,
+      50,
+      4
+     ]
+    ],
+    "radius": 5,
+    "name": "Corners"
+   }
+  }
+ ],
+ "inputs": {
+  "Hole1": [
+   {
+    "field": "Diameter",
+    "quantity": "length"
+   }
+  ],
+  "Hole2": [
+   {
+    "field": "Diameter",
+    "quantity": "length"
+   }
+  ],
+  "Row1": [
+   {
+    "field": "Quantity",
+    "quantity": "count"
+   },
+   {
+    "field": "Spacing",
+    "quantity": "length"
+   }
+  ],
+  "Row2": [
+   {
+    "field": "Quantity",
+    "quantity": "count"
+   },
+   {
+    "field": "Spacing",
+    "quantity": "length"
+   }
+  ],
+  "Corners": [
+   {
+    "field": "Radius",
+    "quantity": "length"
+   }
+  ],
+  "Upright": [
+   {
+    "field": "Length",
+    "quantity": "length"
+   },
+   {
+    "field": "Width",
+    "quantity": "length"
+   },
+   {
+    "field": "Height",
+    "quantity": "length"
+   }
+  ]
+ },
+ "parameters": [
+  {
+   "name": "bolt_clearance",
+   "owner": "Hole1",
+   "field": "Diameter",
+   "to": "9 mm"
+  },
+  {
+   "name": "holes_per_row",
+   "owner": "Row1",
+   "field": "Quantity",
+   "to": "3"
+  },
+  {
+   "name": "hole_pitch",
+   "owner": "Row1",
+   "field": "Spacing",
+   "to": "25 mm"
+  },
+  {
+   "name": "corner_radius",
+   "owner": "Corners",
+   "field": "Radius",
+   "to": "8 mm"
+  },
+  {
+   "name": "upright_height",
+   "owner": "Upright",
+   "field": "Height",
+   "to": "55 mm"
+  }
+ ],
+ "reference": [
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 80,
+    "width": 50,
+    "height": 8,
+    "corner": [
+     0,
+     0,
+     0
+    ],
+    "name": "Plate",
+    "body_name": "Bracket"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 80,
+    "width": 8,
+    "height": 55,
+    "corner": [
+     0,
+     0,
+     8
+    ],
+    "operation": "join",
+    "name": "Upright"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     10,
+     22,
+     8
+    ],
+    "diameter": 9,
+    "name": "Hole1"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     10,
+     40,
+     8
+    ],
+    "diameter": 9,
+    "name": "Hole2"
+   }
+  },
+  {
+   "command": "solid.pattern.rectangular",
+   "params": {
+    "features": [
+     "Hole1"
+    ],
+    "dir1": [
+     1,
+     0,
+     0
+    ],
+    "count1": 3,
+    "spacing1": 25,
+    "name": "Row1"
+   }
+  },
+  {
+   "command": "solid.pattern.rectangular",
+   "params": {
+    "features": [
+     "Hole2"
+    ],
+    "dir1": [
+     1,
+     0,
+     0
+    ],
+    "count1": 3,
+    "spacing1": 25,
+    "name": "Row2"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      0,
+      50,
+      4
+     ],
+     [
+      80,
+      50,
+      4
+     ]
+    ],
+    "radius": 8,
+    "name": "Corners"
+   }
+  }
+ ],
+ "radii": "Bracket"
+}

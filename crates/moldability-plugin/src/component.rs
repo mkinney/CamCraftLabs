@@ -251,8 +251,9 @@ fn checked(
     s: &mold::Settings,
     marks: &[Value],
     bodies: &[String],
+    memory: machinability_plugin::Memory,
 ) -> Result<crate::Checked, PluginError> {
-    crate::check_marked(text, s, marks, bodies, &model_faces(bodies))
+    crate::check_within(text, s, marks, bodies, &model_faces(bodies), Some(memory))
         .map_err(PluginError::Unsupported)
 }
 
@@ -293,7 +294,7 @@ fn run_check(params: &Value) -> Result<crate::Checked, PluginError> {
     control::progress(0.1, t("progress.exporting"));
     let text = export()?;
     control::progress(0.3, t("progress.checking"));
-    let mut checked = checked(&text, &s, &marks, &bodies)?;
+    let mut checked = checked(&text, &s, &marks, &bodies, limits::memory())?;
     drop(text);
     draw(std::mem::take(&mut checked.cells))?;
     keep(Last::new(&token, shape, t("status.checked")))?;
@@ -384,6 +385,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
 }
 
 mod apply;
+mod limits;
 mod make;
 mod panel;
 

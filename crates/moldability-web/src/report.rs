@@ -7,7 +7,7 @@ use crate::stl;
 use machinability::brep::Brep;
 use machinability::groups;
 use machinability_web::abi::step_text;
-use machinability_web::report::{check_size, error, faces, reader};
+use machinability_web::report::{error, faces, reader};
 use machinability_web::step;
 use mold::settings::{parse_pull, parse_side_actions, process_and_material};
 use mold::{Settings, cards, cast, data, material, rotational, rubber};
@@ -126,7 +126,6 @@ pub fn check_json(name: &str, file: &[u8], options: &str) -> String {
     let run = || -> Result<Value, String> {
         let (s, stl_unit) = settings(options)?;
         let (brep, unit) = read(name, file, stl_unit)?;
-        check_size(&brep)?;
         let c = mold::check(name, &brep, &s)?;
         let (cards, groups, of) = cards::cards(&brep, &c);
         let (lo, hi) = brep.bbox();

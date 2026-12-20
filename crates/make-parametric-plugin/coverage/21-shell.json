@@ -1,0 +1,82 @@
+{
+ "kind": "solid.shell",
+ "description": "solid.shell: the wall thickness.",
+ "design": [
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 40,
+    "width": 30,
+    "height": 20,
+    "corner": [
+     0,
+     0,
+     0
+    ],
+    "name": "Base",
+    "body_name": "Part"
+   }
+  },
+  {
+   "command": "solid.shell",
+   "params": {
+    "faces": [
+     [
+      20,
+      15,
+      20
+     ]
+    ],
+    "thickness": 2,
+    "name": "Hollow"
+   }
+  }
+ ],
+ "inputs": {
+  "Hollow": [
+   {
+    "field": "Thickness",
+    "quantity": "length"
+   }
+  ]
+ },
+ "parameters": [
+  {
+   "name": "cov_wall",
+   "owner": "Hollow",
+   "field": "Thickness",
+   "to": "3 mm"
+  }
+ ],
+ "reference": [
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 40,
+    "width": 30,
+    "height": 20,
+    "corner": [
+     0,
+     0,
+     0
+    ],
+    "name": "Base",
+    "body_name": "Part"
+   }
+  },
+  {
+   "command": "solid.shell",
+   "params": {
+    "faces": [
+     [
+      20,
+      15,
+      20
+     ]
+    ],
+    "thickness": 3,
+    "name": "Hollow"
+   }
+  }
+ ]
+}

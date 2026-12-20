@@ -7,6 +7,7 @@ use crate::brep::{Brep, Face};
 use crate::geom::{V, add, cross, dot, scale, sub, unit};
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::Settings;
+use crate::text::{f2, tr};
 
 fn centre(brep: &Brep) -> V {
     let (lo, hi) = brep.bbox();
@@ -34,16 +35,13 @@ pub fn thin(rules: &Rules, brep: &Brep, s: &Settings) -> Option<Hit> {
         HitSpec {
             rule: "MACH-THIN-PART",
             severity: None,
-            what: format!("the part is {t:.2} mm thick along {axis}"),
-            detail: format!("whole part, centre {}", p3(centre(brep))),
+            what: tr!("grip.what", t = f2(t), axis = axis),
+            detail: tr!("place.whole", at = p3(centre(brep))),
             measure: Some((
-                format!("thickness {t:.2} mm"),
-                format!("{} mm or more to grip in a vise", s.min_grip),
+                tr!("wall.thin.measure", t = f2(t)),
+                tr!("grip.limit", grip = s.min_grip),
             )),
-            extra: format!(
-                "A vise needs about {} mm of the part between its jaws, and the cut must stay above the jaws; this part is {t:.2} mm thick in all.",
-                s.min_grip
-            ),
+            extra: tr!("grip.why", grip = s.min_grip, t = f2(t)),
             faces,
             at: centre(brep),
         },
@@ -106,15 +104,9 @@ pub fn clamp(rules: &Rules, brep: &Brep, s: &Settings) -> Option<Hit> {
         HitSpec {
             rule: "MACH-CLAMP",
             severity: None,
-            what: "no two parallel faces to hold the finished part in a vise".into(),
-            detail: format!("whole part, centre {}", p3(at)),
-            measure: Some((
-                "no parallel pair".into(),
-                format!(
-                    "two opposite flat faces that overlap by {0} x {0} mm or more",
-                    s.min_grip
-                ),
-            )),
+            what: tr!("clamp.what"),
+            detail: tr!("place.whole", at = p3(at)),
+            measure: Some((tr!("clamp.measure"), tr!("clamp.limit", grip = s.min_grip))),
             extra: String::new(),
             faces: Vec::new(),
             at,

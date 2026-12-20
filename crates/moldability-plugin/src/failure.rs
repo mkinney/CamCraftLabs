@@ -43,9 +43,11 @@ pub fn plain(f: &Failure) -> Plain {
         Failure::InvalidInput { reason, .. } => (reason.clone(), "failure.input.todo"),
         Failure::Trap(r) => (tf("failure.trap", &[("reason", r)]), "failure.trap.todo"),
         Failure::Cancelled => (t("failure.cancelled").into(), "failure.cancelled.todo"),
-        // The plugin's own two refusals, known by their text in the user's language.
+        // The plugin's own refusals, known by their text in the user's language.
         Failure::Unsupported(r) if r == t("error.no_body") => (r.clone(), "failure.no_body.todo"),
-        Failure::Unsupported(r) if is_filled(t("error.too_large"), r) => {
+        Failure::Unsupported(r)
+            if is_filled(t("error.too_large"), r) || is_filled(t("error.memory"), r) =>
+        {
             (r.clone(), "failure.limit.todo")
         }
         Failure::Unsupported(r) => (r.clone(), "failure.unsupported.todo"),

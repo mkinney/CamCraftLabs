@@ -1,0 +1,112 @@
+{
+ "kind": "solid.revolve",
+ "description": "solid.revolve: the angle.",
+ "design": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "name": "Section"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      10,
+      0
+     ],
+     [
+      15,
+      0
+     ],
+     [
+      15,
+      5
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "axis": "y",
+    "angle": 270,
+    "name": "Turned",
+    "body_name": "Part"
+   }
+  }
+ ],
+ "inputs": {
+  "Turned": [
+   {
+    "field": "Angle",
+    "quantity": "angle"
+   }
+  ]
+ },
+ "parameters": [
+  {
+   "name": "cov_angle",
+   "owner": "Turned",
+   "field": "Angle",
+   "to": "180 deg"
+  }
+ ],
+ "reference": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "name": "Section"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      10,
+      0
+     ],
+     [
+      15,
+      0
+     ],
+     [
+      15,
+      5
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "axis": "y",
+    "angle": 180,
+    "name": "Turned",
+    "body_name": "Part"
+   }
+  }
+ ]
+}

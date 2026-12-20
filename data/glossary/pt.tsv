@@ -3,7 +3,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 1	tool	cutting tool held in the spindle or turret (also: a software command or tool)	pt	ferramenta	IATE 1626955	high	
 2	face	a bounded surface of a solid; in CAM also the operation that flattens the top of the stock	pt			needs book source	no termbase entry in the shop sense
 3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	pt			needs book source	no termbase entry in the shop sense
-4	stock	the raw block, bar or plate that the part is cut from	pt	matéria-prima	IATE 1629528	low	
+4	stock	the raw block, bar or plate that the part is cut from	pt	matéria-prima	IATE 1629528	low	x-check 2026-12-19: raw material, not the blank; suggested: peça em bruto (needs a source and a native check)
 5	body	one solid or surface object in a design (also the body of a tool holder)	pt			needs book source	no termbase entry in the shop sense
 6	post	the post-processor: turns toolpaths into G-code for one machine and control	pt			needs book source	no termbase entry in the shop sense
 7	sheet	one page of an engineering drawing, or sheet metal stock	pt	chapa	IATE 1145791	medium	sheet metal only; not a drawing sheet
@@ -34,11 +34,11 @@ rank	term	meaning	language	native_term	source	confidence	note
 32	table	machine table the work is mounted on (also a data table or plasma table)	pt	mesa da máquina	IATE 1627345	high	
 33	nose	tip of a turning insert or of a ball/bull cutter	pt			needs book source	no termbase entry in the shop sense
 34	condition	EDM: stored set of generator settings for a cut (also: a rule condition)	pt			needs book source	no termbase entry in the shop sense
-35	draft	small taper given to walls so a moulded or cast part releases from the mould	pt	conicidade	IATE 1426819	high	also: ângulo de desmoldagem (IATE 1397709, high)
+35	draft	small taper given to walls so a moulded or cast part releases from the mould	pt	conicidade	IATE 1426819	low	also: ângulo de desmoldagem (IATE 1397709, high); x-check 2026-12-19: conicity; the note already lists ângulo de desmoldagem; suggested: ângulo de desmoldagem (needs a source and a native check); was high
 36	lead	lead-in or lead-out move; in threading, axial advance per revolution	pt	passo helicoidal	IATE 1136334	medium	thread lead only; not lead-in or lead-out
 37	work offset	stored zero point of the work on the machine (G54 and others)	pt			needs book source	no termbase entry in the shop sense
 38	turning	lathe work, where the part spins and a fixed tool cuts it	pt	operação de tornear	IATE 1212011	medium	
-39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	pt	diâmetro	IATE 807047	medium	
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	pt	diâmetro	IATE 807047	low	x-check 2026-12-19: the diameter only; suggested: mandrilamento (needs a source and a native check); was medium
 40	tabs	CAM: small bridges left to hold cut-out parts in place (also UI: page tabs)	pt			needs book source	no termbase entry in the shop sense
 41	index	to rotate the work to a fixed angle	pt			needs book source	no termbase entry in the shop sense
 42	rest	material left by an earlier tool (as in rest machining)	pt			needs book source	no termbase entry in the shop sense
@@ -51,7 +51,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 49	flute	helical groove on a cutter that forms a cutting edge and carries chips out	pt	canelado	IATE 1627235	high	also: sulco das aparas (IATE 1627910, high)
 50	square	at 90 degrees; to make square	pt			needs book source	no termbase entry in the shop sense
 51	boss	raised cylindrical or block feature standing off a face, often for a screw or pin	pt			needs book source	accepted entry has no term in this language
-52	home	machine reference position	pt	posição inicial	IATE 1613978	low	
+52	home	machine reference position	pt	posição inicial	IATE 1613978	low	x-check 2026-12-19: initial position, not the reference; suggested: ponto de referência (needs a source and a native check)
 53	mate	constraint between two parts in an assembly	pt			needs book source	no termbase entry in the shop sense
 54	burn	in EDM, one spark erosion operation; in plasma, the cutting arc	pt			needs book source	no termbase entry in the shop sense
 55	flank	side surface of a cutting edge or tooth	pt	flanco	IATE 1136303	high	
@@ -75,7 +75,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 73	allowance	material left on a surface for a later operation	pt			needs book source	accepted entry has no term in this language
 74	finishing	final cutting to size with a light cut	pt	acabamento	IATE 1598113	high	
 75	scallop	ridge left between neighbouring ball-end passes	pt			needs book source	no termbase entry in the shop sense
-76	chuck	rotating jawed clamp on a lathe spindle (or drill) that grips the work or tool	pt	bucha de aperto	IATE 1629196	medium	
+76	chuck	rotating jawed clamp on a lathe spindle (or drill) that grips the work or tool	pt	bucha de aperto	IATE 1629196	low	x-check 2026-12-19: a bushing, not a chuck; suggested: placa de castanhas (needs a source and a native check); was medium
 77	nest	arrange parts on a sheet to save material	pt			needs book source	no termbase entry in the shop sense
 78	pierce	burning the first hole through sheet before a plasma/laser cut starts	pt			needs book source	no termbase entry in the shop sense
 79	relief	clearance behind a cutting edge; also a recess	pt			needs book source	accepted entry has no term in this language
@@ -124,7 +124,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 122	island	raised area inside a pocket that must not be cut	pt			needs book source	accepted entry has no term in this language
 123	loft	solid blending through several profiles	pt			needs book source	no termbase entry in the shop sense
 124	parting	cutting off the part from the bar on a lathe	pt			needs book source	accepted entry has no term in this language
-125	roughing	fast bulk removal of material, leaving some for finishing	pt	torneamento de desbaste	IATE 1627077	low	rough turning only
+125	roughing	fast bulk removal of material, leaving some for finishing	pt	torneamento de desbaste	IATE 1627077	low	rough turning only; x-check 2026-12-19: rough turning only; suggested: desbaste (needs a source and a native check)
 126	title block	box on a drawing with part name, scale, author	pt			needs book source	accepted entry has no term in this language
 127	trunnion	tilting rotary table supported on both sides	pt			needs book source	no termbase entry in the shop sense
 128	waterline	toolpath of constant-Z contours around a 3D shape	pt			needs book source	no termbase entry in the shop sense
@@ -224,10 +224,10 @@ rank	term	meaning	language	native_term	source	confidence	note
 222	spot drill	short stiff drill used to start a hole at an exact location before drilling	pt			needs book source	no termbase entry in the shop sense
 223	stock to leave	material deliberately left on for a later finishing pass	pt			needs book source	no termbase entry in the shop sense
 224	swarf	multi-axis cut with the side of the tool along a ruled wall	pt			needs book source	no termbase entry in the shop sense
-225	weldment	frame or structure made of welded members	pt	ligação soldada	IATE 1432418	high	
+225	weldment	frame or structure made of welded members	pt	ligação soldada	IATE 1432418	low	x-check 2026-12-19: a welded joint, not the frame; suggested: construção soldada (needs a source and a native check); was high
 226	kerf	width of material removed by a saw, laser, plasma or wire	pt	largura do corte	IATE 1627792	high	
 227	workshop	the machine shop	pt			needs book source	accepted entry has no term in this language
-228	dowel	precision pin for locating parts	pt	cavilha de escarva	IATE 1594128	high	also: cavilha de posição (IATE 1629021, medium)
+228	dowel	precision pin for locating parts	pt	cavilha de escarva	IATE 1594128	low	also: cavilha de posição (IATE 1629021, medium); x-check 2026-12-19: escarva is a scarf joint; suggested: cavilha (needs a source and a native check); was high
 229	tool number	pocket/station number of a tool in the changer or turret	pt			needs book source	no termbase entry in the shop sense
 230	centerline	chain line marking an axis of symmetry	pt			needs book source	accepted entry has no term in this language
 231	coolant	cutting fluid or air that cools and clears chips	pt	fluido de corte	IATE 1629392	medium	
@@ -289,14 +289,14 @@ rank	term	meaning	language	native_term	source	confidence	note
 287	uncut stock	material still left after the planned cuts	pt			needs book source	no termbase entry in the shop sense
 288	controller	the CNC control unit	pt			needs book source	no termbase entry in the shop sense
 289	cross hole	hole drilled across a cylindrical part	pt			needs book source	accepted entry has no term in this language
-290	end mill	rotating cutter that cuts with its side and end	pt	fresa com encabadouro	IATE 1627576	high	
+290	end mill	rotating cutter that cuts with its side and end	pt	fresa com encabadouro	IATE 1627576	low	x-check 2026-12-19: end mill is fresa de topo; suggested: fresa de topo (needs a source and a native check); was high
 291	grooving	cutting narrow recesses on a lathe	pt	abertura de ranhuras	IATE 1218137	high	
 292	pinion	the smaller gear of a pair	pt	pinhão	IATE 1136309	high	
 293	section view	view of the part cut by a plane	pt			needs book source	accepted entry has no term in this language
 294	unfold	lay a bent sheet metal part flat	pt			needs book source	accepted entry has no term in this language
 295	absolute	positions measured from the zero (G90)	pt			needs book source	no termbase entry in the shop sense
 296	bend radius	inside radius of a sheet metal bend	pt	raio de curvatura	IATE 1699410	high	
-297	boring bar	single-point tool for enlarging and truing a hole	pt	barra de brocar	IATE 1218069	high	
-298	corner radius	small radius ground on the corner of an end mill or insert	pt	ângulo do canto	IATE 1628322	medium	
+297	boring bar	single-point tool for enlarging and truing a hole	pt	barra de brocar	IATE 1218069	low	x-check 2026-12-19: brocar is drilling; suggested: barra de mandrilar (needs a source and a native check); was high
+298	corner radius	small radius ground on the corner of an end mill or insert	pt	ângulo do canto	IATE 1628322	low	x-check 2026-12-19: an angle, not a radius; suggested: raio de canto (needs a source and a native check); was medium
 299	countersink	conical enlargement at a hole mouth for a flat-head screw	pt			needs book source	accepted entry has no term in this language
 300	deburr	removing burrs and sharp edges	pt			needs book source	accepted entry has no term in this language

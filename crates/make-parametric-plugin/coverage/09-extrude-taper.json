@@ -1,0 +1,94 @@
+{
+ "kind": "solid.extrude (taper)",
+ "description": "solid.extrude with a taper: distance and taper angle.",
+ "design": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "name": "Profile"
+   }
+  },
+  {
+   "command": "sketch.rectangle.two_point",
+   "params": {
+    "p0": [
+     0,
+     0
+    ],
+    "p1": [
+     40,
+     30
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 10,
+    "taper": "5 deg",
+    "name": "Tapered",
+    "body_name": "Part"
+   }
+  }
+ ],
+ "inputs": {
+  "Tapered": [
+   {
+    "field": "Distance",
+    "quantity": "length"
+   },
+   {
+    "field": "Taper angle",
+    "quantity": "angle"
+   }
+  ]
+ },
+ "parameters": [
+  {
+   "name": "cov_taper",
+   "owner": "Tapered",
+   "field": "Taper angle",
+   "to": "8 deg"
+  }
+ ],
+ "reference": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "name": "Profile"
+   }
+  },
+  {
+   "command": "sketch.rectangle.two_point",
+   "params": {
+    "p0": [
+     0,
+     0
+    ],
+    "p1": [
+     40,
+     30
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 10,
+    "taper": "8 deg",
+    "name": "Tapered",
+    "body_name": "Part"
+   }
+  }
+ ]
+}

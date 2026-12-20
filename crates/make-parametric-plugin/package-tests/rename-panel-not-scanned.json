@@ -1,0 +1,7 @@
+{
+  "entry": "rename",
+  "description": "A double-click on a row before any Scan says to press Scan first.",
+  "design": "plate.sc",
+  "params": {"panel": "make-parametric", "event": "edit", "path": "/groups", "row": "g1", "value": null},
+  "expect": {"reply": {"result": {"done": false, "status": "Press Scan first."}}}
+}

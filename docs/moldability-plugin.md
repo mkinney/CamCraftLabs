@@ -94,13 +94,20 @@ for it with `t("status.checked")`, or `tf` when it has `{name}` placeholders. `t
 when a text is written in the code, an id has no text, or a text has no use.
 
 - **A new language** is one file like `en.rs` and one line in `CATALOGS` (`src/text.rs`). A text it
-  does not have, or an unknown language, gives the English text. A native reader reviews a catalog
-  before it is added.
+  does not have, or an unknown language, gives the English text. We ship our own
+  translations, made with the terms of `data/glossary/`; a catalog that no native reader has
+  reviewed says so.
 - **The language** is English until SolidCraft's plugin API gives the user's; `language()` in
   `src/text.rs` is the one place to read it.
-- **Still English in the code of other crates:** what a finding or a hint says, the material and
-  machine names, the shop report and the reader's errors. The `mold` crate makes them for the
-  command-line tool and the web page too.
+- **Findings** come from the `mold` crate, for the command-line tool and the web page too. What the
+  checks of walls, draft, undercuts, side actions, corners, ribs, bosses, gussets and holes say is in
+  its own catalog, `crates/mold/src/catalog/en.rs`; the code asks with
+  `tr!("boss.wall.measure", t = f2(t))`. `crates/mold/tests/catalog.rs` lists the files whose texts
+  are still in the code, and refuses a text in the code of any other file.
+- **Still English in the code:** the other findings (hinges, snaps, threads, lettering, warp,
+  shut-offs, casting, rubber, rotational molding), the hints, the mold that Make mold plans, the rule
+  titles and reasons in `data/mold/rules/`, the material and machine names, the shop report and the
+  reader's errors.
 
 ## Tests
 

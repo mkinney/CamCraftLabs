@@ -47,7 +47,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 138	dimension	measured size shown on a drawing	he	מידה	SolidCraft assets/locales/he.json@cd69142937 parameters.redesign.dimension	app UI string	CAD sense; not shop-reviewed
 139	section	cut through a part shown on a drawing	he	חתך	SolidCraft assets/locales/he.json@cd69142937 SECTION	app UI string	CAD sense; not shop-reviewed
 140	thread	helical ridge of a screw or the cut that makes it	he	הברגה	SolidCraft assets/locales/he.json@cd69142937 ui.hardware_thread	app UI string	CAD sense; not shop-reviewed
-141	outline	outer boundary curve of a shape	he	קו מתאר בלבד	SolidCraft assets/locales/he.json@cd69142937 Outline	app UI string	CAD sense; not shop-reviewed; catalog varies; also: קו מתאר; מתאר
+141	outline	outer boundary curve of a shape	he	קו מתאר בלבד	SolidCraft assets/locales/he.json@cd69142937 Outline	app UI string	CAD sense; not shop-reviewed; catalog varies; also: קו מתאר; מתאר; x-check 2026-12-19: includes the UI word 'only'; suggested: קו מתאר
 145	hatch	pattern of lines filling a cut area	he	הצלבה	SolidCraft assets/locales/he.json@cd69142937 cmd.drawing.hatch	app UI string	CAD sense; not shop-reviewed; catalog varies; also: קווקוו
 151	solid	closed volume body	he	מוצק	SolidCraft assets/locales/he.json@cd69142937 forms.diagnostics.solid	app UI string	CAD sense; not shop-reviewed; catalog varies; also: גוף מוצק
 153	mesh	surface made of triangles (STL)	he	רשת	SolidCraft assets/locales/he.json@cd69142937 Mesh	app UI string	CAD sense; not shop-reviewed; catalog varies; also: רשת משולשים
@@ -108,7 +108,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 346	direction	cutting direction or move direction	he	כיוון	SolidCraft assets/locales/he.json@cd69142937 Direction	app UI string	CAD sense; not shop-reviewed
 347	arc	part of a circle	he	קשת	SolidCraft assets/locales/he.json@cd69142937 ui.arc	app UI string	CAD sense; not shop-reviewed
 353	detail view	enlarged view of a small area	he	מבט מפורט	SolidCraft assets/locales/he.json@cd69142937 Detail View	app UI string	CAD sense; not shop-reviewed; catalog varies; also: מבט פרט
-356	feature control frame	box holding a geometric tolerance	he	מידות וסבולות גאומטריות	SolidCraft assets/locales/he.json@cd69142937 cmd.drawing.gdt	app UI string	CAD sense; not shop-reviewed
+356	feature control frame	box holding a geometric tolerance	he	מידות וסבולות גאומטריות	SolidCraft assets/locales/he.json@cd69142937 cmd.drawing.gdt	app UI string	CAD sense; not shop-reviewed; x-check 2026-12-19: names GD&T generally, not the frame; suggested: מסגרת סבולת גאומטרית
 359	first angle	projection method used mainly in Europe	he	זווית ראשונה	SolidCraft assets/locales/he.json@cd69142937 ui.first_angle	app UI string	CAD sense; not shop-reviewed
 365	outside diameter	outer diameter of a turned part	he	קוטר חיצוני	SolidCraft assets/locales/he.json@cd69142937 shaft_spline.hub_diameter	app UI string	CAD sense; not shop-reviewed
 375	thickness	wall or sheet thickness	he	עובי	SolidCraft assets/locales/he.json@cd69142937 forms.prototype.thickness	app UI string	CAD sense; not shop-reviewed

@@ -99,7 +99,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 346	direction	cutting direction or move direction	sr	Смер	SolidCraft assets/locales/sr.json@cd69142937 Direction	app UI string	CAD sense; not shop-reviewed
 347	arc	part of a circle	sr	Лук	SolidCraft assets/locales/sr.json@cd69142937 ui.arc	app UI string	CAD sense; not shop-reviewed
 353	detail view	enlarged view of a small area	sr	Приказ детаља	SolidCraft assets/locales/sr.json@cd69142937 Detail View	app UI string	CAD sense; not shop-reviewed
-356	feature control frame	box holding a geometric tolerance	sr	GD&T	SolidCraft assets/locales/sr.json@cd69142937 cmd.drawing.gdt	app UI string	CAD sense; not shop-reviewed
+356	feature control frame	box holding a geometric tolerance	sr	GD&T	SolidCraft assets/locales/sr.json@cd69142937 cmd.drawing.gdt	app UI string	CAD sense; not shop-reviewed; x-check 2026-12-19: names the discipline, not the frame; suggested: Оквир геометријске толеранције
 359	first angle	projection method used mainly in Europe	sr	Први угао	SolidCraft assets/locales/sr.json@cd69142937 ui.first_angle	app UI string	CAD sense; not shop-reviewed
 375	thickness	wall or sheet thickness	sr	Дебљина	SolidCraft assets/locales/sr.json@cd69142937 parts.dimension.thickness	app UI string	CAD sense; not shop-reviewed
 381	mirror	copy reflected about a plane	sr	Пресликај	SolidCraft assets/locales/sr.json@cd69142937 ui.mirror	app UI string	CAD sense; not shop-reviewed

@@ -9,7 +9,7 @@ use super::apply::{refuse, take_back};
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{control, log};
 use super::{
-    Last, bodies, draw, export, fingerprint, hinge_marks, keep, model_faces, run, say,
+    Last, bodies, draw, export, fingerprint, hinge_marks, keep, limits, model_faces, run, say,
     settings_for, status, token, values_for, with_pick,
 };
 use crate::text::{t, tf};
@@ -30,13 +30,14 @@ pub(super) fn entry(params: &Value) -> Result<Value, PluginError> {
     control::progress(0.1, t("progress.planning"));
     let text = export()?;
     let gate = options::gate(&values);
-    let planned = match make_mold::plan_marked(
+    let planned = match make_mold::plan_within(
         &text,
         &s,
         &marks,
         (machine, gate),
         &bodies,
         &model_faces(&bodies),
+        Some(limits::memory()),
     ) {
         Ok(p) => p,
         Err(why) => return refuse(&why),

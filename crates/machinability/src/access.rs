@@ -7,6 +7,7 @@ use crate::geom::{Mesh, Sample, add, dot, scale};
 use crate::raygrid::RayGrid;
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::{Settings, label};
+use crate::text::{f0, face_near, tr};
 use findings::Severity;
 
 /// Smallest normal component along the tool axis that counts as facing the tool; a facet that
@@ -141,9 +142,9 @@ pub fn undercuts(rules: &Rules, brep: &Brep, acc: &Access, s: &Settings) -> Vec<
             .map(|(k, _)| label(s.directions[k]))
             .collect();
         let reach = if dirs.is_empty() {
-            "No allowed direction reaches it.".to_string()
+            tr!("undercut.none")
         } else {
-            format!("Only {} reach part of it.", dirs.join(", "))
+            tr!("undercut.part", directions = dirs.join(", "))
         };
         let at = brep.centre(f);
         let sev = if frac < 0.02 {
@@ -156,16 +157,16 @@ pub fn undercuts(rules: &Rules, brep: &Brep, acc: &Access, s: &Settings) -> Vec<
             HitSpec {
                 rule: "MACH-UNDERCUT",
                 severity: Some(sev),
-                what: format!(
-                    "{} face {} ({:.0} mm2) is {:.0}% unreachable",
-                    f.kind,
-                    f.id,
-                    f.area,
-                    (1.0 - frac) * 100.0
+                what: tr!(
+                    "undercut.what",
+                    kind = f.kind,
+                    face = f.id,
+                    area = f0(f.area),
+                    percent = f0((1.0 - frac) * 100.0)
                 ),
-                detail: format!("face {} near {}", f.id, p3(at)),
+                detail: face_near(f.id, &p3(at)),
                 measure: Some((
-                    format!("{:.0}% of the area unreachable", (1.0 - frac) * 100.0),
+                    tr!("undercut.measure", percent = f0((1.0 - frac) * 100.0)),
                     "0%".into(),
                 )),
                 extra: reach,
@@ -202,9 +203,9 @@ pub fn setups_hit(
         HitSpec {
             rule: "MACH-SETUPS",
             severity: Some(sev),
-            what: format!("the part needs {}", crate::settings::setups_text(&names)),
-            detail: format!("whole part, centre {}", p3(at)),
-            measure: Some((format!("{} setups", set.len()), "1 setup".into())),
+            what: tr!("setups.what", setups = crate::settings::setups_text(&names)),
+            detail: tr!("place.whole", at = p3(at)),
+            measure: Some((tr!("setups.measure", n = set.len()), tr!("setups.limit"))),
             extra,
             faces: Vec::new(),
             at,

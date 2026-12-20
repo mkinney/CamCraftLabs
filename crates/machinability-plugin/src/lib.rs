@@ -42,6 +42,7 @@ mod component;
 
 use machinability::Analysis;
 use machinability::brep::Brep;
+use machinability_web::step::{DEFLECTION, MAX_TRIANGLES, ReadError, read_capped};
 use serde_json::Value;
 use text::{t, tf};
 
@@ -119,17 +120,10 @@ pub fn rate_within(
     model_faces: &[Value],
     memory: Option<Memory>,
 ) -> Result<Rated, String> {
-    let brep: Brep = machinability_web::step::read(step_text)?;
-    let tris = machinability_web::step::triangle_count(&brep);
-    if tris > machinability_web::step::MAX_TRIANGLES {
-        return Err(tf(
-            "error.too_large",
-            &[
-                ("count", &tris),
-                ("most", &machinability_web::step::MAX_TRIANGLES),
-            ],
-        ));
-    }
+    let brep: Brep = read_capped(step_text, DEFLECTION, MAX_TRIANGLES).map_err(|e| match e {
+        ReadError::TooLarge { most } => tf("error.too_large", &[("most", &most)]),
+        ReadError::Other(e) => e,
+    })?;
     if let Some(m) = memory {
         failure::check_memory(failure::memory_need(&brep, s), m.free, m.limit)?;
     }
