@@ -75,9 +75,10 @@ fn a_long_named_sketch_with_1000_different_dimensions_scans_with_1000_unique_nam
         let (doc, details, list) = d;
         make_parametric_plugin::scan_replies(&doc, &details, &list)
     });
-    // The entries' scan returns too: these 1000 long names would not fit the panel's record
-    // (#798), so it refuses with the reason.
-    assert!(within(20, move || scan(&checked)).is_err());
+    // The entries' scan returns too, with the same groups: the panel's record keeps one signature
+    // and only what the user changed (CamCraftLabs#742), so 1000 long names fit in it.
+    let entries = within(20, move || scan(&checked)).expect("the entries' scan");
+    assert_eq!(entries, groups);
     assert_eq!(groups.len(), 1000);
     let mut names: Vec<&str> = groups.iter().map(|g| g.name.as_str()).collect();
     assert!(
@@ -117,11 +118,25 @@ fn a_scan_whose_record_would_not_fit_in_user_storage_is_refused_before_anything_
     // an Apply's writes. Now the scan itself refuses, and every entry scans before it writes.
     let small = scan(&sketch_design("Plate", 300, |k| 1.0 + k as f64)).expect("300 groups");
     assert!(state::fits(&small, Some("doc-a")));
+    // `fits` measures the record that is kept: one signature and the groups the user changed
+    // (CamCraftLabs#742). A fresh scan of 1500 long names fits; the same groups each renamed by
+    // the user do not, and the entries refuse to keep them (component.rs `keep`).
     let big = sketch_design(LONG, 1500, |k| 1.0 + k as f64);
     let (doc, details, list) = &big;
     let groups = make_parametric_plugin::scan_replies(doc, details, list);
-    assert!(!state::fits(&groups, Some("doc-a")));
-    assert!(scan(&big).is_err());
+    assert!(state::fits(&groups, Some("doc-a")));
+    assert_eq!(scan(&big), Ok(groups.clone()));
+    let mut renamed = groups;
+    for g in &mut renamed {
+        g.name = format!("{}_x", &g.name[..g.name.len().min(names::MAX_NAME - 2)]);
+    }
+    assert!(!state::fits(&renamed, Some("doc-a")));
+    assert!(state::save_in(&renamed, Some("doc-a")).to_string().len() > state::MAX_BYTES);
+    // The scan's own check: a record that cannot fit (here, its design id alone) is refused.
+    let id = "d".repeat(state::MAX_BYTES);
+    let (doc, details, list) = sketch_design("Plate", 3, |k| 1.0 + k as f64);
+    let refused = make_parametric_plugin::scan_checked(&doc, &details, &list, Some(&id));
+    assert!(refused.is_err());
 }
 
 #[test]

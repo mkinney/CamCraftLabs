@@ -7,8 +7,8 @@
 //! `document.inspect`, `sketch.inspect` and `timeline.inspect` (their schemas in
 //! crates/engine/src/schema, Apache-2.0).
 
-use serde_json::Value;
-use std::collections::HashMap;
+use serde_json::{Value, json};
+use std::collections::{HashMap, HashSet};
 
 /// What a number measures, from its parameter's unit.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -72,7 +72,7 @@ pub struct Input {
     pub field: String,
     /// A sketch dimension's own type key when SolidCraft gives one (`distance_x`); else empty.
     pub sub: String,
-    /// An extrude's operation (`cut`, `join`, `new_body`); else empty.
+    /// An extrude's operation (`cut`, `join`, `new_body`), or [`UNREAD`]; else empty.
     pub operation: String,
     pub quantity: Quantity,
     /// Its unit as SolidCraft lists it (`mm`, `deg`, empty for none).
@@ -91,6 +91,9 @@ pub struct Feature {
     pub id: u64,
     pub name: String,
     pub kind: String,
+    /// It fails to build. SolidCraft refuses a plugin run that changes such a feature and leaves
+    /// it failing, so its inputs are not offered.
+    pub failing: bool,
 }
 
 /// True for a plain number, with or without a unit: `6.6`, `-2`, `6.6 mm`, `0.25in`, `90 deg`.
@@ -123,6 +126,7 @@ pub fn features(doc: &Value) -> Vec<Feature> {
                         id: r.get("id")?.as_u64()?,
                         name: r.get("name")?.as_str()?.to_string(),
                         kind: bare_kind(r.get("type")?.as_str()?).to_string(),
+                        failing: r.get("error").is_some_and(|e| !e.is_null()),
                     })
                 })
                 .collect()
@@ -154,41 +158,78 @@ pub struct Dim {
     pub sub: String,
 }
 
-/// The driving dimensions of `sketch.inspect` replies, by parameter.
+/// The operation of an extrude that the scan of a large design did not read.
+pub const UNREAD: &str = "unread";
+
+/// The names of the features that fail.
+pub fn failing(features: &[Feature]) -> HashSet<&str> {
+    features
+        .iter()
+        .filter(|f| f.failing)
+        .map(|f| f.name.as_str())
+        .collect()
+}
+
+/// The kind of a 3D sketch dimension as its planar twin is called: SolidCraft lists a 3D one by
+/// its type only.
+fn wire_kind(sub: &str) -> &'static str {
+    match sub {
+        "radius" => "RadialDimension",
+        "angle" => "AngularDimension",
+        _ => "LinearDimension",
+    }
+}
+
+/// The driving dimensions of `sketch.inspect` replies, by parameter: the planar ones
+/// (`constraints`) and those of 3D curves (`wire_constraints`).
 pub fn sketch_dims(replies: &[Value]) -> HashMap<String, Dim> {
     let mut dims = HashMap::new();
     for r in replies {
         let sketch = r.get("name").and_then(Value::as_str).unwrap_or_default();
-        for c in r
-            .get("constraints")
-            .and_then(Value::as_array)
-            .into_iter()
-            .flatten()
-        {
-            let Some(param) = c.get("param").and_then(Value::as_str) else {
-                continue;
-            };
-            let text = |k: &str| c.get(k).and_then(Value::as_str).unwrap_or_default();
-            dims.entry(param.to_string()).or_insert(Dim {
-                sketch: sketch.to_string(),
-                kind: text("name").to_string(),
-                sub: text("type").to_string(),
-            });
+        for list in ["constraints", "wire_constraints"] {
+            let rows = r.get(list).and_then(Value::as_array);
+            for c in rows.into_iter().flatten() {
+                let text = |k: &str| c.get(k).and_then(Value::as_str);
+                let Some(param) = text("param") else {
+                    continue;
+                };
+                let sub = text("type").unwrap_or_default();
+                let kind = text("name").unwrap_or_else(|| wire_kind(sub));
+                dims.entry(param.to_string()).or_insert(Dim {
+                    sketch: sketch.to_string(),
+                    kind: kind.to_string(),
+                    sub: sub.to_string(),
+                });
+            }
         }
     }
     dims
 }
 
-/// The operation of each `timeline.inspect` reply's feature, by feature name.
+/// The operation of each `timeline.inspect` reply's feature, by feature name; empty when the
+/// feature has none.
 pub fn operations(replies: &[Value]) -> HashMap<String, String> {
     replies
         .iter()
         .filter_map(|r| {
             let name = r.get("name")?.as_str()?;
-            let op = r.get("definition")?.get("operation")?.as_str()?;
+            let op = r
+                .get("definition")?
+                .get("operation")
+                .and_then(Value::as_str)
+                .unwrap_or_default();
             Some((name.to_string(), op.to_ascii_lowercase()))
         })
         .collect()
+}
+
+/// The sources that `parameters.list` filters by; together they are every parameter.
+pub const SOURCES: [&str; 4] = ["user", "sketch", "driven", "feature"];
+
+/// `parameters.list` replies as one.
+pub fn joined(replies: &[Value]) -> Value {
+    let all: Vec<&Value> = replies.iter().flat_map(rows).collect();
+    json!({ "parameters": all })
 }
 
 /// Every parameter name of a `parameters.list` reply: names a new parameter may not take.
@@ -207,8 +248,9 @@ pub(crate) fn rows(list: &Value) -> impl Iterator<Item = &Value> {
 
 /// The plain-number inputs of a `parameters.list` reply (all parameters), with the features of
 /// the timeline, the sketch dimensions and the extrudes' operations. Inputs that are already an
-/// expression, read-only (driven) dimensions, text parameters, user parameters, zeros and
-/// parameters that do not evaluate are left out.
+/// expression, read-only (driven) dimensions, text parameters, user parameters, zeros,
+/// parameters that do not evaluate, the inputs of a failing feature and the dimensions of a
+/// sketch that was not read are left out (skip.rs says why).
 pub fn inputs(
     list: &Value,
     features: &[Feature],
@@ -219,6 +261,7 @@ pub fn inputs(
         .iter()
         .map(|f| (f.name.as_str(), f.kind.as_str()))
         .collect();
+    let failing = failing(features);
     let mut out = Vec::new();
     for r in rows(list) {
         let text = |k: &str| r.get(k).and_then(Value::as_str).unwrap_or_default();
@@ -255,9 +298,17 @@ pub fn inputs(
                     d.kind.as_str(),
                     d.sub.as_str(),
                 ),
-                None => (Source::Sketch, "", "Sketch", "", ""),
+                None => continue,
             },
             _ => continue,
+        };
+        if failing.contains(owner) {
+            continue;
+        }
+        let operation = match ops.get(owner) {
+            Some(op) => op.clone(),
+            None if is_extrude(owner_type) => UNREAD.to_string(),
+            None => String::new(),
         };
         out.push(Input {
             param: name.to_string(),
@@ -266,7 +317,7 @@ pub fn inputs(
             owner_type: owner_type.to_string(),
             field: field.to_string(),
             sub: sub.to_string(),
-            operation: ops.get(owner).cloned().unwrap_or_default(),
+            operation,
             quantity,
             unit: unit.to_string(),
             value,

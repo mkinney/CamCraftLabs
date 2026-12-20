@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-19",
+ "model": "claude-sonnet-5-5",
+ "source": {"path": "docs/user-guide", "commit": "1a74f4d42a5a5ab6aa53d997ccf10b1f3e9b7f98", "pages": 8, "words": 11677, "segments_translated": 449},
+ "rates_usd_per_million_tokens": {"input": 2, "output": 10, "cache_read": 0.1, "cache_write_1h": 4, "cache_write_5m": "not recorded; taken as 2 (low) to 4 (high)"},
+ "languages": {
+  "de": {"input": 16, "output": 135136, "cache_read": 1140773, "cache_write_5m": 275411, "model_calls": 8, "seconds": 734, "usd_low": 2.02, "usd_high": 2.57},
+  "fr": {"input": 16, "output": 93328, "cache_read": 995650, "cache_write_5m": 223093, "model_calls": 8, "seconds": 504, "usd_low": 1.48, "usd_high": 1.93},
+  "zh-CN": {"input": 24, "output": 89043, "cache_read": 1481566, "cache_write_5m": 232208, "model_calls": 10, "seconds": 560, "usd_low": 1.50, "usd_high": 1.97}
+ }
+}

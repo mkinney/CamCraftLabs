@@ -19,6 +19,16 @@ open question on reserved names). The manifest sets `runtime.limits` (20,000,000
 shipped package; ci/large_scan_check.py requires that in CI. A record without a design id, or read
 in a design without one, is no record (#799). `scan`, `tick` and `rename` stay `"effect": "edit"`.
 
+**Merged with CamCraftLabs#780** (its smaller record: one signature of all groups and only the
+groups whose tick or name the user changed). `state::fits` measures that record with the design
+id; the signature of a group, and of the whole scan, takes in its value, display and unit. A fresh
+scan's record now fits at any size up to the input cap, so the record grows only with the user's
+changes: every entry's `keep` checks `fits` and refuses with the plugin's reason before it writes
+the record (an Apply that ends there is rolled back whole). This PR's bounded name search replaces
+#780's, which looped without a bound. The design token is read once per run and handed down, so a
+direct Apply makes at most 252 host calls (105 detail calls, 120 adds, 12 changes, 15 others), under
+the 256 of the manifest (tests/large.rs).
+
 **Why.** Each finding has a test that failed before its fix (tests/security.rs). SolidCraft 0.67.0,
 run headless in CI (a temporary probe job of CamCraftLabs#800; its logs are linked there): an entry
 without `runtime.limits` gets 10,000,000 fuel and 5000 ms, and stopped the endless scan of main's
@@ -38,7 +48,9 @@ v0.67.0): a new one after a reopen, so a reopened design asks for a new scan.
 **Dropped.** A cap on groups by count (the record's size is what SolidCraft limits, and names vary in
 length). Checking SolidCraft's parameter namespaces before Apply: SolidCraft refuses such a name and
 rolls the whole call back, which the probe showed. Leaving the default limits until CamCraftLabs#780
-merges: #797's own design would still fail in the first release if #780 came later.
+merges: #797's own design would still fail in the first release if #780 came later. Keeping this
+PR's record of every group at the merge: it refused designs of about 825 groups that #780 keeps.
 
-**Cost to change.** The cap and the record check are `scan_checked` in lib.rs and `state::fits`;
+**Cost to change.** The cap and the record check are `scan_checked` in lib.rs, `state::fits` and
+component.rs `keep`;
 the name rule is `names::is_valid`; the document tie is `state::save_in` and `load_in`.

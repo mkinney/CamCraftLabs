@@ -32,6 +32,8 @@ pub struct Group {
     /// The name it gets.
     pub name: String,
     pub ticked: bool,
+    /// The name and the tick that the scan proposed: what differs from them is the user's.
+    pub proposed: (String, bool),
     /// The value in mm or degrees.
     pub value: f64,
     /// The value as the panel shows it: `6.6 mm`.
@@ -84,12 +86,14 @@ impl Group {
                 })
             })
             .collect::<Option<Vec<_>>>()?;
+        let (name, ticked) = (text(v, "name")?, v.get("ticked")?.as_bool()?);
         Some(Group {
+            proposed: (name.clone(), ticked),
             id: text(v, "id")?,
             class: text(v, "class")?,
             quantity: Quantity::from_name(v.get("quantity")?.as_str()?)?,
-            name: text(v, "name")?,
-            ticked: v.get("ticked")?.as_bool()?,
+            name,
+            ticked,
             value: v.get("value")?.as_f64()?,
             display: text(v, "display")?,
             expression: text(v, "expression")?,
@@ -136,8 +140,8 @@ fn expression_of(i: &Input) -> (String, Option<String>) {
 }
 
 /// Gives each name once (CamCraftLabs#797, #798). It keeps the used names in a set and the next
-/// number of each stem, so many groups of one stem are named in one pass, not by searching the
-/// whole list from `_2` for each.
+/// number of each stem, so many groups of one stem (thousands of fillet radii) are named in one
+/// pass, not by searching the whole list from `_2` for each.
 pub struct Namer {
     taken: HashSet<String>,
     next: HashMap<String, usize>,
@@ -237,6 +241,7 @@ pub fn groups(inputs: &[Input], taken: &[String]) -> Vec<Group> {
                 id: format!("g{}", k + 1),
                 class: stem.class.clone(),
                 quantity: first.quantity,
+                proposed: (name.clone(), ticked(g)),
                 name,
                 ticked: ticked(g),
                 value: first.value,

@@ -8,8 +8,8 @@
 //! How it reads the design: `parameters.list` lists every model parameter (each feature input
 //! and each driving sketch dimension is one), `document.inspect` gives the features' types,
 //! `sketch.inspect` each sketch dimension's kind, and `timeline.inspect` an extrude's operation
-//! (scan.rs). How it writes: `parameters.add` per new parameter, then one `parameters.change`
-//! with every input of the chosen groups (plan.rs). None of these needs a permission group.
+//! (scan.rs). How it writes: `parameters.add` per new parameter, then `parameters.change` with
+//! every input of the chosen groups, 500 at a time (plan.rs). None of these needs a permission group.
 //!
 //! Everything but the host calls is plain Rust here and tested natively; `component` (built for
 //! wasm32 only) is the glue to SolidCraft's WIT contract (the machinability plugin's wit/).
@@ -30,25 +30,61 @@ pub mod text;
 mod component;
 
 use serde_json::{Value, json};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
-/// The most features a scan reads (one `sketch.inspect` or `timeline.inspect` call each for
-/// sketches and extrudes).
-pub const MAX_FEATURES: usize = 2000;
+/// The most features a scan reads.
+pub const MAX_FEATURES: usize = 20_000;
+/// The most [`detail_calls`] of a run. With [`MAX_APPLY`], [`MAX_CHANGE_CALLS`] and the fourteen
+/// other calls of an Apply it stays below the 256 calls that SolidCraft allows a run
+/// ([`manifest::HOST_CALLS`]).
+pub const MAX_DETAILS: usize = 105;
+/// The most `parameters.change` calls of an Apply of more than one group ([`plan::MAX_CHANGES`]
+/// inputs each).
+pub const MAX_CHANGE_CALLS: usize = 12;
+/// The most left-out inputs and features that a scan reply lists one by one; it counts them all.
+/// SolidCraft takes no reply over 1 MiB from a plugin.
+pub const MAX_SKIPPED: usize = 500;
+/// The most parameters one Apply makes (one `parameters.add` each).
+pub const MAX_APPLY: usize = 120;
 
-/// The calls a scan makes after `document.inspect`: (command, parameters), one per sketch and
-/// per extrude of `features`.
-pub fn detail_calls(features: &[scan::Feature]) -> Vec<(&'static str, Value)> {
-    features
+/// The sketches that SolidCraft evaluated, by feature id, each with whether it has a planar
+/// constraint, from a `document.inspect` reply with `sketch_counts`; `None` when the reply lists no
+/// sketches. The count is no more than a hint: the dimensions of a 3D sketch are not in it.
+fn evaluated(doc: &Value) -> Option<HashMap<u64, bool>> {
+    let rows = doc.get("sketches")?.as_array()?;
+    let constrained = |s: &Value| s.get("constraints").and_then(Value::as_u64) != Some(0);
+    Some(
+        rows.iter()
+            .filter_map(|s| Some((s.get("id")?.as_u64()?, constrained(s))))
+            .collect(),
+    )
+}
+
+/// The calls a scan makes after `document.inspect`: (command, parameters), one per sketch of `doc`
+/// that SolidCraft evaluated, then one per extrude, at most [`MAX_DETAILS`]. The sketches are
+/// first, those with a planar constraint before the others: a dimension of a sketch that is not
+/// read is left out of the scan, while an extrude that is not read only gets a plainer name.
+pub fn detail_calls(doc: &Value) -> Vec<(&'static str, Value)> {
+    let features = scan::features(doc);
+    let evaluated = evaluated(doc);
+    let sketches = |constrained: bool| {
+        let evaluated = evaluated.as_ref();
+        features
+            .iter()
+            .filter(move |f| {
+                let has = evaluated.map_or(Some(true), |e| e.get(&f.id).copied());
+                scan::is_sketch(&f.kind) && has == Some(constrained)
+            })
+            .map(|f| ("sketch.inspect", json!({"sketch": f.id})))
+    };
+    let extrudes = features
         .iter()
-        .filter_map(|f| {
-            if scan::is_sketch(&f.kind) {
-                Some(("sketch.inspect", json!({"sketch": f.id})))
-            } else if scan::is_extrude(&f.kind) {
-                Some(("timeline.inspect", json!({"feature": f.id})))
-            } else {
-                None
-            }
-        })
+        .filter(|f| !scan::is_sketch(&f.kind) && scan::is_extrude(&f.kind))
+        .map(|f| ("timeline.inspect", json!({"feature": f.id})));
+    sketches(true)
+        .chain(sketches(false))
+        .chain(extrudes)
+        .take(MAX_DETAILS)
         .collect()
 }
 
@@ -95,11 +131,25 @@ pub fn scan_checked(
 
 /// What the scan of a design leaves out and why, from the same replies as [`scan_replies`].
 pub fn skipped_replies(doc: &Value, details: &[Value], list: &Value) -> Vec<skip::Skip> {
-    skip::skipped(list, &scan::features(doc), &scan::sketch_dims(details))
+    let features = scan::features(doc);
+    let names: HashSet<&str> = details
+        .iter()
+        .filter_map(|d| d.get("name").and_then(Value::as_str))
+        .collect();
+    let unread: HashSet<&str> = features
+        .iter()
+        .filter(|f| scan::is_sketch(&f.kind) && !names.contains(f.name.as_str()))
+        .map(|f| f.name.as_str())
+        .collect();
+    skip::skipped(list, &features, &scan::sketch_dims(details), &unread)
 }
 
 /// The reply of a scan: the groups as agents read them, and what was left out and why.
 pub fn scan_reply(groups: &[group::Group], skipped: &[skip::Skip]) -> Value {
+    let mut counts: BTreeMap<&str, usize> = BTreeMap::new();
+    for s in skipped {
+        *counts.entry(s.reason.code()).or_default() += 1;
+    }
     json!({
         "groups": groups.iter().map(|g| {
             let mut v = g.to_json();
@@ -108,7 +158,8 @@ pub fn scan_reply(groups: &[group::Group], skipped: &[skip::Skip]) -> Value {
         }).collect::<Vec<_>>(),
         "ticked": groups.iter().filter(|g| g.ticked).count(),
         "inputs": groups.iter().map(|g| g.members.len()).sum::<usize>(),
-        "skipped": skipped.iter().map(skip::Skip::to_json).collect::<Vec<_>>(),
+        "skipped": skipped.iter().take(MAX_SKIPPED).map(skip::Skip::to_json).collect::<Vec<_>>(),
+        "skipped_counts": counts,
         "status": panel::scanned(groups),
     })
 }
