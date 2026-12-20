@@ -78,7 +78,7 @@ part of the [Labs site](../evaluation-site.md), which CI builds and deploys from
 | spindle at cuts | G86 needs the spindle; G33 and G33.1 need the spindle; feed move in G96 with the spindle stopped | yes (G33, G33.1: own rule only) | yes | not covered | not covered |
 | arcs | centre format start and end radius, radius format end point, size given, R with I/J/K, centre words of the plane | radius (warning, 24R manual), end point | radius, end point, size | end point, R with I/J/K, plane words | size given |
 | feed | a feed move with F unset or zero, F on each block in G93, a new F after a switch to G94 or G95 | yes | yes | F set, G93 | F set and not zero |
-| probe moves | a G38.2 to G38.5 move that has a length, and is not in G93 | yes, at least 0.01 in (0.254 mm) | length only | not covered | not covered |
+| probe moves | a G38.2 to G38.5 move that has a length, is not in G93, turns no rotary axis and names X, Y or Z | yes, at least 0.01 in (0.254 mm); a rotary turn in G91 only | length only | not covered | not covered |
 | machine moves | a G53 move in a mode other than G0 and G1, or with cutter comp on | yes | yes | not covered | not covered |
 | cutter compensation | G41 or G42 while it is on, its plane, a change of plane, codes refused while it is on, an arc as the lead-in or lead-out move | yes | yes | yes, but not G41 while it is on (a change of D or side in an arc is checked) | change of plane, codes refused, arcs |
 | soft limits | end points, arc extremes, hole depth and R plane against the travel; spindle and feed maximum | with `--limits` | with `--limits` | with `--limits` | with `--limits` |
@@ -137,6 +137,11 @@ long enough. In G91 the words are the length, so it is always checked. On FANUC,
 are errors until G80 or another motion code ends the drilling cycle; after a call, or after G74 or G76
 (which the checker does not follow), the line is listed. These checks are in
 [663-probe-and-cycle-return.md](../decisions/663-probe-and-cycle-return.md).
+
+On PathPilot a probe move must name X, Y or Z, and must not turn A, B or C. In G91 an A, B or C
+word other than zero is the turn, so it is an error. In G90 the word is allowed when the axis is
+already there; the checker does not follow the rotary position, so such a line is listed as not
+checked. See [663-probe-axis-words.md](../decisions/663-probe-axis-words.md).
 
 The codes refused while cutter compensation is on are the work offsets, G28, G30 and a change of the
 tool table (G10 L1, L10 and L11, not G10 L2 or L20) on PathPilot and LinuxCNC, also G47 on PathPilot

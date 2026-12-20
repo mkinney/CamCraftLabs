@@ -197,6 +197,10 @@ pub enum Rule {
     },
     /// No probe move in inverse-time feed mode (G93).
     ProbeInverseTime { severity: Severity, fact: FactRef },
+    /// A probe move does not turn a rotary axis (A, B, C).
+    ProbeRotary { severity: Severity, fact: FactRef },
+    /// A probe move names X, Y or Z.
+    ProbeLinearAxis { severity: Severity, fact: FactRef },
     /// A G53 move needs G0 or G1 as the motion mode.
     MachineMoveMode { severity: Severity, fact: FactRef },
     /// No G53 move while cutter radius compensation is on.
