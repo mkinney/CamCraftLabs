@@ -163,6 +163,20 @@ class FreshOutputTests(unittest.TestCase):
         self.assertEqual(report["results"][0]["program"], "part.nc")
         self.assertEqual((self.root / "real" / "run" / "programs.txt").read_text(), "part.nc\n")
 
+    def test_output_ending_in_a_line_break_writes_where_it_reserved(self):
+        # Command substitution strips trailing line breaks: `run\n` must not become `run`.
+        earlier = self.root / "run"
+        earlier.mkdir()
+        (earlier / "programs.txt").write_text("earlier evidence\n")
+        output = self.root / "run\n"
+        result = self.run_harness(output)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(sorted(p.name for p in earlier.iterdir()), ["programs.txt"])
+        self.assertEqual((earlier / "programs.txt").read_text(), "earlier evidence\n")
+        self.assertEqual((output / "programs.txt").read_text(), "part.nc\n")
+        report = json.loads((output / "postcheck" / "compare.json").read_text())
+        self.assertEqual(report["results"][0]["program"], "part.nc")
+
     def test_dangling_symlink_is_refused(self):
         target = self.root / "missing"
         output = self.root / "link"

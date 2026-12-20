@@ -11,6 +11,9 @@ Python is already required by the comparison. The reservation does not depend on
 shell `mkdir` utility's handling of concurrent creation. An existing output path,
 including an empty directory, is an invocation error (exit 2). Parent directories may
 already exist. Partial evidence from failed runs stays in place; retries use a new path.
+Every later write goes to the physical path of the directory that was created, passed
+back whole (as bytes, with a closing `/` so that a trailing line break in the name is
+not stripped by the shell).
 
 **Why.** `mkdir -p` previously accepted an earlier run's output. The interpreter lane
 and checker write individual files, so a failed or incomplete rerun could leave a mix

@@ -27,17 +27,20 @@ list=$(cd -P "$(dirname "$2")" && pwd -P)/$(basename "$2")
 mkdir -p -- "$(dirname -- "$3")"
 # Use the syscall via Python (already needed for compare.py): some mkdir utilities
 # accept an existing directory when concurrent callers race to create it. Python prints
-# the physical path of the directory it created, and every later write goes there.
+# the physical path of the directory it created, as raw bytes, and every later write goes
+# there. A `/` after it keeps a path that ends in a line break whole: command substitution
+# strips trailing line breaks, and the `/` is removed after it.
 if ! out=$(python3 -I -c 'import os, sys
 try:
     os.mkdir(sys.argv[1])
 except OSError:
     sys.exit(1)
-print(os.path.realpath(sys.argv[1]))
+sys.stdout.buffer.write(os.fsencode(os.path.realpath(sys.argv[1])) + b"/")
 ' "$3"); then
   echo "postcheck: output must be a new directory; choose a fresh output path" >&2
   exit 2
 fi
+out=${out%/}
 mkdir -- "$out/postcheck"
 control=$4
 host=${5:--}
