@@ -1,0 +1,7 @@
+{
+  "entry": "apply",
+  "description": "CamCraftLabs#751: the name e is refused before anything is changed. SolidCraft takes it as a name, but reads 2e-3 as an exponent and 2 e as a product, so it would not mean one thing.",
+  "design": "plate.sc",
+  "params": {"groups": ["m6_clearance"], "names": {"m6_clearance": "e"}},
+  "expect": {"error": "invalid_input", "message": "is not a parameter name"}
+}

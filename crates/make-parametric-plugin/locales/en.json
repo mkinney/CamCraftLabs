@@ -52,5 +52,6 @@
   "skip.unknown_dimension": "SolidCraft lists this dimension, but none of the design's sketches does, so Make Parametric cannot tell what it measures.",
   "skip.no_dimension": "This sketch has no driving dimension, so its sizes are not numbers that a parameter can set. Add a dimension and scan again.",
   "skip.no_numeric_input": "No numeric input: SolidCraft 0.67 defines this feature by references (features, planes, profiles), so there is no number to make a parameter of.",
-  "error.too_many": "The design has more than {max} features; Make Parametric reads at most {max}."
+  "error.too_many": "The design has more than {max} features; Make Parametric reads at most {max}.",
+  "error.too_large": "The design has too many plain numbers for Make Parametric: it lists at most {max}, and no more groups than its panel can keep. Nothing was changed."
 }
