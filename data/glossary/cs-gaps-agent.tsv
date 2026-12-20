@@ -15,7 +15,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 81	chip load	material thickness removed by each tooth per revolution	cs	posuv na zub	agent claude-opus-5-5 2026-12-19	agent	the word for feed per tooth
 83	part	one finished piece, modelled or machined	cs	součást	agent claude-opus-5-5 2026-12-19	agent	
 91	cavity	mould half or recess that forms the part shape	cs	tvarová dutina	agent claude-opus-5-5 2026-12-19	agent	
-113	undercut	region a tool cannot reach from straight above; also a relief groove	cs	podkos	agent claude-opus-5-5 2026-12-19	agent-doubt	the molding sense; the sourced word is the turned relief groove
+113	undercut	region a tool cannot reach from straight above; also a relief groove; in molding, geometry that traps the part during withdrawal in the chosen direction	cs	podkos	agent claude-opus-5-5 2026-12-19	agent-doubt	the molding sense; the sourced word is the turned relief groove
 117	through	going all the way through the part	cs	průchozí	agent claude-opus-5-5 2026-12-19	agent	said of a hole
 118	holder	tool holder: the body that clamps a cutter and fits the spindle taper	cs	držák nástroje	agent claude-opus-5-5 2026-12-19	agent	
 142	boring	enlarging a hole with a single-point tool	cs	vyvrtávání	agent claude-opus-5-5 2026-12-19	agent	
@@ -38,7 +38,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 274	fixture plate	plate with a grid of holes for mounting clamps and fixtures	cs	upínací deska	agent claude-opus-5-5 2026-12-19	agent	
 278	subplate	plate mounted on the table to carry fixtures	cs	základová deska	agent claude-opus-5-5 2026-12-19	agent	
 297	boring bar	single-point tool for enlarging and truing a hole	cs	vyvrtávací tyč	agent claude-opus-5-5 2026-12-19	agent	
-298	corner radius	small radius ground on the corner of an end mill or insert	cs	rádius rohu	agent claude-opus-5-5 2026-12-19	agent	
+298	corner radius	radius at a rounded part corner, or the small radius ground on the corner of an end mill or insert; distinguish part geometry from tool geometry	cs	rádius rohu	agent claude-opus-5-5 2026-12-19	agent	existing tool-corner suggestion; part-corner sense not verified
 307	surface finish	roughness requirement of a surface	cs	jakost povrchu	agent claude-opus-5-5 2026-12-19	agent	
 314	sharp corner	corner without a radius	cs	ostrý roh	agent claude-opus-5-5 2026-12-19	agent	
 320	casting	part made by pouring metal into a mould	cs	odlitek	agent claude-opus-5-5 2026-12-19	agent	the cast part; the process is another word in some languages

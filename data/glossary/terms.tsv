@@ -112,7 +112,7 @@ rank	term	risk	domain	meaning	projects	camcraft_strings	solidcraft_strings	total
 110	rib	high	cad	thin wall added to stiffen a part	camcraft+solidcraft	1	7	8	20.72	Rib Thickness
 111	spring pass	high	cam	repeat finishing pass at the same depth to remove deflection	camcraft	8	0	8	20.72	Spring passes
 112	start hole	high	edm	pre-drilled hole the wire is threaded through	camcraft	8	0	8	20.72	By arc length from the start hole
-113	undercut	high	cam	region a tool cannot reach from straight above; also a relief groove	camcraft	8	0	8	20.72	Thread, T-slot, undercut
+113	undercut	high	cam	region a tool cannot reach from straight above; also a relief groove; in molding, geometry that traps the part during withdrawal in the chosen direction	camcraft	8	0	8	20.72	Thread, T-slot, undercut
 114	material	medium	machining	workpiece material (steel, aluminium)	camcraft+solidcraft	87	85	172	20.64	Apply a stock to state its workpiece material.
 115	feature	medium	cad	one modelling step (extrude, hole, fillet)	camcraft+solidcraft	31	131	162	20.4	Some features are limited on native Wayland.
 116	component	medium	cad	one part or subassembly placed in an assembly	camcraft+solidcraft	40	121	161	20.38	1 part of this component couldn't be imported.
@@ -297,6 +297,6 @@ rank	term	risk	domain	meaning	projects	camcraft_strings	solidcraft_strings	total
 295	absolute	medium	gcode	positions measured from the zero (G90)	camcraft+solidcraft	1	4	5	7.78	Absolute RGB error floor
 296	bend radius	medium	cad	inside radius of a sheet metal bend	solidcraft	0	5	5	7.78	Thickness, bend radius and K factor come from the rule: change them in Sheet Metal Rules
 297	boring bar	medium	tooling	single-point tool for enlarging and truing a hole	camcraft	5	0	5	7.78	Boring needs a boring bar, '{}' is a {}
-298	corner radius	medium	tooling	small radius ground on the corner of an end mill or insert	camcraft+solidcraft	3	2	5	7.78	Corner radius
+298	corner radius	medium	tooling	radius at a rounded part corner, or the small radius ground on the corner of an end mill or insert; distinguish part geometry from tool geometry	camcraft+solidcraft	3	2	5	7.78	Corner radius
 299	countersink	medium	machining	conical enlargement at a hole mouth for a flat-head screw	camcraft+solidcraft	1	4	5	7.78	Countersink angle
 300	deburr	medium	machining	removing burrs and sharp edges	camcraft	5	0	5	7.78	the Deburr edges {role} name '{}', which is gone

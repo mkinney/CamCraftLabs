@@ -27,6 +27,15 @@ GERMAN = {'Place the stock': 'Rohteil platzieren',
               '⟦1⟧ öffnen und 0.4 mm Rohteil stehen lassen, siehe [den Abschnitt]⟦2⟧.'}
 
 
+class CanonicalSense(unittest.TestCase):
+    def test_card_uses_canonical_sense_even_when_best_native_row_is_narrower(self):
+        folder = os.path.join(os.path.dirname(__file__), '..', '..', '..', 'data', 'glossary')
+        g = Glossary(folder, 'ru')
+        self.assertIn('molding', g.card('undercut')['meaning'])
+        self.assertIn('поднутрение', g.entries['undercut'].hints)
+        self.assertIn('выточка', g.card('undercut')['use'])
+
+
 class GlossaryCheck(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
