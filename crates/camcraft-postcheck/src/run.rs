@@ -11,6 +11,7 @@ use crate::flow::Jumps;
 use crate::known::{Mode, has_geometry, is_call};
 use crate::limits::Limits;
 use crate::report::{Category, Cite, Coverage, Finding, Report};
+use crate::rotation;
 use crate::state::{AXES, Effects, State, g, has_axis, is_cycle, is_sync};
 
 /// The running check of one program.
@@ -173,6 +174,10 @@ impl<'a> Ctx<'a> {
             side: self.state.comp_side,
             d: self.state.comp_d,
         };
+        let turned = rotation::Before {
+            on: self.state.transforms.plane_rotation(),
+            plane: before.plane,
+        };
         let fx = self.state.apply_modes(b);
         if fx.tool_change {
             self.tool_change(b, before.comp == Mode::Set(true));
@@ -187,6 +192,7 @@ impl<'a> Ctx<'a> {
             self.state.start_motion(mc);
         }
         comp::check(self, b, &fx, &before);
+        rotation::check(self, b, &turned);
         crate::cycle_words::code_in_cycle(self, b);
         self.motion(b, &fx);
         if fx.end {
