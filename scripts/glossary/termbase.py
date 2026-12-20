@@ -15,7 +15,7 @@ GLOSSARY = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 
 COLUMNS = ['rank', 'term', 'meaning', 'language', 'native_term', 'source', 'confidence', 'origin', 'note']
 # file name -> (language, kind); the kind of a plain <lang>.tsv is None
 LANG_FILE = re.compile(
-    r'^([a-z]{2}(?:-CN)?)(?:-(review|books|books-2|camcraft|solidcraft|vendor|vendor-2|wikidata))?\.tsv$')
+    r'^([a-z]{2}(?:-CN)?)(?:-(review|products-review|books|books-2|camcraft|solidcraft|vendor|vendor-2|wikidata))?\.tsv$')
 # vendor: the Haas manuals (always low); vendor-2: pass 4, HEIDENHAIN, SINUMERIK and Hypertherm (high when two agree)
 ORIGIN = {None: 'termbase', 'books-2': 'books', 'vendor': 'vendor-manual', 'vendor-2': 'vendor-manual'}
 # a vendor manual in a maker's translation reads below a technical book and above Wikidata
@@ -38,7 +38,12 @@ HEADER = [
 def review_row(r):
     """A native verdict as a termbase row. The status is the confidence: `unsure` and `see-note` settle nothing."""
     word = {'confirmed': r['shown_term'], 'keep-english': r['term']}.get(r['status'], r['reviewer_term'])
-    return dict(r, native_term=word, source='native review', confidence=r['status'], origin='native-review')
+    source = 'native review'
+    if r.get('review_date'):
+        source += ' ' + r['review_date']
+    if r.get('reviewer_source'):
+        source += '; ' + r['reviewer_source']
+    return dict(r, native_term=word, source=source, confidence=r['status'], origin='native-review')
 
 
 def order(row):
@@ -77,7 +82,7 @@ def language_rows(gdir, lang):
             continue
         kind = m.group(2)
         for r in tsv(os.path.join(gdir, name)):
-            if kind == 'review':
+            if kind in ('review', 'products-review'):
                 row = review_row(r)
             else:
                 row = dict(r, origin=ORIGIN.get(kind, kind))

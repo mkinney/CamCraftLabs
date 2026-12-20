@@ -44,7 +44,7 @@ class Termbase(unittest.TestCase):
     def test_no_native_term_of_a_source_file_is_lost(self):
         for name in os.listdir(tb.GLOSSARY):
             m = tb.LANG_FILE.match(name)
-            if not m or m.group(2) == 'review':
+            if not m or m.group(2) in ('review', 'products-review'):
                 continue
             joined = {(r['term'], r['native_term'], r['source']) for r in self.rows(m.group(1))}
             for r in tsv(os.path.join(tb.GLOSSARY, name)):
