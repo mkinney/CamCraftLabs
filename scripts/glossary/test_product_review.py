@@ -63,6 +63,31 @@ class ProductReview(unittest.TestCase):
                 review.main(['--lang', '../unknown', '--out', str(path)])
             self.assertFalse(path.exists())
 
+    def test_missing_or_empty_product_terms_are_refused(self):
+        with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stderr(io.StringIO()) as err:
+            glossary = Path(folder) / 'glossary'
+            glossary.mkdir()
+            (glossary / 'de.tsv').write_text('rank\tterm\tmeaning\n', encoding='utf-8')
+            path = Path(folder) / 'review.tsv'
+            args = ['--glossary', str(glossary), '--lang', 'de', '--out', str(path)]
+            self.assertEqual(review.main(args), 1)
+            self.assertFalse(path.exists())
+            (glossary / 'terms-products.tsv').write_text('# comment only\n', encoding='utf-8')
+            self.assertEqual(review.main(args), 1)
+            self.assertFalse(path.exists())
+            (glossary / 'terms-products.tsv').write_text('rank\tterm\tmeaning\trisk\n', encoding='utf-8')
+            self.assertEqual(review.main(args), 1)
+            self.assertFalse(path.exists())
+            self.assertIn('product terms', err.getvalue())
+
+    def test_missing_glossary_folder_is_a_clean_error(self):
+        with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stderr(io.StringIO()) as err:
+            path = Path(folder) / 'review.tsv'
+            args = ['--glossary', str(Path(folder) / 'nonexistent'), '--lang', 'de', '--out', str(path)]
+            self.assertEqual(review.main(args), 1)
+            self.assertFalse(path.exists())
+            self.assertIn('cannot export product review', err.getvalue())
+
 
 if __name__ == '__main__':
     unittest.main()

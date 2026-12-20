@@ -15,7 +15,12 @@ COLUMNS = ['rank', 'term', 'meaning', 'domain', 'projects', 'risk', 'confused_wi
 
 
 def rows(glossary, language, high_risk=False):
-    terms = tb.tsv(os.path.join(glossary, 'terms-products.tsv'))
+    source = os.path.join(glossary, 'terms-products.tsv')
+    if not os.path.isfile(source):
+        raise FileNotFoundError('missing product terms: ' + source)
+    terms = tb.tsv(source)
+    if not terms:
+        raise ValueError('no product terms in ' + source)
     best = {r['term']: r for r in tb.best_rows(tb.language_rows(glossary, language))}
     result = []
     for term in terms:
@@ -37,7 +42,12 @@ def main(argv=None):
     parser.add_argument('--high-risk', action='store_true', help='only easily confused terms')
     parser.add_argument('--out', required=True, help='new TSV file; refuses to overwrite a returned review')
     args = parser.parse_args(argv)
-    if args.lang not in tb.languages(args.glossary):
+    try:
+        known = tb.languages(args.glossary)
+    except OSError as error:
+        print('cannot export product review: ' + str(error), file=sys.stderr)
+        return 1
+    if args.lang not in known:
         parser.error('unknown glossary language')
     try:
         records = rows(args.glossary, args.lang, args.high_risk)
@@ -45,7 +55,7 @@ def main(argv=None):
             writer = csv.DictWriter(stream, fieldnames=COLUMNS, delimiter='\t')
             writer.writeheader()
             writer.writerows(records)
-    except (OSError, ValueError, KeyError) as error:
+    except (OSError, ValueError, KeyError, IndexError) as error:
         print('cannot export product review: ' + str(error), file=sys.stderr)
         return 1
     print('%d product terms exported; verdicts remain blank' % len(records))
