@@ -10,13 +10,10 @@
     "zamak-gravity"
   ],
   "source": "US Navy, Foundry Manual (1958), copy without printed page numbers, wall junctions; Campbell, Castings Practice: The 10 Rules of Castings (Elsevier Butterworth-Heinemann, 2004), Rule 6, junctions",
-  "source_checked": false,
+  "source_checked": true,
   "pages": [
     "PDF p. 19",
     "132-133"
-  ],
-  "open": [
-    "OPEN-JUNCTION-PAGES"
   ],
   "limits": {
     "wall_ratio": 1.2,
