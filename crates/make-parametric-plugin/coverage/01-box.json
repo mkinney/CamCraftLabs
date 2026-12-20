@@ -1,0 +1,62 @@
+{
+ "kind": "solid.box",
+ "description": "solid.box: every size is a parameter; one changed, the part is the solid.box drawn with the new number.",
+ "design": [
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "Block",
+    "body_name": "Part",
+    "length": 40,
+    "width": 30,
+    "height": 20,
+    "corner": [
+     0,
+     0,
+     0
+    ]
+   }
+  }
+ ],
+ "inputs": {
+  "Block": [
+   {
+    "field": "Length",
+    "quantity": "length"
+   },
+   {
+    "field": "Width",
+    "quantity": "length"
+   },
+   {
+    "field": "Height",
+    "quantity": "length"
+   }
+  ]
+ },
+ "parameters": [
+  {
+   "name": "cov_length",
+   "owner": "Block",
+   "field": "Length",
+   "to": "55 mm"
+  }
+ ],
+ "reference": [
+  {
+   "command": "solid.box",
+   "params": {
+    "name": "Block",
+    "body_name": "Part",
+    "length": 55,
+    "width": 30,
+    "height": 20,
+    "corner": [
+     0,
+     0,
+     0
+    ]
+   }
+  }
+ ]
+}

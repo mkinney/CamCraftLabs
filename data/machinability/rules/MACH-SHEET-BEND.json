@@ -3,7 +3,7 @@
   "title": "Sheet bend tighter than the material takes",
   "why": "The outside of a bend is stretched, and more so the smaller the inside radius is against the thickness. Under the material's least radius, a multiple k of the thickness, the outside cracks. Harder and thicker sheet needs a larger radius, and a bend along the rolling grain a larger one than a bend across it.",
   "source": "Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999): least bend radii of cold-rolled strip steel by temper and grain direction, Table 3.4.1; Bowman, Sheet Metal Work (Crowood, 2014): least bend radii of aluminium 1050A-H14, Table 10",
-  "source_checked": false,
+  "source_checked": true,
   "pages": [
     "3.62",
     "205 of the PDF"
@@ -22,6 +22,5 @@
       "trade_off": "Less stiffness and strength."
     }
   ],
-  "seeded_by": "sheet_bend.rs",
-  "pages_open": "The pages are those CamCraftLabs#642 gives; its author had no copy of the book to read them again."
+  "seeded_by": "sheet_bend.rs"
 }

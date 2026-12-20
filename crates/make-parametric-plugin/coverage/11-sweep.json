@@ -1,0 +1,152 @@
+{
+ "kind": "solid.sweep",
+ "description": "solid.sweep: the end scale (a factor, no unit).",
+ "design": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "name": "R"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     0,
+     0
+    ],
+    "radius": 3
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "name": "P"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      -40
+     ]
+    ],
+    "ids": [
+     "up"
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.sweep",
+   "params": {
+    "sketch": "R",
+    "path_sketch": "P",
+    "path": [
+     "up"
+    ],
+    "scale": 2,
+    "operation": "new",
+    "name": "Tube",
+    "body_name": "Part"
+   }
+  }
+ ],
+ "inputs": {
+  "Tube": [
+   {
+    "field": "Scale",
+    "quantity": "count"
+   }
+  ]
+ },
+ "parameters": [
+  {
+   "name": "cov_end_scale",
+   "owner": "Tube",
+   "field": "Scale",
+   "to": "1.5"
+  }
+ ],
+ "reference": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "name": "R"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     0,
+     0
+    ],
+    "radius": 3
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "name": "P"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      -40
+     ]
+    ],
+    "ids": [
+     "up"
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.sweep",
+   "params": {
+    "sketch": "R",
+    "path_sketch": "P",
+    "path": [
+     "up"
+    ],
+    "scale": 1.5,
+    "operation": "new",
+    "name": "Tube",
+    "body_name": "Part"
+   }
+  }
+ ]
+}

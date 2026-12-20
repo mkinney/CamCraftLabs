@@ -1,6 +1,7 @@
 //! Coordinate transforms that stay active until a code cancels them: polar coordinates, scaling,
 //! mirror image, rotation, tilted plane, dynamic work offset, cylinder and polar interpolation,
-//! lathe diameter mode, and the rotation kept in a work offset. The walk does not compute them:
+//! lathe diameter mode, tool centre point control, and the rotation kept in a work offset. The walk
+//! does not compute them:
 //! while one is active, no position is known.
 //! Which code starts and cancels each one is from the ncfacts of the four controls
 //! (G68.1, G68.3 and G68.4 have no fact there: decision file); our own code.
@@ -16,7 +17,7 @@ use crate::unread::{repeated, unread_g};
 
 /// The transforms that are active independently of each other. The first three are the mirror
 /// image of X, Y and Z, because a cancel can name one axis only.
-const KINDS: usize = 11;
+const KINDS: usize = 12;
 const MIRROR: usize = 0;
 
 /// Every work offset may be rotated: bits 0 to 9 of `Transforms::rotated`.
@@ -60,6 +61,10 @@ fn switch(c: Code) -> Option<(usize, bool)> {
         80 => (9, false),
         // Cylinder mapping: the same code ends it, with words that differ. It is not followed.
         71 | 1070 => (10, true),
+        // Tool centre point control: the words give the tool tip, and the axes go elsewhere when the
+        // tool or the table is tilted. Any plain length offset, or its cancel, ends it.
+        434 | 435 | 2340 => (11, true),
+        430 | 440 | 490 => (11, false),
         _ => return None,
     })
 }

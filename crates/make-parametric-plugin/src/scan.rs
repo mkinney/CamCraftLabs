@@ -28,6 +28,25 @@ impl Quantity {
             _ => Some(Quantity::Length),
         }
     }
+
+    /// Its name in a reply: `length`, `angle` or `count`.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Quantity::Length => "length",
+            Quantity::Angle => "angle",
+            Quantity::Unitless => "count",
+        }
+    }
+
+    /// The quantity [`Quantity::as_str`] names.
+    pub fn from_name(name: &str) -> Option<Quantity> {
+        match name {
+            "length" => Some(Quantity::Length),
+            "angle" => Some(Quantity::Angle),
+            "count" => Some(Quantity::Unitless),
+            _ => None,
+        }
+    }
 }
 
 /// Where a number is.
@@ -103,12 +122,18 @@ pub fn features(doc: &Value) -> Vec<Feature> {
                     Some(Feature {
                         id: r.get("id")?.as_u64()?,
                         name: r.get("name")?.as_str()?.to_string(),
-                        kind: r.get("type")?.as_str()?.to_string(),
+                        kind: bare_kind(r.get("type")?.as_str()?).to_string(),
                     })
                 })
                 .collect()
         })
         .unwrap_or_default()
+}
+
+/// A timeline type without the `Feature` that SolidCraft ends it with: `BoxFeature` is `Box`,
+/// `Sketch` stays. The names compare it with the word, and with SolidCraft's `Box1`.
+fn bare_kind(kind: &str) -> &str {
+    kind.strip_suffix("Feature").unwrap_or(kind)
 }
 
 /// True for a feature type that is a sketch.
@@ -173,7 +198,7 @@ pub fn taken_names(list: &Value) -> Vec<String> {
         .collect()
 }
 
-fn rows(list: &Value) -> impl Iterator<Item = &Value> {
+pub(crate) fn rows(list: &Value) -> impl Iterator<Item = &Value> {
     list.get("parameters")
         .and_then(Value::as_array)
         .into_iter()
@@ -182,8 +207,8 @@ fn rows(list: &Value) -> impl Iterator<Item = &Value> {
 
 /// The plain-number inputs of a `parameters.list` reply (all parameters), with the features of
 /// the timeline, the sketch dimensions and the extrudes' operations. Inputs that are already an
-/// expression, read-only (driven) dimensions, text parameters, user parameters and parameters
-/// that do not evaluate are left out.
+/// expression, read-only (driven) dimensions, text parameters, user parameters, zeros and
+/// parameters that do not evaluate are left out.
 pub fn inputs(
     list: &Value,
     features: &[Feature],
@@ -207,7 +232,9 @@ pub fn inputs(
         ) else {
             continue;
         };
-        if read_only || has_error || has_text || !is_plain(expression) || name.is_empty() {
+        // A zero (an unused taper, an offset of nothing) is not a size worth a name.
+        let zero = value == 0.0;
+        if read_only || has_error || has_text || zero || !is_plain(expression) || name.is_empty() {
             continue;
         }
         let display_value = r

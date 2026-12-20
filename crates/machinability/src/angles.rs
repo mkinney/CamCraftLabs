@@ -10,6 +10,7 @@ use crate::drafts;
 use crate::geom::{V, add, scale};
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::Settings;
+use crate::text::{f1, faces, tr};
 use findings::Severity;
 
 /// A direction closer than this to an axis counts as square to it.
@@ -126,40 +127,36 @@ pub fn check(rules: &Rules, brep: &Brep, s: &Settings) -> Vec<Hit> {
 
 fn finding(rules: &Rules, g: Group) -> Hit {
     let t = g.tilt;
-    let ids = g
-        .faces
-        .iter()
-        .map(|f| format!("F{f}"))
-        .collect::<Vec<_>>()
-        .join(", ");
+    let ids: Vec<String> = g.faces.iter().map(|f| format!("F{f}")).collect();
     let thing = if g.hole {
-        format!("hole axis (faces {ids})")
-    } else if g.faces.len() == 1 {
-        format!("face {ids}")
+        tr!("angle.hole_axis", faces = ids.join(", "))
     } else {
-        format!("faces {ids}")
+        faces(&ids)
     };
     let (what, needs, severity) = if t.compound {
         (
-            format!(
-                "{thing} at a compound angle, {:.1} deg from {}",
-                t.deg, t.from
+            tr!(
+                "angle.compound.what",
+                thing = thing,
+                deg = f1(t.deg),
+                axis = t.from
             ),
-            "It needs a compound sine plate, a tilting rotary table, or a 3+2 or 5-axis machine.",
+            tr!("angle.compound.why"),
             Severity::Costly,
         )
     } else {
         (
-            format!(
-                "{thing} at {:.1} deg from {} (tilted about {})",
-                t.deg,
-                t.from,
-                t.about.unwrap_or("?")
+            tr!(
+                "angle.tilted.what",
+                thing = thing,
+                deg = f1(t.deg),
+                axis = t.from,
+                about = t.about.unwrap_or("?")
             ),
             if g.hole {
-                "It needs a sine plate or sine vise, an angle plate, a tilting table or a 4th axis."
+                tr!("angle.hole.why")
             } else {
-                "It needs a sine plate or sine vise, an angle plate, a tilting table or a 4th axis, or a 3D finishing path with a ball end mill."
+                tr!("angle.face.why")
             },
             Severity::Note,
         )
@@ -170,13 +167,12 @@ fn finding(rules: &Rules, g: Group) -> Hit {
             rule: "MACH-ODD-ANGLE",
             severity: Some(severity),
             what,
-            detail: format!("{thing} near {}", p3(g.at)),
+            detail: tr!("place.near", thing = thing, at = p3(g.at)),
             measure: Some((
-                format!("{:.1} deg from {}", t.deg, t.from),
-                "square to an axis, or 30, 45 or 60 deg about one axis (a standard angle cutter)"
-                    .into(),
+                tr!("angle.measure", deg = f1(t.deg), axis = t.from),
+                tr!("angle.limit"),
             )),
-            extra: needs.into(),
+            extra: needs,
             faces: g.faces,
             at: g.at,
         },

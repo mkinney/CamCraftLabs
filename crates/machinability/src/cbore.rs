@@ -11,6 +11,7 @@ use crate::cyl::{self, CylGroup};
 use crate::geom::{V, add, dot, len, scale, sub};
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::tapped::Tapped;
+use crate::text::{f1, f2, sentences, tr};
 
 /// A counterbore: a larger bore over a smaller coaxial one, the two meeting at a flat annular
 /// step that faces the open end of the larger bore. A countersink or a round may stand between
@@ -243,10 +244,7 @@ fn unread(w: &Screw) -> String {
     if w.checked {
         return String::new();
     }
-    format!(
-        " The {} row of counterbores.json is not yet compared with p. {} of the handbook.",
-        w.name, w.page
-    )
+    tr!("cbore.unread", screw = w.name, page = w.page)
 }
 
 /// The MACH-CBORE notes. A counterbore over a tapped hole (one its hole feature names, or a
@@ -264,44 +262,52 @@ pub fn check(rules: &Rules, brep: &Brep, tapped: &[Tapped]) -> Result<Vec<Hit>, 
         .filter(|c| !c.hole_faces.iter().any(|f| threaded.contains(f)))
     {
         let (hole, dia, depth) = (c.hole, c.dia, c.depth);
-        let what = format!("D{dia:.2} counterbore over a D{hole:.2} clearance hole");
         let (what, measure, extra) = match judge(&t, &c) {
             Verdict::Fits => continue,
             Verdict::Diameter(w) => {
                 let shallow = if depth < w.head - 1e-6 {
-                    format!(
-                        " It is also {depth:.1} mm deep, less than the {:.1} mm head.",
-                        w.head
-                    )
+                    tr!("cbore.shallow_too", depth = f1(depth), head = f1(w.head))
                 } else {
                     String::new()
                 };
                 (
-                    what,
+                    tr!("cbore.diameter.what", d = f2(dia), hole = f2(hole)),
                     (
-                        format!("D{dia:.2} mm"),
-                        format!("D{:.2} mm +/- {} for {}", w.cbore, t.tolerance, w.name),
+                        tr!("hole.size.measure", d = f2(dia)),
+                        tr!(
+                            "cbore.diameter.limit",
+                            d = f2(w.cbore),
+                            tolerance = t.tolerance,
+                            screw = w.name
+                        ),
                     ),
-                    format!(
-                        "If this is for a cap screw ({}): its counterbore is D{:.2}, and a stock counterbore tool will not cut D{dia:.2}.{shallow}{}",
-                        w.name,
-                        w.cbore,
-                        unread(w)
-                    ),
+                    sentences(&[
+                        tr!(
+                            "cbore.diameter.why",
+                            screw = w.name,
+                            d = f2(w.cbore),
+                            found = f2(dia)
+                        ),
+                        shallow,
+                        unread(w),
+                    ]),
                 )
             }
             Verdict::Shallow(w) => (
-                format!("{what}, {depth:.1} mm deep"),
+                tr!(
+                    "cbore.shallow.what",
+                    d = f2(dia),
+                    hole = f2(hole),
+                    depth = f1(depth)
+                ),
                 (
-                    format!("{depth:.1} mm deep"),
-                    format!("at least {:.1} mm ({} head)", w.head, w.name),
+                    tr!("cbore.shallow.measure", depth = f1(depth)),
+                    tr!("cbore.shallow.limit", head = f1(w.head), screw = w.name),
                 ),
-                format!(
-                    "If this is for a cap screw ({}): its head is {:.1} mm high and stands above the face.{}",
-                    w.name,
-                    w.head,
-                    unread(w)
-                ),
+                sentences(&[
+                    tr!("cbore.shallow.why", screw = w.name, head = f1(w.head)),
+                    unread(w),
+                ]),
             ),
         };
         out.push(hit(
@@ -310,7 +316,7 @@ pub fn check(rules: &Rules, brep: &Brep, tapped: &[Tapped]) -> Result<Vec<Hit>, 
                 rule: "MACH-CBORE",
                 severity: None,
                 what,
-                detail: format!("counterbore at {}", p3(c.at)),
+                detail: tr!("cbore.at", at = p3(c.at)),
                 measure: Some(measure),
                 extra,
                 faces: c.faces,

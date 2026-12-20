@@ -82,7 +82,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 197	hub	central boss of a wheel or gear mounted on a shaft	ja	ハブ	SolidCraft assets/locales/ja.json@080669c39 shaft_spline.hub	high	
 198	shaft	rotating cylindrical machine element	ja	軸	SolidCraft assets/locales/ja.json@080669c39 shaft_spline.make_shaft	medium	catalog varies; also: シャフト (1)
 200	trim	cut curves or surfaces back to an intersection	ja	トリム	SolidCraft assets/locales/ja.json@080669c39 TRIM	high	
-201	chord	straight segment approximating an arc	ja	弦長	SolidCraft assets/locales/ja.json@080669c39 Chord length	high	
+201	chord	straight segment approximating an arc	ja	弦長	SolidCraft assets/locales/ja.json@080669c39 Chord length	high	x-check 2026-12-19: the cited message is 'Chord length', not the chord; suggested: 弦
 202	construction line	helper line not used to build geometry	ja	補助直線	SolidCraft assets/locales/ja.json@080669c39 cmd.sketch.construction_line	medium	catalog varies; also: 補助線 (3)
 204	sheet metal	parts made by bending flat sheet	ja	板金	SolidCraft assets/locales/ja.json@080669c39 Sheet Metal	high	
 205	groove	narrow recess cut around or into a part	ja	溝	SolidCraft assets/locales/ja.json@080669c39 GROOVE	high	
@@ -109,7 +109,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 276	fully constrained	sketch whose geometry has no freedom left	ja	完全拘束	SolidCraft assets/locales/ja.json@080669c39 sketch.status_fully_constrained	high	
 281	engrave	cutting shallow text or lines with a pointed tool	ja	彫刻	SolidCraft assets/locales/ja.json@080669c39 Engrave Faces	medium	one message
 283	minor diameter	smallest diameter of a thread	ja	内径	SolidCraft assets/locales/ja.json@080669c39 thread.drill_range	medium	catalog varies; also: 小径 (1)
-285	roughness	measure of fine surface texture (Ra)	ja	粗さ	SolidCraft assets/locales/ja.json@080669c39 appearance.roughness	high	
+285	roughness	measure of fine surface texture (Ra)	ja	粗さ	SolidCraft assets/locales/ja.json@080669c39 appearance.roughness	high	x-check 2026-12-19: the cited message is render roughness; suggested: 表面粗さ
 292	pinion	the smaller gear of a pair	ja	ピニオン	SolidCraft assets/locales/ja.json@080669c39 coupling.pinion	high	
 293	section view	view of the part cut by a plane	ja	断面表示	SolidCraft assets/locales/ja.json@080669c39 ui.section_view	medium	catalog varies; also: 断面ビュー (2)
 294	unfold	lay a bent sheet metal part flat	ja	展開	SolidCraft assets/locales/ja.json@080669c39 UNFOLD	high	

@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: The plugin's code and guide
+    url: https://github.com/mkinney/CamCraftLabs
+    about: The plugin is built from CamCraftLabs; this repository holds its releases.

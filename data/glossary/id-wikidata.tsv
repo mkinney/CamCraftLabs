@@ -1,0 +1,3 @@
+# provenance: shop-term glossary (CamCraftLabs#593), Wikidata pass for id: labels and aliases (CC0) of Wikidata items whose English description was read for the shop sense, for terms that no book filled; one native term per row, always low confidence.
+rank	term	meaning	language	native_term	source	confidence	note
+19	joint	relation that places components and allows motion between them; also a weld joint	id	pasangan kinematika	wikidata Q526016	low	label of kinematic pair

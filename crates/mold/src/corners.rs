@@ -2,6 +2,7 @@
 //! and inside radii (concave arcs that do not go round) below the limit.
 //! Provenance: our own geometry; the limits are in data/mold/rules.json.
 
+use crate::catalog::{f2, faces_near, tr};
 use crate::hit::{Hit, HitSpec, face_list, hit, p3};
 use crate::rules::Rules;
 use crate::sample::dist;
@@ -72,7 +73,7 @@ fn limit_where(
     limit: f64,
     keep: &dyn Fn(&[usize]) -> bool,
 ) -> Vec<Hit> {
-    let need = format!("inside radius at least {limit:.2} mm");
+    let need = tr!("corner.limit", min = f2(limit));
     let sharp: Vec<&Edge> = brep
         .edges
         .iter()
@@ -91,13 +92,13 @@ fn limit_where(
             HitSpec {
                 rule,
                 severity: None,
-                what: format!(
-                    "{} sharp inside edge(s) between faces {}",
-                    group.len(),
-                    face_list(&faces)
+                what: tr!(
+                    "corner.sharp.what",
+                    n = group.len(),
+                    faces = face_list(&faces)
                 ),
-                detail: format!("edges between faces {} near {}", face_list(&faces), p3(at)),
-                measure: Some(("inside radius 0 mm".into(), need.clone())),
+                detail: tr!("corner.sharp.place", faces = face_list(&faces), at = p3(at)),
+                measure: Some((tr!("corner.sharp.measure"), need.clone())),
                 extra: String::new(),
                 first_fix: None,
                 faces,
@@ -114,13 +115,13 @@ fn limit_where(
             HitSpec {
                 rule,
                 severity: None,
-                what: format!(
-                    "inside radius R{:.2} at faces {}",
-                    g.radius,
-                    face_list(&g.faces)
+                what: tr!(
+                    "corner.round.what",
+                    r = f2(g.radius),
+                    faces = face_list(&g.faces)
                 ),
-                detail: format!("faces {} near {}", face_list(&g.faces), p3(g.centre)),
-                measure: Some((format!("inside radius {:.2} mm", g.radius), need.clone())),
+                detail: faces_near(&g.faces, g.centre),
+                measure: Some((tr!("corner.round.measure", r = f2(g.radius)), need.clone())),
                 extra: String::new(),
                 first_fix: None,
                 faces: g.faces,

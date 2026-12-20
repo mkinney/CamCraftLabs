@@ -6,6 +6,7 @@ use camcraft_nclint::token::{Block, Code, parse_code};
 
 use crate::Error;
 use crate::binding::{Binding, Rule, Severity};
+use crate::comp::{self, Before};
 use crate::flow::Jumps;
 use crate::known::{Mode, has_geometry, is_call};
 use crate::limits::Limits;
@@ -37,17 +38,6 @@ pub(crate) struct Ctx<'a> {
     pub(crate) no_units_reported: bool,
 }
 
-fn rule_codes(r: &Rule) -> &[String] {
-    match r {
-        Rule::ModalGroup { codes, .. }
-        | Rule::CycleWords { codes, .. }
-        | Rule::PeckPositive { codes, .. }
-        | Rule::SpindleForCycle { codes, .. }
-        | Rule::NewFeedAfterSwitch { codes, .. } => codes,
-        _ => &[],
-    }
-}
-
 impl<'a> Ctx<'a> {
     pub fn new(
         binding: &'a Binding,
@@ -57,7 +47,7 @@ impl<'a> Ctx<'a> {
         let mut codes = Vec::with_capacity(binding.rules.len());
         for r in &binding.rules {
             let parsed: Result<Vec<Code>, String> =
-                rule_codes(r).iter().map(|c| parse_code(c)).collect();
+                r.codes().iter().map(|c| parse_code(c)).collect();
             codes.push(parsed.map_err(Error::Binding)?);
         }
         let coverage = Category::ALL
@@ -177,10 +167,13 @@ impl<'a> Ctx<'a> {
             self.state.forget_all();
             return;
         }
-        let comp_before = self.state.comp;
+        let before = Before {
+            comp: self.state.comp,
+            plane: self.state.plane,
+        };
         let fx = self.state.apply_modes(b);
         if fx.tool_change {
-            self.tool_change(b, comp_before);
+            self.tool_change(b, before.comp == Mode::Set(true));
         }
         if fx.has_f {
             self.feed_reported = false;
@@ -191,6 +184,7 @@ impl<'a> Ctx<'a> {
         if let Some(mc) = fx.motion_code {
             self.state.start_motion(mc);
         }
+        comp::check(self, b, &fx, &before);
         self.motion(b, &fx);
         if fx.end {
             self.state.end_program();

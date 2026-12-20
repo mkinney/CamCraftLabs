@@ -3,7 +3,8 @@
 //! Provenance: our own ray test (the one of `undercut`, along the slide's direction); the pin
 //! angle, heel block and travel rules are in data/mold/rules.json (Menges, Jones, Dangel).
 
-use crate::hit::{HitSpec, face_list, p3};
+use crate::catalog::{f1, f2, faces_near, tr};
+use crate::hit::{HitSpec, face_list};
 use crate::rules::Rules;
 use crate::sample::Field;
 use crate::settings::label;
@@ -21,15 +22,11 @@ pub fn checked(sides: &[V], pull: V) -> Result<Vec<V>, String> {
         .iter()
         .map(|d| {
             if len(*d) < 1e-9 || d.iter().any(|x| !x.is_finite()) {
-                return Err("a side action must be a direction, not zero".to_string());
+                return Err(tr!("side.zero"));
             }
             let u = unit(*d);
             if dot(u, pull).abs() > ACROSS {
-                return Err(format!(
-                    "side action {}: it runs along the pull {}; a side action moves across it",
-                    label(u),
-                    label(pull)
-                ));
+                return Err(tr!("side.along_pull", way = label(u), pull = label(pull)));
             }
             Ok(u)
         })
@@ -104,17 +101,18 @@ pub fn spec(
     Ok(Some(HitSpec {
         rule,
         severity: None,
-        what: format!(
-            "faces {} are formed by a side action that leaves along {way}",
-            face_list(group)
-        ),
-        detail: format!("faces {} near {}", face_list(group), p3(at)),
+        what: tr!("side.what", faces = face_list(group), way = way),
+        detail: faces_near(group, at),
         measure: Some((
-            format!("{deep:.2} mm deep along {way}"),
-            format!("slide travel at least {travel:.2} mm (depth + {clearance} mm clearance)"),
+            tr!("side.measure", depth = f2(deep), way = way),
+            tr!("side.limit", travel = f2(travel), clearance = clearance),
         )),
-        extra: format!(
-            "An angle pin at {angle} deg needs {pin:.1} mm of working length along the pin (travel / sin {angle} deg); the heel block at {heel} deg locks the slide. Along the pull alone: {pull_hold}."
+        extra: tr!(
+            "side.why",
+            angle = angle,
+            pin = f1(pin),
+            heel = heel,
+            held = pull_hold
         ),
         first_fix: None,
         faces: group.to_vec(),

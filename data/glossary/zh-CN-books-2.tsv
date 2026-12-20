@@ -61,8 +61,8 @@ rank	term	meaning	language	native_term	source	confidence	note
 188	turret	indexing tool carrier on a lathe	zh-CN	刀架	ZH-CMES-2013-V1 p. 177	medium	sense: tool post
 189	electrode	the tool that sparks the shape in EDM	zh-CN	电极	ZH-WANGSX-2012 p. 2	high	EDM electrode in mould design; confirms catalog
 189	electrode	the tool that sparks the shape in EDM	zh-CN	电极	LOC-ATD-1969 p. 36	low	pinyin cankao dianji (reference electrode); confirms catalog; source prints pinyin only, characters are ours
-190	clamp	device that presses the work down or together	zh-CN	夹紧	ZH-LEI-2003 p. 64	high	differs from catalog: 夹具
-190	clamp	device that presses the work down or together	zh-CN	夹紧	LOC-ATD-1969 p. 285	low	pinyin jiajin (to clamp); source prints pinyin only, characters are ours
+190	clamp	device that presses the work down or together	zh-CN	夹紧	ZH-LEI-2003 p. 64	high	differs from catalog: 夹具; x-check 2026-12-19: the verb; the device is 压板 (or 夹具); suggested: 压板
+190	clamp	device that presses the work down or together	zh-CN	夹紧	LOC-ATD-1969 p. 285	low	pinyin jiajin (to clamp); source prints pinyin only, characters are ours; x-check 2026-12-19: the verb; the device is 压板 (or 夹具); suggested: 压板
 191	shank	cylindrical part of a cutter that is clamped in the holder	zh-CN	柄部	ZH-CMES-2013-V2 p. 359	medium	shank of a tap; differs from catalog: 刀柄
 192	tolerance	allowed deviation of the computed path or of a dimension	zh-CN	公差	ZH-HOU-2014 PDF p. 13	high	confirms catalog
 192	tolerance	allowed deviation of the computed path or of a dimension	zh-CN	公差	ZH-WANGSX-2012 p. 6	high	sense: computational tolerance; confirms catalog
@@ -93,7 +93,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 207	collision	the tool, holder or machine hitting the part, clamps or itself	zh-CN	干涉	ZH-WANGSX-2012 p. 14	high	sense: interference
 207	collision	the tool, holder or machine hitting the part, clamps or itself	zh-CN	碰撞	ZH-CMES-2013-V2 p. 132	medium	mechanical collision; confirms catalog
 208	tooth	cutting edge of a multi-edge tool; also gear tooth	zh-CN	齿	LOC-ATD-1969 p. 54	low	pinyin chigao (depth of tooth); confirms catalog; source prints pinyin only, characters are ours
-208	tooth	cutting edge of a multi-edge tool; also gear tooth	zh-CN	齿顶	ZH-HOU-2014 PDF p. 178	medium	齿顶圆 (gear)
+208	tooth	cutting edge of a multi-edge tool; also gear tooth	zh-CN	齿顶	ZH-HOU-2014 PDF p. 178	medium	齿顶圆 (gear); x-check 2026-12-19: tooth tip, not the tooth; suggested: 齿
 209	helix	spiral entry path that ramps the tool down into the material	zh-CN	螺旋线	ZH-HOU-2014 PDF p. 90	high	confirms catalog 螺旋
 209	helix	spiral entry path that ramps the tool down into the material	zh-CN	螺旋线	ZH-ZHAN-2019 p. 192	high	confirms catalog 螺旋
 209	helix	spiral entry path that ramps the tool down into the material	zh-CN	螺旋插补	SIEMENS-802DSL-MILL-ZH-2006 PDF p. 188	high	sense: helical interpolation
@@ -161,8 +161,8 @@ rank	term	meaning	language	native_term	source	confidence	note
 248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	zh-CN	沉头孔	ZH-WANGYL-2011 p. 142	high	also: 沉头孔
 249	fixed jaw	the jaw of a vise that does not move	zh-CN	固定钳口	ZH-CHEN-2018 p. 502	medium	confirms catalog
 250	spindle speed	rotation speed of the spindle, in revolutions per minute	zh-CN	主轴转速	SIEMENS-802DSL-FUNC-ZH-2005 PDF p. 140	medium	confirms catalog
-251	torch	the plasma or flame cutting head	zh-CN	焊炬	ZH-CHEN-2018 p. 104	high	sense: gas welding torch
-251	torch	the plasma or flame cutting head	zh-CN	焊炬	ZH-CMES-2013-V2 p. 451	high	sense: torch
+251	torch	the plasma or flame cutting head	zh-CN	焊炬	ZH-CHEN-2018 p. 104	high	sense: gas welding torch; x-check 2026-12-19: a welding torch; the cutting torch is 割炬 (CamCraft); suggested: 割炬
+251	torch	the plasma or flame cutting head	zh-CN	焊炬	ZH-CMES-2013-V2 p. 451	high	sense: torch; x-check 2026-12-19: a welding torch; the cutting torch is 割炬 (CamCraft); suggested: 割炬
 251	torch	the plasma or flame cutting head	zh-CN	焊割炬	ZH-CHEN-2018 p. 1345	medium	sense: welding/cutting torch; catalog: 割炬
 252	dovetail	angled locating form used to grip the work	zh-CN	燕尾	ZH-WANG-2015 p. 33	high	燕尾槽; confirms catalog
 252	dovetail	angled locating form used to grip the work	zh-CN	燕尾	ZH-CHEN-2018 p. 1236	high	燕尾导轨; confirms catalog

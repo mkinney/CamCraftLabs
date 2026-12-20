@@ -4,7 +4,8 @@
 //! Provenance: our own geometry; the height ratio and its sources (LANXESS p. 23, Malloy p. 226)
 //! are in data/mold/rules.json, the least wall in data/mold/materials.json.
 
-use crate::hit::{Hit, HitSpec, face_list, hit, p3};
+use crate::catalog::{f1, f2, rib_place, sentences, tr};
+use crate::hit::{Hit, HitSpec, face_list, hit};
 use crate::material::Material;
 use crate::ribs::Rib;
 use crate::rules::Rules;
@@ -257,41 +258,42 @@ pub fn check(
         let (severity, what, measure) = if let Some(lo) = thin {
             (
                 Severity::Costly,
-                format!("rib {names} thins to {:.2} mm", t.tip),
+                tr!("rib_tip.thin.what", faces = names, t = f2(t.tip)),
                 (
-                    format!("thin edge {:.2} mm", t.tip),
-                    format!("at least {lo} mm, the least wall of {id}"),
+                    tr!("rib_tip.thin.measure", t = f2(t.tip)),
+                    tr!("rib_tip.thin.limit", min = lo, material = id),
                 ),
             )
         } else if tall {
             (
                 Severity::Note,
-                format!("rib {names} is {times:.1} x its base thickness high"),
+                tr!("rib_tip.tall.what", faces = names, times = f1(times)),
                 (
-                    format!("height {:.1} mm", t.height),
-                    format!("at most {:.1} mm ({ratio} x the base)", ratio * t.base),
+                    tr!("rib_tip.tall.measure", height = f1(t.height)),
+                    tr!(
+                        "rib_tip.tall.limit",
+                        max = f1(ratio * t.base),
+                        ratio = ratio
+                    ),
                 ),
             )
         } else {
             continue;
         };
-        let mut extra = format!(
-            "The rib is {:.2} mm thick at its base, {:.2} mm at its thin edge and {:.1} mm high, with {:.1} deg of draft per side.",
-            t.base, t.tip, t.height, t.draft_deg
-        );
+        let mut extra = vec![tr!(
+            "rib_tip.why",
+            base = f2(t.base),
+            tip = f2(t.tip),
+            height = f1(t.height),
+            deg = f1(t.draft_deg)
+        )];
         if tall {
-            extra.push_str(&format!(
-                " It is {times:.1} x its base thickness high (rule of thumb: at most {ratio} x): consider two shorter ribs."
-            ));
+            extra.push(tr!("rib_tip.tall.why", times = f1(times), ratio = ratio));
         }
         if thin.is_some() {
-            extra.push_str(
-                " No source gives a least tip; taking the material's least wall is our own choice.",
-            );
+            extra.push(tr!("rib_tip.own_choice"));
         } else if mat.wall_mm.is_none() {
-            extra.push_str(&format!(
-                " Its thin edge is not checked: no wall range is known for {id}."
-            ));
+            extra.push(tr!("rib_tip.no_range", material = id));
         }
         out.push(hit(
             rules,
@@ -299,13 +301,9 @@ pub fn check(
                 rule: "MOLD-RIB-TIP",
                 severity: Some(severity),
                 what,
-                detail: format!(
-                    "rib faces {names} on face F{} near {}",
-                    t.base_face,
-                    p3(r.at)
-                ),
+                detail: rib_place(&faces, t.base_face, r.at),
                 measure: Some(measure),
-                extra,
+                extra: sentences(&extra),
                 first_fix: None,
                 faces,
                 at: r.at,

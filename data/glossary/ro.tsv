@@ -99,7 +99,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 97	neck	reduced diameter behind the cutting part of a tool	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
 98	plane	flat infinite reference surface	ro			needs book source	accepted entry has no term in this language
 99	surface	zero-thickness face geometry	ro			needs book source	accepted entry has no term in this language
-100	dwell	pause of the tool at a position (G4)	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+100	dwell	pause of the tool at a position (G4)	ro			needs book source	no termbase entry; see ro-books.tsv
 101	rapids	rapid (G0) positioning moves	ro			needs book source	no termbase entry in the shop sense
 102	skin	thin layer left on a floor or wall	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
 103	stepdown	depth cut in one pass (axial depth per layer)	ro			needs book source	no termbase entry in the shop sense
@@ -216,7 +216,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 214	leader	line from a note to the feature it describes	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
 215	linking	connecting moves between cutting passes	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
 216	modal	a code that stays active until changed	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
-217	peck	drilling in steps, backing out to clear chips	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
+217	peck	drilling in steps, backing out to clear chips	ro			needs book source	no termbase entry; see ro-books.tsv
 218	pencil	finishing pass that follows inside corners	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
 219	shop	machine shop	ro			needs book source	accepted entry has no term in this language
 220	soft jaws	machinable jaws cut to fit the part	ro			no source found	book pass: no source found (searched the seven Romanian books (machining, machine elements, drawing) and the RO Machinery Regulation: not used in this sense)
