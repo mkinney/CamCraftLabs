@@ -12,6 +12,7 @@ import re
 from collections import Counter
 
 import checks
+import mdbook
 import segment
 from additions import INDEX, Additions, index_errors, index_page, target_path
 from glossary import Glossary
@@ -58,6 +59,8 @@ def label_errors(text: str, built: str, ui: dict[str, str]) -> list[str]:
 def translate_page(text: str, memory: Memory, ui: dict[str, str], layout: str, linked: set[str],
                    path: str, adds: Additions) -> tuple[str, dict]:
     """(translated page, counts). A segment with no record stays English and is counted as missing."""
+    if isinstance(text, segment.Summary):
+        return mdbook.translate_summary(text, memory, ui)
     count = {'segments': 0, 'missing': 0, 'reviewed': 0}
     names = section_names(text, memory, ui)
 
@@ -100,11 +103,16 @@ def _with_ids(text: str, translate, layout: str, linked: set[str]) -> str:
     return ''.join(out)
 
 
+def shown(pages: dict[str, str]) -> dict[str, str]:
+    """The pages that a reader opens: all but the menu of a book."""
+    return {p: t for p, t in pages.items() if not isinstance(t, segment.Summary)}
+
+
 def write_index(folder: str, pages: dict[str, str], all_adds: list[Additions]) -> None:
     """The first page of a preview, with the translated title of each page."""
     titles: dict[str, dict[str, str]] = {}
     for a in all_adds:
-        for path, text in pages.items():
+        for path, text in shown(pages).items():
             title = next((s.text for s in segment.segments(text) if s.kind in ('front', 'heading')), path)
             r = a.memory.get(title)
             titles.setdefault(a.lang, {})[path] = r['text'] if r else title
@@ -115,7 +123,7 @@ def write_index(folder: str, pages: dict[str, str], all_adds: list[Additions]) -
 def check_index(folder: str, pages: dict[str, str], adds: Additions) -> list[str]:
     try:
         with open(os.path.join(folder, INDEX), encoding='utf-8') as fh:
-            return index_errors(fh.read(), adds, list(pages))
+            return index_errors(fh.read(), adds, list(shown(pages)))
     except FileNotFoundError:
         return ['%s: the index is not there' % INDEX]
 
@@ -153,6 +161,9 @@ def check_pages(pages: dict[str, str], folder: str, lang: str, layout: str, memo
                 built = fh.read()
         except FileNotFoundError:
             errors.append('%s: the page is not there' % name)
+            continue
+        if isinstance(text, segment.Summary):
+            errors += ['%s: %s' % (name, e) for e in mdbook.summary_errors(text, built, ui)]
             continue
         try:
             segment.parse(built)

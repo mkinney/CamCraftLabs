@@ -121,6 +121,15 @@ def diff(what: str, source: Counter, target: Counter) -> list[str]:
         (['new ' + ', '.join(sorted(extra.elements()))] if extra else []))]
 
 
+def _brackets_close(text: str) -> bool:
+    depth = 0
+    for c in re.findall(r'(?<!\\)[\[\]]', re.sub(CODE, '', text)):
+        depth += 1 if c == '[' else -1
+        if depth < 0:
+            return False
+    return depth == 0
+
+
 def kind_errors(target: str, kinds) -> list[str]:
     """What a translation cannot have in a place of one of these kinds."""
     errors = []
@@ -128,6 +137,8 @@ def kind_errors(target: str, kinds) -> list[str]:
         errors.append('a | inside a table cell')
     if 'front' in kinds and re.search(r'(?<!\\)"', target):
         errors.append('a " inside a front matter value')
+    if 'entry' in kinds and not _brackets_close(target):
+        errors.append('a [ or ] with no partner inside a title of the menu')
     return errors
 
 
@@ -162,17 +173,28 @@ def outline(text: str) -> dict:
     frame = segment.render(['\x01' if isinstance(p, segment.Code) else p for p in parts], lambda s: '\x00')
     texts = [s.text for s in parts if isinstance(s, segment.Seg)]
     body = '\n'.join(texts)
-    spans = [m.group(0) for m in SPANS.finditer(body)] + [
-        m.group(0) for b in re.findall(r'\*\*([^*]+)\*\*', body) for m in SPANS.finditer(b)]
+
+    def each(found) -> Counter:
+        # text by text: `<all` in one table cell and `rejected>` in another are not a tag
+        out: Counter = Counter()
+        for t in texts:
+            out.update(found(t))
+        return out
+
+    def inline(t: str) -> list[str]:
+        spans = [m.group(0) for m in SPANS.finditer(t)] + [
+            m.group(0) for b in re.findall(r'\*\*([^*]+)\*\*', t) for m in SPANS.finditer(b)]
+        return [s for s in spans if s.startswith('`')]
+
     return {
         'code': code,
-        'inline': Counter(s for s in spans if s.startswith('`')),
-        'files': Counter(files(body)),
+        'inline': each(inline),
+        'files': each(files),
         'links': Counter(LINK.findall(body)),
         'issues': Counter(re.findall(r'(?<![A-Za-z0-9_&])#\d+(?![A-Za-z0-9_])', re.sub(r'`[^`]*`', ' ', body))),
-        'numbers': numbers(drop_spans(body)),
-        'markup': markup(body),
-        'escapes': sum(map(escapes, texts), Counter()),
+        'numbers': each(lambda t: numbers(drop_spans(t))),
+        'markup': each(markup),
+        'escapes': each(escapes),
         'crossed': sum(not nested(t) for t in texts),
         'frame': frame.split('\n'),
     }
