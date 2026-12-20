@@ -196,9 +196,12 @@ pub enum Rule {
         severity: Severity,
         fact: FactRef,
     },
-    /// None of these codes while compensation is on.
+    /// None of these codes while compensation is on. With `l`, only a block whose L word is one
+    /// of these numbers (G10 L1, L10 and L11 change the tool table; G10 L2 does not).
     CodeUnderComp {
         codes: Vec<String>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        l: Vec<u32>,
         severity: Severity,
         fact: FactRef,
     },

@@ -130,8 +130,9 @@ when the program has set no motion mode, or a line before it (a call, a branch) 
 it. A G53, G28 or G30 move is in machine coordinates and is not compared with the travel, which is
 in work coordinates; the report does not list these.
 
-The codes refused while cutter compensation is on are the work offsets, G28 and G30 on PathPilot and
-LinuxCNC, also G47 on PathPilot and G38.2 to G38.5 on LinuxCNC; M0, M1, M2, M30, M96, G31, G35,
+The codes refused while cutter compensation is on are the work offsets, G28, G30 and a change of the
+tool table (G10 L1, L10 and L11, not G10 L2 or L20) on PathPilot and LinuxCNC, also G47 on PathPilot
+and G38.2 to G38.5 on LinuxCNC; M0, M1, M2, M30, M96, G31, G35,
 G36, G103 and G136 on Haas; and G45 to G48 on FANUC. A FANUC program that ends (M2, M30) with
 compensation on gets a warning. G41.1 and G42.1 count as compensation on PathPilot and LinuxCNC
 only: on FANUC they are normal direction control. The first move in the plane after G41, G42 or G40

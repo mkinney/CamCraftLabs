@@ -121,6 +121,12 @@
      "fact": {"subject": "G38.5", "qualifier": "", "predicate": "alarm_if", "object": "cutter compensation is active", "source": "LinuxCNC Documentation (PDF)", "page": 950}},
     {"check": "code-under-comp", "codes": ["G30"], "severity": "error",
      "fact": {"subject": "G30", "qualifier": "", "predicate": "alarm_if", "object": "cutter compensation is active", "source": "LinuxCNC Documentation (PDF)", "page": 946}},
+    {"check": "code-under-comp", "codes": ["G10"], "l": [1], "severity": "error",
+     "fact": {"subject": "G10 L1", "qualifier": "", "predicate": "alarm_if", "object": "cutter compensation is active", "source": "LinuxCNC Documentation (PDF)", "page": 941}},
+    {"check": "code-under-comp", "codes": ["G10"], "l": [10], "severity": "error",
+     "fact": {"subject": "G10 L10", "qualifier": "", "predicate": "alarm_if", "object": "cutter compensation is active", "source": "LinuxCNC Documentation (PDF)", "page": 943}},
+    {"check": "code-under-comp", "codes": ["G10"], "l": [11], "severity": "error",
+     "fact": {"subject": "G10 L11", "qualifier": "", "predicate": "alarm_if", "object": "cutter compensation is active", "source": "LinuxCNC Documentation (PDF)", "page": 944}},
     {"check": "comp-arc", "at": "cancel", "severity": "error",
      "fact": {"subject": "G40", "qualifier": "", "predicate": "alarm_if", "object": "G2 or G3 arc follows G40", "source": "LinuxCNC Documentation (PDF)", "page": 950}}
   ]
