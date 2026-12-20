@@ -26,7 +26,7 @@ The same tool and steps as the other two plugins
 ([machinability-plugin-release.md](machinability-plugin-release.md)), with
 `--plugin make-parametric`. Publishing is the owner's step: it pushes to the public repository
 `mkinney/solidcraft-make-parametric` with the owner's account. That repository has its tag and
-branch rulesets and a `release` environment, and no release yet.
+branch rulesets and a `release` environment.
 
 Before the merge, CI rehearses the release on the pull request's own commit (`rehearse.py`): the
 same build, tests, repository files and Workshop file, without the check that the commit is on
@@ -37,11 +37,11 @@ After the merge, with `gh` signed in to the owner's account, `solidcraft-cli` 0.
 
 ```sh
 # The release notes are the version's section of the crate's changelog:
-cargo run -q -p plugin-release -- notes --changelog crates/make-parametric-plugin/CHANGELOG.md --tag v0.1.0 > notes.md
+cargo run -q -p plugin-release -- notes --changelog crates/make-parametric-plugin/CHANGELOG.md --tag v0.1.1 > notes.md
 # Check and prepare, push nothing:
-python3 -I release/solidcraft-machinability/publish.py --plugin make-parametric --commit <main commit> --tag v0.1.0 --notes notes.md
+python3 -I release/solidcraft-machinability/publish.py --plugin make-parametric --commit <main commit> --tag v0.1.1 --notes notes.md
 # Then publish:
-python3 -I release/solidcraft-machinability/publish.py --plugin make-parametric --commit <main commit> --tag v0.1.0 --notes notes.md --go
+python3 -I release/solidcraft-machinability/publish.py --plugin make-parametric --commit <main commit> --tag v0.1.1 --notes notes.md --go
 ```
 
 The script clones the repository, replaces its files with the reviewed ones, sets `source.toml`,
