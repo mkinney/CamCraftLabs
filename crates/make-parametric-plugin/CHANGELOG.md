@@ -36,7 +36,8 @@ The first release.
   record (the ticks and names you changed) larger than its 64 KiB (CamCraftLabs#798).
 - What a scan cannot use is left out with its reason, and the rest goes on: a feature with no
   numeric input (a mirror, a loft), a sketch with no dimension yet, a sketch that is rolled back, a
-  feature that already fails, an input that is already an expression, a driven dimension, a zero.
+  feature that already fails, an input that is already an expression, a driven dimension, a zero,
+  and the dimensions of each sketch after the first 105 (one scan reads at most 105 sketches).
   The scan reply (for agents and scripts) lists them under `skipped`, at most 500 one by one, and
   counts all of them by reason in `skipped_counts`. Each group also says its `quantity` (length,
   angle or count).

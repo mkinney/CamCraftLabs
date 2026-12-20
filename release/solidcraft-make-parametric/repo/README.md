@@ -54,16 +54,19 @@ installs only this way, from the `.zip`.
 
 ## What you see in the panel
 
-- **Scan** reads every feature and every sketch dimension. Values that are already a formula or a
-  parameter are left alone, and so are driven (reference) dimensions and zeros.
+- **Scan** reads every feature, and the dimensions of up to 105 sketches (see Limits). Values that
+  are already a formula or a parameter are left alone, and so are driven (reference) dimensions
+  and zeros.
 - Each row gets a name from what it is:
   - a hole that fits an ISO metric screw clearance or tap drill: `m6_clearance`, `m5_tap`;
     other holes `hole_dia`, and their depth `hole_depth`;
   - a fillet `fillet_radius`, a chamfer `chamfer`, a shell `wall`;
   - a cut extrude `pocket_depth`, a joined one `boss_height`, one that makes a new body
     `plate_thickness` (or its own name, `base_thickness` for an extrude named Base);
-  - a box `block_length`, `block_width`, `block_height` (from the box's name);
-  - a sketch dimension the sketch's name plus `_length`, `_width`, `_dia`, `_radius` or `_angle`.
+  - a box `box_length`, `box_width`, `box_height` (or its own name: `block_length` for a box
+    named Block);
+  - a sketch dimension the sketch's name plus `_length`, `_width`, `_dia`, `_radius`, `_angle` or
+    `_dim`.
 - Rows used more than once, and the main sizes (a box's length, width and height, the thickness of
   the extrude that makes the body), are ticked. A number used once that is not a main size is
   shown but not ticked; tick it yourself if you want it.
