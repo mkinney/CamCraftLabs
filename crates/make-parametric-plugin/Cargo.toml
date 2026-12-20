@@ -1,7 +1,7 @@
 [package]
 name = "make-parametric-plugin"
 description = "Make Parametric: a SolidCraft plugin that finds the plain numbers in a design's features and sketch dimensions, groups the repeated ones and turns them into named parameters (CamCraftLabs#742)"
-version = "0.1.0"
+version = "0.1.1"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true

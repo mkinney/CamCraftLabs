@@ -45,7 +45,7 @@ COVER_SIZE = (1200, 900)
 # template, each listed when the template ships it. Machinability's are crops of its README pictures
 # below SolidCraft's top bar (no logo); moldability's are its README pictures of the panel;
 # make-parametric's are its panel on the sample plate, taken at a desk (CamCraftLabs#708), then the
-# headless renders of that plate (CamCraftLabs#742).
+# headless renders of that plate (CamCraftLabs#742). Its cover is its panel after Apply (05-applied).
 GALLERY = {
     "machinability": ("docs/images/workshop-05-rated-score-and-findings.png",
                       "docs/images/workshop-07-apply-fix-result.png",
