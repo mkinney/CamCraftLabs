@@ -100,7 +100,9 @@ pub(crate) fn is_probe_mode(mode: Code) -> bool {
 /// axis, which the walk does not follow, so the line is listed.
 pub(crate) fn check_words(cx: &mut Ctx<'_>, b: &Block, mode: Code, named: bool) {
     let rotary: Vec<char> = ROTARY.into_iter().filter(|l| b.has(*l)).collect();
-    if !named && rotary.is_empty() && !has_axis(b) {
+    // Any axis word, U, V or W too, makes a block in the modal probe mode a probe move.
+    let moves = has_axis(b) || OTHER_AXES.iter().any(|l| b.has(*l));
+    if !named && !moves {
         return;
     }
     let name = format!("G{}", fmt_num(mode.1));

@@ -78,6 +78,21 @@ fn a_probe_move_with_no_linear_axis_is_refused_on_pathpilot() {
     );
     // With X, Y or Z the move passes; a block with no axis word in probe mode is not a move.
     assert_eq!(found(PATHPILOT, "G38.2 Z-2\nF20\n"), []);
+    // In the modal probe mode a block with only U, V or W is a probe move with no X, Y or Z.
+    for letter in ['U', 'V', 'W'] {
+        let body = format!("G91 G38.2 Z-2\n{letter}1\n");
+        assert_eq!(
+            found(PATHPILOT, &body),
+            [(2, "probe-linear-axis")],
+            "{body}"
+        );
+        let named = format!("G38.2 {letter}1\n");
+        assert_eq!(
+            found(PATHPILOT, &named),
+            [(1, "probe-linear-axis")],
+            "{named}"
+        );
+    }
     // The other controls have no such rule.
     for control in [LINUXCNC, HAAS, FANUC] {
         assert_eq!(found(control, "G38.2 A10\n"), [], "{control}");
