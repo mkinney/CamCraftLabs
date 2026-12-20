@@ -32,6 +32,7 @@ impl Rule {
             | Rule::PlaneUnderComp { codes, .. }
             | Rule::CodeUnderComp { codes, .. }
             | Rule::CompInArcMode { codes, .. }
+            | Rule::BlockWords { codes, .. }
             | Rule::CodeInRotation { codes, .. }
             | Rule::PlaneInRotation { codes, .. }
             | Rule::AxisWordRequired { codes, .. } => codes,
@@ -87,6 +88,7 @@ impl Rule {
             | Rule::PlaneUnderComp { fact, severity, .. }
             | Rule::CodeUnderComp { fact, severity, .. }
             | Rule::CompInArcMode { fact, severity, .. }
+            | Rule::BlockWords { fact, severity, .. }
             | Rule::CompArc { fact, severity, .. }
             | Rule::CompChangeInArc { fact, severity }
             | Rule::CodeInRotation { fact, severity, .. }
@@ -145,6 +147,7 @@ impl Rule {
             | Rule::CompInArcMode { .. }
             | Rule::CompArc { .. }
             | Rule::CompChangeInArc { .. } => C::CutterComp,
+            Rule::BlockWords { .. } => C::BlockWords,
             Rule::CodeInRotation { .. }
             | Rule::PlaneInRotation { .. }
             | Rule::RotationInScaledComp { .. }

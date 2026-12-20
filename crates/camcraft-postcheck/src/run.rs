@@ -193,6 +193,7 @@ impl<'a> Ctx<'a> {
         crate::io_words::check(self, b);
         rotation::check(self, b, &fx, &turned);
         crate::cycle_words::code_in_cycle(self, b);
+        crate::block_words::check(self, b, &fx);
         crate::axis_word::check(self, b);
         crate::offset_number::check(self, b);
         if fx.skip {
