@@ -129,3 +129,31 @@ fn each_control_covers_the_category() {
         assert!(r.not_covered().all(|c| c != Category::Words), "{control}");
     }
 }
+
+#[test]
+fn haas_extended_offset_needs_its_own_selector() {
+    let want = one(Severity::Warning, "G154 with no P word");
+    for body in ["G154", "g154", "G154 X0", "G154 (P1)", "G154 ; P1"] {
+        assert_eq!(found(HAAS, body), want, "{body}");
+    }
+    for body in ["G154 P1", "G154 P99", "g154p1", "G154.1"] {
+        assert_eq!(found(HAAS, body), [], "{body}");
+    }
+    assert_eq!(
+        found(HAAS, "G4 P1\nG154"),
+        vec![(2, Severity::Warning, "G154 with no P word".into())]
+    );
+    for control in [LINUXCNC, PATHPILOT, FANUC] {
+        assert_eq!(found(control, "G154"), [], "{control}");
+    }
+    let report = after_head(HAAS, "G154");
+    let hit = report
+        .findings
+        .iter()
+        .find(|f| f.message == "G154 with no P word")
+        .expect("missing-selector warning");
+    assert!(hit.cite.to_string().contains("441"));
+    let report = after_head(HAAS, "G154 P#1");
+    assert!(report.skipped.iter().any(|s| s.line == FIRST));
+    assert_eq!(found(HAAS, "G154 P#1"), []);
+}
