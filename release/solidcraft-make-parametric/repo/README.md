@@ -66,13 +66,17 @@ installs only this way, from the `.zip`.
     Base). This needs the extrude to be read: in a design with many sketches it may not be (see
     Limits), and then its distance is called `extrude_distance`;
   - a box `box_length`, `box_width`, `box_height` (or its own name: `block_length` for a box
-    named Block), and a cylinder, cone, sphere or torus the same way (`cylinder_radius`);
+    named Block), and the radius and height of a cylinder or cone and the radius of a sphere the
+    same way (`cylinder_radius`). A cone's top radius is always `cone_top_radius`, and a torus has
+    `torus_major_radius` and `torus_minor_radius`, also when you gave the feature its own name;
   - a sketch dimension the sketch's name plus `_length`, `_width`, `_dia`, `_radius`, `_angle` or
     `_dim`.
-- Rows used more than once, and the main sizes (the sizes of a box, cylinder, cone, sphere or
-  torus, and an extrude distance named `plate_thickness` or after its extrude), are ticked. A number used
-  once that is not a main size is shown but not ticked; tick it yourself if you want it. An
-  extrude that was not read (`extrude_distance`) is not a main size.
+- Rows used more than once, and the main sizes, are ticked. The main sizes are the length, width
+  and height of a box, the radius and height of a cylinder or cone, the radius of a sphere, and an
+  extrude distance named `plate_thickness` or after its extrude. A number used once that is not a
+  main size is shown but not ticked; tick it yourself if you want it. A cone's top radius, the two
+  radii of a torus and the distance of an extrude that was not read (`extrude_distance`) are not
+  main sizes.
 - **Rename** does the same as a double-click on a row. A name has the letters `a` to `z`
   and `A` to `Z` (no accents), digits and `_`, does not start with a digit, has at most 64
   characters, is not a unit, function or constant (`mm`, `sin`, `pi`), and is not the name of
