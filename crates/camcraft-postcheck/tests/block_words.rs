@@ -61,6 +61,9 @@ fn the_first_g5_needs_i_and_j() {
     // Another motion ends the series.
     let body = "G5 X1 Y1 I0 J1 P0 Q-1\nG1 X2\nG5 X3 Y1 P0 Q-1\n";
     assert_eq!(run("linuxcnc", body), [(3, first.into(), 938)]);
+    // A G5.1 is a known motion too, so the G5 after it is the first of a new series.
+    let body = "G5.1 X1 Y1 I1\nG5 X2 Y2 P0 Q-1\n";
+    assert_eq!(run("linuxcnc", body), [(2, first.into(), 938)]);
 }
 
 #[test]

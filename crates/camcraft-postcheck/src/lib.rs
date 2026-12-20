@@ -13,6 +13,7 @@ mod arc_checks;
 pub mod binding;
 mod block_words;
 mod blocks;
+mod builtin;
 mod comp;
 mod cycle;
 mod cycle_words;

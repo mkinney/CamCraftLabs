@@ -38,6 +38,8 @@ pub enum WordForm {
 
 /// The cubic spline code, the only one that the walk keeps a series of.
 const CUBIC: Code = g(50);
+/// The quadratic spline code: a motion that the walk knows, so it ends a series of G5.
+const QUADRATIC: Code = g(51);
 
 /// Checks one block against each `block-words` rule, after its modes are applied.
 pub(crate) fn check(cx: &mut Ctx<'_>, b: &Block, fx: &Effects) {
@@ -125,10 +127,13 @@ fn list(letters: &[char], last: &str) -> String {
 
 impl State {
     /// Keeps whether the motion before the next block is a G5. After a code that the walk does not
-    /// follow it is not known, so the next G5 is not called the first.
+    /// follow it is not known, so the next G5 is not called the first. A G5.1 is a known motion
+    /// that is not a G5, so it ends the series.
     pub(crate) fn note_spline(&mut self, b: &Block, fx: &Effects) {
         if b.has_code(CUBIC) {
             self.spline = Mode::Set(true);
+        } else if b.has_code(QUADRATIC) {
+            self.spline = Mode::Set(false);
         } else if fx.unread.is_some_and(|c| !is_setting(c)) {
             self.spline = Mode::Unknown;
         } else if fx.motion_code.is_some() {
