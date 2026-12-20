@@ -3,6 +3,8 @@ id	sha8	kind	language	citation
 ADT-CNC4220-ZH	-	manual	zh-CN	ADT-CNC4220 操作说明书 (maker as printed: ADT)
 ADT-CNC4340-ZH	-	manual	zh-CN	ADT-CNC4340 铣床数控系统操作说明书 (maker as printed: ADT)
 ALFALAVAL-TG-EN-RU-SV	434cd537	dictionary	en-ru-sv	Alfa-Laval AB, Technical Glossary English — Russian — Swedish, First Edition, Tumba (no year printed)
+BIS-GLOSSARY-HI	-	dictionary	en-hi	Bureau of Indian Standards, बीआईएस तकनीकी शब्दावली (BIS technical glossary, English-Hindi); public PDF on bis.gov.in, uploaded 2025-03
+DE-BG-MASCHINENBAU-1972	57eeb391	dictionary	de-bg	Deutsch-Bulgarisches Wörterbuch für Maschinenbau, 1972 (German-Bulgarian dictionary of mechanical engineering; year as in the library record)
 DE-BRECHER-2017	90e89fe0	book	de	Christian Brecher, Manfred Weck, Werkzeugmaschinen Fertigungssysteme: Konstruktion, Berechnung und messtechnische Beurteilung, Band 2, 2017
 DE-DIETRICH-2020	eda4b94e	book	de	Jochen Dietrich, Arndt Richter, Praxis der Zerspantechnik: Verfahren, Prozesse, Werkzeuge, 13. überarbeitete und ergänzte Auflage, Springer Vieweg, 2020
 DE-FACHKUNDE-2014	4c0ef4ab	book	de	Fachkunde Metall (Autorenkollektiv), Verlag Europa-Lehrmittel, Nourney, Vollmer GmbH & Co. KG, 2014
@@ -43,6 +45,7 @@ EURLEX-2023-1230-NL	-	regulation	nl	Regulation (EU) 2023/1230 of the European Pa
 EURLEX-2023-1230-RO	-	regulation	ro	Regulation (EU) 2023/1230 of the European Parliament and of the Council on machinery, OJ L 165, 29.6.2023, RO version
 EURLEX-2023-1230-SV	-	regulation	sv	Regulation (EU) 2023/1230 of the European Parliament and of the Council on machinery, OJ L 165, 29.6.2023, SV version
 EUROTRANS-WKE4-1987	6589e46b	dictionary	de,es,fr,en,it,nl,sv,fi	EUROTRANS (Europäisches Komitee der Fachverbände der Hersteller von Getrieben und Antriebselementen), Wörterbuch der Kraftübertragungselemente, Band 4: Zahnradfertigung und -kontrolle / Diccionario de elementos de transmisión, Tomo 4: Fabricación de engranajes y verificación, Springer, Berlin Heidelberg New York, 1987
+FANUC-B-63524TR-01	c2522e82	manual	tr	FANUC, Series 16i/18i-TB Operator's Manual, B-63524TR/01 (Turkish edition)
 FANUC-B-63944JA	-	manual	ja	FANUC, FANUC Series 30i/300i/300is-MODEL A, 31i/310i/310is-MODEL A ユーザズマニュアル（旋盤系／マシニングセンタ系共通）, B-63944JA/02
 FANUC-B-63944JA-1	-	manual	ja	FANUC, FANUC Series 30i/300i/300is-MODEL A, 31i/310i/310is-MODEL A ユーザズマニュアル（旋盤系）, B-63944JA-1/02
 FANUC-B-63944JA-2	-	manual	ja	FANUC, FANUC Series 30i/300i/300is-MODEL A, 31i/310i/310is-MODEL A ユーザズマニュアル（マシニングセンタ系）, B-63944JA-2/02
@@ -61,9 +64,37 @@ HAAS-ES-MILL-2023	-	manual	es	Haas Automation, Manual del operador de la fresado
 HAAS-FR-LATHE-2023	-	manual	fr	Haas Automation, Manuel de l'utilisateur de tour, 2023
 HAAS-FR-MILL-2023	-	manual	fr	Haas Automation, Manuel de l'opérateur de fraiseuse, 2023
 HAAS-SV-MILL-2011	-	manual	sv	Haas Automation, Fräsoperatörshandbok 96-0127 rev AH, Mars 2011
+HE-MACHPARTS-5	a8641736	book	he	Design of machine parts, unit 5 (Hebrew course unit, scanned; author and year not recorded)
+HE-MARKOVITZ-2	6d85abf7	book	he	Moti Markovitz, Theory of metal cutting 2 (Hebrew course book; no year recorded)
+HE-VODOVOZ-1	4f015464	book	he	Nir Vodovoz, Machine tools for metal cutting, booklet 1 (Hebrew course booklet; no year recorded)
+HEIDENHAIN-TNC640-RO	182d6f95	manual	ro	HEIDENHAIN, TNC 640 Klartext programming user's manual, 34059x-18 (Romanian edition, 892903)
+ID-BRAWIJAYA-2019	c99d2a44	book	id	Universitas Brawijaya, Modul Praktikum NC-CNC 2019-2020 (laboratory module)
+ID-IMDIA-MOLD	9ee0a58f	book	id	IMDIA, mold basic design textbook (Indonesian, scanned; year not recorded)
+ID-MULYADI-2017	9bbc2047	book	id	Mulyadi, Buku Ajar Pemrograman CNC, UMSIDA Press, Sidoarjo, 2017
 LOC-ATD-1969	18eb7aa8	dictionary	zh-CN	Aerospace Technology Division, Library of Congress, Chinese-English Technical Dictionaries, Volume One: Aviation and Space, January 1969 (entries in pinyin; characters lost in the scan)
 MARKOV-1984	d7d3dd38	dictionary	en-de-fr-nl-ru	A. S. Markov, V. A. Romanov, V. I. Rydnik, E. G. Rys, V. M. Borsch, S. N. Korchemkin, N. S. Skorokhod, Yu. V. Fedirko, N. B. Shaykhon, Dictionary of Scientific and Technical Terminology: English, German, French, Dutch, Russian, Dordrecht: Springer Science+Business Media B.V., 1984
+MEGEP-TR-DUZ-KREMAYER	717349fb	book	tr	MEGEP (Turkish Ministry of National Education vocational modules), Düz ve Kremayer Dişli Açma
+MEGEP-TR-FREZE-ALTPROG	71b4444b	book	tr	MEGEP (Turkish Ministry of National Education vocational modules), Cnc Freze Alt Program Oluşturma ve Aktarma
+MEGEP-TR-FREZE-CEVRIM	c79c7e69	book	tr	MEGEP (Turkish Ministry of National Education vocational modules), Cnc Freze Çevrimleri
+MEGEP-TR-FREZE-ISL-1	6913e507	book	tr	MEGEP (Turkish Ministry of National Education vocational modules), Cnc Freze İşlemleri 1
+MEGEP-TR-FREZE-ISL-2	a56a0580	book	tr	MEGEP (Turkish Ministry of National Education vocational modules), Cnc Freze İşlemleri 2
+MEGEP-TR-FREZEDE-PROG	a3bd9bfc	book	tr	MEGEP (Turkish Ministry of National Education vocational modules), Cnc Frezede Programlama
+MEGEP-TR-HELIS-KONIK	2c279209	book	tr	MEGEP (Turkish Ministry of National Education vocational modules), Helis ve Konik Dişli Açma
+MEGEP-TR-OZEL-TORNA	d54e56e6	book	tr	MEGEP (Turkish Ministry of National Education vocational modules), Özel Tornalama İşlemleri
+MEGEP-TR-SONSUZ-VIDA	8c84e5b8	book	tr	MEGEP (Turkish Ministry of National Education vocational modules), Sonsuz Vida ve Zincir Dişli Açma
+MEGEP-TR-TASLAMA	e894d8be	book	tr	MEGEP (Turkish Ministry of National Education vocational modules), Taşlama İşlemleri
+MEGEP-TR-TEMEL-FREZE	ff02ddf0	book	tr	MEGEP (Turkish Ministry of National Education vocational modules), Temel Frezeleme İşlemleri
+MEGEP-TR-TEMEL-TORNA-1	d137f587	book	tr	MEGEP (Turkish Ministry of National Education vocational modules), Temel Tornalama İşlemleri 1
+MEGEP-TR-TORNA-ISL-1	369555f4	book	tr	MEGEP (Turkish Ministry of National Education vocational modules), Cnc Torna İşlemleri 1
+MEGEP-TR-TORNA-ISL-2	e729fd7a	book	tr	MEGEP (Turkish Ministry of National Education vocational modules), Cnc Torna İşlemleri 2
+MEGEP-TR-TORNA-TEZGAH	7e786264	book	tr	MEGEP (Turkish Ministry of National Education vocational modules), Cnc Torna Tezgâhları
+MEGEP-TR-TORNADA-PROG	890dc29e	book	tr	MEGEP (Turkish Ministry of National Education vocational modules), Cnc Tornada Programlama
+MEGEP-TR-TORNALAMA-CEVRIM	02a5e1bc	book	tr	MEGEP (Turkish Ministry of National Education vocational modules), Cnc Tornalama Çevrimleri
+MEGEP-TR-TORNANIN-PROG	cd0ebe45	book	tr	MEGEP (Turkish Ministry of National Education vocational modules), Cnc Tornanın Programlanması
+MEGEP-TR-VIDA-ACMA-2	a39a5f8d	book	tr	MEGEP (Turkish Ministry of National Education vocational modules), Torna Tezgâhında Vida Açma-2
+NIMI-MACHINIST-TP1-HI-2022	-	book	hi	National Instructional Media Institute (NIMI), Chennai, for the Directorate General of Training, Government of India: Machinist, 1st Year, Trade Practical, NSQF Level 4, Hindi, revised syllabus July 2022; public PDF on bharatskills.gov.in (E_Books/CTS/37/Hindi/TP)
 RO-BELCIN-2011	4c3eb174	book	ro	Ovidiu Belcin, Corina Bîrleanu, Marius Pustan, Organe de mașini. Elemente constructive în proiectare, Risoprint, Cluj-Napoca, 2011
+RO-DICT-MECH-METAL	47420734	dictionary	en-ro	English-Romanian dictionary of mechanical and metallurgical engineering (author and year not recorded)
 RO-DROBOTA-1989	637c95e8	book	ro	Victor Drobotă, Mihail Atanasiu, Niculae Stere, Rezistența materialelor și organe de mașini, manual pentru clasele a X-a și a XI-a, Editura Didactică și Pedagogică, București (year 1989 from the library record)
 RO-HUSEIN-1989	8ea00571	book	ro	Gheorghe Husein, Mihail Tudose, Desen tehnic, manual pentru clasa a X-a, Editura Didactică și Pedagogică, București (reprint of the 1980 revised edition; year 1989 from the library record)
 RO-NEGOMIREANU-1984	8cb0a3db	book	ro	Ilie Negomireanu, Noțiuni introductive de desen tehnic, manual experimental pentru clasele a VI-a, a VII-a și a VIII-a, Editura Didactică și Pedagogică, București, 1984
@@ -81,6 +112,16 @@ SIEMENS-802DSL-FUNC-ZH-2005	-	manual	zh-CN	Siemens, SINUMERIK 802D sl 功能说�
 SIEMENS-802DSL-MILL-ZH-2006	-	manual	zh-CN	Siemens, SINUMERIK 802D sl 操作编程 铣削 (BP--F), 版本 10/2006
 SIEMENS-SHOPMILL-TM-JA	-	manual	ja	Siemens, ShopMill トレーニングマニュアル (Japanese training manual)
 SIEMENS-SHOPTURN-JA	-	manual	ja	Siemens, SINUMERIK ShopTurn operating and programming manual, Japanese edition (title page not read; identified by its page headers)
+TH-APPLICAD-SOLIDCAM2022	39c5a0f0	manual	th	AppliCAD, SolidCAM 2022 3D milling HSR/HSM introduction (Thai training manual)
+TH-BALANCING-CH9	96eef9e4	book	th	Chapter 9, balancing (Thai course chapter; author and year not recorded)
+TH-CHONBURI-CNC-20102-2110	c7d589b2	book	th	Chonburi Technical College, CNC Machining, course plan 20102-2110
+TH-CHONBURI-NC-20102-2009	4f242611	book	th	Chonburi Technical College, Basic NC Program, course plan 20102-2009
+TH-LEADSOFT-MC2018	fa64d3e6	manual	th	Leadsoft Co., Ltd., Mastercam 2018 Mill 2D basic training (Thai training manual)
+TH-PSU-226-214	f0907add	book	th	Prince of Songkla University, Machining and forming lab manual 226-214 (Thai)
+TH-PSU-CNC-CINCINNATI	74bf3b0c	manual	th	Prince of Songkla University, CNC manual (Cincinnati) (Thai)
+TH-PSU-LATHE-LAB	0656c7f3	book	th	Prince of Songkla University, Manufacturing Processes Lab (lathe) (Thai)
+TH-RMUTT-SOLIDWORKS	c4a64bba	manual	th	Rajamangala University of Technology Thanyaburi, SolidWorks basic user guide (Thai)
+TR-SINUMERIK-FREZE-2006	c5f5775e	book	tr	Sinumerik CNC Freze ve Programlama Kitabı, 2006 (Turkish)
 TW-DEJ-2002	69847cb1	dictionary	ja	Technisches Wörterbuch Deutsch-Englisch-Japanisch (trilingual smithery, tsgej5k ver. 1.0), CLCKIS-Tongermark, April 2002
 WFT-2-2004	64feaf08	dictionary	de-en-fr	CIRP (Hrsg.), Wörterbuch der Fertigungstechnik Bd. 2 Trennende Verfahren / Dictionary of Production Engineering Vol. 2 Material Removal Processes / Dictionnaire des Techniques de Production Mécanique Vol. 2, 1. Auflage, Springer-Verlag Berlin Heidelberg, 2004
 WFT-3-2004	3e1e12ea	dictionary	de-en-fr	CIRP (Hrsg.), Wörterbuch der Fertigungstechnik Bd. 3 Produktionssysteme / Dictionary of Production Engineering Vol. 3 Manufacturing Systems / Dictionnaire des Techniques de Production Mécanique Vol. 3 Systèmes de Production, 1. Auflage, Springer-Verlag Berlin Heidelberg, 2004

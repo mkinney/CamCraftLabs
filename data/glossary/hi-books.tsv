@@ -1,0 +1,24 @@
+# provenance: shop-term glossary (CamCraftLabs#593), book pass for hi: native terms read in technical dictionaries, native shop books, machine manuals and the EU Machinery Regulation (ids in book-sources.tsv) for the shop sense; one native term and a page per row, no book text copied.
+rank	term	meaning	language	native_term	source	confidence	note
+13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	hi	फिट	NIMI-MACHINIST-TP1-HI-2022 PDF p. 8	medium	second pass 2026-12-19; sense: male and female square fit
+15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	hi	ड्राइंग	NIMI-MACHINIST-TP1-HI-2022 PDF p. 8	medium	second pass 2026-12-19; sense: marking according to the drawing
+16	feed	the speed at which the tool moves through the material while cutting	hi	फ़ीड	NIMI-MACHINIST-TP1-HI-2022 p. 81	medium	second pass 2026-12-19; sense: feed (lathe speed and feed); also p. 130
+31	pitch	distance between neighbouring thread crests or teeth	hi	पिच	NIMI-MACHINIST-TP1-HI-2022 PDF p. 9	medium	second pass 2026-12-19; sense: screw pitch (screw pitch gauge); BIS PDF p. 53 lists it too
+31	pitch	distance between neighbouring thread crests or teeth	hi	चूड़ी अंतराल	BIS-GLOSSARY-HI PDF p. 53	medium	second pass 2026-12-19; sense: thread pitch; general glossary
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	hi	बोरिंग	NIMI-MACHINIST-TP1-HI-2022 PDF p. 9	medium	second pass 2026-12-19; sense: boring (the operation)
+58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	hi	फ्लैंज	BIS-GLOSSARY-HI PDF p. 29	medium	second pass 2026-12-19; also: कोर (rim) in the same entry
+65	facing	cutting a flat surface across the end or top of the work	hi	फेसिंग	NIMI-MACHINIST-TP1-HI-2022 PDF p. 9	medium	second pass 2026-12-19; contents page: facing operation
+99	surface	zero-thickness face geometry	hi	सतह	NIMI-MACHINIST-TP1-HI-2022 PDF p. 8	medium	second pass 2026-12-19; sense: flat surfaces of the work
+140	thread	helical ridge of a screw or the cut that makes it	hi	चूड़ी	BIS-GLOSSARY-HI PDF p. 76	high	second pass 2026-12-19; also NIMI-MACHINIST-TP1-HI-2022 PDF p. 8 (in brackets after थ्रेड)
+140	thread	helical ridge of a screw or the cut that makes it	hi	थ्रेड	NIMI-MACHINIST-TP1-HI-2022 PDF p. 8	medium	second pass 2026-12-19; English loanword; the same title adds चूड़ी
+158	chamfer	small angled cut that replaces a sharp edge	hi	चम्फरिंग	NIMI-MACHINIST-TP1-HI-2022 PDF p. 9	medium	second pass 2026-12-19; sense: chamfering (the operation)
+159	weld	joint made by fusing metal, or weldment features	hi	वेल्ड	BIS-GLOSSARY-HI PDF p. 83	low	second pass 2026-12-19; from the compound entries (weld cycle, weld face); the single Weld row on this page is misaligned
+183	climb milling	milling where the cutter rotation and the feed go the same way (down milling)	hi	डाउन मिलिंग	NIMI-MACHINIST-TP1-HI-2022 p. 130	medium	second pass 2026-12-19; also: क्लाइम्ब-मिलिंग on the same page; English loanword in Devanagari
+192	tolerance	allowed deviation of the computed path or of a dimension	hi	छूट	BIS-GLOSSARY-HI PDF p. 77	medium	second pass 2026-12-19; also: अनुमत छूट for permissible tolerance, PDF p. 53
+198	shaft	rotating cylindrical machine element	hi	शैफ्ट	BIS-GLOSSARY-HI PDF p. 66	medium	second pass 2026-12-19; general standards glossary
+205	groove	narrow recess cut around or into a part	hi	ग्रूविंग	NIMI-MACHINIST-TP1-HI-2022 PDF p. 9	medium	second pass 2026-12-19; sense: grooving (the operation)
+231	coolant	cutting fluid or air that cools and clears chips	hi	शीतक	BIS-GLOSSARY-HI PDF p. 17	medium	second pass 2026-12-19; general standards glossary
+242	pipe	tubular routed body	hi	पाइप	BIS-GLOSSARY-HI PDF p. 53	medium	second pass 2026-12-19; general standards glossary
+248	counterbore	stepped flat-bottomed enlargement of a hole for a screw head	hi	काउंटर बोरिंग	NIMI-MACHINIST-TP1-HI-2022 PDF p. 8	medium	second pass 2026-12-19; sense: counterboring (the operation)
+263	conventional	conventional (up) milling direction	hi	अप मिलिंग	NIMI-MACHINIST-TP1-HI-2022 p. 130	medium	second pass 2026-12-19; also: कन्वेंशनल मिलिंग on the same page; English loanword in Devanagari
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	hi	काउंटर सिंकिंग	NIMI-MACHINIST-TP1-HI-2022 PDF p. 8	medium	second pass 2026-12-19; sense: countersinking (the operation)

@@ -1,0 +1,46 @@
+# provenance: shop-term glossary (CamCraftLabs#593), book pass for tr: native terms read in technical dictionaries, native shop books, machine manuals and the EU Machinery Regulation (ids in book-sources.tsv) for the shop sense; one native term and a page per row, no book text copied.
+rank	term	meaning	language	native_term	source	confidence	note
+3	setup	one way the work is clamped and zeroed on the machine, with the operations cut in that clamping	tr	bağlama	MEGEP-TR-TORNANIN-PROG p. 10	low	sense: clamping; first pass 2026-12-19
+4	stock	the raw block, bar or plate that the part is cut from	tr	ham parça	MEGEP-TR-TORNALAMA-CEVRIM p. 9	medium	first pass 2026-12-19
+10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	tr	takım boyu telafisi	MEGEP-TR-FREZEDE-PROG p. 44	high	sense: tool length offset; first pass 2026-12-19
+13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	tr	geçme	MEGEP-TR-TEMEL-FREZE p. 72	medium	second pass 2026-12-19; sense: a sliding fit (tatlı sıkı geçme)
+16	feed	the speed at which the tool moves through the material while cutting	tr	ilerleme hızı	MEGEP-TR-TORNALAMA-CEVRIM p. 23	high	first pass 2026-12-19
+16	feed	the speed at which the tool moves through the material while cutting	tr	ilerleme	MEGEP-TR-FREZE-ISL-1 p. 9	high	first pass 2026-12-19
+31	pitch	distance between neighbouring thread crests or teeth	tr	adım	MEGEP-TR-SONSUZ-VIDA p. 9	high	first pass 2026-12-19
+31	pitch	distance between neighbouring thread crests or teeth	tr	hatve	FANUC-B-63524TR-01 p. 68	high	first pass 2026-12-19
+37	work offset	stored zero point of the work on the machine (G54 and others)	tr	iş parçası sıfır noktası	FANUC-B-63524TR-01 p. 104	high	first pass 2026-12-19
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	tr	delik büyütme	MEGEP-TR-FREZE-CEVRIM p. 25	high	first pass 2026-12-19
+39	bore	to enlarge a hole precisely with a single-point tool, or such a hole	tr	delik	MEGEP-TR-TORNALAMA-CEVRIM p. 5	high	first pass 2026-12-19
+44	pocket	closed recess cut down into a face; also the operation that clears it	tr	cep	MEGEP-TR-FREZE-CEVRIM p. 53	high	first pass 2026-12-19
+48	rapid	fastest non-cutting move (G0)	tr	hızlı hareket	MEGEP-TR-FREZEDE-PROG p. 8	high	second pass 2026-12-19; G00; also MEGEP-TR-FREZE-CEVRIM p. 5 and MEGEP-TR-FREZE-ISL-1 p. 25; G00 is hızlı ilerleme/konumlama in MEGEP-TR-TORNADA-PROG p. 19
+58	flange	bent edge of a sheet metal part, or a rim on a shaft or pipe	tr	flanş	MEGEP-TR-TASLAMA p. 13	high	first pass 2026-12-19
+65	facing	cutting a flat surface across the end or top of the work	tr	alın tornalama	MEGEP-TR-TORNA-ISL-1 p. 26	high	first pass 2026-12-19
+65	facing	cutting a flat surface across the end or top of the work	tr	yüzey frezeleme	MEGEP-TR-FREZE-ISL-1 p. 25	high	first pass 2026-12-19
+74	finishing	final cutting to size with a light cut	tr	finiş paso	MEGEP-TR-TORNALAMA-CEVRIM p. 65	medium	first pass 2026-12-19
+89	axis	straight reference line, or a machine axis	tr	eksen	FANUC-B-63524TR-01 p. 856	high	first pass 2026-12-19
+99	surface	zero-thickness face geometry	tr	yüzey	MEGEP-TR-TASLAMA p. 53	high	first pass 2026-12-19
+100	dwell	pause of the tool at a position (G4)	tr	bekleme süresi	MEGEP-TR-FREZE-ISL-2 p. 16	high	second pass 2026-12-19; dwell at the hole bottom (P word); also MEGEP-TR-FREZE-CEVRIM p. 10; bekleme zamanı in MEGEP-TR-TORNALAMA-CEVRIM p. 45
+103	stepdown	depth cut in one pass (axial depth per layer)	tr	talaş derinliği	MEGEP-TR-TASLAMA p. 37	high	first pass 2026-12-19
+116	component	one part or subassembly placed in an assembly	tr	parça	MEGEP-TR-TORNALAMA-CEVRIM p. 71	high	first pass 2026-12-19
+125	roughing	fast bulk removal of material, leaving some for finishing	tr	kaba talaş	MEGEP-TR-TORNANIN-PROG p. 17	high	first pass 2026-12-19
+140	thread	helical ridge of a screw or the cut that makes it	tr	vida	MEGEP-TR-VIDA-ACMA-2 p. 22	high	first pass 2026-12-19
+140	thread	helical ridge of a screw or the cut that makes it	tr	diş	MEGEP-TR-TORNA-TEZGAH p. 70	high	first pass 2026-12-19
+152	contour	operation that follows a profile wall with the tool side	tr	kontur	TR-SINUMERIK-FREZE-2006 p. 30	high	first pass 2026-12-19
+158	chamfer	small angled cut that replaces a sharp edge	tr	pah	MEGEP-TR-TORNALAMA-CEVRIM p. 66	high	first pass 2026-12-19
+177	plunge	straight axial move of the tool into the material	tr	dalma	MEGEP-TR-FREZE-CEVRIM p. 56	high	first pass 2026-12-19
+183	climb milling	milling where the cutter rotation and the feed go the same way (down milling)	tr	aynı yönlü frezeleme	MEGEP-TR-TEMEL-FREZE p. 60	medium	first pass 2026-12-19
+192	tolerance	allowed deviation of the computed path or of a dimension	tr	tolerans	MEGEP-TR-FREZE-ALTPROG p. 32	high	first pass 2026-12-19
+196	teeth	cutting edges of a tool, or the teeth of a gear	tr	dişler	MEGEP-TR-SONSUZ-VIDA p. 8	high	first pass 2026-12-19
+197	hub	central boss of a wheel or gear mounted on a shaft	tr	göbek	MEGEP-TR-OZEL-TORNA p. 14	high	first pass 2026-12-19
+198	shaft	rotating cylindrical machine element	tr	mil	FANUC-B-63524TR-01 p. 854	high	first pass 2026-12-19
+205	groove	narrow recess cut around or into a part	tr	kanal	MEGEP-TR-TORNALAMA-CEVRIM p. 66	high	first pass 2026-12-19
+209	helix	spiral entry path that ramps the tool down into the material	tr	helis	MEGEP-TR-HELIS-KONIK p. 13	low	sense not confirmed: the source may name only the curve; check the page before use; first pass 2026-12-19
+217	peck	drilling in steps, backing out to clear chips	tr	gagalamalı delik delme	MEGEP-TR-FREZE-CEVRIM p. 46	medium	first pass 2026-12-19
+223	stock to leave	material deliberately left on for a later finishing pass	tr	finiş payı	MEGEP-TR-TORNALAMA-CEVRIM p. 23	medium	first pass 2026-12-19
+231	coolant	cutting fluid or air that cools and clears chips	tr	soğutma sıvısı	MEGEP-TR-TORNA-TEZGAH p. 29	high	first pass 2026-12-19
+242	pipe	tubular routed body	tr	boru	MEGEP-TR-VIDA-ACMA-2 p. 23	high	first pass 2026-12-19
+250	spindle speed	rotation speed of the spindle, in revolutions per minute	tr	devir sayısı	MEGEP-TR-TORNANIN-PROG p. 50	high	first pass 2026-12-19
+263	conventional	conventional (up) milling direction	tr	zıt yönlü frezeleme	MEGEP-TR-TEMEL-FREZE p. 60	medium	first pass 2026-12-19
+283	minor diameter	smallest diameter of a thread	tr	diş dibi çapı	MEGEP-TR-TORNA-ISL-2 p. 23	high	first pass 2026-12-19
+299	countersink	conical enlargement at a hole mouth for a flat-head screw	tr	havşa	MEGEP-TR-TORNA-ISL-2 p. 8	high	first pass 2026-12-19
+300	deburr	removing burrs and sharp edges	tr	çapak alma	MEGEP-TR-DUZ-KREMAYER p. 18	medium	first pass 2026-12-19

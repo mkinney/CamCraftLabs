@@ -12,6 +12,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 10	offset	parallel shift of a curve or path; on the control, a stored correction (work offset, tool offset)	sv	offset	HAAS-SV-MILL-2011 p. 24	medium	control sense; also: verktygsoffset
 11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	sv	färdigbearbetning	ALFALAVAL-TG-EN-RU-SV p. 15	high	entry is finish machining
 11	finish	CAM: the final pass that cuts to size and surface quality; also to complete	sv	slutbearbetning	HAAS-SV-MILL-2011 p. 134	medium	also: finbearbetning (p. 91)
+13	fit	mechanical: how tight mating parts go together; also fit a curve or fit to view	sv	passning	EUROTRANS-WKE4-1987 p. 189	medium	first pass 2026-12-19
 14	tab	CAM: small bridge of material left so a cut part stays attached (also UI: a page tab)	sv	flik	HAAS-SV-MILL-2011 p. 22	medium	sense: UI page tab only; CAM bridge sense not found
 15	drawing	engineering drawing sheet with views and dimensions; also the act of sketching	sv	ritning	HAAS-SV-MILL-2011 p. 150	high	confirms termbase; also EURLEX-2023-1230-SV p. 60
 16	feed	the speed at which the tool moves through the material while cutting	sv	matningshastighet	HAAS-SV-MILL-2011 p. 24	medium	confirms termbase
@@ -139,6 +140,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 219	shop	machine shop	sv	verkstad	HAAS-SV-MILL-2011 p. 7	medium	confirms termbase
 220	soft jaws	machinable jaws cut to fit the part	sv	mjuka backar	HAAS-SV-MILL-2011 p. 95	medium	
 222	spot drill	short stiff drill used to start a hole at an exact location before drilling	sv	punktborr	HAAS-SV-MILL-2011 p. 179	medium	also: punktborrning (p. 156)
+223	stock to leave	material deliberately left on for a later finishing pass	sv	bearbetningstillägg	EUROTRANS-WKE4-1987 p. 126	medium	first pass 2026-12-19
 227	workshop	the machine shop	sv	verkstad	HAAS-SV-MILL-2011 p. 212	medium	
 228	dowel	precision pin for locating parts	sv	styrpinne	ALFALAVAL-TG-EN-RU-SV p. 19	high	guide pin; also HAAS-SV-MILL-2011 p. 144; differs from termbase: styrdorn
 229	tool number	pocket/station number of a tool in the changer or turret	sv	verktygsnummer	HAAS-SV-MILL-2011 p. 49	medium	
@@ -162,6 +164,7 @@ rank	term	meaning	language	native_term	source	confidence	note
 272	multi-axis	machining with more than three axes moving or indexed	sv	femaxlad	HAAS-SV-MILL-2011 p. 122	medium	five-axis only
 273	pitch circle	reference circle of a gear where teeth mesh	sv	delningscirkel	SCHLOMANN-I-SV-1916 p. 5	low	sid. 63.5; old
 281	engrave	cutting shallow text or lines with a pointed tool	sv	gravering	HAAS-SV-MILL-2011 p. 40	medium	
+283	minor diameter	smallest diameter of a thread	sv	kärndiameter	SCHLOMANN-I-SV-1916 PDF p. 53	low	second pass 2026-12-19; index entry of a 1916 dictionary
 285	roughness	measure of fine surface texture (Ra)	sv	ytjämnhet	HAAS-SV-MILL-2011 p. 185	medium	confirms termbase
 288	controller	the CNC control unit	sv	kontrollsystem	HAAS-SV-MILL-2011 p. 9	medium	
 290	end mill	rotating cutter that cuts with its side and end	sv	ändfräs	HAAS-SV-MILL-2011 p. 135	medium	
