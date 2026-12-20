@@ -248,6 +248,38 @@ fn codes_that_need_it_off() {
 }
 
 #[test]
+fn a_tool_table_change_is_refused_under_compensation() {
+    for l in ["L1", "L10", "L11", "L1.0"] {
+        let body = format!("G41 D1 G1 X10\nG10 {l} P1 R0.5\n");
+        for control in BUILTIN {
+            let want = if [LINUXCNC, PATHPILOT].contains(&control) {
+                vec![(2, "code-under-comp")]
+            } else {
+                vec![]
+            };
+            assert_eq!(found(control, &body), want, "{control} {l}");
+            clean(
+                control,
+                &format!("G41 D1 G1 X10\nG40 G1 X0\nG10 {l} P1 R0.5\n"),
+            );
+        }
+    }
+    let r = after_head(LINUXCNC, "G41 D1 G1 X10\nG10 L10 P1 Z0\n");
+    let f = r.findings.first().expect("a finding");
+    assert_eq!(f.message, "G10 L10 while cutter radius compensation is on");
+    // G10 L2 and L20 set a work offset, which these facts do not refuse.
+    for l in ["L2 P1", "L20 P1"] {
+        let body = format!("G41 D1 G1 X10\nG10 {l} X0\n");
+        let got = found(LINUXCNC, &body);
+        assert!(got.iter().all(|f| f.1 != "code-under-comp"), "{l} {got:?}");
+    }
+    // An L word that is not a number is listed, not guessed.
+    let body = "G41 D1 G1 X10\nG10 L#1 P1 R0.5\n";
+    assert_eq!(found(LINUXCNC, body), []);
+    assert!(listed(LINUXCNC, body).contains(&2));
+}
+
+#[test]
 fn dynamic_compensation_needs_its_diameter() {
     let body = "G41.1 G1 X10\nG40 G1 X0\n";
     assert_eq!(found(LINUXCNC, body), [(1, "comp-words")]);

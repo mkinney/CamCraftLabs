@@ -16,7 +16,7 @@ An addition to [663-post-checker.md](663-post-checker.md), whose rules hold here
 | turned on while it is on | error | error | no fact | no fact |
 | on in a plane that does not allow it | no fact | error: G19 | error: G18, G19 | no fact |
 | change of plane while it is on | listed | listed | error: to G18, G19 | error |
-| a code refused while it is on | error: G54 to G59.3, G54.1, G28, G30, G47 | error: G54 to G59.3, G28, G30, G38.2 to G38.5 | error: M0, M1, M2, M30, M96, G31, G35, G36, G103, G136 | error: G45 to G48; warning: M2, M30 |
+| a code refused while it is on | error: G54 to G59.3, G54.1, G28, G30, G47, G10 L1/L10/L11 | error: G54 to G59.3, G28, G30, G38.2 to G38.5, G10 L1/L10/L11 | error: M0, M1, M2, M30, M96, G31, G35, G36, G103, G136 | error: G45 to G48; warning: M2, M30 |
 | G40, G41 or G42 in G2 or G3 mode, as a start or a cancel | no fact | no fact | no fact | error |
 | G41 or G42 again in an arc | error: already on | error: already on | listed | listed |
 | the first move after G41 or G42 is an arc | warning | listed | error | error |
@@ -63,11 +63,20 @@ An addition to [663-post-checker.md](663-post-checker.md), whose rules hold here
 
 **Why.** The operator's manual speaks of a change of the plane; the handbook's alarm speaks of the code being commanded. The two do not agree on G17 in G17.
 
+### G10 under compensation: only the L words that change the tool table
+
+**Decided.** A `code-under-comp` rule may name L numbers (`"l": [10]`). It then holds only for a block whose L word is one of them. LinuxCNC (pp. 941, 943, 944) and PathPilot (Programming - 1100MX, p. 8) refuse G10 L1, L10 and L11 while compensation is on, so each is an error there, with its own fact. G10 L2 and L20 (work offsets) have no such fact and stay quiet. A G10 with an L word that is not a number is listed as not checked.
+
+**Why.** It was in the list of what the checker can miss. A rule on G10 alone would refuse a G10 L2 that the controls accept.
+
+**Dropped.** A new rule kind for G10 (the refusal is the same as for the other codes; only the L word differs).
+
+**Cost to change.** One rule in the binding.
+
 ### What it can miss
 
 - A code that needs compensation off, after a call or a branch that may have left it on: only the call or the branch is listed.
 - On Haas, a change of side or of D in an arc: a block with G41 or G42 is listed, a D alone is not.
 - On FANUC, a G54 to G59 in the start-up block, which the operator's manual says not to command.
-- A G10 that changes the tool table while compensation is on (LinuxCNC and PathPilot refuse L1, L10 and L11): the rule has no test of the L word.
 - A category that a control covers in part: the table above shows the parts. The report says "not covered" only for a category with no rule at all.
 - On Haas, a G40 alone in its block waits for the next X or Y move. An M30 before that move is not reported.

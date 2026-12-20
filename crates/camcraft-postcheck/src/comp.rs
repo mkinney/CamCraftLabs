@@ -200,13 +200,35 @@ fn outcome(s: &State, b: &Block, rule: &Rule, code: Code, before: &Before) -> Ou
                 "{code_name} while cutter radius compensation is on: not known to be a change of plane"
             )),
         },
-        Rule::CodeUnderComp { .. } if on => Outcome::Finding(
-            "code-under-comp",
-            format!("{code_name} while cutter radius compensation is on"),
-        ),
+        Rule::CodeUnderComp { l, .. } if on => under_comp(b, &code_name, l),
         Rule::CompInArcMode { .. } => in_arc_mode(s, code, before.comp),
         _ => Outcome::Quiet,
     }
+}
+
+/// A code that the control refuses while compensation is on. A rule with L numbers holds only for
+/// a block whose L word is one of them; an L word that is not a number is listed.
+fn under_comp(b: &Block, code: &str, l: &[u32]) -> Outcome {
+    if !l.is_empty() {
+        let Some(word) = b.word('L') else {
+            return Outcome::Quiet;
+        };
+        let Some(v) = word.value else {
+            return Outcome::NotChecked(format!(
+                "{code} {} while cutter radius compensation is on: the L word is not a number",
+                word.raw
+            ));
+        };
+        if !l.iter().any(|n| f64::from(*n) == v) {
+            return Outcome::Quiet;
+        }
+        let msg = format!("{code} {} while cutter radius compensation is on", word.raw);
+        return Outcome::Finding("code-under-comp", msg);
+    }
+    Outcome::Finding(
+        "code-under-comp",
+        format!("{code} while cutter radius compensation is on"),
+    )
 }
 
 /// G40, G41 or G42 while the motion mode is an arc. A G40 with nothing to cancel is no switch. A
