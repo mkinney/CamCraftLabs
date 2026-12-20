@@ -1,11 +1,14 @@
 """Output isolation for our #663 harness; synthetic reports and subprocess stubs only."""
 
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
 import shutil
+import shlex
 import subprocess
 import tempfile
+import threading
 import unittest
 
 
@@ -79,6 +82,46 @@ class FreshOutputTests(unittest.TestCase):
         output.mkdir()
         self.assert_refused(output)
         self.assertEqual(list(output.iterdir()), [])
+
+    def assert_one_concurrent_run(self, output):
+        self.calls.unlink(missing_ok=True)
+        barrier = threading.Barrier(6)
+
+        def start(_):
+            barrier.wait(timeout=15)
+            return self.run_harness(output)
+
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            results = list(pool.map(start, range(6)))
+        self.assertEqual(sorted(r.returncode for r in results), [0, 2, 2, 2, 2, 2],
+                         [(r.returncode, r.stderr) for r in results])
+        for result in results:
+            if result.returncode:
+                self.assertIn("choose a fresh output path", result.stderr)
+        self.assertEqual(self.calls.read_text().splitlines(), ["cargo", "checker", "interpreter"])
+        report = json.loads((output / "postcheck" / "compare.json").read_text())
+        self.assertEqual(report["results"][0]["program"], "part.nc")
+
+    def test_concurrent_callers_have_one_winner(self):
+        for parent_exists in (False, True):
+            with self.subTest(parent_exists=parent_exists):
+                parent = self.root / f"parent-{parent_exists}"
+                if parent_exists:
+                    parent.mkdir()
+                self.assert_one_concurrent_run(parent / "run")
+
+    def test_reservation_does_not_rely_on_mkdir_utility_exclusivity(self):
+        # Emulate a mkdir utility accepting an existing directory. The output
+        # reservation must stay exclusive even when the utility is not.
+        mkdir = self.root / "bin" / "mkdir"
+        mkdir.write_text(f"#!/bin/sh\nexec {shlex.quote(shutil.which('mkdir'))} -p \"$@\"\n")
+        mkdir.chmod(0o755)
+        for parent_exists in (False, True):
+            with self.subTest(parent_exists=parent_exists):
+                parent = self.root / f"parent-{parent_exists}"
+                if parent_exists:
+                    parent.mkdir()
+                self.assert_one_concurrent_run(parent / "run")
 
     def test_partial_evidence_is_preserved(self):
         output = self.root / "partial"

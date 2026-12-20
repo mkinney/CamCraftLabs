@@ -6,7 +6,9 @@ summary: "The postcheck comparison harness reserves a new output directory for e
 ## CamCraftLabs#663 - Fresh evidence for each interpreter comparison
 
 **Decided.** The Labs comparison harness creates its output directory with a single
-exclusive `mkdir`, before building or running either checker. An existing output path,
+exclusive `os.mkdir` call through Python, before building or running either checker.
+Python is already required by the comparison. The reservation does not depend on a
+shell `mkdir` utility's handling of concurrent creation. An existing output path,
 including an empty directory, is an invocation error (exit 2). Parent directories may
 already exist. Partial evidence from failed runs stays in place; retries use a new path.
 

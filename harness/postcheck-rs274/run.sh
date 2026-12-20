@@ -23,7 +23,14 @@ list=$(cd "$(dirname "$2")" && pwd)/$(basename "$2")
 # Reserve a new run directory atomically. Reusing one can mix earlier interpreter
 # evidence with a failed or incomplete run; even an empty existing directory is refused.
 mkdir -p -- "$(dirname -- "$3")"
-if ! mkdir -- "$3"; then
+# Use the syscall via Python (already needed for compare.py): some mkdir utilities
+# accept an existing directory when concurrent callers race to create it.
+if ! python3 -I -c 'import os, sys
+try:
+    os.mkdir(sys.argv[1])
+except OSError:
+    sys.exit(1)
+' "$3"; then
   echo "postcheck: output must be a new directory; choose a fresh output path" >&2
   exit 2
 fi
