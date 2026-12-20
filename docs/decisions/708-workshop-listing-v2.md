@@ -24,7 +24,10 @@ The README pictures that the Workshop could not show now have their listed names
 `workshop-05`, `-07` and `-08` were byte-for-byte copies of the README's `05`, `07` and `08`, and
 its cover a copy of `06`; moldability's cover was a copy of its `05`. The copies are gone: `GALLERY`
 lists the README's own `05`, `07` and `08`, and both READMEs show `docs/cover.png` where they showed
-`06` (machinability) and `05` (moldability). A test fails when a README shows a 4:3 picture that is
+`06` (machinability) and `05` (moldability). Make Parametric's cover became a copy of its
+`05-applied.png` in CamCraftLabs#845 (its cover choice is kept); the same treatment applies there:
+the copy is gone, `GALLERY` is `03`, `04`, `01`, `02`, and the README and the page show the cover
+for the Apply step, so the Workshop does not show that picture twice. A test fails when a README shows a 4:3 picture that is
 not listed. The install dialogs (`02`, `03`) are not 4:3 and not on the Workshop page; they stay
 README-only.
 

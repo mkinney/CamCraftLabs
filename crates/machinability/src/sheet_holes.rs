@@ -10,6 +10,7 @@ use crate::rules::{self, Hit, HitSpec, Rules, hit_with, p3};
 use crate::sheet::{Sheet, cylinder, off_axis};
 use crate::sheet_corners::Corners;
 use crate::sheet_flat::{Border, Leg, Seg, bend_at, legs};
+use crate::text::{f1, f2, tr};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// The limits, in sheet thicknesses.
@@ -22,14 +23,6 @@ const TAB: f64 = 1.5;
 pub(crate) const SLACK: f64 = 0.01;
 /// The rays start this far inside the material.
 const START: f64 = 1e-3;
-
-const THIN_PUNCH: &str = "A punch thinner than the sheet breaks.";
-const WEB_HOLES: &str = "The narrow web distorts when the second hole is pierced.";
-const WEB_EDGE: &str = "The narrow web bulges or tears when the hole is pierced.";
-const STRETCH: &str =
-    "The metal next to a bend stretches when the leg is bent and pulls the hole out of round.";
-const WEAK_TAB: &str =
-    "A tab this narrow twists and bends when it is cut, and its punch or die edge is weak.";
 
 /// Every finding of the rule on a part that is a bent sheet.
 pub fn check(rules: &Rules, brep: &Brep, mesh: &Mesh, sh: &Sheet) -> Vec<Hit> {
@@ -88,21 +81,20 @@ impl Leggy<'_> {
         &self,
         met: &str,
         what: String,
-        measure: (String, f64, &str),
-        extra: &str,
+        measure: (String, String),
+        extra: String,
         faces: Vec<usize>,
         at: V,
     ) -> Hit {
-        let (measured, limit, how) = measure;
         hit_with(
             self.rules,
             HitSpec {
                 rule: "MACH-SHEET-HOLE",
                 severity: None,
                 what,
-                detail: format!("in {:.2} mm sheet near {}", self.leg.thickness, p3(at)),
-                measure: Some((measured, format!("{limit:.2} mm or more ({how})"))),
-                extra: extra.into(),
+                detail: tr!("sheet.hole.at", t = f2(self.leg.thickness), at = p3(at)),
+                measure: Some(measure),
+                extra,
                 faces,
                 at,
             },
@@ -115,9 +107,12 @@ impl Leggy<'_> {
         (d < limit - SLACK).then(|| {
             self.found(
                 rules::SHEET_SMALL,
-                format!("the D{d:.2} hole is smaller than the sheet is thick"),
-                (format!("D{d:.2} mm"), limit, "the sheet thickness t"),
-                THIN_PUNCH,
+                tr!("sheet.hole.small.what", d = f2(d)),
+                (
+                    tr!("sheet.hole.small.measure", d = f2(d)),
+                    tr!("sheet.hole.small.limit", limit = f2(limit)),
+                ),
+                tr!("sheet.hole.small.why"),
                 h.faces.clone(),
                 h.centre,
             )
@@ -137,17 +132,17 @@ impl Leggy<'_> {
         g.faces.contains(&face).then(|| {
             self.found(
                 rules::SHEET_CLOSE,
-                format!(
-                    "the D{:.2} and D{:.2} holes are {web:.2} mm apart",
-                    2.0 * h.radius,
-                    2.0 * g.radius
+                tr!(
+                    "sheet.hole.pair.what",
+                    a = f2(2.0 * h.radius),
+                    b = f2(2.0 * g.radius),
+                    web = f2(web)
                 ),
                 (
-                    format!("web {web:.2} mm"),
-                    limit,
-                    "2 x t between two holes; 3 x t is better for the die",
+                    tr!("web.measure", web = f2(web)),
+                    tr!("sheet.hole.pair.limit", limit = f2(limit)),
                 ),
-                WEB_HOLES,
+                tr!("sheet.hole.pair.why"),
                 h.faces.iter().chain(&g.faces).copied().collect(),
                 scale(add(h.centre, g.centre), 0.5),
             )
@@ -188,16 +183,16 @@ impl Leggy<'_> {
         })?;
         Some(self.found(
             rules::SHEET_CLOSE,
-            format!(
-                "the D{:.2} hole is {web:.2} mm from a cut edge",
-                2.0 * h.radius
+            tr!(
+                "sheet.hole.edge.what",
+                d = f2(2.0 * h.radius),
+                web = f2(web)
             ),
             (
-                format!("web {web:.2} mm"),
-                limit,
-                "t from a hole to an edge; 1.5 to 2 x t is better",
+                tr!("web.measure", web = f2(web)),
+                tr!("sheet.hole.edge.limit", limit = f2(limit)),
             ),
-            WEB_EDGE,
+            tr!("sheet.hole.edge.why"),
             h.faces.iter().copied().chain([face]).collect(),
             h.centre,
         ))
@@ -246,24 +241,20 @@ impl Leggy<'_> {
             }
         }
         let (d, limit, f) = worst?;
-        let size = 2.0 * h.radius;
+        let (size, gap) = (f2(2.0 * h.radius), f2(d.max(0.0)));
         let what = if cuts_it {
-            format!("the D{size:.2} hole runs into the bend")
+            tr!("sheet.hole.bend.cuts", d = size)
         } else {
-            format!(
-                "the D{size:.2} hole is {:.2} mm from the inside of the bent leg",
-                d.max(0.0)
-            )
+            tr!("sheet.hole.bend.what", d = size, gap = gap)
         };
         Some(self.found(
             rules::SHEET_BEND,
             what,
             (
-                format!("{:.2} mm from the hole to the bent leg", d.max(0.0)),
-                limit,
-                "1.5 x t + the inside bend radius",
+                tr!("sheet.hole.bend.measure", gap = gap),
+                tr!("sheet.hole.bend.limit", limit = f2(limit)),
             ),
-            STRETCH,
+            tr!("sheet.hole.bend.why"),
             h.faces.iter().copied().chain([f]).collect(),
             h.centre,
         ))
@@ -333,9 +324,12 @@ impl Leggy<'_> {
             .map(|((f, g), (width, length, at))| {
                 self.found(
                     rules::SHEET_TAB,
-                    format!("a tab or web {width:.2} mm wide and {length:.1} mm long"),
-                    (format!("{width:.2} mm wide"), limit, "1.5 x t"),
-                    WEAK_TAB,
+                    tr!("sheet.tab.what", width = f2(width), length = f1(length)),
+                    (
+                        tr!("sheet.tab.measure", width = f2(width)),
+                        tr!("sheet.tab.limit", limit = f2(limit)),
+                    ),
+                    tr!("sheet.tab.why"),
                     vec![f, g],
                     at,
                 )

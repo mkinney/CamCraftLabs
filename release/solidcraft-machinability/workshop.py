@@ -51,7 +51,7 @@ MAX_FILES = 20  # the publishing guide's limit for the files of one version
 # PNGs of the reviewed template, each listed when the template ships it. Machinability's and
 # moldability's are their README pictures of the panel (SolidCraft 0.68.0, CamCraftLabs#708);
 # make-parametric's are its panel on the sample plate, taken at a desk (CamCraftLabs#708), then the
-# headless renders of that plate (CamCraftLabs#742).
+# headless renders of that plate (CamCraftLabs#742). Its cover is its panel after Apply (it was 05).
 GALLERY = {
     "machinability": ("docs/images/05-rated-score-and-findings.png",
                       "docs/images/07-apply-fix-result.png",
@@ -62,7 +62,6 @@ GALLERY = {
                     "docs/images/09-clean-part-no-problems.png"),
     "make-parametric": ("docs/images/03-scanned-rows.png",
                         "docs/images/04-rename-a-row.png",
-                        "docs/images/05-applied.png",
                         "docs/images/01-plate-as-drawn.png",
                         "docs/images/02-plate-after-the-change.png"),
 }

@@ -7,6 +7,7 @@ use crate::groups::{self, Group};
 use crate::near::{self, Envelope};
 use crate::rules::{Hit, Rules, rules};
 use crate::settings::{Settings, label, setups_text};
+use crate::text::sentences;
 use crate::{
     angles, cbore, chamfers, checks, coolant, corners, edges, finish, freeform, harden, hold,
     hole_cross, hole_edge, hole_small, holes, material, plan, sheet, sheet_bend, small, specs,
@@ -177,7 +178,8 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     {
         if h.finding.rule_id == "MACH-ODD-ANGLE" {
             let note = freeform::odd_angle_note(brep, &acc, &set, s, &h.faces);
-            h.finding.why.text.push_str(&note);
+            let why = &mut h.finding.why.text;
+            *why = sentences(&[std::mem::take(why), note]);
         }
         hits.push(h);
     }

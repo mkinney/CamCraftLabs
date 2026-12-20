@@ -12,7 +12,7 @@ use std::path::Path;
 
 /// The files whose texts are still in the code. Take a file out when its texts move to the
 /// catalog; a new file writes its texts there from the start.
-const NOT_YET: [&str; 38] = [
+const NOT_YET: [&str; 32] = [
     "analysis.rs",
     "apply.rs",
     "brep.rs",
@@ -21,8 +21,6 @@ const NOT_YET: [&str; 38] = [
     "chamferfix.rs",
     "closeup.rs",
     "fix.rs",
-    "freeform.rs",
-    "freeform_text.rs",
     "groups.rs",
     "hold.rs",
     "holefix.rs",
@@ -41,10 +39,6 @@ const NOT_YET: [&str; 38] = [
     "render.rs",
     "rules.rs",
     "settings.rs",
-    "sheet.rs",
-    "sheet_bend.rs",
-    "sheet_corners.rs",
-    "sheet_holes.rs",
     "slotfix.rs",
     "specs.rs",
     "stock.rs",
@@ -88,7 +82,7 @@ fn no_text_is_written_in_the_code_of_a_moved_file() {
         .collect();
     assert!(
         wrong.is_empty(),
-        "move these texts to src/text/en.rs:\n{}",
+        "move these texts to src/text/en/:\n{}",
         wrong.join("\n")
     );
     for known in NOT_YET {

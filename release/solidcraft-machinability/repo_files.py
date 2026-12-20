@@ -57,7 +57,8 @@ EXTRAS = {
         "docs/images/02-install-from-github.png",
         "docs/images/03-permission-screen.png",
     },
-    # CamCraftLabs#742: the headless pictures of the sample plate, and the issue forms.
+    # CamCraftLabs#742: the headless pictures of the sample plate, and the issue forms. The cover is
+    # the panel after Apply (it replaces 05-applied, of which it was a copy).
     # CamCraftLabs#708: the desk pictures of the panel; all are in the Workshop gallery too.
     "make-parametric": {
         workshop.COVER,

@@ -42,7 +42,7 @@ After **Scan**: eight rows, and the four that are used more than once are ticked
 
 A double-click on a row opens the small form for its name.
 
-![After Apply: five new parameters in SolidCraft's parameter table, plate_length set to 140 mm and the plate longer](docs/images/05-applied.png)
+![After Apply: five new parameters in SolidCraft's parameter table, plate_length set to 140 mm and the plate longer](docs/cover.png)
 
 After **Apply**, with `plate_length` set to 140 mm in SolidCraft's parameter table: the panel says
 "Made 5 parameters; 12 inputs now follow them", and the plate is longer.

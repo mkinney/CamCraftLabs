@@ -5,7 +5,7 @@ plate, drilled four equal holes and rounded two edges at 3 mm; now the edges mus
 of opening each fillet, you scan the design once, apply, and from then on both edges follow one
 parameter. Once installed, it is the **Make Parametric** button on the ribbon's **Model** tab.
 
-![The sample plate twice: as drawn, 100 mm long with 3 mm rounded edges, and after two parameters changed, 140 mm long with 10 mm edges](docs/cover.png)
+![The Make Parametric panel after Apply on the sample plate: five new parameters in the parameter table, plate_length set to 140 mm and the plate longer](docs/cover.png)
 
 ## Scan
 
@@ -24,18 +24,12 @@ the design, a unit or a function is refused.
 
 ![The small form that gives the row plate_length its name](docs/images/04-rename-a-row.png)
 
-## Apply
+## Apply: one parameter for each row
 
-**Apply** makes each ticked row one parameter, and every feature of that row follows it. The part
-does not change shape, and one **Undo** takes all of it back. The parameters are SolidCraft's own,
-in its parameter table: change one there and the part changes with it.
-
-![After Apply: five new parameters in the parameter table, plate_length set to 140 mm and the plate longer](docs/images/05-applied.png)
-
-## One number for each size
-
-On the sample plate the two rounded edges share one row, `fillet_radius`, and the four holes share
-`m6_clearance`. Before the scan, each of those numbers sat in its own feature.
+**Apply** makes each ticked row one parameter, and every feature of that row follows it. On the
+sample plate the two rounded edges share `fillet_radius` and the four holes share `m6_clearance`,
+where before each number sat in its own feature. The part does not change shape, one **Undo** takes
+all of it back, and the parameters are SolidCraft's own, in its parameter table.
 
 ![The sample plate as drawn: 100 mm long, four holes, a pocket and two edges rounded at 3 mm](docs/images/01-plate-as-drawn.png)
 

@@ -128,7 +128,6 @@ fn the_repository_holds_only_the_release_files() {
                 "docs/images/02-plate-after-the-change.png",
                 "docs/images/03-scanned-rows.png",
                 "docs/images/04-rename-a-row.png",
-                "docs/images/05-applied.png",
             ]);
         }
         // Moldability: the issue forms (#834).
