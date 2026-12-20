@@ -195,6 +195,9 @@ impl<'a> Ctx<'a> {
         crate::cycle_words::code_in_cycle(self, b);
         crate::axis_word::check(self, b);
         crate::offset_number::check(self, b);
+        if fx.skip {
+            crate::skip::check(self, b);
+        }
         self.motion(b, &fx);
         if fx.end {
             self.state.end_program();

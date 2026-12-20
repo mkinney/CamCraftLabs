@@ -216,6 +216,10 @@ pub enum Rule {
     ProbeRotary { severity: Severity, fact: FactRef },
     /// A probe move names X, Y or Z.
     ProbeLinearAxis { severity: Severity, fact: FactRef },
+    /// A skip move (G31) has an F word in its own block.
+    SkipFeed { severity: Severity, fact: FactRef },
+    /// A skip move (G31) names at least one axis.
+    SkipAxis { severity: Severity, fact: FactRef },
     /// A G53 move needs G0 or G1 as the motion mode.
     MachineMoveMode { severity: Severity, fact: FactRef },
     /// No G53 move while cutter radius compensation is on.
