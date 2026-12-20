@@ -32,6 +32,18 @@ refused some answers, `plan` into a new folder too: it has only the segments tha
 `apply` and `check` end with 1 when something is refused or wrong. A glossary violation is a report line, not a
 failure, unless `check` has `--strict-glossary`.
 
+## Compare two local pages
+
+```sh
+python3 -I tools/docs-i18n/docs_i18n.py check-pair english.md german.md
+```
+
+This read-only command uses the same `checks.page_errors` checks as the pipeline, without a git checkout,
+translation memory or language option. Exit codes: 0 for no differences in the checked features, 1 for reported
+page errors, 2 for unreadable files or unsupported syntax. It preserves line endings when reading the files.
+It checks code, links, numbers and known units, file names and page structure as described below. It does not
+check glossary use, cross-page links, translation meaning or approval; use the pipeline and a native reader for those.
+
 ## What a translator cannot change
 
 | Part | How |
