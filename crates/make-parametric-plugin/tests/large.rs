@@ -92,9 +92,11 @@ fn an_apply_stays_below_the_calls_one_run_may_make() {
         .collect();
     let calls = make_parametric_plugin::detail_calls(&json!({"timeline": rows}));
     assert_eq!(calls.len(), MAX_DETAILS);
-    // document.inspect, two reads of the parameters, two user-storage and three panel calls.
-    let fixed = 1 + 2 * scan::SOURCES.len() + 2 + 3;
+    // document.inspect, two reads of the parameters, two user-storage and three panel calls, and
+    // one read of the design token (CamCraftLabs#799: once per run, component.rs `execute`).
+    let fixed = 1 + 2 * scan::SOURCES.len() + 2 + 3 + 1;
     let most = MAX_DETAILS + MAX_APPLY + MAX_CHANGE_CALLS + fixed;
+    assert_eq!(most, 252);
     assert!((most as u64) < manifest::HOST_CALLS);
 }
 
