@@ -91,10 +91,12 @@ impl State {
     pub fn forget_all(&mut self) {
         self.units = Mode::Unknown;
         self.plane = Mode::Unknown;
+        self.plane_code = Mode::Unknown;
         self.absolute = Mode::Unknown;
         self.offset = Mode::Unknown;
         self.arc_absolute = Mode::Unknown;
         self.motion = Mode::Unknown;
+        self.spline = Mode::Unknown;
         self.feed_mode = Mode::Unknown;
         self.css = Mode::Unknown;
         self.feed = Mode::Unknown;
@@ -191,6 +193,7 @@ impl State {
             self.start_motion(mc);
         }
         self.take_lead(b, &fx);
+        self.note_spline(b, &fx);
         if has_geometry(b) {
             self.transforms.doubt_cancelled();
         }
@@ -235,10 +238,12 @@ impl State {
         State {
             units: self.units.merge(ran.units),
             plane: self.plane.merge(ran.plane),
+            plane_code: self.plane_code.merge(ran.plane_code),
             absolute: self.absolute.merge(ran.absolute),
             offset: self.offset.merge(ran.offset),
             arc_absolute: self.arc_absolute.merge(ran.arc_absolute),
             motion: self.motion.merge(ran.motion),
+            spline: self.spline.merge(ran.spline),
             feed_mode: self.feed_mode.merge(ran.feed_mode),
             css: self.css.merge(ran.css),
             feed: self.feed.merge(ran.feed),

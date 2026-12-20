@@ -68,7 +68,7 @@ Book-only languages (no IATE or TERMIUM coverage, so no `<lang>.tsv`): el fa he 
 All files are tab-separated, UTF-8. Lines that start with `#` are comments (the first line of each
 file says where it comes from).
 
-## Product terms
+## Product terms ([sense guide](product-terms.md))
 
 `terms-products.tsv` was collected by hand from the English text of the four products (rule texts,
 panel and report strings, READMEs, changelogs) and from the term list of CamCraftLabs#756. `projects`
