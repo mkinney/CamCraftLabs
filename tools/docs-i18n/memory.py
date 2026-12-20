@@ -1,7 +1,7 @@
 # Provenance: the translation memory, one JSON line per segment, found by the hash of its English text; our own code (CamCraftLabs#768).
 """Files: `<memory>/<lang>/<page name>.jsonl`. A segment that several pages share is kept once, with the first page.
 
-A record: hash, source, text, model, date, reviewed (`no`; a person who read the segment changes it to `yes`),
+A record: hash, source, text, model, date, reviewed (`no`; `yes` when a person has read the segment: set by `review`),
 other_sense (glossary terms that the segment uses in another sense, as the translator said).
 """
 
@@ -53,6 +53,12 @@ class Memory:
             raise ValueError('segment %s is reviewed; it is not replaced by a machine translation' % h)
         self.records[h] = dict(zip(KEYS, [h, source, text, model, date, 'no', sorted(other_sense)]))
         self.home.setdefault(h, page + '.jsonl')
+
+    def review(self, h: str, text: str, who: str, date: str, other_sense: list[str]) -> None:
+        """A text that a person accepted, for a segment that is in the memory. It replaces a reviewed one too."""
+        old = self.records[h]
+        self.records[h] = dict(zip(KEYS, [h, old['source'], text, '%s, %s' % (old['model'], who), date, 'yes',
+                                          sorted(other_sense)]))
 
     def save(self, order: list[str]) -> None:
         """Writes the files that changed: the records in the order of the pages (`order`: hashes), then the others as
