@@ -8,6 +8,7 @@ use crate::cast::CastFacts;
 use crate::cast_feed::{self, Choke};
 use crate::cast_findings::{Crucible, FeedCheck};
 use crate::cast_junction::Contact;
+use crate::catalog::{f1, f2, t, tr};
 use crate::data::Row;
 use crate::fit::MM_PER_IN;
 use crate::make::{Cut, MakeSettings};
@@ -83,7 +84,7 @@ pub fn layout(
         }
         h = h_new;
     }
-    Err("mold make: the choke and runner did not settle".into())
+    Err(tr!("layout_cast.unsettled"))
 }
 
 /// The X where the part's surface is first met going +X along Y = y, Z = z (unscaled frame).
@@ -171,8 +172,7 @@ pub fn gates(
     let g = match fit {
         Some(g) => g,
         None => {
-            let no_side =
-                || format!("mold make: no -X side of the part at Y {cy:.2} for the ingate");
+            let no_side = || tr!("layout_cast.no_side", y = f2(cy));
             let tall = side(cy).ok_or_else(no_side)?.1;
             let gt = g0.min(tall);
             let gw = (need / gt.max(GATE_MIN_MM)).min(0.9 * width);
@@ -186,9 +186,10 @@ pub fn gates(
         }
     };
     if g.thick < GATE_MIN_MM {
-        return Err(format!(
-            "mold make: the part's -X side stands only {:.2} mm above the parting plane where the ingate enters; an ingate needs {GATE_MIN_MM} mm",
-            g.thick
+        return Err(tr!(
+            "layout_cast.low_side",
+            thick = f2(g.thick),
+            min = GATE_MIN_MM
         ));
     }
     Ok(g)
@@ -216,10 +217,10 @@ pub fn risers(
         let mc = facts.modulus_mm.max(f.section / 2.0) * k;
         modulus = modulus.max(mc);
         let hr = z_t - at[2];
-        let d = cast_feed::riser_diameter(mr * mc, hr).ok_or(format!(
-            "mold make: the riser at {} cannot reach a modulus of {:.2} mm under the mold's top",
-            crate::hit::p3(at),
-            mr * mc
+        let d = cast_feed::riser_diameter(mr * mc, hr).ok_or(tr!(
+            "layout_cast.riser_modulus",
+            at = crate::hit::p3(at),
+            modulus = f2(mr * mc)
         ))?;
         out.push((at, d, hr));
     }
@@ -231,14 +232,14 @@ pub fn risers(
 pub fn contacts(risers: &[Riser], g: &Gates, (origin, k): (V, f64)) -> Vec<Contact> {
     let back = |q: V| add(origin, scale(sub(q, origin), 1.0 / k));
     let risers = risers.iter().map(|(at, d, _)| Contact {
-        name: "riser",
+        name: t("layout_cast.riser"),
         at: back(*at),
         into: [0.0, 0.0, -1.0],
         across: None,
         width: d / k,
     });
     let gates = g.ys.iter().zip(&g.ends).map(|(y, end)| Contact {
-        name: "ingate",
+        name: t("layout_cast.ingate"),
         at: back([end - 0.5, *y, origin[2] + g.thick / 2.0]),
         into: [1.0, 0.0, 0.0],
         across: Some(if g.thick <= g.width {
@@ -270,22 +271,20 @@ pub fn feed_volume(cuts: &[Cut]) -> f64 {
 pub fn shrink(given: Option<f64>, metal: (&str, &Row)) -> Result<f64, String> {
     match given {
         Some(x) if x.is_finite() && (0.0..10.0).contains(&x) => Ok(x),
-        Some(x) => Err(format!(
-            "mold make: shrinkage {x} % is not between 0 and 10"
-        )),
+        Some(x) => Err(tr!("layout_cast.shrink_range", shrink = x)),
         None => crate::cast_part::shrink_pct(metal.1)
             .map(|(x, _)| x)
-            .ok_or(format!("mold make: no shrinkage for {}", metal.0)),
+            .ok_or(tr!("layout_cast.no_shrink", metal = metal.0)),
     }
 }
 
 /// The crucible of the settings, if any.
 pub fn crucible(s: &MakeSettings) -> Result<Option<Crucible>, String> {
     match (&s.crucible, s.crucible_cm3) {
-        (Some(_), Some(_)) => Err("mold make: give --crucible or --crucible-cm3, not both".into()),
+        (Some(_), Some(_)) => Err(tr!("layout_cast.crucible_both")),
         (Some(id), None) => Ok(Some(Crucible::Row(id.trim().to_ascii_lowercase()))),
         (None, Some(c)) if c.is_finite() && c > 0.0 => Ok(Some(Crucible::Cm3(c))),
-        (None, Some(c)) => Err(format!("mold make: crucible volume {c} cm3 is not above 0")),
+        (None, Some(c)) => Err(tr!("layout_cast.crucible_volume", volume = c)),
         (None, None) => Ok(None),
     }
 }
@@ -293,24 +292,29 @@ pub fn crucible(s: &MakeSettings) -> Result<Option<Crucible>, String> {
 /// The notes of a gravity plan: how the choke was sized and the choices that no source gives.
 pub fn notes(lay: &Layout, g: &Gates, basin: [f64; 2], vent_width: f64) -> Vec<String> {
     vec![
-        format!(
-            "CAST-SPRUE: choke {:.1} mm2 ({:.3} in2): {}",
-            lay.a, lay.choke.area_in2, lay.choke.how
+        tr!(
+            "layout_cast.choke_note",
+            area_mm = f1(lay.a),
+            area_in = format!("{:.3}", lay.choke.area_in2),
+            how = lay.choke.how
         ),
-        format!(
-            "CAST-GATING: runner {:.2} mm square, two thirds above the parting plane; {} ingate(s) {:.2} mm wide and {:.2} mm thick off its top, each as long as the runner is deep (our own choice)",
-            lay.h,
-            g.ys.len(),
-            g.width,
-            g.thick
+        tr!(
+            "layout_cast.gates_note",
+            runner = f2(lay.h),
+            count = g.ys.len(),
+            width = f2(g.width),
+            thick = f2(g.thick)
         ),
-        format!(
-            "CAST-BASIN: {:.1} mm deep, {:.1} mm square in plan (the plan size is our own choice); the sprue stands at its +X side",
-            basin[0], basin[1]
+        tr!(
+            "layout_cast.basin_note",
+            depth = f1(basin[0]),
+            size = f1(basin[1])
         ),
-        format!(
-            "CAST-VENT: no source gives a vent size, so the vents are {VENT_DEPTH_MM} mm deep and {vent_width} mm wide (MOLD-VENT width): our own choice, check them; the open risers vent too"
+        tr!(
+            "layout_cast.vent_note",
+            depth = VENT_DEPTH_MM,
+            width = vent_width
         ),
-        "Gravity: MOLD-SHOT, MOLD-CLAMP and the injection flow do not apply; the pour is checked by CAST-MELT. No ejector pins: the casting is taken out by hand.".into(),
+        tr!("layout_cast.gravity_note"),
     ]
 }
