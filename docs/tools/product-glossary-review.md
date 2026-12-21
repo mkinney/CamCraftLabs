@@ -25,6 +25,13 @@ with terms easily confused with another shop word. The output must be a new
 file: the command refuses to overwrite a worksheet that may contain feedback.
 No third-party package is needed.
 
+For a domain specialist, add `--domain casting`. Repeat the option to combine
+batches, for example `--domain casting --domain molding --high-risk`. Domain
+names are `cam`, `casting`, `cutting`, `edm`, `gcode`, `machining`, `molding`,
+`parameters`, `sheet-metal`, `tooling` and `workholding`. Unknown domains are
+refused before creating a worksheet. Rows retain glossary order and the same
+columns, candidate provenance and blank review cells.
+
 Open the UTF-8 TSV as a tab-separated spreadsheet. Each row carries the English
 meaning, product, domain, risk and confused-with terms. `candidate` is the
 termbase's preferred translation, accompanied by its source, confidence, origin
