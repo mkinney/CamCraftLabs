@@ -305,7 +305,7 @@ and exits 1. The tests are in `crates/nc-sim/tests/settle.rs`; the decision is
 
 ## The lane (CI)
 
-`lane/nc-sim.sh` (and `.github/workflows/nc-sim-lane.yml`, nightly and on PRs) takes a
+`lane/nc-sim.sh` (and the `nc_sim` job of `.github/workflows/nightly.yml`, nightly and on PRs) takes a
 NeoTech/Camcraft checkout (read-only), selects the 770MX programs with
 `lane/nc-sim-lane.toml` (the tormach goldens, `inch/tormach`, `synth_tormach`, and the
 catalog's `multiaxis/wrapped`), and:

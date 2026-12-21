@@ -7,6 +7,14 @@ publishes as the release notes. An entry that waits for a release is a file in `
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-20
+
+- The MOLD-SHRINK card and the MOLD-SHRINK-ANISO finding now show both cavity scale factors of a glass-filled resin where the flow runs one way: (1 + s) across the flow and (1 + f s) along it, with f commonly about 0.2 and in some cases of strongly linear flow under 0.06 (Beaumont's handbook, PDF p. 42) (CamCraftLabs#645).
+- A hot spot at a wall junction of a casting (`CAST-JUNCTION`) no longer says "page not yet checked" after its source: the two cited pages were read against the rule (CamCraftLabs#646).
+- A texture depth that no draft can allow, such as 25 for 0.025 mm, is refused with a message that names the largest depth. Before, it could crash the check (CamCraftLabs#711).
+- A design that is too large is refused sooner and with a clear message. The plugin stops reading at 200,000 mesh triangles, and it estimates the memory of a check, a fix or **Make mold** before it starts; before, such a design could use up the plugin's memory and stop it with SolidCraft's own message (CamCraftLabs#760).
+- The update needs no new SolidCraft permission.
+
 ## [0.3.0] - 2026-12-19
 
 - New check, MOLD-RIB-TIP: draft makes a rib thinner towards its edge. A rib that thins to less than the material's least wall is reported as costly, for example a rib 1.2 mm at its base, 15 mm high with 1.5 degrees per side, which ends at 0.41 mm. A rib taller than 3 x its base thickness is a note: consider two shorter ribs. The thin edge is checked only for plastics with a known wall range, so not for acetal, nylon, polycarbonate or TPU. The book pages behind the rule are not checked yet (CamCraftLabs#643).
