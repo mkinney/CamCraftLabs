@@ -30,11 +30,17 @@ def _anchored(lines: list[str], name: str, where: str) -> list[str]:
     for line in lines:
         mark = re.search(r'ANCHOR(_END)?:\s*([\w-]+)', line)
         if mark and mark.group(2) == name:
-            inside, found = not mark.group(1), True
+            ending = bool(mark.group(1))
+            if ending != inside:
+                raise ValueError('%s: anchor %s has an unmatched %s' %
+                                 (where, name, 'end' if ending else 'start'))
+            inside, found = not ending, True
         elif inside and not mark:
             out.append(line)
     if not found:
         raise ValueError('%s: no anchor %s' % (where, name))
+    if inside:
+        raise ValueError('%s: anchor %s has no end' % (where, name))
     return out
 
 
@@ -114,5 +120,5 @@ def summary_errors(text: str, built: str, ui: dict[str, str]) -> list[str]:
 
 
 def not_there(text: str, folder: str) -> list[str]:
-    """Chapters of the menu with no file in `folder`: mdBook stops at one, or writes an empty page for it."""
-    return [c for c in chapters(text) if not os.path.exists(os.path.join(folder, checks.unquote(c)))]
+    """Chapters of the menu with no regular file in `folder`: mdBook stops at one, or writes an empty page for it."""
+    return [c for c in chapters(text) if not os.path.isfile(os.path.join(folder, checks.unquote(c)))]

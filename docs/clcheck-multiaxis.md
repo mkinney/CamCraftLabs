@@ -208,7 +208,7 @@ run keeps the larger faults and can miss a sliver; a report with a factor above
 1 is a bounded check, not a proof.
 
 The bounded pre-merge lane is
-`.github/workflows/clcheck-multiaxis-lane.yml`: nightly against CamCraft
+The `multiaxis` job of `.github/workflows/nightly.yml`: nightly against CamCraft
 `main`, on `workflow_dispatch` with a `camcraft_ref` input, and on pull
 requests that touch the check. It builds `cl-check` in release, runs the
 catalog cases through `multiaxis-catalog` with the triage file, and runs the

@@ -85,6 +85,7 @@ fn contour_params(b: &mut Bytes) -> ContourParams {
         links: Links::PLANAR,
         picks: PathPicks::default(),
         stock_footprint: None,
+        stock_solid: None,
     }
 }
 
@@ -292,6 +293,7 @@ pub fn contour_valid_path(data: &[u8]) -> Result<bool, String> {
         links: Links::PLANAR,
         picks: PathPicks::default(),
         stock_footprint: None,
+        stock_solid: None,
     };
     run_contour(&region, &p, false)
 }
