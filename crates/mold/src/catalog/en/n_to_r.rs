@@ -113,6 +113,12 @@ pub const ENTRIES: Entries = &[
     ("roto.wall.limit", "at least {min} mm"),
     ("roto.wall.measure", "wall {t} mm"),
     ("roto.wall.what", "a {t} mm wall at faces {faces}"),
+    ("rubber.knife.flat.measure", "flat {width} mm"),
+    ("rubber.knife.flat.what", "faces {faces} end in a flat {width} mm wide, on a {deg} degree wedge"),
+    ("rubber.knife.limit", "flat at least {min} mm"),
+    ("rubber.knife.round.measure", "rounded tip {width} mm across"),
+    ("rubber.knife.round.what", "faces {faces} end in a rounded tip {width} mm across, on a {deg} degree wedge"),
+    ("rubber.knife.sharp.what", "faces {faces} meet in a {deg} degree wedge that runs out to 0 mm"),
     // A finding whose rule the rule table does not have, or has without a fix.
     ("rule.no_fix", "no suggestion in the rule table"),
     ("rule.unknown", "unknown rule"),
