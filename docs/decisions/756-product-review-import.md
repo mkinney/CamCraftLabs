@@ -11,9 +11,12 @@ CamCraftLabs PR #868. The caller supplies an untouched original, the human
 reviewer's returned copy, language and review date. The English metadata must
 still match `terms-products.tsv`; fixed cells of each returned row must match
 the original. A missing, empty or incomplete `terms-products.tsv` is refused
-with an error that names the file. Repeated canonical terms are refused before
-indexing, even if their definitions match, so row order cannot select an English
-sense. Duplicate worksheet terms and malformed or incomplete verdicts are refused.
+with an error that names the file. Every canonical row must have nonblank
+rank, term, meaning, domain, projects and risk, including rows outside the
+worksheet; whitespace-only values are refused with the product row and field
+names. Optional confused-with context may be empty. Repeated canonical terms
+are refused before indexing, even if their definitions match, so row order
+cannot select an English sense. Duplicate worksheet terms and malformed or incomplete verdicts are refused.
 Blank rows are omitted, never approved. An original with filled reviewer cells
 is refused. A preview writes nothing; `--out` creates a new file only after
 validation and never replaces an existing file or symlink.

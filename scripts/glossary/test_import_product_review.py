@@ -4,6 +4,7 @@ import csv
 import io
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -228,6 +229,55 @@ class ProductReviewImport(unittest.TestCase):
                         self.assertFalse(self.output.exists())
                         for source, contents in before.items():
                             self.assertEqual(source.read_bytes(), contents)
+
+    def test_blank_required_english_fields_are_refused_even_outside_the_worksheet(self):
+        path = self.gdir / 'terms-products.tsv'
+        canonical = tb.tsv(str(path))
+        self.write(self.saved, self.original[:2])
+        self.write(self.returned, self.edited[:2])
+        for column in ['rank', 'term', 'meaning', 'domain', 'projects', 'risk']:
+            for blank in ['', '  ']:
+                for write in [False, True]:
+                    with self.subTest(column=column, blank=blank, write=write):
+                        self.output.unlink(missing_ok=True)
+                        rows = [dict(r) for r in canonical]
+                        rows[-1][column] = blank
+                        self.write(path, rows, list(canonical[0]))
+                        before = {p: p.read_bytes() for p in (path, self.saved, self.returned)}
+                        extra = ['--out', str(self.output)] if write else []
+                        code, out, err = self.run_import(*extra)
+                        self.assertEqual(code, 1)
+                        self.assertEqual(out, '')
+                        self.assertIn('terms-products.tsv', err)
+                        self.assertIn('product row 3', err)
+                        self.assertIn(column, err)
+                        self.assertFalse(self.output.exists())
+                        for source, contents in before.items():
+                            self.assertEqual(source.read_bytes(), contents)
+
+    def test_a_matching_blank_definition_cannot_become_a_confirmed_review(self):
+        path = self.gdir / 'terms-products.tsv'
+        canonical = tb.tsv(str(path))
+        canonical[0]['meaning'] = ''
+        self.write(path, canonical, list(canonical[0]))
+        self.original[0]['meaning'] = ''
+        self.edited[0]['meaning'] = ''
+        self.write(self.saved, self.original)
+        self.write(self.returned, self.edited)
+        before = {p: p.read_bytes() for p in (path, self.saved, self.returned)}
+        result = subprocess.run(
+            [sys.executable, '-I', str(Path(imp.__file__)), '--original', str(self.saved),
+             '--returned', str(self.returned), '--glossary', str(self.gdir), '--lang', 'de',
+             '--date', '2026-12-20', '--out', str(self.output)],
+            capture_output=True, text=True, check=False)
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stdout, '')
+        self.assertIn('terms-products.tsv product row 1', result.stderr)
+        self.assertIn('meaning', result.stderr)
+        self.assertNotIn('Traceback', result.stderr)
+        self.assertFalse(self.output.exists())
+        for source, contents in before.items():
+            self.assertEqual(source.read_bytes(), contents)
 
     def test_the_default_glossary_is_guarded_when_another_glossary_is_named(self):
         default = self.root / 'default-glossary'

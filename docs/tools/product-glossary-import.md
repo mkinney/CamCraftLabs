@@ -48,8 +48,13 @@ python3 -I scripts/glossary/termbase.py lookup gate --lang de
 The importer checks the original's English metadata against
 `terms-products.tsv`, and every fixed returned cell against the original.
 Changed meaning, rank, language, candidate or provenance, repeated terms,
-unknown verdicts, and incomplete rows are errors. An all-blank sheet is no
-review. All rows must validate before any output is opened. Existing outputs,
+unknown verdicts, and incomplete rows are errors. Every source row needs a
+nonblank rank, term, meaning, domain, projects and risk, even if the worksheet
+omits that term. Whitespace-only values are refused; `confused_with` is optional.
+A diagnostic names `terms-products.tsv`, the product row and the blank fields.
+Repair the English source and regenerate the worksheet before seeking review.
+An all-blank sheet is no review. All rows must validate before any output is
+opened. Existing outputs,
 including symlinks, are refused. Inputs and agent translations are read only.
 An output inside the glossary must be named `<lang>-products-review.tsv`, so
 it cannot accidentally become a legacy review consumed by CamCraft proposals.

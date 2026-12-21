@@ -49,7 +49,11 @@ def product_terms(glossary):
     if any(k not in r for r in rows for k in FROZEN[:7]):
         raise ValueError('terms-products.tsv of the glossary has a missing column or an incomplete row')
     terms = {}
-    for row in rows:
+    for number, row in enumerate(rows, 1):
+        blank = [key for key in FROZEN[:6] if not row[key].strip()]
+        if blank:
+            raise ValueError('terms-products.tsv product row %d has blank required fields: %s'
+                             % (number, ', '.join(blank)))
         if row['term'] in terms:
             raise ValueError('terms-products.tsv of the glossary has a repeated term')
         terms[row['term']] = row
