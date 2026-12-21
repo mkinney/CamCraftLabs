@@ -154,12 +154,13 @@ SolidCraft's docs are an mdBook. With `--project solidcraft` ([mdbook.py](mdbook
 - **Includes.** `{{#include file}}` (also with `:5`, `:5:10`, `:5:`, `::10` or `:anchor`) is replaced by the text of the
   file at the same commit, also inside a code block. So the included text is translated, counted and checked, and a change
   in the file opens its segments again. A translated page has no include left. A file or an anchor that is not there is
-  an error that names the page. The links of an included file stay as they are and start from the page, as in mdBook;
+  an error that names the page. Anchor starts and ends must be paired; an unmatched marker is an error too.
+  The links of an included file stay as they are and start from the page, as in mdBook;
   `check` fails for one that finds no heading there, also when the English book has the same fault.
 - **The menu.** In `SUMMARY.md` only the titles are translated. A title with the same words as a heading has the same
   record, so the two are equal. The menu gets no banner, notice or footer, because mdBook takes a link in it for a
   chapter; the pages have them. `check` compares the chapters, their order and their levels with the English menu, and
-  lists the chapters that have no file in the language's folder: mdBook stops at one, or writes an empty page.
+  fails and reports in `page_errors` the chapters that have no file in the language's folder: mdBook stops at one, or writes an empty page.
 - `<out>/<lang>` is then the `src` folder of a book in that language. Copy the pictures and films (`media`) and the pages
   that SolidCraft generates (`reference/commands.md`) into it yourself, and give the book its own `book.toml`.
 - `{{#title}}`, `{{#playground}}` and `{{#rustdoc_include}}` are an error; SolidCraft's book has none.
