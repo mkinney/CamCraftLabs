@@ -115,3 +115,18 @@ fn expressions_are_explicitly_skipped() {
         assert!(missing("haas-ngc-mill", program).is_empty());
     }
 }
+/// Disjoint scanning must retain adjacency and comment boundaries on large blocks.
+#[test]
+fn comment_heavy_calls_keep_path_selection_local() {
+    let comments = "(a)".repeat(16_000);
+    assert_eq!(
+        missing("haas-ngc-mill", &format!("M98 {comments}\n")).len(),
+        1
+    );
+    assert_eq!(
+        missing("haas-ngc-mill", &format!("M98 {comments}(USB0/O00100)\n")).len(),
+        1
+    );
+    assert!(missing("haas-ngc-mill", &format!("{comments} M98 (USB0/O00100)\n")).is_empty());
+    assert_eq!(missing("haas-ngc-mill", "M98 ;(USB0/O00100)\n").len(), 1);
+}

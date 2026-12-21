@@ -77,17 +77,29 @@ impl WordRule {
 /// Whether the parenthesis right after `code` holds a program path. The tokenizer skips the comments
 /// before the code; a comment between the code and the path is not skipped.
 fn path_follows(text: &str, code: Code) -> bool {
-    text.match_indices('(').any(|(i, _)| {
-        let (before, after) = (text[..i].trim_end(), &text[i + 1..]);
-        let last = tokenize(before)
-            .first()
-            .and_then(|b| b.words.last().and_then(Word::code));
-        before.ends_with(|c: char| c.is_ascii_digit() || c == '.')
-            && last == Some(code)
-            && after
-                .split_once(')')
-                .is_some_and(|(inside, _)| is_program_path(inside))
-    })
+    let mut rest = text;
+    while let Some((before, after)) = rest.split_once('(') {
+        // Only tokenize disjoint text between comments, never the growing prefix.
+        // A semicolon ends the block, including any apparent path after it.
+        if before.contains(';') {
+            return false;
+        }
+        let Some((inside, tail)) = after.split_once(')') else {
+            return false;
+        };
+        let before = before.trim_end();
+        if before.ends_with(|c: char| c.is_ascii_digit() || c == '.')
+            && tokenize(before)
+                .first()
+                .and_then(|b| b.words.last().and_then(Word::code))
+                == Some(code)
+            && is_program_path(inside)
+        {
+            return true;
+        }
+        rest = tail;
+    }
+    false
 }
 
 /// `<path>/Onnnnn`, with or without `.nc`: the path is case sensitive and the number has its

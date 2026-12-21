@@ -21,7 +21,9 @@ alternative to P. A word rule has the new optional field `or_path` for it, set
 for this rule only. The path must stand right after the code and end in a
 capital `O` with five digits; `.nc` is optional, because the facts for PDF
 pp. 261 and 530 name the files `Onnnnn.nc`. Other parentheses are comments and
-keep the warning, so a remark cannot hide a missing selector.
+keep the warning, so a remark cannot hide a missing selector. The scanner visits
+disjoint text between comments once, avoiding repeated tokenization of growing
+prefixes on comment-heavy blocks; comments still break selector adjacency.
 
 **Dropped.** Reusing an earlier P, interpreting a subprogram, checking that its
 file exists, or validating program numbers and repetition counts. Any numeric P
