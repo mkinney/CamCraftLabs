@@ -14,17 +14,28 @@ COLUMNS = ['rank', 'term', 'meaning', 'domain', 'projects', 'risk', 'confused_wi
            'verdict', 'reviewer_term', 'reviewer_source', 'reviewer_note']
 
 
-def rows(glossary, language, high_risk=False):
+def rows(glossary, language, high_risk=False, domains=None):
     source = os.path.join(glossary, 'terms-products.tsv')
     if not os.path.isfile(source):
         raise FileNotFoundError('missing product terms: ' + source)
     terms = tb.tsv(source)
     if not terms:
         raise ValueError('no product terms in ' + source)
+    required = set(COLUMNS[:7])
+    for term in terms:
+        missing = required - term.keys()
+        if missing:
+            raise ValueError('missing product terms columns in %s: %s' %
+                             (source, ', '.join(sorted(missing))))
+    unknown = set(domains or []) - {term['domain'] for term in terms}
+    if unknown:
+        raise ValueError('unknown product domain: ' + ', '.join(sorted(unknown)))
     best = {r['term']: r for r in tb.best_rows(tb.language_rows(glossary, language))}
     result = []
     for term in terms:
         if high_risk and term['risk'] != 'high':
+            continue
+        if domains and term['domain'] not in domains:
             continue
         candidate = best.get(term['term'], {})
         row = {key: term.get(key, '') for key in COLUMNS}
@@ -40,6 +51,7 @@ def main(argv=None):
     parser.add_argument('--glossary', default=tb.GLOSSARY)
     parser.add_argument('--lang', required=True)
     parser.add_argument('--high-risk', action='store_true', help='only easily confused terms')
+    parser.add_argument('--domain', action='append', help='product domain; repeat to combine domains')
     parser.add_argument('--out', required=True, help='new TSV file; refuses to overwrite a returned review')
     args = parser.parse_args(argv)
     try:
@@ -50,7 +62,7 @@ def main(argv=None):
     if args.lang not in known:
         parser.error('unknown glossary language')
     try:
-        records = rows(args.glossary, args.lang, args.high_risk)
+        records = rows(args.glossary, args.lang, args.high_risk, args.domain)
         with Path(args.out).open('x', encoding='utf-8', newline='') as stream:
             writer = csv.DictWriter(stream, fieldnames=COLUMNS, delimiter='\t')
             writer.writeheader()

@@ -127,8 +127,16 @@ def _is_row(r) -> bool:
 
 def read_answer(path: str) -> list[dict]:
     """The rows of an answer file. A wrong shape is an error here, before a row is judged or stored."""
+    def unique_fields(pairs):
+        row = {}
+        for field, value in pairs:
+            if field in row:
+                raise ValueError('%s: duplicate answer field %r' % (path, field))
+            row[field] = value
+        return row
+
     with open(path, encoding='utf-8') as fh:
-        rows = json.load(fh)
+        rows = json.load(fh, object_pairs_hook=unique_fields)
     if not isinstance(rows, list):
         raise ValueError('%s: the answer is not a list of {"id", "text", "other_sense"}' % path)
     for n, r in enumerate(rows, 1):

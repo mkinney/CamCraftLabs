@@ -105,7 +105,7 @@ def _strings(text: str) -> dict[str, str]:
 
 def _json(text: str) -> object:
     try:
-        return json.loads(text)
+        return json.loads(text, object_pairs_hook=_unique_messages)
     except json.JSONDecodeError as e:
         raise ValueError('a SolidCraft catalogue is not JSON: %s' % e) from e
 
@@ -114,3 +114,13 @@ def _messages(data: object) -> dict[str, str]:
     if not isinstance(data, dict) or not all(isinstance(v, str) for v in data.values()):
         raise ValueError('a SolidCraft catalogue is not an object of strings')
     return data
+
+
+def _unique_messages(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    """Refuse ambiguous catalogues, including duplicate locale names in pending files."""
+    out: dict[str, object] = {}
+    for name, value in pairs:
+        if name in out:
+            raise ValueError('a SolidCraft catalogue has a duplicate key: %s' % name)
+        out[name] = value
+    return out
