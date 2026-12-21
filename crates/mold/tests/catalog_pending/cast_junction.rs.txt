@@ -1,0 +1,1 @@
+Pending catalog migration of cast_junction.rs (CamCraftLabs#711).
