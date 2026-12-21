@@ -42,11 +42,26 @@ fn add_fragments(binding: &mut Binding, fragments: &[(&str, &str)]) -> Result<()
         if fragment.rules.is_empty() {
             return Err(Error::Binding(format!("rule fragment {name}: no rules")));
         }
-        for code in fragment.rules.iter().flat_map(crate::Rule::codes) {
-            if !is_code(code) {
+        for rule in &fragment.rules {
+            if let crate::Rule::Word { word, .. } = rule
+                && word.needed
+                && word.codes.is_empty()
+            {
                 return Err(Error::Binding(format!(
-                    "rule fragment {name}: bad code `{code}`: expected G or M and a number with at most one decimal"
+                    "rule fragment {name}: required word {} needs codes",
+                    word.letters
                 )));
+            }
+            let planes = match rule {
+                crate::Rule::CompPlane { planes, .. } => planes.as_slice(),
+                _ => &[],
+            };
+            for code in rule.codes().iter().chain(planes) {
+                if !is_code(code) {
+                    return Err(Error::Binding(format!(
+                        "rule fragment {name}: bad code `{code}`: expected G or M and a number with at most one decimal"
+                    )));
+                }
             }
         }
         if fragment.control == binding.control {
@@ -153,6 +168,80 @@ mod tests {
         for ok in ["G5.1", "M19"] {
             assert!(is_code(ok), "{ok}");
         }
+    }
+
+    #[test]
+    fn required_word_fragments_need_trigger_codes() {
+        let good = include_str!("../bindings/rules/haas-g72-words.json");
+        for replacement in ["", "\"codes\": [], "] {
+            let text = good.replacen("\"codes\": [\"G72\"], ", replacement, 1);
+            for control in ["haas-ngc-mill", "linuxcnc"] {
+                let mut binding = Binding::builtin(control).expect("binding");
+                let original = binding.clone();
+                let error = add_fragments(&mut binding, &[("missing-codes", &text)])
+                    .expect_err("a required word needs trigger codes")
+                    .to_string();
+                assert!(error.contains("rule fragment missing-codes"), "{error}");
+                assert!(error.contains("required word I needs codes"), "{error}");
+                assert_eq!(binding, original);
+            }
+        }
+    }
+
+    #[test]
+    fn compensation_plane_fragment_codes_are_validated() {
+        let linux =
+            Binding::from_json(include_str!("../bindings/linuxcnc.json")).expect("base binding");
+        let rule = linux
+            .rules
+            .iter()
+            .find(|r| matches!(r, crate::Rule::CompPlane { .. }))
+            .expect("compensation plane rule");
+        for planes in [vec!["Gbad"], vec!["G17", "G72.01"]] {
+            let mut rule = serde_json::to_value(rule).expect("rule JSON");
+            rule["planes"] = serde_json::json!(planes);
+            let text = serde_json::json!({"control": "linuxcnc", "rules": [rule]}).to_string();
+            for control in ["haas-ngc-mill", "linuxcnc"] {
+                let mut binding = Binding::builtin(control).expect("binding");
+                let original = binding.clone();
+                let error = add_fragments(&mut binding, &[("bad-plane", &text)])
+                    .expect_err("a bad plane code must be refused")
+                    .to_string();
+                assert!(
+                    error.contains("rule fragment bad-plane: bad code"),
+                    "{error}"
+                );
+                assert!(
+                    error.contains(planes.last().expect("last plane")),
+                    "{error}"
+                );
+                assert_eq!(binding, original);
+            }
+        }
+        let text = serde_json::json!({"control": "linuxcnc", "rules": [rule]}).to_string();
+        let mut binding = Binding::builtin("linuxcnc").expect("binding");
+        let count = binding.rules.len();
+        add_fragments(&mut binding, &[("good-plane", &text)]).expect("valid planes");
+        assert_eq!(binding.rules.len(), count + 1);
+    }
+
+    #[test]
+    fn unscoped_word_limits_remain_valid_in_fragments() {
+        let mut fragment: serde_json::Value =
+            serde_json::from_str(include_str!("../bindings/rules/haas-g72-words.json"))
+                .expect("fragment JSON");
+        fragment["rules"][0]["word"] = serde_json::json!({"letters": "S", "min": 0});
+        fragment["rules"].as_array_mut().expect("rules").truncate(1);
+        let mut binding = Binding::builtin("haas-ngc-mill").expect("binding");
+        add_fragments(&mut binding, &[("word-limit", &fragment.to_string())])
+            .expect("unscoped value limits do not require codes");
+        let report = crate::check("S-1", &binding, None).expect("report");
+        assert!(
+            report
+                .findings
+                .iter()
+                .any(|f| f.message.contains("S-1 is below 0"))
+        );
     }
 
     #[test]

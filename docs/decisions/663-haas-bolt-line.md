@@ -21,7 +21,10 @@ in filename order, after the base binding's rules. A fragment has only
 `control` and a nonempty `rules` array using the existing Rule schema.
 Unknown fields, unknown controls, malformed rules and malformed codes are
 errors that name the fragment, including when it targets another built-in
-control. A code is G or M and a number with at most one decimal. A fragment
+control. A code is G or M and a number with at most one decimal, including
+the `planes` of a compensation-plane rule. Required-word rules (`needed: true`)
+must have a nonempty `codes` list; otherwise the requirement would silently
+do nothing. Unscoped word-value limits remain allowed. A fragment
 cannot override behaviour settings. Every word rule now matches a code as
 written, as the I/O rules do: `G71.99` and `G72.01` are not G72. Existing citation verification covers the
 assembled binding. `Binding::from_json` still loads exactly its supplied JSON.

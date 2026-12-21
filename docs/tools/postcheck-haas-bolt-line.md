@@ -25,6 +25,9 @@ own file and a critical decision for the change to accepted output.
 Cargo collects fragments automatically in filename order after the existing
 base rules. No shared registry edit is needed. A bad fragment returns an
 error naming its file; unknown controls and behaviour settings are refused.
+Required-word rules (`needed: true`) need a nonempty `codes` list. Code syntax
+is validated in both trigger lists and compensation-plane `planes` lists.
+Word-value limits may omit codes to apply to every block.
 The citation test verifies the assembled rules. Custom JSON bindings loaded
 with `Binding::from_json` do not inherit fragments.
 
