@@ -194,6 +194,37 @@
      }
     ]
    }
+  },
+  "nl": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 546,
+    "ok": 423,
+    "other_sense": 119,
+    "violations": [
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "3573202677212b23",
+      "term": "path"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "334b29570a1aead2",
+      "term": "wire"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "334b29570a1aead2",
+      "term": "plate"
+     },
+     {
+      "page": "vendor-fixtures.md",
+      "hash": "8dd7a1c2813b92ca",
+      "term": "plate"
+     }
+    ]
+   }
   }
  }
 }

@@ -6,6 +6,8 @@
 >
 > **Lucrare în curs.** Aceasta este o previzualizare a traducerii, nu documentația oficială. Pentru documentația propriu-zisă, accesați <https://github.com/NeoTech/Camcraft>.
 >
+> **Werk in uitvoering.** Dit is een vertaalvoorbeeld, niet de officiële documentatie. Ga voor de echte documentatie naar <https://github.com/NeoTech/Camcraft>.
+>
 > **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://github.com/NeoTech/Camcraft>.
 
 # CamCraft docs: translation preview
@@ -53,3 +55,14 @@
 - [Creați o temă](ro/themes.md)
 - [Utilizarea unui STEP pentru dispozitiv de prindere sau menghină de la furnizor](ro/vendor-fixtures.md)
 - [Unde se află originea de lucru și cum se modifică](ro/work-origin.md)
+
+## nl
+
+- [Een Agie Classic Cut 2S-opgave posten](nl/agie-wire-edm.md)
+- [De Brother HS-70A-post testen](nl/brother-hs70a-first-test.md)
+- [2D-contour op een heel model](nl/contour-whole-model.md)
+- [Stuur SolidCraft en CamCraft aan met één externe agent](nl/solidcraft-camcraft-mcp.md)
+- [CamCraft starten: opties en omgevingsvariabelen](nl/start-options.md)
+- [Een thema maken](nl/themes.md)
+- [Een STEP van een werkstukhouder of machine-bankschroef van een leverancier gebruiken](nl/vendor-fixtures.md)
+- [Waar de werkoorsprong ligt, en hoe u die wijzigt](nl/work-origin.md)
