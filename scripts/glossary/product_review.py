@@ -21,6 +21,12 @@ def rows(glossary, language, high_risk=False):
     terms = tb.tsv(source)
     if not terms:
         raise ValueError('no product terms in ' + source)
+    required = set(COLUMNS[:7])
+    for term in terms:
+        missing = required - term.keys()
+        if missing:
+            raise ValueError('missing product terms columns in %s: %s' %
+                             (source, ', '.join(sorted(missing))))
     best = {r['term']: r for r in tb.best_rows(tb.language_rows(glossary, language))}
     result = []
     for term in terms:

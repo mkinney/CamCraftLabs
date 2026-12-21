@@ -10,7 +10,10 @@ python3 -I scripts/glossary/product_review.py --lang de --out de-product-review.
 Use any glossary language code, including `zh-CN`. Add `--high-risk` to start
 with terms easily confused with another shop word. The output must be a new
 file: the command refuses to overwrite a worksheet that may contain feedback.
-No third-party package is needed.
+No third-party package is needed. If the product terms file is missing a worksheet
+context column (rank, term, meaning, domain, projects, risk or confused_with),
+the command reports the missing columns and creates no worksheet. Restore the
+column names before retrying.
 
 Open the UTF-8 TSV as a tab-separated spreadsheet. Each row carries the English
 meaning, product, domain, risk and confused-with terms. `candidate` is the
