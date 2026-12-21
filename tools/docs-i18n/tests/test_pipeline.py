@@ -259,6 +259,32 @@ class Pipeline(GlossaryCheck):
         self.assertIn('numbers: lost 0.4 mm; new 0,4 mm', out)
         self.assertIn('de: 1 segments to translate', self.run_tool('status')[1])
 
+    def test_carriage_returns_in_answers_are_refused_without_changing_memory(self):
+        self.put('docs/a.md', 'Open the part\n')
+        self.commit()
+        memory = Memory(os.path.join(self.tmp.name, 'memory'), 'de')
+        memory.put('a', 'Other text', 'Anderer Text', 'test', '2026-12-20', [])
+        memory.save([])
+        self.assertEqual(self.run_tool('plan')[0], 0)
+        folder = os.path.join(self.tmp.name, 'memory', 'de')
+        name = os.path.join(folder, 'a.jsonl')
+        with open(name, 'rb') as fh:
+            before = fh.read()
+        source = 'Open the part'
+        for newline in ('\r', '\r\n', '\n'):
+            with self.subTest(newline=repr(newline)):
+                job = self.answer({source: 'Das' + newline + 'Teil öffnen'})
+                answer = [{'id': s['id'], 'text': 'Das' + newline + 'Teil öffnen'}
+                          for s in job['segments'] if s['text'] == source]
+                answer_path = os.path.join(self.tmp.name, 'jobs', 'de', '01.answer.json')
+                with open(answer_path, 'w', encoding='utf-8') as fh:
+                    json.dump(answer, fh)
+                code, out = self.run_tool('apply', '--model', 'test')
+                self.assertEqual(code, 1, out)
+                self.assertIn('line break or space at an end', out)
+                with open(name, 'rb') as fh:
+                    self.assertEqual(fh.read(), before)
+
     def test_glossary_violation_is_reported(self):
         bad = dict(GERMAN, **{'Place the stock': 'Lager platzieren'})
         _, (code, out) = self.translate(bad)
