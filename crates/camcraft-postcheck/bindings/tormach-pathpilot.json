@@ -103,6 +103,10 @@
     {"check": "arc-radius-endpoint", "severity": "error",
      "fact": {"subject": "G02", "qualifier": "", "predicate": "alarm_if", "object": "R omitted or endpoint equals start in radius format", "source": "Tormach Knowledge Base: Programming - 1100MX", "page": 6}},
 
+    {"check": "word", "word": {"codes": ["M19"], "letters": "R", "needed": true}, "severity": "warning",
+     "fact": {"subject": "M19", "qualifier": "", "predicate": "requires_word", "object": "R", "source": "Tormach Knowledge Base: PathPilot Post Processor Guidelines", "page": 7}},
+    {"check": "word", "word": {"codes": ["M19"], "letters": "Q", "needed": true}, "severity": "warning",
+     "fact": {"subject": "M19", "qualifier": "", "predicate": "requires_word", "object": "Q", "source": "Tormach Knowledge Base: PathPilot Post Processor Guidelines", "page": 7}},
     {"check": "word", "word": {"codes": ["G4"], "letters": "P", "needed": true}, "severity": "error",
      "fact": {"subject": "G04", "qualifier": "", "predicate": "requires_word", "object": "P", "source": "Tormach Knowledge Base: Programming - 1100MX", "page": 8}},
     {"check": "word", "word": {"codes": ["G4"], "letters": "P", "min": 0}, "severity": "error",

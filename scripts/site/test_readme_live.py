@@ -3,7 +3,7 @@
     python3 -I -m unittest discover -s scripts/site -p 'test_*.py'
 
 Provenance: our own test. A tool with `web = true` in tools.toml is deployed on every push to main:
-to Cloudflare Pages at labs.craftydevs.org by ci.yml's `pages` job (CamCraftLabs#338). So its README
+to Cloudflare Pages at labs.craftydevs.org by labs-site.yml's `pages` job (CamCraftLabs#338). So its README
 row must link the live page at that job's public address (its "Try it" cell, CamCraftLabs#457), must not still say that the page waits for
 a deploy, and must not link the old address (now a redirect). No other tracked file links it either
 (web pages, the plugin repository's template, crates, scripts), except the few in OLD_LINK_KEPT. No
@@ -56,10 +56,10 @@ def old_links(files) -> list[str]:
 
 def site_url() -> str:
     """The public address of the Labs site, as the Pages deploy job states it."""
-    text = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    text = (ROOT / ".github" / "workflows" / "labs-site.yml").read_text(encoding="utf-8")
     m = re.search(r"(?m)^\s+LABS_URL: (https://\S+/)$", text)
     if not m:
-        raise ValueError("ci.yml has no LABS_URL")
+        raise ValueError("labs-site.yml has no LABS_URL")
     return m.group(1)
 
 

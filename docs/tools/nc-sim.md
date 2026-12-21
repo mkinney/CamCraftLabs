@@ -11,4 +11,4 @@ cargo run --release -p nc-sim -- rules --machine tormach-770mx    # the codes th
 cargo run --release -p nc-sim -- program.nc --machine linuxcnc-3axis   # the second control
 ```
 
-The scripts `lane/nc-sim.sh` and `lane/nc-sim-rs274.sh` (with `nc-sim-lane.toml` and `nc-sim-faults.toml`) run it over CamCraft's goldens in Docker. The workflow is [`nc-sim-lane.yml`](../../.github/workflows/nc-sim-lane.yml).
+The scripts `lane/nc-sim.sh` and `lane/nc-sim-rs274.sh` (with `nc-sim-lane.toml` and `nc-sim-faults.toml`) run it over CamCraft's goldens in Docker. The workflow is [`nightly.yml`](../../.github/workflows/nightly.yml) (the `nc_sim` job; CamCraftLabs#860 folded it from `nc-sim-lane.yml`).
