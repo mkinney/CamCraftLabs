@@ -143,7 +143,7 @@ def read_answer(path: str) -> list[dict]:
         if isinstance(r, dict):
             unknown = sorted(set(r) - {'id', 'text', 'other_sense'})
             if unknown:
-                raise ValueError('%s: row %d: unknown answer fields: %s' % (path, n, ', '.join(unknown)))
+                raise ValueError('%s: row %d: unknown answer fields: %s' % (path, n, ', '.join(map(repr, unknown))))
         if not _is_row(r):
             raise ValueError('%s: row %d is not {"id": text, "text": text, "other_sense": [texts]}' % (path, n))
         if re.search(r'[\ud800-\udfff]', r['text']):  # valid in JSON, but the memory file cannot hold it

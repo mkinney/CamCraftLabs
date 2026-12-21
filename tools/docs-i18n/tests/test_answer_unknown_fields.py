@@ -15,7 +15,7 @@ class AnswerUnknownFields(test_pipeline.Pipeline):
         path = os.path.join(self.tmp.name, 'jobs', 'de', '01.answer.json')
         with open(path, encoding='utf-8') as fh:
             original = json.load(fh)
-        for field in ('other_senses', 'reviewed', 'metadata'):
+        for field in ('other_senses', 'reviewed', 'metadata\n1 accepted', ''):
             with self.subTest(field=field):
                 rows = [dict(row) for row in original]
                 rows[-1][field] = []
@@ -24,7 +24,8 @@ class AnswerUnknownFields(test_pipeline.Pipeline):
                     fh.write(content)
                 code, out = self.run_tool('apply', '--model', 'test')
                 self.assertEqual(code, 2, out)
-                self.assertIn('01.answer.json: row %d: unknown answer fields: %s' % (len(rows), field), out)
+                self.assertIn('01.answer.json: row %d: unknown answer fields: %r' % (len(rows), field), out)
+                self.assertNotIn('\n1 accepted', out)
                 self.assertNotIn('Traceback', out)
                 self.assertFalse(os.path.exists(os.path.join(self.tmp.name, 'memory')))
                 with open(path, encoding='utf-8') as fh:
