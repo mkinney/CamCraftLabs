@@ -7,6 +7,7 @@ use camcraft_nclint::token::{Block, Code, Word};
 use serde::{Deserialize, Serialize};
 
 use crate::binding::Rule;
+use crate::known::{CALL_CODES, is_call};
 use crate::run::{Ctx, fmt_num};
 
 /// What a control asks of a word. The limits hold for each of the `letters` in the block.
@@ -66,12 +67,20 @@ impl WordRule {
     }
 }
 
-/// Checks the words of one block that is not a call.
+/// Checks numeric words in one block, including an unfollowed call.
 pub(crate) fn check(cx: &mut Ctx<'_>, b: &Block) {
+    let call = is_call(b);
     let hits: Vec<(&Rule, Fault)> = cx
         .rules()
         .filter_map(|(r, codes)| match r {
-            Rule::Word { word, .. } => Some((r, word.fault(b, codes)?)),
+            Rule::Word { word, .. }
+                if !call
+                    || codes
+                        .iter()
+                        .any(|c| CALL_CODES.contains(c) && b.has_code(*c)) =>
+            {
+                Some((r, word.fault(b, codes)?))
+            }
             _ => None,
         })
         .collect();
