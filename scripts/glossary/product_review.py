@@ -21,8 +21,13 @@ def rows(glossary, language, high_risk=False, domains=None):
     terms = tb.tsv(source)
     if not terms:
         raise ValueError('no product terms in ' + source)
+    required = set(COLUMNS[:7])
     for number, term in enumerate(terms, 1):  # before the domain check, which reads these cells
-        blank = [key for key in COLUMNS[:6] if key in term and not term[key].strip()]
+        missing = required - term.keys()
+        if missing:
+            raise ValueError('missing product terms columns in %s: %s' %
+                             (source, ', '.join(sorted(missing))))
+        blank = [key for key in COLUMNS[:6] if not term[key].strip()]
         if blank:
             raise ValueError('%s: product row %d has blank context: %s' %
                              (source, number, ', '.join(blank)))
