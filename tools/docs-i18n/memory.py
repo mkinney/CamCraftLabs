@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import stat
 import tempfile
 
@@ -53,9 +54,21 @@ class Memory:
                 if (not isinstance(r, dict) or sorted(r) != sorted(KEYS)
                         or not all(isinstance(r[k], str) for k in KEYS if k != 'other_sense')
                         or not isinstance(r['other_sense'], list)
-                        or not all(isinstance(t, str) for t in r['other_sense'])
-                        or r['reviewed'] not in ('yes', 'no')):
+                        or not all(isinstance(t, str) for t in r['other_sense'])):
                     raise ValueError('%s: not a memory record' % where)
+                for field in KEYS:
+                    values = r[field] if field == 'other_sense' else [r[field]]
+                    if any(re.search(r'[\ud800-\udfff]', value) for value in values):
+                        raise ValueError('%s: field %s has a lone surrogate' % (where, field))
+                if r['reviewed'] not in ('yes', 'no'):
+                    raise ValueError('%s: not a memory record' % where)
+                for field in KEYS:
+                    values = r[field] if field == 'other_sense' else [r[field]]
+                    for value in values:
+                        try:
+                            value.encode('utf-8')
+                        except UnicodeEncodeError as e:
+                            raise ValueError('%s: %s has a lone surrogate' % (where, field)) from e
                 if r['hash'] != key(r['source']):
                     raise ValueError('%s: the hash is not the hash of the source text' % where)
                 if r['hash'] in self.records:
