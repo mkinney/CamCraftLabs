@@ -8,6 +8,7 @@
 //! sums do too. Provenance: our own code and arithmetic.
 
 use crate::cast_part::cite;
+use crate::catalog::{f2, tr};
 use crate::data::{Row, Value};
 use crate::fit::{MM_PER_IN, known};
 use crate::rules::Rules;
@@ -50,8 +51,12 @@ pub fn choke_area_in2(
     height_in: f64,
 ) -> Result<f64, String> {
     if !(weight_lb > 0.0 && rate_lb_s > 0.0 && density > 0.0 && height_in > 0.0) {
-        return Err(format!(
-            "mold make: the choke needs a weight, pour rate, density and sprue height above 0 (got {weight_lb}, {rate_lb_s}, {density}, {height_in})"
+        return Err(tr!(
+            "feed_cast.invalid_choke",
+            weight = weight_lb,
+            rate = rate_lb_s,
+            density = density,
+            height = height_in
         ));
     }
     let c = rules.limit("CAST-SPRUE", "discharge_round_tapered")?;
@@ -92,8 +97,7 @@ pub fn choke(
     height_in: f64,
 ) -> Result<Choke, String> {
     let (id, row) = metal;
-    let (density, dv) =
-        density_lb_in3(row).ok_or(format!("mold make: no density for {id} in materials.json"))?;
+    let (density, dv) = density_lb_in3(row).ok_or(tr!("feed_cast.no_density", material = id))?;
     if id.starts_with("aluminium") {
         let rate = al_pour_rate(rules, weight_lb, thinnest_in)?;
         let area = choke_area_in2(rules, weight_lb, rate, density, height_in)?;
@@ -101,9 +105,14 @@ pub fn choke(
             area_in2: area,
             rate_lb_s: Some(rate),
             time_s: Some(weight_lb / rate),
-            how: format!(
-                "Chastain's choke for {weight_lb:.3} lb poured at {rate:.3} lb/s (thinnest section {thinnest_in:.3} in) through {height_in:.2} in of sprue, liquid density {density} lb/in3 ({})",
-                cite(rules, dv)
+            how: tr!(
+                "feed_cast.choke",
+                weight = format!("{weight_lb:.3}"),
+                rate = format!("{rate:.3}"),
+                thinnest = format!("{thinnest_in:.3}"),
+                height = f2(height_in),
+                density = density,
+                source = cite(rules, dv)
             ),
         });
     }
@@ -112,10 +121,11 @@ pub fn choke(
         area_in2: std::f64::consts::PI * d * d / 4.0,
         rate_lb_s: None,
         time_s: None,
-        how: format!(
-            "not known: no source gives a pour rate for {}, so the choke is the {d} in sprue at the low end of Chastain's {d}-{} in for small-foundry castings",
-            row.name,
-            rules.limit("CAST-SPRUE", "small_max_in")?
+        how: tr!(
+            "feed_cast.unknown_rate",
+            material = row.name,
+            d = d,
+            max = rules.limit("CAST-SPRUE", "small_max_in")?
         ),
     })
 }

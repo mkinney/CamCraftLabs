@@ -24,7 +24,6 @@ use std::path::Path;
 /// catalog; a new file writes its texts there from the start.
 const NOT_YET: [&str; 9] = [
     "cast.rs",
-    "cast_feed.rs",
     "cast_findings.rs",
     "cast_junction.rs",
     "cast_make.rs",
