@@ -149,6 +149,8 @@ jobs:
         run: python3 -I -m unittest discover -s support -p 'test_*.py'
       - name: Shop-term glossary file checks (CamCraftLabs#593)
         run: python3 -I -m unittest discover -s scripts/glossary -p 'test_*.py'
+      - name: Plugin translation worksheets (CamCraftLabs#711)
+        run: python3 -I -m unittest discover -s scripts/plugin-text -v
       - name: Build the support page (a build check; CI does not deploy it)
         run: python3 -I support/build_page.py --out "$RUNNER_TEMP/support/index.html"
   site:
