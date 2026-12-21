@@ -30,11 +30,17 @@ def _anchored(lines: list[str], name: str, where: str) -> list[str]:
     for line in lines:
         mark = re.search(r'ANCHOR(_END)?:\s*([\w-]+)', line)
         if mark and mark.group(2) == name:
-            inside, found = not mark.group(1), True
+            ending = bool(mark.group(1))
+            if ending != inside:
+                raise ValueError('%s: anchor %s has an unmatched %s' %
+                                 (where, name, 'end' if ending else 'start'))
+            inside, found = not ending, True
         elif inside and not mark:
             out.append(line)
     if not found:
         raise ValueError('%s: no anchor %s' % (where, name))
+    if inside:
+        raise ValueError('%s: anchor %s has no end' % (where, name))
     return out
 
 
