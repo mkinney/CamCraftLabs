@@ -1,4 +1,4 @@
-"""Tests of the deploy order of ci.yml's `pages` job (CamCraftLabs#540): every waiting run is kept,
+"""Tests of the deploy order of the `pages` job (labs-site.yml since CamCraftLabs#860; CamCraftLabs#540): every waiting run is kept,
 and only the commit at the head of main is deployed.
 
     python3 -I -m unittest discover -s scripts/site -p 'test_*.py'
@@ -6,6 +6,7 @@ and only the commit at the head of main is deployed.
 Provenance: our own tests. The order step's script runs in bash with a stub `gh`; no network.
 """
 
+import json
 import os
 import re
 import shutil
@@ -24,12 +25,26 @@ NEWER = "a" * 40
 OLDER = "b" * 40
 ONLY_NEWEST = "steps.newest.outputs.deploy == 'true'"
 
-# A stub of `gh api <path> --jq .object.sha`: it notes the path and prints $STUB_HEAD.
+ROOT = HERE.parent.parent
+
+# A stub of `gh api <path> ...`: it notes the path. The ref lookup prints $STUB_HEAD; the
+# comparison (review of PR #875) prints the file $STUB_COMPARE.
 STUB_GH = """#!/bin/sh
 printf '%s\\n' "$2" >> "$STUB_ASKED"
-[ "$STUB_FAIL" = yes ] && { echo '{"message":"Not Found"}'; exit 1; }
-printf '%s\\n' "$STUB_HEAD"
+case "$2" in
+  */compare/*)
+    [ "$STUB_COMPARE_FAIL" = yes ] && { echo '{"message":"Not Found"}'; exit 1; }
+    cat "$STUB_COMPARE" ;;
+  *)
+    [ "$STUB_FAIL" = yes ] && { echo '{"message":"Not Found"}'; exit 1; }
+    printf '%s\\n' "$STUB_HEAD" ;;
+esac
 """
+
+
+def compare(*files: str, status: str = "ahead") -> dict:
+    """GitHub's answer to a comparison, with the files it lists."""
+    return {"status": status, "files": [{"filename": f} for f in files]}
 
 
 def order_step() -> str:
@@ -73,7 +88,8 @@ class OrderRuleTests(unittest.TestCase):
 class OrderRunTests(unittest.TestCase):
     """The order step's own script, run as GitHub runs it (`bash -e {0}`)."""
 
-    def run_step(self, commit: str, head: str, ref: str = "heads/main", fail: str = "no"):
+    def run_step(self, commit: str, head: str, ref: str = "heads/main", fail: str = "no",
+                 answer: object = None, compare_fail: str = "no"):
         with tempfile.TemporaryDirectory() as t:
             tmp = Path(t)
             (tmp / "bin").mkdir()
@@ -81,31 +97,41 @@ class OrderRunTests(unittest.TestCase):
             gh.write_text(STUB_GH, encoding="utf-8")
             gh.chmod(0o755)
             (tmp / "script.sh").write_text(run_script(order_step()), encoding="utf-8")
+            (tmp / "compare-answer.json").write_text(json.dumps(answer), encoding="utf-8")
+            (tmp / "runner").mkdir()
             env = {
                 "PATH": f"{tmp / 'bin'}{os.pathsep}{os.environ.get('PATH', '')}",
                 "GITHUB_REPOSITORY": "owner/repo",
                 "GITHUB_OUTPUT": str(tmp / "output"),
                 "GITHUB_STEP_SUMMARY": str(tmp / "summary"),
+                "RUNNER_TEMP": str(tmp / "runner"),
                 "REF": ref,
                 "COMMIT": commit,
                 "STUB_HEAD": head,
                 "STUB_FAIL": fail,
+                "STUB_COMPARE": str(tmp / "compare-answer.json"),
+                "STUB_COMPARE_FAIL": compare_fail,
                 "STUB_ASKED": str(tmp / "asked"),
             }
+            # The step runs in the checkout (it reads scripts/site and labs-site.yml from it).
             r = subprocess.run(["bash", "--noprofile", "--norc", "-e", str(tmp / "script.sh")],
-                               cwd=tmp, env=env, capture_output=True, text=True, timeout=60)
+                               cwd=ROOT, env=env, capture_output=True, text=True, timeout=60)
             output = (tmp / "output").read_text(encoding="utf-8") if (tmp / "output").exists() else ""
             self.summary = (tmp / "summary").read_text(encoding="utf-8") if (tmp / "summary").exists() else ""
-            self.assertEqual((tmp / "asked").read_text(encoding="utf-8"), f"repos/owner/repo/git/ref/{ref}\n")
+            self.asked = (tmp / "asked").read_text(encoding="utf-8").splitlines()
+            self.assertEqual(self.asked[0], f"repos/owner/repo/git/ref/{ref}")
             return r.returncode, output, r.stdout + r.stderr
 
     def test_the_head_of_the_branch_is_deployed(self):
         code, output, log = self.run_step(NEWER, NEWER)
         self.assertEqual((code, output), (0, "deploy=true\n"), log)
         self.assertEqual(self.summary, "")
+        self.assertEqual(len(self.asked), 1, "the head needs no comparison")
 
     def test_an_older_commit_is_skipped_and_the_job_stays_green(self):
-        code, output, log = self.run_step(OLDER, NEWER)
+        # A newer push changed a site input, so it started its own run of this workflow.
+        code, output, log = self.run_step(OLDER, NEWER, answer=compare("docs/fold-in.md", "crates/mold/src/lib.rs"))
+        self.assertEqual(self.asked[1:], [f"repos/owner/repo/compare/{OLDER}...{NEWER}"])
         self.assertEqual((code, output), (0, "deploy=false\n"), log)
         self.assertIn("not deployed", log)
         # Review of PR #541: the job still records a deployment of its environment, so its summary
@@ -118,6 +144,33 @@ class OrderRunTests(unittest.TestCase):
         for name, head, fail in (("error", NEWER, "yes"), ("empty", "", "no"), ("not a commit", "null", "no")):
             with self.subTest(name):
                 code, output, log = self.run_step(NEWER, head, fail=fail)
+                self.assertNotEqual(code, 0, log)
+                self.assertEqual(output, "")
+
+    def test_two_pushes_the_second_without_a_site_input(self):
+        # Review of PR #875: push A changes the site, push B changes only docs/fold-in.md. B
+        # starts no run of labs-site.yml (its paths do not match), so A's run must deploy, or
+        # A's update never reaches the site.
+        code, output, log = self.run_step(OLDER, NEWER, answer=compare("docs/fold-in.md"))
+        self.assertEqual(self.asked[1:], [f"repos/owner/repo/compare/{OLDER}...{NEWER}"])
+        self.assertEqual((code, output), (0, "deploy=true\n"), log)
+        self.assertIn("this run deploys", log)
+        self.assertEqual(self.summary, "")
+
+    def test_a_renamed_site_file_counts_as_a_site_input(self):
+        answer = {"status": "ahead", "files": [{"filename": "docs/old-site.md", "previous_filename": "README.md"}]}
+        code, output, log = self.run_step(OLDER, NEWER, answer=answer)
+        self.assertEqual((code, output), (0, "deploy=false\n"), log)
+
+    def test_an_unsure_comparison_deploys_nothing(self):
+        cut = {"status": "ahead", "files": [{"filename": f"docs/n{i}.md"} for i in range(300)]}
+        for name, answer, fail in (("lookup error", compare("docs/fold-in.md"), "yes"),
+                                   ("diverged", compare("docs/fold-in.md", status="diverged"), "no"),
+                                   ("no file list", {"status": "ahead"}, "no"),
+                                   ("cut at 300 files", cut, "no"),
+                                   ("not JSON", None, "no")):
+            with self.subTest(name):
+                code, output, log = self.run_step(OLDER, NEWER, answer=answer, compare_fail=fail)
                 self.assertNotEqual(code, 0, log)
                 self.assertEqual(output, "")
 
