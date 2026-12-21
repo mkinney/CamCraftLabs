@@ -98,11 +98,15 @@ pub struct CycleWords {
 pub struct State {
     pub units: Mode<Units>,
     pub plane: Mode<Plane>,
+    /// The last plane code, also one that the walk does not follow (G17.1, G18.1, G19.1).
+    pub(crate) plane_code: Mode<Code>,
     pub absolute: Mode<bool>,
     /// The work offset code, e.g. 540 for G54.
     pub offset: Mode<i64>,
     pub arc_absolute: Mode<bool>,
     pub motion: Mode<Code>,
+    /// The last motion code is G5: the next G5 goes on with its series.
+    pub(crate) spline: Mode<bool>,
     /// Cutter radius compensation is on.
     pub comp: Mode<bool>,
     /// The switch of the compensation that no move has carried out yet.
@@ -281,6 +285,9 @@ impl State {
                 // The same point has other coordinates now.
                 self.pos = [None; 3];
             }
+            if matches!(c.1, 170 | 171 | 180 | 181 | 190 | 191) {
+                self.plane_code = Mode::Set(c);
+            }
             match c.1 {
                 40 => fx.dwell = true,
                 170 => self.plane = Mode::Set(Plane::Xy),
@@ -339,6 +346,7 @@ impl State {
         self.lead = Lead::None;
         self.spindle = Spindle::Off;
         self.motion = Mode::Unset;
+        self.spline = Mode::Unset;
     }
 
     fn set_units(&mut self, u: Units) {
