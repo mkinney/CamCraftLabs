@@ -1,23 +1,21 @@
-# SolidCraft plugin release tooling (CamCraftLabs#222). Checks the parts of the
-# public plugin repository's release workflow: the packager's zip read by other
-# zip readers, the pinned SolidCraft command line installed by its digest,
+# SolidCraft plugin release tooling and the nc-lint release (CamCraftLabs#222,
+# #27, folded in CamCraftLabs#860). The `tooling` job checks the parts of the
+# public plugin repositories' release workflows: the packager's zip read by
+# other zip readers, the pinned SolidCraft command line installed by its digest,
 # SolidCraft's own `plugin check` reading a packaged stand-in plugin, the
 # dry-run script over a stub, the repository files, and the machinability
 # plugin (CamCraftLabs#220) built, tested, packaged and checked the way the
-# release workflow does it. Publishes nothing.
+# release workflow does it. The `build` and `release` jobs are the nc-lint
+# release (CamCraftLabs#27): they build the nc-lint command for macOS (arm64,
+# x86_64), Linux (x86_64, static musl) and Windows (x86_64), and on a tag
+# `nc-lint-v*` attach the archives and SHA256SUMS to a GitHub Release. A manual
+# run (workflow_dispatch, or a pull request that changes the command) builds and
+# tests everything and keeps the archives as a run artifact; it uploads nothing
+# to a release. Only the `release` job has write access. The two job groups run
+# on their own paths: the `changes` job below, with the lists in
+# scripts/workflows/lanes.py. Publishes nothing but the tagged release.
 name: plugin release
 on:
-  pull_request:
-    paths:
-      - ".github/workflows/plugin-release.yml"
-      - "Cargo.*"
-      - "crates/plugin-release/**"
-      - "crates/machinability-plugin/**"
-      - "docs/machinability-plugin.md"
-      - "release/solidcraft-machinability/**"
-      - "release/solidcraft-moldability/**"
-      - "release/solidcraft-make-parametric/**"
-      - "crates/make-parametric-plugin/locales/en.json"
   push:
     branches: [main]
     paths:
@@ -27,18 +25,62 @@ on:
       - "release/solidcraft-moldability/**"
       - "release/solidcraft-make-parametric/**"
       - "crates/make-parametric-plugin/locales/en.json"
+    tags:
+      - "nc-lint-v*"
+  pull_request:
+    paths:
+      - ".github/workflows/plugin-release.yml"
+      - "Cargo.*"
+      - "crates/nc-lint/**"
+      - "crates/ncfacts/src/**"
+      - "crates/findings/**"
+      - "rules/generated/*.toml"
+      - "crates/plugin-release/**"
+      - "crates/machinability-plugin/**"
+      - "docs/machinability-plugin.md"
+      - "release/solidcraft-machinability/**"
+      - "release/solidcraft-moldability/**"
+      - "release/solidcraft-make-parametric/**"
+      - "crates/make-parametric-plugin/locales/en.json"
   workflow_dispatch:
 permissions:
   contents: read
 env:
   CARGO_TERM_COLOR: never
+  # Build paths are not kept in the binary.
+  RUSTFLAGS: --remap-path-prefix=${{ github.workspace }}=/build
 jobs:
+  changes:
+    # CamCraftLabs#860: which lanes this event starts. Each lane job of this workflow
+    # starts only when its own paths changed: its old workflow file filtered them, and a
+    # workflow cannot filter one job. The lists live in scripts/workflows/lanes.py.
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      nclint_build: ${{ steps.lanes.outputs.nclint_build }}
+      tooling: ${{ steps.lanes.outputs.tooling }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: lanes
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: python3 -I scripts/workflows/lanes.py decide --group plugin_release --out "$GITHUB_OUTPUT"
   tooling:
+    needs: changes
+    if: needs.changes.outputs.tooling == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: ./.github/actions/rust-cache
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
         with:
           toolchain: stable
@@ -134,3 +176,113 @@ jobs:
           grep -qx "asset=machinability-$version.zip" plugin.txt
           unzip -t "dist-plugin/machinability-$version.zip"
           solidcraft-cli plugin check "dist-plugin/machinability-$version.zip"
+  build:
+    needs: changes
+    if: needs.changes.outputs.nclint_build == 'true'
+    name: build ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15, target: aarch64-apple-darwin, ext: tar.gz }
+          - { os: macos-15-intel, target: x86_64-apple-darwin, ext: tar.gz }
+          - { os: ubuntu-latest, target: x86_64-unknown-linux-musl, ext: tar.gz }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc, ext: zip }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/rust-cache
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
+        with:
+          toolchain: stable
+          targets: ${{ matrix.target }}
+      - name: Install musl tools
+        if: contains(matrix.target, 'musl')
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends musl-tools
+      - name: Build
+        shell: bash
+        run: |
+          # The registry and toolchain folders are remapped too, where the home folder is known.
+          export RUSTFLAGS="$RUSTFLAGS --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo --remap-path-prefix=${RUSTUP_HOME:-$HOME/.rustup}=/rustup"
+          cargo build --release --locked -p nc-lint --target ${{ matrix.target }}
+      - name: Smoke test (a program with a G01 and no feed must fail the Fanuc rule set)
+        shell: bash
+        run: |
+          bin=target/${{ matrix.target }}/release/nc-lint
+          [ -f "$bin.exe" ] && bin="$bin.exe"
+          printf 'G21 G90\nG01 X5.\nM30\n' > smoke.nc
+          if "$bin" lint --control fanuc-0if-mc smoke.nc > smoke.txt; then
+            cat smoke.txt; echo "no finding on a faulty program"; exit 1
+          fi
+          cat smoke.txt
+          grep -q 'FANUC-0IF-MC-03' smoke.txt
+          if grep -q "$GITHUB_WORKSPACE" "$bin" 2>/dev/null; then echo "build path left in the binary"; exit 1; fi
+      - name: Package
+        shell: bash
+        run: |
+          name=nc-lint-${{ matrix.target }}
+          mkdir "$name"
+          bin=target/${{ matrix.target }}/release/nc-lint
+          [ -f "$bin.exe" ] && bin="$bin.exe"
+          cp "$bin" LICENSE "$name"/
+          mkdir dist
+          if [ "${{ matrix.ext }}" = zip ]; then
+            7z a "dist/$name.zip" "$name" > /dev/null
+          else
+            tar -czf "dist/$name.tar.gz" "$name"
+          fi
+          ls -l dist
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nc-lint-${{ matrix.target }}
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    # Tags only; a manual run stops after the build job.
+    if: startsWith(github.ref, 'refs/tags/nc-lint-v')
+    needs: build
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      # GitHub runs the workflow file of the tagged commit; a tag off main is
+      # refused before anything is published (CamCraftLabs#376).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: The tagged commit is on this repository's main
+        env:
+          SHA: ${{ github.sha }}
+        run: |
+          # CamCraftLabs#376. The full checkout above fetched every branch.
+          if ! git rev-parse -q --verify refs/remotes/origin/main > /dev/null; then
+            echo "::error::refused: this repository has no main branch to check $SHA against"
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$SHA" refs/remotes/origin/main; then
+            echo "::error::refused: commit $SHA is not on this repository's main; tag a commit of main"
+            exit 1
+          fi
+          echo "on main: $SHA"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: nc-lint-*
+          path: dist
+          merge-multiple: true
+      - name: Checksums and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          cd dist
+          sha256sum nc-lint-* > SHA256SUMS
+          cat SHA256SUMS
+          gh release create "$TAG" --repo "$REPO" --verify-tag --title "$TAG" \
+            --notes "nc-lint command line build. Download the archive for your system, check it against SHA256SUMS, and see the Install section of docs/tools/nc-lint.md." \
+            nc-lint-* SHA256SUMS

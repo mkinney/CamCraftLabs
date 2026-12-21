@@ -122,7 +122,7 @@ when a text is written in the code, an id has no text, or a text has no use.
   selection; the dialog; the panel rows and the failed check; Make mold plans the same mold as
   `mold make` on the make tests' sample parts and refuses one that does not fit; the manifest (id, repository, entries,
   commands, a package case per entry).
-- `.github/workflows/moldability-plugin.yml`: the above; the same parts test again on fresh exports
+- The `moldability_plugin` job of `.github/workflows/ci.yml` (CamCraftLabs#860 folded it from `moldability-plugin.yml`): the above; the same parts test again on fresh exports
   of every `tools/mold-parts/*.json` from the pinned SolidCraft (`MOLD_PARTS_STEP_DIR`, kept in the
   `moldability-plugin` artifact under `out/step`), so an older committed export cannot hide a wrong
   count; clippy on the wasm32 glue, the release

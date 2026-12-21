@@ -1,1 +1,0 @@
-- A design that is too large is refused sooner and with a clear message. The plugin stops reading at 200,000 mesh triangles, and it estimates the memory of a check, a fix or **Make mold** before it starts; before, such a design could use up the plugin's memory and stop it with SolidCraft's own message (CamCraftLabs#760).

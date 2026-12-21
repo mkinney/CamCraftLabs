@@ -128,13 +128,13 @@ pub fn check(rules: &Rules, brep: &Brep, s: &Settings, travel_failed: bool) -> V
     let weight = rules.weights.costly;
     let at = scale(add(lo, hi), 0.5);
     let mut out = Vec::new();
-    for k in 0..2 {
+    for (k, axis) in AXES.iter().enumerate().take(2) {
         if !e.tight[k] {
             continue;
         }
         let what = tr!(
             "near.what",
-            axis = AXES[k],
+            axis = *axis,
             used = f0(e.part[k]),
             travel = f0(e.travel[k]),
             percent = pct(e.share[k])

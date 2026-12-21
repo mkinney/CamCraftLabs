@@ -1,17 +1,64 @@
+# The continuous integration of this repository (CamCraftLabs#860): one Rust job
+# (the required check `rust`) and the jobs that run on every pull request and
+# push, then the per-tool jobs, each started only when its own paths changed
+# (the `changes` job; the lists are in scripts/workflows/lanes.py). The nightly
+# lanes are in nightly.yml, the site deploy in labs-site.yml, the releases in
+# plugin-release.yml. Every job here ran, before the fold, in a workflow file of
+# its own; the mapping is in docs/decisions/860-ci-workflow-fold.md.
 name: CI
 on:
   push:
     branches: [main]
   pull_request:
-  # By hand: on main this also deploys the site (the `pages` job); on a branch it only tests.
+  # By hand: every lane runs, as it did in its own workflow file.
   workflow_dispatch:
+    inputs:
+      camcraft_ref:
+        description: NeoTech/Camcraft branch, tag or commit (for the lanes that read CamCraft)
+        default: main
 permissions:
   contents: read
 jobs:
+  changes:
+    # CamCraftLabs#860: which lanes this event starts. Each lane job of this workflow
+    # starts only when its own paths changed: its old workflow file filtered them, and a
+    # workflow cannot filter one job. The lists live in scripts/workflows/lanes.py.
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      cl_check_indexed: ${{ steps.lanes.outputs.cl_check_indexed }}
+      docs_i18n: ${{ steps.lanes.outputs.docs_i18n }}
+      docs_i18n_pilot: ${{ steps.lanes.outputs.docs_i18n_pilot }}
+      gcode_rebuild: ${{ steps.lanes.outputs.gcode_rebuild }}
+      interpreter_isolation: ${{ steps.lanes.outputs.interpreter_isolation }}
+      machinability_plugin: ${{ steps.lanes.outputs.machinability_plugin }}
+      machinability_web: ${{ steps.lanes.outputs.machinability_web }}
+      make_parametric_plugin: ${{ steps.lanes.outputs.make_parametric_plugin }}
+      mold_make: ${{ steps.lanes.outputs.mold_make }}
+      moldability_plugin: ${{ steps.lanes.outputs.moldability_plugin }}
+      moldability_web: ${{ steps.lanes.outputs.moldability_web }}
+      nclint_web: ${{ steps.lanes.outputs.nclint_web }}
+      postcheck_lane: ${{ steps.lanes.outputs.postcheck_lane }}
+      postcheck_web: ${{ steps.lanes.outputs.postcheck_web }}
+      schema_fingerprint: ${{ steps.lanes.outputs.schema_fingerprint }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: lanes
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: python3 -I scripts/workflows/lanes.py decide --group ci --out "$GITHUB_OUTPUT"
   rust:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/rust-cache
       - name: Skip when there is no Rust workspace yet
         id: ws
         run: test -f Cargo.toml && echo "present=true" >> "$GITHUB_OUTPUT" || echo "present=false" >> "$GITHUB_OUTPUT"
@@ -39,6 +86,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/rust-cache
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
       - name: Build the STEP reader image
         run: docker build -t camcraftlabs-step-reader tools/step-reader
@@ -58,6 +106,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/rust-cache
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
@@ -149,11 +198,14 @@ jobs:
         run: python3 -I -m unittest discover -s support -p 'test_*.py'
       - name: Shop-term glossary file checks (CamCraftLabs#593)
         run: python3 -I -m unittest discover -s scripts/glossary -p 'test_*.py'
+      - name: Plugin translation worksheets (CamCraftLabs#711)
+        run: python3 -I -m unittest discover -s scripts/plugin-text -v
       - name: Build the support page (a build check; CI does not deploy it)
         run: python3 -I support/build_page.py --out "$RUNNER_TEMP/support/index.html"
   site:
-    # CamCraftLabs#88: the evaluation site. CI builds and checks it. The `pages` job below deploys
-    # this build to Cloudflare Pages (CamCraftLabs#338); this job holds no secret.
+    # CamCraftLabs#88: the evaluation site. CI builds and checks it. The `pages` job of
+    # labs-site.yml deploys this build from main to Cloudflare Pages (CamCraftLabs#338, #860);
+    # this job holds no secret.
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -164,6 +216,7 @@ jobs:
       GH_REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/rust-cache
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
         with:
           targets: wasm32-unknown-unknown
@@ -238,219 +291,1128 @@ jobs:
           name: labs-pages
           path: target/pages
           if-no-files-found: error
-  pages:
-    # CamCraftLabs#338: the Labs site on Cloudflare Pages. A push to main, or a run by hand on main,
-    # publishes the build of the `site` job as the production site (https://labs.craftydevs.org/ once
-    # the owner has added the custom domain, docs/site-deploy.md).
-    # CamCraftLabs#759: never on a pull request. The token (Pages: Edit only) is a secret of the
-    # environment `labs-pages`, which only `main` may use. It reaches only the two wrangler steps,
-    # through env; nothing prints it. A pull request has a build-only preview: the artifact
-    # `labs-pages` of the `site` job. scripts/workflows/pr_secrets.py holds this `if:` and environment.
-    needs: site
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+  hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Script syntax
+        run: for f in hygiene/*.sh; do sh -n "$f"; done
+      - name: Seeded-case tests, and run-all.sh end to end with stub tools
+        env:
+          HY_E2E: "1"
+        run: python3 -I -m unittest discover -s hygiene/tests -v
+      - name: Tests of the stale pull request flags (CamCraftLabs#630)
+        run: python3 -I -m unittest discover -s scripts/prs -p 'test_*.py' -v
+  machinability_plugin:
+    needs: changes
+    if: needs.changes.outputs.machinability_plugin == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      PKG: target/machinability-plugin/machinability
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/rust-cache
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
+        with:
+          targets: wasm32-unknown-unknown
+          components: clippy, rustfmt
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: cargo fmt -p machinability-plugin -p machinability-web --check
+      - run: cargo clippy -p machinability-plugin --all-targets -- -D warnings
+      - name: Clippy on the component glue (built for wasm32 only)
+        run: cargo clippy -p machinability-plugin --no-deps --lib --target wasm32-unknown-unknown -- -D warnings
+      - run: cargo test -p machinability-plugin -p machinability-web
+      - name: CI helper tests
+        run: python3 -I -m unittest discover -s crates/machinability-plugin/ci -p 'test_*.py' -v
+      - name: Install wasm-tools and SolidCraft headless (checked by digest)
+        run: sh crates/machinability-plugin/ci/install-tools.sh "$RUNNER_TEMP/tools"
+      - name: Build the STEP reader image (the CLI's reader, the reference)
+        run: docker build -t camcraftlabs-step-reader tools/step-reader
+      - name: Build the CLI
+        run: cargo build -p machinability --release --locked
+      - name: Build the plugin package
+        run: sh crates/machinability-plugin/package.sh "$PKG"
+      - name: SolidCraft checks the package
+        run: solidcraft-cli plugin check "$PKG"
+      - name: One case per test part, with the CLI's result as the expected reply
+        run: >-
+          python3 -I crates/machinability-plugin/ci/plugin_ci.py cases
+          --scripts tools/solidcraft-parts --expected data/machinability/expected.json
+          --cli target/release/machinability --solidcraft solidcraft-cli --tests "$PKG/tests"
+          --steps target/machinability-plugin/steps
+      - name: The memory parts (CamCraftLabs#315), the demo part and a part of about 500 faces
+        run: >-
+          python3 -I crates/machinability-plugin/ci/plugin_ci.py memory
+          --scripts tools/solidcraft-parts --solidcraft solidcraft-cli --tests "$PKG/tests"
+          --steps target/machinability-plugin/steps
+      - name: Parity with the CLI on its defaults (CamCraftLabs#309), the demo part and the slot plate
+        run: >-
+          python3 -I crates/machinability-plugin/ci/plugin_ci.py parity
+          --scripts tools/solidcraft-parts --cli target/release/machinability
+          --solidcraft solidcraft-cli --tests "$PKG/tests"
+      - name: The plugin's test cases through SolidCraft headless
+        run: solidcraft-cli plugin test "$PKG" --require-cases --out target/machinability-plugin/out
+      - name: Memory of each rating within half the manifest's limit (the times are in the step above)
+        if: always()
+        run: >-
+          python3 -I crates/machinability-plugin/ci/plugin_ci.py usage
+          --out target/machinability-plugin/out --package "$PKG"
+      - name: The release zip, checked by SolidCraft
+        run: |
+          zip=$(python3 -I crates/machinability-plugin/ci/plugin_ci.py zip "$PKG" target/machinability-plugin/dist)
+          solidcraft-cli plugin check "$zip"
+          echo "ZIP=$zip" >> "$GITHUB_ENV"
+      - name: Install the zip and rate a design with it
+        run: >-
+          python3 -I crates/machinability-plugin/ci/plugin_ci.py install
+          --zip "$ZIP" --design "$PKG/tests/part-deep_hole.sc" --case "$PKG/tests/part-deep_hole.json"
+          --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/install"
+      - name: Click through the panel with the installed zip (rate, fix, rate again, fix all; CamCraftLabs#310)
+        run: >-
+          python3 -I crates/machinability-plugin/ci/plugin_ci.py sequences
+          --zip "$ZIP" --sequences crates/machinability-plugin/sequence-tests
+          --designs tools/solidcraft-parts/designs
+          --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/sequences"
+      - name: The design-changed listener within half its fixed 1,000,000 fuel, on the memory parts and an eight-body part (CamCraftLabs#384)
+        run: >-
+          python3 -I crates/machinability-plugin/ci/plugin_ci.py listener
+          --zip "$ZIP" --designs "$PKG/tests"
+          --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/listener"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: machinability-plugin
+          path: |
+            target/machinability-plugin/dist
+            target/machinability-plugin/out
+            target/machinability-plugin/steps
+  # The design reader natively (its own workspace, CamCraftLabs#255): fmt, clippy and the tests that
+  # run every test design through it and the page's reader against the CLI's stored output.
+  # CamCraftLabs#430: the job took 73 of its 75 minutes when its 7 GB cache was lost. Now:
+  # - a pull request builds SolidCraft here only when it changes the reader, this workflow or the
+  #   manifest of a local crate the reader builds, so a stale Cargo.lock shows before the merge
+  #   (CamCraftLabs#697). The `page` job runs every test design through the built reader on every
+  #   pull request; main always runs the full set;
+  # - the build has no debug data (Cargo.toml, profile.dev), so the cache is a fraction of that size
+  #   and stays inside GitHub's 10 GB for the repository; only main saves it, so no pull request
+  #   pushes it out;
+  # - there is no second clippy run for wasm32: src/abi.rs is now compiled, and linted, natively.
+  machinability_reader:
+    needs: changes
+    if: needs.changes.outputs.machinability_web == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2 # a pull request's merge commit and its first parent, the base
+      - name: Does this run need the full set?
+        id: full
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] &&
+            git diff --quiet HEAD^1 HEAD -- crates/machinability-sc .github/workflows/ci.yml \
+              Cargo.toml crates/findings/Cargo.toml crates/machinability/Cargo.toml crates/machinability-web/Cargo.toml; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "the design reader and its manifests did not change: fmt only, the page job runs the test designs"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
+        with:
+          components: clippy, rustfmt
+      - run: cargo fmt --manifest-path crates/machinability-sc/Cargo.toml --check
+      - if: steps.full.outputs.run == 'true'
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: crates/machinability-sc
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - if: steps.full.outputs.run == 'true'
+        run: cargo clippy --manifest-path crates/machinability-sc/Cargo.toml --all-targets --locked -- -D warnings
+      - if: steps.full.outputs.run == 'true'
+        run: cargo test --manifest-path crates/machinability-sc/Cargo.toml --locked
+  machinability_page:
+    needs: changes
+    if: needs.changes.outputs.machinability_web == 'true'
+    runs-on: ubuntu-latest
+    # A few minutes with the engine of the design reader in the cache; its build without it.
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/rust-cache
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
+        with:
+          targets: wasm32-unknown-unknown
+          components: clippy, rustfmt
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - run: cargo fmt -p machinability-web --check
+      - run: cargo clippy -p machinability-web --all-targets -- -D warnings
+      - run: cargo test -p machinability-web
+      - name: Test the page text, its ids, the files it takes, the clean result and the machining intent of a design (CamCraftLabs#330, #349, #337, #396)
+        run: node --test crates/machinability-web/web/files.test.mjs crates/machinability-web/web/intro.test.mjs crates/machinability-web/web/page-ids.test.mjs crates/machinability-web/web/clean.test.mjs crates/machinability-web/web/intent.test.mjs
+      - name: Test the scripts of the design reader (worker, time limits, the engine's parts, the first load; CamCraftLabs#430)
+        run: node --test crates/machinability-sc/web/design.test.mjs crates/machinability-web/web/design-step.test.mjs
+      - name: Test a part from a link (which links, size and type checks, refusals; the linked smoke-test parts are the repository's; CamCraftLabs#429)
+        run: node --test crates/machinability-web/web/link.test.mjs crates/machinability-web/web/smoke-link.test.mjs
+      - name: Test the settings a run reads from the page's controls (CamCraftLabs#97)
+        run: node --test crates/machinability-web/web/options.test.mjs
+      - name: Test that the page scan reads every shipped script (CamCraftLabs#429)
+        run: node --test crates/machinability-web/web/page-scan.test.mjs
+      - name: The engine of the design reader (from the cache, or built)
+        uses: ./.github/actions/design-reader
+      - name: Build the page
+        run: sh crates/machinability-web/build.sh target/machinability-web
+      - name: Size of the modules
+        run: ls -l target/machinability-web/*.wasm target/machinability-web/design-reader
+      - name: Build the CLI (the reference for the findings)
+        run: cargo build -p machinability --release --locked
+      - name: Test the built page (same findings as the CLI on every test part)
+        run: node crates/machinability-web/web/test.mjs target/machinability-web target/release/machinability
+      - name: Test the built design reader (a design gives the findings of its STEP export, a broken one a plain error; CamCraftLabs#430)
+        run: node crates/machinability-web/web/test-designs.mjs target/machinability-web target/release/machinability
+      - name: Test the findings list (cards, groups, filter, up/down)
+        run: node --test crates/machinability-web/web/list.test.mjs
+      - name: Test the Apply fix outcome text and when a fix is offered (CamCraftLabs#334)
+        run: node --test crates/machinability-web/web/fixtext.test.mjs
+      - name: Test the 3D view maths (edges, standard views, zoom to a finding)
+        run: node --test crates/machinability-web/web/view.test.mjs
+      - name: Test the wheel, drag and pinch of the 3D view and its full screen (CamCraftLabs#382)
+        run: node --test crates/machinability-web/web/gestures.test.mjs
+      - name: Test the envelope drawing (rows, costly colour, bar geometry)
+        run: node --test crates/machinability-web/web/envelope.test.mjs
+      - name: Test the machine picker and the view boxes (CamCraftLabs#276)
+        run: node --test crates/machinability-web/web/machines.test.mjs
+      - name: Test the material search (CamCraftLabs#289)
+        run: node --test crates/machinability-web/web/materials.test.mjs
+      - name: Test the file name under the chooser (CamCraftLabs#333)
+        run: node --test crates/machinability-web/web/file-name.test.mjs
+      - name: Test the theme variables of style.css (CamCraftLabs#270 with #276)
+        run: node --test crates/machinability-web/web/style.test.mjs
+      - name: Every sketch label inside its picture, none overlapping (CamCraftLabs#297)
+        run: |
+          node --test crates/machinability-web/web/svg-labels.test.mjs
+          node crates/machinability-web/web/svg-labels.mjs data/machinability/pictures
+      - name: Smoke test the page in headless Chrome
+        run: node crates/machinability-web/web/smoke.mjs target/machinability-web
+      - name: Light and dark theme in headless Chrome (the page and the static render --page)
+        run: |
+          target/release/machinability render data/machinability/parts/undercut.brep.json --page > target/theme-static.html
+          node crates/machinability-web/web/theme-test.mjs target/machinability-web --static target/theme-static.html
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: machinability-web
+          path: target/machinability-web
+  # The wheel and the Full screen button of the 3D view (CamCraftLabs#382) and a dropped SolidCraft
+  # design (CamCraftLabs#430) in Firefox and Safari, on the page that the job above built. Chrome has the same checks in its smoke test. Both browsers
+  # and their WebDriver servers are part of the macOS image; Firefox on the Linux image has no WebGL.
+  machinability_browsers:
+    needs: [changes, machinability_page]
+    if: needs.changes.outputs.machinability_web == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, safari]
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/rust-cache
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: machinability-web
+          path: target/machinability-web
+      - name: The wheel, full screen and a design in ${{ matrix.browser }}
+        run: node crates/machinability-web/web/browsers-test.mjs target/machinability-web ${{ matrix.browser }}
+  make_parametric_plugin:
+    needs: changes
+    if: needs.changes.outputs.make_parametric_plugin == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      PKG: target/make-parametric-plugin/make-parametric
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/rust-cache
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
+        with:
+          targets: wasm32-unknown-unknown
+          components: clippy, rustfmt
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: cargo fmt -p make-parametric-plugin --check
+      - run: cargo clippy -p make-parametric-plugin --all-targets -- -D warnings
+      - name: Clippy on the component glue (built for wasm32 only)
+        run: cargo clippy -p make-parametric-plugin --no-deps --lib --target wasm32-unknown-unknown -- -D warnings
+      - run: cargo test -p make-parametric-plugin
+      - name: Sequence runner tests
+        run: python3 -I -m unittest discover -s crates/make-parametric-plugin/ci -p 'test_*.py' -v
+      - name: Install wasm-tools and SolidCraft headless (checked by digest)
+        run: sh release/solidcraft-make-parametric/repo/ci/install-tools.sh "$RUNNER_TEMP/tools"
+      - name: Build the plugin package as the release workflow does (build-package.sh)
+        run: sh release/solidcraft-make-parametric/build-package.sh "$PKG"
+      - name: SolidCraft checks the package
+        run: solidcraft-cli plugin check "$PKG"
+      - name: The plugin's test cases through SolidCraft headless (every entry has a case)
+        run: solidcraft-cli plugin test "$PKG" --require-cases --out target/make-parametric-plugin/out
+      - name: Coverage sweep, one case per SolidCraft feature kind, and the worked examples
+        run: >-
+          python3 -I crates/make-parametric-plugin/ci/coverage_check.py
+          --package "$PKG"
+          --cases crates/make-parametric-plugin/coverage,crates/make-parametric-plugin/examples
+          --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/coverage"
+      - name: Scan of a design that needs more than SolidCraft's default fuel (#797)
+        run: >-
+          python3 -I crates/make-parametric-plugin/ci/large_scan_check.py
+          --package "$PKG" --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/large-scan"
+      - name: Install it and click through the sequences (apply, change the parameter, measure)
+        run: >-
+          python3 -I crates/make-parametric-plugin/ci/sequence_check.py
+          --package "$PKG" --sequences crates/make-parametric-plugin/sequence-tests
+          --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/sequences"
+      - name: Install a software Vulkan driver and the caption font (the runner has no GPU)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers libvulkan1 librsvg2-bin fonts-dejavu-core
+      - name: The Workshop pictures, drawn headless after a real Scan and Apply
+        env:
+          SOLIDCRAFT_GPU: software
+        run: >-
+          python3 -I crates/make-parametric-plugin/ci/pictures.py
+          --package "$PKG" --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/pictures"
+          --out target/make-parametric-plugin/pictures
+      - name: Rehearse the release of this commit (build, test, repository files, Workshop file; pushes nothing)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1]))["version"])' "$PKG/plugin.json")
+          cargo run --quiet --locked -p plugin-release -- notes \
+            --changelog crates/make-parametric-plugin/CHANGELOG.md --tag "v$version" > "$RUNNER_TEMP/notes.md"
+          python3 -I release/solidcraft-machinability/rehearse.py --plugin make-parametric \
+            --commit "$(git rev-parse HEAD)" --tag "v$version" --notes "$RUNNER_TEMP/notes.md" \
+            --out target/make-parametric-plugin/release-repo
+          cat target/make-parametric-plugin/release-repo/solidcraft-workshop.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: make-parametric-plugin
+          path: |
+            target/make-parametric-plugin/make-parametric
+            target/make-parametric-plugin/out
+            target/make-parametric-plugin/pictures
+            target/make-parametric-plugin/release-repo
+  # CamCraftLabs#803: a dimension set back by hand, through a parameter made by hand and through the
+  # plugin's. The plugin must do what the parameter made by hand does (ci/parameter_return.py).
+  parameter-return:
+    needs: [changes, make_parametric_plugin]
+    if: needs.changes.outputs.make_parametric_plugin == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    permissions:
-      contents: read
-    # One deploy at a time; a running deploy is never cancelled.
-    # CamCraftLabs#540: `queue: max` keeps every waiting run. Without it a group holds one waiting
-    # run and a later arrival replaces it, so an older commit whose `site` job ended last could
-    # replace a newer one. The step "Only the newest commit is deployed" then skips the older.
-    concurrency:
-      group: labs-pages-main
-      cancel-in-progress: false
-      queue: max
-    environment:
-      name: labs-pages
-      url: ${{ steps.deploy.outputs.page }}
     env:
-      PROJECT: camcraftlabs
-      # Wrangler, Cloudflare's CLI, at a fixed version (npm). Node 22.19 or newer.
-      WRANGLER: wrangler@4.173.1
-      BRANCH: main
-      # The public name of the site (not a secret). README links it.
-      LABS_URL: https://labs.craftydevs.org/
+      CI_DIR: crates/make-parametric-plugin/ci
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/rust-cache
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Read the pinned SolidCraft commit
+        id: pin
+        run: |
+          echo "repository=$(jq -r .repository "$CI_DIR/corpus.json")" >> "$GITHUB_OUTPUT"
+          echo "commit=$(jq -r .commit "$CI_DIR/corpus.json")" >> "$GITHUB_OUTPUT"
+      - name: Check out SolidCraft's designs (read only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ steps.pin.outputs.repository }}
+          ref: ${{ steps.pin.outputs.commit }}
+          path: solidcraft
+          persist-credentials: false
+          sparse-checkout: examples
+      - name: Install SolidCraft headless (checked by digest)
+        run: sh release/solidcraft-make-parametric/repo/ci/install-tools.sh "$RUNNER_TEMP/tools"
+      - name: The plugin package of this run
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: make-parametric-plugin
+          path: package
+      - name: Set a dimension up and back in three ways
+        run: >-
+          python3 -I "$CI_DIR/parameter_return.py" --config "$CI_DIR/parameter-return.json"
+          --solidcraft-repo solidcraft --package package/make-parametric
+          --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/parameter-return" --out parameter-return
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: make-parametric-parameter-return
+          path: parameter-return
+  # SolidCraft's own example designs (ci/corpus.json): read from a checkout of its repository at a
+  # pinned commit. Only the results are kept, as an artifact; none of its files is.
+  corpus:
+    needs: [changes, make_parametric_plugin]
+    if: needs.changes.outputs.make_parametric_plugin == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      CI_DIR: crates/make-parametric-plugin/ci
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/rust-cache
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Read the pinned SolidCraft commit
+        id: pin
+        run: |
+          echo "repository=$(jq -r .repository "$CI_DIR/corpus.json")" >> "$GITHUB_OUTPUT"
+          echo "commit=$(jq -r .commit "$CI_DIR/corpus.json")" >> "$GITHUB_OUTPUT"
+      - name: Check out SolidCraft's designs (read only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ steps.pin.outputs.repository }}
+          ref: ${{ steps.pin.outputs.commit }}
+          path: solidcraft
+          persist-credentials: false
+          sparse-checkout: |
+            apps/solidcraft-cli/tests/corpus
+            assets/render/selene
+            docs/screenshots/7452
+            examples
+            tests/kernel-cases/assemblies
+      - name: Install SolidCraft headless (checked by digest)
+        run: sh release/solidcraft-make-parametric/repo/ci/install-tools.sh "$RUNNER_TEMP/tools"
+      - name: The plugin package of this run
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: make-parametric-plugin
+          path: package
+      - name: Run the plugin on every design (apply, change each parameter, set it back)
+        run: >-
+          python3 -I "$CI_DIR/corpus_check.py" --config "$CI_DIR/corpus.json"
+          --solidcraft-repo solidcraft --package package/make-parametric
+          --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/corpus" --out corpus-report
+      - name: The checkout is unchanged
+        if: always()
+        run: test -z "$(git -C solidcraft status --porcelain)"
+      - name: List the Workshop's shared designs (public index, no login, no design downloaded)
+        if: always()
+        continue-on-error: true
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/workshop-index.json" https://workshop.solidcraft.io/api/index.json
+          python3 -I "$CI_DIR/workshop_models.py" --index "$RUNNER_TEMP/workshop-index.json" --out corpus-report/workshop.json
+      - name: Show the table
+        if: always()
+        run: if [ -f corpus-report/corpus.md ]; then cat corpus-report/corpus.md | tee -a "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: make-parametric-corpus
+          path: corpus-report
+  moldability_plugin:
+    needs: changes
+    if: needs.changes.outputs.moldability_plugin == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      PKG: target/moldability-plugin/moldability
+      REPO: mkinney/solidcraft-moldability
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/rust-cache
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
+        with:
+          targets: wasm32-unknown-unknown
+          components: clippy, rustfmt
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: cargo fmt -p moldability-plugin -p mold --check
+      - run: cargo clippy -p moldability-plugin --all-targets -- -D warnings
+      - name: Clippy on the component glue (built for wasm32 only)
+        run: cargo clippy -p moldability-plugin --no-deps --lib --target wasm32-unknown-unknown -- -D warnings
+      - run: cargo test -p moldability-plugin -p mold
+      - name: CI helper tests
+        run: python3 -I -m unittest discover -s crates/moldability-plugin/ci -p 'test_*.py' -v
+      - name: Release script tests for both plugins (fake shell; nothing is pushed)
+        run: python3 -I -W error::ResourceWarning release/solidcraft-machinability/test_publish_plugins.py -v
+      - name: Install wasm-tools and SolidCraft headless (checked by digest)
+        run: sh release/solidcraft-moldability/repo/ci/install-tools.sh "$RUNNER_TEMP/tools"
+      - name: The public repository's files
+        run: sh release/solidcraft-moldability/make-repo.sh "$RUNNER_TEMP/plugin-repo"
+      - name: Its release workflow is valid YAML with the two jobs
+        run: |
+          ruby -ryaml -e 'w = YAML.load_file(ARGV[0]); j = w.fetch("jobs"); raise "jobs: #{j.keys}" unless j.keys == %w[build release]; puts "release.yml: #{j.map { |k, v| "#{k} #{v.fetch("steps").size} steps" }.join(", ")}"' \
+            "$RUNNER_TEMP/plugin-repo/.github/workflows/release.yml"
+      - name: Every mold test part as this SolidCraft exports it, through the plugin's check path
+        run: |
+          steps=target/moldability-plugin/out/step
+          mkdir -p "$steps"
+          for f in tools/mold-parts/*.json; do
+            solidcraft-cli run "$f" --out "$steps/$(basename "$f" .json).step" --quiet
+          done
+          MOLD_PARTS_STEP_DIR="$PWD/$steps" cargo test -p moldability-plugin --test parts \
+            every_part_as_solidcraft_exports_it_gives_its_expected_findings
+      - name: Build the plugin package as the release workflow does (build-package.sh)
+        run: sh release/solidcraft-moldability/build-package.sh "$PKG"
+      - name: SolidCraft checks the package
+        run: solidcraft-cli plugin check "$PKG"
+      - name: The plugin's test cases through SolidCraft headless (every entry has a case)
+        run: solidcraft-cli plugin test "$PKG" --require-cases --out target/moldability-plugin/out
+      - name: The release zip for the release repository (version from plugin.json as the tag)
+        run: |
+          cargo build --locked -p plugin-release
+          version=$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1]))["version"])' "$PKG/plugin.json")
+          target/debug/plugin-release package --dir "$PKG" --tag "v$version" --repo "$REPO" \
+            --out target/moldability-plugin/dist | tee target/moldability-plugin/package.txt
+          grep -qx "asset=moldability-$version.zip" target/moldability-plugin/package.txt
+          grep -qx "id=moldability" target/moldability-plugin/package.txt
+          echo "ZIP=target/moldability-plugin/dist/moldability-$version.zip" >> "$GITHUB_ENV"
+      - name: The test cases on the zip's own files (as the release workflow runs them)
+        run: |
+          shipped="$RUNNER_TEMP/shipped"
+          mkdir "$shipped"
+          unzip -q "$ZIP" -d "$shipped"
+          cp -R "$PKG/tests" "$shipped/tests"
+          solidcraft-cli plugin test "$shipped" --require-cases
+      - name: The release zip, checked by SolidCraft
+        run: |
+          unzip -t "$ZIP"
+          solidcraft-cli plugin check "$ZIP"
+      - name: Install the zip, check a design with it and click its first finding
+        run: >-
+          python3 -I crates/moldability-plugin/ci/install_check.py
+          --zip "$ZIP" --design "$PKG/tests/draft.sc" --case "$PKG/tests/check-draft.json"
+          --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/install"
+      - name: The design-changed listener within half its fixed fuel, current and out of date (CamCraftLabs#566)
+        run: >-
+          python3 -I crates/moldability-plugin/ci/listener_check.py
+          --zip "$ZIP" --designs "$PKG/tests"
+          --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/listener"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: moldability-plugin
+          path: |
+            target/moldability-plugin/dist
+            target/moldability-plugin/out
+  moldability_page:
+    needs: changes
+    if: needs.changes.outputs.moldability_web == 'true'
+    runs-on: ubuntu-latest
+    # A few minutes with the engine of the design reader in the cache; its build without it.
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/rust-cache
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
+        with:
+          targets: wasm32-unknown-unknown
+          components: clippy, rustfmt
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - run: cargo fmt -p moldability-web --check
+      - run: cargo clippy -p moldability-web --all-targets -- -D warnings
+      - run: cargo test -p moldability-web
+      - name: The engine of the design reader (from the cache, or built; CamCraftLabs#430)
+        uses: ./.github/actions/design-reader
+      - name: Build the page, and the design reader where the site has it
+        run: |
+          sh crates/machinability-sc/build.sh target/labs/machinability/design-reader
+          sh crates/moldability-web/build.sh target/labs/moldability
+      - name: Size of the module
+        run: ls -l target/labs/moldability/*.wasm
+      - name: Build the CLI (the reference for the findings)
+        run: cargo build -p mold --release --locked
+      - name: Test the built page (every case of data/mold/expected.json, STL, links, the settings, the notices)
+        run: node crates/moldability-web/web/test.mjs target/labs/moldability target/release/mold
+      - name: Test SolidCraft designs (each gives the findings of its STEP export; CamCraftLabs#430)
+        run: node crates/moldability-web/web/test-designs.mjs target/labs target/release/mold
+      - name: Every sketch label inside its picture, none overlapping
+        run: node crates/machinability-web/web/svg-labels.mjs data/mold/pictures
+      - name: The part that the smoke test links is still the repository's (CamCraftLabs#429)
+        run: node --test crates/machinability-web/web/smoke-link.test.mjs
+      - name: Smoke test the page in headless Chrome (a part from a link needs the network)
+        run: node crates/moldability-web/web/smoke.mjs target/labs --no-bar
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: moldability-web
+          path: target/labs
+  nclint_page:
+    needs: changes
+    if: needs.changes.outputs.nclint_web == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/rust-cache
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
+        with:
+          targets: wasm32-unknown-unknown
+          components: clippy, rustfmt
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - run: cargo fmt -p nclint-web --check
+      - run: cargo clippy -p nclint-web --all-targets -- -D warnings
+      - run: cargo test -p nclint-web
+      - name: Build the page
+        run: sh crates/nclint-web/build.sh target/nclint-web
+      - name: Test the built page
+        run: node crates/nclint-web/web/test.mjs target/nclint-web
+      - name: Smoke test the page in headless Chrome
+        run: node crates/nclint-web/web/smoke.mjs target/nclint-web
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nclint-web
+          path: target/nclint-web
+  postcheck_page:
+    needs: changes
+    if: needs.changes.outputs.postcheck_web == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/rust-cache
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
+        with:
+          targets: wasm32-unknown-unknown
+          components: clippy, rustfmt
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - run: cargo fmt -p postcheck-web --check
+      - run: cargo clippy -p postcheck-web --all-targets -- -D warnings
+      - run: cargo test -p postcheck-web
+      - name: Build the page
+        run: sh crates/postcheck-web/build.sh target/postcheck-web
+      - name: Test the built page
+        run: node crates/postcheck-web/web/test.mjs target/postcheck-web
+      - name: Smoke test the page in headless Chrome
+        run: node crates/postcheck-web/web/smoke.mjs target/postcheck-web
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: postcheck-web
+          path: target/postcheck-web
+  docs-i18n:
+    needs: changes
+    if: needs.changes.outputs.docs_i18n == 'true'
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # CamCraftLabs#540: the runs of this group arrive in the order in which their `site` jobs end,
-      # not in commit order. Only the commit that main still has at its head is
-      # deployed; an older one is skipped, so it never goes over a newer one. A failed lookup stops
-      # the job: nothing is deployed on a guess. The check stays in this job, inside the concurrency
-      # group, so it reads the head when the run holds the group (a job before this one would check
-      # before the wait). A skipped run still records a deployment of the environment, with no URL
-      # (review of PR #541), so its job summary says that it deployed nothing.
-      - name: Only the newest commit is deployed
-        id: newest
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REF: heads/main
-          COMMIT: ${{ github.sha }}
-        run: |
-          head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/$REF" --jq .object.sha)
-          if ! printf '%s\n' "$head" | grep -Eqx '[0-9a-f]{40}'; then
-            echo "no commit for $REF: $head" >&2
-            exit 1
-          fi
-          if [ "$head" = "$COMMIT" ]; then
-            echo "deploy=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "::notice::not deployed: $REF is at $head, this run is for $COMMIT (the run of the newer commit deploys)"
-            echo "deploy=false" >> "$GITHUB_OUTPUT"
-            {
-              echo "### Not deployed"
-              echo "This run is for \`$COMMIT\`, but \`$REF\` is at \`$head\`: the run of that commit deploys."
-              echo "This job still shows as a deployment of its environment, with no URL. It deployed nothing."
-            } >> "$GITHUB_STEP_SUMMARY"
-          fi
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        if: steps.newest.outputs.deploy == 'true'
-        with:
-          node-version: "22"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        if: steps.newest.outputs.deploy == 'true'
         with:
           python-version: "3.12"
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        if: steps.newest.outputs.deploy == 'true'
+      - name: Pipeline tests (seeded faults, and plan to check on a small repository)
+        run: python3 -I -m unittest discover -s tools/docs-i18n/tests -p 'test_*.py' -v
+  pilot:
+    needs: changes
+    if: needs.changes.outputs.docs_i18n_pilot == 'true'
+    runs-on: ubuntu-latest
+    env:
+      CAMCRAFT: 1a74f4d42a5a5ab6aa53d997ccf10b1f3e9b7f98
+      SOLIDCRAFT: f04d12018cb3fda02edeb7afb546b40ea0396e3f
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          name: labs-pages
-          path: target/pages
-      # The token is in the env of the two wrangler steps only. They run wrangler and no script of
-      # this checkout; the steps after them read wrangler's files with scripts/site/pages.py, with
-      # no token (review of PR #392). They run in the runner's temp folder, not in the checkout, so
-      # npm and wrangler read no .npmrc, node_modules or wrangler.toml of the branch (review of
-      # PR #406).
-      - name: The Pages project (made on the first run; wrangler only)
-        if: steps.newest.outputs.deploy == 'true'
-        working-directory: ${{ runner.temp }}
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: CamCraft at the commit of the pilot
         run: |
-          list="$RUNNER_TEMP/projects.json"
-          npx --yes "$WRANGLER" pages project list --json > "$list"
-          # The list starts at its first line that opens with "[" (as pages.py reads it). Anything
-          # else (an error text, no list, a renamed "Project Name") stops here with its own message,
-          # not later as "already exists" from project create.
-          projects="$RUNNER_TEMP/projects-list.json"
-          sed -n '/^[[:space:]]*\[/,$p' "$list" > "$projects"
-          if ! jq -e 'type == "array"' "$projects" > /dev/null 2>&1; then
-            echo "wrangler pages project list --json gave no JSON list; the start of its output:" >&2
-            head -n 20 "$list" >&2
-            exit 1
-          fi
-          if ! jq -e 'all(.[]; has("Project Name"))' "$projects" > /dev/null; then
-            echo "wrangler's project list has an entry without \"Project Name\" (a new wrangler format?)" >&2
-            exit 1
-          fi
-          if ! jq -e --arg p "$PROJECT" 'any(.[]; ."Project Name" == $p)' "$projects" > /dev/null; then
-            echo "making the Pages project $PROJECT (production branch main)"
-            npx --yes "$WRANGLER" pages project create "$PROJECT" --production-branch main
-            npx --yes "$WRANGLER" pages project list --json > "$list"
-          fi
-      - name: The address of this deploy
-        if: steps.newest.outputs.deploy == 'true'
-        id: project
+          git init -q "$RUNNER_TEMP/camcraft"
+          git -C "$RUNNER_TEMP/camcraft" fetch -q --depth 1 https://github.com/NeoTech/Camcraft "$CAMCRAFT"
+      - name: Build the pages again and check them (glossary violations are listed, not fatal)
         run: |
-          list="$RUNNER_TEMP/projects.json"
-          domain=$(python3 -I scripts/site/pages.py domain "$list" "$PROJECT")
-          if [ -z "$domain" ]; then
-            echo "the Pages project $PROJECT is not in wrangler's project list" >&2
-            exit 1
-          fi
-          base="https://$domain/"
-          custom=$(python3 -I scripts/site/pages.py has-domain "$list" "$PROJECT" labs.craftydevs.org)
-          echo "project $PROJECT: $domain; this deploy: $base; custom domain labs.craftydevs.org added: $custom"
-          {
-            echo "domain=$domain"
-            echo "base=$base"
-            echo "custom=$custom"
-          } >> "$GITHUB_OUTPUT"
-      # A browser opens the address before the deploy and keeps its cache, like a visitor (the
-      # check of CamCraftLabs#329). Never fails: the first deploy has no old page.
-      - name: Live page before the deploy (headless Chrome, a snapshot of the old build)
-        if: steps.newest.outputs.deploy == 'true'
-        env:
-          BASE: ${{ steps.project.outputs.base }}
-        run: node crates/machinability-web/web/live-test.mjs before "${BASE}machinability/" --profile "$RUNNER_TEMP/live-profile" || true
-      - name: Deploy (wrangler pages deploy; wrangler only)
-        if: steps.newest.outputs.deploy == 'true'
-        working-directory: ${{ runner.temp }}
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          WRANGLER_OUTPUT_FILE_PATH="$RUNNER_TEMP/wrangler-output.jsonl" npx --yes "$WRANGLER" pages deploy "$GITHUB_WORKSPACE/target/pages" --project-name "$PROJECT" \
-            --branch "$BRANCH" --commit-hash "$GITHUB_SHA" --commit-message "CamCraftLabs CI $GITHUB_SHA"
-      - name: The address that the deploy updated (wrangler's output file)
-        if: steps.newest.outputs.deploy == 'true'
-        id: deploy
-        env:
-          BASE: ${{ steps.project.outputs.base }}
-        run: |
-          out="$RUNNER_TEMP/wrangler-output.jsonl"
-          python3 -I scripts/site/pages.py deployed "$out" > "$RUNNER_TEMP/deployed"
-          cat "$RUNNER_TEMP/deployed"
-          cat "$RUNNER_TEMP/deployed" >> "$GITHUB_OUTPUT"
-          echo "page=${BASE}machinability/" >> "$GITHUB_OUTPUT"
-      - name: Wait until the address serves this build (at most 5 minutes)
-        if: steps.newest.outputs.deploy == 'true'
-        env:
-          BASE: ${{ steps.project.outputs.base }}
-        run: |
-          for _ in $(seq 60); do
-            if curl -fsS -H 'Cache-Control: no-cache' "$BASE" | grep -q "$GITHUB_SHA"; then
-              echo "$BASE serves $GITHUB_SHA"
-              exit 0
-            fi
-            sleep 5
+          for cmd in build check; do
+            python3 -I tools/docs-i18n/docs_i18n.py "$cmd" --repo "$RUNNER_TEMP/camcraft" --ref "$CAMCRAFT" \
+              --path docs/user-guide --lang zh-CN --lang de --lang fr --lang ro \
+              --memory pilot/docs-i18n/memory --out pilot/docs-i18n/pages
           done
-          echo "$BASE does not serve $GITHUB_SHA after 5 minutes" >&2
-          exit 1
-      # The index can be new while another path still comes from the build before it, for some seconds
-      # after a deploy. --settle asks again, at most 5 minutes, until one whole pass is this build.
-      - name: Smoke test (HTTP 200, content type, the built pages and modules, cache headers)
-        if: steps.newest.outputs.deploy == 'true'
-        env:
-          BASE: ${{ steps.project.outputs.base }}
-        run: python3 -I scripts/site/smoke.py --follow --settle 300 "$BASE" target/pages $(python3 -I scripts/site/items.py target/pages)
-      - name: Cache headers of Pages (_headers; pages no-cache, versioned files a year, wasm type)
-        if: steps.newest.outputs.deploy == 'true'
-        env:
-          BASE: ${{ steps.project.outputs.base }}
-        run: python3 -I scripts/site/pages_check.py "$BASE" target/pages
-      # CamCraftLabs#338 item 6: the page loads its WebAssembly, checks a part, applies a fix and
-      # switches theme; a normal load in the browser that held the old build shows this build.
-      - name: Live page after the deploy (same browser profile, a normal load, check, fix, theme)
-        if: steps.newest.outputs.deploy == 'true'
-        env:
-          BASE: ${{ steps.project.outputs.base }}
-        run: node crates/machinability-web/web/live-test.mjs after "${BASE}machinability/" --profile "$RUNNER_TEMP/live-profile" --commit "$GITHUB_SHA"
-      - name: The custom domain labs.craftydevs.org (production; once the owner has added it)
-        if: steps.newest.outputs.deploy == 'true'
-        env:
-          CUSTOM: ${{ steps.project.outputs.custom }}
+      - name: The committed pages are the built pages
+        run: test -z "$(git status --porcelain pilot/docs-i18n)" || { git status --short; git diff --stat; exit 1; }
+      # The SolidCraft book pilot (pilot/scbook): the same pipeline, SolidCraft's catalogue and notice. Only the
+      # trees are fetched, then the app's catalogues in one request (about 600 small files; git would ask for them
+      # one by one, which takes minutes). Git fetches the few pages when the tool reads them.
+      - name: SolidCraft at the commit of the book pilot
         run: |
-          if [ "$CUSTOM" != yes ]; then
-            echo "::notice::labs.craftydevs.org is not a domain of the Pages project yet: the owner adds it (docs/site-deploy.md)"
-          elif ! python3 -I scripts/site/redirect_check.py live "$LABS_URL" . machinability/; then
-            echo "::warning::labs.craftydevs.org is added to the project but does not answer yet (DNS record or certificate pending; docs/site-deploy.md)"
-          else
-            python3 -I scripts/site/smoke.py --follow --settle 300 "$LABS_URL" target/pages $(python3 -I scripts/site/items.py target/pages)
-            python3 -I scripts/site/pages_check.py "$LABS_URL" target/pages
-            node crates/machinability-web/web/live-test.mjs after "${LABS_URL}machinability/" --profile "$RUNNER_TEMP/live-profile" --commit "$GITHUB_SHA"
+          git init -q "$RUNNER_TEMP/solidcraft"
+          git -C "$RUNNER_TEMP/solidcraft" remote add origin https://github.com/tangency-labs/solidcraft
+          git -C "$RUNNER_TEMP/solidcraft" fetch -q --depth 1 --filter=blob:none origin "$SOLIDCRAFT"
+          git -C "$RUNNER_TEMP/solidcraft" ls-tree -r --format="%(objectname)" "$SOLIDCRAFT" \
+            assets/locales/ crates/ui-text/locales/ > "$RUNNER_TEMP/catalogues"
+          git -C "$RUNNER_TEMP/solidcraft" fetch -q --depth 1 --no-tags --no-write-fetch-head \
+            --filter=blob:none --stdin origin < "$RUNNER_TEMP/catalogues"
+      - name: Build the book pilot again and check it (glossary violations are listed, not fatal)
+        run: |
+          for cmd in build check; do
+            python3 -I tools/docs-i18n/docs_i18n.py "$cmd" --repo "$RUNNER_TEMP/solidcraft" --ref "$SOLIDCRAFT" \
+              --path docs/book/src --project solidcraft --page introduction.md --page guide/getting-started.md \
+              --page guide/design-approach.md --page guide/parameters.md --lang zh-CN --lang de --lang fr \
+              --memory pilot/scbook/memory --out pilot/scbook
+          done
+      - name: The committed book pilot pages are the built pages
+        run: test -z "$(git status --porcelain pilot/scbook)" || { git status --short; git diff --stat; exit 1; }
+  indexed:
+    needs: changes
+    if: needs.changes.outputs.cl_check_indexed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      CAMCRAFT_COMMIT: bd6c63e61c8f56f9f9a2bfff4d67046f072c57c1
+      ORACLE_CONTAINER: labs-clcheck-ocl
+      OUT: clcheck-indexed-out
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/rust-cache
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: NeoTech/Camcraft
+          ref: ${{ env.CAMCRAFT_COMMIT }}
+          path: camcraft
+          persist-credentials: false
+          sparse-checkout: |
+            examples/catalog/3d/rough-finish
+            examples/catalog/3d/rest
+            examples/catalog/multiaxis/indexed
+            examples/catalog/multiaxis/wrapped
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
+      - name: Build cl-check
+        run: cargo build --release -p cl-check
+      - name: Indexed reader test against the pinned catalog
+        run: |
+          CAMCRAFT_CHECKOUT="$GITHUB_WORKSPACE/camcraft" \
+            cargo test -p cl-check --test indexed_catalog --test table_catalog -- --nocapture
+      - name: Start the OpenCAMLib oracle container
+        run: |
+          docker run -d --name "$ORACLE_CONTAINER" \
+            -v "$GITHUB_WORKSPACE/pilot/clcheck/py:/w/py:ro" \
+            -v "$GITHUB_WORKSPACE/camcraft:/w/cc:ro" \
+            python:3.11-slim sleep 3600
+          docker exec "$ORACLE_CONTAINER" \
+            python3 -m pip install --no-cache-dir --root-user-action=ignore \
+            opencamlib==2023.1.11 trimesh numpy scipy rtree
+          docker exec "$ORACLE_CONTAINER" \
+            python3 -c 'import opencamlib, trimesh; print(opencamlib.version(), trimesh.__version__)'
+      - name: Run the clean indexed catalog case
+        run: |
+          mkdir -p "$OUT"
+          status=0
+          target/release/cl-check run \
+            --cases pilot/clcheck/cases.toml \
+            --camcraft "$GITHUB_WORKSPACE/camcraft" \
+            --host local \
+            --case multiaxis/indexed \
+            --no-sim \
+            --format text \
+            --json "$OUT/clean.json" > "$OUT/clean.txt" 2> "$OUT/clean.err" || status=$?
+          cat "$OUT/clean.txt" "$OUT/clean.err"
+          if [ "$status" != 0 ] && [ "$status" != 1 ]; then
+            echo "clean indexed case failed with status $status" >&2
+            exit "$status"
           fi
-      - name: Summary
-        if: steps.newest.outputs.deploy == 'true'
-        env:
-          PAGE: ${{ steps.deploy.outputs.page }}
-          URL: ${{ steps.deploy.outputs.url }}
+          jq -e '
+            type == "array" and
+            length == 1 and
+            .[0].errors == [] and
+            (.[0].nc.stats.feed_moves > 0) and
+            (.[0].cl.stats.feed_moves > 0)
+          ' "$OUT/clean.json" > /dev/null
+          jq -ef pilot/clcheck/indexed-triage.jq \
+            --slurpfile baseline pilot/clcheck/indexed-known-findings.json \
+            --arg camcraft_commit "$CAMCRAFT_COMMIT" \
+            "$OUT/clean.json" > /dev/null
+          nc_findings=$(jq '[.[0].nc.findings[]] | length' "$OUT/clean.json")
+          cl_findings=$(jq '[.[0].cl.findings[]] | length' "$OUT/clean.json")
+          echo "indexed clean case: $nc_findings NC and $cl_findings CL findings triaged; 0 untriaged"
+      - name: Generate the indexed seeds
         run: |
-          {
-            echo "### Labs site on Cloudflare Pages ($BRANCH)"
-            echo ""
-            echo "- Machinability page: $PAGE"
-            echo "- This deployment: $URL"
-          } >> "$GITHUB_STEP_SUMMARY"
+          python3 -I pilot/clcheck/seed-faults.py \
+            "$GITHUB_WORKSPACE/camcraft" "$OUT/seed-input"
+      - name: Check the wrong-index-angle seed
+        run: |
+          # --no-cl skips the CL path check, not the posted-axis/CL comparison.
+          status=0
+          target/release/cl-check run \
+            --cases pilot/clcheck/seeded.toml \
+            --camcraft "$OUT/seed-input" \
+            --host local \
+            --case seed/indexed-wrong-angle \
+            --no-cl --no-sim \
+            --format text \
+            --json "$OUT/wrong-angle.json" > "$OUT/wrong-angle.txt" 2> "$OUT/wrong-angle.err" || status=$?
+          cat "$OUT/wrong-angle.txt" "$OUT/wrong-angle.err"
+          if [ "$status" -ne 1 ]; then
+            echo "wrong-index-angle seed: expected exit 1, got $status" >&2
+            exit 1
+          fi
+          jq -e '
+            def near($a; $b): (($a - $b) | fabs) <= 0.001;
+            .[0] as $report
+            | ([ $report.nc.findings[] | select(.kind == "axis_mismatch") ]) as $axis
+            | $report.errors == []
+              and ($axis | length) == 1
+              and $axis[0].line == 14
+              and $axis[0].op == "Front pocket"
+              and $axis[0].count == 30
+              and $axis[0].depth > 9.99 and $axis[0].depth < 10.01
+              and near($axis[0].at[0]; 10.243)
+              and near($axis[0].at[1]; -40.0)
+              and near($axis[0].at[2]; 12.743)
+          ' "$OUT/wrong-angle.json" > /dev/null
+          grep -F 'CLCHECK-AXIS-MISMATCH' "$OUT/wrong-angle.txt" > /dev/null
+      - name: Check the rotated-frame gouge seed
+        run: |
+          status=0
+          target/release/cl-check run \
+            --cases pilot/clcheck/seeded.toml \
+            --camcraft "$OUT/seed-input" \
+            --host local \
+            --case seed/indexed-rotated-gouge \
+            --no-cl --no-sim \
+            --format text \
+            --json "$OUT/rotated-gouge.json" > "$OUT/rotated-gouge.txt" 2> "$OUT/rotated-gouge.err" || status=$?
+          cat "$OUT/rotated-gouge.txt" "$OUT/rotated-gouge.err"
+          if [ "$status" -ne 1 ]; then
+            echo "rotated-gouge seed: expected exit 1, got $status" >&2
+            exit 1
+          fi
+          jq -e '
+            def entry_key:
+              [.source, .kind, .op, (.line | tostring), (.count | tostring)] | join("|");
+            def in_band($finding; $baseline):
+              $finding.depth >= $baseline.depth_min
+              and $finding.depth <= $baseline.depth_max;
+            def near($a; $b): (($a - $b) | fabs) <= 0.001;
+            def changed($finding):
+              $finding.kind == "gouge"
+              and $finding.op == "Front pocket"
+              and ($finding.line == 45 or $finding.line == 46);
+            .[0] as $report
+            | ($report.nc.findings | map(. + {source: "nc"})) as $actual
+            | ($baseline[0].findings | map(select(.source == "nc"))) as $expected
+            | ([ $actual[] | select(
+                .kind == "gouge" and .op == "Front pocket" and .line == 45
+              ) ]) as $seed
+            | ([ $expected[] | select(
+                .kind == "gouge" and .op == "Front pocket" and .line == 45
+              ) ]) as $clean
+            | ([ $actual[] | select(
+                .kind == "gouge" and .op == "Front pocket" and .line == 46
+              ) ]) as $neighbor
+            | ([ $expected[] | select(
+                .kind == "gouge" and .op == "Front pocket" and .line == 46
+              ) ]) as $clean_neighbor
+            | $report.errors == []
+              and ($seed | length) == 1
+              and ($clean | length) == 1
+              and ($neighbor | length) == 1
+              and ($clean_neighbor | length) == 1
+              and $seed[0].count == 9
+              and $seed[0].count != $clean[0].count
+              and $seed[0].depth > 2.29 and $seed[0].depth < 2.31
+              and near($seed[0].at[0]; -4.0)
+              and near($seed[0].at[1]; -12.7)
+              and near($seed[0].at[2]; -4.0)
+              and $seed[0].depth > $clean[0].depth_max + 0.2
+              and $neighbor[0].count == 9
+              and $neighbor[0].count != $clean_neighbor[0].count
+              and $neighbor[0].depth > 2.26 and $neighbor[0].depth < 2.27
+              and near($neighbor[0].at[0]; -4.2222)
+              and near($neighbor[0].at[1]; -12.7333)
+              and near($neighbor[0].at[2]; -4.0)
+              and $neighbor[0].depth > $clean_neighbor[0].depth_max + 0.2
+              and ($actual
+                    | map(select(changed(.) | not) | entry_key)
+                    | sort)
+                  == ($expected
+                    | map(select(changed(.) | not) | entry_key)
+                    | sort)
+              and all($actual[];
+                . as $finding
+                | if changed($finding)
+                  then true
+                  else
+                    ([ $expected[] | select(
+                        .kind == $finding.kind
+                        and .op == $finding.op
+                        and .line == $finding.line
+                        and .count == $finding.count
+                      ) ] | .[0]) as $entry
+                    | $entry != null and in_band($finding; $entry)
+                  end)
+          ' --slurpfile baseline pilot/clcheck/indexed-known-findings.json \
+            "$OUT/rotated-gouge.json" > /dev/null
+          grep -F 'CLCHECK-GOUGE' "$OUT/rotated-gouge.txt" > /dev/null
+      - name: Run the table (part-turning 4th axis) case and its seeds
+        run: |
+          # Exit 1 means findings; any other non-zero status stops the lane.
+          run_case() {
+            local name=$1 cases=$2 camcraft=$3 case=$4
+            shift 4
+            local status=0
+            target/release/cl-check run \
+              --cases "$cases" \
+              --camcraft "$camcraft" \
+              --host local \
+              --case "$case" \
+              --no-sim "$@" \
+              --format text \
+              --json "$OUT/$name.json" > "$OUT/$name.txt" 2> "$OUT/$name.err" || status=$?
+            cat "$OUT/$name.txt" "$OUT/$name.err"
+            if [ "$status" != 0 ] && [ "$status" != 1 ]; then
+              echo "$case failed with status $status" >&2
+              exit "$status"
+            fi
+          }
+          run_case table-clean pilot/clcheck/cases.toml \
+            "$GITHUB_WORKSPACE/camcraft" multiaxis/wrapped
+          run_case table-wrong-angle pilot/clcheck/seeded.toml \
+            "$OUT/seed-input" seed/table-wrong-angle --no-cl
+          run_case table-rotated-gouge pilot/clcheck/seeded.toml \
+            "$OUT/seed-input" seed/table-rotated-gouge --no-cl
+      - name: Check the clean table case against its pinned baseline
+        run: |
+          jq -e '
+            type == "array"
+            and length == 1
+            and .[0].errors == []
+            and .[0].nc.stats.feed_moves == 343
+            and .[0].nc.stats.simultaneous_moves == 9395
+            and (.[0].nc.stats.samples > 0)
+            and (.[0].cl.stats.feed_moves > 0)
+            and (.[0].cl.stats.simultaneous_moves > 0)
+            and ([.[0].nc.findings[] | select(.kind == "axis_mismatch")] | length) == 0
+          ' "$OUT/table-clean.json" > /dev/null
+          jq -ef pilot/clcheck/indexed-triage.jq \
+            --slurpfile baseline pilot/clcheck/table-known-findings.json \
+            --arg camcraft_commit "$CAMCRAFT_COMMIT" \
+            "$OUT/table-clean.json" > /dev/null
+          grep -F 'cl-check: note: multiaxis/wrapped: nc: 9395 feed moves turn the part' \
+            "$OUT/table-clean.err" > /dev/null
+          nc_findings=$(jq '[.[0].nc.findings[]] | length' "$OUT/table-clean.json")
+          cl_findings=$(jq '[.[0].cl.findings[]] | length' "$OUT/table-clean.json")
+          echo "table clean case: $nc_findings NC and $cl_findings CL findings triaged; 0 untriaged"
+      - name: Check the table wrong-index-angle seed
+        run: |
+          # The part is a solid of revolution: the wrong angle changes no
+          # drop-cutter result, so the axis finding is the only finding.
+          jq -e '
+            def near($a; $b): (($a - $b) | fabs) <= 0.001;
+            .[0] as $report
+            | $report.nc.findings as $all
+            | $report.errors == []
+              and ($all | length) == 1
+              and $all[0].kind == "axis_mismatch"
+              and $all[0].line == 3241
+              and $all[0].op == "Wrap finish"
+              and $all[0].count == 4
+              and $all[0].depth > 9.99 and $all[0].depth < 10.01
+              and near($all[0].at[0]; -10.0)
+              and near($all[0].at[1]; -10.1252)
+              and near($all[0].at[2]; 18.3978)
+          ' "$OUT/table-wrong-angle.json" > /dev/null
+          grep -F 'table-wrong-angle.nc:3241, operation Wrap finish, axis error' "$OUT/table-wrong-angle.txt" \
+            | grep -F 'CLCHECK-AXIS-MISMATCH' > /dev/null
+      - name: Check the table rotated-frame gouge seed
+        run: |
+          # The clean baseline is empty, so the seeded block and the block
+          # that climbs back out of it are the only findings. Its CL move no
+          # longer has a posted block with its pose: that is reported too.
+          jq -e '
+            def near($a; $b): (($a - $b) | fabs) <= 0.001;
+            .[0] as $report
+            | ($report.nc.findings | sort_by(.line)) as $all
+            | $report.errors == [
+                "nc: axis: 1 CL feed moves of operation 1 have no posted block with their pose (first: CL move 20)"
+              ]
+              and ($all | length) == 2
+              and all($all[]; .kind == "gouge" and .op == "Wrap finish" and .count == 4)
+              and $all[0].line == 3268
+              and $all[0].depth > 0.4995 and $all[0].depth < 0.5005
+              and near($all[0].at[0]; 8.648)
+              and near($all[0].at[1]; -4.6971)
+              and near($all[0].at[2]; 8.2564)
+              and $all[1].line == 3269
+              and $all[1].depth > 0.4282 and $all[1].depth < 0.4292
+          ' "$OUT/table-rotated-gouge.json" > /dev/null
+          grep -F 'CLCHECK-GOUGE' "$OUT/table-rotated-gouge.txt" > /dev/null
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: cl-check-indexed-lane
+          path: clcheck-indexed-out
+          if-no-files-found: ignore
+      - name: Remove the OpenCAMLib container
+        if: always()
+        run: docker rm -f "$ORACLE_CONTAINER" > /dev/null 2>&1 || true
+  gcode_rebuild:
+    needs: changes
+    if: needs.changes.outputs.gcode_rebuild == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/rust-cache
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
+      - name: Install SolidCraft 0.58.0 (digest checked)
+        run: sh tools/mold-make/install-solidcraft.sh "$RUNNER_TEMP/solidcraft"
+      - run: cargo build --release --locked -p gcode-sim --features step
+      - name: Rebuild the cases, make them in SolidCraft and compare
+        run: sh tools/gcode-rebuild/check.sh "$RUNNER_TEMP/gcode-rebuild"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gcode-rebuild-lane
+          path: ${{ runner.temp }}/gcode-rebuild
+  mold_make:
+    needs: changes
+    if: needs.changes.outputs.mold_make == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/rust-cache
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
+      - name: Build the STEP reader image
+        run: docker build -t camcraftlabs-step-reader tools/step-reader
+      - name: Install SolidCraft 0.58.0 (digest checked)
+        run: sh tools/mold-make/install-solidcraft.sh "$RUNNER_TEMP/solidcraft"
+      - run: cargo build --release -p mold
+      - name: Make the molds of the stored cases under SolidCraft
+        run: sh tools/mold-make/make.sh "$RUNNER_TEMP/mold-make"
+      - name: The fresh output against the stored output, and the void test on both
+        run: cargo test -p mold --test make_void
+        env:
+          MOLD_MAKE_FRESH: ${{ runner.temp }}/mold-make
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mold-make-lane
+          path: ${{ runner.temp }}/mold-make
+          if-no-files-found: ignore
+  postcheck_lane:
+    needs: changes
+    if: needs.changes.outputs.postcheck_lane == 'true'
+    runs-on: ubuntu-latest
+    env:
+      CAMCRAFT_REF: ${{ inputs.camcraft_ref || 'main' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/rust-cache
+      - name: Harness output isolation tests
+        run: python3 -I harness/postcheck-rs274/test_run.py
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: NeoTech/Camcraft
+          ref: ${{ env.CAMCRAFT_REF }}
+          path: camcraft
+          persist-credentials: false
+          sparse-checkout: |
+            crates/app/tests/golden/nc
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
+      - name: Comparison location regressions
+        run: python3 -I -m unittest discover -s harness/postcheck-rs274 -p 'test_*.py' -v
+      - name: Goldens of all four controls, no errors
+        env:
+          CAMCRAFT_GOLDENS: ${{ github.workspace }}/camcraft/crates/app/tests/golden/nc
+          CAMCRAFT_REQUIRE_GOLDENS: "1"
+        run: cargo test -p camcraft-postcheck --test goldens -- --nocapture
+      - name: Lists of programs
+        if: ${{ !cancelled() }}
+        run: |
+          cd camcraft/crates/app/tests/golden/nc
+          ls tormach/*.nc inch/tormach/*.nc synth_tormach.nc > "$GITHUB_WORKSPACE/tormach.txt"
+          ls linuxcnc/*.nc synth_linuxcnc.nc > "$GITHUB_WORKSPACE/linuxcnc.txt"
+          wc -l "$GITHUB_WORKSPACE/tormach.txt" "$GITHUB_WORKSPACE/linuxcnc.txt"
+      - name: PathPilot programs against rs274
+        if: ${{ !cancelled() }}
+        run: |
+          echo "NeoTech/Camcraft $CAMCRAFT_REF @ $(git -C camcraft rev-parse --short HEAD)"
+          sh harness/postcheck-rs274/run.sh camcraft/crates/app/tests/golden/nc tormach.txt out/tormach tormach-pathpilot -
+      - name: LinuxCNC programs against rs274
+        if: ${{ !cancelled() }}
+        run: sh harness/postcheck-rs274/run.sh camcraft/crates/app/tests/golden/nc linuxcnc.txt out/linuxcnc linuxcnc -
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: postcheck-lane
+          path: |
+            out/*/postcheck/compare.json
+            out/*/canon/rs274-version.txt
+          if-no-files-found: ignore
+  isolation:
+    needs: changes
+    if: needs.changes.outputs.interpreter_isolation == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Archive and orchestration tests
+        run: python3 -I -m unittest discover -s lane -p 'test_*.py' -v
+      - name: Both interpreter containers on a local sample
+        run: sh lane/test-interpreter-container.sh
+  schema_fingerprint:
+    needs: changes
+    if: needs.changes.outputs.schema_fingerprint == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CAMCRAFT_REF: main
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/rust-cache
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: NeoTech/Camcraft
+          ref: ${{ env.CAMCRAFT_REF }}
+          path: camcraft
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
+      - name: Crate tests
+        run: cargo test -p schema-fingerprint
+      - name: Build
+        run: cargo build --release -p schema-fingerprint
+      - name: Replay the last 20 saved-type merges (read-only; findings do not fail the lane)
+        run: |
+          mkdir -p schema-fingerprint-out
+          target/release/schema-fingerprint replay \
+            --checkout camcraft \
+            --ref main \
+            --count 20 \
+            --format json \
+            --output schema-fingerprint-out/replay.json \
+            --allow-findings
+      - name: Check the replay report
+        run: |
+          jq -e '
+            .schema_version == 1 and
+            (.rows | length) == 20 and
+            (.changes_found | type == "number") and
+            (.missing_bumps | type == "number") and
+            (.missing_fixtures | type == "number") and
+            (.findings | type == "array")
+          ' schema-fingerprint-out/replay.json
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: schema-fingerprint-lane
+          path: schema-fingerprint-out
+          if-no-files-found: ignore

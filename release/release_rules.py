@@ -3,7 +3,8 @@
 Release workflows publish only from this repository's main: the guard step comes
 first after a full checkout, the plugin source repository is fixed, and every job
 that can write runs in the `release` environment behind a guarded job. Used by
-test_release_guard.py. Original code.
+test_release_guard.py. Original code. The nc-lint release jobs moved from
+nclint-release.yml into plugin-release.yml in CamCraftLabs#860.
 """
 
 import glob
@@ -15,7 +16,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GUARD = "The tagged commit is on this repository's main"
 SOURCE = "Source commit"
 SOURCE_REPO = "mkinney/CamCraftLabs"
-NCLINT = os.path.join(ROOT, ".github", "workflows", "nclint-release.yml")
+# The nc-lint release jobs live in the plugin release workflow since CamCraftLabs#860.
+NCLINT = os.path.join(ROOT, ".github", "workflows", "plugin-release.yml")
 MACHINABILITY = os.path.join(ROOT, "release", "solidcraft-machinability", "repo", ".github", "workflows",
                              "release.yml")
 

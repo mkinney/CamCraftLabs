@@ -1,8 +1,9 @@
 """Release workflows publish only from this repository's main (CamCraftLabs#376).
 
-Runs the guard step of every release workflow (nc-lint's in this repository and
-the release workflow of each public plugin repository under release/*/repo/)
-against real git repositories: a tag on main passes, a tag on a side branch is
+Runs the guard step of every release workflow (the nc-lint release jobs, in
+this repository's plugin-release.yml since CamCraftLabs#860, and the release
+workflow of each public plugin repository under release/*/repo/) against real
+git repositories: a tag on main passes, a tag on a side branch is
 refused, and so is a tag on an unrelated history. Runs the plugin workflows'
 source.toml step too: another source repository is refused. Checks, with
 release_rules.problems, that the guard comes first and that every job that can
