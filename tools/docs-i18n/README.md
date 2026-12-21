@@ -159,7 +159,7 @@ SolidCraft's docs are an mdBook. With `--project solidcraft` ([mdbook.py](mdbook
 - **The menu.** In `SUMMARY.md` only the titles are translated. A title with the same words as a heading has the same
   record, so the two are equal. The menu gets no banner, notice or footer, because mdBook takes a link in it for a
   chapter; the pages have them. `check` compares the chapters, their order and their levels with the English menu, and
-  lists the chapters that have no file in the language's folder: mdBook stops at one, or writes an empty page.
+  fails and reports in `page_errors` the chapters that have no file in the language's folder: mdBook stops at one, or writes an empty page.
 - `<out>/<lang>` is then the `src` folder of a book in that language. Copy the pictures and films (`media`) and the pages
   that SolidCraft generates (`reference/commands.md`) into it yourself, and give the book its own `book.toml`.
 - `{{#title}}`, `{{#playground}}` and `{{#rustdoc_include}}` are an error; SolidCraft's book has none.
