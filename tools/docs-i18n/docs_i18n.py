@@ -242,6 +242,8 @@ def main(argv=None) -> int:
     pair.add_argument('source', help='English Markdown file')
     pair.add_argument('translation', help='translated Markdown file')
     a = ap.parse_args(argv)
+    if hasattr(a, 'lang'):
+        a.lang = list(dict.fromkeys(a.lang))
     try:
         if a.cmd == 'check-pair':
             with open(a.source, encoding='utf-8', newline='') as fh:
