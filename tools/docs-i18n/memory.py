@@ -19,6 +19,16 @@ def key(source: str) -> str:
     return hashlib.sha256(source.encode('utf-8')).hexdigest()[:16]
 
 
+def unique_fields(pairs: list[tuple[str, object]]) -> dict:
+    """Refuse ambiguous records, including escaped spellings of the same field."""
+    record = {}
+    for name, value in pairs:
+        if name in record:
+            raise ValueError('duplicate memory field: %s' % name)
+        record[name] = value
+    return record
+
+
 class Memory:
     def __init__(self, folder: str, lang: str):
         self.folder = os.path.join(folder, lang)
@@ -33,9 +43,11 @@ class Memory:
             for n, line in enumerate(fh, 1):
                 where = '%s line %d' % (name, n)
                 try:
-                    r = json.loads(line)
-                except ValueError as e:
+                    r = json.loads(line, object_pairs_hook=unique_fields)
+                except json.JSONDecodeError as e:
                     raise ValueError('%s: invalid memory JSON' % where) from e
+                except ValueError as e:
+                    raise ValueError('%s: %s' % (where, e)) from e
                 if (not isinstance(r, dict) or sorted(r) != sorted(KEYS)
                         or not all(isinstance(r[k], str) for k in KEYS if k != 'other_sense')
                         or not isinstance(r['other_sense'], list)

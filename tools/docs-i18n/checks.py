@@ -147,7 +147,7 @@ def text_errors(source: str, target: str, *kinds: str) -> list[str]:
     if not target.strip():
         return ['empty translation']
     errors = []
-    if '\n' in target or target != target.strip():
+    if '\n' in target or '\r' in target or target != target.strip():
         errors.append('line break or space at an end')
     a, b = drop_spans(source), drop_spans(target)
     errors += diff('numbers', numbers(a), numbers(b))
