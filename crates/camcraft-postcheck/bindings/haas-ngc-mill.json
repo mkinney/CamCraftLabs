@@ -100,6 +100,8 @@
      "fact": {"subject": "G150", "qualifier": "", "predicate": "requires_word", "object": "P", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 433}},
     {"check": "word", "word": {"codes": ["G44"], "letters": "H", "needed": true}, "severity": "warning",
      "fact": {"subject": "G44", "qualifier": "", "predicate": "requires_word", "object": "H", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 380}},
+    {"check": "word", "word": {"codes": ["G167"], "letters": "P", "needed": true}, "severity": "warning",
+     "fact": {"subject": "G167", "qualifier": "", "predicate": "requires_word", "object": "P", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 446}},
     {"check": "comp-plane", "codes": ["G18", "G19", "G41", "G42"], "planes": ["G18", "G19"], "severity": "error",
      "fact": {"subject": "cutter-comp", "qualifier": "", "predicate": "conflicts_with", "object": "G18 and G19 planes for G41/G42", "source": "Haas Mill Programming Workbook", "page": 62}},
     {"check": "code-under-comp", "codes": ["M00", "M01", "M02", "M30"], "severity": "error",
