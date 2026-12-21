@@ -135,8 +135,14 @@ def read_answer(path: str) -> list[dict]:
             row[field] = value
         return row
 
-    with open(path, encoding='utf-8') as fh:
-        rows = json.load(fh, object_pairs_hook=unique_fields)
+    try:
+        with open(path, encoding='utf-8') as fh:
+            rows = json.load(fh, object_pairs_hook=unique_fields)
+    except json.JSONDecodeError as e:
+        raise ValueError('%s: invalid answer JSON at line %d column %d: %s' %
+                         (path, e.lineno, e.colno, e.msg)) from e
+    except UnicodeDecodeError as e:
+        raise ValueError('%s: answer file is not valid UTF-8' % path) from e
     if not isinstance(rows, list):
         raise ValueError('%s: the answer is not a list of {"id", "text", "other_sense"}' % path)
     for n, r in enumerate(rows, 1):
