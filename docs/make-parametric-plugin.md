@@ -18,7 +18,7 @@ The decisions: [scan, groups and names](decisions/742-make-parametric.md),
 | Headless pictures | `crates/make-parametric-plugin/ci/pictures.py` |
 | Files of the release repository | `release/solidcraft-make-parametric/` |
 | Release, Workshop file, rehearsal | `release/solidcraft-machinability/{publish,workshop,rehearse}.py` |
-| CI | `.github/workflows/make-parametric-plugin.yml` |
+| CI | `.github/workflows/ci.yml` (the `make_parametric_plugin` lane; CamCraftLabs#860 folded it from `make-parametric-plugin.yml`) |
 
 ## Releasing
 

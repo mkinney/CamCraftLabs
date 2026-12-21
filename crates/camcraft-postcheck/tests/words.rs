@@ -129,3 +129,21 @@ fn each_control_covers_the_category() {
         assert!(r.not_covered().all(|c| c != Category::Words), "{control}");
     }
 }
+
+#[test]
+fn haas_g10_needs_its_own_l_word() {
+    let want = one(Severity::Warning, "G10 with no L word");
+    for body in ["G10 P1 X0", "G010 P1 X0 (L2)", "G10 L2 P1 X0\nG10 P1 X0"] {
+        let hits = found(HAAS, body);
+        assert_eq!(hits.len(), 1, "{body}");
+        assert_eq!(hits[0].1, want[0].1);
+        assert_eq!(hits[0].2, want[0].2);
+        assert_eq!(hits[0].0, if body.contains('\n') { 2 } else { 1 });
+    }
+    for body in ["G10 L2 P1 X0", "G10 L20 P1 X0", "G10 L0 P1", "G1 X0"] {
+        assert_eq!(found(HAAS, body), [], "{body}");
+    }
+    for control in [LINUXCNC, PATHPILOT, FANUC] {
+        assert_eq!(found(control, "G10 P1 X0"), [], "{control}");
+    }
+}

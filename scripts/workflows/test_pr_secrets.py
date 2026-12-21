@@ -100,8 +100,10 @@ class Check(unittest.TestCase):
         count, report = pr_secrets.check(ROOT)
         self.assertGreater(count, 2)
         self.assertEqual(report, [])
-        # The check does see the secrets of ci.yml: without the guard they are findings.
-        text = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        # The check does see the secrets of the deploy workflow: without the
+        # guard they are findings. The Pages deploy lives in labs-site.yml since
+        # CamCraftLabs#860 (it was the `pages` job of ci.yml).
+        text = (ROOT / ".github/workflows/labs-site.yml").read_text(encoding="utf-8")
         self.assertIn(pr_secrets.GUARD, text)
         self.assertEqual(len(pr_secrets.problems(text.replace(pr_secrets.GUARD, "always()"))), 4)
 

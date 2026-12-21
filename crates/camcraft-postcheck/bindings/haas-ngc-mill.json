@@ -74,6 +74,8 @@
 
     {"check": "word", "word": {"codes": ["G167"], "letters": "P", "needed": true}, "severity": "warning",
      "fact": {"subject": "G167", "qualifier": "", "predicate": "requires_word", "object": "P", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 446}},
+    {"check": "word", "word": {"codes": ["G10"], "letters": "L", "needed": true}, "severity": "warning",
+     "fact": {"subject": "G10", "qualifier": "", "predicate": "requires_word", "object": "L", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 367}},
     {"check": "word", "word": {"codes": ["M109"], "letters": "P", "needed": true}, "severity": "warning",
      "fact": {"subject": "M109", "qualifier": "", "predicate": "requires_word", "object": "P", "source": "Haas Mill Operator's Manual, Next Generation Control, 96-8210", "page": 489}},
     {"check": "word", "word": {"codes": ["G4"], "letters": "P", "needed": true}, "severity": "warning",
