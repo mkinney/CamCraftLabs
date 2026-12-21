@@ -12,7 +12,7 @@ All three are plain libraries (no binary, no Labs crate in their dependencies). 
 
 ## Check it first
 
-`scripts/foldin-check.sh <empty-dir> [<ref>]` does the whole copy below in a throwaway clone and runs `cargo check`, `cargo clippy --all-targets -- -D warnings` and the tests of all three crates with CamCraft's own settings. The workflow [`foldin.yml`](../.github/workflows/foldin.yml) runs it on every Labs PR that touches the crates, on `main`, and each night against CamCraft `main`. A red job means the crates would not drop in. The script also fails when CamCraft's `Cargo.lock` gains a package other than the three crates and the packages of [scripts/foldin-lock-allowlist.txt](../scripts/foldin-lock-allowlist.txt).
+`scripts/foldin-check.sh <empty-dir> [<ref>]` does the whole copy below in a throwaway clone and runs `cargo check`, `cargo clippy --all-targets -- -D warnings` and the tests of all three crates with CamCraft's own settings. The workflow [`nightly.yml`](../.github/workflows/nightly.yml) (the `foldin` job; CamCraftLabs#860 folded it from `foldin.yml`) runs it on every Labs PR that touches the crates, on `main`, and each night against CamCraft `main`. A red job means the crates would not drop in. The script also fails when CamCraft's `Cargo.lock` gains a package other than the three crates and the packages of [scripts/foldin-lock-allowlist.txt](../scripts/foldin-lock-allowlist.txt).
 
 ## Steps
 

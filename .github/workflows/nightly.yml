@@ -1,0 +1,461 @@
+# The nightly lanes (CamCraftLabs#860): the jobs that check this repository's
+# tools against NeoTech/Camcraft, and the daily stale-pull-request pass, in one
+# scheduled workflow. Each lane ran, before the fold, in a workflow file of its
+# own; the mapping is in docs/decisions/860-ci-workflow-fold.md. The lanes also
+# run on pull requests that touch their paths (the `changes` job below, with the
+# lists in scripts/workflows/lanes.py) and by hand, as before. CamCraft is
+# cloned read-only (sparse, no credentials kept) by every lane that reads it.
+name: nightly lanes
+on:
+  schedule:
+    # One clock for the whole workflow: the old files staggered the lanes at
+    # 03:23, 03:41, 03:53, 04:17 and 06:17 UTC; a workflow has one schedule.
+    - cron: "41 3 * * *"
+  workflow_dispatch:
+    inputs:
+      camcraft_ref:
+        description: NeoTech/Camcraft branch, tag or commit
+        default: main
+  pull_request:
+    paths:
+      - "crates/camcraft-*/**"
+      - "scripts/foldin-check.sh"
+      - ".github/workflows/nightly.yml"
+      - "docs/fold-in.md"
+      - "Cargo.*"
+      - "crates/cl-check/**"
+      - "crates/camproj-cache/**"
+      - "crates/camcraft-clcheck/**"
+      - "pilot/clcheck/multiaxis/**"
+      - "lane/interpreter-container.sh"
+      - "lane/extract-interpreter.py"
+      - "crates/nc-sim/**"
+      - "crates/ncfacts/**"
+      - "crates/findings/**"
+      - "crates/nc-lint/src/canon.rs"
+      - "crates/nc-lint/src/token.rs"
+      - "data/ncfacts/tormach-pathpilot.jsonl"
+      - "lane/nc-sim*"
+      - "machines/**"
+      - "crates/nc-lint/**"
+      - "data/ncfacts/**"
+      - "lane/**"
+      - "pilot/rs274-noise.toml"
+      - "pilot/grbl-noise.toml"
+      - "rules/**"
+      - "harness/never-crash/**"
+      - "crates/offset-check/**"
+      - "lane/offset-check.toml"
+  push:
+    branches: [main]
+    paths:
+      - "crates/camcraft-*/**"
+      - "scripts/foldin-check.sh"
+      - ".github/workflows/nightly.yml"
+permissions:
+  contents: read
+jobs:
+  changes:
+    # CamCraftLabs#860: which lanes this event starts. Each lane job of this workflow
+    # starts only when its own paths changed: its old workflow file filtered them, and a
+    # workflow cannot filter one job. The lists live in scripts/workflows/lanes.py.
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      foldin: ${{ steps.lanes.outputs.foldin }}
+      multiaxis: ${{ steps.lanes.outputs.multiaxis }}
+      nc_sim: ${{ steps.lanes.outputs.nc_sim }}
+      nclint_lane: ${{ steps.lanes.outputs.nclint_lane }}
+      never_crash: ${{ steps.lanes.outputs.never_crash }}
+      offset_check: ${{ steps.lanes.outputs.offset_check }}
+      stale_prs: ${{ steps.lanes.outputs.stale_prs }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: lanes
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: python3 -I scripts/workflows/lanes.py decide --group nightly --out "$GITHUB_OUTPUT"
+  lint:
+    needs: changes
+    if: needs.changes.outputs.nclint_lane == 'true'
+    runs-on: ubuntu-latest
+    env:
+      CAMCRAFT_REF: ${{ inputs.camcraft_ref || 'main' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/rust-cache
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: NeoTech/Camcraft
+          ref: ${{ env.CAMCRAFT_REF }}
+          path: camcraft
+          persist-credentials: false
+          sparse-checkout: |
+            examples/catalog
+            crates/app/tests/golden/nc
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
+      - run: cargo build --release
+      - name: Lint CamCraft goldens and catalog with the rules generated from ncfacts
+        run: |
+          label="NeoTech/Camcraft $CAMCRAFT_REF @ $(git -C camcraft rev-parse --short HEAD)"
+          target/release/nc-lint lane camcraft --partial --rules-dir rules/generated \
+            --report lane-report.md --label "$label"
+      - name: Generated rules are fresh and no fact has drifted
+        run: |
+          for s in rules/generated/spec/*.toml; do
+            c=$(basename "$s" .toml)
+            target/release/nc-lint gen rules/generated/spec/$c.toml --check rules/generated/$c.toml
+            target/release/nc-lint drift --rules rules/generated/$c.toml
+          done
+      - name: A seeded fault in a copy of a golden fails the generated lane
+        run: |
+          mkdir -p faulty/crates/app/tests/golden faulty/examples
+          cp -r camcraft/crates/app/tests/golden/nc faulty/crates/app/tests/golden/
+          cp -r camcraft/examples/catalog faulty/examples/
+          f=faulty/crates/app/tests/golden/nc/drill_peck.nc
+          sed -i 's/^\(G73 .*\) Q18\. /\1 /' "$f"
+          # The line comes from the file: CamCraft `main` may add or drop a block above it.
+          n=$(grep -n -m1 '^G73 X20\. Y10\. Z-24\. R0\. F60\.' "$f" | cut -d: -f1)
+          [ -n "$n" ] || { echo "fault not applied"; exit 1; }
+          if target/release/nc-lint lane faulty --partial --rules-dir rules/generated > faulty-run.txt; then
+            cat faulty-run.txt; echo "the lane passed on a faulty golden"; exit 1
+          fi
+          cat faulty-run.txt
+          grep -q "golden/nc/drill_peck.nc:$n: error\[FANUC-0IF-MC-06\]" faulty-run.txt
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nclint-lane-report
+          path: |
+            lane-report.md
+            faulty-run.txt
+          if-no-files-found: ignore
+
+  readback:
+    needs: changes
+    if: needs.changes.outputs.nclint_lane == 'true'
+    # Non-blocking: a red read-back does not fail the workflow.
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    env:
+      CAMCRAFT_REF: ${{ inputs.camcraft_ref || 'main' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/rust-cache
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: NeoTech/Camcraft
+          ref: ${{ env.CAMCRAFT_REF }}
+          path: camcraft
+          persist-credentials: false
+          sparse-checkout: |
+            examples/catalog
+            crates/app/tests/golden/nc
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
+      - run: cargo build --release
+      - name: rs274 read-back (LinuxCNC in a throwaway container)
+        run: sh lane/readback.sh camcraft readback-out -
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nclint-lane-readback
+          path: |
+            readback-out/readback.md
+            readback-out/readback.txt
+          if-no-files-found: ignore
+
+  grbl-readback:
+    needs: changes
+    if: needs.changes.outputs.nclint_lane == 'true'
+    # Non-blocking: a red read-back does not fail the workflow (CamCraftLabs#26).
+    # Runs the validator of grbl-sim (Grbl's own parser, GPL) in a throwaway
+    # container over the programs that lane/families.toml marks `grbl_sim`.
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 30
+    env:
+      CAMCRAFT_REF: ${{ inputs.camcraft_ref || 'main' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/rust-cache
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: NeoTech/Camcraft
+          ref: ${{ env.CAMCRAFT_REF }}
+          path: camcraft
+          persist-credentials: false
+          sparse-checkout: |
+            examples/catalog
+            crates/app/tests/golden/nc
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
+      - run: cargo build --release
+      - name: Grbl read-back (grbl-sim validator in a throwaway container)
+        run: sh lane/grbl-readback.sh camcraft grbl-readback-out -
+      - if: always()
+        name: Show every finding
+        run: cat grbl-readback-out/grbl-readback.txt || true
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nclint-lane-grbl-readback
+          path: |
+            grbl-readback-out/grbl-readback.md
+            grbl-readback-out/grbl-readback.txt
+            grbl-readback-out/sim
+          if-no-files-found: ignore
+  nc_sim:
+    needs: changes
+    if: needs.changes.outputs.nc_sim == 'true'
+    runs-on: ubuntu-latest
+    env:
+      CAMCRAFT_REF: ${{ inputs.camcraft_ref || 'main' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/rust-cache
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: NeoTech/Camcraft
+          ref: ${{ env.CAMCRAFT_REF }}
+          path: camcraft
+          persist-credentials: false
+          sparse-checkout: |
+            examples/catalog
+            crates/app/tests/golden/nc
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
+      - run: cargo build --release -p nc-sim
+      - name: Simulate, read back with rs274, check the seeded faults
+        run: |
+          LABEL="NeoTech/Camcraft $CAMCRAFT_REF @ $(git -C camcraft rev-parse --short HEAD)" \
+            sh lane/nc-sim.sh camcraft nc-sim-out -
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nc-sim-lane
+          path: |
+            nc-sim-out/report.md
+            nc-sim-out/programs.txt
+          if-no-files-found: ignore
+  offset_check:
+    needs: changes
+    if: needs.changes.outputs.offset_check == 'true'
+    runs-on: ubuntu-latest
+    env:
+      CAMCRAFT_REF: ${{ inputs.camcraft_ref || 'main' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/rust-cache
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: NeoTech/Camcraft
+          ref: ${{ env.CAMCRAFT_REF }}
+          path: camcraft
+          persist-credentials: false
+          sparse-checkout: |
+            examples/catalog
+            crates/app/tests/fixtures/sketch_chamfer_c274_whole.camproj
+            crates/app/tests/fixtures/sketch_chamfer_c274_picked.camproj
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
+      - run: cargo build --release -p offset-check
+      - name: Check the offsets
+        run: |
+          target/release/offset-check run --cases lane/offset-check.toml \
+            --catalog camcraft/examples/catalog --out offset-check-out \
+            --label "NeoTech/Camcraft $CAMCRAFT_REF @ $(git -C camcraft rev-parse --short HEAD)"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: offset-check-lane
+          path: offset-check-out
+          if-no-files-found: ignore
+  multiaxis:
+    needs: changes
+    if: needs.changes.outputs.multiaxis == 'true'
+    runs-on: ubuntu-latest
+    env:
+      CAMCRAFT_CHECKOUT: ${{ github.workspace }}/camcraft
+      CAMCRAFT_REF: ${{ inputs.camcraft_ref || 'main' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/rust-cache
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: NeoTech/Camcraft
+          ref: ${{ env.CAMCRAFT_REF }}
+          path: camcraft
+          persist-credentials: false
+          sparse-checkout: |
+            examples/catalog/multiaxis
+            assets/machines/tilthead.mch
+            assets/machines/tormach-770mx-microarc4.mch
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
+      - run: cargo build --release -p cl-check
+      - name: Run the catalog cases
+        run: |
+          set -o pipefail
+          target/release/cl-check multiaxis-catalog \
+            --cases pilot/clcheck/multiaxis/catalog.toml \
+            --checkout "$CAMCRAFT_CHECKOUT" \
+            --triage pilot/clcheck/multiaxis/triage.toml \
+            | tee clcheck-multiaxis-lane.txt
+      - name: Seeded faults and table-table proof
+        run: cargo test --release -p cl-check --test multiaxis_seeded --test multiaxis_catalog_run
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: clcheck-multiaxis-lane
+          path: clcheck-multiaxis-lane.txt
+          if-no-files-found: ignore
+  short:
+    needs: changes
+    if: needs.changes.outputs.never_crash == 'true'
+    runs-on: ubuntu-latest
+    env:
+      CAMCRAFT_REF: ${{ inputs.camcraft_ref || 'main' }}
+      CARGO_TERM_COLOR: never
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: NeoTech/Camcraft
+          ref: ${{ env.CAMCRAFT_REF }}
+          path: scratch/camcraft
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
+        with:
+          components: clippy, rustfmt
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            harness/never-crash/target
+          key: never-crash-${{ hashFiles('harness/never-crash/Cargo.lock') }}-${{ hashFiles('scratch/camcraft/Cargo.lock') }}
+          restore-keys: never-crash-
+      - name: Format and lint the harness
+        working-directory: harness/never-crash
+        run: |
+          cargo fmt --check
+          cargo fmt --check --manifest-path fuzz/Cargo.toml
+          cargo clippy --all-targets -- -D warnings
+      - name: Short lane
+        run: sh harness/never-crash/run.sh short
+
+  fuzz:
+    needs: changes
+    if: needs.changes.outputs.never_crash == 'true'
+    runs-on: ubuntu-latest
+    # about 44 minutes of build, and at night 11 targets of 300 s
+    timeout-minutes: 150
+    env:
+      FUZZ_SECS: ${{ github.event_name == 'pull_request' && '15' || '300' }}
+      # The runner shuts down (exit 143) while it builds the large kernel
+      # crates, with two rustc jobs too: one job at a time, swap space (first
+      # step), and no sanitizer (Rust code is memory-safe; panics and overflow
+      # checks still abort).
+      CARGO_BUILD_JOBS: "1"
+      CAMCRAFT_REF: ${{ inputs.camcraft_ref || 'main' }}
+      CARGO_TERM_COLOR: never
+    steps:
+      - name: Add swap space for the kernel build
+        run: |
+          sudo fallocate -l 12G /mnt/never-crash.swap
+          sudo chmod 600 /mnt/never-crash.swap
+          sudo mkswap /mnt/never-crash.swap
+          sudo swapon /mnt/never-crash.swap
+          free -h
+          df -h / /mnt
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: NeoTech/Camcraft
+          ref: ${{ env.CAMCRAFT_REF }}
+          path: scratch/camcraft
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
+        with:
+          toolchain: nightly
+      - name: Install cargo-fuzz
+        run: cargo install cargo-fuzz --locked
+      - name: Build the fuzz targets
+        working-directory: harness/never-crash/fuzz
+        run: cargo +nightly fuzz build --sanitizer none
+      - name: Fuzz every target
+        # On a pull request this is a smoke run: a finding in CamCraft is
+        # reported (log and artifact) but does not fail the pull request. The
+        # nightly run fails on it.
+        continue-on-error: ${{ github.event_name == 'pull_request' }}
+        run: sh harness/never-crash/run.sh fuzz "$FUZZ_SECS"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: never-crash-fuzz-artifacts
+          path: harness/never-crash/fuzz/artifacts
+          if-no-files-found: ignore
+
+  long:
+    needs: changes
+    # Nightly and by hand only.
+    if: needs.changes.outputs.never_crash == 'true' && (github.event_name != 'pull_request')
+
+    runs-on: ubuntu-latest
+    env:
+      CAMCRAFT_REF: ${{ inputs.camcraft_ref || 'main' }}
+      CARGO_TERM_COLOR: never
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: NeoTech/Camcraft
+          ref: ${{ env.CAMCRAFT_REF }}
+          path: scratch/camcraft
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
+      - name: Long property run
+        run: sh harness/never-crash/run.sh long 20000
+  foldin:
+    needs: changes
+    if: needs.changes.outputs.foldin == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
+        with:
+          components: clippy
+      - name: Fold-in check against CamCraft
+        env:
+          CAMCRAFT_REF: ${{ inputs.camcraft_ref || 'main' }}
+        run: bash scripts/foldin-check.sh "$RUNNER_TEMP/foldin" "$CAMCRAFT_REF"
+  stale:
+    needs: changes
+    if: needs.changes.outputs.stale_prs == 'true' && (github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    # The stale pass is the one nightly job that writes: it comments and labels
+    # (CamCraftLabs#630). It runs the code of main only; it never pushes.
+    permissions:
+      contents: read
+      checks: read
+      statuses: read
+      issues: write
+      pull-requests: write
+    concurrency:
+      group: stale-prs
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Flag conflicting and stale pull requests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I scripts/prs/stale.py --repo "$GITHUB_REPOSITORY"

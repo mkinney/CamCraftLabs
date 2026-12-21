@@ -52,23 +52,28 @@ class WorkflowTests(unittest.TestCase):
     def test_every_action_is_pinned_by_commit_sha(self):
         uses = re.findall(r"(?m)^\s*- uses: (\S+)", self.code)
         self.assertTrue(uses)
-        # The one action of this repository (CamCraftLabs#430): the actions that it uses are pinned too.
+        # The actions of this repository (CamCraftLabs#430, #860): the actions that they use are pinned too.
         local = [u for u in uses if u.startswith("./")]
-        self.assertEqual(local, ["./.github/actions/design-reader"])
-        action = (ROOT / local[0] / "action.yml").read_text(encoding="utf-8")
-        inner = re.findall(r"(?m)^\s*(?:- )?uses: (\S+)", action)
-        self.assertEqual(len(inner), 2)
+        self.assertEqual(local, ["./.github/actions/design-reader", "./.github/actions/rust-cache"])
+        inner = []
+        for name in local:
+            action = (ROOT / name / "action.yml").read_text(encoding="utf-8")
+            inner += re.findall(r"(?m)^\s*(?:- )?uses: (\S+)", action)
+            self.assertNotIn("secrets.", action)
+        self.assertEqual(len(inner), 3)  # the design reader's two, the cache action's one
         for u in [u for u in uses if u not in local] + inner:
             self.assertRegex(u, r"^[\w.-]+/[\w./-]+@[0-9a-f]{40}$", u)
-        self.assertNotIn("secrets.", action)
 
     def test_job_uses_the_environment_and_only_main(self):
         self.assertIn("environment: labs-site", self.code)
         self.assertIn("github.ref == 'refs/heads/main'", self.code)
 
-    def test_secrets_are_the_three_the_owner_makes_and_no_path_secret(self):
+    def test_secrets_are_the_ones_the_owner_makes_and_no_path_secret(self):
         names = set(re.findall(r"secrets\.([A-Z_]+)", self.code))
-        self.assertEqual(names, {"DEPLOY_KEY", "KNOWN_HOSTS", "DEPLOY_HOST"})
+        # The DreamHost key trio, and the two Cloudflare secrets of the `pages` job
+        # (CamCraftLabs#338, #759, #860): scripts/workflows/pr_secrets.py holds their guard.
+        self.assertEqual(names, {"DEPLOY_KEY", "KNOWN_HOSTS", "DEPLOY_HOST",
+                                 "CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"})
         self.assertNotIn("DEPLOY_PATH", self.text)
         # The one variable is the owner's switch to the redirect (CamCraftLabs#338, test_redirect.py).
         self.assertEqual(set(re.findall(r"vars\.([A-Z_]+)", self.code)), {"LABS_PAGES_REDIRECT"})
@@ -129,7 +134,8 @@ class WorkflowTests(unittest.TestCase):
 
     def test_no_server_host_user_or_path_in_the_repo_files_of_this_change(self):
         text = self.text + (ROOT / "docs" / "site-deploy.md").read_text(encoding="utf-8")
-        self.assertNotRegex(text, r"[\w.-]+@[\w-]+\.[\w.-]+")  # user@host.tld
+        # user@host.tld; an npm version pin such as `wrangler@4.173.1` is not an address.
+        self.assertNotRegex(text, r"[\w.-]+@[\w-]+\.[A-Za-z]{2,}")
         self.assertNotRegex(text, r"/Users/|/home/(?!runner)")
 
 

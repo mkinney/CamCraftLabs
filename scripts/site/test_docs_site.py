@@ -24,7 +24,8 @@ import docs_site as ds  # noqa: E402
 import sitelib as sl  # noqa: E402
 
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
-LANGS = ("zh-CN", "de", "fr")
+LANGS = ("zh-CN", "de", "fr")  # both pilots
+CAMCRAFT_LANGS = LANGS + ("ro",)  # the user guide also in Romanian (CamCraftLabs#883)
 CAMCRAFT_PAGES = ("agie-wire-edm", "brother-hs70a-first-test", "contour-whole-model", "solidcraft-camcraft-mcp",
                   "start-options", "themes", "vendor-fixtures", "work-origin")
 SOLIDCRAFT_PAGES = ("introduction", "guide/getting-started", "guide/design-approach", "guide/parameters")
@@ -56,19 +57,20 @@ class PilotSiteTests(unittest.TestCase):
         return (self.out / site / "index.html").read_text(encoding="utf-8")
 
     def translated(self):
-        for lang in LANGS:
+        for lang in CAMCRAFT_LANGS:
             for name in CAMCRAFT_PAGES:
                 yield "camcraft", lang, name, dl.CAMCRAFT.official(name + ".md")
+        for lang in LANGS:
             for name in SOLIDCRAFT_PAGES:
                 yield "solidcraft", lang, name, dl.SOLIDCRAFT.official(name + ".md")
 
     def test_the_addresses(self):
         got = sorted(p.parent.relative_to(self.out).as_posix() for p in (self.out / "docs").rglob("index.html"))
         want = ["docs", "docs/camcraft", "docs/solidcraft", "docs/solidcraft/licence"]
-        want += [f"docs/{p}/{lang}" for p in ("camcraft", "solidcraft") for lang in LANGS]
+        want += [f"docs/camcraft/{lang}" for lang in CAMCRAFT_LANGS] + [f"docs/solidcraft/{lang}" for lang in LANGS]
         want += [f"docs/{p}/{lang}/{name}" for p, lang, name, _ in self.translated()]
         self.assertEqual(got, sorted(want))
-        self.assertEqual(len(list(self.translated())), 36)
+        self.assertEqual(len(list(self.translated())), 44)
 
     def test_the_output_check_passes(self):
         self.assertEqual(dc.check(self.out), [])
@@ -122,6 +124,9 @@ class PilotSiteTests(unittest.TestCase):
             self.assertIn(f'<p lang="{lang}">', html)
             self.assertIn(f'<a href="camcraft/{lang}/">', html)
             self.assertIn(f'<a href="solidcraft/{lang}/">', html)
+        # A language of one pilot only: listed under that project; the joint banner has the languages of both.
+        self.assertIn('<a href="camcraft/ro/">', html)
+        self.assertNotIn('<a href="solidcraft/ro/">', html)
         for home in (dl.CAMCRAFT.home, dl.SOLIDCRAFT.home):
             self.assertIn(f'href="{home}"', html)
         self.assertIn("not affiliated with Tangency Labs", html)
