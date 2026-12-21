@@ -26,7 +26,46 @@ class Termbase(unittest.TestCase):
         self.assertEqual(tb.show('undercut', rows).splitlines()[0], 'undercut: ' + canonical)
         self.assertEqual(rows[0]['meaning'], original)
         self.assertIn(original, tb.to_tsv(rows))
+        self.assertIn('    Source meaning: ' + original, tb.show('undercut', rows))
 
+    def test_lookup_labels_only_different_source_meanings_without_mutating_rows(self):
+        meaning = tb.meanings(tb.GLOSSARY)['undercut']
+        common = dict(language='de', native_term='candidate', confidence='low',
+                      source='test source', note='review this', meaning=meaning)
+        rows = [common, dict(common, meaning='a narrower source sense')]
+        before = tb.to_tsv([dict(r, rank='1', term='undercut', origin='agent') for r in rows])
+        shown = tb.show('undercut', rows)
+        self.assertEqual(shown.count('Source meaning:'), 1)
+        self.assertIn('[low, test source] review this\n    Source meaning: a narrower source sense', shown)
+        self.assertEqual(before, tb.to_tsv([
+            dict(r, rank='1', term='undercut', origin='agent') for r in rows]))
+
+
+    def test_product_lookup_shows_sense_context_without_changing_export(self):
+        rows = self.rows('de', 'gate')
+        before = tb.to_tsv(rows)
+        text = tb.show('gate', rows)
+        self.assertIn('Context: molding; products: moldability; translation risk: high', text)
+        self.assertIn('Distinguish from: runner; a door or barrier; logic gate', text)
+        self.assertEqual(tb.to_tsv(rows), before)
+        code, out, _ = self.run_main('lookup', 'GATE', '--lang', 'de')
+        self.assertEqual(code, 0)
+        self.assertIn('Distinguish from:', out)
+        self.assertIn(rows[0]['native_term'], out)
+
+    def test_product_without_confusions_shows_context_only(self):
+        text = tb.show('mold', self.rows('de', 'mold'))
+        self.assertIn('products: machinability+moldability', text)
+        self.assertIn('translation risk: medium', text)
+        self.assertNotIn('Distinguish from:', text)
+
+    def test_optional_product_list_keeps_legacy_display(self):
+        rows = self.rows('ro', 'setup')
+        with tempfile.TemporaryDirectory() as folder:
+            text = tb.show('setup', rows, folder)
+        self.assertEqual(text.splitlines()[0], 'setup: ' + rows[0]['meaning'])
+        self.assertNotIn('Context:', text)
+        self.assertIn(rows[0]['native_term'], text.splitlines()[1])
 
     def rows(self, lang, term=None):
         return [r for r in tb.language_rows(tb.GLOSSARY, lang) if term in (None, r['term'])]
@@ -98,6 +137,40 @@ class Termbase(unittest.TestCase):
             terms = [r['term'] for r in tsv(best)]
             self.assertEqual(len(terms), len(set(terms)))
             self.assertGreaterEqual(len(terms), 300)
+
+    def test_export_preserves_existing_files_and_symlink_targets(self):
+        with tempfile.TemporaryDirectory() as d:
+            saved = os.path.join(d, 'saved.tsv')
+            with open(saved, 'w', encoding='utf-8') as fh:
+                fh.write('saved human terminology\n')
+            link = os.path.join(d, 'link.tsv')
+            os.symlink(saved, link)
+            missing = os.path.join(d, 'missing.tsv')
+            dangling = os.path.join(d, 'dangling.tsv')
+            os.symlink(missing, dangling)
+            for path in (saved, link, dangling):
+                with self.subTest(path=path):
+                    code, _, err = self.run_main('export', '--lang', 'de', '--out', path)
+                    self.assertEqual(code, 1)
+                    self.assertIn('cannot read or export termbase:', err)
+            with open(saved, encoding='utf-8') as fh:
+                self.assertEqual(fh.read(), 'saved human terminology\n')
+            self.assertTrue(os.path.islink(link))
+            self.assertTrue(os.path.islink(dangling))
+            self.assertFalse(os.path.exists(missing))
+
+    def test_missing_input_or_output_folder_is_a_clean_error(self):
+        with tempfile.TemporaryDirectory() as d:
+            output = os.path.join(d, 'export.tsv')
+            code, _, err = self.run_main('--glossary', os.path.join(d, 'absent'),
+                                         'export', '--out', output)
+            self.assertEqual(code, 1)
+            self.assertIn('cannot read or export termbase:', err)
+            self.assertFalse(os.path.exists(output))
+            code, _, err = self.run_main('export', '--lang', 'de',
+                                         '--out', os.path.join(d, 'absent', 'export.tsv'))
+            self.assertEqual(code, 1)
+            self.assertIn('cannot read or export termbase:', err)
 
     def test_lookup_prints_the_term_or_says_what_is_wrong(self):
         code, out, _ = self.run_main('lookup', 'SETUP', '--lang', 'ro')

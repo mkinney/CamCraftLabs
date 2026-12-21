@@ -120,25 +120,23 @@ def meanings(gdir):
 def show(term, rows, gdir=GLOSSARY):
     meaning = meanings(gdir).get(term, rows[0]['meaning'])
     lines = ['%s: %s' % (term, meaning)]
+    product = next((r for r in tsv(os.path.join(gdir, 'terms-products.tsv'))
+                    if r['term'] == term), None)
+    if product:
+        lines.append('  Context: %s; products: %s; translation risk: %s' %
+                     (product['domain'], product['projects'], product['risk']))
+        if product['confused_with']:
+            lines.append('  Distinguish from: ' + product['confused_with'])
     for r in rows:
         line = '  %-6s %s  [%s, %s]' % (r['language'], r['native_term'] or '-', r['confidence'], r['source'] or 'none')
         lines.append(line + (' ' + r['note'] if r['note'] else ''))
+        if r['meaning'] != meaning:
+            lines.append('    Source meaning: ' + r['meaning'])
     return '\n'.join(lines)
 
 
-def main(argv=None):
-    ap = argparse.ArgumentParser(description='The shop-term glossary as one termbase.')
-    ap.add_argument('--glossary', default=GLOSSARY, help='the data/glossary directory')
-    sub = ap.add_subparsers(dest='cmd', required=True)
-    look = sub.add_parser('lookup', help='print every native term for one English term')
-    look.add_argument('term')
-    exp = sub.add_parser('export', help='write one TSV')
-    exp.add_argument('--out', required=True, help='the file to write')
-    exp.add_argument('--best', action='store_true', help='one row per term and language')
-    for p in (look, exp):
-        p.add_argument('--lang', action='append', help='a language; repeat for more (default: all)')
-    args = ap.parse_args(argv)
-
+def run(args):
+    """Read the glossary before exclusively creating a new export."""
     known = languages(args.glossary)
     for lang in args.lang or []:
         if lang not in known:
@@ -159,10 +157,30 @@ def main(argv=None):
     for lang in langs:
         found = language_rows(args.glossary, lang)
         rows.extend(best_rows(found) if args.best else found)
-    with open(args.out, 'w', encoding='utf-8', newline='\n') as fh:
+    with open(args.out, 'x', encoding='utf-8', newline='\n') as fh:
         fh.write(to_tsv(rows))
     print('%s: %d rows, %d languages' % (args.out, len(rows), len(langs)))
     return 0
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description='The shop-term glossary as one termbase.')
+    ap.add_argument('--glossary', default=GLOSSARY, help='the data/glossary directory')
+    sub = ap.add_subparsers(dest='cmd', required=True)
+    look = sub.add_parser('lookup', help='print every native term for one English term')
+    look.add_argument('term')
+    exp = sub.add_parser('export', help='write one TSV')
+    exp.add_argument('--out', required=True, help='the file to write')
+    exp.add_argument('--best', action='store_true', help='one row per term and language')
+    for p in (look, exp):
+        p.add_argument('--lang', action='append', help='a language; repeat for more (default: all)')
+    args = ap.parse_args(argv)
+
+    try:
+        return run(args)
+    except (OSError, UnicodeError) as exc:
+        print('cannot read or export termbase: %s' % exc, file=sys.stderr)
+        return 1
 
 
 if __name__ == '__main__':
