@@ -7,6 +7,12 @@ publishes as the release notes. An entry that waits for a release is a file in `
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-21
+
+- A design with more than 200,000 mesh triangles is refused as soon as the reader passes that number. Before, every face was meshed first, which could use up the plugin's memory and stop it with SolidCraft's own message (CamCraftLabs#760).
+- The book pages cited by six rules (bored holes, crossing holes, small holes, slot depth, sheet-metal features and sheet bends) have been read and checked, so their findings no longer count as unverified. No limit changed; some notes on finishing methods and aluminium ratings are worded more exactly (CamCraftLabs#589).
+- The update needs no new SolidCraft permission.
+
 ## [0.4.0] - 2026-12-19
 
 - New check: a counterbore that does not fit its cap screw (MACH-CBORE, a note). The clearance hole names the socket head cap screw, metric or inch (1960 series); the counterbore should then be that screw's counterbore diameter (within 0.25 mm) and at least as deep as its head. The note names the nearest screw. A stepped bore whose smaller hole fits no screw, such as a bearing seat, gives no finding. A counterbore of the right size, and its clearance hole, are no longer "not a common drill size" (CamCraftLabs#640).
