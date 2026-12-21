@@ -48,6 +48,50 @@ fn selector_must_be_in_the_call_block() {
     );
 }
 
+/// The stored NGC mill manual facts (96-8210, PDF p. 486) name the path as the alternative to P.
+#[test]
+fn a_program_path_after_the_call_is_a_selector() {
+    for block in [
+        "M98 (USB0/O00100)",
+        "m098(USB0/My Parts/O00100.nc) L2",
+        "N10 (call) M98 (USB0/O00100) ; note",
+    ] {
+        let r = report("haas-ngc-mill", block);
+        assert!(missing("haas-ngc-mill", block).is_empty(), "{block}");
+        // the call itself is still listed as not followed
+        assert!(
+            r.skipped.iter().any(|s| s.reason.contains("not followed")),
+            "{block}"
+        );
+    }
+}
+
+#[test]
+fn other_parentheses_are_not_a_selector() {
+    for block in [
+        "M98 (call the pocket program)",
+        "M98 (O00100)",
+        "M98 (/O00100)",
+        "M98 (USB0/o00100)",
+        "M98 (USB0/O100)",
+        "M98 (USB0/O00100 pocket)",
+        "M98 ;(USB0/O00100)",
+        "(USB0/O00100) M98",
+        "M98 (pocket) (USB0/O00100)",
+        "M98 L2 (USB0/O00100)",
+    ] {
+        assert_eq!(missing("haas-ngc-mill", block), [1], "{block}");
+    }
+    // a path that is never closed makes the whole block unread, and the report lists it
+    assert_eq!(
+        report("haas-ngc-mill", "M98 (USB0/O00100\n").skipped.len(),
+        1
+    );
+    // a path selects a program for M98 only
+    let r = report("haas-ngc-mill", "G4 (USB0/O00100)\n");
+    assert!(r.findings.iter().any(|f| f.check == "word-needed"));
+}
+
 #[test]
 fn numeric_presence_does_not_validate_program_numbers() {
     for p in ["100", "0", "-1", "1.5"] {

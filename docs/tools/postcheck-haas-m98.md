@@ -17,6 +17,12 @@ M98 P100
 
 The first line produces `M98 with no P word`; the second supplies the selector.
 A P in a comment, after a semicolon, or in an earlier block does not count.
+
+A program path in parentheses right after the code, such as
+`M98 (USB0/O00100)`, takes the place of P (stored page-checked NGC mill manual
+96-8210 Rev V facts, PDF p. 486). The last part must be a capital `O` with five
+digits, with or without `.nc`. Any other text in parentheses is a comment, and
+the warning stays. The check does not look for the file.
 Lowercase and zero-padded codes are accepted.
 
 This checks numeric presence only. It does not validate program numbers, locate
