@@ -22,11 +22,15 @@ def rows(glossary, language, high_risk=False, domains=None):
     if not terms:
         raise ValueError('no product terms in ' + source)
     required = set(COLUMNS[:7])
+    seen = set()
     for term in terms:
         missing = required - term.keys()
         if missing:
             raise ValueError('missing product terms columns in %s: %s' %
                              (source, ', '.join(sorted(missing))))
+        if term['term'] in seen:
+            raise ValueError('duplicate product term in %s: %s' % (source, term['term']))
+        seen.add(term['term'])
     unknown = set(domains or []) - {term['domain'] for term in terms}
     if unknown:
         raise ValueError('unknown product domain: ' + ', '.join(sorted(unknown)))

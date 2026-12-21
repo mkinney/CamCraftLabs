@@ -148,6 +148,29 @@ class ProductReview(unittest.TestCase):
             self.assertFalse(path.exists())
             self.assertIn('cannot export product review', err.getvalue())
 
+    def test_duplicate_term_is_refused_even_outside_selected_domain(self):
+        with tempfile.TemporaryDirectory() as folder:
+            glossary = Path(folder) / 'glossary'
+            glossary.mkdir()
+            (glossary / 'de.tsv').write_text('rank\tterm\tmeaning\n', encoding='utf-8')
+            fields = review.COLUMNS[:7]
+            source = glossary / 'terms-products.tsv'
+            with source.open('w', encoding='utf-8', newline='') as stream:
+                writer = csv.writer(stream, delimiter='\t')
+                writer.writerow(fields)
+                writer.writerow(['1', 'core', 'inner mold shape', 'molding',
+                                 'moldability', 'high', 'cavity'])
+                writer.writerow(['2', 'core', 'casting insert', 'casting',
+                                 'moldability', 'high', 'cavity'])
+            for index, filters in enumerate(([], ['--domain', 'molding'], ['--high-risk'])):
+                with self.subTest(filters=filters), contextlib.redirect_stderr(io.StringIO()) as err:
+                    out = Path(folder) / ('review-%d.tsv' % index)
+                    self.assertEqual(review.main(['--glossary', str(glossary), '--lang', 'de',
+                                                  '--out', str(out)] + filters), 1)
+                    self.assertFalse(out.exists())
+                    self.assertIn('duplicate product term', err.getvalue())
+                    self.assertIn('core', err.getvalue())
+
 
 if __name__ == '__main__':
     unittest.main()
