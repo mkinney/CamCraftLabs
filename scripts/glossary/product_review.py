@@ -26,7 +26,11 @@ def rows(glossary, language, high_risk=False, domains=None):
         raise ValueError('unknown product domain: ' + ', '.join(sorted(unknown)))
     best = {r['term']: r for r in tb.best_rows(tb.language_rows(glossary, language))}
     result = []
-    for term in terms:
+    for number, term in enumerate(terms, 1):
+        blank = [key for key in COLUMNS[:6] if key in term and not term[key].strip()]
+        if blank:
+            raise ValueError('%s: product row %d has blank context: %s' %
+                             (source, number, ', '.join(blank)))
         if high_risk and term['risk'] != 'high':
             continue
         if domains and term['domain'] not in domains:
