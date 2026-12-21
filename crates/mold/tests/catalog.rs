@@ -22,8 +22,7 @@ use std::path::Path;
 
 /// The files whose texts are still in the code. Take a file out when its texts move to the
 /// catalog; a new file writes its texts there from the start.
-const NOT_YET: [&str; 12] = [
-    "cast.rs",
+const NOT_YET: [&str; 11] = [
     "cast_feed.rs",
     "cast_findings.rs",
     "cast_junction.rs",
