@@ -19,7 +19,9 @@ Within the glossary directory, the output name must be
 `<lang>-products-review.tsv`, keeping it out of legacy consumers. The default
 glossary directory is guarded as well: when `--glossary` names a copy, no
 output may be written into the default directory, because that review was
-validated against a different `terms-products.tsv`.
+validated against a different `terms-products.tsv`. The filesystem says if two
+paths are one directory (`os.path.samefile`), so another spelling on a
+case-insensitive filesystem, or a link, does not pass the guard.
 
 The caller is responsible for establishing that a human supplied the review
 and reading it before writing. The tool authenticates no reviewer and claims

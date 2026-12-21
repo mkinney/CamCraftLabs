@@ -3,6 +3,7 @@
 import argparse
 import csv
 from datetime import date
+import os
 from pathlib import Path
 import sys
 
@@ -42,10 +43,7 @@ def read_sheet(path):
 
 def product_terms(glossary):
     """The canonical English rows by term; an unusable terms-products.tsv is refused by name."""
-    try:
-        rows = tb.tsv(str(Path(glossary) / 'terms-products.tsv'))
-    except IndexError:  # the shared reader needs a header line
-        rows = []
+    rows = tb.tsv(str(Path(glossary) / 'terms-products.tsv'))  # names the file of a malformed table
     if not rows:
         raise ValueError('terms-products.tsv of the glossary is missing, empty or has no terms')
     if any(k not in r for r in rows for k in FROZEN[:7]):
@@ -94,6 +92,14 @@ def render(rows):
     return '\n'.join([header, '\t'.join(OUTPUT)] + ['\t'.join(r[k] for k in OUTPUT) for r in rows]) + '\n'
 
 
+def same_folder(one, other):
+    """The filesystem decides: on a case-insensitive one, two spellings can name one folder."""
+    try:
+        return os.path.samefile(one, other)
+    except FileNotFoundError:  # a missing folder is not the other one; opening the output reports it
+        return False
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--original', required=True, help='saved worksheet with blank reviewer cells')
@@ -112,10 +118,10 @@ def main(argv=None):
                        args.lang, args.date)
         if args.out:
             output = Path(args.out)
-            folder, chosen = output.parent.resolve(), Path(args.glossary).resolve()
+            chosen = same_folder(output.parent, args.glossary)
             # The default glossary is guarded too: a review validated against a copy must not land there.
-            if (folder in (chosen, Path(tb.GLOSSARY).resolve())
-                    and (folder != chosen or output.name != args.lang + '-products-review.tsv')):
+            if ((chosen or same_folder(output.parent, tb.GLOSSARY))
+                    and (not chosen or output.name != args.lang + '-products-review.tsv')):
                 raise ValueError('inside a glossary, output must be <lang>-products-review.tsv '
                                  'of the --glossary folder')
             with output.open('x', encoding='utf-8', newline='') as stream:

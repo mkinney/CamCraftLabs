@@ -3,6 +3,7 @@ import contextlib
 import csv
 import io
 from pathlib import Path
+import shutil
 import sys
 import tempfile
 import unittest
@@ -196,7 +197,7 @@ class ProductReviewImport(unittest.TestCase):
                     path.write_text(contents, encoding='utf-8')
                 code, _, err = self.run_import('--out', str(self.output))
                 self.assertEqual(code, 1)
-                self.assertIn('cannot import product review: terms-products.tsv', err)
+                self.assertRegex(err, r'^cannot import product review: .*terms-products\.tsv')
                 self.assertFalse(self.output.exists())
 
     def test_an_output_in_the_glossary_cannot_be_a_legacy_or_other_language_review(self):
@@ -215,6 +216,34 @@ class ProductReviewImport(unittest.TestCase):
                     output = default / name
                     self.assertEqual(self.run_import('--out', str(output))[0], 1)
                     self.assertFalse(output.exists())
+
+    def test_another_spelling_of_a_glossary_folder_is_the_same_folder(self):
+        # Simulates a case-insensitive filesystem: the two spellings have one identity.
+        def samefile(one, other):
+            return str(one).casefold() == str(other).casefold()
+
+        other = self.root / 'GLOSSARY'
+        other.mkdir(exist_ok=True)
+        copy = self.root / 'copy'
+        shutil.copytree(self.gdir, copy)
+        with mock.patch.object(imp.os.path, 'samefile', samefile):
+            self.assertEqual(self.run_import('--out', str(other / 'de-review.tsv'))[0], 1)
+            with mock.patch.object(tb, 'GLOSSARY', str(self.gdir)):
+                output = other / 'de-products-review.tsv'
+                self.assertEqual(self.run_import('--glossary', str(copy), '--out', str(output))[0], 1)
+            self.assertFalse(list(other.glob('*-review.tsv')))
+            self.assertEqual(self.run_import('--out', str(other / 'de-products-review.tsv'))[0], 0)
+
+    def test_a_linked_folder_is_guarded_and_a_missing_folder_is_a_clear_error(self):
+        link = self.root / 'link'
+        link.symlink_to(self.gdir, target_is_directory=True)
+        self.assertEqual(self.run_import('--out', str(link / 'de-review.tsv'))[0], 1)
+        self.assertFalse((self.gdir / 'de-review.tsv').exists())
+        code, _, err = self.run_import('--out', str(self.root / 'none' / 'de.tsv'))
+        self.assertEqual(code, 1)
+        self.assertIn('cannot import product review:', err)
+        with mock.patch.object(tb, 'GLOSSARY', str(self.root / 'none')):
+            self.assertEqual(self.run_import('--out', str(self.output))[0], 0)
 
 
 if __name__ == '__main__':
