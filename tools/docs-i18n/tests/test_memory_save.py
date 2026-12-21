@@ -39,6 +39,7 @@ class MemorySave(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             memory, path = self.seed(folder)
             path.chmod(0o640)
+            mode = path.stat().st_mode  # Windows keeps only the read-only flag of a chmod
             memory.review(key('Feed.'), 'Vorschub – geprüft.', 'reviewer', '2026-12-20', [])
             memory.put('page', 'Stock.', 'Rohteil.', 'test', '2026-12-20', [])
             real_replace = os.replace
@@ -52,7 +53,7 @@ class MemorySave(unittest.TestCase):
             with patch('memory.os.replace', side_effect=inspect_complete_file) as replace:
                 memory.save([key('Stock.'), key('Feed.')])
                 replace.assert_called_once()
-            self.assertEqual(path.stat().st_mode & 0o777, 0o640)
+            self.assertEqual(path.stat().st_mode, mode)
             self.assertEqual(Memory(folder, 'de').records, memory.records)
             before = path.stat().st_mtime_ns
             with patch('memory.os.replace', side_effect=AssertionError('unchanged file replaced')):
