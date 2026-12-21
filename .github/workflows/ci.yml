@@ -937,7 +937,7 @@ jobs:
         run: |
           for cmd in build check; do
             python3 -I tools/docs-i18n/docs_i18n.py "$cmd" --repo "$RUNNER_TEMP/camcraft" --ref "$CAMCRAFT" \
-              --path docs/user-guide --lang zh-CN --lang de --lang fr \
+              --path docs/user-guide --lang zh-CN --lang de --lang fr --lang ro \
               --memory pilot/docs-i18n/memory --out pilot/docs-i18n/pages
           done
       - name: The committed pages are the built pages
