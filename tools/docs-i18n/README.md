@@ -85,6 +85,9 @@ The check cannot see a wrong meaning: a lost "not" passes. That needs a reader.
 it to `yes`; `apply` never replaces such a segment. A page with an unreviewed segment has a "machine translation"
 notice.
 
+Memory loading refuses malformed JSON and invalid field types with the filename and line number. Text fields must be
+strings; `other_sense` must be a list of strings. Refused input is left unchanged.
+
 ## Feedback from a reader
 
 The "Suggest a change" footer of a preview opens an issue with the label `docs-feedback`. `feedback` takes it back into
