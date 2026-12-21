@@ -40,9 +40,22 @@ def read_sheet(path):
         return rows
 
 
+def product_terms(glossary):
+    """The canonical English rows by term; an unusable terms-products.tsv is refused by name."""
+    try:
+        rows = tb.tsv(str(Path(glossary) / 'terms-products.tsv'))
+    except IndexError:  # the shared reader needs a header line
+        rows = []
+    if not rows:
+        raise ValueError('terms-products.tsv of the glossary is missing, empty or has no terms')
+    if any(k not in r for r in rows for k in FROZEN[:7]):
+        raise ValueError('terms-products.tsv of the glossary has a missing column or an incomplete row')
+    return {r['term']: r for r in rows}
+
+
 def convert(original, returned, glossary, language, reviewed_on):
     """Check immutable cells before accepting any verdict. Blank rows confer no approval."""
-    terms = {r['term']: r for r in tb.tsv(str(Path(glossary) / 'terms-products.tsv'))}
+    terms = product_terms(glossary)
     for term, row in original.items():
         canonical = terms.get(term)
         if canonical is None or any(row[k] != canonical[k] for k in FROZEN[:7]):

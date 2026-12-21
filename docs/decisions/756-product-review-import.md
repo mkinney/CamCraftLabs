@@ -10,7 +10,8 @@ summary: "Validate returned product worksheets against saved originals and keep 
 CamCraftLabs PR #868. The caller supplies an untouched original, the human
 reviewer's returned copy, language and review date. The English metadata must
 still match `terms-products.tsv`; fixed cells of each returned row must match
-the original. Duplicate terms and malformed or incomplete verdicts are refused.
+the original. A missing, empty or incomplete `terms-products.tsv` is refused
+with an error that names the file. Duplicate terms and malformed or incomplete verdicts are refused.
 Blank rows are omitted, never approved. An original with filled reviewer cells
 is refused. A preview writes nothing; `--out` creates a new file only after
 validation and never replaces an existing file or symlink.

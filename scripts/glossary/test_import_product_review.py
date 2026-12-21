@@ -184,6 +184,21 @@ class ProductReviewImport(unittest.TestCase):
             self.assertEqual(code, 1)
             self.assertIn('cannot import product review:', err)
 
+    def test_an_unusable_product_terms_file_returns_a_clear_error(self):
+        path = self.gdir / 'terms-products.tsv'
+        header, first = path.read_text(encoding='utf-8').splitlines()[:2]
+        for contents in ['', '\n', '# only a comment\n', header + '\n', header.replace('term', 'word', 1) + '\n' + first,
+                         header + '\n' + first.split('\t')[0] + '\n', None]:
+            with self.subTest(contents=contents):
+                if contents is None:
+                    path.unlink()
+                else:
+                    path.write_text(contents, encoding='utf-8')
+                code, _, err = self.run_import('--out', str(self.output))
+                self.assertEqual(code, 1)
+                self.assertIn('cannot import product review: terms-products.tsv', err)
+                self.assertFalse(self.output.exists())
+
     def test_an_output_in_the_glossary_cannot_be_a_legacy_or_other_language_review(self):
         for name in ['de-review.tsv', 'fr-products-review.tsv', 'de-books.tsv']:
             with self.subTest(name=name):
