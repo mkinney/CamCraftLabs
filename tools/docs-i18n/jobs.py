@@ -148,8 +148,10 @@ def read_answer(path: str) -> list[dict]:
     for n, r in enumerate(rows, 1):
         if not _is_row(r):
             raise ValueError('%s: row %d is not {"id": text, "text": text, "other_sense": [texts]}' % (path, n))
-        if re.search(r'[\ud800-\udfff]', r['text']):  # valid in JSON, but the memory file cannot hold it
-            raise ValueError('%s: row %d has half of a character (a lone surrogate)' % (path, n))
+        for field in ('id', 'text', 'other_sense'):
+            values = r.get(field, []) if field == 'other_sense' else [r[field]]
+            if any(re.search(r'[\ud800-\udfff]', value) for value in values):
+                raise ValueError('%s: row %d field %s has a lone surrogate' % (path, n, field))
     return rows
 
 
