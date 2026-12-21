@@ -1,1 +1,0 @@
-- Move rubber knife-edge finding text to the English catalog, preserving wording and measurements and checking against inline text.
