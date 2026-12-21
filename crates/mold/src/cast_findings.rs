@@ -8,6 +8,7 @@
 
 use crate::cast_feed::density_lb_in3;
 use crate::cast_part::cite;
+use crate::catalog::{t, tr};
 use crate::data::{Row, Table};
 use crate::fit::{MM_PER_IN, known};
 use crate::hit::{Hit, HitSpec, hit, p3};
@@ -55,7 +56,7 @@ fn finding(
             rule,
             severity: sev,
             what,
-            detail: format!("feed system, near {}", p3(at)),
+            detail: tr!("feed_check.place", at = p3(at)),
             measure,
             extra: String::new(),
             first_fix: None,
@@ -76,18 +77,21 @@ pub fn feed(rules: &Rules, f: &FeedCheck, at: V) -> Result<Vec<Hit>, String> {
             rules,
             "CAST-SPRUE",
             None,
-            format!(
-                "the sprue grows {:.4} per unit of length{}",
-                f.sprue_taper,
-                if f.narrow_end_down {
+            tr!(
+                "feed_check.sprue.what",
+                taper = format!("{:.4}", f.sprue_taper),
+                orientation = if f.narrow_end_down {
                     ""
                 } else {
-                    " with its narrow end up"
+                    t("feed_check.sprue.up")
                 }
             ),
             Some((
-                format!("{:.4} per length", f.sprue_taper),
-                format!("at least {taper} per length, narrow end down"),
+                tr!(
+                    "feed_check.sprue.measure",
+                    taper = format!("{:.4}", f.sprue_taper)
+                ),
+                tr!("feed_check.sprue.limit", taper = taper),
             )),
             at,
         ));
@@ -95,10 +99,31 @@ pub fn feed(rules: &Rules, f: &FeedCheck, at: V) -> Result<Vec<Hit>, String> {
     let wr = l("CAST-WELL", "area_choke_ratio")?;
     let wd = l("CAST-WELL", "depth_runner_ratio")?;
     if f.well_mm2 < wr * a * (1.0 - 1e-6) || f.well_depth < wd * f.runner_depth * (1.0 - 1e-6) {
-        out.push(finding(rules, "CAST-WELL", None, format!(
-            "the well is {:.1} mm2 and {:.1} mm deep for a choke of {a:.1} mm2 and a runner {:.1} mm deep",
-            f.well_mm2, f.well_depth, f.runner_depth
-        ), Some((format!("{:.1} mm2, {:.1} mm deep", f.well_mm2, f.well_depth), format!("at least {:.1} mm2 and {:.1} mm deep", wr * a, wd * f.runner_depth))), at));
+        out.push(finding(
+            rules,
+            "CAST-WELL",
+            None,
+            tr!(
+                "feed_check.well.what",
+                area = format!("{:.1}", f.well_mm2),
+                depth = format!("{:.1}", f.well_depth),
+                a = format!("{:.1}", a),
+                runner_depth = format!("{:.1}", f.runner_depth)
+            ),
+            Some((
+                tr!(
+                    "feed_check.well.measure",
+                    area = format!("{:.1}", f.well_mm2),
+                    depth = format!("{:.1}", f.well_depth)
+                ),
+                tr!(
+                    "feed_check.well.limit",
+                    area = format!("{:.1}", wr * a),
+                    depth = format!("{:.1}", wd * f.runner_depth)
+                ),
+            )),
+            at,
+        ));
     }
     let over = l("CAST-BASIN", "pour_over_in3")?;
     let depth = l("CAST-BASIN", "depth_in")? * MM_PER_IN;
@@ -108,13 +133,21 @@ pub fn feed(rules: &Rules, f: &FeedCheck, at: V) -> Result<Vec<Hit>, String> {
             rules,
             "CAST-BASIN",
             None,
-            format!(
-                "{melt_in3:.1} in3 is poured and the basin is {:.1} mm deep",
-                f.basin_depth
+            tr!(
+                "feed_check.basin.what",
+                melt_in3 = format!("{:.1}", melt_in3),
+                basin_depth = format!("{:.1}", f.basin_depth)
             ),
             Some((
-                format!("basin {:.1} mm", f.basin_depth),
-                format!("at least {depth:.1} mm over {over} in3"),
+                tr!(
+                    "feed_check.basin.measure",
+                    depth = format!("{:.1}", f.basin_depth)
+                ),
+                tr!(
+                    "feed_check.basin.limit",
+                    depth = format!("{:.1}", depth),
+                    over = over
+                ),
             )),
             at,
         ));
@@ -126,14 +159,18 @@ pub fn feed(rules: &Rules, f: &FeedCheck, at: V) -> Result<Vec<Hit>, String> {
             rules,
             "CAST-GATING",
             None,
-            format!(
-                "sprue : runner : gate is 1 : {:.2} : {:.2}",
-                f.runner_mm2 / a,
-                f.gate_mm2 / a
+            tr!(
+                "feed_check.gating.what",
+                runner_ratio = format!("{:.2}", f.runner_mm2 / a),
+                gate_ratio = format!("{:.2}", f.gate_mm2 / a)
             ),
             Some((
-                format!("1 : {:.2} : {:.2}", f.runner_mm2 / a, f.gate_mm2 / a),
-                format!("1 : {rr} : {gr}"),
+                tr!(
+                    "feed_check.gating.measure",
+                    runner_ratio = format!("{:.2}", f.runner_mm2 / a),
+                    gate_ratio = format!("{:.2}", f.gate_mm2 / a)
+                ),
+                tr!("feed_check.gating.limit", rr = rr, gr = gr),
             )),
             at,
         ));
@@ -144,10 +181,16 @@ pub fn feed(rules: &Rules, f: &FeedCheck, at: V) -> Result<Vec<Hit>, String> {
             rules,
             "CAST-RUNNER-END",
             None,
-            format!("the runner runs {:.1} mm past the last ingate", f.extension),
+            tr!(
+                "feed_check.extension.what",
+                length = format!("{:.1}", f.extension)
+            ),
             Some((
-                format!("{:.1} mm", f.extension),
-                format!("at least {ext:.1} mm"),
+                tr!(
+                    "feed_check.extension.measure",
+                    length = format!("{:.1}", f.extension)
+                ),
+                tr!("feed_check.extension.limit", ext = format!("{:.1}", ext)),
             )),
             at,
         ));
@@ -159,13 +202,18 @@ pub fn feed(rules: &Rules, f: &FeedCheck, at: V) -> Result<Vec<Hit>, String> {
             rules,
             "CAST-RISER",
             None,
-            format!(
-                "a riser's modulus is {m:.2} mm for a casting modulus of {:.2} mm",
-                f.casting_modulus
+            tr!(
+                "feed_check.riser.what",
+                m = format!("{:.2}", m),
+                casting_modulus = format!("{:.2}", f.casting_modulus)
             ),
             Some((
-                format!("{m:.2} mm"),
-                format!("at least {need:.2} mm ({mr} x)"),
+                tr!("feed_check.riser.measure", m = format!("{:.2}", m)),
+                tr!(
+                    "feed_check.riser.limit",
+                    need = format!("{:.2}", need),
+                    mr = mr
+                ),
             )),
             at,
         ));
@@ -175,7 +223,7 @@ pub fn feed(rules: &Rules, f: &FeedCheck, at: V) -> Result<Vec<Hit>, String> {
             rules,
             "CAST-VENT",
             None,
-            "the mold has no vent".into(),
+            t("feed_check.no_vent").into(),
             None,
             at,
         ));
@@ -203,41 +251,55 @@ pub fn melt(
     at: V,
 ) -> Result<Vec<Hit>, String> {
     let (id, row) = metal;
-    let (dens, dv) =
-        density_lb_in3(row).ok_or(format!("mold make: no density for {id} in materials.json"))?;
+    let (dens, dv) = density_lb_in3(row).ok_or(tr!("feed_check.no_density", id = id))?;
     let melt_in3 = melt_mm3 / MM_PER_IN.powi(3);
     let lb = melt_in3 * dens;
     let kg = lb * 0.453_592_37;
     let cm3 = melt_mm3 / 1000.0;
     let mut out = Vec::new();
-    let pour = format!("{cm3:.1} cm3 ({lb:.2} lb, {kg:.2} kg) of {}", row.name);
+    let pour = tr!(
+        "feed_check.pour",
+        cm3 = format!("{:.1}", cm3),
+        lb = format!("{:.2}", lb),
+        kg = format!("{:.2}", kg),
+        material = row.name
+    );
     let lift = rules.limit("CAST-MELT", "lift_two_people_lb")?;
     if lb > lift {
         out.push(finding(
             rules,
             "CAST-MELT",
             None,
-            format!("the pour is {pour}, more than the {lift} lb two people can safely lift"),
-            Some((format!("{lb:.1} lb"), format!("at most {lift} lb"))),
+            tr!("feed_check.lift.what", pour = pour, lift = lift),
+            Some((
+                tr!("feed_check.lift.measure", lb = format!("{:.1}", lb)),
+                tr!("feed_check.lift.limit", lift = lift),
+            )),
             at,
         ));
     }
     let (cap_mm3, how) = match crucible {
         None => {
-            out.push(finding(rules, "CAST-MELT", Some(Severity::Note), format!(
-                "the pour is {pour} (casting, sprue, well, runners, ingates, risers and the full basin); no crucible was given, so check that yours holds it"
-            ), None, at));
+            out.push(finding(
+                rules,
+                "CAST-MELT",
+                Some(Severity::Note),
+                tr!("feed_check.no_crucible", pour = pour),
+                None,
+                at,
+            ));
             return Ok(out);
         }
-        Some(Crucible::Cm3(c)) => (c * 1000.0, format!("the given crucible of {c} cm3")),
+        Some(Crucible::Cm3(c)) => (c * 1000.0, tr!("feed_check.given_crucible", c = c)),
         Some(Crucible::Row(cid)) => {
             let c = crucibles
                 .rows
                 .get(cid)
                 .filter(|r| r.kind == "crucible")
-                .ok_or(format!(
-                    "crucible '{cid}': use one of {}",
-                    crucibles
+                .ok_or(tr!(
+                    "feed_check.bad_crucible",
+                    cid = cid,
+                    list = crucibles
                         .rows
                         .keys()
                         .cloned()
@@ -252,13 +314,18 @@ pub fn melt(
             rules,
             "CAST-MELT",
             None,
-            format!(
-                "the pour is {pour}; {how} holds {:.1} cm3",
-                cap_mm3 / 1000.0
+            tr!(
+                "feed_check.capacity.what",
+                pour = pour,
+                how = how,
+                capacity = format!("{:.1}", cap_mm3 / 1000.0)
             ),
             Some((
-                format!("{cm3:.1} cm3"),
-                format!("at most {:.1} cm3", cap_mm3 / 1000.0),
+                tr!("feed_check.capacity.measure", cm3 = format!("{:.1}", cm3)),
+                tr!(
+                    "feed_check.capacity.limit",
+                    capacity = format!("{:.1}", cap_mm3 / 1000.0)
+                ),
             )),
             at,
         ));
@@ -267,10 +334,13 @@ pub fn melt(
             rules,
             "CAST-MELT",
             Some(Severity::Note),
-            format!(
-                "the pour is {pour}; {how} holds {:.1} cm3 (density {dens:.4} lb/in3, {})",
-                cap_mm3 / 1000.0,
-                cite(rules, dv)
+            tr!(
+                "feed_check.capacity.note",
+                pour = pour,
+                how = how,
+                capacity = format!("{:.1}", cap_mm3 / 1000.0),
+                dens = format!("{:.4}", dens),
+                source = cite(rules, dv)
             ),
             None,
             at,
@@ -293,7 +363,13 @@ fn capacity(
         let lb = v.max.or(v.min)?;
         Some((
             lb / d * MM_PER_IN.powi(3),
-            format!("the {} ({lb} lb of {metal}, {})", c.name, cite(rules, v)),
+            tr!(
+                "feed_check.capacity.source",
+                crucible = c.name,
+                lb = lb,
+                metal = metal,
+                source = cite(rules, v)
+            ),
         ))
     };
     let own = if id.starts_with("aluminium") {
@@ -317,10 +393,7 @@ fn capacity(
     let (v, how) = all
         .into_iter()
         .next()
-        .ok_or(format!("crucible {}: no capacity from a source", c.name))?;
+        .ok_or(tr!("feed_check.no_capacity", crucible = c.name))?;
     let _ = dens;
-    Ok((
-        v,
-        format!("{how}, taken by volume for {id}: our arithmetic"),
-    ))
+    Ok((v, tr!("feed_check.capacity.volume", how = how, id = id)))
 }
