@@ -21,16 +21,17 @@ def rows(glossary, language, high_risk=False, domains=None):
     terms = tb.tsv(source)
     if not terms:
         raise ValueError('no product terms in ' + source)
+    for number, term in enumerate(terms, 1):  # before the domain check, which reads these cells
+        blank = [key for key in COLUMNS[:6] if key in term and not term[key].strip()]
+        if blank:
+            raise ValueError('%s: product row %d has blank context: %s' %
+                             (source, number, ', '.join(blank)))
     unknown = set(domains or []) - {term['domain'] for term in terms}
     if unknown:
         raise ValueError('unknown product domain: ' + ', '.join(sorted(unknown)))
     best = {r['term']: r for r in tb.best_rows(tb.language_rows(glossary, language))}
     result = []
-    for number, term in enumerate(terms, 1):
-        blank = [key for key in COLUMNS[:6] if key in term and not term[key].strip()]
-        if blank:
-            raise ValueError('%s: product row %d has blank context: %s' %
-                             (source, number, ', '.join(blank)))
+    for term in terms:
         if high_risk and term['risk'] != 'high':
             continue
         if domains and term['domain'] not in domains:

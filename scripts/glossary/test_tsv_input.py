@@ -37,6 +37,15 @@ class TsvInputTests(unittest.TestCase):
             self.assertEqual(tsv(path), [])
             self.assertEqual(tsv(Path(folder) / 'optional.tsv'), [])
 
+    def test_a_row_of_tabs_is_a_row_and_an_empty_line_is_not(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'terms.tsv'
+            path.write_text('term\tmeaning\n\n  \ngate\topening\n\t\n', encoding='utf-8')
+            self.assertEqual(tsv(path), [{'term': 'gate', 'meaning': 'opening'}, {'term': '', 'meaning': ''}])
+            path.write_text('term\tmeaning\ngate\topening\n\t\t\n', encoding='utf-8')
+            with self.assertRaisesRegex(ValueError, r'terms.tsv:3: expected 2 TSV cells, got 3'):
+                tsv(path)
+
 
 if __name__ == '__main__':
     unittest.main()
