@@ -25,6 +25,7 @@ import versions  # noqa: E402
 from test_site import write_site  # noqa: E402
 
 CI = ROOT / ".github" / "workflows" / "ci.yml"
+LABS = ROOT / ".github" / "workflows" / "labs-site.yml"
 
 
 def headers_rules(text: str) -> list[tuple[str, list[str]]]:
@@ -253,17 +254,22 @@ class PagesCheckTests(unittest.TestCase):
 
 
 class PagesJobTests(unittest.TestCase):
-    """The text of ci.yml's `pages` job holds the rules of CamCraftLabs#338 and of the owner's comments."""
+    """The text of labs-site.yml's `pages` job holds the rules of CamCraftLabs#338
+    and of the owner's comments. Since CamCraftLabs#860 the job builds the site
+    itself (it was the `pages` job of ci.yml, deploying the artifact of the `site`
+    job); the `site` job of ci.yml stays the build-only check of every pull
+    request and push."""
 
     def setUp(self):
-        text = CI.read_text(encoding="utf-8")
+        text = LABS.read_text(encoding="utf-8")
         m = re.search(r"(?ms)^  pages:\n(.*?)(?=^  [a-z][\w-]*:\n|\Z)", text)
-        self.assertTrue(m, "ci.yml has a pages job")
+        self.assertTrue(m, "labs-site.yml has a pages job")
         self.job = "\n".join(line for line in m.group(1).splitlines() if not line.lstrip().startswith("#"))
         self.text = text
 
-    def test_it_deploys_the_build_of_the_site_job_from_main_only(self):
-        self.assertIn("needs: site", self.job)
+    def test_it_deploys_the_site_it_builds_from_main_only(self):
+        self.assertIn("sh scripts/site/build.sh target/site", self.job)
+        self.assertIn("pages.py stage target/site target/pages", self.job)
         # CamCraftLabs#759: never on a pull request; scripts/workflows/pr_secrets.py holds the exact rule.
         self.assertIn(
             "    if: github.ref == 'refs/heads/main' && "
@@ -302,11 +308,13 @@ class PagesJobTests(unittest.TestCase):
         self.assertLess(self.job.index("pages deploy"), self.job.index("pages.py deployed"))
 
     def test_read_only_and_every_action_pinned(self):
-        self.assertRegex(self.job, r"(?m)^    permissions:\n      contents: read\n")
+        self.assertRegex(self.job, r"(?m)^    permissions:\n      contents: read\n(      [a-z-]+: read( .*)?\n)*")
         self.assertNotRegex(self.job, r":\s*write\b")
         uses = re.findall(r"(?m)^\s*- uses: (\S+)", self.job)
         self.assertTrue(uses)
         for u in uses:
+            if u.startswith("./"):
+                continue  # this repository's own actions (rust-cache, CamCraftLabs#860); pinned.py checks the workflows
             self.assertRegex(u, r"^[\w.-]+/[\w.-]+@[0-9a-f]{40}$", u)
         self.assertRegex(self.job, r"WRANGLER: wrangler@\d+\.\d+\.\d+\n")
 
@@ -326,9 +334,21 @@ class PagesJobTests(unittest.TestCase):
         self.assertIn('--commit "$GITHUB_SHA"', self.job)
         self.assertTrue(self.job[self.job.index("live-test.mjs before"):].split("\n", 1)[0].endswith("|| true"))
 
-    def test_the_site_job_stages_a_path_free_build(self):
-        site = self.text[self.text.index("\n  site:"):self.text.index("\n  pages:")]
-        order = ["--remap-path-prefix", "scripts/site/build.sh", 'grep -rla -e "$GITHUB_WORKSPACE"', "redirect_apache.py", "pages.py stage target/site target/pages", "name: labs-pages"]
+    def test_the_job_builds_a_path_free_site_before_it_deploys(self):
+        # CamCraftLabs#860: the build steps come before the first deploy step,
+        # with the runner's paths remapped away as in the `site` job of ci.yml.
+        order = ["--remap-path-prefix", "scripts/site/build.sh", 'grep -rla -e "$GITHUB_WORKSPACE"',
+                 "pages.py stage target/site target/pages", "pages project create"]
+        at = [self.job.index(s) for s in order]
+        self.assertEqual(at, sorted(at))
+
+    def test_the_site_job_of_ci_still_builds_and_stages_without_secrets(self):
+        text = CI.read_text(encoding="utf-8")
+        m = re.search(r"(?ms)^  site:\n(.*?)(?=^  [a-z][\w-]*:\n|\Z)", text)
+        self.assertTrue(m, "ci.yml has a site job")
+        site = "\n".join(line for line in m.group(1).splitlines() if not line.lstrip().startswith("#"))
+        order = ["--remap-path-prefix", "scripts/site/build.sh", 'grep -rla -e "$GITHUB_WORKSPACE"',
+                 "redirect_apache.py", "pages.py stage target/site target/pages", "name: labs-pages"]
         at = [site.index(s) for s in order]
         self.assertEqual(at, sorted(at))
         self.assertNotIn("secrets.", site)

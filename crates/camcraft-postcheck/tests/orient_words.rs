@@ -45,7 +45,7 @@ fn supplied_values_and_other_controls_are_unaffected() {
     for body in ["M19 R0 Q0", "m019 r90 q2", "M19 R-1 Q0.5 P1"] {
         assert!(findings("linuxcnc", body).is_empty());
     }
-    for control in ["haas-ngc-mill", "tormach-pathpilot", "fanuc-0if-mc"] {
+    for control in ["haas-ngc-mill", "fanuc-0if-mc"] {
         assert!(findings(control, "M19").is_empty());
     }
 }

@@ -1,0 +1,31 @@
+<!-- provenance: instructions for Labs' product terminology worksheet exporter (#756); our own text. -->
+# Review product terminology
+
+Generate a TSV for a native speaker or technical translator:
+
+```sh
+python3 -I scripts/glossary/product_review.py --lang de --out de-product-review.tsv
+```
+
+Use any glossary language code, including `zh-CN`. Add `--high-risk` to start
+with terms easily confused with another shop word. The output must be a new
+file: the command refuses to overwrite a worksheet that may contain feedback.
+No third-party package is needed.
+
+Open the UTF-8 TSV as a tab-separated spreadsheet. Each row carries the English
+meaning, product, domain, risk and confused-with terms. `candidate` is the
+termbase's preferred translation, accompanied by its source, confidence, origin
+and original note. An `agent` candidate has no sourced or native verification.
+An empty candidate asks the reviewer to supply one. All reviewer cells start
+blank; exporting a sheet does not approve a translation.
+
+Read the English meaning before judging the candidate. Fill `verdict` with
+`correct`, `replace` or `unsure`. For `replace`, supply `reviewer_term`.
+Use `reviewer_source` for a public reference and page, if available, and
+`reviewer_note` to explain the sense or doubt. Keep all other columns intact.
+Do not include personal contact details, private paths or copied manual text.
+
+Returned sheets are evidence for a later reviewed change; there is no importer
+and they are not consumed by catalog generation or CamCraft export. Do not pass
+them to `native_review_fill.py`, which accepts a different, older sheet format.
+The exporter writes a local file only. Review the data before sharing it.

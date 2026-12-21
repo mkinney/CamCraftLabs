@@ -22,7 +22,7 @@ use std::path::Path;
 
 /// The files whose texts are still in the code. Take a file out when its texts move to the
 /// catalog; a new file writes its texts there from the start.
-const NOT_YET: [&str; 16] = [
+const NOT_YET: [&str; 14] = [
     "cast.rs",
     "cast_feed.rs",
     "cast_findings.rs",
@@ -33,8 +33,6 @@ const NOT_YET: [&str; 16] = [
     "cast_part.rs",
     "check.rs",
     "data.rs",
-    "material.rs",
-    "mesh.rs",
     "rubber.rs",
     "rubber_knife.rs",
     "rubber_part.rs",
@@ -44,7 +42,8 @@ const NOT_YET: [&str; 16] = [
 /// What reads as words but is no text, as (file, literal): the angle of a SolidCraft step, a
 /// path in a serde attribute, the name of a body that a later step of the script asks for, and the
 /// commands that the page shows as code.
-const NOT_TEXT: [(&str, &str); 12] = [
+const NOT_TEXT: [(&str, &str); 13] = [
+    ("material.rs", "read 20"), // Citation metadata marker, not display text.
     ("draft.rs", "{} deg"),
     ("make_plan.rs", "Option::is_none"),
     ("make_plan.rs", "String::is_empty"),

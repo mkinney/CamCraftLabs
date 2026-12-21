@@ -20,7 +20,7 @@ To look at it, serve the folder with any static server and open it (the page nee
 
     python3 -m http.server -d target/nclint-web 8080
 
-The CI workflow [`nclint-web.yml`](../.github/workflows/nclint-web.yml) does all of this and keeps the build as an artifact.
+The CI workflow, the `nclint_page` job of [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) (CamCraftLabs#860 folded it from `nclint-web.yml`), does all of this and keeps the build as an artifact.
 
 ## What is in the page
 

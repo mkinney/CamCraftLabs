@@ -78,6 +78,122 @@
      }
     ]
    }
+  },
+  "ro": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 745,
+    "ok": 623,
+    "other_sense": 101,
+    "violations": [
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "187069b579a311ee",
+      "term": "blind"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "b4419e565014b6c3",
+      "term": "face"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "b4419e565014b6c3",
+      "term": "dimension"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "dd74d35f1867fe1e",
+      "term": "face"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "cb966ab62d2d3a45",
+      "term": "control"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "ba4a2a7be288ed41",
+      "term": "control"
+     },
+     {
+      "page": "brother-hs70a-first-test.md",
+      "hash": "9708b171f12178e0",
+      "term": "control"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "fbd5ef4180f00a78",
+      "term": "dimension"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "ee913ef8fe3e08c9",
+      "term": "face"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "9bb4417fd14435ca",
+      "term": "face"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "7d7cf728d7193e8f",
+      "term": "face"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "d1a7359dd421a160",
+      "term": "face"
+     },
+     {
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "6ceb46b9a8ba48f5",
+      "term": "dimension"
+     },
+     {
+      "page": "themes.md",
+      "hash": "8b46a37539fe3287",
+      "term": "face"
+     },
+     {
+      "page": "themes.md",
+      "hash": "cc2777d4ce3d7af0",
+      "term": "face"
+     },
+     {
+      "page": "themes.md",
+      "hash": "ccac00cea347bf09",
+      "term": "tab"
+     },
+     {
+      "page": "themes.md",
+      "hash": "50df7041f5ad5d84",
+      "term": "tab"
+     },
+     {
+      "page": "themes.md",
+      "hash": "806a8a44ef7f98a2",
+      "term": "tab"
+     },
+     {
+      "page": "themes.md",
+      "hash": "288fc90393d9db5d",
+      "term": "tab"
+     },
+     {
+      "page": "themes.md",
+      "hash": "ec72a5e77982d090",
+      "term": "tab"
+     },
+     {
+      "page": "work-origin.md",
+      "hash": "01c660d77a6e4e2a",
+      "term": "axis"
+     }
+    ]
+   }
   }
  }
 }
