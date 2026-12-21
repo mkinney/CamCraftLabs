@@ -18,7 +18,7 @@ Les mots situent l'origine par rapport à la boîte du brut, ou par rapport aux 
 
 Les mots nomment toujours le brut tel qu'il repose sur la table de la machine, vu de l'avant de la machine. Cela vaut pour un réglage dont la pièce est alignée ou reprise (retournée ou tournée), et avec une origine de travail tournée : la boîte du brut est placée sur la table, et tourner l'origine change les axes du programme, pas le coin où se trouve le point zéro.
 
-L'origine d'un nouveau réglage est à l'origine du monde tant que vous ne la placez pas.
+L'origine d'un nouveau réglage est à l'origine du repère global tant que vous ne la placez pas.
 
 ## Comment la changer
 

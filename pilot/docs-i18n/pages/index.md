@@ -14,7 +14,7 @@
 
 - [后处理 Agie Classic Cut 2S 任务](zh-CN/agie-wire-edm.md)
 - [测试 Brother HS-70A 后处理](zh-CN/brother-hs70a-first-test.md)
-- [整个模型上的 2D 轮廓](zh-CN/contour-whole-model.md)
+- [整个模型上的 2D Contour](zh-CN/contour-whole-model.md)
 - [用一个外部智能体驱动 SolidCraft 和 CamCraft](zh-CN/solidcraft-camcraft-mcp.md)
 - [启动 CamCraft：选项和环境变量](zh-CN/start-options.md)
 - [制作主题](zh-CN/themes.md)
