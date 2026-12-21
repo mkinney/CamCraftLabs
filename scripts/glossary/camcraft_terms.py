@@ -14,9 +14,21 @@ def tsv(path):
     if not os.path.exists(path):
         return []
     with open(path, encoding='utf-8') as fh:
-        lines = [l.rstrip('\n') for l in fh if l.strip() and not l.startswith('#')]
-    head = lines[0].split('\t')
-    return [dict(zip(head, l.split('\t'))) for l in lines[1:]]
+        lines = [(n, line.rstrip('\n')) for n, line in enumerate(fh, 1)
+                 if line.strip() and not line.startswith('#')]
+    if not lines:
+        raise ValueError('%s: missing TSV header' % path)
+    head = lines[0][1].split('\t')
+    if any(not name.strip() for name in head) or len(set(head)) != len(head):
+        raise ValueError('%s:%d: empty or duplicate TSV column' % (path, lines[0][0]))
+    rows = []
+    for number, line in lines[1:]:
+        cells = line.split('\t')
+        if len(cells) != len(head):
+            raise ValueError('%s:%d: expected %d TSV cells, got %d' %
+                             (path, number, len(head), len(cells)))
+        rows.append(dict(zip(head, cells)))
+    return rows
 
 
 def catalog_keys(text):

@@ -31,9 +31,16 @@ class Memory:
     def _read(self, name: str) -> None:
         with open(os.path.join(self.folder, name), encoding='utf-8') as fh:
             for n, line in enumerate(fh, 1):
-                r = json.loads(line)
                 where = '%s line %d' % (name, n)
-                if sorted(r) != sorted(KEYS) or r['reviewed'] not in ('yes', 'no'):
+                try:
+                    r = json.loads(line)
+                except ValueError as e:
+                    raise ValueError('%s: invalid memory JSON' % where) from e
+                if (not isinstance(r, dict) or sorted(r) != sorted(KEYS)
+                        or not all(isinstance(r[k], str) for k in KEYS if k != 'other_sense')
+                        or not isinstance(r['other_sense'], list)
+                        or not all(isinstance(t, str) for t in r['other_sense'])
+                        or r['reviewed'] not in ('yes', 'no')):
                     raise ValueError('%s: not a memory record' % where)
                 if r['hash'] != key(r['source']):
                     raise ValueError('%s: the hash is not the hash of the source text' % where)
