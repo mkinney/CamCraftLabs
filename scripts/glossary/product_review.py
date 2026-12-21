@@ -39,6 +39,8 @@ def rows(glossary, language, high_risk=False, domains=None):
             continue
         candidate = best.get(term['term'], {})
         row = {key: term.get(key, '') for key in COLUMNS}
+        for field in ('verdict', 'reviewer_term', 'reviewer_source', 'reviewer_note'):
+            row[field] = ''
         row.update(language=language, candidate=candidate.get('native_term', ''),
                    source=candidate.get('source', ''), confidence=candidate.get('confidence', ''),
                    origin=candidate.get('origin', ''), candidate_note=candidate.get('note', ''))
