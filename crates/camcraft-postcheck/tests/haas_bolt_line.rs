@@ -33,9 +33,19 @@ fn bolt_line_needs_spacing_and_count_in_its_block() {
 
 #[test]
 fn presence_does_not_validate_values_or_other_codes_or_controls() {
-    for text in ["G72 I10 L6", "g072i0l0", "G72 I-1 L0.5", "G720", "G72.1"] {
+    for text in [
+        "G72 I10 L6",
+        "g072i0l0",
+        "G72 I-1 L0.5",
+        "G720",
+        "G72.1",
+        "G71.99",
+        "G72.01",
+    ] {
         assert!(words("haas-ngc-mill", text).is_empty(), "{text}");
     }
+    // The same code written with a decimal point is still G72.
+    assert_eq!(words("haas-ngc-mill", "G72.0 I10"), ["G72 with no L word"]);
     for control in ["linuxcnc", "tormach-pathpilot", "fanuc-0if-mc"] {
         assert!(words(control, "G72").is_empty(), "{control}");
     }

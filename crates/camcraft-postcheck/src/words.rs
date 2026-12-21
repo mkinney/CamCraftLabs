@@ -7,6 +7,7 @@ use camcraft_nclint::token::{Block, Code, Word};
 use serde::{Deserialize, Serialize};
 
 use crate::binding::Rule;
+use crate::io_words::has_exact_code;
 use crate::run::{Ctx, fmt_num};
 
 /// What a control asks of a word. The limits hold for each of the `letters` in the block.
@@ -36,7 +37,7 @@ type Fault = (&'static str, String);
 impl WordRule {
     /// What the rule says about a block; `codes` are its own codes, parsed.
     fn fault(&self, b: &Block, codes: &[Code]) -> Option<Fault> {
-        let code = codes.iter().find(|c| b.has_code(**c));
+        let code = codes.iter().find(|c| has_exact_code(b, **c));
         if code.is_none() && !codes.is_empty() {
             return None;
         }

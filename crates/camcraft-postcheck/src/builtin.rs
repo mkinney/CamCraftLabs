@@ -16,6 +16,19 @@ struct RuleFragment {
     rules: Vec<crate::Rule>,
 }
 
+/// A code that a fragment may list: `G72`, `M19`, `G5.1`. The parser of the walk rounds to tenths and
+/// takes any letter, so a slip such as `G72.01` or `72` would otherwise become a different code.
+fn is_code(code: &str) -> bool {
+    let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
+    let Some(number) = code.strip_prefix(['G', 'M']) else {
+        return false;
+    };
+    match number.split_once('.') {
+        Some((whole, tenth)) => digits(whole) && tenth.len() == 1 && digits(tenth),
+        None => digits(number),
+    }
+}
+
 fn add_fragments(binding: &mut Binding, fragments: &[(&str, &str)]) -> Result<(), Error> {
     for (name, text) in fragments {
         let fragment: RuleFragment = serde_json::from_str(text)
@@ -28,6 +41,13 @@ fn add_fragments(binding: &mut Binding, fragments: &[(&str, &str)]) -> Result<()
         }
         if fragment.rules.is_empty() {
             return Err(Error::Binding(format!("rule fragment {name}: no rules")));
+        }
+        for code in fragment.rules.iter().flat_map(crate::Rule::codes) {
+            if !is_code(code) {
+                return Err(Error::Binding(format!(
+                    "rule fragment {name}: bad code `{code}`: expected G or M and a number with at most one decimal"
+                )));
+            }
         }
         if fragment.control == binding.control {
             binding.rules.extend(fragment.rules);
@@ -108,6 +128,30 @@ mod tests {
                 error.to_string().contains("rule fragment broken"),
                 "{error}"
             );
+        }
+    }
+
+    #[test]
+    fn a_fragment_with_a_bad_code_is_refused_by_name() {
+        let good = include_str!("../bindings/rules/haas-g72-words.json");
+        for bad in [
+            "Gbad", "", "G", "72", "X72", "G72.01", "G-72", "Gnan", "G72.",
+        ] {
+            let text = good.replacen("[\"G72\"]", &format!("[\"{bad}\"]"), 1);
+            // Also refused while another control loads.
+            for control in ["haas-ngc-mill", "linuxcnc"] {
+                let mut binding = Binding::builtin(control).expect("binding");
+                let error = add_fragments(&mut binding, &[("broken", &text)])
+                    .expect_err("a bad code must be refused")
+                    .to_string();
+                assert!(
+                    error.contains(&format!("rule fragment broken: bad code `{bad}`")),
+                    "{error}"
+                );
+            }
+        }
+        for ok in ["G5.1", "M19"] {
+            assert!(is_code(ok), "{ok}");
         }
     }
 
