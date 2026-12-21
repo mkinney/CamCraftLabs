@@ -1,1 +1,0 @@
-- Gravity casting check errors, feeder findings and draft guidance now use the English catalog, ready for reviewed translations. Wording and checks stay the same (CamCraftLabs#711).

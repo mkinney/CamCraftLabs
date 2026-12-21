@@ -1,1 +1,0 @@
-- Gravity mold creation errors and cut labels use the English catalog with locale fallback.
