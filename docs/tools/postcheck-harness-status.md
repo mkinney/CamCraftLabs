@@ -17,6 +17,11 @@ the program and checker status; the interpreter and comparison do not run.
 This includes an input failure, a missing executable and termination by a
 signal, even if the checker wrote report bytes before failing.
 
+If the shell cannot open the checker report (for example, appending `.json`
+exceeds the filesystem's filename limit), the harness also stops with exit 2
+and names the program. The checker, interpreter and comparison do not run;
+a report-opening failure is handled separately from checker finding status 1.
+
 Partial checker output stays in that run's directory for local diagnosis;
 it is not a completed comparison. Fix the reported problem and rerun with
 another fresh output directory. No output is uploaded by this command.

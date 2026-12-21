@@ -59,7 +59,14 @@ while IFS= read -r f; do
   case $f in '' | '#'*) continue ;; esac
   mkdir -p "$out/postcheck/$(dirname "$f")"
   status=0
-  "$bin" --control "$control" --json "$root/$f" > "$out/postcheck/$f.json" || status=$?
+  # Open the report for the group separately: a shell redirection failure can
+  # return 1 too, but only a checker process may report completed findings.
+  if { "$bin" --control "$control" --json "$root/$f" || status=$?; } > "$out/postcheck/$f.json"; then
+    :
+  else
+    echo "postcheck: cannot write checker report for $f; comparison not run" >&2
+    exit 2
+  fi
   # Status 1 is a completed report with G-code errors. Input errors and crashes
   # are failed runs, even if the process managed to write JSON before failing.
   case $status in

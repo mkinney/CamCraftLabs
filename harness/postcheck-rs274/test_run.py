@@ -51,9 +51,9 @@ class FreshOutputTests(unittest.TestCase):
         )
         self.env = dict(os.environ, PATH=f"{bindir}:{os.environ['PATH']}", TEST_CALLS=str(self.calls))
 
-    def run_harness(self, output):
+    def run_harness(self, output, shell="sh"):
         return subprocess.run(
-            ["sh", str(self.run_script), str(self.root / "programs"),
+            [shell, str(self.run_script), str(self.root / "programs"),
              str(self.root / "list.txt"), str(output), "linuxcnc", "-"],
             cwd=self.root, env=self.env, capture_output=True, text=True, check=False,
         )
@@ -117,6 +117,25 @@ class FreshOutputTests(unittest.TestCase):
         compared = json.loads((output / "postcheck" / "compare.json").read_text())["results"][0]
         self.assertEqual(compared["postcheck_errors"], 1)
         self.assertEqual(compared["postcheck_only"][0]["line"], 1)
+
+    def test_report_redirection_failure_stops_before_checker_and_interpreter(self):
+        programs = self.root / "programs"
+        name_max = os.pathconf(programs, "PC_NAME_MAX")
+        program = "a" * (name_max - 3) + ".nc"
+        (programs / program).write_text("G1 X1\n")
+        (self.root / "list.txt").write_text(program + "\n")
+        shells = ["sh"] + (["bash"] if shutil.which("bash") else [])
+        for shell in shells:
+            with self.subTest(shell=shell):
+                self.calls.unlink(missing_ok=True)
+                output = self.root / f"report-open-failed-{shell}"
+                result = self.run_harness(output, shell=shell)
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertIn(f"cannot write checker report for {program}", result.stderr)
+                self.assertIn("comparison not run", result.stderr)
+                self.assertEqual(self.calls.read_text().splitlines(), ["cargo"])
+                self.assertFalse((output / "canon").exists())
+                self.assertFalse((output / "postcheck" / "compare.json").exists())
 
     def assert_one_concurrent_run(self, output):
         self.calls.unlink(missing_ok=True)
