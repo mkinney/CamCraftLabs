@@ -118,6 +118,43 @@ class ComparisonTests(unittest.TestCase):
         for key in ("both", "rs274_only", "rs274_unlocated", "postcheck_only"):
             self.assertEqual(result[key], [])
 
+    def test_cli_missing_evidence_fails_but_preserves_diagnostics(self):
+        for missing in ("canon", "postcheck", "both"):
+            with self.subTest(missing=missing):
+                self.fixture("G0 X0\n", "", [])
+                if missing in ("canon", "both"):
+                    (self.canon / "part.nc.canon").unlink()
+                if missing in ("postcheck", "both"):
+                    (self.pc / "part.nc.json").unlink()
+                listing = self.root / "programs.txt"
+                listing.write_text("part.nc\n")
+                run = subprocess.run(
+                    [sys.executable, "-I", str(SCRIPT), str(self.root), str(listing),
+                     str(self.canon), str(self.pc)],
+                    text=True, capture_output=True,
+                )
+                self.assertEqual(run.returncode, 2, run.stdout + run.stderr)
+                self.assertIn("part.nc: missing", run.stdout)
+                result = json.loads((self.pc / "compare.json").read_text())["results"][0]
+                self.assertEqual(result["program"], "part.nc")
+                self.assertEqual(len(result["missing"]), 2 if missing == "both" else 1)
+
+    def test_cli_partial_run_retains_completed_program_results(self):
+        self.fixture("G0 X0\n", "", [])
+        (self.root / "missing.nc").write_text("G0 X0\n")
+        listing = self.root / "programs.txt"
+        listing.write_text("missing.nc\npart.nc\n")
+        run = subprocess.run(
+            [sys.executable, "-I", str(SCRIPT), str(self.root), str(listing),
+             str(self.canon), str(self.pc)],
+            text=True, capture_output=True,
+        )
+        self.assertEqual(run.returncode, 2)
+        results = json.loads((self.pc / "compare.json").read_text())["results"]
+        self.assertIn("missing", results[0])
+        self.assertEqual(results[1], self.compare())
+        self.assertIn("part.nc: rs274 0 errors, postcheck 0", run.stdout)
+
     def test_cli_writes_and_prints_unlocated_errors_without_failing_on_difference(self):
         self.fixture("G1 X1\nG1 X1\n", "test interpreter error\nG1 X1\n", [2])
         listing = self.root / "programs.txt"
