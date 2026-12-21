@@ -26,6 +26,19 @@ class Termbase(unittest.TestCase):
         self.assertEqual(tb.show('undercut', rows).splitlines()[0], 'undercut: ' + canonical)
         self.assertEqual(rows[0]['meaning'], original)
         self.assertIn(original, tb.to_tsv(rows))
+        self.assertIn('    Source meaning: ' + original, tb.show('undercut', rows))
+
+    def test_lookup_labels_only_different_source_meanings_without_mutating_rows(self):
+        meaning = tb.meanings(tb.GLOSSARY)['undercut']
+        common = dict(language='de', native_term='candidate', confidence='low',
+                      source='test source', note='review this', meaning=meaning)
+        rows = [common, dict(common, meaning='a narrower source sense')]
+        before = tb.to_tsv([dict(r, rank='1', term='undercut', origin='agent') for r in rows])
+        shown = tb.show('undercut', rows)
+        self.assertEqual(shown.count('Source meaning:'), 1)
+        self.assertIn('[low, test source] review this\n    Source meaning: a narrower source sense', shown)
+        self.assertEqual(before, tb.to_tsv([
+            dict(r, rank='1', term='undercut', origin='agent') for r in rows]))
 
 
     def test_product_lookup_shows_sense_context_without_changing_export(self):

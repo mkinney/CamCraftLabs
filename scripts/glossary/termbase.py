@@ -130,6 +130,8 @@ def show(term, rows, gdir=GLOSSARY):
     for r in rows:
         line = '  %-6s %s  [%s, %s]' % (r['language'], r['native_term'] or '-', r['confidence'], r['source'] or 'none')
         lines.append(line + (' ' + r['note'] if r['note'] else ''))
+        if r['meaning'] != meaning:
+            lines.append('    Source meaning: ' + r['meaning'])
     return '\n'.join(lines)
 
 
