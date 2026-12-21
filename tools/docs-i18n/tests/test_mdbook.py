@@ -45,6 +45,19 @@ class Includes(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, words):
                 expand(text, {})
 
+    def test_malformed_anchor_pairs_name_the_page(self):
+        for text, words in (
+                ('<!-- ANCHOR_END: part -->', 'unmatched end'),
+                ('<!-- ANCHOR: part -->\ntext', 'has no end'),
+                ('<!-- ANCHOR: part -->\n<!-- ANCHOR: part -->', 'unmatched start')):
+            with self.subTest(text=text), self.assertRaisesRegex(ValueError, 'guide/a.md.*part.*' + words):
+                expand('{{#include ../../../x.md:part}}', {'x.md': text})
+
+    def test_repeated_complete_anchor_pairs_keep_their_text(self):
+        text = ('<!-- ANCHOR: part -->\none\n<!-- ANCHOR_END: part -->\noutside\n'
+                '<!-- ANCHOR: part -->\ntwo\n<!-- ANCHOR_END: part -->\n')
+        self.assertEqual(expand('{{#include ../../../x.md:part}}', {'x.md': text}), 'one\ntwo')
+
     def test_a_file_that_includes_itself_ends(self):
         with self.assertRaisesRegex(ValueError, 'more than 10 includes'):
             expand('{{#include a.md}}', {'book/src/guide/a.md': '{{#include a.md}}'})
@@ -165,6 +178,14 @@ class Book(test_projects.SolidCraftRun):
         code, out = self.book('status')
         self.assertEqual(code, 2)
         self.assertRegex(out, r'error: book/src/guide/mcp\.md: .*docs/gone\.md')
+
+    def test_a_malformed_include_stops_the_cli(self):
+        self.write('book/src/guide/mcp.md', '{{#include ../../../docs/mcp.md:part}}\n')
+        self.write('docs/mcp.md', '<!-- ANCHOR_END: part -->\n')
+        self.commit()
+        code, out = self.book('status')
+        self.assertEqual(code, 2, out)
+        self.assertRegex(out, r'error: book/src/guide/mcp\.md: .*part.*unmatched end')
 
     def test_the_suffix_layout_is_refused(self):
         code, out = self.book('build', '--layout', 'suffix')

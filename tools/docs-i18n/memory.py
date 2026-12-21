@@ -44,9 +44,15 @@ class Memory:
                 where = '%s line %d' % (name, n)
                 try:
                     r = json.loads(line, object_pairs_hook=unique_fields)
+                except json.JSONDecodeError as e:
+                    raise ValueError('%s: invalid memory JSON' % where) from e
                 except ValueError as e:
                     raise ValueError('%s: %s' % (where, e)) from e
-                if sorted(r) != sorted(KEYS) or r['reviewed'] not in ('yes', 'no'):
+                if (not isinstance(r, dict) or sorted(r) != sorted(KEYS)
+                        or not all(isinstance(r[k], str) for k in KEYS if k != 'other_sense')
+                        or not isinstance(r['other_sense'], list)
+                        or not all(isinstance(t, str) for t in r['other_sense'])
+                        or r['reviewed'] not in ('yes', 'no')):
                     raise ValueError('%s: not a memory record' % where)
                 if r['hash'] != key(r['source']):
                     raise ValueError('%s: the hash is not the hash of the source text' % where)
