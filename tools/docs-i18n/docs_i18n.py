@@ -182,6 +182,17 @@ def cmd_feedback(a, src, pages) -> int:
     return 0
 
 
+def calendar_date(value: str) -> str:
+    """Keep provenance dates in the documented, unambiguous calendar form."""
+    try:
+        if not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', value):
+            raise ValueError('not YYYY-MM-DD')
+        datetime.date.fromisoformat(value)
+    except ValueError as e:
+        raise argparse.ArgumentTypeError('date must be a real calendar date in YYYY-MM-DD form') from e
+    return value
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description='Translate Markdown docs with a memory, a glossary and checks.')
     sub = ap.add_subparsers(dest='cmd', required=True)
@@ -211,10 +222,11 @@ def main(argv=None) -> int:
         if name == 'plan':
             p.add_argument('--words', type=int, default=1500, help='words of English text per job')
         if name == 'apply':
-            p.add_argument('--model', required=True, help='who translated, written into each record')
+            p.add_argument('--model', required=True, help='who translated: nonblank UTF-8 text, written into each record')
             p.add_argument('--dry-run', action='store_true', help='check the answers only')
         if name in ('apply', 'feedback'):
-            p.add_argument('--date', default=datetime.date.today().isoformat())
+            p.add_argument('--date', type=calendar_date, default=datetime.date.today().isoformat(),
+                           help='provenance date as YYYY-MM-DD (default: today)')
         if name == 'feedback':
             p.add_argument('--issue', required=True, help='the file of `gh issue view N --json number,body`')
             p.add_argument('--segment', help='the id of the segment, when the text of the issue does not find it')
@@ -240,6 +252,8 @@ def main(argv=None) -> int:
             for error in errors:
                 print(error)
             return 1 if errors else 0
+        if a.cmd == 'apply' and (not a.model.strip() or re.search(r'[\ud800-\udfff]', a.model)):
+            raise ValueError('--model must name the translator using nonblank UTF-8 text')
         src = Source(a.repo, a.ref, a.path, PROJECTS[a.project], getattr(a, 'page', []))
         if src.project.mdbook and getattr(a, 'layout', 'folder') != 'folder':
             raise ValueError('an mdBook has one folder for each language: use --layout folder')
