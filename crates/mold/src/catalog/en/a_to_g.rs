@@ -257,6 +257,12 @@ pub const ENTRIES: Entries = &[
     ("family.amorphous", "an amorphous resin, which shrinks little"),
     ("family.filled", "a filled resin, which shrinks little"),
     ("family.semicrystalline", "an unfilled semicrystalline resin, which shrinks much"),
+    // Gravity feed sizing (cast_feed.rs). Weight, rate and thinnest have three decimals;
+    // height has two. The density, sprue diameters and diagnostic numbers use Display.
+    ("feed_cast.choke", "Chastain's choke for {weight} lb poured at {rate} lb/s (thinnest section {thinnest} in) through {height} in of sprue, liquid density {density} lb/in3 ({source})"),
+    ("feed_cast.invalid_choke", "mold make: the choke needs a weight, pour rate, density and sprue height above 0 (got {weight}, {rate}, {density}, {height})"),
+    ("feed_cast.no_density", "mold make: no density for {material} in materials.json"),
+    ("feed_cast.unknown_rate", "not known: no source gives a pour rate for {material}, so the choke is the {d} in sprue at the low end of Chastain's {d}-{max} in for small-foundry castings"),
     // The machine fit of an injection mold: shot, clamp, flow and size (fit.rs, fit_checks.rs). `{n}`
     // is the number of cavities; `{pull}` the direction in which the mold opens. `{note}` of
     // `fit.shot.mass` is empty or a comma and the machine table's own words. `fit.cite.*` name a source.
