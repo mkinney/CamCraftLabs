@@ -11,6 +11,7 @@
 //! docs/decisions/226-mold-research.md, section 5.1, and the issues CamCraftLabs#609 and
 //! CamCraftLabs#645.
 
+use crate::catalog::tr;
 use crate::data::{Row, Table, Value, materials};
 use crate::rules::Rules;
 
@@ -47,9 +48,9 @@ impl Cited {
             .map_or(self.src.as_str(), |s| s.cite.as_str());
         let page = self.page.trim();
         if page.starts_with("PDF") || page.contains("read 20") {
-            format!("{doc}, {page}")
+            tr!("material.cite", doc = doc, page = page)
         } else {
-            format!("{doc}, p. {page}")
+            tr!("material.cite_page", doc = doc, page = page)
         }
     }
 }
@@ -69,9 +70,12 @@ impl Family {
             Some("amorphous") => Ok(Family::Amorphous),
             Some("semicrystalline") => Ok(Family::Semicrystalline),
             Some("filled") => Ok(Family::Filled),
-            other => Err(format!(
-                "material '{id}': family {} is not amorphous, semicrystalline or filled",
-                other.unwrap_or("(none)")
+            other => Err(tr!(
+                "material.family",
+                id = id,
+                family = other
+                    .map(str::to_string)
+                    .unwrap_or_else(|| tr!("material.none"))
             )),
         }
     }
@@ -132,17 +136,15 @@ fn value<'a>(id: &str, row: &'a Row, key: &str, unit: &str) -> Result<Got<'a>, S
     let v = row
         .values
         .get(key)
-        .ok_or(format!("material '{id}': no {key} in materials.json"))?;
+        .ok_or(tr!("material.missing", id = id, key = key))?;
     if let (Some(q), false) = (&v.open, v.checked) {
         return Ok(Got::Open(q.clone()));
     }
     if !v.checked || !v.is_known() {
-        return Err(format!(
-            "material '{id}': {key} is not from a checked source"
-        ));
+        return Err(tr!("material.unchecked", id = id, key = key));
     }
     if v.unit.as_deref() != Some(unit) {
-        return Err(format!("material '{id}': {key} is not in {unit}"));
+        return Err(tr!("material.unit", id = id, key = key, unit = unit));
     }
     Ok(Got::Known(v))
 }
@@ -153,14 +155,14 @@ fn optional(id: &str, row: &Row, key: &str, unit: Option<&str>) -> Result<Option
         return Ok(None);
     };
     if !v.checked || !v.is_known() {
-        return Err(format!(
-            "material '{id}': {key} is not from a checked source"
-        ));
+        return Err(tr!("material.unchecked", id = id, key = key));
     }
     if unit.is_some() && v.unit.as_deref() != unit {
-        return Err(format!(
-            "material '{id}': {key} is not in {}",
-            unit.unwrap_or_default()
+        return Err(tr!(
+            "material.unit",
+            id = id,
+            key = key,
+            unit = unit.unwrap_or_default()
         ));
     }
     Ok(Some(Cited::of(v)))
@@ -172,44 +174,36 @@ pub fn from_row(id: &str, row: &Row) -> Result<Material, String> {
         Got::Open(q) => (None, Some(q)),
         Got::Known(w) => {
             let (Some(lo), Some(hi)) = (w.min, w.max) else {
-                return Err(format!("material '{id}': wall needs a min and a max"));
+                return Err(tr!("material.wall_ends", id = id));
             };
             (Some([lo, hi]), None)
         }
     };
     let (strip_pct, strip_open) = match value(id, row, "strip_undercut", "%")? {
         Got::Open(q) => (None, Some(q)),
-        Got::Known(s) => (
-            Some(
-                s.max
-                    .ok_or(format!("material '{id}': strip_undercut needs a max"))?,
-            ),
-            None,
-        ),
+        Got::Known(s) => (Some(s.max.ok_or(tr!("material.strip_max", id = id))?), None),
     };
     let draft_min = optional(id, row, "draft_min", Some("deg"))?;
     if draft_min.as_ref().is_some_and(|d| d.value.is_none()) {
-        return Err(format!("material '{id}': draft_min needs a number"));
+        return Err(tr!("material.draft_number", id = id));
     }
     let bend = optional(id, row, "bend", None)?;
     if bend.as_ref().is_some_and(|b| b.text.is_none()) {
-        return Err(format!("material '{id}': bend needs a text"));
+        return Err(tr!("material.bend_text", id = id));
     }
     let rib_minimal = optional(id, row, "rib_minimal", Some("ratio"))?;
     let rib_slight = optional(id, row, "rib_slight", Some("ratio"))?;
     if rib_minimal.is_some() != rib_slight.is_some() {
-        return Err(format!("material '{id}': both rib ratios are required"));
+        return Err(tr!("material.rib_pair", id = id));
     }
     if let (Some(lo), Some(hi)) = (&rib_minimal, &rib_slight)
         && !matches!((lo.value, hi.value), (Some(a), Some(b)) if a > 0.0 && a <= b && b <= 1.0)
     {
-        return Err(format!(
-            "material '{id}': rib ratios need 0 < minimal <= slight <= 1"
-        ));
+        return Err(tr!("material.rib_range", id = id));
     }
     let glass = optional(id, row, "shrink_glass", None)?;
     if glass.as_ref().is_some_and(|g| g.text.is_none()) {
-        return Err(format!("material '{id}': shrink_glass needs a text"));
+        return Err(tr!("material.glass_text", id = id));
     }
     let shrink_flow = optional(id, row, "shrink_flow", None)?;
     let shrink_cross = optional(id, row, "shrink_cross", None)?;
@@ -220,9 +214,7 @@ pub fn from_row(id: &str, row: &Row) -> Result<Material, String> {
             ("shrink_cross", &shrink_cross),
         ] {
             if cited.as_ref().is_none_or(|c| c.text.is_none()) {
-                return Err(format!(
-                    "material '{id}': a glass-filled grade needs a {key} text"
-                ));
+                return Err(tr!("material.filled_text", id = id, key = key));
             }
         }
     }
@@ -259,9 +251,10 @@ pub fn lookup(id: &str) -> Result<(String, Material), String> {
     let key = id.trim().to_ascii_lowercase();
     match t.rows.get(&key).filter(|r| r.kind == KIND) {
         Some(row) => Ok((key.clone(), from_row(&key, row)?)),
-        None => Err(format!(
-            "material '{id}': use one of {}",
-            ids(&t).join(", ")
+        None => Err(tr!(
+            "material.choice",
+            id = id,
+            choices = ids(&t).join(", ")
         )),
     }
 }
@@ -272,11 +265,11 @@ pub fn lookup(id: &str) -> Result<(String, Material), String> {
 pub fn check_table(t: &Table) -> Vec<String> {
     let mut out = Vec::new();
     if !ids(t).iter().any(|id| id == DEFAULT) {
-        out.push(format!("default '{DEFAULT}' is not a plastic"));
+        out.push(tr!("material.default", DEFAULT = DEFAULT));
     }
     for (id, row) in t.rows.iter().filter(|(_, r)| r.kind != KIND) {
         if row.family.is_some() {
-            out.push(format!("{id}: a {} has no resin family", row.kind));
+            out.push(tr!("material.nonplastic", id = id, kind = row.kind));
         }
     }
     for id in ids(t) {
@@ -287,17 +280,17 @@ pub fn check_table(t: &Table) -> Vec<String> {
                 if let Some([lo, hi]) = m.wall_mm
                     && !(lo > 0.0 && hi > lo)
                 {
-                    out.push(format!("{id}: wall [{lo}, {hi}] is not a range above 0"));
+                    out.push(tr!("material.wall_range", id = id, lo = lo, hi = hi));
                 }
                 if let Some(p) = m.strip_pct
                     && !(p > 0.0 && p < 100.0)
                 {
-                    out.push(format!("{id}: strip_undercut {p} is not a per cent"));
+                    out.push(tr!("material.strip_range", id = id, p = p));
                 }
                 if let Some(d) = m.draft_min.as_ref().and_then(|d| d.value)
                     && !(d > 0.0 && d < 45.0)
                 {
-                    out.push(format!("{id}: draft_min {d} is not an angle of draft"));
+                    out.push(tr!("material.draft_range", id = id, d = d));
                 }
             }
         }
