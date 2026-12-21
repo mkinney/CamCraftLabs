@@ -1,1 +1,0 @@
-- Rubber hardness and undercut findings, process errors and the mold refusal now use the English text catalog, ready for reviewed translations. English wording and checks stay the same (CamCraftLabs#711).
