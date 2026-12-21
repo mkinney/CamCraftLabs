@@ -151,12 +151,31 @@ fn a_cube_seen_along_its_diagonal_is_a_hexagon() {
 #[test]
 fn a_zero_pull_or_empty_mesh_is_refused() {
     let c = cuboid([0.0; 3], [1.0; 3]);
-    assert!(projected_area(&c, [0.0; 3]).is_err());
-    assert!(extents(&[], [0.0, 0.0, 1.0]).is_err());
-    assert!(from_reader_json(r#"{"volume": 1, "faces": []}"#).is_err());
-    assert!(
-        from_reader_json(r#"{"volume": 1, "faces": [{"vertices": [], "triangles": [[0,1,2]]}]}"#)
-            .is_err()
+    for pull in [[0.0; 3], [f64::NAN, 0.0, 1.0], [f64::INFINITY, 0.0, 1.0]] {
+        assert_eq!(
+            projected_area(&c, pull).unwrap_err(),
+            "mold fit: the pull direction is zero"
+        );
+    }
+    assert_eq!(
+        extents(&[], [0.0, 0.0, 1.0]).unwrap_err(),
+        "mold fit: the mesh has no triangles"
+    );
+    assert_eq!(
+        from_reader_json(r#"{"volume": 1, "faces": []}"#).unwrap_err(),
+        "mold fit: reader json has no triangles"
+    );
+    let bad_vertex = r#"{"volume": 1, "faces": [{"vertices": [], "triangles": [[12,1,2]]}]}"#;
+    assert_eq!(
+        from_reader_json(bad_vertex).unwrap_err(),
+        "mold fit: reader json: vertex 12 out of range"
+    );
+    // Keep the parser's diagnostic intact when it is inserted into the catalog text.
+    let input = "{";
+    let parser_error = serde_json::from_str::<serde_json::Value>(input).unwrap_err();
+    assert_eq!(
+        from_reader_json(input).unwrap_err(),
+        format!("mold fit: reader json: {parser_error}")
     );
 }
 

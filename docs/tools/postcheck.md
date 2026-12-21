@@ -84,7 +84,7 @@ part of the [Labs site](../evaluation-site.md), which CI builds and deploys from
 | spindle at cuts | G86 needs the spindle; G33 and G33.1 need the spindle; feed move in G96 with the spindle stopped | yes (G33, G33.1: own rule only) | yes | not covered | not covered |
 | arcs | centre format start and end radius, radius format end point, size given, R with I/J/K, centre words of the plane | radius (warning, 24R manual), end point | radius, end point, size | end point, R with I/J/K, plane words | size given |
 | feed | a feed move with F unset or zero, F on each block in G93, a new F after a switch to G94 or G95 | yes | yes | F set, G93 | F set and not zero |
-| dwell, offset, speed and tool words | G4 with no time or a negative one, an H of G43 that is negative or not a whole number, G43 with no H, G96 with no S, a negative S or T | yes, also T above 1000; G43 needs no H | yes; G43 needs no H | G4 or M96 with no P, G43 or G44 with no H (warnings) | G4 with no P or X (warning) |
+| dwell, offset, speed and tool words | G4 with no time or a negative one, an H of G43 that is negative or not a whole number, G43 with no H, G96 with no S, a negative S or T | yes, also T above 1000; G43 needs no H | yes; G43 needs no H | G4 or M96 with no P, G43 or G44 with no H, G10 with no L (warnings) | G4 with no P or X (warning) |
 | probe moves | a G38.2 to G38.5 move that has a length, is not in G93, turns no rotary axis and names X, Y or Z; a G31 block with its own F and an axis word | yes, at least 0.01 in (0.254 mm); a rotary turn in G91 only | length only | G31: F and an axis word | not covered |
 | machine moves | a G53 move in a mode other than G0 and G1, or with cutter comp on | yes | yes | not covered | not covered |
 | cutter compensation | G41 or G42 while it is on, its plane, a change of plane, codes refused while it is on, an arc as the lead-in or lead-out move | yes | yes | yes, but not G41 while it is on (a change of D or side in an arc is checked) | change of plane, codes refused, arcs |
@@ -205,7 +205,7 @@ are offset values.
 checker and LinuxCNC `rs274` (in its own throwaway container, through `lane/nc-sim-rs274.sh`) on
 the same programs and prints, per program, the errors that both found, that only rs274 found,
 and that only the checker found. rs274 is GPL: it runs as a separate program only, nothing of it
-is linked or copied. The workflow `postcheck-lane.yml` runs it over CamCraft's public Tormach and
+is linked or copied. The `postcheck_lane` job of `ci.yml` (CamCraftLabs#860 folded it from `postcheck-lane.yml`) runs it over CamCraft's public Tormach and
 LinuxCNC goldens; it reports and does not block.
 
 Choose a new `<out-dir>` for each run, for example `out/check-001`. The harness creates its
@@ -235,3 +235,6 @@ run it on a CamCraft checkout:
 CAMCRAFT_GOLDENS=<camcraft>/crates/app/tests/golden/nc \
   cargo test -p camcraft-postcheck --test goldens -- --nocapture
 ```
+
+Haas G70 bolt-circle I/L presence checks and their limits are described in
+[the bolt-circle guide](postcheck-haas-bolt-circle.md).

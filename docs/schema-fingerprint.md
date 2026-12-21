@@ -120,5 +120,5 @@ Example, rendered by the shared Markdown renderer:
 The replay over the last 20 CamCraft merge commits that touch the saved-type
 sources is recorded in [schema-fingerprint-replay.md](schema-fingerprint-replay.md).
 The CI lane is
-[`.github/workflows/schema-fingerprint-lane.yml`](../.github/workflows/schema-fingerprint-lane.yml).
+[`.github/workflows/ci.yml`](../.github/workflows/ci.yml), the `schema_fingerprint` job (CamCraftLabs#860 folded it from `schema-fingerprint-lane.yml`).
 Decision: [docs/decisions/116-schema-fingerprint.md](decisions/116-schema-fingerprint.md).
