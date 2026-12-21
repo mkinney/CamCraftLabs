@@ -28,6 +28,9 @@ def rows(glossary, language, high_risk=False, domains=None):
         if missing:
             raise ValueError('missing product terms columns in %s: %s' %
                              (source, ', '.join(sorted(missing))))
+        if term['risk'] not in ('high', 'medium', 'low'):
+            raise ValueError('invalid product risk in %s for %r: %r (use high, medium or low)' %
+                             (source, term['term'], term['risk']))
         if term['term'] in seen:
             raise ValueError('duplicate product term in %s: %s' % (source, term['term']))
         seen.add(term['term'])
