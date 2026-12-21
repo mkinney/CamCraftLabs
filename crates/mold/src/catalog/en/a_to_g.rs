@@ -32,6 +32,32 @@ pub const ENTRIES: Entries = &[
     ("boss_gap.wall.what", "{boss} stands {gap} mm from the wall F{face}, without touching it"),
     ("boss_gap.wall.why", "The gap is clear, from the outside of the boss to the inside face of the wall (as both sources measure it). The steel between boss and wall is hard to cool. The nominal wall of the part is {nominal} mm."),
     // Why a part cannot be checked at all.
+    ("cast_check.draft", "Draft offered by mold check for {file} (casting by {process}, pull {pull}, parting plane at {parting} mm). Run these steps on the part's design, or add them to the part's command script."),
+    ("cast_check.material_choices", "material '{id}': process {process} takes {choices}"),
+    ("cast_check.mesh", "{file}: the part has no surface mesh"),
+    ("cast_check.no_material", "no material {id}"),
+    ("cast_check.not_casting", "process '{process}' is not a casting process"),
+    ("cast_check.not_metal", "material '{id}' is not a metal of materials.json"),
+    ("cast_check.process_choices", "process '{process}': use injection or one of {choices}"),
+    ("cast_check.pull", "the pull direction must not be zero"),
+    ("cast_check.riser", "the thick section at faces {faces} ({section} mm across) freezes last and needs a feeder; mold make stands an open riser on it"),
+    ("cast_check.spacing", "the sample spacing must be above 0"),
+    ("cast_check.unfed", "the thick section at faces {faces} has no face that looks up the pull free of the part, so no open riser can stand on it"),
+    ("cast_check.unfed_fix", "Feed it with a side or blind feeder placed by hand, or core the section out."),
+    // Casting notes; preheat and melting entries are suffixes of the dry-mold note.
+    ("cast_note.coat", "coat the mold before the pour: {numbers}"),
+    ("cast_note.dry", "dry the mold, coating and tools and preheat them before the pour; pour temperature of {material}: {pour}"),
+    ("cast_note.large", "the part's largest size, {largest} mm, is past the 24 in of the stock table; ask the foundry"),
+    ("cast_note.machining", "a face to be machined after casting needs {inches} in ({mm} mm) of stock; the part's largest size is {largest} mm"),
+    ("cast_note.melting", "; it melts over {value} ({source})"),
+    ("cast_note.no_shrink", "not known: no shrinkage for {material} in materials.json, so the cavity is not scaled"),
+    ("cast_note.no_source", "not known (no source in data/mold/materials.json)"),
+    ("cast_note.place", "whole part, centre {at}"),
+    ("cast_note.preheat", "; mold preheat: {preheat}"),
+    ("cast_note.shrink", "the cavity is the part scaled by {percent} % for {material} ({source})"),
+    ("cast_note.unknown", "not known ({question})"),
+    ("cast_note.value", "{value} ({source})"),
+    // Why a part cannot be checked for injection molding.
     ("check.no_mesh", "{file}: the part has no surface mesh"),
     ("check.no_pull", "the pull direction must not be zero"),
     ("check.no_spacing", "the sample spacing must be above 0"),
@@ -257,6 +283,12 @@ pub const ENTRIES: Entries = &[
     ("family.amorphous", "an amorphous resin, which shrinks little"),
     ("family.filled", "a filled resin, which shrinks little"),
     ("family.semicrystalline", "an unfilled semicrystalline resin, which shrinks much"),
+    // Gravity feed sizing (cast_feed.rs). Weight, rate and thinnest have three decimals;
+    // height has two. The density, sprue diameters and diagnostic numbers use Display.
+    ("feed_cast.choke", "Chastain's choke for {weight} lb poured at {rate} lb/s (thinnest section {thinnest} in) through {height} in of sprue, liquid density {density} lb/in3 ({source})"),
+    ("feed_cast.invalid_choke", "mold make: the choke needs a weight, pour rate, density and sprue height above 0 (got {weight}, {rate}, {density}, {height})"),
+    ("feed_cast.no_density", "mold make: no density for {material} in materials.json"),
+    ("feed_cast.unknown_rate", "not known: no source gives a pour rate for {material}, so the choke is the {d} in sprue at the low end of Chastain's {d}-{max} in for small-foundry castings"),
     // The machine fit of an injection mold: shot, clamp, flow and size (fit.rs, fit_checks.rs). `{n}`
     // is the number of cavities; `{pull}` the direction in which the mold opens. `{note}` of
     // `fit.shot.mass` is empty or a comma and the machine table's own words. `fit.cite.*` name a source.

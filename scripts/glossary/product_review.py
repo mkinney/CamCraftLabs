@@ -32,6 +32,9 @@ def rows(glossary, language, high_risk=False, domains=None):
         if blank:
             raise ValueError('%s: product row %d has blank context: %s' %
                              (source, number, ', '.join(blank)))
+        if term['risk'] not in ('high', 'medium', 'low'):
+            raise ValueError('invalid product risk in %s for %r: %r (use high, medium or low)' %
+                             (source, term['term'], term['risk']))
         if term['term'] in seen:
             raise ValueError('duplicate product term in %s: %s' % (source, term['term']))
         seen.add(term['term'])

@@ -1,0 +1,1 @@
+- Casting shrinkage, machining-stock, coating and dry-mold notes now use the English text catalog, ready for reviewed translations. Wording, numeric precision and checks stay the same (CamCraftLabs#711).
