@@ -341,7 +341,7 @@ fn make_mold_refuses_rotational_molding_and_rubber_with_the_reason() {
     let step = read("solidcraft/clean.step");
     for (process, reason) in [
         ("rotational", mold::rotational::make_refused()),
-        ("rubber", mold::rubber::MAKE_REFUSED),
+        ("rubber", mold::rubber::make_refused()),
     ] {
         let s = moldability_plugin::options::settings(&json!({ "process": process })).unwrap();
         for machine in [None, Some("tormach")] {
