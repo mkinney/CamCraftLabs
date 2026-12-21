@@ -99,6 +99,40 @@ class Termbase(unittest.TestCase):
             self.assertEqual(len(terms), len(set(terms)))
             self.assertGreaterEqual(len(terms), 300)
 
+    def test_export_preserves_existing_files_and_symlink_targets(self):
+        with tempfile.TemporaryDirectory() as d:
+            saved = os.path.join(d, 'saved.tsv')
+            with open(saved, 'w', encoding='utf-8') as fh:
+                fh.write('saved human terminology\n')
+            link = os.path.join(d, 'link.tsv')
+            os.symlink(saved, link)
+            missing = os.path.join(d, 'missing.tsv')
+            dangling = os.path.join(d, 'dangling.tsv')
+            os.symlink(missing, dangling)
+            for path in (saved, link, dangling):
+                with self.subTest(path=path):
+                    code, _, err = self.run_main('export', '--lang', 'de', '--out', path)
+                    self.assertEqual(code, 1)
+                    self.assertIn('cannot read or export termbase:', err)
+            with open(saved, encoding='utf-8') as fh:
+                self.assertEqual(fh.read(), 'saved human terminology\n')
+            self.assertTrue(os.path.islink(link))
+            self.assertTrue(os.path.islink(dangling))
+            self.assertFalse(os.path.exists(missing))
+
+    def test_missing_input_or_output_folder_is_a_clean_error(self):
+        with tempfile.TemporaryDirectory() as d:
+            output = os.path.join(d, 'export.tsv')
+            code, _, err = self.run_main('--glossary', os.path.join(d, 'absent'),
+                                         'export', '--out', output)
+            self.assertEqual(code, 1)
+            self.assertIn('cannot read or export termbase:', err)
+            self.assertFalse(os.path.exists(output))
+            code, _, err = self.run_main('export', '--lang', 'de',
+                                         '--out', os.path.join(d, 'absent', 'export.tsv'))
+            self.assertEqual(code, 1)
+            self.assertIn('cannot read or export termbase:', err)
+
     def test_lookup_prints_the_term_or_says_what_is_wrong(self):
         code, out, _ = self.run_main('lookup', 'SETUP', '--lang', 'ro')
         self.assertEqual(code, 0)

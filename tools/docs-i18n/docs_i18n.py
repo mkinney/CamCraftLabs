@@ -101,6 +101,9 @@ def cmd_check(a, src, pages) -> int:
         errors = build.check_pages(pages, a.out, lang, a.layout, memory, ui, _additions(a, src, lang, memory))
         lost, good, without = links.check(pages, a.out, lang, a.layout, src.path)
         errors += lost
+        if mdbook.SUMMARY in pages and src.project.mdbook:
+            errors += ['the menu names %s, which is not in the folder: mdBook stops or writes an empty page' % c
+                       for c in mdbook.not_there(pages[mdbook.SUMMARY], os.path.join(a.out, lang))]
         missing = len(jobs.pending(pages, memory, ui, _extra(a, src)))
         terms = build.glossary_report(pages, memory, ui, Glossary(a.glossary, lang, src.project.skip_origins))
         report[lang] = {'page_errors': errors, 'missing': missing, 'glossary': terms}
@@ -112,9 +115,6 @@ def cmd_check(a, src, pages) -> int:
               '%d violations' % (lang, len(errors), missing, terms['uses'], terms['ok'], terms['other_sense'],
                                  len(terms['violations'])))
         print('%s: %d links lead to a translated page, %d to a page with no translation' % (lang, good, without))
-        if mdbook.SUMMARY in pages and src.project.mdbook:
-            for c in mdbook.not_there(pages[mdbook.SUMMARY], os.path.join(a.out, lang)):
-                print('%s: the menu names %s, which is not in the folder: mdBook stops or writes an empty page' % (lang, c))
         failed = failed or bool(errors or missing or (a.strict_glossary and terms['violations']))
     if a.report:
         with open(a.report, 'w', encoding='utf-8', newline='\n') as fh:

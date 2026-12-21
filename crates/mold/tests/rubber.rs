@@ -357,7 +357,7 @@ fn a_hardness_for_another_process_is_refused_on_the_command_line_and_over_mcp() 
 fn mold_make_refuses_rubber_with_the_reason() {
     assert_eq!(
         mold::rubber::refuse_make("rubber"),
-        Err(mold::rubber::MAKE_REFUSED.to_string())
+        Err(mold::rubber::make_refused().to_string())
     );
     assert!(mold::rubber::refuse_make("injection").is_ok());
     let b = machinability::reader::load(&data("parts/clean.brep.json")).expect("part");
@@ -382,6 +382,6 @@ fn mold_make_refuses_rubber_with_the_reason() {
             gate: Default::default(),
         };
         let e = mold::make::make("clean", &b, &m).expect_err("refused");
-        assert_eq!(e, mold::rubber::MAKE_REFUSED);
+        assert_eq!(e, mold::rubber::make_refused());
     }
 }
