@@ -3,6 +3,7 @@
 // code in the form of the nc-lint page's test. Node 20 or later, no packages.
 // Usage: node crates/postcheck-web/web/test.mjs <build-dir>   (see crates/postcheck-web/build.sh)
 
+import "./test-app-failure.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
