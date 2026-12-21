@@ -101,6 +101,25 @@ class ProductReview(unittest.TestCase):
             self.assertFalse(path.exists())
             self.assertIn('product terms', err.getvalue())
 
+    def test_missing_sense_columns_create_no_worksheet(self):
+        with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stderr(io.StringIO()) as err:
+            glossary = Path(folder) / 'glossary'
+            glossary.mkdir()
+            (glossary / 'de.tsv').write_text('rank\tterm\tmeaning\n', encoding='utf-8')
+            fields = dict(rank='1', term='core', meaning='inner mold shape', domain='molding',
+                          projects='moldability', risk='high', confused_with='cavity')
+            for missing in fields:
+                with self.subTest(missing=missing):
+                    out = Path(folder) / (missing + '.tsv')
+                    columns = [key for key in fields if key != missing]
+                    text = '\t'.join(columns) + '\n'
+                    text += '\t'.join(fields[key] for key in columns) + '\n'
+                    (glossary / 'terms-products.tsv').write_text(text, encoding='utf-8')
+                    self.assertEqual(review.main(['--glossary', str(glossary), '--lang', 'de',
+                                                  '--out', str(out)]), 1)
+                    self.assertFalse(out.exists())
+                    self.assertIn(missing, err.getvalue())
+
     def test_missing_glossary_folder_is_a_clean_error(self):
         with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stderr(io.StringIO()) as err:
             path = Path(folder) / 'review.tsv'
