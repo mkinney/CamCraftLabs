@@ -46,10 +46,10 @@ class Feedback(test_pipeline.Pipeline):
                                for name, label in feedback.FIELDS.items())
         return self.run_body(body, *more)
 
-    def run_body(self, body, *more):
+    def run_body(self, body, *more, number=900):
         name = os.path.join(self.tmp.name, 'issue.json')
         with open(name, 'w', encoding='utf-8') as fh:
-            json.dump({'number': 900, 'body': body}, fh)
+            json.dump({'number': number, 'body': body}, fh)
         # without the --lang of run_tool: the issue names the language
         out = io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
@@ -200,6 +200,23 @@ class Feedback(test_pipeline.Pipeline):
             self.assertIn(why, out)
             self.assertNotIn('\x1b', out)
         self.assertIn('not from the docs feedback form', self.run_body('Hello')[1])
+
+    def test_invalid_issue_numbers_cannot_become_review_provenance(self):
+        body = '\n\n'.join('### %s\n\n%s' % (label, text) for label, text in zip(
+            feedback.FIELDS.values(), ['translation', 'camcraft: docs/a.md', 'de', '', LEAVE,
+                                       '0.4 mm vom Rohteil stehen lassen.']))
+        before = self.files()
+        for number in (0, -1, True, False, None, '900', 900.0):
+            for args in ((), ('--accept',)):
+                with self.subTest(number=number, args=args):
+                    code, out = self.run_body(body, *args, number=number)
+                    self.assertEqual(code, 2, out)
+                    self.assertIn('positive integer issue number', out)
+                    self.assertEqual(self.files(), before)
+        code, out = self.run_body(body, '--accept', number=1)
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.record('Leave 0.4 mm of stock.')['model'],
+                         'machine, feedback CamCraftLabs#1')
 
     def test_a_build_after_accept_passes_the_check(self):
         self.assertEqual(self.run_tool('plan')[0], 0)
