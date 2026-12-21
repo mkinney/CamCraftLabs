@@ -211,7 +211,7 @@ def main(argv=None) -> int:
         if name == 'plan':
             p.add_argument('--words', type=int, default=1500, help='words of English text per job')
         if name == 'apply':
-            p.add_argument('--model', required=True, help='who translated, written into each record')
+            p.add_argument('--model', required=True, help='who translated: nonblank UTF-8 text, written into each record')
             p.add_argument('--dry-run', action='store_true', help='check the answers only')
         if name in ('apply', 'feedback'):
             p.add_argument('--date', default=datetime.date.today().isoformat())
@@ -240,6 +240,8 @@ def main(argv=None) -> int:
             for error in errors:
                 print(error)
             return 1 if errors else 0
+        if a.cmd == 'apply' and (not a.model.strip() or re.search(r'[\ud800-\udfff]', a.model)):
+            raise ValueError('--model must name the translator using nonblank UTF-8 text')
         src = Source(a.repo, a.ref, a.path, PROJECTS[a.project], getattr(a, 'page', []))
         if src.project.mdbook and getattr(a, 'layout', 'folder') != 'folder':
             raise ValueError('an mdBook has one folder for each language: use --layout folder')
