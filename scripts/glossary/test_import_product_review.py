@@ -207,6 +207,28 @@ class ProductReviewImport(unittest.TestCase):
                 self.assertEqual(self.run_import('--out', str(output))[0], 1)
                 self.assertFalse(output.exists())
 
+    def test_duplicate_canonical_terms_are_refused_before_preview_or_write(self):
+        path = self.gdir / 'terms-products.tsv'
+        canonical = tb.tsv(str(path))
+        for meaning in [canonical[0]['meaning'], 'A conflicting English definition']:
+            for first in [True, False]:
+                for write in [False, True]:
+                    with self.subTest(meaning=meaning, first=first, write=write):
+                        self.output.unlink(missing_ok=True)
+                        duplicate = dict(canonical[0], meaning=meaning)
+                        rows = [duplicate] + canonical if first else canonical + [duplicate]
+                        self.write(path, rows, list(canonical[0]))
+                        before = {p: p.read_bytes() for p in (path, self.saved, self.returned)}
+                        extra = ['--out', str(self.output)] if write else []
+                        code, out, err = self.run_import(*extra)
+                        self.assertEqual(code, 1)
+                        self.assertEqual(out, '')
+                        self.assertIn('terms-products.tsv', err)
+                        self.assertIn('repeated term', err)
+                        self.assertFalse(self.output.exists())
+                        for source, contents in before.items():
+                            self.assertEqual(source.read_bytes(), contents)
+
     def test_the_default_glossary_is_guarded_when_another_glossary_is_named(self):
         default = self.root / 'default-glossary'
         default.mkdir()

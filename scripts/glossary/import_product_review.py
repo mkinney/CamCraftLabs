@@ -48,7 +48,12 @@ def product_terms(glossary):
         raise ValueError('terms-products.tsv of the glossary is missing, empty or has no terms')
     if any(k not in r for r in rows for k in FROZEN[:7]):
         raise ValueError('terms-products.tsv of the glossary has a missing column or an incomplete row')
-    return {r['term']: r for r in rows}
+    terms = {}
+    for row in rows:
+        if row['term'] in terms:
+            raise ValueError('terms-products.tsv of the glossary has a repeated term')
+        terms[row['term']] = row
+    return terms
 
 
 def convert(original, returned, glossary, language, reviewed_on):
