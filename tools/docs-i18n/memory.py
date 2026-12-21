@@ -54,6 +54,13 @@ class Memory:
                         or not all(isinstance(t, str) for t in r['other_sense'])
                         or r['reviewed'] not in ('yes', 'no')):
                     raise ValueError('%s: not a memory record' % where)
+                for field in KEYS:
+                    values = r[field] if field == 'other_sense' else [r[field]]
+                    for value in values:
+                        try:
+                            value.encode('utf-8')
+                        except UnicodeEncodeError as e:
+                            raise ValueError('%s: %s has a lone surrogate' % (where, field)) from e
                 if r['hash'] != key(r['source']):
                     raise ValueError('%s: the hash is not the hash of the source text' % where)
                 if r['hash'] in self.records:
