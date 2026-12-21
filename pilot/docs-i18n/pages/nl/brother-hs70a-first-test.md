@@ -6,13 +6,13 @@
 
 > Deze pagina is een machinevertaling. Geen moedertaalspreker heeft deze nog gecontroleerd. Als deze afwijkt van de Engelse pagina, is de Engelse pagina juist.
 
-De post `brother-hs-wire.cps` ("Brother HS Wire EDM" (Brother HS-draadvonken)) en het machinebestand `brother-hs70a.mch` ("Brother HS-70A") zijn geschreven vanuit Brother-handleidingen, niet vanuit een werkende besturing (#7518). Niemand heeft de uitvoer ervan nog op een HS-70A gedraaid. Deze pagina vertelt de eerste tester hoe het programma veilig te controleren, stap voor stap, en wat te rapporteren.
+De post `brother-hs-wire.cps` ("Brother HS Wire EDM" (Brother HS-draadvonken)) en het machinebestand `brother-hs70a.mch` ("Brother HS-70A") zijn geschreven vanuit Brother-handleidingen, niet vanuit een werkende besturing (#7518). Niemand heeft de uitvoer ervan nog op een HS-70A gedraaid. Deze pagina vertelt de eerste tester hoe het programma veilig wordt gecontroleerd, stap voor stap, en wat er gemeld moet worden.
 
 De bronnen en de pagina van elk feit staan in `docs/decisions/7518-brother-hs-wire-post.md`.
 
 ## Wat de post schrijft
 
-Een vierkante pons van 20 x 20 mm, gepost met de standaardopties, is dit programma (het gouden `crates/app/tests/golden/nc/brother-hs-wire/punch.nc`):
+Een vierkante pons van 20 x 20 mm, gepost met de standaardopties, is dit programma (het referentiebestand `crates/app/tests/golden/nc/brother-hs-wire/punch.nc`):
 
 ```
 %

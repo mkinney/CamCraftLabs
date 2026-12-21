@@ -16,24 +16,28 @@ the book pass and the product catalogue.
    or added facts, untranslated text).
 3. **Page review:** the same model read whole pages against the glossary (term consistency, fluency).
    Passes 2 and 3 raised 68 flags on 61 segments.
-4. **Final pass (the agent `labs-q921-qwen4`):** each flag agreed or disagreed with a reason (table below); the
+4. **First decisions (the agent `labs-q921-qwen4`):** each flag agreed or disagreed with a reason (table below); the
    agreed ones, the glossary and every `check` fault corrected. The corrections went through the tool: the segment
    was opened again and the corrected text was an answer to `apply`, with the same token and number checks as a
    draft. `model` of such a segment is `grok-4.7, labs-q921-qwen4 final pass`; `reviewed` stays `no`.
+5. **Claude final pass (Claude Opus 5.5):** read all 61 flagged segments against the English and decided each flag
+   again. The raw notes of passes 2 and 3 are not in this repository, so the pass read the kind of each flag and what
+   the table says of it. The result is in [Claude final pass](#claude-final-pass). Its corrections went through
+   `plan` and `apply` too; `model` of such a segment is `grok-4.7, claude-opus-5-5 final pass`; `reviewed` stays `no`.
 
 The pilot pages are built at the pilot's commit `1a74f4d42a` (as zh-CN, de, fr and ro). All their segments are in the
 memory, so nothing is translated for that commit alone; `memory/nl/probe.jsonl` is for a later run.
 
 ## Result
 
-| | before the final pass | after |
+| | before the first decisions | after the Claude final pass |
 |---|---:|---:|
 | Flags of passes 2 and 3 | 68 flags on 61 segments | 17 agreed, 6 partly, 38 disagreed |
 | Changed code, link, number or structure; page errors | 3 (section references not matching their headings, fixed in the draft answers) | **0** |
 | Segments left in English | 0 | 0 |
 | Glossary violations (pilot commit `1a74f4d42a`) | 1 | 4 |
 
-The violations went from 1 to 4 because the final pass deliberately kept three words the glossary does not have
+The violations went from 1 to 4 because the first decisions deliberately kept three words the glossary does not have
 (two plate compounds and the English tab name *Wire Contour*); each is explained below and proposed in
 [nl-glossary-proposals.md](nl-glossary-proposals.md). Most disagreements are on two points where the review model
 was wrong for Dutch or for wire EDM: it took the wire threading hole for a tapped hole (*schroefdraadgat*), and it
@@ -47,6 +51,35 @@ asked for *correctie* where the glossary's *lengtecorrectie* is tool length only
 | `wire` | `334b29570a1aead2` | *Wire Contour* is kept English as the app's tab name; the check sees the English word, as it does for the other kept labels (**Geometry**, **Edges**) |
 | `plate` | `334b29570a1aead2` | *schrootplaat* (scrap plate) is the word of this page; the glossary has only *dikke plaat* (proposal 1) |
 | `plate` | `8dd7a1c2813b92ca` | *opspanplaat* (fixture plate) is the word of this page; the glossary has only *dikke plaat* (proposal 1) |
+
+## Claude final pass
+
+**Flags.** All 61 decisions of the table stand: 17 agree, 6 partly, 38 disagree. Two reasons need a remark:
+
+- Row 31: *broodtekst* is not a calque. It is the normal Dutch typographer's word for body copy. *Hoofdtekst* stays
+  because Dutch office programs use it for a body text style.
+- Row 24: *beitelhouder* is the holder of a turning tool, and this segment has a drill. The word stays only because
+  the glossary enforces it (proposal 8).
+
+**Corrections.** The flags missed real faults in the same segments. 22 segments were corrected: 15 flagged ones and 7
+others with the same fault.
+
+| Segment | Was | Now | Why |
+|---|---|---|---|
+| `e66ce275` | *Het voert geen vlakdraaien uit op het materiaal en geen frees op de buitenkant* | *Het vlakt het ruwmateriaal niet en freest de buitenkant ervan niet* | *vlakdraaien* is facing on a lathe, as the glossary row itself notes; this is a mill. "geen frees" says "no cutter". `face` is declared another sense (proposal 9). Also *onbewerkt stuk* for the blank, and the order of "inspect, then approve" |
+| `e263c609`, `ae977f00` | *stop en niet snijden* | *stop dan en snijd niet* | the warning mixed an imperative with an infinitive; also *geen rijnummer*, *als er één afwijkt* |
+| `b5270006` | *Laat ... tussen elke wand* | *Laat ... over tussen elke wand* | the verb *overlaten* lacked its second part (the fault of row 6) |
+| `32bec2cd` | *neemt elk van deze kleuren ... de waarde* | *krijgt elk ... de waarde* | *neemt* also needs *over* here |
+| `046a547c` | *het profiel en de scheidingsvolgorde* | *de volgorde van profiel en scheiding* | the English is the sequence of the two, not the profile |
+| `35732026`, `6e541e77`, `b362be68`, `20ecf552` | *vastgelegd*, *vastlegging* | *opgevangen*, *opvang* | a captured punch is caught when it comes free; *vastleggen* is to record or fix. The page already used *opvang* for the slug |
+| `8ba0b3ab`, `4bafae25`, `294b0ef0`, `342e0e9c`, `c3a7830b` | *ingang* | *insteek* | one word for the wire entry on the page |
+| `a45a6149`, `5ae587d2` | *koud matrijzenstaal* | *koudwerkmatrijzenstaal* | it is steel for cold work, not steel that is cold |
+| `80bbe0b8`, `dd3c71d2` | *voorbeeld van de besturing* | *preview van de besturing* | *voorbeeld* reads as "example"; the page has *preview* (row 34) |
+| `cae5baa7` | *hoe het programma veilig te controleren ... en wat te rapporteren* | *hoe het programma veilig wordt gecontroleerd ... en wat er gemeld moet worden* | an English construction |
+| `448ae1b8` | *het gouden* | *het referentiebestand* | "golden" is a reference file here, not gold |
+| `d54931d4` | *Te kennen beperkingen* | *Beperkingen die u moet kennen* | the first correction was still stiff |
+
+**Left for a native reader.** The Agie page has both *opgave* and *job* for a job (proposal 10).
 
 ## Sources of the terms used or changed
 

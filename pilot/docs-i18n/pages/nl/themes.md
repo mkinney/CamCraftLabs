@@ -10,7 +10,7 @@
 
 1. Kopieer `theme.json.example` naar een nieuwe naam die eindigt op `.json`, in dezelfde map. De app vermeldt alleen `.json`-bestanden, dus zij vermeldt het voorbeeld nooit.
 2. Wijzig `descriptor.name`. Zet `base` op `dark` of `light`.
-3. Wijzig de waarden die u wilt. Verwijder de instellingen die u niet wilt wijzigen: een instelling die het bestand weglaat behoudt de waarde van `base`. Er is één uitzondering: de kleuren van de weergavekubus, de markering, de as en de hover (`cube_edge` tot `viewport_hover`) volgen `viewport`. Als `viewport` de 3D-weergave licht maakt op een donkere basis, of donker op een lichte basis, neemt elk van deze kleuren die het bestand weglaat de waarde van het andere ingebouwde thema.
+3. Wijzig de waarden die u wilt. Verwijder de instellingen die u niet wilt wijzigen: een instelling die het bestand weglaat behoudt de waarde van `base`. Er is één uitzondering: de kleuren van de weergavekubus, de markering, de as en de hover (`cube_edge` tot `viewport_hover`) volgen `viewport`. Als `viewport` de 3D-weergave licht maakt op een donkere basis, of donker op een lichte basis, krijgt elk van deze kleuren die het bestand weglaat de waarde van het andere ingebouwde thema.
 4. Selecteer het thema in de themaschakelaar.
 
 De lader weigert een bestand op naam wanneer een kleur niet `#rrggbb` of `#rrggbbaa` is, wanneer een instellingsnaam niet bekend is, of wanneer de tekst niet leesbaar is tegen zijn ondergrond. Een geometriewaarde buiten zijn bereik wordt tot het bereik afgeklemd.

@@ -41,7 +41,7 @@ Het model moet met het montagevlak omlaag op de opspantafel liggen.
 1. Kies op het knooppunt **Fixtures** van de opspanning **Save fixture to library…** (werkstukhouder in de bibliotheek opslaan). CamCraft vraagt voordat het een item met dezelfde naam vervangt.
 2. In een andere opspanning of een ander document opent u het knooppunt **Fixtures** en kiest u **Insert from library…**, en daarna het item.
 
-## 6. Te kennen beperkingen
+## 6. Beperkingen die u moet kennen
 
 - **Vaste bekopening.** Een model van een machine-bankschroef van een leverancier heeft één bekopening. Modelleer het op de opening die u gaat gebruiken, of gebruik de ingebouwde parametrische machine-bankschroeven (geleverd in PR #802, #788).
 - **Gatraster van de opspanplaat.** Ingebouwde opspanplaten plaatsen werkstukhouders in één stap op een raster van gaten (geleverd in PR #823, #819). Gebruik **Locate part…** om een werkstukhouder te plaatsen die niet op een raster van een opspanplaat ligt.

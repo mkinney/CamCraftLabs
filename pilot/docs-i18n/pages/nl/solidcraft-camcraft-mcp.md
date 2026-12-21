@@ -94,7 +94,7 @@ Om een bestaand model expliciet te koppelen, gebruik **CamCraft** `set_model_lin
 
 ### 3. Maak de boorbewerking in CamCraft
 
-Dit voorbeeld begint met een werkstuk dat al de maat van de buitenste doos van de dikke plaat heeft. Het voert geen vlakdraaien uit op het materiaal en geen frees op de buitenkant. Inspecteer en keur eerst handmatig de machinekeuze van het voorbeeld goed. Het is een softwaresjabloon, geen bevestigde definitie van uw fysieke machine.
+Dit voorbeeld begint met een onbewerkt stuk dat al de maat van de buitenste doos van de dikke plaat heeft. Het vlakt het ruwmateriaal niet en freest de buitenkant ervan niet. Controleer eerst de machinekeuze van het voorbeeld en keur die handmatig goed. Het is een softwaresjabloon, geen bevestigde definitie van uw fysieke machine.
 
 | Gereedschap | Argumenten |
 |---|---|

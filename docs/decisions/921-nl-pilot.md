@@ -21,6 +21,10 @@ book has no nl pages. Merging publishes the pages, like the rest of `/docs/` (th
 - **Corrections through the tool.** The final pass changed no built page and no memory line by hand: each corrected
   segment was opened again and its new text was an answer to `apply`, with the token, link and number checks of a
   draft. `reviewed` stays `no`; `model` is `grok-4.7, labs-q921-qwen4 final pass`.
+- **A Claude final pass over the first decisions.** The agent `labs-q921-qwen4` decided the flags first, but its name
+  does not show a Claude model, and the issue asks for one. Claude Opus 5.5 then read each flagged segment, kept all
+  61 decisions and corrected 22 segments (`model`: `grok-4.7, claude-opus-5-5 final pass`). `nl-final-pass.md` keeps
+  both steps apart. Dropped: renaming the first pass, which would say something that nobody can show.
 - **The glossary is not changed here.** Rows that do not fit Dutch (plate compounds *schrootplaat* and *opspanplaat*;
   the wire *offset* loanword; wire *threading* as *inrijgen*, not *schroefdraadsnijden*; inflected forms the check
   cannot match) are listed in `pilot/docs-i18n/nl-glossary-proposals.md` for someone who reads Dutch. The pages

@@ -1,7 +1,7 @@
 <!-- provenance: glossary changes proposed by the Dutch final pass (CamCraftLabs#921); our own text. -->
 # Dutch: proposed glossary changes (not applied)
 
-The final pass of the Dutch pilot ([nl-final-pass.md](nl-final-pass.md)) found glossary rows that do not fit
+The final passes of the Dutch pilot ([nl-final-pass.md](nl-final-pass.md)) found glossary rows that do not fit
 Dutch in these pages. **None of them is applied**: `data/glossary` is unchanged. Someone who reads Dutch decides
 each one; until then, the pages work around them as the "Now in the pages" column says.
 
@@ -14,3 +14,6 @@ each one; until then, the pages work around them as the "Now in the pages" colum
 | 5 | `WCS`, work origin | coördinatenstelsel (MARKOV-1984 p. 75, medium); no row for work origin | keep *coördinatenstelsel*; consider the loanword *WCS* (keep English) and a row for work origin -> *werkoorsprong* | The pages translate WCS; many shops say WCS as it is. "Work origin" has no row; the work-origin page uses *werkoorsprong*. | *coördinatenstelsel*, *werkoorsprong* |
 | 6 | `post`, `trim` | no row (book pass found no source) | add the shop loanwords *post* and *trim* (keep English) if a Dutch reader agrees | The Brother and Agie pages speak of the post and of trims; Dutch CAM speech uses the English words. | *post*, *trim* (kept English) |
 | 7 | inflected forms | the check compares stems | teach the check the Dutch vowel alternations, or add the forms: *baan / banen / baans*, and the others a native reader lists | *Banen* (plural of *baan*) is the one remaining form violation; Dutch has many plurals and vowel changes the stem check cannot see. | listed in nl-final-pass.md |
+| 8 | `holder` | beitelhouder (MARKOV-1984 p. 327, high) | keep it for turning tools; add *gereedschapshouder* for mills and drills | A *beitel* is a turning tool or a chisel. The pages speak of the holder of a drill and of milling tools. | *beitelhouder* (enforced) |
+| 9 | `face` | vlakdraaien (lathe facing, by its own note) | keep it for turning; add *vlakfrezen* or *vlakken* for a mill, and *vlak* for the face of a solid | The check pushed the lathe word into a sentence about a mill. | *vlakt* (declared); *vlak*, *zijvlak* for a face of a solid |
+| 10 | `job` | opgave (MARKOV-1984 p. 178, low: a computing job; not enforced) | choose *opgave* or *job* | The Agie page uses both for the AgieVision job. | both |
