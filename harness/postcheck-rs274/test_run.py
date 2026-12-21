@@ -83,6 +83,41 @@ class FreshOutputTests(unittest.TestCase):
         self.assert_refused(output)
         self.assertEqual(list(output.iterdir()), [])
 
+    def test_checker_execution_failure_stops_before_interpreter_and_comparison(self):
+        example = self.repo / "target" / "release" / "examples" / "postcheck"
+        original = example.read_text()
+        for status in (2, 3, 126, 127, 137, 143):
+            for wrote_report in (False, True):
+                with self.subTest(status=status, wrote_report=wrote_report):
+                    self.calls.unlink(missing_ok=True)
+                    stub = original if wrote_report else original.split("printf '")[0]
+                    example.write_text(stub + f"exit {status}\n")
+                    output = self.root / f"failed-{status}-{wrote_report}"
+                    result = self.run_harness(output)
+                    self.assertEqual(result.returncode, 2, result.stderr)
+                    self.assertIn(f"checker failed for part.nc (exit {status})", result.stderr)
+                    self.assertIn("comparison not run", result.stderr)
+                    self.assertEqual(self.calls.read_text().splitlines(), ["cargo", "checker"])
+                    self.assertFalse((output / "canon").exists())
+                    self.assertFalse((output / "postcheck" / "compare.json").exists())
+
+    def test_checker_findings_status_still_compares(self):
+        example = self.repo / "target" / "release" / "examples" / "postcheck"
+        report = json.dumps({"findings": [
+            {"line": 1, "severity": "error", "check": "test", "message": "test fault"}
+        ]})
+        example.write_text(
+            '#!/bin/sh\nprintf "checker\\n" >> "$TEST_CALLS"\n'
+            f"printf '%s\\n' {shlex.quote(report)}\nexit 1\n"
+        )
+        output = self.root / "findings"
+        result = self.run_harness(output)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.calls.read_text().splitlines(), ["cargo", "checker", "interpreter"])
+        compared = json.loads((output / "postcheck" / "compare.json").read_text())["results"][0]
+        self.assertEqual(compared["postcheck_errors"], 1)
+        self.assertEqual(compared["postcheck_only"][0]["line"], 1)
+
     def assert_one_concurrent_run(self, output):
         self.calls.unlink(missing_ok=True)
         barrier = threading.Barrier(6)
