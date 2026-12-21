@@ -29,8 +29,8 @@ answer to `plan`/`apply`, with the token, link and number checks of a draft. The
 **Why.** The issue asks that every pilot language can go to a native reader in the same shape: banners, notices,
 verdicts, explanations of the remaining violations and proposals for the glossary. Corrections through the tool
 keep the guarantees of a draft: a corrected segment cannot change a code span, a link, a number or the page
-structure without `apply` refusing it. The local model is the machine's own model (the 2026-12-07 guard names
-Qwen4 on dog as the local model); it is not a native speaker, and the documents say so.
+structure without `apply` refusing it. The review model is the configured local model (Qwen4,
+`qwen4-35b-a3b-nibbler`); it is not a native speaker, and the documents say so.
 
 **Dropped.** A new draft at a newer CamCraft commit: the pilot pages stay at `1a74f4d42a` for all languages.
 Applying the glossary proposals: a native reviewer decides them. Marking the corrected segments `reviewed: yes`:
