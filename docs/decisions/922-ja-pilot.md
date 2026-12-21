@@ -22,8 +22,12 @@ book has no ja pages. Merging publishes the pages, like the rest of `/docs/`.
   segment was opened again and its new text was an answer to `apply`, with the token, link and number checks of a
   draft. `reviewed` stays `no`; `model` is `grok-4.7, labs-q922-qwen4 final pass`. 16 segments were corrected:
   11 from the review flags and 5 of the same kinds the page review had missed (found by a sweep of the pages).
+- **A Claude final pass over the first decisions.** The agent `labs-q922-qwen4` decided the flags first, but its name
+  does not show a Claude model, and the issue asks for one. Claude Opus 5.5 then read all 451 segments, kept 58 of the
+  60 decisions and corrected 56 segments (`model`: `grok-4.7, claude-opus-5-5 final pass`). `ja-final-pass.md` keeps
+  both steps apart. Dropped: renaming the first pass, which would say something that nobody can show.
 - **The glossary is not changed here.** Rows that do not fit Japanese (the wire *threading* sense, *kerf*, the MCP
-  *tool* sense, the app *control* sense, *occurrences*) are listed in `pilot/docs-i18n/ja-glossary-proposals.md`
+  *tool* sense, the app *control* sense, *occurrences*, *flutes* as a part, the app's *tool library*) are listed in `pilot/docs-i18n/ja-glossary-proposals.md`
   for someone who reads Japanese. The pages declare another sense where the tool allows it, and the ja check ends
   with 0 violations, so nothing remains to explain.
 - **The wire threading hole keeps the draft's *結線穴*.** The glossary's *ねじ切り* is the screw-thread sense; the
@@ -34,8 +38,8 @@ book has no ja pages. Merging publishes the pages, like the rest of `/docs/`.
   senses; the MCP page and the UI segments declare another sense and use the software words, as the ro pilot did
   for its software *tool*. Dropped: keeping *工具* for MCP tools, which reads as hardware.
 - **The review model's noise was not acted on.** 37 of its 59 page flags listed a glossary term and concluded
-  "Correct" itself; two more asked for *刃数* and *工具管理*, which the glossary enforces from two Siemens manuals
-  (high and medium). They stay.
+  "Correct" itself. Two more were first refused because the glossary enforces *刃数* and *工具管理*; the Claude final
+  pass agreed with both, because the glossary words have another sense there.
 
 **Why.** The pilot pages are where a Japanese machinist can read the translation and send corrections through the
 "Suggest a change" form, before whole books are translated with the same glossary. Building at the pilot's commit
