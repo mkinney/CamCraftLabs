@@ -94,6 +94,30 @@ because they are part of expressions.
 A new English text needs its translation in each file; `tests/translations.rs` fails until it has
 one. A new language is a new file and its line in `CATALOGS`.
 
+## STEP fixtures and the replay-and-compare check
+
+The prismatic coverage cases (box, extrude, extrude-cut, the four non-tapped hole kinds, fillet,
+chamfer, both patterns, mirror) each have their SolidCraft STEP export committed next to their
+script (`coverage/<case>.step`, made with `solidcraft-cli run <case>.json --out <case>.step`).
+`ci/step_replay_check.py` replays a script on a fresh design, imports the STEP and runs
+`inspect.compare` on every body, replayed against imported, matched by name. It reports the
+volume and bounding-box difference of each part and fails when the kernel does not call it
+identical within its own 0.01 mm tolerance. `ci/step-fixtures.json` lists the committed pairs:
+
+```sh
+# the self-check: every fixture's own script against its own STEP
+python3 -I crates/make-parametric-plugin/ci/step_replay_check.py \
+  --pairs crates/make-parametric-plugin/ci/step-fixtures.json \
+  --solidcraft solidcraft-cli --scratch target/make-parametric-plugin/step-replay
+# or one pair of your own: a STEP and the script that draws it ({"commands": ...} or a case's "design")
+python3 -I crates/make-parametric-plugin/ci/step_replay_check.py \
+  --step my-part.step --script my-part.json \
+  --solidcraft solidcraft-cli --scratch target/make-parametric-plugin/step-replay
+```
+
+This is the check a STEP-reconstruction tool (CamCraftLabs#952, for tangency-labs/solidcraft#11151)
+runs against its emitted script: the script must rebuild the STEP to the same part.
+
 ## Running it
 
 ```sh
@@ -105,4 +129,7 @@ python3 -I crates/make-parametric-plugin/ci/coverage_check.py \
   --package target/make-parametric-plugin/make-parametric \
   --cases crates/make-parametric-plugin/coverage,crates/make-parametric-plugin/examples \
   --solidcraft solidcraft-cli --scratch target/make-parametric-plugin/coverage
+python3 -I crates/make-parametric-plugin/ci/step_replay_check.py \
+  --pairs crates/make-parametric-plugin/ci/step-fixtures.json \
+  --solidcraft solidcraft-cli --scratch target/make-parametric-plugin/step-replay
 ```
