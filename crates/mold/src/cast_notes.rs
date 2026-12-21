@@ -6,6 +6,7 @@
 //! question. Provenance: our own code; the values and sources are in data/mold/.
 
 use crate::cast_part::{cite, machining_stock_in, show, shrink_pct};
+use crate::catalog::{f1, f2, tr};
 use crate::data::Row;
 use crate::fit::MM_PER_IN;
 use crate::hit::{Hit, HitSpec, hit, p3};
@@ -21,16 +22,16 @@ pub fn value_or_unknown(rules: &Rules, row: &Row, keys: &[&str]) -> (String, boo
             continue;
         };
         if v.checked && v.is_known() {
-            return (format!("{} ({})", show(v), cite(rules, v)), true);
+            return (
+                tr!("cast_note.value", value = show(v), source = cite(rules, v)),
+                true,
+            );
         }
         if let Some(q) = &v.open {
-            return (format!("not known ({q})"), false);
+            return (tr!("cast_note.unknown", question = q), false);
         }
     }
-    (
-        "not known (no source in data/mold/materials.json)".into(),
-        false,
-    )
+    (tr!("cast_note.no_source"), false)
 }
 
 /// The pour temperature keys of a metal row for a process, most specific first.
@@ -51,7 +52,7 @@ fn note(rules: &Rules, rule: &'static str, what: String, at: [f64; 3]) -> Hit {
             rule,
             severity: Some(Severity::Note),
             what,
-            detail: format!("whole part, centre {}", p3(at)),
+            detail: tr!("cast_note.place", at = p3(at)),
             measure: None,
             extra: String::new(),
             first_fix: None,
@@ -75,28 +76,26 @@ pub fn notes(
     let mut out = Vec::new();
     if on("CAST-SHRINK") {
         let what = match shrink_pct(row) {
-            Some((s, v)) => format!(
-                "the cavity is the part scaled by {s:.3} % for {} ({})",
-                row.name,
-                cite(rules, v)
+            Some((s, v)) => tr!(
+                "cast_note.shrink",
+                percent = format!("{s:.3}"),
+                material = row.name,
+                source = cite(rules, v)
             ),
-            None => format!(
-                "not known: no shrinkage for {} in materials.json, so the cavity is not scaled",
-                row.name
-            ),
+            None => tr!("cast_note.no_shrink", material = row.name),
         };
         out.push(note(rules, "CAST-SHRINK", what, at));
     }
     if on("CAST-MACHINING") {
         let largest = (0..3).map(|k| hi[k] - lo[k]).fold(0.0, f64::max);
         let what = match machining_stock_in(rules, largest)? {
-            Some(x) => format!(
-                "a face to be machined after casting needs {x} in ({:.2} mm) of stock; the part's largest size is {largest:.1} mm",
-                x * MM_PER_IN
+            Some(x) => tr!(
+                "cast_note.machining",
+                inches = x,
+                mm = f2(x * MM_PER_IN),
+                largest = f1(largest)
             ),
-            None => format!(
-                "the part's largest size, {largest:.1} mm, is past the 24 in of the stock table; ask the foundry"
-            ),
+            None => tr!("cast_note.large", largest = f1(largest)),
         };
         out.push(note(rules, "CAST-MACHINING", what, at));
     }
@@ -108,22 +107,23 @@ pub fn notes(
         out.push(note(
             rules,
             "CAST-COAT",
-            format!("coat the mold before the pour: {numbers}"),
+            tr!("cast_note.coat", numbers = numbers),
             at,
         ));
     }
     if on("CAST-DRY") {
         let (pour, _) = value_or_unknown(rules, row, pour_keys(process));
-        let mut what = format!(
-            "dry the mold, coating and tools and preheat them before the pour; pour temperature of {}: {pour}",
-            row.name
-        );
+        let mut what = tr!("cast_note.dry", material = row.name, pour = pour);
         if ["gravity-permanent", "zamak-gravity"].contains(&process) {
             let (pre, _) = value_or_unknown(rules, row, &["preheat"]);
-            what.push_str(&format!("; mold preheat: {pre}"));
+            what.push_str(&tr!("cast_note.preheat", preheat = pre));
         }
         if let Some(m) = row.values.get("melting").filter(|v| v.is_known()) {
-            what.push_str(&format!("; it melts over {} ({})", show(m), cite(rules, m)));
+            what.push_str(&tr!(
+                "cast_note.melting",
+                value = show(m),
+                source = cite(rules, m)
+            ));
         }
         out.push(note(rules, "CAST-DRY", what, at));
     }

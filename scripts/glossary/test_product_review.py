@@ -28,6 +28,26 @@ class ProductReview(unittest.TestCase):
                     self.assertIn(row['confidence'], ('agent', 'agent-doubt'))
                     self.assertTrue(row['source'].startswith('agent '))
 
+    def test_source_metadata_cannot_prepopulate_reviewer_answers(self):
+        fields = ('verdict', 'reviewer_term', 'reviewer_source', 'reviewer_note')
+        terms = review.tb.tsv(os.path.join(review.tb.GLOSSARY, 'terms-products.tsv'))
+        contaminated = dict(terms[0], **dict.fromkeys(fields, 'source metadata'))
+        with patch.object(review.tb, 'tsv', return_value=[contaminated]), \
+                patch.object(review.tb, 'language_rows', return_value=[]):
+            row = review.rows(review.tb.GLOSSARY, 'de')[0]
+        for field in fields:
+            self.assertEqual(row[field], '', field)
+        self.assertEqual(row['meaning'], terms[0]['meaning'])
+        with tempfile.TemporaryDirectory() as folder, \
+                contextlib.redirect_stdout(io.StringIO()), \
+                patch.object(review.tb, 'tsv', return_value=[contaminated]), \
+                patch.object(review.tb, 'language_rows', return_value=[]):
+            path = Path(folder) / 'review.tsv'
+            self.assertEqual(review.main(['--lang', 'de', '--out', str(path)]), 0)
+            with path.open(encoding='utf-8', newline='') as stream:
+                exported = list(csv.DictReader(stream, delimiter='\t'))
+            self.assertEqual(exported, [row])
+
     def test_high_risk_filter(self):
         all_rows = review.rows(review.tb.GLOSSARY, 'de')
         self.assertEqual(review.rows(review.tb.GLOSSARY, 'de', True),
@@ -101,6 +121,25 @@ class ProductReview(unittest.TestCase):
             self.assertFalse(path.exists())
             self.assertIn('product terms', err.getvalue())
 
+    def test_missing_sense_columns_create_no_worksheet(self):
+        with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stderr(io.StringIO()) as err:
+            glossary = Path(folder) / 'glossary'
+            glossary.mkdir()
+            (glossary / 'de.tsv').write_text('rank\tterm\tmeaning\n', encoding='utf-8')
+            fields = dict(rank='1', term='core', meaning='inner mold shape', domain='molding',
+                          projects='moldability', risk='high', confused_with='cavity')
+            for missing in fields:
+                with self.subTest(missing=missing):
+                    out = Path(folder) / (missing + '.tsv')
+                    columns = [key for key in fields if key != missing]
+                    text = '\t'.join(columns) + '\n'
+                    text += '\t'.join(fields[key] for key in columns) + '\n'
+                    (glossary / 'terms-products.tsv').write_text(text, encoding='utf-8')
+                    self.assertEqual(review.main(['--glossary', str(glossary), '--lang', 'de',
+                                                  '--out', str(out)]), 1)
+                    self.assertFalse(out.exists())
+                    self.assertIn(missing, err.getvalue())
+
     def test_missing_glossary_folder_is_a_clean_error(self):
         with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stderr(io.StringIO()) as err:
             path = Path(folder) / 'review.tsv'
@@ -108,6 +147,29 @@ class ProductReview(unittest.TestCase):
             self.assertEqual(review.main(args), 1)
             self.assertFalse(path.exists())
             self.assertIn('cannot export product review', err.getvalue())
+
+    def test_duplicate_term_is_refused_even_outside_selected_domain(self):
+        with tempfile.TemporaryDirectory() as folder:
+            glossary = Path(folder) / 'glossary'
+            glossary.mkdir()
+            (glossary / 'de.tsv').write_text('rank\tterm\tmeaning\n', encoding='utf-8')
+            fields = review.COLUMNS[:7]
+            source = glossary / 'terms-products.tsv'
+            with source.open('w', encoding='utf-8', newline='') as stream:
+                writer = csv.writer(stream, delimiter='\t')
+                writer.writerow(fields)
+                writer.writerow(['1', 'core', 'inner mold shape', 'molding',
+                                 'moldability', 'high', 'cavity'])
+                writer.writerow(['2', 'core', 'casting insert', 'casting',
+                                 'moldability', 'high', 'cavity'])
+            for index, filters in enumerate(([], ['--domain', 'molding'], ['--high-risk'])):
+                with self.subTest(filters=filters), contextlib.redirect_stderr(io.StringIO()) as err:
+                    out = Path(folder) / ('review-%d.tsv' % index)
+                    self.assertEqual(review.main(['--glossary', str(glossary), '--lang', 'de',
+                                                  '--out', str(out)] + filters), 1)
+                    self.assertFalse(out.exists())
+                    self.assertIn('duplicate product term', err.getvalue())
+                    self.assertIn('core', err.getvalue())
 
 
 if __name__ == '__main__':

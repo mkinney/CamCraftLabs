@@ -135,3 +135,40 @@ fn the_round_bottom_edge_of_a_grommet_on_the_parting_plane_is_costly() {
     let c = check("rubber_grommet_round", "-z");
     assert!(measured(&c, "RUBBER-PARTING-EDGE").is_empty());
 }
+
+#[test]
+fn part_geometry_catalog_keeps_rendered_measurements_and_falls_back_to_english() {
+    let hole = check("rubber_grommet_2_5x", "+z");
+    let f = hole
+        .report
+        .findings
+        .iter()
+        .find(|f| f.rule_id == "RUBBER-HOLE")
+        .expect("hole");
+    assert!(
+        f.what.contains("hole D2.00 x 5.0 mm deep at faces"),
+        "{}",
+        f.what
+    );
+    assert!(f.what.ends_with(": 2.5 x its diameter"));
+    assert_eq!(f.why.measured.as_deref(), Some("depth 2.5 x diameter"));
+    let round = check("rubber_grommet_round", "+z");
+    let f = round
+        .report
+        .findings
+        .iter()
+        .find(|f| f.rule_id == "RUBBER-PARTING-EDGE")
+        .expect("parting edge");
+    assert!(f.what.contains("the edge of R1.00 at face"));
+    assert!(f.what.ends_with("lies on the parting line and is rounded"));
+    for (id, english) in mold::catalog::CATALOGS
+        .english
+        .iter()
+        .filter(|(id, _)| id.starts_with("rubber.part."))
+    {
+        assert_eq!(
+            mold::catalog::CATALOGS.text("unknown-language", id),
+            *english
+        );
+    }
+}
