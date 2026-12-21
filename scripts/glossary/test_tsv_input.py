@@ -46,6 +46,19 @@ class TsvInputTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, r'terms.tsv:3: expected 2 TSV cells, got 3'):
                 tsv(path)
 
+    def test_unicode_whitespace_separators_preserve_row_numbers(self):
+        for separator in ('\u00a0', '\u2003', ' \u00a0\u2003 '):
+            with self.subTest(separator=separator), tempfile.TemporaryDirectory() as folder:
+                path = Path(folder) / 'terms.tsv'
+                content = 'term\tmeaning\n' + separator + '\ngate\topening\n'
+                path.write_text(content, encoding='utf-8')
+                self.assertEqual(tsv(path), [{'term': 'gate', 'meaning': 'opening'}])
+                path.write_text(content + separator + '\t\n', encoding='utf-8')
+                self.assertEqual(tsv(path)[1], {'term': separator, 'meaning': ''})
+                path.write_text(content + 'broken\n', encoding='utf-8')
+                with self.assertRaisesRegex(ValueError, r'terms.tsv:4: expected 2 TSV cells'):
+                    tsv(path)
+
 
 if __name__ == '__main__':
     unittest.main()
