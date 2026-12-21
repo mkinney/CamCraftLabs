@@ -10,6 +10,7 @@ issue form in Labs. The pages are listed in [pages/index.md](pages/index.md).
 - Glossary: `data/glossary` of PR #763 (the newest). The check gives the same result with the glossary of `main`.
 - [pages/](pages) has the pages, [memory/](memory) the segments, [check.json](check.json) the check, [usage.json](usage.json) the tokens. Relative links in the pages point to CamCraft files, so they do not open here.
 - **Romanian (ro)** came later (CamCraftLabs#883), the same 8 pages at the same commit, made another way: a Gemini draft, two reviews by a local open model, and a Claude final pass. Not natively reviewed either. How, the check and the remaining violations: [ro-final-pass.md](ro-final-pass.md); glossary changes it proposes (not applied): [ro-glossary-proposals.md](ro-glossary-proposals.md). The tables below are for zh-CN, de and fr only.
+- **Japanese (ja)** came later (CamCraftLabs#922), the same 8 pages at the same commit, made another way: a Grok draft (the Gemini CLI cannot run here), two reviews by a local open model, and a final pass by the agent. Not natively reviewed either. How, the check and the terms: [ja-final-pass.md](ja-final-pass.md); glossary changes it proposes (not applied): [ja-glossary-proposals.md](ja-glossary-proposals.md). The tables below are for zh-CN, de and fr only.
 
 `memory/de/guide--fundamentals--rigidity.jsonl` is a page of CamCraft's website (`site/content`) that #771 translated with Claude Opus 5.5. It is not one of the pilot's pages or numbers; a later run on the website uses it.
 
