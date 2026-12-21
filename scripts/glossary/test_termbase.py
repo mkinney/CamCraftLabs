@@ -28,6 +28,32 @@ class Termbase(unittest.TestCase):
         self.assertIn(original, tb.to_tsv(rows))
 
 
+    def test_product_lookup_shows_sense_context_without_changing_export(self):
+        rows = self.rows('de', 'gate')
+        before = tb.to_tsv(rows)
+        text = tb.show('gate', rows)
+        self.assertIn('Context: molding; products: moldability; translation risk: high', text)
+        self.assertIn('Distinguish from: runner; a door or barrier; logic gate', text)
+        self.assertEqual(tb.to_tsv(rows), before)
+        code, out, _ = self.run_main('lookup', 'GATE', '--lang', 'de')
+        self.assertEqual(code, 0)
+        self.assertIn('Distinguish from:', out)
+        self.assertIn(rows[0]['native_term'], out)
+
+    def test_product_without_confusions_shows_context_only(self):
+        text = tb.show('mold', self.rows('de', 'mold'))
+        self.assertIn('products: machinability+moldability', text)
+        self.assertIn('translation risk: medium', text)
+        self.assertNotIn('Distinguish from:', text)
+
+    def test_optional_product_list_keeps_legacy_display(self):
+        rows = self.rows('ro', 'setup')
+        with tempfile.TemporaryDirectory() as folder:
+            text = tb.show('setup', rows, folder)
+        self.assertEqual(text.splitlines()[0], 'setup: ' + rows[0]['meaning'])
+        self.assertNotIn('Context:', text)
+        self.assertIn(rows[0]['native_term'], text.splitlines()[1])
+
     def rows(self, lang, term=None):
         return [r for r in tb.language_rows(tb.GLOSSARY, lang) if term in (None, r['term'])]
 

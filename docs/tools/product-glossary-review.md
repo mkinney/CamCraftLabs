@@ -1,6 +1,19 @@
 <!-- provenance: instructions for Labs' product terminology worksheet exporter (#756); our own text. -->
 # Review product terminology
 
+Inspect one product term and its translation candidates before preparing a sheet:
+
+```sh
+python3 -I scripts/glossary/termbase.py lookup gate --lang de
+```
+
+Lookup shows the canonical English meaning and, for product terms, the domain,
+products, translation risk and confused-with terms from `terms-products.tsv`.
+For example, `gate` is marked high risk and distinguished from `runner`, a door
+or barrier, and a logic gate. This context describes the English sense; it does
+not approve any candidate. Source notes and candidate order remain visible below
+it. TSV exports retain their existing columns and source-specific meanings.
+
 Generate a TSV for a native speaker or technical translator:
 
 ```sh
