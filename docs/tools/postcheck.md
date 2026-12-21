@@ -89,6 +89,7 @@ part of the [Labs site](../evaluation-site.md), which CI builds and deploys from
 | machine moves | a G53 move in a mode other than G0 and G1, or with cutter comp on | yes | yes | not covered | not covered |
 | cutter compensation | G41 or G42 while it is on, its plane, a change of plane, codes refused while it is on, an arc as the lead-in or lead-out move | yes | yes | yes, but not G41 while it is on (a change of D or side in an arc is checked) | change of plane, codes refused, arcs |
 | rotation (G68) | while a G68 rotation in the plane is active: no G27 to G30, no change of the coordinate system (G52 to G59, G54.1, G92), no change of plane, no scaling (G51) or mirror image (G51.1) that starts; no G68 with scaling and cutter comp both on; an absolute first move after the G69 | not covered | not covered | change of plane, scaling | yes |
+| words of G5, G5.1, G43.2 and M66 | G5: P and Q, I and J on the first of a series, never one of I and J alone; G5.1: I or J other than zero; both: X and Y only, in G17; G43.2: H or axis words, not both; M66: one input, a wait mode other than 0 with a time Q, and not for an analog input | the time Q of M66 | yes | not covered | not covered |
 | soft limits | end points, arc extremes, hole depth and R plane against the travel; spindle and feed maximum | with `--limits` | with `--limits` | with `--limits` | with `--limits` |
 | I/O words (M62 to M68) | required words in the same block: P for M62–M65; P or E for M66; E and Q for M67/M68 | M64/M65 P only | yes | not covered | not covered |
 
@@ -160,6 +161,11 @@ word other than zero is the turn, so it is an error. In G90 the word is allowed 
 already there; the checker does not follow the rotary position, so such a line is listed as not
 checked. See [663-probe-axis-words.md](../decisions/663-probe-axis-words.md).
 
+A spline (G5, G5.1) is checked for its words and its plane only. Its path is not followed: the line is listed as not
+checked, and the position after it is unknown. A G5 with no I and J is an error only when it is certain that no G5
+came just before it; after a call, a branch or a code that the checker does not follow, it is not reported. See
+[663-block-words.md](../decisions/663-block-words.md).
+
 The codes refused while cutter compensation is on are the work offsets, G28, G30 and a change of the
 tool table (G10 L1, L10 and L11, not G10 L2 or L20) on PathPilot and LinuxCNC, also G47 on PathPilot
 and G38.2 to G38.5 on LinuxCNC; M0, M1, M2, M30, M96, G31, G35,
@@ -174,8 +180,9 @@ active D or side is not known (after a call, or a D with an expression), the blo
 in [663-cutter-comp.md](../decisions/663-cutter-comp.md).
 
 A word that its code needs, and a value that the control refuses, are in
-[663-dwell-offset-speed-words.md](../decisions/663-dwell-offset-speed-words.md). Whether an H or a T is in
-the tool table is not checked: the table is not in the program.
+[663-dwell-offset-speed-words.md](../decisions/663-dwell-offset-speed-words.md). Haas G10 also warns when its own block
+omits the P entry selector (96-8210, PDF p. 367); selector values are not validated.
+Whether an H or a T is in the tool table is not checked: the table is not in the program.
 
 Each report also says what it checked (feed moves, arcs, radius pairs compared, cycle blocks,
 tool changes), so that a clean report shows its coverage.
@@ -228,3 +235,6 @@ run it on a CamCraft checkout:
 CAMCRAFT_GOLDENS=<camcraft>/crates/app/tests/golden/nc \
   cargo test -p camcraft-postcheck --test goldens -- --nocapture
 ```
+
+Haas G70 bolt-circle I/L presence checks and their limits are described in
+[the bolt-circle guide](postcheck-haas-bolt-circle.md).

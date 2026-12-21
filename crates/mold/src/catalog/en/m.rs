@@ -181,6 +181,28 @@ pub const ENTRIES: Entries = &[
     // the errors it gets. The names of inputs, rules and fields, the ids, the file types and the values
     // in quotes are typed by the agent and stay as they are; `{input}` is the name of an input and
     // `{rules}` a list of rule ids.
+    // Material validation and citation display.
+    ("material.bend_text", "material '{id}': bend needs a text"),
+    ("material.choice", "material '{id}': use one of {choices}"),
+    ("material.cite", "{doc}, {page}"),
+    ("material.cite_page", "{doc}, p. {page}"),
+    ("material.default", "default '{DEFAULT}' is not a plastic"),
+    ("material.draft_number", "material '{id}': draft_min needs a number"),
+    ("material.draft_range", "{id}: draft_min {d} is not an angle of draft"),
+    ("material.family", "material '{id}': family {family} is not amorphous, semicrystalline or filled"),
+    ("material.filled_text", "material '{id}': a glass-filled grade needs a {key} text"),
+    ("material.glass_text", "material '{id}': shrink_glass needs a text"),
+    ("material.missing", "material '{id}': no {key} in materials.json"),
+    ("material.none", "(none)"),
+    ("material.nonplastic", "{id}: a {kind} has no resin family"),
+    ("material.rib_pair", "material '{id}': both rib ratios are required"),
+    ("material.rib_range", "material '{id}': rib ratios need 0 < minimal <= slight <= 1"),
+    ("material.strip_max", "material '{id}': strip_undercut needs a max"),
+    ("material.strip_range", "{id}: strip_undercut {p} is not a per cent"),
+    ("material.unchecked", "material '{id}': {key} is not from a checked source"),
+    ("material.unit", "material '{id}': {key} is not in {unit}"),
+    ("material.wall_ends", "material '{id}': wall needs a min and a max"),
+    ("material.wall_range", "{id}: wall [{lo}, {hi}] is not a range above 0"),
     ("mcp.check_part.about", "Check a part for injection molding along a pull direction with a flat parting plane. Reads a STEP file, a SolidCraft design (.solidcraft, .sc, through SolidCraft headless) or a reader .json, and returns findings in the shared form (rules {rules}), or for gravity casting with a process and a metal (the CAST-* part rules), the nominal wall, the marked faces, and the offered draft as a SolidCraft solid.draft script. For injection it adds hints, advice only, apart from the findings: a suggested gate (MOLD-GATE), weld lines from a fill estimate round holes, boss cores and between gates (MOLD-WELD), and the last place to fill (MOLD-VENT)."),
     ("mcp.error.method", "method not found"),
     ("mcp.error.parse", "parse error: {error}"),
@@ -222,4 +244,10 @@ pub const ENTRIES: Entries = &[
     ("mcp.stdin", "stdin: {error}"),
     ("mcp.stdout", "stdout: {error}"),
     ("mcp.threads", "threads: text such as \"F8:1.5\""),
+    // Mesh input errors. JSON diagnostics and vertex indices retain their original values.
+    ("mesh.empty", "mold fit: the mesh has no triangles"),
+    ("mesh.pull.zero", "mold fit: the pull direction is zero"),
+    ("mesh.reader.empty", "mold fit: reader json has no triangles"),
+    ("mesh.reader.json", "mold fit: reader json: {error}"),
+    ("mesh.reader.vertex", "mold fit: reader json: vertex {index} out of range"),
 ];
