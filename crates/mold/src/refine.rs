@@ -44,7 +44,7 @@ impl Grid {
         let hi = cell([p[0] + r, p[1] + r, p[2] + r], self.side);
         let mut out = Vec::new();
         let columns = (hi.0 - lo.0 + 1).saturating_mul(hi.1 - lo.1 + 1);
-        if columns as usize > self.cells.len() {
+        if columns > self.cells.len() as i64 {
             for (c, points) in self.cells.range(lo..=hi) {
                 if (lo.1..=hi.1).contains(&c.1) && (lo.2..=hi.2).contains(&c.2) {
                     out.extend_from_slice(points);
