@@ -76,7 +76,12 @@ if [ ! -s "$list" ]; then
   exit 2
 fi
 
-(cd "$repo" && cargo build -q --release -p camcraft-postcheck --example postcheck)
+build_status=0
+(cd "$repo" && cargo build -q --release -p camcraft-postcheck --example postcheck) || build_status=$?
+if [ "$build_status" -ne 0 ]; then
+  echo "postcheck: checker build failed (exit $build_status); checker, interpreter and comparison not run; see docs/tools/postcheck-build-failure.md" >&2
+  exit 2
+fi
 bin=$repo/target/release/examples/postcheck
 while IFS= read -r f; do
   case $f in '' | '#'*) continue ;; esac
