@@ -200,6 +200,15 @@ def calendar_date(value: str) -> str:
     return value
 
 
+def read_pair_page(path: str) -> str:
+    """Read local Markdown with its original line endings and name decoding failures."""
+    try:
+        with open(path, encoding='utf-8', newline='') as fh:
+            return fh.read()
+    except UnicodeDecodeError as e:
+        raise ValueError('%s: Markdown input is not valid UTF-8' % path) from e
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description='Translate Markdown docs with a memory, a glossary and checks.')
     sub = ap.add_subparsers(dest='cmd', required=True)
@@ -253,10 +262,8 @@ def main(argv=None) -> int:
         a.lang = list(dict.fromkeys(a.lang))
     try:
         if a.cmd == 'check-pair':
-            with open(a.source, encoding='utf-8', newline='') as fh:
-                source = fh.read()
-            with open(a.translation, encoding='utf-8', newline='') as fh:
-                target = fh.read()
+            source = read_pair_page(a.source)
+            target = read_pair_page(a.translation)
             errors = checks.page_errors(source, target)
             for error in errors:
                 print(error)
