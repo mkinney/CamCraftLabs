@@ -21,7 +21,12 @@ fi
 here=$(cd -P "$(dirname "$0")" && pwd -P)
 repo=$(cd -P "$here/../.." && pwd -P)
 root=$(cd -P "$1" && pwd -P)
-list=$(cd -P "$(dirname "$2")" && pwd -P)/$(basename "$2")
+# Preserve newlines in both the parent and basename of the selected list. Shell
+# dirname/basename substitutions strip them and can select a different sibling.
+list=$(python3 -I -c 'import os, sys
+sys.stdout.buffer.write(os.fsencode(os.path.realpath(sys.argv[1])) + b"/")
+' "$2")
+list=${list%/}
 # Reserve a new run directory atomically. Reusing one can mix earlier interpreter
 # evidence with a failed or incomplete run; even an empty existing directory is refused.
 mkdir -p -- "$(dirname -- "$3")"
