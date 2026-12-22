@@ -1,5 +1,5 @@
 //! The plugin's texts by id, in the user's language (CamCraftLabs#711). English (text/en.rs) is
-//! the fallback catalog. German covers buttons, choices and panel headings. A new language
+//! the fallback catalog. German covers controls and result-panel messages. A new language
 //! is one more file like it and one more line in
 //! [`CATALOGS`]; a text that it does not have yet stays English. The tests (tests/text.rs)
 //! refuse a text written in the code and an id that the catalog does not have.
