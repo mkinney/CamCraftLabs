@@ -21,7 +21,11 @@ fi
 here=$(cd -P "$(dirname "$0")" && pwd -P)
 repo=$(cd -P "$here/../.." && pwd -P)
 # Sentinel preserves trailing line breaks in the selected program directory.
-root=$(cd -P "$1" && printf '%s/' "$PWD")
+# Recovery: docs/tools/postcheck-run-root-errors.md.
+if ! root=$(cd -P "$1" 2>/dev/null && printf '%s/' "$PWD"); then
+  printf 'postcheck: cannot enter program root %s; choose an accessible program directory and retry (docs/tools/postcheck-run-root-errors.md)\n' "$1" >&2
+  exit 2
+fi
 root=${root%/}
 # Preserve newlines in both the parent and basename of the selected list. Shell
 # dirname/basename substitutions strip them and can select a different sibling.
