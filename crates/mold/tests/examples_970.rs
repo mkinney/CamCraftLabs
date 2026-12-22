@@ -196,6 +196,33 @@ fn checks(want: &serde_json::Value) -> Vec<&serde_json::Value> {
         .collect()
 }
 
+/// The rules that report an undercut: held, stripped off, or freed by a side action.
+const UNDERCUTS: [&str; 3] = ["MOLD-UNDERCUT", "MOLD-STRIP", "MOLD-SIDE-ACTION"];
+
+/// What is wrong with the place of the undercuts: `held` of the check names their faces and the
+/// range of Z (mm) that the middle of each one lies in. A count alone would pass on the wrong
+/// undercut, so a check that lists one must have `held`.
+fn place_fails(label: &str, want: &serde_json::Value, c: &mold::Check) -> Vec<String> {
+    let Some(held) = want.get("held") else {
+        return UNDERCUTS
+            .iter()
+            .filter(|r| want["rules"].get(**r).is_some())
+            .map(|r| format!("{label}: {r} without held"))
+            .collect();
+    };
+    let faces: Vec<usize> = serde_json::from_value(held["faces"].clone()).expect("held faces");
+    let [lo, hi]: [f64; 2] = serde_json::from_value(held["z"].clone()).expect("held z");
+    c.marks
+        .iter()
+        .filter(|m| UNDERCUTS.contains(&m.rule_id.as_str()))
+        .filter(|m| m.faces != faces || !(lo..=hi).contains(&m.at[2]))
+        .map(|m| {
+            let (rule, got, z) = (&m.rule_id, &m.faces, m.at[2]);
+            format!("{label}: {rule} on faces {got:?} at Z {z:.1}, not {held}")
+        })
+        .collect()
+}
+
 /// What is wrong with one check of a part: `want` holds its settings, rules and nominal_wall. A
 /// rule that `want` does not list must not fire. The rules under `known_wrong` are faults of the
 /// check with an issue of their own: they may fire up to the stored count, or not at all, so the
@@ -248,6 +275,7 @@ fn check_fails(name: &str, path: &str, want: &serde_json::Value) -> Vec<String> 
             fails.push(format!("{label}: nominal wall {wall:?} not in {lo}..{hi}"));
         }
     }
+    fails.extend(place_fails(&label, want, &c));
     let (marks, findings) = (c.marks.len(), c.report.findings.len());
     if marks != findings {
         fails.push(format!("{label}: {marks} marks for {findings} findings"));
@@ -299,20 +327,25 @@ fn every_example_check_gives_its_expected_findings() {
     assert!(fails.is_empty(), "{}", fails.join("\n"));
 }
 
-/// The bottle's known answer (CamCraftLabs#970): an undercut along Z at the neck, none when split
-/// through the axis along X or Y. This holds the stored expectations to it, so a new count in
-/// expected.json cannot drop a split or let an undercut in.
+/// The known undercuts of CamCraftLabs#970. The bottle: along Z at the neck, none when split
+/// through the axis along X or Y. The housing: the 8 mm side hole (face 15) alone, which a side
+/// action forms. This holds the stored expectations to them, so a new count in expected.json
+/// cannot drop a check or let another undercut in.
 #[test]
-fn the_bottle_has_its_undercut_along_z_only() {
+fn the_stored_undercuts_are_the_known_ones() {
     let exp = expected();
-    let got: Vec<(&str, bool)> = checks(&exp["parts"]["bottle-shape"])
-        .into_iter()
-        .map(|c| {
-            let pull = c["settings"]["pull"].as_str().expect("pull");
-            (pull, c["rules"].get("MOLD-UNDERCUT").is_some())
-        })
-        .collect();
-    assert_eq!(got, [("+z", true), ("+x", false), ("+y", false)]);
+    let got = |part: &str| -> Vec<String> {
+        let one = |c: &serde_json::Value| {
+            let rule = UNDERCUTS.iter().find(|r| c["rules"].get(**r).is_some());
+            let (pull, rule) = (c["settings"]["pull"].as_str(), rule.unwrap_or(&"none"));
+            format!("{} {rule} {}", pull.expect("pull"), c["held"]["faces"])
+        };
+        checks(&exp["parts"][part]).into_iter().map(one).collect()
+    };
+    let bottle = ["+z MOLD-UNDERCUT [0]", "+x none null", "+y none null"];
+    assert_eq!(got("bottle-shape"), bottle);
+    let housing = ["-z MOLD-UNDERCUT [15]", "-z MOLD-SIDE-ACTION [15]"];
+    assert_eq!(got("housing-side-hole"), housing);
 }
 
 /// The stored reader output matches a fresh read of each part's STEP (faces, edges, volume). The

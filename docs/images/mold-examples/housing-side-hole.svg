@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" width="640" height="440" role="img" aria-label="housing-side-hole.brep.json seen from the Iso view, 8 finding(s) marked">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" width="640" height="440" role="img" aria-label="housing-side-hole.brep.json seen from the Iso view, 9 finding(s) marked">
 <rect class="mv-bg" width="640" height="440" fill="#ffffff"/>
-<polygon points="91.9,248.6 270.4,145.6 270.4,42.5" fill="#8a3d00" stroke="#8a3d00" stroke-width="0.4"/>
+<polygon points="91.9,248.6 270.4,145.6 270.4,42.5" fill="#956700" stroke="#956700" stroke-width="0.4"/>
 <polygon points="267.9,28.0 277.9,28.4 272.9,28.0" fill="#006ca9" stroke="#006ca9" stroke-width="0.4"/>
 <polygon points="267.9,28.0 287.2,30.4 277.9,28.4" fill="#006ca9" stroke="#006ca9" stroke-width="0.4"/>
 <polygon points="277.9,28.4 287.2,30.4 282.7,29.2" fill="#006ca9" stroke="#006ca9" stroke-width="0.4"/>
@@ -11,10 +11,10 @@
 <polygon points="258.1,29.2 249.4,32.0 245.6,33.9" fill="#006ca9" stroke="#006ca9" stroke-width="0.4"/>
 <polygon points="287.2,30.4 295.2,33.9 291.4,32.0" fill="#006ca9" stroke="#006ca9" stroke-width="0.4"/>
 <polygon points="287.2,30.4 245.6,33.9 295.2,33.9" fill="#006ca9" stroke="#006ca9" stroke-width="0.4"/>
-<polygon points="270.4,42.5 270.4,145.6 548.1,202.8" fill="#ae4d00" stroke="#ae4d00" stroke-width="0.4"/>
+<polygon points="270.4,42.5 270.4,145.6 548.1,202.8" fill="#bc8200" stroke="#bc8200" stroke-width="0.4"/>
 <polygon points="295.2,33.9 245.6,33.9 96.8,119.8" fill="#006ca9" stroke="#006ca9" stroke-width="0.4"/>
-<polygon points="91.9,145.6 91.9,248.6 270.4,42.5" fill="#8a3d00" stroke="#8a3d00" stroke-width="0.4"/>
-<polygon points="270.4,145.6 548.1,305.9 548.1,202.8" fill="#ae4d00" stroke="#ae4d00" stroke-width="0.4"/>
+<polygon points="91.9,145.6 91.9,248.6 270.4,42.5" fill="#956700" stroke="#956700" stroke-width="0.4"/>
+<polygon points="270.4,145.6 548.1,305.9 548.1,202.8" fill="#bc8200" stroke="#bc8200" stroke-width="0.4"/>
 <polygon points="86.6,135.5 86.6,250.1 87.3,252.9" fill="#b77e00" stroke="#b77e00" stroke-width="0.4"/>
 <polygon points="295.2,33.9 96.8,119.8 96.8,148.4" fill="#006ca9" stroke="#006ca9" stroke-width="0.4"/>
 <polygon points="88.8,141.2 87.3,252.9 88.8,255.7" fill="#b98000" stroke="#b98000" stroke-width="0.4"/>
@@ -182,12 +182,13 @@
 <polygon points="390.6,293.5 367.1,297.5 372.1,297.5" fill="#006ca9" stroke="#006ca9" stroke-width="0.4"/>
 <polygon points="357.3,296.2 362.1,297.1 367.1,297.5" fill="#006ca9" stroke="#006ca9" stroke-width="0.4"/>
 <polygon points="381.9,296.2 372.1,297.5 377.1,297.1" fill="#006ca9" stroke="#006ca9" stroke-width="0.4"/>
-<g><title>1 MOLD-UNDERCUT: Face that the pull cannot release: faces F10, F11, F12, F13, F14, F15 cannot leave the mold along the pull</title><circle cx="318.2" cy="205.4" r="10" fill="#d55e00" stroke="#ffffff" stroke-width="2" class="mv-ring"/><text class="mv-num" x="318.2" y="209.4" font-family="sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#000000">1</text></g>
-<g><title>2 MOLD-WALL-UNIFORM: Abrupt change of wall thickness: the wall goes from 1.99 to 1.06 mm within 2.69 mm</title><circle cx="269.7" cy="96.5" r="10" fill="#e69f00" stroke="#ffffff" stroke-width="2" class="mv-ring"/><text class="mv-num" x="269.7" y="100.5" font-family="sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#000000">2</text></g>
+<g><title>1 MOLD-UNDERCUT: Face that the pull cannot release: faces F15 cannot leave the mold along the pull</title><circle cx="228.3" cy="274.1" r="10" fill="#d55e00" stroke="#ffffff" stroke-width="2" class="mv-ring"/><text class="mv-num" x="228.3" y="278.1" font-family="sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#000000">1</text></g>
 <g><title>2 MOLD-WALL-UNIFORM: Abrupt change of wall thickness: the wall goes from 1.99 to 1.07 mm within 2.69 mm</title><circle cx="544.1" cy="253.6" r="10" fill="#e69f00" stroke="#ffffff" stroke-width="2" class="mv-ring"/><text class="mv-num" x="544.1" y="257.6" font-family="sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#000000">2</text></g>
-<g><title>3 MOLD-WALL-UNIFORM: Abrupt change of wall thickness: the wall goes from 1.99 to 1.07 mm within 2.75 mm</title><circle cx="96.1" cy="196.6" r="10" fill="#e69f00" stroke="#ffffff" stroke-width="2" class="mv-ring"/><text class="mv-num" x="96.1" y="200.6" font-family="sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#000000">3</text></g>
+<g><title>2 MOLD-WALL-UNIFORM: Abrupt change of wall thickness: the wall goes from 1.99 to 1.06 mm within 2.69 mm</title><circle cx="269.7" cy="96.5" r="10" fill="#e69f00" stroke="#ffffff" stroke-width="2" class="mv-ring"/><text class="mv-num" x="269.7" y="100.5" font-family="sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#000000">2</text></g>
 <g><title>2 MOLD-WALL-UNIFORM: Abrupt change of wall thickness: the wall goes from 1.99 to 1.06 mm within 2.69 mm</title><circle cx="370.2" cy="354.6" r="10" fill="#e69f00" stroke="#ffffff" stroke-width="2" class="mv-ring"/><text class="mv-num" x="370.2" y="358.6" font-family="sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#000000">2</text></g>
-<g><title>4 MOLD-DRAFT: Face without enough draft: outside (cavity) faces F1, F2, F3, F4, F6, F7, F8, F9 have 0.00 deg of draft along +Z</title><circle cx="320.0" cy="220.0" r="10" fill="#e69f00" stroke="#ffffff" stroke-width="2" class="mv-ring"/><text class="mv-num" x="320.0" y="224.0" font-family="sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#000000">4</text></g>
-<g><title>5 MOLD-CORNER: Corner radius: 8 sharp inside edge(s) between faces F10, F11, F12, F13, F14</title><circle cx="320.0" cy="200.0" r="10" fill="#e69f00" stroke="#ffffff" stroke-width="2" class="mv-ring"/><text class="mv-num" x="320.0" y="204.0" font-family="sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#000000">5</text></g>
-<g><title>6 MOLD-HOLE-EDGE: Hole too near an edge or another hole: hole D8.00 (F15) at (30.0, 1.0, 10.0) leaves a web of 6.00 mm to the edge F0</title><circle cx="225.8" cy="274.4" r="10" fill="#0072b2" stroke="#ffffff" stroke-width="2" class="mv-ring"/><text class="mv-num" x="225.8" y="278.4" font-family="sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#ffffff">6</text></g>
+<g><title>3 MOLD-WALL-UNIFORM: Abrupt change of wall thickness: the wall goes from 1.99 to 1.07 mm within 2.75 mm</title><circle cx="96.1" cy="196.6" r="10" fill="#e69f00" stroke="#ffffff" stroke-width="2" class="mv-ring"/><text class="mv-num" x="96.1" y="200.6" font-family="sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#000000">3</text></g>
+<g><title>4 MOLD-DRAFT: Face without enough draft: outside (cavity) faces F1, F2, F3, F4, F6, F7, F8, F9 have 0.00 deg of draft along -Z</title><circle cx="320.0" cy="220.0" r="10" fill="#e69f00" stroke="#ffffff" stroke-width="2" class="mv-ring"/><text class="mv-num" x="320.0" y="224.0" font-family="sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#000000">4</text></g>
+<g><title>5 MOLD-DRAFT: Face without enough draft: inside (core) faces F10, F11, F13, F14 have 0.00 deg of draft along -Z</title><circle cx="320.0" cy="224.4" r="10" fill="#e69f00" stroke="#ffffff" stroke-width="2" class="mv-ring"/><text class="mv-num" x="320.0" y="228.4" font-family="sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#000000">5</text></g>
+<g><title>6 MOLD-CORNER: Corner radius: 8 sharp inside edge(s) between faces F10, F11, F12, F13, F14</title><circle cx="320.0" cy="200.0" r="10" fill="#e69f00" stroke="#ffffff" stroke-width="2" class="mv-ring"/><text class="mv-num" x="320.0" y="204.0" font-family="sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#000000">6</text></g>
+<g><title>7 MOLD-HOLE-EDGE: Hole too near an edge or another hole: hole D8.00 (F15) at (30.0, 1.0, 10.0) leaves a web of 6.00 mm to the edge F0</title><circle cx="225.8" cy="274.4" r="10" fill="#0072b2" stroke="#ffffff" stroke-width="2" class="mv-ring"/><text class="mv-num" x="225.8" y="278.4" font-family="sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#ffffff">7</text></g>
 </svg>

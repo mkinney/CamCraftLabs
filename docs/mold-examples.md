@@ -11,10 +11,10 @@ pictures are stored with the parts.
 |---|---|---|---|---|---|---|
 | `medallion` | 13.07 | [picture](images/mold-examples/medallion.svg) | open-face mold (plaster, resin, wax) | one-piece, no undercut along +Z; the 8 findings are the injection-specific ones (boss, draft, wall) | [json](../tools/mold-examples/medallion.json) | [sc](../tools/mold-examples/designs/medallion.sc) |
 | `fluted-cup` | 93.77 | [picture](images/mold-examples/fluted-cup.svg) | one-piece silicone with a core | the silicone check (trapped air, core taper) comes with [CamCraftLabs#966](https://github.com/mkinney/CamCraftLabs/issues/966) and [CamCraftLabs#961](https://github.com/mkinney/CamCraftLabs/issues/961); the picture marks the default check's findings | [json](../tools/mold-examples/fluted-cup.json) | [sc](../tools/mold-examples/designs/fluted-cup.sc) |
-| `bottle-shape` | 97.83 | [picture](images/mold-examples/bottle-shape.svg) | two-part silicone or casting mold, split through the axis | one undercut along +Z at the neck; none when split through the axis (`--pull +x` or `+y`, `--parting 0`) | [json](../tools/mold-examples/bottle-shape.json) | [sc](../tools/mold-examples/designs/bottle-shape.sc) |
+| `bottle-shape` | 97.83 | [picture](images/mold-examples/bottle-shape.svg) | two-part silicone or casting mold, split through the axis | one undercut along Z at the neck (`--parting 26.2`, the widest section); none when split through the axis (`--pull +x` or `+y`, `--parting 0`) | [json](../tools/mold-examples/bottle-shape.json) | [sc](../tools/mold-examples/designs/bottle-shape.sc) |
 | `flanged-pipe` | 54.16 | [picture](images/mold-examples/flanged-pipe.svg) | sand casting with a core | the sand-casting check: no draft on the pattern or the core (2 findings), the shrinkage and machining notes; bore 16 mm, 60 mm long, core length to diameter 3.75 | [json](../tools/mold-examples/flanged-pipe.json) | [sc](../tools/mold-examples/designs/flanged-pipe.sc) |
 | `float` | 138.75 | [picture](images/mold-examples/float.svg) | cold rotocasting | splits at mid height with no undercut; the rotational check reports a strippable undercut (0.05 %) and a sharp corner today, and both are wrong ([CamCraftLabs#1064](https://github.com/mkinney/CamCraftLabs/issues/1064)) | [json](../tools/mold-examples/float.json) | [sc](../tools/mold-examples/designs/float.sc) |
-| `housing-side-hole` | 11.18 | [picture](images/mold-examples/housing-side-hole.svg) | injection mold with a side action | one undercut along +Z: the 8 mm hole in the side (with the cavity faces); wall 2 mm; no draft, so the draft finding is right | [json](../tools/mold-examples/housing-side-hole.json) | [sc](../tools/mold-examples/designs/housing-side-hole.sc) |
+| `housing-side-hole` | 11.18 | [picture](images/mold-examples/housing-side-hole.svg) | injection mold with a side action | one undercut along Z (`--pull -z`, the open side down): the 8 mm hole in the side, and a side action (`--side-action -y`) forms it; wall 2 mm; no draft, so the draft findings are right | [json](../tools/mold-examples/housing-side-hole.json) | [sc](../tools/mold-examples/designs/housing-side-hole.sc) |
 | `grooved-ring` | 34.08 | [picture](images/mold-examples/grooved-ring.svg) | demolding a silicone sleeve | the stretch check (32 to 40 mm diameter is a 25 % stretch) comes with [CamCraftLabs#961](https://github.com/mkinney/CamCraftLabs/issues/961); the picture marks the default check's findings | [json](../tools/mold-examples/grooved-ring.json) | [sc](../tools/mold-examples/designs/grooved-ring.sc) |
 | `blind-pocket` | 56.40 | [picture](images/mold-examples/blind-pocket.svg) | trapped air | the trapped-air check (up to 3.6 cm3 with the pocket facing down) comes with [CamCraftLabs#961](https://github.com/mkinney/CamCraftLabs/issues/961); the picture marks the default check's findings | [json](../tools/mold-examples/blind-pocket.json) | [sc](../tools/mold-examples/designs/blind-pocket.sc) |
 
@@ -66,11 +66,12 @@ is noted under each part; the three silicone parts have no check of their own ye
 |---|---|---|
 | `medallion` | default, `--pull +z` (the open-face block: flat back on the table) | `MOLD-BOSS` 1, `MOLD-CORNER` 1, `MOLD-DRAFT` 2, `MOLD-WALL-UNIFORM` 3, `MOLD-WALL-VAR` 1; no `MOLD-UNDERCUT` |
 | `fluted-cup` | none yet (CamCraftLabs#961) | the default check's 23 findings are injection-specific; the part's own check is the silicone rheology |
-| `bottle-shape` | default, `--pull +z` | `MOLD-UNDERCUT` 1 (the neck), `MOLD-WALL` 1, `MOLD-WALL-UNIFORM` 2 |
+| `bottle-shape` | `--pull +z --parting 26.2` (the widest section) | `MOLD-UNDERCUT` 1 (the neck, 48.89 %), `MOLD-WALL` 1, `MOLD-WALL-UNIFORM` 2 |
 | `bottle-shape` | split through the axis, `--pull +x --parting 0` and `--pull +y --parting 0` | the same for both: `MOLD-DRAFT` 1 (the flat ends), `MOLD-WALL` 1, `MOLD-WALL-UNIFORM` 5; no `MOLD-UNDERCUT` |
-| `flanged-pipe` | `--process gravity-sand --material aluminium-a356` | `CAST-DRAFT-SAND` 2, `CAST-DRY` 1, `CAST-MACHINING` 1, `CAST-SHRINK` 1, `MOLD-CORNER` 1, `MOLD-UNDERCUT` 1, `MOLD-WALL-UNIFORM` 6 |
+| `flanged-pipe` | `--process gravity-sand --material aluminium-a356` | `CAST-DRAFT-SAND` 2, `CAST-DRY` 1, `CAST-MACHINING` 1, `CAST-SHRINK` 1, `MOLD-CORNER` 1, `MOLD-UNDERCUT` 1 (the space between the flanges), `MOLD-WALL-UNIFORM` 6 |
 | `float` | `--process rotational --material hdpe --parting 40` (the split at mid height) | none is right; today `MOLD-STRIP` 1 and `ROTO-CORNER` 1, both wrong (CamCraftLabs#1064) |
-| `housing-side-hole` | default, `--pull +z` | `MOLD-CORNER` 1, `MOLD-DRAFT` 1, `MOLD-HOLE-EDGE` 1, `MOLD-UNDERCUT` 1 (the side hole, with the cavity faces), `MOLD-WALL-UNIFORM` 4; nominal wall 2.0 mm |
+| `housing-side-hole` | `--pull -z` | `MOLD-CORNER` 1, `MOLD-DRAFT` 2, `MOLD-HOLE-EDGE` 1, `MOLD-UNDERCUT` 1 (the side hole alone), `MOLD-WALL-UNIFORM` 4; nominal wall 2.0 mm |
+| `housing-side-hole` | with a side action, `--pull -z --side-action -y` | the same, with `MOLD-SIDE-ACTION` 1 in place of `MOLD-UNDERCUT`; score 60 |
 | `grooved-ring` | none yet (CamCraftLabs#961) | the default check's 9 findings are injection-specific; the part's own check is the demolding stretch |
 | `blind-pocket` | none yet (CamCraftLabs#961) | the default check's 5 findings are injection-specific; the part's own check is the trapped air |
 
@@ -80,13 +81,20 @@ Notes on the comparison with the issue's table:
   check gives no undercut with the parting plane at the flat back. The boss, draft and wall
   findings are the injection rules on an open-face part; the raised center reads as a solid boss.
 - `bottle-shape`: the issue asks for "undercut along Z at the neck; none when split along X or Y" —
-  the check gives the neck undercut along +Z, and none with the parting plane through the axis
+  with the parting plane at the widest section (26.2 mm) the check gives the neck undercut along +Z
+  (14 mm lip over the 9.43 mm neck). The default plane is at the base; the belly over the narrower
+  base then counts too, and its 68 % hides the neck. There is none with the parting plane through the axis
   (`--pull +x` or `+y` with `--parting 0`, the clamshell split). All three checks are in
   `expected.json` and tested. With the default parting plane at
   the lowest point a lateral pull flags the back faces, as it does for any part.
 - `flanged-pipe`: the issue gives no metal; the check runs aluminium A356 (a sand-casting default).
   The core is 16 mm bore, 60 mm long, length to diameter 3.75, as the issue says. The sand-draft
-  findings are the pattern without draft, as a sand casting part has.
+  findings are the pattern without draft, as a sand casting part has. The undercut is the space
+  between the two flanges: the pull runs along the pipe. With the split through the axis
+  (`--pull +x --parting 0`) those faces are free, and only the bore (the core) and the bolt holes
+  are held.
+- The undercuts are held to their place, not only counted: `held` in `expected.json` names the faces
+  and the height of each one.
 - `float`: the issue asks for "outside only matters; splits at mid height with no undercut" — with
   the parting plane at mid height the check gives no hard undercut, but two findings that are wrong
   for this part. `MOLD-STRIP` says that the straight cylinder is held by 0.05 % (about 0.012 mm, less
@@ -95,10 +103,11 @@ Notes on the comparison with the issue's table:
   [CamCraftLabs#1064](https://github.com/mkinney/CamCraftLabs/issues/1064). `expected.json` lists
   both under `known_wrong`, not as the known answer, so the test passes before and after the fix.
 - `housing-side-hole`: the issue asks for "one undercut along Z: the 8 mm hole in the side; wall
-  2 mm; no draft, so draft findings are right" — the check gives one undercut holding the side
-  hole and the cavity faces, the 2 mm wall and the draft finding. The side action is the mold's
-  answer to the hole; the check's side-action finding needs the whole held group freed, and the
-  cavity faces hold too, so the hole stays an undercut finding with the default settings.
+  2 mm; no draft, so draft findings are right" — the housing is open at the bottom, so
+  it is pulled along -Z. The check then gives one undercut, the side hole alone (4.94 %), the 2 mm
+  wall and the draft findings of the outside and the inside. With a side action along -Y the hole is
+  `MOLD-SIDE-ACTION` and the part can be made. With `--pull +z` the parting plane is at the open
+  edge and the whole cavity counts as held; that is the wrong pull for this part.
 - `fluted-cup`, `grooved-ring`, `blind-pocket`: their checks (trapped air, demolding stretch,
   silicone rheology) are [CamCraftLabs#961](https://github.com/mkinney/CamCraftLabs/issues/961);
   the parts are ready for it (script, STEP, reader output, design).
