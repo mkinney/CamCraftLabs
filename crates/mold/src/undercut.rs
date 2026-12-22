@@ -10,7 +10,7 @@ use crate::release::Release;
 use crate::sample::Field;
 pub use crate::undercut_find::check;
 use machinability::brep::Brep;
-use machinability::geom::{Mesh, Sample, V, dot, len, scale, unit};
+use machinability::geom::{Mesh, Sample, V, cross, dot, len, scale, unit};
 
 /// A face counts as held when more than this share of it is held.
 const HELD_SHARE: f64 = 0.02;
@@ -25,7 +25,7 @@ pub fn way_out(p: V, pull: V, parting: f64) -> V {
 }
 
 /// How far from parallel to the way out a plane or a cylinder axis may be and still count as
-/// running along it (about 0.06 degree).
+/// running along it (the sine of the angle, about 0.06 degree).
 pub(crate) const ALONG: f64 = 1e-3;
 
 /// True when face `f` is a plane or a cylinder that runs along `out` (a plane with `out` in it,
@@ -41,7 +41,7 @@ pub(crate) fn runs_along(f: &machinability::brep::Face, out: V) -> bool {
         "cylinder" => f
             .axis
             .filter(|a| len(*a) > 1e-9)
-            .is_some_and(|a| dot(unit(a), out).abs() > 1.0 - ALONG),
+            .is_some_and(|a| len(cross(unit(a), out)) < ALONG),
         _ => false,
     }
 }
