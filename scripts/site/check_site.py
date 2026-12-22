@@ -22,8 +22,8 @@ finding cards (CamCraftLabs#269). The script link.js, which gets a part from a l
 The translated docs under docs/ (CamCraftLabs#768) have their own lists: DOCS_LINK_HOSTS, DOCS_TEXT_HOSTS and
 DOCS_HOME_PATH, and no bare-name rule (docs_check.py checks their banner, footer and links).
 A tool can have its own web address (the `url` of tools.toml, CamCraftLabs#994): the check tests
-that every such address is a well-formed https URL, and the pages may link to those addresses and
-name their hosts, and only those.
+that every such address is a well-formed https URL, and the pages may link to those addresses
+exactly (not to another path of the same host) and name their hosts, and only those.
 Exit 0 when all pass, 1 otherwise.
 """
 
@@ -177,11 +177,18 @@ def url_problems(urls: list[str]) -> list[str]:
     errs = []
     for u in urls:
         parts = urlsplit(u)
+        try:
+            parts.port  # the port must be a number in range; urlsplit itself does not test it
+        except ValueError:  # e.g. :99999 or :abc (PR #1003 review)
+            bad_port = True
+        else:
+            bad_port = False
         if (
             parts.scheme != "https"
             or not parts.hostname
             or parts.query
             or parts.fragment
+            or bad_port
             or any(c.isspace() for c in u)
         ):
             errs.append(f"tools.toml: the tool url {u!r} is not a well-formed https address")
@@ -200,6 +207,7 @@ def check(out: Path) -> list[str]:
         errs.append(f"{out}: no index.html")
         return errs
     url_hosts = tool_hosts(urls)
+    tool_addrs = {u for u in urls if not url_problems([u])}
     live = out / "nclint-web" / "index.html"
     if not live.is_file():
         errs.append("no nclint-web page")
@@ -225,9 +233,10 @@ def check(out: Path) -> list[str]:
                 continue
             parts = urlsplit(link)
             if parts.scheme or link.startswith("//"):
-                if link in source_links:
+                if link in source_links or link in tool_addrs:
                     continue
-                allowed = ALLOWED_HOSTS | url_hosts | (DOCS_LINK_HOSTS if docs else set())
+                # A tool host allows only its registered address, not another path of it (PR #1003 review).
+                allowed = ALLOWED_HOSTS | (DOCS_LINK_HOSTS if docs else set())
                 if parts.scheme != "https" or parts.hostname not in allowed:
                     errs.append(f"{rel}: external link not allowed: {link}")
             elif resolve(page, link, out) is None:

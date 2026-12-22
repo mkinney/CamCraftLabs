@@ -204,6 +204,32 @@ class OutputCheckTests(unittest.TestCase):
             with self.subTest(bad=bad):
                 self.assertTrue(cs.url_problems([bad]), bad)
 
+    def test_a_tool_url_with_a_bad_port_fails(self):
+        # PR #1003 review: ":99999" passed url_problems() and the site check.
+        bad = "https://mkinney.github.io:99999/nc2sc/"
+        self.assertTrue(cs.url_problems([bad]), bad)
+        self.assertEqual(cs.tool_hosts([bad]), set(), "a malformed address allows no host")
+        orig = cs.tool_urls
+        cs.tool_urls = lambda: [bad]
+        try:
+            write_site(self.out)
+            errs = cs.check(self.out)
+        finally:
+            cs.tool_urls = orig
+        self.assertTrue(any("99999" in e for e in errs), errs)
+
+    def test_a_link_to_another_path_on_a_tool_host_fails(self):
+        # PR #1003 review: every https address on the registered host passed; the pages may
+        # link the registered addresses themselves, and no other path of that host.
+        good = '<a href="https://mkinney.github.io/nc2sc/">x</a>'
+        write_site(self.out, extra_index=good)
+        self.assertEqual(cs.check(self.out), [])
+        index = self.out / "index.html"
+        text = index.read_text(encoding="utf-8")
+        index.write_text(text.replace(good, '<a href="https://mkinney.github.io/unrelated/">x</a>'), encoding="utf-8")
+        errs = cs.check(self.out)
+        self.assertTrue(any("unrelated" in e for e in errs), errs)
+
     def test_valid_site_passes(self):
         write_site(self.out)
         self.assertEqual(cs.check(self.out), [])
