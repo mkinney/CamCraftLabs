@@ -67,21 +67,6 @@ LANES: dict[str, Lane] = {
             ".github/workflows/ci.yml",
         ],
     ),
-    "gcode_rebuild": Lane(
-        group="ci",
-        source="gcode-rebuild-lane.yml",
-        jobs=['gcode_rebuild'],
-        events=['pull_request'],
-        pull_request=[
-            ".github/workflows/ci.yml",
-            "crates/gcode-sim/**",
-            "crates/machinability-web/src/**",  # reads the STEP files
-            "tools/gcode-rebuild/**",
-            "tools/mold-make/install-solidcraft.sh",
-        ],
-        push=[
-        ],
-    ),
     "interpreter_isolation": Lane(
         group="ci",
         source="interpreter-isolation.yml",
