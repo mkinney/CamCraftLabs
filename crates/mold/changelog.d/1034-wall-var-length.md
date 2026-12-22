@@ -1,0 +1,1 @@
+- `MOLD-WALL-VAR` no longer takes the length of a solid part for a main wall: a solid block 10 mm thick and 13 mm high has one wall thickness, not two.
