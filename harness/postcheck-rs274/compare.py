@@ -13,7 +13,8 @@ is found in the program by its text. Agreement requires exactly one matching sou
 Missing or repeated block text leaves the rs274 error unlocated and does not hide any
 postcheck finding. Prints agreement, differences and unlocated errors. Empty selections and
 malformed checker findings or non-UTF-8 evidence exit 2 without replacing compare.json;
-missing evidence exits 2.
+missing evidence exits 2. Blank source programs also exit 2; recovery:
+docs/tools/postcheck-blank-program.md.
 Completed comparisons exit 0 even on differences, which remain non-blocking
 (docs/decisions/663-post-checker.md).
 """
@@ -142,6 +143,9 @@ def read_evidence(path, kind):
 
 def compare(root, rel, canon_dir, pc_dir):
     program = read_evidence(root / rel, "program")
+    if not program.strip():
+        raise ValueError(f"invalid program {root / rel}: no program text; "
+                         "regenerate the source and rerun both checks")
     canon_path = canon_dir / (rel + ".canon")
     pc_path = pc_dir / (rel + ".json")
     report = read_report(pc_path, len(source_lines(program))) if pc_path.exists() else None
