@@ -51,6 +51,27 @@ fn rounding_or_chamfer(f: &Face, pull: V) -> bool {
     f.concave != Some(true)
 }
 
+/// The parting plane of the check: `given` as it stands, or else the default ([`default`]) from
+/// the part's lowest point.
+pub fn of(
+    brep: &Brep,
+    mesh: &machinability::geom::Mesh,
+    field: &Field,
+    pull: V,
+    given: Option<f64>,
+) -> (f64, Option<Raised>) {
+    if let Some(p) = given {
+        return (p, None);
+    }
+    let low = brep
+        .faces
+        .iter()
+        .flat_map(|f| f.vertices.iter())
+        .map(|v| dot(*v, pull))
+        .fold(f64::MAX, f64::min);
+    default(brep, mesh, field, pull, low)
+}
+
 /// The default parting plane for a part whose lowest point along the pull is `low`: the top of
 /// its lower edge rounding or chamfer when that is the only thing under the first vertical wall
 /// and it holds the part at the default plane, and `low` otherwise. The second result says which

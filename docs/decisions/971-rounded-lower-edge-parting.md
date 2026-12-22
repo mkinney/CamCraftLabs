@@ -20,17 +20,21 @@ summary: "mold check: the default parting plane rises to the top of a lower-edge
   now emits each face's own geometric tolerance (`BRep_Tool.Tolerance_s`), `Face` carries it, and
   the held test does not hold a sample that lies within `max(tolerance, 1e-6 mm)` of the parting
   plane. This is the keychain's fix: its faces sit a hair off the plane the owner named.
-- **The facing test asks both normals, and the ray reads only the front.** A sample is held at
-  once only when both the local mesh triangle's normal and the face's own normal from the model
-  lean against the way out: a coarse mesh chord can lean the wrong way while the true surface is
-  drafted (the keychain's letter walls read -0.03 against a true +0.05), and a face normal of a
-  big round can lean against the pull while the surface at the sample does not. A hit on another
-  face blocks only when that face's normal points against the way out: a hit from the back side
-  (normal along the pull) is mesh-chord noise and is stepped past. This is the second keychain
-  fix: the letter tops were clipped by rays from behind.
-- **The held geometry's own face does not hold itself.** A ray hit on the sample's own face is
-  stepped past while the walk is under the sample spacing; a hit at or beyond the spacing holds
-  the sample (a face that curves back over itself really does hold).
+- **On a curved face the surface through the triangle's corners decides, not the chord alone.**
+  A coarse mesh chord can lean against the way out while the true surface is drafted (the
+  keychain's letter walls read -0.03 against a true +0.05). A sample is held at once when its
+  mesh triangle leans against the way out and one of these agrees: the face's own normal from the
+  model, or, on a curved face, the mean of the normals at the triangle's corners (each the mean of
+  the face's triangles around it). The face's normal is that of one point only, so on a curved
+  face it can confirm a lean but never rule one out. On a plane it is exact and does rule it out.
+- **A ray hit on the sample's own face is judged by the same test.** The hit holds when the
+  triangle it meets leans against the way out by that test, at any distance, or when it is at
+  least a sample spacing away. A distance alone does not tell mesh noise from a small real hook:
+  a ball of 0.2 mm radius over the parting plane lies whole inside one spacing and is an undercut
+  (`crates/mold/tests/small_hook_971.rs`). A face that runs along the way out never holds itself.
+- **The ray reads only the front of another face.** A hit on another face blocks only when that
+  face points against the way out: a hit from the back side is a ray that starts inside a mesh
+  chord, and is stepped past (the letter tops of the keychain were clipped by rays from behind).
 - **A per cent undercut of 1000 % or more never reaches the user.** Such a value grows only when
   the sample sits near the part's axis and the freeing move would run almost to it, so it is not
   a measure: the finding then says no sideways move frees it. The keychain's 2877 % and 3481 %

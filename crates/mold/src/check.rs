@@ -15,7 +15,7 @@ use crate::{
 };
 use findings::Report;
 use machinability::brep::Brep;
-use machinability::geom::{Mesh, V, dot, len, unit};
+use machinability::geom::{Mesh, V, len, unit};
 use serde::Serialize;
 use serde_json::{Value, json};
 
@@ -121,20 +121,9 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     if mesh.tris.is_empty() {
         return Err(tr!("check.no_mesh", file = file));
     }
-    let low = brep
-        .faces
-        .iter()
-        .flat_map(|f| f.vertices.iter())
-        .map(|v| dot(*v, s.pull))
-        .fold(f64::MAX, f64::min);
     let field = Field::compute(&mesh, s.spacing);
-    // The default parting plane goes to the top of the lower edge rounding or chamfer when that
-    // is the only thing under the first vertical wall (CamCraftLabs#971); a parting the user gave
-    // stands as it is.
-    let (parting, parting_raised) = match s.parting {
-        Some(p) => (p, None),
-        None => parting::default(brep, &mesh, &field, s.pull, low),
-    };
+    // The parting the user gave, or the default (CamCraftLabs#971).
+    let (parting, parting_raised) = parting::of(brep, &mesh, &field, s.pull, s.parting);
     let nominal = field.nominal();
     let mut held = undercut::held(brep, &mesh, &field, s.pull, parting);
     // A marked thread has its own rule (MOLD-THREAD): its faces are not judged as an undercut
