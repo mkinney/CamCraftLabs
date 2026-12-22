@@ -48,8 +48,13 @@ pub fn literals(source: &str) -> Vec<(usize, String)> {
                 i += 1;
             }
             ('\'', _) if at(i + 2) == '\'' => i += 3,
-            // A raw string: r"..." or r#"..."#; a name that ends in r is not one.
-            ('r', '"' | '#') if i == 0 || !(c[i - 1].is_alphanumeric() || c[i - 1] == '_') => {
+            // A raw string (also byte/C prefixes br and cr): r"..." or r#"..."#; a name that ends in r is not one.
+            ('r', '"' | '#')
+                if i == 0
+                    || !(c[i - 1].is_alphanumeric() || c[i - 1] == '_')
+                    || (matches!(c[i - 1], 'b' | 'c')
+                        && (i == 1 || !(c[i - 2].is_alphanumeric() || c[i - 2] == '_'))) =>
+            {
                 let hashes = c[i + 1..].iter().take_while(|h| **h == '#').count();
                 i += 1 + hashes;
                 if at(i) == '"' {
