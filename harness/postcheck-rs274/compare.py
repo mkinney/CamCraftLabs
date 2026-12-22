@@ -246,9 +246,14 @@ def main(argv):
         return 2
     root, lst, canon_dir, pc_dir = (Path(a) for a in argv[1:])
     # Match run.sh's IFS= read -r: spaces and tabs belong to the program name.
-    with lst.open(encoding="utf-8", newline="") as listing:
-        rels = list(dict.fromkeys(
-            l for l in listing.read().split("\n") if l and not l.startswith("#")))
+    try:
+        with lst.open(encoding="utf-8", newline="") as listing:
+            rels = list(dict.fromkeys(
+                l for l in listing.read().split("\n") if l and not l.startswith("#")))
+    except (OSError, UnicodeDecodeError) as error:
+        reason = "expected UTF-8" if isinstance(error, UnicodeDecodeError) else str(error)
+        print(f"postcheck: cannot read program list {lst}: {reason}", file=sys.stderr)
+        return 2
     if not rels:
         print("postcheck: no programs selected; add a program path to the list", file=sys.stderr)
         return 2
