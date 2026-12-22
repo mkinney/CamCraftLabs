@@ -9,14 +9,22 @@ summary: "mold check: the default parting plane rises to the top of a lower-edge
 
 - **The default parting plane rises over an edge rounding (option 1 of the issue).** When
   `--parting` is not given and the first vertical wall of the part does not reach its lowest
-  point, the check reads the faces held at the default plane: when every one of them is an edge
-  rounding or chamfer (a curved face that is not a hole wall, or a leaning plane), whole under
-  the wall and touching the bottom, the plane goes to the top of those faces and the check reports
+  point, the check reads the faces held at the default plane: when every one of them under that
+  wall is of an edge rounding or chamfer (below) and whole under the wall, the plane goes to the
+  top of those faces and the check reports
   it (`parting_raised` in the JSON, a note in the text report, a paragraph
   on the report page, the same note in the summary of the Moldability plugin and of the web page): the
   height it had, the height it has, and the faces. The check runs at the new height and reports
   whatever still holds, so a side hole above the rounding stays found. A flat-bottomed part with a
   sharp edge (a face running along the pull reaches the bottom) keeps the lowest point.
+- **What an edge rounding or chamfer is.** It is not a hole wall, not horizontal (0.06 degree) and
+  not a drafted wall: a plane or a cone within 15 degrees of the pull is a wall, and so is a curved
+  face that stands on the bottom and leans no more than that. The 15 degrees are our own choice,
+  between the draft of a molded wall and a usual chamfer. A rounding may be several faces one above
+  the other, so joined faces are judged together: they must stand on the part's lowest point, and a
+  face next to them must rise above them. Without these two tests a sharp-edged box with 3 degrees
+  of draft had its plane raised to its very top, which hid a real undercut
+  (`crates/mold/tests/parting_edges_971.rs`).
 - **A face on the parting plane within the model's tolerance is not held.** `step_to_json.py`
   now emits each face's own geometric tolerance (`BRep_Tool.Tolerance_s`), `Face` carries it, and
   the held test does not hold a sample that lies within `max(tolerance, 1e-6 mm)` of the parting

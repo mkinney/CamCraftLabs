@@ -5,16 +5,18 @@
 //! A person puts the parting line at the top of the rounding, and the part molds normally. This
 //! module moves the default plane there when the only thing under the first vertical wall is that
 //! rounding or chamfer: the plane goes to the top of the held faces, and the check reports which
-//! height was used and why. A flat-bottomed part with a sharp edge keeps the lowest point, and a
-//! real undercut (a side hole, a hook) is not held away by the move: the check runs again at the
-//! new height and reports whatever still holds.
+//! height was used and why. A flat-bottomed part with a sharp edge keeps the lowest point, also
+//! when its walls are drafted and none is vertical ([`CHAMFER`], [`rises_above`]), and a real
+//! undercut (a side hole, a hook) is not held away by the move: the check runs again at the new
+//! height and reports whatever still holds.
 //! Provenance: our own geometry.
 
 use crate::catalog::tr;
 use crate::sample::Field;
+use crate::topo::{adjacency, connected};
 use crate::undercut::{self, runs_along};
 use machinability::brep::{Brep, Face};
-use machinability::geom::{V, dot};
+use machinability::geom::{V, cross, dot, len, sub, unit};
 use serde::Serialize;
 use std::collections::BTreeSet;
 
@@ -22,10 +24,14 @@ use std::collections::BTreeSet;
 /// undercut check's own steps).
 const SAME: f64 = 1e-6;
 
-/// How far a plane's normal may be from along or across the pull and still be a chamfer: a
-/// chamfer leans between the bottom and the wall, so its normal is neither square to the pull
-/// nor along it (the same scale as [`runs_along`]'s tolerance).
-const LEAN: f64 = 1e-3;
+/// A face that leans less than this from horizontal is a bottom or a ceiling, not a chamfer (the
+/// sine of the angle, about 0.06 degree: the same scale as [`runs_along`]'s tolerance).
+const FLAT: f64 = 1e-3;
+
+/// A straight face that leans less than this from the pull is a drafted wall, not a chamfer (the
+/// sine of 15 degrees; our own choice, over the draft of a molded wall and under the 45 degrees
+/// of a usual chamfer).
+const CHAMFER: f64 = 0.258_819;
 
 /// What the default parting plane was raised over: the height it would have had, the height it
 /// has, and the faces of the rounding or chamfer under it.
@@ -40,15 +46,56 @@ pub struct Raised {
     pub faces: Vec<usize>,
 }
 
-/// True when face `f` is an edge rounding or a chamfer: a curved face that is not the wall of a
-/// hole (a concave cylinder), or a plane that leans between the bottom and the wall. A horizontal
-/// plane (a bottom or a ceiling) and a vertical wall are not roundings or chamfers.
-fn rounding_or_chamfer(f: &Face, pull: V) -> bool {
+/// The lowest and the highest point along the pull of the faces `ids`.
+fn heights(brep: &Brep, ids: &[usize], pull: V) -> (f64, f64) {
+    ids.iter()
+        .filter_map(|id| brep.faces.get(*id))
+        .flat_map(|f| f.vertices.iter())
+        .map(|v| dot(*v, pull))
+        .fold((f64::MAX, f64::MIN), |(lo, hi), d| (lo.min(d), hi.max(d)))
+}
+
+/// How far face `f` leans at most: from horizontal, and from the pull, each as the sine of the
+/// angle. A plane's own normal is exact; any other face is read from its triangles.
+fn lean(f: &Face, pull: V) -> (f64, f64) {
+    let of = |n: V| (len(cross(n, pull)), dot(n, pull).abs());
     if f.kind == "plane" {
-        let d = dot(f.normal, pull).abs();
-        return d > LEAN && d < 1.0 - LEAN;
+        return of(unit(f.normal));
     }
+    f.triangles
+        .iter()
+        .filter_map(|t| {
+            let a = *f.vertices.get(t[0])?;
+            let b = *f.vertices.get(t[1])?;
+            let c = *f.vertices.get(t[2])?;
+            let n = cross(sub(b, a), sub(c, a));
+            (len(n) > 1e-12).then(|| of(unit(n)))
+        })
+        .fold((0.0, 0.0), |most, l| (most.0.max(l.0), most.1.max(l.1)))
+}
+
+/// True when face `f` can be part of an edge rounding or a chamfer: not the wall of a hole (a
+/// concave cylinder), not horizontal (a bottom or a ceiling), and not a drafted wall. A plane or
+/// a cone is a drafted wall when it leans less than [`CHAMFER`] from the pull. A curved face is
+/// one only when it also stands on the bottom (`on_bottom`): the upper part of a rounding that is
+/// cut into several faces is as steep as a wall.
+fn rounding_or_chamfer(f: &Face, pull: V, on_bottom: bool) -> bool {
+    let (from_flat, from_pull) = lean(f, pull);
+    let straight = f.kind == "plane" || f.kind == "cone";
     f.concave != Some(true)
+        && from_flat > FLAT
+        && (from_pull >= CHAMFER || !(straight || on_bottom))
+}
+
+/// True when a face next to the faces of `group` goes higher than `top`, the highest point of
+/// them all: the wall that the rounding or chamfer leads to. A leaning side that ends at the top
+/// of the part, or under a ledge, has none.
+fn rises_above(brep: &Brep, adj: &[Vec<usize>], group: &[usize], top: f64, pull: V) -> bool {
+    group
+        .iter()
+        .filter_map(|id| adj.get(*id))
+        .flatten()
+        .any(|id| heights(brep, &[*id], pull).1 > top + SAME)
 }
 
 /// The parting plane of the check: `given` as it stands, or else the default ([`default`]) from
@@ -97,42 +144,50 @@ pub fn default(
         return (low, None);
     }
     let held = undercut::held(brep, mesh, field, pull, low);
-    let mut faces = BTreeSet::new();
-    let mut to = low;
-    for (sm, h) in field.samples.iter().zip(&held) {
-        if !*h {
-            continue;
-        }
-        let Some(f) = brep.faces.get(sm.face) else {
+    let held: BTreeSet<usize> = field
+        .samples
+        .iter()
+        .zip(&held)
+        .filter_map(|(sm, h)| h.then_some(sm.face))
+        .collect();
+    let mut faces = Vec::new();
+    for id in held {
+        let Some(f) = brep.faces.get(id) else {
             continue;
         };
         // A held face above the first vertical wall is not the rounding's business: the check
         // reports it at the raised plane too (a side hole stays found). A held face under the
-        // wall must be a rounding or a chamfer, whole under the wall and touching the bottom:
-        // anything else is a real undercut and keeps the default plane.
-        let heights = f
-            .vertices
-            .iter()
-            .map(|v| dot(*v, pull))
-            .fold((f64::MAX, f64::MIN), |(lo, hi), d| (lo.min(d), hi.max(d)));
-        if heights.0 >= wall - SAME {
+        // wall must be of a rounding or a chamfer, and whole under the wall: anything else is a
+        // real undercut and keeps the default plane.
+        let (lo, hi) = heights(brep, &[id], pull);
+        if lo >= wall - SAME {
             continue;
         }
-        if !rounding_or_chamfer(f, pull) || heights.1 > wall + SAME || heights.0 > low + SAME {
+        if hi > wall + SAME || !rounding_or_chamfer(f, pull, lo <= low + SAME) {
             return (low, None);
         }
-        faces.insert(sm.face);
-        to = to.max(heights.1);
+        faces.push(id);
     }
     if faces.is_empty() {
         return (low, None);
+    }
+    // A rounding can be several faces, one above the other: the joined faces must together stand
+    // on the bottom and lead to a wall.
+    let adj = adjacency(brep);
+    let mut to = low;
+    for group in connected(&faces, &adj) {
+        let (lo, hi) = heights(brep, &group, pull);
+        if lo > low + SAME || !rises_above(brep, &adj, &group, hi, pull) {
+            return (low, None);
+        }
+        to = to.max(hi);
     }
     (
         to,
         Some(Raised {
             from: low,
             to,
-            faces: faces.into_iter().collect(),
+            faces,
         }),
     )
 }

@@ -39,7 +39,7 @@ Exit code 2 means an error (a file that cannot be read, a bad option). Findings 
 
 With no `--parting`, the plane stands at the part's lowest point; when the only thing under the
 first vertical wall is an edge rounding or chamfer that holds the part there, the plane is raised
-to the top of that rounding (CamCraftLabs#971, [decisions/971-rounded-lower-edge-parting.md](decisions/971-rounded-lower-edge-parting.md)). The check says so in a note, and `parting_raised` in the JSON gives the height it had, the height it has, and the faces of the rounding. A flat-bottomed part with a sharp edge keeps the lowest point, and a real undercut (a side hole, a hook) is reported at the raised plane too.
+to the top of that rounding (CamCraftLabs#971, [decisions/971-rounded-lower-edge-parting.md](decisions/971-rounded-lower-edge-parting.md)). The check says so in a note, and `parting_raised` in the JSON gives the height it had, the height it has, and the faces of the rounding. A flat-bottomed part with a sharp edge keeps the lowest point, also when its walls are drafted: a straight side within 15 degrees of the pull is a wall, not a chamfer, and a rounding or chamfer must have a wall that rises above it. A real undercut (a side hole, a hook) is reported at the raised plane too.
 
 Inside SolidCraft the same check runs as the **Moldability** plugin (CamCraftLabs#371): [moldability-plugin.md](moldability-plugin.md).
 
