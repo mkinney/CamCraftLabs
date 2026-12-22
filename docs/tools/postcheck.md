@@ -18,6 +18,9 @@ cargo run -p camcraft-postcheck --example postcheck -- --control linuxcnc --limi
 Controls: `tormach-pathpilot`, `linuxcnc`, `haas-ngc-mill`, `fanuc-0if-mc`. Exit code 1 when a
 program has an error finding, 2 on a usage or input error.
 
+A dash reads a program from standard input; see [piped input and literal filenames](postcheck-stdin.md)
+for shell examples and input-selection rules.
+
 `--limits` takes the machine limits of one job, with their source:
 
 ```json
