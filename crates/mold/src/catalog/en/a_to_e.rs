@@ -100,7 +100,8 @@ pub const ENTRIES: Entries = &[
              [--gate X,Y,Z ...] [--cosmetic F1,F2,..] [--load F1,F2,..] [--snap F1,F2,.. ..]
              [--flow-leader F1,F2,..] [--machine ID]
       Checks the part for injection molding along the pull (default +z) with a flat parting
-      plane (default: at the lowest point of the part). --draft-script writes the offered draft
+      plane (default: at the lowest point of the part, or at the top of a rounded or
+      chamfered lower edge; the check says when). --draft-script writes the offered draft
       as a SolidCraft command script of solid.draft steps. --side-action (repeatable, or
       +y;-x) names the way a slide leaves the part, across the pull: an undercut that it frees
       is the costed MOLD-SIDE-ACTION, sized as an angle-pin slide, not MOLD-UNDERCUT.

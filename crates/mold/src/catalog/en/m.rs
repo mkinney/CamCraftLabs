@@ -238,7 +238,7 @@ pub const ENTRIES: Entries = &[
     ("mcp.input.hinges", "Living hinges, one list of face ids each: the flat face of the thin web, best with the groove's walls and rounds. A marked hinge is exempt from MOLD-WALL and MOLD-THICK and is checked by MOLD-HINGE (web, land, shoulder radius, gate and weld line)"),
     ("mcp.input.load_faces", "Hinge, snap or loaded faces by id: a weld line on one will fail"),
     ("mcp.input.material", "Plastic for injection: pp (default), hdpe, ldpe, ps, abs, or the engineering resins pom (acetal), pa66, pa66-gf, pa6, pa6-gf (nylon, glass-filled), pc or tpu; the metal for a casting process (e.g. aluminium-a356, zamak-3)"),
-    ("mcp.input.parting", "Height of the flat parting plane along the pull, in mm (default: the lowest point of the part)"),
+    ("mcp.input.parting", "Height of the flat parting plane along the pull, in mm (default: the lowest point of the part, or for injection molding the top of a rounded or chamfered lower edge, which `parting_raised` then reports)"),
     ("mcp.input.path", "Path of a .step, .stp, .solidcraft or .sc file (or a reader .json)"),
     ("mcp.input.process", "injection (default), or a gravity casting process: gravity-permanent, zamak-gravity, gravity-sand or gravity-plaster (rules CAST-*), or rotational for a hollow part in hdpe or ldpe (rules ROTO-*), or rubber for a molded rubber part (rules RUBBER-*; material rubber)"),
     ("mcp.input.pull", "The direction the moving half leaves the part: \"+z\" (default), \"-x\" ..., or [x, y, z]"),

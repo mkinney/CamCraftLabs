@@ -13,7 +13,8 @@ pub struct Settings {
     /// The direction in which the moving half leaves the part (unit vector; default +Z).
     pub pull: V,
     /// Height of the flat parting plane along the pull, in mm. None: the lowest point of the
-    /// part along the pull, so that the whole part sits in the half that moves along the pull.
+    /// part along the pull, so that the whole part sits in the half that moves along the pull, or
+    /// for injection the top of a rounded or chamfered lower edge ([`crate::parting`]).
     pub parting: Option<f64>,
     /// Plastic, an id of data/mold/materials.json (default pp).
     pub material: String,
