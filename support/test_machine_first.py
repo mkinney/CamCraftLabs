@@ -138,6 +138,17 @@ class PageScriptTests(unittest.TestCase):
         s = self.run_js(self.STATE, "?machine=Tormach%20770MX&post=Fanuc")
         self.assertEqual((s["m"], s["p"], s["all"]), (TORMACH, "Fanuc", True))
 
+    def test_hiding_other_posts_again_chooses_the_machine_post(self):
+        go = (f"els['rp-machine'].value={json.dumps(TORMACH)};els['rp-machine'].onchange();"
+              "els['rp-all'].checked=true;els['rp-all'].onchange();els['rp-post'].value='Fanuc';"
+              "els['rp-all'].checked=false;els['rp-all'].onchange();"
+              "['1.25','0.75','0.375','0.1'].forEach((v,i)=>els['rp-'+i].value=v);els['rp-go'].onclick();"
+              "console.log(JSON.stringify({p:els['rp-post'].value,"
+              "list:els['rp-post'].options.map(o=>o.value),href:out.href||''}));")
+        s = self.run_js(go)
+        self.assertEqual((s["p"], s["list"]), ("Tormach PathPilot", ["Tormach PathPilot"]))
+        self.assertIn("post=Tormach%20PathPilot&", s["href"])
+
     def test_other_builds_a_link_that_names_other(self):
         go = ("els['rp-machine'].value=R.other;els['rp-machine'].onchange();els['rp-post'].value='Fanuc';"
               "['1.25','0.75','0.375','0.1'].forEach((v,i)=>els['rp-'+i].value=v);els['rp-go'].onclick();"

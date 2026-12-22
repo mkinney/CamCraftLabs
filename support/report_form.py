@@ -126,7 +126,7 @@ all=document.getElementById('rp-all'),why=document.getElementById('rp-why');
 function posts(keep){var o=rpOffered(RPD,ms.value,all.checked),want=keep||o[1];ps.innerHTML='';
 var list=o[1]?o[0]:[''].concat(o[0]);
 list.forEach(function(n){var op=document.createElement('option');op.value=n;op.textContent=n||'Choose the post you used';ps.appendChild(op);});
-ps.value=(o[0].indexOf(want)>=0)?want:'';why.textContent=o[2];}
+ps.value=(o[0].indexOf(want)>=0)?want:o[1];why.textContent=o[2];}
 ms.onchange=function(){all.checked=false;posts('');};all.onchange=function(){posts(ps.value);};
 var q=new URLSearchParams(window.location.search),qm=q.get('machine')||'',qp=q.get('post')||'';
 if(qm){for(var i=0;i<ms.options.length;i++){var v=ms.options[i].value;
