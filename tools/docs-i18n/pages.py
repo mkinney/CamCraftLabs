@@ -36,7 +36,7 @@ class Source:
 
     def pages(self) -> dict[str, str]:
         """Path below `path` -> text, for each Markdown file."""
-        names = self._git('ls-tree', '-r', '--name-only', self.commit, self.path + '/').split('\n')
+        names = self._git('ls-tree', '-r', '--name-only', '-z', self.commit, self.path + '/').split('\0')
         out = {os.path.relpath(n, self.path): self._git('show', '%s:%s' % (self.commit, n))
                for n in names if n.endswith('.md')}
         if not out:

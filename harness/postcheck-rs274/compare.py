@@ -11,8 +11,9 @@ reads <canon-dir>/<path>.canon (rs274 output) and <postcheck-dir>/<path>.json (o
 report). An rs274 error is a message line followed by the text of the block it names; the block
 is found in the program by its text. Agreement requires exactly one matching source line.
 Missing or repeated block text leaves the rs274 error unlocated and does not hide any
-postcheck finding. Prints agreement, differences and unlocated errors. Exit 0 always: the lane is
-non-blocking until its results have been reviewed (docs/decisions/663-post-checker.md).
+postcheck finding. Prints agreement, differences and unlocated errors. Empty selections exit 2;
+completed comparisons exit 0: differences remain non-blocking until their results have been
+reviewed (docs/decisions/663-post-checker.md).
 """
 
 import json
@@ -96,6 +97,9 @@ def main(argv):
     root, lst, canon_dir, pc_dir = (Path(a) for a in argv[1:])
     # Match run.sh's IFS= read -r: spaces and tabs belong to the program name.
     rels = [l for l in lst.read_text().splitlines() if l and not l.startswith("#")]
+    if not rels:
+        print("postcheck: no programs selected; add a program path to the list", file=sys.stderr)
+        return 2
     results = [compare(root, r, canon_dir, pc_dir) for r in rels]
     for r in results:
         if "missing" in r:
