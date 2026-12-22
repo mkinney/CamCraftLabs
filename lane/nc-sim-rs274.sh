@@ -18,7 +18,9 @@ if [ $# -lt 3 ] || [ $# -gt 4 ]; then
   exit 2
 fi
 mkdir -p "$3/canon"
-src=$(cd "$1" && pwd)
+# Sentinel preserves trailing line breaks in the selected program directory.
+src=$(cd -P "$1" && printf '%s/' "$PWD")
+src=${src%/}
 list=$(cd "$(dirname "$2")" && pwd)/$(basename "$2")
 out=$(cd "$3" && pwd)
 host=${4:--}
