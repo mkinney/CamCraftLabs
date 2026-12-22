@@ -55,7 +55,7 @@ pub(crate) fn same_faces(mut a: Vec<(&str, f64)>, mut b: Vec<(&str, f64)>) -> bo
 
 /// True when the angles of the places of one group, sorted, are equally spaced around the pull
 /// axis (CamCraftLabs#967): every gap is within REGULAR_SHARE of the mean gap.
-pub(crate) fn regular(angles: &[f64]) -> bool {
+fn regular(angles: &[f64]) -> bool {
     let mean = TAU / angles.len() as f64;
     let mut gaps: Vec<f64> = Vec::new();
     for k in 0..angles.len() {
@@ -72,10 +72,7 @@ pub(crate) fn regular(angles: &[f64]) -> bool {
 
 /// The places, by index, in groups that each stand on one ring and are the same step (`alike`,
 /// by index). This holds for every pair of a group, so near steps cannot chain into a tall one.
-pub(crate) fn rings(
-    places: &[(f64, f64, f64)],
-    alike: impl Fn(usize, usize) -> bool,
-) -> Vec<Vec<usize>> {
+fn rings(places: &[(f64, f64, f64)], alike: impl Fn(usize, usize) -> bool) -> Vec<Vec<usize>> {
     let mut order: Vec<usize> = (0..places.len()).collect();
     order.sort_by(|&x, &y| {
         let (a, b) = (places[x], places[y]);
@@ -94,9 +91,55 @@ pub(crate) fn rings(
     out
 }
 
+/// The places, by index, in rows: a group of `rings` is one row only when it has at least three
+/// places, evenly spaced around the axis. The count and the gap then give every place, so the row
+/// loses none. The places of any other group are a row each.
+pub(crate) fn rows(
+    places: &[(f64, f64, f64)],
+    alike: impl Fn(usize, usize) -> bool,
+) -> Vec<Vec<usize>> {
+    let mut out = Vec::new();
+    for group in rings(places, alike) {
+        let mut angles: Vec<f64> = group.iter().map(|&x| places[x].2).collect();
+        angles.sort_by(f64::total_cmp);
+        if group.len() >= 3 && regular(&angles) {
+            out.push(group);
+        } else {
+            out.extend(group.into_iter().map(|x| vec![x]));
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
-    use super::{rings, same_change, same_faces, same_ring};
+    use super::{rings, rows, same_change, same_faces, same_ring};
+
+    /// Places at one height and radius, at these angles in degrees.
+    fn at(degrees: &[f64]) -> Vec<(f64, f64, f64)> {
+        let place = |d: &f64| (20.0, 10.0, d.to_radians());
+        degrees.iter().map(place).collect()
+    }
+
+    #[test]
+    fn three_even_places_are_one_row() {
+        let three = at(&[-120.0, 0.0, 120.0]);
+        assert_eq!(rows(&three, |_, _| true), vec![vec![0, 1, 2]]);
+    }
+
+    #[test]
+    fn two_places_keep_their_rows() {
+        assert_eq!(
+            rows(&at(&[0.0, 180.0]), |_, _| true),
+            vec![vec![0], vec![1]]
+        );
+    }
+
+    #[test]
+    fn uneven_places_keep_their_rows() {
+        let uneven = at(&[0.0, 60.0, 180.0]);
+        assert_eq!(rows(&uneven, |_, _| true), vec![vec![0], vec![1], vec![2]]);
+    }
 
     #[test]
     fn steps_at_other_heights_stay_apart() {

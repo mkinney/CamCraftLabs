@@ -5,7 +5,7 @@
 use crate::catalog::{f1, f2, faces_near, tr};
 use crate::hit::{Hit, HitSpec, face_list, hit, p3};
 use crate::material::Material;
-use crate::repeat::{regular, rings, same_change, same_faces};
+use crate::repeat::{rows, same_change, same_faces};
 use crate::rules::Rules;
 use crate::sample::{Field, dist};
 use crate::topo::{adjacency, cluster, connected, middle};
@@ -312,7 +312,7 @@ pub fn uniform(
     let alike = |x: usize, y: usize| {
         same_change(places[x].change, places[y].change) && same_faces(shapes(x), shapes(y))
     };
-    for group in rings(&polars, alike) {
+    for group in rows(&polars, alike) {
         let Some(&w) = group
             .iter()
             .max_by(|&&x, &&y| places[x].change.total_cmp(&places[y].change))
@@ -335,17 +335,11 @@ pub fn uniform(
         let what = if group.len() < 2 {
             base
         } else {
-            let mut angles: Vec<f64> = group.iter().map(|&x| polar(places[x].at).2).collect();
-            angles.sort_by(f64::total_cmp);
-            let repeat = if group.len() >= 3 && regular(&angles) {
-                tr!(
-                    "uniform.repeat.every",
-                    n = group.len(),
-                    gap = f1(std::f64::consts::TAU.to_degrees() / group.len() as f64)
-                )
-            } else {
-                tr!("uniform.repeat", n = group.len())
-            };
+            let repeat = tr!(
+                "uniform.repeat.every",
+                n = group.len(),
+                gap = f1(std::f64::consts::TAU.to_degrees() / group.len() as f64)
+            );
             format!("{base}. {repeat}")
         };
         out.push(hit(

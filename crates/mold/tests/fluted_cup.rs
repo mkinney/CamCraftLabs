@@ -46,10 +46,10 @@ fn the_flutes_give_one_row_not_one_per_flute() {
         .zip(&c.marks)
         .filter(|(f, _)| f.rule_id == RULE)
         .collect();
-    // The cup gives three rows: the step that repeats at the 16 flutes, the floor-to-fillet
-    // ring of the bottom face and the steepest transition of the inner wall. The issue's run
-    // at the old sampling gave 44 of them.
-    assert_eq!(rows.len(), 3, "{rows:#?}");
+    // The cup gives eight rows: one for the step that repeats at the 16 flutes, six for the
+    // places of the bottom face, which are not evenly spaced, and one for the steepest
+    // transition of the inner wall. The issue's run at the old sampling gave 44 of them.
+    assert_eq!(rows.len(), 8, "{rows:#?}");
     // The 16 flutes: one row, the worst value, the number of places and all the faces.
     let (flute, mark) = *rows
         .iter()
@@ -69,12 +69,15 @@ fn the_flutes_give_one_row_not_one_per_flute() {
             f.radius
         );
     }
-    // The bottom face's floor-to-fillet ring is its own row: one feature, several places.
-    let ring = *rows
+    // The bottom face's places are not evenly spaced, so each keeps its row and its location.
+    let bottom: Vec<_> = rows
         .iter()
-        .find(|(_, m)| m.faces.iter().all(|&id| b.faces[id].kind == "plane"))
-        .expect("the bottom-face ring has a row");
-    assert!(ring.0.what.contains("places"), "{}", ring.0.what);
+        .filter(|(_, m)| m.faces.iter().all(|&id| b.faces[id].kind == "plane"))
+        .collect();
+    assert_eq!(bottom.len(), 6, "{bottom:#?}");
+    for (f, _) in bottom {
+        assert!(!f.what.contains("places"), "{}", f.what);
+    }
     // The wall steps the coarse sampling reported on the smooth flute surfaces are gone: no
     // row stands on the inner cone face alone (the issue's 0.92 mm within 1.39 mm rows).
     for (f, m) in &rows {

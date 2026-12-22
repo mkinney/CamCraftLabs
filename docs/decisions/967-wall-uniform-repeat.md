@@ -1,6 +1,6 @@
 ---
 issue: 967
-summary: "MOLD-WALL-UNIFORM: findings that repeat over a regular pattern about the pull axis are one row (worst value, number of places, all faces), and the sample cap moves 6000 to 24000 so the fluted cup's reported wall steps are the part's own, not the sampling"
+summary: "MOLD-WALL-UNIFORM: at least three findings evenly spaced about the pull axis on like faces are one row (worst value, number of places, all faces), any others keep their rows, and the sample cap moves 6000 to 24000 so the fluted cup's reported wall steps are the part's own, not the sampling"
 ---
 
 ## CamCraftLabs#967 - mold check: one MOLD-WALL-UNIFORM row for a repeated feature
@@ -17,11 +17,12 @@ within 18 % of 22.5 degrees apart).
 Then the rows: `walls::uniform` groups the findings that stand at the same distance from the pull
 axis and near each other along it (the exact test is in "Review change") into one row: the worst value
 (the largest change, as the existing cluster already reports), the number of places and all the
-faces. A group of three or more places whose angles about the pull axis are equally spaced within
-`REGULAR_SHARE` (25 %) of the mean gap says "every X degrees around the pull axis"; the others say
-"at N places around the part". The cup goes from 44 MOLD-WALL-UNIFORM rows (62 findings) to 3
-rows (21 findings): the step that repeats at the 16 flutes, the floor-to-fillet ring of the bottom
-face (6 places), and the steepest transition of the inner wall.
+faces. Only three or more places whose angles about the pull axis are equally spaced within
+`REGULAR_SHARE` (25 %) of the mean gap are one row, which says "every X degrees around the pull
+axis": the count and the gap then give every place, so nothing is lost. Two places, or uneven ones,
+keep a row each. The cup goes from 44 MOLD-WALL-UNIFORM rows to 8: the step that repeats at the 16
+flutes, six places on the bottom face that are not evenly spaced, and the steepest transition of
+the inner wall.
 
 The cup is a dedicated test part: its SolidCraft script (`tools/mold-parts/fluted_cup.json`) and
 stored output (`data/mold/solidcraft/fluted_cup.{step,brep.json}`, SolidCraft 0.68.0, read at

@@ -217,7 +217,6 @@ const S_TO_W: Entries = &[
     // A step in the wall.
     ("uniform.limit", "taper over at least {min} mm ({ratio} x the change)"),
     ("uniform.measure", "change {change} mm within {d} mm"),
-    ("uniform.repeat", "The same step is found at {n} places around the part."),
     ("uniform.repeat.every", "The same step is found at {n} places, every {gap} degrees around the pull axis."),
     ("uniform.what", "the wall goes from {thick} to {thin} mm within {d} mm"),
     // The wall against the material's range. The nominal wall is the usual wall of the part.
