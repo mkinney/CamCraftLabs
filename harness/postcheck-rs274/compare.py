@@ -12,7 +12,8 @@ report). An rs274 error is a message line followed by the text of the block it n
 is found in the program by its text. Agreement requires exactly one matching source line.
 Missing or repeated block text leaves the rs274 error unlocated and does not hide any
 postcheck finding. Prints agreement, differences and unlocated errors. Empty selections and
-malformed checker findings exit 2 without replacing compare.json; missing evidence exits 2.
+malformed checker findings or non-UTF-8 evidence exit 2 without replacing compare.json;
+missing evidence exits 2.
 Completed comparisons exit 0 even on differences, which remain non-blocking
 (docs/decisions/663-post-checker.md).
 """
@@ -124,16 +125,23 @@ def source_index(program):
     return index
 
 
+def read_evidence(path, kind):
+    """Decode losslessly so distinct source bytes cannot become matching blocks."""
+    try:
+        with path.open(encoding="utf-8", newline="") as source:
+            return source.read()
+    except UnicodeDecodeError as error:
+        raise ValueError(f"invalid {kind} {path}: expected UTF-8") from error
+
+
 def compare(root, rel, canon_dir, pc_dir):
-    with (root / rel).open(encoding="utf-8", errors="replace", newline="") as source:
-        program = source.read()
+    program = read_evidence(root / rel, "program")
     canon_path = canon_dir / (rel + ".canon")
     pc_path = pc_dir / (rel + ".json")
     report = read_report(pc_path, len(source_lines(program))) if pc_path.exists() else None
     if not canon_path.exists() or report is None:
         return {"program": rel, "missing": [str(p) for p in (canon_path, pc_path) if not p.exists()]}
-    with canon_path.open(encoding="utf-8", errors="replace", newline="") as canon:
-        errs = rs274_errors(canon.read())
+    errs = rs274_errors(read_evidence(canon_path, "rs274 output"))
     pc = [f for f in report["findings"] if f["severity"] == "error"]
     pc_lines = {f["line"] for f in pc}
     index = source_index(program)
@@ -176,7 +184,8 @@ def main(argv):
         return 2
     root, lst, canon_dir, pc_dir = (Path(a) for a in argv[1:])
     # Match run.sh's IFS= read -r: spaces and tabs belong to the program name.
-    rels = [l for l in lst.read_text().splitlines() if l and not l.startswith("#")]
+    with lst.open(encoding="utf-8", newline="") as listing:
+        rels = [l for l in listing.read().split("\n") if l and not l.startswith("#")]
     if not rels:
         print("postcheck: no programs selected; add a program path to the list", file=sys.stderr)
         return 2
