@@ -189,6 +189,7 @@ fn mold_make_refuses_rotational_molding() {
         gate_at: None,
         cosmetic_faces: Vec::new(),
         gate: Default::default(),
+        open_mold: false,
     };
     let e = mold::make::make("pass-box", &b, &s).expect_err("refused");
     assert_eq!(e, make_refused());

@@ -113,6 +113,7 @@ pub mod shop;
 pub mod shutoff;
 pub mod side_action;
 pub mod silicone;
+pub mod silicone_core;
 mod silicone_findings;
 pub mod silicone_script;
 pub mod silicone_vents;

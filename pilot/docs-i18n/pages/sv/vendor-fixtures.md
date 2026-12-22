@@ -31,7 +31,7 @@ Modellen måste sitta med monteringsytan nedåt, på maskinbordet.
 
 ## 4. Placera den på maskinen
 
-1. Öppna **Setup > Setups**, hitta fixturen i avsnittet **Fixtures** och välj **Locate part…** på dess rad för detaljen.
+1. Öppna **Setup > Setups**, hitta fixturen i avsnittet **Fixtures** och välj **Locate part…** på fixturens rad.
 2. Välj en till tre parningar: en yta eller ett vertex på detaljen, sedan den yta eller det vertex på fixturen som den sitter på. Typiska parningar är en botten, en fast spännback och ett anslag (tre punkter, 3-2-1).
 3. Ange en offset i millimeter eller en vridning i grader om det behövs, och välj sedan **Apply locate**. CamCraft avvisar en placering som lägger detaljen inuti fixturen och säger varför.
 4. Samma placering i fixturen kan startas från detaljens rad **Locate in fixture** på modelsidan.
@@ -44,7 +44,7 @@ Modellen måste sitta med monteringsytan nedåt, på maskinbordet.
 ## 6. Begränsningar att känna till
 
 - **Fast spännbacksöppning.** En skruvstyckesmodell från en leverantör har en spännbacksöppning. Modellera den vid den öppning du kommer att använda, eller använd de inbyggda parametriska skruvstyckena (som levererades i PR #802, #788).
-- **Hålrutnät för fixturplatta.** Inbyggda fixturplattor placerar fixturer på ett rutnät av hål i ett steg (som levererades i PR #823, #819). Använd **Locate part…** för detaljen för att placera en fixtur som inte ligger på en plattas rutnät.
+- **Hålrutnät för fixturplatta.** Inbyggda fixturplattor placerar fixturer på ett rutnät av hål i ett steg (som levererades i PR #823, #819). Använd **Locate part…** för att placera en fixtur som inte ligger på en plattas rutnät.
 - **Kontrollera säkerhetsavstånd.** Modellen är bara så noggrann som leverantörens fil. Kontrollera säkerhetsavståndet mot den verkliga utrustningen före en första skärning.
 
 ---

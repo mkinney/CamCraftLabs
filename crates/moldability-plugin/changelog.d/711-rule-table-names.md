@@ -1,1 +1,0 @@
-- Read the names of the rule, source and open-question tables in data errors from the English catalog, with the same wording; `rules.rs` has no text left in its code (Refs #711).

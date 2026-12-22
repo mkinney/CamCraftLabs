@@ -47,6 +47,7 @@ capabilities = ["3-axis", "rigid tapping", "flood, mist or air", "automatic tool
 materials = ["aluminium: 6061"]
 older_post = true
 
+
 [[report]]
 post = "Tormach PathPilot"
 machine = "Tormach 770MX"
@@ -63,6 +64,7 @@ machine_type = "mill (VMC)"
 capabilities = ["3-axis", "rigid tapping", "flood, mist or air", "automatic tool changer"]
 materials = ["aluminium: 6061"]
 older_post = true
+
 
 [[report]]
 post = "Tormach PathPilot"

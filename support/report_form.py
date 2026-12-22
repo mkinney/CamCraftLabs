@@ -20,8 +20,8 @@ OTHER = "Other (type it)"  # the forms' own choice (statuslib.OTHER)
 TYPE_KINDS = {"mill (VMC)": ["mill"], "router": ["mill"], "mill-turn": ["lathe", "mill"],
               "lathe": ["lathe"], "wire EDM": ["wire EDM"], "sinker EDM": ["sinker EDM"],
               "plasma": ["plasma"], "laser": ["laser"]}
-# A post that names its kind: the words of its name, first match wins. "mill" is last, so a
-# more specific word wins (a post named for wire EDM is not offered as a mill post).
+# A post that names its kind: the words of its name, first match wins.
+# "mill" is last, so a more specific word wins.
 NAME_KINDS = [("wire edm", "wire EDM"), ("sinker edm", "sinker EDM"), ("lathe", "lathe"),
               ("plasma", "plasma"), ("laser", "laser"), ("mill", "mill")]
 

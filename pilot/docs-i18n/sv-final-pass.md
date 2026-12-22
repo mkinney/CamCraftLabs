@@ -34,7 +34,7 @@ The pilot pages are built at the pilot's commit `1a74f4d42a` (as the other langu
 | Segments left in English | 0 | 0 |
 | Glossary violations | 0 | **0** |
 
-The sv check at the pilot commit: 667 glossary uses, 560 with a glossary word, 107 declared another sense,
+The sv check at the pilot commit: 667 glossary uses, 549 with a glossary word, 118 declared another sense,
 **0 violations**. Nothing is left to explain for sv.
 
 ## The threading verb (the one real argument of the pass)
@@ -149,6 +149,15 @@ reviewer confirms.
 | wire guide | trådstyrning | no source (proposal 9) |
 | offcut | kapbit | no source (proposal 10) |
 | reentrant | inåtgående | no source (proposal 11) |
+
+**Meaning check after the merge (2026-12-22).** All 451 segments were read again against the English, for changed
+meaning only. 28 segments were corrected. The ones that touch an instruction:
+
+- Agie: a catcher alone still lets the offcut move. The page could be read as "only a catcher lets it move".
+- MCP page: the *approval controls* of the client stay on (*godkännandekontroller*); the page named the CNC control.
+- MCP page: the review line blocks the post (*spärrar*), it does not "hold" it.
+- Agie: the speed option is on (*aktiverat*); *inställt* can also mean cancelled.
+- A holder for any tool is *verktygshållare*; *stålhållare* holds a turning tool (proposal 12).
 
 The full list of proposed glossary rows, with what the pages do until a Swedish reader decides:
 [sv-glossary-proposals.md](sv-glossary-proposals.md). None of it is applied; `data/glossary` is unchanged.

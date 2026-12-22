@@ -99,7 +99,7 @@ class ReportToPullRequestTests(RepoCase):
         fake = FakeGh(report_body(notes="calipers, two measurers"))
         self.assertEqual(self.run_intake(fake), 0)
         self.assertIn("support-report/321", self.remote_branches())
-        # The commit changes the row and the status row that follows it (CamCraftLabs#98); the row is the report's.
+        # The report adds one row and advances the status from historical evidence.
         changed = git(self.remote, "diff", "--name-only", "main", "support-report/321").split()
         self.assertEqual(changed, ["data/support/status.toml", "data/support/support.toml"])
         text = git(self.remote, "show", "support-report/321:data/support/support.toml")
@@ -246,9 +246,7 @@ class PlanTests(unittest.TestCase):
             shutil.copytree(DATA, Path(t) / "data" / "support")
             (Path(t) / "data" / "ncfacts").mkdir()
             p = intake_pr.plan(77, report_body(), t)
-            # The data dir only: the row, and the status row that follows it (CamCraftLabs#98).
-            self.assertEqual(sorted(str(f) for f in p["files"]),
-                             [str(intake_pr.STATUS), str(intake_pr.SUPPORT)])
+            self.assertEqual(list(p["files"]), [intake_pr.SUPPORT, Path("data/support/status.toml")])
             self.assertIn("report #77", p["message"])
 
 
