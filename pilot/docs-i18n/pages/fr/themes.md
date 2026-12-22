@@ -58,7 +58,7 @@ Le chargeur refuse un fichier en le nommant quand une couleur n'est ni `#rrggbb`
 | `empty_hint` | Texte de la vue 3D vide |
 | `pick_halo` | Halo sombre sous une arête choisie et sous le survol d'une ligne de la liste Geometry |
 | `plate_hole` | Croix des trous et noms des lignes et des colonnes d'une plaque de montage |
-| `plate_dowel` | Losanges de goujon d'une plaque de montage |
+| `plate_dowel` | Losanges des goujons d'une plaque de montage |
 | `gcode_line` | Le mouvement de la ligne de G-code sélectionnée, dans la vue 3D |
 | `tool_ground` | Fond des aperçus d'outil, de porte-outil et de profil |
 | `tool_axis` | Ligne centrale d'un aperçu d'outil |
@@ -84,7 +84,7 @@ Le chargeur refuse un fichier en le nommant quand une couleur n'est ni `#rrggbb`
 | `close_hover` | Remplissage au survol du bouton de fermeture d'une fenêtre flottante |
 | `close_ink` | La croix d'un bouton de fermeture survolé |
 
-Un thème ne définit pas les couleurs qui portent un sens : les couleurs de verdict d'une simulation (propre, reste, gougeage, non jugé), les types de mouvement (avance, mouvement rapide, plongée), la sélection, les rôles de limite, et le texte d'avertissement, d'erreur et d'élément manquant des pages. Chaque mode de vision des couleurs (préférences d'affichage) a son propre jeu fixe, et chaque jeu est testé pour que ces couleurs restent distinctes pour cet œil. Un fichier de thème avec une telle clé est refusé avec "unknown token" (jeton inconnu).
+Un thème ne définit pas les couleurs qui portent un sens : les couleurs de verdict d'une simulation (propre, reste, gougeage, non jugé), les types de mouvement (avance, mouvement rapide, plongée), la sélection, les rôles de limite, et le texte d'avertissement, d'erreur et d'élément manquant des pages. Chaque mode de vision des couleurs (préférences d'affichage) a son propre jeu fixe, et chaque jeu est testé pour que ces couleurs restent distinctes pour cet œil. Un fichier de thème avec une telle clé est refusé avec "unknown token".
 
 ## Géométrie (`geometry`, en points)
 

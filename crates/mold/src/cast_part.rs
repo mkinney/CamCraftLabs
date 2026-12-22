@@ -6,6 +6,7 @@
 //! Provenance: our own code; the numbers and their sources are in data/mold/rules.json and
 //! materials.json.
 
+use crate::catalog::{f1, f2, faces_near, t, tr};
 use crate::data::{Row, Value};
 use crate::draft::{draft_step, face_draft, is_inside};
 use crate::fit::{MM_PER_IN, known, mm};
@@ -28,14 +29,14 @@ pub fn cite(rules: &Rules, v: &Value) -> String {
         .src
         .as_ref()
         .and_then(|s| rules.sources.get(s))
-        .map_or("no source", |s| s.cite.as_str());
+        .map_or(t("cast_part.no_source"), |s| s.cite.as_str());
     let page = v.page.as_deref().unwrap_or("").trim();
     if is_web(c) || page.starts_with("PDF") {
-        format!("{c}, {page}")
+        tr!("cast_part.cite.raw", cite = c, page = page)
     } else if page.contains(['-', ',']) {
-        format!("{c}, pp. {page}")
+        tr!("cast_part.cite.pages", cite = c, page = page)
     } else {
-        format!("{c}, p. {page}")
+        tr!("cast_part.cite.page", cite = c, page = page)
     }
 }
 
@@ -48,7 +49,8 @@ pub fn show(v: &Value) -> String {
         (None, None) => String::new(),
     };
     match v.text.as_deref() {
-        Some("under") | Some("about") => format!("{} {n}", v.text.as_deref().unwrap_or("")),
+        Some("under") => tr!("cast_part.under", value = n),
+        Some("about") => tr!("cast_part.about", value = n),
         Some(t) if !n.is_empty() => format!("{n} ({t})"),
         Some(t) => t.to_string(),
         None => n,
@@ -139,9 +141,9 @@ pub fn draft(
         let need = need as f64 / 1000.0;
         let step = draft_step(brep, &faces, need, s.pull, parting);
         let side = if core {
-            "inside (core)"
+            t("cast_part.inside")
         } else {
-            "outside (cavity)"
+            t("cast_part.outside")
         };
         let at = middle(&points);
         hits.push(hit(
@@ -149,24 +151,26 @@ pub fn draft(
             HitSpec {
                 rule,
                 severity: None,
-                what: format!(
-                    "{side} faces {} have {least:.2} deg of draft along {}",
-                    face_list(&faces),
-                    label(s.pull)
+                what: tr!(
+                    "cast_part.draft.what",
+                    side = side,
+                    faces = face_list(&faces),
+                    least = f2(least),
+                    pull = label(s.pull)
                 ),
-                detail: format!("faces {} near {}", face_list(&faces), p3(at)),
+                detail: faces_near(&faces, at),
                 measure: Some((
-                    format!("{least:.2} deg"),
-                    format!("at least {need} deg for a draw of {draw:.1} mm"),
+                    tr!("cast_part.deg", value = f2(least)),
+                    tr!("cast_part.draft.limit", need = need, draw = f1(draw)),
                 )),
                 extra: if sand {
-                    "1/8 in per foot of draw.".into()
+                    t("cast_part.draft.sand").into()
                 } else {
-                    format!("For a draw of {draw:.1} mm the table gives {need} deg, at least the 3 deg that ASM 15 calls workable; the larger figure is taken for inside and outside faces alike.")
+                    tr!("cast_part.draft.why", draw = f1(draw), need = need)
                 },
                 first_fix: Some(Suggestion {
                     fix: crate::catalog::draft_fix(need, &step),
-                    trade_off: "The faces lean by the draft angle; a face that must stay square is machined after casting.".into(),
+                    trade_off: t("cast_part.draft.cost").into(),
                     confidence: Confidence::Sure,
                 }),
                 faces,
@@ -199,24 +203,28 @@ pub fn cored_holes(
     for g in holes {
         let d = 2.0 * g.radius;
         let d_in = d / MM_PER_IN;
-        let place = format!("faces {} near {}", face_list(&g.faces), p3(g.centre));
+        let place = faces_near(&g.faces, g.centre);
         if d_in < least - 1e-9 {
             out.push(hit(
                 rules,
                 HitSpec {
                     rule: "CAST-CORED-HOLE",
                     severity: None,
-                    what: format!(
-                        "the hole of {d:.2} mm at faces {} is too small to core",
-                        face_list(&g.faces)
+                    what: tr!(
+                        "cast_part.hole.small",
+                        d = f2(d),
+                        faces = face_list(&g.faces)
                     ),
                     detail: place,
                     measure: Some((
-                        format!("diameter {d:.2} mm"),
-                        format!("at least {:.1} mm ({least} in)", least * MM_PER_IN),
+                        tr!("cast_part.hole.diameter", d = f2(d)),
+                        tr!(
+                            "cast_part.hole.minimum",
+                            mm = f1(least * MM_PER_IN),
+                            inches = least
+                        ),
                     )),
-                    extra: "Drill it after casting, or core it at 1/4 in and machine it to size."
-                        .into(),
+                    extra: t("cast_part.hole.drill").into(),
                     first_fix: None,
                     faces: g.faces.clone(),
                     at: g.centre,
@@ -240,14 +248,16 @@ pub fn cored_holes(
             HitSpec {
                 rule: "CAST-CORED-HOLE",
                 severity: None,
-                what: format!(
-                    "the cored hole of {d:.2} mm at faces {} has {a:.2} deg of draft",
-                    face_list(&g.faces)
+                what: tr!(
+                    "cast_part.hole.draft",
+                    d = f2(d),
+                    faces = face_list(&g.faces),
+                    angle = f2(a)
                 ),
                 detail: place,
                 measure: Some((
-                    format!("{a:.2} deg"),
-                    format!("at least {need} deg for a hole of {d_in:.2} in"),
+                    tr!("cast_part.deg", value = f2(a)),
+                    tr!("cast_part.hole.limit", need = need, inches = f2(d_in)),
                 )),
                 extra: String::new(),
                 first_fix: None,
@@ -304,11 +314,14 @@ pub fn wall(
             HitSpec {
                 rule: "CAST-WALL",
                 severity: Some(Severity::Note),
-                what: format!(
-                    "not known: no source gives the least wall of {} for {process}{open}; the thinnest wall is {t:.2} mm, so a trial pour decides",
-                    row.name
+                what: tr!(
+                    "cast_part.wall.unknown",
+                    material = row.name,
+                    process = process,
+                    open = open,
+                    wall = f2(t)
                 ),
-                detail: format!("whole part, centre {}", p3(centre)),
+                detail: tr!("place.part", at = p3(centre)),
                 measure: None,
                 extra: String::new(),
                 first_fix: None,
@@ -338,15 +351,22 @@ pub fn wall(
         HitSpec {
             rule: "CAST-WALL",
             severity: Some(sev),
-            what: format!(
-                "faces {} are {t:.2} mm thick, under the {lim:.2} mm that {} needs for {process}",
-                face_list(&faces),
-                row.name
+            what: tr!(
+                "cast_part.wall.what",
+                faces = face_list(&faces),
+                wall = f2(t),
+                limit = f2(lim),
+                material = row.name,
+                process = process
             ),
-            detail: format!("faces {} near {}", face_list(&faces), p3(at)),
+            detail: faces_near(&faces, at),
             measure: Some((
-                format!("wall {t:.2} mm"),
-                format!("at least {lim:.2} mm ({})", cite(rules, v)),
+                tr!("cast_part.wall.measure", wall = f2(t)),
+                tr!(
+                    "cast_part.wall.limit",
+                    limit = f2(lim),
+                    cite = cite(rules, v)
+                ),
             )),
             extra: String::new(),
             first_fix: None,

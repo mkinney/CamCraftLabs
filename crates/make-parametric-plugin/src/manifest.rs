@@ -24,13 +24,17 @@ pub const WORKSHOP_SUMMARY: &str = "workshop.summary";
 pub const MIN_HOST_VERSION: &str = "0.67.0";
 /// The SolidCraft commands the plugin calls; nothing else is allowed to it, and none of them is
 /// in a permission group (SolidCraft's `plugin.rs` `command_group`).
-pub const COMMANDS: [&str; 6] = [
+/// `timeline.rename` and `timeline.group` are Tidy history's (CamCraftLabs#989; both in SolidCraft
+/// 0.67.0).
+pub const COMMANDS: [&str; 8] = [
     "document.inspect",
     "parameters.list",
     "sketch.inspect",
     "timeline.inspect",
     "parameters.add",
     "parameters.change",
+    "timeline.rename",
+    "timeline.group",
 ];
 /// The run's limits, each within SolidCraft 0.67.0's default ceilings (craft-plugin's
 /// `HostLimits`), so the install screen has none to approve. Its default fuel, 10,000,000, is used
@@ -45,11 +49,17 @@ pub const HOST_CALLS: u64 = 256;
 /// The Design ribbon tab of the Scan button: Model puts it in the Model tab's Plugins group.
 pub const RIBBON_TAB: &str = "Model";
 /// Each entry and the catalog keys of its title and text, in manifest order.
-pub const ENTRIES: [(&str, &str, &str); 4] = [
+pub const ENTRIES: [(&str, &str, &str); 6] = [
     ("scan", "entry.scan.title", "entry.scan.text"),
     ("apply", "entry.apply.title", "entry.apply.text"),
     ("tick", "entry.tick.title", "entry.tick.text"),
     ("rename", "entry.rename.title", "entry.rename.text"),
+    ("tidy", "entry.tidy.title", "entry.tidy.text"),
+    (
+        "tidy-apply",
+        "entry.tidy_apply.title",
+        "entry.tidy_apply.text",
+    ),
 ];
 
 fn named(name: &str, mut schema: Value) -> Result<Value, String> {
@@ -94,6 +104,9 @@ pub fn manifest(version: &str) -> Result<Value, String> {
         json!({"name": "tick", "effect": "edit", "input_schema": named("tick", event_schema())?}),
         json!({"name": "rename", "effect": "edit",
          "input_schema": named("rename", rename_schema())?}),
+        json!({"name": "tidy", "effect": "edit", "input_schema": named("tidy", event_schema())?}),
+        json!({"name": "tidy-apply", "effect": "edit",
+         "input_schema": named("tidy-apply", event_schema())?}),
     ];
     Ok(json!({
         "id": ID,

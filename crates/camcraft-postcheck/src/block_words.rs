@@ -1,8 +1,9 @@
-//! Codes whose block must have, or must not have, certain words: the splines G5 and G5.1, the added
-//! tool length offset G43.2 and the wait on an input M66. Each rule cites its control's fact; the
-//! block format is that of RS-274/NGC (NIST IR 6556). Our own code (CamCraftLabs#663).
+//! Codes whose block must have, or must not have, certain words or codes: the splines G5 and G5.1,
+//! the added tool length offset G43.2, the wait on an input M66, and FANUC cycles that a group 01
+//! code cancels. Each rule cites its control's fact; the block format is that of RS-274/NGC (NIST
+//! IR 6556). Our own code (CamCraftLabs#663).
 
-use camcraft_nclint::token::{Block, Code};
+use camcraft_nclint::token::{Block, Code, parse_code};
 use serde::{Deserialize, Serialize};
 
 use crate::binding::Rule;
@@ -34,6 +35,60 @@ pub enum WordForm {
     ZeroWith(char, char),
     /// The active plane is XY (G17).
     XyPlane,
+    /// None of these G or M codes in the same block.
+    NoCode(Codes),
+}
+
+/// G or M codes as a binding names them, parsed when the binding is read, so that a code that
+/// does not parse refuses the binding instead of never matching.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(try_from = "Vec<String>", into = "Vec<String>")]
+pub struct Codes {
+    names: Vec<String>,
+    codes: Vec<Code>,
+}
+
+impl TryFrom<Vec<String>> for Codes {
+    type Error = String;
+
+    fn try_from(names: Vec<String>) -> Result<Self, String> {
+        if names.is_empty() {
+            return Err("a code list is empty".into());
+        }
+        let codes = names
+            .iter()
+            .map(|n| code_name(n))
+            .collect::<Result<_, _>>()?;
+        Ok(Self { names, codes })
+    }
+}
+
+/// One G or M code of a list: the letter, one to four digits, and at most one decimal digit
+/// (`G0`, `G01`, `G43.4`, `M66`). Anything else (another letter, a sign, an exponent, `NaN`)
+/// refuses the binding, so a bad name never turns into a code that does match.
+fn code_name(name: &str) -> Result<Code, String> {
+    let bad = || format!("bad code `{name}` in a code list: expected G or M, then a number");
+    let s = name.trim();
+    let mut chars = s.chars();
+    if !matches!(chars.next(), Some('G' | 'g' | 'M' | 'm')) {
+        return Err(bad());
+    }
+    let (whole, frac) = match chars.as_str().split_once('.') {
+        Some((w, f)) => (w, Some(f)),
+        None => (chars.as_str(), None),
+    };
+    let digits =
+        |d: &str, max: usize| (1..=max).contains(&d.len()) && d.bytes().all(|b| b.is_ascii_digit());
+    if !digits(whole, 4) || frac.is_some_and(|f| !digits(f, 1)) {
+        return Err(bad());
+    }
+    parse_code(s)
+}
+
+impl From<Codes> for Vec<String> {
+    fn from(c: Codes) -> Self {
+        c.names
+    }
 }
 
 /// The cubic spline code, the only one that the walk keeps a series of.
@@ -112,6 +167,15 @@ fn fault(form: &WordForm, b: &Block, s: &State) -> Option<String> {
             }
             _ => None,
         },
+        WordForm::NoCode(set) => {
+            let h: Vec<String> = set
+                .codes
+                .iter()
+                .filter(|c| b.has_code(**c))
+                .map(|c| format!("{}{}", c.0, fmt_num(c.1)))
+                .collect();
+            (!h.is_empty()).then(|| format!("with {} in the same block", h.join(" and ")))
+        }
     }
 }
 

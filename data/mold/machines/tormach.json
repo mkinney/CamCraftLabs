@@ -1,0 +1,59 @@
+{
+  "name": "Tormach injection molder (on a PCNC mill)",
+  "kind": "machine",
+  "values": {
+    "shot": {
+      "max": 1,
+      "unit": "oz",
+      "src": "tormach",
+      "page": "5",
+      "checked": true
+    },
+    "heat": {
+      "max": 900,
+      "unit": "F",
+      "src": "tormach",
+      "page": "5",
+      "checked": true
+    },
+    "clamp": {
+      "text": "mold halves held in a machinist's vise",
+      "src": "tormach",
+      "page": "19, 23",
+      "checked": true
+    },
+    "dowels": {
+      "max": 0.25,
+      "unit": "in",
+      "text": "aluminium blanks on 0.250 in dowels",
+      "src": "tormach",
+      "page": "19",
+      "checked": true
+    },
+    "sprue_seat": {
+      "min": 0.3,
+      "max": 0.4,
+      "unit": "in",
+      "text": "90 deg countersink depth",
+      "src": "tormach",
+      "page": "23",
+      "checked": true
+    },
+    "seat_angle": {
+      "max": 90,
+      "unit": "deg",
+      "text": "included angle of the sprue countersink (sprue_seat)",
+      "src": "tormach",
+      "page": "23",
+      "checked": true
+    },
+    "sprue": {
+      "min": 0.1,
+      "max": 0.2,
+      "unit": "in",
+      "src": "tormach",
+      "page": "23",
+      "checked": true
+    }
+  }
+}

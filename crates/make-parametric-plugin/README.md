@@ -5,6 +5,33 @@ groups equal numbers of one kind, proposes a name for each group, and on Apply t
 groups into user parameters that the inputs follow. It all happens in one undo step. See
 CamCraftLabs#742; the decisions are in `docs/decisions/742-make-parametric*.md`.
 
+## Tidy history
+
+A script or another plugin leaves a long row of steps named `Box7`, `Extrude12`, `Fillet3`. Two
+panel buttons tidy it (CamCraftLabs#989; the decisions are in `docs/decisions/989-tidy-history.md`):
+
+1. **Tidy history** shows the plan in the panel and changes nothing:
+   - **Names.** Each step with a default name gets one from the body it makes or changes, and
+     what it does: `Table, box 1`, `Table, cut 3`, `Leg, fillet 1`. Names you gave stay.
+   - **Folders.** Each run of steps of one body that follow each other becomes a folder named
+     after the body (`Table`, `Leg`, `Table (2)`). Nothing is reordered, folders you made stay,
+     and a design with one body gets no folder.
+   - **Warnings.** Each step with a warning, in plain words. For "the joined piece doesn't touch
+     ...", which leaves pieces that do not touch in one body, it says what to do: make the
+     piece a body of its own, or move it until it touches. The plugin never changes it.
+2. **Apply tidy** makes the names and folders of the last preview, in one undo step. It checks
+   that every body has the same volume and box afterwards, and takes everything back if not. If
+   the history changed after the preview, it asks for a new one.
+
+Steps after the timeline marker and linked or imported parts are left alone. One run reads at
+most 230 steps and makes at most 230 changes (SolidCraft allows a plugin 256 calls per run); a
+larger design is refused with its count. Agents can call the entries `tidy` and `tidy-apply`
+directly; the reply of `tidy` lists every rename, folder and warning.
+
+CI runs both buttons in SolidCraft on three designs (`designs/tidy.json`, `plate.json`,
+`rows.json`; `sequence-tests/tidy-*.json`): the part measures the same after Apply and after Undo,
+and one Undo puts the old names back and takes the folders away.
+
 ## Which SolidCraft features it covers
 
 CI builds a small design for each feature kind from commands (`coverage/*.json`; no design
@@ -94,6 +121,42 @@ because they are part of expressions.
 A new English text needs its translation in each file; `tests/translations.rs` fails until it has
 one. A new language is a new file and its line in `CATALOGS`.
 
+## STEP fixtures and the replay-and-compare check
+
+The prismatic coverage cases (box, extrude, extrude-cut, the four non-tapped hole kinds, fillet,
+chamfer, both patterns, mirror) each have their SolidCraft STEP export committed next to their
+script (`coverage/<case>.step`). A case keeps its commands under `design`, so wrap them to export one:
+
+```sh
+python3 -c 'import json,sys; print(json.dumps({"commands": json.load(open(sys.argv[1]))["design"]}))' \
+  coverage/01-box.json > box-script.json
+solidcraft-cli run box-script.json --out box.step
+```
+
+`ci/step_replay_check.py` replays a script on a fresh design, imports the STEP and runs
+`inspect.compare` on every body, replayed against imported, matched by name. Before comparing it
+inventories the imported bodies and fails when the STEP does not carry exactly the bodies the
+script rebuilds. It reports the volume and bounding-box difference of each part and fails when
+the kernel does not call it identical within its own 0.01 mm tolerance.
+Scripts must be JSON objects with a nonempty `commands` or `design` list of objects.
+A malformed script fails its pair with the filename; later pairs still run, the batch exits 1,
+and `GITHUB_STEP_SUMMARY`, when set, receives the failures.
+`ci/step-fixtures.json` lists the committed pairs:
+
+```sh
+# the self-check: every fixture's own script against its own STEP
+python3 -I crates/make-parametric-plugin/ci/step_replay_check.py \
+  --pairs crates/make-parametric-plugin/ci/step-fixtures.json \
+  --solidcraft solidcraft-cli --scratch target/make-parametric-plugin/step-replay
+# or one pair of your own: a STEP and the script that draws it ({"commands": ...} or a case's "design")
+python3 -I crates/make-parametric-plugin/ci/step_replay_check.py \
+  --step my-part.step --script my-part.json \
+  --solidcraft solidcraft-cli --scratch target/make-parametric-plugin/step-replay
+```
+
+This is the check a STEP-reconstruction tool (CamCraftLabs#952, for tangency-labs/solidcraft#11151)
+runs against its emitted script: the script must rebuild the STEP to the same part.
+
 ## Running it
 
 ```sh
@@ -105,4 +168,7 @@ python3 -I crates/make-parametric-plugin/ci/coverage_check.py \
   --package target/make-parametric-plugin/make-parametric \
   --cases crates/make-parametric-plugin/coverage,crates/make-parametric-plugin/examples \
   --solidcraft solidcraft-cli --scratch target/make-parametric-plugin/coverage
+python3 -I crates/make-parametric-plugin/ci/step_replay_check.py \
+  --pairs crates/make-parametric-plugin/ci/step-fixtures.json \
+  --solidcraft solidcraft-cli --scratch target/make-parametric-plugin/step-replay
 ```

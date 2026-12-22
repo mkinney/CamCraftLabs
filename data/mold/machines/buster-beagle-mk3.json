@@ -1,0 +1,29 @@
+{
+  "name": "Buster Beagle MK3",
+  "kind": "machine",
+  "values": {
+    "shot": {
+      "max": 3,
+      "unit": "in3",
+      "src": "w-buster-beagle-faq",
+      "page": "FAQ: shot volume by version, read 2026-12-22",
+      "checked": true
+    },
+    "clamp": {
+      "open": "OPEN-972-PRESS-LIMITS",
+      "checked": false
+    },
+    "mold_envelope": {
+      "open": "OPEN-972-PRESS-LIMITS",
+      "checked": false
+    },
+    "injection_pressure": {
+      "open": "OPEN-972-PRESS-LIMITS",
+      "checked": false
+    },
+    "sprue_seat": {
+      "open": "OPEN-972-PRESS-LIMITS",
+      "checked": false
+    }
+  }
+}

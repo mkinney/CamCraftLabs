@@ -182,6 +182,13 @@ def cmd_feedback(a, src, pages) -> int:
     return 0
 
 
+def language_tag(value: str) -> str:
+    """Use the feedback command's language spelling for folder selectors too."""
+    if not re.fullmatch(r'[A-Za-z]+(-[A-Za-z]+)*', value):
+        raise argparse.ArgumentTypeError('language must be ASCII letters separated by single hyphens (for example de or zh-CN)')
+    return value
+
+
 def calendar_date(value: str) -> str:
     """Keep provenance dates in the documented, unambiguous calendar form."""
     try:
@@ -205,7 +212,7 @@ def main(argv=None) -> int:
         p.add_argument('--ref', required=True, help='the commit or branch to translate')
         p.add_argument('--path', required=True, help='the folder of pages, for example docs/user-guide')
         if name != 'feedback':  # the issue names its language and page
-            p.add_argument('--lang', action='append', required=True, help='a glossary language; repeat for more')
+            p.add_argument('--lang', type=language_tag, action='append', required=True, help='a glossary language; repeat for more')
             p.add_argument('--page', action='append', default=[], help='a page below --path to take; repeat (default: all)')
         p.add_argument('--memory', required=True, help='the folder of the translation memory')
         p.add_argument('--project', choices=sorted(PROJECTS), default='camcraft',
