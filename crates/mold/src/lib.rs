@@ -137,7 +137,7 @@ pub const RULES_JSON: &str = include_str!("../../../data/mold/rules.json");
 pub const PROCESSES_JSON: &str = include_str!("../../../data/mold/processes.json");
 /// The shipped material table, `data/mold/materials.json`.
 pub const MATERIALS_JSON: &str = include_str!("../../../data/mold/materials.json");
-/// The shipped machine table, `data/mold/machines.json`.
+/// Machine table metadata; use [`data::machines`] for rows collected from `machines/`.
 pub const MACHINES_JSON: &str = include_str!("../../../data/mold/machines.json");
 /// The shipped crucible table, `data/mold/crucibles.json` (CAST-MELT).
 pub const CRUCIBLES_JSON: &str = include_str!("../../../data/mold/crucibles.json");

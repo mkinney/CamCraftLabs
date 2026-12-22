@@ -43,7 +43,10 @@ fn pending() -> BTreeSet<String> {
 /// What reads as words but is no text, as (file, literal): the angle of a SolidCraft step, a
 /// path in a serde attribute, the name of a body that a later step of the script asks for, and the
 /// commands that the page shows as code.
-const NOT_TEXT: [(&str, &str); 13] = [
+const NOT_TEXT: [(&str, &str); 16] = [
+    ("check.rs", "Option::is_none"),
+    ("check.rs", "Vec::is_empty"),
+    ("data.rs", "read 20"),     // Citation metadata marker, not display text.
     ("material.rs", "read 20"), // Citation metadata marker, not display text.
     ("draft.rs", "{} deg"),
     ("make_plan.rs", "Option::is_none"),

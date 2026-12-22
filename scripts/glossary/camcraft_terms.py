@@ -15,7 +15,7 @@ def tsv(path):
         return []
     with open(path, encoding='utf-8') as fh:
         lines = [(n, line.rstrip('\n')) for n, line in enumerate(fh, 1)
-                 if line.strip() and not line.startswith('#')]
+                 if (line.strip() or '\t' in line) and not line.startswith('#')]
     if not lines:
         raise ValueError('%s: missing TSV header' % path)
     head = lines[0][1].split('\t')

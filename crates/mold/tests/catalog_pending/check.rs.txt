@@ -1,1 +1,0 @@
-Pending catalog migration of check.rs (CamCraftLabs#711).

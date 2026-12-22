@@ -1,1 +1,0 @@
-- Read a part with a drill point whose cone ends in its tip; it was refused with "a boundary point is not on its surface".
