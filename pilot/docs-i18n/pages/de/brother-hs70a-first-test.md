@@ -59,7 +59,7 @@ Der Versatz von 0.165 mm ist die Beispielbedingung (Drahtelektrode 0.25 mm, Spal
 ## Schritt 1 - Programm am Bildschirm der CNC-Steuerung prüfen (ohne Bewegung)
 
 1. Laden Sie die Datei in die CNC-Steuerung (wie das geht, steht in den Fragen unten). Der Datenschutzschlüssel muss auf OFF stehen, um ein Programm zu laden oder zu bearbeiten.
-2. Lesen Sie das Programm auf dem Bildschirm PROGRAM ein. Achten Sie auf Alarme, wenn die CNC-Steuerung es liest. Notieren Sie Alarmnummer und Text jedes Alarms.
+2. Lesen Sie das Programm auf dem Bildschirm PROGRAM durch. Achten Sie auf Alarme, wenn die CNC-Steuerung es liest. Notieren Sie Alarmnummer und Text jedes Alarms.
 3. Schalten Sie die Maschinensperre ein ([M.LCK]) und führen Sie das Programm im Modus MEM aus. Die Achsen bewegen sich nicht. Prüfen Sie auf dem Grafik- oder Positionsbildschirm, dass:
    - die Werkzeugbahn ein Quadrat von 20 x 20 ist, nicht 20 x 20 µm und nicht 1000-mal zu groß (Frage des Dezimalpunkts);
    - der Startpunkt dort liegt, wo der Programmkommentar es sagt;
@@ -71,9 +71,9 @@ Der Versatz von 0.165 mm ist die Beispielbedingung (Drahtelektrode 0.25 mm, Spal
 
 1. Fahren Sie Z hoch, sodass die obere Düse weit von der Platte entfernt ist.
 2. Fädeln Sie die Drahtelektrode nicht ein. Lassen Sie die Bearbeitungsleistung ([ELEC]) und das Wasser ausgeschaltet.
-3. Setzen Sie die Führungen auf den Startpunkt.
+3. Setzen Sie die Drahtführungen auf den Startpunkt.
 4. Führen Sie das Programm im Modus MEM mit langsamem Vorschub aus (Trockenlaufmodus oder niedrigste Maschinentisch-Geschwindigkeit). Drücken Sie bei jedem `M00` erneut [START].
-5. Beobachten Sie, wie die Führungen dem Quadrat folgen. Halten Sie mit [HOLD] an, wenn eine Düse einer Spannpratze nahe kommt.
+5. Beobachten Sie, wie die Drahtführungen dem Quadrat folgen. Halten Sie mit [HOLD] an, wenn eine Düse einer Spannpratze nahe kommt.
 
 ## Schritt 3 - das Quadrat in Abfallmaterial schneiden
 

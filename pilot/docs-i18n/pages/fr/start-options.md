@@ -18,7 +18,7 @@ Une option peut suivre sous la forme `--option value` ou `--option=value`. Une o
 | `--version` | aucune | aucune | désactivé | Affiche la version et quitte. |
 | `--headless` | aucune | aucune | désactivé | S'exécute sans fenêtre : un court auto-contrôle de la vue 3D. Avec un fichier, l'exécution ouvre ce fichier et l'affiche à la place de l'exemple ; un fichier qui ne s'ouvre pas fait échouer l'exécution. |
 | `--ui` | `<name>` | aucune | `egui` | Choisit l'interface. Seul `egui` existe. |
-| `--gpu-backend` | `dx12`, `metal`, `vulkan` ou `gl` | `CAMCRAFT_GPU_BACKEND` | automatique | Essayez d'abord ce système graphique. |
+| `--gpu-backend` | `dx12`, `metal`, `vulkan` ou `gl` | `CAMCRAFT_GPU_BACKEND` | automatique | Essaie d'abord ce système graphique. |
 | `--gpu` | partie d'un nom d'adaptateur | `CAMCRAFT_GPU` | automatique | Utilise la carte graphique dont le nom contient ce texte. |
 | `--mcp-port` | numéro de port | `CAMCRAFT_MCP_PORT` | désactivé | Ouvre le serveur MCP pour les agents IA sur ce port local. |
 | `--mcp-idle-timeout` | secondes entières (u64) | `CAMCRAFT_MCP_IDLE_TIMEOUT` | `300` | Délai d'inactivité des clients MCP actifs et des clients authentifiés du lien d'interface. `0` désactive l'expiration. Le hello du lien d'interface garde son délai de cinq secondes. |

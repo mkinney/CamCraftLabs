@@ -6,20 +6,9 @@
    "missing": 0,
    "glossary": {
     "uses": 873,
-    "ok": 722,
-    "other_sense": 149,
-    "violations": [
-     {
-      "page": "agie-wire-edm.md",
-      "hash": "187069b579a311ee",
-      "term": "blind"
-     },
-     {
-      "page": "brother-hs70a-first-test.md",
-      "hash": "334b29570a1aead2",
-      "term": "wire"
-     }
-    ]
+    "ok": 719,
+    "other_sense": 154,
+    "violations": []
    }
   },
   "de": {
@@ -27,19 +16,9 @@
    "missing": 0,
    "glossary": {
     "uses": 801,
-    "ok": 649,
-    "other_sense": 147,
+    "ok": 648,
+    "other_sense": 150,
     "violations": [
-     {
-      "page": "agie-wire-edm.md",
-      "hash": "456c9322df9052c4",
-      "term": "entry"
-     },
-     {
-      "page": "agie-wire-edm.md",
-      "hash": "8ba0b3ab03ab7293",
-      "term": "entry"
-     },
      {
       "page": "agie-wire-edm.md",
       "hash": "342e0e9c1cc37236",
@@ -63,14 +42,9 @@
    "missing": 0,
    "glossary": {
     "uses": 739,
-    "ok": 626,
-    "other_sense": 106,
+    "ok": 623,
+    "other_sense": 110,
     "violations": [
-     {
-      "page": "agie-wire-edm.md",
-      "hash": "dd74d35f1867fe1e",
-      "term": "air"
-     },
      {
       "page": "agie-wire-edm.md",
       "hash": "2175b17b72b9872a",
@@ -109,8 +83,8 @@
    "missing": 0,
    "glossary": {
     "uses": 745,
-    "ok": 623,
-    "other_sense": 101,
+    "ok": 616,
+    "other_sense": 109,
     "violations": [
      {
       "page": "agie-wire-edm.md",
@@ -126,11 +100,6 @@
       "page": "agie-wire-edm.md",
       "hash": "b4419e565014b6c3",
       "term": "dimension"
-     },
-     {
-      "page": "agie-wire-edm.md",
-      "hash": "dd74d35f1867fe1e",
-      "term": "face"
      },
      {
       "page": "brother-hs70a-first-test.md",
@@ -225,8 +194,8 @@
    "missing": 0,
    "glossary": {
     "uses": 744,
-    "ok": 636,
-    "other_sense": 108,
+    "ok": 635,
+    "other_sense": 109,
     "violations": []
    }
   },

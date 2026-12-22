@@ -179,3 +179,15 @@ neither the glossary's books nor the termbases has the word in this sense.
 - *結線穴* for the wire threading hole (proposal 1) and *オカレンス* for occurrences (proposal 5) are the two words
   the pages keep that no source settles; both are consistent across the pages.
 - No page was read by a native speaker; the notice on every page says so.
+
+## Meaning check after the merge (2026-12-22)
+
+All 451 segments were read again against the English, for changed meaning only, by a Claude agent that had no part in
+the passes above. 21 segments were corrected. The ones that touch an instruction:
+
+- Brother: set the offset to zero, or do not call an offset register. The page could be read as "do not do either", which applies the offset twice.
+- MCP page: the agent must ask the user before machine or post changes (*許可を求めて*); *確認* can mean that it checks for itself.
+- MCP page: allow the read of that one file only.
+
+The corrected segments have `claude-opus-5-6 review fix` in `model`; `reviewed` stays `no`. The check now reports 0 glossary
+violations. `data/glossary` is unchanged. This is not a native review.
