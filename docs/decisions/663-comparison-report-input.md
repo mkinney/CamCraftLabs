@@ -16,6 +16,13 @@ JSON objects throughout the report must have unique keys; all numbers must be
 finite and strings must contain Unicode scalar values. This also applies to
 extra metadata. Source locations and block matching use LF/CRLF boundaries,
 matching Rust `str::lines`; other separators and a trailing newline add no line.
+Interpreter diagnostic parsing follows those same boundaries, with raw reads
+preserving lone carriage returns inside blocks. Splitting a diagnostic at form
+feeds or Unicode separators can invent an agreement with a partial source block.
+JSON values may be at most 128 edges deep from the root (whose depth is zero).
+Deeper values and decoder recursion failures are named input errors, not
+uncaught exceptions. The bound also keeps later JSON serialization within the
+standard Python recursion limit; ordinary nested metadata remains supported.
 
 Malformed JSON, invalid UTF-8 and invalid finding fields produce a named input
 error and status 2. All selected comparisons are calculated before summaries

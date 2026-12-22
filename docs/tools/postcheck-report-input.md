@@ -21,6 +21,10 @@ numbers and valid Unicode strings. Duplicate keys, `NaN`, infinities, numeric
 overflow and escaped lone surrogates are refused. Source lines follow the Rust
 checker: LF and CRLF delimit lines, and a final newline adds no empty line.
 Form feeds, lone carriage returns and Unicode separators do not delimit lines.
+Interpreter diagnostics use the same boundaries and preserve these characters
+inside a block, so a partial block cannot falsely match another source line.
+Report values deeper than 128 edges from the root are refused with a nesting
+diagnostic; JSON decoder recursion failures receive the same input-error status.
 
 For example, a saved finding with `"severity": "Error"` used to disappear
 from the error count. It now refuses comparison rather than printing zero

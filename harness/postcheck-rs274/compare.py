@@ -24,12 +24,13 @@ import sys
 from pathlib import Path
 
 CANON = re.compile(r"^\s*\d+\s+N\.\.\.\.\.\s")
+MAX_JSON_DEPTH = 128
 
 
 def rs274_errors(text):
     """(message, block) pairs from rs274 output: non-canonical lines come in pairs."""
     out, pending = [], None
-    for line in text.splitlines():
+    for line in source_lines(text):
         s = line.strip()
         if CANON.match(line) or s in ("", "executing"):
             continue
@@ -69,19 +70,21 @@ def refuse_constant(value):
     raise ValueError("non-finite JSON number")
 
 
-def validate_json_values(value):
+def validate_json_values(value, depth=0):
     """Require finite JSON numbers and Unicode scalar strings throughout."""
+    if depth > MAX_JSON_DEPTH:
+        raise ValueError(f"JSON nesting exceeds supported depth {MAX_JSON_DEPTH}")
     if isinstance(value, str):
         value.encode("utf-8")
     elif isinstance(value, float) and not math.isfinite(value):
         raise ValueError("non-finite JSON number")
     elif isinstance(value, dict):
         for key, item in value.items():
-            validate_json_values(key)
-            validate_json_values(item)
+            validate_json_values(key, depth + 1)
+            validate_json_values(item, depth + 1)
     elif isinstance(value, list):
         for item in value:
-            validate_json_values(item)
+            validate_json_values(item, depth + 1)
 
 
 def read_report(path, line_count):
@@ -109,6 +112,9 @@ def read_report(path, line_count):
                 reason = "message must be a string"
             if reason:
                 raise ValueError(f"finding {index}: {reason}")
+    except RecursionError as error:
+        raise ValueError(f"invalid checker report {path}: JSON nesting exceeds supported depth "
+                         f"{MAX_JSON_DEPTH}") from error
     except (OSError, ValueError) as error:
         raise ValueError(f"invalid checker report {path}: {error}") from error
     return report
@@ -121,7 +127,8 @@ def compare(root, rel, canon_dir, pc_dir):
     pc_path = pc_dir / (rel + ".json")
     if not canon_path.exists() or not pc_path.exists():
         return {"program": rel, "missing": [str(p) for p in (canon_path, pc_path) if not p.exists()]}
-    errs = rs274_errors(canon_path.read_text(errors="replace"))
+    with canon_path.open(encoding="utf-8", errors="replace", newline="") as canon:
+        errs = rs274_errors(canon.read())
     report = read_report(pc_path, len(source_lines(program)))
     pc = [f for f in report["findings"] if f["severity"] == "error"]
     pc_lines = {f["line"] for f in pc}

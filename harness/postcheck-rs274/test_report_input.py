@@ -152,6 +152,66 @@ class ReportInputTests(unittest.TestCase):
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertIn("last.nc: rs274 0 errors, postcheck 0", run.stdout)
 
+    def test_nested_reports_are_refused_without_publishing(self):
+        for depth in (128, 140, 1200):
+            for prefix in ('{"findings":[', '{"findings":[],"metadata":'):
+                data = (prefix + '[' * depth + '0' + ']' * depth
+                        + (']}' if prefix.endswith('[') else '}')).encode()
+                for existing in (False, True):
+                    with self.subTest(depth=depth, prefix=prefix, existing=existing):
+                        self.input.write_bytes(data)
+                        self.output.unlink(missing_ok=True)
+                        if existing:
+                            self.output.write_bytes(b"previous\n")
+                        run = self.run_cli()
+                        self.assertEqual(run.returncode, 2, run.stderr)
+                        self.assertIn("invalid checker report", run.stderr)
+                        self.assertIn("last.nc.json", run.stderr)
+                        self.assertIn("nesting", run.stderr)
+                        self.assertNotIn("Traceback", run.stderr)
+                        self.assertEqual(run.stdout, "")
+                        self.assertEqual(self.input.read_bytes(), data)
+                        if existing:
+                            self.assertEqual(self.output.read_bytes(), b"previous\n")
+                        else:
+                            self.assertFalse(self.output.exists())
+        # Nested metadata below the supported limit still round-trips.
+        for depth in (100, 127):
+            with self.subTest(valid_depth=depth):
+                data = '{"findings":[],"checked":' + '[' * depth + '0' + ']' * depth + '}'
+                self.input.write_text(data)
+                run = self.run_cli()
+                self.assertEqual(run.returncode, 0, run.stderr)
+                result = json.loads(self.output.read_text())["results"][1]
+                self.assertEqual(result["checked"], json.loads(data)["checked"])
+
+    def test_interpreter_blocks_keep_non_lf_separators(self):
+        for separator in ("\f", "\v", "\r", "\x1c", "\x1d", "\x1e", "\x85", "\u2028", "\u2029"):
+            for newline in ("\n", "\r\n"):
+                for finding_line in (1, 2):
+                    with self.subTest(separator=repr(separator), newline=newline,
+                                      finding_line=finding_line):
+                        block = f"G1 X1{separator}Y2"
+                        (self.root / "last.nc").write_bytes(
+                            f"G1 X1{newline}{block}{newline}".encode())
+                        (self.canon / "last.nc.canon").write_bytes(
+                            f"fault{newline}{block}{newline}".encode())
+                        self.input.write_text(json.dumps({
+                            "findings": [dict(FINDING, line=finding_line)]}))
+                        run = self.run_cli()
+                        self.assertEqual(run.returncode, 0, run.stderr)
+                        result = json.loads(self.output.read_text())["results"][1]
+                        self.assertEqual(result["rs274_errors"], 1)
+                        self.assertEqual(result["rs274_unlocated"], [])
+                        if finding_line == 1:
+                            self.assertEqual(result["both"], [])
+                            self.assertEqual(result["rs274_only"][0]["lines"], [2])
+                            self.assertEqual(result["postcheck_only"][0]["line"], 1)
+                        else:
+                            self.assertEqual(result["both"][0]["line"], 2)
+                            self.assertEqual(result["both"][0]["block"], block)
+                            self.assertEqual(result["postcheck_only"], [])
+
 
 if __name__ == "__main__":
     unittest.main()
