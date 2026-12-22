@@ -1,9 +1,11 @@
 //! The mold example parts of CamCraftLabs#970: one part per kind of mold, each with its known
 //! volume. The command scripts are tools/mold-examples/<name>.json; make.sh turns them into the
-//! STEP, the design and the reader output in data/mold/examples/. This test checks the scripts are
-//! well formed and, with SolidCraft headless, builds each one and checks its volume against the
-//! known answer in data/mold/examples/expected.json. The build lane runs only when
-//! MOLD_SOLIDCRAFT_TESTS=1 (SolidCraft is a desktop program CI does not have; see docs/mold.md).
+//! STEP, the reader output and the design in data/mold/examples/. This test checks the scripts are
+//! well formed, the stored reader output gives each part's expected findings and its known volume
+//! (every CI), the stored reader output matches a fresh read of the STEP (the docker lane), and,
+//! with SolidCraft headless, builds each one and checks its volume against the known answer. The
+//! build lane runs only when MOLD_SOLIDCRAFT_TESTS=1 and the reader lane only when
+//! MOLD_DOCKER_TESTS=1 (SolidCraft is a desktop program CI does not have; see docs/mold.md).
 //! Provenance: our own parts, volumes and scripts, from CamCraftLabs#970.
 
 use std::process::Command;
@@ -45,6 +47,11 @@ const COMMANDS: [&str; 12] = [
 /// The volume tolerance in cm3: the known answers are rounded to two decimals, so a part matches
 /// when its built volume is within this of the known one.
 const VOL_TOL_CM3: f64 = 0.05;
+
+/// The relative tolerance of the reader volume against the known answer: the reader tessellates
+/// the part (0.1 mm deflection), so its volume differs from the kernel's by a fraction of a per
+/// cent (docs/mold-examples.md).
+const READER_VOL_TOL: f64 = 0.005;
 
 fn solidcraft() -> String {
     std::env::var("SOLIDCRAFT").unwrap_or_else(|_| "solidcraft-cli".to_string())
@@ -175,6 +182,142 @@ fn every_example_builds_and_matches_its_volume() {
         if (cm3 - want).abs() > VOL_TOL_CM3 {
             fails.push(format!(
                 "{name}: built volume {cm3:.3} cm3, expected {want:.3} cm3"
+            ));
+        }
+    }
+    assert!(fails.is_empty(), "{}", fails.join("\n"));
+}
+
+/// The mold check of every example part that has rules in expected.json: the stored reader output
+/// (data/mold/examples/<name>.brep.json) gives the part's expected findings and its known volume,
+/// in every CI. The silicone, trapped air and stretch parts (check: CamCraftLabs#961) have no
+/// rules yet; every part carries either rules or check.
+#[test]
+fn every_example_check_gives_its_expected_findings() {
+    let exp = expected();
+    let mut fails = Vec::new();
+    let mut checked = 0;
+    for name in part_names(&exp) {
+        let want = &exp["parts"][name.as_str()];
+        let Some(rules) = want.get("rules").and_then(serde_json::Value::as_object) else {
+            if want.get("check").is_none() {
+                fails.push(format!("{name}: expected.json has neither rules nor check"));
+            }
+            continue;
+        };
+        checked += 1;
+        let path = format!("{}/{}.brep.json", data_dir(), name);
+        let b = match machinability::reader::load(&path) {
+            Ok(b) => b,
+            Err(e) => {
+                fails.push(format!("{name}: {e}"));
+                continue;
+            }
+        };
+        let vol = b.volume / 1000.0;
+        let want_vol = want["volume_cm3"].as_f64().expect("volume_cm3");
+        if (vol - want_vol).abs() > READER_VOL_TOL * want_vol {
+            fails.push(format!(
+                "{name}: reader volume {vol:.3} cm3, known answer {want_vol:.3} cm3"
+            ));
+        }
+        let mut args = serde_json::Map::new();
+        if let Some(s) = want.get("settings").and_then(serde_json::Value::as_object) {
+            args.extend(s.clone());
+        }
+        args.insert("path".into(), serde_json::Value::String(path.clone()));
+        let s = mold::mcp::settings_from(&serde_json::Value::Object(args)).expect("settings");
+        let c = mold::check(&name, &b, &s).expect("check");
+        let mut got: std::collections::BTreeMap<String, u64> = std::collections::BTreeMap::new();
+        for f in &c.report.findings {
+            *got.entry(f.rule_id.clone()).or_insert(0) += 1;
+            if let Err(e) = f.validate() {
+                fails.push(format!("{name}: {e}"));
+            }
+            if f.tool != "mold" {
+                fails.push(format!("{name}: tool {}", f.tool));
+            }
+        }
+        for (rule, n) in rules {
+            let want_n = n.as_u64().expect("count");
+            if got.get(rule).copied().unwrap_or(0) != want_n {
+                fails.push(format!(
+                    "{name}: {rule} expected {want_n}, got {}",
+                    got.get(rule).copied().unwrap_or(0)
+                ));
+            }
+        }
+        for (rule, n) in &got {
+            if !rules.contains_key(rule) {
+                fails.push(format!("{name}: unexpected {rule} x{n}"));
+            }
+        }
+        if let Some(r) = want.get("nominal_wall") {
+            let (lo, hi) = (r[0].as_f64().expect("lo"), r[1].as_f64().expect("hi"));
+            if !c.nominal_wall.is_some_and(|t| (lo..=hi).contains(&t)) {
+                fails.push(format!(
+                    "{name}: nominal wall {:?} not in {lo}..{hi}",
+                    c.nominal_wall
+                ));
+            }
+        }
+        if c.marks.len() != c.report.findings.len() {
+            fails.push(format!(
+                "{name}: {} marks for {} findings",
+                c.marks.len(),
+                c.report.findings.len()
+            ));
+        }
+    }
+    if checked == 0 {
+        fails.push("no part of expected.json carries rules".to_string());
+    }
+    assert!(fails.is_empty(), "{}", fails.join("\n"));
+}
+
+/// The stored reader output matches a fresh read of each part's STEP (faces, edges, volume). The
+/// reader lane: the CI job machinability-step builds the reader image and sets MOLD_DOCKER_TESTS=1;
+/// locally, MACHINABILITY_READER names a host reader (tools/mold-examples/make.sh).
+#[test]
+fn stored_reader_output_matches_the_step() {
+    if !std::env::var("MOLD_DOCKER_TESTS").is_ok_and(|v| v == "1") {
+        eprintln!("skipped: MOLD_DOCKER_TESTS is not 1");
+        return;
+    }
+    let exp = expected();
+    let mut fails = Vec::new();
+    for name in part_names(&exp) {
+        let step = format!("{}/{}.step", data_dir(), name);
+        let stored = format!("{}/{}.brep.json", data_dir(), name);
+        let (fresh, old) = match (
+            machinability::reader::load(&step),
+            machinability::reader::load(&stored),
+        ) {
+            (Ok(f), Ok(o)) => (f, o),
+            (f, o) => {
+                let e = f.err().or_else(|| o.err()).expect("one side failed");
+                fails.push(format!("{name}: {e}"));
+                continue;
+            }
+        };
+        if fresh.faces.len() != old.faces.len() {
+            fails.push(format!(
+                "{name}: {} faces from the STEP, {} stored",
+                fresh.faces.len(),
+                old.faces.len()
+            ));
+        }
+        if fresh.edges.len() != old.edges.len() {
+            fails.push(format!(
+                "{name}: {} edges from the STEP, {} stored",
+                fresh.edges.len(),
+                old.edges.len()
+            ));
+        }
+        if (fresh.volume - old.volume).abs() >= 1e-3 * old.volume.max(1.0) {
+            fails.push(format!(
+                "{name}: volume {} from the STEP, {} stored",
+                fresh.volume, old.volume
             ));
         }
     }

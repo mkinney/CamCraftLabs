@@ -3,19 +3,20 @@
 A small set of our own parts, one per kind of mold, each with a known right answer. They are for
 tests, for the docs, and for users who want something to try. The command scripts are
 [`tools/mold-examples/`](../tools/mold-examples); each is built headless with the SolidCraft CLI
-(`solidcraft-cli`), and its known volume is checked by
-`crates/mold/tests/examples_970.rs`. All were built with SolidCraft 0.68.0.
+(`solidcraft-cli`), and its known volume is checked by `crates/mold/tests/examples_970.rs`. All were
+built with SolidCraft 0.68.0. The reader output (`.brep.json`), the mold check findings and the
+pictures are stored with the parts.
 
-| Part | Volume, cm3 | Kind of mold | What the check says | Script | Design |
-|---|---|---|---|---|---|
-| `medallion` | 13.07 | open-face mold (plaster, resin, wax) | flat back on the table; one-piece, no undercut along +Z | [json](../tools/mold-examples/medallion.json) | [sc](../tools/mold-examples/designs/medallion.sc) |
-| `fluted-cup` | 93.77 | one-piece silicone with a core | cast mouth down: no trapped air; core taper 1.5 degrees (script from [CamCraftLabs#966](https://github.com/mkinney/CamCraftLabs/issues/966)) | [json](../tools/mold-examples/fluted-cup.json) | [sc](../tools/mold-examples/designs/fluted-cup.sc) |
-| `bottle-shape` | 97.83 | two-part silicone or casting mold, split through the axis | undercut along Z at the neck; none when split along X or Y | [json](../tools/mold-examples/bottle-shape.json) | [sc](../tools/mold-examples/designs/bottle-shape.sc) |
-| `flanged-pipe` | 54.16 | sand casting with a core | bore 16 mm, 60 mm long: core length to diameter 3.75; by hand 54.162 cm3 | [json](../tools/mold-examples/flanged-pipe.json) | [sc](../tools/mold-examples/designs/flanged-pipe.sc) |
-| `float` | 138.75 | cold rotocasting | outside only matters; splits at mid height with no undercut | [json](../tools/mold-examples/float.json) | [sc](../tools/mold-examples/designs/float.sc) |
-| `housing-side-hole` | 11.18 | injection mold with a side action | one undercut along Z: the 8 mm hole in the side; wall 2 mm; no draft, so draft findings are right; by hand 11.182 cm3 | [json](../tools/mold-examples/housing-side-hole.json) | [sc](../tools/mold-examples/designs/housing-side-hole.sc) |
-| `grooved-ring` | 34.08 | demolding a silicone sleeve | groove 4 mm deep: 32 to 40 mm diameter is a 25 % stretch; by hand 34.080 cm3 | [json](../tools/mold-examples/grooved-ring.json) | [sc](../tools/mold-examples/designs/grooved-ring.sc) |
-| `blind-pocket` | 56.40 | trapped air | silicone or resin poured with the pocket facing down traps up to 20 x 15 x 12 mm = 3.6 cm3 of air; none when the pocket faces up; by hand 56.400 cm3 | [json](../tools/mold-examples/blind-pocket.json) | [sc](../tools/mold-examples/designs/blind-pocket.sc) |
+| Part | Volume, cm3 | Picture | Kind of mold | What the check says | Script | Design |
+|---|---|---|---|---|---|---|
+| `medallion` | 13.07 | [picture](images/mold-examples/medallion.svg) | open-face mold (plaster, resin, wax) | one-piece, no undercut along +Z; the 13 findings are the injection-specific ones (boss, draft, wall) | [json](../tools/mold-examples/medallion.json) | [sc](../tools/mold-examples/designs/medallion.sc) |
+| `fluted-cup` | 93.77 | [picture](images/mold-examples/fluted-cup.svg) | one-piece silicone with a core | the silicone check (trapped air, core taper) comes with [CamCraftLabs#966](https://github.com/mkinney/CamCraftLabs/issues/966) and [CamCraftLabs#961](https://github.com/mkinney/CamCraftLabs/issues/961); the picture marks the default check's findings | [json](../tools/mold-examples/fluted-cup.json) | [sc](../tools/mold-examples/designs/fluted-cup.sc) |
+| `bottle-shape` | 97.83 | [picture](images/mold-examples/bottle-shape.svg) | two-part silicone or casting mold, split through the axis | one undercut along +Z at the neck; none when split through the axis (`--pull +x` or `+y`, `--parting 0`) | [json](../tools/mold-examples/bottle-shape.json) | [sc](../tools/mold-examples/designs/bottle-shape.sc) |
+| `flanged-pipe` | 54.16 | [picture](images/mold-examples/flanged-pipe.svg) | sand casting with a core | the sand-casting check: no draft on the pattern or the core (2 findings), the shrinkage and machining notes; bore 16 mm, 60 mm long, core length to diameter 3.75 | [json](../tools/mold-examples/flanged-pipe.json) | [sc](../tools/mold-examples/designs/flanged-pipe.sc) |
+| `float` | 138.75 | [picture](images/mold-examples/float.svg) | cold rotocasting | the rotational check on the outside skin: one strippable undercut (0.05 %, under the 3 % hdpe limit) and one corner finding at the tangent edges; splits at mid height | [json](../tools/mold-examples/float.json) | [sc](../tools/mold-examples/designs/float.sc) |
+| `housing-side-hole` | 11.18 | [picture](images/mold-examples/housing-side-hole.svg) | injection mold with a side action | one undercut along +Z: the 8 mm hole in the side (with the cavity faces); wall 2 mm; no draft, so the draft finding is right | [json](../tools/mold-examples/housing-side-hole.json) | [sc](../tools/mold-examples/designs/housing-side-hole.sc) |
+| `grooved-ring` | 34.08 | [picture](images/mold-examples/grooved-ring.svg) | demolding a silicone sleeve | the stretch check (32 to 40 mm diameter is a 25 % stretch) comes with [CamCraftLabs#961](https://github.com/mkinney/CamCraftLabs/issues/961); the picture marks the default check's findings | [json](../tools/mold-examples/grooved-ring.json) | [sc](../tools/mold-examples/designs/grooved-ring.sc) |
+| `blind-pocket` | 56.40 | [picture](images/mold-examples/blind-pocket.svg) | trapped air | the trapped-air check (up to 3.6 cm3 with the pocket facing down) comes with [CamCraftLabs#961](https://github.com/mkinney/CamCraftLabs/issues/961); the picture marks the default check's findings | [json](../tools/mold-examples/blind-pocket.json) | [sc](../tools/mold-examples/designs/blind-pocket.sc) |
 
 The parts are plain shapes on purpose. More can follow, for example a part with a living hinge or a
 two-material mold.
@@ -34,40 +35,76 @@ STEP reader (`MACHINABILITY_READER="<python> <path>/step_to_json.py"` with OCP i
 with `tools/step-reader` built). The STEP is the gate; the design zip stores SolidCraft's model
 cache, whose bytes change from run to run.
 
-`cargo test -p mold` checks the scripts are well formed and the known volumes are stored. With the
-SolidCraft headless CLI available, `MOLD_SOLIDCRAFT_TESTS=1 cargo test -p mold --test examples_970`
-builds each part and checks its volume against the known answer. CI does not have SolidCraft, so that
-lane runs where SolidCraft is.
+`cargo test -p mold` checks the scripts are well formed and the stored reader output gives each
+part's expected findings and its known volume. With the SolidCraft headless CLI available,
+`MOLD_SOLIDCRAFT_TESTS=1 cargo test -p mold --test examples_970` builds each part and checks its
+volume against the known answer. CI does not have SolidCraft, so that lane runs where SolidCraft is.
+With a reader (docker with `tools/step-reader` built, or `MACHINABILITY_READER`),
+`MOLD_DOCKER_TESTS=1 cargo test -p mold --test examples_970` checks the stored reader output
+against a fresh read of each STEP.
 
-## The mold check and the pictures
+## The mold check
 
-The mold check findings and the rendered pictures read the STEP reader output
-(`data/mold/examples/<name>.brep.json`), which `make.sh` writes when a reader is available. Until
-then the parts carry their STEP and design only, so the findings and the pictures are not stored yet.
-The site's mold example pages (`scripts/site/moldability_examples.py`) are made from `mold render`,
-so they follow the reader output too.
+The mold check of each part, from its stored reader output
+(`data/mold/examples/<name>.brep.json`); `data/mold/examples/expected.json` stores the settings and
+the expected findings, and `crates/mold/tests/examples_970.rs` checks them in every CI. The
+pictures are `mold render` of the same parts, committed under
+[`docs/images/mold-examples/`](images/mold-examples):
 
-The process each part is checked under is a proposal below; the mold check findings and the process
-choice need a person to compare them with the table before they are stored as expected output
-(CamCraftLabs#970, "a person or a second reviewer"). A wrong result gets its own issue.
+```sh
+cargo run -p mold -- render data/mold/examples/float.brep.json --process rotational --material hdpe --parting 40 > docs/images/mold-examples/float.svg
+```
 
-| Part | Suggested process |
-|---|---|
-| `medallion` | `gravity-plaster` (the open-face block; the resin and wax casts use the same block) |
-| `fluted-cup` | `resin-silicone` (CamCraftLabs#966 casts this cup with `--process resin-silicone`) |
-| `bottle-shape` | `resin-silicone` (two-part silicone) |
-| `flanged-pipe` | `gravity-sand` |
-| `float` | `rotational` |
-| `housing-side-hole` | `injection` (with a side action for the 8 mm hole) |
-| `grooved-ring` | `resin-silicone` (the demolding stretch is CamCraftLabs#961) |
-| `blind-pocket` | `resin-silicone` (the trapped air of the pour) |
+The process each part is checked under is a proposal below; a person or a second reviewer must
+compare the findings with the table of [CamCraftLabs#970](https://github.com/mkinney/CamCraftLabs/issues/970)
+before they are taken as the expected output (the issue: "after a person or a second reviewer has
+compared it with the table"). A wrong result gets its own issue. The comparison done with this PR
+is noted under each part; the three silicone parts have no check of their own yet, their rheology
+(CamCraftLabs#961) is not in the tool.
+
+| Part | Check | Findings |
+|---|---|---|
+| `medallion` | default, `--pull +z` (the open-face block: flat back on the table) | `MOLD-BOSS` 1, `MOLD-CORNER` 1, `MOLD-DRAFT` 2, `MOLD-WALL-UNIFORM` 8, `MOLD-WALL-VAR` 1; no `MOLD-UNDERCUT` |
+| `fluted-cup` | none yet (CamCraftLabs#961) | the default check's 63 findings are injection-specific; the part's own check is the silicone rheology |
+| `bottle-shape` | default, `--pull +z` | `MOLD-UNDERCUT` 1 (the neck), `MOLD-WALL` 1, `MOLD-WALL-UNIFORM` 6 |
+| `flanged-pipe` | `--process gravity-sand --material aluminium-a356` | `CAST-DRAFT-SAND` 2, `CAST-DRY` 1, `CAST-MACHINING` 1, `CAST-SHRINK` 1, `MOLD-CORNER` 1, `MOLD-UNDERCUT` 1, `MOLD-WALL-UNIFORM` 19 |
+| `float` | `--process rotational --material hdpe --parting 40` (the split at mid height) | `MOLD-STRIP` 1 (0.05 % under the 3 % hdpe limit), `ROTO-CORNER` 1 |
+| `housing-side-hole` | default, `--pull +z` | `MOLD-CORNER` 1, `MOLD-DRAFT` 1, `MOLD-HOLE-EDGE` 1, `MOLD-UNDERCUT` 1 (the side hole, with the cavity faces), `MOLD-WALL-UNIFORM` 4; nominal wall 2.0 mm |
+| `grooved-ring` | none yet (CamCraftLabs#961) | the default check's 9 findings are injection-specific; the part's own check is the demolding stretch |
+| `blind-pocket` | none yet (CamCraftLabs#961) | the default check's 5 findings are injection-specific; the part's own check is the trapped air |
+
+Notes on the comparison with the issue's table:
+
+- `medallion`: the issue asks for "flat back on the table; one-piece, no undercut along +Z" — the
+  check gives no undercut with the parting plane at the flat back. The boss, draft and wall
+  findings are the injection rules on an open-face part; the raised center reads as a solid boss.
+- `bottle-shape`: the issue asks for "undercut along Z at the neck; none when split along X or Y" —
+  the check gives the neck undercut along +Z, and none with the parting plane through the axis
+  (`--pull +x` or `+y` with `--parting 0`, the clamshell split). With the default parting plane at
+  the lowest point a lateral pull flags the back faces, as it does for any part.
+- `flanged-pipe`: the issue gives no metal; the check runs aluminium A356 (a sand-casting default).
+  The core is 16 mm bore, 60 mm long, length to diameter 3.75, as the issue says. The sand-draft
+  findings are the pattern without draft, as a sand casting part has.
+- `float`: the issue asks for "outside only matters; splits at mid height with no undercut" — with
+  the parting plane at mid height the check gives no hard undercut, one strippable undercut at
+  0.05 % (under the 3 % hdpe limit) and `ROTO-CORNER` at the tangent edges of the end fillets
+  (corner radius 0.00 mm at those edges, at least 4.76 mm asked).
+- `housing-side-hole`: the issue asks for "one undercut along Z: the 8 mm hole in the side; wall
+  2 mm; no draft, so draft findings are right" — the check gives one undercut holding the side
+  hole and the cavity faces, the 2 mm wall and the draft finding. The side action is the mold's
+  answer to the hole; the check's side-action finding needs the whole held group freed, and the
+  cavity faces hold too, so the hole stays an undercut finding with the default settings.
+- `fluted-cup`, `grooved-ring`, `blind-pocket`: their checks (trapped air, demolding stretch,
+  silicone rheology) are [CamCraftLabs#961](https://github.com/mkinney/CamCraftLabs/issues/961);
+  the parts are ready for it (script, STEP, reader output, design).
 
 ## Used by CamCraftLabs#961
 
 The parts for silicone, trapped air and stretch are the ones CamCraftLabs#961 needs for its tests:
 `blind-pocket` (a blind pocket facing down, trapped air), `grooved-ring` (a ring groove with a known
-stretch) and `fluted-cup` (the synthetic fluted cup of [CamCraftLabs#966](https://github.com/mkinney/CamCraftLabs/issues/966)).
-They are available here as the scripts and data above.
+stretch) and `fluted-cup` (the synthetic fluted cup of
+[CamCraftLabs#966](https://github.com/mkinney/CamCraftLabs/issues/966)). They are available here as
+the scripts, STEP files, reader output and designs above; #961 uses them in its own tests.
 
 ## The pipe spool: a worked sand casting with a published answer
 
@@ -75,4 +112,6 @@ They are available here as the scripts and data above.
 the US Navy *Patternmaker 3 & 2* course (NAVTRA 10578-C, figure 14-2), built headless with its split
 pattern, core, core box, sand halves and flask. Its casting is 983.6 cm3, the same as by hand. See
 its [README](../tools/mold-examples/pipe-spool/README.md) for the sources and what is still needed
-(sprue, runner, gates, risers, vents).
+(sprue, runner, gates, risers, vents). The material table has no cast iron yet, so the spool is a
+worked example of the build rather than a checked part; `flanged-pipe` is the sand casting part of
+the table.

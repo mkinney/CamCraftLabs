@@ -1,13 +1,39 @@
 {
-  "note": "The mold example parts of CamCraftLabs#970, one per kind of mold, each with its known volume. Each part is made by the SolidCraft command script tools/mold-examples/<name>.json (stored output: data/mold/examples/<name>.step and the design tools/mold-examples/designs/<name>.sc, by make.sh). volume_cm3 is the known answer from CamCraftLabs#970; mold is the kind of mold the part stands for. The mold check findings and the pictures need the STEP reader output (.brep.json), which make.sh writes when a reader is available; until then they are not stored here (docs/mold-examples.md).",
+  "note": "The mold example parts of CamCraftLabs#970, one per kind of mold, each with its known volume. Each part is made by the SolidCraft command script tools/mold-examples/<name>.json (stored output: data/mold/examples/<name>.step, the reader output <name>.brep.json and the design tools/mold-examples/designs/<name>.sc, by make.sh). volume_cm3 is the known answer from CamCraftLabs#970; mold is the kind of mold the part stands for. settings and rules are the mold check of the part (docs/mold-examples.md): the process mapping is a proposal until a person or a second reviewer has compared the findings with the table of CamCraftLabs#970; the reader volume is within half a per cent of volume_cm3 (the reader tessellates). check names the issue a part's check comes from: the silicone, trapped air and stretch rheology is CamCraftLabs#961.",
   "parts": {
-    "medallion": { "volume_cm3": 13.07, "mold": "open-face mold (plaster, resin, wax)" },
-    "fluted-cup": { "volume_cm3": 93.77, "mold": "one-piece silicone with a core" },
-    "bottle-shape": { "volume_cm3": 97.83, "mold": "two-part silicone or casting mold, split through the axis" },
-    "flanged-pipe": { "volume_cm3": 54.16, "mold": "sand casting with a core" },
-    "float": { "volume_cm3": 138.75, "mold": "cold rotocasting" },
-    "housing-side-hole": { "volume_cm3": 11.18, "mold": "injection mold with a side action" },
-    "grooved-ring": { "volume_cm3": 34.08, "mold": "demolding a silicone sleeve" },
-    "blind-pocket": { "volume_cm3": 56.40, "mold": "trapped air" }
+    "medallion": {
+      "volume_cm3": 13.07,
+      "mold": "open-face mold (plaster, resin, wax)",
+      "settings": { "pull": "+z" },
+      "rules": { "MOLD-BOSS": 1, "MOLD-CORNER": 1, "MOLD-DRAFT": 2, "MOLD-WALL-UNIFORM": 8, "MOLD-WALL-VAR": 1 }
+    },
+    "fluted-cup": { "volume_cm3": 93.77, "mold": "one-piece silicone with a core", "check": "CamCraftLabs#961" },
+    "bottle-shape": {
+      "volume_cm3": 97.83,
+      "mold": "two-part silicone or casting mold, split through the axis",
+      "settings": { "pull": "+z" },
+      "rules": { "MOLD-UNDERCUT": 1, "MOLD-WALL": 1, "MOLD-WALL-UNIFORM": 6 }
+    },
+    "flanged-pipe": {
+      "volume_cm3": 54.16,
+      "mold": "sand casting with a core",
+      "settings": { "process": "gravity-sand", "material": "aluminium-a356" },
+      "rules": { "CAST-DRAFT-SAND": 2, "CAST-DRY": 1, "CAST-MACHINING": 1, "CAST-SHRINK": 1, "MOLD-CORNER": 1, "MOLD-UNDERCUT": 1, "MOLD-WALL-UNIFORM": 19 }
+    },
+    "float": {
+      "volume_cm3": 138.75,
+      "mold": "cold rotocasting",
+      "settings": { "process": "rotational", "material": "hdpe", "parting": 40 },
+      "rules": { "MOLD-STRIP": 1, "ROTO-CORNER": 1 }
+    },
+    "housing-side-hole": {
+      "volume_cm3": 11.18,
+      "mold": "injection mold with a side action",
+      "settings": { "pull": "+z" },
+      "rules": { "MOLD-CORNER": 1, "MOLD-DRAFT": 1, "MOLD-HOLE-EDGE": 1, "MOLD-UNDERCUT": 1, "MOLD-WALL-UNIFORM": 4 },
+      "nominal_wall": [1.95, 2.05]
+    },
+    "grooved-ring": { "volume_cm3": 34.08, "mold": "demolding a silicone sleeve", "check": "CamCraftLabs#961" },
+    "blind-pocket": { "volume_cm3": 56.40, "mold": "trapped air", "check": "CamCraftLabs#961" }
   }
 }
