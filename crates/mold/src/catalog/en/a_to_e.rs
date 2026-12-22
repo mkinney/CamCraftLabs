@@ -237,6 +237,35 @@ pub const ENTRIES: Entries = &[
     ("corner.sharp.measure", "inside radius 0 mm"),
     ("corner.sharp.place", "edges between faces {faces} near {at}"),
     ("corner.sharp.what", "{n} sharp inside edge(s) between faces {faces}"),
+    // Value-table and silicone-pour diagnostics (data.rs); temperatures use whole degrees.
+    ("data.default", "{name}: unknown default {d}"),
+    ("data.default_question", "{name}: unknown open question {q}"),
+    ("data.empty", "{at}: no number, text or open question"),
+    ("data.held", "{at}: a value held by an open question cannot be checked"),
+    ("data.highest", "the highest is {name} at {temperature} C"),
+    ("data.kind", "{name} {id}: unknown kind {kind}"),
+    ("data.machines", "mold machines"),
+    ("data.melt", "{metal}: melts up to {melt} C, not below the rating of {mold} ({rating} C)"),
+    ("data.no_pour", "{name}: no pour temperature from a source"),
+    ("data.no_rating", "{name}: no rated temperature from a source"),
+    ("data.no_silicone", "{process} has no silicone mold material"),
+    ("data.no_silicone_rating", "none has a rating from a source"),
+    ("data.page", "{at}: no page"),
+    ("data.parse", "mold {name}: {e}"),
+    ("data.pour", "{metal}: pour {pour} C is not below the rating of {mold} ({rating} C)"),
+    ("data.process", "{id}: unknown process {process}"),
+    ("data.question", "{at}: unknown open question {q}"),
+    ("data.range", "{at}: min {lo} above max {hi}"),
+    ("data.refused", "{metal} into silicone is refused: {why}"),
+    ("data.refused_melt", "{metal} into silicone is refused: it melts up to {melt} C and no silicone in materials.json is rated above that ({best}); a silicone rated above {melt} C must be cited first{question}"),
+    ("data.rule", "{name} {id}: unknown rule {r}"),
+    ("data.source_missing", "{at}: no source"),
+    ("data.source_unknown", "{at}: unknown source {src}"),
+    ("data.unchecked", "{at}: source {src} is not checked"),
+    ("data.unit", "{at}: a number without a unit"),
+    ("data.values", "{name} {id}: no values"),
+    ("data.web", "{at}: a web page needs its section and the date it was read"),
+    ("data.zamak_question", " (OPEN-ZAMAK-GRAVITY)"),
     // Draft. A core face is inside the part, a cavity face outside. `{pull}` is `+Z`, `-X` ...;
     // `{step}` is a SolidCraft command.
     ("draft.cavity.texture.why", "These are outside (cavity) faces with a texture {depth} mm deep: {base} deg plus {deg} deg for each {step} mm of texture."),
@@ -298,7 +327,4 @@ pub const ENTRIES: Entries = &[
     ("feed_cast.invalid_choke", "mold make: the choke needs a weight, pour rate, density and sprue height above 0 (got {weight}, {rate}, {density}, {height})"),
     ("feed_cast.no_density", "mold make: no density for {material} in materials.json"),
     ("feed_cast.unknown_rate", "not known: no source gives a pour rate for {material}, so the choke is the {d} in sprue at the low end of Chastain's {d}-{max} in for small-foundry castings"),
-    // The machine fit of an injection mold: shot, clamp, flow and size (fit.rs, fit_checks.rs). `{n}`
-    // is the number of cavities; `{pull}` the direction in which the mold opens. `{note}` of
-    // `fit.shot.mass` is empty or a comma and the machine table's own words. `fit.cite.*` name a source.
 ];

@@ -2,7 +2,8 @@
 
 The `mold check` command and Moldability plugin use the same English catalog
 for the errors that stop a part check, the glass-filled material bend note,
-and the guidance attached to an offered draft script. Run the existing command
+the guidance attached to an offered draft script, and material-table and
+silicone-pour refusal diagnostics. Run the existing command
 on a BREP file, for example:
 
 ```sh
@@ -26,7 +27,15 @@ cargo test -p mold --test check_catalog --test catalog
 ```
 
 The remaining Moldability source files awaiting text extraction are
-`cast_junction.rs`, `cast_part.rs`, `data.rs` and `rules.rs`. The broader plugin
+`cast_junction.rs`, `cast_part.rs` and `rules.rs`. The broader plugin
 catalog work is tracked by CamCraftLabs#711. This message extraction adds no
 dependency, format or schema change. At CamCraft fold-in, carry the lookup calls,
 English entries and regression tests together.
+
+Value-table diagnostics use `data.*` entries in the same English file. Pour and
+melting temperatures retain whole-degree rounding. To check the material-table
+messages and silicone refusals, run:
+
+```sh
+cargo test -p mold --test data_catalog --test data --test silicone --test catalog
+```
