@@ -5,8 +5,23 @@ Buster Beagle MK1, MK2 and MK3. The same ids are available to the
 `mold::fit::check` API:
 `emco-999`, `buster-beagle-mk1`, `buster-beagle-mk2`, `buster-beagle-mk3`.
 
-The browser part-check page and `mold check` do not currently accept a
-machine. Use the fit API or this command for shot checks:
+`mold check` and the browser part-check page take a machine too
+(CamCraftLabs#972). They check one cavity of the part alone, before any mold
+is made:
+
+```sh
+cargo run --locked -p mold -- check data/mold/parts/clean.brep.json --machine buster-beagle-mk2
+```
+
+The line under the summary gives the shot of one cavity and its share of the
+machine's capacity. MOLD-SHOT, MOLD-CLAMP and MOLD-SIZE join the findings
+and the score. The sprue and runner are not counted, so only what they cannot
+change is judged: a shot above the range, a clamp or a part too large for the
+machine. A shot below the range is a note, because the feed system adds to
+it; `mold make` with the machine decides. On the page, choose the press under
+"Injection press"; it applies to injection molding only.
+
+For several cavities and a known feed system, use the fit API or this command:
 
 ```sh
 cargo run --locked -p mold --example press_fit -- \

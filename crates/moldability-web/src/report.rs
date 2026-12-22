@@ -37,16 +37,30 @@ pub struct Options {
     pub hardness: Option<f64>,
     /// The unit of an STL file, which names none: `mm` (default) or `inch`.
     pub stl_unit: Option<String>,
+    /// An injection press of data/mold/machines/ to check the part's shot, clamp and size on
+    /// (CamCraftLabs#972); none or empty: no press.
+    pub machine: Option<String>,
 }
 
 /// The check settings of the options, and the millimetres for each unit of an STL file.
 pub fn settings(options: &str) -> Result<(Settings, f64), String> {
+    with_options(parse(options)?)
+}
+
+fn parse(options: &str) -> Result<Options, String> {
+    if options.trim().is_empty() {
+        return Ok(Options::default());
+    }
+    serde_json::from_str(options).map_err(|e| format!("options: {e}"))
+}
+
+/// The press of the options, when one is named.
+pub fn machine(options: &str) -> Result<Option<String>, String> {
+    Ok(parse(options)?.machine.filter(|m| !m.trim().is_empty()))
+}
+
+fn with_options(o: Options) -> Result<(Settings, f64), String> {
     let mut s = Settings::default();
-    let o: Options = if options.trim().is_empty() {
-        Options::default()
-    } else {
-        serde_json::from_str(options).map_err(|e| format!("options: {e}"))?
-    };
     (s.process, s.material) = process_and_material(o.process.as_deref(), o.material.as_deref())?;
     if let Some(p) = o.pull {
         s.pull = parse_pull(&p)?;
@@ -126,7 +140,10 @@ pub fn check_json(name: &str, file: &[u8], options: &str) -> String {
     let run = || -> Result<Value, String> {
         let (s, stl_unit) = settings(options)?;
         let (brep, unit) = read(name, file, stl_unit)?;
-        let c = mold::check(name, &brep, &s)?;
+        let (c, press) = match machine(options)? {
+            Some(m) => mold::press::check(name, &brep, &s, &m).map(|(c, p)| (c, Some(p)))?,
+            None => (mold::check(name, &brep, &s)?, None),
+        };
         let (cards, groups, of) = cards::cards(&brep, &c);
         let (lo, hi) = brep.bbox();
         let mut check = json!(c);
@@ -140,6 +157,9 @@ pub fn check_json(name: &str, file: &[u8], options: &str) -> String {
         check["process"] = json!(s.process);
         check["checks"] = json!(checks(&s.process)?);
         check["bbox_size"] = json!([hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]]);
+        if let Some(p) = press {
+            check["press"] = json!({ "line": p.line(), "notes": p.notes, "fit": p });
+        }
         Ok(json!({
             "ok": true,
             "check": check,
@@ -155,7 +175,8 @@ pub fn check_json(name: &str, file: &[u8], options: &str) -> String {
 }
 
 /// The processes of the page and the materials that each one takes:
-/// `{ok, processes: [{id, name, materials: [{id, name}]}]}`, from the tables of the mold crate.
+/// `{ok, processes: [{id, name, materials: [{id, name}]}], machines: [{id, name}]}`, from the
+/// tables of the mold crate; the machines are the injection presses (CamCraftLabs#972).
 pub fn choices_json() -> String {
     let run = || -> Result<Value, String> {
         let (processes, materials) = (data::processes()?, data::materials()?);
@@ -181,7 +202,21 @@ pub fn choices_json() -> String {
             out.push(json!({ "id": id, "name": name,
                              "materials": ids.iter().map(row).collect::<Vec<_>>() }));
         }
-        Ok(json!({ "ok": true, "processes": out, "default_material": material::DEFAULT }))
+        let machines = data::machines()?;
+        let presses: Vec<Value> = mold::press::machine_ids()?
+            .iter()
+            .map(|id| {
+                let name = machines
+                    .rows
+                    .get(id)
+                    .map_or(id.as_str(), |r| r.name.as_str());
+                json!({ "id": id, "name": name })
+            })
+            .collect();
+        Ok(
+            json!({ "ok": true, "processes": out, "default_material": material::DEFAULT,
+                   "machines": presses }),
+        )
     };
     match run() {
         Ok(v) => v.to_string(),
