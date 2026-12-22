@@ -1,18 +1,21 @@
 ---
 issue: 967
-summary: "MOLD-WALL-UNIFORM: at least three findings evenly spaced about the pull axis on like faces are one row (worst value, number of places, all faces), any others keep their rows, and the sample cap moves 6000 to 24000 so the fluted cup's reported wall steps are the part's own, not the sampling"
+summary: "MOLD-WALL-UNIFORM: at least three findings evenly spaced about the pull axis on like faces are one row (worst value, number of places, all faces), any others keep their rows, and on a large part a step counts only when finer samples of its faces find it too"
 ---
 
 ## CamCraftLabs#967 - mold check: one MOLD-WALL-UNIFORM row for a repeated feature
 
 **Decided.** Two changes, in the order the issue asks for them.
 
-The sampling first: `sample::MAX_SAMPLES` moves from 6000 to 24000, so a part the size of the
-fluted cup of CamCraftLabs#966 (about 29000 mm2 of surface) is sampled near 1.1 mm instead of
-2.2 mm. The issue's cup then reports its wall steps as the part's own: the small-distance rows
-on the smooth flute surfaces ("change 0.92 mm within 1.39 mm") vanish, and each of the 16 flutes
-resolves into exactly one step (change 1.81 to 2.24 mm within 1.09 to 2.99 mm, the 16 places
-within 18 % of 22.5 degrees apart).
+The sampling first. The normal cap stays at 6000 samples (`sample::MAX_SAMPLES`), so every other
+measure and rule is as before. When MOLD-WALL-UNIFORM finds a step on a part whose samples are wider
+apart than the caller asked for, `refine.rs` samples the faces of the step again, spaced as if the
+whole part had 24000 samples, and the rule reports only what the finer samples show. Faces of the
+same kind and size as a face with a step are sampled again too. The fluted cup of CamCraftLabs#966
+(about 29000 mm2 of surface) goes from 2.2 mm to 1.1 mm on these faces: the small-distance rows on
+the smooth flute surfaces ("change 0.92 mm within 1.39 mm") vanish, and each of the 16 flutes
+resolves into exactly one step (change 1.81 to 2.24 mm within 1.09 to 2.99 mm, the 16 places within
+18 % of 22.5 degrees apart).
 
 Then the rows: `walls::uniform` groups the findings that stand at the same distance from the pull
 axis and near each other along it (the exact test is in "Review change") into one row: the worst value
@@ -34,13 +37,17 @@ expected-findings catalog.
 at its SolidCraft), and the 1.39 mm row it questions is a sampling artefact: it is gone at 4x the
 sample density, where the wall measures more gently, while a real step of about 2 mm within 1 to
 3 mm remains at every flute. 2x the density (1.55 mm spacing, cap 12000) still splits the flutes
-(33 rows), so 24000 is the smallest cap that cleans this cup; the cost is 0.26 s to 2.3 s of the
-release check on this part, and parts under about 6000 mm2 keep their 1 mm spacing unchanged.
+(33 rows), so 24000 is the smallest count that cleans this cup. Parts under about 6000 mm2 keep
+their 1 mm spacing and get no second look.
 The 16 flute steps are one feature repeated (the part is 16-fold symmetric about the pull), which
 is what the issue asks to fold into one row.
 
-**Dropped.** A finer `--spacing` default instead of the cap: the spacing is the user's knob and
-the cap is the system's own widening; the reported distances should be trustworthy without a flag.
+**Dropped.** A cap of 24000 for every part: it gives the same 8 rows for the cup, but it slows every
+check of a large part and doubled the time of the mold tests, past the CI limit. Finer samples only
+within 5 mm of a found step: the place of a step along a smooth flute is arbitrary, so the patches
+cut it into other places (17 rows). Finer samples only on the faces with a step: the normal samples
+find no step on 5 of the 16 flutes, so the other 11 are not evenly spaced (18 rows). A finer
+`--spacing` default: the spacing is the user's knob.
 Exact rotational matching of the findings' positions: the findings are sampling noise on the
 places (the cup's 16 places deviate from exact 22.5 degrees by up to about 2.6 degrees), so exact
 matches would not group them; the (radius, height) window with a count does, and the window keeps
@@ -56,10 +63,12 @@ the mean of its places, which lands near the axis when the cluster chains around
 grouping leaves it as its own row. The 7.5 mm window is fixed: on a part much larger than the cup
 (spacing above about 1.5 mm) the places of one feature can fall outside it and stay split.
 
+A step that the normal samples miss on every face of its kind and size is still missed, as before
+this change.
+
 **Cost to change.** `REPEAT_JOIN_MM` and `REGULAR_SHARE` are one constant each in `repeat.rs`;
-`MAX_SAMPLES` is one in `sample.rs`. Lowering the cap returns the coarse behaviour and its
-artefacts; extending the grouping to another rule is a pass over that rule's hits with the same
-polar signature.
+`FINE_SAMPLES` is one in `refine.rs`. Extending the grouping to another rule is a pass over that
+rule's hits with the same polar signature.
 
 **Review change.** Places are one group only when every pair of them passes all of these tests
 (`repeat.rs`), so steps of other features do not chain into one row:
