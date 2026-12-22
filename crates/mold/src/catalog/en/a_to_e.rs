@@ -57,10 +57,19 @@ pub const ENTRIES: Entries = &[
     ("cast_note.shrink", "the cavity is the part scaled by {percent} % for {material} ({source})"),
     ("cast_note.unknown", "not known ({question})"),
     ("cast_note.value", "{value} ({source})"),
-    // Why a part cannot be checked for injection molding.
+    // Check orchestration: rejected settings, material note and offered draft script.
+    ("check.bend", " {material}: {text} ({source})."),
+    ("check.draft", "Draft offered by mold check for {file} (pull {pull}, parting plane at {parting} mm). Run these steps on the part's design, or add them to the part's command script."),
+    ("check.hinge", "hinge marks are for injection molding; {part} has no living hinge"),
     ("check.no_mesh", "{file}: the part has no surface mesh"),
     ("check.no_pull", "the pull direction must not be zero"),
     ("check.no_spacing", "the sample spacing must be above 0"),
+    ("check.part.casting", "a casting"),
+    ("check.part.rotational", "a rotational part"),
+    ("check.part.rubber", "a rubber part"),
+    ("check.process", "process '{process}': mold check runs injection, {casting}, {rotational} and {rubber}"),
+    ("check.shutoff", "shut-off faces are checked for injection molding only"),
+    ("check.threads", "threads: MOLD-THREAD checks injection molding only"),
     // The command line of `mold check` and `mold render`. Commands, options, ids, file formats and the
     // words in capitals for a value (`MM`, `FILE`) are typed as they stand here, in every language.
     ("cli.argument", "unknown argument {argument}"),
