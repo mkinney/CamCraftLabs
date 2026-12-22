@@ -15,6 +15,7 @@ use crate::cast_feed;
 use crate::cast_findings::{self, FeedCheck};
 use crate::cast_junction;
 use crate::cast_layout::{self, CastPlan, VENT_DEPTH_MM};
+use crate::catalog::{t, tr};
 use crate::check::Check;
 use crate::data::{crucibles, materials};
 use crate::fit::MM_PER_IN;
@@ -28,12 +29,12 @@ use machinability::geom::{Mesh, V, add, scale, sub};
 
 /// The gravity mold for the part; `check` is its casting check.
 pub fn make(file: &str, brep: &Brep, s: &MakeSettings, check: Check) -> Result<Made, String> {
-    let facts: CastFacts = check.cast.clone().ok_or("mold make: not a casting check")?;
+    let facts: CastFacts = check.cast.clone().ok_or(t("make_cast.not_casting"))?;
     if !MAKE.contains(&facts.process.as_str()) {
-        return Err(format!(
-            "mold make: process {} is a reference row (its mold is rammed or poured round a pattern); mold make cuts molds for {}",
-            facts.process,
-            MAKE.join(", ")
+        return Err(tr!(
+            "make_cast.reference",
+            process = facts.process,
+            choices = MAKE.join(", ")
         ));
     }
     let rules = rules()?;
@@ -41,7 +42,7 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings, check: Check) -> Result<M
     let row = mats
         .rows
         .get(&check.material)
-        .ok_or(format!("mold make: no material {}", check.material))?;
+        .ok_or(tr!("make_cast.no_material", material = check.material))?;
     let metal = (check.material.as_str(), row);
     let shrink_pct = cast_layout::shrink(s.shrink_pct, metal)?;
     let k = 1.0 + shrink_pct / 100.0;
@@ -52,12 +53,12 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings, check: Check) -> Result<M
     let (clo, chi) = (sc(lo), sc(hi));
     let part_mm3 = brep.volume * k.powi(3);
     let (dens, _) = cast_feed::density_lb_in3(row)
-        .ok_or(format!("mold make: no density for {}", check.material))?;
+        .ok_or(tr!("make_cast.no_density", material = check.material))?;
     let weight_lb = part_mm3 / MM_PER_IN.powi(3) * dens;
     let thinnest = facts
         .thinnest_wall
         .or(check.nominal_wall)
-        .ok_or("mold make: the casting check measured no wall, so the pour rate is not known")?;
+        .ok_or(t("make_cast.no_wall"))?;
 
     let steel = rules.limit("MOLD-BLOCK", "sprue_steel_mm")?;
     let w0 = rules.limit("MOLD-BLOCK", "wall_depth_ratio")? * (chi[2] - clo[2]);
@@ -122,7 +123,7 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings, check: Check) -> Result<M
         max: r4v([x1, y1, z1]),
     };
     cut(
-        "Pouring basin",
+        t("make_cast.basin"),
         "CAST-BASIN",
         bx(
             x_s + r_top - basin_b,
@@ -135,7 +136,7 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings, check: Check) -> Result<M
         None,
     );
     cut(
-        "Sprue",
+        t("make_cast.sprue"),
         "CAST-SPRUE",
         Shape::Frustum {
             base: r4v([x_s, y_s, z_choke]),
@@ -152,7 +153,7 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings, check: Check) -> Result<M
         }),
     );
     cut(
-        "Sprue well",
+        t("make_cast.well"),
         "CAST-WELL",
         bx(
             x_s - ws / 2.0,
@@ -167,7 +168,7 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings, check: Check) -> Result<M
     let y0 = gates_y.iter().fold(f64::MAX, |m, y| m.min(*y)) - gw / 2.0;
     let y1 = gates_y.iter().fold(f64::MIN, |m, y| m.max(*y)) + gw / 2.0;
     cut(
-        "Runner from the well",
+        t("make_cast.from_well"),
         "CAST-GATING",
         bx(
             x_s,
@@ -180,7 +181,7 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings, check: Check) -> Result<M
         None,
     );
     cut(
-        "Runner",
+        t("make_cast.runner"),
         "CAST-GATING",
         bx(
             x_r - h / 2.0,
@@ -195,7 +196,7 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings, check: Check) -> Result<M
     let (ry0, ry1) = (y0.min(y_s - h / 2.0), y1.max(y_s + h / 2.0));
     for (y_a, y_b) in [(ry0 - ext, ry0), (ry1, ry1 + ext)] {
         cut(
-            "Runner extension",
+            t("make_cast.extension"),
             "CAST-RUNNER-END",
             bx(x_r - h / 2.0, y_a, r_bot, x_r + h / 2.0, y_b, z_choke),
             None,
@@ -203,7 +204,7 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings, check: Check) -> Result<M
     }
     for (y, xe) in gates_y.iter().zip(gate_ends) {
         cut(
-            "Ingate",
+            t("make_cast.ingate"),
             "CAST-GATING",
             bx(x_r, y - gw / 2.0, p, *xe, y + gw / 2.0, p + gt),
             None,
@@ -211,7 +212,7 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings, check: Check) -> Result<M
     }
     for (at, d, hr) in &risers {
         cut(
-            "Riser",
+            t("make_cast.riser"),
             "CAST-RISER",
             Shape::Cylinder {
                 base: r4v([at[0], at[1], at[2] - 0.5]),
@@ -246,21 +247,21 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings, check: Check) -> Result<M
     let vw = rules.limit("MOLD-VENT", "width_mm")?;
     let vents = [
         (
-            "Cavity vent",
+            t("make_cast.cavity_vent"),
             chi[0] - 0.5,
             bmax[0] + 1.0,
             cy - vw / 2.0,
             cy + vw / 2.0,
         ),
         (
-            "Runner end vent",
+            t("make_cast.runner_vent"),
             x_r - vw / 2.0,
             x_r + vw / 2.0,
             bmin[1] - 1.0,
             ry0 - ext + 0.5,
         ),
         (
-            "Runner end vent",
+            t("make_cast.runner_vent"),
             x_r - vw / 2.0,
             x_r + vw / 2.0,
             ry1 + ext - 0.5,
@@ -280,7 +281,7 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings, check: Check) -> Result<M
         (bmin[0] + 2.0 * dowel_mm, bmin[1] + dowel_mm),
     ] {
         cut(
-            "Dowel hole",
+            t("make_cast.dowel"),
             "MOLD-ALIGN",
             Shape::Cylinder {
                 base: r4v([x, y, z_b - 1.0]),

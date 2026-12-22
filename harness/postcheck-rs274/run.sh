@@ -20,8 +20,15 @@ fi
 # different directory than the one the kernel created.
 here=$(cd -P "$(dirname "$0")" && pwd -P)
 repo=$(cd -P "$here/../.." && pwd -P)
-root=$(cd -P "$1" && pwd -P)
-list=$(cd -P "$(dirname "$2")" && pwd -P)/$(basename "$2")
+# Sentinel preserves trailing line breaks in the selected program directory.
+root=$(cd -P "$1" && printf '%s/' "$PWD")
+root=${root%/}
+# Preserve newlines in both the parent and basename of the selected list. Shell
+# dirname/basename substitutions strip them and can select a different sibling.
+list=$(python3 -I -c 'import os, sys
+sys.stdout.buffer.write(os.fsencode(os.path.realpath(sys.argv[1])) + b"/")
+' "$2")
+list=${list%/}
 # Reserve a new run directory atomically. Reusing one can mix earlier interpreter
 # evidence with a failed or incomplete run; even an empty existing directory is refused.
 mkdir -p -- "$(dirname -- "$3")"
@@ -52,6 +59,10 @@ while IFS= read -r f || [ -n "$f" ]; do
   printf '%s\n' "$f"
 done < "$list" > "$programs"
 list=$programs
+if [ ! -s "$list" ]; then
+  echo "postcheck: no programs selected; add a program path to the list" >&2
+  exit 2
+fi
 
 (cd "$repo" && cargo build -q --release -p camcraft-postcheck --example postcheck)
 bin=$repo/target/release/examples/postcheck

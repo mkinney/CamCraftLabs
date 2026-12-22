@@ -126,9 +126,10 @@ class StatusTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             out = Path(t)
             write_site(out)
-            html = bs.index_html([e], "owner/labs", "abc1234")
+            html = bs.status_html([e], "owner/labs", "abc1234")
             self.assertIn("[host]", html)
-            (out / "index.html").write_text(html)
+            (out / "status").mkdir()
+            (out / "status" / "index.html").write_text(html)
             self.assertEqual(cs.check(out), [])
 
     def test_open_item_text_and_titles_are_scrubbed(self):

@@ -126,7 +126,13 @@ async function run() {
   // Let the page show "Checking..." first: the check of a long program holds the page for seconds.
   await new Promise((done) => setTimeout(done));
   if (mine !== turn) return;
-  const r = await checker.check($("control").value, limits, $("program").value);
+  let r;
+  try {
+    r = await checker.check($("control").value, limits, $("program").value);
+  } catch (e) {
+    if (mine === turn) clear(`Cannot check: ${e?.message ?? String(e)}.`);
+    return;
+  }
   if (mine !== turn) return;
   if (r.ok) show(r, limits);
   else clear(`Cannot check: ${r.error}.`);

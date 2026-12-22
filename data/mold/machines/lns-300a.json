@@ -1,0 +1,55 @@
+{
+  "name": "LNS Technologies 300A",
+  "kind": "machine",
+  "values": {
+    "shot": {
+      "max": 2.0,
+      "unit": "in3",
+      "text": "32 g polystyrene",
+      "src": "w-lns-300a",
+      "page": "specifications, read 2026-12-10",
+      "checked": true
+    },
+    "mold_envelope": {
+      "text": "8.0 x 5.0 x 5.0 in",
+      "src": "w-lns-300a",
+      "page": "specifications, read 2026-12-10",
+      "checked": true
+    },
+    "mold_box_a": {
+      "max": 8.0,
+      "unit": "in",
+      "src": "w-lns-300a",
+      "page": "specifications, read 2026-12-10",
+      "checked": true
+    },
+    "mold_box_b": {
+      "max": 5.0,
+      "unit": "in",
+      "src": "w-lns-300a",
+      "page": "specifications, read 2026-12-10",
+      "checked": true
+    },
+    "mold_box_c": {
+      "max": 5.0,
+      "unit": "in",
+      "src": "w-lns-300a",
+      "page": "specifications, read 2026-12-10",
+      "checked": true
+    },
+    "heat": {
+      "max": 500,
+      "unit": "F",
+      "text": "400 W",
+      "src": "w-lns-300a",
+      "page": "specifications, read 2026-12-10",
+      "checked": true
+    },
+    "drive": {
+      "text": "air",
+      "src": "w-lns-300a",
+      "page": "specifications, read 2026-12-10",
+      "checked": true
+    }
+  }
+}

@@ -54,7 +54,7 @@ Offsetet på 0.165 mm är exempelvillkoret (0.25 mm tråd, 0.04 mm gap).
 
 1. Öppna Machine editor på "Brother HS-70A". Ange X-, Y-, U- och V-rörelseområdena för din maskin. Handböckerna anger dem inte, så filen har inga.
 2. Ersätt exempelvillkoren `1` och `2`: ställ in tråddiametern och gnistgapet för det villkor som du laddar i styrsystemet. Banans offset är halva tråddiametern plus gapet. Med exempeltalen blir detaljstorleken fel.
-3. Posta en fyrkantig stans 20 x 20 mm (trådkontur, sida Punch, startpunkt 10 mm utanför den fyrkantiga) på en plan skrotplatta cirka 10 mm tjock.
+3. Posta en fyrkantig stans 20 x 20 mm (trådkontur, sida Punch, startpunkt 10 mm utanför fyrkanten) på en plan skrotplatta cirka 10 mm tjock.
 
 ## Steg 1 - kontrollera programmet på styrsystemets skärm (ingen rörelse)
 
@@ -75,19 +75,19 @@ Offsetet på 0.165 mm är exempelvillkoret (0.25 mm tråd, 0.04 mm gap).
 4. Kör programmet i MEM-läge med långsam matning (torrkörningsläge eller bordets lägsta hastighet). Vid varje `M00` trycker du på [START] igen.
 5. Iaktta hur trådstyrningarna följer fyrkanten. Stanna med [HOLD] om ett munstycke kommer nära en klämma.
 
-## Steg 3 - skär den fyrkantiga i skrot
+## Steg 3 - skär fyrkanten i skrot
 
 1. Använd ett milt villkor från din egen villkorstabell (låg effekt).
 2. Träd tråden vid startpunkten, tråden vertikal.
 3. Kör programmet. Vid det första `M00` laddar du villkoret och trycker sedan på [START].
 4. Efter skäret, vid det andra `M00`, skär av tråden och ta bort kärnan.
-5. Mät den fyrkantiga. Rapportera måttet som du mätte och tråden, gapet och offsetet som du använde.
+5. Mät fyrkanten. Rapportera måttet som du mätte och tråden, gapet och offsetet som du använde.
 
 ## Postalternativ att prova om styrsystemet vägrar ett ord
 
 | Alternativ | Standard | Prova detta när |
 |---|---|---|
-| Talformat | Decimalpunkt (`X12.5`) | Den fyrkantiga är 1000 gånger för liten eller styrsystemet vägrar punkten: välj Integer um (`X12500`) |
+| Talformat | Decimalpunkt (`X12.5`) | Fyrkanten är 1000 gånger för liten eller styrsystemet vägrar punkten: välj Integer um (`X12500`) |
 | Startpunkt | `G92 X Y` | Styrsystemet vägrar `G92`: välj arbetsoffset, ställ in arbetsnollpunkten i styrsystemet |
 | Skriv G21 / G20 | på | Styrsystemet vägrar `G21` |
 | Skriv O-raden | på | Styrsystemet vägrar `O`-raden i en fil |

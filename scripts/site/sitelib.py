@@ -27,6 +27,10 @@ code{font-family:ui-monospace,monospace}.muted{color:#555}
 ul.rem{margin:.2rem 0;padding-left:1.1rem}h2{margin-top:1.6rem}
 p.remains{margin:.3rem 0 0}details.ev{margin-top:.3rem;font-size:13px}details.ev summary{cursor:pointer;color:var(--labs-muted,#555)}
 details.ev p{margin:.3rem 0}footer{margin-top:2rem;border-top:1px solid #ccc;padding-top:.6rem;font-size:13px}
+.home-page{max-width:48rem;overflow-wrap:break-word}p.lead{font-size:1.05rem}
+.tool-list{list-style:none;padding:0;margin:.4rem 0 0}.tool-list li{margin:0 0 .9rem}
+a.tool{font-weight:700;font-size:1.05rem;display:inline-block;padding:.3rem 0}.what{display:block}
+.ver{font-size:13px;color:var(--labs-muted,#555);margin-left:.3rem}a.st{font-size:12px;margin-left:.4rem;text-decoration:none}
 """
     + BANNER_CSS
 )

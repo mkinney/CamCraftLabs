@@ -23,7 +23,10 @@ python3 -I scripts/glossary/product_review.py --lang de --out de-product-review.
 Use any glossary language code, including `zh-CN`. Add `--high-risk` to start
 with terms easily confused with another shop word. The output must be a new
 file: the command refuses to overwrite a worksheet that may contain feedback.
-No third-party package is needed.
+No third-party package is needed. If the product terms file is missing a worksheet
+context column (rank, term, meaning, domain, projects, risk or confused_with),
+the command reports the missing columns and creates no worksheet. Restore the
+column names before retrying.
 
 For a domain specialist, add `--domain casting`. Repeat the option to combine
 batches, for example `--domain casting --domain molding --high-risk`. Domain
@@ -31,6 +34,13 @@ names are `cam`, `casting`, `cutting`, `edm`, `gcode`, `machining`, `molding`,
 `parameters`, `sheet-metal`, `tooling` and `workholding`. Unknown domains are
 refused before creating a worksheet. Rows retain glossary order and the same
 columns, candidate provenance and blank review cells.
+
+Rows with blank or whitespace-only `rank`, `term`, `meaning`, `domain`,
+`projects` or `risk` are refused before a worksheet is created, including rows
+outside the selected batch. The error names `terms-products.tsv`, the product
+row number (starting at 1 after the header) and the blank fields. Restore the
+English context in that source table, then export again. `confused_with` may
+remain empty for terms without a listed sense confusion.
 
 Open the UTF-8 TSV as a tab-separated spreadsheet. Each row carries the English
 meaning, product, domain, risk and confused-with terms. `candidate` is the

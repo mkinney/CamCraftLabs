@@ -19,8 +19,11 @@ SolidCraft, wikidata and agent passes of #593/#756, not a review of this pilot.
    and partly-agreed corrections went through the tool: the segment was opened again (its memory line deleted), the
    corrected text was an answer to `plan`/`apply` with the same token and number checks as a draft, and `model` of
    such a segment is `grok-4.7, claude-opus-5-5 final pass`; `reviewed` stays `no`. 31 segments were corrected.
+5. **Review fix (Claude Opus 5.6, PR #935):** flag 58 put *fyrkanten* for *den fyrkantiga* (which lacks its noun) in
+   one segment; a reviewer found the same words in four more segments of the Brother page. They went through the tool
+   the same way; `model` is `grok-4.7, claude-opus-5-6 review fix`.
 
-The pilot pages are built at the pilot's commit `1a74f4d42a` (as zh-CN, de, fr and ro).
+The pilot pages are built at the pilot's commit `1a74f4d42a` (as the other languages of the pilot).
 
 ## Result
 
@@ -32,9 +35,7 @@ The pilot pages are built at the pilot's commit `1a74f4d42a` (as zh-CN, de, fr a
 | Glossary violations | 0 | **0** |
 
 The sv check at the pilot commit: 667 glossary uses, 560 with a glossary word, 107 declared another sense,
-**0 violations**. Nothing is left to explain for sv. (The regenerated `check.json` also refreshes the de and fr
-numbers: the glossary review of #756 (`46a95106`) merged after the ro pilot regenerated the report, so de and fr
-report a few more violations than the tables of the README. That drift is older than this pilot.)
+**0 violations**. Nothing is left to explain for sv.
 
 ## The threading verb (the one real argument of the pass)
 

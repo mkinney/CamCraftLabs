@@ -5,8 +5,8 @@ summary: "Swedish joins the user-guide pilot and the /docs/ previews, not native
 
 ## CamCraftLabs#920 - Swedish pilot of the user guide on the docs site
 
-**Decided.** Swedish (`sv`) is a fifth language of `pilot/docs-i18n`: the memory in `memory/sv` (451 segments), the
-pages in `pages/sv`, built at the pilot's CamCraft commit (`1a74f4d42a`) with the other four, and checked by the
+**Decided.** Swedish (`sv`) is one more language of `pilot/docs-i18n`: the memory in `memory/sv` (451 segments), the
+pages in `pages/sv`, built at the pilot's CamCraft commit (`1a74f4d42a`) with the other languages, and checked by the
 `pilot` job (`--lang sv`). The site lists it under CamCraft only (`/docs/camcraft/sv/`): `LANGS` in
 `scripts/site/docs_lib.py` and `docs_check.py`; the SolidCraft book has no sv pages. The text went through four
 passes: a Grok draft (the issue allows "a Gemini or Grok model"; the Gemini CLI is retired), two reviews by a local
@@ -18,7 +18,8 @@ corrections through `apply`. `check` reports 0 page errors and 0 glossary violat
   pilot; a native reviewer confirms the terms the pass chose (11 proposals, none applied).
 - **Corrections through the tool.** No built page and no memory line was changed by hand: each corrected segment was
   opened again and its new text was an answer to `apply`, with the token, link and number checks of a draft.
-  `model` of such a segment is `grok-4.7, claude-opus-5-5 final pass`; `reviewed` stays `no`.
+  `model` of such a segment is `grok-4.7, claude-opus-5-5 final pass`; `reviewed` stays `no`. Four more segments were
+  corrected the same way after the review of the PR (`grok-4.7, claude-opus-5-6 review fix`).
 - **The glossary is not changed here.** Rows that do not fit Swedish or the wire EDM sense (slug, die, the threading
   verb and hole, the lead-in, condition, wire guide, offcut, reentrant) are listed in
   `pilot/docs-i18n/sv-glossary-proposals.md` for someone who reads Swedish. The pages declare another sense where
@@ -30,9 +31,7 @@ corrections through `apply`. `check` reports 0 page errors and 0 glossary violat
 - **WCS keeps the enforced expansion.** The glossary row for WCS (medium) gives *arbetsstyckskoordinatsystem* /
   *koordinatsystem*; the pages expand it where the English says WCS, and the app row **WCS** stays English through
   its token. The review flag to keep the bare abbreviation was disagreed with: the check would report it.
-- **`check.json` is regenerated whole.** It now carries sv and the current de and fr numbers: the glossary review of
-  #756 merged after the ro pilot regenerated the report, so de and fr report a few more violations than the README
-  tables. That drift is older than this pilot; only the sv section is new work.
+- **`check.json` is regenerated whole**, with every language of the pilot; only the sv section is new.
 
 **Why.** The pilot pages are where a Swedish machinist can read the translation and send corrections through the
 "Suggest a change" form, before whole books are translated with the same glossary. Building at the pilot's commit

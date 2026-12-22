@@ -30,7 +30,6 @@ jobs:
       cl_check_indexed: ${{ steps.lanes.outputs.cl_check_indexed }}
       docs_i18n: ${{ steps.lanes.outputs.docs_i18n }}
       docs_i18n_pilot: ${{ steps.lanes.outputs.docs_i18n_pilot }}
-      gcode_rebuild: ${{ steps.lanes.outputs.gcode_rebuild }}
       interpreter_isolation: ${{ steps.lanes.outputs.interpreter_isolation }}
       machinability_plugin: ${{ steps.lanes.outputs.machinability_plugin }}
       machinability_web: ${{ steps.lanes.outputs.machinability_web }}
@@ -571,6 +570,11 @@ jobs:
           --package "$PKG"
           --cases crates/make-parametric-plugin/coverage,crates/make-parametric-plugin/examples
           --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/coverage"
+      - name: STEP fixtures, replay each script and compare with its STEP (CamCraftLabs#952)
+        run: >-
+          python3 -I crates/make-parametric-plugin/ci/step_replay_check.py
+          --pairs crates/make-parametric-plugin/ci/step-fixtures.json
+          --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/step-replay"
       - name: Scan of a design that needs more than SolidCraft's default fuel (#797)
         run: >-
           python3 -I crates/make-parametric-plugin/ci/large_scan_check.py
@@ -939,7 +943,7 @@ jobs:
         run: |
           for cmd in build check; do
             python3 -I tools/docs-i18n/docs_i18n.py "$cmd" --repo "$RUNNER_TEMP/camcraft" --ref "$CAMCRAFT" \
-              --path docs/user-guide --lang zh-CN --lang de --lang fr --lang ro --lang sv \
+              --path docs/user-guide --lang zh-CN --lang de --lang fr --lang ro --lang ja --lang sv \
               --memory pilot/docs-i18n/memory --out pilot/docs-i18n/pages
           done
       - name: The committed pages are the built pages
@@ -1259,26 +1263,6 @@ jobs:
       - name: Remove the OpenCAMLib container
         if: always()
         run: docker rm -f "$ORACLE_CONTAINER" > /dev/null 2>&1 || true
-  gcode_rebuild:
-    needs: changes
-    if: needs.changes.outputs.gcode_rebuild == 'true'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/rust-cache
-      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
-      - name: Install SolidCraft 0.58.0 (digest checked)
-        run: sh tools/mold-make/install-solidcraft.sh "$RUNNER_TEMP/solidcraft"
-      - run: cargo build --release --locked -p gcode-sim --features step
-      - name: Rebuild the cases, make them in SolidCraft and compare
-        run: sh tools/gcode-rebuild/check.sh "$RUNNER_TEMP/gcode-rebuild"
-      - if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: gcode-rebuild-lane
-          path: ${{ runner.temp }}/gcode-rebuild
   mold_make:
     needs: changes
     if: needs.changes.outputs.mold_make == 'true'
