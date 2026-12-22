@@ -41,10 +41,14 @@ def rs274_errors(text):
     return out
 
 
-def lines_of(program, block):
-    """1-based lines of the program whose text (trimmed, upper case) is the block."""
-    want = block.strip().upper()
-    return [i + 1 for i, l in enumerate(program.splitlines()) if want and l.strip().upper() == want]
+def source_lines(program):
+    """Index normalized nonempty blocks, preserving every 1-based candidate line."""
+    index = {}
+    for number, line in enumerate(program.splitlines(), 1):
+        block = line.strip().upper()
+        if block:
+            index.setdefault(block, []).append(number)
+    return index
 
 
 def compare(root, rel, canon_dir, pc_dir):
@@ -57,9 +61,10 @@ def compare(root, rel, canon_dir, pc_dir):
     report = json.loads(pc_path.read_text())
     pc = [f for f in report["findings"] if f["severity"] == "error"]
     pc_lines = {f["line"] for f in pc}
+    index = source_lines(program)
     both, rs_only, unlocated, matched = [], [], [], set()
     for message, block in errs:
-        lines = lines_of(program, block)
+        lines = index.get(block.strip().upper(), [])
         if len(lines) != 1:
             unlocated.append({
                 "lines": lines[:5],

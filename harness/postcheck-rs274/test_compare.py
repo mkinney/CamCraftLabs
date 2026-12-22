@@ -112,6 +112,24 @@ class ComparisonTests(unittest.TestCase):
             sum(len(result[key]) for key in ("both", "rs274_only", "rs274_unlocated")),
         )
 
+    def test_many_distinct_errors_preserve_all_agreements_and_ambiguity(self):
+        count = 2000
+        blocks = [f"G1 X{i}" for i in range(count)]
+        program = "\n".join(blocks + ["  g1 x0  ", "", "   "]) + "\n"
+        errors = "".join(f"fault {i}\n{block}\n" for i, block in enumerate(blocks))
+        errors += "fault with no block\n"
+        self.fixture(program, errors, list(range(1, count + 1)))
+        result = self.compare()
+        self.assertEqual([e["line"] for e in result["both"]], list(range(2, count + 1)))
+        self.assertEqual([e["line"] for e in result["postcheck_only"]], [1])
+        self.assertEqual(result["rs274_only"], [])
+        ambiguous, missing = result["rs274_unlocated"]
+        self.assertEqual(ambiguous["lines"], [1, count + 1])
+        self.assertEqual(ambiguous["candidate_count"], 2)
+        self.assertEqual(missing["reason"], "block-not-found")
+        self.assertEqual(missing["candidate_count"], 0)
+        self.assertEqual(result["rs274_errors"], count + 1)
+
     def test_no_errors_has_empty_location_results(self):
         self.fixture("G0 X0\n", "", [])
         result = self.compare()
