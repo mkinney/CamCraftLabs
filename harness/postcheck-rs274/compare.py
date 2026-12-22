@@ -6,7 +6,8 @@ example printed. Standard library only; run with `python3 -I`.
 
 usage: compare.py <programs-root> <list-file> <canon-dir> <postcheck-dir>
 
-<list-file> has one program path (relative to <programs-root>) per line. For each program it
+<list-file> has one program path (relative to <programs-root>) per line. Repeated literal
+paths are compared once, in first-seen order. For each program it
 reads <canon-dir>/<path>.canon (rs274 output) and <postcheck-dir>/<path>.json (one postcheck
 report). An rs274 error is a message line followed by the text of the block it names; the block
 is found in the program by its text. Agreement requires exactly one matching source line.
@@ -194,7 +195,8 @@ def main(argv):
     root, lst, canon_dir, pc_dir = (Path(a) for a in argv[1:])
     # Match run.sh's IFS= read -r: spaces and tabs belong to the program name.
     with lst.open(encoding="utf-8", newline="") as listing:
-        rels = [l for l in listing.read().split("\n") if l and not l.startswith("#")]
+        rels = list(dict.fromkeys(
+            l for l in listing.read().split("\n") if l and not l.startswith("#")))
     if not rels:
         print("postcheck: no programs selected; add a program path to the list", file=sys.stderr)
         return 2
