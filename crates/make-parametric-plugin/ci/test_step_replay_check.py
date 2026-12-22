@@ -113,6 +113,22 @@ class Summarize(unittest.TestCase):
         self.assertEqual(fails, ["Part: no inspect.compare result"])
 
 
+class Prefix(unittest.TestCase):
+    def _prefix(self, names, text):
+        with tempfile.TemporaryDirectory() as d:
+            step = os.path.join(d, "a.step")
+            with open(step, "w", encoding="utf-8") as f:
+                f.write(text)
+            return rc.free_prefix(names, step)
+
+    def test_the_usual_prefix_when_nothing_uses_it(self):
+        self.assertEqual(self._prefix(["Part"], "PRODUCT('Part')"), rc.REPLAY_PREFIX)
+
+    def test_a_body_of_the_script_or_of_the_step_with_the_prefix_gets_another_one(self):
+        self.assertEqual(self._prefix(["Part", "replay__Part"], ""), "replay2__")
+        self.assertEqual(self._prefix(["Part"], "PRODUCT('replay__Part') ('replay2__x')"), "replay3__")
+
+
 class CheckPair(unittest.TestCase):
     """check_pair against a stubbed solidcraft-cli: the checker's control flow only."""
 

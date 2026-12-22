@@ -24,6 +24,21 @@ from collections import Counter
 REPLAY_PREFIX = "replay__"
 
 
+def free_prefix(names, step):
+    """A prefix for the replayed bodies that no replayed body and no text of the STEP uses, so a
+    part that is itself called `replay__...` keeps its name through the import."""
+    try:
+        with open(step, encoding="latin-1") as fh:
+            text = fh.read()
+    except OSError as e:
+        raise CheckError(f"{step}: {e}") from e
+    prefix, n = REPLAY_PREFIX, 1
+    while prefix in text or any(prefix in name for name in names):
+        n += 1
+        prefix = f"replay{n}__"
+    return prefix
+
+
 class CheckError(Exception):
     """A pair could not be replayed, compared or read; the message says which and why."""
 
@@ -81,17 +96,17 @@ def commands_of(script):
     raise CheckError(f"{script}: no \"commands\" or \"design\" list of commands")
 
 
-def compare_script(cmds, names, step):
+def compare_script(cmds, names, step, prefix=REPLAY_PREFIX):
     """The compare run: the design's commands, the replayed bodies renamed out of the way, the
     STEP imported, then one inspect.compare per body, replayed against imported."""
     steps = [dict(c) for c in cmds]
     for name in names:
         steps.append({"command": "body.rename",
-                      "params": {"bodies": [name], "name": REPLAY_PREFIX + name}})
+                      "params": {"bodies": [name], "name": prefix + name}})
     steps.append({"command": "file.insert_step", "params": {"path": step}})
     for name in names:
         steps.append({"command": "inspect.compare",
-                      "params": {"a": REPLAY_PREFIX + name, "b": name}})
+                      "params": {"a": prefix + name, "b": name}})
     return {"commands": steps}
 
 
@@ -142,14 +157,14 @@ def replayed_bodies(sc, cmds, work):
     return names
 
 
-def imported_bodies(sc, cmds, names, step, work):
+def imported_bodies(sc, cmds, names, step, work, prefix=REPLAY_PREFIX):
     """Replays, renames and imports like the compare run, then measures the design: every body
     name the STEP import adds to it, in order. The design also holds the renamed replayed bodies;
     each of those is left out once."""
     steps = [dict(c) for c in cmds]
     for name in names:
         steps.append({"command": "body.rename",
-                      "params": {"bodies": [name], "name": REPLAY_PREFIX + name}})
+                      "params": {"bodies": [name], "name": prefix + name}})
     steps.append({"command": "file.insert_step", "params": {"path": step}})
     os.makedirs(work, exist_ok=True)
     script = os.path.join(work, "import.json")
@@ -161,12 +176,12 @@ def imported_bodies(sc, cmds, names, step, work):
     run_quiet(sc + ["eval", design, "--json-out", measured, "--quiet"], "measure-imported")
     with open(measured, encoding="utf-8") as f:
         data = json.load(f)
-    return imported_only([b["name"] for b in data.get("bodies", [])], names)
+    return imported_only([b["name"] for b in data.get("bodies", [])], names, prefix)
 
 
-def imported_only(found, names):
+def imported_only(found, names, prefix=REPLAY_PREFIX):
     """`found` without the replayed bodies, which stand in the design under their replay name."""
-    left = Counter(REPLAY_PREFIX + name for name in names)
+    left = Counter(prefix + name for name in names)
     imported = []
     for name in found:
         if left[name] > 0:
@@ -197,13 +212,14 @@ def check_pair(sc, step, script, work):
     STEP within the kernel's tolerance."""
     cmds = commands_of(script)
     names = replayed_bodies(sc, cmds, work)
-    uncovered = coverage_fails(imported_bodies(sc, cmds, names, os.path.abspath(step), work),
-                               names)
+    step = os.path.abspath(step)
+    prefix = free_prefix(names, step)
+    uncovered = coverage_fails(imported_bodies(sc, cmds, names, step, work, prefix), names)
     if uncovered:
         return [], uncovered
     cmp_script = os.path.join(work, "compare.json")
     with open(cmp_script, "w", encoding="utf-8") as f:
-        json.dump(compare_script(cmds, names, os.path.abspath(step)), f)
+        json.dump(compare_script(cmds, names, step, prefix), f)
     out = os.path.join(work, "compare-out.json")
     run_quiet(sc + ["run", cmp_script, "--results", "--json-out", out, "--quiet"], "compare")
     with open(out, encoding="utf-8") as f:
