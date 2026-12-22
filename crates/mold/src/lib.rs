@@ -85,6 +85,7 @@ pub mod picture;
 mod picture_size;
 mod rect;
 pub mod render_cli;
+mod repeat;
 pub mod rib_limits;
 pub mod rib_spacing;
 pub mod rib_tip;

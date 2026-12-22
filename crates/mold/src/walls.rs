@@ -5,6 +5,7 @@
 use crate::catalog::{f1, f2, faces_near, tr};
 use crate::hit::{Hit, HitSpec, face_list, hit, p3};
 use crate::material::Material;
+use crate::repeat::{regular, same_ring};
 use crate::rules::Rules;
 use crate::sample::{Field, dist};
 use crate::topo::{adjacency, cluster, connected, middle};
@@ -210,18 +211,6 @@ pub fn thick(rules: &Rules, brep: &Brep, field: &Field, nominal: f64) -> Result<
     Ok(out)
 }
 
-/// Findings of this rule that repeat over a regular pattern about the pull axis are one row
-/// (CamCraftLabs#967): the worst value, the number of places and all the faces. Two findings are
-/// the same repeated feature when they stand at the same distance from the pull axis and within
-/// this many mm of each other along it: the sampled places of one step can be a few spacings
-/// apart along the pull, and the window keeps steps at other heights apart.
-const REPEAT_JOIN_MM: f64 = 7.5;
-/// A group of at least three findings is a regular pattern when its angles about the pull axis
-/// are equally spaced within this share of the mean gap (our own choice: the 16 places of the
-/// fluted cup of CamCraftLabs#966 are within 18 % of 22.5 degrees, which is the sampling noise
-/// on the places of one step).
-const REGULAR_SHARE: f64 = 0.25;
-
 pub fn uniform(
     rules: &Rules,
     brep: &Brep,
@@ -315,9 +304,7 @@ pub fn uniform(
     };
     let mut out = Vec::new();
     for group in cluster(places.len(), |x, y| {
-        let (rx, _, hx) = polar(places[x].at);
-        let (ry, _, hy) = polar(places[y].at);
-        (rx - ry).abs() <= REPEAT_JOIN_MM && (hx - hy).abs() <= REPEAT_JOIN_MM
+        same_ring(polar(places[x].at), polar(places[y].at))
     }) {
         let Some(&w) = group
             .iter()
@@ -381,21 +368,4 @@ pub fn uniform(
         ));
     }
     Ok(out)
-}
-
-/// True when the angles of the places of one group, sorted, are equally spaced around the pull
-/// axis (CamCraftLabs#967): every gap is within REGULAR_SHARE of the mean gap.
-fn regular(angles: &[f64]) -> bool {
-    let mean = std::f64::consts::TAU / angles.len() as f64;
-    let mut gaps: Vec<f64> = Vec::new();
-    for k in 0..angles.len() {
-        let next = if k + 1 < angles.len() {
-            angles[k + 1]
-        } else {
-            angles[0] + std::f64::consts::TAU
-        };
-        gaps.push(next - angles[k]);
-    }
-    gaps.iter()
-        .all(|g| (g - mean).abs() <= REGULAR_SHARE * mean)
 }
