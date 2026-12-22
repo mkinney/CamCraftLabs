@@ -282,3 +282,7 @@ Check list for a retake (tick each in the pull request that replaces the picture
       and `cargo test -p plugin-release` pass.
 - [ ] After the merge: the next `publish.py --plugin moldability` run, and the pictures show on the
       plugin repository's page.
+
+Other plugins may call `moldability.check` and `moldability.fix-draft` using the
+[versioned reply contract](tools/moldability-reply.md), which includes a CLI
+caller that checks installation and approvals first.
