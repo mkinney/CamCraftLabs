@@ -7,11 +7,8 @@
 use machinability::geom::{Mesh, Sample, V, add, dot, len, sample_surface, scale, sub};
 use std::collections::BTreeSet;
 
-/// At most about this many samples; a large part gets a wider spacing. 24000 (CamCraftLabs#967):
-/// at 6000 the fluted cup of CamCraftLabs#966 was sampled at 2.2 mm and the check reported wall
-/// steps that vanish at 1.1 mm; 24000 keeps a part of that size near 1.1 mm, where the reported
-/// steps are the part's own.
-pub const MAX_SAMPLES: f64 = 24000.0;
+/// At most about this many samples; a large part gets a wider spacing.
+pub const MAX_SAMPLES: f64 = 6000.0;
 /// A ray counts as a wall measure when the ball is at least this share of it (our own choice:
 /// along a rib or near an outside edge the ball is much smaller than the ray).
 pub const WALL_BALL_SHARE: f64 = 0.5;
@@ -31,12 +28,19 @@ pub struct Field {
     /// Diameter of the largest inside ball that touches the surface at the sample.
     pub ball: Vec<f64>,
     pub spacing: f64,
+    /// The spacing that was asked for; `spacing` is wider on a large part.
+    pub asked: f64,
 }
 
 /// The spacing for a mesh: `spacing`, or wider so that the part gets about MAX_SAMPLES points.
 pub fn spacing_for(mesh: &Mesh, spacing: f64) -> f64 {
+    spacing_at(mesh, spacing, MAX_SAMPLES)
+}
+
+/// `spacing`, or wider so that the part gets about `count` points.
+pub(crate) fn spacing_at(mesh: &Mesh, spacing: f64, count: f64) -> f64 {
     let area: f64 = mesh.tris.iter().map(|t| t.area).sum();
-    spacing.max((area / MAX_SAMPLES).sqrt())
+    spacing.max((area / count).sqrt())
 }
 
 /// Samples of every face, at most one in each cube of side `s` for each face.
@@ -53,6 +57,21 @@ impl Field {
     pub fn compute(mesh: &Mesh, spacing: f64) -> Field {
         let s = spacing_for(mesh, spacing);
         let samples = samples(mesh, s);
+        let all = samples.clone();
+        Field::measure(mesh, samples, (s, spacing), |sm, _| {
+            ball_radius(sm.p, sm.n, &all)
+        })
+    }
+
+    /// The measures at `samples`, which are `spacing.0` mm apart where `spacing.1` was asked for.
+    /// `ball` gives the radius of the largest inside ball at a sample; one wider than the ray,
+    /// its second argument, may come out as any wider value.
+    pub(crate) fn measure(
+        mesh: &Mesh,
+        samples: Vec<Sample>,
+        spacing: (f64, f64),
+        ball: impl Fn(&Sample, f64) -> f64,
+    ) -> Field {
         let hits: Vec<Option<(f64, usize, V)>> = samples
             .iter()
             .map(|sm| {
@@ -79,7 +98,7 @@ impl Field {
             .zip(&ray)
             .map(|(sm, r)| {
                 let cap = r.map(|(t, _)| t).unwrap_or(0.0);
-                (2.0 * ball_radius(sm.p, sm.n, &samples)).min(cap)
+                (2.0 * ball(sm, cap)).min(cap)
             })
             .collect();
         Field {
@@ -88,7 +107,8 @@ impl Field {
             facing,
             back,
             ball,
-            spacing: s,
+            spacing: spacing.0,
+            asked: spacing.1,
         }
     }
 
@@ -129,7 +149,7 @@ impl Field {
 /// the ball through `p` with its centre at `p - r n` passes through a point `q` when
 /// r = |p - q|^2 / (2 n . (p - q)); the smallest such r over the points behind the tangent
 /// plane is the answer.
-pub fn ball_radius(p: V, n: V, points: &[Sample]) -> f64 {
+pub fn ball_radius<'a>(p: V, n: V, points: impl IntoIterator<Item = &'a Sample>) -> f64 {
     let mut best = f64::MAX;
     for q in points {
         let d = sub(p, q.p);

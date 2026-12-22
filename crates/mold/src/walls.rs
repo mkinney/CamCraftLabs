@@ -5,13 +5,14 @@
 use crate::catalog::{f1, f2, faces_near, tr};
 use crate::hit::{Hit, HitSpec, face_list, hit, p3};
 use crate::material::Material;
+use crate::refine;
 use crate::repeat::{rows, same_change, same_faces};
 use crate::rules::Rules;
 use crate::sample::{Field, dist};
 use crate::topo::{adjacency, cluster, connected, middle};
 use findings::Severity;
 use machinability::brep::Brep;
-use machinability::geom::{V, add, cross, dot, len, scale, sub, unit};
+use machinability::geom::{Mesh, V, add, cross, dot, len, scale, sub, unit};
 use std::collections::BTreeSet;
 
 /// A face is part of a thick section when more than this share of its samples are thick.
@@ -211,23 +212,20 @@ pub fn thick(rules: &Rules, brep: &Brep, field: &Field, nominal: f64) -> Result<
     Ok(out)
 }
 
-pub fn uniform(
-    rules: &Rules,
-    brep: &Brep,
-    field: &Field,
-    nominal: f64,
-    pull: V,
-) -> Result<Vec<Hit>, String> {
+/// Two samples with a step in the wall between them: (i, j, change, distance).
+type Step = (usize, usize, f64, f64);
+
+/// The steepest change of the wall seen from each sample of `field`, where it is too steep.
+fn steps(rules: &Rules, field: &Field, nominal: f64) -> Result<Vec<Step>, String> {
     let taper = rules.limit("MOLD-WALL-UNIFORM", "taper_ratio")?;
     let top = thick_limit(rules, field, nominal)?;
     let walls: Vec<(usize, f64)> = (0..field.samples.len())
         .filter_map(|i| field.wall(i).filter(|t| *t <= top).map(|t| (i, t)))
         .collect();
-    // (i, j, change, distance): the steepest change seen from each sample
-    let mut pairs: Vec<(usize, usize, f64, f64)> = Vec::new();
+    let mut pairs: Vec<Step> = Vec::new();
     for (a, &(i, ti)) in walls.iter().enumerate() {
         let (pi, ni) = (field.samples[i].p, field.samples[i].n);
-        let mut best: Option<(usize, usize, f64, f64)> = None;
+        let mut best: Option<Step> = None;
         for &(j, tj) in &walls[a + 1..] {
             let change = (ti - tj).abs();
             if change <= STEP_TOL_MM + 0.1 * ti.min(tj) || dot(ni, field.samples[j].n) < 0.99 {
@@ -241,6 +239,30 @@ pub fn uniform(
         }
         pairs.extend(best);
     }
+    Ok(pairs)
+}
+
+/// MOLD-WALL-UNIFORM. On a large part, whose samples are wider apart than the caller asked for,
+/// a step counts only when finer samples of its faces find it too (`refine`, CamCraftLabs#967).
+pub fn uniform(
+    rules: &Rules,
+    brep: &Brep,
+    mesh: &Mesh,
+    field: &Field,
+    nominal: f64,
+    pull: V,
+) -> Result<Vec<Hit>, String> {
+    let taper = rules.limit("MOLD-WALL-UNIFORM", "taper_ratio")?;
+    let mut pairs = steps(rules, field, nominal)?;
+    let stepped: BTreeSet<usize> = pairs
+        .iter()
+        .flat_map(|&(i, j, _, _)| [field.samples[i].face, field.samples[j].face])
+        .collect();
+    let fine = refine::on_faces(brep, mesh, field, &stepped);
+    if let Some(fine) = &fine {
+        pairs = steps(rules, fine, nominal)?;
+    }
+    let field = fine.as_ref().unwrap_or(field);
     let mid = |k: usize| {
         let (i, j, _, _) = pairs[k];
         scale(add(field.samples[i].p, field.samples[j].p), 0.5)
