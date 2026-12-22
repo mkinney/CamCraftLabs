@@ -20,7 +20,9 @@ fi
 # different directory than the one the kernel created.
 here=$(cd -P "$(dirname "$0")" && pwd -P)
 repo=$(cd -P "$here/../.." && pwd -P)
-root=$(cd -P "$1" && pwd -P)
+# Sentinel preserves trailing line breaks in the selected program directory.
+root=$(cd -P "$1" && printf '%s/' "$PWD")
+root=${root%/}
 list=$(cd -P "$(dirname "$2")" && pwd -P)/$(basename "$2")
 # Reserve a new run directory atomically. Reusing one can mix earlier interpreter
 # evidence with a failed or incomplete run; even an empty existing directory is refused.
