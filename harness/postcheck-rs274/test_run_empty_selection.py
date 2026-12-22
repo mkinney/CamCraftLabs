@@ -1,8 +1,15 @@
 """Empty-selection gate for our #663 harness; synthetic subprocess stubs only."""
 
+import importlib.util
+from pathlib import Path
 import unittest
 
-import test_run
+
+SPEC = importlib.util.spec_from_file_location(
+    "postcheck_test_run", Path(__file__).with_name("test_run.py")
+)
+test_run = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(test_run)
 
 
 class EmptySelectionTests(unittest.TestCase):
