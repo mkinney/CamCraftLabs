@@ -55,4 +55,6 @@ python3 -I "$here/versions.py" "$out"
 python3 -I "$here/versions.py" --check "$out"
 python3 -I "$here/topbar.py" --check "$out"
 python3 -I "$here/check_site.py" "$out"
+# CamCraftLabs#997: every live web tool, plugin and docs language is on the home page.
+python3 -I "$here/home.py" --check "$out"
 python3 -I "$here/docs_check.py" "$out"

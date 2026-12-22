@@ -21,6 +21,7 @@ import docs_check as dc  # noqa: E402
 import docs_lib as dl  # noqa: E402
 import docs_md  # noqa: E402
 import docs_site as ds  # noqa: E402
+import home  # noqa: E402
 import sitelib as sl  # noqa: E402
 
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
@@ -197,8 +198,8 @@ class PilotSiteTests(unittest.TestCase):
                 self.assertIn(f"docs/index.html: {what}", cs.check(self.out))
 
     def test_the_front_page_links_the_docs(self):
-        html = bs.index_html([], "owner/labs", COMMIT)
-        self.assertIn('<a href="docs/">Translated docs (unofficial preview)</a>', html)
+        html = home.render([], {}, {}, {}, [("de", "Deutsch")], "owner/labs", COMMIT)
+        self.assertIn('<a class="tool" href="docs/">Translated docs</a>', html)
 
 
 DE_BANNER = "**In Arbeit.** Die offizielle Dokumentation finden Sie unter <{url}>."

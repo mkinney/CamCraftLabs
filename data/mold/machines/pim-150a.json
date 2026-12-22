@@ -1,0 +1,98 @@
+{
+  "name": "PIM-Shooter 150A (LNS Technologies)",
+  "kind": "machine",
+  "values": {
+    "shot": {
+      "max": 1.1,
+      "unit": "in3",
+      "text": "0.625 oz polystyrene",
+      "src": "pim",
+      "page": "6",
+      "checked": true
+    },
+    "shot_web": {
+      "max": 1.0,
+      "unit": "in3",
+      "text": "16 g polystyrene",
+      "src": "w-lns-150a",
+      "page": "specifications, read 2026-12-10",
+      "checked": true
+    },
+    "clamp": {
+      "text": "hand vise; C-clamps, a toggle clamp or bolted halves for larger molds",
+      "src": "pim",
+      "page": "12-15",
+      "checked": true
+    },
+    "mold_envelope": {
+      "text": "8.0 W x 5.0 H x 5.0 D in",
+      "src": "pim",
+      "page": "6",
+      "checked": true
+    },
+    "mold_box_a": {
+      "max": 8.0,
+      "unit": "in",
+      "text": "W; the manual does not say which size lies along the pull",
+      "src": "pim",
+      "page": "6",
+      "checked": true
+    },
+    "mold_box_b": {
+      "max": 5.0,
+      "unit": "in",
+      "text": "H",
+      "src": "pim",
+      "page": "6",
+      "checked": true
+    },
+    "mold_box_c": {
+      "max": 5.0,
+      "unit": "in",
+      "text": "D",
+      "src": "pim",
+      "page": "6",
+      "checked": true
+    },
+    "sprue": {
+      "min": 0.25,
+      "unit": "in",
+      "text": "the nozzle tip enters the sprue hole",
+      "src": "pim",
+      "page": "6",
+      "checked": true
+    },
+    "seat_none": {
+      "text": "no seat is cut: the nozzle tip enters the sprue hole (sprue)",
+      "src": "pim",
+      "page": "6",
+      "checked": true
+    },
+    "nozzle_gap": {
+      "max": 0.5,
+      "unit": "in",
+      "text": "nozzle to the top of the mold",
+      "src": "pim",
+      "page": "16",
+      "checked": true
+    },
+    "heat": {
+      "max": 500,
+      "unit": "F",
+      "text": "400 W",
+      "src": "pim",
+      "page": "6",
+      "checked": true
+    },
+    "mold_material": {
+      "text": "aluminium molds; epoxy or 3D-printed molds in support frames",
+      "src": "pim",
+      "page": "12",
+      "checked": true
+    },
+    "injection_pressure": {
+      "open": "OPEN-FLOW-HAND",
+      "checked": false
+    }
+  }
+}
