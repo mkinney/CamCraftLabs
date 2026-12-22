@@ -80,6 +80,9 @@ The check cannot see a wrong meaning: a lost "not" passes. That needs a reader.
 
 ## Memory
 
+`--memory` names the parent of the language folders. Existing non-directory
+paths are refused; see [memory path recovery](../../docs/tools/docs-i18n-memory-paths.md).
+
 `<memory>/<lang>/<page>.jsonl`, one JSON object per segment (duplicate field names are refused, including escaped spellings of the same name; diagnostics quote and escape the field name): `hash` (of the English text), `source`, `text`, `model`,
 `date`, `reviewed` (`yes` or `no`), `other_sense`. A new translation is `no`. A person who has read a segment changes
 it to `yes`; `apply` never replaces such a segment. A page with an unreviewed segment has a "machine translation"
