@@ -12,6 +12,10 @@ range, a nonempty string check identifier and a string message. Boolean and
 floating-point line numbers are refused. All rows are validated before error
 filtering, including warnings. Unknown metadata remains accepted. This is a
 boundary for consumed finding fields, not a full report-schema validator.
+JSON objects throughout the report must have unique keys; all numbers must be
+finite and strings must contain Unicode scalar values. This also applies to
+extra metadata. Source locations and block matching use LF/CRLF boundaries,
+matching Rust `str::lines`; other separators and a trailing newline add no line.
 
 Malformed JSON, invalid UTF-8 and invalid finding fields produce a named input
 error and status 2. All selected comparisons are calculated before summaries
@@ -25,7 +29,11 @@ silently discarded and could yield zero checker errors. Python also considers
 `True`, `1` and `1.0` equal during line matching, which could falsely establish
 agreement for malformed locations. Our synthetic CLI regressions cover these
 cases, every consumed field, malformed JSON and output preservation after an
-invalid final program. The input contract comes from our own Rust report and
+invalid final program. Further regressions cover duplicate severity keys,
+non-finite metadata, escaped lone surrogates and Python-only line separators:
+each could previously hide errors, publish invalid JSON or interrupt printing.
+Valid supplementary Unicode characters, LF/CRLF and unterminated final source
+lines remain supported. The input contract comes from our own Rust report and
 severity types, not a control manual or commercial CAM output.
 
 **Dropped.** Coercing unknown severities or locations, skipping malformed rows,

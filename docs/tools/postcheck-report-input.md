@@ -16,6 +16,12 @@ Each selected program needs its checker report at
 - `check`: a nonempty string identifying the check.
 - `message`: a string.
 
+Report objects, including extra metadata, must have unique keys, finite JSON
+numbers and valid Unicode strings. Duplicate keys, `NaN`, infinities, numeric
+overflow and escaped lone surrogates are refused. Source lines follow the Rust
+checker: LF and CRLF delimit lines, and a final newline adds no empty line.
+Form feeds, lone carriage returns and Unicode separators do not delimit lines.
+
 For example, a saved finding with `"severity": "Error"` used to disappear
 from the error count. It now refuses comparison rather than printing zero
 checker errors. JSON decoding errors, malformed finding records and invalid

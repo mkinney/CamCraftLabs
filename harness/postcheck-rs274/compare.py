@@ -18,6 +18,7 @@ reviewed (docs/decisions/663-post-checker.md).
 """
 
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -45,13 +46,53 @@ def rs274_errors(text):
 def lines_of(program, block):
     """1-based lines of the program whose text (trimmed, upper case) is the block."""
     want = block.strip().upper()
-    return [i + 1 for i, l in enumerate(program.splitlines()) if want and l.strip().upper() == want]
+    return [i + 1 for i, l in enumerate(source_lines(program)) if want and l.strip().upper() == want]
+
+
+def source_lines(program):
+    """Rust str::lines boundaries: LF/CRLF, without a trailing empty line."""
+    lines = program.split("\n")
+    return lines[:-1] if lines[-1] == "" else lines
+
+
+def unique_object(pairs):
+    """Reject ambiguous JSON objects, including objects in extra metadata."""
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate object key")
+        result[key] = value
+    return result
+
+
+def refuse_constant(value):
+    raise ValueError("non-finite JSON number")
+
+
+def validate_json_values(value):
+    """Require finite JSON numbers and Unicode scalar strings throughout."""
+    if isinstance(value, str):
+        value.encode("utf-8")
+    elif isinstance(value, float) and not math.isfinite(value):
+        raise ValueError("non-finite JSON number")
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            validate_json_values(key)
+            validate_json_values(item)
+    elif isinstance(value, list):
+        for item in value:
+            validate_json_values(item)
 
 
 def read_report(path, line_count):
     """Validate every consumed finding field before filtering by severity."""
     try:
-        report = json.loads(path.read_text(encoding="utf-8"))
+        report = json.loads(path.read_text(encoding="utf-8"),
+                            object_pairs_hook=unique_object, parse_constant=refuse_constant)
+        try:
+            validate_json_values(report)
+        except UnicodeEncodeError as error:
+            raise ValueError("invalid Unicode string") from error
         if not isinstance(report, dict) or not isinstance(report.get("findings"), list):
             raise ValueError("findings must be an array in a report object")
         for index, finding in enumerate(report["findings"], 1):
@@ -74,13 +115,14 @@ def read_report(path, line_count):
 
 
 def compare(root, rel, canon_dir, pc_dir):
-    program = (root / rel).read_text(errors="replace")
+    with (root / rel).open(encoding="utf-8", errors="replace", newline="") as source:
+        program = source.read()
     canon_path = canon_dir / (rel + ".canon")
     pc_path = pc_dir / (rel + ".json")
     if not canon_path.exists() or not pc_path.exists():
         return {"program": rel, "missing": [str(p) for p in (canon_path, pc_path) if not p.exists()]}
     errs = rs274_errors(canon_path.read_text(errors="replace"))
-    report = read_report(pc_path, len(program.splitlines()))
+    report = read_report(pc_path, len(source_lines(program)))
     pc = [f for f in report["findings"] if f["severity"] == "error"]
     pc_lines = {f["line"] for f in pc}
     both, rs_only, unlocated, matched = [], [], [], set()

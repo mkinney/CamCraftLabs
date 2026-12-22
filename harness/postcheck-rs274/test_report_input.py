@@ -40,7 +40,20 @@ class ReportInputTests(unittest.TestCase):
         cases = [
             (b'{', "invalid checker report"),
             (b'\xff', "invalid checker report"),
+            (b'{"findings":[],"findings":[]}', "duplicate object key"),
+            (b'{"findings":[{"line":1,"severity":"error","severity":"warning",'
+             b'"check":"test","message":"fault"}]}', "duplicate object key"),
+            (b'{"findings":[],"checked":{"x":1,"x":2}}', "duplicate object key"),
         ]
+        for constant in ("NaN", "Infinity", "-Infinity", "1e400", "-1e400"):
+            cases.append((f'{{"findings":[],"checked":{constant}}}'.encode(), "non-finite"))
+        cases.append((b'{"findings":[],"checked":{"value":"\\ud800"}}', "Unicode"))
+        cases.append((b'{"findings":[],"checked":{"\\udfff":0}}', "Unicode"))
+        for field in ("check", "message"):
+            for surrogate in ("\ud800", "\udfff"):
+                for severity in ("error", "warning"):
+                    row = dict(FINDING, severity=severity, **{field: surrogate})
+                    cases.append((json.dumps({"findings": [row]}).encode(), "Unicode"))
         for report in (None, [], {}, {"findings": None}, {"findings": {}}, {"findings": ""}):
             cases.append((json.dumps(report).encode(), "findings must be an array"))
         for value in (None, [], "error", 1):
@@ -81,14 +94,42 @@ class ReportInputTests(unittest.TestCase):
                     else:
                         self.assertFalse(self.output.exists())
 
+    def test_source_line_numbers_follow_rust_lf_and_crlf_boundaries(self):
+        for separator in ("\f", "\v", "\r", "\x85", "\u2028", "\u2029"):
+            with self.subTest(separator=repr(separator)):
+                (self.root / "last.nc").write_text(f"G0 X0{separator}G1 X1\n")
+                self.input.write_text(json.dumps({"findings": [dict(FINDING, line=2)]}))
+                self.output.write_bytes(b"previous\n")
+                run = self.run_cli()
+                self.assertEqual(run.returncode, 2, run.stderr)
+                self.assertIn("finding 1: line", run.stderr)
+                self.assertEqual(run.stdout, "")
+                self.assertEqual(self.output.read_bytes(), b"previous\n")
+                self.input.write_text(json.dumps({"findings": [FINDING]}))
+                (self.canon / "last.nc.canon").write_text("fault\nG1 X1\n")
+                run = self.run_cli()
+                self.assertEqual(run.returncode, 0, run.stderr)
+                result = json.loads(self.output.read_text())["results"][1]
+                self.assertEqual(result["both"], [])
+                self.assertEqual(result["rs274_unlocated"][0]["candidate_count"], 0)
+        for text in ("G0 X0\nG1 X1\n", "G0 X0\r\nG1 X1\r\n", "G0 X0\nG1 X1"):
+            with self.subTest(text=text):
+                (self.root / "last.nc").write_bytes(text.encode())
+                self.input.write_text(json.dumps({"findings": [dict(FINDING, line=2)]}))
+                (self.canon / "last.nc.canon").write_text("fault\nG1 X1\n")
+                run = self.run_cli()
+                self.assertEqual(run.returncode, 0, run.stderr)
+                result = json.loads(self.output.read_text())["results"][1]
+                self.assertEqual(result["both"][0]["line"], 2)
+
     def test_valid_errors_warnings_and_extra_metadata_remain_supported(self):
         report = {
             "findings": [
                 dict(FINDING, severity="warning", message="warning only", line=2),
-                dict(FINDING, message="synthetic fault: α", cite={"basis": "own"}),
+                dict(FINDING, message="synthetic fault: α 😀", cite={"basis": "own"}),
             ],
             "checked": {"feed_moves": 1},
-            "future_metadata": "ignored",
+            "future_metadata": {"label": "ignored 😀", "ratio": 1.25, "optional": None},
         }
         self.input.write_text(json.dumps(report))
         (self.canon / "last.nc.canon").write_text("test interpreter fault\nG0 X0\n")
@@ -103,7 +144,7 @@ class ReportInputTests(unittest.TestCase):
         (self.canon / "last.nc.canon").write_text("")
         run = self.run_cli()
         self.assertEqual(run.returncode, 0, run.stderr)
-        self.assertIn("synthetic fault: α", run.stdout)
+        self.assertIn("synthetic fault: α 😀", run.stdout)
         # Warnings by themselves do not turn into checker errors.
         report["findings"] = report["findings"][:1]
         self.input.write_text(json.dumps(report))
