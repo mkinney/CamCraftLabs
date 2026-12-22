@@ -272,8 +272,14 @@ class ReferenceRunTests(unittest.TestCase):
                 self.assertNotIn("program_sha256", row)
                 self.assertTrue(row["refused"])
 
-    def test_the_770mx_program_is_the_one_the_owner_cut(self):
-        """The Tormach PathPilot program of the reference run: inch, T31, the feeds of #107."""
+    def test_the_770mx_program_keeps_the_part_and_the_feeds_of_107(self):
+        """The Tormach PathPilot program of the reference run: inch, T31, the feeds of #107.
+
+        The run was made again at the current CamCraft commit (CamCraftLabs#995): the post file
+        changed since the owner's cut, so the program is the current post's output. It keeps the
+        part and the feeds of the owner's run; the owner's rows keep the hash of the post file
+        they were cut with (older_post, CamCraftLabs#995).
+        """
         nc = (REFERENCE / "tormach-pathpilot" / "tormach-pathpilot.nc").read_text()
         self.assertIn("G20", nc)                      # inch
         self.assertIn("T31 M6", nc)
@@ -292,11 +298,21 @@ class ReferenceRunTests(unittest.TestCase):
         self.assertEqual(row["program_sha256"], hashlib.sha256(nc.encode()).hexdigest())
 
     def test_every_posted_program_is_the_units_its_post_states(self):
-        """Every program states the tool in its own unit: D0.25 for inch, D6.35 for mm."""
+        """Every program states the tool in its own unit: D0.25 for inch, D6.35 for mm.
+
+        A post whose control reads the tool from its own tool table states no diameter; its unit
+        word is the check instead (Centroid CNC12 Mill states G20 for its inch program,
+        CamCraftLabs#995).
+        """
+        no_tool_mark = {"Centroid CNC12 Mill": ("G20", "G21")}
         for row in self.manifest()["post"]:
             if row["status"] != "posted":
                 continue
             nc = ref_program(row).read_text()
+            if row["name"] in no_tool_mark:
+                inch_mark, mm_mark = no_tool_mark[row["name"]]
+                self.assertIn(inch_mark if row["units"] == "inch" else mm_mark, nc, row["name"])
+                continue
             mark = "D0.25" if row["units"] == "inch" else "D6.35"
             self.assertIn(mark, nc, row["name"])
 

@@ -80,12 +80,47 @@ class OfferedTests(unittest.TestCase):
         self.assertEqual(kinds["Grbl 1.1 Laser"], ["laser"])
         self.assertIn("mill", kinds["Tormach PathPilot"])
 
+    def test_no_post_of_a_known_other_kind_is_offered_under_show_all(self):
+        # CamCraftLabs#995 item 4, over every machine and every post of the data, not only the
+        # few names of the other tests: a post whose kind is known is offered to no machine of
+        # another kind. The machine's own post and a post of no known kind fit any machine.
+        rd = data()
+        kinds = rd["postkinds"]
+        machine_posts = dict(rd["machines"])
+        for label, machine_kinds in rd["kinds"].items():
+            if not machine_kinds:
+                continue  # a machine of no known kind is offered every post
+            posts, _chosen, _why = rf.offered(rd, label, True)
+            own = machine_posts.get(label, "")
+            for name in posts:
+                if name == own or not kinds.get(name):
+                    continue
+                self.assertTrue(any(k in machine_kinds for k in kinds[name]),
+                                f"{name} of kind {kinds[name]} is offered to {label} of kind {machine_kinds}")
+
+    def test_a_mill_post_names_its_kind_and_a_wire_machine_gets_no_mill_post(self):
+        # CamCraftLabs#995 item 4 on the post of the refresh that no machine file names:
+        # "Centroid CNC12 Mill" takes its kind from its name, so a wire EDM machine gets none.
+        rd = data()
+        self.assertEqual(rd["postkinds"]["Centroid CNC12 Mill"], ["mill"])
+        wire = next(label for label, kinds in rd["kinds"].items() if kinds == ["wire EDM"])
+        posts, _, _ = rf.offered(rd, wire, True)
+        self.assertNotIn("Centroid CNC12 Mill", posts)
+        mill = next(label for label, kinds in rd["kinds"].items() if kinds == ["mill"])
+        posts, _, _ = rf.offered(rd, mill, True)
+        self.assertIn("Centroid CNC12 Mill", posts)
+
     def test_the_page_lists_machines_first_and_the_dates_of_the_lists(self):
         html = rf.report_section(data())
         self.assertLess(html.index('id="rp-machine"'), html.index('id="rp-post"'))
         self.assertIn('<option value="">Choose your machine</option>', html)
         self.assertIn('id="rp-all"', html)
-        self.assertIn("of 2026-12-06", html)
+        # The page shows the date of each list next to its commit (CamCraftLabs#995); the date is
+        # the one the lists carry, so the test follows the data files instead of a fixed day.
+        with open(DATA / "posts.toml", "rb") as f:
+            day = tomllib.load(f)["camcraft_date"]
+        self.assertRegex(day, r"^\d{4}-\d{2}-\d{2}$")
+        self.assertIn(f"of {day}", html)
 
 
 PAGE = """
@@ -179,6 +214,11 @@ class RefreshTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             repo, out = Path(t) / "cc", Path(t) / "data"
             shutil.copytree(DATA, out)
+            # The committed rows carry the older_post mark since CamCraftLabs#995; the throwaway
+            # copy takes it off, so the refresh has an unmarked changed post file to report.
+            support = out / "support.toml"
+            support.write_text(support.read_text(encoding="utf-8").replace("older_post = true\n", ""),
+                               encoding="utf-8")
             for rel, text in {
                 "crates/app/src/posting_files.rs": 'pub const BUILTINS: &[(&str, AssetFile)] = &[\n    ("Tormach PathPilot", AssetFile("tormach.cps")),\n];\n',
                 "assets/posts/tormach.cps": "// a post\n",
