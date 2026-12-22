@@ -118,6 +118,10 @@ The part is sampled on its surface (one sample per cell of the spacing; spacing 
 - the **ray** thickness is the length of the ray into the part, along the inward normal, to the first face that faces back;
 - the **ball** thickness is the diameter of the largest ball that touches the sample and holds no other sample.
 
+`MOLD-WALL-UNIFORM` takes samples of its own at the same spacing, which stay on the part when it moves or turns. On a part with a wider spacing, it measures again before it reports a step: the faces with a step, and the faces of the same kind and size, get finer samples (spaced as if the part had about 24000, never finer than the spacing you ask for). A step is reported when the finer samples find it. A step that only the samples of the other rules show is reported too, when no other step is within 5 mm of it. Without finer samples, the larger change of the two sets of samples counts; with them, the change is the one that the finer samples find, which can be smaller.
+
+A step that is the same on every copy of its faces about the pull axis is one row, with the number of places and all the faces. When the copies differ, for example arms of two thicknesses in turn, equal steps can keep a row each. The check turns the step onto every copy of its faces (three or more) and measures the wall there, so the row depends much less on where the samples fall and on the size of the part. Steps within 5 mm of each other can be one row, also through a thin wall: the row then names the faces of both and gives the larger change. A step in a face that goes round the axis is measured at 36 turns of 10 degrees: "36 places, every 10.0 degrees" is a step that goes all the way round, as far as these turns show.
+
 A wall measure counts where the hit face faces back (the two normals oppose by 0.7 or more) and the ball is at least half the ray. The section is the smaller of the two. The **nominal wall** is the median of the wall measures. Near drafted or sloped edges the ray meets a slanted face and reads a wedge; the faces-back test keeps those samples from reading as a thickness change.
 
 ### Limits of the geometry
@@ -293,6 +297,7 @@ CamCraftLabs#236; the decision is in [decisions/236-mold-silicone-epoxy.md](deci
     mold make part.brep.json --machine morgan-g100t --process epoxy-tooling [--mold-material sika-ec415] --out part.mold.json
     mold make part.brep.json --process resin-silicone [--material smooth-cast-300] [--mold-material mold-star] --out part.mold.json
     mold make part.brep.json --process pewter-silicone --material pewter-low-melt --shrink PCT --out part.mold.json
+    mold make part.brep.json --process resin-silicone --open-mold --out part.mold.json
 
 **Epoxy tooling** writes the same two-plate mold, cast in an epoxy of the process row (`sika-ec415`, the default, `sika-ec433`, `sika-ec439` or `epoxacast655`). The cavity is scaled by the plastic's shrinkage plus the epoxy's cure shrinkage, so the master (`--part-out`) is the part as the epoxy is cast on it. The epoxy's limits are findings:
 
@@ -315,6 +320,10 @@ CamCraftLabs#236; the decision is in [decisions/236-mold-silicone-epoxy.md](deci
 | Keys | three half spheres, a quarter of the wall in radius, at three corners: joined to the lower half (`Mold (1)` after the split), cut from the upper (`Mold`) | RESIN-BOX, MOLD-ALIGN |
 
 A metal goes into silicone only when its pour and the top of its melting range are below the silicone's rating. Zamak (melting up to 387 C) is refused: no silicone in `materials.json` is rated above it (OPEN-ZAMAK-GRAVITY). Once one is cited there, the refusal lifts.
+
+CamCraftLabs#966; the decision is in [decisions/966-open-silicone-mold.md](decisions/966-open-silicone-mold.md). A cavity whose silicone the split would cut off from both halves is refused, because the core would stand loose (the issue's cup, mouth down, gave a third body this way). The refusal names the cavity and points at `--open-mold`.
+
+**The one-piece open mold** (`--open-mold`, a silicone process only) is for a part that can be cast through its flat base, such as a cup: a cylinder of silicone, the part's largest radius plus the RESIN-BOX wall, with the part cut out of it. It is open at the part's flat base and stands the same wall past the other end, where the silicone joins the core to the block, so the mold is one body. There is no split, spout, gate, vent or key: turn the opening up, pour through it, and pull the casting out through it. The command finds the base itself, at the part's lowest or highest point, so `--open-mold` takes no `--parting`. It refuses a part with no flat face at either end, and a part with a pocket in each flat end. The issue's cup takes 422 cm3 of silicone this way, against 642 cm3 for the closed mold.
 
 ## Rotational molding
 

@@ -1510,7 +1510,7 @@ dependencies = [
 
 [[package]]
 name = "make-parametric-plugin"
-version = "0.1.2"
+version = "0.2.0"
 dependencies = [
  "machinability",
  "plugin-panel",
@@ -1590,7 +1590,7 @@ dependencies = [
 
 [[package]]
 name = "moldability-plugin"
-version = "0.3.3"
+version = "0.3.4"
 dependencies = [
  "findings",
  "machinability",

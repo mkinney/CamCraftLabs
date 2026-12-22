@@ -21,7 +21,7 @@ Eine Option kann als `--option value` oder als `--option=value` folgen. Eine Opt
 | `--gpu-backend` | `dx12`, `metal`, `vulkan` oder `gl` | `CAMCRAFT_GPU_BACKEND` | automatisch | Probiert dieses Grafiksystem zuerst. |
 | `--gpu` | Teil eines Adapternamens | `CAMCRAFT_GPU` | automatisch | Verwendet die Grafikkarte, deren Name diesen Text enthält. |
 | `--mcp-port` | Portnummer | `CAMCRAFT_MCP_PORT` | aus | Öffnet den MCP-Server für KI-Agenten an diesem lokalen Port. |
-| `--mcp-idle-timeout` | ganze Sekunden (u64) | `CAMCRAFT_MCP_IDLE_TIMEOUT` | `300` | Leerlauffenster für Live-MCP-Clients und authentifizierte UI-Link-Clients. `0` deaktiviert das Ablaufen im Leerlauf. Das UI-Link-Hello hat weiterhin seine Frist von fünf Sekunden. |
+| `--mcp-idle-timeout` | ganze Sekunden (u64) | `CAMCRAFT_MCP_IDLE_TIMEOUT` | `300` | Leerlauffrist für Live-MCP-Clients und authentifizierte UI-Link-Clients. `0` deaktiviert das Ablaufen im Leerlauf. Das UI-Link-Hello hat weiterhin seine Frist von fünf Sekunden. |
 | `--no-activate` | keine | keine | aus | Zeigt das Fenster, macht es aber nicht zum Vordergrundfenster. Das Fenster mit dem Fokus behält ihn. |
 | `--minimized` | keine | keine | aus | Startet mit minimiertem Fenster. Es nimmt den Fokus nicht und verdeckt kein anderes Fenster. Das setzt auch `--no-activate`. |
 | `--read-only` | keine | keine | aus | Öffnet die Projektdatei schreibgeschützt. Speichern überschreibt die Datei nicht: Es öffnet Speichern unter, das Ihre eigene Kopie schreibt. Die Titelleiste zeigt schreibgeschützt an. Änderungen sind erlaubt. Eine Modelldatei wird wie üblich importiert. |

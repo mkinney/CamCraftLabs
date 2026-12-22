@@ -58,7 +58,7 @@ Le chargeur refuse un fichier en le nommant quand une couleur n'est ni `#rrggbb`
 | `empty_hint` | Texte de la vue 3D vide |
 | `pick_halo` | Halo sombre sous une arête choisie et sous le survol d'une ligne de la liste Geometry |
 | `plate_hole` | Croix des trous et noms des lignes et des colonnes d'une plaque de montage |
-| `plate_dowel` | Losanges de goujon d'une plaque de montage |
+| `plate_dowel` | Losanges des goupilles d'une plaque de montage |
 | `gcode_line` | Le mouvement de la ligne de G-code sélectionnée, dans la vue 3D |
 | `tool_ground` | Fond des aperçus d'outil, de porte-outil et de profil |
 | `tool_axis` | Ligne centrale d'un aperçu d'outil |
@@ -84,7 +84,7 @@ Le chargeur refuse un fichier en le nommant quand une couleur n'est ni `#rrggbb`
 | `close_hover` | Remplissage au survol du bouton de fermeture d'une fenêtre flottante |
 | `close_ink` | La croix d'un bouton de fermeture survolé |
 
-Un thème ne définit pas les couleurs qui portent un sens : les couleurs de verdict d'une simulation (propre, reste, gougeage, non jugé), les types de mouvement (avance, mouvement rapide, plongée), la sélection, les rôles de limite, et le texte d'avertissement, d'erreur et d'élément manquant des pages. Chaque mode de vision des couleurs (préférences d'affichage) a son propre jeu fixe, et chaque jeu est testé pour que ces couleurs restent distinctes pour cet œil. Un fichier de thème avec une telle clé est refusé avec "unknown token" (jeton inconnu).
+Un thème ne définit pas les couleurs qui portent un sens : les couleurs de verdict d'une simulation (propre, reste, surcoupe, non jugé), les types de mouvement (avance, mouvement rapide, plongée), la sélection, les rôles de limite, et le texte d'avertissement, d'erreur et d'élément manquant des pages. Chaque mode de vision des couleurs (préférences d'affichage) a son propre jeu fixe, et chaque jeu est testé pour que ces couleurs restent distinctes pour cet œil. Un fichier de thème avec une telle clé est refusé avec "unknown token".
 
 ## Géométrie (`geometry`, en points)
 
@@ -101,7 +101,7 @@ Pour agrandir ou réduire toute l'interface, ne changez pas ces tailles. Utilise
 | `row_height` | Hauteur d'une ligne de l'arborescence de l'explorateur | 12 à 64 |
 | `cell_h` | Hauteur d'une cellule du ruban | 24 à 96 |
 | `cell_w` | Largeur maximale d'une cellule du ruban | 24 à 96 |
-| `glyph_px` | Bord d'un glyphe du ruban | 8 à 64 |
+| `glyph_px` | Côté d'un glyphe du ruban | 8 à 64 |
 | `font_label` | Légende sous un glyphe du ruban | 6 à 32 |
 | `font_label_min` | Plus petite taille d'une légende de ruban trop longue pour sa cellule. Elle n'est jamais plus grande que `font_label` | 6 à 32 |
 | `font_caption` | Légende de groupe du ruban | 6 à 32 |
@@ -112,14 +112,14 @@ Pour agrandir ou réduire toute l'interface, ne changez pas ces tailles. Utilise
 | `ribbon_caption_gap` | Écart entre le cadre de la cellule et la ligne de légende | 0 à 24 |
 | `ribbon_caption_row_h` | Hauteur de la ligne de légende | 12 à 48 |
 | `ribbon_bottom_gap` | Écart sous la ligne de légende | 0 à 24 |
-| `tree_glyph_px` | Bord d'un glyphe de l'arborescence de l'explorateur | 8 à 64 |
+| `tree_glyph_px` | Côté d'un glyphe de l'arborescence de l'explorateur | 8 à 64 |
 | `tree_inset_x` | Retrait gauche de la racine de l'arborescence de l'explorateur | 0 à 32 |
 | `tree_indent` | Retrait pour chaque niveau de l'arborescence de l'explorateur | 0 à 32 |
 | `tree_eye_reserve` | Largeur réservée à l'œil de visibilité d'une ligne de l'explorateur | 12 à 64 |
 | `tree_pad_x`, `tree_pad_y` | Marge intérieure d'un en-tête et d'une ligne de l'explorateur | 0 à 32 |
 | `tree_suffix_gap` | Écart entre le libellé d'une ligne de l'explorateur et son suffixe | 0 à 32 |
 | `tree_header_boost` | Taille supplémentaire de la police d'un en-tête de l'explorateur | 0 à 12 |
-| `highlight_stroke_px` | Épaisseur de ligne d'une règle active, d'une surbrillance de ligne et d'une cible de dépôt | 0.5 à 8 |
+| `highlight_stroke_px` | Épaisseur de ligne d'un filet actif, d'une surbrillance de ligne et d'une cible de dépôt | 0.5 à 8 |
 | `window_margin` | Espace entre le bord d'une fenêtre flottante et son contenu | 0 à 24 |
 | `status_h` | Hauteur de la bande d'état du bas | 16 à 64 |
 | `ribbon_tab_pad_x` | Espace de chaque côté du nom d'un onglet du ruban | 2 à 32 |

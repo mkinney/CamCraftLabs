@@ -18,6 +18,9 @@ cargo run -p camcraft-postcheck --example postcheck -- --control linuxcnc --limi
 Controls: `tormach-pathpilot`, `linuxcnc`, `haas-ngc-mill`, `fanuc-0if-mc`. Exit code 1 when a
 program has an error finding, 2 on a usage or input error.
 
+A dash reads a program from standard input; see [piped input and literal filenames](postcheck-stdin.md)
+for shell examples and input-selection rules.
+
 `--limits` takes the machine limits of one job, with their source:
 
 ```json
@@ -218,6 +221,8 @@ parent directories, but refuses any existing output path (even an empty director
 running either checker. A failed run keeps its partial evidence; retry with a new path.
 This prevents a later run from reusing or overwriting an earlier run's reports. Differences
 between the tools remain non-blocking; reusing an output path exits with status 2.
+The comparator also [refuses blank interpreter evidence](postcheck-blank-interpreter.md)
+with status 2 before publishing any comparison.
 Agreement requires the block text to identify exactly one source line. If the text is repeated
 or absent, the rs274 error is printed as **unlocated** and written to `rs274_unlocated` in
 `compare.json`, with a reason (`ambiguous-block` or `block-not-found`), the number of candidate

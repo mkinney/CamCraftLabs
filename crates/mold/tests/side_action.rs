@@ -192,5 +192,6 @@ fn common_make() -> mold::make::MakeSettings {
         gate_at: None,
         cosmetic_faces: Vec::new(),
         gate: Default::default(),
+        open_mold: false,
     }
 }

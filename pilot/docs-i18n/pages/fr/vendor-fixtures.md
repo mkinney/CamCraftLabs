@@ -32,7 +32,7 @@ Le modèle doit reposer avec sa face de montage vers le bas, sur la table de la 
 ## 4. Le placer sur la machine
 
 1. Ouvrez **Setup > Setups**, trouvez le montage dans la section **Fixtures** et choisissez **Locate part…** sur sa ligne.
-2. Choisissez de une à trois coïncidences : une face ou un sommet de la pièce, puis la face ou le sommet du montage sur lequel elle repose. Les coïncidences typiques sont un fond, un bec fixe et une butée (trois points, 3-2-1).
+2. Choisissez de une à trois coïncidences : une face ou un sommet de la pièce, puis la face ou le sommet du montage sur lequel elle repose. Les coïncidences typiques sont un fond, un mors fixe et une butée (trois points, 3-2-1).
 3. Réglez un décalage en millimètres ou une rotation en degrés si nécessaire, puis choisissez **Apply locate**. CamCraft refuse un placement qui met la pièce à l'intérieur du montage et en donne la raison.
 4. Le même placement peut être lancé depuis la ligne **Locate in fixture** de la pièce, sur la page du modèle.
 
@@ -43,7 +43,7 @@ Le modèle doit reposer avec sa face de montage vers le bas, sur la table de la 
 
 ## 6. Limites à connaître
 
-- **Ouverture du mors fixe.** Un modèle d'étau d'un fournisseur a une seule ouverture de mors. Modélisez-le à l'ouverture que vous utiliserez, ou utilisez les étaux paramétriques intégrés (livrés dans les PR #802, #788).
+- **Ouverture des mors non réglable.** Un modèle d'étau d'un fournisseur a une seule ouverture de mors. Modélisez-le à l'ouverture que vous utiliserez, ou utilisez les étaux paramétriques intégrés (livrés dans les PR #802, #788).
 - **Grille de trous de la plaque de montage.** Les plaques de montage intégrées placent les montages sur une grille de trous en une seule étape (livrées dans les PR #823, #819). Utilisez **Locate part…** pour placer un montage qui n'est pas sur une grille de plaque.
 - **Vérifiez les dégagements.** Le modèle n'est exact que dans la mesure du fichier du fournisseur. Vérifiez le dégagement par rapport au matériel réel avant une première coupe.
 

@@ -6,6 +6,19 @@ publishes as the release notes.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-22
+
+- New: **Tidy history** previews names and folders for a long row of steps, and **Apply tidy** makes the change. A step
+  with a default name is named after its body ("Table, cut 3"), and each run of two or more steps of one body goes
+  into a folder (a design with only one body gets no folder).
+  Names and folders that you made stay, and nothing is reordered. One Undo takes it all back (CamCraftLabs#989).
+- The preview also lists the steps that have a warning, with advice. The plugin does not repair them: at most it gives
+  such a step a name and a folder, as it does for the others.
+- Every body is measured before and after. If one changed, the whole change is taken back.
+- One run reads the details of at most 230 steps (sketches, steps after the timeline marker, and
+  linked or imported parts are not counted) and makes at most 230 changes. A larger design is refused, and the message gives its count.
+- The update needs no new SolidCraft permission.
+
 ## [0.1.2] - 2026-12-20
 
 - The Workshop listing gets its own page: what the plugin does, one captioned picture per step, and
