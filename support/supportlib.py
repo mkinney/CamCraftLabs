@@ -63,6 +63,27 @@ def load_posts(path):
     return data["camcraft_commit"], list(data["post"])
 
 
+def camcraft_date(path):
+    """The date of the CamCraft commit a generated list names (`camcraft_date`), or "" (CamCraftLabs#995)."""
+    return _load(path).get("camcraft_date", "")
+
+
+def post_choices(machines, post_names, type_=""):
+    """The posts a machine of machine type `type_` may pick when its own post is not enough.
+
+    A post is offered when its kind is not known (no machine file names it) or when some machine
+    file of this type names it: a mill is not offered a wire EDM post (CamCraftLabs#995). An empty
+    `type_` - the kind is not known, as for a machine that is not on the list - offers every post.
+    The filter needs no new data: the machine files carry the posts.
+    """
+    kinds = {}
+    for m in machines:
+        if m.get("post"):
+            kinds.setdefault(m["post"], set()).add(m["type"])
+    return sorted((n for n in post_names
+                  if not type_ or not kinds.get(n) or type_ in kinds[n]), key=str.lower)
+
+
 def load_checks(path):
     """Software checks by post name. A post that is not listed is "not checked"."""
     return {p["name"]: p for p in _load(path).get("post", [])}

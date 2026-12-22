@@ -45,6 +45,7 @@ notes = "Machine: Tormach 770MX, mill (VMC), automatic tool changer (ATC), inch 
 machine_type = "mill (VMC)"
 capabilities = ["3-axis", "rigid tapping", "flood, mist or air", "automatic tool changer"]
 materials = ["aluminium: 6061"]
+older_post = true
 
 [[report]]
 post = "Tormach PathPilot"
@@ -61,6 +62,7 @@ notes = "Machine: Tormach 770MX, mill (VMC), automatic tool changer (ATC), work 
 machine_type = "mill (VMC)"
 capabilities = ["3-axis", "rigid tapping", "flood, mist or air", "automatic tool changer"]
 materials = ["aluminium: 6061"]
+older_post = true
 
 [[report]]
 post = "Tormach PathPilot"
@@ -77,3 +79,4 @@ notes = "LABS-TP1 support test part, inch program, post Tormach PathPilot on Tor
 machine_type = "mill (VMC)"
 capabilities = ["3-axis", "rigid tapping", "flood, mist or air", "automatic tool changer"]
 materials = ["aluminium: 6061"]
+older_post = true

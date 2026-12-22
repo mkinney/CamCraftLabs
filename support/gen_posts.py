@@ -64,6 +64,7 @@ def golden_count(tree, stem):
 
 def render(repo, ref):
     commit = git(repo, "rev-parse", f"{ref}^{{commit}}").decode().strip()
+    date = git(repo, "log", "-1", "--format=%cs", commit).decode().strip()
     posts = parse_builtins(repo, commit)
     tree = git(repo, "ls-tree", "-r", "--name-only", commit, GOLDEN).decode().splitlines()
     lines = [
@@ -72,7 +73,9 @@ def render(repo, ref):
         "# sha256 = SHA-256 of assets/posts/<file> at that commit.",
         "# golden_programs = programs under crates/app/tests/golden/nc/<post file stem>/ and inch/<stem>/",
         "#   (a coverage count; a golden is a software check, never a tier).",
+        "# camcraft_date = the date of that commit (git log -1 --format=%cs, the commit's own timezone).",
         f'camcraft_commit = "{commit}"',
+        f'camcraft_date = "{date}"',
         "",
     ]
     seen = set()

@@ -88,7 +88,10 @@ def report_data(loaded):
         "m": [{"id": m["id"], "l": m["label"], "ni": m["nominal_inch"], "bi": m["band_inch"],
                "nm": m["nominal_mm"], "bm": m["band_mm"]} for m in ordered],
         "posts": {name: p["sha256"] for name, p in loaded["posts"].items()},
-        "machines": [[f"{m['vendor']} | {m['model']}", m.get("post", "")]
+        # Each machine: its `Vendor | Model` name, the post its file names, its type, and the
+        # posts it may pick beyond its own (CamCraftLabs#995: the page filters posts by machine).
+        "machines": [[f"{m['vendor']} | {m['model']}", m.get("post", ""), m["type"],
+                      sl.post_choices(loaded["machines"], loaded["posts"], m["type"])]
                      for m in sorted(loaded["machines"],
                                      key=lambda m: (m["vendor"].lower(), m["model"].lower()))],
     }
@@ -100,7 +103,8 @@ def report_data(loaded):
 # evaluation-site CSP (script-src 'self') allows it.
 REPORT_JS = """
 (function(){var el=document.getElementById('rp');if(!el||typeof RPD==='undefined')return;
-var out=document.getElementById('rp-out');
+var out=document.getElementById('rp-out'),why=document.getElementById('rp-why');
+var SHOWALL='Show all posts';
 function num(v){var s=v.toFixed(4);s=s.replace(/0+$/,'').replace(/\\.$/,'');return(s===''||s==='-')?'0':s;}
 function grade(vals){var units=[],res=[];
 for(var i=0;i<4;i++){var m=RPD.m[i],di=Math.abs(vals[i]-m.ni),dm=Math.abs(vals[i]-m.nm);
@@ -111,7 +115,24 @@ if(units.length!==1)return{error:'the four numbers do not agree on a unit'};
 return{units:units[0],res:res};}
 function machine(){var sel=document.getElementById('rp-machine').value;
 for(var i=0;i<RPD.machines.length;i++){if(RPD.machines[i][0]===sel)return RPD.machines[i];}
-return['',''];}
+return null;}
+function allPosts(){var names=Object.keys(RPD.posts);
+names.sort(function(a,b){return a.toLowerCase()<b.toLowerCase()?-1:a.toLowerCase()>b.toLowerCase()?1:0;});return names;}
+function fillPost(names,selected,empty){var sel=document.getElementById('rp-post');sel.innerHTML='';
+var o=document.createElement('option');o.value='';o.textContent=empty;sel.appendChild(o);
+for(var i=0;i<names.length;i++){var p=document.createElement('option');p.value=names[i];p.textContent=names[i];
+if(names[i]===selected)p.selected=true;sel.appendChild(p);}}
+function machineChanged(){var v=document.getElementById('rp-machine').value,m=machine();
+if(!v){fillPost([],'','Choose your machine first');why.textContent='';return;}
+if(v===OTHER){fillPost(allPosts(),'','Choose your post');
+why.textContent='Your machine is not on the list, so its kind is not known: every post is offered. Pick the post you cut with.';return;}
+if(m[1]){fillPost([m[1],SHOWALL],m[1],'Choose your post');
+why.textContent='The machine file names this post. Keep it, or pick Show all posts if you cut with another on purpose.';return;}
+fillPost(m[3],'','Choose your post');
+why.textContent='The machine file names no post for this machine: pick the post you cut with.';}
+function postChanged(){var m=machine();
+if(m&&document.getElementById('rp-post').value===SHOWALL){fillPost(m[3],'','Choose your post');
+why.textContent='You may use another post on purpose: pick the post you cut with.';}}
 function build(){var vals=[],bad=false;
 for(var i=0;i<4;i++){var el2=document.getElementById('rp-'+i);
 if(el2.value===''){bad=true;break;}vals.push(parseFloat(el2.value));if(isNaN(vals[i])){bad=true;break;}}
@@ -119,7 +140,9 @@ if(bad){out.textContent='Give all four measured numbers, in inches or in millime
 var g=grade(vals);
 if(g.error){out.textContent=g.error+'; check the unit of the numbers.';return;}
 var u=g.units,outids=[],post=document.getElementById('rp-post').value,mach=machine();
-var lines=[RPD.part+' support test part, '+u+' program, post '+post+' on '+(mach[0].split(' | ')[1]||mach[0])+'.','Measured with calipers:'];
+if(!post||post===SHOWALL){out.textContent='Choose your machine and the post you cut with.';return;}
+var mname=mach?(mach[0].split(' | ')[1]||mach[0]):'';
+var lines=[RPD.part+' support test part, '+u+' program, post '+post+(mname?' on '+mname:'')+'.','Measured with calipers:'];
 for(var i=0;i<4;i++){var r=g.res[i];
 lines.push('- '+r.l+' '+num(r.v)+' (nominal '+r.n.toFixed(3)+', band +/-'+r.b.toFixed(3)+'): '+(r.inb?'in band':'OUT of band by '+num(Math.abs(r.d))));
 if(!r.inb)outids.push(RPD.m[i].id);}
@@ -127,8 +150,8 @@ var tier=outids.length?RPD.t2:RPD.t1;
 lines.push('The bands propose '+tier+': '+RPD.rule);
 var notes=document.getElementById('rp-notes').value.trim().replace(/\\s+/g,' ');
 if(notes)lines.push("Reporter's notes: "+notes);
-var parts=[['post',post],['vendor',mach[0].split(' | ')[0]],['model',mach[0]],
-['machine_type',"As in CamCraft's machine file (known machines)"],['control',mach[1]],
+var parts=[['post',post],['vendor',mach?mach[0].split(' | ')[0]:''],['model',mach?mach[0]:''],
+['machine_type',mach?"As in CamCraft's machine file (known machines)":""],['control',mach?mach[1]:''],
 ['feature',RPD.feature],['tier',tier],['evidence','measured-part'],['material',RPD.material],
 ['release',RPD.release],['post_hash',RPD.posts[post]||''],['notes',lines.join('\\n')]];
 var url=RPD.repo+'/issues/new?template=support-report.yml';
@@ -141,23 +164,23 @@ a.textContent='Open the report form, filled in';
 var p2=document.createElement('p');p2.className='muted';
 p2.textContent='On GitHub add your handle, the NC software version and the tick box. A person accepts each report: the accepted row goes into the support record through support/intake.py in a pull request. A tier is not a safety certificate.';
 out.appendChild(p1);out.appendChild(a);out.appendChild(p2);}
+document.getElementById('rp-machine').onchange=machineChanged;
+document.getElementById('rp-post').onchange=postChanged;
 document.getElementById('rp-go').onclick=build;})();
 """
 
 
 def report_script(rd):
-    """The report form script of one build: the page's data, then REPORT_JS."""
-    return f"var RPD={json.dumps(rd, ensure_ascii=False)};{REPORT_JS}"
+    """The report form script of one build: the page's data, the Other label, then REPORT_JS."""
+    return f"var RPD={json.dumps(rd, ensure_ascii=False)};var OTHER={json.dumps(st.OTHER)};{REPORT_JS}"
 
 
-def report_section(rd, posts):
+def report_section(rd):
     """The four-number report form of the page (CamCraftLabs#105): the same fields the
     Discord /report takes; the script grades and builds the report link, and nothing is
-    sent anywhere until the reporter opens the link and submits on GitHub."""
-    post_opts = "".join(f'<option value="{escape(n)}">{escape(n)}</option>'
-                        for n in sorted((p["name"] for p in posts), key=str.lower))
-    machine_opts = "".join(f'<option value="{escape(opt)}">{escape(opt)}</option>'
-                           for opt, _ in rd["machines"])
+    sent anywhere until the reporter opens the link and submits on GitHub. The machine comes
+    first and picks the post (CamCraftLabs#995): nothing is chosen at the start."""
+    machine_opts = "".join(f'<option value="{escape(m[0])}">{escape(m[0])}</option>' for m in rd["machines"])
     fields = "".join(
         f'<label>{i + 1}. {escape(m["l"])} <input id="rp-{i}" type="number" step="any" min="0">'
         f'<small>({m["ni"]:.3f} +/-{m["bi"]:.3f} in / {m["nm"]:.3f} +/-{m["bm"]:.3f} mm)</small></label> '
@@ -169,8 +192,9 @@ form fills the support report for you: the post file hash, the CamCraft release,
 the tolerance bands give. The page runs the script; nothing is sent anywhere until you open the link and
 submit on GitHub.</p>
 <div id="rp">
-<p><label>Post <select id="rp-post">{post_opts}</select></label>
-<label>Machine <select id="rp-machine">{machine_opts}</select></label></p>
+<p><label>Machine <select id="rp-machine"><option value="">Choose your machine</option>{machine_opts}<option value="{escape(st.OTHER)}">{escape(st.OTHER)}</option></select></label>
+<label>Post <select id="rp-post"><option value="">Choose your machine first</option></select></label></p>
+<p><small id="rp-why"></small></p>
 <p>{fields}</p>
 <p><label>Notes <textarea id="rp-notes" rows="2" cols="60"></textarea></label></p>
 <p><button id="rp-go" type="button">Build the report link</button></p>
@@ -237,7 +261,7 @@ def post_row(post, rows, entry):
             f'<td class="sw">{check_cell(post, entry)}</td></tr>')
 
 
-def build(rows, posts, checks, commit, extra=None, site_commit=None, report=None):
+def build(rows, posts, checks, commit, extra=None, site_commit=None, report=None, date=""):
     """The page. With `site_commit` it is the evaluation-site form: banner, build commit, a link to the
     index, and style.css and filter.js as files beside it (see `site_files`). With `report` (the data of
     `report_data`) it carries the four-number report form (CamCraftLabs#105)."""
@@ -248,7 +272,7 @@ def build(rows, posts, checks, commit, extra=None, site_commit=None, report=None
     ft = "".join(f'<option value="{t}">{t}</option>' for t in sl.TIERS)
     body = "\n".join(post_row(p, rows, checks.get(p["name"])) for p in sorted(posts, key=lambda p: p["name"].lower()))
     extra_html = extra or ""
-    report_html = report_section(report, posts) if report else ""
+    report_html = report_section(report) if report else ""
     report_js = report_script(report) if report else ""
     if site_commit is None:
         csp = "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"
@@ -270,7 +294,7 @@ If the output of a post is unsafe, file a bug first: say so in its first line.</
 <p><b>A software check is not a cut.</b> A golden test, nc-lint or a read-back with another interpreter
 never raises a tier. The tier comes only from accepted reports; with no accepted report a post is Pending.</p>
 <p><b>A tier counts only for the machine it was reported on.</b> Other machines on the same post stay Pending until they have a report of their own.</p></div>
-{report_html}<p>Posts: the {len(posts)} names in <code>BUILTINS</code> of NeoTech/Camcraft at commit <code>{escape(commit[:12])}</code>.
+{report_html}<p>Posts: the {len(posts)} names in <code>BUILTINS</code> of NeoTech/Camcraft at commit <code>{escape(commit[:12])}</code>{f" ({escape(date)})" if date else ""}.
 Platinum, Gold and Native need a measured part; an air cut or a simulator supports Silver at most.
 When two current reports disagree, the page shows the worse tier and both reports.
 When a post file changes, its older reports stay visible and no longer set the tier.</p>
@@ -320,6 +344,7 @@ def main():
         ap.error("--site needs --commit")
     d = Path(args.data)
     commit, posts = sl.load_posts(d / "posts.toml")
+    date = sl.camcraft_date(d / "posts.toml")
     rows = sl.load_rows(d / "support.toml")
     checks = sl.load_checks(d / "software-checks.toml")
     types, caps = st.load_capabilities(d / "capabilities.toml")
@@ -338,7 +363,7 @@ def main():
              + ps.status_section(status_rows, asks))
     report = report_data(reportlib.load(d))
     html = build(rows, posts, checks, commit, extra, site_commit=args.commit if args.site else None,
-                 report=report)
+                 report=report, date=date)
     lost = missing_names(html, posts)
     if lost:
         print(f"the page does not list: {lost}", file=sys.stderr)

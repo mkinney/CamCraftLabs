@@ -104,7 +104,8 @@ class ReportFormTests(unittest.TestCase):
         self.assertEqual(rd["t1"], "Gold")
         self.assertEqual(rd["t2"], "Silver")
         self.assertIn("Tormach PathPilot", rd["posts"])
-        self.assertIn(["Tormach | Tormach 770MX", "Tormach PathPilot"], rd["machines"])
+        self.assertIn(["Tormach | Tormach 770MX", "Tormach PathPilot", "mill (VMC)"],
+                      [m[:3] for m in rd["machines"]])
         self.assertEqual(rd["release"], COMMIT[:12])
         self.assertEqual(rd["feature"], "3-axis-contour")
         self.assertEqual(rd["material"], "aluminium: 6061")

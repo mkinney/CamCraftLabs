@@ -4,7 +4,9 @@
 # capabilities: only what the file shows. `unconfirmed`: what it cannot show; a reporter confirms it.
 # travels_mm: the length of each linear axis. max_rpm: the highest spindle speed in the file.
 # not listed (older layout or no machine type): 3axis-vmc.mch
-camcraft_commit = "7cf7b86ffbaf314dd85d594fabda23fed4c0ee03"
+# camcraft_date = the date of that commit (git log -1 --format=%cs, the commit's own timezone).
+camcraft_commit = "e767994f797a591df620ff079fbc1b6fbdfd6f39"
+camcraft_date = "2026-12-22"
 
 [[machine]]
 file = "ac-trunnion-mach4.mch"
@@ -25,6 +27,14 @@ type = "wire EDM"
 post = ""
 capabilities = ["wire taper"]
 travels_mm = { U = 140, V = 140 }
+
+[[machine]]
+file = "brother-hs70a.mch"
+vendor = "Brother"
+model = "Brother HS-70A"
+type = "wire EDM"
+post = "Brother HS Wire EDM"
+capabilities = ["wire taper"]
 
 [[machine]]
 file = "carbide3d-shapeoko-5-pro-2x2.mch"
@@ -281,6 +291,17 @@ max_rpm = 24000
 travels_mm = { X = 600, Y = 600, Z = 200 }
 
 [[machine]]
+file = "linuxcnc-4axis.mch"
+vendor = "Generic"
+model = "LinuxCNC 4-axis"
+type = "mill (VMC)"
+post = "LinuxCNC"
+capabilities = ["3-axis", "flood, mist or air"]
+max_rpm = 24000
+travels_mm = { X = 600, Y = 600, Z = 200 }
+unconfirmed = ["rotary axis A (indexing or simultaneous)"]
+
+[[machine]]
 file = "makera-carvera-air.mch"
 vendor = "Makera"
 model = "Makera Carvera Air"
@@ -413,7 +434,7 @@ model = "Sodick ALC400G"
 type = "wire EDM"
 post = ""
 capabilities = ["wire taper"]
-travels_mm = { U = 150, V = 150, X = 400, Y = 300 }
+travels_mm = { U = 150, V = 150, X = 800, Y = 600 }
 
 [[machine]]
 file = "sodick-aq600l.mch"
@@ -422,7 +443,7 @@ model = "Sodick AQ600L"
 type = "wire EDM"
 post = "Sodick Wire EDM (LN2W)"
 capabilities = ["wire taper"]
-travels_mm = { U = 80, V = 80, X = 600, Y = 400 }
+travels_mm = { U = 80, V = 80, X = 1200, Y = 800 }
 
 [[machine]]
 file = "tilthead.mch"
@@ -545,6 +566,17 @@ max_rpm = 10000
 travels_mm = { X = 711.2, Y = 381, Z = 673.1 }
 
 [[machine]]
+file = "tormach-770mx-microarc4-right.mch"
+vendor = "Tormach"
+model = "Tormach 770MX + microARC 4 (right side)"
+type = "mill (VMC)"
+post = "Tormach PathPilot"
+capabilities = ["3-axis", "rigid tapping", "flood, mist or air", "automatic tool changer"]
+max_rpm = 10000
+travels_mm = { X = 711.2, Y = 381, Z = 673.1 }
+unconfirmed = ["rotary axis A (indexing or simultaneous)"]
+
+[[machine]]
 file = "tormach-770mx-microarc4.mch"
 vendor = "Tormach"
 model = "Tormach 770MX + microARC 4"
@@ -593,7 +625,7 @@ type = "mill (VMC)"
 post = ""
 capabilities = ["3-axis", "flood, mist or air"]
 max_rpm = 4500
-travels_mm = { X = 914.4, Y = 482.6, Z = 838.2 }
+travels_mm = { X = 914.4, Y = 482.6, Z = 825.5 }
 
 [[machine]]
 file = "tormach-pcnc1100-s2.mch"
@@ -603,7 +635,7 @@ type = "mill (VMC)"
 post = ""
 capabilities = ["3-axis", "flood, mist or air"]
 max_rpm = 5140
-travels_mm = { X = 914.4, Y = 482.6, Z = 838.2 }
+travels_mm = { X = 914.4, Y = 482.6, Z = 825.5 }
 
 [[machine]]
 file = "tormach-pcnc1100-s3.mch"
@@ -613,7 +645,7 @@ type = "mill (VMC)"
 post = ""
 capabilities = ["3-axis", "flood, mist or air"]
 max_rpm = 5140
-travels_mm = { X = 914.4, Y = 482.6, Z = 838.2 }
+travels_mm = { X = 914.4, Y = 482.6, Z = 825.5 }
 
 [[machine]]
 file = "tormach-pcnc440.mch"

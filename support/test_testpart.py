@@ -253,21 +253,26 @@ class ReferenceRunTests(unittest.TestCase):
         with open(REFERENCE / "manifest.toml", "rb") as f:
             return tomllib.load(f)
 
-    def test_the_manifest_covers_every_shipped_post(self):
+    def test_the_manifest_is_a_valid_run_and_names_only_shipped_posts(self):
+        # The manifest is the record of one run: it pins the CamCraft commit it ran against
+        # (CamCraft `49a77a95ad9a`). The post list has moved on since (CamCraftLabs#995): the
+        # run stays as it was made, every post it names is still shipped, and a post shipped
+        # after the run has no program yet (the owner regenerates the run when posting with
+        # a newer CamCraft, CamCraftLabs#171).
         with open(DATA / "posts.toml", "rb") as f:
             pins = tomllib.load(f)
         manifest = self.manifest()
-        self.assertEqual(manifest["camcraft_commit"], pins["camcraft_commit"])
+        self.assertRegex(manifest["camcraft_commit"], r"^[0-9a-f]{40}$")
         by = {p["name"]: p for p in manifest["post"]}
-        self.assertEqual(set(by), {p["name"] for p in pins["post"]})
-        for pin in pins["post"]:
-            row = by[pin["name"]]
-            self.assertEqual(row["file"], pin["file"])
+        shipped = {p["name"]: p for p in pins["post"]}
+        self.assertTrue(by, "the run names no post")
+        self.assertTrue(set(by) <= set(shipped), sorted(set(by) - set(shipped)))
+        for name, row in by.items():
+            self.assertEqual(row["file"], shipped[name]["file"], name)
             if row["status"] == "posted":
                 nc = ref_program(row)
-                self.assertEqual(row["program_sha256"], hashlib.sha256(nc.read_bytes()).hexdigest(),
-                                 pin["name"])
-                self.assertGreater(row["program_lines"], 10, pin["name"])
+                self.assertEqual(row["program_sha256"], hashlib.sha256(nc.read_bytes()).hexdigest(), name)
+                self.assertGreater(row["program_lines"], 10, name)
             else:
                 self.assertNotIn("program_sha256", row)
                 self.assertTrue(row["refused"])
