@@ -77,8 +77,12 @@ pub fn literals(source: &str) -> Vec<(usize, String)> {
 pub fn reads_as_text(literal: &str) -> bool {
     let mut bare = String::new();
     let mut depth = 0usize;
-    for c in literal.chars() {
+    let mut chars = literal.chars().peekable();
+    while let Some(c) = chars.next() {
         match c {
+            '{' if depth == 0 && chars.peek() == Some(&'{') => {
+                chars.next();
+            }
             '{' => depth += 1,
             '}' => depth = depth.saturating_sub(1),
             _ if depth == 0 => bare.push(c),
