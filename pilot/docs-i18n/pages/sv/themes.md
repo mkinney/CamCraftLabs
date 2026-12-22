@@ -42,7 +42,7 @@ Inläsaren avvisar en fil vid namn när en färg inte är `#rrggbb` eller `#rrgg
 | `cube_label` | Etikett för en sida på vykuben |
 | `cube_glyph_on` | Glyf för en navigeringsknapp som är på |
 | `cube_glyph_off` | Glyf för en navigeringsknapp som är av |
-| `viewport_hint` | Styrsystemstips i hörnet av 3D-vyn |
+| `viewport_hint` | Tips om reglagen i hörnet av 3D-vyn |
 | `marker_stem` | Stam för verktygsmarkören under uppspelning |
 | `marker_ring` | Ring för verktygsmarkören under uppspelning |
 | `marker_dot` | Centrumprick för verktygsmarkören under uppspelning |
@@ -60,22 +60,22 @@ Inläsaren avvisar en fil vid namn när en färg inte är `#rrggbb` eller `#rrgg
 | `plate_hole` | Hålkors samt rad- och kolumnnamn på en fixturplatta |
 | `plate_dowel` | Styrpinnens romber på en fixturplatta |
 | `gcode_line` | Rörelsen för den valda G-kodraden, i 3D-vyn |
-| `tool_ground` | Bakgrund för förhandsvisningarna av verktyg, stålhållare och profil |
+| `tool_ground` | Bakgrund för förhandsvisningarna av verktyg, verktygshållare och profil |
 | `tool_axis` | Centrumlinje för en verktygsförhandsvisning |
 | `tool_grid` | Nivålinjer för förhandsvisningen av verktygsprofilen |
 | `tool_flute` | Skärband för en verktygsförhandsvisning |
 | `tool_shank` | Skaft för en verktygsförhandsvisning och för en biblioteksminiatyr |
-| `tool_body` | Stålhållarens kropp i en förhandsvisning av verktyg eller stålhållare |
-| `tool_edge` | Kontur för en förhandsvisning av verktyg eller stålhållare |
-| `tool_holder` | Stålhållarens kontur i verktygsprofilen och verktygsförhandsvisningen; dess fyllning är den här färgen, delvis transparent |
-| `tool_note` | Noter och etiketter i förhandsvisningarna av verktyg och stålhållare |
-| `tool_dim` | Måttlinjer för stålhållaren och sidovyerna |
-| `thumb_flute` | Skärande del av en miniatyr i verktygstabellen |
+| `tool_body` | Verktygshållarens kropp i en förhandsvisning av verktyg eller verktygshållare |
+| `tool_edge` | Kontur för en förhandsvisning av verktyg eller verktygshållare |
+| `tool_holder` | Verktygshållarens kontur i verktygsprofilen och verktygsförhandsvisningen; dess fyllning är den här färgen, delvis transparent |
+| `tool_note` | Noter och etiketter i förhandsvisningarna av verktyg och verktygshållare |
+| `tool_dim` | Måttlinjer för verktygshållaren och sidovyerna |
+| `thumb_flute` | Skärande del av en miniatyr i verktygsbiblioteket |
 | `tool_model_flute` | Skärande del (spånspår) av 3D-förhandsvisningen av verktyget, skuggad av ljuset |
 | `tool_model_shank` | Skaft på 3D-förhandsvisningen av verktyget, skuggat av ljuset |
-| `tool_model_holder` | Stålhållare på 3D-förhandsvisningen av verktyget, skuggad av ljuset |
-| `bad_ink` | Ett avvisat värde eller ett skär som inte kan arbeta: text och kontur |
-| `warn_ink` | En varning för verktygsuppsättningen |
+| `tool_model_holder` | Verktygshållare på 3D-förhandsvisningen av verktyget, skuggad av ljuset |
+| `bad_ink` | Ett avvisat värde eller ett skärverktyg som inte kan arbeta: text och kontur |
+| `warn_ink` | En varning för det sammansatta verktyget |
 | `mount_axis` | Spindelaxel på sidan för verktygskroppen, och svarvens längsgående pil |
 | `mount_radial` | Svarvens radiella pil på sidan för verktygskroppen |
 | `mount_tip` | Prick för verktygsspetsen på sidan för verktygskroppen |
@@ -84,7 +84,7 @@ Inläsaren avvisar en fil vid namn när en färg inte är `#rrggbb` eller `#rrgg
 | `close_hover` | Hovringsfyllning för ett flytande fönsters stängningsknapp |
 | `close_ink` | Korset på en hovrad stängningsknapp |
 
-Ett tema anger inte färgerna som bär en betydelse: bedömningsfärgerna för en simulering (ren, kvarvarande, kollision, inte bedömd), rörelseslagen (matning, snabbmatning, dykning), markeringen, begränsningsrollerna och varnings-, fel- och saknad text på sidorna. Varje färgseendeläge (Vyinställningar) har sin egen fasta uppsättning, och varje uppsättning testas så att dessa färger hålls isär för det ögat. En temafil med en sådan nyckel avvisas med "unknown token" (okänd token).
+Ett tema anger inte färgerna som bär en betydelse: bedömningsfärgerna för en simulering (ren, kvarvarande, inskärning i detaljen, inte bedömd), rörelseslagen (matning, snabbmatning, dykning), markeringen, begränsningsrollerna och varnings-, fel- och saknad text på sidorna. Varje färgseendeläge (Vyinställningar) har sin egen fasta uppsättning, och varje uppsättning testas så att dessa färger hålls isär för det ögat. En temafil med en sådan nyckel avvisas med "unknown token" (okänd token).
 
 ## Geometri (`geometry`, i punkter)
 
@@ -92,7 +92,7 @@ För att göra hela UI större eller mindre, ändra inte de här storlekarna. An
 
 | Inställning | Vad den ändrar | Intervall |
 |---|---|---|
-| `radius_widget` | Hörnradie för kontrollsystem och menyfliksceller | 0 till 12 |
+| `radius_widget` | Hörnradie för reglage och menyfliksceller | 0 till 12 |
 | `radius_window` | Hörnradie för fönster | 0 till 24 |
 | `radius_menu` | Hörnradie för menyer och listor | 0 till 24 |
 | `item_spacing_x`, `item_spacing_y` | Mellanrum mellan objekt | 0 till 32 |
