@@ -47,7 +47,18 @@ except (OSError, UnicodeError) as error:
 ' "$list"
 # Reserve a new run directory atomically. Reusing one can mix earlier interpreter
 # evidence with a failed or incomplete run; even an empty existing directory is refused.
-mkdir -p -- "$(dirname -- "$3")"
+# Name inaccessible parents before output reservation or tool startup.
+python3 -I -c 'import sys
+from pathlib import Path
+parent = Path(sys.argv[1]).parent
+try:
+    parent.mkdir(parents=True, exist_ok=True)
+except OSError as error:
+    print(f"postcheck: cannot create output parent {parent}: {error.strerror}; "
+          "choose a writable directory and retry "
+          "(docs/tools/postcheck-output-parent.md)", file=sys.stderr)
+    sys.exit(2)
+' "$3"
 # Use the syscall via Python (already needed for compare.py): some mkdir utilities
 # accept an existing directory when concurrent callers race to create it. Python prints
 # the physical path of the directory it created, as raw bytes, and every later write goes
@@ -56,11 +67,19 @@ mkdir -p -- "$(dirname -- "$3")"
 if ! out=$(python3 -I -c 'import os, sys
 try:
     os.mkdir(sys.argv[1])
-except OSError:
-    sys.exit(1)
+except FileExistsError:
+    print("postcheck: output must be a new directory; choose a fresh output path",
+          file=sys.stderr)
+    sys.exit(2)
+except OSError as error:
+    from pathlib import Path
+    parent = Path(sys.argv[1]).parent
+    print(f"postcheck: cannot create output in parent {parent}: {error.strerror}; "
+          "choose a writable directory and retry "
+          "(docs/tools/postcheck-output-parent.md)", file=sys.stderr)
+    sys.exit(2)
 sys.stdout.buffer.write(os.fsencode(os.path.realpath(sys.argv[1])) + b"/")
 ' "$3"); then
-  echo "postcheck: output must be a new directory; choose a fresh output path" >&2
   exit 2
 fi
 out=${out%/}
