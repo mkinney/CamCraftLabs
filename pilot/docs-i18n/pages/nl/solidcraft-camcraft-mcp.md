@@ -8,7 +8,7 @@
 
 Eén externe MCP-client, zoals Claude Code, kan in één gesprek verbinding maken met beide desktopapps. SolidCraft maakt het stuk. CamCraft importeert de opgeslagen geometrie en maakt het programma voor de sneden ervan. Dit is niet de ingebouwde AI Chat van CamCraft die als SolidCraft-client optreedt.
 
-Deze gids gebruikt lokale bestanden en twee zichtbare desktopvensters. De gids stopt bij softwareverificatie. De gids laat geen machine draaien en legt geen machineveiligheid vast. De opdrachtvoorbeelden zijn gecontroleerd aan de hand van bron en help, niet uitgevoerd als een volledige sessie met twee apps. Gebruik de gereedschapsschema's van uw geïnstalleerde versies.
+Deze gids gebruikt lokale bestanden en twee zichtbare desktopvensters. De gids stopt bij softwareverificatie. De gids laat geen machine draaien en toont niet aan dat de machine veilig is. De opdrachtvoorbeelden zijn gecontroleerd aan de hand van bron en help, niet uitgevoerd als een volledige sessie met twee apps. Gebruik de gereedschapsschema's van uw geïnstalleerde versies.
 
 ## Verbind beide vensters
 

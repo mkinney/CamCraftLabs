@@ -63,6 +63,15 @@ asked for *correctie* where the glossary's *lengtecorrectie* is tool length only
   glossary word; the review of the pull request had it changed. Now this segment and seven labels of the themes page
   say *gereedschapshouder*, with `holder` declared another sense (proposal 8).
 
+**Meaning check in the review (2026-12-22).** All 451 segments were read again against the English, for changed
+meaning only. 17 segments were corrected. The ones that touch an instruction:
+
+- Agie: a catcher alone still lets the offcut move. The page could be read as "only a catcher lets it move".
+- Agie: there is no pause before the separation cut (*scheidingssnede*) that frees the piece.
+- Brother: press [HOLD] when a nozzle comes near a clamp (*in de buurt van*), not when it reaches one.
+- Brother: the operator severs the wire (*doorknippen*); *draad snijden* is cutting a screw thread.
+- A datum is a *referentiepunt*; the glossary word *referentie-oppervlakte* is a surface (declared another sense).
+
 **Corrections.** The flags missed real faults in the same segments. 22 segments were corrected: 15 flagged ones and 7
 others with the same fault.
 

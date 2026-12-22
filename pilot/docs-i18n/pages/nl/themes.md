@@ -42,7 +42,7 @@ De lader weigert een bestand op naam wanneer een kleur niet `#rrggbb` of `#rrggb
 | `cube_label` | Label van een vlak van de weergavekubus |
 | `cube_glyph_on` | Glyph van een navigatieknop die aan staat |
 | `cube_glyph_off` | Glyph van een navigatieknop die uit staat |
-| `viewport_hint` | Hint van de besturing in de hoek van de 3D-weergave |
+| `viewport_hint` | Bedieningshint in de hoek van de 3D-weergave |
 | `marker_stem` | Steel van de gereedschapsmarkering tijdens het afspelen |
 | `marker_ring` | Ring van de gereedschapsmarkering tijdens het afspelen |
 | `marker_dot` | Middenstip van de gereedschapsmarkering tijdens het afspelen |
@@ -84,7 +84,7 @@ De lader weigert een bestand op naam wanneer een kleur niet `#rrggbb` of `#rrggb
 | `close_hover` | Hover-vulling van de sluitknop van een zwevend venster |
 | `close_ink` | Het kruis op een sluitknop bij zweven |
 
-Een thema stelt de kleuren die een betekenis dragen niet in: de beoordelingskleuren van een simulatie (schoon, restmateriaal, guts, niet beoordeeld), de soorten beweging (voeding, ijlgang, insteken), de selectie, de rollen van de begrenzing, en de waarschuwingstekst, de fouttekst en de ontbrekende tekst van de pagina's. Elke kleurzienmodus (weergavevoorkeuren) heeft een eigen vaste set, en elke set wordt getest zodat deze kleuren voor dat oog uit elkaar blijven. Een themabestand met zo'n sleutel wordt geweigerd met "unknown token" (onbekend token).
+Een thema stelt de kleuren die een betekenis dragen niet in: de beoordelingskleuren van een simulatie (schoon, restmateriaal, insnijding in het stuk, niet beoordeeld), de soorten beweging (voeding, ijlgang, insteken), de selectie, de rollen van de begrenzing, en de waarschuwingstekst, de fouttekst en de ontbrekende tekst van de pagina's. Elke kleurzienmodus (weergavevoorkeuren) heeft een eigen vaste set, en elke set wordt getest zodat deze kleuren voor dat oog uit elkaar blijven. Een themabestand met zo'n sleutel wordt geweigerd met "unknown token" (onbekend token).
 
 ## Geometrie (`geometry`, in punten)
 

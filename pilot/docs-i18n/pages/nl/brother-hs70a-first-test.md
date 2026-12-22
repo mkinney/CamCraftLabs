@@ -45,12 +45,12 @@ M02
 De offset van 0.165 mm is de voorbeeldconditie (0.25 mm draad, 0.04 mm spleet).
 
 - `G92 X Y` zegt "the wire stands on this point now" (de draad staat nu op dit punt). U plaatst de draad daar voor de start van de cyclus (joggen, kant zoeken of gat centreren, draad verticaal), zoals de bedieningshandleiding van de HS-70A beschrijft voor het bewerkingsstartpunt.
-- Het programma stopt (`M00`) om u de draad te laten inrijgen en de conditie te laden, en nogmaals om u de draad te laten snijden en de prop te verwijderen.
+- Het programma stopt (`M00`) om u de draad te laten inrijgen en de conditie te laden, en nogmaals om u de draad te laten doorknippen en de prop te verwijderen.
 - Geen `F`-woord: de conditie stelt de snijsnelheid in.
 - Geen `G41` / `G42`: de draadoffset (straal van de draad plus vonkspleet) zit al in de baan. Zet de offset van de besturing op nul, of roep geen offsetregister aan.
 - Bogen zijn `G2` / `G3` met `I J` gemeten vanaf de start van de boog.
 
-## Voor de eerste test
+## Vóór de eerste test
 
 1. Open de machine-editor op "Brother HS-70A". Voer de slag in X, Y, U en V van uw machine in. De handleidingen geven ze niet, dus het bestand heeft er geen.
 2. Vervang de voorbeeldcondities `1` en `2`: stel de diameter van de draad en de vonkspleet van de conditie die u op de besturing laadt in. De baanoffset is de helft van de diameter van de draad plus de spleet. Met de voorbeeldgetallen is de maat van het stuk fout.
@@ -73,14 +73,14 @@ De offset van 0.165 mm is de voorbeeldconditie (0.25 mm draad, 0.04 mm spleet).
 2. Rijg de draad niet in. Houd het bewerkingsvermogen ([ELEC]) en het water uit.
 3. Zet de geleidingen op het startpunt.
 4. Draai het programma in de modus MEM met een langzame voeding (droogloopmodus of de laagste snelheid van de tafel). Druk bij elke `M00` opnieuw op [START].
-5. Let op dat de geleidingen het vierkant volgen. Stop met [HOLD] als een sproeier bij een klem komt.
+5. Let op dat de geleidingen het vierkant volgen. Stop met [HOLD] als een sproeier in de buurt van een klem komt.
 
 ## Stap 3 - het vierkant in schroot snijden
 
 1. Gebruik een milde conditie uit uw eigen conditietabel (laag vermogen).
 2. Rijg de draad in op het startpunt, draad verticaal.
 3. Draai het programma. Laad bij de eerste `M00` de conditie en druk daarna op [START].
-4. Na de snede, bij de tweede `M00`, snijd de draad en verwijder de prop.
+4. Na de snede, bij de tweede `M00`, knip de draad door en verwijder de prop.
 5. Meet het vierkant. Meld de maat die u hebt gemeten en de draad, de spleet en de draadoffset die u hebt gebruikt.
 
 ## Postopties om te proberen als de besturing een woord weigert
@@ -103,7 +103,7 @@ Beantwoord alstublieft elk ervan in de issue of de PR, met de alarmtekst als er 
 3. Accepteert hij `G92 X Y`? Zo niet, welke code stelt het startpunt in?
 4. Accepteert hij `%` en een `O`-regel in een bestand?
 5. Welke code roept een opgeslagen conditie aan (`G210 U<n>`)? Of stelt u condities alleen in op het scherm?
-6. Met AWT: welke M-code rijgt de draad in (M522?) en welke M-code snijdt hem?
+6. Met AWT: welke M-code rijgt de draad in (M522?) en welke M-code knipt hem door?
 7. Welke code zet de coniciteit aan, en welk woord geeft de hoek? (De post weigert coniciteit totdat dit bekend is.)
 8. Gebruikt uw werkplaats `G41` / `G42 H<n>` (de draadoffset van de besturing)?
 9. Accepteert de besturing `M01`? (De post schrijft `M00` bij elke stop.)
