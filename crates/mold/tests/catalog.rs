@@ -20,9 +20,25 @@ use serde_json::json;
 use std::collections::BTreeSet;
 use std::path::Path;
 
-/// The files whose texts are still in the code. Take a file out when its texts move to the
-/// catalog; a new file writes its texts there from the start.
-const NOT_YET: [&str; 3] = ["cast_junction.rs", "cast_part.rs", "rules.rs"];
+/// Each pending module owns its exemption file; migrating it removes only that file.
+fn pending() -> BTreeSet<String> {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    std::fs::read_dir(root.join("tests/catalog_pending"))
+        .expect("pending catalog directory")
+        .filter_map(|entry| {
+            let entry = entry.expect("pending catalog entry");
+            assert!(entry.file_type().expect("entry type").is_file());
+            let name = entry.file_name().into_string().expect("UTF-8 module name");
+            if name == "README.md" {
+                return None;
+            }
+            let module = name.strip_suffix(".txt").expect(".txt exemption file");
+            assert!(module.ends_with(".rs"), "expected Rust module: {name}");
+            assert!(root.join("src").join(module).is_file(), "no source: {name}");
+            Some(module.to_owned())
+        })
+        .collect()
+}
 
 /// What reads as words but is no text, as (file, literal): the angle of a SolidCraft step, a
 /// path in a serde attribute, the name of a body that a later step of the script asks for, and the
@@ -72,9 +88,10 @@ fn code() -> Vec<(String, usize, String)> {
 #[test]
 fn no_text_is_written_in_the_code_of_a_moved_file() {
     let code = code();
+    let pending = pending();
     let wrong: Vec<String> = code
         .iter()
-        .filter(|(file, _, s)| is_text(s) && !NOT_YET.contains(&file.as_str()))
+        .filter(|(file, _, s)| is_text(s) && !pending.contains(file))
         .map(|(file, line, s)| format!("{file}:{line}: \"{s}\""))
         .collect();
     assert!(
@@ -82,14 +99,9 @@ fn no_text_is_written_in_the_code_of_a_moved_file() {
         "move these texts to src/catalog/en.rs:\n{}",
         wrong.join("\n")
     );
-    for known in NOT_YET {
+    for known in &pending {
         let still = code.iter().any(|(f, _, s)| f == known && is_text(s));
-        // Junction extraction has its own strict guard in cast_junction_catalog.rs;
-        // leave the shared pending list unchanged while catalog migrations overlap.
-        assert!(
-            still || known == "cast_junction.rs",
-            "{known} has no text in its code: take it out"
-        );
+        assert!(still, "{known} has no text in its code: take it out");
     }
 }
 
