@@ -9,7 +9,9 @@ use crate::sample::{Field, dist};
 use machinability::geom::{V, add, scale};
 
 /// Adds to `found` the steps that the samples of `normal` show and that have no step of
-/// `found` within `reach` mm.
+/// `found` within `reach` mm. With samples as wide apart as those of `normal`, neither ones are the
+/// better ones, so there a smaller step of `found` does not count: the row gives the larger change.
+/// Finer samples decide the change themselves.
 pub(crate) fn add_missed(
     normal: &Field,
     (taper, top, reach): (f64, f64, f64),
@@ -19,10 +21,12 @@ pub(crate) fn add_missed(
     let middle = |f: &Field, s: &Step| scale(add(f.samples[s.0].p, f.samples[s.1].p), 0.5);
     let mids: Vec<V> = pairs.iter().map(|s| middle(field, s)).collect();
     let grid = Grid::new(mids.iter().copied().enumerate(), reach);
+    let finer = field.spacing < normal.spacing;
     for step in steps(normal, taper, top) {
         let at = middle(normal, &step);
         let near = grid.around(at, reach);
-        if near.into_iter().any(|k| dist(mids[k], at) <= reach) {
+        let there = |k: usize| dist(mids[k], at) <= reach && (finer || pairs[k].2 >= step.2);
+        if near.into_iter().any(there) {
             continue;
         }
         let (i, j, change, d) = step;

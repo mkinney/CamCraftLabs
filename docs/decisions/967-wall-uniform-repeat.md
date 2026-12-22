@@ -134,6 +134,11 @@ is no such test any more: a step of the normal samples with no found step within
 main. `compound_angle` has its row back. A test with rays from a flat was tried, and still lost steps
 on tubes, where the two points stand on two flats of the curved face.
 
+The largest change. On a part without a second look, both sets of samples are as wide apart, and the
+normal ones can show a larger change at the same place. That step then counts too, and the row gives
+its change. Where finer samples were taken, they decide the change. Taking the larger one there as
+well was tried: the numbers of the fluted cup then change when it moves or turns.
+
 Dropped: wider windows, or windows that grow with the spacing (they join steps of other features, and
 the places still wander), and the grouping by copies of 7a780e47, which compared every pair of
 places and so still failed when one place had no match.
