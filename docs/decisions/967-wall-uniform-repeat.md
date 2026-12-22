@@ -15,7 +15,7 @@ resolves into exactly one step (change 1.81 to 2.24 mm within 1.09 to 2.99 mm, t
 within 18 % of 22.5 degrees apart).
 
 Then the rows: `walls::uniform` groups the findings that stand at the same distance from the pull
-axis and within `REPEAT_JOIN_MM` (7.5 mm) of each other along it into one row: the worst value
+axis and near each other along it (the exact test is in "Review change") into one row: the worst value
 (the largest change, as the existing cluster already reports), the number of places and all the
 faces. A group of three or more places whose angles about the pull axis are equally spaced within
 `REGULAR_SHARE` (25 %) of the mean gap says "every X degrees around the pull axis"; the others say
@@ -55,12 +55,19 @@ the mean of its places, which lands near the axis when the cluster chains around
 grouping leaves it as its own row. The 7.5 mm window is fixed: on a part much larger than the cup
 (spacing above about 1.5 mm) the places of one feature can fall outside it and stay split.
 
-**Cost to change.** `REPEAT_JOIN_MM` and `REGULAR_SHARE` are one constant each in `walls.rs`;
+**Cost to change.** `REPEAT_JOIN_MM` and `REGULAR_SHARE` are one constant each in `repeat.rs`;
 `MAX_SAMPLES` is one in `sample.rs`. Lowering the cap returns the coarse behaviour and its
 artefacts; extending the grouping to another rule is a pass over that rule's hits with the same
 polar signature.
 
-**Review change.** Places are one group only when every pair of them is at the same distance from
-the pull axis (7.5 mm), within 13 mm of each other along it, and on matching faces: the same
-faces, or faces of one kind and one area (2 %). The 13 mm is our own choice, from the 12.1 mm that
-the sampled places of the cup's 16 flutes span. Steps of other features no longer chain into one row.
+**Review change.** Places are one group only when every pair of them passes all of these tests
+(`repeat.rs`), so steps of other features do not chain into one row:
+
+- the same distance from the pull axis (7.5 mm), and within 13 mm of each other along it. The
+  13 mm is our own choice, from the 12.1 mm that the sampled places of the cup's 16 flutes span;
+- at least 5 mm of arc apart around the axis. Two steps one above the other at one angle are two
+  steps, not a repeat about the axis;
+- about the same change: the smaller is at least 75 % of the larger (the cup's flutes measure 1.81
+  to 2.24 mm). A smaller step keeps its own row, so its measure is not hidden;
+- matching faces: the faces pair up by kind and area (2 %), in any order. The face numbers do not
+  count, so the same shape gives the same rows from any export.

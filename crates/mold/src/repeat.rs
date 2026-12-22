@@ -1,6 +1,8 @@
 //! When two places of MOLD-WALL-UNIFORM are the same feature repeated about the pull axis
 //! (CamCraftLabs#967). Provenance: our own rule; no outside source.
 
+use std::f64::consts::TAU;
+
 /// Findings of this rule that repeat over a regular pattern about the pull axis are one row
 /// (CamCraftLabs#967): the worst value, the number of places and all the faces. Two findings are
 /// the same repeated feature when they stand at the same distance from the pull axis and within
@@ -10,6 +12,14 @@ const REPEAT_JOIN_MM: f64 = 7.5;
 /// one step wander: the 16 flutes of the fluted cup of CamCraftLabs#966 span 12.1 mm. Only places
 /// on matching faces get this window (see `rings`), so steps of other features stay apart.
 const REPEAT_SPAN_MM: f64 = 13.0;
+/// Around the pull axis two places of one group are at least this many mm of arc apart: nearer
+/// places are one above the other or side by side, which is not a repeat about the axis.
+const REPEAT_ARC_MM: f64 = 5.0;
+/// The smaller wall change of two places is at least this share of the larger one, or they are
+/// not the same step (our own choice: the 16 flutes of the cup measure 1.81 to 2.24 mm).
+const CHANGE_SHARE: f64 = 0.75;
+/// The areas of two matching faces differ by at most this share of the larger one.
+const AREA_SHARE: f64 = 0.02;
 /// A group of at least three findings is a regular pattern when its angles about the pull axis
 /// are equally spaced within this share of the mean gap (our own choice: the 16 places of the
 /// fluted cup of CamCraftLabs#966 are within 18 % of 22.5 degrees, which is the sampling noise
@@ -17,21 +27,42 @@ const REPEAT_SPAN_MM: f64 = 13.0;
 const REGULAR_SHARE: f64 = 0.25;
 
 /// True when two places, each as (distance from the axis, height along it, angle around it),
-/// stand on one ring: the same distance and the same height, whatever their angles.
+/// stand on one ring: the same distance and the same height, at two angles.
 fn same_ring(a: (f64, f64, f64), b: (f64, f64, f64)) -> bool {
-    (a.0 - b.0).abs() <= REPEAT_JOIN_MM && (a.1 - b.1).abs() <= REPEAT_SPAN_MM
+    let turn = (a.2 - b.2).rem_euclid(TAU);
+    let arc = a.0.min(b.0) * turn.min(TAU - turn);
+    (a.0 - b.0).abs() <= REPEAT_JOIN_MM
+        && (a.1 - b.1).abs() <= REPEAT_SPAN_MM
+        && arc >= REPEAT_ARC_MM
+}
+
+/// True when two wall changes (mm) are near enough to be the same step.
+pub(crate) fn same_change(a: f64, b: f64) -> bool {
+    a.min(b) >= CHANGE_SHARE * a.max(b)
+}
+
+/// True when two sets of faces, each face as (kind, area), pair up by kind and size. The order
+/// of the faces does not count: a face number says nothing about the shape.
+pub(crate) fn same_faces(mut a: Vec<(&str, f64)>, mut b: Vec<(&str, f64)>) -> bool {
+    let order = |x: &(&str, f64), y: &(&str, f64)| x.0.cmp(y.0).then(x.1.total_cmp(&y.1));
+    a.sort_by(order);
+    b.sort_by(order);
+    a.len() == b.len()
+        && a.iter()
+            .zip(&b)
+            .all(|(f, g)| f.0 == g.0 && (f.1 - g.1).abs() <= AREA_SHARE * f.1.max(g.1))
 }
 
 /// True when the angles of the places of one group, sorted, are equally spaced around the pull
 /// axis (CamCraftLabs#967): every gap is within REGULAR_SHARE of the mean gap.
 pub(crate) fn regular(angles: &[f64]) -> bool {
-    let mean = std::f64::consts::TAU / angles.len() as f64;
+    let mean = TAU / angles.len() as f64;
     let mut gaps: Vec<f64> = Vec::new();
     for k in 0..angles.len() {
         let next = if k + 1 < angles.len() {
             angles[k + 1]
         } else {
-            angles[0] + std::f64::consts::TAU
+            angles[0] + TAU
         };
         gaps.push(next - angles[k]);
     }
@@ -39,7 +70,7 @@ pub(crate) fn regular(angles: &[f64]) -> bool {
         .all(|g| (g - mean).abs() <= REGULAR_SHARE * mean)
 }
 
-/// The places, by index, in groups that each stand on one ring and on matching faces (`alike`,
+/// The places, by index, in groups that each stand on one ring and are the same step (`alike`,
 /// by index). This holds for every pair of a group, so near steps cannot chain into a tall one.
 pub(crate) fn rings(
     places: &[(f64, f64, f64)],
@@ -65,7 +96,7 @@ pub(crate) fn rings(
 
 #[cfg(test)]
 mod tests {
-    use super::{rings, same_ring};
+    use super::{rings, same_change, same_faces, same_ring};
 
     #[test]
     fn steps_at_other_heights_stay_apart() {
@@ -87,5 +118,27 @@ mod tests {
     fn steps_on_other_faces_stay_apart() {
         let steps = [(20.0, 10.0, 0.0), (20.0, 11.0, 3.1)];
         assert_eq!(rings(&steps, |_, _| false), vec![vec![0], vec![1]]);
+    }
+
+    #[test]
+    fn steps_at_one_angle_stay_apart() {
+        assert!(!same_ring((20.0, 0.0, 0.4), (20.0, 10.0, 0.4)));
+        // The angle wraps: these two are 0.02 rad apart, not 6.26.
+        assert!(!same_ring((20.0, 0.0, -3.13), (20.0, 10.0, 3.13)));
+    }
+
+    #[test]
+    fn a_smaller_step_is_not_the_same_step() {
+        assert!(!same_change(1.0, 0.5));
+        assert!(same_change(1.81, 2.24));
+    }
+
+    #[test]
+    fn faces_match_in_any_order() {
+        let a = vec![("plane", 100.0), ("plane", 200.0)];
+        let b = vec![("plane", 200.0), ("plane", 100.0)];
+        assert!(same_faces(a.clone(), b));
+        assert!(!same_faces(a.clone(), vec![("plane", 100.0)]));
+        assert!(!same_faces(a, vec![("plane", 100.0), ("cone", 200.0)]));
     }
 }

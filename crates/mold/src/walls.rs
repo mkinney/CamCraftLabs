@@ -5,7 +5,7 @@
 use crate::catalog::{f1, f2, faces_near, tr};
 use crate::hit::{Hit, HitSpec, face_list, hit, p3};
 use crate::material::Material;
-use crate::repeat::{regular, rings};
+use crate::repeat::{regular, rings, same_change, same_faces};
 use crate::rules::Rules;
 use crate::sample::{Field, dist};
 use crate::topo::{adjacency, cluster, connected, middle};
@@ -304,15 +304,13 @@ pub fn uniform(
     };
     let mut out = Vec::new();
     let polars: Vec<_> = places.iter().map(|p| polar(p.at)).collect();
-    // The same faces, or faces of one kind and size: the 16 flutes of a cup, not two other steps.
+    // The same change on faces of one kind and size: the 16 flutes of a cup, not two other steps.
+    let shapes = |x: usize| -> Vec<(&str, f64)> {
+        let faces = places[x].faces.iter().filter_map(|&i| brep.faces.get(i));
+        faces.map(|f| (f.kind.as_str(), f.area)).collect()
+    };
     let alike = |x: usize, y: usize| {
-        let (a, b) = (&places[x].faces, &places[y].faces);
-        a == b
-            || (a.len() == b.len()
-                && a.iter().zip(b).all(|(&i, &j)| {
-                    let (f, g) = (&brep.faces[i], &brep.faces[j]);
-                    f.kind == g.kind && (f.area - g.area).abs() <= 0.02 * f.area.max(g.area)
-                }))
+        same_change(places[x].change, places[y].change) && same_faces(shapes(x), shapes(y))
     };
     for group in rings(&polars, alike) {
         let Some(&w) = group
