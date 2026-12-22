@@ -172,27 +172,14 @@ def tool_urls() -> list[str]:
     return [t["url"] for t in registry.get("tool", []) if t.get("url")]
 
 
+# What a tool url may be: a host name in lower case and a plain path. No port, query, address in numbers or
+# character that HTML writes in another way, so the same text stands in the page (PR #1003 review).
+TOOL_URL = re.compile(r"https://(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}(?:/[A-Za-z0-9._~/-]*)?")
+
+
 def url_problems(urls: list[str]) -> list[str]:
-    """A problem for each address that is not a well-formed https URL (CamCraftLabs#994)."""
-    errs = []
-    for u in urls:
-        parts = urlsplit(u)
-        try:
-            parts.port  # the port must be a number in range; urlsplit itself does not test it
-        except ValueError:  # e.g. :99999 or :abc (PR #1003 review)
-            bad_port = True
-        else:
-            bad_port = False
-        if (
-            parts.scheme != "https"
-            or not parts.hostname
-            or parts.query
-            or parts.fragment
-            or bad_port
-            or any(c.isspace() for c in u)
-        ):
-            errs.append(f"tools.toml: the tool url {u!r} is not a well-formed https address")
-    return errs
+    """A problem for each address that is not a plain https URL (CamCraftLabs#994)."""
+    return [f"tools.toml: the tool url {u!r} is not a well-formed https address" for u in urls if not TOOL_URL.fullmatch(u)]
 
 
 def tool_hosts(urls: list[str]) -> set[str]:

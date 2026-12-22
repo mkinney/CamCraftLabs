@@ -200,7 +200,8 @@ class OutputCheckTests(unittest.TestCase):
         self.assertEqual(cs.url_problems(["https://mkinney.github.io/nc2sc/"]), [])
         for bad in ("http://mkinney.github.io/nc2sc/", "//mkinney.github.io/nc2sc/", "mkinney.github.io/nc2sc/",
                     "https://", "https://mkinney.github.io/nc2sc/#x", "https://mkinney.github.io/nc2sc/?a=1",
-                    "https://mkinney.github.io/nc2s c/"):
+                    "https://mkinney.github.io/nc2s c/", "https://999.999.999.999/nc2sc/",
+                    "https://mkinney.github.io/nc2sc/a&b/"):
             with self.subTest(bad=bad):
                 self.assertTrue(cs.url_problems([bad]), bad)
 
