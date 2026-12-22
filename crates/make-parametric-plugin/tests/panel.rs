@@ -13,7 +13,7 @@ fn the_panel_has_a_toolbar_a_status_line_and_the_groups_table() {
     let p = &ui["panels"][0];
     assert_eq!(p["id"], panel::PANEL);
     let nodes = p["layout"]["nodes"].as_array().expect("nodes");
-    assert_eq!(nodes[0]["widget"]["group"], json!([1, 2, 3]));
+    assert_eq!(nodes[0]["widget"]["group"], json!([1, 2, 3, 4]));
     let labels: Vec<&str> = nodes[3]["widget"]["table"]["columns"]
         .as_array()
         .expect("columns")
@@ -29,7 +29,15 @@ fn the_panel_has_a_toolbar_a_status_line_and_the_groups_table() {
         .iter()
         .filter_map(|b| b["entry"].as_str())
         .collect();
-    assert_eq!(buttons, ["scan", "apply", "rename"]);
+    assert_eq!(buttons, ["scan", "apply", "rename", "tidy", "tidy_apply"]);
+    // Tidy history's table (CamCraftLabs#989): Step and Change, nothing to click.
+    let tidy = &nodes[4]["widget"]["table"];
+    assert_eq!(tidy["bind"], panel::TIDY);
+    assert_eq!(tidy["columns"][0]["label"], "Step");
+    assert_eq!(tidy["columns"][1]["label"], "Change");
+    assert_eq!(tidy["select"], "none");
+    let cells = panel::tidy_cells(&[("Box1".into(), "new name: A, box 1".into())], "s");
+    assert!(cells.contains(&("/tidy/0/step".into(), Cell::Text("Box1".into()))));
 }
 
 #[test]

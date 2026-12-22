@@ -5,6 +5,33 @@ groups equal numbers of one kind, proposes a name for each group, and on Apply t
 groups into user parameters that the inputs follow. It all happens in one undo step. See
 CamCraftLabs#742; the decisions are in `docs/decisions/742-make-parametric*.md`.
 
+## Tidy history
+
+A script or another plugin leaves a long row of steps named `Box7`, `Extrude12`, `Fillet3`. Two
+panel buttons tidy it (CamCraftLabs#989; the decisions are in `docs/decisions/989-tidy-history.md`):
+
+1. **Tidy history** shows the plan in the panel and changes nothing:
+   - **Names.** Each step with a default name gets one from the body it makes or changes, and
+     what it does: `Table, box 1`, `Table, cut 3`, `Leg, fillet 1`. Names you gave stay.
+   - **Folders.** Each run of steps of one body that follow each other becomes a folder named
+     after the body (`Table`, `Leg`, `Table (2)`). Nothing is reordered, folders you made stay,
+     and a design with one body gets no folder.
+   - **Warnings.** Each step with a warning, in plain words. For "the joined piece doesn't touch
+     ...", which leaves pieces that do not touch in one body, it says what to do: make the
+     piece a body of its own, or move it until it touches. The plugin never changes it.
+2. **Apply tidy** makes the names and folders of the last preview, in one undo step. It checks
+   that every body has the same volume and box afterwards, and takes everything back if not. If
+   the history changed after the preview, it asks for a new one.
+
+Steps after the timeline marker and linked or imported parts are left alone. One run reads at
+most 230 steps and makes at most 230 changes (SolidCraft allows a plugin 256 calls per run); a
+larger design is refused with its count. Agents can call the entries `tidy` and `tidy_apply`
+directly; the reply of `tidy` lists every rename, folder and warning.
+
+CI runs both buttons in SolidCraft on three designs (`designs/tidy.json`, `plate.json`,
+`rows.json`; `sequence-tests/tidy-*.json`): the part measures the same after Apply and after Undo,
+and one Undo puts the old names back and takes the folders away.
+
 ## Which SolidCraft features it covers
 
 CI builds a small design for each feature kind from commands (`coverage/*.json`; no design

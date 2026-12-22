@@ -20,7 +20,10 @@ fn the_manifest_names_each_entry_and_the_commands_it_calls() {
         .iter()
         .filter_map(|e| e["name"].as_str())
         .collect();
-    assert_eq!(names, ["scan", "apply", "tick", "rename"]);
+    assert_eq!(
+        names,
+        ["scan", "apply", "tick", "rename", "tidy", "tidy_apply"]
+    );
     assert_eq!(
         m["runtime"]["commands"],
         json!([
@@ -29,7 +32,9 @@ fn the_manifest_names_each_entry_and_the_commands_it_calls() {
             "sketch.inspect",
             "timeline.inspect",
             "parameters.add",
-            "parameters.change"
+            "parameters.change",
+            "timeline.rename",
+            "timeline.group"
         ])
     );
     // No permission group, no folder, no network: nothing for the install screen to ask.

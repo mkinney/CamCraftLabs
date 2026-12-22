@@ -1,5 +1,6 @@
-//! The docked panel: a toolbar (Scan, Apply, Rename), a status line, and the table of groups
-//! (Use, Name, Value, Used by). A click on a group's row ticks or unticks it; a double-click
+//! The docked panel: a toolbar (Scan, Apply, Rename, Tidy history, Apply tidy), a status line,
+//! the table of groups (Use, Name, Value, Used by) and the table of Tidy history's preview (Step,
+//! Change; CamCraftLabs#989). A click on a group's row ticks or unticks it; a double-click
 //! opens Rename for it. Its declarations
 //! as plugin.json's `runtime.ui` holds them come from the same constants as the component's
 //! `ui-provider.describe` (component/describe.rs), so the two cannot drift.
@@ -20,11 +21,18 @@ pub const STATUS: &str = "/status";
 /// The groups table's data path.
 pub const GROUPS: &str = "/groups";
 /// The toolbar: (entry, label key).
-pub const BUTTONS: [(&str, &str); 3] = [
+pub const BUTTONS: [(&str, &str); 5] = [
     ("scan", "panel.button.scan"),
     ("apply", "panel.button.apply"),
     ("rename", "panel.button.rename"),
+    ("tidy", "panel.button.tidy"),
+    ("tidy_apply", "panel.button.tidy_apply"),
 ];
+/// The data path of Tidy history's table.
+pub const TIDY: &str = "/tidy";
+/// Tidy history's table columns: (key, label key).
+pub const TIDY_COLUMNS: [(&str, &str); 2] =
+    [("step", "panel.col.step"), ("change", "panel.col.change")];
 /// The groups table's columns: (key, label key).
 pub const COLUMNS: [(&str, &str); 4] = [
     ("use", "panel.col.use"),
@@ -50,7 +58,7 @@ pub fn declarations() -> Value {
         "zones": ["right", "bottom"],
         "default_height": HEIGHT,
         "layout": {"root": 0, "nodes": [
-            {"widget": {"group": [1, 2, 3]}},
+            {"widget": {"group": [1, 2, 3, 4]}},
             {"widget": {"toolbar": BUTTONS.iter().map(|(entry, label)|
                 json!({"label": t(label), "icon": null, "entry": entry})).collect::<Vec<_>>()}},
             {"widget": {"table": {"bind": STATUS, "row_id": "id",
@@ -59,6 +67,9 @@ pub fn declarations() -> Value {
             {"widget": {"table": {"bind": GROUPS, "row_id": "id",
                 "columns": COLUMNS.iter().map(|c| column(*c)).collect::<Vec<_>>(),
                 "select": "single", "on_select": ON_SELECT, "on_edit": ON_EDIT}}},
+            {"widget": {"table": {"bind": TIDY, "row_id": "id",
+                "columns": TIDY_COLUMNS.iter().map(|c| column(*c)).collect::<Vec<_>>(),
+                "select": "none", "on_select": null, "on_edit": null}}},
         ]}
     }], "workspaces": []})
 }
@@ -108,6 +119,19 @@ pub fn status_cells(status: &str) -> Vec<(String, Cell)> {
         (format!("{STATUS}/0/id"), Cell::Text("status".into())),
         (format!("{STATUS}/0/text"), Cell::Text(status.to_string())),
     ]
+}
+
+/// The cells of Tidy history's table, one row per (step, change), and the status line. The
+/// panel is cleared first, so the groups table stays empty until the next Scan.
+pub fn tidy_cells(rows: &[(String, String)], status: &str) -> Vec<(String, Cell)> {
+    let mut out = status_cells(status);
+    for (k, (step, change)) in rows.iter().enumerate() {
+        let id = format!("t{k}");
+        for (key, value) in [("id", &id), ("step", step), ("change", change)] {
+            out.push((format!("{TIDY}/{k}/{key}"), Cell::Text(value.clone())));
+        }
+    }
+    out
 }
 
 /// The status after a scan of `groups`.
