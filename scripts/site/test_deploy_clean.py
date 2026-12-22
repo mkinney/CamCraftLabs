@@ -1,28 +1,30 @@
-"""A deploy starts without the output of an earlier one, which the Rust cache can bring back (CamCraftLabs#338)."""
+"""A job starts without the site output of an earlier one, which the Rust cache brings back (CamCraftLabs#338)."""
 
+import re
 import unittest
 from pathlib import Path
 
-WORKFLOW = Path(__file__).resolve().parents[2] / ".github/workflows/labs-site.yml"
+GITHUB = Path(__file__).resolve().parents[2] / ".github"
+ACTION = GITHUB / "actions/rust-cache/action.yml"
+CLEAR = "rm -rf target/site target/pages"
+CACHE = "uses: ./.github/actions/rust-cache"
+STAGE = "pages.py stage target/site target/pages"
 
 
 class DeployCleanTests(unittest.TestCase):
-    def test_a_job_with_the_rust_cache_clears_both_folders_before_the_build(self):
-        text = WORKFLOW.read_text(encoding="utf-8")
-        pages = text[text.index("\n  pages:\n") :]
-        order = [
-            "uses: ./.github/actions/rust-cache",
-            "rm -rf target/site target/pages",
-            "sh scripts/site/build.sh target/site",
-            "pages.py stage target/site target/pages",
-        ]
-        at = [pages.find(step) for step in order]
-        self.assertNotIn(-1, at, dict(zip(order, at)))
-        self.assertEqual(at, sorted(at))
+    def test_the_cache_action_clears_both_folders_after_the_restore(self):
+        text = ACTION.read_text(encoding="utf-8")
+        self.assertIn(CLEAR, text)
+        self.assertLess(text.index("uses: actions/cache@"), text.index(CLEAR))
 
-    def test_no_other_job_restores_the_cache(self):
-        text = WORKFLOW.read_text(encoding="utf-8")
-        self.assertNotIn("actions/rust-cache", text[: text.index("\n  pages:\n")])
+    def test_each_job_that_stages_the_site_restores_the_cache_first(self):
+        found = 0
+        for path in sorted((GITHUB / "workflows").glob("*.yml")):
+            for job in re.split(r"\n(?=  [\w-]+:\n)", path.read_text(encoding="utf-8")):
+                if STAGE in job and CACHE in job:
+                    found += 1
+                    self.assertLess(job.index(CACHE), job.index(STAGE), path.name)
+        self.assertGreaterEqual(found, 2, "the deploy and the CI check stage the site")
 
 
 if __name__ == "__main__":
