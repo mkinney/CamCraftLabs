@@ -48,7 +48,7 @@ fixed design and builds MoldCraft from it; the parting mapping gives the convers
 above the base (the check's parting minus the part's lowest point along the pull) and says the
 other signs and directions are untested; and the window's faces are described as the fixture makes
 them (two vertical, parallel to the pull; two across it). The page tests are
-`crates/moldability-plugin/ci/test_moldcraft_page.py`.
+`crates/moldability-plugin/ci/test_moldcraft_page.py`. The review at ae8c48ae found two more, now fixed: the recipe makes the work folder (`mkdir -p "$WORK"`) before the approving install, which refuses a folder that does not exist — the whole recipe was rerun end to end in a fresh directory with both release zips; and the gate mapping says the gate side must be perpendicular to the pull, since `gate_side` ±Z is refused at a Z pull (ran every listed value: ±Z refused, ±X, ±Y and auto accepted).
 
 **Cost to change.** The page records versions and digests, so a later run re-pins them in one table.
 If MoldCraft or SolidCraft changes the draft-check accounting or the plugin groups, the comparison
