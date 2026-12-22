@@ -292,7 +292,12 @@ fn the_width_of_a_low_rim_is_not_a_main_wall() {
     // A plate 2 mm thick whose end rises by 0.2 or 0.35 mm over a short width. The end face of the
     // plate holds a ball as wide as the rim, but below the rim, with the whole plate behind it
     // (reviews of CamCraftLabs#1063). The plate varies by 10 or 17.5 %, never down to the width.
-    for (wide, high) in [(1.6, 0.2), (1.2, 0.2), (1.6, 0.35)] {
+    // A width close to the 2 mm must not join the region of the plate either.
+    let near = [(1.85, 0.2), (1.9, 0.2), (2.4, 0.2)];
+    for (wide, high) in [(1.6, 0.2), (1.2, 0.2), (1.6, 0.35)]
+        .into_iter()
+        .chain(near)
+    {
         let top = [
             [0.0, 2.0],
             [15.0, 2.0],
@@ -341,6 +346,39 @@ fn a_step_on_a_low_rim_does_not_make_its_width_a_wall() {
                     found.iter().all(|f| !f.contains(&format!("({wide:.2} to"))),
                     "{wide} at {from}, {m} at {spacing}: {found:?}"
                 );
+            }
+        }
+    }
+}
+
+#[test]
+fn the_width_of_a_low_rib_is_not_a_main_wall() {
+    // The two sides of a low rib carry its width back to each other. Close to the 2 mm of the
+    // plate it joined the region of the plate; at 0.25 mm the sides of a rib 0.6 mm high had
+    // enough samples to be a region (reviews of CamCraftLabs#1063).
+    let near = [(1.85, 0.2, 10.0), (1.9, 0.2, 10.0), (2.4, 0.2, 10.0)];
+    let high = [(1.1, 0.6, 5.0), (0.9, 0.6, 10.0), (1.3, 0.6, 10.0)];
+    for (wide, h, side) in near.into_iter().chain(high) {
+        let (l, r) = (side, side + wide);
+        let top = [
+            [0.0, 2.0],
+            [l, 2.0],
+            [l, 2.0 + h],
+            [r, 2.0 + h],
+            [r, 2.0],
+            [r + side, 2.0],
+        ];
+        // At wider samples a rib 0.6 mm high may still count, as before CamCraftLabs#1053.
+        let spacings: &[f64] = if h > 0.2 { &[0.25] } else { &[1.0, 0.5, 0.25] };
+        for m in ["pp", "abs"] {
+            for &spacing in spacings {
+                let found = measured(&plate(&top, (-10.0, 10.0)), m, spacing);
+                assert!(
+                    found.iter().all(|f| !f.contains(&format!("({wide:.2} to"))),
+                    "{wide} x {h}, {m} at {spacing}: {found:?}"
+                );
+                // 2.0 to 2.2 mm is 10 %, below both limits.
+                assert!(h > 0.2 || found.is_empty(), "{wide}, {m}: {found:?}");
             }
         }
     }

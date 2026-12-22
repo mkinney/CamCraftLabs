@@ -9,7 +9,7 @@ use std::collections::BTreeMap;
 
 /// The samples whose ray meets each face, grouped by the face they come from and their
 /// thickness: the two skins of a wall face each other across it (CamCraftLabs#1053).
-pub(super) type Pairs = BTreeMap<(usize, usize), Vec<f64>>;
+type Pairs = BTreeMap<(usize, usize), Vec<f64>>;
 
 /// The wall measure of sample `i` when the ball of the field does not measure it: every ray of the face the ray meets meets the face of `i` back at
 /// the same thickness, within LIKE_MOST, so the two skins face each other across a wall of that
@@ -18,13 +18,64 @@ pub(super) type Pairs = BTreeMap<(usize, usize), Vec<f64>>;
 /// measuring its own wall; the face across does not shrink with the samples. A pair of skins
 /// across a taper carries every thickness along it back, and that pair proves nothing beyond
 /// the ray itself, so it does not measure.
-pub(super) fn pair_measure(field: &Field, i: usize, pairs: &Pairs) -> Option<f64> {
+fn pair_measure(field: &Field, i: usize, pairs: &Pairs) -> Option<f64> {
     let (t, f) = field.ray[i]?;
     let list = pairs.get(&(field.samples[i].face, f))?;
     let near = |t_o: f64| (t_o - t).abs() <= LIKE_MOST * t;
     let one =
         list.first().is_some_and(|&t_o| near(t_o)) && list.last().is_some_and(|&t_o| near(t_o));
     one.then_some(t)
+}
+
+/// The wall measures (sample, thickness) up to `top` of the samples `at`: by the ball of the field,
+/// else by the pair of faces. Two faces that only the pair measures must be a wall by themselves:
+/// the two sides of a low rib carry its width back to each other, and a width close to the
+/// thickness of the plate would join the region of the plate, which is a wall, and pass with it
+/// (reviews of CamCraftLabs#1063).
+pub(super) fn measures(p: &Part, at: &[usize], top: f64) -> Vec<(usize, f64)> {
+    let field = p.field;
+    // The thickness each face carries back to the face its rays meet.
+    let mut pairs: Pairs = BTreeMap::new();
+    for (i, sm) in field.samples.iter().enumerate() {
+        if let Some((t, f)) = field.ray[i] {
+            pairs.entry((f, sm.face)).or_default().push(t);
+        }
+    }
+    for list in pairs.values_mut() {
+        list.sort_by(f64::total_cmp);
+    }
+    let mut out: Vec<(usize, f64)> = Vec::new();
+    // The measures that only the pair of faces gives, by pair.
+    let mut only: BTreeMap<(usize, usize), Vec<(usize, f64)>> = BTreeMap::new();
+    for &i in at {
+        let Some((_, f)) = field.ray[i] else { continue };
+        let face = field.samples[i].face;
+        if let Some(t) = field.wall(i) {
+            out.push((i, t));
+        } else if let Some(t) = pair_measure(field, i, &pairs).filter(|&t| t <= top) {
+            let key = (face.min(f), face.max(f));
+            only.entry(key).or_default().push((i, t));
+        }
+    }
+    out.extend(only.into_values().filter(|w| is_wall(p, w)).flatten());
+    out.retain(|&(_, t)| t <= top);
+    out.sort_by_key(|&(i, _)| i);
+    out
+}
+
+/// True when the region of (sample, thickness), one of `all` the wall measures, is a main wall: it
+/// has at least the share `pad` of them, and the ball fills it. A region that has the share only
+/// with the samples that the pair of faces measures needs the ball beside it: at fine samples
+/// those fill the sides of a low rib up to its edges, and the ball between them reaches down into
+/// the plate (reviews of CamCraftLabs#1063).
+pub(super) fn is_main(p: &Part, region: &[(usize, f64)], all: &[(usize, f64)], pad: f64) -> bool {
+    let share = |a: usize, b: usize| a as f64 >= pad * b as f64;
+    let ball = |of: &[(usize, f64)]| of.iter().filter(|w| p.field.wall(w.0).is_some()).count();
+    if share(ball(region), ball(all)) {
+        is_wall(p, region)
+    } else {
+        share(region.len(), all.len()) && filled_beside(p, region)
+    }
 }
 
 /// In a main wall the inside ball reaches at least this share of the ray: it touches both skins.
@@ -35,7 +86,7 @@ const FILLS: f64 = 0.9;
 /// sample or more, or fills the part right beside it. One is enough: in a part about as wide as
 /// it is thick the ball fits only under the middle, where few samples are. The mesh decides, so
 /// a stray sample does not pass: the ball of the field is too large on wide samples.
-pub(super) fn is_wall(p: &Part, region: &[(usize, f64)]) -> bool {
+fn is_wall(p: &Part, region: &[(usize, f64)]) -> bool {
     region.iter().any(|&(i, t)| fills(p, i, t)) || filled_beside(p, region)
 }
 
