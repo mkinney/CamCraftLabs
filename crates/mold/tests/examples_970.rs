@@ -197,7 +197,9 @@ fn checks(want: &serde_json::Value) -> Vec<&serde_json::Value> {
 }
 
 /// What is wrong with one check of a part: `want` holds its settings, rules and nominal_wall. A
-/// rule that `want` does not list must not fire.
+/// rule that `want` does not list must not fire. The rules under `known_wrong` are faults of the
+/// check with an issue of their own: they may fire up to the stored count, or not at all, so the
+/// fix of the fault does not fail here.
 fn check_fails(name: &str, path: &str, want: &serde_json::Value) -> Vec<String> {
     let mut fails = Vec::new();
     let mut args = serde_json::Map::new();
@@ -229,8 +231,13 @@ fn check_fails(name: &str, path: &str, want: &serde_json::Value) -> Vec<String> 
             fails.push(format!("{label}: {rule} expected {want_n}, got {got_n}"));
         }
     }
+    let wrong = want.get("known_wrong");
+    if wrong.is_some_and(|w| w["issue"].as_str().is_none_or(str::is_empty)) {
+        fails.push(format!("{label}: known_wrong names no issue"));
+    }
     for (rule, n) in &got {
-        if !rules.contains_key(rule) {
+        let excused = wrong.and_then(|w| w["rules"][rule.as_str()].as_u64());
+        if !rules.contains_key(rule) && excused.is_none_or(|most| *n > most) {
             fails.push(format!("{label}: unexpected {rule} x{n}"));
         }
     }
@@ -250,8 +257,9 @@ fn check_fails(name: &str, path: &str, want: &serde_json::Value) -> Vec<String> 
 
 /// The mold checks of every example part that has rules in expected.json: the stored reader output
 /// (data/mold/examples/<name>.brep.json) gives the part's expected findings under each of its
-/// settings, and its known volume, in every CI. The silicone, trapped air and stretch parts (check:
-/// CamCraftLabs#961) have no rules yet; every part carries either rules or check.
+/// settings, in every CI. The silicone, trapped air and stretch parts (check: CamCraftLabs#961) have
+/// no rules yet; every part carries either rules or check. The stored reader output of every part,
+/// those three too, has the part's known volume.
 #[test]
 fn every_example_check_gives_its_expected_findings() {
     let exp = expected();
@@ -259,13 +267,6 @@ fn every_example_check_gives_its_expected_findings() {
     let mut checked = 0;
     for name in part_names(&exp) {
         let want = &exp["parts"][name.as_str()];
-        if want.get("rules").is_none() {
-            if want.get("check").is_none() {
-                fails.push(format!("{name}: expected.json has neither rules nor check"));
-            }
-            continue;
-        }
-        checked += 1;
         let path = format!("{}/{}.brep.json", data_dir(), name);
         let b = match machinability::reader::load(&path) {
             Ok(b) => b,
@@ -281,6 +282,13 @@ fn every_example_check_gives_its_expected_findings() {
                 "{name}: reader volume {vol:.3} cm3, known answer {want_vol:.3} cm3"
             ));
         }
+        if want.get("rules").is_none() {
+            if want.get("check").is_none() {
+                fails.push(format!("{name}: expected.json has neither rules nor check"));
+            }
+            continue;
+        }
+        checked += 1;
         for check in checks(want) {
             fails.extend(check_fails(&name, &path, check));
         }

@@ -32,11 +32,12 @@ casting+=[C("solid.fillet",edges=[f(body,ro),f(-body,ro)],radius=.25*I,name="Fil
 F,d=1/8,1/16; o=body+fl+F; pr=2.5; e=o+d+pr   # finish, draft, core print length = core diameter (table 3)
 pat=[(-e,0),(-e,rb),(-o-d,rb),(-o,R+F),(-body,R+F),(-body+d,ro),(body-d,ro),(body,R+F),(o,R+F),(o+d,rb),(e,rb),(e,0)]
 pattern=rev("Pattern",pat,k)+[C("solid.fillet",edges=[f(body-d,ro,k),f(-body+d,ro,k)],radius=.25*I*k,name="Pattern fillets")]
+cr,cl=rb-.004,2*e-.02   # the core: 0.004 in smaller in radius and 0.01 in shorter at each end than its prints, so it goes in; the core box makes this size
 E=e*k; Rk=(R+F)*k; sand=2; w=.75; X,Y,Z=E+.75,Rk+sand,Rk+sand
 mold=[box("Sand",(-X,-Y,-Z),(X,Y,Z)),C("solid.combine",target="Sand",tools=["Pattern"],operation="cut",keep_tools=True,name="Pattern drawn"),
  C("solid.split_body",body="Sand",plane=dict(origin=[0,0,0],normal=[0,0,1]),keep_name_at=[(X-.2)*I,(Y-.2)*I,-I],body_names=["Cope sand"],name="Parting of the sand"),
  C("solid.split_body",body="Pattern",plane=dict(origin=[0,0,0],normal=[0,0,1]),keep_name_at=[0,0,-I],body_names=["Cope pattern"],name="Parting of the pattern"),
- cyl("Core",rb-.004,2*e-.02,-e+.01,s=k)]
+ cyl("Core",cr,cl,-cl/2,s=k)]
 def frame(n,z0,z1): return [box(n,(-X-w,-Y-w,z0),(X+w,Y+w,z1)),box(n,(-X,-Y,z0-1),(X,Y,z1+1),"cut",n+" inside")]
 fr=frame("Drag flask",-Z,0)+frame("Cope flask",0,Z)
 for i,(x,y) in enumerate(((-X-w-.6,-1.2),(-X-w-.6,1.2),(X+w+.6,0)),1):   # three pins: closes one way only
@@ -44,7 +45,7 @@ for i,(x,y) in enumerate(((-X-w-.6,-1.2),(-X-w-.6,1.2),(X+w+.6,0)),1):   # three
     for n,z0,z1 in(("Drag flask",-1,0),("Cope flask",0,1)): fr.append(box(n,(a,y-.6,z0),(b,y+.6,z1),"join",f"{n} lug {i}"))
     pin=lambda n,r,z,h,op,t: C("solid.cylinder",radius=r*I,height=h*I,base=[x*I,y*I,z*I],axis="Z",operation=op,targets=[n],name=t)
     fr+=[pin("Cope flask",.26,-.1,1.2,"cut",f"Pin hole {i}"),pin("Drag flask",.25,-.01,.9,"join",f"Pin {i}")]
-L=2*E; cb=[box("Core box",(-L/2-.75,-rb*k-.75,-rb*k-.75),(L/2+.75,rb*k+.75,0)),cyl("Core box",rb,2*e,-e,"cut","Core cavity",s=k)]
+L=2*E; cb=[box("Core box",(-L/2-.75,-rb*k-.75,-rb*k-.75),(L/2+.75,rb*k+.75,0)),cyl("Core box",cr,cl,-cl/2,"cut","Core cavity",s=k)]
 json.dump(casting,open("casting.json","w"),indent=1); json.dump(cb,open("corebox.json","w"),indent=1)
 open("mold.json","w").write("[\n"+",\n".join(json.dumps(c) for c in pattern+mold+fr)+"\n]\n")   # one command per line, so the file stays under 400 lines
 print("E",E,"X,Y,Z",X,Y,Z)

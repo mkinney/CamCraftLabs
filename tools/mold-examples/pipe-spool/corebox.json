@@ -18,10 +18,10 @@
  {
   "command": "solid.cylinder",
   "params": {
-   "radius": 32.0807,
-   "height": 307.975,
+   "radius": 31.9781,
+   "height": 307.4617,
    "base": [
-    -153.9875,
+    -153.7309,
     0,
     0
    ],

@@ -9,8 +9,8 @@ It stands next to `flanged-pipe` as the sand casting part.
 | Script | What it is | Built volume |
 |---|---|---|
 | `casting.json` | the casting, turned from the drawing profile with its fillets and bore | 983.6 cm3, the same as by hand |
-| `mold.json` | the split pattern with core prints, the sand halves, and a drag and cope flask with three pins | the mold halves, flasks and core do not overlap |
-| `corebox.json` | the core box and the core | — |
+| `mold.json` | the split pattern with core prints, the core, the sand halves, and a drag and cope flask with three pins | the mold halves, flasks and core do not overlap |
+| `corebox.json` | one half of the core box; its cavity is the size of the core in `mold.json` | — |
 
 Build them with the SolidCraft headless CLI:
 
@@ -27,6 +27,10 @@ NAVSHIPS 250-0334 (1958), tables 3 and 4, PDF pp. 27-28. Both books are US Navy 
 dimensions are used with the citation. The Foundry Manual says it has no fixed rules for core
 prints, so the script shows them as defaults the user can change. The 2 in of sand round the
 pattern and the flask's wall and pins are our own choices, not from the course.
+
+The core is 0.004 in smaller in radius than its prints, and 0.01 in shorter at each end, so that it
+goes into the sand. This play is our own choice. It makes the cast bore 0.008 in (0.2 mm) smaller
+than the 2 1/2 in of the drawing.
 
 **Left out, and still needed:** sprue, runner, gates and risers; the course's crush strip and cope
 overhang on the core prints; vents. A core that can go in the wrong way round should have a locating

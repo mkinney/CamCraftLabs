@@ -14,7 +14,10 @@ and its expected findings are stored with the part (settings and rules); `crates
 checks the scripts are well formed and, in every CI, that the stored reader output gives each part's
 expected findings and its known volume. A part with more than one known answer lists its further
 checks under `also`, each with its own settings and rules (bottle-shape: the splits through the axis
-along X and Y, with no undercut). The three silicone parts (fluted-cup, grooved-ring,
+along X and Y, with no undercut). A finding that is wrong for its part is not stored as a known
+answer: it goes under `known_wrong` with the issue that holds the fault (float: CamCraftLabs#1064),
+and the test then accepts the finding up to its stored count, or its absence, so the fix of the
+fault does not turn CI red. The three silicone parts (fluted-cup, grooved-ring,
 blind-pocket) carry `check: CamCraftLabs#961`: their rheology checks are not in the tool yet. The
 NAVTRA pipe spool is a self-contained worked example under `tools/mold-examples/pipe-spool/`
 (builder, casting, mold, core box), its casting 983.6 cm3. The pictures are `mold render` output,
