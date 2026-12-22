@@ -85,7 +85,7 @@ class OfferedTests(unittest.TestCase):
         self.assertLess(html.index('id="rp-machine"'), html.index('id="rp-post"'))
         self.assertIn('<option value="">Choose your machine</option>', html)
         self.assertIn('id="rp-all"', html)
-        self.assertIn("of 2026-12-06", html)
+        self.assertIn("of " + data()["lists"]["posts_date"], html)
 
 
 PAGE = """
@@ -179,6 +179,8 @@ class RefreshTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             repo, out = Path(t) / "cc", Path(t) / "data"
             shutil.copytree(DATA, out)
+            p = out / "support.toml"
+            p.write_text(p.read_text().replace("older_post = true\n", ""))
             for rel, text in {
                 "crates/app/src/posting_files.rs": 'pub const BUILTINS: &[(&str, AssetFile)] = &[\n    ("Tormach PathPilot", AssetFile("tormach.cps")),\n];\n',
                 "assets/posts/tormach.cps": "// a post\n",
