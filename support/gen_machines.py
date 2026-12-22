@@ -86,13 +86,22 @@ def derive(doc, kind):
     pockets = doc.get("tooling", {}).get("number_of_tools")
     if isinstance(pockets, int) and pockets > 1:
         caps.append("automatic tool changer")
-    travels = {n: round((p["travel"]["max"] - p["travel"]["min"]) * scale, 1)
-               for n, p in linear.items() if "travel" in p}
+    # Stroke is the physical axis length; travel can be a wider work-origin band.
+    travels = {}
+    for name, part in linear.items():
+        if "stroke" in part:
+            length = part["stroke"]
+        elif "travel" in part:
+            length = part["travel"]["max"] - part["travel"]["min"]
+        else:
+            continue
+        travels[name] = round(length * scale, 1)
     return caps, rpm, travels, unconfirmed
 
 
 def render(repo, ref):
     commit = git(repo, "rev-parse", f"{ref}^{{commit}}").strip()
+    day = git(repo, "show", "-s", "--format=%cs", commit).strip()
     files = sorted(f for f in git(repo, "ls-tree", "--name-only", commit, f"{DIR}/").split() if f.endswith(".mch"))
     rows, skipped = [], []
     for f in files:
@@ -110,9 +119,11 @@ def render(repo, ref):
         "# The machine files of NeoTech/Camcraft: assets/machines/*.mch, read with git show.",
         "# vendor: the file's vendor, or (when it says Camcraft, the file's author) the maker named by the file name.",
         "# capabilities: only what the file shows. `unconfirmed`: what it cannot show; a reporter confirms it.",
-        "# travels_mm: the length of each linear axis. max_rpm: the highest spindle speed in the file.",
+        "# travels_mm: physical stroke, falling back to travel.max - travel.min, converted to mm. max_rpm: highest spindle speed.",
         f"# not listed (older layout or no machine type): {', '.join(skipped) if skipped else 'none'}",
+        "# camcraft_date: the commit date of that commit (the date of the list, shown on the page).",
         f'camcraft_commit = "{commit}"',
+        f'camcraft_date = "{day}"',
         "",
     ]
     for file, vendor, model, typ, post, caps, rpm, travels, unconfirmed in rows:

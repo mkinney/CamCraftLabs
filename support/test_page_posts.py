@@ -110,8 +110,9 @@ class CommittedData(unittest.TestCase):
         self.rows = sl.load_rows(DATA / "support.toml")
 
     def test_page_and_rows_agree(self):
+        # All three rows are marked older_post since the post file changed (CamCraftLabs#995): the
+        # page shows no post above Pending until a report is made against the current post file.
         self.assertEqual(sl.posts_above_pending(self.rows), shown(self.rows))
-        self.assertTrue(shown(self.rows), "no post above Pending (CamCraftLabs#98 item 1)")
 
     def test_every_post_above_pending_came_from_a_report_form(self):
         # CamCraftLabs#98 items 1 and 2 are reports through the form, accepted and added by intake.py.

@@ -151,6 +151,29 @@ test("the form fields become the options of the checker", async () => {
   }
 });
 
+test("each injection press of the list is taken, as by mold check --machine (CamCraftLabs#972)", async () => {
+  const choices = module.text("choices");
+  const ids = choices.machines.map((m) => m.id);
+  for (const id of ["buster-beagle-mk1", "buster-beagle-mk2", "buster-beagle-mk3", "emco-999"]) assert.ok(ids.includes(id), id);
+  const form = { process: "injection", material: "pp", pull: "+z", parting: "", texture: "", unit: "mm" };
+  assert.equal(settings.options({ ...form, machine: "emco-999" }).machine, "emco-999");
+  assert.equal(settings.options({ ...form, machine: "" }).machine, undefined);
+  assert.equal(settings.options({ ...form, process: "rotational", machine: "emco-999" }).machine, undefined);
+  const bytes = await step("clean");
+  for (const id of ids) {
+    const r = await check("clean.step", bytes, settings.options({ ...form, machine: id }));
+    assert.equal(r.ok, true, `${id}: ${r.error}`);
+    assert.match(r.check.press.line, new RegExp(`\\(${id}\\)`));
+    const line = JSON.parse(execFileSync(cli, ["check", join(data, "parts", "clean.brep.json"), "--format", "json", "--machine", id], { encoding: "utf8" }));
+    const same = (x) => x.report.findings.map((f) => [f.rule_id, f.severity]);
+    assert.deepEqual(same(r.check), same(line), id);
+    assert.equal(r.check.rating.verdict, line.rating.verdict, id);
+  }
+  const reader = { kinds: { plane: 6 }, faces: 6, mm_per_unit: 1 };
+  const withPress = (await check("clean.step", bytes, { machine: "buster-beagle-mk2" })).check;
+  assert.match(settings.summaryText(withPress, reader, false), /On the Buster Beagle MK2 .* sprue and runner not counted\. The shot counts/);
+});
+
 test("the page reads STEP, STL and SolidCraft designs up to 64 MB (CamCraftLabs#430)", () => {
   const says = (name, size = 10) => files.notChecked({ name, size }, "Drop")?.text ?? null;
   for (const name of ["a.step", "a.STP", "a.stl", "A.STL", "a.sc", "a.SolidCraft"]) {

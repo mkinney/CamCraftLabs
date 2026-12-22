@@ -13,7 +13,7 @@
 3. Ändern Sie die gewünschten Werte. Löschen Sie die Einstellungen, die Sie nicht ändern möchten: Eine Einstellung, die die Datei weglässt, behält den Wert von `base`. Es gibt eine Ausnahme: Die Farben von Ansichtswürfel, Marker, Achse und Hover (`cube_edge` bis `viewport_hover`) folgen `viewport`. Wenn `viewport` die 3D-Ansicht auf einer dunklen Basis hell oder auf einer hellen Basis dunkel macht, nimmt jede dieser Farben, die die Datei weglässt, den Wert des anderen eingebauten Themes an.
 4. Wählen Sie das Theme im Theme-Umschalter.
 
-Der Loader lehnt eine Datei namentlich ab, wenn eine Farbe nicht `#rrggbb` oder `#rrggbbaa` ist, wenn ein Einstellungsname nicht bekannt ist oder wenn der Text auf seinem Untergrund nicht lesbar ist. Ein Geometriewert außerhalb seines Bereichs wird auf den Bereich begrenzt.
+Der Loader lehnt eine Datei ab und nennt ihren Namen, wenn eine Farbe nicht `#rrggbb` oder `#rrggbbaa` ist, wenn ein Einstellungsname nicht bekannt ist oder wenn der Text auf seinem Untergrund nicht lesbar ist. Ein Geometriewert außerhalb seines Bereichs wird auf den Bereich begrenzt.
 
 ## Farben (`colors`)
 
@@ -84,7 +84,7 @@ Der Loader lehnt eine Datei namentlich ab, wenn eine Farbe nicht `#rrggbb` oder 
 | `close_hover` | Hover-Füllung der Schließen-Schaltfläche eines schwebenden Fensters |
 | `close_ink` | Das Kreuz auf einer überfahrenen Schließen-Schaltfläche |
 
-Ein Theme setzt nicht die Farben, die eine Bedeutung tragen: die Urteilsfarben einer Simulation (sauber, Restmaterial, Überschnitt, nicht beurteilt), die Bewegungsarten (Vorschub, Eilgang, Eintauchen), die Auswahl, die Grenzrollen sowie den Text für Warnung, Fehler und Fehlendes der Seiten. Jeder Farbsehmodus (Ansichtseinstellungen) hat seinen eigenen festen Satz, und jeder Satz wird so getestet, dass diese Farben für dieses Auge auseinanderbleiben. Eine Theme-Datei mit einem solchen Schlüssel wird mit "unknown token" (unbekanntes Token) abgelehnt.
+Ein Theme setzt nicht die Farben, die eine Bedeutung tragen: die Urteilsfarben einer Simulation (sauber, Restmaterial, Überschnitt, nicht beurteilt), die Bewegungsarten (Vorschub, Eilgang, Eintauchen), die Auswahl, die Begrenzungsrollen sowie den Text für Warnung, Fehler und Fehlendes der Seiten. Jeder Farbsehmodus (Ansichtseinstellungen) hat seinen eigenen festen Satz, und jeder Satz wird so getestet, dass diese Farben für dieses Auge auseinanderbleiben. Eine Theme-Datei mit einem solchen Schlüssel wird mit "unknown token" abgelehnt.
 
 ## Geometrie (`geometry`, in Punkten)
 

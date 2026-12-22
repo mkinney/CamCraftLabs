@@ -2,9 +2,11 @@
 # The machine files of NeoTech/Camcraft: assets/machines/*.mch, read with git show.
 # vendor: the file's vendor, or (when it says Camcraft, the file's author) the maker named by the file name.
 # capabilities: only what the file shows. `unconfirmed`: what it cannot show; a reporter confirms it.
-# travels_mm: the length of each linear axis. max_rpm: the highest spindle speed in the file.
+# travels_mm: physical stroke, falling back to travel.max - travel.min, converted to mm. max_rpm: highest spindle speed.
 # not listed (older layout or no machine type): 3axis-vmc.mch
-camcraft_commit = "7cf7b86ffbaf314dd85d594fabda23fed4c0ee03"
+# camcraft_date: the commit date of that commit (the date of the list, shown on the page).
+camcraft_commit = "8525821c4d174f8df89c23c160e1081c1d61c149"
+camcraft_date = "2026-12-22"
 
 [[machine]]
 file = "ac-trunnion-mach4.mch"
@@ -24,7 +26,15 @@ model = "AGIECUT CLASSIC 2S"
 type = "wire EDM"
 post = ""
 capabilities = ["wire taper"]
-travels_mm = { U = 140, V = 140 }
+travels_mm = { U = 140, V = 140, X = 350, Y = 250, Z = 256 }
+
+[[machine]]
+file = "brother-hs70a.mch"
+vendor = "Brother"
+model = "Brother HS-70A"
+type = "wire EDM"
+post = "Brother HS Wire EDM"
+capabilities = ["wire taper"]
 
 [[machine]]
 file = "carbide3d-shapeoko-5-pro-2x2.mch"
@@ -61,7 +71,7 @@ type = "mill (VMC)"
 post = "Doosan DNM"
 capabilities = ["3-axis", "rigid tapping", "flood, mist or air", "through-spindle coolant", "automatic tool changer"]
 max_rpm = 12000
-travels_mm = { X = 2040, Y = 1140, Z = 1020 }
+travels_mm = { X = 1020, Y = 570, Z = 510 }
 
 [[machine]]
 file = "doosan-dnm.mch"
@@ -71,7 +81,7 @@ type = "mill (VMC)"
 post = "Doosan DNM"
 capabilities = ["3-axis", "rigid tapping", "flood, mist or air", "through-spindle coolant", "automatic tool changer"]
 max_rpm = 12000
-travels_mm = { X = 2040, Y = 1140, Z = 1020 }
+travels_mm = { X = 1020, Y = 570, Z = 510 }
 unconfirmed = ["rotary axis A (indexing or simultaneous)"]
 
 [[machine]]
@@ -82,7 +92,7 @@ type = "mill (VMC)"
 post = "Siemens 810M"
 capabilities = ["3-axis", "flood, mist or air", "automatic tool changer"]
 max_rpm = 4500
-travels_mm = { X = 840, Y = 660, Z = 480 }
+travels_mm = { X = 420, Y = 330, Z = 240 }
 
 [[machine]]
 file = "fehlmann-picomax55.mch"
@@ -92,7 +102,7 @@ type = "mill (VMC)"
 post = "Heidenhain Klartext"
 capabilities = ["3-axis", "rigid tapping", "flood, mist or air"]
 max_rpm = 9000
-travels_mm = { X = 1000, Y = 510, Z = 294 }
+travels_mm = { X = 500, Y = 255, Z = 147 }
 
 [[machine]]
 file = "fluidnc-3040.mch"
@@ -187,7 +197,7 @@ type = "mill (VMC)"
 post = "Haas"
 capabilities = ["3-axis", "rigid tapping", "flood, mist or air", "automatic tool changer"]
 max_rpm = 8100
-travels_mm = { X = 1524, Y = 812, Z = 1016 }
+travels_mm = { X = 762, Y = 406, Z = 508 }
 unconfirmed = ["rotary axis A (indexing or simultaneous)"]
 
 [[machine]]
@@ -198,7 +208,7 @@ type = "mill (VMC)"
 post = "Haas"
 capabilities = ["3-axis", "rigid tapping", "flood, mist or air", "automatic tool changer"]
 max_rpm = 8100
-travels_mm = { X = 1524, Y = 812, Z = 1016 }
+travels_mm = { X = 762, Y = 406, Z = 508 }
 
 [[machine]]
 file = "haas-vf2ss.mch"
@@ -208,7 +218,7 @@ type = "mill (VMC)"
 post = "Haas"
 capabilities = ["3-axis", "rigid tapping", "flood, mist or air", "automatic tool changer"]
 max_rpm = 12000
-travels_mm = { X = 1524, Y = 812, Z = 1016 }
+travels_mm = { X = 762, Y = 406, Z = 508 }
 
 [[machine]]
 file = "haas-vf2ssyt.mch"
@@ -281,6 +291,17 @@ max_rpm = 24000
 travels_mm = { X = 600, Y = 600, Z = 200 }
 
 [[machine]]
+file = "linuxcnc-4axis.mch"
+vendor = "Generic"
+model = "LinuxCNC 4-axis"
+type = "mill (VMC)"
+post = "LinuxCNC"
+capabilities = ["3-axis", "flood, mist or air"]
+max_rpm = 24000
+travels_mm = { X = 600, Y = 600, Z = 200 }
+unconfirmed = ["rotary axis A (indexing or simultaneous)"]
+
+[[machine]]
 file = "makera-carvera-air.mch"
 vendor = "Makera"
 model = "Makera Carvera Air"
@@ -327,7 +348,7 @@ model = "MAXICAM S0609"
 type = "mill (VMC)"
 post = ""
 capabilities = ["3-axis"]
-travels_mm = { X = 1200, Y = 1800, Z = 200 }
+travels_mm = { X = 600, Y = 900, Z = 100 }
 
 [[machine]]
 file = "mikron-wf3-dcm-linuxcnc.mch"
@@ -337,7 +358,7 @@ type = "mill (VMC)"
 post = "LinuxCNC"
 capabilities = ["3-axis", "flood, mist or air"]
 max_rpm = 3000
-travels_mm = { X = 1000, Y = 1000, Z = 700 }
+travels_mm = { X = 500, Y = 500, Z = 350 }
 
 [[machine]]
 file = "millturn.mch"
@@ -453,7 +474,7 @@ type = "mill (VMC)"
 post = "Tormach PathPilot"
 capabilities = ["3-axis", "flood, mist or air"]
 max_rpm = 7500
-travels_mm = { X = 914.4, Y = 558.8, Z = 825.5 }
+travels_mm = { X = 457.2, Y = 279.4, Z = 412.8 }
 
 [[machine]]
 file = "tormach-1100m.mch"
@@ -463,7 +484,7 @@ type = "mill (VMC)"
 post = "Tormach PathPilot"
 capabilities = ["3-axis", "flood, mist or air"]
 max_rpm = 7500
-travels_mm = { X = 914.4, Y = 558.8, Z = 825.5 }
+travels_mm = { X = 457.2, Y = 279.4, Z = 412.8 }
 
 [[machine]]
 file = "tormach-1100mx.mch"
@@ -473,7 +494,7 @@ type = "mill (VMC)"
 post = "Tormach PathPilot"
 capabilities = ["3-axis", "rigid tapping", "flood, mist or air"]
 max_rpm = 10000
-travels_mm = { X = 914.4, Y = 558.8, Z = 825.5 }
+travels_mm = { X = 457.2, Y = 279.4, Z = 412.8 }
 
 [[machine]]
 file = "tormach-1300pl.mch"
@@ -492,7 +513,7 @@ type = "mill (VMC)"
 post = "Tormach PathPilot"
 capabilities = ["3-axis", "rigid tapping", "flood, mist or air", "through-spindle coolant"]
 max_rpm = 10000
-travels_mm = { X = 1000.8, Y = 701, Z = 711.2 }
+travels_mm = { X = 500.4, Y = 350.5, Z = 355.6 }
 
 [[machine]]
 file = "tormach-15l-slant-pro.mch"
@@ -522,7 +543,7 @@ type = "router"
 post = "Tormach PathPilot"
 capabilities = ["3-axis"]
 max_rpm = 24000
-travels_mm = { X = 1257.3, Y = 2832.1, Z = 340.4 }
+travels_mm = { X = 628.6, Y = 1416, Z = 170.2 }
 
 [[machine]]
 file = "tormach-770m-plus.mch"
@@ -532,7 +553,7 @@ type = "mill (VMC)"
 post = "Tormach PathPilot"
 capabilities = ["3-axis", "flood, mist or air"]
 max_rpm = 10000
-travels_mm = { X = 711.2, Y = 381, Z = 673.1 }
+travels_mm = { X = 355.6, Y = 190.5, Z = 336.5 }
 
 [[machine]]
 file = "tormach-770m.mch"
@@ -542,7 +563,18 @@ type = "mill (VMC)"
 post = "Tormach PathPilot"
 capabilities = ["3-axis", "flood, mist or air"]
 max_rpm = 10000
-travels_mm = { X = 711.2, Y = 381, Z = 673.1 }
+travels_mm = { X = 355.6, Y = 190.5, Z = 336.5 }
+
+[[machine]]
+file = "tormach-770mx-microarc4-right.mch"
+vendor = "Tormach"
+model = "Tormach 770MX + microARC 4 (right side)"
+type = "mill (VMC)"
+post = "Tormach PathPilot"
+capabilities = ["3-axis", "rigid tapping", "flood, mist or air", "automatic tool changer"]
+max_rpm = 10000
+travels_mm = { X = 355.6, Y = 190.5, Z = 336.5 }
+unconfirmed = ["rotary axis A (indexing or simultaneous)"]
 
 [[machine]]
 file = "tormach-770mx-microarc4.mch"
@@ -552,7 +584,7 @@ type = "mill (VMC)"
 post = "Tormach PathPilot"
 capabilities = ["3-axis", "rigid tapping", "flood, mist or air", "automatic tool changer"]
 max_rpm = 10000
-travels_mm = { X = 711.2, Y = 381, Z = 673.1 }
+travels_mm = { X = 355.6, Y = 190.5, Z = 336.5 }
 unconfirmed = ["rotary axis A (indexing or simultaneous)"]
 
 [[machine]]
@@ -563,7 +595,7 @@ type = "mill (VMC)"
 post = "Tormach PathPilot"
 capabilities = ["3-axis", "rigid tapping", "flood, mist or air"]
 max_rpm = 10000
-travels_mm = { X = 711.2, Y = 381, Z = 673.1 }
+travels_mm = { X = 355.6, Y = 190.5, Z = 336.5 }
 
 [[machine]]
 file = "tormach-770mx.mch"
@@ -573,7 +605,7 @@ type = "mill (VMC)"
 post = "Tormach PathPilot"
 capabilities = ["3-axis", "rigid tapping", "flood, mist or air", "automatic tool changer"]
 max_rpm = 10000
-travels_mm = { X = 711.2, Y = 381, Z = 673.1 }
+travels_mm = { X = 355.6, Y = 190.5, Z = 336.5 }
 
 [[machine]]
 file = "tormach-8l.mch"
@@ -593,7 +625,7 @@ type = "mill (VMC)"
 post = ""
 capabilities = ["3-axis", "flood, mist or air"]
 max_rpm = 4500
-travels_mm = { X = 914.4, Y = 482.6, Z = 838.2 }
+travels_mm = { X = 457.2, Y = 241.3, Z = 412.8 }
 
 [[machine]]
 file = "tormach-pcnc1100-s2.mch"
@@ -603,7 +635,7 @@ type = "mill (VMC)"
 post = ""
 capabilities = ["3-axis", "flood, mist or air"]
 max_rpm = 5140
-travels_mm = { X = 914.4, Y = 482.6, Z = 838.2 }
+travels_mm = { X = 457.2, Y = 241.3, Z = 412.8 }
 
 [[machine]]
 file = "tormach-pcnc1100-s3.mch"
@@ -613,7 +645,7 @@ type = "mill (VMC)"
 post = ""
 capabilities = ["3-axis", "flood, mist or air"]
 max_rpm = 5140
-travels_mm = { X = 914.4, Y = 482.6, Z = 838.2 }
+travels_mm = { X = 457.2, Y = 241.3, Z = 412.8 }
 
 [[machine]]
 file = "tormach-pcnc440.mch"
@@ -623,7 +655,7 @@ type = "mill (VMC)"
 post = "Tormach PathPilot"
 capabilities = ["3-axis", "flood, mist or air"]
 max_rpm = 10000
-travels_mm = { X = 508, Y = 317.5, Z = 508 }
+travels_mm = { X = 254, Y = 158.8, Z = 254 }
 
 [[machine]]
 file = "tormach-pcnc770-s3.mch"
@@ -633,7 +665,7 @@ type = "mill (VMC)"
 post = ""
 capabilities = ["3-axis", "flood, mist or air"]
 max_rpm = 10200
-travels_mm = { X = 711.2, Y = 381, Z = 673.1 }
+travels_mm = { X = 355.6, Y = 190.5, Z = 336.5 }
 
 [[machine]]
 file = "tormach-pcnc770.mch"
@@ -643,7 +675,7 @@ type = "mill (VMC)"
 post = ""
 capabilities = ["3-axis", "flood, mist or air"]
 max_rpm = 10200
-travels_mm = { X = 711.2, Y = 381, Z = 673.1 }
+travels_mm = { X = 355.6, Y = 190.5, Z = 336.5 }
 
 [[machine]]
 file = "tormach-xstech-pro.mch"
@@ -653,7 +685,7 @@ type = "router"
 post = "Tormach PathPilot"
 capabilities = ["3-axis", "automatic tool changer"]
 max_rpm = 20000
-travels_mm = { X = 518.2, Y = 401.3, Z = 320 }
+travels_mm = { X = 259.1, Y = 200.7, Z = 160 }
 
 [[machine]]
 file = "tormach-xstech.mch"
@@ -663,7 +695,7 @@ type = "router"
 post = "Tormach PathPilot"
 capabilities = ["3-axis"]
 max_rpm = 15000
-travels_mm = { X = 436.9, Y = 320, Z = 121.9 }
+travels_mm = { X = 218.4, Y = 160, Z = 61 }
 
 [[machine]]
 file = "vmc.mch"

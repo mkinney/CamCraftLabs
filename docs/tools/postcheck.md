@@ -18,6 +18,9 @@ cargo run -p camcraft-postcheck --example postcheck -- --control linuxcnc --limi
 Controls: `tormach-pathpilot`, `linuxcnc`, `haas-ngc-mill`, `fanuc-0if-mc`. Exit code 1 when a
 program has an error finding, 2 on a usage or input error.
 
+A dash reads a program from standard input; see [piped input and literal filenames](postcheck-stdin.md)
+for shell examples and input-selection rules.
+
 `--limits` takes the machine limits of one job, with their source:
 
 ```json
@@ -89,7 +92,7 @@ part of the [Labs site](../evaluation-site.md), which CI builds and deploys from
 | machine moves | a G53 move in a mode other than G0 and G1, or with cutter comp on | yes | yes | not covered | not covered |
 | cutter compensation | G41 or G42 while it is on, its plane, a change of plane, codes refused while it is on, an arc as the lead-in or lead-out move | yes | yes | yes, but not G41 while it is on (a change of D or side in an arc is checked) | change of plane, codes refused, arcs |
 | rotation (G68) | while a G68 rotation in the plane is active: no G27 to G30, no change of the coordinate system (G52 to G59, G54.1, G92), no change of plane, no scaling (G51) or mirror image (G51.1) that starts; no G68 with scaling and cutter comp both on; an absolute first move after the G69 | not covered | not covered | change of plane, scaling | yes |
-| words of G5, G5.1, G43.2 and M66 | G5: P and Q, I and J on the first of a series, never one of I and J alone; G5.1: I or J other than zero; both: X and Y only, in G17; G43.2: H or axis words, not both; M66: one input, a wait mode other than 0 with a time Q, and not for an analog input | the time Q of M66 | yes | not covered | not covered |
+| words of a block | G5: P and Q, I and J on the first of a series, never one of I and J alone; G5.1: I or J other than zero; both: X and Y only, in G17; G43.2: H or axis words, not both; M66: one input, a wait mode other than 0 with a time Q, and not for an analog input; a cycle with G0 to G3 in its block | the time Q of M66 | yes, except the cycle | not covered | the cycle: G74, G76, G84 and G85 |
 | soft limits | end points, arc extremes, hole depth and R plane against the travel; spindle and feed maximum | with `--limits` | with `--limits` | with `--limits` | with `--limits` |
 | I/O words (M62 to M68) | required words in the same block: P for M62–M65; P or E for M66; E and Q for M67/M68 | M64/M65 P only | yes | not covered | not covered |
 
@@ -166,6 +169,11 @@ checked, and the position after it is unknown. A G5 with no I and J is an error 
 came just before it; after a call, a branch or a code that the checker does not follow, it is not reported. See
 [663-block-words.md](../decisions/663-block-words.md).
 
+On FANUC 0i-F a G0, G1, G2 or G3 in the block of a G74, G76, G84 or G85 cancels the cycle, so
+`G84 G01 X1 Y1 Z-5 R1 F50` is an error: `G84 with G1 in the same block`. The other drilling cycles
+have no such fact for this control yet and are not checked. See
+[663-fanuc-cycle-group-01.md](../decisions/663-fanuc-cycle-group-01.md).
+
 The codes refused while cutter compensation is on are the work offsets, G28, G30 and a change of the
 tool table (G10 L1, L10 and L11, not G10 L2 or L20) on PathPilot and LinuxCNC, also G47 on PathPilot
 and G38.2 to G38.5 on LinuxCNC; M0, M1, M2, M30, M96, G31, G35,
@@ -213,6 +221,8 @@ parent directories, but refuses any existing output path (even an empty director
 running either checker. A failed run keeps its partial evidence; retry with a new path.
 This prevents a later run from reusing or overwriting an earlier run's reports. Differences
 between the tools remain non-blocking; reusing an output path exits with status 2.
+The comparator also [refuses blank interpreter evidence](postcheck-blank-interpreter.md)
+with status 2 before publishing any comparison.
 Agreement requires the block text to identify exactly one source line. If the text is repeated
 or absent, the rs274 error is printed as **unlocated** and written to `rs274_unlocated` in
 `compare.json`, with a reason (`ambiguous-block` or `block-not-found`), the number of candidate

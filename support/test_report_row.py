@@ -70,38 +70,62 @@ class CommittedRowTests(unittest.TestCase):
     def test_report_row_makes_the_committed_row_of_170(self):
         # The row of CamCraftLabs#170 on main came through intake_pr.plan; report_row.py, made from the
         # file without it, must give the committed block byte for byte (the two routes agree). The block
-        # need not be the last one: later reports come after it (CamCraftLabs#98).
-        with Tmp() as p:
-            before = p.read_text(encoding="utf-8")
-            new, row, graded, said = report_row.make(**FIRST, support_path=p)
+        # need not be the last one: later reports come after it (CamCraftLabs#98). The row was made
+        # against the post file of its own release; the lists moved on since (CamCraftLabs#995) and a
+        # person marked the Tormach rows older_post, so the path runs against the data as it was then:
+        # that pin, that post hash, and the two earlier rows without a mark they did not yet carry.
+        made = next(r for r in tomllib.loads((DATA / "support.toml").read_text(encoding="utf-8"))["report"]
+                    if r["notes"].endswith("report: CamCraftLabs#170"))
+        with Tmp() as p, tempfile.TemporaryDirectory() as t:
+            before = p.read_text(encoding="utf-8").replace("older_post = true\n", "")
+            p.write_text(before, encoding="utf-8")
+            d = Path(t)
+            shutil.copytree(DATA, d, dirs_exist_ok=True)
+            with open(DATA / "posts.toml", "rb") as f:
+                now = tomllib.load(f)
+            posts = (d / "posts.toml").read_text(encoding="utf-8")
+            # The release is the first 12 characters of the commit, and the row names it.
+            posts = posts.replace(now["camcraft_commit"], made["release"], 1)
+            sha_now = next(q["sha256"] for q in now["post"] if q["name"] == "Tormach PathPilot")
+            posts = posts.replace(sha_now, made["post_hash"], 1)
+            (d / "posts.toml").write_text(posts, encoding="utf-8")
+            new, row, graded, said = report_row.make(**FIRST, support_path=p, d=d)
         block = "\n\n" + intake.toml_block(row)
         self.assertEqual(new, before.rstrip("\n") + block)
-        self.assertIn(block, (DATA / "support.toml").read_text(encoding="utf-8"))
+        committed = (DATA / "support.toml").read_text(encoding="utf-8")
+        self.assertIn(block, committed)
+        # The mark of #5162 follows the block: the post file changed since the report, and a person set it.
+        self.assertIn(block + "older_post = true", committed)
         self.assertEqual((graded["tier"], [r["id"] for r in graded["out"]]), ("Silver", ["width_y"]))
         self.assertEqual(said, [])
 
-    def test_there_is_one_row_of_170_current_silver_naming_the_part_it_repeats(self):
+    def test_there_is_one_row_of_170_silver_naming_the_part_it_repeats(self):
         rows = tomllib.loads((DATA / "support.toml").read_text(encoding="utf-8"))["report"]
         mine = [r for r in rows if r["notes"].endswith("report: CamCraftLabs#170")]
         self.assertEqual(len(mine), 1)
         r = mine[0]
         with open(DATA / "posts.toml", "rb") as f:
             sha = next(p["sha256"] for p in tomllib.load(f)["post"] if p["name"] == "Tormach PathPilot")
-        self.assertEqual((r["post"], r["machine"], r["feature"], r["tier"], r["evidence"], r["post_hash"]),
-                         ("Tormach PathPilot", "Tormach 770MX", "3-axis-contour", "Silver", "measured-part", sha))
-        self.assertNotIn("older_post", r)
+        self.assertEqual((r["post"], r["machine"], r["feature"], r["tier"], r["evidence"]),
+                         ("Tormach PathPilot", "Tormach 770MX", "3-axis-contour", "Silver", "measured-part"))
+        # The post file changed since the report (CamCraftLabs#995): the row keeps the hash it was
+        # made with and carries the mark of #5162, so it is not the current post file.
+        self.assertNotEqual(r["post_hash"], sha)
+        self.assertTrue(r.get("older_post"))
         # The duplicate rule (docs/decisions/105-support-intake-pr.md): the row says it is the part of
         # #107, so nobody counts it as a second cut.
         self.assertIn("The part of CamCraftLabs#107", r["notes"])
         self.assertIn("not a second part", r["notes"])
         self.assertIn("width Y 0.757 (nominal 0.750, band +/-0.005): OUT of band by 0.007", r["notes"])
 
-    def test_the_two_rows_of_the_same_part_leave_the_tier_silver(self):
+    def test_the_two_rows_of_the_same_part_are_marked_older_and_set_no_tier(self):
         import supportlib as sl
         # Later reports of the same post may give another tier: only the two rows of this part count here.
+        # The post file changed since both reports (CamCraftLabs#995): both rows are marked older_post
+        # and set no tier until the part is cut and reported again.
         rows = [r for r in sl.load_rows(DATA / "support.toml") if sl.report_issue(r) in (107, 170)]
-        tier, current, _older, disagree = sl.tier_for(rows, "Tormach PathPilot", "3-axis-contour")
-        self.assertEqual((tier, len(current), disagree), ("Silver", 2, False))
+        tier, current, older, disagree = sl.tier_for(rows, "Tormach PathPilot", "3-axis-contour")
+        self.assertEqual((tier, len(current), len(older), disagree), ("Pending", 0, 2, False))
 
 
 class PathTests(unittest.TestCase):

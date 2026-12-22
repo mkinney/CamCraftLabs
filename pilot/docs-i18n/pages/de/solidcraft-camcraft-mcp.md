@@ -40,7 +40,7 @@ Fügen Sie für Claude Code diese Einträge in die `.mcp.json` des Projekts ein.
 }
 ```
 
-Starten Sie den Client neu und genehmigen Sie die zwei Servereinträge. Jeder dem Client zugewandte Server spricht MCP über stdio. Jede CLI überbrückt zu ihrem eigenen App-Fenster. Verwenden Sie für einen anderen MCP-Client dessen Konfigurationsformat für stdio-Server mit denselben Befehlen und Argument-Arrays; `.mcp.json` ist spezifisch für Claude Code. Registrieren Sie diese Ports nicht als Streamable-HTTP-Endpunkte.
+Starten Sie den Client neu und genehmigen Sie die zwei Servereinträge. Jeder dem Client zugewandte Server spricht MCP über stdio. Jede CLI stellt die Verbindung zu ihrem eigenen App-Fenster her. Verwenden Sie für einen anderen MCP-Client dessen Konfigurationsformat für stdio-Server mit denselben Befehlen und Argument-Arrays; `.mcp.json` ist spezifisch für Claude Code. Registrieren Sie diese Ports nicht als Streamable-HTTP-Endpunkte.
 
 Bestätigen Sie beide Verbindungen mit der Tool-Liste des Clients. Fragen Sie bei SolidCraft `version {}` und `inspect_design {}` ab. Fragen Sie bei CamCraft `get_job {}` ab. Bestätigen Sie, dass die Antworten die vorgesehenen Fenster beschreiben, bevor Sie Änderungen vornehmen. Der Client kann den Tool-Namen einen Servernamen voranstellen. In dieser Anleitung bezeichnen **SolidCraft** und **CamCraft** den Server; die Namen im Code sind die Tools, die jeder Server veröffentlicht, vor clientspezifischen Präfixen.
 
@@ -64,23 +64,23 @@ Prüfen Sie, dass die Dokumenteinheiten von SolidCraft Millimeter sind. Prüfen 
 | `inspect_design` | `{}` |
 | `save` | `{"path":"/home/USER/cad-cam-demo/plate.sc"}` |
 
-Der Quader beginnt an seiner unteren Ecke, nicht in seiner Mitte. Ein Loch ohne `depth` geht Durch alles. Prüfen Sie auf einen einzigen endgültigen Körper, Grenzen von [0,0,0] bis [40,30,10] und das Loch durch die obere Fläche. Prüfen Sie Feature-Fehler vor dem Speichern. Lassen Sie beim Speichern von `.sc` den nativen Modell-Cache aktiviert. Behandeln Sie die Erfolgsmeldung eines Tools nicht als Beweis für die Form.
+Der Quader beginnt an seiner unteren Ecke, nicht in seiner Mitte. Ein Loch ohne `depth` geht durch alles. Prüfen Sie auf einen einzigen endgültigen Körper, Grenzen von [0,0,0] bis [40,30,10] und das Loch durch die obere Fläche. Prüfen Sie Feature-Fehler vor dem Speichern. Lassen Sie beim Speichern von `.sc` den nativen Modell-Cache aktiviert. Behandeln Sie die Erfolgsmeldung eines Tools nicht als Beweis für die Form.
 
 CamCraft liest `.sc`- und `.solidcraft`-Container, aber nur deren zwischengespeicherte endgültige Geometrie. Es spielt die Parameter, Skizzen oder den Feature-Verlauf von SolidCraft nicht erneut ab. Der aktuelle Reader verlangt:
 
-- einen endgültigen B-Rep-Körper, nicht mehrere Körper, einen Netzkörper oder eine Baugruppeninstanz;
+- einen endgültigen B-Rep-Körper, nicht mehrere Körper, keinen Netzkörper und keine Baugruppeninstanz;
 - einen Körper aus der Wurzel des Designs, nicht einen Körper in einer Komponente. CamCraft lehnt einen Körper eines verknüpften Designs, einer platzierten Kopie oder einer verschobenen Komponente namentlich ab. Es wendet die Platzierung der Komponente noch nicht an (#6707).
 - Dokumenteinheiten `mm`, `cm`, `m`, `in` oder `ft` (das Modell hat in jeder davon seine wahre Größe);
 - ein gültiger Cache, dessen Dokument- und Nutzlast-SHA-256-Digests übereinstimmen;
 - ein unterstütztes Container-/Cache-Layout und eine `SCBREP05`-Körperkodierung.
 
-Die aktuellen Cache-Layouts sind `solidcraft-model-cache/8` und `solidcraft-model-cache/10` mit dem Producer `solidcraft-truck-adapter/4`. Ein neueres Speichern aus SolidCraft kann inkompatibel sein, auch wenn seine Endung `.sc` ist. Lesen Sie eine Ablehnung; umgehen Sie sie nicht und benennen Sie die Endung nicht um.
+Die aktuellen Cache-Layouts sind `solidcraft-model-cache/8` und `solidcraft-model-cache/10` mit dem Producer `solidcraft-truck-adapter/4`. Eine neuere SolidCraft-Datei kann inkompatibel sein, auch wenn ihre Endung `.sc` ist. Lesen Sie eine Ablehnung; umgehen Sie sie nicht und benennen Sie die Endung nicht um.
 
 Wird der native Import abgelehnt, verwenden Sie **SolidCraft** `export` mit `{"path":"/home/USER/cad-cam-demo/plate.step","format":"step"}`. Verwenden Sie dann diesen STEP-Pfad für den CamCraft-Import und die Verknüpfung unten. Exportieren Sie nur das gewünschte Bauteil, wenn das Design weitere Körper hat; verwenden Sie den Exportfilter `bodies` von SolidCraft mit den tatsächlichen Körpernamen. STEP ist eine Geometrieübergabe, keine parametrische Übertragung und keine Übertragung des Verlaufs zwischen Apps. Eine STEP-Kopie eines Designs mit Komponenten (ein verknüpftes Design, eine platzierte Kopie oder eine verschobene Komponente) ist eine STEP-Datei einer Baugruppe. CamCraft lehnt sie namentlich ab, wenn die Baugruppe ein Bauteil verschiebt, dreht oder wiederholt, weil es Baugruppenplatzierungen noch nicht anwendet (#6707).
 
 ### 2. Die Verknüpfung in CamCraft importieren und prüfen
 
-Senden Sie diese Aufrufe an **CamCraft**. Erlauben Sie das Lesen der genauen Datei im Fenster, wenn Sie dazu aufgefordert werden:
+Senden Sie diese Aufrufe an **CamCraft**. Erlauben Sie im Fenster den Lesezugriff auf genau diese Datei, wenn Sie dazu aufgefordert werden:
 
 | Tool | Argumente |
 |---|---|
@@ -109,7 +109,7 @@ Dieses Beispiel beginnt mit einem Rohling, der bereits auf den äußeren Quader 
 | `detect_holes` | `{"name":"Drill1"}` |
 | `get_job` | `{}` |
 
-Bestätigen Sie, dass `DR-0600` im installierten Katalog ein Bohrer mit 6 mm ist. Prüfen Sie vor der Erzeugung seine Auskraglänge, den Werkzeughalter, die Vorschübe, die Spindeldrehzahl, die Lochkoordinaten, die Tiefen, den Durchbruch, das Rohteil und das Werkstückkoordinatensystem. Das Werkstückkoordinatensystem ist hier die obere Ecke der Platte. `detect_holes` füllt einen vorhandenen Arbeitsgang Bohren, Aufbohren oder Gewinde; sein Argument ist der `name` des Arbeitsgangs, nicht das Modell. Prüfen Sie, dass es genau das gewünschte Loch gefunden hat. Fahren Sie mit einer leeren oder unerwarteten Lochliste nicht fort.
+Bestätigen Sie, dass `DR-0600` im installierten Katalog ein Bohrer mit 6 mm ist. Prüfen Sie vor der Erzeugung seine Auskraglänge, den Werkzeughalter, die Vorschübe, die Spindeldrehzahl, die Lochkoordinaten, die Tiefen, den Durchbruch, das Rohteil und das Werkstückkoordinatensystem. Das Werkstückkoordinatensystem ist hier die obere Ecke der Platte. `detect_holes` füllt einen vorhandenen Arbeitsgang vom Typ „Bohren“, „Aufbohren“ oder „Gewinde“; sein Argument ist der `name` des Arbeitsgangs, nicht das Modell. Prüfen Sie, dass es genau das gewünschte Loch gefunden hat. Fahren Sie mit einer leeren oder unerwarteten Lochliste nicht fort.
 
 Für ein Bauteil mit Taschen listet stattdessen **CamCraft** `detect_pockets` mit `{"model":"Plate"}` erkannte Taschen und Langlöcher auf, ohne einen Arbeitsgang anzulegen. Rufen Sie es nach der Prüfung mit dem zurückgegebenen Feature `index` als `create`, einem kompatiblen Dokument-Werkzeug `tool` und einem Arbeitsgang `name` auf. Zum Beispiel ist `{"model":"Plate","create":0,"tool":"EM-0400-2FL","name":"Pocket1"}` nur gültig, nachdem dieses Werkzeug hinzugefügt und Feature 0 bestätigt wurde. Die Platte mit Durchgangsbohrung erfordert keinen Taschen-Arbeitsgang. Die Erkennung nutzt Geometrie, nicht das Versprechen, dass jedes CAD-Feature einem CAM-Arbeitsgang entspricht.
 
@@ -121,7 +121,7 @@ Für ein Bauteil mit Taschen listet stattdessen **CamCraft** `detect_pockets` mi
 | `verify` | `{}` |
 | `save_project` | `{"path":"/home/USER/cad-cam-demo/plate.cc"}` |
 
-Lesen Sie jeden Hinweis der Erzeugung und jeden Befund der Prüfung. `verify` meldet `ok`, `held_by`, Befunde der Arbeitsgänge und ein `gate` auf Programmebene. Ein erfolgreicher MCP-Austausch ist keine bestandene Prüfung. Halten Sie bei einer Ablehnung, einem veralteten Pfad, einer blockierenden Warnung oder einem fehlgeschlagenen Gate an. Beheben Sie die Ursache und prüfen Sie erneut; entfernen Sie keine Sicherheitsprüfung, um zu bestehen. Genehmigen Sie das Schreiben des Projekts, wenn Sie dazu aufgefordert werden. Halten Sie das gespeicherte `.cc`-Projekt getrennt von der CAD-Datei.
+Lesen Sie jeden Hinweis der Erzeugung und jeden Befund der Prüfung. `verify` meldet `ok`, `held_by`, Befunde der Arbeitsgänge und ein `gate` auf Programmebene. Ein erfolgreicher MCP-Austausch ist keine bestandene Prüfung. Halten Sie bei einer Ablehnung, einer veralteten Werkzeugbahn, einer blockierenden Warnung oder einem fehlgeschlagenen Gate an. Beheben Sie die Ursache und prüfen Sie erneut; entfernen Sie keine Sicherheitsprüfung, um zu bestehen. Genehmigen Sie das Schreiben des Projekts, wenn Sie dazu aufgefordert werden. Halten Sie das gespeicherte `.cc`-Projekt getrennt von der CAD-Datei.
 
 ## Die CAD-Datei ändern, ohne das Programm unbemerkt zu ändern
 
@@ -143,7 +143,7 @@ Ein Arbeitsgang mit einer nachgeführten Auswahl erhält eine Prüfzeile. Die Pr
 
 - **Zwei Undo-Stapel:** CamCraft `undo {}` ändert nur den Verlauf von CamCraft. SolidCraft `undo {}` ändert nur den Verlauf von SolidCraft. Eine Unterhaltung ist keine verteilte Transaktion. **Undo Turn** im AI Chat von CamCraft macht SolidCraft-Änderungen eines externen Clients nicht rückgängig. Prüfen Sie beide Apps, bevor Sie rückgängig machen; eine Person kann zwischen den Aufrufen des Agenten Änderungen vorgenommen haben.
 - **Dateien sind getrennt:** Das Rückgängigmachen eines Imports macht kein Speichern in SolidCraft rückgängig. Der Fensterwächter wendet denselben Datei-Digest nach einem Undo nicht sofort erneut an; eine andere Dateiänderung kann einen weiteren Import auslösen. Speichern Sie wiederhergestellte CAD-Geometrie ausdrücklich, wenn das der beabsichtigte gemeinsame Zustand ist.
-- **Manuelle Bestätigung:** Lassen Sie die Genehmigungseinstellungen des externen Clients eingeschaltet. Verlangen Sie eine ausdrückliche Bestätigung für `post`, `load_machine` und `edit_machine`, mit sichtbaren genauen Argumenten. Das Live-Fenster-Gate von CamCraft genehmigt diese Aufrufe nie automatisch. Auch Datei- und Grenzwertänderungen können eine Abfrage auslösen. Ein Headless-Server stellt diese Genehmigungsoberfläche des Fensters nicht bereit; nehmen Sie das nicht an. Diese Anleitung enthält keinen Aufruf von `post`. Vor jeder späteren Ausgabe mit dem Postprozessor muss eine Person die Maschine, die CNC-Steuerung, den Postprozessor, die Spannmittel, die Werkzeuge, die Werkzeugkorrekturen und Nullpunktverschiebungen und den Ausgabepfad bestätigen. Softwareprüfung kann keine Maschine zertifizieren.
+- **Manuelle Bestätigung:** Lassen Sie die Genehmigungseinstellungen des externen Clients eingeschaltet. Verlangen Sie eine ausdrückliche Bestätigung für `post`, `load_machine` und `edit_machine`, mit sichtbaren genauen Argumenten. Das Live-Fenster-Gate von CamCraft genehmigt diese Aufrufe nie automatisch. Auch Datei- und Grenzwertänderungen können eine Abfrage auslösen. Ein Headless-Server stellt diese Genehmigungsoberfläche des Fensters nicht bereit; gehen Sie nicht davon aus, dass er sie bereitstellt. Diese Anleitung enthält keinen Aufruf von `post`. Vor jeder späteren Ausgabe mit dem Postprozessor muss eine Person die Maschine, die CNC-Steuerung, den Postprozessor, die Spannmittel, die Werkzeuge, die Werkzeugkorrekturen und Nullpunktverschiebungen und den Ausgabepfad bestätigen. Softwareprüfung kann keine Maschine zertifizieren.
 - **Cloud-Datenschutz:** Eine lokale MCP-Verbindung macht den externen Agenten nicht lokal. Tool-Argumente und -Antworten können CAD-Parameter, Namen, Bemaßungen, Dateipfade und Screenshots an den Modellanbieter senden. Holen Sie die ausdrückliche Erlaubnis für diese Daten ein, bevor Sie ein Cloud-Modell verwenden. Verwenden Sie andernfalls einen wirklich lokalen Offline-Agenten und ein lokales Modell. Prüfen Sie die eigenen Netzwerk-, Protokollierungs- und Aufbewahrungseinstellungen dieses Clients. Halten Sie CAD-Übergabedateien auf der lokalen Platte; fügen Sie ihre Rohbytes nicht in die Unterhaltung ein.
 - **Kein geerbtes Datenschutz-Gate:** Das `ai_offline_only` in der App von CamCraft, die Schalter für Auswahl/Screenshot und die Antwortgrenzen der Anbieter steuern einen externen Client nicht. Nehmen Sie nicht an, dass er Bildblöcke entfernt oder eine vorgeschlagene Cloud-Richtlinie je Server durchsetzt. Deaktivieren Sie bildliefernde Tools im externen Client, sofern nicht genehmigt. Prüfen Sie auch rein lesende Aufrufe: Das Lesen eines Designs kann es offenlegen, auch wenn sich keine Datei ändert.
 

@@ -97,7 +97,7 @@ pub const ENTRIES: Entries = &[
              [--format text|json|markdown|report]
              [--draft-script FILE]
              [--gate X,Y,Z ...] [--cosmetic F1,F2,..] [--load F1,F2,..] [--snap F1,F2,.. ..]
-             [--flow-leader F1,F2,..]
+             [--flow-leader F1,F2,..] [--machine ID]
       Checks the part for injection molding along the pull (default +z) with a flat parting
       plane (default: at the lowest point of the part). --draft-script writes the offered draft
       as a SolidCraft command script of solid.draft steps. --side-action (repeatable, or
@@ -112,6 +112,9 @@ pub const ENTRIES: Entries = &[
       in mm (MOLD-THREAD).
       --flow-leader names the faces of an intended flow leader (a thicker channel from the
       gate), which is left out of the wall variation of MOLD-WALL-VAR.
+      --machine (an injection press of data/mold/machines/, such as buster-beagle-mk2) adds
+      MOLD-SHOT, MOLD-CLAMP and MOLD-SIZE for one cavity of the part, without sprue and
+      runner; a limit that no source gives is said, not guessed.
       --format report prints a short Markdown report to send to a shop (part, settings,
       rating, each finding's faces and fix).
       After the findings come the hints, advice only: a suggested gate (thickest section, off
@@ -164,6 +167,7 @@ pub const ENTRIES: Entries = &[
     ("cli.make.no_solid", "{file}: no named solid; give --part-body"),
     ("cli.make.note", "note: {note}"),
     ("cli.make.number", "{option}: a number"),
+    ("cli.make.open_mold.process", "--open-mold is for a silicone mold (resin-silicone or pewter-silicone)"),
     ("cli.make.part_body", "--part-body: a name"),
     // `{gravity}` and `{zamak}` are the two gravity processes, `{silicone}` a list of ids.
     ("cli.make.process", "--process {process}: use injection, epoxy-tooling, {silicone}, {gravity} or {zamak}"),
@@ -171,6 +175,7 @@ pub const ENTRIES: Entries = &[
     ("cli.make.script", "script: {out}; run: solidcraft-cli run {out} --in <part.step> --out halves.step"),
     ("cli.make.summary", "{file}: {mold}, shrinkage {percent} %, block {x} x {y} x {z} mm, parting plane at Z {height}, {cuts} cuts, {n} finding(s)"),
     ("cli.make.summary.silicone", "{file}: {process} mold for {material} in {silicone}, shrinkage {percent} %, silicone block {x} x {y} x {z} mm, parting plane at Z {height}, {keys} keys, {cuts} cuts, {n} finding(s)"),
+    ("cli.make.summary.silicone.open", "{file}: {process} open mold for {material} in {silicone}, shrinkage {percent} %, silicone cylinder {d} mm across x {h} mm high, one piece, open at Z {z}, {n} finding(s)"),
     ("cli.make.three_plates", "three plates: sprue plate {sprue}, floating plate {floating}, moving half {moving} mm; open the parting plane {parting_stroke} mm, then the runner plane (Z {height}) {runner_stroke} mm"),
     ("cli.make.usage", "  mold make <part.step|part.solidcraft|part.sc|part.json> --machine morgan-g100t|tormach|pim-150a
              --out MOLD.json [--part-out PART.json] [--material pp|hdpe|ldpe|ps|abs]
@@ -202,9 +207,15 @@ pub const ENTRIES: Entries = &[
   mold make <part> --process resin-silicone|pewter-silicone --out MOLD.json
              [--material smooth-cast-300|pewter-low-melt|METAL] [--mold-material SILICONE]
              [--part-out PART.json] [--parting MM] [--shrink PCT] [--part-body NAME] [--format ...]
+             [--open-mold]
       Writes a silicone mold: a block with a 1/2 in wall (RESIN-BOX), split at the parting
       plane, keys, a pour spout down to a gate on the parting plane, and vents at the high points.
       A metal goes into silicone only below the silicone's rating: Zamak is refused.
+      A cavity that meets the parting plane is refused: the split would cut the silicone in the
+      cavity off from the mold, and the core would stand loose (CamCraftLabs#966).
+      --open-mold writes a one-piece mold instead: a cylinder of silicone open at the part's flat
+      base, with the core joined past the other end, and no split, spout, gate, vents or keys. It
+      takes no --parting, and the part must have a flat face at its lowest or highest point.
   mold make <part> --process gravity-permanent|zamak-gravity --material METAL --out MOLD.json
              [--crucible no-20 | --crucible-cm3 N] [the injection options but --machine]
       Writes a permanent mold for gravity pouring: basin, tapered sprue, well, runner, ingates,

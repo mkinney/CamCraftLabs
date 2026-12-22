@@ -29,6 +29,18 @@ list=$(python3 -I -c 'import os, sys
 sys.stdout.buffer.write(os.fsencode(os.path.realpath(sys.argv[1])) + b"/")
 ' "$2")
 list=${list%/}
+# Refuse unreadable or non-UTF-8 lists before reserving output or starting tools.
+# Recovery: docs/tools/postcheck-run-list-errors.md.
+python3 -I -c 'import sys
+from pathlib import Path
+try:
+    Path(sys.argv[1]).read_text(encoding="utf-8")
+except (OSError, UnicodeError) as error:
+    reason = "expected UTF-8" if isinstance(error, UnicodeError) else error.strerror
+    print(f"postcheck: cannot read program list {sys.argv[1]}: {reason}; "
+          "fix the list and retry", file=sys.stderr)
+    sys.exit(2)
+' "$list"
 # Reserve a new run directory atomically. Reusing one can mix earlier interpreter
 # evidence with a failed or incomplete run; even an empty existing directory is refused.
 mkdir -p -- "$(dirname -- "$3")"
