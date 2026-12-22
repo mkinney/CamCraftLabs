@@ -13,7 +13,8 @@ is found in the program by its text. Agreement requires exactly one matching sou
 Missing or repeated block text leaves the rs274 error unlocated and does not hide any
 postcheck finding. Prints agreement, differences and unlocated errors. Empty selections and
 malformed checker findings, blank rs274 output or non-UTF-8 evidence exit 2 without
-replacing compare.json; missing evidence exits 2.
+replacing compare.json; an output path that aliases an input is also refused.
+Missing evidence exits 2.
 Completed comparisons exit 0 even on differences, which remain non-blocking
 (docs/decisions/663-post-checker.md).
 """
@@ -187,6 +188,21 @@ def compare(root, rel, canon_dir, pc_dir):
     }
 
 
+def validate_destination(root, listing, rels, canon_dir, pc_dir):
+    """Keep the summary from overwriting any selected input, including aliases."""
+    destination = pc_dir / "compare.json"
+    resolved = destination.resolve()
+    inputs = [listing]
+    for rel in rels:
+        inputs.extend((root / rel, canon_dir / (rel + ".canon"), pc_dir / (rel + ".json")))
+    for path in inputs:
+        if (resolved == path.resolve()
+                or (destination.exists() and path.exists() and destination.samefile(path))):
+            raise ValueError(f"comparison output {destination} aliases input {path}; "
+                             "rename the program or use separate evidence directories; "
+                             "see docs/tools/postcheck-output-collisions.md")
+
+
 def main(argv):
     if len(argv) != 5:
         print("usage: compare.py <programs-root> <list-file> <canon-dir> <postcheck-dir>", file=sys.stderr)
@@ -199,6 +215,7 @@ def main(argv):
         print("postcheck: no programs selected; add a program path to the list", file=sys.stderr)
         return 2
     try:
+        validate_destination(root, lst, rels, canon_dir, pc_dir)
         results = [compare(root, r, canon_dir, pc_dir) for r in rels]
     except (OSError, ValueError) as error:
         print(f"postcheck: {error}", file=sys.stderr)
