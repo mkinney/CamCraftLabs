@@ -13,7 +13,7 @@ use crate::draft::{Needs, is_inside};
 use crate::hit::{Hit, HitSpec, face_list, hit, p3};
 use crate::material::{Family, Material};
 use crate::rules::Rules;
-use crate::sample::{Field, dist};
+use crate::sample::{Field, ball_fits, dist};
 use crate::settings::Settings;
 use crate::topo::{cluster, middle};
 use findings::Severity;
@@ -138,13 +138,14 @@ fn drafted(p: &Part, walls: &[(usize, f64, V)]) -> Vec<Wall> {
 }
 
 /// True when the inside ball fills the wall somewhere in a region of (sample, thickness), stray
-/// samples aside.
-fn is_wall(field: &Field, region: &[(usize, f64)]) -> bool {
-    let full = region
-        .iter()
-        .filter(|&&(i, t)| field.ball[i] >= FILLS * t)
-        .count();
-    full as f64 > STRAY * region.len() as f64
+/// samples aside. The mesh decides: the ball of the field is too large on wide samples.
+fn is_wall(p: &Part, region: &[(usize, f64)]) -> bool {
+    let stray = (STRAY * region.len() as f64) as usize;
+    let full = |&&(i, t): &&(usize, f64)| {
+        let s = &p.field.samples[i];
+        p.field.ball[i] >= FILLS * t && ball_fits(p.mesh, s.p, s.n, FILLS * t)
+    };
+    region.iter().filter(full).nth(stray).is_some()
 }
 
 /// The main wall regions of the part.
@@ -182,7 +183,7 @@ pub fn regions(rules: &Rules, p: &Part, leaders: &[usize]) -> Result<Vec<Region>
         .filter(|g| g.len() as f64 >= pad * walls.len() as f64)
         .filter(|g| {
             let region: Vec<_> = g.iter().map(|&k| (walls[k].0, walls[k].1)).collect();
-            is_wall(field, &region)
+            is_wall(p, &region)
         })
         .filter_map(|g| {
             let walls: Vec<Wall> = g.iter().map(|&k| measures[k]).collect();

@@ -259,6 +259,11 @@ fn a_length_through_a_solid_block_is_not_a_main_wall() {
     for m in ["pp", "abs"] {
         assert_eq!(variation(&block(13.0), &with(m)), None, "{m}");
     }
+    // Small ones: the samples of the default spacing are too wide to show the ball the sides.
+    for (x, h) in [(0.5, 1.3), (1.2, 2.88)] {
+        let small = plate(&[[-x, h], [x, h]]);
+        assert_eq!(variation(&small, &with("pp")), None, "{x} {h}");
+    }
 }
 
 #[test]
