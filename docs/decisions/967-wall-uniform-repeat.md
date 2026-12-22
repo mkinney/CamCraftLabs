@@ -1,6 +1,6 @@
 ---
 issue: 967
-summary: "MOLD-WALL-UNIFORM: a step that is measured on every copy of its faces about the pull axis (three or more) is one row (worst value, number of places, all faces), the others are one row only when evenly spaced, on a large part a step counts when finer samples of its faces find it or rays from a flat confirm it, and the samples and the pull axis come from the part, not from the world"
+summary: "MOLD-WALL-UNIFORM: a step that is measured on every copy of its faces about the pull axis (three or more) is one row (worst value, number of places, all faces), the others are one row only when evenly spaced, on a large part a step counts when finer samples of its faces find it or only the normal samples do, and the samples and the pull axis come from the part, not from the world"
 ---
 
 ## CamCraftLabs#967 - mold check: one MOLD-WALL-UNIFORM row for a repeated feature
@@ -92,8 +92,8 @@ MOLD-THICK, from the normal spacing.
 
 No real step is lost to the luck of the samples. A step only a little over the measuring tolerance
 counts from two samples very near to each other. When the normal samples of the other rules show a
-step and this rule's own samples show none within 5 mm, the wall is measured again at the two
-points (`abrupt.rs`; "Third review change" says when the step counts).
+step and this rule's own samples show none within 5 mm, the step counts (`abrupt.rs`; see "Third
+review change").
 
 The result stays on the part. The samples were the first point in each cube of a grid that stands
 still in the world, so the cup moved 2 mm had other samples on each flute, and the flutes no longer
@@ -129,9 +129,10 @@ the numbers of copies that the part has. The six rows of the cup's floor were sp
 goes all the way round. The cup now has 4 rows, at 0.85 to 3 times its size (2 at 0.6).
 
 The short taper. The test for a step that only the normal samples show asked for the whole change
-within 0.5 mm. A taper of 0.4 mm over 0.88 mm failed that, although the rule asks for 1.2 mm. It is now
-the test of the rule: over the tolerance, and nearer than three times the change, measured by rays
-from a flat, where no curved mesh has a part in it. `compound_angle` has its row back.
+within 0.5 mm. A taper of 0.4 mm over 0.88 mm failed that, although the rule asks for 1.2 mm. There
+is no such test any more: a step of the normal samples with no found step within 5 mm is kept, as on
+main. `compound_angle` has its row back. A test with rays from a flat was tried, and still lost steps
+on tubes, where the two points stand on two flats of the curved face.
 
 Dropped: wider windows, or windows that grow with the spacing (they join steps of other features, and
 the places still wander), and the grouping by copies of 7a780e47, which compared every pair of

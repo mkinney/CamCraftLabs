@@ -214,7 +214,7 @@ pub fn thick(rules: &Rules, brep: &Brep, field: &Field, nominal: f64) -> Result<
 
 /// MOLD-WALL-UNIFORM, on samples of its own (`refine`, CamCraftLabs#967). On a large part, whose
 /// samples are wider apart than the caller asked for, finer samples of the faces with a step decide.
-/// A step that only `field` shows counts when rays from a flat confirm it (`abrupt`).
+/// A step that only `field` shows, with none found within reach, counts too (`abrupt`).
 pub fn uniform(
     rules: &Rules,
     brep: &Brep,
@@ -229,7 +229,7 @@ pub fn uniform(
     // leave a step to a section between the two limits to neither rule.
     let top = thick_limit(rules, field, nominal)?;
     let mut found = refine::find(brep, mesh, (field.spacing, asked, top), taper);
-    abrupt::add_missed(mesh, field, (taper, top, STEP_JOIN_MM), &mut found);
+    abrupt::add_missed(field, (taper, top, STEP_JOIN_MM), &mut found);
     let (field, pairs) = found;
     let mids: Vec<V> = pairs
         .iter()
