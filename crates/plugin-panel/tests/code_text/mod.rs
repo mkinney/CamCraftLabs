@@ -24,10 +24,20 @@ pub fn literals(source: &str) -> Vec<(usize, String)> {
             }
             ('/', '*') => {
                 i += 2;
-                while i < c.len() && !(c[i] == '*' && at(i + 1) == '/') {
-                    i += 1;
+                let mut depth = 1;
+                while i < c.len() && depth > 0 {
+                    match (c[i], at(i + 1)) {
+                        ('/', '*') => {
+                            depth += 1;
+                            i += 2;
+                        }
+                        ('*', '/') => {
+                            depth -= 1;
+                            i += 2;
+                        }
+                        _ => i += 1,
+                    }
                 }
-                i += 2;
             }
             // A char literal; a lifetime (`'a`) has no closing quote there.
             ('\'', '\\') => {
@@ -110,4 +120,29 @@ pub fn sources(dir: &Path) -> Vec<PathBuf> {
     }
     out.sort();
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::literals;
+
+    #[test]
+    fn nested_comments_cannot_invent_or_hide_catalog_text() {
+        let source = concat!(
+            "/* outer\n",
+            "   /* nested /* deeper */ end */\n",
+            "   \"Ignored words\" and an unmatched quote: \"\n",
+            "*/\n",
+            "say(\"Visible words\");\n",
+            "/* another /* nested */ \"Ignored again\" */\n",
+            "say(r#\"Another visible text\"#);\n",
+        );
+        assert_eq!(
+            literals(source),
+            vec![
+                (5, "Visible words".into()),
+                (7, "Another visible text".into())
+            ]
+        );
+    }
 }
