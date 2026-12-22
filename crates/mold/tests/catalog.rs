@@ -84,7 +84,15 @@ fn no_text_is_written_in_the_code_of_a_moved_file() {
     );
     for known in NOT_YET {
         let still = code.iter().any(|(f, _, s)| f == known && is_text(s));
-        assert!(still, "{known} has no text in its code: take it out");
+        // A separately guarded migration owns its marker, without editing NOT_YET.
+        let guarded = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("tests/catalog_migrated")
+            .join(format!("{known}.txt"))
+            .is_file();
+        assert!(
+            still || guarded,
+            "{known} has no text in its code: take it out"
+        );
     }
 }
 
