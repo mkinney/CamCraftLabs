@@ -6,7 +6,7 @@
 
 > Cette page est une traduction automatique. Aucun locuteur natif ne l'a encore relue. En cas de différence avec la page anglaise, la page anglaise fait foi.
 
-Un client MCP externe, comme Claude Code, peut se connecter aux deux applications de bureau dans une seule conversation. SolidCraft crée la pièce. CamCraft importe la géométrie enregistrée et programme ses coupes. Ce n'est pas le AI Chat intégré de CamCraft agissant comme client de SolidCraft.
+Un client MCP externe, comme Claude Code, peut se connecter aux deux applications de bureau dans une seule conversation. SolidCraft crée la pièce. CamCraft importe la géométrie enregistrée et programme ses coupes. Ce n'est pas l'AI Chat intégré de CamCraft agissant comme client de SolidCraft.
 
 Ce guide utilise des fichiers locaux et deux fenêtres de bureau visibles. Il s'arrête à la vérification logicielle. Il ne fait pas fonctionner de machine et n'établit pas la sécurité de la machine. Les exemples de commandes ont été vérifiés par rapport au code source et à l'aide, mais pas exercés dans une session complète à deux applications. Utilisez les schémas d'outils de vos versions installées.
 
@@ -69,14 +69,14 @@ La boîte commence à son coin inférieur, pas à son centre. Un trou sans `dept
 CamCraft lit les conteneurs `.sc` et `.solidcraft`, mais seulement leur géométrie finale en cache. Il ne rejoue pas les paramètres, les croquis ni l'historique des fonctions de SolidCraft. Le lecteur actuel exige :
 
 - un seul corps B-rep final, et non plusieurs corps, un corps de maillage ou une instance d'assemblage ;
-- un corps de la racine du design, et non un corps dans un composant. CamCraft refuse en le nommant un corps d'un design lié, une copie placée ou un composant déplacé. Il n'applique pas encore le placement du composant (#6707).
+- un corps de la racine du design, et non un corps dans un composant. CamCraft refuse un corps d'un design lié, une copie placée ou un composant déplacé, en indiquant son nom. Il n'applique pas encore le placement du composant (#6707).
 - unités de document `mm`, `cm`, `m`, `in` ou `ft` (le modèle a sa taille réelle dans chacune) ;
 - un cache valide dont les empreintes SHA-256 du document et de la charge utile correspondent ;
 - une disposition de conteneur/cache prise en charge et un encodage de corps `SCBREP05`.
 
 Les dispositions de cache actuelles sont `solidcraft-model-cache/8` et `solidcraft-model-cache/10`, avec le producteur `solidcraft-truck-adapter/4`. Un enregistrement SolidCraft plus récent peut être incompatible même si son extension est `.sc`. Lisez le refus ; ne le contournez pas et ne renommez pas l'extension.
 
-Si l'import natif est refusé, utilisez `export` de **SolidCraft** avec `{"path":"/home/USER/cad-cam-demo/plate.step","format":"step"}`. Utilisez ensuite ce chemin STEP pour l'import et le lien CamCraft ci-dessous. Exportez seulement la pièce voulue quand le design contient d'autres corps ; utilisez le filtre d'export `bodies` de SolidCraft avec les noms réels des corps. STEP est un transfert de géométrie, et non un transfert paramétrique ou d'historique entre applications. Une copie STEP d'un design avec composants (un design lié, une copie placée ou un composant déplacé) est un fichier STEP d'assemblage. CamCraft le refuse en le nommant quand l'assemblage déplace, tourne ou répète une pièce, parce qu'il n'applique pas encore les placements d'assemblage (#6707).
+Si l'import natif est refusé, utilisez `export` de **SolidCraft** avec `{"path":"/home/USER/cad-cam-demo/plate.step","format":"step"}`. Utilisez ensuite ce chemin STEP pour l'import et le lien CamCraft ci-dessous. Exportez seulement la pièce voulue quand le design contient d'autres corps ; utilisez le filtre d'export `bodies` de SolidCraft avec les noms réels des corps. STEP est un transfert de géométrie, et non un transfert paramétrique ou d'historique entre applications. Une copie STEP d'un design avec composants (un design lié, une copie placée ou un composant déplacé) est un fichier STEP d'assemblage. CamCraft le refuse en indiquant son nom quand l'assemblage déplace, tourne ou répète une pièce, parce qu'il n'applique pas encore les placements d'assemblage (#6707).
 
 ### 2. Importer et inspecter le lien dans CamCraft
 

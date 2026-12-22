@@ -1,0 +1,71 @@
+{
+  "name": "Precious Plastic injection (v2)",
+  "kind": "machine",
+  "values": {
+    "shot": {
+      "max": 150,
+      "unit": "cm3",
+      "text": "barrel",
+      "src": "w-pp",
+      "page": "machine specification, read 2026-12-10",
+      "checked": true
+    },
+    "clamp": {
+      "text": "none: the mold screws onto the barrel thread",
+      "src": "w-pp",
+      "page": "molds, read 2026-12-10",
+      "checked": true
+    },
+    "mold_envelope": {
+      "text": "up to 360 x 330 mm",
+      "src": "w-pp",
+      "page": "machine specification, read 2026-12-10",
+      "checked": true
+    },
+    "mold_plan_a": {
+      "max": 360,
+      "unit": "mm",
+      "text": "the source gives no height",
+      "src": "w-pp",
+      "page": "machine specification, read 2026-12-10",
+      "checked": true
+    },
+    "mold_plan_b": {
+      "max": 330,
+      "unit": "mm",
+      "src": "w-pp",
+      "page": "machine specification, read 2026-12-10",
+      "checked": true
+    },
+    "barrel_thread": {
+      "text": "barrel end BSPT 1 in",
+      "src": "pp-barrel",
+      "page": "sheet 3/10",
+      "checked": true
+    },
+    "mold_thread": {
+      "text": "G 1/2 female",
+      "src": "w-pp-community",
+      "page": "molds, read 2026-12-10",
+      "checked": true
+    },
+    "heat": {
+      "min": 0,
+      "max": 400,
+      "unit": "C",
+      "text": "4 band heaters, 2 PID controllers",
+      "src": "pp-bom",
+      "page": "PDF p. 1",
+      "checked": true
+    },
+    "injection_pressure": {
+      "min": 44,
+      "max": 45,
+      "unit": "bar",
+      "text": "lever plunger",
+      "src": "w-pp",
+      "page": "machine specification, read 2026-12-10",
+      "checked": true
+    }
+  }
+}

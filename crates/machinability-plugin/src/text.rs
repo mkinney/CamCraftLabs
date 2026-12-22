@@ -1,8 +1,9 @@
 //! The plugin's texts by id, in the user's language (CamCraftLabs#711), as the Moldability
-//! plugin's. English (text/en.rs) is the only catalog so far. A new language is one more file
-//! like it and one more line in [`CATALOGS`]; a text that it does not have yet stays English. The
-//! tests (tests/text.rs) refuse a text written in the code and an id that the catalog does not
-//! have.
+//! plugin's. English (text/en.rs) is the catalog every language falls back to; German
+//! (text/de.rs) is the first translation. A new language is one more file like it and one more
+//! line in [`CATALOGS`]; a text that it does not have yet stays English. The tests (tests/text.rs)
+//! refuse a text written in the code and an id that the catalog does not have; tests/text_de.rs
+//! holds a translation to English's limits.
 //!
 //! Not from here: the text of a finding, a verdict, a hole fix or a material, which the
 //! `machinability` crate makes for the command-line tool and the web page too (its own catalog,
@@ -12,11 +13,12 @@
 use plugin_panel::text::{Catalogs, fill};
 use std::fmt::Display;
 
+mod de;
 mod en;
 
 pub const CATALOGS: Catalogs = Catalogs {
     english: en::ENTRIES,
-    others: &[],
+    others: &[("de", de::ENTRIES)],
 };
 
 /// The user's language. SolidCraft's plugin API does not give it yet, so it is English. This is

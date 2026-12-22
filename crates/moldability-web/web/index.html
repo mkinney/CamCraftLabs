@@ -45,6 +45,9 @@
 <select id="process" disabled><option value="injection">Injection molding</option></select>
 <label for="material">Material</label>
 <select id="material" disabled><option value="pp">Polypropylene</option></select>
+<label for="machine">Injection press (optional)</label>
+<select id="machine" disabled aria-describedby="machine-help"><option value="">None</option></select>
+<p id="machine-help" class="hint">Checks the shot, clamp and mold size of one part on that press. The sprue and runner are not counted; a limit that no source gives is said, not guessed.</p>
 <label for="pull">Pull direction (the way the moving half leaves the part)</label>
 <select id="pull">
 <option value="+z" selected>+Z, up (default)</option>
@@ -139,7 +142,7 @@
 
 <section id="notes">
 <h2>What runs in the browser</h2>
-<p>The part checks of the command-line tool <code>mold check</code> run here, with the same rules and limits. Injection molding: draft, extra draft under a texture, undercuts and undercuts that can be stripped off, the wall against the material's range, changes of wall, thick sections, inside corners, ribs and bosses. Gravity casting: draft for the length of draw, cored holes, the wall, corners and thick sections, with notes on shrinkage, machining stock, coating and a dry mold. The page does not plan a mold: runners, gates, vents, the shot and the clamp need a machine, and <code>mold make</code> does those.</p>
+<p>The part checks of the command-line tool <code>mold check</code> run here, with the same rules and limits. Injection molding: draft, extra draft under a texture, undercuts and undercuts that can be stripped off, the wall against the material's range, changes of wall, thick sections, inside corners, ribs and bosses. Gravity casting: draft for the length of draw, cored holes, the wall, corners and thick sections, with notes on shrinkage, machining stock, coating and a dry mold. With an injection press chosen, the shot, clamp and mold size of one part are checked on it, without sprue and runner. The page does not plan a mold: runners, gates and vents, and the shot with them, are planned by <code>mold make</code>.</p>
 <p>Not checked: side actions and stepped parting lines (the parting is one flat plane), and the space between a rib and a wall. Walls and draft are measured at points on the surface, so a very small face can be missed. <a href="https://github.com/mkinney/CamCraftLabs/blob/main/docs/mold.md" rel="noopener noreferrer">All limits</a></p>
 <p>STL: the file holds only triangles, so the page finds the flat and the round (cylinder) faces itself. The part must be one closed mesh; a mesh with holes, or with more than one separate surface, is refused, not repaired. A coarse mesh makes a rounded wall look like flat strips, and cones, balls and freeform walls are checked for draft, undercuts and walls but not as bosses or inside radii. Use STEP when you have it. STEP: millimetre, inch and metre files of solids are read.</p>
 <p>SolidCraft designs: SolidCraft's own engine makes the design into STEP in this page (a large file, fetched with the first design), and that STEP is checked like a dropped one. The design itself is not changed and not uploaded.</p>

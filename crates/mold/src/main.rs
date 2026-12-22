@@ -17,7 +17,7 @@ fn run(args: &[String]) -> Result<(), String> {
         Some("check") => {
             let mut s = Settings::default();
             let (mut file, mut format, mut script) = (None, None, None);
-            let (mut process, mut material) = (None, None);
+            let (mut process, mut material, mut machine) = (None, None, None);
             let mut it = args[1..].iter();
             while let Some(a) = it.next() {
                 let mut val = |name: &str| it.next().cloned().ok_or_else(|| needs_value(name));
@@ -26,6 +26,10 @@ fn run(args: &[String]) -> Result<(), String> {
                 match a.as_str() {
                     "--material" => {
                         material = Some(val("--material")?);
+                        continue;
+                    }
+                    "--machine" => {
+                        machine = Some(val("--machine")?);
                         continue;
                     }
                     "--process" => {
@@ -50,7 +54,12 @@ fn run(args: &[String]) -> Result<(), String> {
             s.process = p;
             s.material = m;
             let file = file.ok_or(t("cli.check.usage"))?;
-            let c = check_file(&file, &s)?;
+            let (c, press) = match machine.as_deref() {
+                Some(m) => mold::press::check_file(&file, &s, m).map(|(c, p)| (c, Some(p)))?,
+                None => (check_file(&file, &s)?, None),
+            };
+            let press_line = press.as_ref().map(|p| p.line());
+            let press_notes = press.as_ref().map(|p| p.note_lines()).unwrap_or_default();
             if let Some(path) = script {
                 let body = match &c.draft_script {
                     Some(v) => serde_json::to_string_pretty(v).map_err(|e| e.to_string())?,
@@ -59,16 +68,29 @@ fn run(args: &[String]) -> Result<(), String> {
                 std::fs::write(&path, body + "\n").map_err(|e| format!("{path}: {e}"))?;
             }
             match format.as_deref().unwrap_or("text") {
-                "json" => println!(
-                    "{}",
-                    serde_json::to_string_pretty(&c).map_err(|e| e.to_string())?
-                ),
+                "json" => {
+                    let mut v = serde_json::to_value(&c).map_err(|e| e.to_string())?;
+                    if let (Some(p), Some(o)) = (&press, v.as_object_mut()) {
+                        let p = serde_json::to_value(p).map_err(|e| e.to_string())?;
+                        o.insert("press".into(), p);
+                    }
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&v).map_err(|e| e.to_string())?
+                    );
+                }
                 "markdown" => {
+                    if let Some(line) = &press_line {
+                        println!("{line}\n");
+                    }
                     print!(
                         "{}\n\n{}",
                         c.rating.text,
                         findings::render_markdown(&c.report.findings)
                     );
+                    for n in &press_notes {
+                        println!("\n{n}");
+                    }
                     if !c.hints.is_empty() {
                         println!("\n## {}\n", t("cli.hints.heading"));
                         print!("{}", findings::render_markdown(&c.hints));
@@ -91,9 +113,15 @@ fn run(args: &[String]) -> Result<(), String> {
                         ],
                     );
                     println!("{summary}");
+                    if let Some(line) = &press_line {
+                        println!("{line}");
+                    }
                     println!("{}", c.rating.text);
                     for f in &c.report.findings {
                         println!("{}", findings::render_text(f));
+                    }
+                    for n in &press_notes {
+                        println!("{n}");
                     }
                     if !c.hints.is_empty() {
                         println!("{}", tf("cli.hints", &[("n", &c.hints.len())]));

@@ -21,7 +21,7 @@ pub(super) fn refuse(why: &str) -> Result<Value, PluginError> {
     status(&text)?;
     ui::show_panel(PANEL, true)?;
     say(log::Level::Warn, &format!("moldability: {text}"));
-    Ok(json!({"applied": false, "status": text}))
+    Ok(crate::reply::refused(&text))
 }
 
 /// Deletes the features this call made, the last first. A reply without a feature fails the
@@ -89,14 +89,10 @@ pub(super) fn fix(params: &Value, kind: Kind) -> Result<Value, PluginError> {
     // The panel now shows the check of the changed design: the listener must not call it stale.
     keep(Last::new(&token()?, fingerprint(), &text))?;
     say(log::Level::Info, &format!("moldability: {text}"));
-    Ok(json!({
-        "applied": true,
-        "findings_fixed": plan.targets,
-        "findings_skipped": plan.skipped,
-        "radius": plan.radius,
-        "outside_radii": plan.outside,
-        "left_of_this_kind": fix::left(&after.check, kind),
-        "status": text,
-        "check": after.reply,
-    }))
+    Ok(crate::reply::fixed(
+        &plan,
+        fix::left(&after.check, kind),
+        &text,
+        after.reply,
+    ))
 }

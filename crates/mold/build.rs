@@ -1,6 +1,7 @@
 //! Collects the rule files, the sources, the open questions, the sketches and the checks
 //! (CamCraftLabs#695, docs/layout.md). Provenance: our own code.
 
+mod build_catalog;
 #[path = "../../build-support/collect.rs"]
 mod collect;
 
@@ -13,6 +14,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut text = String::new();
     for (name, folder, ext) in [
         ("RULES", "rules", "json"),
+        ("MACHINES", "machines", "json"),
         ("SOURCES", "sources", "json"),
         ("OPEN_QUESTIONS", "open_questions", "json"),
         ("SKETCHES", "pictures", "svg"),
@@ -24,5 +26,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         out.join("checks.rs"),
         collect::checks(&here.join("src/checks"))?,
     )?;
+    build_catalog::write(&here, &out)?;
     Ok(())
 }

@@ -1,0 +1,23 @@
+{
+  "description": "CamCraftLabs#989: Tidy history on the two-body design. Apply tidy before a preview is refused. The preview proposes six names and three folders and changes nothing; Apply tidy makes them in one undo step and the part measures as before; one Undo puts the default names back and takes the folders away, and the part still measures as before.",
+  "design": "tidy.sc",
+  "steps": [
+    {"entry": "tidy-apply", "params": {}, "expect": {"done": false}},
+    {"entry": "tidy", "params": {}, "expect": {"applied": false,
+      "renames": [{"from": "Box1", "to": "Table, box 1"}, {"from": "Fillet1", "to": "Table, fillet 1"},
+                  {"from": "Box2", "to": "Leg, box 1"}, {"from": "Chamfer1", "to": "Leg, chamfer 1"},
+                  {"from": "Fillet2", "to": "Table, fillet 2"}, {"from": "Fillet3", "to": "Table, fillet 3"}],
+      "folders": [{"name": "Table"}, {"name": "Leg"}, {"name": "Table (2)"}]}},
+    {"command": "inspect.measure", "same_as": "tidy.sc"},
+    {"entry": "tidy-apply", "params": {}, "expect": {"applied": true, "renamed": 6, "folders": 3}},
+    {"command": "inspect.measure", "same_as": "tidy.sc"},
+    {"command": "timeline.inspect", "params": {"feature": "Leg, chamfer 1"}, "expect": {"name": "Leg, chamfer 1"}},
+    {"command": "document.inspect", "params": {"timeline": "summary", "bodies": false},
+     "expect": {"timeline_folders": [{"name": "Table"}, {"name": "Leg"}, {"name": "Table (2)"}]}},
+    {"command": "edit.undo"},
+    {"command": "timeline.inspect", "params": {"feature": "Chamfer1"}, "expect": {"name": "Chamfer1"}},
+    {"command": "document.inspect", "params": {"timeline": "summary", "bodies": false},
+     "expect": {"timeline_folders": []}},
+    {"command": "inspect.measure", "same_as": "tidy.sc"}
+  ]
+}

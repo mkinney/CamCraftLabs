@@ -4,6 +4,8 @@ The checks of [`mold check`](mold.md) inside SolidCraft (CamCraftLabs#371). The 
 (install, use, what each check means, limits) is the release repository's README, kept here as
 [`release/solidcraft-moldability/repo/README.md`](../release/solidcraft-moldability/repo/README.md).
 The decisions: [decisions/371-moldability-plugin.md](decisions/371-moldability-plugin.md).
+Running Moldability one after the other with the MoldCraft plugin - check, fix, build - on sample
+parts, with the results: [moldability-moldcraft.md](moldability-moldcraft.md).
 
 ## What it does
 
@@ -280,3 +282,7 @@ Check list for a retake (tick each in the pull request that replaces the picture
       and `cargo test -p plugin-release` pass.
 - [ ] After the merge: the next `publish.py --plugin moldability` run, and the pictures show on the
       plugin repository's page.
+
+Other plugins may call `moldability.check` and `moldability.fix-draft` using the
+[versioned reply contract](tools/moldability-reply.md), which includes a CLI
+caller that checks installation and approvals first.

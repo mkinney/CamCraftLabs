@@ -3,6 +3,7 @@
 // code in the form of the nc-lint page's test. Node 20 or later, no packages.
 // Usage: node crates/postcheck-web/web/test.mjs <build-dir>   (see crates/postcheck-web/build.sh)
 
+import "./test-app-failure.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
@@ -58,14 +59,41 @@ test("typed limits reach the checker, and each one left empty is named", async (
 test("a limit that is not clear is refused, never dropped", () => {
   for (const [change, message] of [
     [{ x: ["-6", ""] }, /Travel X: give both ends/],
-    [{ y: ["3", "-3"] }, /Travel Y: the first number must be the smaller one/],
-    [{ z: ["1", "1"] }, /Travel Z: the first number/],
+    [{ y: ["3", "-3"] }, /Travel Y: the first number must not exceed the second/],
     [{ z: ["-4,5", "0"] }, /Travel Z from: "-4,5" is not a number/],
     [{ spindle_max: "10k" }, /Highest spindle speed: "10k" is not a number/],
-    [{ feed_max: "0" }, /Highest feed: must be more than 0/],
+    [{ feed_max: "-1" }, /Highest feed: must be nonnegative/],
     [{ feed_max: "Infinity" }, /Highest feed: "Infinity" is not a number/],
   ]) {
     assert.throws(() => limitsJson({ ...EMPTY, ...change }), message);
+  }
+});
+
+test("decimal overflow is refused in every limit field before JSON can drop it", () => {
+  for (const huge of ["9".repeat(309), `-${"9".repeat(309)}`]) {
+    for (const axis of ["x", "y", "z"]) {
+      for (const end of [0, 1]) {
+        const range = ["0", "1"];
+        range[end] = huge;
+        assert.throws(() => limitsJson({ ...EMPTY, [axis]: range }), /must be finite/);
+      }
+    }
+    for (const key of ["spindle_max", "feed_max"]) {
+      assert.throws(() => limitsJson({ ...EMPTY, [key]: huge }), /must be finite/);
+    }
+  }
+});
+
+test("zero maxima and equal travel endpoints reach the checker and are enforced", async () => {
+  const limits = limitsJson({ ...EMPTY, units: "mm", x: ["0", "0"], spindle_max: "0", feed_max: "0" });
+  assert.deepEqual(JSON.parse(limits), {
+    units: "mm", source: "typed on this page", x: [0, 0], spindle_max: 0, feed_max: 0,
+  });
+  assert.deepEqual(notGiven(limits), ["travel Y", "travel Z"]);
+  const r = await checker.check("linuxcnc", limits, "G21 G17 G90 G54 G94 G97\nS1 M3\nG0 X0 Y0 Z0\nG1 X1 F1\n");
+  assert.equal(r.ok, true);
+  for (const id of ["soft-limit", "spindle-max", "feed-max"]) {
+    assert.ok(r.findings.some((f) => f.check === id && f.cite.basis === "limits"), id);
   }
 });
 

@@ -153,7 +153,7 @@ fn the_tables_hold_every_row_of_sections_3_to_5() {
     );
     assert_eq!(
         x.rows.len(),
-        research_rows("### 4. Machine table", "**Mold mounting**")
+        research_rows("### 4. Machine table", "**Mold mounting**") + 4 // CamCraftLabs#972
     );
     let kind = |k: &str| m.rows.values().filter(|r| r.kind == k).count();
     // Section 5.1 has five plastics, and CamCraftLabs#609 adds seven engineering resins; 5.3 has

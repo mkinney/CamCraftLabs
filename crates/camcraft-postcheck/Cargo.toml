@@ -15,3 +15,8 @@ camcraft-ncfacts = { path = "../camcraft-ncfacts" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
+
+[[example]]
+name = "postcheck"
+# Exercise CLI input selection in the normal cargo test run.
+test = true

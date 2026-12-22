@@ -23,7 +23,7 @@ from test_site import BODY_OPEN, data, issue, pr, write_site  # noqa: E402
 
 
 def rows_of(html: str) -> list[str]:
-    return re.findall(r"<tr><td>.*?</tr>", html)
+    return re.findall(r"<tr id=\"[^\"]*\"><td>.*?</tr>", html)
 
 
 class IndexTests(unittest.TestCase):
@@ -34,11 +34,11 @@ class IndexTests(unittest.TestCase):
             {"id": "b", "group": "facts", "name": "tool-b", "desc": "Does B", **st.tool_status([8], d)},
             {"id": "c", "group": "review", "name": "tool-c", "desc": "Does C", **st.tool_status([99], d)},
         ]
-        self.html = bs.index_html(self.entries, "owner/labs", "abc1234")
+        self.html = bs.status_html(self.entries, "owner/labs", "abc1234")
 
     def test_index_rows_show_status_and_keep_the_evidence(self):
         html = self.html
-        self.assertIn('<a href="a/">tool-a</a>', html)
+        self.assertIn('<a href="../a/">tool-a</a>', html)
         self.assertLess(html.index("Check posted G-code"), html.index("Control facts"))
         self.assertLess(html.index("Control facts"), html.index("Review and project tools"))
         self.assertIn("st-works", html)
@@ -85,7 +85,7 @@ class IndexTests(unittest.TestCase):
         dropped, still_open = issue(7, "CLOSED", "", "NOT_PLANNED"), issue(8)
         for issues, link in (([dropped], False), ([dropped, still_open], True)):
             e = st.tool_status([i["number"] for i in issues], data(issues, [pr(5, "Refs #7")]))
-            html = bs.index_html([{"id": "a", "group": "check", "name": "tool-a", "desc": "Does A", **e}], "owner/labs", "c")
+            html = bs.status_html([{"id": "a", "group": "check", "name": "tool-a", "desc": "Does A", **e}], "owner/labs", "c")
             outside = re.sub(r"<details.*?</details>", "", rows_of(html)[0])
             self.assertEqual("Work remains: see Evidence" in outside, not link, outside)
             self.assertEqual("/issues?q=" in outside, link, outside)
@@ -147,12 +147,13 @@ class IndexTests(unittest.TestCase):
             out = Path(t)
             write_site(out)
             entries = [dict(e, id=i) for e, i in zip(self.entries, ["nclint-web", "r1", "r1"])]
-            (out / "index.html").write_text(bs.index_html(entries, "owner/labs", "abc1234"))
+            (out / "status").mkdir()
+            (out / "status" / "index.html").write_text(bs.status_html(entries, "owner/labs", "abc1234"))
             self.assertEqual(cs.check(out), [])
 
     def test_empty_groups_are_left_out(self):
         e = {"id": "a", "group": "check", "name": "tool-a", "desc": "Does A", **st.tool_status([99], data([]))}
-        html = bs.index_html([e], "owner/labs", "abc1234")
+        html = bs.status_html([e], "owner/labs", "abc1234")
         self.assertIn("Check posted G-code", html)
         self.assertNotIn("Control facts", html)
         self.assertNotIn("Review and project tools", html)
