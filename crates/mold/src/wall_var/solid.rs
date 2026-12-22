@@ -2,7 +2,7 @@
 //! ball inside the part that touches both skins.
 //! Provenance: our own geometry; the shares are our own choices.
 
-use super::{NEAR, PARALLEL, Part, STRAY};
+use super::{NEAR, PARALLEL, Part};
 use crate::sample::{ball_fits, dist};
 use machinability::geom::dot;
 
@@ -10,20 +10,18 @@ use machinability::geom::dot;
 /// Where it nowhere does, the ray is a length through a solid part (our own choice).
 const FILLS: f64 = 0.9;
 
-/// True when the region of (sample, thickness) is a wall: the inside ball fills it somewhere,
-/// stray samples aside, or fills the part right beside it. The mesh decides: the ball of the
-/// field is too large on wide samples.
+/// True when the region of (sample, thickness) is a wall: the inside ball fills it at one
+/// sample or more, or fills the part right beside it. One is enough: in a part about as wide as
+/// it is thick the ball fits only under the middle, where few samples are. The mesh decides, so
+/// a stray sample does not pass: the ball of the field is too large on wide samples.
 pub(super) fn is_wall(p: &Part, region: &[(usize, f64)]) -> bool {
-    let stray = (STRAY * region.len() as f64) as usize;
-    let full = |&&(i, t): &&(usize, f64)| fills(p, i, t);
-    region.iter().filter(full).nth(stray).is_some() || filled_beside(p, region)
+    region.iter().any(|&(i, t)| fills(p, i, t)) || filled_beside(p, region)
 }
 
-/// True when a ball of the share FILLS of the thickness `t` fits at sample `i`, or within one
-/// sample spacing of it.
+/// True when the ball at sample `i` reaches the share FILLS of the thickness `t`.
 fn fills(p: &Part, i: usize, t: f64) -> bool {
-    let (f, s) = (p.field, &p.field.samples[i]);
-    ball_fits(p.mesh, &f.samples, (s.p, s.n), FILLS * t, f.spacing)
+    let s = &p.field.samples[i];
+    p.field.ball[i] >= FILLS * t && ball_fits(p.mesh, s.p, s.n, FILLS * t)
 }
 
 /// True when a ball that fills the thickness of the region touches the same skin beside it, not
@@ -33,8 +31,9 @@ fn fills(p: &Part, i: usize, t: f64) -> bool {
 /// not make the length a wall.
 fn filled_beside(p: &Part, region: &[(usize, f64)]) -> bool {
     let f = p.field;
+    let least = region.iter().map(|r| r.1).fold(f64::MAX, f64::min);
     (0..f.samples.len())
-        .filter(|&j| region.iter().all(|r| r.0 != j))
+        .filter(|&j| f.ball[j] >= FILLS * least && region.iter().all(|r| r.0 != j))
         .any(|j| {
             let s = &f.samples[j];
             // The thinnest measure of the region that the ball at `j` is beside.
