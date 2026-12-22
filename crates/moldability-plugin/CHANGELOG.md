@@ -7,6 +7,13 @@ publishes as the release notes. An entry that waits for a release is a file in `
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-12-21
+
+- A part with a drill point whose cone ends in its tip is now read. Before, it was refused with "a boundary point is not on its surface" (CamCraftLabs#668).
+- Behind the scenes, the texts of the gravity casting checks and notes, the feeder sizing, and the casting mold layout and creation moved into the plugin's English text catalog, ready for translations later. The plugin is still in English only, and the checks, limits and wording are the same (CamCraftLabs#711).
+- The same move for the rubber hole, corner and parting-edge messages. It was already in the 0.3.2 download but not in its notes (CamCraftLabs#711).
+- The update needs no new SolidCraft permission.
+
 ## [0.3.2] - 2026-12-21
 
 - Behind the scenes, the texts of the rubber checks (hardness, undercuts, knife edges and the refusal to make a rubber mold) moved into the plugin's English text catalog, ready for translations later. The plugin is still in English only, and the checks, limits and wording are the same (CamCraftLabs#711).
