@@ -180,7 +180,7 @@ fn kept(name: &str, b: &Brep) {
 #[test]
 fn a_sharp_bottom_under_drafted_walls_keeps_the_default() {
     kept("frustum", &part(5.0, &[band("plane", &[[6.0, 10.0]])]));
-    for deg in [2.0_f64, 3.0, 10.0] {
+    for deg in [0.2_f64, 1.0, 2.0, 3.0, 10.0] {
         let w = 20.0 + 20.0 * deg.to_radians().tan();
         let side = || band("plane", &[[w, 20.0]]);
         kept(&format!("{deg} deg"), &part(20.0, &[side()]));
@@ -195,6 +195,26 @@ fn a_sharp_bottom_under_drafted_walls_keeps_the_default() {
             &format!("{deg} deg, a round top"),
             &part(20.0, &[side(), top]),
         );
+    }
+}
+
+/// A wall that leans a little against its way out is an undercut whatever its kind of surface: the
+/// ray meets it close by, and the hit counts as soon as the face does not run along the pull.
+#[test]
+fn a_small_lean_against_the_way_out_is_held_on_every_kind_of_face() {
+    for kind in ["plane", "cone", "other"] {
+        for deg in [0.2_f64, 0.5, 1.0, 1.1, 1.2] {
+            let w = 20.0 + 20.0 * deg.to_radians().tan();
+            let b = part(20.0, &[band(kind, &[[w, 20.0]])]);
+            kept(&format!("{kind}, {deg} deg"), &b);
+            let c = check(&b, None);
+            let drafts = |f: &&findings::Finding| f.rule_id == "MOLD-DRAFT";
+            let draft = c.report.findings.iter().filter(drafts).count();
+            assert_eq!(
+                draft, 0,
+                "{kind}, {deg} deg: an undercut is not a draft note"
+            );
+        }
     }
 }
 

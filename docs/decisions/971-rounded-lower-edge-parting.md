@@ -28,7 +28,9 @@ summary: "mold check: the default parting plane rises to the top of a lower-edge
 - **A face on the parting plane within the model's tolerance is not held.** `step_to_json.py`
   now emits each face's own geometric tolerance (`BRep_Tool.Tolerance_s`), `Face` carries it, and
   the held test does not hold a sample that lies within `max(tolerance, 1e-6 mm)` of the parting
-  plane. This is the keychain's fix: its faces sit a hair off the plane the owner named.
+  plane. This is the keychain's fix: its faces sit a hair off the plane the owner named. For its
+  draft such a sample leaves to the side it faces: a face flush with the plane is shaped by the
+  half in front of it, and read as -90 degrees of draft before.
 - **On a curved face the surface through the triangle's corners decides, not the chord alone.**
   A coarse mesh chord can lean against the way out while the true surface is drafted (the
   keychain's letter walls read -0.03 against a true +0.05). A sample is held at once when its
@@ -38,9 +40,11 @@ summary: "mold check: the default parting plane rises to the top of a lower-edge
   face it can confirm a lean but never rule one out. On a plane it is exact and does rule it out.
 - **A ray hit on the sample's own face is judged by the same test.** The hit holds when the
   triangle it meets leans against the way out by that test, at any distance, or when it is at
-  least a sample spacing away. A distance alone does not tell mesh noise from a small real hook:
-  a ball of 0.2 mm radius over the parting plane lies whole inside one spacing and is an undercut
-  (`crates/mold/tests/small_hook_971.rs`). A face that runs along the way out never holds itself.
+  least a sample spacing away. Here a lean over 0.06 degree counts, the limit under which a face
+  runs along the way out: with the 1 degree of the held-at-once test, a wall with up to 1.15
+  degrees of reverse draft was only a draft note. A distance alone does not tell mesh noise from
+  a small real hook: a ball of 0.2 mm radius over the parting plane lies whole inside one spacing
+  and is an undercut (`crates/mold/tests/small_hook_971.rs`). A face that runs along the way out never holds itself.
 - **The ray reads only the front of another face.** A hit on another face blocks only when that
   face points against the way out: a hit from the back side is a ray that starts inside a mesh
   chord, and is stepped past (the letter tops of the keychain were clipped by rays from behind).

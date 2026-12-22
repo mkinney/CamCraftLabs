@@ -49,6 +49,14 @@ fn the_keychain_has_no_undercut_at_the_parting_plane() {
     );
     assert!(of(&c, "MOLD-STRIP").is_empty());
     assert!(of(&c, "MOLD-SIDE-ACTION").is_empty());
+    // Faces F7 and F23 lie flush with the plane and face the upper half: no draft to add.
+    for f in of(&c, "MOLD-DRAFT") {
+        let text = serde_json::to_string(f).expect("json");
+        assert!(
+            !text.contains("-90.00"),
+            "a flush face has no draft: {text}"
+        );
+    }
 }
 
 /// A box whose four lower edges are rounded R2: the only thing under the first vertical wall is

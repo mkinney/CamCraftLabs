@@ -9,7 +9,7 @@
 //! The same test judges the triangles of the sample's own face that its ray meets.
 //! Provenance: our own geometry and ray casting (as MACH-UNDERCUT).
 
-use crate::undercut::runs_along;
+use crate::undercut::{ALONG, runs_along};
 use machinability::brep::{Brep, Face};
 use machinability::geom::{Mesh, Tri, V, add, dot, len, scale, sub, unit};
 use std::collections::BTreeMap;
@@ -76,9 +76,9 @@ impl<'a> Release<'a> {
     /// True when the true surface at a triangle (normal `n`) of face `f` leans against `out`.
     /// A plane's own normal is exact. On a curved face the face's normal is that of one point
     /// only: when it leans against `out` too it agrees with the triangle; when it does not, the
-    /// surface through the triangle's corners decides.
-    fn against(&self, f: &Face, id: usize, n: V, out: V) -> bool {
-        let leans = |n: V| dot(n, out) < -FACING;
+    /// surface through the triangle's corners decides. A lean of `least` or less does not count.
+    fn against(&self, f: &Face, id: usize, n: V, out: V, least: f64) -> bool {
+        let leans = |n: V| dot(n, out) < -least;
         leans(n)
             && (leans(f.normal)
                 || f.kind != "plane"
@@ -89,10 +89,11 @@ impl<'a> Release<'a> {
     }
 
     /// True when the ray from `o` along `out` meets the part. A triangle of the sample's own
-    /// face `id` is the part when it leans against `out` beyond doubt ([`Self::against`]) or is
-    /// at least the sampling spacing away, and is stepped past otherwise; a face that runs along
-    /// `out` never holds its own points. A triangle of another face blocks when it faces against
-    /// `out`: one that faces along it is met from behind, by a ray that starts inside a chord.
+    /// face `id` is the part when it leans against `out` ([`Self::against`], by more than a face
+    /// that runs along it: a wall of 1 degree is met here, close by) or is at least the sampling
+    /// spacing away, and is stepped past otherwise; a face that runs along `out` never holds its
+    /// own points. A triangle of another face blocks when it faces against `out`: one that faces
+    /// along it is met from behind, by a ray that starts inside a chord.
     fn blocked(&self, o: V, out: V, f: &Face, id: usize) -> bool {
         let along = runs_along(f, out);
         let (mut from, mut walked) = (o, 0.0);
@@ -104,7 +105,7 @@ impl<'a> Release<'a> {
                 return false;
             };
             let holds = if tri.face == id {
-                !along && (walked + t >= self.spacing || self.against(f, id, tri.n, out))
+                !along && (walked + t >= self.spacing || self.against(f, id, tri.n, out, ALONG))
             } else {
                 dot(tri.n, out) < 0.0
             };
@@ -123,7 +124,7 @@ impl<'a> Release<'a> {
         let Some(f) = self.brep.faces.get(id) else {
             return false;
         };
-        (!runs_along(f, out) && self.against(f, id, n, out))
+        (!runs_along(f, out) && self.against(f, id, n, out, FACING))
             || self.blocked(add(p, scale(n, 1e-3)), out, f, id)
     }
 }

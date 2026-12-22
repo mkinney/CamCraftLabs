@@ -10,7 +10,7 @@ use crate::release::Release;
 use crate::sample::Field;
 pub use crate::undercut_find::check;
 use machinability::brep::Brep;
-use machinability::geom::{Mesh, V, dot, len, scale, unit};
+use machinability::geom::{Mesh, Sample, V, dot, len, scale, unit};
 
 /// A face counts as held when more than this share of it is held.
 const HELD_SHARE: f64 = 0.02;
@@ -26,7 +26,7 @@ pub fn way_out(p: V, pull: V, parting: f64) -> V {
 
 /// How far from parallel to the way out a plane or a cylinder axis may be and still count as
 /// running along it (about 0.06 degree).
-const ALONG: f64 = 1e-3;
+pub(crate) const ALONG: f64 = 1e-3;
 
 /// True when face `f` is a plane or a cylinder that runs along `out` (a plane with `out` in it,
 /// a cylinder whose axis is `out`): a line along `out` through any of its points stays on it,
@@ -54,6 +54,20 @@ const PLANE_EPS: f64 = 1e-6;
 /// plane is flush with the steel of both halves, so neither half hooks it (CamCraftLabs#971).
 fn on_plane(p: V, pull: V, parting: f64, tolerance: f64) -> bool {
     (dot(p, pull) - parting).abs() <= tolerance.max(PLANE_EPS)
+}
+
+/// The way out of a sample as its draft is measured: [`way_out`], but a sample on the parting
+/// plane ([`on_plane`]) leaves to the side it faces. A face flush with the plane is shaped by the
+/// half in front of it, so it is not a wall that leans 90 degrees against the other half's way.
+pub(crate) fn draft_way(brep: &Brep, sm: &Sample, pull: V, parting: f64) -> V {
+    let tolerance = brep.faces.get(sm.face).map_or(0.0, |f| f.tolerance);
+    if !on_plane(sm.p, pull, parting, tolerance) {
+        way_out(sm.p, pull, parting)
+    } else if dot(sm.n, pull) > 0.0 {
+        pull
+    } else {
+        scale(pull, -1.0)
+    }
 }
 
 /// For each sample: true when the mold cannot leave it along its way out ([`Release::holds`]).
@@ -97,5 +111,35 @@ mod tests {
         assert!(on_plane([0.0, 0.0, 0.0], UP, 0.0, 1e-7));
         assert!(on_plane([0.0, 0.0, 1e-6], UP, 0.0, 0.0));
         assert!(!on_plane([0.0, 0.0, 2e-6], UP, 0.0, 0.0));
+    }
+
+    #[test]
+    fn a_face_flush_with_the_plane_leaves_to_the_side_it_faces() {
+        const UP: V = [0.0, 0.0, 1.0];
+        const DOWN: V = [0.0, 0.0, -1.0];
+        let brep = Brep {
+            volume: 1.0,
+            faces: vec![],
+            edges: vec![],
+        };
+        let way = |z: f64, n: V| {
+            let p = [0.0, 0.0, z];
+            draft_way(
+                &brep,
+                &Sample {
+                    p,
+                    n,
+                    face: 0,
+                    w: 1.0,
+                },
+                UP,
+                0.0,
+            )
+        };
+        assert_eq!(way(0.0, UP), UP);
+        assert_eq!(way(0.0, DOWN), scale(UP, -1.0));
+        // Off the plane the side of the plane decides, not the normal.
+        assert_eq!(way(1.0, DOWN), UP);
+        assert_eq!(way(-1.0, UP), scale(UP, -1.0));
     }
 }
