@@ -21,6 +21,9 @@ finding cards (CamCraftLabs#269). The script link.js, which gets a part from a l
 (CamCraftLabs#429), may name the two public sites it knows (LINK_HOSTS); no other file may.
 The translated docs under docs/ (CamCraftLabs#768) have their own lists: DOCS_LINK_HOSTS, DOCS_TEXT_HOSTS and
 DOCS_HOME_PATH, and no bare-name rule (docs_check.py checks their banner, footer and links).
+A tool can have its own web address (the `url` of tools.toml, CamCraftLabs#994): the check tests
+that every such address is a well-formed https URL, and the pages may link to those addresses and
+name their hosts, and only those.
 Exit 0 when all pass, 1 otherwise.
 """
 
@@ -163,10 +166,40 @@ def resolve(page: Path, link: str, out: Path) -> Path | None:
     return target if target.is_file() else None
 
 
+def tool_urls() -> list[str]:
+    """The web addresses of the tools that have their own page (the `url` of tools.toml, #994)."""
+    registry = tomllib.loads((Path(__file__).resolve().parent / "tools.toml").read_text(encoding="utf-8"))
+    return [t["url"] for t in registry.get("tool", []) if t.get("url")]
+
+
+def url_problems(urls: list[str]) -> list[str]:
+    """A problem for each address that is not a well-formed https URL (CamCraftLabs#994)."""
+    errs = []
+    for u in urls:
+        parts = urlsplit(u)
+        if (
+            parts.scheme != "https"
+            or not parts.hostname
+            or parts.query
+            or parts.fragment
+            or any(c.isspace() for c in u)
+        ):
+            errs.append(f"tools.toml: the tool url {u!r} is not a well-formed https address")
+    return errs
+
+
+def tool_hosts(urls: list[str]) -> set[str]:
+    """The hosts of the well-formed tool urls; a malformed address allows no host."""
+    return {host.lower() for u in urls for host in [urlsplit(u).hostname] if host and not url_problems([u])}
+
+
 def check(out: Path) -> list[str]:
-    errs: list[str] = []
+    urls = tool_urls()
+    errs: list[str] = url_problems(urls)
     if not (out / "index.html").is_file():
-        return [f"{out}: no index.html"]
+        errs.append(f"{out}: no index.html")
+        return errs
+    url_hosts = tool_hosts(urls)
     live = out / "nclint-web" / "index.html"
     if not live.is_file():
         errs.append("no nclint-web page")
@@ -194,7 +227,7 @@ def check(out: Path) -> list[str]:
             if parts.scheme or link.startswith("//"):
                 if link in source_links:
                     continue
-                allowed = ALLOWED_HOSTS | (DOCS_LINK_HOSTS if docs else set())
+                allowed = ALLOWED_HOSTS | url_hosts | (DOCS_LINK_HOSTS if docs else set())
                 if parts.scheme != "https" or parts.hostname not in allowed:
                     errs.append(f"{rel}: external link not allowed: {link}")
             elif resolve(page, link, out) is None:
@@ -220,7 +253,7 @@ def check(out: Path) -> list[str]:
         known = LINK_HOSTS if f.name == LINK_SCRIPT else DOCS_TEXT_HOSTS if docs else set()
         rel_hosts = [h for h in REL_URL.findall(text) if h.rsplit(".", 1)[1].lower() not in FILE_EXT]
         for host in URL.findall(text) + rel_hosts:
-            if host.lower() not in ALLOWED_HOSTS | SOURCE_HOSTS | known:
+            if host.lower() not in ALLOWED_HOSTS | SOURCE_HOSTS | url_hosts | known:
                 errs.append(f"{rel}: host name {host!r}")
         for m in SSH_TARGET.finditer(text):
             errs.append(f"{rel}: user@host target: {m.group(0)!r}")

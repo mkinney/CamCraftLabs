@@ -147,7 +147,8 @@ def remains_html(e: dict, repo: str) -> str:
 
 
 def index_html(entries: list[dict], repo: str, commit: str) -> str:
-    """The index: the web tools only, in the three groups of the live hand-made index."""
+    """The index: the web tools only, in the three groups of the live hand-made index. A tool with
+    its own `url` (CamCraftLabs#994) links out to that address; the others link to their folder."""
     head = (
         "<p>The CamCraft Labs tools that run in the browser.</p>\n"
         '<p class="docs-link"><a href="docs/">Translated docs (unofficial preview)</a>: some pages of the CamCraft '
@@ -159,8 +160,12 @@ def index_html(entries: list[dict], repo: str, commit: str) -> str:
         rows = []
         for e in (e for e in entries if e["group"] == key):
             label = LABELS.get(e["status"], e["status"])
+            if e.get("url"):
+                name = f'<a href="{escape(e["url"])}" rel="noopener">{escape(e["name"])}</a>'
+            else:
+                name = f'<a href="{escape(e["id"])}/">{escape(e["name"])}</a>'
             rows.append(
-                f'<tr><td><a href="{escape(e["id"])}/">{escape(e["name"])}</a></td><td>{escape(e["desc"])}</td>'
+                f"<tr><td>{name}</td><td>{escape(e['desc'])}</td>"
                 f'<td><span class="st st-{escape(label)}">{escape(label)}</span>{remains_html(e, repo)}{evidence(e, repo)}</td></tr>'
             )
         if rows:
@@ -182,8 +187,9 @@ def index_html(entries: list[dict], repo: str, commit: str) -> str:
 
 
 def compute_entries(readme: str, registry: dict, data: dict) -> list[dict]:
-    """One entry for each registered web tool that has a README row. Other tools are not listed."""
-    by_row = {t["row"]: t for t in registry.get("tool", [])}
+    """One entry for each registered web tool: the tools with a README row, and the tools with their
+    own web address (`url`, CamCraftLabs#994). Other tools are not listed."""
+    by_row = {t["row"]: t for t in registry.get("tool", []) if "row" in t}
     rows = readme_rows(readme)
     entries = []
     for name, desc in rows:
@@ -193,6 +199,17 @@ def compute_entries(readme: str, registry: dict, data: dict) -> list[dict]:
         elif t.get("web"):
             entry = {"id": t["id"], "group": t["group"], "name": name, "desc": desc, "search": t.get("search", name)}
             entries.append(entry | stt.tool_status(t["issues"], data))
+    for t in registry.get("tool", []):
+        if t.get("web") and t.get("url"):
+            entry = {
+                "id": t["id"],
+                "group": t["group"],
+                "name": t.get("label", t["id"]),
+                "desc": t["desc"],
+                "search": t.get("search", t["id"]),
+                "url": t["url"],
+            }
+            entries.append(entry | stt.tool_status(t.get("issues", []), data))
     for m in sorted(set(by_row) - {n for n, _ in rows}):
         print(f"build_site: warning: tools.toml entry {m!r} matches no README row", file=sys.stderr)
     return entries

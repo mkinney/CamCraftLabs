@@ -6,6 +6,11 @@
 #           index (owner scope change, CamCraftLabs#88: no pages for command-line tools).
 # `label`   the link text of a web tool in the shared top bar of every page (CamCraftLabs#427);
 #           `row` when it is not given. The bar lists every web tool, in this order.
+# `url`     the tool's own web address (CamCraftLabs#994): the tool has its own repository and page, so
+#           the build does not look for its page on this site. The top bar and the index link to it, and
+#           the site check tests that the address is well formed. A tool with `url` has no `row`.
+# `desc`    the one-line description of a tool with `url`, on the index (CamCraftLabs#994). The description
+#           of a tool with a `row` comes from the README row, so it stays true.
 # `issues`  the issues that track the tool. Status is computed from them (docs/decisions/88-evaluation-site.md).
 # `search`  optional: the words that the titles of the tool's issues use. When work remains, the index links
 #           one GitHub search for open issues with these words in the title (CamCraftLabs#457). Default: `row`.
@@ -138,6 +143,27 @@ id = "review-card"
 row = "review-card, review-tui"
 group = "review"
 issues = [31]
+
+# G-code to SolidCraft (nc2sc, tracked by #668): it has its own repository and its own web page, so
+# the build does not look for its page here; the top bar and the index link to `url` (CamCraftLabs#994).
+[[tool]]
+id = "nc2sc"
+label = "G-code to SolidCraft"
+group = "check"
+web = true
+url = "https://mkinney.github.io/nc2sc/"
+desc = "Simulates a posted G-code program and writes the machined part for SolidCraft; independent of Tangency Labs."
+search = "g-code to solid"
+issues = [668]
+
+# The translated docs previews (CamCraftLabs#768): pages of this site under docs/, not a row of the
+# README. The top bar shows them as `translations` and marks the docs pages as the current page
+# (CamCraftLabs#994); the index leads to them in its first paragraphs.
+[[tool]]
+id = "docs"
+label = "translations"
+group = "review"
+web = true
 
 # The static support page (support/build_page.py --site), built by build.sh into <site>/support/.
 # support-status (CamCraftLabs#40) is a part of the same page; it keeps no row of its own, because a

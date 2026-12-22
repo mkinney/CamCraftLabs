@@ -164,7 +164,8 @@ class ReadmeTests(unittest.TestCase):
 
         reg = tomllib.loads((HERE / "tools.toml").read_text(encoding="utf-8"))
         names = {n for n, _ in self.rows}
-        self.assertEqual([t["row"] for t in reg["tool"] if t["row"] not in names], [])
+        # A tool with its own web address (CamCraftLabs#994) has no row of the README.
+        self.assertEqual([t["row"] for t in reg["tool"] if "row" in t and t["row"] not in names], [])
         ids = [t["id"] for t in reg["tool"]]
         self.assertEqual(len(ids), len(set(ids)), "tool ids must be unique")
 
@@ -191,6 +192,17 @@ class OutputCheckTests(unittest.TestCase):
         self._tmp = tempfile.TemporaryDirectory()
         self.out = Path(self._tmp.name)
         self.addCleanup(self._tmp.cleanup)
+
+    def test_a_tool_url_must_be_a_well_formed_https_address(self):
+        # CamCraftLabs#994: the site check tests the address of a tool that has its own page.
+        self.assertEqual(cs.url_problems(cs.tool_urls()), [])
+        self.assertIn("mkinney.github.io", cs.tool_hosts(cs.tool_urls()))
+        self.assertEqual(cs.url_problems(["https://mkinney.github.io/nc2sc/"]), [])
+        for bad in ("http://mkinney.github.io/nc2sc/", "//mkinney.github.io/nc2sc/", "mkinney.github.io/nc2sc/",
+                    "https://", "https://mkinney.github.io/nc2sc/#x", "https://mkinney.github.io/nc2sc/?a=1",
+                    "https://mkinney.github.io/nc2s c/"):
+            with self.subTest(bad=bad):
+                self.assertTrue(cs.url_problems([bad]), bad)
 
     def test_valid_site_passes(self):
         write_site(self.out)

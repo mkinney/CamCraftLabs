@@ -170,8 +170,9 @@ jobs:
     env:
       SITE_URL: https://craftydevs.org/camcraft/labs/
       LABS_URL: https://labs.craftydevs.org/
-      # The index, every web tool of scripts/site/tools.toml and the example reports.
-      PATHS: ". nclint-web/ postcheck-web/ formulas-web/ machinability/ machinability/examples/ moldability/ moldability/examples/ support/"
+      # The index, every web tool of scripts/site/tools.toml that has a page on this site (a tool
+      # with its own `url` has none, CamCraftLabs#994) and the example reports.
+      PATHS: ". nclint-web/ postcheck-web/ formulas-web/ machinability/ machinability/examples/ moldability/ moldability/examples/ docs/ support/"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

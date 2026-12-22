@@ -256,7 +256,9 @@ class SwitchTests(unittest.TestCase):
         self.assertTrue(m)
         paths = m.group(1).split()
         reg = tomllib.loads((HERE / "tools.toml").read_text(encoding="utf-8"))
-        want = {".", "machinability/examples/", "moldability/examples/"} | {t["id"] + "/" for t in reg["tool"] if t.get("web")}
+        # A tool with its own web address (CamCraftLabs#994) has no page here, old or new: no path.
+        want = ({".", "machinability/examples/", "moldability/examples/"}
+                | {t["id"] + "/" for t in reg["tool"] if t.get("web") and not t.get("url")})
         self.assertEqual(set(paths), want)
         self.assertIn("SITE_URL: https://craftydevs.org/camcraft/labs/", self.redirect)
         self.assertIn(f"LABS_URL: {NEW}", self.redirect)

@@ -6,7 +6,8 @@
 One source for every page of the site (the index, each tool page, the machinability examples, the
 support page): the partial `topbar.html`, the style `topbar.css` and the script `topbar.js`, all
 beside this file. The tool links come from the `web = true` entries of `tools.toml`, so a new web
-tool shows in the bar of every page. build.sh runs this after every page is written and before
+tool shows in the bar of every page. A tool with its own `url` (CamCraftLabs#994) links out to that
+address and is never the current page. build.sh runs this after every page is written and before
 versions.py, which then gives the two shared files their content hash.
 
 Each page gets: the bar right after <body>; in <head>, the shared style and the script (a plain
@@ -39,11 +40,14 @@ class TopbarError(Exception):
     pass
 
 
-def web_tools(registry: dict | None = None) -> list[tuple[str, str]]:
-    """(id, label) of each web tool of tools.toml, in its order. The label is `label`, else `row`."""
+def web_tools(registry: dict | None = None) -> list[tuple[str, str, str]]:
+    """(id, label, url) of each web tool of tools.toml, in its order. The label is `label`, else
+    `row`, else the id. The url is the tool's own web address (CamCraftLabs#994), "" when the page
+    is on this site."""
     if registry is None:
         registry = tomllib.loads((HERE / "tools.toml").read_text(encoding="utf-8"))
-    return [(t["id"], t.get("label", t["row"])) for t in registry.get("tool", []) if t.get("web")]
+    web = [t for t in registry.get("tool", []) if t.get("web")]
+    return [(t["id"], t.get("label", t.get("row", t["id"])), t.get("url", "")) for t in web]
 
 
 def partial() -> Template:
@@ -60,14 +64,18 @@ def page_place(rel: Path) -> tuple[int, str, bool]:
     return depth, tool, depth == 1 and parts[-1] == "index.html"
 
 
-def render(rel: Path, tools: list[tuple[str, str]], template: Template | None = None) -> str:
+def render(rel: Path, tools: list[tuple[str, str, str]], template: Template | None = None) -> str:
     """The bar of the page at REL (a path below the site root). Every link is relative to the page,
     so the site works at any address. The current tool has aria-current: "page" on its own page,
-    "true" on a page below it (the machinability examples)."""
+    "true" on a page below it (the machinability examples). A tool with its own `url` links out to
+    that address and is never the current page."""
     depth, here_tool, is_index = page_place(rel)
     up = "../" * depth
     items = []
-    for tool_id, label in tools:
+    for tool_id, label, url in tools:
+        if url:
+            items.append(f'<li><a href="{escape(url)}" rel="noopener">{escape(label)}</a></li>')
+            continue
         current = ""
         if tool_id == here_tool:
             current = ' aria-current="page"' if is_index else ' aria-current="true"'
@@ -95,7 +103,7 @@ def widen_csp(policy: str) -> str:
     return "; ".join(parts)
 
 
-def inject(html: str, rel: Path, tools: list[tuple[str, str]], template: Template | None = None) -> str:
+def inject(html: str, rel: Path, tools: list[tuple[str, str, str]], template: Template | None = None) -> str:
     """The page with the bar, the shared style and script, and the wider CSP. Refuses a page that
     already has the bar or has no <head>/<body> to put it in."""
     if BAR_ID in html:
@@ -116,7 +124,7 @@ def inject(html: str, rel: Path, tools: list[tuple[str, str]], template: Templat
     return html[: m.end()] + "\n" + render(rel, tools, template) + html[m.end() :]
 
 
-def inject_site(out: Path, tools: list[tuple[str, str]] | None = None) -> int:
+def inject_site(out: Path, tools: list[tuple[str, str, str]] | None = None) -> int:
     """Add the bar to every page of OUT and write the two shared files. Returns the number of pages."""
     tools = web_tools() if tools is None else tools
     template = partial()
@@ -136,7 +144,7 @@ def bar_of(html: str) -> str:
     return html[i:j] if i >= 0 and j >= 0 else ""
 
 
-def problems(out: Path, tools: list[tuple[str, str]] | None = None) -> list[str]:
+def problems(out: Path, tools: list[tuple[str, str, str]] | None = None) -> list[str]:
     """Each page without the bar exactly once, a link to every web tool, the shared style and script."""
     tools = web_tools() if tools is None else tools
     bad = [f"no {name}" for name in (CSS_NAME, JS_NAME) if not (out / name).is_file()]
@@ -149,8 +157,9 @@ def problems(out: Path, tools: list[tuple[str, str]] | None = None) -> list[str]
             continue
         up = "../" * page_place(rel)[0]
         bar = bar_of(html)
-        for tool_id, _ in tools:
-            if f'href="{up}{tool_id}/"' not in bar:
+        for tool_id, _, url in tools:
+            want = f'href="{escape(url)}"' if url else f'href="{up}{tool_id}/"'
+            if want not in bar:
                 bad.append(f"{rel}: the top bar has no link to {tool_id}")
         for what, rx in (("style", rf'href="{re.escape(up + CSS_NAME)}(\?v=[0-9a-f]+)?"'), ("script", rf'src="{re.escape(up + JS_NAME)}(\?v=[0-9a-f]+)?"')):
             if not re.search(rx, html):

@@ -127,7 +127,7 @@ class SupportPageInSiteTests(unittest.TestCase):
 
     def test_registry_lists_the_support_page_in_folder_support(self):
         reg = tomllib.loads((HERE / "tools.toml").read_text(encoding="utf-8"))
-        web = {t["row"]: t["id"] for t in reg["tool"] if t.get("web")}
+        web = {t["row"]: t["id"] for t in reg["tool"] if t.get("web") and "row" in t}
         self.assertEqual(web.get("support-tiers"), "support")
         self.assertIn('build_page.py --site "$out/support"', (HERE / "build.sh").read_text(encoding="utf-8"))
 

@@ -86,7 +86,8 @@ class ReadmeLiveTests(unittest.TestCase):
         self.tries = readme_try(readme)
         self.rows = {bs.plain(c[0]): " | ".join(c) for c in bs.readme_table(readme)}
         reg = tomllib.loads((HERE / "tools.toml").read_text(encoding="utf-8"))
-        self.web = [(t["row"], t["id"]) for t in reg["tool"] if t.get("web")]
+        # A tool with its own web address (CamCraftLabs#994) has no README row: its page is not here.
+        self.web = [(t["row"], t["id"]) for t in reg["tool"] if t.get("web") and "row" in t]
         self.other = [t["row"] for t in reg["tool"] if not t.get("web")]
 
     def test_the_workflow_address_is_the_labs_name(self):

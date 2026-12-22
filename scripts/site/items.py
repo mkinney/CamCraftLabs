@@ -21,8 +21,10 @@ HERE = Path(__file__).resolve().parent
 
 
 def web_tools() -> list[str]:
+    """The ids of the web tools that have a page on this site. A tool with its own `url`
+    (CamCraftLabs#994) has no folder here, so it is not a deploy item."""
     reg = tomllib.loads((HERE / "tools.toml").read_text(encoding="utf-8"))
-    return [t["id"] for t in reg["tool"] if t.get("web")]
+    return [t["id"] for t in reg.get("tool", []) if t.get("web") and not t.get("url")]
 
 
 def items(site: Path, tool: str = "") -> list[str]:

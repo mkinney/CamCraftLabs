@@ -120,12 +120,14 @@ class IndexTests(unittest.TestCase):
             371: "moldability: SolidCraft plugin for the mold checks, released from mkinney/solidcraft-moldability",
             428: "moldability web page, like machinability's: check a part in the browser (wasm), examples, docs",
             663: "Post checker: check posted G-code against control facts, with an rs274 cross-check",
+            668: "G-code to solid: simulate a program, show what it cuts, compare with the model "
+                 "(level 1); rebuild a SolidCraft model (level 2)",
         }
         reg = tomllib.loads((HERE / "tools.toml").read_text(encoding="utf-8"))
         for t in (t for t in reg["tool"] if t.get("web")):
-            terms = t.get("search", t["row"])
+            terms = t.get("search", t.get("row"))
             terms = [terms] if isinstance(terms, str) else terms
-            for n in t["issues"]:
+            for n in t.get("issues", []):
                 self.assertTrue(any(w.lower() in titles[n].lower() for w in terms), f"{t['id']}: #{n} not found")
 
     def test_a_search_list_is_one_link_with_the_title_qualifier_at_each_term(self):
@@ -174,9 +176,29 @@ class IndexTests(unittest.TestCase):
         reg = tomllib.loads((HERE / "tools.toml").read_text(encoding="utf-8"))
         self.assertEqual(
             [t["id"] for t in reg["tool"] if t.get("web")],
-            ["nclint-web", "postcheck-web", "formulas-web", "machinability", "moldability", "support"],
+            ["nclint-web", "postcheck-web", "formulas-web", "machinability", "moldability", "nc2sc", "docs",
+             "support"],
         )
         self.assertTrue(all(t["group"] in dict(bs.GROUPS) for t in reg["tool"]))
+
+    def test_a_tool_with_its_own_url_is_listed_and_links_out(self):
+        # CamCraftLabs#994: nc2sc has its own repository and page; the index lists it with its
+        # one-line description and links to the address, and the output check accepts that link.
+        import tomllib
+
+        reg = tomllib.loads((HERE / "tools.toml").read_text(encoding="utf-8"))
+        readme = "## Utilities\n\n| Tool | What | Status |\n|---|---|---|\n"
+        entries = [e for e in bs.compute_entries(readme, reg, data([])) if e["id"] == "nc2sc"]
+        self.assertEqual(len(entries), 1)
+        self.assertEqual(entries[0]["name"], "G-code to SolidCraft")
+        self.assertIn("independent of Tangency Labs", entries[0]["desc"])
+        html = bs.index_html(entries, "owner/labs", "abc1234")
+        self.assertIn('<a href="https://mkinney.github.io/nc2sc/" rel="noopener">G-code to SolidCraft</a>', html)
+        with tempfile.TemporaryDirectory() as t:
+            out = Path(t)
+            write_site(out)
+            (out / "index.html").write_text(html)
+            self.assertEqual(cs.check(out), [])
 
     def test_build_script_makes_a_page_for_every_web_tool(self):
         # A web tool on the index links <id>/; build.sh must build that folder, or the link breaks.
@@ -186,10 +208,13 @@ class IndexTests(unittest.TestCase):
         script = (HERE / "build.sh").read_text(encoding="utf-8")
         built = set(re.findall(r'--live "([a-z0-9-]+)=', script))
         built |= set(re.findall(r'--site "\$out/([a-z0-9-]+)"', script))
+        built.add("docs")  # the translations: docs_site.py writes <out>/docs/ (CamCraftLabs#768)
         for t in reg["tool"]:
-            if t.get("web"):
+            # A tool with its own `url` has its page elsewhere (CamCraftLabs#994): no folder here.
+            if t.get("web") and not t.get("url"):
                 self.assertIn(t["id"], built, f"build.sh builds no page for {t['id']}")
         self.assertIn("sh crates/formulas-web/build.sh", script)
+        self.assertIn("docs_site.py", script)
 
     def test_live_argument_names_the_page_folder(self):
         import argparse

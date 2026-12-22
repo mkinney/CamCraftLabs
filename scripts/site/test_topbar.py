@@ -61,6 +61,10 @@ def build(out: Path, tools=None) -> None:
             bs.add_live_page(live, out / page_id, COMMIT)
     (out / "support").mkdir()
     (out / "support" / "index.html").write_text(sl.page("support", "<p>tiers</p>", COMMIT))
+    (out / "docs").mkdir()
+    (out / "docs" / "index.html").write_text(sl.page("docs", "<p>translations</p>", COMMIT))
+    (out / "docs" / "camcraft").mkdir()
+    (out / "docs" / "camcraft" / "index.html").write_text(sl.page("docs", "<p>camcraft</p>", COMMIT, depth=2))
     for tool in ("machinability", "moldability"):
         ex = out / tool / "examples"
         ex.mkdir()
@@ -80,13 +84,15 @@ class TopBarSiteTests(unittest.TestCase):
 
     def test_the_synthetic_site_has_every_kind_of_page(self):
         rel = {p.relative_to(self.out).as_posix() for p in self.pages}
-        for want in ("index.html", "support/index.html", "machinability/examples/p1.html", "nclint-web/index.html"):
+        for want in ("index.html", "support/index.html", "docs/index.html",
+                     "machinability/examples/p1.html", "nclint-web/index.html"):
             self.assertIn(want, rel)
 
     def test_every_page_has_the_bar_exactly_once_with_every_tool(self):
         tools = tb.web_tools()
-        self.assertEqual([t for t, _ in tools],
-                         ["nclint-web", "postcheck-web", "formulas-web", "machinability", "moldability", "support"])
+        self.assertEqual([t[0] for t in tools],
+                         ["nclint-web", "postcheck-web", "formulas-web", "machinability", "moldability",
+                          "nc2sc", "docs", "support"])
         for page in self.pages:
             rel = page.relative_to(self.out)
             html = page.read_text(encoding="utf-8")
@@ -95,14 +101,27 @@ class TopBarSiteTests(unittest.TestCase):
                 self.assertEqual(html.count("<nav"), html.count("</nav>"))
                 bar = tb.bar_of(html)
                 up = "../" * (len(rel.parts) - 1)
-                for tool_id, label in tools:
-                    self.assertIn(f'<a href="{up}{tool_id}/"', bar)
-                    self.assertIn(f">{label}</a>", bar)
+                for tool_id, label, url in tools:
+                    if url:
+                        # CamCraftLabs#994: a tool with its own address links out to it.
+                        self.assertIn(f'<a href="{url}" rel="noopener">{label}</a>', bar)
+                    else:
+                        self.assertIn(f'<a href="{up}{tool_id}/"', bar)
+                        self.assertIn(f">{label}</a>", bar)
                 self.assertIn(f'href="{up or "./"}"', bar)
                 self.assertIn('href="https://github.com/mkinney/CamCraftLabs"', bar)
                 # The bar comes first in the body, before the evaluation banner.
                 self.assertLess(html.index('id="labs-bar"'), html.index(sl.BANNER))
         self.assertEqual(tb.problems(self.out), [])
+
+    def test_the_menu_puts_the_two_new_links_after_the_tools_and_before_support(self):
+        # CamCraftLabs#994: the order the issue asks for, in the registry and in the bar.
+        labels = [label for _, label, _ in tb.web_tools()]
+        self.assertEqual(labels[-3:], ["G-code to SolidCraft", "translations", "support"])
+        bar = tb.bar_of((self.out / "index.html").read_text())
+        at = [bar.index(f">{label}</a>")
+              for label in ("moldability", "G-code to SolidCraft", "translations", "support")]
+        self.assertEqual(at, sorted(at))
 
     def test_the_built_site_passes_the_output_and_version_checks(self):
         self.assertEqual(cs.check(self.out), [])
@@ -137,6 +156,11 @@ class TopBarSiteTests(unittest.TestCase):
         self.assertEqual(marks["nc-lint"], "")
         marks = {label: attrs for attrs, label in current("machinability/examples/p1.html")}
         self.assertEqual(marks["machinability"], ' aria-current="true"')
+        # CamCraftLabs#994: the docs pages are marked for the `translations` link.
+        marks = {label: attrs for attrs, label in current("docs/index.html")}
+        self.assertEqual(marks["translations"], ' aria-current="page"')
+        marks = {label: attrs for attrs, label in current("docs/camcraft/index.html")}
+        self.assertEqual(marks["translations"], ' aria-current="true"')
         index = tb.bar_of((self.out / "index.html").read_text())
         self.assertIn('href="./" aria-current="page"', index)
         self.assertNotIn("aria-current", tb.bar_of((self.out / "support/index.html").read_text()).split("labs-tools")[0])
@@ -153,17 +177,32 @@ class TopBarSiteTests(unittest.TestCase):
 
 class TopBarUnitTests(unittest.TestCase):
     def test_a_new_web_tool_shows_on_every_page(self):
-        reg = {"tool": [{"id": "a", "row": "a", "web": True}, {"id": "b", "row": "b"}, {"id": "nc-sim", "row": "nc-sim", "label": "nc sim", "web": True}]}
+        reg = {"tool": [
+            {"id": "a", "row": "a", "web": True},
+            {"id": "b", "row": "b"},
+            {"id": "nc-sim", "row": "nc-sim", "label": "nc sim", "web": True},
+            # CamCraftLabs#994: a tool with its own address, and no page on the site.
+            {"id": "outside", "label": "outside", "web": True, "url": "https://example.org/tool/"},
+        ]}
         tools = tb.web_tools(reg)
-        self.assertEqual(tools, [("a", "a"), ("nc-sim", "nc sim")])
+        self.assertEqual(tools, [("a", "a", ""), ("nc-sim", "nc sim", ""),
+                                 ("outside", "outside", "https://example.org/tool/")])
         with tempfile.TemporaryDirectory() as t:
             out = Path(t)
             build(out, tools)
             for page in out.rglob("*.html"):
                 up = "../" * (len(page.relative_to(out).parts) - 1)
-                self.assertIn(f'<a href="{up}nc-sim/">nc sim</a>', tb.bar_of(page.read_text()))
+                bar = tb.bar_of(page.read_text())
+                self.assertIn(f'<a href="{up}nc-sim/">nc sim</a>', bar)
+                self.assertIn('<a href="https://example.org/tool/" rel="noopener">outside</a>', bar)
             self.assertEqual(tb.problems(out, tools), [])
-            self.assertTrue(tb.problems(out, [*tools, ("run-sheet", "run sheet")]))
+            self.assertTrue(tb.problems(out, [*tools, ("run-sheet", "run sheet", "")]))
+
+    def test_the_bar_wraps_so_no_label_is_cut_on_a_phone(self):
+        # CamCraftLabs#994: at 360 px the bar and the tool list wrap; a label is never cut off.
+        css = (HERE / "topbar.css").read_text(encoding="utf-8")
+        self.assertRegex(css, r"\.labs-bar \{[^}]*flex-wrap: wrap")
+        self.assertRegex(css, r"\.labs-tools \{[^}]*flex-wrap: wrap")
 
     def test_a_page_with_two_bars_or_none_fails_the_check(self):
         with tempfile.TemporaryDirectory() as t:
@@ -180,11 +219,11 @@ class TopBarUnitTests(unittest.TestCase):
 
     def test_inject_refuses_a_second_bar_and_a_page_without_body(self):
         page = sl.page("x", "<p>x</p>", COMMIT)
-        once = tb.inject(page, Path("x/index.html"), [("x", "x")])
+        once = tb.inject(page, Path("x/index.html"), [("x", "x", "")])
         with self.assertRaises(tb.TopbarError):
-            tb.inject(once, Path("x/index.html"), [("x", "x")])
+            tb.inject(once, Path("x/index.html"), [("x", "x", "")])
         with self.assertRaises(tb.TopbarError):
-            tb.inject("<p>no head</p>", Path("x/index.html"), [("x", "x")])
+            tb.inject("<p>no head</p>", Path("x/index.html"), [("x", "x", "")])
 
     def test_widen_csp(self):
         self.assertEqual(
