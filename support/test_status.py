@@ -97,6 +97,19 @@ class Machines(unittest.TestCase):
         self.assertEqual(1, len(unconfirmed))  # a rotary A: indexing or simultaneous is not in the file
         self.assertNotIn("4th axis (indexing)", caps)
 
+    def test_stroke_overrides_travel_and_works_without_a_travel_band(self):
+        for units, scale in (("mm", 1), ("inch", 25.4)):
+            with self.subTest(units=units):
+                doc = {"kinematics": {"default": {"units": {"length": units}, "parts": [
+                    {"type": "linear", "name": "X", "stroke": 10,
+                     "travel": {"min": -10, "max": 10}},
+                    {"type": "linear", "name": "Y", "stroke": 5},
+                    {"type": "linear", "name": "Z", "travel": {"min": -3, "max": 4}},
+                    {"type": "linear", "name": "U"}]}}}
+                _, _, travels, _ = gen_machines.derive(doc, "mill")
+                self.assertEqual({"X": round(10 * scale, 1), "Y": round(5 * scale, 1),
+                                  "Z": round(7 * scale, 1)}, travels)
+
     def test_a_wire_machine_has_no_3_axis_capability(self):
         caps, *_ = gen_machines.derive({"kinematics": {"default": {"parts": [
             {"type": "linear", "name": n, "travel": {"min": 0, "max": 1}} for n in "XYZUV"]}}}, "wire_edm")

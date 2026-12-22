@@ -167,7 +167,7 @@ Een gesloten DXF-keten van `LINE`- en `ARC`-entiteiten die geen cirkel of renbaa
 - Alle overgangen en boogmiddelpunten moeten op het ISO-raster met vijf decimalen liggen. De post controleert het exacte kwadraat van de straal aan beide einden van elke boog en de tangentrichting bij elke overgang in rastereenheden.
 - Het materiaal moet minstens 0.4 mm voorbij elk extremum van de lus hebben, en het volledige gat moet binnen het materiaal liggen. De rest van de tekening moet buiten hetzelfde gebied blijven.
 
-De generator en de wetten van de draad gebruiken een polygoon die, met ten hoogste 2,048 hoekpunten, elke echte boog insluit binnen 0.000025 mm. Het AgieVision-ISO-object behoudt elk nominaal eindpunt en elk boogmiddelpunt. De besturing past de eigen offset van de draad toe op elke boog en elke rechte.
+De generator en de wetten van de draad gebruiken een polygoon die, met ten hoogste 2,048 (tweeduizend achtenveertig) hoekpunten, elke echte boog insluit binnen 0.000025 mm. Het AgieVision-ISO-object behoudt elk nominaal eindpunt en elk boogmiddelpunt. De besturing past de eigen offset van de draad toe op elke boog en elke rechte.
 
 Voer de oorspronkelijke voorbeelden uit vanaf de root van de repository, elk met een nieuwe bestemming:
 

@@ -69,14 +69,14 @@ camcraft-ui --mcp-port 7879
 CamCraft 读取`.sc`和`.solidcraft`容器，但只读取其缓存的最终几何。它不重放 SolidCraft 的参数、草图或特征历史。当前读取器要求：
 
 - 一个最终的 B-rep 实体，而不是多个实体、网格体或装配体实例；
-- 设计根层级的实体，而不是组件中的实体。CamCraft 按名称拒绝链接设计的实体、放置的副本或移动过的组件。它尚不应用组件的放置（#6707）。
+- 设计根层级的实体，而不是组件中的实体。CamCraft 会拒绝链接设计的实体、放置的副本或移动过的组件，并指明其名称。它尚不应用组件的放置（#6707）。
 - 文档单位为`mm`、`cm`、`m`、`in`或`ft`（模型在每种单位中都具有其真实尺寸）；
 - 有效的缓存，其文档和有效载荷的 SHA-256 摘要相符；
 - 受支持的容器/缓存布局和`SCBREP05`实体编码。
 
 当前的缓存布局为`solidcraft-model-cache/8`和`solidcraft-model-cache/10`，生产者为`solidcraft-truck-adapter/4`。即使扩展名是`.sc`，较新的 SolidCraft 保存文件也可能不兼容。请阅读拒绝信息；不要绕过它，也不要重命名扩展名。
 
-如果原生导入被拒绝，请使用 **SolidCraft** `export` 配合`{"path":"/home/USER/cad-cam-demo/plate.step","format":"step"}`。然后在下面的 CamCraft 导入和链接中使用该 STEP 路径。当设计有其他实体时，只导出目标零件；用 SolidCraft 的`bodies`导出过滤器和实际的实体名称。STEP 是几何交接，不是参数化或跨应用的历史传递。带组件的设计（链接设计、放置的副本或移动过的组件）的 STEP 副本是装配体 STEP 文件。装配体移动、旋转或重复某个零件时，CamCraft 按名称拒绝它，因为它尚不应用装配体放置（#6707）。
+如果原生导入被拒绝，请使用 **SolidCraft** `export` 配合`{"path":"/home/USER/cad-cam-demo/plate.step","format":"step"}`。然后在下面的 CamCraft 导入和链接中使用该 STEP 路径。当设计有其他实体时，只导出目标零件；用 SolidCraft 的`bodies`导出过滤器和实际的实体名称。STEP 是几何交接，不是参数化或跨应用的历史传递。带组件的设计（链接设计、放置的副本或移动过的组件）的 STEP 副本是装配体 STEP 文件。装配体移动、旋转或重复某个零件时，CamCraft 会拒绝它并指明其名称，因为它尚不应用装配体放置（#6707）。
 
 ### 2. 在 CamCraft 中导入并检查链接
 

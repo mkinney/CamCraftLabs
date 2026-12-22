@@ -13,7 +13,7 @@
 3. Modificați valorile pe care le doriți. Ștergeți setările pe care nu doriți să le modificați: o setare pe care fișierul o omite păstrează valoarea din `base`. Există o excepție: culorile pentru cubul de vedere, marcaj, axă și survolare (de la `cube_edge` la `viewport_hover`) urmează `viewport`. Dacă `viewport` face vederea 3D deschisă pe o bază întunecată sau întunecată pe o bază deschisă, fiecare dintre aceste culori pe care fișierul le omite ia valoarea celeilalte teme încorporate.
 4. Selectați tema în comutatorul de teme.
 
-Încărcătorul refuză un fișier după nume atunci când o culoare nu este `#rrggbb` sau `#rrggbbaa`, când un nume de setare nu este cunoscut sau când textul nu este lizibil pe fundalul său. O valoare de geometrie din afara intervalului său este limitată la interval.
+Încărcătorul refuză fișierul și îi indică numele atunci când o culoare nu este `#rrggbb` sau `#rrggbbaa`, când un nume de setare nu este cunoscut sau când textul nu este lizibil pe fundalul său. O valoare de geometrie din afara intervalului său este limitată la interval.
 
 ## Culori (`colors`)
 
@@ -84,7 +84,7 @@
 | `close_hover` | Umplerea la trecerea cursorului peste butonul de închidere al unei ferestre flotante |
 | `close_ink` | Crucea de pe un buton de închidere peste care trece cursorul |
 
-O temă nu setează culorile care poartă o semnificație: culorile de verdict ale unei simulări (curat, adaos de prelucrare, supratăiere, neevaluat), tipurile de mișcare (avans, deplasare rapidă, pătrundere), selecția, rolurile de limitare și textul de avertisment, eroare și lipsă al paginilor. Fiecare mod de vedere cromatică (Preferințe de vizualizare) are propriul set fix, iar fiecare set este testat astfel încât aceste culori să rămână distincte pentru acel ochi. Un fișier de temă cu o astfel de cheie este refuzat cu "unknown token" (simbol necunoscut).
+O temă nu setează culorile care poartă o semnificație: culorile de verdict ale unei simulări (curat, material rămas, supratăiere, neevaluat), tipurile de mișcare (avans, deplasare rapidă, pătrundere), selecția, rolurile de limitare și textul de avertisment, eroare și lipsă al paginilor. Fiecare mod de vedere cromatică (Preferințe de vizualizare) are propriul set fix, iar fiecare set este testat astfel încât aceste culori să rămână distincte pentru acel ochi. Un fișier de temă cu o astfel de cheie este refuzat cu "unknown token" (simbol necunoscut).
 
 ## Geometrie (`geometry`, în puncte)
 

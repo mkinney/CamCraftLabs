@@ -23,8 +23,8 @@ panel buttons tidy it (CamCraftLabs#989; the decisions are in `docs/decisions/98
    that every body has the same volume and box afterwards, and takes everything back if not. If
    the history changed after the preview, it asks for a new one.
 
-Steps after the timeline marker and linked or imported parts are left alone. One run reads at
-most 230 steps and makes at most 230 changes (SolidCraft allows a plugin 256 calls per run); a
+Steps after the timeline marker and linked or imported parts are left alone. One run reads the
+details of at most 230 steps (sketches are not counted) and makes at most 230 changes (SolidCraft allows a plugin 256 calls per run); a
 larger design is refused with its count. Agents can call the entries `tidy` and `tidy-apply`
 directly; the reply of `tidy` lists every rename, folder and warning.
 

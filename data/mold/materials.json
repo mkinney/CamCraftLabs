@@ -369,6 +369,48 @@
         "demold": { "min": 3, "max": 24, "unit": "h", "text": "by hardener, at 23 C", "src": "epoxacast655", "page": "PDF p. 1", "checked": true }
       }
     },
+    "mold-star-15-slow": {
+      "name": "Smooth-On Mold Star 15 SLOW (grade reference)",
+      "kind": "silicone",
+      "values": {
+        "mixed_viscosity": {"min": 12500, "max": 12500, "unit": "cP", "src": "moldstar", "page": "PDF p. 1, technical table, read 2026-12-22", "checked": true},
+        "specific_gravity": {"min": 1.18, "max": 1.18, "unit": "relative to water", "src": "moldstar", "page": "PDF p. 1, technical table, read 2026-12-22", "checked": true},
+        "pot_life": {"min": 50, "max": 50, "unit": "min", "src": "moldstar", "page": "PDF p. 1, technical table, read 2026-12-22", "checked": true},
+        "modulus_100": {"min": 55, "max": 55, "unit": "psi", "src": "moldstar", "page": "PDF p. 1, technical table, read 2026-12-22", "checked": true},
+        "elongation_break": {"min": 440, "max": 440, "unit": "%", "src": "moldstar", "page": "PDF p. 1, technical table, read 2026-12-22", "checked": true},
+        "tensile_strength": {"min": 400, "max": 400, "unit": "psi", "src": "moldstar", "page": "PDF p. 1, technical table, read 2026-12-22", "checked": true},
+        "tear_die_b": {"min": 88, "max": 88, "unit": "pli", "src": "moldstar", "page": "PDF p. 1, technical table, read 2026-12-22", "checked": true},
+        "conditions": {"text": "Properties at 23 C; cured properties after seven days. Specific gravity is reported without assigning a liquid or cured phase. 100% modulus is stress at 100% elongation, not Young modulus.", "src": "moldstar", "page": "PDF p. 1, technical table, read 2026-12-22", "checked": true}
+      }
+    },
+    "mold-star-16-fast": {
+      "name": "Smooth-On Mold Star 16 FAST (grade reference)",
+      "kind": "silicone",
+      "values": {
+        "mixed_viscosity": {"min": 12500, "max": 12500, "unit": "cP", "src": "moldstar", "page": "PDF p. 1, technical table, read 2026-12-22", "checked": true},
+        "specific_gravity": {"min": 1.18, "max": 1.18, "unit": "relative to water", "src": "moldstar", "page": "PDF p. 1, technical table, read 2026-12-22", "checked": true},
+        "pot_life": {"min": 6, "max": 6, "unit": "min", "src": "moldstar", "page": "PDF p. 1, technical table, read 2026-12-22", "checked": true},
+        "modulus_100": {"min": 55, "max": 55, "unit": "psi", "src": "moldstar", "page": "PDF p. 1, technical table, read 2026-12-22", "checked": true},
+        "elongation_break": {"min": 440, "max": 440, "unit": "%", "src": "moldstar", "page": "PDF p. 1, technical table, read 2026-12-22", "checked": true},
+        "tensile_strength": {"min": 400, "max": 400, "unit": "psi", "src": "moldstar", "page": "PDF p. 1, technical table, read 2026-12-22", "checked": true},
+        "tear_die_b": {"min": 88, "max": 88, "unit": "pli", "src": "moldstar", "page": "PDF p. 1, technical table, read 2026-12-22", "checked": true},
+        "conditions": {"text": "Properties at 23 C; cured properties after seven days. Specific gravity is reported without assigning a liquid or cured phase. 100% modulus is stress at 100% elongation, not Young modulus.", "src": "moldstar", "page": "PDF p. 1, technical table, read 2026-12-22", "checked": true}
+      }
+    },
+    "mold-star-30": {
+      "name": "Smooth-On Mold Star 30 (grade reference)",
+      "kind": "silicone",
+      "values": {
+        "mixed_viscosity": {"min": 12500, "max": 12500, "unit": "cP", "src": "moldstar", "page": "PDF p. 1, technical table, read 2026-12-22", "checked": true},
+        "specific_gravity": {"min": 1.12, "max": 1.12, "unit": "relative to water", "src": "moldstar", "page": "PDF p. 1, technical table, read 2026-12-22", "checked": true},
+        "pot_life": {"min": 45, "max": 45, "unit": "min", "src": "moldstar", "page": "PDF p. 1, technical table, read 2026-12-22", "checked": true},
+        "modulus_100": {"min": 96, "max": 96, "unit": "psi", "src": "moldstar", "page": "PDF p. 1, technical table, read 2026-12-22", "checked": true},
+        "elongation_break": {"min": 339, "max": 339, "unit": "%", "src": "moldstar", "page": "PDF p. 1, technical table, read 2026-12-22", "checked": true},
+        "tensile_strength": {"min": 420, "max": 420, "unit": "psi", "src": "moldstar", "page": "PDF p. 1, technical table, read 2026-12-22", "checked": true},
+        "tear_die_b": {"min": 88, "max": 88, "unit": "pli", "src": "moldstar", "page": "PDF p. 1, technical table, read 2026-12-22", "checked": true},
+        "conditions": {"text": "Properties at 23 C; cured properties after seven days. Specific gravity is reported without assigning a liquid or cured phase. 100% modulus is stress at 100% elongation, not Young modulus.", "src": "moldstar", "page": "PDF p. 1, technical table, read 2026-12-22", "checked": true}
+      }
+    },
     "mold-star": {
       "name": "Smooth-On Mold Star 15 SLOW, 16 FAST, 30 (platinum silicone)",
       "kind": "silicone",

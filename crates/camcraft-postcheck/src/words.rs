@@ -3,11 +3,12 @@
 //! number). Each rule cites its control's fact; the words are those of RS-274/NGC (NIST IR 6556).
 //! Our own code (CamCraftLabs#663).
 
-use camcraft_nclint::token::{Block, Code, Word};
+use camcraft_nclint::token::{Block, Code, Word, tokenize};
 use serde::{Deserialize, Serialize};
 
 use crate::binding::Rule;
 use crate::io_words::has_exact_code;
+use crate::known::{CALL_CODES, is_call};
 use crate::run::{Ctx, fmt_num};
 
 /// What a control asks of a word. The limits hold for each of the `letters` in the block.
@@ -22,6 +23,10 @@ pub struct WordRule {
     /// The block must have one of the letters. It needs `codes`.
     #[serde(default)]
     pub needed: bool,
+    /// A program path in parentheses right after the code, `(<path>/Onnnnn)`, takes the place of a
+    /// needed word (Haas NGC mill manual 96-8210, PDF p. 486).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub or_path: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub min: Option<f64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -45,6 +50,9 @@ impl WordRule {
         let words: Vec<&Word> = self.letters.chars().filter_map(|l| b.word(l)).collect();
         if words.is_empty() {
             let name = name.filter(|_| self.needed)?;
+            if self.or_path && code.is_some_and(|c| path_follows(&b.text, *c)) {
+                return None;
+            }
             let letters: Vec<String> = self.letters.chars().map(String::from).collect();
             let msg = format!("{name} with no {} word", letters.join(" or "));
             return Some(("word-needed", msg));
@@ -67,12 +75,59 @@ impl WordRule {
     }
 }
 
-/// Checks the words of one block that is not a call.
+/// Whether the parenthesis right after `code` holds a program path. The tokenizer skips the comments
+/// before the code; a comment between the code and the path is not skipped.
+fn path_follows(text: &str, code: Code) -> bool {
+    let mut rest = text;
+    while let Some((before, after)) = rest.split_once('(') {
+        // Only tokenize disjoint text between comments, never the growing prefix.
+        // A semicolon ends the block, including any apparent path after it.
+        if before.contains(';') {
+            return false;
+        }
+        let Some((inside, tail)) = after.split_once(')') else {
+            return false;
+        };
+        let before = before.trim_end();
+        if before.ends_with(|c: char| c.is_ascii_digit() || c == '.')
+            && tokenize(before)
+                .first()
+                .and_then(|b| b.words.last().and_then(Word::code))
+                == Some(code)
+            && is_program_path(inside)
+        {
+            return true;
+        }
+        rest = tail;
+    }
+    false
+}
+
+/// `<path>/Onnnnn`, with or without `.nc`: the path is case sensitive and the number has its
+/// leading zeros.
+fn is_program_path(text: &str) -> bool {
+    let Some((folder, file)) = text.trim().rsplit_once('/') else {
+        return false;
+    };
+    let number = file.strip_suffix(".nc").unwrap_or(file).strip_prefix('O');
+    !folder.trim().is_empty()
+        && number.is_some_and(|n| n.len() == 5 && n.bytes().all(|c| c.is_ascii_digit()))
+}
+
+/// Checks numeric words in one block, including an unfollowed call.
 pub(crate) fn check(cx: &mut Ctx<'_>, b: &Block) {
+    let call = is_call(b);
     let hits: Vec<(&Rule, Fault)> = cx
         .rules()
         .filter_map(|(r, codes)| match r {
-            Rule::Word { word, .. } => Some((r, word.fault(b, codes)?)),
+            Rule::Word { word, .. }
+                if !call
+                    || codes
+                        .iter()
+                        .any(|c| CALL_CODES.contains(c) && b.has_code(*c)) =>
+            {
+                Some((r, word.fault(b, codes)?))
+            }
             _ => None,
         })
         .collect();
