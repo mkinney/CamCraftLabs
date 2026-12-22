@@ -1,0 +1,186 @@
+"""The Labs home page for visitors (CamCraftLabs#997). Provenance: our own design.
+
+    python3 -I scripts/site/home.py --check OUT    exit 1 when a web tool, a plugin or a docs language
+                                                   is live but missing from OUT/index.html
+
+build_site.py writes the page with render(). Each entry is one file of home.d/ (a plain name, one
+line for a machinist or designer, a group, and what it links): a web tool of the site registry
+(`tool`), or a SolidCraft plugin of release/solidcraft-<name>/ (`plugin`). A plugin links the
+repository that its README names for downloads, and shows the tag of that repository's latest
+release, which fetch_gh.py reads at build time. The line about the translated docs takes its
+languages from the pilots' pages (docs_lib.collect), so a new language shows by itself. The status
+of each tool and the issue and PR numbers behind it are on status/, linked at the bottom.
+"""
+
+import re
+import sys
+import tomllib
+from html import escape
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+sys.path.insert(0, str(HERE))  # `python3 -I` drops the script folder from the path
+
+import docs_lib as dl  # noqa: E402
+import sitelib as sl  # noqa: E402
+import tool_registry  # noqa: E402
+
+GROUPS = (
+    ("check", "Check G-code"),
+    ("model", "G-code to a model"),
+    ("part", "Check a part"),
+    ("plugins", "SolidCraft plugins"),
+    ("formulas", "Formulas"),
+    ("docs", "Docs in your language"),
+    ("support", "Support for your machine"),
+)
+# The download link of a plugin README: its repository's latest release.
+RELEASE_LINK = re.compile(r"https://github\.com/([A-Za-z0-9-]+/[A-Za-z0-9._-]+)/releases/latest")
+TAG = re.compile(r"v?[0-9]+(?:\.[0-9]+)*(?:-[0-9A-Za-z.]+)?")
+NOTE = "Labs evaluation build - not a released tool: results can be wrong, so check them."
+LABELS = {"works": "works", "partial": "pilot", "planned": "planned", "unknown": "unknown"}
+
+
+class HomeError(Exception):
+    pass
+
+
+def entries(folder: Path = HERE / "home.d") -> list[dict]:
+    """The entries of home.d/*.toml, in their `order`, then by name."""
+    out = []
+    for path in sorted(folder.glob("*.toml")):
+        e = tomllib.loads(path.read_text(encoding="utf-8"))
+        if e.get("group") not in dict(GROUPS):
+            raise HomeError(f"home.d/{path.name}: group must be one of {', '.join(dict(GROUPS))}")
+        if not all(isinstance(e.get(k), str) and e[k].strip() for k in ("name", "line")):
+            raise HomeError(f"home.d/{path.name}: needs a name and a line")
+        if ("tool" in e) == ("plugin" in e):
+            raise HomeError(f"home.d/{path.name}: give either tool or plugin")
+        out.append(e | {"file": path.name})
+    return sorted(out, key=lambda e: (e.get("order", 0), e["name"]))
+
+
+def plugin_names(root: Path = ROOT) -> list[str]:
+    """The plugins that have a release folder: release/solidcraft-<name>/repo/README.md."""
+    return sorted(p.parent.parent.name.removeprefix("solidcraft-") for p in root.glob("release/solidcraft-*/repo/README.md"))
+
+
+def plugin_repo(name: str, root: Path = ROOT) -> str:
+    """owner/repo of a plugin, from the download link of its README."""
+    readme = root / "release" / f"solidcraft-{name}" / "repo" / "README.md"
+    m = RELEASE_LINK.search(readme.read_text(encoding="utf-8")) if readme.is_file() else None
+    if not m:
+        raise HomeError(f"{readme.relative_to(root)}: no link to its latest release")
+    return m.group(1)
+
+
+def plugin_repos(root: Path = ROOT) -> list[str]:
+    return [plugin_repo(n, root) for n in plugin_names(root)]
+
+
+def languages(root: Path = ROOT) -> list[tuple[str, str]]:
+    """(code, own name) of each language that has translated pages, in the order of docs_lib.LANGS."""
+    found = {page.lang for page in dl.collect(root)}
+    return [(code, name) for code, name in dl.LANGS.items() if code in found]
+
+
+def tool_href(tool: dict) -> str:
+    return tool_registry.external_url(tool["url"]) if "url" in tool else f"{tool['id']}/"
+
+
+def item(e: dict, tools: dict, statuses: dict, releases: dict, root: Path) -> str:
+    extra = ""
+    if "tool" in e:
+        t = tools.get(e["tool"])
+        if t is None:
+            raise HomeError(f"home.d/{e['file']}: no web tool {e['tool']!r} in the site registry")
+        href = tool_href(t)
+        if t.get("issues"):  # a tool that tracks no issue here (nc2sc lives in its own repository) has no status
+            label = LABELS.get(statuses.get(e["tool"], "unknown"), "unknown")
+            extra = f' <a class="st st-{label}" href="status/#{escape(e["tool"])}">{label}</a>'
+    else:
+        repo = plugin_repo(e["plugin"], root)
+        href = f"https://github.com/{repo}"
+        tag = releases.get(repo, "")
+        if TAG.fullmatch(tag):
+            extra = f' <span class="ver">{escape(tag)}</span>'
+    return (f'<li><a class="tool" href="{escape(href, quote=True)}">{escape(e["name"])}</a>{extra}'
+            f'<span class="what">{escape(e["line"])}</span></li>')
+
+
+def docs_item(langs: list[tuple[str, str]]) -> str:
+    names = ", ".join(f'<span lang="{escape(c)}">{escape(n)}</span> ({escape(c)})' for c, n in langs)
+    return ('<li><a class="tool" href="docs/">Translated docs</a><span class="what">Some pages of the CamCraft '
+            f"user guide and the SolidCraft book, machine translated and not reviewed yet: {names}. "
+            "The official docs are in English.</span></li>")
+
+
+def render(items: list[dict], registry: dict, statuses: dict, releases: dict, langs: list[tuple[str, str]],
+           repo: str, commit: str, root: Path = ROOT) -> str:
+    """The home page. STATUSES: web tool id -> computed status; RELEASES: owner/repo -> latest tag."""
+    tools = {t["id"]: t for t in registry.get("tool", []) if t.get("web")}
+    sections = []
+    for key, title in GROUPS:
+        rows = [item(e, tools, statuses, releases, root) for e in items if e["group"] == key]
+        if key == "docs" and langs:
+            rows.append(docs_item(langs))
+        if rows:
+            sections.append(f'<section><h2>{escape(title)}</h2>\n<ul class="tool-list">\n' + "\n".join(rows) + "\n</ul></section>")
+    short = escape(commit[:12])
+    body = (
+        f'<p class="labs-banner">{escape(NOTE)}</p>\n<h1>CamCraft Labs</h1>\n'
+        '<p class="lead">Free tools for people who use CamCraft, the open-source CAM program, and SolidCraft, '
+        "the CAD program. The web tools run in your browser; nothing is uploaded.</p>\n"
+        + "\n".join(sections)
+        + '\n<footer class="muted"><p><a href="status/">Status of each tool, with the issues and pull requests</a>'
+        f' · <a href="https://github.com/{escape(repo)}">Source code</a> · Build commit: <code>{short}</code></p></footer>'
+    )
+    return (
+        "<!doctype html>\n"
+        '<html lang="en"><head><meta charset="utf-8">\n'
+        '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        f'<meta http-equiv="Content-Security-Policy" content="{sl.CSP}">\n'
+        "<title>CamCraft Labs</title>\n"
+        f'<link rel="stylesheet" href="site.css"></head>\n<body class="home-page">\n{body}\n</body></html>\n'
+    )
+
+
+def problems(out: Path, root: Path = ROOT, registry: dict | None = None) -> list[str]:
+    """What is live but not on the home page: a web tool, a plugin, a language of the docs."""
+    registry = tool_registry.load() if registry is None else registry
+    home = out / "index.html"
+    if not home.is_file():
+        return [f"{out}: no index.html"]
+    html = home.read_text(encoding="utf-8")
+    bad = []
+    for t in (t for t in registry.get("tool", []) if t.get("web")):
+        if f'class="tool" href="{escape(tool_href(t), quote=True)}"' not in html:
+            bad.append(f"index.html: no link to the web tool {t['id']}")
+    for name in plugin_names(root):
+        if f'class="tool" href="https://github.com/{plugin_repo(name, root)}"' not in html:
+            bad.append(f"index.html: no link to the plugin {name}")
+    for code, _ in languages(root):
+        if f'<span lang="{code}">' not in html:
+            bad.append(f"index.html: the docs line does not name {code}")
+    if not (out / "status" / "index.html").is_file():
+        bad.append("status/index.html: missing (the home page links it)")
+    return bad
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) != 2 or argv[0] != "--check":
+        print(__doc__, file=sys.stderr)
+        return 2
+    try:
+        bad = problems(Path(argv[1]))
+    except (HomeError, dl.DocsError, ValueError, OSError) as e:
+        bad = [str(e)]
+    for b in bad:
+        print(f"home: {b}", file=sys.stderr)
+    print(f"home: {'FAILED, ' + str(len(bad)) + ' problem(s)' if bad else 'ok'}")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
