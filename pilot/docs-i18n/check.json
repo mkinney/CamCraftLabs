@@ -229,6 +229,16 @@
     "other_sense": 108,
     "violations": []
    }
+  },
+  "sv": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 667,
+    "ok": 560,
+    "other_sense": 107,
+    "violations": []
+   }
   }
  }
 }

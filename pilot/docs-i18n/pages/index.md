@@ -8,6 +8,8 @@
 >
 > **作業中です。**これは翻訳プレビューであり、公式のドキュメントではありません。実際のドキュメントについては<https://github.com/NeoTech/Camcraft>へ移動してください。
 >
+> **Arbete pågår.** Det här är en förhandsvisning av översättningen, inte den officiella dokumentationen. För den riktiga dokumentationen, gå till <https://github.com/NeoTech/Camcraft>.
+>
 > **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://github.com/NeoTech/Camcraft>.
 
 # CamCraft docs: translation preview
@@ -66,3 +68,14 @@
 - [テーマを作る](ja/themes.md)
 - [ベンダーの治具または万力のSTEPを使用する](ja/vendor-fixtures.md)
 - [ワーク原点がある場所と、その変更方法](ja/work-origin.md)
+
+## sv
+
+- [Posta ett Agie Classic Cut 2S-jobb](sv/agie-wire-edm.md)
+- [Testning av Brother HS-70A-posten](sv/brother-hs70a-first-test.md)
+- [2D-kontur på en hel modell](sv/contour-whole-model.md)
+- [Driv SolidCraft och CamCraft med en extern agent](sv/solidcraft-camcraft-mcp.md)
+- [Starta CamCraft: alternativ och miljövariabler](sv/start-options.md)
+- [Gör ett tema](sv/themes.md)
+- [Använda STEP för en fixtur eller ett skruvstycke från en leverantör](sv/vendor-fixtures.md)
+- [Var arbetsorigot är, och hur du ändrar det](sv/work-origin.md)
