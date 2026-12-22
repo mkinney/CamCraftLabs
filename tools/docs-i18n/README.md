@@ -93,6 +93,8 @@ strings; `other_sense` must be a list of strings. Refused input is left unchange
 
 ## Feedback from a reader
 
+For a feedback export that cannot be read, see [feedback input recovery](../../docs/tools/docs-i18n-feedback-input.md).
+
 The "Suggest a change" footer of a preview opens an issue with the label `docs-feedback`. `feedback` takes it back into
 the memory:
 
