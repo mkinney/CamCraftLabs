@@ -14,7 +14,8 @@ is found in the program by its text. Agreement requires exactly one matching sou
 Missing or repeated block text leaves the rs274 error unlocated and does not hide any
 postcheck finding. Prints agreement, differences and unlocated errors. Empty selections and
 malformed checker findings, blank rs274 output or non-UTF-8 evidence exit 2 without
-replacing compare.json; missing evidence exits 2.
+replacing compare.json; missing evidence exits 2. Report save failures also exit 2 without
+success summaries; recovery: docs/tools/postcheck-report-save.md.
 Completed comparisons exit 0 even on differences, which remain non-blocking
 (docs/decisions/663-post-checker.md).
 Whitespace matching and recovery: docs/tools/postcheck-evidence-whitespace.md.
@@ -22,8 +23,10 @@ Whitespace matching and recovery: docs/tools/postcheck-evidence-whitespace.md.
 
 import json
 import math
+import os
 import re
 import sys
+import tempfile
 from pathlib import Path
 
 # Rust str::trim uses Unicode White_Space. Python also strips U+001C..U+001F,
@@ -195,6 +198,28 @@ def compare(root, rel, canon_dir, pc_dir):
     }
 
 
+def save_results(pc_dir, results):
+    """Publish a complete report by replacement; retain old evidence on failure."""
+    temporary = None
+    destination = pc_dir / "compare.json"
+    try:
+        pc_dir.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=pc_dir, prefix=".compare-", delete=False
+        ) as report:
+            temporary = Path(report.name)
+            report.write(json.dumps({"results": results}) + "\n")
+        os.replace(temporary, destination)
+    except OSError as error:
+        raise ValueError(
+            f"cannot save comparison {destination}: {error}; "
+            "check output space and permissions, then rerun"
+        ) from error
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
 def main(argv):
     if len(argv) != 5:
         print("usage: compare.py <programs-root> <list-file> <canon-dir> <postcheck-dir>", file=sys.stderr)
@@ -209,6 +234,7 @@ def main(argv):
         return 2
     try:
         results = [compare(root, r, canon_dir, pc_dir) for r in rels]
+        save_results(pc_dir, results)
     except (OSError, ValueError) as error:
         print(f"postcheck: {error}", file=sys.stderr)
         return 2
@@ -230,8 +256,6 @@ def main(argv):
             )
         for e in r["postcheck_only"][:10]:
             print(f"  postcheck only, line {e['line']}: {e['check']}: {e['message']}")
-    pc_dir.mkdir(parents=True, exist_ok=True)
-    (pc_dir / "compare.json").write_text(json.dumps({"results": results}) + "\n")
     return 2 if any("missing" in result for result in results) else 0
 
 
