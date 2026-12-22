@@ -1,17 +1,13 @@
-//! Real steps in the wall that the samples of MOLD-WALL-UNIFORM miss (CamCraftLabs#967). A step only
-//! a little over the measuring tolerance counts from two samples very near to each other, and
-//! whether a pair stands so near is the luck of the samples. The samples that the other rules use
-//! have their own luck, so a step that they find is looked at here.
+//! Real steps in the wall that the samples of MOLD-WALL-UNIFORM miss (CamCraftLabs#967). A short
+//! step, or one only a little over the measuring tolerance, counts from two samples very near to each
+//! other, and whether a pair stands so near is the luck of the samples. The samples that the other
+//! rules use have their own luck, so a step that they find is looked at here.
 //! Provenance: our own geometry, on the measures of `sample`.
 
 use crate::refine::{Grid, Step, steps, tolerance};
 use crate::sample::{Field, WALL_OPPOSITE, dist};
 use machinability::geom::{Mesh, Sample, V, add, dot, scale, sub};
 
-/// A step is abrupt when the wall still changes by more than the measuring tolerance within this
-/// distance (mm; our own choice, half of the default spacing). On a slope the change gets smaller
-/// with the distance; at a real step it stays.
-const ABRUPT_MM: f64 = 0.5;
 /// Two points are on one flat when neither is more than this (mm) above the other.
 const FLAT_MM: f64 = 1e-3;
 
@@ -22,35 +18,21 @@ fn wall(mesh: &Mesh, p: V, n: V) -> Option<f64> {
     faces_back.then_some(t + FLAT_MM)
 }
 
-/// True when the wall jumps somewhere on the line between the points `a` and `b` of one flat with
-/// the normal `n`: the half with the larger change is halved again until it is short.
-fn jumps(mesh: &Mesh, n: V, a: V, b: V) -> bool {
+/// True when the wall changes between the points `a` and `b` of one flat with the normal `n` by more
+/// than the measuring tolerance, over less than `taper` times the change: the test of the rule,
+/// with rays from the flat itself. No sample of a curved face has a part in it, so it is exact.
+fn changes(mesh: &Mesh, n: V, (a, b): (V, V), taper: f64) -> bool {
     if dot(n, sub(a, b)).abs() > FLAT_MM {
         return false;
     }
-    let (Some(mut ta), Some(mut tb)) = (wall(mesh, a, n), wall(mesh, b, n)) else {
+    let (Some(ta), Some(tb)) = (wall(mesh, a, n), wall(mesh, b, n)) else {
         return false;
     };
-    let (mut a, mut b) = (a, b);
-    while dist(a, b) > ABRUPT_MM {
-        // A ray that meets the edge of the step measures no wall; one beside it does.
-        let at = |k: f64| {
-            let m = add(a, scale(sub(b, a), k));
-            wall(mesh, m, n).map(|t| (m, t))
-        };
-        let Some((m, tm)) = [0.5, 0.45, 0.55].into_iter().find_map(at) else {
-            return false;
-        };
-        if (tm - ta).abs() > (tm - tb).abs() {
-            (b, tb) = (m, tm);
-        } else {
-            (a, ta) = (m, tm);
-        }
-    }
-    (ta - tb).abs() > tolerance(ta.min(tb))
+    let change = (ta - tb).abs();
+    change > tolerance(ta.min(tb)) && dist(a, b) < taper * change
 }
 
-/// Adds to `found` the abrupt steps that the samples of `normal` show and that have no step of
+/// Adds to `found` the steps on a flat that the samples of `normal` show and that have no step of
 /// `found` within `reach` mm.
 pub(crate) fn add_missed(
     mesh: &Mesh,
@@ -78,7 +60,8 @@ pub(crate) fn add_missed(
         };
         let back = scale(a.n, -1.0);
         if dot(a.n, b.n) > 1.0 - 1e-9
-            && (jumps(mesh, a.n, a.p, b.p) || jumps(mesh, back, across(i, a), across(j, b)))
+            && (changes(mesh, a.n, (a.p, b.p), taper)
+                || changes(mesh, back, (across(i, a), across(j, b)), taper))
         {
             let first = field.samples.len();
             for k in [i, j] {
@@ -129,11 +112,15 @@ mod tests {
     }
 
     #[test]
-    fn a_step_jumps_and_a_slope_does_not() {
+    fn a_steep_change_counts_and_a_gentle_one_does_not() {
         let (n, a, b) = ([0.0, 0.0, -1.0], [9.0, 20.1, 0.0], [11.0, 20.1, 0.0]);
-        let step = slab(&[[0.0, 2.0], [10.0, 2.0], [10.01, 2.4], [20.0, 2.4]]);
-        assert!(jumps(&step, n, a, b));
-        let slope = slab(&[[0.0, 2.0], [9.0, 2.0], [11.0, 3.0], [20.0, 3.0]]);
-        assert!(!jumps(&slope, n, a, b));
+        let counts = |top: &[[f64; 2]], a, b| changes(&slab(top), n, (a, b), 3.0);
+        let step = [[0.0, 2.0], [10.0, 2.0], [10.01, 2.8], [20.0, 2.8]];
+        assert!(counts(&step, a, b));
+        // The change of 1 mm needs 3 mm, not 2.
+        let short = [[0.0, 2.0], [9.0, 2.0], [11.0, 3.0], [20.0, 3.0]];
+        assert!(counts(&short, a, b));
+        let long = [[0.0, 2.0], [8.0, 2.0], [12.0, 3.0], [20.0, 3.0]];
+        assert!(!counts(&long, a, b));
     }
 }

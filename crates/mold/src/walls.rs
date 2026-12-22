@@ -9,6 +9,7 @@ use crate::hit::{Hit, HitSpec, face_list, hit, p3};
 use crate::material::Material;
 use crate::refine;
 use crate::repeat::{rows, same_change, same_faces};
+use crate::ring;
 use crate::rules::Rules;
 use crate::sample::Field;
 use crate::topo::{adjacency, connected, middle};
@@ -213,7 +214,7 @@ pub fn thick(rules: &Rules, brep: &Brep, field: &Field, nominal: f64) -> Result<
 
 /// MOLD-WALL-UNIFORM, on samples of its own (`refine`, CamCraftLabs#967). On a large part, whose
 /// samples are wider apart than the caller asked for, finer samples of the faces with a step decide.
-/// A step that only `field` shows counts when the wall jumps there (`abrupt`).
+/// A step that only `field` shows counts when rays from a flat confirm it (`abrupt`).
 pub fn uniform(
     rules: &Rules,
     brep: &Brep,
@@ -243,8 +244,31 @@ pub fn uniform(
         change: f64,
         d: f64,
     }
+    // The place `at`, on these faces, with the numbers of the pair `w`.
+    let place = |faces: Vec<usize>, at: V, w: usize| {
+        let (i, j, change, d) = pairs[w];
+        let (ti, tj) = (field.wall(i).unwrap_or(0.0), field.wall(j).unwrap_or(0.0));
+        Place {
+            faces,
+            at,
+            thick: ti.max(tj),
+            thin: ti.min(tj),
+            change,
+            d,
+        }
+    };
+    let steepest = |group: &[usize]| {
+        let all = group.iter().copied();
+        all.max_by(|&a, &b| pairs[a].2.total_cmp(&pairs[b].2))
+    };
     let mut places = Vec::new();
-    for group in refine::near_groups(&mids, STEP_JOIN_MM) {
+    // First the steps that are there on every copy of their faces about the pull axis; the other
+    // ones by the places where the samples found them.
+    let axis = Axis::of(mesh, pull);
+    let (repeats, rest) = ring::repeats((brep, mesh, &axis), &field, &pairs, STEP_JOIN_MM);
+    let rest_mids: Vec<V> = rest.iter().map(|&k| mids[k]).collect();
+    for group in refine::near_groups(&rest_mids, STEP_JOIN_MM) {
+        let group: Vec<usize> = group.into_iter().map(|k| rest[k]).collect();
         let faces: BTreeSet<usize> = group
             .iter()
             .flat_map(|&k| {
@@ -254,28 +278,14 @@ pub fn uniform(
                 ]
             })
             .collect();
-        let Some(&w) = group
-            .iter()
-            .max_by(|&&a, &&b| pairs[a].2.total_cmp(&pairs[b].2))
-        else {
+        let Some(w) = steepest(&group) else {
             continue;
         };
-        let (i, j, change, d) = pairs[w];
-        let (ti, tj) = (field.wall(i).unwrap_or(0.0), field.wall(j).unwrap_or(0.0));
         let at = middle(&group.iter().map(|&k| mids[k]).collect::<Vec<_>>());
-        places.push(Place {
-            faces: faces.into_iter().collect(),
-            at,
-            thick: ti.max(tj),
-            thin: ti.min(tj),
-            change,
-            d,
-        });
+        places.push(place(faces.into_iter().collect(), at, w));
     }
     // The places that repeat over a regular pattern about the pull axis are one row
     // (CamCraftLabs#967): the worst value, the number of places and all the faces.
-    let axis = Axis::of(mesh, pull);
-    let mut out = Vec::new();
     let polars: Vec<_> = places.iter().map(|p| axis.polar(p.at)).collect();
     // The same change on faces of one kind and size: the 16 flutes of a cup, not two other steps.
     let shapes = |x: usize| -> Vec<(&str, f64)> {
@@ -285,33 +295,42 @@ pub fn uniform(
     let alike = |x: usize, y: usize| {
         same_change(places[x].change, places[y].change) && same_faces(shapes(x), shapes(y))
     };
+    // Each row: its place with the largest change and all the faces, and the number of places.
+    let mut found: Vec<(Place, usize)> = Vec::new();
+    for repeat in repeats {
+        if let Some(w) = steepest(&repeat.steps) {
+            found.push((place(repeat.faces, mids[w], w), repeat.count));
+        }
+    }
     for group in rows(&polars, alike) {
-        let Some(&w) = group
-            .iter()
-            .max_by(|&&x, &&y| places[x].change.total_cmp(&places[y].change))
-        else {
+        let largest = |x: &&usize, y: &&usize| places[**x].change.total_cmp(&places[**y].change);
+        let Some(&w) = group.iter().max_by(largest) else {
             continue;
         };
-        let place = &places[w];
-        let faces: Vec<usize> = group
-            .iter()
-            .flat_map(|&x| places[x].faces.iter().copied())
-            .collect::<BTreeSet<_>>()
-            .into_iter()
-            .collect();
+        let faces = group.iter().flat_map(|&x| places[x].faces.iter().copied());
+        let faces: BTreeSet<usize> = faces.collect();
+        let place = Place {
+            faces: faces.into_iter().collect(),
+            ..places[w]
+        };
+        found.push((place, group.len()));
+    }
+    let mut out = Vec::new();
+    for (place, count) in found {
+        let faces = place.faces;
         let base = tr!(
             "uniform.what",
             thick = f2(place.thick),
             thin = f2(place.thin),
             d = f2(place.d)
         );
-        let what = if group.len() < 2 {
+        let what = if count < 2 {
             base
         } else {
             let repeat = tr!(
                 "uniform.repeat.every",
-                n = group.len(),
-                gap = f1(std::f64::consts::TAU.to_degrees() / group.len() as f64)
+                n = count,
+                gap = f1(std::f64::consts::TAU.to_degrees() / count as f64)
             );
             format!("{base}. {repeat}")
         };

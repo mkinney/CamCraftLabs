@@ -1,6 +1,6 @@
 ---
 issue: 967
-summary: "MOLD-WALL-UNIFORM: at least three findings evenly spaced about the pull axis on like faces are one row (worst value, number of places, all faces), any others keep their rows, on a large part a step counts when finer samples of its faces find it or the wall jumps there, and the samples and the pull axis come from the part, not from the world"
+summary: "MOLD-WALL-UNIFORM: a step that is measured on every copy of its faces about the pull axis (three or more) is one row (worst value, number of places, all faces), the others are one row only when evenly spaced, on a large part a step counts when finer samples of its faces find it or rays from a flat confirm it, and the samples and the pull axis come from the part, not from the world"
 ---
 
 ## CamCraftLabs#967 - mold check: one MOLD-WALL-UNIFORM row for a repeated feature
@@ -61,7 +61,8 @@ commands; the dedicated test pins the cup instead.
 **Open points.** The chained cluster of the inner wall (one row, faces F2 and F3 of the cup) marks
 the mean of its places, which lands near the axis when the cluster chains around the part; the
 grouping leaves it as its own row. The 7.5 mm window is fixed: on a part much larger than the cup
-(spacing above about 1.5 mm) the places of one feature can fall outside it and stay split.
+(spacing above about 1.5 mm) the places of one feature can fall outside it and stay split. ("Third
+review change" ends both of these points.)
 
 A step that the normal samples miss on every face of its kind and size is still missed, as before
 this change.
@@ -91,9 +92,8 @@ MOLD-THICK, from the normal spacing.
 
 No real step is lost to the luck of the samples. A step only a little over the measuring tolerance
 counts from two samples very near to each other. When the normal samples of the other rules show a
-step and this rule's own samples show none within 5 mm, the wall is measured between the two
-points. The step is reported when the wall still changes by more than the tolerance within 0.5 mm
-(`abrupt.rs`; the 0.5 mm is our own choice, half of the default spacing). On a slope it does not.
+step and this rule's own samples show none within 5 mm, the wall is measured again at the two
+points (`abrupt.rs`; "Third review change" says when the step counts).
 
 The result stays on the part. The samples were the first point in each cube of a grid that stands
 still in the world, so the cup moved 2 mm had other samples on each flute, and the flutes no longer
@@ -110,3 +110,33 @@ stays).
 Still open: the limit of MOLD-THICK comes from the nominal wall, whose samples stand in the world as
 on main, so a wall just at that limit can still come and go when the part moves. In the two halves
 of a mold, which touch, a ray can end on either half by rounding, with the same effect.
+
+**Third review change.** Three faults, two of them with one cause: the row of the flutes depended on
+where the samples found the step on each flute. The cup made 1.75 or 2 times larger had about 25 rows
+on single flutes, and so had the cup with the triangles of one flute in another order.
+
+The copies of the faces now decide (`ring.rs`). The copies of a face are found from the middles of
+the faces of its kind and size, by even turns about the pull axis. A step on one copy is turned onto
+every other copy, and the wall is measured there at both ends. When it is the same on all of them
+(0.1 mm plus an eighth of the change), the step repeats, and all copies are looked at as one: steps
+within 5 mm of each other after the turn are one row. A step that fails on some copy joins such a row
+only when it is within 5 mm of it and at most a third larger; the row gives the largest change. So a
+copy with a larger step keeps a row of its own. The steps that repeat on no pattern go
+through the tests of "Review change" as before.
+
+A step between faces that go round the axis is measured in the same way at 36 even turns, and then at
+the numbers of copies that the part has. The six rows of the cup's floor were spots of one step that
+goes all the way round. The cup now has 4 rows, at 0.85 to 3 times its size (2 at 0.6).
+
+The short taper. The test for a step that only the normal samples show asked for the whole change
+within 0.5 mm. A taper of 0.4 mm over 0.88 mm failed that, although the rule asks for 1.2 mm. It is now
+the test of the rule: over the tolerance, and nearer than three times the change, measured by rays
+from a flat, where no curved mesh has a part in it. `compound_angle` has its row back.
+
+Dropped: wider windows, or windows that grow with the spacing (they join steps of other features, and
+the places still wander), and the grouping by copies of 7a780e47, which compared every pair of
+places and so still failed when one place had no match.
+
+Still open: a feature narrower than the 10 degrees between two turns, in the wall across from a round
+face, is not seen by the turns. If it has a step of its own there, over 5 mm away or over a third larger,
+that step keeps its row.

@@ -113,6 +113,20 @@ impl Axis {
         let (e1, e2) = self.across;
         (len(w), h, f64::atan2(dot(w, e2), dot(w, e1)))
     }
+
+    /// The direction `v` turned about the axis by `angle`.
+    pub(crate) fn along(&self, v: V, angle: f64) -> V {
+        let (sin, cos) = angle.sin_cos();
+        let up = scale(self.pull, dot(v, self.pull));
+        let across = sub(v, up);
+        let side = cross(self.pull, across);
+        add(up, add(scale(across, cos), scale(side, sin)))
+    }
+
+    /// The point `p` turned about the axis by `angle`.
+    pub(crate) fn turned(&self, p: V, angle: f64) -> V {
+        add(self.at, self.along(sub(p, self.at), angle))
+    }
 }
 
 #[cfg(test)]

@@ -94,6 +94,7 @@ pub mod rib_limits;
 pub mod rib_spacing;
 pub mod rib_tip;
 pub mod ribs;
+mod ring;
 pub mod rotational;
 pub mod rotational_part;
 pub mod rotational_size;

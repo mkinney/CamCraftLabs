@@ -64,3 +64,21 @@ fn a_step_just_over_the_measuring_tolerance_keeps_its_row() {
     let (steps, _) = stepped(60.0, 1.0, 1.25, 30.0);
     assert!(!steps.is_empty());
 }
+
+/// The wall goes from 2 to 2.4 mm over 0.88 mm, and the rule asks for 1.2 mm. The rule's own samples
+/// have no two points that near to each other here.
+#[test]
+fn a_short_taper_that_is_too_steep_keeps_its_row() {
+    let outline = [
+        [0.0, 0.0],
+        [12.0, 0.0],
+        [12.0, 2.4],
+        [4.48, 2.4],
+        [3.6, 2.0],
+        [0.0, 2.0],
+    ]
+    .map(|p| (p, 0.0));
+    let c = mold::check("plate", &prism(&outline, 12.0), &Settings::default()).expect("check");
+    let mut found = c.report.findings.iter().map(|f| f.rule_id.as_str());
+    assert!(found.any(|id| id == "MOLD-WALL-UNIFORM"));
+}

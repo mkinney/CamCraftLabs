@@ -58,10 +58,10 @@ fn the_flutes_give_one_row_not_one_per_flute() {
         .zip(&c.marks)
         .filter(|(f, _)| f.rule_id == RULE)
         .collect();
-    // The cup gives eight rows: one for the step that repeats at the 16 flutes, six for the
-    // places of the bottom face, which are not evenly spaced, and one for the steepest
-    // transition of the inner wall. The issue's run at the old sampling gave 44 of them.
-    assert_eq!(rows.len(), 8, "{rows:#?}");
+    // The cup gives four rows: the step that repeats at the 16 flutes, the inner wall across from
+    // them, and two steps that go all the way round, in the floor and in the edge above it. The
+    // issue's run at the old sampling gave 44 of them.
+    assert_eq!(rows.len(), 4, "{rows:#?}");
     // The 16 flutes: one row, the worst value, the number of places and all the faces.
     let (flute, mark) = *rows
         .iter()
@@ -81,15 +81,14 @@ fn the_flutes_give_one_row_not_one_per_flute() {
             f.radius
         );
     }
-    // The bottom face's places are not evenly spaced, so each keeps its row and its location.
+    // The step of the bottom face goes round the axis: one row, not one for each spot of it.
     let bottom: Vec<_> = rows
         .iter()
         .filter(|(_, m)| m.faces.iter().all(|&id| b.faces[id].kind == "plane"))
         .collect();
-    assert_eq!(bottom.len(), 6, "{bottom:#?}");
-    for (f, _) in bottom {
-        assert!(!f.what.contains("places"), "{}", f.what);
-    }
+    assert_eq!(bottom.len(), 1, "{bottom:#?}");
+    let what = &bottom[0].0.what;
+    assert!(what.contains("36 places, every 10.0 degrees"), "{what}");
     // The wall steps the coarse sampling reported on the smooth flute surfaces are gone: no
     // row stands on the inner cone face alone (the issue's 0.92 mm within 1.39 mm rows).
     for (f, m) in &rows {
@@ -121,7 +120,7 @@ fn moved(by: [f64; 3]) -> Brep {
 fn same_rows(b: &Brep) {
     let c = mold::check("cup", b, &settings()).expect("the cup checks");
     let want = rows(&check_cup().1);
-    assert_eq!(want.len(), 8);
+    assert_eq!(want.len(), 4);
     assert_eq!(rows(&c), want);
 }
 
@@ -151,7 +150,7 @@ fn the_rows_stay_when_the_cup_moves_in_all_directions() {
 /// The cup turned about the pull by each of these angles (degrees) gives the same rows.
 fn same_rows_turned(angles: &[f64]) {
     let want = rows(&check_cup().1);
-    assert_eq!(want.len(), 8);
+    assert_eq!(want.len(), 4);
     let wrong = |deg: &f64| {
         let part = turned(&check_cup().0, *deg, 0.0);
         let c = mold::check("cup", &part, &settings()).expect("the cup checks");
@@ -183,4 +182,64 @@ fn the_rows_stay_when_the_cup_turns_by_steps_of_two_degrees() {
 #[test]
 fn the_rows_stay_at_the_angles_that_failed_before() {
     same_rows_turned(&[3.0, 5.0, 21.0, 41.0, 45.0, 49.0, 69.0, 11.25]);
+}
+
+/// The cup made `k` times larger, with its parting plane, as far as a check reads it.
+fn scaled(k: f64) -> (Brep, Settings) {
+    let mut b = check_cup().0.clone();
+    b.volume *= k.powi(3);
+    for f in &mut b.faces {
+        f.area *= k * k;
+        f.radius = f.radius.map(|r| r * k);
+        f.origin = f.origin.map(|o| o.map(|x| x * k));
+        for v in &mut f.vertices {
+            *v = v.map(|x| x * k);
+        }
+    }
+    for e in &mut b.edges {
+        for p in [&mut e.a, &mut e.b, &mut e.mid] {
+            *p = p.map(|x| x * k);
+        }
+    }
+    let s = Settings {
+        parting: Some(1.3 * k),
+        ..settings()
+    };
+    (b, s)
+}
+
+/// A review of CamCraftLabs#977 found 24 rows on single flutes at 1.75 and 25 at 2.
+#[test]
+fn a_smaller_or_larger_cup_gives_the_same_rows() {
+    let faces = |c: &mold::Check| -> Vec<Vec<usize>> {
+        let mut all: Vec<_> = rows(c).into_iter().map(|r| r.1).collect();
+        all.sort();
+        all
+    };
+    let want = faces(&check_cup().1);
+    for k in [0.85, 1.5, 1.75, 2.0, 3.0] {
+        let (b, s) = scaled(k);
+        let c = mold::check("cup", &b, &s).expect("the cup checks");
+        assert_eq!(faces(&c), want, "{k} times: {:#?}", rows(&c));
+        let flutes = rows(&c).into_iter().find(|r| r.1.len() == 16);
+        assert!(flutes.expect("the flutes").0.contains("16 places"), "{k}");
+    }
+}
+
+/// The order of the triangles says nothing about the shape. A review of CamCraftLabs#977 found 24
+/// rows when only the triangles of face 62 (a flute) were in the reverse order.
+#[test]
+fn the_order_of_the_triangles_does_not_split_the_flutes() {
+    let want: Vec<Vec<usize>> = rows(&check_cup().1).into_iter().map(|r| r.1).collect();
+    for only in [Some(62), Some(2), None] {
+        let mut b = check_cup().0.clone();
+        for f in &mut b.faces {
+            if only.is_none_or(|id| id == f.id) {
+                f.triangles.reverse();
+            }
+        }
+        let c = mold::check("cup", &b, &settings()).expect("the cup checks");
+        let got: Vec<Vec<usize>> = rows(&c).into_iter().map(|r| r.1).collect();
+        assert_eq!(got, want, "{only:?} reversed: {:#?}", rows(&c));
+    }
 }
