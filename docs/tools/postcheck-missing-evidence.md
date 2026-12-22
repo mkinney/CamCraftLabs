@@ -22,3 +22,6 @@ remain Python errors with a nonzero exit status.
 
 The shell runner propagates comparison failure through its existing `set -e`.
 No interpreter code is imported or linked; this command reads report files only.
+
+See [case matching in saved comparisons](postcheck-evidence-case.md) for how
+interpreter blocks are located without merging distinct Unicode text.

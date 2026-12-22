@@ -26,6 +26,7 @@ from pathlib import Path
 
 CANON = re.compile(r"^\s*\d+\s+N\.\.\.\.\.\s")
 MAX_JSON_DEPTH = 128
+ASCII_UPPER = str.maketrans("abcdefghijklmnopqrstuvwxyz", "ABCDEFGHIJKLMNOPQRSTUVWXYZ")
 
 
 def rs274_errors(text):
@@ -115,11 +116,16 @@ def read_report(path, line_count):
     return report
 
 
+def block_key(block):
+    """Normalize ASCII letter case without merging distinct Unicode evidence."""
+    return block.strip().translate(ASCII_UPPER)
+
+
 def source_index(program):
     """Index normalized nonempty blocks, preserving every 1-based candidate line."""
     index = {}
     for number, line in enumerate(source_lines(program), 1):
-        block = line.strip().upper()
+        block = block_key(line)
         if block:
             index.setdefault(block, []).append(number)
     return index
@@ -147,7 +153,7 @@ def compare(root, rel, canon_dir, pc_dir):
     index = source_index(program)
     both, rs_only, unlocated, matched = [], [], [], set()
     for message, block in errs:
-        lines = index.get(block.strip().upper(), [])
+        lines = index.get(block_key(block), [])
         if len(lines) != 1:
             unlocated.append({
                 "lines": lines[:5],
