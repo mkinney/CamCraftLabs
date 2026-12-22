@@ -319,3 +319,29 @@ fn the_width_of_a_low_rim_is_not_a_main_wall() {
         }
     }
 }
+
+#[test]
+fn a_step_on_a_low_rim_does_not_make_its_width_a_wall() {
+    // The ball starts at the small step on the rim, where the part is narrow, and slides down
+    // into the plate, where it touches no second skin (reviews of CamCraftLabs#1063).
+    for (from, wide, steps) in [
+        (6.0, 1.2, [[0.0, 0.3], [0.3, 0.4]]),
+        (6.0, 0.9, [[0.0, 0.1], [0.18, 0.4]]),
+        (15.0, 1.2, [[0.0, 0.1], [0.24, 0.4]]),
+    ] {
+        let mut top = vec![[0.0, 2.0], [from, 2.0]];
+        for (k, [x, h]) in steps.into_iter().enumerate() {
+            top.push([from + x, 2.0 + h]);
+            top.push([from + steps.get(k + 1).map_or(wide, |s| s[0]), 2.0 + h]);
+        }
+        for m in ["pp", "abs"] {
+            for spacing in [1.0, 0.5, 0.25] {
+                let found = measured(&plate(&top, (-5.0, 5.0)), m, spacing);
+                assert!(
+                    found.iter().all(|f| !f.contains(&format!("({wide:.2} to"))),
+                    "{wide} at {from}, {m} at {spacing}: {found:?}"
+                );
+            }
+        }
+    }
+}

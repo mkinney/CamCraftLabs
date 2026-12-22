@@ -50,9 +50,11 @@ fn fills(p: &Part, i: usize, t: f64) -> bool {
 /// is such a wall: its end face keeps the ball out of the narrow edge, and the ball sits on the
 /// skin opposite the edge, under the taper, slid within the region's own radius. The ball must
 /// fill the region's thickness and not only the wall where it is: a thin wall beside a solid
-/// length does not make the length a wall. The part must also be about that thick at the ball: the
-/// end face of a plate holds a ball as wide as a low rim on it, but the part goes on behind the
-/// ball, so it touches no second skin and says nothing about the rim (reviews of CamCraftLabs#1063).
+/// length does not make the length a wall. The part must also be about that thick where the ball
+/// comes to rest, measured through its centre: a plate holds a ball as wide as a low rim on it, but
+/// the part goes on behind the ball, so it touches no second skin and says nothing about the rim.
+/// The thickness at the host does not tell: from a step on the rim the ball slides down into the
+/// plate (reviews of CamCraftLabs#1063).
 fn filled_beside(p: &Part, region: &[(usize, f64)]) -> bool {
     let f = p.field;
     (0..f.samples.len())
@@ -79,17 +81,19 @@ fn filled_beside(p: &Part, region: &[(usize, f64)]) -> bool {
             // centre below the skin of `j` is the ball's own radius, not reach
             // (CamCraftLabs#1053).
             t < f64::MAX
-                && f.ray[j].is_some_and(|(r, _)| r <= (1.0 + LIKE_MOST) * t)
                 && ball_fits_slid(p.mesh, s.p, s.n, FILLS * t, t / 2.0).is_some_and(|c| {
                     let along = |q: V| {
                         let v = sub(c, q);
                         len(sub(v, scale(s.n, dot(v, s.n))))
                     };
-                    region.iter().any(|&(i, t_o)| {
-                        let o = &f.samples[i];
-                        dot(o.n, s.n).abs() >= -PARALLEL
-                            && along(o.p).min(along(sub(o.p, scale(o.n, t_o)))) <= t / 2.0
-                    })
+                    let to = |way: V| p.mesh.hit(c, way).map(|(d, _)| d);
+                    let through = to(s.n).zip(to(scale(s.n, -1.0))).map(|(a, b)| a + b);
+                    through.is_some_and(|w| w <= (1.0 + LIKE_MOST) * t)
+                        && region.iter().any(|&(i, t_o)| {
+                            let o = &f.samples[i];
+                            dot(o.n, s.n).abs() >= -PARALLEL
+                                && along(o.p).min(along(sub(o.p, scale(o.n, t_o)))) <= t / 2.0
+                        })
                 })
         })
 }
