@@ -180,11 +180,20 @@ const SETTLE: usize = 16;
 /// inside fits, or fits after it was moved along the skin by at most `reach`: the centre keeps
 /// its depth `d / 2` below the skin and steps away from what it meets, so a ball that a narrow
 /// edge keeps out of its own samples can still sit under a taper beside them (CamCraftLabs#1053).
-/// A ball outside the part meets no skin either: the way to it must not cross one. The sample
-/// points do not decide here, the mesh does. Returns the centre the ball fits at.
+/// A ball outside the part meets no skin either: the way to it, from `p` down to its depth and
+/// then along the skin, must not cross one. The sample points do not decide here, the mesh does.
+/// Returns the centre the ball fits at.
 pub fn ball_fits_slid(mesh: &Mesh, p: V, n: V, d: f64, reach: f64) -> Option<V> {
     let r = d / 2.0;
     let start = sub(p, scale(n, r));
+    // A wall thinner than the ball's radius puts the centre past its far skin.
+    let under = add(p, scale(n, -1e-3));
+    if mesh
+        .hit(under, scale(n, -1.0))
+        .is_some_and(|(t, _)| t + 1e-3 < r)
+    {
+        return None;
+    }
     let mut c = start;
     for _ in 0..SETTLE {
         let mut nearest: Option<(V, f64)> = None;

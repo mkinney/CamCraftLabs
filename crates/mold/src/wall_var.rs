@@ -295,7 +295,8 @@ pub fn check(
     }
     for (name, g) in gates {
         let wall = wall_at(p.field, &regions, *g).filter(|w| w.hi < half);
-        if let Some(t) = wall.and_then(|w| p.field.wall(w.sample)) {
+        // The ray is the measure of each wall here, also where the field's own ball has no say.
+        if let Some((t, _)) = wall.and_then(|w| p.field.ray[w.sample]) {
             extra.push(tr!("wall_var.gate", gate = name, at = p3(*g), t = f2(t)));
         }
     }

@@ -214,6 +214,63 @@ fn a_very_narrow_thick_edge_behind_a_taper_is_a_main_wall_at_any_spacing() {
 }
 
 #[test]
+fn a_foot_on_a_lip_does_not_make_its_height_a_wall() {
+    // A plate 2 mm thick with a lip 2 mm wide and 3 mm high, and a thin foot on the outside of
+    // the lip. The ball that fills 3 mm has a radius of 1.35 mm: at the foot its centre is past
+    // the far skin, in free air, where it meets nothing (reviews of CamCraftLabs#1063). The
+    // foot itself may count as a wall where it has enough samples; the height never does.
+    for (wide, foot) in [(2.0, [0.4, 0.4]), (2.0, [0.8, 0.4]), (1.6, [0.4, 0.8])] {
+        let top = [
+            [-10.0, 2.0],
+            [0.0, 2.0],
+            [0.0, 3.0],
+            [wide, 3.0],
+            [wide, foot[1]],
+            [wide + foot[0], foot[1]],
+        ];
+        for m in ["pp", "abs"] {
+            for spacing in [1.0, 0.5, 0.25] {
+                let found = measured(&plate(&top, (-10.0, 10.0)), m, spacing);
+                assert!(
+                    found.iter().all(|f| !f.contains("to 3.00 mm")),
+                    "{wide}, {foot:?}, {m} at {spacing}: {found:?}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn a_gate_at_an_edge_of_the_thinner_wall_is_named() {
+    // Near an edge the ball of the field does not measure the wall, the mesh does: the advice
+    // to fill from thick to thin must stay there (reviews of CamCraftLabs#1063).
+    let top = [[-15.0, 5.0], [5.0, 5.0], [14.3, 8.0], [18.3, 8.0]];
+    let part = plate(&top, (-20.0, 20.0));
+    let named = |gate: V, spacing: f64| {
+        let s = Settings {
+            material: "pp".into(),
+            spacing,
+            gates: vec![gate],
+            ..Settings::default()
+        };
+        let c = mold::check("part", &part, &s).expect("check");
+        let mut found = c.report.findings.iter();
+        let f = found.find(|f| f.rule_id == "MOLD-WALL-VAR").expect("found");
+        f.why.text.contains("thinner wall (5.00 mm)")
+    };
+    for spacing in [1.0, 0.5] {
+        for x in [-15.0, -14.7, -5.0] {
+            for y in [-20.0, -19.7, 0.0] {
+                for z in [0.0, 5.0] {
+                    assert!(named([x, y, z], spacing), "{x}, {y}, {z} at {spacing}");
+                }
+            }
+        }
+        assert!(!named([17.0, 0.0, 8.0], spacing), "thick edge at {spacing}");
+    }
+}
+
+#[test]
 fn edges_at_most_half_as_wide_as_they_are_thick_are_main_walls() {
     // The class of CamCraftLabs#1053: edges at 0.3, 0.5 and 0.6 times their thickness behind
     // the same 3.1:1 taper. The audit of the issue found every one of them on `main`; the
