@@ -20,7 +20,7 @@ Furnizorii de plăci de prindere, plăci de bază și menghine modulare publică
 Modelul trebuie să stea cu fața suprafeței de montare în jos, pe masa mașinii.
 
 1. Selectați modelul importat în arborele navigatorului pentru a-i deschide pagina **Model**. Butoanele **Turn X+ / X- / Y+ / Y- / Z+ / Z-** rotesc modelul cu un sfert de rotație în jurul axelor globale și se aplică imediat.
-2. Pentru orice alt unghi, introduceți **Tilt about X (roll)**, **Tilt about Y (pitch)** și **Turn about Z (yaw)** în grade (și **X**, **Y**, **Z** pentru a-l muta), apoi apăsați **Apply**. Fiecare modificare reprezintă un pas de anulare. (Elementele de control pentru rotire și **Align WCS (3-2-1)** din **Setup > Origin** mută sistemul de coordonate de lucru al amplasării, nu modelul. Nu le folosiți pentru a ridica un dispozitiv de prindere.)
+2. Pentru orice alt unghi, introduceți **Tilt about X (roll)**, **Tilt about Y (pitch)** și **Turn about Z (yaw)** în grade (și **X**, **Y**, **Z** pentru a-l muta), apoi apăsați **Apply**. Fiecare modificare reprezintă un pas de anulare. (Elementele de control pentru rotire și **Align WCS (3-2-1)** din **Setup > Origin** mută sistemul de coordonate de lucru al amplasării, nu modelul. Nu le folosiți pentru a aduce un dispozitiv de prindere în poziție verticală.)
 3. Priviți modelul de sus înainte de a continua: piesa trebuie să stea așa cum va fi așezată pe mașină.
 
 ## 3. Marcarea ca dispozitiv de prindere
@@ -45,7 +45,7 @@ Modelul trebuie să stea cu fața suprafeței de montare în jos, pe masa mașin
 
 - **Deschidere fixă a fălcilor.** Un model de menghină de la un furnizor are o singură deschidere a fălcilor. Modelați-l la deschiderea pe care o veți folosi sau utilizați menghinele parametrice integrate (livrate în PR #802, #788).
 - **Grilă de găuri a plăcii de prindere.** Plăcile de prindere integrate poziționează dispozitivele de prindere pe o grilă de găuri într-un singur pas (livrate în PR #823, #819). Folosiți **Locate part…** pentru a poziționa un dispozitiv de prindere care nu se află pe grila unei plăci.
-- **Verificați înălțimile de lucru sigure.** Modelul este la fel de precis ca fișierul furnizorului. Verificați înălțimea de lucru sigură față de echipamentul real înainte de prima așchiere.
+- **Verificați distanțele de siguranță.** Modelul nu este mai precis decât fișierul furnizorului. Verificați distanța de siguranță față de echipamentul real înainte de prima așchiere.
 
 ---
 

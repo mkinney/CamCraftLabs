@@ -1,6 +1,4 @@
-//! The walk over a program: applies each block to the modal state and runs the checks of the
-//! control's binding at the points where the control would refuse or depend on machine state.
-//! Execution order of a block from RS-274/NGC (NIST IR 6556) section 3.8; our own code.
+//! Program walk and bound checks; block order from RS-274/NGC (NIST IR 6556), section 3.8; own code.
 
 use camcraft_nclint::token::{Block, Code, parse_code};
 
@@ -27,7 +25,7 @@ pub(crate) struct Ctx<'a> {
     pub(crate) spindle_reported: bool,
     /// The tool in the spindle has made a probe move (G38) since its change.
     pub(crate) tool_probed: bool,
-    /// Open O-word conditions and loops: the label, and whether it is a `do`.
+    /// Open O-word labels and `do` flags.
     pub(crate) flow: Vec<(String, bool)>,
     /// The state before the subroutine definition that is being read.
     pub(crate) before_sub: Option<State>,
@@ -153,22 +151,21 @@ impl<'a> Ctx<'a> {
             return;
         }
         if !self.flow.is_empty() {
-            // Inside an O-word branch or loop: whether it runs depends on values that this
-            // checker does not evaluate, so its blocks (a conditional M2, a message) are skipped,
-            // and what they can change is unknown after them.
+            // O-word branches and loops depend on unevaluated values; skip their
+            // blocks and forget the state they could change.
             self.follow(b);
             self.report
                 .skip(b.line, "inside an O-word condition or loop, not evaluated");
             return;
         }
         self.modal_groups(b);
+        crate::words::check(self, b);
         if is_call(b) {
             self.report
                 .skip(b.line, "subprogram or macro call, not followed");
             self.state.forget_all();
             return;
         }
-        crate::words::check(self, b);
         let before = Before {
             comp: self.state.comp,
             plane: self.state.plane,

@@ -167,15 +167,19 @@ class ComparisonTests(unittest.TestCase):
         self.assertEqual(result["rs274_errors"], count + 1)
 
     def test_no_errors_has_empty_location_results(self):
-        self.fixture("G0 X0\n", "", [])
-        result = self.compare()
-        for key in ("both", "rs274_only", "rs274_unlocated", "postcheck_only"):
-            self.assertEqual(result[key], [])
+        for evidence in ("executing\n", "    1 N..... INIT_CANON()\n",
+                         "executing\r\n    1 N..... INIT_CANON()\r\n"):
+            with self.subTest(evidence=evidence):
+                self.fixture("G0 X0\n", evidence, [])
+                result = self.compare()
+                self.assertEqual(result["rs274_errors"], 0)
+                for key in ("both", "rs274_only", "rs274_unlocated", "postcheck_only"):
+                    self.assertEqual(result[key], [])
 
     def test_cli_missing_evidence_fails_but_preserves_diagnostics(self):
         for missing in ("canon", "postcheck", "both"):
             with self.subTest(missing=missing):
-                self.fixture("G0 X0\n", "", [])
+                self.fixture("G0 X0\n", "executing\n", [])
                 if missing in ("canon", "both"):
                     (self.canon / "part.nc.canon").unlink()
                 if missing in ("postcheck", "both"):
@@ -194,7 +198,7 @@ class ComparisonTests(unittest.TestCase):
                 self.assertEqual(len(result["missing"]), 2 if missing == "both" else 1)
 
     def test_cli_partial_run_retains_completed_program_results(self):
-        self.fixture("G0 X0\n", "", [])
+        self.fixture("G0 X0\n", "executing\n", [])
         (self.root / "missing.nc").write_text("G0 X0\n")
         listing = self.root / "programs.txt"
         listing.write_text("missing.nc\npart.nc\n")

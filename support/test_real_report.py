@@ -101,14 +101,15 @@ class RealReportTests(unittest.TestCase):
         with self.assertRaises(intake.IntakeError):
             intake_pr.plan(ISSUE, body, ROOT)
 
-    def test_the_page_lists_the_report_and_keeps_silver(self):
+    def test_the_page_lists_the_report_and_keeps_it_visible(self):
         commit, posts = sl.load_posts(DATA / "posts.toml")
         all_rows = sl.load_rows(DATA / "support.toml")
         # The two rows of this part only: later reports of the same post may give another tier.
+        # The post file changed since both reports (CamCraftLabs#995): both rows are marked
+        # older_post and set no tier until the part is cut and reported again.
         pair = [r for r in all_rows if sl.report_issue(r) in (107, ISSUE)]
-        tier, current, _older, disagree = sl.tier_for(pair, "Tormach PathPilot", "3-axis-contour")
-        self.assertEqual((tier, disagree), ("Silver", False))
-        self.assertEqual(len(current), 2)
+        tier, current, older, disagree = sl.tier_for(pair, "Tormach PathPilot", "3-axis-contour")
+        self.assertEqual((tier, len(current), len(older), disagree), ("Pending", 0, 2, False))
         html = build_page.build(all_rows, posts, sl.load_checks(DATA / "software-checks.toml"), commit)
         self.assertIn(f"CamCraftLabs#{ISSUE}", html)
         self.assertIn("CamCraftLabs#107", html)
