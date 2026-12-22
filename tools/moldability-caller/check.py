@@ -34,7 +34,7 @@ def check(cli, plugins, design, call=None):
     tool = call('plugin.tools', {'name': 'moldability.check'})['tools'][0]
     if tool.get('approval') != grant['package_hash']:
         raise ValueError('Moldability changed; review and approve it again.')
-    result = call('moldability.check', {})['result']
+    result = call('moldability.check', {'approval': tool['approval'], 'params': {}})['result']
     if result.get('schema') != 1:
         raise ValueError('Unsupported Moldability reply schema.')
     if result.get('checked') is False:

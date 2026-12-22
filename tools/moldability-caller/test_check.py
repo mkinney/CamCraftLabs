@@ -20,6 +20,8 @@ class Caller(unittest.TestCase):
                         if approved else []}
             if command == 'plugin.tools':
                 return {'tools': [{'approval': 'changed' if changed else 'fixture'}]}
+            self.assertEqual(command, 'moldability.check')
+            self.assertEqual(params, {'approval': 'fixture', 'params': {}})
             if refused:
                 return {'result': {'schema': 1, 'checked': False, 'error': 'Check refused'}}
             return {'result': {'schema': schema, 'findings': [

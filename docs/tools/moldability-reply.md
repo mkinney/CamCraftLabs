@@ -72,7 +72,8 @@ unapproved Moldability produces an actionable error and exit 2 without calling
 it. It never installs plugins or grants permissions. Discovery uses
 `plugin.list`, then `plugin.grants` and named `plugin.tools`; the current package
 hash must match the stored approval, with the file group and STEP folder read
-and write granted. The named `moldability.check` command uses that install.
+and write granted. The named `moldability.check` command passes that verified
+approval hash in `approval` and its entry inputs in `params`.
 Existing approvals are retained with `--keep-plugin-approvals`. Review and
 approve installation separately. A changed package must be approved again.
 
