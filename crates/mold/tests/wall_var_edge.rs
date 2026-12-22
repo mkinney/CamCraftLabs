@@ -4,9 +4,9 @@ use machinability::brep::{Brep, Face};
 use machinability::geom::{V, cross, len, sub};
 use mold::Settings;
 
-/// A plate 40 mm along Y, flat below at z 0, whose top goes through the (x, z) points. Two
-/// points with the same x make a step.
-fn plate(top: &[[f64; 2]]) -> Brep {
+/// A plate from `a` to `b` along Y, flat below at z 0, whose top goes through the (x, z) points.
+/// Two points with the same x make a step.
+fn plate(top: &[[f64; 2]], (a, b): (f64, f64)) -> Brep {
     let mut faces: Vec<Face> = Vec::new();
     let mut face = |quads: &[[V; 4]]| {
         let mut f = Face {
@@ -30,7 +30,6 @@ fn plate(top: &[[f64; 2]]) -> Brep {
         }
         faces.push(f);
     };
-    let (a, b) = (-20.0, 20.0);
     let (l, r) = (top[0], top[top.len() - 1]);
     face(&[[
         [l[0], a, 0.0],
@@ -91,14 +90,18 @@ fn plate(top: &[[f64; 2]]) -> Brep {
     }
 }
 
-/// The measured texts of the MOLD-WALL-VAR findings.
+/// The measured texts of the MOLD-WALL-VAR findings of a plate 40 mm along Y.
 fn findings(top: &[[f64; 2]], material: &str, spacing: f64) -> Vec<String> {
+    measured(&plate(top, (-20.0, 20.0)), material, spacing)
+}
+
+fn measured(part: &Brep, material: &str, spacing: f64) -> Vec<String> {
     let s = Settings {
         material: material.into(),
         spacing,
         ..Settings::default()
     };
-    let c = mold::check("part", &plate(top), &s).expect("check");
+    let c = mold::check("part", part, &s).expect("check");
     let found = c.report.findings.iter();
     found
         .filter(|f| f.rule_id == "MOLD-WALL-VAR")
@@ -129,6 +132,36 @@ fn a_thin_wall_beside_a_lip_does_not_make_its_height_a_wall() {
         for spacing in [1.0, 0.5] {
             let found = findings(&top, m, spacing);
             assert!(found.is_empty(), "{m} at {spacing}: {found:?}");
+        }
+    }
+}
+
+#[test]
+fn a_narrow_plate_varies_wherever_it_is() {
+    // 2 mm that steps up to 2.8 mm, 3 mm wide: only a ball under the middle 0.5 mm of the width
+    // fills the thick part, and with 1 mm samples no sample may be there (review of
+    // CamCraftLabs#1035 at b4ee6b2c).
+    let top = [[-20.0, 2.0], [5.0, 2.0], [5.0, 2.8], [20.0, 2.8]];
+    for m in ["pp", "abs"] {
+        for spacing in [1.0, 0.5] {
+            for y in [0.0, 0.1, 0.25, 0.5, 0.75, 0.9] {
+                let found = measured(&plate(&top, (y, y + 3.0)), m, spacing);
+                assert_eq!(found.len(), 1, "{m} at {spacing}, y {y}: {found:?}");
+            }
+        }
+    }
+}
+
+#[test]
+fn a_ball_does_not_leave_a_narrow_block() {
+    // 1.53 mm wide and 1.2 high with a 1 mm end: the width is not a wall, and a ball moved off
+    // its sample must not get out through a side, where it would meet nothing.
+    let top = [[0.0, 1.0], [25.0, 1.0], [28.0, 1.2], [36.0, 1.2]];
+    for spacing in [1.0, 0.5] {
+        for y in [0.0, 0.3, 0.55] {
+            let found = measured(&plate(&top, (y, y + 1.53)), "pp", spacing);
+            let wide = found.iter().any(|f| f.contains("to 1.53 mm"));
+            assert!(!wide, "at {spacing}, y {y}: {found:?}");
         }
     }
 }

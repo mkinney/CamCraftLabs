@@ -5,7 +5,7 @@
 //! Provenance: our own geometry; the ray test is machinability's.
 
 use crate::topo::closest_on_triangle;
-use machinability::geom::{Mesh, Sample, V, add, dot, len, sample_surface, scale, sub};
+use machinability::geom::{Mesh, Sample, Tri, V, add, dot, len, sample_surface, scale, sub};
 use std::collections::BTreeSet;
 
 /// At most about this many samples; a large part gets a wider spacing.
@@ -17,6 +17,9 @@ pub const WALL_BALL_SHARE: f64 = 0.5;
 /// normals within about 45 degrees of opposite (our own choice; a ray that meets a side face
 /// near an edge measures a wedge, not a wall).
 pub const WALL_OPPOSITE: f64 = -0.7;
+
+/// A ball that meets a side is moved at most this many times (our own choice).
+const SETTLE: usize = 16;
 
 pub struct Field {
     pub samples: Vec<Sample>,
@@ -143,16 +146,54 @@ pub fn ball_radius(p: V, n: V, points: &[Sample]) -> f64 {
     best
 }
 
-/// True when the ball of diameter `d` that touches the surface at `p` (outward normal `n`) from
-/// inside meets no triangle of the mesh. [`ball_radius`] knows only the sample points, so wide
-/// samples give too large a ball; this does not depend on them. The ball may be up to 1 % of its
-/// radius too large: the facets of a round face lie inside the round (our own choice).
-pub fn ball_fits(mesh: &Mesh, p: V, n: V, d: f64) -> bool {
+/// True when a ball of diameter `d` fits inside the mesh under the skin at `p` (outward normal
+/// `n`), moved along the skin by at most `reach`. In a narrow wall only the balls under its middle
+/// fit, and the samples can lie on both sides of it: with a reach of one sample spacing the answer
+/// does not depend on where they are. The sample points alone would let too large a ball pass, so
+/// the mesh decides; they are only a quick first refusal. The ball may be up to 1 % of its radius
+/// too large: the facets of a round face lie inside the round (our own choice).
+pub fn ball_fits(mesh: &Mesh, points: &[Sample], (p, n): (V, V), d: f64, reach: f64) -> bool {
     let r = d / 2.0;
-    let centre = sub(p, scale(n, r));
-    mesh.tris
-        .iter()
-        .all(|t| dist(centre, closest_on_triangle(centre, t.a, t.b, t.c)) >= 0.99 * r)
+    let start = sub(p, scale(n, r));
+    let settle = |nearest: &dyn Fn(V) -> Option<V>| {
+        let mut c = start;
+        for _ in 0..SETTLE {
+            let away = sub(c, nearest(c)?);
+            let gap = len(away);
+            if gap >= 0.99 * r {
+                return Some(c);
+            }
+            // Away from what it meets, along the skin only: the ball keeps its depth.
+            let side = sub(away, scale(n, dot(away, n)));
+            let share = dot(side, side);
+            if share <= 1e-6 * r * r {
+                return None;
+            }
+            c = add(c, scale(side, (r - gap) * gap / share));
+            if dist(c, start) > reach {
+                return None;
+            }
+        }
+        None
+    };
+    let closest = |c: V, q: &mut dyn Iterator<Item = V>| {
+        q.map(|q| (dist(c, q), q))
+            .min_by(|a, b| a.0.total_cmp(&b.0))
+            .map(|(_, q)| q)
+    };
+    if settle(&|c| closest(c, &mut points.iter().map(|s| s.p))).is_none() {
+        return false;
+    }
+    let on = |c: V, t: &Tri| closest_on_triangle(c, t.a, t.b, t.c);
+    let Some(c) = settle(&|c| closest(c, &mut mesh.tris.iter().map(|t| on(c, t)))) else {
+        return false;
+    };
+    // A ball outside the part meets no skin either: the way to it must not cross one.
+    let (way, far) = (sub(c, start), dist(c, start));
+    far <= 1e-9
+        || mesh
+            .hit(start, scale(way, 1.0 / far))
+            .is_none_or(|(t, _)| t > far)
 }
 
 /// Distance between two points.

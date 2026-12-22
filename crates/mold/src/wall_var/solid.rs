@@ -19,10 +19,11 @@ pub(super) fn is_wall(p: &Part, region: &[(usize, f64)]) -> bool {
     region.iter().filter(full).nth(stray).is_some() || filled_beside(p, region)
 }
 
-/// True when the ball at sample `i` reaches the share FILLS of the thickness `t`.
+/// True when a ball of the share FILLS of the thickness `t` fits at sample `i`, or within one
+/// sample spacing of it.
 fn fills(p: &Part, i: usize, t: f64) -> bool {
-    let s = &p.field.samples[i];
-    p.field.ball[i] >= FILLS * t && ball_fits(p.mesh, s.p, s.n, FILLS * t)
+    let (f, s) = (p.field, &p.field.samples[i]);
+    ball_fits(p.mesh, &f.samples, (s.p, s.n), FILLS * t, f.spacing)
 }
 
 /// True when a ball that fills the thickness of the region touches the same skin beside it, not
@@ -32,9 +33,8 @@ fn fills(p: &Part, i: usize, t: f64) -> bool {
 /// not make the length a wall.
 fn filled_beside(p: &Part, region: &[(usize, f64)]) -> bool {
     let f = p.field;
-    let least = region.iter().map(|r| r.1).fold(f64::MAX, f64::min);
     (0..f.samples.len())
-        .filter(|&j| f.ball[j] >= FILLS * least && region.iter().all(|r| r.0 != j))
+        .filter(|&j| region.iter().all(|r| r.0 != j))
         .any(|j| {
             let s = &f.samples[j];
             // The thinnest measure of the region that the ball at `j` is beside.
