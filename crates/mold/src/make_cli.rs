@@ -307,6 +307,7 @@ fn run_silicone(
                 percent = f2(p.shrink_pct),
                 d = f1(2.0 * p.block_radius.unwrap_or(0.0)),
                 h = f1(size(2)),
+                z = f3(p.parting),
                 n = made.report.findings.len()
             )
         );

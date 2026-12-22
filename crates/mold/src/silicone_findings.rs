@@ -62,7 +62,11 @@ pub(crate) fn findings(
         tr!("silicone.box.gate_low")
     };
     let box_what = if plan.open_mold {
-        tr!("silicone.open.what", wall = f1(plan.wall_mm))
+        tr!(
+            "silicone.open.what",
+            wall = f1(plan.wall_mm),
+            z = f1(plan.parting)
+        )
     } else {
         tr!(
             "silicone.box.what",

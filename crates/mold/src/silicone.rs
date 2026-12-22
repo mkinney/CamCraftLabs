@@ -16,6 +16,7 @@ use crate::fit::{MM_PER_IN, Tables, known};
 use crate::hit::p3;
 use crate::make::{Cut, MakeSettings, r4, r4v};
 use crate::shape::Shape;
+use crate::silicone_core::{self, Side};
 use findings::Report;
 use machinability::brep::Brep;
 use machinability::geom::{V, add, scale, sub};
@@ -50,6 +51,7 @@ pub struct SiliconePlan {
     pub shrink_pct: f64,
     pub factor: f64,
     pub origin: V,
+    /// The parting plane; for the open mold the plane of its opening.
     pub parting: f64,
     /// The silicone round the part (RESIN-BOX), mm.
     pub wall_mm: f64,
@@ -59,8 +61,7 @@ pub struct SiliconePlan {
     pub cuts: Vec<Cut>,
     /// Spheres centred on the parting plane: joined to the lower half, cut from the upper.
     pub keys: Vec<Shape>,
-    /// The one-piece open mold (CamCraftLabs#966): the block is a cylinder open at the part's
-    /// flat base, with no split, spout, gate, vents or keys.
+    /// The one-piece open mold (CamCraftLabs#966): a cylinder open at the part's flat base.
     pub open_mold: bool,
     /// The radius of the open mold's cylindrical block, mm; None for the split block.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -196,7 +197,12 @@ pub fn make_with(
     };
     let k = 1.0 + shrink_pct / 100.0;
     let (lo, hi) = brep.bbox();
-    let p = s.check.parting.unwrap_or(lo[2]);
+    let open = match (s.open_mold, s.check.parting) {
+        (false, _) => None,
+        (true, None) => Some(silicone_core::open_end(brep)?),
+        (true, Some(_)) => return Err(tr!("silicone.open.parting")),
+    };
+    let p = open.map_or(s.check.parting.unwrap_or(lo[2]), |(z, _)| z);
     if !(p >= lo[2] - 1e-9 && p <= hi[2] + 1e-9) {
         return Err(tr!(
             "silicone.parting_outside",
@@ -205,14 +211,9 @@ pub fn make_with(
             high = format!("{:.3}", hi[2])
         ));
     }
-    if s.open_mold {
-        if s.check.parting.is_some() {
-            return Err(tr!("silicone.open.parting"));
-        }
-        if !crate::silicone_core::flat_base(brep, lo[2]) {
-            return Err(tr!("silicone.open.no_base"));
-        }
-    } else if let Some(q) = crate::silicone_core::cavity_at_parting(brep, p) {
+    if open.is_none()
+        && let Some(q) = silicone_core::cavity_at_parting(brep, p)?
+    {
         return Err(tr!(
             "silicone.core.loose",
             x = f1(q[0]),
@@ -225,14 +226,17 @@ pub fn make_with(
     let (clo, chi) = (sc(lo), sc(hi));
     let w = t.rules.limit("RESIN-BOX", "wall_in")? * MM_PER_IN;
     let mut covered = Vec::new();
-    let (bmin, bmax, cuts, keys, radius) = if s.open_mold {
+    let (bmin, bmax, cuts, keys, radius) = if let Some((_, side)) = open {
         // The one-piece open mold (CamCraftLabs#966): a cylinder of silicone about the scaled
-        // part, from its lowest point to its top. No spout, gate, vents or keys: the block opens
-        // at the part's flat base and the cavity's core is held in the block.
-        let r = crate::silicone_core::block_radius(brep, origin, k, w);
+        // part, from its flat base to a wall past its other end, which joins the cores.
+        let r = silicone_core::block_radius(brep, origin, k, w);
+        let (z0, z1) = match side {
+            Side::Above => (p, chi[2] + w),
+            Side::Below => (clo[2] - w, p),
+        };
         (
-            r4v([origin[0] - r, origin[1] - r, clo[2]]),
-            r4v([origin[0] + r, origin[1] + r, chi[2]]),
+            r4v([origin[0] - r, origin[1] - r, z0]),
+            r4v([origin[0] + r, origin[1] + r, z1]),
             Vec::new(),
             Vec::new(),
             Some(r),

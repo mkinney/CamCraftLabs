@@ -75,7 +75,8 @@ const S_TO_W: Entries = &[
     ("silicone.box.gate_above", "the gate is {d} mm above the lowest point of the cavity"),
     ("silicone.box.gate_low", "the fill starts at the low point of the cavity"),
     ("silicone.box.what", "Silicone {wall} mm round the part on every side, above and below; split at the parting plane (Z {z}). The pour spout in the -X wall runs down to a gate at the parting plane, so {gate}; {vents} vent(s) rise from the high points of the cavity to the top; {keys} keys on the lower half's parting face, at three corners, so the halves close one way only"),
-    ("silicone.core.loose", "mold make: the part's cavity meets the parting plane at Z {z} (near X {x}, Y {y}): the split would cut the silicone in the cavity off from the mold, and the core would stand loose on the lower half. Choose another --parting, or --open-mold for a part with a flat face at its lowest point"),
+    ("silicone.core.loose", "mold make: the part's cavity meets the parting plane at Z {z} (near X {x}, Y {y}): the split would cut the silicone in the cavity off from the mold, and the core would stand loose between the halves. Choose another --parting, or --open-mold for a part that can be cast through a flat base"),
+    ("silicone.core.unresolved", "mold make: the part's mesh is not closed at Z {z}, so a loose core in the mold cannot be ruled out. Repair the part, or choose another --parting"),
     ("silicone.covered", "A high point of the cavity at {at} has part above it, so no vent rises from it: air can be trapped there. Vent it by hand, or turn the part"),
     ("silicone.degas.metal.what", "Degas the {silicone} before the pour"),
     ("silicone.degas.resin.what", "Degas the {silicone} before the pour, and cure the resin under pressure"),
@@ -93,9 +94,10 @@ const S_TO_W: Entries = &[
     ("silicone.no_surface", "mold make: the part has no surface at the parting plane; move --parting"),
     ("silicone.no_vertices", "mold make: the part has no vertices"),
     ("silicone.not_silicone", "mold make: {process} is not a silicone process"),
-    ("silicone.open.no_base", "mold make: --open-mold needs a flat face at the part's lowest point: the block opens at the part's flat base"),
-    ("silicone.open.parting", "mold make: --open-mold opens at the part's lowest point, so it takes no --parting"),
-    ("silicone.open.what", "Silicone {wall} mm round the part on every side; one piece, open at the part's flat base: no split, no pour spout, no gate, no vents, no keys. The silicone in the part's cavity is a core held in the block, taken out through the opening at the block's base"),
+    ("silicone.open.loose", "mold make: --open-mold: at each flat end of the part a cavity opens whose silicone would stand loose in the block. Use a split mold, with --parting between the cavities"),
+    ("silicone.open.no_base", "mold make: --open-mold needs a flat face at the part's lowest or highest point: the block opens at the part's flat base"),
+    ("silicone.open.parting", "mold make: --open-mold opens at the part's flat base, so it takes no --parting"),
+    ("silicone.open.what", "Silicone {wall} mm round the part and past its other end; one piece, open at the part's flat base (Z {z}): no split, no pour spout, no gate, no vents, no keys. The silicone past the other end joins the core of a cavity to the block. Pour with the opening up, and pull the casting out through it"),
     ("silicone.parting_outside", "mold make: the parting plane at Z {z} is outside the part (Z {low} to {high})"),
     // The cuts of the mold, also the names of their steps in SolidCraft (as `silicone.step.*` and `make.step.*`).
     ("silicone.piece.gate", "Gate"),
@@ -108,7 +110,7 @@ const S_TO_W: Entries = &[
     // The note at the top of a SolidCraft command script; `{body}`, `{upper}` and `{lower}` are names
     // of bodies in SolidCraft, and the `solidcraft-cli` command stays as it is.
     ("silicone.script.mold", "CamCraftLabs#236 silicone mold for {part} ({material} in {silicone}, {process}, shrinkage {percent} %, silicone wall {wall} mm, parting plane at Z {z}). Written by mold make; run it on the part: solidcraft-cli run <this file> --in <part.step> --out <halves.step>. The part's body must be named '{body}' in SolidCraft. The upper half is '{upper}', the lower half with the keys '{lower}'."),
-    ("silicone.script.mold.open", "CamCraftLabs#966 silicone open mold for {part} ({material} in {silicone}, {process}, shrinkage {percent} %, silicone wall {wall} mm). One piece, open at the part's flat base at Z {z}: no split, no pour spout, no gate, no vents, no keys; the core is held in the block. Written by mold make; run it on the part: solidcraft-cli run <this file> --in <part.step> --out halves.step. The part's body must be named '{body}' in SolidCraft."),
+    ("silicone.script.mold.open", "CamCraftLabs#966 silicone open mold for {part} ({material} in {silicone}, {process}, shrinkage {percent} %, silicone wall {wall} mm). One piece, open at the part's flat base at Z {z}: no split, no pour spout, no gate, no vents, no keys; the core is joined to the block. Written by mold make; run it on the part: solidcraft-cli run <this file> --in <part.step> --out halves.step. The part's body must be named '{body}' in SolidCraft."),
     ("silicone.script.part", "CamCraftLabs#236: the part {part} scaled as the cavity of the silicone mold takes it (the master; the void check compares the halves with it)."),
     ("silicone.sizes", "Our own sizes, which no source gives: pour spout {spout} mm, gate {gate} mm, vents {vent} mm (a vent at a peak or dome starts {sink} mm below its top, so that it meets the cavity), keys of {key} % of the wall in radius. Change them by hand if the casting needs it"),
     ("silicone.step.block", "Silicone block"),

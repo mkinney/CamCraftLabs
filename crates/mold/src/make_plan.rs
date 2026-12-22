@@ -45,8 +45,8 @@ pub struct MakeSettings {
     /// The number of cavities of an injection mold: 1, 2 or 4 (CamCraftLabs#579).
     pub cavities: u32,
     /// The one-piece open mold of a silicone mold (CamCraftLabs#966): a cylinder of silicone
-    /// open at the part's flat base, with no split, spout, gate, vents or keys. Only a silicone
-    /// process takes it.
+    /// open at the part's flat base, its cores joined past the other end, with no split, spout,
+    /// gate, vents or keys. Only a silicone process takes it.
     pub open_mold: bool,
 }
 

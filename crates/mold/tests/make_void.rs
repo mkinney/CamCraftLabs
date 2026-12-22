@@ -180,21 +180,25 @@ fn keys_test(dir: &str, name: &str, plan: &SiliconePlan) -> Vec<String> {
     }
 }
 
-/// The cup of CamCraftLabs#966, both ways up: the closed mold of the mouth-up cup and the open
-/// mold of the mouth-down cup each leave exactly two bodies. The mouth-down cup in a split mold
-/// would leave a third, the loose core (the issue's repro), so the command refuses it; the two
-/// cases here are the molds it does make, and each holds its core.
+/// The cup of CamCraftLabs#966, both ways up: the split mold of the mouth-up cup is two bodies,
+/// its two halves, and the open mold is one body, with the core joined to the block. The
+/// mouth-down cup in a split mold would leave a third body, the loose core (the issue's repro),
+/// so the command refuses it.
 #[test]
-fn the_cup_molds_have_two_bodies_both_ways_up() {
+fn the_cup_molds_have_no_loose_core_both_ways_up() {
     let Ok(dir) = std::env::var("MOLD_MAKE_FRESH") else {
         eprintln!("skipped: MOLD_MAKE_FRESH is not set (the mold make lane sets it)");
         return;
     };
-    for name in ["cup-up-silicone", "cup-down-open"] {
+    for (name, want) in [
+        ("cup-up-silicone", 2),
+        ("cup-up-open", 1),
+        ("cup-down-open", 1),
+    ] {
         let path = format!("{dir}/{name}.halves.step");
         let text = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path}: {e}"));
         let bodies = make_common::step_bodies(&text);
-        assert_eq!(bodies.len(), 2, "{name}: {bodies:?}");
+        assert_eq!(bodies.len(), want, "{name}: {bodies:?}");
     }
 }
 

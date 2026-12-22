@@ -84,7 +84,7 @@ pub fn script(plan: &SiliconePlan) -> Value {
 
 /// The one-piece open mold (CamCraftLabs#966): the part scaled, a cylinder of silicone about it
 /// and the part cut out of it. No split, no spout, no gate, no vents, no keys: the block opens
-/// at the part's flat base and the cavity's core is held in the block.
+/// at the part's flat base, and the silicone past the other end joins the core to it.
 fn open_script(plan: &SiliconePlan) -> Value {
     let cmds = vec![
         scale(plan),
@@ -110,7 +110,7 @@ fn open_script(plan: &SiliconePlan) -> Value {
             process = plan.process,
             percent = r4(plan.shrink_pct),
             wall = r4(plan.wall_mm),
-            z = r4(plan.block_min[2]),
+            z = r4(plan.parting),
             body = plan.part_body
         ),
         "commands": cmds
