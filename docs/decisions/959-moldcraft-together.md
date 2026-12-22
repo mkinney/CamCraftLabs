@@ -40,6 +40,16 @@ them, and the page says so instead of forcing a mapping. Changing Make mold or t
 in this issue: the issue forbids it (no change to Make mold), and adding the `plugin` group to
 Moldability is a permission change for the owner to decide.
 
+**Review fixes.** The review at 9c8c2401 found four things on the page, now fixed: the approving
+installs carry `--keep-plugin-approvals` (SolidCraft v0.68.0 docs/plugins.md, Headless use: an
+approval otherwise lasts for its run only) and the recipe says where the two approval hashes come
+from (each reviewed dry run answers them); the recipe now runs Fix draft, saves and re-checks the
+fixed design and builds MoldCraft from it; the parting mapping gives the conversion to height
+above the base (the check's parting minus the part's lowest point along the pull) and says the
+other signs and directions are untested; and the window's faces are described as the fixture makes
+them (two vertical, parallel to the pull; two across it). The page tests are
+`crates/moldability-plugin/ci/test_moldcraft_page.py`.
+
 **Cost to change.** The page records versions and digests, so a later run re-pins them in one table.
 If MoldCraft or SolidCraft changes the draft-check accounting or the plugin groups, the comparison
 section and the citations need a re-run at the new versions; the harness commands are in the page.

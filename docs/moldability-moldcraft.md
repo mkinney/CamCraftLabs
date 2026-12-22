@@ -45,25 +45,41 @@ In the SolidCraft app:
 3. Where a finding says draft is missing, **Fix draft** tapers the faces the check names, and the
    part is checked again.
 4. On the **Mold** tab (or Plugins › MoldCraft), **injection mold**: set **Opens along** to the
-   check's pull (Z here) and **Parting** to **Height** with the check's parting height, so both
-   plugins work on the same pull and parting. The rest can stay default. The reply names what it
-   made, and its checks report any draft and undercuts left.
+   check's pull (Z here) and **Parting** to **Height** with the check's parting height above the
+   part's base — the check's parting coordinate minus the part's lowest point along the pull (the
+   same number for these parts, which sit on Z 0) — so both plugins work on the same pull and
+   parting. The rest can stay default. The reply names what it made, and its checks report any
+   draft and undercuts left.
 
 Headless, with the two release zips (the same calls the run above made):
 
 ```sh
 PLUGINS=$PWD/plugins WORK=$PWD/work        # any folders; WORK is Moldability's approved folder
-MOLD=$(cat mold-approval) CRAFT=$(cat craft-approval)
-# install, the way Install does: a review, then the install with the approvals
+# install, the way Install does: a review, then the install with the approvals. Each review
+# (dry_run) answers with the two hashes of the package: `approval` (its manifest and component) and
+# `archive` (the whole zip). Keep the `approval` each review answers as mold-approval and craft-approval,
+# the files the runs below read. Install with --keep-plugin-approvals: the grants then last beyond the
+# run that gave them (SolidCraft v0.68.0 docs/plugins.md, Headless use); without it an approval lasts
+# for its run only.
 solidcraft-cli --plugins-dir "$PLUGINS" exec plugin.install '{"path":"moldability-0.3.3.zip","dry_run":true}'
-solidcraft-cli --plugins-dir "$PLUGINS" exec plugin.install '{"path":"moldability-0.3.3.zip","approval":"<from the review>","archive":"<from the review>","approve":{"command_groups":["file"],"folders":[{"name":"work-folder-for-step-export","path":"'"$WORK"'","read":true,"write":true}],"memory_mib":512}}'
+solidcraft-cli --plugins-dir "$PLUGINS" --keep-plugin-approvals exec plugin.install '{"path":"moldability-0.3.3.zip","approval":"<from the review>","archive":"<from the review>","approve":{"command_groups":["file"],"folders":[{"name":"work-folder-for-step-export","path":"'"$WORK"'","read":true,"write":true}],"memory_mib":512}}'
 solidcraft-cli --plugins-dir "$PLUGINS" exec plugin.install '{"path":"solidcraft-mold.zip","dry_run":true}'
-solidcraft-cli --plugins-dir "$PLUGINS" exec plugin.install '{"path":"solidcraft-mold.zip","approval":"<from the review>","archive":"<from the review>"}'
+solidcraft-cli --plugins-dir "$PLUGINS" --keep-plugin-approvals exec plugin.install '{"path":"solidcraft-mold.zip","approval":"<from the review>","archive":"<from the review>"}'
+MOLD=$(cat mold-approval) CRAFT=$(cat craft-approval)
 # check a part (the approval hash of each plugin, as installed)
 solidcraft-cli --plugins-dir "$PLUGINS" --keep-plugin-approvals exec --in part.sc plugin.run \
   '{"path":"'$PLUGINS'/moldability","approval":"'$MOLD'","entry":"check","params":{}}'
-# the same pull and parting in MoldCraft: pull Z, flat parting at the part's base
+# fix the draft, saving the fixed design (--save writes the design the run leaves)
+solidcraft-cli --plugins-dir "$PLUGINS" --keep-plugin-approvals exec --in part.sc --save part-fixed.sc plugin.run \
+  '{"path":"'$PLUGINS'/moldability","approval":"'$MOLD'","entry":"fix-draft","params":{}}'
+# check the fixed design again
+solidcraft-cli --plugins-dir "$PLUGINS" --keep-plugin-approvals exec --in part-fixed.sc plugin.run \
+  '{"path":"'$PLUGINS'/moldability","approval":"'$MOLD'","entry":"check","params":{}}'
+# the same pull and parting in MoldCraft: pull Z, flat parting at the part's base, on the part
+# and on the fixed design
 solidcraft-cli --plugins-dir "$PLUGINS" --keep-plugin-approvals exec --in part.sc plugin.run \
+  '{"path":"'$PLUGINS'/solidcraft-mold","approval":"'$CRAFT'","entry":"injection-mold","params":{"pull":"Z","parting":"height","parting_height":0}}'
+solidcraft-cli --plugins-dir "$PLUGINS" --keep-plugin-approvals exec --in part-fixed.sc plugin.run \
   '{"path":"'$PLUGINS'/solidcraft-mold","approval":"'$CRAFT'","entry":"injection-mold","params":{"pull":"Z","parting":"height","parting_height":0}}'
 ```
 
@@ -120,9 +136,11 @@ Moldability's parting is z 0, MoldCraft puts its plane 0.05 mm below it as its t
 difference below is checked against the part's own known dimensions.
 
 **The undercut.** The `undercut` part's window is a 10 x 6 mm tunnel through the 2 mm +Y wall
-(y 18 to 20), from z 8 to 14. Its four side faces run parallel to the pull, so a mold that only
-opens along Z cannot release the window, and PP strips at most 2 % of an undercut (menges p. 447, in
-`data/mold/materials.json`): the window traps more than any strip takes. Moldability says
+(y 18 to 20), from z 8 to 14. Its four side faces are not all alike: the two vertical ones
+(normals ±X) run parallel to the pull, and the top and bottom ones (normals ±Z) face across it.
+The window goes through the wall along Y, so only a side action can release it: a mold that only
+opens along Z cannot release the window, and PP strips at most 2 % of an undercut (menges p. 447,
+in `data/mold/materials.json`): the window traps more than any strip takes. Moldability says
 MOLD-UNDERCUT, will_fail — right. MoldCraft, with side actions on (its default), builds a slide that
 leaves exactly through +Y at the window and reports nothing left — right, and it builds the standard
 fix; with side actions off it reports one undercut left at the window — right again. The two agree,
@@ -189,7 +207,7 @@ The values that map, for a part Moldability has checked and fixed:
 | Moldability holds | MoldCraft field | Notes |
 |---|---|---|
 | pull `+z`, or any direction (`pull_xyz`) or a picked face (`pull_pick`) | `pull` | MoldCraft opens along one axis only: `Z`, `Y` or `X`. An axis-aligned pull maps; an arbitrary direction has no field, and for those MoldCraft is the wrong tool. |
-| parting, mm along the pull (default the part's lowest point) | `parting`: `height`, `parting_height` (mm from the part's base) | Our flat plane at height h maps to `parting_height` h above the base; at 0 MoldCraft puts its plane 0.05 mm below the base. Moldability's default (the lowest point) is `parting_height` 0. MoldCraft's other modes (`follow`, `widest`, `middle`, `face`) have no Moldability equivalent — `follow` is their curved parting. |
+| parting, mm along the pull (default the part's lowest point) | `parting`: `height`, `parting_height` (mm from the part's base) | Moldability's parting is a coordinate along the pull (mm); MoldCraft's `parting_height` is the height above the part's base. Pass the check's parting minus the part's lowest point along the pull (for +Z: the plane's z minus the part's lowest z — a part starting at z 10 with the plane at z 15 takes 5, not 15). The subtraction is the right conversion for a positive-axis pull; we ran +Z only, so other axes, signs and directions are untested. At 0 (the base) MoldCraft puts its plane 0.05 mm below it. Moldability's default (the lowest point) is `parting_height` 0. MoldCraft's other modes (`follow`, `widest`, `middle`, `face`) have no Moldability equivalent — `follow` is their curved parting. |
 | gate: edge, fan, tab, tunnel or pin, at a point (`gate`, `gate_at`) | `gate`: `edge` or `direct`; `gate_side`: `auto`, ±X, ±Y, ±Z | Only our edge gate maps: their gate goes in from a side you choose. Our fan, tab, tunnel and pin (the three-plate cases) have no field, and their `direct` (a sprue straight down into the part's top) is not one of ours. |
 | the material's shrinkage (`data/mold/materials.json`; PP 1.0-2.5 %, rees pp. 216, 218; Make mold scales the part by it) | `shrink`, per cent (default 0.5) | Pass the material's value: their default 0.5 % suits ABS-like resins; their own guidance puts PP and PE at 1.5-2 % and nylon at 1.5 %. |
 | side actions `+y` or `+y;-x` (a direction you name; MOLD-SIDE-ACTION costs it) | `side_actions` (on or off; `lifter_angle`, default 8 deg) | MoldCraft finds where an insert would lock and builds the slide or lifter itself; there is no direction field, so our named direction has nothing to map to. |
