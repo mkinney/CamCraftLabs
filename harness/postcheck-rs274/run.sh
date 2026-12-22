@@ -49,6 +49,28 @@ if not any(line and not line.startswith("#") for line in selection.split("\n")):
           "see docs/tools/postcheck-empty-list-retry.md", file=sys.stderr)
     sys.exit(2)
 ' "$list"
+# Check selected source files before the expensive tools and output reservation.
+# This does not replace the checker read: inputs may change after preflight.
+python3 -I -c 'import sys
+from pathlib import Path
+root, listing = map(Path, sys.argv[1:])
+with listing.open(encoding="utf-8", newline="") as source:
+    names = dict.fromkeys(line for line in source.read().split("\n")
+                          if line and not line.startswith("#"))
+for name in names:
+    path = Path(f"{root}/{name}")
+    try:
+        with path.open(encoding="utf-8", newline="") as program:
+            for chunk in iter(lambda: program.read(65536), ""):
+                pass
+    except (OSError, UnicodeError, ValueError) as error:
+        reason = ("expected UTF-8" if isinstance(error, UnicodeError) else
+                  error.strerror if isinstance(error, OSError) else str(error))
+        print(f"postcheck: cannot read program {path}: {reason}; "
+              "fix the source and retry; see docs/tools/postcheck-source-input.md",
+              file=sys.stderr)
+        sys.exit(2)
+' "$root" "$list"
 # Reserve a new run directory atomically. Reusing one can mix earlier interpreter
 # evidence with a failed or incomplete run; even an empty existing directory is refused.
 # Name inaccessible parents before output reservation or tool startup.
