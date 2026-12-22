@@ -9,12 +9,14 @@
 mod common;
 
 use common::data;
+use machinability::brep::Brep;
+use machinability::geom::{V, add};
 use mold::Settings;
 
 const RULE: &str = "MOLD-WALL-UNIFORM";
 
 /// The cup as the issue checks it: pull +Z, parting plane at 1.3 mm, the default plastic (pp).
-fn check_cup() -> (machinability::brep::Brep, mold::Check) {
+fn check_cup() -> (Brep, mold::Check) {
     let path = data("solidcraft/fluted_cup.brep.json");
     let b = machinability::reader::load(&path).expect("the cup B-rep reads");
     let s = Settings {
@@ -46,10 +48,10 @@ fn the_flutes_give_one_row_not_one_per_flute() {
         .zip(&c.marks)
         .filter(|(f, _)| f.rule_id == RULE)
         .collect();
-    // The cup gives eight rows: one for the step that repeats at the 16 flutes, six for the
-    // places of the bottom face, which are not evenly spaced, and one for the steepest
-    // transition of the inner wall. The issue's run at the old sampling gave 44 of them.
-    assert_eq!(rows.len(), 8, "{rows:#?}");
+    // The cup gives nine rows: one for the step that repeats at the 16 flutes, six for the
+    // places of the bottom face, which are not evenly spaced, and two for the transitions of the
+    // inner wall. The issue's run at the old sampling gave 44 of them.
+    assert_eq!(rows.len(), 9, "{rows:#?}");
     // The 16 flutes: one row, the worst value, the number of places and all the faces.
     let (flute, mark) = *rows
         .iter()
@@ -78,10 +80,67 @@ fn the_flutes_give_one_row_not_one_per_flute() {
     for (f, _) in bottom {
         assert!(!f.what.contains("places"), "{}", f.what);
     }
-    // The wall steps the coarse sampling reported on the smooth flute surfaces are gone: no
-    // row stands on the inner cone face alone (the issue's 0.92 mm within 1.39 mm rows).
+    // The wall steps the coarse sampling reported on the smooth surfaces are gone (the issue's
+    // 0.92 mm within 1.39 mm rows). A row on the inner cone face alone is the step of the flutes
+    // seen from the inside, so its change is about theirs.
     for (f, m) in &rows {
         let cone_only = m.faces.len() == 1 && b.faces[m.faces[0]].kind == "cone";
-        assert!(!cone_only, "{} stands on one cone face", f.what);
+        assert!(!cone_only || change(f) > 1.8, "{}", f.what);
+    }
+}
+
+/// The part turned about Z by `turn` degrees, then moved by `by`.
+fn moved(b: &Brep, by: V, turn: f64) -> Brep {
+    let (sin, cos) = turn.to_radians().sin_cos();
+    let dir = |v: V| [cos * v[0] - sin * v[1], sin * v[0] + cos * v[1], v[2]];
+    let put = |v: &mut V| *v = add(dir(*v), by);
+    let mut b = b.clone();
+    for f in &mut b.faces {
+        f.vertices.iter_mut().for_each(put);
+        f.origin.iter_mut().for_each(put);
+        f.normal = dir(f.normal);
+        f.axis = f.axis.map(dir);
+    }
+    for e in &mut b.edges {
+        [&mut e.a, &mut e.b, &mut e.mid].into_iter().for_each(put);
+    }
+    b
+}
+
+/// The faces and the text of each row of the cup at another place.
+fn rows_at(b: &Brep, by: V, turn: f64) -> Vec<(Vec<usize>, String)> {
+    let s = Settings {
+        pull: [0.0, 0.0, 1.0],
+        parting: Some(1.3 + by[2]),
+        ..Settings::default()
+    };
+    let c = mold::check("cup", &moved(b, by, turn), &s).expect("the cup checks");
+    let all = c.report.findings.into_iter().zip(c.marks);
+    let mut rows: Vec<_> = all
+        .filter(|(f, _)| f.rule_id == RULE)
+        .map(|(f, m)| (m.faces, f.what))
+        .collect();
+    rows.sort();
+    rows
+}
+
+/// The review of CamCraftLabs#977: the cup moved 2 mm along X gave 24 rows, each flute on its own.
+#[test]
+fn the_rows_do_not_depend_on_where_the_cup_is() {
+    let (b, _) = check_cup();
+    let here = rows_at(&b, [0.0; 3], 0.0);
+    for by in [[2.0, 0.0, 0.0], [0.3, 0.4, 0.7], [13.37, -7.7, 0.41]] {
+        assert_eq!(rows_at(&b, by, 0.0), here, "moved by {by:?}");
+    }
+}
+
+/// A turn changes the samples, so the other rows can differ; the flutes stay one row.
+#[test]
+fn the_flutes_are_one_row_when_the_cup_is_turned() {
+    let (b, _) = check_cup();
+    for turn in [5.0, 11.25, 37.0, 61.0] {
+        let rows = rows_at(&b, [2.0, 0.0, 0.0], turn);
+        let flutes = rows.iter().filter(|(f, _)| f.len() == 16);
+        assert_eq!(flutes.count(), 1, "turned by {turn}: {rows:#?}");
     }
 }

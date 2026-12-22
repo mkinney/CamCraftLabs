@@ -6,7 +6,7 @@ use crate::catalog::{f1, f2, faces_near, tr};
 use crate::hit::{Hit, HitSpec, face_list, hit, p3};
 use crate::material::Material;
 use crate::refine;
-use crate::repeat::{rows, same_change, same_faces};
+use crate::repeat::{centre, rows, same_faces};
 use crate::rules::Rules;
 use crate::sample::Field;
 use crate::topo::{adjacency, connected, middle};
@@ -221,17 +221,17 @@ pub fn uniform(
     asked: f64,
 ) -> Result<Vec<Hit>, String> {
     let taper = rules.limit("MOLD-WALL-UNIFORM", "taper_ratio")?;
-    let steps =
-        |f: &Field| Ok::<_, String>(refine::steps(f, taper, thick_limit(rules, f, nominal)?));
+    // One cutoff for both looks: with the finer spacing's own, lower one the second look would
+    // drop a real step to a wall between the two.
     let top = thick_limit(rules, field, nominal)?;
-    let mut pairs = steps(field)?;
+    let mut pairs = refine::steps(field, taper, top);
     let stepped: BTreeSet<usize> = pairs
         .iter()
         .flat_map(|&(i, j, _, _)| [field.samples[i].face, field.samples[j].face])
         .collect();
     let fine = refine::on_faces(brep, mesh, field, (asked, top), &stepped);
     if let Some(fine) = &fine {
-        pairs = steps(fine)?;
+        pairs = refine::steps(fine, taper, top);
     }
     let field = fine.as_ref().unwrap_or(field);
     let mids: Vec<V> = pairs
@@ -302,10 +302,11 @@ pub fn uniform(
         let faces = places[x].faces.iter().filter_map(|&i| brep.faces.get(i));
         faces.map(|f| (f.kind.as_str(), f.area)).collect()
     };
-    let alike = |x: usize, y: usize| {
-        same_change(places[x].change, places[y].change) && same_faces(shapes(x), shapes(y))
-    };
-    for group in rows(&polars, alike) {
+    let alike = |x: usize, y: usize| same_faces(shapes(x), shapes(y));
+    let changes: Vec<f64> = places.iter().map(|p| p.change).collect();
+    let middles = places.iter().map(|p| polar(centre(mesh, &p.faces)));
+    let centres: Vec<_> = middles.collect();
+    for group in rows(&polars, &centres, &changes, alike) {
         let Some(&w) = group
             .iter()
             .max_by(|&&x, &&y| places[x].change.total_cmp(&places[y].change))

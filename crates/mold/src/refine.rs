@@ -139,6 +139,13 @@ pub(crate) fn near_groups(points: &[V], reach: f64) -> Vec<Vec<usize>> {
     })
 }
 
+/// Where the cubes of the finer samples are counted from: the middle of the part, so that the same
+/// part at another place gets the same samples, and equal halves get equal ones. The small offset
+/// keeps a flat face off the side of a cube, where rounding would choose the cube.
+fn origin(mesh: &Mesh) -> V {
+    [0, 1, 2].map(|k| (mesh.lo[k] + mesh.hi[k]) / 2.0 - 1e-6)
+}
+
 /// The measures on finer samples of the faces `stepped`, where a step is found, and of the faces
 /// of the same kind and size: the normal samples can miss the step on some copies of a repeated
 /// feature (5 of the 16 flutes of the cup). `asked` is the spacing that the caller asked for; no
@@ -163,7 +170,7 @@ pub(crate) fn on_faces(
     };
     let like = |i: usize| stepped.iter().any(|&k| same_faces(shape(i), shape(k)));
     let faces: BTreeSet<usize> = (0..brep.faces.len()).filter(|&i| like(i)).collect();
-    let all = samples_lean(mesh, s);
+    let all = samples_lean(mesh, s, origin(mesh));
     let local = all.iter().filter(|sm| faces.contains(&sm.face));
     let local: Vec<Sample> = local.copied().collect();
     let grid = Grid::new(all.iter().map(|sm| sm.p).enumerate(), CELL_MM);
@@ -201,7 +208,9 @@ mod tests {
         // The points in reach give the wall that a look at every point gives.
         let all = crate::sample::samples(&mesh, fine.spacing);
         let points = |v: &[Sample]| v.iter().map(|sm| (sm.face, sm.p)).collect::<Vec<_>>();
-        assert_eq!(points(&samples_lean(&mesh, fine.spacing)), points(&all));
+        let lean = samples_lean(&mesh, fine.spacing, [0.0; 3]);
+        assert_eq!(points(&lean), points(&all));
+        let all = samples_lean(&mesh, fine.spacing, origin(&mesh));
         for i in (0..fine.samples.len()).step_by(97) {
             let (sm, ray) = (&fine.samples[i], fine.ray[i].map_or(0.0, |(t, _)| t));
             let ball = (2.0 * ball_radius(sm.p, sm.n, &all)).min(ray);

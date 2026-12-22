@@ -25,7 +25,7 @@ faces. Only three or more places whose angles about the pull axis are equally sp
 axis": the count and the gap then give every place, so nothing is lost. Two places, or uneven ones,
 keep a row each. The cup goes from 44 MOLD-WALL-UNIFORM rows to 8: the step that repeats at the 16
 flutes, six places on the bottom face that are not evenly spaced, and the steepest transition of
-the inner wall.
+the inner wall (9 since the second review change, below).
 
 The cup is a dedicated test part: its SolidCraft script (`tools/mold-parts/fluted_cup.json`) and
 stored output (`data/mold/solidcraft/fluted_cup.{step,brep.json}`, SolidCraft 0.68.0, read at
@@ -81,3 +81,24 @@ rule's hits with the same polar signature.
   to 2.24 mm). A smaller step keeps its own row, so its measure is not hidden;
 - matching faces: the faces pair up by kind and area (2 %), in any order. The face numbers do not
   count, so the same shape gives the same rows from any export.
+
+**Second review change.** Two findings of the review at ad66f228.
+
+- *One thickness cutoff for both looks.* The cutoff is the thick limit plus half the sample spacing.
+  The second look used its own, finer spacing, so its cutoff was lower and a real step up to a wall
+  between the two was lost (a 2 mm plate that steps to 4.05 mm). Both looks now use the cutoff of
+  the normal samples (`tests/wall_step_plate.rs`).
+- *The rows do not depend on where the part is.* The cup moved 2 mm gave 24 rows. Where the samples
+  find the steepest spot of a smooth flute is chance, but the flutes themselves are evenly spaced.
+  So the places on copies of one face are grouped first, by the middle of the faces: evenly spaced
+  within 0.5 mm, in place of 25 % of the gap. Because the faces give the pattern, the places may
+  differ more: the smaller change is at least 60 % of the larger, within 20 mm along the axis
+  (about 0.66 and 13.3 mm measured over 12 places and turns of the cup). Half the change is still
+  another step. The other places are grouped by the rules above. The cubes of the finer samples
+  are counted from the middle of the part and not from zero.
+
+The cup now gives the same 9 rows at each of the 8 places we tried: the inner wall gives two places
+in place of one (the second, 2.05 mm within 4.39 mm, is the step of the flutes seen from inside). A turned cup gets other samples, so the count of its other rows differs (4 to 11
+over four angles), with one row for the 16 flutes each time. The normal samples, which choose the
+faces for the second look, are still counted from zero, as on main; so on another part a move can
+still change which faces get the second look.
