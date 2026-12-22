@@ -1,9 +1,9 @@
-//! Finer samples on the faces where MOLD-WALL-UNIFORM finds a step on a large part, to confirm a step
-//! or to remove it (CamCraftLabs#967). The rest of the part keeps the normal samples.
+//! Finer samples on the faces where MOLD-WALL-UNIFORM finds a step on a large part, to confirm
+//! the step or to remove it (CamCraftLabs#967). The rest of the part keeps the normal samples.
 //! Provenance: our own geometry, on the measures of `sample`.
 
 use crate::repeat::same_faces;
-use crate::sample::{Field, ball_radius, samples, spacing_at};
+use crate::sample::{Field, ball_radius, samples_lean, spacing_at};
 use machinability::brep::Brep;
 use machinability::geom::{Mesh, Sample, V};
 use std::collections::{BTreeMap, BTreeSet};
@@ -68,7 +68,7 @@ pub(crate) fn on_faces(
     };
     let like = |i: usize| stepped.iter().any(|&k| same_faces(shape(i), shape(k)));
     let faces: BTreeSet<usize> = (0..brep.faces.len()).filter(|&i| like(i)).collect();
-    let all = samples(mesh, s);
+    let all = samples_lean(mesh, s);
     let local = all.iter().filter(|sm| faces.contains(&sm.face));
     let local: Vec<Sample> = local.copied().collect();
     let grid = Grid::new(all.iter().map(|sm| sm.p), CELL_MM);
@@ -98,7 +98,9 @@ mod tests {
         let faces: BTreeSet<usize> = fine.samples.iter().map(|sm| sm.face).collect();
         assert_eq!(faces, (38..=68).step_by(2).collect());
         // The sorted points give the ball that a look at every point gives.
-        let all = samples(&mesh, fine.spacing);
+        let all = crate::sample::samples(&mesh, fine.spacing);
+        let points = |v: &[Sample]| v.iter().map(|sm| (sm.face, sm.p)).collect::<Vec<_>>();
+        assert_eq!(points(&samples_lean(&mesh, fine.spacing)), points(&all));
         for i in (0..fine.samples.len()).step_by(97) {
             let (sm, cap) = (&fine.samples[i], fine.ray[i].map_or(0.0, |(t, _)| t));
             let every = (2.0 * ball_radius(sm.p, sm.n, &all)).min(cap);
