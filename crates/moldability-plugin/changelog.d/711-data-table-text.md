@@ -1,0 +1,1 @@
+- Move material-table diagnostics and silicone-pour refusal messages into the shared English catalog, preserving their wording and temperature precision.
