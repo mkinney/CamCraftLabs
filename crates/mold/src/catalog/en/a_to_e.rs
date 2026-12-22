@@ -244,6 +244,7 @@ pub const ENTRIES: Entries = &[
     ("data.held", "{at}: a value held by an open question cannot be checked"),
     ("data.highest", "the highest is {name} at {temperature} C"),
     ("data.kind", "{name} {id}: unknown kind {kind}"),
+    ("data.machines", "mold machines"),
     ("data.melt", "{metal}: melts up to {melt} C, not below the rating of {mold} ({rating} C)"),
     ("data.no_pour", "{name}: no pour temperature from a source"),
     ("data.no_rating", "{name}: no rated temperature from a source"),

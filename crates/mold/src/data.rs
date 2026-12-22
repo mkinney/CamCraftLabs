@@ -130,7 +130,11 @@ pub fn materials() -> Result<Table, String> {
 
 pub fn machines() -> Result<Table, String> {
     let mut t = parse_table("machines.json", crate::MACHINES_JSON)?;
-    machinability::rules::fill("mold machines", &mut t.rows, crate::collected::MACHINES)?;
+    machinability::rules::fill(
+        &tr!("data.machines"),
+        &mut t.rows,
+        crate::collected::MACHINES,
+    )?;
     Ok(t)
 }
 
