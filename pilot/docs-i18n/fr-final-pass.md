@@ -107,3 +107,15 @@ Verdicts of the final pass; "reason" is its line. The agreed and partly-agreed o
 
 - The English "stale path" is ambiguous (a toolpath that is out of date, not a file path); the page reads it as the toolpath. A native reader may want the English source clearer.
 - *des goujons* for the dowel diamonds: confirm the plural attribute with a native reader.
+
+## Meaning check after the merge (2026-12-22)
+
+All 451 segments were read again against the English, for changed meaning only, by a Claude agent that had no part in
+the passes above. 26 segments were corrected. The ones that touch an instruction:
+
+- MCP page: allow the read of that one file only; the page had "the exact reading of the file".
+- Agie: the threading hole is in the opening, at least 3 mm from the wall; the page put it inside the wall.
+- Agie: a straight side or face is *rectiligne* or *plane*. In the singular, *droit* reads as the right-hand side.
+
+The corrected segments have `claude-opus-5-6 review fix` in `model`; `reviewed` stays `no`. The check now reports 6 glossary
+violations. No longer reported: `dd74d35f` (air). `data/glossary` is unchanged. This is not a native review.

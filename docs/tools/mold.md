@@ -27,3 +27,6 @@ Rules, options, the thickness measure, test parts and lanes: [`docs/mold.md`](..
 
 The same checks run inside SolidCraft as the **Moldability** plugin (`crates/moldability-plugin`, CamCraftLabs#371): it checks the open design and lists the findings in a docked panel, where a click selects a finding's faces. It is released from its own repository, `mkinney/solidcraft-moldability`, whose files are kept and reviewed in `release/solidcraft-moldability/`; the first release is [v0.1.0](https://github.com/mkinney/solidcraft-moldability/releases/tag/v0.1.0) (install: **Preferences > Plugins > Install from GitHub**, `mkinney/solidcraft-moldability`). Guide and release steps: [`docs/moldability-plugin.md`](../moldability-plugin.md).
 Message catalog and contributor checks: [Mold check messages](mold-check-catalog.md).
+
+[Silicone grade reference](silicone-grade-data.md): grade-specific Mold Star
+properties for material comparison and downloadable source records.

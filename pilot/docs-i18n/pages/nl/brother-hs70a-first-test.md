@@ -71,7 +71,7 @@ De offset van 0.165 mm is de voorbeeldconditie (0.25 mm draad, 0.04 mm spleet).
 
 1. Breng Z omhoog zodat de bovensproeier ruim vrij van de dikke plaat is.
 2. Rijg de draad niet in. Houd het bewerkingsvermogen ([ELEC]) en het water uit.
-3. Zet de geleidingen op het startpunt.
+3. Zet de draadgeleidingen op het startpunt.
 4. Draai het programma in de modus MEM met een langzame voeding (droogloopmodus of de laagste snelheid van de tafel). Druk bij elke `M00` opnieuw op [START].
 5. Let op dat de geleidingen het vierkant volgen. Stop met [HOLD] als een sproeier in de buurt van een klem komt.
 

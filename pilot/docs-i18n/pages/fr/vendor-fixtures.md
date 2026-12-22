@@ -43,7 +43,7 @@ Le modèle doit reposer avec sa face de montage vers le bas, sur la table de la 
 
 ## 6. Limites à connaître
 
-- **Ouverture du mors fixe.** Un modèle d'étau d'un fournisseur a une seule ouverture de mors. Modélisez-le à l'ouverture que vous utiliserez, ou utilisez les étaux paramétriques intégrés (livrés dans les PR #802, #788).
+- **Ouverture des mors non réglable.** Un modèle d'étau d'un fournisseur a une seule ouverture de mors. Modélisez-le à l'ouverture que vous utiliserez, ou utilisez les étaux paramétriques intégrés (livrés dans les PR #802, #788).
 - **Grille de trous de la plaque de montage.** Les plaques de montage intégrées placent les montages sur une grille de trous en une seule étape (livrées dans les PR #823, #819). Utilisez **Locate part…** pour placer un montage qui n'est pas sur une grille de plaque.
 - **Vérifiez les dégagements.** Le modèle n'est exact que dans la mesure du fichier du fournisseur. Vérifiez le dégagement par rapport au matériel réel avant une première coupe.
 

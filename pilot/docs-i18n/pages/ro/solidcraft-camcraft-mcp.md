@@ -80,7 +80,7 @@ Dacă importul nativ este refuzat, folosiți **SolidCraft** `export` cu `{"path"
 
 ### 2. Importați și inspectați legătura în CamCraft
 
-Trimiteți aceste apeluri către **CamCraft**. Permiteți citirea exactă a fișierului în fereastră atunci când vi se solicită:
+Trimiteți aceste apeluri către **CamCraft**. Permiteți în fereastră citirea exact a acelui fișier atunci când vi se solicită:
 
 | Instrument | Argumente |
 |---|---|
@@ -121,7 +121,7 @@ Confirmați că `DR-0600` este un burghiu de 6 mm în catalogul instalat. Verifi
 | `verify` | `{}` |
 | `save_project` | `{"path":"/home/USER/cad-cam-demo/plate.cc"}` |
 
-Citiți fiecare notă de generare și fiecare constatare a verificării. `verify` raportează `ok`, `held_by`, constatările operațiilor și un `gate` la nivel de program. Un schimb MCP reușit nu reprezintă o verificare reușită. Opriți-vă la un refuz, o cale învechită, un avertisment blocant sau un gate eșuat. Corectați cauza și verificați din nou; nu eliminați o verificare de siguranță pentru a obține o validare. Aprobați scrierea proiectului când vi se solicită. Păstrați proiectul `.cc` salvat separat de fișierul CAD.
+Citiți fiecare notă de generare și fiecare constatare a verificării. `verify` raportează `ok`, `held_by`, constatările operațiilor și un `gate` la nivel de program. Un schimb MCP reușit nu reprezintă o verificare reușită. Opriți-vă la un refuz, o traiectorie a sculei învechită, un avertisment blocant sau un gate eșuat. Corectați cauza și verificați din nou; nu eliminați o verificare de siguranță pentru a obține o validare. Aprobați scrierea proiectului când vi se solicită. Păstrați proiectul `.cc` salvat separat de fișierul CAD.
 
 ## Modificați fișierul CAD fără a modifica silențios programul
 
