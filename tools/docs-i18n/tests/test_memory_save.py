@@ -36,6 +36,21 @@ class MemorySave(unittest.TestCase):
                 self.assertEqual(list(path.parent.iterdir()), [path])
                 self.assertEqual(Memory(folder, 'de').get('Feed.')['text'], 'Vorschub.')
 
+    def test_chmod_failure_is_preserved_and_temporary_is_removed(self):
+        with tempfile.TemporaryDirectory() as folder:
+            memory, path = self.seed(folder)
+            original = path.read_bytes()
+            memory.records[key('Feed.')]['text'] = 'Neu.'
+            failure = PermissionError('cannot preserve mode')
+            with patch('memory.os.chmod', side_effect=failure) as chmod:
+                with self.assertRaises(PermissionError) as caught:
+                    memory.save([])
+            self.assertIs(caught.exception, failure)
+            chmod.assert_called_once()
+            self.assertEqual(path.read_bytes(), original)
+            self.assertEqual(list(path.parent.iterdir()), [path])
+            self.assertEqual(Memory(folder, 'de').get('Feed.')['text'], 'Vorschub.')
+
     def test_readonly_temporary_is_removed_without_masking_replace_failure(self):
         with tempfile.TemporaryDirectory() as folder:
             memory, path = self.seed(folder)

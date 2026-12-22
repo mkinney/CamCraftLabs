@@ -126,6 +126,9 @@ class Memory:
             os.replace(temporary, path)
         finally:
             if temporary is not None and os.path.exists(temporary):
-                # Windows cannot unlink a temporary that inherited read-only mode.
-                os.chmod(temporary, stat.S_IMODE(os.stat(temporary).st_mode) | stat.S_IWUSR)
-                os.unlink(temporary)
+                try:
+                    os.unlink(temporary)
+                except PermissionError:
+                    # Windows cannot unlink a temporary that inherited read-only mode.
+                    os.chmod(temporary, stat.S_IMODE(os.stat(temporary).st_mode) | stat.S_IWUSR)
+                    os.unlink(temporary)
