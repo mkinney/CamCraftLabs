@@ -47,6 +47,9 @@ page errors, 2 for unreadable files or unsupported syntax. It preserves line end
 It checks code, links, numbers and known units, file names and page structure as described below. It does not
 check glossary use, cross-page links, translation meaning or approval; use the pipeline and a native reader for those.
 
+If committed source text is not valid UTF-8, the error names the Git operation and object.
+See [source encoding recovery](../../docs/tools/docs-i18n-source-encoding.md) before retrying.
+
 ## What a translator cannot change
 
 | Part | How |
@@ -118,6 +121,9 @@ built from.
 - `--segment ID` names the paragraph when the text of the issue finds none or more than one; the command lists ids.
 - `--other-sense TERM` as `other_sense` in an answer.
 - An issue about the English text stores nothing: the command prints where the English page is.
+
+Feedback exports whose JSON nesting exceeds the parser limit return status 2 and name the input file.
+See [feedback nesting recovery](../../docs/tools/docs-feedback-nesting.md) for a fresh export and retry.
 
 ## What the build adds to a page
 

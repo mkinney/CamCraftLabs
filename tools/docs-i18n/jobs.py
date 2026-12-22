@@ -138,6 +138,8 @@ def read_answer(path: str) -> list[dict]:
     try:
         with open(path, encoding='utf-8') as fh:
             rows = json.load(fh, object_pairs_hook=unique_fields)
+    except RecursionError as e:
+        raise ValueError('%s: answer JSON is nested too deeply' % path) from e
     except json.JSONDecodeError as e:
         raise ValueError('%s: invalid answer JSON at line %d column %d: %s' %
                          (path, e.lineno, e.colno, e.msg)) from e

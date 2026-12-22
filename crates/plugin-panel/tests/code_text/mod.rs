@@ -24,10 +24,20 @@ pub fn literals(source: &str) -> Vec<(usize, String)> {
             }
             ('/', '*') => {
                 i += 2;
-                while i < c.len() && !(c[i] == '*' && at(i + 1) == '/') {
-                    i += 1;
+                let mut depth = 1;
+                while i < c.len() && depth > 0 {
+                    match (c[i], at(i + 1)) {
+                        ('/', '*') => {
+                            depth += 1;
+                            i += 2;
+                        }
+                        ('*', '/') => {
+                            depth -= 1;
+                            i += 2;
+                        }
+                        _ => i += 1,
+                    }
                 }
-                i += 2;
             }
             // A char literal; a lifetime (`'a`) has no closing quote there.
             ('\'', '\\') => {
@@ -38,8 +48,13 @@ pub fn literals(source: &str) -> Vec<(usize, String)> {
                 i += 1;
             }
             ('\'', _) if at(i + 2) == '\'' => i += 3,
-            // A raw string: r"..." or r#"..."#; a name that ends in r is not one.
-            ('r', '"' | '#') if i == 0 || !(c[i - 1].is_alphanumeric() || c[i - 1] == '_') => {
+            // A raw string (also byte/C prefixes br and cr): r"..." or r#"..."#; a name that ends in r is not one.
+            ('r', '"' | '#')
+                if i == 0
+                    || !(c[i - 1].is_alphanumeric() || c[i - 1] == '_')
+                    || (matches!(c[i - 1], 'b' | 'c')
+                        && (i == 1 || !(c[i - 2].is_alphanumeric() || c[i - 2] == '_'))) =>
+            {
                 let hashes = c[i + 1..].iter().take_while(|h| **h == '#').count();
                 i += 1 + hashes;
                 if at(i) == '"' {
@@ -77,8 +92,12 @@ pub fn literals(source: &str) -> Vec<(usize, String)> {
 pub fn reads_as_text(literal: &str) -> bool {
     let mut bare = String::new();
     let mut depth = 0usize;
-    for c in literal.chars() {
+    let mut chars = literal.chars().peekable();
+    while let Some(c) = chars.next() {
         match c {
+            '{' if depth == 0 && chars.peek() == Some(&'{') => {
+                chars.next();
+            }
             '{' => depth += 1,
             '}' => depth = depth.saturating_sub(1),
             _ if depth == 0 => bare.push(c),
@@ -110,4 +129,29 @@ pub fn sources(dir: &Path) -> Vec<PathBuf> {
     }
     out.sort();
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::literals;
+
+    #[test]
+    fn nested_comments_cannot_invent_or_hide_catalog_text() {
+        let source = concat!(
+            "/* outer\n",
+            "   /* nested /* deeper */ end */\n",
+            "   \"Ignored words\" and an unmatched quote: \"\n",
+            "*/\n",
+            "say(\"Visible words\");\n",
+            "/* another /* nested */ \"Ignored again\" */\n",
+            "say(r#\"Another visible text\"#);\n",
+        );
+        assert_eq!(
+            literals(source),
+            vec![
+                (5, "Visible words".into()),
+                (7, "Another visible text".into())
+            ]
+        );
+    }
 }
