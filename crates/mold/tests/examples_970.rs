@@ -188,10 +188,70 @@ fn every_example_builds_and_matches_its_volume() {
     assert!(fails.is_empty(), "{}", fails.join("\n"));
 }
 
-/// The mold check of every example part that has rules in expected.json: the stored reader output
-/// (data/mold/examples/<name>.brep.json) gives the part's expected findings and its known volume,
-/// in every CI. The silicone, trapped air and stretch parts (check: CamCraftLabs#961) have no
-/// rules yet; every part carries either rules or check.
+/// The checks of one part of expected.json: its own settings and rules, then each entry of `also`.
+fn checks(want: &serde_json::Value) -> Vec<&serde_json::Value> {
+    let also = want.get("also").and_then(serde_json::Value::as_array);
+    std::iter::once(want)
+        .chain(also.into_iter().flatten())
+        .collect()
+}
+
+/// What is wrong with one check of a part: `want` holds its settings, rules and nominal_wall. A
+/// rule that `want` does not list must not fire.
+fn check_fails(name: &str, path: &str, want: &serde_json::Value) -> Vec<String> {
+    let mut fails = Vec::new();
+    let mut args = serde_json::Map::new();
+    if let Some(s) = want.get("settings").and_then(serde_json::Value::as_object) {
+        args.extend(s.clone());
+    }
+    let label = format!("{name} {}", serde_json::Value::Object(args.clone()));
+    let Some(rules) = want.get("rules").and_then(serde_json::Value::as_object) else {
+        return vec![format!("{label}: no rules")];
+    };
+    args.insert("path".into(), serde_json::Value::String(path.to_string()));
+    let b = machinability::reader::load(path).expect("reader output");
+    let s = mold::mcp::settings_from(&serde_json::Value::Object(args)).expect("settings");
+    let c = mold::check(name, &b, &s).expect("check");
+    let mut got: std::collections::BTreeMap<String, u64> = std::collections::BTreeMap::new();
+    for f in &c.report.findings {
+        *got.entry(f.rule_id.clone()).or_insert(0) += 1;
+        if let Err(e) = f.validate() {
+            fails.push(format!("{label}: {e}"));
+        }
+        if f.tool != "mold" {
+            fails.push(format!("{label}: tool {}", f.tool));
+        }
+    }
+    for (rule, n) in rules {
+        let want_n = n.as_u64().expect("count");
+        let got_n = got.get(rule).copied().unwrap_or(0);
+        if got_n != want_n {
+            fails.push(format!("{label}: {rule} expected {want_n}, got {got_n}"));
+        }
+    }
+    for (rule, n) in &got {
+        if !rules.contains_key(rule) {
+            fails.push(format!("{label}: unexpected {rule} x{n}"));
+        }
+    }
+    if let Some(r) = want.get("nominal_wall") {
+        let (lo, hi) = (r[0].as_f64().expect("lo"), r[1].as_f64().expect("hi"));
+        if !c.nominal_wall.is_some_and(|t| (lo..=hi).contains(&t)) {
+            let wall = c.nominal_wall;
+            fails.push(format!("{label}: nominal wall {wall:?} not in {lo}..{hi}"));
+        }
+    }
+    let (marks, findings) = (c.marks.len(), c.report.findings.len());
+    if marks != findings {
+        fails.push(format!("{label}: {marks} marks for {findings} findings"));
+    }
+    fails
+}
+
+/// The mold checks of every example part that has rules in expected.json: the stored reader output
+/// (data/mold/examples/<name>.brep.json) gives the part's expected findings under each of its
+/// settings, and its known volume, in every CI. The silicone, trapped air and stretch parts (check:
+/// CamCraftLabs#961) have no rules yet; every part carries either rules or check.
 #[test]
 fn every_example_check_gives_its_expected_findings() {
     let exp = expected();
@@ -199,12 +259,12 @@ fn every_example_check_gives_its_expected_findings() {
     let mut checked = 0;
     for name in part_names(&exp) {
         let want = &exp["parts"][name.as_str()];
-        let Some(rules) = want.get("rules").and_then(serde_json::Value::as_object) else {
+        if want.get("rules").is_none() {
             if want.get("check").is_none() {
                 fails.push(format!("{name}: expected.json has neither rules nor check"));
             }
             continue;
-        };
+        }
         checked += 1;
         let path = format!("{}/{}.brep.json", data_dir(), name);
         let b = match machinability::reader::load(&path) {
@@ -221,52 +281,8 @@ fn every_example_check_gives_its_expected_findings() {
                 "{name}: reader volume {vol:.3} cm3, known answer {want_vol:.3} cm3"
             ));
         }
-        let mut args = serde_json::Map::new();
-        if let Some(s) = want.get("settings").and_then(serde_json::Value::as_object) {
-            args.extend(s.clone());
-        }
-        args.insert("path".into(), serde_json::Value::String(path.clone()));
-        let s = mold::mcp::settings_from(&serde_json::Value::Object(args)).expect("settings");
-        let c = mold::check(&name, &b, &s).expect("check");
-        let mut got: std::collections::BTreeMap<String, u64> = std::collections::BTreeMap::new();
-        for f in &c.report.findings {
-            *got.entry(f.rule_id.clone()).or_insert(0) += 1;
-            if let Err(e) = f.validate() {
-                fails.push(format!("{name}: {e}"));
-            }
-            if f.tool != "mold" {
-                fails.push(format!("{name}: tool {}", f.tool));
-            }
-        }
-        for (rule, n) in rules {
-            let want_n = n.as_u64().expect("count");
-            if got.get(rule).copied().unwrap_or(0) != want_n {
-                fails.push(format!(
-                    "{name}: {rule} expected {want_n}, got {}",
-                    got.get(rule).copied().unwrap_or(0)
-                ));
-            }
-        }
-        for (rule, n) in &got {
-            if !rules.contains_key(rule) {
-                fails.push(format!("{name}: unexpected {rule} x{n}"));
-            }
-        }
-        if let Some(r) = want.get("nominal_wall") {
-            let (lo, hi) = (r[0].as_f64().expect("lo"), r[1].as_f64().expect("hi"));
-            if !c.nominal_wall.is_some_and(|t| (lo..=hi).contains(&t)) {
-                fails.push(format!(
-                    "{name}: nominal wall {:?} not in {lo}..{hi}",
-                    c.nominal_wall
-                ));
-            }
-        }
-        if c.marks.len() != c.report.findings.len() {
-            fails.push(format!(
-                "{name}: {} marks for {} findings",
-                c.marks.len(),
-                c.report.findings.len()
-            ));
+        for check in checks(want) {
+            fails.extend(check_fails(&name, &path, check));
         }
     }
     if checked == 0 {
@@ -275,9 +291,26 @@ fn every_example_check_gives_its_expected_findings() {
     assert!(fails.is_empty(), "{}", fails.join("\n"));
 }
 
+/// The bottle's known answer (CamCraftLabs#970): an undercut along Z at the neck, none when split
+/// through the axis along X or Y. This holds the stored expectations to it, so a new count in
+/// expected.json cannot drop a split or let an undercut in.
+#[test]
+fn the_bottle_has_its_undercut_along_z_only() {
+    let exp = expected();
+    let got: Vec<(&str, bool)> = checks(&exp["parts"]["bottle-shape"])
+        .into_iter()
+        .map(|c| {
+            let pull = c["settings"]["pull"].as_str().expect("pull");
+            (pull, c["rules"].get("MOLD-UNDERCUT").is_some())
+        })
+        .collect();
+    assert_eq!(got, [("+z", true), ("+x", false), ("+y", false)]);
+}
+
 /// The stored reader output matches a fresh read of each part's STEP (faces, edges, volume). The
-/// reader lane: the CI job machinability-step builds the reader image and sets MOLD_DOCKER_TESTS=1;
-/// locally, MACHINABILITY_READER names a host reader (tools/mold-examples/make.sh).
+/// reader lane runs by hand where a reader is available (docker with tools/step-reader built, or
+/// MACHINABILITY_READER naming a host reader, as for tools/mold-examples/make.sh). CI does not run it:
+/// its machinability-step job runs only the step_reader test, so CI checks the stored output alone.
 #[test]
 fn stored_reader_output_matches_the_step() {
     if !std::env::var("MOLD_DOCKER_TESTS").is_ok_and(|v| v == "1") {

@@ -41,7 +41,7 @@ part's expected findings and its known volume. With the SolidCraft headless CLI 
 volume against the known answer. CI does not have SolidCraft, so that lane runs where SolidCraft is.
 With a reader (docker with `tools/step-reader` built, or `MACHINABILITY_READER`),
 `MOLD_DOCKER_TESTS=1 cargo test -p mold --test examples_970` checks the stored reader output
-against a fresh read of each STEP.
+against a fresh read of each STEP. CI does not run that lane; it checks the stored output only.
 
 ## The mold check
 
@@ -67,6 +67,7 @@ is noted under each part; the three silicone parts have no check of their own ye
 | `medallion` | default, `--pull +z` (the open-face block: flat back on the table) | `MOLD-BOSS` 1, `MOLD-CORNER` 1, `MOLD-DRAFT` 2, `MOLD-WALL-UNIFORM` 8, `MOLD-WALL-VAR` 1; no `MOLD-UNDERCUT` |
 | `fluted-cup` | none yet (CamCraftLabs#961) | the default check's 63 findings are injection-specific; the part's own check is the silicone rheology |
 | `bottle-shape` | default, `--pull +z` | `MOLD-UNDERCUT` 1 (the neck), `MOLD-WALL` 1, `MOLD-WALL-UNIFORM` 6 |
+| `bottle-shape` | split through the axis, `--pull +x --parting 0` and `--pull +y --parting 0` | the same for both: `MOLD-DRAFT` 1 (the flat ends), `MOLD-WALL` 1, `MOLD-WALL-UNIFORM` 6; no `MOLD-UNDERCUT` |
 | `flanged-pipe` | `--process gravity-sand --material aluminium-a356` | `CAST-DRAFT-SAND` 2, `CAST-DRY` 1, `CAST-MACHINING` 1, `CAST-SHRINK` 1, `MOLD-CORNER` 1, `MOLD-UNDERCUT` 1, `MOLD-WALL-UNIFORM` 19 |
 | `float` | `--process rotational --material hdpe --parting 40` (the split at mid height) | `MOLD-STRIP` 1 (0.05 % under the 3 % hdpe limit), `ROTO-CORNER` 1 |
 | `housing-side-hole` | default, `--pull +z` | `MOLD-CORNER` 1, `MOLD-DRAFT` 1, `MOLD-HOLE-EDGE` 1, `MOLD-UNDERCUT` 1 (the side hole, with the cavity faces), `MOLD-WALL-UNIFORM` 4; nominal wall 2.0 mm |
@@ -80,7 +81,8 @@ Notes on the comparison with the issue's table:
   findings are the injection rules on an open-face part; the raised center reads as a solid boss.
 - `bottle-shape`: the issue asks for "undercut along Z at the neck; none when split along X or Y" —
   the check gives the neck undercut along +Z, and none with the parting plane through the axis
-  (`--pull +x` or `+y` with `--parting 0`, the clamshell split). With the default parting plane at
+  (`--pull +x` or `+y` with `--parting 0`, the clamshell split). All three checks are in
+  `expected.json` and tested. With the default parting plane at
   the lowest point a lateral pull flags the back faces, as it does for any part.
 - `flanged-pipe`: the issue gives no metal; the check runs aluminium A356 (a sand-casting default).
   The core is 16 mm bore, 60 mm long, length to diameter 3.75, as the issue says. The sand-draft

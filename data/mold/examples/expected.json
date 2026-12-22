@@ -1,5 +1,5 @@
 {
-  "note": "The mold example parts of CamCraftLabs#970, one per kind of mold, each with its known volume. Each part is made by the SolidCraft command script tools/mold-examples/<name>.json (stored output: data/mold/examples/<name>.step, the reader output <name>.brep.json and the design tools/mold-examples/designs/<name>.sc, by make.sh). volume_cm3 is the known answer from CamCraftLabs#970; mold is the kind of mold the part stands for. settings and rules are the mold check of the part (docs/mold-examples.md): the process mapping is a proposal until a person or a second reviewer has compared the findings with the table of CamCraftLabs#970; the reader volume is within half a per cent of volume_cm3 (the reader tessellates). check names the issue a part's check comes from: the silicone, trapped air and stretch rheology is CamCraftLabs#961.",
+  "note": "The mold example parts of CamCraftLabs#970, one per kind of mold, each with its known volume. Each part is made by the SolidCraft command script tools/mold-examples/<name>.json (stored output: data/mold/examples/<name>.step, the reader output <name>.brep.json and the design tools/mold-examples/designs/<name>.sc, by make.sh). volume_cm3 is the known answer from CamCraftLabs#970; mold is the kind of mold the part stands for. settings and rules are the mold check of the part (docs/mold-examples.md): the process mapping is a proposal until a person or a second reviewer has compared the findings with the table of CamCraftLabs#970; the reader volume is within half a per cent of volume_cm3 (the reader tessellates). also lists further checks of the same part, each with its own settings and rules (bottle-shape: the splits through the axis, along X and Y, with no undercut). A rule that is not listed must not fire. check names the issue a part's check comes from: the silicone, trapped air and stretch rheology is CamCraftLabs#961.",
   "parts": {
     "medallion": {
       "volume_cm3": 13.07,
@@ -12,7 +12,17 @@
       "volume_cm3": 97.83,
       "mold": "two-part silicone or casting mold, split through the axis",
       "settings": { "pull": "+z" },
-      "rules": { "MOLD-UNDERCUT": 1, "MOLD-WALL": 1, "MOLD-WALL-UNIFORM": 6 }
+      "rules": { "MOLD-UNDERCUT": 1, "MOLD-WALL": 1, "MOLD-WALL-UNIFORM": 6 },
+      "also": [
+        {
+          "settings": { "pull": "+x", "parting": 0 },
+          "rules": { "MOLD-DRAFT": 1, "MOLD-WALL": 1, "MOLD-WALL-UNIFORM": 6 }
+        },
+        {
+          "settings": { "pull": "+y", "parting": 0 },
+          "rules": { "MOLD-DRAFT": 1, "MOLD-WALL": 1, "MOLD-WALL-UNIFORM": 6 }
+        }
+      ]
     },
     "flanged-pipe": {
       "volume_cm3": 54.16,
