@@ -47,7 +47,7 @@ pub const ENTRIES: Entries = &[
     ("section.rubber", "Gummi"),
     ("section.side_actions", "Seitenschieber"),
     ("section.snap_arms", "Schnapparme"),
-    ("section.texture", "Textur"),
+    ("section.texture", "Narbung"),
     ("section.threads", "Gewinde"),
     ("section.walls", "Wände"),
 ];
