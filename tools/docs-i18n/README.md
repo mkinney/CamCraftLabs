@@ -122,6 +122,9 @@ built from.
 - `--other-sense TERM` as `other_sense` in an answer.
 - An issue about the English text stores nothing: the command prints where the English page is.
 
+Feedback exports whose JSON nesting exceeds the parser limit return status 2 and name the input file.
+See [feedback nesting recovery](../../docs/tools/docs-feedback-nesting.md) for a fresh export and retry.
+
 ## What the build adds to a page
 
 The texts are in [additions.py](additions.py) and [projects.py](projects.py). They are translated like a segment, and the
