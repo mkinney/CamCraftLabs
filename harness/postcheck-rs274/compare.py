@@ -11,9 +11,9 @@ reads <canon-dir>/<path>.canon (rs274 output) and <postcheck-dir>/<path>.json (o
 report). An rs274 error is a message line followed by the text of the block it names; the block
 is found in the program by its text. Agreement requires exactly one matching source line.
 Missing or repeated block text leaves the rs274 error unlocated and does not hide any
-postcheck finding. Prints agreement, differences and unlocated errors. Empty selections exit 2;
-completed comparisons exit 0: differences remain non-blocking until their results have been
-reviewed (docs/decisions/663-post-checker.md).
+postcheck finding. Prints agreement, differences and unlocated errors. Empty selections and
+missing evidence exit 2; completed comparisons exit 0 even on differences. Tool disagreements
+remain non-blocking (docs/decisions/663-post-checker.md).
 """
 
 import json
@@ -125,7 +125,7 @@ def main(argv):
             print(f"  postcheck only, line {e['line']}: {e['check']}: {e['message']}")
     pc_dir.mkdir(parents=True, exist_ok=True)
     (pc_dir / "compare.json").write_text(json.dumps({"results": results}) + "\n")
-    return 0
+    return 2 if any("missing" in result for result in results) else 0
 
 
 if __name__ == "__main__":
