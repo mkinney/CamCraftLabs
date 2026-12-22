@@ -1,0 +1,1 @@
+- MOLD-WALL-UNIFORM no longer reports a taper the rule permits: a pair of wall measures counts as a step only when its read slope is steeper than the 3 : 1 limit by more than 2 %, so the 3.05 : 1 bore of a small tube gives no finding and a 2.9 : 1 taper still does (CamCraftLabs#1060).

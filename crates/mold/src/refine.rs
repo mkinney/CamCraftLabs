@@ -17,6 +17,11 @@ const FINE_SAMPLES: f64 = 24000.0;
 /// Two wall measures differ when they differ by more than this (mm) plus a tenth of the
 /// thinner one (our measuring tolerance, not a design limit).
 const STEP_TOL_MM: f64 = 0.1;
+/// The tolerance on the taper limit when a pair of samples counts as a step (CamCraftLabs#1060):
+/// the read of a permitted taper can come out steeper than the true taper, by up to 1.4 % on the
+/// audit series of the issue, so a pair counts only when its read slope is steeper than the limit
+/// by more than this (docs/decisions/1060-wall-uniform-taper-tolerance.md).
+const TAPER_TOL: f64 = 0.02;
 /// The side of the cubes that sort the samples (speed only, no effect on a measure).
 const CELL_MM: f64 = 5.0;
 /// The step search takes the samples in blocks about this many spacings wide (speed only).
@@ -80,8 +85,8 @@ pub(crate) fn tolerance(thin: f64) -> f64 {
 }
 
 /// The steepest change of the wall (up to `top` mm thick) seen from each sample of `field`, where
-/// it takes less than `taper` times the change. Each sample looks at the later ones; of equal
-/// steps, the first one counts.
+/// it takes less than `taper` times the change, over the tolerance of the read (`TAPER_TOL`). Each
+/// sample looks at the later ones; of equal steps, the first one counts.
 pub(crate) fn steps(field: &Field, taper: f64, top: f64) -> Vec<Step> {
     let walls = (0..field.samples.len()).filter_map(|i| {
         let t = field.wall(i).filter(|t| *t <= top)?;
@@ -121,7 +126,7 @@ pub(crate) fn steps(field: &Field, taper: f64, top: f64) -> Vec<Step> {
                 let d = dist(w.p, o.p);
                 let steep = change / d.max(1e-9);
                 let wins = steep > steepest || best.is_some_and(|b| steep == steepest && o.i < b.1);
-                if d < taper * change && wins {
+                if d * (1.0 + TAPER_TOL) < taper * change && wins {
                     best = Some((w.i, o.i, change, d));
                     steepest = steep;
                 }
@@ -330,7 +335,7 @@ mod tests {
                 let (change, d) = ((ti - tj).abs(), dist(a.p, b.p));
                 if change > STEP_TOL_MM + 0.1 * ti.min(tj)
                     && dot(a.n, b.n) >= ONE_WALL
-                    && d < taper * change
+                    && d * (1.0 + TAPER_TOL) < taper * change
                     && best.is_none_or(|b| change / d.max(1e-9) > b.2 / b.3.max(1e-9))
                 {
                     best = Some((i, j, change, d));
