@@ -1,0 +1,26 @@
+{
+  "name": "EMCO 1 oz Injection Molder, Model 999 (Educational Machinery Corp.)",
+  "kind": "machine",
+  "values": {
+    "shot": {
+      "open": "OPEN-972-PRESS-LIMITS",
+      "checked": false
+    },
+    "clamp": {
+      "open": "OPEN-972-PRESS-LIMITS",
+      "checked": false
+    },
+    "mold_envelope": {
+      "open": "OPEN-972-PRESS-LIMITS",
+      "checked": false
+    },
+    "injection_pressure": {
+      "open": "OPEN-972-PRESS-LIMITS",
+      "checked": false
+    },
+    "sprue_seat": {
+      "open": "OPEN-972-PRESS-LIMITS",
+      "checked": false
+    }
+  }
+}
