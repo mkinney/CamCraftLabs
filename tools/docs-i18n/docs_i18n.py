@@ -157,8 +157,12 @@ def cmd_feedback(a, src, pages) -> int:
             show(f['suggestion']), url))
         return 2 if a.accept else 0
     if a.text:
-        with open(a.text, encoding='utf-8') as fh:
-            text = fh.read().strip()
+        try:
+            with open(a.text, encoding='utf-8') as fh:
+                text = fh.read().strip()
+        except UnicodeDecodeError as e:
+            raise ValueError('%s: replacement text file is not valid UTF-8; '
+                             'see docs/tools/docs-i18n-feedback-input.md' % a.text) from e
     else:
         text = feedback.whole(f['paragraph'], f['suggestion'], place)
     print('new      %s' % show(text))
