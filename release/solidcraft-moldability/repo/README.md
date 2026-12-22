@@ -15,6 +15,11 @@ rotational molding or molded rubber. It does not make a mold with slides or a sh
 It picks the gate's place and takes an edge, fan, tab, tunnel or pin gate. It does not yet keep the gate
 off the show faces named in the dialog.
 
+For slides, lifters, a curved parting surface, a mold base or a silicone pour box, see
+[MoldCraft](https://github.com/Cyber-Tec-3D/solidcraft-mold), a separate SolidCraft plugin by
+Cyber-Tec-3D. The two work well one after the other: check and fix the part here, then build the
+mold there.
+
 This repository holds only the release: the workflow that builds the plugin from
 [CamCraftLabs](https://github.com/mkinney/CamCraftLabs) at the commit named in `source.toml`, tests
 it with SolidCraft headless and publishes it, plus this README, the changelog and the license. The
