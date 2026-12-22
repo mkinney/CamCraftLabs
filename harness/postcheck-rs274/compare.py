@@ -19,6 +19,7 @@ success summaries; recovery: docs/tools/postcheck-report-save.md.
 An output path that aliases an input is refused: docs/tools/postcheck-output-collisions.md.
 Completed comparisons exit 0 even on differences, which remain non-blocking
 (docs/decisions/663-post-checker.md).
+Blank source programs exit 2; recovery: docs/tools/postcheck-blank-program.md.
 Whitespace matching and recovery: docs/tools/postcheck-evidence-whitespace.md.
 """
 
@@ -154,6 +155,9 @@ def read_evidence(path, kind):
 
 def compare(root, rel, canon_dir, pc_dir):
     program = read_evidence(root / rel, "program")
+    if not program.strip(CHECKER_WHITESPACE):
+        raise ValueError(f"invalid program {root / rel}: no program text; "
+                         "regenerate the source and rerun both checks")
     canon_path = canon_dir / (rel + ".canon")
     pc_path = pc_dir / (rel + ".json")
     report = read_report(pc_path, len(source_lines(program))) if pc_path.exists() else None
