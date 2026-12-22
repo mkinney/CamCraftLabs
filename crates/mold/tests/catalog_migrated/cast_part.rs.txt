@@ -1,1 +1,0 @@
-The strict inline-text guard and English regressions are in cast_part_catalog.rs.

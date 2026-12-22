@@ -24,8 +24,9 @@ Catalog files contain our wording, not copied source passages.
 
 `tests/cast_part_catalog.rs` compares findings against baseline English output
 from the original implementation, exercises value/citation formatting, checks
-fallback and refuses inline display text in `cast_part.rs`. Its migration marker
-is `tests/catalog_migrated/cast_part.rs.txt`; the shared pending list is untouched.
+fallback and refuses inline display text in `cast_part.rs`. The shared guard
+also checks this module because its `tests/catalog_pending/cast_part.rs.txt`
+exemption has been removed.
 
 For CamCraft fold-in, carry the fragment collector, compile-time ordering helper,
 catalog entries, checker changes and regressions into the crate that hosts the

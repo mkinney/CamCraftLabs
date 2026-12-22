@@ -15,7 +15,6 @@ import re
 import shutil
 import subprocess
 import sys
-import tomllib
 from html import escape
 from pathlib import Path
 from urllib.parse import quote_plus
@@ -23,6 +22,7 @@ from urllib.parse import quote_plus
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))  # `python3 -I` drops the script folder from the path
 
+import tool_registry  # noqa: E402
 import sitelib as sl  # noqa: E402
 import status as stt  # noqa: E402
 
@@ -160,7 +160,7 @@ def index_html(entries: list[dict], repo: str, commit: str) -> str:
         for e in (e for e in entries if e["group"] == key):
             label = LABELS.get(e["status"], e["status"])
             rows.append(
-                f'<tr><td><a href="{escape(e["id"])}/">{escape(e["name"])}</a></td><td>{escape(e["desc"])}</td>'
+                f'<tr><td><a href="{escape(e.get("url", e["id"] + "/"), quote=True)}">{escape(e["name"])}</a></td><td>{escape(e["desc"])}</td>'
                 f'<td><span class="st st-{escape(label)}">{escape(label)}</span>{remains_html(e, repo)}{evidence(e, repo)}</td></tr>'
             )
         if rows:
@@ -191,9 +191,14 @@ def compute_entries(readme: str, registry: dict, data: dict) -> list[dict]:
         if t is None:
             print(f"build_site: warning: README row {name!r} has no entry in tools.toml", file=sys.stderr)
         elif t.get("web"):
-            entry = {"id": t["id"], "group": t["group"], "name": name, "desc": desc, "search": t.get("search", name)}
+            entry = {"id": t["id"], "group": t["group"], "name": name, "desc": desc, "search": t.get("search", name), **({"url": tool_registry.external_url(t["url"])} if "url" in t else {})}
             entries.append(entry | stt.tool_status(t["issues"], data))
-    for m in sorted(set(by_row) - {n for n, _ in rows}):
+    for t in registry.get("tool", []):
+        if "url" in t and t.get("web") and t["row"] not in {n for n, _ in rows}:
+            entries.append({"id": t["id"], "group": t["group"], "name": t["row"],
+                            "desc": t["description"], "url": tool_registry.external_url(t["url"]),
+                            "search": t.get("search", t["row"])} | stt.tool_status(t["issues"], data))
+    for m in sorted(set(by_row) - {n for n, _ in rows} - {t["row"] for t in registry.get("tool", []) if "url" in t}):
         print(f"build_site: warning: tools.toml entry {m!r} matches no README row", file=sys.stderr)
     return entries
 
@@ -209,7 +214,7 @@ def main(argv: list[str]) -> int:
     a.out = a.out.resolve()  # the tools run in the repository root
     commit = commit_id(a.root, a.commit)
     data = json.loads(a.gh.read_text(encoding="utf-8"))
-    registry = tomllib.loads((HERE / "tools.toml").read_text(encoding="utf-8"))
+    registry = tool_registry.load()
     readme = (a.root / "README.md").read_text(encoding="utf-8")
 
     if a.out.exists():

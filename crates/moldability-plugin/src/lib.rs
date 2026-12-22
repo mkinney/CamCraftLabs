@@ -30,6 +30,7 @@ pub mod manifest;
 pub mod memory;
 pub mod options;
 pub mod pick;
+pub mod reply;
 pub mod report;
 pub mod stale;
 pub mod text;
