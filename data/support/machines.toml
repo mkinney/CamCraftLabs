@@ -4,7 +4,9 @@
 # capabilities: only what the file shows. `unconfirmed`: what it cannot show; a reporter confirms it.
 # travels_mm: the length of each linear axis. max_rpm: the highest spindle speed in the file.
 # not listed (older layout or no machine type): 3axis-vmc.mch
+# camcraft_date: the commit date of that commit (the date of the list, shown on the page).
 camcraft_commit = "7cf7b86ffbaf314dd85d594fabda23fed4c0ee03"
+camcraft_date = "2026-12-06"
 
 [[machine]]
 file = "ac-trunnion-mach4.mch"
