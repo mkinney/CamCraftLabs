@@ -1,1 +1,0 @@
-- Read rule-table diagnostics and citation labels from the English catalog, preserving wording and page formatting (Refs #711).

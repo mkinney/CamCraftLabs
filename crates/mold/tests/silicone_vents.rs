@@ -251,10 +251,9 @@ fn the_roof_of_a_pocket_open_below_is_not_a_trapped_high_point() {
     let h = high_points(&r, &b, 0.0).expect("high points");
     assert!(h.covered.is_empty(), "{:?}", h.covered);
     assert_eq!(h.vents.len(), 1, "{:?}", h.vents);
-    let m = make("pocket.brep.json", &b, &settings()).expect("make");
-    assert!(
-        !m.plan.notes.iter().any(|n| n.contains("has part above it")),
-        "{:?}",
-        m.plan.notes
-    );
+    // CamCraftLabs#966: the pocket opens at the parting plane, so its silicone is a core the
+    // split would cut loose: the split mold is refused with a reason, and the vents above stay
+    // high_points' business.
+    let e = make("pocket.brep.json", &b, &settings()).expect_err("the loose core is refused");
+    assert!(e.contains("parting plane"), "{e}");
 }

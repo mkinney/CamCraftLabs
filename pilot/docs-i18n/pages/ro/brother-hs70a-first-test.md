@@ -71,9 +71,9 @@ Offsetul de 0.165 mm reprezintă regimul de așchiere exemplu (sârmă de 0.25 m
 
 1. Ridicați Z astfel încât duza superioară să fie mult deasupra plăcii.
 2. Nu înfilați sârma. Mențineți alimentarea de prelucrare ([ELEC]) și apa oprite.
-3. Poziționați ghidajele pe punctul de pornire.
+3. Poziționați ghidajele sârmei pe punctul de pornire.
 4. Rulați programul în modul MEM cu un avans lent (modul de rulare în gol sau cea mai mică viteză pentru masa mașinii). La fiecare `M00`, apăsați din nou [START].
-5. Urmăriți cum ghidajele parcurg pătratul. Opriți cu [HOLD] dacă o duză se apropie de o bridă.
+5. Urmăriți cum ghidajele sârmei parcurg pătratul. Opriți cu [HOLD] dacă o duză se apropie de o bridă.
 
 ## Pasul 3 - tăiați pătratul în material de deșeu
 

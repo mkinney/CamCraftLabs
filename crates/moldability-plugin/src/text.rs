@@ -1,5 +1,6 @@
 //! The plugin's texts by id, in the user's language (CamCraftLabs#711). English (text/en.rs) is
-//! the only catalog so far. A new language is one more file like it and one more line in
+//! the fallback catalog. German covers buttons, choices and panel headings. A new language
+//! is one more file like it and one more line in
 //! [`CATALOGS`]; a text that it does not have yet stays English. The tests (tests/text.rs)
 //! refuse a text written in the code and an id that the catalog does not have.
 //!
@@ -10,11 +11,12 @@
 use plugin_panel::text::{Catalogs, fill};
 use std::fmt::Display;
 
+mod de;
 mod en;
 
 pub const CATALOGS: Catalogs = Catalogs {
     english: en::ENTRIES,
-    others: &[],
+    others: &[("de", de::ENTRIES)],
 };
 
 /// The user's language. SolidCraft's plugin API does not give it yet, so it is English. This is
