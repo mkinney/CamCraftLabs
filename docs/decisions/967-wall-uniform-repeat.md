@@ -59,3 +59,8 @@ grouping leaves it as its own row. The 7.5 mm window is fixed: on a part much la
 `MAX_SAMPLES` is one in `sample.rs`. Lowering the cap returns the coarse behaviour and its
 artefacts; extending the grouping to another rule is a pass over that rule's hits with the same
 polar signature.
+
+**Review change.** Places are one group only when every pair of them is at the same distance from
+the pull axis (7.5 mm), within 13 mm of each other along it, and on matching faces: the same
+faces, or faces of one kind and one area (2 %). The 13 mm is our own choice, from the 12.1 mm that
+the sampled places of the cup's 16 flutes span. Steps of other features no longer chain into one row.
