@@ -57,6 +57,9 @@ def read_issue(path: str) -> tuple[str, dict[str, str]]:
                          (path, e.lineno, e.colno, e.msg)) from e
     except UnicodeDecodeError as e:
         raise ValueError('%s: feedback file is not valid UTF-8' % path) from e
+    except RecursionError as e:
+        raise ValueError('%s: feedback JSON nesting exceeds the parser limit; '
+                         'export the issue again with `gh issue view N --json number,body`' % path) from e
     if not isinstance(data, dict) or not isinstance(data.get('body'), str) or type(data.get('number')) is not int:
         raise ValueError('%s: expected a string body and a positive integer issue number from '
                          '`gh issue view N --json number,body`' % path)

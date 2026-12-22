@@ -1,3 +1,4 @@
+<!-- Provenance: recovery instructions for our docs feedback reader and replacement-file validation (CamCraftLabs#768). -->
 # Recover a feedback input error
 
 The translation feedback command reads the JSON export of a Labs issue:
@@ -18,3 +19,12 @@ the export, read the proposed correction, and accept only after reviewing it.
 
 A readable export still needs the docs feedback form's fields. Successful parsing
 does not establish that the suggestion is correct or that a native speaker approved it.
+
+When using `--text FILE` to replace the whole paragraph, save that file as UTF-8.
+An invalid encoding returns status 2, names the replacement file and links this
+guide. The English and current translation may already have been printed, but no
+new text is previewed or stored, even with `--accept`. The replacement file is
+left unchanged. Reopen it in the editor using its original encoding and save a
+UTF-8 copy; do not remove unknown bytes from the paragraph. Retry with `--text`
+pointing to the corrected file and without `--accept`, read the preview, then
+accept it only after reviewing the correction.

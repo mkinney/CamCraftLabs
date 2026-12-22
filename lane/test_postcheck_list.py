@@ -42,6 +42,9 @@ class PostcheckListTests(unittest.TestCase):
             example.chmod(0o755)
             programs = repo / 'parts'
             programs.mkdir()
+            (programs / 'a.nc').write_text('G1 X1\n')
+            (programs / 'sub').mkdir()
+            (programs / 'sub/b.nc').write_text('G1 X2\n')
             source_list = repo / 'input.txt'
             source_list.write_text('# see x/y\n\na.nc\n# another\n\nsub/b.nc')
             out = repo / 'out'

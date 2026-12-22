@@ -21,7 +21,11 @@ fi
 here=$(cd -P "$(dirname "$0")" && pwd -P)
 repo=$(cd -P "$here/../.." && pwd -P)
 # Sentinel preserves trailing line breaks in the selected program directory.
-root=$(cd -P "$1" && printf '%s/' "$PWD")
+# Recovery: docs/tools/postcheck-run-root-errors.md.
+if ! root=$(cd -P "$1" 2>/dev/null && printf '%s/' "$PWD"); then
+  printf 'postcheck: cannot enter program root %s; choose an accessible program directory and retry (docs/tools/postcheck-run-root-errors.md)\n' "$1" >&2
+  exit 2
+fi
 root=${root%/}
 # Preserve newlines in both the parent and basename of the selected list. Shell
 # dirname/basename substitutions strip them and can select a different sibling.
@@ -34,16 +38,53 @@ list=${list%/}
 python3 -I -c 'import sys
 from pathlib import Path
 try:
-    Path(sys.argv[1]).read_text(encoding="utf-8")
+    selection = Path(sys.argv[1]).read_bytes().decode("utf-8")
 except (OSError, UnicodeError) as error:
     reason = "expected UTF-8" if isinstance(error, UnicodeError) else error.strerror
     print(f"postcheck: cannot read program list {sys.argv[1]}: {reason}; "
           "fix the list and retry", file=sys.stderr)
     sys.exit(2)
+if not any(line and not line.startswith("#") for line in selection.split("\n")):
+    print("postcheck: no programs selected; add a program path to the list; "
+          "see docs/tools/postcheck-empty-list-retry.md", file=sys.stderr)
+    sys.exit(2)
 ' "$list"
+# Check selected source files before the expensive tools and output reservation.
+# This does not replace the checker read: inputs may change after preflight.
+python3 -I -c 'import sys
+from pathlib import Path
+root, listing = map(Path, sys.argv[1:])
+with listing.open(encoding="utf-8", newline="") as source:
+    names = dict.fromkeys(line for line in source.read().split("\n")
+                          if line and not line.startswith("#"))
+for name in names:
+    path = Path(f"{root}/{name}")
+    try:
+        with path.open(encoding="utf-8", newline="") as program:
+            for chunk in iter(lambda: program.read(65536), ""):
+                pass
+    except (OSError, UnicodeError, ValueError) as error:
+        reason = ("expected UTF-8" if isinstance(error, UnicodeError) else
+                  error.strerror if isinstance(error, OSError) else str(error))
+        print(f"postcheck: cannot read program {path}: {reason}; "
+              "fix the source and retry; see docs/tools/postcheck-source-input.md",
+              file=sys.stderr)
+        sys.exit(2)
+' "$root" "$list"
 # Reserve a new run directory atomically. Reusing one can mix earlier interpreter
 # evidence with a failed or incomplete run; even an empty existing directory is refused.
-mkdir -p -- "$(dirname -- "$3")"
+# Name inaccessible parents before output reservation or tool startup.
+python3 -I -c 'import sys
+from pathlib import Path
+parent = Path(sys.argv[1]).parent
+try:
+    parent.mkdir(parents=True, exist_ok=True)
+except OSError as error:
+    print(f"postcheck: cannot create output parent {parent}: {error.strerror}; "
+          "choose a writable directory and retry "
+          "(docs/tools/postcheck-output-parent.md)", file=sys.stderr)
+    sys.exit(2)
+' "$3"
 # Use the syscall via Python (already needed for compare.py): some mkdir utilities
 # accept an existing directory when concurrent callers race to create it. Python prints
 # the physical path of the directory it created, as raw bytes, and every later write goes
@@ -52,11 +93,19 @@ mkdir -p -- "$(dirname -- "$3")"
 if ! out=$(python3 -I -c 'import os, sys
 try:
     os.mkdir(sys.argv[1])
-except OSError:
-    sys.exit(1)
+except FileExistsError:
+    print("postcheck: output must be a new directory; choose a fresh output path",
+          file=sys.stderr)
+    sys.exit(2)
+except OSError as error:
+    from pathlib import Path
+    parent = Path(sys.argv[1]).parent
+    print(f"postcheck: cannot create output in parent {parent}: {error.strerror}; "
+          "choose a writable directory and retry "
+          "(docs/tools/postcheck-output-parent.md)", file=sys.stderr)
+    sys.exit(2)
 sys.stdout.buffer.write(os.fsencode(os.path.realpath(sys.argv[1])) + b"/")
 ' "$3"); then
-  echo "postcheck: output must be a new directory; choose a fresh output path" >&2
   exit 2
 fi
 out=${out%/}
@@ -76,7 +125,12 @@ if [ ! -s "$list" ]; then
   exit 2
 fi
 
-(cd "$repo" && cargo build -q --release -p camcraft-postcheck --example postcheck)
+build_status=0
+(cd "$repo" && cargo build -q --release -p camcraft-postcheck --example postcheck) || build_status=$?
+if [ "$build_status" -ne 0 ]; then
+  echo "postcheck: checker build failed (exit $build_status); checker, interpreter and comparison not run; see docs/tools/postcheck-build-failure.md" >&2
+  exit 2
+fi
 bin=$repo/target/release/examples/postcheck
 while IFS= read -r f; do
   case $f in '' | '#'*) continue ;; esac
