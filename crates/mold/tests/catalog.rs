@@ -22,14 +22,15 @@ use std::path::Path;
 
 /// The files whose texts are still in the code. Take a file out when its texts move to the
 /// catalog; a new file writes its texts there from the start.
-const NOT_YET: [&str; 4] = ["cast_junction.rs", "cast_part.rs", "data.rs", "rules.rs"];
+const NOT_YET: [&str; 3] = ["cast_junction.rs", "cast_part.rs", "rules.rs"];
 
 /// What reads as words but is no text, as (file, literal): the angle of a SolidCraft step, a
 /// path in a serde attribute, the name of a body that a later step of the script asks for, and the
 /// commands that the page shows as code.
-const NOT_TEXT: [(&str, &str); 15] = [
+const NOT_TEXT: [(&str, &str); 16] = [
     ("check.rs", "Option::is_none"),
     ("check.rs", "Vec::is_empty"),
+    ("data.rs", "read 20"),     // Citation metadata marker, not display text.
     ("material.rs", "read 20"), // Citation metadata marker, not display text.
     ("draft.rs", "{} deg"),
     ("make_plan.rs", "Option::is_none"),

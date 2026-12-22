@@ -4,6 +4,7 @@
 //! for a metal and the refusal of a metal no cited silicone is rated above (CamCraftLabs#236).
 //! Provenance: our own schema and checks; the values and their sources are in the data.
 
+use crate::catalog::{f0, tr};
 use crate::rules::{Rules, is_web};
 use serde::Deserialize;
 use std::collections::BTreeMap;
@@ -105,7 +106,7 @@ pub const KINDS: [&str; 9] = [
 ];
 
 pub fn parse_table(name: &str, json: &str) -> Result<Table, String> {
-    serde_json::from_str(json).map_err(|e| format!("mold {name}: {e}"))
+    serde_json::from_str(json).map_err(|e| tr!("data.parse", name = name, e = e))
 }
 
 pub fn processes() -> Result<Table, String> {
@@ -115,7 +116,7 @@ pub fn processes() -> Result<Table, String> {
         for process in &rule.processes {
             t.rows
                 .get_mut(process)
-                .ok_or(format!("{id}: unknown process {process}"))?
+                .ok_or(tr!("data.process", id = id, process = process))?
                 .rules
                 .push(id.clone());
         }
@@ -138,44 +139,40 @@ pub fn crucibles() -> Result<Table, String> {
 fn check_value(at: &str, v: &Value, rules: &Rules, out: &mut Vec<String>) {
     if let Some(q) = &v.open {
         if !rules.open_questions.contains_key(q) {
-            out.push(format!("{at}: unknown open question {q}"));
+            out.push(tr!("data.question", at = at, q = q));
         }
         if v.checked {
-            out.push(format!(
-                "{at}: a value held by an open question cannot be checked"
-            ));
+            out.push(tr!("data.held", at = at));
         }
         return;
     }
     if !v.is_known() {
-        out.push(format!("{at}: no number, text or open question"));
+        out.push(tr!("data.empty", at = at));
     }
     if (v.min.is_some() || v.max.is_some()) && v.unit.is_none() {
-        out.push(format!("{at}: a number without a unit"));
+        out.push(tr!("data.unit", at = at));
     }
     if let (Some(lo), Some(hi)) = (v.min, v.max)
         && lo > hi
     {
-        out.push(format!("{at}: min {lo} above max {hi}"));
+        out.push(tr!("data.range", at = at, lo = lo, hi = hi));
     }
     let Some(src) = &v.src else {
-        out.push(format!("{at}: no source"));
+        out.push(tr!("data.source_missing", at = at));
         return;
     };
     let Some(entry) = rules.sources.get(src) else {
-        out.push(format!("{at}: unknown source {src}"));
+        out.push(tr!("data.source_unknown", at = at, src = src));
         return;
     };
     let page = v.page.as_deref().unwrap_or("").trim();
     if page.is_empty() {
-        out.push(format!("{at}: no page"));
+        out.push(tr!("data.page", at = at));
     } else if is_web(&entry.cite) && !page.contains("read 20") {
-        out.push(format!(
-            "{at}: a web page needs its section and the date it was read"
-        ));
+        out.push(tr!("data.web", at = at));
     }
     if !v.checked {
-        out.push(format!("{at}: source {src} is not checked"));
+        out.push(tr!("data.unchecked", at = at, src = src));
     }
 }
 
@@ -185,25 +182,27 @@ fn check_value(at: &str, v: &Value, rules: &Rules, out: &mut Vec<String>) {
 pub fn check_table(name: &str, t: &Table, rules: &Rules) -> Vec<String> {
     let mut out = Vec::new();
     match (&t.default, &t.default_open) {
-        (Some(d), _) if !t.rows.contains_key(d) => out.push(format!("{name}: unknown default {d}")),
+        (Some(d), _) if !t.rows.contains_key(d) => {
+            out.push(tr!("data.default", name = name, d = d))
+        }
         (None, Some(q)) if !rules.open_questions.contains_key(q) => {
-            out.push(format!("{name}: unknown open question {q}"))
+            out.push(tr!("data.default_question", name = name, q = q))
         }
         _ => {}
     }
     for (id, row) in &t.rows {
         if !KINDS.contains(&row.kind.as_str()) {
-            out.push(format!("{name} {id}: unknown kind {}", row.kind));
+            out.push(tr!("data.kind", name = name, id = id, kind = row.kind));
         }
         if row.values.is_empty() {
-            out.push(format!("{name} {id}: no values"));
+            out.push(tr!("data.values", name = name, id = id));
         }
         for (key, v) in &row.values {
             check_value(&format!("{name} {id}.{key}"), v, rules, &mut out);
         }
         for r in &row.rules {
             if !rules.rules.contains_key(r) {
-                out.push(format!("{name} {id}: unknown rule {r}"));
+                out.push(tr!("data.rule", name = name, id = id, r = r));
             }
         }
     }
@@ -216,18 +215,20 @@ pub fn check_table(name: &str, t: &Table, rules: &Rules) -> Vec<String> {
 /// No source gives a safety margin (OPEN-PEWTER-MARGIN), so none is added. Returns the gap in
 /// degrees Celsius between the rating and the pour.
 pub fn pour_check(metal: &Row, mold: &Row) -> Result<f64, String> {
-    let rating =
-        rating(mold).ok_or_else(|| format!("{}: no rated temperature from a source", mold.name))?;
+    let rating = rating(mold).ok_or_else(|| tr!("data.no_rating", name = mold.name))?;
     let pour = metal
         .values
         .get("pour")
         .filter(|v| v.is_known() && v.checked)
         .and_then(Value::max_celsius)
-        .ok_or_else(|| format!("{}: no pour temperature from a source", metal.name))?;
+        .ok_or_else(|| tr!("data.no_pour", name = metal.name))?;
     if pour >= rating {
-        return Err(format!(
-            "{}: pour {pour:.0} C is not below the rating of {} ({rating:.0} C)",
-            metal.name, mold.name
+        return Err(tr!(
+            "data.pour",
+            metal = metal.name,
+            mold = mold.name,
+            pour = f0(pour),
+            rating = f0(rating)
         ));
     }
     if let Some(melt) = metal
@@ -237,9 +238,12 @@ pub fn pour_check(metal: &Row, mold: &Row) -> Result<f64, String> {
         .and_then(Value::max_celsius)
         && melt >= rating
     {
-        return Err(format!(
-            "{}: melts up to {melt:.0} C, not below the rating of {} ({rating:.0} C)",
-            metal.name, mold.name
+        return Err(tr!(
+            "data.melt",
+            metal = metal.name,
+            mold = mold.name,
+            melt = f0(melt),
+            rating = f0(rating)
         ));
     }
     Ok(rating - pour)
@@ -279,14 +283,19 @@ pub fn silicone_for_metal(
         && best.is_none_or(|(_, r)| r <= melt)
     {
         let zinc = metal_id.starts_with("zamak") || metal_id.starts_with("za-");
-        return Err(format!(
-            "{} into silicone is refused: it melts up to {melt:.0} C and no silicone in materials.json is rated above that ({}); a silicone rated above {melt:.0} C must be cited first{}",
-            metal.name,
-            best.map_or("none has a rating from a source".into(), |(r, t)| format!(
-                "the highest is {} at {t:.0} C",
-                r.name
-            )),
-            if zinc { " (OPEN-ZAMAK-GRAVITY)" } else { "" }
+        return Err(tr!(
+            "data.refused_melt",
+            metal = metal.name,
+            melt = f0(melt),
+            best = best.map_or_else(
+                || tr!("data.no_silicone_rating"),
+                |(r, t)| tr!("data.highest", name = r.name, temperature = f0(t))
+            ),
+            question = if zinc {
+                tr!("data.zamak_question")
+            } else {
+                String::new()
+            }
         ));
     }
     let mut why = Vec::new();
@@ -299,11 +308,11 @@ pub fn silicone_for_metal(
             Err(e) => why.push(e),
         }
     }
-    Err(format!(
-        "{} into silicone is refused: {}",
-        metal.name,
-        if why.is_empty() {
-            format!("{} has no silicone mold material", process.name)
+    Err(tr!(
+        "data.refused",
+        metal = metal.name,
+        why = if why.is_empty() {
+            tr!("data.no_silicone", process = process.name)
         } else {
             why.join("; ")
         }
