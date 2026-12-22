@@ -123,7 +123,7 @@ Utilisez de l'acier à outils pour travail à froid de 20 mm, du Berco Cut 0.25 
 
 Bridez séparément les deux pièces obtenues. Gardez les brides à l'écart de toute la trajectoire du fil, des queues de 4 mm et des deux approches de 3 mm. La passe d'ébauche sépare la chute avant trois reprises supplémentaires. Un récupérateur seul laisse la chute bouger. Centrez le brut sur les milieux des courses X et Y installées. Dans **Passes**, confirmez **Both pieces clamped through all passes** et **Stock centered in installed XY travel**. Le post vérifie les queues dans l'air, les points d'approche, l'origine de travail et l'enveloppe du fil par rapport à la course centrée de 350 × 250 mm. Il utilise le décalage d'ébauche de la ligne de 20 mm (0.245 mm) plus le rayon de fil de 0.125 mm. Utilisez un dégagement de sortie de 3.6 mm ou moins.
 
-Choisissez **Agie Wire EDM (AgieVision)**, le post d'électro-érosion à fil, réglez **Separation cut length (mm)** sur zéro et choisissez un nouveau répertoire de sortie. La commande alterne le sens de déplacement à travers la pièce d'une passe à l'autre. Après TECCUT, les quatre passes de la ligne de 20 mm ont un décalage vers le déchet de 0.245, 0.155, 0.140 et 0.134 mm. Examinez la vérification formelle et les quatre passes de coupe tracées avant l'usinage.
+Choisissez **Agie Wire EDM (AgieVision)**, réglez **Separation cut length (mm)** sur zéro et choisissez un nouveau répertoire de sortie. La commande alterne le sens de déplacement à travers la pièce d'une passe à l'autre. Après TECCUT, les quatre passes de la ligne de 20 mm ont un décalage vers le déchet de 0.245, 0.155, 0.140 et 0.134 mm. Examinez la vérification formelle et les quatre passes de coupe tracées avant l'usinage.
 
 Exécutez l'un ou l'autre des exemples originaux depuis la racine du dépôt :
 
@@ -155,7 +155,7 @@ cargo run -p camcraft-app --bin camcraft-cli -- script examples/agie/circle-punc
 cargo run -p camcraft-app --bin camcraft-cli -- script examples/agie/north-circle.camscript
 ```
 
-Le job `RACE20` a un hippodrome R10, déplacé et tourné de 90 degrés, avec ses centres d'extrémité en X−6 Y1 et X10 Y1. Le job `CIRCLE20` a un cercle R10 avec le trou en X−17 Y0. Le job `NORTH15` a un cercle R15 avec le trou en X0 Y22.
+Le job `RACE20` a un hippodrome R10, déplacé et tourné de 90 degrés, avec les centres de ses extrémités arrondies en X−6 Y1 et X10 Y1. Le job `CIRCLE20` a un cercle R10 avec le trou en X−17 Y0. Le job `NORTH15` a un cercle R15 avec le trou en X0 Y22.
 
 ## Poinçon à partir d'une boucle DXF convexe de droites et d'arcs tangents
 

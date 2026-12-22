@@ -40,7 +40,7 @@ Fügen Sie für Claude Code diese Einträge in die `.mcp.json` des Projekts ein.
 }
 ```
 
-Starten Sie den Client neu und genehmigen Sie die zwei Servereinträge. Jeder dem Client zugewandte Server spricht MCP über stdio. Jede CLI überbrückt zu ihrem eigenen App-Fenster. Verwenden Sie für einen anderen MCP-Client dessen Konfigurationsformat für stdio-Server mit denselben Befehlen und Argument-Arrays; `.mcp.json` ist spezifisch für Claude Code. Registrieren Sie diese Ports nicht als Streamable-HTTP-Endpunkte.
+Starten Sie den Client neu und genehmigen Sie die zwei Servereinträge. Jeder dem Client zugewandte Server spricht MCP über stdio. Jede CLI stellt die Verbindung zu ihrem eigenen App-Fenster her. Verwenden Sie für einen anderen MCP-Client dessen Konfigurationsformat für stdio-Server mit denselben Befehlen und Argument-Arrays; `.mcp.json` ist spezifisch für Claude Code. Registrieren Sie diese Ports nicht als Streamable-HTTP-Endpunkte.
 
 Bestätigen Sie beide Verbindungen mit der Tool-Liste des Clients. Fragen Sie bei SolidCraft `version {}` und `inspect_design {}` ab. Fragen Sie bei CamCraft `get_job {}` ab. Bestätigen Sie, dass die Antworten die vorgesehenen Fenster beschreiben, bevor Sie Änderungen vornehmen. Der Client kann den Tool-Namen einen Servernamen voranstellen. In dieser Anleitung bezeichnen **SolidCraft** und **CamCraft** den Server; die Namen im Code sind die Tools, die jeder Server veröffentlicht, vor clientspezifischen Präfixen.
 
@@ -56,7 +56,7 @@ Verwenden Sie leere Beispieldokumente, keinen vorhandenen Auftrag. Speichern Sie
 
 Prüfen Sie, dass die Dokumenteinheiten von SolidCraft Millimeter sind. Prüfen Sie mit seinem Tool `describe_command` mit `{"id":"solid.box"}` und `{"id":"solid.hole"}` die installierten Befehlsverträge. Die öffentliche [Modellierungsreferenz](https://github.com/tangency-labs/solidcraft/blob/69ac4646de58dc64befd804157e95120a1622803/skills/solidcraft-modeling/reference.md) dokumentiert diese Befehlsformen. Senden Sie jede Zeile in dieser Reihenfolge an **SolidCraft**:
 
-| Tool | Argumente |
+| Werkzeug | Argumente |
 |---|---|
 | `execute` | `{"command":"solid.box","params":{"length":40,"width":30,"height":10,"corner":[0,0,0],"body_name":"Plate"}}` |
 | `execute` | `{"command":"solid.hole","params":{"position":[20,15,10],"diameter":6}}` |
@@ -64,7 +64,7 @@ Prüfen Sie, dass die Dokumenteinheiten von SolidCraft Millimeter sind. Prüfen 
 | `inspect_design` | `{}` |
 | `save` | `{"path":"/home/USER/cad-cam-demo/plate.sc"}` |
 
-Der Quader beginnt an seiner unteren Ecke, nicht in seiner Mitte. Ein Loch ohne `depth` geht Durch alles. Prüfen Sie auf einen einzigen endgültigen Körper, Grenzen von [0,0,0] bis [40,30,10] und das Loch durch die obere Fläche. Prüfen Sie Feature-Fehler vor dem Speichern. Lassen Sie beim Speichern von `.sc` den nativen Modell-Cache aktiviert. Behandeln Sie die Erfolgsmeldung eines Tools nicht als Beweis für die Form.
+Der Quader beginnt an seiner unteren Ecke, nicht in seiner Mitte. Ein Loch ohne `depth` geht durch alles. Prüfen Sie auf einen einzigen endgültigen Körper, Grenzen von [0,0,0] bis [40,30,10] und das Loch durch die obere Fläche. Prüfen Sie Feature-Fehler vor dem Speichern. Lassen Sie beim Speichern von `.sc` den nativen Modell-Cache aktiviert. Behandeln Sie die Erfolgsmeldung eines Tools nicht als Beweis für die Form.
 
 CamCraft liest `.sc`- und `.solidcraft`-Container, aber nur deren zwischengespeicherte endgültige Geometrie. Es spielt die Parameter, Skizzen oder den Feature-Verlauf von SolidCraft nicht erneut ab. Der aktuelle Reader verlangt:
 
@@ -74,15 +74,15 @@ CamCraft liest `.sc`- und `.solidcraft`-Container, aber nur deren zwischengespei
 - ein gültiger Cache, dessen Dokument- und Nutzlast-SHA-256-Digests übereinstimmen;
 - ein unterstütztes Container-/Cache-Layout und eine `SCBREP05`-Körperkodierung.
 
-Die aktuellen Cache-Layouts sind `solidcraft-model-cache/8` und `solidcraft-model-cache/10` mit dem Producer `solidcraft-truck-adapter/4`. Ein neueres Speichern aus SolidCraft kann inkompatibel sein, auch wenn seine Endung `.sc` ist. Lesen Sie eine Ablehnung; umgehen Sie sie nicht und benennen Sie die Endung nicht um.
+Die aktuellen Cache-Layouts sind `solidcraft-model-cache/8` und `solidcraft-model-cache/10` mit dem Producer `solidcraft-truck-adapter/4`. Eine neuere SolidCraft-Datei kann inkompatibel sein, auch wenn ihre Endung `.sc` ist. Lesen Sie eine Ablehnung; umgehen Sie sie nicht und benennen Sie die Endung nicht um.
 
 Wird der native Import abgelehnt, verwenden Sie **SolidCraft** `export` mit `{"path":"/home/USER/cad-cam-demo/plate.step","format":"step"}`. Verwenden Sie dann diesen STEP-Pfad für den CamCraft-Import und die Verknüpfung unten. Exportieren Sie nur das gewünschte Bauteil, wenn das Design weitere Körper hat; verwenden Sie den Exportfilter `bodies` von SolidCraft mit den tatsächlichen Körpernamen. STEP ist eine Geometrieübergabe, keine parametrische Übertragung und keine Übertragung des Verlaufs zwischen Apps. Eine STEP-Kopie eines Designs mit Komponenten (ein verknüpftes Design, eine platzierte Kopie oder eine verschobene Komponente) ist eine STEP-Datei einer Baugruppe. CamCraft lehnt sie namentlich ab, wenn die Baugruppe ein Bauteil verschiebt, dreht oder wiederholt, weil es Baugruppenplatzierungen noch nicht anwendet (#6707).
 
 ### 2. Die Verknüpfung in CamCraft importieren und prüfen
 
-Senden Sie diese Aufrufe an **CamCraft**. Erlauben Sie das Lesen der genauen Datei im Fenster, wenn Sie dazu aufgefordert werden:
+Senden Sie diese Aufrufe an **CamCraft**. Erlauben Sie im Fenster den Lesezugriff auf genau diese Datei, wenn Sie dazu aufgefordert werden:
 
-| Tool | Argumente |
+| Werkzeug | Argumente |
 |---|---|
 | `import_model` | `{"path":"/home/USER/cad-cam-demo/plate.sc","name":"Plate"}` |
 | `get_job` | `{}` |
@@ -96,7 +96,7 @@ Um ein vorhandenes Modell ausdrücklich zu verknüpfen, verwenden Sie **CamCraft
 
 Dieses Beispiel beginnt mit einem Rohling, der bereits auf den äußeren Quader der Platte zugeschnitten ist. Es führt kein Planfräsen des Rohteils aus und fräst auch seine Außenseite nicht. Prüfen Sie die Maschinenauswahl des Beispiels zuerst und genehmigen Sie sie manuell. Sie ist eine Software-Vorlage, keine bestätigte Definition Ihrer physischen Maschine.
 
-| Tool | Argumente |
+| Werkzeug | Argumente |
 |---|---|
 | `load_machine` | `{"builtin":"VMC 3-axis"}` |
 | `add_setup` | `{"name":"Top"}` |
@@ -109,13 +109,13 @@ Dieses Beispiel beginnt mit einem Rohling, der bereits auf den äußeren Quader 
 | `detect_holes` | `{"name":"Drill1"}` |
 | `get_job` | `{}` |
 
-Bestätigen Sie, dass `DR-0600` im installierten Katalog ein Bohrer mit 6 mm ist. Prüfen Sie vor der Erzeugung seine Auskraglänge, den Werkzeughalter, die Vorschübe, die Spindeldrehzahl, die Lochkoordinaten, die Tiefen, den Durchbruch, das Rohteil und das Werkstückkoordinatensystem. Das Werkstückkoordinatensystem ist hier die obere Ecke der Platte. `detect_holes` füllt einen vorhandenen Arbeitsgang Bohren, Aufbohren oder Gewinde; sein Argument ist der `name` des Arbeitsgangs, nicht das Modell. Prüfen Sie, dass es genau das gewünschte Loch gefunden hat. Fahren Sie mit einer leeren oder unerwarteten Lochliste nicht fort.
+Bestätigen Sie, dass `DR-0600` im installierten Katalog ein Bohrer mit 6 mm ist. Prüfen Sie vor der Erzeugung seine Auskraglänge, den Werkzeughalter, die Vorschübe, die Spindeldrehzahl, die Lochkoordinaten, die Tiefen, den Durchbruch, das Rohteil und das Werkstückkoordinatensystem. Das Werkstückkoordinatensystem ist hier die obere Ecke der Platte. `detect_holes` füllt einen vorhandenen Arbeitsgang vom Typ „Bohren“, „Aufbohren“ oder „Gewinde“; sein Argument ist der `name` des Arbeitsgangs, nicht das Modell. Prüfen Sie, dass es genau das gewünschte Loch gefunden hat. Fahren Sie mit einer leeren oder unerwarteten Lochliste nicht fort.
 
 Für ein Bauteil mit Taschen listet stattdessen **CamCraft** `detect_pockets` mit `{"model":"Plate"}` erkannte Taschen und Langlöcher auf, ohne einen Arbeitsgang anzulegen. Rufen Sie es nach der Prüfung mit dem zurückgegebenen Feature `index` als `create`, einem kompatiblen Dokument-Werkzeug `tool` und einem Arbeitsgang `name` auf. Zum Beispiel ist `{"model":"Plate","create":0,"tool":"EM-0400-2FL","name":"Pocket1"}` nur gültig, nachdem dieses Werkzeug hinzugefügt und Feature 0 bestätigt wurde. Die Platte mit Durchgangsbohrung erfordert keinen Taschen-Arbeitsgang. Die Erkennung nutzt Geometrie, nicht das Versprechen, dass jedes CAD-Feature einem CAM-Arbeitsgang entspricht.
 
 ### 4. In CamCraft erzeugen, prüfen und speichern
 
-| Tool | Argumente |
+| Werkzeug | Argumente |
 |---|---|
 | `generate` | `{"name":"Drill1"}` |
 | `verify` | `{}` |

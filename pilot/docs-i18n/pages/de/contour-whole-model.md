@@ -18,7 +18,7 @@ Ein Umriss, der weniger als 0.05 mm außerhalb der zuvor geschnittenen Durchgän
 
 Das passiert bei einer flachen Fase oder einer leichten Formschräge: Jedes Tiefenband wächst dann um weniger als 0.05 mm. Ein gemessener Fall: Eine kreisförmige Fase, die je mm Tiefe um 0.02 mm wächst, hinterlässt bei einer Schnitttiefe von 2 mm Streifen von 0.04 mm Breite. Der Schnitt des letzten Bandes erfasst seinen Streifen auf 20 mm Höhe, von Top Z bis Bottom Z.
 
-Der radiale Eingriff eines solchen Schnitts ist kleiner als 0.05 mm, wie bei einem leichten Durchgang beim Schlichten, aber über die gesamte Span-Nutlänge, die im Schnitt ist. Wenn Ihr Werkzeug oder Werkstoff das nicht aufnehmen kann, verwenden Sie eine kleinere Schnitttiefe oder bearbeiten Sie die Fase in einem eigenen Arbeitsgang.
+Der radiale Eingriff eines solchen Schnitts ist kleiner als 0.05 mm, wie bei einem leichten Durchgang beim Schlichten, aber über die gesamte Span-Nutlänge, die im Eingriff ist. Wenn Ihr Werkzeug oder Werkstoff das nicht aushält, verwenden Sie eine kleinere Schnitttiefe oder bearbeiten Sie die Fase in einem eigenen Arbeitsgang.
 
 ## Hinweise, die die Kontur ausgibt
 
