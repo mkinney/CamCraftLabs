@@ -63,7 +63,7 @@ class Source:
 
     def _solidcraft(self, locale: str) -> dict[str, str]:
         if self._pending is None:
-            names = self._git('ls-tree', '-r', '--name-only', self.commit, SOLIDCRAFT_PENDING).split('\n')
+            names = self._git('ls-tree', '-r', '-z', '--name-only', self.commit, SOLIDCRAFT_PENDING).split('\0')
             self._pending = [self._git('show', '%s:%s' % (self.commit, n)) for n in names if n.endswith('.json')]
         return solidcraft_catalogue(locale, self._show(SOLIDCRAFT_LOCALES % locale), self._pending,
                                     self._show(SOLIDCRAFT_SHARED % locale))
