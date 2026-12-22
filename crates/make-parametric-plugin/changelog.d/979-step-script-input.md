@@ -1,0 +1,1 @@
+- STEP replay checks report malformed script roots and command-list entries as pair failures, continue later pairs and write the CI summary (CamCraftLabs#979).

@@ -111,6 +111,9 @@ solidcraft-cli run box-script.json --out box.step
 inventories the imported bodies and fails when the STEP does not carry exactly the bodies the
 script rebuilds. It reports the volume and bounding-box difference of each part and fails when
 the kernel does not call it identical within its own 0.01 mm tolerance.
+Scripts must be JSON objects with a nonempty `commands` or `design` list of objects.
+A malformed script fails its pair with the filename; later pairs still run, the batch exits 1,
+and `GITHUB_STEP_SUMMARY`, when set, receives the failures.
 `ci/step-fixtures.json` lists the committed pairs:
 
 ```sh
