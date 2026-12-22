@@ -63,7 +63,11 @@ if __name__ == '__main__':
         kind, listing, destination = sys.argv[1:]
         if kind not in ('rs274', 'grbl'):
             raise ValueError('unknown interpreter')
-        programs = pathlib.Path(listing).read_text().splitlines()
+        # Match the shell lanes: only LF separates selected filenames.
+        with pathlib.Path(listing).open(encoding='utf-8', newline='') as source:
+            programs = source.read().split('\n')
+        if programs and programs[-1] == '':
+            programs.pop()
         extract(sys.stdin.buffer, kind, programs, destination)
     except (ValueError, OSError, tarfile.TarError) as error:
         print(f'interpreter output refused: {error}', file=sys.stderr)

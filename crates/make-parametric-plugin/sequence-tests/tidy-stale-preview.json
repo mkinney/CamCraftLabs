@@ -1,0 +1,13 @@
+{
+  "description": "CamCraftLabs#989: a preview is applied only to the history it was made for. After the preview a step is renamed by hand; Apply tidy is refused (run Tidy history again), the name given by hand stays and the part is unchanged.",
+  "design": "tidy.sc",
+  "steps": [
+    {"entry": "tidy", "params": {}, "expect": {"applied": false}},
+    {"command": "timeline.rename", "params": {"feature": "Box2", "name": "Leg block"}},
+    {"entry": "tidy-apply", "params": {}, "expect": {"done": false}},
+    {"command": "timeline.inspect", "params": {"feature": "Leg block"}, "expect": {"name": "Leg block"}},
+    {"command": "document.inspect", "params": {"timeline": "summary", "bodies": false},
+     "expect": {"timeline_folders": []}},
+    {"command": "inspect.measure", "same_as": "tidy.sc"}
+  ]
+}

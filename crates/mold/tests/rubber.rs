@@ -380,6 +380,7 @@ fn mold_make_refuses_rubber_with_the_reason() {
             gate_at: None,
             cosmetic_faces: Vec::new(),
             gate: Default::default(),
+            open_mold: false,
         };
         let e = mold::make::make("clean", &b, &m).expect_err("refused");
         assert_eq!(e, mold::rubber::make_refused());

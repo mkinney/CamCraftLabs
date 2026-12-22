@@ -127,15 +127,35 @@ def _is_row(r) -> bool:
 
 def read_answer(path: str) -> list[dict]:
     """The rows of an answer file. A wrong shape is an error here, before a row is judged or stored."""
-    with open(path, encoding='utf-8') as fh:
-        rows = json.load(fh)
+    def unique_fields(pairs):
+        row = {}
+        for field, value in pairs:
+            if field in row:
+                raise ValueError('%s: duplicate answer field %r' % (path, field))
+            row[field] = value
+        return row
+
+    try:
+        with open(path, encoding='utf-8') as fh:
+            rows = json.load(fh, object_pairs_hook=unique_fields)
+    except json.JSONDecodeError as e:
+        raise ValueError('%s: invalid answer JSON at line %d column %d: %s' %
+                         (path, e.lineno, e.colno, e.msg)) from e
+    except UnicodeDecodeError as e:
+        raise ValueError('%s: answer file is not valid UTF-8' % path) from e
     if not isinstance(rows, list):
         raise ValueError('%s: the answer is not a list of {"id", "text", "other_sense"}' % path)
     for n, r in enumerate(rows, 1):
+        if isinstance(r, dict):
+            unknown = sorted(set(r) - {'id', 'text', 'other_sense'})
+            if unknown:
+                raise ValueError('%s: row %d: unknown answer fields: %s' % (path, n, ', '.join(map(repr, unknown))))
         if not _is_row(r):
             raise ValueError('%s: row %d is not {"id": text, "text": text, "other_sense": [texts]}' % (path, n))
-        if re.search(r'[\ud800-\udfff]', r['text']):  # valid in JSON, but the memory file cannot hold it
-            raise ValueError('%s: row %d has half of a character (a lone surrogate)' % (path, n))
+        for field in ('id', 'text', 'other_sense'):
+            values = r.get(field, []) if field == 'other_sense' else [r[field]]
+            if any(re.search(r'[\ud800-\udfff]', value) for value in values):
+                raise ValueError('%s: row %d field %s has a lone surrogate' % (path, n, field))
     return rows
 
 

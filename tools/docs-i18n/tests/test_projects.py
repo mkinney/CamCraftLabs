@@ -59,6 +59,21 @@ class Labels(unittest.TestCase):
         self.assertEqual(solidcraft_labels(en, {'ui.number_pad_enter': '确定', 'prefs.shift': 'Umschalt',
                                                 'dialog.fallback': '关节', 'a': '关节'}), {'Joints': '关节'})
 
+    def test_duplicate_catalogue_keys_are_refused(self):
+        duplicates = [
+            ('{"a":"first","a":"last"}', [], None),
+            (None, ['{"de":{"a":"first","a":"last"}}'], None),
+            (None, ['{"de":{},"de":{"a":"last"}}'], None),
+            (None, [], '{"a":"first","\\u0061":"last"}'),
+        ]
+        for main, pending, shared in duplicates:
+            with self.subTest(main=main, pending=pending, shared=shared):
+                with self.assertRaisesRegex(ValueError, 'duplicate key'):
+                    solidcraft_catalogue('de', main, pending, shared)
+        self.assertEqual(solidcraft_catalogue(
+            'de', '{"a":"first"}', ['{"de":{"a":"fallback","b":"second"}}'], None),
+            {'a': 'first', 'b': 'second'})
+
     def test_no_catalogue_and_bad_catalogue(self):
         self.assertEqual(solidcraft_labels(EN, {})['New Sketch'], 'New Sketch')
         with self.assertRaises(ValueError):

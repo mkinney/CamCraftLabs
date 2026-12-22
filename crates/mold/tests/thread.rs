@@ -124,6 +124,7 @@ fn mold_make_refuses_a_thread_that_needs_a_core() {
         gate_at: None,
         cosmetic_faces: Vec::new(),
         gate: Default::default(),
+        open_mold: false,
         cavities: 1,
     };
     let e = mold::make_file(&data("parts/boss.brep.json"), &s).expect_err("refused");

@@ -1,0 +1,59 @@
+{
+  "name": "Galomb S-100 (with M-100)",
+  "kind": "machine",
+  "values": {
+    "shot": {
+      "max": 16,
+      "unit": "cm3",
+      "src": "galomb",
+      "page": "PDF p. 3",
+      "checked": true
+    },
+    "heat": {
+      "max": 600,
+      "unit": "F",
+      "text": "600 W",
+      "src": "galomb",
+      "page": "PDF p. 3",
+      "checked": true
+    },
+    "mold_envelope": {
+      "text": "2.50 D x 2.63 H x 4.00 W in",
+      "src": "galomb",
+      "page": "PDF p. 3",
+      "checked": true
+    },
+    "mold_box_a": {
+      "max": 2.5,
+      "unit": "in",
+      "text": "D",
+      "src": "galomb",
+      "page": "PDF p. 3",
+      "checked": true
+    },
+    "mold_box_b": {
+      "max": 2.63,
+      "unit": "in",
+      "text": "H",
+      "src": "galomb",
+      "page": "PDF p. 3",
+      "checked": true
+    },
+    "mold_box_c": {
+      "max": 4.0,
+      "unit": "in",
+      "text": "W",
+      "src": "galomb",
+      "page": "PDF p. 3",
+      "checked": true
+    },
+    "orifice": {
+      "max": 0.125,
+      "unit": "in",
+      "text": "sprue 1.25 in from the back plate",
+      "src": "galomb",
+      "page": "PDF p. 3",
+      "checked": true
+    }
+  }
+}

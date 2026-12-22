@@ -77,6 +77,27 @@ class FreshOutputTests(unittest.TestCase):
         self.assert_refused(output)
         self.assertEqual(report.read_bytes(), original)
 
+    def test_program_root_ending_in_line_break_keeps_selected_directory(self):
+        selected = self.root / "programs\n"
+        selected.mkdir()
+        (selected / "part.nc").write_text("G1 X999\n")
+        example = self.repo / "target/release/examples/postcheck"
+        example.write_text(
+            '#!/bin/sh\nprintf "checker\\n" >> "$TEST_CALLS"\n'
+            'for arg do last=$arg; done\n'
+            'cat "$last" > "$TEST_SOURCE"\n'
+            "printf '{\"findings\": [], \"checked\": []}\\n'\n"
+        )
+        captured = self.root / "captured.nc"
+        self.env["TEST_SOURCE"] = str(captured)
+        result = subprocess.run(
+            ["sh", str(self.run_script), str(selected), str(self.root / "list.txt"),
+             str(self.root / "out"), "linuxcnc", "-"],
+            cwd=self.root, env=self.env, capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(captured.read_text(), "G1 X999\n")
+
     def test_empty_directory_is_refused(self):
         output = self.root / "empty"
         output.mkdir()

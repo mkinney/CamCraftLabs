@@ -937,18 +937,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "gcode-sim"
-version = "0.1.0"
-dependencies = [
- "gcode-sim",
- "machinability-web",
- "nc-lint",
- "ncfacts",
- "serde",
- "serde_json",
-]
-
-[[package]]
 name = "generic-array"
 version = "0.14.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1487,7 +1475,7 @@ dependencies = [
 
 [[package]]
 name = "machinability-plugin"
-version = "0.4.0"
+version = "0.4.2"
 dependencies = [
  "machinability",
  "machinability-web",
@@ -1602,7 +1590,7 @@ dependencies = [
 
 [[package]]
 name = "moldability-plugin"
-version = "0.3.1"
+version = "0.3.4"
 dependencies = [
  "findings",
  "machinability",

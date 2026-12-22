@@ -8,6 +8,7 @@
 //! pp. 132-133 (CamCraftLabs#646), the limit is our own choice.
 
 use crate::cast::Feeder;
+use crate::catalog::{f2, t, tr};
 use crate::corner_out::bisector;
 use crate::hit::{Hit, HitSpec, face_list, hit, p3};
 use crate::rules::Rules;
@@ -69,9 +70,9 @@ impl Spot {
 
     fn kind(&self) -> &'static str {
         match self.walls.len() {
-            2 => "an L junction",
-            3 => "a T junction",
-            _ => "an X junction",
+            2 => t("cast_junction.kind.l"),
+            3 => t("cast_junction.kind.t"),
+            _ => t("cast_junction.kind.x"),
         }
     }
 }
@@ -233,10 +234,10 @@ pub fn check(
         };
         let faces: BTreeSet<usize> = group.iter().flat_map(|&k| over[k].faces.clone()).collect();
         let faces: Vec<usize> = faces.into_iter().collect();
-        let place = format!(
-            "inside corners at faces {} near {}",
-            face_list(&faces),
-            p3(worst.at)
+        let place = tr!(
+            "cast_junction.place",
+            faces = face_list(&faces),
+            at = p3(worst.at)
         );
         out.push(finding(rules, worst, ratio, place, faces));
     }
@@ -247,8 +248,8 @@ fn finding(rules: &Rules, s: &Spot, ratio: f64, detail: String, faces: Vec<usize
     let (d, wall) = (s.circle, s.widest());
     let walls: Vec<String> = s.walls.iter().map(|w| format!("{w:.2}")).collect();
     let stagger = (s.walls.len() > 3).then(|| Suggestion {
-        fix: "Stagger the crossing walls so that they meet as two T junctions, or core a hole through the crossing.".into(),
-        trade_off: "Each T is a smaller hot spot than the X, but still one: thin the wall that joins there too.".into(),
+        fix: t("cast_junction.fix").into(),
+        trade_off: t("cast_junction.cost").into(),
         confidence: Confidence::Sure,
     });
     hit(
@@ -256,20 +257,24 @@ fn finding(rules: &Rules, s: &Spot, ratio: f64, detail: String, faces: Vec<usize
         HitSpec {
             rule: RULE,
             severity: None,
-            what: format!(
-                "{} holds a circle of {d:.2} mm, {:.2} x the thickest wall that meets there ({wall:.2} mm)",
-                s.kind(),
-                d / wall
+            what: tr!(
+                "cast_junction.what",
+                kind = s.kind(),
+                d = f2(d),
+                ratio = f2(d / wall),
+                wall = f2(wall)
             ),
             detail,
             measure: Some((
-                format!("circle {d:.2} mm ({:.2} x wall {wall:.2} mm)", d / wall),
-                format!("at most {:.2} mm ({ratio} x the wall)", ratio * wall),
+                tr!(
+                    "cast_junction.measure",
+                    d = f2(d),
+                    ratio = f2(d / wall),
+                    wall = f2(wall)
+                ),
+                tr!("cast_junction.limit", max = f2(ratio * wall), ratio = ratio),
             )),
-            extra: format!(
-                "The walls that meet there are {} mm. The {ratio} x is our own choice, after CAST-RISER's modulus ratio.",
-                walls.join(", ")
-            ),
+            extra: tr!("cast_junction.why", walls = walls.join(", "), ratio = ratio),
             first_fix: stagger,
             faces,
             at: s.at,
@@ -319,10 +324,10 @@ pub fn contacts(rules: &Rules, mesh: &Mesh, all: &[Contact]) -> Result<Vec<Hit>,
     let ratio = rules.limit(RULE, "wall_ratio")?;
     let mut out = Vec::new();
     for c in all {
-        let Some((t, _)) = mesh.hit(add(c.at, scale(c.into, 1e-3)), c.into) else {
+        let Some((distance, _)) = mesh.hit(add(c.at, scale(c.into, 1e-3)), c.into) else {
             continue;
         };
-        let wall = t + 1e-3;
+        let wall = distance + 1e-3;
         let mid = add(c.at, scale(c.into, wall / 2.0));
         let past = |d: V| {
             mesh.hit(mid, d)
@@ -341,19 +346,27 @@ pub fn contacts(rules: &Rules, mesh: &Mesh, all: &[Contact]) -> Result<Vec<Hit>,
             HitSpec {
                 rule: RULE,
                 severity: None,
-                what: format!(
-                    "the {} ({:.2} mm) stands on a wall of {wall:.2} mm that runs past it on both sides, a T junction that holds a circle of {circle:.2} mm",
-                    c.name, c.width
+                what: tr!(
+                    "cast_junction.contact.what",
+                    name = c.name,
+                    width = f2(c.width),
+                    wall = f2(wall),
+                    circle = f2(circle)
                 ),
-                detail: format!("{} near {}", c.name, p3(c.at)),
+                detail: tr!("cast_junction.contact.place", name = c.name, at = p3(c.at)),
                 measure: Some((
-                    format!("circle {circle:.2} mm ({:.2} x wall {wall:.2} mm)", circle / wall),
-                    format!("at most {:.2} mm ({ratio} x the wall)", ratio * wall),
+                    tr!(
+                        "cast_junction.measure",
+                        d = f2(circle),
+                        ratio = f2(circle / wall),
+                        wall = f2(wall)
+                    ),
+                    tr!("cast_junction.limit", max = f2(ratio * wall), ratio = ratio),
                 )),
-                extra: "A feeder or a gate planted on a wall makes a hot spot of its own.".into(),
+                extra: t("cast_junction.contact.why").into(),
                 first_fix: Some(Suggestion {
-                    fix: format!("Move the {} to the end or edge of a section, so that it extends the section and makes no T.", c.name),
-                    trade_off: "The mold of mold make places it on the thick section or at the part's -X side; another place is cut by hand.".into(),
+                    fix: tr!("cast_junction.contact.fix", name = c.name),
+                    trade_off: t("cast_junction.contact.cost").into(),
                     confidence: Confidence::Sure,
                 }),
                 faces: Vec::new(),
@@ -363,3 +376,6 @@ pub fn contacts(rules: &Rules, mesh: &Mesh, all: &[Contact]) -> Result<Vec<Hit>,
     }
     Ok(out)
 }
+
+#[cfg(test)]
+mod tests;

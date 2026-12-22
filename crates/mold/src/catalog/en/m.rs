@@ -182,6 +182,22 @@ pub const ENTRIES: Entries = &[
     // in quotes are typed by the agent and stay as they are; `{input}` is the name of an input and
     // `{rules}` a list of rule ids.
     // Material validation and citation display.
+    ("make_cast.basin", "Pouring basin"),
+    ("make_cast.cavity_vent", "Cavity vent"),
+    ("make_cast.dowel", "Dowel hole"),
+    ("make_cast.extension", "Runner extension"),
+    ("make_cast.from_well", "Runner from the well"),
+    ("make_cast.ingate", "Ingate"),
+    ("make_cast.no_density", "mold make: no density for {material}"),
+    ("make_cast.no_material", "mold make: no material {material}"),
+    ("make_cast.no_wall", "mold make: the casting check measured no wall, so the pour rate is not known"),
+    ("make_cast.not_casting", "mold make: not a casting check"),
+    ("make_cast.reference", "mold make: process {process} is a reference row (its mold is rammed or poured round a pattern); mold make cuts molds for {choices}"),
+    ("make_cast.riser", "Riser"),
+    ("make_cast.runner", "Runner"),
+    ("make_cast.runner_vent", "Runner end vent"),
+    ("make_cast.sprue", "Sprue"),
+    ("make_cast.well", "Sprue well"),
     ("material.bend_text", "material '{id}': bend needs a text"),
     ("material.choice", "material '{id}': use one of {choices}"),
     ("material.cite", "{doc}, {page}"),

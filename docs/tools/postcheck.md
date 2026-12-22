@@ -18,6 +18,9 @@ cargo run -p camcraft-postcheck --example postcheck -- --control linuxcnc --limi
 Controls: `tormach-pathpilot`, `linuxcnc`, `haas-ngc-mill`, `fanuc-0if-mc`. Exit code 1 when a
 program has an error finding, 2 on a usage or input error.
 
+A dash reads a program from standard input; see [piped input and literal filenames](postcheck-stdin.md)
+for shell examples and input-selection rules.
+
 `--limits` takes the machine limits of one job, with their source:
 
 ```json
@@ -84,12 +87,12 @@ part of the [Labs site](../evaluation-site.md), which CI builds and deploys from
 | spindle at cuts | G86 needs the spindle; G33 and G33.1 need the spindle; feed move in G96 with the spindle stopped | yes (G33, G33.1: own rule only) | yes | not covered | not covered |
 | arcs | centre format start and end radius, radius format end point, size given, R with I/J/K, centre words of the plane | radius (warning, 24R manual), end point | radius, end point, size | end point, R with I/J/K, plane words | size given |
 | feed | a feed move with F unset or zero, F on each block in G93, a new F after a switch to G94 or G95 | yes | yes | F set, G93 | F set and not zero |
-| dwell, offset, speed and tool words | G4 with no time or a negative one, an H of G43 that is negative or not a whole number, G43 with no H, G96 with no S, a negative S or T | yes, also T above 1000; G43 needs no H | yes; G43 needs no H | G4 or G154 with no P, G43 or G44 with no H, G10 with no L (warnings) | G4 with no P or X (warning) |
+| dwell, offset, speed and tool words | G4 with no time or a negative one, an H of G43 that is negative or not a whole number, G43 with no H, G96 with no S, a negative S or T | yes, also T above 1000; G43 needs no H | yes; G43 needs no H | G4, G154 or M96 with no P, G43 or G44 with no H, G10 with no L (warnings) | G4 with no P or X (warning) |
 | probe moves | a G38.2 to G38.5 move that has a length, is not in G93, turns no rotary axis and names X, Y or Z; a G31 block with its own F and an axis word | yes, at least 0.01 in (0.254 mm); a rotary turn in G91 only | length only | G31: F and an axis word | not covered |
 | machine moves | a G53 move in a mode other than G0 and G1, or with cutter comp on | yes | yes | not covered | not covered |
 | cutter compensation | G41 or G42 while it is on, its plane, a change of plane, codes refused while it is on, an arc as the lead-in or lead-out move | yes | yes | yes, but not G41 while it is on (a change of D or side in an arc is checked) | change of plane, codes refused, arcs |
 | rotation (G68) | while a G68 rotation in the plane is active: no G27 to G30, no change of the coordinate system (G52 to G59, G54.1, G92), no change of plane, no scaling (G51) or mirror image (G51.1) that starts; no G68 with scaling and cutter comp both on; an absolute first move after the G69 | not covered | not covered | change of plane, scaling | yes |
-| words of G5, G5.1, G43.2 and M66 | G5: P and Q, I and J on the first of a series, never one of I and J alone; G5.1: I or J other than zero; both: X and Y only, in G17; G43.2: H or axis words, not both; M66: one input, a wait mode other than 0 with a time Q, and not for an analog input | the time Q of M66 | yes | not covered | not covered |
+| words of a block | G5: P and Q, I and J on the first of a series, never one of I and J alone; G5.1: I or J other than zero; both: X and Y only, in G17; G43.2: H or axis words, not both; M66: one input, a wait mode other than 0 with a time Q, and not for an analog input; a cycle with G0 to G3 in its block | the time Q of M66 | yes, except the cycle | not covered | the cycle: G74, G76, G84 and G85 |
 | soft limits | end points, arc extremes, hole depth and R plane against the travel; spindle and feed maximum | with `--limits` | with `--limits` | with `--limits` | with `--limits` |
 | I/O words (M62 to M68) | required words in the same block: P for M62–M65; P or E for M66; E and Q for M67/M68 | M64/M65 P only | yes | not covered | not covered |
 
@@ -165,6 +168,11 @@ A spline (G5, G5.1) is checked for its words and its plane only. Its path is not
 checked, and the position after it is unknown. A G5 with no I and J is an error only when it is certain that no G5
 came just before it; after a call, a branch or a code that the checker does not follow, it is not reported. See
 [663-block-words.md](../decisions/663-block-words.md).
+
+On FANUC 0i-F a G0, G1, G2 or G3 in the block of a G74, G76, G84 or G85 cancels the cycle, so
+`G84 G01 X1 Y1 Z-5 R1 F50` is an error: `G84 with G1 in the same block`. The other drilling cycles
+have no such fact for this control yet and are not checked. See
+[663-fanuc-cycle-group-01.md](../decisions/663-fanuc-cycle-group-01.md).
 
 The codes refused while cutter compensation is on are the work offsets, G28, G30 and a change of the
 tool table (G10 L1, L10 and L11, not G10 L2 or L20) on PathPilot and LinuxCNC, also G47 on PathPilot

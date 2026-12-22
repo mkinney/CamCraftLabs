@@ -143,6 +143,8 @@ pub fn reply(c: &mold::Check, rows: &[Row], faces: usize, named: usize) -> Value
                 "severity": severity(f),
                 "what": f.what,
                 "where": f.location.detail,
+                "measured": f.why.measured,
+                "limit": f.why.limit,
                 "fix": f.suggestions.first().map(|s| s.fix.clone()),
                 "faces": row.map(|r| r.faces.clone()).unwrap_or_default(),
                 "row": row.map(|r| r.id.clone()),
@@ -151,6 +153,7 @@ pub fn reply(c: &mold::Check, rows: &[Row], faces: usize, named: usize) -> Value
         })
         .collect();
     let mut out = Map::new();
+    out.insert("schema".into(), json!(crate::reply::SCHEMA));
     out.insert("process".into(), json!(process_of(c)));
     out.insert("material".into(), json!(c.material));
     out.insert("pull".into(), json!(c.pull_label));
