@@ -38,6 +38,9 @@ failure, unless `check` has `--strict-glossary`.
 python3 -I tools/docs-i18n/docs_i18n.py check-pair english.md german.md
 ```
 
+If either local page has invalid UTF-8, the error names that file. See the
+[local input recovery guide](../../docs/tools/docs-i18n-pair-encoding.md).
+
 This read-only command uses the same `checks.page_errors` checks as the pipeline, without a git checkout,
 translation memory or language option. Exit codes: 0 for no differences in the checked features, 1 for reported
 page errors, 2 for unreadable files or unsupported syntax. It preserves line endings when reading the files.
@@ -92,6 +95,8 @@ Memory loading refuses malformed JSON and invalid field types with the filename 
 strings; `other_sense` must be a list of strings. Refused input is left unchanged.
 
 ## Feedback from a reader
+
+For a feedback export that cannot be read, see [feedback input recovery](../../docs/tools/docs-i18n-feedback-input.md).
 
 The "Suggest a change" footer of a preview opens an issue with the label `docs-feedback`. `feedback` takes it back into
 the memory:
@@ -191,3 +196,6 @@ objects in pending catalogues. Duplicate keys are refused instead of silently
 selecting the last translation. Separate catalogue files keep their existing
 precedence (main, pending, then shared). Pending catalogue filenames may contain
 non-ASCII characters, quotes or newlines; they are read as complete Git paths.
+
+If loading a translation memory reports `memory file is not valid UTF-8`, use the
+[named-file recovery guide](../../docs/tools/docs-i18n-memory-encoding.md).

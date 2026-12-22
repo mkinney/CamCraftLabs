@@ -52,6 +52,12 @@ class Memory:
                 self._read(name)
 
     def _read(self, name: str) -> None:
+        try:
+            self._read_utf8(name)
+        except UnicodeDecodeError as e:
+            raise ValueError('%s: memory file is not valid UTF-8' % os.path.join(self.folder, name)) from e
+
+    def _read_utf8(self, name: str) -> None:
         with open(os.path.join(self.folder, name), encoding='utf-8') as fh:
             for n, line in enumerate(fh, 1):
                 where = '%s line %d' % (name, n)
