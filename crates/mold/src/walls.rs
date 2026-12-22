@@ -214,7 +214,8 @@ pub fn thick(rules: &Rules, brep: &Brep, field: &Field, nominal: f64) -> Result<
 
 /// MOLD-WALL-UNIFORM, on samples of its own (`refine`, CamCraftLabs#967). On a large part, whose
 /// samples are wider apart than the caller asked for, finer samples of the faces with a step decide.
-/// A step that only `field` shows, with none found within reach, counts too (`abrupt`).
+/// A step that only `field` shows counts too, with none found within reach, or (without finer samples)
+/// with only smaller ones there (`abrupt`).
 pub fn uniform(
     rules: &Rules,
     brep: &Brep,
