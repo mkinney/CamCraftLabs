@@ -18,7 +18,7 @@ En ytterkontur som når mindre än 0.05 mm utanför de stick som skärs före de
 
 Detta händer vid en långsam fas eller en svag släppning: varje djupband växer då med mindre än 0.05 mm. Ett uppmätt fall: en rund fas som växer 0.02 mm för varje mm djup, med ett skärdjup på 2 mm, lämnar remsor 0.04 mm breda. Det sista bandet skär sin remsa 20 mm hög, från Top Z ned till Bottom Z.
 
-Det radiella ingreppet för ett sådant skär är under 0.05 mm, som vid ett lätt slutbearbetningsstick, men över hela den spånkanalslängd som är i skäret. Om ditt verktyg eller material inte kan ta det, använd ett mindre skärdjup, eller skär fasen med en egen operation.
+Det radiella ingreppet för ett sådant skär är under 0.05 mm, som vid ett lätt slutbearbetningsstick, men över hela den spånkanalslängd som är i ingrepp. Om ditt verktyg eller material inte kan ta det, använd ett mindre skärdjup, eller skär fasen med en egen operation.
 
 ## Notiser som konturen ger
 
