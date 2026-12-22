@@ -19,3 +19,8 @@ runs:
         key: rust-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
         restore-keys: |
           rust-${{ runner.os }}-
+    # The cache holds the whole target/ folder, so the site that an earlier job built and staged
+    # comes back with it. Each job starts without that output (CamCraftLabs#338).
+    - name: Remove the site output of an earlier job
+      shell: sh
+      run: rm -rf target/site target/pages
