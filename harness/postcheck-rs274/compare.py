@@ -14,18 +14,28 @@ is found in the program by its text. Agreement requires exactly one matching sou
 Missing or repeated block text leaves the rs274 error unlocated and does not hide any
 postcheck finding. Prints agreement, differences and unlocated errors. Empty selections and
 malformed checker findings, blank rs274 output or non-UTF-8 evidence exit 2 without
-replacing compare.json; missing evidence exits 2.
+replacing compare.json; missing evidence exits 2. Report save failures also exit 2 without
+success summaries; recovery: docs/tools/postcheck-report-save.md.
 Completed comparisons exit 0 even on differences, which remain non-blocking
 (docs/decisions/663-post-checker.md).
+Whitespace matching and recovery: docs/tools/postcheck-evidence-whitespace.md.
 """
 
 import json
 import math
+import os
 import re
 import sys
+import tempfile
 from pathlib import Path
 
-CANON = re.compile(r"^\s*\d+\s+N\.\.\.\.\.\s")
+# Rust str::trim uses Unicode White_Space. Python also strips U+001C..U+001F,
+# which the checker retains; those bytes must never disappear from evidence.
+CHECKER_WHITESPACE = (
+    "\t\n\v\f\r \u0085\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005"
+    "\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000"
+)
+CANON = re.compile(r"^\d+[^\S\x1c-\x1f]+N\.\.\.\.\.[^\S\x1c-\x1f]")
 MAX_JSON_DEPTH = 128
 ASCII_UPPER = str.maketrans("abcdefghijklmnopqrstuvwxyz", "ABCDEFGHIJKLMNOPQRSTUVWXYZ")
 
@@ -34,8 +44,8 @@ def rs274_errors(text):
     """(message, block) pairs from rs274 output: non-canonical lines come in pairs."""
     out, pending = [], None
     for line in source_lines(text):
-        s = line.strip()
-        if CANON.match(line) or s in ("", "executing"):
+        s = line.strip(CHECKER_WHITESPACE)
+        if CANON.match(s) or s in ("", "executing"):
             continue
         if pending is None:
             pending = s
@@ -119,7 +129,7 @@ def read_report(path, line_count):
 
 def block_key(block):
     """Normalize ASCII letter case without merging distinct Unicode evidence."""
-    return block.strip().translate(ASCII_UPPER)
+    return block.strip(CHECKER_WHITESPACE).translate(ASCII_UPPER)
 
 
 def source_index(program):
@@ -149,7 +159,7 @@ def compare(root, rel, canon_dir, pc_dir):
     if not canon_path.exists() or report is None:
         return {"program": rel, "missing": [str(p) for p in (canon_path, pc_path) if not p.exists()]}
     canon = read_evidence(canon_path, "rs274 output")
-    if not canon.strip():
+    if not canon.strip(CHECKER_WHITESPACE):
         raise ValueError(f"invalid rs274 output {canon_path}: empty evidence; rerun the interpreter")
     errs = rs274_errors(canon)
     pc = [f for f in report["findings"] if f["severity"] == "error"]
@@ -188,6 +198,28 @@ def compare(root, rel, canon_dir, pc_dir):
     }
 
 
+def save_results(pc_dir, results):
+    """Publish a complete report by replacement; retain old evidence on failure."""
+    temporary = None
+    destination = pc_dir / "compare.json"
+    try:
+        pc_dir.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=pc_dir, prefix=".compare-", delete=False
+        ) as report:
+            temporary = Path(report.name)
+            report.write(json.dumps({"results": results}) + "\n")
+        os.replace(temporary, destination)
+    except OSError as error:
+        raise ValueError(
+            f"cannot save comparison {destination}: {error}; "
+            "check output space and permissions, then rerun"
+        ) from error
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
 def main(argv):
     if len(argv) != 5:
         print("usage: compare.py <programs-root> <list-file> <canon-dir> <postcheck-dir>", file=sys.stderr)
@@ -202,6 +234,7 @@ def main(argv):
         return 2
     try:
         results = [compare(root, r, canon_dir, pc_dir) for r in rels]
+        save_results(pc_dir, results)
     except (OSError, ValueError) as error:
         print(f"postcheck: {error}", file=sys.stderr)
         return 2
@@ -223,8 +256,6 @@ def main(argv):
             )
         for e in r["postcheck_only"][:10]:
             print(f"  postcheck only, line {e['line']}: {e['check']}: {e['message']}")
-    pc_dir.mkdir(parents=True, exist_ok=True)
-    (pc_dir / "compare.json").write_text(json.dumps({"results": results}) + "\n")
     return 2 if any("missing" in result for result in results) else 0
 
 

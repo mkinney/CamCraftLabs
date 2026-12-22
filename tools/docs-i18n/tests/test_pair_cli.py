@@ -47,14 +47,27 @@ class PairCli(unittest.TestCase):
     def test_unsupported_syntax(self):
         self.run_pair('---\ntitle: Feed\n---\n', '---\ntitle: Feed\n---\n', 2)
 
-    def test_invalid_utf8(self):
+    def test_invalid_utf8_names_input_and_allows_repair(self):
         with tempfile.TemporaryDirectory() as folder:
-            path = pathlib.Path(folder) / 'bad.md'
-            path.write_bytes(b'\xff')
-            result = subprocess.run([sys.executable, '-I', str(CLI), 'check-pair', str(path), str(path)],
-                                    capture_output=True, text=True, check=False)
-            self.assertEqual(result.returncode, 2, result.stderr)
-            self.assertNotIn('Traceback', result.stderr)
+            paths = [pathlib.Path(folder) / 'english.md', pathlib.Path(folder) / 'german.md']
+            for bad_index in (0, 1):
+                for prefix in (b'', b'Paragraph.\n\n' * 2000):
+                    with self.subTest(input=bad_index, offset=len(prefix)):
+                        for path in paths:
+                            path.write_bytes(b'Hello.\n')
+                        paths[bad_index].write_bytes(prefix + b'\xff')
+                        before = [path.read_bytes() for path in paths]
+                        command = [sys.executable, '-I', str(CLI), 'check-pair', *map(str, paths)]
+                        result = subprocess.run(command, capture_output=True, text=True, check=False)
+                        self.assertEqual(result.returncode, 2, result.stderr)
+                        self.assertIn(str(paths[bad_index]), result.stderr)
+                        self.assertIn('not valid UTF-8', result.stderr)
+                        self.assertNotIn('Traceback', result.stderr)
+                        self.assertEqual(result.stdout, '')
+                        self.assertEqual([path.read_bytes() for path in paths], before)
+                        paths[bad_index].write_bytes(b'Hello.\n')
+                        repaired = subprocess.run(command, capture_output=True, text=True, check=False)
+                        self.assertEqual(repaired.returncode, 0, repaired.stderr)
 
 
 if __name__ == '__main__':
