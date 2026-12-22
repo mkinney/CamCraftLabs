@@ -28,8 +28,6 @@ pub struct Field {
     /// Diameter of the largest inside ball that touches the surface at the sample.
     pub ball: Vec<f64>,
     pub spacing: f64,
-    /// The spacing that was asked for; `spacing` is wider on a large part.
-    pub asked: f64,
 }
 
 /// The spacing for a mesh: `spacing`, or wider so that the part gets about MAX_SAMPLES points.
@@ -58,18 +56,16 @@ impl Field {
         let s = spacing_for(mesh, spacing);
         let samples = samples(mesh, s);
         let all = samples.clone();
-        Field::measure(mesh, samples, (s, spacing), |sm, _| {
-            ball_radius(sm.p, sm.n, &all)
-        })
+        Field::measure(mesh, samples, s, |sm, _| ball_radius(sm.p, sm.n, &all))
     }
 
-    /// The measures at `samples`, which are `spacing.0` mm apart where `spacing.1` was asked for.
+    /// The measures at `samples`, which are `spacing` mm apart.
     /// `ball` gives the radius of the largest inside ball at a sample; one wider than the ray,
     /// its second argument, may come out as any wider value.
     pub(crate) fn measure(
         mesh: &Mesh,
         samples: Vec<Sample>,
-        spacing: (f64, f64),
+        spacing: f64,
         ball: impl Fn(&Sample, f64) -> f64,
     ) -> Field {
         let hits: Vec<Option<(f64, usize, V)>> = samples
@@ -107,8 +103,7 @@ impl Field {
             facing,
             back,
             ball,
-            spacing: spacing.0,
-            asked: spacing.1,
+            spacing,
         }
     }
 

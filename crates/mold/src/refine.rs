@@ -47,15 +47,16 @@ fn cell(p: V, side: f64) -> (i64, i64, i64) {
 
 /// The measures on finer samples of the faces `stepped`, where a step is found, and of the faces
 /// of the same kind and size: the normal samples can miss the step on some copies of a repeated
-/// feature (5 of the 16 flutes of the cup). None when there is no such face, or when the samples
-/// of `field` are as fine already.
+/// feature (5 of the 16 flutes of the cup). `asked` is the spacing that the caller asked for; no
+/// sample is finer. None when there is no such face, or when `field` is as fine already.
 pub(crate) fn on_faces(
     brep: &Brep,
     mesh: &Mesh,
     field: &Field,
+    asked: f64,
     stepped: &BTreeSet<usize>,
 ) -> Option<Field> {
-    let s = spacing_at(mesh, field.asked, FINE_SAMPLES);
+    let s = spacing_at(mesh, asked, FINE_SAMPLES);
     if stepped.is_empty() || s >= field.spacing {
         return None;
     }
@@ -74,7 +75,7 @@ pub(crate) fn on_faces(
     // A ball that is no wider than `cap` and touches `p` holds only points within `cap` of `p`.
     let ball =
         |sm: &Sample, cap: f64| ball_radius(sm.p, sm.n, grid.around(sm.p, cap).map(|k| &all[k]));
-    Some(Field::measure(mesh, local, (s, field.asked), ball))
+    Some(Field::measure(mesh, local, s, ball))
 }
 
 #[cfg(test)]
@@ -92,7 +93,7 @@ mod tests {
     #[test]
     fn a_step_on_one_flute_measures_all_sixteen_again_and_no_other_face() {
         let (brep, mesh, field) = cup();
-        let fine = on_faces(&brep, &mesh, &field, &BTreeSet::from([68])).unwrap();
+        let fine = on_faces(&brep, &mesh, &field, 1.0, &BTreeSet::from([68])).unwrap();
         assert!(fine.spacing < 0.51 * field.spacing);
         let faces: BTreeSet<usize> = fine.samples.iter().map(|sm| sm.face).collect();
         assert_eq!(faces, (38..=68).step_by(2).collect());
@@ -108,8 +109,8 @@ mod tests {
     #[test]
     fn no_step_or_fine_enough_samples_need_no_second_look() {
         let (brep, mesh, field) = cup();
-        assert!(on_faces(&brep, &mesh, &field, &BTreeSet::new()).is_none());
+        assert!(on_faces(&brep, &mesh, &field, 1.0, &BTreeSet::new()).is_none());
         let wide = Field::compute(&mesh, 3.0);
-        assert!(on_faces(&brep, &mesh, &wide, &BTreeSet::from([68])).is_none());
+        assert!(on_faces(&brep, &mesh, &wide, 3.0, &BTreeSet::from([68])).is_none());
     }
 }

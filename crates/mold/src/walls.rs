@@ -251,6 +251,7 @@ pub fn uniform(
     field: &Field,
     nominal: f64,
     pull: V,
+    asked: f64,
 ) -> Result<Vec<Hit>, String> {
     let taper = rules.limit("MOLD-WALL-UNIFORM", "taper_ratio")?;
     let mut pairs = steps(rules, field, nominal)?;
@@ -258,7 +259,7 @@ pub fn uniform(
         .iter()
         .flat_map(|&(i, j, _, _)| [field.samples[i].face, field.samples[j].face])
         .collect();
-    let fine = refine::on_faces(brep, mesh, field, &stepped);
+    let fine = refine::on_faces(brep, mesh, field, asked, &stepped);
     if let Some(fine) = &fine {
         pairs = steps(rules, fine, nominal)?;
     }

@@ -264,7 +264,9 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
             (&mat_id, &mat),
             &hinge_faces,
         ));
-        hits.extend(walls::uniform(&rules, brep, &mesh, &field, t, s.pull)?);
+        hits.extend(walls::uniform(
+            &rules, brep, &mesh, &field, t, s.pull, s.spacing,
+        )?);
         hits.extend(wall_var::check(
             &rules,
             &wall_var::Part {
