@@ -16,8 +16,10 @@ postcheck finding. Prints agreement, differences and unlocated errors. Empty sel
 malformed checker findings, blank rs274 output or non-UTF-8 evidence exit 2 without
 replacing compare.json; missing evidence exits 2. Report save failures also exit 2 without
 success summaries; recovery: docs/tools/postcheck-report-save.md.
+An output path that aliases an input is refused: docs/tools/postcheck-output-collisions.md.
 Completed comparisons exit 0 even on differences, which remain non-blocking
 (docs/decisions/663-post-checker.md).
+Blank source programs exit 2; recovery: docs/tools/postcheck-blank-program.md.
 Whitespace matching and recovery: docs/tools/postcheck-evidence-whitespace.md.
 """
 
@@ -153,6 +155,9 @@ def read_evidence(path, kind):
 
 def compare(root, rel, canon_dir, pc_dir):
     program = read_evidence(root / rel, "program")
+    if not program.strip(CHECKER_WHITESPACE):
+        raise ValueError(f"invalid program {root / rel}: no program text; "
+                         "regenerate the source and rerun both checks")
     canon_path = canon_dir / (rel + ".canon")
     pc_path = pc_dir / (rel + ".json")
     report = read_report(pc_path, len(source_lines(program))) if pc_path.exists() else None
@@ -198,6 +203,21 @@ def compare(root, rel, canon_dir, pc_dir):
     }
 
 
+def validate_destination(root, listing, rels, canon_dir, pc_dir):
+    """Keep the summary from overwriting any selected input, including aliases."""
+    destination = pc_dir / "compare.json"
+    resolved = destination.resolve()
+    inputs = [listing]
+    for rel in rels:
+        inputs.extend((root / rel, canon_dir / (rel + ".canon"), pc_dir / (rel + ".json")))
+    for path in inputs:
+        if (resolved == path.resolve()
+                or (destination.exists() and path.exists() and destination.samefile(path))):
+            raise ValueError(f"comparison output {destination} aliases input {path}; "
+                             "rename the program or use separate evidence directories; "
+                             "see docs/tools/postcheck-output-collisions.md")
+
+
 def save_results(pc_dir, results):
     """Publish a complete report by replacement; retain old evidence on failure."""
     temporary = None
@@ -226,13 +246,19 @@ def main(argv):
         return 2
     root, lst, canon_dir, pc_dir = (Path(a) for a in argv[1:])
     # Match run.sh's IFS= read -r: spaces and tabs belong to the program name.
-    with lst.open(encoding="utf-8", newline="") as listing:
-        rels = list(dict.fromkeys(
-            l for l in listing.read().split("\n") if l and not l.startswith("#")))
+    try:
+        with lst.open(encoding="utf-8", newline="") as listing:
+            rels = list(dict.fromkeys(
+                l for l in listing.read().split("\n") if l and not l.startswith("#")))
+    except (OSError, UnicodeDecodeError) as error:
+        reason = "expected UTF-8" if isinstance(error, UnicodeDecodeError) else str(error)
+        print(f"postcheck: cannot read program list {lst}: {reason}", file=sys.stderr)
+        return 2
     if not rels:
         print("postcheck: no programs selected; add a program path to the list", file=sys.stderr)
         return 2
     try:
+        validate_destination(root, lst, rels, canon_dir, pc_dir)
         results = [compare(root, r, canon_dir, pc_dir) for r in rels]
         save_results(pc_dir, results)
     except (OSError, ValueError) as error:

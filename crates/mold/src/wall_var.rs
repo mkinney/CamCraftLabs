@@ -1,7 +1,8 @@
 //! MOLD-WALL-VAR (CamCraftLabs#649): how much the main walls of a part vary overall, as
 //! (thickest - thinnest) / nominal, against the limit of the resin's family. The main walls are
 //! the regions of like thickness in the wall measures of `sample::Field`, without ribs, bosses,
-//! thick sections (MOLD-THICK), marked flow leaders and regions too small to be a main wall.
+//! thick sections (MOLD-THICK), marked flow leaders and regions too small to be a main wall, and
+//! without a length through a solid part, where the inside ball nowhere fills the ray (`solid`).
 //! The taper that the required draft gives a wall along the pull is not variation.
 //! Provenance: our own geometry; the limits and their source (Bayer, pp. 20-22) are in
 //! data/mold/rules.json, the resin families in data/mold/materials.json.
@@ -19,6 +20,8 @@ use findings::Severity;
 use machinability::brep::Brep;
 use machinability::geom::{Mesh, V, dot, scale, sub};
 use std::collections::{BTreeMap, BTreeSet};
+
+mod solid;
 
 const RULE: &str = "MOLD-WALL-VAR";
 /// The two skins of a main wall are within about 14 degrees of parallel (our own choice: a
@@ -166,6 +169,10 @@ pub fn regions(rules: &Rules, p: &Part, leaders: &[usize]) -> Result<Vec<Region>
     Ok(groups
         .into_iter()
         .filter(|g| g.len() as f64 >= pad * walls.len() as f64)
+        .filter(|g| {
+            let region: Vec<_> = g.iter().map(|&k| (walls[k].0, walls[k].1)).collect();
+            solid::is_wall(p, &region)
+        })
         .filter_map(|g| {
             let walls: Vec<Wall> = g.iter().map(|&k| measures[k]).collect();
             let mut most: Vec<f64> = walls.iter().map(|w| w.hi).collect();

@@ -4,6 +4,7 @@
 //! across an edge, and measures thick sections.
 //! Provenance: our own geometry; the ray test is machinability's.
 
+use crate::topo::closest_on_triangle;
 use machinability::geom::{Mesh, Sample, V, add, dot, len, sample_surface, scale, sub};
 use std::collections::BTreeSet;
 
@@ -158,6 +159,18 @@ pub fn ball_radius<'a>(p: V, n: V, points: impl IntoIterator<Item = &'a Sample>)
         }
     }
     best
+}
+
+/// True when the ball of diameter `d` that touches the surface at `p` (outward normal `n`) from
+/// inside meets no triangle of the mesh. [`ball_radius`] knows only the sample points, so wide
+/// samples give too large a ball; this does not depend on them. The ball may be up to 1 % of its
+/// radius too large: the facets of a round face lie inside the round (our own choice).
+pub fn ball_fits(mesh: &Mesh, p: V, n: V, d: f64) -> bool {
+    let r = d / 2.0;
+    let centre = sub(p, scale(n, r));
+    mesh.tris
+        .iter()
+        .all(|t| dist(centre, closest_on_triangle(centre, t.a, t.b, t.c)) >= 0.99 * r)
 }
 
 /// Distance between two points.
