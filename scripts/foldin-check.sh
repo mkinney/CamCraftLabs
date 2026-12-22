@@ -16,7 +16,8 @@ set -euo pipefail
 work=${1:?usage: foldin-check.sh <work-dir> [<camcraft-ref>]}
 ref=${2:-main}
 url=${CAMCRAFT_URL:-https://github.com/NeoTech/Camcraft.git}
-crates=(camcraft-nclint camcraft-ncfacts camcraft-clcheck)
+# Not here: camcraft-nclint, which CamCraft took in as crates/nclint (NeoTech/Camcraft#6899).
+crates=(camcraft-ncfacts camcraft-clcheck)
 here=$(cd "$(dirname "$0")/.." && pwd)
 
 mkdir -p "$work"
@@ -28,6 +29,14 @@ fi
 
 git clone --quiet --depth 1 --branch "$ref" "$url" "$dest"
 echo "foldin-check: CamCraft $(git -C "$dest" rev-parse HEAD) ($ref)"
+
+# A crate that CamCraft already has would give cargo two packages of one name.
+for c in "${crates[@]}"; do
+  if have=$(grep -lE "^name = \"$c\"" "$dest"/crates/*/Cargo.toml); then
+    echo "foldin-check: CamCraft already has $c (${have#"$dest"/}); take it off the crates list in $0" >&2
+    exit 2
+  fi
+done
 
 for c in "${crates[@]}"; do
   mkdir "$dest/crates/$c"
