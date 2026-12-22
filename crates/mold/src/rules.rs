@@ -3,7 +3,7 @@
 //! source registry that the other data files point to, and the open source questions.
 //! Provenance: our own rule texts and checks; the sources are named in the data.
 
-use crate::catalog::tr;
+use crate::catalog::{t, tr};
 use crate::collected;
 use findings::Severity;
 use machinability::rules::fill;
@@ -209,10 +209,10 @@ pub fn parse_rules(json: &str) -> Result<Rules, String> {
 
 pub fn rules() -> Result<Rules, String> {
     let mut r = parse_rules(crate::RULES_JSON)?;
-    fill("mold rules", &mut r.rules, collected::RULES)?;
-    fill("mold sources", &mut r.sources, collected::SOURCES)?;
+    fill(t("rules.table.rules"), &mut r.rules, collected::RULES)?;
+    fill(t("rules.table.sources"), &mut r.sources, collected::SOURCES)?;
     fill(
-        "mold open_questions",
+        t("rules.table.open_questions"),
         &mut r.open_questions,
         collected::OPEN_QUESTIONS,
     )?;

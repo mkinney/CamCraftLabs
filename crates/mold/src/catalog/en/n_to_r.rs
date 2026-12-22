@@ -184,6 +184,10 @@ pub const ENTRIES: Entries = &[
     ("rules.source.missing", "{id}: no source"),
     ("rules.source.unregistered", "{id}: source not in the registry: {s}"),
     ("rules.suggestion.missing", "{id}: a rule of the part check has no suggestion"),
+    // The tables of the rule data, as an error about one of their files names them.
+    ("rules.table.open_questions", "mold open_questions"),
+    ("rules.table.rules", "mold rules"),
+    ("rules.table.sources", "mold sources"),
     ("rules.tip.page", "{id}: a web page needs its section and the date it was read"),
     ("rules.tip.rules", "{id}: a service tip names the rules it informs"),
     ("rules.tip.source", "{id}: a service tip cites a web page"),
