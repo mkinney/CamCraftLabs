@@ -100,7 +100,8 @@ def main(argv):
         print("usage: compare.py <programs-root> <list-file> <canon-dir> <postcheck-dir>", file=sys.stderr)
         return 2
     root, lst, canon_dir, pc_dir = (Path(a) for a in argv[1:])
-    rels = [l.strip() for l in lst.read_text().splitlines() if l.strip() and not l.startswith("#")]
+    # Match run.sh's IFS= read -r: spaces and tabs belong to the program name.
+    rels = [l for l in lst.read_text().splitlines() if l and not l.startswith("#")]
     if not rels:
         print("postcheck: no programs selected; add a program path to the list", file=sys.stderr)
         return 2
