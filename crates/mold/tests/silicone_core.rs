@@ -89,6 +89,62 @@ fn a_cavity_of_any_size_and_place_is_found() {
 }
 
 #[test]
+fn a_shallow_pocket_is_found_at_each_end() {
+    // The part stays 20 mm wide and 10 mm high; only the pocket's depth changes.
+    for depth in [1.0, 0.1, 0.01, 0.001, 0.0001, 0.00001] {
+        let down = turned(
+            &[
+                (0.0, depth),
+                (4.0, depth),
+                (4.0, 0.0),
+                (10.0, 0.0),
+                (10.0, 10.0),
+                (0.0, 10.0),
+            ],
+            false,
+        );
+        let up = turned(
+            &[
+                (0.0, 0.0),
+                (10.0, 0.0),
+                (10.0, 10.0),
+                (4.0, 10.0),
+                (4.0, 10.0 - depth),
+                (0.0, 10.0 - depth),
+            ],
+            false,
+        );
+        for (b, p, side, base) in [
+            (down, 0.0, Side::Above, (10.0, Side::Below)),
+            (up, 10.0, Side::Below, (0.0, Side::Above)),
+        ] {
+            let q = loose_core(&b, p, side).expect("closed").expect("a core");
+            assert!(q[0].abs() < 4.0 && q[1].abs() < 4.0, "{depth}: {q:?}");
+            assert!(cavity_at_parting(&b, p).expect("closed").is_some());
+            // The open mold opens at the other end, where no core stands loose.
+            assert_eq!(open_end(&b), Ok(base), "{depth}");
+        }
+    }
+}
+
+#[test]
+fn round_off_on_the_plane_is_no_pocket() {
+    // The middle of the flat base stands 1e-9 mm off the rest of it.
+    let b = turned(
+        &[
+            (0.0, 1e-9),
+            (4.0, 1e-9),
+            (4.0, 0.0),
+            (10.0, 0.0),
+            (10.0, 10.0),
+            (0.0, 10.0),
+        ],
+        false,
+    );
+    assert_eq!(cavity_at_parting(&b, 0.0), Ok(None));
+}
+
+#[test]
 fn the_cup_mouth_up_keeps_its_core_on_the_upper_half() {
     let b = part("cup");
     let (lo, hi) = b.bbox();

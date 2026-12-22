@@ -2,8 +2,10 @@
 //! the part stand loose when the block ends at that plane? A split mold ends each half at the
 //! parting plane, and the one-piece open mold ends its block at the part's flat base.
 //!
-//! The answer is exact for the part's mesh, so no cavity is too small for it. The mesh is cut just
-//! off the plane. The closed curves of the cut bound the regions of silicone in it: the outside,
+//! The answer is exact for the part's mesh, to the distance at which two of its points are one
+//! (`WELD_SHARE`), so no wider or deeper cavity is missed. The mesh is cut just off the plane,
+//! nearer than its next vertex: the cut changes its form only at a vertex, so it is the cut at the
+//! plane itself. The closed curves of the cut bound the regions of silicone in it: the outside,
 //! and one region for each cavity. A connected piece of the part's surface beyond the plane has
 //! one body of silicone along it, so it joins the regions whose curves it carries. A cavity that
 //! no chain of pieces joins to the outside is a loose core.
@@ -15,12 +17,11 @@ use machinability::brep::Brep;
 use machinability::geom::V;
 use std::collections::HashMap;
 
-/// How far off the plane the cut lies, as a share of the part's height, and at most, mm: off the
-/// faces that lie on the plane, and near enough to read the cavities that open there. Our own
-/// choice.
-const OFF_SHARE: f64 = 1e-4;
+/// The cut lies at most this far off the plane, mm, so that the point named for a cavity is near
+/// its mouth. A vertex nearer than twice this brings the cut nearer still. Our own choice.
 const OFF_MAX: f64 = 0.01;
-/// Vertices of two faces nearer than this share of the part's size are one point. Our own choice.
+/// Vertices of two faces nearer than this share of the part's size are one point, and a vertex
+/// nearer than this to the plane lies on it: round-off, not a shape. Our own choice.
 const WELD_SHARE: f64 = 1e-7;
 
 /// The side of a plane.
@@ -166,6 +167,18 @@ fn curves(points: &[V], tris: &[[usize; 3]], h: f64) -> Option<Vec<Curve>> {
     Some(out)
 }
 
+/// The height of the cut above the plane at `h`: past the vertices that lie on the plane within
+/// `tol`, and at most half way to the next vertex, so no floor or ledge lies between.
+fn cut_height(points: &[V], h: f64, tol: f64) -> f64 {
+    let on = h + tol;
+    let next = points
+        .iter()
+        .map(|v| v[2])
+        .filter(|&z| z > on)
+        .fold(f64::INFINITY, f64::min);
+    on + ((next - on) / 2.0).min(OFF_MAX)
+}
+
 /// A point of a cavity whose silicone stands loose when the block on the given side of the plane
 /// at `p` ends at that plane; None when all the silicone there is one body. An error when the
 /// mesh is not closed at the plane: then a loose core cannot be ruled out.
@@ -175,7 +188,8 @@ pub fn loose_core(brep: &Brep, p: f64, side: Side) -> Result<Option<V>, String> 
     if !(size.is_finite() && size > 0.0) {
         return Ok(None);
     }
-    let (mut points, mut tris) = weld(brep, size * WELD_SHARE);
+    let tol = size * WELD_SHARE;
+    let (mut points, mut tris) = weld(brep, tol);
     let mut h = p;
     if side == Side::Below {
         // The mirror image has the same bodies, and the side below is then the side above.
@@ -183,7 +197,7 @@ pub fn loose_core(brep: &Brep, p: f64, side: Side) -> Result<Option<V>, String> 
         points.iter_mut().for_each(|v| v[2] = -v[2]);
         tris.iter_mut().for_each(|t| t.swap(1, 2));
     }
-    h += ((hi[2] - lo[2]) * OFF_SHARE).min(OFF_MAX);
+    h = cut_height(&points, h, tol);
     let cut =
         curves(&points, &tris, h).ok_or_else(|| tr!("silicone.core.unresolved", z = f1(p)))?;
 
