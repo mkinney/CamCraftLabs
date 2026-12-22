@@ -67,6 +67,39 @@ class MemoryRecords(unittest.TestCase):
             self.assertNotIn('Traceback', stderr.getvalue())
             self.assertEqual(path.read_text(encoding='utf-8'), 'null\n')
 
+    def test_lone_surrogates_refused_in_every_text_field(self):
+        for field in self.record():
+            for surrogate in ('\ud800', '\udfff'):
+                record = self.record()
+                record[field] = [surrogate] if field == 'other_sense' else surrogate
+                with self.subTest(field=field, surrogate=ascii(surrogate)), self.assertRaisesRegex(
+                        ValueError, 'page.jsonl line 1: field %s has a lone surrogate' % field):
+                    self.load(json.dumps(record))
+
+    def test_cli_leaves_invalid_unicode_memory_unchanged(self):
+        with tempfile.TemporaryDirectory() as folder:
+            lang = pathlib.Path(folder) / 'de'
+            lang.mkdir()
+            path = lang / 'page.jsonl'
+            record = self.record()
+            record['text'] = '\ud800'
+            original = (json.dumps(record) + '\n').encode('utf-8')
+            path.write_bytes(original)
+            stderr = io.StringIO()
+            with patch.object(docs_i18n, 'Source') as source, contextlib.redirect_stderr(stderr), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                source.return_value.pages.return_value = {'page.md': 'Feed.'}
+                code = docs_i18n.main(['status', '--repo', folder, '--ref', 'HEAD', '--path', 'docs',
+                                      '--lang', 'de', '--memory', folder])
+            self.assertEqual(code, 2)
+            self.assertIn('page.jsonl line 1: field text has a lone surrogate', stderr.getvalue())
+            self.assertEqual(path.read_bytes(), original)
+
+    def test_valid_surrogate_pair_decodes_as_unicode(self):
+        record = self.record()
+        record['text'] = 'Tool \U0001f6e0'
+        self.assertEqual(self.load(json.dumps(record)).get('Feed.'), record)
+
     def test_json_error_has_location(self):
         with self.assertRaisesRegex(ValueError, 'page.jsonl line 2: invalid memory JSON'):
             self.load(json.dumps(self.record()) + '\n{broken\n')

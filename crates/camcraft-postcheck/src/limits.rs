@@ -42,6 +42,11 @@ impl Limits {
     /// Zero maxima and equal travel endpoints are allowed; negative maxima are not.
     pub fn validate(&self) -> Result<(), Error> {
         self.unit()?;
+        if self.source.trim().is_empty() {
+            return Err(Error::Limits(
+                "source: need a nonempty description of where the machine limits come from".into(),
+            ));
+        }
         for (name, r) in [("x", self.x), ("y", self.y), ("z", self.z)] {
             if let Some([lo, hi]) = r
                 && !(lo.is_finite() && hi.is_finite() && lo <= hi)

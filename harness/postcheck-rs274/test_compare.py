@@ -75,6 +75,42 @@ class ComparisonTests(unittest.TestCase):
         self.assertEqual(result["postcheck_only"], [])
         self.assertEqual(result["rs274_unlocated"], [])
 
+    def test_unicode_uppercase_collisions_do_not_create_agreement(self):
+        for source, evidence in (("straße", "strasse"), ("ı", "i"), ("ﬀ", "ff")):
+            with self.subTest(source=source, evidence=evidence):
+                self.fixture(f"G1 X1 ({source})\n",
+                             f"test interpreter error\nG1 X1 ({evidence})\n", [1])
+                result = self.compare()
+                self.assertEqual(result["both"], [])
+                self.assertEqual(result["rs274_unlocated"][0]["reason"], "block-not-found")
+                self.assertEqual(result["postcheck_only"][0]["line"], 1)
+
+    def test_distinct_unicode_blocks_keep_their_own_locations(self):
+        self.fixture("G1 X1 (straße)\nG1 X1 (strasse)\n",
+                     "test interpreter error\nG1 X1 (straße)\n", [1])
+        result = self.compare()
+        self.assertEqual(result["both"][0]["line"], 1)
+        self.assertEqual(result["rs274_unlocated"], [])
+
+    def test_identical_unicode_with_ascii_code_case_changes_still_matches(self):
+        self.fixture("g1 x1 (straße)\n", "test interpreter error\nG1 X1 (straße)\n", [1])
+        self.assertEqual(self.compare()["both"][0]["line"], 1)
+
+    def test_cli_saves_distinct_unicode_as_unlocated(self):
+        self.fixture("G1 X1 (straße)\n", "test interpreter error\nG1 X1 (strasse)\n", [1])
+        listing = self.root / "programs.txt"
+        listing.write_text("part.nc\n", encoding="utf-8")
+        run = subprocess.run(
+            [sys.executable, "-I", str(SCRIPT), str(self.root), str(listing),
+             str(self.canon), str(self.pc)], capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(run.returncode, 0, run.stderr)
+        saved = json.loads((self.pc / "compare.json").read_text())["results"][0]
+        self.assertEqual(saved["both"], [])
+        self.assertEqual(saved["rs274_unlocated"][0]["candidate_count"], 0)
+        self.assertEqual(saved["postcheck_only"][0]["line"], 1)
+        self.assertIn("both 0", run.stdout)
+
     def test_unique_unmatched_block_is_rs274_only(self):
         self.fixture("G1 X1\nG1 X2\n", "test interpreter error\nG1 X1\n", [2])
         result = self.compare()
@@ -112,11 +148,66 @@ class ComparisonTests(unittest.TestCase):
             sum(len(result[key]) for key in ("both", "rs274_only", "rs274_unlocated")),
         )
 
+    def test_many_distinct_errors_preserve_all_agreements_and_ambiguity(self):
+        count = 2000
+        blocks = [f"G1 X{i}" for i in range(count)]
+        program = "\n".join(blocks + ["  g1 x0  ", "", "   "]) + "\n"
+        errors = "".join(f"fault {i}\n{block}\n" for i, block in enumerate(blocks))
+        errors += "fault with no block\n"
+        self.fixture(program, errors, list(range(1, count + 1)))
+        result = self.compare()
+        self.assertEqual([e["line"] for e in result["both"]], list(range(2, count + 1)))
+        self.assertEqual([e["line"] for e in result["postcheck_only"]], [1])
+        self.assertEqual(result["rs274_only"], [])
+        ambiguous, missing = result["rs274_unlocated"]
+        self.assertEqual(ambiguous["lines"], [1, count + 1])
+        self.assertEqual(ambiguous["candidate_count"], 2)
+        self.assertEqual(missing["reason"], "block-not-found")
+        self.assertEqual(missing["candidate_count"], 0)
+        self.assertEqual(result["rs274_errors"], count + 1)
+
     def test_no_errors_has_empty_location_results(self):
         self.fixture("G0 X0\n", "", [])
         result = self.compare()
         for key in ("both", "rs274_only", "rs274_unlocated", "postcheck_only"):
             self.assertEqual(result[key], [])
+
+    def test_cli_missing_evidence_fails_but_preserves_diagnostics(self):
+        for missing in ("canon", "postcheck", "both"):
+            with self.subTest(missing=missing):
+                self.fixture("G0 X0\n", "", [])
+                if missing in ("canon", "both"):
+                    (self.canon / "part.nc.canon").unlink()
+                if missing in ("postcheck", "both"):
+                    (self.pc / "part.nc.json").unlink()
+                listing = self.root / "programs.txt"
+                listing.write_text("part.nc\n")
+                run = subprocess.run(
+                    [sys.executable, "-I", str(SCRIPT), str(self.root), str(listing),
+                     str(self.canon), str(self.pc)],
+                    text=True, capture_output=True,
+                )
+                self.assertEqual(run.returncode, 2, run.stdout + run.stderr)
+                self.assertIn("part.nc: missing", run.stdout)
+                result = json.loads((self.pc / "compare.json").read_text())["results"][0]
+                self.assertEqual(result["program"], "part.nc")
+                self.assertEqual(len(result["missing"]), 2 if missing == "both" else 1)
+
+    def test_cli_partial_run_retains_completed_program_results(self):
+        self.fixture("G0 X0\n", "", [])
+        (self.root / "missing.nc").write_text("G0 X0\n")
+        listing = self.root / "programs.txt"
+        listing.write_text("missing.nc\npart.nc\n")
+        run = subprocess.run(
+            [sys.executable, "-I", str(SCRIPT), str(self.root), str(listing),
+             str(self.canon), str(self.pc)],
+            text=True, capture_output=True,
+        )
+        self.assertEqual(run.returncode, 2)
+        results = json.loads((self.pc / "compare.json").read_text())["results"]
+        self.assertIn("missing", results[0])
+        self.assertEqual(results[1], self.compare())
+        self.assertIn("part.nc: rs274 0 errors, postcheck 0", run.stdout)
 
     def test_cli_writes_and_prints_unlocated_errors_without_failing_on_difference(self):
         self.fixture("G1 X1\nG1 X1\n", "test interpreter error\nG1 X1\n", [2])

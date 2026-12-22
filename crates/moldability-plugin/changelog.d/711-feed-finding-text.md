@@ -1,0 +1,1 @@
+- Gravity casting feed and melt findings and errors now use stable English catalog ids, preserving wording and numeric precision with English fallback.

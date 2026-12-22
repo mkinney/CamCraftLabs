@@ -6,6 +6,8 @@
 >
 > **Lucrare în curs.** Aceasta este o previzualizare a traducerii, nu documentația oficială. Pentru documentația propriu-zisă, accesați <https://github.com/NeoTech/Camcraft>.
 >
+> **作業中です。**これは翻訳プレビューであり、公式のドキュメントではありません。実際のドキュメントについては<https://github.com/NeoTech/Camcraft>へ移動してください。
+>
 > **Werk in uitvoering.** Dit is een vertaalvoorbeeld, niet de officiële documentatie. Ga voor de echte documentatie naar <https://github.com/NeoTech/Camcraft>.
 >
 > **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://github.com/NeoTech/Camcraft>.
@@ -55,6 +57,17 @@
 - [Creați o temă](ro/themes.md)
 - [Utilizarea unui STEP pentru dispozitiv de prindere sau menghină de la furnizor](ro/vendor-fixtures.md)
 - [Unde se află originea de lucru și cum se modifică](ro/work-origin.md)
+
+## ja
+
+- [Agie Classic Cut 2Sのジョブをポストする](ja/agie-wire-edm.md)
+- [Brother HS-70Aポストのテスト](ja/brother-hs70a-first-test.md)
+- [モデル全体の2D Contour（輪郭）](ja/contour-whole-model.md)
+- [一つの外部エージェントでSolidCraftとCamCraftを動かす](ja/solidcraft-camcraft-mcp.md)
+- [CamCraftの起動: オプションと環境変数](ja/start-options.md)
+- [テーマを作る](ja/themes.md)
+- [ベンダーの治具または万力のSTEPを使用する](ja/vendor-fixtures.md)
+- [ワーク原点がある場所と、その変更方法](ja/work-origin.md)
 
 ## nl
 

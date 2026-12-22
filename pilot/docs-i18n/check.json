@@ -26,8 +26,8 @@
    "page_errors": [],
    "missing": 0,
    "glossary": {
-    "uses": 799,
-    "ok": 647,
+    "uses": 801,
+    "ok": 648,
     "other_sense": 147,
     "violations": [
      {
@@ -51,9 +51,14 @@
       "term": "entry"
      },
      {
-      "page": "agie-wire-edm.md",
-      "hash": "51cacb1080e91381",
-      "term": "compensation"
+      "page": "solidcraft-camcraft-mcp.md",
+      "hash": "849f6610982eeb54",
+      "term": "boundary"
+     },
+     {
+      "page": "themes.md",
+      "hash": "1d654797e653283c",
+      "term": "boundary"
      }
     ]
    }
@@ -62,10 +67,35 @@
    "page_errors": [],
    "missing": 0,
    "glossary": {
-    "uses": 716,
-    "ok": 609,
+    "uses": 739,
+    "ok": 627,
     "other_sense": 105,
     "violations": [
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "dd74d35f1867fe1e",
+      "term": "air"
+     },
+     {
+      "page": "agie-wire-edm.md",
+      "hash": "2175b17b72b9872a",
+      "term": "air"
+     },
+     {
+      "page": "start-options.md",
+      "hash": "e0f66aec6e1f04d4",
+      "term": "exit"
+     },
+     {
+      "page": "start-options.md",
+      "hash": "4b9a4878130d0c4a",
+      "term": "exit"
+     },
+     {
+      "page": "work-origin.md",
+      "hash": "c7fade81899dc8ed",
+      "term": "air"
+     },
      {
       "page": "work-origin.md",
       "hash": "ad0fb9ef517178c7",
@@ -195,13 +225,23 @@
     ]
    }
   },
+  "ja": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 744,
+    "ok": 636,
+    "other_sense": 108,
+    "violations": []
+   }
+  },
   "nl": {
    "page_errors": [],
    "missing": 0,
    "glossary": {
     "uses": 546,
-    "ok": 422,
-    "other_sense": 120,
+    "ok": 421,
+    "other_sense": 121,
     "violations": [
      {
       "page": "agie-wire-edm.md",

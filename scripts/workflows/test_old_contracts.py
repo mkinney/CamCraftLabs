@@ -63,13 +63,6 @@ OLD = {
                          "docs/fold-in.md"],
         "push": ["crates/camcraft-*/**", "scripts/foldin-check.sh", ".github/workflows/foldin.yml"],
     },
-    "gcode-rebuild-lane.yml": {
-        "events": ["workflow_dispatch", "pull_request"],
-        "pull_request": [".github/workflows/gcode-rebuild-lane.yml", "crates/gcode-sim/**",
-                         "crates/machinability-web/src/**", "tools/gcode-rebuild/**",
-                         "tools/mold-make/install-solidcraft.sh"],
-        "push": None,
-    },
     "interpreter-isolation.yml": {
         "events": ["pull_request", "workflow_dispatch"],
         "pull_request": ["lane/**", "harness/postcheck-rs274/**", ".github/workflows/interpreter-isolation.yml"],
@@ -326,9 +319,9 @@ class OldTriggersStillStartTheirLane(unittest.TestCase):
 class TheReviewedOmissions(unittest.TestCase):
     """The three cases of the review of PR #875, each change on its own."""
 
-    def test_gcode_rebuild_reads_the_step_files(self):
-        self.assertTrue(decide("ci", event="pull_request", ref="",
-                               changed=["crates/machinability-web/src/step.rs"])["gcode_rebuild"])
+    def test_gcode_rebuild_is_retired(self):
+        self.assertNotIn("gcode_rebuild", decide("ci", event="pull_request", ref="",
+                                              changed=["crates/machinability-web/src/step.rs"]))
 
     def test_machinability_plugin_reads_the_text_catalogs(self):
         for event, ref in (("pull_request", ""), ("push", "refs/heads/main")):

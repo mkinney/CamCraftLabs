@@ -10,6 +10,9 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
+import stat
+import tempfile
 
 KEYS = ['hash', 'source', 'text', 'model', 'date', 'reviewed', 'other_sense']
 
@@ -24,7 +27,7 @@ def unique_fields(pairs: list[tuple[str, object]]) -> dict:
     record = {}
     for name, value in pairs:
         if name in record:
-            raise ValueError('duplicate memory field: %s' % name)
+            raise ValueError('duplicate memory field: %r' % name)
         record[name] = value
     return record
 
@@ -51,9 +54,21 @@ class Memory:
                 if (not isinstance(r, dict) or sorted(r) != sorted(KEYS)
                         or not all(isinstance(r[k], str) for k in KEYS if k != 'other_sense')
                         or not isinstance(r['other_sense'], list)
-                        or not all(isinstance(t, str) for t in r['other_sense'])
-                        or r['reviewed'] not in ('yes', 'no')):
+                        or not all(isinstance(t, str) for t in r['other_sense'])):
                     raise ValueError('%s: not a memory record' % where)
+                for field in KEYS:
+                    values = r[field] if field == 'other_sense' else [r[field]]
+                    if any(re.search(r'[\ud800-\udfff]', value) for value in values):
+                        raise ValueError('%s: field %s has a lone surrogate' % (where, field))
+                if r['reviewed'] not in ('yes', 'no'):
+                    raise ValueError('%s: not a memory record' % where)
+                for field in KEYS:
+                    values = r[field] if field == 'other_sense' else [r[field]]
+                    for value in values:
+                        try:
+                            value.encode('utf-8')
+                        except UnicodeEncodeError as e:
+                            raise ValueError('%s: %s has a lone surrogate' % (where, field)) from e
                 if r['hash'] != key(r['source']):
                     raise ValueError('%s: the hash is not the hash of the source text' % where)
                 if r['hash'] in self.records:
@@ -94,5 +109,26 @@ class Memory:
                 with open(path, encoding='utf-8', newline='') as fh:
                     if fh.read() == text:
                         continue
-            with open(path, 'w', encoding='utf-8', newline='\n') as fh:
+            self._replace(path, text)
+
+    def _replace(self, path: str, text: str) -> None:
+        """Finish a sibling file before atomically replacing one memory page."""
+        temporary = None
+        try:
+            with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', newline='\n',
+                                             dir=self.folder, prefix='.memory-', delete=False) as fh:
+                temporary = fh.name
                 fh.write(text)
+                fh.flush()
+                os.fsync(fh.fileno())
+            if os.path.exists(path):
+                os.chmod(temporary, stat.S_IMODE(os.stat(path).st_mode))
+            os.replace(temporary, path)
+        finally:
+            if temporary is not None and os.path.exists(temporary):
+                try:
+                    os.unlink(temporary)
+                except PermissionError:
+                    # Windows cannot unlink a temporary that inherited read-only mode.
+                    os.chmod(temporary, stat.S_IMODE(os.stat(temporary).st_mode) | stat.S_IWUSR)
+                    os.unlink(temporary)

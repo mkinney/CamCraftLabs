@@ -11,7 +11,9 @@ function number(text, what) {
   if (t === "") return null;
   // Digits only: Number() alone would also take "0x10" and "1e3", which are more likely a slip.
   if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(t)) throw new Error(`${what}: "${t}" is not a number (write it as 12.5)`);
-  return Number(t);
+  const n = Number(t);
+  if (!Number.isFinite(n)) throw new Error(`${what}: must be finite`);
+  return n;
 }
 
 // `v` holds the text of each field: {units, source, x: [min, max], y, z, spindle_max, feed_max}.
@@ -23,13 +25,13 @@ export function limitsJson(v) {
     const [min, max] = [number(v[axis][0], `${name} from`), number(v[axis][1], `${name} to`)];
     if (min === null && max === null) continue;
     if (min === null || max === null) throw new Error(`${name}: give both ends`);
-    if (min >= max) throw new Error(`${name}: the first number must be the smaller one`);
+    if (min > max) throw new Error(`${name}: the first number must not exceed the second`);
     out[axis] = [min, max];
   }
   for (const [key, name] of MAXIMA) {
     const n = number(v[key], name);
     if (n === null) continue;
-    if (n <= 0) throw new Error(`${name}: must be more than 0`);
+    if (n < 0) throw new Error(`${name}: must be nonnegative`);
     out[key] = n;
   }
   if (Object.keys(out).length === 0) return "";

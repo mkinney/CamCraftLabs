@@ -1,0 +1,48 @@
+{
+  "name": "Gingery DIY molder",
+  "kind": "machine",
+  "values": {
+    "shot": {
+      "max": 0.5,
+      "unit": "oz",
+      "src": "gingery",
+      "page": "6",
+      "checked": true
+    },
+    "heat": {
+      "min": 300,
+      "max": 400,
+      "unit": "F",
+      "text": "250 W cartridge heater (pp. 9, 11)",
+      "src": "gingery",
+      "page": "17",
+      "checked": true
+    },
+    "nozzle": {
+      "text": "45 deg conical nozzle into a 45 deg seat",
+      "src": "gingery",
+      "page": "12",
+      "checked": true
+    },
+    "table": {
+      "text": "a 3 x 4 in table lifts the mold to the nozzle",
+      "src": "gingery",
+      "page": "47-48",
+      "checked": true
+    },
+    "sprue": {
+      "max": 0.125,
+      "unit": "in",
+      "text": "1/8 in sprue under a 1/2 in countersink 1/8 in deep",
+      "src": "gingery",
+      "page": "100",
+      "checked": true
+    },
+    "seat_wear": {
+      "text": "aluminium sprue seats wear",
+      "src": "gingery",
+      "page": "80",
+      "checked": true
+    }
+  }
+}

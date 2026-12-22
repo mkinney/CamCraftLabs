@@ -15,6 +15,11 @@ rotational molding or molded rubber. It does not make a mold with slides or a sh
 It picks the gate's place and takes an edge, fan, tab, tunnel or pin gate. It does not yet keep the gate
 off the show faces named in the dialog.
 
+For slides, lifters, a curved parting surface, a mold base or a silicone pour box, see
+[MoldCraft](https://github.com/Cyber-Tec-3D/solidcraft-mold), a separate SolidCraft plugin by
+Cyber-Tec-3D. The two work well one after the other: check and fix the part here, then build the
+mold there.
+
 This repository holds only the release: the workflow that builds the plugin from
 [CamCraftLabs](https://github.com/mkinney/CamCraftLabs) at the commit named in `source.toml`, tests
 it with SolidCraft headless and publishes it, plus this README, the changelog and the license. The
@@ -227,3 +232,8 @@ same way and publishes nothing.
 ## License
 
 Apache-2.0, the same as CamCraftLabs. See `LICENSE`.
+
+Other plugins may call `moldability.check` and `moldability.fix-draft`.
+The next build introduces [reply schema 1](https://github.com/mkinney/CamCraftLabs/blob/main/docs/tools/moldability-reply.md),
+with field types, compatibility rules and a discovery/approval-aware caller example.
+Released 0.3.3 replies do not yet carry that schema.

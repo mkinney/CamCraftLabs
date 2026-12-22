@@ -25,7 +25,7 @@ the book pass and the product catalogue.
    the table says of it. The result is in [Claude final pass](#claude-final-pass). Its corrections went through
    `plan` and `apply` too; `model` of such a segment is `grok-4.7, claude-opus-5-5 final pass`; `reviewed` stays `no`.
 
-The pilot pages are built at the pilot's commit `1a74f4d42a` (as zh-CN, de, fr and ro). All their segments are in the
+The pilot pages are built at the pilot's commit `1a74f4d42a` (as zh-CN, de, fr, ro and ja). All their segments are in the
 memory, so nothing is translated for that commit alone; `memory/nl/probe.jsonl` is for a later run.
 
 ## Result
@@ -78,6 +78,10 @@ others with the same fault.
 | `cae5baa7` | *hoe het programma veilig te controleren ... en wat te rapporteren* | *hoe het programma veilig wordt gecontroleerd ... en wat er gemeld moet worden* | an English construction |
 | `448ae1b8` | *het gouden* | *het referentiebestand* | "golden" is a reference file here, not gold |
 | `d54931d4` | *Te kennen beperkingen* | *Beperkingen die u moet kennen* | the first correction was still stiff |
+
+**After the pass.** A review of the PR found one more fault of the same kind as rows 9 and 14, which no flag named: the
+Brother page asked the tester to report the *lengtecorrectie* (a tool length) where the English means the wire offset.
+Segment `3631bbb0` now has *draadoffset*, declared another sense. `model` is `grok-4.7, claude-opus-5-6 review fix`.
 
 **Left for a native reader.** The Agie page has both *opgave* and *job* for a job (proposal 10).
 

@@ -30,6 +30,11 @@ import tomllib
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import tool_registry  # noqa: E402
+
+EXTERNAL_TOOLS = {t["url"] for t in tool_registry.load()["tool"] if "url" in t}
+
 BANNER = "Labs evaluation build - not a released tool"
 COMMIT = re.compile(r"Build commit: <code>([^<]+)</code>")
 LINK = re.compile(r"""\b(?:href|src)\s*=\s*["']([^"']*)["']""", re.I)
@@ -186,13 +191,15 @@ def check(out: Path) -> list[str]:
             if urlsplit(src).scheme or src.startswith("//"):
                 errs.append(f"{rel}: external script not allowed: {src}")
         source_links = source_anchor_links(text)
+        tool_links = {m.group(1) for tag in ANCHOR.findall(text)
+                      if (m := HREF.search(tag)) and m.group(1) in EXTERNAL_TOOLS}
         docs = rel.parts[0] == DOCS
         for link in LINK.findall(text):
             if not link or link.startswith("#"):
                 continue
             parts = urlsplit(link)
             if parts.scheme or link.startswith("//"):
-                if link in source_links:
+                if link in source_links or link in tool_links:
                     continue
                 allowed = ALLOWED_HOSTS | (DOCS_LINK_HOSTS if docs else set())
                 if parts.scheme != "https" or parts.hostname not in allowed:
@@ -217,6 +224,11 @@ def check(out: Path) -> list[str]:
                 if not (docs and rx is HOME_PATH and DOCS_HOME_PATH.match(m.group(0))):
                     errs.append(f"{rel}: {what}: {m.group(0)!r}")
                     break
+        # External tool addresses are allowed only as exact anchor destinations.
+        if f.suffix == ".html":
+            text = ANCHOR.sub(lambda m: m.group(0).replace(HREF.search(m.group(0)).group(1), "")
+                              if HREF.search(m.group(0)) and HREF.search(m.group(0)).group(1) in EXTERNAL_TOOLS
+                              else m.group(0), text)
         known = LINK_HOSTS if f.name == LINK_SCRIPT else DOCS_TEXT_HOSTS if docs else set()
         rel_hosts = [h for h in REL_URL.findall(text) if h.rsplit(".", 1)[1].lower() not in FILE_EXT]
         for host in URL.findall(text) + rel_hosts:

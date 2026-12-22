@@ -7,19 +7,21 @@
 //! with a small letter), `.measure` the measured value, `.limit` what it is compared with, `.why` a
 //! sentence after the rule's reason, `.fix` what to do and `.cost` what that fix costs.
 //!
-//! The texts are in files by the first letter of their id, to keep each file short: a to g in
-//! en/a_to_g.rs, h to l in en/h_to_l.rs, m in en/m.rs, n to r in en/n_to_r.rs, s to w here.
+//! The texts are in files by the first letter of their id, to keep each file short: a to e in
+//! en/a_to_e.rs, f to g in en/f_to_g.rs, h to l in en/h_to_l.rs, m in en/m.rs, n to r in en/n_to_r.rs, s to w here.
 //! Provenance: our own wording; the sources that a text names are in data/mold/.
 
 use findings::catalog::{Entries, count, join};
 
-mod a_to_g;
+mod a_to_e;
+mod f_to_g;
 mod h_to_l;
 mod m;
 mod n_to_r;
 
 const PARTS: &[Entries] = &[
-    a_to_g::ENTRIES,
+    a_to_e::ENTRIES,
+    f_to_g::ENTRIES,
     h_to_l::ENTRIES,
     m::ENTRIES,
     n_to_r::ENTRIES,

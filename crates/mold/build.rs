@@ -13,6 +13,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut text = String::new();
     for (name, folder, ext) in [
         ("RULES", "rules", "json"),
+        ("MACHINES", "machines", "json"),
         ("SOURCES", "sources", "json"),
         ("OPEN_QUESTIONS", "open_questions", "json"),
         ("SKETCHES", "pictures", "svg"),

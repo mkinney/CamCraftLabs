@@ -5,8 +5,8 @@ summary: "Dutch joins the user-guide pilot and the /docs/ previews, not natively
 
 ## CamCraftLabs#921 - Dutch pilot of the user guide on the docs site
 
-**Decided.** Dutch (`nl`) is a fifth language of `pilot/docs-i18n`: the memory in `memory/nl`, the pages in
-`pages/nl`, built at the pilot's CamCraft commit (`1a74f4d42a`) with the other four, and checked by the
+**Decided.** Dutch (`nl`) is a sixth language of `pilot/docs-i18n`: the memory in `memory/nl`, the pages in
+`pages/nl`, built at the pilot's CamCraft commit (`1a74f4d42a`) with the other five, and checked by the
 `docs-i18n-pilot` job (`--lang nl`). The site lists it under CamCraft only (`/docs/camcraft/nl/`): `nl` is added to
 `LANGS` in `scripts/site/docs_lib.py` and `docs_check.py` and to `CAMCRAFT_LANGS` in the site test; the SolidCraft
 book has no nl pages. Merging publishes the pages, like the rest of `/docs/` (the `pages` job deploys `main`).

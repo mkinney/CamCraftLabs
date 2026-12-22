@@ -81,7 +81,7 @@ De offset van 0.165 mm is de voorbeeldconditie (0.25 mm draad, 0.04 mm spleet).
 2. Rijg de draad in op het startpunt, draad verticaal.
 3. Draai het programma. Laad bij de eerste `M00` de conditie en druk daarna op [START].
 4. Na de snede, bij de tweede `M00`, snijd de draad en verwijder de prop.
-5. Meet het vierkant. Meld de maat die u hebt gemeten en de draad, de spleet en de lengtecorrectie die u hebt gebruikt.
+5. Meet het vierkant. Meld de maat die u hebt gemeten en de draad, de spleet en de draadoffset die u hebt gebruikt.
 
 ## Postopties om te proberen als de besturing een woord weigert
 
