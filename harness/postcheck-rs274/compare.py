@@ -11,7 +11,8 @@ reads <canon-dir>/<path>.canon (rs274 output) and <postcheck-dir>/<path>.json (o
 report). An rs274 error is a message line followed by the text of the block it names; the block
 is found in the program by its text. Agreement requires exactly one matching source line.
 Missing or repeated block text leaves the rs274 error unlocated and does not hide any
-postcheck finding. Prints agreement, differences and unlocated errors. Empty selections exit 2;
+postcheck finding. Prints agreement, differences and unlocated errors. Empty selections and
+malformed checker findings exit 2 without replacing compare.json;
 completed comparisons exit 0: differences remain non-blocking until their results have been
 reviewed (docs/decisions/663-post-checker.md).
 """
@@ -47,6 +48,31 @@ def lines_of(program, block):
     return [i + 1 for i, l in enumerate(program.splitlines()) if want and l.strip().upper() == want]
 
 
+def read_report(path, line_count):
+    """Validate every consumed finding field before filtering by severity."""
+    try:
+        report = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(report, dict) or not isinstance(report.get("findings"), list):
+            raise ValueError("findings must be an array in a report object")
+        for index, finding in enumerate(report["findings"], 1):
+            reason = None
+            if not isinstance(finding, dict):
+                reason = "must be an object"
+            elif finding.get("severity") not in ("error", "warning"):
+                reason = "severity must be error or warning"
+            elif type(finding.get("line")) is not int or not 1 <= finding["line"] <= line_count:
+                reason = "line must be an integer within the program's 1-based lines"
+            elif not isinstance(finding.get("check"), str) or not finding["check"].strip():
+                reason = "check must be a nonempty string"
+            elif not isinstance(finding.get("message"), str):
+                reason = "message must be a string"
+            if reason:
+                raise ValueError(f"finding {index}: {reason}")
+    except (OSError, ValueError) as error:
+        raise ValueError(f"invalid checker report {path}: {error}") from error
+    return report
+
+
 def compare(root, rel, canon_dir, pc_dir):
     program = (root / rel).read_text(errors="replace")
     canon_path = canon_dir / (rel + ".canon")
@@ -54,7 +80,7 @@ def compare(root, rel, canon_dir, pc_dir):
     if not canon_path.exists() or not pc_path.exists():
         return {"program": rel, "missing": [str(p) for p in (canon_path, pc_path) if not p.exists()]}
     errs = rs274_errors(canon_path.read_text(errors="replace"))
-    report = json.loads(pc_path.read_text())
+    report = read_report(pc_path, len(program.splitlines()))
     pc = [f for f in report["findings"] if f["severity"] == "error"]
     pc_lines = {f["line"] for f in pc}
     both, rs_only, unlocated, matched = [], [], [], set()
@@ -99,7 +125,11 @@ def main(argv):
     if not rels:
         print("postcheck: no programs selected; add a program path to the list", file=sys.stderr)
         return 2
-    results = [compare(root, r, canon_dir, pc_dir) for r in rels]
+    try:
+        results = [compare(root, r, canon_dir, pc_dir) for r in rels]
+    except (OSError, ValueError) as error:
+        print(f"postcheck: {error}", file=sys.stderr)
+        return 2
     for r in results:
         if "missing" in r:
             print(f"== {r['program']}: missing {', '.join(r['missing'])}")

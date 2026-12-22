@@ -1,0 +1,43 @@
+# Refused checker reports in rs274 comparisons
+
+The saved-report comparison command validates checker findings before counting
+errors:
+
+```sh
+python3 -I harness/postcheck-rs274/compare.py programs programs.txt out/canon out/postcheck
+```
+
+Each selected program needs its checker report at
+`out/postcheck/<program>.json`. The report must be a JSON object with a
+`findings` array. Every finding, including warnings, needs:
+
+- `severity`: exactly `error` or `warning`, matching the checker CLI.
+- `line`: an integer from 1 through the program's number of source lines.
+- `check`: a nonempty string identifying the check.
+- `message`: a string.
+
+For example, a saved finding with `"severity": "Error"` used to disappear
+from the error count. It now refuses comparison rather than printing zero
+checker errors. JSON decoding errors, malformed finding records and invalid
+line numbers are also refused. Additional report and finding fields remain
+accepted; this validates the fields used for comparison, not the complete
+Rust report schema. Coverage and citation contents are not validated here.
+
+An invalid checker report returns status 2 and names its path and, for finding
+errors, its 1-based array position and invalid field. No program comparison
+summary is printed and `compare.json` is neither created nor replaced. An
+existing `compare.json` therefore still describes the previous run: callers
+must check the command's exit status before consuming it.
+
+Regenerate an invalid report using the checker CLI and the same program input,
+then retry the comparison. Do not relabel an unknown severity to suppress an
+error. Valid warnings remain excluded from the error count; valid error
+differences still return status 0 under the harness's existing non-blocking
+comparison policy. A successful comparison does not establish machine safety,
+report freshness or that both tools diagnosed the same cause.
+
+The regressions use synthetic programs and JSON, without running LinuxCNC:
+
+```sh
+python3 -I -m unittest discover -s harness/postcheck-rs274 -p 'test_*.py'
+```
