@@ -12,22 +12,25 @@ report). An rs274 error is a message line followed by the text of the block it n
 is found in the program by its text. Agreement requires exactly one matching source line.
 Missing or repeated block text leaves the rs274 error unlocated and does not hide any
 postcheck finding. Prints agreement, differences and unlocated errors. Empty selections and
-missing evidence exit 2; completed comparisons exit 0 even on differences. Tool disagreements
-remain non-blocking (docs/decisions/663-post-checker.md).
+malformed checker findings exit 2 without replacing compare.json; missing evidence exits 2.
+Completed comparisons exit 0 even on differences, which remain non-blocking
+(docs/decisions/663-post-checker.md).
 """
 
 import json
+import math
 import re
 import sys
 from pathlib import Path
 
 CANON = re.compile(r"^\s*\d+\s+N\.\.\.\.\.\s")
+MAX_JSON_DEPTH = 128
 
 
 def rs274_errors(text):
     """(message, block) pairs from rs274 output: non-canonical lines come in pairs."""
     out, pending = [], None
-    for line in text.splitlines():
+    for line in source_lines(text):
         s = line.strip()
         if CANON.match(line) or s in ("", "executing"):
             continue
@@ -42,9 +45,79 @@ def rs274_errors(text):
 
 
 def source_lines(program):
+    """Rust str::lines boundaries: LF/CRLF, without a trailing empty line."""
+    lines = program.split("\n")
+    return lines[:-1] if lines[-1] == "" else lines
+
+
+def unique_object(pairs):
+    """Reject ambiguous JSON objects, including objects in extra metadata."""
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate object key")
+        result[key] = value
+    return result
+
+
+def refuse_constant(value):
+    raise ValueError("non-finite JSON number")
+
+
+def validate_json_values(value, depth=0):
+    """Require finite JSON numbers and Unicode scalar strings throughout."""
+    if depth > MAX_JSON_DEPTH:
+        raise ValueError(f"JSON nesting exceeds supported depth {MAX_JSON_DEPTH}")
+    if isinstance(value, str):
+        value.encode("utf-8")
+    elif isinstance(value, float) and not math.isfinite(value):
+        raise ValueError("non-finite JSON number")
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            validate_json_values(key, depth + 1)
+            validate_json_values(item, depth + 1)
+    elif isinstance(value, list):
+        for item in value:
+            validate_json_values(item, depth + 1)
+
+
+def read_report(path, line_count):
+    """Validate every consumed finding field before filtering by severity."""
+    try:
+        report = json.loads(path.read_text(encoding="utf-8"),
+                            object_pairs_hook=unique_object, parse_constant=refuse_constant)
+        try:
+            validate_json_values(report)
+        except UnicodeEncodeError as error:
+            raise ValueError("invalid Unicode string") from error
+        if not isinstance(report, dict) or not isinstance(report.get("findings"), list):
+            raise ValueError("findings must be an array in a report object")
+        for index, finding in enumerate(report["findings"], 1):
+            reason = None
+            if not isinstance(finding, dict):
+                reason = "must be an object"
+            elif finding.get("severity") not in ("error", "warning"):
+                reason = "severity must be error or warning"
+            elif type(finding.get("line")) is not int or not 1 <= finding["line"] <= line_count:
+                reason = "line must be an integer within the program's 1-based lines"
+            elif not isinstance(finding.get("check"), str) or not finding["check"].strip():
+                reason = "check must be a nonempty string"
+            elif not isinstance(finding.get("message"), str):
+                reason = "message must be a string"
+            if reason:
+                raise ValueError(f"finding {index}: {reason}")
+    except RecursionError as error:
+        raise ValueError(f"invalid checker report {path}: JSON nesting exceeds supported depth "
+                         f"{MAX_JSON_DEPTH}") from error
+    except (OSError, ValueError) as error:
+        raise ValueError(f"invalid checker report {path}: {error}") from error
+    return report
+
+
+def source_index(program):
     """Index normalized nonempty blocks, preserving every 1-based candidate line."""
     index = {}
-    for number, line in enumerate(program.splitlines(), 1):
+    for number, line in enumerate(source_lines(program), 1):
         block = line.strip().upper()
         if block:
             index.setdefault(block, []).append(number)
@@ -52,16 +125,18 @@ def source_lines(program):
 
 
 def compare(root, rel, canon_dir, pc_dir):
-    program = (root / rel).read_text(errors="replace")
+    with (root / rel).open(encoding="utf-8", errors="replace", newline="") as source:
+        program = source.read()
     canon_path = canon_dir / (rel + ".canon")
     pc_path = pc_dir / (rel + ".json")
-    if not canon_path.exists() or not pc_path.exists():
+    report = read_report(pc_path, len(source_lines(program))) if pc_path.exists() else None
+    if not canon_path.exists() or report is None:
         return {"program": rel, "missing": [str(p) for p in (canon_path, pc_path) if not p.exists()]}
-    errs = rs274_errors(canon_path.read_text(errors="replace"))
-    report = json.loads(pc_path.read_text())
+    with canon_path.open(encoding="utf-8", errors="replace", newline="") as canon:
+        errs = rs274_errors(canon.read())
     pc = [f for f in report["findings"] if f["severity"] == "error"]
     pc_lines = {f["line"] for f in pc}
-    index = source_lines(program)
+    index = source_index(program)
     both, rs_only, unlocated, matched = [], [], [], set()
     for message, block in errs:
         lines = index.get(block.strip().upper(), [])
@@ -105,7 +180,11 @@ def main(argv):
     if not rels:
         print("postcheck: no programs selected; add a program path to the list", file=sys.stderr)
         return 2
-    results = [compare(root, r, canon_dir, pc_dir) for r in rels]
+    try:
+        results = [compare(root, r, canon_dir, pc_dir) for r in rels]
+    except (OSError, ValueError) as error:
+        print(f"postcheck: {error}", file=sys.stderr)
+        return 2
     for r in results:
         if "missing" in r:
             print(f"== {r['program']}: missing {', '.join(r['missing'])}")

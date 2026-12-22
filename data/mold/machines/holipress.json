@@ -1,0 +1,58 @@
+{
+  "name": "HoliPress V1.3",
+  "kind": "machine",
+  "values": {
+    "shot": {
+      "max": 16,
+      "unit": "cm3",
+      "src": "holipress",
+      "page": "PDF p. 5",
+      "checked": true
+    },
+    "mold_height": {
+      "min": 0,
+      "max": 190,
+      "unit": "mm",
+      "text": "under the barrel",
+      "src": "holipress",
+      "page": "PDF p. 5",
+      "checked": true
+    },
+    "orifice": {
+      "max": 3,
+      "unit": "mm",
+      "text": "standard",
+      "src": "holipress",
+      "page": "PDF p. 5",
+      "checked": true
+    },
+    "heat": {
+      "max": 300,
+      "unit": "C",
+      "text": "400 W",
+      "src": "holipress",
+      "page": "PDF p. 5",
+      "checked": true
+    },
+    "piston": {
+      "max": 16,
+      "unit": "mm",
+      "text": "hand lever",
+      "src": "holipress",
+      "page": "PDF p. 5",
+      "checked": true
+    },
+    "mold_material": {
+      "text": "machined aluminium or steel molds up to about 5,000 parts; printed molds up to about 100",
+      "src": "holipress",
+      "page": "PDF p. 8",
+      "checked": true
+    },
+    "frame": {
+      "text": "aluminium frames for printed molds, 100 x 60 x 40 mm",
+      "src": "holipress",
+      "page": "PDF p. 10",
+      "checked": true
+    }
+  }
+}
