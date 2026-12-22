@@ -52,6 +52,10 @@ while IFS= read -r f || [ -n "$f" ]; do
   printf '%s\n' "$f"
 done < "$list" > "$programs"
 list=$programs
+if [ ! -s "$list" ]; then
+  echo "postcheck: no programs selected; add a program path to the list" >&2
+  exit 2
+fi
 
 (cd "$repo" && cargo build -q --release -p camcraft-postcheck --example postcheck)
 bin=$repo/target/release/examples/postcheck
