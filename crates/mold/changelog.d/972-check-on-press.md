@@ -1,0 +1,1 @@
+- `mold check --machine ID` and the browser part-check page check one cavity of the part on an injection press (MOLD-SHOT, MOLD-CLAMP, MOLD-SIZE), with the shot's share of the press's capacity; the sprue and runner are not counted, so a shot below the range is a note.

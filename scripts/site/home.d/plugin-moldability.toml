@@ -1,0 +1,6 @@
+# Home page entry (CamCraftLabs#997).
+group = "plugins"
+order = 20
+name = "Moldability for SolidCraft"
+line = "The mold checks in a SolidCraft panel, with buttons that add draft and round sharp inside corners."
+plugin = "moldability"

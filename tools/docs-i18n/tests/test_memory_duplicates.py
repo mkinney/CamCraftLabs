@@ -25,7 +25,7 @@ class DuplicateMemoryFields(unittest.TestCase):
                     original = json.dumps(record) + '\n' + bad
                     with open(path, 'w', encoding='utf-8') as fh:
                         fh.write(original)
-                    with self.assertRaisesRegex(ValueError, 'page.jsonl line 2: duplicate memory field: ' + field):
+                    with self.assertRaisesRegex(ValueError, 'page.jsonl line 2: duplicate memory field: ' + repr(field)):
                         Memory(folder, 'de')
                     with open(path, encoding='utf-8') as fh:
                         self.assertEqual(fh.read(), original)

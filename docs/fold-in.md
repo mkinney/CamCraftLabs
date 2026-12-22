@@ -1,5 +1,7 @@
 # Fold-in guide: camcraft-nclint, camcraft-ncfacts and camcraft-clcheck
 
+**Status, 2026-12-21:** `camcraft-nclint` has moved. CamCraft has it as `crates/nclint` (NeoTech/Camcraft#6899), with changes of its own, and the fold-in check no longer copies it. A change to the Labs crate reaches CamCraft only through a CamCraft PR. The steps below still hold for the other two crates.
+
 For the maintainer of [NeoTech/Camcraft](https://github.com/NeoTech/Camcraft). The work is CamCraftLabs#10 and CamCraftLabs#23/#95; the decisions are in [10-foldin-crates.md](decisions/10-foldin-crates.md) and [23-multiaxis-catalog-foldin.md](decisions/23-multiaxis-catalog-foldin.md). Three crates are ready to copy into CamCraft's `crates/`:
 
 | Crate | What it does | Public API |

@@ -28,7 +28,7 @@ FORM = LABS + "/issues/new?"  # .github/ISSUE_TEMPLATE/docs-feedback.yml
 BANNER_EN = ("**Work in progress.** This is a translation preview, not the official documentation. For the real "
              "docs, go to <{url}>.")
 FOOTER_EN = "**Suggest a change:** [fix the translation]({t}) or [fix the English text]({c})."
-LANGS = {"zh-CN": "简体中文", "de": "Deutsch", "fr": "Français", "ro": "Română", "ja": "日本語"}
+LANGS = {"zh-CN": "简体中文", "de": "Deutsch", "fr": "Français", "ro": "Română", "ja": "日本語", "sv": "Svenska"}
 SITE = "docs"
 
 

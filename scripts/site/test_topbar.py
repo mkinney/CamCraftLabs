@@ -66,6 +66,8 @@ def build(out: Path, tools=None) -> None:
         ex.mkdir()
         (ex / "index.html").write_text(sl.page("examples", '<a href="p1.html">p1</a>', COMMIT, depth=2))
         (ex / "p1.html").write_text(EXAMPLE)
+    (out / "docs").mkdir()
+    (out / "docs/index.html").write_text(sl.page("docs", "<p>translations</p>", COMMIT))
     tb.inject_site(out, tools)
     versions.Versions(out).apply()
 
@@ -86,7 +88,7 @@ class TopBarSiteTests(unittest.TestCase):
     def test_every_page_has_the_bar_exactly_once_with_every_tool(self):
         tools = tb.web_tools()
         self.assertEqual([t for t, _ in tools],
-                         ["nclint-web", "postcheck-web", "formulas-web", "machinability", "moldability", "support"])
+                         ["nclint-web", "postcheck-web", "formulas-web", "machinability", "moldability", "https://mkinney.github.io/nc2sc/", "docs", "support"])
         for page in self.pages:
             rel = page.relative_to(self.out)
             html = page.read_text(encoding="utf-8")
@@ -96,7 +98,8 @@ class TopBarSiteTests(unittest.TestCase):
                 bar = tb.bar_of(html)
                 up = "../" * (len(rel.parts) - 1)
                 for tool_id, label in tools:
-                    self.assertIn(f'<a href="{up}{tool_id}/"', bar)
+                    href = tool_id if tool_id.startswith("https://") else f"{up}{tool_id}/"
+                    self.assertIn(f'<a href="{href}"', bar)
                     self.assertIn(f">{label}</a>", bar)
                 self.assertIn(f'href="{up or "./"}"', bar)
                 self.assertIn('href="https://github.com/mkinney/CamCraftLabs"', bar)

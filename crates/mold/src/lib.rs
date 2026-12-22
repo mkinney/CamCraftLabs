@@ -84,6 +84,7 @@ pub mod page;
 pub mod parting;
 pub mod picture;
 mod picture_size;
+pub mod press;
 mod rect;
 pub mod render_cli;
 pub mod rib_limits;

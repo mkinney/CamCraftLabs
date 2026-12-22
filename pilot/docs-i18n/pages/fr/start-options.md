@@ -21,7 +21,7 @@ Une option peut suivre sous la forme `--option value` ou `--option=value`. Une o
 | `--gpu-backend` | `dx12`, `metal`, `vulkan` ou `gl` | `CAMCRAFT_GPU_BACKEND` | automatique | Essayez d'abord ce système graphique. |
 | `--gpu` | partie d'un nom d'adaptateur | `CAMCRAFT_GPU` | automatique | Utilise la carte graphique dont le nom contient ce texte. |
 | `--mcp-port` | numéro de port | `CAMCRAFT_MCP_PORT` | désactivé | Ouvre le serveur MCP pour les agents IA sur ce port local. |
-| `--mcp-idle-timeout` | secondes entières (u64) | `CAMCRAFT_MCP_IDLE_TIMEOUT` | `300` | Délai d'inactivité des clients MCP en direct et des clients de lien d'interface authentifiés. `0` désactive l'expiration. Le hello du lien d'interface garde son délai de cinq secondes. |
+| `--mcp-idle-timeout` | secondes entières (u64) | `CAMCRAFT_MCP_IDLE_TIMEOUT` | `300` | Délai d'inactivité des clients MCP actifs et des clients authentifiés du lien d'interface. `0` désactive l'expiration. Le hello du lien d'interface garde son délai de cinq secondes. |
 | `--no-activate` | aucune | aucune | désactivé | Affiche la fenêtre mais n'en fait pas la fenêtre au premier plan. La fenêtre qui a le focus le garde. |
 | `--minimized` | aucune | aucune | désactivé | Démarre avec la fenêtre réduite. Elle ne prend pas le focus et ne couvre aucune autre fenêtre. Cela définit aussi `--no-activate`. |
 | `--read-only` | aucune | aucune | désactivé | Ouvre le fichier de projet en lecture seule. Enregistrer n'écrit pas sur le fichier : cela ouvre Enregistrer sous, qui écrit votre propre copie. La barre de titre indique lecture seule. Les modifications sont permises. Un fichier de modèle est importé comme d'habitude. |

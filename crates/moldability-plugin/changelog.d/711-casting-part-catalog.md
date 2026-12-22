@@ -1,0 +1,1 @@
+- Move casting-part draft, cored-hole, wall, citation and qualifier messages into stable English catalog keys, preserving the existing output and English fallback. Collect independent English catalog fragments without a shared registry.

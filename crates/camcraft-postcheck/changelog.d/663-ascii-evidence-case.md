@@ -1,0 +1,1 @@
+- Preserve distinct Unicode block text when locating saved interpreter errors; only ASCII letter case is normalized.
