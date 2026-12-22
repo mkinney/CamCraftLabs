@@ -1,8 +1,6 @@
 ---
 issue: 1059
-summary: "MOLD-WALL-UNIFORM rows stay the same for every order of the triangles and at scale 0.85 to 2: face ids are mapped to their places in the file, the steps of one row are the steps of one feature or of the same step sampled on faces of one kind, and a face of one row stands on two or more steps of its group or a share of them; the medallion
-of CamCraftLabs#970 keeps the taper of its rim wall as a row of its own, 4 known-answer rows in
-place of 3"
+summary: "MOLD-WALL-UNIFORM rows stay the same for every order of the triangles and at scale 0.85 to 2: face ids are mapped to their places in the file, the steps of one row are the steps of one feature or of the same step sampled on faces of one kind, and a face of one row stands on two or more steps of its group or a share of them; the medallion of CamCraftLabs#970 keeps the taper of its rim wall as a row of its own, 4 known-answer rows in place of 3"
 ---
 
 ## CamCraftLabs#1059 - the flutes of a cup are one row only for some triangle orders and sizes
