@@ -2,7 +2,7 @@
 //! (thickest - thinnest) / nominal, against the limit of the resin's family. The main walls are
 //! the regions of like thickness in the wall measures of `sample::Field`, without ribs, bosses,
 //! thick sections (MOLD-THICK), marked flow leaders and regions too small to be a main wall, and
-//! without a length through a solid part, where the inside ball nowhere fills the ray.
+//! without a length through a solid part, where the inside ball nowhere fills the ray (`solid`).
 //! The taper that the required draft gives a wall along the pull is not variation.
 //! Provenance: our own geometry; the limits and their source (Bayer, pp. 20-22) are in
 //! data/mold/rules.json, the resin families in data/mold/materials.json.
@@ -13,13 +13,15 @@ use crate::draft::{Needs, is_inside};
 use crate::hit::{Hit, HitSpec, face_list, hit, p3};
 use crate::material::{Family, Material};
 use crate::rules::Rules;
-use crate::sample::{Field, ball_fits, dist};
+use crate::sample::{Field, dist};
 use crate::settings::Settings;
 use crate::topo::{cluster, middle};
 use findings::Severity;
 use machinability::brep::Brep;
 use machinability::geom::{Mesh, V, dot, scale, sub};
 use std::collections::{BTreeMap, BTreeSet};
+
+mod solid;
 
 const RULE: &str = "MOLD-WALL-VAR";
 /// The two skins of a main wall are within about 14 degrees of parallel (our own choice: a
@@ -35,9 +37,6 @@ const LIKE_SLOPE: f64 = 0.05;
 const LIKE_MOST: f64 = 0.1;
 /// This share of a region's samples at each end is left out of its range (stray measures).
 const STRAY: f64 = 0.02;
-/// In a main wall the inside ball reaches at least this share of the ray somewhere: it touches
-/// both skins. Where it nowhere does, the ray is a length through a solid part (our own choice).
-const FILLS: f64 = 0.9;
 /// A skin within about 14 degrees of the pull is the side of a wall along it (our own choice).
 const ALONG: f64 = 0.25;
 
@@ -137,17 +136,6 @@ fn drafted(p: &Part, walls: &[(usize, f64, V)]) -> Vec<Wall> {
         .collect()
 }
 
-/// True when the inside ball fills the wall somewhere in a region of (sample, thickness), stray
-/// samples aside. The mesh decides: the ball of the field is too large on wide samples.
-fn is_wall(p: &Part, region: &[(usize, f64)]) -> bool {
-    let stray = (STRAY * region.len() as f64) as usize;
-    let full = |&&(i, t): &&(usize, f64)| {
-        let s = &p.field.samples[i];
-        p.field.ball[i] >= FILLS * t && ball_fits(p.mesh, s.p, s.n, FILLS * t)
-    };
-    region.iter().filter(full).nth(stray).is_some()
-}
-
 /// The main wall regions of the part.
 pub fn regions(rules: &Rules, p: &Part, leaders: &[usize]) -> Result<Vec<Region>, String> {
     let field = p.field;
@@ -183,7 +171,7 @@ pub fn regions(rules: &Rules, p: &Part, leaders: &[usize]) -> Result<Vec<Region>
         .filter(|g| g.len() as f64 >= pad * walls.len() as f64)
         .filter(|g| {
             let region: Vec<_> = g.iter().map(|&k| (walls[k].0, walls[k].1)).collect();
-            is_wall(p, &region)
+            solid::is_wall(p, &region)
         })
         .filter_map(|g| {
             let walls: Vec<Wall> = g.iter().map(|&k| measures[k]).collect();
