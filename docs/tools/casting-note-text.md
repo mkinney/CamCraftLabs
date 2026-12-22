@@ -15,7 +15,7 @@ pour and preheat values reported explicitly, use `--process zamak-gravity
 --material zamak-3` instead.
 
 The 12 stable `cast_note.*` ids are in
-`crates/mold/src/catalog/en/a_to_g.rs`. Named placeholders must survive a
+`crates/mold/src/catalog/en/a_to_e.rs`. Named placeholders must survive a
 reviewed translation. Missing or unknown languages fall back to English.
 `crates/mold/tests/catalog.rs` now guards `cast_notes.rs` against inline text.
 

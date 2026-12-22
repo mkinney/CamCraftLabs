@@ -1,0 +1,11 @@
+{
+  "description": "CamCraftLabs#989: Tidy history on the one-body rows part (a box, two holes, two patterns, all with default names): the five steps get names, no folder is made, and the part measures as before.",
+  "design": "rows.sc",
+  "steps": [
+    {"entry": "tidy", "params": {}, "expect": {"applied": false, "folders": []}},
+    {"entry": "tidy-apply", "params": {}, "expect": {"applied": true, "renamed": 5, "folders": 0}},
+    {"command": "inspect.measure", "same_as": "rows.sc"},
+    {"command": "document.inspect", "params": {"timeline": "summary", "bodies": false},
+     "expect": {"timeline_folders": []}}
+  ]
+}

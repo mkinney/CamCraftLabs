@@ -2,7 +2,7 @@
 >
 > **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/contour-whole-model.md>.
 
-# 整个模型上的 2D 轮廓
+# 整个模型上的 2D Contour
 
 > 此页面为机器翻译，尚无母语人士校对。如与英文页面不一致，以英文页面为准。
 
@@ -22,10 +22,10 @@
 
 ## 轮廓给出的提示
 
-- "the outline changes between Z a and Z b but has no floor level there"（外形在 Z a 和 Z b 之间变化，但那里没有底面层）：两个深度带之间的侧壁没有刀具可以避开零件的层面。该侧壁不被切削。请使用更小的每层切深。
+- "the outline changes between Z a and Z b but has no floor level there"（外形在 Z a 和 Z b 之间变化，但那里没有底面层）：两个深度带之间的侧壁没有可供刀具避开零件的层面。该侧壁不被切削。请使用更小的每层切深。
 - "the ring at (x, y) has no floor level between Z a and Z b"（(x, y) 处的环在 Z a 和 Z b 之间没有底面层）：同样的情形，针对切削其他外形的带中的某一个外形。
 - "stock stays near (x, y) between the sweeps of two outlines"（两个外形的扫过区域之间，(x, y) 附近留有毛坯）：轮廓不会清除围绕两个外形的走刀之间的毛坯。
-- "levels below skipped"（跳过下方层面）：外形终止于实心的零件材料上，且之后没有带切削其下方的层面。在零件无法剖切的地方，轮廓改为按名称在该处停止。向下变窄的内孔不会给出这样的提示：更窄的内孔在下一个带中切削。
+- "levels below skipped"（跳过下方层面）：外形终止于实心的零件材料上，且之后没有带切削其下方的层面。在零件无法剖切的地方，轮廓改为在该处停止，并在提示中明确指出。向下变窄的内孔不会给出这样的提示：更窄的内孔在下一个带中切削。
 
 ---
 

@@ -1,1 +1,0 @@
-- Move rubber hole, corner and parting-edge messages into the English catalog with stable ids and English fallback; preserve their wording and checks.

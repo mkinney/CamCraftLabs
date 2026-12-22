@@ -1,4 +1,5 @@
-"""Tests of the translated docs previews of the Labs site (CamCraftLabs#768): docs_site.py, docs_md.py, docs_check.py.
+"""Tests of the translated docs previews of the Labs site (CamCraftLabs#768): docs_site.py, docs_check.py
+(docs_md.py: test_docs_render.py).
 
 Provenance: our own tests. The owner's rules: a work-in-progress banner first on each page, a "Suggest a change"
 footer last, robots noindex, a canonical link to the official page, no broken internal link, everything escaped.
@@ -19,13 +20,13 @@ import build_site as bs  # noqa: E402
 import check_site as cs  # noqa: E402
 import docs_check as dc  # noqa: E402
 import docs_lib as dl  # noqa: E402
-import docs_md  # noqa: E402
 import docs_site as ds  # noqa: E402
+import home  # noqa: E402
 import sitelib as sl  # noqa: E402
 
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
 LANGS = ("zh-CN", "de", "fr")  # both pilots
-CAMCRAFT_LANGS = LANGS + ("ro",)  # the user guide also in Romanian (CamCraftLabs#883)
+CAMCRAFT_LANGS = LANGS + ("ro", "ja", "sv", "nl")  # the user guide only (CamCraftLabs#883, #922, #920, #921)
 CAMCRAFT_PAGES = ("agie-wire-edm", "brother-hs70a-first-test", "contour-whole-model", "solidcraft-camcraft-mcp",
                   "start-options", "themes", "vendor-fixtures", "work-origin")
 SOLIDCRAFT_PAGES = ("introduction", "guide/getting-started", "guide/design-approach", "guide/parameters")
@@ -70,7 +71,7 @@ class PilotSiteTests(unittest.TestCase):
         want += [f"docs/camcraft/{lang}" for lang in CAMCRAFT_LANGS] + [f"docs/solidcraft/{lang}" for lang in LANGS]
         want += [f"docs/{p}/{lang}/{name}" for p, lang, name, _ in self.translated()]
         self.assertEqual(got, sorted(want))
-        self.assertEqual(len(list(self.translated())), 44)
+        self.assertEqual(len(list(self.translated())), 68)
 
     def test_the_output_check_passes(self):
         self.assertEqual(dc.check(self.out), [])
@@ -127,6 +128,12 @@ class PilotSiteTests(unittest.TestCase):
         # A language of one pilot only: listed under that project; the joint banner has the languages of both.
         self.assertIn('<a href="camcraft/ro/">', html)
         self.assertNotIn('<a href="solidcraft/ro/">', html)
+        self.assertIn('<a href="camcraft/ja/">', html)
+        self.assertNotIn('<a href="solidcraft/ja/">', html)
+        self.assertIn('<a href="camcraft/sv/">', html)
+        self.assertNotIn('<a href="solidcraft/sv/">', html)
+        self.assertIn('<a href="camcraft/nl/">', html)
+        self.assertNotIn('<a href="solidcraft/nl/">', html)
         for home in (dl.CAMCRAFT.home, dl.SOLIDCRAFT.home):
             self.assertIn(f'href="{home}"', html)
         self.assertIn("not affiliated with Tangency Labs", html)
@@ -195,8 +202,8 @@ class PilotSiteTests(unittest.TestCase):
                 self.assertIn(f"docs/index.html: {what}", cs.check(self.out))
 
     def test_the_front_page_links_the_docs(self):
-        html = bs.index_html([], "owner/labs", COMMIT)
-        self.assertIn('<a href="docs/">Translated docs (unofficial preview)</a>', html)
+        html = home.render([], {}, {}, {}, [("de", "Deutsch")], "owner/labs", COMMIT)
+        self.assertIn('<a class="tool" href="docs/">Translated docs</a>', html)
 
 
 DE_BANNER = "**In Arbeit.** Die offizielle Dokumentation finden Sie unter <{url}>."
@@ -319,82 +326,6 @@ class BuildRefusesTests(unittest.TestCase):
                     self.assertTrue(any(what in e for e in dc.check(out)), dc.check(out))
             page.write_text(good)
             self.assertEqual(dc.check(out), [])
-
-
-class EscapingTests(unittest.TestCase):
-    def render(self, text: str) -> str:
-        page = dl.Page(dl.CAMCRAFT, "de", "a.md", "docs/camcraft/de/a")
-        return dl.render(page, text, {}, page.site)[0]
-
-    def test_raw_html_is_text(self):
-        html = self.render('<script>alert(1)</script>\n\nA <b onclick="x">b</b> <iframe src="x"></iframe>.\n')
-        self.assertNotIn("<script", html)
-        self.assertNotIn("<b ", html)
-        self.assertNotIn("<iframe", html)
-        self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", html)
-        self.assertIn("&lt;b onclick=", html)
-
-    def test_pictures_in_html_lose_their_attributes(self):
-        html = self.render('<img src="x.png" alt="a &quot;b&quot; &lt;c&gt;" onerror="alert(1)">\n')
-        self.assertNotIn("<img", html)
-        self.assertNotIn("onerror", html)
-        self.assertIn('href="https://github.com/NeoTech/Camcraft/blob/main/docs/user-guide/x.png"', html)
-        self.assertIn('a "b" &lt;c&gt; (x.png)</a>', html)
-        # A tag that the picture rule cannot read whole stays text.
-        html = self.render('<img src="x.png" alt="<c>" onerror="alert(1)">\n')
-        self.assertNotIn("<img", html)
-        self.assertIn("&lt;img src=", html)
-
-    def test_relative_links_to_folders_and_files_outside_the_docs(self):
-        def link(p, page, url):
-            return dl.official_link(p, "de", page, url, {})
-        self.assertEqual(link(dl.CAMCRAFT, "a.md", "../app/"), "https://github.com/NeoTech/Camcraft/tree/main/docs/app")
-        self.assertEqual(link(dl.SOLIDCRAFT, "introduction.md", "app/"), "https://docs.solidcraft.io/app/")
-        self.assertEqual(link(dl.SOLIDCRAFT, "guide/a.md", "../../../../crates/x.rs#L1"),
-                         "https://github.com/tangency-labs/solidcraft/blob/main/crates/x.rs#L1")
-        self.assertIsNone(link(dl.CAMCRAFT, "a.md", "../../../../outside.md"))
-        self.assertIsNone(link(dl.CAMCRAFT, "a.md", "mailto:someone"))
-
-    def test_only_https_links_and_anchors_without_attributes(self):
-        html = self.render('[a](javascript:alert(1)) [b](http://x.example/) [c](https://x.example/"onmouseover=y)\n\n'
-                           '<a id="ok"></a>\n\n<a id="x" onclick="y"></a>\n')
-        self.assertNotIn("javascript:", html.replace("&lt;", ""))
-        self.assertNotIn('href="http://', html)
-        self.assertNotIn('"onmouseover', html)
-        self.assertIn('<span id="ok"></span>', html)
-        self.assertIn("&lt;a id=&quot;x&quot; onclick=", html.replace('"', "&quot;"))
-
-    def test_code_tables_and_headings_are_escaped(self):
-        html = self.render('# a"b<c\n\n```html\n</code></pre><script>x</script>\n```\n\n| a | b |\n|---|---|\n'
-                           '| <i>x</i> | `<y>` |\n')
-        self.assertIn('<h1 id="abc">a&quot;b&lt;c</h1>', html.replace("a\"b", "a&quot;b"))
-        self.assertIn("&lt;/code&gt;&lt;/pre&gt;&lt;script&gt;", html)
-        self.assertIn("<td>&lt;i&gt;x&lt;/i&gt;</td><td><code>&lt;y&gt;</code></td>", html)
-
-
-class MarkdownTests(unittest.TestCase):
-    def render(self, text: str) -> str:
-        return docs_md.Renderer(lambda u: u, lambda s, a: a).render(text)
-
-    def test_lists(self):
-        html = self.render("3. one\n   - a\n   - b\n4. two\n\n- x\n\n- y\n")
-        self.assertIn('<ol start="3">\n<li>one\n<ul>\n<li>a</li>\n<li>b</li>\n</ul></li>\n<li>two</li>\n</ol>', html)
-        self.assertIn("<ul>\n<li><p>x</p></li>\n<li><p>y</p></li>\n</ul>", html)
-
-    def test_inline(self):
-        html = self.render("**bold** *em* _em_ snake_case_name `a*b*c` [t](u) <https://x.example/> a\\*b\n")
-        self.assertEqual(html, '<p><strong>bold</strong> <em>em</em> <em>em</em> snake_case_name <code>a*b*c</code> '
-                               '<a href="u">t</a> <a href="https://x.example/">https://x.example/</a> a*b</p>')
-
-    def test_table_alignment_and_pipes_in_code(self):
-        html = self.render("| a | b |\n|:--|--:|\n| `x|y` | 2 |\n")
-        self.assertIn('<td class="al-left"><code>x|y</code></td><td class="al-right">2</td>', html)
-
-    def test_heading_ids_like_github(self):
-        r = docs_md.Renderer(lambda u: u, lambda s, a: a)
-        r.render("# Part\n\n## Part\n\n## 起始页\n")
-        self.assertEqual(r.ids, ["part", "part-1", "起始页"])
-        self.assertEqual(r.title, "Part")
 
 
 if __name__ == "__main__":

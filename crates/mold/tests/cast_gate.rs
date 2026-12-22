@@ -34,6 +34,7 @@ fn made(process: &str, metal: &str, crucible_cm3: Option<f64>) -> Made {
         gate_at: None,
         cosmetic_faces: Vec::new(),
         gate: Default::default(),
+        open_mold: false,
     };
     make("thick.brep.json", &make_common::part("thick"), &s)
         .unwrap_or_else(|e| panic!("thick by {process}: {e}"))

@@ -6,7 +6,7 @@
 
 > Cette page est une traduction automatique. Aucun locuteur natif ne l'a encore relue. En cas de différence avec la page anglaise, la page anglaise fait foi.
 
-Le post `brother-hs-wire.cps` ("Brother HS Wire EDM", post d'électro-érosion à fil) et le fichier machine `brother-hs70a.mch` ("Brother HS-70A") sont écrits d'après les manuels Brother, et non d'après une commande en fonctionnement (#7518). Personne n'a encore exécuté leur sortie sur une HS-70A. Cette page indique au premier testeur comment vérifier le programme en toute sécurité, étape par étape, et ce qu'il faut signaler.
+Le post `brother-hs-wire.cps` ("Brother HS Wire EDM") et le fichier machine `brother-hs70a.mch` ("Brother HS-70A") sont écrits d'après les manuels Brother, et non d'après une commande en fonctionnement (#7518). Personne n'a encore exécuté leur sortie sur une HS-70A. Cette page indique au premier testeur comment vérifier le programme en toute sécurité, étape par étape, et ce qu'il faut signaler.
 
 Les sources et la page de chaque fait figurent dans `docs/decisions/7518-brother-hs-wire-post.md`.
 
@@ -42,7 +42,7 @@ M02
 %
 ```
 
-Le décalage de 0.165 mm est la condition de l'exemple (fil de 0.25 mm, jeu de 0.04 mm).
+Le décalage de 0.165 mm est la condition de l'exemple (fil de 0.25 mm, distance d'étincelage de 0.04 mm).
 
 - `G92 X Y` signifie « le fil se trouve maintenant sur ce point ». Vous placez le fil à cet endroit avant le départ du cycle (jog, recherche de bord ou centrage sur trou, fil vertical), comme le manuel d'utilisation de la HS-70A le décrit pour le point de départ de l'usinage.
 - Le programme s'arrête (`M00`) pour vous laisser enfiler le fil et charger la condition, puis de nouveau pour vous laisser couper le fil et retirer la débouchure.

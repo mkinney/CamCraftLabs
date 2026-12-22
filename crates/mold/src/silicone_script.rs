@@ -30,6 +30,9 @@ fn scale(plan: &SiliconePlan) -> Value {
 
 /// The whole mold script: `{"note", "commands"}`.
 pub fn script(plan: &SiliconePlan) -> Value {
+    if plan.open_mold {
+        return open_script(plan);
+    }
     let (lo, hi) = (plan.block_min, plan.block_max);
     let mut cmds = vec![scale(plan)];
     cmds.push(json!({ "command": "solid.box", "params": {
@@ -74,6 +77,41 @@ pub fn script(plan: &SiliconePlan) -> Value {
             body = plan.part_body,
             upper = MOLD_BODY,
             lower = LOWER_BODY
+        ),
+        "commands": cmds
+    })
+}
+
+/// The one-piece open mold (CamCraftLabs#966): the part scaled, a cylinder of silicone about it
+/// and the part cut out of it. No split, no spout, no gate, no vents, no keys: the block opens
+/// at the part's flat base, and the silicone past the other end joins the core to it.
+fn open_script(plan: &SiliconePlan) -> Value {
+    let cmds = vec![
+        scale(plan),
+        json!({ "command": "solid.cylinder", "params": {
+            "radius": r4(plan.block_radius.unwrap_or(0.0)),
+            "height": r4(plan.block_max[2] - plan.block_min[2]),
+            "base": [plan.origin[0], plan.origin[1], plan.block_min[2]],
+            "operation": "new",
+            "body_name": MOLD_BODY,
+            "name": tr!("silicone.step.block")
+        }}),
+        json!({ "command": "solid.combine", "params": {
+            "target": MOLD_BODY, "tools": [plan.part_body], "operation": "cut",
+            "name": tr!("make.step.cavity")
+        }}),
+    ];
+    json!({
+        "note": tr!(
+            "silicone.script.mold.open",
+            part = plan.part,
+            material = plan.material,
+            silicone = plan.mold_material,
+            process = plan.process,
+            percent = r4(plan.shrink_pct),
+            wall = r4(plan.wall_mm),
+            z = r4(plan.parting),
+            body = plan.part_body
         ),
         "commands": cmds
     })

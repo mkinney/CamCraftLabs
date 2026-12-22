@@ -1,0 +1,72 @@
+{
+  "name": "Mini-Jector Model 55",
+  "kind": "machine",
+  "values": {
+    "shot": {
+      "max": 1,
+      "unit": "oz",
+      "text": "polystyrene; read the machine's plate",
+      "src": "minijector",
+      "page": "8",
+      "checked": true
+    },
+    "clamp": {
+      "max": 11.75,
+      "unit": "t",
+      "text": "hydraulic",
+      "src": "minijector",
+      "page": "8",
+      "checked": true
+    },
+    "projected_area": {
+      "max": 6,
+      "unit": "in2",
+      "src": "minijector",
+      "page": "8, 11",
+      "checked": true
+    },
+    "mold_taper": {
+      "max": 7.5,
+      "unit": "deg",
+      "text": "V self-clamping mold",
+      "src": "minijector",
+      "page": "11",
+      "checked": true
+    },
+    "heat": {
+      "max": 700,
+      "unit": "F",
+      "src": "minijector",
+      "page": "8",
+      "checked": true
+    },
+    "blanks": {
+      "text": "2 5/8 x 6 in and 3 x 7 in",
+      "src": "minijector",
+      "page": "36",
+      "checked": true
+    },
+    "nozzle": {
+      "max": 0.5625,
+      "unit": "in",
+      "text": "flat nozzle face 9/16 in; flat mold top with no recess",
+      "src": "minijector",
+      "page": "36",
+      "checked": true
+    },
+    "alignment": {
+      "text": "no ejection; two diagonal dowels; epoxy cavity in a metal mold",
+      "src": "minijector",
+      "page": "38",
+      "checked": true
+    },
+    "epoxy_life": {
+      "max": 1000,
+      "unit": "parts",
+      "text": "one thousand parts or less",
+      "src": "minijector",
+      "page": "39",
+      "checked": true
+    }
+  }
+}

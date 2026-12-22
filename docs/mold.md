@@ -291,6 +291,7 @@ CamCraftLabs#236; the decision is in [decisions/236-mold-silicone-epoxy.md](deci
     mold make part.brep.json --machine morgan-g100t --process epoxy-tooling [--mold-material sika-ec415] --out part.mold.json
     mold make part.brep.json --process resin-silicone [--material smooth-cast-300] [--mold-material mold-star] --out part.mold.json
     mold make part.brep.json --process pewter-silicone --material pewter-low-melt --shrink PCT --out part.mold.json
+    mold make part.brep.json --process resin-silicone --open-mold --out part.mold.json
 
 **Epoxy tooling** writes the same two-plate mold, cast in an epoxy of the process row (`sika-ec415`, the default, `sika-ec433`, `sika-ec439` or `epoxacast655`). The cavity is scaled by the plastic's shrinkage plus the epoxy's cure shrinkage, so the master (`--part-out`) is the part as the epoxy is cast on it. The epoxy's limits are findings:
 
@@ -313,6 +314,10 @@ CamCraftLabs#236; the decision is in [decisions/236-mold-silicone-epoxy.md](deci
 | Keys | three half spheres, a quarter of the wall in radius, at three corners: joined to the lower half (`Mold (1)` after the split), cut from the upper (`Mold`) | RESIN-BOX, MOLD-ALIGN |
 
 A metal goes into silicone only when its pour and the top of its melting range are below the silicone's rating. Zamak (melting up to 387 C) is refused: no silicone in `materials.json` is rated above it (OPEN-ZAMAK-GRAVITY). Once one is cited there, the refusal lifts.
+
+CamCraftLabs#966; the decision is in [decisions/966-open-silicone-mold.md](decisions/966-open-silicone-mold.md). A cavity whose silicone the split would cut off from both halves is refused, because the core would stand loose (the issue's cup, mouth down, gave a third body this way). The refusal names the cavity and points at `--open-mold`.
+
+**The one-piece open mold** (`--open-mold`, a silicone process only) is for a part that can be cast through its flat base, such as a cup: a cylinder of silicone, the part's largest radius plus the RESIN-BOX wall, with the part cut out of it. It is open at the part's flat base and stands the same wall past the other end, where the silicone joins the core to the block, so the mold is one body. There is no split, spout, gate, vent or key: turn the opening up, pour through it, and pull the casting out through it. The command finds the base itself, at the part's lowest or highest point, so `--open-mold` takes no `--parting`. It refuses a part with no flat face at either end, and a part with a pocket in each flat end. The issue's cup takes 422 cm3 of silicone this way, against 642 cm3 for the closed mold.
 
 ## Rotational molding
 

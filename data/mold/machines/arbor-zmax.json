@@ -1,0 +1,35 @@
+{
+  "name": "Arbor injection (ZMAX v1.1)",
+  "kind": "machine",
+  "values": {
+    "shot": {
+      "max": 400,
+      "unit": "g",
+      "src": "w-zmax",
+      "page": "specifications, read 2026-12-10",
+      "checked": true
+    },
+    "nozzle": {
+      "min": 6,
+      "max": 8,
+      "unit": "mm",
+      "src": "w-zmax",
+      "page": "specifications, read 2026-12-10",
+      "checked": true
+    },
+    "heat": {
+      "max": 300,
+      "unit": "C",
+      "text": "6 x 300 W",
+      "src": "w-zmax",
+      "page": "specifications, read 2026-12-10",
+      "checked": true
+    },
+    "drive": {
+      "text": "arbor-press plunger, 30 mm bore",
+      "src": "w-zmax",
+      "page": "specifications, read 2026-12-10",
+      "checked": true
+    }
+  }
+}

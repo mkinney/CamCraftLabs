@@ -1,0 +1,50 @@
+[
+ {
+  "step": "../coverage/01-box.step",
+  "script": "../coverage/01-box.json"
+ },
+ {
+  "step": "../coverage/07-extrude.step",
+  "script": "../coverage/07-extrude.json"
+ },
+ {
+  "step": "../coverage/08-extrude-cut.step",
+  "script": "../coverage/08-extrude-cut.json"
+ },
+ {
+  "step": "../coverage/13-hole-simple.step",
+  "script": "../coverage/13-hole-simple.json"
+ },
+ {
+  "step": "../coverage/14-hole-drilled.step",
+  "script": "../coverage/14-hole-drilled.json"
+ },
+ {
+  "step": "../coverage/15-hole-counterbore.step",
+  "script": "../coverage/15-hole-counterbore.json"
+ },
+ {
+  "step": "../coverage/16-hole-countersink.step",
+  "script": "../coverage/16-hole-countersink.json"
+ },
+ {
+  "step": "../coverage/18-fillet.step",
+  "script": "../coverage/18-fillet.json"
+ },
+ {
+  "step": "../coverage/19-chamfer.step",
+  "script": "../coverage/19-chamfer.json"
+ },
+ {
+  "step": "../coverage/24-pattern-rectangular.step",
+  "script": "../coverage/24-pattern-rectangular.json"
+ },
+ {
+  "step": "../coverage/25-pattern-circular.step",
+  "script": "../coverage/25-pattern-circular.json"
+ },
+ {
+  "step": "../coverage/26-mirror.step",
+  "script": "../coverage/26-mirror.json"
+ }
+]

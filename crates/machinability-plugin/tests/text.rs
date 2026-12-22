@@ -128,7 +128,7 @@ fn the_catalogs_are_well_formed() {
 fn texts_are_english_until_solidcraft_gives_a_language() {
     assert_eq!(language(), "en");
     assert_eq!(t("button.rate"), "Rate again");
-    assert_eq!(CATALOGS.text("de", "button.rate"), "Rate again");
+    assert_eq!(CATALOGS.text("xx", "button.rate"), "Rate again");
     let forms = ("row.places.one", "row.places.other");
     assert_eq!(tn(forms, 1, &[]), "1 place");
     assert_eq!(tn(forms, 72, &[]), "72 places");

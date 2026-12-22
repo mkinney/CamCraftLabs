@@ -35,10 +35,10 @@
 | `selection_stroke` | 选择的轮廓 |
 | `viewport` | 3D 视图底色 |
 | `ribbon_ink` | 普通功能区图标的墨色 |
-| `handle_shade` | 移动或旋转手柄的阴影、其读数，以及原点三轴标记 |
+| `handle_shade` | 移动或旋转手柄、其读数以及原点三轴标记下方的阴影 |
 | `handle_text` | 3D 视图中移动或旋转手柄的读数文字 |
 | `pick_rim` | 3D 视图中拾取点的边缘圈 |
-| `cube_edge` | 视图立方体的面和导航按钮的轮廓 |
+| `cube_edge` | 视图立方体面和导航按钮的轮廓 |
 | `cube_label` | 视图立方体面的标签 |
 | `cube_glyph_on` | 已开启的导航按钮的图标 |
 | `cube_glyph_off` | 已关闭的导航按钮的图标 |

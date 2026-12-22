@@ -7,6 +7,11 @@ publishes as the release notes. An entry that waits for a release is a file in `
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-21
+
+- A part with a drill point whose cone ends in its tip is now read. Before, it was refused with "a boundary point is not on its surface" (CamCraftLabs#668).
+- The update needs no new SolidCraft permission.
+
 ## [0.4.1] - 2026-12-21
 
 - A design with more than 200,000 mesh triangles is refused as soon as the reader passes that number. Before, every face was meshed first, which could use up the plugin's memory and stop it with SolidCraft's own message (CamCraftLabs#760).
