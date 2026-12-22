@@ -5,6 +5,7 @@ use findings::catalog::Entries;
 
 #[rustfmt::skip]
 pub const ENTRIES: Entries = &[
+
     // Bosses. `{boss}` is `boss.solid` or `boss.cored`.
     ("boss.cored", "D{d} boss with a D{hole} hole"),
     ("boss.joint.cost", "A thin rib and a strip of mold steel between boss and wall."),
@@ -45,6 +46,21 @@ pub const ENTRIES: Entries = &[
     ("cast_check.unfed", "the thick section at faces {faces} has no face that looks up the pull free of the part, so no open riser can stand on it"),
     ("cast_check.unfed_fix", "Feed it with a side or blind feeder placed by hand, or core the section out."),
     // Casting notes; preheat and melting entries are suffixes of the dry-mold note.
+    ("cast_junction.contact.cost", "The mold of mold make places it on the thick section or at the part's -X side; another place is cut by hand."),
+    ("cast_junction.contact.fix", "Move the {name} to the end or edge of a section, so that it extends the section and makes no T."),
+    ("cast_junction.contact.place", "{name} near {at}"),
+    ("cast_junction.contact.what", "the {name} ({width} mm) stands on a wall of {wall} mm that runs past it on both sides, a T junction that holds a circle of {circle} mm"),
+    ("cast_junction.contact.why", "A feeder or a gate planted on a wall makes a hot spot of its own."),
+    ("cast_junction.cost", "Each T is a smaller hot spot than the X, but still one: thin the wall that joins there too."),
+    ("cast_junction.fix", "Stagger the crossing walls so that they meet as two T junctions, or core a hole through the crossing."),
+    ("cast_junction.kind.l", "an L junction"),
+    ("cast_junction.kind.t", "a T junction"),
+    ("cast_junction.kind.x", "an X junction"),
+    ("cast_junction.limit", "at most {max} mm ({ratio} x the wall)"),
+    ("cast_junction.measure", "circle {d} mm ({ratio} x wall {wall} mm)"),
+    ("cast_junction.place", "inside corners at faces {faces} near {at}"),
+    ("cast_junction.what", "{kind} holds a circle of {d} mm, {ratio} x the thickest wall that meets there ({wall} mm)"),
+    ("cast_junction.why", "The walls that meet there are {walls} mm. The {ratio} x is our own choice, after CAST-RISER's modulus ratio."),
     ("cast_note.coat", "coat the mold before the pour: {numbers}"),
     ("cast_note.dry", "dry the mold, coating and tools and preheat them before the pour; pour temperature of {material}: {pour}"),
     ("cast_note.large", "the part's largest size, {largest} mm, is past the 24 in of the stock table; ask the foundry"),
