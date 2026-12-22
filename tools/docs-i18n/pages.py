@@ -32,7 +32,10 @@ class Source:
         done = subprocess.run(['git', '-C', self.repo, *args], capture_output=True)
         if done.returncode:
             raise ValueError('git %s: %s' % (' '.join(args[:2]), done.stderr.decode('utf-8', 'replace').strip()))
-        return done.stdout.decode('utf-8')
+        try:
+            return done.stdout.decode('utf-8')
+        except UnicodeDecodeError as e:
+            raise ValueError('git %s: output is not valid UTF-8' % ' '.join(args)) from e
 
     def pages(self) -> dict[str, str]:
         """Path below `path` -> text, for each Markdown file."""
