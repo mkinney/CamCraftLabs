@@ -38,6 +38,9 @@ failure, unless `check` has `--strict-glossary`.
 python3 -I tools/docs-i18n/docs_i18n.py check-pair english.md german.md
 ```
 
+If either local page has invalid UTF-8, the error names that file. See the
+[local input recovery guide](../../docs/tools/docs-i18n-pair-encoding.md).
+
 This read-only command uses the same `checks.page_errors` checks as the pipeline, without a git checkout,
 translation memory or language option. Exit codes: 0 for no differences in the checked features, 1 for reported
 page errors, 2 for unreadable files or unsupported syntax. It preserves line endings when reading the files.
