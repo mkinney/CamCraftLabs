@@ -51,9 +51,9 @@ class FreshOutputTests(unittest.TestCase):
         )
         self.env = dict(os.environ, PATH=f"{bindir}:{os.environ['PATH']}", TEST_CALLS=str(self.calls))
 
-    def run_harness(self, output):
+    def run_harness(self, output, shell="sh"):
         return subprocess.run(
-            ["sh", str(self.run_script), str(self.root / "programs"),
+            [shell, str(self.run_script), str(self.root / "programs"),
              str(self.root / "list.txt"), str(output), "linuxcnc", "-"],
             cwd=self.root, env=self.env, capture_output=True, text=True, check=False,
         )
@@ -103,6 +103,60 @@ class FreshOutputTests(unittest.TestCase):
         output.mkdir()
         self.assert_refused(output)
         self.assertEqual(list(output.iterdir()), [])
+
+    def test_checker_execution_failure_stops_before_interpreter_and_comparison(self):
+        example = self.repo / "target" / "release" / "examples" / "postcheck"
+        original = example.read_text()
+        for status in (2, 3, 126, 127, 137, 143):
+            for wrote_report in (False, True):
+                with self.subTest(status=status, wrote_report=wrote_report):
+                    self.calls.unlink(missing_ok=True)
+                    stub = original if wrote_report else original.split("printf '")[0]
+                    example.write_text(stub + f"exit {status}\n")
+                    output = self.root / f"failed-{status}-{wrote_report}"
+                    result = self.run_harness(output)
+                    self.assertEqual(result.returncode, 2, result.stderr)
+                    self.assertIn(f"checker failed for part.nc (exit {status})", result.stderr)
+                    self.assertIn("comparison not run", result.stderr)
+                    self.assertEqual(self.calls.read_text().splitlines(), ["cargo", "checker"])
+                    self.assertFalse((output / "canon").exists())
+                    self.assertFalse((output / "postcheck" / "compare.json").exists())
+
+    def test_checker_findings_status_still_compares(self):
+        example = self.repo / "target" / "release" / "examples" / "postcheck"
+        report = json.dumps({"findings": [
+            {"line": 1, "severity": "error", "check": "test", "message": "test fault"}
+        ]})
+        example.write_text(
+            '#!/bin/sh\nprintf "checker\\n" >> "$TEST_CALLS"\n'
+            f"printf '%s\\n' {shlex.quote(report)}\nexit 1\n"
+        )
+        output = self.root / "findings"
+        result = self.run_harness(output)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.calls.read_text().splitlines(), ["cargo", "checker", "interpreter"])
+        compared = json.loads((output / "postcheck" / "compare.json").read_text())["results"][0]
+        self.assertEqual(compared["postcheck_errors"], 1)
+        self.assertEqual(compared["postcheck_only"][0]["line"], 1)
+
+    def test_report_redirection_failure_stops_before_checker_and_interpreter(self):
+        programs = self.root / "programs"
+        name_max = os.pathconf(programs, "PC_NAME_MAX")
+        program = "a" * (name_max - 3) + ".nc"
+        (programs / program).write_text("G1 X1\n")
+        (self.root / "list.txt").write_text(program + "\n")
+        shells = ["sh"] + (["bash"] if shutil.which("bash") else [])
+        for shell in shells:
+            with self.subTest(shell=shell):
+                self.calls.unlink(missing_ok=True)
+                output = self.root / f"report-open-failed-{shell}"
+                result = self.run_harness(output, shell=shell)
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertIn(f"cannot write checker report for {program}", result.stderr)
+                self.assertIn("comparison not run", result.stderr)
+                self.assertEqual(self.calls.read_text().splitlines(), ["cargo"])
+                self.assertFalse((output / "canon").exists())
+                self.assertFalse((output / "postcheck" / "compare.json").exists())
 
     def assert_one_concurrent_run(self, output):
         self.calls.unlink(missing_ok=True)
