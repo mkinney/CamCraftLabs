@@ -70,10 +70,10 @@ release = "CamCraft main 49a77a95ad9a"
 
 [[status]]
 post = "Tormach PathPilot"
-stage = "measured part"
-missing = ["no nc-lint result", "4th axis not tested"]
+stage = "software checks pass"
+missing = ["no accepted report from a real control", "no nc-lint result", "4th axis not tested"]
 open_issues = []
-last_update = "2026-12-07"
+last_update = "2026-12-22"
 release = "CamCraft 0.30.0 (5a93fab8a12e)"
 
 [[status]]
@@ -157,6 +157,14 @@ last_update = "2026-12-06"
 release = "CamCraft main 49a77a95ad9a"
 
 [[status]]
+post = "Centroid CNC12 Mill"
+stage = "post exists"
+missing = ["no accepted report from a real control", "no machine file", "no nc-lint result", "no read-back result"]
+open_issues = []
+last_update = "2026-12-22"
+release = "CamCraft main 8525821c4d17"
+
+[[status]]
 post = "Heidenhain Klartext"
 stage = "post exists"
 missing = ["no accepted report from a real control", "no golden program", "no nc-lint result", "no read-back result"]
@@ -173,12 +181,28 @@ last_update = "2026-12-06"
 release = "CamCraft main 49a77a95ad9a"
 
 [[status]]
+post = "Haas Lathe"
+stage = "post exists"
+missing = ["no accepted report from a real control", "no machine file", "no golden program", "no nc-lint result", "no read-back result"]
+open_issues = []
+last_update = "2026-12-22"
+release = "CamCraft main 8525821c4d17"
+
+[[status]]
 post = "Tormach PathPilot Lathe"
 stage = "post exists"
 missing = ["no accepted report from a real control", "no nc-lint result", "no read-back result"]
 open_issues = []
 last_update = "2026-12-06"
 release = "CamCraft main 49a77a95ad9a"
+
+[[status]]
+post = "Centroid CNC12 Lathe"
+stage = "post exists"
+missing = ["no accepted report from a real control", "no machine file", "no golden program", "no nc-lint result", "no read-back result"]
+open_issues = []
+last_update = "2026-12-22"
+release = "CamCraft main 8525821c4d17"
 
 [[status]]
 post = "Tormach PathPilot Plasma"
@@ -227,6 +251,14 @@ missing = ["no accepted report from a real control", "no nc-lint result", "no re
 open_issues = []
 last_update = "2026-12-06"
 release = "CamCraft main 49a77a95ad9a"
+
+[[status]]
+post = "Brother HS Wire EDM"
+stage = "post exists"
+missing = ["no accepted report from a real control", "no nc-lint result", "no read-back result"]
+open_issues = []
+last_update = "2026-12-22"
+release = "CamCraft main 8525821c4d17"
 
 [[status]]
 post = "Sinker EDM (ISO)"
@@ -1330,6 +1362,46 @@ id = "grbl-1-1-laser-review"
 post = "Grbl 1.1 Laser"
 type = "review"
 who = "Do you know the Grbl 1.1 Laser control? Read the options of this post and tell us what is wrong for your control (about 20 minutes)."
+we_send = "the list of the post's options with the default of each, and what each option writes"
+we_need = "each option that is wrong, missing or unsafe for your control, in your own words"
+time = "about 20 minutes"
+safety = "Reading only: nothing is run on a machine."
+
+[[ask]]
+id = "centroid-cnc12-mill-control-check"
+post = "Centroid CNC12 Mill"
+type = "control-check"
+who = "Do you have a machine that runs the Centroid CNC12 Mill post? Load these programs in the control or its simulator and tell us which lines it refuses (about 15 minutes)."
+we_send = "the 13 posted programs of CamCraft's own test cases for this post, as text files"
+we_need = "which lines the control or its simulator refuses or changes, and the alarm text for each"
+time = "about 15 minutes"
+safety = "Load and simulate only. Do not start these programs on the machine from this ask; check them in a simulator first."
+
+[[ask]]
+id = "brother-hs-wire-edm-control-check"
+post = "Brother HS Wire EDM"
+type = "control-check"
+who = "Do you have a machine that runs the Brother HS Wire EDM post? Load these programs in the control or its simulator and tell us which lines it refuses (about 15 minutes)."
+we_send = "the 4 posted programs of CamCraft's own test cases for this post, as text files"
+we_need = "which lines the control or its simulator refuses or changes, and the alarm text for each"
+time = "about 15 minutes"
+safety = "Load and simulate only. Do not start these programs on the machine from this ask; check them in a simulator first."
+
+[[ask]]
+id = "haas-lathe-review"
+post = "Haas Lathe"
+type = "review"
+who = "Do you know the Haas control? Read the options of this post and tell us what is wrong for your control (about 20 minutes)."
+we_send = "the list of the post's options with the default of each, and what each option writes"
+we_need = "each option that is wrong, missing or unsafe for your control, in your own words"
+time = "about 20 minutes"
+safety = "Reading only: nothing is run on a machine."
+
+[[ask]]
+id = "centroid-cnc12-lathe-review"
+post = "Centroid CNC12 Lathe"
+type = "review"
+who = "Do you know the Centroid CNC12 control? Read the options of this post and tell us what is wrong for your control (about 20 minutes)."
 we_send = "the list of the post's options with the default of each, and what each option writes"
 we_need = "each option that is wrong, missing or unsafe for your control, in your own words"
 time = "about 20 minutes"

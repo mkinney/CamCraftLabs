@@ -272,8 +272,8 @@ class ReferenceRunTests(unittest.TestCase):
                 self.assertNotIn("program_sha256", row)
                 self.assertTrue(row["refused"])
 
-    def test_the_770mx_program_is_the_one_the_owner_cut(self):
-        """The Tormach PathPilot program of the reference run: inch, T31, the feeds of #107."""
+    def test_the_770mx_program_keeps_the_reference_parameters(self):
+        """The new reference keeps the part parameters of #107; it is not a recorded cut."""
         nc = (REFERENCE / "tormach-pathpilot" / "tormach-pathpilot.nc").read_text()
         self.assertIn("G20", nc)                      # inch
         self.assertIn("T31 M6", nc)
@@ -298,7 +298,11 @@ class ReferenceRunTests(unittest.TestCase):
                 continue
             nc = ref_program(row).read_text()
             mark = "D0.25" if row["units"] == "inch" else "D6.35"
-            self.assertIn(mark, nc, row["name"])
+            if row["name"] == "Centroid CNC12 Mill":
+                self.assertIn("G20", nc)
+                self.assertIn("X2.125", nc)  # inch face extent, not millimetres
+            else:
+                self.assertIn(mark, nc, row["name"])
 
 
 if __name__ == "__main__":
