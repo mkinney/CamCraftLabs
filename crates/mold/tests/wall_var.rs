@@ -261,6 +261,14 @@ fn a_length_through_a_solid_block_is_not_a_main_wall() {
     }
 }
 
+#[test]
+fn a_tapered_wall_whose_ball_never_quite_fills_the_ray_is_a_main_wall() {
+    // 8 to 12 mm over 22 mm: the skins are not parallel, so the ball reaches at most 99.8 % of
+    // the ray (measured in the review of CamCraftLabs#1037). It is still a wall that varies.
+    let m = variation(&plate(&[[-11.0, 8.0], [11.0, 12.0]]), &with("pp")).expect("tapered plate");
+    assert!(m.contains("variation 29.7 %"), "{m}");
+}
+
 /// A plate 2 mm thick with a channel 10 mm wide and `t` thick along its middle. Its top is F3.
 fn channel(t: f64) -> Brep {
     plate(&[
