@@ -146,6 +146,10 @@ def read_answer(path: str) -> list[dict]:
     if not isinstance(rows, list):
         raise ValueError('%s: the answer is not a list of {"id", "text", "other_sense"}' % path)
     for n, r in enumerate(rows, 1):
+        if isinstance(r, dict):
+            unknown = sorted(set(r) - {'id', 'text', 'other_sense'})
+            if unknown:
+                raise ValueError('%s: row %d: unknown answer fields: %s' % (path, n, ', '.join(map(repr, unknown))))
         if not _is_row(r):
             raise ValueError('%s: row %d is not {"id": text, "text": text, "other_sense": [texts]}' % (path, n))
         for field in ('id', 'text', 'other_sense'):
