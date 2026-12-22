@@ -16,6 +16,7 @@ mod common;
 
 use common::data;
 use findings::{Finding, Severity};
+use std::process::Command;
 
 fn check_with(name: &str, pull: [f64; 3], parting: Option<f64>) -> mold::Check {
     let path = data(&format!("test-parts/{name}.brep.json"));
@@ -88,6 +89,47 @@ fn the_side_hole_is_still_found_under_the_raised_parting() {
         !of(&c, "MOLD-UNDERCUT").is_empty(),
         "the side hole is still an undercut"
     );
+}
+
+/// `mold check` of a test part at its default parting plane, in one output format.
+fn cli(name: &str, format: &str) -> String {
+    let path = data(&format!("test-parts/{name}.brep.json"));
+    let o = Command::new(env!("CARGO_BIN_EXE_mold"))
+        .args(["check", &path, "--material", "pp", "--format", format])
+        .output()
+        .expect("run mold");
+    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    String::from_utf8(o.stdout).expect("utf-8")
+}
+
+/// The note says where the plane went and why. It does not promise a part that molds normally:
+/// here the side hole above the rounding will fail.
+#[test]
+fn the_note_promises_nothing_above_the_rounding() {
+    for format in ["text", "markdown", "report"] {
+        let text = cli("rounded_box_hole", format);
+        assert!(text.contains("MOLD-UNDERCUT"), "{format}: {text}");
+        assert!(!text.contains("normally"), "{format}: {text}");
+    }
+}
+
+/// The shop report shows the raised height, so it says why the plane is not at the lowest point.
+#[test]
+fn the_shop_report_says_why_the_plane_was_raised() {
+    let text = cli("rounded_box", "report");
+    assert!(text.contains("| Parting plane | 2.00 mm |"), "{text}");
+    let why = text
+        .lines()
+        .find(|l| l.starts_with("| Why this parting plane |"))
+        .unwrap_or_else(|| panic!("no reason: {text}"));
+    assert!(
+        why.contains("raised from the part's lowest point at 0.00 mm")
+            && why.contains("edge rounding or chamfer"),
+        "{why}"
+    );
+    // A plane that was not raised needs no reason.
+    let text = cli("tray971_low", "report");
+    assert!(!text.contains("Why this parting plane"), "{text}");
 }
 
 /// The synthetic fluted cup of CamCraftLabs#966: its lower edge is rounded R1, so the default

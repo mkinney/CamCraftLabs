@@ -30,6 +30,12 @@ fn axis_point(brep: &Brep) -> V {
 /// almost to it, so it does not count and the finding then says no sideways move frees it.
 const PCT_SANITY: f64 = 1000.0;
 
+/// Whether a per cent is a measure: under [`PCT_SANITY`] as the report shows it, with two
+/// decimals, so that 999.996 does not read as 1000.00.
+fn is_measure(pct: &f64) -> bool {
+    (pct * 100.0).round() / 100.0 < PCT_SANITY
+}
+
 /// Per cent undercut of one held sample (None when no sideways move frees it).
 fn strip_pct(mesh: &Mesh, p: V, n: V, out: V, pull: V, c: V, reach: f64) -> Option<f64> {
     let d = sub(p, c);
@@ -59,11 +65,11 @@ fn strip_pct(mesh: &Mesh, p: V, n: V, out: V, pull: V, c: V, reach: f64) -> Opti
     };
     let outward = smallest(1.0, reach)
         .map(|h| 100.0 * h / r)
-        .filter(|pct| *pct < PCT_SANITY);
+        .filter(is_measure);
     let inward = smallest(-1.0, r * 0.999)
         .filter(|h| r - h > 1e-6)
         .map(|h| 100.0 * h / (r - h))
-        .filter(|pct| *pct < PCT_SANITY);
+        .filter(is_measure);
     match (outward, inward) {
         (Some(a), Some(b)) => Some(a.min(b)),
         (a, b) => a.or(b),

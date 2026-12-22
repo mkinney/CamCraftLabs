@@ -12,7 +12,7 @@ summary: "mold check: the default parting plane rises to the top of a lower-edge
   point, the check reads the faces held at the default plane: when every one of them under that
   wall is of an edge rounding or chamfer (below) and whole under the wall, the plane goes to the
   top of those faces and the check reports
-  it (`parting_raised` in the JSON, a note in the text report, a paragraph
+  it (`parting_raised` in the JSON, a note in the text report, a row of the shop report, a paragraph
   on the report page, the same note in the summary of the Moldability plugin and of the web page): the
   height it had, the height it has, and the faces. The check runs at the new height and reports
   whatever still holds, so a side hole above the rounding stays found. A flat-bottomed part with a
@@ -48,7 +48,8 @@ summary: "mold check: the default parting plane rises to the top of a lower-edge
 - **The ray reads only the front of another face.** A hit on another face blocks only when that
   face points against the way out: a hit from the back side is a ray that starts inside a mesh
   chord, and is stepped past (the letter tops of the keychain were clipped by rays from behind).
-- **A per cent undercut of 1000 % or more never reaches the user.** Such a value grows only when
+- **A per cent undercut of 1000 % or more never reaches the user.** The bound holds for the
+  number as shown, with two decimals (999.996 % counts as 1000 %). Such a value grows only when
   the sample sits near the part's axis and the freeing move would run almost to it, so it is not
   a measure: the finding then says no sideways move frees it. The keychain's 2877 % and 3481 %
   were this artifact.

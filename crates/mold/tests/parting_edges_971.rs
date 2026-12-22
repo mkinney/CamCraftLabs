@@ -271,3 +271,26 @@ fn a_flat_ledge_keeps_the_default() {
     let wall = band("plane", &[[20.0, 20.0]]);
     kept("ledge", &part(10.0, &[foot, ledge, wall]));
 }
+
+/// The per cent undercut has two decimals in the report, and the bound of 1000 % holds for the
+/// number shown: 999.996 % would read 1000.00 %. A little under the bound it is still a measure.
+#[test]
+fn a_per_cent_that_rounds_to_the_bound_is_not_shown() {
+    let measures = |bottom: f64| -> Vec<String> {
+        let c = check(&part(bottom, &[band("plane", &[[5.0, 4.0]])]), Some(0.0));
+        let held = c.report.findings.iter();
+        held.filter(|f| f.rule_id == "MOLD-UNDERCUT")
+            .map(|f| f.why.measured.clone().unwrap_or_default())
+            .collect()
+    };
+    // The frustum of the review of the pull request.
+    let at = measures(0.363_576_634_412);
+    assert_eq!(at.len(), 1, "{at:?}");
+    assert!(
+        at.iter().all(|m| m.contains("no sideways move frees it")),
+        "{at:?}"
+    );
+    let under = measures(0.364);
+    assert_eq!(under.len(), 1, "{under:?}");
+    assert!(under.iter().all(|m| m.contains("% undercut")), "{under:?}");
+}
