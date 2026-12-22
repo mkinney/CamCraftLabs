@@ -29,3 +29,8 @@ current evidence, or changing toolpaths to make a refused post succeed.
 build its CLI and run `support/testpart/make.py` with that binary and commit.
 Review changed report hashes and status rows and rerun support/site tests.
 A new current tier requires an accepted report against the new post hash.
+
+Machine travels use each linear axis’s physical `stroke` when present, including
+axes without a travel band. Only axes lacking `stroke` use `travel.max - travel.min`;
+the band may describe work-origin limits rather than physical length. Both paths
+convert inch values to mm. Historical reports and current tiers stay separate.
