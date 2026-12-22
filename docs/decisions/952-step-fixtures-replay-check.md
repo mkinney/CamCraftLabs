@@ -25,6 +25,11 @@ that can pass a wrong rebuild would certify bad output.
   `replay__` prefix, imports the STEP with `file.insert_step` and runs `inspect.compare` once per
   body, replayed against imported, matched by name. A script is `{"commands": ...}` or a coverage
   case with the same list under `"design"`.
+- **Coverage before compare.** After the import and before comparing, the check measures the
+  design again to inventory the imported bodies and requires a complete one-to-one
+  correspondence with the replayed bodies. A STEP carrying a body the script does not rebuild, or
+  missing a body the script rebuilds, fails the pair; compare-by-name alone would pass such a
+  partial reconstruction (review of this PR, P1).
 - **Pass criterion.** A part passes only when the kernel's own reply says `identical` within the
   kernel's fixed 0.01 mm tolerance. The check reports each part's volume and bounding-box
   difference from the compare reply; it does not apply a tolerance of its own.
@@ -36,15 +41,12 @@ the name from the STEP, and a repeated body name is renamed without an error, so
 name only works once the replayed bodies are out of the way. The kernel's tolerance is not
 configurable (`inspect.compare` ignores a `tolerance_mm` parameter, measured on 0.67.0), and it
 is the same comparison the recon issue names, so one number serves both sides. Name mismatches
-between replay and STEP surface as a clear `no body` error from the compare step; no separate
-probe run is needed to learn the imported names.
+between replay and STEP surface as a coverage failure that names the missing or extra bodies.
 
 **Dropped.** Comparing STEP against STEP with build123d's `compare_step.py` (the checking skill's
 tool): it verifies the STEP file, not the script that rebuilds it, and it pulls an external
 Python stack into CI for what the kernel already measures. Exporting the replayed design to a
 second STEP and diffing the two files: one more tessellation between the check and the claim.
-Probing the imported body names with a separate `eval` run before comparing: a run per fixture
-saved for an error the compare step already reports by name.
 
 **Cost to change.** The pair format is one JSON list of `{step, script}`; adding cases means one
 STEP export and one line in `ci/step-fixtures.json`. If SolidCraft ever makes the compare

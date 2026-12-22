@@ -100,9 +100,11 @@ The prismatic coverage cases (box, extrude, extrude-cut, the four non-tapped hol
 chamfer, both patterns, mirror) each have their SolidCraft STEP export committed next to their
 script (`coverage/<case>.step`, made with `solidcraft-cli run <case>.json --out <case>.step`).
 `ci/step_replay_check.py` replays a script on a fresh design, imports the STEP and runs
-`inspect.compare` on every body, replayed against imported, matched by name. It reports the
-volume and bounding-box difference of each part and fails when the kernel does not call it
-identical within its own 0.01 mm tolerance. `ci/step-fixtures.json` lists the committed pairs:
+`inspect.compare` on every body, replayed against imported, matched by name. Before comparing it
+inventories the imported bodies and fails when the STEP does not carry exactly the bodies the
+script rebuilds. It reports the volume and bounding-box difference of each part and fails when
+the kernel does not call it identical within its own 0.01 mm tolerance.
+`ci/step-fixtures.json` lists the committed pairs:
 
 ```sh
 # the self-check: every fixture's own script against its own STEP

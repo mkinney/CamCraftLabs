@@ -113,6 +113,53 @@ class Summarize(unittest.TestCase):
         self.assertEqual(fails, ["Part: no inspect.compare result"])
 
 
+class CheckPair(unittest.TestCase):
+    """check_pair against a stubbed solidcraft-cli: the checker's control flow only."""
+
+    def _check_pair(self, replayed, imported, results):
+        with tempfile.TemporaryDirectory() as d:
+            work = os.path.join(d, "work")
+            script = os.path.join(d, "script.json")
+            with open(script, "w", encoding="utf-8") as f:
+                json.dump({"commands": [{"command": "solid.box", "params": {"name": "Block"}}]}, f)
+            step = os.path.join(d, "case.step")
+            with open(step, "w", encoding="utf-8") as f:
+                f.write("")
+            real = rc.run_quiet
+
+            def fake_run(cmd, what):
+                if what == "measure":
+                    path, payload = "measured.json", {"bodies": [{"name": n} for n in replayed]}
+                elif what == "measure-imported":
+                    path, payload = "imported-measured.json", {"bodies": [{"name": n} for n in imported]}
+                else:
+                    path, payload = "compare-out.json", results
+                with open(os.path.join(work, path), "w", encoding="utf-8") as f:
+                    json.dump(payload, f)
+
+            rc.run_quiet = fake_run
+            try:
+                return rc.check_pair(["sc"], step, script, work)
+            finally:
+                rc.run_quiet = real
+
+    def test_a_step_carrying_a_body_the_script_does_not_rebuild_fails(self):
+        _, fails = self._check_pair(["Part"], ["Part", "Omitted"], [result_for("Part")])
+        self.assertTrue(any("Omitted" in f for f in fails), fails)
+
+    def test_a_body_the_step_does_not_carry_fails(self):
+        _, fails = self._check_pair(["Part", "Part (2)"], ["Part"],
+                                    [result_for("Part"), result_for("Part (2)")])
+        self.assertTrue(any("Part (2)" in f for f in fails), fails)
+
+    def test_a_complete_multipart_step_passes_with_one_line_per_body(self):
+        names = ["Part", "Part (2)"]
+        lines, fails = self._check_pair(names, names,
+                                        [result_for("Part"), result_for("Part (2)")])
+        self.assertEqual(fails, [])
+        self.assertEqual(len(lines), 2)
+
+
 class Args(unittest.TestCase):
     def test_pairs_mode_and_single_mode(self):
         self.assertEqual(rc.parse_args(["--pairs", "p.json", "--solidcraft", "sc", "--scratch", "/s"]),

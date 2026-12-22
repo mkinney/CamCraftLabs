@@ -10,8 +10,10 @@ under "design". For each pair the script replays the commands on a fresh design 
 builds its designs), renames the replayed bodies, imports the STEP with file.insert_step and
 runs inspect.compare on every body pair, replayed against imported, matched by name. It reports
 the volume and bounding-box difference of each part; a part passes when the kernel calls it
-identical within its own 0.01 mm tolerance. The command exits 1 when a pair fails. Commands run
-as argument lists, never through a shell.
+identical within its own 0.01 mm tolerance. Before comparing, the check inventories the imported
+bodies and requires a complete one-to-one correspondence with the replayed bodies: a STEP that
+carries bodies the script does not rebuild, or misses bodies it does, fails the pair. The command
+exits 1 when a pair fails. Commands run as argument lists, never through a shell.
 """
 import json
 import os
@@ -139,11 +141,51 @@ def replayed_bodies(sc, cmds, work):
     return names
 
 
+def imported_bodies(sc, cmds, names, step, work):
+    """Replays, renames and imports like the compare run, then measures the design: every body
+    name the STEP import leaves in it, in order."""
+    steps = [dict(c) for c in cmds]
+    for name in names:
+        steps.append({"command": "body.rename",
+                      "params": {"bodies": [name], "name": REPLAY_PREFIX + name}})
+    steps.append({"command": "file.insert_step", "params": {"path": step}})
+    os.makedirs(work, exist_ok=True)
+    script = os.path.join(work, "import.json")
+    with open(script, "w", encoding="utf-8") as f:
+        json.dump({"commands": steps}, f)
+    design = os.path.join(work, "imported.json")
+    run_quiet(sc + ["run", script, "--save", design, "--quiet"], "import")
+    measured = os.path.join(work, "imported-measured.json")
+    run_quiet(sc + ["eval", design, "--json-out", measured, "--quiet"], "measure-imported")
+    with open(measured, encoding="utf-8") as f:
+        data = json.load(f)
+    return [b["name"] for b in data.get("bodies", [])]
+
+
+def coverage_fails(imported, names):
+    """Failures when the STEP's imported bodies are not exactly the replayed bodies, name by
+    name: a body in the STEP that the script does not rebuild, or a body the script rebuilds that
+    the STEP does not carry, both fail."""
+    fails = []
+    for name in imported:
+        if name not in names:
+            fails.append(f"{name}: in the STEP but the script does not rebuild it")
+    for name in names:
+        if name not in imported:
+            fails.append(f"{name}: the script rebuilds it but the STEP does not carry it")
+    return fails
+
+
 def check_pair(sc, step, script, work):
     """One pair: (lines, failures). Lines say what each part measured; failures are empty when
-    the replay matches the STEP within the kernel's tolerance."""
+    the STEP's bodies correspond one-to-one with the replayed bodies and the replay matches the
+    STEP within the kernel's tolerance."""
     cmds = commands_of(script)
     names = replayed_bodies(sc, cmds, work)
+    uncovered = coverage_fails(imported_bodies(sc, cmds, names, os.path.abspath(step), work),
+                               names)
+    if uncovered:
+        return [], uncovered
     cmp_script = os.path.join(work, "compare.json")
     with open(cmp_script, "w", encoding="utf-8") as f:
         json.dump(compare_script(cmds, names, os.path.abspath(step)), f)
