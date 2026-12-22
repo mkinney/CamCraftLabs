@@ -91,10 +91,8 @@ rule's hits with the same polar signature.
 - *The rows do not depend on where the part is.* The cup moved 2 mm gave 24 rows. Where the samples
   find the steepest spot of a smooth flute is chance, but the flutes themselves are evenly spaced.
   So the places on copies of one face are grouped first, by the middle of the faces: evenly spaced
-  within 0.5 mm, in place of 25 % of the gap. Because the faces give the pattern, the places may
-  differ more: the smaller change is at least 60 % of the larger, within 20 mm along the axis
-  (about 0.66 and 13.3 mm measured over 12 places and turns of the cup). Half the change is still
-  another step. The other places are grouped by the rules above. The cubes of the finer samples
+  within 0.5 mm, in place of 25 % of the gap. If they are the same step is measured (third review
+  change, below). The other places are grouped by the rules above. The cubes of the finer samples
   are counted from the middle of the part and not from zero.
 
 The cup now gives the same 9 rows at each of the 8 places we tried: the inner wall gives two places
@@ -102,3 +100,21 @@ in place of one (the second, 2.05 mm within 4.39 mm, is the step of the flutes s
 over four angles), with one row for the 16 flutes each time. The normal samples, which choose the
 faces for the second look, are still counted from zero, as on main; so on another part a move can
 still change which faces get the second look.
+
+**Third review change.** The review at 8f592399 turned the cup by other angles: at 13 of 90 whole
+degrees one flute was outside a limit (the smaller change at least 60 % of the larger, within 20 mm
+along the axis), and then all 16 flutes had their own row. No limit on the found places is safe,
+because where the samples find the step on each copy is chance. So the step itself is compared
+(`turned.rs`): its two points are turned about the pull axis onto the other copy, and the wall is
+measured there. Two copies are one row when each has the step of the other, with both walls within
+0.1 mm plus an eighth of the change. Both limits on the found places are gone. On the cup, over 40
+angles, a wall at a turned point differs by less than 0.2 mm; its flutes are one row at each of 184
+angles from 0 to 92 degrees. A copy with half the change, or with a step that the others do not
+have, is still not joined.
+
+The second measure does not ask that the surface behind faces back within 45 degrees, as
+`Field::wall` does: the step that is compared passed that test, and near its limit the flat
+triangles of each copy decide by chance.
+
+When the samples find a second place on some of the flutes, that place keeps its own row (42 of
+the 184 angles).

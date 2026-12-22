@@ -10,9 +10,10 @@ use crate::repeat::{centre, rows, same_faces};
 use crate::rules::Rules;
 use crate::sample::Field;
 use crate::topo::{adjacency, connected, middle};
+use crate::turned::Axis;
 use findings::Severity;
 use machinability::brep::Brep;
-use machinability::geom::{Mesh, V, add, cross, dot, len, scale, sub, unit};
+use machinability::geom::{Mesh, Sample, V, add, scale};
 use std::collections::BTreeSet;
 
 /// A face is part of a thick section when more than this share of its samples are thick.
@@ -242,8 +243,7 @@ pub fn uniform(
     struct Place {
         faces: Vec<usize>,
         at: V,
-        thick: f64,
-        thin: f64,
+        ends: [(Sample, f64); 2],
         change: f64,
         d: f64,
     }
@@ -270,8 +270,7 @@ pub fn uniform(
         places.push(Place {
             faces: faces.into_iter().collect(),
             at,
-            thick: ti.max(tj),
-            thin: ti.min(tj),
+            ends: [(field.samples[i], ti), (field.samples[j], tj)],
             change,
             d,
         });
@@ -279,24 +278,9 @@ pub fn uniform(
     // The places that repeat over a regular pattern about the pull axis are one row
     // (CamCraftLabs#967): the worst value, the number of places and all the faces.
     let (lo, hi) = brep.bbox();
-    let axis = scale(add(lo, hi), 0.5);
-    let e0 = if dot(pull, [1.0, 0.0, 0.0]).abs() < 0.9 {
-        [1.0, 0.0, 0.0]
-    } else {
-        [0.0, 1.0, 0.0]
-    };
-    let e1 = unit(sub(e0, scale(pull, dot(e0, pull))));
-    let e2 = cross(pull, e1);
-    // A place in polar form about the pull axis: (distance from the axis, height along it,
-    // angle around it).
-    let polar = |p: V| {
-        let v = sub(p, axis);
-        let h = dot(v, pull);
-        let w = sub(v, scale(pull, h));
-        (len(w), h, f64::atan2(dot(w, e2), dot(w, e1)))
-    };
+    let axis = Axis::new(scale(add(lo, hi), 0.5), pull);
     let mut out = Vec::new();
-    let polars: Vec<_> = places.iter().map(|p| polar(p.at)).collect();
+    let polars: Vec<_> = places.iter().map(|p| axis.polar(p.at)).collect();
     // The same change on faces of one kind and size: the 16 flutes of a cup, not two other steps.
     let shapes = |x: usize| -> Vec<(&str, f64)> {
         let faces = places[x].faces.iter().filter_map(|&i| brep.faces.get(i));
@@ -304,9 +288,15 @@ pub fn uniform(
     };
     let alike = |x: usize, y: usize| same_faces(shapes(x), shapes(y));
     let changes: Vec<f64> = places.iter().map(|p| p.change).collect();
-    let middles = places.iter().map(|p| polar(centre(mesh, &p.faces)));
+    let middles = places.iter().map(|p| axis.polar(centre(mesh, &p.faces)));
     let centres: Vec<_> = middles.collect();
-    for group in rows(&polars, &centres, &changes, alike) {
+    // The step of place `x`, turned onto the faces of place `y`.
+    let on = |x: usize, y: usize| {
+        let angle = centres[y].2 - centres[x].2;
+        axis.repeats(mesh, &places[x].ends, angle, &places[y].faces)
+    };
+    let both = |x: usize, y: usize| on(x, y) && on(y, x);
+    for group in rows(&polars, &centres, &changes, alike, both) {
         let Some(&w) = group
             .iter()
             .max_by(|&&x, &&y| places[x].change.total_cmp(&places[y].change))
@@ -314,6 +304,7 @@ pub fn uniform(
             continue;
         };
         let place = &places[w];
+        let [a, b] = place.ends.map(|(_, wall)| wall);
         let faces: Vec<usize> = group
             .iter()
             .flat_map(|&x| places[x].faces.iter().copied())
@@ -322,8 +313,8 @@ pub fn uniform(
             .collect();
         let base = tr!(
             "uniform.what",
-            thick = f2(place.thick),
-            thin = f2(place.thin),
+            thick = f2(a.max(b)),
+            thin = f2(a.min(b)),
             d = f2(place.d)
         );
         let what = if group.len() < 2 {

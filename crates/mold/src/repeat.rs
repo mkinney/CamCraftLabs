@@ -28,15 +28,7 @@ const AREA_SHARE: f64 = 0.02;
 const REGULAR_SHARE: f64 = 0.25;
 /// Copies of one face stand on one circle about the pull axis, evenly spaced, within this many mm
 /// (our own choice, for the tolerance of the mesh of a curved face).
-const COPY_MM: f64 = 0.5;
-/// On copies of one face the smaller change is at least this share of the larger one. Where the
-/// samples find the steepest spot of a smooth face is chance: over 12 places and turns of the cup
-/// the changes of its 16 equal flutes go down to 0.66 of the largest one (our own choice).
-const COPY_CHANGE_SHARE: f64 = 0.6;
-/// On copies of one face the places span at most this many mm along the axis, for the same reason
-/// (13.3 mm over those places and turns of the cup).
-const COPY_SPAN_MM: f64 = 20.0;
-
+pub(crate) const COPY_MM: f64 = 0.5;
 /// A point about the pull axis: (distance from the axis, height along it, angle around it).
 pub(crate) type Polar = (f64, f64, f64);
 
@@ -62,9 +54,9 @@ fn apart(a: Polar, b: Polar) -> bool {
     a.0.min(b.0) * turn.min(TAU - turn) >= REPEAT_ARC_MM
 }
 
-/// True when the smaller of two wall changes (mm) is at least `share` of the larger one.
-fn same_change(a: f64, b: f64, share: f64) -> bool {
-    a.min(b) >= share * a.max(b)
+/// True when the smaller of two wall changes (mm) is at least CHANGE_SHARE of the larger one.
+fn same_change(a: f64, b: f64) -> bool {
+    a.min(b) >= CHANGE_SHARE * a.max(b)
 }
 
 /// True when two sets of faces, each face as (kind, area), pair up by kind and size. The order
@@ -116,24 +108,25 @@ fn rings(order: Vec<usize>, same: impl Fn(usize, usize) -> bool) -> Vec<Vec<usiz
 /// The places, by index, in rows. A group is one row only when it has at least three places, evenly
 /// spaced around the axis. The count and the gap then give every place, so the row loses none. The
 /// places of any other group are a row each. `centres` has the middle of the faces of each place,
-/// `change` its wall change, and `alike` tells if the faces of two places match.
+/// `change` its wall change, `alike` tells if the faces of two places match, and `both` if each
+/// of two places on copies of one face has the step of the other too (`turned`).
 ///
 /// First the places on evenly spaced copies of one face: there the faces tell that the step
-/// repeats, wherever the samples found it on each copy. Then the others, by the places themselves.
+/// repeats, and `both` that it is the same step, wherever the samples found it on each copy. Then the others, by the places themselves.
 pub(crate) fn rows(
     places: &[Polar],
     centres: &[Polar],
     change: &[f64],
     alike: impl Fn(usize, usize) -> bool,
+    both: impl Fn(usize, usize) -> bool,
 ) -> Vec<Vec<usize>> {
     let copies = |x: usize, y: usize| {
         let (a, b) = (centres[x], centres[y]);
         (a.0 - b.0).abs() <= COPY_MM
             && (a.1 - b.1).abs() <= COPY_MM
             && apart(a, b)
-            && (places[x].1 - places[y].1).abs() <= COPY_SPAN_MM
-            && same_change(change[x], change[y], COPY_CHANGE_SHARE)
             && alike(x, y)
+            && both(x, y)
     };
     // The largest change first: a copy with more than one place gives its main one.
     let mut order: Vec<usize> = (0..places.len()).collect();
@@ -150,9 +143,7 @@ pub(crate) fn rows(
             .then(x.cmp(&y))
     });
     let same = |x: usize, y: usize| {
-        same_ring(places[x], places[y])
-            && same_change(change[x], change[y], CHANGE_SHARE)
-            && alike(x, y)
+        same_ring(places[x], places[y]) && same_change(change[x], change[y]) && alike(x, y)
     };
     for group in rings(rest, same) {
         if regular(places, &group, |mean| REGULAR_SHARE * mean) {
@@ -166,14 +157,13 @@ pub(crate) fn rows(
 
 #[cfg(test)]
 mod tests {
-    use super::{CHANGE_SHARE, Polar, rings, rows, same_change, same_faces, same_ring};
+    use super::{Polar, rings, rows, same_change, same_faces, same_ring};
 
     /// The rows of equal steps on one turned surface, whose middle is on the axis.
     fn turned(places: &[Polar]) -> Vec<Vec<usize>> {
         let n = places.len();
-        rows(places, &vec![(0.0, 10.0, 0.0); n], &vec![1.0; n], |_, _| {
-            true
-        })
+        let middle = vec![(0.0, 10.0, 0.0); n];
+        rows(places, &middle, &vec![1.0; n], |_, _| true, |_, _| true)
     }
 
     /// Places at one height and radius, at these angles in degrees.
@@ -209,13 +199,16 @@ mod tests {
             (20.0, 9.0, 3.1),
             (20.0, 10.0, -1.6),
         ];
-        let one = |change: &[f64]| rows(&found, &centres, change, |_, _| true).len() == 1;
+        let change = [2.2, 1.0, 2.0, 1.9];
+        let count = |centres: &[Polar], both: fn(usize, usize) -> bool| {
+            rows(&found, centres, &change, |_, _| true, both).len()
+        };
         assert_eq!(turned(&found).len(), 4);
-        assert!(one(&[2.2, 1.45, 2.0, 1.9]));
-        // Half the change is another step, and uneven copies do not repeat.
-        assert!(!one(&[2.0, 1.0, 2.0, 2.0]));
+        assert_eq!(count(&centres, |_, _| true), 1);
+        // A copy without the step of the others, and uneven copies, do not repeat.
+        assert_eq!(count(&centres, |x, y| x != 1 && y != 1), 4);
         let uneven = at(&[0.0, 80.0, 180.0, 270.0]);
-        assert_eq!(rows(&found, &uneven, &[2.0; 4], |_, _| true).len(), 4);
+        assert_eq!(count(&uneven, |_, _| true), 4);
     }
 
     #[test]
@@ -238,7 +231,7 @@ mod tests {
     #[test]
     fn steps_on_other_faces_stay_apart() {
         let three = at(&[-120.0, 0.0, 120.0]);
-        let apart = rows(&three, &three, &[1.0; 3], |_, _| false);
+        let apart = rows(&three, &three, &[1.0; 3], |_, _| false, |_, _| true);
         assert_eq!(apart, vec![vec![0], vec![1], vec![2]]);
     }
 
@@ -251,8 +244,8 @@ mod tests {
 
     #[test]
     fn a_smaller_step_is_not_the_same_step() {
-        assert!(!same_change(1.0, 0.5, CHANGE_SHARE));
-        assert!(same_change(1.81, 2.24, CHANGE_SHARE));
+        assert!(!same_change(1.0, 0.5));
+        assert!(same_change(1.81, 2.24));
     }
 
     #[test]

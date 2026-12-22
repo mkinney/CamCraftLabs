@@ -134,13 +134,20 @@ fn the_rows_do_not_depend_on_where_the_cup_is() {
     }
 }
 
-/// A turn changes the samples, so the other rows can differ; the flutes stay one row.
+/// A turn changes the samples, so the other rows can differ; the flutes stay one row. The reviews
+/// of CamCraftLabs#977 found each flute on its own at the first seven of these angles.
 #[test]
 fn the_flutes_are_one_row_when_the_cup_is_turned() {
     let (b, _) = check_cup();
-    for turn in [5.0, 11.25, 37.0, 61.0] {
+    let turns = [3.0, 10.0, 18.0, 21.0, 45.0, 49.0, 60.0, 11.25];
+    let one_row = |turn: f64| {
         let rows = rows_at(&b, [2.0, 0.0, 0.0], turn);
         let flutes = rows.iter().filter(|(f, _)| f.len() == 16);
         assert_eq!(flutes.count(), 1, "turned by {turn}: {rows:#?}");
-    }
+    };
+    std::thread::scope(|s| {
+        for part in turns.chunks(2) {
+            s.spawn(move || part.iter().copied().for_each(one_row));
+        }
+    });
 }
