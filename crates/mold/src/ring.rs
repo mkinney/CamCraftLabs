@@ -1,6 +1,6 @@
 //! Steps in the wall that repeat on copies of a face about the pull axis (CamCraftLabs#967). A step
 //! that the samples found on one copy is turned onto every other copy and the wall is measured
-//! there, so the row does not depend on where the samples fall on each copy, or on its size.
+//! there, so the row depends little on where the samples fall on each copy, or on its size.
 //! Provenance: our own geometry; the ray test is machinability's.
 
 use crate::axis::Axis;

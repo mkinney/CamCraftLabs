@@ -1,1 +1,1 @@
-- MOLD-WALL-UNIFORM reports a wall step that repeats evenly around the pull axis as one finding, with the number of places and all the faces. On a large part it confirms each step with finer samples first.
+- MOLD-WALL-UNIFORM reports a wall step that repeats evenly around the pull axis as one finding, with the number of places and all the faces. On a large part it also looks at the faces with a step with finer samples.
