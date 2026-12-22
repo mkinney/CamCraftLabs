@@ -38,11 +38,15 @@ list=${list%/}
 python3 -I -c 'import sys
 from pathlib import Path
 try:
-    Path(sys.argv[1]).read_text(encoding="utf-8")
+    selection = Path(sys.argv[1]).read_bytes().decode("utf-8")
 except (OSError, UnicodeError) as error:
     reason = "expected UTF-8" if isinstance(error, UnicodeError) else error.strerror
     print(f"postcheck: cannot read program list {sys.argv[1]}: {reason}; "
           "fix the list and retry", file=sys.stderr)
+    sys.exit(2)
+if not any(line and not line.startswith("#") for line in selection.split("\n")):
+    print("postcheck: no programs selected; add a program path to the list; "
+          "see docs/tools/postcheck-empty-list-retry.md", file=sys.stderr)
     sys.exit(2)
 ' "$list"
 # Reserve a new run directory atomically. Reusing one can mix earlier interpreter
