@@ -248,6 +248,19 @@ fn a_thick_section_stays_with_its_own_rule() {
     assert!(of(&c, RULE).is_empty(), "{:#?}", c.report.findings);
 }
 
+/// A block from x -5 to 5, 40 mm along Y and `h` high: a plate whose top is one level.
+fn block(h: f64) -> Brep {
+    plate(&[[-5.0, h], [5.0, h]])
+}
+
+#[test]
+fn a_length_through_a_solid_block_is_not_a_main_wall() {
+    // 10 mm thick and 13 high: the ball inside is 10 mm, so 13 is a length and not a wall.
+    for m in ["pp", "abs"] {
+        assert_eq!(variation(&block(13.0), &with(m)), None, "{m}");
+    }
+}
+
 /// A plate 2 mm thick with a channel 10 mm wide and `t` thick along its middle. Its top is F3.
 fn channel(t: f64) -> Brep {
     plate(&[

@@ -1,7 +1,8 @@
 //! MOLD-WALL-VAR (CamCraftLabs#649): how much the main walls of a part vary overall, as
 //! (thickest - thinnest) / nominal, against the limit of the resin's family. The main walls are
 //! the regions of like thickness in the wall measures of `sample::Field`, without ribs, bosses,
-//! thick sections (MOLD-THICK), marked flow leaders and regions too small to be a main wall.
+//! thick sections (MOLD-THICK), marked flow leaders and regions too small to be a main wall, and
+//! without a length through a solid part, where the inside ball nowhere fills the ray.
 //! The taper that the required draft gives a wall along the pull is not variation.
 //! Provenance: our own geometry; the limits and their source (Bayer, pp. 20-22) are in
 //! data/mold/rules.json, the resin families in data/mold/materials.json.
@@ -34,6 +35,9 @@ const LIKE_SLOPE: f64 = 0.05;
 const LIKE_MOST: f64 = 0.1;
 /// This share of a region's samples at each end is left out of its range (stray measures).
 const STRAY: f64 = 0.02;
+/// In a main wall the inside ball reaches at least this share of the ray somewhere: it touches
+/// both skins. Where it nowhere does, the ray is a length through a solid part (our own choice).
+const FILLS: f64 = 0.9;
 /// A skin within about 14 degrees of the pull is the side of a wall along it (our own choice).
 const ALONG: f64 = 0.25;
 
@@ -133,6 +137,16 @@ fn drafted(p: &Part, walls: &[(usize, f64, V)]) -> Vec<Wall> {
         .collect()
 }
 
+/// True when the inside ball fills the wall somewhere in a region of (sample, thickness), stray
+/// samples aside.
+fn is_wall(field: &Field, region: &[(usize, f64)]) -> bool {
+    let full = region
+        .iter()
+        .filter(|&&(i, t)| field.ball[i] >= FILLS * t)
+        .count();
+    full as f64 > STRAY * region.len() as f64
+}
+
 /// The main wall regions of the part.
 pub fn regions(rules: &Rules, p: &Part, leaders: &[usize]) -> Result<Vec<Region>, String> {
     let field = p.field;
@@ -166,6 +180,10 @@ pub fn regions(rules: &Rules, p: &Part, leaders: &[usize]) -> Result<Vec<Region>
     Ok(groups
         .into_iter()
         .filter(|g| g.len() as f64 >= pad * walls.len() as f64)
+        .filter(|g| {
+            let region: Vec<_> = g.iter().map(|&k| (walls[k].0, walls[k].1)).collect();
+            is_wall(field, &region)
+        })
         .filter_map(|g| {
             let walls: Vec<Wall> = g.iter().map(|&k| measures[k]).collect();
             let mut most: Vec<f64> = walls.iter().map(|w| w.hi).collect();
