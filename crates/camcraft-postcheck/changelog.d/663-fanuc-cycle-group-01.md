@@ -1,0 +1,1 @@
+- FANUC 0i-F: a G0, G1, G2 or G3 in the block of a G74, G76, G84 or G85 is an error, because the control cancels the cycle. Bindings can name codes that a block must not hold (`block-words` form `no_code`).
