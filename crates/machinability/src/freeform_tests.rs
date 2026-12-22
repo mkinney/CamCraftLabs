@@ -5,6 +5,7 @@ use crate::rules::rules;
 /// A plane quad of two triangles from four corners, as a face of kind `kind`.
 fn quad(id: usize, kind: &str, p: [V; 4]) -> Face {
     Face {
+        tolerance: 0.0,
         id,
         kind: kind.into(),
         area: 0.0,

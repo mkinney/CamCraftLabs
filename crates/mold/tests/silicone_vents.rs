@@ -14,6 +14,7 @@ type P = [f64; 3];
 
 fn face(id: usize, normal: P, vertices: Vec<P>, triangles: Vec<[usize; 3]>) -> Face {
     Face {
+        tolerance: 0.0,
         id,
         kind: "plane".into(),
         area: 0.0,

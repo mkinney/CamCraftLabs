@@ -99,6 +99,7 @@ fn surface(b: &mut Brep, kind: &str, r0: f64, z0: f64, r1: f64, z1: f64, inside:
         }
     }
     b.faces.push(Face {
+        tolerance: 0.0,
         id,
         kind: kind.into(),
         area: if kind == "plane" {

@@ -162,6 +162,7 @@ mod tests {
 
     fn face(id: usize, kind: &str, normal: V, vertices: Vec<V>) -> machinability::brep::Face {
         machinability::brep::Face {
+            tolerance: 0.0,
             id,
             kind: kind.into(),
             area: 1.0,

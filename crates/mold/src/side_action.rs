@@ -42,12 +42,19 @@ fn frees(brep: &Brep, mesh: &Mesh, field: &Field, held: &[bool], group: &[usize]
         .zip(held)
         .filter(|(sm, h)| **h && group.contains(&sm.face))
     {
-        let own = brep
-            .faces
-            .get(sm.face)
-            .filter(|f| runs_along(f, d))
-            .map(|_| sm.face);
-        if held_at(mesh, sm.p, sm.n, d, own) {
+        let Some(face) = brep.faces.get(sm.face) else {
+            continue;
+        };
+        if held_at(
+            mesh,
+            sm.p,
+            sm.n,
+            face.normal,
+            d,
+            sm.face,
+            runs_along(face, d),
+            field.spacing,
+        ) {
             return false;
         }
         any = true;

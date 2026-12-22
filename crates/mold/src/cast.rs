@@ -306,6 +306,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         pull: s.pull,
         pull_label: label(s.pull),
         parting,
+        parting_raised: None,
         process: s.process.clone(),
         material: mat_id,
         nominal_wall: nominal,

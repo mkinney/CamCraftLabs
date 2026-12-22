@@ -11,7 +11,7 @@ use crate::score::{Rating, rate, weights};
 use crate::settings::{Settings, label};
 use crate::{
     boss_gaps, bosses, corner_out, corners, draft, gussets, hinge, hints, hole_edge, material,
-    ribs, text, text_find, thread, undercut, wall_var, walls,
+    parting, ribs, text, text_find, thread, undercut, wall_var, walls,
 };
 use findings::Report;
 use machinability::brep::Brep;
@@ -34,6 +34,10 @@ pub struct Check {
     pub pull_label: String,
     /// Height of the flat parting plane along the pull, in mm.
     pub parting: f64,
+    /// The default parting plane was raised over the part's lower edge rounding or chamfer
+    /// (CamCraftLabs#971); None when the plane stands where the settings or the part put it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub parting_raised: Option<parting::Raised>,
     /// The process that was checked: injection, rotational or a casting process
     /// (CamCraftLabs#618).
     pub process: String,
@@ -123,8 +127,14 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         .flat_map(|f| f.vertices.iter())
         .map(|v| dot(*v, s.pull))
         .fold(f64::MAX, f64::min);
-    let parting = s.parting_at(low);
     let field = Field::compute(&mesh, s.spacing);
+    // The default parting plane goes to the top of the lower edge rounding or chamfer when that
+    // is the only thing under the first vertical wall (CamCraftLabs#971); a parting the user gave
+    // stands as it is.
+    let (parting, parting_raised) = match s.parting {
+        Some(p) => (p, None),
+        None => parting::default(brep, &mesh, &field, s.pull, low),
+    };
     let nominal = field.nominal();
     let mut held = undercut::held(brep, &mesh, &field, s.pull, parting);
     // A marked thread has its own rule (MOLD-THREAD): its faces are not judged as an undercut
@@ -370,6 +380,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         pull: s.pull,
         pull_label: label(s.pull),
         parting,
+        parting_raised,
         process: s.process.clone(),
         material: mat_id,
         nominal_wall: nominal,

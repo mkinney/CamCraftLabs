@@ -316,6 +316,7 @@ mod tests {
             }
         }
         let face = Face {
+            tolerance: 0.0,
             id: 0,
             kind: "cylinder".into(),
             area: 1.0,
