@@ -570,6 +570,11 @@ jobs:
           --package "$PKG"
           --cases crates/make-parametric-plugin/coverage,crates/make-parametric-plugin/examples
           --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/coverage"
+      - name: STEP fixtures, replay each script and compare with its STEP (CamCraftLabs#952)
+        run: >-
+          python3 -I crates/make-parametric-plugin/ci/step_replay_check.py
+          --pairs crates/make-parametric-plugin/ci/step-fixtures.json
+          --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/step-replay"
       - name: Scan of a design that needs more than SolidCraft's default fuel (#797)
         run: >-
           python3 -I crates/make-parametric-plugin/ci/large_scan_check.py
