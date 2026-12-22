@@ -58,6 +58,7 @@ pub fn settings(
         gate_at: None,
         cosmetic_faces: Vec::new(),
         gate,
+        open_mold: false,
     })
 }
 

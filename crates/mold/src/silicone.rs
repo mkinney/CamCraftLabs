@@ -12,12 +12,11 @@
 
 use crate::catalog::{f1, tr};
 use crate::data::{Row, Value, pour_check, silicone_for_metal};
-use crate::fit::{MM_PER_IN, Tables, known, sourced};
+use crate::fit::{MM_PER_IN, Tables, known};
 use crate::hit::p3;
 use crate::make::{Cut, MakeSettings, r4, r4v};
-use crate::rules::Rules;
 use crate::shape::Shape;
-use findings::{Finding, Location, Report, Severity};
+use findings::Report;
 use machinability::brep::Brep;
 use machinability::geom::{V, add, scale, sub};
 use serde::Serialize;
@@ -60,6 +59,12 @@ pub struct SiliconePlan {
     pub cuts: Vec<Cut>,
     /// Spheres centred on the parting plane: joined to the lower half, cut from the upper.
     pub keys: Vec<Shape>,
+    /// The one-piece open mold (CamCraftLabs#966): the block is a cylinder open at the part's
+    /// flat base, with no split, spout, gate, vents or keys.
+    pub open_mold: bool,
+    /// The radius of the open mold's cylindrical block, mm; None for the split block.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub block_radius: Option<f64>,
     /// For a metal: the silicone's rating less the pour temperature, in C.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pour_gap_c: Option<f64>,
@@ -200,87 +205,123 @@ pub fn make_with(
             high = format!("{:.3}", hi[2])
         ));
     }
+    if s.open_mold {
+        if s.check.parting.is_some() {
+            return Err(tr!("silicone.open.parting"));
+        }
+        if !crate::silicone_core::flat_base(brep, lo[2]) {
+            return Err(tr!("silicone.open.no_base"));
+        }
+    } else if let Some(q) = crate::silicone_core::cavity_at_parting(brep, p) {
+        return Err(tr!(
+            "silicone.core.loose",
+            x = f1(q[0]),
+            y = f1(q[1]),
+            z = f1(p)
+        ));
+    }
     let origin = r4v([(lo[0] + hi[0]) / 2.0, (lo[1] + hi[1]) / 2.0, p]);
     let sc = |q: V| add(origin, scale(sub(q, origin), k));
     let (clo, chi) = (sc(lo), sc(hi));
     let w = t.rules.limit("RESIN-BOX", "wall_in")? * MM_PER_IN;
-    let bmin = r4v([clo[0] - w, clo[1] - w, clo[2].min(p) - w]);
-    let bmax = r4v([chi[0] + w, chi[1] + w, chi[2] + w]);
-    let zc = [0.0, 0.0, 1.0];
-    let mut cuts = Vec::new();
+    let mut covered = Vec::new();
+    let (bmin, bmax, cuts, keys, radius) = if s.open_mold {
+        // The one-piece open mold (CamCraftLabs#966): a cylinder of silicone about the scaled
+        // part, from its lowest point to its top. No spout, gate, vents or keys: the block opens
+        // at the part's flat base and the cavity's core is held in the block.
+        let r = crate::silicone_core::block_radius(brep, origin, k, w);
+        (
+            r4v([origin[0] - r, origin[1] - r, clo[2]]),
+            r4v([origin[0] + r, origin[1] + r, chi[2]]),
+            Vec::new(),
+            Vec::new(),
+            Some(r),
+        )
+    } else {
+        let bmin = r4v([clo[0] - w, clo[1] - w, clo[2].min(p) - w]);
+        let bmax = r4v([chi[0] + w, chi[1] + w, chi[2] + w]);
+        let zc = [0.0, 0.0, 1.0];
+        let mut cuts = Vec::new();
 
-    // Pour spout in the middle of the -X wall, down to a gate on the parting plane, the low
-    // point of the cavity when the plane is at the part's lowest point (RESIN-BOX).
-    let tris = crate::make_checks::tris(brep);
-    let band = p + (hi[2] - p).min(GATE_MM);
-    let g = crate::make_checks::edge_point(brep, &tris, p, band, -1.0)
-        .map(sc)
-        .ok_or_else(|| tr!("silicone.no_surface"))?;
-    let x_s = clo[0] - w / 2.0;
-    let (rs, rg) = (SPOUT_MM / 2.0, GATE_MM / 2.0);
-    cuts.push(Cut {
-        piece: tr!("silicone.piece.spout"),
-        rule: "RESIN-BOX".into(),
-        shape: Shape::Cylinder {
-            base: r4v([x_s, g[1], p - rg]),
-            axis: zc,
-            radius: r4(rs),
-            height: r4(bmax[2] + 1.0 - (p - rg)),
-        },
-        start: None,
-    });
-    cuts.push(Cut {
-        piece: tr!("silicone.piece.gate"),
-        rule: "RESIN-BOX".into(),
-        shape: Shape::Cylinder {
-            base: r4v([x_s, g[1], p]),
-            axis: [1.0, 0.0, 0.0],
-            radius: r4(rg),
-            // It reaches 0.5 mm into the cavity so that it meets it (our own choice, as the
-            // gate of the injection mold).
-            height: r4(g[0] + 0.5 - x_s),
-        },
-        start: None,
-    });
-
-    // Vents at the high points (RESIN-BOX): flat tops, domes, peaks, small pads.
-    let highs = crate::silicone_vents::high_points(&t.rules, brep, p)?;
-    for (i, h) in highs.vents.iter().enumerate() {
-        // A vent on a flat face opens onto the face; one at a peak or dome would touch the
-        // cavity in one point only, so it starts below the top, inside the cavity.
-        let mut at = r4v(sc(h.at));
-        if !h.on_face {
-            at[2] = r4(at[2] - VENT_SINK_MM);
-        }
+        // Pour spout in the middle of the -X wall, down to a gate on the parting plane, the low
+        // point of the cavity when the plane is at the part's lowest point (RESIN-BOX).
+        let tris = crate::make_checks::tris(brep);
+        let band = p + (hi[2] - p).min(GATE_MM);
+        let g = crate::make_checks::edge_point(brep, &tris, p, band, -1.0)
+            .map(sc)
+            .ok_or_else(|| tr!("silicone.no_surface"))?;
+        let x_s = clo[0] - w / 2.0;
+        let (rs, rg) = (SPOUT_MM / 2.0, GATE_MM / 2.0);
         cuts.push(Cut {
-            piece: tr!("silicone.piece.vent", n = i + 1),
+            piece: tr!("silicone.piece.spout"),
             rule: "RESIN-BOX".into(),
             shape: Shape::Cylinder {
-                base: at,
+                base: r4v([x_s, g[1], p - rg]),
                 axis: zc,
-                radius: r4(VENT_MM / 2.0),
-                height: r4(bmax[2] + 1.0 - at[2]),
+                radius: r4(rs),
+                height: r4(bmax[2] + 1.0 - (p - rg)),
             },
             start: None,
         });
-    }
+        cuts.push(Cut {
+            piece: tr!("silicone.piece.gate"),
+            rule: "RESIN-BOX".into(),
+            shape: Shape::Cylinder {
+                base: r4v([x_s, g[1], p]),
+                axis: [1.0, 0.0, 0.0],
+                radius: r4(rg),
+                // It reaches 0.5 mm into the cavity so that it meets it (our own choice, as the
+                // gate of the injection mold).
+                height: r4(g[0] + 0.5 - x_s),
+            },
+            start: None,
+        });
 
-    // Keys at three corners of the wall, so the halves close one way only (MOLD-ALIGN).
-    let rk = r4(w * KEY_WALL_SHARE);
-    let (xl, xh, yl, yh) = (
-        clo[0] - w / 2.0,
-        chi[0] + w / 2.0,
-        clo[1] - w / 2.0,
-        chi[1] + w / 2.0,
-    );
-    let keys: Vec<Shape> = [(xl, yl), (xh, yl), (xl, yh)]
-        .iter()
-        .map(|&(x, y)| Shape::Sphere {
-            center: r4v([x, y, p]),
-            radius: rk,
-        })
-        .collect();
-    keys_clear(&keys, &cuts, (clo, chi))?;
+        // Vents at the high points (RESIN-BOX): flat tops, domes, peaks, small pads.
+        let highs = crate::silicone_vents::high_points(&t.rules, brep, p)?;
+        covered = highs
+            .covered
+            .iter()
+            .map(|c| tr!("silicone.covered", at = p3(sc(*c))))
+            .collect();
+        for (i, h) in highs.vents.iter().enumerate() {
+            // A vent on a flat face opens onto the face; one at a peak or dome would touch the
+            // cavity in one point only, so it starts below the top, inside the cavity.
+            let mut at = r4v(sc(h.at));
+            if !h.on_face {
+                at[2] = r4(at[2] - VENT_SINK_MM);
+            }
+            cuts.push(Cut {
+                piece: tr!("silicone.piece.vent", n = i + 1),
+                rule: "RESIN-BOX".into(),
+                shape: Shape::Cylinder {
+                    base: at,
+                    axis: zc,
+                    radius: r4(VENT_MM / 2.0),
+                    height: r4(bmax[2] + 1.0 - at[2]),
+                },
+                start: None,
+            });
+        }
+
+        // Keys at three corners of the wall, so the halves close one way only (MOLD-ALIGN).
+        let rk = r4(w * KEY_WALL_SHARE);
+        let (xl, xh, yl, yh) = (
+            clo[0] - w / 2.0,
+            chi[0] + w / 2.0,
+            clo[1] - w / 2.0,
+            chi[1] + w / 2.0,
+        );
+        let keys: Vec<Shape> = [(xl, yl), (xh, yl), (xl, yh)]
+            .iter()
+            .map(|&(x, y)| Shape::Sphere {
+                center: r4v([x, y, p]),
+                radius: rk,
+            })
+            .collect();
+        keys_clear(&keys, &cuts, (clo, chi))?;
+        (bmin, bmax, cuts, keys, None)
+    };
 
     let plan = SiliconePlan {
         part: std::path::Path::new(file)
@@ -299,6 +340,8 @@ pub fn make_with(
         block_max: bmax,
         cuts,
         keys,
+        open_mold: s.open_mold,
+        block_radius: radius,
         pour_gap_c,
         notes: Vec::new(),
     };
@@ -307,10 +350,7 @@ pub fn make_with(
         crate::silicone_findings::findings(file, &plan, t, process, mat, sil, given)?;
     let mut plan = plan;
     plan.notes = notes;
-    for c in &highs.covered {
-        let at = sc(*c);
-        plan.notes.push(tr!("silicone.covered", at = p3(at)));
-    }
+    plan.notes.extend(covered);
     Ok(SiliconeMade { plan, report })
 }
 
@@ -348,23 +388,4 @@ fn keys_clear(keys: &[Shape], cuts: &[Cut], cavity: (V, V)) -> Result<(), String
         }
     }
     Ok(())
-}
-
-/// One finding of a rule of the table, located in the part's file.
-pub(crate) fn note(
-    rules: &Rules,
-    file: &str,
-    id: &str,
-    what: String,
-    values: &[&Value],
-    detail: &str,
-) -> Option<Finding> {
-    let rule = rules.rules.get(id)?;
-    let mut f = sourced(rules, id, rule, Severity::Note, what, values, true);
-    f.location = Location {
-        file: Some(file.into()),
-        detail: Some(detail.into()),
-        ..Location::default()
-    };
-    Some(f)
 }

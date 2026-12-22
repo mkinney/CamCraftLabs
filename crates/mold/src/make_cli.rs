@@ -46,7 +46,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
     let mut s = Settings::default();
     let (mut file, mut machine, mut out, mut part_out, mut body, mut format) =
         (None, None, None, None, None, None);
-    let (mut shrink, mut add_draft) = (None, false);
+    let (mut shrink, mut add_draft, mut open_mold) = (None, false, false);
     let (mut process, mut material, mut mold_material) = (None, None, None);
     let (mut crucible, mut crucible_cm3, mut gate) = (None, None, None);
     let (mut gate_at, mut cosmetic_faces) = (None, Vec::new());
@@ -70,6 +70,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
             "--parting" => s.parting = Some(number(a, &val(a)?)?),
             "--shrink" => shrink = Some(number(a, &val(a)?)?),
             "--add-draft" => add_draft = true,
+            "--open-mold" => open_mold = true,
             "--gate" => gate = Some(GateKind::parse(&val(a)?).map_err(|e| format!("--{e}"))?),
             "--gate-at" => gate_at = Some(GateChoice::parse(&val(a)?)?),
             "--cosmetic" => cosmetic_faces = faces(&val(a)?)?,
@@ -95,6 +96,9 @@ pub fn run(args: &[String]) -> Result<(), String> {
     crate::make_cavities::valid(cavities, &process)
         .map_err(|e| tr!("cli.make.cavities.error", error = e))?;
     let silicone = crate::silicone::is_silicone(&process);
+    if open_mold && !silicone {
+        return Err(t("cli.make.open_mold.process").into());
+    }
     // A gravity casting process (CamCraftLabs#235): the part check runs its CAST-* rules.
     let gravity = crate::cast::is_casting(&process);
     if !silicone && !gravity && process != "injection" && process != crate::epoxy::PROCESS {
@@ -168,6 +172,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
         cosmetic_faces,
         gate: gate.unwrap_or_default(),
         cavities,
+        open_mold,
     };
     if (silicone || gravity) && (ms.gate_at.is_some() || !ms.cosmetic_faces.is_empty()) {
         return Err(t("cli.make.gate_at").into());
@@ -290,24 +295,41 @@ fn run_silicone(
     }
     let p = &made.plan;
     let size = |k: usize| p.block_max[k] - p.block_min[k];
-    println!(
-        "{}",
-        tr!(
-            "cli.make.summary.silicone",
-            file = file,
-            process = p.process,
-            material = p.material,
-            silicone = p.mold_material,
-            percent = f2(p.shrink_pct),
-            x = f1(size(0)),
-            y = f1(size(1)),
-            z = f1(size(2)),
-            height = f3(p.parting),
-            keys = p.keys.len(),
-            cuts = p.cuts.len(),
-            n = made.report.findings.len()
-        )
-    );
+    if p.open_mold {
+        println!(
+            "{}",
+            tr!(
+                "cli.make.summary.silicone.open",
+                file = file,
+                process = p.process,
+                material = p.material,
+                silicone = p.mold_material,
+                percent = f2(p.shrink_pct),
+                d = f1(2.0 * p.block_radius.unwrap_or(0.0)),
+                h = f1(size(2)),
+                n = made.report.findings.len()
+            )
+        );
+    } else {
+        println!(
+            "{}",
+            tr!(
+                "cli.make.summary.silicone",
+                file = file,
+                process = p.process,
+                material = p.material,
+                silicone = p.mold_material,
+                percent = f2(p.shrink_pct),
+                x = f1(size(0)),
+                y = f1(size(1)),
+                z = f1(size(2)),
+                height = f3(p.parting),
+                keys = p.keys.len(),
+                cuts = p.cuts.len(),
+                n = made.report.findings.len()
+            )
+        );
+    }
     print_tail(out, &p.notes, &made.report);
     Ok(())
 }

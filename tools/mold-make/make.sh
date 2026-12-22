@@ -68,3 +68,9 @@ make_case pin-clean clean --machine morgan-g100t --material pp --gate pin
 make_case pin-draft-2 draft --machine tormach --material abs --gate pin --cavities 2
 make_case resin-boss boss --process resin-silicone --material smooth-cast-300 \
   --mold-material mold-star
+# CamCraftLabs#966: the issue's cup, both ways up. The mouth-down cup in a split mold is refused
+# (a loose core), so only the open mold is made for it here.
+make_case cup-up-silicone cup --process resin-silicone --material smooth-cast-300 \
+  --mold-material mold-star
+make_case cup-down-open cup-down --process resin-silicone --material smooth-cast-300 \
+  --mold-material mold-star --open-mold

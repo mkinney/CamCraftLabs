@@ -4,12 +4,30 @@
 //! Provenance: our own code; the rule texts and numbers are in data/mold/.
 
 use crate::catalog::{f0, f1, tr};
-use crate::data::Row;
-use crate::fit::{Tables, cite, known};
-use crate::silicone::{
-    GATE_MM, KEY_WALL_SHARE, SPOUT_MM, SiliconePlan, VENT_MM, VENT_SINK_MM, note,
-};
-use findings::Report;
+use crate::data::{Row, Value};
+use crate::fit::{Tables, cite, known, sourced};
+use crate::rules::Rules;
+use crate::silicone::{GATE_MM, KEY_WALL_SHARE, SPOUT_MM, SiliconePlan, VENT_MM, VENT_SINK_MM};
+use findings::{Finding, Location, Report, Severity};
+
+/// One finding of a rule of the table, located in the part's file.
+pub(crate) fn note(
+    rules: &Rules,
+    file: &str,
+    id: &str,
+    what: String,
+    values: &[&Value],
+    detail: &str,
+) -> Option<Finding> {
+    let rule = rules.rules.get(id)?;
+    let mut f = sourced(rules, id, rule, Severity::Note, what, values, true);
+    f.location = Location {
+        file: Some(file.into()),
+        detail: Some(detail.into()),
+        ..Location::default()
+    };
+    Some(f)
+}
 
 pub(crate) fn findings(
     file: &str,
@@ -25,7 +43,7 @@ pub(crate) fn findings(
     let applies = |id: &str| process.rules.iter().any(|r| r == id);
     let mut out = Vec::new();
     let mut notes = Vec::new();
-    let mut add = |id: &str, what: String, values: &[&crate::data::Value]| {
+    let mut add = |id: &str, what: String, values: &[&Value]| {
         if applies(id)
             && let Some(f) = note(rules, file, id, what, values, &detail)
         {
@@ -43,8 +61,9 @@ pub(crate) fn findings(
     } else {
         tr!("silicone.box.gate_low")
     };
-    add(
-        "RESIN-BOX",
+    let box_what = if plan.open_mold {
+        tr!("silicone.open.what", wall = f1(plan.wall_mm))
+    } else {
         tr!(
             "silicone.box.what",
             wall = f1(plan.wall_mm),
@@ -52,9 +71,9 @@ pub(crate) fn findings(
             gate = gate,
             vents = plan.vents(),
             keys = plan.keys.len()
-        ),
-        &wall.into_iter().collect::<Vec<_>>(),
-    );
+        )
+    };
+    add("RESIN-BOX", box_what, &wall.into_iter().collect::<Vec<_>>());
     let degas: Vec<_> = ["degas", "pressure_cure"]
         .iter()
         .filter_map(|k| known(process, k))
@@ -121,13 +140,15 @@ pub(crate) fn findings(
             source = cite(rules, v)
         ));
     }
-    notes.push(tr!(
-        "silicone.sizes",
-        spout = SPOUT_MM,
-        gate = GATE_MM,
-        vent = VENT_MM,
-        sink = VENT_SINK_MM,
-        key = f0(KEY_WALL_SHARE * 100.0)
-    ));
+    if !plan.open_mold {
+        notes.push(tr!(
+            "silicone.sizes",
+            spout = SPOUT_MM,
+            gate = GATE_MM,
+            vent = VENT_MM,
+            sink = VENT_SINK_MM,
+            key = f0(KEY_WALL_SHARE * 100.0)
+        ));
+    }
     Ok((Report::new(out), notes))
 }

@@ -73,6 +73,7 @@ pub fn settings(part: &str, machine: &str, material: &str, add_draft: bool) -> M
         gate_at: None,
         cosmetic_faces: Vec::new(),
         gate: Default::default(),
+        open_mold: false,
     }
 }
 

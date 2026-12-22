@@ -180,6 +180,24 @@ fn keys_test(dir: &str, name: &str, plan: &SiliconePlan) -> Vec<String> {
     }
 }
 
+/// The cup of CamCraftLabs#966, both ways up: the closed mold of the mouth-up cup and the open
+/// mold of the mouth-down cup each leave exactly two bodies. The mouth-down cup in a split mold
+/// would leave a third, the loose core (the issue's repro), so the command refuses it; the two
+/// cases here are the molds it does make, and each holds its core.
+#[test]
+fn the_cup_molds_have_two_bodies_both_ways_up() {
+    let Ok(dir) = std::env::var("MOLD_MAKE_FRESH") else {
+        eprintln!("skipped: MOLD_MAKE_FRESH is not set (the mold make lane sets it)");
+        return;
+    };
+    for name in ["cup-up-silicone", "cup-down-open"] {
+        let path = format!("{dir}/{name}.halves.step");
+        let text = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path}: {e}"));
+        let bodies = make_common::step_bodies(&text);
+        assert_eq!(bodies.len(), 2, "{name}: {bodies:?}");
+    }
+}
+
 #[test]
 fn solidcraft_names_the_lower_piece_of_a_split_with_the_suffix() {
     // The stored injection halves (split at Z 0 with normal +Z): 'Mold' is the upper half and
