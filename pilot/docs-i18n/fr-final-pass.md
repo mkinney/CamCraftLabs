@@ -111,7 +111,7 @@ Verdicts of the final pass; "reason" is its line. The agreed and partly-agreed o
 ## Meaning check after the merge (2026-12-22)
 
 All 451 segments were read again against the English, for changed meaning only, by a Claude agent that had no part in
-the passes above. 27 segments were corrected. The ones that touch an instruction:
+the passes above. 26 segments were corrected. The ones that touch an instruction:
 
 - MCP page: allow the read of that one file only; the page had "the exact reading of the file".
 - Agie: the threading hole is in the opening, at least 3 mm from the wall; the page put it inside the wall.

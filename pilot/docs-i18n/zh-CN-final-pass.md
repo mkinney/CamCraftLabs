@@ -138,7 +138,7 @@ Verdicts of the final pass; "reason" is its line. The agreed and partly-agreed o
 ## Meaning check after the merge (2026-12-22)
 
 All 451 segments were read again against the English, for changed meaning only, by a Claude agent that had no part in
-the passes above. 18 segments were corrected. The ones that touch an instruction:
+the passes above. 17 segments were corrected. The ones that touch an instruction:
 
 - Agie: set the option when the setup *holds* the released slug; the page said only that the slug is in it.
 - Agie: a catcher alone still lets the offcut move (*仍可能移位*); *仍可移动* can read as a permission.

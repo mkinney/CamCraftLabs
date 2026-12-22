@@ -70,7 +70,7 @@ Le chargeur refuse un fichier en le nommant quand une couleur n'est ni `#rrggbb`
 | `tool_holder` | Contour du porte-outil dans l'aperçu du profil d'outil et de l'outil ; son remplissage est cette couleur, en partie transparente |
 | `tool_note` | Notes et étiquettes dans les aperçus d'outil et de porte-outil |
 | `tool_dim` | Lignes de cote du porte-outil et des vues de côté |
-| `thumb_flute` | Partie coupante d'une vignette de la bibliothèque d'outils |
+| `thumb_flute` | Partie coupante d'une vignette du tableau d'outils |
 | `tool_model_flute` | Partie coupante (goujures) de l'aperçu d'outil 3D, ombrée par la lumière |
 | `tool_model_shank` | Queue de l'aperçu d'outil 3D, ombrée par la lumière |
 | `tool_model_holder` | Porte-outil de l'aperçu d'outil 3D, ombré par la lumière |

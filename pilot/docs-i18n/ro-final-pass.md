@@ -186,7 +186,7 @@ Decision per segment (a segment can have flags of both passes); "partly": some o
 ## Meaning check after the merge (2026-12-22)
 
 All 451 segments were read again against the English, for changed meaning only, by a Claude agent that had no part in
-the passes above. 20 segments were corrected. The ones that touch an instruction:
+the passes above. 19 segments were corrected. The ones that touch an instruction:
 
 - Agie: a catcher alone still lets the offcut move. The page could be read as "only a catcher lets it move".
 - Fixtures: check the clearance on all sides (*distanța de siguranță*); the page named only the safe height.

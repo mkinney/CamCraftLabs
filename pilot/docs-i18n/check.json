@@ -6,8 +6,8 @@
    "missing": 0,
    "glossary": {
     "uses": 873,
-    "ok": 718,
-    "other_sense": 155,
+    "ok": 719,
+    "other_sense": 154,
     "violations": []
    }
   },
@@ -42,8 +42,8 @@
    "missing": 0,
    "glossary": {
     "uses": 739,
-    "ok": 622,
-    "other_sense": 111,
+    "ok": 623,
+    "other_sense": 110,
     "violations": [
      {
       "page": "agie-wire-edm.md",
@@ -83,8 +83,8 @@
    "missing": 0,
    "glossary": {
     "uses": 745,
-    "ok": 615,
-    "other_sense": 110,
+    "ok": 616,
+    "other_sense": 109,
     "violations": [
      {
       "page": "agie-wire-edm.md",
