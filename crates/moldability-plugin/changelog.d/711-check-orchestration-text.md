@@ -1,1 +1,0 @@
-- Mold check settings errors, process labels, the glass-filled bend note and draft-script guidance now use the English language catalog; wording and numeric precision are preserved.

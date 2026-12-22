@@ -7,6 +7,13 @@ publishes as the release notes. An entry that waits for a release is a file in `
 
 ## [Unreleased]
 
+## [0.3.4] - 2026-12-22
+
+- The machine picker has four more small injection presses: the EMCO Model 999 and the Buster Beagle MK1, MK2 and MK3. The Buster Beagle shot capacities come from the designer's FAQ. A limit that no source gives is shown as unknown, not guessed: the EMCO 999 has no volume capacity, and the Buster Beagle presses have no clamp force or mold size (CamCraftLabs#972).
+- For scripts and other tools that call the plugin: the check and fix replies now name their form (reply schema 1), also when the plugin refuses, and each finding gives its measured value and its limit where it has them. Versions before 0.3.4 do not name a schema (CamCraftLabs#984).
+- Behind the scenes, more texts moved into the plugin's English text catalog: casting parts, casting feed and melt, mold check settings, and the material and rule tables. The plugin is still in English only, and the checks, limits and wording are the same (CamCraftLabs#711).
+- The update needs no new SolidCraft permission.
+
 ## [0.3.3] - 2026-12-21
 
 - A part with a drill point whose cone ends in its tip is now read. Before, it was refused with "a boundary point is not on its surface" (CamCraftLabs#668).
