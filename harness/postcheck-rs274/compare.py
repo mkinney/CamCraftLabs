@@ -176,7 +176,8 @@ def main(argv):
         return 2
     root, lst, canon_dir, pc_dir = (Path(a) for a in argv[1:])
     # Match run.sh's IFS= read -r: spaces and tabs belong to the program name.
-    rels = [l for l in lst.read_text().splitlines() if l and not l.startswith("#")]
+    with lst.open(encoding="utf-8", newline="") as listing:
+        rels = [l for l in listing.read().split("\n") if l and not l.startswith("#")]
     if not rels:
         print("postcheck: no programs selected; add a program path to the list", file=sys.stderr)
         return 2
