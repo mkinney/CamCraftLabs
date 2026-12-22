@@ -183,4 +183,5 @@ Tests: `python3 -I -m unittest discover -s tools/docs-i18n/tests -p 'test_*.py'`
 SolidCraft JSON catalogues must have unique keys in every object, including locale
 objects in pending catalogues. Duplicate keys are refused instead of silently
 selecting the last translation. Separate catalogue files keep their existing
-precedence (main, pending, then shared).
+precedence (main, pending, then shared). Pending catalogue filenames may contain
+non-ASCII characters, quotes or newlines; they are read as complete Git paths.
