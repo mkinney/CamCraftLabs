@@ -1,0 +1,211 @@
+{
+ "note": "CamCraftLabs#970 mold example part 'fluted-cup': a fluted cup (16 flutes, 70 tall) cast mouth down in a one-piece silicone mold with a silicone core; the core taper is 1.5 degrees (CamCraftLabs#966). Known volume 93.77 cm3. Mold: one-piece silicone with a core. Script from CamCraftLabs#966.",
+ "commands": [
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 32.9769,
+    "height": 70,
+    "base": [
+     0,
+     0,
+     0
+    ],
+    "operation": "new",
+    "name": "Blank",
+    "body_name": "Cup"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "name": "FluteSketch"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     36,
+     0
+    ],
+    "radius": 7.5
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 70,
+    "operation": "cut",
+    "name": "Flute"
+   }
+  },
+  {
+   "command": "solid.pattern.circular",
+   "params": {
+    "features": [
+     "Flute"
+    ],
+    "axis": "Z",
+    "count": 16,
+    "name": "Flutes"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      32.04905,
+      6.37495,
+      35.0
+     ],
+     [
+      27.16988,
+      18.15433,
+      35.0
+     ],
+     [
+      18.15433,
+      27.16988,
+      35.0
+     ],
+     [
+      6.37495,
+      32.04905,
+      35.0
+     ],
+     [
+      -6.37495,
+      32.04905,
+      35.0
+     ],
+     [
+      -18.15433,
+      27.16988,
+      35.0
+     ],
+     [
+      -27.16988,
+      18.15433,
+      35.0
+     ],
+     [
+      -32.04905,
+      6.37495,
+      35.0
+     ],
+     [
+      -32.04905,
+      -6.37495,
+      35.0
+     ],
+     [
+      -27.16988,
+      -18.15433,
+      35.0
+     ],
+     [
+      -18.15433,
+      -27.16988,
+      35.0
+     ],
+     [
+      -6.37495,
+      -32.04905,
+      35.0
+     ],
+     [
+      6.37495,
+      -32.04905,
+      35.0
+     ],
+     [
+      18.15433,
+      -27.16988,
+      35.0
+     ],
+     [
+      27.16988,
+      -18.15433,
+      35.0
+     ],
+     [
+      32.04905,
+      -6.37495,
+      35.0
+     ]
+    ],
+    "radius": 1,
+    "name": "Flute crests"
+   }
+  },
+  {
+   "command": "solid.cone",
+   "params": {
+    "radius": 21.3241,
+    "top_radius": 23.0262,
+    "height": 65.0,
+    "base": [
+     0,
+     0,
+     6
+    ],
+    "operation": "cut",
+    "name": "Inside"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      21.3241,
+      0,
+      6
+     ]
+    ],
+    "radius": 4,
+    "name": "Inside floor"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      28.5,
+      0,
+      0
+     ],
+     [
+      28.5,
+      0,
+      70
+     ]
+    ],
+    "radius": 1,
+    "name": "Outside edges"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      23,
+      0,
+      70
+     ]
+    ],
+    "radius": 0.8,
+    "name": "Inside rim"
+   }
+  }
+ ]
+}
