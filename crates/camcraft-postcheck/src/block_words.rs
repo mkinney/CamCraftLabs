@@ -1,8 +1,9 @@
-//! Codes whose block must have, or must not have, certain words: the splines G5 and G5.1, the added
-//! tool length offset G43.2 and the wait on an input M66. Each rule cites its control's fact; the
-//! block format is that of RS-274/NGC (NIST IR 6556). Our own code (CamCraftLabs#663).
+//! Codes whose block must have, or must not have, certain words or codes: the splines G5 and G5.1,
+//! the added tool length offset G43.2, the wait on an input M66, and FANUC cycles that a group 01
+//! code cancels. Each rule cites its control's fact; the block format is that of RS-274/NGC (NIST
+//! IR 6556). Our own code (CamCraftLabs#663).
 
-use camcraft_nclint::token::{Block, Code};
+use camcraft_nclint::token::{Block, Code, parse_code};
 use serde::{Deserialize, Serialize};
 
 use crate::binding::Rule;
@@ -34,6 +35,38 @@ pub enum WordForm {
     ZeroWith(char, char),
     /// The active plane is XY (G17).
     XyPlane,
+    /// None of these G or M codes in the same block.
+    NoCode(Codes),
+}
+
+/// G or M codes as a binding names them, parsed when the binding is read, so that a code that
+/// does not parse refuses the binding instead of never matching.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(try_from = "Vec<String>", into = "Vec<String>")]
+pub struct Codes {
+    names: Vec<String>,
+    codes: Vec<Code>,
+}
+
+impl TryFrom<Vec<String>> for Codes {
+    type Error = String;
+
+    fn try_from(names: Vec<String>) -> Result<Self, String> {
+        if names.is_empty() {
+            return Err("a code list is empty".into());
+        }
+        let codes = names
+            .iter()
+            .map(|n| parse_code(n))
+            .collect::<Result<_, _>>()?;
+        Ok(Self { names, codes })
+    }
+}
+
+impl From<Codes> for Vec<String> {
+    fn from(c: Codes) -> Self {
+        c.names
+    }
 }
 
 /// The cubic spline code, the only one that the walk keeps a series of.
@@ -112,6 +145,15 @@ fn fault(form: &WordForm, b: &Block, s: &State) -> Option<String> {
             }
             _ => None,
         },
+        WordForm::NoCode(set) => {
+            let h: Vec<String> = set
+                .codes
+                .iter()
+                .filter(|c| b.has_code(**c))
+                .map(|c| format!("{}{}", c.0, fmt_num(c.1)))
+                .collect();
+            (!h.is_empty()).then(|| format!("with {} in the same block", h.join(" and ")))
+        }
     }
 }
 

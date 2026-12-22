@@ -186,11 +186,50 @@ fn pathpilot_has_the_fact_of_the_wait_time_only() {
 fn controls_with_no_fact_do_not_check_it_and_say_so() {
     for control in ["haas-ngc-mill", "fanuc-0if-mc"] {
         assert_eq!(run(control, "G5 X1\nM66 L3\nG43.2\n"), [], "{control}");
-        let b = Binding::builtin(control).expect("binding");
-        let r = check(START, &b, None).expect("check");
-        assert!(
-            r.not_covered().any(|c| c == Category::BlockWords),
-            "{control}"
-        );
     }
+    let b = Binding::builtin("haas-ngc-mill").expect("binding");
+    let r = check(START, &b, None).expect("check");
+    assert!(r.not_covered().any(|c| c == Category::BlockWords));
+}
+
+/// FANUC 0i-F cancels G74, G76, G84 and G85 when a group 01 code shares the block
+/// (B-64694EN-2/01, pp. 45, 47, 58 and 60).
+#[test]
+fn a_fanuc_cycle_with_a_group_01_code_in_its_block_is_refused() {
+    let body = "G84 G01 X1 Y1 Z-5 R1 F50\nG80\nG0 G74 X2 Z-5 R1 F50\nG80\n\
+                G76 G02 X3 Z-5 R1 Q0.1\nG80\nG85 G0 G1 X4 Z-5 R1\nG80\n";
+    assert_eq!(
+        run("fanuc-0if-mc", body),
+        [
+            (1, "G84 with G1 in the same block".into(), 58),
+            (3, "G74 with G0 in the same block".into(), 45),
+            (5, "G76 with G2 in the same block".into(), 47),
+            (7, "G85 with G0 and G1 in the same block".into(), 60),
+        ]
+    );
+}
+
+#[test]
+fn a_fanuc_cycle_in_its_own_block_and_other_cycles_pass() {
+    // The cycle alone, a motion code after G80, and G81 (no 0i-F fact here) are not findings.
+    let body = "G84 X1 Y1 Z-5 R1 F50\nG80\nG1 X2 F100\nG81 G1 X3 Z-5 R1\nG80\n";
+    assert_eq!(run("fanuc-0if-mc", body), []);
+    let b = Binding::builtin("fanuc-0if-mc").expect("binding");
+    let r = check(START, &b, None).expect("check");
+    assert!(!r.not_covered().any(|c| c == Category::BlockWords));
+}
+
+#[test]
+fn a_code_list_that_does_not_parse_refuses_the_binding() {
+    let rule = |list: &str| {
+        format!(
+            r#"{{"control": "x", "rules": [{{"check": "block-words", "codes": ["G84"],
+              "form": {{"no_code": {list}}}, "severity": "error",
+              "fact": {{"subject": "G84", "qualifier": "", "predicate": "p", "object": "o",
+                        "source": "s", "page": 1}}}}]}}"#
+        )
+    };
+    assert!(Binding::from_json(&rule(r#"["G01"]"#)).is_ok());
+    assert!(Binding::from_json(&rule(r#"["G01", "G0X"]"#)).is_err());
+    assert!(Binding::from_json(&rule("[]")).is_err());
 }
