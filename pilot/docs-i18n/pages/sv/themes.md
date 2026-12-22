@@ -13,7 +13,7 @@
 3. Ändra de värden du vill. Ta bort de inställningar du inte vill ändra: en inställning som filen utelämnar behåller värdet för `base`. Det finns ett undantag: färgerna för vykub, markör, axel och hovring (`cube_edge` till `viewport_hover`) följer `viewport`. Om `viewport` gör 3D-vyn ljus på en mörk bas, eller mörk på en ljus bas, tar var och en av dessa färger som filen utelämnar värdet från det andra inbyggda temat.
 4. Välj temat i temaväxlaren.
 
-Inläsaren avvisar en fil vid namn när en färg inte är `#rrggbb` eller `#rrggbbaa`, när ett inställningsnamn inte är känt, eller när texten inte är läsbar mot sin bakgrund. Ett geometrivärde utanför sitt intervall kläms till intervallet.
+Inläsaren avvisar filen och anger dess namn när en färg inte är `#rrggbb` eller `#rrggbbaa`, när ett inställningsnamn inte är känt, eller när texten inte är läsbar mot sin bakgrund. Ett geometrivärde utanför sitt intervall kläms till intervallet.
 
 ## Färger (`colors`)
 

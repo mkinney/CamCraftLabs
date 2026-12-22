@@ -130,3 +130,15 @@ Verdicts of the final pass; "reason" is its line. The agreed and partly-agreed o
 
 - Whether *Einstieg* (or *einfahren*) should become the glossary row for the wire entry; the check enforces *Eintauchen*, which is the tool plunge.
 - Whether *Anfahrt* is the right word for the 3 mm approach move; the glossary has no row for approach.
+
+## Meaning check after the merge (2026-12-22)
+
+All 451 segments were read again against the English, for changed meaning only, by a Claude agent that had no part in
+the passes above. 21 segments were corrected. The ones that touch an instruction:
+
+- MCP page: a headless server does not show the approval window, and the reader must not assume that it does. *nehmen Sie das nicht an* could be read the other way round.
+- MCP page: a stale *toolpath* (*Werkzeugbahn*) is a reason to stop; the page had the file path (*Pfad*).
+- Agie: the program has no stop before the separation cut. *gibt keine Pause vor* could be read as "does not ask for one".
+
+The corrected segments have `claude-opus-5-6 review fix` in `model`; `reviewed` stays `no`. The check now reports 3 glossary
+violations. No longer reported: `456c9322` (entry), `8ba0b3ab` (entry). `data/glossary` is unchanged. This is not a native review.

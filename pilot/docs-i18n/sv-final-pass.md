@@ -161,3 +161,6 @@ meaning only. 28 segments were corrected. The ones that touch an instruction:
 
 The full list of proposed glossary rows, with what the pages do until a Swedish reader decides:
 [sv-glossary-proposals.md](sv-glossary-proposals.md). None of it is applied; `data/glossary` is unchanged.
+
+**Compared with the other languages (2026-12-22).** The segments that went wrong in two or more of the seven languages were
+read once more here. 5 more were corrected: the exact file read, "refuses a file by name", the slow chamfer (two segments), "stops there by name". "2,048" is now also in words, because a comma is the decimal mark.

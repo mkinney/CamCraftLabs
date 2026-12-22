@@ -80,7 +80,7 @@ Als native import wordt geweigerd, gebruik dan **SolidCraft** `export` met `{"pa
 
 ### 2. Importeer en inspecteer de koppeling in CamCraft
 
-Stuur deze aanroepen naar **CamCraft**. Sta het exacte bestandslezen in het venster toe wanneer daarom wordt gevraagd:
+Stuur deze aanroepen naar **CamCraft**. Sta in het venster alleen het lezen van precies dat bestand toe wanneer daarom wordt gevraagd:
 
 | Gereedschap | Argumenten |
 |---|---|

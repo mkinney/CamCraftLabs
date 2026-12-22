@@ -182,3 +182,15 @@ Decision per segment (a segment can have flags of both passes); "partly": some o
 | 91 | work-origin | `03bd26b90dc23b8b` | page/term | agree | as row 90 |
 | 92 | work-origin | `60da027b5ed8b3f6` | page/grammar | agree | "rămâne gri" |
 | 93 | work-origin | `993b7436a9ff6f8f` | page/fluency | agree | footer and quarter turns |
+
+## Meaning check after the merge (2026-12-22)
+
+All 451 segments were read again against the English, for changed meaning only, by a Claude agent that had no part in
+the passes above. 20 segments were corrected. The ones that touch an instruction:
+
+- Agie: a catcher alone still lets the offcut move. The page could be read as "only a catcher lets it move".
+- Fixtures: check the clearance on all sides (*distanța de siguranță*); the page named only the safe height.
+- Fixtures: the model is no more accurate than the file of the vendor; the page had lost the "only".
+
+The corrected segments have `claude-opus-5-6 review fix` in `model`; `reviewed` stays `no`. The check now reports 20 glossary
+violations. No longer reported: `dd74d35f` (face). `data/glossary` is unchanged. This is not a native review.

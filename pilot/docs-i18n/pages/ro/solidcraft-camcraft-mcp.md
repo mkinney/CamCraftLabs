@@ -80,7 +80,7 @@ Dacă importul nativ este refuzat, folosiți **SolidCraft** `export` cu `{"path"
 
 ### 2. Importați și inspectați legătura în CamCraft
 
-Trimiteți aceste apeluri către **CamCraft**. Permiteți citirea exactă a fișierului în fereastră atunci când vi se solicită:
+Trimiteți aceste apeluri către **CamCraft**. Permiteți în fereastră citirea exact a acelui fișier atunci când vi se solicită:
 
 | Instrument | Argumente |
 |---|---|
@@ -109,7 +109,7 @@ Acest exemplu începe cu un semifabricat deja dimensionat la paralelipipedul ext
 | `detect_holes` | `{"name":"Drill1"}` |
 | `get_job` | `{}` |
 
-Confirmați că `DR-0600` este un burghiu de 6 mm în catalogul instalat. Verificați capacitatea de a ajunge, portscula, avansurile, turația, coordonatele găurii, adâncimile, străpungerea, semifabricatul și WCS înainte de generare. WCS este aici colțul superior al plăcii. `detect_holes` completează o operație existentă de găurire, alezare sau filetare; argumentul său este `name` al operației, nu modelul. Verificați dacă a găsit exact gaura dorită. Nu continuați cu o listă de găuri goală sau neașteptată.
+Confirmați că `DR-0600` este un burghiu de 6 mm în catalogul instalat. Verificați lungimea utilă a burghiului, portscula, avansurile, turația, coordonatele găurii, adâncimile, străpungerea, semifabricatul și WCS înainte de generare. WCS este aici colțul superior al plăcii. `detect_holes` completează o operație existentă de găurire, alezare sau filetare; argumentul său este `name` al operației, nu modelul. Verificați dacă a găsit exact gaura dorită. Nu continuați cu o listă de găuri goală sau neașteptată.
 
 În schimb, pentru o piesă cu buzunare, **CamCraft** `detect_pockets` cu `{"model":"Plate"}` listează buzunarele și canalele recunoscute fără a crea o operație. După inspectare, apelați-l cu `index` al caracteristicii returnate ca `create`, un `tool` de document compatibil și un `name` de operație. De exemplu, `{"model":"Plate","create":0,"tool":"EM-0400-2FL","name":"Pocket1"}` este valid numai după ce acea sculă este adăugată și caracteristica 0 este confirmată. Placa cu gaură străpunsă nu necesită o operație de buzunar. Recunoașterea folosește geometria, nu o promisiune că fiecare caracteristică CAD se mapează la o operație CAM.
 
@@ -121,7 +121,7 @@ Confirmați că `DR-0600` este un burghiu de 6 mm în catalogul instalat. Verifi
 | `verify` | `{}` |
 | `save_project` | `{"path":"/home/USER/cad-cam-demo/plate.cc"}` |
 
-Citiți fiecare notă de generare și fiecare constatare a verificării. `verify` raportează `ok`, `held_by`, constatările operațiilor și un `gate` la nivel de program. Un schimb MCP reușit nu reprezintă o verificare reușită. Opriți-vă la un refuz, o cale învechită, un avertisment blocant sau un gate eșuat. Corectați cauza și verificați din nou; nu eliminați o verificare de siguranță pentru a obține o validare. Aprobați scrierea proiectului când vi se solicită. Păstrați proiectul `.cc` salvat separat de fișierul CAD.
+Citiți fiecare notă de generare și fiecare constatare a verificării. `verify` raportează `ok`, `held_by`, constatările operațiilor și un `gate` la nivel de program. Un schimb MCP reușit nu reprezintă o verificare reușită. Opriți-vă la un refuz, o traiectorie a sculei învechită, un avertisment blocant sau un gate eșuat. Corectați cauza și verificați din nou; nu eliminați o verificare de siguranță pentru a obține o validare. Aprobați scrierea proiectului când vi se solicită. Păstrați proiectul `.cc` salvat separat de fișierul CAD.
 
 ## Modificați fișierul CAD fără a modifica silențios programul
 

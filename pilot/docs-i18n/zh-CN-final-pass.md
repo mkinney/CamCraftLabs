@@ -134,3 +134,14 @@ Verdicts of the final pass; "reason" is its line. The agreed and partly-agreed o
 
 - Whether 不通的凹槽 is the standard word for a blind pocket, or a native reader prefers 盲腔; the glossary has only words for a blind hole.
 - Whether 修刀 is the shop word for a wire EDM trim (finishing pass); the glossary has only the CAD sense 修剪.
+
+## Meaning check after the merge (2026-12-22)
+
+All 451 segments were read again against the English, for changed meaning only, by a Claude agent that had no part in
+the passes above. 18 segments were corrected. The ones that touch an instruction:
+
+- Agie: set the option when the setup *holds* the released slug; the page said only that the slug is in it.
+- Agie: a catcher alone still lets the offcut move (*仍可能移位*); *仍可移动* can read as a permission.
+
+The corrected segments have `claude-opus-5-6 review fix` in `model`; `reviewed` stays `no`. The check now reports 0 glossary
+violations. No longer reported: `187069b5` (blind), `334b2957` (wire). `data/glossary` is unchanged. This is not a native review.
