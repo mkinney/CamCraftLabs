@@ -1,0 +1,48 @@
+{
+ "note": "CamCraftLabs#970 mold example part 'grooved-ring': a post with a 4 mm deep groove (32 to 40 mm diameter, a 25 % stretch); demolding a silicone sleeve. Known volume 34.08 cm3. Mold: demolding a silicone sleeve.",
+ "commands": [
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 20,
+    "height": 30,
+    "base": [
+     0,
+     0,
+     0
+    ],
+    "operation": "new",
+    "name": "Post",
+    "body_name": "Post"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 20,
+    "height": 8,
+    "base": [
+     0,
+     0,
+     11
+    ],
+    "operation": "cut",
+    "name": "Groove cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 16,
+    "height": 8,
+    "base": [
+     0,
+     0,
+     11
+    ],
+    "operation": "join",
+    "name": "Groove floor"
+   }
+  }
+ ]
+}
