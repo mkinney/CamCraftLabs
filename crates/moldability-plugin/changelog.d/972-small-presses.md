@@ -1,1 +1,0 @@
-- The machine picker now includes EMCO Model 999 and Buster Beagle MK1, MK2 and MK3. Buster Beagle shot capacities come from the designer's FAQ; unsupported EMCO and other machine limits remain explicitly unknown.
