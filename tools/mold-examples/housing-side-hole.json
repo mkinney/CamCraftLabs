@@ -1,0 +1,80 @@
+{
+ "note": "CamCraftLabs#970 mold example part 'housing-side-hole': a hollow housing with one 8 mm side hole: one undercut along Z freed by a side action; wall 2 mm, no draft. Known volume 11.18 cm3. Mold: injection mold with a side action.",
+ "commands": [
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 60,
+    "width": 40,
+    "height": 20,
+    "corner": [
+     0,
+     0,
+     0
+    ],
+    "operation": "new",
+    "name": "Body",
+    "body_name": "Housing"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      0,
+      0,
+      10
+     ],
+     [
+      60,
+      0,
+      10
+     ],
+     [
+      0,
+      40,
+      10
+     ],
+     [
+      60,
+      40,
+      10
+     ]
+    ],
+    "radius": 5,
+    "name": "Corners"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 56,
+    "width": 36,
+    "height": 18,
+    "corner": [
+     2,
+     2,
+     -0.0
+    ],
+    "operation": "cut",
+    "name": "Inside"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 4,
+    "height": 6,
+    "base": [
+     30,
+     -1,
+     10
+    ],
+    "operation": "cut",
+    "name": "Side hole",
+    "axis": "Y"
+   }
+  }
+ ]
+}

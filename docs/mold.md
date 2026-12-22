@@ -172,6 +172,8 @@ Eight more parts there come from `tools/mold-parts/make_parts_rib_tip.py` (CamCr
 
 Six more come from `tools/mold-parts/make_parts_hole_edge.py` (CamCraftLabs#613), test input of `crates/mold/tests/hole_edge.rs`: the 2 mm plate with a D8 hole whose side is 8 mm from the edge (`hole_edge_far`), the plate with 2 degrees of draft on its sides and the hole 4 mm from the edge at the bottom (`hole_edge_draft`), two D8 holes 12 (`holes_close`) and 16 mm (`holes_apart`) apart centre to centre, a D8 and a D4 hole 12 mm apart (`holes_mixed`), and the 12 mm pair with a through notch between the holes (`holes_notched`).
 
+To try the check on a part with a known answer, take one of the [mold example parts](mold-examples.md) (CamCraftLabs#970): one part per kind of mold, each with its picture, its SolidCraft design to download, and what the check says.
+
 ## Tests
 
 `cargo test -p mold` runs:
