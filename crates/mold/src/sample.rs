@@ -4,6 +4,7 @@
 //! across an edge, and measures thick sections.
 //! Provenance: our own geometry; the ray test is machinability's.
 
+use crate::topo::closest_on_triangle;
 use machinability::geom::{Mesh, Sample, V, add, dot, len, sample_surface, scale, sub};
 use std::collections::BTreeSet;
 
@@ -32,8 +33,13 @@ pub struct Field {
 
 /// The spacing for a mesh: `spacing`, or wider so that the part gets about MAX_SAMPLES points.
 pub fn spacing_for(mesh: &Mesh, spacing: f64) -> f64 {
+    spacing_at(mesh, spacing, MAX_SAMPLES)
+}
+
+/// `spacing`, or wider so that the part gets about `count` points.
+pub(crate) fn spacing_at(mesh: &Mesh, spacing: f64, count: f64) -> f64 {
     let area: f64 = mesh.tris.iter().map(|t| t.area).sum();
-    spacing.max((area / MAX_SAMPLES).sqrt())
+    spacing.max((area / count).sqrt())
 }
 
 /// Samples of every face, at most one in each cube of side `s` for each face.
@@ -50,6 +56,19 @@ impl Field {
     pub fn compute(mesh: &Mesh, spacing: f64) -> Field {
         let s = spacing_for(mesh, spacing);
         let samples = samples(mesh, s);
+        let all = samples.clone();
+        Field::measure(mesh, samples, s, |sm, _| ball_radius(sm.p, sm.n, &all))
+    }
+
+    /// The measures at `samples`, which are `spacing` mm apart.
+    /// `ball` gives the radius of the largest inside ball at a sample; one wider than the ray,
+    /// its second argument, may come out as any wider value.
+    pub(crate) fn measure(
+        mesh: &Mesh,
+        samples: Vec<Sample>,
+        spacing: f64,
+        ball: impl Fn(&Sample, f64) -> f64,
+    ) -> Field {
         let hits: Vec<Option<(f64, usize, V)>> = samples
             .iter()
             .map(|sm| {
@@ -76,7 +95,7 @@ impl Field {
             .zip(&ray)
             .map(|(sm, r)| {
                 let cap = r.map(|(t, _)| t).unwrap_or(0.0);
-                (2.0 * ball_radius(sm.p, sm.n, &samples)).min(cap)
+                (2.0 * ball(sm, cap)).min(cap)
             })
             .collect();
         Field {
@@ -85,7 +104,7 @@ impl Field {
             facing,
             back,
             ball,
-            spacing: s,
+            spacing,
         }
     }
 
@@ -126,7 +145,7 @@ impl Field {
 /// the ball through `p` with its centre at `p - r n` passes through a point `q` when
 /// r = |p - q|^2 / (2 n . (p - q)); the smallest such r over the points behind the tangent
 /// plane is the answer.
-pub fn ball_radius(p: V, n: V, points: &[Sample]) -> f64 {
+pub fn ball_radius<'a>(p: V, n: V, points: impl IntoIterator<Item = &'a Sample>) -> f64 {
     let mut best = f64::MAX;
     for q in points {
         let d = sub(p, q.p);
@@ -140,6 +159,18 @@ pub fn ball_radius(p: V, n: V, points: &[Sample]) -> f64 {
         }
     }
     best
+}
+
+/// True when the ball of diameter `d` that touches the surface at `p` (outward normal `n`) from
+/// inside meets no triangle of the mesh. [`ball_radius`] knows only the sample points, so wide
+/// samples give too large a ball; this does not depend on them. The ball may be up to 1 % of its
+/// radius too large: the facets of a round face lie inside the round (our own choice).
+pub fn ball_fits(mesh: &Mesh, p: V, n: V, d: f64) -> bool {
+    let r = d / 2.0;
+    let centre = sub(p, scale(n, r));
+    mesh.tris
+        .iter()
+        .all(|t| dist(centre, closest_on_triangle(centre, t.a, t.b, t.c)) >= 0.99 * r)
 }
 
 /// Distance between two points.

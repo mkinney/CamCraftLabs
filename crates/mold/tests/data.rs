@@ -161,7 +161,7 @@ fn the_tables_hold_every_row_of_sections_3_to_5() {
     // pewter process (section 3).
     assert_eq!(kind("plastic"), 5 + 7);
     assert_eq!(kind("epoxy"), 4);
-    assert_eq!(kind("silicone"), 4);
+    assert_eq!(kind("silicone"), 4 + 3); // CamCraftLabs#961: grade reference rows.
     assert_eq!(kind("resin"), 1);
     // Section 5.2: aluminium, the zinc alloys (Zamak 2, 3, 5, ZA-8, ZA-12), bronze, pewter.
     assert!(kind("metal") >= 8);

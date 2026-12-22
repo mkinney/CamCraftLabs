@@ -80,7 +80,7 @@ Offsetet på 0.165 mm är exempelvillkoret (0.25 mm tråd, 0.04 mm gap).
 1. Använd ett milt villkor från din egen villkorstabell (låg effekt).
 2. Träd tråden vid startpunkten, tråden vertikal.
 3. Kör programmet. Vid det första `M00` laddar du villkoret och trycker sedan på [START].
-4. Efter skäret, vid det andra `M00`, skär av tråden och ta bort kärnan.
+4. Efter skärningen, vid det andra `M00`, skär av tråden och ta bort kärnan.
 5. Mät fyrkanten. Rapportera måttet som du mätte och tråden, gapet och offsetet som du använde.
 
 ## Postalternativ att prova om styrsystemet vägrar ett ord

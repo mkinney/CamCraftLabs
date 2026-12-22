@@ -122,6 +122,10 @@ The part is sampled on its surface (one sample per cell of the spacing; spacing 
 - the **ray** thickness is the length of the ray into the part, along the inward normal, to the first face that faces back;
 - the **ball** thickness is the diameter of the largest ball that touches the sample and holds no other sample.
 
+`MOLD-WALL-UNIFORM` takes samples of its own at the same spacing, which stay on the part when it moves or turns. On a part with a wider spacing, it measures again before it reports a step: the faces with a step, and the faces of the same kind and size, get finer samples (spaced as if the part had about 24000, never finer than the spacing you ask for). A step is reported when the finer samples find it. A step that only the samples of the other rules show is reported too, when no other step is within 5 mm of it. Without finer samples, the larger change of the two sets of samples counts; with them, the change is the one that the finer samples find, which can be smaller.
+
+A step that is the same on every copy of its faces about the pull axis is one row, with the number of places and all the faces. When the copies differ, for example arms of two thicknesses in turn, equal steps can keep a row each. The check turns the step onto every copy of its faces (three or more) and measures the wall there, so the row depends much less on where the samples fall and on the size of the part. Steps within 5 mm of each other can be one row, also through a thin wall: the row then names the faces of both and gives the larger change. A step in a face that goes round the axis is measured at 36 turns of 10 degrees: "36 places, every 10.0 degrees" is a step that goes all the way round, as far as these turns show.
+
 A wall measure counts where the hit face faces back (the two normals oppose by 0.7 or more) and the ball is at least half the ray. The section is the smaller of the two. The **nominal wall** is the median of the wall measures. Near drafted or sloped edges the ray meets a slanted face and reads a wedge; the faces-back test keeps those samples from reading as a thickness change.
 
 ### Limits of the geometry

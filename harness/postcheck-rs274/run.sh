@@ -29,6 +29,18 @@ list=$(python3 -I -c 'import os, sys
 sys.stdout.buffer.write(os.fsencode(os.path.realpath(sys.argv[1])) + b"/")
 ' "$2")
 list=${list%/}
+# Refuse unreadable or non-UTF-8 lists before reserving output or starting tools.
+# Recovery: docs/tools/postcheck-run-list-errors.md.
+python3 -I -c 'import sys
+from pathlib import Path
+try:
+    Path(sys.argv[1]).read_text(encoding="utf-8")
+except (OSError, UnicodeError) as error:
+    reason = "expected UTF-8" if isinstance(error, UnicodeError) else error.strerror
+    print(f"postcheck: cannot read program list {sys.argv[1]}: {reason}; "
+          "fix the list and retry", file=sys.stderr)
+    sys.exit(2)
+' "$list"
 # Reserve a new run directory atomically. Reusing one can mix earlier interpreter
 # evidence with a failed or incomplete run; even an empty existing directory is refused.
 mkdir -p -- "$(dirname -- "$3")"
@@ -69,7 +81,24 @@ bin=$repo/target/release/examples/postcheck
 while IFS= read -r f; do
   case $f in '' | '#'*) continue ;; esac
   mkdir -p "$out/postcheck/$(dirname "$f")"
-  "$bin" --control "$control" --json "$root/$f" > "$out/postcheck/$f.json" || true
+  status=0
+  # Open the report for the group separately: a shell redirection failure can
+  # return 1 too, but only a checker process may report completed findings.
+  if { "$bin" --control "$control" --json "$root/$f" || status=$?; } > "$out/postcheck/$f.json"; then
+    :
+  else
+    echo "postcheck: cannot write checker report for $f; comparison not run" >&2
+    exit 2
+  fi
+  # Status 1 is a completed report with G-code errors. Input errors and crashes
+  # are failed runs, even if the process managed to write JSON before failing.
+  case $status in
+    0 | 1) ;;
+    *)
+      echo "postcheck: checker failed for $f (exit $status); comparison not run" >&2
+      exit 2
+      ;;
+  esac
 done < "$list"
 
 sh "$repo/lane/nc-sim-rs274.sh" "$root" "$list" "$out" "$host"

@@ -234,7 +234,9 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     let mut unfed = Vec::new();
     if let Some(t) = nominal {
         if on("MOLD-WALL-UNIFORM") {
-            hits.extend(walls::uniform(&rules, &field, t)?);
+            hits.extend(walls::uniform(
+                &rules, brep, &mesh, &field, t, s.pull, s.spacing,
+            )?);
         }
         let thick = walls::thick(&rules, brep, &field, t)?;
         if on("CAST-RISER") {

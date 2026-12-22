@@ -49,7 +49,7 @@ class EmptySelectionTests(unittest.TestCase):
             output = root / "output"
             canon.mkdir()
             output.mkdir()
-            (canon / "part.nc.canon").write_text("")
+            (canon / "part.nc.canon").write_text("executing\n")
             (output / "part.nc.json").write_text('{"findings": []}')
             run = subprocess.run(
                 [sys.executable, "-I", str(SCRIPT), str(root), str(listing),

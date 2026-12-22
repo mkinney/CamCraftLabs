@@ -249,6 +249,32 @@ fn a_thick_section_stays_with_its_own_rule() {
     assert!(of(&c, RULE).is_empty(), "{:#?}", c.report.findings);
 }
 
+/// A block from x -5 to 5, 40 mm along Y and `h` high: a plate whose top is one level.
+fn block(h: f64) -> Brep {
+    plate(&[[-5.0, h], [5.0, h]])
+}
+
+#[test]
+fn a_length_through_a_solid_block_is_not_a_main_wall() {
+    // 10 mm thick and 13 high: the ball inside is 10 mm, so 13 is a length and not a wall.
+    for m in ["pp", "abs"] {
+        assert_eq!(variation(&block(13.0), &with(m)), None, "{m}");
+    }
+    // Small ones: the samples of the default spacing are too wide to show the ball the sides.
+    for (x, h) in [(0.5, 1.3), (1.2, 2.88)] {
+        let small = plate(&[[-x, h], [x, h]]);
+        assert_eq!(variation(&small, &with("pp")), None, "{x} {h}");
+    }
+}
+
+#[test]
+fn a_tapered_wall_whose_ball_never_quite_fills_the_ray_is_a_main_wall() {
+    // 8 to 12 mm over 22 mm: the skins are not parallel, so the ball reaches at most 99.8 % of
+    // the ray (measured in the review of CamCraftLabs#1037). It is still a wall that varies.
+    let m = variation(&plate(&[[-11.0, 8.0], [11.0, 12.0]]), &with("pp")).expect("tapered plate");
+    assert!(m.contains("variation 29.7 %"), "{m}");
+}
+
 /// A plate 2 mm thick with a channel 10 mm wide and `t` thick along its middle. Its top is F3.
 fn channel(t: f64) -> Brep {
     plate(&[
