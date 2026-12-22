@@ -230,6 +230,14 @@ fn a_code_list_that_does_not_parse_refuses_the_binding() {
         )
     };
     assert!(Binding::from_json(&rule(r#"["G01"]"#)).is_ok());
+    assert!(Binding::from_json(&rule(r#"["G00", "g1", "G43.4", "M66"]"#)).is_ok());
     assert!(Binding::from_json(&rule(r#"["G01", "G0X"]"#)).is_err());
     assert!(Binding::from_json(&rule("[]")).is_err());
+    for bad in [
+        "GNaN", "Ginf", "G1e3", "G-1", "G+1", "X1", "T1", "G", "G1.", "G.5", "G1.25", "G99999",
+        "G1e400",
+    ] {
+        let list = format!(r#"["{bad}"]"#);
+        assert!(Binding::from_json(&rule(&list)).is_err(), "{bad} loaded");
+    }
 }

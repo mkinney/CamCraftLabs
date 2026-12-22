@@ -57,10 +57,32 @@ impl TryFrom<Vec<String>> for Codes {
         }
         let codes = names
             .iter()
-            .map(|n| parse_code(n))
+            .map(|n| code_name(n))
             .collect::<Result<_, _>>()?;
         Ok(Self { names, codes })
     }
+}
+
+/// One G or M code of a list: the letter, one to four digits, and at most one decimal digit
+/// (`G0`, `G01`, `G43.4`, `M66`). Anything else (another letter, a sign, an exponent, `NaN`)
+/// refuses the binding, so a bad name never turns into a code that does match.
+fn code_name(name: &str) -> Result<Code, String> {
+    let bad = || format!("bad code `{name}` in a code list: expected G or M, then a number");
+    let s = name.trim();
+    let mut chars = s.chars();
+    if !matches!(chars.next(), Some('G' | 'g' | 'M' | 'm')) {
+        return Err(bad());
+    }
+    let (whole, frac) = match chars.as_str().split_once('.') {
+        Some((w, f)) => (w, Some(f)),
+        None => (chars.as_str(), None),
+    };
+    let digits =
+        |d: &str, max: usize| (1..=max).contains(&d.len()) && d.bytes().all(|b| b.is_ascii_digit());
+    if !digits(whole, 4) || frac.is_some_and(|f| !digits(f, 1)) {
+        return Err(bad());
+    }
+    parse_code(s)
 }
 
 impl From<Codes> for Vec<String> {
