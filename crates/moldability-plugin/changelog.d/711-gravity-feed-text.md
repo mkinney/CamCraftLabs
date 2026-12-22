@@ -1,1 +1,0 @@
-- Move gravity feed choke explanations and input errors into the English catalog, preserving their wording and number formatting, with English fallback and an inline-text guard.

@@ -192,6 +192,7 @@ fn cast_made(part: &str, process: &str, metal: &str, crucible: Option<&str>) -> 
         gate_at: None,
         cosmetic_faces: Vec::new(),
         gate: Default::default(),
+        open_mold: false,
     };
     make(&format!("{part}.brep.json"), &make_common::part(part), &s)
         .unwrap_or_else(|e| panic!("{part} by {process}: {e}"))
@@ -331,6 +332,7 @@ fn reference_processes_and_crossed_settings_are_refused() {
         gate_at: None,
         cosmetic_faces: Vec::new(),
         gate: Default::default(),
+        open_mold: false,
     };
     let p = make_common::part("thick");
     let e = make("t", &p, &s("gravity-sand", None, "")).expect_err("sand");

@@ -58,6 +58,18 @@ async function main(argv) {
     assert.ok(png.length > 1000, "empty screenshot");
     await writeFile(out, png);
     console.log(`screenshot: ${out} (${png.length} bytes)`);
+    // CamCraftLabs#997: no sideways scrolling on a 360 px phone, in the light and the dark palette.
+    for (const scheme of ["light", "dark"]) {
+      await api.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: scheme }] });
+      await api.send("Emulation.setDeviceMetricsOverride", { width: 360, height: 740, deviceScaleFactor: 1, mobile: true });
+      await sleep(200);
+      const { result: wide } = await api.send("Runtime.evaluate", {
+        expression: "document.documentElement.scrollWidth",
+        returnByValue: true,
+      });
+      assert.ok(wide.value <= 360, `the home page scrolls sideways at 360 px (${scheme}): ${wide.value} px wide`);
+      console.log(`screenshot: 360 px ${scheme}: ${wide.value} px wide, no sideways scrolling`);
+    }
     ws.close();
   } finally {
     await close(browser);

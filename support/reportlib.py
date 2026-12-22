@@ -59,7 +59,10 @@ def load(data_dir):
     if set(measures) != set(ORDER):
         raise ReportError(f"testpart.toml measures {sorted(measures)}, expected {ORDER}")
     return dict(tp=tp, measures=[measures[k] for k in ORDER], commit=posts_data["camcraft_commit"],
-                posts={p["name"]: p for p in posts_data["post"]}, machines=list(machines_data["machine"]))
+                posts={p["name"]: p for p in posts_data["post"]}, machines=list(machines_data["machine"]),
+                posts_date=posts_data.get("camcraft_date", ""),
+                machines_commit=machines_data["camcraft_commit"],
+                machines_date=machines_data.get("camcraft_date", ""))
 
 
 def find_machine(loaded, text):

@@ -41,8 +41,16 @@ class Place:
 
 def read_issue(path: str) -> tuple[str, dict[str, str]]:
     """(issue number, field id -> text) of a file that `gh issue view N --json number,body` wrote."""
+    def unique_fields(pairs):
+        fields = {}
+        for name, value in pairs:
+            if name in fields:
+                raise ValueError('%s: duplicate feedback field %r' % (path, name))
+            fields[name] = value
+        return fields
+
     with open(path, encoding='utf-8') as fh:
-        data = json.load(fh)
+        data = json.load(fh, object_pairs_hook=unique_fields)
     if not isinstance(data, dict) or not isinstance(data.get('body'), str) or type(data.get('number')) is not int:
         raise ValueError('%s: expected a string body and a positive integer issue number from '
                          '`gh issue view N --json number,body`' % path)

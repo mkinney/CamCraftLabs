@@ -34,6 +34,13 @@ class PairCli(unittest.TestCase):
             with self.subTest(target=target):
                 self.run_pair(source, target, 1)
 
+    def test_control_names_keep_letters_and_counts(self):
+        source = 'Use G92, AGIE_QN2 and PUNCH40. Then use G92 again.\n'
+        for old, new in [('G92', 'M92'), ('AGIE_QN2', 'OTHER_QN2'), ('PUNCH40', 'PRESS40')]:
+            with self.subTest(old=old):
+                self.run_pair(source, source.replace(old, new, 1), 1)
+        self.run_pair(source, 'Nutze G92, AGIE_QN2 und PUNCH40. Dann wieder G92.\n', 0)
+
     def test_read_error(self):
         self.run_pair('Hello.\n', None, 2)
 

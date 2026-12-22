@@ -52,6 +52,16 @@ python3 -I -m unittest discover -s support -p 'test_*.py'   # fails for each cur
 
 With `CAMCRAFT_CHECKOUT=<dir>` set, the tests also check that `posts.toml` equals what the generator makes from the stored commit.
 
+### After each CamCraft release: one command (CamCraftLabs#995)
+
+```sh
+python3 -I support/refresh.py <camcraft-checkout> --ref upstream/main
+```
+
+It writes `posts.toml` and `machines.toml` from the same CamCraft commit, with the commit and its date (the page shows both next to the report form), writes the two issue forms again, and runs every rule of the support data. What it cannot decide it prints, with exit code 1: a report whose post file changed needs `older_post = true` from a person, and a new post needs its row in `status.toml`. Then run the support tests. They also demand that the test-part reference run (`support/testpart/reference/manifest.toml`) names the same commit and every post: make it again with `support/testpart/make.py` and a `camcraft-cli` built from that commit.
+
+The report form of the page asks for the machine first. A machine whose file names a post offers that post only, with "Show all posts" for an owner who uses another one on purpose. "Show all posts", a machine whose file names no post, and "Other (type it)" offer every post of the machine's kind (no wire EDM post for a mill); a post's kind comes from the machines that use it and from its name, and a post of no known kind is offered for every machine. A link `support/?machine=<Vendor | Model>&post=<post>` opens the form with them chosen; either one alone works too.
+
 ## Report intake
 
 0. The reporter cuts the standard test part (LABS-TP1, CamCraftLabs#105): one command makes the project and the posted program for their machine's post (`support/testpart/make.py`, sheet in `support/testpart/reference/SETUP.md`), they cut it and measure four numbers. `python3 -I support/testpart/compare.py <the program they cut> --post <post>` shows whether the program they cut is the reference program (or exactly where it differs); the answer goes in the report's notes.

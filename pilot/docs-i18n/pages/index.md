@@ -8,6 +8,10 @@
 >
 > **作業中です。**これは翻訳プレビューであり、公式のドキュメントではありません。実際のドキュメントについては<https://github.com/NeoTech/Camcraft>へ移動してください。
 >
+> **Arbete pågår.** Det här är en förhandsvisning av översättningen, inte den officiella dokumentationen. För den riktiga dokumentationen, gå till <https://github.com/NeoTech/Camcraft>.
+>
+> **Werk in uitvoering.** Dit is een vertaalvoorbeeld, niet de officiële documentatie. Ga voor de echte documentatie naar <https://github.com/NeoTech/Camcraft>.
+>
 > **Work in progress.** This is a translation preview, not the official documentation. For the real docs, go to <https://github.com/NeoTech/Camcraft>.
 
 # CamCraft docs: translation preview
@@ -16,7 +20,7 @@
 
 - [后处理 Agie Classic Cut 2S 任务](zh-CN/agie-wire-edm.md)
 - [测试 Brother HS-70A 后处理](zh-CN/brother-hs70a-first-test.md)
-- [整个模型上的 2D 轮廓](zh-CN/contour-whole-model.md)
+- [整个模型上的 2D Contour](zh-CN/contour-whole-model.md)
 - [用一个外部智能体驱动 SolidCraft 和 CamCraft](zh-CN/solidcraft-camcraft-mcp.md)
 - [启动 CamCraft：选项和环境变量](zh-CN/start-options.md)
 - [制作主题](zh-CN/themes.md)
@@ -66,3 +70,25 @@
 - [テーマを作る](ja/themes.md)
 - [ベンダーの治具または万力のSTEPを使用する](ja/vendor-fixtures.md)
 - [ワーク原点がある場所と、その変更方法](ja/work-origin.md)
+
+## sv
+
+- [Posta ett Agie Classic Cut 2S-jobb](sv/agie-wire-edm.md)
+- [Testning av Brother HS-70A-posten](sv/brother-hs70a-first-test.md)
+- [2D-kontur på en hel modell](sv/contour-whole-model.md)
+- [Driv SolidCraft och CamCraft med en extern agent](sv/solidcraft-camcraft-mcp.md)
+- [Starta CamCraft: alternativ och miljövariabler](sv/start-options.md)
+- [Gör ett tema](sv/themes.md)
+- [Använda STEP för en fixtur eller ett skruvstycke från en leverantör](sv/vendor-fixtures.md)
+- [Var arbetsorigot är, och hur du ändrar det](sv/work-origin.md)
+
+## nl
+
+- [Een Agie Classic Cut 2S-opgave posten](nl/agie-wire-edm.md)
+- [De Brother HS-70A-post testen](nl/brother-hs70a-first-test.md)
+- [2D-contour op een heel model](nl/contour-whole-model.md)
+- [Stuur SolidCraft en CamCraft aan met één externe agent](nl/solidcraft-camcraft-mcp.md)
+- [CamCraft starten: opties en omgevingsvariabelen](nl/start-options.md)
+- [Een thema maken](nl/themes.md)
+- [Een STEP van een werkstukhouder of machine-bankschroef van een leverancier gebruiken](nl/vendor-fixtures.md)
+- [Waar de werkoorsprong ligt, en hoe u die wijzigt](nl/work-origin.md)

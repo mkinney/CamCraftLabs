@@ -1,1 +1,0 @@
-- Move gravity mold layout notes, contact labels and errors into the English catalog, preserving wording and numeric precision and guarding against inline text.

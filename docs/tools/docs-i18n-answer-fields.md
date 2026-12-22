@@ -11,3 +11,9 @@ The answer file stays untouched. Fields may appear in each separate answer row.
 
 This check runs when each answer file is loaded, before any row in that file
 is stored. It does not make applying multiple files transactional.
+
+Answer rows also refuse unknown fields. Only `id`, `text` and optional
+`other_sense` are supported; for example, correct `other_senses` to
+`other_sense`. The error gives the filename, row number and unknown field names
+and exits with code 2. Remove unsupported metadata before retrying; the tool
+never records it. Field order and omission of `other_sense` remain valid.

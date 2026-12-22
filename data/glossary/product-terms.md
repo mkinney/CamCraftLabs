@@ -20,8 +20,11 @@ wording; source links establish product context, not independent handbook verifi
 ## Molding
 
 Sources: [Mold rules](../mold/rules), [English finding texts](../../crates/mold/src/catalog/en.rs)
-and their [A–G](../../crates/mold/src/catalog/en/a_to_g.rs) and
-[H–R](../../crates/mold/src/catalog/en/h_to_r.rs) sections.
+and their [A–E](../../crates/mold/src/catalog/en/a_to_e.rs),
+[F–G](../../crates/mold/src/catalog/en/f_to_g.rs),
+[H–L](../../crates/mold/src/catalog/en/h_to_l.rs),
+[M](../../crates/mold/src/catalog/en/m.rs) and
+[N–R](../../crates/mold/src/catalog/en/n_to_r.rs) sections.
 
 | Term | English meaning | Product | Risk and distinction |
 |---|---|---|---|

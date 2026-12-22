@@ -6,7 +6,8 @@ Provenance: our own design. Run by CI after the build, and by the unit tests.
 
 Checks: the index and the nclint-web page exist, every link of every page resolves inside the
 output (external links go to github.com only; a script never loads from outside), every page has the
-evaluation banner and the same build commit (not "unknown"), and no text file has a home path, an
+evaluation banner and the same build commit (not "unknown"; a short one of at least 7
+characters is a prefix of the full one), and no text file has a home path, an
 e-mail address, a `user@host:` target or a host name other than github.com (in a URL or bare).
 A bare dotted name in a page or other text file is a host name unless its last label is a known file
 extension or it is exactly the file name of a CamCraft post or machine (`data/support/posts.toml`,
@@ -29,6 +30,11 @@ import sys
 import tomllib
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import tool_registry  # noqa: E402
+
+EXTERNAL_TOOLS = {t["url"] for t in tool_registry.load()["tool"] if "url" in t}
 
 BANNER = "Labs evaluation build - not a released tool"
 COMMIT = re.compile(r"Build commit: <code>([^<]+)</code>")
@@ -186,20 +192,24 @@ def check(out: Path) -> list[str]:
             if urlsplit(src).scheme or src.startswith("//"):
                 errs.append(f"{rel}: external script not allowed: {src}")
         source_links = source_anchor_links(text)
+        tool_links = {m.group(1) for tag in ANCHOR.findall(text)
+                      if (m := HREF.search(tag)) and m.group(1) in EXTERNAL_TOOLS}
         docs = rel.parts[0] == DOCS
         for link in LINK.findall(text):
             if not link or link.startswith("#"):
                 continue
             parts = urlsplit(link)
             if parts.scheme or link.startswith("//"):
-                if link in source_links:
+                if link in source_links or link in tool_links:
                     continue
                 allowed = ALLOWED_HOSTS | (DOCS_LINK_HOSTS if docs else set())
                 if parts.scheme != "https" or parts.hostname not in allowed:
                     errs.append(f"{rel}: external link not allowed: {link}")
             elif resolve(page, link, out) is None:
                 errs.append(f"{rel}: link does not resolve inside the output: {link}")
-    if len(commits) > 1:
+    # The home page names the commit short (CamCraftLabs#997): a prefix of the full one is the same commit.
+    full = max(commits, key=len, default="")
+    if any(len(c) < 7 or not full.startswith(c) for c in commits):
         errs.append(f"pages name different build commits: {sorted(commits)}")
 
     for f in sorted(out.rglob("*")):
@@ -217,6 +227,11 @@ def check(out: Path) -> list[str]:
                 if not (docs and rx is HOME_PATH and DOCS_HOME_PATH.match(m.group(0))):
                     errs.append(f"{rel}: {what}: {m.group(0)!r}")
                     break
+        # External tool addresses are allowed only as exact anchor destinations.
+        if f.suffix == ".html":
+            text = ANCHOR.sub(lambda m: m.group(0).replace(HREF.search(m.group(0)).group(1), "")
+                              if HREF.search(m.group(0)) and HREF.search(m.group(0)).group(1) in EXTERNAL_TOOLS
+                              else m.group(0), text)
         known = LINK_HOSTS if f.name == LINK_SCRIPT else DOCS_TEXT_HOSTS if docs else set()
         rel_hosts = [h for h in REL_URL.findall(text) if h.rsplit(".", 1)[1].lower() not in FILE_EXT]
         for host in URL.findall(text) + rel_hosts:

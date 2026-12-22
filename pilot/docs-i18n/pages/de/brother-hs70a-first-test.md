@@ -70,7 +70,7 @@ Der Versatz von 0.165 mm ist die Beispielbedingung (Drahtelektrode 0.25 mm, Spal
 ## Schritt 2 - Trockenlauf ohne eingefädelte Drahtelektrode
 
 1. Fahren Sie Z hoch, sodass die obere Düse weit von der Platte entfernt ist.
-2. Fädeln Sie die Drahtelektrode nicht ein. Lassen Sie die Bearbeitungsleistung ([ELEC]) und das Wasser aus.
+2. Fädeln Sie die Drahtelektrode nicht ein. Lassen Sie die Bearbeitungsleistung ([ELEC]) und das Wasser ausgeschaltet.
 3. Setzen Sie die Führungen auf den Startpunkt.
 4. Führen Sie das Programm im Modus MEM mit langsamem Vorschub aus (Trockenlaufmodus oder niedrigste Maschinentisch-Geschwindigkeit). Drücken Sie bei jedem `M00` erneut [START].
 5. Beobachten Sie, wie die Führungen dem Quadrat folgen. Halten Sie mit [HOLD] an, wenn eine Düse einer Spannpratze nahe kommt.
@@ -80,7 +80,7 @@ Der Versatz von 0.165 mm ist die Beispielbedingung (Drahtelektrode 0.25 mm, Spal
 1. Verwenden Sie eine sanfte Bedingung aus Ihrer eigenen Bedingungstabelle (geringe Leistung).
 2. Fädeln Sie die Drahtelektrode am Startpunkt ein, Drahtelektrode senkrecht.
 3. Führen Sie das Programm aus. Laden Sie beim ersten `M00` die Bedingung und drücken Sie dann [START].
-4. Trennen Sie nach dem Schnitt beim zweiten `M00` die Drahtelektrode ab und entnehmen Sie den Butzen.
+4. Schneiden Sie nach dem Schnitt beim zweiten `M00` die Drahtelektrode ab und entfernen Sie den Butzen.
 5. Messen Sie das Quadrat. Melden Sie das gemessene Maß und die verwendete Drahtelektrode, den Spalt und den Versatz.
 
 ## Postprozessor-Optionen zum Ausprobieren, wenn die CNC-Steuerung ein Wort ablehnt
@@ -96,7 +96,7 @@ Der Versatz von 0.165 mm ist die Beispielbedingung (Drahtelektrode 0.25 mm, Spal
 
 ## Offene Fragen
 
-Bitte beantworten Sie jede im Issue oder im PR, mit dem Alarmtext, falls es einen gibt.
+Bitte beantworten Sie jede Frage im Issue oder im PR, mit dem Alarmtext, falls es einen gibt.
 
 1. Liest die HS-70A einen Dezimalpunkt (`X12.5`) oder ganzzahlige µm (`X12500`)?
 2. Akzeptiert sie `G21` und `G20`?
@@ -108,7 +108,7 @@ Bitte beantworten Sie jede im Issue oder im PR, mit dem Alarmtext, falls es eine
 8. Verwendet Ihre Werkstatt `G41` / `G42 H<n>` (den Drahtversatz der CNC-Steuerung)?
 9. Akzeptiert die CNC-Steuerung `M01`? (Der Postprozessor schreibt für jeden Halt `M00`.)
 10. Wie gelangen Programme zur CNC-Steuerung (Ethernet, RS-232C, Diskette, USB)? Welches Zeilenende, welche Baudrate und welche Parität?
-11. Wie groß sind die Hübe in X, Y, U, V und Z, und wie groß ist der maximale Winkel beim Konischschneiden?
+11. Wie groß sind die Verfahrwege in X, Y, U, V und Z, und wie groß ist der maximale Winkel beim Konischschneiden?
 12. Ist die Funktion für Fase/Rundung an Ecken standardmäßig eingeschaltet?
 
 Wenn der Test abgeschlossen ist, melden Sie ihn mit dem Issue-Formular "Machine support report".
