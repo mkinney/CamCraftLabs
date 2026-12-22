@@ -233,6 +233,8 @@ jobs:
         run: |
           RUSTFLAGS="--remap-path-prefix=$GITHUB_WORKSPACE=. --remap-path-prefix=$HOME/.cargo=/cargo --remap-path-prefix=$HOME/.rustup=/rustup"
           export RUSTFLAGS
+          # The Rust cache keeps target/, so an earlier run's output can come back with it.
+          rm -rf target/site target/pages
           sh scripts/site/build.sh target/site
       - name: No runner path in any output file (text or binary)
         run: |
