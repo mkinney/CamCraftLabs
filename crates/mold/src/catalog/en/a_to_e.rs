@@ -97,7 +97,7 @@ pub const ENTRIES: Entries = &[
              [--format text|json|markdown|report]
              [--draft-script FILE]
              [--gate X,Y,Z ...] [--cosmetic F1,F2,..] [--load F1,F2,..] [--snap F1,F2,.. ..]
-             [--flow-leader F1,F2,..]
+             [--flow-leader F1,F2,..] [--machine ID]
       Checks the part for injection molding along the pull (default +z) with a flat parting
       plane (default: at the lowest point of the part). --draft-script writes the offered draft
       as a SolidCraft command script of solid.draft steps. --side-action (repeatable, or
@@ -112,6 +112,9 @@ pub const ENTRIES: Entries = &[
       in mm (MOLD-THREAD).
       --flow-leader names the faces of an intended flow leader (a thicker channel from the
       gate), which is left out of the wall variation of MOLD-WALL-VAR.
+      --machine (an injection press of data/mold/machines/, such as buster-beagle-mk2) adds
+      MOLD-SHOT, MOLD-CLAMP and MOLD-SIZE for one cavity of the part, without sprue and
+      runner; a limit that no source gives is said, not guessed.
       --format report prints a short Markdown report to send to a shop (part, settings,
       rating, each finding's faces and fix).
       After the findings come the hints, advice only: a suggested gate (thickest section, off

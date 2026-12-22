@@ -18,6 +18,8 @@ export function options(values) {
   if (parting !== undefined) o.parting = parting;
   if (texture !== undefined) o.texture_depth = texture;
   if (values.cosmetic?.trim()) o.cosmetic_faces = values.cosmetic.trim();
+  // A press is for injection molding only (CamCraftLabs#972).
+  if (values.machine && values.process === "injection") o.machine = values.machine;
   return o;
 }
 
@@ -36,9 +38,11 @@ export function summaryText(check, reader, stl) {
   const wall = check.nominal_wall === null ? "not measured" : `${check.nominal_wall.toFixed(2)} mm`;
   const kinds = Object.entries(reader.kinds).map(([k, n]) => `${n} ${k}`).join(", ");
   const unit = { 1: "millimetres", 25.4: "inches", 1000: "metres" }[reader.mm_per_unit] ?? `units of ${reader.mm_per_unit} mm`;
+  const upper = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const press = check.press ? ` ${[check.press.line, ...check.press.notes].map(upper).join(". ")}.` : "";
   const read = stl ? `Read as ${unit}: an STL file names no unit, so check the size.` : reader.mm_per_unit === 1 ? "" : `The file is in ${unit}; shown in mm.`;
   return (
     `Pull ${check.pull_label}, parting plane at ${check.parting.toFixed(2)} mm, material ${check.material}. ` +
-    `Nominal wall ${wall}. Part size ${size} mm. ${read} Faces: ${reader.faces} (${kinds}).`
+    `Nominal wall ${wall}. Part size ${size} mm. ${read} Faces: ${reader.faces} (${kinds}).${press}`
   ).replace(/ {2,}/g, " ");
 }

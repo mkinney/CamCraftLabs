@@ -47,6 +47,15 @@ pub const ENTRIES: Entries = &[
     ("place.faces", "faces {faces} near {at}"),
     ("place.part", "whole part, centre {at}"),
     ("place.rib", "rib faces {faces} on face F{base} near {at}"),
+    // `mold check --machine ID` (CamCraftLabs#972): the part alone on an injection press, before a
+    // mold is made. `{name}` is the machine's name, `{shot}` and `{capacity}` are in cm3.
+    ("press.line", "On the {name} ({machine}): one cavity of {shot} cm3, sprue and runner not counted"),
+    ("press.line.capacity", "On the {name} ({machine}): one cavity of {shot} cm3 is {share} % of its {capacity} cm3 shot, sprue and runner not counted"),
+    ("press.no_feed", "the shot counts one cavity of the part only: sprue, runner and gate are not counted until mold make lays them out"),
+    ("press.note", "note: {note}"),
+    ("press.process", "--machine checks the part on an injection press; process {process} has none"),
+    ("press.short", "MOLD-SHOT: the cavity alone is below the shot range; the sprue and runner add to it, so mold make with this machine decides"),
+    ("press.unknown", "--machine {id}: no such machine; use one of {ids}"),
     // The shop report of `mold check --format report`: its title, the faces of a finding
     // and the settings.
     ("report.face", "face {id}"),
@@ -175,6 +184,10 @@ pub const ENTRIES: Entries = &[
     ("rules.source.missing", "{id}: no source"),
     ("rules.source.unregistered", "{id}: source not in the registry: {s}"),
     ("rules.suggestion.missing", "{id}: a rule of the part check has no suggestion"),
+    // The tables of the rule data, as an error about one of their files names them.
+    ("rules.table.open_questions", "mold open_questions"),
+    ("rules.table.rules", "mold rules"),
+    ("rules.table.sources", "mold sources"),
     ("rules.tip.page", "{id}: a web page needs its section and the date it was read"),
     ("rules.tip.rules", "{id}: a service tip names the rules it informs"),
     ("rules.tip.source", "{id}: a service tip cites a web page"),

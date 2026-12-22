@@ -6,8 +6,8 @@
    "missing": 0,
    "glossary": {
     "uses": 873,
-    "ok": 723,
-    "other_sense": 148,
+    "ok": 722,
+    "other_sense": 149,
     "violations": [
      {
       "page": "agie-wire-edm.md",
@@ -27,7 +27,7 @@
    "missing": 0,
    "glossary": {
     "uses": 801,
-    "ok": 648,
+    "ok": 649,
     "other_sense": 147,
     "violations": [
      {
@@ -54,11 +54,6 @@
       "page": "solidcraft-camcraft-mcp.md",
       "hash": "849f6610982eeb54",
       "term": "boundary"
-     },
-     {
-      "page": "themes.md",
-      "hash": "1d654797e653283c",
-      "term": "boundary"
      }
     ]
    }
@@ -68,8 +63,8 @@
    "missing": 0,
    "glossary": {
     "uses": 739,
-    "ok": 627,
-    "other_sense": 105,
+    "ok": 626,
+    "other_sense": 106,
     "violations": [
      {
       "page": "agie-wire-edm.md",
@@ -232,6 +227,16 @@
     "uses": 744,
     "ok": 636,
     "other_sense": 108,
+    "violations": []
+   }
+  },
+  "sv": {
+   "page_errors": [],
+   "missing": 0,
+   "glossary": {
+    "uses": 667,
+    "ok": 560,
+    "other_sense": 107,
     "violations": []
    }
   },

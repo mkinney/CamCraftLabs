@@ -37,6 +37,18 @@ fn rule_diagnostics_keep_context_and_order() {
     );
 }
 
+/// A data error names its table as before the move: "mold rules: ...", and so on.
+#[test]
+fn table_names_keep_their_wording() {
+    for (id, want) in [
+        ("rules.table.rules", "mold rules"),
+        ("rules.table.sources", "mold sources"),
+        ("rules.table.open_questions", "mold open_questions"),
+    ] {
+        assert_eq!(mold::catalog::t(id), want);
+    }
+}
+
 #[test]
 fn citation_keeps_its_unchecked_marker_and_page_formatting() {
     let mut table = rules().expect("table");
@@ -69,16 +81,7 @@ fn rule_text_stays_in_the_catalog() {
     let wrong: Vec<_> = code_text::literals(source)
         .into_iter()
         .filter(|(_, s)| {
-            markup::is_text(s)
-                && ![
-                    "section ",
-                    "Own rule",
-                    "read 20",
-                    "mold rules",
-                    "mold sources",
-                    "mold open_questions",
-                ]
-                .contains(&s.as_str())
+            markup::is_text(s) && !["section ", "Own rule", "read 20"].contains(&s.as_str())
         })
         .collect();
     assert!(

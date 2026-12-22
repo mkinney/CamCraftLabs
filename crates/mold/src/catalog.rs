@@ -15,6 +15,7 @@ pub(crate) use machinability::text::{f0, f1, f2, sentences};
 use std::fmt::Display;
 
 mod en;
+mod order;
 
 pub const CATALOGS: Catalogs = Catalogs {
     english: en::ENTRIES,

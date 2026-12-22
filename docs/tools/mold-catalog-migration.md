@@ -13,6 +13,7 @@ edit a central exemption array. The existing tests still check that every
 catalog id is defined and used and that migrated modules contain no display
 text. A new source module has no exemption by default.
 
-English catalog entries and their assembly still use the existing layout;
-this change removes only the shared pending-module array. It changes no
-findings, translations, locale selection or native-review status.
+English catalog entries live in independent `src/catalog/en/` fragments,
+collected automatically and sorted at compile time for lookup. Moving text
+and removing its pending exemption preserves findings, translations, locale
+selection and native-review status.

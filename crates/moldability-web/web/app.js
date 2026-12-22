@@ -35,6 +35,7 @@ const setFile = (file) => showFileName($("file-name"), (current = file)?.name);
 const values = () => ({
   process: $("process").value,
   material: $("material").value,
+  machine: $("machine").value,
   pull: $("pull").value,
   parting: $("parting").value,
   texture: $("texture").value,
@@ -53,6 +54,8 @@ function showMaterials() {
   const { list: materials, selected } = materialsOf(choices, $("process").value, $("material").value);
   $("material").replaceChildren(...materials.map((m) => option(m.id, m.name)));
   $("material").value = selected;
+  // A press takes injection molding only (CamCraftLabs#972).
+  $("machine").disabled = $("process").value !== "injection";
 }
 
 // A part with no findings: the filters and the key's lines about findings have nothing to act on.
@@ -202,6 +205,7 @@ async function start() {
     if (!choices.ok) throw new Error(choices.error);
     module = started;
     $("process").replaceChildren(...choices.processes.map((p) => option(p.id, p.name)));
+    $("machine").replaceChildren(option("", "None"), ...choices.machines.map((m) => option(m.id, m.name)));
     showMaterials();
     for (const id of ["process", "material", "example", "example-boss"]) $(id).disabled = false;
   } catch (e) {

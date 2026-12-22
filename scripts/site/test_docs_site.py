@@ -1,4 +1,5 @@
-"""Tests of the translated docs previews of the Labs site (CamCraftLabs#768): docs_site.py, docs_md.py, docs_check.py.
+"""Tests of the translated docs previews of the Labs site (CamCraftLabs#768): docs_site.py, docs_check.py
+(docs_md.py: test_docs_render.py).
 
 Provenance: our own tests. The owner's rules: a work-in-progress banner first on each page, a "Suggest a change"
 footer last, robots noindex, a canonical link to the official page, no broken internal link, everything escaped.
@@ -19,14 +20,13 @@ import build_site as bs  # noqa: E402
 import check_site as cs  # noqa: E402
 import docs_check as dc  # noqa: E402
 import docs_lib as dl  # noqa: E402
-import docs_md  # noqa: E402
 import docs_site as ds  # noqa: E402
 import home  # noqa: E402
 import sitelib as sl  # noqa: E402
 
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
 LANGS = ("zh-CN", "de", "fr")  # both pilots
-CAMCRAFT_LANGS = LANGS + ("ro", "ja", "nl")  # the user guide only (CamCraftLabs#883, #922, #921)
+CAMCRAFT_LANGS = LANGS + ("ro", "ja", "sv", "nl")  # the user guide only (CamCraftLabs#883, #922, #920, #921)
 CAMCRAFT_PAGES = ("agie-wire-edm", "brother-hs70a-first-test", "contour-whole-model", "solidcraft-camcraft-mcp",
                   "start-options", "themes", "vendor-fixtures", "work-origin")
 SOLIDCRAFT_PAGES = ("introduction", "guide/getting-started", "guide/design-approach", "guide/parameters")
@@ -71,7 +71,7 @@ class PilotSiteTests(unittest.TestCase):
         want += [f"docs/camcraft/{lang}" for lang in CAMCRAFT_LANGS] + [f"docs/solidcraft/{lang}" for lang in LANGS]
         want += [f"docs/{p}/{lang}/{name}" for p, lang, name, _ in self.translated()]
         self.assertEqual(got, sorted(want))
-        self.assertEqual(len(list(self.translated())), 60)
+        self.assertEqual(len(list(self.translated())), 68)
 
     def test_the_output_check_passes(self):
         self.assertEqual(dc.check(self.out), [])
@@ -130,6 +130,8 @@ class PilotSiteTests(unittest.TestCase):
         self.assertNotIn('<a href="solidcraft/ro/">', html)
         self.assertIn('<a href="camcraft/ja/">', html)
         self.assertNotIn('<a href="solidcraft/ja/">', html)
+        self.assertIn('<a href="camcraft/sv/">', html)
+        self.assertNotIn('<a href="solidcraft/sv/">', html)
         self.assertIn('<a href="camcraft/nl/">', html)
         self.assertNotIn('<a href="solidcraft/nl/">', html)
         for home in (dl.CAMCRAFT.home, dl.SOLIDCRAFT.home):
