@@ -18,12 +18,13 @@ gets `data-labs-page` on <html>: the shared style then gives it the shared light
 
 import re
 import sys
-import tomllib
 from html import escape
 from pathlib import Path
 from string import Template
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import tool_registry  # noqa: E402
 REPO_URL = "https://github.com/mkinney/CamCraftLabs"
 CSS_NAME = "labs-bar.css"
 JS_NAME = "labs-bar.js"
@@ -42,8 +43,12 @@ class TopbarError(Exception):
 def web_tools(registry: dict | None = None) -> list[tuple[str, str]]:
     """(id, label) of each web tool of tools.toml, in its order. The label is `label`, else `row`."""
     if registry is None:
-        registry = tomllib.loads((HERE / "tools.toml").read_text(encoding="utf-8"))
-    return [(t["id"], t.get("label", t["row"])) for t in registry.get("tool", []) if t.get("web")]
+        registry = tool_registry.load()
+        tools = web_tools(registry)
+        at = next((i for i, (key, _) in enumerate(tools) if key == "support"), len(tools))
+        tools.insert(at, ("docs", "translations"))
+        return tools
+    return [(tool_registry.external_url(t["url"]) if "url" in t else t["id"], t.get("label", t["row"])) for t in registry.get("tool", []) if t.get("web")]
 
 
 def partial() -> Template:
@@ -71,7 +76,8 @@ def render(rel: Path, tools: list[tuple[str, str]], template: Template | None = 
         current = ""
         if tool_id == here_tool:
             current = ' aria-current="page"' if is_index else ' aria-current="true"'
-        items.append(f'<li><a href="{up}{escape(tool_id)}/"{current}>{escape(label)}</a></li>')
+        href = tool_id if tool_id.startswith("https://") else f"{up}{tool_id}/"
+        items.append(f'<li><a href="{escape(href, quote=True)}"{current}>{escape(label)}</a></li>')
     return (template or partial()).substitute(
         home=up or "./",
         home_current=' aria-current="page"' if rel.as_posix() == "index.html" else "",
@@ -150,7 +156,8 @@ def problems(out: Path, tools: list[tuple[str, str]] | None = None) -> list[str]
         up = "../" * page_place(rel)[0]
         bar = bar_of(html)
         for tool_id, _ in tools:
-            if f'href="{up}{tool_id}/"' not in bar:
+            href = tool_id if tool_id.startswith("https://") else f"{up}{tool_id}/"
+            if f'href="{escape(href, quote=True)}"' not in bar:
                 bad.append(f"{rel}: the top bar has no link to {tool_id}")
         for what, rx in (("style", rf'href="{re.escape(up + CSS_NAME)}(\?v=[0-9a-f]+)?"'), ("script", rf'src="{re.escape(up + JS_NAME)}(\?v=[0-9a-f]+)?"')):
             if not re.search(rx, html):
