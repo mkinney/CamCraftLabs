@@ -45,5 +45,6 @@ for i,(x,y) in enumerate(((-X-w-.6,-1.2),(-X-w-.6,1.2),(X+w+.6,0)),1):   # three
     pin=lambda n,r,z,h,op,t: C("solid.cylinder",radius=r*I,height=h*I,base=[x*I,y*I,z*I],axis="Z",operation=op,targets=[n],name=t)
     fr+=[pin("Cope flask",.26,-.1,1.2,"cut",f"Pin hole {i}"),pin("Drag flask",.25,-.01,.9,"join",f"Pin {i}")]
 L=2*E; cb=[box("Core box",(-L/2-.75,-rb*k-.75,-rb*k-.75),(L/2+.75,rb*k+.75,0)),cyl("Core box",rb,2*e,-e,"cut","Core cavity",s=k)]
-json.dump(casting,open("casting.json","w"),indent=1); json.dump(pattern+mold+fr,open("mold.json","w"),indent=1); json.dump(cb,open("corebox.json","w"),indent=1)
+json.dump(casting,open("casting.json","w"),indent=1); json.dump(cb,open("corebox.json","w"),indent=1)
+open("mold.json","w").write("[\n"+",\n".join(json.dumps(c) for c in pattern+mold+fr)+"\n]\n")   # one command per line, so the file stays under 400 lines
 print("E",E,"X,Y,Z",X,Y,Z)
