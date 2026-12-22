@@ -25,7 +25,7 @@ class EmptySelectionTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 2, result.stderr)
                 self.assertIn("no programs selected", result.stderr)
                 self.assertFalse(self.calls.exists())
-                self.assertEqual((output / "programs.txt").read_bytes(), b"")
+                self.assertFalse(output.exists())
                 self.assertFalse((output / "canon").exists())
                 self.assertFalse((output / "postcheck" / "compare.json").exists())
 
